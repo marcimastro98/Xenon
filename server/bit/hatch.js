@@ -8,9 +8,12 @@
 // unlinkable to the supporter or rating scopes) and whether this install is a
 // founder. Nothing about how the PC is used.
 //
-// With no hub (offline, closed, at its limit) the egg waits and the app asks
-// again later. After LOCAL_AFTER_MS of waiting a Bit is born here instead:
-// local: true, no number, and the hub never shows it on a public page.
+// With no hub (offline, or asked too often this hour) the egg waits and the app
+// asks again later. After LOCAL_AFTER_MS of waiting a Bit is born here instead:
+// local: true, no number, and the hub never shows it on a public page. A hub that
+// answers and says no (its births for this network this month, its daily ceiling
+// or its pause: 'closed') gives the same local Bit at once: waiting would change
+// nothing, and the egg would say the internet is missing when it is not.
 
 const crypto = require('crypto');
 const Model = require('./model.js');
@@ -21,6 +24,8 @@ const MAX_ANSWER_BYTES = 4 * 1024;
 const LOCAL_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
 const RETRY_AFTER_MS = 10 * 60 * 1000;
 const SEED = /^[0-9a-f]{16}$/;
+const REFUSED = 'closed'; // the hub's answer when a limit or its pause says no (bit-registry.js)
+const BUSY = 'rate_limited'; // asked too often from this network this hour: later, not now
 
 /**
  * @param {{ store: import('./store.js').BitStore, scopedId: () => Promise<string>, post: (path: string, body: object, max: number, timeout: number) => Promise<any>, now?: () => Date }} deps
@@ -36,11 +41,13 @@ function createHatch({ store, scopedId, post, now = () => new Date() }) {
     return { seed: out.seed, number: out.number, born: typeof out.born === 'string' && Number.isFinite(Date.parse(out.born)) ? out.born : now().toISOString(), sig: out.sig };
   }
 
+  // → { birth } from the hub, { refused: true } when it answered no for good, or {} (unreachable, busy).
   async function askHub(model) {
     try {
       const id = await scopedId();
-      return birthOf(await post(HATCH_PATH, { scopedId: id, founder: model.founder }, MAX_ANSWER_BYTES, HATCH_TIMEOUT_MS));
-    } catch { return null; }
+      const out = await post(HATCH_PATH, { scopedId: id, founder: model.founder }, MAX_ANSWER_BYTES, HATCH_TIMEOUT_MS);
+      return { birth: birthOf(out), refused: out?.ok === false && out.error === REFUSED, busy: out?.error === BUSY };
+    } catch { return {}; }
   }
 
   function localBirth() {
@@ -51,12 +58,14 @@ function createHatch({ store, scopedId, post, now = () => new Date() }) {
     const model = await store.ready();
     if (model.bit) return { ok: true, already: true };
     const t = now();
-    let birth = t.getTime() >= notBefore ? await askHub(model) : null;
+    const asked = t.getTime() >= notBefore ? await askHub(model) : {};
+    let birth = asked.birth;
     if (!birth) {
       const waited = t.getTime() - Date.parse(model.eggAt);
-      if (waited < LOCAL_AFTER_MS) {
+      if (!asked.refused && waited < LOCAL_AFTER_MS) {
         notBefore = t.getTime() + RETRY_AFTER_MS;
-        return { ok: false, error: 'waiting', retryAt: new Date(notBefore).toISOString() };
+        // 'waiting' says the internet is missing; a busy hub only asks for a moment.
+        return { ok: false, error: asked.busy ? 'busy' : 'waiting', retryAt: new Date(notBefore).toISOString() };
       }
       birth = localBirth();
     }

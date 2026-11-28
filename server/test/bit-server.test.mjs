@@ -74,8 +74,26 @@ test('without the hub the egg waits, and after three days a local Bit is born', 
   assert.match(v.seed, /^[0-9a-f]{16}$/);
 });
 
+test('a hub that says no for good: a local Bit at once, never "the internet is missing"', async (t) => {
+  const store = createBitStore({ dataDir: tempDir(t), now: () => NOON });
+  await store.create(false);
+  const hatch = createHatch({ store, scopedId: async () => 'id', post: hubSays({ ok: false, error: 'closed' }), now: () => NOON });
+  assert.equal((await hatch.hatch()).hatched, true, 'this network had its Bits this month, or the hub is paused');
+  const v = Model.view(await store.ready(), new Date());
+  assert.equal(v.local, true);
+  assert.equal(v.number, null);
+});
+
+test('a busy hub (asked too often this hour) waits and says so, without blaming the internet', async (t) => {
+  const store = createBitStore({ dataDir: tempDir(t), now: () => NOON });
+  await store.create(false);
+  const hatch = createHatch({ store, scopedId: async () => 'id', post: hubSays({ ok: false, error: 'rate_limited' }), now: () => NOON });
+  assert.equal((await hatch.hatch()).error, 'busy');
+  assert.equal((await store.ready()).bit, null);
+});
+
 test('a hub answer that is not a birth is never stored', async (t) => {
-  for (const answer of [{ ok: true, seed: 'nothex', number: 3 }, { ok: true, seed: SEED, number: 0 }, { ok: false, error: 'limit' }, null]) {
+  for (const answer of [{ ok: true, seed: 'nothex', number: 3 }, { ok: true, seed: SEED, number: 0 }, { ok: false, error: 'limit' }, { ok: false, error: 'network' }, null]) {
     const store = createBitStore({ dataDir: tempDir(t), now: () => NOON });
     await store.create(false);
     const hatch = createHatch({ store, scopedId: async () => 'id', post: hubSays(answer), now: () => NOON });
