@@ -129,7 +129,7 @@ async function main() {
   const now = state();
   if (action === 'status') {
     console.log(now.manifest ? `parked since ${now.manifest.at}` : 'nothing parked');
-    owned.forEach((p, i) => console.log(`  ${now.live[i] ? 'here  ' : '      '}${now.parked[i] ? 'parked ' : '       '}${p}`));
+    for (const [i, p] of owned.entries()) console.log(`  ${now.live[i] ? 'here  ' : '      '}${now.parked[i] ? 'parked ' : '       '}${p}`);
     return;
   }
   const why = refuse(action, now);
