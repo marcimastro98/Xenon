@@ -254,7 +254,6 @@
           })
         : null;
     if (io) io.observe(svg);
-
     state.running = state.pageVisible && state.inView;
     start(bit.clip(state.mood));
 

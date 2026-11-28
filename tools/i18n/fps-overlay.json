@@ -1,6 +1,6 @@
 {
   "en": {
-    "meta.title": "Free FPS overlay with 1% and 0.1% lows and frame times",
+    "meta.title": "Free FPS counter overlay for Windows with 1% and 0.1% lows",
     "meta.desc": "Show FPS, 1% and 0.1% lows and a frame time graph over your game or on a second screen, and see why a game stutters. Free for Windows; Linux with MangoHud.",
     "ld.q1": "Does the FPS overlay get me banned by anti-cheat?",
     "ld.a1": "Xenon never injects code into a game and never hooks its process. It draws its own window on top and reads frame times from the system with PresentMon, so there is nothing inside the game for anti-cheat to flag. The one exception is your choice: with Show over exclusive full screen on, RivaTuner Statistics Server draws inside the game, as it does for MSI Afterburner.",
@@ -10,9 +10,9 @@
     "ld.a3": "The game is probably in exclusive full screen, where no other window can show over it. Switch it to borderless or windowed full screen in its display settings. On Windows you can also turn on Show over exclusive full screen in Settings → Performance and keep RivaTuner Statistics Server open: it draws the readings inside the game. The tile and a one-time message tell you when this happens.",
     "ld.q4": "Is the FPS overlay free?",
     "ld.a4": "Yes. The Game performance tile, the games played, the benchmark and the stutter causes are part of the free app, with no account. Supporters get monthly catalog drops, not extra features.",
-    "fo.h1": "FPS overlay with 1% and 0.1% lows",
+    "fo.h1": "FPS counter overlay with 1% and 0.1% lows",
     "fo.lede": "The Game performance tile in Xenon shows the frame rate of the game you are playing, its 1% and 0.1% lows, the frame time and a graph of the latest frames, with CPU and GPU load and the GPU temperature. It sits over the game, on a second screen or on your phone. Free, with no account.",
-    "fo.updated": "Last updated: 24 November 2026",
+    "fo.updated": "Last updated: 28 November 2026",
     "fo.jump.lows": "1% and 0.1% lows",
     "fo.jump.where": "Over the game",
     "fo.jump.stutter": "Why it stutters",
@@ -69,6 +69,12 @@
     "fo.faq.price.a": "Yes. The Game performance tile, the games played, the benchmark and the stutter causes are part of the free app, with no account. Supporters get monthly catalog drops, not extra features.",
     "fo.cta.h": "Download Xenon",
     "fo.cta.p": "Free, with no account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Download Xenon for Windows</a>, or pick your system on the <a href=\"/download.html\">download page</a>. To put widgets, recordings and Instant Replay on the same screen, read <a href=\"/single-screen.html\">Xenon on one screen</a>.",
-    "fo.pic.alt": "The game performance overlay: FPS, 1% and 0.1% lows, frame time, a graph of the latest frames, and CPU and GPU load"
+    "fo.pic.alt": "The game performance overlay: FPS, 1% and 0.1% lows, frame time, a graph of the latest frames, and CPU and GPU load",
+    "fo.jump.setup": "Show FPS on Windows",
+    "fo.h.setup": "Show FPS in games on Windows",
+    "fo.setup.1": "<a href=\"/download.html\">Download Xenon</a> for Windows and finish the setup.",
+    "fo.setup.2": "Open Settings → <strong>Performance</strong> → <strong>Game mode</strong> and press <strong>Install PresentMon</strong>. PresentMon counts the frames: without it Xenon still finds your games, but shows no FPS.",
+    "fo.setup.3": "Ask Bit <strong>“show my FPS over the game”</strong>. Or open Xenon with <strong>Alt+Shift+X</strong>, go to <strong>Screens</strong> and add the <strong>Game performance</strong> widget.",
+    "fo.setup.4": "Start a game. The numbers update four times a second, and <strong>Ctrl+Shift+F9</strong> hides or shows the widgets over the game."
   }
 }

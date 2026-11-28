@@ -22,6 +22,10 @@ const FEATURES = Object.freeze([
   require('./rtss/routes.js'),
   require('./bit/routes.js'),
   require('./smart-home/routes-home.js'),
+  require('./usage-marks/routes.js'),
+  require('./starter-presets/routes.js'),
+  require('./store-drops/routes.js'),
+  require('./desktop-glass/routes.js'),
 ]);
 
 const ROUTES = new Map(FEATURES.flatMap((f) => Object.entries(f.routes)));

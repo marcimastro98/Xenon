@@ -34,6 +34,12 @@ and confirms. Nothing changes on their dashboard before that.
   move things by `t`, not by frame count.
 - Keep each frame small and steady: a fixed number of shapes made once, no arrays that grow, no `shadowBlur` or
   `filter` over the whole canvas, no `getImageData` in `draw`. The critique names the costly calls.
+- Something that should fall IN FRONT of the tiles (rain, snow, leaves, bats, sparks) goes in an optional
+  `function drawFront(ctx, t, w, h, assets)` in the same code. It paints on a transparent canvas over the
+  dashboard: start it with `ctx.clearRect(0, 0, w, h)`, keep it sparse and see-through, never fill the screen.
+  Touches pass through it. It gets the same `t` as `draw`, but each layer runs its own copy of the code, so state
+  made with `Math.random()` above them is not shared: derive both from `t` when they must match. The person can
+  turn the front off or lower it in Settings, and it pauses with the background.
 - It sits behind every tile, so keep it dark and low in contrast where the tiles are, and let colour live at the
   edges. A background that competes with the readouts is a bad background.
 - `w` and `h` are the screen in CSS pixels, and any shape: a 2560x720 bar, 16:9, 16:10, a phone. Place things as

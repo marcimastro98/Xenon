@@ -162,6 +162,17 @@ mod uninstall_tests {
     }
 
     #[test]
+    fn the_goodbye_page_follows_the_windows_language_and_is_https_only() {
+        use super::super::uninstall::bye_page;
+        assert_eq!(bye_page(0x10), "https://xenon-app.com/it/bye.html?os=win");
+        assert_eq!(bye_page(0x04), "https://xenon-app.com/zh/bye.html?os=win");
+        // German has no site page: English, never a page that does not exist.
+        assert_eq!(bye_page(0x07), "https://xenon-app.com/bye.html?os=win");
+        assert!(!super::super::win_api::open_web_page("file:///C:/Windows/System32/calc.exe"));
+        assert!(!super::super::win_api::open_web_page("C:\\Windows\\System32\\cmd.exe"));
+    }
+
+    #[test]
     fn every_language_says_every_line_and_english_is_the_fallback() {
         for (id, w) in ALL {
             for line in [w.title, w.ask, w.done, w.done_kept, w.done_all, w.partial, w.not_ours, w.task_left] {

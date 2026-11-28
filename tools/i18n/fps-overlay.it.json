@@ -1,6 +1,6 @@
 {
   "it": {
-    "meta.title": "Overlay FPS gratis con 1% low, 0,1% low e frame time",
+    "meta.title": "Contatore FPS gratis per Windows con 1% e 0,1% low",
     "meta.desc": "FPS, 1% e 0,1% low e grafico del frame time sopra il gioco o su un secondo schermo, e il perché degli scatti. Gratis su Windows; Linux con MangoHud.",
     "ld.q1": "L’overlay FPS può farmi bannare dall’anti-cheat?",
     "ld.a1": "Xenon non inietta mai codice in un gioco e non si aggancia mai al suo processo. Disegna una sua finestra sopra il gioco e legge i tempi dei frame dal sistema con PresentMon, quindi dentro il gioco non c’è niente che l’anti-cheat possa segnalare. L’unica eccezione la scegli tu: con Mostra sopra lo schermo intero esclusivo acceso, è RivaTuner Statistics Server a disegnare dentro il gioco, come fa per MSI Afterburner.",
@@ -10,9 +10,9 @@
     "ld.a3": "Probabilmente il gioco è a schermo intero esclusivo, dove nessun’altra finestra può comparire sopra. Passalo a finestra senza bordi o a schermo intero in finestra nelle sue impostazioni video. Su Windows puoi anche accendere Mostra sopra lo schermo intero esclusivo in Impostazioni → Prestazioni e tenere aperto RivaTuner Statistics Server: disegna i dati dentro il gioco. Il riquadro e un messaggio, che compare una volta sola, ti avvisano quando succede.",
     "ld.q4": "L’overlay FPS è gratis?",
     "ld.a4": "Sì. Il riquadro Prestazioni in gioco, le partite giocate, il benchmark e le cause degli scatti fanno parte dell’app gratuita, senza account. I supporter ricevono i drop mensili del catalogo, non funzioni in più.",
-    "fo.h1": "Overlay FPS con 1% low e 0,1% low",
+    "fo.h1": "Contatore FPS in overlay con 1% low e 0,1% low",
     "fo.lede": "Il riquadro Prestazioni in gioco di Xenon mostra il frame rate del gioco a cui stai giocando, l’1% low e lo 0,1% low, il tempo per frame e un grafico degli ultimi frame, con il carico di CPU e GPU e la temperatura della GPU. Può stare sopra il gioco, su un secondo schermo o sul telefono. Gratis, senza account.",
-    "fo.updated": "Ultimo aggiornamento: 24 novembre 2026",
+    "fo.updated": "Ultimo aggiornamento: 28 novembre 2026",
     "fo.jump.lows": "1% e 0,1% low",
     "fo.jump.where": "Sopra il gioco",
     "fo.jump.stutter": "Perché scatta",
@@ -69,6 +69,12 @@
     "fo.faq.price.a": "Sì. Il riquadro Prestazioni in gioco, le partite giocate, il benchmark e le cause degli scatti fanno parte dell’app gratuita, senza account. I supporter ricevono i drop mensili del catalogo, non funzioni in più.",
     "fo.cta.h": "Scarica Xenon",
     "fo.cta.p": "Gratis, senza account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Scarica Xenon per Windows</a>, oppure scegli il tuo sistema nella <a href=\"/download.html\">pagina dei download</a>. Per avere widget, registrazioni e Instant Replay sullo stesso schermo, leggi <a href=\"/single-screen.html\">Xenon su un solo schermo</a>.",
-    "fo.pic.alt": "L'overlay delle prestazioni in gioco: FPS, low 1% e 0,1%, frame time, un grafico degli ultimi frame e carico di CPU e GPU"
+    "fo.pic.alt": "L'overlay delle prestazioni in gioco: FPS, low 1% e 0,1%, frame time, un grafico degli ultimi frame e carico di CPU e GPU",
+    "fo.jump.setup": "FPS su Windows",
+    "fo.h.setup": "Mostrare gli FPS nei giochi su Windows",
+    "fo.setup.1": "<a href=\"/download.html\">Scarica Xenon</a> per Windows e completa la configurazione.",
+    "fo.setup.2": "Apri Impostazioni → <strong>Prestazioni</strong> → <strong>Modalità gioco</strong> e premi <strong>Installa PresentMon</strong>. PresentMon conta i frame: senza, Xenon riconosce comunque i tuoi giochi, ma non mostra gli FPS.",
+    "fo.setup.3": "Chiedi a Bit <strong>“mostrami gli FPS sopra il gioco”</strong>. Oppure apri Xenon con <strong>Alt+Shift+X</strong>, vai su <strong>Schermi</strong> e aggiungi il widget <strong>Prestazioni in gioco</strong>.",
+    "fo.setup.4": "Avvia un gioco. I numeri si aggiornano quattro volte al secondo, e <strong>Ctrl+Shift+F9</strong> nasconde o mostra i widget sopra il gioco."
   }
 }

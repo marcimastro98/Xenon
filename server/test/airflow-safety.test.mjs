@@ -91,6 +91,27 @@ test('rule 1: full holds until every component is RESUME_BELOW cooler for RESUME
   assert.equal(r.run(2, { temps: { cpu: CPU_FULL - L.RESUME_BELOW, gpu: 50 } }).mode, 'brain');
 });
 
+test('rule 1: a liquid lets the brain back at its ceiling, a die only ten degrees under its full', () => {
+  // A warm case: the liquid under load lives a few degrees under its ceiling. Held to
+  // full - RESUME_BELOW, a CPU spike in a test run kept every fan at full for eleven minutes
+  // after the die was long cool (27 Nov 2026).
+  const liquidFull = L.fullAt('liquid');
+  const ceiling = liquidFull - L.COMPONENTS.liquid.margin;
+  assert.equal(L.resumeAt('liquid'), ceiling);
+  assert.equal(L.resumeAt('cpu', CPU), CPU_FULL - L.RESUME_BELOW);
+  assert.equal(L.resumeAt('gpu'), L.fullAt('gpu') - L.RESUME_BELOW);
+  assert.equal(L.resumeAt('board'), null);
+  const seconds = L.RESUME_AFTER_MS / 1000;
+  const r = rig();
+  r.run(1, { temps: { cpu: CPU_FULL + 1, gpu: 50, liquid: ceiling - 2 } });
+  assert.equal(r.run(seconds + 1, { temps: { cpu: 60, gpu: 50, liquid: ceiling } }).mode, 'brain', 'a liquid at its ceiling still held every fan at full');
+  // The liquid itself at full: back only once at its ceiling, not a degree over.
+  const q = rig();
+  q.run(1, { temps: { cpu: 60, gpu: 50, liquid: liquidFull } });
+  assert.equal(q.run(seconds * 3, { temps: { cpu: 60, gpu: 50, liquid: ceiling + 0.5 } }).mode, 'full');
+  assert.equal(q.run(seconds + 1, { temps: { cpu: 60, gpu: 50, liquid: ceiling } }).mode, 'brain');
+});
+
 test('rule 1: a warm spell during the cool-down starts the wait again', () => {
   const r = rig();
   r.run(1, { temps: { cpu: CPU_FULL + 1, gpu: 50 } });

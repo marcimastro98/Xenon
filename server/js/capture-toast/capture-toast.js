@@ -6,6 +6,7 @@
 // file of that kind.
 (function () {
   let recToast = 0;
+  let recOn = false;       // a recording runs, card or no card: Bit's stage waits (js/ai/bit-messages.js)
   let stepsToast = 0;
   let exportToast = 0;
 
@@ -167,7 +168,9 @@
   // Without a pill (turned off, or an engine that draws none) one "Recording"
   // card stays while it runs: it is the indicator, and its Stop the way out.
   function onRecording(d) {
-    if (!d || typeof d !== 'object' || quiet()) return;
+    if (!d || typeof d !== 'object') return;
+    recOn = d.on === true;
+    if (quiet()) return;
     if (d.on !== true) {
       if (recToast) window.XenonToast.dismiss(recToast);
       recToast = 0;
@@ -254,5 +257,5 @@
     }
   }
 
-  window.CaptureToast = { onCapture, onRecording, onSteps, onReplay, onExport, onMarker, clock, recordingMessage, startNotes };
+  window.CaptureToast = { onCapture, onRecording, onSteps, onReplay, onExport, onMarker, clock, recordingMessage, startNotes, recording: () => recOn };
 })();

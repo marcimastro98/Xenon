@@ -113,13 +113,13 @@
     <div class="pg-w">
       <div class="pg-copy">
         <!-- xenon:crumbs --><nav class="xc" aria-label="パンくずリスト"><ol><li><a href="/ja/" data-xl="home">ホーム</a></li><li><a href="/ja/fps-overlay.html" aria-current="page" data-xl="f.fps">FPSオーバーレイ</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/ja/"},{"@type":"ListItem","position":2,"name":"FPSオーバーレイ","item":"https://xenon-app.com/ja/fps-overlay.html"}]}</script><!-- /xenon:crumbs -->
-        <h1 id="pg-h" data-i18n="fo.h1">1% low と 0.1% low を表示する FPS オーバーレイ</h1>
+        <h1 id="pg-h" data-i18n="fo.h1">1% low と 0.1% low も出る FPS 表示オーバーレイ</h1>
         <p class="lede" data-i18n="fo.lede">Xenon のゲームパフォーマンスタイルは、プレイ中のゲームのフレームレート、1% low と 0.1% low、フレームタイム、直近のフレームのグラフを、CPU と GPU の負荷、GPU の温度とともに表示します。ゲームの上、セカンドスクリーン、スマートフォンに置けます。無料で、アカウントも不要です。</p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Windows版をダウンロード</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">ブラウザで試す</a>
         </div>
-        <p class="updated" data-i18n="fo.updated">最終更新：2026年11月24日</p>
+        <p class="updated" data-i18n="fo.updated">最終更新：2026年11月28日</p>
       </div>
       <figure class="pg-pic fit"><img src="/images/home/overlay-hud.webp" width="470" height="503" fetchpriority="high" decoding="async" alt="ゲームパフォーマンスのオーバーレイ。FPS、1% と 0.1% の Low 値、フレーム時間、直近のフレームのグラフ、CPU と GPU の負荷" data-i18n-alt="fo.pic.alt"></figure>
     </div>
@@ -127,6 +127,7 @@
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">このページの内容</p>
+      <a href="#setup" data-i18n="fo.jump.setup">Windows で FPS を表示</a>
       <a href="#lows" data-i18n="fo.jump.lows">1% low と 0.1% low</a>
       <a href="#where" data-i18n="fo.jump.where">ゲームの上に表示</a>
       <a href="#stutter" data-i18n="fo.jump.stutter">カクつく理由</a>
@@ -137,6 +138,14 @@
     </nav>
     <div class="wrap">
     <figure class="shot"><img src="/images/home/perf-hud.webp" width="1236" height="668" loading="lazy" decoding="async" alt="Xenon のゲームパフォーマンスタイル：143 FPS、1% low 112、0.1% low 96、フレームタイム 7.1 ms、スパイクが 2 つある直近のフレームのグラフ、CPU 48%、GPU 61%、GPU 60°C" data-i18n-alt="fo.img.alt"></figure>
+
+    <h2 id="setup" data-i18n="fo.h.setup">Windows のゲームで FPS を表示する</h2>
+    <ol>
+      <li data-i18n-html="fo.setup.1">Windows 用の <a href="/ja/download.html">Xenon をダウンロード</a>し、セットアップを済ませます。</li>
+      <li data-i18n-html="fo.setup.2">設定 → <strong>パフォーマンス</strong> → <strong>ゲームモード</strong> を開き、<strong>PresentMon をインストール</strong> を押します。フレームを数えるのは PresentMon です。なくてもゲームは検出されますが、FPS は表示されません。</li>
+      <li data-i18n-html="fo.setup.3">Bit に<strong>「ゲームの上に FPS を出して」</strong>と頼みます。または <strong>Alt+Shift+X</strong> で Xenon を開き、<strong>画面</strong> で <strong>ゲームパフォーマンス</strong> のウィジェットを追加します。</li>
+      <li data-i18n-html="fo.setup.4">ゲームを起動します。数値は 1 秒に 4 回更新され、<strong>Ctrl+Shift+F9</strong> でゲーム上のウィジェットを隠したり戻したりできます。</li>
+    </ol>
 
     <h2 id="lows" data-i18n="fo.h.lows">1% low と 0.1% low でわかること</h2>
     <p data-i18n-html="fo.lows.p1">平均フレームレートでは、プレイが不快に感じる瞬間が隠れてしまいます。そこで Xenon は、最も遅いフレーム 1% を取り出し、その平均もフレームレートとして示します。これが <strong>1% low</strong> です。<strong>0.1% low</strong> は、1000 フレームのうち最も遅い 1 フレームについて同じことをします。</p>

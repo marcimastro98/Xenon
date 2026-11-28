@@ -1,7 +1,7 @@
 {
   "en": {
-    "meta.title": "Fan control software without fan curves, free",
-    "meta.desc": "Xenon drives your PC fans with no curves to draw: pick a mode and how quiet, and it reads the load before the heat. Free for Windows, Linux in beta.",
+    "meta.title": "Free fan control software for Windows, no fan curves",
+    "meta.desc": "Free fan control for Windows with no curves to draw: pick a mode and how quiet, and Xenon reads the load before the heat. No WinRing0. Linux in beta.",
     "ld.q1": "Is Airflow free?",
     "ld.a1": "Yes. Fan control is part of Xenon, which is free and needs no account.",
     "ld.q2": "Does it work on a laptop or a Mac?",
@@ -12,7 +12,8 @@
     "ld.a4": "Pick Back to the PC, or turn off Let Xenon drive the fans, and the fans go back to the PC's own settings. Any single fan can be left to the PC too.",
     "fc.h1": "Fan control without fan curves",
     "fc.lede": "Airflow is the part of Xenon that drives your PC's fans. There are no curves to draw: pick a mode and a step between Quietest and Coolest, and Xenon learns your PC and keeps the fans as quiet as the temperatures allow.",
-    "fc.updated": "Last updated: 26 November 2026",
+    "fc.beta": "<span class=\"beta-pill\">Beta</span>Airflow is new and has run on few PCs so far. Keep an eye on the temperatures in the first days, and if a fan behaves oddly, choose Back to the PC in Xenon and tell us on Discord.",
+    "fc.updated": "Last updated: 28 November 2026",
     "fc.pic.alt": "The Fans page in Xenon: Xenon drives the fans, the modes Automatic, Quiet, Balanced, Cool and Back to the PC, and Quiet or cool in five steps from Quietest to Coolest.",
     "fc.jump.how": "How it works",
     "fc.jump.modes": "Modes",
@@ -60,6 +61,10 @@
     "fc.faq.wrong.q": "What if I don't like what Xenon does?",
     "fc.faq.wrong.a": "Pick Back to the PC, or turn off Let Xenon drive the fans, and the fans go back to the PC's own settings. Any single fan can be left to the PC too.",
     "fc.cta.h": "Download Xenon",
-    "fc.cta.p": "Free, with no account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Download Xenon for Windows</a>, or pick your system on the <a href=\"/download.html\">download page</a>. To watch the fans and temperatures on a second screen, read <a href=\"/sensor-panel.html\">A sensor panel for your PC</a>."
+    "fc.cta.p": "Free, with no account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Download Xenon for Windows</a>, or pick your system on the <a href=\"/download.html\">download page</a>. To watch the fans and temperatures on a second screen, read <a href=\"/sensor-panel.html\">A sensor panel for your PC</a>.",
+    "fc.faq.ring.q": "Does Xenon use WinRing0?",
+    "fc.faq.ring.a": "No. On Windows, Xenon reaches the motherboard fans through LibreHardwareMonitor and PawnIO, a signed driver. WinRing0, the older driver many fan tools used, is flagged by Microsoft Defender, and Xenon has never shipped it. Read <a href=\"/pawnio.html\">what PawnIO is and why Xenon installs it</a>.",
+    "ld.q5": "Does Xenon use WinRing0?",
+    "ld.a5": "No. On Windows, Xenon reaches the motherboard fans through LibreHardwareMonitor and PawnIO, a signed driver. WinRing0, the older driver many fan tools used, is flagged by Microsoft Defender, and Xenon has never shipped it. Read what PawnIO is and why Xenon installs it."
   }
 }

@@ -237,7 +237,7 @@ test('the switch is offered where the engine can tell a sign-in, open a browser,
 test('asking whether the switch is offered changes nothing and opens nothing', async () => {
   const pc = computer();
   await signInOpenSupported(INSTALLED, pc.deps);
-  assert.deepEqual(pc.did, ['signIn', 'appAtSignIn']);
+  assert.deepEqual(pc.did, ['signIn', 'readSettings', 'appAtSignIn']);
 });
 
 // ── The marker on disk ───────────────────────────────────────────────────────
@@ -273,4 +273,33 @@ test('a marker that holds something else reads as no sign-in; one that cannot be
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
+});
+
+test('the dashboard chosen in the browser: the tab opens though the app starts for the widgets', async () => {
+  const chose = { autoOpenArmed: true, autoOpenBrowser: true, browserDashboard: true, usageMode: 'widgets' };
+  const pc = computer({ backend: { appAtSignIn: async () => true }, deps: { readSettings: async () => chose } });
+  assert.equal((await openDashboardAtSignIn(INSTALLED, pc.deps)).open, true);
+  assert.deepEqual(pc.opened(), ['open http://127.0.0.1:3030/']);
+  assert.equal(await signInOpenSupported(INSTALLED, pc.deps), true, 'the switch is offered in that browser');
+  // The dashboard taken back into the app: the app shows it at sign-in, no tab beside it.
+  const back = computer({ backend: { appAtSignIn: async () => true }, deps: { readSettings: async () => ({ ...chose, usageMode: 'dashboard' }) } });
+  assert.equal((await openDashboardAtSignIn(INSTALLED, back.deps)).why, 'app_shows_it');
+  // An update never gets the key: armed long ago and widgets only, the app still keeps the tab closed.
+  const old = computer({ backend: { appAtSignIn: async () => true }, deps: { readSettings: async () => ({ ...chose, browserDashboard: undefined }) } });
+  assert.equal((await openDashboardAtSignIn(INSTALLED, old.deps)).why, 'app_shows_it');
+});
+
+test('opening now: the own address, at once, with the display when the system needs one', async () => {
+  const { openDashboardNow } = require('../install/sign-in-open.js');
+  const pc = computer();
+  assert.deepEqual(await openDashboardNow({ port: 3062 }, pc.deps), { opened: true });
+  assert.deepEqual(pc.did, ['open http://127.0.0.1:3062/'], 'no sign-in rule and no settings: it is a click');
+  const linux = computer({ backend: { canOpen: () => false, display: async () => ({ DISPLAY: ':0' }) } });
+  const seen = [];
+  linux.deps.open = async (url, env) => { seen.push([url, env]); };
+  assert.deepEqual(await openDashboardNow(INSTALLED, linux.deps), { opened: true });
+  assert.deepEqual(seen, [['http://127.0.0.1:3030/', { DISPLAY: ':0' }]]);
+  const none = computer({ backend: { canOpen: () => false, display: async () => null } });
+  assert.deepEqual(await openDashboardNow(INSTALLED, none.deps), { opened: false, why: 'cannot_open' });
+  assert.deepEqual(none.opened(), []);
 });

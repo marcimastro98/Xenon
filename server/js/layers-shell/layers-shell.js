@@ -110,6 +110,7 @@
   // Only the server's copy decides: the local one can be from before the switch,
   // and leaving on it reloads the page before the server answers, for ever.
   let sawWidgets = false;
+  let leftPage = false; // replaced by the driver page: nothing more to do here
   function followUsageMode(s) {
     if (!window.UsageMode) return false;
     if (typeof _hubHydratedFromServer !== 'undefined' && !_hubHydratedFromServer) return false;
@@ -119,9 +120,14 @@
     const leave = q.get('shell') === 'main' && (visit ? sawWidgets && !widgets : widgets);
     sawWidgets = sawWidgets || widgets;
     if (!leave) return false;
+    // Bit's birth on its stage, or due as the first run ends (companion.js): the page goes when the stage
+    // lets go, so a "widgets only" first run meets its Bit too (28 Nov 2026). That syncs again (below).
+    if (window.BitCompanion?.meeting?.() === true) return false;
     try { window.location.replace('/?shell=main'); } catch (e) { return false; }
+    leftPage = true;
     return true;
   }
+  if (typeof window.addEventListener === 'function') window.addEventListener('xenon-bit-birth', () => sync(false));
 
   function sync(force) {
     if (!supported() || !window.LayersModel) return;
@@ -242,6 +248,8 @@
 
   window.LayersShell = Object.freeze({
     sync: () => sync(false),
+    // The page is on its way to the driver page: what is on screen stays until it is gone (birth.js).
+    leaving: () => leftPage,
     // The shell pushed a new monitor list: windows have to move with it. A
     // shell that cannot draw layers (Linux on Wayland) pushes too, and must not
     // tell the server it can.

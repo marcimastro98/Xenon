@@ -60,17 +60,11 @@
   const ASSET_MAX_CHARS = 1000000;     // per asset (~730 KB: a screen-sized JPEG photo)
   const ASSETS_TOTAL_MAX = 1400000;    // whole set (~1 MB, like the tile picture cap)
 
-  // Rebuild {name → data URI} keeping only well-formed entries within the caps.
-  // Explicit known-shape rebuild (never a spread of untrusted input). This is the
-  // SINGLE owner of the asset rules: the client settings normalizer and the
-  // server's normalizeBgCustom both call it (window global / require), so the
-  // caps and the MIME allowlist can never drift apart.
-  //
-  // Objects this function produced are remembered (WeakSet) and returned as-is:
-  // normalizeSettings re-normalizes the same assets object on every settings
-  // mutation, and re-running the regex over ~900 KB of base64 each time would be
-  // pure waste. Callers never mutate a normalized map in place (copy-on-write
-  // everywhere), so the memo is safe.
+  // Rebuild {name → data URI} keeping only well-formed entries within the caps
+  // (known shape, never a spread of untrusted input). The SINGLE owner of the asset
+  // rules: the client normalizer and the server's normalizeBgCustom both call it.
+  // Its own results are remembered (WeakSet) and returned as-is: normalizeSettings
+  // re-normalizes on every mutation, and maps are copy-on-write everywhere.
   const CLEAN_ASSETS = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
   function sanitizeBgAssets(value) {
     if (CLEAN_ASSETS && value && CLEAN_ASSETS.has(value)) return value;
@@ -98,19 +92,11 @@
     "style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; " +
     "base-uri 'none'; form-action 'none'";
 
-  // Embed the user code as a real JS string literal inside the executed <script>.
-  // JSON.stringify makes a valid, quoted literal (handles quotes, backslashes and
-  // newlines); then every "<", ">" and the two JS line-terminator code points
-  // (U+2028/U+2029) are turned into \uXXXX escapes. That does two jobs at once:
-  // the substring "</script>" can never appear in the HTML source (so the snippet
-  // can't break out of the script element), and — because these are JS string
-  // escapes, not HTML entities — they decode back to the EXACT original
-  // characters when the browser parses the string.
-  //
-  // (A prior version used a <script type="text/plain"> block + textContent, but
-  // <script> is an HTML raw-text element that does NOT decode entities, so an
-  // escaped "&lt;" came back literally and any snippet using "<" failed to
-  // compile — every background rendered blank. Hence this JS-string approach.)
+  // Embed the user code as a real JS string literal inside the executed <script>:
+  // JSON.stringify, then "<", ">", U+2028 and U+2029 as \uXXXX escapes. "</script>"
+  // can never appear in the HTML source, and JS escapes (unlike HTML entities, which
+  // a raw-text <script> never decodes: every "<" once broke every background)
+  // decode back to the EXACT original characters.
   function encodeForJsString(code) {
     const json = JSON.stringify(String(code == null ? '' : code));
     let out = '';
@@ -147,27 +133,50 @@
     return on && GUARD_SRC ? GUARD_SRC : 'var G=null;';
   }
 
+  // Which function a frame paints. The same code may define drawFront() too, for
+  // what goes OVER the widgets: the dashboard runs it in a second frame
+  // (js/look/bg-front.js); surfaces with nothing in between ('both': previews, the
+  // desktop scene) paint it right after draw() on the one canvas.
+  const LAYER_TAILS = {
+    back: 'return (typeof draw==="function")?draw:null;',
+    front: 'return (typeof drawFront==="function")?drawFront:null;',
+    // drawFront on its own canvas over the first, as on the dashboard: its clearRect keeps the scene.
+    both: 'if(typeof draw!=="function")return null;if(typeof drawFront!=="function")return draw;'
+      + 'var __xf=document.createElement("canvas"),__xg=__xf.getContext("2d");__xf.style.cssText="position:fixed;inset:0";'
+      + 'document.body.appendChild(__xf);return function(c,t,w,h,a){c.save();draw(c,t,w,h,a);c.restore();var v=c.canvas;'
+      + 'if(__xf.width!==v.width||__xf.height!==v.height){__xf.width=v.width;__xf.height=v.height;}'
+      + '__xg.setTransform(c.getTransform());drawFront(__xg,t,w,h,a);};',
+  };
+  const hasFront = (code) => /\bdrawFront\b/.test(String(code || ''));
+
   // `guard` false turns the heavy-background guard off (the user's Settings
-  // choice); anything else keeps it on, previews included.
-  function buildSrcdoc(code, assets, fps, guard) {
+  // choice); anything else keeps it on, previews included. `opts.layer` picks
+  // LAYER_TAILS; `opts.epoch` (ms, timeOrigin-based) is the shared time zero, so
+  // both layers of one background show the same moment.
+  function buildSrcdoc(code, assets, fps, guard, opts) {
     const js = encodeForJsString(String(code || '').slice(0, CODE_MAX));
     const assetsJson = encodeForJsString(JSON.stringify(sanitizeBgAssets(assets)));
-    // sanitizeBgFps returns a plain bounded integer, so embedding it as a
-    // numeric literal is injection-safe by construction.
+    const o = opts || {};
+    const layer = Object.hasOwn(LAYER_TAILS, o.layer) ? o.layer : 'back';
+    const epoch = Number.isFinite(o.epoch) ? Number(o.epoch) : 'null';
+    // fps, epoch and layer are a bounded integer, a finite number and an
+    // allowlisted word: embedding them as literals is injection-safe.
     return '<!doctype html><html><head><meta charset="utf-8">' +
       '<meta http-equiv="Content-Security-Policy" content="' + FRAME_CSP + '">' +
       '<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}' +
       'canvas{display:block;width:100vw;height:100vh}</style></head><body>' +
       '<canvas id="c"></canvas>' +
-      '<script>' + WEBRTC_OFF + 'var __src=' + js + ',__assetsJson=' + assetsJson + ',__fps=' + sanitizeBgFps(fps) + ';' +
+      '<script>' + WEBRTC_OFF + 'var __src=' + js + ',__assetsJson=' + assetsJson + ',__fps=' + sanitizeBgFps(fps) +
+      ',__layer="' + layer + '",__tail=' + encodeForJsString(LAYER_TAILS[layer]) + ',__epoch=' + epoch + ';' +
       guardSource(guard !== false) + BOOTSTRAP + '</scr' + 'ipt>' +
       '</body></html>';
   }
 
   // Runs inside the frame. Sets up a DPR-aware canvas, decodes the bundled image
   // assets (data: URIs → loaded Image objects) and only THEN compiles the user
-  // snippet (contract: define `function draw(ctx, t, w, h, assets)`; assets is a
-  // {name → Image} map, also handed to the setup scope) and drives a
+  // snippet (contract: define `function draw(ctx, t, w, h, assets)`, optionally
+  // drawFront() alike; assets is a {name → Image} map, also handed to the setup
+  // scope with `layer`) and drives a
   // self-pausing rAF loop. Every user call is wrapped so one thrown error stops
   // the loop cleanly rather than spamming. Reads the snippet/assets from the
   // string literals the host embedded above.
@@ -202,15 +211,16 @@
     // the refresh rate. `el` stays on the real clock — skipping frames never
     // slows the animation down. The 1ms tolerance keeps a 60fps cap from
     // dropping every other vsync to timestamp jitter.
-    // After a paint the loop sleeps on a timer for most of the gap and only then
-    // asks for rAF: at 30 fps on a 240 Hz panel that is ~2 wake-ups per paint
-    // instead of 8. The timer ends RAF_LEAD ms early so a late timer never costs
-    // a paint; the early-skip check above still owns the exact cadence.
-    'var raf=0,tmo=0,start=null,step=1000/__fps,last=-1e9,RAF_LEAD=10,lastEl=0;',
-    'function next(){var wait=step-RAF_LEAD;if(wait>4){tmo=setTimeout(function(){tmo=0;raf=requestAnimationFrame(frame);},wait);}else raf=requestAnimationFrame(frame);}',
-    'function frame(t){raf=0;if(start===null)start=t;',
-    'if(t-last<step-1){raf=requestAnimationFrame(frame);return;}',
-    'last=t;var el=(t-start)/1000,t0=G?performance.now():0;lastEl=el;',
+    // Paints fall on one grid of absolute time (timeOrigin + rAF time), not on
+    // each frame's own start: two layers of a background then paint on the same
+    // vsyncs and the compositor makes one frame for both, not two (on the iGPU
+    // kiosk the cost follows the number of frames). Between paints the loop sleeps
+    // on a timer and wakes RAF_LEAD ms early, ~2 wake-ups per paint at 240 Hz.
+    'var raf=0,tmo=0,T0=performance.timeOrigin||0,start=__epoch==null?null:__epoch-T0,step=1000/__fps,due=0,RAF_LEAD=10,lastEl=0;',
+    'function next(){var wait=due-T0-performance.now()-RAF_LEAD;if(wait>4){tmo=setTimeout(function(){tmo=0;raf=requestAnimationFrame(frame);},wait);}else raf=requestAnimationFrame(frame);}',
+    'function frame(t){raf=0;if(start===null)start=t;var a=T0+t;',
+    'if(a<due-1){raf=requestAnimationFrame(frame);return;}',
+    'due=(Math.floor((a+1)/step)+1)*step;var el=Math.max(0,(t-start)/1000),t0=G?performance.now():0;lastEl=el;',
     'try{if(draw)draw(ctx,el,innerWidth,innerHeight,assets);}catch(e){report({k:"runtime",m:String(e&&e.message||e)});return;}',
     // Only after the warm-up: the first seconds pay for JIT and image decode.
     'if(G&&warmedUp){var lv=guardStep(G,performance.now()-t0,t0);if(lv>0)degrade(lv);if(still)return;}',
@@ -249,8 +259,8 @@
     // very first frame) can already drawImage() from the map. A broken data URI
     // is dropped and surfaced as an "asset" status — the rest still render.
     'function boot(){var cErr=null;',
-    'try{var factory=new Function("canvas","ctx","assets",__src+"\\n;return (typeof draw===\\"function\\")?draw:null;");',
-    'draw=factory(canvas,ctx,assets);}catch(e){draw=null;cErr=String(e&&e.message||e);}',
+    'try{var factory=new Function("canvas","ctx","assets","layer",__src+"\\n;"+__tail);',
+    'draw=factory(canvas,ctx,assets,__layer);}catch(e){draw=null;cErr=String(e&&e.message||e);}',
     'report(draw?null:{k:cErr?"compile":"nodraw",m:cErr||""});',
     // Always start playing, bypassing sync()'s pause gate: any host pause
     // reason present from the very first tick still lets the snippet's own
@@ -278,6 +288,8 @@
     let currentAssets = {};    // shallow snapshot of the mounted assets map — a changed image remounts too
     let currentFps = null;     // the mounted frame cap — a changed fps remounts too
     let currentGuard = null;   // the heavy-background guard on/off — a change remounts too
+    let currentLayer = null;   // 'back' on the dashboard, 'both' where nothing sits in between
+    let epoch = null;          // time zero of the mounted background, shared with its front layer
     let slowLevel = 0;         // the guard's last step for the mounted frame (0 = untouched)
     let frameEl = null;        // the live iframe, so the host can signal pause/resume
     let lastPaused = null;
@@ -292,36 +304,16 @@
       return true;
     }
 
-    // Performance / game mode — and idle — must stop EVERY animated backdrop,
-    // custom ones included. The built-in aurora/grid are CSS (paused/hidden via
-    // body classes), but this backdrop is an iframe running its own rAF, so
-    // hiding it wouldn't stop the work. The host posts a pause/resume the frame
-    // acts on — matching aurora/grid: paused under perf-mode (also hidden via
-    // CSS) and frozen under game-mode.
-    //
-    // `ambient-idle` is the whole-page idle freeze (ambient-idle.js): after a
-    // spell of no interaction (or the tab hidden) it pauses the aurora/grid and
-    // every decorative loop. A full-viewport repaint is the single most
-    // expensive backdrop, so it MUST join that freeze — otherwise a custom
-    // animated background is the one thing still burning GPU for a screen nobody
-    // is touching. On idle the loop stops entirely (0 cost, not just the fps
-    // cap); the first input resumes it 1:1. The frame's OWN visibilitychange
-    // already covers a hidden tab, but ambient-idle also fires on plain idle,
-    // which is exactly the Xeneon Edge case (always visible, rarely touched).
-    // `low-power-gpu`: the native kiosk deliberately renders on the weaker of
-    // two GPUs on a hybrid-GPU machine (apps/native/src-tauri/src/gpu.rs, set
-    // via js/native-bridge.js) to avoid a costly cross-adapter frame copy. That
-    // trade leaves less real-time budget on the weaker chip, and a full-viewport
-    // animated backdrop — the single most expensive layer on screen — can alone
-    // exceed it: confirmed live (a fps cap alone barely helped; only fully
-    // stopping the loop did) via PresentMon, the identical page still renders at
-    // 150+ FPS in a browser on the same PC's discrete GPU. Unlike the other
-    // three flags this one is permanent for the session, not contextual — the
-    // backdrop is a still image on this hardware instead of a temporary freeze.
-    // `overlay-frozen` (ambient-freeze.js): a frosted overlay is up, and the
-    // aurora/grid and background video already hold still behind its blur;
-    // this backdrop joins them, for the same flicker reason and to stop paying
-    // full-viewport repaints nobody can make out.
+    // Every animated backdrop stops (the frame's own rAF, not just a CSS hide) under:
+    // perf-mode and game-mode, like the aurora/grid; `ambient-idle`, the whole-page
+    // idle freeze (ambient-idle.js), which is the Xeneon Edge case (always visible,
+    // rarely touched): the loop stops entirely and the first input resumes it;
+    // `low-power-gpu`, the kiosk rendering on the weaker GPU of a hybrid machine
+    // (apps/native/src-tauri/src/gpu.rs via js/native-bridge.js), where a
+    // full-viewport backdrop alone exceeded the chip's budget and only stopping the
+    // loop helped (PresentMon), so there it is a still image for the session;
+    // `overlay-frozen` (ambient-freeze.js), a frosted overlay is up and nobody can
+    // make the backdrop out. The front layer (js/look/bg-front.js) reads this too.
     function hostPaused() {
       const c = document.body.classList;
       return c.contains('perf-mode') || c.contains('game-mode') || c.contains('ambient-idle')
@@ -361,12 +353,16 @@
       currentAssets = {};
       currentFps = null;
       currentGuard = null;
+      currentLayer = null;
       slowLevel = 0;
       frameEl = null;
     }
 
-    function mount(code, assets, fps, guard) {
-      const host = layer();
+    // One backdrop frame with every protection; js/look/bg-front.js builds its frame
+    // here too. `onLoad(frame)` runs on the first load, with null when the snippet
+    // replaced its own document (`location.href = 'https://…'`): that page is not
+    // our srcdoc and has none of its limits, so the frame goes and is never re-inserted.
+    function makeFrame(code, assets, fps, guard, opts, onLoad) {
       const frame = document.createElement('iframe');
       // No allow-same-origin: the frame runs at a null origin, isolated from the
       // dashboard. allow-scripts is the only capability it gets.
@@ -374,65 +370,65 @@
       frame.setAttribute('aria-hidden', 'true');
       frame.setAttribute('tabindex', '-1');
       frame.title = '';
-      // Transparent behind the canvas, always. The dashboard's root carries the
-      // theme's color-scheme (theme-tokens.js: dark on a dark theme) and the
-      // frame's document declares none; Chromium paints an OPAQUE WHITE backdrop
-      // behind a frame whose scheme differs from its element's. The canvas hid it
-      // until something emptied the canvas (a graphics reset on a KVM switch,
-      // Discord Nov 2026): then the whole dashboard sat on white instead of the
-      // theme's own colour. `normal` on the element matches the document's
-      // default, so nothing is painted behind it.
+      // Transparent behind the canvas, always: Chromium paints an OPAQUE WHITE
+      // backdrop behind a frame whose color-scheme differs from its element's (the
+      // root carries the theme's, theme-tokens.js), and it showed whenever the
+      // canvas emptied (a KVM switch, Discord Nov 2026). `normal` matches the document.
       frame.style.colorScheme = 'normal';
-      frame.srcdoc = buildSrcdoc(code, assets, fps, guard);   // buildSrcdoc sanitizes (second guard)
-      // Once the frame's script is live, tell it the current pause state (it may
-      // have been mounted while already in perf/game mode).
-      frameEl = frame;
-      lastPaused = null;
-      slowLevel = 0;
-      // A second load in the same browsing context means the snippet replaced
-      // its own document (`location.href = 'https://…'`): the page it went to is
-      // not our srcdoc, has none of its limits and would sit behind the whole
-      // dashboard. The frame goes; `current` stays set, so re-applying the same
-      // settings does not mount the same code straight back into the same escape
-      // (a new or edited background mounts as usual). Moving the layer is not a
-      // concern here: the frame is never re-inserted, only replaced.
+      frame.srcdoc = buildSrcdoc(code, assets, fps, guard, opts);   // buildSrcdoc sanitizes (second guard)
       let loads = 0;
       let firstWin = null;
       frame.addEventListener('load', () => {
         let win = null;
         try { win = frame.contentWindow; } catch { win = null; }
         if (loads++ > 0 && win && win === firstWin) {
-          if (frameEl === frame) frameEl = null;
           try { frame.remove(); } catch { /* gone */ }
+          onLoad(null);
           return;
         }
         firstWin = win;
-        syncPause(true);
+        onLoad(frame);
       });
-      host.replaceChildren(frame);
+      return frame;
+    }
+
+    function mount(code, assets, fps, guard, lay) {
+      epoch = (performance.timeOrigin || 0) + performance.now();
+      // `current` stays set when the frame escapes, so re-applying the same settings
+      // does not mount the same code straight back into the same escape.
+      const frame = makeFrame(code, assets, fps, guard, { layer: lay, epoch }, (live) => {
+        if (!live) { if (frameEl === frame) frameEl = null; return; }
+        syncPause(true);   // it may have been mounted while already paused
+      });
+      frameEl = frame;
+      lastPaused = null;
+      slowLevel = 0;
+      layer().replaceChildren(frame);
       current = code;
       currentAssets = Object.assign({}, (assets && typeof assets === 'object') ? assets : {});
       currentFps = sanitizeBgFps(fps);
       currentGuard = guard !== false;
+      currentLayer = lay;
     }
 
     // Mount `code` (+ optional bundled image assets, + the frame-rate cap) as the
-    // animated background, or clear it when falsy. Idempotent on the same
-    // code+assets+fps so re-applying settings — which happens on EVERY settings
-    // mutation — neither restarts the animation nor pays any per-call work
-    // proportional to the asset bytes.
-    function apply(code, assets, fps, guard) {
+    // animated background, or clear it when falsy. Idempotent on the same inputs, so
+    // re-applying settings (EVERY settings mutation) neither restarts the animation
+    // nor pays work proportional to the asset bytes. `lay` 'both' paints drawFront()
+    // on the same canvas, for surfaces with no widgets in between (desktop scene).
+    function apply(code, assets, fps, guard, lay) {
       // A sheet fills its window: nobody would see it, and the frame would keep running.
       if (typeof isSheetPage === 'function' && isSheetPage()) return;
       const next = (typeof code === 'string' && code.trim()) ? code.slice(0, CODE_MAX) : '';
       if (!next) { if (current !== null) unmount(); document.body.classList.remove('custom-bg-on'); return; }
       const rawAssets = (assets && typeof assets === 'object' && !Array.isArray(assets)) ? assets : {};
+      const want = lay === 'both' ? 'both' : 'back';
       if (next === current && sameAssetMaps(rawAssets, currentAssets) && sanitizeBgFps(fps) === currentFps
-          && (guard !== false) === currentGuard) {
+          && (guard !== false) === currentGuard && want === currentLayer) {
         document.body.classList.add('custom-bg-on');
         return;
       }
-      mount(next, rawAssets, fps, guard);
+      mount(next, rawAssets, fps, guard, want);
       document.body.classList.add('custom-bg-on');
     }
 
@@ -442,28 +438,30 @@
       new MutationObserver(() => syncPause()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     } catch { /* no MutationObserver → backdrop just won't auto-pause */ }
 
-    // The frame reports the snippet's status (null = clean, or {k,m} on failure).
-    // Relay it to the app as a DOM event so the settings editor can surface a
-    // friendly error. Source-checked against the live frame so nothing else can
-    // spoof a status; the payload is only ever rendered as textContent host-side.
-    // The guard's steps arrive the same way, as 'xenon-bg-slow' {level 1-3};
-    // the last one is kept for an editor opened afterwards (slowLevel()).
-    window.addEventListener('message', (e) => {
-      if (!frameEl || e.source !== frameEl.contentWindow) return;
-      const d = e && e.data;
-      if (!d || typeof d !== 'object') return;
-      if ('__xbgSlow' in d) { reportSlow(d.__xbgSlow); return; }
-      if (!('__xbgError' in d)) return;
-      const err = d.__xbgError;
+    // A frame's status (null = clean, or {k,m}) as a DOM event for the settings
+    // editor. Callers source-check the frame first, so nothing else can spoof a
+    // status; the payload is only ever rendered as textContent host-side.
+    function relayStatus(err, where) {
       try {
         document.dispatchEvent(new CustomEvent('xenon-bg-status', {
           detail: {
             ok: err == null,
             kind: (err && typeof err.k === 'string') ? err.k : '',
             message: (err && typeof err.m === 'string') ? err.m.slice(0, 300) : '',
+            layer: where === 'front' ? 'front' : 'back',
           },
         }));
       } catch { /* CustomEvent unsupported → no editor feedback, backdrop still works */ }
+    }
+
+    // The guard's steps arrive as {__xbgSlow}, relayed as 'xenon-bg-slow' {level 1-3};
+    // the last one is kept for an editor opened afterwards (slowLevel()).
+    window.addEventListener('message', (e) => {
+      if (!frameEl || e.source !== frameEl.contentWindow) return;
+      const d = e && e.data;
+      if (!d || typeof d !== 'object') return;
+      if ('__xbgSlow' in d) { reportSlow(d.__xbgSlow); return; }
+      if ('__xbgError' in d) relayStatus(d.__xbgError, 'back');
     });
 
     function reportSlow(level) {
@@ -475,8 +473,10 @@
     }
 
     window.CustomBg = {
-      apply, repaint, buildSrcdoc, sanitizeBgAssets, sanitizeBgFps,
+      apply, repaint, buildSrcdoc, sanitizeBgAssets, sanitizeBgFps, hasFront,
+      makeFrame, hostPaused, relayStatus,
       slowLevel: () => slowLevel,
+      epoch: () => epoch,
       // Caps + shape rules exported so the settings UI pre-checks (friendly
       // toasts) read the SAME numbers the sanitizer enforces.
       ASSET_DATA_RE, ASSET_MAX_COUNT, ASSET_MAX_CHARS, ASSETS_TOTAL_MAX,
@@ -486,7 +486,7 @@
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
-      buildSrcdoc, encodeForJsString, sanitizeBgAssets, sanitizeBgFps,
+      buildSrcdoc, encodeForJsString, sanitizeBgAssets, sanitizeBgFps, hasFront,
       CODE_MAX, ASSET_MAX_COUNT, ASSET_MAX_CHARS, ASSETS_TOTAL_MAX,
       FPS_MIN, FPS_MAX, FPS_DEFAULT,
     };

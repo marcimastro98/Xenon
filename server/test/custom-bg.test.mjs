@@ -164,20 +164,20 @@ test('sanitizeBgFps clamps to the 10–60 range and defaults to 30', () => {
 });
 
 test('buildSrcdoc embeds the sanitized fps as a numeric literal (default when omitted)', () => {
-  assert.ok(buildSrcdoc('function draw(){}').includes(',__fps=' + FPS_DEFAULT + ';'), 'omitted → default');
-  assert.ok(buildSrcdoc('function draw(){}', null, 15).includes(',__fps=15;'), 'explicit value embedded');
-  assert.ok(buildSrcdoc('function draw(){}', null, 9999).includes(',__fps=' + FPS_MAX + ';'), 'out-of-range clamped');
-  assert.ok(buildSrcdoc('function draw(){}', null, '<img onerror=x>').includes(',__fps=' + FPS_DEFAULT + ';'),
+  assert.ok(buildSrcdoc('function draw(){}').includes(',__fps=' + FPS_DEFAULT + ','), 'omitted → default');
+  assert.ok(buildSrcdoc('function draw(){}', null, 15).includes(',__fps=15,'), 'explicit value embedded');
+  assert.ok(buildSrcdoc('function draw(){}', null, 9999).includes(',__fps=' + FPS_MAX + ','), 'out-of-range clamped');
+  assert.ok(buildSrcdoc('function draw(){}', null, '<img onerror=x>').includes(',__fps=' + FPS_DEFAULT + ','),
     'a non-numeric value can never inject markup — it collapses to the default number');
 });
 
 test('the frame loop throttles paints to the embedded fps', () => {
   const html = buildSrcdoc('function draw(){}', null, 20);
   assert.ok(html.includes('step=1000/__fps'), 'paint interval derived from the cap');
-  assert.ok(html.includes('if(t-last<step-1){raf=requestAnimationFrame(frame);return;}'),
+  assert.ok(html.includes('if(a<due-1){raf=requestAnimationFrame(frame);return;}'),
     'early rAF ticks are skipped without painting');
   // Elapsed time stays on the real clock — skipping frames must not slow motion.
-  assert.ok(html.includes('var el=(t-start)/1000'), 'elapsed seconds follow the rAF timestamp');
+  assert.ok(html.includes('var el=Math.max(0,(t-start)/1000)'), 'elapsed seconds follow the rAF timestamp');
 });
 
 test('a background loses WebRTC before its code runs', () => {

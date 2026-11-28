@@ -3,8 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startApp, appFile } from '../../tools/app-shots/serve.mjs';
-import { pickScenes, cropTarget, viewportsFor, launchArgs } from '../../tools/app-shots/shoot.mjs';
+import { pickScenes, cropTarget, viewportsFor, launchArgs, langsFrom } from '../../tools/app-shots/shoot.mjs';
 import { SCENES } from '../../tools/app-shots/scenes.mjs';
+import { parseArgs, frameTimes, sheetHtml } from '../../tools/app-shots/strip.mjs';
 
 test('"/" is the dashboard and data/ is never served', () => {
   assert.match(appFile('/'), /server[\\/]index\.html$/);
@@ -34,6 +35,9 @@ test('the copy answers APIs empty and writes nothing', async () => {
 test('scenes are picked by name, an unknown one is an error, none means all', () => {
   assert.deepEqual(pickScenes([]), Object.keys(SCENES));
   assert.deepEqual(pickScenes(['sparks-mail', '--out', 'x']), ['sparks-mail']);
+  assert.deepEqual(pickScenes(['sparks-mail', '--lang', 'it,ja']), ['sparks-mail'], 'the languages are not scenes');
+  assert.deepEqual(langsFrom(['--lang', 'it, ja,']), ['it', 'ja']);
+  assert.deepEqual(langsFrom(['sparks-mail']), [''], 'one pass in the language of the scene');
   assert.throws(() => pickScenes(['nope']), /unknown scene: nope/);
   for (const [name, s] of Object.entries(SCENES)) assert.equal(typeof s.open, 'function', name);
 });
@@ -56,4 +60,34 @@ test('--gpu draws with the graphics card, and is not taken for a scene name', ()
   assert.deepEqual(launchArgs(['look-card']), []);
   assert.ok(launchArgs(['look-card', '--gpu']).includes('--enable-gpu'));
   assert.deepEqual(pickScenes(['look-card', '--gpu']), ['look-card']);
+});
+
+test('the Store home is shot on every screen it sells on, from the public catalog with invented authors', async () => {
+  const names = (scene) => viewportsFor(scene).map((v) => v.name);
+  assert.deepEqual(names('store-home'), ['desk', 'phone', 'edge', 'monitor']);
+  const monitor = viewportsFor('store-home').find((v) => v.name === 'monitor');
+  assert.deepEqual([monitor.width, monitor.height], [1920, 1080]);
+  const catalog = SCENES['store-home'].routes['/api/community/catalog'];
+  assert.ok(catalog.entries.some((e) => e.featured === 'main'), 'a hero to lead with');
+  // Community makers' names never ship in a fixture: Xenon's own, or the invented studio.
+  for (const e of catalog.entries) assert.ok(['xenon', 'Xenon', 'Studio North'].includes(e.author), e.id);
+  assert.equal(SCENES['store-home'].routes['/api/community/supporter'].saved, false);
+  assert.equal(SCENES['store-home-supporter'].routes['/api/community/supporter'].saved, true);
+});
+
+test('strip.mjs: a scene, a size, a span and a step; a bad one is an error, and the sheet says the time of each frame', () => {
+  const opt = parseArgs(['bit-birth-play', '--size', 'phone', '--from', '2600', '--to', '2700', '--step', '50', '--clip', '1,2,30,40', '--cols', '3']);
+  assert.equal(opt.scene, 'bit-birth-play');
+  assert.equal(opt.size, 'phone');
+  assert.deepEqual(opt.clip, { x: 1, y: 2, width: 30, height: 40 });
+  assert.deepEqual(frameTimes(opt), [2600, 2650, 2700]);
+  assert.throws(() => parseArgs(['nope']), /unknown scene/);
+  assert.throws(() => parseArgs(['bit-birth-play', '--size', 'tv']), /unknown size/);
+  assert.throws(() => parseArgs(['bit-birth-play', '--step', '0']), /out of range/);
+  assert.throws(() => parseArgs(['bit-birth-play', '--clip', '1,2']), /x,y,w,h/);
+  assert.throws(() => parseArgs(['bit-birth-play', '--to', '100000', '--step', '1']), /more than/);
+  assert.throws(() => parseArgs(['bit-birth-play', '--fast', '1']), /unknown option/);
+  const html = sheetHtml([{ ms: 0, src: 'data:image/png;base64,AA' }, { ms: 50, src: 'data:image/png;base64,AB' }], 2);
+  assert.match(html, /repeat\(2,1fr\)/);
+  assert.match(html, /<figcaption>50 ms<\/figcaption>/);
 });

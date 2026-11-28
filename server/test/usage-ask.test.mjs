@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { looseScripts, readFileSync as readFileSyncRaw } from './browser-source.mjs';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 import { makeDom, settle } from './mini-dom.mjs';
 import { appStringsSource } from './i18n-source.mjs';
 
@@ -13,6 +14,11 @@ const SRC = src('js/usage-ask/usage-ask.js');
 const SCRIPTS = ['look/view-melt', 'first-run/usage-mode', 'alerts/screen-name', 'layers/layer-drag', 'menu/xenon-menu-map', 'first-run/usage-ask-plan', 'first-run/usage-ask-picture', 'usage-ask/usage-ask']
   .map((name) => src('js/' + name + '.js'));
 const KEY_STEP = src('js/usage-ask/key-step.js');
+const require = createRequire(import.meta.url);
+const FRESH_LAYOUT = require('../grid/layout-normalize.js').normalizeDashboardLayout(structuredClone(require('../grid/layout-defaults.js').DEFAULT_DASHBOARD_LAYOUT));
+// "What do you use it for?": its table and its step, which the page fetches when the question opens.
+const PRESET_STEP = [src('../packages/core/src/starter-presets.js'), src('js/usage-ask/preset-step.js')];
+const STEPS = src('js/usage-ask/steps.js');
 
 const screen = (id, name, more = {}) => ({
   id, name, label: 'Display ' + id, width: 2560, height: 1440, x: 0, y: 0, primary: false, edge: false, ...more,
@@ -22,9 +28,22 @@ const SIDE = screen('B', 'LG', { x: 2560 });
 const EDGE = screen('C', 'XENEON EDGE', { width: 2560, height: 720, y: 1440, edge: true });
 
 // `key`: with the last step, "press the key" (js/usage-ask/key-step.js); without it the question
-// ends on Continue, as where the shell cannot draw Xenon.
-function load({ native = true, caps = { layers: true, menu: true }, usageMode = '', remote = false, layerPage = false, displays = [MAIN], refuse = [], offline = [], search = '', key = false, menuKey = 'ctrl+alt+m' } = {}) {
+// ends on Continue, as where the shell cannot draw Xenon. `presets`: the step in between has
+// arrived (js/usage-ask/preset-step.js), with what the server says of this PC (`can`, `found`).
+function load({ native = true, caps = { layers: true, menu: true }, usageMode = '', remote = false, layerPage = false, displays = [MAIN], refuse = [], offline = [], search = '', key = false, menuKey = 'ctrl+alt+m', presets = false, can = {}, found = [], bit = null, hub = true, nativeCaps = caps, browserOpens = true, stepsLate = false } = {}) {
   const { document } = makeDom();
+  document.head = document.createElement('head');
+  // steps.js, which the question asks for when it opens: without `presets` or `bit` it fails to load,
+  // as on a page where it never comes; `stepsLate` holds it until the test calls `arrive()`.
+  const asks = [];
+  const append = document.head.append.bind(document.head);
+  document.head.append = (...nodes) => {
+    append(...nodes);
+    for (const node of nodes.filter((n) => n.src === 'js/usage-ask/steps.js')) {
+      if (stepsLate) asks.push(node);
+      else queueMicrotask(() => node.onerror?.());
+    }
+  };
   const make = document.createElement;
   document.createElement = (t) => {
     const el = make(t);
@@ -48,7 +67,12 @@ function load({ native = true, caps = { layers: true, menu: true }, usageMode = 
   const freezes = [];
   const rails = [];
   const timers = [];
-  const state = { displays, dismissed: 0 };
+  const state = { displays, dismissed: 0, toasts: [] };
+  const marks = [];
+  const layouts = [];
+  const bitPosts = [];
+  const bitState = { now: bit, moods: [], played: [] };
+  const asked = [];
   const ctx = {
     document, console: { ...console, warn() {} },
     hubSettings: { usageMode, layers: { menuKey } },
@@ -57,6 +81,25 @@ function load({ native = true, caps = { layers: true, menu: true }, usageMode = 
     updateUsageMode: async (v) => { log.push('usage:' + v); },
     setSurfaceChoice: (patch) => surfaces.push(patch),
     fetch: async (url, init) => {
+      if (!init || !init.body) {
+        asked.push(url.slice('http://x'.length));
+        const body = url.endsWith('/actions/catalog') ? { capabilities: can } : { ok: true, found };
+        return { ok: true, json: async () => body };
+      }
+      if (url.includes('/api/bit/')) {
+        const path = url.slice(url.indexOf('/api/bit/'));
+        bitPosts.push([path, JSON.parse(init.body)]);
+        if (path === '/api/bit/hatch' && !hub) return { ok: true, json: async () => ({ ok: false, error: 'waiting' }) };
+        // The server's own copy: what it answers always includes what it was told before.
+        const was = bitState.server || bitState.now;
+        const next = path === '/api/bit/hatch' ? { ...was, hatched: true, name: 'Pixel' } : { ...was, prefs: { ...was.prefs, setup: true } };
+        bitState.server = next;
+        return { ok: true, json: async () => ({ ok: true, bit: next }) };
+      }
+      if (url.endsWith('/api/starter/browser')) {
+        log.push('browser');
+        return { ok: true, json: async () => ({ ok: true, opened: browserOpens }) };
+      }
       if (url.endsWith('/screen-menu')) {
         log.push('menu');
         assert.equal(init.body, '{"open":true,"section":"keys"}', 'on the shortcuts, where another key is chosen');
@@ -78,6 +121,10 @@ function load({ native = true, caps = { layers: true, menu: true }, usageMode = 
   ctx.addEventListener = (type, fn) => { if (type === 'blur') blurs.push(fn); };
   ctx.removeEventListener = (type, fn) => { if (type === 'blur') blurs.splice(blurs.indexOf(fn), 1); };
   ctx.navigator = { platform: 'Win32' };
+  // What the page is told when the question melts away (Bit's birth opens on it, companion.js).
+  const events = [];
+  ctx.CustomEvent = class { constructor(type) { this.type = type; } };
+  ctx.dispatchEvent = (e) => { events.push(e.type); return true; };
   ctx.self = ctx;
   ctx.top = ctx;
   ctx.__XENON_NATIVE__ = native;
@@ -88,15 +135,39 @@ function load({ native = true, caps = { layers: true, menu: true }, usageMode = 
     chooseScreen: (id, full) => chosen.push([id, full]),
   };
   ctx.SurfacePicker = { setUpPhone: () => log.push('phone') };
+  ctx.getDashboardLayout = () => structuredClone(FRESH_LAYOUT);
+  ctx.saveDashboardLayout = (layout) => { layouts.push(layout); log.push('layout'); };
+  ctx.applyDashboardLayout = () => log.push('redraw');
+  ctx.XenonUsageMarks = { mark: (id) => marks.push(id) };
+  ctx.__XENON_NATIVE_CAPS__ = nativeCaps;
+  if (bit) {
+    ctx.BitApp = {
+      state: () => bitState.now, heard: (next) => { bitState.now = next; }, personal: () => null, sweep() {}, TILE_HOLD: [],
+      // `look`: the person's own Bit, which only the step draws (the head keeps the classic one).
+      mount: (_host, opts) => { if (opts.look) bitState.moods.push(opts.mood); return { play: (clip) => bitState.played.push(clip) }; },
+    };
+    ctx.Xenon = { ...ctx.Xenon, bit: { clip: () => ({ frames: [] }) } };
+  }
+  const filed = [];
+  ctx.BitMessages = { file: async (list) => { filed.push(...list); return true; }, firstLine: (line) => line };
   ctx.TopbarMinimal = { peekRails: (on) => rails.push(on) };
-  ctx.XenonToast = { dismissAll: () => { state.dismissed += 1; } };
+  ctx.XenonToast = { dismissAll: () => { state.dismissed += 1; }, show: (o) => state.toasts.push(o) };
   ctx.ambientFreeze = (who, on) => freezes.push([who, on]);
   ctx.DeckShortcuts = { formatShortcut: (c) => c.split('+').map((p) => p.toUpperCase()).join(' + '), normalizeShortcut: (c) => c };
   vm.createContext(ctx);
   (key ? [...SCRIPTS.slice(0, -1), KEY_STEP, SCRIPTS.at(-1)] : SCRIPTS).forEach((code) => vm.runInContext(code, ctx));
+  // The page asks for these when the question opens; here they are simply there by then.
+  if ((presets || bit) && !stepsLate) vm.runInContext(STEPS, ctx);
+  if (presets && !stepsLate) PRESET_STEP.forEach((code) => vm.runInContext(code, ctx));
+  // The late steps.js comes in: its code runs, then the page hears it loaded.
+  const arrive = () => {
+    vm.runInContext(STEPS, ctx);
+    if (presets) PRESET_STEP.forEach((code) => vm.runInContext(code, ctx));
+    asks.splice(0).forEach((node) => node.onload?.());
+  };
   const press = (k, more = {}) => keyHandlers.slice().forEach((fn) => fn({ key: k, type: 'keydown', preventDefault() {}, ...more }));
   const release = (k, more = {}) => upHandlers.slice().forEach((fn) => fn({ key: k, type: 'keyup', preventDefault() {}, ...more }));
-  return { ctx, document, log, placed, surfaces, chosen, freezes, rails, timers, state, key: press, release, blurs, keyHandlers, U: ctx.UsageAsk };
+  return { ctx, document, log, placed, surfaces, chosen, freezes, rails, timers, state, layouts, marks, asked, bitPosts, bitState, filed, events, key: press, release, blurs, keyHandlers, arrive, asks, U: ctx.UsageAsk };
 }
 
 const rows = (d) => d.document.querySelectorAll('.ua-card');
@@ -235,15 +306,15 @@ test('tapping a monitor moves the dashboard, and the answer goes there', async (
   assert.deepEqual({ ...d.surfaces[0] }, { kind: 'screen', monitor: 'B', label: 'Display B', asked: true });
 });
 
-test('a monitor is a button only when the answer puts the dashboard on one', () => {
+test('a monitor is a button whenever there are screens to choose between', () => {
   const d = load({ displays: [MAIN, SIDE] });
   d.U.maybeStart();
   const hint = d.document.querySelector('.ua-hint');
   assert.equal(monitor(d, 'A').disabled, false);
   assert.ok(hint.classList.contains('is-on'));
   pick(d, 'widgets');
-  assert.equal(monitor(d, 'A').disabled, true);
-  assert.equal(hint.classList.contains('is-on'), false);
+  assert.equal(monitor(d, 'A').disabled, false, 'widgets only: the widgets have a screen to choose');
+  assert.equal(hint.textContent, 'Tap a screen to put the widgets there.');
   pick(d, 'dashboard');
   assert.equal(monitor(d, 'A').disabled, false);
   const one = load();
@@ -307,10 +378,22 @@ test("widgets in the app's own window: no melt into the dashboard, the dialog wa
   await go(d);
   assert.deepEqual(d.log, ['place:weather', 'place:media', 'place:system', 'usage:widgets']);
   assert.ok(rows(d).length > 0, 'still covering the dashboard while the window becomes the driver page');
+  assert.deepEqual(d.events, [], 'no melt: nothing opens on a page about to go');
   const stay = d.timers.find((t) => t.ms === 4000);
   assert.ok(stay, 'a window that did not leave closes the dialog anyway');
   stay.fn();
   assert.equal(rows(d).length, 0);
+});
+
+test("widgets in the app's own window with Bit's birth due: it melts into that stage, and the window waits for it", async () => {
+  const d = load({ search: '?shell=main' });
+  d.ctx.BitCompanion = { meeting: () => true };
+  d.U.maybeStart();
+  await go(d);
+  assert.deepEqual(d.log, ['place:weather', 'place:media', 'place:system', 'usage:widgets']);
+  assert.equal(rows(d).length, 0, 'the dialog gave way to the stage');
+  assert.deepEqual(d.events, ['xenon-first-run-done']);
+  assert.ok(!d.timers.some((t) => t.ms === 4000), 'the page leaves when the stage does (layers-shell.js)');
 });
 
 test("dashboard and both in the app's own window still melt into the dashboard", async () => {
@@ -320,6 +403,7 @@ test("dashboard and both in the app's own window still melt into the dashboard",
     pick(d, mode);
     await go(d);
     assert.equal(rows(d).length, 0, mode);
+    assert.deepEqual(d.events, ['xenon-first-run-done'], `${mode}: told once, in the change that closed it`);
     assert.ok(!d.timers.some((t) => t.ms === 4000), mode);
   }
 });
@@ -475,7 +559,7 @@ test('every text in all 11 languages, removed words gone', () => {
   const ctx = {};
   vm.runInNewContext(i18n.slice(0, i18n.search(/^function /m)) + '\nthis.i18n = i18n;', ctx);
   const keys = ['usage_ask_title', 'usage_ask_sub', 'usage_ask_go', 'usage_ask_recommended', 'usage_ask_both_title', 'usage_ask_widgets_title', 'usage_ask_dash_title',
-    'usage_ask_phone_title', 'usage_ask_widgets_one_body', 'usage_ask_dash_one_body', 'usage_ask_phone_body', 'usage_ask_phone_line', 'usage_ask_phone_go', 'usage_ask_screen_hint'];
+    'usage_ask_phone_title', 'usage_ask_widgets_one_body', 'usage_ask_dash_one_body', 'usage_ask_phone_body', 'usage_ask_other', 'usage_ask_other_phone', 'usage_ask_other_browser', 'usage_ask_step', 'usage_ask_screen_hint'];
   const holes = {
     usage_ask_both_body: ['{dash}', '{desk}'], usage_ask_widgets_body: ['{desk}'], usage_ask_dash_body: ['{dash}'],
     usage_ask_screen_aria: ['{name}'],
@@ -485,7 +569,7 @@ test('every text in all 11 languages, removed words gone', () => {
     const words = ctx.i18n[lang];
     for (const k of keys) assert.ok(words[k], lang + ' ' + k);
     for (const [k, marks] of Object.entries(holes)) marks.forEach((m) => assert.ok(words[k].includes(m), lang + ' ' + k + ' ' + m));
-    for (const gone of ['usage_ask_pick', 'usage_ask_chosen']) assert.equal(words[gone], undefined, lang + ' ' + gone);
+    for (const gone of ['usage_ask_pick', 'usage_ask_chosen', 'usage_ask_term_desk', 'usage_ask_browser_line', 'usage_ask_phone_line']) assert.equal(words[gone], undefined, lang + ' ' + gone);
     assert.ok(!words.usage_ask_sub.includes('{key}'), lang + ': the key is the last step now');
     if (lang !== 'en') keys.filter((k) => k.startsWith('usage_key_')).forEach((k) => assert.notEqual(words[k], ctx.i18n.en[k], lang + ' ' + k));
   }
@@ -494,13 +578,14 @@ test('every text in all 11 languages, removed words gone', () => {
 // The last step: press the key that opens Xenon (js/usage-ask/key-step.js).
 const title = (d) => d.document.querySelector('.ua-head h2').textContent;
 const chips = (d) => d.document.querySelectorAll('.uak-key');
-const timer = (d, ms) => d.timers.find((t) => t.ms === ms);
+// The last one set: Continue's own wait for steps.js (8 s too) comes before the key step's.
+const timer = (d, ms) => d.timers.findLast((t) => t.ms === ms);
 
 test('where this app draws Xenon, Continue leads to the key, and nothing moves before it', async () => {
   const d = load({ key: true });
   d.U.maybeStart();
   await go(d);
-  assert.equal(title(d), 'Last thing: open Xenon');
+  assert.equal(title(d), 'Open Xenon from the keyboard');
   assert.deepEqual(chips(d).map((c) => [c.textContent, c.dataset.part]), [['CTRL', 'ctrl'], ['ALT', 'alt'], ['M', 'm']]);
   assert.equal(d.document.querySelector('.uak-keys').getAttribute('aria-label'), 'CTRL + ALT + M');
   assert.equal(d.document.querySelectorAll('.ua-card').length, 0, 'the question has been answered');
@@ -515,7 +600,7 @@ test('the press, seen on SSE screen_menu, says so and then the answer goes throu
   d.U.maybeStart();
   await go(d);
   d.ctx.UsageAskKey.onMenu({ open: false });
-  assert.equal(title(d), 'Last thing: open Xenon', 'a close is not a press');
+  assert.equal(title(d), 'Open Xenon from the keyboard', 'a close is not a press');
   d.ctx.UsageAskKey.onMenu({ open: true, section: 'screens' });
   assert.equal(title(d), "That's it.");
   assert.ok(chips(d).every((c) => c.classList.contains('is-down')));
@@ -541,13 +626,13 @@ test('Later, or Esc, ends the step and opens nothing', async () => {
   }
 });
 
-test('no press in 20 seconds offers another key, which opens Xenon on the shortcuts', async () => {
+test('no press in 8 seconds offers another key, which opens Xenon on the shortcuts', async () => {
   const d = load({ key: true });
   d.U.maybeStart();
   await go(d);
   const late = d.document.querySelector('.uak-late');
   assert.equal(late.hidden, true);
-  timer(d, 20000).fn();
+  timer(d, 8000).fn();
   assert.equal(late.hidden, false);
   late.querySelector('button').click();
   await settle(60);
@@ -596,4 +681,364 @@ test('the page loads the key step before the question, its look after the questi
   assert.ok(at('js/usage-ask/key-step.js') < at('js/usage-ask/usage-ask.js"'), 'before the question that runs it');
   assert.ok(at('components/UsageAsk/UsageAskKey.css') > at('components/UsageAsk/UsageAsk.css'));
   assert.doesNotMatch(html, /onboarding|Onboarding|onb_/);
+});
+
+// ── "What do you use it for?" (js/usage-ask/preset-step.js) ──────────────────
+
+const presetRows = (d) => d.document.querySelectorAll('.ua-card').filter((c) => c.dataset.preset);
+const presetOn = (d) => presetRows(d).find((c) => c.classList.contains('is-on'));
+const presetBody = (d, id) => presetRows(d).find((c) => c.dataset.preset === id).querySelector('.ua-body').textContent;
+const shown = (layout) => Object.keys(layout.widgets).filter((w) => layout.widgets[w].visible && layout.widgets[w].page === 'dashboard').sort();
+
+test('the question fetches the step, its styles and what this PC has as it opens, once', () => {
+  const d = load({ presets: true });
+  d.U.maybeStart();
+  const head = d.document.head.children;
+  assert.deepEqual(head.filter((n) => n.tagName === 'SCRIPT').map((n) => n.src), ['shared/src/starter-presets.js', 'js/usage-ask/preset-step.js']);
+  assert.deepEqual(head.filter((n) => n.tagName === 'LINK').map((n) => n.href), ['components/UsageAsk/UsageAskPreset.css']);
+  assert.deepEqual(d.asked, ['/actions/catalog', '/api/starter/facts']);
+});
+
+// A quick Continue on a slow first start: the layouts' own scripts are still on their way.
+const lateScript = (d) => d.document.head.children.filter((n) => n.tagName === 'SCRIPT').at(-1);
+
+test('a quick Continue waits a moment for the layouts still on their way, then shows them', async () => {
+  const d = load({ bit: EGG, key: true, displays: [MAIN, SIDE] });   // the steps are there, not yet the layouts
+  d.U.maybeStart();
+  await go(d);
+  assert.equal(title(d), 'How do you want to use Xenon?', 'nothing moves while they come');
+  PRESET_STEP.forEach((code) => vm.runInContext(code, d.ctx));
+  assert.equal(d.document.querySelector('.ua-go').getAttribute('aria-busy'), 'true');
+  lateScript(d).onload();
+  await settle(60);
+  assert.equal(title(d), 'What do you use it for?');
+  assert.equal(d.document.querySelector('.ua-step').getAttribute('aria-label'), 'Step 2 of 3');
+});
+
+test('layouts that never come: after the moment, the key, and the first run goes on', async () => {
+  const d = load({ bit: EGG, key: true, displays: [MAIN, SIDE] });
+  d.U.maybeStart();
+  await go(d);
+  assert.equal(!!d.document.querySelector('.uak'), false, 'not straight to the key');
+  const wait = d.timers.find((x) => x.ms === 8000);
+  assert.ok(wait, 'a wait, never longer than 8 s');
+  assert.equal(d.document.querySelector('.ua-go').getAttribute('aria-busy'), 'true', 'Continue says it is working');
+  wait.fn();
+  await settle(60);
+  assert.ok(d.document.querySelector('.uak'), 'on to the key');
+});
+
+test('Continue leads to the five layouts; nothing is placed or saved before the second answer', async () => {
+  const d = load({ presets: true });
+  d.U.maybeStart();
+  await go(d);
+  assert.equal(d.document.querySelector('.ua-head h2').textContent, 'What do you use it for?');
+  assert.deepEqual(presetRows(d).map((c) => c.dataset.preset), ['essentials', 'gaming', 'work', 'streaming', 'monitoring']);
+  assert.equal(presetOn(d).dataset.preset, 'essentials');
+  assert.equal(presetRows(d)[0].querySelector('.ua-rec').textContent, 'Recommended');
+  assert.equal(d.document.querySelector('.ua-left').inert, true, 'the screens are no longer there to tap');
+  assert.deepEqual(d.log, []);
+  assert.equal(d.U.isOpen(), true);
+});
+
+test('the layout this PC suggests comes first and starts chosen', async () => {
+  const d = load({ presets: true, found: ['gaming', 'work'], displays: [MAIN, SIDE] });
+  d.U.maybeStart();
+  await go(d);
+  assert.deepEqual(presetRows(d).map((c) => c.dataset.preset), ['gaming', 'essentials', 'work', 'streaming', 'monitoring']);
+  assert.equal(presetOn(d).dataset.preset, 'gaming');
+  assert.equal(presetRows(d).filter((c) => c.querySelector('.ua-rec')).length, 1);
+});
+
+test('a row names the tiles this PC really gets: the page, or the widgets where there is no page', async () => {
+  const bare = load({ presets: true, displays: [MAIN, SIDE] });
+  bare.U.maybeStart();
+  await go(bare);
+  assert.equal(presetBody(bare, 'gaming'), 'perf, deck, media, chat');
+  const full = load({ presets: true, displays: [MAIN, SIDE], can: { fanControl: true }, found: ['discord'] });
+  full.U.maybeStart();
+  await go(full);
+  assert.equal(presetBody(full, 'gaming'), 'perf, deck, media, discord, chat');
+  const widgets = load({ presets: true });
+  widgets.U.maybeStart();
+  await go(widgets);
+  assert.equal(presetBody(widgets, 'gaming'), 'system, media');
+});
+
+test('both, Gaming: its page replaces the first one, its widgets go on the desktop, and both are counted', async () => {
+  const d = load({ presets: true, displays: [MAIN, SIDE], can: { frameStats: true } });
+  const seeded = [];
+  d.ctx.StarterPage = { seedDeck: async (id, pageId) => { seeded.push(id + ':' + pageId); return true; } };
+  d.U.maybeStart();
+  await go(d);
+  presetRows(d).find((c) => c.dataset.preset === 'gaming').click();
+  await go(d);
+  assert.deepEqual(d.log, ['layout', 'redraw', 'place:system', 'place:media', 'place:perf', 'usage:both']);
+  assert.deepEqual(shown(d.layouts[0]), ['chat', 'deck', 'media', 'perf']);
+  assert.deepEqual(seeded, [`gaming:${d.layouts[0].pages[0].id}`], 'the Deck under the frame rate gets its game keys');
+  assert.deepEqual({ ...d.placed[2] }, { type: 'layerPlace', widget: 'perf', surface: 'overlay', position: 'top-left', size: 'hud', show: 'gaming' });
+  assert.deepEqual(d.marks, ['start.mode.both', 'start.preset.gaming']);
+  assert.equal(d.U.isOpen(), false);
+});
+
+test('Essentials leaves the page a new install already has, and places the three widgets', async () => {
+  const d = load({ presets: true });
+  d.U.maybeStart();
+  await go(d);
+  await go(d);
+  assert.deepEqual(d.log, ['place:weather', 'place:media', 'place:system', 'usage:widgets']);
+  assert.deepEqual(d.layouts, []);
+  assert.deepEqual(d.marks, ['start.mode.widgets', 'start.preset.essentials']);
+});
+
+test('dashboard only: the page takes the layout and no widget is placed', async () => {
+  const d = load({ presets: true });
+  d.U.maybeStart();
+  pick(d, 'dashboard');
+  await go(d);
+  presetRows(d).find((c) => c.dataset.preset === 'work').click();
+  await go(d);
+  assert.deepEqual(d.log, ['layout', 'redraw', 'usage:dashboard']);
+  assert.deepEqual(shown(d.layouts[0]), ['calendar', 'chat', 'notes', 'tasks']);
+});
+
+test('the layouts: arrows move and wrap, Enter confirms, a held Enter does not', async () => {
+  const d = load({ presets: true });
+  d.U.maybeStart();
+  d.key('Enter');
+  await settle(60);
+  assert.equal(presetOn(d).dataset.preset, 'essentials');
+  d.key('Enter', { repeat: true });
+  await settle(60);
+  assert.equal(d.U.isOpen(), true, 'the Enter still held from the first answer');
+  d.key('ArrowUp');
+  assert.equal(presetOn(d).dataset.preset, 'monitoring');
+  d.key('ArrowDown');
+  d.key('ArrowDown');
+  assert.equal(presetOn(d).dataset.preset, 'gaming');
+  assert.deepEqual(d.log, [], 'the first question no longer hears the keys');
+  d.key('Enter');
+  await settle(60);
+  assert.deepEqual(d.marks, ['start.mode.widgets', 'start.preset.gaming']);
+});
+
+test('the picture follows the row: the layout on the dashboard, its widgets on the desktop', async () => {
+  const d = load({ presets: true, displays: [MAIN, EDGE] });
+  d.U.maybeStart();
+  await go(d);
+  presetRows(d).find((c) => c.dataset.preset === 'work').click();
+  const face = (id) => monitor(d, id).querySelector('.ua-face');
+  assert.ok(face('C').querySelectorAll('.ua-dash').every((img) => img.src.endsWith('preset-work-edge.webp')));
+  assert.ok(face('A').querySelectorAll('.ua-dash').every((img) => img.src.endsWith('preset-work-wide.webp')));
+  assert.deepEqual(face('A').querySelector('.ua-widgets').children.map((img) => img.src.split('/').pop()), ['widget-tasks.webp', 'widget-calendar.webp', 'widget-weather.webp']);
+  presetRows(d).find((c) => c.dataset.preset === 'essentials').click();
+  assert.ok(face('C').querySelectorAll('.ua-dash').every((img) => img.src.endsWith('dash-edge.webp')), 'Essentials is the default page');
+});
+
+test('with the key step: the layouts first, then the key, and only then anything moves', async () => {
+  const d = load({ presets: true, key: true });
+  d.U.maybeStart();
+  await go(d);
+  assert.equal(presetRows(d).length, 5);
+  await go(d);
+  assert.ok(d.document.querySelector('.uak'), 'the key step took the column');
+  assert.deepEqual(d.log, []);
+  d.ctx.UsageAskKey.onMenu({ open: true });
+  d.timers.find((t) => t.ms === 1800).fn();
+  await settle(60);
+  assert.deepEqual(d.log, ['place:weather', 'place:media', 'place:system', 'usage:widgets']);
+});
+
+// ── Bit is not met in the dialog: its room opens at full screen afterwards (js/bit-companion/companion.js)
+const EGG = { ok: true, hatched: false, prefs: { place: 'corner', setup: false } };
+
+test('an egg is left for its own room: the dialog never hatches it nor marks its setup', async () => {
+  const d = load({ presets: true, bit: EGG, key: true, displays: [MAIN, SIDE] });
+  d.U.maybeStart();
+  await go(d);
+  await go(d);
+  assert.ok(d.document.querySelector('.uak'), 'straight from the layouts to the key');
+  assert.deepEqual(d.bitPosts, []);
+  assert.deepEqual(d.bitState.moods, [], 'no egg drawn in the dialog');
+  assert.equal(d.bitState.now.prefs.setup, false, 'the room still opens by itself');
+});
+
+test('the whole first run: where, what for, the key, and only then anything moves', async () => {
+  const d = load({ presets: true, bit: EGG, key: true, displays: [MAIN, SIDE] });
+  d.U.maybeStart();
+  await go(d);
+  assert.equal(presetRows(d).length, 5);
+  await go(d);
+  assert.ok(d.document.querySelector('.uak'), 'the key step took the column');
+  assert.deepEqual(d.log, []);
+  d.ctx.UsageAskKey.onMenu({ open: true });
+  d.timers.find((t) => t.ms === 1800).fn();
+  await settle(60);
+  assert.deepEqual(d.log, ['place:weather', 'place:media', 'place:system', 'usage:both']);
+  assert.deepEqual(d.marks, ['start.mode.both', 'start.preset.essentials']);
+});
+
+test('widgets only: a tap puts the widgets on that screen, and the first ones land there', async () => {
+  const d = load({ displays: [MAIN, SIDE, EDGE] });
+  d.U.maybeStart();
+  pick(d, 'widgets');
+  assert.equal(monitor(d, 'A').getAttribute('aria-pressed'), 'true', 'the main screen to start with');
+  monitor(d, 'B').click();
+  assert.equal(monitor(d, 'B').getAttribute('aria-pressed'), 'true');
+  assert.equal(monitor(d, 'B').dataset.show, 'widgets');
+  assert.equal(monitor(d, 'A').dataset.show, 'plain');
+  assert.equal(bodyOf(d, 'widgets'), 'Widgets on LG, over the desktop. No window.');
+  assert.match(monitor(d, 'C').getAttribute('aria-label'), /widgets/);
+  await go(d);
+  assert.ok(d.placed.length > 0 && d.placed.filter((a) => a.surface === 'desktop').every((a) => a.monitor === 'B'), 'placed on the screen tapped');
+});
+
+test('both: the switch says what a tap places; the two swap when one lands on the other', async () => {
+  const d = load({ displays: [MAIN, SIDE, EDGE] });
+  d.U.maybeStart();
+  const choice = d.document.querySelector('.ua-place');
+  assert.ok(choice.classList.contains('is-on'));
+  const opt = (what) => choice.querySelectorAll('button').find((b) => b.dataset.what === what);
+  assert.equal(opt('dash').getAttribute('aria-checked'), 'true', 'the dashboard first, as before');
+  opt('desk').click();
+  assert.equal(d.document.querySelector('.ua-hint').textContent, 'Tap a screen to put the widgets there.');
+  monitor(d, 'B').click();
+  assert.equal(bodyOf(d, 'both'), 'The dashboard on XENEON EDGE, the widgets on LG.');
+  monitor(d, 'C').click();
+  assert.equal(bodyOf(d, 'both'), 'The dashboard on LG, the widgets on XENEON EDGE.', 'widgets onto the dashboard: they swap');
+  pick(d, 'widgets');
+  assert.equal(choice.classList.contains('is-on'), false, 'one thing to place: no switch');
+  pick(d, 'both');
+  await go(d);
+  assert.deepEqual(d.chosen.map(([id]) => id), ['B']);
+  assert.ok(d.placed.filter((a) => a.surface === 'desktop').every((a) => a.monitor === 'C'));
+});
+
+test('the browser line: widgets placed here, the dashboard opened in the browser, then widgets only', async () => {
+  for (const displays of [[MAIN], [MAIN, SIDE]]) {
+    const d = load({ displays, search: '?shell=main' });
+    d.U.maybeStart();
+    const line = d.document.querySelector('.ua-other');
+    assert.equal(line.textContent.startsWith('Or the dashboard:'), true, 'shown on any number of screens');
+    line.querySelector('.ua-browser').click();
+    await settle(60);
+    const at = d.log.indexOf('browser');
+    assert.ok(at > 0 && d.log.slice(0, at).some((x) => x.startsWith('place:')), 'the widgets first, then the tab');
+    assert.equal(d.log.at(-1), 'usage:widgets', 'the app keeps widgets only');
+    assert.equal(d.U.isOpen(), true, 'the dialog stays until the window leaves for the driver page');
+  }
+});
+
+test('a browser that did not open: the dashboard stays in the app, and a toast says so', async () => {
+  const d = load({ displays: [MAIN], search: '?shell=main', browserOpens: false });
+  d.U.maybeStart();
+  d.document.querySelector('.ua-browser').click();
+  await settle(60);
+  assert.equal(d.log.at(-1), 'usage:dashboard');
+  assert.equal(d.state.toasts.length, 1);
+  assert.equal(d.state.toasts[0].message, 'The browser did not open: the dashboard stays here, in the app.');
+  assert.equal(d.U.isOpen(), false, 'melted into the dashboard');
+});
+
+test('the step count: the question is the first of three, and each step says where it is', async () => {
+  const d = load({ displays: [MAIN, SIDE], key: true, presets: true });
+  d.U.maybeStart();
+  const step = () => d.document.querySelector('.ua-step').getAttribute('aria-label');
+  assert.equal(step(), 'Step 1 of 3');
+  assert.equal(d.document.querySelector('.ua-step').children.length, 3, 'one dot a step');
+  await go(d);
+  assert.equal(step(), 'Step 2 of 3');
+  await go(d);
+  assert.equal(step(), 'Step 3 of 3');
+  assert.ok(d.document.querySelector('.uak'), 'on the key');
+});
+
+// ── Back, on every step after the question (js/usage-ask/steps.js) ─────────────────────
+const back = (d) => d.document.querySelector('.ua-back');
+
+test('Back from the layouts: the question again, as it was left, and the layout chosen is kept', async () => {
+  const d = load({ presets: true, displays: [MAIN, SIDE] });
+  d.U.maybeStart();
+  assert.equal(back(d), null, 'nothing before the question');
+  const first = d.document.querySelector('.ua-step').getAttribute('aria-label');
+  pick(d, 'widgets');
+  await go(d);
+  assert.equal(back(d).hidden, false);
+  assert.equal(back(d).getAttribute('aria-label'), 'Back');
+  assert.deepEqual([...back(d).parentNode.children].map((n) => n.className), ['ua-back', 'ua-go'], 'beside Continue');
+  presetRows(d).find((r) => r.dataset.preset === 'work').click();
+  back(d).click();
+  await settle(60);
+  assert.equal(title(d), 'How do you want to use Xenon?');
+  assert.equal(onRow(d).dataset.mode, 'widgets', 'the answer they had given');
+  assert.equal(back(d), null);
+  assert.equal(d.document.querySelector('.ua-left').inert, false, 'the screens can be tapped again');
+  assert.equal(d.document.querySelector('.ua-step').getAttribute('aria-label'), first, 'the dots as they were');
+  assert.deepEqual(d.log, [], 'nothing moved');
+  await go(d);
+  assert.equal(presetOn(d).dataset.preset, 'work', 'the layout they had picked');
+  await go(d);
+  assert.equal(d.log.at(-1), 'usage:widgets');
+});
+
+test('Back from the key: the layouts again, then forward to the key', async () => {
+  const d = load({ presets: true, key: true, displays: [MAIN, SIDE] });
+  d.U.maybeStart();
+  await go(d);
+  await go(d);
+  assert.ok(d.document.querySelector('.uak'));
+  assert.deepEqual([...back(d).parentNode.children].map((n) => n.className), ['ua-back', 'uak-later'], 'beside Later');
+  back(d).click();
+  await settle(60);
+  assert.equal(title(d), 'What do you use it for?');
+  assert.equal(d.ctx.UsageAskKey.isOn(), false, 'the key step stopped listening');
+  assert.equal(d.document.querySelector('.ua-step').getAttribute('aria-label'), 'Step 2 of 3');
+  await go(d);
+  assert.ok(d.document.querySelector('.uak'), 'and forward again');
+  assert.equal(d.document.querySelector('.ua-step').getAttribute('aria-label'), 'Step 3 of 3');
+  assert.deepEqual(d.log, [], 'nothing moved on the way');
+});
+
+test('Bit says once where to write to it, when the first page has no chat', async () => {
+  const run = async (opts, choose, layout) => {
+    const d = load({ presets: true, ...opts });
+    d.U.maybeStart();
+    if (choose) pick(d, choose);
+    await go(d);
+    if (layout) presetRows(d).find((r) => r.dataset.preset === layout).click();
+    await go(d);
+    await settle(60);
+    return d.filed.map((m) => m.id);
+  };
+  assert.deepEqual(await run({ displays: [MAIN, SIDE] }, 'both', 'monitoring'), ['start:chat']);
+  assert.deepEqual(await run({ displays: [MAIN, SIDE] }, 'both', 'gaming'), [], 'Gaming has the chat');
+  assert.deepEqual(await run({ displays: [MAIN, SIDE] }, 'both', 'work'), [], 'Work has the chat');
+  assert.deepEqual(await run({ displays: [MAIN, SIDE] }, 'both', 'essentials'), []);
+  assert.deepEqual(await run({}, 'widgets', 'essentials'), ['start:chat'], 'widgets only: no page, no chat');
+});
+
+// Found 28 Nov 2026 by tools/first-run-journey: Continue pressed as soon as the question showed went
+// straight to the key, because steps.js (which brings the layouts) had not arrived yet.
+test('Continue before the steps have come waits for them, and the layouts still show', async () => {
+  const d = load({ presets: true, key: true, stepsLate: true, displays: [MAIN, SIDE] });
+  d.U.maybeStart();
+  assert.equal(d.asks.length, 1, 'steps.js is asked for when the question opens');
+  d.document.querySelector('.ua-go').click();
+  await settle(60);
+  assert.equal(title(d), 'How do you want to use Xenon?', 'not on to the key while they come');
+  assert.ok(d.timers.some((x) => x.ms === 8000), 'a wait, never longer than 8 s');
+  d.arrive();
+  await settle(60);
+  assert.equal(title(d), 'What do you use it for?');
+});
+
+test('steps that never come: after the moment, the key, and the first run goes on', async () => {
+  const d = load({ key: true, stepsLate: true, displays: [MAIN, SIDE] });
+  d.U.maybeStart();
+  d.document.querySelector('.ua-go').click();
+  await settle(60);
+  assert.equal(!!d.document.querySelector('.uak'), false);
+  d.timers.find((x) => x.ms === 8000).fn();
+  await settle(60);
+  assert.ok(d.document.querySelector('.uak'), 'on to the key');
 });

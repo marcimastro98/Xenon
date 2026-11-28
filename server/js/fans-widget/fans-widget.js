@@ -210,6 +210,7 @@
       if (shown) countSlot.textContent = String(shown); else countSlot.remove();
 
       const body = el('div', 'fanw-scroll');
+      body.dataset.fans = shown > 6 ? 'many' : shown > 3 ? 'some' : 'few'; // how tall a row may grow (FansWidget.css)
       groups.forEach(g => {
         const sect = el('div', 'fanw-group');
         // With one source the heading is just a label for the obvious — the tile

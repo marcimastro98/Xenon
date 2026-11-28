@@ -43,6 +43,15 @@
     if ((left || joined) && bar && bar.reflowIsland) bar.reflowIsland();
   }
 
+  // Somebody is at this screen: its first move, touch or key. -> stops waiting for it.
+  const PRESENCE = ['pointermove', 'pointerdown', 'keydown'];
+  function presence(fn) {
+    const off = () => { for (const name of PRESENCE) document.removeEventListener(name, on); };
+    function on() { off(); fn(); }
+    for (const name of PRESENCE) document.addEventListener(name, on, { passive: true });
+    return off;
+  }
+
   // It is about this moment, so it neither folds nor waits in the clock: it stays until
   // its asker closes it, on an answer or with the moment gone. Nothing else takes the
   // top centre meanwhile (.bm-ask in BitMessage.css, quiet() in bit-messages.js).
@@ -79,5 +88,5 @@
     };
   }
 
-  window.BitMessageCardPieces = { GREETING, el, button, stillNow, faceHome, seat, ask };
+  window.BitMessageCardPieces = { GREETING, el, button, stillNow, faceHome, seat, ask, presence };
 })();

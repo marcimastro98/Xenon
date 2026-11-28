@@ -1,0 +1,535 @@
+{
+ "ok": true,
+ "entries": [
+  {
+   "id": "tiny-lights",
+   "kind": "widget",
+   "name": "Lights Button",
+   "author": "xenon",
+   "supportersOnly": false,
+   "locked": false,
+   "description": "One round button that turns all your PC lights on and off: iCUE, WLED, Hue, Nanoleaf, OpenRGB, Home Assistant lights and Chroma, whatever you set up in Settings, Lighting.",
+   "addedAt": "2026-11-21",
+   "preview": {
+    "accent": "#1ed760",
+    "bg": "#101418",
+    "text": "#ffffff"
+   },
+   "version": "1.0.1",
+   "category": "system",
+   "tags": [
+    "lighting",
+    "rgb",
+    "button",
+    "minimal"
+   ],
+   "shots": 2,
+   "screenshot": true,
+   "pkgId": "tiny-lights"
+  },
+  {
+   "id": "tear-off",
+   "kind": "widget",
+   "name": "Tear-Off",
+   "author": "xenon",
+   "supportersOnly": false,
+   "locked": false,
+   "description": "A plain clock with the weekday and the date, printed like the sheet of a tear-off calendar.",
+   "addedAt": "2026-11-21",
+   "preview": {
+    "accent": "#B42A17",
+    "bg": "#ECE5D3",
+    "text": "#1F1B16"
+   },
+   "version": "1.0.1",
+   "category": "tools",
+   "tags": [
+    "clock",
+    "date",
+    "calendar",
+    "paper",
+    "minimal"
+   ],
+   "shots": 2,
+   "screenshot": true,
+   "pkgId": "tear-off"
+  },
+  {
+   "id": "alibi",
+   "kind": "widget",
+   "name": "Culprit",
+   "author": "Xenon",
+   "supportersOnly": false,
+   "locked": true,
+   "description": "A frame counter that also tells you who is to blame when a game lags: this PC, the Wi-Fi, the home line or the provider.",
+   "addedAt": "2026-11-10",
+   "preview": {
+    "accent": "#ff4034",
+    "bg": "#0c0e11",
+    "text": "#f4f4f0"
+   },
+   "version": "1.3.0",
+   "featured": "on",
+   "category": "system",
+   "tags": [
+    "gaming",
+    "fps",
+    "ping",
+    "lag",
+    "overlay"
+   ],
+   "shots": 4,
+   "screenshot": true,
+   "sparks": 300,
+   "pkgId": "alibi"
+  },
+  {
+   "id": "car-stereo-scene",
+   "kind": "ambient",
+   "name": "Joyride Scene",
+   "author": "xenon",
+   "supportersOnly": true,
+   "locked": true,
+   "description": "Joyride as a fullscreen Ambient scene.",
+   "addedAt": "2026-11-08",
+   "preview": {
+    "accent": "#ffb24a",
+    "bg": "#101012",
+    "text": "#e6e3dc"
+   },
+   "version": "1.0.0",
+   "category": "media",
+   "tags": [
+    "ambient",
+    "music",
+    "car",
+    "cassette",
+    "clock"
+   ],
+   "shots": 2,
+   "screenshot": true,
+   "trial": "now",
+   "pkgId": "car-stereo-scene"
+  },
+  {
+   "id": "car-stereo",
+   "kind": "bundle",
+   "name": "Joyride",
+   "author": "xenon",
+   "supportersOnly": true,
+   "locked": true,
+   "description": "A car stereo for your real music, on a page of its own.",
+   "addedAt": "2026-11-08",
+   "preview": {
+    "accent": "#ffb24a",
+    "bg": "#101012",
+    "text": "#e6e3dc"
+   },
+   "version": "1.0.0",
+   "featured": "main",
+   "category": "media",
+   "tags": [
+    "music",
+    "spotify",
+    "car",
+    "cassette",
+    "supporter"
+   ],
+   "shots": 4,
+   "screenshot": true,
+   "trial": "now"
+  },
+  {
+   "id": "casa",
+   "kind": "widget",
+   "name": "Wall Plate",
+   "author": "xenon",
+   "supportersOnly": true,
+   "locked": true,
+   "description": "Your Home Assistant devices as wall plates.",
+   "addedAt": "2026-10-16",
+   "preview": {
+    "accent": "#FFB36E",
+    "bg": "#141617",
+    "text": "#E8EAE7"
+   },
+   "version": "2.0.0",
+   "featured": "on",
+   "category": "smart-home",
+   "tags": [
+    "home-assistant",
+    "smart-home",
+    "controls",
+    "camera",
+    "supporter"
+   ],
+   "shots": 6,
+   "screenshot": true,
+   "pkgId": "casa"
+  },
+  {
+   "id": "pagina-100",
+   "kind": "bundle",
+   "name": "Pagina 100",
+   "author": "xenon",
+   "supportersOnly": false,
+   "locked": false,
+   "description": "A teletext page.",
+   "addedAt": "2026-10-02",
+   "preview": {
+    "accent": "#ffe93a",
+    "bg": "#050508",
+    "text": "#f2f2ea"
+   },
+   "version": "1.0.0",
+   "category": "style",
+   "tags": [
+    "teletext",
+    "retro",
+    "pixel",
+    "news",
+    "ambient"
+   ],
+   "shots": 4,
+   "screenshot": true
+  },
+  {
+   "id": "workload-river",
+   "kind": "widget",
+   "name": "Workload River",
+   "author": "Xenon",
+   "supportersOnly": false,
+   "locked": true,
+   "description": "What is weighing on this PC, and since when.",
+   "addedAt": "2026-09-29",
+   "preview": {
+    "accent": "#1ed760",
+    "bg": "#070808",
+    "text": "#f0f3f1"
+   },
+   "version": "1.0.1",
+   "category": "system",
+   "tags": [
+    "processes",
+    "cpu",
+    "memory",
+    "gpu",
+    "history"
+   ],
+   "shots": 4,
+   "screenshot": true,
+   "pkgId": "workload-river"
+  },
+  {
+   "id": "pit-wall",
+   "kind": "bundle",
+   "name": "Pit Wall",
+   "author": "xenon",
+   "supportersOnly": true,
+   "locked": true,
+   "description": "A racing cluster drawn the way a current one is: black faces, fine graduations, one bright pointer, no chrome.",
+   "addedAt": "2026-08-25",
+   "preview": {
+    "accent": "#2F6DA8",
+    "bg": "#0F1319",
+    "text": "#E9EEF4"
+   },
+   "version": "1.2.0",
+   "category": "style",
+   "tags": [
+    "racing",
+    "cockpit",
+    "gauges",
+    "minimal",
+    "supporter"
+   ],
+   "shots": 4,
+   "screenshot": true
+  },
+  {
+   "id": "atelier-78",
+   "kind": "bundle",
+   "name": "Atelier 78",
+   "author": "xenon",
+   "supportersOnly": true,
+   "locked": true,
+   "description": "A working turntable, as a tile and as a full-screen Ambient scene.",
+   "addedAt": "2026-08-25",
+   "preview": {
+    "accent": "#a861c5",
+    "bg": "#120b0f",
+    "text": "#f2e6d4"
+   },
+   "version": "5.3.2",
+   "category": "media",
+   "tags": [
+    "turntable",
+    "vinyl",
+    "tonearm",
+    "album-art",
+    "interactive"
+   ],
+   "shots": 4,
+   "screenshot": true
+  },
+  {
+   "id": "lakeside",
+   "kind": "theme",
+   "name": "Lakeside",
+   "author": "xenon",
+   "supportersOnly": true,
+   "locked": true,
+   "description": "A painted mountain lake that follows the real world: the season turns with the calendar and the sun and moon cross the sky at your actual sunrise and sunset.",
+   "addedAt": "2026-07-26",
+   "preview": {
+    "accent": "#e0a05a",
+    "bg": "#070c14",
+    "text": "#e9eff7"
+   },
+   "version": "2.0.2",
+   "category": "style",
+   "tags": [
+    "nature",
+    "lake",
+    "painted",
+    "weather",
+    "dark"
+   ],
+   "shots": 4,
+   "screenshot": true
+  },
+  {
+   "id": "limnograph",
+   "kind": "bundle",
+   "name": "Limnograph",
+   "author": "xenon",
+   "supportersOnly": false,
+   "locked": false,
+   "description": "A 1970s alpine field station built around a mountain-lake photograph.",
+   "addedAt": "2026-07-23",
+   "preview": {
+    "accent": "#006f68",
+    "bg": "#d9e8df",
+    "text": "#102b2b"
+   },
+   "version": "1.0.1",
+   "category": "style",
+   "tags": [
+    "alpine",
+    "lake",
+    "weather",
+    "instrument",
+    "dual-tone"
+   ],
+   "shots": 3,
+   "screenshot": true
+  },
+  {
+   "id": "afterimage",
+   "kind": "bundle",
+   "name": "Afterimage",
+   "author": "xenon",
+   "supportersOnly": false,
+   "locked": false,
+   "description": "An early-2000s night-city desktop for Xenon.",
+   "addedAt": "2026-07-23",
+   "preview": {
+    "accent": "#efa7b9",
+    "bg": "#11121e",
+    "text": "#f1edf3"
+   },
+   "version": "1.0.0",
+   "category": "style",
+   "tags": [
+    "night-city",
+    "minimal",
+    "monospace",
+    "ambient",
+    "customizable"
+   ],
+   "shots": 2,
+   "screenshot": true
+  },
+  {
+   "id": "daybook",
+   "kind": "widget",
+   "name": "Daybook",
+   "author": "xenon",
+   "supportersOnly": false,
+   "locked": false,
+   "description": "A local timecard for your workday.",
+   "addedAt": "2026-07-23",
+   "preview": {
+    "accent": "#c84a3c",
+    "bg": "#1f2321",
+    "text": "#e7dec9"
+   },
+   "version": "1.0.2",
+   "category": "tools",
+   "tags": [
+    "productivity",
+    "focus",
+    "time-tracking",
+    "privacy",
+    "on-screen"
+   ],
+   "shots": 2,
+   "screenshot": true,
+   "pkgId": "daybook"
+  },
+  {
+   "id": "keyring",
+   "kind": "widget",
+   "name": "Keyring",
+   "author": "xenon",
+   "supportersOnly": false,
+   "locked": false,
+   "description": "Encrypted 2FA codes and passwords in one place.",
+   "addedAt": "2026-07-19",
+   "preview": {
+    "accent": "#1ed760",
+    "bg": "#0c0f10",
+    "text": "#eef2f0"
+   },
+   "version": "1.0.0",
+   "category": "tools",
+   "tags": [
+    "2fa",
+    "totp",
+    "passwords",
+    "security",
+    "on-screen"
+   ],
+   "shots": 4,
+   "screenshot": true,
+   "pkgId": "keyring"
+  },
+  {
+   "id": "forest",
+   "kind": "theme",
+   "name": "Forest",
+   "author": "Studio North",
+   "supportersOnly": false,
+   "locked": false,
+   "description": "Dimmly lit forest with fireflies flying around",
+   "addedAt": "2026-07-23",
+   "preview": {
+    "accent": "#7aa864",
+    "bg": "#0a110a",
+    "text": "#e0ebd9"
+   },
+   "version": "1.1.0",
+   "category": "style",
+   "tags": [
+    "forest",
+    "chill",
+    "peace",
+    "green"
+   ],
+   "shots": 2,
+   "screenshot": true
+  },
+  {
+   "id": "ambra",
+   "kind": "bundle",
+   "name": "Ambra",
+   "author": "xenon",
+   "supportersOnly": false,
+   "locked": false,
+   "description": "A warm, minimal pack: an amber theme on deep espresso with the animated 'Bruma d'Ambra' background, a redesigned weather widget (temperature-forward, with an essential hourly strip) and an Ambient screensaver showing clock and weather.",
+   "addedAt": "2026-07-20",
+   "preview": {
+    "accent": "#e8a34c",
+    "bg": "#14100c",
+    "text": "#f3ecdf"
+   },
+   "version": "1.0.1",
+   "category": "style",
+   "tags": [
+    "warm",
+    "minimal",
+    "amber",
+    "weather",
+    "cozy"
+   ],
+   "shots": 3,
+   "screenshot": true
+  },
+  {
+   "id": "sakura",
+   "kind": "theme",
+   "name": "Sakura",
+   "author": "Studio North",
+   "supportersOnly": false,
+   "locked": false,
+   "description": "A pink cherry-blossom look over deep plum glass.",
+   "addedAt": "2026-07-13",
+   "preview": {
+    "accent": "#ff4d6d",
+    "bg": "#2d1b36",
+    "text": "#fdf0f2"
+   },
+   "category": "style",
+   "tags": [
+    "sakura",
+    "japan",
+    "dragon",
+    "temple"
+   ],
+   "shots": 2,
+   "screenshot": true
+  }
+ ],
+ "layout": {
+  "blocks": [
+   {
+    "type": "spotlight",
+    "on": true,
+    "form": "hero-column",
+    "source": "manual",
+    "autoplayOver": 0,
+    "max": 0
+   },
+   {
+    "type": "limited",
+    "on": true,
+    "form": "carousel",
+    "source": "auto-live",
+    "autoplayOver": 0,
+    "max": 0
+   },
+   {
+    "type": "supporters",
+    "on": true,
+    "form": "rail",
+    "source": "auto",
+    "autoplayOver": 2,
+    "max": 0
+   },
+   {
+    "type": "new",
+    "on": false,
+    "form": "grid",
+    "source": "auto",
+    "autoplayOver": 0,
+    "max": 0
+   },
+   {
+    "type": "kinds",
+    "on": true,
+    "form": "grid",
+    "source": "auto",
+    "autoplayOver": 0,
+    "max": 0
+   },
+   {
+    "type": "archive",
+    "on": true,
+    "form": "rail-quiet",
+    "source": "auto",
+    "autoplayOver": 0,
+    "max": 0
+   }
+  ]
+ }
+}

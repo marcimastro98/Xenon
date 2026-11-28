@@ -45,19 +45,19 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#6EE787">
-<title>Xenon Deck: スマホで使う無料のStream Deck代替</title>
-<meta name="description" content="スマホ、タブレット、サブ画面のタッチキーでPCを操作: アプリ、ショートカット、OBSのシーン、Discordのミュート、Webhook、複数ステップのマクロ。無料。">
+<title>スマホやタブレットを無料のStream Deckに</title>
+<meta name="description" content="スマホやタブレットを、アプリなしで無料の Stream Deck や左手デバイスに（ベータ）。アプリの起動、ショートカット、OBS のシーン切り替え、Discord のミュート。">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="/images/favicon.png">
-<meta property="og:title" content="Xenon Deck: スマホで使う無料のStream Deck代替">
-<meta property="og:description" content="スマホ、タブレット、サブ画面のタッチキーでPCを操作: アプリ、ショートカット、OBSのシーン、Discordのミュート、Webhook、複数ステップのマクロ。無料。">
+<meta property="og:title" content="スマホやタブレットを無料のStream Deckに">
+<meta property="og:description" content="スマホやタブレットを、アプリなしで無料の Stream Deck や左手デバイスに（ベータ）。アプリの起動、ショートカット、OBS のシーン切り替え、Discord のミュート。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://xenon-app.com/ja/deck.html">
 <meta property="og:image" content="https://xenon-app.com/images/home/og-card.png">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Xenon Deck: スマホで使う無料のStream Deck代替">
-<meta name="twitter:description" content="スマホ、タブレット、サブ画面のタッチキーでPCを操作: アプリ、ショートカット、OBSのシーン、Discordのミュート、Webhook、複数ステップのマクロ。無料。">
+<meta name="twitter:title" content="スマホやタブレットを無料のStream Deckに">
+<meta name="twitter:description" content="スマホやタブレットを、アプリなしで無料の Stream Deck や左手デバイスに（ベータ）。アプリの起動、ショートカット、OBS のシーン切り替え、Discord のミュート。">
 <link rel="canonical" href="https://xenon-app.com/ja/deck.html">
 <link rel="alternate" hreflang="en" href="https://xenon-app.com/deck.html">
 <link rel="alternate" hreflang="es" href="https://xenon-app.com/es/deck.html">
@@ -113,13 +113,13 @@
     <div class="pg-w">
       <div class="pg-copy">
         <!-- xenon:crumbs --><nav class="xc" aria-label="パンくずリスト"><ol><li><a href="/ja/" data-xl="home">ホーム</a></li><li><a href="/ja/deck.html" aria-current="page" data-xl="f.deck">Deckキー</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/ja/"},{"@type":"ListItem","position":2,"name":"Deckキー","item":"https://xenon-app.com/ja/deck.html"}]}</script><!-- /xenon:crumbs -->
-        <h1 id="pg-h" data-i18n="deck.h1">Deck</h1>
+        <h1 id="pg-h" data-i18n="deck.h1">スマホ、タブレット、どの画面でも使える Deck のキー</h1>
         <p class="lede" data-i18n="deck.lede">Deck は、Xenon のページに追加するキーのグリッドです。タップ1回でアプリを開く、キーボードショートカットを送る、OBS のシーンを切り替える、Discord をミュートするといった操作ができます。キーを光らせて、操作対象の状態を示すこともできます。</p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Windows版をダウンロード</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">ブラウザで試す</a>
         </div>
-        <p class="updated" data-i18n="deck.updated">最終更新: 2026年9月27日</p>
+        <p class="updated" data-i18n="deck.updated">最終更新：2026年11月28日</p>
       </div>
       <figure class="pg-pic">
       <img fetchpriority="high" src="/images/home/w-deck.webp" width="1400" height="1048" decoding="async" alt="ゲーム用プロファイルの12個のキーがある Deck ウィジェット。リプレイ保存、スクリーンショット、マイクのミュート、Spotify、オーバーレイ、マーク、Discord、ライト、Bit に質問、録画、音量、PC のロックのキーが並んでいる" data-i18n-alt="deck.shot.alt">
@@ -130,6 +130,7 @@
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">このページの内容</p>
+      <a href="#phone" data-i18n="deck.jump.phone">スマホとタブレット</a>
       <a href="#actions" data-i18n="deck.jump.actions">アクション</a>
       <a href="#steps" data-i18n="deck.jump.steps">複数の手順のキー</a>
       <a href="#behave" data-i18n="deck.jump.behave">キーの反応のしかた</a>
@@ -143,6 +144,16 @@
     </nav>
     <div class="wrap">
     <p class="lede" data-i18n="deck.lede2">役割は Stream Deck に近く、すでに持っている画面で使えます。Xeneon Edge、余っているモニター、タブレット、スマートフォンです。</p>
+
+    <h2 id="phone" data-i18n="deck.h.phone">スマホやタブレットで使う Deck</h2>
+    <p data-i18n="deck.phone.p1">ペアリングしたスマホとタブレットはベータです。ダッシュボードはスマホのブラウザで開くので、Android でも iPhone でもアプリのインストールは不要です。</p>
+    <ol>
+      <li data-i18n-html="deck.phone.1">PC で <a href="/ja/download.html">Xenon をダウンロード</a>し、セットアップを済ませます。</li>
+      <li data-i18n-html="deck.phone.2">設定 → <strong>スマートフォン</strong> → <strong>スマホからのアクセス</strong> を開き、<strong>他のデバイスからのアクセスを許可</strong> をオンにして <strong>デバイスを追加</strong> を押します。PC に QR コードが表示されます。</li>
+      <li data-i18n="deck.phone.3">スマホのカメラをコードに向けます。スマホのブラウザでダッシュボードが開きます。全画面で使いたい場合はホーム画面に追加してください。</li>
+      <li data-i18n="deck.phone.4">キーは PC で作り、スマホで押します。プログラムを開く、スクリプトを実行する、文字を入力する、ショートカットを送るキーは PC でしか作れません。</li>
+    </ol>
+    <p data-i18n-html="deck.phone.p2">プロファイルごとに最大 8 列、8 行のキーを置け、ページとフォルダーでさらに増やせます。<a href="/ja/phone.html">スマホのガイド</a>に、同じ手順がスクリーンショット付きで載っています。</p>
 
     <h2 id="actions" data-i18n="deck.h.actions">アクション</h2>
     <p data-i18n="deck.actions.p1">キーエディターでは、アクションがカテゴリー別に並んでいます。PC に対して何かを行うアクションは、実行の前に Xenon のサーバーが、許可されたアクションの一覧と照合します。失敗したキーは赤く点滅し、PC がエラーを返した場合は短いメッセージでその内容を示します。</p>

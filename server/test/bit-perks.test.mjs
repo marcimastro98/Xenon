@@ -65,7 +65,9 @@ test('the gate is at choosing: every screen, a fifth key; never what the person 
 test('the model: a locked choice answers the extra, an opened one is kept for good and shown', async (t) => {
   const { store } = await hatchedStore(t);
   Perks.setAccess(SUPPORTERS);
-  const model = await store.ready();
+  const born = await store.ready();
+  assert.equal(born.prefs.desk, 'all', 'a new Bit travels across the screens: what it has is never taken away');
+  const model = Model.setPrefs(born, { desk: 'main' }).model;
   assert.deepEqual(model.perks, []);
   assert.deepEqual(Model.setPrefs(model, { desk: 'all' }), { error: 'locked', perk: 'allScreens' });
   assert.ok(Model.setPrefs(model, { desk: 'off' }).model, 'what is free still changes');
@@ -109,6 +111,7 @@ test('through the routes and the actions: locked names the extra, POST /api/bit/
     await routes[key]({}, {}, { json: (v) => { out = v; }, readBody: async () => JSON.stringify(body ?? {}) }, {});
     return out;
   };
+  assert.equal((await call('POST /api/bit/prefs', { desk: 'main' })).ok, true, 'one screen is free');
   assert.deepEqual(await call('POST /api/bit/prefs', { desk: 'all' }), { ok: false, error: 'locked', perk: 'allScreens' });
   const actions = createBitActions({ store, broadcast: () => {}, now: () => NOW });
   assert.deepEqual(await actions.run({ type: 'bitDesk', desk: 'all' }), { ok: false, error: 'locked', perk: 'allScreens' });

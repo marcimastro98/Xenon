@@ -513,12 +513,12 @@
 
     // ── Picking ──────────────────────────────────────────────────────────
     const pickBuiltin = (id) => {
-      closePalette();
+      closePalette(); window.XenonUsageMarks?.mark('start.widget');   // picked by the person: first week (usage-marks)
       if (tabTarget) { if (tg) tg.addAsTab(id, tabTarget); }
       else if (window.DashboardGrid) window.DashboardGrid.addWidgetToPage(id, pageId);
     };
     const pickPackage = (pkgId) => {
-      closePalette();
+      closePalette(); window.XenonUsageMarks?.mark('start.widget');
       const C = CW();
       if (!C) return;
       if (tabTarget) C.addAsTab(pkgId, tabTarget);
@@ -527,7 +527,7 @@
     const pickMove = (id) => { closePalette(); if (tg) tg.addAsTab(id, tabTarget, { move: true }); };
     // A bundled example is installed first, then placed like any Store widget.
     const pickExample = async (id) => {
-      closePalette();
+      closePalette(); window.XenonUsageMarks?.mark('start.widget');
       const C = CW();
       if (!C || typeof C.installExample !== 'function') return;
       try { await C.installExample(id); await C.getPackages(true); } catch { return; }

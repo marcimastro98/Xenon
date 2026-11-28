@@ -14,7 +14,7 @@ const VOLUME = read('../js/volume/volume.js');
 
 // Selector lines: the ones that open a rule or continue a selector list.
 const selectorLines = (css) => css.split(/\r?\n/).filter((l) => /^\s*:root\b/.test(l));
-const STRIPS_AT = MIXER.indexOf('@container syspane (min-width: 480px) and (min-height: 300px)');
+const STRIPS_AT = MIXER.indexOf('@container syspane (min-width: 240px) and (min-height: 300px)');
 
 test('the page and the layer windows load the mixer after the Liquid tiles', () => {
   const tiles = INDEX.indexOf('<link rel="stylesheet" href="styles/liquid-tiles.css">');

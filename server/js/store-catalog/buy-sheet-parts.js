@@ -153,6 +153,7 @@
   // Included in the pass too: the pass leads, the single purchase follows.
   function pass(o, plan, price, on) {
     const trial = button('buy-main', t('trial_try_btn', 'Try 7 days free'));
+    trial.appendChild(el('small', 'buy-trial-terms', t('trial_try_terms', 'No card, it ends by itself')));
     on(trial, 'click', () => { if (window.TrialPass) window.TrialPass.openTry(); });
     const join = outLink(el('a', 'buy-main', joinWord()), o.joinHref);
     const only = altRow('button', t('sparks_sheet_only', 'Buy just this one'), price.text + ' (' + M.usd(o.price) + ')', spark('buy-alt-spark', { still: true }));

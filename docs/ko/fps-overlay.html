@@ -45,18 +45,18 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FF5A5F">
-<title>무료 FPS 표시 오버레이: 1%·0.1% 로우와 프레임 타임</title>
+<title>무료 FPS 표시 프로그램: 1%·0.1% 로우와 프레임 타임</title>
 <meta name="description" content="게임 위나 두 번째 화면에 FPS, 1%·0.1% 로우, 프레임 타임 그래프를 띄우고 끊기는 이유를 확인하세요. Windows 무료, Linux는 MangoHud로.">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="/images/favicon.png">
-<meta property="og:title" content="무료 FPS 표시 오버레이: 1%·0.1% 로우와 프레임 타임">
+<meta property="og:title" content="무료 FPS 표시 프로그램: 1%·0.1% 로우와 프레임 타임">
 <meta property="og:description" content="게임 위나 두 번째 화면에 FPS, 1%·0.1% 로우, 프레임 타임 그래프를 띄우고 끊기는 이유를 확인하세요. Windows 무료, Linux는 MangoHud로.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://xenon-app.com/ko/fps-overlay.html">
 <meta property="og:image" content="https://xenon-app.com/images/home/og-card.png">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="무료 FPS 표시 오버레이: 1%·0.1% 로우와 프레임 타임">
+<meta name="twitter:title" content="무료 FPS 표시 프로그램: 1%·0.1% 로우와 프레임 타임">
 <meta name="twitter:description" content="게임 위나 두 번째 화면에 FPS, 1%·0.1% 로우, 프레임 타임 그래프를 띄우고 끊기는 이유를 확인하세요. Windows 무료, Linux는 MangoHud로.">
 <link rel="canonical" href="https://xenon-app.com/ko/fps-overlay.html">
 <link rel="alternate" hreflang="en" href="https://xenon-app.com/fps-overlay.html">
@@ -113,13 +113,13 @@
     <div class="pg-w">
       <div class="pg-copy">
         <!-- xenon:crumbs --><nav class="xc" aria-label="이동 경로"><ol><li><a href="/ko/" data-xl="home">홈</a></li><li><a href="/ko/fps-overlay.html" aria-current="page" data-xl="f.fps">FPS 오버레이</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/ko/"},{"@type":"ListItem","position":2,"name":"FPS 오버레이","item":"https://xenon-app.com/ko/fps-overlay.html"}]}</script><!-- /xenon:crumbs -->
-        <h1 id="pg-h" data-i18n="fo.h1">1%·0.1% 로우를 보여 주는 FPS 오버레이</h1>
+        <h1 id="pg-h" data-i18n="fo.h1">1%·0.1% 로우까지 보여 주는 FPS 표시 오버레이</h1>
         <p class="lede" data-i18n="fo.lede">Xenon의 게임 성능 타일은 지금 하는 게임의 프레임 레이트, 1%와 0.1% 로우, 프레임 타임, 최근 프레임 그래프를 보여 주고, CPU와 GPU 부하, GPU 온도도 함께 표시합니다. 게임 위, 두 번째 화면, 휴대폰 어디에든 둘 수 있습니다. 무료이며 계정이 필요 없습니다.</p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Windows용 다운로드</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">브라우저에서 체험하기</a>
         </div>
-        <p class="updated" data-i18n="fo.updated">최종 업데이트: 2026년 11월 24일</p>
+        <p class="updated" data-i18n="fo.updated">최종 업데이트: 2026년 11월 28일</p>
       </div>
       <figure class="pg-pic fit"><img src="/images/home/overlay-hud.webp" width="470" height="503" fetchpriority="high" decoding="async" alt="게임 성능 오버레이: FPS, 1%와 0.1% 저점, 프레임 시간, 최근 프레임 그래프, CPU와 GPU 부하" data-i18n-alt="fo.pic.alt"></figure>
     </div>
@@ -127,6 +127,7 @@
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">이 페이지 내용</p>
+      <a href="#setup" data-i18n="fo.jump.setup">Windows에서 FPS 표시</a>
       <a href="#lows" data-i18n="fo.jump.lows">1%와 0.1% 로우</a>
       <a href="#where" data-i18n="fo.jump.where">게임 위에</a>
       <a href="#stutter" data-i18n="fo.jump.stutter">끊기는 이유</a>
@@ -137,6 +138,14 @@
     </nav>
     <div class="wrap">
     <figure class="shot"><img src="/images/home/perf-hud.webp" width="1236" height="668" loading="lazy" decoding="async" alt="Xenon의 게임 성능 타일: 143 FPS, 1% 로우 112, 0.1% 로우 96, 프레임 타임 7.1 ms, 스파이크가 두 개 있는 최근 프레임 그래프, CPU 48%, GPU 61%, GPU 60°C" data-i18n-alt="fo.img.alt"></figure>
+
+    <h2 id="setup" data-i18n="fo.h.setup">Windows 게임에서 FPS 표시하기</h2>
+    <ol>
+      <li data-i18n-html="fo.setup.1">Windows용 <a href="/ko/download.html">Xenon을 내려받고</a> 설정을 마칩니다.</li>
+      <li data-i18n-html="fo.setup.2">설정 → <strong>성능</strong> → <strong>게임 모드</strong>를 열고 <strong>PresentMon 설치</strong>를 누릅니다. 프레임을 세는 것은 PresentMon이라, 없으면 게임은 감지되지만 FPS는 나오지 않습니다.</li>
+      <li data-i18n-html="fo.setup.3">Bit에게 <strong>“게임 위에 FPS 보여 줘”</strong>라고 말합니다. 또는 <strong>Alt+Shift+X</strong>로 Xenon을 열고 <strong>화면</strong>에서 <strong>게임 성능</strong> 위젯을 추가합니다.</li>
+      <li data-i18n-html="fo.setup.4">게임을 실행합니다. 숫자는 1초에 네 번 바뀌고, <strong>Ctrl+Shift+F9</strong>로 게임 위의 위젯을 숨기거나 다시 띄웁니다.</li>
+    </ol>
 
     <h2 id="lows" data-i18n="fo.h.lows">1%와 0.1% 로우가 알려 주는 것</h2>
     <p data-i18n-html="fo.lows.p1">평균 프레임 레이트는 체감이 나쁜 순간을 가립니다. 그래서 Xenon은 가장 느린 1%의 프레임을 따로 모아 그 평균을 프레임 레이트로 보여 줍니다. 이것이 <strong>1% 로우</strong>입니다. <strong>0.1% 로우</strong>는 천 프레임 중 가장 느린 한 프레임으로 같은 계산을 합니다.</p>

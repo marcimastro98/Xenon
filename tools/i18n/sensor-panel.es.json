@@ -1,7 +1,7 @@
 {
   "es": {
-    "meta.title": "Panel de sensores del PC en otra pantalla: CPU, GPU y FPS",
-    "meta.desc": "Panel de sensores gratis para una segunda pantalla o un Xeneon Edge: temperatura y carga de CPU y GPU, RAM, ventiladores, vatios, ping, FPS e historial.",
+    "meta.title": "Panel de sensores PC gratis: temperaturas en otra pantalla",
+    "meta.desc": "Panel de sensores gratis para otro monitor, una pantalla en la caja o un Xeneon Edge: temperatura y carga de CPU y GPU, RAM, ventiladores, FPS. Sin AIDA64.",
     "ld.q1": "¿Necesito AIDA64 o HWiNFO?",
     "ld.a1": "No. Xenon lee los sensores por su cuenta: LibreHardwareMonitor, nvidia-smi y PresentMon en Windows, los sensores del propio kernel en Linux y Xenon Helper en macOS.",
     "ld.q2": "¿Por qué no aparece la temperatura de la CPU?",
@@ -14,7 +14,7 @@
     "ld.a5": "Sí, los dos en beta. La temperatura de CPU y GPU y la carga de la GPU funcionan en los dos. La velocidad de los ventiladores, y los FPS en los juegos con MangoHud, funcionan en Linux pero no en macOS. Los vatios de CPU y GPU solo se leen en Windows.",
     "sens.h1": "Panel de sensores del PC para una segunda pantalla",
     "sens.lede": "Xenon pone widgets gratis para tu PC en cualquier pantalla. Su mosaico System muestra las lecturas de CPU, GPU, RAM, disco y red con gráficos en vivo, además de los FPS reales dentro de los juegos. Esta página explica qué muestra cada tarjeta, de dónde salen las lecturas en Windows, Linux y macOS, y qué necesita una instalación extra.",
-    "sens.updated": "Última actualización: 27 de septiembre de 2026",
+    "sens.updated": "Última actualización: 28 de noviembre de 2026",
     "sens.jump.system": "El mosaico System",
     "sens.jump.windows": "Temperaturas en Windows",
     "sens.jump.linuxmac": "Linux y macOS",
@@ -130,6 +130,19 @@
     "sens.faq.os.a": "Sí, los dos en beta. La temperatura de CPU y GPU y la carga de la GPU funcionan en los dos. La velocidad de los ventiladores, y los FPS en los juegos con MangoHud, funcionan en Linux pero no en macOS. Los vatios de CPU y GPU solo se leen en Windows.",
     "sens.cta.h": "Descargar Xenon",
     "sens.cta.p": "Gratis y sin cuenta. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Descarga Xenon para Windows</a> o elige tu sistema en la <a href=\"/download.html\">página de descargas</a>. Para echar un vistazo antes, <a href=\"/demo/\">prueba la demo en tu navegador</a>.",
-    "sens.pic.alt": "El mosaico Sistema: gráficos en vivo de CPU, GPU, RAM, disco, ping, latencia y red"
+    "sens.pic.alt": "El mosaico Sistema: gráficos en vivo de CPU, GPU, RAM, disco, ping, latencia y red",
+    "sens.jump.small": "Pantallas pequeñas",
+    "sens.h.small": "Pantallas pequeñas y pantallas en la caja",
+    "sens.small.p1": "Una pantalla pequeña y alargada, como un panel de 8,8 pulgadas a 1920×480 dentro de la caja o en el escritorio, funciona cuando el PC la ve como un monitor por HDMI o USB-C. Elígela al primer inicio, o más tarde en <strong>Xenon → Pantallas</strong>, y el panel la llena.",
+    "sens.small.p2": "A 1920×480 el mosaico System muestra sus ocho tarjetas a la vez. A 1280×400 sigue funcionando, pero los gráficos quedan bajos.",
+    "sens.small.p3": "Una pantalla de caja sin entrada de vídeo, que solo funciona con la app USB de su fabricante, no aparece como monitor, así que Xenon no puede usarla.",
+    "sens.faq.alt.q": "¿Es una alternativa gratis al SensorPanel de AIDA64?",
+    "sens.faq.alt.a": "Sí, hace el mismo trabajo gratis: las lecturas del PC en vivo en una segunda pantalla. Empiezas con el mosaico System y los demás widgets en vez de dibujar un panel desde cero, y puedes crear el tuyo con el <a href=\"/create/\">SDK de widgets</a>, en beta. Xenon no abre los archivos de paneles de AIDA64.",
+    "sens.faq.small.q": "¿Funciona en una pantalla pequeña de caja a 1920×480?",
+    "sens.faq.small.a": "Sí, si el PC ve la pantalla como un monitor por HDMI o USB-C. A 1920×480 el mosaico System muestra sus ocho tarjetas a la vez. Una pantalla que solo funciona con la app USB de su fabricante no es un monitor, así que Xenon no puede usarla.",
+    "ld.q6": "¿Es una alternativa gratis al SensorPanel de AIDA64?",
+    "ld.a6": "Sí, hace el mismo trabajo gratis: las lecturas del PC en vivo en una segunda pantalla. Empiezas con el mosaico System y los demás widgets en vez de dibujar un panel desde cero, y puedes crear el tuyo con el SDK de widgets, en beta. Xenon no abre los archivos de paneles de AIDA64.",
+    "ld.q7": "¿Funciona en una pantalla pequeña de caja a 1920×480?",
+    "ld.a7": "Sí, si el PC ve la pantalla como un monitor por HDMI o USB-C. A 1920×480 el mosaico System muestra sus ocho tarjetas a la vez. Una pantalla que solo funciona con la app USB de su fabricante no es un monitor, así que Xenon no puede usarla."
   }
 }

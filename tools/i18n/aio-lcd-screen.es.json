@@ -10,7 +10,7 @@
     "ld.a3": "La iCUE LINK AIO LCD funciona en Linux como Beta, con OpenLinkHub cerrado. Las demás bombas necesitan Windows, y en Mac no hay pantalla de bomba.",
     "aio.h1": "La pantalla de la bomba de tu AIO, en manos de Xenon",
     "aio.lede": "La pantalla redonda o cuadrada de una bomba CORSAIR iCUE LINK o NZXT Kraken puede mostrar lo que muestra Xenon y cambiar sola: temperaturas y FPS mientras juegas, la canción mientras escuchas música, un reloj o tu propia imagen el resto del tiempo, y los avisos cuando llegan.",
-    "aio.updated": "Última actualización: 26 de noviembre de 2026",
+    "aio.updated": "Última actualización: 28 de noviembre de 2026",
     "aio.pic.alt": "Xenon, Pantallas, con la bomba elegida: una esfera redonda con la CPU a 61 °C y la GPU a 72 °C, las lecturas del PC ahora en la bomba, las pestañas Qué muestra, Avisos, Luces y Aspecto, y las líneas Cuando juegas y Cuando escuchas música.",
     "aio.jump.shows": "Qué muestra",
     "aio.jump.styles": "Estilos",
@@ -53,6 +53,10 @@
     "aio.faq.mac.q": "¿Funciona en Mac o Linux?",
     "aio.faq.mac.a": "La iCUE LINK AIO LCD funciona en Linux como Beta, con OpenLinkHub cerrado. Las demás bombas necesitan Windows, y en Mac no hay pantalla de bomba.",
     "aio.cta.h": "Descargar Xenon",
-    "aio.cta.p": "Gratis, sin cuenta. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Descarga Xenon para Windows</a>, o elige tu sistema en la <a href=\"/download.html\">página de descargas</a>. Para que Xenon controle también la bomba y los ventiladores, lee <a href=\"/fan-control.html\">Control de ventiladores sin curvas</a>."
+    "aio.cta.p": "Gratis, sin cuenta. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Descarga Xenon para Windows</a>, o elige tu sistema en la <a href=\"/download.html\">página de descargas</a>. Para que Xenon controle también la bomba y los ventiladores, lee <a href=\"/fan-control.html\">Control de ventiladores sin curvas</a>.",
+    "aio.faq.gif.q": "¿Cómo pongo un GIF en la pantalla de la AIO?",
+    "aio.faq.gif.a": "Abre <strong>Xenon → Pantallas</strong>, toca la bomba y elige una línea en Qué muestra. Elige <strong>Tu propia imagen</strong>, luego <strong>Usar tu propia imagen o GIF</strong>, y escoge un archivo PNG, JPG, WebP, GIF o WebM de hasta 20 MB.",
+    "ld.q4": "¿Cómo pongo un GIF en la pantalla de la AIO?",
+    "ld.a4": "Abre Xenon → Pantallas, toca la bomba y elige una línea en Qué muestra. Elige Tu propia imagen, luego Usar tu propia imagen o GIF, y escoge un archivo PNG, JPG, WebP, GIF o WebM de hasta 20 MB."
   }
 }

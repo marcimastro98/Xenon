@@ -1,5 +1,6 @@
 // packages/core/src/bit-cells-warp.js: Bit going and coming on the desktop, made of its own cells,
-// so the shell plays it like any clip: crumble out, assemble in, a beam in.
+// so the shell plays it like any clip: each way the person can pick (prefs.warp) takes it away and
+// brings it back.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -50,4 +51,38 @@ test('every frame fits the desktop grid with the idle loop, under 16 colours', (
   }
   assert.equal(W.frames('nope', idle), null);
   assert.deepEqual(W.crumble(new Map(), 3).map((m) => m.size), [0, 0, 0], 'an empty Bit stays empty');
+});
+
+test('every way the person can pick goes from the whole Bit to nothing, and comes back from nothing to it', () => {
+  assert.deepEqual(Object.keys(W.WAYS), ['crumble', 'beam', 'packet', 'glitch'], 'the names of the room and the Deck (server/bit/model.js WARPS)');
+  for (const [name, [out, back]] of Object.entries(W.WAYS)) {
+    const gone = W.frames(out, idle).maps;
+    const come = W.frames(back, idle).maps;
+    same(gone[0], idle);
+    assert.equal(gone.at(-1).size, 0, `${name} ends with nothing`);
+    assert.ok(come[0].size <= idle.size / 4, `${name} starts from nothing, or a thin line of light`);
+    same(come.at(-1), idle);
+    assert.deepEqual([...colours([...gone, ...come])].filter((c) => ![...idle.values()].includes(c)), [], `${name}: only its own colours`);
+  }
+});
+
+test('the packet is four cells of its body colour that zip up; the glitch slips rows and drops cells', () => {
+  const p = W.packetOut(idle);
+  const packet = p[W.KINDS.packetOut.n - 3];
+  assert.equal(packet.size, 4);
+  assert.equal(new Set(packet.values()).size, 1);
+  const top = (m) => Math.min(...[...m.keys()].map((k) => Number(k.split(',')[1])));
+  assert.equal(top(p[W.KINDS.packetOut.n - 2]), top(packet) - 4, 'up and away');
+  const g = W.glitchOut(idle);
+  assert.ok(g.slice(2, -1).some((m) => m.size < idle.size), 'cells drop out');
+  assert.deepEqual(W.glitchOut(idle), g, 'the same seed gives the same frames');
+});
+
+test("'any' picks one of the four, the pick decides which, an unknown name too", () => {
+  assert.deepEqual(W.way('beam'), ['beamOut', 'beam']);
+  assert.deepEqual(W.way('any', 0), ['crumble', 'assemble']);
+  assert.deepEqual(W.way('any', 0.99), ['glitchOut', 'glitchIn']);
+  assert.deepEqual(W.way('nope', 0.5), ['packetOut', 'packetIn']);
+  const picked = W.way('any').join();
+  assert.ok(Object.values(W.WAYS).some((w) => w.join() === picked), picked);
 });

@@ -164,7 +164,10 @@ test('each pack counts widgets with every model, and the most Sparks per dollar 
   assert.equal(packs.length, 3);
   for (const a of packs) {
     assert.equal(byClass(a, 'xai-pack-reach').length, 0, 'the one-model count is gone');
-    const rows = byClass(a, 'sparks-pack-models')[0].children;
+    const [head, ...rows] = byClass(a, 'sparks-pack-models')[0].children;
+    // Fast, Smart and Smartest read like offer names on their own: a head says they are Bit's levels.
+    assert.equal(head.className, 'sparks-pack-models-head');
+    assert.equal(head.textContent, 'Widgets Bit makes with them, at each of its levels');
     assert.deepEqual(rows.map((r) => r.children[0].textContent), ['xai_model_haiku', 'xai_model_sonnet', 'xai_model_opus']);
   }
   assert.deepEqual(packs.map((a) => a.classList.contains('is-best')), [false, false, true], '2200 for 20 USD beats 1050 for 10 and 500 for 5');
@@ -374,4 +377,24 @@ test('Ask Bit writes the words in the chat box and never sends them', () => {
   box.value = '';
   sandbox.openBit(() => {});
   assert.equal(box.value, '');
+});
+
+test('the terms keep a reading measure, and on a phone "Best value" stands on its own line', () => {
+  const css = readFileSync(new URL('../components/SparksStore/SparksStore.css', import.meta.url), 'utf8');
+  assert.match(css, /\.sparks-note \{[^}]*max-width: 78ch;/);
+  const phone = css.slice(css.indexOf('@media (max-width: 520px)'));
+  assert.match(phone, /\.sparks-shop \.sparks-pack-best \{ position: static; flex: 1 1 100%; order: -1; \}/);
+});
+
+test('every pack ends on its verb, so the card reads as something to press', async () => {
+  const { root } = await paint();
+  const packs = byClass(byClass(root, 'xai-pack-list')[0], 'xai-pack');
+  for (const a of packs) {
+    const buy = byClass(a, 'sparks-pack-buy');
+    assert.equal(buy.length, 1);
+    assert.equal(buy[0].textContent, 'sparks_pack_buy');
+    assert.equal(String(buy[0].tagName || buy[0].nodeName || buy[0].tag).toLowerCase(), 'span', 'inside the link: no button in a button');
+  }
+  const css = read('../components/SparksStore/SparksStore.css');
+  assert.match(css, /\.sparks-shop \.sparks-pack-buy \{[^}]*margin-top: auto;[^}]*background: var\(--cst-on/);
 });

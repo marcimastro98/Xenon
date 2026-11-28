@@ -10,7 +10,7 @@
     "ld.a3": "iCUE LINK AIO LCD는 Linux에서 베타로 됩니다(OpenLinkHub를 닫은 상태). 다른 펌프는 Windows가 필요하며, Mac에서는 펌프 화면을 쓸 수 없습니다.",
     "aio.h1": "Xenon이 그리는 AIO 펌프 화면",
     "aio.lede": "CORSAIR iCUE LINK나 NZXT Kraken 펌프의 둥근 화면이나 네모난 화면에 Xenon이 보여 주는 것을 띄우고, 스스로 바뀌게 할 수 있습니다. 게임할 때는 온도와 FPS, 음악을 들을 때는 노래, 그 밖의 시간에는 시계나 내 이미지, 알림이 오면 그 알림을 보여 줍니다.",
-    "aio.updated": "최종 업데이트: 2026년 11월 26일",
+    "aio.updated": "최종 업데이트: 2026년 11월 28일",
     "aio.pic.alt": "Xenon의 화면 페이지에서 펌프를 고른 모습. 둥근 화면에 CPU 61 °C, GPU 72 °C, 지금 펌프에는 PC 수치, 탭은 표시할 내용, 알림, 조명, 모양, 줄은 게임할 때와 음악을 들을 때.",
     "aio.jump.shows": "표시할 내용",
     "aio.jump.styles": "스타일",
@@ -53,6 +53,10 @@
     "aio.faq.mac.q": "Mac이나 Linux에서도 되나요?",
     "aio.faq.mac.a": "iCUE LINK AIO LCD는 Linux에서 베타로 됩니다(OpenLinkHub를 닫은 상태). 다른 펌프는 Windows가 필요하며, Mac에서는 펌프 화면을 쓸 수 없습니다.",
     "aio.cta.h": "Xenon 다운로드",
-    "aio.cta.p": "무료이며 계정이 필요 없습니다. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows용 Xenon 다운로드</a> 또는 <a href=\"/download.html\">다운로드 페이지</a>에서 시스템을 고르세요. 펌프와 팬도 Xenon에 맡기려면 <a href=\"/fan-control.html\">커브 없는 팬 제어</a>를 읽어 보세요."
+    "aio.cta.p": "무료이며 계정이 필요 없습니다. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows용 Xenon 다운로드</a> 또는 <a href=\"/download.html\">다운로드 페이지</a>에서 시스템을 고르세요. 펌프와 팬도 Xenon에 맡기려면 <a href=\"/fan-control.html\">커브 없는 팬 제어</a>를 읽어 보세요.",
+    "aio.faq.gif.q": "AIO 화면에 GIF를 띄우려면?",
+    "aio.faq.gif.a": "<strong>Xenon → 화면</strong>을 열고 펌프를 누른 뒤, 표시할 내용에서 줄 하나를 고릅니다. <strong>내 이미지</strong>, 이어서 <strong>내 이미지나 GIF 사용</strong>을 고르고, 20MB까지의 PNG, JPG, WebP, GIF, WebM 파일을 선택하세요.",
+    "ld.q4": "AIO 화면에 GIF를 띄우려면?",
+    "ld.a4": "Xenon → 화면을 열고 펌프를 누른 뒤, 표시할 내용에서 줄 하나를 고릅니다. 내 이미지, 이어서 내 이미지나 GIF 사용을 고르고, 20MB까지의 PNG, JPG, WebP, GIF, WebM 파일을 선택하세요."
   }
 }

@@ -1,10 +1,8 @@
 // Linux: the screen kept awake while the screensaver of the dashboard shows.
 
 use std::time::Duration;
-use gtk::gdk::prelude::MonitorExt;
-use gtk::glib::object::{Cast, ObjectType};
-use gtk::glib::translate::ToGlibPtr;
-use gtk::prelude::{GtkApplicationExt, GtkWindowExt, WidgetExt};
+use gtk::glib::object::Cast;
+use gtk::prelude::{GtkApplicationExt, GtkWindowExt};
 use super::cover::fullscreen_monitor;
 
 /// Whether a screensaver must wait: an app keeps the screen on (a video asks

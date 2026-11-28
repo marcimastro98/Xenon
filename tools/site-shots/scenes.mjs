@@ -8,7 +8,8 @@ import { readFileSync } from 'node:fs';
 // Live data the public demo does not carry: a game running with its frame
 // times, a Discord call, a Deck with real keys, synced lyrics for the demo's
 // first track. Serialized into the page, so it must stay self-contained.
-// `deckShape`: the grid the Deck's keys are laid out on, as many keys as it holds.
+// `deckShape`: the grid the Deck's keys are laid out on, as many keys as it holds; with `keys`
+// (and `name`) the Deck holds those instead, as a starter layout fills it.
 export function richData(deckShape) {
   const frames = () => Array.from({ length: 120 }, (_, i) => {
     const wave = 6.9 + Math.sin(i / 7) * 0.5 + Math.sin(i / 2.3) * 0.35 + (i === 84 ? 3.4 : 0) + (i === 41 ? 1.8 : 0);
@@ -58,12 +59,12 @@ export function richData(deckShape) {
     key('k17', 'Wi-Fi', 'wifi', '#2d6cdf', 'lockPc'),
     key('k18', 'Settings', 'settings', '#3a3a3a', 'lockPc'),
   ];
-  const { cols, rows } = Object.assign({ cols: 3, rows: 5 }, deckShape);
+  const { cols, rows, name = 'Game', keys = deckKeys, look } = Object.assign({ cols: 3, rows: 5 }, deckShape);
   const deck = {
     version: 1, cols, rows, keySize: 'md', autoFit: false, showMedia: false, capStyle: 'lcd',
     keyShape: 'rounded', plate: 'theme', transparency: 0, wellImage: null, mediaStyle: null,
     activeProfile: 'p1', autoSwitch: { enabled: false, revert: 'default', rules: [] },
-    profiles: [{ id: 'p1', name: 'Game', cols, rows, root: { pages: [{ keys: deckKeys.slice(0, cols * rows) }] } }],
+    profiles: [{ id: 'p1', name, cols, rows, ...(look ? { look } : {}), root: { pages: [{ keys: keys.slice(0, cols * rows) }] } }],
   };
   const words = ['City lights are humming low', 'Every signal starts to glow', 'Run the line until it breaks',
     'Hold the beat for both our sakes', 'Static rain on window glass', 'Let the slow hours pass',

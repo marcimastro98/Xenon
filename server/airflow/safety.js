@@ -7,7 +7,8 @@
 // rules on its own side (server/fan-hands.ps1), so a dead engine is
 // covered too. The rules, in order:
 //   1. Overheat: any trusted component at its `full` temperature -> every channel
-//      100 %, until all are RESUME_BELOW cooler for RESUME_AFTER_MS.
+//      100 %, until all are under their resume point (limits.js resumeAt: a die
+//      RESUME_BELOW under its `full`, a liquid at its ceiling) for RESUME_AFTER_MS.
 //   2. Brain silent for LEASE_MS -> every channel to the firmware.
 //   3. A sensor a channel depends on is missing, stale, absurd or frozen -> that
 //      channel to the firmware. One only late (older than STALE_MS, not LATE_OK_MS)
@@ -86,7 +87,7 @@ function createSafety({ cpuName = '', clock = Date.now } = {}) {
       if (limit == null || bad.has(name)) continue;
       if (r.value >= limit) hot = true;
       if (late.has(name)) allCool = false;
-      else if (r.value > limit - L.RESUME_BELOW) allCool = false;
+      else if (r.value > L.resumeAt(name, cpuName)) allCool = false;
     }
     if (hot) { full = true; coolSince = 0; return true; }
     if (!full) return false;

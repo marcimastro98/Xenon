@@ -12,7 +12,8 @@
     "ld.a4": "选择交给电脑，或关闭让 Xenon 控制风扇，风扇就会回到电脑自己的设置。也可以只把某一个风扇留给电脑。",
     "fc.h1": "不用曲线的风扇控制",
     "fc.lede": "Airflow 是 Xenon 中控制电脑风扇的功能。无需画曲线：选一个模式，再在最安静和最凉爽之间选一档，Xenon 会了解你的电脑，在温度允许的范围内让风扇尽量安静。",
-    "fc.updated": "最后更新：2026年11月26日",
+    "fc.beta": "<span class=\"beta-pill\">Beta</span>Airflow 是新功能，目前运行过的电脑还不多。头几天请留意温度；如果风扇表现异常，请在 Xenon 中选择“交给电脑”，并在 Discord 上告诉我们。",
+    "fc.updated": "最后更新：2026年11月28日",
     "fc.pic.alt": "Xenon 的风扇页面：Xenon 正在控制风扇，模式有自动、安静、均衡、凉爽和交给电脑，安静还是凉爽分五档，从最安静到最凉爽。",
     "fc.jump.how": "工作方式",
     "fc.jump.modes": "模式",
@@ -60,6 +61,10 @@
     "fc.faq.wrong.q": "如果我不喜欢 Xenon 的做法怎么办？",
     "fc.faq.wrong.a": "选择交给电脑，或关闭让 Xenon 控制风扇，风扇就会回到电脑自己的设置。也可以只把某一个风扇留给电脑。",
     "fc.cta.h": "下载 Xenon",
-    "fc.cta.p": "免费，无需账户。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">下载 Windows 版 Xenon</a>，或在<a href=\"/download.html\">下载页面</a>选择你的系统。想在第二块屏幕上看风扇和温度，请看<a href=\"/sensor-panel.html\">电脑传感器面板</a>。"
+    "fc.cta.p": "免费，无需账户。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">下载 Windows 版 Xenon</a>，或在<a href=\"/download.html\">下载页面</a>选择你的系统。想在第二块屏幕上看风扇和温度，请看<a href=\"/sensor-panel.html\">电脑传感器面板</a>。",
+    "fc.faq.ring.q": "Xenon 使用 WinRing0 吗？",
+    "fc.faq.ring.a": "不使用。在 Windows 上，Xenon 通过 LibreHardwareMonitor 和已签名的驱动 PawnIO 控制主板风扇。WinRing0 是许多风扇软件用过的旧驱动，会被 Microsoft Defender 标记，Xenon 从未附带过它。请看<a href=\"/pawnio.html\">PawnIO 是什么，Xenon 为什么要安装它</a>。",
+    "ld.q5": "Xenon 使用 WinRing0 吗？",
+    "ld.a5": "不使用。在 Windows 上，Xenon 通过 LibreHardwareMonitor 和已签名的驱动 PawnIO 控制主板风扇。WinRing0 是许多风扇软件用过的旧驱动，会被 Microsoft Defender 标记，Xenon 从未附带过它。请看PawnIO 是什么，Xenon 为什么要安装它。"
   }
 }

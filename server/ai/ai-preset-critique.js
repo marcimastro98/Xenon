@@ -85,6 +85,8 @@ function critiqueTheme(data, deps) {
 function critiqueBgCode(code, where) {
   const out = [...critiqueBgFrame(code, where), ...critiqueBgFit(code, where)];
   const size = String(code || '').length;
+  // drawFront() paints over the widgets on a canvas of its own: never cleared, its frames pile up over them.
+  if (CustomBg.hasFront(code) && !/\bclearRect\s*\(/.test(code)) out.push(finding('fix', where, 'drawFront() never clears its canvas: each frame piles on the last and soon covers the widgets', 'start drawFront with ctx.clearRect(0, 0, w, h) and draw only what falls in front'));
   if (size >= CustomBg.CODE_MAX * BG_NEAR_LIMIT) out.push(finding('consider', where, size + ' of ' + CustomBg.CODE_MAX + ' characters: the next edit may not fit', 'shorten the code (shared helpers, fewer literals)'));
   return out;
 }

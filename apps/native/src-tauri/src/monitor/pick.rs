@@ -83,7 +83,7 @@ fn pick_chosen(by_name: Option<usize>, shapes: &[String], saved: Option<&str>) -
         return by_name.map_or(Pick::Missing, Pick::Name);
     };
     if let Some(i) = by_name {
-        if shapes.get(i).map_or(false, |s| fp_same_panel(s, saved)) {
+        if shapes.get(i).is_some_and(|s| fp_same_panel(s, saved)) {
             return Pick::Name(i);
         }
     }

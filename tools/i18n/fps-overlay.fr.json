@@ -1,6 +1,6 @@
 {
   "fr": {
-    "meta.title": "Overlay FPS gratuit : 1 % low, 0,1 % low, frametime",
+    "meta.title": "Compteur FPS gratuit pour Windows : 1 % et 0,1 % low",
     "meta.desc": "Affichez FPS, 1 % et 0,1 % low et frametime sur le jeu ou un second écran, et voyez pourquoi il saccade. Gratuit sous Windows, Linux avec MangoHud.",
     "ld.q1": "L’overlay FPS peut-il me faire bannir par un anti-triche ?",
     "ld.a1": "Xenon n’injecte jamais de code dans un jeu et ne s’accroche jamais à son processus. Il dessine sa propre fenêtre par-dessus et lit les frametime dans le système avec PresentMon : il n’y a donc rien dans le jeu qu’un anti-triche pourrait signaler. La seule exception, c’est vous qui la choisissez : avec Afficher par-dessus le plein écran exclusif activé, c’est RivaTuner Statistics Server qui dessine dans le jeu, comme il le fait pour MSI Afterburner.",
@@ -10,9 +10,9 @@
     "ld.a3": "Le jeu est sans doute en plein écran exclusif, où aucune autre fenêtre ne peut s’afficher par-dessus. Passez-le en fenêtre sans bordure ou en plein écran fenêtré dans ses paramètres d’affichage. Sous Windows, vous pouvez aussi activer Afficher par-dessus le plein écran exclusif dans Réglages → Performances et garder RivaTuner Statistics Server ouvert : il affiche les données dans le jeu. La tuile et un message affiché une seule fois vous préviennent quand cela arrive.",
     "ld.q4": "L’overlay FPS est-il gratuit ?",
     "ld.a4": "Oui. La tuile Performances en jeu, les parties jouées, le benchmark et les causes des saccades font partie de l’application gratuite, sans compte. Les supporters reçoivent les drops mensuels du catalogue, pas de fonctionnalités en plus.",
-    "fo.h1": "Overlay FPS avec 1 % low et 0,1 % low",
+    "fo.h1": "Compteur FPS en overlay avec 1 % low et 0,1 % low",
     "fo.lede": "La tuile Performances en jeu de Xenon affiche la fréquence d’images du jeu auquel vous jouez, ses 1 % low et 0,1 % low, le frametime et un graphique des dernières images, avec la charge du CPU et du GPU et la température du GPU. Elle se place par-dessus le jeu, sur un second écran ou sur votre téléphone. Gratuit, sans compte.",
-    "fo.updated": "Dernière mise à jour : 24 novembre 2026",
+    "fo.updated": "Dernière mise à jour : 28 novembre 2026",
     "fo.jump.lows": "1 % et 0,1 % low",
     "fo.jump.where": "Par-dessus le jeu",
     "fo.jump.stutter": "Pourquoi ça saccade",
@@ -69,6 +69,12 @@
     "fo.faq.price.a": "Oui. La tuile Performances en jeu, les parties jouées, le benchmark et les causes des saccades font partie de l’application gratuite, sans compte. Les supporters reçoivent les drops mensuels du catalogue, pas de fonctionnalités en plus.",
     "fo.cta.h": "Télécharger Xenon",
     "fo.cta.p": "Gratuit, sans compte. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Télécharger Xenon pour Windows</a>, ou choisissez votre système sur la <a href=\"/download.html\">page de téléchargement</a>. Pour avoir les widgets, les enregistrements et le Replay instantané sur le même écran, lisez <a href=\"/single-screen.html\">Xenon sur un seul écran</a>.",
-    "fo.pic.alt": "L'overlay des performances en jeu : FPS, lows 1 % et 0,1 %, frametime, un graphique des dernières images et charge du CPU et du GPU"
+    "fo.pic.alt": "L'overlay des performances en jeu : FPS, lows 1 % et 0,1 %, frametime, un graphique des dernières images et charge du CPU et du GPU",
+    "fo.jump.setup": "FPS sous Windows",
+    "fo.h.setup": "Afficher les FPS dans les jeux sous Windows",
+    "fo.setup.1": "<a href=\"/download.html\">Téléchargez Xenon</a> pour Windows et terminez la configuration.",
+    "fo.setup.2": "Ouvrez Réglages → <strong>Performances</strong> → <strong>Mode jeu</strong> et appuyez sur <strong>Installer PresentMon</strong>. PresentMon compte les images : sans lui, Xenon reconnaît quand même vos jeux, mais n'affiche pas les FPS.",
+    "fo.setup.3": "Demandez à Bit <strong>« affiche mes FPS sur le jeu »</strong>. Ou ouvrez Xenon avec <strong>Alt+Shift+X</strong>, allez dans <strong>Écrans</strong> et ajoutez le widget <strong>Performances en jeu</strong>.",
+    "fo.setup.4": "Lancez un jeu. Les chiffres se mettent à jour quatre fois par seconde, et <strong>Ctrl+Shift+F9</strong> masque ou affiche les widgets sur le jeu."
   }
 }

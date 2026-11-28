@@ -10,7 +10,7 @@
 //                         Bit born here after days without one. A phone may.
 //   POST /api/bit/wear    { worn: [item ids] } from what the Bit owns. A phone may.
 //   POST /api/bit/name    { name } shown on the card; '' clears it. A phone may.
-//   POST /api/bit/prefs   { place?, reactions?, sounds?, classic?, roam?, warp?, spot?, desk?, deskX?, tap?, keys? }: where
+//   POST /api/bit/prefs   { place?, reactions?, sounds?, classic?, roam?, warp?, desk?, deskX?, tap?, keys? }: where
 //                         the companion lives (on the desktop too) and how much it does. A phone may.
 //                         Also asks the hub for its Bit items (items.js) when its list is old.
 //   GET  /api/bit/pocket  the quick keys its pocket may hold on this PC (pocket.js) and the usual four.
@@ -19,7 +19,7 @@
 //                         try-on, the kind of sign seen. Ids from a fixed list; the page asks from the PC only.
 //   POST /api/bit/talk    { state } the person talking with Bit in the chat or by voice: 'listen',
 //                         'think', 'talk' or '' when it ends, told to every surface as 'bit_talk' so
-//                         every Bit (the corner, the desktop, the pump, a widget's) does it too.
+//                         every Bit (the top bar's, the desktop, the pump, a widget's) does it too.
 //                         Nothing is kept or counted. A phone may: its chat is the same Bit.
 //   POST /api/bit/claim   { item } a supporter's item of the month, kept for good with the
 //                         PC's pass (keep.js). The PC only: it uses the pass.

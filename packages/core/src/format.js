@@ -85,9 +85,23 @@
     return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   }
 
+  // How wide a line of text is, as a half-em step for CSS that has one rule per step (so no style
+  // is worked out in script): '' when it is no wider than `room` ems, never past `most`. Estimated,
+  // not measured, because a box is often drawn before it is on the screen: a CJK or Hangul
+  // character is about one em wide, a Cyrillic one two thirds, any other a little over half.
+  // Rounded up, so it only errs smaller.
+  const WIDE = /[\u1100-\u11FF\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/;
+  const CYRILLIC = /[\u0400-\u04FF]/;
+  function emStep(text, room, most) {
+    let em = 0;
+    for (const ch of String(text || '')) em += WIDE.test(ch) ? 1 : CYRILLIC.test(ch) ? 0.68 : 0.6;
+    const step = Math.min(most, Math.ceil(em * 2) / 2);
+    return step > room ? String(step) : '';
+  }
+
   return {
     pad2, toNumber, clampPercent, clampRange,
     formatBytes, formatBytesCompact, formatUptime, formatBandwidth,
-    toDateInputValue,
+    toDateInputValue, emStep,
   };
 });

@@ -330,7 +330,12 @@ test('the top bar launcher is Bit, so the phone dock that copies it is Bit too',
   const html = read('../index.html');
   assert.ok(html.indexOf('<script src="js/ai/ai-bit-chat.js">') < html.indexOf('<script src="js/phone/phone-view.js">'));
   const launcher = html.slice(html.indexOf('class="topbtn topbtn-xenon"'), html.indexOf('</button>', html.indexOf('class="topbtn topbtn-xenon"')));
-  assert.match(launcher, /<span>Bit<\/span>/);
+  // Bit alone (28 Nov 2026): no word beside him, a square key; its name for a screen reader
+  // and the tooltip say what a press does.
+  assert.doesNotMatch(launcher, /<span/);
+  assert.match(launcher, /data-i18n-aria-label="ai_voice_session"/);
+  assert.match(launcher, /data-i18n-title="ai_voice_session"/);
+  assert.match(read('../components/Topbar/Topbar.css'), /\.topbtn\.topbtn-xenon \{ padding: 0; width: 36px; justify-content: center; \}/);
   const i18n = appStringsSource();
   for (const key of ['topbar_btn_xenon', 'ph_ai']) {
     const all = strings(i18n, key);

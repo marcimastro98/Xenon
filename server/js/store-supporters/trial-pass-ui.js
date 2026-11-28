@@ -179,16 +179,16 @@
     const left = status.endsAt - Date.now();
     if (!(left > 0 && left <= REMIND_WITHIN_MS)) return;
     const today = new Date().toDateString();
-    if (store.get(K_REMIND_DAY) === today) return;
+    if (store.get(K_REMIND_DAY) === today || !window.XenonToast) return;
     store.set(K_REMIND_DAY, today);
-    if (window.XenonToast) {
-      window.XenonToast.show({
-        type: 'info',
-        title: t('trial_remind_title', 'Your pass trial ends on {date}').replace('{date}', dateText(status.endsAt)),
-        message: t('trial_remind_body', 'What you installed with it comes off then. Supporters keep it.'),
-        duration: 8000,
-      });
-    }
+    // What comes off, by name, and the end card's own key: a reminder one can act on.
+    const list = new Intl.ListFormat(typeof lang === 'string' && lang ? lang : undefined).format(endCardItems((status.tried || []).concat(triedFrom(trialReceipts())), null).map((x) => x.name).slice(0, 4));
+    window.XenonToast.show({
+      type: 'info', duration: 15000,
+      title: t('trial_remind_title', 'Your pass trial ends on {date}').replace('{date}', dateText(status.endsAt)),
+      message: list ? t('trial_remind_names', 'What comes off this PC that day: {names}. Supporters keep everything.').replace('{names}', list) : t('trial_remind_body', 'What you installed with it comes off then. Supporters keep it.'),
+      actions: [{ label: list ? t('trial_keep', 'Keep them, 5 USD a month') : t('trial_support', 'Become a supporter'), primary: true, onClick: () => openSupport('trial-remind', list ? 'monthly' : '') }],
+    });
   }
 
   // ── End of the trial ────────────────────────────────────────────────

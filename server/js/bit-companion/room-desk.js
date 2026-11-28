@@ -1,7 +1,8 @@
 'use strict';
-// Bit on the desktop in its room's drawer (room-panels.js, and the guided setup's, room-setup.js): on one
-// screen, travelling across the screens the person picks, or not at all; which screen, how big, and the way
-// back to its usual spot. Shown where the shell can draw it (caps.bitDesk), also in the Xenon menu's window,
+// Bit on the other screens in its room's drawer (room-panels.js, the guided setup's, room-setup.js, and a new
+// Bit's talk, birth-talk.js): on one screen, travelling across the screens the person picks, or not at all;
+// which screens, how it gets around there (walks and teleports, only walks, stays put) and how it teleports,
+// how big, and the way back to its usual spot. Shown where the shell can draw it (caps.bitDesk), also in the Xenon menu's window,
 // where the shell hands the screens over as __XENON_BIT_SCREENS__ (it has no display state of its own); the
 // desktop Bit itself is drawn from the main window (desk.js).
 (() => {
@@ -15,17 +16,24 @@
     return native?.displays?.length ? native : window.__XENON_BIT_SCREENS__ || {};
   }
 
+  // A screen by the name the first question and the Xenon menu give it (js/alerts/screen-name.js): its model,
+  // or its size. The shell's own label ("Display 2 — 3840×2160") is the system's numbering, not a name.
+  function named(d, all) {
+    const n = window.ScreenName?.screenName(d, all);
+    return n ? n.name || n.size : String(d.name || '');
+  }
+
   /** The screens it may stand on, left to right, named: never the dashboard's, which has its own Bit. */
   function screens(h) {
     const state = screenState();
     const all = Array.isArray(state.displays) ? state.displays : [];
     const active = String(state.active || '');
     return all.slice().sort((a, b) => a.x - b.x || a.y - b.y)
-      .map((d, i) => ({ id: String(d.id), primary: d.primary === true, name: String(d.label || d.name || h.say('mybit_desk_screen_n', { n: i + 1 })) }))
+      .map((d, i) => ({ id: String(d.id), primary: d.primary === true, name: named(d, all) || h.say('mybit_desk_screen_n', { n: i + 1 }) }))
       .filter((d) => d.id !== active);
   }
 
-  const nameOf = (d, h) => (d.primary ? `${d.name} · ${h.say('surface_primary')}` : d.name);
+  const nameOf = (d, h) => (d.primary ? h.say('xmenu_screen_main_named', { name: d.name }) : d.name);
 
   // A row of screens: one pressed with desk 'main' (its screen, '' the main one), any number with 'all'
   // ([] every one; the last one left stays on).
@@ -59,7 +67,7 @@
   // when already chosen); dragged anywhere, a way back to its usual spot.
   function where(p, list, h, ui) {
     const options = DESKS.filter((v) => v !== 'all' || list.length > 1 || p.desk === 'all');
-    const box = ui.choice(h.say('mybit_place'), 'desk', options, p.desk || 'main', (v) => h.say(`mybit_desk_${v}`), h);
+    const box = ui.choice(h.say('mybit_place'), 'desk', options, p.desk || 'all', (v) => h.say(`mybit_desk_${v}`), h);
     if (p.desk !== 'all') window.BitPerks?.mark(box.querySelector('[data-value="all"]'), 'allScreens'); // kept if it had it
     const moved = typeof p.deskX === 'number' || typeof p.deskY === 'number' || !!p.deskScreen;
     if (!moved || p.desk === 'off') return box;
@@ -70,11 +78,25 @@
     return box;
   }
 
+  /** The screens it may go to, as a row to pick from; none with fewer than two (nothing to pick). */
+  function screensOf(p, h, ui) {
+    const list = screens(h);
+    return p.desk !== 'off' && list.length > 1 ? screenRow(p, list, h, ui) : null;
+  }
+
+  // How it gets around there, and how it teleports when it does (not when it stays put).
+  function moves(p, h, ui) {
+    const roam = ui.roam?.(p, h);
+    return [roam, roam && p.roam !== 'stay' ? ui.warp?.(p, h) : null].filter(Boolean);
+  }
+
   /**
    * Its rows under their title, where the shell draws it (on macOS and Linux a Beta, which says how it differs
    * there). A Windows app from before Bit on the desktop (its caps never name bitDesk) says what it takes; a
    * browser, a phone or a PC that cannot draw it, nothing.
-   * @param {{ choice: Function, setPref: Function }} ui the drawer's own row and save (room-panels.js)
+   * @param {{ choice: Function, setPref: Function, roam?: Function, warp?: Function, brief?: boolean }} ui the
+   *   drawer's own rows and save (room-panels.js); brief (the guided setup's first step): where and which
+   *   screens only, no moves, size or line
    */
   function parts(p, h, ui) {
     const line = (key) => makeEl('p', 'bitc-line', h.say(key));
@@ -84,18 +106,19 @@
       const caps = window.__XENON_NATIVE__ === true ? window.__XENON_NATIVE_CAPS__ || {} : null;
       return caps && windows && !('bitDesk' in caps) ? [line('mybit_desk_needs_app')] : [];
     }
-    const list = screens(h);
     const beta = windows ? null : /Macintosh|Mac OS X/.test(ua) ? 'mybit_desk_beta_mac' : 'mybit_desk_beta_linux';
-    const on = p.desk !== 'off';
+    const more = p.desk !== 'off' && !ui.brief;
+    const list = screens(h);
     return [
-      makeEl('h3', 'bitc-part-title', h.say('mybit_desk')),
+      makeEl('h3', 'bitc-part-title', h.say(list.length ? 'mybit_desk_others' : 'mybit_desk')), // one screen: its own desktop
       where(p, list, h, ui),
-      ...(on && list.length > 1 ? [screenRow(p, list, h, ui)] : []),
-      ...(on ? [ui.choice(h.say('mybit_desk_size'), 'deskSize', DESK_SIZES, p.deskSize || 'medium', (v) => h.say(`mybit_desk_size_${v}`), h)] : []),
-      ...(on ? [line('mybit_guide_desk_line')] : []),
-      ...(beta ? [line(beta)] : []),
-    ];
+      screensOf(p, h, ui),
+      ...(more ? moves(p, h, ui) : []),
+      more ? ui.choice(h.say('mybit_desk_size'), 'deskSize', DESK_SIZES, p.deskSize || 'medium', (v) => h.say(`mybit_desk_size_${v}`), h) : null,
+      more ? line('mybit_guide_desk_line') : null,
+      beta ? line(beta) : null,
+    ].filter(Boolean);
   }
 
-  window.BitRoomDesk = Object.freeze({ parts, screens });
+  window.BitRoomDesk = Object.freeze({ parts, screens, screensOf, shown });
 })();

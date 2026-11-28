@@ -56,8 +56,8 @@ const GROUPS = Object.freeze({
   },
   // deck_action_catalog stays in the core: run_deck_action looks action types up in it.
   create: {
-    about: 'making something new: a widget (or changing one of the user\'s), a readout in the top bar or the island, a theme or style, an animated background, a Deck profile, any other creation as a share code, the model creations use',
-    tools: ['create_widget', 'my_widgets', 'sdk_reference', 'preset_reference', 'create_preset', 'create_dashboard_style', 'create_animated_background', 'configure_deck', 'set_creation_model'],
+    about: 'making something new: a widget (or changing one of the user\'s), a readout in the top bar or the island, a theme or style, an animated background, a Deck profile, any other creation as a share code, the model creations use, a ready-made dashboard page (the starter layouts: Essentials, Gaming, Work, Streaming, PC monitoring)',
+    tools: ['create_widget', 'my_widgets', 'sdk_reference', 'preset_reference', 'create_preset', 'create_dashboard_style', 'create_animated_background', 'configure_deck', 'set_creation_model', 'add_starter_page'],
   },
 });
 

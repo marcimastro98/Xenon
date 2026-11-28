@@ -45,19 +45,19 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFA657">
-<title>PCセンサーパネル: サブモニターにCPU・GPU温度とFPS</title>
-<meta name="description" content="セカンドスクリーンや Xeneon Edge 用の無料の PC センサーパネル。CPU と GPU の温度と使用率、メモリ、ファン、ワット数、ping、ゲーム内の FPS、履歴を表示します。">
+<title>無料のセンサーパネル: サブモニターにPCの温度とFPS</title>
+<meta name="description" content="AIDA64 なしで使える無料のセンサーパネル。サブモニター、ケース内の小さな液晶、Xeneon Edge に CPU と GPU の温度と使用率、メモリ、ファン、FPS を表示。">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="/images/favicon.png">
-<meta property="og:title" content="PCセンサーパネル: サブモニターにCPU・GPU温度とFPS">
-<meta property="og:description" content="セカンドスクリーンや Xeneon Edge 用の無料の PC センサーパネル。CPU と GPU の温度と使用率、メモリ、ファン、ワット数、ping、ゲーム内の FPS、履歴を表示します。">
+<meta property="og:title" content="無料のセンサーパネル: サブモニターにPCの温度とFPS">
+<meta property="og:description" content="AIDA64 なしで使える無料のセンサーパネル。サブモニター、ケース内の小さな液晶、Xeneon Edge に CPU と GPU の温度と使用率、メモリ、ファン、FPS を表示。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://xenon-app.com/ja/sensor-panel.html">
 <meta property="og:image" content="https://xenon-app.com/images/home/og-card.png">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PCセンサーパネル: サブモニターにCPU・GPU温度とFPS">
-<meta name="twitter:description" content="セカンドスクリーンや Xeneon Edge 用の無料の PC センサーパネル。CPU と GPU の温度と使用率、メモリ、ファン、ワット数、ping、ゲーム内の FPS、履歴を表示します。">
+<meta name="twitter:title" content="無料のセンサーパネル: サブモニターにPCの温度とFPS">
+<meta name="twitter:description" content="AIDA64 なしで使える無料のセンサーパネル。サブモニター、ケース内の小さな液晶、Xeneon Edge に CPU と GPU の温度と使用率、メモリ、ファン、FPS を表示。">
 <link rel="canonical" href="https://xenon-app.com/ja/sensor-panel.html">
 <link rel="alternate" hreflang="en" href="https://xenon-app.com/sensor-panel.html">
 <link rel="alternate" hreflang="es" href="https://xenon-app.com/es/sensor-panel.html">
@@ -67,7 +67,7 @@
 <link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/sensor-panel.html">
 <link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/sensor-panel.html">
 <link rel="alternate" hreflang="x-default" href="https://xenon-app.com/sensor-panel.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"AIDA64 や HWiNFO は必要ですか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。Xenon はセンサーを自分で読み取ります。Windows では LibreHardwareMonitor、nvidia-smi、PresentMon、Linux ではカーネル自身のセンサー、macOS では Xenon Helper を使います。"}},{"@type":"Question","name":"CPU の温度が表示されないのはなぜですか？","acceptedAnswer":{"@type":"Answer","text":"Windows では、たいていセンサーの読み取りがまだ準備されていないことが原因です。ファンかエネルギーのウィジェット、または設定、パフォーマンス、ハードウェア センサーで「センサーをインストール」か「センサーを有効にする」を押し、Windows の確認を承認してください。"}},{"@type":"Question","name":"Xeneon Edge にセンサーを表示できますか？","acceptedAnswer":{"@type":"Answer","text":"はい。システムのタイルはカードの間で高さを分け合うので、Edge の 2560×720 の画面にすべて収まります。どのモニターでも、タブレットでも、ペアリングしたスマートフォンでも動きます。スマートフォンからのアクセスはベータです。"}},{"@type":"Question","name":"自分でセンサーパネルをデザインできますか？","acceptedAnswer":{"@type":"Answer","text":"はい。ベータのウィジェット SDK を使います。システムの値へのアクセスを承認すると、ウィジェットは使用率、温度、クロック、ファンの回転数、ワット数、FPS を読み取れます。"}},{"@type":"Question","name":"macOS と Linux でも動きますか？","acceptedAnswer":{"@type":"Answer","text":"はい。どちらもベータです。CPU と GPU の温度と GPU の使用率は両方で動きます。ファンの回転数と、MangoHud によるゲーム内の FPS は Linux では動きますが、macOS では動きません。CPU と GPU のワット数を読み取るのは Windows だけです。"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"AIDA64 や HWiNFO は必要ですか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。Xenon はセンサーを自分で読み取ります。Windows では LibreHardwareMonitor、nvidia-smi、PresentMon、Linux ではカーネル自身のセンサー、macOS では Xenon Helper を使います。"}},{"@type":"Question","name":"CPU の温度が表示されないのはなぜですか？","acceptedAnswer":{"@type":"Answer","text":"Windows では、たいていセンサーの読み取りがまだ準備されていないことが原因です。ファンかエネルギーのウィジェット、または設定、パフォーマンス、ハードウェア センサーで「センサーをインストール」か「センサーを有効にする」を押し、Windows の確認を承認してください。"}},{"@type":"Question","name":"Xeneon Edge にセンサーを表示できますか？","acceptedAnswer":{"@type":"Answer","text":"はい。システムのタイルはカードの間で高さを分け合うので、Edge の 2560×720 の画面にすべて収まります。どのモニターでも、タブレットでも、ペアリングしたスマートフォンでも動きます。スマートフォンからのアクセスはベータです。"}},{"@type":"Question","name":"自分でセンサーパネルをデザインできますか？","acceptedAnswer":{"@type":"Answer","text":"はい。ベータのウィジェット SDK を使います。システムの値へのアクセスを承認すると、ウィジェットは使用率、温度、クロック、ファンの回転数、ワット数、FPS を読み取れます。"}},{"@type":"Question","name":"macOS と Linux でも動きますか？","acceptedAnswer":{"@type":"Answer","text":"はい。どちらもベータです。CPU と GPU の温度と GPU の使用率は両方で動きます。ファンの回転数と、MangoHud によるゲーム内の FPS は Linux では動きますが、macOS では動きません。CPU と GPU のワット数を読み取るのは Windows だけです。"}},{"@type":"Question","name":"AIDA64 の SensorPanel の無料の代わりになりますか？","acceptedAnswer":{"@type":"Answer","text":"はい。PC のリアルタイムの値をサブモニターに表示する同じ役割を、無料でこなします。パネルを一から描くのではなく、システムのタイルやほかのウィジェットから始めます。ベータのウィジェット SDK で自分で作ることもできます。AIDA64 のパネルファイルは開けません。"}},{"@type":"Question","name":"ケース用の 1920×480 の小さな画面でも使えますか？","acceptedAnswer":{"@type":"Answer","text":"はい。PC が HDMI や USB-C でモニターとして認識すれば使えます。1920×480 では、システムのタイルの 8 枚のカードがすべて表示されます。メーカーの USB アプリでしか動かない画面はモニターではないため、Xenon では使えません。"}}]}</script>
 
 <style>
   /* Sub-headings and the two source tables. */
@@ -141,7 +141,7 @@
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Windows版をダウンロード</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">ブラウザで試す</a>
         </div>
-        <p class="updated" data-i18n="sens.updated">最終更新: 2026年9月27日</p>
+        <p class="updated" data-i18n="sens.updated">最終更新：2026年11月28日</p>
       </div>
       <figure class="pg-pic"><img src="/images/home/w-system.webp" width="1400" height="1048" fetchpriority="high" decoding="async" alt="システムのタイル。CPU、GPU、RAM、ディスク、ping、レイテンシ、ネットワークのリアルタイムのグラフ" data-i18n-alt="sens.pic.alt"><figcaption data-i18n="sens.shot.cap">ブラウザのデモで表示したシステムのタイル。値はサンプルです。</figcaption></figure>
     </div>
@@ -155,6 +155,7 @@
       <a href="#widgets" data-i18n="sens.jump.widgets">ファン、エネルギー、バッテリー、ディスク</a>
       <a href="#history" data-i18n="sens.jump.history">履歴</a>
       <a href="#games" data-i18n="sens.jump.games">ゲーム</a>
+      <a href="#small-screens" data-i18n="sens.jump.small">小さな画面</a>
       <a href="#faq" data-i18n="sens.jump.faq">質問</a>
     </nav>
     <div class="wrap">
@@ -305,12 +306,19 @@
     <p data-i18n="sens.games.p4">「元に戻す」を押すと、再起動したあとでも、以前の電源プラン、優先度、移動したアプリ、閉じたアプリが元に戻ります。電源プランと優先度の引き上げは Windows の機能です。</p>
     <p data-i18n="sens.games.p5">「ゲーム中は重いタイルを一時停止」のオプションは標準でオンで、ゲームの実行中や最適化が有効な間、ブラウザ、セカンドスクリーン、カメラのタイルのストリーミングも止めます。</p>
 
+    <h2 id="small-screens" data-i18n="sens.h.small">小さな画面とケース内の液晶</h2>
+    <p data-i18n-html="sens.small.p1">ケースの中や机の上に置く 8.8 インチ 1920×480 のような横長の小さな画面は、PC が HDMI や USB-C でモニターとして認識すれば使えます。初回起動時、またはあとから <strong>Xenon → 画面</strong> でその画面を選ぶと、ダッシュボードが画面いっぱいに表示されます。</p>
+    <p data-i18n="sens.small.p2">1920×480 では、システムのタイルの 8 枚のカードがすべて表示されます。1280×400 でも使えますが、グラフの高さが低くなります。</p>
+    <p data-i18n="sens.small.p3">映像入力がなく、メーカーの USB アプリでしか動かないケース用の画面はモニターとして認識されないため、Xenon では使えません。</p>
+
     <h2 id="faq" data-i18n="sens.h.faq">質問</h2>
     <details><summary data-i18n="sens.faq.aida.q">AIDA64 や HWiNFO は必要ですか？</summary><div class="body"><p data-i18n="sens.faq.aida.a">いいえ。Xenon はセンサーを自分で読み取ります。Windows では LibreHardwareMonitor、nvidia-smi、PresentMon、Linux ではカーネル自身のセンサー、macOS では Xenon Helper を使います。Windows では、LibreHardwareMonitor と PresentMon をそれぞれ1クリックで Xenon がインストールします。</p></div></details>
     <details><summary data-i18n="sens.faq.temp.q">CPU の温度が表示されないのはなぜですか？</summary><div class="body"><p data-i18n-html="sens.faq.temp.a">Windows では、たいていセンサーの読み取りがまだ準備されていないことが原因です。ファンかエネルギーのウィジェット、または「設定 → パフォーマンス → ハードウェア センサー」で <strong>センサーをインストール</strong> か <strong>センサーを有効にする</strong> を押し、Windows の確認を承認してください。それでも値が空のままなら、PC を再起動してください。</p></div></details>
     <details><summary data-i18n="sens.faq.edge.q">Xeneon Edge にセンサーを表示できますか？</summary><div class="body"><p data-i18n-html="sens.faq.edge.a">はい。システムのタイルはカードの間で高さを分け合うので、Edge の 2560×720 の画面にすべて収まります。同じダッシュボードは、どのモニターでも、タブレットでも、<a href="/ja/phone.html">Wi-Fi でペアリングしたスマートフォン</a>でも動きます。スマートフォンからのアクセスはベータです。</p></div></details>
     <details><summary data-i18n="sens.faq.own.q">自分でセンサーパネルをデザインできますか？</summary><div class="body"><p data-i18n-html="sens.faq.own.a">はい。ベータのウィジェット SDK を使います。システムの値へのアクセスを承認すると、ウィジェットは使用率、温度、クロック、ファンの回転数、ワット数、FPS を読み取れます。システムのタイルが表示しない値も含まれます。始めるなら<a href="/create/">作成のページ</a>からです。</p></div></details>
     <details><summary data-i18n="sens.faq.os.q">macOS と Linux でも動きますか？</summary><div class="body"><p data-i18n="sens.faq.os.a">はい。どちらもベータです。CPU と GPU の温度と GPU の使用率は両方で動きます。ファンの回転数と、MangoHud によるゲーム内の FPS は Linux では動きますが、macOS では動きません。CPU と GPU のワット数を読み取るのは Windows だけです。</p></div></details>
+    <details><summary data-i18n="sens.faq.alt.q">AIDA64 の SensorPanel の無料の代わりになりますか？</summary><div class="body"><p data-i18n-html="sens.faq.alt.a">はい。PC のリアルタイムの値をサブモニターに表示する同じ役割を、無料でこなします。パネルを一から描くのではなく、システムのタイルやほかのウィジェットから始めます。ベータの<a href="/create/">ウィジェット SDK</a> で自分で作ることもできます。AIDA64 のパネルファイルは開けません。</p></div></details>
+    <details><summary data-i18n="sens.faq.small.q">ケース用の 1920×480 の小さな画面でも使えますか？</summary><div class="body"><p data-i18n="sens.faq.small.a">はい。PC が HDMI や USB-C でモニターとして認識すれば使えます。1920×480 では、システムのタイルの 8 枚のカードがすべて表示されます。メーカーの USB アプリでしか動かない画面はモニターではないため、Xenon では使えません。</p></div></details>
 
     <div class="card accent">
       <h3 data-i18n="sens.cta.h">Xenon をダウンロード</h3>

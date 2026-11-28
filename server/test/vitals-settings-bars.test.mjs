@@ -1,6 +1,6 @@
 // Settings → Vitals (js/settings/vitals.js + vitals-controls.js): the bars in the top bar have their
-// row again under "Abilita Vitals", switching the bar's own Vitals segment; "Dove vive Bit" shows and
-// moves the place the person's own Bit has, since the Vitals' Bit stands there.
+// row again under "Abilita Vitals", switching the bar's own Vitals segment. "Dove vive Bit" is gone:
+// the Vitals' Bit stands by the clock, as the person's own Bit does.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from './browser-source.mjs';
@@ -12,7 +12,7 @@ import { makeDom } from './mini-dom.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const src = (p) => readFileSync(join(HERE, '..', p), 'utf8');
 
-function mount({ island = true, own = null } = {}) {
+function mount({ island = true } = {}) {
   const { document, mkEl } = makeDom();
   const card = mkEl('div');
   const enabledRow = mkEl('label');
@@ -21,17 +21,13 @@ function mount({ island = true, own = null } = {}) {
   enabledRow.append(enabled);
   const reminders = mkEl('label');
   reminders.id = 'settings-vitals-reminders-row';
-  const position = mkEl('select');
-  position.id = 'settings-vpet-position';
-  card.append(enabledRow, reminders, position);
+  card.append(enabledRow, reminders);
   document.body.appendChild(card);
-  const posts = [];
-  const heard = [];
   const saves = [];
   const box = {
     document,
     hubSettings: {
-      vitals: { enabled: true, topbar: false, items: {}, pet: { enabled: true, position: 'floating' } },
+      vitals: { enabled: true, topbar: false, items: {}, pet: { enabled: true, position: 'floating', tone: 'spicy' } },
       topbarClock: { items: [{ id: 'time', hidden: false }, { id: 'vitals', hidden: island !== true }] },
     },
     VITALS_IDS: [], VITALS_PET_STAGES: [], VITALS_PET_DEFAULT_THR: {}, VITALS_DEFAULT_MIN: {},
@@ -42,22 +38,16 @@ function mount({ island = true, own = null } = {}) {
     saveHubSettings: () => saves.push(true),
     syncTopbarClockControls() {}, applyTopbarClockSettings() {}, setSettingsStatus() {},
     syncVitalsPcCaps() {}, syncVitalsAiBank() {},
-    BitApp: { state: () => (own ? { ok: true, prefs: { place: own } } : null), heard: (b) => heard.push(b) },
-    fetch: async (url, init) => {
-      posts.push({ url, body: JSON.parse(init.body) });
-      return { json: async () => ({ ok: true, bit: { ok: true, prefs: JSON.parse(init.body) } }) };
-    },
+    fetch: async () => { throw new Error('Settings → Vitals sends nothing of its own'); },
   };
   box.window = box;
   vm.createContext(box);
   vm.runInContext(src('js/utils/page-and-text.js'), box); // makeEl and $, as the page has them
-  for (const f of ['js/settings/topbar-order.js', 'js/vitals-pet/saved.js', 'js/settings/vitals.js', 'js/settings/vitals-controls.js']) {
+  for (const f of ['js/settings/topbar-order.js', 'js/settings/vitals.js', 'js/settings/vitals-controls.js']) {
     vm.runInContext(src(f), box, { filename: f });
-    // vitals-pet.js hands Settings the place its Bit stands, from saved.js.
-    if (f === 'js/vitals-pet/saved.js') box.VitalsPet = { position: box.VitalsPetSaved.position };
   }
   vm.runInContext('syncVitalsControls();', box);
-  return { box, document, card, posts, heard, saves, position };
+  return { box, document, card, saves };
 }
 
 test('the bars have their row under "Abilita Vitals", once, and it switches the bar\'s Vitals segment', () => {
@@ -77,22 +67,15 @@ test('the bars have their row under "Abilita Vitals", once, and it switches the 
   assert.equal(r.document.getElementById('settings-vitals-topbar').checked, true);
 });
 
-test('"Dove vive Bit" shows where the person\'s own Bit lives, and moving it moves that Bit', async () => {
-  const r = mount({ own: 'both' });
-  assert.equal(r.position.value, 'both', 'its room says both');
+test('"Dove vive Bit" is gone: an old place is no setting any more, the others still save once', () => {
+  const r = mount();
   vm.runInContext("updateVitalsPetSetting('position', 'both');", r.box);
-  assert.equal(r.saves.length, 0, 'the place shown again is no save');
-  vm.runInContext("updateVitalsPetSetting('position', 'topbar');", r.box);
-  await new Promise((done) => setImmediate(done));
-  assert.equal(r.box.hubSettings.vitals.pet.position, 'topbar');
-  assert.deepEqual(r.posts, [{ url: 'http://127.0.0.1:3030/api/bit/prefs', body: { place: 'topbar' } }]);
-  assert.equal(r.heard.length, 1, 'the dashboard hears the Bit moved');
-});
-
-test('with no Bit of its own yet, the Vitals keep their own place and nothing is sent', async () => {
-  const r = mount({ own: null });
-  vm.runInContext("updateVitalsPetSetting('position', 'both');", r.box);
-  await new Promise((done) => setImmediate(done));
-  assert.equal(r.box.hubSettings.vitals.pet.position, 'both');
-  assert.equal(r.posts.length, 0);
+  assert.equal(r.box.hubSettings.vitals.pet.position, 'floating', 'kept as it was stored');
+  assert.equal(r.saves.length, 0);
+  vm.runInContext("updateVitalsPetSetting('tone', 'spicy');", r.box);
+  assert.equal(r.saves.length, 0, 'the same tone is no save');
+  vm.runInContext("updateVitalsPetSetting('tone', 'savage');", r.box);
+  assert.equal(r.box.hubSettings.vitals.pet.tone, 'savage');
+  assert.equal(r.saves.length, 1);
+  assert.ok(!src('index.html').includes('settings-vpet-position'), 'no select left on the page');
 });

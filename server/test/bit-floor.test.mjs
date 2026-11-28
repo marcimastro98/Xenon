@@ -1,7 +1,6 @@
 // Bit at the foot of every chat pane (js/ai/bit-floor.js): the live Bit leads
 // the composer, a bubble above it says the hello, the start of a turn and a
-// poke, with the turn's status inside (its colour comes from BitApp, bit-app.js paintTint);
-// the corner Bit steps aside only where a chat lies under it.
+// poke, with the turn's status inside (its colour comes from BitApp, bit-app.js paintTint).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -34,7 +33,6 @@ function rig() {
   const dom = makeDom();
   const timers = [];
   const pokes = [];
-  const seen = [];
   const sizes = [];
   const ctx = {
     document: dom.document, console, Date,
@@ -42,10 +40,6 @@ function rig() {
     clearTimeout: () => {},
     requestAnimationFrame: (fn) => fn(),
     addEventListener() {},
-    IntersectionObserver: class {
-      constructor(cb) { this.cb = cb; seen.push(this); }
-      observe() {}
-    },
     ResizeObserver: class {
       constructor(cb) { this.cb = cb; this.hosts = []; sizes.push(this); }
       observe(h) { this.hosts.push(h); }
@@ -59,7 +53,7 @@ function rig() {
   vm.runInNewContext(read('../js/ai/bit-floor.js'), ctx);
   const line = (p) => p.querySelector('.bit-say-line').textContent;
   const click = (target) => dom.document._handlers.click[0]({ target });
-  return { dom, F: ctx.BitFloor, timers, pokes, seen, sizes, line, click };
+  return { dom, F: ctx.BitFloor, timers, pokes, sizes, line, click };
 }
 
 test('every pane gets Bit at the head of its composer and the bubble over it, once', () => {
@@ -105,30 +99,6 @@ test('Bit says the hello, a line as a turn starts, and a poke over both, then go
   assert.equal(r.line(p), '', 'an empty bubble hides (AIPanelConversation.css)');
   r.click(p);
   assert.equal(r.pokes.length, 1, 'a tap elsewhere in the chat is not a poke');
-});
-
-test('the corner Bit steps aside only where a chat on screen lies under it', () => {
-  const r = rig();
-  const { p } = pane(r.dom);
-  const corner = r.dom.mkEl('div');
-  corner.className = 'bitc';
-  r.dom.document.body.appendChild(corner);
-  corner._rect = { width: 64, height: 60 };
-  r.F.ensure();
-  const host = p.querySelector('.bit-floor-bit');
-  const io = r.seen[0];
-  const under = () => r.dom.document.body.classList.contains('bit-chat-under-corner');
-  p.getBoundingClientRect = () => ({ left: 0, right: 400, top: 0, bottom: 600, width: 400, height: 600 });
-  io.cb([{ isIntersecting: true, target: host }]);
-  assert.ok(under());
-  p.getBoundingClientRect = () => ({ left: 500, right: 900, top: 0, bottom: 600, width: 400, height: 600 });
-  r.F.ensure();
-  assert.ok(!under(), 'a chat elsewhere leaves the corner Bit (and its egg) in place');
-  p.getBoundingClientRect = () => ({ left: 0, right: 400, top: 0, bottom: 600, width: 400, height: 600 });
-  io.cb([{ isIntersecting: false, target: host }]);
-  assert.ok(!under(), 'a chat scrolled away gives the corner back');
-  const companion = read('../components/BitCompanion/BitCompanion.css');
-  assert.match(companion, /body\.bit-chat-under-corner \.bitc \{ visibility: hidden; \}/, 'hidden but measured the same');
 });
 
 test('a short pane keeps the bubble to the status, and the composer never leaves', () => {

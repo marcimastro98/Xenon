@@ -107,7 +107,7 @@
   } = window.DiskWidgetHeader({ closeAdvisorModal, overviewCache, loadOverview, addRoot, renderAll });
 
   const {
-    renderCapacity, renderActions,
+    renderCapacity, renderActions, renderWaiting,
   } = window.DiskWidgetCapacityAndAdvice({ renderAll, openAdvisorModal, openTreeNode, ltrPath });
 
   function closeAdvisorModal() {
@@ -542,13 +542,7 @@
       return;
     }
     if (!diskState.overview) {
-      const idx = diskState.status.index || {};
-      const empty = el('div', 'diskw-state-card');
-      empty.appendChild(el('strong', '', idx.building
-        ? tr('disk_index_building', 'Sto imparando il disco…')
-        : tr('disk_pick_root', 'Tocca un disco o una cartella qui sopra.')));
-      if (idx.building) empty.appendChild(el('p', '', fmtNumber((idx.progress && idx.progress.files) || idx.files) + ' file'));
-      mount.appendChild(empty);
+      mount.appendChild(renderWaiting(diskState.status.index || {}));
       return;
     }
 

@@ -193,6 +193,7 @@ function syncBgFxControls() {
   const cb = normalizeBgCustom(hubSettings.bgCustom);
   setChk('settings-bgcode-enabled', cb.enabled);
   setChk('settings-bgguard-enabled', hubSettings.bgGuard !== false);
+  if (window.BgFrontSettings) BgFrontSettings.sync();
   const codeName = $('settings-bgcode-name');
   if (codeName && document.activeElement !== codeName) codeName.value = cb.name;
   const codeFps = $('settings-bgcode-fps');

@@ -8,19 +8,23 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 import { makeDom } from './mini-dom.mjs';
-import { DASHBOARDS, DESK, DESK_PLAIN, WIDGETS } from '../../tools/first-run-shots/shoot.mjs';
+import { DASHBOARDS, DESK, DESK_PLAIN, PRESET_PICTURES, PRESET_SHAPES, PRESET_WIDGETS, WIDGETS } from '../../tools/first-run-shots/shoot.mjs';
 
 const SERVER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = path.join(SERVER, 'assets', 'first-run');
 const MAX_BYTES = 48 * 1024;
-const MAX_TOTAL_BYTES = 256 * 1024;
+// The twelve pictures of the starter layouts (wide, Edge, upright) took it from 256 KB (27 Nov 2026),
+// and a Gaming Deck with every slot filled a little more (28 Nov 2026).
+const MAX_TOTAL_BYTES = 424 * 1024;
 
 const names = [
   ...DASHBOARDS.map(([name]) => name),
   DESK[0],
   DESK_PLAIN[0],
-  ...WIDGETS.map(([name]) => `widget-${name}`),
+  ...[...WIDGETS, ...PRESET_WIDGETS].map(([name]) => `widget-${name}`),
+  ...PRESET_PICTURES.flatMap((id) => PRESET_SHAPES.map(([shape]) => `preset-${id}-${shape}`)),
 ];
 
 test('every picture the tool makes is there, and nothing else', () => {
@@ -78,6 +82,19 @@ test('a picture comes with its screen: decoded with the frame, and faded in if i
   assert.match(css, /.ua-pic {[^}]*opacity: 0;[^}]*transition: opacity/);
   assert.match(css, /.ua-pic.is-in { opacity: 1; }/);
   assert.ok(css.indexOf('.ua-pic.is-in') < css.indexOf('.ua-layer > .ua-w {'), 'a widget picture still waits for its turn');
+});
+
+test('a starter layout shows only pictures that exist, and every one made is shown', () => {
+  const code = readFileSync(path.join(SERVER, 'js', 'first-run/usage-ask-picture.js'), 'utf8');
+  const list = (name) => code.match(new RegExp(name + ' = Object\\.freeze\\(\\[([^\\]]+)\\]'))[1].match(/[a-z]+/g);
+  assert.deepEqual(list('PRESETS'), PRESET_PICTURES);
+  assert.deepEqual(list('PRESET_SHAPES'), PRESET_SHAPES.map(([shape]) => shape));
+  assert.deepEqual(list('WIDGET_PICTURES'), [...WIDGETS, ...PRESET_WIDGETS].map(([name]) => name));
+  // Every desktop widget a layout places has its picture, so no layout draws an empty desktop.
+  const starter = createRequire(import.meta.url)('../../packages/core/src/starter-presets.js');
+  for (const id of starter.IDS) {
+    for (const widget of starter.PRESETS[id].desk) assert.ok(names.includes(`widget-${widget}`), `${id}: ${widget}`);
+  }
 });
 
 test('the picture starts from the same widgets the plan places', () => {

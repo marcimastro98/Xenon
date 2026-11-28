@@ -217,6 +217,7 @@ function normalizeSettings(source) {
     chatgptWidget: normalizeChatgptWidget(value.chatgptWidget),
     gameMode: value.gameMode !== false,
     bgGuard: value.bgGuard !== false,
+    bgFront: window.BgFront ? BgFront.normalizeBgFront(value.bgFront) : { on: true, opacity: 100 },
     performance: normalizePerformance(value.performance),
     contextProfiles: normalizeContextProfiles(value.contextProfiles),
     lighting: normalizeLighting(value.lighting),

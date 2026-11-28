@@ -6,7 +6,7 @@
 // notification opening on the island (the class js/alerts/toast.js sets, not each place that shows one);
 // and of its life (it hatches, it reaches a new stage, the first look of the day, its birthday).
 // Each goes through BitApp's director, which may let it pass, and plays on every own Bit of the
-// page: the elements marked data-own-bit (the corner, the clock, the Bit tile). A moment that
+// page: the elements marked data-own-bit (the clock chip in the top bar, the Bit tile). A moment that
 // comes while those Bits can't play (held, hidden, asleep) waits, the last one only, without
 // counting against the hourly cap, and plays when one can.
 // pace(): how much those Bits move (bitDirector.PACES), which BitApp asks on every change.
@@ -44,14 +44,14 @@
 
   /** How much the own Bits move now: still under a frosted overlay, game while one runs, asleep
    *  with the person away (not on a phone, which is in someone's hand), slow while the dashboard
-   *  rests or saves the GPU (unless it is out for a stroll: stroll.js), else live. */
+   *  rests or saves the GPU, else live. */
   function pace(now = new Date()) {
     const c = document.body.classList;
     if (c.contains('overlay-frozen')) return 'still';
     if (c.contains('game-mode')) return 'game';
     const phone = document.documentElement.classList.contains('is-phone');
     if (!phone && seen.idleSec >= (now.getHours() < NIGHT_UNTIL ? ASLEEP_NIGHT_S : ASLEEP_S)) return 'asleep';
-    return SLOW.some((name) => c.contains(name)) && !window.BitStroll?.walking() ? 'slow' : 'live';
+    return SLOW.some((name) => c.contains(name)) ? 'slow' : 'live';
   }
 
   /** A clip asked for by a moment or by the sheet, on every own Bit of the page. */
@@ -77,7 +77,7 @@
     const A = app();
     const d = A?.director();
     const id = d ? d.react(name, A.context()) : null;
-    if (id) { play(id); window.BitStroll?.flourish(name); } // a few moments come with an effect (stroll.js)
+    if (id) play(id);
     return id;
   }
 
@@ -263,7 +263,7 @@
   }
   last = app()?.state() || null;
 
-  // The island taking a notification (body.xtoast-island) is news Bit brings there (stroll.js).
+  // The island taking a notification (body.xtoast-island): Bit, by the clock beside it, reacts.
   if (typeof MutationObserver === 'function' && document.body) {
     new MutationObserver((list) => {
       const was = /\bxtoast-island\b/.test(list[0]?.oldValue || '');

@@ -45,18 +45,18 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FF5A5F">
-<title>Free FPS overlay with 1% and 0.1% lows and frame times</title>
+<title>Free FPS counter overlay for Windows with 1% and 0.1% lows</title>
 <meta name="description" content="Show FPS, 1% and 0.1% lows and a frame time graph over your game or on a second screen, and see why a game stutters. Free for Windows; Linux with MangoHud.">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="images/favicon.png">
-<meta property="og:title" content="Free FPS overlay with 1% and 0.1% lows and frame times">
+<meta property="og:title" content="Free FPS counter overlay for Windows with 1% and 0.1% lows">
 <meta property="og:description" content="Show FPS, 1% and 0.1% lows and a frame time graph over your game or on a second screen, and see why a game stutters. Free for Windows; Linux with MangoHud.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://xenon-app.com/fps-overlay.html">
 <meta property="og:image" content="https://xenon-app.com/images/home/og-card.png">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Free FPS overlay with 1% and 0.1% lows and frame times">
+<meta name="twitter:title" content="Free FPS counter overlay for Windows with 1% and 0.1% lows">
 <meta name="twitter:description" content="Show FPS, 1% and 0.1% lows and a frame time graph over your game or on a second screen, and see why a game stutters. Free for Windows; Linux with MangoHud.">
 <link rel="canonical" href="https://xenon-app.com/fps-overlay.html">
 <link rel="alternate" hreflang="en" href="https://xenon-app.com/fps-overlay.html">
@@ -113,13 +113,13 @@
     <div class="pg-w">
       <div class="pg-copy">
         <!-- xenon:crumbs --><nav class="xc" aria-label="Breadcrumb"><ol><li><a href="/" data-xl="home">Home</a></li><li><a href="/fps-overlay.html" aria-current="page" data-xl="f.fps">FPS overlay</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/"},{"@type":"ListItem","position":2,"name":"FPS overlay","item":"https://xenon-app.com/fps-overlay.html"}]}</script><!-- /xenon:crumbs -->
-        <h1 id="pg-h" data-i18n="fo.h1">FPS overlay with 1% and 0.1% lows</h1>
+        <h1 id="pg-h" data-i18n="fo.h1">FPS counter overlay with 1% and 0.1% lows</h1>
         <p class="lede" data-i18n="fo.lede">The Game performance tile in Xenon shows the frame rate of the game you are playing, its 1% and 0.1% lows, the frame time and a graph of the latest frames, with CPU and GPU load and the GPU temperature. It sits over the game, on a second screen or on your phone. Free, with no account.</p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Download for Windows</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">Try it in your browser</a>
         </div>
-        <p class="updated" data-i18n="fo.updated">Last updated: 24 November 2026</p>
+        <p class="updated" data-i18n="fo.updated">Last updated: 28 November 2026</p>
       </div>
       <figure class="pg-pic fit"><img src="/images/home/overlay-hud.webp" width="470" height="503" fetchpriority="high" decoding="async" alt="The game performance overlay: FPS, 1% and 0.1% lows, frame time, a graph of the latest frames, and CPU and GPU load" data-i18n-alt="fo.pic.alt"></figure>
     </div>
@@ -127,6 +127,7 @@
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">On this page</p>
+      <a href="#setup" data-i18n="fo.jump.setup">Show FPS on Windows</a>
       <a href="#lows" data-i18n="fo.jump.lows">1% and 0.1% lows</a>
       <a href="#where" data-i18n="fo.jump.where">Over the game</a>
       <a href="#stutter" data-i18n="fo.jump.stutter">Why it stutters</a>
@@ -137,6 +138,14 @@
     </nav>
     <div class="wrap">
     <figure class="shot"><img src="/images/home/perf-hud.webp" width="1236" height="668" loading="lazy" decoding="async" alt="The Game performance tile in Xenon: 143 FPS, 1% low 112, 0.1% low 96, frame time 7.1 ms, a graph of the latest frames with two spikes, CPU 48%, GPU 61%, GPU at 60°C" data-i18n-alt="fo.img.alt"></figure>
+
+    <h2 id="setup" data-i18n="fo.h.setup">Show FPS in games on Windows</h2>
+    <ol>
+      <li data-i18n-html="fo.setup.1"><a href="/download.html">Download Xenon</a> for Windows and finish the setup.</li>
+      <li data-i18n-html="fo.setup.2">Open Settings → <strong>Performance</strong> → <strong>Game mode</strong> and press <strong>Install PresentMon</strong>. PresentMon counts the frames: without it Xenon still finds your games, but shows no FPS.</li>
+      <li data-i18n-html="fo.setup.3">Ask Bit <strong>“show my FPS over the game”</strong>. Or open Xenon with <strong>Alt+Shift+X</strong>, go to <strong>Screens</strong> and add the <strong>Game performance</strong> widget.</li>
+      <li data-i18n-html="fo.setup.4">Start a game. The numbers update four times a second, and <strong>Ctrl+Shift+F9</strong> hides or shows the widgets over the game.</li>
+    </ol>
 
     <h2 id="lows" data-i18n="fo.h.lows">What 1% and 0.1% lows tell you</h2>
     <p data-i18n-html="fo.lows.p1">The average frame rate hides the moments that feel bad. Xenon also takes the slowest 1% of frames and gives their average as a frame rate: that is the <strong>1% low</strong>. The <strong>0.1% low</strong> does the same with the slowest frame in a thousand.</p>

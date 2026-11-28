@@ -44,7 +44,8 @@ window.CommunityGalleryPrice = (wrapper) => {
     }
     if (sparksOnly(entry)) {
       if (window.XenonCredits) node.appendChild(window.XenonCredits.spark({ still: true }));
-      node.appendChild(document.createTextNode(String(entry.sparks)));
+      // The unit too: a bare "300" beside the spark said nothing to someone new to Sparks.
+      node.appendChild(document.createTextNode(sparksPriceText(entry.sparks)));
       return undefined;
     }
     if (entry.locked || entry.supportersOnly) return quiet ? undefined : says(t('gallery_locked_badge', 'Supporters'));
@@ -66,5 +67,17 @@ window.CommunityGalleryPrice = (wrapper) => {
     }
   }
 
-  return { limitedMeter, detailFacts, priceInto, lockedTierInto };
+  // The hero's word on the price, above its key: the copies a numbered drop has left, the
+  // supporter tier with its Sparks price, or Free. Nothing once it is installed, and nothing
+  // for a Sparks-only drop, whose key already names its price.
+  function heroOffer(entry) {
+    if (entry.limited) return dropUnavailable(entry) ? null : limitedMeter(entry);
+    if (entryInstallState(entry) !== 'none' || sparksOnly(entry)) return null;
+    const line = el('p', 'cst-hero-offer');
+    if (entry.locked || entry.supportersOnly) lockedTierInto(line, entry, t('gallery_hero_supporters', 'Included for supporters'), true);
+    else line.textContent = t('gallery_price_free', 'Free');
+    return line;
+  }
+
+  return { limitedMeter, detailFacts, priceInto, lockedTierInto, heroOffer };
 };

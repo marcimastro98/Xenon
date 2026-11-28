@@ -1,6 +1,6 @@
 {
   "it": {
-    "meta.title": "Controllo ventole senza curve, gratis",
+    "meta.title": "Programma controllo ventole PC gratis, senza curve",
     "meta.desc": "Xenon guida le ventole del PC senza curve da disegnare: scegli una modalità e quanto silenzio, e legge il carico prima del calore. Gratis su Windows.",
     "ld.q1": "Airflow è gratis?",
     "ld.a1": "Sì. Il controllo delle ventole fa parte di Xenon, che è gratis e non chiede un account.",
@@ -12,7 +12,8 @@
     "ld.a4": "Scegli Al PC, oppure spegni Lascia guidare le ventole a Xenon, e le ventole tornano alle impostazioni del PC. Puoi anche lasciare al PC una sola ventola.",
     "fc.h1": "Controllo delle ventole senza curve",
     "fc.lede": "Airflow è la parte di Xenon che guida le ventole del PC. Non ci sono curve da disegnare: scegli una modalità e un gradino tra Massimo silenzio e Massimo fresco, e Xenon impara il tuo PC e tiene le ventole silenziose quanto le temperature permettono.",
-    "fc.updated": "Ultimo aggiornamento: 26 novembre 2026",
+    "fc.beta": "<span class=\"beta-pill\">Beta</span>Airflow è nuovo e finora ha girato su pochi PC. Nei primi giorni tieni d’occhio le temperature e, se una ventola si comporta in modo strano, scegli Al PC in Xenon e scrivicelo su Discord.",
+    "fc.updated": "Ultimo aggiornamento: 28 novembre 2026",
     "fc.pic.alt": "La pagina Ventole di Xenon: Xenon guida le ventole, le modalità Automatica, Silenziosa, Bilanciata, Fresca e Al PC, e Silenzio o fresco in cinque gradini da Massimo silenzio a Massimo fresco.",
     "fc.jump.how": "Come funziona",
     "fc.jump.modes": "Modalità",
@@ -60,6 +61,10 @@
     "fc.faq.wrong.q": "E se non mi piace quello che fa Xenon?",
     "fc.faq.wrong.a": "Scegli Al PC, oppure spegni Lascia guidare le ventole a Xenon, e le ventole tornano alle impostazioni del PC. Puoi anche lasciare al PC una sola ventola.",
     "fc.cta.h": "Scarica Xenon",
-    "fc.cta.p": "Gratis, senza account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Scarica Xenon per Windows</a>, oppure scegli il tuo sistema nella <a href=\"/download.html\">pagina dei download</a>. Per vedere ventole e temperature su un secondo schermo, leggi <a href=\"/sensor-panel.html\">Un pannello sensori per il tuo PC</a>."
+    "fc.cta.p": "Gratis, senza account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Scarica Xenon per Windows</a>, oppure scegli il tuo sistema nella <a href=\"/download.html\">pagina dei download</a>. Per vedere ventole e temperature su un secondo schermo, leggi <a href=\"/sensor-panel.html\">Un pannello sensori per il tuo PC</a>.",
+    "fc.faq.ring.q": "Xenon usa WinRing0?",
+    "fc.faq.ring.a": "No. Su Windows, Xenon raggiunge le ventole della scheda madre tramite LibreHardwareMonitor e PawnIO, un driver firmato. WinRing0, il vecchio driver usato da molti programmi per le ventole, viene segnalato da Microsoft Defender, e Xenon non l'ha mai distribuito. Leggi <a href=\"/pawnio.html\">cos'è PawnIO e perché Xenon lo installa</a>.",
+    "ld.q5": "Xenon usa WinRing0?",
+    "ld.a5": "No. Su Windows, Xenon raggiunge le ventole della scheda madre tramite LibreHardwareMonitor e PawnIO, un driver firmato. WinRing0, il vecchio driver usato da molti programmi per le ventole, viene segnalato da Microsoft Defender, e Xenon non l'ha mai distribuito. Leggi cos'è PawnIO e perché Xenon lo installa."
   }
 }

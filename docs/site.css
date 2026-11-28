@@ -811,6 +811,9 @@ html.xh-lock, html.xh-lock body { overflow: hidden; }
 .pg .lede { margin: 16px 0 0; max-width: 56ch; color: inherit; font-size: clamp(19px, 1.5vw, 22px); line-height: 1.38; font-weight: 500; }
 .pg .lede strong { color: inherit; }
 .pg .updated { margin: 16px 0 0; color: inherit; font-size: 15px; line-height: 1.5; }
+/* A page about something still in beta says so under its lede, the pill first (fan-control.html). */
+.pg .pg-beta { margin: 16px 0 0; max-width: 56ch; color: inherit; font-size: 16.5px; line-height: 1.5; }
+.pg .pg-beta .beta-pill { margin: 0 10px 0 0; vertical-align: 0.1em; font-size: 13px; }
 .pg a { color: inherit; }
 .pg .xc ol, .pg .xc a, .pg .xc a:hover, .pg .xc li + li::before { color: inherit; }
 .beta-pill {

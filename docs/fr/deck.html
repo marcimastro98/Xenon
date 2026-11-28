@@ -45,19 +45,19 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#6EE787">
-<title>Xenon Deck : alternative gratuite au Stream Deck sur mobile</title>
-<meta name="description" content="Touches macro tactiles sur téléphone, tablette ou second écran qui agissent sur le PC : apps, raccourcis, scènes OBS, micro Discord, webhooks, macros. Gratuit.">
+<title>Mobile ou tablette comme Stream Deck gratuit : Xenon Deck</title>
+<meta name="description" content="Un mobile ou une tablette devient un Stream Deck gratuit, sans app (bêta) : des touches qui ouvrent des apps, envoient des raccourcis et changent de scène OBS.">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="/images/favicon.png">
-<meta property="og:title" content="Xenon Deck : alternative gratuite au Stream Deck sur mobile">
-<meta property="og:description" content="Touches macro tactiles sur téléphone, tablette ou second écran qui agissent sur le PC : apps, raccourcis, scènes OBS, micro Discord, webhooks, macros. Gratuit.">
+<meta property="og:title" content="Mobile ou tablette comme Stream Deck gratuit : Xenon Deck">
+<meta property="og:description" content="Un mobile ou une tablette devient un Stream Deck gratuit, sans app (bêta) : des touches qui ouvrent des apps, envoient des raccourcis et changent de scène OBS.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://xenon-app.com/fr/deck.html">
 <meta property="og:image" content="https://xenon-app.com/images/home/og-card.png">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Xenon Deck : alternative gratuite au Stream Deck sur mobile">
-<meta name="twitter:description" content="Touches macro tactiles sur téléphone, tablette ou second écran qui agissent sur le PC : apps, raccourcis, scènes OBS, micro Discord, webhooks, macros. Gratuit.">
+<meta name="twitter:title" content="Mobile ou tablette comme Stream Deck gratuit : Xenon Deck">
+<meta name="twitter:description" content="Un mobile ou une tablette devient un Stream Deck gratuit, sans app (bêta) : des touches qui ouvrent des apps, envoient des raccourcis et changent de scène OBS.">
 <link rel="canonical" href="https://xenon-app.com/fr/deck.html">
 <link rel="alternate" hreflang="en" href="https://xenon-app.com/deck.html">
 <link rel="alternate" hreflang="es" href="https://xenon-app.com/es/deck.html">
@@ -113,13 +113,13 @@
     <div class="pg-w">
       <div class="pg-copy">
         <!-- xenon:crumbs --><nav class="xc" aria-label="Vous êtes ici"><ol><li><a href="/fr/" data-xl="home">Accueil</a></li><li><a href="/fr/deck.html" aria-current="page" data-xl="f.deck">Touches du Deck</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/fr/"},{"@type":"ListItem","position":2,"name":"Touches du Deck","item":"https://xenon-app.com/fr/deck.html"}]}</script><!-- /xenon:crumbs -->
-        <h1 id="pg-h" data-i18n="deck.h1">Le Deck</h1>
+        <h1 id="pg-h" data-i18n="deck.h1">Les touches du Deck sur mobile, tablette ou n'importe quel écran</h1>
         <p class="lede" data-i18n="deck.lede">Le Deck est une grille de touches que vous ajoutez à une page de Xenon. Un appui peut ouvrir une application, envoyer un raccourci clavier, changer de scène OBS ou couper le son de Discord, et une touche peut s’illuminer pour indiquer l’état de ce qu’elle contrôle.</p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Télécharger pour Windows</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">Essayez-le dans le navigateur</a>
         </div>
-        <p class="updated" data-i18n="deck.updated">Dernière mise à jour : 27 septembre 2026</p>
+        <p class="updated" data-i18n="deck.updated">Dernière mise à jour : 28 novembre 2026</p>
       </div>
       <figure class="pg-pic">
       <img fetchpriority="high" src="/images/home/w-deck.webp" width="1400" height="1048" decoding="async" alt="Le widget Deck avec douze touches dans un profil de jeu : sauvegarder le replay, capture d'écran, couper le micro, Spotify, overlay, marquer, Discord, lumières, demander à Bit, enregistrer, volume et verrouiller le PC" data-i18n-alt="deck.shot.alt">
@@ -130,6 +130,7 @@
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">Sur cette page</p>
+      <a href="#phone" data-i18n="deck.jump.phone">Mobile ou tablette</a>
       <a href="#actions" data-i18n="deck.jump.actions">Actions</a>
       <a href="#steps" data-i18n="deck.jump.steps">Touches multi-étapes</a>
       <a href="#behave" data-i18n="deck.jump.behave">Comment une touche répond</a>
@@ -143,6 +144,16 @@
     </nav>
     <div class="wrap">
     <p class="lede" data-i18n="deck.lede2">Il remplit une fonction similaire à celle d'un Stream Deck, sur un écran que vous possédez déjà : un Xeneon Edge, un moniteur de rechange, une tablette ou un téléphone.</p>
+
+    <h2 id="phone" data-i18n="deck.h.phone">Le Deck sur mobile ou tablette</h2>
+    <p data-i18n="deck.phone.p1">Les téléphones et tablettes associés sont en beta. Le dashboard s'ouvre dans le navigateur du téléphone, donc il n'y a aucune app à installer, sur Android comme sur iPhone.</p>
+    <ol>
+      <li data-i18n-html="deck.phone.1">Sur le PC, <a href="/fr/download.html">téléchargez Xenon</a> et terminez la configuration.</li>
+      <li data-i18n-html="deck.phone.2">Ouvrez Réglages → <strong>Téléphone</strong> → <strong>Accès au téléphone</strong>, activez <strong>Autoriser l'accès depuis d'autres appareils</strong> et appuyez sur <strong>Ajouter un appareil</strong>. L'ordinateur affiche un code QR.</li>
+      <li data-i18n="deck.phone.3">Pointez l'appareil photo du téléphone vers le code. Le dashboard s'ouvre dans son navigateur. Ajoutez-le à l'écran d'accueil si vous souhaitez l'afficher en plein écran.</li>
+      <li data-i18n="deck.phone.4">Créez les touches sur le PC et appuyez dessus sur le téléphone. Les touches qui ouvrent des programmes, lancent des scripts, tapent du texte ou envoient des raccourcis ne se créent que sur le PC.</li>
+    </ol>
+    <p data-i18n-html="deck.phone.p2">Chaque profil contient jusqu'à huit colonnes et huit rangées de touches, avec des pages et des dossiers pour en avoir plus. Le <a href="/fr/phone.html">guide du téléphone</a> reprend ces étapes avec des captures d'écran.</p>
 
     <h2 id="actions" data-i18n="deck.h.actions">Actions</h2>
     <p data-i18n="deck.actions.p1">L'éditeur de touches classe les actions par catégories. Une action qui agit sur le PC est vérifiée par le serveur Xenon par rapport à la liste des actions qu'il autorise avant son exécution. Une touche qui échoue clignote en rouge, et lorsque le PC signale une erreur, un court message l'identifie.</p>

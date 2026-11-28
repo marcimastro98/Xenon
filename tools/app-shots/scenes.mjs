@@ -5,36 +5,22 @@
 /* global hubSettings, setAppearance, applyHubSettings, openSettings, openDayModal, XenonCredits, XenonCreditsSettings, CommunityGallery, SparksMail, BitMessages,
    setLang, _aiDropWelcome, _aiAppendBubble, updateMediaChatKeyState */
 
-import { createRequire } from 'node:module';
-import { menuState, PHONES } from '../menu-shots/fixture.mjs';
 import { firstRunScenes } from './first-run-scenes.mjs';
 import { notesScenes } from './notes-scenes.mjs';
 import { lightingScenes } from './lighting-scenes.mjs';
 import { hintsScenes } from './hints-scenes.mjs';
 import { railScenes } from './rail-scenes.mjs';
 import { bitWelcomeScenes } from './bit-welcome-scenes.mjs';
+import { bitBirthScenes } from './bit-birth-scenes.mjs';
+import { bitBarScenes } from './bit-bar-scenes.mjs';
 import { rtssScenes } from './rtss-scenes.mjs';
+import { storeScenes } from './store-scenes.mjs';
+import { storeBitScenes } from './store-bit-scenes.mjs';
+import { xenonScenes } from './xenon-scenes.mjs';
+import { trialScenes } from './trial-scenes.mjs';
 
 const BALANCE_LOW = { ok: true, balance: 40, included: 40, monthly: 300, topup: 0, email: 'm***@gmail.com' };
 const BALANCE_FULL = { ...BALANCE_LOW, balance: 260, included: 260 };
-
-// A pass trial that ended yesterday, with three real Store entries used, so the
-// end card loads their real pictures, plus Lyrics, which takes the website's.
-const TRIAL_ENDED = {
-  ok: true, state: 'ended', endsAt: Date.parse('2026-10-26T12:00:00Z'), endDone: true,
-  tried: [
-    { entryId: 'pit-wall', name: 'Pit Wall', kind: 'bundle', widgetIds: [], tiles: [] },
-    { entryId: 'lakeside', name: 'Lakeside', kind: 'theme', widgetIds: [], tiles: [] },
-    { entryId: 'atelier-78', name: 'Atelier 78', kind: 'bundle', widgetIds: [], tiles: [] },
-    { entryId: 'feature-lyrics', name: 'Lyrics', kind: 'feature', widgetIds: [], tiles: [] },
-  ],
-};
-const TRIAL_CATALOG = {
-  entries: [
-    { id: 'pit-wall', kind: 'bundle', shots: 4 }, { id: 'lakeside', kind: 'theme', shots: 4 },
-    { id: 'atelier-78', kind: 'bundle', shots: 4 }, { id: 'feature-lyrics', kind: 'feature', shots: 0 },
-  ],
-};
 
 // Store widgets installed on this PC, none approved yet (the settings copy is
 // empty), one with a newer version in the catalog, one made by the user.
@@ -107,17 +93,6 @@ async function deckKeyState() {
   return null;
 }
 
-// Xenon, one place (js/xenon-pages.js): a section of the menu and a page of Settings
-// under one rail, with the menu's invented answer (tools/menu-shots/fixture.mjs).
-const XenonMenu = createRequire(import.meta.url)('../../server/menu/xenon-menu.js');
-const XENON_ROUTES = { '/xenon-menu': { ...XenonMenu.compose(menuState()), altGrKeys: [] }, '/api/remote-access/status': { devices: PHONES } };
-const XENON_SIZES = ['desk', 'phone', 'edge'];
-const xenonScenes = {
-  'xenon-screens': { routes: XENON_ROUTES, sizes: XENON_SIZES, open: async () => { openSettings('screens'); await new Promise((r) => setTimeout(r, 1500)); return null; } },
-  'xenon-capture': { routes: XENON_ROUTES, sizes: XENON_SIZES, open: async () => { openSettings('capture'); await new Promise((r) => setTimeout(r, 1500)); return null; } },
-  'xenon-weather': { routes: XENON_ROUTES, sizes: XENON_SIZES, open: async () => { openSettings('weather'); await new Promise((r) => setTimeout(r, 1500)); return null; } },
-};
-
 export const SCENES = {
   ...xenonScenes,
   ...firstRunScenes,
@@ -126,6 +101,11 @@ export const SCENES = {
   ...hintsScenes,
   ...railScenes, ...rtssScenes,
   ...bitWelcomeScenes,
+  ...bitBirthScenes,
+  ...bitBarScenes,
+  ...storeScenes,
+  ...storeBitScenes,
+  ...trialScenes,
   ...chipScenes,
   // Settings → Bit with a low balance: the three packs.
   'sparks-settings': {
@@ -284,17 +264,4 @@ export const SCENES = {
   'deck-picker-light': { routes: { '/api/shots/look': { appearance: 'light' } }, open: deckPicker },
   'deck-key-state': { routes: { '/api/shots/look': {} }, open: deckKeyState },
   'deck-key-one-face': { routes: { '/api/shots/look': { unlit: true } }, open: deckKeyState },
-  // The pass trial's end card: what was used in pictures, one way to keep it.
-  // trial-pass-ui.js boots 8 s after load and opens the card by itself.
-  'trial-end': {
-    routes: {
-      '/api/community/trial': TRIAL_ENDED, '/api/community/trial/check': TRIAL_ENDED,
-      '/api/community/supporter': { saved: false }, '/api/community/catalog': TRIAL_CATALOG,
-    },
-    open: async () => {
-      for (let i = 0; i < 60 && !document.querySelector('.trial-end-gets img'); i++) await new Promise((r) => setTimeout(r, 250));
-      await new Promise((r) => setTimeout(r, 1500));
-      return '.preset-modal';
-    },
-  },
 };

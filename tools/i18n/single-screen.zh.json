@@ -1,7 +1,7 @@
 {
   "zh": {
-    "meta.title": "Windows、Mac、Linux 桌面小组件：Xenon",
-    "meta.desc": "只有一块屏幕也能把 Xenon 小组件放在桌面、游戏上方或应用旁边：天气、音乐、电脑状态、Deck 按键。支持 Windows，macOS 和 Linux 为测试版。",
+    "meta.title": "Windows 11 桌面小组件：电脑温度、音乐和天气",
+    "meta.desc": "免费的 Windows 11 桌面小组件：CPU 和 GPU 温度、音乐、天气和 Deck 按键，可放在桌面、游戏上方或应用旁边。macOS 和 Linux 为测试版。",
     "ld.q1": "使用 Xenon 需要第二台显示器吗？",
     "ld.a1": "不需要。在 Xenon 应用里，小组件可以放在桌面上或应用上方，按 Alt+Shift+X 可以在任何应用上打开 Xenon。第二块屏幕或已配对的手机是可选的。",
     "ld.q2": "叠加层会进入游戏内部吗？",
@@ -10,9 +10,9 @@
     "ld.a3": "不需要。在 Windows 和 macOS 上，它使用系统自带的捕获和视频编码器，所以任何显卡都能用。它默认关闭，保留的那几分钟存放在硬盘上，而不是内存里。",
     "ld.q4": "这些功能要花钱吗？",
     "ld.a4": "不要钱。屏幕上的小组件、叠加层、截图、录制、即时回放和图库都是免费的，无需账户。",
-    "os.h1": "一块屏幕上的 Xenon",
+    "os.h1": "一块屏幕上的桌面小组件",
     "os.lede": "Xenon 把小组件、游戏性能叠加层、截图、录制和即时回放放到你现有的屏幕上。不需要第二台显示器，不需要账户，也不往游戏里注入任何东西。",
-    "os.updated": "最后更新：2026年11月24日",
+    "os.updated": "最后更新：2026年11月28日",
     "os.intro": "这一切都在<strong>Xenon 应用</strong>里：支持 Windows，macOS 和 Linux 为 Beta 版。如果你愿意，第二块屏幕或手机上的仪表盘依然可用，而且能控制本页介绍的一切。",
     "os.jump.widgets": "小组件",
     "os.jump.menu": "Xenon，一处搞定",
@@ -60,6 +60,14 @@
     "os.faq.price.a": "不要钱。屏幕上的小组件、叠加层、截图、录制、即时回放和图库都是免费的，无需账户。",
     "os.cta.h": "下载 Xenon",
     "os.cta.p": "免费，无需账户。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">下载 Windows 版 Xenon</a>，或在<a href=\"/download.html\">下载页面</a>选择你的系统。",
-    "os.pic.alt": "放着 Xenon 小组件的桌面：打开的窗口旁边是天气、音乐和系统图表"
+    "os.pic.alt": "放着 Xenon 小组件的桌面：打开的窗口旁边是天气、音乐和系统图表",
+    "os.faq.temp.q": "能在 Windows 11 桌面上放 CPU 温度小组件吗？",
+    "os.faq.temp.a": "可以。对 Bit 说<strong>“把系统磁贴放到桌面上”</strong>，或在 Xenon 的<strong>屏幕</strong>页添加。在 Windows 上，CPU 温度需要先安装一次传感器：按<strong>安装传感器</strong>，然后接受 Windows 的提示。<a href=\"/sensor-panel.html\">传感器面板指南</a>列出了所有读数。",
+    "os.faq.rain.q": "Xenon 能用 Rainmeter 皮肤吗？",
+    "os.faq.rain.a": "不能。Xenon 有自己的小组件：仪表盘磁贴和<a href=\"/catalog/\">目录</a>里的小组件。你可以用 Xenon Maker 或测试版的小组件 SDK 做新的，但 Rainmeter 皮肤无法载入 Xenon。",
+    "ld.q5": "能在 Windows 11 桌面上放 CPU 温度小组件吗？",
+    "ld.a5": "可以。对 Bit 说“把系统磁贴放到桌面上”，或在 Xenon 的屏幕页添加。在 Windows 上，CPU 温度需要先安装一次传感器：按安装传感器，然后接受 Windows 的提示。传感器面板指南列出了所有读数。",
+    "ld.q6": "Xenon 能用 Rainmeter 皮肤吗？",
+    "ld.a6": "不能。Xenon 有自己的小组件：仪表盘磁贴和目录里的小组件。你可以用 Xenon Maker 或测试版的小组件 SDK 做新的，但 Rainmeter 皮肤无法载入 Xenon。"
   }
 }

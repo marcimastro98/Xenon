@@ -101,8 +101,11 @@ pub fn for_code(code: Option<&str>) -> &'static Words {
     ALL.iter().find(|(c, _)| Some(*c) == code).map(|(_, w)| *w).unwrap_or(&EN)
 }
 
+/// Reads one item's words out of a language's set.
+type Pick = fn(&Words) -> &'static str;
+
 /// Every item tray.rs gives words to, by its id.
-const ITEMS: [(&str, fn(&Words) -> &'static str); 13] = [
+const ITEMS: [(&str, Pick); 13] = [
     ("xenon-menu", |w| w.open), ("show", |w| w.show), ("hide", |w| w.hide),
     ("fullscreen", |w| w.fullscreen), ("show-on", |w| w.show_on), ("place-auto", |w| w.automatic),
     ("place-phone", |w| w.phone), ("cursor-guard", |w| w.cursor_guard), ("focus-guard", |w| w.focus_guard),

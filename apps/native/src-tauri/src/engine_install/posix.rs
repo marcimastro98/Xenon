@@ -20,6 +20,8 @@ pub fn make_runtime_executable(root: &Path) -> io::Result<()> {
     Ok(())
 }
 
+// The login item's plist (macos.rs) is the one XML file written here.
+#[cfg(target_os = "macos")]
 pub fn xml_escape(text: &str) -> String {
     text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
 }

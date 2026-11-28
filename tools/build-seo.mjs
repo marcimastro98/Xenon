@@ -956,7 +956,7 @@ function alternatesOf(page) {
 
 function languageRoutes() {
   const out = [];
-  for (const p of COPY_PAGES) {
+  for (const p of COPY_PAGES.filter((c) => c.index !== false)) {   // a noindex page (bye.html) is never listed
     // The catalog copies change with every new entry, like the English one.
     const often = p === CATALOG_PAGE;
     for (const l of langsOf(p.page)) {

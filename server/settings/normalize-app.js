@@ -16,6 +16,7 @@ function normalizeHubApp(source) {
     autoOpenBrowser: source.autoOpenBrowser !== false,
     // `=== true`: absent means nobody asked, on a new install and on one that updates.
     autoOpenArmed: source.autoOpenArmed === true,
+    browserDashboard: source.browserDashboard === true,
     versionPing: source.versionPing === true,
     // `!== false` on purpose: absent means on, so existing installs keep getting
     // announcements and drop cards rather than being silently switched off by an

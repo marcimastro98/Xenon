@@ -61,6 +61,10 @@ fn api() -> Option<&'static Api> {
     API.get_or_init(load).as_ref()
 }
 
+// Each symbol becomes the type of the Api field it fills, declared once in the
+// struct above; spelling the ten signatures again in the transmutes would only
+// give them a second place to drift.
+#[allow(clippy::missing_transmute_annotations)]
 fn load() -> Option<Api> {
     // SAFETY: a library name and NUL-terminated symbol names; every symbol is
     // checked for null before it becomes a function pointer of the signature

@@ -7,7 +7,7 @@ window.DiskWidgetCapacityAndAdvice = (wrapper) => {
 
   const { tr, fmtSize, fmtNumber, pathLeaf } = window.DiskWidgetWording;
   const { diskState, capacityParts, treeRefFor } = window.DiskWidgetKnown;
-  const { kindName } = window.DiskWidgetPresentation;
+  const { drivePresentation, kindName } = window.DiskWidgetPresentation;
   const { el, btn, withTransition, actionRow } = window.DiskWidgetPieces;
 
   // ── Overview ─────────────────────────────────────────────────────────────
@@ -131,5 +131,39 @@ window.DiskWidgetCapacityAndAdvice = (wrapper) => {
     return section;
   }
 
-  return { renderCapacity, renderActions };
+  // No analysis yet (the index is still learning the drives, or none is open): every drive's
+  // free space, which the server reads without the index, under what the tile is doing.
+  function renderWaiting(idx) {
+    const box = el('section', 'diskw-waiting');
+    const head = el('div', 'diskw-state-card');
+    head.appendChild(el('strong', '', idx.building
+      ? tr('disk_index_building', 'Sto imparando il disco…')
+      : tr('disk_pick_root', 'Tocca un disco o una cartella qui sopra.')));
+    if (idx.building) head.appendChild(el('p', '', fmtNumber(idx.progress?.files || idx.files) + ' file'));
+    box.appendChild(head);
+    const st = diskState.status || {};
+    const roots = st.roots || [];
+    const seen = new Set(roots.map((r) => String(r.path).toLowerCase()));
+    const others = (st.driveDetails || []).filter((d) => !seen.has(String(d.path).toLowerCase()));
+    for (const root of [...roots, ...others]) {
+      const v = root.volume;
+      if (!v || !(v.capacity > 0)) continue;
+      const row = el('div', 'diskw-drive');
+      const words = fmtSize(v.free) + ' ' + tr('disk_free_of', 'liberi su') + ' ' + fmtSize(v.capacity);
+      row.append(el('span', 'diskw-drive-name', drivePresentation(root).primary), el('strong', 'diskw-drive-free', words));
+      const bar = el('div', 'diskw-cap-bar');
+      bar.setAttribute('role', 'img');
+      bar.setAttribute('aria-label', words);
+      const used = el('span', 'diskw-seg diskw-seg-used');
+      used.style.setProperty('--grow', String(v.used));
+      const free = el('span', 'diskw-seg diskw-seg-free');
+      free.style.setProperty('--grow', String(v.free));
+      bar.append(used, free);
+      row.appendChild(bar);
+      box.appendChild(row);
+    }
+    return box;
+  }
+
+  return { renderCapacity, renderActions, renderWaiting };
 };

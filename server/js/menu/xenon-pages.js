@@ -11,6 +11,9 @@
   if (root) root.XenonPages = api;
 })(typeof window !== 'undefined' ? window : globalThis, () => {
   const SECTIONS = Object.freeze(['screens', 'now', 'airflow', 'capture', 'keys']);
+  // Pages still in beta: the rail marks them and the page says what it means under its name
+  // (xmenu_sec_<id>_beta, server/menu/xenon-menu.js). Airflow: new, run on few PCs so far.
+  const BETA = Object.freeze(['airflow']);
   // [page, label key, icon of js/menu/xenon-menu-icons.js], group by group.
   const GROUPS = Object.freeze([
     { pages: [['screens', 'xmenu_sec_screens', 'screens'], ['now', 'xmenu_sec_now', 'bolt'], ['airflow', 'xmenu_sec_airflow', 'fan'],
@@ -55,7 +58,7 @@
       const pages = g.pages.filter(([id]) => (isSection(id) ? sections.includes(id) : !hidden.includes(id)));
       if (!pages.length) continue;
       if (g.label) out.push({ head: g.label });
-      out.push(...pages.map(([page, label, icon]) => ({ page, label, icon })));
+      out.push(...pages.map(([page, label, icon]) => ({ page, label, icon, ...(BETA.includes(page) ? { beta: true } : {}) })));
     }
     return out;
   }
@@ -80,9 +83,28 @@
       const ic = o.icon(r.icon);
       if (ic) b.appendChild(ic);
       b.appendChild(words);
+      if (r.beta) b.appendChild(betaChip(o.doc, o.t));
       b.addEventListener('click', () => o.pick(r.page));
       return b;
     });
+  }
+
+  // The Beta mark, in the rail and on the page; it keeps its key so a change of language reaches it.
+  function betaChip(doc, t) {
+    const chip = doc.createElement('span');
+    chip.className = 'xm-beta-chip';
+    chip.dataset.i18n = 'settings_platform_beta';
+    chip.textContent = t('settings_platform_beta');
+    return chip;
+  }
+  // Under a beta page's name: the mark, then what beta means there.
+  function betaLine(doc, t, note) {
+    const line = doc.createElement('p');
+    const words = doc.createElement('span');
+    line.className = 'xm-beta';
+    words.textContent = note;
+    line.append(betaChip(doc, t), words);
+    return line;
   }
 
   // Settings' rail, drawn as soon as this script runs: the markup above it is parsed,
@@ -96,12 +118,28 @@
     const pick = (p) => { if (typeof page.settingsSetCategory === 'function') page.settingsSetCategory(p); };
     const o = { doc, t, icon: (name) => icons.make(doc, name), btn: 'settings-nav-btn', head: 'settings-nav-label', key: 'settingsCat', pick };
     list.replaceChildren(...draw(rows(SECTIONS, []), o));
+    return fadeEdges(list);
+  }
+
+  // On a short screen (the Xeneon Edge, a laptop) the rail scrolls, and a list cut clean at a row
+  // reads as the whole list: its edge fades where more rows wait (data-more, SettingsPage.css).
+  function fadeEdges(list) {
+    const mark = () => {
+      const above = list.scrollTop > 2;
+      const below = list.scrollTop + list.clientHeight < list.scrollHeight - 2;
+      const more = above && below ? 'both' : above ? 'above' : below ? 'below' : '';
+      if (more) list.dataset.more = more;
+      else delete list.dataset.more;
+    };
+    list.addEventListener('scroll', mark, { passive: true });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(mark).observe(list);
+    return mark;
   }
 
   // A section only some PCs have leaves Settings' rail when the server says it is absent
   // (Fans: a Mac, a laptop). Until the answer comes, or without one, the row stays.
   const ONLY_WITH = Object.freeze({ airflow: 'fanControl' });
-  async function hideAbsent(doc) {
+  async function hideAbsent(doc, done) {
     try {
       // Relative: both pages that draw the rail come from the server itself (SERVER is this origin).
       const res = await fetch('/actions/catalog', { cache: 'no-store' });
@@ -111,13 +149,13 @@
         if (caps[cap] !== false) continue;
         doc.querySelectorAll('.settings-nav-btn').forEach((b) => { if (b.dataset.settingsCat === id) b.hidden = true; });
       }
+      if (done) done();
     } catch { /* the server is away: the rail stays as drawn */ }
   }
 
   if (typeof document !== 'undefined' && typeof page?.t === 'function') {
-    fillSettings(document, page.t);
-    hideAbsent(document);
+    hideAbsent(document, fillSettings(document, page.t));
   }
 
-  return Object.freeze({ SECTIONS, PAGES, pageOf, isSection, isCat, rows, foot, draw });
+  return Object.freeze({ SECTIONS, BETA, PAGES, pageOf, isSection, isCat, rows, foot, draw, betaLine, fadeEdges });
 });

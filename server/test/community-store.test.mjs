@@ -33,7 +33,7 @@ test('every Store class the script names has a rule', () => {
   const inJs = new Set([...js.matchAll(/\bcst-[a-z-]+/g)].map((m) => m[0]));
   const named = new Set([...css.matchAll(/\.(cst-[a-z-]+)/g)].map((m) => m[1]));
   // Tokens are not classes, and a hook only the script reads needs no rule.
-  for (const free of ['cst-sheet', 'cst-paper', 'cst-ink', 'cst-card-kind', 'cst-host-x']) inJs.delete(free);
+  for (const free of ['cst-sheet', 'cst-paper', 'cst-ink', 'cst-ar', 'cst-card-kind', 'cst-host-x']) inJs.delete(free);
   for (const c of inJs) assert.ok(named.has(c), c + ' has no rule');
 });
 
@@ -53,7 +53,8 @@ test('a card has no key: the whole card opens the page, where the choice is made
 });
 
 test('Esc walks back one step and leaves what sits above the Store alone', () => {
-  const key = js.slice(js.indexOf('function onStoreKey('), js.indexOf('window.CommunityGalleryLook;'));
+  const from = js.indexOf('function onStoreKey(');
+  const key = js.slice(from, js.indexOf('window.CommunityGalleryLook;', from));
   assert.match(key, /if \(infoEl\) closeInfo\(\);\n\s*else if \(detailEntry\) closeDetail\(\);\n\s*else close\(\);/);
   assert.match(key, /\.cs-wrap\.cs-open/);
   assert.match(key, /\.preset-modal-overlay'\)\.length > 1/);
@@ -103,7 +104,8 @@ test('the first sentence ends at its full stop, in every script', () => {
 test('a locked entry leads with one key, and an owner is not sold the membership', () => {
   const keys = js.slice(js.indexOf('function appendLockedButtons('), js.indexOf('// ── Fullscreen screenshot zoom'));
   assert.match(keys, /const trial = !trialUsed && trialCovers\(entry\);/);
-  assert.match(keys, /tryTrialButton\('cst-key is-wide'\) : becomeSupporterButton\('cst-key is-wide'\)/);
+  assert.match(keys, /cta\.appendChild\(lockedKey\(entry, 'cst-key is-wide'\)\);/);
+  assert.match(keys, /!trialUsed && trialCovers\(entry\) \? tryTrialButton\(cls\) : becomeSupporterButton\(cls\)/);
   assert.match(keys, /entryInstallState\(entry\) !== 'none'/);
 });
 
@@ -240,4 +242,26 @@ test('the rail rows a tag fills: For the screen and For pump screens', () => {
   for (const lang of ['it', 'en', 'ko', 'ja', 'zh', 'es', 'fr', 'de', 'pt', 'ru', 'nl']) {
     for (const v of TAG_VIEWS) assert.equal(typeof i18n[lang][v.key], 'string', lang + ' ' + v.key);
   }
+});
+
+// People held back from "Try 7 days free" when they could not tell whether a payment would
+// follow. Every trial key says its terms under its name, in all 11 languages (28 Nov 2026).
+test('every trial key says no card and that it ends by itself', async () => {
+  const { appStrings, APP_LANGS } = await import('./i18n-source.mjs');
+  const all = appStrings();
+  for (const l of APP_LANGS) assert.ok(typeof all[l].trial_try_terms === 'string' && all[l].trial_try_terms.trim(), 'trial_try_terms in ' + l);
+  assert.match(read('js/community-gallery/community-gallery.js'), /el\('small', 'cst-trial-terms', t\('trial_try_terms', 'No card, it ends by itself'\)\)/);
+  assert.match(read('js/store-catalog/buy-sheet-parts.js'), /trial\.appendChild\(el\('small', 'buy-trial-terms', t\('trial_try_terms'/);
+  assert.match(read('js/store-supporters/support-sheet.js'), /trial\.appendChild\(el\('small', 'support-sheet-terms', t\('trial_try_terms'/);
+  assert.match(read('components/CommunityStore/CommunityStoreSupporters.css'), /\.cst-key\.has-terms \{ flex-direction: column;/);
+});
+
+// "Nothing installed yet" sat 56px above its own line (the Store's status padding), so the
+// title, the line and the key looked unrelated. In the Store they read as one block.
+test('the empty Installed page keeps its title, line and key together', () => {
+  const css = read('components/CommunityStore/CommunityStoreEntry.css');
+  const status = css.indexOf('.cst .cgal-status {');
+  const own = css.indexOf('.cst .inst-empty .cgal-status { padding: 0 0 20px;');
+  assert.ok(status >= 0 && own > status, 'the empty page\'s line comes after the status rule, at the same weight');
+  assert.match(css, /\.cst \.inst-empty-title \{ margin: 0 0 8px; font-size: 20px;/);
 });

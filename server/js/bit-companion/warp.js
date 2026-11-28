@@ -5,10 +5,10 @@
 // cell (LEAVE), played on a canvas made for that effect alone and removed when it ends: nothing runs
 // while Bit stands. The cells are read off the sprite as drawn, what it wears and its tint included,
 // and keep Bit's own colours. Arriving plays the leaving backwards. With reduced motion Bit simply
-// shows in its new place. Used by stroll.js (a stroll that teleports) and moments.js (the day's first
-// hello, a very hot PC). send() is the packet alone: news running from Bit to the island. A move
-// it wears (bit-wardrobe.js, place 'move') takes over its teleports: its base effect, its time, and its
-// own bits flying instead of square cells.
+// shows in its new place. Used on the room's big Bit (room-setup.js, wardrobe.js: an effect or a move
+// item tried on); the desktop Bit has its own, in the shell (desk-frames.js). A move it wears
+// (bit-wardrobe.js, place 'move') takes over its teleports: its base effect, its time, and its own bits
+// flying instead of square cells.
 (() => {
   const NAMES = ['crumble', 'beam', 'packet', 'glitch']; // what the person can pick; 'any' is one of them
   const MS = { crumble: 650, beam: 560, packet: 380, glitch: 480, download: 900 };
@@ -17,9 +17,6 @@
   const PACKET_PX = 6; // about two of its cells: one alone reads as dust
   const TAIL = 6; // steps of the packet's tail
   const TAIL_GAP_PX = 6;
-  const SEND_PX_S = 2400; // news runs faster than Bit does
-  const SEND_MS = [250, 600]; // and lands about when the island has opened (js/alerts/toast-island.js)
-  const EDGE_PX = 4; // news runs this far under the screen's top edge, above the bar's buttons
   const RECT = /M(-?[\d.]+) (-?[\d.]+)h(-?[\d.]+)v(-?[\d.]+)/g;
   const MOVE = /translate\((-?[\d.]+) (-?[\d.]+)\) scale\((-?[\d.]+) (-?[\d.]+)\)/;
   const busy = new WeakSet();
@@ -272,26 +269,5 @@
     }
   }
 
-  /**
-   * News: a packet leaves the top of Bit, runs up and along the screen's top edge and into box (the
-   * island a notification just opened). Bit stays where it is; with reduced motion nothing runs.
-   * @param {Element} sprite @param {{left: number, top: number, width: number, height: number}} box
-   */
-  async function send(sprite, box) {
-    if (!sprite || !box?.width || reduced() || typeof requestAnimationFrame !== 'function') return;
-    const cells = cellsOf(sprite);
-    if (!cells.length) return;
-    const b = boundsOf(cells);
-    const to = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-    const edge = Math.min(EDGE_PX + PACKET_PX / 2, to.y);
-    const path = [{ x: b.cx, y: b.top }, { x: b.cx, y: edge }, { x: to.x, y: edge }, to];
-    const ms = Math.min(SEND_MS[1], Math.max(SEND_MS[0], (lengthOf(path) / SEND_PX_S) * 1000));
-    try {
-      await dash(path, b.main, ms);
-    } catch (err) {
-      console.warn('[bit] the news stopped:', err.message);
-    }
-  }
-
-  window.BitWarp = { NAMES, move, send, cellsOf };
+  window.BitWarp = { NAMES, move, cellsOf };
 })();

@@ -93,6 +93,10 @@ window.DeckKeyCap = (wrapper) => {
     }
     btn.appendChild(ico);
     const label = el('div', 'deck-label', key.title || '');
+    // Its width as a half-em step (data-fit, one rule per step in DeckPanelKeys.css): a long title
+    // ("Verrouiller le PC", "スクリーンショット") shrinks to stay whole on the key instead of ending
+    // in "…". Up to 5 ems every label size is at its largest, from 10.5 at its smallest.
+    label.dataset.fit = window.Xenon.format.emStep(key.title, 5, 10.5);
     if (key.labelColor) setLabelColor(label, key.labelColor);
     if (key.labelBold) label.classList.add('is-bold');
     if (key.labelPos) btn.dataset.labelpos = key.labelPos;   // 'top' | 'hidden' (bottom = default)

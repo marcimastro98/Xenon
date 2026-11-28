@@ -106,6 +106,20 @@ test('Bit and the menu: a screen by number, what it is for, none for the PC\'s o
   assert.equal(calls.length, n, 'nothing written for a refused request');
 });
 
+test('a scene picked in the menu goes through the action validator as it arrives at /actions/run', async () => {
+  const { validateAction } = require('../js/deck/deck-actions.js');
+  const calls = [];
+  const d = {
+    host: { scenes: () => true, monitors: () => [{ key: 'pg', primary: true }, { key: 'side' }], dashboard: () => '' },
+    settings: { setDesktopScene: async (p) => { calls.push(p); return {}; }, desktopScenes: async () => ({ packages: [] }) },
+  };
+  const sent = validateAction({ type: 'desktopScene', screen: '1', for: 'wallpaper', scene: 'none' });
+  assert.equal('show' in sent, false, 'show is optional: the validator does not fill it');
+  assert.deepEqual(await scene.setScene(d, sent), { ok: true, scene: 'none' }, 'never bad_parts: Your wallpaper could not be picked');
+  assert.deepEqual(calls.at(-1).screen, { key: 'pg', kind: 'wallpaper', scene: '' });
+  assert.deepEqual(await scene.setScene(d, { ...sent, show: '' }), { ok: true, scene: 'none' }, 'an empty show is no show');
+});
+
 test('every scene in use that waits for approval is named, each screen\'s own too', () => {
   const hs = { ambientMode: { sceneId: 'builtin', byScreen: { side: { wallpaper: 'joyride', saver: '' } } }, sdkWidgets: { enabled: true, grants: {} } };
   assert.deepEqual(scene.scenesWaiting(hs, [{ id: 'joyride' }]), ['joyride']);

@@ -41,6 +41,8 @@
   line-height: 1.4;
   color: var(--sp-muted);
 }
+/* Why the keys matter, under them. */
+.uak-why { margin: 14px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--sp-muted); }
 .uak-later {
   align-self: flex-start;
   min-height: 44px;
@@ -57,6 +59,8 @@
 }
 .uak-later:hover { background: var(--sp-well-hover); }
 .uak-later:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 2px; }
+.uak-acts { margin-top: clamp(16px, 3vh, 28px); }
+.uak-acts > .uak-later { margin-top: 0; }
 
 @media (max-width: 900px) {
   .uak-key { min-width: 54px; height: 54px; padding: 0 14px; font-size: 19px; }

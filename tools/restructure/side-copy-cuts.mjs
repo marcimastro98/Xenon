@@ -24,6 +24,8 @@ export const CUTS = [
   ['const st = await claudeLink.repairLink(DATA_DIR, PORT);', 'const st = await claudeLink.status(DATA_DIR, PORT);'],
   ['return codexLink.repairLink(DATA_DIR, PORT); })', 'return null; })'],
   ["reqPath === '/startup/auto-open' && req.method === 'POST'", "false && reqPath === '/startup/auto-open' && req.method === 'POST'"],
+  // No disk index (file search, disk map): its helper would read the whole disk, for a copy that only tries a page.
+  ['try { livingIndex.setRoots(usableIndexRoots(cfg.indexRoots)); }', 'try { livingIndex.setRoots([]); }'],
 ];
 
 /** @param {number} port @returns {string[][]} the cuts of a copy on that port: the frame counter gets a session name of its own */

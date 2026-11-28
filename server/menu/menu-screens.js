@@ -79,13 +79,17 @@ function screenView(m, i, screens, ctx) {
   const here = ctx.dash === m.key;
   const mine = ctx.widgetRows.filter((r) => screenOfRow(r, screens[0].key) === m.key);
   const shows = [showsRow(ctx.st, n, here), ...(!i ? ctx.alerts : [])].filter(Boolean);
-  const chip = here ? k('xmenu_scr_dashboard') : k(mine.length ? 'xmenu_sec_widgets' : 'xmenu_scr_free');
+  const look = ctx.looks.find((v) => v.key === m.key);
+  // A screen with no widgets names its wallpaper: a Xenon scene there is Xenon on that
+  // screen, never "wallpaper only" (asked on Discord: it read as nothing to turn off).
+  const wall = look?.tabs.find((t) => t.id === 'wall')?.value;
+  const chip = here ? k('xmenu_scr_dashboard') : mine.length ? k('xmenu_sec_widgets') : wall || k('xmenu_scr_free');
   const tabs = [
     ...(shows.length ? [{ id: 'shows', label: k('xmenu_scr_shows'), value: chip, rows: shows }] : []),
     // The dashboard covers its screen: its widgets are its tiles, and widgets placed there
     // would sit behind it, so the tab offers none unless some are there already.
     { id: 'widgets', label: k('xmenu_sec_widgets'), value: here && !mine.length ? null : { text: String(mine.length) }, widgets: !here || mine.length > 0, rows: here ? [tilesRow()] : [] },
-    lookTab(ctx.looks.find((v) => v.key === m.key), ctx),
+    lookTab(look, ctx),
   ];
   return {
     key: m.key, label: screenLabel(m, i, screens), width: m.width, height: m.height, x: m.x, y: m.y,

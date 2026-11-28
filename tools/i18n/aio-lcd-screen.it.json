@@ -10,7 +10,7 @@
     "ld.a3": "L'iCUE LINK AIO LCD funziona su Linux come Beta, con OpenLinkHub chiuso. Le altre pompe vogliono Windows, e su Mac lo schermo della pompa non c'è.",
     "aio.h1": "Lo schermo della pompa del tuo AIO, guidato da Xenon",
     "aio.lede": "Lo schermo tondo o quadrato di una pompa CORSAIR iCUE LINK o NZXT Kraken può mostrare quello che mostra Xenon e cambiare da solo: temperature e FPS mentre giochi, il brano mentre ascolti musica, un orologio o una tua immagine nel resto del tempo, e gli avvisi quando arrivano.",
-    "aio.updated": "Ultimo aggiornamento: 26 novembre 2026",
+    "aio.updated": "Ultimo aggiornamento: 28 novembre 2026",
     "aio.pic.alt": "Xenon, Schermi, con la pompa scelta: un quadrante tondo con la CPU a 61 °C e la GPU a 72 °C, le letture del PC ora sulla pompa, le schede Cosa mostra, Avvisi, Luci e Aspetto, e le righe Quando giochi e Quando ascolti musica.",
     "aio.jump.shows": "Cosa mostra",
     "aio.jump.styles": "Stili",
@@ -53,6 +53,10 @@
     "aio.faq.mac.q": "Funziona su Mac o Linux?",
     "aio.faq.mac.a": "L'iCUE LINK AIO LCD funziona su Linux come Beta, con OpenLinkHub chiuso. Le altre pompe vogliono Windows, e su Mac lo schermo della pompa non c'è.",
     "aio.cta.h": "Scarica Xenon",
-    "aio.cta.p": "Gratis, senza account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Scarica Xenon per Windows</a>, oppure scegli il tuo sistema nella <a href=\"/download.html\">pagina dei download</a>. Per far guidare a Xenon anche la pompa e le ventole, leggi <a href=\"/fan-control.html\">Controllo delle ventole senza curve</a>."
+    "aio.cta.p": "Gratis, senza account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Scarica Xenon per Windows</a>, oppure scegli il tuo sistema nella <a href=\"/download.html\">pagina dei download</a>. Per far guidare a Xenon anche la pompa e le ventole, leggi <a href=\"/fan-control.html\">Controllo delle ventole senza curve</a>.",
+    "aio.faq.gif.q": "Come metto una GIF sullo schermo dell'AIO?",
+    "aio.faq.gif.a": "Apri <strong>Xenon → Schermi</strong>, tocca la pompa e scegli una riga in Cosa mostra. Scegli <strong>La tua immagine</strong>, poi <strong>Usa una tua immagine o GIF</strong>, e prendi un file PNG, JPG, WebP, GIF o WebM fino a 20 MB.",
+    "ld.q4": "Come metto una GIF sullo schermo dell'AIO?",
+    "ld.a4": "Apri Xenon → Schermi, tocca la pompa e scegli una riga in Cosa mostra. Scegli La tua immagine, poi Usa una tua immagine o GIF, e prendi un file PNG, JPG, WebP, GIF o WebM fino a 20 MB."
   }
 }

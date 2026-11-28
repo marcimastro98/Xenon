@@ -5,7 +5,7 @@
 // the tests, so a threshold is never written twice.
 
 // Above `full` every fan Xenon drives goes to 100 % and the brain steps aside
-// until the component has been `RESUME_BELOW` degrees cooler for RESUME_AFTER_MS.
+// until every component has been under its resume point (resumeAt) for RESUME_AFTER_MS.
 // `quiet` and `cool` are the die temperatures the two ends of the comfort slider
 // aim for; a target never comes closer than `margin` to `full`.
 // CPU `full` depends on the chip (cpuFullAt below). GPU memory: GDDR6X/7 parts are
@@ -28,6 +28,11 @@ const COMPONENTS = Object.freeze({
 // under its own target (24 Nov 2026).
 const LIQUID_RISE = Object.freeze({ quiet: 12, cool: 6 });
 
+// A die is handed back once RESUME_BELOW under its `full`: it follows its power within a
+// second, so ten degrees under means the load is really gone. A liquid takes minutes to move
+// and under load lives a few degrees under its ceiling: it is handed back at the ceiling the
+// brain holds (`full` - margin). Held to 40 in a warm case, a CPU spike in a test run kept
+// every fan at full for eleven minutes after the die was long cool (27 Nov 2026).
 const RESUME_BELOW = 10;
 const RESUME_AFTER_MS = 60000;
 // A sensor that has not changed its timestamp for this long, or reads outside
@@ -94,6 +99,13 @@ function fullAt(component, cpuName) {
   return c ? c.full : null;
 }
 
+/** Temperature under which a component lets the brain back after full. @param {string} component @param {string} [cpuName] */
+function resumeAt(component, cpuName) {
+  const full = fullAt(component, cpuName);
+  if (full == null) return null;
+  return full - (component === 'liquid' ? COMPONENTS.liquid.margin : RESUME_BELOW);
+}
+
 const clamp01 = (x) => Math.min(1, Math.max(0, Number.isFinite(x) ? x : 0));
 
 /**
@@ -124,5 +136,5 @@ const saneTemp = (v) => Number.isFinite(v) && v >= SANE_TEMP.min && v <= SANE_TE
 module.exports = {
   COMPONENTS, LIQUID_RISE, RESUME_BELOW, RESUME_AFTER_MS, STALE_MS, LATE_OK_MS, SANE_TEMP, STALL_MS, LEASE_MS,
   WRITE_EVERY_MS, PUMP_FLOOR, MODES, MODE_NAMES, RATE,
-  tjMax, cpuFullAt, fullAt, targetFor, liquidRiseFor, biasFor, saneTemp, clamp01,
+  tjMax, cpuFullAt, fullAt, resumeAt, targetFor, liquidRiseFor, biasFor, saneTemp, clamp01,
 };

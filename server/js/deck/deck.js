@@ -65,7 +65,8 @@
   const SAVE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H5a2 2 0 0 0-2 2v16l9-4 9 4V5a2 2 0 0 0-2-2Z"/></svg>';
   const SHARE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 1 0-3-3c0 .24.04.47.09.7L8.04 9.81A2.99 2.99 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92Z"/></svg>';
   const {
-    keyMinFor, isLayoutEditing, computeAutoGrid, sameGridShape, wellContentSize, positionProfileMenu,
+    keyMinFor, isLayoutEditing, computeAutoGrid, flowFor, sameGridShape, wellContentSize,
+    positionProfileMenu,
   } = window.DeckGridFit;
   const { deckLookFor, stampDeckLitCues, stampDeckAlpha, stampDeckMount } = window.DeckLookStamps;
 
@@ -1619,10 +1620,8 @@
         firstPaintFits.delete(instanceId);
         if (!tile.isConnected) return;
         const cur = getConfig(instanceId);
-        if (!cur.autoFit) return;
-        const st = navOf(instanceId);
-        if (st.editing || isLayoutEditing()) return;
-        const fitted = applyAutoGrid(tile, instanceId, cur);
+        if (navOf(instanceId).editing || isLayoutEditing()) return;
+        const fitted = cur.autoFit ? applyAutoGrid(tile, instanceId, cur) : flowFor(cur, tile.querySelector('.deck-well'));   // a starter Deck's keys take the tile's shape
         if (!sameGridShape(fitted, cur)) {
           saveConfigDisplay(instanceId, fitted);   // render-only; never drifts the durable grid
           render(tile, instanceId);
@@ -1770,7 +1769,7 @@
     stampDeckLitCues(root, look);
     const shownGrid = window.DeckModel.gridOf(cfg, shownProfile);
     root.style.setProperty('--deck-cols', shownGrid.cols);
-    root.style.setProperty('--deck-rows', shownGrid.rows);
+    [root, tile.closest('.grid-stack-item')].forEach((n) => { n?.style.setProperty('--deck-rows', String(shownGrid.rows)); });   // the item's: the phone's tile floor (PhoneView.css)
     root.style.setProperty('--deck-key-min', keyMinFor(cfg) + 'px');
     // Suppress the browser's long-press / right-click context menu on the deck so
     // a press-and-hold triggers OUR hold gesture instead of the native menu.
@@ -1936,7 +1935,7 @@
     // wrong column count. The ResizeObserver wouldn't correct it, because the well's
     // OUTER size doesn't change when only the inner grid reshapes — leaving 2 columns
     // stuck until a manual reload. Measuring after the layout settles avoids that.
-    if (cfg.autoFit && !state.editing && !isLayoutEditing()) {
+    if (!state.editing && !isLayoutEditing()) {
       scheduleFirstPaintFit(tile, instanceId);
     }
     // Edit-mode counterpart of the first-paint fit: measure the edit well after
@@ -2878,12 +2877,12 @@
     const prof = next.profiles.find(p => p.id === next.activeProfile);
     if (!prof) return false;
     prof.cols = wantCols;
-    prof.rows = wantRows;
+    prof.rows = wantRows; if (spec.fit === false) prof.flow = true;   // a starter Deck: its keys take each screen's shape
     const slots = wantCols * wantRows;
     const pages = [];
     for (let i = 0; i < rawKeys.length; i += slots) pages.push({ keys: rawKeys.slice(i, i + slots) });
-    prof.root = { pages };
-    saveConfig(instanceId, M.normalizeDeckConfig(next));
+    prof.root = { pages }; if (spec.look && typeof spec.look === 'object') prof.look = spec.look; // a preset brings its own look; the save below normalizes it
+    saveConfig(instanceId, M.normalizeDeckConfig(spec.fit === false && !hasAnyKey ? { ...next, autoFit: false } : next)); // fit:false = a pristine deck keeps the shape, keys fill the tile
     const state = navOf(instanceId);
     state.path = []; state.pageIndex = 0;
     renderAll();
@@ -3122,7 +3121,7 @@
   }
 
   if (typeof window !== 'undefined') {
-    window.Deck = { openMacro, openSlot, render, renderAll, refreshStates, usesState, setScenePreview, setObsLaunching, updateMedia: applyDeckMedia, listProfiles, switchProfileByName, applyGenesisDeck, forgetInstance, listKeyPresets, saveKeyPreset, deleteKeyPreset, renderKeyPreview, onServerDeckRev, listDeckTargets, listAllDeckProfiles, getProfileTemplate, importSharedProfile, listImportedResources, removeImportedResources, onForegroundProcess, applyAiDeck, showView, independentDecks: true };
+    window.Deck = { openMacro, openSlot, render, renderAll, refreshStates, usesState, setScenePreview, setObsLaunching, updateMedia: applyDeckMedia, listProfiles, switchProfileByName, applyGenesisDeck, forgetInstance, listKeyPresets, saveKeyPreset, deleteKeyPreset, renderKeyPreview, onServerDeckRev, listDeckTargets, listAllDeckProfiles, getProfileTemplate, importSharedProfile, listImportedResources, removeImportedResources, onForegroundProcess, applyAiDeck, showView, hasKeys: (instanceId) => countConfigKeys(durableConfig(instanceId)) > 0, wellSize: wellContentSize, independentDecks: true };
     // First paint from the fast local copy, then adopt the server copy (the source
     // of truth — restores keys after a WebView storage wipe). Any outbox entries
     // left from a previous session are flushed right away. Once the layout is up,

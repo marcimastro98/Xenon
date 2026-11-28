@@ -45,19 +45,19 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#6EE787">
-<title>Xenon Deck：手机上的免费 Stream Deck 替代</title>
-<meta name="description" content="在手机、平板或副屏上用触控宏按键控制电脑：应用、快捷键、OBS 场景、Discord 静音、Webhook、多步宏。免费。">
+<title>把手机或平板变成免费 Stream Deck：Xenon Deck</title>
+<meta name="description" content="无需安装应用，把手机或平板变成免费的 Stream Deck（测试版）：触控按键在电脑上打开应用、发送快捷键、切换 OBS 场景、静音 Discord。">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="/images/favicon.png">
-<meta property="og:title" content="Xenon Deck：手机上的免费 Stream Deck 替代">
-<meta property="og:description" content="在手机、平板或副屏上用触控宏按键控制电脑：应用、快捷键、OBS 场景、Discord 静音、Webhook、多步宏。免费。">
+<meta property="og:title" content="把手机或平板变成免费 Stream Deck：Xenon Deck">
+<meta property="og:description" content="无需安装应用，把手机或平板变成免费的 Stream Deck（测试版）：触控按键在电脑上打开应用、发送快捷键、切换 OBS 场景、静音 Discord。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://xenon-app.com/zh/deck.html">
 <meta property="og:image" content="https://xenon-app.com/images/home/og-card.png">
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Xenon Deck：手机上的免费 Stream Deck 替代">
-<meta name="twitter:description" content="在手机、平板或副屏上用触控宏按键控制电脑：应用、快捷键、OBS 场景、Discord 静音、Webhook、多步宏。免费。">
+<meta name="twitter:title" content="把手机或平板变成免费 Stream Deck：Xenon Deck">
+<meta name="twitter:description" content="无需安装应用，把手机或平板变成免费的 Stream Deck（测试版）：触控按键在电脑上打开应用、发送快捷键、切换 OBS 场景、静音 Discord。">
 <link rel="canonical" href="https://xenon-app.com/zh/deck.html">
 <link rel="alternate" hreflang="en" href="https://xenon-app.com/deck.html">
 <link rel="alternate" hreflang="es" href="https://xenon-app.com/es/deck.html">
@@ -113,13 +113,13 @@
     <div class="pg-w">
       <div class="pg-copy">
         <!-- xenon:crumbs --><nav class="xc" aria-label="面包屑导航"><ol><li><a href="/zh/" data-xl="home">首页</a></li><li><a href="/zh/deck.html" aria-current="page" data-xl="f.deck">Deck 按键</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/zh/"},{"@type":"ListItem","position":2,"name":"Deck 按键","item":"https://xenon-app.com/zh/deck.html"}]}</script><!-- /xenon:crumbs -->
-        <h1 id="pg-h" data-i18n="deck.h1">Deck</h1>
+        <h1 id="pg-h" data-i18n="deck.h1">手机、平板或任何屏幕上的 Deck 按键</h1>
         <p class="lede" data-i18n="deck.lede">Deck 是一组按键，你可以把它添加到 Xenon 的页面上。点一下就能打开应用、发送键盘快捷键、切换 OBS 场景或让 Discord 静音，按键还可以亮起，显示它所控制对象的状态。</p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">下载 Windows 版</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">在浏览器中试用</a>
         </div>
-        <p class="updated" data-i18n="deck.updated">最后更新：2026年9月27日</p>
+        <p class="updated" data-i18n="deck.updated">最后更新：2026年11月28日</p>
       </div>
       <figure class="pg-pic">
       <img fetchpriority="high" src="/images/home/w-deck.webp" width="1400" height="1048" decoding="async" alt="有十二个按键的 Deck 小组件，游戏配置：保存回放、截图、麦克风静音、Spotify、叠加层、标记、Discord、灯光、询问 Bit、录制、音量和锁定电脑" data-i18n-alt="deck.shot.alt">
@@ -130,6 +130,7 @@
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">本页内容</p>
+      <a href="#phone" data-i18n="deck.jump.phone">手机和平板</a>
       <a href="#actions" data-i18n="deck.jump.actions">动作</a>
       <a href="#steps" data-i18n="deck.jump.steps">多步按键</a>
       <a href="#behave" data-i18n="deck.jump.behave">按键如何响应</a>
@@ -143,6 +144,16 @@
     </nav>
     <div class="wrap">
     <p class="lede" data-i18n="deck.lede2">它的作用和 Stream Deck 类似，只不过用的是你已经有的屏幕：Xeneon Edge、闲置的显示器、平板或手机。</p>
+
+    <h2 id="phone" data-i18n="deck.h.phone">在手机或平板上使用 Deck</h2>
+    <p data-i18n="deck.phone.p1">配对的手机和平板目前是测试版。仪表盘在手机的浏览器中打开，所以无论 Android 还是 iPhone 都不用安装应用。</p>
+    <ol>
+      <li data-i18n-html="deck.phone.1">在电脑上<a href="/zh/download.html">下载 Xenon</a>并完成设置。</li>
+      <li data-i18n-html="deck.phone.2">打开“设置”→ <strong>手机</strong> → <strong>手机访问</strong>，开启<strong>允许其他设备访问</strong>，然后点击<strong>添加设备</strong>。电脑上会显示一个二维码。</li>
+      <li data-i18n="deck.phone.3">用手机的相机对准这个二维码。仪表盘会在它的浏览器中打开。如果想全屏显示，可以把它添加到主屏幕。</li>
+      <li data-i18n="deck.phone.4">按键在电脑上创建，在手机上按。打开程序、运行脚本、输入文字或发送快捷键的按键只能在电脑上创建。</li>
+    </ol>
+    <p data-i18n-html="deck.phone.p2">每个配置最多八列八行按键，还可以用页面和文件夹放更多。<a href="/zh/phone.html">手机指南</a>里有带截图的相同步骤。</p>
 
     <h2 id="actions" data-i18n="deck.h.actions">动作</h2>
     <p data-i18n="deck.actions.p1">按键编辑器把动作分成若干类别。作用于电脑的动作在运行前，会由 Xenon 服务器对照它允许的动作列表进行检查。运行失败的按键会闪红光；如果电脑报告了错误，还会显示一条简短的消息说明原因。</p>

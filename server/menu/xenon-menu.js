@@ -12,6 +12,7 @@
 // Nothing here carries a path, a window title or a file name.
 
 const LayersModel = require('../js/layers/layers-model.js');
+const Pages = require('../js/menu/xenon-pages.js');
 const { SECTIONS } = require('./screen-menu.js');
 const { k, comboText, cornerOf, secondsText } = require('./menu-rows.js');
 const { nowSection, agoText } = require('./menu-now.js');
@@ -26,13 +27,13 @@ const ICONS = Object.freeze({ screens: 'screens', now: 'bolt', airflow: 'fan', c
 // A section only some PCs have: Fans needs fans Xenon can reach (not a Mac, not a laptop).
 const PRESENT = Object.freeze({ airflow: (st) => st.airflow != null });
 
-// → { menuKey, sections: [{ id, icon, title, sub, rows }] }
+// → { menuKey, sections: [{ id, icon, title, sub, beta?, rows }] }
 function compose(state) {
   const st = { ...state, layers: LayersModel.normalize(state && state.layers), keys: (state && state.keys) || {} };
   return {
     menuKey: comboText(st.keys.menu),
     sections: SECTIONS.filter((id) => !PRESENT[id] || PRESENT[id](st)).map((id) => ({
-      id, icon: ICONS[id], title: k('xmenu_sec_' + id), sub: k('xmenu_sec_' + id + '_sub'), rows: BUILDERS[id](st),
+      id, icon: ICONS[id], title: k('xmenu_sec_' + id), sub: k('xmenu_sec_' + id + '_sub'), ...(Pages.BETA.includes(id) ? { beta: k('xmenu_sec_' + id + '_beta') } : {}), rows: BUILDERS[id](st),
     })),
   };
 }

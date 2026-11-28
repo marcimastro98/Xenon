@@ -53,19 +53,6 @@ function syncVitalsControls() {
   }
   const toneRow = $('settings-vpet-tone-row');
   if (toneRow) toneRow.classList.toggle('is-disabled', !petOn);
-  // Where Bit lives (floating corner / topbar chip / both): where the person's own Bit lives when it
-  // has a place (vitals-pet/saved.js). Same guarded custom-select sync as the tone select.
-  const pos = $('settings-vpet-position');
-  if (pos) {
-    pos.disabled = !petOn;
-    const want = window.VitalsPet?.position ? window.VitalsPet.position() : (pet.position || 'floating');
-    if (pos.value !== want) {
-      pos.value = want;
-      pos.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-  }
-  const posRow = $('settings-vpet-position-row');
-  if (posRow) posRow.classList.toggle('is-disabled', !petOn);
   const timing = $('settings-vpet-timing');
   if (timing) timing.classList.toggle('is-disabled', !petOn);
   // Escalation-timing selects (decay / gameover / overlay / minimize / lock).

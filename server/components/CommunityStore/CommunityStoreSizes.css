@@ -3,8 +3,22 @@
 @container cst-main (min-width: 1900px) { .cst-view, .cst-page { --cols: 6; --cst-bit-cols: 8; } }
 @container cst-main (max-width: 1180px) { .cst-view, .cst-page { --cols: 4; --cst-bit-cols: 5; } }
 @container cst-main (max-width: 900px) { .cst-view, .cst-page { --cols: 3; --cst-poster-cols: 2; --cst-bit-cols: 4; } }
+/* The featured entries: a column beside the hero while it keeps its room, a row under
+   it below that, and out when even a row would be cramped. */
+@container cst-main (max-width: 1400px) {
+  .cst-spot { grid-template-columns: minmax(0, 1fr); padding-right: 54px; }
+  .cst-side { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-auto-rows: 120px; }
+  .cst-side-item:first-child :is(.cst-card-name, .cst-card-line) { margin-right: 0; }
+}
+/* Too narrow for words beside the picture: the picture on top, whole, the words under it. */
+@container cst-main (max-width: 760px) {
+  .cst-hero { display: flex; flex-direction: column-reverse; height: auto; }
+  .cst-hero-words { padding: 18px; }
+  .cst-hero .cgal-media { height: auto; max-height: 300px; aspect-ratio: var(--cst-ar, 16 / 10); container-type: normal; }
+  .cst-hero .cgal-media img { inset: 0; translate: none; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+}
 @container cst-main (max-width: 900px) {
-  .cst-spot { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+  .cst-spot { padding-right: 0; }
   .cst-side { display: none; }
   .cst-detail-grid { grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; padding-right: 0; }
 }
@@ -14,9 +28,7 @@
   .cst-view, .cst-page { --cols: 7; --cst-bit-cols: 8; }
   .cgal-scroll.cst-main { padding-top: 16px; }
   .cst-host { gap: 20px; }
-  .cst-spot { grid-template-columns: minmax(0, 1fr) 420px; }
-  .cst-hero { --cst-hero-h: 330px; }
-  .cst-side { padding-top: 0; padding-right: 54px; }
+  .cst-hero { --cst-hero-h: 400px; }
   .cst-rail { gap: 10px; padding-top: 14px; padding-bottom: 10px; }
   .cst-railrow { height: 42px; }
   .cst-stage { gap: 12px; }
@@ -50,12 +62,6 @@
   .cst-row, .cgal-hrail { --cols: 1.6; }
   .cst-keys { display: none; }
   .cst-listhead { padding-right: 0; }
-  .cst-hero { flex-direction: column-reverse; min-height: 0; max-height: none; }
-  .cst-hero:has(canvas), .cst-hero:has(.cgal-preview) { height: auto; }
-  .cst-hero-words { flex: none; padding: 18px; }
-  .cst-hero .cgal-media img { width: 100%; max-width: none; max-height: none; }
-  .cst-hero .cgal-media canvas, .cst-hero .cgal-media .cgal-preview { flex: none; width: 100%; height: auto; aspect-ratio: 16 / 9; }
-  .cst-name { font-size: 34px; }
   .cst-shelf-head { padding-right: 0; }
   .cst-stage .cst-row { --cols: 1.15; }
   .cst-overlay .cst-view.is-own .settings-btn { min-height: 44px; }

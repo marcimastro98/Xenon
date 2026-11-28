@@ -41,7 +41,7 @@
     btn.dataset.mf = 'lyrics-btn';
     btn.innerHTML = ICON_LYRICS;   // static, trusted SVG
     btn.setAttribute('aria-pressed', 'false');
-    btn.addEventListener('click', () => setOpen(!open));
+    btn.addEventListener('click', () => { setOpen(!open); if (open) void maybeOffer(); });
 
     const area = document.createElement('div');
     area.className = 'media-lyrics';
@@ -119,5 +119,39 @@
     window.LyricsCore.sync();
   }
 
-  window.MediaLyrics = { sync };
+  // Someone who keeps opening the free lyrics is who the Lyrics widget is for: the third time,
+  // once per install, one message says what the widget adds, with the free week (or joining,
+  // once the week is used). Never on a paired device, never to someone with a supporter code.
+  const OFFER_KEY = 'xeneonedge.lyricsOffer.v1';
+  const OFFER_AT = 3;
+  async function maybeOffer() {
+    if (window.__xenonRemote || !window.XenonToast) return;
+    let n = 0;
+    try {
+      n = Number(localStorage.getItem(OFFER_KEY)) || 0;
+      if (n >= OFFER_AT) return;
+      localStorage.setItem(OFFER_KEY, String(++n));
+    } catch { return; }
+    if (n < OFFER_AT || typeof apiJson !== 'function') return;
+    const base = typeof SERVER === 'string' ? SERVER : '';
+    const [s, sup] = await Promise.all([apiJson(base + '/api/features/lyrics'), apiJson(base + '/api/community/supporter')]);
+    if (s?.ok !== true || s.unlocked || sup?.saved) return;
+    const trial = s.passTrialAvailable === true;
+    window.XenonToast.show({
+      type: 'info', duration: 12000,
+      title: t('lyrics_offer_title'),
+      message: t('lyrics_offer_line'),
+      actions: [{ label: t(trial ? 'lyrics_trial_start' : 'trial_support'), primary: true, onClick: () => (trial ? openTrial() : openSupport()) }],
+    });
+  }
+  function openTrial() {
+    if (window.TrialPass) window.TrialPass.openTry();
+    else window.open(window.Xenon.constants.trialUrl(typeof uiLangCode === 'function' ? uiLangCode() : ''), '_blank', 'noopener,noreferrer');
+  }
+  function openSupport() {
+    if (window.SupportSheet) window.SupportSheet.open('lyrics-offer', {});
+    else window.open(window.Xenon.constants.supportUrl('lyrics-offer'), '_blank', 'noopener,noreferrer');
+  }
+
+  window.MediaLyrics = { sync, maybeOffer };
 })();

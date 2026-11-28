@@ -123,13 +123,13 @@ test('only what it owns can be worn; toggle, on and off do what they say', async
 test('the desktop and the way it teleports go through the model\'s rules, and the answer says them', async () => {
   const t = setup();
   try {
-    const desk = await t.actions.run({ type: 'bitDesk', desk: 'all' });
-    assert.deepEqual([desk.ok, desk.bit.desk], [true, 'all']);
+    const desk = await t.actions.run({ type: 'bitDesk', desk: 'main' }); // a new Bit travels across the screens
+    assert.deepEqual([desk.ok, desk.bit.desk], [true, 'main']);
     const warp = await t.actions.run({ type: 'bitWarp', warp: 'beam' });
     assert.deepEqual([warp.ok, warp.bit.warp], [true, 'beam']);
     assert.deepEqual(await t.actions.run({ type: 'bitDesk', desk: 'ceiling' }), { ok: false, error: 'bad_value' });
     const big = await t.actions.run({ type: 'bitDesk', size: 'large' });
-    assert.deepEqual([big.ok, big.bit.desk, big.bit.deskSize], [true, 'all', 'large'], 'a size alone keeps where it lives');
+    assert.deepEqual([big.ok, big.bit.desk, big.bit.deskSize], [true, 'main', 'large'], 'a size alone keeps where it lives');
     assert.deepEqual(await t.actions.run({ type: 'bitDesk', size: 'huge' }), { ok: false, error: 'bad_value' });
     assert.deepEqual(await t.actions.run({ type: 'bitDesk' }), { ok: false, error: 'bad_request' });
     assert.deepEqual(await t.actions.run({ type: 'bitWarp', warp: 'explode' }), { ok: false, error: 'bad_value' });

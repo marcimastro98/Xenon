@@ -1,9 +1,9 @@
 {
   "ja": {
-    "deck.h1": "Deck",
+    "deck.h1": "スマホ、タブレット、どの画面でも使える Deck のキー",
     "deck.lede": "Deck は、Xenon のページに追加するキーのグリッドです。タップ1回でアプリを開く、キーボードショートカットを送る、OBS のシーンを切り替える、Discord をミュートするといった操作ができます。キーを光らせて、操作対象の状態を示すこともできます。",
     "deck.lede2": "役割は Stream Deck に近く、すでに持っている画面で使えます。Xeneon Edge、余っているモニター、タブレット、スマートフォンです。",
-    "deck.updated": "最終更新: 2026年9月27日",
+    "deck.updated": "最終更新：2026年11月28日",
     "deck.shot.alt": "ゲーム用プロファイルの12個のキーがある Deck ウィジェット。リプレイ保存、スクリーンショット、マイクのミュート、Spotify、オーバーレイ、マーク、Discord、ライト、Bit に質問、録画、音量、PC のロックのキーが並んでいる",
     "deck.shot.cap": "リプレイ、スクリーンショット、マイク、オーバーレイ用の12個のキーを並べたゲーム用プロファイル。",
     "deck.jump.actions": "アクション",
@@ -108,8 +108,8 @@
     "deck.cta.h": "Xenon をダウンロード",
     "deck.cta.p": "Xenon は無料で、アカウントは不要です。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows 版 Xenon をダウンロード</a>するか、<a href=\"/download.html\">ダウンロードページ</a>で macOS 版か Linux 版（ベータ）を選んでください。",
     "deck.cta.demo": "先に見てみたい場合は、<a href=\"/demo/\">ブラウザのデモ</a>を開いてください。Deck のエディターはそこでも使えますが、ページの裏に PC がないので、キーで PC を操作することはできません。",
-    "meta.title": "Xenon Deck: スマホで使う無料のStream Deck代替",
-    "meta.desc": "スマホ、タブレット、サブ画面のタッチキーでPCを操作: アプリ、ショートカット、OBSのシーン、Discordのミュート、Webhook、複数ステップのマクロ。無料。",
+    "meta.title": "スマホやタブレットを無料のStream Deckに",
+    "meta.desc": "スマホやタブレットを、アプリなしで無料の Stream Deck や左手デバイスに（ベータ）。アプリの起動、ショートカット、OBS のシーン切り替え、Discord のミュート。",
     "ld.free.q": "Deck は無料ですか？",
     "ld.free.a": "はい。Deck は Xenon の一部で、Xenon は個人利用なら無料です。アカウントも必要ありません。",
     "ld.obs.q": "Deck のキーで OBS のシーンを切り替えられますか？",
@@ -119,6 +119,14 @@
     "ld.mac.q": "Deck は macOS と Linux で動きますか？",
     "ld.mac.a": "はい、ベータです。アプリ、ファイル、Web アドレスを開くこと、スクリプト、メディア、音量、OBS、Discord、Spotify、Home Assistant、Twitch と YouTube のキーは、3つのシステムすべてで動きます。文字入力、ウィンドウの移動、Voicemeeter など一部のキーは Windows が必要で、動かない環境ではキーエディターに表示されません。",
     "ld.phone.q": "スマートフォンを Deck として使えますか？",
-    "ld.phone.a": "はい、ベータです。自宅の Wi-Fi でスマートフォンやタブレットを PC とペアリングすると、Deck を含むダッシュボード全体が表示されます。アプリを開く、OBS のシーンを切り替えるなど、PC に対して行うキーは PC で実行されます。サウンドボードのクリップはスマートフォンで再生されます。"
+    "ld.phone.a": "はい、ベータです。自宅の Wi-Fi でスマートフォンやタブレットを PC とペアリングすると、Deck を含むダッシュボード全体が表示されます。アプリを開く、OBS のシーンを切り替えるなど、PC に対して行うキーは PC で実行されます。サウンドボードのクリップはスマートフォンで再生されます。",
+    "deck.jump.phone": "スマホとタブレット",
+    "deck.h.phone": "スマホやタブレットで使う Deck",
+    "deck.phone.p1": "ペアリングしたスマホとタブレットはベータです。ダッシュボードはスマホのブラウザで開くので、Android でも iPhone でもアプリのインストールは不要です。",
+    "deck.phone.1": "PC で <a href=\"/download.html\">Xenon をダウンロード</a>し、セットアップを済ませます。",
+    "deck.phone.2": "設定 → <strong>スマートフォン</strong> → <strong>スマホからのアクセス</strong> を開き、<strong>他のデバイスからのアクセスを許可</strong> をオンにして <strong>デバイスを追加</strong> を押します。PC に QR コードが表示されます。",
+    "deck.phone.3": "スマホのカメラをコードに向けます。スマホのブラウザでダッシュボードが開きます。全画面で使いたい場合はホーム画面に追加してください。",
+    "deck.phone.4": "キーは PC で作り、スマホで押します。プログラムを開く、スクリプトを実行する、文字を入力する、ショートカットを送るキーは PC でしか作れません。",
+    "deck.phone.p2": "プロファイルごとに最大 8 列、8 行のキーを置け、ページとフォルダーでさらに増やせます。<a href=\"/phone.html\">スマホのガイド</a>に、同じ手順がスクリーンショット付きで載っています。"
   }
 }

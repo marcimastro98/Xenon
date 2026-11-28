@@ -87,7 +87,8 @@ function createRemoteControl({ getSettings, saveSettings, deps = {} } = {}) {
         const rc = (getSettings() || {}).remoteControl || {};
         const selectedScreen = rc.selectedScreen || '';
         const onDemand = rc.onDemand === true;
-        const value = await buildState({ installer, tailscale, sunshine: sunshineClient(), service, selectedScreen, onDemand });
+        const configured = !!(rc.sunshineUser && rc.sunshinePass);
+        const value = await buildState({ installer, tailscale, sunshine: sunshineClient(), service, selectedScreen, onDemand, configured });
         statusCache = { at: Date.now(), value, pending: null };
         return value;
       } catch (e) {

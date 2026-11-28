@@ -284,3 +284,12 @@
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
+
+/* A finger on the Edge or a phone: the tabs, Optimize and the disk's arrow keep their size and
+   take a tap a little around them (an invisible edge, so nothing moves and a mouse sees no change).
+   Never past their right side: fit-row.js reads the row's width, and the card's head ends there. */
+@media (any-pointer: coarse) {
+  :is(.sys-tab, .sys-optimize-btn)::after { content: ''; position: absolute; inset: -9px 0; }
+  .disk-cycle-btn { position: relative; }
+  .disk-cycle-btn::after { content: ''; position: absolute; inset: -12px 0 -12px -16px; }
+}

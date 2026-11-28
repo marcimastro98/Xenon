@@ -12,7 +12,7 @@
   // "surprise" picks one of the others.
   const MOVES = ['surprise', 'wave', 'dance', 'hop', 'spin', 'moonwalk', 'juggle', 'bow', 'wink', 'airGuitar', 'cheer'];
   // Same lists as server/bit/model.js PLACES, DESKS, DESK_SIZES and WARPS (a test keeps them equal).
-  const PLACES = ['corner', 'topbar', 'both', 'off'];
+  const PLACES = ['topbar', 'off'];
   const DESKS = ['main', 'all', 'off'];
   const DESK_SIZES = ['small', 'medium', 'large'];
   const WARPS = ['any', 'crumble', 'beam', 'packet', 'glitch'];
@@ -28,7 +28,7 @@
         domain: 'ai', risk: 'safe', requires: 'bit',
         ai: {
           name: 'bit_move',
-          description: 'Make the user\'s own Bit (the little companion on their dashboard, by the clock or on its widget) play a move now, on every screen: wave, dance, hop, spin, moonwalk, juggle, bow, wink, airGuitar, cheer, or surprise (one of them). Error "egg": it has not hatched yet. Use it for "make my Bit dance", "say hi, Bit", "do a trick".',
+          description: 'Make the user\'s own Bit (the little companion in their dashboard\'s top bar, on its widget or on the desktop) play a move now, on every screen: wave, dance, hop, spin, moonwalk, juggle, bow, wink, airGuitar, cheer, or surprise (one of them). Error "egg": it has not hatched yet. Use it for "make my Bit dance", "say hi, Bit", "do a trick".',
           params: { move: 'surprise, wave, dance, hop, spin, moonwalk, juggle, bow, wink, airGuitar or cheer' },
         },
       },
@@ -40,8 +40,8 @@
         domain: 'ai', risk: 'safe', requires: 'bit',
         ai: {
           name: 'place_bit',
-          description: 'Where the user\'s own Bit stands on the dashboard: corner (bottom corner), topbar (by the clock), both, or off (hidden; its Bit widget, if placed, stays). Use it for "hide my Bit", "put Bit by the clock", "bring Bit back".',
-          params: { place: 'corner, topbar, both or off' },
+          description: 'Whether the user\'s own Bit stands in the dashboard\'s top bar, by the clock (topbar), or is hidden there (off; its Bit widget, if placed, and the desktop Bit stay). The dashboard has no corner Bit any more: for "put Bit in the corner" say it lives in the top bar, and on the desktop with place_bit_desktop. Use it for "hide my Bit", "put Bit by the clock", "bring Bit back".',
+          params: { place: 'topbar or off' },
         },
       },
     },
@@ -56,7 +56,7 @@
         domain: 'ai', risk: 'safe', requires: 'bit',
         ai: {
           name: 'place_bit_desktop',
-          description: 'Whether the user\'s own Bit also stands on the desktop, on the taskbar (only in the Xenon app; on Windows, and as a Beta on macOS, over the Dock, and on Linux): main (the main screen), all (one Bit that travels to every screen in turn, never the dashboard\'s own), or off. size: small, medium (the usual one) or large; the person can also turn the mouse wheel over it. Leave out what the user did not mention. Use it for "put Bit on my desktop", "Bit on every screen", "take Bit off the taskbar", "make Bit bigger on the desktop". Error "locked": every screen is an extra its author keeps for supporters; it opens with a supporter pass from Bit\'s room, under Where it lives.',
+          description: 'Whether the user\'s own Bit also stands on the desktop, on the taskbar (only in the Xenon app; on Windows, and as a Beta on macOS, over the Dock, and on Linux): main (the main screen), all (one Bit that travels to every screen in turn, never the dashboard\'s own), or off. size: small, medium (the usual one) or large; the person can also turn the mouse wheel over it. Leave out what the user did not mention. Use it for "put Bit on my desktop", "Bit on every screen", "take Bit off the taskbar", "make Bit bigger on the desktop". Error "locked": every screen is an extra its author keeps for supporters; it opens with a supporter pass from Bit\'s room, under On the other screens.',
           params: { desk: 'optional: main, all or off', size: 'optional: small, medium or large' },
         },
       },
@@ -68,7 +68,7 @@
         domain: 'ai', risk: 'safe', requires: 'bit',
         ai: {
           name: 'bit_teleport_style',
-          description: 'How the user\'s own Bit teleports when it moves, on the dashboard and on the desktop: any (a different way each time), crumble (it crumbles into its bits and comes together again), beam (a beam of light), packet (it runs off as a packet of data), or glitch. Use it for "make Bit teleport with a beam", "Bit should crumble into bits".',
+          description: 'How the user\'s own Bit teleports when it moves on the desktop: any (a different way each time), crumble (it crumbles into its bits and comes together again), beam (a beam of light), packet (it runs off as a packet of data), or glitch. Use it for "make Bit teleport with a beam", "Bit should crumble into bits".',
           params: { warp: 'any, crumble, beam, packet or glitch' },
         },
       },

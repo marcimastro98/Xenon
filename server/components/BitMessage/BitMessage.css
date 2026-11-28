@@ -72,7 +72,7 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .rn-corner) { display
 .bm-go { flex: none; padding: 0 16px; background: var(--wn-main); color: var(--wn-main-ink); font: 700 16px / 1 var(--wn-body); }
 .bm-quiet { padding: 0 14px; background: transparent; color: var(--wn-text); font: 600 16px / 1 var(--wn-body); }
 .bm-off { padding: 0 4px; background: transparent; color: var(--wn-text-2); font: 400 14px / 1.2 var(--wn-body); text-align: left; }
-.bm-x { flex: none; width: 40px; padding: 0; background: transparent; color: var(--wn-text-2); font: 400 24px / 1 var(--wn-body); }
+.bm-x { flex: none; width: 44px; padding: 0; background: transparent; color: var(--wn-text-2); font: 400 24px / 1 var(--wn-body); }
 .bm-quiet:hover, .bm-x:hover { background: var(--wn-paper-3); }
 .bm-off:hover { color: var(--wn-text); }
 
@@ -93,7 +93,15 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .rn-corner) { display
 .bm-answer:hover { background: var(--wn-main); border-color: var(--wn-main); color: var(--wn-main-ink); }
 .bm-card.is-poll .bm-foot { padding: 6px 14px 10px; }
 
-.bm-face { display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.bm-face { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+/* News still unread behind the face (js/store-catalog/catalog-drop.js). */
+.bm-face-count { position: absolute; top: 0; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--wn-main); color: var(--wn-main-ink); font: 700 11px / 16px var(--wn-body); text-align: center; pointer-events: none; }
+
+/* News of the Store: open from the start, its picture on top, what it is and what it costs. */
+.bm-eyebrow { margin-bottom: 2px; font: 600 13px / 1.2 var(--wn-body); color: var(--wn-text-2); }
+.bm-card.is-news .bm-line { font-weight: 600; color: var(--wn-text); }
+.bm-card.is-news .bm-x { align-self: flex-start; }
+.bm-also { margin: 8px 0 0; font: 400 14px / 1.35 var(--wn-body); color: var(--wn-text-2); overflow-wrap: anywhere; }
 
 /* In the clock, on both bars. First in the row: it is the one thing there that waits. */
 .clock-bit { display: inline-flex; align-items: center; order: -1; }
@@ -113,6 +121,9 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .rn-corner) { display
   .bm-head { flex-wrap: wrap; }
   .bm-head .bm-words { flex-basis: calc(100% - 80px); }
   .bm-head .bm-go { margin-left: auto; }
+  .bm-card.is-news .bm-head { flex-wrap: nowrap; }   /* Bit, the words and the cross on one row */
+  /* Over the dock (PhoneView/PhoneViewDock.css lifts it), a tall card still ends under the top of the screen. */
+  .is-phone .bm-card:not(.is-face) { max-height: calc(100vh - var(--ph-dock-h, 64px) - var(--ph-bottom-lift, 0px) - 28px); }
 }
 
 /* ── The stage ─────────────────────────────────────────────────── */

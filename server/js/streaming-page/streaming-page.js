@@ -96,8 +96,8 @@
       if (cfg.key === 'discord') card.appendChild(buildDiscordNotifBlock(st));
       return card;
     }
-    if (!st.configured) {
-      card.appendChild(buildSetupForm(cfg));
+    if (!st.configured) { // what connecting gives, before any Client ID is asked for
+      card.append(el('p', 'settings-note', t(cfg.descKey, 'Connect your account to control it from the dashboard.')), buildSetupForm(cfg));
       return card;
     }
     const btn = el('button', 'settings-btn', t('streaming_connect', 'Connect'));
@@ -169,7 +169,7 @@
       name.appendChild(el('span', null, t(f.labelKey, f.key)));
       field.appendChild(name);
       const inp = document.createElement('input');
-      inp.type = 'text'; inp.className = 'settings-text-input';
+      inp.type = /Secret$/.test(f.key) ? 'password' : 'text'; inp.className = 'settings-text-input'; // a streamer's screen is often shared
       inp.spellcheck = false; inp.autocomplete = 'off';
       field.appendChild(inp);
       inputs[f.key] = inp;
@@ -474,7 +474,7 @@
     // straight to Settings → Streaming so the OFFLINE/— state isn't a dead end.
     const notice = el('button', 'twitch-notice'); notice.type = 'button'; notice.hidden = true;
     const nIco = el('span', 'twitch-notice-ico'); nIco.innerHTML = TW_ICONS.tv;   // static, trusted SVG
-    notice.append(nIco, el('span', 'twitch-notice-txt', t('twitch_not_connected', 'Connect in Settings → Streaming')));
+    notice.append(nIco, el('span', 'twitch-notice-title', t('twitch_link_title', 'Link your Twitch account')), el('span', 'twitch-notice-line', t('twitch_link_line', 'Then your chat, viewers and live state show up here, with clips and markers.')), el('span', 'twitch-notice-txt', t('twitch_not_connected', 'Connect in Settings → Streaming')));
     notice.addEventListener('click', openStreamingSettings);
     wrap.appendChild(notice);
 

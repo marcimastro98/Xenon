@@ -8,20 +8,24 @@ const Pocket = require('./pocket.js');
 // A display id as the shell gives them (printable, as layers/bit_desk.rs takes them).
 const SCREEN_ID = /^[\x20-\x7e]{1,64}$/;
 // Prefs that may be sent as null: back to their usual value.
-const CLEARABLE = new Set(['spot', 'deskX', 'deskY']);
+const CLEARABLE = new Set(['deskX', 'deskY']);
 
-// Where the companion lives (off: only where the app already shows Bit), how
-// often it reacts (bitDirector's hourly cap), and the classic Bit in the app.
-const PLACES = Object.freeze(['corner', 'topbar', 'both', 'off']);
+// Where the companion lives on the dashboard: in its top bar, by the clock, or off (only where the app
+// already shows Bit); how often it reacts (bitDirector's hourly cap), and the classic Bit in the app.
+// The corner of the dashboard is gone (27 Nov 2026): a corner or both, kept or sent by an older surface or
+// a Deck key made before, is the bar.
+const PLACES = Object.freeze(['topbar', 'off']);
+const OLD_PLACES = Object.freeze({ corner: 'topbar', both: 'topbar' });
 const REACTIONS = Object.freeze({ normal: 6, few: 2, off: 0 });
 const DEFAULT_PREFS = Object.freeze({
-  place: 'corner', reactions: 'normal', sounds: false, classic: false, pose: '', card: 'plain', roam: 'mix', warp: 'any', spot: null,
-  desk: 'main', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'medium', tap: 'pocket', keys: [], setup: false,
+  place: 'topbar', reactions: 'normal', sounds: false, classic: false, pose: '', card: 'plain', roam: 'mix', warp: 'any',
+  desk: 'all', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'medium', tap: 'pocket', keys: [], setup: false, met: false,
 });
-// In the corner it strolls along the bottom now and then, sometimes teleporting (mix), only on foot, or
-// stays where it stands; warp: how it teleports (js/bit-companion/warp.js), 'any' a different way each
-// time. setup: the person went through the guided setup (js/bit-companion/room-setup.js). spot: where
-// the person dragged it, as fractions of the room the screen leaves it ({x: 0 left, y: 0 bottom}), or null for its corner.
+// On the desktop it strolls along the bar now and then, sometimes teleporting (mix), only on foot, or
+// stays where it stands (desk.js); warp: how it teleports (js/bit-companion/warp.js, desk-frames.js), 'any' a
+// different way each time. setup: the person went through the guided setup (js/bit-companion/room-setup.js).
+// met: its room opened by itself once (js/bit-companion/companion.js meetRoom), so it never takes the whole
+// screen again.
 const ROAMS = Object.freeze(['mix', 'walk', 'stay']);
 const WARPS = Object.freeze(['any', 'crumble', 'beam', 'packet', 'glitch']);
 // On the desktop (the shell's own window on the taskbar, layers/bit_desk.rs): on one screen, one Bit that
@@ -43,14 +47,6 @@ const CARDS = Object.freeze(['plain', 'stage', 'home']);
 // the fidgets or the classic photo pose, chosen in the sheet.
 const POSES = Object.freeze([...GeneTables.QUIRKS.map((q) => q.id), 'pose']);
 
-function normalizeSpot(raw) {
-  if (!raw || typeof raw !== 'object') return null;
-  const x = Number(raw.x);
-  const y = Number(raw.y);
-  const ok = (n) => Number.isFinite(n) && n >= 0 && n <= 1;
-  return ok(x) && ok(y) ? { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000 } : null;
-}
-
 function normalizeFraction(raw) {
   const n = typeof raw === 'number' ? raw : NaN;
   return Number.isFinite(n) && n >= 0 && n <= 1 ? Math.round(n * 1000) / 1000 : null;
@@ -64,7 +60,7 @@ function normalizeScreens(raw) {
 function normalizePrefs(raw) {
   const p = raw && typeof raw === 'object' ? raw : {};
   return {
-    place: PLACES.includes(p.place) ? p.place : DEFAULT_PREFS.place,
+    place: PLACES.includes(p.place) ? p.place : OLD_PLACES[p.place] || DEFAULT_PREFS.place,
     reactions: Object.hasOwn(REACTIONS, p.reactions) ? p.reactions : DEFAULT_PREFS.reactions,
     sounds: p.sounds === true,
     classic: p.classic === true,
@@ -72,7 +68,6 @@ function normalizePrefs(raw) {
     card: CARDS.includes(p.card) ? p.card : DEFAULT_PREFS.card,
     roam: ROAMS.includes(p.roam) ? p.roam : DEFAULT_PREFS.roam,
     warp: WARPS.includes(p.warp) ? p.warp : DEFAULT_PREFS.warp,
-    spot: normalizeSpot(p.spot),
     desk: DESKS.includes(p.desk) ? p.desk : DEFAULT_PREFS.desk,
     deskX: normalizeFraction(p.deskX),
     deskY: normalizeFraction(p.deskY),
@@ -82,6 +77,7 @@ function normalizePrefs(raw) {
     tap: TAPS.includes(p.tap) ? p.tap : DEFAULT_PREFS.tap,
     keys: Pocket.normalizeKeys(p.keys),
     setup: p.setup === true,
+    met: p.met === true,
   };
 }
 
@@ -90,7 +86,8 @@ function merge(prev, patch) {
   if (!patch || typeof patch !== 'object') return { error: 'bad_request' };
   const next = normalizePrefs({ ...prev, ...patch });
   for (const k of Object.keys(patch)) {
-    const kept = CLEARABLE.has(k) ? patch[k] === null || next[k] !== null
+    const kept = k === 'place' && Object.hasOwn(OLD_PLACES, patch[k]) ? true
+      : CLEARABLE.has(k) ? patch[k] === null || next[k] !== null
       : Array.isArray(next[k]) ? JSON.stringify(next[k]) === JSON.stringify(patch[k]) : next[k] === patch[k];
     if (Object.hasOwn(DEFAULT_PREFS, k) && !kept) return { error: 'bad_value' };
   }

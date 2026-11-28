@@ -62,7 +62,9 @@
    words (NN/g, empty states: say what is missing, offer the one action). The cards'
    column gives up its room while the key is up, and keeps what layout editing shows. */
 :root[data-style="liquid"] :is(.yt-wrap, .tww-wrap, .ytl-wrap):has(> :is(.yt-setup, .tww-setup, .ytl-setup):not([hidden])) > :is(.yt-cards, .tww-cards, .ytl-cards) { flex: 0 1 auto; }
-:root[data-style="liquid"] :is(.yt-setup, .tww-setup, .ytl-setup) {
+/* Twitch and YouTube Live grow theirs into a card (TwitchPanel.css, YouTubeLiveWidget.css). */
+:root[data-style="liquid"] :is(.twitch-notice-txt, .ytl-setup-txt) { background: var(--lg-key-hover); color: var(--text); }
+:root[data-style="liquid"] :is(.yt-setup, .tww-setup) {
   width: auto;
   max-width: min(100%, 60ch);
   min-height: 44px;
@@ -188,9 +190,8 @@
 :root[data-style="liquid"] .obs-scene { font-weight: 600; }
 :root[data-style="liquid"] .obs-audio-row.is-muted .obs-audio-mute { background: var(--mix-off); color: var(--text); }
 :root[data-style="liquid"] .obs-audio-pct { font-weight: 700; }
-/* OBS neither set up nor found on this PC: its keys cannot do anything, so they step
-   back instead of offering a bright Go live. */
-:root[data-style="liquid"] .obs-wrap.obs-disconnected .obs-card--controls { opacity: 0.45; pointer-events: none; }
+/* OBS not answering: the setup card on the tile's glass. */
+:root[data-style="liquid"] .obs-setup-steps li { border-color: transparent; background: var(--lg-key); }
 
 /* Wide and short, as on the Xeneon Edge: the preview keeps about its own shape on the
    left and the other cards stack beside it, in the order the user gave them, instead

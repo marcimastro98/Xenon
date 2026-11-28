@@ -115,11 +115,39 @@
   .bitp-way-pic { grid-row: 1 / span 3; margin: 0; }
   .bitp-way-key { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }
 }
+/* The shop: one made-up Bit wearing the chosen item, beside every item the shop sells (bit-shop.js).
+   The Bit stays in view while the list scrolls under it. */
+.bitp-shop { display: grid; grid-template-columns: minmax(200px, 250px) minmax(0, 1fr); gap: 16px; align-items: start; margin: 20px 0 40px; }
+.bitp-fit { position: sticky; top: calc(96px + var(--strip-h, 0px)); display: grid; gap: 10px; margin: 0; padding: 12px; border-radius: var(--r-2); background: var(--g-1); color: var(--bone-0); }
+.bitp-fit-pic, .bitp-item-pic { aspect-ratio: 1; border-radius: 6px; background: #15191c; }
+.bitp-fit-pic img, .bitp-item-pic img { display: block; width: 100%; height: 100%; }
+.bitp-fit-words { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+.bitp-fit-words b { max-width: 100%; overflow: hidden; font: 700 20px/1.2 var(--display); text-overflow: ellipsis; white-space: nowrap; }
+.bitp-fit-other { min-height: 40px; margin-top: 6px; padding: 0 14px; border: 1px solid color-mix(in oklab, var(--bone-0) 24%, transparent); border-radius: 8px; background: transparent; color: inherit; font: 600 15px/1 var(--sans); cursor: pointer; }
+.bitp-fit-other:hover { background: color-mix(in oklab, var(--bone-0) 8%, transparent); }
+.bitp-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.bitp-item { display: grid; gap: 4px; width: 100%; padding: 8px 8px 10px; border: 0; border-radius: var(--r-2); background: var(--g-1); color: var(--bone-0); text-align: start; font: inherit; cursor: pointer; }
+.bitp-item:hover { background: color-mix(in oklab, var(--g-1) 86%, var(--bone-0)); }
+.bitp-item[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--main); }
+.bitp-item:focus-visible, .bitp-fit-other:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+.bitp-item-pic { margin-bottom: 4px; }
+.bitp-item b { overflow: hidden; font-size: 15px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.bitp-price { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--bone-1); }
+.bitp-price img { flex: none; width: 14px; height: 14px; }
+@media (max-width: 640px) {
+  .bitp-shop { grid-template-columns: minmax(0, 1fr); }
+  /* On a phone the Bit rides at the top as a band of the page itself, so the item tapped further
+     down is still seen on it. */
+  .bitp-fit { top: var(--strip-h, 0px); z-index: 1; grid-template-columns: 88px minmax(0, 1fr); align-items: center; margin: 0 -18px; padding: 8px 18px; border-radius: 0; border-bottom: 1px solid var(--line); background: var(--g-0); }
+  .bitp-items { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .bitp-item b { font-size: 14px; }
+}
 </style>
 <script src="/chrome.js" defer></script>
 <script src="/create/bit-kit.js" defer></script>
 <script src="/bit-page.js" defer></script>
 <script src="/bit-wear.js" defer></script>
+<script src="/bit-shop.js" defer></script>
 </head>
 <body data-sheet="dark">
 
@@ -194,6 +222,42 @@
         <p data-i18n="bit.wear.free.p">根据你使用电脑的方式获得，或随季节到来，并永久保留。</p>
       </li>
     </ul>
+
+    <h2 id="shop" data-i18n="bit.h.shop">商店</h2>
+    <p data-i18n="bit.shop.p">每件物品的火花价格对所有人都一样，买下就永远归你。点一件，看看这个 Bit 穿上的样子。在 Xenon 里可以先让你自己的 Bit 免费试穿。</p>
+    <div class="bitp-shop">
+      <figure class="bitp-fit">
+        <div class="bitp-fit-pic" id="bit-fit" aria-hidden="true"></div>
+        <figcaption class="bitp-fit-words" aria-live="polite"><b id="bit-fit-name"></b><span class="bitp-price" id="bit-fit-price"></span><button type="button" class="bitp-fit-other" id="bit-fit-other" hidden data-i18n="bit.shop.other">换一个 Bit</button></figcaption>
+      </figure>
+      <ul class="bitp-items" id="bit-items">
+      <!-- xenon:bit-shop -->
+      <li><button type="button" class="bitp-item" data-item="beanie" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.beanie">毛线帽</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">50</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="cap" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.cap">棒球帽</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">50</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="bandana" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.bandana">头巾</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">50</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="bucketHat" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.bucketHat">渔夫帽</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">50</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="bow" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.bow">蝴蝶结</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">50</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="bowtie" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.bowtie">领结</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">50</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="kerchief" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.kerchief">领巾</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">50</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="collar" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.collar">项圈</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">50</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="sneakers" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.sneakers">运动鞋</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">50</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="slippers" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.slippers">拖鞋</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">50</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="lollipop" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.lollipop">棒棒糖</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">50</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="beret" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.beret">贝雷帽</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">100</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="seedling" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.seedling">小芽</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">100</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="goggles" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.goggles">护目镜</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">100</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="tie" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.tie">领带</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">100</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="boots" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.boots">靴子</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">100</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="rainBoots" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.rainBoots">雨靴</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">100</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="book" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.book">书</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">100</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="gamepad" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.gamepad">手柄</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">100</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="monocle" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.monocle">单片眼镜</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">150</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="topHat" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.topHat">礼帽</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">200</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="guitar" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.guitar">吉他</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">200</span></button></li>
+      <li><button type="button" class="bitp-item" data-item="balloon" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.balloon">气球</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="火花" data-i18n-alt="bit.sparks">200</span></button></li>
+      <!-- /xenon:bit-shop -->
+      </ul>
+    </div>
 
     <h2 data-i18n="bit.h.recent">网站上的 Bit</h2>
     <p class="bitp-count" id="bit-count" data-i18n="bit.loading">正在加载这里展示的 Bit。</p>

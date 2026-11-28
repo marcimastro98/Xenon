@@ -1,7 +1,7 @@
 {
   "en": {
-    "meta.title": "Desktop widgets for Windows, Mac and Linux: Xenon",
-    "meta.desc": "Put Xenon widgets on your desktop, over games or next to an app, on your only screen. Weather, music, PC stats, Deck keys. Windows; macOS and Linux Beta.",
+    "meta.title": "Desktop widgets for Windows 11: PC stats, music, weather",
+    "meta.desc": "Free desktop widgets for Windows 11: CPU and GPU temps, music, weather and Deck keys on your desktop, over games or next to an app. macOS and Linux in beta.",
     "ld.q1": "Do I need a second monitor to use Xenon?",
     "ld.a1": "No. In the Xenon app widgets can go on your desktop or over your apps, and Alt+Shift+X opens Xenon over any app. A second screen or a paired phone is optional.",
     "ld.q2": "Does the overlay go inside the game?",
@@ -10,9 +10,9 @@
     "ld.a3": "No. On Windows and macOS it uses the system’s own capture and video encoders, so it works with any graphics card. It is off by default, and the kept minutes wait on the disk, not in memory.",
     "ld.q4": "Do these features cost anything?",
     "ld.a4": "No. Widgets on the screen, the overlay, screenshots, recordings, Instant Replay and the gallery are free, with no account.",
-    "os.h1": "Xenon on one screen",
+    "os.h1": "Desktop widgets on one screen",
     "os.lede": "Xenon puts its widgets, a game performance overlay, screenshots, recordings and Instant Replay on the screen you already have. No second monitor, no account, nothing injected into your games.",
-    "os.updated": "Last updated: 24 November 2026",
+    "os.updated": "Last updated: 28 November 2026",
     "os.intro": "All of this lives in the <strong>Xenon app</strong>: on Windows, and on macOS and Linux, which are in beta. A dashboard on a second screen or a phone is still there if you want it, and it can control everything on this page.",
     "os.jump.widgets": "Widgets",
     "os.jump.menu": "Xenon, one place",
@@ -60,6 +60,14 @@
     "os.faq.price.a": "No. Widgets on the screen, the overlay, screenshots, recordings, Instant Replay and the gallery are free, with no account.",
     "os.cta.h": "Download Xenon",
     "os.cta.p": "Free, with no account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Download Xenon for Windows</a>, or pick your system on the <a href=\"/download.html\">download page</a>.",
-    "os.pic.alt": "A desktop with Xenon widgets on it: weather, music and system graphs beside an open window"
+    "os.pic.alt": "A desktop with Xenon widgets on it: weather, music and system graphs beside an open window",
+    "os.faq.temp.q": "Can I put a CPU temperature widget on the Windows 11 desktop?",
+    "os.faq.temp.a": "Yes. Ask Bit <strong>“put the System tile on the desktop”</strong>, or add it from <strong>Screens</strong> in Xenon. On Windows the CPU temperature needs the sensors installed once: press <strong>Install sensors</strong> and accept the Windows prompt. The <a href=\"/sensor-panel.html\">sensor panel guide</a> lists every reading.",
+    "os.faq.rain.q": "Does Xenon use Rainmeter skins?",
+    "os.faq.rain.a": "No. Xenon has its own widgets: the tiles of the dashboard and the widgets in the <a href=\"/catalog/\">catalog</a>. You can make new ones in Xenon Maker or with the Widget SDK, which is in beta, but Rainmeter skins do not load in Xenon.",
+    "ld.q5": "Can I put a CPU temperature widget on the Windows 11 desktop?",
+    "ld.a5": "Yes. Ask Bit “put the System tile on the desktop”, or add it from Screens in Xenon. On Windows the CPU temperature needs the sensors installed once: press Install sensors and accept the Windows prompt. The sensor panel guide lists every reading.",
+    "ld.q6": "Does Xenon use Rainmeter skins?",
+    "ld.a6": "No. Xenon has its own widgets: the tiles of the dashboard and the widgets in the catalog. You can make new ones in Xenon Maker or with the Widget SDK, which is in beta, but Rainmeter skins do not load in Xenon."
   }
 }

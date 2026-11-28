@@ -19,7 +19,7 @@ const presetProps = {
   kind: kindProp,
   name: { type: 'string', description: 'The name people see.' },
   data: { type: 'object', description: 'The preset itself, as preset_reference describes it for this kind.' },
-  codeFile: { type: 'string', description: 'Absolute path of a .js file holding a background\'s code (the body that defines draw(ctx, t, w, h)). It goes into data.code for bg, data.bgCustom.code for a theme, data.bg.code for a bundle.' },
+  codeFile: { type: 'string', description: 'Absolute path of a .js file holding a background\'s code (the body that defines draw(ctx, t, w, h), and optionally drawFront(ctx, t, w, h) for what falls in front of the widgets). It goes into data.code for bg, data.bgCustom.code for a theme, data.bg.code for a bundle.' },
 };
 
 const TOOLS = [

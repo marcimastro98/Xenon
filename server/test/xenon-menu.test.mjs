@@ -88,6 +88,14 @@ test('five sections in the approved order, each with a title and a line under it
   assert.equal(out.menuKey, 'Alt + Shift + X');
 });
 
+// Airflow is new and has run on few PCs: its page says Beta and what that means, in every language.
+test('Fans says it is in beta under its name, and no other section does', () => {
+  const out = Menu.compose(full());
+  for (const s of out.sections) assert.equal(s.beta?.key, s.id === 'airflow' ? 'xmenu_sec_airflow_beta' : undefined, s.id);
+  for (const lang of LANGS) assert.ok(dict[lang].xmenu_sec_airflow_beta, lang);
+  assert.ok(src('js/menu/xenon-menu.js').includes('!own && s.beta ? [window.XenonPages.betaLine(doc, tt, text(s.beta, tt))]'));
+});
+
 test('Fans shows only on a PC whose fans Xenon can reach', () => {
   // menuState() gives null on a Mac, a laptop or with Airflow unavailable for good.
   assert.deepEqual(Menu.compose(full({ airflow: null })).sections.map((s) => s.id), ['screens', 'now', 'capture', 'keys']);

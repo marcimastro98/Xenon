@@ -4,8 +4,8 @@
 // the real inbox (server/ai/bit-messages.js) on a temp file, so no real server is
 // touched. Playwright is borrowed as in tools/toast-gallery. Not part of `npm test`.
 // Run: node tools/bit-messages-check/check.mjs [outDir]   (default: <temp>/xenon-bit-messages)
-// BM_SIZE=<name> runs one size, BM_ONLY=sizes|flows one half, BM_LANGS=it,en some
-// languages, BM_ENGINE=webkit the engine of the macOS and Linux shells.
+// BM_SIZE=<name> runs one size, BM_ONLY=sizes|flows|news one part (news: the Store news in every language), BM_FLOW=<words> the flows whose
+// title has them, BM_LANGS=it,en some languages, BM_ENGINE=webkit the macOS and Linux engine.
 
 import fs from 'node:fs';
 import http from 'node:http';
@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPlaywright } from '../toast-gallery/shoot.mjs';
+import { newsFlows } from './news-flows.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..', 'server');
@@ -75,7 +76,7 @@ function startStatic() {
 function newWorld(over = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bit-messages-check-'));
   const world = {
-    usageMode: 'dashboard', language: 'en', votes: [], sheets: [], urls: [], clock: Date.now(), settings: {}, ...over,
+    usageMode: 'dashboard', language: 'en', votes: [], sheets: [], urls: [], marks: [], drops: [], clock: Date.now(), settings: {}, ...over,
   };
   world.inbox = createBitMessages({
     file: path.join(dir, 'bit-messages.json'), now: () => world.clock, settings: () => world.settings, log: { warn() {} },
@@ -96,6 +97,8 @@ async function apiAnswer(world, url, request) {
   if (INBOX_POSTS[p]) { await INBOX_POSTS[p](world, body); return { ok: true }; }
   if (p === '/bit/messages') return world.inbox.view(url.searchParams.get('surface'));
   if (p === '/api/community/poll') { world.votes.push(body); return { ok: true }; }
+  if (p === '/api/community/drops') return { ok: true, drops: world.settings.monthlyDrops === false ? [] : world.drops };   // the engine's switch
+  if (p === '/api/usage/mark') { world.marks.push(body.id); return { ok: true }; }
   if (p === '/screen-menu') { if (body && body.sheet) world.sheets.push(body.sheet); return { ok: true, where: 'screen', open: false }; }
   if (p === '/actions/run') { world.urls.push(body); return { ok: true }; }
   if (p === '/whatsnew') return { id: '5.0.0', version: '5.0.0', releases: [] };
@@ -457,18 +460,6 @@ const SCREEN_FLOWS = {
     check('it comes when the game closes', true);
     await ctx.close();
   },
-  async 'a drop opens the Store entry in the menu window'(browser, base, size) {
-    const world = newWorld({ usageMode: 'widgets' });
-    await file(world, { id: 'drop:river', kind: 'drop', title: 'River', line: 'Supporters', body: 'A pack about a river.', entryId: 'river', action: { type: 'store', label: 'Open in the Store' } });
-    const { ctx, page } = await bootPage(browser, base, size, world, ALERTS);
-    await paint(page);
-    await look(page);
-    await page.locator('.bm-card .bm-go').click({ timeout: 6000 });
-    await page.locator('.bm-card .bm-go').click();
-    await page.waitForTimeout(500);
-    check('the Store, that entry', world.sheets.some((s) => s.open === 'store' && s.entry === 'river'), JSON.stringify(world.sheets));
-    await ctx.close();
-  },
   async 'the ask for support stays on the dashboard'(browser, base, size) {
     const world = newWorld({ usageMode: 'widgets' });
     await file(world, { id: 'support:ask', kind: 'support', surface: 'dashboard', title: 'Xenon is free', line: 'One person writes it.', body: 'One person writes it.' });
@@ -497,9 +488,10 @@ const SCREEN_FLOWS = {
   },
 };
 
+const titleHas = (title) => !process.env.BM_FLOW || title.includes(process.env.BM_FLOW);
 async function runList(browser, base, sizes, flows) {
   for (const size of sizes) {
-    for (const [title, flow] of Object.entries(flows)) {
+    for (const [title, flow] of Object.entries(flows).filter(([t]) => titleHas(t))) {
       const before = results.length;
       try { await flow(browser, base, size); }
       catch (err) { check('flow ran to the end', false, String(err.message).slice(0, 300)); }
@@ -515,11 +507,13 @@ async function run() {
   const browser = await loadPlaywright()[process.env.BM_ENGINE || 'chromium'].launch({ headless: true });
   const only = process.env.BM_ONLY || '';
   try {
-    if (only !== 'sizes') {
-      await runList(browser, base, [SIZES[0], SIZES[3]], FLOWS);
-      await runList(browser, base, [SIZES[4]], SCREEN_FLOWS);
+    const news = newsFlows({ newWorld, bootPage, look, card, stage, check, judge, paint, ALERTS, OUT });
+    if (!only || only === 'flows') {
+      await runList(browser, base, [SIZES[0], SIZES[3]], { ...FLOWS, ...news.flows });
+      await runList(browser, base, [SIZES[4]], { ...SCREEN_FLOWS, ...news.screenFlows });
     }
-    if (only !== 'flows') await runSizes(browser, base);
+    if (!only || only === 'sizes') await runSizes(browser, base);
+    if (only !== 'flows') await news.sweep(browser, base, SIZES.filter((sz) => !process.env.BM_SIZE || sz.name === process.env.BM_SIZE), LANGS);
   } finally {
     await browser.close();
     server.close();

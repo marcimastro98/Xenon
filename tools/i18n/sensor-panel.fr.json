@@ -1,7 +1,7 @@
 {
   "fr": {
-    "meta.title": "Panneau de capteurs PC sur un second écran : CPU, GPU, FPS",
-    "meta.desc": "Panneau de capteurs PC gratuit pour un second écran ou un Xeneon Edge : température et charge CPU et GPU, RAM, ventilateurs, watts, ping, FPS et historique.",
+    "meta.title": "Panneau de capteurs PC gratuit pour un second écran",
+    "meta.desc": "Panneau de capteurs gratuit pour un second écran, un écran de boîtier ou un Xeneon Edge : température et charge CPU et GPU, RAM, ventilateurs, FPS. Sans AIDA64.",
     "ld.q1": "Ai-je besoin de AIDA64 ou de HWiNFO ?",
     "ld.a1": "No. Xenon lit les capteurs lui-même : LibreHardwareMonitor, nvidia-smi et PresentMon sous Windows, les capteurs du noyau sous Linux, et l'Assistant Xenon sous macOS.",
     "ld.q2": "Pourquoi la température CPU est-elle manquante ?",
@@ -14,7 +14,7 @@
     "ld.a5": "Oui, les deux en beta. La température CPU et GPU ainsi que la charge GPU fonctionnent sur les deux. Les vitesses des ventilateurs et le FPS en jeu via MangoHud fonctionnent sous Linux, mais pas sous macOS. Les watts CPU et GPU sont lus uniquement sous Windows.",
     "sens.h1": "Panneau de capteurs PC pour un deuxième écran",
     "sens.lede": "Xenon affiche des widgets gratuits pour votre PC sur tous vos écrans. Sa tuile Système affiche CPU, GPU, RAM, les lectures du disque et du réseau avec des graphiques en direct, ainsi que le taux de rafraîchissement réel dans les jeux. Cette page liste ce que chaque carte affiche, d'où proviennent les lectures sur Windows, Linux et macOS, et ce qui nécessite une installation supplémentaire.",
-    "sens.updated": "Dernière mise à jour : 27 septembre 2026",
+    "sens.updated": "Dernière mise à jour : 28 novembre 2026",
     "sens.jump.system": "La tuile Système",
     "sens.jump.windows": "Températures sur Windows",
     "sens.jump.linuxmac": "Linux et macOS",
@@ -130,6 +130,19 @@
     "sens.faq.os.a": "Oui, les deux en beta. La température CPU et GPU ainsi que la charge GPU fonctionnent sur les deux. Les vitesses de ventilateur et le FPS en jeu via MangoHud fonctionnent sous Linux mais pas sous macOS. Les watts CPU et GPU sont lus uniquement sous Windows.",
     "sens.cta.h": "Télécharger Xenon",
     "sens.cta.p": "Gratuit, sans compte. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Télécharger Xenon pour Windows</a>, ou choisissez votre système sur la <a href=\"/download.html\">page de téléchargement</a>. Pour vous faire une idée d'abord, <a href=\"/demo/\">essayez la démo dans votre navigateur</a>.",
-    "sens.pic.alt": "La tuile Système : graphiques en direct du CPU, du GPU, de la RAM, du disque, du ping, de la latence et du réseau"
+    "sens.pic.alt": "La tuile Système : graphiques en direct du CPU, du GPU, de la RAM, du disque, du ping, de la latence et du réseau",
+    "sens.jump.small": "Petits écrans",
+    "sens.h.small": "Petits écrans et écrans dans le boîtier",
+    "sens.small.p1": "Un petit écran en barre, comme une dalle de 8,8 pouces en 1920×480 dans le boîtier ou sur le bureau, fonctionne dès que le PC le voit comme un moniteur en HDMI ou en USB-C. Choisissez-le au premier lancement, ou plus tard dans <strong>Xenon → Écrans</strong>, et le dashboard le remplit.",
+    "sens.small.p2": "En 1920×480, la tuile Système garde ses huit cartes à l'écran. En 1280×400, elle fonctionne encore, mais les graphiques deviennent bas.",
+    "sens.small.p3": "Un écran de boîtier sans entrée vidéo, qui ne marche qu'avec l'app USB de son fabricant, n'apparaît pas comme un moniteur, donc Xenon ne peut pas l'utiliser.",
+    "sens.faq.alt.q": "Est-ce une alternative gratuite au SensorPanel d'AIDA64 ?",
+    "sens.faq.alt.a": "Oui, il fait le même travail gratuitement : les lectures du PC en direct sur un second écran. Vous partez de la tuile Système et des autres widgets au lieu de dessiner un panneau de zéro, et vous pouvez créer le vôtre avec le <a href=\"/create/\">Widget SDK</a>, en beta. Xenon n'ouvre pas les fichiers de panneau d'AIDA64.",
+    "sens.faq.small.q": "Est-ce que ça marche sur un petit écran de boîtier en 1920×480 ?",
+    "sens.faq.small.a": "Oui, si le PC voit l'écran comme un moniteur en HDMI ou en USB-C. En 1920×480, la tuile Système garde ses huit cartes à l'écran. Un écran qui ne marche qu'avec l'app USB de son fabricant n'est pas un moniteur, donc Xenon ne peut pas l'utiliser.",
+    "ld.q6": "Est-ce une alternative gratuite au SensorPanel d'AIDA64 ?",
+    "ld.a6": "Oui, il fait le même travail gratuitement : les lectures du PC en direct sur un second écran. Vous partez de la tuile Système et des autres widgets au lieu de dessiner un panneau de zéro, et vous pouvez créer le vôtre avec le Widget SDK, en beta. Xenon n'ouvre pas les fichiers de panneau d'AIDA64.",
+    "ld.q7": "Est-ce que ça marche sur un petit écran de boîtier en 1920×480 ?",
+    "ld.a7": "Oui, si le PC voit l'écran comme un moniteur en HDMI ou en USB-C. En 1920×480, la tuile Système garde ses huit cartes à l'écran. Un écran qui ne marche qu'avec l'app USB de son fabricant n'est pas un moniteur, donc Xenon ne peut pas l'utiliser."
   }
 }

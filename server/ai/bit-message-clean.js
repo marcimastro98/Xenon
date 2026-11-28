@@ -6,7 +6,8 @@ const { normalizeAction, normalizeMedia, normalizePoll } = require('../store-cat
 
 const ID_RE = /^[a-z0-9][a-z0-9:_.-]{0,95}$/i;
 const ENTRY_RE = /^[a-z0-9][a-z0-9_-]{0,60}$/;
-const KINDS = new Set(['hub', 'drop', 'sparks', 'updates', 'bit', 'support', 'share', 'rate']);
+// 'checkin' is Bit's one question to a new install (usage-marks/marks.js).
+const KINDS = new Set(['hub', 'drop', 'sparks', 'updates', 'bit', 'support', 'share', 'rate', 'checkin']);
 
 // Actions a message made by the app itself may carry, besides the feed's own.
 const APP_ACTIONS = new Set(['sparks', 'share', 'installed', 'bit']);

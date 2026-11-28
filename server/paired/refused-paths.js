@@ -171,6 +171,10 @@ const REMOTE_DENY = new Set([
   // using a browser on that PC: a phone that asked would open a tab at every
   // sign-in on a screen it is not looking at.
   '/startup/auto-open',
+  // The picture on the PC's desktop, which the widgets there draw their glass from: the person's
+  // own wallpaper, a photo maybe. Only the widget pages of the PC ask for it.
+  '/api/desktop-glass',
+  '/api/desktop-glass/picture',
 ]);
 
 // Prefix denials, for routes that carry an id tail.
@@ -206,6 +210,12 @@ const REMOTE_ADMIN = new Set([
   '/hints', '/hints/seen', '/hints/reset',
   // The PC's screens went off or came back (screens-off/routes.js): only the PC knows.
   '/screens-off',
+  // What the apps on this PC say about its owner (starter-presets/routes.js): asked by the first
+  // run, which only happens at the PC.
+  '/api/starter/facts',
+  // The dashboard in the browser at every sign-in (starter-presets/browser.js): the tab opens
+  // on the PC's screen, like /startup/auto-open.
+  '/api/starter/browser',
   // A pump's own pages, its hello and its colours (pump-screen/routes.js): the pump is on this PC.
   '/pump-face', '/pump-widget', '/pump/hello', '/pump/here', '/pump/colors',
   '/api/features/devclean/unlock',

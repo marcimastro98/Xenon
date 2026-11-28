@@ -48,7 +48,7 @@ function bgCodeProblem(code) {
 }
 
 const BG_FIELDS = ['code', 'name', 'assets', 'fps'];
-const BG_HINT = 'code is the body of a function (canvas, ctx, assets) that defines function draw(ctx, t, w, h, assets); max '
+const BG_HINT = 'code is the body of a function (canvas, ctx, assets) that defines function draw(ctx, t, w, h, assets), and optionally drawFront(ctx, t, w, h, assets) over the widgets; max '
   + CustomBg.CODE_MAX + ' characters.';
 
 function bgWhy(path) {

@@ -45,18 +45,18 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FF5A5F">
-<title>免费 FPS 帧数显示：1% low、0.1% low 和帧时间</title>
+<title>免费游戏帧数显示软件：FPS、1% low 和帧时间</title>
 <meta name="description" content="在游戏上方或第二块屏幕上显示 FPS、1% 和 0.1% 低帧以及帧时间曲线，还能查出游戏为什么卡顿。Windows 免费，Linux 需配合 MangoHud 使用。">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="/images/favicon.png">
-<meta property="og:title" content="免费 FPS 帧数显示：1% low、0.1% low 和帧时间">
+<meta property="og:title" content="免费游戏帧数显示软件：FPS、1% low 和帧时间">
 <meta property="og:description" content="在游戏上方或第二块屏幕上显示 FPS、1% 和 0.1% 低帧以及帧时间曲线，还能查出游戏为什么卡顿。Windows 免费，Linux 需配合 MangoHud 使用。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://xenon-app.com/zh/fps-overlay.html">
 <meta property="og:image" content="https://xenon-app.com/images/home/og-card.png">
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="免费 FPS 帧数显示：1% low、0.1% low 和帧时间">
+<meta name="twitter:title" content="免费游戏帧数显示软件：FPS、1% low 和帧时间">
 <meta name="twitter:description" content="在游戏上方或第二块屏幕上显示 FPS、1% 和 0.1% 低帧以及帧时间曲线，还能查出游戏为什么卡顿。Windows 免费，Linux 需配合 MangoHud 使用。">
 <link rel="canonical" href="https://xenon-app.com/zh/fps-overlay.html">
 <link rel="alternate" hreflang="en" href="https://xenon-app.com/fps-overlay.html">
@@ -113,13 +113,13 @@
     <div class="pg-w">
       <div class="pg-copy">
         <!-- xenon:crumbs --><nav class="xc" aria-label="面包屑导航"><ol><li><a href="/zh/" data-xl="home">首页</a></li><li><a href="/zh/fps-overlay.html" aria-current="page" data-xl="f.fps">FPS 叠加层</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/zh/"},{"@type":"ListItem","position":2,"name":"FPS 叠加层","item":"https://xenon-app.com/zh/fps-overlay.html"}]}</script><!-- /xenon:crumbs -->
-        <h1 id="pg-h" data-i18n="fo.h1">显示 1% 和 0.1% 低帧的 FPS 叠加层</h1>
+        <h1 id="pg-h" data-i18n="fo.h1">带 1% 和 0.1% 低帧的游戏帧数显示叠加层</h1>
         <p class="lede" data-i18n="fo.lede">Xenon 的游戏性能磁贴显示你正在玩的游戏的帧率、1% 和 0.1% 低帧、帧时间和最近帧的曲线，同时显示 CPU 和 GPU 负载以及 GPU 温度。它可以放在游戏上方、第二块屏幕上或你的手机上。免费，无需账户。</p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">下载 Windows 版</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">在浏览器中试用</a>
         </div>
-        <p class="updated" data-i18n="fo.updated">最后更新：2026年11月24日</p>
+        <p class="updated" data-i18n="fo.updated">最后更新：2026年11月28日</p>
       </div>
       <figure class="pg-pic fit"><img src="/images/home/overlay-hud.webp" width="470" height="503" fetchpriority="high" decoding="async" alt="游戏性能叠加层：FPS、1% 和 0.1% 低帧、帧时间、最近帧的图表，以及 CPU 和 GPU 负载" data-i18n-alt="fo.pic.alt"></figure>
     </div>
@@ -127,6 +127,7 @@
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">本页内容</p>
+      <a href="#setup" data-i18n="fo.jump.setup">在 Windows 上显示帧数</a>
       <a href="#lows" data-i18n="fo.jump.lows">1% 和 0.1% 低帧</a>
       <a href="#where" data-i18n="fo.jump.where">游戏上方</a>
       <a href="#stutter" data-i18n="fo.jump.stutter">为什么卡顿</a>
@@ -137,6 +138,14 @@
     </nav>
     <div class="wrap">
     <figure class="shot"><img src="/images/home/perf-hud.webp" width="1236" height="668" loading="lazy" decoding="async" alt="Xenon 的游戏性能磁贴：143 FPS，1% 低帧 112，0.1% 低帧 96，帧时间 7.1 ms，最近帧的曲线上有两个尖峰，CPU 48%，GPU 61%，GPU 60°C" data-i18n-alt="fo.img.alt"></figure>
+
+    <h2 id="setup" data-i18n="fo.h.setup">在 Windows 游戏中显示帧数</h2>
+    <ol>
+      <li data-i18n-html="fo.setup.1"><a href="/zh/download.html">下载 Windows 版 Xenon</a>并完成设置。</li>
+      <li data-i18n-html="fo.setup.2">打开“设置”→ <strong>性能</strong> → <strong>游戏模式</strong>，按<strong>安装 PresentMon</strong>。帧数由 PresentMon 统计；没有它，Xenon 仍能识别游戏，但不显示帧数。</li>
+      <li data-i18n-html="fo.setup.3">对 Bit 说<strong>“在游戏上显示我的 FPS”</strong>。或者按 <strong>Alt+Shift+X</strong> 打开 Xenon，进入<strong>屏幕</strong>，添加<strong>游戏性能</strong>小组件。</li>
+      <li data-i18n-html="fo.setup.4">启动游戏。数字每秒更新四次，按 <strong>Ctrl+Shift+F9</strong> 可以隐藏或显示游戏上方的小组件。</li>
+    </ol>
 
     <h2 id="lows" data-i18n="fo.h.lows">1% 和 0.1% 低帧说明了什么</h2>
     <p data-i18n-html="fo.lows.p1">平均帧率会掩盖那些体验很差的时刻。所以 Xenon 还会取最慢的 1% 帧，把它们的平均值换算成帧率，这就是<strong>1% 低帧</strong>。<strong>0.1% 低帧</strong>的算法相同，取的是每一千帧里最慢的那一帧。</p>

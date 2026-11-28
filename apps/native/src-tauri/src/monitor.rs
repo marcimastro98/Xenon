@@ -48,6 +48,8 @@ pub use reveal::{backend_port, note_startup, open_dashboard, reveal, show_now};
 use screens::PlacementCache;
 pub(crate) use screens::{app_monitors, app_primary, layer_monitor, monitors_with_primary};
 pub use screens::{allow_show_this_session, set_placement_cache};
+// Only the Windows show-desktop watch asks these.
+#[cfg(windows)]
 pub(crate) use target::{in_home_mode, owns_its_screen};
 pub use target::place_now;
 pub use watchdog::start_watchdog;

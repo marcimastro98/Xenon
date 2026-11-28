@@ -45,19 +45,19 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFA657">
-<title>PC sensor panel for a second screen: CPU, GPU temps, FPS</title>
-<meta name="description" content="Free PC sensor panel for a second screen or a Xeneon Edge: CPU and GPU temperature and load, RAM, fans, watts, ping, in-game FPS and history.">
+<title>Free sensor panel software: PC temps on a second screen</title>
+<meta name="description" content="Free sensor panel for a second monitor, a small case screen or a Xeneon Edge: CPU and GPU temps and load, RAM, fans and in-game FPS. No AIDA64 needed.">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="images/favicon.png">
-<meta property="og:title" content="PC sensor panel for a second screen: CPU, GPU temps, FPS">
-<meta property="og:description" content="Free PC sensor panel for a second screen or a Xeneon Edge: CPU and GPU temperature and load, RAM, fans, watts, ping, in-game FPS and history.">
+<meta property="og:title" content="Free sensor panel software: PC temps on a second screen">
+<meta property="og:description" content="Free sensor panel for a second monitor, a small case screen or a Xeneon Edge: CPU and GPU temps and load, RAM, fans and in-game FPS. No AIDA64 needed.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://xenon-app.com/sensor-panel.html">
 <meta property="og:image" content="https://xenon-app.com/images/home/og-card.png">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PC sensor panel for a second screen: CPU, GPU temps, FPS">
-<meta name="twitter:description" content="Free PC sensor panel for a second screen or a Xeneon Edge: CPU and GPU temperature and load, RAM, fans, watts, ping, in-game FPS and history.">
+<meta name="twitter:title" content="Free sensor panel software: PC temps on a second screen">
+<meta name="twitter:description" content="Free sensor panel for a second monitor, a small case screen or a Xeneon Edge: CPU and GPU temps and load, RAM, fans and in-game FPS. No AIDA64 needed.">
 <link rel="canonical" href="https://xenon-app.com/sensor-panel.html">
 <link rel="alternate" hreflang="en" href="https://xenon-app.com/sensor-panel.html">
 <link rel="alternate" hreflang="es" href="https://xenon-app.com/es/sensor-panel.html">
@@ -67,7 +67,7 @@
 <link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/sensor-panel.html">
 <link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/sensor-panel.html">
 <link rel="alternate" hreflang="x-default" href="https://xenon-app.com/sensor-panel.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need AIDA64 or HWiNFO?","acceptedAnswer":{"@type":"Answer","text":"No. Xenon reads the sensors itself: LibreHardwareMonitor, nvidia-smi and PresentMon on Windows, the kernel's own sensors on Linux, and the Xenon Helper on macOS."}},{"@type":"Question","name":"Why is the CPU temperature missing?","acceptedAnswer":{"@type":"Answer","text":"On Windows it usually means the sensor reader is not set up yet. Press Install sensors, or Enable sensors, in the Fans or Energy widget or in Settings, Performance, Hardware sensors, and accept the Windows prompt."}},{"@type":"Question","name":"Can I show the sensors on a Xeneon Edge?","acceptedAnswer":{"@type":"Answer","text":"Yes. The System tile shares the height between its cards so all of them fit on the Edge's 2560×720 screen. It also runs on any monitor, a tablet or a paired phone, which is in beta."}},{"@type":"Question","name":"Can I design my own sensor panel?","acceptedAnswer":{"@type":"Answer","text":"Yes, with the Widget SDK, which is in beta. Once you approve its access to the system readings, a widget can read load, temperatures, clocks, fan speeds, watts and FPS."}},{"@type":"Question","name":"Does it work on macOS and Linux?","acceptedAnswer":{"@type":"Answer","text":"Yes, both in beta. CPU and GPU temperature and GPU load work on both. Fan speeds, and in-game FPS through MangoHud, work on Linux but not on macOS. CPU and GPU watts are read on Windows only."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need AIDA64 or HWiNFO?","acceptedAnswer":{"@type":"Answer","text":"No. Xenon reads the sensors itself: LibreHardwareMonitor, nvidia-smi and PresentMon on Windows, the kernel's own sensors on Linux, and the Xenon Helper on macOS."}},{"@type":"Question","name":"Why is the CPU temperature missing?","acceptedAnswer":{"@type":"Answer","text":"On Windows it usually means the sensor reader is not set up yet. Press Install sensors, or Enable sensors, in the Fans or Energy widget or in Settings, Performance, Hardware sensors, and accept the Windows prompt."}},{"@type":"Question","name":"Can I show the sensors on a Xeneon Edge?","acceptedAnswer":{"@type":"Answer","text":"Yes. The System tile shares the height between its cards so all of them fit on the Edge's 2560×720 screen. It also runs on any monitor, a tablet or a paired phone, which is in beta."}},{"@type":"Question","name":"Can I design my own sensor panel?","acceptedAnswer":{"@type":"Answer","text":"Yes, with the Widget SDK, which is in beta. Once you approve its access to the system readings, a widget can read load, temperatures, clocks, fan speeds, watts and FPS."}},{"@type":"Question","name":"Does it work on macOS and Linux?","acceptedAnswer":{"@type":"Answer","text":"Yes, both in beta. CPU and GPU temperature and GPU load work on both. Fan speeds, and in-game FPS through MangoHud, work on Linux but not on macOS. CPU and GPU watts are read on Windows only."}},{"@type":"Question","name":"Is it a free alternative to the AIDA64 SensorPanel?","acceptedAnswer":{"@type":"Answer","text":"Yes, it does the same job for free: live PC readings on a second screen. You start from the System tile and the other widgets instead of drawing a panel from scratch, and you can build your own with the Widget SDK, in beta. Xenon does not open AIDA64 panel files."}},{"@type":"Question","name":"Does it work on a small 1920×480 case screen?","acceptedAnswer":{"@type":"Answer","text":"Yes, if the PC sees the screen as a monitor over HDMI or USB-C. At 1920×480 the System tile keeps all eight of its cards in view. A screen that works only through its maker's USB app is not a monitor, so Xenon cannot use it."}}]}</script>
 
 <style>
   /* Sub-headings and the two source tables. */
@@ -141,7 +141,7 @@
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Download for Windows</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">Try it in your browser</a>
         </div>
-        <p class="updated" data-i18n="sens.updated">Last updated: 27 September 2026</p>
+        <p class="updated" data-i18n="sens.updated">Last updated: 28 November 2026</p>
       </div>
       <figure class="pg-pic"><img src="/images/home/w-system.webp" width="1400" height="1048" fetchpriority="high" decoding="async" alt="The System tile: live graphs for CPU, GPU, RAM, disk, ping, latency and network" data-i18n-alt="sens.pic.alt"><figcaption data-i18n="sens.shot.cap">The System tile in the browser demo, showing sample readings.</figcaption></figure>
     </div>
@@ -155,6 +155,7 @@
       <a href="#widgets" data-i18n="sens.jump.widgets">Fans, Energy, Batteries, Disk</a>
       <a href="#history" data-i18n="sens.jump.history">History</a>
       <a href="#games" data-i18n="sens.jump.games">Games</a>
+      <a href="#small-screens" data-i18n="sens.jump.small">Small screens</a>
       <a href="#faq" data-i18n="sens.jump.faq">Questions</a>
     </nav>
     <div class="wrap">
@@ -305,12 +306,19 @@
     <p data-i18n="sens.games.p4">Restore puts back the previous power plan, the priority, the moved apps and the closed apps, even after a restart. The power plan and the priority boost are Windows features.</p>
     <p data-i18n="sens.games.p5">The Pause heavy tiles while gaming option, on by default, also stops the Browser, Second screen and Cameras tiles streaming while a game runs or an optimization is active.</p>
 
+    <h2 id="small-screens" data-i18n="sens.h.small">Small screens and case screens</h2>
+    <p data-i18n-html="sens.small.p1">A small bar screen, such as an 8.8-inch 1920×480 panel in the case or on the desk, works when the PC sees it as a monitor over HDMI or USB-C. Pick it at first launch, or later in <strong>Xenon → Screens</strong>, and the dashboard fills it.</p>
+    <p data-i18n="sens.small.p2">At 1920×480 the System tile keeps all eight of its cards in view. At 1280×400 it still works, but the graphs get short.</p>
+    <p data-i18n="sens.small.p3">A case screen with no video input, one that works only through its maker's USB app, does not show up as a monitor, so Xenon cannot use it.</p>
+
     <h2 id="faq" data-i18n="sens.h.faq">Questions</h2>
     <details><summary data-i18n="sens.faq.aida.q">Do I need AIDA64 or HWiNFO?</summary><div class="body"><p data-i18n="sens.faq.aida.a">No. Xenon reads the sensors itself: through LibreHardwareMonitor, nvidia-smi and PresentMon on Windows, the kernel's own sensors on Linux, and the Xenon Helper on macOS. On Windows, Xenon installs LibreHardwareMonitor and PresentMon for you, one click each.</p></div></details>
     <details><summary data-i18n="sens.faq.temp.q">Why is the CPU temperature missing?</summary><div class="body"><p data-i18n-html="sens.faq.temp.a">On Windows this usually means the sensor reader is not set up yet. Press <strong>Install sensors</strong>, or <strong>Enable sensors</strong>, in the Fans or Energy widget or in Settings → Performance → Hardware sensors, and accept the Windows prompt. If the readings are still empty afterwards, restart the PC.</p></div></details>
     <details><summary data-i18n="sens.faq.edge.q">Can I show the sensors on a Xeneon Edge?</summary><div class="body"><p data-i18n-html="sens.faq.edge.a">Yes. The System tile shares the height between its cards so all of them fit on the Edge's 2560×720 screen. The same dashboard also runs on any monitor, a tablet, or <a href="/phone.html">a phone paired over your Wi-Fi</a>, which is in beta.</p></div></details>
     <details><summary data-i18n="sens.faq.own.q">Can I design my own sensor panel?</summary><div class="body"><p data-i18n-html="sens.faq.own.a">Yes, with the Widget SDK, which is in beta. Once you approve its access to the system readings, a widget can read load, temperatures, clocks, fan speeds, watts and FPS, including values the System tile does not show. The <a href="/create/">Create page</a> is where to start.</p></div></details>
     <details><summary data-i18n="sens.faq.os.q">Does it work on macOS and Linux?</summary><div class="body"><p data-i18n="sens.faq.os.a">Yes, both in beta. CPU and GPU temperature and GPU load work on both. Fan speeds, and in-game FPS through MangoHud, work on Linux but not on macOS. CPU and GPU watts are read on Windows only.</p></div></details>
+    <details><summary data-i18n="sens.faq.alt.q">Is it a free alternative to the AIDA64 SensorPanel?</summary><div class="body"><p data-i18n-html="sens.faq.alt.a">Yes, it does the same job for free: live PC readings on a second screen. You start from the System tile and the other widgets instead of drawing a panel from scratch, and you can build your own with the <a href="/create/">Widget SDK</a>, in beta. Xenon does not open AIDA64 panel files.</p></div></details>
+    <details><summary data-i18n="sens.faq.small.q">Does it work on a small 1920×480 case screen?</summary><div class="body"><p data-i18n="sens.faq.small.a">Yes, if the PC sees the screen as a monitor over HDMI or USB-C. At 1920×480 the System tile keeps all eight of its cards in view. A screen that works only through its maker's USB app is not a monitor, so Xenon cannot use it.</p></div></details>
 
     <div class="card accent">
       <h3 data-i18n="sens.cta.h">Download Xenon</h3>

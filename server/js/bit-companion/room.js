@@ -1,7 +1,8 @@
 'use strict';
 // The room of the person's own Bit, all in bit-companion/: a stage (room-scenery.js) with the Bit big in the
 // middle, its items on a rail (wardrobe.js) and under the Bit one step: keep what it tries on (wardrobe-keep.js),
-// else make its card or video; the egg has one button. Sharing and settings open in a drawer (room-panels.js).
+// else make its card or video; the egg has one button, which opens the stage of its birth (birth.js): a Bit is
+// never born in here. Sharing and settings open in a drawer (room-panels.js).
 // It fills the Bit's sheet (sheet.js) and the Store's "Your Bit" view; the server keeps it all (server/bit/)
 // and every answer goes through BitApp.heard, so every place on the page follows.
 (() => {
@@ -60,7 +61,7 @@
     const store = opts.mode === 'store';
     const stop = new AbortController();
     const { signal } = stop;
-    const room = { on: false, kind: null, player: null, hatching: false, revealing: false, timer: 0, panel: null, colours: '', opener: null };
+    const room = { on: false, kind: null, player: null, panel: null, colours: '', opener: null };
     const root = makeEl('div', store ? 'broom is-store' : 'broom');
     const inner = makeEl('div', 'broom-in');
     const stage = makeEl('div', 'broom-stage');
@@ -156,7 +157,7 @@
     // Under the Bit, one step: keep what it tries on, else its card or video; the egg hatches. News of the
     // Bit that changes none of it leaves the step alone, so an open buy stays open.
     function dockFill(bit, force) {
-      const key = bit && !room.revealing ? JSON.stringify([bit.hatched, bit.founder, bit.owned, window.BitWardrobe?.tried()]) : null;
+      const key = bit ? JSON.stringify([bit.hatched, bit.founder, bit.owned, window.BitWardrobe?.tried()]) : null;
       if (!force && key && key === room.dockKey) return;
       room.dockKey = key;
       if (!key) { dock.replaceChildren(); return; }
@@ -220,7 +221,7 @@
     }
 
     function fill(bit) {
-      if (!bit || room.revealing || room.hatching || signal.aborted) return; // a hatch heard early waits for its reveal
+      if (!bit || signal.aborted) return;
       root.classList.toggle('is-egg', !bit.hatched);
       paintStage(bit);
       standBit(bit);
@@ -231,36 +232,14 @@
       if (panel) openPanel(panel);
     }
 
-    async function hatch() {
-      if (room.hatching) return;
-      room.hatching = true;
-      const go = dock.querySelector('[data-hatch]');
-      if (go) go.disabled = true;
-      const out = await post('/api/bit/hatch', {});
-      if (signal.aborted) return;
-      room.hatching = false;
-      if (!out.ok) {
-        if (go) go.disabled = false;
-        hands.note(say(out.error === 'waiting' ? 'mybit_hatch_wait' : 'mybit_hatch_failed'));
-        return;
-      }
-      // The egg breaks first; then the room takes its colours and its items come out.
-      room.revealing = true;
-      told(out);
-      closePanel();
-      dock.replaceChildren();
-      room.kind = null;
-      standBit(out.bit);
-      const clip = window.Xenon?.bit?.clip('hatch');
-      if (room.player && clip) room.player.play('hatch');
-      const ms = clip ? clip.frames.reduce((sum, f) => sum + f.ms, 0) : 0;
-      room.timer = setTimeout(() => { room.revealing = false; fill(bitNow() || out.bit); }, ms);
+    // Its birth has a stage of its own over the whole screen; the sheet closes under it.
+    function hatch() {
+      if (window.BitBirth?.open()) opts.close?.();
     }
 
     function destroy() {
       if (signal.aborted) return;
       live.delete(api);
-      clearTimeout(room.timer);
       stop.abort();
       root.remove();
       for (const part of [window.BitWardrobe, window.BitCard, window.BitRecap, window.BitClip]) part?.reset();

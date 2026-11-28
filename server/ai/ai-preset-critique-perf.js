@@ -127,15 +127,17 @@ function toFindings(hits, where) {
   });
 }
 
-// The shapes found in one file: 'bg' reads draw(), 'raf' the rAF callbacks.
+// The shapes found in one file: 'bg' reads draw() and drawFront() (the layer over
+// the widgets, painted every frame too), 'raf' the rAF callbacks.
 // Exported for the hub's drift test, which runs the same code through both.
 function frameHits(text, mode) {
   const hits = new Map();
-  for (const span of mode === 'bg' ? namedBodies(text, 'draw') : rafBodies(text)) scanBody(text, span, hits);
+  const spans = mode === 'bg' ? [...namedBodies(text, 'draw'), ...namedBodies(text, 'drawFront')] : rafBodies(text);
+  for (const span of spans) scanBody(text, span, hits);
   return hits;
 }
 
-// A background's code (draw() is its per-frame body).
+// A background's code (draw() and drawFront() are its per-frame bodies).
 function critiqueBgFrame(code, where) {
   return toFindings(frameHits(String(code || ''), 'bg'), where);
 }

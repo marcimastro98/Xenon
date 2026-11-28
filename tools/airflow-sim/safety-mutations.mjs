@@ -4,13 +4,16 @@
 // must be caught.
 const file = 'server/airflow/safety.js';
 const m = (name, from, to) => ({ name, file, from, to });
+const lm = (name, from, to) => ({ name, file: 'server/airflow/limits.js', from, to });
 
 export default {
   tests: ['server/test/airflow-safety.test.mjs'],
   mutations: [
     m('overheat: needs more than full', 'if (r.value >= limit) hot = true;', 'if (r.value > limit + 1) hot = true;'),
     m('overheat: trusts a broken reading', 'if (limit == null || bad.has(name)) continue;', 'if (limit == null) continue;'),
-    m('overheat: resumes without cooling', 'if (r.value > limit - L.RESUME_BELOW) allCool = false;', 'if (r.value > limit) allCool = false;'),
+    m('overheat: resumes without cooling', 'else if (r.value > L.resumeAt(name, cpuName)) allCool = false;', 'else if (r.value > limit) allCool = false;'),
+    lm('overheat: a liquid held to the resume point of a die', "full - (component === 'liquid' ? COMPONENTS.liquid.margin : RESUME_BELOW)", 'full - RESUME_BELOW'),
+    lm('overheat: a die resumes at its liquid-like margin', "full - (component === 'liquid' ? COMPONENTS.liquid.margin : RESUME_BELOW)", 'full - COMPONENTS.liquid.margin'),
     m('overheat: resumes at once', 'if (now - coolSince >= L.RESUME_AFTER_MS)', 'if (now - coolSince >= 0)'),
     m('overheat: a warm spell keeps the old count', 'if (!allCool) { coolSince = 0; return true; }', 'if (!allCool) return true;'),
     m('overheat: below the silent brain', 'if (hot) { out[ch.id] = writeVerdict(ch, 100, now); continue; }', 'if (hot && !silent) { out[ch.id] = writeVerdict(ch, 100, now); continue; }'),

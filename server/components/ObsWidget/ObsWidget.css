@@ -10,7 +10,41 @@
   padding: 16px 18px; display: flex; flex-direction: column; gap: 11px;
   border-radius: inherit; overflow: hidden;
 }
-.obs-wrap.obs-disconnected { opacity: 0.92; }
+.obs-setup { display: none; }
+/* OBS did not answer: the card with what to do takes the cards' place and grows with the
+   tile (cqh), so a tall tile is never a small note in an empty frame. */
+.obs-wrap.obs-disconnected { container: obsw / size; }
+.obs-wrap.obs-disconnected .obs-cards { display: none; }
+.obs-wrap.obs-disconnected .obs-setup {
+  flex: 1 1 0; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(8px, 3.2cqh, 30px); text-align: center;
+}
+.obs-setup-ico {
+  display: grid; place-items: center; width: clamp(48px, 15cqh, 128px); aspect-ratio: 1;
+  border-radius: 28%; color: rgb(var(--accent-rgb)); background: rgba(var(--accent-rgb), 0.14);
+}
+.obs-setup-ico svg { width: 52%; height: 52%; }
+.obs-setup-title { font-size: clamp(17px, 3.4cqh, 30px); font-weight: 800; color: var(--text, #e7e9ee); }
+.obs-setup-line { max-width: 32em; margin-top: -0.4em; font-size: clamp(12px, 1.9cqh, 16px); color: var(--text-dim, #8b91a1); }
+.obs-setup-steps {
+  display: grid; gap: clamp(6px, 1.2cqh, 12px); width: min(100%, 30em);
+  margin: 0; padding: 0; list-style: none; counter-reset: step; text-align: start;
+}
+.obs-setup-steps li {
+  counter-increment: step; display: flex; align-items: center; gap: 12px;
+  padding: clamp(8px, 1.6cqh, 14px) 14px; border-radius: 12px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+  font-size: clamp(12px, 1.8cqh, 15px); font-weight: 600; color: var(--text, #e7e9ee);
+}
+.obs-setup-steps li::before {
+  content: counter(step); flex: 0 0 auto; display: grid; place-items: center; width: 26px; height: 26px;
+  border-radius: 50%; font-weight: 800; background: rgba(var(--accent-rgb), 0.18);
+}
+.obs-setup-go { min-height: 44px; padding: 0 22px; font-size: 13px; }
+/* Short tiles keep the key: the steps go first, then the line and the mark. */
+@container obsw (max-height: 460px) { .obs-setup-steps { display: none; } }
+@container obsw (max-height: 260px) { :is(.obs-setup-line, .obs-setup-ico) { display: none; } }
 
 /* Header */
 .obs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; }

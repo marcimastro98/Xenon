@@ -1,7 +1,7 @@
 {
   "zh": {
-    "meta.title": "副屏电脑传感器面板：CPU、GPU 温度和帧率",
-    "meta.desc": "免费的电脑传感器面板，适用于副屏或 Xeneon Edge：CPU 和 GPU 温度与负载、内存、风扇、功耗、ping、游戏内帧率以及历史记录。",
+    "meta.title": "免费副屏软件：在副屏或机箱小屏上显示电脑温度和帧率",
+    "meta.desc": "无需 AIDA64 的免费传感器面板，适用于副屏、机箱小屏或 Xeneon Edge：显示 CPU 和 GPU 温度与负载、内存、风扇和游戏内帧率。",
     "ld.q1": "我需要 AIDA64 或 HWiNFO 吗？",
     "ld.a1": "不需要。Xenon 自己读取传感器：在 Windows 上通过 LibreHardwareMonitor、nvidia-smi 和 PresentMon，在 Linux 上通过内核自带的传感器，在 macOS 上通过 Xenon Helper。",
     "ld.q2": "为什么没有 CPU 温度？",
@@ -14,7 +14,7 @@
     "ld.a5": "能，两者都是测试版。CPU 和 GPU 温度以及 GPU 负载在两个系统上都可用。风扇转速，以及通过 MangoHud 获取的游戏内帧率，在 Linux 上可用，在 macOS 上不可用。CPU 和 GPU 功耗只在 Windows 上读取。",
     "sens.h1": "副屏上的电脑传感器面板",
     "sens.lede": "Xenon 是任何屏幕都能用的免费电脑小组件。它的“系统”磁贴用实时图表显示 CPU、GPU、内存、磁盘和网络读数，还有游戏内的真实帧率。本页列出每张卡片显示什么、这些读数在 Windows、Linux 和 macOS 上从哪里来，以及哪些需要额外安装。",
-    "sens.updated": "最后更新：2026年9月27日",
+    "sens.updated": "最后更新：2026年11月28日",
     "sens.jump.system": "“系统”磁贴",
     "sens.jump.windows": "Windows 上的温度",
     "sens.jump.linuxmac": "Linux 和 macOS",
@@ -130,6 +130,19 @@
     "sens.faq.os.a": "能，两者都是测试版。CPU 和 GPU 温度以及 GPU 负载在两个系统上都可用。风扇转速，以及通过 MangoHud 获取的游戏内帧率，在 Linux 上可用，在 macOS 上不可用。CPU 和 GPU 功耗只在 Windows 上读取。",
     "sens.cta.h": "下载 Xenon",
     "sens.cta.p": "免费，无需账号。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">下载 Windows 版 Xenon</a>，或者在<a href=\"/download.html\">下载页面</a>选择你的系统。想先看看，可以<a href=\"/demo/\">在浏览器中试用演示</a>。",
-    "sens.pic.alt": "系统磁贴：CPU、GPU、内存、磁盘、ping、延迟和网络的实时图表"
+    "sens.pic.alt": "系统磁贴：CPU、GPU、内存、磁盘、ping、延迟和网络的实时图表",
+    "sens.jump.small": "小屏幕",
+    "sens.h.small": "小屏幕和机箱副屏",
+    "sens.small.p1": "放在机箱里或桌上的小长条屏，比如 8.8 英寸 1920×480 的副屏，只要电脑通过 HDMI 或 USB-C 把它识别为显示器就能用。首次启动时，或之后在 <strong>Xenon → 屏幕</strong> 中选中它，仪表盘就会铺满这块屏幕。",
+    "sens.small.p2": "在 1920×480 下，“系统”磁贴的八张卡片都能完整显示。1280×400 也能用，但图表会变矮。",
+    "sens.small.p3": "没有视频输入、只能通过厂商 USB 软件驱动的机箱屏不会被识别为显示器，所以 Xenon 无法使用。",
+    "sens.faq.alt.q": "它能免费替代 AIDA64 的 SensorPanel 吗？",
+    "sens.faq.alt.a": "可以，它免费做同样的事：在副屏上显示电脑的实时读数。你从“系统”磁贴和其他小组件开始，不用从零画面板，也可以用测试版的<a href=\"/create/\">小组件 SDK</a> 自己做一个。Xenon 不能打开 AIDA64 的面板文件。",
+    "sens.faq.small.q": "能用在 1920×480 的机箱小屏上吗？",
+    "sens.faq.small.a": "可以，只要电脑通过 HDMI 或 USB-C 把它识别为显示器。在 1920×480 下，“系统”磁贴的八张卡片都能完整显示。只能通过厂商 USB 软件驱动的屏幕不是显示器，Xenon 无法使用。",
+    "ld.q6": "它能免费替代 AIDA64 的 SensorPanel 吗？",
+    "ld.a6": "可以，它免费做同样的事：在副屏上显示电脑的实时读数。你从“系统”磁贴和其他小组件开始，不用从零画面板，也可以用测试版的小组件 SDK 自己做一个。Xenon 不能打开 AIDA64 的面板文件。",
+    "ld.q7": "能用在 1920×480 的机箱小屏上吗？",
+    "ld.a7": "可以，只要电脑通过 HDMI 或 USB-C 把它识别为显示器。在 1920×480 下，“系统”磁贴的八张卡片都能完整显示。只能通过厂商 USB 软件驱动的屏幕不是显示器，Xenon 无法使用。"
   }
 }

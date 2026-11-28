@@ -4,22 +4,18 @@
 // This page keeps the brain: desk-frames.js turns the clips (and its ways of going and coming) into
 // cells, sent a whole clip at a time as `xenon-app:bit-desk?d=<json>`; the shell plays the frames on
 // its own timer and moves the window only while Bit walks. It comes in a beam of light, crumbles away
-// when turned off, and with desk 'all' it crumbles now and then and comes together on the next screen.
-// It shows idle (asleep: sleep), a fidget now and then at the director's pace, every move the
-// dashboard's own Bits play (moments.js), a poke when tapped, and every few minutes a short walk
-// along the bar and back (not with roam 'stay' or reduced motion). Dropped somewhere it lives there:
+// when turned off, and with desk 'all' it goes now and then and comes together on the next screen, the
+// person's way (prefs.warp). It shows idle (asleep: sleep), a fidget now and then at the director's pace,
+// every move the dashboard's own Bits play (moments.js), a poke when tapped, and its strolls along the
+// bar (desk-stroll.js; not with reduced motion). Dropped somewhere it lives there:
 // along the bar, or still where it was left away from it, on that screen (desk-spot.js). Sent again
 // every 20 s while it is out, so the shell's own timeout (60 s) only fires when this page is gone.
 // Loaded by companion.js only in the shell that can draw it (caps().bitDesk), on the main window.
 (() => {
   const KEEPALIVE_MS = 20000;
   const SEND_DELAY_MS = 50;
-  const STROLL_EVERY_MS = [120000, 300000];
-  const PAUSE_MS = [5000, 14000]; // it sits this long at the far end
-  const REACH = [0.04, 0.12]; // how far it walks, in lengths of the bar
-  const SPEED_PX_S = 26; // as stroll.js
-  const RIDE_SPEED = 2.2; // on a ride (a worn item of place 'ride') it glides this much faster, as stroll.js
-  const WALK_GUARD_MS = 90000; // no word from the shell by then: it counts as arrived
+  const SPEED_PX_S = 26;
+  const RIDE_SPEED = 2.2; // on a ride (a worn item of place 'ride') it glides this much faster
   const ONCE_MARGIN_MS = 1000;
   const QUIET_RETRY_MS = 30000; // a pace with no fidgets is asked again after this
   const TRAVEL_EVERY_MS = [600000, 1800000]; // with desk 'all': a hop to the next screen
@@ -33,13 +29,9 @@
   let timer = 0;
   let keepalive = 0;
   let fidgetTimer = 0;
-  let strollTimer = 0;
-  let walkTimer = 0;
   let travelTimer = 0;
   let seq = 0; // walks and clips played once share one counter: a new number plays it
   let once = null; // { id, seq, until }: a clip, or { kind, seq, until, cells } a way of going or coming
-  let walk = null; // { seq, to, out }
-  let sitting = false;
   const recent = [];
 
   const caps = () => window.__XENON_NATIVE_CAPS__ || {};
@@ -64,13 +56,14 @@
   }
   const here = () => (prefs().desk === 'all' ? travelling() : spots().own());
   const spot = () => spots().place(here(), frames().COLS, spots().cell());
+  const ways = () => engine().bitCellsWarp?.way(prefs().warp) || ['crumble', 'assemble']; // out, then in
   const still = () => spot().y !== null; // left away from the bar: it stays put
   const wanted = () => supported() && !!state()?.hatched && prefs().desk !== 'off' && !!app()?.personal() && !window.BitBirth?.showing(); // born on its stage first (birth.js)
 
   const playing = () => (once && Date.now() < once.until ? once : null);
   const lookNow = () => window.BitDeskTry?.look() || app()?.personal(); // desk-try.js: ten minutes in something tried on
   const riding = () => (lookNow()?.worn || []).some((w) => w.slot === 'ride');
-  const loopId = () => (walk ? 'walk' : sitting ? 'sit' : pace() === 'asleep' ? 'sleep' : window.BitMoments?.rest?.() || 'idle');
+  const loopId = () => (stroller.walk() ? 'walk' : stroller.sitting() ? 'sit' : pace() === 'asleep' ? 'sleep' : window.BitMoments?.rest?.() || 'idle');
 
   /** What the shell is asked to show now. */
   function message() {
@@ -80,9 +73,10 @@
     const f = look && frames()?.picture({ look, loopId: loopId(), once: shown, gone, reduced: reduced(), sign: window.BitSigns?.kind() });
     if (!f) return { on: false };
     const at = spot();
-    const msg = { on: true, monitor: here(), cell: spots().cell(), body: frames().BODY, pal: f.pal, loop: f.loop, home: at.x };
+    const msg = { on: true, monitor: here(), cell: spots().cell(), body: frames().BODY, pal: f.pal, loop: f.loop, home: stroller.away() ?? at.x };
     if (at.y !== null) msg.rise = at.y;
     if (f.once) msg.once = { seq: shown.seq, frames: f.once };
+    const walk = stroller.walk();
     if (walk) msg.walk = { seq: walk.seq, to: walk.to, pxs: Math.round(SPEED_PX_S * (riding() ? RIDE_SPEED : 1)) };
     return msg;
   }
@@ -110,6 +104,8 @@
     out = msg.on;
     if (out && !keepalive) keepalive = setInterval(() => send(true), KEEPALIVE_MS);
     if (!out) { clearInterval(keepalive); keepalive = 0; }
+    if (out && !was) stroller.arm();
+    if (was && !out) stroller.settle(); // gone off: back at its own place next time, no stroll half done or coming
     if (out || was) signal(json);
   }
 
@@ -123,9 +119,9 @@
     return n ? { kind, seq: ++seq, until: Date.now() + n.n * n.ms } : null;
   }
 
-  /** It crumbles away, then `then` runs (another screen, or off); with reduced motion it just goes. */
-  function leave(then) {
-    const w = reduced() ? null : warp('crumble');
+  /** It goes (crumbles away unless told another way), then `then` runs; with reduced motion it just goes. */
+  function leave(then, kind = 'crumble') {
+    const w = reduced() ? null : warp(kind);
     once = w;
     gone = true;
     leaving = setTimeout(() => {
@@ -140,20 +136,28 @@
     travelTimer = setTimeout(travel, between(TRAVEL_EVERY_MS));
   }
 
-  /** One Bit for every screen: its bits fly off here and come together on the next one (the shell
-   *  moves the window when the screen in the message changes). False when it can't: fewer than two
-   *  screens to go to (desk-screens.js), not desk 'all', or busy walking or going. */
+  /** One Bit for every screen: it goes here and comes together on the next one (the shell moves the
+   *  window when the screen in the message changes). False when it can't: fewer than two screens to
+   *  go to (desk-screens.js), not desk 'all', or busy walking or going. */
   function hop() {
     const next = prefs().desk === 'all' ? screens()?.next(monitor) : '';
-    if (!next || !out || walk || sitting || leaving || spots().busy()) return false;
-    leave(() => {
+    if (!next || !out || stroller.busy() || leaving || spots().busy()) return false;
+    teleport(() => {
       monitor = next;
       spots().leave();
-      once = reduced() ? null : warp('assemble');
       armTravel();
-      schedule();
     });
     return true;
+  }
+
+  /** It goes the person's way (prefs.warp); `moved()` puts it somewhere else, and it comes back together
+   *  there (or, when moved() returns false, it just stops being gone). */
+  function teleport(moved) {
+    const [goOut, comeIn] = ways();
+    leave(() => {
+      if (moved() !== false && !reduced()) once = warp(comeIn);
+      schedule();
+    }, goOut);
   }
 
   function travel() {
@@ -163,7 +167,7 @@
 
   /** A clip once on the desktop, then its loop again. False when it can't (off, walking, too long). */
   function play(id) {
-    if (!out || walk || leaving || !frames()?.cellsOf(id, lookNow())) return false;
+    if (!out || stroller.walk() || leaving || !frames()?.cellsOf(id, lookNow())) return false;
     const ms = engine().bit.duration(id);
     once = { id, seq: ++seq, until: Date.now() + ms + ONCE_MARGIN_MS };
     recent.push(id);
@@ -186,42 +190,17 @@
     }, gap || QUIET_RETRY_MS);
   }
 
-  function armStroll() {
-    clearTimeout(strollTimer);
-    strollTimer = setTimeout(stroll, between(STROLL_EVERY_MS));
-  }
-
-  function setWalk(to, isOut) {
-    walk = { seq: ++seq, to: clamp01(to), out: isOut };
-    clearTimeout(walkTimer);
-    walkTimer = setTimeout(arrived, WALK_GUARD_MS);
-    schedule();
-  }
-
-  // A short way along the bar from its place, at the live or slow pace only.
-  function stroll() {
-    const calm = pace() === 'live' || pace() === 'slow';
-    const busy = (window.BitMoments?.rest?.() || 'idle') !== 'idle'; // at its desk: coding or gaming
-    if (!out || walk || sitting || busy || still() || spots().busy() || reduced() || prefs().roam === 'stay' || !calm) return armStroll();
-    const from = spot().x;
-    const d = between(REACH);
-    setWalk(from + d <= 1 && (from - d < 0 || Math.random() < 0.5) ? from + d : from - d, true);
-  }
-
-  /** The shell's word: the walk reached its end. Out there it sits a while, then walks back. */
-  function arrived() {
-    clearTimeout(walkTimer);
-    if (!walk) return;
-    const wasOut = walk.out;
-    walk = null;
-    if (wasOut) {
-      sitting = true;
-      strollTimer = setTimeout(() => { sitting = false; setWalk(spot().x, false); }, between(PAUSE_MS));
-    } else {
-      armStroll();
-    }
-    schedule();
-  }
+  // Its strolls (desk-stroll.js): it may start one when out and idle, on the bar, at a calm pace.
+  const stroller = window.BitDeskStroll.create({
+    free: () => out && !leaving && !still() && !spots().busy() && !reduced() && (pace() === 'live' || pace() === 'slow')
+      && (window.BitMoments?.rest?.() || 'idle') === 'idle', // not at its desk, coding or gaming
+    roam: () => prefs().roam,
+    from: () => spot().x,
+    canJump: () => !!engine().bitCellsWarp,
+    seq: () => ++seq,
+    changed: schedule,
+    teleport,
+  });
 
   /** Tapped: a poke, and what the person chose for a tap (prefs.tap) alone in the Xenon menu's window, where
    *  they are; with no window to show it (the server says 'closed'), on the dashboard. The pocket opens in a
@@ -251,10 +230,8 @@
   async function drop(x, y, mx, my) {
     const along = Number(x);
     if (!Number.isFinite(along)) return;
-    clearTimeout(walkTimer);
-    walk = null;
-    sitting = false;
-    armStroll();
+    stroller.settle();
+    stroller.arm();
     const high = Number(y);
     const went = spots().drop(here(), { x: third(along), y: Number.isFinite(high) && high >= 0 ? third(high) : null, mx: Number(mx), my: Number(my) }, prefs().desk === 'all');
     if (went && prefs().desk === 'all') monitor = went.screen;
@@ -274,7 +251,6 @@
     addEventListener('xenon-bit-birth', schedule); // the stage of its birth opened or closed (birth.js)
     schedule();
     armFidget();
-    armStroll();
     armTravel();
   }
 
@@ -287,7 +263,7 @@
     tapped,
     dropped: drop,
     resize,
-    arrived,
+    arrived: () => stroller.arrived(),
     hop,
     screens: () => screens()?.list() || [],
   });

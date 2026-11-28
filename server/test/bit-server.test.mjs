@@ -229,17 +229,19 @@ test('prefs: only known keys and values, and every change is told to all surface
   assert.equal((await h.call('POST /api/bit/prefs', { sounds: 'yes' })).error, 'bad_value');
   assert.equal((await h.call('POST /api/bit/prefs', { card: 'gold' })).error, 'bad_value');
   assert.equal((await h.call('POST /api/bit/prefs', { card: 'stage' })).bit.prefs.card, 'stage');
-  // Where it was dragged: fractions of the screen, rounded; out of the screen is refused, null is its corner.
-  assert.deepEqual((await h.call('POST /api/bit/prefs', { spot: { x: 0.25, y: 0.1234 }, roam: 'stay' })).bit.prefs.spot, { x: 0.25, y: 0.123 });
-  assert.equal((await h.call('POST /api/bit/prefs', { spot: { x: 2, y: 0 } })).error, 'bad_value');
-  assert.equal((await h.call('POST /api/bit/prefs', { spot: 'left' })).error, 'bad_value');
+  // The dashboard's corner is gone: a corner or both from an older surface or Deck key is the bar, and the
+  // spot it was dragged to there is not kept.
+  assert.equal((await h.call('POST /api/bit/prefs', { place: 'corner' })).bit.prefs.place, 'topbar');
+  assert.equal((await h.call('POST /api/bit/prefs', { place: 'off' })).bit.prefs.place, 'off');
+  assert.equal((await h.call('POST /api/bit/prefs', { place: 'both' })).bit.prefs.place, 'topbar');
+  assert.equal(Object.hasOwn((await h.call('POST /api/bit/prefs', { spot: { x: 0.25, y: 0.1 }, roam: 'stay' })).bit.prefs, 'spot'), false);
   assert.equal((await h.call('POST /api/bit/prefs', { roam: 'fly' })).error, 'bad_value');
   assert.equal((await h.call('POST /api/bit/prefs', { warp: 'beam' })).bit.prefs.warp, 'beam');
   assert.equal((await h.call('POST /api/bit/prefs', { warp: 'explode' })).error, 'bad_value');
-  assert.equal((await h.call('POST /api/bit/prefs', { spot: null, roam: 'walk' })).bit.prefs.spot, null);
+  assert.equal((await h.call('POST /api/bit/prefs', { roam: 'walk' })).bit.prefs.roam, 'walk');
   // On the desktop: the main screen, every screen in turn or off, and where along the bar it was dragged (null: its usual place).
   assert.equal((await h.call('POST /api/bit/prefs', { deskX: 0.4213 })).bit.prefs.deskX, 0.421);
-  assert.equal((await h.call('POST /api/bit/prefs', { desk: 'all' })).bit.prefs.desk, 'all');
+  assert.equal((await h.call('POST /api/bit/prefs', { desk: 'main' })).bit.prefs.desk, 'main', 'a new Bit travels; one screen is a choice');
   assert.equal((await h.call('POST /api/bit/prefs', { desk: 'off' })).bit.prefs.desk, 'off');
   assert.equal((await h.call('POST /api/bit/prefs', { desk: 'everywhere' })).error, 'bad_value');
   assert.equal((await h.call('POST /api/bit/prefs', { deskX: 1.5 })).error, 'bad_value');
@@ -257,7 +259,7 @@ test('prefs: only known keys and values, and every change is told to all surface
   assert.equal((await h.call('POST /api/bit/prefs', { setup: 'done' })).error, 'bad_value');
   assert.equal((await h.call('POST /api/bit/prefs', { setup: true })).bit.prefs.setup, true);
   await h.call('POST /api/bit/prefs', { classic: true });
-  assert.equal(h.told().length, 12, 'no change, nothing told');
+  assert.equal(h.told().length, 14, 'no change, nothing told');
 });
 
 test("prefs: what a tap opens, and the pocket's own keys (known ones, once each, at most eight)", async (t) => {
@@ -277,9 +279,9 @@ test("prefs: what a tap opens, and the pocket's own keys (known ones, once each,
 test('the Vitals Bit becomes the companion where it lived', async (t) => {
   const h = harness(t, { settings: { vitals: { pet: { enabled: true, position: 'topbar', sounds: true } } } });
   const r = await h.call('GET /api/bit');
-  assert.deepEqual(r.bit.prefs, { place: 'topbar', reactions: 'normal', sounds: true, classic: false, pose: '', card: 'plain', roam: 'mix', warp: 'any', spot: null, desk: 'main', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'medium', tap: 'pocket', keys: [], setup: false });
+  assert.deepEqual(r.bit.prefs, { place: 'topbar', reactions: 'normal', sounds: true, classic: false, pose: '', card: 'plain', roam: 'mix', warp: 'any', desk: 'all', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'medium', tap: 'pocket', keys: [], setup: false, met: false });
   const { prefsFromVitals } = require('../bit/handlers.js');
-  assert.equal(prefsFromVitals({ vitals: { pet: { enabled: false, position: 'topbar' } } }).place, 'corner');
+  assert.equal(prefsFromVitals({ vitals: { pet: { enabled: false, position: 'topbar' } } }).place, 'topbar', 'no Vitals Bit: by the clock all the same');
 });
 
 test('founder: a fresh start or a birth seen days ago is not one; an old install is', async (t) => {

@@ -688,6 +688,29 @@
   ctx.drawImage(img, (w - img.width * s) / <span class="tok-k">2</span>, (h - img.height * s) / <span class="tok-k">2</span>, img.width * s, img.height * s);
 }</code></pre>
       </div>
+      <h3 id="backgrounds-front" data-search-title="Rain, snow or bats in front of the widgets: drawFront()">In front of the widgets</h3>
+      <p>From Xenon 5.3 a background can also paint over the tiles: rain running down in front of them, snow, falling leaves, bats crossing the screen. Add a second function, <em>drawFront</em>, next to <em>draw</em>. Xenon runs it on a transparent canvas of its own above the widgets, at the same moment and frame rate as <em>draw</em>. Touches go straight through it to the tiles, and it stops whenever the background stops (games, idle, low power).</p>
+      <div class="code">
+        <div class="code-bar"><span class="fname">the city behind, the rain in front</span></div>
+        <button class="copy-btn" data-copy>Copy</button>
+        <pre tabindex="0"><code><span class="tok-k">function</span> draw(ctx, t, w, h) {
+  ctx.fillStyle = <span class="tok-s">'#070b16'</span>;      <span class="tok-c">// the scene, behind the widgets</span>
+  ctx.fillRect(<span class="tok-k">0</span>, <span class="tok-k">0</span>, w, h);
+}
+
+<span class="tok-k">function</span> drawFront(ctx, t, w, h) {
+  ctx.clearRect(<span class="tok-k">0</span>, <span class="tok-k">0</span>, w, h);       <span class="tok-c">// its own canvas: clear it every frame</span>
+  ctx.strokeStyle = <span class="tok-s">'rgba(190,215,255,0.35)'</span>;
+  ctx.beginPath();
+  <span class="tok-k">for</span> (<span class="tok-k">let</span> i = <span class="tok-k">0</span>; i &lt; <span class="tok-k">80</span>; i++) {
+    <span class="tok-k">const</span> x = (i * <span class="tok-k">97</span>) % w;
+    <span class="tok-k">const</span> y = ((i * <span class="tok-k">53</span> + t * <span class="tok-k">600</span>) % (h + <span class="tok-k">40</span>)) - <span class="tok-k">20</span>;
+    ctx.moveTo(x, y); ctx.lineTo(x - <span class="tok-k">3</span>, y + <span class="tok-k">20</span>);
+  }
+  ctx.stroke();
+}</code></pre>
+      </div>
+      <p>Keep the front sparse and see-through: people still need to read their numbers through it, and they can turn it off or lower it in Settings → Animated background → <em>Effects over the widgets</em>. The two functions run in separate copies of your code, so anything they must share (where a bat is) should come from <em>t</em>, not from <code>Math.random()</code>. In the Maker, a layer's <em>In front of the widgets</em> switch does the same without code. Before 5.3, Xenon only runs <em>draw</em>.</p>
       <h3 id="backgrounds-fps">Frames per second</h3>
       <p>Every animated background carries its own frame-rate cap: how many times per second the scene is repainted. <b>30 is the default</b> and the sweet spot for almost any scene: smooth to the eye, light on the machine. Near-static looks (a breathing gradient, a slow starfield) are happy at 10–20; reserve 60 for genuinely fast motion. Animation <em>speed</em> never changes; a lower cap only paints less often.</p>
       <p>Theme authors set it when packaging (<code>bgCustom.fps</code> in a theme, or <code>"backgroundFps"</code> in <code>pack.json</code>). And it's always the user's machine, so the dial stays in their hands too: Settings → Animated background → <em>Frames per second</em> works even on imported backgrounds whose code is locked.</p>

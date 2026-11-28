@@ -341,3 +341,27 @@ test('a vote asked for keeps its entry and date, and never counts as told', () =
   assert.equal(msg.since, NOON - 5 * DAY);
   assert.equal(cleanMessage(hub('a', { since: NOON }), NOON).since, undefined);
 });
+
+test('an ignored card holds the screen for two days, then what is new passes it', async () => {
+  const { HOLD_MS } = require('../ai/bit-messages.js');
+  const { inbox, clock } = box();
+  await inbox.post({ messages: [hub('a'), hub('b')] });
+  await inbox.shown('hub:a');
+  clock.now += HOLD_MS - 1000;
+  assert.equal((await inbox.view()).next.id, 'hub:a', 'still its turn');
+  clock.now += 2000;
+  assert.equal((await inbox.view()).next.id, 'hub:b', 'two days unread: the next one is told');
+  await inbox.shown('hub:b');
+  assert.equal((await inbox.view()).next.id, 'hub:b', 'which holds the screen in its turn');
+  await inbox.read('hub:b');
+  assert.equal((await inbox.view()).next.id, 'hub:a', 'and the ignored one is back when nothing else is due');
+});
+
+test('an ignored card is never lost: with nothing new it goes on showing', async () => {
+  const { HOLD_MS } = require('../ai/bit-messages.js');
+  const { inbox, clock } = box();
+  await inbox.post({ messages: [hub('a')] });
+  await inbox.shown('hub:a');
+  clock.now += HOLD_MS + 10 * DAY;
+  assert.equal((await inbox.view()).next.id, 'hub:a');
+});

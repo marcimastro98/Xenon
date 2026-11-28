@@ -237,6 +237,7 @@ const PAGES = [
   { file: 'docs/xenon-exe.html', lang: false },
   { file: 'docs/pawnio.html', lang: false },
   { file: 'docs/bit.html', lang: false },
+  { file: 'docs/bye.html', lang: false },
   { file: 'docs/mac.html', lang: false },
   { file: 'docs/widgets.html', lang: false },
   { file: 'docs/deck.html', lang: false },

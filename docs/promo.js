@@ -713,9 +713,9 @@
 
   function boot() {
     const preview = /[?&]promo-preview=1(?:&|$)/.test(location.search || '') && window.parent !== window;
-    // Never inside a frame (the home's live demo, the catalog's layout preview), and never on the
-    // demo, which is the dashboard itself.
-    const live = !preview && !(window.parent !== window || /(?:^|[#&])sf-preview=/.test(location.hash || '') || /^\/([a-z]{2}\/)?demo\//.test(location.pathname || ''));
+    // Never inside a frame (the home's live demo, the catalog's layout preview), never on the
+    // demo, which is the dashboard itself, and never on the goodbye page after an uninstall.
+    const live = !preview && !(window.parent !== window || /(?:^|[#&])sf-preview=/.test(location.hash || '') || /^\/([a-z]{2}\/)?(demo\/|bye(\.html)?$)/.test(location.pathname || ''));
     if (live) drawRemembered();
     document.documentElement.removeAttribute('data-strip');   // the kept room gives way to the strip itself
     if (preview) previewMode();

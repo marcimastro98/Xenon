@@ -242,3 +242,21 @@
   font-size: 13px;
   font-weight: 700;
 }
+
+/* Bars with no app listed (a short tile: the Edge's, a laptop's): the device's own control
+   takes the free height, up to a slab no finger misses, instead of a gap under a thin bar.
+   Same size as the strips below, so the two never apply together. */
+@container syspane not ((min-width: 240px) and (min-height: 300px)) {
+  :root[data-style="liquid"] .audio-panel .volume-wrap:not(:has(> .speaker-apps:not([hidden]))) {
+    grid-template-rows: minmax(44px, 160px);
+    align-content: center;
+  }
+  :root[data-style="liquid"] .audio-panel .volume-wrap:not(:has(> .speaker-apps:not([hidden]))) > .mix-fader > input { height: 100%; }
+  :root[data-style="liquid"] .mic-panel .mic-mixer:not(:has(> .mic-apps:not([hidden]))) {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: minmax(64px, 160px) auto;
+    align-content: center;
+  }
+  :root[data-style="liquid"] .mic-panel .mic-mixer:not(:has(> .mic-apps:not([hidden]))) .btn-wrap { height: 100%; }
+}

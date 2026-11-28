@@ -1,7 +1,7 @@
 // The Bit's room in the Store (js/bit-companion/room.js, mode 'store'): the same stage as its sheet,
 // filling the Store's "Your Bit" view, with no close of its own; each item the person's own Bit
 // wearing it, with its price; a tap tries it on for free with the same keep step; an owned item goes
-// on or off; an egg hatches right there. The Store's rail row and the Sparks view's card lead here.
+// on or off; its computer opens the stage of its birth (birth.js), never in here. The Store's rail row and the Sparks view's card lead here.
 // Every seed here is made up.
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,13 +30,14 @@ const born = (more = {}) => ({
 function rig({ answers = {} } = {}) {
   const { document } = makeDom();
   const posts = [];
+  const timers = []; // never run by themselves: a test runs them in time order
   const winHandlers = {};
   const ctx = {
     console, Math, Promise, queueMicrotask, Object, Array, String, Number, Set, Map, JSON, RegExp, Date, AbortController,
     document,
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     matchMedia: () => ({ matches: false, addEventListener() {} }),
-    setTimeout: () => 0, clearTimeout() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {},
+    setTimeout: (fn, ms) => timers.push({ fn, ms, at: (timers.now || 0) + (ms || 0) }), clearTimeout() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {},
     addEventListener: (type, fn, opts) => {
       (winHandlers[type] ||= []).push(fn);
       opts?.signal?.addEventListener?.('abort', () => { winHandlers[type] = winHandlers[type].filter((f) => f !== fn); });
@@ -71,7 +72,17 @@ function rig({ answers = {} } = {}) {
   const card = (id) => view.querySelector(`.broom-card[data-item="${id}"]`);
   const tab = (id) => view.querySelector(`.broom-tab[data-tab="${id}"]`);
   const lines = () => view.querySelectorAll('.broom-keep-line').map((p) => p.textContent);
-  return { ctx, view, posts, open, card, tab, lines, winHandlers, tell: (bit) => ctx.BitApp.heard(bit) };
+  // Runs the timers due by `until` ms, in time order, the ones they set included.
+  const run = (until) => {
+    for (;;) {
+      const next = timers.filter((x) => !x.done && x.at <= until).sort((a, b) => a.at - b.at)[0];
+      if (!next) return;
+      next.done = true;
+      timers.now = next.at;
+      next.fn();
+    }
+  };
+  return { ctx, view, posts, open, card, tab, lines, winHandlers, run, tell: (bit) => ctx.BitApp.heard(bit) };
 }
 
 test("the Store's view is the Bit's room: its own items first, the shop priced, this month's and the next supporter item", (t) => {
@@ -189,19 +200,20 @@ test('its Sparks beside the items open the Store\'s Sparks, without closing a sh
   assert.deepEqual([shop, closed], [1, 0]);
 });
 
-test('an egg hatches right in the Store; with no Bit known yet the view says it cannot open', async () => {
-  const r = rig({ answers: { '/api/bit/hatch': { ok: true, bit: born() } } });
+test("its computer in the Store opens the stage of its birth; with no Bit known yet the view says it cannot open", () => {
+  const r = rig();
   r.tell({ ...born(), hatched: false, stage: 'egg' });
   r.open();
-  assert.equal(r.view.querySelector('.broom-card'), null, 'no items before it hatches');
-  // An egg has no rail, so on a wide screen the stage takes the whole room (no empty column beside it).
+  assert.equal(r.view.querySelector('.broom-card'), null, 'no items before it is born');
+  // Unborn it has no rail, so on a wide screen the stage takes the whole room (no empty column beside it).
   assert.equal(r.view.querySelector('.broom-side').children.length, 0);
   assert.match(src('components/BitCompanion/BitCompanion.css'), /\.broom-in:has\(> \.broom-side:empty\) \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.equal(r.view.querySelector('.broom-dock .broom-line').textContent, 'mybit_egg_line');
+  const opened = [];
+  r.ctx.BitBirth = { open: () => { opened.push(true); return true; } };
   r.view.querySelector('[data-hatch]').click();
-  await settle();
-  assert.deepEqual(r.posts.map((p) => p.url), ['/api/bit/hatch']);
-  assert.equal(r.view.querySelector('.broom-bit').getAttribute('aria-label'), 'mybit_poke');
+  assert.deepEqual(opened, [true], 'the birth has a stage of its own');
+  assert.deepEqual(r.posts, [], 'nothing hatches in here');
 
   const none = rig();
   assert.equal(none.open(), null);
@@ -439,4 +451,14 @@ test('a newly drawn own Bit starts in the rest of the moment (at its desk), any 
   const asked = r.ctx.document.createElement('span');
   asked.setAttribute('data-own-bit', '');
   assert.equal(r.ctx.BitApp.mount(asked, { mood: 'listen' }).mood, 'listen', 'a mood asked for wins');
+});
+
+test('in the Store the things to wear are a grid that fills the lower half, not one row cut at the edge', () => {
+  const css = src('components/BitCompanion/BitCompanion.css');
+  const block = css.match(/@container broom \(aspect-ratio < 2 \/ 1\) and \(min-height: 560px\) \{([\s\S]*?)\n\}/);
+  assert.ok(block, 'a rule for the Store on a screen that is not wide and low');
+  assert.match(block[1], /\.broom\.is-store \.broom-in \{ grid-template-rows: minmax\(240px, 1fr\) minmax\(0, 1fr\); \}/);
+  assert.match(block[1], /\.broom\.is-store \.broom-items \{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(96px, 1fr\)\); overflow: visible; \}/); // three across on a phone
+  assert.match(block[1], /\.broom\.is-store \.broom-side \{ overflow: hidden auto;/);
+  assert.ok(!/^\.broom-items \{[^}]*display: grid/m.test(css), 'the dashboard room keeps its row');
 });

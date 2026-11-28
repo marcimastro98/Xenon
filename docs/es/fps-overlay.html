@@ -45,18 +45,18 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FF5A5F">
-<title>Overlay de FPS gratis con 1% low, 0,1% low y frame time</title>
+<title>Contador de FPS gratis para Windows con 1% y 0,1% low</title>
 <meta name="description" content="Muestra los FPS, el 1% y 0,1% low y el frame time sobre el juego o en otra pantalla, y descubre por qué va a tirones. Gratis en Windows; Linux con MangoHud.">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="/images/favicon.png">
-<meta property="og:title" content="Overlay de FPS gratis con 1% low, 0,1% low y frame time">
+<meta property="og:title" content="Contador de FPS gratis para Windows con 1% y 0,1% low">
 <meta property="og:description" content="Muestra los FPS, el 1% y 0,1% low y el frame time sobre el juego o en otra pantalla, y descubre por qué va a tirones. Gratis en Windows; Linux con MangoHud.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://xenon-app.com/es/fps-overlay.html">
 <meta property="og:image" content="https://xenon-app.com/images/home/og-card.png">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Overlay de FPS gratis con 1% low, 0,1% low y frame time">
+<meta name="twitter:title" content="Contador de FPS gratis para Windows con 1% y 0,1% low">
 <meta name="twitter:description" content="Muestra los FPS, el 1% y 0,1% low y el frame time sobre el juego o en otra pantalla, y descubre por qué va a tirones. Gratis en Windows; Linux con MangoHud.">
 <link rel="canonical" href="https://xenon-app.com/es/fps-overlay.html">
 <link rel="alternate" hreflang="en" href="https://xenon-app.com/fps-overlay.html">
@@ -113,13 +113,13 @@
     <div class="pg-w">
       <div class="pg-copy">
         <!-- xenon:crumbs --><nav class="xc" aria-label="Ruta de navegación"><ol><li><a href="/es/" data-xl="home">Inicio</a></li><li><a href="/es/fps-overlay.html" aria-current="page" data-xl="f.fps">Overlay de FPS</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/es/"},{"@type":"ListItem","position":2,"name":"Overlay de FPS","item":"https://xenon-app.com/es/fps-overlay.html"}]}</script><!-- /xenon:crumbs -->
-        <h1 id="pg-h" data-i18n="fo.h1">Overlay de FPS con 1% low y 0,1% low</h1>
+        <h1 id="pg-h" data-i18n="fo.h1">Contador de FPS en overlay con 1% low y 0,1% low</h1>
         <p class="lede" data-i18n="fo.lede">El mosaico Rendimiento en juego de Xenon muestra los FPS del juego al que juegas, su 1% low y su 0,1% low, el tiempo de fotograma y un gráfico de los últimos fotogramas, con la carga de la CPU y la GPU y la temperatura de la GPU. Puede ir sobre el juego, en una segunda pantalla o en tu teléfono. Gratis, sin cuenta.</p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Descargar para Windows</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">Pruébalo en el navegador</a>
         </div>
-        <p class="updated" data-i18n="fo.updated">Última actualización: 24 de noviembre de 2026</p>
+        <p class="updated" data-i18n="fo.updated">Última actualización: 28 de noviembre de 2026</p>
       </div>
       <figure class="pg-pic fit"><img src="/images/home/overlay-hud.webp" width="470" height="503" fetchpriority="high" decoding="async" alt="La superposición de rendimiento en juego: FPS, mínimos del 1% y del 0,1%, tiempo de fotograma, un gráfico de los últimos fotogramas y carga de CPU y GPU" data-i18n-alt="fo.pic.alt"></figure>
     </div>
@@ -127,6 +127,7 @@
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">En esta página</p>
+      <a href="#setup" data-i18n="fo.jump.setup">FPS en Windows</a>
       <a href="#lows" data-i18n="fo.jump.lows">1% y 0,1% low</a>
       <a href="#where" data-i18n="fo.jump.where">Sobre el juego</a>
       <a href="#stutter" data-i18n="fo.jump.stutter">Por qué va a tirones</a>
@@ -137,6 +138,14 @@
     </nav>
     <div class="wrap">
     <figure class="shot"><img src="/images/home/perf-hud.webp" width="1236" height="668" loading="lazy" decoding="async" alt="El mosaico Rendimiento en juego de Xenon: 143 FPS, 1% low 112, 0,1% low 96, tiempo de fotograma 7,1 ms, un gráfico de los últimos fotogramas con dos picos, CPU 48%, GPU 61%, GPU a 60°C" data-i18n-alt="fo.img.alt"></figure>
+
+    <h2 id="setup" data-i18n="fo.h.setup">Mostrar los FPS en los juegos en Windows</h2>
+    <ol>
+      <li data-i18n-html="fo.setup.1"><a href="/es/download.html">Descarga Xenon</a> para Windows y termina la configuración.</li>
+      <li data-i18n-html="fo.setup.2">Abre Ajustes → <strong>Rendimiento</strong> → <strong>Modo juego</strong> y pulsa <strong>Instalar PresentMon</strong>. PresentMon cuenta los fotogramas: sin él, Xenon sigue detectando tus juegos, pero no muestra los FPS.</li>
+      <li data-i18n-html="fo.setup.3">Pídele a Bit <strong>«muestra mis FPS sobre el juego»</strong>. O abre Xenon con <strong>Alt+Shift+X</strong>, ve a <strong>Pantallas</strong> y añade el widget <strong>Rendimiento en juego</strong>.</li>
+      <li data-i18n-html="fo.setup.4">Abre un juego. Los números se actualizan cuatro veces por segundo, y <strong>Ctrl+Shift+F9</strong> oculta o muestra los widgets sobre el juego.</li>
+    </ol>
 
     <h2 id="lows" data-i18n="fo.h.lows">Lo que te dicen el 1% low y el 0,1% low</h2>
     <p data-i18n-html="fo.lows.p1">La media de FPS esconde los momentos en los que el juego va mal. Xenon también toma el 1% de fotogramas más lentos y da su media como FPS: ese es el <strong>1% low</strong>. El <strong>0,1% low</strong> hace lo mismo con el fotograma más lento de cada mil.</p>

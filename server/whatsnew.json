@@ -445,6 +445,519 @@
   "url": "https://github.com/marcimastro98/Xenon/releases/latest",
   "releases": [
     {
+      "version": "5.3.0",
+      "news": [
+        {
+          "title": {
+            "it": "Il tuo Bit, unico",
+            "en": "Your own Bit, one of a kind",
+            "es": "Tu propio Bit, único",
+            "fr": "Votre propre Bit, unique",
+            "de": "Dein eigener Bit, einzigartig",
+            "pt": "O seu próprio Bit, único",
+            "ru": "Ваш собственный Bit, единственный такой",
+            "nl": "Je eigen Bit, uniek",
+            "ko": "세상에 하나뿐인 나만의 Bit",
+            "ja": "世界にひとつだけのあなたの Bit",
+            "zh": "独一无二的你的 Bit"
+          },
+          "text": {
+            "it": "Ogni Xenon fa nascere il suo Bit. Cresce con i giorni in cui usi Xenon, reagisce a quello che succede sul PC e ha una stanza sua, con cose da indossare.",
+            "en": "Every Xenon hatches its own Bit. It grows with the days you use Xenon, reacts to what happens on your PC and has a room of its own, with things to wear.",
+            "es": "Cada Xenon hace nacer su propio Bit. Crece con los días que usas Xenon, reacciona a lo que pasa en tu PC y tiene una habitación propia, con cosas que ponerse.",
+            "fr": "Chaque Xenon fait éclore son propre Bit. Il grandit avec les jours où vous utilisez Xenon, réagit à ce qui se passe sur votre PC et a sa propre chambre, avec des choses à porter.",
+            "de": "Jedes Xenon lässt seinen eigenen Bit schlüpfen. Er wächst mit den Tagen, an denen du Xenon nutzt, reagiert auf das, was auf deinem PC passiert, und hat ein eigenes Zimmer mit Sachen zum Anziehen.",
+            "pt": "Cada Xenon faz nascer o seu próprio Bit. Cresce com os dias em que usa o Xenon, reage ao que acontece no PC e tem um quarto só seu, com coisas para vestir.",
+            "ru": "В каждом Xenon вылупляется свой Bit. Он растёт с днями, когда вы пользуетесь Xenon, реагирует на то, что происходит на ПК, и у него есть своя комната с вещами, которые можно надеть.",
+            "nl": "Elke Xenon laat zijn eigen Bit uitkomen. Hij groeit met de dagen dat je Xenon gebruikt, reageert op wat er op je pc gebeurt en heeft een eigen kamer, met dingen om aan te trekken.",
+            "ko": "모든 Xenon에서 각자의 Bit가 태어납니다. Xenon을 쓰는 날마다 자라고, PC에서 일어나는 일에 반응하며, 입을 것들이 있는 자기만의 방이 있습니다.",
+            "ja": "どの Xenon にも自分だけの Bit が生まれます。Xenon を使った日数とともに育ち、PC で起きることに反応し、着替えのある自分の部屋を持っています。",
+            "zh": "每个 Xenon 都会孵出自己的 Bit。它随着你使用 Xenon 的天数成长，会对电脑上发生的事做出反应，还有一个自己的房间，里面有可以穿戴的东西。"
+          }
+        },
+        {
+          "title": {
+            "it": "Bit sul desktop",
+            "en": "Bit on your desktop",
+            "es": "Bit en tu escritorio",
+            "fr": "Bit sur votre bureau",
+            "de": "Bit auf deinem Desktop",
+            "pt": "O Bit no ambiente de trabalho",
+            "ru": "Bit на рабочем столе",
+            "nl": "Bit op je bureaublad",
+            "ko": "바탕 화면의 Bit",
+            "ja": "デスクトップに Bit",
+            "zh": "桌面上的 Bit"
+          },
+          "text": {
+            "it": "Bit sta anche sulla barra delle applicazioni, ci passeggia e puoi trascinarlo su qualsiasi schermo. Mentre Claude Code o Codex lavorano, si siede al suo computer e programma con te.",
+            "en": "Bit also stands on your taskbar, walks along it and can be dragged to any screen. While Claude Code or Codex work, it sits at its own computer and codes with you.",
+            "es": "Bit también está en la barra de tareas, pasea por ella y puedes arrastrarlo a cualquier pantalla. Mientras Claude Code o Codex trabajan, se sienta en su ordenador y programa contigo.",
+            "fr": "Bit se tient aussi sur la barre des tâches, s'y promène et peut être glissé sur n'importe quel écran. Quand Claude Code ou Codex travaillent, il s'assoit à son ordinateur et code avec vous.",
+            "de": "Bit steht auch auf deiner Taskleiste, läuft darauf herum und lässt sich auf jeden Bildschirm ziehen. Während Claude Code oder Codex arbeiten, sitzt er an seinem Computer und programmiert mit dir.",
+            "pt": "O Bit também fica na barra de tarefas, passeia por ela e pode ser arrastado para qualquer ecrã. Enquanto o Claude Code ou o Codex trabalham, senta-se ao seu computador e programa consigo.",
+            "ru": "Bit теперь стоит и на панели задач, гуляет по ней, и его можно перетащить на любой экран. Пока работают Claude Code или Codex, он сидит за своим компьютером и пишет код вместе с вами.",
+            "nl": "Bit staat ook op je taakbalk, wandelt erover en kan naar elk scherm worden gesleept. Terwijl Claude Code of Codex werken, zit hij achter zijn eigen computer en codeert met je mee.",
+            "ko": "Bit가 작업 표시줄 위에도 서서 걸어 다니고, 어느 화면으로든 끌어다 놓을 수 있습니다. Claude Code나 Codex가 일하는 동안에는 자기 컴퓨터 앞에 앉아 함께 코딩합니다.",
+            "ja": "Bit はタスクバーの上にも立って歩き回り、どの画面にもドラッグできます。Claude Code や Codex が作業している間は、自分のコンピューターに座って一緒にコードを書きます。",
+            "zh": "Bit 也会站在任务栏上，沿着它走动，还可以拖到任何屏幕上。Claude Code 或 Codex 工作时，它会坐在自己的电脑前和你一起写代码。"
+          }
+        },
+        {
+          "section": "airflow",
+          "title": {
+            "it": "Airflow: Xenon guida le ventole",
+            "en": "Airflow: Xenon drives your fans",
+            "es": "Airflow: Xenon controla tus ventiladores",
+            "fr": "Airflow : Xenon pilote vos ventilateurs",
+            "de": "Airflow: Xenon steuert deine Lüfter",
+            "pt": "Airflow: o Xenon controla as ventoinhas",
+            "ru": "Airflow: Xenon управляет вентиляторами",
+            "nl": "Airflow: Xenon stuurt je ventilatoren",
+            "ko": "Airflow: Xenon이 팬을 제어합니다",
+            "ja": "Airflow:Xenon がファンを制御",
+            "zh": "Airflow：Xenon 来控制风扇"
+          },
+          "text": {
+            "it": "Un breve controllo impara le tue ventole, poi Xenon ti mostra cosa farebbe prima che tu lo lasci guidare. Resta spento finché non lo accendi.",
+            "en": "A short fan check learns your fans, then Xenon shows what it would do before you let it drive. It stays off until you turn it on.",
+            "es": "Una breve prueba aprende cómo son tus ventiladores y luego Xenon te enseña lo que haría antes de que lo dejes controlar. Sigue apagado hasta que lo activas.",
+            "fr": "Un court test apprend vos ventilateurs, puis Xenon montre ce qu'il ferait avant que vous le laissiez piloter. Il reste désactivé tant que vous ne l'activez pas.",
+            "de": "Ein kurzer Lüftertest lernt deine Lüfter kennen, dann zeigt Xenon, was es tun würde, bevor du es steuern lässt. Es bleibt aus, bis du es einschaltest.",
+            "pt": "Uma breve verificação aprende as suas ventoinhas e depois o Xenon mostra o que faria antes de o deixar controlar. Fica desligado até o ligar.",
+            "ru": "Короткая проверка изучает ваши вентиляторы, а затем Xenon показывает, что бы он сделал, прежде чем вы доверите ему управление. Он выключен, пока вы его не включите.",
+            "nl": "Een korte test leert je ventilatoren kennen, daarna laat Xenon zien wat het zou doen voordat je het laat sturen. Het blijft uit tot je het aanzet.",
+            "ko": "짧은 팬 점검으로 팬을 파악한 뒤, 제어를 맡기기 전에 Xenon이 무엇을 할지 먼저 보여 줍니다. 직접 켜기 전까지는 꺼져 있습니다.",
+            "ja": "短いファンチェックでファンを把握し、任せる前に Xenon が何をするかを見せます。オンにするまではオフのままです。",
+            "zh": "简短的风扇检测会了解你的风扇，然后在你交给它控制之前，Xenon 先展示它会怎么做。在你打开之前它一直是关闭的。"
+          }
+        },
+        {
+          "section": "screens",
+          "title": {
+            "it": "Lo schermo della pompa AIO",
+            "en": "Your AIO pump's screen",
+            "es": "La pantalla de tu bomba AIO",
+            "fr": "L'écran de votre pompe AIO",
+            "de": "Der Bildschirm deiner AIO-Pumpe",
+            "pt": "O ecrã da bomba AIO",
+            "ru": "Экран помпы СЖО",
+            "nl": "Het scherm van je AIO-pomp",
+            "ko": "AIO 펌프 화면",
+            "ja": "AIO ポンプの画面",
+            "zh": "AIO 水冷泵的屏幕"
+          },
+          "text": {
+            "it": "Lo schermo di una pompa CORSAIR iCUE LINK o NZXT Kraken mostra le temperature, gli FPS mentre giochi, la canzone o un orologio, e cambia da solo.",
+            "en": "The screen of a CORSAIR iCUE LINK or NZXT Kraken pump shows your temperatures, the FPS while you play, the song or a clock, and changes by itself.",
+            "es": "La pantalla de una bomba CORSAIR iCUE LINK o NZXT Kraken muestra tus temperaturas, los FPS mientras juegas, la canción o un reloj, y cambia sola.",
+            "fr": "L'écran d'une pompe CORSAIR iCUE LINK ou NZXT Kraken affiche vos températures, les FPS quand vous jouez, la chanson ou une horloge, et change tout seul.",
+            "de": "Der Bildschirm einer CORSAIR iCUE LINK- oder NZXT-Kraken-Pumpe zeigt deine Temperaturen, die FPS beim Spielen, den Song oder eine Uhr und wechselt von selbst.",
+            "pt": "O ecrã de uma bomba CORSAIR iCUE LINK ou NZXT Kraken mostra as temperaturas, os FPS enquanto joga, a música ou um relógio, e muda sozinho.",
+            "ru": "Экран помпы CORSAIR iCUE LINK или NZXT Kraken показывает температуры, FPS во время игры, песню или часы и переключается сам.",
+            "nl": "Het scherm van een CORSAIR iCUE LINK- of NZXT Kraken-pomp toont je temperaturen, de FPS tijdens het spelen, het nummer of een klok, en wisselt vanzelf.",
+            "ko": "CORSAIR iCUE LINK나 NZXT Kraken 펌프의 화면에 온도, 게임 중 FPS, 재생 중인 노래나 시계가 나오고, 알아서 바뀝니다.",
+            "ja": "CORSAIR iCUE LINK や NZXT Kraken のポンプの画面に、温度、プレイ中の FPS、再生中の曲や時計が表示され、自動で切り替わります。",
+            "zh": "CORSAIR iCUE LINK 或 NZXT Kraken 水冷泵的屏幕会显示温度、游戏时的 FPS、正在播放的歌曲或时钟，并会自动切换。"
+          }
+        },
+        {
+          "title": {
+            "it": "Effetti di luce che vedi prima di sceglierli",
+            "en": "Light effects you see before you pick them",
+            "es": "Efectos de luz que ves antes de elegirlos",
+            "fr": "Des effets lumineux que vous voyez avant de les choisir",
+            "de": "Lichteffekte, die du vor der Wahl siehst",
+            "pt": "Efeitos de luz que vê antes de escolher",
+            "ru": "Световые эффекты, которые видно до выбора",
+            "nl": "Lichteffecten die je ziet voordat je kiest",
+            "ko": "고르기 전에 미리 보는 조명 효과",
+            "ja": "選ぶ前に見られるライティング効果",
+            "zh": "选之前就能看到的灯光效果"
+          },
+          "text": {
+            "it": "Tutte le luci hanno la stessa lista di effetti, ognuno animato con una riga che dice cosa fa. Quelli nuovi seguono il PC, il meteo o la musica.",
+            "en": "Every light shares one list of effects, each shown moving with a line that says what it does. New ones follow your PC, the weather or the music.",
+            "es": "Todas las luces comparten una lista de efectos, cada uno en movimiento con una línea que dice qué hace. Los nuevos siguen a tu PC, el tiempo o la música.",
+            "fr": "Toutes les lumières partagent une liste d'effets, chacun animé avec une ligne qui dit ce qu'il fait. Les nouveaux suivent votre PC, la météo ou la musique.",
+            "de": "Alle Lichter teilen sich eine Liste von Effekten, jeder in Bewegung gezeigt, mit einer Zeile, die sagt, was er tut. Neue folgen deinem PC, dem Wetter oder der Musik.",
+            "pt": "Todas as luzes partilham uma lista de efeitos, cada um a mexer com uma linha que diz o que faz. Os novos seguem o PC, o tempo ou a música.",
+            "ru": "У всей подсветки теперь один список эффектов, каждый показан в движении со строкой о том, что он делает. Новые следуют за ПК, погодой или музыкой.",
+            "nl": "Alle lampen delen één lijst met effecten, elk bewegend getoond met een regel die zegt wat het doet. Nieuwe volgen je pc, het weer of de muziek.",
+            "ko": "모든 조명이 하나의 효과 목록을 함께 쓰며, 각 효과는 움직이는 모습과 함께 무엇을 하는지 한 줄로 보여 줍니다. 새 효과는 PC, 날씨, 음악을 따라갑니다.",
+            "ja": "すべてのライトが同じ効果リストを使い、どれも動く見本と何をするかの一行付き。新しい効果は PC、天気、音楽に合わせて動きます。",
+            "zh": "所有灯光共用一个效果列表，每个效果都会动态展示，并用一句话说明它的作用。新效果会跟随你的电脑、天气或音乐变化。"
+          }
+        },
+        {
+          "title": {
+            "it": "FPS anche nei giochi a schermo intero esclusivo",
+            "en": "FPS in exclusive full screen games too",
+            "es": "FPS también en juegos a pantalla completa exclusiva",
+            "fr": "Les FPS aussi dans les jeux en plein écran exclusif",
+            "de": "FPS auch in Spielen im exklusiven Vollbild",
+            "pt": "FPS também em jogos em ecrã inteiro exclusivo",
+            "ru": "FPS и в играх в эксклюзивном полноэкранном режиме",
+            "nl": "FPS ook in games in exclusief volledig scherm",
+            "ko": "전체 화면 독점 모드 게임에서도 FPS",
+            "ja": "排他的フルスクリーンのゲームでも FPS",
+            "zh": "独占全屏游戏里也能看 FPS"
+          },
+          "text": {
+            "it": "Con RivaTuner Statistics Server aperto, i valori di Prestazioni in gioco compaiono dentro il gioco anche a schermo intero esclusivo. Solo su Windows, spento finché non lo accendi.",
+            "en": "With RivaTuner Statistics Server open, your Game performance readings appear inside games in exclusive full screen too. Windows only, off until you turn it on.",
+            "es": "Con RivaTuner Statistics Server abierto, los datos de Rendimiento en juego aparecen dentro del juego también a pantalla completa exclusiva. Solo en Windows, apagado hasta que lo activas.",
+            "fr": "Avec RivaTuner Statistics Server ouvert, les valeurs de Performances en jeu s'affichent dans le jeu même en plein écran exclusif. Windows uniquement, désactivé tant que vous ne l'activez pas.",
+            "de": "Ist RivaTuner Statistics Server geöffnet, erscheinen die Werte von Spielleistung auch in Spielen im exklusiven Vollbild. Nur unter Windows, aus, bis du es einschaltest.",
+            "pt": "Com o RivaTuner Statistics Server aberto, os valores de Desempenho em jogo aparecem dentro do jogo também em ecrã inteiro exclusivo. Só no Windows, desligado até o ligar.",
+            "ru": "Когда открыт RivaTuner Statistics Server, показатели «Производительность в игре» видны внутри игры и в эксклюзивном полноэкранном режиме. Только Windows, выключено, пока вы не включите.",
+            "nl": "Met RivaTuner Statistics Server open verschijnen de waarden van Spelprestaties ook in games in exclusief volledig scherm. Alleen op Windows, uit tot je het aanzet.",
+            "ko": "RivaTuner Statistics Server가 열려 있으면 전체 화면 독점 모드 게임 안에도 게임 성능 수치가 표시됩니다. Windows 전용이며 켜기 전까지는 꺼져 있습니다.",
+            "ja": "RivaTuner Statistics Server を開いておくと、排他的フルスクリーンのゲーム内にもゲームパフォーマンスの数値が表示されます。Windows のみ、オンにするまではオフです。",
+            "zh": "打开 RivaTuner Statistics Server 后，游戏性能的数值在独占全屏游戏里也会显示。仅限 Windows，打开前默认关闭。"
+          }
+        },
+        {
+          "title": {
+            "it": "Chi ha suonato alla porta",
+            "en": "Who rang at the door",
+            "es": "Quién ha llamado a la puerta",
+            "fr": "Qui a sonné à la porte",
+            "de": "Wer an der Tür geklingelt hat",
+            "pt": "Quem tocou à porta",
+            "ru": "Кто звонил в дверь",
+            "nl": "Wie er aanbelde",
+            "ko": "누가 초인종을 눌렀는지",
+            "ja": "誰がドアベルを鳴らしたか",
+            "zh": "谁按了门铃"
+          },
+          "text": {
+            "it": "Quando suona un campanello UniFi Protect o Home Assistant, gli schermi mostrano la telecamera della porta e il telefono riceve una notifica.",
+            "en": "When a UniFi Protect or Home Assistant doorbell rings, your screens show the door camera and your phone gets a notification.",
+            "es": "Cuando suena un timbre de UniFi Protect o Home Assistant, tus pantallas muestran la cámara de la puerta y tu teléfono recibe un aviso.",
+            "fr": "Quand une sonnette UniFi Protect ou Home Assistant sonne, vos écrans montrent la caméra de la porte et votre téléphone reçoit une notification.",
+            "de": "Klingelt eine UniFi-Protect- oder Home-Assistant-Türklingel, zeigen deine Bildschirme die Türkamera und dein Handy bekommt eine Benachrichtigung.",
+            "pt": "Quando toca uma campainha UniFi Protect ou Home Assistant, os ecrãs mostram a câmara da porta e o telemóvel recebe uma notificação.",
+            "ru": "Когда звонит дверной звонок UniFi Protect или Home Assistant, экраны показывают камеру у двери, а телефон получает уведомление.",
+            "nl": "Als een UniFi Protect- of Home Assistant-deurbel gaat, tonen je schermen de deurcamera en krijgt je telefoon een melding.",
+            "ko": "UniFi Protect나 Home Assistant 초인종이 울리면 화면에 현관 카메라가 나오고 휴대폰으로 알림이 갑니다.",
+            "ja": "UniFi Protect や Home Assistant のドアベルが鳴ると、画面に玄関カメラが映り、スマートフォンに通知が届きます。",
+            "zh": "UniFi Protect 或 Home Assistant 门铃响起时，你的屏幕会显示门口摄像头，手机也会收到通知。"
+          }
+        },
+        {
+          "title": {
+            "it": "Pagine pronte anche per una dashboard che hai già",
+            "en": "Starter layouts for a dashboard you already have",
+            "es": "Diseños iniciales para un panel que ya tienes",
+            "fr": "Des mises en page de départ pour un tableau de bord existant",
+            "de": "Startlayouts für ein Dashboard, das du schon hast",
+            "pt": "Esquemas iniciais para um painel que já tem",
+            "ru": "Готовые раскладки для уже настроенной панели",
+            "nl": "Startindelingen voor een dashboard dat je al hebt",
+            "ko": "이미 쓰는 대시보드에도 시작 레이아웃",
+            "ja": "使っているダッシュボードにもスターターレイアウト",
+            "zh": "现有仪表板也能用的入门布局"
+          },
+          "text": {
+            "it": "Dalle Impostazioni puoi aggiungere Gaming, Work, Streaming e gli altri come pagina nuova, con un tasto per tornare com'era. Le tue pagine restano come sono.",
+            "en": "From Settings you can add Gaming, Work, Streaming and the others as a new page, with a button to put things back. Your own pages stay as they are.",
+            "es": "Desde Ajustes puedes añadir Gaming, Work, Streaming y los demás como página nueva, con un botón para dejarlo como estaba. Tus páginas no cambian.",
+            "fr": "Depuis les Réglages, vous pouvez ajouter Gaming, Work, Streaming et les autres comme nouvelle page, avec un bouton pour revenir en arrière. Vos pages restent telles quelles.",
+            "de": "In den Einstellungen kannst du Gaming, Work, Streaming und die anderen als neue Seite hinzufügen, mit einem Knopf, der alles zurücksetzt. Deine eigenen Seiten bleiben, wie sie sind.",
+            "pt": "Nas Definições pode juntar Gaming, Work, Streaming e os outros como página nova, com um botão para voltar ao que estava. As suas páginas ficam como estão.",
+            "ru": "В настройках можно добавить Gaming, Work, Streaming и другие как новую страницу, с кнопкой, чтобы вернуть всё как было. Ваши страницы не меняются.",
+            "nl": "Via Instellingen voeg je Gaming, Work, Streaming en de andere toe als nieuwe pagina, met een knop om alles terug te zetten. Je eigen pagina's blijven zoals ze zijn.",
+            "ko": "설정에서 Gaming, Work, Streaming 등을 새 페이지로 추가할 수 있고, 원래대로 되돌리는 버튼도 있습니다. 기존 페이지는 그대로입니다.",
+            "ja": "設定から Gaming、Work、Streaming などを新しいページとして追加でき、元に戻すボタンもあります。自分のページはそのままです。",
+            "zh": "可以在设置中把 Gaming、Work、Streaming 等添加为新页面，还有一个按钮可以恢复原样。你自己的页面保持不变。"
+          }
+        },
+        {
+          "title": {
+            "it": "Le novità dello Store si vedono",
+            "en": "You see what is new in the Store",
+            "es": "Ves lo nuevo de la Tienda",
+            "fr": "Vous voyez les nouveautés du Store",
+            "de": "Du siehst, was neu im Store ist",
+            "pt": "Vê o que há de novo na Loja",
+            "ru": "Новинки Магазина теперь заметны",
+            "nl": "Je ziet wat er nieuw is in de Store",
+            "ko": "스토어의 새 항목이 눈에 띕니다",
+            "ja": "ストアの新着が見逃せなくなりました",
+            "zh": "商店的新内容一眼就能看到"
+          },
+          "text": {
+            "it": "Una nuova creazione nello Store arriva come una scheda con immagine e prezzo, e resta finché non l'hai vista.",
+            "en": "A new creation in the Store arrives as a card with its picture and price, and stays until you have seen it.",
+            "es": "Una creación nueva en la Tienda llega como una tarjeta con su imagen y su precio, y se queda hasta que la ves.",
+            "fr": "Une nouvelle création du Store arrive sous forme de carte avec son image et son prix, et reste jusqu'à ce que vous l'ayez vue.",
+            "de": "Eine neue Kreation im Store kommt als Karte mit Bild und Preis und bleibt, bis du sie gesehen hast.",
+            "pt": "Uma criação nova na Loja chega como um cartão com a imagem e o preço, e fica até a ver.",
+            "ru": "Новое творение в Магазине приходит карточкой с картинкой и ценой и остаётся, пока вы его не увидите.",
+            "nl": "Een nieuwe creatie in de Store komt als kaart met plaatje en prijs, en blijft staan tot je hem hebt gezien.",
+            "ko": "스토어의 새 작품이 사진과 가격이 담긴 카드로 나타나며, 확인할 때까지 남아 있습니다.",
+            "ja": "ストアの新しい作品は画像と価格付きのカードで届き、見るまで表示されたままです。",
+            "zh": "商店里的新作品会以带图片和价格的卡片出现，直到你看过为止。"
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "area": {
+            "it": "Widget",
+            "en": "Widgets",
+            "es": "Widgets",
+            "fr": "Widgets",
+            "de": "Widgets",
+            "pt": "Widgets",
+            "ru": "Виджеты",
+            "nl": "Widgets",
+            "ko": "위젯",
+            "ja": "ウィジェット",
+            "zh": "小组件"
+          },
+          "text": {
+            "it": "Niente più riquadri mezzi vuoti: ogni riquadro riempie il suo spazio su ogni schermo, dall'Edge al telefono.",
+            "en": "No more tiles with a big empty half: every tile fills its space on every screen, from the Edge to a phone.",
+            "es": "Se acabaron los mosaicos medio vacíos: cada uno llena su espacio en cualquier pantalla, del Edge al teléfono.",
+            "fr": "Fini les tuiles à moitié vides : chaque tuile remplit sa place sur tous les écrans, de l'Edge au téléphone.",
+            "de": "Keine halb leeren Kacheln mehr: Jede Kachel füllt ihren Platz auf jedem Bildschirm, vom Edge bis zum Handy.",
+            "pt": "Acabaram os mosaicos meio vazios: cada mosaico preenche o seu espaço em qualquer ecrã, do Edge ao telemóvel.",
+            "ru": "Больше никаких наполовину пустых плиток: каждая заполняет своё место на любом экране, от Edge до телефона.",
+            "nl": "Geen halflege tegels meer: elke tegel vult zijn ruimte op elk scherm, van de Edge tot een telefoon.",
+            "ko": "절반이 빈 타일은 이제 없습니다. Edge부터 휴대폰까지 모든 화면에서 타일이 자기 공간을 채웁니다.",
+            "ja": "半分空いたタイルはもうありません。Edge からスマートフォンまで、どの画面でもタイルが自分の場所を埋めます。",
+            "zh": "不再有空了一半的磁贴：从 Edge 到手机，每个磁贴都会填满自己的位置。"
+          }
+        },
+        {
+          "area": {
+            "it": "Deck",
+            "en": "Deck",
+            "es": "Deck",
+            "fr": "Deck",
+            "de": "Deck",
+            "pt": "Deck",
+            "ru": "Deck",
+            "nl": "Deck",
+            "ko": "Deck",
+            "ja": "Deck",
+            "zh": "Deck"
+          },
+          "text": {
+            "it": "I tasti mostrano il nome intero, in ogni lingua.",
+            "en": "Keys show their whole name, in every language.",
+            "es": "Las teclas muestran su nombre completo, en todos los idiomas.",
+            "fr": "Les touches affichent leur nom en entier, dans toutes les langues.",
+            "de": "Tasten zeigen ihren ganzen Namen, in jeder Sprache.",
+            "pt": "As teclas mostram o nome completo, em todas as línguas.",
+            "ru": "Клавиши показывают название целиком, на любом языке.",
+            "nl": "Toetsen tonen hun hele naam, in elke taal.",
+            "ko": "모든 언어에서 키 이름이 잘리지 않고 다 보입니다.",
+            "ja": "どの言語でもキーの名前が最後まで表示されます。",
+            "zh": "按键会完整显示名称，任何语言都一样。"
+          }
+        },
+        {
+          "area": {
+            "it": "Ventole",
+            "en": "Fans",
+            "es": "Ventiladores",
+            "fr": "Ventilateurs",
+            "de": "Lüfter",
+            "pt": "Ventoinhas",
+            "ru": "Вентиляторы",
+            "nl": "Ventilatoren",
+            "ko": "팬",
+            "ja": "ファン",
+            "zh": "风扇"
+          },
+          "text": {
+            "it": "Le ventole non vanno più al massimo quando iCUE si apre con Windows.",
+            "en": "The fans no longer go to full speed when iCUE opens with Windows.",
+            "es": "Los ventiladores ya no se ponen al máximo cuando iCUE se abre con Windows.",
+            "fr": "Les ventilateurs ne passent plus à fond quand iCUE s'ouvre avec Windows.",
+            "de": "Die Lüfter drehen nicht mehr voll auf, wenn iCUE mit Windows startet.",
+            "pt": "As ventoinhas já não vão ao máximo quando o iCUE abre com o Windows.",
+            "ru": "Вентиляторы больше не выходят на полную скорость, когда iCUE запускается вместе с Windows.",
+            "nl": "De ventilatoren gaan niet meer op volle snelheid als iCUE met Windows opstart.",
+            "ko": "Windows와 함께 iCUE가 열려도 팬이 더 이상 최고 속도로 돌지 않습니다.",
+            "ja": "Windows と一緒に iCUE が起動しても、ファンが全開にならなくなりました。",
+            "zh": "iCUE 随 Windows 启动时，风扇不再满速运转。"
+          }
+        },
+        {
+          "area": {
+            "it": "Illuminazione",
+            "en": "Lighting",
+            "es": "Iluminación",
+            "fr": "Éclairage",
+            "de": "Beleuchtung",
+            "pt": "Iluminação",
+            "ru": "Подсветка",
+            "nl": "Verlichting",
+            "ko": "조명",
+            "ja": "ライティング",
+            "zh": "灯光"
+          },
+          "text": {
+            "it": "I colori della copertina dell'album e i lampi degli avvisi arrivano a tutte le luci.",
+            "en": "Album cover colours and alert flashes reach every light.",
+            "es": "Los colores de la portada del álbum y los destellos de los avisos llegan a todas las luces.",
+            "fr": "Les couleurs de la pochette d'album et les flashs d'alerte atteignent toutes les lumières.",
+            "de": "Die Farben des Albumcovers und Warnblitze erreichen jedes Licht.",
+            "pt": "As cores da capa do álbum e os flashes dos alertas chegam a todas as luzes.",
+            "ru": "Цвета обложки альбома и вспышки оповещений доходят до всей подсветки.",
+            "nl": "Kleuren van de albumhoes en waarschuwingsflitsen bereiken elke lamp.",
+            "ko": "앨범 커버 색과 알림 깜빡임이 모든 조명에 적용됩니다.",
+            "ja": "アルバムジャケットの色と通知のフラッシュが、すべてのライトに届きます。",
+            "zh": "专辑封面的颜色和提醒闪光会传到每一盏灯。"
+          }
+        },
+        {
+          "area": {
+            "it": "Telecamere",
+            "en": "Cameras",
+            "es": "Cámaras",
+            "fr": "Caméras",
+            "de": "Kameras",
+            "pt": "Câmaras",
+            "ru": "Камеры",
+            "nl": "Camera's",
+            "ko": "카메라",
+            "ja": "カメラ",
+            "zh": "摄像头"
+          },
+          "text": {
+            "it": "Le telecamere non sfarfallano più e gli avvisi UniFi tornano dopo una connessione caduta.",
+            "en": "Cameras no longer flicker, and UniFi alerts come back after a dropped connection.",
+            "es": "Las cámaras ya no parpadean y los avisos de UniFi vuelven tras perder la conexión.",
+            "fr": "Les caméras ne clignotent plus et les alertes UniFi reviennent après une coupure de connexion.",
+            "de": "Kameras flackern nicht mehr, und UniFi-Meldungen kommen nach einem Verbindungsabbruch zurück.",
+            "pt": "As câmaras já não piscam e os alertas UniFi voltam depois de uma ligação perdida.",
+            "ru": "Камеры больше не мерцают, а оповещения UniFi возвращаются после обрыва связи.",
+            "nl": "Camera's flikkeren niet meer en UniFi-meldingen komen terug na een verbroken verbinding.",
+            "ko": "카메라가 더 이상 깜빡이지 않고, 연결이 끊겼다가도 UniFi 알림이 다시 옵니다.",
+            "ja": "カメラがちらつかなくなり、接続が切れた後も UniFi の通知が戻ります。",
+            "zh": "摄像头不再闪烁，连接断开后 UniFi 提醒也会恢复。"
+          }
+        },
+        {
+          "area": {
+            "it": "Twitch",
+            "en": "Twitch",
+            "es": "Twitch",
+            "fr": "Twitch",
+            "de": "Twitch",
+            "pt": "Twitch",
+            "ru": "Twitch",
+            "nl": "Twitch",
+            "ko": "Twitch",
+            "ja": "Twitch",
+            "zh": "Twitch"
+          },
+          "text": {
+            "it": "La chat va avanti senza ricaricare.",
+            "en": "The chat keeps going without a reload.",
+            "es": "El chat sigue sin tener que recargar.",
+            "fr": "Le chat continue sans rechargement.",
+            "de": "Der Chat läuft ohne Neuladen weiter.",
+            "pt": "O chat continua sem recarregar.",
+            "ru": "Чат идёт дальше без перезагрузки.",
+            "nl": "De chat loopt door zonder herladen.",
+            "ko": "새로 고침 없이 채팅이 계속 이어집니다.",
+            "ja": "再読み込みしなくてもチャットが続きます。",
+            "zh": "聊天无需刷新也会持续更新。"
+          }
+        },
+        {
+          "area": {
+            "it": "Giochi",
+            "en": "Games",
+            "es": "Juegos",
+            "fr": "Jeux",
+            "de": "Spiele",
+            "pt": "Jogos",
+            "ru": "Игры",
+            "nl": "Games",
+            "ko": "게임",
+            "ja": "ゲーム",
+            "zh": "游戏"
+          },
+          "text": {
+            "it": "Il menu di Xenon non compare più sopra un gioco che avvii.",
+            "en": "The Xenon menu no longer pops up over a game you start.",
+            "es": "El menú de Xenon ya no aparece encima de un juego que inicias.",
+            "fr": "Le menu Xenon ne s'affiche plus par-dessus un jeu que vous lancez.",
+            "de": "Das Xenon-Menü springt nicht mehr über ein Spiel, das du startest.",
+            "pt": "O menu do Xenon já não aparece por cima de um jogo que inicia.",
+            "ru": "Меню Xenon больше не всплывает поверх запущенной игры.",
+            "nl": "Het Xenon-menu springt niet meer over een game die je start.",
+            "ko": "게임을 시작할 때 Xenon 메뉴가 그 위로 뜨지 않습니다.",
+            "ja": "ゲームを起動したとき、Xenon メニューが上に出てこなくなりました。",
+            "zh": "启动游戏时，Xenon 菜单不再弹到游戏上面。"
+          }
+        },
+        {
+          "area": {
+            "it": "Tablet",
+            "en": "Tablet",
+            "es": "Tableta",
+            "fr": "Tablette",
+            "de": "Tablet",
+            "pt": "Tablet",
+            "ru": "Планшет",
+            "nl": "Tablet",
+            "ko": "태블릿",
+            "ja": "タブレット",
+            "zh": "平板"
+          },
+          "text": {
+            "it": "I riquadri su un tablet sono alti quanto devono.",
+            "en": "Tiles on a tablet are as tall as they should be.",
+            "es": "Los mosaicos en una tableta tienen la altura que deben.",
+            "fr": "Les tuiles sur une tablette ont la bonne hauteur.",
+            "de": "Kacheln auf einem Tablet sind so hoch, wie sie sein sollen.",
+            "pt": "Os mosaicos num tablet têm a altura certa.",
+            "ru": "Плитки на планшете нужной высоты.",
+            "nl": "Tegels op een tablet zijn zo hoog als ze moeten zijn.",
+            "ko": "태블릿에서 타일이 제 높이로 보입니다.",
+            "ja": "タブレットでタイルが正しい高さになりました。",
+            "zh": "平板上的磁贴高度恢复正常。"
+          }
+        },
+        {
+          "area": {
+            "it": "Scintille",
+            "en": "Sparks",
+            "es": "Chispas",
+            "fr": "Étincelles",
+            "de": "Funken",
+            "pt": "Faíscas",
+            "ru": "Искры",
+            "nl": "Vonken",
+            "ko": "스파크",
+            "ja": "スパーク",
+            "zh": "火花"
+          },
+          "text": {
+            "it": "Bit non dice più che le Scintille stanno finendo quando non è vero.",
+            "en": "Bit no longer says you are low on Sparks when you are not.",
+            "es": "Bit ya no dice que te quedan pocas Chispas cuando no es así.",
+            "fr": "Bit ne dit plus qu'il vous reste peu d'Étincelles quand ce n'est pas le cas.",
+            "de": "Bit sagt nicht mehr, dass dir die Funken ausgehen, wenn es nicht stimmt.",
+            "pt": "O Bit já não diz que tem poucas Faíscas quando não é verdade.",
+            "ru": "Bit больше не говорит, что Искры заканчиваются, когда это не так.",
+            "nl": "Bit zegt niet meer dat je bijna geen Vonken hebt als dat niet zo is.",
+            "ko": "스파크가 부족하지 않은데 Bit가 부족하다고 말하지 않습니다.",
+            "ja": "スパークが足りているのに、Bit が足りないと言わなくなりました。",
+            "zh": "火花并不少时，Bit 不会再说你的火花快用完了。"
+          }
+        }
+      ]
+    },
+    {
       "version": "5.2.0",
       "news": [
         {

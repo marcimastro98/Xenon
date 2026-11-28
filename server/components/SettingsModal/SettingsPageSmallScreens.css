@@ -5,6 +5,9 @@
 @container settings-page (min-width: 1500px) and (max-height: 820px) {
   #settings-overlay :is(.settings-group-bare, .settings-lock-group) { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
   #settings-overlay :is(#settings-smarthome-hub, #settings-energy-hub, #settings-unifi-hub, #settings-streaming-hub, #settings-remote-hub, #settings-remote-access, #settings-transfer, .sh-set-card, .sh-set-picker) { display: contents; }
+  /* Support: the plans take the right column whole, the two short sections stack on the left,
+     so nothing leaves a hole under "Xenon is free" while the plans set the row's height. */
+  #settings-overlay .settings-support-group > .support-plans { grid-column: 2; grid-row: 1 / span 2; }
 }
 @container settings-page (max-height: 620px) {
   #settings-overlay .settings-row,
@@ -63,7 +66,8 @@
   /* Open, the nav carries the scroll and takes most of the window. */
   #settings-overlay .settings-nav.is-open { max-height: 72%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
   #settings-overlay .settings-nav.is-open .settings-nav-scroll { flex: 0 0 auto; overflow: visible; }
-  #settings-overlay .settings-page-title { padding-right: 0; font-size: 22px; line-height: 32px; }
+  /* The folded rail right above already names the page: the heading stays for screen readers only. */
+  #settings-overlay .settings-page-title { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #settings-overlay .native-promo { left: 16px; right: 16px; width: auto; max-width: none; }
   #settings-overlay .settings-status { right: 16px; bottom: 12px; }
 }

@@ -146,12 +146,12 @@
   text-overflow: ellipsis;
 }
 
-/* Nothing playing: only the picture and the controls on screen. The words keep
-   their room, invisible, so the keys stay exactly where a song puts them: centred
-   on the picture, they dropped a line each time a track started (#154). The title
-   stays readable to screen readers; a source picker, when there is one, shows. */
+/* Nothing playing: the picture, "Nothing playing" and what to do where a song's
+   words go, so the keys stay exactly where a song puts them: centred on the picture,
+   they dropped a line each time a track started (#154). Only the source is hidden;
+   a source picker, when there is one, shows. */
 .media-panel.is-empty .ph-label { display: none; }
-.media-panel.is-empty :is(.media-textblock, .app-pill) { opacity: 0; pointer-events: none; }
+.media-panel.is-empty .app-pill { opacity: 0; pointer-events: none; }
 .media-panel.is-empty .media-app-row:not(:has(.media-source-picker:not([hidden]))) { visibility: hidden; }
 .media-panel.is-empty .media-artist:empty::before { content: '\a0'; }
 

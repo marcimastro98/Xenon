@@ -12,9 +12,11 @@
    distribute a fixed height at all: the rows take what their content needs and
    `.side-panel`, which is already `overflow: auto`, carries the remainder.
    Left alone on the Edge, which is the short screen the 1fr rule was written
-   for. */
+   for. Never under its content, and a share of what is left over: an upright
+   tablet's 788px tile kept its cards at their natural 370px over an empty half
+   (28 Nov 2026), with the blocks below growing (flex: 1 0 auto). */
 .is-stacked .system-grid {
-  grid-auto-rows: minmax(min-content, auto);
+  grid-auto-rows: minmax(min-content, 1fr);
   overflow: visible;
 }
 /* And the tile has to be able to SCROLL that remainder, which it could not.
@@ -32,7 +34,7 @@
   overflow-y: auto;
   overflow-x: hidden;
 }
-.is-stacked .system-block { flex: 0 0 auto; min-height: min-content; }
+.is-stacked .system-block { flex: 1 0 auto; min-height: min-content; }
 .is-stacked .stat-box { min-height: min-content; }
 /* The Volume tab is a SIZE container on the desktop grid (AudioSection.css), and
    size containment makes its content count as zero height. Under the
@@ -81,5 +83,7 @@
 }
 
 .is-stacked .cal-pane { overflow-y: auto; }
-.is-stacked .cal-pane .calendar-card,
+/* The month never under its content, and it takes what is left over: in an upright tablet's
+   788px tile a month at its natural size left an empty half under the events (28 Nov 2026). */
+.is-stacked .cal-pane .calendar-card { flex: 1 0 auto; }
 .is-stacked .upcoming-block { flex: 0 0 auto; }

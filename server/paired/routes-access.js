@@ -7,6 +7,7 @@ const { nextSettingsRev } = require('../settings/settings-rev.js');
 const { hub } = require('../settings/current.js');
 const { broadcastSSE } = require('../http/sse-clients.js');
 const remoteAccessLib = require('./remote-access.js');
+const usageMarks = require('../usage-marks/index.js');
 
 /** @type {Record<string, (req: any, res: any, context: any, engine?: any) => Promise<void>>} */
 const branches = {
@@ -65,6 +66,8 @@ const branches = {
         res.end(JSON.stringify({ ok: false, error: r.error }));
         return;
       }
+      // A new install's first week: it paired a phone or tablet (counted once, anonymous).
+      usageMarks.mark('start.phone').catch(() => {});
       res.writeHead(200, {
         'Content-Type': 'application/json',
         'Cache-Control': 'no-store',

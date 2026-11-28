@@ -1,17 +1,18 @@
 'use strict';
 // The person's own Bit on the dashboard (server/bit/, GET /api/bit and the 'bit'
-// event, which BitApp passes on as 'xenon-bit'): in the corner, next to the
-// clock or both (prefs.place), an egg until it hatches. Tapping it opens its
+// event, which BitApp passes on as 'xenon-bit'): in the top bar next to the clock, full or minimal, or
+// nowhere (prefs.place 'topbar' | 'off'); a little computer until it is born (birth.js). The corner of the
+// dashboard is gone (27 Nov 2026): walking and teleporting live on the desktop (desk.js). Tapping it opens its
 // pocket (pocket.js), the chat or its room (sheet.js), as the person chose (prefs.tap).
 //
-// One Bit on screen: with the Vitals' Bit on, that one already stands in these
-// places wearing the same look, so this one steps aside; in the clock it shares
+// One Bit on screen: with the Vitals' Bit on, that one already stands there
+// wearing the same look, so this one steps aside; in the clock it shares
 // #clock-bit with a folded message, which goes in front (BitCompanion.css).
 // Its buttons carry data-own-bit, so it moves with every moment (moments.js). In the shell it
 // also brings Bit onto the desktop (desk.js).
 (() => {
   let bit = null; // the last answer of the server, through BitApp
-  const spots = { corner: null, chip: null }; // each { node, btn, kind } while it stands there
+  let chip = null; // { node, btn, kind } while it stands by the clock
 
   const app = () => window.BitApp;
 
@@ -25,15 +26,10 @@
     return noClock ? null : document.getElementById('clock-bit');
   }
 
-  /** Where this Bit stands now: { corner, chip }. */
+  /** Whether this Bit stands by the clock now (its computer too, until it is born on its stage). */
   function wanted() {
-    const none = { corner: false, chip: false };
-    if (bit?.ok !== true || !bit.prefs || vitalsBitOn()) return none;
-    const place = bit.prefs.place;
-    if (place === 'off') return none;
-    // The egg waits in one place only: the corner, or the clock when that is all it has.
-    if (!bit.hatched) return { corner: place !== 'topbar', chip: place === 'topbar' && !!clockSlot() };
-    return { corner: place === 'corner' || place === 'both', chip: (place === 'topbar' || place === 'both') && !!clockSlot() };
+    if (bit?.ok !== true || !bit.prefs || vitalsBitOn() || window.BitBirth?.showing()) return false; // born on its stage first
+    return bit.prefs.place !== 'off' && !!clockSlot();
   }
 
   function label() {
@@ -67,18 +63,6 @@
     return btn;
   }
 
-  function mountCorner(kind) {
-    const node = makeEl('div', 'bitc');
-    node.id = 'bit-companion';
-    const btn = button('bitc-sprite');
-    node.append(btn);
-    document.body.append(node);
-    mountBit(btn, false);
-    spots.corner = { node, btn, kind };
-    window.BitStroll?.arm();
-    window.BitSigns?.paint();
-  }
-
   // In the clock: a calm Bit between moves, like every other mark of the bar.
   function mountChip(kind) {
     const slot = clockSlot();
@@ -87,7 +71,8 @@
     slot.prepend(btn);
     slot.hidden = false;
     mountBit(btn, true);
-    spots.chip = { node: btn, btn, kind };
+    chip = { node: btn, btn, kind };
+    window.BitSigns?.paint();
     reflow();
   }
 
@@ -96,36 +81,32 @@
     if (bar?.reflowIsland) bar.reflowIsland();
   }
 
-  function unmount(name) {
-    const spot = spots[name];
-    if (!spot) return;
-    const slot = name === 'chip' ? spot.node.parentNode : null;
-    spot.node.remove();
-    spots[name] = null;
+  function unmount() {
+    if (!chip) return;
+    const slot = chip.node.parentNode;
+    chip.node.remove();
+    chip = null;
     if (slot && !slot.children.length) { slot.hidden = true; reflow(); }
     if (app()) app().sweep();
   }
 
-  // The egg and the Bit are different players: a hatch draws the places again.
+  // The egg and the Bit are different players: a hatch draws it again.
   function sync() {
     const want = wanted();
     const kind = bit?.hatched ? 'bit' : 'egg';
-    for (const name of ['corner', 'chip']) {
-      const spot = spots[name];
-      if (spot && (!want[name] || spot.kind !== kind)) unmount(name);
-      if (want[name] && !spots[name]) {
-        if (name === 'corner') mountCorner(kind); else mountChip(kind);
-      }
-    }
-    for (const spot of Object.values(spots)) if (spot) spot.btn.setAttribute('aria-label', label());
+    if (chip && (!want || chip.kind !== kind || !chip.node.isConnected)) unmount();
+    if (want && !chip) mountChip(kind);
+    chip?.btn.setAttribute('aria-label', label());
   }
 
   // Once it hatched, a closed month (or year) is told once, with its card in the sheet (recap.js), and an
   // unread one goes when its month gives way to the next.
   const WEEK = 7 * 24 * 3600 * 1000;
   let met = false; // this page opened the room by itself
+  let meetNow = null; // the meeting waiting for a gap: the first run melting away opens it at once
   let filed = null; // the ids last filed from this page
   let setupReady = null; // settles once room-setup.js has run (or failed to load)
+  const BOOT_TRIES = 300; // a second each: a page that never reads its settings stops asking
   const say = (key, vars = {}) => String(t(key)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
   const num = (n) => Number(n).toLocaleString(typeof lang === 'string' ? lang : 'en');
 
@@ -143,20 +124,44 @@
     }))], { bit: ids });
   }
 
-  // Until the egg hatched and its setup is done (room-setup.js), the room opens by itself once each time
-  // the page opens, after the first-run choice and anything else on screen: the corner alone is too small
-  // to be found. Closed before that, it opens again the next time; never where no Bit is wanted, nor in
-  // the pocket's little window (js/ai/sheet-page.js), which holds the pocket alone.
+  // Until its setup is done (room-setup.js), the room opens by itself once (the stage of its birth while it
+  // is still to be born, birth.js), after the first-run choice and
+  // anything else on screen: by the clock alone it is too small to be found. The engine keeps that it did
+  // (prefs.met): closed, it waits by the clock and the setup waits in the room; opening at every page took
+  // the whole screen from someone who had just updated (27 Nov 2026). Never where no Bit is wanted, nor in the
+  // pocket's little window (js/ai/sheet-page.js), which holds the pocket alone.
+  async function rememberMet() {
+    try {
+      const base = typeof SERVER === 'string' ? SERVER : '';
+      await fetch(`${base}/api/bit/prefs`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ met: true }) });
+    } catch (err) {
+      console.warn('[bit] that its room opened was not saved, it opens again next time:', err.message);
+    }
+  }
+
   function meetRoom() {
-    const waiting = () => bit.hatched !== true || bit.prefs?.setup !== true;
+    const waiting = () => bit.prefs?.setup !== true;
     const pocketWindow = /[?&]alone=pocket(&|$)/.test(window.location?.search || ''); // sheet-page.js loads later
-    if (met || pocketWindow || bit.prefs?.place === 'off' || !waiting()) return;
+    if (met || pocketWindow || bit.prefs?.place === 'off' || bit.prefs?.met === true || !waiting()) return;
     met = true;
-    const show = () => { if (waiting() && window.BitSheet && !window.BitSheet.isOpen()) window.BitSheet.open(); };
+    const show = () => {
+      if (!waiting() || bit.prefs?.met === true || window.BitSheet?.isOpen()) return;
+      if (bit.hatched ? window.BitSheet?.open() : window.BitBirth?.open()) rememberMet();
+    };
     const I = window.XenonInterrupts;
-    const go = () => (I ? I.whenIdle(show, { priority: I.PRIORITY.message }) : show());
-    // A Bit not set up opens on its setup: not before the file that draws it is in (loadSetup).
-    if (bit.hatched && !window.BitSetup && setupReady) setupReady.then(go); else go();
+    // The Bit is often heard before the settings are read (js/settings/save.js) and before the first
+    // run, where one is due, is on screen: opened then, the room sat under the question (27 Nov 2026).
+    const booted = () => (typeof _hubHydratedFromServer === 'undefined' || _hubHydratedFromServer === true)
+      && (!window.UsageAsk?.shouldAsk() || window.UsageAsk.isOpen());
+    let tries = 0;
+    const go = () => {
+      if (!booted()) { if (++tries < BOOT_TRIES) setTimeout(go, 1000); return; }
+      if (!I) { show(); return; }
+      const cancel = I.whenIdle(() => { meetNow = null; show(); }, { priority: I.PRIORITY.message });
+      meetNow = () => { meetNow = null; cancel(); show(); };
+    };
+    // Not before the file that draws it is in (loadSetup): its setup, or its birth.
+    if (!(bit.hatched ? window.BitSetup : window.BitBirth) && setupReady) setupReady.then(go); else go();
   }
 
   function tellEgg() {
@@ -169,7 +174,7 @@
   function heard(next) {
     bit = next;
     sync();
-    if (bit?.ok === true && bit.prefs?.setup !== true) loadSetup();
+    if (bit?.ok === true && (bit.prefs?.setup !== true || !bit.hatched)) loadSetup(); // a backup brings prefs, never a Bit
     tellEgg();
   }
 
@@ -181,6 +186,10 @@
 
   if (typeof addEventListener === 'function') {
     addEventListener('xenon-bit', (e) => { if (e.detail) heard(e.detail); });
+    addEventListener('xenon-bit-birth', () => sync()); // its stage opened or closed (birth.js)
+    // The first question melts into the stage itself (usage-ask.js): left to the gap the queue finds a tick
+    // later, the dashboard showed for two seconds in between and a card got in first (28 Nov 2026).
+    addEventListener('xenon-first-run-done', () => meetNow?.());
   }
   // Scripts only some pages need, added once in this order; the last one's tag comes back.
   function load(srcs) {
@@ -194,35 +203,36 @@
     return tag;
   }
 
-  // The guided setup (room-setup.js) is fetched only while it is still due: an egg, or a Bit not set up.
+  // The guided setup (room-setup.js) is fetched only while it is still due: a Bit not yet born, or not set up;
+  // with a Bit not yet born, also the stage of its birth (birth-fx.js, birth-talk.js, birth.js).
   function loadSetup() {
     if (setupReady) return;
-    const tag = load(['js/bit-companion/room-setup.js']);
+    const tag = load([...(bit?.hatched ? [] : ['js/bit-companion/birth-fx.js', 'js/bit-companion/birth-talk.js', 'js/bit-companion/birth.js']), 'js/bit-companion/room-setup.js']);
     setupReady = new Promise((done) => { tag.onload = done; tag.onerror = done; });
   }
 
   const known = app()?.state();
   if (known) heard(known);
 
-  // Bit on the desktop (desk.js, its pictures desk-frames.js, its screens desk-screens.js, its place desk-spot.js, a try-on desk-try.js, their cells
-  // shared/src/bit-cells*.js) is loaded only where the shell can draw it, so a browser, a phone or a layer
-  // page never fetches it.
+  // Bit on the desktop (desk.js, its pictures desk-frames.js, its screens desk-screens.js, its place
+  // desk-spot.js, a try-on desk-try.js, its strolls desk-stroll.js, their cells shared/src/bit-cells*.js)
+  // is loaded only where the shell can draw it, so a browser, a phone or a layer page never fetches it.
   function loadDesk() {
     const caps = window.__XENON_NATIVE_CAPS__ || {};
     if (window.__XENON_NATIVE__ !== true || caps.bitDesk !== true || (typeof isLayerPage === 'function' && isLayerPage())) return;
-    load(['shared/src/bit-cells.js', 'shared/src/bit-cells-warp.js', 'js/bit-companion/desk-frames.js', 'js/bit-companion/desk-screens.js', 'js/bit-companion/desk-spot.js', 'js/bit-companion/desk-try.js', 'js/bit-companion/desk.js']);
+    load(['shared/src/bit-cells.js', 'shared/src/bit-cells-warp.js', 'js/bit-companion/desk-frames.js', 'js/bit-companion/desk-screens.js', 'js/bit-companion/desk-spot.js', 'js/bit-companion/desk-try.js', 'js/bit-companion/desk-stroll.js', 'js/bit-companion/desk.js']);
   }
   loadDesk();
 
   // The signs it holds up (signals.js, signs.js on the shared table bit-signs.js) from the start, with their styles and the pocket's,
-  // its extras (perks.js) and its room's desktop rows (room-desk.js); the pocket itself (pocket.js) the first time it is asked for.
+  // its extras (perks.js), its room's rows for the other screens (room-desk.js) and the bar pictures (bar-pick.js); the pocket itself (pocket.js) the first time it is asked for.
   let pocketReady = null;
   function loadSigns() {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = 'components/BitPocket/BitPocket.css';
     document.head.append(css);
-    load(['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js']);
+    load(['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js']);
   }
   loadSigns();
 
@@ -240,13 +250,16 @@
     if (window.BitSheet?.open() === false) addEventListener('xenon-bit', () => window.BitSheet?.open(), { once: true });
   }
 
-  /** A tap on one of its Bits: what the person chose (prefs.tap); an egg opens its room, where it hatches. */
+  /** A tap on one of its Bits: what the person chose (prefs.tap); its computer opens the stage of its birth. */
   function tap(anchor) {
-    const choice = bit?.hatched ? bit.prefs?.tap || 'pocket' : 'room';
+    const choice = bit?.hatched ? bit.prefs?.tap || 'pocket' : 'birth';
     if (choice === 'chat') window.DashboardOpen?.run({ open: 'chat' });
+    else if (choice === 'birth') { if (!window.BitBirth?.open()) room(); }
     else if (choice === 'room') room();
     else pocket({ anchor });
   }
 
-  window.BitCompanion = { listen, sync, tap, pocket, room, state: () => bit, spots: () => ({ corner: spots.corner?.btn, chip: spots.chip?.btn }) };
+  // Its birth on the stage, or waiting for the first run to end: a 'widgets only' page leaves after it (layers-shell.js).
+  const meeting = () => meetNow !== null || window.BitBirth?.showing() === true;
+  window.BitCompanion = { listen, sync, tap, pocket, room, meeting, state: () => bit, spots: () => ({ chip: chip?.btn }) };
 })();

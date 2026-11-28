@@ -17,6 +17,8 @@ pub(super) fn builder<'a>(
     // made every machine without an Edge open a window shaped like a panel
     // it does not have, which on macOS — where the window cannot be built
     // full-screen — is the first thing an installer shows you.
+    // macOS never builds the window full-screen (below), so it leaves the third one unread.
+    #[cfg_attr(target_os = "macos", allow(unused_variables))]
     let (init_w, init_h, init_fullscreen) =
         monitor::initial_window(app.handle(), display_prefs);
     let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))

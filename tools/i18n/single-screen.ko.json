@@ -1,7 +1,7 @@
 {
   "ko": {
-    "meta.title": "Windows, Mac, Linux 바탕화면 위젯: Xenon",
-    "meta.desc": "화면 하나로 Xenon 위젯을 바탕화면, 게임 위, 앱 옆에 둡니다. 날씨, 음악, PC 상태, Deck 키. Windows, macOS·Linux 베타.",
+    "meta.title": "윈도우11 바탕화면 위젯: PC 온도, 음악, 날씨",
+    "meta.desc": "윈도우11 바탕화면에 무료 위젯을 둡니다. CPU·GPU 온도, 음악, 날씨, Deck 키를 게임 위나 앱 옆에도 띄웁니다. macOS·Linux는 베타.",
     "ld.q1": "Xenon을 쓰려면 두 번째 모니터가 필요한가요?",
     "ld.a1": "아니요. Xenon 앱에서는 위젯을 바탕 화면이나 앱 위에 둘 수 있고, Alt+Shift+X를 누르면 어느 앱에서나 Xenon이 열립니다. 두 번째 화면이나 페어링한 휴대폰은 선택 사항입니다.",
     "ld.q2": "오버레이가 게임 안으로 들어가나요?",
@@ -10,9 +10,9 @@
     "ld.a3": "아니요. Windows와 macOS에서는 시스템 자체의 캡처와 동영상 인코더를 쓰므로 어떤 그래픽 카드에서도 작동합니다. 기본으로 꺼져 있으며, 보관하는 몇 분의 영상은 메모리가 아니라 디스크에 있습니다.",
     "ld.q4": "이 기능들은 유료인가요?",
     "ld.a4": "아니요. 화면 위젯, 오버레이, 스크린샷, 녹화, 인스턴트 리플레이, 갤러리는 무료이며 계정이 필요 없습니다.",
-    "os.h1": "한 화면에서 쓰는 Xenon",
+    "os.h1": "한 화면에서 쓰는 바탕화면 위젯",
     "os.lede": "Xenon은 위젯, 게임 성능 오버레이, 스크린샷, 녹화, 인스턴트 리플레이를 지금 쓰는 화면에 띄웁니다. 두 번째 모니터도 계정도 필요 없고, 게임에 아무것도 주입하지 않습니다.",
-    "os.updated": "최종 업데이트: 2026년 11월 24일",
+    "os.updated": "최종 업데이트: 2026년 11월 28일",
     "os.intro": "이 모든 것은 <strong>Xenon 앱</strong>에 있습니다. Windows에서 동작하며 macOS와 Linux는 베타입니다. 원하면 두 번째 화면이나 휴대폰의 대시보드도 그대로 쓸 수 있고, 그 대시보드로 이 페이지의 모든 것을 제어할 수 있습니다.",
     "os.jump.widgets": "위젯",
     "os.jump.menu": "Xenon, 한곳에서",
@@ -60,6 +60,14 @@
     "os.faq.price.a": "아니요. 화면 위젯, 오버레이, 스크린샷, 녹화, 인스턴트 리플레이, 갤러리는 무료이며 계정이 필요 없습니다.",
     "os.cta.h": "Xenon 다운로드",
     "os.cta.p": "무료이며 계정이 필요 없습니다. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows용 Xenon 다운로드</a> 또는 <a href=\"/download.html\">다운로드 페이지</a>에서 시스템을 고르세요.",
-    "os.pic.alt": "Xenon 위젯이 놓인 바탕 화면: 열린 창 옆에 날씨, 음악, 시스템 그래프"
+    "os.pic.alt": "Xenon 위젯이 놓인 바탕 화면: 열린 창 옆에 날씨, 음악, 시스템 그래프",
+    "os.faq.temp.q": "윈도우11 바탕화면에 CPU 온도 위젯을 둘 수 있나요?",
+    "os.faq.temp.a": "네. Bit에게 <strong>“시스템 타일을 바탕화면에 놔 줘”</strong>라고 하거나 Xenon의 <strong>화면</strong>에서 추가하세요. Windows에서 CPU 온도를 보려면 센서를 한 번 설치해야 합니다. <strong>센서 설치</strong>를 누르고 Windows 확인 창을 수락하세요. <a href=\"/sensor-panel.html\">센서 패널 가이드</a>에 모든 측정값이 정리되어 있습니다.",
+    "os.faq.rain.q": "Xenon에서 Rainmeter 스킨을 쓸 수 있나요?",
+    "os.faq.rain.a": "아니요. Xenon에는 자체 위젯이 있습니다. 대시보드 타일과 <a href=\"/catalog/\">카탈로그</a>의 위젯입니다. Xenon Maker나 베타인 위젯 SDK로 새로 만들 수 있지만, Rainmeter 스킨은 불러올 수 없습니다.",
+    "ld.q5": "윈도우11 바탕화면에 CPU 온도 위젯을 둘 수 있나요?",
+    "ld.a5": "네. Bit에게 “시스템 타일을 바탕화면에 놔 줘”라고 하거나 Xenon의 화면에서 추가하세요. Windows에서 CPU 온도를 보려면 센서를 한 번 설치해야 합니다. 센서 설치를 누르고 Windows 확인 창을 수락하세요. 센서 패널 가이드에 모든 측정값이 정리되어 있습니다.",
+    "ld.q6": "Xenon에서 Rainmeter 스킨을 쓸 수 있나요?",
+    "ld.a6": "아니요. Xenon에는 자체 위젯이 있습니다. 대시보드 타일과 카탈로그의 위젯입니다. Xenon Maker나 베타인 위젯 SDK로 새로 만들 수 있지만, Rainmeter 스킨은 불러올 수 없습니다."
   }
 }

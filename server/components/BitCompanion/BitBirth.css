@@ -1,0 +1,103 @@
+/* A new Bit's birth (js/bit-companion/birth.js): a stage of its own over the whole screen, the computer
+   (then the Bit) on one side and its words on the other, one above the other on a tall screen. The canvas
+   (birth-fx.js) draws the change over everything; the rest fades when the Bit flies to its place. */
+.bbirth {
+  --bbirth-ink: var(--accent);
+  position: fixed; inset: 0; z-index: 2100; display: grid; overflow: auto;
+  color: var(--text);
+}
+.bbirth:focus { outline: none; }
+.bbirth :focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; }
+.bbirth-back { position: fixed; inset: 0; background: color-mix(in oklab, var(--bg) 92%, #000); animation: bbirth-fade 240ms ease-out both; }
+/* Opened inside the melt of the first question: the melt is the fade, the ground is there at once. */
+.bbirth.is-melted .bbirth-back { animation: none; }
+.bbirth-scene {
+  position: relative; display: grid; justify-items: center; align-content: center; gap: clamp(16px, 3vmin, 32px);
+  min-height: 100%; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  animation: bbirth-fade 240ms ease-out both;
+}
+.bbirth-figure { width: clamp(150px, min(60vw, 42vh), 340px); aspect-ratio: 18 / 17; }
+.bbirth-bit { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
+.bbirth-bit svg { display: block; width: 100%; height: 100%; }
+/* Switched off, the computer is the one thing to press: it gives under the finger like a real switch. */
+.bbirth-bit[data-hatch]:active svg { transform: translateY(2%) scale(0.98); }
+.bbirth-hint { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.45; text-wrap: pretty; }
+.bbirth-words { display: grid; justify-items: center; gap: 14px; width: min(100%, 34rem); text-align: center; }
+.bbirth-title { margin: 0; font-size: clamp(22px, 1.4vw + 14px, 30px); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.bbirth-lead { margin: 0; color: var(--muted-text); font-size: 16px; line-height: 1.45; text-wrap: pretty; }
+.bbirth-note { margin: 0; color: var(--muted-text); font-size: 14px; }
+.bbirth-note:empty { display: none; }
+.bbirth .bitc-acts { width: 100%; }
+.bbirth .bitc-seg-btn { font-size: 15px; }
+
+/* The lines its computer types while it boots. */
+.bbirth-log {
+  display: grid; gap: 6px; min-height: calc(3 * 1.5em + 12px); margin: 0; padding: 0; list-style: none; justify-self: stretch;
+  font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace; font-size: clamp(14px, 0.6vw + 11px, 18px);
+  line-height: 1.5; color: var(--muted-text); text-align: start;
+}
+.bbirth-log li::before { content: '> '; color: var(--bbirth-ink); }
+.bbirth-log li:last-child { color: var(--text); }
+
+/* What it says once born: its own line, in a pixel frame in its own colour, pointing at it. */
+.bbirth-say {
+  position: relative; margin: 0; padding: 14px 18px; max-width: 30rem;
+  background: var(--surface, var(--bg)); color: var(--text); border: 2px solid var(--bbirth-ink); box-shadow: 4px 4px 0 color-mix(in oklab, var(--bbirth-ink) 35%, transparent);
+  font-size: clamp(17px, 0.8vw + 12px, 22px); font-weight: 600; line-height: 1.4; text-wrap: pretty;
+  animation: bbirth-pop 180ms ease-out both;
+}
+.bbirth-say::before {
+  content: ''; position: absolute; left: calc(50% - 6px); top: -8px; width: 10px; height: 10px;
+  background: var(--surface, var(--bg)); border-left: 2px solid var(--bbirth-ink); border-top: 2px solid var(--bbirth-ink); transform: rotate(45deg);
+}
+.bbirth-number { margin: 0; color: var(--muted-text); font-size: 14px; font-variant-numeric: tabular-nums; }
+.bbirth-where { display: grid; gap: 16px; justify-self: stretch; text-align: start; animation: bbirth-pop 180ms ease-out both; }
+.bbirth-question { margin: 0; font-size: 18px; font-weight: 700; }
+.bbirth-question:focus { outline: none; }
+/* The talk after its hello (birth-talk.js): its name beside Next; the bar pictures without their own title,
+   since its line asks it. */
+.bbirth-name { display: flex; gap: 8px; }
+.bbirth-name-input {
+  flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-control, 8px);
+  background: var(--control-bg); color: var(--text); font: inherit; font-size: 16px; font-weight: 600;
+}
+.bbirth-name-input::placeholder { color: var(--muted-text); font-weight: 400; }
+.bbirth-talk .bitc-bars > .bitc-choice-title { display: none; }
+.bbirth-talk .bitc-bar-name { font-size: 15px; }
+/* Where it lives: each choice a strip with the chosen part lighter, as in its room's drawers, and Done the
+   only solid button, as wide as its word. "Sul desktop" names the desktop's rows; their own first title
+   would say "where" again. */
+.bbirth-rows { display: grid; gap: 14px; }
+.bbirth-rows .bitc-seg { gap: 4px; padding: 4px; border-radius: 10px; background: var(--control-bg); }
+.bbirth-rows .bitc-seg > .bitc-seg-btn { border-color: transparent; color: var(--muted-text); font-weight: 600; }
+.bbirth-rows .bitc-seg > .bitc-seg-btn[aria-pressed='true'] { background: color-mix(in oklab, var(--text) 16%, var(--control-bg)); color: var(--text); }
+.bbirth-rows :is(.bitc-part-title, .bitc-choice-title) { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted-text); }
+.bbirth-rows .bitc-part-title + .bitc-choice > .bitc-choice-title { display: none; }
+.bbirth-rows .bitc-part-title { margin-block: 6px -8px; }
+.bbirth-where .bitc-acts .bitc-seg-btn.is-main { flex: 0 0 auto; min-width: 9rem; padding-inline: 28px; }
+
+/* A wide screen: the Bit on the left, its words on the right, the bubble pointing at it. */
+@media (min-aspect-ratio: 5 / 4) and (min-width: 720px) {
+  .bbirth-scene { grid-template-columns: auto minmax(0, 34rem); justify-content: center; align-items: center; column-gap: clamp(28px, 5vw, 80px); }
+  .bbirth-words { justify-items: start; text-align: start; }
+  .bbirth-say::before { left: -8px; top: calc(50% - 6px); border-top: 0; border-bottom: 2px solid var(--bbirth-ink); }
+  .bbirth-figure { width: clamp(150px, min(32vw, 62vh), 360px); }
+  /* The pictures of the two top bars are whole bars: given the room, the clock and Bit beside it read. */
+  .bbirth-scene { transition: grid-template-columns 240ms ease-out; } /* Bit slides aside, never jumps */
+  .bbirth-scene:has(.bitc-bars) { grid-template-columns: auto minmax(0, 56rem); }
+  .bbirth-words:has(.bitc-bars) { width: min(100%, 56rem); }
+}
+
+/* The canvas over everything; the rest fades when it flies away. */
+.bbirth-fx { position: fixed; left: 0; top: 0; width: var(--bbirth-w, 100vw); height: var(--bbirth-h, 100vh); z-index: 1; pointer-events: none; }
+.bbirth.is-leaving { pointer-events: none; }
+.bbirth.is-leaving :is(.bbirth-back, .bbirth-scene) { opacity: 0; transition: opacity 320ms ease-out; }
+.bbirth-arriving { visibility: hidden; }
+
+@keyframes bbirth-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bbirth-pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bbirth-back, .bbirth-scene, .bbirth-say, .bbirth-where { animation: none; }
+  .bbirth-scene { transition: none; }
+  .bbirth.is-leaving :is(.bbirth-back, .bbirth-scene) { transition: none; }
+}

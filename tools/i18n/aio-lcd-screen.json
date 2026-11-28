@@ -1,6 +1,6 @@
 {
   "en": {
-    "meta.title": "AIO LCD screen: temps, FPS and GIFs on your pump, free",
+    "meta.title": "Free AIO LCD screen software: temps, FPS and GIFs",
     "meta.desc": "Show temperatures, FPS, the song, a clock or your own GIF on the screen of a CORSAIR iCUE LINK or NZXT Kraken pump. An iCUE LINK screen works with iCUE closed.",
     "ld.q1": "Do I need iCUE for a CORSAIR pump screen?",
     "ld.a1": "Not for the iCUE LINK AIO LCD: with iCUE closed, Xenon draws on it straight over USB, on Windows and as Beta on Linux. With iCUE open, Xenon's pump widget in iCUE does the same.",
@@ -10,7 +10,7 @@
     "ld.a3": "The iCUE LINK AIO LCD works on Linux as Beta, with OpenLinkHub closed. The other pumps need Windows, and there is no pump screen on a Mac.",
     "aio.h1": "Your AIO pump's screen, run by Xenon",
     "aio.lede": "The round or square screen on a CORSAIR iCUE LINK or NZXT Kraken pump can show what Xenon shows and change by itself: your temperatures and FPS while you play, the song while you listen to music, a clock or your own picture the rest of the time, and alerts as they arrive.",
-    "aio.updated": "Last updated: 26 November 2026",
+    "aio.updated": "Last updated: 28 November 2026",
     "aio.pic.alt": "Xenon, Screens, with the pump picked: a round face with the CPU at 61 °C and the GPU at 72 °C, PC readings on the pump now, the tabs What it shows, Alerts, Lights and Look, and the lines When you play and When you listen to music.",
     "aio.jump.shows": "What it shows",
     "aio.jump.styles": "Styles",
@@ -53,6 +53,10 @@
     "aio.faq.mac.q": "Does it work on Mac or Linux?",
     "aio.faq.mac.a": "The iCUE LINK AIO LCD works on Linux as Beta, with OpenLinkHub closed. The other pumps need Windows, and there is no pump screen on a Mac.",
     "aio.cta.h": "Download Xenon",
-    "aio.cta.p": "Free, with no account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Download Xenon for Windows</a>, or pick your system on the <a href=\"/download.html\">download page</a>. To let Xenon drive the pump and the fans too, read <a href=\"/fan-control.html\">Fan control without fan curves</a>."
+    "aio.cta.p": "Free, with no account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Download Xenon for Windows</a>, or pick your system on the <a href=\"/download.html\">download page</a>. To let Xenon drive the pump and the fans too, read <a href=\"/fan-control.html\">Fan control without fan curves</a>.",
+    "aio.faq.gif.q": "How do I put a GIF on my AIO screen?",
+    "aio.faq.gif.a": "Open <strong>Xenon → Screens</strong>, tap the pump and pick a line under What it shows. Choose <strong>Your own picture</strong>, then <strong>Use your own picture or GIF</strong>, and pick a PNG, JPG, WebP, GIF or WebM file of up to 20 MB.",
+    "ld.q4": "How do I put a GIF on my AIO screen?",
+    "ld.a4": "Open Xenon → Screens, tap the pump and pick a line under What it shows. Choose Your own picture, then Use your own picture or GIF, and pick a PNG, JPG, WebP, GIF or WebM file of up to 20 MB."
   }
 }

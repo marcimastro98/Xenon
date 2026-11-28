@@ -242,7 +242,7 @@ const DEFAULT_HUB_SETTINGS = Object.freeze({
   // preference about being interrupted, not a data opt-in.
   hubMessages: true,
   catalogDrops: true,
-  // The month's paid drops, shown once per session (js/store-catalog/catalog-drop.js). A new
+  // The Store's news, told by Bit (js/store-catalog/catalog-drop.js, server/store-drops/). A new
   // key on purpose: it starts on for everybody, whatever catalogDrops said.
   monthlyDrops: true,
   // `=== true` like versionPing, not `!== false`: a new outbound report starts
@@ -493,7 +493,7 @@ const DEFAULT_HUB_SETTINGS = Object.freeze({
   gameMode: true, // auto-pause ambient FX while a game / intensive app is running
   gameIgnore: Object.freeze([]), // apps the user says are not games (js/performance/game-ignore.js)
   gameAlways: Object.freeze([]), // apps the user says ARE games, e.g. one in a window (same rule)
-  bgGuard: true, // slow down, then still, an animated background that weighs on the PC (js/look/bg-guard.js)
+  bgGuard: true, bgFront: Object.freeze({ on: true, opacity: 100 }), // the guard (js/look/bg-guard.js); drawFront() over the widgets (js/look/bg-front.js)
   // Smart context profiles: per-activity page/lighting/deck/style that auto-apply
   // when the foreground activity changes and revert when it ends
   // (context-profiles.js). Off by default; empty entry = "don't touch that

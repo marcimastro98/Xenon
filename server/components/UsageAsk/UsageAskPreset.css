@@ -1,0 +1,13 @@
+/* The first run's second question: "What do you use it for?" (js/usage-ask/preset-step.js).
+   The rows are the first question's own (UsageAskQuestion.css); there are five of them, so
+   each sits a little closer and all five still fit a 2560x720 Edge without scrolling. */
+
+.uap-cards { gap: 5px; }
+.uap-cards .ua-card { padding: 9px 14px; }
+.uap-cards .ua-body { font-size: 13.5px; }
+
+@media (max-height: 760px) and (min-width: 901px) {
+  .uap-cards { gap: 4px; margin-top: 10px; }
+  .uap-cards .ua-card { padding: 6px 12px; }
+  .uap-cards .ua-row-title b { font-size: 15.5px; }
+}

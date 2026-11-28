@@ -110,10 +110,13 @@
       if (!overlaySelectors.includes(selector)) overlaySelectors.push(selector);
     }
 
-    function busy() {
+    // `away: true` is for what waits to be seen (the Store's news): a screen nobody has
+    // touched for a while is not one where somebody is busy.
+    function busy(opts) {
       if (!doc || !doc.body) return false;
       const c = doc.body.classList;
-      for (const cls of BUSY_CLASSES) if (c.contains(cls)) return true;
+      const away = !!(opts && opts.away === true);
+      for (const cls of BUSY_CLASSES) if (c.contains(cls) && !(away && cls === 'ambient-idle')) return true;
       return !!doc.querySelector(overlaySelectors.join(', '));
     }
 

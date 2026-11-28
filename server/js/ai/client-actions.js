@@ -115,6 +115,9 @@ function _aiExecuteClientAction(action, args) {
         window.Deck.switchProfileByName(String(args.profile));
       }
       break;
+    case 'add_starter_page':
+      if (window.StarterPage) window.StarterPage.addForBit(String(args.layout || ''));
+      break;
     case 'genesis_compose_page':
       if (window.Genesis) window.Genesis.composePage(args.name, args.widgets, { tabs: args.tabs, sizes: args.sizes });
       break;

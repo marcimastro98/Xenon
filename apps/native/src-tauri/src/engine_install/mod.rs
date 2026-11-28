@@ -51,7 +51,10 @@ pub use macos::ensure_login_item;
 
 use progress::Step;
 
-use place::{engine_answers, place_files, placed_version, wait_for_engine};
+use place::{engine_answers, place_files, wait_for_engine};
+// Only the Windows installer and the tests read the version a placed engine left.
+#[cfg(any(windows, test))]
+use place::placed_version;
 pub use selftest::selftest;
 // Only the tests read the stamp file by name.
 #[cfg(test)]
@@ -179,6 +182,7 @@ fn has_engine(root: &Path) -> bool {
 /// whose login entry went missing is repaired on the user's click, never behind
 /// their back. The one exception is phone mode on Windows, where no window is
 /// there to click on (windows::keep_task_for_phone).
+#[cfg(windows)]
 pub fn engine_on_disk() -> bool {
     target_root().map(|r| has_engine(&r)).unwrap_or(false)
 }

@@ -113,7 +113,9 @@ function scenePatch(found, kind, at, where) {
 
 // Bit says the name, the menu sends the id; only what is in the list is written.
 async function setScene(d, action) {
-  if (action.show != null && writer(d)) return setParts(d, action);
+  // The action validator fills a missing `show` with '': only a real one changes the parts,
+  // or every scene picked in the menu came back bad_parts (asked on Discord).
+  if (String(action.show ?? '').trim() && writer(d)) return setParts(d, action);
   if (!writer(d) || typeof d.settings.desktopScenes !== 'function') return { ok: false, error: 'unavailable' };
   const kind = String(action.for == null ? '' : action.for).trim().toLowerCase();
   if (kind && !SCENE_FOR.includes(kind)) return { ok: false, error: 'bad_for', choices: SCENE_FOR.slice() };

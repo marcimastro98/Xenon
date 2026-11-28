@@ -227,3 +227,39 @@ test('index-walk reads the host lines and its arguments, and never starts a host
   assert.deepEqual(args, { exe: 'x.exe', runs: 3, roots: ['C:/', 'D:/'] });
   assert.equal(IndexWalk.parseArgs(['--runs', 'x', 'C:/']).runs, 1);
 });
+
+const BgLayers = await import('../../tools/perf/bg-layers.mjs');
+
+test('bg-layers reads its flags and refuses a bad one', () => {
+  assert.deepEqual(BgLayers.parseArgs(['--fps', '60', '--gpu']), { code: null, preset: null, fps: 60, seconds: 6, base: 'HEAD', gpu: true });
+  assert.equal(BgLayers.parseArgs(['--preset', 'look.json']).fps, null, 'the fps of the preset unless --fps says otherwise');
+  assert.throws(() => BgLayers.parseArgs(['--code', 'a.js', '--preset', 'b.json']));
+  assert.throws(() => BgLayers.parseArgs(['--seconds', '0']));
+  assert.throws(() => BgLayers.parseArgs(['--what']));
+});
+
+test('bg-layers reads an exported background with its images, and refuses anything else', () => {
+  const look = { kind: 'bg', data: { code: 'function draw(){}', assets: { plate: 'data:image/webp;base64,AA' }, fps: 15 } };
+  assert.deepEqual(BgLayers.readPreset(JSON.stringify(look)), { code: 'function draw(){}', assets: { plate: 'data:image/webp;base64,AA' }, fps: 15 });
+  assert.deepEqual(BgLayers.readPreset(JSON.stringify({ kind: 'bg', data: { code: 'x', assets: [] } })), { code: 'x', assets: {}, fps: null });
+  assert.throws(() => BgLayers.readPreset(JSON.stringify({ kind: 'theme', data: { code: 'x' } })), /animated background/);
+  assert.throws(() => BgLayers.readPreset('{'));
+});
+
+test('bg-layers measures only the background of a code with no front layer', () => {
+  assert.deepEqual(BgLayers.modesFor('function draw(c){}'), ['back']);
+  assert.deepEqual(BgLayers.modesFor('// drawFrontier\nfunction draw(c){}'), ['back']);
+  assert.deepEqual(BgLayers.modesFor('function draw(c){}\nfunction drawFront(c){}'), ['back', 'front', 'naive']);
+});
+
+test('bg-layers counts composited frames and renderer frames per second', () => {
+  const ev = (name, ph = 'X') => ({ name, ph });
+  const out = BgLayers.readTrace([ev('Display::DrawAndSwap'), ev('Display::DrawAndSwap', 'E'), ev('Display::DrawAndSwap'), ev('DrawFrame'), ev('Other')], 2);
+  assert.deepEqual(out, { composited: 1, rendererFrames: 0.5 });
+});
+
+test('bg-layers measures the shipped Rain template, which has both layers', () => {
+  const code = BgLayers.rainTemplate();
+  assert.match(code, /function draw\(/);
+  assert.match(code, /function drawFront\(/);
+});

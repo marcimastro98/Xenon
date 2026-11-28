@@ -4,12 +4,13 @@
 //   - share: one choice at the top (its card, a short video, the setup's card with the Bit in it, the
 //     month's card once a month has closed), then only that one, with one row to copy, share or save
 //     it (card.js, clip.js, presets/share-card.js, recap.js);
-//   - about: its name, who it is, what it learns from the person, where it lives, how often it
-//     reacts, what a tap on it opens, the classic Bit elsewhere and its page on the site. An egg has only where it lives.
+//   - about: its name, where it lives (the dashboard's bar, bar-pick.js, and the other screens, room-desk.js),
+//     who it is, what it learns from the person, how often it reacts, what a tap on it opens, the classic Bit
+//     elsewhere and its page on the site. An egg has only where it lives.
 // The server keeps it all (POST /api/bit/name|prefs|publish); every answer goes through the room's hands.
 (() => {
   const TRAIT_KEYS = { gamer: 'gamer', nightOwl: 'night_owl', musicLover: 'music_lover', coder: 'coder', overclocker: 'overclocker', earlyBird: 'early_bird' };
-  const PLACES = ['corner', 'topbar', 'both', 'off'];
+  const PLACES = ['topbar', 'off']; // server/bit/prefs.js: the dashboard's top bar, or nowhere
   const REACTIONS = ['normal', 'few', 'off'];
   const ROAMS = ['mix', 'walk', 'stay'];
   const WARPS = ['any', 'crumble', 'beam', 'packet', 'glitch']; // bit-companion/warp.js
@@ -94,36 +95,37 @@
     return box;
   }
 
-  // In the corner: whether it strolls now and then, and the way back after a drag (stroll.js).
-  function roam(p, h) {
-    const box = choice(h.say('mybit_roam'), 'roam', ROAMS, p.roam || 'mix', (v) => h.say(`mybit_roam_${v}`), h);
-    if (!p.spot) return box;
-    const back = makeEl('button', 'bitc-seg-btn bitc-spot-back', h.say('mybit_spot_reset'));
-    back.type = 'button';
-    back.addEventListener('click', () => setPref({ spot: null }, h), { signal: h.signal });
-    box.append(back);
+  // On the other screens: whether it strolls along the bar now and then, sometimes teleporting (desk.js).
+  const roam = (p, h) => choice(h.say('mybit_roam'), 'roam', ROAMS, p.roam || 'mix', (v) => h.say(`mybit_roam_${v}`), h);
+
+  // How it teleports there: on a stroll with roam 'mix', and from one screen to the next.
+  const warpChoice = (p, h) => choice(h.say('mybit_warp'), 'warp', WARPS, p.warp || 'any', (v) => h.say(`mybit_warp_${v}`), h);
+
+  // Bit on the other screens, its own file (room-desk.js), under its own title.
+  const deskParts = (p, h, more = {}) => window.BitRoomDesk?.parts(p, h, { choice, setPref, roam, warp: warpChoice, ...more }) || [];
+  const title = (h, key) => makeEl('h3', 'bitc-part-title', h.say(key));
+
+  // In the dashboard: the pictures of its two bars and Hidden (bar-pick.js); a plain row if that file is missing.
+  function placeRow(p, h) {
+    const word = h.say('mybit_in_dashboard');
+    return window.BitBarPick?.build(p, h, { title: word, setPref }) || choice(word, 'place', PLACES, p.place, (v) => h.say(`mybit_place_${v}`), h);
+  }
+
+  // Where it lives, in the order a new Bit asks it (birth-talk.js): the dashboard, then the other screens.
+  function places(bit, h) {
+    const p = bit.prefs || {};
+    const box = makeEl('section', 'bitc-part bitc-prefs');
+    box.append(placeRow(p, h), ...(bit.hatched ? deskParts(p, h) : []));
     return box;
   }
 
-  // How it teleports: on a stroll with roam 'mix', and on its way to a place set here or elsewhere.
-  const warpChoice = (p, h) => choice(h.say('mybit_warp'), 'warp', WARPS, p.warp || 'any', (v) => h.say(`mybit_warp_${v}`), h);
-
-  // Bit on the desktop, its own file (room-desk.js), under its own title.
-  const deskParts = (p, h) => window.BitRoomDesk?.parts(p, h, { choice, setPref }) || [];
-  const title = (h, key) => makeEl('h3', 'bitc-part-title', h.say(key));
-
-  // Three parts, each under its title: how it behaves, in the dashboard, on the desktop.
+  // How it behaves, and the classic Bit in the rest of the app.
   function prefs(bit, h) {
     const p = bit.prefs || {};
     const box = makeEl('section', 'bitc-part bitc-prefs');
-    const place = choice(h.say('mybit_place'), 'place', PLACES, p.place, (v) => h.say(`mybit_place_${v}`), h);
-    if (!bit.hatched) { box.append(place); return box; }
     box.append(title(h, 'mybit_behaviour'));
     box.append(choice(h.say('mybit_reactions'), 'reactions', REACTIONS, p.reactions, (v) => h.say(`mybit_react_${v}`), h));
     box.append(choice(h.say('mybit_tap'), 'tap', TAPS, p.tap || 'pocket', (v) => h.say(`mybit_tap_${v}`), h));
-    box.append(title(h, 'mybit_in_dashboard'), place);
-    if (p.place === 'corner' || p.place === 'both') box.append(roam(p, h), warpChoice(p, h));
-    box.append(...deskParts(p, h));
     const label = makeEl('label', 'bitc-switch');
     const tick = makeEl('input');
     tick.type = 'checkbox';
@@ -241,10 +243,10 @@
 
   function about(bit, h) {
     const box = makeEl('div', 'broom-panel-body');
-    if (!bit.hatched) { box.append(prefs(bit, h)); return box; }
+    if (!bit.hatched) { box.append(places(bit, h)); return box; }
     const facts = makeEl('ul', 'bitc-facts');
     for (const line of factsOf(bit, h)) facts.append(makeEl('li', '', line));
-    box.append(...[nameField(bit, h), facts, traits(bit, h), prefs(bit, h), site(bit, h)].filter(Boolean));
+    box.append(...[nameField(bit, h), places(bit, h), facts, traits(bit, h), prefs(bit, h), site(bit, h)].filter(Boolean));
     return box;
   }
 
@@ -266,6 +268,6 @@
     /** The share drawer opens on this part next: 'card', 'clip', 'setup' or 'recap'. */
     choose: (id) => { shareTab = id; },
     /** The rows the guided setup asks with (room-setup.js), the same ones this drawer shows. */
-    parts: Object.freeze({ choice, roam, warp: warpChoice, deskParts, PLACES }),
+    parts: Object.freeze({ choice, setPref, roam, warp: warpChoice, deskParts, placeRow, PLACES }),
   };
 })();

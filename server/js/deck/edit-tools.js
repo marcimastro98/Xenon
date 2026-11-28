@@ -66,7 +66,9 @@ window.DeckEditTools = (wrapper) => {
           const g = window.DeckModel.gridOf(cur, profileId);
           const cols = dim === 'cols' ? n : g.cols;
           const rows = dim === 'rows' ? n : g.rows;
-          saveConfig(instanceId, window.DeckModel.reshapeDeckConfig(cur, cols, rows, { compact: false, profileId }));
+          const next = window.DeckModel.reshapeDeckConfig(cur, cols, rows, { compact: false, profileId });
+          next.profiles.forEach((p) => { if (p.id === (profileId || next.activeProfile)) delete p.flow; });   // a grid chosen by hand stays as chosen
+          saveConfig(instanceId, next);
           render(tile, instanceId);
         };
         dec.addEventListener('click', () => setDim(grid[dim] - 1));

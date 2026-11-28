@@ -20,7 +20,7 @@ The program behind everything: it starts, answers the screen, saves settings, up
 |---|---|---|
 | **Updates** | Finds a new version, checks its signature, installs it and shows what is new. | `server/updates/**` `server/update-apply.ps1` `server/update-apply.sh` `server/grant-install-access.ps1` `server/helper-update.ps1` `server/release-asset-cli.js` and 10 more |
 | **Install and uninstall** | The scripts that put Xenon on a PC and take it off, on Windows, macOS and Linux, and its start at sign-in. | `server/install/**` `server/install.ps1` `server/install.sh` `server/uninstall.ps1` `server/uninstall.sh` `server/install-native.ps1` and 4 more |
-| **First run** | The loader, the welcome, the one question about the screen, the key that opens Xenon, and hints shown once. | `server/first-run/**` `server/js/usage-ask/**` `server/components/UsageAsk/**` `server/components/BootSplash/**` `server/components/XenonLoader/**` `server/components/GreetingSplash/**` and 4 more |
+| **First run** | Loader, welcome, first questions, starter layouts, the dashboard in a browser, the open key, one-time hints, first week. | `server/first-run/**` `server/usage-marks/**` `server/starter-presets/**` `server/js/usage-marks/**` `server/js/usage-ask/**` `server/js/starter-presets/**` and 10 more |
 | **Phones and tablets** | Pairing another device, HTTPS for it, and notifications sent to it. | `server/paired/**` `server/pair.html` `server/sw.js` `server/js/remote-access-page/**` `server/js/vendor/**` `server/components/RemoteAccessSettings/**` and 2 more |
 | **Settings** | The settings pages, their search, and saving without losing a change. Their rail is the Xenon menu's page list. | `server/settings/**` `server/js/settings/**` `server/js/settings-search/**` `server/components/SettingsModal/**` |
 | **Words** | Every text of the app in 11 languages, one file per language, and the glossary that keeps one name per thing. | `server/js/i18n.js` `server/js/i18n/**` `server/js/i18n-load.js` `server/app-strings/**` `tools/i18n/app-glossary.json` |
@@ -67,7 +67,7 @@ The assistant: chat, voice, memory and the things it can do on the PC.
 | Feature | What it does | Where |
 |---|---|---|
 | **Bit** | The assistant: chat and voice, the AI providers, its memory, its tools, and the looks and widgets it builds. | `server/ai/**` `server/js/ai/**` `server/js/bit-message-card/**` `server/components/AIPanel/**` `server/components/AskSheet/**` `server/components/BitMessage/**` and 3 more |
-| **Your own Bit** | Each person's own Bit: egg, growth, room, items, cards, video, tile, widget kit, site, desktop, pocket, signs. | `server/bit/**` `docs/bit.html` `docs/bit-page.js` `server/js/bit-companion/**` `server/components/BitCompanion/**` `server/components/BitPocket/**` and 3 more |
+| **Your own Bit** | Each person's own Bit: birth, growth, room, items, cards, video, tile, widget kit, site, desktop, pocket, signs. | `server/bit/**` `docs/bit.html` `docs/bit-page.js` `docs/bit-shop.js` `tools/bit-shop-site.mjs` `server/js/bit-companion/**` and 7 more |
 | **Capabilities** | The one list of things the PC can do, shared by Bit, the Deck and the menu. | `server/capabilities/**` `server/js/capabilities/**` |
 
 ## Store and supporters
@@ -77,7 +77,7 @@ The catalog of looks and widgets, and what supporters get.
 | Feature | What it does | Where |
 |---|---|---|
 | **Supporters and Sparks** | Supporter codes, Sparks, the trial pass asked by email, what they unlock, the sheet before joining, the hub's messages. | `server/store-supporters/**` `server/components/SparksStore/**` `server/components/SupportAsk/**` `server/components/SupportGoal/**` `server/components/SupportSheet/**` `server/components/XenonCredits/**` and 4 more |
-| **Store** | The catalog: browse, buy, install, rate and update looks, widgets and packs. | `server/store-catalog/**` `server/community-*.js` `server/icon-packs.js` `server/sound-packs.js` `server/js/community-gallery/**` `server/js/installed-manager/**` and 4 more |
+| **Store** | The catalog: browse, buy, install, rate and update looks, widgets and packs. | `server/store-catalog/**` `server/store-drops/**` `server/community-*.js` `server/icon-packs.js` `server/sound-packs.js` `server/js/community-gallery/**` and 5 more |
 | **Sharing a look** | Export and import of themes, pages and packs as a code, with the safety checks on what comes in. | `server/js/presets/**` |
 
 ## On top of the desktop
@@ -91,7 +91,7 @@ What Xenon shows outside the dashboard: widgets on the desktop, the menu, alerts
 | **Pump screens** | The LCD on an AIO pump: faces by moment and alert, Store faces, its ring; shown by iCUE, NZXT CAM or Xenon over USB. | `server/pump-screen/**` `server/pump-face.html` `server/pump-widget.html` `server/js/pump/**` `server/components/PumpFace/**` `server/menu/menu-pump*.js` and 6 more |
 | **Airflow (fan control)** | Xenon drives the PC's fans: fan check, brain, safety rules, the hands, a held LINK hub's lights, Xenon → Fans. | `server/airflow/**` `server/fan-hands.ps1` `server/fan-hands-lhm.ps1` `server/js/airflow/**` `server/menu/menu-airflow*.js` `server/js/menu/xenon-menu-airflow*.js` and 6 more |
 | **Xenon menu** | The menu over the desktop and Xenon's first pages: screens, capture, keys, Store. Its page list is Settings' rail too. | `server/menu/**` `server/menu.html` `server/components/XenonMenu/**` `server/js/menu/**` |
-| **Widgets on the desktop** | Widgets outside the dashboard: on the desktop or over a game, where and when they show. | `server/layers/**` `server/layer-lite.html` `server/widget-options/**` `server/js/layer-edit/**` `server/js/layers-shell/**` `server/components/LayerHost/**` and 1 more |
+| **Widgets on the desktop** | Widgets outside the dashboard: on the desktop or over a game, where and when they show, their glass. | `server/layers/**` `server/desktop-glass/**` `server/layer-lite.html` `server/widget-options/**` `server/js/layer-edit/**` `server/js/layers-shell/**` and 2 more |
 | **Alerts and drawing** | Notifications at the top centre of the screen, and drawing over the screen. | `server/alerts/**` `server/screen-alerts.html` `server/draw.html` `server/components/ScreenAlerts/**` `server/components/ScreenDraw/**` `server/components/Toast/**` and 1 more |
 
 ## Connected apps

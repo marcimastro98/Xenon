@@ -19,6 +19,8 @@ const SRC = readFileSync(join(HERE, '..', 'js', 'remote-control/remote-control.j
 //  2. A page opened later, with the setup unfinished, can reach the steps again.
 //  3. That way in exists in Settings only: the dashboard tile has no setup.
 //  4. Enable, Disable and Remove all devices wait for the tools to be there.
+//  5. The panel opens by itself only on a setup Xenon saved (or a link that works), not on the
+//     two tools alone.
 
 const NOTHING = {
   ready: false,
@@ -93,8 +95,18 @@ test('the steps stay on screen when both tools are installed', async () => {
   assert.equal(page.keyed('remote.panel_status'), undefined);
 });
 
+// The two tools are often there already (a gamer's Tailscale): alone they are not a setup, so a
+// page opened on them starts from what this is, never from "Access blocked" and "Remove all devices".
+test('tools alone open on what this is; only a setup Xenon saved opens the panel', async () => {
+  const bare = load(TOOLS);
+  await bare.render();
+  assert.ok(bare.keyed('remote.consent_btn'), 'a person who never began starts from what this is');
+  assert.equal(bare.keyed('remote.kill_btn'), undefined);
+  assert.equal(bare.keyed('remote.setup_close'), undefined);
+});
+
 test('a page opened later can reach the steps, and they can be closed again', async () => {
-  const page = load(TOOLS);
+  const page = load({ ...TOOLS, configured: true });
   await page.render();
   assert.equal(page.keyed('remote.tailscale_login_btn'), undefined, 'the panel comes first');
 
@@ -124,7 +136,7 @@ test('a finished setup keeps the way in, as one key among the others', async () 
 });
 
 test('the dashboard tile has no setup to open', async () => {
-  const page = load(TOOLS, { inSettings: false });
+  const page = load({ ...TOOLS, configured: true }, { inSettings: false });
   await page.render();
   assert.equal(page.keyed('remote.setup_open'), undefined);
   assert.ok(page.keyed('remote.kill_btn'));

@@ -4,6 +4,7 @@
 
 const DiskIntelligence = require('../js/disk/disk-intelligence.js');
 const { CLIENT_DIRS_MAX, CLIENT_FILES_MAX } = require('./limits.js');
+const { volumeOf } = require('./volume.js');
 
 function makeStatus({
   livingIndex, getIndexRoots, getDriveDetails, IS_WIN, helperPresent, scan, lastScan, loadSummary,
@@ -61,11 +62,12 @@ function makeStatus({
         ? { drive: best.path, label: best.label, model: '', fileSystem: best.fileSystem, driveType: best.driveType }
         : { drive: '', label: '', model: '', fileSystem: '', driveType: '' };
     };
-    out.roots = ((await getIndexRoots().catch(() => [])) || []).map((p, i) => {
+    // Each root's size and free space, so the tile has the drives to show before the index is ready.
+    out.roots = await Promise.all(((await getIndexRoots().catch(() => [])) || []).map(async (p, i) => {
       const rootPath = String(p || '');
-      return { i, path: rootPath, ...annotate(rootPath) };
-    });
-    out.driveDetails = volumes;
+      return { i, path: rootPath, ...annotate(rootPath), volume: await volumeOf(rootPath) };
+    }));
+    out.driveDetails = await Promise.all(volumes.map(async (v) => ({ ...v, volume: await volumeOf(v.path) })));
     // Legacy field: bare drive letters, which only exist on Windows. The client
     // falls back to it when driveDetails is absent, so it stays.
     out.drives = await listDrives();

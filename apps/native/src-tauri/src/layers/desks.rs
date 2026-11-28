@@ -139,7 +139,7 @@ pub fn from_ids(current: &[u8], ids: &[u8]) -> Option<Desk> {
     if current.len() != 16 {
         return None;
     }
-    let at = ids.chunks_exact(16).position(|id| id == current)?;
+    let at = ids.as_chunks::<16>().0.iter().position(|id| id.as_slice() == current)?;
     Some(Desk::new(at as u32 + 1, count))
 }
 

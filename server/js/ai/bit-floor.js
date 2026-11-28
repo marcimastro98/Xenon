@@ -4,10 +4,8 @@
 // bubble with what Bit says. The bubble holds one line (the hello of an empty
 // chat, a few words as a turn starts, an answer when poked) and the chat's
 // status (the dots, the steps of a long turn), which moves in here.
-// ai-bit-chat.js mounts the Bit and turns its mood; this file builds the places,
-// speaks, and tells the page when a chat on screen lies under the corner Bit,
-// which then steps aside (BitCompanion.css): two Bits one over the other read
-// as a glitch. Anywhere else the corner Bit stays, egg included.
+// ai-bit-chat.js mounts the Bit and turns its mood; this file builds the places
+// and speaks.
 (() => {
   const POKE_MS = 4500; // a poke's line, then back to the line underneath
   const POKE_GAP_MS = 700; // taps closer than this are one poke
@@ -22,9 +20,7 @@
   let pokeTimer = 0;
   let pokedAt = 0;
   let lastStatus = '';
-  let seen = null;
   let sized = null;
-  const onScreen = new Set();
 
   const panes = () => document.querySelectorAll('[data-chatf="pane"]');
 
@@ -32,33 +28,6 @@
     const n = document.createElement(tag);
     n.className = cls;
     return n;
-  }
-
-  const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-
-  // The corner keeps its box while it steps aside (visibility), so it is measured the same either way.
-  function tellCorner() {
-    onScreen.forEach((h) => { if (!h.isConnected) onScreen.delete(h); }); // a copy's tile went away
-    const corner = document.querySelector('.bitc');
-    const at = corner && onScreen.size ? corner.getBoundingClientRect() : null;
-    const under = !!at && at.width > 0 && [...onScreen].some((h) => {
-      const pane = h.closest('[data-chatf="pane"]');
-      return !!pane && overlaps(at, pane.getBoundingClientRect());
-    });
-    document.body.classList.toggle('bit-chat-under-corner', under);
-  }
-
-  // The chats on screen, so the corner knows when one lies under it.
-  function watch(host) {
-    if (typeof IntersectionObserver !== 'function') return;
-    seen ||= new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) onScreen.add(e.target);
-        else onScreen.delete(e.target);
-      }
-      tellCorner();
-    });
-    seen.observe(host);
   }
 
   // Measured on the pane, never the log: the bubble's own size cannot flip it back.
@@ -77,7 +46,6 @@
     const host = el('span', 'bit-floor-bit');
     host.dataset.chatf = 'bit';
     host.setAttribute('aria-hidden', 'true'); // a toy: the chat works the same without it
-    watch(host);
     return host;
   }
 
@@ -120,7 +88,6 @@
       const status = pane.querySelector('#ai-status, [data-chatf="mirror-status"]');
       if (status && status.parentElement !== bubble) bubble.append(status);
     });
-    tellCorner();
     paint();
   }
 
@@ -162,9 +129,6 @@
       const host = e.target?.closest?.('.bit-floor-bit');
       if (host) poke(host);
     });
-    if (typeof addEventListener === 'function') {
-      addEventListener('resize', tellCorner, { passive: true });
-    }
   }
 
   window.BitFloor = { ensure, hold, say, status };

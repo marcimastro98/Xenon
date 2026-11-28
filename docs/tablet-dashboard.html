@@ -45,19 +45,19 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#BFE3D3">
-<title>Old tablet as a PC dashboard: stats, media and macro keys</title>
-<meta name="description" content="Turn an old tablet or phone into a touch panel for your PC: temperatures, media, mic mute and Deck keys in its browser. It is not a second monitor.">
+<title>Old tablet or phone as a PC dashboard: temps, stats, keys</title>
+<meta name="description" content="See CPU and GPU temps, FPS, media and Deck keys on an old tablet or phone, in its browser over your Wi-Fi. No app to install. In beta. Not a second monitor.">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="images/favicon.png">
-<meta property="og:title" content="Old tablet as a PC dashboard: stats, media and macro keys">
-<meta property="og:description" content="Turn an old tablet or phone into a touch panel for your PC: temperatures, media, mic mute and Deck keys in its browser. It is not a second monitor.">
+<meta property="og:title" content="Old tablet or phone as a PC dashboard: temps, stats, keys">
+<meta property="og:description" content="See CPU and GPU temps, FPS, media and Deck keys on an old tablet or phone, in its browser over your Wi-Fi. No app to install. In beta. Not a second monitor.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://xenon-app.com/tablet-dashboard.html">
 <meta property="og:image" content="https://xenon-app.com/images/home/og-card.png">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Old tablet as a PC dashboard: stats, media and macro keys">
-<meta name="twitter:description" content="Turn an old tablet or phone into a touch panel for your PC: temperatures, media, mic mute and Deck keys in its browser. It is not a second monitor.">
+<meta name="twitter:title" content="Old tablet or phone as a PC dashboard: temps, stats, keys">
+<meta name="twitter:description" content="See CPU and GPU temps, FPS, media and Deck keys on an old tablet or phone, in its browser over your Wi-Fi. No app to install. In beta. Not a second monitor.">
 <link rel="canonical" href="https://xenon-app.com/tablet-dashboard.html">
 <link rel="alternate" hreflang="en" href="https://xenon-app.com/tablet-dashboard.html">
 <link rel="alternate" hreflang="es" href="https://xenon-app.com/es/tablet-dashboard.html">
@@ -67,7 +67,7 @@
 <link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/tablet-dashboard.html">
 <link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/tablet-dashboard.html">
 <link rel="alternate" hreflang="x-default" href="https://xenon-app.com/tablet-dashboard.html">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does the tablet need an app?", "acceptedAnswer": {"@type": "Answer", "text": "No. Any browser is enough; the dashboard is served by the PC on your own Wi-Fi."}}, {"@type": "Question", "name": "Does it work on an old iPad or Android tablet?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, as long as its browser still opens modern web pages."}}, {"@type": "Question", "name": "Does the tablet connect through the internet?", "acceptedAnswer": {"@type": "Answer", "text": "Not on your own Wi-Fi: the PC serves the page directly to the tablet. Xenon itself still goes online for some features, such as update checks, the catalog and the weather."}}, {"@type": "Question", "name": "Can I use a phone instead of a tablet?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, the same way. The layout reflows for a phone screen."}}, {"@type": "Question", "name": "Is Xenon free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No paid version, no account, no ads. The source is on GitHub under a non-commercial licence."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does the tablet need an app?", "acceptedAnswer": {"@type": "Answer", "text": "No. Any browser is enough; the dashboard is served by the PC on your own Wi-Fi."}}, {"@type": "Question", "name": "Does it work on an old iPad or Android tablet?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, as long as its browser still opens modern web pages."}}, {"@type": "Question", "name": "Does the tablet connect through the internet?", "acceptedAnswer": {"@type": "Answer", "text": "Not on your own Wi-Fi: the PC serves the page directly to the tablet. Xenon itself still goes online for some features, such as update checks, the catalog and the weather."}}, {"@type": "Question", "name": "Can I use a phone instead of a tablet?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, the same way. The layout reflows for a phone screen."}}, {"@type": "Question", "name": "Is Xenon free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No paid version, no account, no ads. The source is on GitHub under a non-commercial licence."}}, {"@type": "Question", "name": "Can I check my PC's temperature from my phone?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, in beta. Pair the phone as above and the System tile shows CPU and GPU temperature, load and in-game FPS in its browser. On Windows the CPU temperature needs the sensors installed once: press Install sensors on the PC and accept the Windows prompt. The sensor panel guide lists every reading."}}]}</script>
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
@@ -119,7 +119,7 @@
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Download for Windows</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">Try it in your browser</a>
         </div>
-        <p class="updated" data-i18n="tab.updated">Last updated: 27 September 2026</p>
+        <p class="updated" data-i18n="tab.updated">Last updated: 28 November 2026</p>
       </div>
       <figure class="pg-pic"><img src="/images/home/screen-tablet.webp" width="760" height="528" fetchpriority="high" decoding="async" alt="The Xenon dashboard on a tablet: music, lyrics, system graphs and a grid of Deck keys" data-i18n-alt="tab.pic.alt"></figure>
     </div>
@@ -161,6 +161,7 @@
     <details><summary data-i18n="tab.faq.q3">Does the tablet connect through the internet?</summary><div class="body"><p data-i18n="tab.faq.a3">Not on your own Wi-Fi: the PC serves the page directly to the tablet. Reaching it from outside the house is a separate, opt-in setup described in the phone guide. Xenon itself still goes online for some features, such as update checks, the catalog and the weather.</p></div></details>
     <details><summary data-i18n="tab.faq.q4">Can I use a phone instead of a tablet?</summary><div class="body"><p data-i18n="tab.faq.a4">Yes, the same way. The layout reflows for a portrait phone screen.</p></div></details>
     <details><summary data-i18n="tab.faq.q5">Is it free?</summary><div class="body"><p data-i18n="tab.faq.a5">Yes. No paid version, no account, no ads. The source is on GitHub under a non-commercial licence.</p></div></details>
+    <details><summary data-i18n="tab.faq.q6">Can I check my PC's temperature from my phone?</summary><div class="body"><p data-i18n-html="tab.faq.a6">Yes, in beta. Pair the phone as above and the System tile shows CPU and GPU temperature, load and in-game FPS in its browser. On Windows the CPU temperature needs the sensors installed once: press <strong>Install sensors</strong> on the PC and accept the Windows prompt. The <a href="/sensor-panel.html">sensor panel guide</a> lists every reading.</p></div></details>
 
     <div class="card accent">
       <h3 data-i18n="tab.cta.h">Download Xenon</h3>

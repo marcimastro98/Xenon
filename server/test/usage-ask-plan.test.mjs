@@ -57,10 +57,10 @@ test('what each screen shows, on one screen and on three', () => {
 
 test('an answer with a screen names it; with one screen the shell needs no place', () => {
   assert.deepEqual(plan.answer({ mode: 'both', list: [MAIN, EDGE], dash: 'C' }), {
-    usage: 'both', phone: false, dash: 'C', desk: 'A', surface: { kind: 'screen', monitor: 'C', label: 'Display C' },
+    usage: 'both', phone: false, browser: false, dash: 'C', desk: 'A', surface: { kind: 'screen', monitor: 'C', label: 'Display C' },
   });
   assert.deepEqual(plan.answer({ mode: 'dashboard', list: [MAIN], dash: 'A' }), {
-    usage: 'dashboard', phone: false, dash: '', desk: 'A', surface: { kind: 'auto', monitor: '', label: '' },
+    usage: 'dashboard', phone: false, browser: false, dash: '', desk: 'A', surface: { kind: 'auto', monitor: '', label: '' },
   });
   assert.deepEqual(plan.answer({ mode: 'widgets', list: [MAIN, SIDE], dash: 'B' }).surface, { kind: 'auto', monitor: '', label: '' });
 });
@@ -90,4 +90,43 @@ test('a monitor is called by its model; twins by size, then by number; no name, 
   const twin = screen('E', 'DELL');
   assert.equal(plan.nameOf(twin, [MAIN, twin]), 'DELL 2');
   assert.equal(plan.nameOf({ ...MAIN, name: '' }, [MAIN]), '2560×1440');
+});
+
+test('the person chooses the widgets screen too, never under the dashboard', () => {
+  const three = [MAIN, SIDE, EDGE];
+  assert.equal(plan.deskScreen(three, 'C', 'B'), 'B', 'the screen tapped for them');
+  assert.equal(plan.deskScreen(three, 'B', 'B'), 'A', 'not where the dashboard is');
+  assert.equal(plan.deskScreen(three, 'C', 'gone'), 'A', 'a screen no longer there');
+  assert.deepEqual(plan.scene({ mode: 'widgets', list: three, dash: 'C', desk: 'C' }), ['plain', 'plain', 'widgets'], 'widgets only: any screen, the Edge too');
+  assert.deepEqual(plan.scene({ mode: 'both', list: three, dash: 'C', desk: 'B' }), ['plain', 'widgets', 'dash']);
+  assert.equal(plan.answer({ mode: 'widgets', list: three, dash: 'C', desk: 'B' }).desk, 'B');
+  assert.equal(plan.answer({ mode: 'both', list: three, dash: 'C', desk: 'B' }).desk, 'B');
+  assert.equal(plan.answer({ mode: 'phone', list: [MAIN], dash: 'A', desk: 'A' }).desk, 'A');
+  const placed = plan.starters(plan.answer({ mode: 'widgets', list: three, dash: 'C', desk: 'B' }), three);
+  assert.ok(placed.every((a) => a.monitor === 'B'), 'the first widgets land there');
+});
+
+test('a tap places what the answer puts on a screen, and the other one makes room', () => {
+  const three = [MAIN, SIDE, EDGE];
+  assert.deepEqual(plan.tap({ mode: 'widgets', list: three, dash: 'C', desk: '', id: 'B' }), { dash: 'C', desk: 'B' });
+  assert.deepEqual(plan.tap({ mode: 'dashboard', list: three, dash: 'C', desk: '', id: 'A' }), { dash: 'A', desk: '' });
+  assert.deepEqual(plan.tap({ mode: 'both', list: three, dash: 'C', desk: '', what: 'dash', id: 'B' }), { dash: 'B', desk: '' });
+  assert.deepEqual(plan.tap({ mode: 'both', list: three, dash: 'C', desk: '', what: 'desk', id: 'B' }), { dash: 'C', desk: 'B' });
+  assert.deepEqual(plan.tap({ mode: 'both', list: three, dash: 'C', desk: 'B', what: 'desk', id: 'C' }), { dash: 'B', desk: 'C' }, 'widgets onto the dashboard: they swap');
+  assert.deepEqual(plan.tap({ mode: 'both', list: three, dash: 'C', desk: 'B', what: 'dash', id: 'B' }), { dash: 'B', desk: 'C' }, 'and the other way');
+  assert.deepEqual(plan.tap({ mode: 'widgets', list: [MAIN], dash: 'A', desk: '', id: 'A' }), { dash: 'A', desk: '' }, 'one screen: nothing to choose');
+  assert.deepEqual(plan.tap({ mode: 'phone', list: three, dash: 'C', desk: '', id: 'B' }), { dash: 'C', desk: '' });
+  assert.equal(plan.choosable('widgets', three), true);
+  assert.equal(plan.choosable('phone', three), false);
+});
+
+test('the browser: widgets only in the app, the dashboard in a tab, nothing placed for it', () => {
+  const list = [MAIN, SIDE];
+  const answer = plan.answer({ mode: plan.BROWSER, list, dash: 'B' });
+  assert.equal(answer.usage, 'widgets');
+  assert.equal(answer.browser, true);
+  assert.equal(answer.phone, false);
+  assert.equal(answer.dash, '', 'the app takes no screen for a dashboard it does not show');
+  assert.equal(answer.desk, 'A');
+  assert.ok(plan.starters(answer, list).length > 0, 'the widgets still come');
 });

@@ -1783,17 +1783,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   'use strict';
 
-  /* Bit's life moments: the hatch, the moments the director (bit-director.js) reacts with (the
-   * PC, Xenon, the Vitals) and a few fidgets for the weather and the music. Same data shape as
-   * bit-clips.js (which is full and may only shrink); bit.js adds these parts and clips to its
-   * own. No hearts, confetti, star eyes or springy bounces: a personal Bit reacts like a small
-   * creature, not like a notification, and jumps stay within two cells so what it wears stays
-   * on. The egg is drawn in front of Bit and covers it whole (antenna tips included, up to
-   * y -4), so the body never changes shape: Bit is inside from the first frame and the shell
-   * simply comes off. Spots use the Bit's accent colour, a first hint of who is coming out. */
+  /* Bit's life moments: its birth, the moments the director (bit-director.js) reacts with (the PC,
+   * Xenon, the Vitals) and a few fidgets for the weather and the music. Same data shape as bit-clips.js
+   * (full, may only shrink); bit.js adds these to its own. No hearts, confetti, star eyes or springy
+   * bounces, and jumps stay within two cells so what it wears stays on. Unborn, a Bit lives in a little
+   * old computer drawn in front of it that covers it whole (antenna tips included), so the body never
+   * changes shape; the screen uses its accent colour. birth-fx.js draws its birth from the same parts. */
 
-  const SHELL = '#f3ede0';
-  const CRACK = '#b9ae95';
+  const CASE = '#e6dfcd';
+  const SHADE = '#c4b99f';
   const P = (fill, cells, opts) => Object.freeze({ fill, cells, attach: false, back: false, ...opts });
   const A = (fill, cells, opts) => P(fill, cells, { attach: true, ...opts });
   const INK = '#3b4250';
@@ -1802,13 +1800,16 @@
   const CARD = '#c08a5b';
 
   const PARTS = Object.freeze({
-    eggTop: P(SHELL, [[4, -4, 4], [3, -3, 6], [2, -2, 8], [1, -1, 10, 7], [1, 6], [3, 6], [5, 6], [7, 6], [9, 6]]),
-    eggBottom: P(SHELL, [[2, 6], [4, 6], [6, 6], [8, 6], [10, 6], [1, 7, 10, 2], [2, 9, 8], [3, 10, 6]]),
-    eggSpotsTop: P('accent', [[3, 0], [7, -2], [8, 3]]),
-    eggSpotsBottom: P('accent', [[3, 8], [7, 9], [9, 7]]),
-    crackA: P(CRACK, [[6, -2], [5, -1], [6, 0], [5, 1]]),
-    crackB: P(CRACK, [[1, 6], [2, 5], [3, 6], [4, 5], [5, 6], [6, 5], [7, 6], [8, 5], [9, 6], [10, 5]]),
-    shard: P(SHELL, [[0, 0, 2], [0, 1]]),
+    // The little computer an unborn Bit lives in ('hatch', 'egg').
+    pcCase: P(CASE, [[2, -4, 8], [1, -3, 10, 11]]), pcBase: P(SHADE, [[1, 8, 10], [3, 9, 6], [2, 10, 8]]),
+    pcScreen: P('#151a23', [[2, -2, 8, 7]]), pcSlot: P(SHADE, [[3, 6, 3]]), pcLed: P('#7be38f', [[8, 6]]), pcStandby: P('#e8a33d', [[8, 6]]),
+    pcPrompt: P('accent', [[3, -1], [4, 0], [3, 1]]), pcCursor: P('accent', [[5, 1, 2]]),
+    pcEyes: P('accent', [[4, 0, 1, 2], [7, 0, 1, 2]]), pcEyesL: P('accent', [[3, 0, 1, 2], [6, 0, 1, 2]]),
+    pcEyesR: P('accent', [[5, 0, 1, 2], [8, 0, 1, 2]]), pcFlash: P('#f4fbff', [[2, -2, 8, 7]]),
+    pcText1: P('accent', [[3, -1, 5]], { opacity: 0.7 }), pcText2: P('accent', [[3, 1, 3]], { opacity: 0.7 }),
+    pcTrack: P('accent', [[3, 3, 6]], { opacity: 0.25 }), pcBar2: P('accent', [[3, 3, 2]]),
+    pcBar4: P('accent', [[3, 3, 4]]), pcBar6: P('accent', [[3, 3, 6]]),
+    pcChip: P(CASE, [[0, 0, 2, 2]]), pcBit: P('accent', [[0, 0]]),
     // Held things move with Bit (A); things in the world stay put (P).
     fanA: A(STEEL, [[10, 6], [11, 4, 1, 2], [12, 3, 1, 2]]),
     fanB: A(STEEL, [[10, 6], [11, 6, 1, 2], [12, 6, 1, 2]]),
@@ -1843,47 +1844,52 @@
   const F = (ms, props) => Object.freeze({ ms, ...props });
   const times = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
 
-  const top = (dx, dy, o) => [['eggTop', dx, dy, o], ['eggSpotsTop', dx, dy, o]];
-  const bottom = (dy = 0, o = 1) => [['eggBottom', 0, dy, o], ['eggSpotsBottom', 0, dy, o]];
-  // Both halves of the shell before the spots: one colour in a row is painted as one path,
-  // so the zigzag where they meet shows no seam until the crack is drawn.
-  const whole = (dx = 0, cracks = []) => [
-    ['eggTop', dx, 0, 1], ['eggBottom', 0, 0, 1], ['eggSpotsTop', dx, 0, 1], ['eggSpotsBottom', 0, 0, 1],
-    ...cracks.map((n) => [n, dx, 0, 1]),
-  ];
-  const wobble = (n, ms, cracks) => times(n, (i) => F(ms, { ex: whole(i % 2 ? 0.5 : -0.5, cracks) }));
-  // The shell's top bursts into pieces that fly out and fall: t is time, o opacity.
-  const SHARDS = [[1, -1, -1], [4, -3, -0.5], [7, -3, 0.5], [9, -1, 1], [1, 3, -1.2], [10, 3, 1.2]];
-  const shards = (t, o) => SHARDS.map(([x, y, dir]) => ['shard', x + dir * t * 1.5, y - t + t * t * 0.4, o]);
+  // The computer, switched off or on (standby: off, with its amber light), with what its screen shows; dx shakes it.
+  const pc = (screen = [], { on = false, standby = false, dx = 0 } = {}) => [['pcCase', dx, 0, 1], ['pcBase', 0, 0, 1], ['pcScreen', dx, 0, 1],
+    ['pcSlot', dx, 0, 1], ...(on || standby ? [[on ? 'pcLed' : 'pcStandby', dx, 0, 1]] : []), ...screen.map((n) => [n, dx, 0, 1])];
+  const shake = (n, ms, screen) => times(n, (i) => F(ms, { ex: pc(screen, { on: true, dx: i % 2 ? 0.5 : -0.5 }) }));
+  // It comes apart: pieces of its case and bits of its screen fly out and fall (t time, o opacity).
+  const CHIPS = [[1, -3, -1, -1], [5, -4, 0, -1.3], [9, -3, 1, -1], [0, 2, -1.4, -0.2], [10, 2, 1.4, -0.2], [2, 7, -1, 0.6], [8, 7, 1, 0.6]];
+  const BITS = [[4, 0, -0.8, -1.5], [7, 0, 0.8, -1.5], [5, 2, -1.6, -0.4], [6, 2, 1.6, -0.4], [3, -1, -1.8, -1], [8, -1, 1.8, -1]];
+  const fly = (list, t) => list.map(([x, y, ux, uy]) => [x + ux * t * 1.6, y + uy * t * 1.6 + t * t * 0.3]);
+  const burst = (t, o) => [...fly(CHIPS, t).map(([x, y]) => ['pcChip', x, y, o]), ...fly(BITS, t).map(([x, y]) => ['pcBit', x, y, o])];
+  const text = ['pcText1', 'pcText2'];
 
   const LIFE = [
     {
-      id: 'hatch',
-      frames: [
-        F(900, { ex: whole() }),
-        ...wobble(4, 100, []),
-        F(600, { ex: whole(0, ['crackA']) }),
-        ...wobble(6, 80, ['crackA']),
-        F(500, { ex: whole(0, ['crackA', 'crackB']) }),
-        F(120, { eyes: 'wide', ex: [...bottom(), ...top(0, -1, 1)] }),
-        F(120, { eyes: 'wide', ex: [...bottom(), ...shards(0, 1)] }),
-        F(120, { eyes: 'wide', ex: [...bottom(), ...shards(1.5, 0.8)] }),
-        F(140, { eyes: 'wide', ex: [...bottom(), ...shards(3, 0.45)] }),
-        F(700, { ex: bottom() }),
-        F(120, { eyes: 'blink', ex: bottom() }),
-        F(500, { eyes: 'left', ex: bottom() }),
-        F(500, { eyes: 'right', ex: bottom() }),
-        F(160, { sy: 0.9, ex: bottom() }),
-        F(180, { dy: -3, eyes: 'happy', mouth: 'grin', ex: bottom(1, 0.6) }),
-        F(180, { dy: -2, eyes: 'happy', mouth: 'grin', ex: bottom(3, 0.2) }),
+      id: 'hatch', frames: [
+        F(500, { ex: pc(['pcPrompt', 'pcCursor']) }),
+        F(250, { ex: pc(['pcPrompt']) }),
+        F(250, { ex: pc(['pcPrompt', 'pcCursor'], { on: true }) }),
+        F(450, { ex: pc(['pcText1'], { on: true }) }),
+        F(450, { ex: pc(text, { on: true }) }),
+        ...['pcBar2', 'pcBar4'].map((bar) => F(400, { ex: pc([...text, 'pcTrack', bar], { on: true }) })),
+        ...shake(6, 70, [...text, 'pcBar6']),
+        F(90, { ex: pc(['pcFlash'], { on: true }) }),
+        F(70, { ex: pc([], { on: true }) }), F(110, { ex: pc(['pcFlash'], { on: true }) }), // it flickers
+        F(110, { eyes: 'wide', ex: burst(0, 1) }),
+        ...[[110, 1, 0.9], [120, 2, 0.6], [140, 3, 0.3]].map(([ms, t, o]) => F(ms, { eyes: 'wide', ex: burst(t, o) })),
+        F(600, { eyes: 'wide' }),
+        F(120, { eyes: 'blink' }),
+        ...['left', 'right'].map((eyes) => F(450, { eyes })),
+        F(160, { sy: 0.9 }),
+        F(180, { dy: -2, eyes: 'happy', mouth: 'grin' }),
         F(140, { sy: 0.88, eyes: 'happy', mouth: 'smile' }),
-        F(900, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: ['spark'] }),
+        F(800, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: ['spark'] }),
         ...times(2, () => [F(220, { mouth: 'smile', ex: ['waveA'] }), F(220, { mouth: 'smile', ex: ['waveB'] })]).flat(),
         F(600, { mouth: 'smile' }),
       ],
     },
-    // The egg before it hatches (the companion's place): still, with a wobble now and then.
-    { id: 'egg', kind: 'mood', frames: [F(1300, { ex: whole() }), F(1300, { ex: whole() }), ...wobble(4, 110, []), F(1600, { ex: whole() })] },
+    // Unborn (the companion's places, its room): the cursor blinks, and two eyes peek out and look around.
+    {
+      id: 'egg', kind: 'mood', frames: [
+        ...times(3, () => [F(550, { ex: pc(['pcPrompt', 'pcCursor']) }), F(550, { ex: pc(['pcPrompt']) })]).flat(),
+        ...[[700, 'pcEyes'], [120], [500, 'pcEyes'], [600, 'pcEyesL'], [600, 'pcEyesR'], [500, 'pcEyes']]
+          .map(([ms, eyes]) => F(ms, { ex: pc(eyes ? [eyes] : []) })),
+      ],
+    },
+    // On its birth's stage (birth.js) it waits switched off: a dark screen and the standby light, until pressed.
+    { id: 'pcOff', kind: 'mood', frames: [F(1000, { ex: pc([], { standby: true }) })] },
   ].map((c) => ({ kind: 'react', ...c }));
 
   // What the director reacts with (bit-director.js EVENTS names them).
@@ -1948,11 +1954,7 @@
     { id: 'allDone', frames: [F(200, { dy: 1, eyes: 'happy' }), F(800, { eyes: 'wink', mouth: 'grin', ex: ['armR', 'check'] }), F(300, { mouth: 'smile', ex: [['check', 0, 0, 0.6]] })] },
     {
       id: 'sign',
-      frames: [
-        F(160, { eyes: 'up', ex: [['signBoard', 0, 3, 0.4], 'signPost', 'armR'] }),
-        F(900, { eyes: 'right', mouth: 'open', ex: sign }),
-        F(400, { eyes: 'open', mouth: 'smile', ex: sign }),
-      ],
+      frames: [F(160, { eyes: 'up', ex: [['signBoard', 0, 3, 0.4], 'signPost', 'armR'] }), F(900, { eyes: 'right', mouth: 'open', ex: sign }), F(400, { eyes: 'open', mouth: 'smile', ex: sign })],
     },
     {
       id: 'watch',
@@ -2038,8 +2040,7 @@
   // Idle fidgets for a hot day, snow and music.
   const FIDGETS = [
     {
-      id: 'icecream',
-      when: { hot: true },
+      id: 'icecream', when: { hot: true },
       frames: [
         F(400, { eyes: 'right', ex: ['cone', 'scoop'] }),
         ...held(4, 220, (i) => ({ eyes: 'happy', mouth: i % 2 ? 'open' : 'smile', ex: ['cone', 'scoop', ...(i % 2 ? ['tongue'] : [])] })),
@@ -2047,8 +2048,7 @@
       ],
     },
     {
-      id: 'snowman',
-      when: { weather: ['snow'] },
+      id: 'snowman', when: { weather: ['snow'] },
       frames: [
         F(400, { eyes: 'right', ex: ['scarf', 'snowBase'] }),
         F(400, { eyes: 'right', ex: ['scarf', 'snowBase', 'snowHead'] }),
@@ -2057,13 +2057,11 @@
       ],
     },
     {
-      id: 'shuffle',
-      when: { music: true },
+      id: 'shuffle', when: { music: true },
       frames: held(8, 200, (i) => ({ dx: [0, -1, 0, 1][i % 4], dy: i % 2 ? 0 : 0.5, eyes: 'happy', mouth: 'whistle', ex: [['note', i % 4 < 2 ? 12 : -3, -2 - (i % 3), 1]] })),
     },
     {
-      id: 'sway',
-      when: { music: true },
+      id: 'sway', when: { music: true },
       frames: held(6, 420, (i) => ({ dx: i % 2 ? 0.5 : -0.5, sx: i % 2 ? 0.98 : 1, eyes: 'happy', mouth: 'smile', ex: [['note', 12 - (i % 3), -3 - (i % 2), 0.8]] })),
     },
   ].map((c) => ({ kind: 'fidget', ...c }));
@@ -2551,7 +2549,6 @@
           })
         : null;
     if (io) io.observe(svg);
-
     state.running = state.pageVisible && state.inView;
     start(bit.clip(state.mood));
 
@@ -2613,7 +2610,7 @@
 
   /* Bit on the move: the loops it plays while it walks somewhere and when it sits down there.
    * Same data shape as bit-clips.js. The body never changes, so a step is a bob and a lean;
-   * the walk itself is the place moving the Bit (bit-companion/stroll.js), and a Bit going left
+   * the walk itself is the place moving the Bit (bit-companion/desk.js), and a Bit going left
    * is the same clip mirrored by its place. Every loop faces right. A clip on its way somewhere is
    * `travel`: its prop stays behind, and on a ride a step is a glide (bit.js).
    * And the loops it rests in at its own desk (bit-companion/moments.js): coding while Claude Code or Codex

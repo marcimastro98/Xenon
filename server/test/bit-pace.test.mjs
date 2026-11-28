@@ -105,11 +105,6 @@ test('the own Bit slows down where the dashboard rests, sleeps when the person i
     assert.equal(M.pace(noon), 'slow', cls);
     body.delete(cls);
   }
-  body.add('ambient-idle');
-  ctx.BitStroll = { walking: () => true };
-  assert.equal(M.pace(noon), 'live', 'out for a stroll it walks at full pace');
-  delete ctx.BitStroll;
-  body.delete('ambient-idle');
   body.add('game-mode');
   assert.equal(M.pace(noon), 'game');
   body.add('overlay-frozen');

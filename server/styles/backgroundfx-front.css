@@ -1,0 +1,34 @@
+/* The front layer of a code background (js/look/bg-front.js): drawFront() over
+   the widgets. Above .shell (z 1, later in the page), under every overlay. It never
+   takes a touch. Shown only while the background moves: under idle, game, perf, the
+   low-power GPU, a frosted overlay and layout editing it is hidden, not left
+   frozen over the tiles; visibility (not only opacity) so Chromium drops its tiles,
+   with the same fade pair as the other background layers (backgroundfx.css).
+   Under reduced motion bg-front.js mounts nothing. */
+#custom-bg-front {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  isolation: isolate;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+}
+body.bg-front-on:not(.perf-mode):not(.game-mode):not(.ambient-idle):not(.low-power-gpu):not(.overlay-frozen):not(.layout-editing) #custom-bg-front {
+  opacity: var(--bg-front-opacity, 1);
+  visibility: visible;
+  transition: opacity 0.45s ease, visibility 0s;
+}
+#custom-bg-front iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+html.see-through #custom-bg-front { display: none; }

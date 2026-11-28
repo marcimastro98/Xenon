@@ -1,7 +1,7 @@
 {
   "es": {
-    "meta.title": "Widgets de escritorio para Windows, Mac y Linux: Xenon",
-    "meta.desc": "Widgets de Xenon en el escritorio, sobre los juegos o junto a una app, en tu única pantalla. Tiempo, música, datos del PC, Deck. Windows; macOS y Linux beta.",
+    "meta.title": "Widgets de escritorio para Windows 11: PC, música y tiempo",
+    "meta.desc": "Widgets gratis para el escritorio de Windows 11: temperaturas de CPU y GPU, música, tiempo y el Deck, sobre los juegos o junto a una app. macOS y Linux en beta.",
     "ld.q1": "¿Necesito un segundo monitor para usar Xenon?",
     "ld.a1": "No. En la app Xenon los widgets pueden ir en el escritorio o sobre tus apps, y Alt+Shift+X abre Xenon sobre cualquier app. Una segunda pantalla o un teléfono vinculado son opcionales.",
     "ld.q2": "¿La superposición entra en el juego?",
@@ -10,9 +10,9 @@
     "ld.a3": "No. En Windows y macOS usa la captura y los codificadores de vídeo del propio sistema, así que funciona con cualquier tarjeta gráfica. Está desactivada por defecto, y los minutos que guarda esperan en el disco, no en la memoria.",
     "ld.q4": "¿Cuestan algo estas funciones?",
     "ld.a4": "No. Los widgets en la pantalla, la superposición, las capturas de pantalla, las grabaciones, la Repetición instantánea y la galería son gratis, sin cuenta.",
-    "os.h1": "Xenon en una sola pantalla",
+    "os.h1": "Widgets de escritorio con una sola pantalla",
     "os.lede": "Xenon pone sus widgets, una superposición con el rendimiento del juego, capturas de pantalla, grabaciones y la Repetición instantánea en la pantalla que ya tienes. Sin segundo monitor, sin cuenta, sin nada inyectado en tus juegos.",
-    "os.updated": "Última actualización: 24 de noviembre de 2026",
+    "os.updated": "Última actualización: 28 de noviembre de 2026",
     "os.intro": "Todo esto vive en la <strong>app Xenon</strong>: en Windows, y en macOS y Linux, que están en beta. Un panel en una segunda pantalla o en un teléfono sigue ahí si lo quieres, y puede controlar todo lo que hay en esta página.",
     "os.jump.widgets": "Widgets",
     "os.jump.menu": "Xenon, un solo lugar",
@@ -60,6 +60,14 @@
     "os.faq.price.a": "No. Los widgets en la pantalla, la superposición, las capturas de pantalla, las grabaciones, la Repetición instantánea y la galería son gratis, sin cuenta.",
     "os.cta.h": "Descargar Xenon",
     "os.cta.p": "Gratis, sin cuenta. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Descarga Xenon para Windows</a>, o elige tu sistema en la <a href=\"/download.html\">página de descargas</a>.",
-    "os.pic.alt": "Un escritorio con widgets de Xenon: el tiempo, música y gráficos del sistema junto a una ventana abierta"
+    "os.pic.alt": "Un escritorio con widgets de Xenon: el tiempo, música y gráficos del sistema junto a una ventana abierta",
+    "os.faq.temp.q": "¿Puedo poner un widget de temperatura de la CPU en el escritorio de Windows 11?",
+    "os.faq.temp.a": "Sí. Pídele a Bit <strong>«pon el mosaico System en el escritorio»</strong>, o añádelo desde <strong>Pantallas</strong> en Xenon. En Windows, la temperatura de la CPU necesita los sensores, que se instalan una vez: pulsa <strong>Instalar sensores</strong> y acepta el aviso de Windows. La <a href=\"/sensor-panel.html\">guía del panel de sensores</a> lista cada lectura.",
+    "os.faq.rain.q": "¿Xenon usa skins de Rainmeter?",
+    "os.faq.rain.a": "No. Xenon tiene sus propios widgets: los mosaicos del panel y los widgets del <a href=\"/catalog/\">catálogo</a>. Puedes crear otros nuevos con Xenon Maker o con el SDK de widgets, que está en beta, pero las skins de Rainmeter no se cargan en Xenon.",
+    "ld.q5": "¿Puedo poner un widget de temperatura de la CPU en el escritorio de Windows 11?",
+    "ld.a5": "Sí. Pídele a Bit «pon el mosaico System en el escritorio», o añádelo desde Pantallas en Xenon. En Windows, la temperatura de la CPU necesita los sensores, que se instalan una vez: pulsa Instalar sensores y acepta el aviso de Windows. La guía del panel de sensores lista cada lectura.",
+    "ld.q6": "¿Xenon usa skins de Rainmeter?",
+    "ld.a6": "No. Xenon tiene sus propios widgets: los mosaicos del panel y los widgets del catálogo. Puedes crear otros nuevos con Xenon Maker o con el SDK de widgets, que está en beta, pero las skins de Rainmeter no se cargan en Xenon."
   }
 }

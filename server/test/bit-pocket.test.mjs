@@ -440,3 +440,14 @@ test('with nothing to tell it says what it is doing: coding with whoever works, 
   r.P.open();
   assert.equal(r.all('.bitp-line')[0].textContent, 'mybit_sig_done', 'a sign to tell comes first');
 });
+
+// The pocket opens on a tap: asleep, Bit wakes to the person who tapped, it does not say goodbye.
+test('asleep, the pocket greets whoever just tapped Bit, it never says see you', async () => {
+  const { appStrings } = await import('./i18n-source.mjs');
+  const all = appStrings();
+  for (const key of ['mybit_doing_sleep_1', 'mybit_doing_sleep_2']) {
+    assert.doesNotMatch(all.en[key], /see you|until you're back|goodbye/i, key);
+    assert.match(all.en[key], /\?|I'm here/, key);
+    assert.notEqual(all.it[key], all.en[key], key + ' has its Italian words');
+  }
+});

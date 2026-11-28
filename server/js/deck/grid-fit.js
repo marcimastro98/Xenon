@@ -3,6 +3,7 @@
 'use strict';
 
 (() => {
+  const FLOW_GAIN = 1.08;   // another shape only for keys clearly bigger, so a near tie never flips it
   function keyMinFor(cfg) {
     const sizes = (window.DeckModel && window.DeckModel.KEY_SIZES) || { sm: 56, md: 76, lg: 104 };
     return sizes[cfg.keySize] || sizes.md || 76;
@@ -32,13 +33,37 @@
   // wide tile with few keys. Pure: no DOM.
   function computeAutoGrid(cfg, w, h) {
     const DM = window.DeckModel;
-    if (!(w > 20 && h > 20) || !(DM && DM.gridForSize && DM.fitDeckGrids)) return cfg;
+    if (!(w > 20 && h > 20) || !(DM?.gridForSize && DM.fitDeckGrids)) return cfg;
     const { cols, rows } = DM.gridForSize(w, h, cfg.keySize);
     // The tile size fits the same target for every profile, but each profile grows
     // independently to hold its own keys — grids are per-profile now.
     const grid = DM.fitDeckGrids(cfg, cols, rows);
     if (sameGridShape(grid, cfg)) return cfg;   // identity return = "no change" for callers
     return grid;
+  }
+
+  // A starter Deck (profile.flow) is a full run of keys, not an arrangement: on each screen they keep
+  // their order and take the grid with the biggest keys, every slot a key. The Gaming Deck sat as a 4x3
+  // block in the middle of the Edge's wide tile; there it is 6x2. Render-only, like auto-fit. Pure.
+  function flowShape(cfg, w, h) {
+    const DM = window.DeckModel;
+    const prof = cfg.profiles.find((p) => p.id === cfg.activeProfile) || cfg.profiles[0];
+    const keys = prof?.flow && prof.root.pages.length === 1 ? prof.root.pages[0].keys : null;
+    if (!keys?.length || keys.some((k) => !k) || !(w > 20 && h > 20) || !DM?.reshapeDeckConfig) return cfg;
+    const gap = (DM.KEY_GAPS && DM.KEY_GAPS[cfg.keySize]) || 10;
+    const side = (c, r) => Math.min((w - (c - 1) * gap) / c, (h - (r - 1) * gap) / r);
+    let best = { cols: prof.cols, rows: prof.rows };
+    for (let c = 1; c <= 8; c += 1) {
+      const r = keys.length / c;
+      if (Number.isInteger(r) && r <= 8 && side(c, r) > side(best.cols, best.rows) * FLOW_GAIN) best = { cols: c, rows: r };
+    }
+    if (best.cols === prof.cols && best.rows === prof.rows) return cfg;
+    return DM.reshapeDeckConfig(cfg, best.cols, best.rows, { preserve: true, profileId: prof.id });
+  }
+  function flowFor(cfg, well) {
+    if (!well) return cfg;
+    const { w, h } = wellContentSize(well);
+    return flowShape(cfg, w, h);
   }
 
   // True when every profile has the same cols/rows in both configs — the per-profile
@@ -98,6 +123,7 @@
   }
 
   window.DeckGridFit = {
-    keyMinFor, isLayoutEditing, computeAutoGrid, sameGridShape, wellContentSize, positionProfileMenu,
+    keyMinFor, isLayoutEditing, computeAutoGrid, flowFor, sameGridShape, wellContentSize,
+    positionProfileMenu,
   };
 })();

@@ -114,6 +114,8 @@
    one's; the answer for a widget that is merely tight is its internal scroll. */
 .is-stacked .dashboard.grid-stack > .grid-stack-item:has(.agenda-panel),
 .is-stacked .dashboard.grid-stack > .grid-stack-item:has(.calendar-panel) { --ph-min: 380px; }
+/* The Deck is its rows of keys: at 180px a three-row Deck drew circles too small for a label. */
+.is-stacked .dashboard.grid-stack > .grid-stack-item:has(> .grid-stack-item-content > .deck-panel) { --ph-min: calc(var(--deck-rows, 2) * 86px + 56px); }
 /* A tablet has no thumb dock and a roomier topbar, so the band a tile may fill
    is taller — the number is the chrome above and below it, not a guess. */
 .is-tablet { --ph-chrome: 108px; }

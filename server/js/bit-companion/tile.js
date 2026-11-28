@@ -2,7 +2,7 @@
 // The Bit tile: the person's own Bit as big as the tile lets it be, with its
 // name and age, on the dashboard, a layer page (desktop, overlay, beside a
 // window) or a phone. Every copy draws the same Bit; tapping one opens what the
-// person chose for a tap (companion.js tap(): its pocket, the chat or its room; sheet.js where there is no companion). It moves with every moment like the corner (moments.js:
+// person chose for a tap (companion.js tap(): its pocket, the chat or its room; sheet.js where there is no companion). It moves with every moment like the clock chip (moments.js:
 // data-own-bit) and holds still with the dashboard (BitApp's TILE_HOLD).
 // On a layer page the stream reaches it through the on* handlers below
 // (layers/layer-tiles.js); on the dashboard BitApp and BitMoments listen.

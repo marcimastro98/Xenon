@@ -1,31 +1,8 @@
-/* The person's own Bit (js/bit-companion/companion.js) and its room (room.js).
-   The corner is the Vitals' Bit's place (VitalsPet.css): only one of the two is
-   ever on screen. Bit animates itself and slows down under game mode, low
-   power, idle and a frosted overlay: no CSS loops here.
-   Where it stands: --bitc-fx/--bitc-fy, the spot it was dragged to (stroll.js), as fractions
-   of the room the screen leaves it; its stroll slides it by --bitc-walk (compositor only). */
+/* The person's own Bit by the clock (js/bit-companion/companion.js) and its room (room.js). Bit animates
+   itself and slows down under game mode, low power, idle and a frosted overlay: no CSS loops here. */
 
-.bitc {
-  position: fixed; z-index: 50;
-  left: calc(14px + var(--bitc-fx, 0) * (100vw - 92px)); bottom: calc(14px + var(--bitc-fy, 0) * (100dvh - 88px));
-  transform: translate3d(var(--bitc-walk, 0px), 0, 0); transition: transform var(--bitc-walk-ms, 0ms) linear;
-}
-.bitc.is-left .bitc-sprite svg { transform: scaleX(-1); }
-html:not(.is-phone) .bitc-sprite { touch-action: none; }
-.bitc.is-dragging .bitc-sprite { cursor: grabbing; }
-body[data-panel] .bitc,
-body.layout-editing .bitc { display: none; }
-/* Over a chat, where Bit already stands by the composer (js/ai/bit-floor.js). */
-body.bit-chat-under-corner .bitc { visibility: hidden; }
-/* On a phone PhoneViewDock.css lifts it over the dock and the ticker. */
-html:not(.is-phone) body.xe-has-ticker.xe-ticker-bottom .bitc { bottom: calc(52px + var(--bitc-fy, 0) * (100dvh - 126px)); }
-
-.bitc-sprite,
 .bitc-chip { display: block; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
-.bitc-sprite { width: 64px; height: 60px; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45)); }
-.bitc-sprite svg,
 .bitc-chip svg { display: block; width: 100%; height: 100%; }
-.bitc-sprite:focus-visible,
 .bitc-chip:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; border-radius: 8px; }
 
 /* In the clock it is one more mark of the bar; a folded message goes in front. */
@@ -226,6 +203,16 @@ html:not(.is-phone) body.xe-has-ticker.xe-ticker-bottom .bitc { bottom: calc(52p
 /* In the Store it fills the view, with the Store's own corners and colours. */
 .cst-view.is-own:has(> .broom) { height: 100%; }
 .broom.is-store { min-height: 520px; border-radius: 10px; overflow: hidden; }
+/* There it is a shop: the things to wear take the lower part as a grid that scrolls, so a screenful
+   shows at once, instead of one row cut at the edge; the stage keeps the rest. (Wide and low: the
+   side grid above already does this.) */
+@container broom (aspect-ratio < 2 / 1) and (min-height: 560px) {
+  .broom.is-store .broom-in { grid-template-rows: minmax(240px, 1fr) minmax(0, 1fr); }
+  .broom.is-store .broom-side { overflow: hidden auto; scrollbar-width: thin; }
+  .broom.is-store .broom-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); overflow: visible; }
+  .broom.is-store .broom-card { width: auto; }
+  .broom.is-store .broom-intro { grid-column: 1 / -1; width: auto; padding: 0 0 4px; }
+}
 
 /* What the drawers hold (room-panels.js, card.js, clip.js, recap.js). */
 /* In the drawers a choice of one is a strip with the chosen part lighter, and the one thing to do is

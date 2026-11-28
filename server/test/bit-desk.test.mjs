@@ -15,6 +15,7 @@ const SCREENS = readFileSync(new URL('../js/bit-companion/desk-screens.js', impo
 const SPOT = readFileSync(new URL('../js/bit-companion/desk-spot.js', import.meta.url), 'utf8');
 const SIGNS = readFileSync(new URL('../js/bit-companion/signs.js', import.meta.url), 'utf8');
 const TRY = readFileSync(new URL('../js/bit-companion/desk-try.js', import.meta.url), 'utf8');
+const STROLL = readFileSync(new URL('../js/bit-companion/desk-stroll.js', import.meta.url), 'utf8');
 const wardrobe = require('../../packages/core/src/bit-wardrobe.js');
 const bit = require('../../packages/core/src/bit.js');
 require('../../packages/core/src/bit-clips-life.js');
@@ -29,7 +30,7 @@ const bitLook = require('../../packages/core/src/bit-look.js');
 const SEED = '0123456789abcdef';
 const LOOK = bitLook.lookOf(genome.decode(SEED), { background: '#0d1117' });
 const MAX_PAYLOAD = 64 * 1024;
-const born = (prefs = {}) => ({ ok: true, hatched: true, seed: SEED, prefs: { roam: 'mix', desk: 'main', deskX: null, ...prefs } });
+const born = (prefs = {}) => ({ ok: true, hatched: true, seed: SEED, prefs: { roam: 'mix', warp: 'crumble', desk: 'main', deskX: null, ...prefs } });
 
 function rig({ native = true, caps = { bitDesk: true }, bit: state = born(), reduced = false, pace = 'live', save = { ok: true }, warp = false, displays = [], active = '', sign = '', menu = 'screen' } = {}) {
   let now = 0;
@@ -82,6 +83,7 @@ function rig({ native = true, caps = { bitDesk: true }, bit: state = born(), red
   vm.runInContext(SCREENS, ctx);
   vm.runInContext(SPOT, ctx);
   vm.runInContext(TRY, ctx);
+  vm.runInContext(STROLL, ctx);
   vm.runInContext(SOURCE, ctx);
   /** Runs every timer due in the next `ms`, in order. */
   function advance(ms) {
@@ -360,6 +362,91 @@ test('on every screen: it crumbles here and comes together on the next one, left
   main.advance(31 * 60000);
   assert.ok(main.messages().every((m) => m.monitor === ''), 'main screen only: it stays');
   assert.equal(main.desk.hop(), false);
+});
+
+const wayMs = (kind) => bitCellsWarp.KINDS[kind].n * bitCellsWarp.KINDS[kind].ms;
+
+// A stroll on foot there and back, as the person sees it before the second one.
+function walkOnce(r) {
+  for (let s = 0; s < 301 && !r.last()?.walk; s += 1) r.advance(1000);
+  assert.ok(r.last().walk, 'a first stroll on foot');
+  r.desk.arrived();
+  r.advance(15000);
+  r.desk.arrived();
+  r.advance(100);
+}
+
+// Second by second until Bit lands away from its place by teleport; the messages since `from`.
+function untilAway(r) {
+  const from = r.messages().length;
+  for (let s = 0; s < 700 && r.last().home === 0.7; s += 1) r.advance(1000);
+  return r.messages().slice(from);
+}
+
+test('walks and teleports: every other stroll it goes its way here and comes together farther along the bar, then back', () => {
+  const r = rig({ warp: true, pace: 'slow', bit: born({ warp: 'beam' }) });
+  walkOnce(r);
+  const since = untilAway(r);
+  const going = since.find(empty);
+  assert.ok(going, 'the second stroll: gone first');
+  assert.equal(going.home, 0.7, 'from its place');
+  assert.equal(going.once.frames.length, bitCellsWarp.KINDS.beamOut.n, 'in a beam, its way');
+  assert.ok(since.every((m) => !m.walk), 'no walk to get there');
+  // The landing itself: when the beam ends within the same second, a later message sits there with no beam.
+  const there = since.find((m) => m.home !== 0.7);
+  const far = Math.abs(there.home - 0.7);
+  assert.ok(far >= 0.149 && far <= 0.351, String(far));
+  assert.equal(there.once.frames.length, bitCellsWarp.KINDS.beam.n);
+  assert.equal(empty(there), false);
+  assert.equal(there.loop.length, bit.clip('sit').frames.length, 'it sits a while there');
+  assert.equal(r.desk.hop(), false, 'no screen hop while it is away');
+  const at = r.messages().length;
+  r.advance(16000);
+  const back = r.last();
+  assert.deepEqual([back.home, empty(back), back.loop.length], [0.7, false, bit.clip('idle').frames.length], 'back at its place');
+  assert.ok(r.messages().slice(at).some((m) => empty(m) && m.home === there.home), 'gone from there first');
+  for (const m of r.messages()) assertShellTakes(m, JSON.stringify(m));
+});
+
+test("roam 'walk' never teleports; 'any' picks one of the ways", () => {
+  const r = rig({ warp: true, pace: 'slow', bit: born({ roam: 'walk' }) });
+  for (let s = 0; s < 1800; s += 1) {
+    r.advance(1000);
+    if (r.last().walk) r.desk.arrived();
+  }
+  assert.ok(r.messages().filter((m) => m.walk).length >= 4, 'it strolled on foot');
+  assert.ok(r.messages().every((m) => !empty(m)), 'never gone');
+  const outs = new Set(Object.values(bitCellsWarp.WAYS).map(([out]) => bitCellsWarp.KINDS[out].n));
+  const any = rig({ warp: true, pace: 'slow', bit: born({ warp: 'any' }) });
+  walkOnce(any);
+  const going = untilAway(any).find(empty);
+  assert.ok(going && outs.has(going.once.frames.length), 'one of the four');
+});
+
+test('dropped while away on a teleport: it stays where it was put, no way back', async () => {
+  const r = rig({ warp: true, pace: 'slow' });
+  walkOnce(r);
+  untilAway(r);
+  assert.notEqual(r.last().home, 0.7, 'away');
+  await r.desk.dropped(0.4);
+  r.advance(100);
+  const at = r.messages().length;
+  r.advance(20000);
+  assert.equal(r.last().home, 0.4);
+  assert.ok(r.messages().slice(at).every((m) => !empty(m)), 'no teleport back');
+});
+
+test("a screen hop goes the person's way too: a packet off here, a packet in there", () => {
+  const displays = [{ id: 'right', x: 3840, y: 0, primary: false }, { id: 'left', x: 0, y: 0, primary: true }];
+  const r = rig({ warp: true, displays, bit: born({ desk: 'all', roam: 'stay', warp: 'packet' }) });
+  r.advance(100);
+  assert.equal(r.desk.hop(), true);
+  r.advance(100);
+  assert.ok(empty(r.last()) && r.last().once.frames.length === bitCellsWarp.KINDS.packetOut.n);
+  r.advance(wayMs('packetOut') + 100);
+  assert.equal(r.last().monitor, 'right');
+  assert.equal(r.last().once.frames.length, bitCellsWarp.KINDS.packetIn.n);
+  assert.equal(empty(r.last()), false);
 });
 
 test('turned off from its room: one message switches it off, then nothing', () => {

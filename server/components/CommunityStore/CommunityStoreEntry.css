@@ -83,6 +83,11 @@
 }
 .cst .cgal-loadmore { margin: 24px 0 0; }
 .cst .cgal-status { padding: 56px 16px; font-size: 16px; text-align: center; color: var(--cst-muted); }
+/* Nothing installed yet: the title, its line and the key read as one block. The status padding
+   above put 56px between the title and its own line, so the three looked unrelated. */
+.cst .inst-empty { padding: 72px 16px; }
+.cst .inst-empty-title { margin: 0 0 8px; font-size: 20px; color: var(--cst-text); }
+.cst .inst-empty .cgal-status { padding: 0 0 20px; font-size: 15px; }
 .cst .cgal-stale { padding: 0 0 12px; font-size: 14.5px; text-align: left; }
 
 /* Installed and Sparks clear the close key. */

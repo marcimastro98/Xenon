@@ -2,9 +2,8 @@
 
 use std::sync::atomic::Ordering;
 use gtk::gdk::prelude::MonitorExt;
-use gtk::glib::object::{Cast, ObjectType};
 use gtk::glib::translate::{from_glib_full, ToGlibPtr};
-use gtk::prelude::{GtkApplicationExt, GtkWindowExt, WidgetExt};
+use gtk::prelude::WidgetExt;
 use super::{find, STATE, WATCHING};
 use super::super::spec::Kind;
 use super::wallpaper::show_wallpaper;

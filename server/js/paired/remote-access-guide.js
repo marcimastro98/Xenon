@@ -291,7 +291,7 @@
       ? tr('ra_guide_hide_note',
         'Hiding it stops Xenon opening on this PC, at login too. It keeps running in the background, so the phone keeps working. Bring the window back from the Xenon icon next to the clock, or from Settings, then Screen.')
       : tr('ra_guide_hide_browser',
-        'This is the dashboard in a browser, so there is no window to hide. In the Xenon app you can also choose to have it stop opening on this PC.')));
+        'Only on the phone? Close this tab: Xenon keeps running on this PC, so the phone keeps working.')));
     return box;
   }
 

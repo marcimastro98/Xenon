@@ -26,10 +26,10 @@ test('the menu counts the Store\'s updates with the Store\'s own join', async ()
 
 test('a catalog that is slow, failing or wrong gives no number, never a guess', async () => {
   const slow = () => new Promise((done) => setTimeout(done, MenuStore.MENU_CATALOG_WAIT_MS + 300, CATALOG));
-  assert.deepEqual(await MenuStore.read({ catalog: slow, packages: async () => PACKAGES, installs: [] }), { shots: {}, updates: null });
+  assert.deepEqual(await MenuStore.read({ catalog: slow, packages: async () => PACKAGES, installs: [] }), { shots: {}, updates: null, news: null });
   const fail = async () => { throw new Error('offline'); };
-  assert.deepEqual(await MenuStore.read({ catalog: fail, packages: async () => PACKAGES, installs: [] }), { shots: {}, updates: null });
-  assert.deepEqual(await MenuStore.read({ catalog: async () => ({ ok: false }), packages: async () => PACKAGES, installs: [] }), { shots: {}, updates: null });
+  assert.deepEqual(await MenuStore.read({ catalog: fail, packages: async () => PACKAGES, installs: [] }), { shots: {}, updates: null, news: null });
+  assert.deepEqual(await MenuStore.read({ catalog: async () => ({ ok: false }), packages: async () => PACKAGES, installs: [] }), { shots: {}, updates: null, news: null });
 });
 
 test('a package list that fails still counts what the receipts know', async () => {
@@ -132,4 +132,34 @@ test('the settings button is the one that mirrors the Store\'s count', () => {
   const src = read('../js/phone/phone-view.js');
   assert.match(src, /\{ sel: '\.qbtn-settings', glyph: '⚙', key: 'ph_settings', dot: 'settings-update-dot', count: 'cgal-store-dot' \}/);
   assert.match(src, /if \(spec\.count\) mirrorCount\(b, spec\.sel, spec\.count\);/);
+});
+
+test('the menu counts the news Bit has not been read, within the same wait', async () => {
+  const deps = { catalog: async () => CATALOG, packages: async () => PACKAGES, installs: [] };
+  const asked = [];
+  const out = await MenuStore.read({ ...deps, news: async (pkgs) => { asked.push(pkgs); return { ok: true, drops: [], unread: 2 }; } });
+  assert.equal(out.news, 2);
+  assert.deepEqual(asked, [['orbit-clock', 'desk-notes']], 'told which widgets are installed');
+  assert.equal((await MenuStore.read(deps)).news, null, 'nobody to ask: not known');
+  assert.equal((await MenuStore.read({ ...deps, news: async () => { throw new Error('offline'); } })).news, null);
+  assert.equal((await MenuStore.read({ ...deps, news: async () => ({ ok: false, drops: [], unread: 0 }) })).news, null);
+  const slow = () => new Promise((done) => setTimeout(done, MenuStore.MENU_CATALOG_WAIT_MS + 300, { ok: true, unread: 5 }));
+  const late = await MenuStore.read({ ...deps, news: slow });
+  assert.deepEqual([late.news, late.updates], [null, 1], 'slow news never hold the menu, and the updates stand');
+});
+
+test('with nothing to update the Store tile says how many news wait', () => {
+  for (const tile of tiles(Menu.compose({ ...BASE, storeNews: 1 }))) assert.deepEqual(tile.sub, { key: 'xmenu_store_new_one' });
+  for (const tile of tiles(Menu.compose({ ...BASE, storeNews: 3 }))) {
+    assert.deepEqual(tile.sub, { key: 'xmenu_store_new_n', vars: { n: 3 } });
+    assert.doesNotMatch(JSON.stringify(tile.act), /store:__installed/, 'it opens the Store, not Installed');
+  }
+  for (const tile of tiles(Menu.compose({ ...BASE, storeUpdates: 2, storeNews: 3 }))) {
+    assert.deepEqual(tile.sub, { key: 'installed_update_n', vars: { n: 2 } }, 'updates go first');
+  }
+  for (const n of [0, null, undefined, -1, 1.5, '2']) {
+    for (const tile of tiles(Menu.compose({ ...BASE, storeNews: n }))) assert.deepEqual(tile.sub, { key: 'xmenu_sub_store' }, String(n));
+  }
+  assert.match(engineSource(), /storeUpdates: store\.updates, storeNews: store\.news,/);
+  assert.match(engineSource(), /news: \(pkgs\) => require\('\.\/store-drops\/engine-drops\.js'\)\.read\(pkgs\),/);
 });

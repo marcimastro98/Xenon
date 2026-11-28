@@ -45,19 +45,19 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#302E31">
-<title>Fan control software without fan curves, free</title>
-<meta name="description" content="Xenon drives your PC fans with no curves to draw: pick a mode and how quiet, and it reads the load before the heat. Free for Windows, Linux in beta.">
+<title>Free fan control software for Windows, no fan curves</title>
+<meta name="description" content="Free fan control for Windows with no curves to draw: pick a mode and how quiet, and Xenon reads the load before the heat. No WinRing0. Linux in beta.">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="images/favicon.png">
-<meta property="og:title" content="Fan control software without fan curves, free">
-<meta property="og:description" content="Xenon drives your PC fans with no curves to draw: pick a mode and how quiet, and it reads the load before the heat. Free for Windows, Linux in beta.">
+<meta property="og:title" content="Free fan control software for Windows, no fan curves">
+<meta property="og:description" content="Free fan control for Windows with no curves to draw: pick a mode and how quiet, and Xenon reads the load before the heat. No WinRing0. Linux in beta.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://xenon-app.com/fan-control.html">
 <meta property="og:image" content="https://xenon-app.com/images/home/og-card.png">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Fan control software without fan curves, free">
-<meta name="twitter:description" content="Xenon drives your PC fans with no curves to draw: pick a mode and how quiet, and it reads the load before the heat. Free for Windows, Linux in beta.">
+<meta name="twitter:title" content="Free fan control software for Windows, no fan curves">
+<meta name="twitter:description" content="Free fan control for Windows with no curves to draw: pick a mode and how quiet, and Xenon reads the load before the heat. No WinRing0. Linux in beta.">
 <link rel="canonical" href="https://xenon-app.com/fan-control.html">
 <link rel="alternate" hreflang="en" href="https://xenon-app.com/fan-control.html">
 <link rel="alternate" hreflang="es" href="https://xenon-app.com/es/fan-control.html">
@@ -67,7 +67,7 @@
 <link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/fan-control.html">
 <link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/fan-control.html">
 <link rel="alternate" hreflang="x-default" href="https://xenon-app.com/fan-control.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Airflow free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Fan control is part of Xenon, which is free and needs no account."}},{"@type":"Question","name":"Does it work on a laptop or a Mac?","acceptedAnswer":{"@type":"Answer","text":"No. Laptops and Macs drive their own fans, so Xenon leaves them alone."}},{"@type":"Question","name":"Can Xenon drive iCUE LINK fans without iCUE?","acceptedAnswer":{"@type":"Answer","text":"Yes, on Windows and as Beta on Linux, with iCUE closed: tap Use the LINK hub in Fans, or turn on Drive the iCUE LINK hub in Fans, Options. Its fans and pump join in, and Xenon lights them itself. Turn it off and the hub goes straight back to its own saved settings."}},{"@type":"Question","name":"What if I don't like what Xenon does?","acceptedAnswer":{"@type":"Answer","text":"Pick Back to the PC, or turn off Let Xenon drive the fans, and the fans go back to the PC's own settings. Any single fan can be left to the PC too."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Airflow free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Fan control is part of Xenon, which is free and needs no account."}},{"@type":"Question","name":"Does it work on a laptop or a Mac?","acceptedAnswer":{"@type":"Answer","text":"No. Laptops and Macs drive their own fans, so Xenon leaves them alone."}},{"@type":"Question","name":"Can Xenon drive iCUE LINK fans without iCUE?","acceptedAnswer":{"@type":"Answer","text":"Yes, on Windows and as Beta on Linux, with iCUE closed: tap Use the LINK hub in Fans, or turn on Drive the iCUE LINK hub in Fans, Options. Its fans and pump join in, and Xenon lights them itself. Turn it off and the hub goes straight back to its own saved settings."}},{"@type":"Question","name":"What if I don't like what Xenon does?","acceptedAnswer":{"@type":"Answer","text":"Pick Back to the PC, or turn off Let Xenon drive the fans, and the fans go back to the PC's own settings. Any single fan can be left to the PC too."}},{"@type":"Question","name":"Does Xenon use WinRing0?","acceptedAnswer":{"@type":"Answer","text":"No. On Windows, Xenon reaches the motherboard fans through LibreHardwareMonitor and PawnIO, a signed driver. WinRing0, the older driver many fan tools used, is flagged by Microsoft Defender, and Xenon has never shipped it. Read what PawnIO is and why Xenon installs it."}}]}</script>
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
@@ -115,11 +115,12 @@
         <!-- xenon:crumbs --><nav class="xc" aria-label="Breadcrumb"><ol><li><a href="/" data-xl="home">Home</a></li><li><a href="/fan-control.html" aria-current="page" data-xl="f.fans">Fan control</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/"},{"@type":"ListItem","position":2,"name":"Fan control","item":"https://xenon-app.com/fan-control.html"}]}</script><!-- /xenon:crumbs -->
         <h1 id="pg-h" data-i18n="fc.h1">Fan control without fan curves</h1>
         <p class="lede" data-i18n="fc.lede">Airflow is the part of Xenon that drives your PC's fans. There are no curves to draw: pick a mode and a step between Quietest and Coolest, and Xenon learns your PC and keeps the fans as quiet as the temperatures allow.</p>
+        <p class="pg-beta" data-i18n-html="fc.beta"><span class="beta-pill">Beta</span>Airflow is new and has run on few PCs so far. Keep an eye on the temperatures in the first days, and if a fan behaves oddly, choose Back to the PC in Xenon and tell us on Discord.</p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Download for Windows</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">Try it in your browser</a>
         </div>
-        <p class="updated" data-i18n="fc.updated">Last updated: 26 November 2026</p>
+        <p class="updated" data-i18n="fc.updated">Last updated: 28 November 2026</p>
       </div>
       <figure class="pg-pic fit"><img src="/images/features/fan-control.webp" width="1080" height="720" fetchpriority="high" decoding="async" alt="The Fans page in Xenon: Xenon drives the fans, the modes Automatic, Quiet, Balanced, Cool and Back to the PC, and Quiet or cool in five steps from Quietest to Coolest." data-i18n-alt="fc.pic.alt"></figure>
     </div>
@@ -175,6 +176,7 @@
     <details><summary data-i18n="fc.faq.laptop.q">Does it work on a laptop or a Mac?</summary><div class="body"><p data-i18n="fc.faq.laptop.a">No. Laptops and Macs drive their own fans, so Xenon leaves them alone.</p></div></details>
     <details><summary data-i18n="fc.faq.icue.q">Can Xenon drive iCUE LINK fans without iCUE?</summary><div class="body"><p data-i18n="fc.faq.icue.a">Yes, on Windows and as Beta on Linux, with iCUE closed: tap Use the LINK hub in Fans, or turn on Drive the iCUE LINK hub in Fans, Options. Its fans and pump join in, and Xenon lights them itself. Turn it off and the hub goes straight back to its own saved settings.</p></div></details>
     <details><summary data-i18n="fc.faq.wrong.q">What if I don't like what Xenon does?</summary><div class="body"><p data-i18n="fc.faq.wrong.a">Pick Back to the PC, or turn off Let Xenon drive the fans, and the fans go back to the PC's own settings. Any single fan can be left to the PC too.</p></div></details>
+    <details><summary data-i18n="fc.faq.ring.q">Does Xenon use WinRing0?</summary><div class="body"><p data-i18n-html="fc.faq.ring.a">No. On Windows, Xenon reaches the motherboard fans through LibreHardwareMonitor and PawnIO, a signed driver. WinRing0, the older driver many fan tools used, is flagged by Microsoft Defender, and Xenon has never shipped it. Read <a href="/pawnio.html">what PawnIO is and why Xenon installs it</a>.</p></div></details>
 
     <div class="card accent">
       <h3 data-i18n="fc.cta.h">Download Xenon</h3>

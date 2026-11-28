@@ -1,9 +1,9 @@
 {
   "fr": {
-    "deck.h1": "Le Deck",
+    "deck.h1": "Les touches du Deck sur mobile, tablette ou n'importe quel écran",
     "deck.lede": "Le Deck est une grille de touches que vous ajoutez à une page de Xenon. Un appui peut ouvrir une application, envoyer un raccourci clavier, changer de scène OBS ou couper le son de Discord, et une touche peut s’illuminer pour indiquer l’état de ce qu’elle contrôle.",
     "deck.lede2": "Il remplit une fonction similaire à celle d'un Stream Deck, sur un écran que vous possédez déjà : un Xeneon Edge, un moniteur de rechange, une tablette ou un téléphone.",
-    "deck.updated": "Dernière mise à jour : 27 septembre 2026",
+    "deck.updated": "Dernière mise à jour : 28 novembre 2026",
     "deck.shot.alt": "Le widget Deck avec douze touches dans un profil de jeu : sauvegarder le replay, capture d'écran, couper le micro, Spotify, overlay, marquer, Discord, lumières, demander à Bit, enregistrer, volume et verrouiller le PC",
     "deck.shot.cap": "Un profil de jeu avec douze touches pour les replays, les captures, le micro et l'overlay.",
     "deck.jump.actions": "Actions",
@@ -108,8 +108,8 @@
     "deck.cta.h": "Télécharger Xenon",
     "deck.cta.p": "Xenon est gratuit et ne nécessite aucun compte. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Téléchargez Xenon pour Windows</a>, ou choisissez macOS ou Linux (beta) sur la <a href=\"/download.html\">page de téléchargement</a>.",
     "deck.cta.demo": "Pour vous familiariser d'abord, ouvrez la <a href=\"/demo/\">démo navigateur</a>. Le Deck fonctionne là-bas, mais une touche ne peut pas agir sur un PC, car il n'y a pas de PC derrière la page.",
-    "meta.title": "Xenon Deck : alternative gratuite au Stream Deck sur mobile",
-    "meta.desc": "Touches macro tactiles sur téléphone, tablette ou second écran qui agissent sur le PC : apps, raccourcis, scènes OBS, micro Discord, webhooks, macros. Gratuit.",
+    "meta.title": "Mobile ou tablette comme Stream Deck gratuit : Xenon Deck",
+    "meta.desc": "Un mobile ou une tablette devient un Stream Deck gratuit, sans app (bêta) : des touches qui ouvrent des apps, envoient des raccourcis et changent de scène OBS.",
     "ld.free.q": "Le Deck est-il gratuit ?",
     "ld.free.a": "Oui. Le Deck fait partie de Xenon, qui est gratuit pour un usage personnel et ne demande pas de compte.",
     "ld.obs.q": "Une touche du Deck peut-elle basculer les scènes OBS ?",
@@ -119,6 +119,14 @@
     "ld.mac.q": "Le Deck fonctionne-t-il sur macOS et Linux ?",
     "ld.mac.a": "Oui, en beta. L'ouverture d'applications, de fichiers et d'adresses web, les scripts, les médias, le volume, OBS, Discord, Spotify, Home Assistant ainsi que les touches Twitch et YouTube fonctionnent sur les trois systèmes. Certaines touches nécessitent Windows, comme la saisie de texte, le déplacement des fenêtres et Voicemeeter, et l'éditeur de touches ne les propose pas lorsqu'elles ne peuvent pas fonctionner.",
     "ld.phone.q": "Puis-je utiliser mon téléphone comme Deck ?",
-    "ld.phone.a": "Oui, en beta. Associez un téléphone ou une tablette à votre PC via votre propre réseau Wi-Fi et il affichera tout votre dashboard, Deck inclus. Les touches qui agissent sur le PC, telles que l'ouverture d'une application ou le changement d'une scène OBS, s'exécutent sur le PC. Les clips de la soundboard sont lus sur le téléphone."
+    "ld.phone.a": "Oui, en beta. Associez un téléphone ou une tablette à votre PC via votre propre réseau Wi-Fi et il affichera tout votre dashboard, Deck inclus. Les touches qui agissent sur le PC, telles que l'ouverture d'une application ou le changement d'une scène OBS, s'exécutent sur le PC. Les clips de la soundboard sont lus sur le téléphone.",
+    "deck.jump.phone": "Mobile ou tablette",
+    "deck.h.phone": "Le Deck sur mobile ou tablette",
+    "deck.phone.p1": "Les téléphones et tablettes associés sont en beta. Le dashboard s'ouvre dans le navigateur du téléphone, donc il n'y a aucune app à installer, sur Android comme sur iPhone.",
+    "deck.phone.1": "Sur le PC, <a href=\"/download.html\">téléchargez Xenon</a> et terminez la configuration.",
+    "deck.phone.2": "Ouvrez Réglages → <strong>Téléphone</strong> → <strong>Accès au téléphone</strong>, activez <strong>Autoriser l'accès depuis d'autres appareils</strong> et appuyez sur <strong>Ajouter un appareil</strong>. L'ordinateur affiche un code QR.",
+    "deck.phone.3": "Pointez l'appareil photo du téléphone vers le code. Le dashboard s'ouvre dans son navigateur. Ajoutez-le à l'écran d'accueil si vous souhaitez l'afficher en plein écran.",
+    "deck.phone.4": "Créez les touches sur le PC et appuyez dessus sur le téléphone. Les touches qui ouvrent des programmes, lancent des scripts, tapent du texte ou envoient des raccourcis ne se créent que sur le PC.",
+    "deck.phone.p2": "Chaque profil contient jusqu'à huit colonnes et huit rangées de touches, avec des pages et des dossiers pour en avoir plus. Le <a href=\"/phone.html\">guide du téléphone</a> reprend ces étapes avec des captures d'écran."
   }
 }

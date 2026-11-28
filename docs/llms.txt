@@ -56,6 +56,10 @@ any screen.
 - Author: an independent project by one developer
   (@marcimastro98). It works with CORSAIR's Xeneon Edge but is not made,
   endorsed or supported by CORSAIR.
+- Name: Xenon, sometimes written Xenon Dashboard (its AlternativeTo listing)
+  and earlier XenonEdge. The site is xenon-app.com and the source is
+  github.com/marcimastro98/Xenon. It is not related to other products called
+  Xenon, such as Xenon Connect (an add-on for Xero) or the Xenon Smart home app.
 
 ## What it does
 

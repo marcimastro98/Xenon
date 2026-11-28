@@ -2,7 +2,7 @@
   "fr": {
     "tab.h1": "Utilisez une ancienne tablette ou un ancien téléphone comme dashboard pour votre PC",
     "tab.lede": "Une tablette ou un téléphone que vous n'utilisez plus peut être placé à côté du clavier pour afficher les températures, les médias, l'état du micro coupé, le basculement audio et une grille de touches, le tout servi par le PC via votre propre Wi-Fi. Rien à installer sur la tablette.",
-    "tab.updated": "Dernière mise à jour : 27 septembre 2026",
+    "tab.updated": "Dernière mise à jour : 28 novembre 2026",
     "tab.jump.what": "Ce que vous obtenez",
     "tab.jump.how": "Comment ça marche",
     "tab.jump.setup": "Mise en place",
@@ -48,6 +48,10 @@
     "ld.a4": "Oui, de la même manière. La mise en page s’adapte à l’écran d’un téléphone.",
     "ld.q5": "Xenon est-il gratuit ?",
     "ld.a5": "Oui. Pas de version payante, pas de compte, pas de publicités. Le code source est disponible sur GitHub sous une licence non commerciale.",
-    "tab.pic.alt": "Le tableau de bord Xenon sur une tablette : musique, paroles, graphiques système et une grille de touches Deck"
+    "tab.pic.alt": "Le tableau de bord Xenon sur une tablette : musique, paroles, graphiques système et une grille de touches Deck",
+    "tab.faq.q6": "Puis-je voir la température du PC depuis mon téléphone ?",
+    "tab.faq.a6": "Oui, en beta. Associez le téléphone comme ci-dessus et la tuile Système affiche dans son navigateur la température et la charge du CPU et du GPU, et les FPS en jeu. Sous Windows, la température du CPU demande les capteurs, installés une seule fois : appuyez sur <strong>Installer les capteurs</strong> sur le PC et acceptez l'invite de Windows. Le <a href=\"/sensor-panel.html\">guide du panneau de capteurs</a> liste chaque lecture.",
+    "ld.q6": "Puis-je voir la température du PC depuis mon téléphone ?",
+    "ld.a6": "Oui, en beta. Associez le téléphone comme ci-dessus et la tuile Système affiche dans son navigateur la température et la charge du CPU et du GPU, et les FPS en jeu. Sous Windows, la température du CPU demande les capteurs, installés une seule fois : appuyez sur Installer les capteurs sur le PC et acceptez l'invite de Windows. Le guide du panneau de capteurs liste chaque lecture."
   }
 }

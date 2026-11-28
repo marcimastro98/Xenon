@@ -137,13 +137,14 @@
 }
 
 /* Tall tile: the cover on top, the words and the keys under it, lined up with its
-   edges as Apple Music does. The cover takes what the rows under it leave. */
+   edges as Apple Music does. The cover takes what the rows under it leave, up to 760px: at
+   560 a monitor's full-height tile kept a band of nothing over it. */
 @container mediatile (orientation: portrait) and (min-height: 520px) and (min-width: 300px) {
   :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-pane-play {
-    --mp-art: clamp(120px, min(100cqw - 36px, 100cqh - 380px), 560px);
+    --mp-art: clamp(120px, min(100cqw - 36px, 100cqh - 380px), 760px);
   }
   :root[data-style="liquid"] .media-panel:not(.lyrics-open):has(.msp:not([hidden])) .media-pane-play {
-    --mp-art: clamp(120px, min(100cqw - 36px, 100cqh - 430px), 560px);
+    --mp-art: clamp(120px, min(100cqw - 36px, 100cqh - 430px), 760px);
   }
   /* One column even where the phone step of MediaPanel.css sets the cover beside the words. */
   :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-pane-play:not([hidden]) {

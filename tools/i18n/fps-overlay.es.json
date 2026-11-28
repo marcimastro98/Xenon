@@ -1,6 +1,6 @@
 {
   "es": {
-    "meta.title": "Overlay de FPS gratis con 1% low, 0,1% low y frame time",
+    "meta.title": "Contador de FPS gratis para Windows con 1% y 0,1% low",
     "meta.desc": "Muestra los FPS, el 1% y 0,1% low y el frame time sobre el juego o en otra pantalla, y descubre por qué va a tirones. Gratis en Windows; Linux con MangoHud.",
     "ld.q1": "¿El overlay de FPS puede hacer que me baneen por el anticheat?",
     "ld.a1": "Xenon nunca inyecta código en un juego ni se engancha a su proceso. Dibuja su propia ventana encima y lee los tiempos de fotograma del sistema con PresentMon, así que dentro del juego no hay nada que el anticheat pueda detectar. La única excepción la eliges tú: con Mostrar sobre pantalla completa exclusiva activado, es RivaTuner Statistics Server quien dibuja dentro del juego, como hace para MSI Afterburner.",
@@ -10,9 +10,9 @@
     "ld.a3": "Lo más probable es que el juego esté en pantalla completa exclusiva, donde ninguna otra ventana puede mostrarse encima. Cámbialo a ventana sin bordes o a pantalla completa en ventana en sus ajustes de pantalla. En Windows también puedes activar Mostrar sobre pantalla completa exclusiva en Ajustes → Rendimiento y dejar abierto RivaTuner Statistics Server: dibuja los datos dentro del juego. El mosaico y un mensaje que aparece una sola vez te avisan cuando pasa.",
     "ld.q4": "¿El overlay de FPS es gratis?",
     "ld.a4": "Sí. El mosaico Rendimiento en juego, las partidas jugadas, el benchmark y las causas de los tirones forman parte de la app gratuita, sin cuenta. Los mecenas reciben los drops mensuales del catálogo, no funciones extra.",
-    "fo.h1": "Overlay de FPS con 1% low y 0,1% low",
+    "fo.h1": "Contador de FPS en overlay con 1% low y 0,1% low",
     "fo.lede": "El mosaico Rendimiento en juego de Xenon muestra los FPS del juego al que juegas, su 1% low y su 0,1% low, el tiempo de fotograma y un gráfico de los últimos fotogramas, con la carga de la CPU y la GPU y la temperatura de la GPU. Puede ir sobre el juego, en una segunda pantalla o en tu teléfono. Gratis, sin cuenta.",
-    "fo.updated": "Última actualización: 24 de noviembre de 2026",
+    "fo.updated": "Última actualización: 28 de noviembre de 2026",
     "fo.jump.lows": "1% y 0,1% low",
     "fo.jump.where": "Sobre el juego",
     "fo.jump.stutter": "Por qué va a tirones",
@@ -69,6 +69,12 @@
     "fo.faq.price.a": "Sí. El mosaico Rendimiento en juego, las partidas jugadas, el benchmark y las causas de los tirones forman parte de la app gratuita, sin cuenta. Los mecenas reciben los drops mensuales del catálogo, no funciones extra.",
     "fo.cta.h": "Descargar Xenon",
     "fo.cta.p": "Gratis, sin cuenta. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Descarga Xenon para Windows</a>, o elige tu sistema en la <a href=\"/download.html\">página de descargas</a>. Para tener widgets, grabaciones y la Repetición instantánea en la misma pantalla, lee <a href=\"/single-screen.html\">Xenon en una sola pantalla</a>.",
-    "fo.pic.alt": "La superposición de rendimiento en juego: FPS, mínimos del 1% y del 0,1%, tiempo de fotograma, un gráfico de los últimos fotogramas y carga de CPU y GPU"
+    "fo.pic.alt": "La superposición de rendimiento en juego: FPS, mínimos del 1% y del 0,1%, tiempo de fotograma, un gráfico de los últimos fotogramas y carga de CPU y GPU",
+    "fo.jump.setup": "FPS en Windows",
+    "fo.h.setup": "Mostrar los FPS en los juegos en Windows",
+    "fo.setup.1": "<a href=\"/download.html\">Descarga Xenon</a> para Windows y termina la configuración.",
+    "fo.setup.2": "Abre Ajustes → <strong>Rendimiento</strong> → <strong>Modo juego</strong> y pulsa <strong>Instalar PresentMon</strong>. PresentMon cuenta los fotogramas: sin él, Xenon sigue detectando tus juegos, pero no muestra los FPS.",
+    "fo.setup.3": "Pídele a Bit <strong>«muestra mis FPS sobre el juego»</strong>. O abre Xenon con <strong>Alt+Shift+X</strong>, ve a <strong>Pantallas</strong> y añade el widget <strong>Rendimiento en juego</strong>.",
+    "fo.setup.4": "Abre un juego. Los números se actualizan cuatro veces por segundo, y <strong>Ctrl+Shift+F9</strong> oculta o muestra los widgets sobre el juego."
   }
 }

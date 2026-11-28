@@ -132,10 +132,11 @@ function closeSettings() { /* no settings panel here */ }
   }
 
   // The dashboard's own sandboxed runner (js/custom-bg.js): no network, no page access.
+  // No widgets here, so drawFront() paints on the same canvas ('both'): one frame.
   function mountTheme(theme) {
     if (!window.CustomBg) return false;
     const bg = theme.bgCustom;
-    CustomBg.apply(bg.code, bg.assets, bg.fps, hubSettings.bgGuard !== false);
+    CustomBg.apply(bg.code, bg.assets, bg.fps, hubSettings.bgGuard !== false, 'both');
     return true;
   }
 

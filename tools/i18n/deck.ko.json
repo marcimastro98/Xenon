@@ -1,9 +1,9 @@
 {
   "ko": {
-    "deck.h1": "Deck",
+    "deck.h1": "휴대폰, 태블릿, 어떤 화면에서든 쓰는 Deck 키",
     "deck.lede": "Deck은 Xenon 페이지에 추가하는 키 그리드입니다. 탭 한 번으로 앱을 열고, 키보드 단축키를 보내고, OBS 장면을 바꾸고, Discord를 음소거할 수 있습니다. 키에 불이 들어와 제어하는 대상의 상태를 보여 줄 수도 있습니다.",
     "deck.lede2": "Stream Deck과 비슷한 일을 이미 가지고 있는 화면에서 합니다. Xeneon Edge, 남는 모니터, 태블릿, 휴대폰 모두 됩니다.",
-    "deck.updated": "마지막 업데이트: 2026년 9월 27일",
+    "deck.updated": "최종 업데이트: 2026년 11월 28일",
     "deck.shot.alt": "게임 프로필의 키 12개가 있는 Deck 위젯: 리플레이 저장, 스크린샷, 마이크 음소거, Spotify, 오버레이, 표시, Discord, 조명, Bit에게 묻기, 녹화, 볼륨, PC 잠금",
     "deck.shot.cap": "리플레이, 스크린샷, 마이크, 오버레이용 키 12개로 된 게임 프로필.",
     "deck.jump.actions": "액션",
@@ -108,8 +108,8 @@
     "deck.cta.h": "Xenon 다운로드",
     "deck.cta.p": "Xenon은 무료이고 계정이 필요 없습니다. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows용 Xenon을 다운로드</a>하거나 <a href=\"/download.html\">다운로드 페이지</a>에서 macOS나 Linux(베타)를 고르세요.",
     "deck.cta.demo": "먼저 둘러보고 싶다면 <a href=\"/demo/\">브라우저 데모</a>를 여세요. Deck 편집기는 거기서도 동작하지만, 페이지 뒤에 PC가 없으므로 키로 PC를 조작할 수는 없습니다.",
-    "meta.title": "Xenon Deck: 휴대폰용 무료 스트림덱 대체",
-    "meta.desc": "휴대폰, 태블릿, 보조 화면의 터치 매크로 키로 PC를 조작: 앱, 단축키, OBS 장면, Discord 음소거, 웹훅, 다단계 매크로. 무료.",
+    "meta.title": "휴대폰·태블릿을 무료 스트림덱으로: Xenon Deck",
+    "meta.desc": "앱 설치 없이 휴대폰이나 태블릿을 무료 스트림덱으로 씁니다(베타). 터치 키로 앱 실행, 단축키, OBS 장면 전환, Discord 음소거를 합니다.",
     "ld.free.q": "Deck은 무료인가요?",
     "ld.free.a": "네. Deck은 Xenon의 일부이고, Xenon은 개인적인 사용이 무료이며 계정도 필요 없습니다.",
     "ld.obs.q": "Deck 키로 OBS 장면을 바꿀 수 있나요?",
@@ -119,6 +119,14 @@
     "ld.mac.q": "Deck은 macOS와 Linux에서도 동작하나요?",
     "ld.mac.a": "네, 베타로 동작합니다. 앱, 파일, 웹 주소 열기, 스크립트, 미디어, 볼륨, OBS, Discord, Spotify, Home Assistant, Twitch와 YouTube 키는 세 시스템 모두에서 동작합니다. 텍스트 입력, 창 이동, Voicemeeter처럼 Windows가 필요한 키도 몇 가지 있으며, 키 편집기는 동작할 수 없는 곳에서는 이런 키를 보여 주지 않습니다.",
     "ld.phone.q": "휴대폰을 Deck으로 쓸 수 있나요?",
-    "ld.phone.a": "네, 베타로 쓸 수 있습니다. 휴대폰이나 태블릿을 내 Wi-Fi에서 PC와 페어링하면 Deck을 포함한 대시보드 전체가 나타납니다. 앱 열기나 OBS 장면 전환처럼 PC를 조작하는 키는 PC에서 실행됩니다. 사운드보드 클립은 휴대폰에서 재생됩니다."
+    "ld.phone.a": "네, 베타로 쓸 수 있습니다. 휴대폰이나 태블릿을 내 Wi-Fi에서 PC와 페어링하면 Deck을 포함한 대시보드 전체가 나타납니다. 앱 열기나 OBS 장면 전환처럼 PC를 조작하는 키는 PC에서 실행됩니다. 사운드보드 클립은 휴대폰에서 재생됩니다.",
+    "deck.jump.phone": "휴대폰과 태블릿",
+    "deck.h.phone": "휴대폰이나 태블릿에서 쓰는 Deck",
+    "deck.phone.p1": "페어링한 휴대폰과 태블릿은 베타입니다. 대시보드가 휴대폰 브라우저에서 열리므로 Android든 iPhone이든 설치할 앱이 없습니다.",
+    "deck.phone.1": "PC에서 <a href=\"/download.html\">Xenon을 내려받고</a> 설정을 마칩니다.",
+    "deck.phone.2": "설정 → <strong>휴대폰</strong> → <strong>휴대폰에서 접속</strong>을 열고, <strong>다른 기기의 접속 허용</strong>을 켠 다음 <strong>기기 추가</strong>를 누르세요. PC에 QR 코드가 나타납니다.",
+    "deck.phone.3": "휴대폰 카메라로 코드를 비추세요. 휴대폰 브라우저에서 대시보드가 열립니다. 전체 화면으로 쓰고 싶다면 홈 화면에 추가하세요.",
+    "deck.phone.4": "키는 PC에서 만들고 휴대폰에서 누릅니다. 프로그램 열기, 스크립트 실행, 텍스트 입력, 단축키 보내기 키는 PC에서만 만들 수 있습니다.",
+    "deck.phone.p2": "프로필마다 최대 8열, 8행의 키를 두고, 페이지와 폴더로 더 늘릴 수 있습니다. <a href=\"/phone.html\">휴대폰 가이드</a>에 같은 단계가 스크린샷과 함께 있습니다."
   }
 }

@@ -1,9 +1,9 @@
 {
   "zh": {
-    "deck.h1": "Deck",
+    "deck.h1": "手机、平板或任何屏幕上的 Deck 按键",
     "deck.lede": "Deck 是一组按键，你可以把它添加到 Xenon 的页面上。点一下就能打开应用、发送键盘快捷键、切换 OBS 场景或让 Discord 静音，按键还可以亮起，显示它所控制对象的状态。",
     "deck.lede2": "它的作用和 Stream Deck 类似，只不过用的是你已经有的屏幕：Xeneon Edge、闲置的显示器、平板或手机。",
-    "deck.updated": "最后更新：2026年9月27日",
+    "deck.updated": "最后更新：2026年11月28日",
     "deck.shot.alt": "有十二个按键的 Deck 小组件，游戏配置：保存回放、截图、麦克风静音、Spotify、叠加层、标记、Discord、灯光、询问 Bit、录制、音量和锁定电脑",
     "deck.shot.cap": "一个有十二个按键的游戏配置，用于回放、截图、麦克风和叠加层。",
     "deck.jump.actions": "动作",
@@ -108,8 +108,8 @@
     "deck.cta.h": "下载 Xenon",
     "deck.cta.p": "Xenon 免费，无需账号。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">下载 Windows 版 Xenon</a>，或者在<a href=\"/download.html\">下载页面</a>选择 macOS 或 Linux（测试版）。",
     "deck.cta.demo": "想先看看，可以打开<a href=\"/demo/\">浏览器演示</a>。Deck 编辑器在那里可以使用，但按键无法作用于电脑，因为这个页面背后没有电脑。",
-    "meta.title": "Xenon Deck：手机上的免费 Stream Deck 替代",
-    "meta.desc": "在手机、平板或副屏上用触控宏按键控制电脑：应用、快捷键、OBS 场景、Discord 静音、Webhook、多步宏。免费。",
+    "meta.title": "把手机或平板变成免费 Stream Deck：Xenon Deck",
+    "meta.desc": "无需安装应用，把手机或平板变成免费的 Stream Deck（测试版）：触控按键在电脑上打开应用、发送快捷键、切换 OBS 场景、静音 Discord。",
     "ld.free.q": "Deck 免费吗？",
     "ld.free.a": "免费。Deck 是 Xenon 的一部分，Xenon 个人使用免费，也不需要账号。",
     "ld.obs.q": "Deck 按键能切换 OBS 场景吗？",
@@ -119,6 +119,14 @@
     "ld.mac.q": "Deck 能在 macOS 和 Linux 上使用吗？",
     "ld.mac.a": "能，目前是测试版。打开应用、文件和网址、脚本、媒体、音量、OBS、Discord、Spotify、Home Assistant 以及 Twitch 和 YouTube 按键在三个系统上都可用。少数按键需要 Windows，比如输入文字、移动窗口和 Voicemeeter；在无法使用它们的系统上，按键编辑器不会提供这些按键。",
     "ld.phone.q": "可以把手机当作 Deck 使用吗？",
-    "ld.phone.a": "可以，目前是测试版。通过你自己的 Wi-Fi 把手机或平板与电脑配对，它就会显示你的整个仪表盘，包括 Deck。作用于电脑的按键，比如打开应用或切换 OBS 场景，会在电脑上运行。音效板的片段则在手机上播放。"
+    "ld.phone.a": "可以，目前是测试版。通过你自己的 Wi-Fi 把手机或平板与电脑配对，它就会显示你的整个仪表盘，包括 Deck。作用于电脑的按键，比如打开应用或切换 OBS 场景，会在电脑上运行。音效板的片段则在手机上播放。",
+    "deck.jump.phone": "手机和平板",
+    "deck.h.phone": "在手机或平板上使用 Deck",
+    "deck.phone.p1": "配对的手机和平板目前是测试版。仪表盘在手机的浏览器中打开，所以无论 Android 还是 iPhone 都不用安装应用。",
+    "deck.phone.1": "在电脑上<a href=\"/download.html\">下载 Xenon</a>并完成设置。",
+    "deck.phone.2": "打开“设置”→ <strong>手机</strong> → <strong>手机访问</strong>，开启<strong>允许其他设备访问</strong>，然后点击<strong>添加设备</strong>。电脑上会显示一个二维码。",
+    "deck.phone.3": "用手机的相机对准这个二维码。仪表盘会在它的浏览器中打开。如果想全屏显示，可以把它添加到主屏幕。",
+    "deck.phone.4": "按键在电脑上创建，在手机上按。打开程序、运行脚本、输入文字或发送快捷键的按键只能在电脑上创建。",
+    "deck.phone.p2": "每个配置最多八列八行按键，还可以用页面和文件夹放更多。<a href=\"/phone.html\">手机指南</a>里有带截图的相同步骤。"
   }
 }

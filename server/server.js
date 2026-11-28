@@ -9,6 +9,7 @@
 // See startup-log.js and thread-pool.js for why.
 const startupLog = require('./engine/startup-log');
 require('./engine/thread-pool.js');
+require('./engine/shared-link.js');   // server/shared before any module reads shared code
 const osTheme = require('./look/os-theme');
 startupLog.install();
 const http = require('http');
@@ -1354,23 +1355,6 @@ const _storeRecoveryAt = Date.now();
 // can write settings: from the next line on, a new user and an old one look alike.
 const FRESH_INSTALL = welcomeSparks.isFreshDataDir([...DURABLE_STORES, path.join(DATA_DIR, 'install-id.json')], storeSnapshots.snapshotsDir(DATA_DIR));
 
-// Shared-code bridge: expose packages/core to the browser under server/shared so
-// the existing static handler can serve /shared/* without reaching outside
-// __dirname. Normally created by `npm run link:shared` (postinstall); we re-create
-// it here best-effort so a fresh checkout or a self-update that skipped postinstall
-// still serves the shared modules. The client also keeps inline fallbacks, so a
-// failure here never breaks the dashboard.
-(function ensureSharedLink() {
-  const sharedDir = path.join(__dirname, 'shared');
-  const coreDir = path.join(__dirname, '..', 'packages', 'core');
-  try {
-    if (fs.existsSync(sharedDir) || !fs.existsSync(coreDir)) return;
-    fs.symlinkSync(coreDir, sharedDir, process.platform === 'win32' ? 'junction' : 'dir');
-  } catch (err) {
-    console.warn('[shared-link] could not create server/shared:', err.message);
-  }
-})();
-
 // Durable stores (settings/deck/tasks/timers/events/notes/lighting) are written
 // with a temp-file + fsync + atomic rename so a crash or power-loss mid-write
 // can never leave a truncated file behind. The shared primitive lives in
@@ -2425,7 +2409,7 @@ async function runAiTool(fnName, fnArgs, deps) {
 
   // show_lock_screen is the pre-v4.4 name for start_ambient_mode — kept as an
   // alias so old AI memories/prompts keep working.
-  const CLIENT_ACTIONS = new Set(['open_weather_panel', 'open_settings', 'open_app_switcher', 'open_sparks_shop', 'open_support_sheet', 'open_store_entry', 'open_whats_new', 'show_lock_screen', 'start_ambient_mode', 'stop_ambient_mode', 'change_theme', 'close_ai_panel', 'refresh_tasks', 'refresh_calendar', 'refresh_timers', 'go_to_page', 'switch_deck_profile', 'optimize_performance', 'restore_performance', 'customize_appearance', 'style_tile', 'create_dashboard_style', 'create_animated_background', 'configure_preferences', 'set_media_source', 'genesis_compose_page', 'genesis_add_widgets', 'genesis_duplicate_widget', 'genesis_remove_page', 'genesis_setup_deck', 'configure_deck', 'choose_pump_picture']);
+  const CLIENT_ACTIONS = new Set(['open_weather_panel', 'open_settings', 'open_app_switcher', 'open_sparks_shop', 'open_support_sheet', 'open_store_entry', 'open_whats_new', 'show_lock_screen', 'start_ambient_mode', 'stop_ambient_mode', 'change_theme', 'close_ai_panel', 'refresh_tasks', 'refresh_calendar', 'refresh_timers', 'go_to_page', 'switch_deck_profile', 'optimize_performance', 'restore_performance', 'customize_appearance', 'style_tile', 'create_dashboard_style', 'create_animated_background', 'configure_preferences', 'set_media_source', 'add_starter_page', 'genesis_compose_page', 'genesis_add_widgets', 'genesis_duplicate_widget', 'genesis_remove_page', 'genesis_setup_deck', 'configure_deck', 'choose_pump_picture']);
 
   if (CLIENT_ACTIONS.has(fnName)) {
     const widgetsOnly = UsageMode.widgetsOnly(hub.settings && hub.settings.usageMode);
@@ -2435,7 +2419,7 @@ async function runAiTool(fnName, fnArgs, deps) {
       return { fnResult: refused, clientActions, pendingScreenImage };
     }
     const miss = fnName === 'go_to_page' ? goToPageMiss(fnArgs)
-      : fnName === 'style_tile' ? TileMaterial.requestMiss(fnArgs) : null;
+      : fnName === 'style_tile' ? TileMaterial.requestMiss(fnArgs) : fnName === 'add_starter_page' ? require('./starter-presets/tool.js').requestMiss(fnArgs) : null;
     if (miss) return { fnResult: miss, clientActions, pendingScreenImage };
     // No dashboard: the driver page's Performance Mode does it (js/performance/driver-perf.js)
     // and its card on the screen says how it went.
@@ -2861,7 +2845,7 @@ const { _appAudioAvailable } = require('./audio/app-audio-available.js');
 const _menuStore = () => MenuStore.read({
   catalog: () => communityCatalog.fetchVisibleCatalog(false),
   packages: async () => (await sdkPackagesCached()).packages.map((p) => ({ id: p.id, version: p.version, catalogVersion: widgetCatalogVersionOf(p.id) })),
-  installs: (hub.settings || {}).contentInstalls,
+  installs: (hub.settings || {}).contentInstalls, news: (pkgs) => require('./store-drops/engine-drops.js').read(pkgs),
 });
 
 // A widget key with no row in the hotkey table lost it: to a combination already
@@ -2898,7 +2882,7 @@ async function _xenonMenuState() {
     tiles: catalog.tiles,
     packages: catalog.packages,
     shots: store.shots,
-    storeUpdates: store.updates,
+    storeUpdates: store.updates, storeNews: store.news,
     deckKeys: LayerKey.choices(await readDeckConfigs()),
     scenes: catalog.scenes,
     capture: captureOptions(),
@@ -4636,7 +4620,7 @@ const CSRF_MUTATION_PATHS = new Set([
   // A vertical, smaller or GIF copy of a video, and stopping one.
   '/captures/export', '/captures/export-cancel',
   '/api/ai-local/scan', // the hardware scan for local models: it saves what it found in the settings
-  '/startup/auto-open',   // asks for a browser tab at every sign-in: never from a page on another site
+  '/startup/auto-open', '/api/starter/browser',   // ask for a browser tab at every sign-in: never from another site
 ]);
 
 function isAllowedRequest(req) {

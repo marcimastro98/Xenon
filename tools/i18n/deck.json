@@ -1,9 +1,9 @@
 {
   "en": {
-    "deck.h1": "The Deck",
+    "deck.h1": "Deck keys on your phone, tablet or any screen",
     "deck.lede": "The Deck is a grid of keys you add to a Xenon page. A tap can open an app, send a keyboard shortcut, switch an OBS scene or mute Discord, and a key can light up to show the state of what it controls.",
     "deck.lede2": "It does a similar job to a Stream Deck, on a screen you already own: a Xeneon Edge, a spare monitor, a tablet or a phone.",
-    "deck.updated": "Last updated: 27 September 2026",
+    "deck.updated": "Last updated: 28 November 2026",
     "deck.shot.alt": "The Deck widget with twelve keys in a game profile: save replay, screenshot, mute microphone, Spotify, overlay, mark, Discord, lights, Ask Bit, record, volume and lock the PC",
     "deck.shot.cap": "A game profile with twelve keys for replays, screenshots, the microphone and the overlay.",
     "deck.jump.actions": "Actions",
@@ -108,8 +108,8 @@
     "deck.cta.h": "Download Xenon",
     "deck.cta.p": "Xenon is free and needs no account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Download Xenon for Windows</a>, or pick macOS or Linux (beta) on the <a href=\"/download.html\">download page</a>.",
     "deck.cta.demo": "To look around first, open the <a href=\"/demo/\">browser demo</a>. The Deck editor works there, but a key cannot act on a PC, because there is no PC behind the page.",
-    "meta.title": "Xenon Deck: free Stream Deck alternative on phone or tablet",
-    "meta.desc": "Touch macro keys on a phone, tablet or second screen that act on your PC: apps, hotkeys, OBS scenes, Discord mute, webhooks, multi-step macros. Free.",
+    "meta.title": "Use your phone or tablet as a free Stream Deck: Xenon Deck",
+    "meta.desc": "Turn a phone or tablet into a free Stream Deck with no app to install (beta): touch keys that open apps, send hotkeys, switch OBS scenes and mute Discord.",
     "ld.free.q": "Is the Deck free?",
     "ld.free.a": "Yes. The Deck is part of Xenon, which is free for personal use and needs no account.",
     "ld.obs.q": "Can a Deck key switch OBS scenes?",
@@ -119,6 +119,14 @@
     "ld.mac.q": "Does the Deck work on macOS and Linux?",
     "ld.mac.a": "Yes, in beta. Opening apps, files and web addresses, scripts, media, volume, OBS, Discord, Spotify, Home Assistant and the Twitch and YouTube keys work on all three systems. A few keys need Windows, such as typing text, moving windows and Voicemeeter, and the key editor does not offer them where they cannot work.",
     "ld.phone.q": "Can I use my phone as the Deck?",
-    "ld.phone.a": "Yes, in beta. Pair a phone or tablet with your PC over your own Wi-Fi and it shows your whole dashboard, Deck included. Keys that act on the PC, such as opening an app or switching an OBS scene, run on the PC. Soundboard clips play on the phone."
+    "ld.phone.a": "Yes, in beta. Pair a phone or tablet with your PC over your own Wi-Fi and it shows your whole dashboard, Deck included. Keys that act on the PC, such as opening an app or switching an OBS scene, run on the PC. Soundboard clips play on the phone.",
+    "deck.jump.phone": "Phone or tablet",
+    "deck.h.phone": "The Deck on a phone or tablet",
+    "deck.phone.p1": "Paired phones and tablets are in beta. The dashboard opens in the phone's browser, so there is no app to install, on Android or on an iPhone.",
+    "deck.phone.1": "On the PC, <a href=\"/download.html\">download Xenon</a> and finish the setup.",
+    "deck.phone.2": "Open Settings → <strong>Phone</strong> → <strong>Phone access</strong>, turn on <strong>Allow access from other devices</strong> and press <strong>Add device</strong>. The PC shows a QR code.",
+    "deck.phone.3": "Point the phone's camera at the code. The dashboard opens in its browser. Add it to the home screen if you want it full-screen.",
+    "deck.phone.4": "Make the keys at the PC, and press them on the phone. Keys that open programs, run scripts, type text or send shortcuts can only be made on the PC.",
+    "deck.phone.p2": "Each profile holds up to eight columns and eight rows of keys, with pages and folders for more. The <a href=\"/phone.html\">phone guide</a> has the same steps with screenshots."
   }
 }

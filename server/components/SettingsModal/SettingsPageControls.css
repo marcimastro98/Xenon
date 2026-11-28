@@ -67,6 +67,8 @@
 #settings-overlay .settings-segment-btn:hover { color: var(--cst-text); background: var(--cst-well); }
 #settings-overlay .settings-segment-btn.active { color: var(--cst-text); background: var(--cst-on); box-shadow: none; }
 #settings-overlay .settings-segment-btn:focus-visible { outline: 2px solid var(--cst-key); outline-offset: -2px; }
+/* A finger needs about 44px: on a touch screen (the Edge, a phone) the choices grow with it. */
+@media (any-pointer: coarse) { #settings-overlay .settings-segment-btn { min-height: 44px; } }
 
 #settings-overlay .cs-wrap { width: 280px; min-width: 0; max-width: 100%; }
 #settings-overlay .cs-trigger {
@@ -255,7 +257,7 @@
 #settings-overlay .settings-theme-group.is-disabled { opacity: 0.42; pointer-events: none; }
 
 /* A file to pick: the same flat field as the others. */
-#settings-overlay .settings-upload-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#settings-overlay .settings-upload-row, #settings-overlay .settings-starter-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #settings-overlay .settings-upload {
   flex: 1 1 260px;
   min-width: 0;

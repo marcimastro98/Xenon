@@ -1,6 +1,6 @@
 {
   "fr": {
-    "meta.title": "Contrôle des ventilateurs sans courbes, gratuit",
+    "meta.title": "Logiciel de contrôle des ventilateurs gratuit, sans courbe",
     "meta.desc": "Xenon pilote les ventilateurs du PC sans courbe à dessiner : un mode, un niveau de silence, et il lit la charge avant la chaleur. Gratuit pour Windows.",
     "ld.q1": "Airflow est-il gratuit ?",
     "ld.a1": "Oui. Le contrôle des ventilateurs fait partie de Xenon, qui est gratuit et sans compte.",
@@ -12,7 +12,8 @@
     "ld.a4": "Choisissez Au PC, ou désactivez Laisser Xenon piloter les ventilateurs, et les ventilateurs reviennent aux réglages du PC. Vous pouvez aussi laisser un seul ventilateur au PC.",
     "fc.h1": "Le contrôle des ventilateurs sans courbes",
     "fc.lede": "Airflow est la partie de Xenon qui pilote les ventilateurs du PC. Aucune courbe à dessiner : choisissez un mode et un cran entre Silence max et Fraîcheur max, et Xenon apprend votre PC et garde les ventilateurs aussi silencieux que les températures le permettent.",
-    "fc.updated": "Dernière mise à jour : 26 novembre 2026",
+    "fc.beta": "<span class=\"beta-pill\">Bêta</span>Airflow est nouveau et n’a tourné que sur peu de PC pour l’instant. Surveillez les températures les premiers jours et, si un ventilateur se comporte bizarrement, choisissez Au PC dans Xenon et dites-le-nous sur Discord.",
+    "fc.updated": "Dernière mise à jour : 28 novembre 2026",
     "fc.pic.alt": "La page Ventilateurs de Xenon : Xenon pilote les ventilateurs, les modes Automatique, Silencieux, Équilibré, Frais et Au PC, et Silence ou fraîcheur en cinq crans de Silence max à Fraîcheur max.",
     "fc.jump.how": "Comment ça marche",
     "fc.jump.modes": "Modes",
@@ -60,6 +61,10 @@
     "fc.faq.wrong.q": "Et si ce que fait Xenon ne me plaît pas ?",
     "fc.faq.wrong.a": "Choisissez Au PC, ou désactivez Laisser Xenon piloter les ventilateurs, et les ventilateurs reviennent aux réglages du PC. Vous pouvez aussi laisser un seul ventilateur au PC.",
     "fc.cta.h": "Télécharger Xenon",
-    "fc.cta.p": "Gratuit, sans compte. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Télécharger Xenon pour Windows</a>, ou choisissez votre système sur la <a href=\"/download.html\">page de téléchargement</a>. Pour suivre les ventilateurs et les températures sur un second écran, lisez <a href=\"/sensor-panel.html\">Un panneau de capteurs pour votre PC</a>."
+    "fc.cta.p": "Gratuit, sans compte. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Télécharger Xenon pour Windows</a>, ou choisissez votre système sur la <a href=\"/download.html\">page de téléchargement</a>. Pour suivre les ventilateurs et les températures sur un second écran, lisez <a href=\"/sensor-panel.html\">Un panneau de capteurs pour votre PC</a>.",
+    "fc.faq.ring.q": "Xenon utilise-t-il WinRing0 ?",
+    "fc.faq.ring.a": "Non. Sous Windows, Xenon atteint les ventilateurs de la carte mère via LibreHardwareMonitor et PawnIO, un pilote signé. WinRing0, l'ancien pilote qu'utilisaient beaucoup d'outils de ventilation, est signalé par Microsoft Defender, et Xenon ne l'a jamais fourni. Lisez <a href=\"/pawnio.html\">ce qu'est PawnIO et pourquoi Xenon l'installe</a>.",
+    "ld.q5": "Xenon utilise-t-il WinRing0 ?",
+    "ld.a5": "Non. Sous Windows, Xenon atteint les ventilateurs de la carte mère via LibreHardwareMonitor et PawnIO, un pilote signé. WinRing0, l'ancien pilote qu'utilisaient beaucoup d'outils de ventilation, est signalé par Microsoft Defender, et Xenon ne l'a jamais fourni. Lisez ce qu'est PawnIO et pourquoi Xenon l'installe."
   }
 }

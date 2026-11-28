@@ -4538,7 +4538,7 @@
         frame.setAttribute('sandbox', 'allow-scripts');
         frame.setAttribute('referrerpolicy', 'no-referrer');
         frame.setAttribute('aria-hidden', 'true');
-        try { frame.srcdoc = window.CustomBg.buildSrcdoc(code, assets, d.fps); body.appendChild(frame); } catch { /* skip preview */ }
+        try { frame.srcdoc = window.CustomBg.buildSrcdoc(code, assets, d.fps, true, { layer: 'both' }); body.appendChild(frame); } catch { /* skip preview */ }
       }
 
       body.appendChild(previewApplyRow(close, (tx) => applyBg(d, tx), name || d.name, kindLabel, 'bg'));

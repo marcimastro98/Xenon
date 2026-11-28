@@ -94,7 +94,10 @@
     list.setAttribute('role', 'group');
     list.setAttribute('aria-label', tr('bit_start_label'));
     starters(ctx).forEach((s) => list.appendChild(starterButton(s)));
-    box.append(list);
+    // Shown only in a tall log (TALL below): the hello and what Bit does, over the starters.
+    const head = el('div', 'bit-welcome-head');
+    head.append(el('strong', '', tr(helloKey(ctx.hour))), el('span', '', tr('bit_welcome_line')));
+    box.append(head, list);
     if (window.BitFloor) BitFloor.hold(hello(ctx.hour));
     return box;
   }
@@ -115,6 +118,12 @@
   // MediaPanel.css. Every log is fitted on its own: a copy mirrors the welcome's
   // markup, not the room it has.
   const FIT_DROPS = ['starter4', 'starter3', 'starter2', 'welcome'];
+  // A log at least this big holds the welcome in its middle as cards (AIPanelReplies.css):
+  // four lines at the foot of a tall chat tile left it an empty column. Taller logs get
+  // bigger cards in steps (m, l), so a monitor's full-height chat is not a band of nothing
+  // over and under them.
+  const TALL = { width: 320, height: 400 };
+  const TALL_STEPS = [[900, 'l'], [600, 'm'], [0, '']];
   const fitWatched = new WeakSet();
   let fitObserver = null;
   let fitQueued = false;
@@ -127,9 +136,13 @@
     }
     if (!log.querySelector('[data-bit-welcome]')) {
       delete log.dataset.welcomeFit;
+      delete log.dataset.welcomeTall;
       return;
     }
     if (!log.clientHeight || !root.FitRow) return; // hidden: fitted when it shows
+    if (log.clientWidth >= TALL.width && log.clientHeight >= TALL.height) {
+      log.dataset.welcomeTall = TALL_STEPS.find(([from]) => log.clientHeight >= from)[1];
+    } else delete log.dataset.welcomeTall;
     const dropped = (level) => FIT_DROPS.slice(0, level).join(' ');
     const level = root.FitRow.pick(FIT_DROPS.length + 1, (lv) => {
       log.dataset.welcomeFit = dropped(lv);

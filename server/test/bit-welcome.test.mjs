@@ -205,6 +205,31 @@ test('the fit leaves a talk, a hidden log and a removed copy alone, and runs onc
   assert.equal(frames.length, 1, 'a later turn asks again');
 });
 
+// 28 Nov 2026: four lines at the foot of a tall chat tile left it an empty column.
+test('a big log holds the welcome in its middle as cards; a small one and a talk do not', () => {
+  const big = Object.assign(fakeLog(560), { clientWidth: 540 });
+  const narrow = Object.assign(fakeLog(560), { clientWidth: 300 });
+  const column = Object.assign(fakeLog(640), { clientWidth: 360 });
+  const monitor = Object.assign(fakeLog(1100), { clientWidth: 760 });
+  const short = Object.assign(fakeLog(300), { clientWidth: 540 });
+  const talk = Object.assign(fakeLog(560, { welcome: false }), { clientWidth: 540 });
+  talk.dataset.welcomeTall = '';
+  const { fit, frames } = fitSandbox([big, narrow, short, talk, column, monitor]);
+  fit();
+  frames.shift()();
+  assert.equal(big.dataset.welcomeTall, '');
+  assert.equal(narrow.dataset.welcomeTall, undefined, 'two cards a row need the width');
+  assert.equal(short.dataset.welcomeTall, undefined, 'the cards need the height');
+  assert.equal(talk.dataset.welcomeTall, undefined, 'a chat with messages is never a welcome');
+  assert.equal(column.dataset.welcomeTall, 'm', "an upright tablet's column: bigger cards");
+  assert.equal(monitor.dataset.welcomeTall, 'l', "a monitor's full-height chat: the biggest");
+  for (const step of ['m', 'l']) assert.ok(read('../components/AIPanel/AIPanelReplies.css').includes(`[data-welcome-tall="${step}"] .bit-starter { min-height: `), step);
+  const css = read('../components/AIPanel/AIPanelReplies.css');
+  assert.match(css, /^\.bit-welcome-head \{ display: none; \}$/m, "the hello stays in Bit's bubble elsewhere");
+  assert.match(css, /\[data-welcome-tall\] \.bit-starters \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(read('../js/ai/bit-welcome.js'), /head\.append\(el\('strong', '', tr\(helloKey\(ctx\.hour\)\)\), el\('span', '', tr\('bit_welcome_line'\)\)\);/);
+});
+
 test('every part the fit names is hidden by its own rule, and the old two-height query is gone', () => {
   // The chat's own sheet, so every window with the chat has it (the search window loads no MediaPanel.css).
   const css = read('../components/AIPanel/AIPanelReplies.css');

@@ -194,7 +194,7 @@
     // card when there is no account — so the explanation went away exactly when
     // it was the only thing left to say. This notice sits OUTSIDE the cards.
     const notice = el('button', 'ytl-setup'); notice.type = 'button'; notice.hidden = true;
-    notice.append(el('span', 'ytl-setup-txt', t('youtube_w_setup', 'Connect your YouTube account in Settings → Streaming')));
+    notice.append(Object.assign(el('span', 'ytl-setup-ico'), { innerHTML: ICONS.golive }), el('span', 'ytl-setup-title', t('youtube_link_title', 'Link your YouTube account')), el('span', 'ytl-setup-line', t('youtube_link_line', 'Then your live stream, its chat and viewers show up here.')), el('span', 'ytl-setup-txt', t('twitch_not_connected', 'Connect in Settings')));   // static, trusted SVG
     notice.addEventListener('click', openStreamingSettings);
     wrap.appendChild(notice);
 
@@ -522,7 +522,7 @@
       // on screen and saying "connect" would be a guess.
       if (setup) {
         setup.hidden = connected !== false;
-        setup.querySelector('.ytl-setup-txt').textContent = t('youtube_w_setup', 'Connect your YouTube account in Settings → Streaming');
+        setup.querySelector('.ytl-setup-txt').textContent = t('twitch_not_connected', 'Connect in Settings');
       }
     });
     paintActions();

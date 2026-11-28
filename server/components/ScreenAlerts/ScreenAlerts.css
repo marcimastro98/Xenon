@@ -41,6 +41,25 @@ html[data-screen-alerts] .xisland-skin--pill {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--panel-highlight-alpha));
 }
 
+/* Liquid Glass on this window: dark glass. Behind it is whatever app is open, which no blur
+   here can soften, so the card keeps a dense fill that reads over anything and takes the
+   rest of the dashboard's glass: the sheen across the top, the bright rim, the clear edge
+   (liquid-sheets.css). The lift stays inside the 10 px the window keeps around a card. */
+:root[data-style="liquid"][data-screen-alerts] {
+  --alert-glass-fill: rgba(var(--panel-rgb), 0.94);
+  --alert-glass-lift: 0 2px 6px rgba(3, 4, 10, 0.32);
+}
+:root[data-style="liquid"][data-appearance="light"][data-screen-alerts] {
+  --alert-glass-lift: 0 2px 6px rgba(40, 44, 70, 0.14);
+}
+:root[data-style="liquid"][data-screen-alerts] :is(.xtoast-stack > .xtoast, .xisland-skin--card, .xisland-skin--pill, .bm-card:not(.is-face), .rn-corner:not(.rn-corner-major), .discord-invite, .wn-look) {
+  border-color: var(--sheet-edge);
+  background: var(--sheet-sheen), linear-gradient(var(--alert-glass-fill) 0 0);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--sheet-rim), var(--alert-glass-lift);
+}
+
 /* The window is cut 10 px around a card, so a shadow outside it ends in a straight
    edge and reads as a dark box behind the card. :root to outweigh the light theme. */
 :root[data-screen-alerts] .call-card { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09); }

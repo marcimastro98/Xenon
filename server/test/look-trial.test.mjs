@@ -252,3 +252,56 @@ test('the slow melt has its rule, and the page loads the helper before what uses
   assert.ok(at('look/view-melt.js') < at('usage-ask/usage-ask.js'));
   assert.ok(at('look/view-melt.js') < at('look/look-trial.js'));
 });
+
+// ── Any change a person may take back (trial): a starter page rides on the same card ──
+
+function change(d, log = d.log) {
+  return {
+    words: { line: 'Here it is.', keep: 'Keep', back: 'Back' },
+    mountBit: d.options.mountBit,
+    apply: () => log.push('applied'),
+    revert: () => log.push('reverted'),
+    done: (kept) => log.push('done:' + kept),
+  };
+}
+
+test('trial: the change goes on under the melt and the card says the caller\'s words', async () => {
+  const d = load();
+  assert.equal(d.trial.trial(change(d)), true);
+  await settle();
+  assert.deepEqual(d.log, ['melt', 'applied', 'bit:hello']);
+  assert.equal(card(d).querySelector('.wn-look-line').textContent, 'Here it is.');
+  assert.deepEqual([back(d).textContent, keep(d).textContent], ['Back', 'Keep']);
+});
+
+test('trial: "back" reverts under a melt, "keep" does not, and both close the card', async () => {
+  const gone = load();
+  gone.trial.trial(change(gone));
+  await settle();
+  back(gone).click();
+  await settle();
+  assert.deepEqual(gone.log.slice(3), ['melt', 'bit-gone', 'reverted', 'done:false']);
+  assert.equal(card(gone), null);
+
+  const kept = load();
+  kept.trial.trial(change(kept));
+  await settle();
+  keep(kept).click();
+  await settle();
+  assert.deepEqual(kept.log.slice(3), ['melt', 'bit-gone', 'done:true']);
+});
+
+test('trial: one card at a time, and a caller without a Bit or a `done` still works', async () => {
+  const d = load();
+  assert.equal(d.trial.trial(change(d)), true);
+  assert.equal(d.trial.trial(change(d)), false);
+  await settle();
+  keep(d).click();
+  await settle();
+  const log = [];
+  assert.equal(d.trial.trial({ words: { line: 'a', keep: 'b', back: 'c' }, apply: () => log.push('on'), revert: () => log.push('off') }), true);
+  await settle();
+  back(d).click();
+  await settle();
+  assert.deepEqual(log, ['on', 'off']);
+});

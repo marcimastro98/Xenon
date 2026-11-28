@@ -119,12 +119,11 @@ const NO_ITEMS = Object.freeze({ ready: async () => {}, refresh: async () => fal
 const NO_PUBLISH = Object.freeze({ set: async () => ({ ok: false, error: 'network' }), refresh: async () => false });
 
 // The Vitals' Bit (vitals.pet) becomes the companion: one Bit on screen, where it
-// already lived. Its nagging stays under vitals.pet, as it was.
+// already lived, which is now its bar. Its nagging stays under vitals.pet, as it was.
 function prefsFromVitals(settings) {
   const pet = settings?.vitals?.pet;
   if (pet?.enabled !== true) return Model.DEFAULT_PREFS;
-  const place = { floating: 'corner', topbar: 'topbar', both: 'both' }[pet.position] || 'corner';
-  return { ...Model.DEFAULT_PREFS, place, sounds: pet.sounds !== false };
+  return { ...Model.DEFAULT_PREFS, place: 'topbar', sounds: pet.sounds !== false }; // the dashboard's corner is gone: the bar
 }
 
 module.exports = { createRoutes, prefsFromVitals, MAX_BODY_BYTES };

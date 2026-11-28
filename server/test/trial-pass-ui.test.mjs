@@ -169,3 +169,20 @@ test('a Lyrics widget on the screen opens the trial page by itself: its page has
   const body = src.slice(src.indexOf('function startTrial()'), src.indexOf('async function unlock()'));
   assert.match(body, /else window\.open\(window\.Xenon\.constants\.trialUrl\(/, 'a button that does nothing is the bug this guards');
 });
+
+// Two days before the end, the reminder names what comes off and carries the end card's key,
+// so it can be acted on and not only read in 8 seconds. With nothing tried it keeps the old words.
+test('the reminder names what comes off and has the key that keeps it', async () => {
+  const { readFileSync } = await import('./browser-source.mjs');
+  const src = readFileSync(new URL('../js/store-supporters/trial-pass-ui.js', import.meta.url), 'utf8');
+  const fn = src.slice(src.indexOf('function remindIfClose('), src.indexOf('// ── End of the trial'));
+  assert.match(fn, /new Intl\.ListFormat\(/);
+  assert.match(fn, /endCardItems\(\(status\.tried \|\| \[\]\)\.concat\(triedFrom\(trialReceipts\(\)\)\), null\)/);
+  assert.match(fn, /t\('trial_remind_names', [^)]*\)\.replace\('\{names\}', list\)/);
+  assert.match(fn, /primary: true, onClick: \(\) => openSupport\('trial-remind'/);
+  // An empty list formats to nothing, so the old line is what shows.
+  assert.equal(new Intl.ListFormat('it').format([]), '');
+  assert.equal(new Intl.ListFormat('it').format(['Lyrics', 'Wall Plate']), 'Lyrics e Wall Plate');
+  const names = endCardItems([{ entryId: 'feature-lyrics', name: 'Lyrics' }].concat(triedFrom([{ trial: true, sourceId: 'casa', name: 'Wall Plate' }])), null).map((x) => x.name);
+  assert.deepEqual(names, ['Lyrics', 'Wall Plate']);
+});

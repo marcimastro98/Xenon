@@ -45,18 +45,18 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#302E31">
-<title>Contrôle des ventilateurs sans courbes, gratuit</title>
+<title>Logiciel de contrôle des ventilateurs gratuit, sans courbe</title>
 <meta name="description" content="Xenon pilote les ventilateurs du PC sans courbe à dessiner : un mode, un niveau de silence, et il lit la charge avant la chaleur. Gratuit pour Windows.">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="/images/favicon.png">
-<meta property="og:title" content="Contrôle des ventilateurs sans courbes, gratuit">
+<meta property="og:title" content="Logiciel de contrôle des ventilateurs gratuit, sans courbe">
 <meta property="og:description" content="Xenon pilote les ventilateurs du PC sans courbe à dessiner : un mode, un niveau de silence, et il lit la charge avant la chaleur. Gratuit pour Windows.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://xenon-app.com/fr/fan-control.html">
 <meta property="og:image" content="https://xenon-app.com/images/home/og-card.png">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Contrôle des ventilateurs sans courbes, gratuit">
+<meta name="twitter:title" content="Logiciel de contrôle des ventilateurs gratuit, sans courbe">
 <meta name="twitter:description" content="Xenon pilote les ventilateurs du PC sans courbe à dessiner : un mode, un niveau de silence, et il lit la charge avant la chaleur. Gratuit pour Windows.">
 <link rel="canonical" href="https://xenon-app.com/fr/fan-control.html">
 <link rel="alternate" hreflang="en" href="https://xenon-app.com/fan-control.html">
@@ -67,7 +67,7 @@
 <link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/fan-control.html">
 <link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/fan-control.html">
 <link rel="alternate" hreflang="x-default" href="https://xenon-app.com/fan-control.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Airflow est-il gratuit ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Le contrôle des ventilateurs fait partie de Xenon, qui est gratuit et sans compte."}},{"@type":"Question","name":"Est-ce que ça marche sur un portable ou un Mac ?","acceptedAnswer":{"@type":"Answer","text":"Non. Les portables et les Mac pilotent eux-mêmes leurs ventilateurs, donc Xenon n'y touche pas."}},{"@type":"Question","name":"Xenon peut-il piloter des ventilateurs iCUE LINK sans iCUE ?","acceptedAnswer":{"@type":"Answer","text":"Oui, sous Windows et en Bêta sous Linux, avec iCUE fermé : touchez Utiliser le hub LINK dans Ventilateurs, ou activez Piloter le hub iCUE LINK dans Ventilateurs, Options. Ses ventilateurs et sa pompe s'ajoutent, et Xenon les éclaire lui-même. Désactivez-le et le hub revient aussitôt à ses propres réglages enregistrés."}},{"@type":"Question","name":"Et si ce que fait Xenon ne me plaît pas ?","acceptedAnswer":{"@type":"Answer","text":"Choisissez Au PC, ou désactivez Laisser Xenon piloter les ventilateurs, et les ventilateurs reviennent aux réglages du PC. Vous pouvez aussi laisser un seul ventilateur au PC."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Airflow est-il gratuit ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Le contrôle des ventilateurs fait partie de Xenon, qui est gratuit et sans compte."}},{"@type":"Question","name":"Est-ce que ça marche sur un portable ou un Mac ?","acceptedAnswer":{"@type":"Answer","text":"Non. Les portables et les Mac pilotent eux-mêmes leurs ventilateurs, donc Xenon n'y touche pas."}},{"@type":"Question","name":"Xenon peut-il piloter des ventilateurs iCUE LINK sans iCUE ?","acceptedAnswer":{"@type":"Answer","text":"Oui, sous Windows et en Bêta sous Linux, avec iCUE fermé : touchez Utiliser le hub LINK dans Ventilateurs, ou activez Piloter le hub iCUE LINK dans Ventilateurs, Options. Ses ventilateurs et sa pompe s'ajoutent, et Xenon les éclaire lui-même. Désactivez-le et le hub revient aussitôt à ses propres réglages enregistrés."}},{"@type":"Question","name":"Et si ce que fait Xenon ne me plaît pas ?","acceptedAnswer":{"@type":"Answer","text":"Choisissez Au PC, ou désactivez Laisser Xenon piloter les ventilateurs, et les ventilateurs reviennent aux réglages du PC. Vous pouvez aussi laisser un seul ventilateur au PC."}},{"@type":"Question","name":"Xenon utilise-t-il WinRing0 ?","acceptedAnswer":{"@type":"Answer","text":"Non. Sous Windows, Xenon atteint les ventilateurs de la carte mère via LibreHardwareMonitor et PawnIO, un pilote signé. WinRing0, l'ancien pilote qu'utilisaient beaucoup d'outils de ventilation, est signalé par Microsoft Defender, et Xenon ne l'a jamais fourni. Lisez ce qu'est PawnIO et pourquoi Xenon l'installe."}}]}</script>
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
@@ -115,11 +115,12 @@
         <!-- xenon:crumbs --><nav class="xc" aria-label="Vous êtes ici"><ol><li><a href="/fr/" data-xl="home">Accueil</a></li><li><a href="/fr/fan-control.html" aria-current="page" data-xl="f.fans">Contrôle des ventilateurs</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/fr/"},{"@type":"ListItem","position":2,"name":"Contrôle des ventilateurs","item":"https://xenon-app.com/fr/fan-control.html"}]}</script><!-- /xenon:crumbs -->
         <h1 id="pg-h" data-i18n="fc.h1">Le contrôle des ventilateurs sans courbes</h1>
         <p class="lede" data-i18n="fc.lede">Airflow est la partie de Xenon qui pilote les ventilateurs du PC. Aucune courbe à dessiner : choisissez un mode et un cran entre Silence max et Fraîcheur max, et Xenon apprend votre PC et garde les ventilateurs aussi silencieux que les températures le permettent.</p>
+        <p class="pg-beta" data-i18n-html="fc.beta"><span class="beta-pill">Bêta</span>Airflow est nouveau et n’a tourné que sur peu de PC pour l’instant. Surveillez les températures les premiers jours et, si un ventilateur se comporte bizarrement, choisissez Au PC dans Xenon et dites-le-nous sur Discord.</p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Télécharger pour Windows</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">Essayez-le dans le navigateur</a>
         </div>
-        <p class="updated" data-i18n="fc.updated">Dernière mise à jour : 26 novembre 2026</p>
+        <p class="updated" data-i18n="fc.updated">Dernière mise à jour : 28 novembre 2026</p>
       </div>
       <figure class="pg-pic fit"><img src="/images/features/fan-control.webp" width="1080" height="720" fetchpriority="high" decoding="async" alt="La page Ventilateurs de Xenon : Xenon pilote les ventilateurs, les modes Automatique, Silencieux, Équilibré, Frais et Au PC, et Silence ou fraîcheur en cinq crans de Silence max à Fraîcheur max." data-i18n-alt="fc.pic.alt"></figure>
     </div>
@@ -175,6 +176,7 @@
     <details><summary data-i18n="fc.faq.laptop.q">Est-ce que ça marche sur un portable ou un Mac ?</summary><div class="body"><p data-i18n="fc.faq.laptop.a">Non. Les portables et les Mac pilotent eux-mêmes leurs ventilateurs, donc Xenon n'y touche pas.</p></div></details>
     <details><summary data-i18n="fc.faq.icue.q">Xenon peut-il piloter des ventilateurs iCUE LINK sans iCUE ?</summary><div class="body"><p data-i18n="fc.faq.icue.a">Oui, sous Windows et en Bêta sous Linux, avec iCUE fermé : touchez Utiliser le hub LINK dans Ventilateurs, ou activez Piloter le hub iCUE LINK dans Ventilateurs, Options. Ses ventilateurs et sa pompe s'ajoutent, et Xenon les éclaire lui-même. Désactivez-le et le hub revient aussitôt à ses propres réglages enregistrés.</p></div></details>
     <details><summary data-i18n="fc.faq.wrong.q">Et si ce que fait Xenon ne me plaît pas ?</summary><div class="body"><p data-i18n="fc.faq.wrong.a">Choisissez Au PC, ou désactivez Laisser Xenon piloter les ventilateurs, et les ventilateurs reviennent aux réglages du PC. Vous pouvez aussi laisser un seul ventilateur au PC.</p></div></details>
+    <details><summary data-i18n="fc.faq.ring.q">Xenon utilise-t-il WinRing0 ?</summary><div class="body"><p data-i18n-html="fc.faq.ring.a">Non. Sous Windows, Xenon atteint les ventilateurs de la carte mère via LibreHardwareMonitor et PawnIO, un pilote signé. WinRing0, l'ancien pilote qu'utilisaient beaucoup d'outils de ventilation, est signalé par Microsoft Defender, et Xenon ne l'a jamais fourni. Lisez <a href="/fr/pawnio.html">ce qu'est PawnIO et pourquoi Xenon l'installe</a>.</p></div></details>
 
     <div class="card accent">
       <h3 data-i18n="fc.cta.h">Télécharger Xenon</h3>

@@ -160,16 +160,26 @@ body.perf-mode .deck-key.is-glint::after { display: none; }
 /* The title is the fixed part of the cap and the icon is what yields. It is one
    nowrap line, so it never needs more than that line; flex-shrink would hand it
    a box shorter than the line and `overflow: hidden` would then slice the text
-   in half — a key captioned "Work" reading "ork", or nothing at all. */
+   in half — a key captioned "Work" reading "ork", or nothing at all.
+   A long title shrinks to fit the key, to about two thirds at most, then ends in "…": --label-em is
+   its width in ems, from the half-em step key-face.js writes, and 6.2em is what a key holds across
+   its padding. */
+.deck-label[data-fit="5.5"] { --label-em: 5.5; } .deck-label[data-fit="6"] { --label-em: 6; }
+.deck-label[data-fit="6.5"] { --label-em: 6.5; } .deck-label[data-fit="7"] { --label-em: 7; }
+.deck-label[data-fit="7.5"] { --label-em: 7.5; } .deck-label[data-fit="8"] { --label-em: 8; }
+.deck-label[data-fit="8.5"] { --label-em: 8.5; } .deck-label[data-fit="9"] { --label-em: 9; }
+.deck-label[data-fit="9.5"] { --label-em: 9.5; } .deck-label[data-fit="10"] { --label-em: 10; }
+.deck-label[data-fit="10.5"] { --label-em: 10.5; }
 .deck-key .deck-label {
   flex: 0 0 auto;
+  font-size: clamp(.68em, calc(6.2em / var(--label-em, 1)), 1em);
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-weight: 600; letter-spacing: .01em; text-shadow: 0 1px 2px rgba(0,0,0,.7);
 }
 /* Per-key label styling: weight, size preset, position (top / hidden). */
 .deck-key .deck-label.is-bold { font-weight: 800; }
-.deck-key[data-labelsize="sm"] .deck-label { font-size: .82em; }
-.deck-key[data-labelsize="lg"] .deck-label { font-size: 1.24em; }
+.deck-key[data-labelsize="sm"] .deck-label { font-size: clamp(.6em, calc(6.2em / var(--label-em, 1)), .82em); }
+.deck-key[data-labelsize="lg"] .deck-label { font-size: clamp(.84em, calc(6.2em / var(--label-em, 1)), 1.24em); }
 .deck-key[data-labelpos="top"] .deck-label { order: -1; }
 .deck-key[data-labelpos="hidden"] .deck-label { display: none; }
 /* Hover lift (pointer devices only) + press depression for tactile feel.

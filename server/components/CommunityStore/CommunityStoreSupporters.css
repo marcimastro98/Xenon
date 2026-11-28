@@ -78,6 +78,10 @@
 .cst-key:hover:not(:disabled) { filter: brightness(1.06); }
 .cst-key:disabled { opacity: 0.5; cursor: default; }
 .cst-key.is-wide { width: 100%; height: 48px; }
+/* The trial key says its terms under its name: no card, it ends by itself. People held back
+   from "Try free" when they could not tell whether a payment would follow. */
+.cst-key.has-terms { flex-direction: column; gap: 1px; height: auto; min-height: 52px; padding: 6px 22px; line-height: 1.15; }
+.cst-trial-terms { font-size: 12px; font-weight: 600; opacity: 0.78; }
 .cst-key .cgal-ic { font-size: 18px; }
 .cst-key.cgal-installed { color: var(--cst-text); background: var(--cst-well); cursor: default; }
 .cst-plain {

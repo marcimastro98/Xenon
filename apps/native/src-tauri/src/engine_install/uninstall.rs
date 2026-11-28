@@ -57,8 +57,26 @@ pub fn run() -> i32 {
         _ if keep => say(words, words.done, api::MB_ICONINFORMATION),
         _ => say(words, words.done_all, api::MB_ICONINFORMATION),
     }
+    // One optional question on the site: why Xenon is leaving. Nothing is sent unless
+    // the person answers there (xenon-app.com/bye.html, the hub's /feedback/leave).
+    api::open_web_page(&bye_page(api::ui_language()));
     run_app_uninstaller(shell.as_deref());
     0
+}
+
+/// The goodbye page in the Windows language when the site has it (docs/<lang>/bye.html),
+/// in English otherwise. Primary language ids from winnt.h.
+pub(super) fn bye_page(primary: u16) -> String {
+    let lang = match primary {
+        0x10 => "it/",
+        0x0a => "es/",
+        0x0c => "fr/",
+        0x11 => "ja/",
+        0x12 => "ko/",
+        0x04 => "zh/",
+        _ => "",
+    };
+    format!("https://xenon-app.com/{lang}bye.html?os=win")
 }
 
 fn say(words: &Words, text: &str, icon: u32) {
@@ -177,9 +195,7 @@ fn remove_engine(root: &Path, keep: bool) -> Option<PathBuf> {
             remove_all_but(root, "");
             let _ = std::fs::remove_dir(root);
         }
-        if leftovers(root, keep).is_none() {
-            return None;
-        }
+        leftovers(root, keep)?;
     }
     leftovers(root, keep)
 }

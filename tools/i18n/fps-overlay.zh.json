@@ -1,6 +1,6 @@
 {
   "zh": {
-    "meta.title": "免费 FPS 帧数显示：1% low、0.1% low 和帧时间",
+    "meta.title": "免费游戏帧数显示软件：FPS、1% low 和帧时间",
     "meta.desc": "在游戏上方或第二块屏幕上显示 FPS、1% 和 0.1% 低帧以及帧时间曲线，还能查出游戏为什么卡顿。Windows 免费，Linux 需配合 MangoHud 使用。",
     "ld.q1": "FPS 叠加层会被反作弊封号吗？",
     "ld.a1": "Xenon 从不向游戏注入代码，也从不挂钩游戏进程。它在上方绘制自己的窗口，并用 PresentMon 从系统读取帧时间，所以游戏内部没有任何东西会被反作弊标记。唯一的例外由你决定：开启 在独占全屏上方显示 后，会像 MSI Afterburner 一样，由 RivaTuner Statistics Server 在游戏内绘制。",
@@ -10,9 +10,9 @@
     "ld.a3": "游戏很可能处于独占全屏，这种模式下其他窗口都无法显示在它上方。请在游戏的显示设置里切换为无边框或窗口化全屏。在 Windows 上，你也可以在 设置 → 性能 里打开 在独占全屏上方显示，并保持 RivaTuner Statistics Server 运行：它会把数据绘制在游戏里。出现这种情况时，磁贴和一条只弹出一次的消息会告诉你。",
     "ld.q4": "FPS 叠加层免费吗？",
     "ld.a4": "免费。游戏性能磁贴、玩过的游戏、基准测试和卡顿原因都包含在免费应用里，无需账户。支持者每月获得的是目录里的新内容，而不是额外功能。",
-    "fo.h1": "显示 1% 和 0.1% 低帧的 FPS 叠加层",
+    "fo.h1": "带 1% 和 0.1% 低帧的游戏帧数显示叠加层",
     "fo.lede": "Xenon 的游戏性能磁贴显示你正在玩的游戏的帧率、1% 和 0.1% 低帧、帧时间和最近帧的曲线，同时显示 CPU 和 GPU 负载以及 GPU 温度。它可以放在游戏上方、第二块屏幕上或你的手机上。免费，无需账户。",
-    "fo.updated": "最后更新：2026年11月24日",
+    "fo.updated": "最后更新：2026年11月28日",
     "fo.jump.lows": "1% 和 0.1% 低帧",
     "fo.jump.where": "游戏上方",
     "fo.jump.stutter": "为什么卡顿",
@@ -69,6 +69,12 @@
     "fo.faq.price.a": "免费。游戏性能磁贴、玩过的游戏、基准测试和卡顿原因都包含在免费应用里，无需账户。支持者每月获得的是目录里的新内容，而不是额外功能。",
     "fo.cta.h": "下载 Xenon",
     "fo.cta.p": "免费，无需账户。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">下载 Windows 版 Xenon</a>，或在<a href=\"/download.html\">下载页面</a>选择你的系统。想把小组件、录制和即时回放放在同一块屏幕上，请看<a href=\"/single-screen.html\">一块屏幕上的 Xenon</a>。",
-    "fo.pic.alt": "游戏性能叠加层：FPS、1% 和 0.1% 低帧、帧时间、最近帧的图表，以及 CPU 和 GPU 负载"
+    "fo.pic.alt": "游戏性能叠加层：FPS、1% 和 0.1% 低帧、帧时间、最近帧的图表，以及 CPU 和 GPU 负载",
+    "fo.jump.setup": "在 Windows 上显示帧数",
+    "fo.h.setup": "在 Windows 游戏中显示帧数",
+    "fo.setup.1": "<a href=\"/download.html\">下载 Windows 版 Xenon</a>并完成设置。",
+    "fo.setup.2": "打开“设置”→ <strong>性能</strong> → <strong>游戏模式</strong>，按<strong>安装 PresentMon</strong>。帧数由 PresentMon 统计；没有它，Xenon 仍能识别游戏，但不显示帧数。",
+    "fo.setup.3": "对 Bit 说<strong>“在游戏上显示我的 FPS”</strong>。或者按 <strong>Alt+Shift+X</strong> 打开 Xenon，进入<strong>屏幕</strong>，添加<strong>游戏性能</strong>小组件。",
+    "fo.setup.4": "启动游戏。数字每秒更新四次，按 <strong>Ctrl+Shift+F9</strong> 可以隐藏或显示游戏上方的小组件。"
   }
 }

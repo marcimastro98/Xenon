@@ -202,11 +202,14 @@ test('Streamer.bot: the state is a word, the tabs are words, no event or value s
 
 test('a tile waiting for an account offers one key in its middle, and only while it waits', () => {
   for (const [tile, file] of [['yt', 'streaming/youtube-widget'], ['tww', 'streaming/twitchwatch-widget'], ['ytl', 'streaming/youtubelive-widget']]) {
-    const key = declsFor(`${LIQUID}.${tile}-setup`);
-    assert.equal(key.margin, 'auto', tile);
-    assert.equal(key.width, 'auto', tile);
-    assert.equal(key['justify-content'], 'center', tile);
-    assert.ok(parseInt(key['min-height'], 10) >= 44, `${tile}: a touch target`);
+    // YouTube Live's key is a card that fills the tile (YouTubeLiveWidget.css, empty-tiles-fill.test.mjs).
+    if (tile !== 'ytl') {
+      const key = declsFor(`${LIQUID}.${tile}-setup`);
+      assert.equal(key.margin, 'auto', tile);
+      assert.equal(key.width, 'auto', tile);
+      assert.equal(key['justify-content'], 'center', tile);
+      assert.ok(parseInt(key['min-height'], 10) >= 44, `${tile}: a touch target`);
+    }
     // The cards give up their room only while the key shows: a linked tile keeps its layout.
     const cards = RULES.flatMap((r) => r.selectors).find((s) => s.endsWith(` > .${tile}-cards`));
     assert.match(cards, /:has\(> :is\([^)]*\):not\(\[hidden\]\)\)/, tile);
@@ -233,10 +236,10 @@ test('the account menu and the emote picker are opaque panels, in a widget windo
   assert.match(read('../styles/global.css'), /--panel-rgb:/);
 });
 
-test('OBS neither set up nor found dims its keys instead of offering Go live', () => {
-  const d = declsFor(`${LIQUID}.obs-wrap.obs-disconnected .obs-card--controls`);
-  assert.ok(Number(d.opacity) <= 0.5);
-  assert.equal(d['pointer-events'], 'none');
-  // Only then: OBS running here with no host in Settings still counts as found.
-  assert.match(read('../js/streaming/obs-widget.js'), /const off = configured === false && !reachable;[\s\S]*?classList\.toggle\('obs-disconnected', off\)/);
+test('OBS not answering puts what to do in place of its keys, never a bright Go live', () => {
+  // In every look: the cards go and the setup card takes the tile (empty-tiles-fill.test.mjs).
+  assert.match(read('../components/ObsWidget/ObsWidget.css'), /\.obs-wrap\.obs-disconnected \.obs-cards \{ display: none; \}/);
+  assert.doesNotMatch(SHEET, /\.obs-disconnected \.obs-card--controls/, 'no dimmed keys left behind');
+  // Only once OBS was asked and did not answer: OBS running here with no host in Settings answers.
+  assert.match(read('../js/streaming/obs-widget.js'), /const down = scenesLoaded && !reachable;[\s\S]*?classList\.toggle\('obs-disconnected', down\)/);
 });

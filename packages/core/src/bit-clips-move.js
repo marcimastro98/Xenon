@@ -13,7 +13,7 @@
 
   /* Bit on the move: the loops it plays while it walks somewhere and when it sits down there.
    * Same data shape as bit-clips.js. The body never changes, so a step is a bob and a lean;
-   * the walk itself is the place moving the Bit (bit-companion/stroll.js), and a Bit going left
+   * the walk itself is the place moving the Bit (bit-companion/desk.js), and a Bit going left
    * is the same clip mirrored by its place. Every loop faces right. A clip on its way somewhere is
    * `travel`: its prop stays behind, and on a ride a step is a glide (bit.js).
    * And the loops it rests in at its own desk (bit-companion/moments.js): coding while Claude Code or Codex

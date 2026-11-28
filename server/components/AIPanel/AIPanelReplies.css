@@ -190,6 +190,29 @@
 .bit-starter:hover { background: var(--control-bg); }
 .bit-starter:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .bit-starter { animation: none; } }
+/* A tall log (bit-welcome.js marks it): the welcome stands in the middle, the hello and
+   what Bit does over the starters as cards, instead of four lines under an empty column. */
+.bit-welcome-head { display: none; }
+[data-welcome-tall] .bit-welcome { margin-block: auto; flex-direction: column; gap: 22px; padding: 12px 2px; }
+[data-welcome-tall] .bit-welcome-head { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.bit-welcome-head strong { font-size: 26px; font-weight: 800; color: var(--text); }
+.bit-welcome-head span { max-width: 32em; font-size: 15px; line-height: 1.4; color: var(--muted-text); }
+[data-welcome-tall] .bit-starters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; gap: 10px; }
+[data-welcome-tall] .bit-starter {
+  flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px;
+  min-height: 112px; padding: 14px 16px; border-radius: 16px; font-size: 14.5px;
+}
+[data-welcome-tall] .bit-starter > svg { width: 22px; height: 22px; }
+[data-welcome-tall="m"] .bit-welcome { gap: 30px; }
+[data-welcome-tall="m"] .bit-welcome-head strong { font-size: 32px; }
+[data-welcome-tall="m"] .bit-welcome-head span { font-size: 16.5px; }
+[data-welcome-tall="m"] .bit-starter { min-height: 150px; font-size: 15.5px; }
+[data-welcome-tall="l"] .bit-welcome { gap: 40px; }
+[data-welcome-tall="l"] .bit-welcome-head strong { font-size: 40px; }
+[data-welcome-tall="l"] .bit-welcome-head span { font-size: 19px; }
+[data-welcome-tall="l"] .bit-starters { gap: 14px; }
+[data-welcome-tall="l"] .bit-starter { min-height: 210px; padding: 20px 22px; border-radius: 20px; font-size: 18px; }
+[data-welcome-tall="l"] .bit-starter > svg { width: 30px; height: 30px; }
 /* A short log never scrolls: js/ai/bit-welcome.js names the starters its room
    leaves out, from the last. */
 [data-welcome-fit~="starter4"] .bit-starter:nth-child(n+4),

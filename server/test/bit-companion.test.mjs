@@ -1,9 +1,9 @@
-// The person's own Bit on the dashboard (js/bit-companion/): where it stands
-// (corner, by the clock, both, hidden, its tile), the egg until it hatches,
-// stepping aside for the Vitals' Bit, what of the live stream makes it react
-// (moments.js) on every place at once, its strolls and the spot it is dragged to (stroll.js), and its room (the egg, its name and settings, items to try
-// on and keep, bit-companion/room.js), each
-// answer of the server followed on every place.
+// The person's own Bit on the dashboard (js/bit-companion/): where it stands (by the clock in the top bar,
+// hidden, its tile; the dashboard's corner is gone), its computer until it is born on a stage of its own
+// (birth.js) and the talk after it (birth-talk.js), stepping aside for the Vitals' Bit, what of the live stream
+// makes it react (moments.js) on every place at once, and its room (the egg, its name and settings, the bar
+// pictures of bar-pick.js, items to try on and keep, bit-companion/room.js), each answer of the server followed
+// on every place.
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -20,12 +20,12 @@ const BIT_ENGINE = require('./fixtures/bit-engine.json');
 const src = (p) => readFileSync(join(SERVER, p), 'utf8');
 const FILES = [...BIT_ENGINE, 'shared/src/bit-clips-move.js', 'js/dialog-focus.js', 'js/ai/bit-app.js', 'js/bit-companion/wardrobe-keep.js', 'js/bit-companion/wardrobe-tabs.js', 'js/bit-companion/wardrobe.js',
   'js/bit-companion/card-dna.js', 'js/bit-companion/card.js', 'js/bit-companion/recap.js', 'js/bit-companion/clip.js', 'js/bit-companion/room-scenery.js',
-  'js/bit-companion/room-panels.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/room.js', 'js/bit-companion/sheet.js', 'js/bit-companion/companion.js', 'js/bit-companion/tile.js', 'js/bit-companion/moments.js', 'js/bit-companion/warp.js', 'js/bit-companion/stroll.js'];
+  'js/bit-companion/room-panels.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/room.js', 'js/bit-companion/sheet.js', 'js/bit-companion/birth-fx.js', 'js/bit-companion/birth-talk.js', 'js/bit-companion/birth.js', 'js/bit-companion/companion.js', 'js/bit-companion/tile.js', 'js/bit-companion/moments.js', 'js/bit-companion/warp.js'];
 
 // The supporters' items come with the view, as the hub made them (server/bit/items.js).
 const HUB_ITEMS = require('./fixtures/bit-hub-items.json').map((it) => ({ ...it, offered: true }));
 const SEED = '0123456789abcdef';
-const PREFS = { place: 'corner', reactions: 'normal', sounds: false, classic: false };
+const PREFS = { place: 'topbar', reactions: 'normal', sounds: false, classic: false };
 const SETUP = 'js/bit-companion/room-setup.js';
 const egg = (prefs = {}) => ({ ok: true, hatched: false, stage: 'egg', founder: false, prefs: { ...PREFS, ...prefs }, everywhere: true, reactionsPerHour: 6 });
 const born = (prefs = {}, more = {}) => ({
@@ -45,6 +45,8 @@ function rig({ vitalsPet = false, answers = {}, setup = false } = {}) {
   const timers = new Map(); // id -> fn: a cleared timer never runs, as in a page
   let timerId = 0;
   const winHandlers = {};
+  const bars = []; // the top bar a picture switched to (bar-pick.js)
+  let now = 0;
   const ctx = {
     console, Math, Promise, queueMicrotask, Object, Array, String, Number, Set, Map, JSON, RegExp, Date, AbortController,
     document,
@@ -52,6 +54,8 @@ function rig({ vitalsPet = false, answers = {}, setup = false } = {}) {
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     setTimeout: (fn) => { timers.set(++timerId, fn); return timerId; },
     clearTimeout: (id) => { timers.delete(id); },
+    // A second goes by between any two looks at the clock: no tap here is a moment late (birth-talk.js).
+    performance: { now: () => (now += 1000) },
     innerWidth: 1280,
     innerHeight: 720,
     requestAnimationFrame: () => 0,
@@ -66,6 +70,7 @@ function rig({ vitalsPet = false, answers = {}, setup = false } = {}) {
     // The dashboard's interrupts: the room that opens by itself (companion.js) waits on them, here for good.
     XenonInterrupts: { PRIORITY: { message: 10 }, whenIdle() {}, registerOverlay() {} },
     hubSettings: { vitals: { enabled: true, pet: { enabled: vitalsPet } } },
+    updateTopbarStyle: (style) => { bars.push(style); ctx.hubSettings.topbarStyle = style; },
     makeEl: (tag, cls, text) => {
       const n = document.createElement(tag);
       if (cls) n.className = cls;
@@ -96,42 +101,43 @@ function rig({ vitalsPet = false, answers = {}, setup = false } = {}) {
   const runTimers = () => { const due = [...timers.values()]; timers.clear(); due.forEach((fn) => fn()); };
   const key = (k) => (winHandlers.keydown || []).forEach((fn) => fn({ key: k, preventDefault() {}, stopPropagation() {} }));
   return {
-    ctx, document, clock, posts, tell, send, reactions, fakeDirector, runTimers, key, answers,
-    corner: () => document.getElementById('bit-companion'),
+    ctx, document, clock, posts, tell, send, reactions, fakeDirector, runTimers, key, answers, bars,
     chip: () => clock.querySelector('.bitc-chip'),
     sheet: () => document.querySelector('.bitc-overlay'),
+    birth: () => document.querySelector('.bbirth'),
   };
 }
 
-test('the egg waits in the corner until it hatches', () => {
+test('the egg waits by the clock until it hatches', () => {
   const r = rig();
   r.tell(egg());
-  assert.ok(r.corner(), 'an egg in the corner');
-  assert.equal(r.corner().querySelector('.bitc-sprite').getAttribute('aria-label'), 'mybit_egg_label');
-  assert.equal(r.chip(), null);
-  assert.equal(r.clock.hidden, true);
+  assert.ok(r.chip(), 'its little computer by the clock');
+  assert.equal(r.chip().getAttribute('aria-label'), 'mybit_egg_label');
+  assert.equal(r.clock.hidden, false);
+  assert.equal(r.document.getElementById('bit-companion'), null, 'no corner on the dashboard any more');
 });
 
 test('a hatched Bit stands where the person put it', () => {
   const r = rig();
   r.tell(born({ place: 'topbar' }));
-  assert.equal(r.corner(), null);
   assert.ok(r.chip(), 'by the clock');
   assert.equal(r.clock.hidden, false);
 
-  r.tell(born({ place: 'both' }));
-  assert.ok(r.corner() && r.chip(), 'both places');
-
   r.tell(born({ place: 'off' }));
-  assert.equal(r.corner(), null);
   assert.equal(r.chip(), null);
   assert.equal(r.clock.hidden, true, 'an empty clock slot hides again');
+
+  r.tell(born({ place: 'corner' }));
+  assert.ok(r.chip(), 'a corner an older engine still names is the bar');
+
+  r.document.body.classList.add('topbar-hidden');
+  r.tell(born({ place: 'topbar', reactions: 'few' }));
+  assert.equal(r.chip(), null, 'no bar on screen: no Bit, and no corner either');
 });
 
 test('with the Vitals Bit on, that one stands in its places and this one steps aside', () => {
   const r = rig({ vitalsPet: true });
-  r.tell(born({ place: 'both' }));
-  assert.equal(r.corner(), null);
+  r.tell(born({ place: 'topbar' }));
   assert.equal(r.chip(), null);
 });
 
@@ -183,31 +189,65 @@ const dock = (r) => r.sheet().querySelector('.broom-dock');
 const note = (r) => r.sheet().querySelector('.broom-note').textContent;
 const openAbout = (r) => r.sheet().querySelector('.broom-who').click();
 
-test('tapping the egg opens its room, and hatching shows who came out', async () => {
-  const r = rig({ answers: { '/api/bit/hatch': { ok: true, bit: born() } } });
+test('tapping its computer opens the stage of its birth, never its room; the Bit shows up once, when born', async () => {
+  const kept = {}; // what the engine keeps, choice after choice
+  const r = rig({
+    answers: {
+      '/api/bit/hatch': { ok: true, bit: born() },
+      '/api/bit/prefs': (body) => ({ ok: true, bit: born(Object.assign(kept, body)) }),
+      '/api/bit/name': (body) => ({ ok: true, bit: born(kept, { name: body.name }) }),
+    },
+  });
   r.tell(egg());
-  r.corner().querySelector('.bitc-sprite').click();
-  const sheet = r.sheet();
-  assert.ok(sheet, 'the room opens');
-  assert.equal(sheet.getAttribute('role'), 'dialog');
-  assert.equal(sheet.getAttribute('aria-modal'), 'true');
-  assert.equal(sheet.getAttribute('aria-labelledby'), sheet.querySelector('.broom-name').id, 'named by its title');
-  assert.equal(r.document.activeElement, sheet, 'focus moves into it');
-  assert.equal(sheet.querySelector('.broom-bit').getAttribute('aria-label'), 'mybit_hatch', 'the egg on the stage hatches too');
-  assert.equal(sheet.querySelector('.broom-rail'), null, 'an egg has no items yet');
-  const go = dock(r).querySelector('[data-hatch]');
-  assert.ok(go, 'one button under it');
+  r.chip().click();
+  const stage = r.birth();
+  assert.ok(stage, 'the stage opens');
+  assert.equal(r.sheet(), null, 'not its room');
+  assert.equal(stage.getAttribute('role'), 'dialog');
+  assert.equal(stage.getAttribute('aria-modal'), 'true');
+  assert.equal(stage.getAttribute('aria-labelledby'), stage.querySelector('.bbirth-title').id, 'named by its title');
+  assert.equal(r.document.activeElement, stage.querySelector('[data-hatch]'), 'focus on its one button');
+  assert.equal(r.chip(), null, 'its computer is on the stage, not in the bar');
+  assert.equal(stage.querySelector('.bbirth-bit').getAttribute('aria-label'), 'mybit_hatch', 'a tap on the computer boots it too');
 
-  go.click();
+  stage.querySelector('[data-hatch]').click();
   await settle();
   assert.deepEqual(r.posts.map((p) => p.url), ['/api/bit/hatch']);
   assert.equal(r.ctx.BitApp.state().hatched, true, 'every place hears it');
-  assert.equal(r.corner().querySelector('.bitc-sprite').getAttribute('aria-label'), 'mybit_open');
-  assert.equal(sheet.querySelector('.broom-bit').getAttribute('aria-label'), 'mybit_poke', 'the Bit stands where the egg was');
-  assert.equal(sheet.querySelector('.broom-rail'), null, 'the egg breaks before the items come out');
-  assert.equal(dock(r).children.length, 0);
+  assert.equal(r.chip(), null, 'and none shows it while the stage is up');
+  assert.match(stage.querySelector('.bbirth-say').textContent, /^mybit_born_([1-9]|1[0-2])$/, 'its own first line');
+  assert.equal(stage.querySelector('.bbirth-number').textContent, 'mybit_number');
+  assert.equal(stage.querySelector('.bbirth-bit').getAttribute('aria-label'), 'mybit_poke', 'the Bit stands where its computer was');
   r.runTimers();
-  assert.ok(sheet.querySelector('.broom-rail .broom-card'), 'then its items');
+  // The talk: its name first, in the field already.
+  const input = stage.querySelector('.bbirth-name-input');
+  assert.equal(stage.querySelector('.bbirth-say').textContent, 'mybit_talk_name', 'then it asks its name');
+  assert.equal(r.document.activeElement, input);
+  input.value = ' Pixel ';
+  submit(stage.querySelector('.bbirth-name'));
+  await settle();
+  assert.deepEqual(r.posts.at(-1), { url: '/api/bit/name', body: { name: 'Pixel' } });
+  // Then where it stands: the two bars as pictures with this Bit in them, or hidden.
+  assert.equal(stage.querySelector('.bbirth-say').textContent, 'mybit_talk_bar_named', 'by its new name');
+  const bars = stage.querySelectorAll('.bitc-bar-card');
+  assert.deepEqual(bars.map((b) => b.dataset.value), ['full', 'minimal']);
+  assert.deepEqual(bars.map((b) => b.querySelector('img').src), ['assets/bit/bar-full.webp', 'assets/bit/bar-minimal.webp']);
+  assert.ok(bars.every((b) => b.querySelector('.bitc-bar-bit svg')), 'its own Bit drawn in each');
+  assert.equal(bars[1].getAttribute('aria-pressed'), 'true', 'the bar the dashboard has now');
+  assert.ok(buttonIn(stage, 'mybit_place_off'), 'or hidden');
+  bars[0].click();
+  await settle();
+  assert.deepEqual(r.bars, ['full'], 'a picture is the bar too, and one tap ends the talk in a browser');
+  r.runTimers();
+  await settle();
+  assert.deepEqual(r.posts.at(-1).body, { setup: true, met: true }, 'in a browser there is nothing more to ask, and its room asks nothing');
+  assert.equal(r.birth(), null, 'the stage goes');
+  assert.ok(r.chip(), 'and the Bit is by the clock');
+  assert.equal(r.chip().getAttribute('aria-label'), 'mybit_open');
+
+  r.ctx.BitSheet.open();
+  const sheet = r.sheet();
+  assert.ok(sheet.querySelector('.broom-rail .broom-card'), 'its room has its items');
   assert.equal(sheet.querySelector('.broom-id').textContent, 'mybit_number');
   openAbout(r);
   assert.ok(sheet.querySelector('.broom-drawer .bitc-name input'), 'its name, in the drawer');
@@ -215,17 +255,32 @@ test('tapping the egg opens its room, and hatching shows who came out', async ()
   assert.deepEqual(facts, ['mybit_number', 'mybit_age', 'mybit_look_odds'], 'the odds of its whole look, never of one gene');
 });
 
-test('no internet: the egg says so and the button comes back', async () => {
-  const r = rig({ answers: { '/api/bit/hatch': { ok: false, error: 'waiting' } } });
+test('its room never hatches it: the button there opens the stage and the room closes under it', async () => {
+  const r = rig({ answers: { '/api/bit/hatch': { ok: true, bit: born() } } });
   r.tell(egg());
   r.ctx.BitSheet.open();
-  const go = dock(r).querySelector('[data-hatch]');
-  go.click();
-  assert.equal(go.disabled, true, 'one tap at a time');
+  assert.equal(r.sheet().querySelector('.broom-rail'), null, 'an egg has no items yet');
+  dock(r).querySelector('[data-hatch]').click();
   await settle();
-  assert.equal(go.disabled, false);
-  assert.equal(note(r), 'mybit_hatch_wait');
+  assert.deepEqual(r.posts, [], 'nothing hatches yet');
+  assert.equal(r.sheet(), null);
+  assert.ok(r.birth());
+});
+
+test('no internet: the stage says so, and its computer and its button come back', async () => {
+  const r = rig({ answers: { '/api/bit/hatch': { ok: false, error: 'waiting' } } });
+  r.tell(egg());
+  r.ctx.BitCompanion.tap();
+  r.birth().querySelector('[data-hatch]').click();
+  assert.equal(r.birth().querySelector('[data-hatch]'), null, 'one tap at a time: it is booting');
+  await settle();
+  assert.ok(r.birth().querySelector('[data-hatch]'), 'the button comes back');
+  assert.equal(r.birth().querySelector('.bbirth-note').textContent, 'mybit_hatch_wait');
+  assert.equal(r.birth().querySelector('.bbirth-bit').getAttribute('aria-label'), 'mybit_hatch');
   assert.equal(r.ctx.BitApp.state().hatched, false);
+  r.birth().querySelectorAll('button').find((b) => b.textContent === 'close').click();
+  assert.equal(r.birth(), null, 'it could not boot: now it can be closed');
+  assert.ok(r.chip(), 'and its computer waits by the clock');
 });
 
 test('a place chosen in its settings moves the Bit, and a bad name says so', async () => {
@@ -238,14 +293,20 @@ test('a place chosen in its settings moves the Bit, and a bad name says so', asy
   r.tell(born());
   r.ctx.BitSheet.open();
   openAbout(r);
-  const place = () => r.sheet().querySelectorAll('.broom-drawer .bitc-seg-btn').find((b) => b.textContent === 'mybit_place_topbar');
-  assert.equal(place().getAttribute('aria-pressed'), 'false');
-  place().click();
+  const pic = (v) => r.sheet().querySelector('.broom-drawer .bitc-bars').querySelectorAll('[data-value]').find((b) => b.dataset.value === v);
+  assert.equal(pic('minimal').getAttribute('aria-pressed'), 'true', 'by the clock of the bar the dashboard has');
+  pic('off').click();
+  await settle();
+  assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { place: 'off' } });
+  assert.equal(r.chip(), null, 'hidden');
+  assert.deepEqual(r.bars, [], 'the bar stays as it was');
+  assert.equal(pic('off').getAttribute('aria-pressed'), 'true', 'the drawer stays open and follows the answer');
+  pic('full').click();
   await settle();
   assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { place: 'topbar' } });
-  assert.equal(r.corner(), null);
-  assert.ok(r.chip(), 'it moved by the clock');
-  assert.equal(place().getAttribute('aria-pressed'), 'true', 'the drawer stays open and follows the answer');
+  assert.ok(r.chip(), 'back by the clock');
+  assert.deepEqual(r.bars, ['full'], 'in the bar its picture shows');
+  assert.equal(pic('full').getAttribute('aria-pressed'), 'true');
 
   const input = r.sheet().querySelector('.bitc-name input');
   input.value = 'x';
@@ -514,7 +575,7 @@ test('on a paired phone a kept item only says it is done from the PC', async (t)
 test('Esc closes the drawer first, then the room, each giving the focus back', () => {
   const r = rig();
   r.tell(born({ tap: 'room' }));
-  const btn = r.corner().querySelector('.bitc-sprite');
+  const btn = r.chip();
   btn.focus();
   btn.click();
   assert.ok(r.ctx.BitSheet.isOpen());
@@ -585,16 +646,16 @@ test('the Bit tile shows the egg, then the hatched Bit with its name and age, an
   assert.ok(r.sheet(), 'the sheet opens from the tile');
 });
 
-test('a moment plays on every own Bit of the page at once: corner, clock and tile', () => {
+test('a moment plays on every own Bit of the page at once: clock and tile', () => {
   const r = rig();
   const mount = tileIn(r);
-  r.tell(born({ place: 'both' }));
+  r.tell(born({ place: 'topbar' }));
   r.ctx.BitTile.renderWidgets();
   const played = [];
   r.ctx.BitApp.playerFor = (host) => ({ running: true, play: (id) => played.push([host.className, id]) });
   r.ctx.BitApp.director = () => ({ react: () => 'fanSweat' });
   r.send('system', { cpuTemp: 90, gpuTemp: 40 });
-  assert.deepEqual(played.map(([cls]) => cls).sort(), ['bitc-chip', 'bitc-sprite', 'bitt-sprite']);
+  assert.deepEqual(played.map(([cls]) => cls).sort(), ['bitc-chip', 'bitt-sprite']);
   assert.ok(played.every(([, id]) => id === 'fanSweat'));
   assert.ok(mount.querySelector('[data-own-bit]'));
 });
@@ -613,7 +674,53 @@ test('on a layer page the tile takes the stream through its own handlers', () =>
   assert.deepEqual(r.reactions, ['hello', 'gameStart', 'trackChange']);
 });
 
-test('until the egg hatched and its setup is done, the room opens by itself once each time the page opens', async () => {
+test('the room waits for the settings and for a first run that is due, and never opens under it', () => {
+  const waiting = [];
+  const r = rig();
+  r.ctx.XenonInterrupts = { PRIORITY: { message: 10 }, whenIdle: (fn) => waiting.push(fn), registerOverlay() {} };
+  const run = { due: true, open: false };
+  r.ctx._hubHydratedFromServer = false;
+  r.ctx.UsageAsk = { shouldAsk: () => run.due, isOpen: () => run.open };
+  r.tell(egg());
+  assert.equal(waiting.length, 0, 'the Bit was heard before the settings: nothing asks for the screen yet');
+  r.ctx._hubHydratedFromServer = true;
+  r.runTimers();
+  assert.equal(waiting.length, 0, 'the first run is due and not on screen yet');
+  run.open = true;
+  r.runTimers();
+  assert.equal(waiting.length, 1, 'with the question up, the room waits its turn behind it');
+  // The question's own step marked the setup (js/usage-ask/bit-step.js): nothing opens after it.
+  r.tell({ ...egg(), prefs: { ...egg().prefs, setup: true } });
+  run.due = false;
+  run.open = false;
+  waiting.shift()();
+  assert.equal(r.sheet(), null);
+});
+
+// Left to the queue's next gap, the dashboard showed for two seconds between the question and the stage, and a
+// card of Bit's got in first and stayed over it (28 Nov 2026).
+test('the first question melts into the stage of its birth, never into the dashboard first', () => {
+  const waiting = [];
+  const r = rig();
+  r.ctx.XenonInterrupts = { PRIORITY: { message: 10 }, whenIdle: (fn) => { waiting.push(fn); return () => waiting.splice(waiting.indexOf(fn), 1); }, registerOverlay() {} };
+  r.ctx.UsageAsk = { shouldAsk: () => true, isOpen: () => true };
+  r.ctx.dispatchEvent({ type: 'xenon-first-run-done' });
+  assert.equal(r.birth(), null, 'no Bit heard yet: nothing to open');
+  r.tell(egg());
+  assert.equal(waiting.length, 1, 'with the question up, it waits behind it');
+  assert.equal(r.ctx.BitCompanion.meeting(), true, 'a page of widgets only waits for it');
+  r.ctx.dispatchEvent({ type: 'xenon-first-run-done' });
+  assert.ok(r.birth(), 'the question closing opens the stage in the same change');
+  assert.equal(waiting.length, 0, 'and it no longer waits for a gap');
+  assert.equal(r.ctx.BitCompanion.meeting(), true, 'on its stage');
+  assert.deepEqual(r.posts.filter((p) => p.body?.met === true).length, 1, 'remembered once');
+  r.ctx.dispatchEvent({ type: 'xenon-first-run-done' });
+  assert.equal(r.document.querySelectorAll('.bbirth').length, 1);
+  r.ctx.BitBirth.close();
+  assert.equal(r.ctx.BitCompanion.meeting(), false, 'gone: the page may leave');
+});
+
+test('until its setup is done, the room opens by itself once, on one page, and is remembered', async () => {
   const waiting = [];
   const cards = [];
   const page = () => {
@@ -629,18 +736,22 @@ test('until the egg hatched and its setup is done, the room opens by itself once
   assert.equal(r.sheet(), null, 'not over the first-run choice');
   assert.equal(waiting.length, 1, 'asked once a page');
   waiting.shift()();
-  assert.ok(r.sheet(), 'the egg is shown when the screen is free');
-  r.ctx.BitSheet.close();
+  assert.ok(r.birth(), 'its computer is shown, on the stage of its birth, when the screen is free');
+  assert.equal(r.sheet(), null, 'never in its room');
+  assert.deepEqual(r.posts.filter((p) => p.url === '/api/bit/prefs').map((p) => p.body), [{ met: true }], 'that it opened is kept by the engine');
+  r.ctx.BitBirth.close();
   r.tell(egg());
   assert.equal(waiting.length, 0, 'closed: not again on this page');
+  page().tell(egg({ met: true }));
+  assert.equal(waiting.length, 0, 'the next time the page opens it waits by the clock: one full screen is enough');
   const next = page();
   next.tell({ ...egg(), eggAt: '2026-01-01T00:00:00.000Z' });
   waiting.shift()();
-  assert.ok(next.sheet(), 'the next time the page opens it is there again, however old the egg');
+  assert.ok(next.birth(), 'never met (the save did not reach the engine): it opens, however old the egg');
   const founder = page();
   founder.tell({ ...egg(), founder: true });
   waiting.shift()();
-  assert.match(founder.sheet().textContent, /mybit_card_text/, 'a founder meets it right after the update, and reads why it carries the mark');
+  assert.match(founder.birth().textContent, /mybit_card_text/, 'a founder meets it right after the update, and reads why it carries the mark');
   const notSet = page();
   notSet.tell(born({}, { born: '2026-01-01T00:00:00.000Z' }));
   assert.equal(waiting.length, 0, 'hatched but not set up: first the file that draws the setup');
@@ -656,6 +767,8 @@ test('until the egg hatched and its setup is done, the room opens by itself once
   page().tell(born({ setup: true }));
   page().tell(egg({ place: 'off' }));
   assert.equal(waiting.length, 0, 'set up already, or no Bit wanted anywhere: nothing opens');
+  page().tell(egg({ setup: true }));
+  assert.equal(waiting.length, 0, 'an egg the first run already showed (js/usage-ask/bit-step.js) waits by the clock');
   const pocket = page();
   pocket.ctx.location = { search: '?panel=sheet&open=pocket&alone=pocket' };
   pocket.tell(egg());
@@ -685,9 +798,9 @@ test('a closed month is told once, as a message of Bit with its card; a new mont
   assert.deepEqual(none, [], 'no Bit wanted anywhere, or no month closed yet');
 });
 
-// ── room-setup.js: where to see it, how it moves, what it can do; until it is done ──
+// ── room-setup.js: where to see it, how it moves on the other screens, what it can do; until it is done ──
 // Loaded on every page with a companion: its signs, and the pocket's styles (a link, no src).
-const ALWAYS = ['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js'];
+const ALWAYS = ['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js'];
 const loaded = (head) => head.children.filter((n) => n.tag === 'script' && !ALWAYS.includes(n.src)).map((n) => n.src);
 
 test('the guided setup is fetched only while it is due', () => {
@@ -698,17 +811,21 @@ test('the guided setup is fetched only while it is due', () => {
   const r = rig();
   r.tell(egg());
   r.tell(born());
-  assert.deepEqual(tags(r), [SETUP], 'an egg, then its Bit: fetched once');
+  assert.deepEqual(tags(r), ['js/bit-companion/birth-fx.js', 'js/bit-companion/birth-talk.js', 'js/bit-companion/birth.js', SETUP], 'a Bit not yet born, then its Bit: fetched once, with its birth');
+  const restored = rig();
+  restored.tell(egg({ setup: true }));
+  assert.deepEqual(tags(restored), ['js/bit-companion/birth-fx.js', 'js/bit-companion/birth-talk.js', 'js/bit-companion/birth.js', SETUP], 'a backup brings its settings, never a Bit: its birth still comes');
+  const later = rig();
+  later.tell(born());
+  assert.deepEqual(tags(later), [SETUP], 'born already: no birth to play');
 });
 
 const drawerOf = (r) => r.sheet().querySelector('.broom-drawer');
 const buttonIn = (el, text) => el.querySelectorAll('button').find((b) => b.textContent === text);
+const submit = (form) => (form._handlers.submit || []).forEach((fn) => fn({ preventDefault() {} }));
 
-test('the guided setup opens by itself in the room until it is done: where, how it moves, what it can do', async () => {
+test('the guided setup opens by itself in the room until it is done: where, then what it can do', async () => {
   const r = rig({ setup: true, answers: { '/api/bit/prefs': (body) => ({ ok: true, bit: born({ ...body, setup: true }) }) } });
-  const played = [];
-  let finish = () => {};
-  r.ctx.BitWarp = { move: (sprite, name) => { played.push([sprite.className, name]); return new Promise((resolve) => { finish = resolve; }); } };
   r.tell(born());
   r.ctx.BitSheet.open();
   const drawer = drawerOf(r);
@@ -717,27 +834,16 @@ test('the guided setup opens by itself in the room until it is done: where, how 
   assert.equal(drawer.querySelector('[data-guide-step]').textContent, 'mybit_guide_where');
   await settle();
   assert.deepEqual(r.posts.filter((x) => x.body.setup), [], 'being shown is not being done');
-  assert.ok(buttonIn(drawerOf(r), 'mybit_place_both'), 'the places on the dashboard');
+  assert.equal(drawerOf(r).querySelectorAll('.bitc-bar-card').length, 2, 'the two bars, as pictures');
   assert.equal(buttonIn(drawerOf(r), 'mybit_desk_main'), undefined, 'no desktop where the shell cannot draw it');
   assert.equal(buttonIn(drawerOf(r), 'mybit_guide_back'), undefined, 'nothing before the first step');
   buttonIn(drawerOf(r), 'mybit_guide_next').click();
-  assert.equal(drawerOf(r).querySelector('[data-guide-step]').textContent, 'mybit_guide_moves');
+  assert.equal(drawerOf(r).querySelector('[data-guide-step]').textContent, 'mybit_guide_can', 'nowhere else to go: nothing to ask on how it moves');
   assert.equal(r.document.activeElement, drawerOf(r).querySelector('[data-guide-step]'), 'the focus goes to the question');
-  buttonIn(drawerOf(r), 'mybit_warp_beam').click();
-  await settle();
-  assert.deepEqual(played, [['broom-bit', 'beam']], 'a tap plays the effect on the big Bit');
-  assert.ok(drawerOf(r).classList.contains('is-watching'), 'the drawer steps aside while it plays');
-  finish();
-  await settle();
-  assert.equal(drawerOf(r).classList.contains('is-watching'), false, 'and comes back');
-  assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { warp: 'beam' } }, 'and keeps it');
-  assert.ok(buttonIn(drawerOf(r), 'mybit_roam_walk'), 'in the corner: how it strolls too');
-  buttonIn(drawerOf(r), 'mybit_guide_next').click();
-  assert.equal(drawerOf(r).querySelector('[data-guide-step]').textContent, 'mybit_guide_can');
   const lines = drawerOf(r).querySelectorAll('.bitc-line').map((l) => l.textContent);
-  assert.deepEqual(lines.slice(1), ['mybit_guide_can_react', 'mybit_guide_can_news', 'mybit_guide_can_room', 'mybit_guide_can_chat']);
+  assert.deepEqual(lines, ['mybit_guide_step', 'mybit_guide_can_react', 'mybit_guide_can_room', 'mybit_guide_can_chat']);
   buttonIn(drawerOf(r), 'mybit_guide_back').click();
-  assert.equal(drawerOf(r).querySelector('[data-guide-step]').textContent, 'mybit_guide_moves', 'back one step');
+  assert.equal(drawerOf(r).querySelector('[data-guide-step]').textContent, 'mybit_guide_where', 'back one step');
   buttonIn(drawerOf(r), 'mybit_guide_next').click();
   buttonIn(drawerOf(r), 'mybit_guide_done').click();
   assert.equal(drawerOf(r).hidden, true, 'done closes it');
@@ -748,17 +854,29 @@ test('the guided setup opens by itself in the room until it is done: where, how 
   assert.equal(drawerOf(r).hidden, true, 'never again');
 });
 
-test('the guided setup offers the desktop where the shell draws it, and stays due when closed early or the answer fails', async () => {
+test('the guided setup offers the other screens where the shell draws it, how it moves there, and stays due when closed early or the answer fails', async () => {
   const r = rig({ setup: true, answers: { '/api/bit/prefs': { ok: false, error: 'offline' } } });
+  const played = [];
+  let finish = () => {};
+  r.ctx.BitWarp = { move: (sprite, name) => { played.push([sprite.className, name]); return new Promise((resolve) => { finish = resolve; }); } };
   r.ctx.__XENON_NATIVE__ = true;
   r.ctx.__XENON_NATIVE_CAPS__ = { bitDesk: true };
   r.tell(born({ place: 'topbar' }));
   r.ctx.BitSheet.open();
   await settle();
   assert.ok(buttonIn(drawerOf(r), 'mybit_desk_main'), 'on the desktop too');
-  assert.ok(drawerOf(r).querySelectorAll('.bitc-line').some((l) => l.textContent === 'mybit_guide_desk_line'), 'and how to move it there');
+  assert.equal(buttonIn(drawerOf(r), 'mybit_roam_walk'), undefined, 'where first, how it moves next');
   buttonIn(drawerOf(r), 'mybit_guide_next').click();
-  assert.equal(buttonIn(drawerOf(r), 'mybit_roam_walk'), undefined, 'by the clock only: no stroll to choose');
+  assert.equal(drawerOf(r).querySelector('[data-guide-step]').textContent, 'mybit_guide_moves');
+  assert.ok(buttonIn(drawerOf(r), 'mybit_roam_walk'), 'how it gets around out there');
+  buttonIn(drawerOf(r), 'mybit_warp_beam').click();
+  await settle();
+  assert.deepEqual(played, [['broom-bit', 'beam']], 'a tap plays the effect on the big Bit');
+  assert.ok(drawerOf(r).classList.contains('is-watching'), 'the drawer steps aside while it plays');
+  finish();
+  await settle();
+  assert.equal(drawerOf(r).classList.contains('is-watching'), false, 'and comes back');
+  assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { warp: 'beam' } }, 'and asks to keep it');
   r.ctx.BitSheet.close();
   r.ctx.BitSheet.open();
   assert.equal(drawerOf(r).hidden, false, 'closed before its last step: the next room offers it again');
@@ -773,175 +891,32 @@ test('the guided setup offers the desktop where the shell draws it, and stays du
   assert.equal(drawerOf(r).hidden, false, 'not saved: the next room offers it again');
 });
 
-test('a hatch the live stream tells before its answer still opens the setup once the egg has broken', async () => {
+test('a hatch the live stream tells before its answer shows nothing before the stage does', async () => {
   let early = () => {};
-  const r = rig({ setup: true, answers: { '/api/bit/hatch': () => { early(); return { ok: true, bit: born() }; } } });
-  early = () => r.tell(born()); // the server's stream can be faster than the answer
+  const r = rig({ answers: { '/api/bit/hatch': () => { early(); return { ok: true, bit: born() }; } } });
+  const chips = [];
+  const desk = [];
+  r.ctx.BitDesk = { play: (id) => desk.push(id) };
+  early = () => { r.tell(born()); chips.push(r.chip()); }; // the server's stream can be faster than the answer
   r.tell(egg());
-  r.ctx.BitSheet.open();
-  dock(r).querySelector('[data-hatch]').click();
+  r.ctx.BitCompanion.tap();
+  r.birth().querySelector('[data-hatch]').click();
   await settle();
-  r.runTimers();
-  assert.equal(drawerOf(r).hidden, false, 'the setup opens after the reveal');
-  assert.ok(drawerOf(r).querySelector('[data-guide-step]'));
-});
-
-// ── stroll.js: the corner walks now and then, and stays where it is dragged ──
-const drag = (r, steps) => {
-  const sprite = r.corner().querySelector('.bitc-sprite');
-  for (const [type, x, y] of steps) {
-    (r.document._handlers[type] || []).forEach((fn) => fn({ type, target: sprite, button: 0, isPrimary: true, pointerId: 1, clientX: x, clientY: y }));
-  }
-};
-const rootVar = (r, name) => r.document.documentElement.style.getPropertyValue(name);
-
-test('dragged anywhere, Bit stays there, by its edge when dropped near one; the drop opens nothing', async () => {
-  const r = rig({ answers: { '/api/bit/prefs': (body) => ({ ok: true, bit: born(body) }) } });
-  r.tell(born());
-  Object.assign(r.ctx, { innerWidth: 1292, innerHeight: 788 }); // the corner's room: 1200 x 700
-  drag(r, [['pointerdown', 46, 742], ['pointermove', 48, 742], ['pointermove', 646, 392], ['pointerup', 646, 392]]);
-  assert.equal(r.corner().classList.contains('is-dragging'), false);
-  r.document._handlers.click.forEach((fn) => fn({ target: r.corner().querySelector('.bitc-sprite'), stopPropagation() {}, preventDefault() {} }));
-  assert.equal(r.sheet(), null, 'letting go is not a tap');
+  assert.deepEqual(chips, [null], 'no Bit by the clock while it is being born');
+  assert.ok(r.birth().querySelector('.bbirth-say'), 'the stage goes on to its first words');
+  assert.deepEqual(desk, [], 'and no hatch plays anywhere else: the stage is its birth');
+  const elsewhere = rig();
+  const played = [];
+  elsewhere.ctx.BitDesk = { play: (id) => played.push(id) };
+  elsewhere.tell(egg());
+  elsewhere.tell(born()); // born on another screen of the same PC
   await settle();
-  assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { spot: { x: 0.5, y: 0.503 } } });
-  assert.deepEqual([rootVar(r, '--bitc-fx'), rootVar(r, '--bitc-fy')], ['0.5', '0.503']);
-  drag(r, [['pointerdown', 646, 392], ['pointermove', 1270, 760], ['pointerup', 1270, 760]]);
-  await settle();
-  assert.deepEqual(r.posts.at(-1).body, { spot: { x: 1, y: 0 } }, 'near the bottom right corner it sticks to it');
-  r.tell(born({ spot: null }));
-  await settle(); // set from elsewhere: it goes there through an effect (warp.js)
-  assert.equal(rootVar(r, '--bitc-fx'), '', 'back in its corner');
-});
-
-test('a place that was not saved is not shown: Bit goes back where it was', async () => {
-  const r = rig({ answers: { '/api/bit/prefs': { ok: false, error: 'offline' } } });
-  r.tell(born({ spot: { x: 0.2, y: 0 } }));
-  Object.assign(r.ctx, { innerWidth: 1292, innerHeight: 788 });
-  r.ctx.console = { ...console, warn() {} };
-  drag(r, [['pointerdown', 300, 742], ['pointermove', 646, 392], ['pointerup', 646, 392]]);
-  assert.equal(rootVar(r, '--bitc-fx'), '0.5');
-  await settle();
-  assert.equal(rootVar(r, '--bitc-fx'), '0.2');
-});
-
-test('now and then Bit strolls along the bottom and comes back; told to stay, it never does', async () => {
-  const r = rig();
-  r.tell(born({ roam: 'walk' }));
-  Object.assign(r.ctx, { innerWidth: 1280, innerHeight: 720 });
-  const node = r.corner();
-  const player = r.ctx.BitApp.playerFor(node.querySelector('.bitc-sprite'));
-  const set = r.ctx.setTimeout;
-  const waits = [];
-  r.ctx.setTimeout = (fn, ms) => { if (ms >= 120000) waits.push(ms); return set(fn, ms); };
-  for (let i = 0; i < 3; i += 1) { r.ctx.BitStroll.arm(); r.tell(born({ roam: 'walk' })); }
-  assert.deepEqual(waits, [], 'drawn again or heard of, it keeps the wait it started (else it would never walk)');
-  r.ctx.setTimeout = set;
-  r.runTimers();
-  assert.equal(r.ctx.BitStroll.walking(), true, 'out for a walk');
-  assert.equal(player.mood, 'walk');
-  assert.ok(parseInt(node.style.getPropertyValue('--bitc-walk'), 10) > 0, 'to the right, where there is room');
-  for (let i = 0; i < 30 && r.ctx.BitStroll.walking(); i += 1) { r.runTimers(); await settle(); }
-  assert.equal(r.ctx.BitStroll.walking(), false, 'home again');
-  assert.equal(node.style.getPropertyValue('--bitc-walk'), '0px');
-  assert.equal(node.classList.contains('is-left'), false, 'facing out');
-  assert.equal(player.mood, 'idle');
-  r.ctx.BitStroll.arm();
-  r.runTimers();
-  assert.equal(r.ctx.BitStroll.walking(), true);
-  r.ctx.dispatchEvent({ type: 'resize' });
-  assert.equal(r.ctx.BitStroll.walking(), false, 'a smaller window ends the walk, never Bit off the screen');
-  assert.equal(node.style.getPropertyValue('--bitc-walk'), '0px');
-  r.tell(born({ roam: 'stay' }));
-  r.ctx.BitStroll.arm();
-  r.runTimers();
-  assert.equal(r.ctx.BitStroll.walking(), false);
-});
-
-// ── warp.js on the corner: teleports, a new place reached in view, a few moments in place ──
-const spyWarp = (r) => {
-  const calls = [];
-  r.ctx.BitWarp = {
-    move: async (sprite, name, relocate, opts) => { calls.push({ name, opts, sprite }); relocate(); },
-    send: async (sprite, box) => { calls.push({ name: 'send', sprite, box }); },
-  };
-  return calls;
-};
-
-test('with roam mix a stroll can start in a blink, the way the room says, and it walks back', async () => {
-  const r = rig();
-  r.tell(born({ roam: 'mix', warp: 'beam' }));
-  const calls = spyWarp(r);
-  r.ctx.Math = Object.create(Math, { random: { value: () => 0.1 } }); // under the odds of a teleport
-  const node = r.corner();
-  r.runTimers();
-  await settle();
-  assert.deepEqual(calls.map((c) => c.name), ['beam']);
-  assert.equal(calls[0].sprite, node.querySelector('.bitc-sprite'));
-  assert.equal(node.style.getPropertyValue('--bitc-walk-ms'), '0ms', 'there at once');
-  assert.ok(parseInt(node.style.getPropertyValue('--bitc-walk'), 10) > 0);
-  for (let i = 0; i < 30 && r.ctx.BitStroll.walking(); i += 1) { r.runTimers(); await settle(); }
-  assert.equal(node.style.getPropertyValue('--bitc-walk'), '0px', 'home on foot');
-  assert.equal(calls.length, 1);
-});
-
-test('a place set elsewhere is reached with an effect, after its room closes; a drag is simply put', async () => {
-  const r = rig({ answers: { '/api/bit/prefs': (body) => ({ ok: true, bit: born(body) }) } });
-  r.tell(born({ spot: { x: 0.4, y: 0.2 } }));
-  const calls = spyWarp(r);
-  r.tell(born({ spot: { x: 0.4, y: 0.2 } }));
-  assert.equal(calls.length, 0, 'the same place: nothing');
-  r.ctx.BitSheet.open();
-  r.tell(born({ spot: null }));
-  assert.equal(rootVar(r, '--bitc-fx'), '0.4', 'its room covers the corner: it waits there');
-  r.ctx.BitSheet.close();
-  await settle();
-  assert.deepEqual(calls.map((c) => c.name), [undefined], 'the pref unset: a different way each time');
-  assert.equal(rootVar(r, '--bitc-fx'), '', 'in its corner now');
-  Object.assign(r.ctx, { innerWidth: 1292, innerHeight: 788 });
-  drag(r, [['pointerdown', 46, 742], ['pointermove', 646, 392], ['pointerup', 646, 392]]);
-  await settle();
-  assert.equal(calls.length, 1, 'dragged there: no effect on the way');
-  assert.equal(rootVar(r, '--bitc-fx'), '0.5');
-});
-
-test("the day's hello downloads Bit in, a very hot PC glitches it; elsewhere than the corner, nothing", async () => {
-  const r = rig();
-  r.tell(born());
-  const calls = spyWarp(r);
-  r.ctx.BitApp.director = () => ({ react: (name) => name });
-  r.ctx.BitMoments.react('hello');
-  r.send('system', { cpuTemp: 95, gpuTemp: 60 });
-  r.ctx.BitMoments.react('drink');
-  assert.deepEqual(calls.map((c) => [c.name, c.opts.leave]), [['download', false], ['glitch', true]]);
-  r.tell(born({ place: 'topbar' }));
-  r.ctx.BitMoments.react('hello');
-  assert.equal(calls.length, 2, 'no corner, no effect');
-});
-
-test('a notification on the island gets a packet of news from the corner; no island, no packet', () => {
-  const r = rig();
-  r.tell(born());
-  const calls = spyWarp(r);
-  r.ctx.BitApp.director = () => ({ react: (name) => name });
-  r.ctx.BitMoments.react('notification');
-  assert.equal(calls.length, 0, 'the island holds no card');
-  const glass = r.document.createElement('div');
-  glass.className = 'xisland-bg';
-  glass._rect = { width: 120, height: 36 };
-  r.document.body.append(glass);
-  r.document.body.classList.add('xtoast-island');
-  r.ctx.BitMoments.react('notification');
-  assert.deepEqual(calls.map((c) => [c.name, c.box.width]), [['send', 120]]);
-  assert.equal(calls[0].sprite, r.corner().querySelector('.bitc-sprite'));
-  r.ctx.BitSheet.open();
-  r.ctx.BitMoments.react('notification');
-  assert.equal(calls.length, 1, 'its room open over the corner: nothing');
+  assert.deepEqual(played, ['hatch'], 'born on another screen: this one plays its hatch');
 });
 
 test('a moment reaches Bit on the desktop too, even while the page keeps its own Bits still', () => {
   const r = rig();
-  r.tell(born({ place: 'corner' }));
+  r.tell(born({ place: 'topbar' }));
   const desk = [];
   r.ctx.BitApp.playerFor = () => ({ running: false, play() {} });
   r.ctx.BitApp.director = () => ({ react: () => 'wave' });
@@ -983,6 +958,7 @@ test('on the desktop: chosen in its room only where the shell draws it, said wha
   look(true, { bitDesk: true });
   assert.equal(btn('mybit_desk_main').getAttribute('aria-pressed'), 'true', 'on by default, on the main screen');
   assert.ok(said('mybit_guide_desk_line'), 'with what it is');
+  assert.ok(btn('mybit_roam_walk') && btn('mybit_warp_beam'), 'and how it gets around there');
   assert.ok(!said('mybit_desk_beta_mac') && !said('mybit_desk_beta_linux'), 'no Beta line on Windows');
   btn('mybit_desk_reset').click();
   await settle();
@@ -991,14 +967,22 @@ test('on the desktop: chosen in its room only where the shell draws it, said wha
   await settle();
   assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { desk: 'off' } });
   assert.equal(btn('mybit_desk_reset'), undefined, 'off: no place to go back to');
+  assert.equal(btn('mybit_roam_walk'), undefined, 'and no way to move');
   assert.equal(btn('mybit_desk_all'), undefined, 'one screen to go to: no every-screen choice');
-  // Two screens besides the dashboard's: travelling, and which screens, by their names.
-  const two = { displays: [{ id: 'b', x: 1920, y: 0, label: 'B' }, { id: 'a', x: 0, y: 0, primary: true, label: 'A' }, { id: 'd', x: 0, y: 1080, label: 'Dash' }], active: 'd' };
+  // Two screens besides the dashboard's: travelling, and which screens, by the names the first question gives
+  // them (screen-name.js), never the system's numbering in the shell's label.
+  const two = { displays: [
+    { id: 'b', x: 1920, y: 0, name: 'B', width: 1920, height: 1080, label: 'Display 3 — 1920×1080' },
+    { id: 'a', x: 0, y: 0, primary: true, name: 'A', width: 2560, height: 1440, label: 'Display 2 — 2560×1440' },
+    { id: 'd', x: 0, y: 1080, name: 'Dash', width: 2560, height: 720, label: 'Display 1 — 2560×720' },
+  ], active: 'd' };
+  r.ctx.ScreenName = require('../js/alerts/screen-name.js');
+  r.ctx.t = (key) => (key === 'xmenu_screen_main_named' ? '{name}, main' : key);
   const shows = (prefs) => { r.ctx.BitSheet.close?.(); r.tell(born(prefs)); r.ctx.BitSheet.open(); openAbout(r); };
   r.ctx.XenonNative = { displayState: () => two };
   shows({ desk: 'main' });
   assert.equal(btn('Dash'), undefined, 'never the screen of the dashboard');
-  assert.equal(btn('A · surface_primary').getAttribute('aria-pressed'), 'true', 'one screen: the main one by default');
+  assert.equal(btn('A, main').getAttribute('aria-pressed'), 'true', 'one screen: the main one by default');
   btn('B').click();
   await settle();
   assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { deskScreen: 'b', deskX: null, deskY: null } }, 'another screen, at its usual spot there');
@@ -1006,13 +990,13 @@ test('on the desktop: chosen in its room only where the shell draws it, said wha
   await settle();
   assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { desk: 'all' } });
   shows({ desk: 'all' });
-  assert.ok(['A · surface_primary', 'B'].every((t) => btn(t).getAttribute('aria-pressed') === 'true'), 'travelling: every screen at first');
+  assert.ok(['A, main', 'B'].every((t) => btn(t).getAttribute('aria-pressed') === 'true'), 'travelling: every screen at first');
   btn('B').click();
   await settle();
   assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { deskScreens: ['a'] } }, 'one taken off');
   shows({ desk: 'all', deskScreens: ['a'] });
   const before = r.posts.length;
-  btn('A · surface_primary').click();
+  btn('A, main').click();
   await settle();
   assert.equal(r.posts.length, before, 'the last screen stays on');
   btn('B').click();
@@ -1022,9 +1006,20 @@ test('on the desktop: chosen in its room only where the shell draws it, said wha
   r.ctx.XenonNative = { displayState: () => ({ displays: [] }) };
   r.ctx.__XENON_BIT_SCREENS__ = two;
   shows({ desk: 'all' });
-  assert.ok(btn('B') && btn('A · surface_primary'), 'the same screens in the menu');
+  assert.ok(btn('B') && btn('A, main'), 'the same screens in the menu');
   delete r.ctx.__XENON_BIT_SCREENS__;
+  // Two of one model differ by size; no model name leaves the size; nothing at all, its place in the row.
+  r.ctx.XenonNative = { displayState: () => ({ active: 'd', displays: [
+    { id: 'd', x: 0, y: 0, name: 'Dash', width: 2560, height: 720 },
+    { id: 'p', x: -1920, y: 0, primary: true, name: 'Twin', width: 3840, height: 2160 },
+    { id: 'q', x: 2560, y: 0, name: 'Twin', width: 1920, height: 1080 },
+    { id: 'n', x: 4480, y: 0, width: 1080, height: 1920 },
+    { id: 'z', x: 5560, y: 0 },
+  ] }) };
+  shows({ desk: 'all' });
+  assert.ok(['Twin 3840×2160, main', 'Twin 1920×1080', '1080×1920', 'mybit_desk_screen_n'].every((t) => btn(t)), 'every screen told apart');
   r.ctx.XenonNative = { displayState: () => two };
+  r.ctx.t = (key) => key;
 
   // Kept for supporters (perks.js): the heart on the choice, and the server's 'locked' opens the extra, not an error.
   const offered = [];
@@ -1053,29 +1048,30 @@ test('Bit on the desktop is loaded only in the shell that can draw it, never in 
     vm.runInContext(src('js/bit-companion/companion.js'), ctx);
     assert.deepEqual(document.head.children.filter((n) => n.tag === 'script' && ALWAYS.includes(n.src)).map((n) => n.src), ALWAYS, 'its signs, everywhere');
     const tags = loaded(document.head);
-    assert.deepEqual(tags, want ? ['shared/src/bit-cells.js', 'shared/src/bit-cells-warp.js', 'js/bit-companion/desk-frames.js', 'js/bit-companion/desk-screens.js', 'js/bit-companion/desk-spot.js', 'js/bit-companion/desk-try.js', 'js/bit-companion/desk.js'] : []);
+    assert.deepEqual(tags, want ? ['shared/src/bit-cells.js', 'shared/src/bit-cells-warp.js', 'js/bit-companion/desk-frames.js', 'js/bit-companion/desk-screens.js', 'js/bit-companion/desk-spot.js', 'js/bit-companion/desk-try.js', 'js/bit-companion/desk-stroll.js', 'js/bit-companion/desk.js'] : []);
   }
 });
 
-test('a tap opens what the person chose: its pocket by default, the chat or its room; an egg always its room', () => {
+test('a tap opens what the person chose: its pocket by default, the chat or its room; its computer the stage of its birth', () => {
   const pocketAsked = (r) => r.document.head.children.filter((n) => n.src === 'js/bit-companion/pocket.js').length;
   const r = rig();
   r.tell(born());
-  r.corner().querySelector('.bitc-sprite').click();
+  r.chip().click();
   assert.equal(pocketAsked(r), 1, 'the pocket, fetched the first time');
   assert.equal(r.sheet(), null);
-  r.corner().querySelector('.bitc-sprite').click();
+  r.chip().click();
   assert.equal(pocketAsked(r), 1, 'once');
   const chat = rig();
   const opened = [];
   chat.ctx.DashboardOpen = { run: (req) => opened.push(req.open) };
   chat.tell(born({ tap: 'chat' }));
-  chat.corner().querySelector('.bitc-sprite').click();
+  chat.chip().click();
   assert.deepEqual(opened, ['chat']);
   const shell = rig();
   shell.tell(egg());
-  shell.corner().querySelector('.bitc-sprite').click();
-  assert.ok(shell.sheet(), 'an egg hatches in its room');
+  shell.chip().click();
+  assert.ok(shell.birth(), 'its computer opens the stage of its birth');
+  assert.equal(shell.sheet(), null);
 });
 
 test('a choice in the room keeps the drawer where it was scrolled to; another drawer starts at the top', async () => {

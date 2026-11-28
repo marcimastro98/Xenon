@@ -10,7 +10,7 @@
     "ld.a3": "L'iCUE LINK AIO LCD marche sous Linux en Bêta, avec OpenLinkHub fermé. Les autres pompes demandent Windows, et il n'y a pas d'écran de pompe sur Mac.",
     "aio.h1": "L'écran de la pompe de votre AIO, piloté par Xenon",
     "aio.lede": "L'écran rond ou carré d'une pompe CORSAIR iCUE LINK ou NZXT Kraken peut afficher ce qu'affiche Xenon et changer tout seul : vos températures et vos FPS pendant que vous jouez, le morceau pendant que vous écoutez de la musique, une horloge ou votre propre image le reste du temps, et les alertes quand elles arrivent.",
-    "aio.updated": "Dernière mise à jour : 26 novembre 2026",
+    "aio.updated": "Dernière mise à jour : 28 novembre 2026",
     "aio.pic.alt": "Xenon, Écrans, avec la pompe choisie : un cadran rond avec le CPU à 61 °C et le GPU à 72 °C, les relevés du PC en ce moment sur la pompe, les onglets Ce qu'il affiche, Alertes, Lumières et Apparence, et les lignes Quand vous jouez et Quand vous écoutez de la musique.",
     "aio.jump.shows": "Ce qu'il affiche",
     "aio.jump.styles": "Styles",
@@ -53,6 +53,10 @@
     "aio.faq.mac.q": "Est-ce que ça marche sur Mac ou Linux ?",
     "aio.faq.mac.a": "L'iCUE LINK AIO LCD marche sous Linux en Bêta, avec OpenLinkHub fermé. Les autres pompes demandent Windows, et il n'y a pas d'écran de pompe sur Mac.",
     "aio.cta.h": "Télécharger Xenon",
-    "aio.cta.p": "Gratuit, sans compte. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Télécharger Xenon pour Windows</a>, ou choisissez votre système sur la <a href=\"/download.html\">page de téléchargement</a>. Pour laisser Xenon piloter aussi la pompe et les ventilateurs, lisez <a href=\"/fan-control.html\">Le contrôle des ventilateurs sans courbes</a>."
+    "aio.cta.p": "Gratuit, sans compte. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Télécharger Xenon pour Windows</a>, ou choisissez votre système sur la <a href=\"/download.html\">page de téléchargement</a>. Pour laisser Xenon piloter aussi la pompe et les ventilateurs, lisez <a href=\"/fan-control.html\">Le contrôle des ventilateurs sans courbes</a>.",
+    "aio.faq.gif.q": "Comment mettre un GIF sur l'écran de l'AIO ?",
+    "aio.faq.gif.a": "Ouvrez <strong>Xenon → Écrans</strong>, touchez la pompe et choisissez une ligne dans Ce qu'il affiche. Choisissez <strong>Votre propre image</strong>, puis <strong>Utiliser votre propre image ou un GIF</strong>, et prenez un fichier PNG, JPG, WebP, GIF ou WebM jusqu'à 20 Mo.",
+    "ld.q4": "Comment mettre un GIF sur l'écran de l'AIO ?",
+    "ld.a4": "Ouvrez Xenon → Écrans, touchez la pompe et choisissez une ligne dans Ce qu'il affiche. Choisissez Votre propre image, puis Utiliser votre propre image ou un GIF, et prenez un fichier PNG, JPG, WebP, GIF ou WebM jusqu'à 20 Mo."
   }
 }

@@ -128,6 +128,9 @@ const DNA = 'js/bit-companion/card-dna.js';
 // Bit on the desktop (bit-companion/desk-frames.js): the person's own Bit, its frames turned into cells
 // for the shell's window, in the look BitApp gives desk.js (personal()).
 const DESK = 'js/bit-companion/desk-frames.js';
+// A new Bit's birth (bit-companion/birth-fx.js): its computer and then the person's own Bit, drawn cell by
+// cell on the stage's canvas, in the look birth.js gives it (personal()).
+const BIRTH = 'js/bit-companion/birth-fx.js';
 
 function jsFiles(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -141,7 +144,7 @@ test('nothing in the app draws Bit around BitApp, beyond the known players', () 
   const found = [];
   for (const file of jsFiles(join(SERVER, 'js'))) {
     const rel = relative(SERVER, file).replace(/\\/g, '/');
-    if (rel === 'js/ai/bit-app.js' || rel === WIDGET_KIT || rel === CARD || rel === WARDROBE || rel === CLIP || rel === DNA || rel === DESK) continue;
+    if (rel === 'js/ai/bit-app.js' || rel === WIDGET_KIT || rel === CARD || rel === WARDROBE || rel === CLIP || rel === DNA || rel === DESK || rel === BIRTH) continue;
     const text = readFileSync(file, 'utf8');
     if (/\b(renderFrame|frameSvg)\(|bitIcon\.|bitPlayer\.mount\(/.test(text)) found.push(rel);
   }
@@ -152,6 +155,7 @@ test('nothing in the app draws Bit around BitApp, beyond the known players', () 
   assert.ok(src('js/bit-companion/desk.js').includes('const lookNow = () => window.BitDeskTry?.look() || app()?.personal();'), 'the desktop draws the person\'s own look');
   assert.ok(src('js/bit-companion/desk-try.js').includes('app()?.dressed?.(['), 'a desktop try-on is the page\'s own look, dressed');
   assert.match(src(WARDROBE), /window\.BitApp\?\.dressed\(\[it\.id\]\)/, 'the thumbnails wear the page\'s look');
+  assert.ok(src('js/bit-companion/birth.js').includes('u.fx.morph(window.BitApp?.personal())'), 'the birth draws the person\'s own look');
 });
 
 test('the moment knows a hot chip from the last reading, and the Bit\'s birthday', () => {

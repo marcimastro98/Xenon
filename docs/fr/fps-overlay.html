@@ -45,18 +45,18 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FF5A5F">
-<title>Overlay FPS gratuit : 1 % low, 0,1 % low, frametime</title>
+<title>Compteur FPS gratuit pour Windows : 1 % et 0,1 % low</title>
 <meta name="description" content="Affichez FPS, 1 % et 0,1 % low et frametime sur le jeu ou un second écran, et voyez pourquoi il saccade. Gratuit sous Windows, Linux avec MangoHud.">
 <meta name="robots" content="index, follow">
 <link rel="icon" type="image/png" href="/images/favicon.png">
-<meta property="og:title" content="Overlay FPS gratuit : 1 % low, 0,1 % low, frametime">
+<meta property="og:title" content="Compteur FPS gratuit pour Windows : 1 % et 0,1 % low">
 <meta property="og:description" content="Affichez FPS, 1 % et 0,1 % low et frametime sur le jeu ou un second écran, et voyez pourquoi il saccade. Gratuit sous Windows, Linux avec MangoHud.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://xenon-app.com/fr/fps-overlay.html">
 <meta property="og:image" content="https://xenon-app.com/images/home/og-card.png">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Overlay FPS gratuit : 1 % low, 0,1 % low, frametime">
+<meta name="twitter:title" content="Compteur FPS gratuit pour Windows : 1 % et 0,1 % low">
 <meta name="twitter:description" content="Affichez FPS, 1 % et 0,1 % low et frametime sur le jeu ou un second écran, et voyez pourquoi il saccade. Gratuit sous Windows, Linux avec MangoHud.">
 <link rel="canonical" href="https://xenon-app.com/fr/fps-overlay.html">
 <link rel="alternate" hreflang="en" href="https://xenon-app.com/fps-overlay.html">
@@ -113,13 +113,13 @@
     <div class="pg-w">
       <div class="pg-copy">
         <!-- xenon:crumbs --><nav class="xc" aria-label="Vous êtes ici"><ol><li><a href="/fr/" data-xl="home">Accueil</a></li><li><a href="/fr/fps-overlay.html" aria-current="page" data-xl="f.fps">Overlay FPS</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/fr/"},{"@type":"ListItem","position":2,"name":"Overlay FPS","item":"https://xenon-app.com/fr/fps-overlay.html"}]}</script><!-- /xenon:crumbs -->
-        <h1 id="pg-h" data-i18n="fo.h1">Overlay FPS avec 1 % low et 0,1 % low</h1>
+        <h1 id="pg-h" data-i18n="fo.h1">Compteur FPS en overlay avec 1 % low et 0,1 % low</h1>
         <p class="lede" data-i18n="fo.lede">La tuile Performances en jeu de Xenon affiche la fréquence d’images du jeu auquel vous jouez, ses 1 % low et 0,1 % low, le frametime et un graphique des dernières images, avec la charge du CPU et du GPU et la température du GPU. Elle se place par-dessus le jeu, sur un second écran ou sur votre téléphone. Gratuit, sans compte.</p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Télécharger pour Windows</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">Essayez-le dans le navigateur</a>
         </div>
-        <p class="updated" data-i18n="fo.updated">Dernière mise à jour : 24 novembre 2026</p>
+        <p class="updated" data-i18n="fo.updated">Dernière mise à jour : 28 novembre 2026</p>
       </div>
       <figure class="pg-pic fit"><img src="/images/home/overlay-hud.webp" width="470" height="503" fetchpriority="high" decoding="async" alt="L'overlay des performances en jeu : FPS, lows 1 % et 0,1 %, frametime, un graphique des dernières images et charge du CPU et du GPU" data-i18n-alt="fo.pic.alt"></figure>
     </div>
@@ -127,6 +127,7 @@
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">Sur cette page</p>
+      <a href="#setup" data-i18n="fo.jump.setup">FPS sous Windows</a>
       <a href="#lows" data-i18n="fo.jump.lows">1 % et 0,1 % low</a>
       <a href="#where" data-i18n="fo.jump.where">Par-dessus le jeu</a>
       <a href="#stutter" data-i18n="fo.jump.stutter">Pourquoi ça saccade</a>
@@ -137,6 +138,14 @@
     </nav>
     <div class="wrap">
     <figure class="shot"><img src="/images/home/perf-hud.webp" width="1236" height="668" loading="lazy" decoding="async" alt="La tuile Performances en jeu de Xenon : 143 FPS, 1 % low 112, 0,1 % low 96, frametime 7,1 ms, un graphique des dernières images avec deux pics, CPU 48 %, GPU 61 %, GPU à 60 °C" data-i18n-alt="fo.img.alt"></figure>
+
+    <h2 id="setup" data-i18n="fo.h.setup">Afficher les FPS dans les jeux sous Windows</h2>
+    <ol>
+      <li data-i18n-html="fo.setup.1"><a href="/fr/download.html">Téléchargez Xenon</a> pour Windows et terminez la configuration.</li>
+      <li data-i18n-html="fo.setup.2">Ouvrez Réglages → <strong>Performances</strong> → <strong>Mode jeu</strong> et appuyez sur <strong>Installer PresentMon</strong>. PresentMon compte les images : sans lui, Xenon reconnaît quand même vos jeux, mais n'affiche pas les FPS.</li>
+      <li data-i18n-html="fo.setup.3">Demandez à Bit <strong>« affiche mes FPS sur le jeu »</strong>. Ou ouvrez Xenon avec <strong>Alt+Shift+X</strong>, allez dans <strong>Écrans</strong> et ajoutez le widget <strong>Performances en jeu</strong>.</li>
+      <li data-i18n-html="fo.setup.4">Lancez un jeu. Les chiffres se mettent à jour quatre fois par seconde, et <strong>Ctrl+Shift+F9</strong> masque ou affiche les widgets sur le jeu.</li>
+    </ol>
 
     <h2 id="lows" data-i18n="fo.h.lows">Ce que disent les 1 % low et 0,1 % low</h2>
     <p data-i18n-html="fo.lows.p1">La fréquence d’images moyenne cache les moments désagréables. Xenon prend aussi le 1 % des images les plus lentes et donne leur moyenne sous forme de fréquence d’images : c’est le <strong>1 % low</strong>. Le <strong>0,1 % low</strong> fait de même avec l’image la plus lente sur mille.</p>

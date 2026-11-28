@@ -71,6 +71,17 @@ const CLASSIFIED = Object.freeze({
   // The answer to Bit's question before it looks at a camera: the phone holds the same chat.
   'POST /api/home/cameras/consent': { remote: true },
   'GET /api/home/events': { remote: true },
+  // A new install's first steps and Bit's day-3 question (usage-marks): the card shows on any screen.
+  'POST /api/usage/mark': { remote: true },
+  'GET /api/checkin': { remote: true },
+  'POST /api/checkin/filed': { remote: true },
+  'POST /api/checkin/answer': { remote: true },
+  // What the installed apps say about the person (starter-presets): the first run asks, at the PC.
+  'GET /api/starter/facts': { remote: false },
+  'POST /api/starter/browser': { remote: false },
+  'GET /api/community/drops': { remote: true },
+  'GET /api/desktop-glass': { remote: false },
+  'GET /api/desktop-glass/picture': { remote: false },
 });
 
 const SERVER = engineSource();

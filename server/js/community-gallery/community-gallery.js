@@ -421,7 +421,7 @@
               frame.className = 'cgal-preview-frame';
               frame.setAttribute('sandbox', 'allow-scripts');
               frame.setAttribute('referrerpolicy', 'no-referrer');
-              frame.srcdoc = CustomBg.buildSrcdoc(box._cgCode, box._cgAssets, box._cgFps);
+              frame.srcdoc = CustomBg.buildSrcdoc(box._cgCode, box._cgAssets, box._cgFps, true, { layer: 'both' });
               box.appendChild(frame);
             }
           } else {
@@ -575,24 +575,23 @@
   // then the membership, then the way in for people who already hold a code. Once
   // it IS installed the pitch steps back: nobody sells a membership to an owner.
   function appendLockedButtons(cta, entry) {
-    // Sold only for Sparks: a membership does not open it, so there is nothing to join.
-    if (sparksOnly(entry)) {
-      cta.appendChild(importButton(entry, 'cst-key is-wide', unlockLabel(entry), 'lock'));
-      return;
-    }
-    if (supporterSaved) {
-      cta.appendChild(importButton(entry, 'cst-key is-wide', unlockLabel(entry, true), 'lock'));
-      return;
-    }
+    cta.appendChild(lockedKey(entry, 'cst-key is-wide'));
+    // Sold only for Sparks (a membership does not open it), or opened by a saved code: nothing to join.
+    if (sparksOnly(entry) || supporterSaved) return;
     if (entryInstallState(entry) !== 'none') {
-      cta.appendChild(importButton(entry, 'cst-key is-wide', unlockLabel(entry, true), 'lock'));
       cta.appendChild(becomeSupporterButton('cst-plain'));
       return;
     }
     const trial = !trialUsed && trialCovers(entry);
-    cta.appendChild(trial ? tryTrialButton('cst-key is-wide') : becomeSupporterButton('cst-key is-wide'));
     if (trial) cta.appendChild(becomeSupporterButton('cst-plain'));
     cta.appendChild(importButton(entry, 'cst-plain', unlockLabel(entry, true)));
+  }
+  // The green key of a locked entry, on its page and on the hero: the unlock itself for a
+  // Sparks price, a saved code or an entry already installed; else the free week, then the membership.
+  function lockedKey(entry, cls) {
+    if (sparksOnly(entry)) return importButton(entry, cls, unlockLabel(entry), 'lock');
+    if (supporterSaved || entryInstallState(entry) !== 'none') return importButton(entry, cls, unlockLabel(entry, true), 'lock');
+    return !trialUsed && trialCovers(entry) ? tryTrialButton(cls) : becomeSupporterButton(cls);
   }
 
   // ── Fullscreen screenshot zoom (opened from the detail gallery) ─────────────
@@ -686,7 +685,7 @@
         frame.setAttribute('sandbox', 'allow-scripts');
         frame.setAttribute('referrerpolicy', 'no-referrer');
         const assets = CustomBg.sanitizeBgAssets ? CustomBg.sanitizeBgAssets(env.data.assets) : null;
-        frame.srcdoc = CustomBg.buildSrcdoc(env.data.code, assets, env.data.fps);
+        frame.srcdoc = CustomBg.buildSrcdoc(env.data.code, assets, env.data.fps, true, { layer: 'both' });
         stage.appendChild(frame);
         gal.appendChild(stage);
         return gal;
@@ -891,38 +890,6 @@
     node.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === node) { ev.preventDefault(); openDetail(entry); } });
   }
 
-  // ── The hero: one entry on its own paper ───────────────────────────────────
-
-  // One key: an entry that installs by itself installs from here, any other opens
-  // its page, where the choices fit.
-  function heroKey(entry) {
-    if (!entry.limited && !entry.locked && !entry.supportersOnly) return importButton(entry, 'cst-hero-key', t('gallery_import', 'Install'));
-    const b = el('button', 'cst-hero-key', t('gallery_open_item', 'See it'));
-    b.type = 'button';
-    b.addEventListener('click', () => openDetail(entry));
-    return b;
-  }
-
-  function heroBanner(entry) {
-    const hero = el('div', 'cst-hero');
-    if (readablePair(entry.preview)) {
-      hero.classList.add('is-paper');
-      hero.style.setProperty('--cst-paper', entry.preview.bg);
-      hero.style.setProperty('--cst-ink', entry.preview.text);
-    }
-    const words = el('div', 'cst-hero-words');
-    words.appendChild(el('div', 'cst-hero-kind', kindLabel(entry.kind)));
-    words.appendChild(el('h1', 'cst-name', entry.name));
-    if (entry.description) words.appendChild(el('p', 'cst-hero-line', firstSentence(descPlain(entry.description))));
-    const until = untilLabel(entry); if (until) words.appendChild(until);
-    if (entry.limited && !dropUnavailable(entry)) words.appendChild(limitedMeter(entry));
-    words.appendChild(heroKey(entry));
-    hero.appendChild(words);
-    hero.appendChild(buildMedia(entry));
-    wireCardOpen(hero, entry);
-    return hero;
-  }
-
   // ── The spotlight: what leads the Store ─────────────────────────────────────
   function spotlightPick(limitedList, supportersList, freePool) {
     const featured = sortList(limitedList.concat(supportersList, freePool).filter(isFeatured));
@@ -944,10 +911,6 @@
       || (freePool.length ? sortList(freePool)[0] : (limitedList.length ? sortList(limitedList)[0] : null));
     return { main, side: [] };
   }
-
-  const {
-    spotlightBlock, shelf,
-  } = window.CommunityGalleryShelves({ heroBanner, renderCard, icon, goView });
 
   // "New" = an entry id this device has never had on screen in the Store.
   // Deliberately id-based, NOT addedAt-vs-last-visit: addedAt is a plain date
@@ -1061,13 +1024,20 @@
   // Sold for Sparks with no supporter way in (the hub's "Sparks only").
   const sparksOnly = (entry) => !!entry && !entry.limited && entry.sparks > 0 && entry.supportersOnly !== true;
   const {
-    limitedMeter, detailFacts, priceInto, lockedTierInto,
+    limitedMeter, detailFacts, priceInto, lockedTierInto, heroOffer,
   } = window.CommunityGalleryPrice({ entryInstallState, dropUnavailable, dropSoldOut, sparksOnly, icon, installsText });
+  const {
+    heroBanner,
+  } = window.CommunityGalleryHero({ buildMedia, importButton, lockedKey, openDetail, wireCardOpen, heroOffer });
+
+  const {
+    spotlightBlock, shelf,
+  } = window.CommunityGalleryShelves({ heroBanner, renderCard, icon, goView });
 
   function tryTrialButton(cls) {
-    const b = el('button', cls);
+    const b = el('button', cls + ' has-terms');
     b.type = 'button';
-    b.appendChild(el('span', null, t('trial_try_btn', 'Try 7 days free')));
+    b.append(el('span', null, t('trial_try_btn', 'Try 7 days free')), el('small', 'cst-trial-terms', t('trial_try_terms', 'No card, it ends by itself')));
     b.addEventListener('click', () => { if (window.TrialPass) window.TrialPass.openTry(); });
     return b;
   }
@@ -1596,6 +1566,7 @@
   // view ('__limited', '__supporters', '__installed', '__sparks', '__bit').
   function open(filterKind) {
     close();
+    window.XenonUsageMarks?.mark('start.store');   // a new install's first week (usage-marks)
     // Capture the seen-id set as it was BEFORE this visit — that snapshot is
     // what this render flags as new; render() then persists the full current
     // catalog as seen, so everything clears on the NEXT open (#5).

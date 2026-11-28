@@ -210,6 +210,15 @@ async function fetchVisibleCatalog(force) {
   return out;
 }
 
+// For a decision that must not rest on a stale copy (server/store-drops/): the visible catalog
+// once a refresh under way has landed. A refresh that failed leaves the last good copy.
+async function fetchSettledCatalog() {
+  const out = await fetchVisibleCatalog(false);
+  if (!out?.revalidating || !_catalogPending) return out;
+  await _catalogPending;
+  return fetchVisibleCatalog(false);
+}
+
 // ── Per-entry code files (codes/<id>.txt) — tiny LRU with TTL + revalidation ──
 // A code file is MUTABLE in place: the maintainer republishes codes/<id>.txt to
 // ship a widget/scene update at the SAME URL (the in-app update check keys on the
@@ -267,6 +276,7 @@ module.exports = {
   initCache,
   fetchCatalog,
   fetchVisibleCatalog,
+  fetchSettledCatalog,
   fetchCode,
   fetchText,
   // Test seams (mirrors community-installs.js): inject the upstream fetcher and

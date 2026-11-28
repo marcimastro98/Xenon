@@ -425,6 +425,24 @@ test('a card on the see-through window has no blur to fade out', () => {
   assert.match(rule.slice(0, rule.indexOf('}')), /backdrop-filter: none;/);
 });
 
+test('on Liquid Glass the island and the cards over apps are dark glass: rim and sheen, dense fill, no blur', () => {
+  const css = readFileSync(new URL('../components/ScreenAlerts/ScreenAlerts.css', import.meta.url), 'utf8');
+  const at = css.indexOf(':root[data-style="liquid"][data-screen-alerts] :is(');
+  assert.ok(at > 0);
+  const head = css.slice(at, css.indexOf('{', at));
+  for (const card of ['.xtoast-stack > .xtoast', '.xisland-skin--card', '.xisland-skin--pill', '.bm-card:not(.is-face)', '.wn-look']) {
+    assert.ok(head.includes(card), card);
+  }
+  const body = css.slice(css.indexOf('{', at), css.indexOf('}', at));
+  assert.match(body, /background: var\(--sheet-sheen\), linear-gradient\(var\(--alert-glass-fill\) 0 0\);/);
+  assert.match(body, /box-shadow: var\(--sheet-rim\), var\(--alert-glass-lift\);/);
+  assert.match(body, /\bbackdrop-filter: none;/);
+  const fill = /--alert-glass-fill: rgba\(var\(--panel-rgb\), (0\.\d+)\);/.exec(css);
+  assert.ok(fill && Number(fill[1]) >= 0.9, 'dense enough to read over any app');
+  // The window is cut 10 px around a card: the lift must end inside it.
+  for (const [, y, blur] of css.matchAll(/--alert-glass-lift: 0 (\d+)px (\d+)px/g)) assert.ok(Number(y) + Number(blur) <= 10);
+});
+
 test('a card closing under the shell is out of the cut the page reports', async () => {
   const b = await boot({ dpr: 1 });
   b.load();

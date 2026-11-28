@@ -125,8 +125,8 @@
           "server/disk-space/scan.js": "05966214852cc89c899d4fd2a005336fc1eb3a75d07e7cab2144748e0d06de34",
           "server/disk-space/clean-job.js": "ddb3074a1d8d0c25dd333d17a3582300c3c7f33b4a0d2fe91d6b62b1455e911f",
           "server/disk-space/browse.js": "40f23f3f1c3cdd556217735bb7882537e45e4b2ccfd39d981c552e28186e6c9d",
-          "server/disk-space/overview.js": "c8b7edae3f5e9ebe6a1772fad9713229023088e1a555f79e19414170b2f0c36c",
-          "server/disk-space/status.js": "d21e1ece6ec8a9f848559c79be8f6c9f7e206d8bc113ef6c1d2e171473f79510"
+          "server/disk-space/overview.js": "b2e820a0d90d20f901e244455e3f1e2ca0e034300e5f0cd0dd09cc60e0fa56f5",
+          "server/disk-space/status.js": "0c67842c65fa3242867cafb22bc4f5ac7cceb0f6d77e1925d3dabc6fd4652b8e"
         },
         "reason": "createDiskSpace reads its options into constants and hands getVolumes, getIndexRoots, getDriveDetails, getSettings, onCleanProgress, onDiskUpdate, revealExternal and shellDelete to the make functions of disk-space/, which keep them in closures and first call them from status, overview, browse, reveal, startScan or clean; createLinuxTrash only returns its delete function."
       },

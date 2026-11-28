@@ -580,12 +580,12 @@ function applyWidgetGeometry(grid, el, pref) {
     // its drag/resize bindings — on THIS grid. Skipping that left tiles placed
     // but silently un-draggable after a rebuild.
     if (el.gridstackNode && el.gridstackNode.grid !== grid) delete el.gridstackNode;
-    if (!el.gridstackNode) grid.makeWidget(el);
-    // minH keeps the resize handle from collapsing the tile to a sliver, and the
-    // max() heals a layout already saved with a degenerate height (e.g. h:1) so it
-    // renders usably instead of a 1-row crush; the corrected height persists on the
-    // next serialize.
+    // minH keeps the resize handle from collapsing the tile to a sliver; the max() heals a layout saved
+    // with a degenerate height (e.g. h:1), and the corrected height persists on the next serialize.
     const h = Math.max(Number(pref.h) || 1, MIN_TILE_H);
+    // It joins the grid at its target, not where the page last drew it: over a placed tile, that spot
+    // pushed the tile below the screen for good (float; a new device, starter layout, 28 Nov 2026).
+    if (!el.gridstackNode) { Object.entries({ x: pref.x, y: pref.y, w: pref.w, h }).forEach(([k, v]) => { el.setAttribute('gs-' + k, String(v)); }); grid.makeWidget(el); }
     grid.update(el, { x: pref.x, y: pref.y, w: pref.w, h, minH: MIN_TILE_H });
   } catch (e) { console.error('grid place failed', e); }
   _suppress = false;

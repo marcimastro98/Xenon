@@ -60,6 +60,8 @@
     const reach = a.querySelector('.xai-pack-reach');
     if (reach) reach.remove();
     const list = el('ul', 'sparks-pack-models');
+    // Fast, Smart and Smartest alone read like names of offers: the head says they are Bit's levels.
+    list.appendChild(el('li', 'sparks-pack-models-head', t('sparks_pack_models_head', 'Widgets Bit makes with them, at each of its levels')));
     models().forEach((m) => {
       const row = el('li');
       row.appendChild(el('span', null, modelName(m)));
@@ -67,6 +69,8 @@
       list.appendChild(row);
     });
     a.appendChild(list);
+    // The whole card buys; the verb sits where the eye ends, so nobody has to guess it is a button.
+    a.appendChild(el('span', 'sparks-pack-buy', t('sparks_pack_buy')));
     if (pack === best) {
       a.classList.add('is-best');
       a.insertBefore(el('span', 'sparks-pack-best', t('sparks_shop_best')), a.firstChild);

@@ -40,9 +40,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use gtk::glib::object::{Cast, ObjectType};
-use gtk::glib::translate::ToGlibPtr;
-use gtk::gdk::prelude::MonitorExt;
-use gtk::prelude::{GtkApplicationExt, GtkWindowExt, WidgetExt};
+use gtk::prelude::{GtkWindowExt, WidgetExt};
 
 use super::anchor_x11;
 use super::layer_shell;

@@ -67,7 +67,7 @@
 <link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/fan-control.html">
 <link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/fan-control.html">
 <link rel="alternate" hreflang="x-default" href="https://xenon-app.com/fan-control.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Airflow 免费吗？","acceptedAnswer":{"@type":"Answer","text":"是的。风扇控制是 Xenon 的一部分，Xenon 免费，也不需要账户。"}},{"@type":"Question","name":"笔记本或 Mac 能用吗？","acceptedAnswer":{"@type":"Answer","text":"不能。笔记本和 Mac 自己控制风扇，所以 Xenon 不去碰它们。"}},{"@type":"Question","name":"Xenon 能在没有 iCUE 的情况下控制 iCUE LINK 风扇吗？","acceptedAnswer":{"@type":"Answer","text":"可以。在 Windows 上可用，在 Linux 上为测试版，前提是关闭 iCUE：在风扇页面点使用 LINK 集线器，或在风扇的选项里打开控制 iCUE LINK 集线器。集线器上的风扇和水泵会一起加入，灯光也由 Xenon 自己点亮。关掉后，集线器会立刻回到它自己保存的设置。"}},{"@type":"Question","name":"如果我不喜欢 Xenon 的做法怎么办？","acceptedAnswer":{"@type":"Answer","text":"选择交给电脑，或关闭让 Xenon 控制风扇，风扇就会回到电脑自己的设置。也可以只把某一个风扇留给电脑。"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Airflow 免费吗？","acceptedAnswer":{"@type":"Answer","text":"是的。风扇控制是 Xenon 的一部分，Xenon 免费，也不需要账户。"}},{"@type":"Question","name":"笔记本或 Mac 能用吗？","acceptedAnswer":{"@type":"Answer","text":"不能。笔记本和 Mac 自己控制风扇，所以 Xenon 不去碰它们。"}},{"@type":"Question","name":"Xenon 能在没有 iCUE 的情况下控制 iCUE LINK 风扇吗？","acceptedAnswer":{"@type":"Answer","text":"可以。在 Windows 上可用，在 Linux 上为测试版，前提是关闭 iCUE：在风扇页面点使用 LINK 集线器，或在风扇的选项里打开控制 iCUE LINK 集线器。集线器上的风扇和水泵会一起加入，灯光也由 Xenon 自己点亮。关掉后，集线器会立刻回到它自己保存的设置。"}},{"@type":"Question","name":"如果我不喜欢 Xenon 的做法怎么办？","acceptedAnswer":{"@type":"Answer","text":"选择交给电脑，或关闭让 Xenon 控制风扇，风扇就会回到电脑自己的设置。也可以只把某一个风扇留给电脑。"}},{"@type":"Question","name":"Xenon 使用 WinRing0 吗？","acceptedAnswer":{"@type":"Answer","text":"不使用。在 Windows 上，Xenon 通过 LibreHardwareMonitor 和已签名的驱动 PawnIO 控制主板风扇。WinRing0 是许多风扇软件用过的旧驱动，会被 Microsoft Defender 标记，Xenon 从未附带过它。请看PawnIO 是什么，Xenon 为什么要安装它。"}}]}</script>
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
@@ -115,11 +115,12 @@
         <!-- xenon:crumbs --><nav class="xc" aria-label="面包屑导航"><ol><li><a href="/zh/" data-xl="home">首页</a></li><li><a href="/zh/fan-control.html" aria-current="page" data-xl="f.fans">风扇控制</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/zh/"},{"@type":"ListItem","position":2,"name":"风扇控制","item":"https://xenon-app.com/zh/fan-control.html"}]}</script><!-- /xenon:crumbs -->
         <h1 id="pg-h" data-i18n="fc.h1">不用曲线的风扇控制</h1>
         <p class="lede" data-i18n="fc.lede">Airflow 是 Xenon 中控制电脑风扇的功能。无需画曲线：选一个模式，再在最安静和最凉爽之间选一档，Xenon 会了解你的电脑，在温度允许的范围内让风扇尽量安静。</p>
+        <p class="pg-beta" data-i18n-html="fc.beta"><span class="beta-pill">Beta</span>Airflow 是新功能，目前运行过的电脑还不多。头几天请留意温度；如果风扇表现异常，请在 Xenon 中选择“交给电脑”，并在 Discord 上告诉我们。</p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">下载 Windows 版</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">在浏览器中试用</a>
         </div>
-        <p class="updated" data-i18n="fc.updated">最后更新：2026年11月26日</p>
+        <p class="updated" data-i18n="fc.updated">最后更新：2026年11月28日</p>
       </div>
       <figure class="pg-pic fit"><img src="/images/features/fan-control.webp" width="1080" height="720" fetchpriority="high" decoding="async" alt="Xenon 的风扇页面：Xenon 正在控制风扇，模式有自动、安静、均衡、凉爽和交给电脑，安静还是凉爽分五档，从最安静到最凉爽。" data-i18n-alt="fc.pic.alt"></figure>
     </div>
@@ -175,6 +176,7 @@
     <details><summary data-i18n="fc.faq.laptop.q">笔记本或 Mac 能用吗？</summary><div class="body"><p data-i18n="fc.faq.laptop.a">不能。笔记本和 Mac 自己控制风扇，所以 Xenon 不去碰它们。</p></div></details>
     <details><summary data-i18n="fc.faq.icue.q">Xenon 能在没有 iCUE 的情况下控制 iCUE LINK 风扇吗？</summary><div class="body"><p data-i18n="fc.faq.icue.a">可以。在 Windows 上可用，在 Linux 上为测试版，前提是关闭 iCUE：在风扇页面点使用 LINK 集线器，或在风扇的选项里打开控制 iCUE LINK 集线器。集线器上的风扇和水泵会一起加入，灯光也由 Xenon 自己点亮。关掉后，集线器会立刻回到它自己保存的设置。</p></div></details>
     <details><summary data-i18n="fc.faq.wrong.q">如果我不喜欢 Xenon 的做法怎么办？</summary><div class="body"><p data-i18n="fc.faq.wrong.a">选择交给电脑，或关闭让 Xenon 控制风扇，风扇就会回到电脑自己的设置。也可以只把某一个风扇留给电脑。</p></div></details>
+    <details><summary data-i18n="fc.faq.ring.q">Xenon 使用 WinRing0 吗？</summary><div class="body"><p data-i18n-html="fc.faq.ring.a">不使用。在 Windows 上，Xenon 通过 LibreHardwareMonitor 和已签名的驱动 PawnIO 控制主板风扇。WinRing0 是许多风扇软件用过的旧驱动，会被 Microsoft Defender 标记，Xenon 从未附带过它。请看<a href="/zh/pawnio.html">PawnIO 是什么，Xenon 为什么要安装它</a>。</p></div></details>
 
     <div class="card accent">
       <h3 data-i18n="fc.cta.h">下载 Xenon</h3>

@@ -442,3 +442,12 @@ test('the page rows a tablet divides its screen by', () => {
   assert.equal(pv.pageRows([tile(0, 8), tile(8, 12)]), 20);
   assert.equal(pv.pageRows([]), 8);
 });
+
+// 28 Nov 2026: the Gaming Deck (three rows) got the 180px every tile gets on a phone, and its
+// keys shrank to circles with one letter of their label. Its floor follows its rows.
+test('on a phone the Deck tile is as tall as its rows of keys need', () => {
+  const css = fs.readFileSync(path.join(HERE, '..', 'components', 'PhoneView', 'PhoneView.css'), 'utf8');
+  assert.match(css, /\.is-stacked \.dashboard\.grid-stack > \.grid-stack-item:has\(> \.grid-stack-item-content > \.deck-panel\) \{ --ph-min: calc\(var\(--deck-rows, 2\) \** 86px \+ 56px\); \}/);
+  const deck = fs.readFileSync(path.join(HERE, '..', 'js', 'deck', 'deck.js'), 'utf8');
+  assert.match(deck, /\[root, tile\.closest\('\.grid-stack-item'\)\]\.forEach\(\(n\) => \{ n\?\.style\.setProperty\('--deck-rows'/, "the rows reach the tile's item, where the floor is read");
+});

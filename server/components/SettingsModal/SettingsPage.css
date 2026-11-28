@@ -158,6 +158,20 @@ body[data-panel="sheet"] #settings-overlay > .settings-panel { background: var(-
   overflow-y: auto;
   scrollbar-width: thin;
 }
+/* More rows past the rail's edge (js/menu/xenon-pages.js fadeEdges): the edge fades, so a list cut
+   clean at a row does not read as the whole list on the Edge or a laptop. */
+#settings-overlay .settings-nav-scroll[data-more="below"] {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+}
+#settings-overlay .settings-nav-scroll[data-more="above"] {
+  -webkit-mask-image: linear-gradient(transparent, #000 28px);
+  mask-image: linear-gradient(transparent, #000 28px);
+}
+#settings-overlay .settings-nav-scroll[data-more="both"] {
+  -webkit-mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 44px), transparent);
+}
 #settings-overlay .settings-nav-btn,
 #settings-overlay .settings-nav-credits {
   flex: none;

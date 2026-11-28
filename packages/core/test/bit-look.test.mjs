@@ -49,15 +49,17 @@ test('markings stay on the body, and off the face unless cream', () => {
   }
 });
 
-test('the egg hides the whole Bit, tip included, until it hatches', () => {
-  const egg = new Set(['eggTop', 'eggBottom'].flatMap((n) => looks.unitCells(bit.parts[n].cells)).map(String));
+test('its little computer hides the whole Bit, tip included, until it is born', () => {
+  const egg = new Set(['pcCase', 'pcBase'].flatMap((n) => looks.unitCells(bit.parts[n].cells)).map(String));
   const tips = G.TIPS.flatMap((t) => looks.unitCells([...t.stem, ...t.light]));
   for (const cell of [...looks.unitCells(data.BODY), ...tips]) assert.ok(egg.has(String(cell)), `${cell} shows`);
   const hatch = bit.clip('hatch');
   assert.equal(hatch.kind, 'react');
   const first = bit.renderFrame(hatch, 0, { look: lookFor(SEED) });
-  assert.equal(first.layers.at(-1).transform, null, 'the egg is drawn in front');
-  assert.ok(!hatch.frames.at(-1).ex, 'Bit ends out of the shell');
+  assert.equal(first.layers.at(-1).transform, null, 'the computer is drawn in front');
+  assert.ok(!hatch.frames.at(-1).ex, 'Bit ends out of the computer');
+  const off = bit.clip('egg').frames.every((f) => f.ex.some((e) => e[0] === 'pcCase') && !f.ex.some((e) => e[0] === 'pcLed'));
+  assert.ok(off, 'before it is born the computer is always there, switched off');
 });
 
 test('worn items take the Bit\'s colours and keep the eyes on top', () => {

@@ -1130,7 +1130,8 @@ total is right even if the widget was closed for hours.
 `streams: ["airflow"]` gives how the PC's fans are with Airflow, the fan control
 in the Xenon menu, Fans: whether Xenon drives them, in which mode, why, and
 every fan with its speed. It is the data for a fan tile, a "why is it loud?"
-badge or a pump card.
+badge or a pump card. Airflow is in beta in Xenon (new, run on few PCs so far): a widget
+that changes the mode may say so too.
 
 ```js
 {
@@ -1255,7 +1256,7 @@ bit.set(m.data, { light: theme.appearance === 'light' });
   Bit its own way can read it to put Bit at work in its scene. `null` where the page does not know it (a desktop
   layer). On the pump's screen `signal`, `doing` and `played` (moves asked from
   the chat, a Deck key or a phone) come too, read from the same live data.
-- **`everywhere: false`**: the person keeps their own Bit in its corner and chose
+- **`everywhere: false`**: the person keeps their own Bit in its own places (by the clock, on the desktop) and chose
   the classic Bit for the rest of the app. A widget where Bit is the subject ("my
   Bit") still draws theirs; one where Bit is a character in a scene (a pump
   style, a game) draws the classic Bit, as the app does:

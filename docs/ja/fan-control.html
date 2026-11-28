@@ -67,7 +67,7 @@
 <link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/fan-control.html">
 <link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/fan-control.html">
 <link rel="alternate" hreflang="x-default" href="https://xenon-app.com/fan-control.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Airflow は無料ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。ファン制御は Xenon の機能の一つで、Xenon は無料、アカウントも不要です。"}},{"@type":"Question","name":"ノート PC や Mac で使えますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。ノート PC と Mac は本体がファンを制御するので、Xenon は手を出しません。"}},{"@type":"Question","name":"Xenon は iCUE なしで iCUE LINK のファンを動かせますか？","acceptedAnswer":{"@type":"Answer","text":"はい。Windows と、ベータとして Linux で、iCUE を閉じた状態なら使えます。ファン画面の「LINK ハブを使う」をタップするか、ファン、オプションの「iCUE LINK ハブも制御」をオンにします。ハブのファンとポンプが加わり、ライトも Xenon が点灯します。オフにすると、ハブはすぐに自分の保存済み設定に戻ります。"}},{"@type":"Question","name":"Xenon の動きが気に入らなかったら？","acceptedAnswer":{"@type":"Answer","text":"「PC に任せる」を選ぶか、「Xenon にファンを任せる」をオフにすれば、ファンは PC 自身の設定に戻ります。1 つのファンだけを PC に任せることもできます。"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Airflow は無料ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。ファン制御は Xenon の機能の一つで、Xenon は無料、アカウントも不要です。"}},{"@type":"Question","name":"ノート PC や Mac で使えますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。ノート PC と Mac は本体がファンを制御するので、Xenon は手を出しません。"}},{"@type":"Question","name":"Xenon は iCUE なしで iCUE LINK のファンを動かせますか？","acceptedAnswer":{"@type":"Answer","text":"はい。Windows と、ベータとして Linux で、iCUE を閉じた状態なら使えます。ファン画面の「LINK ハブを使う」をタップするか、ファン、オプションの「iCUE LINK ハブも制御」をオンにします。ハブのファンとポンプが加わり、ライトも Xenon が点灯します。オフにすると、ハブはすぐに自分の保存済み設定に戻ります。"}},{"@type":"Question","name":"Xenon の動きが気に入らなかったら？","acceptedAnswer":{"@type":"Answer","text":"「PC に任せる」を選ぶか、「Xenon にファンを任せる」をオフにすれば、ファンは PC 自身の設定に戻ります。1 つのファンだけを PC に任せることもできます。"}},{"@type":"Question","name":"Xenon は WinRing0 を使いますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。Windows では、マザーボードのファンに LibreHardwareMonitor と署名付きドライバーの PawnIO を通してアクセスします。多くのファン制御ソフトが使ってきた古いドライバー WinRing0 は Microsoft Defender に検出されるもので、Xenon が同梱したことは一度もありません。PawnIO とは何か、Xenon がなぜインストールするのかをご覧ください。"}}]}</script>
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
@@ -115,11 +115,12 @@
         <!-- xenon:crumbs --><nav class="xc" aria-label="パンくずリスト"><ol><li><a href="/ja/" data-xl="home">ホーム</a></li><li><a href="/ja/fan-control.html" aria-current="page" data-xl="f.fans">ファン制御</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/ja/"},{"@type":"ListItem","position":2,"name":"ファン制御","item":"https://xenon-app.com/ja/fan-control.html"}]}</script><!-- /xenon:crumbs -->
         <h1 id="pg-h" data-i18n="fc.h1">カーブのいらないファン制御</h1>
         <p class="lede" data-i18n="fc.lede">Airflow は、PC のファンを動かす Xenon の機能です。カーブを描く必要はありません。モードを選び、最も静かから最も冷却までの段階を 1 つ選ぶだけで、Xenon が PC を学び、温度が許す限りファンを静かに保ちます。</p>
+        <p class="pg-beta" data-i18n-html="fc.beta"><span class="beta-pill">ベータ</span>Airflow は新しい機能で、これまで動かした PC はまだ多くありません。最初の数日は温度に気を配り、ファンの様子がおかしいときは Xenon で「PC に任せる」を選んで Discord で教えてください。</p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Windows版をダウンロード</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">ブラウザで試す</a>
         </div>
-        <p class="updated" data-i18n="fc.updated">最終更新：2026年11月26日</p>
+        <p class="updated" data-i18n="fc.updated">最終更新：2026年11月28日</p>
       </div>
       <figure class="pg-pic fit"><img src="/images/features/fan-control.webp" width="1080" height="720" fetchpriority="high" decoding="async" alt="Xenon のファン画面。Xenon がファンを制御中で、モードは自動、静音、バランス、冷却、PC に任せる。静かさか冷却かは、最も静かから最も冷却までの 5 段階。" data-i18n-alt="fc.pic.alt"></figure>
     </div>
@@ -175,6 +176,7 @@
     <details><summary data-i18n="fc.faq.laptop.q">ノート PC や Mac で使えますか？</summary><div class="body"><p data-i18n="fc.faq.laptop.a">いいえ。ノート PC と Mac は本体がファンを制御するので、Xenon は手を出しません。</p></div></details>
     <details><summary data-i18n="fc.faq.icue.q">Xenon は iCUE なしで iCUE LINK のファンを動かせますか？</summary><div class="body"><p data-i18n="fc.faq.icue.a">はい。Windows と、ベータとして Linux で、iCUE を閉じた状態なら使えます。ファン画面の「LINK ハブを使う」をタップするか、ファン、オプションの「iCUE LINK ハブも制御」をオンにします。ハブのファンとポンプが加わり、ライトも Xenon が点灯します。オフにすると、ハブはすぐに自分の保存済み設定に戻ります。</p></div></details>
     <details><summary data-i18n="fc.faq.wrong.q">Xenon の動きが気に入らなかったら？</summary><div class="body"><p data-i18n="fc.faq.wrong.a">「PC に任せる」を選ぶか、「Xenon にファンを任せる」をオフにすれば、ファンは PC 自身の設定に戻ります。1 つのファンだけを PC に任せることもできます。</p></div></details>
+    <details><summary data-i18n="fc.faq.ring.q">Xenon は WinRing0 を使いますか？</summary><div class="body"><p data-i18n-html="fc.faq.ring.a">いいえ。Windows では、マザーボードのファンに LibreHardwareMonitor と署名付きドライバーの PawnIO を通してアクセスします。多くのファン制御ソフトが使ってきた古いドライバー WinRing0 は Microsoft Defender に検出されるもので、Xenon が同梱したことは一度もありません。<a href="/ja/pawnio.html">PawnIO とは何か、Xenon がなぜインストールするのか</a>をご覧ください。</p></div></details>
 
     <div class="card accent">
       <h3 data-i18n="fc.cta.h">Xenon をダウンロード</h3>

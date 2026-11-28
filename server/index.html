@@ -272,6 +272,7 @@
 <link rel="stylesheet" href="components/Topbar/TopbarLook.css">
 <link rel="stylesheet" href="styles/backgroundfx.css">
 <link rel="stylesheet" href="styles/backgroundfx-pause.css">
+<link rel="stylesheet" href="styles/backgroundfx-front.css">
 <!-- One tile's own buttons and fields (style.controls); after the skins so it wins -->
 <link rel="stylesheet" href="styles/tile-controls.css">
 <!-- Breakpoints / embed modes (must load last to override) -->
@@ -332,9 +333,8 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
         <span data-i18n="ui_ambient">Ambient</span>
       </button>
-      <button class="topbtn topbtn-xenon" type="button" onclick="startVoiceSession()" data-i18n-title="ai_voice_session" title="Bit">
+      <button class="topbtn topbtn-xenon" type="button" onclick="startVoiceSession()" data-i18n-title="ai_voice_session" data-i18n-aria-label="ai_voice_session" title="Start voice chat" aria-label="Start voice chat">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0h2v4h4v2h2v12h-2v4h-4v-2h-4v2h-4v-4h-2v-12h2v-2h6z M8 8v4h2v-4z M14 8v4h2v-4z M10 14v2h4v-2z"/></svg>
-        <span>Bit</span>
       </button>
       <!-- Spotlight: discoverable path beside the pull-down gesture; the
            quickbar is adopted whole by the Minimal left rail, so this button
@@ -597,7 +597,7 @@
           </div>
           <div class="tasks-scroll">
             <ul class="tasks-list" id="tasks-list" data-taskf="list"></ul>
-            <p class="tasks-empty" id="tasks-empty" data-taskf="empty" data-i18n="tasks_empty">Nessun task. Aggiungine uno!</p>
+            <p class="tasks-empty" id="tasks-empty" data-taskf="empty"></p>
             <div class="tasks-completed-section" id="tasks-completed-section" data-taskf="completed-section" hidden>
               <div class="tasks-completed-divider" data-i18n="tasks_completed_section">Completati</div>
               <ul class="tasks-list" id="tasks-completed-list" data-taskf="completed-list"></ul>
@@ -998,7 +998,7 @@
             <div class="stat-track"><div class="stat-fill net-fps" id="net-fps-fill" data-sf="net-fps-fill"></div></div>
           </div>
           <div class="stat-box net-box" data-system-card="latency" data-system-card-group="net" data-system-card-size="normal" data-system-card-order="2">
-            <div class="stat-head"><span data-i18n="net_latency">LATENZA</span><span class="stat-head-value" id="net-latency-tag">jitter</span></div>
+            <div class="stat-head"><span data-i18n="net_latency">LATENZA</span><span class="stat-head-value" id="net-latency-tag" data-i18n="net_latency_tag">jitter</span></div>
             <div class="stat-row">
               <div class="stat-value" id="net-latency-value" data-sf="net-latency-value">--</div>
               <div class="stat-unit">ms</div>
@@ -1594,8 +1594,8 @@
         <label class="settings-toggle-row">
           <input class="settings-check" id="settings-monthly-drops" type="checkbox" onchange="updateMonthlyDrops(this.checked)">
           <span class="settings-label-line">
-            <span data-i18n="settings_monthly_drops">Drop del mese</span>
-            <span class="settings-hint" data-i18n="settings_monthly_drops_hint">All'avvio, le novità per sostenitori degli ultimi 30 giorni che non hai</span>
+            <span data-i18n="settings_monthly_drops">Store news</span>
+            <span class="settings-hint" data-i18n="settings_monthly_drops_hint">Bit tells you about new paid creations in the Store that you don't have. Off: no card, no full screen, no dot</span>
           </span>
         </label>
         <label class="settings-toggle-row">
@@ -2000,19 +2000,9 @@
           <input class="settings-check" id="settings-vpet-enabled" type="checkbox" onchange="updateVitalsPetSetting('enabled', this.checked)">
           <span class="settings-label-line">
             <span data-i18n="settings_vpet_enabled">Attiva Bit</span>
-            <span class="settings-hint" data-i18n="settings_vpet_enabled_hint">Vive in un angolo della dashboard, commenta i vitali a zero con frasi sempre diverse e non molla finché non rimedi</span>
+            <span class="settings-hint" data-i18n="settings_vpet_enabled_hint">Sta vicino all'orologio, commenta i vitali a zero con frasi sempre diverse e non molla finché non rimedi</span>
           </span>
         </label>
-        <div class="settings-vitals-row" id="settings-vpet-position-row">
-          <label class="settings-toggle-row">
-            <span data-i18n="settings_vpet_position">Dove vive Bit</span>
-          </label>
-          <select class="settings-select" id="settings-vpet-position" data-custom-select data-cs-fixed onchange="updateVitalsPetSetting('position', this.value)">
-            <option value="floating" selected data-i18n="settings_vpet_position_floating">Angolo dashboard</option>
-            <option value="topbar" data-i18n="settings_vpet_position_topbar">Barra superiore</option>
-            <option value="both" data-i18n="settings_vpet_position_both">Entrambi</option>
-          </select>
-        </div>
         <div class="settings-vitals-row" id="settings-vpet-tone-row">
           <label class="settings-toggle-row">
             <span data-i18n="settings_vpet_tone">Tono degli insulti</span>
@@ -2578,12 +2568,10 @@
               </label>
             </div>
         </details>
-        <!-- Code-defined animated background: user JS runs inside a sandboxed iframe
-             (js/custom-bg.js) — no network, no access to the dashboard/files/settings. -->
+        <!-- Code background: user JS in a sandboxed iframe (js/custom-bg.js), no network, no dashboard access. -->
         <details class="settings-expander settings-fx-group settings-bgcode-group" id="settings-bgcode-group">
           <summary><span class="settings-label-line"><span data-i18n="settings_bg_code">Sfondo animato (codice)</span><span class="settings-hint" data-i18n="settings_bg_code_hint">Crea il tuo sfondo animato in JavaScript: gira in una sandbox isolata</span><span class="settings-hint settings-superseded-note" id="settings-bgcode-media-off" hidden data-i18n="settings_bg_static_media_off">Nascosto: è attivo uno sfondo personalizzato, rimuovilo per vederlo</span></span></summary>
-          <!-- Imported background = someone else's work: the source code is locked
-                 and never shown or editable. Pick a template below to make your own. -->
+          <!-- Imported background = someone else's work: its code stays locked and hidden. -->
           <p class="settings-note settings-bgcode-locked full" id="settings-bgcode-locked" hidden data-i18n="settings_bg_code_locked">Sfondo importato: il codice è protetto e non è visibile né modificabile. Scegli un modello qui sotto per crearne uno tuo.</p>
           <div class="settings-grid">
               <label class="settings-toggle-row full">
@@ -2595,8 +2583,7 @@
                 <span class="settings-label-line"><span data-i18n="settings_bg_code_name">Nome</span></span>
                 <input class="settings-text-input" id="settings-bgcode-name" type="text" maxlength="60" placeholder="Il mio sfondo" spellcheck="false" autocomplete="off" oninput="updateBgCustom('name',this.value)">
               </label>
-              <!-- Frame-rate cap: works on imported backgrounds too (the code stays
-                   locked, but how much CPU/GPU it may spend is the user's call). -->
+              <!-- Frame-rate cap: imported backgrounds too (how much they may spend is the user's call). -->
               <label class="settings-row full" id="settings-bgcode-fps-row">
                 <span class="settings-label-line"><span data-i18n="settings_bg_fps">Fotogrammi al secondo</span><span class="settings-hint" data-i18n="settings_bg_fps_hint">30 è l'ideale: fluido e leggero. Abbassalo per scene quasi statiche; 60 solo per movimenti molto rapidi.</span></span>
                 <!-- Raw value on purpose: an emptied field ('') must reach sanitizeBgFps
@@ -2604,8 +2591,8 @@
                      min/max are synced from CustomBg.FPS_MIN/FPS_MAX in syncBgFxControls. -->
                 <input type="number" id="settings-bgcode-fps" step="1" inputmode="numeric" onchange="updateBgCustom('fps', this.value)">
               </label>
-              <!-- The heavy-background guard (js/look/bg-guard.js): a device choice, not
-                   part of the background, so it never travels in a share code. -->
+              <!-- The heavy-background guard (js/look/bg-guard.js): a device choice, never in a share code.
+                   The front layer's rows go under it (js/settings/bg-front-settings.js). -->
               <label class="settings-toggle-row full" data-search-kw="settings_bg_guard_kw">
                 <input class="settings-check" id="settings-bgguard-enabled" type="checkbox" onchange="updateBgGuard(this.checked)">
                 <span class="settings-label-line">
@@ -2693,7 +2680,7 @@
           </div>
           <div class="settings-row full" id="settings-slideshow-folderblock" hidden>
             <span class="settings-label-line"><span data-i18n="settings_slideshow_folder">Cartella</span></span>
-            <input class="settings-text-input" type="text" id="settings-slideshow-folder" spellcheck="false" placeholder="C:\Users\nome\Pictures\GIF" onchange="updateSlideshowFolder(this.value)">
+            <input class="settings-text-input" type="text" id="settings-slideshow-folder" spellcheck="false" data-i18n-placeholder="settings_slideshow_folder_ph" placeholder="Incolla qui il percorso di una cartella" onchange="updateSlideshowFolder(this.value)">
             <span class="settings-hint" id="settings-slideshow-folder-status"></span>
             <span class="settings-hint" data-i18n="settings_slideshow_folder_hint">Incolla il percorso della cartella. Xenon mostra le immagini che ci sono dentro senza copiarle, quindi non c'è un limite al numero, e quello che aggiungi nella cartella compare da solo. Le sottocartelle non vengono lette.</span>
           </div>
@@ -3814,7 +3801,7 @@
             <span data-i18n="settings_disk_devfolders">Cartelle dei progetti</span>
             <span class="settings-hint" data-i18n="settings_disk_devfolders_hint">Una per riga; solo qui dentro node_modules e le altre cartelle di build diventano pulibili</span>
           </span>
-          <textarea class="settings-text-input settings-textarea" id="settings-disk-devfolders" rows="3" spellcheck="false" placeholder="C:\Users\tu\Progetti" onchange="updateDiskSettings({ devFolders: this.value.split('\n') })"></textarea>
+          <textarea class="settings-text-input settings-textarea" id="settings-disk-devfolders" rows="3" spellcheck="false" data-i18n-placeholder="settings_disk_devfolders_ph" placeholder="Una cartella di progetti per riga" onchange="updateDiskSettings({ devFolders: this.value.split('\n') })"></textarea>
         </label>
         <label class="settings-row full">
           <span class="settings-label-line">
@@ -4927,6 +4914,7 @@
 <script src="js/bit-message-card/bit-message-card.js"></script>
 <script src="js/store-catalog/rating-card.js"></script>
 <script src="js/ai/bit-messages.js"></script>
+<script src="js/usage-marks/usage-marks.js"></script>
 <script src="js/state.js"></script>
 <script src="js/topbar/status.js"></script>
 <script src="layer-i18n.js"></script>
@@ -4988,6 +4976,7 @@
 <script src="js/store-supporters/support-appeal.js"></script>
 <script src="js/look/bg-guard.js"></script>
 <script src="js/custom-bg.js"></script>
+<script src="js/look/bg-front.js"></script>
 <script src="js/windows-tiles/slideshow-widget.js"></script>
 <script src="js/look/theme-palette.js"></script>
 <script src="js/look/theme-tokens.js"></script>
@@ -5075,6 +5064,7 @@
 <script src="js/settings/ai-voice.js"></script>
 <script src="js/settings/calendar-feeds.js"></script>
 <script src="js/settings/settings.js"></script>
+<script src="js/settings/bg-front-settings.js"></script>
 <script src="js/settings/perf-hud-rtss.js"></script>
 <script src="js/store-supporters/xenon-credits.js"></script>
 <script src="js/store-supporters/sparks-mail.js"></script>
@@ -5434,7 +5424,6 @@
 <script src="js/bit-companion/tile.js"></script>
 <script src="js/bit-companion/moments.js"></script>
 <script src="js/bit-companion/warp.js"></script>
-<script src="js/bit-companion/stroll.js"></script>
 <script src="js/ticker/ticker.js"></script>
 <script src="js/widget-sdk/sdk-perf.js"></script>
 <script src="js/widget-sdk/sdk-diagnostics.js"></script>
@@ -5533,6 +5522,7 @@
 <script src="js/community-gallery/order.js"></script>
 <script src="js/community-gallery/ratings.js"></script>
 <script src="js/community-gallery/store-dot.js"></script>
+<script src="js/community-gallery/hero.js"></script>
 <script src="js/community-gallery/community-gallery.js"></script>
 <script src="js/store-catalog/catalog-drop.js"></script>
 <script src="js/store-catalog/store-update-mail.js"></script>
@@ -5551,6 +5541,8 @@
 <script src="js/whats-new/pieces.js"></script>
 <script src="js/whats-new/whats-new.js"></script>
 <script src="js/look/look-trial.js"></script>
+<script src="js/starter-presets/starter-page.js"></script>
+<script src="js/starter-presets/settings-row.js"></script>
 <script src="js/updates/release-notes-card.js"></script>
 <script src="js/update/versions.js"></script>
 <script src="js/update/failure-words.js"></script>
@@ -5584,12 +5576,10 @@
 <script src="js/windows-tiles/tile-play.js"></script>
 <script src="js/main.js"></script>
 <script src="js/grid/data-stream.js"></script>
-<!-- Installable app: registers the service worker where that means something (secure
-     context, not the native shell, not in an iframe). Last, and late: nothing waits for it. -->
+<!-- Installable app: registers the service worker where it means something (secure context, no shell, no iframe). Last, and late. -->
 <script src="js/paired/pwa.js"></script>
 
-<!-- EXPERIMENTAL: Xeneon Edge fractional-DPR zoom compensation, explained in the file. If it
-     shifts or clips the bar layout, delete this tag to revert. -->
+<!-- EXPERIMENTAL: Xeneon Edge fractional-DPR zoom compensation, explained in the file. Delete this tag if it shifts or clips the bar. -->
 <script src="js/grid/page-zoom.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "it": {
-    "meta.title": "Pannello sensori PC per un secondo schermo: CPU, GPU, FPS",
-    "meta.desc": "Pannello sensori gratuito per un secondo schermo o uno Xeneon Edge: temperatura e carico di CPU e GPU, RAM, ventole, watt, ping, FPS in gioco e storico.",
+    "meta.title": "Pannello sensori PC gratis: temperature su un altro schermo",
+    "meta.desc": "Pannello sensori gratis per un secondo monitor, uno schermo nel case o uno Xeneon Edge: temperatura e carico di CPU e GPU, RAM, ventole, FPS. Senza AIDA64.",
     "ld.q1": "Mi serve AIDA64 o HWiNFO?",
     "ld.a1": "No. Xenon legge i sensori da solo: LibreHardwareMonitor, nvidia-smi e PresentMon su Windows, i sensori del kernel su Linux e Xenon Helper su macOS.",
     "ld.q2": "Perché manca la temperatura della CPU?",
@@ -14,7 +14,7 @@
     "ld.a5": "Sì, su entrambi in beta. Temperatura di CPU e GPU e carico della GPU funzionano su tutti e due. La velocità delle ventole, e gli FPS in gioco tramite MangoHud, funzionano su Linux ma non su macOS. I watt di CPU e GPU si leggono solo su Windows.",
     "sens.h1": "Pannello sensori del PC per un secondo schermo",
     "sens.lede": "Xenon mette i widget del tuo PC su ogni schermo, gratis. Il suo riquadro Sistema mostra le letture di CPU, GPU, RAM, disco e rete con grafici in tempo reale, più il vero frame rate dentro i giochi. Questa pagina elenca cosa mostra ogni scheda, da dove arrivano le letture su Windows, Linux e macOS, e cosa richiede un'installazione in più.",
-    "sens.updated": "Ultimo aggiornamento: 27 settembre 2026",
+    "sens.updated": "Ultimo aggiornamento: 28 novembre 2026",
     "sens.jump.system": "Il riquadro Sistema",
     "sens.jump.windows": "Temperature su Windows",
     "sens.jump.linuxmac": "Linux e macOS",
@@ -130,6 +130,19 @@
     "sens.faq.os.a": "Sì, su entrambi in beta. Temperatura di CPU e GPU e carico della GPU funzionano su tutti e due. La velocità delle ventole, e gli FPS in gioco tramite MangoHud, funzionano su Linux ma non su macOS. I watt di CPU e GPU si leggono solo su Windows.",
     "sens.cta.h": "Scarica Xenon",
     "sens.cta.p": "Gratis, senza account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Scarica Xenon per Windows</a>, oppure scegli il tuo sistema nella <a href=\"/download.html\">pagina dei download</a>. Per dare prima un'occhiata, <a href=\"/demo/\">prova la demo nel browser</a>.",
-    "sens.pic.alt": "Il riquadro Sistema: grafici in tempo reale di CPU, GPU, RAM, disco, ping, latenza e rete"
+    "sens.pic.alt": "Il riquadro Sistema: grafici in tempo reale di CPU, GPU, RAM, disco, ping, latenza e rete",
+    "sens.jump.small": "Schermi piccoli",
+    "sens.h.small": "Schermi piccoli e schermi nel case",
+    "sens.small.p1": "Uno schermo piccolo e largo, come un pannello da 8,8 pollici a 1920×480 nel case o sulla scrivania, funziona quando il PC lo vede come un monitor via HDMI o USB-C. Sceglilo al primo avvio, o più tardi in <strong>Xenon → Schermi</strong>, e la dashboard lo riempie.",
+    "sens.small.p2": "A 1920×480 il riquadro Sistema tiene in vista tutte e otto le sue schede. A 1280×400 funziona ancora, ma i grafici diventano bassi.",
+    "sens.small.p3": "Uno schermo da case senza ingresso video, che funziona solo con l'app USB del produttore, non compare come monitor, quindi Xenon non può usarlo.",
+    "sens.faq.alt.q": "È un'alternativa gratuita al SensorPanel di AIDA64?",
+    "sens.faq.alt.a": "Sì, fa lo stesso lavoro gratis: le letture del PC in tempo reale su un secondo schermo. Parti dal riquadro Sistema e dagli altri widget invece di disegnare un pannello da zero, e puoi crearne uno tuo con l'<a href=\"/create/\">SDK dei widget</a>, in beta. Xenon non apre i file dei pannelli di AIDA64.",
+    "sens.faq.small.q": "Funziona su un piccolo schermo da case a 1920×480?",
+    "sens.faq.small.a": "Sì, se il PC vede lo schermo come un monitor via HDMI o USB-C. A 1920×480 il riquadro Sistema tiene in vista tutte e otto le sue schede. Uno schermo che funziona solo con l'app USB del produttore non è un monitor, quindi Xenon non può usarlo.",
+    "ld.q6": "È un'alternativa gratuita al SensorPanel di AIDA64?",
+    "ld.a6": "Sì, fa lo stesso lavoro gratis: le letture del PC in tempo reale su un secondo schermo. Parti dal riquadro Sistema e dagli altri widget invece di disegnare un pannello da zero, e puoi crearne uno tuo con l'SDK dei widget, in beta. Xenon non apre i file dei pannelli di AIDA64.",
+    "ld.q7": "Funziona su un piccolo schermo da case a 1920×480?",
+    "ld.a7": "Sì, se il PC vede lo schermo come un monitor via HDMI o USB-C. A 1920×480 il riquadro Sistema tiene in vista tutte e otto le sue schede. Uno schermo che funziona solo con l'app USB del produttore non è un monitor, quindi Xenon non può usarlo."
   }
 }

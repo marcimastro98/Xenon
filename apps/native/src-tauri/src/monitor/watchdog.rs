@@ -9,11 +9,11 @@ use super::{
     is_edge_panel, is_remote_session, kiosk_has_foreground, kiosk_off_screen, minimized,
     move_back_quietly, place_fullscreen_on, place_on_edge, place_windowed_on, raise_quietly,
     repin_action, window_is_on, pick::chosen_monitor, placement::push_display_state,
-    screens::{current_of, placement_cache}, target::place_now,
+    screens::placement_cache, target::place_now,
     watch_notes::{lost_a_screen, note_repin, note_window_state, topology_signature},
 };
 #[cfg(windows)]
-use super::clear_stuck_topmost;
+use super::{clear_stuck_topmost, screens::current_of};
 
 /// Start the background watchdog. Re-pins the window to the Edge whenever it is
 /// present but the window has drifted off it (display reorder, replug, resume) or
@@ -53,7 +53,7 @@ pub fn start_watchdog(app: AppHandle) {
             repin_attempts = 0;
         }
         last_tick = now;
-        if settle_until.map_or(false, |t| now < t) {
+        if settle_until.is_some_and(|t| now < t) {
             repin_attempts = 0;
         }
         let since_last = last_attempt.and_then(|t| now.duration_since(t).ok());

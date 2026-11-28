@@ -12,7 +12,8 @@
     "ld.a4": "「PC に任せる」を選ぶか、「Xenon にファンを任せる」をオフにすれば、ファンは PC 自身の設定に戻ります。1 つのファンだけを PC に任せることもできます。",
     "fc.h1": "カーブのいらないファン制御",
     "fc.lede": "Airflow は、PC のファンを動かす Xenon の機能です。カーブを描く必要はありません。モードを選び、最も静かから最も冷却までの段階を 1 つ選ぶだけで、Xenon が PC を学び、温度が許す限りファンを静かに保ちます。",
-    "fc.updated": "最終更新：2026年11月26日",
+    "fc.beta": "<span class=\"beta-pill\">ベータ</span>Airflow は新しい機能で、これまで動かした PC はまだ多くありません。最初の数日は温度に気を配り、ファンの様子がおかしいときは Xenon で「PC に任せる」を選んで Discord で教えてください。",
+    "fc.updated": "最終更新：2026年11月28日",
     "fc.pic.alt": "Xenon のファン画面。Xenon がファンを制御中で、モードは自動、静音、バランス、冷却、PC に任せる。静かさか冷却かは、最も静かから最も冷却までの 5 段階。",
     "fc.jump.how": "仕組み",
     "fc.jump.modes": "モード",
@@ -60,6 +61,10 @@
     "fc.faq.wrong.q": "Xenon の動きが気に入らなかったら？",
     "fc.faq.wrong.a": "「PC に任せる」を選ぶか、「Xenon にファンを任せる」をオフにすれば、ファンは PC 自身の設定に戻ります。1 つのファンだけを PC に任せることもできます。",
     "fc.cta.h": "Xenon をダウンロード",
-    "fc.cta.p": "無料、アカウント不要。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows 版 Xenon をダウンロード</a>するか、<a href=\"/download.html\">ダウンロードページ</a>でお使いのシステムを選んでください。ファンと温度をサブ画面で見るなら、<a href=\"/sensor-panel.html\">PC のセンサーパネル</a>をお読みください。"
+    "fc.cta.p": "無料、アカウント不要。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows 版 Xenon をダウンロード</a>するか、<a href=\"/download.html\">ダウンロードページ</a>でお使いのシステムを選んでください。ファンと温度をサブ画面で見るなら、<a href=\"/sensor-panel.html\">PC のセンサーパネル</a>をお読みください。",
+    "fc.faq.ring.q": "Xenon は WinRing0 を使いますか？",
+    "fc.faq.ring.a": "いいえ。Windows では、マザーボードのファンに LibreHardwareMonitor と署名付きドライバーの PawnIO を通してアクセスします。多くのファン制御ソフトが使ってきた古いドライバー WinRing0 は Microsoft Defender に検出されるもので、Xenon が同梱したことは一度もありません。<a href=\"/pawnio.html\">PawnIO とは何か、Xenon がなぜインストールするのか</a>をご覧ください。",
+    "ld.q5": "Xenon は WinRing0 を使いますか？",
+    "ld.a5": "いいえ。Windows では、マザーボードのファンに LibreHardwareMonitor と署名付きドライバーの PawnIO を通してアクセスします。多くのファン制御ソフトが使ってきた古いドライバー WinRing0 は Microsoft Defender に検出されるもので、Xenon が同梱したことは一度もありません。PawnIO とは何か、Xenon がなぜインストールするのかをご覧ください。"
   }
 }

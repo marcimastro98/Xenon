@@ -3,6 +3,8 @@
 // Liquid Glass for as long as they like, and a card to keep it or go back. An update keeps the
 // look it found, so this only ever runs on their tap, and the look they had is saved first as a
 // card of the gallery, where it stays whatever they decide.
+// The card itself is for any change a person may take back (`trial`): a starter page uses it too
+// (js/starter-presets/starter-page.js).
 (function () {
   const LOOK = 'liquid';
   const WALLPAPER = 'assets/wallpapers/dusk.webp';
@@ -49,23 +51,23 @@
   }
 
   // Not a dialog: the point is to use the dashboard while it stays on screen.
-  function showCard({ tr, mountBit, decide }) {
+  function showCard({ words, mountBit, decide }) {
     const card = document.createElement('div');
     card.className = 'wn-look';
     card.setAttribute('role', 'group');
-    card.setAttribute('aria-label', tr('wn_look_line'));
+    card.setAttribute('aria-label', words.line);
     const face = document.createElement('div');
     face.className = 'wn-look-bit';
     const line = document.createElement('p');
     line.className = 'wn-look-line';
-    line.textContent = tr('wn_look_line');
+    line.textContent = words.line;
     const keys = document.createElement('div');
     keys.className = 'wn-look-keys';
-    const keep = key('wn-look-keep', tr('wn_look_keep'), () => decide(true));
-    keys.append(key('wn-look-back', tr('wn_look_back'), () => decide(false)), keep);
+    const keep = key('wn-look-keep', words.keep, () => decide(true));
+    keys.append(key('wn-look-back', words.back, () => decide(false)), keep);
     card.append(face, line, keys);
     document.body.append(card);
-    const bit = mountBit(face);
+    const bit = mountBit?.(face);
     if (bit) bit.play('hello');
     keep.focus();
     return () => {
@@ -74,32 +76,53 @@
     };
   }
 
-  // stepOut() takes the sheets away; comeBack(kept) brings them back on the next one.
-  async function run({ tr, mountBit, stepOut, comeBack }) {
-    if (running) return;
-    running = true;
-    await wallpaperReady();
-    const before = saveCurrentLook(tr('wn_look_saved'));
-    await window.XenonMelt(() => {
-      applyThemeById(LOOK);
-      stepOut();
-    });
+  // apply() under the melt, then the card; "back" runs revert() under another melt, and
+  // done(kept) closes either answer inside it.
+  async function show({ words, mountBit, apply, revert, done }) {
+    await window.XenonMelt(apply);
     let decided = false;
     const removeCard = showCard({
-      tr,
+      words,
       mountBit,
       decide: async (kept) => {
         if (decided) return;
         decided = true;
         await window.XenonMelt(() => {
           removeCard();
-          if (!kept) applyThemeById(before);
-          comeBack(kept);
+          if (!kept) revert();
+          done?.(kept);
         });
         running = false;
       },
     });
   }
 
-  window.LookTrial = Object.freeze({ offered, run });
+  // Any change the person may take back, the same way: { words: { line, keep, back }, mountBit,
+  // apply, revert, done }. False while another one waits for its answer.
+  function trial(change) {
+    if (running) return false;
+    running = true;
+    show(change);
+    return true;
+  }
+
+  // stepOut() takes the sheets away; comeBack(kept) brings them back on the next one.
+  async function run({ tr, mountBit, stepOut, comeBack }) {
+    if (running) return;
+    running = true;
+    await wallpaperReady();
+    const before = saveCurrentLook(tr('wn_look_saved'));
+    await show({
+      words: { line: tr('wn_look_line'), keep: tr('wn_look_keep'), back: tr('wn_look_back') },
+      mountBit,
+      apply: () => {
+        applyThemeById(LOOK);
+        stepOut();
+      },
+      revert: () => applyThemeById(before),
+      done: comeBack,
+    });
+  }
+
+  window.LookTrial = Object.freeze({ offered, run, trial });
 })();

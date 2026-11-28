@@ -21,6 +21,12 @@ const seenStore = require('./sign-in-seen.js');
 const { readHubSettings } = require('../settings/read.js');
 const { openOwnAddress } = require('./sign-in-browser.js');
 
+// The browser is where this person sees the dashboard: they chose it in the first question
+// (POST /api/starter/browser), and the app still shows widgets only. The app then starts at
+// sign-in for the widgets, not for the dashboard, so it is no reason to keep the tab closed.
+// Both halves: picking the dashboard in the app later makes the app the place again.
+const browserIsTheDashboard = (settings) => !!settings && settings.browserDashboard === true && settings.usageMode === 'widgets';
+
 const NOTHING = Object.freeze({ open: false, why: 'failed', remember: false });
 const LOG_PREFIX = '[startup] dashboard in the browser at sign-in: ';
 // How often and for how long a start waits for the session's display.
@@ -96,7 +102,7 @@ async function decide(port, p) {
   if (first.remember) await p.writeSeen(signIn.id);
   if (!first.open) return first;
   // Asked last and only when a tab is about to open: these read tasks and the registry.
-  if (await p.backend.appAtSignIn()) return signInOpenDecision({ ...facts, appAtSignIn: true });
+  if (!browserIsTheDashboard(settings) && await p.backend.appAtSignIn()) return signInOpenDecision({ ...facts, appAtSignIn: true });
   // The task older versions opened the browser with may still be there, and still work: two
   // tabs otherwise. It is removed a minute after every start (browser-auto-open-task.js).
   if (typeof p.backend.oldLauncher === 'function' && await p.backend.oldLauncher()) return no('old_task');
@@ -165,10 +171,28 @@ async function signInOpenSupported({ port }, deps) {
     // One look for a display that may come later: the answer is asked again (auto-open-switch.js).
     if (!p.backend.canOpen() && !(typeof p.backend.display === 'function' && await p.backend.display())) return false;
     if (!(await p.backend.signIn({ startedAtMs: p.startedAtMs }))) return false;
+    if (browserIsTheDashboard(await p.readSettings())) return true;
     return !(await p.backend.appAtSignIn());
   } catch {
     return false;
   }
 }
 
-module.exports = { openDashboardAtSignIn, signInOpenSupported, dashboardUrl, stop };
+/**
+ * Opens the dashboard in the browser now, for the person who just asked for it at the PC
+ * (starter-presets/browser.js). No sign-in rule: it is a click. A display that is not there
+ * yet is not waited for, since the person is looking at one.
+ * @param {{ port: number }} engine
+ * @param {object} [deps] stand-ins for tests
+ * @returns {Promise<{ opened: boolean, why?: string }>}
+ */
+async function openDashboardNow({ port }, deps) {
+  const p = parts(deps);
+  if (!p.backend) return { opened: false, why: 'cannot_open' };
+  const env = typeof p.backend.display === 'function' ? await p.backend.display() : undefined;
+  if (!p.backend.canOpen() && !env) return { opened: false, why: 'cannot_open' };
+  await p.open(dashboardUrl(port), env || undefined);
+  return { opened: true };
+}
+
+module.exports = { openDashboardAtSignIn, signInOpenSupported, openDashboardNow, dashboardUrl, stop };

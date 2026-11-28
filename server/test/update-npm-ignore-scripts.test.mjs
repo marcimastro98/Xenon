@@ -17,8 +17,13 @@
 // also skips OUR postinstall.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { engineSource } from './engine-source.mjs';
+
+const require = createRequire(import.meta.url);
 
 const APPLY = readFileSync(new URL('../update-apply.ps1', import.meta.url), 'utf8');
 const INSTALL = readFileSync(new URL('../install.ps1', import.meta.url), 'utf8');
@@ -53,8 +58,30 @@ test('skipping scripts is paired with the link step it skips', () => {
 
 // Best-effort is only safe because the engine repairs the link itself at boot.
 test('the link step is allowed to fail because the server re-creates it', () => {
+  const LINK = readFileSync(new URL('../engine/shared-link.js', import.meta.url), 'utf8');
+  assert.match(LINK, /function ensureSharedLink\(/, 'the boot-time repair still exists');
+  // Before anything else loads: 5.3's Bit modules require shared code as they load, and a new
+  // install's engine stopped at the first of them (28 Nov 2026).
   const SERVER = engineSource();
-  assert.match(SERVER, /function ensureSharedLink\(\)/, 'the boot-time repair still exists');
+  assert.match(SERVER, /require\('\.\/engine\/thread-pool\.js'\);\nrequire\('\.\/engine\/shared-link\.js'\);/, 'made before any other module loads');
+});
+
+test('the link is made where it is missing, and nothing else is touched', () => {
+  const root = mkdtempSync(join(tmpdir(), 'xenon-shared-link-'));
+  try {
+    mkdirSync(join(root, 'server'));
+    mkdirSync(join(root, 'packages', 'core', 'src'), { recursive: true });
+    writeFileSync(join(root, 'packages', 'core', 'src', 'mark.js'), 'module.exports = 1;');
+    const { ensureSharedLink } = require('../engine/shared-link.js');
+    assert.equal(ensureSharedLink(join(root, 'server')), true);
+    assert.equal(readFileSync(join(root, 'server', 'shared', 'src', 'mark.js'), 'utf8'), 'module.exports = 1;');
+    assert.equal(ensureSharedLink(join(root, 'server')), false, 'an existing link is left alone');
+    rmSync(join(root, 'packages'), { recursive: true });
+    rmSync(join(root, 'server', 'shared'), { recursive: true, force: true });
+    assert.equal(ensureSharedLink(join(root, 'server')), false, 'no packages/core: nothing to link');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 // PowerShell files must stay ASCII — a code page must not change how they parse.

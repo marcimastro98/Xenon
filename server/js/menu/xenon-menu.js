@@ -597,9 +597,9 @@
       const head = el('header', 'xm-head');
       const words = el('div', 'xm-words');
       if (own && own.back) words.append(own.back);
-      // As a page of Settings, Settings says the section's name; a widget's screen says its own.
+      // As a page of Settings, Settings says the section's name; a widget's screen says its own. Beta shows in both.
       if (!bare || own) words.append(el('h1', 'xm-title', text(view.title, tt)));
-      words.append(el('p', 'xm-sub', text(view.sub, tt)));
+      words.append(el('p', 'xm-sub', text(view.sub, tt)), ...(!own && s.beta ? [window.XenonPages.betaLine(doc, tt, text(s.beta, tt))] : []));
       head.append(words);
       if (own && own.action) head.append(own.action);
       const err = errorLine();

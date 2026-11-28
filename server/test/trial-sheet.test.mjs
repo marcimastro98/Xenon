@@ -213,3 +213,14 @@ test('the sheet\'s strings exist in all 11 languages, placeholders kept, no dash
   const on = textsOf('trial_sheet_on');
   for (const [code, text] of on) assert.match(text, /\{date\}/, code);
 });
+
+// Apple's rule for a free trial, and ours: what it holds and what ends with it are said before it starts.
+test('before the email, the sheet says what the week holds, that Sparks are not in it, and what comes off at the end', () => {
+  const src = readFileSync(FILE, 'utf8');
+  assert.match(src, /\[el\('p', 'support-sheet-lead', t\('trial_sheet_lead'\)\), terms, form,/);
+  const en = textsOf('trial_sheet_terms').find(([code]) => code === 'en')[1];
+  assert.match(en, /no card/);
+  assert.match(en, /Sparks are not included/);
+  assert.match(en, /comes off this PC/);
+  for (const [code, text] of textsOf('trial_sheet_terms')) assert.match(text, /Lyrics/, code);
+});

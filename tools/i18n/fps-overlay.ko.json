@@ -1,6 +1,6 @@
 {
   "ko": {
-    "meta.title": "무료 FPS 표시 오버레이: 1%·0.1% 로우와 프레임 타임",
+    "meta.title": "무료 FPS 표시 프로그램: 1%·0.1% 로우와 프레임 타임",
     "meta.desc": "게임 위나 두 번째 화면에 FPS, 1%·0.1% 로우, 프레임 타임 그래프를 띄우고 끊기는 이유를 확인하세요. Windows 무료, Linux는 MangoHud로.",
     "ld.q1": "FPS 오버레이 때문에 안티치트에 밴당하나요?",
     "ld.a1": "Xenon은 게임에 코드를 주입하지 않고 게임 프로세스를 후킹하지도 않습니다. 게임 위에 자기 창을 그리고 PresentMon으로 시스템에서 프레임 타임을 읽으므로, 게임 안에는 안티치트가 문제 삼을 것이 없습니다. 유일한 예외는 사용자가 고르는 것입니다. 전용 전체 화면 위에 표시를 켜면 MSI Afterburner에서처럼 RivaTuner Statistics Server가 게임 안에 그립니다.",
@@ -10,9 +10,9 @@
     "ld.a3": "게임이 전용 전체 화면일 가능성이 큽니다. 이 모드에서는 어떤 창도 게임 위에 표시될 수 없습니다. 게임의 디스플레이 설정에서 테두리 없는 창 모드나 창 모드로 바꾸세요. Windows에서는 설정 → 성능에서 전용 전체 화면 위에 표시를 켜고 RivaTuner Statistics Server를 실행해 두는 방법도 있습니다. 그러면 정보가 게임 안에 그려집니다. 이런 경우 타일과 한 번만 뜨는 메시지로 알려 줍니다.",
     "ld.q4": "FPS 오버레이는 무료인가요?",
     "ld.a4": "네. 게임 성능 타일, 플레이한 게임, 벤치마크, 끊김 원인은 무료 앱에 들어 있으며 계정이 필요 없습니다. 후원자가 받는 것은 추가 기능이 아니라 매달 카탈로그에 나오는 새 콘텐츠입니다.",
-    "fo.h1": "1%·0.1% 로우를 보여 주는 FPS 오버레이",
+    "fo.h1": "1%·0.1% 로우까지 보여 주는 FPS 표시 오버레이",
     "fo.lede": "Xenon의 게임 성능 타일은 지금 하는 게임의 프레임 레이트, 1%와 0.1% 로우, 프레임 타임, 최근 프레임 그래프를 보여 주고, CPU와 GPU 부하, GPU 온도도 함께 표시합니다. 게임 위, 두 번째 화면, 휴대폰 어디에든 둘 수 있습니다. 무료이며 계정이 필요 없습니다.",
-    "fo.updated": "최종 업데이트: 2026년 11월 24일",
+    "fo.updated": "최종 업데이트: 2026년 11월 28일",
     "fo.jump.lows": "1%와 0.1% 로우",
     "fo.jump.where": "게임 위에",
     "fo.jump.stutter": "끊기는 이유",
@@ -69,6 +69,12 @@
     "fo.faq.price.a": "네. 게임 성능 타일, 플레이한 게임, 벤치마크, 끊김 원인은 무료 앱에 들어 있으며 계정이 필요 없습니다. 후원자가 받는 것은 추가 기능이 아니라 매달 카탈로그에 나오는 새 콘텐츠입니다.",
     "fo.cta.h": "Xenon 다운로드",
     "fo.cta.p": "무료이며 계정이 필요 없습니다. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows용 Xenon 다운로드</a> 또는 <a href=\"/download.html\">다운로드 페이지</a>에서 시스템을 고르세요. 위젯, 녹화, 인스턴트 리플레이를 같은 화면에 두려면 <a href=\"/single-screen.html\">한 화면에서 쓰는 Xenon</a>을 읽어 보세요.",
-    "fo.pic.alt": "게임 성능 오버레이: FPS, 1%와 0.1% 저점, 프레임 시간, 최근 프레임 그래프, CPU와 GPU 부하"
+    "fo.pic.alt": "게임 성능 오버레이: FPS, 1%와 0.1% 저점, 프레임 시간, 최근 프레임 그래프, CPU와 GPU 부하",
+    "fo.jump.setup": "Windows에서 FPS 표시",
+    "fo.h.setup": "Windows 게임에서 FPS 표시하기",
+    "fo.setup.1": "Windows용 <a href=\"/download.html\">Xenon을 내려받고</a> 설정을 마칩니다.",
+    "fo.setup.2": "설정 → <strong>성능</strong> → <strong>게임 모드</strong>를 열고 <strong>PresentMon 설치</strong>를 누릅니다. 프레임을 세는 것은 PresentMon이라, 없으면 게임은 감지되지만 FPS는 나오지 않습니다.",
+    "fo.setup.3": "Bit에게 <strong>“게임 위에 FPS 보여 줘”</strong>라고 말합니다. 또는 <strong>Alt+Shift+X</strong>로 Xenon을 열고 <strong>화면</strong>에서 <strong>게임 성능</strong> 위젯을 추가합니다.",
+    "fo.setup.4": "게임을 실행합니다. 숫자는 1초에 네 번 바뀌고, <strong>Ctrl+Shift+F9</strong>로 게임 위의 위젯을 숨기거나 다시 띄웁니다."
   }
 }

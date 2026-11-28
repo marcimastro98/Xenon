@@ -24,7 +24,8 @@
 .sparks-block-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
 .sparks-block-title { margin: 0; font-size: 1rem; font-weight: 700; color: var(--text, #e7e9ee); }
 .sparks-block-hint { font-size: 0.82rem; color: var(--muted-text); }
-.sparks-note { margin: 0; font-size: 0.82rem; line-height: 1.45; color: var(--muted-text); }
+/* A line as wide as the Edge is not read: the payment and refund terms keep a reading measure. */
+.sparks-note { margin: 0; max-width: 78ch; font-size: 0.82rem; line-height: 1.45; color: var(--muted-text); }
 .sparks-status.is-warn { color: var(--warn, #ffb454); }
 
 /* The three packs as cards: the heap on top, the amount large, price and reach under it. */
@@ -44,6 +45,12 @@
 .sparks-shop .sparks-pack .xai-pack-line:first-child { align-items: baseline; }
 .sparks-shop .sparks-pack .xai-pack-line:first-child b { font-size: 1.3rem; font-weight: 700; }
 .sparks-shop .sparks-pack .xai-pack-line + .xai-pack-line { font-size: 0.84rem; }
+/* The verb at the foot of each pack, a key in the card's own colours: the filled one stays the membership's. */
+.sparks-shop .sparks-pack-buy {
+  display: inline-flex; align-items: center; justify-content: center; align-self: stretch;
+  min-height: 40px; margin-top: auto; padding: 0 16px; border-radius: 10px;
+  font-size: 0.95rem; font-weight: 700; color: var(--cst-text, #e7e9ee); background: var(--cst-on, rgba(255, 255, 255, 0.12));
+}
 
 /* What Sparks do: one card per use, the button at the bottom of each. */
 .sparks-uses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
@@ -72,6 +79,7 @@
   font-size: 0.8rem; color: var(--muted-text);
 }
 .sparks-pack-models li { display: flex; justify-content: space-between; gap: 12px; }
+.sparks-pack-models .sparks-pack-models-head { display: block; margin-bottom: 2px; font-weight: 600; }
 .sparks-pack-models b { font-weight: 600; color: var(--text, #e7e9ee); font-variant-numeric: tabular-nums; }
 /* The most Sparks per dollar: its border in the accent and one plain word on top. */
 .sparks-shop .sparks-pack.is-best { border-color: rgba(var(--accent-rgb), 0.55); background: rgba(var(--accent-rgb), 0.08); }
@@ -109,4 +117,7 @@
   .sparks-hero-mark { width: 44px; height: 44px; }
   .sparks-shop .sparks-pack { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; }
   .sparks-use-btn { align-self: stretch; flex: 1 1 100%; }
+  /* The card is a wrapping row here: "Best value" takes its own line on top instead of lying over "+200 free". */
+  .sparks-shop .sparks-pack-best { position: static; flex: 1 1 100%; order: -1; }
+  .sparks-shop .sparks-pack-buy { flex: 1 1 100%; min-height: 44px; }
 }

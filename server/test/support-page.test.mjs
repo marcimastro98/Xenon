@@ -124,3 +124,14 @@ test('the supporter box the button points at is in the sdk pane', () => {
   const cat = [...before.matchAll(/data-settings-cat="([a-z-]+)"/g)].at(-1)[1];
   assert.equal(cat, 'sdk');
 });
+
+// On the Edge (wide and short) the page shares two columns. The plans set the first row's
+// height, so "Xenon is free" sat over a hole: the plans now take the right column whole and the
+// two short sections stack on the left.
+test('on a wide, short page the plans take the right column whole, nothing leaves a hole', () => {
+  const css = readFileSync(new URL('../components/SettingsModal/SettingsPageSmallScreens.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const at = css.indexOf('@container settings-page (min-width: 1500px) and (max-height: 820px) {');
+  const block = css.slice(at, css.indexOf('\n}', at));
+  assert.ok(at >= 0, 'the wide, short block');
+  assert.match(block, /\.settings-support-group > \.support-plans \{ grid-column: 2; grid-row: 1 \/ span 2; \}/);
+});

@@ -43,6 +43,34 @@
 }
 .ua-hint.is-on { visibility: visible; }
 
+/* In "Both", what a tap places: two segments over the screens. Hidden, it keeps its room. */
+.ua-place {
+  display: flex;
+  align-self: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--sp-well);
+  visibility: hidden;
+}
+.ua-place.is-on { visibility: visible; }
+.ua-place-opt {
+  min-width: 112px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--sp-text);
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+.ua-place-opt:hover { background: var(--sp-well-hover); }
+.ua-place-opt.is-on { background: var(--sp-on); font-weight: 700; }
+.ua-place-opt:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 1px; }
+
 .ua-screen {
   position: absolute;
   display: flex;
@@ -72,7 +100,7 @@
   box-shadow: 0 0 0 1px var(--sp-line), 0 16px 40px rgba(3, 4, 10, 0.5);
   transition: box-shadow 0.18s ease;
 }
-.ua-screen:not(:disabled):not(.is-dash):hover .ua-face { box-shadow: 0 0 0 2px var(--sp-text), 0 16px 40px rgba(3, 4, 10, 0.5); }
+.ua-screen:not(:disabled):not(.is-chosen):hover .ua-face { box-shadow: 0 0 0 2px var(--sp-text), 0 16px 40px rgba(3, 4, 10, 0.5); }
 .ua-chin {
   flex: none;
   padding: 6px 8px 0;
@@ -84,7 +112,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ua-screen.is-dash .ua-chin { font-weight: 700; }
+.ua-screen.is-chosen .ua-chin { font-weight: 700; }
 
 .ua-layer {
   position: absolute;

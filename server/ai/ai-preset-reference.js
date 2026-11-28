@@ -96,7 +96,8 @@ const REF = {
         fps: 'number ' + CustomBg.FPS_MIN + '-' + CustomBg.FPS_MAX + ' (default ' + CustomBg.FPS_DEFAULT + ')',
       },
       notes: ['w, h are the screen in CSS pixels, any shape (a 2560x720 bar, 16:9, 16:10, a phone); Xenon already scales the canvas for sharp screens. Never assume one size: place things as fractions of w and h.',
-        'A photo fills every screen with cover: s = Math.max(w / img.width, h / img.height), drawn centred at img.width * s by img.height * s. Math.min leaves bars on other shapes.'],
+        'A photo fills every screen with cover: s = Math.max(w / img.width, h / img.height), drawn centred at img.width * s by img.height * s. Math.min leaves bars on other shapes.',
+        'Optional function drawFront(ctx, t, w, h, assets) in the same code paints OVER the widgets (rain, snow, bats, sparks), on its own transparent canvas: clearRect first, keep it sparse and see-through, never a fill over the screen. Touches pass through it. Same t as draw, state declared above is not shared with draw (each layer runs its own copy). The user can turn it off or lower it in Settings.'],
       example: { name: 'Slow tide', fps: 30, code: 'function draw(ctx, t, w, h) { ctx.fillStyle = "#05060a"; ctx.fillRect(0, 0, w, h); ctx.fillStyle = "rgba(124,92,255,.35)"; ctx.beginPath(); ctx.arc(w / 2 + Math.sin(t / 3) * w / 4, h / 2, h / 3, 0, Math.PI * 2); ctx.fill(); }' },
     };
   },

@@ -1,7 +1,7 @@
 {
   "ko": {
-    "meta.title": "두 번째 화면용 PC 센서 패널: CPU·GPU 온도, FPS",
-    "meta.desc": "두 번째 화면이나 Xeneon Edge를 위한 무료 PC 센서 패널. CPU와 GPU 온도와 사용률, RAM, 팬, 와트, 핑, 게임 내 FPS, 기록까지 보여 줍니다.",
+    "meta.title": "무료 PC 센서 패널: 보조 모니터에 CPU·GPU 온도",
+    "meta.desc": "AIDA64 없이 쓰는 무료 센서 패널. 보조 모니터, 케이스 안의 작은 화면, Xeneon Edge에 CPU·GPU 온도와 사용률, RAM, 팬, 게임 내 FPS를 보여 줍니다.",
     "ld.q1": "AIDA64나 HWiNFO가 필요한가요?",
     "ld.a1": "아닙니다. Xenon이 센서를 직접 읽습니다. Windows에서는 LibreHardwareMonitor, nvidia-smi, PresentMon, Linux에서는 커널 자체 센서, macOS에서는 Xenon Helper를 씁니다.",
     "ld.q2": "CPU 온도가 표시되지 않는 이유는 무엇인가요?",
@@ -14,7 +14,7 @@
     "ld.a5": "네, 둘 다 베타입니다. CPU와 GPU 온도, GPU 사용률은 둘 다에서 동작합니다. 팬 속도와 MangoHud를 통한 게임 내 FPS는 Linux에서는 되지만 macOS에서는 안 됩니다. CPU와 GPU 와트는 Windows에서만 읽습니다.",
     "sens.h1": "두 번째 화면용 PC 센서 패널",
     "sens.lede": "Xenon은 어떤 화면에서든 쓰는 무료 PC 위젯입니다. 시스템 타일은 CPU, GPU, RAM, 디스크, 네트워크 측정값을 실시간 그래프로 보여 주고, 게임 속 실제 프레임 레이트도 보여 줍니다. 이 페이지에는 카드마다 무엇을 보여 주는지, Windows, Linux, macOS에서 측정값을 어디서 가져오는지, 무엇을 추가로 설치해야 하는지 정리했습니다.",
-    "sens.updated": "마지막 업데이트: 2026년 9월 27일",
+    "sens.updated": "최종 업데이트: 2026년 11월 28일",
     "sens.jump.system": "시스템 타일",
     "sens.jump.windows": "Windows의 온도",
     "sens.jump.linuxmac": "Linux와 macOS",
@@ -130,6 +130,19 @@
     "sens.faq.os.a": "네, 둘 다 베타입니다. CPU와 GPU 온도, GPU 사용률은 둘 다에서 동작합니다. 팬 속도와 MangoHud를 통한 게임 내 FPS는 Linux에서는 되지만 macOS에서는 안 됩니다. CPU와 GPU 와트는 Windows에서만 읽습니다.",
     "sens.cta.h": "Xenon 다운로드",
     "sens.cta.p": "무료이고 계정이 필요 없습니다. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows용 Xenon을 다운로드</a>하거나 <a href=\"/download.html\">다운로드 페이지</a>에서 내 시스템을 고르세요. 먼저 둘러보고 싶다면 <a href=\"/demo/\">브라우저에서 데모를 써 보세요</a>.",
-    "sens.pic.alt": "시스템 타일: CPU, GPU, RAM, 디스크, 핑, 지연 시간, 네트워크의 실시간 그래프"
+    "sens.pic.alt": "시스템 타일: CPU, GPU, RAM, 디스크, 핑, 지연 시간, 네트워크의 실시간 그래프",
+    "sens.jump.small": "작은 화면",
+    "sens.h.small": "작은 화면과 케이스 화면",
+    "sens.small.p1": "케이스 안이나 책상 위에 두는 8.8인치 1920×480 패널 같은 작은 가로형 화면은, PC가 HDMI나 USB-C로 모니터로 인식하면 쓸 수 있습니다. 처음 실행할 때나 나중에 <strong>Xenon → 화면</strong>에서 그 화면을 고르면 대시보드가 화면을 채웁니다.",
+    "sens.small.p2": "1920×480에서는 시스템 타일의 카드 8개가 모두 보입니다. 1280×400에서도 작동하지만 그래프 높이가 낮아집니다.",
+    "sens.small.p3": "영상 입력이 없고 제조사의 USB 앱으로만 작동하는 케이스 화면은 모니터로 잡히지 않아서 Xenon이 쓸 수 없습니다.",
+    "sens.faq.alt.q": "AIDA64 SensorPanel의 무료 대안이 되나요?",
+    "sens.faq.alt.a": "네. PC의 실시간 측정값을 보조 화면에 띄우는 같은 일을 무료로 합니다. 패널을 처음부터 그리는 대신 시스템 타일과 다른 위젯에서 시작하고, 베타인 <a href=\"/create/\">위젯 SDK</a>로 직접 만들 수도 있습니다. AIDA64 패널 파일은 열지 않습니다.",
+    "sens.faq.small.q": "1920×480 작은 케이스 화면에서도 되나요?",
+    "sens.faq.small.a": "네, PC가 HDMI나 USB-C로 모니터로 인식하면 됩니다. 1920×480에서는 시스템 타일의 카드 8개가 모두 보입니다. 제조사의 USB 앱으로만 작동하는 화면은 모니터가 아니라서 Xenon이 쓸 수 없습니다.",
+    "ld.q6": "AIDA64 SensorPanel의 무료 대안이 되나요?",
+    "ld.a6": "네. PC의 실시간 측정값을 보조 화면에 띄우는 같은 일을 무료로 합니다. 패널을 처음부터 그리는 대신 시스템 타일과 다른 위젯에서 시작하고, 베타인 위젯 SDK로 직접 만들 수도 있습니다. AIDA64 패널 파일은 열지 않습니다.",
+    "ld.q7": "1920×480 작은 케이스 화면에서도 되나요?",
+    "ld.a7": "네, PC가 HDMI나 USB-C로 모니터로 인식하면 됩니다. 1920×480에서는 시스템 타일의 카드 8개가 모두 보입니다. 제조사의 USB 앱으로만 작동하는 화면은 모니터가 아니라서 Xenon이 쓸 수 없습니다."
   }
 }

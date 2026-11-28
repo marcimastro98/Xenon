@@ -25,7 +25,7 @@ impl Counter {
 
     fn tick(&mut self) {
         self.done += 1;
-        if self.done % 50 == 0 {
+        if self.done.is_multiple_of(50) {
             super::progress::set(super::progress::current_step(), self.percent());
         }
     }

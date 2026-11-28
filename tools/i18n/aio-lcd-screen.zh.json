@@ -10,7 +10,7 @@
     "ld.a3": "iCUE LINK AIO LCD 在 Linux 上可作为测试版使用，需关闭 OpenLinkHub。其他水泵需要 Windows，Mac 上没有水泵屏幕功能。",
     "aio.h1": "由 Xenon 驱动的 AIO 水泵屏幕",
     "aio.lede": "CORSAIR iCUE LINK 或 NZXT Kraken 水泵上的圆形或方形屏幕，可以显示 Xenon 的内容并自动切换：玩游戏时显示温度和 FPS，听音乐时显示歌曲，其余时间显示时钟或你自己的图片，有提醒时显示提醒。",
-    "aio.updated": "最后更新：2026年11月26日",
+    "aio.updated": "最后更新：2026年11月28日",
     "aio.pic.alt": "Xenon 的屏幕页面里选中了水泵：圆形表盘显示 CPU 61 °C、GPU 72 °C，水泵上现在是电脑读数，标签页有显示内容、提醒、灯光和外观，还有玩游戏时和听音乐时两行。",
     "aio.jump.shows": "显示内容",
     "aio.jump.styles": "样式",
@@ -53,6 +53,10 @@
     "aio.faq.mac.q": "Mac 或 Linux 能用吗？",
     "aio.faq.mac.a": "iCUE LINK AIO LCD 在 Linux 上可作为测试版使用，需关闭 OpenLinkHub。其他水泵需要 Windows，Mac 上没有水泵屏幕功能。",
     "aio.cta.h": "下载 Xenon",
-    "aio.cta.p": "免费，无需账户。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">下载 Windows 版 Xenon</a>，或在<a href=\"/download.html\">下载页面</a>选择你的系统。想让 Xenon 同时控制水泵和风扇，请看<a href=\"/fan-control.html\">不用曲线的风扇控制</a>。"
+    "aio.cta.p": "免费，无需账户。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">下载 Windows 版 Xenon</a>，或在<a href=\"/download.html\">下载页面</a>选择你的系统。想让 Xenon 同时控制水泵和风扇，请看<a href=\"/fan-control.html\">不用曲线的风扇控制</a>。",
+    "aio.faq.gif.q": "怎样把 GIF 放到 AIO 水冷屏幕上？",
+    "aio.faq.gif.a": "打开 <strong>Xenon → 屏幕</strong>，点一下水泵，在显示内容里选一行。选择<strong>你自己的图片</strong>，再选<strong>使用自己的图片或 GIF</strong>，然后挑一个最大 20 MB 的 PNG、JPG、WebP、GIF 或 WebM 文件。",
+    "ld.q4": "怎样把 GIF 放到 AIO 水冷屏幕上？",
+    "ld.a4": "打开 Xenon → 屏幕，点一下水泵，在显示内容里选一行。选择你自己的图片，再选使用自己的图片或 GIF，然后挑一个最大 20 MB 的 PNG、JPG、WebP、GIF 或 WebM 文件。"
   }
 }

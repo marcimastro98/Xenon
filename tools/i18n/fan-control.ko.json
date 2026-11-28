@@ -1,6 +1,6 @@
 {
   "ko": {
-    "meta.title": "커브 없는 무료 팬 제어 프로그램",
+    "meta.title": "무료 팬 컨트롤 프로그램: 팬 커브 없이 자동으로",
     "meta.desc": "Xenon은 커브를 그리지 않고 PC 팬을 돌립니다. 모드와 조용함 정도만 고르면, 열보다 먼저 부하를 읽습니다. Windows용 무료.",
     "ld.q1": "Airflow는 무료인가요?",
     "ld.a1": "네. 팬 제어는 Xenon의 기능이고, Xenon은 무료이며 계정이 필요 없습니다.",
@@ -12,7 +12,8 @@
     "ld.a4": "PC에 맡기기를 고르거나 Xenon에 팬 맡기기를 끄면, 팬은 PC 자체 설정으로 돌아갑니다. 팬 하나만 PC에 맡길 수도 있습니다.",
     "fc.h1": "커브 없는 팬 제어",
     "fc.lede": "Airflow는 PC 팬을 돌리는 Xenon의 기능입니다. 그릴 커브가 없습니다. 모드를 고르고 가장 조용히부터 가장 시원하게 사이에서 한 단계를 고르면, Xenon이 PC를 익히고 온도가 허락하는 만큼 팬을 조용하게 유지합니다.",
-    "fc.updated": "최종 업데이트: 2026년 11월 26일",
+    "fc.beta": "<span class=\"beta-pill\">베타</span>Airflow는 새 기능이라 지금까지 실행된 PC가 많지 않습니다. 처음 며칠은 온도를 지켜봐 주시고, 팬이 이상하게 움직이면 Xenon에서 ‘PC에 맡기기’를 선택한 뒤 Discord에서 알려 주세요.",
+    "fc.updated": "최종 업데이트: 2026년 11월 28일",
     "fc.pic.alt": "Xenon의 팬 화면. Xenon이 팬을 제어 중이고, 모드는 자동, 저소음, 균형, 냉각, PC에 맡기기, 조용함 또는 냉각은 가장 조용히부터 가장 시원하게까지 5단계.",
     "fc.jump.how": "작동 방식",
     "fc.jump.modes": "모드",
@@ -60,6 +61,10 @@
     "fc.faq.wrong.q": "Xenon이 하는 게 마음에 들지 않으면요?",
     "fc.faq.wrong.a": "PC에 맡기기를 고르거나 Xenon에 팬 맡기기를 끄면, 팬은 PC 자체 설정으로 돌아갑니다. 팬 하나만 PC에 맡길 수도 있습니다.",
     "fc.cta.h": "Xenon 다운로드",
-    "fc.cta.p": "무료이며 계정이 필요 없습니다. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows용 Xenon 다운로드</a> 또는 <a href=\"/download.html\">다운로드 페이지</a>에서 시스템을 고르세요. 팬과 온도를 보조 화면에서 보려면 <a href=\"/sensor-panel.html\">PC용 센서 패널</a>을 읽어 보세요."
+    "fc.cta.p": "무료이며 계정이 필요 없습니다. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows용 Xenon 다운로드</a> 또는 <a href=\"/download.html\">다운로드 페이지</a>에서 시스템을 고르세요. 팬과 온도를 보조 화면에서 보려면 <a href=\"/sensor-panel.html\">PC용 센서 패널</a>을 읽어 보세요.",
+    "fc.faq.ring.q": "Xenon은 WinRing0을 쓰나요?",
+    "fc.faq.ring.a": "아니요. Windows에서 Xenon은 LibreHardwareMonitor와 서명된 드라이버인 PawnIO를 통해 메인보드 팬에 접근합니다. 많은 팬 프로그램이 쓰던 오래된 드라이버 WinRing0은 Microsoft Defender가 탐지하며, Xenon은 이를 포함한 적이 없습니다. <a href=\"/pawnio.html\">PawnIO가 무엇이고 Xenon이 왜 설치하는지</a> 보세요.",
+    "ld.q5": "Xenon은 WinRing0을 쓰나요?",
+    "ld.a5": "아니요. Windows에서 Xenon은 LibreHardwareMonitor와 서명된 드라이버인 PawnIO를 통해 메인보드 팬에 접근합니다. 많은 팬 프로그램이 쓰던 오래된 드라이버 WinRing0은 Microsoft Defender가 탐지하며, Xenon은 이를 포함한 적이 없습니다. PawnIO가 무엇이고 Xenon이 왜 설치하는지 보세요."
   }
 }

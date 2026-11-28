@@ -74,7 +74,7 @@ const PC_ONLY = new Set(['phoneCall', 'phoneMessage', 'airflowCheck']);
 // device they stop here: the routes for them are PC-only (/api/phone/dial,
 // /api/phone/send, /ai/pc-run). Every tool that builds a Deck action goes
 // through remoteMayRun instead, and open_application through remoteMayLaunch.
-const PC_ONLY_TOOLS = new Set(['phone_call', 'phone_message', 'run_pc_command']);
+const PC_ONLY_TOOLS = new Set(['phone_call', 'phone_message', 'run_pc_command', 'add_starter_page']);
 
 // The action as the registry will run it, written the same way every time.
 function canonical(raw) {

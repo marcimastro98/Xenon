@@ -2,7 +2,7 @@
   "en": {
     "tab.h1": "Use an old tablet or phone as a dashboard for your PC",
     "tab.lede": "A tablet or phone you no longer use can sit next to the keyboard and show temperatures, media, mic mute, audio switching and a key grid, served by the PC over your own Wi-Fi. Nothing to install on the tablet.",
-    "tab.updated": "Last updated: 27 September 2026",
+    "tab.updated": "Last updated: 28 November 2026",
     "tab.jump.what": "What you get",
     "tab.jump.how": "How it works",
     "tab.jump.setup": "Setting it up",
@@ -36,8 +36,8 @@
     "tab.faq.a5": "Yes. No paid version, no account, no ads. The source is on GitHub under a non-commercial licence.",
     "tab.cta.h": "Download Xenon",
     "tab.cta.p": "One installer and no account; your settings are saved on your PC. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Download Xenon for Windows</a>, or get the <a href=\"https://github.com/marcimastro98/Xenon/releases/latest\" rel=\"noopener\">macOS and Linux beta builds</a>. Questions go to the <a href=\"https://discord.gg/MBVrw9kZyg\" rel=\"noopener\">Discord</a>.",
-    "meta.title": "Old tablet as a PC dashboard: stats, media and macro keys",
-    "meta.desc": "Turn an old tablet or phone into a touch panel for your PC: temperatures, media, mic mute and Deck keys in its browser. It is not a second monitor.",
+    "meta.title": "Old tablet or phone as a PC dashboard: temps, stats, keys",
+    "meta.desc": "See CPU and GPU temps, FPS, media and Deck keys on an old tablet or phone, in its browser over your Wi-Fi. No app to install. In beta. Not a second monitor.",
     "ld.q1": "Does the tablet need an app?",
     "ld.a1": "No. Any browser is enough; the dashboard is served by the PC on your own Wi-Fi.",
     "ld.q2": "Does it work on an old iPad or Android tablet?",
@@ -48,12 +48,16 @@
     "ld.a4": "Yes, the same way. The layout reflows for a phone screen.",
     "ld.q5": "Is Xenon free?",
     "ld.a5": "Yes. No paid version, no account, no ads. The source is on GitHub under a non-commercial licence.",
-    "tab.pic.alt": "The Xenon dashboard on a tablet: music, lyrics, system graphs and a grid of Deck keys"
+    "tab.pic.alt": "The Xenon dashboard on a tablet: music, lyrics, system graphs and a grid of Deck keys",
+    "tab.faq.q6": "Can I check my PC's temperature from my phone?",
+    "tab.faq.a6": "Yes, in beta. Pair the phone as above and the System tile shows CPU and GPU temperature, load and in-game FPS in its browser. On Windows the CPU temperature needs the sensors installed once: press <strong>Install sensors</strong> on the PC and accept the Windows prompt. The <a href=\"/sensor-panel.html\">sensor panel guide</a> lists every reading.",
+    "ld.q6": "Can I check my PC's temperature from my phone?",
+    "ld.a6": "Yes, in beta. Pair the phone as above and the System tile shows CPU and GPU temperature, load and in-game FPS in its browser. On Windows the CPU temperature needs the sensors installed once: press Install sensors on the PC and accept the Windows prompt. The sensor panel guide lists every reading."
   },
   "es": {
     "tab.h1": "Usa una tablet o un teléfono antiguo como panel para tu PC",
     "tab.lede": "Una tablet o un teléfono que ya no usas puede quedarse junto al teclado y mostrar temperaturas, multimedia, el silencio del micrófono, el cambio de salida de audio y una cuadrícula de teclas, todo servido por el PC a través de tu propio Wi-Fi. En la tablet no hay que instalar nada.",
-    "tab.updated": "Última actualización: 27 de septiembre de 2026",
+    "tab.updated": "Última actualización: 28 de noviembre de 2026",
     "tab.jump.what": "Qué obtienes",
     "tab.jump.how": "Cómo funciona",
     "tab.jump.setup": "Configuración",
@@ -99,12 +103,16 @@
     "ld.a4": "Sí, de la misma forma. El diseño se reorganiza para la pantalla de un teléfono.",
     "ld.q5": "¿Xenon es gratis?",
     "ld.a5": "Sí. Sin versión de pago, sin cuenta y sin anuncios. El código fuente está en GitHub con una licencia no comercial.",
-    "tab.pic.alt": "El panel de Xenon en una tableta: música, letras, gráficos del sistema y una cuadrícula de teclas Deck"
+    "tab.pic.alt": "El panel de Xenon en una tableta: música, letras, gráficos del sistema y una cuadrícula de teclas Deck",
+    "tab.faq.q6": "¿Puedo ver la temperatura del PC desde el móvil?",
+    "tab.faq.a6": "Sí, en beta. Vincula el móvil como arriba y el mosaico System muestra en su navegador la temperatura y la carga de CPU y GPU y los FPS en el juego. En Windows, la temperatura de la CPU necesita los sensores, que se instalan una vez: pulsa <strong>Instalar sensores</strong> en el PC y acepta el aviso de Windows. La <a href=\"/sensor-panel.html\">guía del panel de sensores</a> lista cada lectura.",
+    "ld.q6": "¿Puedo ver la temperatura del PC desde el móvil?",
+    "ld.a6": "Sí, en beta. Vincula el móvil como arriba y el mosaico System muestra en su navegador la temperatura y la carga de CPU y GPU y los FPS en el juego. En Windows, la temperatura de la CPU necesita los sensores, que se instalan una vez: pulsa Instalar sensores en el PC y acepta el aviso de Windows. La guía del panel de sensores lista cada lectura."
   },
   "it": {
     "tab.h1": "Usa un vecchio tablet o telefono come dashboard per il PC",
     "tab.lede": "Un tablet o un telefono che non usi più può stare accanto alla tastiera e mostrare temperature, media, mute del microfono, cambio dell’uscita audio e una griglia di tasti, serviti dal PC sulla tua rete Wi-Fi. Sul tablet non devi installare niente.",
-    "tab.updated": "Ultimo aggiornamento: 27 settembre 2026",
+    "tab.updated": "Ultimo aggiornamento: 28 novembre 2026",
     "tab.jump.what": "Cosa ottieni",
     "tab.jump.how": "Come funziona",
     "tab.jump.setup": "Configurazione",
@@ -150,6 +158,10 @@
     "ld.a4": "Sì, allo stesso modo. Il layout si ridispone per lo schermo di un telefono.",
     "ld.q5": "Xenon è gratis?",
     "ld.a5": "Sì. Nessuna versione a pagamento, nessun account, nessuna pubblicità. Il codice sorgente è su GitHub con una licenza non commerciale.",
-    "tab.pic.alt": "La dashboard di Xenon su un tablet: musica, testi, grafici di sistema e una griglia di tasti Deck"
+    "tab.pic.alt": "La dashboard di Xenon su un tablet: musica, testi, grafici di sistema e una griglia di tasti Deck",
+    "tab.faq.q6": "Posso vedere la temperatura del PC dal telefono?",
+    "tab.faq.a6": "Sì, in beta. Abbina il telefono come sopra e il riquadro Sistema mostra nel suo browser temperatura e carico di CPU e GPU e gli FPS in gioco. Su Windows la temperatura della CPU richiede i sensori, installati una volta: premi <strong>Installa i sensori</strong> sul PC e accetta la richiesta di Windows. La <a href=\"/sensor-panel.html\">guida al pannello sensori</a> elenca ogni lettura.",
+    "ld.q6": "Posso vedere la temperatura del PC dal telefono?",
+    "ld.a6": "Sì, in beta. Abbina il telefono come sopra e il riquadro Sistema mostra nel suo browser temperatura e carico di CPU e GPU e gli FPS in gioco. Su Windows la temperatura della CPU richiede i sensori, installati una volta: premi Installa i sensori sul PC e accetta la richiesta di Windows. La guida al pannello sensori elenca ogni lettura."
   }
 }

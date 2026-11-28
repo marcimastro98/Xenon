@@ -186,6 +186,7 @@ function keepStoredOnSave(prev, incoming, isRemote) {
   // without it and would read as nobody having asked; and a page that did send
   // it must not be able to ask this way. Keep the stored value, always.
   incoming.autoOpenArmed = !!prev && prev.autoOpenArmed === true;
+  incoming.browserDashboard = !!prev && prev.browserDashboard === true;   // its other half
   // Usage history is server-owned for the same reason storeId is: the browser
   // does not model it, so every generic save would arrive without it and
   // normalizeHubSettings would rebuild it as a brand-new install — resetting

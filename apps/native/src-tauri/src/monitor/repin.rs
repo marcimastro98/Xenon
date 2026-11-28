@@ -20,7 +20,7 @@ pub(super) fn slept(prev: SystemTime, now: SystemTime) -> Option<Duration> {
 /// Whether a re-placement goes in the crash log: every quick attempt, and a slow
 /// retry only when the last logged one is old enough.
 pub(super) fn should_log_repin(attempts: u32, since_last_slow_log: Option<Duration>) -> bool {
-    attempts < MAX_REPIN_ATTEMPTS || since_last_slow_log.map_or(true, |d| d >= SLOW_REPIN_LOG_EVERY)
+    attempts < MAX_REPIN_ATTEMPTS || since_last_slow_log.is_none_or(|d| d >= SLOW_REPIN_LOG_EVERY)
 }
 
 /// What one watchdog tick does about a kiosk or full-screen window.
@@ -54,7 +54,7 @@ pub(super) enum Repin {
 /// game only: in a game the quick, quiet attempts are all there is.
 pub(super) fn repin_action(gaming: bool, drifted: bool, topology_changed: bool, attempts: u32, since_last: Option<Duration>) -> Repin {
     let quick = drifted && attempts < MAX_REPIN_ATTEMPTS;
-    let slow = drifted && since_last.map_or(false, |d| d >= SLOW_REPIN_EVERY);
+    let slow = drifted && since_last.is_some_and(|d| d >= SLOW_REPIN_EVERY);
     if gaming {
         if quick { Repin::Quiet } else { Repin::Nothing }
     } else if topology_changed || quick || slow {

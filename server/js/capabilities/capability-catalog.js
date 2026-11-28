@@ -1213,7 +1213,7 @@ const CAPABILITIES = [
   {
     type: 'desktopScene', group: 'xenon', hidden: true, labelKey: 'deck_act_desktopScene',
     params: [
-      { name: 'scene', kind: 'text', maxLen: 80 }, { name: 'show', kind: 'text', maxLen: 40 },
+      { name: 'scene', kind: 'text', maxLen: 80 }, { name: 'show', kind: 'text', maxLen: 40, optional: true },
       { name: 'screen', kind: 'text', maxLen: 2 }, { name: 'for', kind: 'select', options: ['wallpaper', 'saver', 'ambient'] },
     ],
     capability: {
