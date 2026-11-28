@@ -8,7 +8,7 @@
   const THANKS_MS = 4000;
   const PLAIN_MAX = 160;    // a text this short fits the card: nothing to open
   const {
-    GREETING, el, button, stillNow, faceHome, seat, ask, presence,
+    GREETING, el, button, stillNow, faceHome, seat, ask, presence, holdPage,
   } = window.BitMessageCardPieces;
   let folded = null;        // the card now waiting as Bit's face
 
@@ -72,11 +72,14 @@
     let player = null;
     let timer = 0;
     let unseen = null;       // stops waiting for somebody to be at the screen
+    let letPage = null;      // gives the page back (holdPage)
 
     function reset(cls) {
       clearTimeout(timer);
       if (unseen) unseen();
       unseen = null;
+      if (letPage) letPage();
+      letPage = null;
       if (player) player.destroy();
       player = null;
       root.replaceChildren();
@@ -137,10 +140,12 @@
       const close = () => { remove(); h.read(); };
       const main = h.extra ? h.extra(body, foot, close) : null;
       // Opened by itself: "not now" leaves it unread on Bit's face, and the cross reads it.
-      foot.append(look.open ? button('bm-quiet', h.tr('bm_not_now'), drawFace) : button('bm-quiet', h.tr('rn_ok'), close));
+      const quiet = look.open ? drawFace : close;
+      foot.append(button('bm-quiet', h.tr(look.open ? 'bm_not_now' : 'rn_ok'), quiet));
       if (msg.action) foot.append(button('bm-go', h.openStage ? h.tr('rn_see') : msg.action.label, () => { if (h.openStage) { h.openStage(); return; } remove(); h.run(); }));
       if (main) foot.append(main);
       root.append(foot);
+      letPage = holdPage(root, quiet);
       if (!look.open) return;
       const cross = button('bm-x', '×', close);
       cross.setAttribute('aria-label', h.tr('bm_close'));

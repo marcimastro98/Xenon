@@ -5,7 +5,7 @@
 // touched. Playwright is borrowed as in tools/toast-gallery. Not part of `npm test`.
 // Run: node tools/bit-messages-check/check.mjs [outDir]   (default: <temp>/xenon-bit-messages)
 // BM_SIZE=<name> runs one size, BM_ONLY=sizes|flows|news one part (news: the Store news in every language), BM_FLOW=<words> the flows whose
-// title has them, BM_LANGS=it,en some languages, BM_ENGINE=webkit the macOS and Linux engine.
+// title has them, BM_LANGS=it,en some languages, BM_ENGINE=webkit the macOS and Linux engine, BM_STYLE=glass|retro|comic not Liquid.
 
 import fs from 'node:fs';
 import http from 'node:http';
@@ -76,7 +76,7 @@ function startStatic() {
 function newWorld(over = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bit-messages-check-'));
   const world = {
-    usageMode: 'dashboard', language: 'en', votes: [], sheets: [], urls: [], marks: [], drops: [], clock: Date.now(), settings: {}, ...over,
+    usageMode: 'dashboard', language: 'en', votes: [], sheets: [], urls: [], marks: [], drops: [], clock: Date.now(), settings: process.env.BM_STYLE ? { styleMode: process.env.BM_STYLE } : {}, ...over,
   };
   world.inbox = createBitMessages({
     file: path.join(dir, 'bit-messages.json'), now: () => world.clock, settings: () => world.settings, log: { warn() {} },

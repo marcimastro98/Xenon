@@ -284,7 +284,7 @@
   window.addEventListener('load', () => {
     importOldMail();
     start();
-    if (window.XenonInterrupts) window.XenonInterrupts.registerOverlay('.bm-stage');
+    if (window.XenonInterrupts) for (const sel of ['.bm-stage', '.bm-scrim']) window.XenonInterrupts.registerOverlay(sel);
   }, { once: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 })();

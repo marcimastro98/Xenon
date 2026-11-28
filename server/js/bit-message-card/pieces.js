@@ -52,6 +52,29 @@
     return off;
   }
 
+  // An open card holds the page while it is read: the page dims behind it, and blurs on Liquid
+  // (styles/liquid-sheets.css), so it no longer reads as one more tile. A tap beside it and Esc do
+  // what `away` does (the card's "not now"), the keyboard stays in it, and the animations under the
+  // blur stop. Not on the alerts window, which lies over the screen somebody works on. -> lets go.
+  function holdPage(root, away) {
+    if (document.documentElement.hasAttribute('data-screen-alerts')) return () => {};
+    const token = `bm-card-${Math.random().toString(36).slice(2)}`;   // one per card: two can be open
+    const scrim = el('div', 'bm-scrim');
+    scrim.addEventListener('click', away);
+    root.parentNode.insertBefore(scrim, root);
+    if (typeof window.ambientFreeze === 'function') window.ambientFreeze(token, true);
+    const start = root.querySelector('.bm-foot .bm-go') || root;
+    if (start === root) root.tabIndex = -1;
+    // A question over it hides it (BitMessage.css): the keys are the question's then.
+    const leavesKeys = () => !!document.querySelector('body > .bm-ask');
+    const letGo = window.DialogFocus ? window.DialogFocus.hold(root, { start, onEsc: away, leavesKeys }) : null;
+    return () => {
+      if (letGo) letGo();
+      scrim.remove();
+      if (typeof window.ambientFreeze === 'function') window.ambientFreeze(token, false);
+    };
+  }
+
   // It is about this moment, so it neither folds nor waits in the clock: it stays until
   // its asker closes it, on an answer or with the moment gone. Nothing else takes the
   // top centre meanwhile (.bm-ask in BitMessage.css, quiet() in bit-messages.js).
@@ -88,5 +111,7 @@
     };
   }
 
-  window.BitMessageCardPieces = { GREETING, el, button, stillNow, faceHome, seat, ask, presence };
+  window.BitMessageCardPieces = {
+    GREETING, el, button, stillNow, faceHome, seat, ask, presence, holdPage,
+  };
 })();

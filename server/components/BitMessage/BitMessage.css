@@ -26,6 +26,9 @@
   border-radius: 10px;
 }
 .bm-card.is-open { width: min(520px, calc(100vw - 32px)); }
+/* Behind an open card the page dims (holdPage in js/bit-message-card/pieces.js): the card is read on
+   its own, not as one more tile. On Liquid the scrim also blurs (styles/liquid-sheets.css). */
+.bm-scrim { position: fixed; inset: 0; z-index: 5299; background: rgba(20, 20, 20, 0.72); }
 .bm-card.is-poll { width: min(480px, calc(100vw - 32px)); }
 /* Folded, it waits in the clock (.clock-bit below). With no clock on screen it keeps the
    corner: over the dashboard and under every window, or it sits on the close key of
@@ -63,7 +66,7 @@
 .bm-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; padding: 14px; }
 .bm-off { margin-right: auto; }
 /* A question holds the top centre alone: what else stands there comes back after it. */
-body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .rn-corner) { display: none; }
+body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .bm-scrim, .rn-corner) { display: none; }
 
 .bm-go,
 .bm-quiet,
