@@ -1,5 +1,5 @@
 /* A new Bit's birth (js/bit-companion/birth.js): a stage of its own over the whole screen, the computer
-   (then the Bit) on one side and its words on the other, one above the other on a tall screen. The canvas
+   (then the Bit, its balloon over its head) on one side and the answers on the other, one above the other on a tall screen. The canvas
    (birth-fx.js) draws the change over everything; the rest fades when the Bit flies to its place. */
 .bbirth {
   --bbirth-ink: var(--accent);
@@ -16,7 +16,11 @@
   min-height: 100%; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
   animation: bbirth-fade 240ms ease-out both;
 }
-.bbirth-figure { width: clamp(150px, min(60vw, 42vh), 340px); aspect-ratio: 18 / 17; }
+/* Bit and the balloon over its head. The balloon's room is kept from the start, so the Bit the canvas lands
+   (birth-fx.js) is never pushed down when it speaks; a short line sits just over its head. */
+.bbirth-hero { --bbirth-fig: clamp(150px, min(60vw, 42vh), 340px); --bbirth-room: clamp(110px, 20vh, 190px); display: grid; grid-template-rows: minmax(var(--bbirth-room), auto) auto; justify-items: center; }
+.bbirth-bubble { position: relative; z-index: 1; display: grid; align-content: end; justify-items: center; }
+.bbirth-figure { width: var(--bbirth-fig); aspect-ratio: 18 / 17; }
 .bbirth-bit { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
 .bbirth-bit svg { display: block; width: 100%; height: 100%; }
 /* Switched off, the computer is the one thing to press: it gives under the finger like a real switch. */
@@ -39,17 +43,18 @@
 .bbirth-log li::before { content: '> '; color: var(--bbirth-ink); }
 .bbirth-log li:last-child { color: var(--text); }
 
-/* What it says once born: its own line, in a pixel frame in its own colour, pointing at it. */
+/* What it says once born: a comic balloon in its own colour, its tail down to its head. The figure's stage
+   keeps room over the head for its jumps, so the balloon reaches into it. */
 .bbirth-say {
-  position: relative; margin: 0; padding: 14px 18px; max-width: 30rem;
-  background: var(--surface, var(--bg)); color: var(--text); border: 2px solid var(--bbirth-ink); box-shadow: 4px 4px 0 color-mix(in oklab, var(--bbirth-ink) 35%, transparent);
-  font-size: clamp(17px, 0.8vw + 12px, 22px); font-weight: 600; line-height: 1.4; text-wrap: pretty;
-  animation: bbirth-pop 180ms ease-out both;
+  position: relative; margin: 0 0 calc(20px - 0.11 * var(--bbirth-fig)); padding: 12px 20px; width: max-content; max-width: min(30rem, calc(100vw - 40px));
+  background: var(--surface, var(--bg)); color: var(--text); border: 2px solid var(--bbirth-ink); border-radius: 22px;
+  font-size: clamp(17px, 0.6vw + 13px, 21px); font-weight: 600; line-height: 1.35; text-align: center; text-wrap: pretty;
+  transform-origin: 42% 100%; animation: bbirth-pop 180ms ease-out both;
 }
-.bbirth-say::before {
-  content: ''; position: absolute; left: calc(50% - 6px); top: -8px; width: 10px; height: 10px;
-  background: var(--surface, var(--bg)); border-left: 2px solid var(--bbirth-ink); border-top: 2px solid var(--bbirth-ink); transform: rotate(45deg);
-}
+/* The tail: a triangle of ink with one of fill inside it, over the balloon's own edge where they meet. */
+.bbirth-say::before, .bbirth-say::after { content: ''; position: absolute; width: 0; height: 0; border-style: solid; border-color: transparent; }
+.bbirth-say::before { left: 42%; top: 100%; border-width: 20px 16px 0 0; border-top-color: var(--bbirth-ink); }
+.bbirth-say::after { left: calc(42% + 2px); top: calc(100% - 2px); border-width: 18px 12px 0 0; border-top-color: var(--surface, var(--bg)); }
 .bbirth-number { margin: 0; color: var(--muted-text); font-size: 14px; font-variant-numeric: tabular-nums; }
 .bbirth-where { display: grid; gap: 16px; justify-self: stretch; text-align: start; animation: bbirth-pop 180ms ease-out both; }
 .bbirth-question { margin: 0; font-size: 18px; font-weight: 700; }
@@ -76,12 +81,11 @@
 .bbirth-rows .bitc-part-title { margin-block: 6px -8px; }
 .bbirth-where .bitc-acts .bitc-seg-btn.is-main { flex: 0 0 auto; min-width: 9rem; padding-inline: 28px; }
 
-/* A wide screen: the Bit on the left, its words on the right, the bubble pointing at it. */
+/* A wide screen: the Bit and its balloon on the left, the answers on the right. */
 @media (min-aspect-ratio: 5 / 4) and (min-width: 720px) {
   .bbirth-scene { grid-template-columns: auto minmax(0, 34rem); justify-content: center; align-items: center; column-gap: clamp(28px, 5vw, 80px); }
   .bbirth-words { justify-items: start; text-align: start; }
-  .bbirth-say::before { left: -8px; top: calc(50% - 6px); border-top: 0; border-bottom: 2px solid var(--bbirth-ink); }
-  .bbirth-figure { width: clamp(150px, min(32vw, 62vh), 360px); }
+  .bbirth-hero { --bbirth-fig: clamp(150px, min(30vw, 52vh), 340px); }
   /* The pictures of the two top bars are whole bars: given the room, the clock and Bit beside it read. */
   .bbirth-scene { transition: grid-template-columns 240ms ease-out; } /* Bit slides aside, never jumps */
   .bbirth-scene:has(.bitc-bars) { grid-template-columns: auto minmax(0, 56rem); }

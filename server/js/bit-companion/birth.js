@@ -135,7 +135,6 @@
     const look = window.BitApp?.personal();
     if (look?.accent) u.root.style.setProperty('--bbirth-ink', look.accent);
     const hello = say(lineFor(bit));
-    const words = makeEl('p', 'bbirth-say', hello);
     const number = makeEl('p', 'bbirth-number', bit?.number ? say('mybit_number', { n: num(bit.number) }) : say('mybit_local'));
     // Next goes on sooner; nobody has to press it. Reading takes as long with reduced motion.
     const next = button('bitc-seg-btn is-main', say('mybit_guide_next'), () => where(u), u.signal);
@@ -143,7 +142,8 @@
     acts.append(next);
     const box = makeEl('section', 'bbirth-where');
     box.append(acts);
-    u.words.replaceChildren(u.title, words, number, box);
+    u.bubble.replaceChildren(makeEl('p', 'bbirth-say', hello));
+    u.words.replaceChildren(u.title, number, box);
     next.focus({ preventScroll: true });
     later(u, () => where(u, true), readMs(hello));
   }
@@ -220,18 +220,22 @@
     title.id = `bbirth-title-${++count}`;
     root.setAttribute('aria-labelledby', title.id);
     const figure = makeEl('div', 'bbirth-figure');
+    // What it says, in a comic balloon over its head; the room is there from the start, so it never moves.
+    const bubble = makeEl('div', 'bbirth-bubble');
     const words = makeEl('div', 'bbirth-words');
-    words.setAttribute('aria-live', 'polite');
+    for (const node of [bubble, words]) node.setAttribute('aria-live', 'polite');
     const note = makeEl('p', 'bbirth-note');
-    const u = { root, figure, words, title, note, phase: 'egg', stop, signal: stop.signal, sprite: null, player: null, fx: null, cells: null, free: false, failed: false, talk: null };
+    const u = { root, figure, bubble, words, title, note, phase: 'egg', stop, signal: stop.signal, sprite: null, player: null, fx: null, cells: null, free: false, failed: false, talk: null };
     u.lead = makeEl('p', 'bbirth-lead', say(bit.founder ? 'mybit_card_text' : 'mybit_birth_line')); // a Founder reads why it has the mark
     u.hint = makeEl('p', 'bbirth-hint', say('mybit_birth_press'));
     u.acts = makeEl('div', 'bitc-acts');
     u.acts.append(button('bitc-seg-btn', say('close'), () => close(), u.signal));
     u.hands = { say, num, post, told, signal: u.signal, note: (text) => { note.textContent = text; } };
     words.append(title, u.lead, u.hint, note);
+    const hero = makeEl('div', 'bbirth-hero');
+    hero.append(bubble, figure);
     const scene = makeEl('div', 'bbirth-scene');
-    scene.append(figure, words);
+    scene.append(hero, words);
     root.append(makeEl('div', 'bbirth-back'), scene);
     document.body.append(root);
     ui = u;

@@ -8486,7 +8486,7 @@ module.exports = {
   mybit_born_3: 'Ik ben er! Als jij gamet, game ik mee. Zakt de FPS in, dan wankel ik.',
   mybit_born_4: 'Hoi! Komt er iets belangrijks binnen, dan licht mijn antenne op en laat mijn scherm zien wat. Discreet, maar niet té.',
   mybit_born_5: 'Aan! Schrijf me in de chat: ik antwoord en pas de instellingen voor je aan. Jij geniet gewoon van het scherm.',
-  mybit_born_6: 'Hoi! Als Claude Code of Codex aan het werk zijn, kruip ik ook achter mijn computer. Ik doe alsof, maar wel met inzet.',
+  mybit_born_6: 'Hoi! Als je weg bent, doe ik een dutje. Als je terugkomt, doe ik alsof ik de hele tijd wakker was.',
   mybit_born_7: 'Hier ben ik! Heb je zo een afspraak, dan kijk ik op mijn horloge tot je het doorhebt.',
   mybit_born_8: 'Hoi! Elke dag samen groei ik een beetje. Geen druk, maar wees lief voor me.',
   mybit_born_9: 'Klaar! Komt er een update, dan pak ik de moersleutel. Ja, ik weet hoe die werkt. Min of meer.',

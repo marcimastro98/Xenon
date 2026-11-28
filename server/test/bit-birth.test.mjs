@@ -257,6 +257,11 @@ test('its hello stays long enough to read, in every language, and Next goes on s
   assert.ok(next && r.document.activeElement === next, 'Next under it, ready for Enter');
   next.click();
   assert.equal(said(r), 'mybit_talk_name', 'Next: the talk at once');
+  // Its line is a balloon over its head, never in the column of answers.
+  const hero = r.stage().querySelector('.bbirth-hero');
+  assert.deepEqual(hero.children.map((n) => n.className), ['bbirth-bubble', 'bbirth-figure'], 'the balloon above Bit');
+  assert.equal(r.stage().querySelector('.bbirth-say').parentNode.className, 'bbirth-bubble');
+  assert.equal(r.stage().querySelector('.bbirth-words .bbirth-say'), null);
   submit(r.stage().querySelector('.bbirth-name'));
   await r.settle();
   r.runTimers();

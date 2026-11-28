@@ -98,13 +98,14 @@
     return { line: say(where ? 'mybit_talk_how' : 'mybit_talk_how_one'), parts: [t.rows, acts], focus: t.rows.querySelector('button') };
   }
 
-  // One step on the stage: its line in Bit's frame, then what answers it; the focus on the first answer.
+  // One step on the stage: its line in the balloon over its head, then what answers it; the focus on the first answer.
   function go(t, step) {
     t.rows = null;
     const view = step(t);
     const box = makeEl('section', 'bbirth-where bbirth-talk');
     box.append(...view.parts);
-    t.u.words.replaceChildren(t.u.title, makeEl('p', 'bbirth-say', view.line), box, t.u.note);
+    t.u.bubble.replaceChildren(makeEl('p', 'bbirth-say', view.line));
+    t.u.words.replaceChildren(t.u.title, box, t.u.note);
     if (step !== name) t.u.player?.play('hop');
     view.focus?.focus({ preventScroll: true });
   }
@@ -120,7 +121,7 @@
 
   /**
    * Starts the talk on the stage, from its name.
-   * @param {{ words: HTMLElement, title: HTMLElement, note: HTMLElement, player?: { play: Function } | null,
+   * @param {{ bubble: HTMLElement, words: HTMLElement, title: HTMLElement, note: HTMLElement, player?: { play: Function } | null,
    *   hands: { say: Function, post: Function, told: Function, note: Function, signal: AbortSignal } }} u the stage
    * @param {{ done: () => void }} end what Done, or an answer that ends it, calls: the stage leaves
    * @param {{ auto?: boolean }} [opts] auto: the hello moved on by itself, not by its Next

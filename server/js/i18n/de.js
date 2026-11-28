@@ -8347,7 +8347,7 @@ module.exports = {
   mybit_born_3: 'Bin da! Wenn du spielst, spiele ich mit. Brechen die FPS ein, komme ich ins Wanken.',
   mybit_born_4: 'Hallo! Kommt etwas Wichtiges rein, leuchtet meine Antenne und mein Bildschirm zeigt, was. Dezent, aber nicht zu sehr.',
   mybit_born_5: 'Eingeschaltet! Schreib mir im Chat: Ich antworte und ändere die Einstellungen für dich. Du genießt einfach den Bildschirm.',
-  mybit_born_6: 'Hallo! Wenn Claude Code oder Codex arbeiten, setze ich mich auch an meinen Computer. Nur zum Schein, aber mit vollem Einsatz.',
+  mybit_born_6: 'Hallo! Wenn du weg bist, mache ich ein Nickerchen. Wenn du zurückkommst, tue ich so, als wäre ich die ganze Zeit wach gewesen.',
   mybit_born_7: 'Da bin ich! Hast du gleich einen Termin, schaue ich auf die Uhr, bis du es merkst.',
   mybit_born_8: 'Hallo! Mit jedem gemeinsamen Tag wachse ich ein bisschen. Kein Druck, aber sei nett zu mir.',
   mybit_born_9: 'Bereit! Kommt ein Update, hole ich den Schraubenschlüssel. Ja, ich kann damit umgehen. So ungefähr.',

@@ -8498,7 +8498,7 @@ module.exports = {
   mybit_born_3: 'I’m here! When you play, I play too. If the FPS drops, I wobble.',
   mybit_born_4: 'Hi! When something important comes in, my antenna lights up and my screen shows what. Discreet, but not too discreet.',
   mybit_born_5: 'Switched on! Write to me in the chat: I answer and change the settings for you. You just enjoy the screen.',
-  mybit_born_6: 'Hi! When Claude Code or Codex are working, I sit at my computer too. I’m pretending, but I mean it.',
+  mybit_born_6: 'Hi! When you’re away, I take a nap. When you come back, I act like I was awake the whole time.',
   mybit_born_7: 'Here I am! If you have something on soon, I look at my watch until you notice.',
   mybit_born_8: 'Hi! Every day together I grow a little. No pressure, but be nice to me.',
   mybit_born_9: 'Ready! When an update comes, I grab the spanner. Yes, I know how to use it. More or less.',

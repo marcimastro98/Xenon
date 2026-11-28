@@ -8379,7 +8379,7 @@ module.exports = {
   mybit_born_3: '¡Ya estoy! Cuando juegas, yo también juego. Si caen los FPS, me tambaleo.',
   mybit_born_4: '¡Hola! Si llega algo importante, se me enciende la antena y mi pantalla te dice qué. Discreto, pero no tanto.',
   mybit_born_5: '¡Encendido! Escríbeme en el chat: te respondo y cambio yo los ajustes. Tú disfruta de la pantalla.',
-  mybit_born_6: '¡Hola! Cuando Claude Code o Codex trabajan, yo también me pongo al ordenador. Finjo, pero con ganas.',
+  mybit_born_6: '¡Hola! Cuando no estás, me echo una siesta. Cuando vuelves, hago como que estuve despierto todo el rato.',
   mybit_born_7: '¡Aquí estoy! Si tienes un compromiso pronto, miro el reloj hasta que te des cuenta.',
   mybit_born_8: '¡Hola! Cada día juntos crezco un poco. Sin presión, pero trátame bien.',
   mybit_born_9: '¡Listo! Cuando llega una actualización, saco la llave inglesa. Sí, sé usarla. Más o menos.',
