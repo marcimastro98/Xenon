@@ -66,8 +66,12 @@ async function rename(from, to) {
   }
 }
 
+// A task made from an admin prompt can only be removed from one: say so, never fail silently.
 function removeTraces(manifest) {
-  for (const t of TASKS) run('schtasks', ['/Delete', '/TN', t, '/F']);
+  for (const t of TASKS) {
+    const r = run('schtasks', ['/Delete', '/TN', t, '/F']);
+    if (!r.ok && !/cannot find|impossibile trovare/i.test(r.out)) console.warn(`task "${t}" not removed (${r.out.trim()}): from an admin PowerShell run  schtasks /Delete /TN "${t}" /F`);
+  }
   run('reg', ['delete', RUN_KEY, '/v', RUN_VALUE, '/f']);
   for (const key of [UNINSTALL_KEY, manifest.installerKey]) if (key) run('reg', ['delete', key, '/f']);
   for (const lnk of shortcuts(env)) fs.rmSync(lnk, { force: true });
@@ -111,14 +115,20 @@ async function clear(manifest) {
 async function restore(manifest) {
   await clear(manifest);
   for (const p of manifest.moved) await rename(p + PARKED, p);
+  const failed = [];
   for (const t of manifest.tasks) {
-    const r = ps(`Register-ScheduledTask -TaskName ${quote(t)} -Xml (Get-Content -Raw -LiteralPath ${quote(path.join(dir, t + '.xml'))}) -Force | Out-Null`);
-    if (!r.ok) console.warn('task ' + t + ' not restored: ' + r.out.trim());
+    const cmd = `Register-ScheduledTask -TaskName ${quote(t)} -Xml (Get-Content -Raw -LiteralPath ${quote(path.join(dir, t + '.xml'))}) -Force | Out-Null`;
+    if (!ps(cmd).ok) failed.push(cmd);
   }
   if (manifest.run) run('reg', ['add', RUN_KEY, '/v', RUN_VALUE, '/t', 'REG_SZ', '/d', manifest.run, '/f']);
   for (const file of ['uninstall.reg', 'installer.reg']) if (fs.existsSync(path.join(dir, file))) run('reg', ['import', path.join(dir, file)]);
   shortcuts(env).forEach((lnk, i) => { const saved = path.join(dir, `shortcut-${i}.lnk`); if (manifest.shortcuts.includes(lnk) && fs.existsSync(saved)) fs.copyFileSync(saved, lnk); });
   for (const t of manifest.tasks) run('schtasks', ['/Run', '/TN', t]);
+  fs.rmSync(manifestFile, { force: true });
+  if (failed.length) {
+    console.warn(`Restored, except these tasks; from an admin PowerShell run:\n  ${failed.join('\n  ')}\nthen delete ${dir}`);
+    return;
+  }
   fs.rmSync(dir, { recursive: true, force: true });
   console.log('Restored: your Xenon is back and starting.');
 }

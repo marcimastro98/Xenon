@@ -37,6 +37,7 @@ function normalizeHubApp(source) {
     // over it on first hydrate when there is one.
     whatsNewSeen: typeof source.whatsNewSeen === 'string' ? source.whatsNewSeen.trim().slice(0, 64) : '',
     releaseNotesSeen: typeof source.releaseNotesSeen === 'string' ? source.releaseNotesSeen.trim().slice(0, 32) : '',
+    notesAtBirth: typeof source.notesAtBirth === 'string' ? source.notesAtBirth.trim().slice(0, 32) : '',
     updateFailSeen: typeof source.updateFailSeen === 'string' ? source.updateFailSeen.trim().slice(0, 64) : '',
     discordInviteSeen: source.discordInviteSeen === true,
     // Usage history. Server-owned; the POST guard below keeps a client save from

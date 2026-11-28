@@ -207,6 +207,7 @@ function keepStoredOnSave(prev, incoming, isRemote) {
     // POST /update/notice-seen owns these two. whatsNewSeen has two writers, so
     // a mirror that has not heard yet can never empty it.
     incoming.releaseNotesSeen = prev.releaseNotesSeen || '';
+    incoming.notesAtBirth = prev.notesAtBirth || '';   // the engine's, from the install's birth
     incoming.updateFailSeen = prev.updateFailSeen || '';
     if (prev.whatsNewSeen && !incoming.whatsNewSeen) incoming.whatsNewSeen = prev.whatsNewSeen;
     if (Number(prev.supportAppealYear) > (Number(incoming.supportAppealYear) || 0)) {

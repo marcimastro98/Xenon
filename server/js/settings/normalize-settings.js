@@ -98,6 +98,7 @@ function normalizeSettings(source) {
     // Mirror of normalizeHubSettings in server/settings/normalize-hub-settings.js — keep in step.
     whatsNewSeen: typeof value.whatsNewSeen === 'string' ? value.whatsNewSeen.trim().slice(0, 64) : '',
     releaseNotesSeen: typeof value.releaseNotesSeen === 'string' ? value.releaseNotesSeen.trim().slice(0, 32) : '',
+    notesAtBirth: typeof value.notesAtBirth === 'string' ? value.notesAtBirth.trim().slice(0, 32) : '',
     updateFailSeen: typeof value.updateFailSeen === 'string' ? value.updateFailSeen.trim().slice(0, 64) : '',
     discordInviteSeen: value.discordInviteSeen === true,
     // Usage history, server-owned (server.js counts the days; POST /settings

@@ -95,6 +95,7 @@ const HUB_DEFAULTS_APP = Object.freeze({
   // to answer either card a second time.
   whatsNewSeen: '',
   releaseNotesSeen: '',
+  notesAtBirth: '',   // written once, by a new install's first settings (updates/notices-at-birth.js)
   updateFailSeen: '',
   discordInviteSeen: false,
   // Voice channels pinned to the top of the Discord widget's Channels tab, as

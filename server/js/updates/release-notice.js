@@ -74,9 +74,11 @@
   }
 
   // Someone who used Xenon before this boot. What's New does not count: a new install
-  // is shown it on its first boot, and closing it there must not end the question.
-  function returningUser({ asked, notesSeen, tourSeen }) {
-    return !!(asked || notesSeen || tourSeen);
+  // is shown it on its first boot, and closing it there must not end the question. Nor do the
+  // notes a new install was born having read (notesAtBirth): since 5.2.0 every new install
+  // started with them read, and its first run took it for an update and skipped the question.
+  function returningUser({ asked, notesSeen, tourSeen, notesAtBirth = '' }) {
+    return !!(asked || (notesSeen && notesSeen !== notesAtBirth) || tourSeen);
   }
 
   return { compare, shortVersion, localText, pick, failurePending, returningUser, summary };
