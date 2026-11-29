@@ -819,15 +819,14 @@ function refreshHotkeyListener() {
   }
   if (!want) { _cancelHotkeyRetry(); _stopHotkeyListener(); _hotkey.state = 'off'; _hotkey.slots = {}; return; }
   if (_hotkey.proc && !changed && !_hotkey.recheck) return;   // already right
-  if (_hotkey.proc && !changed) {
-    // A recheck: start the new helper only once the old one has let its combos
-    // go, or the new one finds every combo held, by us.
-    _hotkey.proc.once('exit', () => { if (!_shuttingDown) { try { refreshHotkeyListener(); } catch { /* next save retries */ } } });
-    _stopHotkeyListener();
+  // A recheck or a new table (a preset's Deck keys, the menu's key): the new helper starts
+  // only once the old one has let its combos go, or it finds them held, by us.
+  if (_hotkey.proc || _hotkey.leaving > 0) {
+    _hotkey.state = 'starting';
+    _stopHotkeyListener(() => { if (!_shuttingDown) { try { refreshHotkeyListener(); } catch { /* next save retries */ } } });
     return;
   }
   _hotkey.recheck = false;
-  _stopHotkeyListener();
   _widgetKeys.setRelease(false);
   let helperOk = false;
   try { helperOk = fs.existsSync(HELPER_EXE); } catch {}

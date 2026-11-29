@@ -111,3 +111,25 @@ test('a shutdown between stopping the old helper and its exit starts no new one'
   await tick(); await tick();
   assert.equal(r.spawned.length, 1);
 });
+
+// A first run's preset adds Deck keys right before "press the key": the table changed, and the
+// new helper used to start while the old one still held Alt+Shift+X, read it as taken and left
+// the key dead for 15 s.
+test('a new table starts the new helper only once the old one has let its combos go', async () => {
+  const r = rig(() => [0, 1, 2]);
+  r.ctx.refreshHotkeyListener();
+  await tick();
+  const old = r.spawned[0];
+  old.stdin.end = () => {};   // still holding its combos
+  r.ctx._hotkeyBindings = () => [{ slot: 'spotlight', combo: 'alt+space' }, { slot: 'menu', combo: 'ctrl+alt+shift+f7' }, { slot: 'deck-0', combo: 'ctrl+shift+f12' }];
+  r.ctx.refreshHotkeyListener();
+  await tick(); await tick();
+  assert.equal(r.spawned.length, 1, 'not while the old one holds the keys');
+  r.ctx.refreshHotkeyListener();
+  await tick();
+  assert.equal(r.spawned.length, 1, 'a second change while it leaves starts nothing either');
+  old.emit('exit', 0);
+  await tick(); await tick();
+  assert.equal(r.spawned.length, 2, 'one new helper, once');
+  assert.deepEqual({ ...r.ctx._hotkey.slots }, { spotlight: 'listening', menu: 'listening', 'deck-0': 'listening' });
+});

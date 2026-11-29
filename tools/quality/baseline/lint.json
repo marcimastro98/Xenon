@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5864,
+  "total": 5863,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -1186,7 +1186,6 @@
     "server/js/system/battery-widget.js complexity/useArrowFunction": 1,
     "server/js/system/battery-widget.js suspicious/useIterableCallbackReturn": 1,
     "server/js/system/macos-fda.js complexity/useArrowFunction": 1,
-    "server/js/system/macos-fda.js complexity/useOptionalChain": 1,
     "server/js/system/network.js complexity/useOptionalChain": 4,
     "server/js/system/power-widget.js complexity/useArrowFunction": 1,
     "server/js/system/power-widget.js complexity/useOptionalChain": 2,

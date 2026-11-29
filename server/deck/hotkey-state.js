@@ -6,7 +6,7 @@
 // opens/refocuses the /spotlight Edge app-mode window on the main PC. State is
 // surfaced to Settings via GET /search/hotkey-status; 'taken' means another
 // app (PowerToys Run on Alt+Space, typically) owns the combo.
-const _hotkey = { proc: null, combo: '', combos: '', state: 'off', diedAt: 0, failures: 0, bindings: [], slots: {}, recheck: false, takenChecks: 0 };
+const _hotkey = { proc: null, combo: '', combos: '', state: 'off', diedAt: 0, failures: 0, bindings: [], slots: {}, recheck: false, takenChecks: 0, leaving: 0, afterLeave: null };
 
 // The table the helper is handed, in the order it is handed it: the helper
 // addresses a combo by its POSITION, so this array IS the wire format and the
@@ -25,14 +25,27 @@ const MAX_HOTKEY_BINDINGS = 16;
 const HOTKEY_RETRY_MS = 15000;
 const HOTKEY_RETRY_MAX_MS = 5 * 60 * 1000;
 
-function _stopHotkeyListener() {
+// Stops the helper. `then` runs once every helper stopped so far has exited: one started
+// before that finds its combos still held, by us, reads them as taken and leaves the key dead
+// until the next look (15 s), which is what a first run's "press the key" met.
+function _stopHotkeyListener(then) {
   const p = _hotkey.proc;
   _hotkey.proc = null;
-  if (!p) return;
-  try { p.stdin.end(); } catch {}
-  const force = setTimeout(() => { try { p.kill(); } catch {} }, 2000);
-  force.unref();
-  p.once('exit', () => clearTimeout(force));
+  if (p) {
+    _hotkey.leaving++;
+    try { p.stdin.end(); } catch {}
+    const force = setTimeout(() => { try { p.kill(); } catch {} }, 2000);
+    force.unref();
+    p.once('exit', () => {
+      clearTimeout(force);
+      _hotkey.leaving = Math.max(0, _hotkey.leaving - 1);
+      const next = _hotkey.leaving === 0 ? _hotkey.afterLeave : null;
+      if (next) { _hotkey.afterLeave = null; next(); }
+    });
+  }
+  if (!then) return;
+  if (_hotkey.leaving > 0) _hotkey.afterLeave = then;
+  else then();
 }
 
 module.exports = {
