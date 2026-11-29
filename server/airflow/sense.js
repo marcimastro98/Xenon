@@ -4,6 +4,7 @@
 // control runs at, the temperatures and the power. Pure. `at` is the engine's
 // clock; `readAt` the newest reading any driver gave (null when none answered), so
 // a reading that stopped coming is never taken for a new one.
+const { STALE_MS } = require('./limits.js');
 
 const finite = (v) => typeof v === 'number' && Number.isFinite(v);
 
@@ -11,8 +12,9 @@ const finite = (v) => typeof v === 'number' && Number.isFinite(v);
  * @param {{ id: string, channels: () => any[] }[]} drivers
  * @param {(any|null)[]} polls each driver's poll(), null while it is not answering
  * @param {number} at the engine's clock
+ * @param {Record<string, { value: number, at: number }>} [before] the last tick's temperatures
  */
-function mergePolls(drivers, polls, at) {
+function mergePolls(drivers, polls, at, before = {}) {
   const snap = { at, readAt: null, temps: {}, power: {}, tachs: {}, duty: {}, found: [], guard: null, answering: [] };
   drivers.forEach((d, i) => {
     const p = polls[i];
@@ -29,6 +31,12 @@ function mergePolls(drivers, polls, at) {
     snap.guard ??= p.guard || null;
     for (const ch of d.channels()) snap.found.push({ ...ch, driver: d.id });
   });
+  // A temperature missing from one poll (a USB reply lost, a key left out of one service
+  // read) stands with its own age, as a late one does; the safety layer drops it past
+  // STALE_MS. Dropped at once, one lost LINK hub reply ended a fan check (29 Nov 2026).
+  for (const [k, r] of Object.entries(before)) {
+    if (!(k in snap.temps) && r && finite(r.at) && at - r.at <= STALE_MS) snap.temps[k] = r;
+  }
   return snap;
 }
 
