@@ -70,8 +70,9 @@ function createPumpBackup({ store, dir, clock = Date.now, changed = () => {} }) 
       const moments = Array.isArray(s.moments) ? s.moments.map((m) => (m && typeof m === 'object' ? { ...m, show: point(m.show) } : m)) : s.moments;
       screens[id] = { ...s, base: point(s.base), moments };
     }
-    const direct = typeof section.direct === 'boolean' ? section.direct : undefined;
-    await store.update((cur) => ({ model: Model.normalize({ v: section.v, screens, seen: cur.seen, direct: direct ?? cur.direct }) }));
+    // Only a choice the person made comes back: a 5.3.0 backup's `direct` was the old default.
+    const chosen = typeof section.direct === 'boolean' && Number(section.v) >= Model.DIRECT_CHOSEN_FROM;
+    await store.update((cur) => ({ model: Model.normalize({ v: Model.VERSION, screens, seen: cur.seen, direct: chosen ? section.direct : cur.direct }) }));
     changed();
   }
 

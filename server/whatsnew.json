@@ -445,6 +445,40 @@
   "url": "https://github.com/marcimastro98/Xenon/releases/latest",
   "releases": [
     {
+      "version": "5.3.1",
+      "news": [],
+      "fixes": [
+        {
+          "area": {
+            "it": "Pompa",
+            "en": "Pump",
+            "es": "Bomba",
+            "fr": "Pompe",
+            "de": "Pumpe",
+            "pt": "Bomba",
+            "ru": "Помпа",
+            "nl": "Pomp",
+            "ko": "펌프",
+            "ja": "ポンプ",
+            "zh": "水泵"
+          },
+          "text": {
+            "it": "Xenon non disegna più da solo sullo schermo di una pompa iCUE LINK: lo fa solo se lo accendi tu, nella scheda della pompa. Con la 5.3.0 partiva da solo con iCUE chiuso, anche su pompe dove nessuno l'aveva scelto.",
+            "en": "Xenon no longer draws on an iCUE LINK pump screen by itself: it does only once you turn it on, in the pump's card. In 5.3.0 it started on its own with iCUE closed, even on pumps where nobody had chosen it.",
+            "es": "Xenon ya no dibuja por su cuenta en la pantalla de una bomba iCUE LINK: solo lo hace si lo enciendes tú, en la tarjeta de la bomba. En la 5.3.0 empezaba solo con iCUE cerrado, incluso en bombas donde nadie lo había elegido.",
+            "fr": "Xenon ne dessine plus de lui-même sur l'écran d'une pompe iCUE LINK : il le fait seulement si tu l'actives, dans la carte de la pompe. En 5.3.0, il démarrait seul avec iCUE fermé, même sur des pompes où personne ne l'avait choisi.",
+            "de": "Xenon zeichnet nicht mehr von selbst auf den Bildschirm einer iCUE-LINK-Pumpe: nur noch, wenn du es auf der Karte der Pumpe einschaltest. In 5.3.0 startete es bei geschlossenem iCUE von allein, auch auf Pumpen, wo es niemand gewählt hatte.",
+            "pt": "O Xenon já não desenha sozinho no ecrã de uma bomba iCUE LINK: só o faz se o ligares, no cartão da bomba. Na 5.3.0 começava sozinho com o iCUE fechado, mesmo em bombas onde ninguém o tinha escolhido.",
+            "ru": "Xenon больше не рисует сам на экране помпы iCUE LINK: только если вы включите это в карточке помпы. В 5.3.0 он начинал сам при закрытом iCUE, даже там, где этого никто не выбирал.",
+            "nl": "Xenon tekent niet meer uit zichzelf op het scherm van een iCUE LINK-pomp: alleen als je het aanzet, op de kaart van de pomp. In 5.3.0 begon het vanzelf met iCUE dicht, ook op pompen waar niemand het had gekozen.",
+            "ko": "Xenon이 더 이상 iCUE LINK 펌프 화면에 스스로 그리지 않습니다. 펌프 카드에서 직접 켤 때만 그립니다. 5.3.0에서는 iCUE가 닫혀 있으면 아무도 선택하지 않은 펌프에서도 저절로 시작했습니다.",
+            "ja": "Xenon が iCUE LINK のポンプ画面に勝手に描くことはなくなりました。ポンプのカードでオンにしたときだけ描きます。5.3.0 では iCUE を閉じていると、誰も選んでいないポンプでも自動で始まっていました。",
+            "zh": "Xenon 不再自行在 iCUE LINK 水泵屏幕上绘制：只有你在水泵卡片里打开后才会绘制。在 5.3.0 中，关闭 iCUE 时它会自动开始，即使没人选择过。"
+          }
+        }
+      ]
+    },
+    {
       "version": "5.3.0",
       "news": [
         {

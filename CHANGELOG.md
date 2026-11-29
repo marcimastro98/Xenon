@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [v5.3.1] - 29-11-2026
+
+### 🐛 Fixed
+- **Xenon no longer takes over an iCUE LINK pump screen by itself.** In 5.3.0, with iCUE closed, Xenon started sending its picture to the round screen of an iCUE LINK AIO LCD as soon as it found one, on every PC, even where nobody had asked for it; on some pumps the screen then showed a warning sign. Xenon now draws on it only once you turn on Xenon drives the screen itself, in the pump's card in Xenon → Screens or in its Look tab. Everyone starts with it off after this update, including PCs where 5.3.0 had turned it on, and a pump settings backup made with 5.3.0 does not turn it back on. Bit, the Deck and the paired phone can still turn it on when you ask. To keep Xenon away from the pump screen whatever the setting, set the Windows user variable `XENON_PUMP_DIRECT` to `0` and restart the PC.
+
 ## [v5.3.0] - 29-11-2026
 
 ### ✨ Added

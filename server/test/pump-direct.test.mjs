@@ -192,12 +192,12 @@ test('only the real Xenon draws on a real screen: not a copy on another port, no
   assert.equal(startPumpDirect({ store, detect: async () => [], port: 3031, dataDir: os.tmpdir(), changed: () => {}, platform: 'win32', env: {} }), null);
 });
 
-test('the setting is on by default, changes only with a yes or no, and survives a restart and a backup', async (t) => {
-  assert.equal(Model.normalize({}).direct, true);
-  assert.equal(Model.normalize({ direct: false }).direct, false);
-  assert.equal(Model.normalize({ direct: 'no' }).direct, true, 'anything but false is the default');
-  assert.equal(Edit.setDirect(Model.normalize({}), true), null, 'no change, nothing written');
-  assert.equal(Edit.setDirect(Model.normalize({}), false).model.direct, false);
+test('the setting is off by default, changes only with a yes or no, and survives a restart and a backup', async (t) => {
+  assert.equal(Model.normalize({}).direct, false);
+  assert.equal(Model.normalize({ v: Model.VERSION, direct: true }).direct, true);
+  assert.equal(Model.normalize({ v: Model.VERSION, direct: 'yes' }).direct, false, 'anything but true is the default');
+  assert.equal(Edit.setDirect(Model.normalize({}), false), null, 'no change, nothing written');
+  assert.equal(Edit.setDirect(Model.normalize({}), true).model.direct, true);
   assert.equal(Edit.setDirect(Model.normalize({}), 'off').error, 'bad_direct');
   assert.ok(Model.VIAS.includes('direct'));
 
@@ -216,4 +216,10 @@ test('the setting is on by default, changes only with a yes or no, and survives 
   assert.equal(store.peek().direct, false, 'a backup brings the choice back');
   await backup.restore({ v: 1, screens: {} });
   assert.equal(store.peek().direct, false, 'an older backup without it keeps the current choice');
+  await store.update((m) => Edit.setDirect(m, true));
+  await backup.restore({ v: 1, screens: {} });
+  assert.equal(store.peek().direct, true, 'an older backup without it keeps the current choice, on too');
+  await store.update((m) => Edit.setDirect(m, false));
+  await backup.restore({ v: 1, screens: {}, direct: true });
+  assert.equal(store.peek().direct, false, 'a 5.3.0 backup does not turn it back on: there `true` was the default');
 });

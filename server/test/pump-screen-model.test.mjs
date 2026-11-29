@@ -56,7 +56,7 @@ test('the model drops what it does not know and caps the screens', () => {
   assert.equal(m.screens['BAD ID'], undefined);
   assert.deepEqual(m.seen.pump, { shape: 'round', w: 480, h: 480, via: 'browser' });
   assert.equal(m.extra, undefined);
-  assert.equal(m.v, 1);
+  assert.equal(m.v, Model.VERSION);
 });
 
 test('a screen keeps sound defaults: alerts on, text hidden, lights follow the screen', () => {
@@ -170,4 +170,17 @@ test('the rules of every known screen reach the situations engine, set up or not
   const m = Model.normalize({ screens: { a: Model.withSetup(null, 'clock') }, seen: { b: {} } });
   const rules = rulesOf(m).map(W.format).sort();
   assert.deepEqual(rules, ['game', 'game', 'music']);
+});
+
+// 5.3.0 drew on iCUE LINK pump screens nobody had asked it to (a TITAN 360 RX showed a warning
+// afterwards). Xenon drawing over USB is off until the person turns it on, and every file 5.3.0
+// saved (v1, where `direct: true` was only the old default) reads as off.
+test('Xenon drawing on a pump screen by itself is off until the person turns it on', () => {
+  assert.equal(Model.normalize({}).direct, false, 'a new install');
+  assert.equal(Model.normalize({ v: 1, screens: {}, direct: true }).direct, false, 'a 5.3.0 file with the old default');
+  assert.equal(Model.normalize({ direct: true }).direct, false, 'no version, no choice');
+  const turnedOn = Edit.setDirect(Model.normalize({}), true).model;
+  assert.equal(turnedOn.direct, true, 'turned on by the person');
+  assert.equal(Model.normalize(JSON.parse(JSON.stringify(turnedOn))).direct, true, 'stays on after a save and a restart');
+  assert.equal(Model.normalize({ ...turnedOn, direct: false }).direct, false, 'turned off again');
 });

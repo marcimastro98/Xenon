@@ -5,11 +5,13 @@
 // what the pump's lights follow, and how the screen is mounted. One owner for the
 // rules: the server's store (require), the menu, Bit, the Deck and the tests.
 //
-//   { v: 1, screens: { pump: { base, moments: [{ when, show }], alerts, leds, look } },
-//     seen: { pump: { shape, w, h, via } }, direct: true }
+//   { v: 2, screens: { pump: { base, moments: [{ when, show }], alerts, leds, look } },
+//     seen: { pump: { shape, w, h, via } }, direct: false }
 //
 // direct: whether Xenon draws by itself on a pump screen it has a driver for, while none of
-// that screen's own programs runs (pump-screen/direct.js). On unless the person turns it off.
+// that screen's own programs runs (pump-screen/direct.js). Off until the person turns it on:
+// 5.3.0 had it on by default and took over screens nobody chose, so a v1 file (where `true`
+// was only that default) reads as off, and only a v2 file keeps the person's own choice.
 //
 // A screen nobody set up yet shows the 'game' setup, so a pump is never blank.
 ((root, factory) => {
@@ -22,7 +24,9 @@
   const When = inNode ? require('../layers/layer-when.js') : globalThis.LayerWhen;
   const Fx = inNode ? require('./ring-effects.js') : globalThis.PumpRingEffects;
 
-  const VERSION = 1;
+  const VERSION = 2;
+  // The first version where `direct` is the person's choice, not a default.
+  const DIRECT_CHOSEN_FROM = 2;
   const SHAPES = Object.freeze(['round', 'square', 'wide']);
   // How the screen reaches Xenon: iCUE's widget, NZXT CAM's web page, a screen
   // Windows sees as a monitor, Xenon itself over USB (direct), or a plain browser tab (a
@@ -180,7 +184,7 @@
 
   function normalize(raw) {
     const r = obj(raw);
-    return { v: VERSION, screens: cleanMap(r.screens, normalizeScreen), seen: cleanMap(r.seen, normalizeSeen), direct: r.direct !== false };
+    return { v: VERSION, screens: cleanMap(r.screens, normalizeScreen), seen: cleanMap(r.seen, normalizeSeen), direct: r.direct === true && Number(r.v) >= DIRECT_CHOSEN_FROM };
   }
 
   const moment = (c, show) => ({ when: { any: [{ c }] }, show });
@@ -212,7 +216,7 @@
   }
 
   return Object.freeze({
-    VERSION, SHAPES, VIAS, MAX_SCREENS, MAX_MOMENTS, ALERTS, ALERT_SECONDS, LED_FOLLOW, LED_MOVES, LED_SPEEDS, LED_PALETTES, LED_COLORS, ROTATIONS, SETUP_NAMES,
+    VERSION, DIRECT_CHOSEN_FROM, SHAPES, VIAS, MAX_SCREENS, MAX_MOMENTS, ALERTS, ALERT_SECONDS, LED_FOLLOW, LED_MOVES, LED_SPEEDS, LED_PALETTES, LED_COLORS, ROTATIONS, SETUP_NAMES,
     DEFAULT_SETUP, screenId, normalize, normalizeScreen, normalizeMoment, normalizeSeen, insertMoment, withSetup, screenFor,
   });
 });

@@ -67,7 +67,7 @@
 <link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/aio-lcd-screen.html">
 <link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/aio-lcd-screen.html">
 <link rel="alternate" hreflang="x-default" href="https://xenon-app.com/aio-lcd-screen.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"CORSAIR 水泵屏幕需要 iCUE 吗？","acceptedAnswer":{"@type":"Answer","text":"iCUE LINK AIO LCD 不需要：关闭 iCUE 时，Xenon 直接通过 USB 在上面绘制，支持 Windows，Linux 为测试版。iCUE 打开时，iCUE 里的 Xenon 水泵小组件也能做到同样的事。"}},{"@type":"Question","name":"免费吗？","acceptedAnswer":{"@type":"Answer","text":"是的。水泵屏幕、Xenon 和仪表两种样式以及你自己的图片都免费，也不需要账户。"}},{"@type":"Question","name":"Mac 或 Linux 能用吗？","acceptedAnswer":{"@type":"Answer","text":"iCUE LINK AIO LCD 在 Linux 上可作为测试版使用，需关闭 OpenLinkHub。其他水泵需要 Windows，Mac 上没有水泵屏幕功能。"}},{"@type":"Question","name":"怎样把 GIF 放到 AIO 水冷屏幕上？","acceptedAnswer":{"@type":"Answer","text":"打开 Xenon → 屏幕，点一下水泵，在显示内容里选一行。选择你自己的图片，再选使用自己的图片或 GIF，然后挑一个最大 20 MB 的 PNG、JPG、WebP、GIF 或 WebM 文件。"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"CORSAIR 水泵屏幕需要 iCUE 吗？","acceptedAnswer":{"@type":"Answer","text":"iCUE LINK AIO LCD 不需要：关闭 iCUE 时，Xenon 可以直接通过 USB 在上面绘制，支持 Windows，Linux 为测试版。在 Xenon 的水泵卡片里打开之前，它一直是关闭的。iCUE 打开时，iCUE 里的 Xenon 水泵小组件也能做到同样的事。"}},{"@type":"Question","name":"免费吗？","acceptedAnswer":{"@type":"Answer","text":"是的。水泵屏幕、Xenon 和仪表两种样式以及你自己的图片都免费，也不需要账户。"}},{"@type":"Question","name":"Mac 或 Linux 能用吗？","acceptedAnswer":{"@type":"Answer","text":"iCUE LINK AIO LCD 在 Linux 上可作为测试版使用，需关闭 OpenLinkHub。其他水泵需要 Windows，Mac 上没有水泵屏幕功能。"}},{"@type":"Question","name":"怎样把 GIF 放到 AIO 水冷屏幕上？","acceptedAnswer":{"@type":"Answer","text":"打开 Xenon → 屏幕，点一下水泵，在显示内容里选一行。选择你自己的图片，再选使用自己的图片或 GIF，然后挑一个最大 20 MB 的 PNG、JPG、WebP、GIF 或 WebM 文件。"}}]}</script>
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
@@ -156,7 +156,7 @@
     <div class="tablewrap"><table>
       <thead><tr><th data-i18n="aio.pump.th0">水泵</th><th data-i18n="aio.pump.th1">Xenon 如何连接</th><th data-i18n="aio.pump.th2">系统</th></tr></thead>
       <tbody>
-        <tr><td data-i18n="aio.pump.r0c0">CORSAIR iCUE LINK AIO LCD</td><td data-i18n="aio.pump.r0c1">关闭 iCUE 时直接通过 USB 连接，每秒最多 20 帧。iCUE 打开时 Xenon 会让开，绝不会关闭 iCUE</td><td data-i18n="aio.pump.r0c2">Windows；Linux（测试版，需关闭 OpenLinkHub）</td></tr>
+        <tr><td data-i18n="aio.pump.r0c0">CORSAIR iCUE LINK AIO LCD</td><td data-i18n="aio.pump.r0c1">关闭 iCUE 并打开此功能后，直接通过 USB 连接，每秒最多 20 帧。iCUE 打开时 Xenon 会让开，绝不会关闭 iCUE</td><td data-i18n="aio.pump.r0c2">Windows；Linux（测试版，需关闭 OpenLinkHub）</td></tr>
         <tr><td data-i18n="aio.pump.r1c0">在 iCUE 中使用的 CORSAIR 水泵屏幕</td><td data-i18n="aio.pump.r1c1">在 iCUE 中添加 Xenon 的水泵小组件，并选它作为水泵屏幕的内容</td><td data-i18n="aio.pump.r1c2">Windows</td></tr>
         <tr><td data-i18n="aio.pump.r2c0">带屏幕的 NZXT Kraken</td><td data-i18n="aio.pump.r2c1">把 Xenon 显示的地址粘贴到 NZXT CAM</td><td data-i18n="aio.pump.r2c2">Windows</td></tr>
       </tbody>
@@ -164,7 +164,7 @@
     <p data-i18n="aio.pumps.p1">Xenon 关闭后，水泵会回到它自己的画面。Bit、Deck 按键和配对的手机也能更改显示内容，比如“在水泵上显示时钟”。</p>
 
     <h2 id="faq" data-i18n="aio.h.faq">常见问题</h2>
-    <details><summary data-i18n="aio.faq.icue.q">CORSAIR 水泵屏幕需要 iCUE 吗？</summary><div class="body"><p data-i18n="aio.faq.icue.a">iCUE LINK AIO LCD 不需要：关闭 iCUE 时，Xenon 直接通过 USB 在上面绘制，支持 Windows，Linux 为测试版。iCUE 打开时，iCUE 里的 Xenon 水泵小组件也能做到同样的事。</p></div></details>
+    <details><summary data-i18n="aio.faq.icue.q">CORSAIR 水泵屏幕需要 iCUE 吗？</summary><div class="body"><p data-i18n="aio.faq.icue.a">iCUE LINK AIO LCD 不需要：关闭 iCUE 时，Xenon 可以直接通过 USB 在上面绘制，支持 Windows，Linux 为测试版。在 Xenon 的水泵卡片里打开之前，它一直是关闭的。iCUE 打开时，iCUE 里的 Xenon 水泵小组件也能做到同样的事。</p></div></details>
     <details><summary data-i18n="aio.faq.free.q">免费吗？</summary><div class="body"><p data-i18n="aio.faq.free.a">是的。水泵屏幕、Xenon 和仪表两种样式以及你自己的图片都免费，也不需要账户。</p></div></details>
     <details><summary data-i18n="aio.faq.mac.q">Mac 或 Linux 能用吗？</summary><div class="body"><p data-i18n="aio.faq.mac.a">iCUE LINK AIO LCD 在 Linux 上可作为测试版使用，需关闭 OpenLinkHub。其他水泵需要 Windows，Mac 上没有水泵屏幕功能。</p></div></details>
     <details><summary data-i18n="aio.faq.gif.q">怎样把 GIF 放到 AIO 水冷屏幕上？</summary><div class="body"><p data-i18n-html="aio.faq.gif.a">打开 <strong>Xenon → 屏幕</strong>，点一下水泵，在显示内容里选一行。选择<strong>你自己的图片</strong>，再选<strong>使用自己的图片或 GIF</strong>，然后挑一个最大 20 MB 的 PNG、JPG、WebP、GIF 或 WebM 文件。</p></div></details>

@@ -108,7 +108,7 @@
         domain: 'layers', risk: 'safe', requires: 'pumpDirect',
         ai: {
           name: 'set_pump_direct',
-          description: 'Turn on or off Xenon drawing on the pump screen by itself, over USB, with no other program in between (on by default). It works on the pump screens Xenon knows how to speak to (today the CORSAIR iCUE LINK AIO LCD), on Windows and Linux, and only while the program that came with that screen is closed (iCUE on Windows, OpenLinkHub on Linux): Xenon never closes it, the user does. get_pump_screen says what it does now in direct.state: drawing, busy (direct.app is the program holding the screen), none (no such screen plugged in), failed (direct.reason), off. "on" also tries again at once after a failure. Use it for "put Xenon on my pump without iCUE", "stop drawing on the pump", "why is my pump not showing Xenon".',
+          description: 'Turn on or off Xenon drawing on the pump screen by itself, over USB, with no other program in between (off until the person turns it on). It works on the pump screens Xenon knows how to speak to (today the CORSAIR iCUE LINK AIO LCD), on Windows and Linux, and only while the program that came with that screen is closed (iCUE on Windows, OpenLinkHub on Linux): Xenon never closes it, the user does. get_pump_screen says what it does now in direct.state: drawing, busy (direct.app is the program holding the screen), none (no such screen plugged in), failed (direct.reason), off. "on" also tries again at once after a failure. Use it for "put Xenon on my pump without iCUE", "stop drawing on the pump", "why is my pump not showing Xenon".',
           params: { on: 'on or off' },
         },
       },
