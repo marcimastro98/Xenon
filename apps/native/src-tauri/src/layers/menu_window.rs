@@ -169,7 +169,11 @@ where
         let [x, y, w, h] = at.rect.map(|v| f64::from(v) / at.scale);
         // Raising the window is not enough here: the page inside it needs the
         // focus too, or Esc and the keys never reach it.
-        builder.inner_size(w, h).position(x, y).focused(true)
+        let builder = builder.inner_size(w, h).position(x, y).focused(true);
+        // Its title bar folds into the page (title_bar.rs `fold_menu`); this is the drag back.
+        #[cfg(target_os = "macos")]
+        let builder = builder.initialization_script(crate::title_bar::PAGE_JS);
+        builder
     }
 }
 

@@ -67,7 +67,7 @@ The assistant: chat, voice, memory and the things it can do on the PC.
 | Feature | What it does | Where |
 |---|---|---|
 | **Bit** | The assistant: chat and voice, the AI providers, its memory, its tools, and the looks and widgets it builds. | `server/ai/**` `server/js/ai/**` `server/js/bit-message-card/**` `server/components/AIPanel/**` `server/components/AskSheet/**` `server/components/BitMessage/**` and 3 more |
-| **Your own Bit** | Each person's own Bit: birth, growth, room, items, cards, video, tile, widget kit, site, desktop, pocket, signs. | `server/bit/**` `docs/bit.html` `docs/bit-page.js` `docs/bit-shop.js` `tools/bit-shop-site.mjs` `server/js/bit-companion/**` and 7 more |
+| **Your own Bit** | Each person's own Bit: birth, growth, room, items, cards, video, tile, widget kit, site, desktop, notch, pocket, signs. | `server/bit/**` `docs/bit.html` `docs/bit-page.js` `docs/bit-shop.js` `tools/bit-shop-site.mjs` `server/js/bit-companion/**` and 8 more |
 | **Capabilities** | The one list of things the PC can do, shared by Bit, the Deck and the menu. | `server/capabilities/**` `server/js/capabilities/**` |
 
 ## Store and supporters

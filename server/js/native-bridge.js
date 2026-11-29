@@ -242,7 +242,7 @@
   })();
 
   async function initNativePromo() {
-    if (isNative) return; // already running the native app
+    if (isNative || window.__XENON_NATIVE__ === true || window.__XENON_LAYER_SHELL__ === true) return; // the app, its menu's window too
     // A paired phone or tablet is not a machine the native app installs on: SERVER
     // is the PC there, and the PC would be told to install. Never offered.
     if (window.__xenonRemote) return;
@@ -257,7 +257,7 @@
     // Key off `installed` (the server now checks the app is actually on disk), not
     // the chosen-surface marker — otherwise the promo stayed hidden after the user
     // uninstalled the native app (the marker keeps saying 'native').
-    if (!status || status.installed) return; // already installed -> nothing to offer
+    if (!status || status.installed || status.offered === false) return; // installed, or no installer here
     chip.hidden = false;
 
     // Toggle the card from its row; close on outside-click or Escape.

@@ -369,7 +369,7 @@
       "id": "my-bit",
       "area": "bit",
       "name": "Your own Bit",
-      "what": "Each person's own Bit: birth, growth, room, items, cards, video, tile, widget kit, site, desktop, pocket, signs.",
+      "what": "Each person's own Bit: birth, growth, room, items, cards, video, tile, widget kit, site, desktop, notch, pocket, signs.",
       "files": [
         "server/bit/**",
         "docs/bit.html",
@@ -383,6 +383,7 @@
         "tools/bit-bar-shots/**",
         "apps/native/src-tauri/src/layers/bit_desk.rs",
         "apps/native/src-tauri/src/layers/bit_desk/**",
+        "apps/native/src-tauri/src/monitor/notch.rs",
         "apps/native/src-tauri/src/pocket_window.rs"
       ]
     },

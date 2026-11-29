@@ -13,6 +13,7 @@ const require = createRequire(import.meta.url);
 const Model = require('../bit/model.js');
 const Traits = require('../bit/traits.js');
 const Pocket = require('../bit/pocket.js');
+const { normalizePrefs } = require('../bit/prefs.js');
 const { createBitStore } = require('../bit/store.js');
 const { createHatch, LOCAL_AFTER_MS } = require('../bit/hatch.js');
 const { createRoutes } = require('../bit/handlers.js');
@@ -294,10 +295,21 @@ test("prefs: what a tap opens, and the pocket's own keys (known ones, once each,
   assert.deepEqual((await h.call('POST /api/bit/prefs', { keys: [] })).bit.prefs.keys, [], 'back to the usual four');
 });
 
+test('prefs: a tap can run one key of the pocket, a known one only', async (t) => {
+  const h = harness(t);
+  const set = (await h.call('POST /api/bit/prefs', { tap: 'key', tapKey: 'mic' })).bit.prefs;
+  assert.deepEqual([set.tap, set.tapKey], ['key', 'mic']);
+  for (const bad of ['nope', 7, null, ['mic']]) {
+    assert.equal((await h.call('POST /api/bit/prefs', { tapKey: bad })).error, 'bad_value', JSON.stringify(bad));
+  }
+  assert.equal((await h.call('POST /api/bit/prefs', { tapKey: '' })).bit.prefs.tapKey, '', 'none: the tap opens the pocket');
+  assert.equal(normalizePrefs({ tap: 'key', tapKey: 'gone-key' }).tapKey, '', 'a key an older version kept and this one lacks');
+});
+
 test('the Vitals Bit becomes the companion where it lived', async (t) => {
   const h = harness(t, { settings: { vitals: { pet: { enabled: true, position: 'topbar', sounds: true } } } });
   const r = await h.call('GET /api/bit');
-  assert.deepEqual(r.bit.prefs, { place: 'topbar', reactions: 'normal', sounds: true, classic: false, pose: '', card: 'plain', roam: 'mix', warp: 'any', desk: 'all', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'medium', tap: 'pocket', keys: [], setup: false, met: false });
+  assert.deepEqual(r.bit.prefs, { place: 'topbar', reactions: 'normal', sounds: true, classic: false, pose: '', card: 'plain', roam: 'mix', warp: 'any', desk: 'all', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'medium', deskNotch: true, tap: 'pocket', tapKey: '', keys: [], setup: false, met: false });
   const { prefsFromVitals } = require('../bit/handlers.js');
   assert.equal(prefsFromVitals({ vitals: { pet: { enabled: false, position: 'topbar' } } }).place, 'topbar', 'no Vitals Bit: by the clock all the same');
 });

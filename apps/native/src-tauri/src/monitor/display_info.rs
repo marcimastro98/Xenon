@@ -68,6 +68,8 @@ pub struct DisplayInfo {
     pub scale: f64,
     pub primary: bool,
     pub edge: bool,
+    /// A MacBook's camera cut into its top edge (notch.rs): Bit can live there.
+    pub notch: bool,
 }
 
 impl DisplayInfo {
@@ -138,6 +140,7 @@ fn describe(monitors: Vec<Monitor>, primary: Option<Monitor>) -> Vec<DisplayInfo
                 scale: m.scale_factor(),
                 primary,
                 edge,
+                notch: super::notch_at(m.position().x, m.position().y, s.width, s.height).is_some(),
             }
         })
         .collect()
@@ -152,7 +155,7 @@ pub fn display_list_json(app: &AppHandle) -> serde_json::Value {
 fn display_json(d: &DisplayInfo) -> serde_json::Value {
     serde_json::json!({
         "id": d.id, "label": d.label, "name": d.name, "width": d.width, "height": d.height,
-        "x": d.x, "y": d.y, "scale": d.scale, "primary": d.primary, "edge": d.edge,
+        "x": d.x, "y": d.y, "scale": d.scale, "primary": d.primary, "edge": d.edge, "notch": d.notch,
     })
 }
 

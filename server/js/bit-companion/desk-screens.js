@@ -13,10 +13,17 @@
   // The screens the person chose for it (prefs.deskScreens, [] every one).
   const chosen = () => window.BitApp?.state()?.prefs?.deskScreens || [];
 
-  /** Every screen it may stand on, left to right: never the dashboard's own, which has its Bit already
-   *  (and a kiosk filling it would hide this one). */
+  // 'Widgets only' (usage mode, or the hidden page that stands in for the dashboard, shell-driver.html):
+  // no dashboard on any screen, so every one is free.
+  const widgetsOnly = () => (typeof document === 'object' && document?.documentElement?.hasAttribute('data-shell-driver') === true)
+    || window.UsageMode?.widgetsOnly?.(typeof hubSettings === 'object' && hubSettings ? hubSettings.usageMode : '') === true;
+
+  /** The dashboard's screen, which has its own Bit (and a kiosk filling it would hide this one); '' with none. */
+  const dashboardOf = (state = read()) => (widgetsOnly() ? '' : String(state.active || ''));
+
+  /** Every screen it may stand on, left to right: never the dashboard's own. */
   function usableIds(state = read()) {
-    const dashboard = String(state.active || '');
+    const dashboard = dashboardOf(state);
     return all(state).slice().sort((a, b) => a.x - b.x || a.y - b.y).map((d) => String(d.id)).filter((id) => id !== dashboard);
   }
 
@@ -51,7 +58,7 @@
   }
 
   /** Where Bit may stand: any screen but the dashboard's, which has its own Bit. */
-  const usable = (id, state = read()) => !state.active || !same(id, String(state.active), state);
+  const usable = (id, state = read()) => !dashboardOf(state) || !same(id, dashboardOf(state), state);
 
   /** '' for the main screen, else the id: how a screen is kept in its prefs (deskScreen). */
   const kept = (id, state = read()) => (away(id, state) ? id : '');
@@ -67,5 +74,10 @@
     return Math.min(1, Math.max(0, (d.width - CLOCK_GAP * scale - w) / room));
   }
 
-  window.BitDeskScreens = Object.freeze({ list, next, away, home, same, at, usable, kept });
+  /** True when the screen ('' the main one) has a notch, a MacBook's camera in its top edge, where Bit can
+   *  live (bit_desk/island.rs); `any` true when one of the screens it goes to has. */
+  const notch = (id, state = read()) => find(resolved(id, state), state)?.notch === true;
+  const anyNotch = (state = read()) => all(state).some((d) => d.notch === true);
+
+  window.BitDeskScreens = Object.freeze({ list, next, away, home, same, at, usable, kept, notch, anyNotch, dashboardOf });
 })();

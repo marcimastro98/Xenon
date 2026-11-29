@@ -3,7 +3,7 @@
 use crate::engine_install;
 use crate::backend_child_macos::{backend_entry, start_backend_child};
 #[cfg(any(target_os = "macos", target_os = "linux"))]
-use crate::backend_probe::backend_answers;
+use crate::backend_probe::backend_answers_once;
 
 /// Open a script in Terminal.app and, when `marker` is given, make sure it
 /// actually ran.
@@ -73,7 +73,12 @@ pub(crate) fn spawn_backend_nudge(app: &tauri::AppHandle, port: u16) {
     let home = app.path().home_dir().ok();
     let handle = app.clone();
     std::thread::spawn(move || {
-        if backend_answers(port) {
+        // One look, not the ~8 s poll Linux keeps for its user service: here only
+        // this app starts the engine (its login item opens the app, never node),
+        // so a port with no answer has nobody coming, and waiting held every
+        // launch on the splash for 8 s (29 Nov 2026). A previous engine still
+        // letting go of the port is covered by the engine's own EADDRINUSE retry.
+        if backend_answers_once(port) {
             return;
         }
         if port != 3030 {

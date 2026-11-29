@@ -79,10 +79,12 @@ async function shoot(browser, base, scene, v, outDir, lang) {
   const ctx = await browser.newContext({ viewport: { width: v.width, height: v.height }, isMobile: !!v.isMobile, hasTouch: !!v.hasTouch });
   try {
     for (const [p, json] of Object.entries(SCENES[scene].routes || {})) await ctx.route(`**${p}`, (r) => r.fulfill({ json }));
+    // A scene may load another page or address (`path`) and run a script before the page's own (`init`).
+    if (SCENES[scene].init) await ctx.addInitScript(SCENES[scene].init);
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
-    await page.goto(base, { waitUntil: 'load' });
+    await page.goto(base + (SCENES[scene].path || ''), { waitUntil: 'load' });
     await page.waitForTimeout(2000);
     if (lang) { await page.evaluate((l) => setLang(l), lang); await page.waitForTimeout(500); }
     const sel = await page.evaluate(SCENES[scene].open, SCENES[scene].arg);

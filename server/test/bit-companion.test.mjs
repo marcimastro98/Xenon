@@ -20,7 +20,7 @@ const BIT_ENGINE = require('./fixtures/bit-engine.json');
 const src = (p) => readFileSync(join(SERVER, p), 'utf8');
 const FILES = [...BIT_ENGINE, 'shared/src/bit-clips-move.js', 'js/dialog-focus.js', 'js/ai/bit-app.js', 'js/bit-companion/wardrobe-keep.js', 'js/bit-companion/wardrobe-tabs.js', 'js/bit-companion/wardrobe.js',
   'js/bit-companion/card-dna.js', 'js/bit-companion/card.js', 'js/bit-companion/recap.js', 'js/bit-companion/clip.js', 'js/bit-companion/room-scenery.js',
-  'js/bit-companion/room-panels.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/room.js', 'js/bit-companion/sheet.js', 'js/bit-companion/birth-fx.js', 'js/bit-companion/birth-talk.js', 'js/bit-companion/birth.js', 'js/bit-companion/companion.js', 'js/bit-companion/tile.js', 'js/bit-companion/moments.js', 'js/bit-companion/warp.js'];
+  'js/bit-companion/room-panels.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room.js', 'js/bit-companion/sheet.js', 'js/bit-companion/birth-fx.js', 'js/bit-companion/birth-talk.js', 'js/bit-companion/birth.js', 'js/bit-companion/companion.js', 'js/bit-companion/settings-room.js', 'js/bit-companion/tile.js', 'js/bit-companion/moments.js', 'js/bit-companion/warp.js'];
 
 // The supporters' items come with the view, as the hub made them (server/bit/items.js).
 const HUB_ITEMS = require('./fixtures/bit-hub-items.json').map((it) => ({ ...it, offered: true }));
@@ -800,7 +800,7 @@ test('a closed month is told once, as a message of Bit with its card; a new mont
 
 // ── room-setup.js: where to see it, how it moves on the other screens, what it can do; until it is done ──
 // Loaded on every page with a companion: its signs, and the pocket's styles (a link, no src).
-const ALWAYS = ['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js'];
+const ALWAYS = ['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/settings-room.js'];
 const loaded = (head) => head.children.filter((n) => n.tag === 'script' && !ALWAYS.includes(n.src)).map((n) => n.src);
 
 test('the guided setup is fetched only while it is due', () => {
@@ -930,6 +930,37 @@ test('a moment reaches Bit on the desktop too, even while the page keeps its own
   assert.deepEqual(desk, ['wave', 'hop'], 'a move asked from the chat as well');
 });
 
+test('on a Mac with a notch its room offers the notch or the Dock, and says what the notch is', async () => {
+  const r = rig({ answers: { '/api/bit/prefs': (body) => ({ ok: true, bit: born({ desk: 'main', ...body }) }) } });
+  const btn = (text) => r.sheet().querySelectorAll('.broom-drawer .bitc-seg-btn').find((b) => b.textContent === text);
+  const said = (key) => r.sheet().querySelectorAll('.broom-drawer .bitc-line').some((l) => l.textContent === key);
+  const look = (displays, prefs = {}) => {
+    r.ctx.BitSheet.close?.();
+    r.ctx.__XENON_NATIVE__ = true;
+    r.ctx.__XENON_NATIVE_CAPS__ = { bitDesk: true };
+    r.ctx.navigator = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15' };
+    r.ctx.XenonNative = { ...r.ctx.XenonNative, displayState: () => ({ displays, active: '1' }) };
+    r.tell(born({ desk: 'main', ...prefs }));
+    r.ctx.BitSheet.open();
+    openAbout(r);
+  };
+  const macbook = { id: '1', primary: true, notch: true, x: 0, y: 0 };
+  look([macbook]);
+  assert.equal(btn('mybit_desk_notch_on').getAttribute('aria-pressed'), 'true', 'in the notch by default');
+  assert.ok(said('mybit_desk_notch_line') && said('mybit_desk_wheel') && !said('mybit_guide_desk_line_mac'), 'what the notch is and how to size it, not the Dock line');
+  assert.ok(!said('mybit_guide_desk_line'), 'never the taskbar on a Mac');
+  btn('mybit_desk_notch_off').click();
+  await settle();
+  assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { deskNotch: false } });
+  look([macbook], { deskNotch: false });
+  assert.equal(btn('mybit_desk_notch_off').getAttribute('aria-pressed'), 'true');
+  assert.ok(said('mybit_guide_desk_line_mac') && !said('mybit_guide_desk_line'), 'over the Dock: the Dock line, never the taskbar');
+  look([{ ...macbook, notch: false }]);
+  assert.equal(btn('mybit_desk_notch_on'), undefined, 'no notch, no such choice');
+  look([macbook], { desk: 'off' });
+  assert.equal(btn('mybit_desk_notch_on'), undefined, 'off the desktop: nothing to place');
+});
+
 test('on the desktop: chosen in its room only where the shell draws it, said what it is, with a way back after a drag', async () => {
   const r = rig({ answers: { '/api/bit/prefs': (body) => ({ ok: true, bit: born({ desk: 'main', deskX: 0.3, ...body }) }) } });
   const btn = (text) => r.sheet().querySelectorAll('.broom-drawer .bitc-seg-btn').find((b) => b.textContent === text);
@@ -952,14 +983,14 @@ test('on the desktop: chosen in its room only where the shell draws it, said wha
   look(true, { bitDesk: false });
   assert.ok(!btn('mybit_desk_main') && !said('mybit_desk_needs_app'), 'a new app that cannot draw it here: nothing');
   look(true, { bitDesk: true }, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15');
-  assert.ok(btn('mybit_desk_main') && said('mybit_desk_mac') && !said('mybit_desk_linux'), 'a Mac: the choice and how it differs there');
+  assert.ok(btn('mybit_desk_main') && said('mybit_guide_desk_line_mac') && !said('mybit_desk_linux'), 'a Mac: the choice and how it is there');
   look(true, { bitDesk: true }, 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15');
-  assert.ok(btn('mybit_desk_main') && said('mybit_desk_linux') && !said('mybit_desk_mac'), 'Linux the same');
+  assert.ok(btn('mybit_desk_main') && said('mybit_desk_linux') && !said('mybit_guide_desk_line_mac'), 'Linux the same');
   look(true, { bitDesk: true });
   assert.equal(btn('mybit_desk_main').getAttribute('aria-pressed'), 'true', 'on by default, on the main screen');
   assert.ok(said('mybit_guide_desk_line'), 'with what it is');
   assert.ok(btn('mybit_roam_walk') && btn('mybit_warp_beam'), 'and how it gets around there');
-  assert.ok(!said('mybit_desk_mac') && !said('mybit_desk_linux'), 'no such line on Windows');
+  assert.ok(!said('mybit_guide_desk_line_mac') && !said('mybit_desk_mac') && !said('mybit_desk_linux'), 'no such line on Windows');
   btn('mybit_desk_reset').click();
   await settle();
   assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { deskX: null, deskY: null, deskScreen: '' } }, 'its usual spot: along the bar of the main screen');
@@ -1076,6 +1107,37 @@ test('a tap opens what the person chose: its pocket by default, the chat or its 
   assert.equal(shell.sheet(), null);
 });
 
+test('a tap can run one key of the pocket, picked in its room among what this PC runs; the dashboard Bit runs it', async () => {
+  const keys = [
+    { id: 'mic', icon: 'mic', label: 'deck_act_micMute', act: { run: { type: 'micMute', mode: 'toggle' } } },
+    { id: 'timer', icon: 'timer', label: 'mybit_pocket_timer', act: { run: { type: 'timerStart', label: 'Bit', minutes: '25' } } },
+  ];
+  const kept = {};
+  const r = rig({ answers: { '/api/bit/prefs': (body) => ({ ok: true, bit: born(Object.assign(kept, body)) }), '/api/bit/pocket': { ok: true, usual: [], choices: keys }, '/actions/run': { ok: true } } });
+  r.tell(born());
+  r.ctx.BitSheet.open();
+  openAbout(r);
+  const seg = (text) => r.sheet().querySelectorAll('.broom-drawer .bitc-seg-btn').find((b) => b.textContent === text);
+  assert.equal(seg('deck_act_micMute'), undefined, 'no keys to pick while a tap opens the pocket');
+  seg('mybit_tap_key').click();
+  await settle();
+  assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { tap: 'key' } });
+  await settle(30); // the keys are read from the server
+  assert.equal(seg('mybit_tap_key').getAttribute('aria-pressed'), 'true');
+  assert.ok(seg('mybit_pocket_timer'), 'the keys this PC runs');
+  seg('deck_act_micMute').click();
+  await settle();
+  assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { tapKey: 'mic' } });
+  await settle(30);
+  assert.equal(seg('deck_act_micMute').getAttribute('aria-pressed'), 'true');
+  r.ctx.BitSheet.close();
+  r.tell(born({ tap: 'key', tapKey: 'mic' }));
+  r.chip().click();
+  await settle(30);
+  assert.deepEqual(r.posts.at(-1), { url: '/actions/run', body: { type: 'micMute', mode: 'toggle' } });
+  assert.ok(!r.document.head.children.some((n) => n.src === 'js/bit-companion/pocket.js'), 'no pocket');
+});
+
 test('a choice in the room keeps the drawer where it was scrolled to; another drawer starts at the top', async () => {
   const r = rig({ answers: { '/api/bit/prefs': (body) => ({ ok: true, bit: born({ ...body }) }) } });
   r.tell(born());
@@ -1090,4 +1152,30 @@ test('a choice in the room keeps the drawer where it was scrolled to; another dr
   r.ctx.BitSheet.open();
   openAbout(r);
   assert.ok(!body().scrollTop, 'opened again: from the top');
+});
+
+test('Settings → Bit has a row that opens its room, once Bit has hatched', () => {
+  const r = rig();
+  const group = r.document.createElement('div');
+  group.className = 'settings-group settings-ai-group';
+  group.setAttribute('data-settings-cat', 'ai');
+  const grid = r.document.createElement('div');
+  grid.className = 'settings-grid';
+  const first = r.document.createElement('div');
+  grid.append(first);
+  group.append(grid);
+  r.document.body.append(group);
+  r.tell(egg());
+  const row = r.document.getElementById('settings-bit-room');
+  assert.ok(row, 'made once Settings is there');
+  assert.equal(grid.children[0], row, 'first on Bit\'s page');
+  assert.equal(row.hidden, true, 'an egg: its room is its birth, which Bit itself offers');
+  r.tell(born());
+  assert.equal(row.hidden, false);
+  let opened = 0;
+  r.ctx.BitCompanion = { ...r.ctx.BitCompanion, room: () => { opened += 1; } };
+  row.querySelector('button').click();
+  assert.equal(opened, 1, 'the button opens the room');
+  r.tell(born());
+  assert.equal(grid.querySelectorAll('#settings-bit-room').length, 1, 'never a second row');
 });

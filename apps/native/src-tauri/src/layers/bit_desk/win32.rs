@@ -46,6 +46,7 @@ fn close(w: &mut Win) {
     if w.hwnd != 0 {
         unsafe { DestroyWindow(w.hwnd) };
     }
+    super::state::set_shown(None);
     *w = Win::default();
 }
 
@@ -53,6 +54,7 @@ pub(super) fn render(w: &Win) -> bool {
     let d = &w.desk;
     let Some(px) = d.pixels() else { return false };
     let ((x, y), (sw, sh)) = (d.at(), d.size());
+    super::state::set_shown(Some(d));
     blit(w.hwnd, Rect { l: x, t: y, r: x + sw, b: y + sh }, &px, 255)
 }
 

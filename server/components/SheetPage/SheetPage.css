@@ -94,3 +94,8 @@ body[data-panel="sheet"].sheet-short:has(.settings-search-input:placeholder-show
 body[data-panel="sheet"] .tbl-custom-rows > .settings-row {
   row-gap: 6px;
 }
+
+/* On a Mac the window has no title bar strip (the shell's title_bar.rs `fold_menu`): the rails run
+   to the top under the three window buttons, their first line below them. */
+body[data-panel="sheet"] #settings-overlay .settings-nav,
+body[data-panel="sheet"] .cst-rail { padding-top: calc(22px + var(--mac-titlebar, 0px)); }

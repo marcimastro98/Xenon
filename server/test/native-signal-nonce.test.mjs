@@ -58,7 +58,7 @@ test('only web and contact links reach the OS opener, and only our port is our p
 test('the nonce reaches the page through the main window initialization script', () => {
   assert.match(LIB, /let signal_nonce = nav_policy::new_nonce\(\);/);
   assert.match(LIB, /let nonce_js = nav_policy::nonce_script\(&signal_nonce, port\);/);
-  assert.match(LIB, /let init_script = format!\("[^"]*\{nonce_js\}"\);/);
+  assert.match(LIB, /let init_script = format!\("[^"]*\{nonce_js\}[^"]*"\);/);
   // The script and the nonce leave one function together; the window gets the first, its hook the second.
   assert.match(LIB, /let init_script = format!\([^\n]*\n\s*\(init_script, signal_nonce\)\n\}/);
   assert.match(LIB, /let \(init_script, signal_nonce\) = script::build\(/);

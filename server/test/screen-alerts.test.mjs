@@ -36,6 +36,8 @@ async function boot({ settings = {}, shell = true, dpr = 2, sounds = true, updat
   let messages = null;
   let messageChecks = 0;
   const sheets = [];
+  const docListeners = {};
+  let observed = null;
   const location = { reload() {} };
   Object.defineProperty(location, 'href', { set: (v) => signals.push(v), get: () => '' });
   const window = {
@@ -57,7 +59,8 @@ async function boot({ settings = {}, shell = true, dpr = 2, sounds = true, updat
     documentElement: { lang: 'en' },
     body: { classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)), contains: (c) => classes.has(c) } },
     querySelectorAll: (sel) => (sel.startsWith('.xtoast-stack > .xtoast:not(.xtoast-out, .xtoast-leaving), .call-overlay > .call-card') ? cards : []),
-    addEventListener() {},
+    addEventListener(type, fn) { docListeners[type] = fn; },
+    hidden: false,
   };
   class EventSource {
     constructor(url) { this.url = url; }
@@ -79,7 +82,7 @@ async function boot({ settings = {}, shell = true, dpr = 2, sounds = true, updat
     CaptureToast: { onCapture: (d) => captures.push(d), onRecording() {}, onReplay() {} },
     AlertToasts,
     EventSource,
-    MutationObserver: class { observe() {} },
+    MutationObserver: class { constructor(fn) { observed = fn; } observe() {} },
     requestAnimationFrame: (fn) => { frames.push(fn); return frames.length; },
     setTimeout: (fn) => { timers.push(fn); return timers.length; },
     clearTimeout() {},
@@ -100,7 +103,7 @@ async function boot({ settings = {}, shell = true, dpr = 2, sounds = true, updat
   const load = () => afterLoad && afterLoad();
   const settle = () => { while (frames.length) frames.shift()(); while (timers.length) timers.shift()(); };
   const addCard = (r, rolling = false) => cards.push({ getBoundingClientRect: () => r, closest: () => (rolling ? {} : null) });
-  return { release: () => release, releaseChecks: () => releaseChecks, messages: () => messages, messageChecks: () => messageChecks, shown, dismissed, store, posts, signals, sheets, captures, classes, emit, load, settle, addCard, cards, listeners, window, callLists, intervals, seeds: () => seeds };
+  return { doc: document, win: window, frames, docEvent: (type) => docListeners[type](), mutate: () => observed(), release: () => release, releaseChecks: () => releaseChecks, messages: () => messages, messageChecks: () => messageChecks, shown, dismissed, store, posts, signals, sheets, captures, classes, emit, load, settle, addCard, cards, listeners, window, callLists, intervals, seeds: () => seeds };
 }
 
 test('the fans climbing: why, as a pop-up, unless pop-ups are off', async () => {
@@ -449,4 +452,62 @@ test('a card closing under the shell is out of the cut the page reports', async 
   b.addCard({ left: 100, top: 16, width: 300, height: 80 }, true);
   b.settle();
   assert.ok(b.signals.every((s) => s === 'xenon-app:alert-rects?d='), 'the shell closes what is left of it');
+});
+
+// The Mac shell takes this page's web view out of its window while no card shows, to give back the
+// picture of the screen it holds (apps/native layers/macos/park.rs). The page is then hidden: no
+// frame ever comes, and what it wants to show must bring it back.
+test('off screen the page says its cards at once, with no frame to wait for', async () => {
+  const p = await boot();
+  p.load();
+  p.settle();
+  p.signals.length = 0;
+  p.doc.hidden = true;
+  p.addCard({ left: 10, top: 10, width: 100, height: 40 });
+  p.mutate();
+  assert.equal(p.signals.length, 1, 'said before any frame or timer ran');
+  assert.match(p.signals[0], /^xenon-app:alert-rects\?d=\d/);
+  assert.equal(p.frames.length, 0, 'a hidden page asks for no frame');
+});
+
+test('back in view the page measures again and Bit looks at what waited', async () => {
+  const p = await boot();
+  p.load();
+  p.settle();
+  const before = p.messageChecks();
+  p.doc.hidden = true;
+  p.docEvent('visibilitychange');
+  assert.equal(p.messageChecks(), before, 'nothing to look at while hidden');
+  p.doc.hidden = false;
+  p.docEvent('visibilitychange');
+  assert.equal(p.messageChecks(), before + 1);
+  assert.equal(p.frames.length, 1, 'the cut is measured again on the next frame');
+});
+
+test('something waiting on a hidden page asks the shell to be seen, and only then', async () => {
+  const p = await boot();
+  p.win.ScreenAlerts.wake();
+  p.load();
+  p.settle();
+  p.signals.length = 0;
+  p.win.ScreenAlerts.wake();
+  assert.deepEqual(p.signals, [], 'not before the page loaded, not while it is in view');
+  p.doc.hidden = true;
+  p.win.ScreenAlerts.wake();
+  assert.deepEqual(p.signals, ['xenon-app:alert-wake']);
+  // Bit's messages hold back while hidden (js/ai/bit-messages.js `quiet`): here they ask first.
+  const bit = read('../js/ai/bit-messages.js');
+  assert.match(bit, /if \(document\.hidden\) window\.ScreenAlerts\?\.wake\(\);\n\s+return typing\(\) \|\| document\.hidden;/);
+});
+
+test('a parked alerts window can never take the keyboard', () => {
+  // The web view library stops the app when a view with no window is given the focus (wry `focus`),
+  // which is what a key window does to its web view.
+  const park = read('../../apps/native/src-tauri/src/layers/macos/park.rs');
+  const body = park.slice(park.indexOf('fn park('), park.indexOf('fn attach('));
+  const order = ['w.isKeyWindow()', 'win.set_focusable(false)', 'view.removeFromSuperview()'].map((step) => body.indexOf(step));
+  assert.ok(order.every((at) => at > 0), 'park checks the key window, refuses the keyboard, then takes the view out');
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'in that order');
+  const attach = park.slice(park.indexOf('fn attach('));
+  assert.ok(attach.indexOf('content.addSubview(&view)') < attach.indexOf('win.set_focusable(true)'), 'the keyboard comes back only with the view');
 });

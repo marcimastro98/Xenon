@@ -190,5 +190,5 @@ test('the demo notes carry the field the notes tile reads', async () => {
 test('the demo answers that the native app needs no offer', () => {
   const boot = read('tools', 'demo', 'boot.js');
   assert.ok(boot.includes("case '/api/native/status': return ok({ installed: true });"));
-  assert.ok(read('server', 'js', 'native-bridge.js').includes('if (!status || status.installed) return;'));
+  assert.ok(read('server', 'js', 'native-bridge.js').includes('if (!status || status.installed || status.offered === false) return;'));
 });

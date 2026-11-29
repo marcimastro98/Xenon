@@ -17,6 +17,7 @@ import { rtssScenes } from './rtss-scenes.mjs';
 import { storeScenes } from './store-scenes.mjs';
 import { storeBitScenes } from './store-bit-scenes.mjs';
 import { xenonScenes } from './xenon-scenes.mjs';
+import { macWindowScenes } from './mac-window-scenes.mjs';
 import { trialScenes } from './trial-scenes.mjs';
 
 const BALANCE_LOW = { ok: true, balance: 40, included: 40, monthly: 300, topup: 0, email: 'm***@gmail.com' };
@@ -95,6 +96,7 @@ async function deckKeyState() {
 
 export const SCENES = {
   ...xenonScenes,
+  ...macWindowScenes,
   ...firstRunScenes,
   ...notesScenes,
   ...lightingScenes,

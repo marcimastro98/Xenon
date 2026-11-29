@@ -14,7 +14,7 @@
   const REACTIONS = ['normal', 'few', 'off'];
   const ROAMS = ['mix', 'walk', 'stay'];
   const WARPS = ['any', 'crumble', 'beam', 'packet', 'glitch']; // bit-companion/warp.js
-  const TAPS = ['pocket', 'chat', 'room']; // companion.js tap()
+  const TAPS = ['pocket', 'chat', 'room', 'key']; // companion.js tap(); 'key' with its key (room-tap.js)
   const GROUNDS = ['plain', 'stage', 'home']; // home: only with a home on (card.js)
   const NAME_MAX = 24;
   let shareTab = 'card'; // what the share drawer shows; the room's buttons choose it before opening
@@ -125,7 +125,8 @@
     const box = makeEl('section', 'bitc-part bitc-prefs');
     box.append(title(h, 'mybit_behaviour'));
     box.append(choice(h.say('mybit_reactions'), 'reactions', REACTIONS, p.reactions, (v) => h.say(`mybit_react_${v}`), h));
-    box.append(choice(h.say('mybit_tap'), 'tap', TAPS, p.tap || 'pocket', (v) => h.say(`mybit_tap_${v}`), h));
+    const tap = () => [choice(h.say('mybit_tap'), 'tap', TAPS, p.tap || 'pocket', (v) => h.say(`mybit_tap_${v}`), h)];
+    box.append(...(window.BitRoomTap?.parts(p, h, { choice, setPref, TAPS }) || tap()));
     const label = makeEl('label', 'bitc-switch');
     const tick = makeEl('input');
     tick.type = 'checkbox';

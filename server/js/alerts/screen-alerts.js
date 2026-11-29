@@ -201,10 +201,10 @@ let hubSettings = {};
     window.XenonAlertRoll = { away: (el) => (calm() ? null : roll.away(el)) };
   }
 
-  // Now, and again once the card has moved in or out.
+  // Now (at once while hidden: the Mac shell parks this page, and a hidden page gets no frame), and again once the card has moved in or out.
   function scheduleReport() {
     if (!inShell || !loaded) return;
-    if (!frame) frame = requestAnimationFrame(report);
+    if (document.hidden) report(); else if (!frame) frame = requestAnimationFrame(report);
     clearTimeout(settleTimer);
     settleTimer = setTimeout(report, SETTLE_MS);
   }
@@ -213,6 +213,7 @@ let hubSettings = {};
     new MutationObserver(scheduleReport).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
     window.addEventListener('resize', scheduleReport);
     document.addEventListener('transitionend', scheduleReport, true);
+    document.addEventListener('visibilitychange', () => { scheduleReport(); if (!document.hidden) window.BitMessages.check(); });
     window.XenonNative.afterLoad(() => { loaded = true; scheduleReport(); });
   }
 
@@ -299,9 +300,7 @@ let hubSettings = {};
     updateShownFor = v;
     show(AlertToasts.updateAvailable(info, ctx(), openUpdate, () => skipVersion(v)));
   }
-  const openDashboard = (page) => {
-    window.location.href = (window.__xenonSignal || String)('xenon-app:open-dashboard?open=' + page);
-  };
+  const openDashboard = (page) => signalShell('xenon-app:open-dashboard?open=' + page);
   const openUpdate = () => openDashboard('update');
   // The Store is not in this window: "Recharge" opens its Sparks where a hub
   // message opens the Store (js/ai/bit-messages.js), never a browser window here.
@@ -546,7 +545,8 @@ let hubSettings = {};
   const ALERT_CARDS = '.xtoast-stack > .xtoast, .call-overlay > .call-card, .gc-overlay:not([hidden]) > .gc-card, .rn-corner, .wn-stage, .bm-card, .bm-stage, .xisland-slot > *';
   window.ScreenAlerts = Object.freeze({
     busy: () => [...document.querySelectorAll(ALERT_CARDS)].some((c) => c.getBoundingClientRect().width > 0),
-  });
+    // Something waits to be shown and the page is hidden, maybe only parked by the Mac shell (layers/macos/park.rs).
+    wake: () => { if (inShell && loaded && document.hidden) signalShell('xenon-app:alert-wake'); } });
 
   boot();
 })();

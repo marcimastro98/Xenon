@@ -1,10 +1,10 @@
-//! Bit on the desktop on macOS (Beta; built here, not yet run on a real Mac):
-//! one borderless non-activating panel, so a tap or a drag never takes the
-//! keyboard from the app in front, at the status-bar level over the Dock, on
-//! every Space but not in a full-screen app's own Space (no
+//! Bit on the desktop on macOS: one borderless non-activating panel, so a tap
+//! or a drag never takes the keyboard from the app in front, over the Dock and
+//! the menu bar, on every Space but not in a full-screen app's own Space (no
 //! `FullScreenAuxiliary`), which is how it stays out of games and videos with
 //! no "covered" check. It stands on top of the Dock (state.rs `ground`), whose
-//! middle is full of icons. Not hidden by Cmd+H, never in the window cycle.
+//! middle is full of icons, or in the notch over the black island that
+//! island_macos.rs draws. Not hidden by Cmd+H, never in the window cycle.
 //! macOS decides from the window's pixels whether a click reaches it; at worst
 //! the small box around Bit takes it.
 //!
@@ -28,6 +28,7 @@ use objc2_app_kit::{
 use objc2_foundation::{NSPoint, NSRect, NSSize};
 
 use super::super::glow_macos::{image::image, main_height};
+use super::island_macos::{self, Island};
 use super::state::{now, Desk};
 use super::{tell, wheel_call, Area, Plan};
 
@@ -37,6 +38,7 @@ struct Mac {
     layer: Option<Retained<AnyObject>>,
     ticker: Option<Retained<Ticker>>,
     timer: Option<Retained<AnyObject>>,
+    island: Option<Island>,
     desk: Desk,
 }
 
@@ -170,7 +172,7 @@ fn create(mtm: MainThreadMarker) -> Option<(Retained<NSWindow>, Retained<AnyObje
         let clear: Retained<AnyObject> = clear;
         let _: () = unsafe { msg_send![&*window, setBackgroundColor: &*clear] };
     }
-    window.setLevel(NSStatusWindowLevel);
+    window.setLevel(NSStatusWindowLevel + 1); // over the island
     window.setCollectionBehavior(
         NSWindowCollectionBehavior::CanJoinAllSpaces
             | NSWindowCollectionBehavior::Stationary
@@ -193,12 +195,14 @@ fn close(m: &mut Mac) {
         window.orderOut(None);
         window.close();
     }
+    island_macos::hide(&mut m.island);
+    super::state::set_shown(None);
     let ticker = m.ticker.take();
     *m = Mac { ticker, ..Mac::default() };
 }
 
 /// The frame on show as the layer's picture, and the panel where Bit stands.
-fn render(m: &Mac) -> bool {
+fn render(m: &mut Mac) -> bool {
     let (Some(window), Some(layer)) = (&m.window, &m.layer) else { return false };
     let d = &m.desk;
     let ((w, h), (x, y)) = (d.size(), d.at());
@@ -218,6 +222,11 @@ fn render(m: &Mac) -> bool {
         let _: () = msg_send![tx, commit];
     }
     window.setFrame_display(frame, false);
+    super::state::set_shown(Some(d));
+    match (d.island(), d.notch) {
+        (Some(a), Some(n)) => island_macos::show(&mut m.island, a, n, s),
+        _ => island_macos::hide(&mut m.island),
+    }
     true
 }
 
@@ -242,8 +251,9 @@ fn arm(m: &mut Mac, mtm: MainThreadMarker, t: u64) {
     };
 }
 
-pub fn apply(plan: Plan) {
+pub fn apply(mut plan: Plan) {
     let Some(mtm) = MainThreadMarker::new() else { return };
+    plan.notch = plan.spec.island.then(|| island_macos::notch_of(plan.mon)).flatten();
     with(|m| {
         if !plan.spec.on {
             return close(m);

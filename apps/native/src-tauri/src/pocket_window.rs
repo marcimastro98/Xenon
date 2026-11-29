@@ -1,5 +1,5 @@
 //! Bit's pocket in a little window of its own, just over the desktop Bit the
-//! person tapped (layers/bit_desk.rs): frameless, on top, out of the taskbar,
+//! person tapped (layers/bit_desk.rs; under it in a Mac's notch): frameless, on top, out of the taskbar,
 //! the size of the card. Before it the pocket opened alone in the Xenon menu's
 //! big window: a small card in the middle of a grey screen.
 //!
@@ -25,6 +25,8 @@ const H_MIN: f64 = 80.0;
 const H_MAX: f64 = 560.0;
 /// Between the tap and the window, logical: Bit's head and its sign stay in sight.
 const GAP: f64 = 52.0;
+/// Between Bit's own window and the pocket, logical: that window already holds the room over its head.
+const BIT_GAP: f64 = 8.0;
 /// Kept free at the work area's edges, logical.
 const MARGIN: f64 = 8.0;
 /// After a show, a focus loss is the webview starting up, not the person leaving.
@@ -32,14 +34,23 @@ const SETTLE: Duration = Duration::from_millis(1500);
 /// Hidden this long, the window is closed.
 const CLOSE_AFTER: Duration = Duration::from_secs(90);
 
-/// Where it opens: the tap, in physical pixels, and the work area of the screen
-/// under it with that screen's scale.
+/// Where it opens, in physical pixels: over `y` or under `bottom`, centred on
+/// `x`, `gap` (logical) away; and the work area of that screen with its scale.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Anchor {
     x: i32,
     y: i32,
+    bottom: i32,
+    gap: f64,
     work: [i32; 4],
     scale: f64,
+}
+
+impl Anchor {
+    /// A point the person pressed: the pocket keeps clear of Bit's head over it.
+    fn tap(x: i32, y: i32, work: [i32; 4], scale: f64) -> Self {
+        Anchor { x, y, bottom: y, gap: GAP, work, scale }
+    }
 }
 
 struct Shown {
@@ -61,24 +72,41 @@ fn rect(a: Anchor, h: f64) -> [i32; 4] {
     let w = px(W).min(ww - 2 * margin).max(1);
     let h = px(h.clamp(H_MIN, H_MAX)).min(wh - 2 * margin).max(1);
     let x = (a.x - w / 2).min(wx + ww - margin - w).max(wx + margin);
-    let above = a.y - px(GAP) - h;
-    let y = if above >= wy + margin { above } else { a.y + px(GAP / 2.0) };
+    let above = a.y - px(a.gap) - h;
+    let y = if above >= wy + margin { above } else { a.bottom + px(a.gap / 2.0) };
     [x, y.min(wy + wh - margin - h).max(wy + margin), w, h]
 }
 
-/// The tap: the pointer is on Bit. No pointer to read (some Linux sessions):
-/// the bottom middle of the main screen, where the desktop Bit lives.
+fn work_of(m: &tauri::Monitor) -> [i32; 4] {
+    let area = m.work_area();
+    [area.position.x, area.position.y, area.size.width as i32, area.size.height as i32]
+}
+
+/// Bit where the shell drew it (bit_desk/state.rs `shown`): over it on a bar,
+/// under it in a Mac's notch, where there is no room above.
+fn anchor_of_bit(app: &AppHandle) -> Option<Anchor> {
+    let [x, y, w, h] = crate::layers::bit_desk::state::shown()?;
+    let (cx, feet) = (x + w / 2, y + h - 1);
+    let m = crate::monitor::app_monitors(app).into_iter().find(|m| {
+        let (p, s) = (m.position(), m.size());
+        cx >= p.x && cx < p.x + s.width as i32 && feet >= p.y && feet < p.y + s.height as i32
+    })?;
+    Some(Anchor { x: cx, y, bottom: y + h, gap: BIT_GAP, work: work_of(&m), scale: m.scale_factor() })
+}
+
+/// The tap: Bit's own place, else the pointer, which is on Bit. Neither (some
+/// Linux sessions): the bottom middle of the main screen, where it lives.
 fn anchor_now(app: &AppHandle) -> Option<Anchor> {
+    if let Some(a) = anchor_of_bit(app) {
+        return Some(a);
+    }
     let main = app.get_webview_window("main");
     if let Some((at, m)) = main.as_ref().and_then(crate::monitor::pointer) {
-        let area = m.work_area();
-        let work = [area.position.x, area.position.y, area.size.width as i32, area.size.height as i32];
-        return Some(Anchor { x: at.x as i32, y: at.y as i32, work, scale: m.scale_factor() });
+        return Some(Anchor::tap(at.x as i32, at.y as i32, work_of(&m), m.scale_factor()));
     }
     let m = crate::monitor::app_primary(app)?;
-    let area = m.work_area();
-    let work = [area.position.x, area.position.y, area.size.width as i32, area.size.height as i32];
-    Some(Anchor { x: work[0] + work[2] / 2, y: work[1] + work[3], work, scale: m.scale_factor() })
+    let work = work_of(&m);
+    Some(Anchor::tap(work[0] + work[2] / 2, work[1] + work[3], work, m.scale_factor()))
 }
 
 fn page() -> Option<tauri::Url> {
@@ -234,46 +262,4 @@ fn hide(app: &AppHandle) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    const WORK: [i32; 4] = [0, 0, 1920, 1032];
-
-    #[test]
-    fn it_opens_above_the_tap_centred_on_it() {
-        let a = Anchor { x: 600, y: 1050, work: WORK, scale: 1.0 };
-        assert_eq!(rect(a, 250.0), [420, 748, 360, 250]);
-    }
-
-    #[test]
-    fn it_stays_whole_at_the_screens_edges() {
-        let left = rect(Anchor { x: 10, y: 1050, work: WORK, scale: 1.0 }, 250.0);
-        assert_eq!(left[0], 8);
-        let right = rect(Anchor { x: 1915, y: 1050, work: WORK, scale: 1.0 }, 250.0);
-        assert_eq!(right[0] + right[2], 1912);
-    }
-
-    #[test]
-    fn with_no_room_above_it_opens_below() {
-        let r = rect(Anchor { x: 600, y: 40, work: WORK, scale: 1.0 }, 250.0);
-        assert_eq!(r[1], 66);
-    }
-
-    #[test]
-    fn it_scales_and_keeps_to_a_second_screen() {
-        let a = Anchor { x: 3000, y: 2150, work: [1920, 0, 2560, 2100], scale: 1.5 };
-        let [x, y, w, h] = rect(a, 200.0);
-        assert_eq!([w, h], [540, 300]);
-        assert_eq!(x, 3000 - 270);
-        assert_eq!(y, 2150 - 78 - 300);
-    }
-
-    #[test]
-    fn a_wild_height_is_kept_to_the_screen() {
-        let small = Anchor { x: 400, y: 600, work: [0, 0, 800, 600], scale: 1.0 };
-        let [_, y, _, h] = rect(small, 10_000.0);
-        assert_eq!(h, 560);
-        assert!(y >= 8 && y + h <= 592);
-        assert_eq!(rect(small, -5.0)[3], 80);
-    }
-}
+mod unit_tests;

@@ -1,9 +1,8 @@
 //! Bit on the desktop: the person's own Bit standing on the taskbar of one
 //! screen, drawn by one plain native window rather than a webview, so it costs
 //! a few MB and no browser process: a layered window on Windows (win32.rs), a
-//! non-activating panel on macOS (macos.rs, on top of the Dock), a GTK window
-//! or layer surface on Linux (linux.rs). macOS and Linux are Beta: built here
-//! and checked to compile, not yet run on a real Mac or Linux PC.
+//! non-activating panel on macOS (macos.rs, on the Dock or in the notch), a GTK window
+//! or layer surface on Linux (linux.rs).
 //!
 //! The dashboard keeps the brain (js/bit-companion/desk.js): it renders the
 //! clips with the person's own look into cells and sends them, a whole clip at
@@ -14,15 +13,17 @@
 
 use serde::Deserialize;
 use tauri::Manager;
-
 pub use ground::{along, lane, place, rise_of, spot, step, Area, Lane};
 
 mod ground;
+pub mod island;
+#[cfg(target_os = "macos")]
+mod island_macos;
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
-mod state;
+pub mod state;
 #[cfg(test)]
 mod unit_tests;
 #[cfg(windows)]
@@ -89,6 +90,8 @@ struct Wire {
     #[serde(default)]
     body: u32,
     walk: Option<WireWalk>,
+    #[serde(default)]
+    island: bool, // in the notch (island.rs)
 }
 
 /// One frame: `w * h` cells, 0 empty, else 1 + its palette index.
@@ -133,6 +136,8 @@ pub struct Spec {
     pub rise: Option<f64>,
     /// A walk from where it stands; a new `seq` starts it.
     pub walk: Option<Walk>,
+    /// In the notch where the screen has one, else on the bar.
+    pub island: bool,
 }
 
 fn printable(s: &str) -> bool {
@@ -210,7 +215,8 @@ pub fn parse(json: &str) -> Option<Spec> {
     let body = if wire.body == 0 { h } else { (wire.body as usize).min(h) };
     let cell = if wire.cell == 0 { DEFAULT_CELL } else { wire.cell.clamp(CELL.0, CELL.1) };
     let rise = wire.rise.filter(|r| r.is_finite()).map(fraction);
-    Some(Spec { on: true, monitor: wire.monitor, cell, pal, w, h, body, looped, once, home: fraction(wire.home), rise, walk })
+    let (home, island) = (fraction(wire.home), wire.island);
+    Some(Spec { on: true, monitor: wire.monitor, cell, pal, w, h, body, looped, once, home, rise, walk, island })
 }
 
 /// A frame as premultiplied BGRA rows, top-down, `cell` pixels a cell, mirrored
@@ -240,11 +246,13 @@ pub struct Plan {
     pub mon: Area,
     pub work: Area,
     pub scale: f64,
+    /// The screen's notch when Bit lives in it: only macOS has one, read by its backend.
+    pub notch: Option<island::Notch>,
 }
 
 impl Plan {
     fn of(spec: Spec, m: Option<&tauri::Monitor>) -> Self {
-        let Some(m) = m else { return Plan { spec, mon: Area::default(), work: Area::default(), scale: 1.0 } };
+        let Some(m) = m else { return Plan { spec, mon: Area::default(), work: Area::default(), scale: 1.0, notch: None } };
         let (p, s) = (m.position(), m.size());
         let w = m.work_area();
         Plan {
@@ -252,18 +260,17 @@ impl Plan {
             mon: Area { l: p.x, t: p.y, r: p.x + s.width as i32, b: p.y + s.height as i32 },
             work: Area { l: w.position.x, t: w.position.y, r: w.position.x + w.size.width as i32, b: w.position.y + w.size.height as i32 },
             scale: m.scale_factor(),
+            notch: None,
         }
     }
 }
 
-/// Where the shell can draw it (the caps' `bitDesk`, which also needs the
-/// layer windows: on Linux not on GNOME Wayland or X11 without a compositor).
+/// Where the shell can draw it (the caps' `bitDesk` also needs the layer windows).
 pub fn supported() -> bool {
     cfg!(any(windows, target_os = "macos", target_os = "linux"))
 }
 
-/// The wheel over Bit: one size up (away from the person) or down, for the page to
-/// choose and keep (desk.js `resize`). Nothing for a still wheel.
+/// The wheel over Bit: one size up (away from the person) or down (desk.js `resize`).
 pub(super) fn wheel_call(up: f64) -> Option<String> {
     if !up.is_finite() || up == 0.0 {
         return None;

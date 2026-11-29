@@ -107,6 +107,8 @@
     if (I?.busy({ away: msg?.kind === 'drop' })) return true;
     if (VOICE_CLASSES.some((k) => document.body.classList.contains(k))) return true;
     if (document.querySelector(WAIT_FOR)) return true;
+    // In the alerts window "hidden" may only be the Mac shell's park: asked back, and looked at again once seen.
+    if (document.hidden) window.ScreenAlerts?.wake();
     return typing() || document.hidden;
   }
 

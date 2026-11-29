@@ -12,8 +12,8 @@
 
   const prefsNow = () => window.BitApp?.state()?.prefs || {};
   const outside = () => window.BitRoomDesk?.shown() === true;
-  // 'Widgets only': no dashboard to stand in, and the hidden page that replaces it draws no Bit on the desktop
-  // (desk.js lives in the dashboard), so its name is all there is to ask.
+  // 'Widgets only': no dashboard to stand in, so after its name it asks only about the desktop, where the hidden
+  // page that replaces the dashboard draws it (desk-driver.js).
   const noDashboard = () => window.UsageMode?.widgetsOnly(typeof hubSettings !== 'undefined' && hubSettings ? hubSettings.usageMode : '') === true;
 
   function button(cls, text, onClick, signal) {
@@ -31,7 +31,8 @@
     const input = makeEl('input', 'bbirth-name-input');
     Object.assign(input, { type: 'text', maxLength: NAME_MAX, value: had, placeholder: say('mybit_name_hint'), autocomplete: 'off', spellcheck: false });
     input.setAttribute('aria-label', say('mybit_name'));
-    const next = makeEl('button', 'bitc-seg-btn is-main', say(noDashboard() ? 'mybit_guide_done' : 'mybit_guide_next'));
+    const last = noDashboard() && !outside();
+    const next = makeEl('button', 'bitc-seg-btn is-main', say(last ? 'mybit_guide_done' : 'mybit_guide_next'));
     next.type = 'submit';
     form.append(input, next);
     const shown = performance.now();
@@ -46,7 +47,7 @@
         told(out);
       }
       note('');
-      if (noDashboard()) t.end.done(); else go(t, bar);
+      if (last) t.end.done(); else go(t, noDashboard() ? ask : bar);
     }, { signal });
     return { line: say('mybit_talk_name'), parts: [form], focus: input };
   }
@@ -78,10 +79,14 @@
   // laptop alone) the dashboard is a window on it, over that bar. Drawn, not shot, so it reads the same on
   // every system.
   const alone = () => window.BitRoomDesk?.alone() === true;
+  // A Mac with a notch: out there it lives in the black around the camera (bit_desk/island.rs), which the
+  // picture shows growing a wing each side when it does.
+  const notched = () => window.BitRoomDesk?.notched?.() === true && prefsNow().deskNotch !== false;
 
   function deskPicture(out) {
     const pic = makeEl('span', 'bbirth-desk-pic');
     pic.setAttribute('aria-hidden', 'true');
+    if (noDashboard()) return bareScreen(pic, out);
     const dash = makeEl('span', alone() ? 'bbirth-desk-win' : 'bbirth-desk-scr is-dash');
     const top = makeEl('span', 'bbirth-desk-top');
     top.append(liveBit('is-bar'));
@@ -93,9 +98,29 @@
     task.append(...[0, 1, 2, 3, 4].map(() => makeEl('i', '')));
     other.append(task);
     if (alone()) other.prepend(dash);
-    if (out) other.append(liveBit('is-task'));
+    if (notched()) other.append(makeEl('span', out ? 'bbirth-desk-notch is-island' : 'bbirth-desk-notch'));
+    if (out) other.append(liveBit(notched() ? 'is-notch' : 'is-task'));
     pic.append(...(alone() ? [other] : [dash, other]));
     return pic;
+  }
+
+  // 'Widgets only': a screen with its bar (or its notch) and nothing of the dashboard's.
+  function bareScreen(pic, out) {
+    const scr = makeEl('span', 'bbirth-desk-scr is-one');
+    const task = makeEl('span', 'bbirth-desk-task');
+    task.append(...[0, 1, 2, 3, 4].map(() => makeEl('i', '')));
+    scr.append(task);
+    if (notched()) scr.append(makeEl('span', out ? 'bbirth-desk-notch is-island' : 'bbirth-desk-notch'));
+    if (out) scr.append(liveBit(notched() ? 'is-notch' : 'is-task'));
+    pic.append(scr);
+    return pic;
+  }
+
+  // The question's line: out of the dashboard, or onto the desktop when there is none; in the notch on a Mac.
+  function askLine() {
+    if (noDashboard()) return notched() ? 'mybit_talk_desk_free_notch' : 'mybit_talk_desk_free';
+    if (notched()) return alone() ? 'mybit_talk_desk_notch_one' : 'mybit_talk_desk_notch';
+    return alone() ? 'mybit_talk_desk_one' : 'mybit_talk_desk';
   }
 
   // Whether it goes out onto the other screens too (a new Bit does, prefs desk 'all'): two pictures to tap.
@@ -107,14 +132,14 @@
       b.append(deskPicture(out), makeEl('span', 'bbirth-desk-name', say(key)));
       return b;
     };
-    const yes = card(true, 'mybit_talk_desk_yes', async () => {
+    const yes = card(true, noDashboard() ? 'mybit_talk_desk_yes_free' : 'mybit_talk_desk_yes', async () => {
       if (prefsNow().desk === 'off') await P?.setPref({ desk: 'all' }, t.u.hands);
       go(t, how);
     });
-    const no = card(false, 'mybit_talk_desk_no', async () => { await P?.setPref({ desk: 'off' }, t.u.hands); t.end.done(); });
+    const no = card(false, noDashboard() ? 'mybit_talk_desk_no_free' : 'mybit_talk_desk_no', async () => { await P?.setPref({ desk: 'off' }, t.u.hands); t.end.done(); });
     const row = makeEl('div', 'bbirth-desk');
     row.append(no, yes);
-    return { line: say(alone() ? 'mybit_talk_desk_one' : 'mybit_talk_desk'), parts: [row], focus: yes };
+    return { line: say(askLine()), parts: [row], focus: yes };
   }
 
   // Out there: which screens (all of them to begin with, and only when there are two to pick from) and how
@@ -133,7 +158,8 @@
     t.rows.append(...[where, moves].filter(Boolean));
     const acts = makeEl('div', 'bitc-acts');
     acts.append(button('bitc-seg-btn is-main', say('mybit_guide_done'), () => t.end.done(), signal));
-    const tip = makeEl('p', 'bbirth-tip', say(alone() ? 'mybit_talk_drag_one' : 'mybit_talk_drag')); // nothing else says it can be moved or sized
+    // Nothing else says it can be moved or sized; in the notch, that it stays there and where the Dock is chosen.
+    const tip = makeEl('p', 'bbirth-tip', say(notched() ? 'mybit_talk_notch_tip' : alone() ? 'mybit_talk_drag_one' : 'mybit_talk_drag'));
     // With no screen to pick, it asks only how it moves: "where do I go" with nothing to choose read wrong.
     return { line: say(where ? 'mybit_talk_how' : 'mybit_talk_how_one'), parts: [t.rows, tip, acts], focus: t.rows.querySelector('button') };
   }

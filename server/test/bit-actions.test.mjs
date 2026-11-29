@@ -131,10 +131,15 @@ test('the desktop and the way it teleports go through the model\'s rules, and th
     const big = await t.actions.run({ type: 'bitDesk', size: 'large' });
     assert.deepEqual([big.ok, big.bit.desk, big.bit.deskSize], [true, 'main', 'large'], 'a size alone keeps where it lives');
     assert.deepEqual(await t.actions.run({ type: 'bitDesk', size: 'huge' }), { ok: false, error: 'bad_value' });
+    // On a Mac with a notch: out of it and over the Dock, or back in (prefs.deskNotch).
+    const dock = await t.actions.run({ type: 'bitDesk', notch: 'off' });
+    assert.deepEqual([dock.ok, dock.bit.desk, dock.bit.deskNotch], [true, 'main', false], 'the notch alone keeps where it lives');
+    assert.equal((await t.actions.run({ type: 'bitDesk', notch: 'on' })).bit.deskNotch, true);
+    assert.deepEqual(await t.actions.run({ type: 'bitDesk', notch: 'sideways' }), { ok: false, error: 'bad_value' });
     assert.deepEqual(await t.actions.run({ type: 'bitDesk' }), { ok: false, error: 'bad_request' });
     assert.deepEqual(await t.actions.run({ type: 'bitWarp', warp: 'explode' }), { ok: false, error: 'bad_value' });
     assert.deepEqual(await t.actions.run({ type: 'bitWarp' }), { ok: false, error: 'bad_value' }, 'nothing chosen: a plain no');
-    assert.equal(t.sent.filter((s) => s.event === 'bit').length, 3, 'every surface hears each change, once');
+    assert.equal(t.sent.filter((s) => s.event === 'bit').length, 5, 'every surface hears each change, once');
   } finally { t.done(); }
 });
 

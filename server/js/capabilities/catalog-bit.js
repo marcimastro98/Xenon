@@ -15,6 +15,7 @@
   const PLACES = ['topbar', 'off'];
   const DESKS = ['main', 'all', 'off'];
   const DESK_SIZES = ['small', 'medium', 'large'];
+  const NOTCH = ['on', 'off']; // prefs.deskNotch
   const WARPS = ['any', 'crumble', 'beam', 'packet', 'glitch'];
   const WEAR = ['toggle', 'on', 'off'];
   const keys = (list, prefix) => Object.fromEntries(list.map((v) => [v, prefix + v]));
@@ -51,13 +52,14 @@
       params: [
         { name: 'desk', kind: 'select', optional: true, strict: true, labelKey: 'mybit_desk', options: DESKS, optionKeys: keys(DESKS, 'mybit_desk_') },
         { name: 'size', kind: 'select', optional: true, strict: true, labelKey: 'mybit_desk_size', options: DESK_SIZES, optionKeys: keys(DESK_SIZES, 'mybit_desk_size_') },
+        { name: 'notch', kind: 'select', optional: true, strict: true, labelKey: 'mybit_desk_notch', options: NOTCH, optionKeys: keys(NOTCH, 'mybit_desk_notch_') },
       ],
       capability: {
         domain: 'ai', risk: 'safe', requires: 'bit',
         ai: {
           name: 'place_bit_desktop',
-          description: 'Whether the user\'s own Bit also stands on the desktop, on the taskbar (only in the Xenon app; on Windows, and as a Beta on macOS, over the Dock, and on Linux): main (the main screen), all (one Bit that travels to every screen in turn, never the dashboard\'s own), or off. size: small, medium (the usual one) or large; the person can also turn the mouse wheel over it. Leave out what the user did not mention. Use it for "put Bit on my desktop", "Bit on every screen", "take Bit off the taskbar", "make Bit bigger on the desktop". Error "locked": every screen is an extra its author keeps for supporters; it opens with a supporter pass from Bit\'s room, under On the other screens.',
-          params: { desk: 'optional: main, all or off', size: 'optional: small, medium or large' },
+          description: 'Whether the user\'s own Bit also stands on the desktop, on the taskbar (only in the Xenon app; on Windows, on Linux, and on macOS over the Dock or, on a Mac with a notch, in the notch): main (the main screen), all (one Bit that travels to every screen in turn, never the dashboard\'s own), or off. size: small, medium (the usual one) or large; the person can also turn the mouse wheel over it. notch: on (the usual: on a Mac with a notch it lives in the black around the camera at the top) or off (over the Dock there too); it changes nothing on a screen without a notch. Leave out what the user did not mention. Use it for "put Bit on my desktop", "Bit on every screen", "take Bit off the taskbar", "make Bit bigger on the desktop", "put Bit in the notch", "take Bit out of the notch". Error "locked": every screen is an extra its author keeps for supporters; it opens with a supporter pass from Bit\'s room, under On the other screens.',
+          params: { desk: 'optional: main, all or off', size: 'optional: small, medium or large', notch: 'optional: on or off' },
         },
       },
     },

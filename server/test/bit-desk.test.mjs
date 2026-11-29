@@ -16,6 +16,7 @@ const SPOT = readFileSync(new URL('../js/bit-companion/desk-spot.js', import.met
 const SIGNS = readFileSync(new URL('../js/bit-companion/signs.js', import.meta.url), 'utf8');
 const TRY = readFileSync(new URL('../js/bit-companion/desk-try.js', import.meta.url), 'utf8');
 const STROLL = readFileSync(new URL('../js/bit-companion/desk-stroll.js', import.meta.url), 'utf8');
+const TAP_KEY = readFileSync(new URL('../js/bit-companion/tap-key.js', import.meta.url), 'utf8');
 const wardrobe = require('../../packages/core/src/bit-wardrobe.js');
 const bit = require('../../packages/core/src/bit.js');
 require('../../packages/core/src/bit-clips-life.js');
@@ -32,7 +33,7 @@ const LOOK = bitLook.lookOf(genome.decode(SEED), { background: '#0d1117' });
 const MAX_PAYLOAD = 64 * 1024;
 const born = (prefs = {}) => ({ ok: true, hatched: true, seed: SEED, prefs: { roam: 'mix', warp: 'crumble', desk: 'main', deskX: null, ...prefs } });
 
-function rig({ native = true, caps = { bitDesk: true }, bit: state = born(), reduced = false, pace = 'live', save = { ok: true }, warp = false, displays = [], active = '', sign = '', menu = 'screen' } = {}) {
+function rig({ native = true, caps = { bitDesk: true }, bit: state = born(), reduced = false, pace = 'live', save = { ok: true }, warp = false, displays = [], active = '', sign = '', menu = 'screen', driver = false, keys = [] } = {}) {
   let now = 0;
   let id = 0;
   const timers = new Map(); // id -> { at, fn, every }
@@ -67,6 +68,7 @@ function rig({ native = true, caps = { bitDesk: true }, bit: state = born(), red
     requestAnimationFrame: (fn) => ctx.setTimeout(fn, 16),
     SERVER: '',
     fetch: async (url, init) => {
+      if (url === '/api/bit/pocket') return { status: 200, json: async () => ({ ok: true, usual: [], choices: keys }) };
       posts.push({ url, body: JSON.parse(init.body) });
       if (url === '/screen-menu') return { status: 200, json: async () => ({ ok: true, where: menu }) };
       const out = typeof save === 'function' ? save() : save;
@@ -75,6 +77,8 @@ function rig({ native = true, caps = { bitDesk: true }, bit: state = born(), red
     },
   };
   ctx.window = ctx;
+  // The hidden page of 'widgets only' (shell-driver.html) marks its root.
+  if (driver) ctx.document = { documentElement: { hasAttribute: (n) => n === 'data-shell-driver' } };
   ctx.BitCompanion = { tap: (anchor) => taps.push(anchor) };
   ctx.BitSignals = { top: () => (sign ? { kind: sign, vars: {} } : null) };
   vm.createContext(ctx);
@@ -84,6 +88,7 @@ function rig({ native = true, caps = { bitDesk: true }, bit: state = born(), red
   vm.runInContext(SPOT, ctx);
   vm.runInContext(TRY, ctx);
   vm.runInContext(STROLL, ctx);
+  vm.runInContext(TAP_KEY, ctx);
   vm.runInContext(SOURCE, ctx);
   /** Runs every timer due in the next `ms`, in order. */
   function advance(ms) {
@@ -493,6 +498,29 @@ test('tapped where the shell has the pocket window: the pocket opens over Bit, t
   assert.ok(!chat.signals.includes('xenon-app:bit-pocket'));
 });
 
+test('tapped with one key chosen: that key runs at once, a key this PC lacks opens the pocket', async () => {
+  const keys = [
+    { id: 'mic', icon: 'mic', label: 'deck_act_micMute', act: { run: { type: 'micMute', mode: 'toggle' } } },
+    { id: 'gallery', icon: 'gallery', label: 'xmenu_gallery', act: { open: 'gallery:shots' } },
+  ];
+  const mic = rig({ pace: 'game', caps: { bitDesk: true, bitPocket: true }, bit: born({ tap: 'key', tapKey: 'mic' }), keys });
+  mic.advance(100);
+  await mic.desk.tapped();
+  assert.deepEqual(mic.posts.map((p) => [p.url, p.body]), [['/actions/run', { type: 'micMute', mode: 'toggle' }]]);
+  assert.ok(!mic.signals.includes('xenon-app:bit-pocket'), 'no pocket');
+  const screen = rig({ pace: 'game', bit: born({ tap: 'key', tapKey: 'gallery' }), keys });
+  screen.advance(100);
+  await screen.desk.tapped();
+  assert.deepEqual(screen.posts.map((p) => p.body), [{ sheet: { open: 'gallery' } }], "a screen opens in the menu's window");
+  for (const tapKey of ['shot', '']) {
+    const gone = rig({ pace: 'game', caps: { bitDesk: true, bitPocket: true }, bit: born({ tap: 'key', tapKey }), keys });
+    gone.advance(100);
+    await gone.desk.tapped();
+    assert.equal(gone.signals.at(-1), 'xenon-app:bit-pocket', JSON.stringify(tapKey));
+    assert.deepEqual(gone.posts, []);
+  }
+});
+
 test('tapped with no window to show it: the dashboard opens what was chosen', async () => {
   const r = rig({ pace: 'game', menu: 'closed' });
   r.advance(100);
@@ -667,4 +695,30 @@ test('the shell says where the bar is empty: it stands beside the tray and strol
   r.desk.ground();
   r.advance(100);
   assert.equal(r.last().home, 0.7, 'no word on the bar: the old place');
+});
+
+// A MacBook's built-in screen: the camera's notch in its top edge (monitor/notch.rs).
+const MACBOOK = { id: '1', primary: true, notch: true, x: 0, y: 0, width: 3024, height: 1964, scale: 2 };
+const DESK_SCREEN = { id: '2', primary: false, x: 3024, y: 0, width: 3840, height: 2160, scale: 1 };
+
+test('on a Mac with a notch it lives in the notch: the shell is told so, with no rise off the bar', () => {
+  const r = rig({ displays: [MACBOOK] });
+  r.advance(100);
+  assert.equal(r.last().island, true);
+  assert.equal('rise' in r.last(), false);
+  assertShellTakes(r.last(), JSON.stringify(r.last()));
+});
+
+test('turned off for the notch, or on a screen without one, it walks over the Dock as before', () => {
+  for (const r of [rig({ displays: [MACBOOK], bit: born({ deskNotch: false }) }), rig({ displays: [{ ...MACBOOK, notch: false }] })]) {
+    r.advance(100);
+    assert.equal(r.last().on, true);
+    assert.equal('island' in r.last(), false);
+  }
+});
+
+test("in 'widgets only' no screen has the dashboard: the one the window sits on is free too", () => {
+  const both = [MACBOOK, DESK_SCREEN];
+  assert.deepEqual([...rig({ displays: both, active: '1', bit: born({ desk: 'all' }) }).desk.screens()], ['2']);
+  assert.deepEqual([...rig({ displays: both, active: '1', bit: born({ desk: 'all' }), driver: true }).desk.screens()], ['1', '2']);
 });

@@ -123,3 +123,12 @@ test('the app launched at sign-in gives the logon task time before re-running it
   const usual = Number(/const PROBE_TRIES: u32 = (\d+);/.exec(LIB)?.[1]);
   assert.ok(logon > usual, 'the sign-in wait must be the longer one');
 });
+
+test('macOS: a launch with no engine starts it at once, never after the ~8 s poll', () => {
+  const mac = read('../../apps/native/src-tauri/src/backend_nudge_macos.rs');
+  const body = mac.slice(mac.indexOf('pub(crate) fn spawn_backend_nudge'));
+  // Only the app starts the engine there (its login item opens the app): nobody else is coming.
+  assert.ok(body.includes('if backend_answers_once(port) {'), 'one look at the port');
+  assert.ok(!/backend_answers\(port\)|backend_answers_within/.test(body), 'no polling before the child starts');
+  assert.ok(body.indexOf('backend_answers_once(port)') < body.indexOf('start_backend_child(&entry)'));
+});

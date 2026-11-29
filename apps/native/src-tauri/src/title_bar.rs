@@ -1,7 +1,8 @@
 //! The Mac window with no title bar strip: the page runs to the top edge and the
-//! three window buttons sit over it, as in most Mac apps. Only for the ordinary
-//! window (`monitor::place_windowed_on`); the kiosk and a full-screen window have
-//! no title bar at all, and Windows and Linux keep their own (dark) one.
+//! three window buttons sit over it, as in most Mac apps. For the ordinary main
+//! window (`monitor::place_windowed_on`) and the Xenon menu's window, folded from
+//! the start (`fold_menu`); the kiosk and a full-screen window have no title bar
+//! at all, and Windows and Linux keep their own (dark) one.
 //!
 //! WKWebView takes every click, so the bar's own drag goes with the bar. The
 //! page gives it back (PAGE_JS): a press on an empty spot in the top band sends
@@ -9,6 +10,7 @@
 //! covers the page, so a button that sits up there still takes its click.
 
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::Mutex;
 
 use tauri::WebviewWindow;
 
@@ -16,6 +18,8 @@ use tauri::WebviewWindow;
 static ON: AtomicBool = AtomicBool::new(false);
 /// The height of the band the window buttons sit in, in points; 0 when there is none.
 static HEIGHT: AtomicU32 = AtomicU32::new(0);
+/// The Xenon menu's window and its band, in points: one at a time, each with a new label.
+static MENU: Mutex<Option<(String, u32)>> = Mutex::new(None);
 
 /// The main window's half of the drag, added to its start script on macOS. It
 /// acts only while `--mac-titlebar` is set (tell_page), and never on a control.
@@ -43,9 +47,42 @@ pub(crate) fn set(window: &WebviewWindow, on: bool) {
     let _ = window;
 }
 
+/// The Xenon menu's window, just built: its page runs under the window buttons
+/// too (layers/window.rs), told again at each page load (startup/page.rs).
+pub(crate) fn fold_menu(window: &WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    {
+        let w = window.clone();
+        let _ = window.run_on_main_thread(move || {
+            let Some(ns) = mac::ns_window(&w) else { return };
+            let band = mac::fold(ns);
+            if let Ok(mut m) = MENU.lock() {
+                *m = Some((w.label().to_string(), band));
+            }
+            tell_page(&w);
+        });
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = window;
+}
+
+/// The band the window buttons take over this window's page, in points; 0: none.
+fn band_of(window: &WebviewWindow) -> u32 {
+    if window.label() == "main" {
+        return if ON.load(Ordering::Relaxed) { HEIGHT.load(Ordering::Relaxed) } else { 0 };
+    }
+    let menu = MENU.lock().ok().and_then(|m| m.clone());
+    menu.filter(|(label, _)| label == window.label()).map_or(0, |(_, h)| h)
+}
+
+/// Whether this window's page is told a band: the main one, and the menu's once folded.
+pub(crate) fn folded(label: &str) -> bool {
+    label == "main" || MENU.lock().ok().is_some_and(|m| m.as_ref().is_some_and(|(l, _)| l == label))
+}
+
 /// Tell the page how tall the band of the window buttons is (0: none).
 pub(crate) fn tell_page(window: &WebviewWindow) {
-    let h = if ON.load(Ordering::Relaxed) { HEIGHT.load(Ordering::Relaxed) } else { 0 };
+    let h = band_of(window);
     let js = if h > 0 {
         format!("try{{document.documentElement.style.setProperty('--mac-titlebar','{h}px')}}catch(e){{}}")
     } else {
@@ -57,7 +94,7 @@ pub(crate) fn tell_page(window: &WebviewWindow) {
 /// `xenon-titlebar:drag` and `xenon-titlebar:zoom` from PAGE_JS.
 #[cfg(target_os = "macos")]
 pub(crate) fn signal(window: &WebviewWindow, verb: &str) {
-    if !ON.load(Ordering::Relaxed) {
+    if band_of(window) == 0 {
         return;
     }
     let verb = verb.to_string();
@@ -78,7 +115,7 @@ mod mac {
 
     use super::{HEIGHT, ON};
 
-    fn ns_window(window: &WebviewWindow) -> Option<&NSWindow> {
+    pub(super) fn ns_window(window: &WebviewWindow) -> Option<&NSWindow> {
         let ptr = window.ns_window().ok()?;
         // SAFETY: tauri hands out the live NSWindow of this window; callers are on the main thread.
         Some(unsafe { &*ptr.cast::<NSWindow>() })
@@ -146,16 +183,13 @@ mod mac {
                 }
                 return;
             }
-            if on {
-                fold(ns);
-            } else {
-                HEIGHT.store(0, Ordering::Relaxed);
-            }
+            HEIGHT.store(if on { fold(ns) } else { 0 }, Ordering::Relaxed);
             super::tell_page(&window);
         });
     }
 
-    fn fold(ns: &NSWindow) {
+    /// The page under the window buttons; returns the band they take, in points.
+    pub(super) fn fold(ns: &NSWindow) -> u32 {
         // A style change drops the keyboard focus from the page; give it back.
         let responder = ns.firstResponder();
         ns.setStyleMask(ns.styleMask() | NSWindowStyleMask::FullSizeContentView);
@@ -164,7 +198,6 @@ mod mac {
         }
         ns.setTitlebarAppearsTransparent(true);
         ns.setTitleVisibility(NSWindowTitleVisibility::Hidden);
-        let band = (ns.frame().size.height - ns.contentLayoutRect().size.height).max(0.0);
-        HEIGHT.store(band.round() as u32, Ordering::Relaxed);
+        (ns.frame().size.height - ns.contentLayoutRect().size.height).max(0.0).round() as u32
     }
 }

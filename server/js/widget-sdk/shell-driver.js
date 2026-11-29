@@ -8,7 +8,8 @@
 // whose signals only the main window may send), open the search on its
 // shortcut, follow a newer server or a change of mode, keep the lights on
 // the album cover's colours, run the Store widgets' Deck actions
-// (js/widget-sdk/driver-sdk-host.js) and Performance Mode (js/performance/driver-perf.js).
+// (js/widget-sdk/driver-sdk-host.js), Performance Mode (js/performance/driver-perf.js) and the own Bit on
+// the desktop (js/bit-companion/desk-driver.js).
 //
 // `hubSettings` is a script-level binding on purpose: layers-shell.js reads it
 // the same way it reads the dashboard's (settings.js).
@@ -79,6 +80,7 @@ let hubSettings = {};
     };
 
     const sdkHost = window.DriverSdkHost ? window.DriverSdkHost.create(document) : null;
+    const bitDesk = window.DriverBitDesk ? window.DriverBitDesk.create({ window, document }) : null;
     const perf = window.DriverPerf
       ? window.DriverPerf.create({
         win: window,
@@ -227,6 +229,7 @@ let hubSettings = {};
       es.addEventListener('deck_shortcut', onDeckShortcut);
       if (albumLights) es.addEventListener('media', onMedia);
       if (perf) perf.listen(es);
+      if (bitDesk) bitDesk.listen(es);
     }
 
     async function boot() {

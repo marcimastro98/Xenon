@@ -109,6 +109,7 @@ pub(super) fn render(l: &mut Lin) -> bool {
     }
     window.queue_draw();
     cut(l);
+    super::state::set_shown(Some(&l.desk));
     true
 }
 
@@ -141,6 +142,7 @@ fn close(l: &mut Lin) {
         // SAFETY: the window is this module's own; nothing else holds it.
         unsafe { window.destroy() };
     }
+    super::state::set_shown(None);
     *l = Lin::default();
 }
 

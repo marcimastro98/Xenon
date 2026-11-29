@@ -50,6 +50,8 @@ body.low-power-gpu .xm-frame { -webkit-backdrop-filter: none; backdrop-filter: n
   -webkit-backdrop-filter: none; backdrop-filter: none;
   border: 0; border-radius: 0; box-shadow: none;
 }
+/* A Mac window with no title bar strip (the shell's title_bar.rs): the rail's first line under the window buttons. */
+.xm-page .xm-nav { padding-top: calc(22px + var(--mac-titlebar, 0px)); }
 
 .xm {
   display: grid; grid-template-columns: 256px minmax(0, 1fr);

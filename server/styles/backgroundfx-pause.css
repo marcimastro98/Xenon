@@ -98,7 +98,6 @@ body.perf-mode *::after {
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 0.45s ease;
   contain: strict;
   isolation: isolate;
 }
@@ -115,7 +114,6 @@ body.perf-mode *::after {
   contain: strict;
   isolation: isolate;
   opacity: 0;
-  transition: opacity 0.45s ease;
 }
 body.custom-bg-on #custom-bg-layer { opacity: 1; }
 #custom-bg-layer iframe {

@@ -146,7 +146,7 @@ fn how_high_is_kept_in_range_or_left_out() {
 
 fn plan(extra: &str) -> Plan {
     let spec = parse(&msg(extra)).expect("valid");
-    Plan { spec, mon: Area { l: 0, t: 0, r: 1000, b: 800 }, work: Area { l: 0, t: 0, r: 1000, b: 760 }, scale: 1.0 }
+    Plan { spec, mon: Area { l: 0, t: 0, r: 1000, b: 800 }, work: Area { l: 0, t: 0, r: 1000, b: 760 }, scale: 1.0, notch: None }
 }
 
 #[test]
@@ -206,7 +206,9 @@ fn a_small_press_is_a_tap_and_a_long_one_a_drop_the_page_decides_on() {
     d.press((10, 10));
     assert!(d.drag_to((300, -500)));
     assert_eq!(d.at(), (home.0 + 290, home.1 - 510));
-    assert_eq!(d.release(true, |_| None).as_deref(), Some("dropped(0.2918,0.3436,0,0)"));
+    // On a Mac it stands on top of the Dock, on the desktop's edge, not inside the bar (state.rs ground).
+    let rise = if cfg!(target_os = "macos") { "0.3236" } else { "0.3436" };
+    assert_eq!(d.release(true, |_| None), Some(format!("dropped(0.2918,{rise},0,0)")));
     // Until the page answers it stays where it was let go; its word puts it where it belongs.
     assert_eq!(d.at(), (home.0 + 290, home.1 - 510));
     d.take(plan(""), 100);
@@ -241,4 +243,58 @@ fn it_keeps_to_the_empty_part_of_the_bar() {
     // Left-aligned icons: the empty part right of them, up to the tray.
     let (a, _) = clear(&lane, 36, &[(48, 700), (2334, 2560)], 12).unwrap();
     assert_eq!(place(&lane, a, 36, 36).0, 712);
+}
+
+// The notch of a 14" MacBook at scale 2: the camera 1327-1697, 64 px down.
+const NOTCH: island::Notch = island::Notch { l: 1327, r: 1697, t: 0, b: 64 };
+
+#[test]
+fn in_the_notch_its_body_fills_the_black_and_never_stops_behind_it() {
+    let mut d = state::Desk::default();
+    let mut p = plan(r#","home":0.5,"island":true,"body":1"#);
+    (p.scale, p.notch) = (2.0, Some(NOTCH));
+    d.take(p, 0);
+    // Medium: the black reaches a quarter below the notch, 80 px; less two 6 px pads, over its one body row.
+    assert_eq!(d.cell, 68);
+    let (w, h) = d.size();
+    let (x, y) = d.at();
+    assert_eq!(y + h, 74, "its feet on the black's floor");
+    assert!(y < 0, "the row over its head goes off the top: {y}");
+    assert!(x + w <= NOTCH.l || x >= NOTCH.r, "seen, not behind the camera: {x}");
+    let a = d.island().expect("an island");
+    assert_eq!((a.t, a.b), (0, 80));
+    assert_eq!((NOTCH.l - a.l, a.r - NOTCH.r), (w + 12, w + 12), "one Bit and its pads each side");
+}
+
+#[test]
+fn a_walk_ends_in_a_wing_and_hurries_behind_the_camera() {
+    let notch = island::Notch { l: 400, r: 600, t: 0, b: 64 };
+    let lane = island::lane(island::rect(notch, 50, 6, 64), 6);
+    assert_eq!(island::seen(&lane, notch, 50, 0.45), 0.0);
+    assert_eq!(island::seen(&lane, notch, 50, 0.55), 1.0);
+    assert_eq!(island::seen(&lane, notch, 50, 1.0), 1.0);
+    assert!(island::behind(&lane, notch, 50, 0.5) && !island::behind(&lane, notch, 50, 0.0));
+}
+
+#[test]
+fn in_the_notch_it_cannot_be_dragged_off() {
+    let mut d = state::Desk::default();
+    let mut p = plan(r#","island":true"#);
+    p.notch = Some(NOTCH);
+    d.take(p, 0);
+    let at = d.at();
+    d.press((at.0 + 2, at.1 + 2));
+    assert!(!d.drag_to((at.0 + 300, at.1 + 300)));
+    assert_eq!(d.release(true, |_| None).as_deref(), Some("tapped()"));
+}
+
+#[test]
+fn the_island_is_black_with_round_bottom_corners_only() {
+    let (w, h) = (40, 20);
+    let px = island::pill(w, h, 8.0);
+    let alpha = |x: usize, y: usize| px[(y * w + x) * 4 + 3];
+    assert_eq!((alpha(0, 0), alpha(w - 1, 0)), (255, 255), "flat against the screen's top");
+    assert_eq!((alpha(0, h - 1), alpha(w - 1, h - 1)), (0, 0), "round below");
+    assert_eq!(alpha(w / 2, h - 1), 255);
+    assert!(px.chunks(4).all(|p| p[..3] == [0, 0, 0]), "black");
 }

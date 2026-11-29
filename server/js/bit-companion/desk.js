@@ -1,6 +1,6 @@
 'use strict';
-// Bit on the desktop: the person's own Bit standing on the taskbar of a screen, drawn by the
-// shell's own small window (apps/native/src-tauri/src/layers/bit_desk.rs), not a webview.
+// Bit on the desktop: the person's own Bit standing on the taskbar of a screen (on a Mac with a notch, in the
+// notch), drawn by the shell's own small window (apps/native/src-tauri/src/layers/bit_desk.rs), not a webview.
 // This page keeps the brain: desk-frames.js turns the clips (and its ways of going and coming) into
 // cells, sent a whole clip at a time as `xenon-app:bit-desk?d=<json>`; the shell plays the frames on
 // its own timer and moves the window only while Bit walks. It comes in a beam of light, crumbles away
@@ -57,7 +57,10 @@
   const here = () => (prefs().desk === 'all' ? travelling() : spots().own());
   const spot = () => spots().place(here(), frames().COLS, spots().cell());
   const ways = () => engine().bitCellsWarp?.way(prefs().warp) || ['crumble', 'assemble']; // out, then in
-  const still = () => spot().y !== null; // left away from the bar: it stays put
+  // On a Mac's notch, the person's way unless turned off (prefs.deskNotch): it lives in the black around the
+  // camera (bit_desk/island.rs), where the shell keeps it in a wing, never dragged; a bigger Bit grows the black.
+  const inNotch = () => prefs().deskNotch !== false && screens()?.notch(here()) === true;
+  const still = () => !inNotch() && spot().y !== null; // left away from the bar: it stays put
   const wanted = () => supported() && !!state()?.hatched && prefs().desk !== 'off' && !!app()?.personal() && !window.BitBirth?.showing(); // born on its stage first (birth.js)
 
   const playing = () => (once && Date.now() < once.until ? once : null);
@@ -74,7 +77,7 @@
     if (!f) return { on: false };
     const at = spot();
     const msg = { on: true, monitor: here(), cell: spots().cell(), body: frames().BODY, pal: f.pal, loop: f.loop, home: stroller.away() ?? at.x };
-    if (at.y !== null) msg.rise = at.y;
+    if (inNotch()) msg.island = true; else if (at.y !== null) msg.rise = at.y;
     if (f.once) msg.once = { seq: shown.seq, frames: f.once };
     const walk = stroller.walk();
     if (walk) msg.walk = { seq: walk.seq, to: walk.to, pxs: Math.round(SPEED_PX_S * (riding() ? RIDE_SPEED : 1)) };
@@ -196,7 +199,7 @@
       && (window.BitMoments?.rest?.() || 'idle') === 'idle', // not at its desk, coding or gaming
     roam: () => prefs().roam,
     from: () => spot().x,
-    bounds: () => spots().bounds(spot().x),
+    bounds: () => (inNotch() ? [0, 1] : spots().bounds(spot().x)), // in the notch: from wing to wing
     canJump: () => !!engine().bitCellsWarp,
     seq: () => ++seq,
     changed: schedule,
@@ -205,10 +208,12 @@
 
   /** Tapped: a poke, and what the person chose for a tap (prefs.tap) alone in the Xenon menu's window, where
    *  they are; with no window to show it (the server says 'closed'), on the dashboard. The pocket opens in a
-   *  little window of its own just over Bit, where the shell has one (caps.bitPocket, pocket_window.rs). */
+   *  little window of its own just over Bit, where the shell has one (caps.bitPocket, pocket_window.rs). One
+   *  key of the pocket runs at once (tap-key.js); a key this PC no longer has opens the pocket. */
   async function tapped() {
     const pokes = (engine().bit?.POKES || []).filter((id) => id !== recent[recent.length - 1]);
     if (pokes.length) play(pokes[Math.floor(Math.random() * pokes.length)]);
+    if (prefs().tap === 'key' && await window.BitTapKey?.run(prefs().tapKey)) return;
     const open = { chat: 'chat', room: 'bitroom' }[prefs().tap] || 'pocket';
     if (open === 'pocket' && caps().bitPocket === true) {
       try { window.location.href = (window.__xenonSignal || String)('xenon-app:bit-pocket'); return; } catch { /* the menu's window, below */ }

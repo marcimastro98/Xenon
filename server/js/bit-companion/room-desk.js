@@ -27,7 +27,8 @@
   function screens(h) {
     const state = screenState();
     const all = Array.isArray(state.displays) ? state.displays : [];
-    const active = String(state.active || '');
+    // In 'widgets only' no screen has the dashboard (desk-screens.js); the menu's window may not load it.
+    const active = window.BitDeskScreens ? window.BitDeskScreens.dashboardOf(state) : String(state.active || '');
     return all.slice().sort((a, b) => a.x - b.x || a.y - b.y)
       .map((d, i) => ({ id: String(d.id), primary: d.primary === true, name: named(d, all) || h.say('mybit_desk_screen_n', { n: i + 1 }) }))
       .filter((d) => d.id !== active);
@@ -87,6 +88,26 @@
     return p.desk !== 'off' && list.length > 1 ? screenRow(p, list, h, ui) : null;
   }
 
+  /** On a Mac with a notch: in the notch (the usual, prefs.deskNotch) or over the Dock. None elsewhere. */
+  function notchRow(p, h, ui) {
+    const all = screenState().displays;
+    if (p.desk === 'off' || !Array.isArray(all) || !all.some((d) => d.notch === true)) return null;
+    const box = makeEl('div', 'bitc-choice');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', h.say('mybit_desk_notch'));
+    const row = makeEl('div', 'bitc-seg');
+    for (const on of [true, false]) {
+      const btn = makeEl('button', 'bitc-seg-btn', h.say(on ? 'mybit_desk_notch_on' : 'mybit_desk_notch_off'));
+      btn.type = 'button';
+      btn.dataset.value = on ? 'on' : 'off';
+      btn.setAttribute('aria-pressed', String((p.deskNotch !== false) === on));
+      btn.addEventListener('click', () => ui.setPref({ deskNotch: on }, h), { signal: h.signal });
+      row.append(btn);
+    }
+    box.append(makeEl('span', 'bitc-choice-title', h.say('mybit_desk_notch')), row);
+    return box;
+  }
+
   // How it gets around there, and how it teleports when it does (not when it stays put).
   function moves(p, h, ui) {
     const roam = ui.roam?.(p, h);
@@ -94,7 +115,7 @@
   }
 
   /**
-   * Its rows under their title, where the shell draws it (on macOS and Linux a Beta, which says how it differs
+   * Its rows under their title, where the shell draws it (on macOS and Linux a line says how it differs
    * there). A Windows app from before Bit on the desktop (its caps never name bitDesk) says what it takes; a
    * browser, a phone or a PC that cannot draw it, nothing.
    * @param {{ choice: Function, setPref: Function, roam?: Function, warp?: Function, brief?: boolean }} ui the
@@ -109,20 +130,28 @@
       const caps = window.__XENON_NATIVE__ === true ? window.__XENON_NATIVE_CAPS__ || {} : null;
       return caps && windows && !('bitDesk' in caps) ? [line('mybit_desk_needs_app')] : [];
     }
-    // How it differs off Windows: over the Dock on a Mac, the bottom edge under Wayland.
-    const differs = windows ? null : /Macintosh|Mac OS X/.test(ua) ? 'mybit_desk_mac' : 'mybit_desk_linux';
+    // How it differs off Windows: a Mac's own lines (over the Dock, or the notch, never dragged), the bottom edge under Wayland.
+    const notch = notchRow(p, h, ui);
+    const mac = /Macintosh|Mac OS X/.test(ua);
+    const inNotch = mac && notch && p.deskNotch !== false;
+    const guide = inNotch ? 'mybit_desk_wheel' : mac ? 'mybit_guide_desk_line_mac' : 'mybit_guide_desk_line';
     const more = p.desk !== 'off' && !ui.brief;
+    const differs = inNotch ? 'mybit_desk_notch_line' : mac ? (more ? null : 'mybit_desk_mac') : windows ? null : 'mybit_desk_linux';
     const list = screens(h);
     return [
       makeEl('h3', 'bitc-part-title', h.say(list.length ? 'mybit_desk_others' : 'mybit_desk')), // one screen: its own desktop
       where(p, list, h, ui),
       screensOf(p, h, ui),
+      notch,
       ...(more ? moves(p, h, ui) : []),
       more ? ui.choice(h.say('mybit_desk_size'), 'deskSize', DESK_SIZES, p.deskSize || 'medium', (v) => h.say(`mybit_desk_size_${v}`), h) : null,
-      more ? line('mybit_guide_desk_line') : null,
+      more ? line(guide) : null,
       differs ? line(differs) : null,
     ].filter(Boolean);
   }
 
-  window.BitRoomDesk = Object.freeze({ parts, screens, screensOf, shown, alone });
+  /** A screen with a notch (a MacBook's camera in its top edge): there it lives in the notch, not on the Dock. */
+  const notched = () => (screenState().displays || []).some((d) => d.notch === true);
+
+  window.BitRoomDesk = Object.freeze({ parts, screens, screensOf, shown, alone, notched });
 })();

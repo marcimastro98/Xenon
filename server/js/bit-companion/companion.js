@@ -231,14 +231,15 @@
   if (window.__XENON_NATIVE__ === true && !(typeof isLayerPage === 'function' && isLayerPage())) load(['js/first-run/desk-offer.js']);
 
   // The signs it holds up (signals.js, signs.js on the shared table bit-signs.js) from the start, with their styles and the pocket's,
-  // its extras (perks.js), its room's rows for the other screens (room-desk.js) and the bar pictures (bar-pick.js); the pocket itself (pocket.js) the first time it is asked for.
+  // its extras (perks.js), its room's rows for the other screens (room-desk.js), the bar pictures (bar-pick.js), a tap's key (tap-key.js,
+  // room-tap.js) and its room's row in Settings (settings-room.js); the pocket itself (pocket.js) the first time it is asked for.
   let pocketReady = null;
   function loadSigns() {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = 'components/BitPocket/BitPocket.css';
     document.head.append(css);
-    load(['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js']);
+    load(['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/settings-room.js']);
   }
   loadSigns();
 
@@ -262,6 +263,7 @@
     if (choice === 'chat') window.DashboardOpen?.run({ open: 'chat' });
     else if (choice === 'birth') { if (!window.BitBirth?.open()) room(); }
     else if (choice === 'room') room();
+    else if (choice === 'key') window.BitTapKey?.run(bit.prefs.tapKey).then((ran) => { if (!ran) pocket({ anchor }); });
     else pocket({ anchor });
   }
 

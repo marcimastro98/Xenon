@@ -52,16 +52,22 @@
           mask-composite: exclude;
   opacity: 0;
   filter: blur(.3px) saturate(1.05);
-  transition: opacity .6s ease;
+  /* At rest it is hidden, not only clear, and asks for no layer: a masked layer as large as the
+     window is a second picture of the whole screen held in memory by WebKit, for a ring nobody
+     sees (tools/perf/mac-webview-cost.swift). The visibility step waits for the fade-out. */
+  visibility: hidden;
+  transition: opacity .6s ease, visibility 0s linear .6s;
   animation: xn-spin 5s linear infinite paused;
-  will-change: transform;
 }
 
 body.ai-open .ai-siri-ring,
 body.ai-active .ai-siri-ring,
 body.ai-listening .ai-siri-ring {
   opacity: 1;
+  visibility: visible;
+  transition: opacity .6s ease, visibility 0s;
   animation-play-state: running;
+  will-change: transform;
 }
 /* Listening = quicker, more alive */
 body.ai-listening .ai-siri-ring { animation-duration: 2.2s; }

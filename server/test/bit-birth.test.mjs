@@ -464,9 +464,10 @@ test('only in the dashboard: it stays off the other screens and goes to its plac
   assert.equal(r.stage(), null);
 });
 
-test('widgets only: just its name and Done, and the stage stays while the page leaves for the driver page', async () => {
+// 'Widgets only': no dashboard to stand in, so no bar; the hidden page that stands in for it draws Bit on the
+// desktop (desk-driver.js), so after its name it asks only that, in words with no dashboard in them.
+function widgetsOnly(shell) {
   const kept = {};
-  const shell = { active: 'edge', displays: [{ id: 'edge', x: 0, y: 0 }, { id: 'left', x: -1920, y: 0, primary: true }] };
   const r = rig({ shell, answers: hatches({ '/api/bit/prefs': (body) => ({ ok: true, bit: born(Object.assign(kept, body)) }) }) });
   r.ctx.UsageMode = require('../js/first-run/usage-mode.js');
   r.ctx.hubSettings.usageMode = 'widgets';
@@ -475,20 +476,62 @@ test('widgets only: just its name and Done, and the stage stays while the page l
   r.ctx.addEventListener('xenon-bit-birth', () => { if (!r.birth.showing()) leaving = true; }); // layers-shell.js
   r.tell(egg());
   r.birth.open();
+  return r;
+}
+
+async function named(r) {
   r.stage().querySelector('[data-hatch]').click();
   await r.settle();
   r.runTimers();
   assert.equal(said(r), 'mybit_talk_name');
+}
+
+test('widgets only: after its name only the desktop, every screen free; no is Done and the stage stays while the page leaves', async () => {
+  const shell = { active: 'edge', displays: [{ id: 'edge', x: 0, y: 0 }, { id: 'left', x: -1920, y: 0, primary: true }] };
+  const r = widgetsOnly(shell);
+  await named(r);
+  assert.equal(r.stage().querySelector('.bbirth-name .is-main').textContent, 'mybit_guide_next');
+  r.tick(700);
+  submit(r.stage().querySelector('.bbirth-name'));
+  await r.settle();
+  assert.equal(said(r), 'mybit_talk_desk_free', 'no bar to ask about, no dashboard in its words');
+  assert.equal(r.stage().querySelectorAll('.bbirth-desk-scr.is-dash, .bbirth-desk-win').length, 0, 'no dashboard drawn');
+  assert.ok(buttonOf(r, 'mybit_talk_desk_yes_free'));
+  buttonOf(r, 'mybit_talk_desk_no_free').click();
+  await r.settle();
+  r.runTimers();
+  await r.settle();
+  assert.deepEqual(r.posts.slice(1).map((p) => p.body), [{ desk: 'off' }, { setup: true, met: true }], 'no bar');
+  assert.equal(r.birth.showing(), false, 'it lets the page go');
+  assert.ok(r.stage(), 'and stays on screen until the page is gone: no dashboard in between');
+  assert.equal(r.stage().classList.contains('is-leaving'), false);
+});
+
+test('widgets only where the shell cannot draw it on the desktop: just its name and Done', async () => {
+  const r = widgetsOnly(null);
+  await named(r);
   assert.equal(r.stage().querySelector('.bbirth-name .is-main').textContent, 'mybit_guide_done', 'its name is the last question');
   r.tick(700);
   submit(r.stage().querySelector('.bbirth-name'));
   await r.settle();
   r.runTimers();
   await r.settle();
-  assert.deepEqual(r.posts.slice(1).map((p) => p.body), [{ setup: true, met: true }], 'no bar, no other screens');
-  assert.equal(r.birth.showing(), false, 'it lets the page go');
-  assert.ok(r.stage(), 'and stays on screen until the page is gone: no dashboard in between');
-  assert.equal(r.stage().classList.contains('is-leaving'), false);
+  assert.deepEqual(r.posts.slice(1).map((p) => p.body), [{ setup: true, met: true }]);
+});
+
+test('on a Mac with a notch the question says the notch, and the picture draws it with Bit in a wing', async () => {
+  const shell = { active: 'mac', displays: [{ id: 'mac', x: 0, y: 0, primary: true, notch: true }] };
+  const r = widgetsOnly(shell);
+  await named(r);
+  r.tick(700);
+  submit(r.stage().querySelector('.bbirth-name'));
+  await r.settle();
+  assert.equal(said(r), 'mybit_talk_desk_free_notch');
+  assert.ok(r.stage().querySelector('.bbirth-desk-notch.is-island'), 'the yes picture: the black grown around the camera');
+  assert.ok(r.stage().querySelector('.bbirth-desk-bit.is-notch'), 'Bit in it');
+  buttonOf(r, 'mybit_talk_desk_yes_free').click();
+  await r.settle();
+  assert.equal(r.stage().querySelector('.bbirth-tip').textContent, 'mybit_talk_notch_tip', 'it stays there, and the Dock is chosen in its room');
 });
 
 test('a name the hub refuses says so and the question stays', async () => {

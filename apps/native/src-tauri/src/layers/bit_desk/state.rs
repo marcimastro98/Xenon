@@ -10,10 +10,26 @@
 //! the mouse events, and draw what this says. Physical pixels, as the shell
 //! reports the screens; tested in unit_tests.rs.
 
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 use std::time::Instant;
 
+use super::island::{self, Notch};
 use super::{along, lane, paint, place, rise_of, spot, step, Area, Frame, Lane, Plan, Spec};
+
+/// Where Bit stands, physical (x, y, w, h), for its pocket (pocket_window.rs); None while it is away.
+static SHOWN: Mutex<Option<[i32; 4]>> = Mutex::new(None);
+
+/// Its window's rectangle now, physical: the pocket opens beside it, not where the pointer reads.
+pub fn shown() -> Option<[i32; 4]> {
+    SHOWN.lock().ok().and_then(|s| *s)
+}
+
+/// Kept by each backend as it draws Bit (`Some`) and when it closes (`None`).
+pub(super) fn set_shown(d: Option<&Desk>) {
+    if let Ok(mut s) = SHOWN.lock() {
+        *s = d.map(|d| [d.at().0, d.at().1, d.size().0, d.size().1]);
+    }
+}
 
 /// The page re-sends what it shows at least every 20 s.
 const STALE_MS: u64 = 60_000;
@@ -66,6 +82,8 @@ pub(super) struct Desk {
     drag: Option<Drag>,
     /// Where the window is while it is dragged, and after a drop until the page answers.
     free: Option<(i32, i32)>,
+    /// The notch it lives in (island.rs): no drag, a seen place only; its size grows the black.
+    pub(super) notch: Option<Notch>,
 }
 
 impl Desk {
@@ -77,6 +95,20 @@ impl Desk {
     /// macOS Bit stands on top of it, on the desktop's bottom edge.
     fn ground(&self) -> i32 {
         if cfg!(target_os = "macos") { i32::MAX } else { self.spec.body as i32 * self.cell }
+    }
+
+    fn pad(&self) -> i32 {
+        (island::PAD * self.scale).round() as i32
+    }
+
+    /// The black around the notch, while Bit lives in one.
+    pub(super) fn island(&self) -> Option<Area> {
+        self.notch.map(|n| island::rect(n, self.size().0, self.pad(), island::depth(n, self.spec.cell)))
+    }
+
+    /// A place along the lane where it can be seen: never behind the camera.
+    fn seen(&self, x: f64) -> f64 {
+        self.notch.map_or(x, |n| island::seen(&self.lane, n, self.size().0, x))
     }
 
     fn frames(&self) -> &[Frame] {
@@ -106,6 +138,9 @@ impl Desk {
     /// The window's top-left corner: held by the mouse, left away from the bar, or on it.
     pub(super) fn at(&self) -> (i32, i32) {
         let (w, h) = self.size();
+        if self.notch.is_some() {
+            return place(&self.lane, self.pos, w, h);
+        }
         match (self.free, self.spec.rise) {
             (Some(p), _) => p,
             (None, Some(rise)) => spot(&self.lane, self.work, self.pos, rise, w, h),
@@ -119,8 +154,13 @@ impl Desk {
 
     /// What the page asked: new frames, a new home, a walk or a clip once.
     pub(super) fn take(&mut self, plan: Plan, t: u64) {
-        let cell = (f64::from(plan.spec.cell) * plan.scale).round().max(1.0) as i32;
-        let moved = plan.mon != self.mon || cell != self.cell || plan.spec.w != self.spec.w || plan.spec.h != self.spec.h;
+        let pad = (island::PAD * plan.scale).round() as i32;
+        let cell = match plan.notch {
+            Some(n) => island::cell(island::depth(n, plan.spec.cell), plan.spec.body, pad),
+            None => (f64::from(plan.spec.cell) * plan.scale).round().max(1.0) as i32,
+        };
+        let moved = plan.mon != self.mon || plan.notch != self.notch || cell != self.cell
+            || plan.spec.w != self.spec.w || plan.spec.h != self.spec.h;
         let relooped = plan.spec.looped != self.spec.looped;
         let home = plan.spec.home;
         let rehomed = self.heard_home.is_none_or(|was| (was - home).abs() > 1e-6);
@@ -130,7 +170,11 @@ impl Desk {
         self.cell = cell;
         self.scale = plan.scale;
         self.spec = plan.spec;
-        self.lane = lane(plan.mon, plan.work, self.ground());
+        self.notch = plan.notch;
+        self.lane = match self.notch {
+            Some(n) => island::lane(island::rect(n, self.size().0, pad, island::depth(n, self.spec.cell)), pad),
+            None => lane(plan.mon, plan.work, self.ground()),
+        };
         self.heard_home = Some(home);
         self.touched = t;
         // The page's word puts it back where it belongs: where it was dropped, or where it was when the drop was refused.
@@ -138,13 +182,14 @@ impl Desk {
             self.free = None;
         }
         if (moved || rehomed) && self.drag.is_none() {
-            self.pos = home;
+            self.pos = self.seen(home);
             self.walk = None;
         }
         if let Some(w) = walk.filter(|w| self.walk_seq != Some(w.seq)) {
             self.walk_seq = Some(w.seq);
-            self.left = w.to < self.pos;
-            self.walk = Some((w.to, w.pxs * plan.scale));
+            let to = self.seen(w.to);
+            self.left = to < self.pos;
+            self.walk = Some((to, w.pxs * plan.scale));
             self.last = t;
         }
         if let Some(seq) = once.filter(|s| self.once_seq != Some(*s)) {
@@ -183,6 +228,8 @@ impl Desk {
         if !self.hidden {
             if let Some((to, pxs)) = self.walk.filter(|_| self.drag.is_none()) {
                 let (w, _) = self.size();
+                let hidden = self.notch.is_some_and(|n| island::behind(&self.lane, n, w, self.pos));
+                let pxs = if hidden { pxs * island::BEHIND_SPEEDUP } else { pxs };
                 self.pos = step(&self.lane, w, self.pos, to, pxs, t.saturating_sub(self.last).min(MAX_STEP_MS));
                 arrived = self.pos == to;
                 if arrived {
@@ -217,7 +264,7 @@ impl Desk {
 
     /// The cursor moved while pressed: true when the window moves with it.
     pub(super) fn drag_to(&mut self, cursor: (i32, i32)) -> bool {
-        let Some(drag) = self.drag.as_ref() else { return false };
+        let Some(drag) = self.drag.as_ref().filter(|_| self.notch.is_none()) else { return false };
         let (dx, dy) = (cursor.0 - drag.from.0, cursor.1 - drag.from.1);
         if !drag.moved && f64::from(dx).hypot(f64::from(dy)) < DRAG_PX * self.scale {
             return false;

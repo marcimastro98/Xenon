@@ -19,7 +19,7 @@ const OLD_PLACES = Object.freeze({ corner: 'topbar', both: 'topbar' });
 const REACTIONS = Object.freeze({ normal: 6, few: 2, off: 0 });
 const DEFAULT_PREFS = Object.freeze({
   place: 'topbar', reactions: 'normal', sounds: false, classic: false, pose: '', card: 'plain', roam: 'mix', warp: 'any',
-  desk: 'all', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'medium', tap: 'pocket', keys: [], setup: false, met: false,
+  desk: 'all', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'medium', deskNotch: true, tap: 'pocket', tapKey: '', keys: [], setup: false, met: false,
 });
 // On the desktop it strolls along the bar now and then, sometimes teleporting (mix), only on foot, or
 // stays where it stands (desk.js); warp: how it teleports (js/bit-companion/warp.js, desk-frames.js), 'any' a
@@ -38,9 +38,12 @@ const DESKS = Object.freeze(['main', 'all', 'off']);
 // changes it too.
 const SCREENS_MAX = 8;
 const DESK_SIZES = Object.freeze(['small', 'medium', 'large']);
-// A tap on it opens its pocket (js/bit-companion/pocket.js), the chat or its room. keys: the pocket's
-// quick keys (pocket.js here), [] for the usual ones.
-const TAPS = Object.freeze(['pocket', 'chat', 'room']);
+// On a Mac with a notch it lives in the notch (layers/bit_desk/island.rs) unless deskNotch is false: then on
+// the Dock, like any other screen. Elsewhere it changes nothing.
+// A tap on it opens its pocket (js/bit-companion/pocket.js), the chat or its room, or runs one of the
+// pocket's keys (key: tapKey, '' none yet, js/bit-companion/tap-key.js). keys: the pocket's quick keys
+// (pocket.js here), [] for the usual ones.
+const TAPS = Object.freeze(['pocket', 'chat', 'room', 'key']);
 // The ground of its card: plain ink, its theatre (room-scenery.js), or its home (the worn 'home' item).
 const CARDS = Object.freeze(['plain', 'stage', 'home']);
 // The pose its card and video end on: '' is its own (its favourite fidget, from the DNA), or one of
@@ -74,7 +77,9 @@ function normalizePrefs(raw) {
     deskScreen: typeof p.deskScreen === 'string' && SCREEN_ID.test(p.deskScreen) ? p.deskScreen : '',
     deskScreens: normalizeScreens(p.deskScreens),
     deskSize: DESK_SIZES.includes(p.deskSize) ? p.deskSize : DEFAULT_PREFS.deskSize,
+    deskNotch: p.deskNotch !== false,
     tap: TAPS.includes(p.tap) ? p.tap : DEFAULT_PREFS.tap,
+    tapKey: Pocket.IDS.includes(p.tapKey) ? p.tapKey : '',
     keys: Pocket.normalizeKeys(p.keys),
     setup: p.setup === true,
     met: p.met === true,
