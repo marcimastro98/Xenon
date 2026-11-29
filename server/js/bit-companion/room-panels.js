@@ -4,9 +4,9 @@
 //   - share: one choice at the top (its card, a short video, the setup's card with the Bit in it, the
 //     month's card once a month has closed), then only that one, with one row to copy, share or save
 //     it (card.js, clip.js, presets/share-card.js, recap.js);
-//   - about: its name, where it lives (the dashboard's bar, bar-pick.js, and the other screens, room-desk.js),
-//     who it is, what it learns from the person, how often it reacts, what a tap on it opens, the classic Bit
-//     elsewhere and its page on the site. An egg has only where it lives.
+//   - about: its name, its page on the site, where it lives (the dashboard's bar, bar-pick.js, and the other
+//     screens, room-desk.js), who it is, what it learns from the person, how often it reacts, what a tap on it
+//     opens and the classic Bit elsewhere. An egg has only where it lives.
 // The server keeps it all (POST /api/bit/name|prefs|publish); every answer goes through the room's hands.
 (() => {
   const TRAIT_KEYS = { gamer: 'gamer', nightOwl: 'night_owl', musicLover: 'music_lover', coder: 'coder', overclocker: 'overclocker', earlyBird: 'early_bird' };
@@ -247,7 +247,8 @@
     if (!bit.hatched) { box.append(places(bit, h)); return box; }
     const facts = makeEl('ul', 'bitc-facts');
     for (const line of factsOf(bit, h)) facts.append(makeEl('li', '', line));
-    box.append(...[nameField(bit, h), places(bit, h), facts, traits(bit, h), prefs(bit, h), site(bit, h)].filter(Boolean));
+    // Its page on the site right under its name: the room's line under its number opens this drawer for it.
+    box.append(...[nameField(bit, h), site(bit, h), places(bit, h), facts, traits(bit, h), prefs(bit, h)].filter(Boolean));
     return box;
   }
 

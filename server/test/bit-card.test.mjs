@@ -85,7 +85,7 @@ test('the room\'s sharing drawer offers the card, the page loads it, and the QR 
   assert.match(panels, /tools\.append\(\.\.\.\[choice\(h\.say\('mybit_ground'\), 'card', GROUNDS\.filter\([^\n]*pose\(bit, h\)\]\.filter\(Boolean\)\)/, 'its ground and pose in one row');
   assert.match(panels, /window\.BitCard\?\.section\(bit, h, \[tools\]\)/, 'under its card');
   assert.match(panels, /if \(window\.ShareCard\) tabs\.push\(\['setup', 'mybit_share_setup'\]\)/, 'the setup card is one of the choices');
-  assert.match(panels, /\[nameField\(bit, h\), places\(bit, h\), facts, traits\(bit, h\), prefs\(bit, h\), site\(bit, h\)\]/, 'its name, then where it lives, and the site choice with its settings');
+  assert.match(panels, /\[nameField\(bit, h\), site\(bit, h\), places\(bit, h\), facts, traits\(bit, h\), prefs\(bit, h\)\]/, 'its name, its page on the site right under it, then where it lives and its settings');
   assert.match(panels, /window\.ShareCard\.open\(\{ source: 'setup' \}\)/, 'the setup card opens from the same drawer');
   const page = read('index.html');
   const card = page.indexOf('src="js/bit-companion/card.js"');

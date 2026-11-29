@@ -29,8 +29,10 @@
 //                         with the PC's pass (keep.js). The PC only: it uses the pass. A prefs change
 //                         that needs an extra not opened answers { ok: false, error: 'locked', perk }.
 //   POST /api/bit/publish { public } shows the Bit on xenon-app.com or takes it
-//                         down (publish.js): the hub hears its name, outfit and
-//                         stage, nothing else. A phone may: the same sheet.
+//                         down (publish.js): the hub hears its name, outfit, stage
+//                         and the ids of the traits it earned, nothing else. A phone
+//                         may: the same sheet. A Bit the hub hatches is shown by
+//                         default right after POST /api/bit/hatch.
 // Each change is told to every surface as the 'bit' event (the same answer).
 // Every POST is in CSRF_MUTATION_PATHS: another site must not name or dress it.
 

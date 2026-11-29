@@ -1,6 +1,6 @@
-// The person's own Bit on xenon-app.com (server/bit/publish.js): shown only by their choice,
-// what goes to the hub, and what happens when the hub says no. Every seed, number and name
-// here is made up.
+// The person's own Bit on xenon-app.com (server/bit/publish.js): on by default for a Bit the
+// hub hatches, then by the person's choice; what goes to the hub, and what happens when the
+// hub says no. Every seed, number and name here is made up.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs';
@@ -15,6 +15,7 @@ const { createBitStore } = require('../bit/store.js');
 const { createHatch } = require('../bit/hatch.js');
 const { createPublish, PUBLISH_PATH } = require('../bit/publish.js');
 const { createRoutes } = require('../bit/handlers.js');
+const Traits = require('../bit/traits.js');
 
 const SEED = '0123456789abcdef';
 const ID = 'b'.repeat(64);
@@ -44,9 +45,13 @@ async function harness(t, { local = false } = {}) {
     await routes[key]({}, {}, ctx, {});
     return out[0];
   };
-  await call('POST /api/bit/hatch');
-  return { call, store, sent, told, answer: (a) => { answer = a; } };
+  // Hatched straight through hatch.js: the route's own default (shown at once) has its own tests below.
+  await hatch.hatch();
+  return { call, store, sent, told, hatch, answer: (a) => { answer = a; } };
 }
+
+// What runs after a route answered (a write to bit.json in between): waited for, up to a second.
+const until = async (done) => { for (let i = 0; i < 200 && !done(); i++) await new Promise((r) => setTimeout(r, 5)); };
 
 test('shown by choice: the hub hears the name, outfit and stage, and the view gets its page', async (t) => {
   const h = await harness(t);
@@ -57,8 +62,9 @@ test('shown by choice: the hub hears the name, outfit and stage, and the view ge
   assert.equal(r.bit.shown, true);
   assert.equal(r.bit.page, 'https://xenon-app.com/bit.html#1284');
   const [body] = h.sent;
-  assert.deepEqual(Object.keys(body).sort(), ['name', 'public', 'scopedId', 'stage', 'worn']);
+  assert.deepEqual(Object.keys(body).sort(), ['name', 'public', 'scopedId', 'stage', 'traits', 'worn']);
   assert.deepEqual([body.scopedId, body.public, body.name, body.stage], [ID, true, 'Pixel', 'baby']);
+  assert.deepEqual(body.traits, [], 'no trait earned yet');
   assert.ok(Array.isArray(body.worn));
   const off = await h.call('POST /api/bit/publish', { public: false });
   assert.equal(off.bit.shown, false);
@@ -154,4 +160,62 @@ test('the choice is kept in the file, and a file that says shown with no number 
   const local = Model.normalize({ bit: { seed: SEED, number: null, born: born.born, sig: '', local: true }, shown: true });
   assert.equal(Model.view(local, new Date()).page, '');
   assert.equal(Model.setShown(local, true).error, 'no_number');
+});
+
+test('a Bit the hub hatches is on the site at once, and its birth view hears it', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'xenon-bit-pub-'));
+  t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 5 }));
+  const store = createBitStore({ dataDir: dir });
+  await store.create(false);
+  const sent = [];
+  const post = async (path, body) => { if (path !== PUBLISH_PATH) return born; sent.push(body); return { ok: true }; };
+  const hatch = createHatch({ store, scopedId: async () => ID, post });
+  const publish = createPublish({ store, scopedId: async () => ID, post });
+  const told = [];
+  const routes = createRoutes({ store, hatch, founder: async () => false, publish, changed: (b) => told.push(b) });
+  const out = [];
+  await routes['POST /api/bit/hatch']({}, {}, { json: (v) => out.push(v), readBody: async () => '{}' }, {});
+  await until(() => told.at(-1)?.shown === true);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].public, true);
+  assert.equal(store.peek().shown, true);
+  assert.equal(store.peek().prefs.siteAsked, true, 'the default counts as answered: no question in its room');
+  assert.equal(told.at(-1).shown, true, 'every surface hears it is up');
+  assert.equal(told.at(-1).page, 'https://xenon-app.com/bit.html#1284');
+  assert.equal(await publish.showNew(), false, 'once');
+  assert.equal(sent.length, 1);
+});
+
+test('no default for a Bit born here, one already answered, or when the hub cannot be reached', async (t) => {
+  const local = await harness(t, { local: true });
+  const pub = createPublish({ store: local.store, scopedId: async () => ID, post: async () => ({ ok: true }) });
+  assert.equal(await pub.showNew(), false);
+  const h = await harness(t);
+  await h.call('POST /api/bit/prefs', { siteAsked: true });
+  const pub2 = createPublish({ store: h.store, scopedId: async () => ID, post: async (_p, b) => { h.sent.push(b); return { ok: true }; } });
+  assert.equal(await pub2.showNew(), false, 'Not now holds');
+  assert.equal(h.sent.length, 0);
+  const off = await harness(t);
+  off.answer(new Error('offline'));
+  const pub3 = createPublish({ store: off.store, scopedId: async () => ID, post: async () => { throw new Error('offline'); } });
+  assert.equal(await pub3.showNew(), false);
+  assert.equal(off.store.peek().prefs.siteAsked, false, 'still asked in its room later');
+});
+
+test('the ids of the traits it earned go with it, never the counts behind them', async (t) => {
+  const h = await harness(t);
+  await h.store.update((m) => ({ model: { ...m, traits: { ...m.traits, gaming: 20 * 60, coding: 3 } } }));
+  await h.call('POST /api/bit/publish', { public: true });
+  const [body] = h.sent;
+  assert.deepEqual(body.traits, ['gamer']);
+  assert.deepEqual(body.traits, Traits.earnedIds(h.store.peek().traits));
+  assert.ok(!JSON.stringify(body).includes('1200'), 'no minutes');
+});
+
+test('a choice on its sheet counts as answered, and an older file has never been asked', () => {
+  const m = Model.normalize({ bit: { seed: SEED, number: 7, born: born.born, sig: 'x' } });
+  assert.equal(m.prefs.siteAsked, false);
+  assert.equal(Model.setShown(m, false).model.prefs.siteAsked, true, 'Hide on a Bit not shown is an answer too');
+  assert.equal(Model.setShown(Model.setShown(m, true).model, true), null);
+  assert.equal(Model.setPrefs(m, { siteAsked: 'yes' }).error, 'bad_value');
 });

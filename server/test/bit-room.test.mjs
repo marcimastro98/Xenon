@@ -16,7 +16,7 @@ const SERVER = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const BIT_ENGINE = require('./fixtures/bit-engine.json');
 const src = (p) => readFileSync(join(SERVER, p), 'utf8');
-const ROOM = ['wardrobe-keep', 'wardrobe-tabs', 'wardrobe', 'card-dna', 'card', 'recap', 'clip', 'room-scenery', 'room-panels', 'room', 'store-band'];
+const ROOM = ['wardrobe-keep', 'wardrobe-tabs', 'wardrobe', 'card-dna', 'card', 'recap', 'clip', 'room-scenery', 'room-panels', 'room-site', 'room', 'store-band'];
 const FILES = [...BIT_ENGINE, 'js/ai/bit-app.js', ...ROOM.map((f) => `js/bit-companion/${f}.js`)];
 // The supporters' items come with the view, as the hub made them (server/bit/items.js).
 const HUB_ITEMS = require('./fixtures/bit-hub-items.json').map((it) => ({ ...it, offered: true }));
@@ -24,7 +24,8 @@ const SEED = '0123456789abcdef';
 const born = (more = {}) => ({
   ok: true, hatched: true, stage: 'baby', founder: false, everywhere: true, reactionsPerHour: 6,
   prefs: { place: 'corner', reactions: 'normal', sounds: false, classic: false },
-  seed: SEED, number: 1284, local: false, born: '2026-11-24T20:00:00.000Z', name: '', worn: ['cap'], owned: ['cap'], days: 3, traits: [], items: HUB_ITEMS, ...more,
+  seed: SEED, number: 1284, local: false, born: '2026-11-24T20:00:00.000Z', name: '', worn: ['cap'], owned: ['cap'], days: 3, traits: [], items: HUB_ITEMS,
+  shown: true, page: 'https://xenon-app.com/bit.html#1284', ...more,
 });
 
 function rig({ answers = {} } = {}) {
@@ -249,7 +250,10 @@ test('the Store lists the room on its rail, gives it Esc first, and the Sparks v
   assert.match(sparks, /ctx\.goView\('__bit'\)/);
   const page = src('index.html');
   const at = (f) => page.indexOf(`js/bit-companion/${f}.js`);
-  assert.ok(ROOM.every((f, i) => at(f) > 0 && (!i || at(f) > at(ROOM[i - 1]))), 'each part before the room that uses it');
+  // room-site.js comes with the companion (companion.js loadSigns), so index.html does not grow; the room asks for it when it draws.
+  const tagged = ROOM.filter((f) => f !== 'room-site');
+  assert.ok(tagged.every((f, i) => at(f) > 0 && (!i || at(f) > at(tagged[i - 1]))), 'each part before the room that uses it');
+  assert.match(src('js/bit-companion/companion.js'), /'js\/bit-companion\/room-site\.js'/);
   assert.ok(at('room') < at('sheet'), 'and the room before its sheet');
   assert.equal(at('shelf'), -1, 'the old shelf is gone');
 });
@@ -461,4 +465,62 @@ test('in the Store the things to wear are a grid that fills the lower half, not 
   assert.match(block[1], /\.broom\.is-store \.broom-items \{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(96px, 1fr\)\); overflow: visible; \}/); // three across on a phone
   assert.match(block[1], /\.broom\.is-store \.broom-side \{ overflow: hidden auto;/);
   assert.ok(!/^\.broom-items \{[^}]*display: grid/m.test(css), 'the dashboard room keeps its row');
+});
+
+// Its page on xenon-app.com, said in the room (room-site.js): under its number, a link when it is up, else a tap to
+// the switch at the top of its sheet; and for a Bit from before sharing was on by default, one question in the dock.
+const asked = (more = {}) => born({ shown: false, page: '', ...more });
+
+test('under its number: a link to its page when it is up, else a tap that opens the switch at the top of its sheet', async () => {
+  const r = rig();
+  r.tell(born());
+  r.open();
+  const link = r.view.querySelector('.broom-head a.broom-site');
+  assert.equal(link.textContent, 'mybit_site_here');
+  assert.equal(link.href, 'https://xenon-app.com/bit.html#1284');
+  assert.equal(link.rel, 'noopener noreferrer');
+  assert.equal(r.view.querySelector('.broom-who .broom-site'), null, 'never inside the name\'s button');
+
+  const off = rig();
+  off.tell(asked({ prefs: { place: 'topbar', reactions: 'normal', sounds: false, classic: false, siteAsked: true } }));
+  off.open();
+  const go = off.view.querySelector('.broom-head button.broom-site');
+  assert.equal(go.textContent, 'mybit_site_away');
+  go.click();
+  const parts = off.view.querySelectorAll('.broom-drawer .broom-panel-body > *').map((n) => n.className);
+  assert.deepEqual(parts.slice(0, 2), ['bitc-name', 'bitc-site'], 'its switch right under its name');
+
+  const local = rig();
+  local.tell(born({ number: null, local: true, shown: false, page: '' }));
+  local.open();
+  assert.equal(local.view.querySelector('.broom-site'), null, 'a Bit born here has no page');
+});
+
+test('a Bit from before is asked once: Show it puts it up, Not now is kept and the question goes', async () => {
+  const yes = rig({ answers: { '/api/bit/publish': { ok: true, bit: born() } } });
+  yes.tell(asked());
+  yes.open();
+  assert.equal(yes.view.querySelector('.broom-dock .broom-line').textContent, 'mybit_site_ask');
+  yes.view.querySelectorAll('.broom-dock button').find((b) => b.textContent === 'mybit_site_yes').click();
+  await settle();
+  assert.deepEqual(yes.posts.at(-1), { url: '/api/bit/publish', body: { public: true } });
+  assert.equal(yes.view.querySelector('.broom-dock .broom-line').textContent, 'mybit_try_hint', 'back to its card and video');
+  assert.ok(yes.view.querySelector('.broom-head a.broom-site'));
+
+  const later = rig({ answers: { '/api/bit/prefs': (body) => ({ ok: true, bit: asked({ prefs: { place: 'topbar', reactions: 'normal', sounds: false, classic: false, ...body } }) }) } });
+  later.tell(asked());
+  later.open();
+  later.view.querySelectorAll('.broom-dock button').find((b) => b.textContent === 'mybit_site_later').click();
+  await settle();
+  assert.deepEqual(later.posts.at(-1), { url: '/api/bit/prefs', body: { siteAsked: true } });
+  assert.equal(later.view.querySelector('.broom-dock .broom-line').textContent, 'mybit_try_hint');
+  assert.equal(later.view.querySelector('.broom-head .broom-site').textContent, 'mybit_site_away', 'still one tap away');
+
+  const offline = rig();
+  offline.tell(asked());
+  offline.open();
+  offline.view.querySelectorAll('.broom-dock button').find((b) => b.textContent === 'mybit_site_yes').click();
+  await settle();
+  assert.equal(offline.view.querySelector('.broom-note').textContent, 'mybit_site_failed');
+  assert.ok(offline.view.querySelectorAll('.broom-dock button').every((b) => !b.disabled), 'it can be tried again');
 });

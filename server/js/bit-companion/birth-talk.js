@@ -1,8 +1,9 @@
 'use strict';
-// A new Bit's first talk, on its birth stage (birth.js) right after its hello: its name, where it stands in the
-// dashboard (the pictures of the two top bars, bar-pick.js) and, where the shell draws it on the desktop
-// (room-desk.js), whether it also goes out onto the other screens, which ones and how it gets around there.
-// With no dashboard ("widgets only") only its name.
+// A new Bit's first talk, on its birth stage (birth.js) right after its hello: its name, its page on
+// xenon-app.com (a Bit born with the hub's number is there by default, server/bit/publish.js showNew: it says so,
+// and a tap hides it), where it stands in the dashboard (the pictures of the two top bars, bar-pick.js) and, where
+// the shell draws it on the desktop (room-desk.js), whether it also goes out onto the other screens, which ones and
+// how it gets around there. With no dashboard ("widgets only") no bar.
 // One short question at a time in its own words, and a tap answers and moves on. Each answer is saved when it
 // is given, through the same routes as its room, so Esc leaves with what is chosen so far; the room's drawer
 // has every choice afterwards.
@@ -15,6 +16,12 @@
   // 'Widgets only': no dashboard to stand in, so after its name it asks only about the desktop, where the hidden
   // page that replaces the dashboard draws it (desk-driver.js).
   const noDashboard = () => window.UsageMode?.widgetsOnly(typeof hubSettings !== 'undefined' && hubSettings ? hubSettings.usageMode : '') === true;
+  // Only a Bit with the hub's number has a page on the site.
+  const hasPage = () => { const b = window.BitApp?.state(); return !!(b?.number && !b.local); };
+  // What comes after its page, and after its name; null: the talk ends there.
+  const afterSite = () => (noDashboard() ? (outside() ? ask : null) : bar);
+  const afterName = () => (hasPage() ? site : afterSite());
+  const goOn = (t, step) => (step ? go(t, step) : t.end.done());
 
   function button(cls, text, onClick, signal) {
     const b = makeEl('button', cls, text);
@@ -31,8 +38,7 @@
     const input = makeEl('input', 'bbirth-name-input');
     Object.assign(input, { type: 'text', maxLength: NAME_MAX, value: had, placeholder: say('mybit_name_hint'), autocomplete: 'off', spellcheck: false });
     input.setAttribute('aria-label', say('mybit_name'));
-    const last = noDashboard() && !outside();
-    const next = makeEl('button', 'bitc-seg-btn is-main', say(last ? 'mybit_guide_done' : 'mybit_guide_next'));
+    const next = makeEl('button', 'bitc-seg-btn is-main', say(afterName() ? 'mybit_guide_next' : 'mybit_guide_done'));
     next.type = 'submit';
     form.append(input, next);
     const shown = performance.now();
@@ -47,9 +53,33 @@
         told(out);
       }
       note('');
-      if (last) t.end.done(); else go(t, noDashboard() ? ask : bar);
+      goOn(t, afterName());
     }, { signal });
     return { line: say('mybit_talk_name'), parts: [form], focus: input };
+  }
+
+  // Its page on the site: up already (it says so; Hide me takes it down), or, when that did not go through, a
+  // question. Either answer is saved before it moves on; one that fails stays, with its note.
+  function site(t) {
+    const { say, num, post, told, note, signal } = t.u.hands;
+    const bit = window.BitApp?.state() || {};
+    const shown = bit.shown === true;
+    const answer = async (want) => {
+      let out = await post('/api/bit/publish', { public: want });
+      // Not now with no hub: it is not on the site anyway, so the answer is kept here alone.
+      if (!out.ok && !want && !shown && out.error !== 'taken_down') out = await post('/api/bit/prefs', { siteAsked: true });
+      if (out.ok) told(out);
+      else if (out.bit) told({ ok: true, bit: out.bit });
+      if (!out.ok && out.error !== 'taken_down') { note(say(want || shown ? 'mybit_site_failed' : 'mybit_save_failed')); return; }
+      // Taken off the site by Xenon: it says why, and the talk goes on.
+      note(out.ok ? '' : say('mybit_site_taken_down'));
+      goOn(t, afterSite());
+    };
+    const keep = button('bitc-seg-btn is-main', say(shown ? 'mybit_talk_site_keep' : 'mybit_talk_site_show'), () => (shown ? goOn(t, afterSite()) : answer(true)), signal);
+    const away = button('bitc-seg-btn', say(shown ? 'mybit_talk_site_hide' : 'mybit_site_later'), () => answer(false), signal);
+    const acts = makeEl('div', 'bitc-acts');
+    acts.append(away, keep);
+    return { line: say(shown ? 'mybit_talk_site_on' : 'mybit_talk_site_ask', { n: num(bit.number) }), parts: [acts], focus: keep };
   }
 
   // Where it stands in the dashboard: one tap on a picture, or Hidden, and on.
@@ -188,7 +218,7 @@
   /**
    * Starts the talk on the stage, from its name.
    * @param {{ bubble: HTMLElement, words: HTMLElement, title: HTMLElement, note: HTMLElement, player?: { play: Function } | null,
-   *   hands: { say: Function, post: Function, told: Function, note: Function, signal: AbortSignal } }} u the stage
+   *   hands: { say: Function, num: Function, post: Function, told: Function, note: Function, signal: AbortSignal } }} u the stage
    * @param {{ done: () => void }} end what Done, or an answer that ends it, calls: the stage leaves
    * @param {{ auto?: boolean }} [opts] auto: the hello moved on by itself, not by its Next
    * @returns {{ heard: () => void }} to be told when the Bit's state changes

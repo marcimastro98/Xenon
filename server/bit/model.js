@@ -180,10 +180,27 @@ function rename(model, raw) {
   return name === model.name ? null : { model: { ...model, name } };
 }
 
-/** Shown on the site or not: only a Bit with the hub's number has a page. */
+/** Shown on the site or not: only a Bit with the hub's number has a page. Either way it was answered. */
 function setShown(model, on) {
   if (!model.bit?.number || model.bit.local) return { error: 'no_number' };
-  return model.shown === (on === true) ? null : { model: { ...model, shown: on === true } };
+  const asked = model.prefs.siteAsked ? model.prefs : { ...model.prefs, siteAsked: true };
+  return model.shown === (on === true) && asked === model.prefs ? null : { model: { ...model, shown: on === true, prefs: asked } };
+}
+
+/**
+ * The hub's word on this Bit now (number-sync.js, the hub's POST /bit/mine): for the same seed, its number
+ * and the signature that covers it (a renumbering moves both), and whether the site shows it. An answer
+ * for another seed, or for a Bit born here, changes nothing: this Bit stays the person's.
+ */
+function followHub(model, hub) {
+  const b = model.bit;
+  if (!b || b.local || !hub || hub.seed !== b.seed) return null;
+  const birth = normalizeBirth({ seed: b.seed, number: hub.number, born: iso(hub.born) || b.born, sig: hub.sig });
+  if (!birth || birth.local) return null;
+  const shown = hub.shown === true;
+  if (birth.number === b.number && birth.sig === b.sig && birth.born === b.born && shown === model.shown) return null;
+  const prefs = shown && !model.prefs.siteAsked ? { ...model.prefs, siteAsked: true } : model.prefs;
+  return { model: { ...model, bit: birth, shown, prefs } };
 }
 
 /** A change of the prefs (prefs.js): only the keys sent, each one checked. Allowed on an egg. */
@@ -262,5 +279,5 @@ function view(model, now) {
 const { PLACES, REACTIONS, ROAMS, WARPS, DESKS, DEFAULT_PREFS, POSES, normalizePrefs } = Prefs;
 module.exports = {
   VERSION, STAGES, PLACES, REACTIONS, ROAMS, WARPS, DESKS, DEFAULT_PREFS, POSES,
-  normalize, normalizePrefs, cleanName, stageOf, ownedItems, hatched, wear, rename, setShown, setPrefs, openPerk, countDay, learn, view, birthGift,
+  normalize, normalizePrefs, cleanName, stageOf, ownedItems, hatched, wear, rename, setShown, followHub, setPrefs, openPerk, countDay, learn, view, birthGift,
 };

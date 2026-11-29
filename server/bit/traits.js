@@ -1,7 +1,9 @@
 'use strict';
 // What a Bit learns from how its person uses the PC: counted here, on this PC
-// only, and never sent anywhere (not to the hub, not to a widget). Each trait
-// earns an item for the wardrobe and a line on Bit's card.
+// only. The counts are never sent anywhere (not to the hub, not to a widget);
+// which traits it has earned goes to its page on xenon-app.com only while the
+// person shows it there (publish.js). Each trait earns an item for the wardrobe
+// and a line on Bit's card.
 //
 // A tick (index.js, once a minute while a Bit is out of its egg) hands in the
 // facts of that minute (facts.js); add() is pure, so the tests and the Bit Lab
@@ -75,4 +77,9 @@ function earnedItems(counts) {
   return progress(counts).filter((t) => t.earned).map((t) => t.item);
 }
 
-module.exports = { TRAITS, normalizeCounts, add, progress, earnedItems, dateKey };
+/** The ids of the traits earned so far, in TRAITS order: what its public page shows (publish.js). */
+function earnedIds(counts) {
+  return progress(counts).filter((t) => t.earned).map((t) => t.id);
+}
+
+module.exports = { TRAITS, normalizeCounts, add, progress, earnedItems, earnedIds, dateKey };
