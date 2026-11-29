@@ -15,10 +15,19 @@ const { HELPER_EXE } = require('../engine/paths.js');
 const { DATA_DIR } = require('../engine/paths.js');
 const { writeFileAtomic } = require('../files/atomic-write.js');
 const { refreshAudioLevelsWatch } = require('../audio/levels-wanted.js');
-const { wakeHotkeys } = require('../deck/hotkey-state.js');
+const { _hotkey } = require('../deck/hotkey-state.js');
 const { broadcastSSE } = require('../http/sse-clients.js');
 
 const HELPER_CHECK_MARKER = path.join(DATA_DIR, 'helper-checked.txt');
+
+// A shortcut refresh that found no helper leaves itself in `_hotkey.wake` (server.js
+// refreshHotkeyListener): a setup that carries no helper fetches it some seconds after the
+// shortcuts were first asked for, and nothing else would look again.
+function wakeHotkeys() {
+  const wake = _hotkey.wake;
+  _hotkey.wake = null;
+  if (typeof wake === 'function') { try { wake(); } catch { /* the next settings save retries */ } }
+}
 
 // A helper that just arrived: this version counts as checked, and meters that gave up start fresh
 // now, and so do the global shortcuts (Alt+Shift+X on a new install's first run). A disk tile

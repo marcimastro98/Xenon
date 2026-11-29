@@ -445,12 +445,11 @@
     return hint;
   }
 
-  // The Xenon Helper card. The helper builds the disk index, and a setup that never
-  // brought it, or a clean-up that took it away, left this card telling people to run
-  // an installer that the setup .exe never shows them. On Windows the same verified
-  // download the setup does is one press away (the route is the one Settings uses
-  // under the Media tile). A paired phone cannot press it: that route is for the PC,
-  // so there the card only says what is missing.
+  // The Xenon Helper card. The helper builds the disk index, and a setup that never brought
+  // it, or a clean-up that took it away, left this card telling people to run an installer
+  // the setup .exe never shows them. On Windows the same verified download is one press away
+  // (the route Settings uses under the Media tile). A paired phone cannot press it: that
+  // route is for the PC, so there the card only says what is missing.
   function renderHelperHint() {
     const hint = el('div', 'diskw-hint');
     hint.appendChild(el('div', 'diskw-hint-mark', '◌'));
@@ -630,9 +629,8 @@
     renderAll();
   }
 
-  // The server learned something after answering: Xenon Helper arrived (a new install
-  // downloads it some seconds after the tile first asked), or the background duplicate
-  // check finished, and then the drive is refetched if it is the one on screen.
+  // The server learned something after answering: Xenon Helper arrived (the tile asks again),
+  // or the background duplicate check finished (the drive on screen is refetched).
   function onDiskUpdate(info) {
     if (info && info.helper === true) { if (diskState.status && !diskState.status.helper) void refresh(); return; }
     if (!diskState.overview || diskState.overview.stale || !info || info.root !== diskState.overview.root) return;

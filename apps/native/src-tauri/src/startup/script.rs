@@ -135,6 +135,7 @@ pub(super) fn build(
     let title_js = crate::title_bar::PAGE_JS;
     #[cfg(not(target_os = "macos"))]
     let title_js = "";
-    let init_script = format!("{EXTERNAL_LINK_SHIM}\n{caps_js}\n{port_js}\n{setup_js}\n{nonce_js}\n{title_js}");
+    // The nonce stays last; the title bar script reads `__xenonSignal` only when clicked.
+    let init_script = format!("{EXTERNAL_LINK_SHIM}\n{caps_js}\n{port_js}\n{setup_js}\n{title_js}\n{nonce_js}");
     (init_script, signal_nonce)
 }
