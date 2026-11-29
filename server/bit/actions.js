@@ -18,6 +18,8 @@ function brief(view) {
     stage: view.stage, days: view.days, lookOneIn: view.lookOneIn,
     traits: view.traits.map((t) => ({ id: t.id, item: t.item, progress: t.progress, earned: t.earned })),
     worn: view.worn, owned: view.owned,
+    // Its page on xenon-app.com: only the person shows or hides it, on its sheet.
+    shown: view.shown, page: view.page,
     place: view.prefs.place, reactions: view.prefs.reactions, desk: view.prefs.desk, deskSize: view.prefs.deskSize, deskNotch: view.prefs.deskNotch, warp: view.prefs.warp,
     // Which recap cards its sheet can make, never what they count: a cloud model (Bit on Sparks
     // goes through Xenon's server) hears only that one is there.

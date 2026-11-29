@@ -5,7 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### ✨ Added
+- **Your Bit has its own page on xenon-app.com, and a new Bit goes there by default.** The Bit page on the site now shows every Bit ever hatched, in order, and tapping one opens its profile: how rare its look is, gene by gene, its character, its stage and the habits it picked up from how you use the PC (a gamer, a night owl and so on; never your hours or what you did). A Bit born after this update is on the page from the start, and right after its name it tells you so with one tap to hide it. A Bit born before is asked once in its room, Show it or Not now, and nothing goes up until you say yes. Under its number in the room a line says whether it is on the site: tap it to open the page, or to reach the switch, which is now at the top of its sheet. Bit (Xenon AI) can tell you whether yours is shown but cannot turn it on or off for you. A Bit born without the server (offline) has no page and never sees the question.
+
 ### 🐛 Fixed
+- **Your Bit's number follows the server.** The list of Bits was tidied up on 29 November and some numbers moved. Your Bit now checks its number with the server soon after Xenon starts and then once a day, so its sheet, its card and the card's QR code show the right one, however long after the change you update. Nothing else about your Bit changes, and if the server cannot be reached it keeps the number it has.
 - **The fan check no longer stops "for safety" when one temperature reading is missed for a second.** With an iCUE LINK hub, a single missed reading from the hub (for example the pump's liquid temperature) was enough to stop the whole fan check and hand the fans back to the PC, so on some PCs the check could never finish. A reading that skips a beat now counts as a few seconds old, the same as a reading that arrives late; if it stays missing for more than five seconds the check still stops, as before. When the check stops on its own, Xenon's log now says which reading or fan caused it.
 
 ## [v5.3.1] - 29-11-2026

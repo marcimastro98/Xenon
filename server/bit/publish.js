@@ -1,15 +1,19 @@
 'use strict';
-// The person's own Bit on xenon-app.com (the hub's src/bit-public.js): shown only when they
-// choose it on the Bit's sheet, and taken down the same way. What goes: the scoped id that
-// finds the Bit the hub gave this install, and what the page shows (the name, what it wears,
-// its stage). Never the days, the traits or anything else the Bit learnt (traits.js). While
-// it is shown, a new name, outfit or stage goes too (refresh).
+// The person's own Bit on xenon-app.com (the hub's src/bit-public.js). A Bit the hub hatches
+// goes there by default (showNew, 30 Nov 2026), and its birth says so with a one-tap Hide
+// (js/bit-companion/birth-talk.js); one born before is asked once in its room. The switch on
+// its sheet shows it or takes it down at any time. What goes: the scoped id that finds the
+// Bit the hub gave this install, and what the page shows (the name, what it wears, its stage
+// and the ids of the traits it earned). Never the days, the counts behind the traits or
+// anything else the Bit learnt (traits.js). While it is shown, a new name, outfit, stage or
+// trait goes too (refresh).
 //
 // The hub checks it all again. It may also answer that the Bit was taken down (the console's
 // call) or is not one it knows (a backup restored on another install): then it is no longer
 // shown here either.
 
 const Model = require('./model.js');
+const Traits = require('./traits.js');
 
 const PUBLISH_PATH = '/bit/publish';
 const TIMEOUT_MS = 12000;
@@ -42,7 +46,7 @@ function createPublish({ store, scopedId, post }) {
 
   async function send(model, on, refreshing = false) {
     const body = { scopedId: await scopedId(), public: on };
-    if (on) Object.assign(body, { name: model.name, worn: model.worn, stage: Model.stageOf(model.days.count) });
+    if (on) Object.assign(body, { name: model.name, worn: model.worn, stage: Model.stageOf(model.days.count), traits: Traits.earnedIds(model.traits) });
     if (refreshing) body.refresh = true;
     return post(PUBLISH_PATH, body, MAX_ANSWER_BYTES, TIMEOUT_MS);
   }
@@ -103,7 +107,19 @@ function createPublish({ store, scopedId, post }) {
     catch { return false; }
   }
 
-  return { set, refresh };
+  /**
+   * A Bit the hub just hatched goes on the site, unless the person already answered (prefs.siteAsked).
+   * @returns {Promise<boolean>} true when it is shown now
+   */
+  const showNew = () => inTurn(async () => {
+    const model = await store.ready();
+    if (!model.bit?.number || model.bit.local || model.shown || model.prefs.siteAsked) return false;
+    return (await setNow(true)).ok;
+  });
+
+  // turn: another call to the hub about this Bit waits its turn too (number-sync.js), so an answer
+  // read before a choice never lands after it.
+  return { set, refresh, showNew, turn: inTurn };
 }
 
 module.exports = { createPublish, PUBLISH_PATH };

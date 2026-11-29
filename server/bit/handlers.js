@@ -9,7 +9,7 @@ const MAX_BODY_BYTES = 4 * 1024;
 
 /**
  * @param {{ store: import('./store.js').BitStore, hatch: { hatch: () => Promise<object> }, founder: (fresh: boolean) => Promise<boolean>,
- *   publish?: { set: (on: boolean) => Promise<{ ok: boolean, error?: string }>, refresh: () => Promise<boolean> },
+ *   publish?: { set: (on: boolean) => Promise<{ ok: boolean, error?: string }>, refresh: () => Promise<boolean>, showNew: () => Promise<boolean> },
  *   keep?: { claim: (id: string) => Promise<any>, shop: (id: string, consent?: string) => Promise<any>, perk: (id: string) => Promise<any> },
  *   items?: { ready: () => Promise<void>, refresh: () => Promise<boolean> },
  *   settings?: () => object, changed?: (bit: object) => void }} deps
@@ -90,6 +90,8 @@ function createRoutes({ store, hatch, founder, publish = NO_PUBLISH, keep = NO_K
         out = await hatch.hatch();
       } catch { json({ ok: false, error: 'write_failed' }); return; }
       if (!out.ok) { json({ ok: false, error: out.error, retryAt: out.retryAt }); return; }
+      // Born with the hub's number: on the site by default, which its birth says (birth-talk.js).
+      if (out.hatched) publish.showNew().then((on) => on && told(), () => {});
       json(out.already ? view(await store.ready()) : await told());
     },
     'POST /api/bit/wear': changing((m, body) => Model.wear(m, body.worn), { onSite: true }),
@@ -116,7 +118,7 @@ const NO_KEEP = Object.freeze({ claim: async () => ({ ok: false, error: 'network
 // Tests and a store with no hub: only the items of the code.
 const NO_ITEMS = Object.freeze({ ready: async () => {}, refresh: async () => false });
 // Tests and a store with no hub: nothing is ever shown.
-const NO_PUBLISH = Object.freeze({ set: async () => ({ ok: false, error: 'network' }), refresh: async () => false });
+const NO_PUBLISH = Object.freeze({ set: async () => ({ ok: false, error: 'network' }), refresh: async () => false, showNew: async () => false });
 
 // The Vitals' Bit (vitals.pet) becomes the companion: one Bit on screen, where it
 // already lived, which is now its bar. Its nagging stays under vitals.pet, as it was.

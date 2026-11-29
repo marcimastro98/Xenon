@@ -19,13 +19,14 @@ const OLD_PLACES = Object.freeze({ corner: 'topbar', both: 'topbar' });
 const REACTIONS = Object.freeze({ normal: 6, few: 2, off: 0 });
 const DEFAULT_PREFS = Object.freeze({
   place: 'topbar', reactions: 'normal', sounds: false, classic: false, pose: '', card: 'plain', roam: 'mix', warp: 'any',
-  desk: 'all', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'medium', deskNotch: true, tap: 'pocket', tapKey: '', keys: [], setup: false, met: false,
+  desk: 'all', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'medium', deskNotch: true, tap: 'pocket', tapKey: '', keys: [], setup: false, met: false, siteAsked: false,
 });
 // On the desktop it strolls along the bar now and then, sometimes teleporting (mix), only on foot, or
 // stays where it stands (desk.js); warp: how it teleports (js/bit-companion/warp.js, desk-frames.js), 'any' a
 // different way each time. setup: the person went through the guided setup (js/bit-companion/room-setup.js).
 // met: its room opened by itself once (js/bit-companion/companion.js meetRoom), so it never takes the whole
-// screen again.
+// screen again. siteAsked: the person answered whether it shows on xenon-app.com (model.js setShown, or Not now
+// to the room's question), so a Bit born before sharing was on by default is asked once, never again.
 const ROAMS = Object.freeze(['mix', 'walk', 'stay']);
 const WARPS = Object.freeze(['any', 'crumble', 'beam', 'packet', 'glitch']);
 // On the desktop (the shell's own window on the taskbar, layers/bit_desk.rs): on one screen, one Bit that
@@ -83,6 +84,7 @@ function normalizePrefs(raw) {
     keys: Pocket.normalizeKeys(p.keys),
     setup: p.setup === true,
     met: p.met === true,
+    siteAsked: p.siteAsked === true,
   };
 }
 

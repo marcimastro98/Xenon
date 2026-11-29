@@ -20,7 +20,7 @@ const BIT_ENGINE = require('./fixtures/bit-engine.json');
 const src = (p) => readFileSync(join(SERVER, p), 'utf8');
 const FILES = [...BIT_ENGINE, 'shared/src/bit-clips-move.js', 'js/dialog-focus.js', 'js/ai/bit-app.js', 'js/bit-companion/wardrobe-keep.js', 'js/bit-companion/wardrobe-tabs.js', 'js/bit-companion/wardrobe.js',
   'js/bit-companion/card-dna.js', 'js/bit-companion/card.js', 'js/bit-companion/recap.js', 'js/bit-companion/clip.js', 'js/bit-companion/room-scenery.js',
-  'js/bit-companion/room-panels.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room.js', 'js/bit-companion/sheet.js', 'js/bit-companion/birth-fx.js', 'js/bit-companion/birth-talk.js', 'js/bit-companion/birth.js', 'js/bit-companion/companion.js', 'js/bit-companion/settings-room.js', 'js/bit-companion/tile.js', 'js/bit-companion/moments.js', 'js/bit-companion/warp.js'];
+  'js/bit-companion/room-panels.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room-site.js', 'js/bit-companion/room.js', 'js/bit-companion/sheet.js', 'js/bit-companion/birth-fx.js', 'js/bit-companion/birth-talk.js', 'js/bit-companion/birth.js', 'js/bit-companion/companion.js', 'js/bit-companion/settings-room.js', 'js/bit-companion/tile.js', 'js/bit-companion/moments.js', 'js/bit-companion/warp.js'];
 
 // The supporters' items come with the view, as the hub made them (server/bit/items.js).
 const HUB_ITEMS = require('./fixtures/bit-hub-items.json').map((it) => ({ ...it, offered: true }));
@@ -31,7 +31,9 @@ const egg = (prefs = {}) => ({ ok: true, hatched: false, stage: 'egg', founder: 
 const born = (prefs = {}, more = {}) => ({
   ...egg(prefs), hatched: true, seed: SEED, number: 1284, local: false, born: '2026-11-24T20:00:00.000Z', name: '', worn: [], owned: [],
   days: 3, stage: 'baby', rarity: [{ gene: 'tip', id: 'leaf', chance: 0.01, oneIn: 100 }], lookOneIn: 52000,
-  traits: [{ id: 'gamer', item: 'headset', progress: 0.5, earned: false }], items: HUB_ITEMS, ...more,
+  traits: [{ id: 'gamer', item: 'headset', progress: 0.5, earned: false }], items: HUB_ITEMS,
+  // On the site by default (server/bit/publish.js showNew), as a Bit born with the hub's number is.
+  shown: true, page: 'https://xenon-app.com/bit.html#1284', ...more,
 });
 
 function rig({ vitalsPet = false, answers = {}, setup = false } = {}) {
@@ -227,6 +229,12 @@ test('tapping its computer opens the stage of its birth, never its room; the Bit
   submit(stage.querySelector('.bbirth-name'));
   await settle();
   assert.deepEqual(r.posts.at(-1), { url: '/api/bit/name', body: { name: 'Pixel' } });
+  // Its page on the site: up by default, it says so; keeping it there sends nothing.
+  assert.equal(stage.querySelector('.bbirth-say').textContent, 'mybit_talk_site_on');
+  const sent = r.posts.length;
+  stage.querySelectorAll('button').find((b) => b.textContent === 'mybit_talk_site_keep').click();
+  await settle();
+  assert.equal(r.posts.length, sent);
   // Then where it stands: the two bars as pictures with this Bit in them, or hidden.
   assert.equal(stage.querySelector('.bbirth-say').textContent, 'mybit_talk_bar_named', 'by its new name');
   const bars = stage.querySelectorAll('.bitc-bar-card');
@@ -800,7 +808,7 @@ test('a closed month is told once, as a message of Bit with its card; a new mont
 
 // ── room-setup.js: where to see it, how it moves on the other screens, what it can do; until it is done ──
 // Loaded on every page with a companion: its signs, and the pocket's styles (a link, no src).
-const ALWAYS = ['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/settings-room.js'];
+const ALWAYS = ['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room-site.js', 'js/bit-companion/settings-room.js'];
 const loaded = (head) => head.children.filter((n) => n.tag === 'script' && !ALWAYS.includes(n.src)).map((n) => n.src);
 
 test('the guided setup is fetched only while it is due', () => {

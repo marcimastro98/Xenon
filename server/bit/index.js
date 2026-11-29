@@ -12,6 +12,7 @@ const supporterRedeem = require('../store-supporters/supporter-redeem.js');
 const { createBitStore } = require('./store.js');
 const { createHatch } = require('./hatch.js');
 const { createPublish } = require('./publish.js');
+const { createNumberSync } = require('./number-sync.js');
 const { createKeep } = require('./keep.js');
 const { createBitItems } = require('./items.js');
 const sparksWallet = require('../store-supporters/sparks-wallet.js');
@@ -20,6 +21,7 @@ const { readFacts } = require('./facts.js');
 const { createBitActions } = require('./actions.js');
 const { spriteFor } = require('./sprite.js');
 const Model = require('./model.js');
+const Traits = require('./traits.js');
 const { broadcastSSE } = require('../http/sse-clients.js');
 
 const TICK_MS = 60 * 1000;
@@ -34,8 +36,10 @@ const hub = {
   post: (p, body, max, timeout) => supporterRedeem.hubPost(p, body, max, timeout),
 };
 const hatch = createHatch({ store, ...hub });
-// The Bit on xenon-app.com, only when the person chooses it (publish.js).
+// The Bit on xenon-app.com: on by default for a Bit the hub hatches, off with one tap (publish.js).
 const publish = createPublish({ store, ...hub });
+// Its number as the hub has it now: soon after start, then once a day (number-sync.js).
+const numberSync = createNumberSync({ store, ...hub, turn: publish.turn });
 // The items made on the hub (items.js): each month's supporters' item and newer shop items.
 const items = createBitItems({ dataDir: DATA_DIR, post: hub.post, warn: (msg) => console.warn(msg) });
 items.ready(); // read at start, so the popup's Bit (sprite.js, synchronous) wears them too
@@ -71,20 +75,26 @@ const actions = createBitActions({ store, broadcast: broadcastSSE, publish });
 
 let timer = null;
 let minutes = 0;
+// The hub took the page down on a refresh: every surface hears it.
+const heardOff = (off) => off && broadcastSSE('bit', Model.view(store.peek(), new Date()));
 
 async function tick() {
   const model = store.peek();
   if (!model?.bit) return;
   const now = new Date();
   const facts = readFacts(now.getTime());
+  const earned = Traits.earnedIds(model.traits).join();
   await store.remember((m) => Model.learn(m, facts, now));
+  // A trait earned shows on its page too, while it is shown there.
+  if (store.peek()?.shown && Traits.earnedIds(store.peek().traits).join() !== earned) publish.refresh().then(heardOff, () => {});
+  numberSync.sync().then((changed) => changed && broadcastSSE('bit', Model.view(store.peek(), new Date())), () => {});
   if (facts.open || facts.active) {
     // A new day can be a new stage: every surface hears it.
     const out = await store.update((m) => Model.countDay(m, now));
     if (out && !out.unchanged && out.model) {
       broadcastSSE('bit', Model.view(out.model, now));
       // A new stage shows on its page too: one call a day at most, only while it is shown.
-      if (out.model.shown) publish.refresh().then((off) => off && broadcastSSE('bit', Model.view(store.peek(), new Date())), () => {});
+      if (out.model.shown) publish.refresh().then(heardOff, () => {});
     }
   }
   if (++minutes % FLUSH_EVERY === 0) await store.flush();

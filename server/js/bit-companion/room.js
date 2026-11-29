@@ -151,13 +151,17 @@
       const tools = makeEl('div', 'broom-tools');
       tools.append(iconButton(GEAR, say(bit.hatched ? 'mybit_about' : 'mybit_place'), () => openPanel('about'), signal));
       if (!store && opts.close) tools.append(iconButton(CROSS, say('close'), opts.close, signal));
-      top.replaceChildren(who, tools);
+      // Under its number, whether its page on xenon-app.com is up (room-site.js): a link outside the name's button.
+      const id = makeEl('div', 'broom-head');
+      id.append(...[who, window.BitRoomSite?.line(bit, hands, () => openPanel('about'))].filter(Boolean));
+      top.replaceChildren(id, tools);
     }
 
-    // Under the Bit, one step: keep what it tries on, else its card or video; the egg hatches. News of the
-    // Bit that changes none of it leaves the step alone, so an open buy stays open.
+    // Under the Bit, one step: keep what it tries on, else once whether it shows on the site (room-site.js), else
+    // its card or video; the egg hatches. News of the Bit that changes none of it leaves the step alone, so an
+    // open buy stays open.
     function dockFill(bit, force) {
-      const key = bit ? JSON.stringify([bit.hatched, bit.founder, bit.owned, window.BitWardrobe?.tried()]) : null;
+      const key = bit ? JSON.stringify([bit.hatched, bit.founder, bit.owned, window.BitWardrobe?.tried(), window.BitRoomSite?.asks(bit)]) : null;
       if (!force && key && key === room.dockKey) return;
       room.dockKey = key;
       if (!key) { dock.replaceChildren(); return; }
@@ -169,6 +173,7 @@
       }
       const tried = window.BitWardrobe?.tried() || [];
       if (tried.length && window.BitKeep) { dock.replaceChildren(window.BitKeep.bar(bit, tried, hands)); return; }
+      if (window.BitRoomSite?.asks(bit)) { dock.replaceChildren(window.BitRoomSite.ask(hands)); return; }
       const video = window.BitClip?.recorderType?.() ? button('broom-btn is-main', say('mybit_clip_make'), () => make('clip'), signal) : null;
       const card = button(video ? 'broom-btn' : 'broom-btn is-main', say('mybit_share'), () => make('card'), signal);
       const acts = makeEl('div', 'broom-acts');
