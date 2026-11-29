@@ -10,18 +10,19 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { makeDom } from './mini-dom.mjs';
-import { DASHBOARDS, DESK, DESK_PLAIN, PRESET_PICTURES, PRESET_SHAPES, PRESET_WIDGETS, WIDGETS } from '../../tools/first-run-shots/shoot.mjs';
+import { DASHBOARDS, DESK, DESK_MAC, DESK_PLAIN, PRESET_PICTURES, PRESET_SHAPES, PRESET_WIDGETS, WIDGETS } from '../../tools/first-run-shots/shoot.mjs';
 
 const SERVER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = path.join(SERVER, 'assets', 'first-run');
 const MAX_BYTES = 48 * 1024;
 // The twelve pictures of the starter layouts (wide, Edge, upright) took it from 256 KB (27 Nov 2026),
-// and a Gaming Deck with every slot filled a little more (28 Nov 2026).
-const MAX_TOTAL_BYTES = 424 * 1024;
+// and a Gaming Deck with every slot filled a little more (28 Nov 2026), and a Mac's own desktop (29 Nov 2026).
+const MAX_TOTAL_BYTES = 448 * 1024;
 
 const names = [
   ...DASHBOARDS.map(([name]) => name),
   DESK[0],
+  DESK_MAC[0],
   DESK_PLAIN[0],
   ...[...WIDGETS, ...PRESET_WIDGETS].map(([name]) => `widget-${name}`),
   ...PRESET_PICTURES.flatMap((id) => PRESET_SHAPES.map(([shape]) => `preset-${id}-${shape}`)),
@@ -56,6 +57,7 @@ test('the question asks only for pictures that exist', () => {
   const starters = code.match(/STARTERS = Object\.freeze\(\[([^\]]+)\]/)[1].match(/[a-z]+/g);
   for (const name of starters) assert.ok(names.includes(`widget-${name}`), name);
   for (const [, name] of code.matchAll(/pic\('([a-z-]+)'/g)) assert.ok(names.includes(name), name);
+  for (const [, name] of code.matchAll(/'(desk[a-z-]*)'/g)) assert.ok(names.includes(name), name);
 });
 
 // Seen 7 Nov 2026: decoded late, the pictures popped in over empty screens as the splash lifted.
@@ -102,4 +104,25 @@ test('the picture starts from the same widgets the plan places', () => {
   const picture = readFileSync(path.join(SERVER, 'js', 'first-run/usage-ask-picture.js'), 'utf8');
   const list = (code) => code.match(/STARTERS = Object\.freeze\(\[([^\]]+)\]/)[1].match(/[a-z]+/g);
   assert.deepEqual(list(picture), list(plan));
+});
+
+// Seen 29 Nov 2026 in the Mac app: the first question drew a Windows taskbar and window buttons.
+test('a Mac is shown a Mac desktop, also when the system is known only after the first drawing', () => {
+  const { document } = makeDom();
+  const window = {
+    XenonMenuMap: { layout: () => ({ ratio: 16 / 9, screens: [{ left: 0, top: 0, width: 100, height: 100, w: 16, h: 9 }] }) },
+  };
+  vm.runInNewContext(readFileSync(path.join(SERVER, 'js', 'first-run/usage-ask-picture.js'), 'utf8'), { document, window });
+  const picture = window.UsageAskPicture.create({ onTap() {}, nameOf: () => 'Built-in Retina Display', tapLabel: () => '' });
+  picture.draw([{ id: 'one', width: 1512, height: 982 }]);
+  const wall = () => picture.node.querySelector('.ua-desk img').src;
+  assert.match(wall(), /\/desk\.webp$/, 'not known yet: the ordinary desktop');
+  window.XenonPlatform = 'darwin';
+  picture.paint({ shows: ['widgets'], chosen: 'one', movable: true });
+  assert.match(wall(), /\/desk-mac\.webp$/);
+  picture.draw([{ id: 'one', width: 1512, height: 982 }]);
+  assert.match(wall(), /\/desk-mac\.webp$/, 'drawn again, still the Mac one');
+  window.XenonPlatform = 'linux';
+  picture.paint({ shows: ['widgets'], chosen: 'one', movable: true });
+  assert.match(wall(), /\/desk\.webp$/);
 });

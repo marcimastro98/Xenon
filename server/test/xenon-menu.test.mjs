@@ -19,6 +19,9 @@ const MenuCap = require('../capabilities/xenon-menu.js');
 const View = require('../js/menu/xenon-menu.js');
 const { validateAction } = require('../js/deck/deck-actions.js');
 const ra = require('../paired/remote-access.js');
+
+// Keys are named for the machine the server runs on (deck-shortcuts.js hostIsMac).
+const keyNames = (pc, mac) => (process.platform === 'darwin' ? mac : pc);
 const src = (p) => readFileSync(new URL('../' + p, import.meta.url));
 const SERVER = engineSource();
 
@@ -85,7 +88,7 @@ test('five sections in the approved order, each with a title and a line under it
     assert.equal(s.sub.key, 'xmenu_sec_' + s.id + '_sub');
     assert.ok(s.icon);
   }
-  assert.equal(out.menuKey, 'Alt + Shift + X');
+  assert.equal(out.menuKey, keyNames('Alt + Shift + X', 'Option + Shift + X'));
 });
 
 // Airflow is new and has run on few PCs: its page says Beta and what that means, in every language.
@@ -203,7 +206,7 @@ test('"Now": capture tiles close the menu first; the HUD tile places or toggles 
   assert.deepEqual(row(out, 'now', 'sparks').act, { open: 'sparks' });
   assert.deepEqual(row(out, 'now', 'whatsnew').act, { open: 'whatsnew' }, "What's New can always be read again");
   assert.deepEqual(row(out, 'widgets', 'store').act, { open: 'store:__screen' }, 'the list of widgets leads to the ones not installed yet');
-  assert.equal(row(out, 'now', 'shot').combo, 'Ctrl + Alt + F7', 'a Deck key that only takes a screenshot is shown');
+  assert.equal(row(out, 'now', 'shot').combo, keyNames('Ctrl + Alt + F7', 'Control + Option + F7'), 'a Deck key that only takes a screenshot is shown');
   assert.equal(row(out, 'now', 'hud').act.run.type, 'layersToggle');
   assert.deepEqual(row(out, 'now', 'hud').label, { key: 'xmenu_key_overlay' }, 'it says what it does: show or hide');
   const none = Menu.compose(full({ layers: { widgets: [] } }));
@@ -633,6 +636,13 @@ test('"Mode": three modes; screen alerts only in widgets only; "open the dashboa
   assert.equal(row(Menu.compose(full({ usageMode: 'both' })), 'mode', 'alerts'), undefined);
   assert.equal(row(Menu.compose(full({ usageMode: '' })), 'mode', 'mode').value, 'dashboard', 'not asked yet reads as the dashboard');
   assert.equal(row(Menu.compose(full({ usageMode: 'both' })), 'mode', 'dashboard').screenOnly, true);
+});
+
+// Seen 29 Nov 2026 on a Mac: the alerts row promised calls, which only ring where the PC's notifications are read.
+test('"Mode": the alerts row names calls only where a call can ring', () => {
+  assert.equal(row(Menu.compose(full()), 'mode', 'alerts').sub.key, 'xmenu_sub_alerts');
+  const mac = Menu.compose(full({ probes: { ...full().probes, callCards: false } }));
+  assert.equal(row(mac, 'mode', 'alerts').sub.key, 'xmenu_sub_alerts_nocalls');
 });
 
 test('"widgets only": nothing in the menu leads to the dashboard', () => {

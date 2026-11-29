@@ -37,7 +37,7 @@
     "edge.install.3": "Xenon 第一次打开时会问你要在哪块屏幕上使用它。选择 Edge。之后无论显示设置发生变化还是电脑进入睡眠，它都会固定在那里。",
     "edge.install.4": "如果你更喜欢 iCUE：在 iCUE 中添加一个指向 <code>http://127.0.0.1:3030/</code> 的网页小组件，Xenon 就会填满这个面板。",
     "edge.h.honest": "试用前需要了解的事",
-    "edge.honest.p1": "有两点需要说明。第一，Windows 安装程序已经签名，所以 Windows 会显示经过验证的发布者，但 SmartScreen 仍可能在一段时间内发出警告，因为 Microsoft 是随时间逐步给予信誉的：点击<strong>更多信息</strong>，再点<strong>仍要运行</strong>。<a href=\"faq.html#warnings\">常见问题介绍了如何自己验证文件</a>。第二，Xenon 以 Windows 为主。macOS 和 Linux 版本已经推出，目前是测试版，而 Edge 专属的部分（保留的触控手势、虚拟第二屏幕、iCUE 灯光）只支持 Windows。",
+    "edge.honest.p1": "有两点需要说明。第一，Windows 安装程序已经签名，所以 Windows 会显示经过验证的发布者，但 SmartScreen 仍可能在一段时间内发出警告，因为 Microsoft 是随时间逐步给予信誉的：点击<strong>更多信息</strong>，再点<strong>仍要运行</strong>。<a href=\"faq.html#warnings\">常见问题介绍了如何自己验证文件</a>。第二，Xenon 以 Windows 为主。macOS 和 Linux 版本已经推出，而 Edge 专属的部分（保留的触控手势、虚拟第二屏幕、iCUE 灯光）只支持 Windows。",
     "edge.honest.p2": "免费使用，无需购买许可证。如果你每天都在用，支持者可以解锁更多主题和小组件；Xenon 的点数火花单独出售。",
     "edge.h.faq": "常见问题",
     "edge.faq.icue.q": "Xenon 会取代 iCUE 吗？",
@@ -62,10 +62,10 @@
     "edge.faq.dl.q": "Xeneon Edge 的小组件在哪里下载？",
     "edge.faq.dl.a": "iCUE 自带的小组件随 iCUE 一起提供。Xenon 是单独的免费下载：<a href=\"download.html\">安装程序</a>在 GitHub 上也能下载。运行后，可以在应用内的目录里添加其他用户制作的主题和小组件包。",
     "edge.faq.os.q": "macOS 和 Linux 上能用吗？",
-    "edge.faq.os.a": "能，目前是测试版。仪表盘和小组件的用法相同；预留的触控手势、虚拟第二屏幕和 iCUE 灯光仅限 Windows。请参阅<a href=\"mac.html\">在 Mac 上使用 Xenon</a>和<a href=\"linux.html\">在 Linux 上使用 Xenon</a>。",
+    "edge.faq.os.a": "能。仪表盘和小组件的用法相同；预留的触控手势、虚拟第二屏幕和 iCUE 灯光仅限 Windows。请参阅<a href=\"mac.html\">在 Mac 上使用 Xenon</a>和<a href=\"linux.html\">在 Linux 上使用 Xenon</a>。",
     "ld.q5": "Xeneon Edge 的小组件在哪里下载？",
     "ld.a5": "iCUE 自带的小组件随 iCUE 一起提供。Xenon 是单独的免费下载：安装程序在 GitHub 上也能下载。运行后，可以在应用内的目录里添加其他用户制作的主题和小组件包。",
     "ld.q6": "macOS 和 Linux 上能用吗？",
-    "ld.a6": "能，目前是测试版。仪表盘和小组件的用法相同；预留的触控手势、虚拟第二屏幕和 iCUE 灯光仅限 Windows。请参阅在 Mac 上使用 Xenon和在 Linux 上使用 Xenon。"
+    "ld.a6": "能。仪表盘和小组件的用法相同；预留的触控手势、虚拟第二屏幕和 iCUE 灯光仅限 Windows。请参阅在 Mac 上使用 Xenon和在 Linux 上使用 Xenon。"
   }
 }

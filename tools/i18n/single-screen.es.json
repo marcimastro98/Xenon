@@ -1,7 +1,7 @@
 {
   "es": {
     "meta.title": "Widgets de escritorio para Windows 11: PC, música y tiempo",
-    "meta.desc": "Widgets gratis para el escritorio de Windows 11: temperaturas de CPU y GPU, música, tiempo y el Deck, sobre los juegos o junto a una app. macOS y Linux en beta.",
+    "meta.desc": "Widgets gratis para el escritorio de Windows 11: temperaturas de CPU y GPU, música, tiempo y el Deck, sobre los juegos o junto a una app. Y en macOS y Linux.",
     "ld.q1": "¿Necesito un segundo monitor para usar Xenon?",
     "ld.a1": "No. En la app Xenon los widgets pueden ir en el escritorio o sobre tus apps, y Alt+Shift+X abre Xenon sobre cualquier app. Una segunda pantalla o un teléfono vinculado son opcionales.",
     "ld.q2": "¿La superposición entra en el juego?",
@@ -13,7 +13,7 @@
     "os.h1": "Widgets de escritorio con una sola pantalla",
     "os.lede": "Xenon pone sus widgets, una superposición con el rendimiento del juego, capturas de pantalla, grabaciones y la Repetición instantánea en la pantalla que ya tienes. Sin segundo monitor, sin cuenta, sin nada inyectado en tus juegos.",
     "os.updated": "Última actualización: 28 de noviembre de 2026",
-    "os.intro": "Todo esto vive en la <strong>app Xenon</strong>: en Windows, y en macOS y Linux, que están en beta. Un panel en una segunda pantalla o en un teléfono sigue ahí si lo quieres, y puede controlar todo lo que hay en esta página.",
+    "os.intro": "Todo esto vive en la <strong>app Xenon</strong>: en Windows, macOS y Linux. Un panel en una segunda pantalla o en un teléfono sigue ahí si lo quieres, y puede controlar todo lo que hay en esta página.",
     "os.jump.widgets": "Widgets",
     "os.jump.menu": "Xenon, un solo lugar",
     "os.jump.perf": "Rendimiento del juego",
@@ -45,7 +45,7 @@
     "os.h.phone": "Tu teléfono como segunda pantalla",
     "os.phone.p1": "Con un solo monitor, la segunda pantalla puede ser el teléfono que llevas en el bolsillo. Vincúlalo con Xenon y muestra tu panel por tu propio Wi-Fi: el mosaico Rendimiento del juego con tus FPS, para que nada quede sobre el juego, y teclas del Deck que guardan la repetición o hacen una captura en el PC. <a href=\"/phone.html\">Cómo vincular un teléfono</a>.",
     "os.h.systems": "En un Mac y en Linux",
-    "os.systems.p1": "Los widgets en la pantalla, Solo widgets, Xenon sobre tus apps, las capturas de pantalla y las grabaciones también funcionan en macOS y Linux, en beta: todavía no se han probado en un Mac real ni en un PC con Linux real, así que dinos qué no funciona. Lo que un sistema no puede hacer no aparece, y los Ajustes explican por qué.",
+    "os.systems.p1": "Los widgets en la pantalla y Solo widgets también funcionan en macOS y Linux. Xenon sobre tus apps, las capturas de pantalla y las grabaciones están ahí en beta: todavía no se han probado en un Mac real ni en un PC con Linux real, así que dinos qué no funciona. Lo que un sistema no puede hacer no aparece, y los Ajustes explican por qué.",
     "os.systems.p2": "En Linux, lo que obtienes depende de tu escritorio y de las herramientas instaladas. Los widgets necesitan una sesión X11 con un compositor, o KDE Plasma, Sway o Hyprland con la biblioteca gtk-layer-shell; GNOME con Wayland no deja que una app ponga sus ventanas debajo o encima de las demás. En el modo Juego de SteamOS nada puede abrirse sobre el juego, así que ahí usa el teléfono.",
     "os.h.limits": "Lo que Xenon no hace",
     "os.limits.p1": "Xenon solo dibuja sus propias ventanas y nunca entra en el proceso del juego. Por eso sus ventanas no pueden mostrarse sobre un juego en pantalla completa exclusiva: el mosaico lo dice, y los ajustes de pantalla del juego pueden cambiarlo a ventana sin bordes. En Windows, Mostrar sobre pantalla completa exclusiva en Ajustes → Rendimiento hace que RivaTuner Statistics Server, un programa gratuito, dibuje los datos de Rendimiento en juego dentro del juego. No hace overclock, no cambia voltajes ni ventiladores, ni cambia ajustes del controlador.",

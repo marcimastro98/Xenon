@@ -23,7 +23,7 @@
     "wg.jump.catalog": "目录中的小组件",
     "wg.jump.own": "自己的小组件",
     "wg.jump.faq": "常见问题",
-    "wg.platforms": "Xenon 运行在 Windows 10 和 11 上，macOS 和 Linux 为测试版。三个系统上的列表相同，只有“第二屏幕”仅在 Windows 上提供。如果某个系统无法为某个小组件提供数据，磁贴会直接说明；平台限制也在列表中注明。",
+    "wg.platforms": "Xenon 运行在 Windows 10 和 11、macOS 和 Linux 上。三个系统上的列表相同，只有“第二屏幕”仅在 Windows 上提供。如果某个系统无法为某个小组件提供数据，磁贴会直接说明；平台限制也在列表中注明。",
     "wg.h.prod": "效率",
     "wg.prod.intro": "14 个小组件，按 + 面板中列出的顺序排列。",
     "wg.w.agenda": "<strong>日程。</strong>把日历、任务、计时器和笔记作为同一个磁贴里的标签页；其中任何一个单独添加为磁贴后，就会从标签栏中移出。",

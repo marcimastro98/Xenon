@@ -104,6 +104,13 @@ function applyNetworkInto(root, data) {
   const fpsBox = fpsVal ? fpsVal.closest('[data-system-card="fps"]') : null;
   const fpsSub = fpsBox ? fpsBox.querySelector('.stat-sub') : null;
   if (fpsSub) fpsSub.hidden = fps != null;
+  // A Mac has no frame-rate reader at all, so the card would say N/D forever. On Linux
+  // MangoHud sees only the games started under it: the line says that, not Windows' modes.
+  if (fpsBox) fpsBox.toggleAttribute('data-system-card-absent', data.fpsSource === null);
+  if (fpsSub && data.fpsSource === 'mangohud' && fpsSub.dataset.i18n !== 'net_fps_sub_mangohud') {
+    fpsSub.dataset.i18n = 'net_fps_sub_mangohud';
+    fpsSub.textContent = typeof t === 'function' ? t('net_fps_sub_mangohud') : 'Games started with MangoHud';
+  }
 
   const latVal = sf(root, 'net-latency-value');
   const latFill = sf(root, 'net-latency-fill');

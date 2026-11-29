@@ -35,6 +35,20 @@ export function loadPlaywright() {
   return createRequire(import.meta.url)(from);
 }
 
+// The engine a tour opens the dashboard in: Chromium by default (WebView2 on Windows, WebKitGTK aside),
+// `XENON_BROWSER=webkit` for the engine the macOS app's WKWebView and Safari run on.
+export const BROWSER_ENGINES = ['chromium', 'webkit', 'firefox'];
+
+export function browserEngine(env = process.env) {
+  const asked = String(env.XENON_BROWSER || 'chromium').toLowerCase();
+  if (!BROWSER_ENGINES.includes(asked)) throw new Error(`XENON_BROWSER wants one of ${BROWSER_ENGINES.join(', ')}, got ${asked}`);
+  return asked;
+}
+
+export function launchBrowser(options) {
+  return loadPlaywright()[browserEngine()].launch(options);
+}
+
 async function main() {
   const outDir = path.resolve(process.argv[2] || path.join(os.tmpdir(), 'xenon-toast-shots'));
   await mkdir(outDir, { recursive: true });

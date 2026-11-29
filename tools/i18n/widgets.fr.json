@@ -23,7 +23,7 @@
     "wg.jump.catalog": "Catalogue widgets",
     "wg.jump.own": "Votre propre widget",
     "wg.jump.faq": "Questions",
-    "wg.platforms": "Xenon fonctionne sur Windows 10 et 11, avec macOS et Linux en beta. La liste est identique sur les trois systèmes, à l'exception de « Second screen », qui n'est proposé que par Windows. Lorsqu'un système ne peut pas alimenter un widget, la tuile l'indique, et les limitations de la plateforme sont mentionnées dans la liste.",
+    "wg.platforms": "Xenon fonctionne sur Windows 10 et 11, macOS et Linux. La liste est identique sur les trois systèmes, à l'exception de « Second screen », qui n'est proposé que par Windows. Lorsqu'un système ne peut pas alimenter un widget, la tuile l'indique, et les limitations de la plateforme sont mentionnées dans la liste.",
     "wg.h.prod": "Productivité",
     "wg.prod.intro": "14 widgets, dans l'ordre où la palette + les énumère.",
     "wg.w.agenda": "<strong>Agenda.</strong> Calendrier, Tâches, Minuteur et Notes en tant qu'onglets d'une même tuile ; si vous ajoutez l'un d'eux en tant que tuile indépendante, la barre d'onglets disparaît.",

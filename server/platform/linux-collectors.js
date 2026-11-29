@@ -158,6 +158,7 @@ const { parseProcStat } = require('./linux-proc-stat.js');
 const { processTable, processes } = require('./linux-process-rates.js');
 
 const { parseLoginctlIdle, parseXprintidle, idleSeconds } = require('./linux-idle.js');
+const { screens } = require('./linux-screens.js');
 
 // The machine's own id, for pc-id.js. Containers often have only the dbus copy.
 async function machineId() {
@@ -169,7 +170,7 @@ async function machineId() {
 }
 
 module.exports = {
-  machineId,
+  machineId, screens,
   gpu, disks, diskIo, cpuTemp, listSensors, readSensors, memory, network, windows, appWindowsAvailable, audioRows, soundingRows, audioCommand, audioAvailable, lock,
   sendKeys, keysAvailable, hideWindows, hideWindowsTool, notify, processes, processTable, idleSeconds, parseLoginctlIdle, parseXprintidle,
   // exported for unit tests

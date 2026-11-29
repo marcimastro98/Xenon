@@ -46,6 +46,10 @@ pub(super) fn builder<'a>(
         // still white. Xenon is not distributed through the App Store,
         // where private APIs are refused; it ships as a signed .dmg.
         .background_color(tauri::window::Color(6, 8, 10, 255))
+        // The title bar a window gets off the Edge follows the system look, so a PC in
+        // light mode drew a white bar over a dark dashboard. Dark like the page under it.
+        // On macOS this is app-wide: permission sheets and menus go dark too.
+        .theme(Some(tauri::Theme::Dark))
         .inner_size(init_w, init_h)
         .min_inner_size(640.0, 240.0)
         .resizable(true)
@@ -106,5 +110,12 @@ pub(super) fn builder<'a>(
         // tray (show/hide/restart/exit), so keep it out of the main
         // taskbar and Alt-Tab — it runs quietly in the background.
         .skip_taskbar(true)
+        // macOS suspends a page whose window is hidden after about five minutes,
+        // which is how "widgets only" runs this window (monitor/driver.rs): its
+        // page keeps the widget windows in sync, opens the search on its key,
+        // follows a change of mode and runs the Deck keys of Store widgets, and
+        // stopped doing all of it (seen 29 Nov 2026 on a MacBook). The page pauses
+        // its own work while hidden. macOS 14 and later; a no-op elsewhere.
+        .background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled)
         .initialization_script(&init_script)
 }

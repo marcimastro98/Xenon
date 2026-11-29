@@ -131,6 +131,10 @@ pub(super) fn build(
     // (nav_policy.rs explains why widget frames must never see it).
     let signal_nonce = nav_policy::new_nonce();
     let nonce_js = nav_policy::nonce_script(&signal_nonce, port);
-    let init_script = format!("{EXTERNAL_LINK_SHIM}\n{caps_js}\n{port_js}\n{setup_js}\n{nonce_js}");
+    #[cfg(target_os = "macos")]
+    let title_js = crate::title_bar::PAGE_JS;
+    #[cfg(not(target_os = "macos"))]
+    let title_js = "";
+    let init_script = format!("{EXTERNAL_LINK_SHIM}\n{caps_js}\n{port_js}\n{setup_js}\n{nonce_js}\n{title_js}");
     (init_script, signal_nonce)
 }

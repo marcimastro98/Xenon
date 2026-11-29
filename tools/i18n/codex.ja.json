@@ -5,7 +5,7 @@
     "cx.h1": "セカンドスクリーンで OpenAI Codex",
     "cx.lede": "Xenon の Codex タイルは、プランの使用量ウィンドウ、1日ごとのトークン、PC で作業中のセッション、そしてその依頼を「許可」「拒否」「Codex で答える」とともに表示します。置き場所は PC の横の画面です。Xeneon Edge、モニター、タブレット、ペアリングしたスマートフォンなど。",
     "cx.updated": "最終更新：2026年10月6日",
-    "cx.intro": "<strong>+</strong> ボタンの<strong>システム</strong>からタイルを追加します。PC に Codex がインストールされてサインインしていれば、プランはすぐに表示されます。セッションと承認には Codex の接続が必要で、タイルから行えます。Windows に対応し、macOS と Linux はベータ版です。",
+    "cx.intro": "<strong>+</strong> ボタンの<strong>システム</strong>からタイルを追加します。PC に Codex がインストールされてサインインしていれば、プランはすぐに表示されます。セッションと承認には Codex の接続が必要で、タイルから行えます。Windows、macOS、Linux に対応しています。",
     "cx.jump.plan": "プランの使用量",
     "cx.jump.sessions": "セッション",
     "cx.jump.approve": "承認",

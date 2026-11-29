@@ -6,7 +6,7 @@
 > pump, controls media and the microphone, records the screen, runs a
 > programmable Deck of keys and Bit, a pixel companion and assistant that every
 > install hatches. It
-> runs on Windows, with macOS and Linux in beta, and its source is on GitHub under
+> runs on Windows, macOS and Linux, and its source is on GitHub under
 > a custom non-commercial licence.
 
 Xenon is a local web app. It runs a small server on the PC and serves a
@@ -15,10 +15,10 @@ That is why a second screen only needs a browser, not drivers. It was first
 designed around the CORSAIR Xeneon Edge (a 2560×720 touch strip) and works on
 any screen.
 
-- Latest release: 4.11.13, published 2026-10-16. https://github.com/marcimastro98/Xenon/releases/tag/v4.11.13
+- Latest release: 5.2.0, published 2026-11-20. https://github.com/marcimastro98/Xenon/releases/tag/v5.2.0
 - Platforms: Windows 10 and 11 (stable). macOS 11 or later, one universal .dmg
-  for Apple Silicon and Intel (Beta, not notarized). Linux x86_64 as AppImage,
-  .deb and .rpm (Beta). Phones and tablets work as screens over the local
+  for Apple Silicon and Intel, notarized by Apple. Linux x86_64 as AppImage,
+  .deb and .rpm. Phones and tablets work as screens over the local
   network, in their browser (Beta). Nix and NixOS through the repository's flake:
   `nix run github:marcimastro98/Xenon` (Beta).
 - Downloads, always from the latest GitHub release: `Xenon-Setup-x64.exe`,
@@ -67,8 +67,8 @@ any screen.
   a Xeneon Edge, on a 24-column grid with pages.
 - **Widgets on a single screen**: any widget on the desktop under the windows,
   over a game, or attached to an app window, plus a Xenon menu on a shortcut.
-  Windows; macOS (Beta); Linux on X11 and on KDE, Sway or Hyprland under
-  Wayland (Beta). Not on GNOME under Wayland, which does not allow it.
+  Windows; macOS; Linux on X11 and on KDE, Sway or Hyprland under
+  Wayland. Not on GNOME under Wayland, which does not allow it.
 - **System and game performance**: CPU, GPU, memory, storage and network; in
   games, average FPS, 1% and 0.1% lows, frame time, past sessions compared and
   a benchmark CSV. Frame data: Windows (PresentMon); Linux, average FPS only,
@@ -147,9 +147,9 @@ any screen.
 - [Use an old tablet as a PC dashboard](https://xenon-app.com/tablet-dashboard.html):
   the PC serves the dashboard to any browser on the Wi-Fi, nothing to install
 - [Xenon on Mac](https://xenon-app.com/mac.html): first launch, permissions and
-  what works on macOS (Beta)
+  what works on macOS
 - [Xenon on Linux](https://xenon-app.com/linux.html): AppImage, deb and rpm, first
-  launch, and a table of what works on X11, Wayland, KDE and GNOME (Beta)
+  launch, and a table of what works on X11, Wayland, KDE and GNOME
 - [Claude Code on the dashboard](https://xenon-app.com/claude-code.html) and
   [Codex on the dashboard](https://xenon-app.com/codex.html): session state and
   permission prompts on the touchscreen

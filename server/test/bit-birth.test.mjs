@@ -413,6 +413,34 @@ test('one other screen only: nothing to pick there, so it asks only how it moves
   assert.deepEqual(r.stage().querySelectorAll('.bbirth-talk .bitc-choice-title').map((n) => n.textContent), ['mybit_roam']);
 });
 
+test('a laptop alone: one screen drawn, the dashboard a window on it, and no word of another screen', async () => {
+  const kept = {};
+  const shell = { active: 'mac', displays: [{ id: 'mac', x: 0, y: 0, primary: true, name: 'Built-in Retina Display' }] };
+  const r = rig({ shell, answers: hatches({ '/api/bit/prefs': (body) => ({ ok: true, bit: born(Object.assign(kept, { desk: 'all', roam: 'mix' }, kept, body)) }) }) });
+  r.tell(egg());
+  r.birth.open();
+  r.stage().querySelector('[data-hatch]').click();
+  await r.settle();
+  r.runTimers();
+  r.tick(700);
+  submit(r.stage().querySelector('.bbirth-name'));
+  await r.settle();
+  barOf(r, 'full').click();
+  await r.settle();
+  assert.equal(said(r), 'mybit_talk_desk_one', 'the bottom of your screen, not of your screens');
+  for (const key of ['mybit_talk_desk_no', 'mybit_talk_desk_yes']) {
+    const card = buttonOf(r, key);
+    assert.equal(card.querySelectorAll('.bbirth-desk-scr').length, 1, 'one screen');
+    assert.equal(card.querySelectorAll('.bbirth-desk-scr.is-one > .bbirth-desk-win .bbirth-desk-bit.is-bar').length, 1, 'the dashboard a window on it, Bit in its bar');
+  }
+  const onBar = (key) => buttonOf(r, key).querySelectorAll('.bbirth-desk-scr.is-one > .bbirth-desk-bit.is-task').length;
+  assert.deepEqual([onBar('mybit_talk_desk_no'), onBar('mybit_talk_desk_yes')], [0, 1]);
+  buttonOf(r, 'mybit_talk_desk_yes').click();
+  await r.settle();
+  assert.equal(said(r), 'mybit_talk_how_one');
+  assert.equal(r.stage().querySelector('.bbirth-tip').textContent, 'mybit_talk_drag_one', 'no other screen to drag it onto');
+});
+
 test('only in the dashboard: it stays off the other screens and goes to its place', async () => {
   const kept = {};
   const shell = { active: 'edge', displays: [{ id: 'edge', x: 0, y: 0 }, { id: 'left', x: -1920, y: 0, primary: true }] };

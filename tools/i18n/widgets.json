@@ -23,7 +23,7 @@
     "wg.jump.catalog": "Catalog widgets",
     "wg.jump.own": "Your own widget",
     "wg.jump.faq": "Questions",
-    "wg.platforms": "Xenon runs on Windows 10 and 11, with macOS and Linux in beta. The list is the same on all three, except Second screen, which only Windows offers. Where a system cannot feed a widget, the tile says so, and the platform limits are noted in the list.",
+    "wg.platforms": "Xenon runs on Windows 10 and 11, macOS and Linux. The list is the same on all three, except Second screen, which only Windows offers. Where a system cannot feed a widget, the tile says so, and the platform limits are noted in the list.",
     "wg.h.prod": "Productivity",
     "wg.prod.intro": "14 widgets, in the order the + palette lists them.",
     "wg.w.agenda": "<strong>Agenda.</strong> Calendar, Tasks, Timer and Notes as tabs of one tile; any of them you add as its own tile leaves the tab bar.",

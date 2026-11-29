@@ -23,7 +23,7 @@
     "wg.jump.catalog": "Widget del catalogo",
     "wg.jump.own": "Un widget tuo",
     "wg.jump.faq": "Domande",
-    "wg.platforms": "Xenon gira su Windows 10 e 11, con macOS e Linux in beta. L'elenco è lo stesso su tutti e tre, tranne Secondo schermo, che c'è solo su Windows. Quando un sistema non può dare i dati a un widget, il riquadro lo dice, e i limiti di ogni piattaforma sono indicati nell'elenco.",
+    "wg.platforms": "Xenon gira su Windows 10 e 11, macOS e Linux. L'elenco è lo stesso su tutti e tre, tranne Secondo schermo, che c'è solo su Windows. Quando un sistema non può dare i dati a un widget, il riquadro lo dice, e i limiti di ogni piattaforma sono indicati nell'elenco.",
     "wg.h.prod": "Produttività",
     "wg.prod.intro": "14 widget, nello stesso ordine del pannello che si apre con +.",
     "wg.w.agenda": "<strong>Agenda.</strong> Calendario, Task, Timer e Appunti come tab di un solo riquadro; quelli che aggiungi come riquadro a sé escono dalla barra delle tab.",

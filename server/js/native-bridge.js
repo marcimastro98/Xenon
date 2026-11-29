@@ -609,9 +609,9 @@
       e.preventDefault();
       bumpNativeZoom(currentNativeZoom + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP));
     }, { passive: false, capture: true });
-    // Ctrl + / - / 0 keyboard zoom, mirroring a browser.
+    // Ctrl + / - / 0 keyboard zoom, mirroring a browser; Cmd on a Mac (Win + / - is Windows' Magnifier).
     window.addEventListener('keydown', (e) => {
-      if (!e.ctrlKey || e.altKey || e.metaKey) return;
+      if (!(/Mac/i.test(navigator.platform || '') ? e.metaKey || e.ctrlKey : e.ctrlKey && !e.metaKey) || e.altKey) return;
       let next = null;
       if (e.key === '+' || e.key === '=') next = currentNativeZoom + ZOOM_STEP;
       else if (e.key === '-' || e.key === '_') next = currentNativeZoom - ZOOM_STEP;
@@ -794,7 +794,7 @@
             type: 'info',
             duration: 14000,
             title: tr('native_home_hint_title', 'Quick gesture'),
-            message: tr('native_home_hint', 'Swipe up quickly from the lower part of the screen to reach the Windows desktop. Tap the bar at the top to come back. You can turn this off in Settings → General.'),
+            message: tr('native_home_hint', 'Swipe up quickly from the lower part of the screen to reach the desktop. Tap the bar at the top to come back. You can turn this off in Settings → General.'),
           });
           try { localStorage.setItem('xenonHomeHintShown', '1'); } catch (e) { /* storage full */ }
         }, { passive: true });

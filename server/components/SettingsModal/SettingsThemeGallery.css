@@ -183,8 +183,7 @@ a.settings-btn { display: inline-flex; align-items: center; justify-content: cen
    and unfilled, so it is not taken for a button, and in the text colour, so it
    is not taken for "on" (the accent) or a warning (packages/core brand-tokens). */
 .native-promo[hidden] { display: none; }
-.native-promo-beta,
-.settings-platform-beta-chip {
+.native-promo-beta {
   padding: 1px 6px;
   border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
   border-radius: 4px;
@@ -223,9 +222,9 @@ a.settings-btn { display: inline-flex; align-items: center; justify-content: cen
 .native-promo-status { font-size: 11px; color: var(--muted-text); }
 .native-promo-status:empty { display: none; }
 
-/* "macOS / Linux is beta", above the version stamp. Neutral and not the
-   accent: the accent means a feature is on, and amber or orange is Bit
-   worrying, which a beta is not. Built only where it is true (see
+/* "On macOS / Linux some Windows features do not exist", above the version
+   stamp. Neutral and not the accent: the accent means a feature is on, and
+   amber or orange is Bit worrying. Built only where it is true (see
    renderPlatformBeta). */
 .settings-platform-beta {
   margin: 0 0 6px;

@@ -1,7 +1,7 @@
 'use strict';
 // Where the person's own Bit stands on the dashboard, as pictures: the full top bar and the minimal one
-// (tools/bit-bar-shots, server/assets/bit/bar-*.webp), each with this Bit drawn live in its place by the
-// clock, and Hidden. The dashboard has no corner Bit any more (27 Nov 2026): it lives in the bar or nowhere.
+// (tools/bit-bar-shots, server/assets/bit/bar-<bar>-<language>.webp, in the app's language), each with this
+// Bit drawn live in its place by the clock, and Hidden. The dashboard has no corner Bit any more (27 Nov 2026): it lives in the bar or nowhere.
 // A picture is the place AND the bar: picking it puts Bit there (prefs.place 'topbar') and switches the
 // dashboard to that bar (updateTopbarStyle, js/settings/topbar-clock.js), which also brings a hidden bar
 // back. Used by a new Bit's talk (birth-talk.js) and its room's drawer (room-panels.js).
@@ -9,11 +9,34 @@
   const CSS_HREF = 'components/BitCompanion/BitBars.css';
   const PICTURES = 'assets/bit/';
   const BARS = ['full', 'minimal'];
-  // Where Bit's place falls in each picture: its centre and its width, as fractions of the picture.
-  // tools/bit-bar-shots/shoot.mjs measures them when it shoots the pictures and says when they moved.
+  // The bars are shot in every language of the app; any other language sees the English ones.
+  const LANGS = ['en', 'it', 'de', 'es', 'fr', 'nl', 'pt', 'ru', 'ja', 'ko', 'zh'];
+  // Where Bit's place falls in each picture, by bar and language (the date's width moves it): its centre and
+  // its width, as fractions of the picture. tools/bit-bar-shots/shoot.mjs measures them when it shoots the
+  // pictures and says when they moved.
   const SPOTS = Object.freeze({
-    full: { x: 0.35, y: 0.385, w: 0.027 },
-    minimal: { x: 0.302, y: 0.344, w: 0.027 },
+    'full-en': { x: 0.35, y: 0.385, w: 0.027 },
+    'full-it': { x: 0.342, y: 0.385, w: 0.027 },
+    'full-de': { x: 0.341, y: 0.385, w: 0.027 },
+    'full-es': { x: 0.342, y: 0.385, w: 0.027 },
+    'full-fr': { x: 0.339, y: 0.385, w: 0.027 },
+    'full-nl': { x: 0.345, y: 0.385, w: 0.027 },
+    'full-pt': { x: 0.338, y: 0.385, w: 0.027 },
+    'full-ru': { x: 0.337, y: 0.385, w: 0.027 },
+    'full-ja': { x: 0.337, y: 0.385, w: 0.027 },
+    'full-ko': { x: 0.337, y: 0.385, w: 0.027 },
+    'full-zh': { x: 0.334, y: 0.385, w: 0.027 },
+    'minimal-en': { x: 0.302, y: 0.344, w: 0.027 },
+    'minimal-it': { x: 0.308, y: 0.344, w: 0.027 },
+    'minimal-de': { x: 0.307, y: 0.344, w: 0.027 },
+    'minimal-es': { x: 0.308, y: 0.344, w: 0.027 },
+    'minimal-fr': { x: 0.306, y: 0.344, w: 0.027 },
+    'minimal-nl': { x: 0.312, y: 0.344, w: 0.027 },
+    'minimal-pt': { x: 0.305, y: 0.344, w: 0.027 },
+    'minimal-ru': { x: 0.304, y: 0.344, w: 0.027 },
+    'minimal-ja': { x: 0.303, y: 0.344, w: 0.027 },
+    'minimal-ko': { x: 0.303, y: 0.344, w: 0.027 },
+    'minimal-zh': { x: 0.3, y: 0.344, w: 0.027 },
   });
   let styled = false;
 
@@ -37,14 +60,21 @@
     return bar === 'none' ? '' : bar;
   }
 
+  /** The picture of `style` in the page's language: its name, and the key of its spot. */
+  function shotOf(style) {
+    const code = typeof lang === 'string' && LANGS.includes(lang) ? lang : 'en';
+    return `${style}-${code}`;
+  }
+
   // The picture with this Bit in its place, live and at the picture's scale.
   function picture(style) {
     const pic = makeEl('span', 'bitc-bar-pic');
     const img = makeEl('img', 'bitc-bar-img');
-    img.src = `${PICTURES}bar-${style}.webp`;
+    const shot = shotOf(style);
+    img.src = `${PICTURES}bar-${shot}.webp`;
     img.alt = '';
     img.decoding = 'async';
-    const spot = SPOTS[style];
+    const spot = SPOTS[shot];
     const bit = makeEl('span', 'bitc-bar-bit');
     for (const [k, v] of Object.entries(spot)) bit.style.setProperty(`--bitc-bar-${k}`, String(v));
     pic.append(img, bit);
@@ -104,5 +134,5 @@
     return box;
   }
 
-  window.BitBarPick = Object.freeze({ build, barNow, SPOTS, BARS });
+  window.BitBarPick = Object.freeze({ build, barNow, SPOTS, BARS, LANGS });
 })();

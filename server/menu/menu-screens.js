@@ -23,7 +23,7 @@ function modeSection(st) {
         act: run({ type: 'usageMode', mode: m }) })),
     });
     if (value === 'widgets') {
-      rows.push({ kind: 'toggle', id: 'alerts', label: k('xmenu_alerts'), sub: k('xmenu_sub_alerts'), on: st.alertsOn !== false,
+      rows.push({ kind: 'toggle', id: 'alerts', label: k('xmenu_alerts'), sub: k(st.probes.callCards === false ? 'xmenu_sub_alerts_nocalls' : 'xmenu_sub_alerts'), on: st.alertsOn !== false,
         acts: { on: run({ type: 'screenAlerts', alerts: 'on' }), off: run({ type: 'screenAlerts', alerts: 'off' }) } });
     }
   }

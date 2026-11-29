@@ -70,7 +70,8 @@
     const row = document.createElement('div');
     row.className = 'bm-desk-ws';
     row.append(...ids.map((id) => img(`widget-${id}`, 'bm-desk-w')));
-    shot.append(img('desk', 'bm-desk-bg'), row);
+    // A Mac gets its own desktop (menu bar, Dock), as on the first run's question (usage-ask-picture.js).
+    shot.append(img(window.XenonPlatform === 'darwin' ? 'desk-mac' : 'desk', 'bm-desk-bg'), row);
     return shot;
   }
 

@@ -99,6 +99,12 @@
 .bbirth-desk-scr::after { content: ''; position: absolute; left: 42%; top: 100%; width: 16%; height: 14%; background: var(--scr-line); }
 .bbirth-desk-scr.is-dash { width: 32%; }
 .bbirth-desk-scr.is-other { width: 60%; }
+/* One screen in all (a laptop alone): the dashboard is a window on it, over the bar along its bottom. */
+.bbirth-desk-scr.is-one { width: 64%; }
+.bbirth-desk-win {
+  position: absolute; inset: 8% 14% 21%; border-radius: 3px;
+  background: color-mix(in oklab, var(--text) 9%, var(--bg)); box-shadow: 0 0 0 1px var(--scr-line);
+}
 .bbirth-desk-top { position: absolute; left: 6%; right: 6%; top: 8%; height: 15%; border-radius: 3px; background: color-mix(in oklab, var(--text) 18%, transparent); }
 .bbirth-desk-tiles { position: absolute; inset: 32% 6% 8%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6%; }
 .bbirth-desk-tiles i { border-radius: 2px; background: color-mix(in oklab, var(--text) 12%, transparent); }

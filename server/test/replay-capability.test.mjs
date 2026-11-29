@@ -17,6 +17,9 @@ const cap = require('../capabilities/replay.js');
 const { createCapabilities, aiFunctions, aiAction } = require('../capabilities/index.js');
 const { CAPABILITIES } = require('../js/capabilities/capability-catalog.js');
 const { validateAction } = require('../js/deck/deck-actions.js');
+
+// Keys are named for the machine the server runs on (deck-shortcuts.js hostIsMac).
+const keyNames = (pc, mac) => (process.platform === 'darwin' ? mac : pc);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FILE = path.join('C:', 'Users', 'u', 'Videos', 'Xenon', 'Game', 'Game Replay 2026-10-27 01-00-00.mp4');
 
@@ -88,7 +91,7 @@ test('reveal shows the last clip by name, never by path; none says so', async ()
 test('the options call reads with no change and saves only what was named', async () => {
   const { d, log } = deps({ status: { on: false, waiting: true } });
   const read = await cap.options(d, { enabled: 'keep', when: 'keep', audio: 'keep' });
-  assert.deepEqual(read, { ok: true, enabled: false, running: false, seconds: 30, when: 'gaming', audio: 'sound', clips: 'marks', shortcut: 'Ctrl + Shift + F10', waitingForGame: true });
+  assert.deepEqual(read, { ok: true, enabled: false, running: false, seconds: 30, when: 'gaming', audio: 'sound', clips: 'marks', shortcut: keyNames('Ctrl + Shift + F10', 'Control + Shift + F10'), waitingForGame: true });
   assert.equal(log.changes.length, 0);
   const r = await cap.options(d, { enabled: 'on', seconds: '5m', when: 'always', audio: 'silent' });
   assert.equal(r.saved, true);
@@ -160,11 +163,11 @@ test('server.js wires the replay: sync on settings and the status tick, seed, sh
 
 test('voice: the save shortcut is read, changed, turned off and brought back; a taken one names its owner', async () => {
   const { d, log } = deps({ options: { replayKey: 'ctrl+shift+f10' } });
-  assert.equal((await cap.options(d, {})).shortcut, 'Ctrl + Shift + F10');
+  assert.equal((await cap.options(d, {})).shortcut, keyNames('Ctrl + Shift + F10', 'Control + Shift + F10'));
   const set = await cap.options(d, { shortcut: 'Alt+Shift+R' });
-  assert.deepEqual([set.ok, set.saved, set.shortcut], [true, true, 'Alt + Shift + R']);
+  assert.deepEqual([set.ok, set.saved, set.shortcut], [true, true, keyNames('Alt + Shift + R', 'Option + Shift + R')]);
   assert.equal((await cap.options(d, { shortcut: 'off' })).shortcut, 'off');
-  assert.equal((await cap.options(d, { shortcut: 'default' })).shortcut, 'Ctrl + Shift + F10');
+  assert.equal((await cap.options(d, { shortcut: 'default' })).shortcut, keyNames('Ctrl + Shift + F10', 'Control + Shift + F10'));
   assert.deepEqual(log.changes.map((c) => c.replayKey), ['alt+shift+r', 'off', 'ctrl+shift+f10']);
   assert.deepEqual(await cap.options(d, { shortcut: 'alt+f10' }), { ok: false, error: 'reserved', owner: 'nvidia' });
   assert.deepEqual(await cap.options(d, { shortcut: 'ctrl+c' }), { ok: false, error: 'bad_shortcut' });

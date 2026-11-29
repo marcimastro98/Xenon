@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 import { mustBeSideCopy } from '../restructure/side-copy.mjs';
-import { loadPlaywright } from '../toast-gallery/shoot.mjs';
+import { launchBrowser } from '../toast-gallery/shoot.mjs';
 import { screensFor } from './screens.mjs';
 import { readTiles, tileProblems } from './tiles.mjs';
 
@@ -78,8 +78,7 @@ async function lookAt(browser, asked, screen) {
 async function main() {
   const asked = readArgs(process.argv.slice(2));
   await mustBeSideCopy(asked.port);
-  const { chromium } = await loadPlaywright();
-  const browser = await chromium.launch();
+  const browser = await launchBrowser();
   try {
     let wrong = 0;
     for (const screen of asked.screens) wrong += await lookAt(browser, asked, screen);

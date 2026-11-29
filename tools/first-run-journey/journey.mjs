@@ -4,7 +4,7 @@
 // screens); every write but the first run's own is refused (rules.mjs).
 import path from 'node:path';
 
-import { loadPlaywright } from '../toast-gallery/shoot.mjs';
+import { launchBrowser } from '../toast-gallery/shoot.mjs';
 import { handoff, meet, watchHandoff } from './birth.mjs';
 import { later } from './later.mjs';
 import { mayPass } from './rules.mjs';
@@ -14,6 +14,13 @@ export const DISPLAYS = [
   { id: 'M1', name: 'DELL U2723QE', primary: true, width: 2560, height: 1440, x: 0, y: 0 },
   { id: 'M2', name: 'XENEON EDGE', edge: true, width: 2560, height: 720, x: 0, y: 1440 },
 ];
+// The screens the stand-in shell names, and the window the page gets: `edge` a monitor with an Edge
+// under it, `one` a laptop alone (a 14" MacBook's 1512x982 points), where no question may offer a
+// second screen.
+export const SCREEN_SETS = {
+  edge: { displays: DISPLAYS, viewport: { width: 1920, height: 1080 } },
+  one: { displays: [{ id: 'M1', name: 'Built-in Retina Display', primary: true, width: 1512, height: 982, x: 0, y: 0 }], viewport: { width: 1512, height: 982 } },
+};
 const ROOM_WAIT_MS = 9000;   // long enough for a room to open by itself, if one would
 const BIRTH_WAIT_MS = 6000;  // the stage comes in the same change that closes the question
 
@@ -52,12 +59,13 @@ async function stoppedOn(page, outDir) {
  * `bar` and `desk` are what the person answers on Bit's stage (birth.mjs); with `hubDown` its computer cannot boot.
  * @returns {Promise<Seen>}
  */
-export async function journey({ base, preset, mode, outDir, laterPreset = '', hubDown = false, bar = 'full', desk = 'yes' }) {
+export async function journey({ base, preset, mode, outDir, laterPreset = '', hubDown = false, bar = 'full', desk = 'yes', screens = 'edge' }) {
+  const set = SCREEN_SETS[screens];
+  if (!set) throw new Error(`screens is one of ${Object.keys(SCREEN_SETS).join(', ')}`);
   /** @type {Seen} */
   const seen = { stages: [], after: null, reload: null, posts: [], refused: [], errors: [] };
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch();
-  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, locale: 'en-US' });
+  const browser = await launchBrowser();
+  const context = await browser.newContext({ viewport: set.viewport, locale: 'en-US' });
   /** @type {import('playwright').Page | null} */
   let page = null;
   try {
@@ -72,7 +80,7 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
       return route.fulfill({ status: 403, contentType: 'application/json', body: '{"ok":false}' });
     });
     // With one screen the phone is a row of the question; with more it is a link under it.
-    await context.addInitScript(standInForShell, mode === 'phone' ? DISPLAYS.slice(0, 1) : DISPLAYS);
+    await context.addInitScript(standInForShell, mode === 'phone' ? set.displays.slice(0, 1) : set.displays);
     await context.addInitScript(watchHandoff);
     page = await context.newPage();
     page.on('pageerror', (e) => seen.errors.push(String(e.message).slice(0, 200)));

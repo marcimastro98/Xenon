@@ -1,6 +1,7 @@
 // Lists the screens connected to this PC with their position and size.
 
 const { execFile } = require('node:child_process');
+const { nativeCollectors } = require('../system/native-collectors.js');
 
 // Bounds in real pixels, the space ffmpeg's gdigrab captures in. A plain (DPI-unaware) PowerShell
 // reads a scaled monitor smaller than it is (a 4K screen at 150% as 2560x1440), and a capture of
@@ -17,7 +18,15 @@ const SCREENS_PS = [
 
 // ── Screen enumeration (shared by /api/screens, /api/screenshot/monitor, the AI capture_screen
 //    function and the game companion) ───────────────────────────────────────────────────────────
+// Off Windows, when the desktop names no screen (Wayland without XWayland): the whole screen, its
+// size unknown. A capture of it takes everything, where an invented 1920x1080 would crop.
+const WHOLE_SCREEN = Object.freeze({ index: 0, x: 0, y: 0, width: 0, height: 0, primary: true, name: 'Screen' });
+
 async function listScreens() {
+  if (nativeCollectors) {
+    const found = await nativeCollectors.screens().catch(() => []);
+    return found.length ? found : [{ ...WHOLE_SCREEN }];
+  }
   try {
     const stdout = await new Promise((resolve, reject) =>
       execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', SCREENS_PS],

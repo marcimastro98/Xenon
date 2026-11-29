@@ -80,7 +80,7 @@ test('a Beta tag is an outline label everywhere, never a filled pill', () => {
     assert.ok(!html.includes('--beta-fg') && !html.includes('--beta-bg'), `${page} still fills its Beta tag`);
   }
   const settings = read('server/components/SettingsModal/SettingsModal.css');
-  const at = settings.indexOf('.settings-platform-beta-chip {');
+  const at = settings.indexOf('.native-promo-beta {');
   assert.ok(at >= 0, 'the Settings Beta rule is missing');
   const rule = settings.slice(at, settings.indexOf('}', at));
   assert.match(rule, /border-radius:\s*4px/);

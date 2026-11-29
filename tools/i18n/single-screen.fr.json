@@ -1,7 +1,7 @@
 {
   "fr": {
     "meta.title": "Widgets de bureau pour Windows 11 : PC, musique, météo",
-    "meta.desc": "Widgets gratuits pour le bureau de Windows 11 : températures CPU et GPU, musique, météo et touches Deck, sur les jeux ou près d'une app. macOS et Linux en bêta.",
+    "meta.desc": "Widgets gratuits pour le bureau de Windows 11 : températures CPU et GPU, musique, météo et touches Deck, sur les jeux ou près d'une app. Et sur macOS et Linux.",
     "ld.q1": "Faut-il un second écran pour utiliser Xenon ?",
     "ld.a1": "Non. Dans l’application Xenon, les widgets peuvent s’afficher sur votre bureau ou par-dessus vos applications, et Alt+Shift+X ouvre Xenon par-dessus n’importe quelle application. Un second écran ou un téléphone appairé est facultatif.",
     "ld.q2": "L’overlay entre-t-il dans le jeu ?",
@@ -13,7 +13,7 @@
     "os.h1": "Widgets de bureau sur un seul écran",
     "os.lede": "Xenon place ses widgets, un overlay des performances en jeu, des captures d’écran, des enregistrements et le Replay instantané sur l’écran que vous avez déjà. Pas de second écran, pas de compte, rien d’injecté dans vos jeux.",
     "os.updated": "Dernière mise à jour : 28 novembre 2026",
-    "os.intro": "Tout cela se trouve dans l’<strong>application Xenon</strong> : sous Windows, ainsi que sous macOS et Linux, qui sont en beta. Un dashboard sur un second écran ou sur un téléphone reste disponible si vous le souhaitez, et il peut contrôler tout ce qui figure sur cette page.",
+    "os.intro": "Tout cela se trouve dans l’<strong>application Xenon</strong> : sous Windows, macOS et Linux. Un dashboard sur un second écran ou sur un téléphone reste disponible si vous le souhaitez, et il peut contrôler tout ce qui figure sur cette page.",
     "os.jump.widgets": "Widgets",
     "os.jump.menu": "Xenon, un seul endroit",
     "os.jump.perf": "Performances du jeu",
@@ -45,7 +45,7 @@
     "os.h.phone": "Votre téléphone comme second écran",
     "os.phone.p1": "Avec un seul moniteur, le second écran peut être le téléphone dans votre poche. Appairez-le avec Xenon et il affiche votre dashboard sur votre propre Wi-Fi : la tuile Performances en jeu avec vos FPS, pour que rien ne recouvre le jeu, et des touches du Deck qui enregistrent le replay ou prennent une capture d’écran sur le PC. <a href=\"/phone.html\">Comment appairer un téléphone</a>.",
     "os.h.systems": "Sur un Mac et sur Linux",
-    "os.systems.p1": "Les widgets à l’écran, Widgets seulement, Xenon par-dessus vos apps, les captures d’écran et les enregistrements fonctionnent aussi sous macOS et Linux, en beta : ils n’ont pas encore été essayés sur un vrai Mac ni sur un vrai PC Linux, alors dites-nous ce qui ne fonctionne pas. Ce qu’un système ne peut pas faire n’apparaît pas, et les Réglages expliquent pourquoi.",
+    "os.systems.p1": "Les widgets à l’écran et Widgets seulement fonctionnent aussi sous macOS et Linux. Xenon par-dessus vos apps, les captures d’écran et les enregistrements y sont en bêta : ils n’ont pas encore été essayés sur un vrai Mac ni sur un vrai PC Linux, alors dites-nous ce qui ne fonctionne pas. Ce qu’un système ne peut pas faire n’apparaît pas, et les Réglages expliquent pourquoi.",
     "os.systems.p2": "Sous Linux, ce que vous obtenez dépend de votre bureau et des outils installés. Les widgets nécessitent une session X11 avec un compositeur, ou KDE Plasma, Sway ou Hyprland avec la bibliothèque gtk-layer-shell ; GNOME sous Wayland ne permet pas à une application de placer ses fenêtres sous ou au-dessus des autres. Dans le mode Jeu de SteamOS, rien ne peut s’ouvrir par-dessus le jeu, utilisez donc le téléphone dans ce cas.",
     "os.h.limits": "Ce que Xenon ne fait pas",
     "os.limits.p1": "Xenon ne dessine que ses propres fenêtres et n’entre jamais dans le processus du jeu. Ses fenêtres ne peuvent donc pas s’afficher par-dessus un jeu en plein écran exclusif : la tuile l’indique, et les paramètres d’affichage du jeu permettent de passer en mode sans bordure. Sous Windows, Afficher par-dessus le plein écran exclusif dans Réglages → Performances laisse RivaTuner Statistics Server, un logiciel gratuit, afficher les données de Performances en jeu dans le jeu. Il ne fait pas d’overclocking et ne modifie ni les tensions, ni les ventilateurs, ni les paramètres du pilote.",

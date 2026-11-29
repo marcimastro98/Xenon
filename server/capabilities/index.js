@@ -119,6 +119,7 @@ function createCapabilities(deps) {
       powerStatus: power.readable(d.power),
       powerMode: power.settable(d.power),
       notifications: !!d.notifications,
+      callCards: require('../notification-open/winnotif.js').isSupported(), // a call is read off the PC's notifications
       notificationOpen: !!(d.notificationOpen && d.notificationOpen.available()),
       // The setting exists everywhere; detection itself degrades per OS (gamedetect.js).
       gameMode: !!d.settingKeys,
@@ -157,8 +158,7 @@ function createCapabilities(deps) {
       xenonMenu: xenonMenu.available(d.menu),
       // A controller can open the Xenon menu (View + Menu held, layers/pad.rs).
       menuPad: !!(d.layersHost && typeof d.layersHost.pads === 'function' && d.layersHost.pads()),
-      // The shell can keep widget windows out of screenshots and recordings.
-      layersCaptures: layerCaptures.available(d.layersHost),
+      layersCaptures: layerCaptures.available(d.layersHost), // widget windows kept out of screenshots and recordings
       scene: desktopScene.available(d.layersHost),
       widgetPages: layerPages.hasPages(d.layers),
       gameCompanion: !!d.companion,

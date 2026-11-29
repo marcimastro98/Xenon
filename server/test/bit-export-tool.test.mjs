@@ -12,7 +12,9 @@ import { exportClip, parseCli } from '../../tools/bit-export/cli.mjs';
 import { resample } from '../../tools/bit-export/video.mjs';
 import { imageChunks } from '../../tools/bit-export/webp-mux.mjs';
 
-const hasFfmpeg = spawnSync(process.env.FFMPEG || 'ffmpeg', ['-version'], { windowsHide: true }).status === 0;
+const ffmpegEncoders = spawnSync(process.env.FFMPEG || 'ffmpeg', ['-hide_banner', '-encoders'], { windowsHide: true, encoding: 'utf8' });
+// Some builds leave libwebp out (Homebrew's ffmpeg 8 on macOS): without it the webp half cannot run.
+const hasFfmpeg = ffmpegEncoders.status === 0 && /\blibwebp\b/.test(ffmpegEncoders.stdout || '');
 const px = (img, x, y) => Array.from(img.data.subarray((y * img.width + x) * 4, (y * img.width + x) * 4 + 4));
 const IDLE = bit.rgb('idle').split(',').map(Number);
 
@@ -229,7 +231,7 @@ test('exportClip writes svg, png, sheet and gif files that open', async () => {
   }
 });
 
-test('exportClip: animated webp and mp4 keep frames and timing', { skip: !hasFfmpeg && 'ffmpeg not installed' }, async () => {
+test('exportClip: animated webp and mp4 keep frames and timing', { skip: !hasFfmpeg && 'ffmpeg with libwebp not installed' }, async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'bit-export-test-'));
   try {
     const clip = bit.clip('celebrate');

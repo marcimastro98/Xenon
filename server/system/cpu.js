@@ -10,12 +10,15 @@ function cpuSnapshot() {
   });
 }
 
+// Node says "unknown" where the system names no model (Linux on ARM: a Raspberry Pi,
+// a Snapdragon laptop, a cloud server): that is no name, and the tile then shows none.
 function getCpuName() {
   try {
     const cpus = os.cpus();
-    if (cpus && cpus.length && cpus[0].model) {
-      return cpus[0].model.replace(/\s+/g, ' ').replace(/\(R\)|\(TM\)|CPU\s+@.*$/g, '').trim();
-    }
+    const name = cpus && cpus.length && cpus[0].model
+      ? cpus[0].model.replace(/\s+/g, ' ').replace(/\(R\)|\(TM\)|CPU\s+@.*$/g, '').trim()
+      : '';
+    return name && name.toLowerCase() !== 'unknown' ? name : null;
   } catch { }
   return null;
 }

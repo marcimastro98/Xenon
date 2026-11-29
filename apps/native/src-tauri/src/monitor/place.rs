@@ -114,6 +114,7 @@ pub(super) fn place_on_edge(window: &WebviewWindow, edge: &Monitor, focus: bool)
     // that upgrading a windowed session (no Edge → Edge plugged in) becomes a full
     // kiosk, not just a full-screen window with a title bar.
     let _ = window.set_decorations(false);
+    crate::title_bar::set(window, false);
     let _ = window.set_skip_taskbar(true);
     let _ = window.set_position(point(rect.x, rect.y));
     #[cfg(target_os = "macos")]

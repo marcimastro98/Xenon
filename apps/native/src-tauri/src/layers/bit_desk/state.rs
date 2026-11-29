@@ -25,7 +25,9 @@ const MAX_STEP_MS: u64 = 100;
 const DRAG_PX: f64 = 6.0;
 /// Let go with its feet this close (logical pixels) to the desktop's bottom edge, it goes back on the bar.
 const SNAP_PX: f64 = 24.0;
-const CLEAR_GAP_PX: f64 = 12.0; // logical px kept between Bit and the bar's icons or tray
+/// Logical px kept between Bit and the bar's icons or tray. Only Windows reads the bar's parts (win32.rs).
+#[cfg(windows)]
+const CLEAR_GAP_PX: f64 = 12.0;
 
 /// Milliseconds on a clock that only goes forward.
 pub(super) fn now() -> u64 {
@@ -84,12 +86,13 @@ impl Desk {
         }
     }
 
-    /// The frame on show.
     /// Its lane's stretch clear of the bar's own things (ground.rs clear), for the page.
+    #[cfg(windows)]
     pub(super) fn clear_of(&self, busy: &[(i32, i32)]) -> Option<(f64, f64)> {
         super::ground::clear(&self.lane, self.size().0, busy, (CLEAR_GAP_PX * self.scale).round() as i32)
     }
 
+    /// The frame on show.
     pub(super) fn current(&self) -> Option<&Frame> {
         self.frames().get(self.frame)
     }

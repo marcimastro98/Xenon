@@ -17,7 +17,7 @@ const DAY = 86400000;
 const dayAgo = (n) => new Date(Date.now() - n * DAY).toISOString().slice(0, 10);
 const LAYOUT = { widgets: { media: { visible: true }, agenda: { visible: true }, system: { visible: true }, weather: { visible: false } } };
 
-function load({ usageMode = 'dashboard', seen = false, firstRunDay = dayAgo(6), usageDays = 4, layout = LAYOUT, refuse = [] } = {}) {
+function load({ usageMode = 'dashboard', seen = false, firstRunDay = dayAgo(6), usageDays = 4, layout = LAYOUT, refuse = [], platform = 'win32' } = {}) {
   const { document } = makeDom();
   const filed = [];
   const kinds = {};
@@ -46,6 +46,7 @@ function load({ usageMode = 'dashboard', seen = false, firstRunDay = dayAgo(6), 
       return { ok: true, json: async () => (refuse.includes(body.widget) ? { ok: false, error: 'no' } : { ok: true }) };
     },
     addEventListener: () => {},
+    XenonPlatform: platform,
   };
   ctx.window = ctx;
   vm.createContext(ctx);
@@ -94,6 +95,7 @@ test('the card shows and adds two widgets the dashboard does not show, then turn
   const d = load();
   await settle();
   const card = open(d);
+  assert.equal(card.body.children[0].children[0].src, 'assets/first-run/desk.webp');
   const pics = card.body.children[0].children[1].children.map((img) => img.src);
   assert.deepEqual(pics, ['assets/first-run/widget-weather.webp', 'assets/first-run/widget-calendar.webp']);
   card.key.click();
@@ -114,6 +116,13 @@ test('nothing placed: the mode stays and the toast says so', async () => {
   assert.equal(d.toasts[0].type, 'error');
 });
 
+// A Windows taskbar under the widgets told a Mac that the picture was of another computer (29 Nov 2026).
+test("on a Mac the widgets sit on a Mac's desktop", async () => {
+  const d = load({ platform: 'darwin' });
+  await settle();
+  assert.equal(open(d).body.children[0].children[0].src, 'assets/first-run/desk-mac.webp');
+});
+
 test('loaded only in the app window, with its strings in every language', () => {
   const companion = src('js/bit-companion/companion.js');
   assert.match(companion, /window\.__XENON_NATIVE__ === true && !\(typeof isLayerPage === 'function' && isLayerPage\(\)\)\) load\(\['js\/first-run\/desk-offer\.js'\]\)/);
@@ -125,4 +134,11 @@ test('loaded only in the app window, with its strings in every language', () => 
   }
   const server = src('ai/bit-message-clean.js');
   assert.match(server, /'desk'/, 'the inbox accepts the kind');
+});
+
+test('Bit is met only once the page has run all its scripts: before usage-ask.js, no question read as none due', () => {
+  // WebKit (the Mac app) answers a fetch between two scripts of the page; the birth stage then opened under
+  // the first-run question (29 Nov 2026, tools/first-run-journey with XENON_BROWSER=webkit).
+  const companion = src('js/bit-companion/companion.js');
+  assert.match(companion, /const booted = \(\) => document\.readyState !== 'loading'\n\s+&& \(typeof _hubHydratedFromServer/);
 });

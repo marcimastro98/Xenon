@@ -86,8 +86,10 @@
   .weather-tile-root:not(.weather-tile-root--compact) .weather-tile-body { display: none; }
   .weather-tile-root:not(.weather-tile-root--compact) .weather-now { flex: 1 1 auto; align-content: center; }
 }
+/* Short of a full list the days still come in whole rows, as many as the room under the hours
+   holds (none when there is none), so a desktop-sized tile has no empty band at its foot. */
 @container (max-height: 379px) and (not ((min-width: 560px) and (min-aspect-ratio: 13/10))) {
-  .weather-tile-root:not(.weather-tile-root--compact) .weather-forecast--rows { display: none; }
+  .weather-tile-root:not(.weather-tile-root--compact) .weather-forecast--rows { min-height: 0; }
 }
 @container (max-height: 559px) and (not ((min-width: 560px) and (min-aspect-ratio: 13/10))) {
   .weather-tile-root:not(.weather-tile-root--compact) .weather-facts { display: none; }

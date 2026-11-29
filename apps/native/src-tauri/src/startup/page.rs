@@ -47,6 +47,12 @@ pub(crate) fn on_page_load(_webview: &tauri::webview::Webview, _payload: &tauri:
                 }
             }
         }
+        // A new page starts without the band the Mac window buttons take (title_bar.rs).
+        if !started && _webview.label() == "main" {
+            if let Some(win) = _webview.app_handle().get_webview_window("main") {
+                title_bar::tell_page(&win);
+            }
+        }
         if is_dashboard && !UPDATE_CHECK_STARTED.swap(true, Ordering::SeqCst) {
             spawn_update_check(_webview.app_handle().clone());
         }

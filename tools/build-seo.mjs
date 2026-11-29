@@ -469,7 +469,7 @@ function entryPage(e, indexable, live = []) {
     steps.push(e.appVersionMin
       ? `This one needs <a href="/">Xenon ${esc(e.appVersionMin)} or later</a>. An older install ` +
         `refuses the code rather than importing half of it.`
-      : `Do not have Xenon yet? <a href="/">It is free</a>, with its source on GitHub, for Windows, with macOS and Linux in beta.`);
+      : `Do not have Xenon yet? <a href="/">It is free</a>, with its source on GitHub, for Windows, macOS and Linux.`);
   }
 
   // A plain facts table. Every row is a field the catalog already carries, and
@@ -480,7 +480,7 @@ function entryPage(e, indexable, live = []) {
   facts.push(['Made by', `<a href="/creators/${creatorSlug(e.author)}/">${esc(authorName(e.author))}</a>` + (isSupporter(e) ? ' (supporter)' : '')]);
   if (e.version) facts.push(['Version', 'v' + esc(e.version)]);
   facts.push(['Needs', e.appVersionMin ? `Xenon ${esc(e.appVersionMin)} or later` : 'Any recent Xenon']);
-  facts.push(['Runs on', 'Windows, with macOS and Linux in beta, on any screen: a monitor, a Xeneon Edge, ' +
+  facts.push(['Runs on', 'Windows, macOS and Linux, on any screen: a monitor, a Xeneon Edge, ' +
     'a tablet or a paired phone']);
   facts.push(['Price', limited ? 'Reserved on Discord' : locked ? 'Included for supporters, 5 USD a month' : 'Free']);
   if (published) facts.push(['Added', esc(published)]);

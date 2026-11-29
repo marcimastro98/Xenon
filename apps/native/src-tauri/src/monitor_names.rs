@@ -1,6 +1,8 @@
 //! The name a person knows a screen by: the model the monitor reports. Windows only
 //! hands the shell a device path (`\\.\DISPLAY2`), which says nothing about which
-//! screen it is, so there the model comes from the display configuration.
+//! screen it is, so there the model comes from the display configuration; macOS hands
+//! it "Monitor #<model number>", so there the name comes from the screen itself
+//! (monitor_names_macos.rs).
 
 #[cfg(not(windows))]
 use std::collections::HashMap;
@@ -14,18 +16,34 @@ pub fn model_names(monitors: &[Monitor]) -> Vec<String> {
     let models = models_by_device();
     monitors
         .iter()
-        .map(|m| {
+        .zip(local_names(monitors))
+        .map(|(m, local)| {
             let os = m.name().map(String::as_str).unwrap_or("");
-            models.get(os).cloned().unwrap_or_else(|| os.to_owned())
+            local.or_else(|| models.get(os).cloned()).unwrap_or_else(|| os.to_owned())
         })
         .collect()
+}
+
+#[cfg(target_os = "macos")]
+use crate::monitor_names_macos::local_names;
+
+#[cfg(not(target_os = "macos"))]
+fn local_names(monitors: &[Monitor]) -> Vec<Option<String>> {
+    vec![None; monitors.len()]
+}
+
+/// A name the windowing layer made up rather than read: a Windows device path, or
+/// tao's "Monitor #<model number>" for a Mac screen it could not name.
+fn made_up(name: &str) -> bool {
+    name.starts_with(r"\\.\")
+        || name.strip_prefix("Monitor #").is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
 /// What the menu shows for a screen. A device path is not a name; the Edge panel is
 /// known by its size even when its EDID says nothing.
 pub fn display_name(found: &str, edge: bool) -> String {
     let name = found.trim();
-    if !name.is_empty() && !name.starts_with(r"\\.\") {
+    if !name.is_empty() && !made_up(name) {
         return name.to_owned();
     }
     if edge {
@@ -251,6 +269,13 @@ mod tests {
     fn a_device_path_is_not_a_name() {
         assert_eq!(display_name(r"\\.\DISPLAY2", false), "");
         assert_eq!(display_name("", false), "");
+    }
+
+    #[test]
+    fn a_number_tao_made_up_is_not_a_name() {
+        assert_eq!(display_name("Monitor #41052", false), "");
+        assert_eq!(display_name("Monitor #41052", true), "Xeneon Edge");
+        assert_eq!(display_name("Monitor #2 Studio", false), "Monitor #2 Studio", "a real name that happens to start so");
     }
 
     #[test]

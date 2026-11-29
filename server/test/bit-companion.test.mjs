@@ -231,7 +231,7 @@ test('tapping its computer opens the stage of its birth, never its room; the Bit
   assert.equal(stage.querySelector('.bbirth-say').textContent, 'mybit_talk_bar_named', 'by its new name');
   const bars = stage.querySelectorAll('.bitc-bar-card');
   assert.deepEqual(bars.map((b) => b.dataset.value), ['full', 'minimal']);
-  assert.deepEqual(bars.map((b) => b.querySelector('img').src), ['assets/bit/bar-full.webp', 'assets/bit/bar-minimal.webp']);
+  assert.deepEqual(bars.map((b) => b.querySelector('img').src), ['assets/bit/bar-full-en.webp', 'assets/bit/bar-minimal-en.webp']);
   assert.ok(bars.every((b) => b.querySelector('.bitc-bar-bit svg')), 'its own Bit drawn in each');
   assert.equal(bars[1].getAttribute('aria-pressed'), 'true', 'the bar the dashboard has now');
   assert.ok(buttonIn(stage, 'mybit_place_off'), 'or hidden');
@@ -952,14 +952,14 @@ test('on the desktop: chosen in its room only where the shell draws it, said wha
   look(true, { bitDesk: false });
   assert.ok(!btn('mybit_desk_main') && !said('mybit_desk_needs_app'), 'a new app that cannot draw it here: nothing');
   look(true, { bitDesk: true }, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15');
-  assert.ok(btn('mybit_desk_main') && said('mybit_desk_beta_mac') && !said('mybit_desk_beta_linux'), 'a Mac: the choice, how it differs there, and that it is a Beta');
+  assert.ok(btn('mybit_desk_main') && said('mybit_desk_mac') && !said('mybit_desk_linux'), 'a Mac: the choice and how it differs there');
   look(true, { bitDesk: true }, 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15');
-  assert.ok(btn('mybit_desk_main') && said('mybit_desk_beta_linux') && !said('mybit_desk_beta_mac'), 'Linux the same');
+  assert.ok(btn('mybit_desk_main') && said('mybit_desk_linux') && !said('mybit_desk_mac'), 'Linux the same');
   look(true, { bitDesk: true });
   assert.equal(btn('mybit_desk_main').getAttribute('aria-pressed'), 'true', 'on by default, on the main screen');
   assert.ok(said('mybit_guide_desk_line'), 'with what it is');
   assert.ok(btn('mybit_roam_walk') && btn('mybit_warp_beam'), 'and how it gets around there');
-  assert.ok(!said('mybit_desk_beta_mac') && !said('mybit_desk_beta_linux'), 'no Beta line on Windows');
+  assert.ok(!said('mybit_desk_mac') && !said('mybit_desk_linux'), 'no such line on Windows');
   btn('mybit_desk_reset').click();
   await settle();
   assert.deepEqual(r.posts.at(-1), { url: '/api/bit/prefs', body: { deskX: null, deskY: null, deskScreen: '' } }, 'its usual spot: along the bar of the main screen');

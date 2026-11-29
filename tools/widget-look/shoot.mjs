@@ -24,7 +24,7 @@ import { DOCS_DIR, startSite } from '../site-shots/serve.mjs';
 import { initScript } from '../site-shots/scenes.mjs';
 import { WIDGET_CELLS, answerRequest, moreDataFor, soloLayout } from '../site-shots/widgets.mjs';
 import { fixtureFor, fixtureScript } from '../tile-previews/fixtures.mjs';
-import { loadPlaywright } from '../toast-gallery/shoot.mjs';
+import { launchBrowser } from '../toast-gallery/shoot.mjs';
 
 const SETTLE_MS = 4500;
 const STAGE_MS = 900;
@@ -172,7 +172,7 @@ async function main() {
   if (!existsSync(path.join(DOCS_DIR, 'demo', 'index.html'))) throw new Error('docs/demo is missing: run node tools/build-demo.mjs first');
   await mkdir(opts.out, { recursive: true });
   const site = await startSite(0);
-  const browser = await loadPlaywright().chromium.launch();
+  const browser = await launchBrowser();
   try {
     const { tree, ...report } = await shoot(browser, `http://127.0.0.1:${site.port}/`, opts);
     console.log(JSON.stringify(report));

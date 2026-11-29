@@ -5,7 +5,7 @@
     "cx.h1": "在第二块屏幕上使用 OpenAI Codex",
     "cx.lede": "Xenon 的 Codex 磁贴显示你套餐的用量窗口、每日令牌、电脑上正在工作的会话以及它们的每个请求，并提供允许、拒绝和在 Codex 中回答。它放在电脑旁边的屏幕上：Xeneon Edge、显示器、平板或已配对的手机。",
     "cx.updated": "最后更新：2026年10月6日",
-    "cx.intro": "通过 <strong>+</strong> 按钮在<strong>系统</strong>下添加磁贴。只要电脑上安装并登录了 Codex，套餐信息就会显示。会话和审批需要连接 Codex，在磁贴里就能完成。支持 Windows，macOS 和 Linux 为 Beta 版。",
+    "cx.intro": "通过 <strong>+</strong> 按钮在<strong>系统</strong>下添加磁贴。只要电脑上安装并登录了 Codex，套餐信息就会显示。会话和审批需要连接 Codex，在磁贴里就能完成。支持 Windows、macOS 和 Linux。",
     "cx.jump.plan": "套餐用量",
     "cx.jump.sessions": "会话",
     "cx.jump.approve": "审批",

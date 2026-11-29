@@ -5,7 +5,7 @@
     "cx.h1": "OpenAI Codex sur un second écran",
     "cx.lede": "La tuile Codex de Xenon affiche les fenêtres d'utilisation de votre plan, vos jetons par jour, les sessions en cours sur votre PC et chaque requête qu'elles génèrent, avec les options Autoriser, Refuser et Répondre dans Codex. Elle s'affiche à l'écran, à côté de votre PC : un Xeneon Edge, un moniteur, une tablette ou un téléphone apparié.",
     "cx.updated": "Dernière mise à jour : 6 octobre 2026",
-    "cx.intro": "Ajoutez la tuile depuis le bouton <strong>+</strong>, sous <strong>Système</strong>. Le plan fonctionne dès que Codex est installé et connecté sur le PC. Les sessions et les approbations nécessitent que Codex soit connecté, ce que vous faites depuis la tuile elle-même. Elle fonctionne sur Windows, ainsi que sur macOS et Linux, qui sont en beta.",
+    "cx.intro": "Ajoutez la tuile depuis le bouton <strong>+</strong>, sous <strong>Système</strong>. Le plan fonctionne dès que Codex est installé et connecté sur le PC. Les sessions et les approbations nécessitent que Codex soit connecté, ce que vous faites depuis la tuile elle-même. Elle fonctionne sur Windows, macOS et Linux.",
     "cx.jump.plan": "Utilisation du plan",
     "cx.jump.sessions": "Sessions",
     "cx.jump.approve": "Approbations",

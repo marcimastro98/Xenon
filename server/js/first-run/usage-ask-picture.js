@@ -61,9 +61,16 @@
   }
 
   // The desktop with a window on it only suits a wide screen: cropped, the window reads as a mistake.
+  // A Mac gets its own (menu bar, Dock): a taskbar there says the picture is of another computer.
+  // XenonPlatform can arrive after the first drawing, so paint() looks again.
+  function deskName(shape) {
+    if (shape !== 'wide') return 'desk-plain';
+    return window.XenonPlatform === 'darwin' ? 'desk-mac' : 'desk';
+  }
+
   function face(shape) {
     const n = el('span', 'ua-face',
-      el('span', 'ua-layer ua-desk', pic(shape === 'wide' ? 'desk' : 'desk-plain')),
+      el('span', 'ua-layer ua-desk', pic(deskName(shape))),
       widgets(),
       el('span', 'ua-layer ua-windowed', el('span', 'ua-window', el('span', 'ua-window-bar'), pic(`dash-${shape}`, 'ua-dash'))),
       el('span', 'ua-layer ua-full', pic(`dash-${shape}`, 'ua-dash')));
@@ -109,6 +116,9 @@
     function paint({ shows, chosen, phoneOn, movable, desk = STARTERS }) {
       const names = desk.join();
       screens.forEach((b, i) => {
+        const wall = b.querySelector('.ua-desk img');
+        const want = `${PICTURES}${deskName(b.querySelector('.ua-face').dataset.shape)}.webp`;
+        if (wall && !wall.src.endsWith(want)) wall.src = want;
         const layer = b.querySelector('.ua-widgets');
         if (layer && layer.dataset.names !== names) { layer.replaceChildren(...widgetPics(desk)); layer.dataset.names = names; }
         const here = !!b.dataset.id && b.dataset.id === chosen && (shows[i] === 'dash' || shows[i] === 'widgets');

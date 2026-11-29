@@ -3,8 +3,9 @@
 // layout of the second question (server/js/usage-ask/preset-step.js).
 // Shot on the site's own demo, so everything in them is invented, nothing from this PC.
 // server/test/first-run-pictures.test.mjs fails when one is missing or too heavy.
-// Run: node tools/first-run-shots/shoot.mjs [--out dir] [--presets]   (default server/assets/first-run;
-//      --presets shoots the starter layouts alone and leaves the other pictures as they are)
+// Run: node tools/first-run-shots/shoot.mjs [--out dir] [--presets | --desks]   (default server/assets/first-run;
+//      --presets shoots the starter layouts alone, --desks the three desktops alone, and each
+//      leaves the other pictures as they are)
 // Needs docs/demo: node tools/build-demo.mjs
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WALL, backdropHtml } from '../site-shots/desktop-scene.mjs';
+import { WALL, backdropHtml, macBackdropHtml } from '../site-shots/desktop-scene.mjs';
 import { VIEWPORT, shot } from '../site-shots/desktop.mjs';
 import { DOCS_DIR, startSite } from '../site-shots/serve.mjs';
 import { withScene } from '../site-shots/shoot.mjs';
@@ -57,6 +58,8 @@ export const PRESET_WIDGETS = [
 ];
 const EVERYTHING = { can: { fanControl: true, powerStatus: true, frameStats: true }, found: ['discord'] };
 export const DESK = ['desk', 1280];
+// The same desktop as a Mac shows it (menu bar, Dock): the first question shows it on macOS.
+export const DESK_MAC = ['desk-mac', 1280];
 // A screen too narrow or too flat for a window keeps the wallpaper alone, without its sun: it
 // crops well at any shape and leaves the eye on the screens that hold something.
 export const DESK_PLAIN = ['desk-plain', 1280];
@@ -144,10 +147,15 @@ async function shootWidgets(browser, base, dir, plan = WIDGETS) {
   return readFileSync(file);
 }
 
+async function shootDesks(browser, save) {
+  await save(DESK[0], await toWebp(browser, await shootDesk(browser, backdropHtml()), DESK[1]));
+  await save(DESK_MAC[0], await toWebp(browser, await shootDesk(browser, macBackdropHtml()), DESK_MAC[1]));
+  await save(DESK_PLAIN[0], await toWebp(browser, await shootDesk(browser, plainWall()), DESK_PLAIN[1]));
+}
+
 async function shootBasics(browser, base, tmp, save) {
   for (const [name, viewport, width] of DASHBOARDS) await save(name, await toWebp(browser, await shootDashboard(browser, base, viewport), width));
-  await save(DESK[0], await toWebp(browser, await shootDesk(browser, backdropHtml()), DESK[1]));
-  await save(DESK_PLAIN[0], await toWebp(browser, await shootDesk(browser, plainWall()), DESK_PLAIN[1]));
+  await shootDesks(browser, save);
   const layer = await shootWidgets(browser, base, tmp);
   for (const [name, rect] of WIDGETS) await save(`widget-${name}`, await toWebp(browser, layer, WIDGET_WIDTH, rect));
 }
@@ -166,12 +174,18 @@ async function main() {
   const args = process.argv.slice(2);
   const at = args.indexOf('--out');
   const out = path.resolve(at >= 0 ? args[at + 1] : path.join(ROOT, 'server', 'assets', 'first-run'));
+  const save = async (name, data) => { await writeFile(path.join(out, `${name}.webp`), data); console.log(name, data.length); };
+  if (args.includes('--desks')) {   // drawn here, no demo needed
+    await mkdir(out, { recursive: true });
+    const browser = await loadPlaywright().chromium.launch();
+    try { await shootDesks(browser, save); } finally { await browser.close(); }
+    return;
+  }
   if (!existsSync(path.join(DOCS_DIR, 'demo', 'index.html'))) throw new Error('docs/demo is missing: run node tools/build-demo.mjs first');
   await mkdir(out, { recursive: true });
   const tmp = await mkdtemp(path.join(os.tmpdir(), 'xenon-first-run-'));
   const site = await startSite(0);
   const browser = await loadPlaywright().chromium.launch();
-  const save = async (name, data) => { await writeFile(path.join(out, `${name}.webp`), data); console.log(name, data.length); };
   try {
     const base = `http://127.0.0.1:${site.port}/`;
     if (!args.includes('--presets')) await shootBasics(browser, base, tmp, save);

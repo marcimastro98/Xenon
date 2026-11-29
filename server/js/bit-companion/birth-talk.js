@@ -74,23 +74,27 @@
   }
 
   // What each answer means, drawn: the dashboard's screen with Bit in its bar, and another screen with a bar
-  // along its bottom (a taskbar, a Dock) where Bit walks only when it goes out. Drawn, not shot, so it reads
-  // the same on every system.
+  // along its bottom (a taskbar, a Dock) where Bit walks only when it goes out. With one screen in all (a
+  // laptop alone) the dashboard is a window on it, over that bar. Drawn, not shot, so it reads the same on
+  // every system.
+  const alone = () => window.BitRoomDesk?.alone() === true;
+
   function deskPicture(out) {
     const pic = makeEl('span', 'bbirth-desk-pic');
     pic.setAttribute('aria-hidden', 'true');
-    const dash = makeEl('span', 'bbirth-desk-scr is-dash');
+    const dash = makeEl('span', alone() ? 'bbirth-desk-win' : 'bbirth-desk-scr is-dash');
     const top = makeEl('span', 'bbirth-desk-top');
     top.append(liveBit('is-bar'));
     const tiles = makeEl('span', 'bbirth-desk-tiles');
     tiles.append(...[0, 1, 2].map(() => makeEl('i', '')));
     dash.append(top, tiles);
-    const other = makeEl('span', 'bbirth-desk-scr is-other');
+    const other = makeEl('span', alone() ? 'bbirth-desk-scr is-one' : 'bbirth-desk-scr is-other');
     const task = makeEl('span', 'bbirth-desk-task');
     task.append(...[0, 1, 2, 3, 4].map(() => makeEl('i', '')));
     other.append(task);
+    if (alone()) other.prepend(dash);
     if (out) other.append(liveBit('is-task'));
-    pic.append(dash, other);
+    pic.append(...(alone() ? [other] : [dash, other]));
     return pic;
   }
 
@@ -110,7 +114,7 @@
     const no = card(false, 'mybit_talk_desk_no', async () => { await P?.setPref({ desk: 'off' }, t.u.hands); t.end.done(); });
     const row = makeEl('div', 'bbirth-desk');
     row.append(no, yes);
-    return { line: say('mybit_talk_desk'), parts: [row], focus: yes };
+    return { line: say(alone() ? 'mybit_talk_desk_one' : 'mybit_talk_desk'), parts: [row], focus: yes };
   }
 
   // Out there: which screens (all of them to begin with, and only when there are two to pick from) and how
@@ -129,7 +133,7 @@
     t.rows.append(...[where, moves].filter(Boolean));
     const acts = makeEl('div', 'bitc-acts');
     acts.append(button('bitc-seg-btn is-main', say('mybit_guide_done'), () => t.end.done(), signal));
-    const tip = makeEl('p', 'bbirth-tip', say('mybit_talk_drag')); // nothing else says it can be moved or sized
+    const tip = makeEl('p', 'bbirth-tip', say(alone() ? 'mybit_talk_drag_one' : 'mybit_talk_drag')); // nothing else says it can be moved or sized
     // With no screen to pick, it asks only how it moves: "where do I go" with nothing to choose read wrong.
     return { line: say(where ? 'mybit_talk_how' : 'mybit_talk_how_one'), parts: [t.rows, tip, acts], focus: t.rows.querySelector('button') };
   }

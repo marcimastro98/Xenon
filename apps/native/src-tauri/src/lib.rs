@@ -88,6 +88,8 @@ mod managed;
 mod memory_level;
 mod monitor;
 mod monitor_names;
+#[cfg(target_os = "macos")]
+mod monitor_names_macos;
 mod nav_policy;
 #[cfg(desktop)]
 mod page_load;
@@ -95,6 +97,7 @@ mod prefs;
 mod see_through;
 mod show_desktop;
 mod spotlight_window;
+mod title_bar;
 mod pocket_window;
 mod startup;
 mod tray;

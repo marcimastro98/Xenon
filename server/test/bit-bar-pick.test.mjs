@@ -1,5 +1,6 @@
 // Where the person's own Bit stands on the dashboard (js/bit-companion/bar-pick.js): a picture of the full
-// top bar and one of the minimal bar, each with the Bit drawn live in its place by the clock, and Hidden.
+// top bar and one of the minimal bar, in the app's language, each with the Bit drawn live in its place by the
+// clock, and Hidden.
 // A picture is the place and the bar at once. The pictures come from tools/bit-bar-shots/shoot.mjs, shot on
 // the site's demo (invented data); they ship in every update zip. Every value here is made up.
 import { test } from 'node:test';
@@ -10,12 +11,13 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readFileSync } from './browser-source.mjs';
 import { makeDom } from './mini-dom.mjs';
-import { CUT, STYLES, WIDTH, sameSpot, spotIn, spotsOf } from '../../tools/bit-bar-shots/shoot.mjs';
+import { CUT, LANGS, STYLES, WIDTH, pictureName, sameSpot, spotIn, spotLine, spotsOf } from '../../tools/bit-bar-shots/shoot.mjs';
 
 const SERVER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = path.join(SERVER, 'assets', 'bit');
 const PICK = readFileSync(path.join(SERVER, 'js', 'bit-companion', 'bar-pick.js'), 'utf8');
 const MAX_BYTES = 16 * 1024;
+const SHOTS = STYLES.flatMap((style) => LANGS.map((code) => ({ style, code, key: `${style}-${code}` })));
 
 /** A WebP's size from its VP8X header (the tool writes that kind): width and height, less one, 24 bits each. */
 function webpSize(file) {
@@ -35,31 +37,41 @@ test("the classes it makes are its own: no style of the room's draws them as som
   for (const c of made) assert.doesNotMatch(room, new RegExp(`\\.${c}(?![\\w-])`), `${c} is styled by the room too`);
 });
 
-test('a picture for each bar, light, as wide as the tool keeps it and of the shape the styles give it', () => {
-  assert.deepEqual(readdirSync(DIR).sort(), STYLES.map((s) => `bar-${s}.webp`).sort(), 'nothing missing, nothing else');
+// The pictures carried the demo's English date, tabs and tile words to every language (29 Nov 2026).
+test("a picture for each bar in each of the app's languages, the same list in the tool and the picker", () => {
+  const appLangs = readdirSync(path.join(SERVER, 'js', 'i18n')).map((f) => f.replace(/\.js$/, '')).sort();
+  assert.deepEqual([...LANGS].sort(), appLangs, 'the tool shoots every language the app has');
+  const picker = JSON.parse(PICK.match(/const LANGS = (\[[^\]]*\]);/)[1].replace(/'/g, '"'));
+  assert.deepEqual(picker, LANGS, 'the picker asks for the ones the tool makes');
+  assert.deepEqual(readdirSync(DIR).sort(), SHOTS.map((s) => pictureName(s.style, s.code)).sort(), 'nothing missing, nothing else');
+});
+
+test('each picture is light, as wide as the tool keeps it and of the shape the styles give it', () => {
   const css = readFileSync(path.join(SERVER, 'components', 'BitCompanion', 'BitBars.css'), 'utf8');
   const [, w, h] = css.match(/\.bitc-bar-img \{[^}]*aspect-ratio: (\d+) \/ (\d+);/);
-  for (const style of STYLES) {
-    const file = path.join(DIR, `bar-${style}.webp`);
-    assert.ok(statSync(file).size <= MAX_BYTES, `${style} is ${statSync(file).size} bytes`);
+  for (const { style, code, key } of SHOTS) {
+    const file = path.join(DIR, pictureName(style, code));
+    assert.ok(statSync(file).size <= MAX_BYTES, `${key} is ${statSync(file).size} bytes`);
     const size = webpSize(file);
-    assert.equal(size.width, WIDTH, style);
-    assert.equal(size.height, Math.round((WIDTH * CUT.h) / CUT.w), `${style}: the cut, scaled`);
-    assert.deepEqual([size.width, size.height], [+w, +h], `${style}: the picture keeps its place before it loads`);
+    assert.equal(size.width, WIDTH, key);
+    assert.equal(size.height, Math.round((WIDTH * CUT.h) / CUT.w), `${key}: the cut, scaled`);
+    assert.deepEqual([size.width, size.height], [+w, +h], `${key}: the picture keeps its place before it loads`);
   }
 });
 
 test("Bit's place in each picture: the tool reads it off bar-pick.js and measures it the same way", () => {
   const spots = spotsOf(PICK);
-  assert.deepEqual(Object.keys(spots).sort(), [...STYLES].sort());
-  for (const s of STYLES) for (const k of ['x', 'y', 'w']) assert.ok(spots[s][k] > 0 && spots[s][k] < 1, `${s} ${k}`);
+  assert.deepEqual(Object.keys(spots).sort(), SHOTS.map((s) => s.key).sort());
+  for (const { key } of SHOTS) for (const k of ['x', 'y', 'w']) assert.ok(spots[key][k] > 0 && spots[key][k] < 1, `${key} ${k}`);
   assert.deepEqual(spotIn({ left: 431, top: 21, width: 34, height: 32 }), { x: 0.35, y: 0.385, w: 0.027 });
-  assert.ok(sameSpot(spots.full, { x: 0.352, y: 0.383, w: 0.027 }), 'a pixel off is the same place');
-  assert.ok(!sameSpot(spots.full, spots.minimal), 'the two bars put it in different places');
-  assert.ok(!sameSpot(spots.full, undefined));
+  const full = spots['full-en'];
+  assert.ok(sameSpot(full, { x: full.x + 0.002, y: full.y - 0.002, w: full.w }), 'a pixel off is the same place');
+  assert.ok(!sameSpot(full, spots['minimal-en']), 'the two bars put it in different places');
+  assert.ok(!sameSpot(full, undefined));
+  assert.deepEqual(spotsOf(spotLine('full-en', full)), { 'full-en': full }, 'what the tool says to write is what it reads');
 });
 
-function rig({ settings = {}, prefs = { place: 'topbar' }, saves = true } = {}) {
+function rig({ settings = {}, prefs = { place: 'topbar' }, saves = true, lang } = {}) {
   const dom = makeDom();
   const { document } = dom;
   document.head = document.createElement('head');
@@ -82,6 +94,7 @@ function rig({ settings = {}, prefs = { place: 'topbar' }, saves = true } = {}) 
       mount: (host, opts) => calls.mounts.push({ host, opts }),
     },
   };
+  if (lang) ctx.lang = lang; // i18n.js's global: the page's language
   ctx.window = ctx;
   vm.createContext(ctx);
   vm.runInContext(PICK, ctx, { filename: 'bar-pick.js' });
@@ -103,14 +116,25 @@ test('the pictures: the bar it stands in is pressed, each draws this Bit live in
   assert.deepEqual(r.pressed(), ['full']);
   assert.equal(r.note().hidden, true);
   assert.equal(r.btn('minimal').querySelector('.bitc-bar-name').textContent, 'mybit_bar_minimal');
-  assert.equal(r.btn('full').querySelector('img').src, 'assets/bit/bar-full.webp');
+  assert.equal(r.btn('full').querySelector('img').src, 'assets/bit/bar-full-en.webp', 'no language known: English');
   assert.equal(r.btn('full').querySelector('img').alt, '', 'the name under it says what it is');
   const spot = r.btn('minimal').querySelector('.bitc-bar-bit');
-  assert.deepEqual(['x', 'y', 'w'].map((k) => spot.style.getPropertyValue(`--bitc-bar-${k}`)), ['0.302', '0.344', '0.027']);
+  const minimal = spotsOf(PICK)['minimal-en'];
+  assert.deepEqual(['x', 'y', 'w'].map((k) => spot.style.getPropertyValue(`--bitc-bar-${k}`)), ['x', 'y', 'w'].map((k) => String(minimal[k])));
   assert.equal(r.calls.mounts.length, 2, 'a live Bit in each picture');
   assert.deepEqual([...r.calls.mounts[0].opts.hold], ['ambient-idle'], 'it keeps moving while the dashboard rests behind the room');
   r.ctx.BitBarPick.build({ place: 'off' }, { say: (k) => k }, { title: 't', setPref: async () => {} });
   assert.equal(r.document.head.children.filter((n) => n.href === 'components/BitCompanion/BitBars.css').length, 1);
+});
+
+test("the pictures in the page's language, Bit placed where that language's date leaves it; any other language sees English", () => {
+  const spots = spotsOf(PICK);
+  const it = rig({ settings: { topbarStyle: 'full' }, lang: 'it' });
+  assert.deepEqual(it.box.querySelectorAll('img').map((n) => n.src), ['assets/bit/bar-full-it.webp', 'assets/bit/bar-minimal-it.webp']);
+  const spot = it.btn('full').querySelector('.bitc-bar-bit');
+  assert.equal(spot.style.getPropertyValue('--bitc-bar-x'), String(spots['full-it'].x));
+  const other = rig({ settings: { topbarStyle: 'full' }, lang: 'xx' });
+  assert.equal(other.btn('full').querySelector('img').src, 'assets/bit/bar-full-en.webp');
 });
 
 test('a hidden bar: no picture pressed and a line that says so, until a picture brings the bar back', async () => {

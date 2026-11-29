@@ -17,7 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { build, mustBeSideCopy, run } from '../restructure/side-copy.mjs';
-import { loadPlaywright } from '../toast-gallery/shoot.mjs';
+import { launchBrowser } from '../toast-gallery/shoot.mjs';
 import { makeCert, startHub } from './hub.mjs';
 import { DISPLAYS, closeRoom, standInForShell } from './journey.mjs';
 import { HUB_FILE, pointAtHub } from './rules.mjs';
@@ -130,8 +130,7 @@ async function journeyUpdate(asked, hub) {
   const folder = path.resolve(asked.folder);
   const base = `http://127.0.0.1:${asked.port}`;
   const seen = { shown: {}, errors: [], oldErrors: [], posts: [], refused: [] };
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch();
+  const browser = await launchBrowser();
   // One context for both versions: an app that updates keeps its page storage.
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, locale: 'en-US' });
   let n = 0;

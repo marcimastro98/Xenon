@@ -35,6 +35,9 @@
 
   const nameOf = (d, h) => (d.primary ? h.say('xmenu_screen_main_named', { name: d.name }) : d.name);
 
+  /** One screen in all, the dashboard and the desktop sharing it: a laptop alone. */
+  const alone = () => (screenState().displays || []).length === 1;
+
   // A row of screens: one pressed with desk 'main' (its screen, '' the main one), any number with 'all'
   // ([] every one; the last one left stays on).
   function screenRow(p, list, h, ui) {
@@ -106,7 +109,8 @@
       const caps = window.__XENON_NATIVE__ === true ? window.__XENON_NATIVE_CAPS__ || {} : null;
       return caps && windows && !('bitDesk' in caps) ? [line('mybit_desk_needs_app')] : [];
     }
-    const beta = windows ? null : /Macintosh|Mac OS X/.test(ua) ? 'mybit_desk_beta_mac' : 'mybit_desk_beta_linux';
+    // How it differs off Windows: over the Dock on a Mac, the bottom edge under Wayland.
+    const differs = windows ? null : /Macintosh|Mac OS X/.test(ua) ? 'mybit_desk_mac' : 'mybit_desk_linux';
     const more = p.desk !== 'off' && !ui.brief;
     const list = screens(h);
     return [
@@ -116,9 +120,9 @@
       ...(more ? moves(p, h, ui) : []),
       more ? ui.choice(h.say('mybit_desk_size'), 'deskSize', DESK_SIZES, p.deskSize || 'medium', (v) => h.say(`mybit_desk_size_${v}`), h) : null,
       more ? line('mybit_guide_desk_line') : null,
-      beta ? line(beta) : null,
+      differs ? line(differs) : null,
     ].filter(Boolean);
   }
 
-  window.BitRoomDesk = Object.freeze({ parts, screens, screensOf, shown });
+  window.BitRoomDesk = Object.freeze({ parts, screens, screensOf, shown, alone });
 })();

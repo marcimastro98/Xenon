@@ -1,7 +1,7 @@
 {
   "en": {
     "meta.title": "Desktop widgets for Windows 11: PC stats, music, weather",
-    "meta.desc": "Free desktop widgets for Windows 11: CPU and GPU temps, music, weather and Deck keys on your desktop, over games or next to an app. macOS and Linux in beta.",
+    "meta.desc": "Free desktop widgets for Windows 11: CPU and GPU temps, music, weather and Deck keys on your desktop, over games or next to an app. On macOS and Linux too.",
     "ld.q1": "Do I need a second monitor to use Xenon?",
     "ld.a1": "No. In the Xenon app widgets can go on your desktop or over your apps, and Alt+Shift+X opens Xenon over any app. A second screen or a paired phone is optional.",
     "ld.q2": "Does the overlay go inside the game?",
@@ -13,7 +13,7 @@
     "os.h1": "Desktop widgets on one screen",
     "os.lede": "Xenon puts its widgets, a game performance overlay, screenshots, recordings and Instant Replay on the screen you already have. No second monitor, no account, nothing injected into your games.",
     "os.updated": "Last updated: 28 November 2026",
-    "os.intro": "All of this lives in the <strong>Xenon app</strong>: on Windows, and on macOS and Linux, which are in beta. A dashboard on a second screen or a phone is still there if you want it, and it can control everything on this page.",
+    "os.intro": "All of this lives in the <strong>Xenon app</strong>: on Windows, macOS and Linux. A dashboard on a second screen or a phone is still there if you want it, and it can control everything on this page.",
     "os.jump.widgets": "Widgets",
     "os.jump.menu": "Xenon, one place",
     "os.jump.perf": "Game performance",
@@ -45,7 +45,7 @@
     "os.h.phone": "Your phone as the second screen",
     "os.phone.p1": "With one monitor, the second screen can be the phone in your pocket. Pair it with Xenon and it shows your dashboard over your own Wi-Fi: the Game performance tile with your FPS, so nothing sits over the game, and Deck keys that save the replay or take a screenshot on the PC. <a href=\"/phone.html\">How to pair a phone</a>.",
     "os.h.systems": "On a Mac and on Linux",
-    "os.systems.p1": "Widgets on the screen, Widgets only, Xenon over your apps, screenshots and recordings work on macOS and Linux too, as a beta: they have not been tried on a real Mac or a real Linux PC yet, so tell us what does not work. What a system cannot do does not appear, and Settings says why.",
+    "os.systems.p1": "Widgets on the screen and Widgets only work on macOS and Linux too. Xenon over your apps, screenshots and recordings are there as a beta: they have not been tried on a real Mac or a real Linux PC yet, so tell us what does not work. What a system cannot do does not appear, and Settings says why.",
     "os.systems.p2": "On Linux what you get depends on your desktop and on the tools installed. Widgets need an X11 session with a compositor, or KDE Plasma, Sway or Hyprland with the gtk-layer-shell library; GNOME with Wayland does not let an app put its windows under or over the others. In SteamOS Game Mode nothing can open over the game, so there use the phone.",
     "os.h.limits": "What Xenon does not do",
     "os.limits.p1": "Xenon draws only its own windows and never enters the game’s process. So its windows cannot show over a game in exclusive full screen: the tile says so, and the game’s display settings can switch it to borderless. On Windows, Show over exclusive full screen in Settings → Performance lets RivaTuner Statistics Server, a free program, draw the Game performance readings inside the game. It does not overclock, change voltages or fans, or change driver settings.",

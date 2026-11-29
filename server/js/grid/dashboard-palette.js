@@ -376,12 +376,12 @@
     const layout = getDashboardLayout();
     const tabTarget = opts && opts.tabTargetMember;
     const remoteConfigured = () => !!(window.RemoteControl && window.RemoteControl.isConfigured());
-    // The second screen is a Windows Indirect Display Driver; there is no
-    // equivalent on macOS or Linux, so offering the widget there promises a tile
-    // that can only ever explain itself. Undefined means /version has not landed
-    // yet — offer it, because guessing wrong on Windows hides a working feature.
-    const secondScreenSupported = () =>
-      !window.XenonPlatform || window.XenonPlatform === 'win32';
+    // The second screen is a Windows Indirect Display Driver and the Bluetooth phone is
+    // declared on Windows only (transfer/phone.js); on macOS or Linux either would be a
+    // tile that can only ever explain itself. Undefined means /version has not landed
+    // yet — offer them, because guessing wrong on Windows hides a working feature.
+    const WINDOWS_ONLY = new Set(['secondscreen', 'phone']);
+    const offered = (id) => !WINDOWS_ONLY.has(id) || !window.XenonPlatform || window.XenonPlatform === 'win32';
 
     // Centered modal (backdrop + card) rather than a popover anchored to the "+":
     // it never depends on where the button sits, so nothing (the floating layout
@@ -463,7 +463,7 @@
       const RC = window.RemoteControl;
       if (!tabTarget && RC && typeof RC.refreshStatus === 'function' && !RC.getStatus()) RC.refreshStatus();
     }
-    if (!secondScreenSupported()) builtins = builtins.filter(b => b.id !== 'secondscreen');
+    builtins = builtins.filter(b => offered(b.id));
 
     // ── Already on the dashboard ─────────────────────────────────────────
     // A widget that is placed is not offered again, and an entry that is simply
@@ -476,7 +476,7 @@
       groupOf: (id) => (tg ? tg.widgetGroupOf(layout.groups, id) : null),
       isDuplicable: (id) => !!(window.DashboardInstances && window.DashboardInstances.isDuplicable(id)),
       tabTarget, members,
-    }).filter((m) => !(m.id === 'remote' && !remoteConfigured()) && !(m.id === 'secondscreen' && !secondScreenSupported()));
+    }).filter((m) => !(m.id === 'remote' && !remoteConfigured()) && offered(m.id));
     const pageNameOf = (id) => {
       const page = (layout.pages || []).find((x) => x.id === id);
       return page && typeof pageDisplayName === 'function' ? pageDisplayName(page) : String(id);

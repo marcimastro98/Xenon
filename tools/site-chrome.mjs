@@ -134,7 +134,7 @@ export function footerHtml() {
   <div class="xf-w">
     <div class="xf-brand">
       ${BRAND}
-      <p data-xl="tag">Free widgets for your PC, on any screen. Windows, with macOS and Linux in beta.</p>
+      <p data-xl="tag">Free widgets for your PC, on any screen. Windows, macOS and Linux.</p>
       <div class="xf-bit"><span data-xl="bit">${BIT_LINE}</span></div>
       ${socialRow()}
     </div>

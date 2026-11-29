@@ -419,17 +419,17 @@
     return card;
   }
 
-  // The Full Disk Access card. It is deliberately concrete about the cause —
-  // "an update revoked it" is the difference between a user who fixes it in ten
-  // seconds and one who concludes the widget is broken — and it opens the pane
-  // itself, because the setting sits four levels deep under a name that differs
-  // per macOS version and per language.
+  // The Full Disk Access card. It names the permission and where it lives, which
+  // is the difference between a user who fixes it in ten seconds and one who
+  // concludes the widget is broken, and it opens the pane itself, because the
+  // setting sits four levels deep under a name that differs per macOS version
+  // and per language. Worded for both a new install and a permission taken away.
   function renderFdaHint() {
     const hint = el('div', 'diskw-hint');
     hint.appendChild(el('div', 'diskw-hint-mark', '⚿'));
-    hint.appendChild(el('div', 'diskw-hint-title', tr('disk_fda_title', 'macOS ha revocato un permesso a Xenon')));
+    hint.appendChild(el('div', 'diskw-hint-title', tr('disk_fda_title', 'Xenon ha bisogno dell’Accesso completo al disco')));
     hint.appendChild(el('div', 'diskw-hint-text', tr('disk_fda_text',
-      'Dopo ogni aggiornamento macOS toglie a Xenon l’Accesso completo al disco. Senza, la mappa del disco e la ricerca restano vuote. Riattivalo: togli Xenon dall’elenco e riaggiungila.')));
+      'Senza, la mappa del disco e la ricerca restano vuote. Attivalo in Impostazioni di Sistema, Privacy e Sicurezza, Accesso completo al disco. Se Xenon è già nell’elenco e attiva, toglila e riaggiungila.')));
     const btn = el('button', 'diskw-btn', tr('disk_fda_open', 'Apri le impostazioni'));
     btn.type = 'button';
     btn.addEventListener('click', () => {
@@ -507,10 +507,9 @@
 
     const roots = diskState.status.roots || [];
     if (!roots.length) {
-      // macOS took the permission away, and it does so on its own: the grant is
-      // tied to the app's signature, which changes with every Xenon update. The
-      // generic "turn the live index on" card below sends the user to a setting
-      // that is already right, so this case has to name what actually happened.
+      // Xenon has no Full Disk Access: never given, or taken away. The generic
+      // "turn the live index on" card below sends the user to a setting that is
+      // already right, so this case has to name what is actually missing.
       // Xenon keeps out of the home folder in the meantime, because walking it
       // without the grant means a macOS dialog for the Desktop, one for
       // Documents, one for Downloads, one for Photos and one for Music, on

@@ -53,9 +53,27 @@ test('a key press becomes a combo from the physical key', () => {
 });
 
 test('a combo reads like a person would say it', () => {
-  assert.equal(S.formatShortcut('ctrl+shift+f9'), 'Ctrl + Shift + F9');
+  assert.equal(S.formatShortcut('ctrl+shift+f9', false), 'Ctrl + Shift + F9');
   assert.equal(S.formatShortcut('ctrl+alt+win+space', true), 'Control + Option + Cmd + Space');
   assert.equal(S.formatShortcut(''), '');
+});
+
+// Seen 29 Nov 2026 on a Mac: the menu said "Alt + Shift + X closes" and Bit said "Ctrl".
+test('without being told, the keys are named for the machine Xenon runs on', async () => {
+  const mac = process.platform === 'darwin';
+  assert.equal(S.formatShortcut('alt+shift+x'), mac ? 'Option + Shift + X' : 'Alt + Shift + X');
+  // A page goes by the system the server said it runs on, not by the device showing it.
+  const { readFileSync } = await import('node:fs');
+  const vm = await import('node:vm');
+  const code = readFileSync(new URL('../js/deck/deck-shortcuts.js', import.meta.url), 'utf8');
+  const page = (platform) => {
+    const window = { XenonPlatform: platform };
+    vm.runInNewContext(code, { window });
+    return window.DeckShortcuts.formatShortcut('ctrl+alt+x');
+  };
+  assert.equal(page('darwin'), 'Control + Option + X');
+  assert.equal(page('win32'), 'Ctrl + Alt + X');
+  assert.equal(page(undefined), 'Ctrl + Alt + X', 'not known yet');
 });
 
 // ── keys in the store ───────────────────────────────────────────────────────

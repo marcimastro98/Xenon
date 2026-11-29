@@ -114,6 +114,7 @@ fn initial_target(app: &AppHandle, prefs: &prefs::DisplayPrefs) -> (Option<Monit
 pub(super) fn place_windowed_on(window: &WebviewWindow, monitor: &Monitor, focus: bool) {
     let _ = window.set_fullscreen(false);
     let _ = window.set_decorations(true);
+    crate::title_bar::set(window, true);
     let _ = window.set_skip_taskbar(false);
     let _ = window.set_size(windowed_size_for(monitor));
     // Sit on the target monitor, then centre within it.
@@ -132,6 +133,7 @@ pub(super) fn place_windowed_on(window: &WebviewWindow, monitor: &Monitor, focus
 pub(super) fn place_fullscreen_on(window: &WebviewWindow, monitor: &Monitor, focus: bool) {
     let _ = window.set_fullscreen(false);
     let _ = window.set_decorations(true);
+    crate::title_bar::set(window, false);
     let _ = window.set_skip_taskbar(false);
     let rect = monitor_rect(monitor);
     let _ = window.set_position(point(rect.x, rect.y));

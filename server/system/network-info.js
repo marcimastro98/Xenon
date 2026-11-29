@@ -108,6 +108,9 @@ async function _getNetworkInfoRaw() {
     fps,
     presentFps: (detail && detail.presentFps != null) ? detail.presentFps : null,
     displayFps: (detail && detail.displayFps != null) ? detail.displayFps : null,
+    // Who reads frame rates here: 'presentmon' on Windows (DWM stands in without it),
+    // 'mangohud' on Linux (only games started under it), null where nothing can (macOS).
+    fpsSource: fpsMonitor.backend || null,
     gpuLatency: data.gpuLatency ?? null,
     downloadBps: downBps,
     uploadBps: upBps,

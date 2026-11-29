@@ -72,6 +72,7 @@ pub fn step(lane: &Lane, w: i32, from: f64, to: f64, pxs: f64, dt_ms: u64) -> f6
 /// physical px along it, kept `gap` px away), as places along the lane (0-1): the one furthest right that
 /// fits Bit three times, which on a bar with centred icons is the empty part between them and the tray.
 /// None when nothing is known about the bar or no stretch is wide enough: then the whole lane.
+#[cfg(any(windows, test))]
 pub fn clear(lane: &Lane, w: i32, busy: &[(i32, i32)], gap: i32) -> Option<(f64, f64)> {
     if busy.is_empty() {
         return None;

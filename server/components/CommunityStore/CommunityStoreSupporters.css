@@ -93,6 +93,7 @@
   cursor: pointer;
 }
 .cst-plain:hover:not(:disabled) { color: var(--cst-text); }
+@media (pointer: coarse) { .cst-plain, .cst-more { min-height: 44px; } }
 .cst-plain .cgal-ic { font-size: 16px; }
 
 /* Limited stock. */

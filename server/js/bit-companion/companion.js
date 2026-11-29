@@ -151,7 +151,10 @@
     const I = window.XenonInterrupts;
     // The Bit is often heard before the settings are read (js/settings/save.js) and before the first
     // run, where one is due, is on screen: opened then, the room sat under the question (27 Nov 2026).
-    const booted = () => (typeof _hubHydratedFromServer === 'undefined' || _hubHydratedFromServer === true)
+    // Nor while the page's own scripts are still running: WebKit (the Mac app) answers a fetch between two
+    // of them, and before usage-ask.js had run, no UsageAsk read as no question due (29 Nov 2026).
+    const booted = () => document.readyState !== 'loading'
+      && (typeof _hubHydratedFromServer === 'undefined' || _hubHydratedFromServer === true)
       && (!window.UsageAsk?.shouldAsk() || window.UsageAsk.isOpen());
     let tries = 0;
     const go = () => {

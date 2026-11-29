@@ -217,8 +217,10 @@ const {
   parseHidIdleTime, idleSeconds, parsePlatformUuid, machineId,
 } = require('./darwin-idle.js');
 
+const { screens } = require('./darwin-screens.js');
+
 module.exports = {
-  machineId, parsePlatformUuid,
+  machineId, parsePlatformUuid, screens,
   gpu, disks, diskIo, cpuTemp, listSensors, readSensors, memory, network, windows, appWindowsAvailable, audioRows, audioCommand, audioAvailable, lock,
   hideWindows, hideWindowsTool, notify, processes, processTable, fullDiskAccess, rootReachesHome, idleSeconds, parseHidIdleTime,
   // exported for unit tests

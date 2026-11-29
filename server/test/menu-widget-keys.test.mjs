@@ -8,6 +8,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { appStringsSource } from './i18n-source.mjs';
 
+// Keys are named for the machine the server runs on (deck-shortcuts.js hostIsMac).
+const keyNames = (pc, mac) => (process.platform === 'darwin' ? mac : pc);
+
 const require = createRequire(import.meta.url);
 const Menu = require('../menu/xenon-menu.js');
 const { handlerKeyId } = require('../capabilities/widget-key.js');
@@ -66,7 +69,7 @@ test('with a key set the card offers press or hold, and says what each does', ()
   const keyed = (key, layerNow) => compose({ layers: { widgets: [{ ...CLOCK, key }, WEATHER] }, keyStates: { 'widget-lw_clck01': 'listening' }, layerNow });
   const out = keyed({ combo: 'ctrl+shift+k' });
   const key = tune(out, 'lw_clck01', 'key');
-  assert.equal(key.combo, 'Ctrl + Shift + K');
+  assert.equal(key.combo, keyNames('Ctrl + Shift + K', 'Control + Shift + K'));
   assert.deepEqual(key.note, { key: 'xmenu_key_ok' });
   assert.deepEqual(key.sub, { key: 'xmenu_wkey_toggle_sub' });
   const mode = tune(out, 'lw_clck01', 'keymode');
@@ -83,10 +86,10 @@ test('a Store widget lists only the functions a key can run, with their suggesti
   const fns = widgetRow(out, 'lw_clck01').tune.filter((r) => r.id.includes(':fn-'));
   assert.deepEqual(fns.map((r) => r.id), ['lw_clck01:fn-lap'], 'settings to fill or not allowed: on the Deck');
   assert.deepEqual(fns[0].record, { action: { type: 'widgetHandlerKey', widget: 'com.x.clock', handler: 'lap' }, param: 'shortcut' });
-  assert.deepEqual(fns[0].sub, { key: 'xmenu_wkey_suggested', vars: { key: 'Ctrl + Shift + L' } });
+  assert.deepEqual(fns[0].sub, { key: 'xmenu_wkey_suggested', vars: { key: keyNames('Ctrl + Shift + L', 'Control + Shift + L') } });
   const set = compose({ deck: [{ keyId: handlerKeyId('com.x.clock', 'lap'), combo: 'ctrl+alt+l', title: 'Clock X · Lap', state: 'listening' }] });
   const lap = tune(set, 'lw_clck01', 'fn-lap');
-  assert.equal(lap.combo, 'Ctrl + Alt + L');
+  assert.equal(lap.combo, keyNames('Ctrl + Alt + L', 'Control + Option + L'));
   assert.equal(lap.sub, undefined);
 });
 
@@ -116,8 +119,8 @@ test('a widget its own key hid says which key brings it back', () => {
   const out = (key) => widgetRow(Menu.compose(state({ layers: { widgets: [{ ...CLOCK, key }, WEATHER] }, layerNow: { keyOff: ['lw_clck01'] } })), 'lw_clck01');
   const pressed = out({ combo: 'ctrl+shift+k' });
   assert.equal(pressed.shown, false);
-  assert.deepEqual(pressed.now, { key: 'see_off_key', vars: { key: 'Ctrl + Shift + K' } });
-  assert.deepEqual(out({ combo: 'ctrl+shift+k', hold: true }).now, { key: 'see_off_hold', vars: { key: 'Ctrl + Shift + K' } });
+  assert.deepEqual(pressed.now, { key: 'see_off_key', vars: { key: keyNames('Ctrl + Shift + K', 'Control + Shift + K') } });
+  assert.deepEqual(out({ combo: 'ctrl+shift+k', hold: true }).now, { key: 'see_off_hold', vars: { key: keyNames('Ctrl + Shift + K', 'Control + Shift + K') } });
 });
 
 test('every word of the widget keys exists in all 11 languages', () => {

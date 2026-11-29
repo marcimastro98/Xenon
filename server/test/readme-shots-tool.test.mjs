@@ -19,7 +19,8 @@ test('no name means every picture, and an unknown one is an error', () => {
 test('each download key uses a symbol the site really has', () => {
   for (const key of KEYS) assert.ok(HOME.includes(`id="${key.symbol}"`), key.symbol);
   assert.equal(KEYS.filter((key) => key.main).length, 1, 'one main key');
-  for (const key of KEYS.filter((k) => !k.main)) assert.equal(key.note, 'beta', `${key.label} is Beta`);
+  // macOS and Linux left Beta in Nov 2026: their keys are the system's name alone.
+  for (const key of KEYS.filter((k) => !k.main)) assert.doesNotMatch(key.label, /beta/i, key.label);
 });
 
 test('the strip stands the four screens side by side, largest first', () => {

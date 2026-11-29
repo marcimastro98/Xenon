@@ -14,6 +14,9 @@ test('a tour needs a folder and a port, and takes only known sizes, areas and a 
   assert.deepEqual(asked.areas, []);
   assert.equal(asked.lang, 'en');
   assert.equal(asked.mode, 'dashboard');
+  assert.equal(asked.screens, 'edge', 'the Edge beside a monitor unless asked');
+  assert.equal(readTourArgs(['/tmp/copy', '3063', '--screens', 'one', '--sizes', 'mac']).screens, 'one');
+  assert.throws(() => readTourArgs(['/tmp/copy', '3063', '--screens', 'three']), /--screens is one of/);
   assert.deepEqual(readTourArgs(['/tmp/copy', '3063', '--sizes', 'laptop', '--areas', 'store,bit', '--lang', 'it']).areas, ['store', 'bit']);
   assert.throws(() => readTourArgs(['/tmp/copy']), /usage/);
   assert.throws(() => readTourArgs(['/tmp/copy', '3063', '--sizes', 'tv']), /not one of/);

@@ -59,7 +59,8 @@ function sceneExtras(scene, origin) {
 }
 
 /** Opens a scene on the demo with its data, hands the page to `use`, closes everything.
- *  `scripts` run in the page after the scene's own. */
+ *  `scripts` run in the page after the scene's own. `scene.time` holds the page's clock at that moment
+ *  (timers still run), for pictures that must come out the same on every shoot. */
 export async function withScene(browser, base, scene, use, scripts = []) {
   const v = scene.viewport;
   const ctx = await browser.newContext({
@@ -72,6 +73,7 @@ export async function withScene(browser, base, scene, use, scripts = []) {
     await ctx.route('**/*', (r) => answerRequest(r, origin, served));
     for (const content of [initScript(scene), ...scripts]) await ctx.addInitScript({ content });
     for (const extra of extras) await ctx.addInitScript({ content: fixtureScript(extra) });
+    if (scene.time) await ctx.clock.setFixedTime(scene.time);
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));

@@ -194,7 +194,7 @@ Xenon is a **platform**: third parties (and you) can build widgets for it. A wid
 
 <img src="docs/images/features/system.webp" width="460" alt="System tile with CPU, GPU, RAM and disk">
 
-Real-time hardware readouts, from performance counters and LibreHardwareMonitor on Windows and from the system's own sensors on macOS and Linux (Beta):
+Real-time hardware readouts, from performance counters and LibreHardwareMonitor on Windows and from the system's own sensors on macOS and Linux:
 
 | Metric | Details |
 |--------|---------|
@@ -909,7 +909,7 @@ A genuine **extra Windows desktop, live inside a dashboard tile**: drag any app 
 
 ## On your main screen (widgets and the Xenon menu)
 
-No second monitor needed: in the Xenon app, any tile or Store widget can sit on the screen you work on. Windows first; macOS and Linux as a Beta that has not been tried on real hardware yet.
+No second monitor needed: in the Xenon app, any tile or Store widget can sit on the screen you work on. On Windows, macOS and Linux; on Linux it needs X11 with a compositor, or KDE Plasma, Sway or Hyprland.
 
 - **One question for a widget: when do you see it?** Always, On the desktop, In game or On an app, and the list in the Xenon menu is split by those answers. On the desktop means under your windows: it comes up with Win+D and steps aside while a maximized window fills that screen. Over everything, games in a borderless window included. Next to an app (Windows only): it follows that app's window and hides when the app is minimized or closed.
 - **Clicks go where you expect.** A click next to a widget reaches whatever is underneath, and clicking a widget does not take the focus from the window you were using.

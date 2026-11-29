@@ -9,6 +9,9 @@ const { setWidgetKey, setHandlerKey, handlerKeyId } = require('../capabilities/w
 const LayersModel = require('../js/layers/layers-model.js');
 const S = require('../js/deck/deck-shortcuts.js');
 
+// Keys are named for the machine the server runs on (deck-shortcuts.js hostIsMac).
+const keyNames = (pc, mac) => (process.platform === 'darwin' ? mac : pc);
+
 const W = (id, over = {}) => ({ id, kind: 'tile', widget: 'perf', surface: 'overlay', rect: { x: 0, y: 0, w: 0.2, h: 0.2 }, ...over });
 
 function fakeLayers(widgets, heldBy = () => '') {
@@ -33,7 +36,7 @@ function fakeLayers(widgets, heldBy = () => '') {
 test('a widget gets a key, pressed by default, held when asked, and loses it with "off"', async () => {
   const { state, deps } = fakeLayers([W('lw_aaaa0001')]);
   const set = await setWidgetKey(deps, { target: 'perf', shortcut: 'Ctrl+Shift+1' });
-  assert.deepEqual(set, { ok: true, widget: 'lw_aaaa0001', shortcut: 'Ctrl + Shift + 1', mode: 'toggle' });
+  assert.deepEqual(set, { ok: true, widget: 'lw_aaaa0001', shortcut: keyNames('Ctrl + Shift + 1', 'Control + Shift + 1'), mode: 'toggle' });
   assert.deepEqual(state.layers.widgets[0].key, { combo: 'ctrl+shift+1' });
   const hold = await setWidgetKey(deps, { target: 'lw_aaaa0001', mode: 'hold' });
   assert.equal(hold.mode, 'hold', 'the mode alone changes, the combo stays');
@@ -89,7 +92,7 @@ test('a function of a Store widget gets a key on the menu\'s own Deck, and loses
   const deck = fakeDeck();
   const deps = { deck, heldBy: () => '', sdkHandlers: async () => PACKAGES };
   const res = await setHandlerKey(deps, { widget: 'Music Player', handler: 'Next track', shortcut: 'ctrl+alt+shift+n' });
-  assert.deepEqual(res, { ok: true, shortcut: 'Ctrl + Alt + Shift + N' });
+  assert.deepEqual(res, { ok: true, shortcut: keyNames('Ctrl + Alt + Shift + N', 'Control + Option + Shift + N') });
   const list = S.collectShortcuts(deck.state.configs).list;
   assert.deepEqual(list.map((s) => [s.keyId, s.combo]), [[handlerKeyId('music.player', 'next'), 'ctrl+alt+shift+n']]);
   const key = deck.state.configs.keys.profiles[0].root.pages[0].keys.find(Boolean);

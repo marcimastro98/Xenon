@@ -8,6 +8,7 @@ export const SIZES = Object.freeze({
   edge: { width: 2560, height: 720 },
   monitor: { width: 1920, height: 1080 },
   laptop: { width: 1366, height: 768 },
+  mac: { width: 1512, height: 982 },     // a 14-inch MacBook's built-in screen, in points
   phone: { width: 390, height: 844, isMobile: true, hasTouch: true },
 });
 

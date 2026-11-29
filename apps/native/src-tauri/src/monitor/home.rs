@@ -92,6 +92,7 @@ pub fn enter_home(window: &WebviewWindow) {
     let _ = window.set_min_size(None::<LogicalSize<f64>>);
     let _ = window.set_fullscreen(false);
     let _ = window.set_decorations(false);
+    crate::title_bar::set(window, false);
     let _ = window.set_skip_taskbar(true);
     let _ = window.set_always_on_top(true);
     // Drop the DWM window shadow: with the window clipped to a circle (below) the

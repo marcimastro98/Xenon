@@ -25,7 +25,8 @@ function workingTree(paths) {
 export function runInContainer(script, paths = [], dockerArgs = []) {
   const files = workingTree(paths);
   console.log(`${files.length} files into ${IMAGE}`);
-  const tar = spawn('tar', ['-cf', '-', '--null', '-T', '-'], { cwd: ROOT, stdio: ['pipe', 'pipe', 'inherit'] });
+  // COPYFILE_DISABLE: macOS tar would add a `._name` file for every file that carries extended attributes.
+  const tar = spawn('tar', ['-cf', '-', '--null', '-T', '-'], { cwd: ROOT, stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, COPYFILE_DISABLE: '1' } });
   const docker = spawn('docker', ['run', '--rm', '-i', ...dockerArgs, IMAGE, 'bash', '-c', script], { stdio: ['pipe', 'inherit', 'inherit'] });
   tar.stdin.end(`${files.join('\0')}\0`);
   tar.stdout.pipe(docker.stdin);

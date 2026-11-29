@@ -23,7 +23,7 @@
     "wg.jump.catalog": "Widgets del catálogo",
     "wg.jump.own": "Tu propio widget",
     "wg.jump.faq": "Preguntas",
-    "wg.platforms": "Xenon funciona en Windows 10 y 11, con macOS y Linux en beta. La lista es la misma en los tres, salvo Second screen, que solo ofrece Windows. Cuando un sistema no puede darle datos a un widget, el mosaico lo dice, y los límites de cada plataforma están indicados en la lista.",
+    "wg.platforms": "Xenon funciona en Windows 10 y 11, macOS y Linux. La lista es la misma en los tres, salvo Second screen, que solo ofrece Windows. Cuando un sistema no puede darle datos a un widget, el mosaico lo dice, y los límites de cada plataforma están indicados en la lista.",
     "wg.h.prod": "Productividad",
     "wg.prod.intro": "14 widgets, en el orden en que aparecen en la paleta +.",
     "wg.w.agenda": "<strong>Agenda.</strong> Calendar, Tasks, Timer y Notes como pestañas de un mismo mosaico; el que añadas como mosaico propio sale de la barra de pestañas.",
