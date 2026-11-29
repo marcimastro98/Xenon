@@ -6,7 +6,7 @@
 // opens/refocuses the /spotlight Edge app-mode window on the main PC. State is
 // surfaced to Settings via GET /search/hotkey-status; 'taken' means another
 // app (PowerToys Run on Alt+Space, typically) owns the combo.
-const _hotkey = { proc: null, combo: '', combos: '', state: 'off', diedAt: 0, failures: 0, bindings: [], slots: {}, recheck: false, takenChecks: 0, leaving: 0, afterLeave: null };
+const _hotkey = { proc: null, combo: '', combos: '', state: 'off', diedAt: 0, failures: 0, bindings: [], slots: {}, recheck: false, takenChecks: 0, leaving: 0, afterLeave: null, wake: null };
 
 // The table the helper is handed, in the order it is handed it: the helper
 // addresses a combo by its POSITION, so this array IS the wire format and the
@@ -48,6 +48,16 @@ function _stopHotkeyListener(then) {
   else then();
 }
 
+// A refresh that found no helper leaves itself in `_hotkey.wake`: a new install fetches the
+// helper some seconds after the shortcuts were first asked for, and nothing else would look again
+// (updates/helper-up-to-date.js helperArrived calls it).
+function wakeHotkeys() {
+  const wake = _hotkey.wake;
+  _hotkey.wake = null;
+  if (typeof wake === 'function') { try { wake(); } catch { /* the next settings save retries */ } }
+}
+
 module.exports = {
+  wakeHotkeys,
   _hotkey, MAX_HOTKEY_BINDINGS, HOTKEY_RETRY_MS, HOTKEY_RETRY_MAX_MS, _stopHotkeyListener,
 };

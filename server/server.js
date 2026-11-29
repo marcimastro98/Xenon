@@ -830,7 +830,7 @@ function refreshHotkeyListener() {
   _widgetKeys.setRelease(false);
   let helperOk = false;
   try { helperOk = fs.existsSync(HELPER_EXE); } catch {}
-  if (!helperOk) { _hotkey.state = 'helper_missing'; return; }
+  if (!helperOk) { _hotkey.state = 'helper_missing'; _hotkey.wake = refreshHotkeyListener; return; }   // helperArrived calls it
   // Fast-fail backoff. The state MUST be corrected here: this path can be
   // reached right after stopping a listener that was running (the user changed
   // the combo inside the window), and leaving 'listening' behind made Settings

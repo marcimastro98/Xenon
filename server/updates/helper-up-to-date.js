@@ -15,14 +15,17 @@ const { HELPER_EXE } = require('../engine/paths.js');
 const { DATA_DIR } = require('../engine/paths.js');
 const { writeFileAtomic } = require('../files/atomic-write.js');
 const { refreshAudioLevelsWatch } = require('../audio/levels-wanted.js');
+const { wakeHotkeys } = require('../deck/hotkey-state.js');
 
 const HELPER_CHECK_MARKER = path.join(DATA_DIR, 'helper-checked.txt');
 
-// A helper that just arrived: this version counts as checked, and meters that gave up start fresh now.
+// A helper that just arrived: this version counts as checked, and meters that gave up start fresh
+// now, and so do the global shortcuts (Alt+Shift+X on a new install's first run).
 function helperArrived() {
   writeFileAtomic(HELPER_CHECK_MARKER, APP_VERSION).catch(() => {});
   audioLevels.reset();
   refreshAudioLevelsWatch();
+  wakeHotkeys();
 }
 function ensureHelperUpToDate(attempt = 1) {
   const asset = { win32: HELPER_ASSET, darwin: HELPER_ASSET_MAC }[process.platform]; // Linux has no helper

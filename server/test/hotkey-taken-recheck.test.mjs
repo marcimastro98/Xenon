@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { engineSource } from './engine-source.mjs';
 import { EventEmitter } from 'node:events';
 import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
 
 const server = engineSource().replace(/\r\n/g, '\n');
 
@@ -27,7 +28,8 @@ function rig(helperReady) {
     slice('function _recheckTakenHotkeys() {', '\n}\n'),
     slice('function _cancelHotkeyRetry() {', '\n}\n'),
     slice('function refreshHotkeyListener() {', '  proc.unref();\n}\n'),
-    'this._hotkey = _hotkey; this.refreshHotkeyListener = refreshHotkeyListener;',
+    slice('function wakeHotkeys() {', '\n}\n'),
+    'this._hotkey = _hotkey; this.refreshHotkeyListener = refreshHotkeyListener; this.wakeHotkeys = wakeHotkeys;',
   ].join('\n');
   const timers = [];
   const spawned = [];
@@ -132,4 +134,28 @@ test('a new table starts the new helper only once the old one has let its combos
   await tick(); await tick();
   assert.equal(r.spawned.length, 2, 'one new helper, once');
   assert.deepEqual({ ...r.ctx._hotkey.slots }, { spotlight: 'listening', menu: 'listening', 'deck-0': 'listening' });
+});
+
+// A new install fetches Xenon Helper some seconds after the engine first asked for the shortcuts:
+// that refresh found no helper and nothing looked again, so Alt+Shift+X could stay dead through
+// the first run until something else happened to change the shortcuts.
+test('shortcuts asked for before the helper arrived start the moment it does', async () => {
+  const r = rig(() => [0, 1]);
+  r.ctx.fs.existsSync = () => false;
+  r.ctx.refreshHotkeyListener();
+  assert.equal(r.ctx._hotkey.state, 'helper_missing');
+  assert.equal(r.spawned.length, 0);
+  r.ctx.fs.existsSync = () => true;
+  r.ctx.wakeHotkeys();
+  await new Promise(setImmediate);
+  assert.equal(r.spawned.length, 1);
+  r.ctx.wakeHotkeys();
+  await new Promise(setImmediate);
+  assert.equal(r.spawned.length, 1, 'a second arrival restarts nothing');
+});
+
+test('the helper arriving wakes the shortcuts', () => {
+  const src = readFileSync(new URL('../updates/helper-up-to-date.js', import.meta.url), 'utf8');
+  const body = src.slice(src.indexOf('function helperArrived() {'), src.indexOf('\n}\n', src.indexOf('function helperArrived() {')));
+  assert.match(body, /\bwakeHotkeys\(\);/);
 });
