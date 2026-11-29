@@ -1,10 +1,10 @@
 'use strict';
 
 // The helper for an install the 5.1.0 setup made (apps/native/src-tauri/src/
-// engine_install). Since 5.3 a signed Windows release setup carries the helper too
-// (tools/engine-bundle/carry-helper.mjs), so this finds it there and does nothing.
-// It still runs where the setup carried none: an unsigned build, a setup from
-// 5.1 or 5.2, a copy the shell could not place, macOS. Then the helper is fetched
+// engine_install). Since 5.3 a signed release setup (Windows) or app (macOS)
+// carries the helper too (tools/engine-bundle/carry-helper.mjs), so this finds it
+// there and does nothing. It still runs where none was carried: an unsigned build,
+// a setup from 5.1 or 5.2, a copy the shell could not place. Then the helper is fetched
 // here ONCE, through the same verified path as the Settings button
 // (helper-update.js: signed SHA256SUMS, pinned key, fail closed).
 //

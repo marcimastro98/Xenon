@@ -20,6 +20,18 @@ pub fn make_runtime_executable(root: &Path) -> io::Result<()> {
     Ok(())
 }
 
+/// The same for the helper the Mac app carries (copy.rs `is_helper`). Never an
+/// error: without it the engine downloads its own at the first start.
+#[cfg(target_os = "macos")]
+pub fn make_helper_executable(root: &Path) {
+    let helper = root.join("server/helper/xenon-helper");
+    if helper.is_file() {
+        if let Err(e) = std::fs::set_permissions(&helper, std::fs::Permissions::from_mode(0o755)) {
+            super::log(&format!("helper not made runnable ({e}): the engine downloads it at its first start"));
+        }
+    }
+}
+
 // The login item's plist (macos.rs) is the one XML file written here.
 #[cfg(target_os = "macos")]
 pub fn xml_escape(text: &str) -> String {

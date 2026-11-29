@@ -2,22 +2,24 @@
 // Puts Xenon Helper in the engine the installer carries, so a new install has it
 // before its first start: the global shortcuts, the sound meters and the disk index
 // work at once instead of after a download some seconds in. The release runs it
-// right after signing the helper (release.yml `native`), so only a signed copy
-// travels; the shell copies it only where no helper is yet (engine_install/copy.rs),
+// right after signing the helper (release.yml `native` and `native-macos`), so
+// only a signed copy travels; the shell copies it only where no helper is yet (engine_install/copy.rs),
 // and the first-start download (server/updates/helper-first-install.js) stays for a
 // setup that carries none.
 //
-//   node tools/engine-bundle/carry-helper.mjs <xenon-helper.exe> [--engine dir]
-import { copyFileSync, existsSync, mkdirSync, openSync, readSync, closeSync, statSync } from 'node:fs';
+//   node tools/engine-bundle/carry-helper.mjs <xenon-helper(.exe)> [--engine dir]
+import { chmodSync, copyFileSync, existsSync, mkdirSync, openSync, readSync, closeSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..', '..');
 
-// Only Windows carries it today: the macOS helper is built in a later job of the release.
+// Linux has no helper. A Mac one is universal (a fat Mach-O), or one slice of a local build.
+const MACH_O = ['cafebabe', 'cffaedfe'];   // fat header, 64-bit thin (little-endian)
 const HELPERS = {
   win32: { name: 'xenon-helper.exe', looksRight: (head) => head[0] === 0x4d && head[1] === 0x5a },   // "MZ"
+  darwin: { name: 'xenon-helper', looksRight: (head) => MACH_O.includes(head.toString('hex')) },
 };
 
 function firstBytes(file, count) {
@@ -41,10 +43,11 @@ export function carryHelper({ exe, engineDir, platform = process.platform }) {
   if (!kind) throw new Error(`no helper to carry on ${platform}`);
   if (!existsSync(join(engineDir, 'bundle.json'))) throw new Error(`no engine built at ${engineDir}`);
   if (!existsSync(exe) || !statSync(exe).isFile()) throw new Error(`no helper at ${exe}`);
-  if (statSync(exe).size < 1024 || !kind.looksRight(firstBytes(exe, 2))) throw new Error(`${exe} is not a helper program`);
+  if (statSync(exe).size < 1024 || !kind.looksRight(firstBytes(exe, 4))) throw new Error(`${exe} is not a helper program`);
   const dest = join(engineDir, 'app', 'server', 'helper', kind.name);
   mkdirSync(dirname(dest), { recursive: true });
   copyFileSync(exe, dest);
+  if (platform !== 'win32') chmodSync(dest, 0o755);   // the engine spawns it as it lies
   return dest;
 }
 
@@ -60,7 +63,7 @@ export function parseCarryArgs(argv) {
       throw new Error(`unknown option ${argv[i]}`);
     }
   }
-  if (!opts.exe) throw new Error('which helper? node tools/engine-bundle/carry-helper.mjs <xenon-helper.exe>');
+  if (!opts.exe) throw new Error('which helper? node tools/engine-bundle/carry-helper.mjs <xenon-helper(.exe)>');
   return opts;
 }
 

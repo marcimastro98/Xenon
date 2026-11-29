@@ -801,10 +801,74 @@ jobs:
           export_secret APPLE_PASSWORD "$IN_APPLE_PASSWORD"
           export_secret APPLE_TEAM_ID  "$IN_APPLE_TEAM_ID"
 
+      # The macOS half of the Xenon Helper (helper-mac/, Swift). Same modes and
+      # the same stdio protocols as the Windows exe, so server.js gained a path
+      # and not a vocabulary. Universal, because the app is. Built before the
+      # engine, so the app can carry it (the step after the engine).
+      #
+      # continue-on-error while it is new: it is the youngest component here and
+      # a compile break in it must not cost Windows and macOS users a release.
+      # Tighten this once it has shipped once.
+      - name: Build the macOS helper
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          swift build -c release --package-path helper-mac --arch arm64 --arch x86_64
+          # A universal build leaves BOTH the per-arch binaries and the merged
+          # one in .build, and `find | head -1` happily returns an arm64-only
+          # slice — which is what the arch check below caught the first time.
+          # Take the merged one by its documented path, and if a future SwiftPM
+          # moves it, pick the candidate lipo says is actually universal rather
+          # than whichever the filesystem lists first.
+          BIN=helper-mac/.build/apple/Products/Release/xenon-helper
+          if [ ! -f "$BIN" ]; then
+            BIN=""
+            find helper-mac/.build -name 'xenon-helper' -type f -perm +111 > "$RUNNER_TEMP/xh.txt" || true
+            while IFS= read -r cand; do
+              archs=$(lipo -archs "$cand" 2>/dev/null || true)
+              case "$archs" in *arm64*) ;; *) continue ;; esac
+              case "$archs" in *x86_64*) BIN="$cand"; break ;; esac
+            done < "$RUNNER_TEMP/xh.txt"
+          fi
+          [ -n "$BIN" ] || { echo "no universal xenon-helper in the build output"; exit 1; }
+          ARCHS=$(lipo -archs "$BIN")
+          echo "helper archs: $ARCHS"
+          case "$ARCHS" in *arm64*) ;; *) echo "arm64 missing"; exit 1 ;; esac
+          case "$ARCHS" in *x86_64*) ;; *) echo "x86_64 missing"; exit 1 ;; esac
+          echo "helper version: $("$BIN" --version)"
+          # Signed like the engine's own binaries, with the hardened runtime that
+          # notarization asks of every Mach-O inside the app. The download is the
+          # same file, so a carried helper and a later downloaded one are one
+          # identity for macOS. Unsigned build: the linker's ad-hoc seal, as before.
+          if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            codesign --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$BIN"
+            codesign --verify --strict "$BIN"
+          fi
+          mkdir -p stage "$RUNNER_TEMP/helper-mac"
+          cp "$BIN" "$RUNNER_TEMP/helper-mac/xenon-helper"
+          # tar, not a bare file: it is the only way the executable bit survives
+          # a GitHub release asset download.
+          tar -czf stage/xenon-helper-macos.tar.gz -C "$(dirname "$BIN")" xenon-helper
+          echo "staged $(du -h stage/xenon-helper-macos.tar.gz | cut -f1) helper"
+
       # 5.1.0: the app carries the engine and a pinned universal Node, so a new
       # install needs no Terminal and no download. See the Windows job.
       - name: Build the engine the app carries
         run: node tools/engine-bundle/cli.mjs
+
+      # The helper just built and signed rides in the engine, so a new Mac has it
+      # at the first start (carry-helper.mjs; the shell places it only where none
+      # is yet). An unsigned build carries none: notarization refuses an unsigned
+      # Mach-O inside the app, and the first start downloads it as before.
+      - name: Put the signed helper in the engine
+        if: env.APPLE_SIGNING_IDENTITY != ''
+        run: |
+          set -euo pipefail
+          if [ ! -f "$RUNNER_TEMP/helper-mac/xenon-helper" ]; then
+            echo "::warning::no macOS helper to carry - new Macs download it at their first start"
+            exit 0
+          fi
+          node tools/engine-bundle/carry-helper.mjs "$RUNNER_TEMP/helper-mac/xenon-helper"
 
       # Tauri signs the app and what it builds, never Mach-O files sitting in
       # Resources, and notarization refuses an app with any unsigned or
@@ -852,6 +916,13 @@ jobs:
           [ -f "$APP/Contents/Resources/engine/bundle.json" ] || { echo "::error::the app carries no engine"; exit 1; }
           "$APP/Contents/MacOS/$EXE" --install-engine-selftest \
             "$APP/Contents/Resources/engine" "$RUNNER_TEMP/engine-root" 39123 --check-register
+          # A carried helper must land where the engine runs it, runnable and signed.
+          if [ -f "$APP/Contents/Resources/engine/app/server/helper/xenon-helper" ]; then
+            H="$RUNNER_TEMP/engine-root/server/helper/xenon-helper"
+            [ -x "$H" ] || { echo "::error::the carried helper was not placed"; exit 1; }
+            codesign --verify --strict "$H"
+            echo "carried helper placed: $("$H" --version)"
+          fi
 
       # A build that quietly lost its signature is the failure this cannot be
       # allowed to ship: it looks identical, installs fine, and takes away every
@@ -939,46 +1010,6 @@ jobs:
           mkdir -p stage
           tar -czf stage/MediaRemoteAdapter-macos.tar.gz -C "$OUT" .
           echo "staged $(du -h stage/MediaRemoteAdapter-macos.tar.gz | cut -f1) adapter payload"
-
-      # The macOS half of the Xenon Helper (helper-mac/, Swift). Same modes and
-      # the same stdio protocols as the Windows exe, so server.js gained a path
-      # and not a vocabulary. Universal, because the app is.
-      #
-      # continue-on-error while it is new: it is the youngest component here and
-      # a compile break in it must not cost Windows and macOS users a release.
-      # Tighten this once it has shipped once.
-      - name: Build the macOS helper
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          swift build -c release --package-path helper-mac --arch arm64 --arch x86_64
-          # A universal build leaves BOTH the per-arch binaries and the merged
-          # one in .build, and `find | head -1` happily returns an arm64-only
-          # slice — which is what the arch check below caught the first time.
-          # Take the merged one by its documented path, and if a future SwiftPM
-          # moves it, pick the candidate lipo says is actually universal rather
-          # than whichever the filesystem lists first.
-          BIN=helper-mac/.build/apple/Products/Release/xenon-helper
-          if [ ! -f "$BIN" ]; then
-            BIN=""
-            find helper-mac/.build -name 'xenon-helper' -type f -perm +111 > "$RUNNER_TEMP/xh.txt" || true
-            while IFS= read -r cand; do
-              archs=$(lipo -archs "$cand" 2>/dev/null || true)
-              case "$archs" in *arm64*) ;; *) continue ;; esac
-              case "$archs" in *x86_64*) BIN="$cand"; break ;; esac
-            done < "$RUNNER_TEMP/xh.txt"
-          fi
-          [ -n "$BIN" ] || { echo "no universal xenon-helper in the build output"; exit 1; }
-          ARCHS=$(lipo -archs "$BIN")
-          echo "helper archs: $ARCHS"
-          case "$ARCHS" in *arm64*) ;; *) echo "arm64 missing"; exit 1 ;; esac
-          case "$ARCHS" in *x86_64*) ;; *) echo "x86_64 missing"; exit 1 ;; esac
-          echo "helper version: $("$BIN" --version)"
-          mkdir -p stage
-          # tar, not a bare file: it is the only way the executable bit survives
-          # a GitHub release asset download.
-          tar -czf stage/xenon-helper-macos.tar.gz -C "$(dirname "$BIN")" xenon-helper
-          echo "staged $(du -h stage/xenon-helper-macos.tar.gz | cut -f1) helper"
 
       # The capture engine (apps/capture), built on Apple's own tools: no
       # frameworks are linked, so it needs no entitlements. Ad-hoc signed, which

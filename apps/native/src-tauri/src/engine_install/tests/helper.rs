@@ -24,3 +24,17 @@ fn the_carried_helper_only_fills_a_missing_one() {
     assert_eq!(std::fs::read_to_string(kept.join("server/server.js")).unwrap(), "new");
     assert_eq!(counter.percent(), 100);
 }
+
+// A bundler may drop the executable bit on resources; the Mac helper gets it back after the copy.
+#[cfg(target_os = "macos")]
+#[test]
+fn the_carried_mac_helper_is_made_runnable() {
+    use std::os::unix::fs::PermissionsExt;
+    let s = Scratch::new("helper-mode");
+    let helper = s.0.join("server/helper/xenon-helper");
+    write(&helper, "carried");
+    std::fs::set_permissions(&helper, std::fs::Permissions::from_mode(0o644)).unwrap();
+    posix::make_helper_executable(&s.0);
+    assert_eq!(std::fs::metadata(&helper).unwrap().permissions().mode() & 0o777, 0o755);
+    posix::make_helper_executable(&s.0.join("nothing-here"));
+}
