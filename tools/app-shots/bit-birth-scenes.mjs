@@ -62,7 +62,7 @@ export const bitBirthScenes = {
   'bit-birth-hello': scene(4600, ['desk', 'phone', 'edge']),
   'bit-birth-name': scene(4600, ['desk', 'phone', 'edge'], {}, false, 'name'),
   'bit-birth-bar': scene(4600, ['desk', 'phone', 'edge'], {}, false, 'bar'),
-  'bit-birth-desk': scene(4600, ['desk', 'edge'], {}, true, 'desk'),
+  'bit-birth-desk': scene(4600, ['desk', 'edge', 'phone'], {}, true, 'desk'),
   'bit-birth-how': scene(4600, ['desk', 'edge'], {}, true, 'how'),
   'bit-birth-offline': scene(3400, ['desk', 'phone'], OFFLINE),
 };

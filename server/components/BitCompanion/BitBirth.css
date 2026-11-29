@@ -80,6 +80,36 @@
 .bbirth-rows .bitc-part-title + .bitc-choice > .bitc-choice-title { display: none; }
 .bbirth-rows .bitc-part-title { margin-block: 6px -8px; }
 .bbirth-where .bitc-acts .bitc-seg-btn.is-main { flex: 0 0 auto; min-width: 9rem; padding-inline: 28px; }
+/* Out onto the other screens or not, as two drawings to tap (birth-talk.js): the dashboard's screen with Bit
+   in its bar, and another screen with a bar along its bottom, where Bit stands only when it goes out. */
+.bbirth-desk { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; }
+.bbirth-desk-card {
+  --scr-line: color-mix(in oklab, var(--text) 38%, transparent);
+  display: grid; gap: 8px; padding: 8px 8px 10px; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-control, 8px);
+  background: transparent; color: var(--text); font: inherit; cursor: pointer; touch-action: manipulation;
+}
+.bbirth-desk-card.is-main { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.bbirth-desk-name { font-size: 15px; font-weight: 600; }
+.bbirth-desk-pic {
+  display: flex; align-items: flex-end; justify-content: center; gap: 6%; aspect-ratio: 16 / 9; padding: 5% 5% 8%;
+  border-radius: calc(var(--radius-control, 8px) - 3px); background: color-mix(in oklab, var(--text) 5%, transparent);
+}
+.bbirth-desk-scr { position: relative; display: block; aspect-ratio: 16 / 10; border: 2px solid var(--scr-line); border-radius: 4px; background: color-mix(in oklab, var(--text) 7%, var(--bg)); }
+.bbirth-desk-scr::after { content: ''; position: absolute; left: 42%; top: 100%; width: 16%; height: 14%; background: var(--scr-line); }
+.bbirth-desk-scr.is-dash { width: 32%; }
+.bbirth-desk-scr.is-other { width: 60%; }
+.bbirth-desk-top { position: absolute; left: 6%; right: 6%; top: 8%; height: 15%; border-radius: 3px; background: color-mix(in oklab, var(--text) 18%, transparent); }
+.bbirth-desk-tiles { position: absolute; inset: 32% 6% 8%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6%; }
+.bbirth-desk-tiles i { border-radius: 2px; background: color-mix(in oklab, var(--text) 12%, transparent); }
+.bbirth-desk-task {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 13%; display: flex; align-items: center; justify-content: center; gap: 3%;
+  background: color-mix(in oklab, var(--text) 18%, transparent);
+}
+.bbirth-desk-task i { width: 6%; aspect-ratio: 1; border-radius: 2px; background: color-mix(in oklab, var(--text) 42%, transparent); }
+.bbirth-desk-bit { position: absolute; aspect-ratio: 34 / 32; pointer-events: none; }
+.bbirth-desk-bit svg { display: block; width: 100%; height: 100%; }
+.bbirth-desk-bit.is-bar { left: 50%; top: 50%; height: 200%; transform: translate(-50%, -50%); }
+.bbirth-desk-bit.is-task { left: 70%; bottom: 13%; width: 21%; }
 
 /* A wide screen: the Bit and its balloon on the left, the answers on the right. */
 @media (min-aspect-ratio: 5 / 4) and (min-width: 720px) {
@@ -90,6 +120,8 @@
   .bbirth-scene { transition: grid-template-columns 240ms ease-out; } /* Bit slides aside, never jumps */
   .bbirth-scene:has(.bitc-bars) { grid-template-columns: auto minmax(0, 56rem); }
   .bbirth-words:has(.bitc-bars) { width: min(100%, 56rem); }
+  .bbirth-scene:has(.bbirth-desk) { grid-template-columns: auto minmax(0, 46rem); }
+  .bbirth-words:has(.bbirth-desk) { width: min(100%, 46rem); }
 }
 
 /* The canvas over everything; the rest fades when it flies away. */

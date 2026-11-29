@@ -65,16 +65,51 @@
     return { line, parts: [box], focus: box.querySelector('[aria-pressed="true"]') || box.querySelector('button') };
   }
 
-  // Whether it goes out onto the other screens too (a new Bit does, prefs desk 'all').
+  // This Bit, live, in a drawing.
+  function liveBit(cls) {
+    const node = makeEl('span', `bbirth-desk-bit ${cls}`);
+    const hold = window.BitApp ? window.BitApp.TILE_HOLD.filter((n) => n !== 'overlay-frozen') : [];
+    window.BitApp?.mount(node, { mood: 'idle', fidgets: true, look: () => window.BitApp.personal(), hold });
+    return node;
+  }
+
+  // What each answer means, drawn: the dashboard's screen with Bit in its bar, and another screen with a bar
+  // along its bottom (a taskbar, a Dock) where Bit walks only when it goes out. Drawn, not shot, so it reads
+  // the same on every system.
+  function deskPicture(out) {
+    const pic = makeEl('span', 'bbirth-desk-pic');
+    pic.setAttribute('aria-hidden', 'true');
+    const dash = makeEl('span', 'bbirth-desk-scr is-dash');
+    const top = makeEl('span', 'bbirth-desk-top');
+    top.append(liveBit('is-bar'));
+    const tiles = makeEl('span', 'bbirth-desk-tiles');
+    tiles.append(...[0, 1, 2].map(() => makeEl('i', '')));
+    dash.append(top, tiles);
+    const other = makeEl('span', 'bbirth-desk-scr is-other');
+    const task = makeEl('span', 'bbirth-desk-task');
+    task.append(...[0, 1, 2, 3, 4].map(() => makeEl('i', '')));
+    other.append(task);
+    if (out) other.append(liveBit('is-task'));
+    pic.append(dash, other);
+    return pic;
+  }
+
+  // Whether it goes out onto the other screens too (a new Bit does, prefs desk 'all'): two pictures to tap.
   function ask(t) {
     const { say, signal } = t.u.hands;
     const P = window.BitPanels?.parts;
-    const row = makeEl('div', 'bitc-acts');
-    const yes = button('bitc-seg-btn is-main', say('mybit_talk_desk_yes'), async () => {
+    const card = (out, key, onClick) => {
+      const b = button(`bbirth-desk-card${out ? ' is-main' : ''}`, '', onClick, signal);
+      b.append(deskPicture(out), makeEl('span', 'bbirth-desk-name', say(key)));
+      return b;
+    };
+    const yes = card(true, 'mybit_talk_desk_yes', async () => {
       if (prefsNow().desk === 'off') await P?.setPref({ desk: 'all' }, t.u.hands);
       go(t, how);
-    }, signal);
-    row.append(button('bitc-seg-btn', say('mybit_talk_desk_no'), async () => { await P?.setPref({ desk: 'off' }, t.u.hands); t.end.done(); }, signal), yes);
+    });
+    const no = card(false, 'mybit_talk_desk_no', async () => { await P?.setPref({ desk: 'off' }, t.u.hands); t.end.done(); });
+    const row = makeEl('div', 'bbirth-desk');
+    row.append(no, yes);
     return { line: say('mybit_talk_desk'), parts: [row], focus: yes };
   }
 

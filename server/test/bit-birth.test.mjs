@@ -363,6 +363,10 @@ test('in the app it asks about the other screens too: which ones and how it move
   await r.settle();
   assert.deepEqual(r.bars, [], 'the bar it has already: nothing switches');
   assert.equal(said(r), 'mybit_talk_desk', 'then the other screens');
+  // Each answer is a drawing: Bit in the dashboard's bar in both, on the other screen's bottom bar only for yes.
+  const onOther = (key) => buttonOf(r, key).querySelectorAll('.bbirth-desk-scr.is-other .bbirth-desk-bit').length;
+  assert.equal(buttonOf(r, 'mybit_talk_desk_yes').querySelectorAll('.bbirth-desk-bit.is-bar').length, 1);
+  assert.deepEqual([onOther('mybit_talk_desk_no'), onOther('mybit_talk_desk_yes')], [0, 1]);
   assert.ok(r.document.activeElement === buttonOf(r, 'mybit_talk_desk_yes'));
   buttonOf(r, 'mybit_talk_desk_yes').click();
   await r.settle();
