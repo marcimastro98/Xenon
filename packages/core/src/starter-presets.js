@@ -44,9 +44,10 @@
       page: [{ widget: 'calendar', x: 0, w: 8 }, { tabs: ['tasks', 'notes'], x: 8, w: 8 }, { widget: 'chat', x: 16, w: 8 }],
       desk: ['tasks', 'calendar', 'weather'],
     },
+    // OBS always in sight while live; Bit's chat waits behind the stream's own chats.
     streaming: {
       page: [
-        { widget: 'obs', x: 0, w: 10 }, { tabs: ['twitch', 'youtubelive'], x: 10, w: 8 },
+        { widget: 'obs', x: 0, w: 10 }, { tabs: ['twitch', 'youtubelive', 'chat'], x: 10, w: 8 },
         { widget: 'audio', x: 18, w: 6, y: 0, h: 4 }, { widget: 'mic', x: 18, w: 6, y: 4, h: 4 },
       ],
       desk: ['media', 'system'],

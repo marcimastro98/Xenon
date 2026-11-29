@@ -26,6 +26,14 @@ test('every preset has a name, real tiles and real desktop widgets', () => {
   }
 });
 
+test('every preset keeps Bit to talk to, whatever this PC lacks', () => {
+  for (const id of presets.IDS) {
+    if (id === 'monitoring') continue;   // a PC to watch, not to talk to: the page is its numbers
+    for (const facts of [ALL, NONE]) assert.ok(presets.resolve(id, facts).tiles.includes('chat'), id);
+  }
+  assert.deepEqual(presets.resolve('streaming', NONE).tiles, ['obs', 'twitch', 'youtubelive', 'chat', 'audio', 'mic']);
+});
+
 test('on any PC the places fill the 24 columns of one row and never overlap', () => {
   for (const facts of [ALL, NONE]) {
     for (const id of presets.IDS) {

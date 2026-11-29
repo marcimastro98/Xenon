@@ -5,7 +5,7 @@
 // server/test/first-run-pictures.test.mjs fails when one is missing or too heavy.
 // Run: node tools/first-run-shots/shoot.mjs [--out dir] [--presets | --desks]   (default server/assets/first-run;
 //      --presets shoots the starter layouts alone, --desks the three desktops alone, and each
-//      leaves the other pictures as they are)
+//      leaves the other pictures as they are; --presets --only <id> one starter layout's pictures)
 // Needs docs/demo: node tools/build-demo.mjs
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -160,10 +160,12 @@ async function shootBasics(browser, base, tmp, save) {
   for (const [name, rect] of WIDGETS) await save(`widget-${name}`, await toWebp(browser, layer, WIDGET_WIDTH, rect));
 }
 
-async function shootPresets(browser, base, tmp, save) {
-  const layer = await shootWidgets(browser, base, tmp, PRESET_WIDGETS);
-  for (const [name, rect] of PRESET_WIDGETS) await save(`widget-${name}`, await toWebp(browser, layer, WIDGET_WIDTH, rect));
-  for (const id of PRESET_PICTURES) {
+async function shootPresets(browser, base, tmp, save, only) {
+  if (!only) {
+    const layer = await shootWidgets(browser, base, tmp, PRESET_WIDGETS);
+    for (const [name, rect] of PRESET_WIDGETS) await save(`widget-${name}`, await toWebp(browser, layer, WIDGET_WIDTH, rect));
+  }
+  for (const id of PRESET_PICTURES.filter((p) => !only || p === only)) {
     for (const [shape, viewport, width, room] of PRESET_SHAPES) {
       await save(`preset-${id}-${shape}`, await toWebp(browser, await shootDashboard(browser, base, viewport, presetScene(id, room)), width));
     }
@@ -174,6 +176,8 @@ async function main() {
   const args = process.argv.slice(2);
   const at = args.indexOf('--out');
   const out = path.resolve(at >= 0 ? args[at + 1] : path.join(ROOT, 'server', 'assets', 'first-run'));
+  const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : '';
+  if (only && !PRESET_PICTURES.includes(only)) throw new Error(`--only takes one of ${PRESET_PICTURES.join(', ')}`);
   const save = async (name, data) => { await writeFile(path.join(out, `${name}.webp`), data); console.log(name, data.length); };
   if (args.includes('--desks')) {   // drawn here, no demo needed
     await mkdir(out, { recursive: true });
@@ -188,8 +192,8 @@ async function main() {
   const browser = await loadPlaywright().chromium.launch();
   try {
     const base = `http://127.0.0.1:${site.port}/`;
-    if (!args.includes('--presets')) await shootBasics(browser, base, tmp, save);
-    await shootPresets(browser, base, tmp, save);
+    if (!args.includes('--presets') && !only) await shootBasics(browser, base, tmp, save);
+    await shootPresets(browser, base, tmp, save, only);
   } finally {
     await browser.close();
     await site.stop();
