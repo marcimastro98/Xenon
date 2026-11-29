@@ -44,9 +44,18 @@ function createPublish({ store, scopedId, post }) {
     return run;
   };
 
+  // The earned trait ids this run last sent, or tried to (null: none yet). A Bit shown by a Xenon
+  // from before traits went never sent any: the first tick after start sends them (refreshTraits).
+  /** @type {string | null} */
+  let heardTraits = null;
+
   async function send(model, on, refreshing = false) {
     const body = { scopedId: await scopedId(), public: on };
-    if (on) Object.assign(body, { name: model.name, worn: model.worn, stage: Model.stageOf(model.days.count), traits: Traits.earnedIds(model.traits) });
+    if (on) {
+      const traits = Traits.earnedIds(model.traits);
+      heardTraits = traits.join();
+      Object.assign(body, { name: model.name, worn: model.worn, stage: Model.stageOf(model.days.count), traits });
+    }
     if (refreshing) body.refresh = true;
     return post(PUBLISH_PATH, body, MAX_ANSWER_BYTES, TIMEOUT_MS);
   }
@@ -99,6 +108,18 @@ function createPublish({ store, scopedId, post }) {
     return waiting;
   }
 
+  /**
+   * While shown, a refresh when its earned traits are not the ones this run last sent: once after
+   * start, then when one is earned. A failure waits for the next change, as refresh() does.
+   * @returns {Promise<boolean>} true when the hub took it off the site
+   */
+  function refreshTraits() {
+    const model = store.peek();
+    if (!model?.shown || Traits.earnedIds(model.traits).join() === heardTraits) return Promise.resolve(false);
+    heardTraits = Traits.earnedIds(model.traits).join();
+    return refresh();
+  }
+
   // The Bit as it is when its turn comes, so the newest name and outfit go.
   async function refreshNow() {
     const model = store.peek();
@@ -119,7 +140,7 @@ function createPublish({ store, scopedId, post }) {
 
   // turn: another call to the hub about this Bit waits its turn too (number-sync.js), so an answer
   // read before a choice never lands after it.
-  return { set, refresh, showNew, turn: inTurn };
+  return { set, refresh, refreshTraits, showNew, turn: inTurn };
 }
 
 module.exports = { createPublish, PUBLISH_PATH };

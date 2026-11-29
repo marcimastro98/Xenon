@@ -219,3 +219,34 @@ test('a choice on its sheet counts as answered, and an older file has never been
   assert.equal(Model.setShown(Model.setShown(m, true).model, true), null);
   assert.equal(Model.setPrefs(m, { siteAsked: 'yes' }).error, 'bad_value');
 });
+
+// A Bit shown by a Xenon from before traits went never sent any: its page waits for them.
+test('a shown Bit sends its traits once after start, then only when it earns one; a failure waits', async (t) => {
+  const h = await harness(t);
+  await h.store.update((m) => ({ model: { ...m, shown: true, traits: { ...m.traits, gaming: 20 * 60 } } }));
+  let answer = { ok: true };
+  const publish = createPublish({ store: h.store, scopedId: async () => ID, post: async (path, body) => {
+    h.sent.push(body);
+    if (answer instanceof Error) throw answer;
+    return answer;
+  } });
+  await publish.refreshTraits();
+  assert.deepEqual(h.sent.map((b) => [b.refresh, b.traits]), [[true, ['gamer']]], 'the first tick after start');
+  assert.equal(await publish.refreshTraits(), false);
+  assert.equal(h.sent.length, 1, 'the same traits go once');
+  await h.store.update((m) => ({ model: { ...m, traits: { ...m.traits, night: 10 } } }));
+  await publish.refreshTraits();
+  assert.deepEqual(h.sent.at(-1).traits, ['gamer', 'nightOwl'], 'a new one goes');
+
+  answer = new Error('offline');
+  await h.store.update((m) => ({ model: { ...m, traits: { ...m.traits, coding: 20 * 60 } } }));
+  await publish.refreshTraits();
+  await publish.refreshTraits();
+  assert.equal(h.sent.length, 3, 'a failed try is not repeated every minute');
+
+  const hidden = await harness(t);
+  await hidden.store.update((m) => ({ model: { ...m, traits: { ...m.traits, gaming: 20 * 60 } } }));
+  const quiet = createPublish({ store: hidden.store, scopedId: async () => ID, post: async (path, body) => { hidden.sent.push(body); return { ok: true }; } });
+  assert.equal(await quiet.refreshTraits(), false);
+  assert.equal(hidden.sent.length, 0, 'not shown: nothing goes');
+});
