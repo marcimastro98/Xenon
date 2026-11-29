@@ -13,8 +13,9 @@ const docs = join(root, 'docs');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const SITE_LANGS = ['en', 'it', 'es', 'fr', 'ja', 'ko', 'zh'];
 
-// Demo, Catalog, Maker (Beta), Supporters, Help: the order of the brand plan.
-const MENU = ['/demo/', '/catalog/', '/maker/', '/#support', '/faq.html'];
+// Demo, Catalog, Bit, Maker (Beta), Supporters, Help: the order of the brand plan, with the Bit
+// page (every Bit hatched) after the catalog.
+const MENU = ['/demo/', '/catalog/', '/bit.html', '/maker/', '/#support', '/faq.html'];
 
 // Hrefs of the first <ul> inside `<nav ...class>`; a language copy's
 // /it/... prefix and the home's bare #anchor read as the English path.
@@ -27,7 +28,7 @@ function menuOf(html, navOpen) {
     .replace(/^#/, '/#'));
 }
 
-test('the shared header lists Demo, Catalog, Maker (Beta), Supporters, Help, then Download', () => {
+test('the shared header lists Demo, Catalog, Bit, Maker (Beta), Supporters, Help, then Download', () => {
   const h = headerHtml();
   assert.deepEqual(menuOf(h, '<nav class="xh-nav"'), MENU);
   assert.deepEqual(menuOf(h, '<ul class="xh-mlist"'), MENU, 'the phone menu is the same list');

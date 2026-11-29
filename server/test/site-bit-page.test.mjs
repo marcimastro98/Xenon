@@ -31,14 +31,19 @@ test('only the hub\'s public answers, without cookies, and a number from the has
   assert.match(JS, /getJson\('\/bit\/stats'\)/);
 });
 
-test('names go in as text and the small Bits as pictures, never as markup', () => {
-  for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function']) {
-    assert.ok(!JS.includes(bad), bad);
+test('names go in as text and every Bit is drawn as nodes, never as markup', () => {
+  const scripts = ['bit-page.js', 'bit-wall.js', 'bit-profile.js', 'bit-profile-words.js'].map((f) => [f, read('docs', f)]);
+  for (const [f, js] of scripts) {
+    for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function']) {
+      assert.ok(!js.includes(bad), `${f}: ${bad}`);
+    }
   }
-  assert.match(JS, /'data:image\/svg\+xml;charset=utf-8,' \+ encodeURIComponent\(svg\)/);
-  assert.match(JS, /img\.alt = '';/);
-  assert.match(JS, /textContent: bit\.name \|\| number/);
+  assert.match(JS, /name\.textContent = bit\.name \|\| '#' \+ num\(bit\.number\)/);
+  assert.match(JS, /title\.textContent = bit\.name \|\| number/);
   assert.match(JS, /if \(!bit \|\| bit\.number !== n\)/, 'an answer for another Bit is not drawn');
+  const wall = read('docs', 'bit-wall.js');
+  assert.match(wall, /document\.createElementNS\(SVG_NS, 'svg'\)/, 'the waiting ones are SVG nodes');
+  assert.match(read('docs', 'bit-profile.js'), /node\.textContent = text/);
 });
 
 test('every word the script writes, in the seven languages of the site', () => {

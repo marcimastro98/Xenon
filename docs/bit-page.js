@@ -1,10 +1,11 @@
 // docs/bit-page.js: the Bit page (bit.html). With #<number> it draws that person's Bit as
 // their own Xenon does, from the hub's public answer (GET /bit/<n>: its look, number, name,
-// stage, what it wears and its badges, never what it learnt). Without one it shows the
-// classic Bit. Under the sheet, the Bits shown last (GET /bit/stats). A Bit is here only
-// while its owner shows it (the Bit sheet in the app, server/bit/publish.js).
-// Needs /create/bit-kit.js first (the engine). Every name from the hub goes in as text, and
-// the small Bits are pictures (an <img> of an SVG the engine wrote), never markup.
+// stage, what it wears, its badges and the traits it earned), with its profile under the sheet
+// (bit-profile.js). Without one, the last Bits shown
+// stand on the sheet, each alive with its own rhythm (GET /bit/stats), or the classic Bit while
+// fewer than CROWD_MIN are shown. A Bit is here only while its owner shows it (server/bit/publish.js).
+// window.BitPage hands the page's words, a Bit's colours and the hub reader to /bit-wall.js (every Bit).
+// Needs /create/bit-kit.js first (the engine). Every name from the hub goes in as text, never markup.
 (() => {
   'use strict';
   const X = globalThis.Xenon;
@@ -12,18 +13,18 @@
   const HASH = /^#([1-9]\d{0,8})$/;
   const STAGES = ['baby', 'young', 'adult', 'veteran', 'legend'];
   const NAME_MAX = 24;
-  const RECENT_MAX = 12;
+  const CROWD_MIN = 3;
+  const CROWD_MAX = 6;
   const TIMEOUT_MS = 10000;
-  const TILE = '#302E31'; // the ground of the small Bits, the sheet's own
 
   const WORDS = {
-    en: { number: 'Bit #{n}', bornOf: '{number}, hatched on {date}.', born: 'Hatched on {date}.', stageOf: '{stage}, stage {i} of 5.', founder: 'One of the Founders: its Xenon was there before Bits hatched.', shiny: 'Shiny, as 1 Bit in {n} is.', classic: 'Classic green, as 1 Bit in {n} is.', trait: 'Its rarest trait shows up on 1 Bit in {n}.', looking: 'Looking for Bit #{n}.', missing: 'Bit #{n} is not on the site. Its owner may have taken it down.', offline: 'The page could not reach Xenon. Try again in a minute.', count: '{born} Bits hatched, {shown} shown here.', none: 'No Bit is shown here yet.', baby: 'Baby', young: 'Young', adult: 'Adult', veteran: 'Veteran', legend: 'Legend' },
-    it: { number: 'Bit n. {n}', bornOf: '{number}, nato il {date}.', born: 'Nato il {date}.', stageOf: '{stage}, stadio {i} di 5.', founder: 'Uno dei Fondatori: il suo Xenon c’era già prima che nascessero i Bit.', shiny: 'Brillante, come 1 Bit su {n}.', classic: 'Verde classico, come 1 Bit su {n}.', trait: 'Il suo tratto più raro ce l’ha 1 Bit su {n}.', looking: 'Cerco il Bit n. {n}.', missing: 'Il Bit n. {n} non è sul sito. Forse chi lo ha lo ha tolto.', offline: 'La pagina non raggiunge Xenon. Riprova tra un minuto.', count: '{born} Bit nati, {shown} mostrati qui.', none: 'Qui non è ancora mostrato nessun Bit.', baby: 'Cucciolo', young: 'Giovane', adult: 'Adulto', veteran: 'Veterano', legend: 'Leggenda' },
-    es: { number: 'Bit n.º {n}', bornOf: '{number}, nacido el {date}.', born: 'Nacido el {date}.', stageOf: '{stage}, etapa {i} de 5.', founder: 'Uno de los Fundadores: su Xenon ya estaba antes de que nacieran los Bits.', shiny: 'Brillante, como 1 Bit de cada {n}.', classic: 'Verde clásico, como 1 Bit de cada {n}.', trait: 'Su rasgo más raro lo tiene 1 Bit de cada {n}.', looking: 'Buscando el Bit n.º {n}.', missing: 'El Bit n.º {n} no está en el sitio. Puede que su dueño lo haya quitado.', offline: 'La página no pudo conectar con Xenon. Inténtalo de nuevo en un minuto.', count: '{born} Bits nacidos, {shown} mostrados aquí.', none: 'Aún no se muestra ningún Bit aquí.', baby: 'Cría', young: 'Joven', adult: 'Adulto', veteran: 'Veterano', legend: 'Leyenda' },
-    fr: { number: 'Bit n° {n}', bornOf: '{number}, éclos le {date}.', born: 'Éclos le {date}.', stageOf: '{stage}, stade {i} sur 5.', founder: 'Un des Fondateurs : son Xenon était là avant l’éclosion des Bits.', shiny: 'Chromatique, comme 1 Bit sur {n}.', classic: 'Vert classique, comme 1 Bit sur {n}.', trait: 'Son trait le plus rare ne se voit que sur 1 Bit sur {n}.', looking: 'Recherche du Bit n° {n}.', missing: 'Le Bit n° {n} n’est pas sur le site. Son propriétaire l’a peut-être retiré.', offline: 'La page n’a pas pu joindre Xenon. Réessayez dans une minute.', count: '{born} Bits éclos, {shown} montrés ici.', none: 'Aucun Bit n’est encore montré ici.', baby: 'Bébé', young: 'Jeune', adult: 'Adulte', veteran: 'Vétéran', legend: 'Légende' },
-    ja: { number: 'Bit #{n}', bornOf: '{number}、{date}に誕生。', born: '{date}に誕生。', stageOf: '{stage}（5段階中{i}段階目）。', founder: 'Bit が生まれる前からある Xenon で生まれた、ファウンダーの Bit です。', shiny: '色違いで、{n}体に1体です。', classic: 'クラシックグリーンで、{n}体に1体です。', trait: 'いちばん珍しい特徴は{n}体に1体です。', looking: 'Bit #{n} を探しています。', missing: 'Bit #{n} はサイトにありません。持ち主が取り下げた可能性があります。', offline: 'Xenon に接続できませんでした。少し待ってからもう一度お試しください。', count: '誕生した Bit は {born} 体、ここで公開中は {shown} 体です。', none: 'まだ公開されている Bit はありません。', baby: 'ベビー', young: 'ヤング', adult: 'アダルト', veteran: 'ベテラン', legend: 'レジェンド' },
-    ko: { number: 'Bit #{n}', bornOf: '{number}, {date}에 태어났어요.', born: '{date}에 태어났어요.', stageOf: '{stage}, 5단계 중 {i}단계예요.', founder: 'Bit가 태어나기 전부터 있던 Xenon에서 태어난 창립 멤버예요.', shiny: '이로치예요. {n}마리 중 1마리꼴이에요.', classic: '클래식 그린이에요. {n}마리 중 1마리꼴이에요.', trait: '가장 희귀한 특징은 {n}마리 중 1마리만 가져요.', looking: 'Bit #{n}을(를) 찾는 중이에요.', missing: 'Bit #{n}은(는) 사이트에 없어요. 주인이 내렸을 수 있어요.', offline: 'Xenon에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.', count: '태어난 Bit {born}마리, 여기 공개된 Bit {shown}마리.', none: '아직 공개된 Bit가 없어요.', baby: '아기', young: '청소년', adult: '어른', veteran: '베테랑', legend: '전설' },
-    zh: { number: 'Bit #{n}', bornOf: '{number}，{date} 孵化。', born: '{date} 孵化。', stageOf: '{stage}，五个阶段中的第 {i} 个。', founder: '创始成员：它的 Xenon 在 Bit 出现之前就已经在了。', shiny: '闪光，{n} 个 Bit 中才有 1 个。', classic: '经典绿，{n} 个 Bit 中才有 1 个。', trait: '它最稀有的特征，{n} 个 Bit 中才有 1 个。', looking: '正在查找 Bit #{n}。', missing: 'Bit #{n} 不在网站上，可能已被主人撤下。', offline: '无法连接 Xenon，请稍后再试。', count: '已孵化 {born} 个 Bit，这里展示 {shown} 个。', none: '这里还没有展示任何 Bit。', baby: '幼崽', young: '少年', adult: '成年', veteran: '老兵', legend: '传奇' },
+    en: { private: 'Kept private', next: 'Next to hatch', crowd: 'The last Bits shown', number: 'Bit #{n}', bornOf: '{number}, hatched on {date}.', born: 'Hatched on {date}.', stageOf: '{stage}, stage {i} of 5.', founder: 'One of the Founders: its Xenon was there before Bits hatched.', shiny: 'Shiny, as 1 Bit in {n} is.', classic: 'Classic green, as 1 Bit in {n} is.', trait: 'Its rarest trait shows up on 1 Bit in {n}.', looking: 'Looking for Bit #{n}.', missing: 'Bit #{n} is not on the site. Its owner may have taken it down.', offline: 'The page could not reach Xenon. Try again in a minute.', count: '{born} Bits hatched, {shown} shown here.', none: 'No Bit is shown here yet.', baby: 'Baby', young: 'Young', adult: 'Adult', veteran: 'Veteran', legend: 'Legend' },
+    it: { private: 'Privato', next: 'Il prossimo a nascere', crowd: 'Gli ultimi Bit mostrati', number: 'Bit n. {n}', bornOf: '{number}, nato il {date}.', born: 'Nato il {date}.', stageOf: '{stage}, stadio {i} di 5.', founder: 'Uno dei Fondatori: il suo Xenon c’era già prima che nascessero i Bit.', shiny: 'Brillante, come 1 Bit su {n}.', classic: 'Verde classico, come 1 Bit su {n}.', trait: 'Il suo tratto più raro ce l’ha 1 Bit su {n}.', looking: 'Cerco il Bit n. {n}.', missing: 'Il Bit n. {n} non è sul sito. Forse chi lo ha lo ha tolto.', offline: 'La pagina non raggiunge Xenon. Riprova tra un minuto.', count: '{born} Bit nati, {shown} mostrati qui.', none: 'Qui non è ancora mostrato nessun Bit.', baby: 'Cucciolo', young: 'Giovane', adult: 'Adulto', veteran: 'Veterano', legend: 'Leggenda' },
+    es: { private: 'Privado', next: 'El próximo en nacer', crowd: 'Los últimos Bits mostrados', number: 'Bit n.º {n}', bornOf: '{number}, nacido el {date}.', born: 'Nacido el {date}.', stageOf: '{stage}, etapa {i} de 5.', founder: 'Uno de los Fundadores: su Xenon ya estaba antes de que nacieran los Bits.', shiny: 'Brillante, como 1 Bit de cada {n}.', classic: 'Verde clásico, como 1 Bit de cada {n}.', trait: 'Su rasgo más raro lo tiene 1 Bit de cada {n}.', looking: 'Buscando el Bit n.º {n}.', missing: 'El Bit n.º {n} no está en el sitio. Puede que su dueño lo haya quitado.', offline: 'La página no pudo conectar con Xenon. Inténtalo de nuevo en un minuto.', count: '{born} Bits nacidos, {shown} mostrados aquí.', none: 'Aún no se muestra ningún Bit aquí.', baby: 'Cría', young: 'Joven', adult: 'Adulto', veteran: 'Veterano', legend: 'Leyenda' },
+    fr: { private: 'Privé', next: 'Le prochain à éclore', crowd: 'Les derniers Bits montrés', number: 'Bit n° {n}', bornOf: '{number}, éclos le {date}.', born: 'Éclos le {date}.', stageOf: '{stage}, stade {i} sur 5.', founder: 'Un des Fondateurs : son Xenon était là avant l’éclosion des Bits.', shiny: 'Chromatique, comme 1 Bit sur {n}.', classic: 'Vert classique, comme 1 Bit sur {n}.', trait: 'Son trait le plus rare ne se voit que sur 1 Bit sur {n}.', looking: 'Recherche du Bit n° {n}.', missing: 'Le Bit n° {n} n’est pas sur le site. Son propriétaire l’a peut-être retiré.', offline: 'La page n’a pas pu joindre Xenon. Réessayez dans une minute.', count: '{born} Bits éclos, {shown} montrés ici.', none: 'Aucun Bit n’est encore montré ici.', baby: 'Bébé', young: 'Jeune', adult: 'Adulte', veteran: 'Vétéran', legend: 'Légende' },
+    ja: { private: '非公開', next: '次に生まれる Bit', crowd: '最近公開された Bit', number: 'Bit #{n}', bornOf: '{number}、{date}に誕生。', born: '{date}に誕生。', stageOf: '{stage}（5段階中{i}段階目）。', founder: 'Bit が生まれる前からある Xenon で生まれた、ファウンダーの Bit です。', shiny: '色違いで、{n}体に1体です。', classic: 'クラシックグリーンで、{n}体に1体です。', trait: 'いちばん珍しい特徴は{n}体に1体です。', looking: 'Bit #{n} を探しています。', missing: 'Bit #{n} はサイトにありません。持ち主が取り下げた可能性があります。', offline: 'Xenon に接続できませんでした。少し待ってからもう一度お試しください。', count: '誕生した Bit は {born} 体、ここで公開中は {shown} 体です。', none: 'まだ公開されている Bit はありません。', baby: 'ベビー', young: 'ヤング', adult: 'アダルト', veteran: 'ベテラン', legend: 'レジェンド' },
+    ko: { private: '비공개', next: '다음에 태어날 Bit', crowd: '최근 공개된 Bit', number: 'Bit #{n}', bornOf: '{number}, {date}에 태어났어요.', born: '{date}에 태어났어요.', stageOf: '{stage}, 5단계 중 {i}단계예요.', founder: 'Bit가 태어나기 전부터 있던 Xenon에서 태어난 창립 멤버예요.', shiny: '이로치예요. {n}마리 중 1마리꼴이에요.', classic: '클래식 그린이에요. {n}마리 중 1마리꼴이에요.', trait: '가장 희귀한 특징은 {n}마리 중 1마리만 가져요.', looking: 'Bit #{n}을(를) 찾는 중이에요.', missing: 'Bit #{n}은(는) 사이트에 없어요. 주인이 내렸을 수 있어요.', offline: 'Xenon에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.', count: '태어난 Bit {born}마리, 여기 공개된 Bit {shown}마리.', none: '아직 공개된 Bit가 없어요.', baby: '아기', young: '청소년', adult: '어른', veteran: '베테랑', legend: '전설' },
+    zh: { private: '未公开', next: '下一个孵化', crowd: '最近展示的 Bit', number: 'Bit #{n}', bornOf: '{number}，{date} 孵化。', born: '{date} 孵化。', stageOf: '{stage}，五个阶段中的第 {i} 个。', founder: '创始成员：它的 Xenon 在 Bit 出现之前就已经在了。', shiny: '闪光，{n} 个 Bit 中才有 1 个。', classic: '经典绿，{n} 个 Bit 中才有 1 个。', trait: '它最稀有的特征，{n} 个 Bit 中才有 1 个。', looking: '正在查找 Bit #{n}。', missing: 'Bit #{n} 不在网站上，可能已被主人撤下。', offline: '无法连接 Xenon，请稍后再试。', count: '已孵化 {born} 个 Bit，这里展示 {shown} 个。', none: '这里还没有展示任何 Bit。', baby: '幼崽', young: '少年', adult: '成年', veteran: '老兵', legend: '传奇' },
   };
   const lang = (document.documentElement.lang || 'en').slice(0, 2);
   const W = WORDS[lang] || WORDS.en;
@@ -42,7 +43,21 @@
   const NAME = title.textContent.trim();
   const ready = !!(X && X.bit && X.bitLook && X.bitWardrobe && X.bitPlayer && globalThis.XenonBit);
 
+  const profile = () => window.BitProfile || { show() {}, hide() {} };
+
+  // The ground and the words in the Bit's own hue, deep enough for light text on every palette
+  // (as the app's card, server/js/bit-companion/card-dna.js).
+  function colors(genes) {
+    const C = X && X.bitColor;
+    const pal = C && X.bitGenome && X.bitGenome.palette(genes.palette);
+    if (!pal) return null;
+    const [, chroma, h] = C.toOklch(pal.body);
+    const c = Math.min(chroma, 0.12);
+    return { ink: C.oklch(0.22, c * 0.45, h), text: C.oklch(0.97, c * 0.12, h), muted: C.oklch(0.8, c * 0.35, h), line: C.oklch(0.34, c * 0.5, h) };
+  }
+
   // The hub's answer of one Bit, checked here: anything off and it is not drawn.
+  // traits: the ids its Xenon said it earned, or null when it does not say (bit-profile.js).
   function clean(b) {
     if (!b || typeof b !== 'object' || !Number.isSafeInteger(b.number) || b.number < 1) return null;
     if (!b.genes || typeof b.genes !== 'object') return null;
@@ -56,6 +71,7 @@
       founder: b.founder === true,
       born: typeof b.born === 'string' ? b.born : '',
       genes: b.genes,
+      traits: Array.isArray(b.traits) ? b.traits.filter((id) => typeof id === 'string').slice(0, 12) : null,
       rare: rare && Number.isFinite(rare.oneIn) && rare.oneIn > 1 ? { gene: String(rare.gene), id: String(rare.id), oneIn: rare.oneIn } : null,
     };
   }
@@ -69,19 +85,63 @@
     } finally { clearTimeout(timer); }
   }
 
-  // The big Bit: the person's own, the egg while it is being looked for, or the classic one.
-  let big = null; // { key, api }
-  function bigBit(key, label) {
-    if (big && big.key === key) {
-      const svg = stage.querySelector('svg[role="img"]');
-      if (svg) svg.setAttribute('aria-label', label);
-      return big.api;
+  // The hub's count and the last Bits shown, asked once for the sheet and the wall.
+  let statsAsk = null;
+  function stats() {
+    if (!statsAsk) {
+      statsAsk = getJson('/bit/stats').then((out) => {
+        const body = out && out.body;
+        if (!body || body.ok !== true || !Number.isSafeInteger(body.born) || !Number.isSafeInteger(body.shown)) return null;
+        return { born: body.born, shown: body.shown, recent: (Array.isArray(body.recent) ? body.recent : []).map(clean).filter(Boolean) };
+      }, () => null);
     }
-    if (big) big.api.destroy();
+    return statsAsk;
+  }
+
+  // What stands on the sheet: the person's own Bit, the egg while it is looked for, the last Bits
+  // shown, or the classic one. `players` are what gets stopped when it changes.
+  let big = null; // { key, players }
+  function onSheet(key, build) {
+    if (big && big.key === key) return big.players;
+    if (big) for (const p of big.players) p.destroy();
     stage.replaceChildren();
-    const api = key === 'classic' ? X.bitPlayer.mount(stage, { label, mood: 'idle' }) : globalThis.XenonBit.mount(stage, { label });
-    big = { key, api };
+    stage.classList.toggle('is-crowd', key === 'crowd');
+    big = { key, players: build() };
+    return big.players;
+  }
+
+  function bigBit(key, label) {
+    const [api] = onSheet(key, () => [key === 'classic' ? X.bitPlayer.mount(stage, { label, mood: 'idle' }) : globalThis.XenonBit.mount(stage, { label })]);
+    const svg = stage.querySelector('svg[role="img"]');
+    if (svg) svg.setAttribute('aria-label', label);
     return api;
+  }
+
+  // The last Bits shown, side by side, each with its own rhythm; a tap opens its page.
+  function crowd(bits) {
+    onSheet('crowd', () => {
+      const list = document.createElement('ul');
+      list.className = 'bitp-crowd';
+      list.setAttribute('aria-label', say('crowd'));
+      stage.append(list);
+      return bits.slice(0, CROWD_MAX).map((bit) => {
+        const number = say('number', { n: num(bit.number) });
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = '#' + bit.number;
+        a.setAttribute('aria-label', bit.name ? `${bit.name}, ${number}` : number);
+        const spot = document.createElement('span');
+        spot.className = 'bitp-crowd-bit';
+        const name = document.createElement('b');
+        name.textContent = bit.name || '#' + num(bit.number);
+        a.append(spot, name);
+        li.append(a);
+        list.append(li);
+        const api = globalThis.XenonBit.mount(spot, {});
+        api.set({ ok: true, hatched: true, genes: bit.genes, worn: bit.worn });
+        return api;
+      });
+    });
   }
 
   function rareText(r) {
@@ -105,17 +165,26 @@
     el.hidden = !text;
   }
 
+  let asked = 0;
   function showClassic(message) {
+    profile().hide();
     title.textContent = NAME;
     setLine(caption, '');
     setLine(note, message || '');
-    if (ready) bigBit('classic', NAME);
+    if (!ready) return;
+    if (message) { bigBit('classic', NAME); return; }
+    const ask = ++asked;
+    stats().then((s) => {
+      if (ask !== asked) return;
+      if (s && s.recent.length >= CROWD_MIN) crowd(s.recent);
+      else bigBit('classic', NAME);
+    });
   }
 
-  let asked = 0;
   async function showOne(n) {
     const ask = ++asked;
     const number = say('number', { n: num(n) });
+    profile().hide();
     title.textContent = number;
     setLine(caption, '');
     setLine(note, say('looking', { n: num(n) }));
@@ -132,6 +201,7 @@
     setLine(caption, facts(bit, number));
     setLine(note, '');
     bigBit('bit:' + n, bit.name || number).set({ ok: true, hatched: true, genes: bit.genes, worn: bit.worn });
+    profile().show(bit, { colors: colors(bit.genes), title: bit.name || number, stageNames: STAGES.map((id) => [id, say(id)]) });
   }
 
   function route() {
@@ -140,47 +210,7 @@
     else showClassic('');
   }
 
-  // A small Bit as a picture, in the pose it strikes for a photo.
-  function still(bit) {
-    const look = X.bitLook.lookOf(bit.genes, { worn: X.bitWardrobe.outfit(bit.worn), background: TILE });
-    const clip = X.bit.clip('pose') || X.bit.clip('idle');
-    const svg = X.bit.frameSvg(clip, X.bitPlayer.stillIndex(clip), { size: 160, look, clipId: 'bitp' + bit.number });
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  }
-
-  function tile(bit) {
-    let src;
-    try { src = still(bit); } catch { return null; }
-    const li = document.createElement('li');
-    const a = document.createElement('a');
-    a.className = 'bitp-tile';
-    a.href = '#' + bit.number;
-    const img = new Image(160, 160);
-    img.alt = '';
-    img.decoding = 'async';
-    img.src = src;
-    const number = say('number', { n: num(bit.number) });
-    a.append(img, Object.assign(document.createElement('b'), { textContent: bit.name || number }),
-      Object.assign(document.createElement('span'), { textContent: bit.name ? number : say(bit.stage) }));
-    li.append(a);
-    return li;
-  }
-
-  async function showRecent() {
-    const line = $('bit-count');
-    const grid = $('bit-grid');
-    let out = null;
-    try { out = await getJson('/bit/stats'); } catch { out = null; }
-    const body = out && out.body;
-    if (!body || body.ok !== true || !Number.isSafeInteger(body.born) || !Number.isSafeInteger(body.shown)) {
-      line.textContent = say('offline');
-      return;
-    }
-    const tiles = (Array.isArray(body.recent) ? body.recent : []).slice(0, RECENT_MAX).map(clean).filter(Boolean).map(tile).filter(Boolean);
-    line.textContent = tiles.length ? say('count', { born: num(body.born), shown: num(body.shown) }) : say('none');
-    grid.replaceChildren(...tiles);
-  }
-
+  window.BitPage = Object.freeze({ ready, say, num, clean, colors, getJson, stats });
   if (!ready) {
     setLine(note, say('offline'));
     return;
@@ -193,5 +223,4 @@
     title.focus({ preventScroll: true });
   });
   route();
-  showRecent();
 })();
