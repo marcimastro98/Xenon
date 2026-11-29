@@ -201,6 +201,7 @@ function keepStoredOnSave(prev, incoming, isRemote) {
     // so a stale mirror cannot un-dismiss it.
     if (prev.supportAskSeen === true) incoming.supportAskSeen = true;
     if (prev.shareNudgeSeen === true) incoming.shareNudgeSeen = true;
+    if (prev.deskOfferSeen === true) incoming.deskOfferSeen = true;
     // Browser-owned too, and just as one-way: the first day stamped stays,
     // and the appeal year only moves forward.
     if (prev.supportAskSeenDay) incoming.supportAskSeenDay = prev.supportAskSeenDay;

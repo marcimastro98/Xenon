@@ -27,7 +27,8 @@ const { ID_RE, cleanTime, cleanMessage, restoreMessage } = require('./bit-messag
 // Highest first, when several wait for the same day. A vote never takes the day
 // from anything else; the egg waiting to hatch goes before any ask.
 // The day-3 question first: it is due for a few days only, once in an install's life.
-const PRIORITY = { checkin: 8, hub: 7, drop: 6, sparks: 5, updates: 4, bit: 3, support: 2, share: 1, rate: 0 };
+// Desktop widgets offered to a dashboard-only install (js/first-run/desk-offer.js) go before the asks.
+const PRIORITY = { checkin: 9, hub: 8, drop: 7, sparks: 6, updates: 5, bit: 4, desk: 3, support: 2, share: 1, rate: 0 };
 
 const DAY = 24 * 3600 * 1000;
 const HOLD_MS = 2 * DAY;   // how long a card shown and not read keeps the next one waiting

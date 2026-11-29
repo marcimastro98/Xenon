@@ -14,7 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPlaywright } from '../toast-gallery/shoot.mjs';
-import { newsFlows } from './news-flows.mjs';
+import { deskFlows } from './desk-flows.mjs'; import { newsFlows } from './news-flows.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..', 'server');
@@ -509,7 +509,7 @@ async function run() {
   try {
     const news = newsFlows({ newWorld, bootPage, look, card, stage, check, judge, paint, ALERTS, OUT });
     if (!only || only === 'flows') {
-      await runList(browser, base, [SIZES[0], SIZES[3]], { ...FLOWS, ...news.flows });
+      await runList(browser, base, [SIZES[0], SIZES[3]], { ...FLOWS, ...news.flows, ...deskFlows({ newWorld, bootPage, look, card, check, judge }) });
       await runList(browser, base, [SIZES[4]], { ...SCREEN_FLOWS, ...news.screenFlows });
     }
     if (!only || only === 'sizes') await runSizes(browser, base);

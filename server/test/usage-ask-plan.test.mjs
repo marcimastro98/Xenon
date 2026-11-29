@@ -14,17 +14,17 @@ const SIDE = screen('B', 'LG');
 const EDGE = screen('C', 'XENEON EDGE', { width: 2560, height: 720, edge: true });
 const SOLE_EDGE = { ...EDGE, primary: true };
 
-test('the advice: widgets on one screen, both with a second, the dashboard on a sole Edge', () => {
+test('the advice: widgets on one screen, the dashboard alone where it has a screen of its own', () => {
   assert.equal(plan.advice([]), 'widgets');
   assert.equal(plan.advice([MAIN]), 'widgets');
-  assert.equal(plan.advice([MAIN, SIDE]), 'both');
-  assert.equal(plan.advice([MAIN, EDGE]), 'both');
+  assert.equal(plan.advice([MAIN, SIDE]), 'dashboard', 'nothing new over the desktop on day one');
+  assert.equal(plan.advice([MAIN, EDGE]), 'dashboard');
   assert.equal(plan.advice([SOLE_EDGE]), 'dashboard');
 });
 
 test('the rows put the advice first; the phone takes the third row on one screen', () => {
   assert.deepEqual(plan.cards([MAIN]), ['widgets', 'dashboard', 'phone']);
-  assert.deepEqual(plan.cards([MAIN, SIDE]), ['both', 'widgets', 'dashboard']);
+  assert.deepEqual(plan.cards([MAIN, SIDE]), ['dashboard', 'both', 'widgets']);
   assert.deepEqual(plan.cards([SOLE_EDGE]), ['dashboard', 'widgets', 'phone']);
 });
 
@@ -81,6 +81,21 @@ test('the starters: none for the dashboard, the exact action, a monitor only whe
   assert.deepEqual(here[0], { type: 'layerPlace', widget: 'weather', surface: 'desktop', position: 'top-right', size: 'medium' });
   const moved = plan.starters(plan.answer({ mode: 'both', list, dash: 'A' }), list);
   assert.ok(moved.every((a) => a.monitor === 'B'));
+});
+
+test('beside the dashboard the desktop gets at most two widgets, none the dashboard already shows', () => {
+  const list = [MAIN, SIDE];
+  const layout = { widgets: { media: { visible: true }, discord: { visible: true }, agenda: { visible: false } }, groups: { g: { members: ['system', 'media'] } } };
+  const onPage = plan.shownOn(layout);
+  assert.deepEqual(onPage.sort(), ['discord', 'media', 'system']);
+  const both = plan.starters(plan.answer({ mode: 'both', list, dash: 'B' }), list, null, onPage);
+  assert.deepEqual(both.map((a) => a.widget), ['weather']);
+  const preset = { desk: ['tasks', 'calendar', 'weather'], hud: true };
+  assert.deepEqual(plan.starters(plan.answer({ mode: 'both', list, dash: 'B' }), list, preset, []).map((a) => a.widget), ['tasks', 'calendar', 'perf'], 'two, then the frame counter over a game');
+  assert.deepEqual(plan.starters(plan.answer({ mode: 'both', list, dash: 'B' }), list, { ...preset, tiles: ['calendar', 'tasks'] }, ['weather']).map((a) => a.widget), ['weather', 'perf'], 'not what the preset page shows; the page it replaces does not count');
+  const only = plan.starters(plan.answer({ mode: 'widgets', list, dash: 'B' }), list, null, onPage);
+  assert.deepEqual(only.map((a) => a.widget), ['weather', 'media', 'system'], 'widgets only: no dashboard to repeat');
+  assert.deepEqual(plan.shownOn(null), []);
 });
 
 test('a monitor is called by its model; twins by size, then by number; no name, by size', () => {

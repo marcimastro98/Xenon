@@ -50,7 +50,9 @@
   }
 
   function widgets() {
-    return el('span', 'ua-layer ua-widgets', ...widgetPics(STARTERS));
+    const layer = el('span', 'ua-layer ua-widgets', ...widgetPics(STARTERS));
+    layer.dataset.names = STARTERS.join();
+    return layer;
   }
 
   // The dashboard as a starter layout arranges it, at this shape of screen.
@@ -103,8 +105,12 @@
 
     // Classes and attributes only: the nodes stay, so the change fades. `chosen`: the screen
     // that holds what a tap places now (the dashboard, or the widgets).
-    function paint({ shows, chosen, phoneOn, movable }) {
+    // `desk`: the widgets the answer brings, when they differ from the three.
+    function paint({ shows, chosen, phoneOn, movable, desk = STARTERS }) {
+      const names = desk.join();
       screens.forEach((b, i) => {
+        const layer = b.querySelector('.ua-widgets');
+        if (layer && layer.dataset.names !== names) { layer.replaceChildren(...widgetPics(desk)); layer.dataset.names = names; }
         const here = !!b.dataset.id && b.dataset.id === chosen && (shows[i] === 'dash' || shows[i] === 'widgets');
         b.dataset.show = shows[i] || 'plain';
         b.disabled = !movable || !b.dataset.id;
@@ -122,7 +128,9 @@
         const face = b.querySelector('.ua-face');
         const src = `${PICTURES}${dashName(id, face.dataset.shape)}.webp`;
         face.querySelectorAll('.ua-dash').forEach((img) => { if (!img.src.endsWith(src)) img.src = src; });
-        face.querySelector('.ua-widgets').replaceChildren(...widgetPics(desk));
+        const layer = face.querySelector('.ua-widgets');
+        layer.replaceChildren(...widgetPics(desk));
+        layer.dataset.names = desk.join();
       });
     }
 

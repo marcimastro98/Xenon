@@ -224,6 +224,9 @@
   }
   loadDesk();
 
+  // Desktop widgets offered once to a dashboard-only install (first-run/desk-offer.js): only the app draws them.
+  if (window.__XENON_NATIVE__ === true && !(typeof isLayerPage === 'function' && isLayerPage())) load(['js/first-run/desk-offer.js']);
+
   // The signs it holds up (signals.js, signs.js on the shared table bit-signs.js) from the start, with their styles and the pocket's,
   // its extras (perks.js), its room's rows for the other screens (room-desk.js) and the bar pictures (bar-pick.js); the pocket itself (pocket.js) the first time it is asked for.
   let pocketReady = null;

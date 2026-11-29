@@ -43,6 +43,8 @@ const HUB_DEFAULTS_INSTALL = Object.freeze({
   // The one-time "show off your setup" invitation (js/store-supporters/share-nudge.js). Same
   // rules as the ask above, same reason it is here and not in localStorage.
   shareNudgeSeen: false,
+  // Desktop widgets offered once to a dashboard-only install (js/first-run/desk-offer.js).
+  deskOfferSeen: false,
 });
 
 module.exports = { HUB_DEFAULTS_INSTALL };

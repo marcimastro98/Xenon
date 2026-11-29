@@ -64,7 +64,8 @@
   // ── The card ───────────────────────────────────────────────────
   // h: { tr, bit(parent, cls, clip), read(), run(), answer(option), done(),
   //      off: { label, run }, extra(body, foot, close) -> main button, openStage(),
-  //      card: { open, eyebrow(), offer(msg), count(), stays } } (news: js/store-catalog/catalog-drop.js)
+  //      card: { open, eyebrow(), offer(msg), count(), stays, quiet } } (news: js/store-catalog/catalog-drop.js;
+  //      quiet: the key of the closing button's word beside an offer, js/first-run/desk-offer.js)
   function card(msg, h) {
     const look = h.card || {};
     const root = el('div', 'bm-card');
@@ -141,7 +142,7 @@
       const main = h.extra ? h.extra(body, foot, close) : null;
       // Opened by itself: "not now" leaves it unread on Bit's face, and the cross reads it.
       const quiet = look.open ? drawFace : close;
-      foot.append(button('bm-quiet', h.tr(look.open ? 'bm_not_now' : 'rn_ok'), quiet));
+      foot.append(button('bm-quiet', h.tr(look.open ? 'bm_not_now' : look.quiet || 'rn_ok'), quiet));
       if (msg.action) foot.append(button('bm-go', h.openStage ? h.tr('rn_see') : msg.action.label, () => { if (h.openStage) { h.openStage(); return; } remove(); h.run(); }));
       if (main) foot.append(main);
       root.append(foot);

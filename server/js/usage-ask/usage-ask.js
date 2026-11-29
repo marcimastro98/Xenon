@@ -159,7 +159,7 @@
 
   // One at a time: each looks at the places the last one took.
   async function placeStarters(answer, preset) {
-    for (const action of plan().starters(answer, list, preset)) {
+    for (const action of plan().starters(answer, list, preset, plan().shownNow())) {
       try {
         const res = await fetch(SERVER + '/actions/run', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(action),

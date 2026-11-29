@@ -112,6 +112,7 @@ function normalizeSettings(source) {
     supportAskSeenDay: /^\d{4}-\d{2}-\d{2}$/.test(String(value.supportAskSeenDay || '')) ? String(value.supportAskSeenDay) : '',
     supportAppealYear: Math.min(9999, Math.max(0, Math.floor(Number(value.supportAppealYear) || 0))),
     shareNudgeSeen: value.shareNudgeSeen === true,
+    deskOfferSeen: value.deskOfferSeen === true,
     discordFavChannels: normalizeSnowflakeList(value.discordFavChannels),
     discordCollapsedGuilds: normalizeSnowflakeList(value.discordCollapsedGuilds),
     discordFavOnly: value.discordFavOnly === true,

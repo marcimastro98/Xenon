@@ -220,6 +220,7 @@
           chosen: desking ? deskOf(list, mode) : at.dash,
           phoneOn: mode === plan().PHONE,
           movable,
+          desk: plan().deskPick({ usage: mode }, null, plan().shownNow()),
         });
       },
     });

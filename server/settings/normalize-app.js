@@ -50,6 +50,7 @@ function normalizeHubApp(source) {
     supportAskSeenDay: DAY_RE.test(String(source.supportAskSeenDay || '')) ? String(source.supportAskSeenDay) : '',
     supportAppealYear: clampNumber(Math.floor(Number(source.supportAppealYear) || 0), 0, 9999, 0),
     shareNudgeSeen: source.shareNudgeSeen === true,
+    deskOfferSeen: source.deskOfferSeen === true,
     // Snowflakes only, deduped and capped. This list is echoed straight back to
     // every surface and used as a DOM key, so anything that is not a Discord id
     // has no business surviving a round trip through the store.

@@ -215,8 +215,8 @@ test('the recommended row comes first, starts selected and says so', () => {
   const cases = [
     [[], ['widgets', 'dashboard', 'phone']],
     [[MAIN], ['widgets', 'dashboard', 'phone']],
-    [[MAIN, SIDE], ['both', 'widgets', 'dashboard']],
-    [[MAIN, SIDE, EDGE], ['both', 'widgets', 'dashboard']],
+    [[MAIN, SIDE], ['dashboard', 'both', 'widgets']],
+    [[MAIN, SIDE, EDGE], ['dashboard', 'both', 'widgets']],
     [[{ ...EDGE, primary: true }], ['dashboard', 'widgets', 'phone']],
   ];
   for (const [displays, order] of cases) {
@@ -329,8 +329,8 @@ test('the shell pushes its screens late: the advice follows until the person spe
   assert.equal(onRow(d).dataset.mode, 'widgets');
   d.state.displays = [MAIN, SIDE];
   d.U.onDisplays();
-  assert.deepEqual(modes(d), ['both', 'widgets', 'dashboard']);
-  assert.equal(onRow(d).dataset.mode, 'both');
+  assert.deepEqual(modes(d), ['dashboard', 'both', 'widgets']);
+  assert.equal(onRow(d).dataset.mode, 'dashboard');
   assert.equal(d.document.activeElement, onRow(d));
 });
 
@@ -360,7 +360,7 @@ test('a row that leaves with its screens falls back to the advice', () => {
   pick(d, 'phone');
   d.state.displays = [MAIN, SIDE];
   d.U.onDisplays();
-  assert.equal(onRow(d).dataset.mode, 'both');
+  assert.equal(onRow(d).dataset.mode, 'dashboard');
 });
 
 test('widgets: three starters, then the answer', async () => {
@@ -421,12 +421,13 @@ test('dashboard: nothing placed, no menu, the side rails show themselves and go'
   assert.deepEqual(d.rails, [true, false]);
 });
 
-test('both: starters and rails; the widgets follow when the dashboard takes the main screen', async () => {
+test('both: two starters and rails; the widgets follow when the dashboard takes the main screen', async () => {
   const d = load({ displays: [MAIN, SIDE] });
   d.U.maybeStart();
+  pick(d, 'both');
   monitor(d, 'A').click();
   await go(d);
-  assert.deepEqual(d.log, ['place:weather', 'place:media', 'place:system', 'usage:both']);
+  assert.deepEqual(d.log, ['place:weather', 'place:media', 'usage:both']);
   assert.equal(d.placed[0].monitor, 'B');
   assert.deepEqual(d.chosen, [['A', true]]);
   assert.deepEqual(d.rails, [true]);
@@ -435,6 +436,7 @@ test('both: starters and rails; the widgets follow when the dashboard takes the 
 test('the dashboard on the main screen is the one case without a monitor on the widgets', async () => {
   const d = load({ displays: [MAIN, SIDE] });
   d.U.maybeStart();
+  pick(d, 'both');
   await go(d);
   assert.equal('monitor' in d.placed[0], false);
 });
@@ -503,7 +505,7 @@ test('Enter confirms the chosen row; a held Enter, a monitor and the phone key d
   assert.equal(d.U.isOpen(), true, 'the phone key has its own click');
   d.key('Enter');
   await settle(60);
-  assert.deepEqual(d.log.filter((l) => l.startsWith('usage:')), ['usage:both']);
+  assert.deepEqual(d.log.filter((l) => l.startsWith('usage:')), ['usage:dashboard'], 'the advice, chosen by Enter');
   assert.equal(d.U.isOpen(), false);
 });
 
@@ -770,13 +772,14 @@ test('both, Gaming: its page replaces the first one, its widgets go on the deskt
   const seeded = [];
   d.ctx.StarterPage = { seedDeck: async (id, pageId) => { seeded.push(id + ':' + pageId); return true; } };
   d.U.maybeStart();
+  pick(d, 'both');
   await go(d);
   presetRows(d).find((c) => c.dataset.preset === 'gaming').click();
   await go(d);
-  assert.deepEqual(d.log, ['layout', 'redraw', 'place:system', 'place:media', 'place:perf', 'usage:both']);
+  assert.deepEqual(d.log, ['layout', 'redraw', 'place:system', 'place:perf', 'usage:both'], 'the player is on the page already');
   assert.deepEqual(shown(d.layouts[0]), ['chat', 'deck', 'media', 'perf']);
   assert.deepEqual(seeded, [`gaming:${d.layouts[0].pages[0].id}`], 'the Deck under the frame rate gets its game keys');
-  assert.deepEqual({ ...d.placed[2] }, { type: 'layerPlace', widget: 'perf', surface: 'overlay', position: 'top-left', size: 'hud', show: 'gaming' });
+  assert.deepEqual({ ...d.placed[1] }, { type: 'layerPlace', widget: 'perf', surface: 'overlay', position: 'top-left', size: 'hud', show: 'gaming' });
   assert.deepEqual(d.marks, ['start.mode.both', 'start.preset.gaming']);
   assert.equal(d.U.isOpen(), false);
 });
@@ -855,6 +858,7 @@ const EGG = { ok: true, hatched: false, prefs: { place: 'corner', setup: false }
 test('an egg is left for its own room: the dialog never hatches it nor marks its setup', async () => {
   const d = load({ presets: true, bit: EGG, key: true, displays: [MAIN, SIDE] });
   d.U.maybeStart();
+  pick(d, 'both');
   await go(d);
   await go(d);
   assert.ok(d.document.querySelector('.uak'), 'straight from the layouts to the key');
@@ -866,6 +870,7 @@ test('an egg is left for its own room: the dialog never hatches it nor marks its
 test('the whole first run: where, what for, the key, and only then anything moves', async () => {
   const d = load({ presets: true, bit: EGG, key: true, displays: [MAIN, SIDE] });
   d.U.maybeStart();
+  pick(d, 'both');
   await go(d);
   assert.equal(presetRows(d).length, 5);
   await go(d);
@@ -874,7 +879,7 @@ test('the whole first run: where, what for, the key, and only then anything move
   d.ctx.UsageAskKey.onMenu({ open: true });
   d.timers.find((t) => t.ms === 1800).fn();
   await settle(60);
-  assert.deepEqual(d.log, ['place:weather', 'place:media', 'place:system', 'usage:both']);
+  assert.deepEqual(d.log, ['place:weather', 'usage:both'], 'none the Essentials page shows');
   assert.deepEqual(d.marks, ['start.mode.both', 'start.preset.essentials']);
 });
 
@@ -896,6 +901,7 @@ test('widgets only: a tap puts the widgets on that screen, and the first ones la
 test('both: the switch says what a tap places; the two swap when one lands on the other', async () => {
   const d = load({ displays: [MAIN, SIDE, EDGE] });
   d.U.maybeStart();
+  pick(d, 'both');
   const choice = d.document.querySelector('.ua-place');
   assert.ok(choice.classList.contains('is-on'));
   const opt = (what) => choice.querySelectorAll('button').find((b) => b.dataset.what === what);

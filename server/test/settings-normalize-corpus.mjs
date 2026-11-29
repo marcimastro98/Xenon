@@ -77,7 +77,7 @@ export function realistic(defaults) {
     swipeNavigation: false, nativeZoom: 1.25, hideOnRdp: true, versionPing: true, hubMessages: false, autoUpdate: false, catalogStats: true,
     usageStats: true, batteryAskDevices: false, whatsNewSeen: ' 5.1.0 ', releaseNotesSeen: '5.0.0', updateFailSeen: '5.0.1', discordInviteSeen: true,
     firstRunDay: '2026-01-05', lastUsageDay: '2026-01-06', usageDays: 12.7, supportAskSeen: true, supportAskSeenDay: '2026-02-01',
-    supportAppealYear: 2026, shareNudgeSeen: true, discordFavChannels: ['123456789012345678', '223456789012345678'], browserAdblock: true,
+    supportAppealYear: 2026, shareNudgeSeen: true, deskOfferSeen: true, discordFavChannels: ['123456789012345678', '223456789012345678'], browserAdblock: true,
     dashboardLayoutVersion: defaults.dashboardLayoutVersion, dashboardLayout: { ...defaults.dashboardLayout, topbarHidden: !defaults.dashboardLayout.topbarHidden },
     geminiApiKey: '  rig-key-gemini  ', obsHost: ' 192.0.2.10 ', obsPort: '4466', obsPassword: 'rig-obs', obsAutoLaunch: false,
     streamerbotHost: '192.0.2.11', streamerbotPort: 99999, streamerbotPassword: 'rig-sb',

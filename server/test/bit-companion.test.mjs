@@ -1038,6 +1038,7 @@ test('on the desktop: chosen in its room only where the shell draws it, said wha
   assert.ok(!btn('mybit_desk_all').classList.contains('is-perk-allScreens'), 'chosen before: no heart on what it has');
 });
 
+const OFFER = 'js/first-run/desk-offer.js';
 test('Bit on the desktop is loaded only in the shell that can draw it, never in a browser', () => {
   for (const [native, caps, want] of [[false, {}, 0], [true, {}, 0], [true, { bitDesk: true }, 2]]) {
     const { document } = makeDom();
@@ -1047,8 +1048,9 @@ test('Bit on the desktop is loaded only in the shell that can draw it, never in 
     vm.createContext(ctx);
     vm.runInContext(src('js/bit-companion/companion.js'), ctx);
     assert.deepEqual(document.head.children.filter((n) => n.tag === 'script' && ALWAYS.includes(n.src)).map((n) => n.src), ALWAYS, 'its signs, everywhere');
-    const tags = loaded(document.head);
+    const tags = loaded(document.head).filter((t) => t !== OFFER);
     assert.deepEqual(tags, want ? ['shared/src/bit-cells.js', 'shared/src/bit-cells-warp.js', 'js/bit-companion/desk-frames.js', 'js/bit-companion/desk-screens.js', 'js/bit-companion/desk-spot.js', 'js/bit-companion/desk-try.js', 'js/bit-companion/desk-stroll.js', 'js/bit-companion/desk.js'] : []);
+    assert.equal(loaded(document.head).includes(OFFER), native, 'the desktop widgets offer: in the app only (first-run/desk-offer.js)');
   }
 });
 

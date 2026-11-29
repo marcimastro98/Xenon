@@ -60,7 +60,7 @@
     return window.UsageAskPreset.run(overlay.querySelector('.ua-right'), {
       ...kit, facts: known, widgetsOnly: answer.usage === 'widgets',
       picked: chosen,
-      onPick: (picked) => { chosen = picked.id; picture.preset(picked.id, picked.desk); },
+      onPick: (picked) => { chosen = picked.id; picture.preset(picked.id, window.UsageAskPlan.deskPick(answer, picked, window.UsageAskPlan.shownNow())); },
     });
   }
 

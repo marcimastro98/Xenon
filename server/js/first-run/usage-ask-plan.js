@@ -22,6 +22,9 @@
   // The frame counter of a starter layout: over the game, in a corner, only while one runs.
   const HUD = Object.freeze({ type: 'layerPlace', widget: 'perf', surface: 'overlay', position: 'top-left', size: 'hud', show: 'gaming' });
 
+  // With the dashboard beside them, the desktop gets at most two, and none it already shows.
+  const BESIDE_DASH_MAX = 2;
+
   const several = (list) => list.length >= 2;
   const mainOf = (list) => list.find((d) => d.primary) || list[0] || null;
   const showsDashboard = (mode) => mode === 'both' || mode === 'dashboard';
@@ -107,12 +110,40 @@
   // The first widgets, as the actions the server runs. No monitor means the main screen.
   // `preset`: the starter layout picked (packages/core/src/starter-presets.js resolve), whose
   // widgets take the place of the three above; what it puts over a game keeps its own place.
-  function starters(plan, list, preset) {
+  // `onPage`: the widgets the dashboard already shows (shownOn), or the preset's own page: beside it on this PC, the
+  // desktop never repeats one (the same player on both screens, 29 Nov 2026).
+  function starters(plan, list, preset, onPage = []) {
     if (plan.usage === 'dashboard') return [];
     const main = mainOf(list);
     const there = main && plan.desk && plan.desk !== main.id ? { monitor: plan.desk } : {};
-    const onDesk = (preset ? preset.desk : STARTERS).map((widget) => ({ type: 'layerPlace', widget, ...SPOT, ...there }));
+    const onDesk = deskPick(plan, preset, onPage).map((widget) => ({ type: 'layerPlace', widget, ...SPOT, ...there }));
     return preset?.hud ? [...onDesk, HUD] : onDesk;
+  }
+
+  /** The desktop widgets an answer brings, by id (the picture shows the same ones). */
+  function deskPick(plan, preset, onPage = []) {
+    const wanted = preset ? preset.desk : STARTERS;
+    if (plan.usage !== 'both' || plan.phone) return wanted.slice();
+    // A starter layout replaces the page: what it shows counts, not the page it replaces.
+    const shown = preset?.tiles ?? onPage;
+    return wanted.filter((w) => !shown.includes(w)).slice(0, BESIDE_DASH_MAX);
+  }
+
+  // The one read of the page's state here: what the dashboard of this install shows now.
+  function shownNow() {
+    // eslint-disable-next-line no-undef -- the settings' own global, absent under node
+    return shownOn(typeof hubSettings === 'object' && hubSettings ? hubSettings.dashboardLayout : null);
+  }
+
+  /** The widgets a dashboard layout shows: visible tiles and every member of a tabbed one. */
+  function shownOn(layout) {
+    const tiles = layout && typeof layout === 'object' ? layout.widgets : null;
+    if (!tiles || typeof tiles !== 'object') return [];
+    const out = Object.keys(tiles).filter((id) => tiles[id] && tiles[id].visible === true);
+    for (const g of Object.values(layout.groups || {})) {
+      for (const id of Array.isArray(g?.members) ? g.members : []) if (typeof id === 'string' && !out.includes(id)) out.push(id);
+    }
+    return out;
   }
 
   function nameOf(display, list) {
@@ -120,5 +151,5 @@
     return name || size;
   }
 
-  return Object.freeze({ PHONE, BROWSER, several, advice, cards, dashScreen, deskScreen, choosable, tap, scene, answer, starters, nameOf });
+  return Object.freeze({ PHONE, BROWSER, several, advice, cards, dashScreen, deskScreen, choosable, tap, scene, answer, starters, deskPick, shownOn, shownNow, nameOf });
 });

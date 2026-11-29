@@ -43,6 +43,7 @@ export function seedSettings(folder) {
     usageDays: 12,
     supportAskSeen: true,
     shareNudgeSeen: true,
+    deskOfferSeen: true,
     supportAskSeenDay: '2026-02-01',
     supportAppealYear: 2026,
     releaseNotesSeen: '5.0.0',
