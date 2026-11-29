@@ -21,7 +21,6 @@ const { readFacts } = require('./facts.js');
 const { createBitActions } = require('./actions.js');
 const { spriteFor } = require('./sprite.js');
 const Model = require('./model.js');
-const Traits = require('./traits.js');
 const { broadcastSSE } = require('../http/sse-clients.js');
 
 const TICK_MS = 60 * 1000;
@@ -83,10 +82,9 @@ async function tick() {
   if (!model?.bit) return;
   const now = new Date();
   const facts = readFacts(now.getTime());
-  const earned = Traits.earnedIds(model.traits).join();
   await store.remember((m) => Model.learn(m, facts, now));
-  // A trait earned shows on its page too, while it is shown there.
-  if (store.peek()?.shown && Traits.earnedIds(store.peek().traits).join() !== earned) publish.refresh().then(heardOff, () => {});
+  // Its traits show on its page too, while it is shown there: once after start, then each new one.
+  publish.refreshTraits().then(heardOff, () => {});
   numberSync.sync().then((changed) => changed && broadcastSSE('bit', Model.view(store.peek(), new Date())), () => {});
   if (facts.open || facts.active) {
     // A new day can be a new stage: every surface hears it.
