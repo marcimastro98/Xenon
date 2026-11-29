@@ -90,7 +90,7 @@ function render(versions) {
   const ld = {
     '@context': 'https://schema.org', '@type': 'WebPage', name: 'Xenon releases', url: SITE + '/releases.html',
     description: desc, dateModified: latest.date,
-    about: { '@type': 'SoftwareApplication', name: 'Xenon', softwareVersion: latest.version, operatingSystem: 'Windows, macOS (beta), Linux (beta)', applicationCategory: 'UtilitiesApplication' },
+    about: { '@type': 'SoftwareApplication', name: 'Xenon', softwareVersion: latest.version, operatingSystem: 'Windows, macOS, Linux', applicationCategory: 'UtilitiesApplication' },
   };
   return `<!DOCTYPE html>
 <html lang="en">

@@ -2,7 +2,7 @@
 // processes that are its own. When it may run is park-lib's refuse, tested in dev-install-park.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync } from './native-source.mjs';
 import { macPlaces, macParkDir, macOwnProcesses, parsePs, AGENT_LABEL } from '../../tools/dev-install/park-mac-lib.mjs';
 import { refuse, parkDir } from '../../tools/dev-install/park-lib.mjs';
 

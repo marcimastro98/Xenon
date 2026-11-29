@@ -61,7 +61,7 @@ function stampJsonLd(html, rel, add) {
   const node = {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Xenon',
     applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Windows 10, Windows 11, macOS 11 or later (beta), Linux (beta)',
+    operatingSystem: 'Windows 10, Windows 11, macOS 11 or later, Linux',
     softwareVersion: rel.version, releaseNotes: rel.notes,
     downloadUrl: 'https://github.com/' + REPO + '/releases/latest/download/Xenon-Setup-x64.exe',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
