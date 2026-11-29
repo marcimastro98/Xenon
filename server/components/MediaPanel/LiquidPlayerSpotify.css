@@ -201,6 +201,16 @@
   /* With the waveform on, the cover leaves it its strip at the bottom. */
   :root[data-style="liquid"] .media-panel:not(.lyrics-open):has(> .media-viz) .media-art { width: min(100cqh - 60px, 100cqw - 300px, 560px); }
   :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-content { align-self: stretch; grid-template-rows: auto 1fr; }
+  /* Narrower than the tile is tall plus the words (an Edge's third): the cover stops at the
+     width, so its well takes the whole height and the picture sits whole in it, on the
+     album's tint, instead of a blank band under the pair. */
+  :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-pane-play:not([hidden]) { grid-template-rows: minmax(0, 1fr); align-content: stretch; }
+  :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-art { aspect-ratio: auto; align-self: stretch; }
+  :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-art.has-image {
+    background-color: color-mix(in srgb, var(--accent) 22%, var(--lg-key));
+    background-size: contain;
+    background-position: center;
+  }
   :root[data-style="liquid"] .media-panel:not(.lyrics-open) :is(.media-textblock, .media-actions > .media-lyrics-btn) { align-self: start; }
   /* Spotify's row and the volume arrive with the song: above the transport, so the
      keys stay on the cover's bottom edge whether something plays or not (#154). */

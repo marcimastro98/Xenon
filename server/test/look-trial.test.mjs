@@ -228,11 +228,12 @@ test('the melt runs the change inside one slow transition and cleans up after it
   assert.equal(m.root.size, 0);
 });
 
-test('where nothing should move, the change simply happens', async () => {
+test('where nothing should move, the change simply happens, still marked as a melt while it runs', async () => {
   for (const options of [{ transition: false }, { body: ['low-power-gpu'] }, { body: ['perf-mode'] }, { reduced: true }]) {
     const m = meltIn(options);
-    await m.melt(() => m.log.push('change'));
-    assert.deepEqual(m.log, ['change'], JSON.stringify(options));
+    // Bit's stage opens inside it with its ground drawn at once (birth.js), not fading in over the dashboard.
+    await m.melt(() => m.log.push('change:' + [...m.root].join()));
+    assert.deepEqual(m.log, ['change:xenon-melting'], JSON.stringify(options));
     assert.equal(m.root.size, 0);
   }
 });

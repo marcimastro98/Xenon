@@ -77,10 +77,11 @@ export async function meet(page, shot, { bar = 'full', desk = 'yes', hubDown = f
   did.lines.push(await said(page));
   await shot('4d-bar');
   await page.click(`.bbirth [data-value="${bar}"]`);
-  if ((await nextOf(page, '.bbirth-talk .bitc-acts .bitc-seg-btn')) === 'gone') return did;
+  // The two answers are drawings (birth-talk.js deskPicture): only in the dashboard, then also outside.
+  if ((await nextOf(page, '.bbirth-desk .bbirth-desk-card')) === 'gone') return did;
   did.lines.push(await said(page));
   await shot('4e-desk');
-  const [no, yes] = await page.locator('.bbirth-talk .bitc-acts .bitc-seg-btn').all();
+  const [no, yes] = await page.locator('.bbirth-desk .bbirth-desk-card').all();
   await (desk === 'yes' ? yes : no).click();
   if (desk === 'yes') {
     await page.waitForSelector('.bbirth-rows', { timeout: STEP_MS });
