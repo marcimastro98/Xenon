@@ -2,6 +2,7 @@ use super::*;
 use std::path::{Path, PathBuf};
 
 mod carried;
+mod helper;
 
 
 /// A fresh folder under the system temp dir, removed when dropped.

@@ -9,6 +9,7 @@
 // Run on the OS it targets (koffi is native). See docs in .claude/docs/strumenti.md.
 //
 //   node tools/engine-bundle/cli.mjs [--ref v5.1.0] [--arch x64|arm64|universal] [--out dir]
+//                                    [--helper xenon-helper.exe]   (a signed helper to carry, carry-helper.mjs)
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -19,6 +20,7 @@ import {
   manifestFiles, dropMuslBinaries, removeSymlinks, verifyDependencies, writeBundleInfo,
 } from './engine-files.mjs';
 import { writeTauriOverlay } from './tauri-overlay.mjs';
+import { carryHelper } from './carry-helper.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..', '..');
@@ -30,13 +32,14 @@ export function parseArgs(argv, platform = process.platform, arch = process.arch
     arch: platform === 'darwin' ? 'universal' : arch,
     out: join(repoRoot, 'apps', 'native', 'src-tauri', 'engine'),
     cache: join(tmpdir(), 'xenon-engine-bundle-cache'),
+    helper: '',
   };
   for (let i = 0; i < argv.length; i++) {
     const key = argv[i].replace(/^--/, '');
     if (!(key in opts) || key === 'platform') throw new Error(`unknown option ${argv[i]}`);
     const value = argv[++i];
     if (!value) throw new Error(`${argv[i - 1]} needs a value`);
-    opts[key] = key === 'out' || key === 'cache' ? resolve(value) : value;
+    opts[key] = ['out', 'cache', 'helper'].includes(key) ? resolve(value) : value;
   }
   if (!['x64', 'arm64', 'universal'].includes(opts.arch)) throw new Error(`unsupported arch ${opts.arch}`);
   return opts;
@@ -67,6 +70,7 @@ async function main() {
   writeBundleInfo(join(opts.out, 'bundle.json'), {
     version, node, platform: opts.platform, arch: opts.arch, files: manifestFiles(files),
   });
+  if (opts.helper) console.log(`[engine-bundle] helper carried: ${carryHelper({ exe: opts.helper, engineDir: opts.out, platform: opts.platform })}`);
   const overlay = writeTauriOverlay(opts.out, opts.platform);
   console.log(`[engine-bundle] build overlay: ${overlay}`);
   console.log(`[engine-bundle] engine ${version}, node ${node}, ${files.length} files, ${links} workspace link(s) dropped`);

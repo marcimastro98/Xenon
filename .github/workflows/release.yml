@@ -424,6 +424,18 @@ jobs:
           path: win-tools/capture/xenon-capture.exe
           overwrite: true
 
+      # The setup carries the signed helper too, so a new install has it before
+      # its first start: shortcuts, sound meters and the disk index work at once.
+      # Only the copy signed above travels (an unsigned build carries none and
+      # the engine downloads it at its first start, as before). The shell places
+      # it only where no helper is (engine_install/copy.rs is_helper).
+      - name: Put the signed helper in the engine
+        if: env.XENON_SIGN_THUMBPRINT != ''
+        shell: pwsh
+        run: |
+          node tools/engine-bundle/carry-helper.mjs win-tools/helper/xenon-helper.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       # Tauri signs only the binaries it builds, never resources. node.exe is
       # already signed by the OpenJS Foundation; the native modules npm brings
       # (koffi) are not, and an unsigned DLL in a fresh install folder is the
