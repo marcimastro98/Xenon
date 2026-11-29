@@ -26,7 +26,7 @@ const boardApps = createBoardApps({
     native.yieldTo(apps);
   },
   onGone: (apps) => {
-    if (bridge.poweredDown) return;
+    if (bridge.poweredDown) { native.retake(); return; }   // going off: nothing is sent, the board is set up again at the wake
     console.log(`lights: ${apps.join(', ')} closed, the motherboard lights are Xenon's again`);
     native.retake().then(() => { bridge.lastWrite.clear(); apply(); });
   },

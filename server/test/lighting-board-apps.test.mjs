@@ -175,7 +175,7 @@ test('native.retake takes every board back, but never while the PC is going off'
 
 test('the lights watch only while Xenon holds a board, retake and repaint, and stop on quit', () => {
   const src = readFileSync(new URL('../lights/configure.js', import.meta.url), 'utf8');
-  assert.match(src, /onGone: \(apps\) => \{\n\s+if \(bridge\.poweredDown\) return;[\s\S]*?native\.retake\(\)\.then\(\(\) => \{ bridge\.lastWrite\.clear\(\); apply\(\); \}\);/);
+  assert.match(src, /onGone: \(apps\) => \{\n\s+if \(bridge\.poweredDown\) \{ native\.retake\(\); return; \}[\s\S]*?native\.retake\(\)\.then\(\(\) => \{ bridge\.lastWrite\.clear\(\); apply\(\); \}\);/);
   assert.match(src, /if \(native\.status\(\)\.controllers\.length\) boardApps\.start\(\);\n\s+else boardApps\.stop\(\);/);
   assert.match(src, /\.then\(\(\) => \{ syncBoardApps\(\); bridge\.lastWrite\.clear\(\); apply\(\); \}\);/);
   assert.match(src, /await native\.start\(\{ rescan: true \}\);\n\s+syncBoardApps\(\);/);

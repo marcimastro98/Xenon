@@ -11,10 +11,10 @@ const held = require('./held.js');
 const layoutsLib = require('../lights/lighting-layouts');
 const { accessCommand } = require('./linux-access');
 const { previewFrame } = require('./preview-frame.js');
+const boardFrames = require('./board-frames.js');
+const { createHoldDark } = require('./hold-dark.js');
 
-const UNCONFIGURED_FILL = 120;     // LEDs painted on an output nobody has set up yet
 const PREVIEW_TTL_MS = 15000;      // a setup preview ends by itself if the page goes away
-const OFF = { r: 0, g: 0, b: 0 };
 const NO_PERMISSION = 'no-permission';   // hid-linux.js: the OS keeps the device node from this user
 
 const state = {
@@ -30,7 +30,9 @@ const state = {
   cache: null,       // devices() result; apply() asks for it on every frame
   halted: false,     // the PC is going off or to sleep: the headers hold black until resume()
   yielded: [],       // programs painting the boards now (board-apps.js): Xenon sends them nothing
+  retakeDue: false,  // one of them quit while halted: resume() sets the boards up again
 };
+const holdDark = createHoldDark();
 
 function setChangeHook(fn) { state.onChange = typeof fn === 'function' ? fn : null; }
 function setWriteErrorHook(fn) { state.onWriteError = typeof fn === 'function' ? fn : null; }
@@ -116,6 +118,8 @@ async function stop() {
   state.controllers = [];
   state.cache = null;
   state.yielded = [];   // the watch stops with the boards; a new start looks again
+  state.retakeDue = false;
+  holdDark.stop();
   // After powerDown() the headers stay black: on Linux SIGTERM follows it, and
   // handing them back here would light them on standby power after all.
   const handBack = !state.halted;
@@ -151,39 +155,9 @@ function devices() {
 function hasDevices() { return state.controllers.length > 0 || held.devices().length > 0; }
 function owns(id) { return state.controllers.some(c => c.id === id) || held.owns(id); }
 
-// colors[i] is the colour of dev.ledIds[i]. Becomes one frame per output.
-function framesFor(entry, ledIds, colors) {
-  const layout = state.layouts[entry.id] || {};
-  const frames = Array.from({ length: entry.ctl.headers }, (_, o) => {
-    const l = layout['h' + o];
-    if (l && l.empty) return null;
-    const n = l && !l.empty ? layoutsLib.layoutLeds(l) : UNCONFIGURED_FILL;
-    return n ? new Array(n).fill(OFF) : null;
-  });
-  ledIds.forEach((luid, i) => {
-    const o = layoutsLib.outputOfLuid(luid);
-    const f = frames[o];
-    if (!f) return;
-    const idx = layoutsLib.indexOfLuid(luid);
-    if (idx === layoutsLib.WHOLE_OUTPUT) f.fill(colors[i] || OFF);
-    else if (idx < f.length) f[idx] = colors[i] || OFF;
-  });
-  const p = state.preview;
-  if (p && p.id === entry.id) frames[p.output] = p.frame;
-  return frames;
-}
-
-// The colours of the board's own lights, in the controller's zone order.
-function zoneColorsFor(entry, ledIds, colors) {
-  const zones = entry.ctl.zones || [];
-  const out = new Array(zones.length).fill(null);
-  ledIds.forEach((luid, i) => {
-    if (layoutsLib.outputOfLuid(luid) !== layoutsLib.BOARD_OUTPUT) return;
-    const k = zones.indexOf(layoutsLib.indexOfLuid(luid));
-    if (k >= 0) out[k] = colors[i] || OFF;
-  });
-  return out;
-}
+const layoutOf = (entry) => state.layouts[entry.id] || {};
+const framesFor = (entry, ledIds, colors) => boardFrames.framesFor(entry, layoutOf(entry), ledIds, colors, state.preview);
+const { zoneColorsFor } = boardFrames;
 
 // Never waits for the USB link (see Fusion2Controller.paint): a slow controller
 // must not hold up the other devices painted in the same frame.
@@ -228,37 +202,39 @@ async function release() {
   await Promise.all([...boardsOwned().map(c => c.ctl.release().catch(() => {})), held.off()]);
 }
 
-// LEDs to darken on each output: what the layout says, or the unconfigured fill
-// (an output marked empty may still have something plugged in).
-function blackoutLengths(entry) {
-  const layout = state.layouts[entry.id] || {};
-  return Array.from({ length: entry.ctl.headers }, (_, o) => {
-    const l = layout['h' + o];
-    return (l && !l.empty && layoutsLib.layoutLeds(l)) || UNCONFIGURED_FILL;
-  });
-}
-
 // Before the PC goes off or to sleep: every light dark, and nothing paints until
 // resume(). The headers stay ours, holding black on standby power; given back,
-// the board ran its own effect on them with the PC off.
-async function powerDown() {
+// the board ran its own effect on them with the PC off. A board another program
+// paints stays with it for a sleep; for a shutdown (off) it is taken from scratch
+// and kept dark until this process ends (hold-dark.js).
+async function powerDown({ off = false } = {}) {
   state.halted = true;
   clearPreview();
-  await Promise.all([...boardsOwned().map(c => c.ctl.blackout(blackoutLengths(c)).catch(() => {})), held.off()]);
+  const taken = off && state.yielded.length > 0;
+  const boards = taken ? state.controllers : boardsOwned();
+  const dark = () => Promise.all(boards.map(c => (taken ? c.ctl.retake() : Promise.resolve())
+    .then(() => c.ctl.blackout(boardFrames.blackoutLengths(c, layoutOf(c)))).catch(() => {})));
+  if (taken) holdDark.start(dark);
+  await Promise.all([dark(), held.off()]);
 }
 
 // Awake again (or the shutdown was cancelled). The controller may have lost what
-// it was told while asleep, so the next frame sets it up from scratch.
+// it was told while asleep, so the next frame sets it up from scratch; after a
+// program that painted it quit meanwhile, with the start-up packets first.
 function resume() {
+  holdDark.stop();
   if (!state.halted) return;
   state.halted = false;
-  state.controllers.forEach(c => c.ctl.forget());
+  const due = state.retakeDue;
+  state.retakeDue = false;
+  state.controllers.forEach(c => (due ? c.ctl.retake().catch(() => {}) : c.ctl.forget()));
 }
 
 // A program that paints the board quit (board-apps.js): every board is set up again.
 function retake() {
   state.yielded = [];
-  return state.halted ? Promise.resolve() : Promise.all(state.controllers.map(c => c.ctl.retake().catch(() => {})));
+  if (state.halted) { state.retakeDue = true; return Promise.resolve(); }
+  return Promise.all(state.controllers.map(c => c.ctl.retake().catch(() => {})));
 }
 // A program that paints the board runs (board-apps.js): two writers on one controller make the
 // lights flicker and its calls time out, so the board is that program's until it quits.

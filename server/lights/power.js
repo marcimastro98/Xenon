@@ -16,14 +16,16 @@ const POWER_HOLD_MS = 60000;                     // painting resumes by itself i
 // back to its own hardware while this process still runs: a controller left in
 // Xenon's direct mode keeps its last frame on standby power, lit (and flickering)
 // with the PC off. Nothing is painted again until powerUp(), which the wake from
-// sleep calls, or POWER_HOLD_MS later when a shutdown was cancelled.
-async function powerDown() {
+// sleep calls, or POWER_HOLD_MS later when a shutdown was cancelled. `ev` is the
+// session watch's word: on 'ending' (the PC goes off, not to sleep) a motherboard
+// another program paints is darkened too, that program is about to be closed.
+async function powerDown(ev) {
   bridge.poweredDown = true;
   syncAnimationTicker();
   clearTimeout(bridge.powerHoldTimer);
   bridge.powerHoldTimer = setTimeout(powerUp, POWER_HOLD_MS);
   if (bridge.powerHoldTimer.unref) bridge.powerHoldTimer.unref();
-  try { await native.powerDown(); } catch (e) { bridge.lastError = e.message; }
+  try { await native.powerDown({ off: ev === 'ending' }); } catch (e) { bridge.lastError = e.message; }
   await releaseAll({ keepNative: true });
 }
 
