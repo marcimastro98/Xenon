@@ -630,9 +630,11 @@
     renderAll();
   }
 
-  // The server learned something about a drive after answering (the
-  // background duplicate check): refetch it if it is the one on screen.
+  // The server learned something after answering: Xenon Helper arrived (a new install
+  // downloads it some seconds after the tile first asked), or the background duplicate
+  // check finished, and then the drive is refetched if it is the one on screen.
   function onDiskUpdate(info) {
+    if (info && info.helper === true) { if (diskState.status && !diskState.status.helper) void refresh(); return; }
     if (!diskState.overview || diskState.overview.stale || !info || info.root !== diskState.overview.root) return;
     void loadOverview(false);
   }

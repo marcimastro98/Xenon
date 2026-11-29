@@ -28,7 +28,6 @@ test('every preset has a name, real tiles and real desktop widgets', () => {
 
 test('every preset keeps Bit to talk to, whatever this PC lacks', () => {
   for (const id of presets.IDS) {
-    if (id === 'monitoring') continue;   // a PC to watch, not to talk to: the page is its numbers
     for (const facts of [ALL, NONE]) assert.ok(presets.resolve(id, facts).tiles.includes('chat'), id);
   }
   assert.deepEqual(presets.resolve('streaming', NONE).tiles, ['obs', 'twitch', 'youtubelive', 'chat', 'audio', 'mic']);
@@ -58,8 +57,8 @@ test('a PC that lacks something loses the tile, not the place', () => {
   assert.deepEqual(full.tiles, ['perf', 'deck', 'media', 'discord', 'chat']);
   assert.equal(full.hud, true);
   // Fans and power both missing: the place takes the weather.
-  assert.deepEqual(presets.resolve('monitoring', NONE).tiles, ['system', 'weather', 'disk']);
-  assert.deepEqual(presets.resolve('monitoring', { can: { powerStatus: true }, found: [] }).tiles, ['system', 'power', 'disk']);
+  assert.deepEqual(presets.resolve('monitoring', NONE).tiles, ['system', 'weather', 'disk', 'chat']);
+  assert.deepEqual(presets.resolve('monitoring', { can: { powerStatus: true }, found: [] }).tiles, ['system', 'power', 'disk', 'chat']);
 });
 
 test('an unknown id is Essentials, and bad facts are no facts', () => {

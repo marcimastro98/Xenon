@@ -53,7 +53,8 @@
       desk: ['media', 'system'],
     },
     monitoring: {
-      page: [{ widget: 'system', x: 0, w: 8 }, { tabs: ['fans', 'power'], x: 8, w: 8, or: 'weather' }, { widget: 'disk', x: 16, w: 8 }],
+      page: [{ widget: 'system', x: 0, w: 8 }, { tabs: ['fans', 'power'], x: 8, w: 8, or: 'weather' }, { tabs: ['disk', 'chat'], x: 16, w: 8 }],
+      // The numbers stay in sight; Bit's chat waits behind the disk, to ask what they mean.
       desk: ['system', 'weather'],
     },
   });

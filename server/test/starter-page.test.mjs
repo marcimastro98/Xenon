@@ -155,7 +155,7 @@ test('this PC\'s facts decide the tiles: fans only where Xenon can read them', a
   const without = load();
   const a = await without.page.add('monitoring');
   await settle();
-  assert.deepEqual(without.on(a.pageId), ['disk', 'system', 'weather']);
+  assert.deepEqual(without.on(a.pageId), ['chat', 'disk', 'system', 'weather']);
   const withFans = load({ can: { fanControl: true } });
   const b = await withFans.page.add('monitoring');
   await settle();
@@ -164,7 +164,7 @@ test('this PC\'s facts decide the tiles: fans only where Xenon can read them', a
 });
 
 test('nothing left to add: no page, nothing saved, and the words say why', async () => {
-  const d = load({ placed: ['system', 'disk', 'weather'], copies: false });
+  const d = load({ placed: ['system', 'disk', 'weather', 'chat'], copies: false });
   const res = await d.page.add('monitoring');
   await settle();
   assert.deepEqual([res.ok, res.error, res.key], [false, 'nothing', 'starter_page_nothing']);

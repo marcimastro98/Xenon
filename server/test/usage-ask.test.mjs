@@ -1016,7 +1016,7 @@ test('Bit says once where to write to it, when the first page has no chat', asyn
     await settle(60);
     return d.filed.map((m) => m.id);
   };
-  assert.deepEqual(await run({ displays: [MAIN, SIDE] }, 'both', 'monitoring'), ['start:chat']);
+  assert.deepEqual(await run({ displays: [MAIN, SIDE] }, 'both', 'monitoring'), [], 'PC monitoring has the chat, as a tab beside the disk');
   assert.deepEqual(await run({ displays: [MAIN, SIDE] }, 'both', 'gaming'), [], 'Gaming has the chat');
   assert.deepEqual(await run({ displays: [MAIN, SIDE] }, 'both', 'work'), [], 'Work has the chat');
   assert.deepEqual(await run({ displays: [MAIN, SIDE] }, 'both', 'essentials'), []);
