@@ -3,7 +3,7 @@
 // carries, built from a snapshot of the working tree (uncommitted work too) with that helper
 // inside; then the Tauri app and DMG without updater artifacts (they need the signing key).
 // Pure, so it is tested.
-import { join } from 'node:path';
+import { join } from 'node:path/posix';   // Mac paths, also when the tests run on Windows
 
 export const TARGETS = Object.freeze({ arm64: 'aarch64-apple-darwin', x64: 'x86_64-apple-darwin' });
 const SWIFT_ARCH = Object.freeze({ arm64: 'arm64', x64: 'x86_64' });
