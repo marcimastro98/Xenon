@@ -2,7 +2,8 @@
 
 use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Manager};
-use super::{APP, close, desks, Live, LIVE, menu_aside, menu_window, pad, SAVER_DONE, saver_held, spec};
+use super::window::close;
+use super::{APP, desks, Live, LIVE, menu_aside, menu_window, pad, SAVER_DONE, saver_held, spec};
 #[cfg(not(windows))]
 use super::place;
 #[cfg(target_os = "linux")]

@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const { readBody } = require('../http/read-body.js');
 const { resolveStoreAppIcon, resolveAppIcons, appIconCache } = require('../programs/app-icons.js');
 const { macDiskAccess } = require('./mac-disk-access.js');
+const { macFdaAnswer } = require('./mac-fda-answer.js');
 
 /** @type {Record<string, (req: any, res: any, context: any, engine?: any) => Promise<void>>} */
 const branches = {
@@ -118,11 +119,13 @@ const branches = {
     //
     // `fdaBlocked` rides along because an index that is off for a REASON and
     // one that is off because nobody turned it on look identical from here,
-    // and on macOS the reason is the whole story: the permission went away by
-    // itself when Xenon updated.
+    // and on macOS the reason is the whole story: Xenon has no Full Disk
+    // Access. `fdaGranted` is macOS having said yes, which lets the dashboard
+    // tell a permission never given (a new install) from one taken away.
     try {
       json({
         ...(await livingIndex.stats()),
+        fdaGranted: process.platform === 'darwin' && macFdaAnswer.answered && macDiskAccess.granted,
         fdaBlocked: process.platform === 'darwin' && !macDiskAccess.granted && macDiskAccess.blockedRoots.length > 0,
         fdaRoots: macDiskAccess.blockedRoots.slice(0, 8),
       });

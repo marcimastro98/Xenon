@@ -106,6 +106,20 @@ test('Bit and the menu: a screen by number, what it is for, none for the PC\'s o
   assert.equal(calls.length, n, 'nothing written for a refused request');
 });
 
+test('a scene picked in the menu goes through the action validator as it arrives at /actions/run', async () => {
+  const { validateAction } = require('../js/deck/deck-actions.js');
+  const calls = [];
+  const d = {
+    host: { scenes: () => true, monitors: () => [{ key: 'pg', primary: true }, { key: 'side' }], dashboard: () => '' },
+    settings: { setDesktopScene: async (p) => { calls.push(p); return {}; }, desktopScenes: async () => ({ packages: [] }) },
+  };
+  const sent = validateAction({ type: 'desktopScene', screen: '1', for: 'wallpaper', scene: 'none' });
+  assert.equal('show' in sent, false, 'show is optional: the validator does not fill it');
+  assert.deepEqual(await scene.setScene(d, sent), { ok: true, scene: 'none' }, 'never bad_parts: Your wallpaper could not be picked');
+  assert.deepEqual(calls.at(-1).screen, { key: 'pg', kind: 'wallpaper', scene: '' });
+  assert.deepEqual(await scene.setScene(d, { ...sent, show: '' }), { ok: true, scene: 'none' }, 'an empty show is no show');
+});
+
 test('every scene in use that waits for approval is named, each screen\'s own too', () => {
   const hs = { ambientMode: { sceneId: 'builtin', byScreen: { side: { wallpaper: 'joyride', saver: '' } } }, sdkWidgets: { enabled: true, grants: {} } };
   assert.deepEqual(scene.scenesWaiting(hs, [{ id: 'joyride' }]), ['joyride']);
@@ -220,6 +234,29 @@ test('under the screens: the phones paired with this PC and a card to pair one; 
   }
 });
 
+test('under the desk the pump screens and the phones share one row, the pumps first', async () => {
+  const { document } = makeDom();
+  globalThis.CSS = globalThis.CSS || { escape: (s) => s };
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+  const button = (cls) => el('button', cls);
+  const pump = { key: 'pump:pump', pump: 'pump', label: { text: 'Pump' }, shape: 'round', ratio: 1, turn: 0, tabs: [], ring: { effect: 'comet', speed: 'normal', reverse: false, colours: ['#ff0000'] } };
+  const home = { kind: 'home', screens: [{ key: 'pg', label: { text: 'pg' }, width: 1920, height: 1080, x: 0, y: 0, tabs: [] }], pumps: [pump] };
+  const had = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => ({ ok: true, json: async () => ({ devices: [{ id: 'dev1', name: 'Tablet' }] }) });
+    const view = Screens.create({ el, button, say: (v) => (v && v.text) || '', tt: (k) => k, DRAW: {}, rowShell: () => el('li'), perform: () => {}, icon: () => null, server: 'http://127.0.0.1:3030' });
+    const li = view.draw(home);
+    assert.equal(li.querySelectorAll('.xm-scrphones').length, 1, 'before the phones are read, the pump already has its row');
+    await new Promise((done) => setImmediate(done));
+    const rows = li.querySelectorAll('.xm-scrphones');
+    assert.equal(rows.length, 1, 'one row');
+    assert.deepEqual(rows[0].querySelectorAll('.xm-scrphone').map((b) => b.dataset.keep), ['screen:pump:pump', 'phone:dev1', 'phone:add']);
+    assert.equal(rows[0].querySelectorAll('.xm-scrpump-ring').length, 1, 'the pump in its ring');
+  } finally {
+    globalThis.fetch = had;
+  }
+});
+
 test('the screens where they stand on the desk, each its own shape; a phone paired again counts once', async () => {
   const { document } = makeDom();
   globalThis.CSS = globalThis.CSS || { escape: (s) => s };
@@ -256,4 +293,17 @@ test('the screens where they stand on the desk, each its own shape; a phone pair
   } finally {
     globalThis.fetch = had;
   }
+});
+
+test('a screen with one tab shows its rows with no tab bar: a lone tab reads as a button that does nothing', () => {
+  const { document } = makeDom();
+  globalThis.CSS = globalThis.CSS || { escape: (s) => s };
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+  const drawn = [];
+  const DRAW = { button: (r) => { drawn.push(r.id); return el('li', 'row', r.id); } };
+  const { draw } = Screens.create({ el, button: (cls) => el('button', cls), say: (v) => (v && v.text) || (v && v.key) || '', DRAW, rowShell: () => el('li'), perform: () => {}, icon: () => null, hold: () => {}, settle: () => {} });
+  const one = { key: 'pg', label: { text: 'pg' }, width: 1920, height: 1080, x: 0, y: 0, says: [], tabs: [{ id: 'setup', label: { key: 'setup' }, value: null, rows: [{ kind: 'button', id: 'go' }] }] };
+  const li = draw({ kind: 'screens', sub: { key: 'hint' }, screens: [one] });
+  assert.equal(li.querySelectorAll('.xm-wtab').length, 0);
+  assert.deepEqual(drawn, ['go'], 'the one tab is open');
 });

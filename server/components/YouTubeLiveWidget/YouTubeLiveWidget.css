@@ -35,6 +35,18 @@
 }
 /* `display: flex` outranks the UA `[hidden]{display:none}` rule. */
 .ytl-setup[hidden] { display: none; }
+/* With no account every card is off, so the key is the tile: it fills it and grows with
+   it, never a small note in an empty frame. */
+.ytl-setup:not([hidden]) {
+  container: ytls / size; flex: 1 1 0; min-height: 120px; margin: 0; padding: 16px;
+  flex-direction: column; justify-content: center; gap: 10px; border-radius: 14px; text-align: center; font-weight: 600;
+}
+.ytl-setup-ico { display: grid; place-items: center; width: clamp(40px, 22cqh, 112px); aspect-ratio: 1; border-radius: 28%; background: rgba(255,0,0,0.12); }
+.ytl-setup-ico svg { width: 50%; height: 50%; }
+.ytl-setup-title { font-size: clamp(16px, 6cqh, 28px); font-weight: 800; color: var(--text, #e7e9ee); }
+.ytl-setup-line { max-width: 34em; font-size: clamp(12px, 3.6cqh, 16px); color: var(--text-dim, #8b91a1); }
+.ytl-setup-txt { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; padding: 0 20px; border-radius: 12px; background: rgba(255,0,0,0.16); font-weight: 800; }
+@container ytls (max-height: 220px) { .ytl-setup-line, .ytl-setup-ico { display: none; } }
 
 /* Header */
 .ytl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; min-width: 0; }

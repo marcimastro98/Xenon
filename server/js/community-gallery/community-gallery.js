@@ -52,14 +52,10 @@
     return '';
   }
 
-  // A drop the hub has CLOSED (`active:false` in the live status) is not sold
-  // out: the copies are still on the counter — freed serials handed back after a
-  // revocation, a drop paused mid-run — but the claim page turns everyone away.
-  // The flag was already fetched and normalized and NOTHING here read it, so a
-  // closed drop advertised "N of 50 left" next to a "Claim your copy" button
-  // that could only ever fail. Unknown (no live status: the catalog fallback
-  // carries no `active`) means OPEN, so a hub that stops sending the field can
-  // never shutter the whole Store.
+  // A drop the hub has CLOSED (`active:false` in the live status) is not sold out: copies are still on the
+  // counter (freed serials, a drop paused mid-run) but the claim page turns everyone away, so "N of 50 left"
+  // beside "Claim your copy" could only fail. Unknown (no live status: the catalog fallback carries no
+  // `active`) means OPEN, so a hub that stops sending the field can never shutter the whole Store.
   const dropClosed = (entry) => !!(entry && entry.limited && entry.limited.active === false);
   // "No copy is coming out of this drop right now" — the one question every CTA
   // site below actually asks. Sold out and closed differ only in what we SAY.
@@ -189,7 +185,7 @@
   let overlayEl = null;
   let infoEl = null;            // the "how it works" sheet over the Store
   let mainEl = null;            // the scrolling side of the Store
-  let viewEl = null;            // what the rail chose: home, a list, Installed, Sparks
+  let viewEl = null;            // what the rail chose: home, a list, Installed, Sparks, the Bit's shop
   let pageEl = null;            // one entry's page, shown in place of the view
   let detailEntry = null;       // the entry on that page
   let detailCta = null;         // its keys, redrawn when an install lands
@@ -205,8 +201,8 @@
   // is unchanged. Publishing a drop now uploads shots to R2 instead of committing them.
   const SHOTS_BASE = 'https://assets.xenon-app.com/community/shots/';
   const {
-    KIND_ORDER, ON_SCREEN_TAG, PAGE, SHELF_MAX, WIDE_SHOT, CENTRED_KINDS, JUST_ADDED_MAX,
-    KIND_SHELF_MIN, INSTALLS_WAIT_MS, SPOT_SIDE_MAX, isFeatured,
+    KIND_ORDER, TAG_VIEWS, hasTag, taggedView, PAGE, SHELF_MAX, WIDE_SHOT, CENTRED_KINDS,
+    JUST_ADDED_MAX, KIND_SHELF_MIN, INSTALLS_WAIT_MS, SPOT_SIDE_MAX, isFeatured,
   } = window.CommunityGalleryLayout;
   const { hexRgb, readablePair } = window.CommunityGalleryPaper;
 
@@ -248,11 +244,11 @@
   };
   let activeKind = '';
   let shown = PAGE;
-  let activeTab = 'browse';  // 'browse' (the catalog) | 'installed' (this machine) | 'sparks' (the Sparks shop)
-  // Set to a repaint fn while the Store is open, cleared on close. Lets an install
-  // committed elsewhere (preset-share.js) re-render the open Store so a card flips
-  // to "Installed" — the finishing half of keeping the Store open across an
-  // install (#1). Browse state (search/sort/filter) above survives the repaint.
+  let activeTab = 'browse';  // 'browse' (the catalog) | 'installed' (this machine) | 'sparks' (the Sparks shop) | 'bit' (its shop)
+  // The views of the rail's own rows, each only when its module loaded (else the catalog).
+  const ownTab = (id) => ({ __installed: 'installed', __sparks: window.SparksStore && 'sparks', __bit: window.BitRoom && 'bit' })[id] || 'browse';
+  // A repaint fn while the Store is open: an install committed elsewhere (preset-share.js) flips a card
+  // to "Installed" without closing the Store (#1); search/sort/filter above survive it.
   let repaintStore = null;
   const { readSeenIds, markCatalogSeen } = window.CommunityGallerySeen;
   // Snapshot of the seen-id set taken when the Store OPENS (null = never
@@ -285,6 +281,7 @@
     ambient: solid('M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-7v2h3v2H8v-2h3v-2H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z'),
     bundle: solid('m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 2.3L6 7.6l6 3.3 6-3.3-6-3.3ZM5 9.3v6.5l6 3.3v-6.5L5 9.3Zm14 0-6 3.3v6.5l6-3.3V9.3Z'),
     topbar: solid('M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 6v8h14v-8H5Z'),
+    pump: solid('M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z'),
     new: solid('m12 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6Z'),
     limited: solid('M12 2.2l1.9 5.6a2 2 0 0 0 1.3 1.3l5.6 1.9-5.6 1.9a2 2 0 0 0-1.3 1.3L12 19.8l-1.9-5.6a2 2 0 0 0-1.3-1.3L3.2 11l5.6-1.9a2 2 0 0 0 1.3-1.3z'),
     supporters: solid('M12 20.4l-1.5-1.3C5.7 14.9 3 12.4 3 9.3A4.3 4.3 0 0 1 7.3 5c1.5 0 3 .8 3.7 2 .7-1.2 2.2-2 3.7-2A4.3 4.3 0 0 1 21 9.3c0 3.1-2.7 5.6-7.5 9.8z'),
@@ -341,14 +338,14 @@
     try { refreshStoreDot(); } catch { /* store-dot.js, taken below; close() runs after load */ }
   }
 
-  // Esc walks back one step: the sheet, the entry's page, then the Store. Taken in
-  // the capture phase so nothing under the Store also reacts to it; whatever sits
-  // above the Store (a dropdown, the zoom, a dialog) keeps its own Esc.
+  // Esc walks back one step: the sheet, the entry's page, then the Store. Taken in the capture phase so
+  // nothing under the Store also reacts to it; what sits above it (a dropdown, the zoom, a dialog) keeps its own.
   function onStoreKey(e) {
     if (e.key !== 'Escape' || !overlayEl || zoomEl) return;
     if (document.querySelector('.cs-wrap.cs-open')) return;
     if (document.querySelectorAll('.preset-modal-overlay').length > 1) return;
     e.preventDefault(); e.stopPropagation();
+    if (window.BitRoom?.escape()) return; // the Bit room's drawer first
     if (infoEl) closeInfo();
     else if (detailEntry) closeDetail();
     else close();
@@ -424,7 +421,7 @@
               frame.className = 'cgal-preview-frame';
               frame.setAttribute('sandbox', 'allow-scripts');
               frame.setAttribute('referrerpolicy', 'no-referrer');
-              frame.srcdoc = CustomBg.buildSrcdoc(box._cgCode, box._cgAssets, box._cgFps);
+              frame.srcdoc = CustomBg.buildSrcdoc(box._cgCode, box._cgAssets, box._cgFps, true, { layer: 'both' });
               box.appendChild(frame);
             }
           } else {
@@ -578,24 +575,23 @@
   // then the membership, then the way in for people who already hold a code. Once
   // it IS installed the pitch steps back: nobody sells a membership to an owner.
   function appendLockedButtons(cta, entry) {
-    // Sold only for Sparks: a membership does not open it, so there is nothing to join.
-    if (sparksOnly(entry)) {
-      cta.appendChild(importButton(entry, 'cst-key is-wide', unlockLabel(entry), 'lock'));
-      return;
-    }
-    if (supporterSaved) {
-      cta.appendChild(importButton(entry, 'cst-key is-wide', unlockLabel(entry, true), 'lock'));
-      return;
-    }
+    cta.appendChild(lockedKey(entry, 'cst-key is-wide'));
+    // Sold only for Sparks (a membership does not open it), or opened by a saved code: nothing to join.
+    if (sparksOnly(entry) || supporterSaved) return;
     if (entryInstallState(entry) !== 'none') {
-      cta.appendChild(importButton(entry, 'cst-key is-wide', unlockLabel(entry, true), 'lock'));
       cta.appendChild(becomeSupporterButton('cst-plain'));
       return;
     }
     const trial = !trialUsed && trialCovers(entry);
-    cta.appendChild(trial ? tryTrialButton('cst-key is-wide') : becomeSupporterButton('cst-key is-wide'));
     if (trial) cta.appendChild(becomeSupporterButton('cst-plain'));
     cta.appendChild(importButton(entry, 'cst-plain', unlockLabel(entry, true)));
+  }
+  // The green key of a locked entry, on its page and on the hero: the unlock itself for a
+  // Sparks price, a saved code or an entry already installed; else the free week, then the membership.
+  function lockedKey(entry, cls) {
+    if (sparksOnly(entry)) return importButton(entry, cls, unlockLabel(entry), 'lock');
+    if (supporterSaved || entryInstallState(entry) !== 'none') return importButton(entry, cls, unlockLabel(entry, true), 'lock');
+    return !trialUsed && trialCovers(entry) ? tryTrialButton(cls) : becomeSupporterButton(cls);
   }
 
   // ── Fullscreen screenshot zoom (opened from the detail gallery) ─────────────
@@ -689,7 +685,7 @@
         frame.setAttribute('sandbox', 'allow-scripts');
         frame.setAttribute('referrerpolicy', 'no-referrer');
         const assets = CustomBg.sanitizeBgAssets ? CustomBg.sanitizeBgAssets(env.data.assets) : null;
-        frame.srcdoc = CustomBg.buildSrcdoc(env.data.code, assets, env.data.fps);
+        frame.srcdoc = CustomBg.buildSrcdoc(env.data.code, assets, env.data.fps, true, { layer: 'both' });
         stage.appendChild(frame);
         gal.appendChild(stage);
         return gal;
@@ -894,38 +890,6 @@
     node.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === node) { ev.preventDefault(); openDetail(entry); } });
   }
 
-  // ── The hero: one entry on its own paper ───────────────────────────────────
-
-  // One key: an entry that installs by itself installs from here, any other opens
-  // its page, where the choices fit.
-  function heroKey(entry) {
-    if (!entry.limited && !entry.locked && !entry.supportersOnly) return importButton(entry, 'cst-hero-key', t('gallery_import', 'Install'));
-    const b = el('button', 'cst-hero-key', t('gallery_open_item', 'See it'));
-    b.type = 'button';
-    b.addEventListener('click', () => openDetail(entry));
-    return b;
-  }
-
-  function heroBanner(entry) {
-    const hero = el('div', 'cst-hero');
-    if (readablePair(entry.preview)) {
-      hero.classList.add('is-paper');
-      hero.style.setProperty('--cst-paper', entry.preview.bg);
-      hero.style.setProperty('--cst-ink', entry.preview.text);
-    }
-    const words = el('div', 'cst-hero-words');
-    words.appendChild(el('div', 'cst-hero-kind', kindLabel(entry.kind)));
-    words.appendChild(el('h1', 'cst-name', entry.name));
-    if (entry.description) words.appendChild(el('p', 'cst-hero-line', firstSentence(descPlain(entry.description))));
-    const until = untilLabel(entry); if (until) words.appendChild(until);
-    if (entry.limited && !dropUnavailable(entry)) words.appendChild(limitedMeter(entry));
-    words.appendChild(heroKey(entry));
-    hero.appendChild(words);
-    hero.appendChild(buildMedia(entry));
-    wireCardOpen(hero, entry);
-    return hero;
-  }
-
   // ── The spotlight: what leads the Store ─────────────────────────────────────
   function spotlightPick(limitedList, supportersList, freePool) {
     const featured = sortList(limitedList.concat(supportersList, freePool).filter(isFeatured));
@@ -947,10 +911,6 @@
       || (freePool.length ? sortList(freePool)[0] : (limitedList.length ? sortList(limitedList)[0] : null));
     return { main, side: [] };
   }
-
-  const {
-    spotlightBlock, shelf,
-  } = window.CommunityGalleryShelves({ heroBanner, renderCard, icon, goView });
 
   // "New" = an entry id this device has never had on screen in the Store.
   // Deliberately id-based, NOT addedAt-vs-last-visit: addedAt is a plain date
@@ -1064,13 +1024,20 @@
   // Sold for Sparks with no supporter way in (the hub's "Sparks only").
   const sparksOnly = (entry) => !!entry && !entry.limited && entry.sparks > 0 && entry.supportersOnly !== true;
   const {
-    limitedMeter, detailFacts, priceInto, lockedTierInto,
+    limitedMeter, detailFacts, priceInto, lockedTierInto, heroOffer,
   } = window.CommunityGalleryPrice({ entryInstallState, dropUnavailable, dropSoldOut, sparksOnly, icon, installsText });
+  const {
+    heroBanner,
+  } = window.CommunityGalleryHero({ buildMedia, importButton, lockedKey, openDetail, wireCardOpen, heroOffer });
+
+  const {
+    spotlightBlock, shelf,
+  } = window.CommunityGalleryShelves({ heroBanner, renderCard, icon, goView });
 
   function tryTrialButton(cls) {
-    const b = el('button', cls);
+    const b = el('button', cls + ' has-terms');
     b.type = 'button';
-    b.appendChild(el('span', null, t('trial_try_btn', 'Try 7 days free')));
+    b.append(el('span', null, t('trial_try_btn', 'Try 7 days free')), el('small', 'cst-trial-terms', t('trial_try_terms', 'No card, it ends by itself')));
     b.addEventListener('click', () => { if (window.TrialPass) window.TrialPass.openTry(); });
     return b;
   }
@@ -1224,12 +1191,13 @@
   function viewName() {
     if (activeTab === 'installed') return t('gallery_tab_installed', 'Installed');
     if (activeTab === 'sparks') return t('xai_balance_unit', 'Sparks');
+    if (activeTab === 'bit') return t('mybit_title', 'Your Bit');
     if (storeState.searchQuery) return t('gallery_results', 'Results');
     const names = {
       '': t('gallery_tab_browse', 'Discover'),
       __new: t('gallery_new_filter', 'New'),
       __added: t('gallery_justadded', 'Just added'),
-      __screen: t('gallery_for_screen', 'For the screen'),
+      ...Object.fromEntries(TAG_VIEWS.map((v) => [v.id, t(v.key, v.fallback)])),
       __supporters: t('gallery_supporters_section', 'Supporters'),
       __limited: t('gallery_limited_section', 'Limited edition'),
     };
@@ -1284,8 +1252,7 @@
     const limited = all.filter((e) => e.limited);
     const supporters = all.filter((e) => !e.limited && (e.locked || e.supportersOnly));
     const browse = all.filter((e) => !e.limited && !(e.locked || e.supportersOnly));
-    const forScreen = all.filter((e) => Array.isArray(e.tags) && e.tags.includes(ON_SCREEN_TAG));
-    if (activeKind === '__screen' && !forScreen.length) activeKind = '';
+    if (taggedView(all, activeKind)?.list.length === 0) activeKind = '';   // a tag row emptied since: back to Discover
 
     // Not drawn in Browse any more (see paintGrid): run for the install index the
     // card lines read, so an owned entry says Installed or Update.
@@ -1341,12 +1308,12 @@
       }
       if (activeKind === '__limited') return flatInto(frag, sortList(limited), t('gallery_limited_empty', 'No limited drops right now: check back soon.'), renderPoster);
       if (activeKind === '__supporters') {
-        const band = supporterBand(); if (band) frag.appendChild(band);
+        for (const band of [supporterBand(), window.BitStoreBand?.band({ goView })]) if (band) frag.appendChild(band);
         flatInto(frag, sortList(supporters), undefined, renderPoster);
         const sparks = sparksBand(); if (sparks) frag.appendChild(sparks);
         return undefined;
       }
-      if (activeKind === '__screen') return flatInto(frag, sortList(forScreen));
+      const tagged = taggedView(all, activeKind); if (tagged) return flatInto(frag, sortList(tagged.list));
       if (activeKind === '__new') return flatInto(frag, newestFirst(all.filter(isNewEntry)));
       if (activeKind === '__added') return flatInto(frag, newestFirst(browse));
       return flatInto(frag, sortList(all.filter((e) => e.kind === activeKind)));
@@ -1354,11 +1321,10 @@
 
     function paintHome(frag) {
       if (!all.length) { frag.appendChild(el('div', 'cgal-status', t('gallery_empty', 'Nothing here yet: new community creations will appear as they are published.'))); return undefined; }
-      // What leads the Store: the admin's spotlight when the catalog sets one,
-      // else the automatic ladder (see spotlightPick). Every shelf below skips
-      // whatever the spotlight shows, as the website and the hub's layout
-      // preview do: the same pack twice on one screen reads as filler. Only
-      // the Novità shelf repeats cards by design.
+      // What leads the Store: the admin's spotlight when the catalog sets one, else the automatic
+      // ladder (see spotlightPick). Every shelf below skips whatever the spotlight shows, as the website
+      // and the hub's layout preview do: the same pack twice on one screen reads as filler. Only the
+      // Novità shelf repeats cards by design.
       const spot = spotlightPick(limited, supporters, browse);
       const heroEntry = spot.main;
       const spotIds = new Set(spot.side.map((e) => e.id));
@@ -1366,7 +1332,6 @@
 
       // Updates are not a shelf: they live on Installed, whose red count (and the
       // Store dot) says one is waiting, and whose Update all handles them in one go.
-      //
       // "Novità": everything published since THIS user's last visit, newest
       // first, whatever its tier, minus what this machine already has (a thing
       // you installed is not news to you). It sits below the supporter shelf,
@@ -1420,20 +1385,18 @@
             frag.appendChild(stage);
           }
         } else if (b.type === 'supporters') {
-          // Renders whenever the tier EXISTS, even with every entry up in the
-          // spotlight: the offer under it is the whole way in.
+          // The posters render whenever the tier EXISTS, even with every entry up in the spotlight:
+          // the offer under it is the whole way in. Then the person's Bit dressed for the shop, then Sparks.
           const items = cap(sortList(supporters.filter(notSpot)), b);
-          if (!supporters.length) return;
           const stage = el('div', 'cst-stage');
-          const offer = supporterBand();
+          const offer = supporters.length ? supporterBand() : null;
           if (items.length) {
             const posters = shelf(t('gallery_supporters_section', 'Supporters'), items, { grid, card: renderPoster, more: '__supporters' });
             if (offer) posters.insertBefore(offer, posters.lastElementChild);
             stage.appendChild(posters);
           } else if (offer) stage.appendChild(offer);
-          const sparks = sparksBand();
-          if (sparks) stage.appendChild(sparks);
-          frag.appendChild(stage);
+          for (const part of [window.BitStoreBand?.shelf({ goView, shelf }), sparksBand()]) if (part) stage.appendChild(part);
+          if (stage.childElementCount) frag.appendChild(stage);
         } else if (b.type === 'new') {
           putFresh();
           // "Just added": catalog recency, identical on every machine.
@@ -1493,8 +1456,9 @@
     // sandboxed preview frames stop running behind the view.
     if (previewObserver) { previewObserver.disconnect(); previewObserver = null; }
     if (activeTab === 'sparks') {
-      return window.SparksStore.render(viewEl, { catalog: catalogEntries, renderCard, icon, supportHref, close });
+      return window.SparksStore.render(viewEl, { catalog: catalogEntries, renderCard, icon, supportHref, close, goView });
     }
+    if (activeTab === 'bit') return window.BitRoom.store(viewEl);
     if (window.InstalledManager) return InstalledManager.render(viewEl, force);
     viewEl.replaceChildren(el('div', 'cgal-status', t('gallery_error', 'Could not load the gallery. Check your connection and retry.')));
     return undefined;
@@ -1503,7 +1467,7 @@
   // ── The rail: every view of the Store, always in sight ─────────────────────
   function syncRail() {
     if (!rail) return;
-    const here = activeTab === 'installed' ? '__installed' : activeTab === 'sparks' ? '__sparks' : (storeState.searchQuery ? null : activeKind);
+    const here = activeTab !== 'browse' ? `__${activeTab}` : (storeState.searchQuery ? null : activeKind);
     overlayEl.querySelectorAll('.cst-railrow').forEach((row) => {
       const on = row.dataset.view === here;
       row.classList.toggle('on', on);
@@ -1513,7 +1477,7 @@
   function goView(id) {
     if (!overlayEl) return;
     closeInfo(); closeDetail();
-    const tab = id === '__installed' ? 'installed' : id === '__sparks' ? 'sparks' : 'browse';
+    const tab = ownTab(id);
     const inPlace = tab === 'browse' && activeTab === 'browse' && !!regrid;
     activeTab = tab;
     if (tab === 'browse') activeKind = id;
@@ -1535,7 +1499,7 @@
     const rows = [railRow('', t('gallery_tab_browse', 'Discover'), icon('home'))];
     if (fresh) rows.push(railRow('__new', t('gallery_new_filter', 'New'), icon('new'), shortCount(fresh)));
     KIND_ORDER.filter((k) => has((e) => e.kind === k)).forEach((k) => rows.push(railRow(k, railLabel(k), kindIcon(k))));
-    if (has((e) => Array.isArray(e.tags) && e.tags.includes(ON_SCREEN_TAG))) rows.push(railRow('__screen', t('gallery_for_screen', 'For the screen'), icon('topbar')));
+    TAG_VIEWS.filter((v) => has(hasTag(v.tag))).forEach((v) => { rows.push(railRow(v.id, t(v.key, v.fallback), icon(v.icon))); });
     if (has((e) => !e.limited && (e.locked || e.supportersOnly))) rows.push(railRow('__supporters', t('gallery_supporters_section', 'Supporters'), icon('supporters')));
     if (has((e) => e.limited)) rows.push(railRow('__limited', t('gallery_limited_section', 'Limited edition'), icon('limited')));
     rail.list.replaceChildren(...rows);
@@ -1586,6 +1550,8 @@
       stopCredits = XenonCredits.onChange(() => paintSparksRow(sparks));
       XenonCredits.refresh(false);
     }
+    // The person's Bit in its room, with its shop (bit-companion/room.js), marked with the Bit itself.
+    if (window.BitRoom) { const mark = el('span', 'cgal-ic'); window.BitApp?.showIcon(mark, 'idle'); own.appendChild(railRow('__bit', t('mybit_title', 'Your Bit'), mark)); }
     aside.appendChild(list);
     aside.appendChild(own);
     // Next to everything people can install, the place to make their own.
@@ -1597,9 +1563,10 @@
   }
 
   // filterKind doubles as a deep-link: a real kind ('widget', 'ambient', …) or a
-  // view ('__limited', '__supporters', '__installed', '__sparks').
+  // view ('__limited', '__supporters', '__installed', '__sparks', '__bit').
   function open(filterKind) {
     close();
+    window.XenonUsageMarks?.mark('start.store');   // a new install's first week (usage-marks)
     // Capture the seen-id set as it was BEFORE this visit — that snapshot is
     // what this render flags as new; render() then persists the full current
     // catalog as seen, so everything clears on the NEXT open (#5).
@@ -1609,8 +1576,8 @@
     // Shared token is safe — close() above runs synchronously before this refreeze.
     if (typeof window.ambientFreeze === 'function') window.ambientFreeze('gallery', true);
     storeState.searchQuery = ''; storeState.sortBy = 'feat'; shown = PAGE; viewScroll = 0;
-    activeTab = (filterKind === '__installed') ? 'installed' : (filterKind === '__sparks' && window.SparksStore) ? 'sparks' : 'browse';
-    activeKind = (activeTab === 'browse' && filterKind !== '__sparks' && filterKind) || '';
+    activeTab = ownTab(filterKind);
+    activeKind = (activeTab === 'browse' && !['__sparks', '__bit'].includes(filterKind) && filterKind) || '';
     if (window.InstalledManager) InstalledManager.reset();
     const bd = el('div', 'preset-modal-overlay cgal-overlay cst-overlay');
     const store = el('div', 'preset-modal cgal-modal cst');

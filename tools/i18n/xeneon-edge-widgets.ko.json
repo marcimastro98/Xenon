@@ -37,7 +37,7 @@
     "edge.install.3": "처음 열 때 Xenon이 어느 화면에 둘지 묻습니다. Edge를 고르세요. 디스플레이 구성이 바뀌거나 절전 모드에 들어가도 그 화면에 고정되어 있습니다.",
     "edge.install.4": "iCUE를 쓰고 싶다면 iCUE에서 <code>http://127.0.0.1:3030/</code>을 가리키는 웹 위젯을 추가하세요. Xenon이 그 패널을 채웁니다.",
     "edge.h.honest": "써 보기 전에 알아 둘 것",
-    "edge.honest.p1": "두 가지를 알아 두세요. 첫째, Windows 설치 프로그램은 서명되어 있어 Windows에 확인된 게시자가 표시됩니다. 하지만 Microsoft가 평판을 시간을 두고 부여하기 때문에 한동안 SmartScreen이 경고할 수 있습니다. <strong>추가 정보</strong>를 누른 다음 <strong>실행</strong>을 누르세요. <a href=\"faq.html#warnings\">파일을 직접 확인하는 방법은 FAQ에서 설명합니다</a>. 둘째, Xenon은 Windows를 우선으로 만들어집니다. macOS와 Linux 빌드도 있으며 베타이고, Edge 전용 기능(예약된 터치 제스처, 가상 두 번째 화면, iCUE 조명)은 Windows에서만 동작합니다.",
+    "edge.honest.p1": "두 가지를 알아 두세요. 첫째, Windows 설치 프로그램은 서명되어 있어 Windows에 확인된 게시자가 표시됩니다. 하지만 Microsoft가 평판을 시간을 두고 부여하기 때문에 한동안 SmartScreen이 경고할 수 있습니다. <strong>추가 정보</strong>를 누른 다음 <strong>실행</strong>을 누르세요. <a href=\"faq.html#warnings\">파일을 직접 확인하는 방법은 FAQ에서 설명합니다</a>. 둘째, Xenon은 Windows를 우선으로 만들어집니다. macOS와 Linux 빌드도 있지만, Edge 전용 기능(예약된 터치 제스처, 가상 두 번째 화면, iCUE 조명)은 Windows에서만 동작합니다.",
     "edge.honest.p2": "무료로 쓸 수 있고, 구매할 라이선스가 없습니다. 매일 쓰게 된다면 후원자는 추가 테마와 위젯을 잠금 해제할 수 있고, Xenon 크레딧인 스파크는 따로 판매합니다.",
     "edge.h.faq": "질문",
     "edge.faq.icue.q": "Xenon이 iCUE를 대체하나요?",
@@ -62,10 +62,10 @@
     "edge.faq.dl.q": "Xeneon Edge 위젯은 어디서 다운로드하나요?",
     "edge.faq.dl.a": "iCUE 위젯은 iCUE에 포함되어 있습니다. Xenon은 별도의 무료 다운로드이며, <a href=\"download.html\">설치 프로그램</a>은 GitHub에서도 받을 수 있습니다. 실행한 뒤에는 앱 안의 카탈로그에서 다른 사용자가 만든 테마와 위젯 팩을 추가할 수 있습니다.",
     "edge.faq.os.q": "macOS와 Linux에서도 되나요?",
-    "edge.faq.os.a": "네, 베타로 됩니다. 대시보드와 위젯은 똑같이 작동하지만, 예약된 터치 제스처, 가상 보조 화면, iCUE 조명은 Windows 전용입니다. <a href=\"mac.html\">Mac에서 Xenon 쓰기</a>와 <a href=\"linux.html\">Linux에서 Xenon 쓰기</a>를 참고하세요.",
+    "edge.faq.os.a": "네, 됩니다. 대시보드와 위젯은 똑같이 작동하지만, 예약된 터치 제스처, 가상 보조 화면, iCUE 조명은 Windows 전용입니다. <a href=\"mac.html\">Mac에서 Xenon 쓰기</a>와 <a href=\"linux.html\">Linux에서 Xenon 쓰기</a>를 참고하세요.",
     "ld.q5": "Xeneon Edge 위젯은 어디서 다운로드하나요?",
     "ld.a5": "iCUE 위젯은 iCUE에 포함되어 있습니다. Xenon은 별도의 무료 다운로드이며, 설치 프로그램은 GitHub에서도 받을 수 있습니다. 실행한 뒤에는 앱 안의 카탈로그에서 다른 사용자가 만든 테마와 위젯 팩을 추가할 수 있습니다.",
     "ld.q6": "macOS와 Linux에서도 되나요?",
-    "ld.a6": "네, 베타로 됩니다. 대시보드와 위젯은 똑같이 작동하지만, 예약된 터치 제스처, 가상 보조 화면, iCUE 조명은 Windows 전용입니다. Mac에서 Xenon 쓰기와 Linux에서 Xenon 쓰기를 참고하세요."
+    "ld.a6": "네, 됩니다. 대시보드와 위젯은 똑같이 작동하지만, 예약된 터치 제스처, 가상 보조 화면, iCUE 조명은 Windows 전용입니다. Mac에서 Xenon 쓰기와 Linux에서 Xenon 쓰기를 참고하세요."
   }
 }

@@ -104,7 +104,8 @@ test('the Store passes the price and never offers a membership for a Sparks-only
   const gal = read('js/community-gallery/community-gallery.js');
   assert.match(gal, /sparks: entry\.limited \? 0 : \(entry\.sparks \|\| 0\), sparksOnly: sparksOnly\(entry\)/);
   assert.match(gal, /const sparksOnly = \(entry\) => !!entry && !entry\.limited && entry\.sparks > 0 && entry\.supportersOnly !== true;/);
-  assert.match(gal, /if \(sparksOnly\(entry\)\) \{\s*cta\.appendChild\(importButton\(entry, [^\n]*unlockLabel\(entry\)/);
+  assert.match(gal, /if \(sparksOnly\(entry\)\) return importButton\(entry, cls, unlockLabel\(entry\), 'lock'\);/);
+  assert.match(gal, /if \(sparksOnly\(entry\) \|\| supporterSaved\) return;/);
   assert.match(gal, /if \(entry && sparksOnly\(entry\)\) return t\('gallery_unlock_sparks'/);
   // Every amount names its currency.
   assert.match(gal, /\(n \/ 100\)\.toFixed\(2\) \+ ' USD\)'/);

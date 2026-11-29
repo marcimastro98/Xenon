@@ -76,6 +76,29 @@ body.overlay-frozen .twitch-status-pill.live .twitch-status-dot::after { animati
 .twitch-notice-ico { display: inline-flex; flex: 0 0 auto; }
 .twitch-notice-ico svg { width: 16px; height: 16px; }
 .twitch-notice-txt { flex: 1 1 auto; min-width: 0; }
+.twitch-notice-title, .twitch-notice-line { display: none; }
+/* Not linked: no chat can come, so its room goes to the card that links the account,
+   under the keys that work without it (Go live drives OBS). It grows with the tile. */
+body:not(.layout-editing) .twitch-wrap:has(> .twitch-notice:not([hidden])) .twitch-card--chat { display: none; }
+body:not(.layout-editing) .twitch-wrap:has(> .twitch-notice:not([hidden])) .twitch-cards { flex: 0 0 auto; }
+body:not(.layout-editing) .twitch-wrap > .twitch-notice:not([hidden]) {
+  container: twn / size; order: 1; flex: 1 1 0; min-height: 120px;
+  flex-direction: column; justify-content: center; gap: 10px;
+  margin: 0; padding: 16px; border-radius: 14px; text-align: center; font-weight: 600;
+}
+body:not(.layout-editing) .twitch-notice:not([hidden]) > :is(.twitch-notice-title, .twitch-notice-line) { display: block; }
+body:not(.layout-editing) .twitch-notice:not([hidden]) > .twitch-notice-ico {
+  display: grid; place-items: center; width: clamp(40px, 22cqh, 112px); aspect-ratio: 1;
+  border-radius: 28%; background: rgba(var(--accent-rgb), 0.14);
+}
+body:not(.layout-editing) .twitch-notice:not([hidden]) > .twitch-notice-ico svg { width: 50%; height: 50%; }
+.twitch-notice-title { font-size: clamp(16px, 6cqh, 28px); font-weight: 800; color: var(--text, #e7e9ee); }
+.twitch-notice-line { max-width: 34em; font-size: clamp(12px, 3.6cqh, 16px); color: var(--text-dim, #8b91a1); }
+body:not(.layout-editing) .twitch-notice:not([hidden]) > .twitch-notice-txt {
+  flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; padding: 0 20px;
+  border-radius: 12px; background: rgba(var(--accent-rgb), 0.18); font-weight: 800;
+}
+@container twn (max-height: 220px) { .twitch-notice-line, .twitch-notice-ico { display: none !important; } }
 
 /* ── Cards (flex column so card `order` from DashboardLayout.css works) ── */
 .twitch-cards { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }

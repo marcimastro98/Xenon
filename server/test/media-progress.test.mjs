@@ -206,7 +206,7 @@ test('every rule is for the Liquid look, and elsewhere the line is not drawn', (
   const selectors = CSS.split('\n').filter((l) => /^\s*[.:[]/.test(l) && /\{|,$/.test(l));
   assert.ok(selectors.length > 60);
   for (const line of selectors) {
-    if (line === '.media-progress { display: none; }' || line === '.ph-note { display: none; }') continue;
+    if (line === '.media-progress { display: none; }' || line === '.ph-note, .ph-apps { display: none; }') continue;
     assert.match(line, /^\s*:root\[data-style="liquid"\]/, line);
   }
   assert.match(CSS, /^\.media-progress \{ display: none; \}$/m);
@@ -229,7 +229,7 @@ test('no white handle on any bar of the widget: the fill alone shows the level',
 
 test('no cover is a plain well with a note, not the green equaliser of the other looks', () => {
   assert.match(INDEX, /<div class="ph-eq">[^\n]*\n\s*<svg class="ph-note" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">/);
-  assert.match(CSS, /^\.ph-note \{ display: none; \}$/m, 'the other looks keep their placeholder');
+  assert.match(CSS, /^\.ph-note, \.ph-apps \{ display: none; \}$/m, 'the other looks keep their placeholder');
   assert.match(CSS, /\.media-art:not\(\.has-image\) \{\n  background: var\(--lg-key\);\n  box-shadow: none;\n\}/);
   assert.match(CSS, /\.media-placeholder::before \{ content: none; \}/, 'no glow');
   assert.match(CSS, /:is\(\.ph-eq, \.ph-label\) \{ display: none; \}/, 'no bars, no capitals under the note');
@@ -259,4 +259,20 @@ test('a wide tile starts the cover under the tabs and leaves the waveform its st
   assert.match(wide, /\.media-pane-play:not\(\[hidden\]\) \{[^}]*align-content: start;/);
   assert.match(wide, /\.media-panel:not\(\.lyrics-open\) \.media-art \{ width: min\(100cqh, 100cqw - 300px, 560px\); max-width: none; \}/);
   assert.match(wide, /\.media-panel:not\(\.lyrics-open\):has\(> \.media-viz\) \.media-art \{ width: min\(100cqh - 60px, 100cqw - 300px, 560px\); \}/);
+});
+
+// 28 Nov 2026: on a 2560x1440 monitor the music tile is 1340px tall; a cover stopped at 560px left
+// a 423px band of nothing in it (tools/first-run-journey/look.mjs --size all).
+test('a tall music tile lets the cover grow to 760px', () => {
+  const tall = read('../components/MediaPanel/LiquidPlayerSpotify.css');
+  assert.ok(tall.includes('--mp-art: clamp(120px, min(100cqw - 36px, 100cqh - 380px), 760px);'));
+  assert.ok(tall.includes('--mp-art: clamp(120px, min(100cqw - 36px, 100cqh - 430px), 760px);'));
+});
+
+test('a narrow tall Liquid player spreads its words and keys to the bottom: no blank band under them', () => {
+  const css = read('../components/MediaPanel/LiquidPlayerSpotify.css');
+  const tall = css.slice(css.indexOf('(orientation: portrait) and (min-height: 520px)'), css.indexOf('Tall but short of that'));
+  assert.match(tall, /grid-template-rows: auto minmax\(0, 1fr\)/, 'the words and keys take the rows left under the cover');
+  assert.match(tall, /align-content: space-between/, 'spread down to the bottom');
+  assert.match(tall, /--mp-spare: max\(0px, 100cqh - var\(--mp-art\) - 420px\)/, 'the keys grow only with real spare height');
 });

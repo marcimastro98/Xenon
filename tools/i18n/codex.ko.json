@@ -5,7 +5,7 @@
     "cx.h1": "두 번째 화면에서 쓰는 OpenAI Codex",
     "cx.lede": "Xenon의 Codex 타일은 요금제 사용량 구간, 일별 토큰, PC에서 작업 중인 세션과 그 요청을 허용, 거부, Codex에서 답하기와 함께 보여 줍니다. PC 옆 화면에 둡니다. Xeneon Edge, 모니터, 태블릿 또는 페어링한 휴대폰입니다.",
     "cx.updated": "최종 업데이트: 2026년 10월 6일",
-    "cx.intro": "<strong>+</strong> 버튼의 <strong>시스템</strong>에서 타일을 추가하세요. PC에 Codex가 설치되어 로그인되어 있으면 요금제는 바로 표시됩니다. 세션과 승인은 Codex를 연결해야 하며, 타일에서 바로 할 수 있습니다. Windows에서 동작하며 macOS와 Linux는 베타입니다.",
+    "cx.intro": "<strong>+</strong> 버튼의 <strong>시스템</strong>에서 타일을 추가하세요. PC에 Codex가 설치되어 로그인되어 있으면 요금제는 바로 표시됩니다. 세션과 승인은 Codex를 연결해야 하며, 타일에서 바로 할 수 있습니다. Windows, macOS, Linux에서 동작합니다.",
     "cx.jump.plan": "요금제 사용량",
     "cx.jump.sessions": "세션",
     "cx.jump.approve": "승인",

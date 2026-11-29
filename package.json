@@ -1,6 +1,6 @@
 {
   "name": "xenon-edge-widget",
-  "version": "5.2.0",
+  "version": "5.3.0",
   "description": "A self-contained local dashboard for any second screen — a monitor, a touchscreen, a paired phone or tablet, a CORSAIR Xeneon Edge: media controls, audio devices, microphone mute, calendar, notes and live system stats, on Windows, macOS and Linux.",
   "private": true,
   "main": "server/server.js",
@@ -27,6 +27,7 @@
     "map:open": "node tools/map/map-html.mjs --open",
     "capture:build": "node tools/build-capture.mjs",
     "bit:export": "node tools/bit-export/cli.mjs",
+    "bit:lab": "node tools/bit-lab/cli.mjs",
     "doctor": "node tools/doctor.mjs",
     "version:set": "node tools/set-version.mjs",
     "postinstall": "node tools/link-shared.mjs",

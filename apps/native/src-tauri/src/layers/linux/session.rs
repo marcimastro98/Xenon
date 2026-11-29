@@ -1,10 +1,7 @@
 // Linux: whether this session can draw layer windows at all, and through what.
 
 use std::sync::atomic::Ordering;
-use gtk::gdk::prelude::MonitorExt;
-use gtk::glib::object::{Cast, ObjectType};
-use gtk::glib::translate::ToGlibPtr;
-use gtk::prelude::{GtkApplicationExt, GtkWindowExt, WidgetExt};
+use gtk::glib::object::ObjectType;
 use super::{SHELL, USABLE};
 use super::super::layer_shell;
 

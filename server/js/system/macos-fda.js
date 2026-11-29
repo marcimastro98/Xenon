@@ -1,26 +1,28 @@
 'use strict';
 
 // ── macOS: Xenon lost Full Disk Access ──────────────────────────────────────
-// One notice, once per dashboard load, when macOS has taken the permission
-// away — which it does BY ITSELF. The grant is bound to the app's code
-// signature, Xenon's is ad-hoc (no paid Apple certificate), and an ad-hoc
-// signature's hash changes with every build. So every Xenon update silently
-// revokes Full Disk Access, and the user is never told.
+// One notice, once per dashboard load, when macOS took away a permission this
+// Mac had given: the user turned it off, or a build signed differently from
+// the last one lost it (every build did, while Xenon was ad-hoc signed, before
+// October 2026). Without the notice the only symptom is silence: the server
+// keeps the index out of the home folder while the grant is missing (walking
+// it meant a macOS dialog per protected folder, on every pass), so search
+// stops finding anything and the Disk widget's map goes empty, without a word.
 //
-// What that looked like before this existed: search stopped finding anything
-// and the Disk widget's map went empty, both without a word — and because the
-// index then tried to walk the home folder anyway, macOS asked permission for
-// the Desktop, then Documents, then Downloads, then Photos, then Music, on
-// every pass. Measured on macOS 26: five dialogs before the dashboard had
-// finished starting, again a minute later, for two hours.
-//
-// The server now withholds the home root while the grant is missing, so the
-// dialogs are gone — which means without this notice the only remaining symptom
-// would be silence. Hence a sticky toast that says what happened and opens the
-// right pane, rather than a line buried in Settings.
+// A permission never given is not news: on a new install the Disk widget and
+// Settings, Search say what it is for, in place. A sticky warning about it
+// over the first run would read as something broken.
 (function () {
   const t = (k, fb) => (typeof window.t === 'function' ? window.t(k) : fb);
+  const HAD = 'xenonMacFdaHad';   // this Mac once gave Xenon the permission
   let notified = false;
+
+  function remember() {
+    try { localStorage.setItem(HAD, '1'); } catch { /* storage off: it never warns */ }
+  }
+  function hadIt() {
+    try { return localStorage.getItem(HAD) === '1'; } catch { return false; }
+  }
 
   function openSettingsPane() {
     // Fixed path, no input: the server refuses it off macOS and builds the URL
@@ -40,10 +42,12 @@
     } catch {
       return false;
     }
-    // The server sets this flag ONLY on macOS and ONLY when it actually
-    // withheld a root, so there is no platform test to get wrong on this side.
-    if (!st || !st.fdaBlocked) return false;
+    // The server sets these flags ONLY on macOS (fdaBlocked only when it
+    // actually withheld a root), so there is no platform test to get wrong here.
+    if (st?.fdaGranted) remember();
+    if (!st?.fdaBlocked) return false;
     notified = true;
+    if (!hadIt()) return true;
     if (!window.XenonToast) return true;
     window.XenonToast.show({
       type: 'warning',
@@ -52,7 +56,7 @@
       // message is clamped to two, so anything longer is cut mid-sentence. The
       // full explanation lives in the Disk widget card and in Settings.
       title: t('fda_toast_title', 'Xenon ha perso un permesso'),
-      message: t('fda_toast_msg', 'L’aggiornamento gli ha tolto l’Accesso completo al disco: ricerca e mappa del disco restano vuote.'),
+      message: t('fda_toast_msg', 'macOS non gli dà più l’Accesso completo al disco: ricerca e mappa del disco restano vuote finché non lo riattivi.'),
       duration: 0,   // sticky: it is actionable and it does not fix itself
       actions: [{
         label: t('fda_toast_open', 'Apri le impostazioni'),

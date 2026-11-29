@@ -124,6 +124,34 @@ test('the hardware row uses the user\'s temperature unit and hides a missing rea
   assert.equal(m.q('.is-gpuTemp').hidden, true);
 });
 
+// Before a game the tile is the PC the game will run on, not three numbers in an empty box:
+// processor and graphics card, each named, its load over a bar, then what else it reads.
+test('before a game the PC takes the tile: each part named, its load, and what else it reads', () => {
+  const m = mount();
+  m.sandbox.shortHwName = (raw) => String(raw || '').replace(/^(AMD|NVIDIA GeForce) /, '');
+  m.W.renderWidgets();
+  const GB = 1024 ** 3;
+  m.W.onSystem({
+    cpu: 23.6, gpu: 8, cpuName: 'AMD Ryzen 7 7800X3D', gpuName: 'NVIDIA GeForce RTX 4080',
+    cpuTemp: 50, gpuTemp: 41, cpuClockMHz: 4850, gpuClockMHz: null, power: { gpu: 31.2 },
+    memory: { used: 12.4 * GB, total: 32 * GB }, vramUsed: 2.1 * GB, vramTotal: 16 * GB,
+  });
+  const col = (part) => m.q('.perfw-rig-' + part);
+  const rows = (part) => [...col(part).querySelectorAll('.perfw-rig-row')].filter((r) => !r.hidden)
+    .map((r) => r.querySelector('span').textContent + '=' + r.querySelector('b').textContent);
+  assert.equal(col('cpu').querySelector('.perfw-rig-name').textContent, 'Ryzen 7 7800X3D');
+  assert.equal(col('gpu').querySelector('.perfw-rig-name').textContent, 'RTX 4080');
+  assert.equal(col('cpu').querySelector('.perfw-rig-load').textContent, '24%');
+  assert.equal(col('gpu').querySelector('.perfw-rig-bar i').style.width, '8%');
+  assert.deepEqual(rows('cpu'), ['perf_rig_temp=122°F', 'perf_rig_clock=4.85 GHz', 'perf_ram=12.4/32 GB'],
+    'what this PC cannot read (CPU power here) is left out, never a dash');
+  assert.deepEqual(rows('gpu'), ['perf_rig_temp=106°F', 'perf_rig_power=31 W', 'perf_vram=2.1/16 GB']);
+  m.W.onSystem({ cpu: 31, gpu: null, cpuName: '', gpuName: '' });
+  assert.equal(col('cpu').querySelector('.perfw-rig-name').textContent, 'perf_cpu', 'no name: the part says what it is');
+  assert.equal(col('gpu').hidden, true, 'a graphics card the PC does not read is not drawn');
+  assert.equal(col('cpu').querySelector('.perfw-rig-bar i').style.width, '31%');
+});
+
 test('a game name is text, never markup', () => {
   const m = mount();
   m.W.renderWidgets();
@@ -425,4 +453,23 @@ test('the box of the words is the words, placed by their share of the screen', (
   assert.match(rule, /left: calc\(var\(--layer-px, 0\) \* 100%\)/);
   assert.match(rule, /width: max-content/);
   assert.match(rule, /translate: var\(--hud-tx\) var\(--hud-ty\)/);
+});
+
+// Before the first game the PC takes the tile, in two columns, with the line under it; on a
+// shorter tile the details go first, then the names and bars; a tiny one keeps the line alone.
+// Over a game (a widget layer) the chosen rows stay instead: a panel there would be a dashboard.
+test('without a game the PC fills the tile, and steps down with it', () => {
+  const CSS = readFileSync(join(HERE, '..', 'components', 'PerfWidget', 'PerfWidget.css'), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(CSS, /\.perfw-wrap\.is-idle \.perfw-main,\n\.perfw-wrap\.is-idle \.perfw-graph,\n\.perfw-wrap\.is-idle \.perfw-hw \{ display: none; \}/);
+  assert.match(CSS, /\.perfw-wrap\.is-idle \.perfw-rig \{ flex: 0 1 auto; margin-top: auto;[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(CSS, /\.perfw-wrap\.is-idle \.perfw-state \{[^}]*margin-bottom: auto;/, 'the line right under the PC, the two in the middle');
+  assert.match(CSS, /@container \(min-aspect-ratio: 11 \/ 5\) and \(min-height: 150px\) and \(min-width: 560px\) \{[^@]*\.perfw-rig-rows \{ display: flex; grid-column: 2;/,
+    'a wide flat tile keeps the details, beside the load; not a phone, where half the tile cut the labels to two letters');
+  assert.match(CSS, /\.perfw-rig-load \{ font-size: clamp\(/, 'the load grows with the tile');
+  assert.match(CSS, /@container \(max-height: 240px\) \{ \.perfw-rig-rows \{ display: none; \} \}/);
+  assert.match(CSS, /@container \(max-height: 150px\) \{ \.perfw-rig-name, \.perfw-rig-bar \{ display: none; \} \}/);
+  assert.match(CSS, /@container \(max-height: 105px\) \{ \.perfw-wrap\.is-idle \.perfw-rig \{ display: none; \}/);
+  assert.match(CSS, /html\[data-layer="overlay"\] \.perfw-wrap\.is-idle \.perfw-rig \{ display: none; \}/);
+  assert.match(CSS, /html\[data-layer="overlay"\] \.perfw-wrap\.is-idle:not\(\.hud-no-hw\) \.perfw-hw \{ display: flex; \}/);
+  assert.match(CSS, /prefers-reduced-motion: reduce\) \{ \.perfw-rig-bar i \{ transition: none; \}/);
 });

@@ -39,20 +39,24 @@ mod place;
 mod initial;
 mod foreground;
 mod display_info;
+mod notch;
 
 pub use driver::{end_visit, opened_to_nothing, seed_driver, set_driver, started_by_hand};
-pub(crate) use driver::pointer_monitor;
+pub(crate) use driver::{pointer, pointer_monitor};
 pub use home::{enter_home, exit_home};
+pub use notch::notch_at;
 pub use placement::{move_to_named_monitor, push_display_state, set_fullscreen_pref, set_placement};
 pub use reveal::{backend_port, note_startup, open_dashboard, reveal, show_now};
 use screens::PlacementCache;
 pub(crate) use screens::{app_monitors, app_primary, layer_monitor, monitors_with_primary};
 pub use screens::{allow_show_this_session, set_placement_cache};
+// Only the Windows show-desktop watch asks these.
+#[cfg(windows)]
 pub(crate) use target::{in_home_mode, owns_its_screen};
 pub use target::place_now;
 pub use watchdog::start_watchdog;
 
-pub use display_info::{display_list_json, display_state, displays};
+pub use display_info::{bit_screens_js, display_list_json, display_state, displays};
 use display_info::game_mode;
 use edge::{find_edge, is_edge_panel, is_edge_size, kiosk_off_screen, minimized, window_is_on};
 pub use edge::edge_present;

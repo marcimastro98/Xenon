@@ -3,12 +3,13 @@
  * Custom non-commercial license. Personal use only; no commercial use or
  * redistribution as your own. Attribution required. See LICENSE for terms.
  */
-// FIRST, before every other require: this arms the handlers that write down why
-// the engine did not start. The failure it most needs to catch is one of the
-// requires below throwing — a dependency that never finished installing — and a
-// handler armed after the throw would never see it. See startup-log.js for why
-// this process was the last of the three that could still die without a word.
+// FIRST, before every other require: this arms the handlers that write down why the
+// engine did not start; the requires below throwing (a dependency that never finished
+// installing) is what it most needs to see. Then the thread pool, before its first use.
+// See startup-log.js and thread-pool.js for why.
 const startupLog = require('./engine/startup-log');
+require('./engine/thread-pool.js');
+require('./engine/shared-link.js');   // server/shared before any module reads shared code
 const osTheme = require('./look/os-theme');
 startupLog.install();
 const http = require('http');
@@ -172,7 +173,7 @@ const MenuStore = require('./store-catalog/menu-store.js');
 const { LAYER_TILE_EXCLUDED } = require('./widget-options/layer-tile-excluded.js');
 async function _layerCatalog() {
   const all = ((await sdkPackagesCached().catch(() => null)) || { packages: [] }).packages
-    .map(p => ({ id: p.id, name: p.name, description: p.description, surface: p.surface, category: p.category, fit: p.fit, options: p.options, optionValues: widgetOptionsStore.valuesFor(p) }));
+    .map(p => ({ id: p.id, name: p.name, description: p.description, surface: p.surface, tile: p.tile !== false, category: p.category, fit: p.fit, options: p.options, optionValues: widgetOptionsStore.valuesFor(p) }));
   return {
     tiles: DASHBOARD_WIDGET_IDS.filter(id => !LAYER_TILE_EXCLUDED.has(id)),
     // A scene fills a whole screen: it is chosen as the wallpaper, never placed as a widget.
@@ -621,7 +622,7 @@ const vitalsNag = require('./vitals/vitals-nag').createVitalsNag({
     child.on('error', () => {});
     child.unref();
   } : null,
-  host: layersHost,
+  host: layersHost, sprite: (mood) => require('./bit/index.js').popupSprite(mood),
   broadcast: (popup) => broadcastSSE('vitals_nag', popup),
 });
 const { DATA_DIR } = require('./engine/paths.js');
@@ -818,19 +819,18 @@ function refreshHotkeyListener() {
   }
   if (!want) { _cancelHotkeyRetry(); _stopHotkeyListener(); _hotkey.state = 'off'; _hotkey.slots = {}; return; }
   if (_hotkey.proc && !changed && !_hotkey.recheck) return;   // already right
-  if (_hotkey.proc && !changed) {
-    // A recheck: start the new helper only once the old one has let its combos
-    // go, or the new one finds every combo held, by us.
-    _hotkey.proc.once('exit', () => { if (!_shuttingDown) { try { refreshHotkeyListener(); } catch { /* next save retries */ } } });
-    _stopHotkeyListener();
+  // A recheck or a new table (a preset's Deck keys, the menu's key): the new helper starts
+  // only once the old one has let its combos go, or it finds them held, by us.
+  if (_hotkey.proc || _hotkey.leaving > 0) {
+    _hotkey.state = 'starting';
+    _stopHotkeyListener(() => { if (!_shuttingDown) { try { refreshHotkeyListener(); } catch { /* next save retries */ } } });
     return;
   }
   _hotkey.recheck = false;
-  _stopHotkeyListener();
   _widgetKeys.setRelease(false);
   let helperOk = false;
   try { helperOk = fs.existsSync(HELPER_EXE); } catch {}
-  if (!helperOk) { _hotkey.state = 'helper_missing'; return; }
+  if (!helperOk) { _hotkey.state = 'helper_missing'; _hotkey.wake = refreshHotkeyListener; return; }   // helperArrived calls it
   // Fast-fail backoff. The state MUST be corrected here: this path can be
   // reached right after stopping a listener that was running (the user changed
   // the combo inside the window), and leaving 'listening' behind made Settings
@@ -1195,7 +1195,7 @@ async function installWidgetPayload(payload, origin, catalogVersion) {
     const prev = existed ? widgetOriginOf(v.id) : (trialVault.has(v.id) ? 'import' : null);
     await recordWidgetOrigin(v.id, sdkWidgets.mergeOrigin(prev, origin), catalogVersion);
     await refreshSdkScan();
-    return { ok: true, id: v.id, name: v.manifest.name, actions: v.manifest.actions, streams: v.manifest.streams, hosts: v.manifest.hosts };
+    return { ok: true, id: v.id, name: v.manifest.name, actions: v.manifest.actions, streams: v.manifest.streams, hosts: v.manifest.hosts, tile: v.manifest.tile };
   } catch {
     return { ok: false, error: 'install_failed' };
   }
@@ -1248,13 +1248,13 @@ function mcpDevDeps() {
     dashboardOpen: () => sseClients.size > 0,
     getSdkReference: (section) => require('./ai/ai-knowledge.js').getSdkReference(section),
     validateWidgetPayload: (payload) => sdkWidgets.validateWidgetPayload(payload),
-    critiqueWidget: (id, files) => aiPresets.critiqueWidget(id, files, aiPresetDeps()),
+    critiqueWidget: (id, files) => aiPresets.critiqueWidget(id, files, aiPresetDeps()), presetDeps: aiPresetDeps,
     scanWidgetSource: (files) => SdkDiagnostics.scanWidgetSource(files),
     isInstalled: async (id) => trialVault.has(id) || !!(await sdkWidgets.readPackagePayload(SDK_WIDGETS_DIR, id)),
     isOwn: (id) => widgetExportable(id),
     install: (payload) => installWidgetPayload(payload, 'creator'),
     place: async (id) => !!(await mcpDev.ask('place', { id }, 4000)),
-    ask: (kind, args) => mcpDev.ask(kind, args),
+    ask: (kind, args, timeoutMs, payload) => mcpDev.ask(kind, args, timeoutMs, payload),
     captureRect: (where) => mcpDevCapture(where),
     listOwn: async () => aiMyWidgets.listOwn((await refreshSdkScan()).packages, widgetExportable),
     readPayload: (id) => sdkWidgets.readPackagePayload(SDK_WIDGETS_DIR, id),
@@ -1272,7 +1272,7 @@ async function handleMcpDevRoute(req, res, reqPath, json) {
   if (sub === 'pair') { json(mcpDev.startPair((await body()).name)); return; }
   if (sub === 'pair/poll') { json(mcpDev.pollPair((await body()).pairId)); return; }
   if (sub === 'pair/answer') { const b = await body(); json(await mcpDev.answerPair(b.id, b.allow === true)); return; }
-  if (sub === 'report') { const b = await body(64 * 1024); json({ ok: true, accepted: mcpDev.report(b.reqId, b.data) }); return; }
+  if (sub === 'report') { const b = await body(64 * 1024), took = mcpDev.report(b.reqId, b.data); json({ ok: true, accepted: !!took, ...(typeof took === 'object' && took?.payload ? { payload: took.payload } : {}) }); return; }
   if (sub === 'revoke') { json({ ok: await mcpDev.revoke((await body()).id) }); return; }
   if (sub === 'connect') {
     json(await aiCli.addMcpServer(String((await body()).provider || ''), [process.execPath, MCP_BRIDGE_PATH]));
@@ -1353,23 +1353,6 @@ const _storeRecoveryAt = Date.now();
 // Read here, after the legacy move and the recovery above and before anything
 // can write settings: from the next line on, a new user and an old one look alike.
 const FRESH_INSTALL = welcomeSparks.isFreshDataDir([...DURABLE_STORES, path.join(DATA_DIR, 'install-id.json')], storeSnapshots.snapshotsDir(DATA_DIR));
-
-// Shared-code bridge: expose packages/core to the browser under server/shared so
-// the existing static handler can serve /shared/* without reaching outside
-// __dirname. Normally created by `npm run link:shared` (postinstall); we re-create
-// it here best-effort so a fresh checkout or a self-update that skipped postinstall
-// still serves the shared modules. The client also keeps inline fallbacks, so a
-// failure here never breaks the dashboard.
-(function ensureSharedLink() {
-  const sharedDir = path.join(__dirname, 'shared');
-  const coreDir = path.join(__dirname, '..', 'packages', 'core');
-  try {
-    if (fs.existsSync(sharedDir) || !fs.existsSync(coreDir)) return;
-    fs.symlinkSync(coreDir, sharedDir, process.platform === 'win32' ? 'junction' : 'dir');
-  } catch (err) {
-    console.warn('[shared-link] could not create server/shared:', err.message);
-  }
-})();
 
 // Durable stores (settings/deck/tasks/timers/events/notes/lighting) are written
 // with a temp-file + fsync + atomic rename so a crash or power-loss mid-write
@@ -1636,7 +1619,6 @@ const { setMediaPreferredSource } = require('./media/preferred-source-set.js');
 // inside it would reach nobody until they update.
 
 
-
 const { hydrateArtwork } = require('./media/artwork-lookup.js');
 
 const { getWeather } = require('./weather/get-weather.js');
@@ -1838,7 +1820,7 @@ const _situations = createSituations({
     cpu: () => getCpuUsage(),
     idleSec: () => ((_idleProbe.at > 0 && Date.now() - _idleProbe.at < 60000) ? _idleProbe.sec : null),
     front: () => gameDetect.getForegroundProcess(),
-    music: async () => musicNow((await getMediaInfo()).playbackStatus),
+    music: async () => musicNow(await getMediaInfo()),
     call: async () => calls.current().length > 0 || (await micUse.read({ ownMic: wakeWordWanted() })) === true,
     open: async () => ((await runWindowsTool(['list'], 8000)).windows || []).map((w) => w.app),
     battery: async () => (await require('./power').read()).battery,
@@ -2426,7 +2408,7 @@ async function runAiTool(fnName, fnArgs, deps) {
 
   // show_lock_screen is the pre-v4.4 name for start_ambient_mode — kept as an
   // alias so old AI memories/prompts keep working.
-  const CLIENT_ACTIONS = new Set(['open_weather_panel', 'open_settings', 'open_app_switcher', 'open_sparks_shop', 'open_support_sheet', 'open_store_entry', 'open_whats_new', 'show_lock_screen', 'start_ambient_mode', 'stop_ambient_mode', 'change_theme', 'close_ai_panel', 'refresh_tasks', 'refresh_calendar', 'refresh_timers', 'go_to_page', 'switch_deck_profile', 'optimize_performance', 'restore_performance', 'customize_appearance', 'style_tile', 'create_dashboard_style', 'create_animated_background', 'configure_preferences', 'set_media_source', 'genesis_compose_page', 'genesis_add_widgets', 'genesis_duplicate_widget', 'genesis_remove_page', 'genesis_setup_deck', 'configure_deck']);
+  const CLIENT_ACTIONS = new Set(['open_weather_panel', 'open_settings', 'open_app_switcher', 'open_sparks_shop', 'open_support_sheet', 'open_store_entry', 'open_whats_new', 'show_lock_screen', 'start_ambient_mode', 'stop_ambient_mode', 'change_theme', 'close_ai_panel', 'refresh_tasks', 'refresh_calendar', 'refresh_timers', 'go_to_page', 'switch_deck_profile', 'optimize_performance', 'restore_performance', 'customize_appearance', 'style_tile', 'create_dashboard_style', 'create_animated_background', 'configure_preferences', 'set_media_source', 'add_starter_page', 'genesis_compose_page', 'genesis_add_widgets', 'genesis_duplicate_widget', 'genesis_remove_page', 'genesis_setup_deck', 'configure_deck', 'choose_pump_picture']);
 
   if (CLIENT_ACTIONS.has(fnName)) {
     const widgetsOnly = UsageMode.widgetsOnly(hub.settings && hub.settings.usageMode);
@@ -2436,7 +2418,7 @@ async function runAiTool(fnName, fnArgs, deps) {
       return { fnResult: refused, clientActions, pendingScreenImage };
     }
     const miss = fnName === 'go_to_page' ? goToPageMiss(fnArgs)
-      : fnName === 'style_tile' ? TileMaterial.requestMiss(fnArgs) : null;
+      : fnName === 'style_tile' ? TileMaterial.requestMiss(fnArgs) : fnName === 'add_starter_page' ? require('./starter-presets/tool.js').requestMiss(fnArgs) : null;
     if (miss) return { fnResult: miss, clientActions, pendingScreenImage };
     // No dashboard: the driver page's Performance Mode does it (js/performance/driver-perf.js)
     // and its card on the screen says how it went.
@@ -2682,6 +2664,8 @@ async function runAiTool(fnName, fnArgs, deps) {
       fnResult = await streamingToolsBranches['spotify_control']({ fnName, fnArgs, clientActions, runAction, phoneRefusal, provider, remote, pictures, uiLang, surface, apiKey, latestUserText }, { streams });
     } else if (fnName === 'home_assistant') {
       fnResult = await smartHomeToolsBranches['home_assistant']({ fnName, fnArgs, clientActions, runAction, phoneRefusal, provider, remote, pictures, uiLang, surface, apiKey, latestUserText }, { deckHa });
+    } else if (fnName === 'home_camera') { // the cameras and the house (smart-home/camera-look.js); a picture it may look at rides like capture_screen's
+      fnResult = await require('./smart-home/camera-look.js').branches.home_camera({ fnArgs, clientActions, provider, look: (jpeg) => { pendingScreenImage = jpeg; } }, { deckHa, deckUnifi });
     } else if (fnName === 'discord_voice') {
       fnResult = await discordToolsBranches['discord_voice']({ fnName, fnArgs, clientActions, runAction, phoneRefusal, provider, remote, pictures, uiLang, surface, apiKey, latestUserText }, { discordLink });
     } else if (fnName === 'list_audio_devices') {
@@ -2703,8 +2687,6 @@ async function runAiTool(fnName, fnArgs, deps) {
 
   return { fnResult, clientActions, pendingScreenImage };
 }
-
-
 
 const { getFfmpegPath } = require('./ffmpeg-install/ffmpeg-path.js');
 
@@ -2857,13 +2839,12 @@ const { _comboHeldBy, _deckShortcutStatus } = require('./deck/shortcut-questions
 
 const { _appAudioAvailable } = require('./audio/app-audio-available.js');
 
-// What the Xenon menu shows (xenon-menu.js): read from the settings and the
-// runtime state, never a path, a window title or a file name.
+// What the Xenon menu shows (xenon-menu.js): settings and runtime state, never a path, a title or a file name.
 // The Store's pictures and its count of updates (menu-store.js).
 const _menuStore = () => MenuStore.read({
   catalog: () => communityCatalog.fetchVisibleCatalog(false),
   packages: async () => (await sdkPackagesCached()).packages.map((p) => ({ id: p.id, version: p.version, catalogVersion: widgetCatalogVersionOf(p.id) })),
-  installs: (hub.settings || {}).contentInstalls,
+  installs: (hub.settings || {}).contentInstalls, news: (pkgs) => require('./store-drops/engine-drops.js').read(pkgs),
 });
 
 // A widget key with no row in the hotkey table lost it: to a combination already
@@ -2896,11 +2877,11 @@ async function _xenonMenuState() {
     monitors: layersHost.monitors(),
     layerNow: { whenOff: _situations.hidden(), keyOff: _widgetKeys.hidden(), keyPeek: !_widgetKeys.holdsRelease(), gaming: gameDetect.isGameRunning() },
     layerSteps: layersEdit.steps(),
-    perfHud: hs.perfHud,
+    perfHud: hs.perfHud, rtss: require('./rtss/index.js').state(),
     tiles: catalog.tiles,
     packages: catalog.packages,
     shots: store.shots,
-    storeUpdates: store.updates,
+    storeUpdates: store.updates, storeNews: store.news,
     deckKeys: LayerKey.choices(await readDeckConfigs()),
     scenes: catalog.scenes,
     capture: captureOptions(),
@@ -2929,6 +2910,8 @@ async function _xenonMenuState() {
     quiet: hs.notifications && hs.notifications.quiet,
     companionOn: !!(hs.aiFeatures && hs.aiFeatures.enabled === true && hs.aiFeatures.gameCompanion === true),
     power: await require('./power').read().catch(() => null),
+    pump: await require('./pump-screen/index.js').menuState().catch(() => null),
+    airflow: await require('./airflow/index.js').menuState().catch(() => null),
   });
 }
 
@@ -3016,8 +2999,7 @@ async function buildBackup() {
   // must carry them: there is no "re-enter it" prompt for a calendar after a
   // restore, and the feed would simply vanish (see the section comment above).
   if (Array.isArray(settings.calendarFeeds)) safeSettings.calendarFeeds = settings.calendarFeeds;
-  // Scene pictures live in files (scene-images.js); a backup carries them
-  // inside the scenes, as it always did, so it restores on any PC.
+  // Scene pictures live in files (scene-images.js); a backup carries them inside the scenes.
   safeSettings.ambientScenes = await sceneImages.inlineForBackup(settings.ambientScenes, UPLOADS_DIR);
   const notesState = await readNotes().catch(() => ({ v: 1, activeId: '', notes: [] }));
   return {
@@ -3041,6 +3023,7 @@ async function buildBackup() {
       gameSessions: _gameSessions.exportData(),
       background: await _buildBackupBackground(settings),
       font: await _buildBackupFont(settings),
+      pump: await require('./pump-screen/index.js').backup.save().catch(() => null), bit: await require('./bit/index.js').backup.save().catch(() => null),
     },
   };
 }
@@ -3233,9 +3216,9 @@ async function applyBackup(bundle, { remote = false, keepDeckActions = false } =
   if (Array.isArray(d.aiMemory)) await apply('aiMemory', () => aiMemory.importFacts(d.aiMemory));
   if (d.guardian && typeof d.guardian === 'object') await apply('guardian', () => guardian.importStore(d.guardian));
   if (Array.isArray(d.gameSessions)) await apply('gameSessions', () => _gameSessions.importData(d.gameSessions));
+  if (d.pump && typeof d.pump === 'object') await apply('pump', () => require('./pump-screen/index.js').backup.restore(d.pump)); if (d.bit && typeof d.bit === 'object') await apply('bit', () => require('./bit/index.js').backup.restore(d.bit));
 
-  // hub.settings is the maintained in-memory mirror (just updated when the
-  // settings section applied) — no need to re-read the file from disk.
+  // hub.settings is the in-memory mirror the settings section just updated: no re-read.
   const deckNow = await readDeckStore().catch(() => null);
   const needsSetup = _backupNeedsSetup(bundle.secretsConfigured, hub.settings || {}, await _readStreamTokensSnapshot(), d.settings, d.deck, deckNow);
   // SDK widget / Ambient-scene packages live in DATA_DIR/widgets and don't travel
@@ -4310,8 +4293,8 @@ const CSRF_MUTATION_PATHS = new Set([
   // back for the user either.
   '/update/auto/postpone',
   // Marks What's New and the fixes of a release as read. A page on another site
-  // could otherwise make sure the user never hears about an update. The hints and screens-off the same.
-  '/update/notice-seen', '/hints/seen', '/hints/reset', '/screens-off',
+  // could otherwise make sure the user never hears about an update. The hints, screens-off, pump screens and Bit the same.
+  '/update/notice-seen', '/hints/seen', '/hints/reset', '/screens-off', '/pump', '/pump/hello', '/pump/here', '/pump/colors', '/pump/picture', '/api/lighting/icue-import', '/api/bit/hatch', '/api/bit/wear', '/api/bit/name', '/api/bit/prefs', '/api/bit/seen', '/api/bit/talk', '/api/bit/publish', '/api/bit/claim', '/api/bit/buy', '/api/bit/perk', '/api/home/cameras/consent', '/api/usage/mark', '/api/checkin/filed', '/api/checkin/answer',
   // Bit's messages: filing one, or spending the day's on a page nobody sees, is
   // not something another site may do for the user.
   '/bit/messages/file',
@@ -4636,7 +4619,7 @@ const CSRF_MUTATION_PATHS = new Set([
   // A vertical, smaller or GIF copy of a video, and stopping one.
   '/captures/export', '/captures/export-cancel',
   '/api/ai-local/scan', // the hardware scan for local models: it saves what it found in the settings
-  '/startup/auto-open',   // asks for a browser tab at every sign-in: never from a page on another site
+  '/startup/auto-open', '/api/starter/browser',   // ask for a browser tab at every sign-in: never from another site
 ]);
 
 function isAllowedRequest(req) {
@@ -4690,12 +4673,12 @@ remoteAccessLib.useGetMutators(CSRF_MUTATION_PATHS);
 const remoteAccess = remoteAccessLib.createRemoteAccess({ dir: DATA_DIR });
 remoteAccess.load().catch((e) => console.error('[remote-access] load failed:', e.message));
 
-// Web Push (T2c). Loaded eagerly because it is cheap (a JSON file that is
-// usually absent) and because `webPushNotify` below is called from timers that
-// must not await a first-use disk read. It mints NOTHING until the user asks:
-// the key pair appears on disk the first time a device subscribes.
+// Web Push (T2c). Loaded eagerly because it is cheap (a JSON file that is usually absent) and
+// because `webPushNotify` below is called from timers (and the doorbell) that must not await a
+// first-use disk read. It mints NOTHING until the user asks: the keys come with the first device.
 const webPush = webPushLib.createWebPush({ dir: DATA_DIR, log: (m) => console.log(m) });
 webPush.load().catch((e) => console.error('[web-push] load failed:', e.message));
+require('./smart-home/doorbell.js').usePush(webPushNotify);
 
 /**
  * The one place anything in this server sends a notification to a phone.
@@ -5728,15 +5711,15 @@ const handleRequest = async (req, res) => {
       if (_features.genesis === true) {
         const ds = (aiBody.dashboardState && typeof aiBody.dashboardState === 'object') ? aiBody.dashboardState : null;
         const _avail = (ds && Array.isArray(ds.availableWidgets) ? ds.availableWidgets : [])
-          // 64, not 32: the list has grown past 40, and the cut fell on the
-          // newest widgets (search, disk, transfer, phone…), which the model was
-          // then never told exist.
+          // 64, not 32: past 40 widgets the cut fell on the newest ones (search, disk,
+          // transfer, phone…), which the model was then never told exist.
           .filter(w => typeof w === 'string').slice(0, 64).map(w => w.slice(0, 24));
         const _pages = (ds && Array.isArray(ds.pages) ? ds.pages : [])
           .filter(p => p && typeof p === 'object').slice(0, 8)
           .map(p => ({
             name: String(p.name || '').slice(0, 40),
-            widgets: (Array.isArray(p.widgets) ? p.widgets : []).slice(0, 64).map(w => String(w).slice(0, 24)),
+            widgets: (Array.isArray(p.widgets) ? p.widgets : []).slice(0, 64).map(w => String(w).slice(0, 24))
+              .concat((Array.isArray(p.mine) ? p.mine : []).slice(0, 16).map(n => `your widget "${String(n).replace(/[^\p{L}\p{N} '&.-]/gu, '').slice(0, 40)}"`)),
           }));
         const _maxPages = (ds && Number.isFinite(ds.maxPages)) ? ds.maxPages : 8;
         AI_FUNCTIONS.push(
@@ -5773,7 +5756,7 @@ const handleRequest = async (req, res) => {
           }, required: ['profile', 'keys'] } },
         );
         _genesisText = ` GENESIS (dashboard composer) is ENABLED. Available widget ids: ${_avail.join(', ') || 'unknown'}.` +
-          ` Current pages: ${_pages.map(p => `"${p.name}" [${p.widgets.join(', ') || 'empty'}]`).join('; ') || 'none'} (max ${_maxPages} pages).` +
+          ` Current pages: ${_pages.map(p => `"${p.name}" [${p.widgets.join(', ') || 'empty'}]`).join('; ') || 'none'} (max ${_maxPages} pages). A "your widget" is one the user installed or made: to change it use my_widgets then create_widget with its id (tool group create), not genesis.` +
           ' When the request names a clear activity or theme (e.g. "build me a streaming page"), pick the most relevant widgets (3-6) and call genesis_compose_page with a short fitting name: no need to ask which widgets.' +
           ' When the request is GENERIC ("create a new dashboard/page" with no purpose), do NOT compose yet: first ask, in the user\'s language, one short question about what the page is for, suggesting 2-3 concrete examples (e.g. gaming, work/focus, music, streaming). If useful, follow up with at most ONE more question about what they want to see on it, then compose. Never ask more than two questions before composing.' +
           ' RICH LAYOUT: compose thoughtfully, not just a flat row of tiles:' +
@@ -7418,7 +7401,7 @@ setInterval(() => { broadcastMediaNow().catch(() => {}); }, 2000).unref();
 // the interval (a cold LHM call, a busy machine) would otherwise queue ticks on
 // top of each other, and at 1s that stops being theoretical.
 async function _systemTick() {
-  if (sseClients.size > 0 && !screensOff.readsWait(sseClients)) {
+  if ((sseClients.size > 0 && !screensOff.readsWait(sseClients)) || require('./rtss/index.js').drawing()) {
     try {
       const sys = await getSystemInfo();
       broadcastSSE('system', sys);
@@ -7526,13 +7509,13 @@ function _gracefulShutdown() {
   _calendarReminders.stop();
   deckShortcutRunner.stop();
   mcpDev.close();
-  featureRoutes.stop();
+  const featureStops = featureRoutes.stop();
   // Flush a pending (debounced) lighting persist so the last change survives.
   // The promise is awaited by the exit path below — firing it and exiting
   // immediately could kill the process mid write-fsync-rename. A game session
   // in progress is closed and saved the same way.
-  let shutdownFlush = Promise.resolve();
-  try { shutdownFlush = _flushLightingPersist().catch(() => {}); } catch {}
+  let shutdownFlush = featureStops.catch(() => {});
+  try { shutdownFlush = Promise.all([shutdownFlush, _flushLightingPersist()]).catch(() => {}); } catch {}
   // The apps Core Shield moved go back while this process can still reach them.
   try { shutdownFlush = Promise.all([shutdownFlush, perfSession.shield.stop()]).catch(() => {}); } catch {}
   try { const sessions = _gameSessions.flush(); shutdownFlush = Promise.all([shutdownFlush, sessions]).catch(() => {}); } catch {}

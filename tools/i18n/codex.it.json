@@ -5,7 +5,7 @@
     "cx.h1": "OpenAI Codex su un secondo schermo",
     "cx.lede": "Il riquadro Codex di Xenon mostra le finestre di utilizzo del tuo piano, i token al giorno, le sessioni al lavoro sul PC e ogni loro richiesta, con Consenti, Nega e Rispondi in Codex. Sta sullo schermo accanto al PC: uno Xeneon Edge, un monitor, un tablet o un telefono abbinato.",
     "cx.updated": "Ultimo aggiornamento: 6 ottobre 2026",
-    "cx.intro": "Aggiungi il riquadro dal pulsante <strong>+</strong>, sotto <strong>Sistema</strong>. Il piano funziona appena Codex è installato e ha un account collegato sul PC. Sessioni e approvazioni richiedono di collegare Codex, cosa che fai dal riquadro stesso. Funziona su Windows, e su macOS e Linux, che sono in beta.",
+    "cx.intro": "Aggiungi il riquadro dal pulsante <strong>+</strong>, sotto <strong>Sistema</strong>. Il piano funziona appena Codex è installato e ha un account collegato sul PC. Sessioni e approvazioni richiedono di collegare Codex, cosa che fai dal riquadro stesso. Funziona su Windows, macOS e Linux.",
     "cx.jump.plan": "Utilizzo del piano",
     "cx.jump.sessions": "Sessioni",
     "cx.jump.approve": "Approvazioni",

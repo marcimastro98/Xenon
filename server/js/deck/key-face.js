@@ -81,7 +81,7 @@
         base.iconFrag = null;
       }
     }
-    if (ss.label) base.labelEl.textContent = on ? ss.label : base.labelText;
+    if (ss.label) setLabelText(base.labelEl, on ? ss.label : base.labelText);
     if (ss.color) {
       if (on) { node.classList.add('has-accent'); node.style.setProperty('--key-accent', ss.color); }
       else if (base.accent) { node.style.setProperty('--key-accent', base.accent); }
@@ -119,6 +119,13 @@
     node._cycleAt = index;
     const pips = node.querySelectorAll(':scope > .deck-key-cycle > .pip');
     pips.forEach((p, i) => p.classList.toggle('is-at', i === index));
+  }
+
+  // The lit face's title, with its width as a step (data-fit), as key-cap.js gives the base face's:
+  // CSS shrinks a long one to stay whole on the key instead of ending it in "…".
+  function setLabelText(label, text) {
+    label.textContent = text;
+    label.dataset.fit = window.Xenon.format.emStep(text, 5, 10.5);
   }
 
   // The colour also goes in a variable: a cap style that inks its labels (Comic)

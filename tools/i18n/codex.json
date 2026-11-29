@@ -5,7 +5,7 @@
     "cx.h1": "OpenAI Codex on a second screen",
     "cx.lede": "Xenon’s Codex tile shows the usage windows of your plan, your tokens per day, the sessions working on your PC and every request they make, with Allow, Deny and Answer in Codex. It lives on the screen next to your PC: a Xeneon Edge, a monitor, a tablet or a paired phone.",
     "cx.updated": "Last updated: 6 October 2026",
-    "cx.intro": "Add the tile from the <strong>+</strong> button, under <strong>System</strong>. The plan works as soon as Codex is installed and signed in on the PC. Sessions and approvals need Codex to be connected, which you do from the tile itself. It runs on Windows, and on macOS and Linux, which are in beta.",
+    "cx.intro": "Add the tile from the <strong>+</strong> button, under <strong>System</strong>. The plan works as soon as Codex is installed and signed in on the PC. Sessions and approvals need Codex to be connected, which you do from the tile itself. It runs on Windows, macOS and Linux.",
     "cx.jump.plan": "Plan usage",
     "cx.jump.sessions": "Sessions",
     "cx.jump.approve": "Approvals",

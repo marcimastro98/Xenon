@@ -169,6 +169,10 @@
     const countSlot = el('span', 'fanw-count');
     head.appendChild(countSlot);
     wrap.appendChild(head);
+    // Who drives these fans and why (Airflow), filled and kept current by airflow-line.js.
+    const airSlot = el('div', 'fanw-air-slot');
+    if (window.FansAirflowLine) window.FansAirflowLine.fill(airSlot);
+    wrap.appendChild(airSlot);
 
     if (fans === null) {
       countSlot.remove();
@@ -206,6 +210,7 @@
       if (shown) countSlot.textContent = String(shown); else countSlot.remove();
 
       const body = el('div', 'fanw-scroll');
+      body.dataset.fans = shown > 6 ? 'many' : shown > 3 ? 'some' : 'few'; // how tall a row may grow (FansWidget.css)
       groups.forEach(g => {
         const sect = el('div', 'fanw-group');
         // With one source the heading is just a label for the obvious — the tile
@@ -261,6 +266,7 @@
   async function seed() {
     if (!tiles().length || seedInflight) return;
     seedInflight = true;
+    if (window.FansAirflowLine) window.FansAirflowLine.seed();
     try {
       const d = await api('/system');
       if (d) { access = d.sensorAccess || null; platform = d.platform || null; }

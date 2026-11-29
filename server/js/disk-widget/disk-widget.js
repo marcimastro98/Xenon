@@ -107,7 +107,7 @@
   } = window.DiskWidgetHeader({ closeAdvisorModal, overviewCache, loadOverview, addRoot, renderAll });
 
   const {
-    renderCapacity, renderActions,
+    renderCapacity, renderActions, renderWaiting,
   } = window.DiskWidgetCapacityAndAdvice({ renderAll, openAdvisorModal, openTreeNode, ltrPath });
 
   function closeAdvisorModal() {
@@ -419,17 +419,17 @@
     return card;
   }
 
-  // The Full Disk Access card. It is deliberately concrete about the cause —
-  // "an update revoked it" is the difference between a user who fixes it in ten
-  // seconds and one who concludes the widget is broken — and it opens the pane
-  // itself, because the setting sits four levels deep under a name that differs
-  // per macOS version and per language.
+  // The Full Disk Access card. It names the permission and where it lives, which
+  // is the difference between a user who fixes it in ten seconds and one who
+  // concludes the widget is broken, and it opens the pane itself, because the
+  // setting sits four levels deep under a name that differs per macOS version
+  // and per language. Worded for both a new install and a permission taken away.
   function renderFdaHint() {
     const hint = el('div', 'diskw-hint');
     hint.appendChild(el('div', 'diskw-hint-mark', '⚿'));
-    hint.appendChild(el('div', 'diskw-hint-title', tr('disk_fda_title', 'macOS ha revocato un permesso a Xenon')));
+    hint.appendChild(el('div', 'diskw-hint-title', tr('disk_fda_title', 'Xenon ha bisogno dell’Accesso completo al disco')));
     hint.appendChild(el('div', 'diskw-hint-text', tr('disk_fda_text',
-      'Dopo ogni aggiornamento macOS toglie a Xenon l’Accesso completo al disco. Senza, la mappa del disco e la ricerca restano vuote. Riattivalo: togli Xenon dall’elenco e riaggiungila.')));
+      'Senza, la mappa del disco e la ricerca restano vuote. Attivalo in Impostazioni di Sistema, Privacy e Sicurezza, Accesso completo al disco. Se Xenon è già nell’elenco e attiva, toglila e riaggiungila.')));
     const btn = el('button', 'diskw-btn', tr('disk_fda_open', 'Apri le impostazioni'));
     btn.type = 'button';
     btn.addEventListener('click', () => {
@@ -445,12 +445,11 @@
     return hint;
   }
 
-  // The Xenon Helper card. The helper builds the disk index, and a setup that never
-  // brought it, or a clean-up that took it away, left this card telling people to run
-  // an installer that the setup .exe never shows them. On Windows the same verified
-  // download the setup does is one press away (the route is the one Settings uses
-  // under the Media tile). A paired phone cannot press it: that route is for the PC,
-  // so there the card only says what is missing.
+  // The Xenon Helper card. The helper builds the disk index, and a setup that never brought
+  // it, or a clean-up that took it away, left this card telling people to run an installer
+  // the setup .exe never shows them. On Windows the same verified download is one press away
+  // (the route Settings uses under the Media tile). A paired phone cannot press it: that
+  // route is for the PC, so there the card only says what is missing.
   function renderHelperHint() {
     const hint = el('div', 'diskw-hint');
     hint.appendChild(el('div', 'diskw-hint-mark', '◌'));
@@ -507,10 +506,9 @@
 
     const roots = diskState.status.roots || [];
     if (!roots.length) {
-      // macOS took the permission away, and it does so on its own: the grant is
-      // tied to the app's signature, which changes with every Xenon update. The
-      // generic "turn the live index on" card below sends the user to a setting
-      // that is already right, so this case has to name what actually happened.
+      // Xenon has no Full Disk Access: never given, or taken away. The generic
+      // "turn the live index on" card below sends the user to a setting that is
+      // already right, so this case has to name what is actually missing.
       // Xenon keeps out of the home folder in the meantime, because walking it
       // without the grant means a macOS dialog for the Desktop, one for
       // Documents, one for Downloads, one for Photos and one for Music, on
@@ -542,13 +540,7 @@
       return;
     }
     if (!diskState.overview) {
-      const idx = diskState.status.index || {};
-      const empty = el('div', 'diskw-state-card');
-      empty.appendChild(el('strong', '', idx.building
-        ? tr('disk_index_building', 'Sto imparando il disco…')
-        : tr('disk_pick_root', 'Tocca un disco o una cartella qui sopra.')));
-      if (idx.building) empty.appendChild(el('p', '', fmtNumber((idx.progress && idx.progress.files) || idx.files) + ' file'));
-      mount.appendChild(empty);
+      mount.appendChild(renderWaiting(diskState.status.index || {}));
       return;
     }
 
@@ -637,9 +629,10 @@
     renderAll();
   }
 
-  // The server learned something about a drive after answering (the
-  // background duplicate check): refetch it if it is the one on screen.
+  // The server learned something after answering: Xenon Helper arrived (the tile asks again),
+  // or the background duplicate check finished (the drive on screen is refetched).
   function onDiskUpdate(info) {
+    if (info && info.helper === true) { if (diskState.status && !diskState.status.helper) void refresh(); return; }
     if (!diskState.overview || diskState.overview.stale || !info || info.root !== diskState.overview.root) return;
     void loadOverview(false);
   }

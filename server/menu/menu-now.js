@@ -47,9 +47,12 @@ function dndTile(st, tile, act) {
 
 // Something this PC got from the Store has a newer version there: the tile says so
 // in words, and leads to the Installed page, where each one has its button. The
-// count is the Store's own (menu-store.js); unknown (null) reads as none.
+// count is the Store's own (menu-store.js); unknown (null) reads as none. With nothing
+// to update, the tile says how many of the Store's news Bit has not been read.
 function storeTile(st, tile, act) {
   const n = Number.isInteger(st.storeUpdates) && st.storeUpdates > 0 ? st.storeUpdates : 0;
+  const fresh = Number.isInteger(st.storeNews) && st.storeNews > 0 ? st.storeNews : 0;
+  if (!n && fresh) return { ...tile, sub: fresh === 1 ? k('xmenu_store_new_one') : k('xmenu_store_new_n', { n: fresh }), act, closes: true };
   if (!n) return { ...tile, sub: k('xmenu_sub_store'), act, closes: true };
   const sub = n === 1 ? k('installed_update_one') : k('installed_update_n', { n });
   return { ...tile, sub, updates: n, act: open('store:__installed'), closes: true };

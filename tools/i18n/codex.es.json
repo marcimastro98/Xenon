@@ -5,7 +5,7 @@
     "cx.h1": "OpenAI Codex en una segunda pantalla",
     "cx.lede": "El widget Codex de Xenon muestra las ventanas de uso de tu plan, tus tokens por día, las sesiones que trabajan en tu PC y cada solicitud que hacen, con Permitir, Denegar y Responder en Codex. Vive en la pantalla junto a tu PC: un Xeneon Edge, un monitor, una tablet o un teléfono emparejado.",
     "cx.updated": "Última actualización: 6 de octubre de 2026",
-    "cx.intro": "Añade el widget con el botón <strong>+</strong>, en <strong>Sistema</strong>. El plan funciona en cuanto Codex está instalado y con sesión iniciada en el PC. Las sesiones y las aprobaciones necesitan que Codex esté conectado, lo que haces desde el propio widget. Funciona en Windows, y en macOS y Linux, que están en beta.",
+    "cx.intro": "Añade el widget con el botón <strong>+</strong>, en <strong>Sistema</strong>. El plan funciona en cuanto Codex está instalado y con sesión iniciada en el PC. Las sesiones y las aprobaciones necesitan que Codex esté conectado, lo que haces desde el propio widget. Funciona en Windows, macOS y Linux.",
     "cx.jump.plan": "Uso del plan",
     "cx.jump.sessions": "Sesiones",
     "cx.jump.approve": "Aprobaciones",

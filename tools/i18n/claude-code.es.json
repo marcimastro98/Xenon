@@ -17,7 +17,7 @@
     "cc.updated": "Última actualización: 14 de octubre de 2026",
     "cc.shot.alt": "El mosaico Claude Code: cuatro sesiones a la izquierda; la abierta, con 3 de los 4 pasos de su plan hechos, espera permiso para ejecutar git push, marcado como una solicitud que publica tu trabajo, con Denegar y Permitir; la cuota de 5 horas y de 7 días arriba",
     "cc.shot.cap": "El mosaico Claude Code con cuatro sesiones, la abierta esperando tu permiso para ejecutar git push, y la cuota de 5 horas y de 7 días arriba.",
-    "cc.intro": "Añade el mosaico desde el botón <strong>+</strong>, en <strong>System</strong>. El recuento de tokens funciona desde el primer momento. La cuota real, el estado exacto de las sesiones y las aprobaciones necesitan que Claude Code esté conectado, y eso se hace desde el propio mosaico. Funciona en Windows, y en macOS y Linux, que están en beta.",
+    "cc.intro": "Añade el mosaico desde el botón <strong>+</strong>, en <strong>System</strong>. El recuento de tokens funciona desde el primer momento. La cuota real, el estado exacto de las sesiones y las aprobaciones necesitan que Claude Code esté conectado, y eso se hace desde el propio mosaico. Funciona en Windows, macOS y Linux.",
     "cc.jump.quota": "Cuota",
     "cc.jump.sessions": "Sesiones y planes",
     "cc.jump.approve": "Aprobaciones",

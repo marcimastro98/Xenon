@@ -1,6 +1,6 @@
 'use strict';
 // The Screens section of the Xenon menu, its home: the screens as they stand on the desk,
-// each saying what it shows, and for the one tapped three tabs: what it shows (the
+// each saying what it shows (pump screens under them, menu-pump.js), and for the one tapped three tabs: what it shows (the
 // dashboard or the widgets), its widgets, and its background. The widget screens and the
 // scenes keep the Widgets and Look builders' own rows, carried in `parts`; `tune` is what
 // search finds inside. Pure.
@@ -9,6 +9,7 @@ const { k, run, open } = require('./menu-rows.js');
 const { screenLabel, screensOf } = require('./menu-tune.js');
 const { widgetsSection } = require('./menu-widgets.js');
 const { lookSection } = require('./menu-look.js');
+const { pumpViews } = require('./menu-pump.js');
 
 // How this PC uses Xenon, said once for every screen: what a PC with no screen known
 // gets, and what search finds under the home.
@@ -22,7 +23,7 @@ function modeSection(st) {
         act: run({ type: 'usageMode', mode: m }) })),
     });
     if (value === 'widgets') {
-      rows.push({ kind: 'toggle', id: 'alerts', label: k('xmenu_alerts'), sub: k('xmenu_sub_alerts'), on: st.alertsOn !== false,
+      rows.push({ kind: 'toggle', id: 'alerts', label: k('xmenu_alerts'), sub: k(st.probes.callCards === false ? 'xmenu_sub_alerts_nocalls' : 'xmenu_sub_alerts'), on: st.alertsOn !== false,
         acts: { on: run({ type: 'screenAlerts', alerts: 'on' }), off: run({ type: 'screenAlerts', alerts: 'off' }) } });
     }
   }
@@ -78,13 +79,17 @@ function screenView(m, i, screens, ctx) {
   const here = ctx.dash === m.key;
   const mine = ctx.widgetRows.filter((r) => screenOfRow(r, screens[0].key) === m.key);
   const shows = [showsRow(ctx.st, n, here), ...(!i ? ctx.alerts : [])].filter(Boolean);
-  const chip = here ? k('xmenu_scr_dashboard') : k(mine.length ? 'xmenu_sec_widgets' : 'xmenu_scr_free');
+  const look = ctx.looks.find((v) => v.key === m.key);
+  // A screen with no widgets names its wallpaper: a Xenon scene there is Xenon on that
+  // screen, never "wallpaper only" (asked on Discord: it read as nothing to turn off).
+  const wall = look?.tabs.find((t) => t.id === 'wall')?.value;
+  const chip = here ? k('xmenu_scr_dashboard') : mine.length ? k('xmenu_sec_widgets') : wall || k('xmenu_scr_free');
   const tabs = [
     ...(shows.length ? [{ id: 'shows', label: k('xmenu_scr_shows'), value: chip, rows: shows }] : []),
     // The dashboard covers its screen: its widgets are its tiles, and widgets placed there
     // would sit behind it, so the tab offers none unless some are there already.
     { id: 'widgets', label: k('xmenu_sec_widgets'), value: here && !mine.length ? null : { text: String(mine.length) }, widgets: !here || mine.length > 0, rows: here ? [tilesRow()] : [] },
-    lookTab(ctx.looks.find((v) => v.key === m.key), ctx),
+    lookTab(look, ctx),
   ];
   return {
     key: m.key, label: screenLabel(m, i, screens), width: m.width, height: m.height, x: m.x, y: m.y,
@@ -110,6 +115,7 @@ function screensSection(st) {
   const mode = modeSection(st);
   const map = look.find((r) => r.kind === 'screens');
   const screens = screensOf(st);
+  const pumps = pumpViews(st);
   const ctx = {
     st, dash: String(st.scene?.dashboard || ''), looks: map ? map.screens : [],
     widgetRows: widgets.filter((r) => r.kind === 'widget'),
@@ -121,8 +127,9 @@ function screensSection(st) {
     kind: 'home', id: 'home', label: k('xmenu_scr_map'), sub: k('xmenu_scr_map_sub'),
     screens: screens.length ? screens.map((m, i) => screenView(m, i, screens, ctx)) : [loneView(ctx, mode)],
     more: map ? map.more : null,
+    pumps,
     parts: { widgets, look, mode },
-    tune: [...mode, ...widgets, ...look.flatMap((r) => (r.kind === 'screens' ? r.tune : [r]))],
+    tune: [...mode, ...widgets, ...look.flatMap((r) => (r.kind === 'screens' ? r.tune : [r])), ...pumps.flatMap((p) => p.tabs.flatMap((t) => t.rows))],
   }];
 }
 

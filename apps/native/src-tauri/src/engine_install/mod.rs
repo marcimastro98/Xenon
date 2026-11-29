@@ -51,7 +51,10 @@ pub use macos::ensure_login_item;
 
 use progress::Step;
 
-use place::{engine_answers, place_files, placed_version, wait_for_engine};
+use place::{engine_answers, place_files, wait_for_engine};
+// Only the Windows installer and the tests read the version a placed engine left.
+#[cfg(any(windows, test))]
+use place::placed_version;
 pub use selftest::selftest;
 // Only the tests read the stamp file by name.
 #[cfg(test)]
@@ -179,8 +182,27 @@ fn has_engine(root: &Path) -> bool {
 /// whose login entry went missing is repaired on the user's click, never behind
 /// their back. The one exception is phone mode on Windows, where no window is
 /// there to click on (windows::keep_task_for_phone).
+#[cfg(windows)]
 pub fn engine_on_disk() -> bool {
     target_root().map(|r| has_engine(&r)).unwrap_or(false)
+}
+
+/// After a package manager's upgrade the runtime moves, and the old one goes at
+/// the next garbage collection: point the engine at the new one at every start,
+/// before anything asks it to run.
+#[cfg(target_os = "linux")]
+pub fn keep_runtime_linked(app: &tauri::AppHandle) {
+    let Some(manager) = crate::managed::manager() else { return };
+    let Some(bundle) = packaged(app) else { return };
+    let Ok(root) = target_root() else { return };
+    if !has_engine(&root) {
+        return;
+    }
+    match linux::link_runtime(&bundle.dir.join(RUNTIME_DIR), &root) {
+        Ok(true) => log(&format!("runtime linked to the {manager} package's")),
+        Ok(false) => {}
+        Err(e) => log(&format!("runtime link to the {manager} package failed: {e}")),
+    }
 }
 
 /// The whole install. `port` is where the engine is expected to answer.

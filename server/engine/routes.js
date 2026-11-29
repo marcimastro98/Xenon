@@ -51,10 +51,11 @@ const branches = {
       const lite = await fs.promises.readFile(path.join(SERVER_DIR, 'layer-lite.html'), 'utf8');
       const tiles = LayersModel.liteTilesFor(hub.settings.layers, layerKey);
       const dashboard = LayerPage.needsDashboardHtml(tiles) ? await fs.promises.readFile(path.join(SERVER_DIR, 'index.html'), 'utf8') : '';
-      await sendPage(LayerPage.compose(lite, tiles, dashboard));
+      await sendPage(LayerPage.withGlass(LayerPage.compose(lite, tiles, dashboard), layerKey));
       return;
     }
     let html = await fs.promises.readFile(path.join(SERVER_DIR, 'index.html'), 'utf8');
+    if (!isRemote && LayersModel.isSurfaceKey(layerKey)) html = LayerPage.withGlass(html, layerKey);
     // A paired device is told so SYNCHRONOUSLY, in the document itself, before
     // any script runs — a flag arriving later over /status would be too late for
     // anything that decides at load time. It carries no privileges: the client

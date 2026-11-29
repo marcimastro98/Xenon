@@ -37,10 +37,27 @@ const GROUPS = Object.freeze({
     about: 'RGB effects and animations, lights that react to events, the lighting bridge (a plain colour or lights off need no group)',
     tools: ['set_effect', 'set_event_effect', 'set_animation', 'set_lighting_bridge'],
   },
+  pump_screen: {
+    about: 'the screen on an AIO cooler pump (the pump LCD): what it shows normally and by itself while gaming or listening, a face now, ready-made setups, alerts over it, rotation and dimming, Xenon drawing on it by itself over USB with no iCUE, adding Xenon to iCUE for it',
+    tools: ['get_pump_screen', 'show_on_pump', 'set_pump_setup', 'set_pump_style', 'set_pump_screen', 'set_pump_direct', 'add_pump_to_icue', 'choose_pump_picture'],
+  },
+  fans: {
+    about: 'the PC fans and pump driven by Xenon (Airflow): how they are and why, quieter or cooler, handing them back to the PC, turning it on, a fan left alone',
+    tools: ['get_fans', 'set_fan_mode', 'set_airflow'],
+  },
+  my_bit: {
+    about: 'the user\'s own Bit (the little companion on their dashboard): how it is and how rare, a move now, what it wears and what it can get, where it stands, its name',
+    tools: ['get_my_bit', 'bit_move', 'dress_bit', 'place_bit', 'place_bit_desktop', 'bit_teleport_style', 'rename_bit'],
+  },
+  // home_assistant (lights, switches, scenes) stays in the core: those are the quick asks.
+  home: {
+    about: 'the home cameras and the house: showing a camera in the reply, looking at one (who rang, a parcel at the door), how the house is (doors and windows left open, temperatures, lights on), what happened at home today',
+    tools: ['home_camera'],
+  },
   // deck_action_catalog stays in the core: run_deck_action looks action types up in it.
   create: {
-    about: 'making something new: a widget (or changing one of the user\'s), a readout in the top bar or the island, a theme or style, an animated background, a Deck profile, any other creation as a share code, the model creations use',
-    tools: ['create_widget', 'my_widgets', 'sdk_reference', 'preset_reference', 'create_preset', 'create_dashboard_style', 'create_animated_background', 'configure_deck', 'set_creation_model'],
+    about: 'making something new: a widget (or changing one of the user\'s), a readout in the top bar or the island, a theme or style, an animated background, a Deck profile, any other creation as a share code, the model creations use, a ready-made dashboard page (the starter layouts: Essentials, Gaming, Work, Streaming, PC monitoring)',
+    tools: ['create_widget', 'my_widgets', 'sdk_reference', 'preset_reference', 'create_preset', 'create_dashboard_style', 'create_animated_background', 'configure_deck', 'set_creation_model', 'add_starter_page'],
   },
 });
 

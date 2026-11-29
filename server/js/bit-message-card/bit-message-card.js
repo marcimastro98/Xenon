@@ -7,7 +7,9 @@
   const FOLD_MS = 20000;    // an untouched card steps aside to Bit's face
   const THANKS_MS = 4000;
   const PLAIN_MAX = 160;    // a text this short fits the card: nothing to open
-  const { GREETING, el, button, stillNow, faceHome, seat, ask } = window.BitMessageCardPieces;
+  const {
+    GREETING, el, button, stillNow, faceHome, seat, ask, presence, holdPage,
+  } = window.BitMessageCardPieces;
   let folded = null;        // the card now waiting as Bit's face
 
   function clip(media) {
@@ -61,15 +63,24 @@
 
   // ── The card ───────────────────────────────────────────────────
   // h: { tr, bit(parent, cls, clip), read(), run(), answer(option), done(),
-  //      off: { label, run }, extra(body, foot, close) -> main button, openStage() }
+  //      off: { label, run }, extra(body, foot, close) -> main button, openStage(),
+  //      card: { open, eyebrow(), offer(msg), count(), stays, quiet } } (news: js/store-catalog/catalog-drop.js;
+  //      quiet: the key of the closing button's word beside an offer, js/first-run/desk-offer.js)
   function card(msg, h) {
+    const look = h.card || {};
     const root = el('div', 'bm-card');
     root.setAttribute('aria-label', msg.title);
     let player = null;
     let timer = 0;
+    let unseen = null;       // stops waiting for somebody to be at the screen
+    let letPage = null;      // gives the page back (holdPage)
 
     function reset(cls) {
       clearTimeout(timer);
+      if (unseen) unseen();
+      unseen = null;
+      if (letPage) letPage();
+      letPage = null;
       if (player) player.destroy();
       player = null;
       root.replaceChildren();
@@ -92,6 +103,7 @@
       const row = el('div', overPicture ? 'bm-head is-over' : 'bm-head');
       player = h.bit(row, 'bm-bit', GREETING);
       const words = el('div', 'bm-words');
+      if (look.eyebrow) words.append(el('div', 'bm-eyebrow', look.eyebrow()));
       words.append(el('div', 'bm-title', msg.title));
       if (line) words.append(el('div', 'bm-line', line));
       row.append(words);
@@ -116,11 +128,11 @@
     }
 
     function drawOpen() {
-      reset('is-open');
+      reset(look.open ? 'is-open is-news' : 'is-open');
       root.setAttribute('role', 'dialog');
       const frame = mediaFrame(msg.media, 'bm-media');
       if (frame) root.append(frame);
-      head(root, '', !!frame);
+      const row = head(root, look.open ? look.offer?.(msg) || msg.line : '', !!frame);
       const body = el('div', 'bm-body');
       if (textOf(msg)) body.append(el('p', 'bm-text', textOf(msg)));
       root.append(body);
@@ -128,10 +140,20 @@
       if (h.off) foot.append(button('bm-off', h.off.label, () => { remove(); h.read(); h.off.run(); }));
       const close = () => { remove(); h.read(); };
       const main = h.extra ? h.extra(body, foot, close) : null;
-      foot.append(button('bm-quiet', h.tr('rn_ok'), close));
-      if (msg.action) foot.append(button('bm-go', msg.action.label, () => { remove(); h.run(); }));
+      // Opened by itself: "not now" leaves it unread on Bit's face, and the cross reads it.
+      const quiet = look.open ? drawFace : close;
+      foot.append(button('bm-quiet', h.tr(look.open ? 'bm_not_now' : look.quiet || 'rn_ok'), quiet));
+      if (msg.action) foot.append(button('bm-go', h.openStage ? h.tr('rn_see') : msg.action.label, () => { if (h.openStage) { h.openStage(); return; } remove(); h.run(); }));
       if (main) foot.append(main);
       root.append(foot);
+      letPage = holdPage(root, quiet);
+      if (!look.open) return;
+      const cross = button('bm-x', '×', close);
+      cross.setAttribute('aria-label', h.tr('bm_close'));
+      row.append(cross);
+      // News waits for somebody: where it may stay, it folds only after the screen was touched.
+      if (look.stays) unseen = presence(() => { unseen = null; foldLater(); });
+      else foldLater();
     }
 
     function drawPoll() {
@@ -162,7 +184,7 @@
       timer = setTimeout(() => { remove(); h.done(); }, THANKS_MS);
     }
 
-    const drawFirst = () => (msg.poll ? drawPoll() : drawClosed());
+    const drawFirst = () => (msg.poll ? drawPoll() : look.open ? drawOpen() : drawClosed());
 
     function drawFace() {
       reset('is-face');
@@ -171,6 +193,8 @@
       face.setAttribute('aria-label', msg.title);
       face.title = msg.title;
       player = h.bit(face, 'bm-bit', 'idle');
+      const waiting = look.count ? look.count() : 0;
+      if (waiting > 0) face.append(el('span', 'bm-face-count', waiting > 9 ? '9+' : String(waiting)));
       root.append(face);
       folded = root;
       refit();
@@ -179,7 +203,7 @@
     // Someone reading it is not someone ignoring it. The thank-you leaves by its own
     // timer: the card shrinks under the pointer, and a fold there would bring back a
     // poll already answered.
-    const folds = () => !['is-face', 'is-open', 'is-thanks'].some((state) => root.classList.contains(state));
+    const folds = () => root.classList.contains('is-news') || !['is-face', 'is-open', 'is-thanks'].some((state) => root.classList.contains(state));
     root.addEventListener('pointerenter', () => { if (folds()) clearTimeout(timer); });
     root.addEventListener('pointerleave', () => { if (folds()) foldLater(); });
 

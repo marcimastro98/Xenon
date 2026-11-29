@@ -11,10 +11,10 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 - Cross-site guard: the list or rule of `handleRequest` that refuses a cross-site request or a navigation.
 - JSONP: may answer `?cb=` (`JSONP_PATHS`).
 
-543 routes.
-- Asked by: 1 before the chain, 56 chain, 16 feature, 4 socket, 466 table.
-- Paired device: 29 no: REMOTE_ADMIN, 73 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 12 no: a GET that changes something, 4 no: sockets take the loopback door only, 408 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
-- Cross-site guard: 356 (none), 178 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
+576 routes.
+- Asked by: 1 before the chain, 56 chain, 49 feature, 4 socket, 466 table.
+- Paired device: 39 no: REMOTE_ADMIN, 75 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 428 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
+- Cross-site guard: 367 (none), 200 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
 - JSONP: GET /status.
 
 | Method | Address | Asked by | Body in | Paired device | Cross-site guard | JSONP | Note |
@@ -28,6 +28,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | POST | `/ai/deck-run` | table | server/ai/routes-memory.js | yes |  |  |  |
 | POST | `/ai/pc-cancel` | table | server/ai/routes.js | yes |  |  |  |
 | POST | `/ai/pc-run` | table | server/ai/routes.js | no: REMOTE_DENY |  |  |  |
+| GET | `/airflow` | feature | server/airflow/routes.js | yes |  |  |  |
 | POST | `/api/ai` | chain | server/server.js | yes |  |  |  |
 | GET | `/api/ai-local/capabilities` | table | server/ai/routes.js | yes |  |  |  |
 | GET | `/api/ai-local/models` | table | server/ai/routes.js | yes |  |  |  |
@@ -53,6 +54,18 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | POST | `/api/ai/turn/stop` | table | server/ai/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/ai/xenon/balance` | table | server/ai/routes.js | yes |  |  |  |
 | GET | `/api/battery` | table | server/system/routes-info.js | yes |  |  |  |
+| GET | `/api/bit` | feature | server/bit/routes.js | yes |  |  |  |
+| POST | `/api/bit/buy` | feature | server/bit/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/bit/claim` | feature | server/bit/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/bit/hatch` | feature | server/bit/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/bit/name` | feature | server/bit/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/bit/perk` | feature | server/bit/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
+| GET | `/api/bit/pocket` | feature | server/bit/routes.js | yes |  |  |  |
+| POST | `/api/bit/prefs` | feature | server/bit/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/bit/publish` | feature | server/bit/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/bit/seen` | feature | server/bit/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/bit/talk` | feature | server/bit/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/bit/wear` | feature | server/bit/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/calls` | table | server/transfer/routes-phone.js | yes |  |  |  |
 | POST | `/api/calls/act` | table | server/transfer/routes-phone.js | yes | CSRF_MUTATION_PATHS |  |  |
 | POST | `/api/calls/test` | table | server/transfer/routes-phone.js | yes | CSRF_MUTATION_PATHS |  |  |
@@ -61,6 +74,9 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | POST | `/api/chatgpt/cancel` | table | server/codex/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/chatgpt/conversation` | table | server/codex/routes.js | yes |  |  |  |
 | POST | `/api/chatgpt/delete` | table | server/codex/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
+| GET | `/api/checkin` | feature | server/usage-marks/routes.js | yes |  |  |  |
+| POST | `/api/checkin/answer` | feature | server/usage-marks/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/checkin/filed` | feature | server/usage-marks/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
 | POST | `/api/chime` | table | server/ai/routes.js | yes |  |  |  |
 | GET | `/api/chroma/status` | table | server/lights/routes-control.js | yes |  |  |  |
 | POST | `/api/chroma/test` | table | server/lights/routes-control.js | yes |  |  |  |
@@ -104,6 +120,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | POST | `/api/community/buy` | table | server/store-supporters/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/community/catalog` | table | server/store-catalog/routes.js | yes (GET_READ_EXCEPTIONS) | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/community/code` | table | server/store-catalog/routes.js | yes (GET_READ_EXCEPTIONS) | CSRF_MUTATION_PATHS |  |  |
+| GET | `/api/community/drops` | feature | server/store-drops/routes.js | yes |  |  |  |
 | POST | `/api/community/installed` | table | server/store-catalog/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/community/installs` | table | server/store-catalog/routes.js | yes (GET_READ_EXCEPTIONS) | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/community/limited-status` | table | server/store-catalog/routes.js | yes (GET_READ_EXCEPTIONS) | CSRF_MUTATION_PATHS |  |  |
@@ -132,6 +149,8 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | POST | `/api/community/update` | table | server/store-supporters/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/companion/cost` | table | server/ai/routes-voice.js | yes |  |  |  |
 | POST | `/api/companion/insight` | table | server/ai/routes-memory.js | yes |  |  |  |
+| GET | `/api/desktop-glass` | feature | server/desktop-glass/routes.js | no: REMOTE_DENY |  |  |  |
+| GET | `/api/desktop-glass/picture` | feature | server/desktop-glass/routes.js | no: REMOTE_DENY |  |  |  |
 | * | `/api/devclean/*` | chain | server/server.js | yes |  |  | answers "locked" until the devclean feature is unlocked, before the routes under it; under it: /api/devclean/compact (no: REMOTE_ADMIN, CSRF_MUTATION_PATHS), /api/devclean/run (GET: no: a GET that changes something; POST: yes, CSRF_MUTATION_PATHS) |
 | POST | `/api/devclean/compact` | chain | server/disk/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/devclean/overview` | chain | server/disk/routes.js | yes |  |  |  |
@@ -158,6 +177,8 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | GET | `/api/guardian/history` | table | server/system/routes-info.js | yes |  |  |  |
 | GET | `/api/ha/camera/snapshot/*` | chain | server/smart-home/routes-cameras.js | yes |  |  |  |
 | GET | `/api/ha/cameras` | table | server/smart-home/routes.js | yes |  |  |  |
+| POST | `/api/home/cameras/consent` | feature | server/smart-home/routes-home.js | yes | CSRF_MUTATION_PATHS |  |  |
+| GET | `/api/home/events` | feature | server/smart-home/routes-home.js | yes |  |  |  |
 | GET | `/api/homeassistant/dashboards` | table | server/smart-home/routes.js | yes |  |  |  |
 | GET | `/api/homeassistant/entities` | table | server/smart-home/routes.js | yes |  |  |  |
 | POST | `/api/homeassistant/service` | table | server/smart-home/routes.js | yes |  |  |  |
@@ -171,6 +192,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | GET | `/api/lighting/devices` | table | server/lights/routes.js | yes |  |  |  |
 | POST | `/api/lighting/effects` | table | server/lights/routes-control.js | yes |  |  |  |
 | POST | `/api/lighting/event` | table | server/lights/routes.js | yes |  |  |  |
+| POST | `/api/lighting/icue-import` | feature | server/lights/routes-icue-import.js | yes | CSRF_MUTATION_PATHS |  |  |
 | POST | `/api/lighting/manual` | table | server/lights/routes-control.js | yes |  |  |  |
 | POST | `/api/lighting/native` | table | server/lights/routes-control.js | yes |  |  |  |
 | POST | `/api/lighting/native/layout` | table | server/lights/routes-control.js | yes |  |  |  |
@@ -233,6 +255,8 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | GET | `/api/signalrgb/status` | table | server/lights/routes.js | yes |  |  |  |
 | POST | `/api/speak` | table | server/ai/routes-voice.js | yes |  |  |  |
 | POST | `/api/speak/stop` | table | server/ai/routes-voice.js | yes |  |  |  |
+| POST | `/api/starter/browser` | feature | server/starter-presets/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
+| GET | `/api/starter/facts` | feature | server/starter-presets/routes.js | no: REMOTE_ADMIN |  |  |  |
 | GET | `/api/startup-task` | chain | server/install/routes.js | yes |  |  |  |
 | GET | `/api/stocks` | table | server/ticker/routes.js | yes |  |  |  |
 | GET | `/api/stocks/chart` | table | server/ticker/routes.js | yes |  |  |  |
@@ -261,6 +285,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | GET | `/api/unifiprotect/snapshot/*` | chain | server/smart-home/routes-cameras.js | yes |  |  |  |
 | GET | `/api/unifiprotect/state` | table | server/smart-home/routes.js | yes |  |  |  |
 | POST | `/api/unifiprotect/test` | table | server/smart-home/routes.js | yes |  |  |  |
+| POST | `/api/usage/mark` | feature | server/usage-marks/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/vitals/caps` | table | server/vitals/routes.js | yes |  |  |  |
 | POST | `/api/vitals/nag` | table | server/vitals/routes.js | yes |  |  |  |
 | GET | `/api/vitals/popup` | table | server/vitals/routes.js | yes |  |  |  |
@@ -397,6 +422,14 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | GET | `/perf/sessions` | table | server/performance/routes.js | yes |  |  |  |
 | GET | `/ping` | chain | server/engine/routes.js | yes |  |  |  |
 | GET | `/public/*` | chain | server/server.js | yes |  |  | static files; /public itself too |
+| GET | `/pump` | feature | server/pump-screen/routes.js | no: a GET that changes something | CSRF_MUTATION_PATHS |  |  |
+| POST | `/pump` | feature | server/pump-screen/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
+| GET | `/pump-face` | feature | server/pump-screen/routes.js | no: REMOTE_ADMIN |  |  |  |
+| GET | `/pump-widget` | feature | server/pump-screen/routes.js | no: REMOTE_ADMIN |  |  |  |
+| POST | `/pump/colors` | feature | server/pump-screen/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
+| POST | `/pump/hello` | feature | server/pump-screen/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
+| GET | `/pump/here` | feature | server/pump-screen/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
+| POST | `/pump/picture` | feature | server/pump-screen/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
 | POST | `/remote/block` | table | server/remote-control/routes.js | yes |  |  |  |
 | POST | `/remote/disable` | table | server/remote-control/routes.js | yes |  |  |  |
 | POST | `/remote/enable` | table | server/remote-control/routes.js | no: REMOTE_DENY |  |  |  |

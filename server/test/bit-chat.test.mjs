@@ -4,54 +4,14 @@
 // beside a reply. The page itself is checked in the browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from './browser-source.mjs';
-import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { appStringsSource } from './i18n-source.mjs';
+import { createRequire } from 'node:module';
+import { readFileSync } from './browser-source.mjs';
+import { FakeEl, bootPlayer, BIT_ENGINE } from './bit-player-fake.mjs';
 
 const require = createRequire(import.meta.url);
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
-
-// Just enough DOM for the player: elements that keep children and attributes.
-class FakeEl {
-  constructor(tag) { this.tag = tag; this.attrs = {}; this.children = []; this.parent = null; this.textContent = ''; this.className = ''; this.isConnected = true; }
-  setAttribute(k, v) { this.attrs[k] = String(v); }
-  removeAttribute(k) { delete this.attrs[k]; }
-  getAttribute(k) { return this.attrs[k] ?? null; }
-  appendChild(c) { c.parent = this; this.children.push(c); return c; }
-  append(...cs) { cs.forEach((c) => this.appendChild(c)); }
-  replaceChildren(...cs) { this.children = []; this.append(...cs); }
-  remove() { if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); this.isConnected = false; }
-}
-
-function fakeClock() {
-  let next = 1;
-  const pending = new Map();
-  return {
-    setTimeout: (fn, ms) => { const id = next++; pending.set(id, { fn, ms }); return id; },
-    clearTimeout: (id) => { pending.delete(id); },
-    pending,
-    runNext() { const [id, t] = pending.entries().next().value; pending.delete(id); t.fn(); },
-  };
-}
-
-function bootPlayer() {
-  const clock = fakeClock();
-  const docListeners = {};
-  const document = {
-    hidden: false,
-    createElementNS: (_ns, tag) => new FakeEl(tag),
-    addEventListener: (type, fn) => { docListeners[type] = fn; },
-    removeEventListener: () => {},
-  };
-  const ctx = { document, setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout, Math, Promise, Object, Array, String, Number, Set, Map };
-  ctx.globalThis = ctx;
-  vm.createContext(ctx);
-  for (const f of ['bit-clips.js', 'bit.js', 'bit-player.js']) {
-    vm.runInContext(read(`../../packages/core/src/${f}`), ctx, { filename: f });
-  }
-  return { ctx, clock, Xenon: ctx.Xenon };
-}
 
 test('a held Bit stops its clock and picks up again when let go', () => {
   const { clock, Xenon } = bootPlayer();
@@ -110,8 +70,8 @@ test('a tile Bit follows the dashboard freezes, an overlay Bit only its own list
   const holds = new Map();
   const spy = (host, opts) => {
     const p = BitApp.mount(host, opts);
-    const real = p.hold.bind(p);
-    p.hold = (h) => { holds.set(host, h); real(h); };
+    const real = p.setPace.bind(p);
+    p.setPace = (pace) => { holds.set(host, pace === 'still'); real(pace); };
     return p;
   };
   spy(tile, { mood: 'idle' });
@@ -254,8 +214,8 @@ test('in voice mode Bit listens, thinks and talks, in the colour of the mood', (
     if (state === 'speaking') assert.equal(props['--bit-rgb'], ctx.Xenon.bit.MOOD_RGB.idle, 'talking is Bit yellow, not the thinking colour');
   }
   assert.equal(host.children.length, 1, 'one Bit, mounted once');
-  const real = player().hold.bind(player());
-  player().hold = (h) => { holds.push(h); real(h); };
+  const real = player().setPace.bind(player());
+  player().setPace = (pace) => { holds.push(pace === 'still'); real(pace); };
   // The voice view is the overlay in front: the dashboard freezes leave it moving.
   for (const cls of ['overlay-frozen', 'ambient-idle', 'game-mode']) { flip(cls, true); assert.equal(holds.at(-1), false, cls); flip(cls, false); }
   for (const cls of ['low-power-gpu', 'perf-mode']) { flip(cls, true); assert.equal(holds.at(-1), true, cls); flip(cls, false); }
@@ -370,7 +330,12 @@ test('the top bar launcher is Bit, so the phone dock that copies it is Bit too',
   const html = read('../index.html');
   assert.ok(html.indexOf('<script src="js/ai/ai-bit-chat.js">') < html.indexOf('<script src="js/phone/phone-view.js">'));
   const launcher = html.slice(html.indexOf('class="topbtn topbtn-xenon"'), html.indexOf('</button>', html.indexOf('class="topbtn topbtn-xenon"')));
-  assert.match(launcher, /<span>Bit<\/span>/);
+  // Bit alone (28 Nov 2026): no word beside him, a square key; its name for a screen reader
+  // and the tooltip say what a press does.
+  assert.doesNotMatch(launcher, /<span/);
+  assert.match(launcher, /data-i18n-aria-label="ai_voice_session"/);
+  assert.match(launcher, /data-i18n-title="ai_voice_session"/);
+  assert.match(read('../components/Topbar/Topbar.css'), /\.topbtn\.topbtn-xenon \{ padding: 0; width: 36px; justify-content: center; \}/);
   const i18n = appStringsSource();
   for (const key of ['topbar_btn_xenon', 'ph_ai']) {
     const all = strings(i18n, key);
@@ -392,7 +357,7 @@ test('Game Companion, Spotlight and the Deck show Bit, and their words say Bit',
   // the native Spotlight window loads the engine before spotlight.js
   const page = read('../spotlight.html');
   const at = (f) => page.indexOf(f);
-  for (const f of ['shared/src/bit-clips.js', 'shared/src/bit.js', 'shared/src/bit-player.js', 'js/ai/bit-app.js']) {
+  for (const f of [...BIT_ENGINE, 'js/ai/bit-app.js']) {
     assert.ok(at(f) > 0 && at(f) < at('js/spotlight/spotlight.js'), f);
   }
   // the Deck action picker shows Bit for the AI action
@@ -423,16 +388,15 @@ test('inside the Game Companion card Bit waits, looks at the screen, answers and
   ctx.fetch = async (url) => (url === '/network' ? { json: async () => ({}) } : reply);
   vm.runInContext(read('../js/game-companion/game-companion.js'), ctx, { filename: 'game-companion.js' });
   const head = () => ctx.BitApp.playerFor(els['gc-bit']);
-  const pose = (clipId, tint) => ctx.BitApp.still(clipId, 18, tint);
 
   ctx.GameCompanion.openOverlay();
   assert.equal(els['gc-insight'].textContent, 'gc_waiting');
   assert.equal(head().mood, 'idle');
-  assert.equal(els['gc-reply-bit'].innerHTML, pose('idle'));
+  assert.equal(els['gc-reply-bit'], undefined, 'one live Bit: no still pose painted by the answer');
   // the card is in front while open: game mode does not stop this Bit, the low-GPU choices do
   const holds = [];
-  const real = head().hold.bind(head());
-  head().hold = (h) => { holds.push(h); real(h); };
+  const real = head().setPace.bind(head());
+  head().setPace = (pace) => { holds.push(pace === 'still'); real(pace); };
   flip('game-mode', false); flip('game-mode', true);
   assert.equal(holds.at(-1), false, 'game-mode');
   flip('perf-mode', true); assert.equal(holds.at(-1), true, 'perf-mode'); flip('perf-mode', false);
@@ -442,18 +406,15 @@ test('inside the Game Companion card Bit waits, looks at the screen, answers and
   head().play = (id) => { played.push(id); return realPlay(id); };
   const looking = ctx.GameCompanion.analyze();
   assert.equal(head().mood, 'think');
-  assert.equal(els['gc-reply-bit'].innerHTML, pose('think', 'think'));
   await looking;
   assert.equal(els['gc-insight'].textContent, 'Prendi la torre a nord.');
   assert.equal(head().mood, 'idle', 'a nod, then back to waiting');
   assert.deepEqual(played, ['nod']);
-  assert.equal(els['gc-reply-bit'].innerHTML, pose('happy', 'done'));
 
   reply = { ok: false, json: async () => ({ error: 'x' }) };
   await ctx.GameCompanion.analyze();
   assert.equal(els['gc-insight'].textContent, 'gc_error');
   assert.equal(head().mood, 'worry');
-  assert.equal(els['gc-reply-bit'].innerHTML, pose('worry'));
 
   // an AI that cannot see, or no Sparks left: said in words, Bit worried
   reply = { ok: false, json: async () => ({ error: 'no_vision' }) };
@@ -472,25 +433,23 @@ test('inside the Game Companion card Bit waits, looks at the screen, answers and
   await ctx.GameCompanion.analyze();
   assert.equal(els['gc-insight'].textContent, 'gc_need_key');
   assert.equal(head().mood, 'worry');
-  assert.equal(els['gc-reply-bit'].innerHTML, pose('worry'));
-  // reopened, the card shows the Bit of the answer it still holds
+  // reopened, Bit keeps the mood of the answer the card still holds
   ctx.GameCompanion.closeOverlay();
-  els['gc-reply-bit'].innerHTML = '';
   ctx.GameCompanion.openOverlay();
-  assert.equal(els['gc-reply-bit'].innerHTML, pose('worry'));
-  assert.equal(els['gc-bit'].children.length, 1, 'one Bit in the head, mounted once');
+  assert.equal(head().mood, 'worry');
+  assert.equal(els['gc-bit'].children.length, 1, 'one Bit at the foot, mounted once');
 });
 
-test('the Game Companion card is Bit: a name, the game, the answer beside Bit', () => {
+test('the Game Companion card is Bit: a name, the game, the answer in a bubble over Bit', () => {
   const html = read('../index.html');
   const card = html.slice(html.indexOf('id="gc-overlay"'), html.indexOf('id="gc-analyze"'));
   assert.match(card, /id="gc-bit"/);
   assert.match(card, /class="gc-name">Bit</);
-  assert.match(card, /id="gc-reply-bit"/);
+  assert.doesNotMatch(card, /id="gc-reply-bit"/);
   assert.doesNotMatch(card, /🎮|style="/);
   // the card itself: theme colours, no glow or pulse (the pill keeps its own look)
   const css = read('../components/GameCompanion/GameCompanion.css');
-  assert.doesNotMatch(css.slice(css.indexOf('.gc-card {')), /gradient|@keyframes|animation/);
+  assert.doesNotMatch(css.slice(css.indexOf('.gc-card {')).replace('linear-gradient(var(--bit-fill) 0 0)', ''), /gradient|@keyframes|animation/);
   const i18n = appStringsSource();
   for (const key of ['gc_ask_placeholder']) {
     const all = strings(i18n, key);

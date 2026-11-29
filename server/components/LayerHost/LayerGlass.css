@@ -1,0 +1,18 @@
+/* The desktop glass (js/layers/layer-glass.js): the picture Windows shows behind the window,
+   blurred once, laid where it sits on the monitor and fixed to the window (the window is the
+   work area, so it lines up with the real desktop) under the theme's own tint. With it the
+   widgets take the dashboard's alpha again instead of the nearly solid sheet of themes-liquid.css.
+   A tile's own panel setting still wins, as it is written on the tile, and a tile with no panel
+   stays clear. */
+:root[data-style="liquid"][data-layer="desktop"][data-layer-glass] body {
+  --panel-alpha: inherit;
+  --panel-soft-alpha: inherit;
+}
+
+:root[data-style="liquid"][data-layer="desktop"][data-layer-glass] .layer-slot > .panel[data-dashboard-widget]:not([data-tile-plain]) {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, calc(0.028 * var(--panel-alpha, 1))), rgba(255, 255, 255, 0) 42%),
+    linear-gradient(var(--panel), var(--panel)),
+    var(--layer-glass-picture, none) var(--layer-glass-x, 0px) var(--layer-glass-y, 0px) / var(--layer-glass-w, 100%) var(--layer-glass-h, 100%) no-repeat fixed,
+    var(--layer-glass-color, transparent);
+}

@@ -523,10 +523,10 @@ function normalizeProfile(raw, cols, rows, index) {
     rows: pRows,
     root: normalizeFolder(raw && raw.root, pCols, pRows),
   };
-  // Redistribution marker: profiles that arrived via a share code are someone
-  // else's work and can't be re-exported. Additive — never set on own profiles;
-  // sanitizeDeckProfile strips it on export, so shared codes never carry it.
+  // Redistribution marker: profiles that arrived via a share code are someone else's work and can't be
+  // re-exported (never set on own profiles; sanitizeDeckProfile strips it on export, so codes never carry it).
   if (raw && raw.imported === true) prof.imported = true;
+  if (raw && raw.flow === true) prof.flow = true;   // a starter Deck: its keys take each screen's shape (grid-fit.js)
   if (prof.imported && /^xi_[a-z0-9]{8,32}$/.test(String(raw && raw.installId || ''))) {
     prof.installId = String(raw.installId);
   }

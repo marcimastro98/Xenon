@@ -158,10 +158,10 @@ test('on Comic the ink stays on the lines: words and key marks are the theme Tex
   assert.doesNotMatch(css, /\.deck-pmenu-(?:pick|input) \{\s*color: var\(--comic-ink\)/);
 });
 
-test('the first question has one main key: the quiet one is not painted as primary', () => {
+test('the first question has one main key, Continue, as in the app: no button the theme paints as primary', () => {
   const js = read('js', 'paired/surface-picker.js');
-  assert.match(js, /go\.className = 'settings-btn primary sp-go';/);
-  assert.match(js, /go\.className = 'settings-btn sp-go sp-go-quiet';/, 'Comic paints every .settings-btn.primary alike');
+  assert.equal(js.match(/el\('button', 'ua-go'/g)?.length, 1);
+  assert.doesNotMatch(js, /settings-btn/, 'Comic paints every .settings-btn.primary alike');
 });
 
 test('on a light Comic theme the music keys keep the dark paper of their tile', () => {

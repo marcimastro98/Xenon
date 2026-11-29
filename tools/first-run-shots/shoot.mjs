@@ -1,25 +1,33 @@
 // The pictures of the first question (server/js/first-run/usage-ask-picture.js): what a new install
-// looks like at each shape of screen, an ordinary desktop, and the three first widgets.
+// looks like at each shape of screen, an ordinary desktop, the first widgets, and each starter
+// layout of the second question (server/js/usage-ask/preset-step.js).
 // Shot on the site's own demo, so everything in them is invented, nothing from this PC.
 // server/test/first-run-pictures.test.mjs fails when one is missing or too heavy.
-// Run: node tools/first-run-shots/shoot.mjs [--out dir]   (default server/assets/first-run)
+// Run: node tools/first-run-shots/shoot.mjs [--out dir] [--presets | --desks]   (default server/assets/first-run;
+//      --presets shoots the starter layouts alone, --desks the three desktops alone, and each
+//      leaves the other pictures as they are; --presets --only <id> one starter layout's pictures)
 // Needs docs/demo: node tools/build-demo.mjs
 
 import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WALL, backdropHtml } from '../site-shots/desktop-scene.mjs';
+import { WALL, backdropHtml, macBackdropHtml } from '../site-shots/desktop-scene.mjs';
 import { VIEWPORT, shot } from '../site-shots/desktop.mjs';
 import { DOCS_DIR, startSite } from '../site-shots/serve.mjs';
 import { withScene } from '../site-shots/shoot.mjs';
 import { moreDataFor } from '../site-shots/widgets.mjs';
 import { dataUri, landscape } from '../tile-previews/art.mjs';
-import { fixtureScript } from '../tile-previews/fixtures.mjs';
+import { fixtureFor, fixtureScript } from '../tile-previews/fixtures.mjs';
 import { loadPlaywright } from '../toast-gallery/shoot.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const require = createRequire(import.meta.url);
+const starter = require('../../packages/core/src/starter-presets.js');
+const { DEFAULT_DASHBOARD_LAYOUT } = require('../../server/grid/layout-defaults.js');
+const { normalizeDashboardLayout } = require('../../server/grid/layout-normalize.js');
 const SHOT_CSS = '#demo-badge,#demo-convert,.demo-na,.xtoast-stack{display:none!important}';
 const FIXTURES = ['weather', 'calendar'];
 const QUALITY = 0.82;
@@ -32,7 +40,26 @@ export const DASHBOARDS = [
   ['dash-tall', { width: 1080, height: 1920, scale: 1 }, 540],
   ['dash-phone', { width: 390, height: 844, scale: 2, mobile: true }, 300],
 ];
+// The starter layouts as a PC that has everything gets them, on a wide screen, an Edge and a screen stood upright.
+// Essentials is the default layout: the pictures above are its own. Kept smaller than those:
+// there are twelve, and they only have to tell one layout from another.
+export const PRESET_PICTURES = starter.IDS.filter((id) => id !== 'essentials');
+// The last field is how many large keys the Deck's tile holds at that shape (measured in the app,
+// js/starter-presets/starter-page.js deckRoom): the picture's Deck fills it as a new one would.
+export const PRESET_SHAPES = [
+  ['wide', { width: 1920, height: 1080, scale: 1 }, 960, { cols: 4, rows: 3 }],
+  ['edge', { width: 2560, height: 720, scale: 1 }, 1280, { cols: 6, rows: 2 }],
+  ['tall', { width: 1080, height: 1920, scale: 1 }, 320, { cols: 8, rows: 2 }],   // drawn small: an upright screen is the narrow one of the picture
+];
+// The desktop widgets only a starter layout places, shot like the three above.
+export const PRESET_WIDGETS = [
+  ['tasks', { x: 0, y: 0.1, w: 0.33, h: 0.5 }],
+  ['calendar', { x: 0.335, y: 0.1, w: 0.33, h: 0.5 }],
+];
+const EVERYTHING = { can: { fanControl: true, powerStatus: true, frameStats: true }, found: ['discord'] };
 export const DESK = ['desk', 1280];
+// The same desktop as a Mac shows it (menu bar, Dock): the first question shows it on macOS.
+export const DESK_MAC = ['desk-mac', 1280];
 // A screen too narrow or too flat for a window keeps the wallpaper alone, without its sun: it
 // crops well at any shape and leaves the eye on the screens that hold something.
 export const DESK_PLAIN = ['desk-plain', 1280];
@@ -48,7 +75,7 @@ export const WIDGETS = [
 
 // A PNG turned into a WebP by the browser, cut to `rect` (fractions of the picture) if
 // there is one: no image library needed, and a transparent page stays transparent.
-async function toWebp(browser, png, width, rect = { x: 0, y: 0, w: 1, h: 1 }) {
+export async function toWebp(browser, png, width, rect = { x: 0, y: 0, w: 1, h: 1 }) {
   const ctx = await browser.newContext();
   try {
     const page = await ctx.newPage();
@@ -74,8 +101,24 @@ async function toWebp(browser, png, width, rect = { x: 0, y: 0, w: 1, h: 1 }) {
   }
 }
 
-async function shootDashboard(browser, base, viewport) {
-  return withScene(browser, base, { viewport, fixtures: FIXTURES }, async (page, errors) => {
+// The scene of a starter layout: its page on the default layout, and the invented data of its
+// tiles. A tile whose own picture is shot out of the grid (`crop`) keeps the demo's data: its
+// fixture would lift it off the page.
+function presetScene(id, room) {
+  const resolved = starter.resolve(id, EVERYTHING);
+  const layout = normalizeDashboardLayout(structuredClone(DEFAULT_DASHBOARD_LAYOUT));
+  starter.firstPage(layout, resolved.page);
+  // A layout with a Deck shows the keys it starts with (English titles), not the demo's own.
+  const spec = resolved.deck ? starter.deckKeys(resolved.deck, (_key, en) => en, EVERYTHING) : null;
+  const grid = spec && starter.deckGrid(room || spec, spec.keys.length);
+  const deck = spec && { ...grid, name: spec.profile, look: spec.look, keys: spec.keys };
+  // (The Deck's own extra data would lay the demo's keys over them.)
+  const fed = resolved.tiles.filter((tile) => !fixtureFor(tile)?.crop && !(deck && tile === 'deck'));
+  return { layout, deck, fixtures: [...FIXTURES, ...fed] };
+}
+
+async function shootDashboard(browser, base, viewport, scene = { fixtures: FIXTURES }) {
+  return withScene(browser, base, { viewport, ...scene }, async (page, errors) => {
     if (errors.length) throw new Error(`the demo broke: ${errors[0]}`);
     await page.addStyleTag({ content: SHOT_CSS });
     await page.waitForTimeout(300);
@@ -96,30 +139,61 @@ async function shootDesk(browser, html) {
   }
 }
 
-async function shootWidgets(browser, base, dir) {
+async function shootWidgets(browser, base, dir, plan = WIDGETS) {
   const file = path.join(dir, 'layer.png');
-  const errors = await shot(browser, base, 'layer', file, WIDGETS, fixtureScript(moreDataFor('weather')));
+  const data = plan.map(([name]) => moreDataFor(name)).filter(Boolean).map(fixtureScript).join(';');
+  const errors = await shot(browser, base, 'layer', file, plan, data);
   if (errors.length) throw new Error(`the layer page broke: ${errors[0]}`);
   return readFileSync(file);
+}
+
+async function shootDesks(browser, save) {
+  await save(DESK[0], await toWebp(browser, await shootDesk(browser, backdropHtml()), DESK[1]));
+  await save(DESK_MAC[0], await toWebp(browser, await shootDesk(browser, macBackdropHtml()), DESK_MAC[1]));
+  await save(DESK_PLAIN[0], await toWebp(browser, await shootDesk(browser, plainWall()), DESK_PLAIN[1]));
+}
+
+async function shootBasics(browser, base, tmp, save) {
+  for (const [name, viewport, width] of DASHBOARDS) await save(name, await toWebp(browser, await shootDashboard(browser, base, viewport), width));
+  await shootDesks(browser, save);
+  const layer = await shootWidgets(browser, base, tmp);
+  for (const [name, rect] of WIDGETS) await save(`widget-${name}`, await toWebp(browser, layer, WIDGET_WIDTH, rect));
+}
+
+async function shootPresets(browser, base, tmp, save, only) {
+  if (!only) {
+    const layer = await shootWidgets(browser, base, tmp, PRESET_WIDGETS);
+    for (const [name, rect] of PRESET_WIDGETS) await save(`widget-${name}`, await toWebp(browser, layer, WIDGET_WIDTH, rect));
+  }
+  for (const id of PRESET_PICTURES.filter((p) => !only || p === only)) {
+    for (const [shape, viewport, width, room] of PRESET_SHAPES) {
+      await save(`preset-${id}-${shape}`, await toWebp(browser, await shootDashboard(browser, base, viewport, presetScene(id, room)), width));
+    }
+  }
 }
 
 async function main() {
   const args = process.argv.slice(2);
   const at = args.indexOf('--out');
   const out = path.resolve(at >= 0 ? args[at + 1] : path.join(ROOT, 'server', 'assets', 'first-run'));
+  const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : '';
+  if (only && !PRESET_PICTURES.includes(only)) throw new Error(`--only takes one of ${PRESET_PICTURES.join(', ')}`);
+  const save = async (name, data) => { await writeFile(path.join(out, `${name}.webp`), data); console.log(name, data.length); };
+  if (args.includes('--desks')) {   // drawn here, no demo needed
+    await mkdir(out, { recursive: true });
+    const browser = await loadPlaywright().chromium.launch();
+    try { await shootDesks(browser, save); } finally { await browser.close(); }
+    return;
+  }
   if (!existsSync(path.join(DOCS_DIR, 'demo', 'index.html'))) throw new Error('docs/demo is missing: run node tools/build-demo.mjs first');
   await mkdir(out, { recursive: true });
   const tmp = await mkdtemp(path.join(os.tmpdir(), 'xenon-first-run-'));
   const site = await startSite(0);
   const browser = await loadPlaywright().chromium.launch();
-  const save = async (name, data) => { await writeFile(path.join(out, `${name}.webp`), data); console.log(name, data.length); };
   try {
     const base = `http://127.0.0.1:${site.port}/`;
-    for (const [name, viewport, width] of DASHBOARDS) await save(name, await toWebp(browser, await shootDashboard(browser, base, viewport), width));
-    await save(DESK[0], await toWebp(browser, await shootDesk(browser, backdropHtml()), DESK[1]));
-    await save(DESK_PLAIN[0], await toWebp(browser, await shootDesk(browser, plainWall()), DESK_PLAIN[1]));
-    const layer = await shootWidgets(browser, base, tmp);
-    for (const [name, rect] of WIDGETS) await save(`widget-${name}`, await toWebp(browser, layer, WIDGET_WIDTH, rect));
+    if (!args.includes('--presets') && !only) await shootBasics(browser, base, tmp, save);
+    await shootPresets(browser, base, tmp, save, only);
   } finally {
     await browser.close();
     await site.stop();

@@ -43,9 +43,13 @@ test('the home draws every screen where it stands, the main one first, each sayi
   assert.deepEqual(tab(dell, 'widgets').value, { text: '2' });
 });
 
-test('a screen with nothing on it says it shows only its wallpaper', () => {
-  const home = homeOf(state({ scene: { wallpaper: true }, layers: { enabled: true, widgets: [] } }));
-  assert.deepEqual(home.screens.map((v) => v.chip), [{ key: 'xmenu_scr_free' }, { key: 'xmenu_scr_free' }]);
+test('a screen without widgets names its wallpaper: a Xenon scene, or the PC\'s own', () => {
+  const home = homeOf(state({ scene: { wallpaper: true, dashboard: 'C' }, layers: { enabled: true, widgets: [] } }));
+  assert.deepEqual(home.screens.map((v) => v.chip), [{ key: 'ambient_scene_builtin' }, { key: 'xmenu_scr_dashboard' }], 'the Classic scene runs on the Dell: never "wallpaper only"');
+  const off = homeOf(state({ scene: { wallpaper: false, dashboard: 'C' }, layers: { enabled: true, widgets: [] } }));
+  assert.deepEqual(off.screens[0].chip, { key: 'xmenu_scr_own_wallpaper' });
+  const none = homeOf(state({ probes: { layers: true, usageMode: true }, layers: { enabled: true, widgets: [] } }));
+  assert.deepEqual(none.screens[0].chip, { key: 'xmenu_scr_free' }, 'no scenes on this machine: as before');
 });
 
 test('"What it shows": the dashboard moves to the screen chosen, the one in use never runs', () => {

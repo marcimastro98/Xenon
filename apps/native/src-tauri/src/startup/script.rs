@@ -78,6 +78,10 @@ pub(super) fn build(
         "anchor": layers_why.is_none() && layers::draws_anchor(),
         // It says which virtual desktop is shown (layers/desks.rs).
         "desks": layers_why.is_none() && layers::desks::supported(),
+        // The own Bit on the taskbar (layers/bit_desk.rs).
+        "bitDesk": layers_why.is_none() && layers::bit_desk::supported(),
+        // Its pocket in a little window of its own over it (pocket_window.rs).
+        "bitPocket": layers_why.is_none() && layers::bit_desk::supported(),
         // Holding View + Menu on a controller opens the Xenon menu
         // (layers/pad.rs).
         "pad": layers_why.is_none() && layers::draws_menu() && layers::pad::supported(),
@@ -127,6 +131,11 @@ pub(super) fn build(
     // (nav_policy.rs explains why widget frames must never see it).
     let signal_nonce = nav_policy::new_nonce();
     let nonce_js = nav_policy::nonce_script(&signal_nonce, port);
-    let init_script = format!("{EXTERNAL_LINK_SHIM}\n{caps_js}\n{port_js}\n{setup_js}\n{nonce_js}");
+    #[cfg(target_os = "macos")]
+    let title_js = crate::title_bar::PAGE_JS;
+    #[cfg(not(target_os = "macos"))]
+    let title_js = "";
+    // The nonce stays last; the title bar script reads `__xenonSignal` only when clicked.
+    let init_script = format!("{EXTERNAL_LINK_SHIM}\n{caps_js}\n{port_js}\n{setup_js}\n{title_js}\n{nonce_js}");
     (init_script, signal_nonce)
 }

@@ -1,0 +1,150 @@
+/* A new Bit's birth (js/bit-companion/birth.js): a stage of its own over the whole screen, the computer
+   (then the Bit, its balloon over its head) on one side and the answers on the other, one above the other on a tall screen. The canvas
+   (birth-fx.js) draws the change over everything; the rest fades when the Bit flies to its place. */
+.bbirth {
+  --bbirth-ink: var(--accent);
+  position: fixed; inset: 0; z-index: 2100; display: grid; overflow: auto;
+  color: var(--text);
+}
+.bbirth:focus { outline: none; }
+.bbirth :focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; }
+.bbirth-back { position: fixed; inset: 0; background: color-mix(in oklab, var(--bg) 92%, #000); animation: bbirth-fade 240ms ease-out both; }
+/* Opened inside the melt of the first question: the melt is the fade, the ground is there at once. */
+.bbirth.is-melted .bbirth-back { animation: none; }
+.bbirth-scene {
+  position: relative; display: grid; justify-items: center; align-content: center; gap: clamp(16px, 3vmin, 32px);
+  min-height: 100%; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  animation: bbirth-fade 240ms ease-out both;
+}
+/* Bit and the balloon over its head. The balloon's room is kept from the start, so the Bit the canvas lands
+   (birth-fx.js) is never pushed down when it speaks; a short line sits just over its head. */
+.bbirth-hero { --bbirth-fig: clamp(150px, min(60vw, 42vh), 340px); --bbirth-room: clamp(110px, 20vh, 190px); display: grid; grid-template-rows: minmax(var(--bbirth-room), auto) auto; justify-items: center; }
+.bbirth-bubble { position: relative; z-index: 1; display: grid; align-content: end; justify-items: center; }
+.bbirth-figure { width: var(--bbirth-fig); aspect-ratio: 18 / 17; }
+.bbirth-bit { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
+.bbirth-bit svg { display: block; width: 100%; height: 100%; }
+/* Switched off, the computer is the one thing to press: it gives under the finger like a real switch. */
+.bbirth-bit[data-hatch]:active svg { transform: translateY(2%) scale(0.98); }
+.bbirth-hint { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.45; text-wrap: pretty; }
+.bbirth-words { display: grid; justify-items: center; gap: 14px; width: min(100%, 34rem); text-align: center; }
+.bbirth-title { margin: 0; font-size: clamp(22px, 1.4vw + 14px, 30px); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.bbirth-lead { margin: 0; color: var(--muted-text); font-size: 16px; line-height: 1.45; text-wrap: pretty; }
+.bbirth-note { margin: 0; color: var(--muted-text); font-size: 14px; }
+.bbirth-note:empty { display: none; }
+.bbirth-tip { margin: 0; color: var(--muted-text); font-size: 14px; line-height: 1.45; text-wrap: pretty; }
+.bbirth .bitc-acts { width: 100%; }
+.bbirth .bitc-seg-btn { font-size: 15px; }
+
+/* The lines its computer types while it boots. */
+.bbirth-log {
+  display: grid; gap: 6px; min-height: calc(3 * 1.5em + 12px); margin: 0; padding: 0; list-style: none; justify-self: stretch;
+  font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace; font-size: clamp(14px, 0.6vw + 11px, 18px);
+  line-height: 1.5; color: var(--muted-text); text-align: start;
+}
+.bbirth-log li::before { content: '> '; color: var(--bbirth-ink); }
+.bbirth-log li:last-child { color: var(--text); }
+
+/* What it says once born: a comic balloon in its own colour, its tail down to its head. The figure's stage
+   keeps room over the head for its jumps, so the balloon reaches into it. */
+.bbirth-say {
+  position: relative; margin: 0 0 calc(20px - 0.11 * var(--bbirth-fig)); padding: 12px 20px; width: max-content; max-width: min(30rem, calc(100vw - 40px));
+  background: var(--surface, var(--bg)); color: var(--text); border: 2px solid var(--bbirth-ink); border-radius: 22px;
+  font-size: clamp(17px, 0.6vw + 13px, 21px); font-weight: 600; line-height: 1.35; text-align: center; text-wrap: pretty;
+  transform-origin: 42% 100%; animation: bbirth-pop 180ms ease-out both;
+}
+/* The tail: a triangle of ink with one of fill inside it, over the balloon's own edge where they meet. */
+.bbirth-say::before, .bbirth-say::after { content: ''; position: absolute; width: 0; height: 0; border-style: solid; border-color: transparent; }
+.bbirth-say::before { left: 42%; top: 100%; border-width: 20px 16px 0 0; border-top-color: var(--bbirth-ink); }
+.bbirth-say::after { left: calc(42% + 2px); top: calc(100% - 2px); border-width: 18px 12px 0 0; border-top-color: var(--surface, var(--bg)); }
+.bbirth-number { margin: 0; color: var(--muted-text); font-size: 14px; font-variant-numeric: tabular-nums; }
+.bbirth-where { display: grid; gap: 16px; justify-self: stretch; text-align: start; animation: bbirth-pop 180ms ease-out both; }
+.bbirth-question { margin: 0; font-size: 18px; font-weight: 700; }
+.bbirth-question:focus { outline: none; }
+/* The talk after its hello (birth-talk.js): its name beside Next; the bar pictures without their own title,
+   since its line asks it. */
+.bbirth-name { display: flex; gap: 8px; }
+.bbirth-name-input {
+  flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-control, 8px);
+  background: var(--control-bg); color: var(--text); font: inherit; font-size: 16px; font-weight: 600;
+}
+.bbirth-name-input::placeholder { color: var(--muted-text); font-weight: 400; }
+.bbirth-talk .bitc-bars > .bitc-choice-title { display: none; }
+.bbirth-talk .bitc-bar-name { font-size: 15px; }
+/* Where it lives: each choice a strip with the chosen part lighter, as in its room's drawers, and Done the
+   only solid button, as wide as its word. "Sul desktop" names the desktop's rows; their own first title
+   would say "where" again. */
+.bbirth-rows { display: grid; gap: 14px; }
+.bbirth-rows .bitc-seg { gap: 4px; padding: 4px; border-radius: 10px; background: var(--control-bg); }
+.bbirth-rows .bitc-seg > .bitc-seg-btn { border-color: transparent; color: var(--muted-text); font-weight: 600; }
+.bbirth-rows .bitc-seg > .bitc-seg-btn[aria-pressed='true'] { background: color-mix(in oklab, var(--text) 16%, var(--control-bg)); color: var(--text); }
+.bbirth-rows :is(.bitc-part-title, .bitc-choice-title) { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted-text); }
+.bbirth-rows .bitc-part-title + .bitc-choice > .bitc-choice-title { display: none; }
+.bbirth-rows .bitc-part-title { margin-block: 6px -8px; }
+.bbirth-where .bitc-acts .bitc-seg-btn.is-main { flex: 0 0 auto; min-width: 9rem; padding-inline: 28px; }
+/* Out onto the other screens or not, as two drawings to tap (birth-talk.js): the dashboard's screen with Bit
+   in its bar, and another screen with a bar along its bottom, where Bit stands only when it goes out. */
+.bbirth-desk { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; }
+.bbirth-desk-card {
+  --scr-line: color-mix(in oklab, var(--text) 38%, transparent);
+  display: grid; gap: 8px; padding: 8px 8px 10px; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-control, 8px);
+  background: transparent; color: var(--text); font: inherit; cursor: pointer; touch-action: manipulation;
+}
+.bbirth-desk-card.is-main { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.bbirth-desk-name { font-size: 15px; font-weight: 600; }
+.bbirth-desk-pic {
+  display: flex; align-items: flex-end; justify-content: center; gap: 6%; aspect-ratio: 16 / 9; padding: 5% 5% 8%;
+  border-radius: calc(var(--radius-control, 8px) - 3px); background: color-mix(in oklab, var(--text) 5%, transparent);
+}
+.bbirth-desk-scr { position: relative; display: block; aspect-ratio: 16 / 10; border: 2px solid var(--scr-line); border-radius: 4px; background: color-mix(in oklab, var(--text) 7%, var(--bg)); }
+.bbirth-desk-scr::after { content: ''; position: absolute; left: 42%; top: 100%; width: 16%; height: 14%; background: var(--scr-line); }
+.bbirth-desk-scr.is-dash { width: 32%; }
+.bbirth-desk-scr.is-other { width: 60%; }
+/* One screen in all (a laptop alone): the dashboard is a window on it, over the bar along its bottom. */
+.bbirth-desk-scr.is-one { width: 64%; }
+.bbirth-desk-win {
+  position: absolute; inset: 8% 14% 21%; border-radius: 3px;
+  background: color-mix(in oklab, var(--text) 9%, var(--bg)); box-shadow: 0 0 0 1px var(--scr-line);
+}
+.bbirth-desk-top { position: absolute; left: 6%; right: 6%; top: 8%; height: 15%; border-radius: 3px; background: color-mix(in oklab, var(--text) 18%, transparent); }
+.bbirth-desk-tiles { position: absolute; inset: 32% 6% 8%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6%; }
+.bbirth-desk-tiles i { border-radius: 2px; background: color-mix(in oklab, var(--text) 12%, transparent); }
+.bbirth-desk-task {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 13%; display: flex; align-items: center; justify-content: center; gap: 3%;
+  background: color-mix(in oklab, var(--text) 18%, transparent);
+}
+.bbirth-desk-task i { width: 6%; aspect-ratio: 1; border-radius: 2px; background: color-mix(in oklab, var(--text) 42%, transparent); }
+.bbirth-desk-bit { position: absolute; aspect-ratio: 34 / 32; pointer-events: none; }
+.bbirth-desk-bit svg { display: block; width: 100%; height: 100%; }
+.bbirth-desk-bit.is-bar { left: 50%; top: 50%; height: 200%; transform: translate(-50%, -50%); }
+.bbirth-desk-bit.is-task { left: 70%; bottom: 13%; width: 21%; }
+/* A Mac's notch: the camera's black at the top edge; with Bit out it grows a wing each side, Bit in the left one. */
+.bbirth-desk-notch { position: absolute; top: 0; left: 50%; width: 18%; height: 15%; transform: translateX(-50%); border-radius: 0 0 3px 3px; background: black; }
+.bbirth-desk-notch.is-island { width: 42%; }
+.bbirth-desk-bit.is-notch { left: 30.5%; top: 0.5%; height: 14%; }
+
+/* A wide screen: the Bit and its balloon on the left, the answers on the right. */
+@media (min-aspect-ratio: 5 / 4) and (min-width: 720px) {
+  .bbirth-scene { grid-template-columns: auto minmax(0, 34rem); justify-content: center; align-items: center; column-gap: clamp(28px, 5vw, 80px); }
+  .bbirth-words { justify-items: start; text-align: start; }
+  .bbirth-hero { --bbirth-fig: clamp(150px, min(30vw, 52vh), 340px); }
+  /* The pictures of the two top bars are whole bars: given the room, the clock and Bit beside it read. */
+  .bbirth-scene { transition: grid-template-columns 240ms ease-out; } /* Bit slides aside, never jumps */
+  .bbirth-scene:has(.bitc-bars) { grid-template-columns: auto minmax(0, 56rem); }
+  .bbirth-words:has(.bitc-bars) { width: min(100%, 56rem); }
+  .bbirth-scene:has(.bbirth-desk) { grid-template-columns: auto minmax(0, 46rem); }
+  .bbirth-words:has(.bbirth-desk) { width: min(100%, 46rem); }
+}
+
+/* The canvas over everything; the rest fades when it flies away. */
+.bbirth-fx { position: fixed; left: 0; top: 0; width: var(--bbirth-w, 100vw); height: var(--bbirth-h, 100vh); z-index: 1; pointer-events: none; }
+.bbirth.is-leaving { pointer-events: none; }
+.bbirth.is-leaving :is(.bbirth-back, .bbirth-scene) { opacity: 0; transition: opacity 320ms ease-out; }
+.bbirth-arriving { visibility: hidden; }
+
+@keyframes bbirth-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bbirth-pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bbirth-back, .bbirth-scene, .bbirth-say, .bbirth-where { animation: none; }
+  .bbirth-scene { transition: none; }
+  .bbirth.is-leaving :is(.bbirth-back, .bbirth-scene) { transition: none; }
+}

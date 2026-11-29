@@ -186,8 +186,13 @@ log('materialized shared/src from packages/core');
   // 4d. Remove the Xeneon Edge fractional-DPR block. It applies CSS zoom to
   //     <html>, is iCUE-iframe-specific, cannot help a browser tab, and would
   //     scale the demo badge with it.
-  html = cutOnce(html, '<!-- EXPERIMENTAL — Xeneon Edge fractional-DPR zoom compensation.',
+  html = cutOnce(html, '<!-- EXPERIMENTAL: Xeneon Edge fractional-DPR zoom compensation,',
     '</script>', 'Edge fractional-DPR block');
+
+  // 4d''. No offline worker: paired/pwa.js registers /sw.js at the root scope, which on the
+  //     site is a 404 on every visit, and a worker there would sit over every page of it.
+  html = cutOnce(html, '<!-- Installable app: registers the service worker',
+    '<script src="js/paired/pwa.js"></script>', 'offline worker (paired/pwa.js)');
 
   // 4d'. The app loads its strings from the server (/layer-i18n.js, one
   //     language); a static site has no server, so the demo loads the whole

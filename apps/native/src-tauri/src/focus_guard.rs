@@ -144,7 +144,7 @@ pub fn start(window: &WebviewWindow) {
             if fg != 0 && fg != KIOSK_HWND.load(Ordering::Relaxed) {
                 LAST_FOREGROUND.store(fg, Ordering::Relaxed);
             }
-            if armed() && (fg != last_fg || tick % REASSERT_TICKS == 0) {
+            if armed() && (fg != last_fg || tick.is_multiple_of(REASSERT_TICKS)) {
                 apply_guard(true);
             }
             last_fg = fg;

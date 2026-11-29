@@ -48,7 +48,7 @@ test('every index.html anchor the build inserts at occurs exactly once', () => {
     'analytics prelude': '<meta charset="UTF-8">',
     'boot scripts': '<script src="js/first-run/boot-splash.js"></script>',
     'demo UI layer': '<script src="js/grid/data-stream.js"></script>',
-    'Edge DPR block': '<!-- EXPERIMENTAL — Xeneon Edge fractional-DPR zoom compensation.',
+    'Edge DPR block': '<!-- EXPERIMENTAL: Xeneon Edge fractional-DPR zoom compensation,',
     'head metadata': '<title>',
   };
   for (const [what, anchor] of Object.entries(anchors)) {
@@ -117,6 +117,14 @@ test('the demo seeds the settings key the app actually reads', () => {
     `demo/boot.js seeds a different localStorage key than settings.js reads (${m[1]})`);
 });
 
+test("the demo never registers the phone's service worker over the site", () => {
+  // pwa.js registers /sw.js at the root scope: on xenon-app.com that is a 404, and a worker
+  // there would control every page of the site.
+  assert.match(read('server', 'js', 'paired/pwa.js'), /serviceWorker\.register\('\/sw\.js', \{ scope: '\/' \}\)/);
+  assert.match(read('tools', 'build-demo.mjs'), /cutOnce\(html, '<!-- Installable app: registers the service worker',\s+'<script src="js\/paired\/pwa\.js"><\/script>'/);
+  assert.ok(read('server', 'index.html').includes('<!-- Installable app: registers the service worker'), 'the anchor the builder cuts from is still in the page');
+});
+
 test('the catalog only offers "Try in the browser" for client-side kinds', () => {
   // deck/widget/ambient/icons/sounds/bundle all need a server round-trip, so the
   // button would land the visitor on a failed import.
@@ -182,5 +190,5 @@ test('the demo notes carry the field the notes tile reads', async () => {
 test('the demo answers that the native app needs no offer', () => {
   const boot = read('tools', 'demo', 'boot.js');
   assert.ok(boot.includes("case '/api/native/status': return ok({ installed: true });"));
-  assert.ok(read('server', 'js', 'native-bridge.js').includes('if (!status || status.installed) return;'));
+  assert.ok(read('server', 'js', 'native-bridge.js').includes('if (!status || status.installed || status.offered === false) return;'));
 });

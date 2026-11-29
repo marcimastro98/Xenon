@@ -12,10 +12,18 @@
   if (root) root.UsageAskPlan = api;
 })(typeof window !== 'undefined' ? window : globalThis, function (UsageMode, ScreenName) {
   const PHONE = 'phone';
+  // The dashboard in the browser: widgets only in the app, the dashboard in a browser tab now
+  // and at every sign-in (starter-presets/browser.js).
+  const BROWSER = 'browser';
   // Someone who asks for widgets has to see widgets, and a new install has none. They go
   // behind the apps, where a desktop widget lives, so none covers what the person is doing.
   const STARTERS = Object.freeze(['weather', 'media', 'system']);
   const SPOT = Object.freeze({ surface: 'desktop', position: 'top-right', size: 'medium' });
+  // The frame counter of a starter layout: over the game, in a corner, only while one runs.
+  const HUD = Object.freeze({ type: 'layerPlace', widget: 'perf', surface: 'overlay', position: 'top-left', size: 'hud', show: 'gaming' });
+
+  // With the dashboard beside them, the desktop gets at most two, and none it already shows.
+  const BESIDE_DASH_MAX = 2;
 
   const several = (list) => list.length >= 2;
   const mainOf = (list) => list.find((d) => d.primary) || list[0] || null;
@@ -41,8 +49,10 @@
     return pick ? pick.id : '';
   }
 
-  // Where the widgets go: the main screen, or the next one when the dashboard took it.
-  function deskScreen(list, dashId) {
+  // Where the widgets go: the screen the person tapped for them, else the main screen, or the
+  // next one when the dashboard took it. Never under the dashboard, which covers its screen.
+  function deskScreen(list, dashId, wanted = '') {
+    if (wanted && wanted !== dashId && list.some((d) => d.id === wanted)) return wanted;
     const main = mainOf(list);
     if (!main) return '';
     if (main.id !== dashId) return main.id;
@@ -54,10 +64,27 @@
   // window there, and the shell needs no place.
   const dashOf = (mode, list, dash) => (showsDashboard(mode) && several(list) ? dash : '');
 
+  // Can a screen be tapped for this answer: with one screen nothing has a place to choose.
+  const choosable = (mode, list) => several(list) && mode !== PHONE;
+
+  // What a tap on screen `id` puts there: the widgets in "Widgets only", the dashboard in
+  // "Dashboard only", and in "Both" what the person is placing (`what`, 'dash' or 'desk').
+  // The other one leaves a screen it would share for the one just left.
+  function tap({ mode, list, dash, desk = '', what = 'dash', id }) {
+    if (!id || !choosable(mode, list)) return { dash, desk };
+    const forDesk = mode === 'widgets' || (mode === 'both' && what === 'desk');
+    if (!forDesk) {
+      const was = deskScreen(list, dash, desk);
+      return { dash: id, desk: id === was && mode === 'both' ? dash : desk };
+    }
+    if (mode === 'both' && id === dash) return { dash: deskScreen(list, dash, desk), desk: id };
+    return { dash, desk: id };
+  }
+
   // What each screen shows with this answer, in the order of the list.
-  function scene({ mode, list, dash }) {
+  function scene({ mode, list, dash, desk: wanted = '' }) {
     const placed = dashOf(mode, list, dash);
-    const desk = deskScreen(list, placed);
+    const desk = deskScreen(list, placed, wanted);
     return list.map((d) => {
       if (mode === 'dashboard' && !several(list)) return 'window';
       if (placed && d.id === placed) return 'dash';
@@ -67,22 +94,56 @@
 
   // The answer in the words of the app: usageMode, and the choice of screen. The phone is
   // recorded as 'both' and nothing on this PC moves (see choosePhone in surface-picker.js).
-  function answer({ mode, list, dash }) {
+  // The browser is recorded as 'widgets': the app shows no dashboard, the browser does.
+  function answer({ mode: asked, list, dash, desk = '' }) {
+    const browser = asked === BROWSER;
+    const mode = browser ? 'widgets' : asked;
     const phone = mode === PHONE;
     const screen = list.find((d) => d.id && d.id === dashOf(mode, list, dash)) || null;
     const surface = screen
       ? { kind: 'screen', monitor: screen.id, label: screen.label || '' }
       : { kind: phone ? 'both' : 'auto', monitor: '', label: '' };
     const dashId = screen ? screen.id : '';
-    return { usage: phone ? 'both' : mode, phone, dash: dashId, desk: deskScreen(list, dashId), surface };
+    return { usage: phone ? 'both' : mode, phone, browser, dash: dashId, desk: phone ? deskScreen(list, '') : deskScreen(list, dashId, desk), surface };
   }
 
   // The first widgets, as the actions the server runs. No monitor means the main screen.
-  function starters(plan, list) {
+  // `preset`: the starter layout picked (packages/core/src/starter-presets.js resolve), whose
+  // widgets take the place of the three above; what it puts over a game keeps its own place.
+  // `onPage`: the widgets the dashboard already shows (shownOn), or the preset's own page: beside it on this PC, the
+  // desktop never repeats one (the same player on both screens, 29 Nov 2026).
+  function starters(plan, list, preset, onPage = []) {
     if (plan.usage === 'dashboard') return [];
     const main = mainOf(list);
     const there = main && plan.desk && plan.desk !== main.id ? { monitor: plan.desk } : {};
-    return STARTERS.map((widget) => ({ type: 'layerPlace', widget, ...SPOT, ...there }));
+    const onDesk = deskPick(plan, preset, onPage).map((widget) => ({ type: 'layerPlace', widget, ...SPOT, ...there }));
+    return preset?.hud ? [...onDesk, HUD] : onDesk;
+  }
+
+  /** The desktop widgets an answer brings, by id (the picture shows the same ones). */
+  function deskPick(plan, preset, onPage = []) {
+    const wanted = preset ? preset.desk : STARTERS;
+    if (plan.usage !== 'both' || plan.phone) return wanted.slice();
+    // A starter layout replaces the page: what it shows counts, not the page it replaces.
+    const shown = preset?.tiles ?? onPage;
+    return wanted.filter((w) => !shown.includes(w)).slice(0, BESIDE_DASH_MAX);
+  }
+
+  // The one read of the page's state here: what the dashboard of this install shows now.
+  function shownNow() {
+    // eslint-disable-next-line no-undef -- the settings' own global, absent under node
+    return shownOn(typeof hubSettings === 'object' && hubSettings ? hubSettings.dashboardLayout : null);
+  }
+
+  /** The widgets a dashboard layout shows: visible tiles and every member of a tabbed one. */
+  function shownOn(layout) {
+    const tiles = layout && typeof layout === 'object' ? layout.widgets : null;
+    if (!tiles || typeof tiles !== 'object') return [];
+    const out = Object.keys(tiles).filter((id) => tiles[id] && tiles[id].visible === true);
+    for (const g of Object.values(layout.groups || {})) {
+      for (const id of Array.isArray(g?.members) ? g.members : []) if (typeof id === 'string' && !out.includes(id)) out.push(id);
+    }
+    return out;
   }
 
   function nameOf(display, list) {
@@ -90,5 +151,5 @@
     return name || size;
   }
 
-  return Object.freeze({ PHONE, several, advice, cards, dashScreen, deskScreen, scene, answer, starters, nameOf });
+  return Object.freeze({ PHONE, BROWSER, several, advice, cards, dashScreen, deskScreen, choosable, tap, scene, answer, starters, deskPick, shownOn, shownNow, nameOf });
 });

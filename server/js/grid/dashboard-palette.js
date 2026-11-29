@@ -5,8 +5,7 @@
 // tile as a new tab. Which entries exist and where they are filed is
 // js/look/palette-model.js; this file draws them.
 (function () {
-  // Built-in widgets that open only with a supporter pass. The panel says so up
-  // front, so nobody adds one expecting it to work straight away.
+  // Built-in widgets that open only with a supporter pass: the panel says so, so nobody adds one expecting it to work.
   const SUPPORTER_WIDGETS = new Set(['devclean', 'lyrics']);
   // Inline icons (currentColor) — one per widget id.
   const I = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
@@ -50,6 +49,7 @@
     // A generic terminal prompt: the tile works WITH Codex, it is not OpenAI's,
     // so it carries no OpenAI mark.
     openaicodex: I('<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m7 9.5 3 2.5-3 2.5"/><path d="M12.5 15h4.5"/>'),
+    bit: I('<rect x="5" y="8" width="14" height="12" rx="2"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><path d="M9.5 13v1.5M14.5 13v1.5"/>'),
     vitals: I('<path d="M12 21S3.8 15.9 2.9 10.8A5.2 5.2 0 0 1 12 6.4a5.2 5.2 0 0 1 9.1 4.4C20.2 15.9 12 21 12 21Z"/><path d="M7 12h2.4l1.3-2.6 2 4.4 1.4-1.8H17"/>'),
     unifi: I('<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 4.6-2.6a1 1 0 0 1 1.5.9v7.4a1 1 0 0 1-1.5.9L16 14"/><circle cx="9" cy="12" r="2.5"/>'),
     fans: I('<circle cx="12" cy="12" r="2"/><path d="M12 10c0-3.5 1.5-6 4-6 1.8 0 2.6 1.6 1.6 3.1C16.5 8.7 14 10 12 10ZM14 12c3.5 0 6 1.5 6 4 0 1.8-1.6 2.6-3.1 1.6C15.3 16.5 14 14 14 12ZM12 14c0 3.5-1.5 6-4 6-1.8 0-2.6-1.6-1.6-3.1C7.5 15.3 10 14 12 14ZM10 12c-3.5 0-6-1.5-6-4 0-1.8 1.6-2.6 3.1-1.6C8.7 7.5 10 10 10 12Z"/>'),
@@ -237,7 +237,7 @@
     const C = CW();
     if (!C || typeof C.cachedPackages !== 'function') return [];
     if (typeof hubSettings !== 'undefined' && hubSettings && hubSettings.safeMode) return [];
-    return C.cachedPackages().filter(p => p && p.id && p.name && p.surface !== 'ambient'
+    return C.cachedPackages().filter(p => p && p.id && p.name && p.surface !== 'ambient' && p.tile !== false
       && !(typeof C.isSuspended === 'function' && C.isSuspended(p.id)));
   }
 
@@ -376,12 +376,12 @@
     const layout = getDashboardLayout();
     const tabTarget = opts && opts.tabTargetMember;
     const remoteConfigured = () => !!(window.RemoteControl && window.RemoteControl.isConfigured());
-    // The second screen is a Windows Indirect Display Driver; there is no
-    // equivalent on macOS or Linux, so offering the widget there promises a tile
-    // that can only ever explain itself. Undefined means /version has not landed
-    // yet — offer it, because guessing wrong on Windows hides a working feature.
-    const secondScreenSupported = () =>
-      !window.XenonPlatform || window.XenonPlatform === 'win32';
+    // The second screen is a Windows Indirect Display Driver and the Bluetooth phone is
+    // declared on Windows only (transfer/phone.js); on macOS or Linux either would be a
+    // tile that can only ever explain itself. Undefined means /version has not landed
+    // yet — offer them, because guessing wrong on Windows hides a working feature.
+    const WINDOWS_ONLY = new Set(['secondscreen', 'phone']);
+    const offered = (id) => !WINDOWS_ONLY.has(id) || !window.XenonPlatform || window.XenonPlatform === 'win32';
 
     // Centered modal (backdrop + card) rather than a popover anchored to the "+":
     // it never depends on where the button sits, so nothing (the floating layout
@@ -463,7 +463,7 @@
       const RC = window.RemoteControl;
       if (!tabTarget && RC && typeof RC.refreshStatus === 'function' && !RC.getStatus()) RC.refreshStatus();
     }
-    if (!secondScreenSupported()) builtins = builtins.filter(b => b.id !== 'secondscreen');
+    builtins = builtins.filter(b => offered(b.id));
 
     // ── Already on the dashboard ─────────────────────────────────────────
     // A widget that is placed is not offered again, and an entry that is simply
@@ -476,7 +476,7 @@
       groupOf: (id) => (tg ? tg.widgetGroupOf(layout.groups, id) : null),
       isDuplicable: (id) => !!(window.DashboardInstances && window.DashboardInstances.isDuplicable(id)),
       tabTarget, members,
-    }).filter((m) => !(m.id === 'remote' && !remoteConfigured()) && !(m.id === 'secondscreen' && !secondScreenSupported()));
+    }).filter((m) => !(m.id === 'remote' && !remoteConfigured()) && offered(m.id));
     const pageNameOf = (id) => {
       const page = (layout.pages || []).find((x) => x.id === id);
       return page && typeof pageDisplayName === 'function' ? pageDisplayName(page) : String(id);
@@ -513,12 +513,12 @@
 
     // ── Picking ──────────────────────────────────────────────────────────
     const pickBuiltin = (id) => {
-      closePalette();
+      closePalette(); window.XenonUsageMarks?.mark('start.widget');   // picked by the person: first week (usage-marks)
       if (tabTarget) { if (tg) tg.addAsTab(id, tabTarget); }
       else if (window.DashboardGrid) window.DashboardGrid.addWidgetToPage(id, pageId);
     };
     const pickPackage = (pkgId) => {
-      closePalette();
+      closePalette(); window.XenonUsageMarks?.mark('start.widget');
       const C = CW();
       if (!C) return;
       if (tabTarget) C.addAsTab(pkgId, tabTarget);
@@ -527,7 +527,7 @@
     const pickMove = (id) => { closePalette(); if (tg) tg.addAsTab(id, tabTarget, { move: true }); };
     // A bundled example is installed first, then placed like any Store widget.
     const pickExample = async (id) => {
-      closePalette();
+      closePalette(); window.XenonUsageMarks?.mark('start.widget');
       const C = CW();
       if (!C || typeof C.installExample !== 'function') return;
       try { await C.installExample(id); await C.getPackages(true); } catch { return; }
@@ -607,12 +607,12 @@
       if (!pop.childElementCount) {
         // The text sits in its own span: applyTranslations rewrites the text of
         // a data-i18n element, and would take the Store button with it.
-        const empty = document.createElement('div');
-        empty.className = 'widget-palette-empty';
-        const msg = document.createElement('span');
-        empty.appendChild(msg);
+        const empty = Object.assign(document.createElement('div'), { className: 'widget-palette-empty' });
+        const msg = empty.appendChild(document.createElement('span'));
         const safe = typeof hubSettings !== 'undefined' && hubSettings && hubSettings.safeMode;
-        const key = filter === 'installed' ? (safe ? 'palette_store_safe' : 'palette_store_empty') : 'palette_empty';
+        // Installed widgets made for the top bar only are never offered here: "none yet" would be untrue.
+        const barOnly = !safe && (CW()?.cachedPackages?.() || []).some((p) => p && p.tile === false);
+        const key = filter === 'installed' ? (safe ? 'palette_store_safe' : barOnly ? 'palette_store_bar_only' : 'palette_store_empty') : 'palette_empty';
         msg.setAttribute('data-i18n', key);
         msg.textContent = tr(key, key === 'palette_empty' ? 'Tutti i widget sono già in uso' : '');
         if (filter === 'installed' && !safe && window.CommunityGallery && typeof window.CommunityGallery.open === 'function') {

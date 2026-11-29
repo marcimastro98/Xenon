@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync as readBrowserFile } from './browser-source.mjs';
 const require = createRequire(import.meta.url);
 const { buildState } = require('../remote-control/state.js');
 
@@ -95,4 +96,36 @@ test('onDemand viene propagato nello stato (default false)', async () => {
   };
   assert.equal((await buildState(base)).onDemand, false, 'default false quando assente');
   assert.equal((await buildState({ ...base, onDemand: true })).onDemand, true);
+});
+
+// The page opens its panel only on a remote Xenon set up: the two tools alone are not a setup.
+test('the state says whether Xenon saved its own sign-in, as a yes or no only', async () => {
+  const deps = {
+    installer: { isInstalled: () => Promise.resolve(true) },
+    tailscale: { getStatus: () => Promise.resolve({ installed: true, connected: false, ip: '' }) },
+    sunshine: { isResponding: () => Promise.resolve(false), listClients: () => Promise.resolve([]) },
+  };
+  assert.equal((await buildState(deps)).configured, false);
+  assert.equal((await buildState({ ...deps, configured: true })).configured, true);
+  assert.equal((await buildState({ ...deps, configured: 'yes' })).configured, false, 'only a real true');
+  const src = (await import('node:fs')).readFileSync(new URL('../remote-control/index.js', import.meta.url), 'utf8');
+  assert.match(src, /const configured = !!\(rc\.sunshineUser && rc\.sunshinePass\);/);
+});
+
+test('the page: tools alone open the setup, a setup done opens the panel, and close needs a setup', async () => {
+  const fs = await import('node:fs');
+  const vm = await import('node:vm');
+  const src = readBrowserFile(new URL('../js/remote-control/status.js', import.meta.url), 'utf8');
+  const win = {};
+  vm.runInNewContext(src, { window: win, document: { querySelectorAll: () => [] }, fetch: () => Promise.reject(new Error('no')), console });
+  const api = Object.values(win).find((v) => v && typeof v.setUp === 'function');
+  assert.ok(api, 'status.js exposes setUp');
+  const tools = { installed: { sunshine: true, tailscale: true } };
+  assert.equal(api.setUp(tools), false, 'a gamer with Tailscale already has not set anything up');
+  assert.equal(api.setUp({ ...tools, configured: true }), true);
+  assert.equal(api.setUp({ ...tools, ready: true }), true, 'a link that works is a setup too');
+  assert.equal(api.setUp({ installed: { sunshine: true }, configured: true }), false);
+  const page = readBrowserFile(new URL('../js/remote-control/remote-control.js', import.meta.url), 'utf8');
+  assert.match(page, /if \(setUp\(status\) && !state\._wizardOpen\) \{/);
+  assert.match(page, /if \(setUp\(status\)\) \{\r?\n\s+head\.appendChild\(button\('settings-btn', 'remote\.setup_close'/);
 });

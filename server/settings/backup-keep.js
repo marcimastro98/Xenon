@@ -207,6 +207,7 @@ function keepThisPcOnImport(incoming, prev) {
   // (POST /startup/auto-open) and kept by the engine. A file made on another PC, or written by
   // someone else, must not make this one open a browser when its user signs in.
   incoming.autoOpenArmed = prev?.autoOpenArmed === true;
+  incoming.browserDashboard = prev?.browserDashboard === true;
   return incoming;
 }
 

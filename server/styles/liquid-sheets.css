@@ -94,6 +94,17 @@
   backdrop-filter: var(--sheet-blur);
   box-shadow: var(--sheet-rim), var(--sheet-lift);
 }
+/* An open card that holds the page is a sheet: the scrim blurs the page once, the card is fill and rim. */
+:root[data-style="liquid"] .bm-scrim {
+  background: var(--sheet-scrim);
+  -webkit-backdrop-filter: var(--sheet-scrim-blur);
+  backdrop-filter: var(--sheet-scrim-blur);
+}
+:root[data-style="liquid"] .bm-scrim + .bm-card {
+  background: var(--sheet-sheen), linear-gradient(var(--sheet-fill) 0 0);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 :root[data-style="liquid"] .rn-corner-major { border-radius: 16px; }
 :root[data-style="liquid"] :is(.bm-go, .bm-quiet, .bm-off, .bm-x, .bm-answer, .rc-x, .rn-corner-go, .rn-main) { border-radius: 10px; }
 :root[data-style="liquid"] .bm-media { border-radius: 15px 15px 0 0; }

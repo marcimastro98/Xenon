@@ -32,15 +32,17 @@ function applyPlatformGating(platform) {
         .forEach((b) => { b.hidden = true; });
     }
   });
+  // A Windows-only block inside a shared page: Telefono keeps its paired-device access, the
+  // phone read over Bluetooth goes (declared on Windows only, SUPPORTED_PLATFORMS in transfer/phone.js).
+  const phoneBt = /** @type {HTMLElement | null | undefined} */ (document.getElementById('settings-phone-row')?.closest('.settings-group'));
+  if (phoneBt) { phoneBt.dataset.unavailable = '1'; phoneBt.hidden = true; }
 }
 
-// macOS and Linux are beta, and the honest place to say so is where the build
-// already names itself: next to the version, at the bottom of the Settings
-// sidebar. It states what beta means here — the dashboard is the same, the part
-// that reads the machine is what differs — and links to the table that says
-// exactly what works where, so nobody has to discover a gap by hitting it.
-// Windows renders nothing: a badge on the platform Xenon started on would be
-// noise, and the box is only built when it has something true to say.
+// On macOS and Linux, next to the version: some Windows features do not exist
+// there, Xenon hides them, and a link leads to the table that says exactly what
+// works where, so nobody has to discover a gap by hitting it. No longer Beta
+// (both tested end to end, Nov 2026). Windows renders nothing: the box is only
+// built when it has something true to say.
 const PLATFORM_BETA_NAME = { darwin: 'macOS', linux: 'Linux' };
 const PLATFORM_BETA_DOC = {
   darwin: 'https://github.com/marcimastro98/Xenon#macos',
@@ -56,18 +58,15 @@ function renderPlatformBeta(platform) {
 
   const head = document.createElement('div');
   head.className = 'settings-platform-beta-head';
-  const chip = document.createElement('span');
-  chip.className = 'settings-platform-beta-chip';
-  chip.textContent = (typeof t === 'function' ? t('settings_platform_beta') : 'Beta');
   const os = document.createElement('span');
   os.className = 'settings-platform-beta-os';
   os.textContent = name;
-  head.append(chip, os);
+  head.append(os);
 
   const note = document.createElement('p');
   note.className = 'settings-platform-beta-note';
   const tpl = (typeof t === 'function' ? t('settings_platform_beta_note') : '');
-  note.textContent = (tpl || '{os} support is in beta.').replace('{os}', name);
+  note.textContent = (tpl || 'Some Windows features do not exist on {os}, and Xenon does not show them.').replace('{os}', name);
 
   const link = document.createElement('a');
   link.className = 'settings-platform-beta-link';

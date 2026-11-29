@@ -1,9 +1,11 @@
 'use strict';
 // The tools a coding assistant sees, and what each one does. The list is
 // fixed here (an assistant reads it before Xenon may even be running); each
-// call becomes one op on Xenon (server/mcp-dev-tools.js), with the widget
-// folder read or written on this side, so Xenon never takes a path.
+// call becomes one op on Xenon (server/mcp/mcp-dev-tools.js), with the widget
+// folder read or written on this side, so Xenon never takes a path. Themes,
+// backgrounds and the other share codes: looks.js.
 const { readWidgetFolder, writeWidgetFolder, widgetId } = require('./folder.js');
+const looks = require('./looks.js');
 
 const SIZES = ['small', 'medium', 'wide', 'tall', 'large'];
 const folderProp = { type: 'string', description: 'Absolute path of the widget folder (the one holding manifest.json). Its name is the widget id unless `id` is given.' };
@@ -31,6 +33,9 @@ const TOOLS = [
         id: idProp,
         name: { type: 'string', description: 'The name people see. Defaults to the id.' },
         size: { type: 'string', enum: SIZES, description: 'Tile size. Defaults to medium.' },
+        pump: { type: 'boolean', description: 'Also made for the round screen on an AIO pump cooler (Xenon 5.3): manifest "pump": true and a layout that stays inside the circle.' },
+        pumpStyle: { type: 'boolean', description: 'A whole pump screen\'s style (Xenon 5.3), offered beside Xenon and Gauge: "pump" and "pumpStyle" in the manifest, and the widget draws the line placement.line names and moves the ring of lights with pumpRing.' },
+        bit: { type: 'boolean', description: 'A widget that draws the person\'s own Bit (Xenon 5.3): the "bit" stream and action, and bit-kit.js, the Bit engine the widget loads before its script.' },
         overwrite: { type: 'boolean', description: 'Replace files with the same names in a folder that is not empty.' },
       },
     },
@@ -47,7 +52,7 @@ const TOOLS = [
   },
   {
     name: 'widget_issues',
-    description: 'What went wrong in an installed widget while it ran: errors and console.error lines, requests the sandbox blocked, whether its permissions are approved, and how heavy it is. Errors thrown in widget code show as "Script error." because of the sandbox: wrap code in try/catch and console.error the message to see it.',
+    description: 'What went wrong in an installed widget while it ran: errors and console.error lines, requests the sandbox blocked, whether its permissions are approved, how heavy it is, and what its tile cuts off (fit: a part past the edge of the tile, text its box cuts or that runs out of it, by class name and pixels, measured a few seconds after it drew; an empty list means it all fits). Errors thrown in widget code show as "Script error." because of the sandbox: wrap code in try/catch and console.error the message to see it.',
     inputSchema: { type: 'object', required: ['id'], properties: { id: idProp } },
   },
   {
@@ -72,6 +77,7 @@ const TOOLS = [
     description: 'A share code for one of the person\'s own widgets, which anyone can paste into Xenon, plus the Store review notes. To put it in the Store the person sends it from xenon-app.com/submit.',
     inputSchema: { type: 'object', required: ['id'], properties: { id: idProp } },
   },
+  ...looks.TOOLS,
 ];
 
 const text = (obj) => ({ content: [{ type: 'text', text: typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2) }] });
@@ -99,7 +105,7 @@ async function withFolder(op, args, client) {
 async function newWidget(args, client) {
   const id = widgetId(args.folder, args.id);
   if (!id) return failed({ ok: false, error: 'bad_id', hint: 'Name the folder like a widget id (a-z, 0-9, dashes), or pass `id`.' });
-  const r = await client.call('widget_template', { id, name: args.name, size: args.size });
+  const r = await client.call('widget_template', { id, name: args.name, size: args.size, pump: args.pump === true, pumpStyle: args.pumpStyle === true, bit: args.bit === true });
   if (!r || !r.ok) return answer(r);
   const w = await writeWidgetFolder(args.folder, r.files, { overwrite: args.overwrite === true });
   return w.ok ? text({ ok: true, id, folder: w.folder, files: w.written, next: 'Edit the files, then call install_widget with this folder.' }) : failed(w);
@@ -132,6 +138,7 @@ const HANDLERS = {
   widget_screenshot: screenshot,
   my_widgets: myWidgets,
   share_widget: (a, c) => c.call('share_widget', { id: a.id }).then(answer),
+  ...looks.makeHandlers({ answer, failed }),
 };
 
 async function callTool(name, args, client) {

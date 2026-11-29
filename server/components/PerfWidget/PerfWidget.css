@@ -41,15 +41,45 @@
 .perfw-stat-label { font-size: 11px; color: var(--dim-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .perfw-stat-val { font-size: 15px; font-weight: 700; color: var(--text, #f0f3f1); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.perfw-graph { flex: 1 1 auto; width: 100%; min-height: 28px; display: block; overflow: visible; }
+.perfw-graph { flex: 1 1 0; width: 100%; min-height: 28px; display: block; overflow: visible; }
 .perfw-graph path { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; }
 .perfw-graph .perfw-graph-edge { display: none; }
 
 .perfw-state { display: none; font-size: 13px; color: var(--dim-text); text-align: center; }
-/* Without a game there is nothing to read: the title and one line, no dashes. */
+/* Without a game there is no frame to read: the PC the game will run on takes the tile
+   (says.js rig), processor and graphics card side by side, live, with the line under them,
+   the two together in the middle. Everything grows with the tile; a wide flat one puts the
+   details beside the load, a short one keeps the loads, a tiny one the line alone. */
+.perfw-rig { display: none; }
 .perfw-wrap.is-idle .perfw-main,
-.perfw-wrap.is-idle .perfw-graph { display: none; }
-.perfw-wrap.is-idle .perfw-state { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.perfw-wrap.is-idle .perfw-graph,
+.perfw-wrap.is-idle .perfw-hw { display: none; }
+.perfw-wrap.is-idle .perfw-rig { flex: 0 1 auto; margin-top: auto; min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 5cqw, 56px); padding: 0 2px; }
+.perfw-wrap.is-idle .perfw-state { flex: 0 0 auto; display: block; margin-bottom: auto; padding-top: clamp(6px, 4cqh, 32px); font-size: clamp(13px, min(2.6cqh, 1.8cqw), 17px); }
+.perfw-rig-col { display: flex; flex-direction: column; gap: clamp(4px, 1.4cqh, 12px); min-width: 0; }
+.perfw-rig-col[hidden], .perfw-rig-row[hidden] { display: none; }
+.perfw-rig-name { font-size: clamp(12px, min(4cqh, 2.6cqw), 22px); font-weight: 600; color: var(--dim-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.perfw-rig-load { font-size: clamp(26px, min(26cqh, 12cqw), 128px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--text, #f0f3f1); font-variant-numeric: tabular-nums; }
+.perfw-rig-bar { display: block; height: clamp(4px, 1.3cqmin, 10px); border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--text, #f0f3f1) 12%, transparent); }
+.perfw-rig-bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--accent); transition: width 0.6s ease; }
+.perfw-rig-rows { display: flex; flex-direction: column; gap: clamp(3px, 1.4cqh, 12px); margin-top: clamp(2px, 1.4cqh, 12px); }
+.perfw-rig-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; min-width: 0; font-size: clamp(12px, min(4.2cqh, 2.8cqw), 22px); }
+.perfw-rig-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim-text); }
+.perfw-rig-row b { font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text, #f0f3f1); }
+@container (max-height: 240px) { .perfw-rig-rows { display: none; } }
+/* Wide and flat (an Edge, a strip): the details stand beside the load instead of under it. Not on a
+   phone: half of 370px left "Te" and "C" for the labels. */
+@container (min-aspect-ratio: 11 / 5) and (min-height: 150px) and (min-width: 560px) {
+  .perfw-rig-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(12px, 3cqw, 40px); align-items: center; }
+  .perfw-rig-name { grid-column: 1 / -1; }
+  .perfw-rig-load, .perfw-rig-bar { grid-column: 1; }
+  .perfw-rig-rows { display: flex; grid-column: 2; grid-row: 2 / span 2; margin: 0; gap: clamp(2px, 2cqh, 8px); }
+  .perfw-rig-row { font-size: clamp(12px, 6.5cqh, 18px); }
+  .perfw-rig-name { font-size: clamp(12px, 6cqh, 18px); }
+}
+@container (max-height: 150px) { .perfw-rig-name, .perfw-rig-bar { display: none; } }
+@container (max-height: 105px) { .perfw-wrap.is-idle .perfw-rig { display: none; } .perfw-wrap.is-idle .perfw-state { flex: 1 1 auto; align-content: center; margin: 0; padding: 0; } }
+@media (prefers-reduced-motion: reduce) { .perfw-rig-bar i { transition: none; } }
 /* Between games: the last one's numbers and one sentence comparing it with the
    time before. No graph and no live CPU/GPU, which would describe now, not it. */
 .perfw-wrap.is-last .perfw-graph,
@@ -117,7 +147,7 @@
   html[data-layer] .perfw-wrap:not(.is-idle):not(.is-bench):not(.is-last) .perfw-head { display: none; }
   html[data-layer] .perfw-title { font-size: var(--hud-text); }
   html[data-layer] .perfw-game,
-  html[data-layer] .perfw-state { font-size: calc(var(--hud-text) * 0.85); }
+  html[data-layer] .perfw-wrap .perfw-state { font-size: calc(var(--hud-text) * 0.85); }
   html[data-layer] .perfw-main { flex-direction: column; align-items: stretch; gap: 2px; }
   html[data-layer] .perfw-fps { flex-direction: row-reverse; justify-content: space-between; align-items: baseline; }
   html[data-layer] .perfw-fps b { font-size: calc(var(--hud-text) * 1.35); letter-spacing: 0; }
@@ -225,6 +255,9 @@ html[data-layer="overlay"] .layer-slot[data-h="right"] .perfw-hw { align-self: s
    the row would stay empty for good. */
 html[data-layer="overlay"] .perfw-wrap.is-idle:not(.is-nofps):not(.hud-no-fps) .perfw-main { display: flex; }
 html[data-layer="overlay"] .perfw-wrap.is-idle .perfw-lows { display: none; }
+/* Over a game the PC panel would be a second dashboard: the chosen rows stay instead. */
+html[data-layer="overlay"] .perfw-wrap.is-idle .perfw-rig { display: none; }
+html[data-layer="overlay"] .perfw-wrap.is-idle:not(.hud-no-hw) .perfw-hw { display: flex; }
 /* On one line, as the NVIDIA overlay offers: same words, same size. Too many readings
    for the screen go on to a second line rather than off the edge. */
 html[data-layer="overlay"] .perfw-wrap.hud-row { flex-flow: row wrap; align-items: center; gap: 2px 1.2em; max-width: 100%; }

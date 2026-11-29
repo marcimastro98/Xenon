@@ -17,8 +17,7 @@
 // thing (alert-toasts.js, capture-toast.js, deck-error-text.js). A viewer: it
 // reads the settings and never writes them.
 
-// The settings toast.js, audio-feedback.js and capture-toast.js read, as on the
-// dashboard. Never saved.
+// The settings toast.js, audio-feedback.js and capture-toast.js read, as on the dashboard. Never saved.
 let hubSettings = {};
 
 (function () {
@@ -202,10 +201,10 @@ let hubSettings = {};
     window.XenonAlertRoll = { away: (el) => (calm() ? null : roll.away(el)) };
   }
 
-  // Now, and again once the card has moved in or out.
+  // Now (at once while hidden: the Mac shell parks this page, and a hidden page gets no frame), and again once the card has moved in or out.
   function scheduleReport() {
     if (!inShell || !loaded) return;
-    if (!frame) frame = requestAnimationFrame(report);
+    if (document.hidden) report(); else if (!frame) frame = requestAnimationFrame(report);
     clearTimeout(settleTimer);
     settleTimer = setTimeout(report, SETTLE_MS);
   }
@@ -214,6 +213,7 @@ let hubSettings = {};
     new MutationObserver(scheduleReport).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
     window.addEventListener('resize', scheduleReport);
     document.addEventListener('transitionend', scheduleReport, true);
+    document.addEventListener('visibilitychange', () => { scheduleReport(); if (!document.hidden) window.BitMessages.check(); });
     window.XenonNative.afterLoad(() => { loaded = true; scheduleReport(); });
   }
 
@@ -300,16 +300,14 @@ let hubSettings = {};
     updateShownFor = v;
     show(AlertToasts.updateAvailable(info, ctx(), openUpdate, () => skipVersion(v)));
   }
-  const openDashboard = (page) => {
-    window.location.href = (window.__xenonSignal || String)('xenon-app:open-dashboard?open=' + page);
-  };
+  const openDashboard = (page) => signalShell('xenon-app:open-dashboard?open=' + page);
   const openUpdate = () => openDashboard('update');
   // The Store is not in this window: "Recharge" opens its Sparks where a hub
   // message opens the Store (js/ai/bit-messages.js), never a browser window here.
   window.CommunityGallery = { openSparks: () => window.BitMessages.openSheet({ open: 'sparks' }) };
   // "Widgets only" means no dashboard: what needs one is a choice, made in the menu.
-  const openMode = () => fetch(SERVER + '/screen-menu', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ open: true, section: 'screens' }),
+  const openMenu = (section) => fetch(SERVER + '/screen-menu', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ open: true, section }),
   }).catch(() => { /* the server is restarting */ });
 
   function revealBenchmark() {
@@ -396,8 +394,8 @@ let hubSettings = {};
     } catch (e) { /* the server is restarting: SSE screen_menu brings the next */ }
   }
 
-  // "Ask Bit" on a game recap or a heat alert: with no dashboard here, Bit's
-  // chat is the search window's, opened on the question (server/spotlight-ask/).
+  // "Ask Bit" on a game recap, a heat alert or a ring: with no dashboard here, Bit's chat is the
+  // search window's, opened on the question (server/spotlight-ask/).
   async function askInSearch(text) {
     try {
       const res = await fetch(SERVER + '/spotlight/ask', {
@@ -435,11 +433,12 @@ let hubSettings = {};
   // "widgets only".
   const ALWAYS = Object.freeze({ vitals_nag: vitalsPopup, screen_menu: onMenu });
 
+  // The alerts that are only a pop-up under the Notifiche switches: the event, its builder, what a tap opens.
+  const POPUPS = Object.freeze({ stocks_alert: ['stocks'], football_alert: ['football'], unifi_event: ['unifi'], airflow_rise: ['airflowRise', () => openMenu('airflow')] });
   const HANDLERS = Object.freeze({
-    stocks_alert: (d) => { if (popups()) show(AlertToasts.stocks(d, ctx())); },
-    football_alert: (d) => { if (popups()) show(AlertToasts.football(d, ctx())); },
-    unifi_event: (d) => { if (popups()) show(AlertToasts.unifi(d, ctx())); },
+    ...Object.fromEntries(Object.entries(POPUPS).map(([event, [build, open]]) => [event, (d) => { if (popups()) show(AlertToasts[build](d, ctx(), open)); }])),
     guardian_alert: (d) => { if (guardianOn()) show(AlertToasts.guardian(d, ctx())); },
+    home_ring: (d) => { if (popups() && window.DoorCard) show(window.DoorCard.toast(d, ctx(), { ask: askInSearch })); },
     timer_done: (d) => { if (!onScreen()) return; chime(); show(AlertToasts.timerDone(d && d.label, ctx())); },
     timer_chime: (d) => { if (!onScreen()) return; chime(); show(AlertToasts.timerChime(d && d.label, d && d.every, ctx())); },
     calendar_reminder: reminder,
@@ -471,7 +470,7 @@ let hubSettings = {};
     deck_shortcut: claimDeckStep,
     // A Deck key, its shortcut or the voice opened the Game Companion card.
     game_companion: (d) => { if (window.ScreenCompanion) window.ScreenCompanion.open(d); },
-    needs_dashboard: () => show(AlertToasts.needsDashboard(ctx(), openMode)),
+    needs_dashboard: () => show(AlertToasts.needsDashboard(ctx(), () => openMenu('screens'))),
     perf_screen: perfScreen,
   });
 
@@ -546,7 +545,8 @@ let hubSettings = {};
   const ALERT_CARDS = '.xtoast-stack > .xtoast, .call-overlay > .call-card, .gc-overlay:not([hidden]) > .gc-card, .rn-corner, .wn-stage, .bm-card, .bm-stage, .xisland-slot > *';
   window.ScreenAlerts = Object.freeze({
     busy: () => [...document.querySelectorAll(ALERT_CARDS)].some((c) => c.getBoundingClientRect().width > 0),
-  });
+    // Something waits to be shown and the page is hidden, maybe only parked by the Mac shell (layers/macos/park.rs).
+    wake: () => { if (inShell && loaded && document.hidden) signalShell('xenon-app:alert-wake'); } });
 
   boot();
 })();

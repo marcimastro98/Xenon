@@ -14,8 +14,9 @@ const LEFT_OUT = new Set([
   // Mixers and capture tools: they hold a stream open whether or not anything sounds.
   'obs', 'obs64', 'streamlabs obs', 'wavelink', 'voicemeeter', 'voicemeeterpro', 'voicemeeter8', 'voicemeeter8x64',
   'steelseriessonar', 'nvidia broadcast', 'parsecd',
-  // Ours and the system's: a page inside Xenon reports to the media list by itself.
-  'msedgewebview2', 'audiodg', 'explorer',
+  // Ours and the system's: a page inside Xenon reports to the media list by itself, and the
+  // capture engine holds the game's sound open while it records (a game read as a song).
+  'msedgewebview2', 'audiodg', 'explorer', 'xenon', 'xenon-capture',
 ]);
 
 // A wedged service answers after its full timeout, so a stand-in is kept for a few seconds
@@ -137,10 +138,15 @@ function createHeardPlayer(F, { clock = Date.now } = {}) {
   };
 }
 
-/** "Is there music?" from a read's status, with a pause counting for a while. */
+/** A sound with no song: an app heard (no player listed it) and only its own name to show,
+ *  like a browser tab's game, call or notification. Nobody calls that listening to music. */
+const soundWithoutSong = (read) => read.fallback === true && (!read.title || read.title === read.app);
+
+/** "Is there music?" from a read, with a pause counting for a while. */
 function createMusicFact({ clock = Date.now } = {}) {
   let playedAt = -Infinity;
-  return (status) => {
+  return (read) => {
+    const status = read && !soundWithoutSong(read) ? read.playbackStatus : 'Unavailable';
     if (status === 'Playing') { playedAt = clock(); return true; }
     return status === 'Paused' && clock() - playedAt < PAUSE_KEEPS_MS;
   };
@@ -165,5 +171,5 @@ function cachedReadUsable(cache, now) {
 
 module.exports = {
   readFailed, heardApp, heardMedia, reportedApps, nothingHeard, createEarshot, createHeardPlayer, createMusicFact,
-  afterPress, cacheLife, cachedReadUsable, PAUSE_KEEPS_MS, PRESS_HOLDS_MS,
+  soundWithoutSong, afterPress, cacheLife, cachedReadUsable, PAUSE_KEEPS_MS, PRESS_HOLDS_MS,
 };

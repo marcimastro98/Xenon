@@ -235,3 +235,11 @@
    hub's .cal-pane), otherwise the month grid collapses to its minimum and the
    days render tiny instead of filling the available box. */
 .calendar-panel > .calendar-card { flex: 1 0 auto; }
+/* The month has a floor (six week rows, 238px) and the events need their title and one whole
+   event under it. A tile shorter than both, a desktop widget on a laptop, keeps the month
+   alone rather than a cut "Upcoming": the dots still mark the days with events. Every holder
+   (grid, panel mode, desktop layer) gives the tile its height, so measuring it is safe. */
+.calendar-panel { container: calendar-tile / size; }
+@container calendar-tile (max-height: 309px) {
+  .calendar-panel > .upcoming-block { display: none; }
+}

@@ -3,12 +3,9 @@
 // surfaces that read the catalog:
 //   probes()          what this machine can do, merged into /actions/catalog
 //                     `capabilities` so the Deck editor hides the rest
-//   aiFunctions()     Xenon AI function declarations (Gemini format; the other
-//                     providers convert from it)
-//   aiAction(n, a)    an AI call → the Deck action it stands for, which the
-//                     caller runs through actions/registry.js like any key
-//   run(action)       the effect, called by actions/registry.js AFTER
-//                     validateAction — never directly from a route
+//   aiFunctions()     Xenon AI function declarations (Gemini format; the others convert from it)
+//   aiAction(n, a)    an AI call → the Deck action it stands for, run through actions/registry.js like any key
+//   run(action)       the effect, called by actions/registry.js AFTER validateAction, never from a route
 //
 // Effects are injected (deps) so every decision is testable without a game,
 // a screen or an OS underneath.
@@ -69,8 +66,7 @@ function aiParamSchema(param, description) {
   throw new Error(`capability param kind "${param.kind}" has no AI schema`);
 }
 
-// `available`: the probes() result. A capability this machine cannot do is left
-// out, so the AI is never handed a function that can only fail.
+// `available`: the probes() result; what this machine cannot do is left out, so the AI never gets a function that can only fail.
 function aiFunctions(available) {
   const can = available || {};
   return CAPABILITIES.filter(c => c.capability.ai && can[c.capability.requires] !== false).map((c) => {
@@ -93,7 +89,11 @@ function aiAction(fnName, fnArgs) {
   const args = fnArgs && typeof fnArgs === 'object' ? fnArgs : {};
   const action = { type: cap.type };
   const described = (cap.capability.ai.params) || {};
-  for (const p of cap.params) if (described[p.name] && args[p.name] != null) action[p.name] = args[p.name];
+  // A model may send a JSON text field as the object itself: it arrives as that JSON.
+  for (const p of cap.params) {
+    const v = args[p.name];
+    if (described[p.name] && v != null) action[p.name] = p.kind === 'text' && typeof v === 'object' ? JSON.stringify(v) : v;
+  }
   return action;
 }
 
@@ -119,6 +119,7 @@ function createCapabilities(deps) {
       powerStatus: power.readable(d.power),
       powerMode: power.settable(d.power),
       notifications: !!d.notifications,
+      callCards: require('../notification-open/winnotif.js').isSupported(), // a call is read off the PC's notifications
       notificationOpen: !!(d.notificationOpen && d.notificationOpen.available()),
       // The setting exists everywhere; detection itself degrades per OS (gamedetect.js).
       gameMode: !!d.settingKeys,
@@ -157,14 +158,21 @@ function createCapabilities(deps) {
       xenonMenu: xenonMenu.available(d.menu),
       // A controller can open the Xenon menu (View + Menu held, layers/pad.rs).
       menuPad: !!(d.layersHost && typeof d.layersHost.pads === 'function' && d.layersHost.pads()),
-      // The shell can keep widget windows out of screenshots and recordings.
-      layersCaptures: layerCaptures.available(d.layersHost),
+      layersCaptures: layerCaptures.available(d.layersHost), // widget windows kept out of screenshots and recordings
       scene: desktopScene.available(d.layersHost),
       widgetPages: layerPages.hasPages(d.layers),
       gameCompanion: !!d.companion,
       // A Store widget's own options (widget-options/).
       widgetOptions: !!d.widgetOptions,
       shortcuts: typeof d.shortcutsAvailable === 'function' ? !!d.shortcutsAvailable() : false,
+      // A pump screen, the person's own Bit (server/bit/) and the home cameras (smart-home/) work on any OS; only the iCUE import is Windows-only.
+      pumpScreen: true,
+      bit: true, homeCameras: true,
+      pumpIcue: require('../pump-screen/icue.js').icueImportAvailable(),
+      // Xenon drawing on a pump screen itself (pump-screen/direct.js): Windows and Linux, the real Xenon only.
+      pumpDirect: d.pumpDirect ?? require('../pump-screen/direct-start.js').directAvailable(),
+      // Fans Xenon may drive: a desktop on Windows or Linux (Airflow, server/airflow/).
+      fanControl: (d.airflow || require('../airflow/index.js')).available(),
     };
   }
 
@@ -272,6 +280,14 @@ function createCapabilities(deps) {
       case 'functionKey': return functionKey.setKey({ deck: d.deck }, action);
       case 'widgetHandlerKey': return widgetKey.setHandlerKey({ deck: d.deck, heldBy: d.deck && d.deck.heldBy, sdkHandlers: d.sdkHandlers }, action);
       case 'deckShortcutList': return deckShortcut.listShortcuts({ deck: d.deck });
+      // d.pump in tests; the one store and live state otherwise (pump-screen/index.js).
+      case 'pumpFace': case 'pumpSetup': case 'pumpStyle': case 'pumpSet': case 'pumpGet': case 'pumpIcue': case 'pumpDirect':
+        return (d.pump || require('../pump-screen/index.js').actions).run(action);
+      case 'airflowGet': case 'airflowMode': case 'airflowSet': case 'airflowCheck':
+        return (d.airflow || require('../airflow/index.js')).actions.run(action);
+      case 'bitGet': case 'bitReact': case 'bitPlace': case 'bitDesk': case 'bitWarp': case 'bitWear': case 'bitRename':
+        return (d.bit || require('../bit/index.js')).actions.run(action);
+      case 'homeCamera': return (d.home || require('../smart-home/camera-show.js')).run(action);
       default: return { ok: false, error: 'unsupported' };
     }
   }

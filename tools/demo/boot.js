@@ -391,7 +391,7 @@
       // Empty on purpose: a "what's new in this version" modal makes no sense
       // over an install the visitor does not have.
       case '/whatsnew': return ok({ id: '', items: [] });
-      case '/actions/catalog': return ok({ actions: [] });
+      case '/actions/catalog': return ok({ actions: [], capabilities: { fanControl: false } });   // no fans in a browser: Fans leaves the rail
       case '/index/status': return ok({ ready: false, building: false, count: 0 });
       case '/update/check': case '/update/self-status':
         return ok({ current: VERSION, latest: VERSION, updateAvailable: false });
@@ -442,8 +442,8 @@
     // The demo's own assets and the site's static files are real too. The
     // leading ^ is load-bearing: an unanchored /community/ also matches inside
     // /api/community/catalog, which sent the in-app Store to the site's 404 page
-    // instead of to its mock.
-    if (/^\/(demo|community|images|get|catalog|submit|create)\//.test(url.pathname)
+    // instead of to its mock. Camera frames are pictures fetched as bytes: real.
+    if (/^\/(demo|community|images|get|catalog|submit|create|api\/unifiprotect\/snapshot|api\/ha\/camera\/snapshot)\//.test(url.pathname)
       || /\.(js|css|png|jpe?g|webp|svg|gif|woff2?|json|txt|mp4|ico)$/i.test(url.pathname)) {
       return realFetch(input, init);
     }

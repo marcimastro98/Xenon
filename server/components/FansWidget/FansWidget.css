@@ -7,7 +7,7 @@
    referenced by theme-contract.css / themes-comic.css). Component CSS here is
    global, so a shared prefix silently cross-styles both widgets. Keep it unique. */
 
-.fans-widget-mount { height: 100%; display: flex; min-height: 0; padding: 14px 16px; box-sizing: border-box; }
+.fans-widget-mount { height: 100%; display: flex; min-height: 0; padding: 14px 16px; box-sizing: border-box; container: fanw / size; }
 .fanw-wrap { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; gap: 10px; }
 
 /* flex: 0 0 auto — the scroller is the only child that may shrink. */
@@ -121,3 +121,49 @@ body.overlay-frozen .fanw-blades { animation-play-state: paused; }
 .fanw-val b { font-weight: 700; font-size: 15px; color: rgb(var(--fanw-c)); }
 .fanw-row.is-off .fanw-val b { color: var(--text, #f0f3f1); }
 .fanw-unit { font-size: 9px; font-weight: 700; letter-spacing: 0.04em; opacity: 0.55; }
+
+/* Airflow's line under the title: who drives these fans and why (js/fans-widget/airflow-line.js).
+   The whole line is the button to the Fans section, so it keeps a full touch height; the reason
+   gets two lines at most and never pushes the readings out of the tile. */
+.fanw-air-slot { flex: 0 0 auto; }
+.fanw-air-slot:empty { display: none; }
+.fanw-air { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; box-sizing: border-box;
+  padding: 6px 10px; border-radius: 12px; margin: 0; font: inherit; text-align: left; color: var(--text, #f0f3f1);
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
+button.fanw-air { cursor: pointer; }
+button.fanw-air:hover, button.fanw-air:focus-visible { background: rgba(255,255,255,0.06); }
+.fanw-air-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.28); }
+.fanw-air.is-on .fanw-air-dot { background: rgb(74, 222, 128); }
+.fanw-air.is-warn .fanw-air-dot { background: rgb(251, 146, 60); }
+.fanw-air-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.fanw-air-title { font-weight: 600; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fanw-air-sub { font-size: 11px; line-height: 1.3; opacity: 0.6; text-wrap: pretty;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.fanw-air-go { flex: 0 0 auto; font-size: 16px; opacity: 0.4; }
+/* A tile with height to spare (the Edge's, a monitor stood on its side): the rows take a share of
+   it, so the fans do not sit over an empty half. */
+@container fanw (min-height: 420px) and (max-height: 599.98px) {
+  .fanw-row { min-height: clamp(44px, 12cqh, 84px); box-sizing: border-box; }
+  .fanw-glyph { width: 34px; height: 34px; }
+  .fanw-val b { font-size: 18px; }
+}
+/* A tall tile (a page's column): one fan per row, larger, so the readings fill it instead of
+   sitting in its top third over an empty tile. How tall a row grows goes by how many fans there
+   are (data-fans, fans-widget.js): a few fans take more of the height each, many never scroll. */
+@container fanw (min-height: 600px) {
+  .fanw-scroll { gap: 16px; }
+  .fanw-group { gap: 8px; }
+  .fanw-grid { grid-template-columns: 1fr; gap: 8px; }
+  .fanw-row { gap: 14px; min-height: clamp(64px, 11cqh, 120px); padding: 12px 16px; border-radius: 14px; box-sizing: border-box; }
+  .fanw-glyph { width: 44px; height: 44px; }
+  .fanw-body { gap: 8px; }
+  .fanw-name-text { font-size: 14.5px; }
+  .fanw-bar { height: 6px; }
+  .fanw-val b { font-size: 22px; }
+  .fanw-unit { font-size: 10px; }
+  .fanw-scroll[data-fans="few"] .fanw-row { min-height: clamp(64px, 18cqh, 220px); }
+  .fanw-scroll[data-fans="some"] .fanw-row { min-height: clamp(64px, 14cqh, 180px); }
+  .fanw-scroll:not([data-fans="many"]) .fanw-glyph { width: clamp(44px, 6cqh, 84px); height: clamp(44px, 6cqh, 84px); }
+  .fanw-scroll:not([data-fans="many"]) .fanw-name-text { font-size: clamp(14.5px, 1.6cqh, 20px); }
+  .fanw-scroll:not([data-fans="many"]) .fanw-val b { font-size: clamp(22px, 3cqh, 40px); }
+}

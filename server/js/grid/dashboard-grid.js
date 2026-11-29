@@ -351,8 +351,8 @@ function ensureTileHandles() {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'gs-size-cycle';
-      btn.title = 'Ridimensiona';
-      btn.setAttribute('aria-label', 'Ridimensiona');
+      btn.title = /** @type {any} */ (window).t?.('layout_resize') || 'Change size';
+      btn.setAttribute('aria-label', btn.title);
       btn.innerHTML = _SIZE_SVG;
       btn.addEventListener('click', (e) => {
         e.preventDefault(); e.stopPropagation();
@@ -580,12 +580,12 @@ function applyWidgetGeometry(grid, el, pref) {
     // its drag/resize bindings — on THIS grid. Skipping that left tiles placed
     // but silently un-draggable after a rebuild.
     if (el.gridstackNode && el.gridstackNode.grid !== grid) delete el.gridstackNode;
-    if (!el.gridstackNode) grid.makeWidget(el);
-    // minH keeps the resize handle from collapsing the tile to a sliver, and the
-    // max() heals a layout already saved with a degenerate height (e.g. h:1) so it
-    // renders usably instead of a 1-row crush; the corrected height persists on the
-    // next serialize.
+    // minH keeps the resize handle from collapsing the tile to a sliver; the max() heals a layout saved
+    // with a degenerate height (e.g. h:1), and the corrected height persists on the next serialize.
     const h = Math.max(Number(pref.h) || 1, MIN_TILE_H);
+    // It joins the grid at its target, not where the page last drew it: over a placed tile, that spot
+    // pushed the tile below the screen for good (float; a new device, starter layout, 28 Nov 2026).
+    if (!el.gridstackNode) { Object.entries({ x: pref.x, y: pref.y, w: pref.w, h }).forEach(([k, v]) => { el.setAttribute('gs-' + k, String(v)); }); grid.makeWidget(el); }
     grid.update(el, { x: pref.x, y: pref.y, w: pref.w, h, minH: MIN_TILE_H });
   } catch (e) { console.error('grid place failed', e); }
   _suppress = false;
@@ -1069,8 +1069,8 @@ function pageTileCount(pageId) {
 //     one level up: the layout comes from a landscape screen, so a tall screen
 //     stretches its few rows over three times the height.
 //
-// Asking for MORE rows only ever lowers the row height, so neither can overflow
-// the page and force a scroll.
+// More rows only lower the row height, so neither can overflow the page. A row keeps
+// hundredths of a pixel: whole pixels left up to 31px empty under the last tile (#162).
 function fitPageRows({ avail, width, rows, tiles, fixedRows }) {
   const h = Number(avail) || 0;
   const w = Number(width) || 0;
@@ -1085,7 +1085,7 @@ function fitPageRows({ avail, width, rows, tiles, fixedRows }) {
   // resized browser window as well as for a rotated monitor.
   const portrait = w > 0 && h > w;
   if (portrait) effRows = Math.max(effRows, Math.ceil(h / MAX_PORTRAIT_CELL));
-  return { rows: effRows, cellHeight: Math.max(18, Math.floor(h / effRows)), portrait };
+  return { rows: effRows, cellHeight: Math.max(18, Math.floor((h / effRows) * 100) / 100), portrait };
 }
 
 function fitGridHeights() {

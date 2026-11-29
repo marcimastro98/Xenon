@@ -19,14 +19,13 @@
 // ─────────────────────────────────────────────────────────────────────────
 
 (function () {
-  // Two independent signals so detection can't silently fail: our own marker,
-  // set by the shell's init script, and Tauri's built-in `window.isTauri` global,
-  // which Tauri core injects into the webview regardless of our shim (so this
-  // still holds even on an older native build whose shim lacked the marker).
-  // A widget-layer window (apps/native/src-tauri/src/layers) is a Tauri webview
-  // too, but not the kiosk: its shell drops every signal except its own, and a
-  // dropped one sent while the page loads still cancels the page's `load` event.
-  const isNative = window.__XENON_LAYER_SHELL__ !== true
+  // Two independent signals so detection can't silently fail: our own marker, set by the shell's init
+  // script, and Tauri's `window.isTauri`, injected by Tauri core even on an older shell without the marker.
+  // A widget-layer window (apps/native/src-tauri/src/layers) is a Tauri webview but not the kiosk: its shell
+  // drops every signal but its own, and a dropped one sent while the page loads cancels its `load` event.
+  // Nor is a framed page: WebView2 runs the shell's scripts in every frame, and a signal from one takes
+  // that frame to an error page (26 Nov 2026: the pump preview in Settings went white).
+  const isNative = window.top === window && window.__XENON_LAYER_SHELL__ !== true
     && (window.__XENON_NATIVE__ === true || window.isTauri === true);
   // The origin that served this page, as SERVER in js/state.js: the engine can run on another
   // port, and the page can be the online demo. Not served over http: the local backend.
@@ -243,7 +242,7 @@
   })();
 
   async function initNativePromo() {
-    if (isNative) return; // already running the native app
+    if (isNative || window.__XENON_NATIVE__ === true || window.__XENON_LAYER_SHELL__ === true) return; // the app, its menu's window too
     // A paired phone or tablet is not a machine the native app installs on: SERVER
     // is the PC there, and the PC would be told to install. Never offered.
     if (window.__xenonRemote) return;
@@ -258,7 +257,7 @@
     // Key off `installed` (the server now checks the app is actually on disk), not
     // the chosen-surface marker — otherwise the promo stayed hidden after the user
     // uninstalled the native app (the marker keeps saying 'native').
-    if (!status || status.installed) return; // already installed -> nothing to offer
+    if (!status || status.installed || status.offered === false) return; // installed, or no installer here
     chip.hidden = false;
 
     // Toggle the card from its row; close on outside-click or Escape.
@@ -610,9 +609,9 @@
       e.preventDefault();
       bumpNativeZoom(currentNativeZoom + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP));
     }, { passive: false, capture: true });
-    // Ctrl + / - / 0 keyboard zoom, mirroring a browser.
+    // Ctrl + / - / 0 keyboard zoom, mirroring a browser; Cmd on a Mac (Win + / - is Windows' Magnifier).
     window.addEventListener('keydown', (e) => {
-      if (!e.ctrlKey || e.altKey || e.metaKey) return;
+      if (!(/Mac/i.test(navigator.platform || '') ? e.metaKey || e.ctrlKey : e.ctrlKey && !e.metaKey) || e.altKey) return;
       let next = null;
       if (e.key === '+' || e.key === '=') next = currentNativeZoom + ZOOM_STEP;
       else if (e.key === '-' || e.key === '_') next = currentNativeZoom - ZOOM_STEP;
@@ -795,7 +794,7 @@
             type: 'info',
             duration: 14000,
             title: tr('native_home_hint_title', 'Quick gesture'),
-            message: tr('native_home_hint', 'Swipe up quickly from the lower part of the screen to reach the Windows desktop. Tap the bar at the top to come back. You can turn this off in Settings → General.'),
+            message: tr('native_home_hint', 'Swipe up quickly from the lower part of the screen to reach the desktop. Tap the bar at the top to come back. You can turn this off in Settings → General.'),
           });
           try { localStorage.setItem('xenonHomeHintShown', '1'); } catch (e) { /* storage full */ }
         }, { passive: true });

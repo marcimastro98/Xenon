@@ -11,8 +11,8 @@ Temperatures, FPS, music, calendar and touch keys on your desktop, over your gam
 <p align="center">
   <a href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe"><img src="docs/images/readme/download-windows.png" alt="Download for Windows" height="44"></a>
   <a href="https://apps.microsoft.com/detail/XPFCJFFQ3DQSK0"><img src="docs/images/store/ms-store-en.svg" alt="Get Xenon from the Microsoft Store" height="44"></a>
-  <a href="#macos"><img src="docs/images/readme/download-macos.png" alt="macOS, beta" height="44"></a>
-  <a href="#linux"><img src="docs/images/readme/download-linux.png" alt="Linux, beta" height="44"></a>
+  <a href="#macos"><img src="docs/images/readme/download-macos.png" alt="macOS" height="44"></a>
+  <a href="#linux"><img src="docs/images/readme/download-linux.png" alt="Linux" height="44"></a>
 </p>
 
 <p align="center"><a href="https://xenon-app.com/demo/">Try it in your browser</a> with nothing to install, look through the <a href="https://xenon-app.com/catalog/">catalog</a>, or come and say hello on <a href="https://discord.gg/MBVrw9kZyg">Discord</a>.</p>
@@ -112,7 +112,7 @@ Build widgets and themes with no code, [in the browser](https://xenon-app.com/ma
 - **Phone:** [the dashboard on your phone](FEATURES.md#phone-access) *(beta)*, [calls and messages over Bluetooth](FEATURES.md#phone) *(Windows, beta)*, [file transfer](FEATURES.md#file-transfer), [Remote PC control](FEATURES.md#remote-pc-control).
 - **Make it yours:** [layout mode and pages](FEATURES.md#multi-page--layout-editor), [Deck](FEATURES.md#deck), [Ambient scenes](FEATURES.md#ambient-mode-screensaver), [top bar](FEATURES.md#top-bar), [share and import](FEATURES.md#share--import), [11 languages](FEATURES.md#settings).
 
-It runs on Windows, and on macOS and Linux in beta. [Platform support](#platform-support) says what works where.
+It runs on Windows, macOS and Linux. [Platform support](#platform-support) says what works where.
 
 ## Privacy
 
@@ -227,7 +227,7 @@ Open the **tray menu → Open crash log**. It is a plain text file with one line
 
 #### macOS
 
-> **Beta.** The dashboard, the widgets, the Store and the integrations are the same as on Windows. What still differs is the part that reads the machine itself, and the [table below](#platform-support) says exactly what works where. If something misbehaves, the [Discord](https://discord.gg/MBVrw9kZyg) is where it gets fixed fastest.
+> The dashboard, the widgets, the Store and the integrations are the same as on Windows. What differs is the part that reads the machine itself, and the [table below](#platform-support) says exactly what works where. If something misbehaves, the [Discord](https://discord.gg/MBVrw9kZyg) is where it gets fixed fastest.
 
 Universal build: one download for both Apple Silicon and Intel.
 
@@ -267,11 +267,12 @@ Prefer no app? Download the **Source code (zip)** from [Releases](https://github
 
 #### Linux
 
-> **Beta.** Same as macOS above: the dashboard and everything on it is identical, and what differs is the part that reads the machine. The [table below](#platform-support) is the exact list.
+> Same as macOS above: the dashboard and everything on it is identical, and what differs is the part that reads the machine. The [table below](#platform-support) is the exact list.
 
-Two ways, same result.
+Three ways, same result.
 
-- **The app:** download **[Xenon-Linux-x86_64.AppImage](https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Linux-x86_64.AppImage)** (`chmod +x` it and run it) or **[Xenon-Linux-x86_64.deb](https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Linux-x86_64.deb)**. Like macOS, the first launch offers to set the dashboard up in a terminal window, verifying the download before extracting it. The package deliberately does **not** install it for you: everything it would create belongs to one user account, and a package installs as root for the whole machine.
+- **The app:** download **[Xenon-Linux-x86_64.AppImage](https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Linux-x86_64.AppImage)** (`chmod +x` it and run it) or **[Xenon-Linux-x86_64.deb](https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Linux-x86_64.deb)**. The first launch sets the dashboard up in your home folder by itself, with its progress on the splash screen. The package deliberately does **not** install it for you: everything it would create belongs to one user account, and a package installs as root for the whole machine.
+- **Nix or NixOS:** `nix run github:marcimastro98/Xenon` tries it; to keep it, add `inputs.xenon.url = "github:marcimastro98/Xenon";` to your flake and `xenon.packages.x86_64-linux.default` to your packages. Its license is not a free one, and the flake allows it for this one package only. Nix owns the app: it updates when you update the flake input, while the dashboard inside keeps updating itself as everywhere else. On NixOS, the screen capture helper Xenon downloads when you first use capture needs `programs.nix-ld.enable = true;`.
 - **Browser only:** download the **Source code (zip)** from [Releases](https://github.com/marcimastro98/Xenon/releases/latest), extract it, and run `./INSTALL.sh` in the folder.
 
 The installer registers a `systemd --user` service so Xenon starts when you log in, and falls back to an XDG autostart entry where there is no user manager (saying so, including that the fallback has no crash-restart). It also lists the optional tools you do not have:
@@ -351,7 +352,7 @@ Everything below is the **Windows** list. On macOS and Linux the equivalents are
 
 ## Platform support
 
-Windows is where Xenon started and is the most complete. macOS and Linux are **beta**, and they run the same dashboard, the same widgets, the same Store and the same integrations: what differs is only the part that reads or drives the machine itself, where each platform gets its own tools and a few Windows features have no equivalent yet.
+Windows is where Xenon started and is the most complete. macOS and Linux run the same dashboard, the same widgets, the same Store and the same integrations: what differs is only the part that reads or drives the machine itself, where each platform gets its own tools and a few Windows features have no equivalent yet.
 
 Anything unavailable is **hidden**, not offered and then failed: a Deck key that cannot work on your system does not appear in the editor, and a tile with no data source says so.
 
@@ -377,7 +378,7 @@ Anything unavailable is **hidden**, not offered and then failed: a Deck key that
 | CORSAIR iCUE lighting | ✅ | No  | No  |
 | Streaming, Spotify, Discord, Home Assistant, Claude Code, OpenAI Codex | ✅ | ✅ | ✅ |
 | In-game FPS counter | ✅ | No  | ✅ ¹³ |
-| Widgets on your screen, Xenon menu | ✅ | Beta | Beta ²² |
+| Widgets on your screen, Xenon menu | ✅ | ✅ | ✅ ²² |
 | Screenshots, video recording, gallery | ✅ | Beta | Beta ²² |
 | Instant Replay | ✅ | Beta | Beta ²² |
 | 1% lows, benchmark, "why does it stutter?" | ✅ | No  | No  |
@@ -436,7 +437,7 @@ Anything unavailable is **hidden**, not offered and then failed: a Deck key that
 
 ²¹ Through the Xenon Helper, which holds the index for the folders you choose and moves what you clean to the Trash, so a cleanup can be undone from there. The Trash and most of `~/Library/Caches` are only visible once Xenon has [Full Disk Access](#give-xenon-full-disk-access-once). Search matches file names: content search, the part Windows Search provides, is not offered on a Mac.
 
-²² Linux uses the tools of your desktop, so what you get depends on the session and on what is installed. Widgets on the screen need X11 with a compositor, or KDE Plasma, Sway or Hyprland with gtk-layer-shell; not GNOME with Wayland. Capture uses the screenshot and recording tools of your desktop (for example maim or grim, and ffmpeg). Settings shows only what works on your PC and says why for the rest. macOS and Linux have not been tried on real hardware yet.
+²² Linux uses the tools of your desktop, so what you get depends on the session and on what is installed. Widgets on the screen need X11 with a compositor, or KDE Plasma, Sway or Hyprland with gtk-layer-shell; not GNOME with Wayland. Capture uses the screenshot and recording tools of your desktop (for example maim or grim, and ffmpeg). Settings shows only what works on your PC and says why for the rest. Widgets on the screen were tried on a MacBook and on a virtual X11 desktop; capture and Instant Replay on macOS and Linux have not been tried on real hardware yet.
 
 macOS and Linux support is **new**. It is written against each platform's documented behaviour and covered by unit tests, but it has had far less real-world use than the Windows build. If something misbehaves, please [open an issue](https://github.com/marcimastro98/Xenon/issues) or say so on [Discord](https://discord.gg/MBVrw9kZyg).
 

@@ -17,7 +17,7 @@
     "cc.updated": "Last updated: 14 October 2026",
     "cc.shot.alt": "The Claude Code tile: four sessions on the left; the open one, its plan 3 of 4 steps done, waits for approval to run git push, marked as publishing your work, with Deny and Allow; the 5-hour and 7-day quota at the top",
     "cc.shot.cap": "The Claude Code tile with four sessions, the open one waiting for your approval to run git push, and the 5-hour and 7-day quota at the top.",
-    "cc.intro": "Add the tile from the <strong>+</strong> button, under <strong>System</strong>. Token counts work straight away. The real quota, exact session state and approvals need Claude Code to be connected, which you do from the tile itself. It runs on Windows, and on macOS and Linux, which are in beta.",
+    "cc.intro": "Add the tile from the <strong>+</strong> button, under <strong>System</strong>. Token counts work straight away. The real quota, exact session state and approvals need Claude Code to be connected, which you do from the tile itself. It runs on Windows, macOS and Linux.",
     "cc.jump.quota": "Quota",
     "cc.jump.sessions": "Sessions and plans",
     "cc.jump.approve": "Approvals",

@@ -36,8 +36,14 @@ export const LANG_PAGES = [
   { page: 'single-screen.html', langs: ALL, dict: 'single-screen' },
   { page: 'fps-overlay.html', langs: ALL, dict: 'fps-overlay' },
   { page: 'screen-recorder.html', langs: ALL, dict: 'screen-recorder' },
+  { page: 'fan-control.html', langs: ALL, dict: 'fan-control' },
+  { page: 'aio-lcd-screen.html', langs: ALL, dict: 'aio-lcd-screen' },
   { page: '5.html', langs: ALL, dict: '5' },
   { page: 'pawnio.html', langs: ALL, dict: 'pawnio' },
+  { page: 'bit.html', langs: ALL, dict: 'bit' },
+  // The goodbye page the Windows app opens after an uninstall: noindex, so its copies
+  // stay out of the sitemap (build-seo.mjs skips an entry with index: false).
+  { page: 'bye.html', langs: ALL, dict: 'bye', index: false },
 ];
 
 // The catalog carries its seven languages in its own inline table, and its copies

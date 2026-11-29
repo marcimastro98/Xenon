@@ -12,14 +12,14 @@
       {
         "statement": "const screenMenu = require('./menu/screen-menu').createScreenMenu({",
         "callees": {
-          "server/menu/screen-menu.js": "a9a5ddc0e5906ca36ead1d9ba4eeccaf5b64400c48cf650de5ff536fc90dfc4a"
+          "server/menu/screen-menu.js": "4335ddc53ae422f59cadd3c64f69ad4d12f164f97d2209ed5bad31941a63cf5f"
         },
         "reason": "createScreenMenu declares its own state and functions and returns them; host, broadcast, panel, run, failed, capturing and holding are first called by open(), close() and the other functions it returns."
       },
       {
         "statement": "const capabilityRunner = capabilities.createCapabilities({",
         "callees": {
-          "server/capabilities/index.js": "a9a5aa4f1d4103b968f942855f52b2ee939423ecd0279111cef1603931e38258",
+          "server/capabilities/index.js": "0d0d328d934d5931ce64cded5b01b739d5658b18376205d2f5256b70e6b99bbf",
           "server/notification-open/index.js": "b7fd7d2575f0cd056a560a5732150fe311ec649240a939fdc8893e0d611e7f07",
           "server/notification-open/start-apps.js": "93223b3724c28d1ce51644925a4257ae1285b02f9b6ddc0440998203f03466de",
           "server/power/index.js": "612a6ab6ebdaf88bb1df5f0de4e739eb9472412ddb39ba8c93ce6e626bc8b1a7"
@@ -81,10 +81,10 @@
       {
         "statement": "const _situations = createSituations({",
         "callees": {
-          "server/capabilities/situations.js": "9639eef94b6997271fd78e1850ae7dc8028ac63d2b37f03326ff3794b0cabfb6",
+          "server/capabilities/situations.js": "53fd18e41e404d202c2417ea9d43097de672b0c9c67a1f5313a783e36552433b",
           "server/power/index.js": "612a6ab6ebdaf88bb1df5f0de4e739eb9472412ddb39ba8c93ce6e626bc8b1a7"
         },
-        "reason": "createSituations makes empty sets and returns tick, hidden and needs; layers, every reader, isOwnApp, onChange, onPlan, onFacts and warn are first called from tick() or needs(); power/index.js is named inside the battery reader and loaded when that reader first runs, as it is today."
+        "reason": "createSituations makes empty sets and returns tick, hidden and needs; layers, every reader, isOwnApp, onChange, onPlan, onFacts and warn, and the other rule sources of situation-sources.js, are first called from tick() or needs(); power/index.js is named inside the battery reader and loaded when that reader first runs, as it is today."
       },
       {
         "statement": "const deckRegistry = createRegistry(deckRegistryDeps);",
@@ -103,7 +103,7 @@
         "callees": {
           "server/deck/deck-shortcut-runner.js": "34be4164a952461a182b5a058199cb33f32fa611b1c144766aaf38d3c7988dc5",
           "server/deck/deck-sound-player.js": "168467083e542fe41c58dd3ee5245a6ebcce08b26f29adaca6b3b10e3ff83499",
-          "server/js/deck/deck-actions.js": "caa37431e849750a6a67269e043ab3e72a655386cc4410fbeba421d10b2059ab"
+          "server/js/deck/deck-actions.js": "670001e1c01d2f502465afbd97f2c2f8e04e9f2df6a145aa6361c551cc23fd04"
         },
         "reason": "createDeckShortcutRunner and createDeckSoundPlayer make empty sets and maps and return their functions; readConfigs, steps, run, broadcast, serverFirst, resolveFile, ffplay and spawn are first called by press, pressKey, handOff or play; deck-actions.js is only asked for its triggerSteps function and is handed nothing."
       },
@@ -125,8 +125,8 @@
           "server/disk-space/scan.js": "05966214852cc89c899d4fd2a005336fc1eb3a75d07e7cab2144748e0d06de34",
           "server/disk-space/clean-job.js": "ddb3074a1d8d0c25dd333d17a3582300c3c7f33b4a0d2fe91d6b62b1455e911f",
           "server/disk-space/browse.js": "40f23f3f1c3cdd556217735bb7882537e45e4b2ccfd39d981c552e28186e6c9d",
-          "server/disk-space/overview.js": "c8b7edae3f5e9ebe6a1772fad9713229023088e1a555f79e19414170b2f0c36c",
-          "server/disk-space/status.js": "d21e1ece6ec8a9f848559c79be8f6c9f7e206d8bc113ef6c1d2e171473f79510"
+          "server/disk-space/overview.js": "b2e820a0d90d20f901e244455e3f1e2ca0e034300e5f0cd0dd09cc60e0fa56f5",
+          "server/disk-space/status.js": "0c67842c65fa3242867cafb22bc4f5ac7cceb0f6d77e1925d3dabc6fd4652b8e"
         },
         "reason": "createDiskSpace reads its options into constants and hands getVolumes, getIndexRoots, getDriveDetails, getSettings, onCleanProgress, onDiskUpdate, revealExternal and shellDelete to the make functions of disk-space/, which keep them in closures and first call them from status, overview, browse, reveal, startScan or clean; createLinuxTrash only returns its delete function."
       },

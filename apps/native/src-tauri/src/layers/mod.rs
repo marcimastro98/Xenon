@@ -32,6 +32,7 @@ mod anchor_macos;
 mod clicks_win32;
 #[cfg(target_os = "linux")]
 mod anchor_x11;
+pub mod bit_desk;
 pub mod desks;
 #[cfg(target_os = "macos")]
 mod desks_macos;
@@ -90,7 +91,9 @@ mod window;
 
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, OnceLock};
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
+#[cfg(windows)]
+use tauri::Manager;
 
 use spec::{Kind, Surface};
 
@@ -289,10 +292,4 @@ fn repaint_desktop_soon() {
         std::thread::sleep(std::time::Duration::from_millis(400));
         scene::repaint_desktop();
     });
-}
-
-fn close(app: &AppHandle, label: &str) {
-    if let Some(win) = app.get_webview_window(label) {
-        let _ = win.destroy();
-    }
 }

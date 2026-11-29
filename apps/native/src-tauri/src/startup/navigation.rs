@@ -124,6 +124,15 @@ pub(super) fn allowed(nav_handle: &tauri::AppHandle, signal_nonce: &str, port: u
     // slider's range so a malformed value cannot blow the page up.
     // Applied off this thread, like the display signal: this hook
     // runs on the event loop the zoom call dispatches to.
+    // A press or a double-click on the empty top of the Mac window, where its
+    // title bar used to be (title_bar.rs). Never a real page.
+    #[cfg(target_os = "macos")]
+    if scheme == "xenon-titlebar" {
+        if let Some(win) = nav_handle.get_webview_window("main") {
+            title_bar::signal(&win, url.path());
+        }
+        return false;
+    }
     #[cfg(target_os = "macos")]
     if scheme == "xenon-zoom" {
         let z = url

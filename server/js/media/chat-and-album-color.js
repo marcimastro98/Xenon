@@ -137,13 +137,23 @@ function updateMediaChatPreview() {
 }
 
 // Topbar ✦ — reveal/activate the Chat atom (its own tile, or its tab if grouped),
-// add it to the current page if hidden, then focus the input.
+// or, when no page shows it, Bit talks in a card over the dashboard; then focus the input.
 function openMediaChat() {
   if (typeof getDashboardLayout !== 'function') return;
+  // A layout with no chat tile (Gaming) keeps its tiles: adding the tile there took a new row
+  // and squeezed every tile on a full page. The chat opens in the card over the dashboard
+  // (js/ai/bit-chat-full.js), its live session moved there and back as it is.
+  const talksInCard = (l) => {
+    const chat = l.widgets?.chat;
+    if (!chat || chat.visible || typeof window.BitChatFull?.ask !== 'function') return false;
+    return window.BitChatFull.ask('') === true;
+  };
   const layout = getDashboardLayout();
   const gid = window.DashboardTabGroups && window.DashboardTabGroups.widgetGroupOf(layout.groups || {}, 'chat');
   if (gid) {
     window.DashboardTabGroups.setGroupActive(gid, 'chat');
+  } else if (talksInCard(layout)) {
+    return;
   } else if (window.DashboardGrid && layout.widgets.chat && !layout.widgets.chat.visible) {
     const page = (window.DashboardPager && window.DashboardPager.getCurrentPage && window.DashboardPager.getCurrentPage()) || 'dashboard';
     window.DashboardGrid.addWidgetToPage('chat', page);
@@ -154,6 +164,7 @@ function openMediaChat() {
   const input = document.getElementById('ai-text-input');
   if (input) setTimeout(() => { try { input.focus(); } catch (e) { /* ignore */ } }, 0);
 }
+
 
 // ── Dynamic album-art accent ──────────────────────────────────────
 // Extract one vibrant colour from the now-playing cover (album-theme.js) and feed

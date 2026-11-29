@@ -469,7 +469,7 @@ function entryPage(e, indexable, live = []) {
     steps.push(e.appVersionMin
       ? `This one needs <a href="/">Xenon ${esc(e.appVersionMin)} or later</a>. An older install ` +
         `refuses the code rather than importing half of it.`
-      : `Do not have Xenon yet? <a href="/">It is free</a>, with its source on GitHub, for Windows, with macOS and Linux in beta.`);
+      : `Do not have Xenon yet? <a href="/">It is free</a>, with its source on GitHub, for Windows, macOS and Linux.`);
   }
 
   // A plain facts table. Every row is a field the catalog already carries, and
@@ -480,7 +480,7 @@ function entryPage(e, indexable, live = []) {
   facts.push(['Made by', `<a href="/creators/${creatorSlug(e.author)}/">${esc(authorName(e.author))}</a>` + (isSupporter(e) ? ' (supporter)' : '')]);
   if (e.version) facts.push(['Version', 'v' + esc(e.version)]);
   facts.push(['Needs', e.appVersionMin ? `Xenon ${esc(e.appVersionMin)} or later` : 'Any recent Xenon']);
-  facts.push(['Runs on', 'Windows, with macOS and Linux in beta, on any screen: a monitor, a Xeneon Edge, ' +
+  facts.push(['Runs on', 'Windows, macOS and Linux, on any screen: a monitor, a Xeneon Edge, ' +
     'a tablet or a paired phone']);
   facts.push(['Price', limited ? 'Reserved on Discord' : locked ? 'Included for supporters, 5 USD a month' : 'Free']);
   if (published) facts.push(['Added', esc(published)]);
@@ -905,20 +905,18 @@ const STATIC_ROUTES = [
   // Google they exist.
   { loc: '/faq.html', file: 'docs/faq.html', priority: '0.7', changefreq: 'monthly' },
   { loc: '/phone.html', file: 'docs/phone.html', priority: '0.7', changefreq: 'monthly' },
-  // The two pages written for the queries people actually arrive with: Google
-  // is the site's first referrer and sends most of them to GitHub, because the
-  // home page does not carry those words. These do.
+  // The two pages written for the queries people actually arrive with: Google is the site's first
+  // referrer and sends most of them to GitHub, because the home page does not carry those words. These do.
   { loc: '/xeneon-edge-widgets.html', file: 'docs/xeneon-edge-widgets.html', priority: '0.8', changefreq: 'monthly' },
   { loc: '/tablet-dashboard.html', file: 'docs/tablet-dashboard.html', priority: '0.8', changefreq: 'monthly' },
-  // Search Console says "xenon.exe" draws 131 impressions and almost no clicks:
-  // people who found an unfamiliar process and want a straight answer, which the
-  // home page is the wrong shape to give them.
+  // Search Console says "xenon.exe" draws 131 impressions and almost no clicks: people who found an
+  // unfamiliar process and want a straight answer, which the home page is the wrong shape to give them.
   { loc: '/xenon-exe.html', file: 'docs/xenon-exe.html', priority: '0.7', changefreq: 'monthly' },
   // The driver Xenon installs for temperatures: people meet the name in an
   // installer prompt, a driver list or an anti-cheat message and search it.
   { loc: '/pawnio.html', file: 'docs/pawnio.html', priority: '0.6', changefreq: 'monthly' },
-  // "xenon download" and "xenon linux": 74 impressions in Search Console and
-  // no clicks, because the home page's title carried neither word.
+  { loc: '/bit.html', file: 'docs/bit.html', priority: '0.6', changefreq: 'weekly' }, // the Bits people chose to show
+  // "xenon download" and "xenon linux": 74 impressions in Search Console, no clicks: the home title had neither.
   { loc: '/download.html', file: 'docs/download.html', priority: '0.9', changefreq: 'weekly' },
   { loc: '/linux.html', file: 'docs/linux.html', priority: '0.7', changefreq: 'monthly' },
   { loc: '/demo/', file: 'docs/demo/index.html', priority: '0.7', changefreq: 'monthly' },
@@ -941,6 +939,8 @@ const STATIC_ROUTES = [
   { loc: '/single-screen.html', file: 'docs/single-screen.html', priority: '0.8', changefreq: 'monthly' },
   { loc: '/fps-overlay.html', file: 'docs/fps-overlay.html', priority: '0.8', changefreq: 'monthly' },
   { loc: '/screen-recorder.html', file: 'docs/screen-recorder.html', priority: '0.8', changefreq: 'monthly' },
+  { loc: '/fan-control.html', file: 'docs/fan-control.html', priority: '0.8', changefreq: 'monthly' }, // Airflow
+  { loc: '/aio-lcd-screen.html', file: 'docs/aio-lcd-screen.html', priority: '0.8', changefreq: 'monthly' }, // the pump
   // What is new in 5.0, one sheet per new thing.
   { loc: '/5.html', file: 'docs/5.html', priority: '0.8', changefreq: 'monthly' },
 ];
@@ -956,7 +956,7 @@ function alternatesOf(page) {
 
 function languageRoutes() {
   const out = [];
-  for (const p of COPY_PAGES) {
+  for (const p of COPY_PAGES.filter((c) => c.index !== false)) {   // a noindex page (bye.html) is never listed
     // The catalog copies change with every new entry, like the English one.
     const often = p === CATALOG_PAGE;
     for (const l of langsOf(p.page)) {

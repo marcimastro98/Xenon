@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { makeDom } from './mini-dom.mjs';
+import { readFileSync as readBrowserFile } from './browser-source.mjs';
 import { APP_LANGS, appStrings } from './i18n-source.mjs';
 
 const load = createRequire(import.meta.url);
@@ -97,6 +98,28 @@ test('rows keep their language key and pick their own page', () => {
   assert.deepEqual(picked, ['general']);
 });
 
+test('a page in beta carries the mark in the rail and a line under its name, nothing else does', () => {
+  const { document } = makeDom();
+  const all = Pages.rows(Pages.SECTIONS, []).filter((r) => r.page);
+  assert.deepEqual(all.filter((r) => r.beta).map((r) => r.page), ['airflow']);
+  const t = (k) => 'T:' + k;
+  const [plain, fans] = Pages.draw(all.filter((r) => r.page === 'now' || r.page === 'airflow'), {
+    doc: document, t, icon: () => null, btn: 'b', head: 'h', key: 'section', pick: () => {},
+  });
+  assert.equal(fans.dataset.section, 'airflow');
+  // The name stays first, so Settings' page title still reads it (js/settings/modal.js).
+  assert.equal(fans.children[0].dataset.i18n, 'xmenu_sec_airflow');
+  assert.equal(fans.children[1].className, 'xm-beta-chip');
+  assert.equal(fans.children[1].dataset.i18n, 'settings_platform_beta');
+  assert.equal(plain.children.length, 1);
+  const line = Pages.betaLine(document, t, 'new');
+  assert.equal(line.className, 'xm-beta');
+  assert.equal(line.children[0].textContent, 'T:settings_platform_beta');
+  assert.equal(line.children[1].textContent, 'new');
+  const i18n = loadI18n();
+  for (const lang of LANGS) assert.ok(i18n[lang].settings_platform_beta, lang);
+});
+
 test('Bit opens Xenon on any page by name, and only by those names', () => {
   const line = read('ai/core-tools-dashboard.js').split('\n').find((l) => l.includes("name: 'open_settings'"));
   const names = [...line.match(/enum: \[([^\]]*)\]/)[1].matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
@@ -126,4 +149,21 @@ test('the gear opens Xenon and says its key only where the key works', () => {
   assert.match(code, /gear\.title = menu && key \? `\$\{t\('tip_settings'\)\} \(\$\{key\}\)` : t\('tip_settings'\);/);
   assert.match(HTML, /data-i18n="settings_menu_window"/);
   assert.doesNotMatch(HTML, /settings_menu_hint/);
+});
+
+test('a rail that scrolls fades its edge where more pages wait, and only there', () => {
+  let onScroll = null;
+  const list = { scrollTop: 0, clientHeight: 400, scrollHeight: 1200, dataset: {}, addEventListener: (type, fn) => { if (type === 'scroll') onScroll = fn; } };
+  const mark = Pages.fadeEdges(list);
+  mark();
+  assert.equal(list.dataset.more, 'below', 'the Edge opens Settings with most pages under the cut');
+  list.scrollTop = 300; onScroll();
+  assert.equal(list.dataset.more, 'both');
+  list.scrollTop = 800; onScroll();
+  assert.equal(list.dataset.more, 'above');
+  list.scrollHeight = 400; list.scrollTop = 0; onScroll();
+  assert.equal(list.dataset.more, undefined, 'a rail that fits shows every row sharp');
+  const css = readBrowserFile(new URL('../components/SettingsModal/SettingsPage.css', import.meta.url), 'utf8');
+  for (const more of ['below', 'above', 'both']) assert.ok(css.includes(`.settings-nav-scroll[data-more="${more}"] {`), more);
+  assert.ok((css.match(/^\s+mask-image: linear-gradient\((?:transparent|#000)/gm) || []).length >= 3, 'each with its mask');
 });

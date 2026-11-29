@@ -90,7 +90,7 @@
     chips.forEach((chip) => { chip.classList.add('is-down'); });
     title.textContent = tr('usage_key_done', "That's it.");
     root.querySelector('.uak-line').textContent = tr('usage_key_done_line', 'This is how Xenon opens from any app.');
-    root.querySelectorAll('.uak-late, .uak-later').forEach((n) => { n.hidden = true; });
+    root.querySelectorAll('.uak-late, .uak-later, .ua-back').forEach((n) => { n.hidden = true; });
     setTimeout(() => finish('pressed'), DONE_MS);
   }
 
@@ -100,11 +100,11 @@
   }
 
   // host: the dialog's column (its .ua-head stays, its title changes); ctx: { tr, combo,
-  // format(combo) }. Everything under the head is replaced: the question has been answered.
+  // format(combo), back }. Everything under the head is replaced: the question has been answered.
   function run(host, ctx) {
     if (step) finish('later');
     const title = host.querySelector('.ua-head h2');
-    title.textContent = ctx.tr('usage_key_title', 'Last thing: open Xenon');
+    title.textContent = ctx.tr('usage_key_title', 'Open Xenon from the keyboard');
     const root = el('div', 'uak');
     const late = el('p', 'uak-late');
     late.hidden = true;
@@ -115,7 +115,11 @@
     const row = keys(ctx);
     const line = el('p', 'ua-sub uak-line', ctx.tr('usage_key_line', 'Press these keys. They open Xenon over any app.'));
     line.setAttribute('aria-live', 'polite');
-    root.append(line, row, late, later);
+    // Why the keys are worth learning now: with widgets only there is no window to go back to.
+    const why = el('p', 'uak-why', ctx.tr('usage_key_why', 'This is how you find Xenon again: screens, widgets and settings, even while you play.'));
+    const acts = el('div', 'ua-acts uak-acts');
+    acts.append(...(ctx.back ? [ctx.back] : []), later);
+    root.append(line, row, why, late, acts);
     [...host.children].forEach((n) => { if (!n.classList.contains('ua-head')) n.remove(); });
     host.append(root);
     return new Promise((resolve) => {
@@ -129,6 +133,7 @@
     });
   }
 
-  const api = { LATE_MS: 20000, run, onMenu, isOn: () => !!step, cancel: () => finish('later') };
+  // 8 s: long enough to find the keys, short enough that a beginner is not left waiting on a key that does nothing.
+  const api = { LATE_MS: 8000, run, onMenu, isOn: () => !!step, cancel: () => finish('later') };
   window.UsageAskKey = api;
 })();

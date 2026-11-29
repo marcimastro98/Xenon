@@ -5,7 +5,7 @@
 // and a tile shows it; seed: GET /perf), the 'system' tick for the hardware and
 // 'perf_net' for ping and packet loss. Over a game it is text and nothing else.
 // Between games it shows the last one played (server/performance/game-sessions.js, carried
-// by the idle reading as `last`) and how it compares with the time before.
+// by the idle reading as `last`) and how it compares with the time before; before any, the PC.
 // While a benchmark records (server/performance/benchmark.js), the head says so, with the time.
 // While the game stutters, one line under the graph says why (stutter-why.js).
 // Built once per tile, then only text and one path change, because this tile is
@@ -13,7 +13,7 @@
 (function () {
   const {
     el, t, GRAPH_W, GRAPH_H, HINT_LOW1, HINT_LOW01, HINT_FRAME, stat, num, graphPath, duration,
-    lastText, benchText, tempText, onStutterWhy, onExclusiveHint, onFpsAccess,
+    lastText, benchText, tempText, rig, paintRig, onStutterWhy, onExclusiveHint, onFpsAccess,
   } = window.PerfWidgetSays;
   const api = apiJson;      // fetch → JSON, null on failure (utils.js)
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -79,7 +79,8 @@
       hw.appendChild(system[part].box);
     }
 
-    wrap.append(head, main, svg, state, hw);
+    const pc = rig();   // the PC, before a game (says.js)
+    wrap.append(head, main, svg, pc.box, state, hw);
     mount.replaceChildren(wrap);
     // Over a game the window is cut to the words, and they have nothing to press, so
     // clicks go through them to whatever lies under (js/layers/layer-host.js).
@@ -88,7 +89,7 @@
       wrap.setAttribute('data-layer-through', '');
       window.LayerHost?.fitTo?.(wrap);
     }
-    const refs = { lang: curLang(), wrap, game, fpsVal, low1, low01, frame, edge, path, state, system };
+    const refs = { lang: curLang(), wrap, game, fpsVal, low1, low01, frame, edge, path, state, system, pc };
     built.set(mount, refs);
     return refs;
   }
@@ -195,6 +196,7 @@
     for (const k of PERF_HUD_SYSTEM) r.system[k].value.textContent = statText(k, sys, net, tempText);
     // On by default, so a machine with no such sensor gets no dash it never asked for.
     r.system.gpuTemp.box.hidden = r.system.gpuTemp.value.textContent === '--';
+    if (!overGame()) for (const [bar, pct] of paintRig(r.pc, sys, (k) => statText(k, sys, net, tempText))) bar.style.width = pct + '%';
   }
 
   function refsFor(tile) {

@@ -10,7 +10,9 @@ async function noticesReadAtBirth(load = loadWhatsNew, version = APP_VERSION) {
   const wn = await load().catch(() => null);
   return {
     ...(wn?.id ? { whatsNewSeen: wn.id } : {}),
-    ...(typeof version === 'string' && version ? { releaseNotesSeen: version.slice(0, 32) } : {}),
+    // notesAtBirth says those notes were read by birth, not by a person: the first run's
+    // "used Xenon before?" (release-notice.js returningUser) must not count them.
+    ...(typeof version === 'string' && version ? { releaseNotesSeen: version.slice(0, 32), notesAtBirth: version.slice(0, 32) } : {}),
   };
 }
 

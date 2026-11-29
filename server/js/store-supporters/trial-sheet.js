@@ -166,7 +166,9 @@
       web.hidden = !(out && out.error === 'app_cap');
       email.focus();
     });
-    show('form', t('trial_sheet_title'), [el('p', 'support-sheet-lead', t('trial_sheet_lead')), form, web, pasteBlock('')], email);
+    // What the 7 days hold and how they end, said before the email is asked for: nobody finds out on day 7.
+    const terms = el('p', 'support-sheet-note', t('trial_sheet_terms'));
+    show('form', t('trial_sheet_title'), [el('p', 'support-sheet-lead', t('trial_sheet_lead')), terms, form, web, pasteBlock('')], email);
   }
 
   // `note`: why the code the email gave did not start the trial; its field comes filled.

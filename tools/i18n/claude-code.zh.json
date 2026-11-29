@@ -17,7 +17,7 @@
     "cc.updated": "最后更新：2026年10月14日",
     "cc.shot.alt": "Claude Code 磁贴：左侧四个会话；打开的会话已完成计划 4 步中的 3 步，正在等待运行 git push 的许可，标明会发布你的工作，带“拒绝”和“允许”；顶部是 5 小时和 7 天的额度",
     "cc.shot.cap": "Claude Code 磁贴：四个会话，打开的会话正在等你允许运行 git push，顶部是 5 小时和 7 天的额度。",
-    "cc.intro": "从 <strong>+</strong> 按钮的<strong>系统</strong>分组中添加这个磁贴。令牌统计立即可用。真实额度、准确的会话状态和批准功能需要连接 Claude Code，这一步在磁贴里就能完成。它运行在 Windows 上，也运行在 macOS 和 Linux 上，这两个系统目前是测试版。",
+    "cc.intro": "从 <strong>+</strong> 按钮的<strong>系统</strong>分组中添加这个磁贴。令牌统计立即可用。真实额度、准确的会话状态和批准功能需要连接 Claude Code，这一步在磁贴里就能完成。它运行在 Windows、macOS 和 Linux 上。",
     "cc.jump.quota": "额度",
     "cc.jump.sessions": "会话和计划",
     "cc.jump.approve": "批准",

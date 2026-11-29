@@ -30,11 +30,11 @@
   }
 
   // The answer the first-run question recommends. The dashboard earns its place where it
-  // has a screen of its own, an Edge or a second monitor; a PC whose only screen is the
-  // Edge has no desktop to put widgets on.
+  // has a screen of its own, an Edge or a second monitor, and there it comes alone: widgets
+  // over the desktop someone works on are a lot to meet on day one, so Bit offers them after
+  // a few days (js/usage-marks/desk-offer.js) and "Dashboard and widgets" is the next row.
   function recommended({ screens = 0, edge = false } = {}) {
-    if (edge && screens === 1) return 'dashboard';
-    return edge || screens >= 2 ? 'both' : 'widgets';
+    return edge || screens >= 2 ? 'dashboard' : 'widgets';
   }
 
   return Object.freeze({ MODES, normalize, widgetsOnly, mainScreenOn, recommended });

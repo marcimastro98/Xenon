@@ -145,6 +145,13 @@ async function readState(dataDir, { fresh = false } = {}) {
   };
 }
 
+// When this install was born, for the first-week counts (usage-marks/marks.js): the day and
+// whether it was SEEN being born. Read only, never written here.
+async function readBirth(dataDir) {
+  const { first, born } = await readState(dataDir);
+  return { first, born };
+}
+
 async function writeState(dataDir, state) {
   await writeFileAtomic(path.join(dataDir, STATE_BASENAME), JSON.stringify(state));
 }
@@ -220,6 +227,7 @@ async function maybePing({
 module.exports = {
   maybePing,
   noteBirth,
+  readBirth,
   utcDay,
   isoWeek,
   ageBucket,

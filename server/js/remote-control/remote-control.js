@@ -9,7 +9,7 @@
   const POLL_MAX_ATTEMPTS = 40; // ~2 min before giving up
 
   const {
-    state, platform, platformKey, api, loadRemoteScreens, getMounts, toolsInstalled, stepsDone,
+    state, platform, platformKey, api, loadRemoteScreens, getMounts, toolsInstalled, setUp, stepsDone,
     refreshStatus, installTool,
   } = window.RemoteControlStatus;
 
@@ -22,7 +22,7 @@
   // The setup stays on screen until it is closed: the two tools being installed
   // is only its first step, and the panel has no way to sign in or pair.
   function render(host, status) {
-    if (toolsInstalled(status) && !state._wizardOpen) {
+    if (setUp(status) && !state._wizardOpen) {
       renderControlPanel(host, status);
     } else {
       renderWizard(host, status);
@@ -393,7 +393,7 @@
     const wizard = el('div', 'remote-wizard');
     const head = el('div', 'settings-steps-head');
     head.appendChild(el('div', 'settings-section-title', 'remote.wizard_title'));
-    if (toolsInstalled(status)) {
+    if (setUp(status)) {
       head.appendChild(button('settings-btn', 'remote.setup_close', () => {
         state._wizardOpen = false;
         renderAll();
@@ -748,7 +748,7 @@
     // trigger the /remote/screens probe.
     const tiles = Array.from(document.querySelectorAll('[data-dashboard-widget="remote"]')).filter(el => el.closest('.pager-page, .layer-slot'));
     if (!tiles.length) return;
-    const configured = toolsInstalled(state._status);
+    const configured = setUp(state._status);
     tiles.forEach(tile => {
       const mount = tile.querySelector('.remote-widget-mount');
       if (!mount) return;
@@ -805,7 +805,7 @@
   // syncSettingsControls() when the remote tab is shown.
   // getStatus() returns the last cached /remote/status response so Deck keys
   // can derive remoteConnected/remoteActive without an extra network call.
-  // isConfigured() returns true once state._status confirms both tools are installed.
+  // isConfigured() is true once Xenon's setup is done (both tools, and its sign-in saved or the link ready).
   // Starts false (unknown) — the editor's refreshCapabilities() fetch is the
   // authoritative first-open path; this getter covers any caller that needs a
   // synchronous check after the settings panel has already fetched /remote/status.
@@ -817,7 +817,7 @@
     init,
     isMounted: () => state._mounted,
     getStatus: () => state._status,
-    isConfigured: () => toolsInstalled(state._status),
+    isConfigured: () => setUp(state._status),
     refreshStatus,
     renderControlPanel,
     renderWidgets,

@@ -19,12 +19,17 @@
   const KEY_TO_TRY = 'ctrl+alt+f9';   // Ctrl+Alt with a letter is AltGr: it is refused
   const REFRESH_DELAY_MS = 250;
   const FOOT_LINKS = ['store', 'sparks'];   // always in reach, whatever page is open
-  const BLOCK_OF = Object.freeze({ tile: 'xm-tiles', mode: 'xm-modeblock' });
+  const BLOCK_OF = Object.freeze({ tile: 'xm-tiles', mode: 'xm-modeblock', airflow: 'xm-airblock' });
   const BALANCE_TTL_MS = 30000;
+  // A sibling menu file's part, or null where that file is not loaded (a test, a page without it).
+  const made = (name, deps) => { const M = typeof window !== 'undefined' && /** @type {any} */ (window)[name]; return M ? M.create(deps) : null; };
+  // The Sparks row's number. The Store row before it has a number too (its updates), so a
+  // bare '.xm-nav-value' wrote the balance over the Store's count.
+  const SPARKS_VALUE = '[data-row="nav-sparks"] .xm-nav-value';
   // What can change a row while the menu is open: settings (widgets, keys,
   // look, mode), captures, the replay and recording state, the Deck's keys.
-  // The last four are what a function answers with, for the place to say.
-  const LIVE_EVENTS = ['settings', 'captures', 'replay', 'recording', 'deck', 'screen_menu', 'capture', 'capture_marker', 'xenon_menu_failed', 'stutter_why'];
+  // `capture` to `stutter_why` are what a function answers with, for the place to say; `pump`: a pump said hello or changed; `airflow`: the fans changed hands, mode or reason.
+  const LIVE_EVENTS = ['settings', 'captures', 'replay', 'recording', 'deck', 'screen_menu', 'capture', 'capture_marker', 'xenon_menu_failed', 'stutter_why', 'pump', 'airflow'];
 
   // ── Pure helpers (tested in node) ──────────────────────────────
   function fill(str, vars) {
@@ -138,16 +143,16 @@
       clearTimeout(errorTimer);
       errorTimer = setTimeout(() => {
         errorText = '';
-        const box = main.querySelector('.xm-error');
-        if (box) box.hidden = true;
+        main.querySelector('.xm-error')?.replaceWith(errorLine());
       }, ERROR_FOR_MS);
-      paintError(main.querySelector('.xm-error'));
+      main.querySelector('.xm-error')?.replaceWith(errorLine());
     }
 
-    function paintError(box) {
-      if (!box) return;
-      box.textContent = errorText;
+    function errorLine() {
+      const box = el('p', 'xm-error', errorText);
+      box.setAttribute('role', 'status');
       box.hidden = !errorText;
+      return box;
     }
 
     // True when it went through, so a row can keep what was typed when it did not.
@@ -190,11 +195,11 @@
         if (ok && typeof onDone === 'function') onDone(r);
       } catch (e) {
         showError('unavailable');
-      } finally {
-        busy = false;
-        rootEl.classList.remove('is-busy');
       }
-      if (!(row && row.closes)) load();
+      // Free once the rows are drawn again: a tap on the old ones would send what they knew.
+      if (!(row && row.closes)) await load();
+      busy = false;
+      rootEl.classList.remove('is-busy');
       return ok;
     }
 
@@ -303,8 +308,16 @@
         const on = r.multi ? o.on === true : String(o.value) === String(r.value);
         b.setAttribute('aria-pressed', String(on));
         b.dataset.keep = `${r.id}:${o.value}`;
+        if (o.rank) b.dataset.rank = String(o.rank);
         const act = r.multi || !on ? o.act : null;
-        b.addEventListener('click', () => { if (act) perform(r, act); });
+        // Lit at once; the rows drawn after the change say what was kept.
+        b.addEventListener('click', () => {
+          if (!act || busy) return;
+          if (!r.multi) for (const x of group.children) x.setAttribute('aria-pressed', 'false');
+          b.setAttribute('aria-pressed', String(!r.multi || b.getAttribute('aria-pressed') !== 'true'));
+          delete b.dataset.rank;
+          perform(r, act);
+        });
         if (view) view.follow(b, o.value);
         group.appendChild(b);
       }
@@ -363,14 +376,10 @@
         li.appendChild(edit);
       }
       const b = button('xm-combo', r.combo || tt('xmenu_key_set'));
-      if (r.record) {
-        b.setAttribute('aria-label', fill(tt('xmenu_key_change'), { name: text(r.label, tt) }));
-        b.addEventListener('click', () => startRecording(r, b));
-      } else if (r.goes) {
-        // Recorded in Settings, not here: the key takes you there.
-        b.setAttribute('aria-label', fill(tt('xmenu_key_change'), { name: text(r.label, tt) }));
-        b.addEventListener('click', () => perform({ closes: true }, r.goes));
-      }
+      if (r.record || r.goes) b.setAttribute('aria-label', fill(tt('xmenu_key_change'), { name: text(r.label, tt) }));
+      // Recorded here, or in Settings, where the key takes you (`goes`).
+      if (r.record) b.addEventListener('click', () => startRecording(r, b));
+      else if (r.goes) b.addEventListener('click', () => perform({ closes: true }, r.goes));
       li.appendChild(b);
       return li;
     }
@@ -378,37 +387,32 @@
     const drawTuneHead = (r) => el('h3', 'xm-tunehead', text(r.label, tt));
 
     const say = (x) => text(x, tt);
-    const PageEdit = (typeof window !== 'undefined' && window.XenonMenuPageEdit) || null;
-    const pageEdit = PageEdit ? PageEdit.create({ el, button, say, tt, fill, icon, rowShell, perform, redraw: () => draw(), root: rootEl }) : null;
+    const pageEdit = made('XenonMenuPageEdit', { el, button, say, tt, fill, icon, rowShell, perform, redraw: () => draw(), root: rootEl });
     const Place = (typeof window !== 'undefined' && window.XenonMenuPlace) || null;
     const placeDraw = Place ? Place.create({ el, button, say, tt, rowShell, perform, post, showError, redraw: () => draw() }) : null;
-    const When = (typeof window !== 'undefined' && window.XenonMenuWhen) || null;
-    const whenDraw = When ? When.create({ el, button, say, tt, fill, rowShell, perform, post, showError, redraw: () => draw() }) : null;
-    const Guide = (typeof window !== 'undefined' && window.XenonMenuGuide) || null;
-    const guide = Guide ? Guide.create({ el, button, say, tt, rowShell, redraw: () => draw() }) : null;
+    const whenDraw = made('XenonMenuWhen', { el, button, say, tt, fill, rowShell, perform, post, showError, redraw: () => draw() });
+    const guide = made('XenonMenuGuide', { el, button, say, tt, rowShell, redraw: () => draw() });
 
     const DRAW = {
-      status: drawStatus, toggle: drawToggle, checks: drawChecks, choice: drawChoice, pages: drawChoice,
-      mode: drawMode, button: drawButton, key: drawKey, pageEdit: pageEdit && pageEdit.draw,
-      place: placeDraw ? placeDraw.draw : drawChoice, guide: guide && guide.draw, tunehead: drawTuneHead, when: whenDraw && whenDraw.draw,
+      status: drawStatus, toggle: drawToggle, checks: drawChecks, choice: drawChoice, pages: drawChoice, mode: drawMode, button: drawButton, key: drawKey,
+      pageEdit: pageEdit && pageEdit.draw, place: placeDraw ? placeDraw.draw : drawChoice, guide: guide && guide.draw, tunehead: drawTuneHead, when: whenDraw && whenDraw.draw,
+      airflow: made('XenonMenuAirflow', { el, button, say, tt, fill, icon, perform, server, row: (x) => (DRAW[x.kind] ? DRAW[x.kind](x) : null) })?.draw,
     };
-    const Peek = (typeof window !== 'undefined' && window.XenonMenuPeek) || null;
-    const peek = Peek ? Peek.create({ post, onRefused: () => draw(), doc }) : null;
+    const peek = made('XenonMenuPeek', { post, onRefused: () => draw(), doc });
     // Only in the menu window: the scene page is this PC's, never a paired device's.
     const SceneView = (typeof window !== 'undefined' && window.XenonMenuSceneView) || null;
     const sceneView = SceneView && place === 'screen'
       ? SceneView.create({ el, doc, server, move: typeof moveNode === 'function' ? moveNode : null }) : null;
-    const Widgets = (typeof window !== 'undefined' && window.XenonMenuWidgets) || null;
-    const widgets = Widgets ? Widgets.create({
+    const widgets = made('XenonMenuWidgets', {
       el, button, say, tt, fill, factLine, icon, switchFor, perform, redraw: () => draw(), server, DRAW, Place, Palette, pageEdit, peek, main, clearFind, show,
-    }) : null;
+    });
     if (widgets) DRAW.widget = widgets.drawRow;
-    const Screens = (typeof window !== 'undefined' && window.XenonMenuScreens) || null;
-    if (Screens) {
-      const live = sceneView ? { slot: sceneView.slot, hold: sceneView.hold, settle: sceneView.settle } : {};
-      const widgetTab = (view, home) => (widgets ? widgets.listFor(home.parts.widgets, view) : []);
-      DRAW.home = Screens.create({ el, button, say, tt, DRAW, rowShell, perform, icon, widgetTab, server, ...live }).draw;
-    }
+    const live = sceneView ? { slot: sceneView.slot, hold: sceneView.hold, settle: sceneView.settle } : {};
+    const widgetTab = (view, row) => (widgets ? widgets.listFor(row.parts.widgets, view) : []);
+    // The Screens home keeps its moving previews (the scene, a pump's page) through a rebuild.
+    const screens = made('XenonMenuScreens', { el, button, say, tt, DRAW, rowShell, perform, icon, widgetTab, server, doc, move: typeof moveNode === 'function' ? moveNode : null, ...live });
+    const home = screens || sceneView;
+    if (screens) DRAW.home = screens.draw;
 
     // ── Key recording ──
     const clearable = (r) => !!r.combo && !r.noClear;
@@ -550,7 +554,7 @@
       } catch (e) {
         balance = null;
       }
-      const value = nav.querySelector('.xm-nav-value');
+      const value = nav.querySelector(SPARKS_VALUE);
       if (value) value.textContent = balanceText();
     }
 
@@ -593,14 +597,12 @@
       const head = el('header', 'xm-head');
       const words = el('div', 'xm-words');
       if (own && own.back) words.append(own.back);
-      // As a page of Settings, Settings says the section's name; a widget's screen says its own.
+      // As a page of Settings, Settings says the section's name; a widget's screen says its own. Beta shows in both.
       if (!bare || own) words.append(el('h1', 'xm-title', text(view.title, tt)));
-      words.append(el('p', 'xm-sub', text(view.sub, tt)));
+      words.append(el('p', 'xm-sub', text(view.sub, tt)), ...(!own && s.beta ? [window.XenonPages.betaLine(doc, tt, text(s.beta, tt))] : []));
       head.append(words);
       if (own && own.action) head.append(own.action);
-      const err = el('p', 'xm-error');
-      err.setAttribute('role', 'status');
-      paintError(err);
+      const err = errorLine();
       const body = el('div', 'xm-body');
       if (own) body.append(...own.body);
       else drawRows(body, s.rows);
@@ -634,9 +636,7 @@
     }
 
     function drawFound(sections, hidden) {
-      const err = el('p', 'xm-error');
-      err.setAttribute('role', 'status');
-      paintError(err);
+      const err = errorLine();
       const body = el('div', 'xm-body');
       const found = window.XenonMenuFind.find(sections, query, (x) => text(x, tt));
       for (const s of found) {
@@ -665,9 +665,9 @@
     function draw() {
       const active = doc.activeElement;
       const keep = active && main.contains(active) ? active.dataset.keep : '';
-      if (sceneView) sceneView.hold();
+      if (home) home.hold();
       paint();
-      if (sceneView) sceneView.settle();
+      if (home) home.settle();
       if (keep) {
         const same = [...main.querySelectorAll('[data-keep]')].find((n) => n.dataset.keep === keep);
         if (same) same.focus();
@@ -687,7 +687,7 @@
         // This PC's AltGr keys: the recorder then takes a Ctrl+Alt letter they never type.
         if (typeof window !== 'undefined' && window.DeckShortcuts) window.DeckShortcuts.useAltGrKeys(next.altGrKeys);
         if (!recording && !(pageEdit && pageEdit.holds()) && !(widgets && widgets.holds())) draw();
-        if (nav.querySelector('.xm-nav-value')) refreshBalance();
+        if (nav.querySelector(SPARKS_VALUE)) refreshBalance();
       } catch (e) {
         if (seq !== loadSeq) return;
         if (!data) main.replaceChildren(el('p', 'xm-empty', tt('xmenu_offline')));

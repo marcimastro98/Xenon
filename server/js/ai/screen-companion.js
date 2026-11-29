@@ -19,7 +19,8 @@
   const CSS = Object.freeze(['components/GameCompanion/GameCompanion.css']);
   // index.html's order; the same files Bit loads are loaded once (screen-bit.js).
   const SCRIPTS = Object.freeze([
-    'shared/src/bit-clips.js', 'shared/src/bit.js', 'shared/src/bit-player.js',
+    'shared/src/bit-clips.js', 'shared/src/bit-color.js', 'shared/src/bit-genes.js', 'shared/src/bit-genome.js', 'shared/src/bit-look.js', 'shared/src/bit-wardrobe.js',
+    'shared/src/bit.js', 'shared/src/bit-clips-life.js', 'shared/src/bit-director.js', 'shared/src/bit-player.js', 'shared/src/bit-icon.js',
     'shared/src/bit-spark.js', 'js/store-supporters/xenon-credits.js', 'js/ai/bit-app.js', 'js/game-companion/says.js', 'js/game-companion/game-companion.js',
   ]);
   const IDLE_RELOAD_MS = 60 * 1000;
@@ -45,19 +46,18 @@
     if (window.ScreenBit) window.ScreenBit.wake();
   }
 
-  // The question box needs a keyboard this window does not get: a quiet key
-  // beside the card's main one asks out loud instead.
+  // The question box needs a keyboard this window does not get: beside Bit, in
+  // the box's place, a quiet key asks out loud instead.
   function voiceInsteadOfTyping(card) {
     const ask = card.querySelector('.gc-ask');
-    const main = card.querySelector('.gc-analyze');
-    if (!ask || !main) return;
+    if (!ask) return;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'gc-ask-voice';
     btn.textContent = typeof t === 'function' ? t('gc_ask_voice') : 'Ask out loud';
     btn.addEventListener('click', askByVoice);
-    ask.remove();
-    main.before(btn);
+    for (const typing of ['.gc-ask-input', '.gc-ask-btn']) ask.querySelector(typing)?.remove();
+    ask.appendChild(btn);
   }
 
   function load() {

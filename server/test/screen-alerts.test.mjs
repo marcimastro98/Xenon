@@ -36,6 +36,8 @@ async function boot({ settings = {}, shell = true, dpr = 2, sounds = true, updat
   let messages = null;
   let messageChecks = 0;
   const sheets = [];
+  const docListeners = {};
+  let observed = null;
   const location = { reload() {} };
   Object.defineProperty(location, 'href', { set: (v) => signals.push(v), get: () => '' });
   const window = {
@@ -57,7 +59,8 @@ async function boot({ settings = {}, shell = true, dpr = 2, sounds = true, updat
     documentElement: { lang: 'en' },
     body: { classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)), contains: (c) => classes.has(c) } },
     querySelectorAll: (sel) => (sel.startsWith('.xtoast-stack > .xtoast:not(.xtoast-out, .xtoast-leaving), .call-overlay > .call-card') ? cards : []),
-    addEventListener() {},
+    addEventListener(type, fn) { docListeners[type] = fn; },
+    hidden: false,
   };
   class EventSource {
     constructor(url) { this.url = url; }
@@ -68,7 +71,7 @@ async function boot({ settings = {}, shell = true, dpr = 2, sounds = true, updat
     document,
     lang: 'en',
     i18n: { en: {} },
-    t: (k) => (k === 'guardian_alert_mem' ? 'RAM {v}%' : k),
+    t: (k) => ({ guardian_alert_mem: 'RAM {v}%', airflow_rise_title: 'The fans are speeding up', airflow_why_heat_gpu: 'The graphics card is working: the fans follow it.' })[k] || k,
     normalizeLangCode: (v) => v || '',
     notifSoundsOn: () => sounds,
     localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
@@ -79,7 +82,7 @@ async function boot({ settings = {}, shell = true, dpr = 2, sounds = true, updat
     CaptureToast: { onCapture: (d) => captures.push(d), onRecording() {}, onReplay() {} },
     AlertToasts,
     EventSource,
-    MutationObserver: class { observe() {} },
+    MutationObserver: class { constructor(fn) { observed = fn; } observe() {} },
     requestAnimationFrame: (fn) => { frames.push(fn); return frames.length; },
     setTimeout: (fn) => { timers.push(fn); return timers.length; },
     clearTimeout() {},
@@ -100,8 +103,25 @@ async function boot({ settings = {}, shell = true, dpr = 2, sounds = true, updat
   const load = () => afterLoad && afterLoad();
   const settle = () => { while (frames.length) frames.shift()(); while (timers.length) timers.shift()(); };
   const addCard = (r, rolling = false) => cards.push({ getBoundingClientRect: () => r, closest: () => (rolling ? {} : null) });
-  return { release: () => release, releaseChecks: () => releaseChecks, messages: () => messages, messageChecks: () => messageChecks, shown, dismissed, store, posts, signals, sheets, captures, classes, emit, load, settle, addCard, cards, listeners, window, callLists, intervals, seeds: () => seeds };
+  return { doc: document, win: window, frames, docEvent: (type) => docListeners[type](), mutate: () => observed(), release: () => release, releaseChecks: () => releaseChecks, messages: () => messages, messageChecks: () => messageChecks, shown, dismissed, store, posts, signals, sheets, captures, classes, emit, load, settle, addCard, cards, listeners, window, callLists, intervals, seeds: () => seeds };
 }
+
+test('the fans climbing: why, as a pop-up, unless pop-ups are off', async () => {
+  const on = await boot();
+  on.emit('airflow_rise', { reason: 'heat-gpu', from: 25, to: 45, at: 1 });
+  assert.equal(on.shown.length, 1);
+  assert.equal(on.shown[0].title, 'The fans are speeding up');
+  assert.equal(on.shown[0].message, 'The graphics card is working: the fans follow it.');
+  on.shown[0].actions[0].onClick();
+  await tick();
+  assert.ok(on.posts.at(-1).url.endsWith('/screen-menu'));
+  assert.deepEqual(on.posts.at(-1).body, { open: true, section: 'airflow' }, 'a tap opens Fans in the menu');
+  on.emit('airflow_rise', { reason: 'idle' });
+  assert.equal(on.shown.length, 1, 'a reason that does not raise the fans says nothing');
+  const off = await boot({ settings: { notifications: { popups: false } } });
+  off.emit('airflow_rise', { reason: 'heat-gpu', from: 25, to: 45, at: 1 });
+  assert.equal(off.shown.length, 0);
+});
 
 test('routine alerts follow the Notifiche switches, the alerts switch covers everything', async () => {
   const on = await boot();
@@ -408,10 +428,86 @@ test('a card on the see-through window has no blur to fade out', () => {
   assert.match(rule.slice(0, rule.indexOf('}')), /backdrop-filter: none;/);
 });
 
+test('on Liquid Glass the island and the cards over apps are dark glass: rim and sheen, dense fill, no blur', () => {
+  const css = readFileSync(new URL('../components/ScreenAlerts/ScreenAlerts.css', import.meta.url), 'utf8');
+  const at = css.indexOf(':root[data-style="liquid"][data-screen-alerts] :is(');
+  assert.ok(at > 0);
+  const head = css.slice(at, css.indexOf('{', at));
+  for (const card of ['.xtoast-stack > .xtoast', '.xisland-skin--card', '.xisland-skin--pill', '.bm-card:not(.is-face)', '.wn-look']) {
+    assert.ok(head.includes(card), card);
+  }
+  const body = css.slice(css.indexOf('{', at), css.indexOf('}', at));
+  assert.match(body, /background: var\(--sheet-sheen\), linear-gradient\(var\(--alert-glass-fill\) 0 0\);/);
+  assert.match(body, /box-shadow: var\(--sheet-rim\), var\(--alert-glass-lift\);/);
+  assert.match(body, /\bbackdrop-filter: none;/);
+  const fill = /--alert-glass-fill: rgba\(var\(--panel-rgb\), (0\.\d+)\);/.exec(css);
+  assert.ok(fill && Number(fill[1]) >= 0.9, 'dense enough to read over any app');
+  // The window is cut 10 px around a card: the lift must end inside it.
+  for (const [, y, blur] of css.matchAll(/--alert-glass-lift: 0 (\d+)px (\d+)px/g)) assert.ok(Number(y) + Number(blur) <= 10);
+});
+
 test('a card closing under the shell is out of the cut the page reports', async () => {
   const b = await boot({ dpr: 1 });
   b.load();
   b.addCard({ left: 100, top: 16, width: 300, height: 80 }, true);
   b.settle();
   assert.ok(b.signals.every((s) => s === 'xenon-app:alert-rects?d='), 'the shell closes what is left of it');
+});
+
+// The Mac shell takes this page's web view out of its window while no card shows, to give back the
+// picture of the screen it holds (apps/native layers/macos/park.rs). The page is then hidden: no
+// frame ever comes, and what it wants to show must bring it back.
+test('off screen the page says its cards at once, with no frame to wait for', async () => {
+  const p = await boot();
+  p.load();
+  p.settle();
+  p.signals.length = 0;
+  p.doc.hidden = true;
+  p.addCard({ left: 10, top: 10, width: 100, height: 40 });
+  p.mutate();
+  assert.equal(p.signals.length, 1, 'said before any frame or timer ran');
+  assert.match(p.signals[0], /^xenon-app:alert-rects\?d=\d/);
+  assert.equal(p.frames.length, 0, 'a hidden page asks for no frame');
+});
+
+test('back in view the page measures again and Bit looks at what waited', async () => {
+  const p = await boot();
+  p.load();
+  p.settle();
+  const before = p.messageChecks();
+  p.doc.hidden = true;
+  p.docEvent('visibilitychange');
+  assert.equal(p.messageChecks(), before, 'nothing to look at while hidden');
+  p.doc.hidden = false;
+  p.docEvent('visibilitychange');
+  assert.equal(p.messageChecks(), before + 1);
+  assert.equal(p.frames.length, 1, 'the cut is measured again on the next frame');
+});
+
+test('something waiting on a hidden page asks the shell to be seen, and only then', async () => {
+  const p = await boot();
+  p.win.ScreenAlerts.wake();
+  p.load();
+  p.settle();
+  p.signals.length = 0;
+  p.win.ScreenAlerts.wake();
+  assert.deepEqual(p.signals, [], 'not before the page loaded, not while it is in view');
+  p.doc.hidden = true;
+  p.win.ScreenAlerts.wake();
+  assert.deepEqual(p.signals, ['xenon-app:alert-wake']);
+  // Bit's messages hold back while hidden (js/ai/bit-messages.js `quiet`): here they ask first.
+  const bit = read('../js/ai/bit-messages.js');
+  assert.match(bit, /if \(document\.hidden\) window\.ScreenAlerts\?\.wake\(\);\n\s+return typing\(\) \|\| document\.hidden;/);
+});
+
+test('a parked alerts window can never take the keyboard', () => {
+  // The web view library stops the app when a view with no window is given the focus (wry `focus`),
+  // which is what a key window does to its web view.
+  const park = read('../../apps/native/src-tauri/src/layers/macos/park.rs');
+  const body = park.slice(park.indexOf('fn park('), park.indexOf('fn attach('));
+  const order = ['w.isKeyWindow()', 'win.set_focusable(false)', 'view.removeFromSuperview()'].map((step) => body.indexOf(step));
+  assert.ok(order.every((at) => at > 0), 'park checks the key window, refuses the keyboard, then takes the view out');
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'in that order');
+  const attach = park.slice(park.indexOf('fn attach('));
+  assert.ok(attach.indexOf('content.addSubview(&view)') < attach.indexOf('win.set_focusable(true)'), 'the keyboard comes back only with the view');
 });

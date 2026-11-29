@@ -3,10 +3,7 @@
 use std::sync::atomic::Ordering;
 use gtk::cairo::{RectangleInt, Region};
 use gtk::gdk::WindowTypeHint;
-use gtk::gdk::prelude::MonitorExt;
-use gtk::glib::object::{Cast, ObjectType};
-use gtk::glib::translate::ToGlibPtr;
-use gtk::prelude::{GtkApplicationExt, GtkWindowExt, WidgetExt};
+use gtk::prelude::{GtkWindowExt, WidgetExt};
 use super::{EDITING, Entry};
 use super::session::layer_shell;
 use super::super::spec::Kind;

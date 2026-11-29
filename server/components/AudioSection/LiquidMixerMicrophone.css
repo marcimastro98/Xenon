@@ -128,13 +128,12 @@
 :root[data-style="liquid"] :is(.system-mic-pane, .mic-panel) .mic-vol-label { justify-self: start; margin-left: 14px; font-weight: 600; }
 :root[data-style="liquid"] :is(.system-mic-pane, .mic-panel) .mic-vol-value { justify-self: end; margin-right: 14px; font-weight: 700; text-align: end; }
 
-/* ── Strips: a tab at least 480 x 300 with room for every channel ──
-   Master first, a line, then the apps, centred in the tab; each fader no taller than
-   340px. Subgrid rows keep every level, fader, name and key on one line across strips.
-   The strips never scroll sideways: a finger on a fader moves the level, so a hidden
-   channel could not be reached, and the page itself swipes sideways. When they would
-   spill, fit-row.js gives the mixer data-fit="1" and it keeps the bars above. */
-@container syspane (min-width: 480px) and (min-height: 300px) {
+/* ── Strips: a tab at least 240 x 300 (a tablet's column, an upright Edge, and the widgets
+   at their own size, 440 wide: as bars they left the tile empty). Master first, a line, then
+   the apps, centred; each fader no taller than 340px, subgrid rows keep every level, fader,
+   name and key on one line. Never scrolling sideways: a finger on a fader moves the level,
+   and the page itself swipes. When they would spill, fit-row.js gives data-fit="1": bars. */
+@container syspane (min-width: 240px) and (min-height: 300px) {
   :root[data-style="liquid"] .audio-panel .audio-block:has(> .volume-wrap:not([data-fit="1"])),
   :root[data-style="liquid"] .audio-panel .volume-wrap:not([data-fit="1"]) { flex-shrink: 1; min-height: 0; }
   :root[data-style="liquid"] :is(.system-audio-pane, .audio-panel) .volume-wrap:not([data-fit="1"]) {
@@ -162,7 +161,7 @@
     flex: 1 1 auto;
     min-height: 0;
     margin-block: 0;
-    grid-template-columns: minmax(150px, 210px) var(--strip) 1px minmax(0, max-content);
+    grid-template-columns: minmax(120px, 210px) var(--strip) 1px minmax(0, max-content);
     grid-template-rows: auto minmax(120px, 340px) auto auto;
     justify-content: center;
     align-content: center;

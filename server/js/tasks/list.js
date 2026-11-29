@@ -85,6 +85,8 @@ function sendTaskEdit(op) {
 
 // ── Render ─────────────────────────────────────────────────────
 
+// No task yet: a picture, what goes here and how to add one, filling the list's room
+// (TasksPanelList.css), drawn again on a language change (i18n.js calls renderTasks).
 function _buildTasksInto(list, completedSection, completedList, empty) {
   const active = tasksData
     .filter(t => !t.completed)
@@ -95,11 +97,22 @@ function _buildTasksInto(list, completedSection, completedList, empty) {
   active.forEach(t => list.appendChild(createTaskEl(t, false)));
 
   if (empty) empty.hidden = active.length > 0 || done.length > 0;
+  if (empty && !empty.hidden) fillTasksEmpty(empty);
 
   if (completedSection && completedList) {
     completedList.textContent = '';
     done.forEach(t => completedList.appendChild(createTaskEl(t, true)));
     completedSection.hidden = done.length === 0;
+  }
+
+  function fillTasksEmpty(box) {
+    const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H16M14.5 15.5H16"/></svg>';
+    const title = document.createElement('strong');
+    title.textContent = t('tasks_empty_title');
+    const line = document.createElement('span');
+    line.textContent = t('tasks_empty_line');
+    box.replaceChildren(title, line);
+    box.insertAdjacentHTML('afterbegin', icon);   // static, trusted SVG
   }
 }
 

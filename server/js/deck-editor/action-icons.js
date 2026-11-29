@@ -160,6 +160,22 @@ window.DeckEditorActionIcons = () => {
       layersToggle: _ai('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
       layerPage: _ai('<rect x="7" y="3" width="13" height="13" rx="2"/><path d="M4 7v11a2 2 0 0 0 2 2h11"/>'),
       usageMode: _ai('<rect x="2" y="4" width="13" height="10" rx="1.5"/><path d="M6 18h5"/><rect x="17" y="8" width="5" height="12" rx="1"/>'),
+      // The round screen on an AIO pump: a gauge on it now, or its settings beside it.
+      pumpFace: _ai('<circle cx="12" cy="12" r="9"/><path d="M8 15a5 5 0 1 1 8 0"/><path d="m12 12 2.5-2.5"/>'),
+      pumpSetup: _ai('<circle cx="9.5" cy="12" r="7"/><circle cx="9.5" cy="12" r="2.5"/><path d="M20 5v14M18 9h4M18 15h4"/>'),
+      // Its style: half of the round screen drawn another way.
+      pumpStyle: _ai('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8h4.5M12 12h6M12 16h4.5"/>'),
+      // Airflow's mode: a fan's blades.
+      airflowMode: _ai('<circle cx="12" cy="12" r="1.5"/><path d="M12 10.5C12 6 13 3 16 3s4 3 0 6l-2.6 2M13.5 12c4.5 0 7.5 1 7.5 4s-3 4-6 0l-2-2.6M12 13.5c0 4.5-1 7.5-4 7.5s-4-3 0-6l2.6-2M10.5 12C6 12 3 11 3 8s3-4 6 0l2 2.6"/>'),
+      // The person's own Bit: its face when the app has drawn it, a plain mark before.
+      bitReact: (window.BitApp && BitApp.icon('happy')) || _ai('<path d="M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-12.5 4.3L4 15a1.6 1.6 0 0 1 2.4-2.1L7 13.5"/>'),
+      bitPlace: _ai('<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="14" y="13" width="4" height="4" rx="1"/>'),
+      // On the desktop: a screen with its taskbar and Bit standing on it.
+      bitDesk: _ai('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 14h18M9 21h6M12 17v4"/><rect x="14" y="10" width="3" height="4"/>'),
+      // How it teleports: a block breaking into smaller and smaller bits.
+      bitWarp: _ai('<rect x="3" y="11" width="7" height="7"/><rect x="12" y="8" width="4" height="4"/><rect x="18" y="5" width="2.5" height="2.5"/><rect x="17" y="13" width="2" height="2"/>'),
+      // A home camera over the dashboard: a camera on its mount.
+      homeCamera: _ai('<rect x="3" y="6" width="14" height="9" rx="2"/><path d="m17 9 4-2v7l-4-2M8 15v3M5 21h6"/><circle cx="9" cy="10.5" r="1.5"/>'),
       desktopWallpaper: _ai('<rect x="2" y="4" width="20" height="13" rx="1.5"/><path d="M8 21h8M6 13l3.5-4 3 3 2-2 3.5 3"/>'),
     };
     // One icon per category header, from an action that stands for the group.

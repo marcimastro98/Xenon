@@ -83,6 +83,8 @@
 }
 .support-sheet-alt:hover { background: var(--hover-bg); }
 .support-sheet-alt[hidden] { display: none; }
+/* The trial says its terms under its name: no card, it ends by itself. */
+.support-sheet-terms { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted-text); }
 
 .support-sheet-once {
   align-self: center; display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px;

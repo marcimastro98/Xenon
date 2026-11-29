@@ -112,7 +112,7 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/catalog/"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/catalog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/catalog/"/>
-    <lastmod>2026-11-24T11:07:55+01:00</lastmod>
+    <lastmod>2026-11-28T11:33:08+01:00</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
@@ -204,6 +204,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/pawnio.html"/>
     <lastmod>2026-11-24T15:45:42+01:00</lastmod>
     <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/bit.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/bit.html"/>
+    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
@@ -402,6 +415,32 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/screen-recorder.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/screen-recorder.html"/>
     <lastmod>2026-11-24T15:45:42+01:00</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/fan-control.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/fan-control.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/aio-lcd-screen.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/aio-lcd-screen.html"/>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1932,6 +1971,162 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://xenon-app.com/es/fan-control.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/fan-control.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/fr/fan-control.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/fan-control.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/it/fan-control.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/fan-control.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/ja/fan-control.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/fan-control.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/ko/fan-control.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/fan-control.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/zh/fan-control.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/fan-control.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/fan-control.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/es/aio-lcd-screen.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/aio-lcd-screen.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/fr/aio-lcd-screen.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/aio-lcd-screen.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/it/aio-lcd-screen.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/aio-lcd-screen.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/ja/aio-lcd-screen.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/aio-lcd-screen.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/ko/aio-lcd-screen.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/aio-lcd-screen.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/zh/aio-lcd-screen.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/aio-lcd-screen.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/aio-lcd-screen.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://xenon-app.com/es/5.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/5.html"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/5.html"/>
@@ -2100,6 +2295,84 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://xenon-app.com/es/bit.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/bit.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/fr/bit.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/bit.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/it/bit.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/bit.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/ja/bit.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/bit.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/ko/bit.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/bit.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/zh/bit.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://xenon-app.com/fr/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://xenon-app.com/it/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://xenon-app.com/ja/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/bit.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/bit.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://xenon-app.com/es/catalog/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://xenon-app.com/catalog/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://xenon-app.com/es/catalog/"/>
@@ -2109,7 +2382,7 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/catalog/"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/catalog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/catalog/"/>
-    <lastmod>2026-11-24T11:07:55+01:00</lastmod>
+    <lastmod>2026-11-28T11:33:08+01:00</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2123,7 +2396,7 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/catalog/"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/catalog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/catalog/"/>
-    <lastmod>2026-11-24T11:07:55+01:00</lastmod>
+    <lastmod>2026-11-28T11:33:08+01:00</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2137,7 +2410,7 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/catalog/"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/catalog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/catalog/"/>
-    <lastmod>2026-11-24T11:07:55+01:00</lastmod>
+    <lastmod>2026-11-28T11:33:08+01:00</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2151,7 +2424,7 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/catalog/"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/catalog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/catalog/"/>
-    <lastmod>2026-11-24T11:07:55+01:00</lastmod>
+    <lastmod>2026-11-28T11:33:08+01:00</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2165,7 +2438,7 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/catalog/"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/catalog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/catalog/"/>
-    <lastmod>2026-11-24T11:07:55+01:00</lastmod>
+    <lastmod>2026-11-28T11:33:08+01:00</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2179,9 +2452,15 @@
     <xhtml:link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/catalog/"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/catalog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xenon-app.com/catalog/"/>
-    <lastmod>2026-11-24T11:07:55+01:00</lastmod>
+    <lastmod>2026-11-28T11:33:08+01:00</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xenon-app.com/catalog/tgk-golden-sunset/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://xenon-app.com/catalog/tiny-lights/</loc>

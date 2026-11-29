@@ -31,12 +31,57 @@ const CLASSIFIED = Object.freeze({
   'POST /hints/reset': { remote: false },
   // The PC's screens went off or came back: only the PC knows.
   'POST /screens-off': { remote: false },
+  // Pump screens: a phone may read and change them like the dashboard; the face page
+  // and its hello belong to the pump on this PC.
+  'GET /pump': { remote: false },
+  'POST /pump': { remote: true },
+  'POST /pump/hello': { remote: false },
+  'GET /pump/here': { remote: false },
+  'POST /pump/colors': { remote: false },
+  'GET /pump-widget': { remote: false },
+  'POST /pump/picture': { remote: true },
+  'GET /pump-face': { remote: false },
   // The trial asked from the app: the request names this PC to the hub and the poll
   // hands back a trial code, so the PC only; a paired phone opens the hub's page.
   'GET /api/community/trial/pending': { remote: false },
   'POST /api/community/trial/request': { remote: false },
   'POST /api/community/trial/poll': { remote: false },
   'POST /api/community/trial/forget': { remote: false },
+  // How the fans are now: read-only; a paired phone shows the same Fans section.
+  'GET /airflow': { remote: true },
+  // Import from iCUE: a lighting change like the others a paired phone makes.
+  'POST /api/lighting/icue-import': { remote: true },
+  // The personal Bit: the phone is the same dashboard, so it reads, hatches, dresses and names it.
+  'GET /api/bit': { remote: true },
+  // Bit's pocket: the quick keys this PC can run, read-only; the phone opens the same pocket.
+  'GET /api/bit/pocket': { remote: true },
+  'POST /api/bit/hatch': { remote: true },
+  'POST /api/bit/wear': { remote: true },
+  'POST /api/bit/name': { remote: true },
+  'POST /api/bit/prefs': { remote: true },
+  'POST /api/bit/publish': { remote: true },
+  // One anonymous count of what was seen of the Bit, from a fixed list (the page asks from the PC only).
+  'POST /api/bit/seen': { remote: true },
+  // The person talking with Bit, told to every Bit: the phone's chat is the same Bit.
+  'POST /api/bit/talk': { remote: true },
+  // Keeping a supporter's item uses the PC's pass, a shop item spends Sparks: the PC only.
+  'POST /api/bit/claim': { remote: false },
+  'POST /api/bit/buy': { remote: false },
+  'POST /api/bit/perk': { remote: false },
+  // The answer to Bit's question before it looks at a camera: the phone holds the same chat.
+  'POST /api/home/cameras/consent': { remote: true },
+  'GET /api/home/events': { remote: true },
+  // A new install's first steps and Bit's day-3 question (usage-marks): the card shows on any screen.
+  'POST /api/usage/mark': { remote: true },
+  'GET /api/checkin': { remote: true },
+  'POST /api/checkin/filed': { remote: true },
+  'POST /api/checkin/answer': { remote: true },
+  // What the installed apps say about the person (starter-presets): the first run asks, at the PC.
+  'GET /api/starter/facts': { remote: false },
+  'POST /api/starter/browser': { remote: false },
+  'GET /api/community/drops': { remote: true },
+  'GET /api/desktop-glass': { remote: false },
+  'GET /api/desktop-glass/picture': { remote: false },
 });
 
 const SERVER = engineSource();

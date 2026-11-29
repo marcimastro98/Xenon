@@ -76,6 +76,8 @@
   background: var(--buy-mark); color: var(--buy-mark-ink); font-size: 21px; font-weight: 800; line-height: 1.1; text-align: center;
   text-decoration: none; cursor: pointer;
 }
+/* The trial key says its terms under its name: no card, it ends by itself. */
+.buy-sheet .buy-trial-terms { font-size: 13px; font-weight: 600; opacity: 0.8; }
 .buy-sheet .buy-main:hover { background: color-mix(in srgb, var(--buy-mark) 90%, var(--buy-ink)); }
 .buy-sheet .buy-main:active { transform: translateY(1px); }
 .buy-sheet .buy-main[disabled] { cursor: default; opacity: 0.8; }

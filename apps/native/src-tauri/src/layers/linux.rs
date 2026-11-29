@@ -40,9 +40,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use gtk::glib::object::{Cast, ObjectType};
-use gtk::glib::translate::ToGlibPtr;
-use gtk::gdk::prelude::MonitorExt;
-use gtk::prelude::{GtkApplicationExt, GtkWindowExt, WidgetExt};
+use gtk::prelude::{GtkWindowExt, WidgetExt};
 
 use super::anchor_x11;
 use super::layer_shell;
@@ -54,6 +52,7 @@ mod cover;
 mod saver;
 
 use cover::watch_cover;
+pub(super) use cover::fullscreen_monitor;
 #[cfg(test)]
 use cover::discharging;
 pub use saver::saver_held;

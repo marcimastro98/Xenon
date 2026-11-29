@@ -1,13 +1,9 @@
-/* "Where do you want Xenon?": the first-run screen choice (surface-picker.js), for the
-   browser and the shells that draw no widgets; the app asks through usage-ask.js, which
-   shares this overlay. Two cards, one question, shown once. The wallpaper fills the screen,
-   so the first thing anyone sees is the look of a new install, and the words sit on one
-   sheet of glass: the material of the island and the rails, written out here because this
-   overlay stays the same whatever theme is on.
-
-   Sized for the Xeneon Edge first: at 2560×720 the whole dialog has to fit in a
-   720px-tall viewport with room to breathe, which is why the cards are side by
-   side and the copy is short. Below 760px it stacks. */
+/* The overlay of the first question of a new install, "How do you want to use Xenon?": the app's
+   (usage-ask.js) and the one of a browser or of a shell that draws no widgets (surface-picker.js),
+   which look the same and share the rows and the picture of components/UsageAsk. The wallpaper
+   fills the screen, so the first thing anyone sees is the look of a new install, and the words
+   sit on one sheet of glass: the material of the island and the rails, written out here because
+   this overlay stays the same whatever theme is on. */
 
 .sp-overlay,
 .wn-look {
@@ -51,137 +47,9 @@ body.low-power-gpu .wn-look {
 }
 @keyframes sp-fade { from { opacity: 0; } to { opacity: 1; } }
 
-.sp-box {
-  width: min(880px, 100%);
-  padding: clamp(20px, 3vw, 30px);
-  border-radius: 16px;
-  background: var(--sp-sheen), var(--sp-glass);
-  -webkit-backdrop-filter: var(--sp-blur);
-  backdrop-filter: var(--sp-blur);
-  color: var(--sp-text);
-  font-family: var(--wn-body);
-  box-shadow: var(--sp-rim), var(--sp-lift);
-  text-align: center;
-}
-
+/* Bit beside the title of the first question. */
 .sp-bit { display: block; flex: none; width: 60px; aspect-ratio: 18 / 17; }
 .sp-bit .xbit { display: block; width: 100%; height: 100%; }
-.sp-box .sp-bit { margin: 0 auto 10px; }
-
-.sp-box h2 {
-  margin: 0;
-  font-family: var(--wn-display);
-  font-size: clamp(24px, 2.6vw, 30px);
-  font-weight: 700;
-  color: var(--sp-text);
-}
-.sp-sub {
-  margin: 8px auto 0;
-  max-width: 54ch;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--sp-muted);
-}
-
-.sp-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: clamp(16px, 2.4vw, 24px);
-  text-align: left;
-}
-@media (max-width: 760px) {
-  .sp-cards { grid-template-columns: 1fr; }
-}
-
-.sp-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 18px 18px 16px;
-  border-radius: 10px;
-  background: var(--sp-well);
-}
-.sp-card-head { display: flex; align-items: center; gap: 10px; }
-.sp-card-head svg { width: 20px; height: 20px; flex: none; color: var(--sp-text); }
-.sp-card-head b { font-size: 16px; font-weight: 700; color: var(--sp-text); }
-.sp-card p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--sp-muted); }
-.sp-note { font-size: 12px; line-height: 1.5; color: var(--sp-muted); }
-
-/* The monitor list. Rows, not a dropdown: on a touchscreen a native select is a
-   fiddly target, and there are rarely more than four displays. */
-.sp-screens { display: flex; flex-direction: column; gap: 6px; }
-.sp-screen {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  /* 44px is the comfortable finger target this dashboard uses everywhere. */
-  min-height: 44px;
-  padding: 9px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
-  background: rgba(255, 255, 255, 0.02);
-  color: var(--text, #f0f3f1);
-  font: inherit;
-  font-size: 13.5px;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.18s, background 0.18s;
-}
-.sp-screen:hover:not(:disabled) { border-color: rgba(var(--accent-rgb), 0.5); }
-.sp-screen.is-on {
-  border-color: rgba(var(--accent-rgb), 0.75);
-  background: rgba(var(--accent-rgb), 0.1);
-}
-/* A display the OS named nothing: it could never be persisted, so it is shown
-   and refused rather than quietly offered. */
-.sp-screen:disabled { opacity: 0.45; cursor: not-allowed; }
-.sp-screen-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sp-screen-tag { flex: none; font-size: 12.5px; color: var(--accent, #1ed760); }
-
-/* The dialog is the same whatever theme is on; the rows of Settings → Schermo are not. */
-.sp-box .sp-screen { border-color: var(--sp-line); background: none; color: var(--sp-text); }
-.sp-box .sp-screen:hover:not(:disabled) { border-color: var(--sp-line); background: var(--sp-well-hover); }
-.sp-box .sp-screen.is-on { border-color: var(--wn-main); background: var(--sp-on); }
-.sp-box .sp-screen-tag { color: var(--wn-main); }
-
-.sp-overlay .sp-box .sp-go {
-  margin-top: auto;
-  align-self: stretch;
-  justify-content: center;
-  min-height: 44px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--wn-main);
-  color: var(--wn-main-ink);
-  font-size: 15px;
-  font-weight: 700;
-}
-/* One green key: "Use this PC" is the answer that needs nothing else. */
-.sp-overlay .sp-box .sp-go-quiet { background: var(--sp-on); color: var(--sp-text); }
-
-/* The same rows inside Settings → Schermo, where the panel spans the full width.
-   A 1400px-wide row for "Display 2 — 2560×720" reads as a banner, not a choice. */
-.settings-surface-screens {
-  max-width: 520px;
-  margin-top: 12px;
-}
-.settings-surface-pair { margin-top: 14px; align-self: flex-start; }
-
-.sp-later {
-  margin-top: 16px;
-  padding: 8px 14px;
-  border: 0;
-  background: none;
-  color: var(--sp-muted);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  border-radius: 4px;
-  transition: color 0.18s;
-}
-.sp-later:hover { color: var(--sp-text); }
 
 /* Where the phone answer lands. A brief ring so the panel the user was sent to
    is obviously the one they were sent to. */

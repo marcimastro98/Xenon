@@ -29,7 +29,8 @@ function boot({ search = '', native = true, caps = { layers: true, displays: [{ 
   Object.defineProperty(location, 'href', { set: (v) => signals.push(v), get: () => '' });
   // A `load` listener is never called: in the shell another signal may have
   // cancelled the event, and the sync must not depend on it.
-  const window = { location, __XENON_NATIVE__: native, __XENON_NATIVE_CAPS__: caps, LayersModel, UsageMode, addEventListener() {} };
+  const heard = {};
+  const window = { location, __XENON_NATIVE__: native, __XENON_NATIVE_CAPS__: caps, LayersModel, UsageMode, addEventListener: (type, fn) => { (heard[type] ||= []).push(fn); } };
   const stateListeners = [];
   const document = {
     readyState,
@@ -58,7 +59,8 @@ function boot({ search = '', native = true, caps = { layers: true, displays: [{ 
     assert.match(s, /^xenon-app:layers-sync\?d=/);
     return JSON.parse(decodeURIComponent(s.slice('xenon-app:layers-sync?d='.length)));
   });
-  return { shell: window.LayersShell, ctx, flush, finishLoading, sent, signals, posts, intervals, replaced };
+  const fire = (type) => (heard[type] || []).forEach((fn) => fn());
+  return { shell: window.LayersShell, ctx, flush, finishLoading, sent, signals, posts, intervals, replaced, fire };
 }
 
 test('a visit from "widgets only" stays until the mode changes, then the window is a normal dashboard', () => {
@@ -95,6 +97,20 @@ test('a stale local copy of the settings never bounces the dashboard: only the s
   stale.ctx.hubSettings.usageMode = 'widgets';
   stale.shell.sync();
   assert.deepEqual(stale.replaced, ['/?shell=main'], 'a real switch still goes to the driver');
+});
+
+test('a "widgets only" first run waits for the end of the birth of Bit before the page leaves for the driver', () => {
+  const layers = { enabled: true, widgets: [W()] };
+  const first = boot({ search: '?shell=main', layers, settings: { usageMode: 'widgets' } });
+  let meeting = true;
+  first.ctx.window.BitCompanion = { meeting: () => meeting };
+  first.shell.sync();
+  assert.deepEqual(first.replaced, [], 'the stage is up, or about to be');
+  assert.equal(first.shell.leaving(), false);
+  meeting = false;
+  first.fire('xenon-bit-birth'); // its stage let go (birth.js)
+  assert.deepEqual(first.replaced, ['/?shell=main']);
+  assert.equal(first.shell.leaving(), true, 'the stage stays until the page is gone');
 });
 
 test('the picture of an attached app stays out of the spec, which travels in an address', () => {

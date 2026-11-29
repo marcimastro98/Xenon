@@ -31,7 +31,8 @@
 [data-system-card-order="7"] { order: 7; }
 
 .dashboard-widget[data-dashboard-hidden="true"],
-[data-system-card-hidden="true"] {
+[data-system-card-hidden="true"],
+[data-system-card-absent] {
   display: none !important;
 }
 

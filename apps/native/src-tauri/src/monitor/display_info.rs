@@ -68,6 +68,8 @@ pub struct DisplayInfo {
     pub scale: f64,
     pub primary: bool,
     pub edge: bool,
+    /// A MacBook's camera cut into its top edge (notch.rs): Bit can live there.
+    pub notch: bool,
 }
 
 impl DisplayInfo {
@@ -138,6 +140,7 @@ fn describe(monitors: Vec<Monitor>, primary: Option<Monitor>) -> Vec<DisplayInfo
                 scale: m.scale_factor(),
                 primary,
                 edge,
+                notch: super::notch_at(m.position().x, m.position().y, s.width, s.height).is_some(),
             }
         })
         .collect()
@@ -152,8 +155,18 @@ pub fn display_list_json(app: &AppHandle) -> serde_json::Value {
 fn display_json(d: &DisplayInfo) -> serde_json::Value {
     serde_json::json!({
         "id": d.id, "label": d.label, "name": d.name, "width": d.width, "height": d.height,
-        "x": d.x, "y": d.y, "scale": d.scale, "primary": d.primary, "edge": d.edge,
+        "x": d.x, "y": d.y, "scale": d.scale, "primary": d.primary, "edge": d.edge, "notch": d.notch,
     })
+}
+
+/// The screens Bit on the desktop may go to, for the room in the Xenon menu's
+/// window (js/bit-companion/room-desk.js), which has no display state of its
+/// own: the list and the dashboard's screen, facts only.
+pub fn bit_screens_js(window: &WebviewWindow) -> String {
+    let list: Vec<serde_json::Value> = displays(window).iter().map(display_json).collect();
+    let active = current_of(window).and_then(|m| id_of(window, &m));
+    let state = serde_json::json!({ "displays": list, "active": active });
+    format!("try{{window.__XENON_BIT_SCREENS__={state};}}catch(e){{}}")
 }
 
 /// The whole display state, as the dashboard consumes it. `active` is the screen

@@ -1,5 +1,5 @@
-// The count on the Settings gear and on the buttons that open the Store: owned items with an update
-// first, else catalog entries this PC has never seen in the Store.
+// The count on the Settings gear and on the buttons that open the Store: owned items with an update,
+// plus catalog entries this PC has never seen in the Store.
 'use strict';
 
 window.CommunityGalleryStoreDot = (wrapper) => {
@@ -10,13 +10,16 @@ window.CommunityGalleryStoreDot = (wrapper) => {
 
   // Count catalog entries this device has never seen in the Store — for the count
   // on the Settings gear and the "Open the Store" buttons. Read-only: it never
-  // touches the seen set (browsing the Store is what marks entries seen), and
-  // returns 0 when the Store was never opened, so nothing is flagged before the
-  // first browse (#5).
+  // touches the seen set (browsing the Store is what marks entries seen). A Store
+  // never opened has no seen set: there only the paid news the engine has for this
+  // PC count (server/store-drops/, none with "Store news" off), not the whole catalog.
   async function newSinceLastVisit() {
     const seen = readSeenIds();
-    if (!seen) return 0;   // never browsed the Store yet → nothing to advertise
     try {
+      if (!seen) {
+        const news = await api('/api/community/drops');
+        return news?.ok && Array.isArray(news.drops) ? news.drops.length : 0;
+      }
       const out = await api('/api/community/catalog');
       if (!out || !out.ok || !Array.isArray(out.entries)) return 0;
       return out.entries.filter((e) => e && e.id && !seen.has(e.id)).length;
@@ -37,11 +40,10 @@ window.CommunityGalleryStoreDot = (wrapper) => {
     } catch { return 0; }
   }
 
-  // Paint (or clear) the badge on the Settings entry points to the Store. UPDATES
-  // win — a red count of owned items with a newer version, the actionable "open
-  // the Store and update" signal. With none pending it falls back to the accent
-  // "N new since your last visit" discovery count (#5). Refreshed at boot, when the
-  // Store closes, and whenever an install/update lands.
+  // Paint (or clear) the badge on the Settings entry points to the Store: updates
+  // and new entries in one count. Red while an owned item has a newer version (the
+  // actionable "open the Store and update" signal), accent when all of it is new.
+  // Refreshed at boot, when the Store closes, and whenever an install/update lands.
   function refreshStoreDot() {
     // The Settings entry points to the Store, plus the topbar Settings gear —
     // the gear is what you see WITHOUT opening anything, so the count reaches
@@ -49,15 +51,16 @@ window.CommunityGalleryStoreDot = (wrapper) => {
     const btns = document.querySelectorAll('.settings-nav-store, .settings-store-open, .qbtn-settings');
     if (!btns.length) return;
     Promise.all([countUpdates(), newSinceLastVisit()]).then(([updates, fresh]) => {
-      const n = updates > 0 ? updates : fresh;
+      const n = updates + fresh;
       const isUpdate = updates > 0;
+      const words = [updates > 0 ? t('gallery_updates', 'Updates') : '', fresh > 0 ? t('gallery_new_filter', 'New') : ''].filter(Boolean).join(' · ');
       btns.forEach((btn) => {
         let dot = btn.querySelector('.cgal-store-dot');
         if (n > 0) {
           if (!dot) { dot = el('span', 'cgal-store-dot'); btn.appendChild(dot); }
           dot.textContent = n > 99 ? '99+' : String(n);
           dot.classList.toggle('is-new', !isUpdate);   // accent for "new", red for updates
-          dot.title = isUpdate ? t('gallery_updates', 'Updates') : t('gallery_new_filter', 'New');
+          dot.title = words;
         } else if (dot) { dot.remove(); }
       });
     }).catch(() => { /* best-effort — no dot is fine */ });

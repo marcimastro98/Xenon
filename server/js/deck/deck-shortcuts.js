@@ -135,8 +135,13 @@ function keyupPress(e, downs) {
   return c && altGrOnly(c) ? c : null;
 }
 
-// "Ctrl + Shift + F9" (or the macOS names) for showing a combo to a person.
-function formatShortcut(combo, mac) {
+// "Ctrl + Shift + F9" (or the macOS names) for showing a combo to a person. When a caller does not
+// say, the keys are named for the machine Xenon runs on, whose keyboard the shortcut is pressed on:
+// the server knows its own; a page knows it once the server said (settings/platform-usage.js), and a
+// phone showing the dashboard still names the PC's keys. Not known yet: the PC names.
+function formatShortcut(combo, mac = typeof window !== 'undefined'
+  ? Reflect.get(window, 'XenonPlatform') === 'darwin'
+  : typeof process !== 'undefined' && process.platform === 'darwin') {
   const c = normalizeShortcut(combo) || String(combo || '');
   if (!c) return '';
   const names = mac

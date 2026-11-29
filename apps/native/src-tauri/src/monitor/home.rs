@@ -92,6 +92,7 @@ pub fn enter_home(window: &WebviewWindow) {
     let _ = window.set_min_size(None::<LogicalSize<f64>>);
     let _ = window.set_fullscreen(false);
     let _ = window.set_decorations(false);
+    crate::title_bar::set(window, false);
     let _ = window.set_skip_taskbar(true);
     let _ = window.set_always_on_top(true);
     // Drop the DWM window shadow: with the window clipped to a circle (below) the
@@ -99,6 +100,8 @@ pub fn enter_home(window: &WebviewWindow) {
     // dark rounded-rectangle ghost peeking out behind the round button. Only an
     // undecorated window can turn its shadow off on Windows — which this is.
     let _ = window.set_shadow(false);
+    // Only the Windows clip below reads it when there is no screen to size from.
+    #[cfg_attr(not(windows), allow(unused_assignments))]
     let mut diameter = HOME_BTN_DIAMETER;
     if let Some(monitor) = target {
         // Same units the placement helpers use, for the same reason: on macOS an

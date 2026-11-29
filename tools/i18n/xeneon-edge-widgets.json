@@ -1,7 +1,7 @@
 {
   "en": {
     "meta.title": "Xeneon Edge widgets: free download, with or without iCUE",
-    "meta.desc": "More than 40 free widgets for the CORSAIR Xeneon Edge: Discord, Spotify, FPS, sensors, Deck keys. Windows, with macOS and Linux in beta, with or without iCUE.",
+    "meta.desc": "More than 40 free widgets for the CORSAIR Xeneon Edge: Discord, Spotify, FPS, sensors, Deck keys. Windows, macOS and Linux, with or without iCUE.",
     "ld.q1": "Does Xenon replace iCUE?",
     "ld.a1": "No. iCUE still drives your CORSAIR hardware and lighting. Xenon runs beside it, as its own window or inside an iCUE panel, and can send lighting effects to iCUE through its own bridge.",
     "ld.q2": "Do I need the Xeneon Edge to use Xenon?",
@@ -37,7 +37,7 @@
     "edge.install.3": "Xenon asks which screen it should live on the first time it opens. Pick the Edge. It stays pinned there through display changes and sleep.",
     "edge.install.4": "If you prefer iCUE: add a web widget in iCUE pointing at <code>http://127.0.0.1:3030/</code> and Xenon fills the panel.",
     "edge.h.honest": "What to know before you try",
-    "edge.honest.p1": "Two caveats. First, the Windows installer is signed, so Windows shows a verified publisher, but SmartScreen may still warn for a while, because Microsoft grants reputation over time: click <strong>More info</strong>, then <strong>Run anyway</strong>. <a href=\"faq.html#warnings\">The FAQ explains how to verify the file yourself</a>. Second, Xenon is Windows-first. macOS and Linux builds exist and are in beta, and the Edge-specific parts (the reserved touch gesture, the virtual second screen, iCUE lighting) are Windows-only.",
+    "edge.honest.p1": "Two caveats. First, the Windows installer is signed, so Windows shows a verified publisher, but SmartScreen may still warn for a while, because Microsoft grants reputation over time: click <strong>More info</strong>, then <strong>Run anyway</strong>. <a href=\"faq.html#warnings\">The FAQ explains how to verify the file yourself</a>. Second, Xenon is Windows-first. macOS and Linux builds exist, and the Edge-specific parts (the reserved touch gesture, the virtual second screen, iCUE lighting) are Windows-only.",
     "edge.honest.p2": "It is free to use, with no licence to buy. If you end up using it every day, supporters unlock extra themes and widgets, and Sparks, Xenon's credits, are sold separately.",
     "edge.h.faq": "Questions",
     "edge.faq.icue.q": "Does Xenon replace iCUE?",
@@ -62,15 +62,15 @@
     "edge.faq.dl.q": "Where do I download widgets for the Xeneon Edge?",
     "edge.faq.dl.a": "iCUE's own widgets come with iCUE. Xenon is a separate free download: <a href=\"download.html\">the installer</a>, also on GitHub. Once it runs, the catalog inside the app adds themes and widget packs made by other owners.",
     "edge.faq.os.q": "Does it work on macOS and Linux?",
-    "edge.faq.os.a": "Yes, in beta. The dashboard and its widgets work the same; the reserved touch gesture, the virtual second screen and iCUE lighting stay Windows-only. See <a href=\"mac.html\">Xenon on a Mac</a> and <a href=\"linux.html\">Xenon on Linux</a>.",
+    "edge.faq.os.a": "Yes. The dashboard and its widgets work the same; the reserved touch gesture, the virtual second screen and iCUE lighting stay Windows-only. See <a href=\"mac.html\">Xenon on a Mac</a> and <a href=\"linux.html\">Xenon on Linux</a>.",
     "ld.q5": "Where do I download widgets for the Xeneon Edge?",
     "ld.a5": "iCUE's own widgets come with iCUE. Xenon is a separate free download: the installer, also on GitHub. Once it runs, the catalog inside the app adds themes and widget packs made by other owners.",
     "ld.q6": "Does it work on macOS and Linux?",
-    "ld.a6": "Yes, in beta. The dashboard and its widgets work the same; the reserved touch gesture, the virtual second screen and iCUE lighting stay Windows-only. See Xenon on a Mac and Xenon on Linux."
+    "ld.a6": "Yes. The dashboard and its widgets work the same; the reserved touch gesture, the virtual second screen and iCUE lighting stay Windows-only. See Xenon on a Mac and Xenon on Linux."
   },
   "es": {
     "meta.title": "Widgets para Xeneon Edge: descarga gratis, con o sin iCUE",
-    "meta.desc": "Más de 40 widgets gratis para CORSAIR Xeneon Edge: Discord, Spotify, FPS, sensores, teclas Deck. Windows, con macOS y Linux en beta, con o sin iCUE.",
+    "meta.desc": "Más de 40 widgets gratis para CORSAIR Xeneon Edge: Discord, Spotify, FPS, sensores, teclas Deck. Windows, macOS y Linux, con o sin iCUE.",
     "ld.q1": "¿Xenon reemplaza a iCUE?",
     "ld.a1": "No. iCUE sigue controlando tu hardware CORSAIR y la iluminación. Xenon funciona a su lado, en su propia ventana o dentro de un panel de iCUE, y puede enviar efectos de iluminación a iCUE con su propio puente.",
     "ld.q2": "¿Necesito el Xeneon Edge para usar Xenon?",
@@ -106,7 +106,7 @@
     "edge.install.3": "La primera vez que se abre, Xenon te pregunta en qué pantalla debe quedarse. Elige el Edge. Se queda fijado ahí aunque cambien las pantallas o el PC entre en suspensión.",
     "edge.install.4": "Si prefieres iCUE: añade en iCUE un widget web que apunte a <code>http://127.0.0.1:3030/</code> y Xenon llenará el panel.",
     "edge.h.honest": "Antes de probarlo",
-    "edge.honest.p1": "Dos advertencias. Primero, el instalador de Windows está firmado, así que Windows muestra un editor verificado, pero SmartScreen puede seguir avisando durante un tiempo, porque Microsoft va otorgando reputación poco a poco: haz clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todas formas</strong>. <a href=\"faq.html#warnings\">Las preguntas frecuentes explican cómo verificar el archivo por tu cuenta</a>. Segundo, Xenon está pensado primero para Windows. Hay versiones para macOS y Linux en beta, y las partes específicas del Edge (el gesto táctil reservado, la segunda pantalla virtual, la iluminación de iCUE) son solo para Windows.",
+    "edge.honest.p1": "Dos advertencias. Primero, el instalador de Windows está firmado, así que Windows muestra un editor verificado, pero SmartScreen puede seguir avisando durante un tiempo, porque Microsoft va otorgando reputación poco a poco: haz clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todas formas</strong>. <a href=\"faq.html#warnings\">Las preguntas frecuentes explican cómo verificar el archivo por tu cuenta</a>. Segundo, Xenon está pensado primero para Windows. Hay versiones para macOS y Linux, y las partes específicas del Edge (el gesto táctil reservado, la segunda pantalla virtual, la iluminación de iCUE) son solo para Windows.",
     "edge.honest.p2": "Es gratis, sin licencia que comprar. Si acabas usándolo a diario, el apoyo desbloquea temas y widgets extra, y las Chispas, los créditos de Xenon, se venden aparte.",
     "edge.h.faq": "Preguntas",
     "edge.faq.icue.q": "¿Xenon reemplaza a iCUE?",
@@ -131,15 +131,15 @@
     "edge.faq.dl.q": "¿Dónde se descargan widgets para el Xeneon Edge?",
     "edge.faq.dl.a": "Los widgets de iCUE vienen con iCUE. Xenon es una descarga gratuita aparte: <a href=\"download.html\">el instalador</a>, también en GitHub. Una vez en marcha, el catálogo dentro de la app añade temas y paquetes de widgets hechos por otros usuarios.",
     "edge.faq.os.q": "¿Funciona en macOS y Linux?",
-    "edge.faq.os.a": "Sí, en beta. El panel y sus widgets funcionan igual; solo en Windows quedan el gesto táctil reservado, la segunda pantalla virtual y la iluminación de iCUE. Consulta <a href=\"mac.html\">Xenon en Mac</a> y <a href=\"linux.html\">Xenon en Linux</a>.",
+    "edge.faq.os.a": "Sí. El panel y sus widgets funcionan igual; solo en Windows quedan el gesto táctil reservado, la segunda pantalla virtual y la iluminación de iCUE. Consulta <a href=\"mac.html\">Xenon en Mac</a> y <a href=\"linux.html\">Xenon en Linux</a>.",
     "ld.q5": "¿Dónde se descargan widgets para el Xeneon Edge?",
     "ld.a5": "Los widgets de iCUE vienen con iCUE. Xenon es una descarga gratuita aparte: el instalador, también en GitHub. Una vez en marcha, el catálogo dentro de la app añade temas y paquetes de widgets hechos por otros usuarios.",
     "ld.q6": "¿Funciona en macOS y Linux?",
-    "ld.a6": "Sí, en beta. El panel y sus widgets funcionan igual; solo en Windows quedan el gesto táctil reservado, la segunda pantalla virtual y la iluminación de iCUE. Consulta Xenon en Mac y Xenon en Linux."
+    "ld.a6": "Sí. El panel y sus widgets funcionan igual; solo en Windows quedan el gesto táctil reservado, la segunda pantalla virtual y la iluminación de iCUE. Consulta Xenon en Mac y Xenon en Linux."
   },
   "it": {
     "meta.title": "Widget per Xeneon Edge: download gratis, con o senza iCUE",
-    "meta.desc": "Più di 40 widget gratis per CORSAIR Xeneon Edge: Discord, Spotify, FPS, sensori, tasti Deck. Windows, con macOS e Linux in beta, con o senza iCUE.",
+    "meta.desc": "Più di 40 widget gratis per CORSAIR Xeneon Edge: Discord, Spotify, FPS, sensori, tasti Deck. Windows, macOS e Linux, con o senza iCUE.",
     "ld.q1": "Xenon sostituisce iCUE?",
     "ld.a1": "No. iCUE continua a gestire il tuo hardware CORSAIR e l'illuminazione. Xenon gira accanto, in una finestra sua o dentro un pannello di iCUE, e può mandare effetti di luce a iCUE tramite un bridge proprio.",
     "ld.q2": "Mi serve lo Xeneon Edge per usare Xenon?",
@@ -175,7 +175,7 @@
     "edge.install.3": "Al primo avvio Xenon ti chiede su quale schermo stare. Scegli l'Edge. Resta fissato lì anche quando cambiano gli schermi o il PC va in sospensione.",
     "edge.install.4": "Se preferisci iCUE: aggiungi in iCUE un widget web che punta a <code>http://127.0.0.1:3030/</code> e Xenon riempie il pannello.",
     "edge.h.honest": "Prima di provarlo",
-    "edge.honest.p1": "Due avvertenze. Primo, l'installer per Windows è firmato, quindi Windows mostra un editore verificato, ma SmartScreen può ancora avvisarti per un po', perché Microsoft assegna la reputazione col tempo: fai clic su <strong>Ulteriori informazioni</strong>, poi su <strong>Esegui comunque</strong>. <a href=\"faq.html#warnings\">Le FAQ spiegano come verificare il file da te</a>. Secondo, Xenon nasce per Windows. Le versioni per macOS e Linux esistono e sono in beta, e le parti specifiche dell'Edge (il gesto touch riservato, il secondo schermo virtuale, l'illuminazione iCUE) sono solo per Windows.",
+    "edge.honest.p1": "Due avvertenze. Primo, l'installer per Windows è firmato, quindi Windows mostra un editore verificato, ma SmartScreen può ancora avvisarti per un po', perché Microsoft assegna la reputazione col tempo: fai clic su <strong>Ulteriori informazioni</strong>, poi su <strong>Esegui comunque</strong>. <a href=\"faq.html#warnings\">Le FAQ spiegano come verificare il file da te</a>. Secondo, Xenon nasce per Windows. Le versioni per macOS e Linux esistono, e le parti specifiche dell'Edge (il gesto touch riservato, il secondo schermo virtuale, l'illuminazione iCUE) sono solo per Windows.",
     "edge.honest.p2": "È gratis, senza licenze da comprare. Se finisci per usarlo tutti i giorni, i sostenitori sbloccano temi e widget in più, e le Scintille, i crediti di Xenon, si vendono a parte.",
     "edge.h.faq": "Domande",
     "edge.faq.icue.q": "Xenon sostituisce iCUE?",
@@ -200,10 +200,10 @@
     "edge.faq.dl.q": "Dove si scaricano i widget per lo Xeneon Edge?",
     "edge.faq.dl.a": "I widget di iCUE arrivano con iCUE. Xenon è un download gratuito a parte: <a href=\"download.html\">il programma di installazione</a>, che trovi anche su GitHub. Una volta avviato, il catalogo dentro l'app aggiunge temi e pacchetti di widget fatti da altri utenti.",
     "edge.faq.os.q": "Funziona su macOS e Linux?",
-    "edge.faq.os.a": "Sì, in beta. La dashboard e i widget funzionano allo stesso modo; restano solo per Windows il gesto touch riservato, il secondo schermo virtuale e le luci di iCUE. Vedi <a href=\"mac.html\">Xenon su Mac</a> e <a href=\"linux.html\">Xenon su Linux</a>.",
+    "edge.faq.os.a": "Sì. La dashboard e i widget funzionano allo stesso modo; restano solo per Windows il gesto touch riservato, il secondo schermo virtuale e le luci di iCUE. Vedi <a href=\"mac.html\">Xenon su Mac</a> e <a href=\"linux.html\">Xenon su Linux</a>.",
     "ld.q5": "Dove si scaricano i widget per lo Xeneon Edge?",
     "ld.a5": "I widget di iCUE arrivano con iCUE. Xenon è un download gratuito a parte: il programma di installazione, che trovi anche su GitHub. Una volta avviato, il catalogo dentro l'app aggiunge temi e pacchetti di widget fatti da altri utenti.",
     "ld.q6": "Funziona su macOS e Linux?",
-    "ld.a6": "Sì, in beta. La dashboard e i widget funzionano allo stesso modo; restano solo per Windows il gesto touch riservato, il secondo schermo virtuale e le luci di iCUE. Vedi Xenon su Mac e Xenon su Linux."
+    "ld.a6": "Sì. La dashboard e i widget funzionano allo stesso modo; restano solo per Windows il gesto touch riservato, il secondo schermo virtuale e le luci di iCUE. Vedi Xenon su Mac e Xenon su Linux."
   }
 }

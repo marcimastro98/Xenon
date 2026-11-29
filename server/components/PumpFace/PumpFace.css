@@ -1,0 +1,277 @@
+/* The pump screen page (pump-face.html): the frame every face sits in, the
+   rings they share, what arrives over them, and the dimming. Black because the
+   glass and bezel around a pump's screen are black: any grey shows the panel's
+   edge. Sizes in vmin so one face fits 240 px and 640 px alike; --u is 1% of
+   the screen's shorter side. Faces: PumpFaceFaces.css. */
+
+:root {
+  --u: 1vmin;
+  --pf-ink: #ededed;
+  --pf-ink-2: #bdbdbd;
+  --pf-ink-3: #8a8a8a;
+  --pf-track: #242424;
+  --pf-raise: #1c1c1c;
+  /* The four reading colours are Bit's moods (packages/core brand tokens). */
+  --pf-c1: #6ee787;
+  --pf-c2: #8ab4f8;
+  --pf-c3: #ffd75e;
+  --pf-c4: #b4a0ff;
+  --pf-warm: #ffa657;
+  --pf-hot: #ff5a5f;
+  --pf-swap: 450ms;
+}
+
+/* Registered so a line's 'live' colours (face-live.js) glide from one to the next. */
+@property --pf-c1 { syntax: '<color>'; inherits: true; initial-value: #6ee787; }
+@property --pf-c2 { syntax: '<color>'; inherits: true; initial-value: #8ab4f8; }
+@property --pf-c3 { syntax: '<color>'; inherits: true; initial-value: #ffd75e; }
+@property --pf-c4 { syntax: '<color>'; inherits: true; initial-value: #b4a0ff; }
+@media (prefers-reduced-motion: no-preference) {
+  .pf-live { transition: --pf-c1 1.2s ease, --pf-c2 1.2s ease, --pf-c3 1.2s ease, --pf-c4 1.2s ease; }
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+.pf-root {
+  position: fixed;
+  inset: 0;
+  color: var(--pf-ink);
+  font-family: "Sofia Sans", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: none;
+}
+
+.pf-stage { position: absolute; inset: 0; }
+/* Turned a quarter, the stage swaps the panel's sides before it turns, so a face on an
+   oblong panel fills it instead of being cut at the long edges. */
+.pf-stage[data-rotate="90"], .pf-stage[data-rotate="270"] { inset: auto; left: 50%; top: 50%; width: 100vh; height: 100vw; }
+.pf-stage[data-rotate="90"] { transform: translate(-50%, -50%) rotate(90deg); }
+.pf-stage[data-rotate="180"] { transform: rotate(180deg); }
+.pf-stage[data-rotate="270"] { transform: translate(-50%, -50%) rotate(270deg); }
+
+.pf-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: pf-in var(--pf-swap) ease-out;
+}
+.pf-face-out { opacity: 0; transition: opacity var(--pf-swap) ease-in; }
+
+@keyframes pf-in { from { opacity: 0; } }
+
+/* ── Rings (Kit.gauge): a dim track and the value over it ─────────────── */
+.pf-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pf-track, .pf-fill { fill: none; stroke-linecap: round; }
+.pf-track { stroke: var(--pf-track); }
+.pf-fill { stroke: var(--slot, var(--pf-c1)); transition: stroke-dasharray 600ms ease-out; }
+.pf-fill[data-tone="warm"] { stroke: var(--pf-warm); }
+.pf-fill[data-tone="hot"] { stroke: var(--pf-hot); }
+.pf-fill[data-empty] { visibility: hidden; }
+
+.pf-slot-1 { --slot: var(--pf-c1); }
+.pf-slot-2 { --slot: var(--pf-c2); }
+.pf-slot-3 { --slot: var(--pf-c3); }
+.pf-slot-4 { --slot: var(--pf-c4); }
+
+/* ── Numbers: the value large, its unit small beside it ───────────────── */
+.pf-main, .pf-rest-value, .pf-cell-value {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+.pf-main .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 27); font-weight: 300; letter-spacing: -0.02em; }
+.pf-main .pf-unit { font-size: calc(var(--u) * 7); font-weight: 500; color: var(--pf-ink-2); margin: calc(var(--u) * 2.4) 0 0 calc(var(--u) * 0.8); }
+[data-tone="warm"] > .pf-num { color: var(--pf-warm); }
+[data-tone="hot"] > .pf-num { color: var(--pf-hot); }
+.pf-none > .pf-num { color: var(--pf-ink-3); }
+.pf-main.pf-none .pf-num { font-size: calc(var(--u) * 7); font-weight: 500; letter-spacing: 0; padding: calc(var(--u) * 8) 0; }
+.pf-rest-value .pf-num, .pf-cell-value .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 9); font-weight: 400; }
+.pf-rest-value .pf-unit, .pf-cell-value .pf-unit { font-size: calc(var(--u) * 3.8); color: var(--pf-ink-2); margin: calc(var(--u) * 0.8) 0 0 calc(var(--u) * 0.5); }
+.pf-rest-value.pf-none .pf-num, .pf-cell-value.pf-none .pf-num { font-size: calc(var(--u) * 4); font-weight: 500; }
+
+.pf-label {
+  font-size: calc(var(--u) * 4.6);
+  font-weight: 600;
+  color: var(--pf-ink-2);
+  margin-top: calc(var(--u) * 1.2);
+  text-align: center;
+}
+
+/* Too hot is said by a shape too, never by the colour alone. */
+.pf-drop-cell:has(> [data-tone="hot"]) > .pf-drop-name::before,
+.pf-drop-mid:has(> .pf-main[data-tone="hot"]) > :is(.pf-label, .pf-drop-label)::before,
+.pf-cell:has(> [data-tone="hot"]) > .pf-label::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.7em;
+  margin-right: 0.3em;
+  background: var(--pf-hot);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* ── What arrives over the face (face-alerts.js) ──────────────────────── */
+.pf-alerts { position: absolute; inset: 0; pointer-events: none; }
+.pf-alert {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--u) * 2.6);
+  padding: 0 calc(var(--u) * 17);
+  text-align: center;
+  background: #000;
+  animation: pf-alert-in 220ms ease-out;
+}
+.pf-alert-out { opacity: 0; transition: opacity 240ms ease-in; }
+@keyframes pf-alert-in { from { opacity: 0; transform: scale(0.96); } }
+
+.pf-alert-icon {
+  width: calc(var(--u) * 21);
+  height: calc(var(--u) * 21);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pf-c1) 16%, var(--pf-raise));
+  box-shadow: 0 0 0 calc(var(--u) * 0.5) color-mix(in srgb, var(--pf-c1) 35%, transparent);
+  display: grid;
+  place-items: center;
+}
+.pf-alert-icon svg {
+  width: calc(var(--u) * 11);
+  height: calc(var(--u) * 11);
+  fill: none;
+  stroke: var(--pf-c1);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pf-alert-hot .pf-alert-icon { background: color-mix(in srgb, var(--pf-hot) 16%, var(--pf-raise)); box-shadow: 0 0 0 calc(var(--u) * 0.5) color-mix(in srgb, var(--pf-hot) 40%, transparent); }
+.pf-alert-hot .pf-alert-icon svg { stroke: var(--pf-hot); }
+/* An app's own icon fills its circle: Windows hands small ones, drawn up smooth. */
+.pf-alert-icon img { width: 72%; height: 72%; object-fit: contain; image-rendering: auto; }
+.pf-alert-text { display: grid; gap: calc(var(--u) * 1.2); max-width: calc(var(--u) * 64); }
+.pf-alert-kicker { font-size: calc(var(--u) * 4.4); font-weight: 600; color: var(--pf-c1); }
+.pf-alert-title, .pf-alert-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.pf-alert-title { font-size: calc(var(--u) * 7); font-weight: 650; line-height: 1.12; -webkit-line-clamp: 2; }
+.pf-alert-body { font-size: calc(var(--u) * 4.4); color: var(--pf-ink-2); line-height: 1.25; -webkit-line-clamp: 3; }
+.pf-alert-ring .pf-fill { transition: none; }
+/* Over a style that takes alerts: the words alone, in its colours, in the band it leaves free below;
+   they come on in steps, as a lit sign does. */
+.pf-alert-band {
+  inset: auto 0 0 0;
+  height: var(--pf-band, 38%);
+  place-content: start center;
+  gap: calc(var(--u) * 1.4);
+  padding: calc(var(--u) * 3) calc(var(--u) * 12) 0;
+  background: none;
+  animation: pf-band-in 240ms steps(3, end);
+}
+/* Round: the title may take the wide chord near the middle; the line under it stays one, where the
+   circle narrows. */
+.pf-shape-round .pf-alert-band { padding-inline: calc(var(--u) * 11); }
+.pf-shape-round .pf-alert-band .pf-alert-body { max-width: calc(var(--u) * 60); -webkit-line-clamp: 1; }
+.pf-alert-band .pf-alert-title { color: var(--pf-c1); -webkit-line-clamp: 2; }
+.pf-alert-band.pf-alert-hot .pf-alert-title { color: var(--pf-hot); }
+.pf-alert-band .pf-alert-kicker { color: var(--pf-c2); }
+.pf-alert-band .pf-alert-body { -webkit-line-clamp: 2; }
+.pf-alert-dots { display: block; justify-self: center; image-rendering: pixelated; }
+.pf-alert-still { animation: none; }
+@keyframes pf-band-in { from { opacity: 0; } }
+
+/* ── Waiting for Xenon, and the brightness ────────────────────────────── */
+.pf-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(50% - var(--u) * 36);
+  text-align: center;
+  font-size: calc(var(--u) * 3.8);
+  font-weight: 500;
+  color: var(--pf-ink-3);
+}
+.pf-dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-face, .pf-alert { animation: none; }
+  .pf-face-out, .pf-alert-out, .pf-fill, .pf-dim { transition: none; }
+}
+
+/* ── A line's look (face-look.js): colours on the layer, what is behind, size, warm ── */
+.pf-face { isolation: isolate; background-color: var(--pf-bg, transparent); }
+/* A light colour of one's own behind: dark words and tracks, so the numbers still read. */
+.pf-light { color: var(--pf-ink); --pf-ink: #111111; --pf-ink-2: #333333; --pf-ink-3: #5a5a5a; --pf-track: rgb(0 0 0 / 0.14); --pf-raise: rgb(0 0 0 / 0.08); }
+.pf-big { --nk: 1.2; }
+.pf-bg-glow {
+  background-image: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--pf-c1) 34%, transparent),
+    color-mix(in srgb, var(--pf-c2) 12%, transparent) 55%, transparent 78%);
+}
+/* Behind the face: bright at the edges where no word sits, darker under the words in the middle,
+   so the picture is seen and the numbers still read over any picture. The drop (PumpFaceDrop.css)
+   carries its words on itself and needs no shade. */
+.pf-bg-pic {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.75);
+}
+.pf-has-bg:not([data-drop])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.62) 45%, rgb(0 0 0 / 0.2));
+}
+.pf-has-bg .pf-track { stroke: rgb(255 255 255 / 0.16); }
+/* Warm and hot keep the reading's own colour; the mark for too hot stays. */
+.pf-nowarn .pf-fill[data-tone] { stroke: var(--slot, var(--pf-c1)); }
+.pf-nowarn [data-tone] > .pf-num { color: inherit; }
+.pf-nowarn .pf-bar-fill[data-tone] { background: var(--slot); }
+/* Four numbers in a grid only have room to grow a little. */
+.pf-big .pf-grid:is([data-count="3"], [data-count="4"]) { --nk: 1.08; }
+/* A line of one's own: above the face, below it where a ring gauge leaves its opening. */
+.pf-own-text {
+  position: absolute;
+  top: calc(50% - var(--u) * 43);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 54%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: max(calc(var(--u) * 4.2), 10px);
+  font-weight: 650;
+  color: var(--pf-ink-2);
+}
+.pf-face-clock.pf-style-analog > .pf-own-text { top: calc(50% - var(--u) * 33); }

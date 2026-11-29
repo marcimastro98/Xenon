@@ -88,8 +88,10 @@ impl X {
     pub(super) fn numbers(&self, w: Xid, name: Atom) -> Vec<c_ulong> {
         match self.read(w, name) {
             Some((32, bytes, _)) => bytes
-                .chunks_exact(std::mem::size_of::<c_ulong>())
-                .map(|c| c_ulong::from_ne_bytes(c.try_into().unwrap_or_default()))
+                .as_chunks::<{ std::mem::size_of::<c_ulong>() }>()
+                .0
+                .iter()
+                .map(|c| c_ulong::from_ne_bytes(*c))
                 .collect(),
             _ => Vec::new(),
         }

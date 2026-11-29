@@ -534,12 +534,14 @@ html:not(.js) .ask, html:not(.js) .pz { display: none; }
 /* The Sparks every plan brings, with the app's own spark (tools/brand/build.mjs). */
 .sup-all { margin: 18px 0 0; font-size: 18px; font-weight: 600; }
 .sup-all img { display: inline-block; width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; image-rendering: pixelated; }
+.sup-all.sup-bit { margin-top: 8px; }
+.sup-all.sup-bit img { width: 15px; margin-inline: 2px 10px; }
 /* The free way in and the one payment: lines, so the three plans stay the choice. */
 .sup-try, .sup-once { margin: 6px 0 0; line-height: 1.5; }
 .sup-try { font-size: 18px; font-weight: 600; }
 .sup-once { font-size: 16px; }
-.sup-try a, .sup-once a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
-.sup-try a:hover, .sup-once a:hover { text-decoration-thickness: 2px; }
+.sup-try a, .sup-once a, .sup-bit a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.sup-try a:hover, .sup-once a:hover, .sup-bit a:hover { text-decoration-thickness: 2px; }
 .sup-more { margin-top: 8px; font-size: 16px; }
 .sup-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .sup-more p { margin: 6px 0 0; max-width: 72ch; line-height: 1.5; }
@@ -873,7 +875,7 @@ html[data-mobile] .onphone { display: block; }
         <div class="act-row for-desk">
           <a class="mk" id="hero-store" href="https://apps.microsoft.com/detail/XPFCJFFQ3DQSK0" rel="noopener" title="Microsoft Store" data-track="store_click" data-track-location="hero"><svg aria-hidden="true"><use href="#i-store"/></svg><span class="sr">Microsoft Store</span></a>
           <a class="mk film-go" href="#film" data-film-go data-track="video_play" data-track-location="hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg><span data-i18n="film.link">Voir la vidéo</span></a>
-          <a class="mk os-alt" href="#install"><svg aria-hidden="true"><use href="#os-mac"/></svg><svg aria-hidden="true"><use href="#os-linux"/></svg><span data-i18n="hero.alt">Mac et Linux (beta)</span></a>
+          <a class="mk os-alt" href="#install"><svg aria-hidden="true"><use href="#os-mac"/></svg><svg aria-hidden="true"><use href="#os-linux"/></svg><span data-i18n="hero.alt">Mac et Linux</span></a>
           <a class="mk" id="p-dc" href="https://discord.gg/MBVrw9kZyg" data-discord target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-dc"/></svg><span class="sr">Discord</span><span class="n" data-count="dc"></span></a>
           <a class="mk" id="p-dl" href="https://github.com/marcimastro98/Xenon" target="_blank" rel="noopener" title="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg><span class="sr">GitHub</span><svg class="down" aria-hidden="true"><use href="#i-dl"/></svg><span class="n" data-count="dl"></span></a>
         </div>
@@ -936,7 +938,7 @@ html[data-mobile] .onphone { display: block; }
     <div class="w flood-in">
       <div class="flood-l">
         <h2 id="h-widgets" data-i18n="widgets.h2">Que veux-tu à l'écran ?</h2>
-        <p class="flood-sub" data-i18n="widgets.p">47 widgets inclus, et le catalogue de la communauté.</p>
+        <p class="flood-sub" data-i18n="widgets.p">48 widgets inclus, et le catalogue de la communauté.</p>
         <div class="words" id="words" role="group" aria-labelledby="h-widgets">
           <button class="word" type="button" data-w="discord" data-c="#5865F2" data-k="#FFFFFF" data-fact="w.discord.fact" aria-pressed="true">Discord</button>
           <button class="word" type="button" data-w="spotify" data-c="#1ED760" data-k="#06210F" data-fact="w.spotify.fact" aria-pressed="false">Spotify</button>
@@ -989,7 +991,7 @@ html[data-mobile] .onphone { display: block; }
         <figure class="scr-tab"><img src="/images/home/screen-tablet.webp" width="760" height="528" loading="lazy" decoding="async" alt="Xenon sur une tablette à l'horizontale" data-i18n-alt="screens.tab.alt"><figcaption><span data-i18n="screens.cap.tab">Tablette</span><span class="beta" data-i18n="beta">Beta</span></figcaption></figure>
         <figure class="scr-ph"><img src="/images/home/screen-phone.webp" width="320" height="693" loading="lazy" decoding="async" alt="Xenon sur un téléphone" data-i18n-alt="screens.ph.alt"><figcaption><span data-i18n="screens.cap.ph">Téléphone</span><span class="beta" data-i18n="beta">Beta</span></figcaption></figure>
       </div>
-      <p class="links"><a href="/fr/xeneon-edge-widgets.html" data-i18n="screens.l.edge">Xenon sur le Xeneon Edge</a><a href="/fr/tablet-dashboard.html" data-i18n="screens.l.tab">Configurer la tablette</a><a href="/fr/phone.html" data-i18n="screens.l.ph">Configurer le téléphone</a></p>
+      <p class="links"><a href="/fr/xeneon-edge-widgets.html" data-i18n="screens.l.edge">Xenon sur le Xeneon Edge</a><a href="/fr/sensor-panel.html" data-i18n="screens.l.sensor">Panneau de capteurs sur un second écran</a><a href="/fr/tablet-dashboard.html" data-i18n="screens.l.tab">Configurer la tablette</a><a href="/fr/phone.html" data-i18n="screens.l.ph">Configurer le téléphone</a><a href="/fr/deck.html" data-i18n="screens.l.deck">Le Deck sur le téléphone</a><a href="/fr/aio-lcd-screen.html" data-i18n="screens.l.pump">L'écran de ta pompe AIO</a></p>
 
       <article class="one">
         <div class="one-tx">
@@ -1105,6 +1107,7 @@ html[data-mobile] .onphone { display: block; }
         </a>
       </div>
       <p class="sup-all"><img src="/images/brand/spark.svg" width="20" height="20" alt=""><span data-i18n="sup.all">300 Étincelles par mois, les crédits de Xenon, dans chaque formule.</span></p>
+      <p class="sup-all sup-bit"><img src="/images/brand/bit-mono.svg" width="15" height="20" alt=""><span data-i18n-html="sup.bit">Chaque mois un nouvel objet pour ton Bit, dans chaque formule, et il reste à toi. <a href="/fr/bit.html#wardrobe">Voir la garde-robe</a></span></p>
       <p class="sup-try" data-i18n-html="sup.trial"><a href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=fr' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'>Essayez les sorties des supporters gratuitement pendant 7 jours</a>, une fois par PC, sans carte.</p>
       <p class="sup-once" data-i18n-html="sup.once">Un seul mois ? <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD une fois</a>, sans rien à résilier.</p>
       <details class="sup-more">
@@ -1127,7 +1130,7 @@ html[data-mobile] .onphone { display: block; }
         <details open><summary data-i18n="faq.1.q">Faut-il un deuxième écran ?</summary><p data-i18n="faq.1.a">Non. Les widgets, l'overlay FPS et la capture marchent sur l'écran que tu as. Un téléphone peut aussi servir de deuxième écran.</p></details>
         <details><summary data-i18n="faq.2.q">Est-ce qu'il touche à mes jeux ?</summary><p data-i18n="faq.2.a">Non. Xenon dessine dans ses propres fenêtres et lit les temps de trame depuis Windows : rien n'est injecté dans le jeu que l'anti-triche pourrait signaler.</p></details>
         <details><summary data-i18n="faq.3.q">C'est vraiment gratuit ?</summary><p data-i18n="faq.3.a">Oui. Les supporters reçoivent les sorties de chaque mois et des Étincelles, et débloquent Paroles et Nettoyage développeur.</p></details>
-        <details><summary data-i18n="faq.4.q">Quelles températures et quels GPU lit-il ?</summary><p data-i18n="faq.4.a">CPU et GPU NVIDIA, AMD et Intel sous Windows. macOS et Linux lisent ce que le système expose (bêta).</p></details>
+        <details><summary data-i18n="faq.4.q">Quelles températures et quels GPU lit-il ?</summary><p data-i18n="faq.4.a">CPU et GPU NVIDIA, AMD et Intel sous Windows. macOS et Linux lisent ce que le système expose.</p></details>
         <details><summary data-i18n="faq.5.q">Est-ce qu'il marche avec le CORSAIR Xeneon Edge ?</summary><p data-i18n="faq.5.a">Oui, il a été conçu dessus, à plat ou à la verticale. N'importe quel écran, tablette ou téléphone marche aussi.</p></details>
       </div>
     </div>
@@ -1151,13 +1154,13 @@ html[data-mobile] .onphone { display: block; }
           <a class="store" data-os-fixed href="https://apps.microsoft.com/detail/XPFCJFFQ3DQSK0" rel="noopener" data-track="store_click" data-track-location="final"><img data-store-badge src="/images/store/ms-store-en.svg" width="161" height="44" loading="lazy" alt="Obtenir Xenon sur le Microsoft Store" data-i18n-alt="store.alt"></a>
         </div>
         <div class="os-col" data-os="macos">
-          <h3><svg aria-hidden="true"><use href="#os-mac"/></svg>macOS<span class="beta" data-i18n="beta">Beta</span></h3>
+          <h3><svg aria-hidden="true"><use href="#os-mac"/></svg>macOS</h3>
           <p data-i18n="inst.mac.p">macOS 11 ou ultérieur, Intel et Apple Silicon.</p>
           <a class="key" data-os-fixed href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-macOS-universal.dmg" data-track="download_click" data-track-location="final_macos" data-i18n="inst.mac.a">Télécharger pour macOS</a>
           <a class="guide" href="/fr/mac.html" data-i18n="dl.mac.guide">Guide Mac</a>
         </div>
         <div class="os-col" data-os="linux">
-          <h3><img src="/images/os/tux.webp" width="76" height="88" loading="lazy" alt="">Linux<span class="beta" data-i18n="beta">Beta</span></h3>
+          <h3><img src="/images/os/tux.webp" width="76" height="88" loading="lazy" alt="">Linux</h3>
           <p data-i18n="inst.linux.p">AppImage pour x86_64, avec .deb et .rpm dans Tous les téléchargements.</p>
           <a class="key" data-os-fixed href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Linux-x86_64.AppImage" data-track="download_click" data-track-location="final_linux" data-i18n="inst.linux.a">Télécharger pour Linux</a>
           <a class="guide" href="/fr/linux.html" data-i18n="dl.linux.guide">Guide Linux</a>
@@ -1183,14 +1186,15 @@ html[data-mobile] .onphone { display: block; }
   <div class="w ft-grid">
     <div class="ft-brand">
       <a class="brand" href="/" aria-label="Xenon"><svg class="mark-i" viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/><path class="bf" d="M2 4h1v2H2zM5 4h1v2H5zM2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/></svg>xenon</a>
-      <p data-i18n="ft.tag">Des widgets gratuits pour votre PC, sur tous vos écrans. Windows, avec macOS et Linux en beta.</p>
-      <div class="bit-line"><span data-i18n="ft.bit">Bit réside dans le widget Vitals et a des avis sur votre posture.</span></div>
+      <p data-i18n="ft.tag">Des widgets gratuits pour votre PC, sur tous vos écrans. Windows, macOS et Linux.</p>
+      <div class="bit-line"><span data-i18n="ft.bit">Chaque installation de Xenon fait éclore son propre Bit, et il n’y en a pas deux pareils.</span></div>
       <ul class="ft-social"><li><a class="mk" href="https://www.youtube.com/@xenon-app" target="_blank" rel="noopener" aria-label="YouTube"><svg aria-hidden="true"><use href="#i-yt"/></svg></a></li><li><a class="mk" href="https://www.instagram.com/xenon.app/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="#i-ig"/></svg></a></li><li><a class="mk" href="https://www.tiktok.com/@xenon.app" target="_blank" rel="noopener" aria-label="TikTok"><svg aria-hidden="true"><use href="#i-tt"/></svg></a></li><li><a class="mk" href="https://www.facebook.com/profile.php?id=61596514267824" target="_blank" rel="noopener" aria-label="Facebook"><svg aria-hidden="true"><use href="#i-fb"/></svg></a></li><li><a class="mk" href="https://x.com/XenonDashboard" target="_blank" rel="noopener" aria-label="X"><svg aria-hidden="true"><use href="#i-x"/></svg></a></li><li><a class="mk" href="https://discord.gg/MBVrw9kZyg" data-discord target="_blank" rel="noopener" aria-label="Discord"><svg aria-hidden="true"><use href="#i-dc"/></svg></a></li><li><a class="mk" href="https://github.com/marcimastro98/Xenon" target="_blank" rel="noopener" aria-label="GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg></a></li></ul>
     </div>
     <div class="ft-col"><h2 data-i18n="ft.app">Application</h2><ul>
       <li><a href="/fr/download.html" data-i18n="ft.download">Télécharger</a></li>
       <li><a href="/demo/" data-i18n="ft.demo">Démo navigateur</a></li>
       <li><a href="/fr/catalog/" data-i18n="ft.catalog">Catalogue</a></li>
+      <li><a href="/fr/bit.html">Bit</a></li>
       <li><a href="/maker/" data-i18n="ft.maker">Xenon Maker</a></li>
       <li><a href="/create/" data-i18n="ft.create">Créer des widgets</a></li>
       <li><a href="/releases.html" data-i18n="ft.releases">Versions</a></li>
@@ -1202,6 +1206,8 @@ html[data-mobile] .onphone { display: block; }
       <li><a href="/fr/single-screen.html" data-i18n="ft.onescreen">Xenon sur un seul écran</a></li>
       <li><a href="/fr/fps-overlay.html" data-i18n="ft.fps">Overlay FPS</a></li>
       <li><a href="/fr/screen-recorder.html" data-i18n="ft.recorder">Enregistrer l’écran</a></li>
+      <li><a href="/fr/fan-control.html" data-i18n="ft.fans">Contrôle des ventilateurs</a></li>
+      <li><a href="/fr/aio-lcd-screen.html" data-i18n="ft.pump">Écran de pompe AIO</a></li>
       <li><a href="/fr/mac.html" data-i18n="ft.mac">Xenon sur un Mac</a></li>
       <li><a href="/fr/linux.html" data-i18n="ft.linux">Xenon sur Linux</a></li>
       <li><a href="/fr/widgets.html" data-i18n="ft.widgets">Chaque widget</a></li>
@@ -1272,12 +1278,15 @@ html[data-mobile] .onphone { display: block; }
       "@type": "SoftwareApplication",
       "@id": "https://xenon-app.com/#app",
       "name": "Xenon",
-      "alternateName": ["Xenon Edge", "XenonEdge"],
+      "alternateName": [
+        "Xenon Edge",
+        "XenonEdge"
+      ],
       "url": "https://xenon-app.com/",
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "PC widgets and system monitor",
-      "operatingSystem": "Windows 10, Windows 11, macOS 11 or later (Beta), Linux (Beta)",
-      "description": "Xenon puts PC widgets on any screen: on the desktop, over a game, or as a touch dashboard on a spare monitor, a tablet, a phone or a CORSAIR Xeneon Edge. They cover system and game performance, media and microphone control, a Deck of programmable keys, screen recording, a voice assistant and file transfer.",
+      "operatingSystem": "Windows 10, Windows 11, macOS 11 or later, Linux",
+      "description": "Xenon puts PC widgets on any screen: on the desktop, over a game, or as a touch dashboard on a spare monitor, a tablet, a phone or a CORSAIR Xeneon Edge. They cover system and game performance, media and microphone control, a Deck of programmable keys, screen recording, fan control, the screen on an AIO pump, a voice assistant and file transfer.",
       "downloadUrl": [
         "https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe",
         "https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-macOS-universal.dmg",
@@ -1285,7 +1294,7 @@ html[data-mobile] .onphone { display: block; }
         "https://apps.microsoft.com/detail/XPFCJFFQ3DQSK0"
       ],
       "installUrl": "https://xenon-app.com/download.html",
-      "releaseNotes": "https://github.com/marcimastro98/Xenon/releases/latest",
+      "releaseNotes": "https://github.com/marcimastro98/Xenon/releases/tag/v5.2.0",
       "codeRepository": "https://github.com/marcimastro98/Xenon",
       "license": "https://github.com/marcimastro98/Xenon/blob/main/LICENSE",
       "isAccessibleForFree": true,
@@ -1335,13 +1344,19 @@ html[data-mobile] .onphone { display: block; }
         "Widgets on the desktop, over games or attached to an app window, on a single screen",
         "Screenshots, screen recording, Instant Replay and a clip gallery",
         "Copy text from the screen, colour picker and on-screen ruler",
+        "Fan control with no curves to draw: pick a mode and how quiet, and Xenon learns the PC",
+        "The screen on a CORSAIR iCUE LINK or NZXT Kraken AIO pump: temperatures, FPS, the song, a clock or your own GIF",
         "Media controls, audio output switching and microphone mute",
         "A Deck of programmable keys for apps, OBS, hotkeys, webhooks, Discord and Voicemeeter",
+        "Bit, a pixel companion that hatches unique on every install, with a wardrobe and its own page",
         "A voice assistant with Gemini, OpenAI, Anthropic, local models, Claude Code and Codex",
+        "Home Assistant and UniFi Protect: lights, cameras and the doorbell on the dashboard and in the chat",
         "File transfer between the PC and a paired phone or tablet",
         "Themes, animated backgrounds, Ambient scenes, a community catalog, Xenon Maker and a widget SDK",
         "Runs on a spare monitor, a tablet, a phone or a CORSAIR Xeneon Edge"
-      ]
+      ],
+      "softwareVersion": "5.2.0",
+      "fileSize": "39.7 MB"
     },
     {
       "@type": "ImageObject",
@@ -1422,7 +1437,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.new": "New in 5.0: a new look, widgets on your main screen, and Bit",
     "cta.download": "Download Xenon",
     "cta.download.os": "Download for {os}",
-    "hero.alt": "Mac and Linux (beta)",
+    "hero.alt": "Mac and Linux",
 
     "store.alt": "Get Xenon from the Microsoft Store",
     "send.btn": "Send the link to my PC",
@@ -1452,7 +1467,7 @@ html[data-mobile] .onphone { display: block; }
     "screens.ph.alt": "Xenon on a phone",
     "beta": "Beta",
     "widgets.h2": "What do you want on your screen?",
-    "widgets.p": "47 widgets built in, plus the community catalog.",
+    "widgets.p": "48 widgets built in, plus the community catalog.",
 
 
 
@@ -1495,8 +1510,8 @@ html[data-mobile] .onphone { display: block; }
     "dl.onphone.p": "Xenon installs on the PC it runs from. Send yourself the link, then pair this phone from Settings, Phone, Add device.",
     "dl.phone.a": "How pairing works",
     "inst.check": "Every release lists SHA256 checksums, signed, on <a href=\"https://github.com/marcimastro98/Xenon/releases/latest\">GitHub</a>. <a href=\"/fr/xenon-exe.html\">How to check a download</a>",
-    "ft.tag": "Free widgets for your PC, on any screen. Windows, with macOS and Linux in beta.",
-    "ft.bit": "Bit lives in the Vitals widget and has opinions about your posture.",
+    "ft.tag": "Free widgets for your PC, on any screen. Windows, macOS and Linux.",
+    "ft.bit": "Every Xenon install hatches its own Bit, and no two look the same.",
     "ft.app": "App",
     "ft.download": "Download",
     "ft.demo": "Browser demo",
@@ -1576,7 +1591,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.3.q": "Is it really free?",
     "faq.3.a": "Yes. Supporters get the monthly drops and Sparks, and unlock Lyrics and Developer cleanup.",
     "faq.4.q": "Which temperatures and GPUs does it read?",
-    "faq.4.a": "CPU and GPU from NVIDIA, AMD and Intel on Windows. macOS and Linux read what the system exposes (Beta).",
+    "faq.4.a": "CPU and GPU from NVIDIA, AMD and Intel on Windows. macOS and Linux read what the system exposes.",
     "faq.5.q": "Does it work with the CORSAIR Xeneon Edge?",
     "faq.5.a": "Yes, it was built on one, lying flat or upright. Any monitor, tablet or phone works too.",
     "games.l.fps": "FPS overlay with 1% lows",
@@ -1593,14 +1608,14 @@ html[data-mobile] .onphone { display: block; }
     "w.discord.fact": "Voice channel, who is talking, mute, soundboard, direct messages and mentions.",
     "w.spotify.fact": "Track, queue, playlists and Connect devices. Controlling playback needs Premium.",
     "w.weather.fact": "Hourly and daily forecasts and air quality, with no account.",
-    "w.system.fact": "Load and temperatures, memory, disks, network, ping and frame rate.",
+    "w.system.fact": "Load and temperatures, memory, disks, network, ping and frame rate. Xenon can drive your fans too.",
     "w.football.fact": "Matches, scores and tables, with no keys to set up.",
     "w.youtube.fact": "Likes, playlists, subscriptions, search and queue.",
     "w.steam.fact": "TGK Steam by The.GothamKnight, free: launch recent games, see play time and the Steam Controller battery.",
     "w.twitch.fact": "Player, followed channels and chat. With Twitch Live, also title, clips and markers.",
     "w.calendar.fact": "Month view and events from Google, Outlook or an .ics link.",
     "w.deck.fact": "Touch keys for apps, shortcuts, media, OBS, Discord, Home Assistant and macros.",
-    "w.smarthome.fact": "Your devices room by room: lights, scenes and sensors.",
+    "w.smarthome.fact": "Your devices room by room: lights, scenes and sensors. Ask Bit to switch them, and a card shows up on screen when the doorbell rings.",
     "w.news.fact": "One list from newspapers, topics and RSS feeds.",
     "w.stocks.fact": "Stocks, indexes, crypto and currencies, with a chart for each symbol.",
     "w.obs.fact": "Preview, stream, recording, scenes and audio.",
@@ -1616,6 +1631,7 @@ html[data-mobile] .onphone { display: block; }
     "games.saved": "Replay saved",
     "make.alt": "Xenon Maker building a widget",
     "sup.all": "300 Sparks a month, Xenon's credits, in every plan.",
+    "sup.bit": "A new item for your Bit every month, in every plan, and it stays yours. <a href=\"/fr/bit.html#wardrobe\">See the wardrobe</a>",
     "sup.trial": "<a href='https://xenon-supporter-hub.xenonedge.workers.dev/trial' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'>Try the supporter drops free for 7 days</a>, once per PC, with no card.",
     "sup.once": "Only one month? <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD once</a>, with nothing to cancel.",
     "sup.more": "What they unlock and how Sparks work",
@@ -1634,6 +1650,11 @@ html[data-mobile] .onphone { display: block; }
     "film.link": "Watch the video",
     "film.sound": "Watch with sound",
     "film.alt": "The Xenon video: widgets on the desktop, over games and on any screen, with Bit",
+    "screens.l.pump": "Your AIO pump's screen",
+    "ft.fans": "Fan control",
+    "ft.pump": "AIO pump screen",
+    "screens.l.sensor": "Sensor panel for a second screen",
+    "screens.l.deck": "The Deck on your phone",
   };
 
   I18N.fr = {
@@ -1657,7 +1678,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.new": "Dans la 5.0 : un nouveau look, des widgets sur l'écran principal et Bit",
     "cta.download": "Télécharger Xenon",
     "cta.download.os": "Télécharger pour {os}",
-    "hero.alt": "Mac et Linux (beta)",
+    "hero.alt": "Mac et Linux",
 
     "store.alt": "Obtenir Xenon sur le Microsoft Store",
     "send.btn": "Envoyer le lien vers mon PC",
@@ -1687,7 +1708,7 @@ html[data-mobile] .onphone { display: block; }
     "screens.ph.alt": "Xenon sur un téléphone",
     "beta": "Beta",
     "widgets.h2": "Que veux-tu à l'écran ?",
-    "widgets.p": "47 widgets inclus, et le catalogue de la communauté.",
+    "widgets.p": "48 widgets inclus, et le catalogue de la communauté.",
 
 
 
@@ -1730,8 +1751,8 @@ html[data-mobile] .onphone { display: block; }
     "dl.onphone.p": "Xenon s'installe sur le PC à partir duquel il est exécuté. Envoyez-vous le lien, puis associez ce téléphone depuis Paramètres, Téléphone, Ajouter un appareil.",
     "dl.phone.a": "Fonctionnement de l'appairage",
     "inst.check": "Chaque version répertorie les SHA256 checksums, signés, sur <a href=\"https://github.com/marcimastro98/Xenon/releases/latest\">GitHub<\/a>. <a href=\"/fr/xenon-exe.html\">Comment vérifier un téléchargement<\/a>",
-    "ft.tag": "Des widgets gratuits pour votre PC, sur tous vos écrans. Windows, avec macOS et Linux en beta.",
-    "ft.bit": "Bit réside dans le widget Vitals et a des avis sur votre posture.",
+    "ft.tag": "Des widgets gratuits pour votre PC, sur tous vos écrans. Windows, macOS et Linux.",
+    "ft.bit": "Chaque installation de Xenon fait éclore son propre Bit, et il n’y en a pas deux pareils.",
     "ft.app": "Application",
     "ft.download": "Télécharger",
     "ft.demo": "Démo navigateur",
@@ -1811,7 +1832,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.3.q": "C'est vraiment gratuit ?",
     "faq.3.a": "Oui. Les supporters reçoivent les sorties de chaque mois et des Étincelles, et débloquent Paroles et Nettoyage développeur.",
     "faq.4.q": "Quelles températures et quels GPU lit-il ?",
-    "faq.4.a": "CPU et GPU NVIDIA, AMD et Intel sous Windows. macOS et Linux lisent ce que le système expose (bêta).",
+    "faq.4.a": "CPU et GPU NVIDIA, AMD et Intel sous Windows. macOS et Linux lisent ce que le système expose.",
     "faq.5.q": "Est-ce qu'il marche avec le CORSAIR Xeneon Edge ?",
     "faq.5.a": "Oui, il a été conçu dessus, à plat ou à la verticale. N'importe quel écran, tablette ou téléphone marche aussi.",
     "games.l.fps": "Overlay FPS avec 1% low",
@@ -1828,14 +1849,14 @@ html[data-mobile] .onphone { display: block; }
     "w.discord.fact": "Salon vocal, qui parle, micro coupé, soundboard, messages privés et mentions.",
     "w.spotify.fact": "Titre, file d'attente, playlists et appareils Connect. Pour piloter la lecture, il faut Premium.",
     "w.weather.fact": "Prévisions par heure et par jour et qualité de l'air, sans compte.",
-    "w.system.fact": "Charge et températures, mémoire, disques, réseau, ping et fréquence d'images.",
+    "w.system.fact": "Charge et températures, mémoire, disques, réseau, ping et fréquence d'images. Xenon peut aussi piloter tes ventilateurs.",
     "w.football.fact": "Matchs, résultats et classements, sans clé à configurer.",
     "w.youtube.fact": "J'aime, playlists, abonnements, recherche et file d'attente.",
     "w.steam.fact": "TGK Steam de The.GothamKnight, gratuit : lance les jeux récents, temps de jeu et batterie de la Steam Controller.",
     "w.twitch.fact": "Lecteur, chaînes suivies et chat. Avec Twitch Live, aussi le titre, les clips et les marqueurs.",
     "w.calendar.fact": "Vue du mois et événements de Google, Outlook ou d'un lien .ics.",
     "w.deck.fact": "Touches tactiles pour les apps, raccourcis, médias, OBS, Discord, Home Assistant et macros.",
-    "w.smarthome.fact": "Tes appareils pièce par pièce : lumières, scènes et capteurs.",
+    "w.smarthome.fact": "Tes appareils pièce par pièce : lumières, scènes et capteurs. Demande à Bit de les allumer ou de les éteindre, et une carte apparaît à l'écran quand on sonne.",
     "w.news.fact": "Une liste à partir de journaux, de sujets et de flux RSS.",
     "w.stocks.fact": "Actions, indices, crypto et devises, avec le graphique de chaque symbole.",
     "w.obs.fact": "Aperçu, direct, enregistrement, scènes et audio.",
@@ -1851,6 +1872,7 @@ html[data-mobile] .onphone { display: block; }
     "games.saved": "Replay enregistré",
     "make.alt": "Xenon Maker en train de créer un widget",
     "sup.all": "300 Étincelles par mois, les crédits de Xenon, dans chaque formule.",
+    "sup.bit": "Chaque mois un nouvel objet pour ton Bit, dans chaque formule, et il reste à toi. <a href=\"/fr/bit.html#wardrobe\">Voir la garde-robe</a>",
     "sup.trial": "<a href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=fr' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'>Essayez les sorties des supporters gratuitement pendant 7 jours</a>, une fois par PC, sans carte.",
     "sup.once": "Un seul mois ? <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD une fois</a>, sans rien à résilier.",
     "sup.more": "Ce qu'ils débloquent et comment marchent les Étincelles",
@@ -1869,6 +1891,11 @@ html[data-mobile] .onphone { display: block; }
     "film.link": "Voir la vidéo",
     "film.sound": "Regarder avec le son",
     "film.alt": "La vidéo de Xenon : des widgets sur le bureau, par-dessus les jeux et sur n'importe quel écran, avec Bit",
+    "screens.l.pump": "L'écran de ta pompe AIO",
+    "ft.fans": "Contrôle des ventilateurs",
+    "ft.pump": "Écran de pompe AIO",
+    "screens.l.sensor": "Panneau de capteurs sur un second écran",
+    "screens.l.deck": "Le Deck sur le téléphone",
   };
 
   I18N.it = {
@@ -1892,7 +1919,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.new": "Novità della 5.0: un nuovo look, i widget sullo schermo principale e Bit",
     "cta.download": "Scarica Xenon",
     "cta.download.os": "Scarica per {os}",
-    "hero.alt": "Mac e Linux (beta)",
+    "hero.alt": "Mac e Linux",
 
     "store.alt": "Scarica Xenon dal Microsoft Store",
     "send.btn": "Manda il link al mio PC",
@@ -1922,7 +1949,7 @@ html[data-mobile] .onphone { display: block; }
     "screens.ph.alt": "Xenon su un telefono",
     "beta": "Beta",
     "widgets.h2": "Cosa vuoi sullo schermo?",
-    "widgets.p": "47 widget inclusi, e il catalogo della community.",
+    "widgets.p": "48 widget inclusi, e il catalogo della community.",
 
 
 
@@ -1965,8 +1992,8 @@ html[data-mobile] .onphone { display: block; }
     "dl.onphone.p": "Xenon si installa sul PC da cui gira. Mandati il link, poi abbina questo telefono da Impostazioni, Telefono, Aggiungi dispositivo.",
     "dl.phone.a": "Come funziona l'abbinamento",
     "inst.check": "Ogni release elenca i checksum SHA256, firmati, su <a href=\"https://github.com/marcimastro98/Xenon/releases/latest\">GitHub</a>. <a href=\"/fr/xenon-exe.html\">Come controllare un download</a>",
-    "ft.tag": "Widget gratis per il tuo PC, su ogni schermo. Windows, con macOS e Linux in beta.",
-    "ft.bit": "Bit vive nel widget Vitals e ha opinioni sulla tua postura.",
+    "ft.tag": "Widget gratis per il tuo PC, su ogni schermo. Windows, macOS e Linux.",
+    "ft.bit": "Ogni installazione di Xenon fa nascere il suo Bit, e non ce ne sono due uguali.",
     "ft.app": "App",
     "ft.download": "Scarica",
     "ft.demo": "Demo nel browser",
@@ -2046,7 +2073,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.3.q": "È davvero gratis?",
     "faq.3.a": "Sì. I sostenitori ricevono le uscite di ogni mese e le Scintille, e sbloccano Testi e Pulizia sviluppatore.",
     "faq.4.q": "Quali temperature e GPU legge?",
-    "faq.4.a": "CPU e GPU NVIDIA, AMD e Intel su Windows. macOS e Linux leggono quello che il sistema mette a disposizione (Beta).",
+    "faq.4.a": "CPU e GPU NVIDIA, AMD e Intel su Windows. macOS e Linux leggono quello che il sistema mette a disposizione.",
     "faq.5.q": "Funziona con il CORSAIR Xeneon Edge?",
     "faq.5.a": "Sì, è nato su uno Xeneon Edge, in orizzontale o in verticale. Va bene anche qualsiasi monitor, tablet o telefono.",
     "games.l.fps": "Overlay FPS con 1% low",
@@ -2063,14 +2090,14 @@ html[data-mobile] .onphone { display: block; }
     "w.discord.fact": "Canale vocale, chi parla, muto, soundboard, messaggi diretti e menzioni.",
     "w.spotify.fact": "Brano, coda, playlist e dispositivi Connect. Per comandare serve Premium.",
     "w.weather.fact": "Previsioni orarie e giornaliere e qualità dell'aria, senza account.",
-    "w.system.fact": "Carico e temperature, memoria, dischi, rete, ping e frame rate.",
+    "w.system.fact": "Carico e temperature, memoria, dischi, rete, ping e frame rate. Xenon può anche guidare le ventole.",
     "w.football.fact": "Partite, risultati e classifiche, senza chiavi da configurare.",
     "w.youtube.fact": "Mi piace, playlist, iscrizioni, ricerca e coda.",
     "w.steam.fact": "TGK Steam di The.GothamKnight, gratis: lancia i giochi recenti, tempo di gioco e batteria dello Steam Controller.",
     "w.twitch.fact": "Player, canali seguiti e chat. Con Twitch Live anche titolo, clip e marker.",
     "w.calendar.fact": "Vista mensile ed eventi da Google, Outlook o un link .ics.",
     "w.deck.fact": "Tasti touch per app, scorciatoie, media, OBS, Discord, Home Assistant e macro.",
-    "w.smarthome.fact": "I tuoi dispositivi per stanza: luci, scene e sensori.",
+    "w.smarthome.fact": "I tuoi dispositivi per stanza: luci, scene e sensori. Chiedi a Bit di accenderli o spegnerli, e quando suona il campanello compare una carta sullo schermo.",
     "w.news.fact": "Un elenco da testate, argomenti e feed RSS.",
     "w.stocks.fact": "Azioni, indici, cripto e valute, con il grafico di ogni simbolo.",
     "w.obs.fact": "Anteprima, diretta, registrazione, scene e audio.",
@@ -2086,6 +2113,7 @@ html[data-mobile] .onphone { display: block; }
     "games.saved": "Replay salvato",
     "make.alt": "Xenon Maker mentre costruisce un widget",
     "sup.all": "300 Scintille al mese, i crediti di Xenon, in ogni piano.",
+    "sup.bit": "Ogni mese un oggetto nuovo per il tuo Bit, in ogni piano, e resta tuo. <a href=\"/it/bit.html#wardrobe\">Guarda il guardaroba</a>",
     "sup.trial": "<a href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=it' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'>Prova le uscite dei sostenitori gratis per 7 giorni</a>, una volta per PC, senza carta.",
     "sup.once": "Solo un mese? <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD una volta</a>, senza niente da disdire.",
     "sup.more": "Cosa sbloccano e come funzionano le Scintille",
@@ -2104,6 +2132,11 @@ html[data-mobile] .onphone { display: block; }
     "film.link": "Guarda il video",
     "film.sound": "Guarda con l'audio",
     "film.alt": "Il video di Xenon: widget sul desktop, sopra i giochi e su ogni schermo, con Bit",
+    "screens.l.pump": "Lo schermo della pompa AIO",
+    "ft.fans": "Controllo ventole",
+    "ft.pump": "Schermo della pompa AIO",
+    "screens.l.sensor": "Pannello sensori per un secondo schermo",
+    "screens.l.deck": "Il Deck sul telefono",
   };
 
   I18N.es = {
@@ -2127,7 +2160,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.new": "Novedades de la 5.0: un nuevo aspecto, widgets en tu pantalla principal y Bit",
     "cta.download": "Descargar Xenon",
     "cta.download.os": "Descargar para {os}",
-    "hero.alt": "Mac y Linux (beta)",
+    "hero.alt": "Mac y Linux",
 
     "store.alt": "Obtén Xenon en Microsoft Store",
     "send.btn": "Enviar el enlace a mi PC",
@@ -2157,7 +2190,7 @@ html[data-mobile] .onphone { display: block; }
     "screens.ph.alt": "Xenon en un móvil",
     "beta": "Beta",
     "widgets.h2": "¿Qué quieres en tu pantalla?",
-    "widgets.p": "47 widgets incluidos, y el catálogo de la comunidad.",
+    "widgets.p": "48 widgets incluidos, y el catálogo de la comunidad.",
 
 
 
@@ -2200,8 +2233,8 @@ html[data-mobile] .onphone { display: block; }
     "dl.onphone.p": "Xenon se instala en el PC en el que funciona. Envíate el enlace y luego empareja este teléfono desde Ajustes, Teléfono, Añadir dispositivo.",
     "dl.phone.a": "Cómo funciona el emparejamiento",
     "inst.check": "Cada versión incluye sus sumas de comprobación SHA256, firmadas, en <a href=\"https://github.com/marcimastro98/Xenon/releases/latest\">GitHub</a>. <a href=\"/fr/xenon-exe.html\">Cómo comprobar una descarga</a>",
-    "ft.tag": "Widgets gratis para tu PC, en cualquier pantalla. Windows, con macOS y Linux en beta.",
-    "ft.bit": "Bit vive en el widget Vitals y tiene opiniones sobre tu postura.",
+    "ft.tag": "Widgets gratis para tu PC, en cualquier pantalla. Windows, macOS y Linux.",
+    "ft.bit": "Cada instalación de Xenon hace nacer su propio Bit, y no hay dos iguales.",
     "ft.app": "App",
     "ft.download": "Descargar",
     "ft.demo": "Demo en el navegador",
@@ -2281,7 +2314,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.3.q": "¿De verdad es gratis?",
     "faq.3.a": "Sí. Quienes apoyan reciben las novedades de cada mes y Chispas, y desbloquean Letras y Limpieza para desarrolladores.",
     "faq.4.q": "¿Qué temperaturas y GPU lee?",
-    "faq.4.a": "CPU y GPU de NVIDIA, AMD e Intel en Windows. macOS y Linux leen lo que el sistema ofrece (Beta).",
+    "faq.4.a": "CPU y GPU de NVIDIA, AMD e Intel en Windows. macOS y Linux leen lo que el sistema ofrece.",
     "faq.5.q": "¿Funciona con el CORSAIR Xeneon Edge?",
     "faq.5.a": "Sí, se creó sobre uno, en horizontal o en vertical. También sirve cualquier monitor, tableta o móvil.",
     "games.l.fps": "Overlay de FPS con 1% low",
@@ -2298,14 +2331,14 @@ html[data-mobile] .onphone { display: block; }
     "w.discord.fact": "Canal de voz, quién habla, silencio, soundboard, mensajes directos y menciones.",
     "w.spotify.fact": "Canción, cola, listas y dispositivos Connect. Para controlar la reproducción hace falta Premium.",
     "w.weather.fact": "Previsión por horas y por días y calidad del aire, sin cuenta.",
-    "w.system.fact": "Carga y temperaturas, memoria, discos, red, ping y frame rate.",
+    "w.system.fact": "Carga y temperaturas, memoria, discos, red, ping y frame rate. Xenon también puede controlar tus ventiladores.",
     "w.football.fact": "Partidos, resultados y clasificaciones, sin claves que configurar.",
     "w.youtube.fact": "Me gusta, listas, suscripciones, búsqueda y cola.",
     "w.steam.fact": "TGK Steam de The.GothamKnight, gratis: abre los juegos recientes, tiempo de juego y batería del Steam Controller.",
     "w.twitch.fact": "Reproductor, canales seguidos y chat. Con Twitch Live, también título, clips y marcadores.",
     "w.calendar.fact": "Vista mensual y eventos de Google, Outlook o un enlace .ics.",
     "w.deck.fact": "Teclas táctiles para apps, atajos, multimedia, OBS, Discord, Home Assistant y macros.",
-    "w.smarthome.fact": "Tus dispositivos por habitación: luces, escenas y sensores.",
+    "w.smarthome.fact": "Tus dispositivos por habitación: luces, escenas y sensores. Pide a Bit que los encienda o los apague, y cuando suena el timbre aparece una tarjeta en pantalla.",
     "w.news.fact": "Una lista de medios, temas y feeds RSS.",
     "w.stocks.fact": "Acciones, índices, cripto y divisas, con el gráfico de cada símbolo.",
     "w.obs.fact": "Vista previa, directo, grabación, escenas y audio.",
@@ -2321,6 +2354,7 @@ html[data-mobile] .onphone { display: block; }
     "games.saved": "Repetición guardada",
     "make.alt": "Xenon Maker creando un widget",
     "sup.all": "300 Chispas al mes, los créditos de Xenon, en todos los planes.",
+    "sup.bit": "Cada mes un objeto nuevo para tu Bit, en todos los planes, y es tuyo para siempre. <a href=\"/es/bit.html#wardrobe\">Ver el armario</a>",
     "sup.trial": "<a href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=es' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'>Prueba las novedades para quienes apoyan gratis durante 7 días</a>, una vez por PC, sin tarjeta.",
     "sup.once": "¿Solo un mes? <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD una vez</a>, sin nada que cancelar.",
     "sup.more": "Qué desbloquean y cómo funcionan las Chispas",
@@ -2339,6 +2373,11 @@ html[data-mobile] .onphone { display: block; }
     "film.link": "Mira el vídeo",
     "film.sound": "Verlo con sonido",
     "film.alt": "El vídeo de Xenon: widgets en el escritorio, sobre los juegos y en cualquier pantalla, con Bit",
+    "screens.l.pump": "La pantalla de tu bomba AIO",
+    "ft.fans": "Control de ventiladores",
+    "ft.pump": "Pantalla de la bomba AIO",
+    "screens.l.sensor": "Panel de sensores en otra pantalla",
+    "screens.l.deck": "El Deck en el móvil",
   };
 
   I18N.ja = {
@@ -2362,7 +2401,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.new": "5.0 の新機能：新しい見た目、メイン画面のウィジェット、Bit",
     "cta.download": "Xenonをダウンロード",
     "cta.download.os": "{os}版をダウンロード",
-    "hero.alt": "MacとLinux（ベータ版）",
+    "hero.alt": "MacとLinux",
 
     "store.alt": "Microsoft Store で Xenon を入手",
     "send.btn": "自分のPCにリンクを送る",
@@ -2392,7 +2431,7 @@ html[data-mobile] .onphone { display: block; }
     "screens.ph.alt": "スマホに表示した Xenon",
     "beta": "ベータ",
     "widgets.h2": "画面に何を置きますか?",
-    "widgets.p": "47 個のウィジェットを内蔵。さらにコミュニティのカタログも。",
+    "widgets.p": "48 個のウィジェットを内蔵。さらにコミュニティのカタログも。",
 
 
 
@@ -2435,8 +2474,8 @@ html[data-mobile] .onphone { display: block; }
     "dl.onphone.p": "Xenonは、実行するPCにインストールします。リンクを自分に送り、そのあと「設定」>「スマートフォン」>「デバイスを追加」からこのスマートフォンをペアリングしてください。",
     "dl.phone.a": "ペアリングの仕組み",
     "inst.check": "各リリースには、署名付きのSHA256チェックサムが<a href=\"https://github.com/marcimastro98/Xenon/releases/latest\">GitHub</a>に掲載されています。<a href=\"/fr/xenon-exe.html\">ダウンロードの確認方法</a>",
-    "ft.tag": "どの画面でも使える無料のPCウィジェット。Windowsに対応し、macOSとLinuxはベータ版です。",
-    "ft.bit": "BitはVitalsウィジェットに住んでいて、あなたの姿勢にひとこと言います。",
+    "ft.tag": "どの画面でも使える無料のPCウィジェット。Windows、macOS、Linuxに対応。",
+    "ft.bit": "Xenon をインストールすると、自分だけの Bit が生まれます。同じ見た目の Bit は二つとありません。",
     "ft.app": "アプリ",
     "ft.download": "ダウンロード",
     "ft.demo": "ブラウザデモ",
@@ -2516,7 +2555,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.3.q": "本当に無料?",
     "faq.3.a": "はい。サポーターは毎月の配布と Sparks を受け取り、歌詞と開発者クリーンアップが使えるようになります。",
     "faq.4.q": "どの温度と GPU を読み取れますか?",
-    "faq.4.a": "Windows では NVIDIA、AMD、Intel の CPU と GPU。macOS と Linux はシステムが公開している値を読み取ります(ベータ)。",
+    "faq.4.a": "Windows では NVIDIA、AMD、Intel の CPU と GPU。macOS と Linux はシステムが公開している値を読み取ります。",
     "faq.5.q": "CORSAIR Xeneon Edge で使えますか?",
     "faq.5.a": "はい。横置きでも縦置きでも、Xeneon Edge の上で作られました。ほかのモニター、タブレット、スマホでも使えます。",
     "games.l.fps": "1% low も出る FPS オーバーレイ",
@@ -2533,14 +2572,14 @@ html[data-mobile] .onphone { display: block; }
     "w.discord.fact": "ボイスチャンネル、話している人、ミュート、サウンドボード、ダイレクトメッセージ、メンション。",
     "w.spotify.fact": "曲、キュー、プレイリスト、Connect デバイス。再生の操作には Premium が必要です。",
     "w.weather.fact": "時間ごと・日ごとの予報と大気質。アカウントは不要です。",
-    "w.system.fact": "負荷と温度、メモリ、ディスク、ネットワーク、ping、フレームレート。",
+    "w.system.fact": "負荷と温度、メモリ、ディスク、ネットワーク、ping、フレームレート。ファンの制御も Xenon に任せられます。",
     "w.football.fact": "試合、スコア、順位表。キーの設定は不要です。",
     "w.youtube.fact": "高評価、プレイリスト、登録チャンネル、検索、キュー。",
     "w.steam.fact": "The.GothamKnight 作の TGK Steam、無料。最近のゲームの起動、プレイ時間、Steam Controller のバッテリー。",
     "w.twitch.fact": "プレーヤー、フォロー中のチャンネル、チャット。Twitch Live ならタイトル、クリップ、マーカーも。",
     "w.calendar.fact": "月表示と、Google、Outlook、.ics リンクの予定。",
     "w.deck.fact": "アプリ、ショートカット、メディア、OBS、Discord、Home Assistant、マクロのタッチキー。",
-    "w.smarthome.fact": "部屋ごとのデバイス: 照明、シーン、センサー。",
+    "w.smarthome.fact": "部屋ごとのデバイス: 照明、シーン、センサー。Bit に頼めばオン・オフでき、玄関のチャイムが鳴ると画面にカードが出ます。",
     "w.news.fact": "メディア、トピック、RSS フィードをひとつのリストに。",
     "w.stocks.fact": "株式、指数、暗号資産、通貨。銘柄ごとのチャート付き。",
     "w.obs.fact": "プレビュー、配信、録画、シーン、音声。",
@@ -2556,6 +2595,7 @@ html[data-mobile] .onphone { display: block; }
     "games.saved": "リプレイを保存しました",
     "make.alt": "ウィジェットを作っている Xenon Maker",
     "sup.all": "どのプランでも毎月 300 スパーク。Xenon のクレジットです。",
+    "sup.bit": "どのプランでも、毎月 Bit の新しいアイテムが 1 つ。ずっとあなたのものです。<a href=\"/ja/bit.html#wardrobe\">ワードローブを見る</a>",
     "sup.trial": "<a href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=ja' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'>サポーターの配布を 7 日間無料で試す</a>。PC ごとに 1 回、カードは不要です。",
     "sup.once": "1 か月だけなら <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD を 1 回</a>。解約の手続きはありません。",
     "sup.more": "解除される機能とスパークのしくみ",
@@ -2574,6 +2614,11 @@ html[data-mobile] .onphone { display: block; }
     "film.link": "動画を見る",
     "film.sound": "音ありで見る",
     "film.alt": "Xenon の動画：デスクトップ、ゲームの上、あらゆる画面のウィジェットと Bit",
+    "screens.l.pump": "AIO ポンプの画面",
+    "ft.fans": "ファン制御",
+    "ft.pump": "AIO ポンプの画面",
+    "screens.l.sensor": "サブモニター用のセンサーパネル",
+    "screens.l.deck": "スマホで使う Deck",
   };
 
   I18N.ko = {
@@ -2597,7 +2642,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.new": "5.0의 새 기능: 새 모습, 메인 화면 위젯, Bit",
     "cta.download": "Xenon 다운로드",
     "cta.download.os": "{os}용 다운로드",
-    "hero.alt": "Mac과 Linux(베타)",
+    "hero.alt": "Mac과 Linux",
 
     "store.alt": "Microsoft Store에서 Xenon 받기",
     "send.btn": "내 PC로 링크 보내기",
@@ -2627,7 +2672,7 @@ html[data-mobile] .onphone { display: block; }
     "screens.ph.alt": "휴대폰의 Xenon",
     "beta": "베타",
     "widgets.h2": "화면에 무엇을 띄울까요?",
-    "widgets.p": "기본 위젯 47개와 커뮤니티 카탈로그.",
+    "widgets.p": "기본 위젯 48개와 커뮤니티 카탈로그.",
 
 
 
@@ -2670,8 +2715,8 @@ html[data-mobile] .onphone { display: block; }
     "dl.onphone.p": "Xenon은 실행할 PC에 설치합니다. 링크를 자신에게 보낸 다음, 설정 → 휴대폰 → 기기 추가에서 이 휴대폰을 페어링하세요.",
     "dl.phone.a": "페어링 방법",
     "inst.check": "모든 릴리스에는 서명된 SHA256 체크섬 목록이 <a href=\"https://github.com/marcimastro98/Xenon/releases/latest\">GitHub</a>에 함께 올라갑니다. <a href=\"/fr/xenon-exe.html\">다운로드 파일 확인 방법</a>",
-    "ft.tag": "어떤 화면에서든 쓰는 무료 PC 위젯. Windows용이며 macOS와 Linux는 베타입니다.",
-    "ft.bit": "Bit는 Vitals 위젯에 살면서 자세에 대해 한마디씩 합니다.",
+    "ft.tag": "어떤 화면에서든 쓰는 무료 PC 위젯. Windows, macOS, Linux 지원.",
+    "ft.bit": "Xenon을 설치하면 자기만의 Bit가 태어나고, 똑같은 Bit는 하나도 없어요.",
     "ft.app": "앱",
     "ft.download": "다운로드",
     "ft.demo": "브라우저 데모",
@@ -2751,7 +2796,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.3.q": "정말 무료인가요?",
     "faq.3.a": "네. 후원자는 매달 나오는 팩과 Sparks를 받고, 가사와 개발자 정리 기능이 열립니다.",
     "faq.4.q": "어떤 온도와 GPU를 읽나요?",
-    "faq.4.a": "Windows에서는 NVIDIA, AMD, Intel의 CPU와 GPU. macOS와 Linux는 시스템이 제공하는 값을 읽습니다(베타).",
+    "faq.4.a": "Windows에서는 NVIDIA, AMD, Intel의 CPU와 GPU. macOS와 Linux는 시스템이 제공하는 값을 읽습니다.",
     "faq.5.q": "CORSAIR Xeneon Edge에서 작동하나요?",
     "faq.5.a": "네. 가로든 세로든 Xeneon Edge에서 만들어졌습니다. 다른 모니터, 태블릿, 휴대폰에서도 작동합니다.",
     "games.l.fps": "1% low까지 보는 FPS 오버레이",
@@ -2768,14 +2813,14 @@ html[data-mobile] .onphone { display: block; }
     "w.discord.fact": "음성 채널, 말하는 사람, 마이크 끄기, 사운드보드, DM, 멘션.",
     "w.spotify.fact": "곡, 대기열, 재생목록, Connect 기기. 재생을 제어하려면 Premium이 필요합니다.",
     "w.weather.fact": "시간별, 일별 예보와 대기질. 계정이 필요 없습니다.",
-    "w.system.fact": "부하와 온도, 메모리, 디스크, 네트워크, 핑, 프레임 속도.",
+    "w.system.fact": "부하와 온도, 메모리, 디스크, 네트워크, 핑, 프레임 속도. 팬 제어도 Xenon에 맡길 수 있습니다.",
     "w.football.fact": "경기, 결과, 순위표. 설정할 키가 없습니다.",
     "w.youtube.fact": "좋아요, 재생목록, 구독, 검색, 대기열.",
     "w.steam.fact": "The.GothamKnight의 TGK Steam, 무료. 최근 게임 실행, 플레이 시간, Steam Controller 배터리.",
     "w.twitch.fact": "플레이어, 팔로우한 채널, 채팅. Twitch Live에서는 제목, 클립, 마커까지.",
     "w.calendar.fact": "월간 보기와 Google, Outlook, .ics 링크의 일정.",
     "w.deck.fact": "앱, 단축키, 미디어, OBS, Discord, Home Assistant, 매크로용 터치 키.",
-    "w.smarthome.fact": "방별 기기: 조명, 장면, 센서.",
+    "w.smarthome.fact": "방별 기기: 조명, 장면, 센서. Bit에게 켜고 끄기를 부탁할 수 있고, 초인종이 울리면 화면에 카드가 뜹니다.",
     "w.news.fact": "언론사, 주제, RSS 피드를 하나의 목록으로.",
     "w.stocks.fact": "주식, 지수, 암호화폐, 통화. 종목마다 차트가 있습니다.",
     "w.obs.fact": "미리보기, 방송, 녹화, 장면, 오디오.",
@@ -2791,6 +2836,7 @@ html[data-mobile] .onphone { display: block; }
     "games.saved": "리플레이 저장됨",
     "make.alt": "위젯을 만드는 Xenon Maker",
     "sup.all": "모든 요금제에 매달 300 스파크. Xenon 크레딧입니다.",
+    "sup.bit": "모든 요금제에 매달 Bit의 새 아이템 하나, 계속 내 것이에요. <a href=\"/ko/bit.html#wardrobe\">옷장 보기</a>",
     "sup.trial": "<a href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=ko' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'>후원자 팩을 7일 동안 무료로 써 보세요</a>. PC당 한 번, 카드는 필요 없습니다.",
     "sup.once": "한 달만 원하시나요? <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD 1회</a>, 해지할 것이 없습니다.",
     "sup.more": "잠금 해제되는 기능과 스파크 사용법",
@@ -2809,6 +2855,11 @@ html[data-mobile] .onphone { display: block; }
     "film.link": "영상 보기",
     "film.sound": "소리와 함께 보기",
     "film.alt": "Xenon 영상: 데스크톱, 게임 위, 모든 화면의 위젯과 Bit",
+    "screens.l.pump": "AIO 펌프 화면",
+    "ft.fans": "팬 제어",
+    "ft.pump": "AIO 펌프 화면",
+    "screens.l.sensor": "보조 화면용 센서 패널",
+    "screens.l.deck": "휴대폰에서 쓰는 Deck",
   };
 
   I18N.zh = {
@@ -2832,7 +2883,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.new": "5.0 新功能：全新外观、主屏幕上的小组件和 Bit",
     "cta.download": "下载 Xenon",
     "cta.download.os": "下载 {os} 版",
-    "hero.alt": "Mac 和 Linux（Beta）",
+    "hero.alt": "Mac 和 Linux",
 
     "store.alt": "从 Microsoft Store 获取 Xenon",
     "send.btn": "把链接发到我的电脑",
@@ -2862,7 +2913,7 @@ html[data-mobile] .onphone { display: block; }
     "screens.ph.alt": "手机上的 Xenon",
     "beta": "Beta",
     "widgets.h2": "你想在屏幕上看到什么?",
-    "widgets.p": "内置 47 个小组件，另有社区目录。",
+    "widgets.p": "内置 48 个小组件，另有社区目录。",
 
 
 
@@ -2905,8 +2956,8 @@ html[data-mobile] .onphone { display: block; }
     "dl.onphone.p": "Xenon 安装在运行它的电脑上。先把链接发给自己，然后在“设置”>“手机”>“添加设备”中配对这部手机。",
     "dl.phone.a": "配对方式",
     "inst.check": "每个版本都在 <a href=\"https://github.com/marcimastro98/Xenon/releases/latest\">GitHub</a> 上列出已签名的 SHA256 校验和。<a href=\"/fr/xenon-exe.html\">如何校验下载的文件</a>",
-    "ft.tag": "任何屏幕都能用的免费电脑小组件。支持 Windows，macOS 和 Linux 为 Beta 版。",
-    "ft.bit": "Bit 住在 Vitals 小组件里，对你的坐姿很有意见。",
+    "ft.tag": "任何屏幕都能用的免费电脑小组件。支持 Windows、macOS 和 Linux。",
+    "ft.bit": "每次安装 Xenon 都会孵化一个属于自己的 Bit，没有两个长得一样。",
     "ft.app": "应用",
     "ft.download": "下载",
     "ft.demo": "浏览器演示",
@@ -2986,7 +3037,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.3.q": "真的免费吗？",
     "faq.3.a": "是的。支持者每月获得新内容和 Sparks，并解锁歌词和开发者清理。",
     "faq.4.q": "能读取哪些温度和 GPU？",
-    "faq.4.a": "Windows 上支持 NVIDIA、AMD 和 Intel 的 CPU 与 GPU。macOS 和 Linux 读取系统提供的数据（测试版）。",
+    "faq.4.a": "Windows 上支持 NVIDIA、AMD 和 Intel 的 CPU 与 GPU。macOS 和 Linux 读取系统提供的数据。",
     "faq.5.q": "支持 CORSAIR Xeneon Edge 吗？",
     "faq.5.a": "支持，它就是在 Xeneon Edge 上做出来的，横放竖放都行。任何显示器、平板或手机也都能用。",
     "games.l.fps": "显示 1% low 的 FPS 叠加层",
@@ -3003,14 +3054,14 @@ html[data-mobile] .onphone { display: block; }
     "w.discord.fact": "语音频道、谁在说话、静音、音效板、私信和提及。",
     "w.spotify.fact": "歌曲、队列、播放列表和 Connect 设备。控制播放需要 Premium。",
     "w.weather.fact": "逐小时和逐日预报以及空气质量，无需账号。",
-    "w.system.fact": "负载和温度、内存、磁盘、网络、延迟和帧率。",
+    "w.system.fact": "负载和温度、内存、磁盘、网络、延迟和帧率。Xenon 还能控制你的风扇。",
     "w.football.fact": "比赛、比分和积分榜，无需配置密钥。",
     "w.youtube.fact": "点赞、播放列表、订阅、搜索和队列。",
     "w.steam.fact": "The.GothamKnight 制作的 TGK Steam，免费：启动最近玩的游戏，查看游戏时长和 Steam Controller 电量。",
     "w.twitch.fact": "播放器、关注的频道和聊天。使用 Twitch Live 时还有标题、剪辑和标记。",
     "w.calendar.fact": "月视图，以及来自 Google、Outlook 或 .ics 链接的日程。",
     "w.deck.fact": "用于应用、快捷键、媒体、OBS、Discord、Home Assistant 和宏的触控按键。",
-    "w.smarthome.fact": "按房间查看设备：灯光、场景和传感器。",
+    "w.smarthome.fact": "按房间查看设备：灯光、场景和传感器。可以让 Bit 帮你开关，门铃响时屏幕上会出现一张卡片。",
     "w.news.fact": "把媒体、话题和 RSS 源汇成一个列表。",
     "w.stocks.fact": "股票、指数、加密货币和外汇，每个代码都有图表。",
     "w.obs.fact": "预览、直播、录制、场景和音频。",
@@ -3026,6 +3077,7 @@ html[data-mobile] .onphone { display: block; }
     "games.saved": "回放已保存",
     "make.alt": "Xenon Maker 正在制作小组件",
     "sup.all": "每个方案每月 300 火花，即 Xenon 的点数。",
+    "sup.bit": "每个方案每月为你的 Bit 带来一件新物品，永久归你所有。<a href=\"/zh/bit.html#wardrobe\">查看衣橱</a>",
     "sup.trial": "<a href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=zh' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'>免费试用支持者内容 7 天</a>，每台电脑一次，无需银行卡。",
     "sup.once": "只要一个月？<a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>一次性 5 USD</a>，无需取消。",
     "sup.more": "解锁内容和火花的用法",
@@ -3044,6 +3096,11 @@ html[data-mobile] .onphone { display: block; }
     "film.link": "观看视频",
     "film.sound": "带声音观看",
     "film.alt": "Xenon 视频：桌面上、游戏上方和任意屏幕上的小组件，还有 Bit",
+    "screens.l.pump": "AIO 水泵屏幕",
+    "ft.fans": "风扇控制",
+    "ft.pump": "AIO 水泵屏幕",
+    "screens.l.sensor": "副屏传感器面板",
+    "screens.l.deck": "在手机上用 Deck",
   };
 
   // Language engine. Every language has a URL of its own, generated by

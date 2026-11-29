@@ -3,13 +3,19 @@
 // The picture of the first question: the person's real screens as they stand on the desk,
 // each with what it will show. The screens are laid out live, because they have to fit any
 // monitor, a 32:9 Edge and a screen turned on its side included; what they show are real
-// pictures of Xenon (tools/first-run-shots), one per shape. The words are in js/usage-ask/usage-ask.js
+// pictures of Xenon (tools/first-run-shots), one per shape, and one per starter layout once
+// that is being chosen (js/usage-ask/preset-step.js). The words are in js/usage-ask/usage-ask.js
 // and the rules in js/first-run/usage-ask-plan.js. A monitor's name comes from the monitor itself, so
 // it only ever goes in as text.
 (function () {
   const PICTURES = 'assets/first-run/';
   const STARTERS = Object.freeze(['weather', 'media', 'system']);   // as in js/first-run/usage-ask-plan.js
   const EDGE_RATIO = 2.4;
+  // The starter layouts with a picture of their own, and at which shapes (tools/first-run-shots).
+  // Essentials is the default layout, so the dashboard's own pictures are its.
+  const PRESETS = Object.freeze(['gaming', 'work', 'streaming', 'monitoring']);
+  const PRESET_SHAPES = Object.freeze(['wide', 'edge', 'tall']);
+  const WIDGET_PICTURES = Object.freeze(['weather', 'media', 'system', 'tasks', 'calendar']);
 
   function el(tag, className, ...kids) {
     const n = document.createElement(tag);
@@ -35,24 +41,41 @@
   }
 
   // The first widgets, top right of the desktop, as the plan places them.
-  function widgets() {
-    const layer = el('span', 'ua-layer ua-widgets');
-    STARTERS.forEach((name, i) => {
+  function widgetPics(names) {
+    return names.filter((name) => WIDGET_PICTURES.includes(name)).map((name, i) => {
       const w = pic(`widget-${name}`, 'ua-w');
       w.style.setProperty('--i', String(i));
-      layer.append(w);
+      return w;
     });
+  }
+
+  function widgets() {
+    const layer = el('span', 'ua-layer ua-widgets', ...widgetPics(STARTERS));
+    layer.dataset.names = STARTERS.join();
     return layer;
   }
 
+  // The dashboard as a starter layout arranges it, at this shape of screen.
+  function dashName(preset, shape) {
+    return PRESETS.includes(preset) && PRESET_SHAPES.includes(shape) ? `preset-${preset}-${shape}` : `dash-${shape}`;
+  }
+
   // The desktop with a window on it only suits a wide screen: cropped, the window reads as a mistake.
+  // A Mac gets its own (menu bar, Dock): a taskbar there says the picture is of another computer.
+  // XenonPlatform can arrive after the first drawing, so paint() looks again.
+  function deskName(shape) {
+    if (shape !== 'wide') return 'desk-plain';
+    return window.XenonPlatform === 'darwin' ? 'desk-mac' : 'desk';
+  }
+
   function face(shape) {
     const n = el('span', 'ua-face',
-      el('span', 'ua-layer ua-desk', pic(shape === 'wide' ? 'desk' : 'desk-plain')),
+      el('span', 'ua-layer ua-desk', pic(deskName(shape))),
       widgets(),
-      el('span', 'ua-layer ua-windowed', el('span', 'ua-window', el('span', 'ua-window-bar'), pic(`dash-${shape}`))),
-      el('span', 'ua-layer ua-full', pic(`dash-${shape}`)));
+      el('span', 'ua-layer ua-windowed', el('span', 'ua-window', el('span', 'ua-window-bar'), pic(`dash-${shape}`, 'ua-dash'))),
+      el('span', 'ua-layer ua-full', pic(`dash-${shape}`, 'ua-dash')));
     n.setAttribute('aria-hidden', 'true');
+    n.dataset.shape = shape;
     return n;
   }
 
@@ -87,19 +110,41 @@
       map.replaceChildren(...screens);
     }
 
-    // Classes and attributes only: the nodes stay, so the change fades.
-    function paint({ shows, dash, phoneOn, movable }) {
+    // Classes and attributes only: the nodes stay, so the change fades. `chosen`: the screen
+    // that holds what a tap places now (the dashboard, or the widgets).
+    // `desk`: the widgets the answer brings, when they differ from the three.
+    function paint({ shows, chosen, phoneOn, movable, desk = STARTERS }) {
+      const names = desk.join();
       screens.forEach((b, i) => {
-        const here = !!b.dataset.id && b.dataset.id === dash && shows[i] === 'dash';
+        const wall = b.querySelector('.ua-desk img');
+        const want = `${PICTURES}${deskName(b.querySelector('.ua-face').dataset.shape)}.webp`;
+        if (wall && !wall.src.endsWith(want)) wall.src = want;
+        const layer = b.querySelector('.ua-widgets');
+        if (layer && layer.dataset.names !== names) { layer.replaceChildren(...widgetPics(desk)); layer.dataset.names = names; }
+        const here = !!b.dataset.id && b.dataset.id === chosen && (shows[i] === 'dash' || shows[i] === 'widgets');
         b.dataset.show = shows[i] || 'plain';
         b.disabled = !movable || !b.dataset.id;
-        b.classList.toggle('is-dash', here);
+        b.classList.toggle('is-chosen', here);
         b.setAttribute('aria-pressed', here ? 'true' : 'false');
+        if (b.dataset.id) b.setAttribute('aria-label', ctx.tapLabel(b.querySelector('.ua-chin').textContent));
       });
       phone.classList.toggle('is-on', phoneOn === true);
     }
 
-    return { node, draw, paint };
+    // A starter layout is being looked at: each screen shows its dashboard and its widgets.
+    // The picture in place stays until the new one is decoded, so nothing blinks.
+    function preset(id, desk) {
+      screens.forEach((b) => {
+        const face = b.querySelector('.ua-face');
+        const src = `${PICTURES}${dashName(id, face.dataset.shape)}.webp`;
+        face.querySelectorAll('.ua-dash').forEach((img) => { if (!img.src.endsWith(src)) img.src = src; });
+        const layer = face.querySelector('.ua-widgets');
+        layer.replaceChildren(...widgetPics(desk));
+        layer.dataset.names = desk.join();
+      });
+    }
+
+    return { node, draw, paint, preset };
   }
 
   window.UsageAskPicture = { create };

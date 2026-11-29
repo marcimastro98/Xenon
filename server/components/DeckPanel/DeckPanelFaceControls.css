@@ -275,3 +275,10 @@
 .deck-mix-apps .app-mix-vol { font-size: 12px; min-width: 36px; }
 .deck-mix-apps .app-mix-mute { width: 36px; height: 36px; }
 .deck-mix-apps .app-mix-mute svg { width: 16px; height: 16px; }
+/* On a phone the name, the number and mute share the first line and the slider takes the whole
+   second: beside them it was about 50px long at 390px, too short to set a volume with a thumb.
+   .mix-fader is display: contents (AudioSection.css), so the slider itself takes the place. */
+@media (max-width: 480px) {
+  .deck-mix-apps .app-mix-row { grid-template-columns: 30px minmax(0, 1fr) auto 36px; row-gap: 8px; }
+  .deck-mix-apps .app-mix-row > .mix-fader > .app-mix-slider { grid-column: 1 / -1; grid-row: 2; }
+}

@@ -132,7 +132,7 @@ export const PC_RULES = [
 
   { rule: 'the usage history: a save that carries other days changes nothing', kind: 'guard', send: (mirror) => ({ ...mirror, firstRunDay: '2020-02-02', lastUsageDay: '2020-02-03', usageDays: 1 }), verdict: unchanged('firstRunDay', 'lastUsageDay', 'usageDays') },
   { rule: 'the usage history: a save that leaves it out changes nothing', kind: 'guard', send: (mirror) => without(mirror, 'firstRunDay', 'lastUsageDay', 'usageDays'), verdict: unchanged('firstRunDay', 'lastUsageDay', 'usageDays') },
-  { rule: 'an ask the user dismissed stays dismissed', kind: 'guard', send: (mirror) => ({ ...mirror, supportAskSeen: false, shareNudgeSeen: false, supportAskSeenDay: '' }), verdict: unchanged('supportAskSeen', 'shareNudgeSeen', 'supportAskSeenDay') },
+  { rule: 'an ask the user dismissed stays dismissed', kind: 'guard', send: (mirror) => ({ ...mirror, supportAskSeen: false, shareNudgeSeen: false, deskOfferSeen: false, supportAskSeenDay: '' }), verdict: unchanged('supportAskSeen', 'shareNudgeSeen', 'deskOfferSeen', 'supportAskSeenDay') },
   { rule: 'which update notices were seen is not a page\'s to write', kind: 'guard', send: (mirror) => ({ ...mirror, releaseNotesSeen: '9.9.9', updateFailSeen: '9.9.8' }), verdict: unchanged('releaseNotesSeen', 'updateFailSeen') },
   { rule: "the What's New a user closed is not emptied by a page that has not heard", kind: 'guard', send: (mirror) => ({ ...mirror, whatsNewSeen: '' }), verdict: unchanged('whatsNewSeen') },
   { rule: "a page that closes a newer What's New saves it", kind: 'saved', send: (mirror) => ({ ...mirror, whatsNewSeen: '9.9.7' }), verdict: took('whatsNewSeen') },

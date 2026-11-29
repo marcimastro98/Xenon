@@ -80,7 +80,7 @@ test('a Beta tag is an outline label everywhere, never a filled pill', () => {
     assert.ok(!html.includes('--beta-fg') && !html.includes('--beta-bg'), `${page} still fills its Beta tag`);
   }
   const settings = read('server/components/SettingsModal/SettingsModal.css');
-  const at = settings.indexOf('.settings-platform-beta-chip {');
+  const at = settings.indexOf('.native-promo-beta {');
   assert.ok(at >= 0, 'the Settings Beta rule is missing');
   const rule = settings.slice(at, settings.indexOf('}', at));
   assert.match(rule, /border-radius:\s*4px/);
@@ -162,7 +162,7 @@ test('the app speaks the brand typeface, sized to the old line box', () => {
     assert.match(read(p), /font-family: var\(--ui-font, 'Sofia Sans', Inter,/, p);
   }
   // The share card draws its wordmark on a canvas, so it names the face itself.
-  const card = read('server/js/presets/share-card.js');
+  const card = read('server/js/presets/share-card-draw.js');
   assert.doesNotMatch(card, /px Inter'|'Inter, sans-serif'/);
   assert.match(card, /"Sofia Sans", sans-serif/);
 

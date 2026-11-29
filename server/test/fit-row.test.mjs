@@ -165,3 +165,12 @@ test('a row unwatched or taken out of the page before its frame is left alone', 
   assert.equal(gone.dataset.fit, 'kept');
   assert.ok(!win.observed.includes(gone), 'a row no longer in the page is no longer observed');
 });
+
+test('on a touch screen the small System controls take a tap around them, never wider to the right', () => {
+  const css = read('../components/SystemPanel/SystemPanel.css');
+  const touch = css.slice(css.indexOf('@media (any-pointer: coarse)'));
+  assert.match(touch, /:is\(\.sys-tab, \.sys-optimize-btn\)::after \{ content: ''; position: absolute; inset: -9px 0; \}/);
+  assert.match(touch, /\.disk-cycle-btn::after \{ content: ''; position: absolute; inset: -12px 0 -12px -16px; \}/);
+  assert.match(css, /\.sys-tab, \.sys-optimize-btn \{ position: relative; \}/, 'the edge sits on the button');
+  assert.doesNotMatch(css.slice(0, css.indexOf('@media (any-pointer: coarse)')), /\.sys-tab::after/, 'a mouse keeps the exact button');
+});

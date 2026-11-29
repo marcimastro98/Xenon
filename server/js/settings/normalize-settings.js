@@ -98,6 +98,7 @@ function normalizeSettings(source) {
     // Mirror of normalizeHubSettings in server/settings/normalize-hub-settings.js — keep in step.
     whatsNewSeen: typeof value.whatsNewSeen === 'string' ? value.whatsNewSeen.trim().slice(0, 64) : '',
     releaseNotesSeen: typeof value.releaseNotesSeen === 'string' ? value.releaseNotesSeen.trim().slice(0, 32) : '',
+    notesAtBirth: typeof value.notesAtBirth === 'string' ? value.notesAtBirth.trim().slice(0, 32) : '',
     updateFailSeen: typeof value.updateFailSeen === 'string' ? value.updateFailSeen.trim().slice(0, 64) : '',
     discordInviteSeen: value.discordInviteSeen === true,
     // Usage history, server-owned (server.js counts the days; POST /settings
@@ -111,6 +112,7 @@ function normalizeSettings(source) {
     supportAskSeenDay: /^\d{4}-\d{2}-\d{2}$/.test(String(value.supportAskSeenDay || '')) ? String(value.supportAskSeenDay) : '',
     supportAppealYear: Math.min(9999, Math.max(0, Math.floor(Number(value.supportAppealYear) || 0))),
     shareNudgeSeen: value.shareNudgeSeen === true,
+    deskOfferSeen: value.deskOfferSeen === true,
     discordFavChannels: normalizeSnowflakeList(value.discordFavChannels),
     discordCollapsedGuilds: normalizeSnowflakeList(value.discordCollapsedGuilds),
     discordFavOnly: value.discordFavOnly === true,
@@ -217,6 +219,7 @@ function normalizeSettings(source) {
     chatgptWidget: normalizeChatgptWidget(value.chatgptWidget),
     gameMode: value.gameMode !== false,
     bgGuard: value.bgGuard !== false,
+    bgFront: window.BgFront ? BgFront.normalizeBgFront(value.bgFront) : { on: true, opacity: 100 },
     performance: normalizePerformance(value.performance),
     contextProfiles: normalizeContextProfiles(value.contextProfiles),
     lighting: normalizeLighting(value.lighting),
@@ -252,6 +255,12 @@ function normalizeSettings(source) {
     streamerbotPasswordSet: value.streamerbotPasswordSet === true || (typeof value.streamerbotPassword === 'string' && value.streamerbotPassword.length > 0),
     homeAssistant: normalizeHomeAssistant(value.homeAssistant),
     unifi: normalizeUnifi(value.unifi),
+    // The doorbell card and its phone push, whether Bit may send a camera picture to the AI ('ask'
+    // the first time) and whether the PC keeps what happened. Mirror of server/smart-home/home-settings.js.
+    home: (() => {
+      const h = (value.home && typeof value.home === 'object') ? value.home : {};
+      return { doorbell: h.doorbell !== false, doorbellPush: h.doorbellPush !== false, bitCameras: ['ask', 'yes', 'local', 'no'].includes(h.bitCameras) ? h.bitCameras : 'ask', log: h.log !== false };
+    })(),
     chroma: { enabled: !!(value.chroma && value.chroma.enabled === true) },
     wavelink: (() => {
       const w = (value.wavelink && typeof value.wavelink === 'object') ? value.wavelink : {};

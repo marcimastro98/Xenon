@@ -40,6 +40,17 @@ body.custom-bg-on #custom-bg-layer {
    thread: a switched-off grid asked for a frame on every vsync with nothing to draw. */
 body:not(.aurora-on) .aurora-blob,
 body:not(.grid-on) .grid-plane { animation-play-state: paused; }
+/* Pausing is not enough for the grid's planes: each is a masked 3D layer wider than the screen, and
+   WebKit (the Mac and Linux app) keeps the picture of a masked layer even while it is hidden, about
+   six screens of memory for a grid nobody sees (tools/perf/mac-webview-cost.swift). A plane with no
+   height holds no picture. The step waits for the fade-out like the visibility above, so the grid
+   fades as it stands and is let go after; shown again, it has its height back at once. */
+body:not(.grid-on) .grid-plane,
+body.game-mode .grid-plane,
+body.perf-mode .grid-plane {
+  height: 0;
+  transition: height 0s linear 0.45s;
+}
 
 /* ── Aurora ──────────────────────────────────────────────── */
 #bg-aurora {
@@ -49,7 +60,6 @@ body:not(.grid-on) .grid-plane { animation-play-state: paused; }
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 0.45s ease;
   contain: strict;
   /* Confine the blobs' screen-blend to this layer instead of letting it blend
      against the whole page. Without isolation, anything compositing elsewhere
@@ -141,7 +151,6 @@ body.aurora-on #bg-aurora { opacity: var(--aurora-opacity, 0.45); }
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 0.45s ease;
   perspective: 340px;
   perspective-origin: 50% 50%;
   contain: strict;

@@ -1,11 +1,12 @@
 'use strict';
 
 // The helper for an install the 5.1.0 setup made (apps/native/src-tauri/src/
-// engine_install). That setup carries the engine and its Node and nothing that
-// is downloaded, so the Xenon Helper, which the old installer fetched, is not
-// there on the first start. It is fetched here ONCE, through the same verified
-// path as the Settings button (helper-update.js: signed SHA256SUMS, pinned key,
-// fail closed).
+// engine_install). Since 5.3 a signed release setup (Windows) or app (macOS)
+// carries the helper too (tools/engine-bundle/carry-helper.mjs), so this finds it
+// there and does nothing. It still runs where none was carried: an unsigned build,
+// a setup from 5.1 or 5.2, a copy the shell could not place. Then the helper is fetched
+// here ONCE, through the same verified path as the Settings button
+// (helper-update.js: signed SHA256SUMS, pinned key, fail closed).
 //
 // Only for installs the shell made (install-mode.json says the engine was
 // carried): a helper that was declined or removed on any other install is never

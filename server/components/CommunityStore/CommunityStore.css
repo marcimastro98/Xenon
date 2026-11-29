@@ -110,51 +110,47 @@ body.low-power-gpu .preset-modal.cst { backdrop-filter: none; }
 .cst-listhead .cgal-select[hidden] { display: none; }
 
 /* ── The spotlight ── */
-.cst-spot { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; }
+/* The hero, and the other featured entries in a column beside it (CommunityStoreSizes.css
+   moves them under it, or out, when there is less room). */
+.cst-spot { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 26%, 520px); gap: 20px; }
 .cst-spot.is-solo { grid-template-columns: minmax(0, 1fr); padding-right: 54px; }
 .cst-hero {
-  --cst-hero-h: 400px;
-  display: flex; min-width: 0; min-height: 280px; max-height: var(--cst-hero-h);
+  --cst-hero-h: clamp(320px, 42vh, 460px);
+  display: grid; grid-template-columns: clamp(340px, 32%, 460px) minmax(0, 1fr);
+  min-width: 0; height: var(--cst-hero-h);
   border-radius: 10px; overflow: hidden;
   color: var(--cst-text); background: var(--cst-well);
   cursor: pointer;
 }
 .cst-hero.is-paper { color: var(--cst-ink); background: var(--cst-paper); }
 .cst-hero-words {
-  flex: 1 1 0; min-width: 0;
-  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 10px;
-  padding: 32px;
+  min-width: 0; min-height: 0;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px;
+  padding: 28px 32px;
 }
 .cst-hero-kind { font-size: 14px; font-weight: 600; opacity: 0.72; }
-.cst-name { margin: 0; font-size: clamp(38px, 3.4vw, 60px); line-height: 1; font-weight: 700; overflow-wrap: anywhere; }
+.cst-name { margin: 0; font-size: clamp(34px, 2.8vw, 56px); line-height: 1.02; font-weight: 700; overflow-wrap: anywhere; }
+.cst-hero .cst-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .cst-hero-line {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
-  margin: 0 0 8px; font-size: 16px; line-height: 1.4; opacity: 0.86;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  margin: 0; font-size: 16px; line-height: 1.4; opacity: 0.86;
 }
-.cst-hero-key {
-  display: inline-flex; align-items: center; gap: 8px;
-  height: 46px; padding: 0 26px;
-  border: 0; border-radius: 10px;
-  font-size: 16px; font-weight: 700;
-  color: var(--cst-page); background: var(--cst-text);
-  cursor: pointer;
-}
-.cst-hero.is-paper .cst-hero-key { color: var(--cst-paper); background: var(--cst-ink); }
-.cst-hero-key:disabled { opacity: 0.5; cursor: default; }
-.cst-hero-key.cgal-installed { cursor: default; }
-.cst-hero-key .cgal-ic { font-size: 18px; }
-/* The picture keeps its proportions and the hero follows it: nothing is cropped,
-   and no band of paper is left above or below it on a narrower window. */
-.cst-hero .cgal-media { display: contents; }
+.cst-hero-offer { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; font-size: 15px; font-weight: 600; }
+.cst-hero-offer .cgal-ic { font-size: 17px; }
+.cst-hero-offer [data-xspark] svg { display: block; width: 17px; height: 17px; }
+.cst-hero-keys { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 6px; }
+.cst-hero .cst-plain { color: inherit; opacity: 0.78; }
+.cst-hero .cst-plain:hover { opacity: 1; }
+/* The picture fills the rest of the hero, edge to edge, from its own shape (--cst-ar, set
+   when it loads): it covers the box, but loses at most 15% of its width and 45% of its
+   height; past that the box's colour shows around it. */
+.cst-hero .cgal-media { height: 100%; aspect-ratio: auto; border-radius: 0; container-type: size; }
 .cst-hero .cgal-media img {
-  position: static; flex: none; align-self: center;
-  width: auto; height: auto; max-width: 68%; max-height: var(--cst-hero-h);
+  inset: auto; left: 50%; top: 50%; translate: -50% -50%;
+  width: min(max(100cqw, 100cqh * var(--cst-ar, 1.78)), 100cqh * var(--cst-ar, 1.78) / 0.55, 100cqw / 0.85);
+  height: auto; aspect-ratio: var(--cst-ar, 1.78);
 }
-.cst-hero:has(canvas), .cst-hero:has(.cgal-preview) { height: var(--cst-hero-h); }
-.cst-hero .cgal-media canvas, .cst-hero .cgal-media .cgal-preview {
-  position: relative; inset: auto; flex: 0 0 46%; height: 100%;
-}
-.cst-side { display: grid; grid-template-rows: repeat(3, 1fr); gap: 10px; min-width: 0; padding-top: 46px; }
+.cst-side { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 10px; min-width: 0; }
 
 /* ── Cards ── */
 .cst-card { display: block; min-width: 0; color: inherit; cursor: pointer; }
@@ -168,16 +164,17 @@ body.low-power-gpu .preset-modal.cst { backdrop-filter: none; }
   background: var(--cst-sheet);
 }
 .cgal-media img, .cgal-media canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-/* The hero has the room to show a very wide picture whole, on its own colour. On a
-   card that would be a thin strip in a box, so a card fills its frame. */
+/* A very wide picture on a card shows its left end, where its content starts. */
 .cgal-media.from-left img { object-position: left center; }
-.cst-hero .cgal-media.is-wide img { object-fit: contain; }
 .cgal-preview { position: absolute; inset: 0; }
 .cgal-preview-frame { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
+/* Two lines before it cuts: a creator's long name ("… — Performance Metrics") lost its second half. */
 .cst-card-name {
+  display: -webkit-box;
   margin-top: 9px;
-  font-size: 15.5px; font-weight: 700;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 15.5px; font-weight: 700; line-height: 1.25;
+  -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere;
 }
 .cst-card-line {
   display: flex; justify-content: space-between; gap: 8px;
@@ -187,13 +184,18 @@ body.low-power-gpu .preset-modal.cst { backdrop-filter: none; }
 }
 .cst-card-kind { display: inline-flex; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; }
 .cst-card-price { display: inline-flex; align-items: center; gap: 4px; flex: none; white-space: nowrap; }
-.cst-card-price [data-xspark] { width: 14px; height: 14px; }
+.cst-card-price .xspark { flex: none; width: 14px; height: 14px; }
 .cst-card .cgal-stars { margin: 0; color: inherit; font-weight: 500; }
 .cst-card .cgal-stars:empty { display: none; }
-.cst-side-item { display: grid; grid-template-columns: 136px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 12px; align-items: center; }
-.cst-side-item .cgal-media { grid-row: 1 / -1; }
-.cst-side-item .cst-card-name { grid-column: 2; grid-row: 2; margin-top: 0; white-space: normal; line-height: 1.15; }
-.cst-side-item .cst-card-line { grid-column: 2; grid-row: 3; flex-direction: column; gap: 0; }
+/* A featured entry beside the hero: its picture as tall as its row, the words beside it. */
+.cst-side-item {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+  column-gap: 14px; align-items: center; min-height: 0; container-type: size;
+}
+.cst-side-item .cgal-media { grid-row: 1 / -1; width: min(160cqh, 58cqw); }
+.cst-side-item .cst-card-name { display: block; grid-column: 2; grid-row: 2; margin-top: 0; font-size: 17px; white-space: normal; line-height: 1.15; }
+.cst-side-item .cst-card-line { grid-column: 2; grid-row: 3; flex-direction: column; gap: 0; margin-top: 4px; }
+.cst-side-item:first-child :is(.cst-card-name, .cst-card-line) { margin-right: 54px; }
 
 /* ── Shelves ── */
 /* The keys on the right stay clear of the close key while the page scrolls under it. */

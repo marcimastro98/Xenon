@@ -24,6 +24,7 @@ pub const IDYES: i32 = 6;
 pub const IDNO: i32 = 7;
 const SEE_MASK_NOCLOSEPROCESS: u32 = 0x0000_0040;
 const SW_HIDE: i32 = 0;
+const SW_SHOWNORMAL: i32 = 1;
 const INFINITE: u32 = 0xFFFF_FFFF;
 
 #[repr(C)]
@@ -160,6 +161,33 @@ pub fn run_elevated(program: &Path, parameters: &str) -> bool {
         CloseHandle(info.process);
     }
     true
+}
+
+/// Opens an https page in the default browser and does not wait for it. Anything
+/// else is refused: this hands a string to the shell, which would run a program.
+pub fn open_web_page(url: &str) -> bool {
+    if !url.starts_with("https://") {
+        return false;
+    }
+    let (verb, file) = (wide("open"), wide(url));
+    let mut info = ShellExecuteInfoW {
+        size: std::mem::size_of::<ShellExecuteInfoW>() as u32,
+        mask: 0,
+        window: 0,
+        verb: verb.as_ptr(),
+        file: file.as_ptr(),
+        parameters: std::ptr::null(),
+        directory: std::ptr::null(),
+        show: SW_SHOWNORMAL,
+        instance: 0,
+        id_list: std::ptr::null_mut(),
+        class: std::ptr::null(),
+        class_key: 0,
+        hot_key: 0,
+        icon_or_monitor: 0,
+        process: 0,
+    };
+    unsafe { ShellExecuteExW(&mut info) != 0 }
 }
 
 fn image_path(process: Handle) -> Option<PathBuf> {

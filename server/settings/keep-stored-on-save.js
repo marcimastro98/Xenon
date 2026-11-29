@@ -186,6 +186,7 @@ function keepStoredOnSave(prev, incoming, isRemote) {
   // without it and would read as nobody having asked; and a page that did send
   // it must not be able to ask this way. Keep the stored value, always.
   incoming.autoOpenArmed = !!prev && prev.autoOpenArmed === true;
+  incoming.browserDashboard = !!prev && prev.browserDashboard === true;   // its other half
   // Usage history is server-owned for the same reason storeId is: the browser
   // does not model it, so every generic save would arrive without it and
   // normalizeHubSettings would rebuild it as a brand-new install — resetting
@@ -200,12 +201,14 @@ function keepStoredOnSave(prev, incoming, isRemote) {
     // so a stale mirror cannot un-dismiss it.
     if (prev.supportAskSeen === true) incoming.supportAskSeen = true;
     if (prev.shareNudgeSeen === true) incoming.shareNudgeSeen = true;
+    if (prev.deskOfferSeen === true) incoming.deskOfferSeen = true;
     // Browser-owned too, and just as one-way: the first day stamped stays,
     // and the appeal year only moves forward.
     if (prev.supportAskSeenDay) incoming.supportAskSeenDay = prev.supportAskSeenDay;
     // POST /update/notice-seen owns these two. whatsNewSeen has two writers, so
     // a mirror that has not heard yet can never empty it.
     incoming.releaseNotesSeen = prev.releaseNotesSeen || '';
+    incoming.notesAtBirth = prev.notesAtBirth || '';   // the engine's, from the install's birth
     incoming.updateFailSeen = prev.updateFailSeen || '';
     if (prev.whatsNewSeen && !incoming.whatsNewSeen) incoming.whatsNewSeen = prev.whatsNewSeen;
     if (Number(prev.supportAppealYear) > (Number(incoming.supportAppealYear) || 0)) {

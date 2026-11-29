@@ -17,7 +17,7 @@
     "cc.updated": "Dernière mise à jour : 14 octobre 2026",
     "cc.shot.alt": "La tuile Claude Code : quatre sessions à gauche ; celle qui est ouverte, avec 3 étapes sur 4 de son plan terminées, attend l'autorisation d'exécuter git push, marqué comme publication de votre travail, avec Refuser et Autoriser ; les quotas de 5 heures et de 7 jours en haut",
     "cc.shot.cap": "La tuile Claude Code avec quatre sessions, celle qui est ouverte attendant votre autorisation pour exécuter git push, et les quotas de 5 heures et de 7 jours en haut.",
-    "cc.intro": "Ajoutez la tuile depuis le bouton <strong>+</strong>, sous <strong>Système</strong>. Le comptage de jetons fonctionne immédiatement. Le quota réel, l'état exact de la session et les approbations nécessitent que Claude Code soit connecté, ce que vous faites depuis la tuile elle-même. Il fonctionne sur Windows, ainsi que sur macOS et Linux, qui sont en beta.",
+    "cc.intro": "Ajoutez la tuile depuis le bouton <strong>+</strong>, sous <strong>Système</strong>. Le comptage de jetons fonctionne immédiatement. Le quota réel, l'état exact de la session et les approbations nécessitent que Claude Code soit connecté, ce que vous faites depuis la tuile elle-même. Il fonctionne sur Windows, macOS et Linux.",
     "cc.jump.quota": "Quota",
     "cc.jump.sessions": "Sessions et plans",
     "cc.jump.approve": "Approbations",

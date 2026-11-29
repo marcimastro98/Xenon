@@ -24,8 +24,8 @@ const HOME_PICTURES = path.join(DOCS_DIR, 'images', 'home');
 export const KEY_HEIGHT = 44;
 export const KEYS = [
   { file: 'download-windows.png', symbol: 'os-win', label: 'Download for Windows', main: true },
-  { file: 'download-macos.png', symbol: 'os-mac', label: 'macOS', note: 'beta' },
-  { file: 'download-linux.png', symbol: 'os-linux', label: 'Linux', note: 'beta' },
+  { file: 'download-macos.png', symbol: 'os-mac', label: 'macOS' },
+  { file: 'download-linux.png', symbol: 'os-linux', label: 'Linux' },
 ];
 
 // Left to right, standing on one line at about their real proportions.
@@ -87,8 +87,7 @@ body > :not(.rk) { display: none !important; }
   border-radius: 4px; border: 1px solid #5a6068; background: #202020; color: #fff; white-space: nowrap;
   font: 700 17px/1 var(--f-display); letter-spacing: .004em; }
 .rk.main { border-color: #6ee787; background: #6ee787; color: #0b2412; }
-.rk svg { width: 18px; height: 18px; flex: none; }
-.rk small { font: 500 14px/1 var(--f-display); color: #c4c9cf; }`;
+.rk svg { width: 18px; height: 18px; flex: none; }`;
 }
 
 /** Drawn on the home page: its fonts and its marks, nothing retyped. */
@@ -99,7 +98,7 @@ async function keys(browser, base, out) {
     await page.goto(base, { waitUntil: 'load' });
     await page.addStyleTag({ content: keyCss() });
     for (const key of KEYS) {
-      await page.evaluate(async ({ symbol, label, note, main }) => {
+      await page.evaluate(async ({ symbol, label, main }) => {
         document.querySelector('.rk')?.remove();
         const el = document.createElement('div');
         el.className = main ? 'rk main' : 'rk';
@@ -108,7 +107,6 @@ async function keys(browser, base, out) {
         use.setAttribute('href', `#${symbol}`);
         svg.append(use);
         el.append(svg, label);
-        if (note) el.append(Object.assign(document.createElement('small'), { textContent: note }));
         document.body.append(el);
         await document.fonts.ready;
       }, key);

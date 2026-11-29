@@ -17,7 +17,7 @@
     "cc.updated": "Ultimo aggiornamento: 14 ottobre 2026",
     "cc.shot.alt": "Il riquadro Claude Code: quattro sessioni a sinistra; quella aperta, con 3 dei 4 passaggi del piano fatti, aspetta il permesso di eseguire git push, segnato come una richiesta che pubblica il tuo lavoro, con Nega e Consenti; la quota a 5 ore e a 7 giorni in alto",
     "cc.shot.cap": "Il riquadro Claude Code con quattro sessioni, quella aperta in attesa del tuo permesso per eseguire git push, e la quota a 5 ore e a 7 giorni in alto.",
-    "cc.intro": "Aggiungi il riquadro dal pulsante <strong>+</strong>, sotto <strong>Sistema</strong>. Il conteggio dei token funziona subito. La quota reale, lo stato esatto delle sessioni e le approvazioni richiedono che Claude Code sia collegato, e lo colleghi dal riquadro stesso. Funziona su Windows, e su macOS e Linux, che sono in beta.",
+    "cc.intro": "Aggiungi il riquadro dal pulsante <strong>+</strong>, sotto <strong>Sistema</strong>. Il conteggio dei token funziona subito. La quota reale, lo stato esatto delle sessioni e le approvazioni richiedono che Claude Code sia collegato, e lo colleghi dal riquadro stesso. Funziona su Windows, macOS e Linux.",
     "cc.jump.quota": "Quota",
     "cc.jump.sessions": "Sessioni e piani",
     "cc.jump.approve": "Approvazioni",

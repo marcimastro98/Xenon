@@ -2,27 +2,11 @@
 // file, and gives a write the settings to start from: the factory ones only when there is no
 // file yet.
 
-const fs = require('node:fs');
-const { _SETTINGS_READ_BUSY } = require('./store-file.js');
-const { SETTINGS_FILE } = require('./settings-file.js');
 const { DEFAULT_HUB_SETTINGS } = require('./defaults.js');
-const { normalizeHubSettings } = require('./normalize-hub-settings.js');
-const { settingsStore } = require('./store-state.js');
+// A file that has not changed is answered from memory (read-cache.js).
+const { settingsReader } = require('./read-cache.js');
 
-async function readHubSettings() {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const raw = await fs.promises.readFile(SETTINGS_FILE, 'utf8');
-      const parsed = normalizeHubSettings(JSON.parse(raw));
-      if (parsed.storeId) settingsStore.id = parsed.storeId;
-      return parsed;
-    } catch (e) {
-      if (e.code === 'ENOENT') return null;
-      if (!_SETTINGS_READ_BUSY.has(e.code) || attempt >= 5) throw e;
-      await new Promise((r) => setTimeout(r, 40 * (attempt + 1)));
-    }
-  }
-}
+async function readHubSettings() { return settingsReader.read(); }
 
 // For a read that a write is built on. Only a missing file (a new install)
 // starts from the factory settings. Any other failure, a file that does not

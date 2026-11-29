@@ -1,0 +1,58 @@
+/* Bit's pocket (js/bit-companion/pocket.js) and the sign in its line (signs.js svg(); Bit holds the
+   others itself). Loaded by companion.js. The pocket is a solid panel, never a blur: it opens over a live dashboard on the
+   Edge's integrated GPU (invariants-rendering-gpu.md). Touch targets 44px; no CSS loops. */
+
+.bit-sign { pointer-events: none; }
+
+.bitp { position: fixed; inset: 0; z-index: 9000; }
+.bitp-card {
+  position: absolute; width: 320px; max-width: calc(100vw - 16px); display: grid; gap: var(--space-2); padding: var(--space-3);
+  border: 1px solid var(--line); border-radius: var(--radius-modal); color: var(--text);
+  background: var(--surface-raised); box-shadow: var(--shadow-lg);
+}
+.bitp-card.is-centred { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.bitp.is-sheet .bitp-card { position: relative; width: min(440px, calc(100vw - 32px)); margin: 0 auto; top: 50%; transform: translateY(-50%); padding: var(--space-4); }
+/* Alone in its own little window over the desktop Bit (the shell's pocket_window.rs, marked by js/ai/sheet-page.js):
+   the card is the whole window, which the system rounds, and the window takes the card's height. */
+html.is-pocket-window, html.is-pocket-window body, html.is-pocket-window .bitp { background: var(--surface-raised); overflow: hidden; }
+html.is-pocket-window .bitp.is-sheet .bitp-card { position: static; width: auto; max-width: none; margin: 0; transform: none; border: 0; border-radius: 0; box-shadow: none; }
+
+.bitp-now { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: 44px; }
+.bitp-now .bit-sign { position: static; flex: none; width: 20px; height: 24px; filter: none; }
+.bitp-line { flex: 1 1 140px; min-width: 0; margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.bitp-now.is-quiet .bitp-line { color: var(--muted-text); font-weight: 500; }
+
+.bitp-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
+.bitp-keys.is-picking { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); max-height: 46vh; overflow-y: auto; }
+.bitp-key {
+  display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-height: 64px; padding: var(--space-1);
+  border: 1px solid transparent; border-radius: var(--radius-control); background: var(--control-bg); color: inherit;
+  font-size: 11.5px; line-height: 1.2; text-align: center; cursor: pointer; touch-action: manipulation;
+}
+.bitp-key .xm-ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bitp-key span { hyphens: auto; overflow-wrap: anywhere; }
+.bitp-key[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.bitp-key:disabled { opacity: 0.45; cursor: default; }
+.bitp-key:focus-visible,
+.bitp-btn:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; }
+.bitp-note { margin: 0; font-size: 12.5px; color: var(--muted-text); }
+
+.bitp-foot { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.bitp-btn {
+  flex: 1 1 auto; min-height: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-control); background: var(--control-bg);
+  color: inherit; font-size: 13px; font-weight: 600; cursor: pointer; touch-action: manipulation;
+}
+.bitp-btn.is-main { background: var(--accent); color: var(--on-accent); }
+.bitp-btn.is-quiet { background: transparent; color: var(--muted-text); font-weight: 500; }
+.bitp-now .bitp-btn { flex: none; margin-left: auto; }
+
+@media (max-width: 480px) {
+  .bitp:not(.is-sheet) .bitp-card { left: var(--space-2) !important; right: var(--space-2); top: auto !important; bottom: var(--space-2); width: auto; transform: none; }
+}
+
+/* An extra the hub keeps for supporters, not opened on this Bit (js/bit-companion/perks.js): the Store's heart in
+   the room's brass, on the room's choice and on a pocket key. Choosing it opens it, or the support sheet. */
+.bit-perk-heart { flex: none; width: 12px; height: 12px; fill: var(--broom-brass, var(--amber)); }
+.bitc-seg-btn.is-perk { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.bitp-key.is-perk { position: relative; }
+.bitp-key.is-perk .bit-perk-heart { position: absolute; top: 6px; right: 6px; }

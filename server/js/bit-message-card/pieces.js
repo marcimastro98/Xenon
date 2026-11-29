@@ -37,10 +37,42 @@
     home.append(root);
     const left = from && from !== document.body ? from : null;
     const joined = home !== document.body ? home : null;
-    if (left) left.hidden = true;
+    if (left) left.hidden = !left.children.length; // the own Bit may stand there too (bit-companion)
     if (joined) joined.hidden = false;
     const bar = window.TopbarMinimal;
     if ((left || joined) && bar && bar.reflowIsland) bar.reflowIsland();
+  }
+
+  // Somebody is at this screen: its first move, touch or key. -> stops waiting for it.
+  const PRESENCE = ['pointermove', 'pointerdown', 'keydown'];
+  function presence(fn) {
+    const off = () => { for (const name of PRESENCE) document.removeEventListener(name, on); };
+    function on() { off(); fn(); }
+    for (const name of PRESENCE) document.addEventListener(name, on, { passive: true });
+    return off;
+  }
+
+  // An open card holds the page while it is read: the page dims behind it, and blurs on Liquid
+  // (styles/liquid-sheets.css), so it no longer reads as one more tile. A tap beside it and Esc do
+  // what `away` does (the card's "not now"), the keyboard stays in it, and the animations under the
+  // blur stop. Not on the alerts window, which lies over the screen somebody works on. -> lets go.
+  function holdPage(root, away) {
+    if (document.documentElement.hasAttribute('data-screen-alerts')) return () => {};
+    const token = `bm-card-${Math.random().toString(36).slice(2)}`;   // one per card: two can be open
+    const scrim = el('div', 'bm-scrim');
+    scrim.addEventListener('click', away);
+    root.parentNode.insertBefore(scrim, root);
+    if (typeof window.ambientFreeze === 'function') window.ambientFreeze(token, true);
+    const start = root.querySelector('.bm-foot .bm-go') || root;
+    if (start === root) root.tabIndex = -1;
+    // A question over it hides it (BitMessage.css): the keys are the question's then.
+    const leavesKeys = () => !!document.querySelector('body > .bm-ask');
+    const letGo = window.DialogFocus ? window.DialogFocus.hold(root, { start, onEsc: away, leavesKeys }) : null;
+    return () => {
+      if (letGo) letGo();
+      scrim.remove();
+      if (typeof window.ambientFreeze === 'function') window.ambientFreeze(token, false);
+    };
   }
 
   // It is about this moment, so it neither folds nor waits in the clock: it stays until
@@ -79,5 +111,7 @@
     };
   }
 
-  window.BitMessageCardPieces = { GREETING, el, button, stillNow, faceHome, seat, ask };
+  window.BitMessageCardPieces = {
+    GREETING, el, button, stillNow, faceHome, seat, ask, presence, holdPage,
+  };
 })();

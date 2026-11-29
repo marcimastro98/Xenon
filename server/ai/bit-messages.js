@@ -9,8 +9,9 @@
 // one limit.
 //
 // A message waits here until it is its turn. `next` is the one message a screen
-// may show now: one already shown and not read yet keeps showing, otherwise the
-// day's one new message, if the day still has one. Whatever has been shown stays
+// may show now: one shown in the last two days and not read yet keeps showing,
+// otherwise the day's one new message, if the day still has one, otherwise an older
+// unread one (an ignored card used to hold every later message back for good). Whatever has been shown stays
 // for the chat with Bit, for 90 days.
 //
 // Everything arrives from a page, so it is rebuilt field by field here: pictures
@@ -24,10 +25,13 @@ require('../store-catalog/community-messages'); // nothing is taken from it here
 
 const { ID_RE, cleanTime, cleanMessage, restoreMessage } = require('./bit-message-clean.js');
 // Highest first, when several wait for the same day. A vote never takes the day
-// from anything else.
-const PRIORITY = { hub: 6, drop: 5, sparks: 4, updates: 3, support: 2, share: 1, rate: 0 };
+// from anything else; the egg waiting to hatch goes before any ask.
+// The day-3 question first: it is due for a few days only, once in an install's life.
+// Desktop widgets offered to a dashboard-only install (js/first-run/desk-offer.js) go before the asks.
+const PRIORITY = { checkin: 9, hub: 8, drop: 7, sparks: 6, updates: 5, bit: 4, desk: 3, support: 2, share: 1, rate: 0 };
 
 const DAY = 24 * 3600 * 1000;
+const HOLD_MS = 2 * DAY;   // how long a card shown and not read keeps the next one waiting
 const MAX_MESSAGES = 40;
 const KEEP_DAYS = 90;
 const GONE_CAP = 200;
@@ -110,11 +114,13 @@ function createBitMessages({ file, settings = () => ({}), onChange = () => {}, n
   function pick(surface) {
     const t = now();
     const open = state.messages.filter((m) => waiting(m, surface, t));
-    const shown = open.filter((m) => m.shownAt).sort((a, b) => a.shownAt - b.shownAt)[0];
-    if (shown) return shown;
-    if (state.lastShownAt && sameDay(state.lastShownAt, t)) return null;
-    const fresh = open.filter((m) => !heldForTomorrow(m, t));
-    return fresh.sort((a, b) => (PRIORITY[b.kind] - PRIORITY[a.kind]) || (a.at - b.at))[0] || null;
+    const shown = open.filter((m) => m.shownAt).sort((a, b) => b.shownAt - a.shownAt);
+    const held = shown.filter((m) => t - m.shownAt < HOLD_MS).pop();
+    if (held) return held;
+    const stale = shown[0] || null;   // the latest of the ignored ones waits behind anything new
+    if (state.lastShownAt && sameDay(state.lastShownAt, t)) return stale;
+    const fresh = open.filter((m) => !m.shownAt && !heldForTomorrow(m, t));
+    return fresh.sort((a, b) => (PRIORITY[b.kind] - PRIORITY[a.kind]) || (a.at - b.at))[0] || stale;
   }
 
   async function view(surface) {
@@ -144,10 +150,11 @@ function createBitMessages({ file, settings = () => ({}), onChange = () => {}, n
   }
 
   // What the feed or the catalog no longer offers is taken back, unless it was read;
-  // an unread list of updates gives way to the fresher one.
+  // an unread list of updates gives way to the fresher one, and the egg's card
+  // goes once the Bit has hatched.
   function withdraw(live) {
     let changed = false;
-    for (const kind of ['hub', 'drop', 'updates']) {
+    for (const kind of ['hub', 'drop', 'updates', 'bit']) {
       const ids = live && live[kind];
       if (!Array.isArray(ids)) continue;
       const still = new Set(ids.slice(0, GONE_CAP));
@@ -220,4 +227,4 @@ function createBitMessages({ file, settings = () => ({}), onChange = () => {}, n
   return { view, post, importLetters, shown, read };
 }
 
-module.exports = { createBitMessages, cleanMessage, ID_RE, MAX_MESSAGES, KEEP_DAYS, GONE_CAP };
+module.exports = { createBitMessages, cleanMessage, ID_RE, MAX_MESSAGES, KEEP_DAYS, GONE_CAP, HOLD_MS };

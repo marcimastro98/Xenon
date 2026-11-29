@@ -1,0 +1,146 @@
+// A new install's first run in a headless page, on a side copy of the engine: where, what for,
+// the key, then Bit's birth on its stage (birth.mjs: the question melts into it, a tap on its computer, its
+// name, the bar, the other screens), the dashboard and a reload. The shell is stood in for (two invented
+// screens); every write but the first run's own is refused (rules.mjs).
+import path from 'node:path';
+
+import { launchBrowser } from '../toast-gallery/shoot.mjs';
+import { handoff, meet, watchHandoff } from './birth.mjs';
+import { later } from './later.mjs';
+import { mayPass } from './rules.mjs';
+import { readTiles } from './tiles.mjs';
+
+export const DISPLAYS = [
+  { id: 'M1', name: 'DELL U2723QE', primary: true, width: 2560, height: 1440, x: 0, y: 0 },
+  { id: 'M2', name: 'XENEON EDGE', edge: true, width: 2560, height: 720, x: 0, y: 1440 },
+];
+// The screens the stand-in shell names, and the window the page gets: `edge` a monitor with an Edge
+// under it, `one` a laptop alone (a 14" MacBook's 1512x982 points), where no question may offer a
+// second screen.
+export const SCREEN_SETS = {
+  edge: { displays: DISPLAYS, viewport: { width: 1920, height: 1080 } },
+  one: { displays: [{ id: 'M1', name: 'Built-in Retina Display', primary: true, width: 1512, height: 982, x: 0, y: 0 }], viewport: { width: 1512, height: 982 } },
+};
+const ROOM_WAIT_MS = 9000;   // long enough for a room to open by itself, if one would
+const BIRTH_WAIT_MS = 6000;  // the stage comes in the same change that closes the question
+
+// What a person does with Bit's room when it opens by itself: closes it with its cross.
+export async function closeRoom(page) {
+  const cross = page.locator('.bitc-overlay .broom-icon[aria-label]').last();
+  if (!(await cross.count())) return false;
+  await cross.click();
+  await page.waitForTimeout(800);
+  return true;
+}
+
+// The app's own bridge (js/native-bridge.js) reads the screens from the caps the shell injects, and
+// signals the shell by going to a xenon-*: address: here each signal is kept in a list and goes nowhere.
+export function standInForShell(displays) {
+  window.__XENON_NATIVE__ = true;
+  window.__XENON_NATIVE_CAPS__ = { layers: true, menu: true, bitDesk: true, displayPicker: true, displays, display: { mode: 'auto' } };
+  window.__journeySignals = [];
+  window.__xenonSignal = (url) => {
+    window.__journeySignals.push(String(url).slice(0, 120));
+    return 'javascript:void 0';
+  };
+}
+
+/** @typedef {{ stages: any[], after: any, reload: any, tiles?: any[], later?: any, handoff?: any, talk?: any, rows?: string[], posts: string[], refused: string[], errors: string[], failed?: string, stoppedOn?: string[] }} Seen */
+
+// Where it stopped: a picture, and the words of what covered the page then.
+async function stoppedOn(page, outDir) {
+  if (!page) return [];
+  await page.screenshot({ path: path.join(outDir, 'x-stopped.png') }).catch(() => {});
+  const cover = '.sp-overlay, .ua-overlay, .bbirth, .bitc-overlay, .xtoast';
+  return page.evaluate((sel) => [...document.querySelectorAll(sel)].map((n) => n.className.split(' ')[0] + ': ' + (n.textContent || '').trim().slice(0, 240)), cover).catch(() => []);
+}
+
+/**
+ * `bar` and `desk` are what the person answers on Bit's stage (birth.mjs); with `hubDown` its computer cannot boot.
+ * @returns {Promise<Seen>}
+ */
+export async function journey({ base, preset, mode, outDir, laterPreset = '', hubDown = false, bar = 'full', desk = 'yes', screens = 'edge' }) {
+  const set = SCREEN_SETS[screens];
+  if (!set) throw new Error(`screens is one of ${Object.keys(SCREEN_SETS).join(', ')}`);
+  /** @type {Seen} */
+  const seen = { stages: [], after: null, reload: null, posts: [], refused: [], errors: [] };
+  const browser = await launchBrowser();
+  const context = await browser.newContext({ viewport: set.viewport, locale: 'en-US' });
+  /** @type {import('playwright').Page | null} */
+  let page = null;
+  try {
+    await context.route('**/*', (route) => {
+      const req = route.request();
+      const ask = { method: req.method(), url: req.url(), body: req.postData() || '' };
+      if (mayPass(ask, base)) {
+        if (ask.method !== 'GET') seen.posts.push(new URL(ask.url).pathname + ' ' + ask.body.slice(0, 160));
+        return route.continue();
+      }
+      seen.refused.push(ask.method + ' ' + new URL(ask.url).pathname);
+      return route.fulfill({ status: 403, contentType: 'application/json', body: '{"ok":false}' });
+    });
+    // With one screen the phone is a row of the question; with more it is a link under it.
+    await context.addInitScript(standInForShell, mode === 'phone' ? set.displays.slice(0, 1) : set.displays);
+    await context.addInitScript(watchHandoff);
+    page = await context.newPage();
+    page.on('pageerror', (e) => seen.errors.push(String(e.message).slice(0, 200)));
+    const api = (p) => page.evaluate((u) => fetch(u, { cache: 'no-store' }).then((r) => r.json()).catch(() => null), p);
+    const shot = (name) => page.screenshot({ path: path.join(outDir, name + '.png') });
+    // `want`: what should cover the dashboard at this point: 'birth' (its stage), 'room', or nothing.
+    const stage = async (name, want = '') => {
+      const open = await page.evaluate(() => (document.querySelector('.bbirth') ? 'birth' : document.querySelector('.bitc-overlay') ? 'room' : ''));
+      seen.stages.push({ name, want, open });
+      await shot(name);
+    };
+    const read = async () => {
+      const settings = (await api('/settings'))?.settings;
+      const bit = (await api('/api/bit'))?.bit;
+      const widgets = settings?.dashboardLayout?.widgets || {};
+      return {
+        usageMode: settings?.usageMode,
+        page: Object.keys(widgets).filter((id) => widgets[id].visible && widgets[id].page === 'dashboard'),
+        grouped: Object.values(settings?.dashboardLayout?.groups || {}).filter((g) => g.page === 'dashboard').flatMap((g) => g.members || []),
+        bit: bit && { hatched: bit.hatched === true, setup: bit.prefs?.setup === true, met: bit.prefs?.met === true, name: bit.name || '', place: bit.prefs?.place, desk: bit.prefs?.desk },
+        firstRun: await page.evaluate(() => !!document.querySelector('.ua-card')),
+      };
+    };
+
+    await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.ua-card[data-mode]', { timeout: 60000 });
+    await stage('1-where');
+    await page.click(`.ua-card[data-mode="${mode}"]`);
+    await page.click('.ua-go');
+    await page.waitForSelector('.ua-card[data-preset]', { timeout: 15000 });
+    seen.rows = await page.$$eval('.ua-card[data-preset]', (rows) => rows.map((c) => c.dataset.preset + (c.getAttribute('aria-checked') === 'true' ? '*' : '')));
+    await page.click(`.ua-card[data-preset="${preset}"]`);
+    await page.waitForTimeout(500);
+    await stage('2-what-for');
+    await page.click('.ua-go');
+    if (mode !== 'phone') { // a phone answer has no key to learn: its guide opens instead
+      await page.waitForSelector('.uak-later', { timeout: 15000 });
+      await stage('3-key');
+      await page.click('.uak-later');
+    }
+    await page.waitForFunction(() => !document.querySelector('.sp-overlay'), null, { timeout: 30000 });
+    await page.waitForSelector('.bbirth', { timeout: BIRTH_WAIT_MS }).catch(() => {});
+    await stage('4-birth', 'birth');
+    seen.handoff = await handoff(page);
+    if (seen.stages.at(-1).open === 'birth') seen.talk = await meet(page, shot, { hubDown, bar, desk });
+    await page.waitForTimeout(ROOM_WAIT_MS); // nothing else opens by itself
+    await stage('5-dashboard');
+    if (mode !== 'widgets') seen.tiles = await page.evaluate(readTiles); // what the first page shows, tile by tile
+    seen.after = await read();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(ROOM_WAIT_MS + 3000);
+    await stage('6-reload');
+    seen.reload = await read();
+    if (laterPreset) seen.later = await later({ page, api, stage }, laterPreset);
+  } catch (e) {
+    seen.failed = String(e.message).slice(0, 400);
+    seen.stoppedOn = await stoppedOn(page, outDir);
+  } finally {
+    await context.close();
+    await browser.close();
+  }
+  return seen;
+}

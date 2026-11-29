@@ -37,11 +37,11 @@ function updateVitalItem(id, field, value) {
 
 // ── Bit, the pixel guardian (Settings → Notifiche, Vitals card) ──
 function updateVitalsPetSetting(field, value) {
-  const FIELDS = ['enabled', 'tone', 'effects', 'sounds', 'lighting', 'monitors', 'minimize', 'lock', 'quietInGame', 'position', 'aiRoasts', 'nightQuiet'];
+  const FIELDS = ['enabled', 'tone', 'effects', 'sounds', 'lighting', 'monitors', 'minimize', 'lock', 'quietInGame', 'aiRoasts', 'nightQuiet'];
   if (!FIELDS.includes(field)) return;
   const cur = hubSettings.vitals || {};
   const pet = { ...(cur.pet || {}) };
-  const next = (field === 'tone' || field === 'position') ? String(value) : !!value;
+  const next = field === 'tone' ? String(value) : !!value;
   // Guarded like updateVitalItem: syncVitalsControls dispatches 'change' on the
   // tone custom-select — an unchanged value must be a no-op, not a save.
   if (pet[field] === next) return;

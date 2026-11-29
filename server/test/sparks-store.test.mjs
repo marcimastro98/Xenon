@@ -164,7 +164,10 @@ test('each pack counts widgets with every model, and the most Sparks per dollar 
   assert.equal(packs.length, 3);
   for (const a of packs) {
     assert.equal(byClass(a, 'xai-pack-reach').length, 0, 'the one-model count is gone');
-    const rows = byClass(a, 'sparks-pack-models')[0].children;
+    const [head, ...rows] = byClass(a, 'sparks-pack-models')[0].children;
+    // Fast, Smart and Smartest read like offer names on their own: a head says they are Bit's levels.
+    assert.equal(head.className, 'sparks-pack-models-head');
+    assert.equal(head.textContent, 'Widgets Bit makes with them, at each of its levels');
     assert.deepEqual(rows.map((r) => r.children[0].textContent), ['xai_model_haiku', 'xai_model_sonnet', 'xai_model_opus']);
   }
   assert.deepEqual(packs.map((a) => a.classList.contains('is-best')), [false, false, true], '2200 for 20 USD beats 1050 for 10 and 500 for 5');
@@ -198,9 +201,10 @@ test('the plan card: price, the monthly Sparks, one join button', async () => {
   assert.equal(byClass(box, 'sparks-plan-name')[0].textContent, 'sparks_plan_name');
   assert.equal(byClass(box, 'sparks-plan-price')[0].textContent, 'sparks_plan_price');
   const facts = byClass(box, 'sparks-plan-facts')[0].children;
-  assert.deepEqual(facts.map((li) => text(li)), ['sparks_plan_sparks', 'sparks_plan_packs', 'sparks_plan_keep']);
+  assert.deepEqual(facts.map((li) => text(li)), ['sparks_plan_sparks', 'sparks_plan_packs', 'sparks_plan_bit', 'sparks_plan_keep']);
   assert.equal(facts[0].children[0].tag, 'svg', 'the spark leads the Sparks line');
-  assert.deepEqual(facts.slice(1).map((li) => li.children[0].dataset.name), ['supporters', 'check']);
+  assert.deepEqual([1, 3].map((i) => facts[i].children[0].dataset.name), ['supporters', 'check']);
+  assert.equal(facts[2].children[0].className, 'sparks-plan-bit', "the person's own Bit leads the line of its monthly item");
   const join = byClass(box, 'sparks-plan-btn')[0];
   assert.equal(join.tag, 'a', 'a real link, not a label');
   assert.equal(join.className, 'cgal-btn sparks-plan-btn primary');
@@ -228,7 +232,7 @@ test('a supporter reads the plan as included, with no button to join again', asy
   const box = byClass((await paint({ supporter: true })).root, 'sparks-plan')[0];
   assert.equal(box.className, 'sparks-plan is-mine');
   assert.equal(byClass(box, 'sparks-plan-price')[0].textContent, 'sparks_plan_mine');
-  assert.equal(byClass(box, 'sparks-plan-facts')[0].children.length, 3, 'the same three facts');
+  assert.equal(byClass(box, 'sparks-plan-facts')[0].children.length, 4, 'the same four facts');
   assert.equal(byClass(box, 'cgal-btn').length, 0, 'someone already in is never asked to join');
 });
 
@@ -270,6 +274,8 @@ test('only the engine\'s own Bit markup reaches innerHTML', () => {
   const js = read('../js/store-supporters/sparks-store.js');
   assert.deepEqual(js.match(/innerHTML\s*=\s*[^;]+/g), ['innerHTML = markup']);
   assert.match(js, /window\.BitApp\.icon\('idle'\)/);
+  assert.match(js, /bitIcon\('sparks-bit'\)/);
+  assert.match(js, /bitIcon\('sparks-plan-bit'\)/);
 });
 
 test('every way to buy Sparks leads to the Sparks tab', () => {
@@ -293,7 +299,8 @@ test('every way to buy Sparks leads to the Sparks tab', () => {
 test('the Store has a Sparks tab, opened from anywhere, its files loaded in order', () => {
   const gallery = read('../js/community-gallery/community-gallery.js').replace(/\r\n/g, '\n');
   assert.match(gallery, /railRow\('__sparks', t\('xai_balance_unit', 'Sparks'\), mark\)/);
-  assert.match(gallery, /filterKind === '__sparks' && window\.SparksStore\) \? 'sparks'/);
+  assert.match(gallery, /__sparks: window\.SparksStore && 'sparks'/);
+  assert.match(gallery, /activeTab = ownTab\(filterKind\);/);
   assert.match(gallery, /if \(activeTab === 'sparks'\) \{[\s\S]*?window\.SparksStore\.render\(viewEl, \{/);
   assert.match(gallery, /function openSparks\(\) \{\n\s*if \(overlayEl && window\.SparksStore\) \{ goView\('__sparks'\); return; \}\n\s*open\('__sparks'\);/);
   assert.match(gallery, /window\.CommunityGallery = \{[^}]*\bopenSparks\b/);
@@ -370,4 +377,24 @@ test('Ask Bit writes the words in the chat box and never sends them', () => {
   box.value = '';
   sandbox.openBit(() => {});
   assert.equal(box.value, '');
+});
+
+test('the terms keep a reading measure, and on a phone "Best value" stands on its own line', () => {
+  const css = readFileSync(new URL('../components/SparksStore/SparksStore.css', import.meta.url), 'utf8');
+  assert.match(css, /\.sparks-note \{[^}]*max-width: 78ch;/);
+  const phone = css.slice(css.indexOf('@media (max-width: 520px)'));
+  assert.match(phone, /\.sparks-shop \.sparks-pack-best \{ position: static; flex: 1 1 100%; order: -1; \}/);
+});
+
+test('every pack ends on its verb, so the card reads as something to press', async () => {
+  const { root } = await paint();
+  const packs = byClass(byClass(root, 'xai-pack-list')[0], 'xai-pack');
+  for (const a of packs) {
+    const buy = byClass(a, 'sparks-pack-buy');
+    assert.equal(buy.length, 1);
+    assert.equal(buy[0].textContent, 'sparks_pack_buy');
+    assert.equal(String(buy[0].tagName || buy[0].nodeName || buy[0].tag).toLowerCase(), 'span', 'inside the link: no button in a button');
+  }
+  const css = read('../components/SparksStore/SparksStore.css');
+  assert.match(css, /\.sparks-shop \.sparks-pack-buy \{[^}]*margin-top: auto;[^}]*background: var\(--cst-on/);
 });

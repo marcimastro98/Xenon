@@ -49,6 +49,14 @@ const FREE = new Set([
   'timerStart', 'stopwatchStart', 'timerToggle', 'timerCancel', 'vitalsRefill',
   'taskAdd', 'taskToggle', 'taskDelete', 'dashboardPage', 'deckState', 'lockWorkstation',
   'xenonMenu', 'dnd', 'notifications', 'screenAlerts', 'layerList', 'layersToggle', 'layerPage',
+  // What a pump screen shows. Opening iCUE's import (pumpIcue) starts a program: not here.
+  'pumpFace', 'pumpSetup', 'pumpStyle', 'pumpSet', 'pumpGet', 'pumpDirect',
+  // Airflow's mode and choices. The fan check (airflowCheck) is PC_ONLY, below.
+  'airflowMode', 'airflowSet', 'airflowGet',
+  // The person's own Bit: the same dashboard on the phone (no purchase is here).
+  'bitGet', 'bitReact', 'bitPlace', 'bitDesk', 'bitWarp', 'bitWear', 'bitRename',
+  // A camera over the dashboard: what the phone's own camera tile already shows.
+  'homeCamera',
   // A widget's own options: only what it declared, checked by the server.
   'widgetOption', 'widgetOptionList',
   'claudeStop',
@@ -58,14 +66,15 @@ const FREE = new Set([
   'captureMarker', 'markClips', 'replay', 'gallery', 'galleryList',
 ]);
 
-// Never from a paired device, even when a Deck key holds them.
-const PC_ONLY = new Set(['phoneCall', 'phoneMessage']);
+// Never from a paired device, even when a Deck key holds them. The fan check runs every
+// fan loud for minutes: it starts where someone hears it and can stop it.
+const PC_ONLY = new Set(['phoneCall', 'phoneMessage', 'airflowCheck']);
 
 // Bit's tools that act without a Deck action to compare. Asked from a paired
 // device they stop here: the routes for them are PC-only (/api/phone/dial,
 // /api/phone/send, /ai/pc-run). Every tool that builds a Deck action goes
 // through remoteMayRun instead, and open_application through remoteMayLaunch.
-const PC_ONLY_TOOLS = new Set(['phone_call', 'phone_message', 'run_pc_command']);
+const PC_ONLY_TOOLS = new Set(['phone_call', 'phone_message', 'run_pc_command', 'add_starter_page']);
 
 // The action as the registry will run it, written the same way every time.
 function canonical(raw) {

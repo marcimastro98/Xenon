@@ -1,8 +1,8 @@
 'use strict';
 // Bit — the pixel guardian pet (Settings → Notifiche → Vitals → Bit).
 //
-// A little 8-bit creature that lives in a corner of the dashboard (and/or as a
-// mini chip next to the topbar clock — pet.position: floating/topbar/both),
+// A little 8-bit creature that stands next to the topbar clock (the dashboard's
+// corner is gone since 27 Nov 2026, so pet.position is no longer read),
 // mirrors the health of your Vitals meters, and — when you let a vital sit at
 // ZERO — climbs an escalation ladder of friendly abuse: speech-bubble roasts
 // and toasts, then dashboard decay (desaturation + glitch) and a CRT "GAME
@@ -115,84 +115,42 @@
   }
 
   // ── 8-bit sounds (tiny WebAudio square-wave synth, no assets) ──
-  // ── DOM: pet + chip + bubble + menu ──
+  // ── DOM: chip + bubble + menu ──
 
-  function mount() {
-    if (state.host) return;
-    state.host = document.createElement('div');
-    state.host.className = 'vpet';
-    state.host.id = 'vitals-pet';
-    const bubble = document.createElement('div');
-    bubble.className = 'vpet-bubble';
-    bubble.hidden = true;
-    const txt = document.createElement('span');
-    txt.className = 'vpet-bubble-txt';
-    bubble.appendChild(txt);
-    state.host.appendChild(bubble);
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'vpet-sprite';
-    btn.setAttribute('aria-label', 'Bit');
-    btn.addEventListener('click', toggleMenu);
-    state.host.appendChild(btn);
-    document.body.appendChild(state.host);
-    mountBit(btn, true);
-    setMood(state.mood || 'neutral', true);
-  }
-  function unmountFloating() {
-    if (!state.host) return;
-    if (state.bubbleTimer) { clearTimeout(state.bubbleTimer); state.bubbleTimer = null; }
-    if (state.typeTimer) { clearInterval(state.typeTimer); state.typeTimer = null; }
-    closeMenu();
-    state.host.remove();
-    state.host = null;
-    releaseBits();
-  }
-
-  // The topbar mini-Bit: first child of #clock-vitals, so it rides the
-  // minimal-island reparenting together with the clock exactly like the vitals
-  // chips (vitals.js syncTopbar knows to preserve it and to keep the host
-  // visible while it exists).
+  // The topbar mini-Bit: in the clock's Bit slot (#clock-bit, with a folded
+  // message), never among the Vitals' bars, which the bar hides on their own.
   function mountChip() {
     if (state.chip) return;
-    const hostEl = document.getElementById('clock-vitals');
-    if (!hostEl) return;
+    const slot = document.getElementById('clock-bit');
+    if (!slot) return;
     state.chip = document.createElement('button');
     state.chip.type = 'button';
-    state.chip.id = 'clock-bit';
-    state.chip.className = 'clock-bit';
+    state.chip.className = 'vpet-chip';
     state.chip.setAttribute('aria-label', 'Bit');
     const spr = document.createElement('span');
     spr.className = 'cb-sprite';
     state.chip.appendChild(spr);
-    state.chip.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(e); });
-    hostEl.prepend(state.chip);
-    mountBit(spr, false); // a tiny Bit next to the clock stays still between moods
-    hostEl.hidden = false;
+    state.chip.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
+    slot.prepend(state.chip);
+    mountBit(spr);
+    slot.hidden = false;
     if (window.TopbarMinimal && window.TopbarMinimal.applyIslandLayout) window.TopbarMinimal.applyIslandLayout();
     setMood(state.mood || 'neutral', true);
   }
   function unmountChip() {
     if (!state.chip) return;
+    const slot = state.chip.parentNode;
     state.chip.remove();
     state.chip = null;
     releaseBits();
     if (state.chipBubbleTimer) { clearTimeout(state.chipBubbleTimer); state.chipBubbleTimer = null; }
     if (state.chipBubbleEl) { state.chipBubbleEl.remove(); state.chipBubbleEl = null; }
-    const hostEl = document.getElementById('clock-vitals');
-    if (hostEl && !hostEl.querySelector('.clock-vital')) hostEl.hidden = true;
+    if (slot && !slot.children.length) slot.hidden = true;
     if (window.TopbarMinimal && window.TopbarMinimal.applyIslandLayout) window.TopbarMinimal.applyIslandLayout();
-  }
-  function ensureMounts() {
-    const pos = petCfg().position || 'floating';
-    if (pos === 'topbar') unmountFloating(); else mount();
-    if (pos === 'floating') unmountChip(); else mountChip();
   }
 
   function teardown() {
     if (state.tickTimer) { clearInterval(state.tickTimer); state.tickTimer = null; }
-    if (state.bubbleTimer) { clearTimeout(state.bubbleTimer); state.bubbleTimer = null; }
-    if (state.typeTimer) { clearInterval(state.typeTimer); state.typeTimer = null; }
     if (state.lockCountTimer) { clearInterval(state.lockCountTimer); state.lockCountTimer = null; }
     closeMenu();
     closeGameOver();
@@ -201,38 +159,14 @@
     state.roastGen++; // void any in-flight roast — its bubble/toast must not fire post-teardown
     state.nightGreeted = false;
     unmountChip();
-    if (state.host) { state.host.remove(); state.host = null; }
     releaseBits();
     // Stop-what-you-start: an enable→disable cycle must not leave a live
     // AudioContext behind (sound() lazily recreates it).
     if (state.audioCtx) { try { state.audioCtx.close().catch(() => {}); } catch { /* already closed */ } state.audioCtx = null; }
   }
 
+  // Its bubble under the chip. Phrase bank or AI reply: textContent only.
   function showBubble(text, ms) {
-    if (!text) return;
-    if (!state.host) { showChipBubble(text, ms); return; }
-    const bubble = state.host.querySelector('.vpet-bubble');
-    const txt = state.host.querySelector('.vpet-bubble-txt');
-    if (!bubble || !txt) return;
-    if (state.bubbleTimer) { clearTimeout(state.bubbleTimer); state.bubbleTimer = null; }
-    if (state.typeTimer) { clearInterval(state.typeTimer); state.typeTimer = null; }
-    bubble.hidden = false;
-    // Typewriter — untrusted-ish text (phrase bank / AI reply), so textContent only.
-    let i = 0;
-    txt.textContent = '';
-    state.typeTimer = setInterval(() => {
-      i += 2;
-      txt.textContent = text.slice(0, i);
-      if (i >= text.length) { clearInterval(state.typeTimer); state.typeTimer = null; }
-    }, 24);
-    state.bubbleTimer = setTimeout(() => {
-      bubble.hidden = true;
-      if (state.typeTimer) { clearInterval(state.typeTimer); state.typeTimer = null; }
-    }, ms || BUBBLE_MS);
-  }
-  // Compact bubble under the topbar chip, for when the floating pet is off
-  // (position: 'topbar'). textContent only, same as the main bubble.
-  function showChipBubble(text, ms) {
     if (!state.chip || !text) return;
     if (state.chipBubbleTimer) { clearTimeout(state.chipBubbleTimer); state.chipBubbleTimer = null; }
     if (!state.chipBubbleEl) {
@@ -295,70 +229,56 @@
         menu.appendChild(row);
       });
     }
-    const snooze = document.createElement('button');
-    snooze.type = 'button';
-    snooze.className = 'vpet-menu-act';
-    snooze.textContent = t('vpet_snooze', 'Tregua 30 min');
-    snooze.addEventListener('click', () => {
+    const act = (label, run) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vpet-menu-act';
+      btn.textContent = label;
+      btn.addEventListener('click', () => { closeMenu(); run(); });
+      menu.appendChild(btn);
+    };
+    // The same Bit as the person's own: its room (outfit, name, where it lives) stays one tap away.
+    if (window.BitSheet) act(t('mybit_open', 'Apri il tuo Bit'), () => window.BitSheet.open());
+    act(t('vpet_snooze', 'Tregua 30 min'), () => {
       state.roastGen++; // a roast in flight must not break the truce it predates
       saveVitalsState({ pet: { ...petState(), snoozeUntil: Date.now() + 30 * 60000 } });
-      closeMenu();
       showBubble(t('vpet_snooze_ok', 'Ok. 30 minuti. Poi torno.'), 5000);
     });
-    const mute = document.createElement('button');
-    mute.type = 'button';
-    mute.className = 'vpet-menu-act';
-    mute.textContent = t('vpet_mute_today', 'Zitto per oggi');
-    mute.addEventListener('click', () => {
+    act(t('vpet_mute_today', 'Zitto per oggi'), () => {
       state.roastGen++;
       saveVitalsState({ pet: { ...petState(), muteDay: todayKey() } });
-      closeMenu();
       showBubble(t('vpet_mute_ok', 'Silenzio fino a domani. Ricordati che esisto.'), 5000);
     });
-    menu.append(snooze, mute);
     // The pet is the same Bit as the assistant: one tap to its chat, with a
     // question about the meters ready to send or change.
     if (typeof window.openAiPanel === 'function') {
-      const talk = document.createElement('button');
-      talk.type = 'button';
-      talk.className = 'vpet-menu-act';
-      talk.textContent = t('vpet_talk', 'Parla con Bit');
-      talk.addEventListener('click', () => {
-        closeMenu();
+      act(t('vpet_talk', 'Parla con Bit'), () => {
         window.openAiPanel();
         const input = document.getElementById('ai-text-input');
         if (input && !input.value) input.value = t('vpet_talk_prompt', 'Come sto con i vitali?');
       });
-      menu.appendChild(talk);
     }
     return menu;
   }
-  function toggleMenu(e) {
+  function toggleMenu() {
     const open = document.querySelector('.vpet-menu');
     if (open) { closeMenu(); return; }
+    if (!state.chip) return;
     const menu = buildMenu();
-    const fromChip = !!(e && state.chip && (e.currentTarget === state.chip || state.chip.contains(e.target)));
-    if (!fromChip && state.host) {
-      state.host.appendChild(menu);
-    } else if (state.chip) {
-      // Opened from the topbar chip: no host to nest in, so anchor a fixed
-      // menu right under the chip (clamped to the viewport).
-      menu.classList.add('vpet-menu-anchored');
-      menu.dataset.mood = state.mood;
-      menu.style.setProperty('--vpet-rgb', MOOD_RGB[state.mood] || MOOD_RGB.neutral);
-      document.body.appendChild(menu);
-      const r = state.chip.getBoundingClientRect();
-      const w = menu.offsetWidth || 220;
-      menu.style.top = Math.round(r.bottom + 8) + 'px';
-      menu.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2))) + 'px';
-    } else {
-      return;
-    }
+    // A fixed menu right under the chip (clamped to the viewport).
+    menu.classList.add('vpet-menu-anchored');
+    menu.dataset.mood = state.mood;
+    menu.style.setProperty('--vpet-rgb', MOOD_RGB[state.mood] || MOOD_RGB.neutral);
+    document.body.appendChild(menu);
+    const r = state.chip.getBoundingClientRect();
+    const w = menu.offsetWidth || 220;
+    menu.style.top = Math.round(r.bottom + 8) + 'px';
+    menu.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2))) + 'px';
     setTimeout(() => document.addEventListener('pointerdown', onOutsideMenu, { once: true }), 0);
   }
   function onOutsideMenu(e) {
     const menu = document.querySelector('.vpet-menu');
-    const inside = (state.host && state.host.contains(e.target)) || (state.chip && state.chip.contains(e.target)) || (menu && menu.contains(e.target));
+    const inside = (state.chip && state.chip.contains(e.target)) || (menu && menu.contains(e.target));
     if (inside) {
       // Tap landed back inside the pet/menu — re-arm instead of closing.
       document.addEventListener('pointerdown', onOutsideMenu, { once: true });
@@ -433,7 +353,7 @@
   // ── the escalation tick ──
   function tick() {
     if (!activated()) { teardown(); return; }
-    ensureMounts();
+    mountChip();
     const pet = petCfg();
     const snap = window.VitalsWidget && window.VitalsWidget.snapshot ? window.VitalsWidget.snapshot() : null;
     if (!snap || !snap.enabled) return;
@@ -617,27 +537,17 @@
     if (anyDecay && !snoozed() && !quietNight) glitchPulse(now);
   }
 
-  // Dramatic 1s countdown while the lock warning runs: in the pet's bubble, or
-  // under the topbar chip when Bit lives only there. Aborts the moment the
-  // vital is refilled (the episode disappears) or the pet is torn down.
+  // Dramatic 1s countdown under the chip while the lock warning runs. Aborts the
+  // moment the vital is refilled (the episode disappears) or the pet is torn down.
   function lockCountLine(text) {
-    if (state.host) {
-      const bubble = state.host.querySelector('.vpet-bubble');
-      const txt = state.host.querySelector('.vpet-bubble-txt');
-      if (!bubble || !txt) return;
-      if (state.typeTimer) { clearInterval(state.typeTimer); state.typeTimer = null; }
-      bubble.hidden = !text;
-      if (text) txt.textContent = text;
-      return;
-    }
-    if (text) showChipBubble(text, 1500);
+    if (text) showBubble(text, 1500);
     else if (state.chipBubbleEl) state.chipBubbleEl.hidden = true;
   }
   function startLockCountdown(vital) {
     if (state.lockCountTimer) clearInterval(state.lockCountTimer);
     state.lockCountTimer = setInterval(() => {
       const ep = episodes[vital];
-      if ((!state.host && !state.chip) || !ep || !ep.lockWarnAt || ep.locked) {
+      if (!state.chip || !ep || !ep.lockWarnAt || ep.locked) {
         clearInterval(state.lockCountTimer);
         state.lockCountTimer = null;
         // Don't strand a frozen countdown when it is aborted (truce, presence
@@ -654,7 +564,7 @@
   // ── public API ──
   function sync() {
     if (activated()) {
-      ensureMounts();
+      mountChip();
       if (!state.tickTimer) { state.tickTimer = setInterval(tick, TICK_MS); tick(); }
       if (!state.pcCaps) readPcCaps();
     } else {
@@ -692,7 +602,7 @@
   // frozen span and calls this exactly once — only the crediting surface).
   function onReturn(minsAway) {
     if (!activated() || snoozed()) return;
-    ensureMounts();
+    mountChip();
     state.lastNagAt = Date.now(); // the greeting owns the next NAG_GLOBAL_GAP window
     const gen = state.roastGen;
     roastOrBank('return', '', Math.max(1, Number(minsAway) || 1) * 60000).then((text) => {

@@ -1,19 +1,17 @@
 'use strict';
 
-// "How do you want to use Xenon?": the one question of a new install, in the app that can
-// draw widgets on the screen. It shows the person's real screens and what each will hold
-// (js/first-run/usage-ask-picture.js, rules in js/first-run/usage-ask-plan.js), and the same answer says where
-// the dashboard goes, so "Where do you want Xenon?" (js/paired/surface-picker.js) is left to the
-// browser and to shells without widgets.
-//
-// The person always chooses; the recommended row starts selected. Someone updating is not
-// asked: they get 'both', which moves nothing on any screen. Xenon and Bit change it later.
-// Where this app draws Xenon over the screen, the last step has the person press its key.
+// "How do you want to use Xenon?": the one question of a new install, in the app that draws widgets.
+// It shows the real screens and what each will hold (js/first-run/usage-ask-picture.js, rules in
+// usage-ask-plan.js); the answer also places the dashboard. The recommended row starts selected; an
+// update is not asked ('both' moves nothing). The steps after it, with Back, are js/usage-ask/steps.js.
 (function () {
   const {
-    TITLE, plan, tr, el, current, displays, subLine, keyStep, peekRails, leavesForDriver,
+    TITLE, plan, tr, el, current, displays, subLine, keyStep, peekRails, leavesForDriver, placeSwitch,
+    screenChoice, stepDots, backButton, stepMark, stepsAfter, keyDue, otherWays, inBrowser, choiceRow,
+    paintRows, meetBit,
   } = window.UsageAskPieces;
   const DRIVER_WAIT_MS = 4000; // a window that should have left for the driver page and did not
+  const STEPS_WAIT_MS = 8000;  // the most Continue waits for steps.js, as that file waits for its own
 
   let overlay = null;
   let picture = null;
@@ -21,11 +19,11 @@
   let list = [];
   let advised = '';
   let picked = '';
-  let dash = '';
+  const where = screenChoice();   // which screen takes the dashboard and which the widgets
   let touched = false;   // a row was chosen: a late list of screens must not change it
-  let tapped = false;    // a screen was tapped: a late list must not move the dashboard
   let leaving = false;
-
+  let question = [];   // the question's own nodes, put back by Back
+  let stepsCame = Promise.resolve();   // steps.js, asked for when the question opens
 
   // Only in the app on this PC, where the widgets can be drawn, and only once.
   function shouldAsk() {
@@ -44,7 +42,7 @@
     list = displays();
     advised = plan().advice(list);
     if (!touched || !plan().cards(list).includes(picked)) picked = advised;
-    if (!tapped || !list.some((d) => d.id === dash)) dash = plan().dashScreen(list);
+    where.read(list);
   }
 
   function nameById(id) {
@@ -54,10 +52,9 @@
 
   function bodyOf(mode) {
     const many = plan().several(list);
-    const desk = nameById(plan().deskScreen(list, mode === 'both' ? dash : ''));
-    const fill = (key, fallback) => tr(key, fallback).replace('{dash}', nameById(dash)).replace('{desk}', desk);
+    const fill = (key, fallback) => tr(key, fallback).replace('{dash}', nameById(where.dash)).replace('{desk}', nameById(where.deskOf(list, mode)));
     if (mode === 'both') return fill('usage_ask_both_body', 'The dashboard on {dash}, the widgets on {desk}.');
-    if (mode === 'phone') return tr('usage_ask_phone_body', 'Widgets here, the dashboard on your phone or tablet over your Wi-Fi.');
+    if (mode === 'phone') return tr('usage_ask_phone_body', 'The dashboard on your phone or tablet, over your Wi-Fi. Then you choose whether to keep Xenon on this PC too.');
     if (mode === 'widgets') {
       return many ? fill('usage_ask_widgets_body', 'Widgets on {desk}, over the desktop. No window.')
         : tr('usage_ask_widgets_one_body', 'Widgets on the desktop, over the wallpaper.');
@@ -67,16 +64,9 @@
   }
 
   function paint() {
-    const movable = plan().several(list) && (picked === 'both' || picked === 'dashboard');
-    overlay.querySelectorAll('.ua-card').forEach((b) => {
-      const on = b.dataset.mode === picked;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-checked', on ? 'true' : 'false');
-      b.tabIndex = on ? 0 : -1;
-      b.querySelector('.ua-body').textContent = bodyOf(b.dataset.mode);
-    });
-    picture.paint({ shows: plan().scene({ mode: picked, list, dash }), dash, phoneOn: picked === plan().PHONE, movable });
-    overlay.querySelector('.ua-hint').classList.toggle('is-on', movable);
+    const movable = plan().choosable(picked, list);
+    paintRows(overlay, picked, bodyOf);
+    where.paint(overlay, picture, picked, list, movable);
   }
 
   function focusChosen() {
@@ -91,21 +81,7 @@
     focusChosen();
   }
 
-  function row(mode) {
-    const b = el('button', 'ua-card');
-    b.type = 'button';
-    b.dataset.mode = mode;
-    b.setAttribute('role', 'radio');
-    const title = el('span', 'ua-row-title');
-    title.append(el('b', '', tr(TITLE[mode], mode)));
-    if (mode === advised) title.append(el('span', 'ua-rec', tr('usage_ask_recommended', 'Recommended')));
-    const words = el('span', 'ua-words');
-    words.append(title, el('span', 'ua-body'));
-    b.append(el('span', 'ua-ring'), words);
-    b.addEventListener('click', () => choose(mode));
-    b.addEventListener('dblclick', () => confirm());
-    return b;
-  }
+  const row = (mode) => choiceRow(mode, tr(TITLE[mode], mode), { advised: mode === advised, onPick: choose, onGo: () => confirm() });
 
   // Rows and picture depend on the list of screens, so both are redrawn with it.
   function fill() {
@@ -115,22 +91,6 @@
     paint();
   }
 
-  function phoneLine() {
-    const line = el('p', 'ua-phone', tr('usage_ask_phone_line', 'Want the dashboard on a phone or tablet?'));
-    const go = el('button', 'ua-phone-go', tr('usage_ask_phone_go', 'Set it up'));
-    go.type = 'button';
-    go.addEventListener('click', () => confirm(plan().PHONE));
-    line.append(' ', go);
-    return line;
-  }
-
-  function mountBit(host) {
-    if (!window.BitApp || typeof window.BitApp.mount !== 'function') return;
-    const hold = window.BitApp.TILE_HOLD.filter((name) => name !== 'overlay-frozen');
-    bit = window.BitApp.mount(host, { mood: 'idle', fidgets: true, calm: true, label: 'Bit', hold });
-    if (bit && window.BootSplash) window.BootSplash.whenGone(() => { if (bit) bit.play('hello'); });
-  }
-
   function build() {
     overlay = el('div', 'sp-overlay ua-overlay');
     overlay.setAttribute('role', 'dialog');
@@ -138,16 +98,18 @@
     overlay.setAttribute('aria-labelledby', 'ua-title');
     picture = window.UsageAskPicture.create({
       nameOf: plan().nameOf,
-      tapLabel: (name) => tr('usage_ask_screen_aria', 'Put the dashboard on {name}').replace('{name}', name),
-      onTap: (id) => { dash = id; tapped = true; paint(); },
+      tapLabel: (name) => where.tapLabel(picked, name),
+      onTap: (id) => { where.tap(picked, list, id); paint(); },
     });
     const left = el('div', 'ua-left');
-    left.append(picture.node, el('p', 'ua-hint', tr('usage_ask_screen_hint', 'Tap a screen to put the dashboard there.')));
+    left.append(placeSwitch((next) => { where.what = next; paint(); }), picture.node, el('p', 'ua-hint'));
     const head = el('div', 'ua-head');
     const face = el('span', 'sp-bit');
     const title = el('h2', '', tr('usage_ask_title', 'How do you want to use Xenon?'));
     title.id = 'ua-title';
-    head.append(face, title);
+    const titles = el('div', 'ua-titles');
+    titles.append(stepDots(), title);
+    head.append(face, titles);
     const cards = el('div', 'ua-cards');
     cards.setAttribute('role', 'radiogroup');
     cards.setAttribute('aria-labelledby', 'ua-title');
@@ -155,17 +117,19 @@
     go.type = 'button';
     go.addEventListener('click', () => confirm());
     const right = el('div', 'ua-right');
-    right.append(head, subLine(), cards, go, phoneLine());
+    right.append(head, subLine(), cards, go, otherWays(() => confirm(plan().PHONE), () => confirm(plan().BROWSER)));
+    question = [...right.children];
     const box = el('div', 'ua-box');
     box.append(left, right);
     overlay.append(box);
     document.body.appendChild(overlay);
-    mountBit(face);
+    bit = meetBit(face);
   }
 
   function close() {
     if (!overlay) return;
     if (window.UsageAskKey?.isOn()) window.UsageAskKey.cancel();
+    if (window.UsageAskPreset?.isOn()) window.UsageAskPreset.cancel();
     document.removeEventListener('keydown', onKey, true);
     overlay.remove();
     overlay = null;
@@ -194,8 +158,8 @@
   }
 
   // One at a time: each looks at the places the last one took.
-  async function placeStarters(answer) {
-    for (const action of plan().starters(answer, list)) {
+  async function placeStarters(answer, preset) {
+    for (const action of plan().starters(answer, list, preset, plan().shownNow())) {
       try {
         const res = await fetch(SERVER + '/actions/run', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(action),
@@ -211,28 +175,62 @@
   async function confirm(mode = picked) {
     if (leaving) return;
     leaving = true;
-    const answer = plan().answer({ mode, list, dash });
-    const key = await keyStep(overlay, answer);
-    const toDriver = leavesForDriver(answer);
-    // The dialog melts into what the person just chose. "Widgets only" has no dashboard to
-    // melt into: the dialog stays until the window goes, so the dashboard never shows.
-    if (!toDriver) await window.XenonMelt(close);
+    let answer = plan().answer({ mode, list, dash: where.dash, desk: where.desk });
+    const total = 1 + stepsAfter(answer);   // counted once: the dots never change under the person
+    const kit = {
+      tr, el, total, keyDue: keyDue(answer), backButton,
+      key: (back) => keyStep(overlay, answer, back),
+      mark: (n) => stepMark(overlay, n, total),
+    };
+    // Continue pressed the moment the question shows: steps.js may still be on its way, and without it
+    // the layouts were skipped without a word. Wait for it a moment; still not there: only the key.
+    if (!window.UsageAskSteps) {
+      await Promise.race([stepsCame, new Promise((resolve) => setTimeout(resolve, STEPS_WAIT_MS))]);
+      if (!overlay) return;   // closed while it waited
+    }
+    const steps = window.UsageAskSteps;
+    const made = steps ? await steps.walk(overlay, answer, picture, kit) : { key: await kit.key() };
+    if (!overlay) return;   // closed under a step: nothing was answered
+    if (!made) { reopen(); return; }   // Back from the first step
+    const { preset = null, key = '' } = made;
+    let toDriver = leavesForDriver(answer);
+    // The dialog melts into what the person just chose, or into Bit's birth where one is due
+    // (companion.js). "Widgets only" has no dashboard to melt into: the dialog stays until the
+    // window goes, so the dashboard never shows; with a birth due it melts into that stage, and the
+    // window goes when the stage does (layers-shell.js).
+    const melt = !toDriver || window.BitCompanion?.meeting?.() === true;
+    if (melt) await window.XenonMelt(() => { close(); window.dispatchEvent(new CustomEvent('xenon-first-run-done')); });
     placeDashboard(answer);
+    steps?.apply(preset, answer, tr);
     // Before the mode: 'widgets' trades this page for the small driver page.
-    await placeStarters(answer);
+    await placeStarters(answer, preset);
+    if (answer.browser) ({ answer, toDriver } = await inBrowser(answer, close));
     const saved = typeof updateUsageMode === 'function' ? updateUsageMode(answer.usage) : null;
+    window.XenonUsageMarks?.mark('start.mode.' + answer.usage);   // first week (usage-marks)
+    if (preset) window.XenonUsageMarks?.mark('start.preset.' + preset.id);
     if (key === 'other') openMenu('keys');
     if (answer.usage !== 'widgets' && !answer.phone) peekRails();
     await saved;
-    if (toDriver) setTimeout(close, DRIVER_WAIT_MS);
+    if (toDriver && !melt) setTimeout(close, DRIVER_WAIT_MS);
     leaving = false;
+  }
+
+  // Back from the first step: the question again, as the person left it.
+  function reopen() {
+    leaving = false;
+    overlay.querySelector('.ua-right').replaceChildren(...question);
+    overlay.querySelector('.ua-head h2').textContent = tr('usage_ask_title', 'How do you want to use Xenon?');
+    /** @type {HTMLElement} */ (overlay.querySelector('.ua-left')).inert = false;
+    stepMark(overlay, 1, 1 + stepsAfter({ phone: false }));
+    fill();
+    focusChosen();
   }
 
   // Arrows move the choice like any radio group; Enter confirms, unless it is on a screen or
   // the phone key, which have their own click. No Esc: the question has no "later", and the
   // preselected answer is one tap away.
   function onKey(e) {
-    if (!overlay || window.UsageAskKey?.isOn()) return;
+    if (!overlay || leaving || window.UsageAskKey?.isOn()) return;
     overlay.classList.add('is-keyed');
     const modes = plan().cards(list);
     const i = modes.indexOf(picked);
@@ -249,11 +247,15 @@
 
   function open() {
     touched = false;
-    tapped = false;
     leaving = false;
+    where.reset();
     read();
     build();
+    stepMark(overlay, 1, 1 + stepsAfter({ phone: false }));
     fill();
+    // The steps after the question come with it, not with every page (js/usage-ask/steps.js).
+    if (window.UsageAskSteps) window.UsageAskSteps.prepare();
+    else stepsCame = new Promise((resolve) => document.head.append(Object.assign(el('script'), { src: 'js/usage-ask/steps.js', onload: () => { window.UsageAskSteps?.prepare(); resolve(); }, onerror: resolve })));
     document.addEventListener('keydown', onKey, true);
     document.body.classList.add('first-run-asking');
     if (window.XenonToast) window.XenonToast.dismissAll();
@@ -279,5 +281,7 @@
     focusChosen();
   }
 
-  window.UsageAsk = { maybeStart, shouldAsk, onDisplays, isOpen: () => !!overlay, close };
+  // The rows and elements it is drawn from, for the browser's own question (js/paired/surface-picker.js).
+  const pieces = Object.freeze({ el, subLine, choiceRow, paintRows, meetBit });
+  window.UsageAsk = { maybeStart, shouldAsk, onDisplays, isOpen: () => !!overlay, close, pieces };
 })();

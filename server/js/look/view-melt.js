@@ -11,11 +11,14 @@
     || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   window.XenonMelt = function melt(change) {
+    const root = document.documentElement;
     if (typeof document.startViewTransition !== 'function' || calm()) {
-      change();
+      // No fade, but what opens inside the change still knows it came from one (birth.js draws
+      // its ground at once): fading in by itself, it let the dashboard show for a moment.
+      root.classList.add(MELTING);
+      try { change(); } finally { root.classList.remove(MELTING); }
       return Promise.resolve();
     }
-    const root = document.documentElement;
     root.classList.add(MELTING);
     return document.startViewTransition(change).finished
       .catch((e) => console.warn('[melt] the fade did not run', e))

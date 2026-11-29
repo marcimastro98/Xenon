@@ -90,7 +90,14 @@ test('the page has each mark once, and the route composes it for the surface it 
   assert.equal(HTML.split('<html lang="en" data-layer-lite>').length, 2);
   const s = engineSource();
   assert.match(s, /const tiles = LayersModel\.liteTilesFor\(_serverHubSettings\.layers, layerKey\);/);
-  assert.match(s, /await sendPage\(LayerPage\.compose\(lite, tiles, dashboard\)\);/);
+  assert.match(s, /await sendPage\(LayerPage\.withGlass\(LayerPage\.compose\(lite, tiles, dashboard\), layerKey\)\);/);
+  // The dashboard a widget window gets when its tiles need it carries the glass too, on this machine only.
+  assert.match(s, /if \(!isRemote && LayersModel\.isSurfaceKey\(layerKey\)\) html = LayerPage\.withGlass\(html, layerKey\);/);
+  // One of each, so the glass lands once, in the right place.
+  for (const page of [HTML, DASHBOARD]) {
+    assert.equal(page.split('</head>').length, 2);
+    assert.equal(page.split('</body>').length, 2);
+  }
 });
 
 test('the Media tile comes cut from the dashboard, with its lyrics and waveform but not the topbar', () => {

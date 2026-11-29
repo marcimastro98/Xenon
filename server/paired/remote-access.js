@@ -200,9 +200,9 @@ const DEFAULT_GET_MUTATORS = new Set([
   // navigation to it. /api/phone, /contacts, /calls, /messages and /message are
   // deliberately absent: they are reads a paired device is meant to make.
   '/api/phone/dial', '/api/phone/send',
-  // The gallery's new copies: a paired device makes them, by POST only (each writes a file or runs
-  // the encoder or whisper on the PC). Last, the hardware scan for local models: it saves in the settings.
-  '/captures/trim', '/captures/clips', '/captures/export', '/captures/export-cancel', '/captures/transcribe', '/api/ai-local/scan',
+  // The gallery's new copies, the hardware scan for local models, the pump screens and the personal Bit: a paired device makes
+  // them by POST only (each writes a file, runs a program on the PC or saves the settings; its menu reads the pumps in the menu state).
+  '/captures/trim', '/captures/clips', '/captures/export', '/captures/export-cancel', '/captures/transcribe', '/api/ai-local/scan', '/pump', '/pump/hello', '/pump/here', '/pump/colors', '/pump/picture', '/api/lighting/icue-import', '/api/bit/hatch', '/api/bit/wear', '/api/bit/name', '/api/bit/prefs', '/api/bit/seen', '/api/bit/talk', '/api/bit/publish', '/api/bit/claim', '/api/bit/buy', '/api/bit/perk', '/api/home/cameras/consent', '/api/usage/mark', '/api/checkin/filed', '/api/checkin/answer',
 ]);
 let _getMutators = DEFAULT_GET_MUTATORS;
 

@@ -126,7 +126,10 @@ function applySystemInto(root, data) {
   const metricBtn = sf(root, 'gpu-metric-btn');
   if (metricBtn) metricBtn.style.display = hasVram ? '' : 'none';
 
-  set('gpu-name', data.gpuName || t('gpu_loading'));
+  // A full answer with neither a name nor a load has no GPU to read (a VM, a container): it
+  // says so instead of "detecting" for ever.
+  const noGpu = !systemAnswerPartial && !data.gpuName && (data.gpu === null || data.gpu === undefined);
+  set('gpu-name', data.gpuName || t(noGpu ? 'gpu_unavailable' : 'gpu_loading'));
   set('gpu-name-head', shortHwName(data.gpuName));
   const gpuTemp = Number(data.gpuTemp);
   set('gpu-head-temp', (Number.isFinite(gpuTemp) && gpuTemp > 0) ? toDisplayHwTemp(gpuTemp) + '°' + hwTempUnitSuffix() : '');

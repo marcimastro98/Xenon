@@ -190,8 +190,6 @@
 :root[data-appearance="light"] .sparks-pack-best,
 :root[data-appearance="light"] .spot-row-name b,
 :root[data-appearance="light"] .sbw-notice,
-:root[data-appearance="light"] .sp-card-head svg,
-:root[data-appearance="light"] .sp-screen-tag,
 :where(:root[data-appearance="light"]) .sys-tab.active,
 :root[data-appearance="light"] .stat-spark,
 :where(:root[data-appearance="light"]) .stat-head-temp,

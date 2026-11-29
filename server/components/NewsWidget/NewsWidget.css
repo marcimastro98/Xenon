@@ -57,6 +57,12 @@
 .nw-chip-rm { width: 18px; height: 18px; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: inherit; opacity: 0.6; cursor: pointer; transition: opacity 0.12s, background 0.12s; }
 .nw-chip-rm:hover { opacity: 1; background: rgba(255,255,255,0.14); }
 .nw-chip-rm svg { width: 11px; height: 11px; }
+/* A finger needs more than 18px to remove a feed: the key grows inside its own chip, so a tap
+   on the name never lands on it. */
+@media (any-pointer: coarse) {
+  .nw-chip { padding: 2px 2px 2px 12px; }
+  .nw-chip-rm { width: 32px; height: 32px; }
+}
 
 /* Settings-side feed manager — the same add box and chips, mounted in the News
    settings pane so the feeds stay reachable when no News tile is on the

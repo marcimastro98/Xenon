@@ -13,6 +13,9 @@ const { CAPABILITIES } = require('../js/capabilities/capability-catalog.js');
 const { ACTION_CATALOG, validateAction } = require('../js/deck/deck-actions.js');
 const { createRegistry } = require('../actions/registry.js');
 const { createCapabilities, aiFunctions, aiAction } = require('../capabilities/index.js');
+
+// Keys are named for the machine the server runs on (deck-shortcuts.js hostIsMac).
+const keyNames = (pc, mac) => (process.platform === 'darwin' ? mac : pc);
 const SERVER = engineSource();
 const I18N = appStringsSource();
 
@@ -257,7 +260,7 @@ test('list, remove by name and the show/hide switch', async () => {
   assert.equal(list.enabled, true);
   assert.deepEqual(list.placed.map(p => p.widget), ['weather', 'weather', 'Wall Plate']);
 
-  assert.equal(list.overlayShortcut, 'Ctrl + Shift + F9');
+  assert.equal(list.overlayShortcut, keyNames('Ctrl + Shift + F9', 'Control + Shift + F9'));
   assert.equal(list.hidden, undefined);
 
   assert.deepEqual(await run.run({ type: 'layersToggle', mode: 'toggle' }), { ok: true, surface: 'all', shown: false, enabled: false });
@@ -287,15 +290,15 @@ test('the overlay shortcut: default, a new combo, off, and the ones that are tak
   const L = fakeLayers();
   const run = runner(L);
   const placed = await run.run({ type: 'layerPlace', widget: 'weather', surface: 'overlay' });
-  assert.equal(placed.toggleShortcut, 'Ctrl + Shift + F9', 'the AI can say how to hide it');
+  assert.equal(placed.toggleShortcut, keyNames('Ctrl + Shift + F9', 'Control + Shift + F9'), 'the AI can say how to hide it');
   assert.equal((await run.run({ type: 'layerPlace', widget: 'media' })).toggleShortcut, undefined, 'desktop widgets have none');
 
-  assert.deepEqual(await run.run({ type: 'layersShortcut', combo: 'Alt+Shift+O' }), { ok: true, key: 'overlay', shortcut: 'Alt + Shift + O' });
+  assert.deepEqual(await run.run({ type: 'layersShortcut', combo: 'Alt+Shift+O' }), { ok: true, key: 'overlay', shortcut: keyNames('Alt + Shift + O', 'Option + Shift + O') });
   assert.equal(L.state.layers.overlayKey, 'alt+shift+o');
   assert.deepEqual(await run.run({ type: 'layersShortcut', combo: 'none' }), { ok: true, key: 'overlay', shortcut: 'off' });
   assert.equal(L.state.layers.overlayKey, 'off');
   assert.equal((await run.run({ type: 'layerPlace', widget: 'system', surface: 'overlay' })).toggleShortcut, undefined);
-  assert.deepEqual(await run.run({ type: 'layersShortcut', combo: '' }), { ok: true, key: 'overlay', shortcut: 'Ctrl + Shift + F9' });
+  assert.deepEqual(await run.run({ type: 'layersShortcut', combo: '' }), { ok: true, key: 'overlay', shortcut: keyNames('Ctrl + Shift + F9', 'Control + Shift + F9') });
 
   const writes = L.state.writes;
   assert.equal((await run.run({ type: 'layersShortcut', combo: 'alt+f10' })).error, 'reserved', 'NVIDIA instant replay');

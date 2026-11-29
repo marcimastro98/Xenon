@@ -39,7 +39,9 @@ const branches = {
           installed = true;
         } catch { /* exe absent -> not installed */ }
       }
-      json({ mode, installed });
+      // The installer (install-native.ps1) is Windows only: on a Mac or Linux the app
+      // comes as its own download, and the promo would offer what cannot run there.
+      json({ mode, installed, offered: process.platform === 'win32' });
     } catch (e) { err500(e.message); }
   },
 

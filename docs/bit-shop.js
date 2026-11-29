@@ -1,0 +1,66 @@
+// docs/bit-shop.js: the shop on the Bit page (bit.html#shop). A made-up Bit wears the item tapped,
+// and every item's card shows that same Bit wearing it; "Another Bit" draws a new one at random,
+// since every Bit is its own. The list is written in the page (tools/bit-shop-site.mjs), so names
+// and prices read without this script. Needs /create/bit-kit.js first. The pictures are <img> of
+// an SVG the engine wrote, never markup.
+(() => {
+  'use strict';
+  const X = globalThis.Xenon;
+  const list = document.getElementById('bit-items');
+  const fit = document.getElementById('bit-fit');
+  if (!list || !fit || !X || !X.bit || !X.bitGenome || !X.bitLook || !X.bitWardrobe || !X.bitPlayer) return;
+  const W = X.bitWardrobe;
+  const GROUND = '#15191c'; // the pictures' own ground (.bitp-item-pic)
+  const BIG = 320;
+  const SMALL = 160;
+  const nameEl = document.getElementById('bit-fit-name');
+  const priceEl = document.getElementById('bit-fit-price');
+  const other = document.getElementById('bit-fit-other');
+  const buttons = [...list.querySelectorAll('.bitp-item[data-item]')].filter((b) => W.item(b.dataset.item));
+  if (!buttons.length) return;
+  let seed = 'c42e7b19a05d36f8'; // invented, so it is nobody's Bit
+  let drawn = 0;
+
+  function picture(id, size) {
+    const look = X.bitLook.lookOf(X.bitGenome.decode(seed), { worn: W.outfit([id]), background: GROUND });
+    const clip = X.bit.clip('pose') || X.bit.clip('idle');
+    const svg = X.bit.frameSvg(clip, X.bitPlayer.stillIndex(clip), { size, look, clipId: 'bits' + drawn++ });
+    const img = new Image(size, size);
+    img.alt = '';
+    img.decoding = 'async';
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    return img;
+  }
+
+  function draw(box, id, size) {
+    try { box.replaceChildren(picture(id, size)); } catch { /* an item the engine cannot draw keeps its last picture */ }
+  }
+
+  let chosen = buttons[0];
+  function choose(btn) {
+    chosen = btn;
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b === btn));
+    draw(fit, btn.dataset.item, BIG);
+    nameEl.textContent = btn.querySelector('b')?.textContent || '';
+    const price = btn.querySelector('.bitp-price');
+    priceEl.replaceChildren(...(price ? [...price.childNodes].map((node) => node.cloneNode(true)) : []));
+  }
+
+  function drawAll() {
+    for (const b of buttons) draw(b.querySelector('.bitp-item-pic'), b.dataset.item, SMALL);
+    choose(chosen);
+  }
+
+  list.addEventListener('click', (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('.bitp-item') : null;
+    if (btn && buttons.includes(btn)) choose(btn);
+  });
+  if (other && globalThis.crypto && crypto.getRandomValues) {
+    other.hidden = false;
+    other.addEventListener('click', () => {
+      seed = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('');
+      drawAll();
+    });
+  }
+  drawAll();
+})();

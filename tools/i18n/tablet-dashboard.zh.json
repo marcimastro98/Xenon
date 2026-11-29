@@ -4,7 +4,7 @@
     "meta.desc": "让旧平板或手机的浏览器显示电脑温度、媒体、麦克风静音和 Deck 按键。它不是扩展显示器。",
     "tab.h1": "把旧平板或手机用作电脑的仪表盘",
     "tab.lede": "一台不再使用的平板或手机可以放在键盘旁边，显示温度、媒体、麦克风静音、音频切换和按键网格，内容由电脑通过你自己的 Wi-Fi 提供。平板上无需安装任何东西。",
-    "tab.updated": "最后更新：2026年9月27日",
+    "tab.updated": "最后更新：2026年11月28日",
     "tab.jump.what": "你能得到什么",
     "tab.jump.how": "工作原理",
     "tab.jump.setup": "设置方法",
@@ -12,7 +12,7 @@
     "tab.jump.faq": "常见问题",
     "tab.h.what": "你能得到什么",
     "tab.what.p1": "一台还能用却闲置着的平板或手机，立在键盘旁边，就能成为你的电脑缺少的那块屏幕：玩游戏时瞥一眼 CPU 和 GPU 温度，通话时点一下静音麦克风，跳过一首歌，把音频切到耳机，启动 OBS，或者查看原本需要按 Alt+Tab 切出去才能看的通知。",
-    "tab.what.p2": "Xenon 就是这样的仪表盘。它是免费的，运行在 Windows 上（macOS 和 Linux 为测试版），平板上无需安装任何东西：仪表盘在它自带的浏览器中打开。",
+    "tab.what.p2": "Xenon 就是这样的仪表盘。它是免费的，运行在 Windows、macOS 和 Linux 上，平板上无需安装任何东西：仪表盘在它自带的浏览器中打开。",
     "tab.h.how": "工作原理",
     "tab.how.p1": "Xenon 在电脑上作为一个小型本地服务运行，并在你自己的网络中提供仪表盘。平板或手机像打开网页一样打开它，所以 iPad、Android 平板、旧的 Fire 平板、iPhone 或任何带浏览器的手机都可以使用，设备上也没有需要保持更新的应用。配对通过电脑上显示的二维码完成；每台已配对的设备都会列出来，并且可以单独移除。在你的 Wi-Fi 下，平板直接与电脑通信，不经过云服务。不过 Xenon 本身的某些功能仍会联网，比如检查更新、目录和天气。",
     "tab.how.p2": "你看到的是真正的仪表盘，不是遥控器：和显示器上一样的磁贴、一样的主题、一样的页面，并按平板的形状重新排列。触控目标的大小适合手指操作。",
@@ -37,7 +37,7 @@
     "tab.faq.q5": "它免费吗？",
     "tab.faq.a5": "免费。没有付费版，无需账号，没有广告。源代码以非商业许可证托管在 GitHub 上。",
     "tab.cta.h": "下载 Xenon",
-    "tab.cta.p": "一个安装程序，无需账号；你的设置保存在你的电脑上。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">下载 Windows 版 Xenon</a>，或者获取 <a href=\"https://github.com/marcimastro98/Xenon/releases/latest\" rel=\"noopener\">macOS 和 Linux 测试版</a>。有问题请到 <a href=\"https://discord.gg/MBVrw9kZyg\" rel=\"noopener\">Discord</a> 提问。",
+    "tab.cta.p": "一个安装程序，无需账号；你的设置保存在你的电脑上。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">下载 Windows 版 Xenon</a>，或者获取 <a href=\"https://github.com/marcimastro98/Xenon/releases/latest\" rel=\"noopener\">macOS 和 Linux 版本</a>。有问题请到 <a href=\"https://discord.gg/MBVrw9kZyg\" rel=\"noopener\">Discord</a> 提问。",
     "ld.q1": "平板需要安装应用吗？",
     "ld.a1": "不需要。任何浏览器都可以；仪表盘由电脑通过你自己的 Wi-Fi 提供。",
     "ld.q2": "旧的 iPad 或 Android 平板能用吗？",
@@ -48,6 +48,10 @@
     "ld.a4": "可以，方法一样。布局会针对手机屏幕重新排列。",
     "ld.q5": "Xenon 免费吗？",
     "ld.a5": "免费。没有付费版，无需账号，没有广告。源代码以非商业许可证托管在 GitHub 上。",
-    "tab.pic.alt": "平板上的 Xenon 仪表盘：音乐、歌词、系统图表和一组 Deck 按键"
+    "tab.pic.alt": "平板上的 Xenon 仪表盘：音乐、歌词、系统图表和一组 Deck 按键",
+    "tab.faq.q6": "能用手机查看电脑温度吗？",
+    "tab.faq.a6": "可以，目前是测试版。按上面的步骤配对手机后，手机浏览器里的“系统”磁贴会显示 CPU 和 GPU 的温度与负载，以及游戏内帧率。在 Windows 上，CPU 温度需要先安装一次传感器：在电脑上按<strong>安装传感器</strong>，然后接受 Windows 的提示。<a href=\"/sensor-panel.html\">传感器面板指南</a>列出了所有读数。",
+    "ld.q6": "能用手机查看电脑温度吗？",
+    "ld.a6": "可以，目前是测试版。按上面的步骤配对手机后，手机浏览器里的“系统”磁贴会显示 CPU 和 GPU 的温度与负载，以及游戏内帧率。在 Windows 上，CPU 温度需要先安装一次传感器：在电脑上按安装传感器，然后接受 Windows 的提示。传感器面板指南列出了所有读数。"
   }
 }

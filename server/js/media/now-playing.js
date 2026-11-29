@@ -16,12 +16,13 @@ function applyMediaInto(root, ctx) {
   const art = mf(root, 'media-art'), bg = mf(root, 'media-bg');
   const pi = mf(root, 'play-icon'), pa = mf(root, 'pause-icon');
   if (ctx.empty) {
-    // Minimal on purpose: no app name and no hint on screen. The title stays for
-    // screen readers, hidden by the CSS without moving the controls.
+    // No app name; the title and a line say what the tile is for, where a song's words go,
+    // so the keys do not move when one starts (#154).
     if (app) app.textContent = '';
     if (title) title.textContent = t('media_empty_title');
-    if (artist) artist.textContent = '';
+    if (artist) artist.textContent = t('media_empty_line');
     if (art) { art.classList.remove('has-image'); art.style.backgroundImage = ''; }
+    addIdleMarks(art);
     root.classList.remove('has-image');
     if (bg) bg.style.backgroundImage = '';
     if (pi) pi.style.display = '';
@@ -45,6 +46,16 @@ function applyMediaInto(root, ctx) {
   }
   if (pi) pi.style.display = ctx.playing ? 'none' : '';
   if (pa) pa.style.display = ctx.playing ? '' : 'none';
+  // Nothing playing: under the note, the marks of the players the tile knows by name, so the
+  // empty cover says what will fill it (LiquidPlayer.css shows them; static, trusted SVG).
+  function addIdleMarks(art) {
+    const box = art?.querySelector('.media-placeholder');
+    if (!box || box.querySelector('.ph-apps') || typeof MEDIA_BRAND_ICONS !== 'object') return;
+    const row = document.createElement('div');
+    row.className = 'ph-apps';
+    row.innerHTML = Object.values(MEDIA_BRAND_ICONS).map((b) => b.svg).join('');
+    box.appendChild(row);
+  }
 }
 
 // ── Shared playback clock ─────────────────────────────────────────

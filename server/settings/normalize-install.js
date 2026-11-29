@@ -9,6 +9,7 @@ const {
 const { normalizeSurfaceChoice, surfaceChoiceFrom } = require('./normalize-surface.js');
 const { normalizeServerOnboarding } = require('../first-run/settings-normalize.js');
 const { WEATHER_LANGS } = require('../weather/setting-values.js');
+const { normalizeBgFront } = require('../js/look/bg-front.js');
 
 function normalizeHubInstall(source) {
   return {
@@ -18,6 +19,8 @@ function normalizeHubInstall(source) {
     // stripped. A bounded passthrough keeps settings.json safe.
     gameMode: typeof source.gameMode === 'boolean' ? source.gameMode : true,
     bgGuard: typeof source.bgGuard === 'boolean' ? source.bgGuard : true,
+    // A code background's front layer: on/off and opacity (client-owned, one rule).
+    bgFront: normalizeBgFront(source.bgFront),
     // Safe mode: temporarily disables third-party widgets and custom theming
     // (nothing is uninstalled). Client-enforced; persisted so it survives restarts.
     safeMode: source.safeMode === true,

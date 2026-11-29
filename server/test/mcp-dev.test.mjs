@@ -121,6 +121,17 @@ test('cleanReport: keeps the fields and sizes the tools hand on', () => {
   assert.ok(!issues.errors[0].message.includes('\u0007'));
   assert.equal(issues.errors[0].count, 3);
   assert.deepEqual(issues.perf, { level: 'heavy', longTaskMsPerMin: 900, layoutShifts: 2 });
+  // What the tile cuts off: known fields only, names cut short, the list kept to its size.
+  const fit = cleanReport('issues', { found: true, fit: { w: 2193, h: 593, items: [
+    { kind: 'past', by: 'tile', side: 'right', px: 212, sel: 'div.day' + 'x'.repeat(80), nth: 7, of: 7, count: 2, junk: 1 },
+    { kind: 'cut', by: 'box', side: 'right', px: 40, sel: 'p.title', in: 'li.row', nth: 2, of: 5, count: 1 },
+  ] } }).fit;
+  assert.deepEqual(fit.items[1], { kind: 'cut', by: 'box', side: 'right', px: 40, sel: 'p.title', in: 'li.row', nth: 2, of: 5, count: 1 });
+  assert.equal(fit.items[0].sel.length, 50);
+  assert.equal('junk' in fit.items[0] || 'in' in fit.items[0], false);
+  assert.deepEqual([fit.width, fit.height], [2193, 593]);
+  assert.equal(cleanReport('issues', { found: true }).fit, null, 'no look yet');
+  assert.equal(cleanReport('issues', { fit: { w: 1, h: 1, items: new Array(50).fill({ kind: 'past' }) } }).fit.items.length, 20);
   assert.equal(cleanReport('issues', { errors: new Array(50).fill({ kind: 'error', message: 'm' }) }).errors.length, 20);
   // Known to this dashboard is not the same as in view: only a true onScreen passes.
   assert.equal(issues.onScreen, false);
@@ -160,6 +171,24 @@ test('ask place: only the first dashboard is told to act', async () => {
   assert.equal(dev.report(q.reqId, { ready: true }), true);
   assert.equal(dev.report(q.reqId, { ready: true }), false);
   assert.deepEqual(await p, { placed: true });
+});
+
+test('ask import: the code reaches only the dashboard that takes it, never the broadcast', async () => {
+  const { dev, events } = setup();
+  const p = dev.ask('import', { id: '', kind: 'bg' }, 2500, { code: 'XP1-secret-size' });
+  const [, q] = events.at(-1);
+  assert.ok(!JSON.stringify(q).includes('XP1-secret-size'), 'paired phones hear the broadcast');
+  assert.deepEqual(dev.report(q.reqId, { ready: true }), { payload: { code: 'XP1-secret-size' } });
+  assert.equal(dev.report(q.reqId, { ready: true }), false, 'a second window does not open it too');
+  assert.deepEqual(await p, { placed: true });
+});
+
+test('ask screen: the dashboard\'s box is cleaned like a tile\'s', async () => {
+  const { dev, events } = setup();
+  const p = dev.ask('screen', { id: '' });
+  const [, q] = events.at(-1);
+  dev.report(q.reqId, { found: true, rect: { left: 0, top: 0, width: 800, height: 480, screenX: 5, screenY: 6, extra: 1 }, dpr: 1.5 });
+  assert.deepEqual(await p, { found: true, rect: { left: 0, top: 0, width: 800, height: 480, screenX: 5, screenY: 6 }, dpr: 1.5 });
 });
 
 test('close: pending questions resolve, pairings go', async () => {

@@ -23,6 +23,10 @@ const HUB_DEFAULTS_APP = Object.freeze({
   // cannot say it, being on for everyone by default: the app and a screen that
   // embeds the dashboard never ask, so they never get a browser tab at sign-in.
   autoOpenArmed: false,
+  // The person chose the browser for the dashboard in the first question, and the app shows
+  // widgets only: the tab at sign-in opens though the app starts too (browser-auto-open.js).
+  // Engine-owned like autoOpenArmed: POST /api/starter/browser is its only writer.
+  browserDashboard: false,
   // Anonymous version ping — ON by default for installs made from v4.8.0 onwards;
   // the switch is in Settings → Generale → Aggiornamenti. Sends only {version, os}
   // on the update check the app already makes; never the install id. See
@@ -91,6 +95,7 @@ const HUB_DEFAULTS_APP = Object.freeze({
   // to answer either card a second time.
   whatsNewSeen: '',
   releaseNotesSeen: '',
+  notesAtBirth: '',   // written once, by a new install's first settings (updates/notices-at-birth.js)
   updateFailSeen: '',
   discordInviteSeen: false,
   // Voice channels pinned to the top of the Discord widget's Channels tab, as

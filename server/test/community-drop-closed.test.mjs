@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from './browser-source.mjs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 
-// community-gallery.js and catalog-drop.js are browser IIFEs that assign to
-// `window`, so they cannot be required. The claimability pair is self-contained,
+// community-gallery.js is a browser IIFE that assigns to
+// `window`, so it cannot be required. The claimability pair is self-contained,
 // so lift it out of the source and exercise it directly (same technique as
 // community-update-join.test.mjs).
 //
@@ -14,7 +15,6 @@ import vm from 'node:vm';
 // normalized and then never read. Users saw "5 of 50 left", tapped Claim, and
 // landed on a claim page that turned them away.
 const GALLERY = readFileSync(fileURLToPath(new URL('../js/community-gallery/community-gallery.js', import.meta.url)), 'utf8');
-const DROP = readFileSync(fileURLToPath(new URL('../js/store-catalog/catalog-drop.js', import.meta.url)), 'utf8');
 const UTILS = readFileSync(fileURLToPath(new URL('../js/utils.js', import.meta.url)), 'utf8');
 
 // Both gates read their stock through limitedStock() (server/js/utils/time-and-format.js), so it has to be
@@ -45,15 +45,8 @@ function loadClaimGate() {
   return ctx;
 }
 
-function loadIsPaidDrop() {
-  const start = DROP.indexOf('  function isPaidDrop(');
-  assert.ok(start > 0, 'isPaidDrop not found — did catalog-drop.js move it?');
-  const close = DROP.indexOf('\n  }', start);
-  assert.ok(close > start, 'isPaidDrop block not delimited as expected');
-  const ctx = vm.createContext({});
-  vm.runInContext(limitedStockSource() + DROP.slice(start, close + 4) + '\nthis.isPaidDrop = isPaidDrop;', ctx);
-  return ctx.isPaidDrop;
-}
+// What is announced as news is the engine's call now (server/store-drops/drop-rules.js).
+const loadIsPaidDrop = () => createRequire(import.meta.url)('../store-drops/drop-rules.js').isPaidDrop;
 
 const hubDrop = (over) => ({
   id: 'vanguard-50',

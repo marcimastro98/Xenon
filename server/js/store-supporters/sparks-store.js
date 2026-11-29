@@ -60,6 +60,8 @@
     const reach = a.querySelector('.xai-pack-reach');
     if (reach) reach.remove();
     const list = el('ul', 'sparks-pack-models');
+    // Fast, Smart and Smartest alone read like names of offers: the head says they are Bit's levels.
+    list.appendChild(el('li', 'sparks-pack-models-head', t('sparks_pack_models_head', 'Widgets Bit makes with them, at each of its levels')));
     models().forEach((m) => {
       const row = el('li');
       row.appendChild(el('span', null, modelName(m)));
@@ -67,6 +69,8 @@
       list.appendChild(row);
     });
     a.appendChild(list);
+    // The whole card buys; the verb sits where the eye ends, so nobody has to guess it is a button.
+    a.appendChild(el('span', 'sparks-pack-buy', t('sparks_pack_buy')));
     if (pack === best) {
       a.classList.add('is-best');
       a.insertBefore(el('span', 'sparks-pack-best', t('sparks_shop_best')), a.firstChild);
@@ -137,6 +141,7 @@
     };
     fact(C() ? C().spark({ still: true }) : null, t('sparks_plan_sparks').replace('{n}', fmt(MONTHLY)));
     fact(opts.icon('supporters'), t('sparks_plan_packs'));
+    fact(bitIcon('sparks-plan-bit'), t('sparks_plan_bit')); // in its colours, as the Spark beside it
     fact(opts.icon('check'), t('sparks_plan_keep'));
     box.append(lead, facts);
     if (mine) return box;
@@ -171,12 +176,23 @@
     return b;
   }
 
-  function bitArt() {
-    const host = el('span', 'sparks-bit');
-    const markup = window.BitApp && typeof window.BitApp.icon === 'function' ? window.BitApp.icon('idle') : '';
+  // The person's own Bit in its colours, drawn by the engine.
+  function bitIcon(cls) {
+    const host = el('span', cls);
+    const markup = typeof window.BitApp?.icon === 'function' ? window.BitApp.icon('idle') : '';
     if (markup) host.innerHTML = markup; // the engine's own SVG, no catalog text
     return host;
   }
+
+  // The person's own Bit in a top hat from its shop, or Bit's icon before it hatches.
+  function wardrobeArt() {
+    const look = window.BitApp?.dressed(['topHat']);
+    if (!look || !window.BitWardrobe) return bitIcon('sparks-bit');
+    const host = el('span', 'sparks-bit');
+    host.appendChild(window.BitWardrobe.figure(look));
+    return host;
+  }
+
 
   // Bit answers on Sparks only with Bit as the provider: the button turns that
   // on first, then opens the chat. A draft waits in the box, unsent: an answer
@@ -206,12 +222,20 @@
     box.appendChild(head);
     const grid = el('div', 'sparks-uses');
     grid.appendChild(useCard({
-      art: bitArt(),
+      art: bitIcon('sparks-bit'),
       title: t('sparks_use_bit_t'),
       text: t('sparks_use_bit_d'),
       value: C() ? costLine() : '',
       action: button(t('sparks_use_bit_cta'), () => openBit(ctx.close)),
     }));
+    if (window.BitRoom && ctx.goView) {
+      grid.appendChild(useCard({
+        art: wardrobeArt(),
+        title: t('sparks_use_wardrobe_t'),
+        text: t('sparks_use_wardrobe_d'),
+        action: button(t('sparks_use_wardrobe_cta'), () => ctx.goView('__bit')),
+      }));
+    }
     if (items.length) {
       grid.appendChild(useCard({
         art: ctx.icon('store'),
@@ -242,7 +266,7 @@
     return box;
   }
 
-  // ctx: { catalog(): Promise<entries>, renderCard(entry, noId), icon(name), supportHref(src), close() }
+  // ctx: { catalog(): Promise<entries>, renderCard(entry, noId), icon(name), supportHref(src), close(), goView(id) }
   async function render(body, ctx) {
     const root = el('div', 'sparks-shop');
     body.replaceChildren(root);

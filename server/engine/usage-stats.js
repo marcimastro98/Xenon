@@ -39,7 +39,7 @@ const SAVE_DELAY_MS = 30 * 1000;
 const MAX_EVENTS = 64;
 const MAX_COUNT = 500;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const ID_RE = /^(cap\.[A-Za-z]{1,40}|layer\.place\.(desktop|overlay))$/;
+const ID_RE = /^(cap\.[A-Za-z]{1,40}|layer\.place\.(desktop|overlay)|bit\.(pocket|tryon|sign\.[a-z]{1,12})|start\.(mode\.(dashboard|widgets|both)|preset\.(essentials|gaming|work|streaming|monitoring)|widget|settings|store|phone)|support\.(sheet|go)|drop\.(stage|card|open))$/;
 let _transport = postBatch;   // swappable for tests
 let _dataDir = '';
 let _enabled = () => false;
@@ -49,6 +49,7 @@ let _loaded = null;           // promise of the first read from disk
 let _saveTimer = null;
 let _dirty = false;
 let _inflight = null;
+const _capabilityListeners = new Set();   // usage-marks: a run, after it is counted
 
 const utcDay = (at = Date.now()) => new Date(at).toISOString().slice(0, 10);
 
@@ -182,6 +183,14 @@ function recordCapability(action, result) {
   // Only the two surfaces the hub knows; an anchored widget is neither.
   const surface = ok && type === 'layerPlace' && result.placed ? result.placed.surface : '';
   if (surface === 'overlay' || surface === 'desktop') record('layer.place.' + surface);
+  for (const fn of _capabilityListeners) {
+    try { fn(action, result); } catch { /* a listener never breaks the run */ }
+  }
+}
+
+/** Told of every capability run, after it is counted (usage-marks/index.js). */
+function onCapability(fn) {
+  if (typeof fn === 'function') _capabilityListeners.add(fn);
 }
 
 /** Setting switched off: forget what was waiting and remove the file. */
@@ -269,6 +278,7 @@ module.exports = {
   configure,
   record,
   recordCapability,
+  onCapability,
   maybeSend,
   flush,
   clear,

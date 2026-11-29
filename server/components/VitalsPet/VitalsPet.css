@@ -2,29 +2,10 @@
    Deliberately pixel-styled in EVERY theme (Press Start 2P / VT323 are already
    loaded for the retro skin): Bit is an 8-bit creature, so his bubble, menu and
    GAME OVER card stay chunky and crisp even on the liquid-glass dashboard.
-   Layering: pet 50 / glitch 51 / game-over 52 — all below the layout FAB (55)
-   and every full-screen panel; anything panel-related also hides via
-   body[data-panel] so Bit never sits on top of Settings or the app switcher. */
+   It stands by the topbar clock (#clock-bit); its bubble, menu and card are body
+   children, hidden via body[data-panel] so none sits on top of Settings or the
+   app switcher. Layering: glitch 51 / game-over 52 / menu 300. */
 
-.vpet {
-  position: fixed;
-  left: 14px;
-  bottom: 14px;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  --vpet-rgb: 255, 215, 94;
-  --vpet-body: rgb(var(--vpet-rgb));
-  --vpet-surface: var(--surface);
-  --vpet-control: var(--control-bg);
-  --vpet-text: var(--text);
-  --vpet-muted: var(--muted-text);
-  --vpet-line: var(--line);
-  --vpet-scrim: color-mix(in srgb, var(--bg) 80%, transparent);
-  --vpet-shadow: color-mix(in srgb, var(--bg) 58%, transparent);
-}
 .vpet-menu-anchored,
 .vpet-gameover,
 .vpet-chip-bubble {
@@ -36,68 +17,16 @@
   --vpet-scrim: color-mix(in srgb, var(--bg) 80%, transparent);
   --vpet-shadow: color-mix(in srgb, var(--bg) 58%, transparent);
 }
-body[data-panel] .vpet,
-body.layout-editing .vpet { display: none; }
-/* The GAME OVER card and the chip bubble are body children OUTSIDE .vpet — an
-   already-open one must hide too while Settings / the app switcher is up. */
+/* An already-open one hides too while Settings / the app switcher is up. */
 body[data-panel] .vpet-gameover,
 body.layout-editing .vpet-gameover,
 body[data-panel] .vpet-chip-bubble,
 body.layout-editing .vpet-chip-bubble,
 body[data-panel] .vpet-menu-anchored,
 body.layout-editing .vpet-menu-anchored { display: none; }
-/* The news/stocks ticker bar (34px, z60) docks to the same bottom edge — sit above it. */
-body.xe-has-ticker.xe-ticker-bottom .vpet { bottom: 52px; }
-
-/* The live Bit (js/ai/bit-app.js) draws on an 18x17 stage around its 12x12 body,
-   so the box is larger than the body. It animates itself and stands still
-   under game mode, low power, idle and a frosted overlay: no CSS loops here. */
-.vpet-sprite {
-  width: 64px;
-  height: 60px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 10px rgba(var(--vpet-rgb), 0.35));
-  transition: filter 0.4s ease;
-}
-.vpet-sprite svg { width: 100%; height: 100%; display: block; }
-
-/* Speech bubble — pixel frame, VT323 body. Anchored above the sprite. */
-.vpet-bubble {
-  max-width: min(300px, 58vw);
-  padding: 8px 10px;
-  background: var(--vpet-surface);
-  color: var(--vpet-text);
-  border: 2px solid rgb(var(--vpet-rgb));
-  box-shadow: 4px 4px 0 var(--vpet-shadow);
-  font-family: 'VT323', 'Courier New', monospace;
-  font-size: 17px;
-  line-height: 1.15;
-  letter-spacing: 0.2px;
-  image-rendering: pixelated;
-}
-.vpet-bubble::after {
-  content: '';
-  display: block;
-  position: absolute;
-  left: 22px;
-  bottom: -8px;
-  width: 8px;
-  height: 8px;
-  background: var(--vpet-surface);
-  border-right: 2px solid rgb(var(--vpet-rgb));
-  border-bottom: 2px solid rgb(var(--vpet-rgb));
-  transform: rotate(45deg);
-}
-.vpet-bubble { position: relative; }
 
 /* Quick menu — worst meters + truce buttons. */
 .vpet-menu {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 8px);
   min-width: 190px;
   padding: 8px;
   display: flex;
@@ -123,13 +52,10 @@ body.xe-has-ticker.xe-ticker-bottom .vpet { bottom: 52px; }
 .vpet-menu-lv { color: var(--vpet-text); font-family: 'VT323', monospace; font-size: 15px; }
 .vpet-menu-streak { color: var(--color-warn); font-family: 'VT323', monospace; font-size: 15px; }
 
-/* Menu opened from the topbar chip: no .vpet host to nest in, so the engine
-   appends it to <body>, positions it under the chip (fixed, viewport-clamped)
-   and restates the mood palette on the menu itself. */
+/* The engine appends the menu to <body> and positions it under the chip (fixed,
+   viewport-clamped), with the mood palette on the menu itself. */
 .vpet-menu-anchored {
   position: fixed;
-  left: auto;
-  bottom: auto;
   z-index: 300; /* above the topbar (island) but below modals/toasts */
   --vpet-rgb: 255, 215, 94;
 }

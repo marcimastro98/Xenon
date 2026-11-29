@@ -652,15 +652,15 @@
         if (typeof opts.onClose === 'function') opts.onClose();
         return;
       }
-      // Ctrl+I was the old way to ask Bit from here: it still is.
-      if (opts.onChat && e.ctrlKey && !e.shiftKey && !e.altKey && /^[bi]$/i.test(e.key)) {
+      // Ctrl+I was the old way to ask Bit from here: it still is. Cmd stands for Ctrl on a Mac.
+      if (opts.onChat && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && /^[bi]$/i.test(e.key)) {
         e.preventDefault(); openChat(); return;
       }
       if (e.key === 'ArrowDown') { e.preventDefault(); setSelected(selIndex + 1); return; }
       if (e.key === 'ArrowUp') { e.preventDefault(); setSelected(selIndex - 1); return; }
       // Ctrl+C with nothing selected in the box copies the selected result's
       // path; with text selected it is the ordinary copy.
-      if (e.ctrlKey && !e.shiftKey && !e.altKey && (e.key === 'c' || e.key === 'C')
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'c' || e.key === 'C')
         && selIndex >= 0 && input.selectionStart === input.selectionEnd) {
         e.preventDefault(); void copyPath(lastResults[selIndex]); return;
       }
@@ -672,7 +672,7 @@
         if (!r || !row) return;
         if (r.ask) { void askBit(true); return; }
         // Ctrl+Enter shows it in its folder instead of opening it.
-        if (e.ctrlKey && !r.app) act('reveal', r, row);
+        if ((e.ctrlKey || e.metaKey) && !r.app) act('reveal', r, row);
         else act('open', r, row);
       }
     });

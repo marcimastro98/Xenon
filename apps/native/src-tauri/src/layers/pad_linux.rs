@@ -51,7 +51,7 @@ fn drain(p: &mut Pad) -> bool {
         match p.file.read(&mut buf) {
             Ok(0) => return false,
             Ok(n) => {
-                for raw in buf[..n].chunks_exact(EVENT_SIZE) {
+                for raw in buf[..n].as_chunks::<EVENT_SIZE>().0 {
                     if let Some((code, value)) = pad::key_event(raw) {
                         p.buttons.key(code, value);
                     }
@@ -70,7 +70,7 @@ pub fn run(app: AppHandle, gen: u32) {
     let mut pads: Vec<Pad> = Vec::new();
     let mut looked: Option<Instant> = None;
     while pad::live(gen) {
-        if looked.map_or(true, |t| t.elapsed() >= LOOK_EVERY) {
+        if looked.is_none_or(|t| t.elapsed() >= LOOK_EVERY) {
             looked = Some(Instant::now());
             for path in joysticks() {
                 if !pads.iter().any(|p| p.path == path) {

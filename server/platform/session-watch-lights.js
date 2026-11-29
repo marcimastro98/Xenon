@@ -14,7 +14,7 @@ const _sessionWatch = createSessionWatch({
     // console.warn: only warn/error reach server.log (startup-log.js), and a report of
     // lights left on needs to say whether the PC told us.
     console.warn('[session-watch] ' + ev);
-    return ev === 'resume' ? lighting.powerUp() : lighting.powerDown();
+    return ev === 'resume' ? lighting.powerUp() : lighting.powerDown(ev);
   },
 });
 

@@ -48,6 +48,7 @@ function normalizeVitals(value) {
     // clock cluster, or both. AI roasts (Xenon AI-generated lines with offline
     // bank fallback) are strict opt-in; night quiet (23–07: Bit sleeps, never
     // escalates past decay) is on by default.
+    // No longer read since 27 Nov 2026 (the pet stands by the clock); kept so the stored shape stays.
     position: ['floating', 'topbar', 'both'].includes(petSrc.position) ? petSrc.position : 'floating',
     aiRoasts: petSrc.aiRoasts === true,
     // With Sparks as the AI, the Sparks a day the roasts may spend (0 = never).

@@ -34,7 +34,10 @@ html[data-layer-lite] .sys-optimize-btn {
 }
 
 .layer-root {
-  position: fixed;
+  /* Not `fixed`: WebKit gives a fixed box a layer of its own, and one as large as the window is a
+     second picture of the whole screen held in memory (tools/perf/mac-webview-cost.swift). The
+     body fills the window and never scrolls (global.css), so this covers the same area. */
+  position: absolute;
   inset: 0;
   /* Clicks pass through the empty parts of the window; the shell makes the
      window itself click-through where no tile is. */

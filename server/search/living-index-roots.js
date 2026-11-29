@@ -6,19 +6,20 @@ const { livingIndex } = require('./living-index-engine.js');
 const { macDiskAccess } = require('./mac-disk-access.js');
 const { usableIndexRoots } = require('./index-roots.js');
 const { hub } = require('../settings/current.js');
+const { macFdaAnswer } = require('./mac-fda-answer.js');
 
 // Ask macOS whether the grant still holds, and re-point the index when the
-// answer changes. It CHANGES on its own: the grant is bound to the app's code
-// signature, Xenon's is ad-hoc, and its hash moves with every build — so an
-// update silently revokes Full Disk Access and this is what notices. Polling
-// beats asking once at startup for the same reason it beats asking the user:
-// granting the permission then takes effect on its own, within a minute, with
-// nothing to restart.
+// answer changes. It can change while Xenon runs: the user turns it on or off
+// in System Settings, and a build signed differently from the last one (the
+// ad-hoc builds before October 2026) loses it. Polling beats asking once at
+// startup because granting the permission then takes effect on its own,
+// within a minute, with nothing to restart.
 async function refreshMacFdaState() {
   if (process.platform !== 'darwin') return;
   if (!nativeCollectors || typeof nativeCollectors.fullDiskAccess !== 'function') return;
   let granted = true;
   try { granted = await nativeCollectors.fullDiskAccess(); } catch { return; }
+  macFdaAnswer.answered = true;
   if (granted === macDiskAccess.granted) return;
   macDiskAccess.granted = granted;
   refreshLivingIndex();

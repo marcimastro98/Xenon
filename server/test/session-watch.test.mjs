@@ -192,11 +192,11 @@ test('controller: blackout darkens every header and the board, and keeps them', 
 
 test('lighting: power down darkens the native controllers instead of releasing them', () => {
   const nat = read('../lighting-native/index.js');
-  const down = nat.slice(nat.indexOf('async function powerDown()'), nat.indexOf('function resume()'));
-  assert.match(down, /\.blackout\(blackoutLengths\(c\)\)/);
+  const down = nat.slice(nat.indexOf('async function powerDown('), nat.indexOf('function resume()'));
+  assert.match(down, /\.blackout\(boardFrames\.blackoutLengths\(c, layoutOf\(c\)\)\)/);
   assert.doesNotMatch(down, /release\(\)/);
   const src = engineSource('server/lights/lighting.js');
-  const pd = src.slice(src.indexOf('async function powerDown()'), src.indexOf('function powerUp()'));
+  const pd = src.slice(src.indexOf('async function powerDown('), src.indexOf('function powerUp()'));
   assert.match(pd, /releaseAll\(\{ keepNative: true \}\)/);
   // The body of releaseAll, to its closing brace: what stands after it depends on the file it lives in.
   const relAt = src.indexOf('async function releaseAll(');
@@ -208,7 +208,7 @@ test('server: the Deck "Lights off" key goes dark and the watch follows native l
   const src = engineSource();
   const handler = src.slice(src.indexOf("case 'lightPower': {"), src.indexOf("case 'lightColor':"));
   assert.match(handler, /lighting\.setLightsOut\(!on\)/);
-  assert.match(src, /onEvent: \(ev\) => \{[\s\S]*?console\.warn\('\[session-watch\] ' \+ ev\);[\s\S]*?ev === 'resume' \? lighting\.powerUp\(\) : lighting\.powerDown\(\)/);
+  assert.match(src, /onEvent: \(ev\) => \{[\s\S]*?console\.warn\('\[session-watch\] ' \+ ev\);[\s\S]*?ev === 'resume' \? lighting\.powerUp\(\) : lighting\.powerDown\(ev\)/);
   assert.match(src, /_sessionWatch\.stop\(\)/, 'stopped in _gracefulShutdown');
   const script = read('../session-watch.ps1');
   for (const msg of ['WM_QUERYENDSESSION', 'WM_ENDSESSION', 'PBT_APMSUSPEND', 'ENDSESSION_CLOSEAPP']) assert.ok(script.includes(msg), msg);

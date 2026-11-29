@@ -12,6 +12,19 @@
   box-shadow: var(--sp-rim), var(--sp-lift);
 }
 .ua-head { display: flex; align-items: center; gap: 14px; }
+.ua-titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* Above the title: the dots that say where the person is, the current one longer. */
+.ua-step { display: flex; gap: 5px; margin: 0 0 2px; }
+.ua-step > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--sp-muted);
+  opacity: 0.35;
+  transition: width 0.2s ease, opacity 0.2s ease;
+}
+.ua-step > .is-done { opacity: 0.7; }
+.ua-step > .is-on { width: 18px; background: var(--wn-main); opacity: 1; }
 .ua-head h2 {
   margin: 0;
   font-family: var(--wn-display);
@@ -101,16 +114,49 @@
   cursor: pointer;
 }
 .ua-go:hover { filter: brightness(1.06); }
+.ua-go[aria-busy="true"] { cursor: progress; opacity: .72; }
 .ua-go:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 2px; }
 
-.ua-phone {
-  display: none;
-  margin: 10px 0 0;
+/* A step's own buttons, with Back first: a square arrow in the same well as the other
+   secondary buttons, as tall as the button beside it. */
+.ua-acts { display: flex; align-items: stretch; gap: 10px; margin-top: clamp(12px, 2vh, 20px); }
+.ua-acts > .ua-go { flex: 1; margin-top: 0; }
+.ua-back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--sp-well);
+  color: var(--sp-text);
+  cursor: pointer;
+}
+.ua-back::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-left: 4px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.ua-back:hover { background: var(--sp-well-hover); }
+.ua-back:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 2px; }
+.ua-back[hidden] { display: none; }
+
+.ua-other {
+  margin: 8px 0 0;
   font-size: 13.5px;
   line-height: 1.4;
   color: var(--sp-muted);
+  text-align: center;
 }
-.ua-phone.is-on { display: block; }
+.ua-phone { display: none; }
+.ua-phone.is-on { display: inline; }
+.ua-or-sep { padding: 0 2px; }
 .ua-phone-go {
   min-height: 32px;
   padding: 0 4px;
@@ -144,6 +190,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ua-layer, .ua-pic, .ua-layer > .ua-w, .ua-face, .ua-phone-shape, .ua-card, .ua-ring { transition: none; }
+  .ua-step > span, .ua-layer, .ua-pic, .ua-layer > .ua-w, .ua-face, .ua-phone-shape, .ua-card, .ua-ring { transition: none; }
   .ua-layer > .ua-w, .ua-phone-shape { transform: none; }
 }

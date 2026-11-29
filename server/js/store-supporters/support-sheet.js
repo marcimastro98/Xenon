@@ -166,6 +166,7 @@
     code.type = 'button';
     code.addEventListener('click', () => haveCode(from));
     const trial = el('button', 'support-sheet-alt', t('trial_try_btn', 'Try 7 days free'));
+    trial.appendChild(el('small', 'support-sheet-terms', t('trial_try_terms', 'No card, it ends by itself')));
     trial.type = 'button';
     trial.hidden = true;
     trial.addEventListener('click', () => { close(); window.TrialPass.openTry(); });
@@ -201,6 +202,9 @@
     document.body.appendChild(built.overlay);
     const letGo = window.DialogFocus ? window.DialogFocus.hold(built.sheet, { start: built.go, onEsc: close }) : null;
     current = { overlay: built.overlay, letGo, source: label };
+    // Anonymous counts (usage-marks): opened here, and went on below. The hub's /go/support
+    // counts only the second, so without these the sheet's drop-offs were invisible.
+    window.XenonUsageMarks?.mark('support.sheet');
     return true;
   }
 
@@ -217,7 +221,11 @@
   // document in that same phase and would leave for the page first (and the
   // sheet's own links would never hear their click: they close it from here).
   window.addEventListener('click', (e) => {
-    if (e.target?.closest?.('.support-sheet-go, .support-sheet-once')) { setTimeout(close, 0); return; }
+    if (e.target?.closest?.('.support-sheet-go, .support-sheet-once')) {
+      window.XenonUsageMarks?.mark('support.go');
+      setTimeout(close, 0);
+      return;
+    }
     const link = e.target?.closest?.('[data-support-source]');
     if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();

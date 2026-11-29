@@ -1,23 +1,26 @@
 ;(function (root, factory) {
   'use strict';
-  const bit = typeof module === 'object' && module.exports ? require('./bit.js') : root.Xenon.bit;
-  const mod = factory(bit);
+  const node = typeof module === 'object' && module.exports;
+  const bit = node ? require('./bit.js') : root.Xenon.bit;
+  // Read when Bit idles, not now: a page may load bit-director.js after this file.
+  const director = node ? () => require('./bit-director.js') : () => root.Xenon.bitDirector || null;
+  const mod = factory(bit, director);
   if (typeof module === 'object' && module.exports) module.exports = mod;
   root.Xenon = root.Xenon || {};
   root.Xenon.bitPlayer = mod;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (bit) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (bit, director) {
   'use strict';
 
   /* Bit, alive: mounts an SVG in a host element and plays clips on it.
    * A mood loops; while Bit is idle a fidget plays now and then (fitted to
    * the moment, never the same twice in a row); react() plays one clip and
    * goes back to the mood. Stops itself while the page or the element is
-   * hidden, or while the host holds it (hold(true): the app's own freeze
-   * states); reduced motion shows still poses and no fidgets. */
+   * hidden. Its pace (setPace, bitDirector.PACES) says how much it moves;
+   * still (hold(true): the app's own freeze states) stops it, and a reaction
+   * asked meanwhile waits, the last one only. Reduced motion shows still poses
+   * and no fidgets. A page without bit-director.js gets no fidgets, never an error. */
 
   const NS = 'http://www.w3.org/2000/svg';
-  const IDLE_GAP_MS = [7000, 16000];
-  const CALM_FACTOR = 2.5;
   let uid = 0;
 
   function el(name, attrs) {
@@ -26,25 +29,33 @@
     return node;
   }
 
-  // The frame a still pose shows: the longest one, usually the clearest face.
-  function stillIndex(c) {
-    let best = 0;
-    c.frames.forEach((f, i) => {
-      if (f.ms > c.frames[best].ms) best = i;
-    });
-    return best;
+  // The page's own Bit (BitApp.setOwn): every player without a look of its own draws it.
+  let pageLook = null;
+  const live = new Set();
+
+  /** Every Bit in the page wears this look from now on (null: the classic Bit). */
+  function useLook(look) {
+    pageLook = look || null;
+    for (const p of live) p.refresh();
   }
+  const { stillIndex } = bit;
 
   /**
    * @param {Element} host
    * @param {object} [opts]
    * @param {string} [opts.mood]          starting mood clip id (default 'idle')
    * @param {string} [opts.label]         accessible name; omit for decorative
-   * @param {boolean} [opts.fidgets]      idle surprises (default true)
+   * @param {boolean|string[]} [opts.fidgets] idle surprises (default true), or only these clip ids
    * @param {boolean} [opts.calm]         fewer surprises
    * @param {boolean} [opts.reducedMotion] force still poses (default: OS setting)
-   * @param {() => object} [opts.context] the moment, for bit.fits()
+   * @param {() => object} [opts.context] the moment, for bitDirector.fits()
    * @param {(id: string) => void} [opts.onClip] told when a clip starts
+   * @param {() => void} [opts.onWake] told when it starts playing again after a stop
+   * @param {() => object|null} [opts.look] a look of its own (bit-look.js), read on every
+   *   frame: a try-on preview. Without it the player draws the page's look (useLook)
+   * @param {boolean} [opts.home] its home always behind it (its room), not only while it sleeps
+   * @param {object|(() => object|null)} [opts.director] a personal Bit's rhythm
+   *   (bitDirector.createDirector), or a getter for it; default the classic one
    */
   function mount(host, opts = {}) {
     const id = `bit-floor-${++uid}`;
@@ -67,24 +78,24 @@
     const motionQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
     const state = {
       mood: bit.clip(opts.mood) ? opts.mood : 'idle',
-      current: null,
-      index: 0,
-      timer: 0,
-      idleTimer: 0,
-      recent: [],
-      pokes: 0,
-      tint: null,
-      running: false,
+      current: null, index: 0, timer: 0, idleTimer: 0, recent: [], pokes: 0, tint: null, running: false,
       pageVisible: typeof document === 'undefined' || !document.hidden,
       inView: true,
       held: false,
+      pace: 'live',
       resolveReact: null,
+      shown: null,
+      drawn: 0,
+      sign: null, // what it has to tell (bit-signs.js signal()), or null
     };
 
     const reduced = () => (opts.reducedMotion != null ? !!opts.reducedMotion : !!(motionQuery && motionQuery.matches));
+    const rhythm = () => (typeof opts.director === 'function' ? opts.director() : opts.director) || director()?.CLASSIC || null;
 
     function draw(c, i) {
-      const { layers } = bit.renderFrame(c, i, { tint: state.tint });
+      const { layers } = bit.renderFrame(c, i, { tint: state.tint, look: opts.look ? opts.look() : pageLook, home: opts.home === true, signal: state.sign });
+      state.shown = c;
+      state.drawn = i;
       const groups = layers.map((l) => {
         const g = el('g', {});
         const tr = bit.transformAttr(l.transform);
@@ -109,20 +120,26 @@
       state.idleTimer = 0;
     }
 
-    function finishReact() {
-      const done = state.resolveReact;
-      state.resolveReact = null;
-      if (done) done();
+    function finishReact() { const done = state.resolveReact; state.resolveReact = null; if (done) done(); }
+
+    // Between clips off the live pace: the mood's clearest frame, or asleep its sleeping pose.
+    function rest() {
+      const c = bit.clip(state.pace === 'asleep' && bit.clip('sleep') ? 'sleep' : state.mood);
+      draw(c, stillIndex(c));
     }
 
+    // fidgets: false none, an array of clip ids only those (the clock's calm Bit), else the rhythm's pick.
     function scheduleIdle() {
       clearTimeout(state.idleTimer);
-      if (!state.running || reduced() || opts.fidgets === false || state.mood !== 'idle') return;
-      const [lo, hi] = IDLE_GAP_MS;
-      const gap = (lo + Math.random() * (hi - lo)) * (opts.calm ? CALM_FACTOR : 1);
+      const d = director();
+      const pace = rhythm();
+      if (!d || !pace || !state.running || reduced() || opts.fidgets === false || state.mood !== 'idle') return;
+      const ctx = () => (opts.context ? opts.context() : {});
+      const gap = d.idleGap(pace, state.pace, ctx(), opts.calm);
+      if (!gap) return;
       state.idleTimer = setTimeout(() => {
         if (state.current && state.current.kind !== 'mood') return;
-        const next = bit.pickFidget(opts.context ? opts.context() : {}, state.recent);
+        const next = d.idleFidget(pace, ctx(), state.recent, opts.fidgets);
         if (next) play(next);
       }, gap);
     }
@@ -153,7 +170,13 @@
         if (c.kind !== 'mood') state.timer = setTimeout(() => (finishReact(), start(bit.clip(state.mood))), bit.duration(c));
         return;
       }
-      if (!state.running) return draw(c, 0);
+      // Held, a reaction waits as the current clip and shows the rest pose, never its first frame.
+      // A calm loop (bit-clips-move.js 'code', 'gamer') plays on the slow and game paces too.
+      if (!state.running || (c.kind === 'mood' && state.pace !== 'live' && !(c.calm && /^(slow|game)$/.test(state.pace)))) {
+        rest();
+        if (state.running) scheduleIdle();
+        return;
+      }
       step();
       if (c.kind === 'mood') scheduleIdle();
     }
@@ -195,9 +218,25 @@
       state.running = should;
       if (!should) {
         clearTimers();
+        if (state.current && state.current.kind !== 'mood') rest();
         return;
       }
       start(state.current && state.current.kind !== 'mood' ? state.current : bit.clip(state.mood));
+      if (opts.onWake) opts.onWake();
+    }
+
+    function setPace(name) {
+      const next = (director()?.PACES || ['live', 'still']).includes(name) ? name : 'live';
+      if (next === state.pace) return;
+      const was = state.running;
+      state.pace = next;
+      state.held = next === 'still';
+      updateRunning();
+      // A reaction playing ends into the new pace by itself; a mood starts again in it.
+      if (was && state.running && (!state.current || state.current.kind === 'mood')) {
+        clearTimers();
+        start(bit.clip(state.mood));
+      }
     }
 
     const onVisibility = () => {
@@ -215,24 +254,32 @@
           })
         : null;
     if (io) io.observe(svg);
-
     state.running = state.pageVisible && state.inView;
     start(bit.clip(state.mood));
 
-    return {
+    const api = {
       element: svg,
       setMood,
       play,
       poke,
       hold(held) {
-        state.held = !!held;
-        updateRunning();
+        setPace(held ? 'still' : 'live');
       },
-      get mood() {
-        return state.mood;
+      setPace,
+      get pace() { return state.pace; },
+      /** Plays now: shown, on screen and not held. */
+      get running() { return state.running; },
+      get mood() { return state.mood; },
+      get clip() { return state.current ? state.current.id : null; },
+      /** What it has to tell (bit-signs.js signal(kind)), or null for none: its antenna and its computer's
+       *  screen show it at once, on every frame. */
+      sign(next) {
+        state.sign = next && typeof next.tip === 'string' && Array.isArray(next.screen) ? next : null;
+        if (state.shown) draw(state.shown, state.drawn || 0);
       },
-      get clip() {
-        return state.current ? state.current.id : null;
+      /** Draws the frame on screen again: after the look changed. */
+      refresh() {
+        if (state.shown) draw(state.shown, state.drawn || 0);
       },
       destroy() {
         clearTimers();
@@ -242,9 +289,12 @@
         if (motionQuery && motionQuery.removeEventListener) motionQuery.removeEventListener('change', onMotion);
         if (io) io.disconnect();
         svg.remove();
+        live.delete(api);
       },
     };
+    live.add(api);
+    return api;
   }
 
-  return { mount, stillIndex };
+  return { mount, stillIndex, useLook, look: () => pageLook };
 });

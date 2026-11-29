@@ -10,13 +10,13 @@
    its ticker never runs there either; nor is the note of the empty cover. */
 
 .media-progress { display: none; }
-.ph-note { display: none; }
+.ph-note, .ph-apps { display: none; }
 
 /* ── Every size ──────────────────────────────────────────────────────────── */
 
 /* No cover (nothing playing, or a player that sends none): a plain well with a
    note, as Apple Music shows a track without artwork, in place of the green
-   equaliser and its glow. The note says it, so no label under it. */
+   equaliser and its glow. The note says it, at the size Apple Music draws it. */
 :root[data-style="liquid"] .media-panel .media-art:not(.has-image) {
   background: var(--lg-key);
   box-shadow: none;
@@ -26,11 +26,16 @@
 :root[data-style="liquid"] .media-panel :is(.ph-eq, .ph-label) { display: none; }
 :root[data-style="liquid"] .media-panel .ph-note {
   display: block;
-  width: 30%;
-  height: 30%;
+  width: 40%;
+  height: 40%;
   color: var(--muted-text);
   opacity: 0.55;
 }
+/* Nothing playing: the players it knows by name under the note, as plain marks. */
+:root[data-style="liquid"] .media-panel.is-empty .media-placeholder { grid-auto-flow: row; align-content: center; gap: 8%; }
+:root[data-style="liquid"] .media-panel.is-empty .ph-note { width: 36%; height: auto; aspect-ratio: 1; }
+:root[data-style="liquid"] .media-panel.is-empty .ph-apps { display: flex; width: 100%; justify-content: center; gap: 7%; color: var(--muted-text); opacity: 0.55; }
+:root[data-style="liquid"] .media-panel .ph-apps svg { width: 11%; aspect-ratio: 1; height: auto; }
 
 /* The source as a line of text: no plate. */
 :root[data-style="liquid"] .media-panel .app-pill {

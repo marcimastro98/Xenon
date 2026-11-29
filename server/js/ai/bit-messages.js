@@ -73,6 +73,7 @@
     installed: () => window.CommunityGallery && window.CommunityGallery.open('__installed'),
     sparks: () => window.XenonCredits && window.XenonCredits.openShop(),
     share: () => window.ShareCard && window.ShareCard.open({ source: 'setup' }),
+    bit: () => window.BitSheet?.open(),
     url: (msg) => window.open(msg.action.url, '_blank', 'noopener,noreferrer'),
   };
 
@@ -100,15 +101,18 @@
   // Not now: the arbiter's busy (a game, a scene, the lock screen, any dialog), a
   // voice session, a caret in a text field, the news of an update on screen, or a
   // question waiting for its answer.
-  function quiet() {
+  function quiet(msg) {
     const I = window.XenonInterrupts;
-    if (I && I.busy()) return true;
+    // The Store's news waits to be seen, so it also shows on a screen nobody is touching.
+    if (I?.busy({ away: msg?.kind === 'drop' })) return true;
     if (VOICE_CLASSES.some((k) => document.body.classList.contains(k))) return true;
     if (document.querySelector(WAIT_FOR)) return true;
+    // In the alerts window "hidden" may only be the Mac shell's park: asked back, and looked at again once seen.
+    if (document.hidden) window.ScreenAlerts?.wake();
     return typing() || document.hidden;
   }
 
-  const canShow = () => ready() && !quiet();
+  const canShow = (msg) => ready() && !quiet(msg);
 
   function stop() {
     clearTimeout(retry);
@@ -124,14 +128,20 @@
   function finish(msg, answer) {
     up = null;
     if (msg.preview) return;
-    post('/bit/messages/read', { id: msg.id, answer }).then(check);
+    // A kind may have told others in the same card (catalog-drop.js): they are read with it.
+    const kind = kinds.get(msg.kind);
+    const rest = kind?.along ? kind.along(msg) : [];
+    Promise.all([post('/bit/messages/read', { id: msg.id, answer }), ...rest.map((id) => post('/bit/messages/read', { id }))]).then(check);
   }
 
   // Read at once, but the thank-you stays up until it has been seen.
   function answerPoll(msg, option) {
     up.pinned = true;
     if (msg.preview) return;
-    post('/api/community/poll', { messageId: msg.id.replace(/^hub:/, ''), optionId: option.id });
+    // A kind may answer its own question (usage-marks/checkin.js); the rest are the hub's polls.
+    const kind = kinds.get(msg.kind);
+    if (kind && typeof kind.answer === 'function') kind.answer(msg, option);
+    else post('/api/community/poll', { messageId: msg.id.replace(/^hub:/, ''), optionId: option.id });
     post('/bit/messages/read', { id: msg.id, answer: option.id });
   }
 
@@ -141,14 +151,20 @@
       tr,
       bit: window.XenonReleaseNotes.bit,
       read: () => finish(msg),
-      run: () => { finish(msg); run(msg); },
+      run: () => { count(msg, 'open'); finish(msg); run(msg); },
       answer: (option) => answerPoll(msg, option),
       done: () => { up = null; check(); },
       later: () => { later.add(msg.id); up = null; present(msg); },
       off: offSwitch(msg),
-      extra: kind && kind.extra,
+      extra: kind?.extra && ((body, foot, close) => kind.extra(body, foot, close, msg)),
+      card: kind?.card,
     };
   }
+
+  const calm = () => !(typeof hubSettings === 'object' && hubSettings?.notifications?.quiet === 'always')
+    && !window.CaptureToast?.recording?.() && !document.body.classList.contains('ambient-idle');
+  // Anonymous counts of the Store's news (usage-marks): each one the first time it is seen, and opened.
+  const count = (msg, what) => { if (msg.kind === 'drop' && !msg.preview && (what === 'open' || !msg.shownAt)) window.XenonUsageMarks?.mark('drop.' + what); };
 
   function showStage(msg) {
     const h = hands(msg);
@@ -176,8 +192,12 @@
       up = { id: msg.id, remove: window.XenonRatingCard.card(msg, rateHands(msg)) };
       return;
     }
+    // The stage opens by itself once in an install's life (shownAt is the engine's) and only
+    // in front of somebody, never over Do not disturb or a recording: otherwise it is a
+    // card whose button opens it.
     const big = msg.where === 'stage';
-    if (big && !SCREEN && !later.has(msg.id)) { showStage(msg); return; }
+    if (big && !SCREEN && !later.has(msg.id) && !msg.shownAt && calm()) { count(msg, 'stage'); showStage(msg); return; }
+    count(msg, 'card');
     const h = hands(msg);
     // In "widgets only" the stage starts from the corner, and opens when asked.
     if (big) h.openStage = () => { up.remove(); showStage(msg); };
@@ -194,7 +214,7 @@
     if (up && up.pinned) return;
     if (up && (!next || next.id !== up.id)) { up.remove(); up = null; }
     if (up || !next) return;
-    if (!canShow()) { retry = setTimeout(check, RETRY_MS); return; }
+    if (!canShow(next)) { retry = setTimeout(check, RETRY_MS); return; }
     if (!next.shownAt) post('/bit/messages/shown', { id: next.id });
     present(next);
   }
@@ -266,7 +286,7 @@
   window.addEventListener('load', () => {
     importOldMail();
     start();
-    if (window.XenonInterrupts) window.XenonInterrupts.registerOverlay('.bm-stage');
+    if (window.XenonInterrupts) for (const sel of ['.bm-stage', '.bm-scrim']) window.XenonInterrupts.registerOverlay(sel);
   }, { once: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 })();

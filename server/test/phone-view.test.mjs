@@ -126,7 +126,7 @@ test('the phone test is about the device, not about the layout', () => {
 test('the automatic answers', () => {
   assert.equal(pv.stackMode({ width: 390, height: 844, preference: 'auto' }), 'phone');
   assert.equal(pv.stackMode({ width: 768, height: 1024, preference: 'auto' }), 'tablet', 'a short tablet held upright');
-  assert.equal(pv.stackMode({ width: 1024, height: 1366, preference: 'auto' }), 'portrait', 'a tall tablet held upright');
+  assert.equal(pv.stackMode({ width: 1024, height: 1366, preference: 'auto' }), 'tablet', 'a tall tablet held upright');
   assert.equal(pv.stackMode({ width: 1024, height: 768, preference: 'auto' }), 'tablet', 'the same tablet lying down');
   assert.equal(pv.stackMode({ width: 720, height: 2560, preference: 'auto' }), 'portrait', 'a vertical Edge');
   assert.equal(pv.stackMode({ width: 2560, height: 720, preference: 'auto' }), 'off');
@@ -184,7 +184,7 @@ test('a screen taller than wide gets the vertical layout', () => {
     { width: 1080, height: 1920 },  // rotated 1080p monitor
     { width: 1440, height: 2560 },
     { width: 2160, height: 3840 },
-    { width: 1024, height: 1366 },  // iPad Pro 12.9 upright
+    { width: 864, height: 1536 },   // rotated 1080p monitor at 125%
   ];
   for (const v of VERTICAL) {
     assert.equal(pv.stackMode({ ...v, preference: 'auto' }), 'portrait', v.width + 'x' + v.height);
@@ -195,7 +195,9 @@ test('a screen taller than wide gets the vertical layout', () => {
 // upright screen would squeeze them under what their content needs, so it keeps
 // the tablet band, which scrolls.
 test('a short upright screen keeps the tablet band', () => {
-  for (const v of [{ width: 768, height: 1024 }, { width: 820, height: 1180 }, { width: 834, height: 1112 }]) {
+  // The iPad Pros upright cleared the first bound and drew five tiles at 208px.
+  for (const v of [{ width: 768, height: 1024 }, { width: 820, height: 1180 }, { width: 834, height: 1112 },
+    { width: 1024, height: 1366 }, { width: 1032, height: 1376 }]) {
     assert.equal(pv.stackMode({ ...v, preference: 'auto' }), 'tablet', v.width + 'x' + v.height);
   }
   assert.ok(pv.PORTRAIT_MIN_H <= 1280, 'a vertical Edge at 200% is still a vertical screen');
@@ -428,4 +430,24 @@ test('the dock concedes the bottom-right corner to the pager, not to the actions
     'the pager must be the control anchored to the right edge');
   assert.equal(/margin-left:\s*auto/.test(ruleFor('.ph-acts')), false,
     'the dock actions must not be pushed into the corner a browser floats over');
+});
+
+// Two columns on a tablet keep the grid's rows, each the screen's share of the
+// page (PhoneView.css), so the page's row count is read off its tiles, never
+// under the 8 rows the grid fills a screen with.
+test('the page rows a tablet divides its screen by', () => {
+  const tile = (y, h) => ({ getAttribute: (k) => ({ 'gs-y': String(y), 'gs-h': String(h), 'gs-x': '0' })[k] });
+  assert.equal(pv.pageRows([tile(0, 4), tile(4, 4)]), 8);
+  assert.equal(pv.pageRows([tile(0, 2), tile(2, 2)]), 8, 'a page under 8 rows is still drawn at 8');
+  assert.equal(pv.pageRows([tile(0, 8), tile(8, 12)]), 20);
+  assert.equal(pv.pageRows([]), 8);
+});
+
+// 28 Nov 2026: the Gaming Deck (three rows) got the 180px every tile gets on a phone, and its
+// keys shrank to circles with one letter of their label. Its floor follows its rows.
+test('on a phone the Deck tile is as tall as its rows of keys need', () => {
+  const css = fs.readFileSync(path.join(HERE, '..', 'components', 'PhoneView', 'PhoneView.css'), 'utf8');
+  assert.match(css, /\.is-stacked \.dashboard\.grid-stack > \.grid-stack-item:has\(> \.grid-stack-item-content > \.deck-panel\) \{ --ph-min: calc\(var\(--deck-rows, 2\) \** 86px \+ 56px\); \}/);
+  const deck = fs.readFileSync(path.join(HERE, '..', 'js', 'deck', 'deck.js'), 'utf8');
+  assert.match(deck, /\[root, tile\.closest\('\.grid-stack-item'\)\]\.forEach\(\(n\) => \{ n\?\.style\.setProperty\('--deck-rows'/, "the rows reach the tile's item, where the floor is read");
 });

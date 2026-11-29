@@ -29,3 +29,14 @@ test('the sound of a web view has a name a person can read', () => {
   assert.equal(box.prettyAppName('obs64.EXE'), 'OBS Studio');
   assert.equal(box.prettyAppName('.exe'), 'App');
 });
+
+// On a 390px phone the slider sat beside the name, the number and mute and was about 50px long.
+// There it takes the whole second line of its row.
+test('on a phone the app volume slider has a line of its own', () => {
+  const css = readFileSync(new URL('../components/DeckPanel/DeckPanelFaceControls.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const phone = css.slice(css.indexOf('@media (max-width: 480px) {'));
+  assert.ok(phone.length > 30, 'a phone rule');
+  // .mix-fader has no box (display: contents): the slider itself is the grid item.
+  assert.match(phone, /\.deck-mix-apps \.app-mix-row > \.mix-fader > \.app-mix-slider \{ grid-column: 1 \/ -1; grid-row: 2; \}/);
+  assert.match(phone, /grid-template-columns: 30px minmax\(0, 1fr\) auto 36px;/);
+});

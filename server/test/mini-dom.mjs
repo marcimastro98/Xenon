@@ -133,16 +133,33 @@ export function makeDom() {
     node.append = (...kids) => kids.forEach((k) => { if (typeof k === 'string') node._text += k; else node.appendChild(k); });
     node.insertBefore = (child, ref) => {
       if (!ref) return node.appendChild(child);
+      // As in the DOM: the reference must already be a child here.
+      if (!node.children.includes(ref)) throw new Error("Failed to execute 'insertBefore' on 'Node': the reference is not a child of this node.");
       if (child.parentNode) child.remove();
       child.parentNode = node;
       node.children.splice(node.children.indexOf(ref), 0, child);
       return child;
     };
     node.prepend = (...kids) => kids.slice().reverse().forEach((k) => node.insertBefore(k, node.children[0] || null));
+    node.after = (...kids) => {
+      const parent = node.parentNode;
+      if (!parent) return;
+      const ref = parent.children[parent.children.indexOf(node) + 1] || null;
+      kids.forEach((k) => parent.insertBefore(k, ref));
+    };
     node.replaceChildren = (...kids) => {
       node.children.slice().forEach((c) => c.remove());
       node._text = '';
-      kids.forEach(node.appendChild);
+      node.append(...kids); // text too, as in the DOM
+    };
+    // In place, as in the DOM: a module draws one row again where the old one stood.
+    node.replaceWith = (other) => {
+      const parent = node.parentNode;
+      if (!parent) return;
+      if (other.parentNode) other.remove();
+      parent.children.splice(parent.children.indexOf(node), 1, other);
+      other.parentNode = parent;
+      node.parentNode = null;
     };
     node.remove = () => {
       if (!node.parentNode) return;
@@ -155,6 +172,11 @@ export function makeDom() {
       const list = node._handlers[type] || [];
       const at = list.indexOf(fn);
       if (at >= 0) list.splice(at, 1);
+    };
+    // Only this node's own handlers: no bubbling here.
+    node.dispatchEvent = (event) => {
+      (node._handlers[event.type] || []).forEach((fn) => fn(Object.assign(event, { target: node })));
+      return true;
     };
     /** Fire a handler the way a tap would, including a usable event object. */
     node.click = () => (node._handlers.click || []).forEach((fn) => fn({
@@ -181,6 +203,9 @@ export function makeDom() {
       width: node._rect.width, height: node._rect.height,
       top: 0, left: 0, right: node._rect.width, bottom: node._rect.height, x: 0, y: 0,
     });
+    // Read late (the document is made after the nodes' maker); a test may still set its own.
+    let owner = null;
+    Object.defineProperty(node, 'ownerDocument', { get: () => owner || document, set: (d) => { owner = d; }, enumerable: true });
     node.focus = () => { document.activeElement = node; };
     node.blur = () => { if (document.activeElement === node) document.activeElement = document.body; };
     node.querySelector = (sel) => find(node, sel)[0] || null;
@@ -189,9 +214,17 @@ export function makeDom() {
   }
 
   // Descendant selectors of class / tag / #id / [attr] / [attr="v"] tokens.
-  // Enough for every selector these modules use, and small enough to read.
+  // Enough for every selector these modules use, and small enough to read. Also `:not(x, y)`
+  // and `:disabled`: the Bit's room asks for the cards and buttons a tap can still change.
   function matches(node, part) {
-    const tokens = part.match(/\[[^\]]+\]|[.#]?[\w-]+/g) || [];
+    const nots = [];
+    let rest = part.replace(/:not\(([^)]*)\)/g, (_, inner) => { nots.push(inner); return ''; });
+    if (rest.includes(':disabled')) {
+      if (!node.disabled) return false;
+      rest = rest.replace(/:disabled/g, '');
+    }
+    if (nots.some((inner) => inner.split(',').some((one) => matches(node, one.trim())))) return false;
+    const tokens = rest.match(/\[[^\]]+\]|[.#]?[\w-]+/g) || [];
     return tokens.every((tk) => {
       if (tk[0] === '[') {
         const m = tk.slice(1, -1).match(/^([\w-]+)(?:=["']?([^"']*)["']?)?$/);
@@ -210,19 +243,25 @@ export function makeDom() {
   }
   function find(root, sel) {
     // A list answers in document order, as the DOM does.
-    if (sel.includes(',')) {
-      const hit = new Set(sel.split(',').flatMap((one) => find(root, one)));
+    const LIST = /,(?![^(]*\))/; // a comma outside :not( )
+    if (LIST.test(sel)) {
+      const hit = new Set(sel.split(LIST).flatMap((one) => find(root, one)));
       return descendants(root).filter((d) => hit.has(d));
     }
     // `:scope > x` is a direct child of the node asked.
     const direct = sel.trim().match(/^:scope\s*>\s*(.+)$/);
     if (direct) return root.children.filter((c) => matches(c, direct[1]));
-    const parts = sel.trim().split(/\s+/);
+    // `a > b` is a direct child too (perf-hud-rtss.js finds its group's own grid).
+    const parts = sel.trim().replace(/\s*>\s*/g, ' > ').split(/\s+/);
     let scope = [root];
+    let child = false;
     for (const part of parts) {
+      if (part === '>') { child = true; continue; }
       const next = [];
-      scope.forEach((n) => descendants(n).forEach((d) => { if (matches(d, part) && !next.includes(d)) next.push(d); }));
+      const pool = (n) => (child ? n.children : descendants(n));
+      scope.forEach((n) => pool(n).forEach((d) => { if (matches(d, part) && !next.includes(d)) next.push(d); }));
       scope = next;
+      child = false;
     }
     return scope;
   }

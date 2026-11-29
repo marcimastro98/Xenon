@@ -150,6 +150,31 @@ const BG_CUSTOM_TEMPLATES = Object.freeze({
     '    }',
     '}',
   ].join('\n'),
+  // The front layer's example: draw() stays behind the widgets, drawFront() over them.
+  rain: [
+    '// Night rain: the sky behind the widgets, the rain in front of them',
+    'const drops = [];',
+    'for (let i = 0; i < 90; i++) drops.push({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 0.8 });',
+    'function draw(ctx, t, w, h) {',
+    '  const g = ctx.createLinearGradient(0, 0, 0, h);',
+    '  g.addColorStop(0, "#070b16"); g.addColorStop(1, "#18223a");',
+    '  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);',
+    '  const m = ctx.createRadialGradient(w * 0.8, h * 0.2, 0, w * 0.8, h * 0.2, h * 0.6);',
+    '  m.addColorStop(0, "rgba(200,215,255,0.18)"); m.addColorStop(1, "rgba(200,215,255,0)");',
+    '  ctx.fillStyle = m; ctx.fillRect(0, 0, w, h);',
+    '}',
+    'function drawFront(ctx, t, w, h) {',
+    '  ctx.clearRect(0, 0, w, h);',
+    '  ctx.strokeStyle = "rgba(190,215,255,0.35)"; ctx.lineWidth = 1;',
+    '  ctx.beginPath();',
+    '  for (const d of drops) {',
+    '    const y = ((d.y + t * 0.9 * d.s) % 1.1 - 0.05) * h;',
+    '    const x = ((d.x * w - y * 0.12) % w + w) % w;',
+    '    ctx.moveTo(x, y); ctx.lineTo(x - 3 * d.s, y + 22 * d.s);',
+    '  }',
+    '  ctx.stroke();',
+    '}',
+  ].join('\n'),
 });
 
 // ── Bundled background images (assets) ────────────────────────────────────────

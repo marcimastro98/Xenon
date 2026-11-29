@@ -1,7 +1,7 @@
 {
   "it": {
-    "meta.title": "Widget sul desktop per Windows, Mac e Linux: Xenon",
-    "meta.desc": "Widget di Xenon sul desktop, sopra i giochi o attaccati a un'app, sul tuo unico schermo. Meteo, musica, sensori, tasti Deck. Windows; macOS e Linux Beta.",
+    "meta.title": "Widget desktop per Windows 11: sensori PC, musica, meteo",
+    "meta.desc": "Widget gratis per il desktop di Windows 11: temperature di CPU e GPU, musica, meteo e tasti Deck, sopra i giochi o accanto a un'app. Anche su macOS e Linux.",
     "ld.q1": "Mi serve un secondo monitor per usare Xenon?",
     "ld.a1": "No. Nell’app Xenon i widget possono stare sul desktop o sopra le tue app, e Alt+Shift+X apre Xenon sopra qualsiasi app. Un secondo schermo o un telefono abbinato sono facoltativi.",
     "ld.q2": "L’overlay entra nel gioco?",
@@ -10,10 +10,10 @@
     "ld.a3": "No. Su Windows e macOS usa la cattura e gli encoder video del sistema, quindi funziona con qualsiasi scheda grafica. È spento di default, e i minuti conservati restano sul disco, non in memoria.",
     "ld.q4": "Queste funzioni costano qualcosa?",
     "ld.a4": "No. I widget sullo schermo, l’overlay, gli screenshot, le registrazioni, Instant Replay e la galleria sono gratuiti, senza account.",
-    "os.h1": "Xenon su un solo schermo",
+    "os.h1": "Widget sul desktop con un solo schermo",
     "os.lede": "Xenon mette i suoi widget, un overlay delle prestazioni di gioco, screenshot, registrazioni e Instant Replay sullo schermo che hai già. Niente secondo monitor, niente account, niente iniettato nei tuoi giochi.",
-    "os.updated": "Ultimo aggiornamento: 18 novembre 2026",
-    "os.intro": "Tutto questo vive nell’<strong>app Xenon</strong>: su Windows, e su macOS e Linux, che sono in beta. Una dashboard su un secondo schermo o su un telefono c’è ancora se la vuoi, e può controllare tutto quello che trovi in questa pagina.",
+    "os.updated": "Ultimo aggiornamento: 28 novembre 2026",
+    "os.intro": "Tutto questo vive nell’<strong>app Xenon</strong>: su Windows, macOS e Linux. Una dashboard su un secondo schermo o su un telefono c’è ancora se la vuoi, e può controllare tutto quello che trovi in questa pagina.",
     "os.jump.widgets": "Widget",
     "os.jump.menu": "Xenon, un posto solo",
     "os.jump.perf": "Prestazioni del gioco",
@@ -45,10 +45,10 @@
     "os.h.phone": "Il telefono come secondo schermo",
     "os.phone.p1": "Con un solo monitor, il secondo schermo può essere il telefono che hai in tasca. Abbinalo a Xenon e mostra la tua dashboard tramite il tuo Wi-Fi: il riquadro Prestazioni del gioco con i tuoi FPS, così niente sta sopra il gioco, e tasti del Deck che salvano il replay o fanno uno screenshot sul PC. <a href=\"/phone.html\">Come abbinare un telefono</a>.",
     "os.h.systems": "Su un Mac e su Linux",
-    "os.systems.p1": "Widget sullo schermo, Solo widget, Xenon sopra le app, screenshot e registrazioni funzionano anche su macOS e Linux, in beta: non sono ancora stati provati su un Mac vero o su un vero PC Linux, quindi dicci cosa non funziona. Quello che un sistema non può fare non compare, e le Impostazioni spiegano perché.",
+    "os.systems.p1": "Widget sullo schermo e Solo widget funzionano anche su macOS e Linux. Xenon sopra le app, screenshot e registrazioni ci sono in beta: non sono ancora stati provati su un Mac vero o su un vero PC Linux, quindi dicci cosa non funziona. Quello che un sistema non può fare non compare, e le Impostazioni spiegano perché.",
     "os.systems.p2": "Su Linux quello che ottieni dipende dal desktop e dagli strumenti installati. I widget richiedono una sessione X11 con un compositor, oppure KDE Plasma, Sway o Hyprland con la libreria gtk-layer-shell; GNOME con Wayland non permette a un’app di mettere le sue finestre sotto o sopra le altre. Nella modalità Gioco di SteamOS niente può aprirsi sopra il gioco, quindi lì usa il telefono.",
     "os.h.limits": "Cosa Xenon non fa",
-    "os.limits.p1": "Xenon disegna solo le sue finestre e non entra mai nel processo del gioco. Per questo non può disegnare sopra un gioco a schermo intero esclusivo: il riquadro lo dice, e le impostazioni video del gioco possono passarlo a finestra senza bordi. Non fa overclock, non cambia tensioni o ventole e non cambia le impostazioni dei driver.",
+    "os.limits.p1": "Xenon disegna solo le sue finestre e non entra mai nel processo del gioco. Per questo le sue finestre non possono comparire sopra un gioco a schermo intero esclusivo: il riquadro lo dice, e le impostazioni video del gioco possono passarlo a finestra senza bordi. Su Windows, Mostra sopra lo schermo intero esclusivo in Impostazioni → Prestazioni fa disegnare i dati di Prestazioni in gioco dentro il gioco a RivaTuner Statistics Server, un programma gratuito. Non fa overclock, non cambia tensioni o ventole e non cambia le impostazioni dei driver.",
     "os.h.faq": "Domande frequenti",
     "os.faq.second.q": "Mi serve un secondo monitor per usare Xenon?",
     "os.faq.second.a": "No. Nell’app Xenon i widget possono stare sul desktop o sopra le tue app, e Alt+Shift+X apre Xenon sopra qualsiasi app. Un secondo schermo o un telefono abbinato sono facoltativi.",
@@ -60,6 +60,14 @@
     "os.faq.price.a": "No. I widget sullo schermo, l’overlay, gli screenshot, le registrazioni, Instant Replay e la galleria sono gratuiti, senza account.",
     "os.cta.h": "Scarica Xenon",
     "os.cta.p": "Gratis, senza account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Scarica Xenon per Windows</a>, oppure scegli il tuo sistema nella <a href=\"/download.html\">pagina dei download</a>.",
-    "os.pic.alt": "Un desktop con i widget di Xenon: meteo, musica e grafici di sistema accanto a una finestra aperta"
+    "os.pic.alt": "Un desktop con i widget di Xenon: meteo, musica e grafici di sistema accanto a una finestra aperta",
+    "os.faq.temp.q": "Posso mettere un widget con la temperatura della CPU sul desktop di Windows 11?",
+    "os.faq.temp.a": "Sì. Chiedi a Bit <strong>“metti il riquadro Sistema sul desktop”</strong>, oppure aggiungilo da <strong>Schermi</strong> in Xenon. Su Windows la temperatura della CPU richiede i sensori, installati una volta: premi <strong>Installa i sensori</strong> e accetta la richiesta di Windows. La <a href=\"/sensor-panel.html\">guida al pannello sensori</a> elenca ogni lettura.",
+    "os.faq.rain.q": "Xenon usa le skin di Rainmeter?",
+    "os.faq.rain.a": "No. Xenon ha i suoi widget: i riquadri della dashboard e i widget del <a href=\"/catalog/\">catalogo</a>. Puoi crearne di nuovi con Xenon Maker o con l'SDK dei widget, che è in beta, ma le skin di Rainmeter non si caricano in Xenon.",
+    "ld.q5": "Posso mettere un widget con la temperatura della CPU sul desktop di Windows 11?",
+    "ld.a5": "Sì. Chiedi a Bit “metti il riquadro Sistema sul desktop”, oppure aggiungilo da Schermi in Xenon. Su Windows la temperatura della CPU richiede i sensori, installati una volta: premi Installa i sensori e accetta la richiesta di Windows. La guida al pannello sensori elenca ogni lettura.",
+    "ld.q6": "Xenon usa le skin di Rainmeter?",
+    "ld.a6": "No. Xenon ha i suoi widget: i riquadri della dashboard e i widget del catalogo. Puoi crearne di nuovi con Xenon Maker o con l'SDK dei widget, che è in beta, ma le skin di Rainmeter non si caricano in Xenon."
   }
 }

@@ -252,7 +252,7 @@ async function _hydrateHubSettingsImpl() {
       // New waits for any first-run overlay (js/alerts/interrupt-queue.js).
       const cards = window.XenonStartupCards;
       const returning = !!window.XenonReleaseNotice && !!cards && window.XenonReleaseNotice.returningUser({
-        asked: getSurfaceChoice().asked, notesSeen: cards.releaseNotesSeen(), tourSeen: getOnboardingSeen(),
+        asked: getSurfaceChoice().asked, notesSeen: cards.releaseNotesSeen(), tourSeen: getOnboardingSeen(), notesAtBirth: hubSettings?.notesAtBirth,
       });
       const asked = !!(window.UsageAsk && typeof window.UsageAsk.maybeStart === 'function'
         && window.UsageAsk.maybeStart({ returning }));

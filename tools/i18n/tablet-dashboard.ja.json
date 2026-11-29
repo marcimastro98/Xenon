@@ -2,7 +2,7 @@
   "ja": {
     "tab.h1": "古いタブレットやスマートフォンを PC のダッシュボードとして使う",
     "tab.lede": "使わなくなったタブレットやスマートフォンをキーボードの横に置けば、温度、メディア、マイクのミュート、オーディオの切り替え、キーのグリッドを表示できます。画面は自宅の Wi-Fi を通じて PC から配信されます。タブレットには何もインストールしません。",
-    "tab.updated": "最終更新: 2026年9月27日",
+    "tab.updated": "最終更新：2026年11月28日",
     "tab.jump.what": "できること",
     "tab.jump.how": "仕組み",
     "tab.jump.setup": "設定方法",
@@ -10,7 +10,7 @@
     "tab.jump.faq": "質問",
     "tab.h.what": "できること",
     "tab.what.p1": "まだ動くのに使っていないタブレットやスマートフォンも、キーボードの横に立てかければ、PC に足りなかった画面になります。ゲーム中に CPU と GPU の温度をちらっと見る、通話中にタップしてマイクをミュートする、曲を飛ばす、音声をヘッドホンに切り替える、OBS を起動する、Alt+Tab で切り替えなければ見られなかった通知を読む。そういう画面です。",
-    "tab.what.p2": "Xenon はそのためのダッシュボードです。無料で、Windows で動き（macOS と Linux はベータ）、タブレットには何もインストールしません。ダッシュボードは端末に最初から入っているブラウザで開きます。",
+    "tab.what.p2": "Xenon はそのためのダッシュボードです。無料で、Windows、macOS、Linux で動き、タブレットには何もインストールしません。ダッシュボードは端末に最初から入っているブラウザで開きます。",
     "tab.h.how": "仕組み",
     "tab.how.p1": "Xenon は PC 上で小さなローカルサービスとして動き、自宅のネットワークにダッシュボードを配信します。タブレットやスマートフォンはそれを Web ページのように開くので、iPad、Android タブレット、古い Fire タブレット、iPhone、ブラウザのあるスマートフォンならどれでも使え、端末側で更新し続けるアプリもありません。ペアリングは PC に表示される QR コードで行います。ペアリングした端末は一覧に並び、1台ずつ削除できます。自宅の Wi-Fi では、タブレットはクラウドサービスを通さず PC と直接やり取りします。ただし Xenon 自体は、アップデートの確認、カタログ、天気など一部の機能でオンラインにつながります。",
     "tab.how.p2": "表示されるのはリモコンではなく本物のダッシュボードです。モニターと同じタイル、同じテーマ、同じページが、タブレットの形に合わせて並べ直されます。タッチする部分は指で押しやすい大きさです。",
@@ -35,7 +35,7 @@
     "tab.faq.q5": "無料ですか？",
     "tab.faq.a5": "はい。有料版も、アカウントも、広告もありません。ソースは非商用ライセンスで GitHub にあります。",
     "tab.cta.h": "Xenon をダウンロード",
-    "tab.cta.p": "インストーラーは1つでアカウントは不要、設定は PC に保存されます。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows 版 Xenon をダウンロード</a>するか、<a href=\"https://github.com/marcimastro98/Xenon/releases/latest\" rel=\"noopener\">macOS 版と Linux 版のベータ</a>を入手してください。質問は <a href=\"https://discord.gg/MBVrw9kZyg\" rel=\"noopener\">Discord</a> へどうぞ。",
+    "tab.cta.p": "インストーラーは1つでアカウントは不要、設定は PC に保存されます。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows 版 Xenon をダウンロード</a>するか、<a href=\"https://github.com/marcimastro98/Xenon/releases/latest\" rel=\"noopener\">macOS 版と Linux 版</a>を入手してください。質問は <a href=\"https://discord.gg/MBVrw9kZyg\" rel=\"noopener\">Discord</a> へどうぞ。",
     "meta.title": "古いタブレットをPCダッシュボードに: 温度、メディア、マクロ",
     "meta.desc": "古いタブレットやスマホのブラウザで、PCの温度、メディア、マイクのミュート、Deckキーを操作。画面を広げるサブモニターではありません。",
     "ld.q1": "タブレットにアプリは必要ですか？",
@@ -48,6 +48,10 @@
     "ld.a4": "はい、同じ方法で使えます。レイアウトはスマートフォンの画面に合わせて並び直します。",
     "ld.q5": "Xenon は無料ですか？",
     "ld.a5": "はい。有料版も、アカウントも、広告もありません。ソースは非商用ライセンスで GitHub にあります。",
-    "tab.pic.alt": "タブレットに表示した Xenon のダッシュボード。音楽、歌詞、システムのグラフ、Deck のキーの一覧"
+    "tab.pic.alt": "タブレットに表示した Xenon のダッシュボード。音楽、歌詞、システムのグラフ、Deck のキーの一覧",
+    "tab.faq.q6": "スマホから PC の温度を確認できますか？",
+    "tab.faq.a6": "はい、ベータです。上の手順でスマホをペアリングすると、スマホのブラウザでシステムのタイルが CPU と GPU の温度と使用率、ゲーム内の FPS を表示します。Windows では、CPU の温度を読むためにセンサーを一度インストールします。PC で <strong>センサーをインストール</strong> を押し、Windows の確認を承認してください。<a href=\"/sensor-panel.html\">センサーパネルのガイド</a>にすべての値が載っています。",
+    "ld.q6": "スマホから PC の温度を確認できますか？",
+    "ld.a6": "はい、ベータです。上の手順でスマホをペアリングすると、スマホのブラウザでシステムのタイルが CPU と GPU の温度と使用率、ゲーム内の FPS を表示します。Windows では、CPU の温度を読むためにセンサーを一度インストールします。PC で センサーをインストール を押し、Windows の確認を承認してください。センサーパネルのガイドにすべての値が載っています。"
   }
 }

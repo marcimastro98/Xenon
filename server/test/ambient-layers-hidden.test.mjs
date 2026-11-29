@@ -54,3 +54,47 @@ test('game mode and performance mode hide the layers the same way', () => {
   assert.match(perf, /opacity:\s*0/);
   assert.match(perf, /visibility:\s*hidden/);
 });
+
+// WebKit (the Mac and Linux app) holds one picture as large as the window for every full-screen box
+// that gets a layer of its own, shown or not: 23 MB each on a retina laptop, 139 MB for the hidden
+// grid (tools/perf/mac-webview-cost.swift, 29 Nov 2026). Nothing on screen shows these coming back.
+
+const read = (p) => readFileSync(join(root, p), 'utf8');
+const pause = read('styles/backgroundfx-pause.css');
+
+test('no later rule takes the delayed hide away from a layer', () => {
+  // `#bg-grid { transition: opacity 0.45s ease; }` further down the file won over the shared rule
+  // and hid the layer at the first frame of its fade-out.
+  for (const [name, text] of [['backgroundfx.css', css], ['backgroundfx-pause.css', pause]]) {
+    assert.doesNotMatch(text, /transition:\s*opacity 0\.45s ease;/, `${name} cuts a layer's fade-out`);
+  }
+});
+
+test('the grid\'s planes hold no picture while the grid is off', () => {
+  const off = rule(`body:not\\(\\.grid-on\\) \\.grid-plane,\\s*body\\.game-mode \\.grid-plane,\\s*body\\.perf-mode \\.grid-plane\\s*`);
+  assert.match(off, /height:\s*0;/, 'a plane with no height holds no picture');
+  assert.match(off, /transition:\s*height 0s linear 0\.45s;/, 'the planes stay as they are while the grid fades out');
+});
+
+test('the AI ring is hidden at rest and asks for a layer only while it shows', () => {
+  const ai = read('components/AIPanel/AIPanel.css');
+  const block = (selectorRe) => (ai.match(new RegExp(`${selectorRe}\\s*\\{([^}]*)\\}`)) || [])[1] || '';
+  const rest = block('\\.ai-siri-ring');
+  assert.match(rest, /visibility:\s*hidden;/);
+  assert.match(rest, /transition:\s*opacity \.6s ease, visibility 0s linear \.6s;/, 'the fade-out still shows');
+  assert.doesNotMatch(rest, /will-change/, 'no layer while nobody sees it');
+  const on = block('body\\.ai-open \\.ai-siri-ring,\\s*body\\.ai-active \\.ai-siri-ring,\\s*body\\.ai-listening \\.ai-siri-ring');
+  assert.match(on, /visibility:\s*visible;/);
+  assert.match(on, /transition:\s*opacity \.6s ease, visibility 0s;/, 'the fade-in is not swallowed');
+  assert.match(on, /will-change:\s*transform;/);
+});
+
+test('the widgets window has no fixed box as large as the screen', () => {
+  // A fixed root doubled the pictures every widgets window held (46 MB instead of 23 MB).
+  const host = read('components/LayerHost/LayerHost.css');
+  const layerRoot = (host.match(/\.layer-root\s*\{([^}]*)\}/) || [])[1] || '';
+  assert.match(layerRoot, /position:\s*absolute;/);
+  assert.match(layerRoot, /inset:\s*0;/);
+  // What makes `absolute` cover the same area: a body that fills the window and never scrolls.
+  assert.match(read('styles/global.css'), /body\s*\{[^}]*overflow:\s*hidden;[^}]*position:\s*relative;|body\s*\{[^}]*position:\s*relative;[^}]*overflow:\s*hidden;/);
+});

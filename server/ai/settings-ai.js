@@ -19,7 +19,7 @@ const PREFS = Object.freeze({
   startup_logo: { path: ['bootSplash'], values: ON_OFF, def: true, about: 'the Xenon logo while the dashboard loads' },
   battery_ask_devices: { path: ['batteryAskDevices'], values: ON_OFF, def: true, about: 'ask mice, keyboards and headsets on a USB dongle for their charge; off shows only what the system knows' },
   announcements: { path: ['hubMessages'], values: ON_OFF, def: true, about: "Bit's messages with news from Xenon" },
-  monthly_drops: { path: ['monthlyDrops'], values: ON_OFF, def: true, about: "Bit's messages about the month's new creations in the Store" },
+  monthly_drops: { path: ['monthlyDrops'], values: ON_OFF, def: true, about: "Store news: Bit's card, full screen and counts for new paid creations in the Store" },
   ambient: { path: ['ambientMode', 'enabled'], values: ON_OFF, def: true, about: 'the Ambient scene (full-screen clock, music and weather)' },
   weather_style: { path: ['weather', 'tile', 'look'], values: ['new', 'classic', 'custom'], about: 'how the Weather tile looks: new, classic (the separate cards of Xenon 4.11), or custom (one of the user widgets that reads the weather, made with Bit or Xenon Maker or from the Store, chosen in the tile)' },
   ambient_after: { path: ['ambientMode', 'idleMinutes'], values: ['0', '1', '2', '5', '10', '15', '30'], about: 'minutes without use before the Ambient scene opens by itself; 0 never' },

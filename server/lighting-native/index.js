@@ -1,21 +1,20 @@
 'use strict';
-// Lighting controllers Xenon drives itself over USB, with no vendor app in
-// between (today: GIGABYTE RGB Fusion 2 on the motherboard). Opt-in: the user
-// switches it on in Connessioni, because it takes the controller away from the
-// vendor's software. Each controller becomes a device in the same list as the
-// iCUE ones, with the same modes and the same per-LED map, so the Lighting page,
-// the Deck, the tile and widgets need nothing new to use it.
+// Lighting controllers Xenon drives itself over USB, with no vendor app in between (today:
+// GIGABYTE RGB Fusion 2 on the motherboard). Opt-in in Connessioni, because it takes the
+// controller from the vendor's software. Each one joins the iCUE devices' list with the same
+// modes and per-LED map, so the Lighting page, Deck, tile and widgets need nothing new. Lights
+// another part of Xenon holds (held.js: the LINK hub Airflow drives) join the same list.
 
 const hid = require('../hid');
 const fusion2 = require('./fusion2');
+const held = require('./held.js');
 const layoutsLib = require('../lights/lighting-layouts');
 const { accessCommand } = require('./linux-access');
+const { previewFrame } = require('./preview-frame.js');
+const boardFrames = require('./board-frames.js');
+const { createHoldDark } = require('./hold-dark.js');
 
-const UNCONFIGURED_FILL = 120;     // LEDs painted on an output nobody has set up yet
 const PREVIEW_TTL_MS = 15000;      // a setup preview ends by itself if the page goes away
-const PREVIEW_CURRENT = { r: 255, g: 255, b: 255 };
-const PREVIEW_DONE = [{ r: 30, g: 90, b: 255 }, { r: 255, g: 110, b: 20 }];
-const OFF = { r: 0, g: 0, b: 0 };
 const NO_PERMISSION = 'no-permission';   // hid-linux.js: the OS keeps the device node from this user
 
 const state = {
@@ -30,7 +29,10 @@ const state = {
   onWriteError: null, // (deviceId, error): a frame painted in the background failed
   cache: null,       // devices() result; apply() asks for it on every frame
   halted: false,     // the PC is going off or to sleep: the headers hold black until resume()
+  yielded: [],       // programs painting the boards now (board-apps.js): Xenon sends them nothing
+  retakeDue: false,  // one of them quit while halted: resume() sets the boards up again
 };
+const holdDark = createHoldDark();
 
 function setChangeHook(fn) { state.onChange = typeof fn === 'function' ? fn : null; }
 function setWriteErrorHook(fn) { state.onWriteError = typeof fn === 'function' ? fn : null; }
@@ -115,6 +117,9 @@ async function stop() {
   const list = state.controllers;
   state.controllers = [];
   state.cache = null;
+  state.yielded = [];   // the watch stops with the boards; a new start looks again
+  state.retakeDue = false;
+  holdDark.stop();
   // After powerDown() the headers stay black: on Linux SIGTERM follows it, and
   // handing them back here would light them on standby power after all.
   const handBack = !state.halted;
@@ -145,70 +150,27 @@ function deviceOf(entry) {
 
 function devices() {
   if (!state.cache) state.cache = state.controllers.map(deviceOf);
-  return state.cache;
+  return [...state.cache, ...held.devices()];
 }
-function hasDevices() { return state.controllers.length > 0; }
-function owns(id) { return state.controllers.some(c => c.id === id); }
+function hasDevices() { return state.controllers.length > 0 || held.devices().length > 0; }
+function owns(id) { return state.controllers.some(c => c.id === id) || held.owns(id); }
 
-// colors[i] is the colour of dev.ledIds[i]. Becomes one frame per output.
-function framesFor(entry, ledIds, colors) {
-  const layout = state.layouts[entry.id] || {};
-  const frames = Array.from({ length: entry.ctl.headers }, (_, o) => {
-    const l = layout['h' + o];
-    if (l && l.empty) return null;
-    const n = l && !l.empty ? layoutsLib.layoutLeds(l) : UNCONFIGURED_FILL;
-    return n ? new Array(n).fill(OFF) : null;
-  });
-  ledIds.forEach((luid, i) => {
-    const o = layoutsLib.outputOfLuid(luid);
-    const f = frames[o];
-    if (!f) return;
-    const idx = layoutsLib.indexOfLuid(luid);
-    if (idx === layoutsLib.WHOLE_OUTPUT) f.fill(colors[i] || OFF);
-    else if (idx < f.length) f[idx] = colors[i] || OFF;
-  });
-  const p = state.preview;
-  if (p && p.id === entry.id) frames[p.output] = p.frame;
-  return frames;
-}
-
-// The colours of the board's own lights, in the controller's zone order.
-function zoneColorsFor(entry, ledIds, colors) {
-  const zones = entry.ctl.zones || [];
-  const out = new Array(zones.length).fill(null);
-  ledIds.forEach((luid, i) => {
-    if (layoutsLib.outputOfLuid(luid) !== layoutsLib.BOARD_OUTPUT) return;
-    const k = zones.indexOf(layoutsLib.indexOfLuid(luid));
-    if (k >= 0) out[k] = colors[i] || OFF;
-  });
-  return out;
-}
+const layoutOf = (entry) => state.layouts[entry.id] || {};
+const framesFor = (entry, ledIds, colors) => boardFrames.framesFor(entry, layoutOf(entry), ledIds, colors, state.preview);
+const { zoneColorsFor } = boardFrames;
 
 // Never waits for the USB link (see Fusion2Controller.paint): a slow controller
 // must not hold up the other devices painted in the same frame.
 function write(dev, colors) {
-  if (state.halted) return;
+  if (state.halted || held.write(dev, colors) || state.yielded.length) return;
   const entry = state.controllers.find(c => c.id === dev.id);
   if (!entry) return;
   entry.ctl.paint(framesFor(entry, dev.ledIds, colors), zoneColorsFor(entry, dev.ledIds, colors),
     (e) => { if (state.onWriteError) state.onWriteError(dev.id, e); });
 }
 
-// Guided setup: light part of one output so the user can see where a fan ends.
-// done = LED counts of the parts already marked, lit = LEDs of the part being
-// measured; whole = light the entire output (is anything plugged in?).
-function previewFrame({ done = [], lit = 0, whole = false }) {
-  const max = 256;
-  if (whole) return new Array(max).fill(PREVIEW_CURRENT);
-  const frame = [];
-  done.forEach((count, k) => { for (let i = 0; i < count && frame.length < max; i++) frame.push(PREVIEW_DONE[k % 2]); });
-  for (let i = 0; i < lit && frame.length < max; i++) frame.push(PREVIEW_CURRENT);
-  while (frame.length < max) frame.push(OFF);
-  return frame;
-}
-
 async function setPreview(id, output, opts) {
-  if (state.halted) return false;
+  if (state.halted || state.yielded.length) return false;
   const entry = state.controllers.find(c => c.id === id);
   if (!entry || !Number.isInteger(output) || output < 0 || output >= entry.ctl.headers) return false;
   if (state.preview) clearTimeout(state.preview.timer);
@@ -231,38 +193,52 @@ function clearPreview() {
   return true;
 }
 
+// The boards Xenon may write to now: none while another program paints them (yieldTo).
+const boardsOwned = () => (state.yielded.length ? [] : state.controllers);
+
 async function release() {
   clearPreview();
   if (state.halted) return;   // same reason as stop()
-  await Promise.all(state.controllers.map(c => c.ctl.release().catch(() => {})));
-}
-
-// LEDs to darken on each output: what the layout says, or the unconfigured fill
-// (an output marked empty may still have something plugged in).
-function blackoutLengths(entry) {
-  const layout = state.layouts[entry.id] || {};
-  return Array.from({ length: entry.ctl.headers }, (_, o) => {
-    const l = layout['h' + o];
-    return (l && !l.empty && layoutsLib.layoutLeds(l)) || UNCONFIGURED_FILL;
-  });
+  await Promise.all([...boardsOwned().map(c => c.ctl.release().catch(() => {})), held.off()]);
 }
 
 // Before the PC goes off or to sleep: every light dark, and nothing paints until
 // resume(). The headers stay ours, holding black on standby power; given back,
-// the board ran its own effect on them with the PC off.
-async function powerDown() {
+// the board ran its own effect on them with the PC off. A board another program
+// paints stays with it for a sleep; for a shutdown (off) it is taken from scratch
+// and kept dark until this process ends (hold-dark.js).
+async function powerDown({ off = false } = {}) {
   state.halted = true;
   clearPreview();
-  await Promise.all(state.controllers.map(c => c.ctl.blackout(blackoutLengths(c)).catch(() => {})));
+  const taken = off && state.yielded.length > 0;
+  const boards = taken ? state.controllers : boardsOwned();
+  const dark = () => Promise.all(boards.map(c => (taken ? c.ctl.retake() : Promise.resolve())
+    .then(() => c.ctl.blackout(boardFrames.blackoutLengths(c, layoutOf(c)))).catch(() => {})));
+  if (taken) holdDark.start(dark);
+  await Promise.all([dark(), held.off()]);
 }
 
 // Awake again (or the shutdown was cancelled). The controller may have lost what
-// it was told while asleep, so the next frame sets it up from scratch.
+// it was told while asleep, so the next frame sets it up from scratch; after a
+// program that painted it quit meanwhile, with the start-up packets first.
 function resume() {
+  holdDark.stop();
   if (!state.halted) return;
   state.halted = false;
-  state.controllers.forEach(c => c.ctl.forget());
+  const due = state.retakeDue;
+  state.retakeDue = false;
+  state.controllers.forEach(c => (due ? c.ctl.retake().catch(() => {}) : c.ctl.forget()));
 }
+
+// A program that paints the board quit (board-apps.js): every board is set up again.
+function retake() {
+  state.yielded = [];
+  if (state.halted) { state.retakeDue = true; return Promise.resolve(); }
+  return Promise.all(state.controllers.map(c => c.ctl.retake().catch(() => {})));
+}
+// A program that paints the board runs (board-apps.js): two writers on one controller make the
+// lights flicker and its calls time out, so the board is that program's until it quits.
+function yieldTo(apps) { state.yielded = apps.slice(); clearPreview(); }
 
 function setLayout(id, zone, layout) {
   const dev = { ...(state.layouts[id] || {}) };
@@ -287,11 +263,12 @@ function status() {
     accessCommand: state.error === NO_PERMISSION ? accessCommand() : '',
     controllers: state.controllers.map(c => ({ id: c.id, name: c.info.name, firmware: c.info.firmware, outputs: c.ctl.headers, frameMs: c.ctl.frameMs })),
     layouts: getLayouts(),
+    yieldedTo: state.yielded.slice(),
   };
 }
 
 module.exports = {
-  configure, start, stop, devices, hasDevices, owns, write, release, powerDown, resume, setPreview, clearPreview, wakeForVendor,
+  configure, start, stop, devices, hasDevices, owns, write, release, powerDown, resume, retake, yieldTo, setPreview, clearPreview, wakeForVendor,
   setLayout, getLayouts, getScanned, status, setChangeHook, setWriteErrorHook, _previewFrame: previewFrame, _framesFor: framesFor, _zoneColorsFor: zoneColorsFor,
   _prefillFromGen2: prefillFromGen2,
 };

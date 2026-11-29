@@ -11,8 +11,8 @@
 //             'sensitive' saves or records what is on screen; an SDK widget may
 //                         only TRIGGER it, with its own consent line, and never
 //                         gets pixels, paths or files back
-//             There is no 'dangerous' tier: overclocking, voltages, fans and
-//             driver overrides are not features of Xenon.
+//             There is no 'dangerous' tier: overclocking, voltages and driver
+//             overrides are not features of Xenon; fans are only modes and choices.
 //   requires  a capability name the server answers in /actions/catalog
 //             (`capabilities`), never an OS standing in for one
 //   ai        { name, description, params: { <param>: description } } — the
@@ -105,14 +105,14 @@ const CAPABILITIES = [
     type: 'perfHud', group: 'perf', hidden: true, labelKey: 'deck_act_perfHud',
     params: [
       ...PERF_TILE_PARTS.map(name => ({ name, kind: 'select', options: ['keep', 'show', 'hide'] })),
-      { name: 'layout', kind: 'select', options: ['keep', 'column', 'row'] },
+      { name: 'layout', kind: 'select', options: ['keep', 'column', 'row'] }, { name: 'rtss', kind: 'select', options: ['keep', 'on', 'off'] },
     ],
     capability: {
       domain: 'perf', risk: 'safe', requires: 'perfTile',
       ai: {
         name: 'set_perf_tile',
-        description: 'Read or change what the Game performance tile (the FPS widget, also over the game) shows, chosen reading by reading as in the statistics of the NVIDIA overlay. Each part is "show" or "hide"; leave out what the user did not mention, and with none the call only returns what is shown now. fps: the frame rate. low1, low01: the 1% and 0.1% lows. frame: the frame time (between games, how long the last game lasted). graph: the graph of the latest frame times. cpu, gpu: load. cpuTemp, gpuTemp: temperature. cpuClock, gpuClock: clock speed. cpuPower, gpuPower: power draw. vram, ram: memory used. ping: time to reach the internet. loss: packets lost on the way there; neither is measured against the game server. layout: over a game the readings sit one under the other (column) or on one line (row). Use it for "show only the FPS", "hide the graph", "add the CPU temperature to the overlay", "show the ping and the lost packets", "put the overlay on one line".',
-        params: { ...Object.fromEntries(PERF_TILE_PARTS.map(name => [name, 'show or hide'])), layout: 'column or row' },
+        description: 'Read or change what the Game performance tile (the FPS widget, also over the game) shows, chosen reading by reading as in the statistics of the NVIDIA overlay. Each part is "show" or "hide"; leave out what the user did not mention, and with none the call only returns what is shown now. fps: the frame rate. low1, low01: the 1% and 0.1% lows. frame: the frame time (between games, how long the last game lasted). graph: the graph of the latest frame times. cpu, gpu: load. cpuTemp, gpuTemp: temperature. cpuClock, gpuClock: clock speed. cpuPower, gpuPower: power draw. vram, ram: memory used. ping: time to reach the internet. loss: packets lost on the way there; neither is measured against the game server. layout: over a game the readings sit one under the other (column) or on one line (row). Use it for "show only the FPS", "hide the graph", "add the CPU temperature to the overlay", "show the ping and the lost packets", "put the overlay on one line". rtss (Windows): "on" also draws these readings over a game in exclusive full screen, where no window can show, through RivaTuner Statistics Server (a free program the user installs and keeps open); a borderless or windowed game keeps the Xenon overlay. Use it for "show the FPS in exclusive full screen", "use RivaTuner".',
+        params: { ...Object.fromEntries(PERF_TILE_PARTS.map(name => [name, 'show or hide'])), layout: 'column or row', rtss: 'on or off' },
       },
     },
   },
@@ -784,7 +784,7 @@ const CAPABILITIES = [
       domain: 'layers', risk: 'safe', requires: 'layers',
       ai: {
         name: 'place_widget',
-        description: 'Put a widget on the screen of the user, outside the dashboard: on the desktop (under the windows, always clickable) or in the overlay (above everything, including games, clicks pass through). Use it for "put the weather on my desktop top right", "show my CPU over the game". For "show my FPS over the game" use the tile "perf" (frame rate of the game, 1% and 0.1% lows and a frame-time graph) in the overlay. The widget is a built-in tile id (weather, media, system, perf, agenda, notes, tasks, timer, claude, spotify…) or the name of an installed Store widget; call list_layer_widgets first when unsure what exists. Returns error "unknown_widget" with the choices when the name matches nothing.',
+        description: 'Put a widget on the screen of the user, outside the dashboard: on the desktop (under the windows, always clickable) or in the overlay (above everything, including games, clicks pass through). Use it for "put the weather on my desktop top right", "show my CPU over the game". For "show my FPS over the game" use the tile "perf" (frame rate of the game, 1% and 0.1% lows and a frame-time graph) in the overlay. The widget is a built-in tile id (weather, media, system, perf, agenda, notes, tasks, timer, claude, spotify…) or the name of an installed Store widget; call list_layer_widgets first when unsure what exists. Returns error "unknown_widget" with the choices when the name matches nothing, and "bar_only" for a widget its creator kept to the top bar (badge, bar button or Dynamic Island): it already runs there by itself and is never placed on a screen or a page.',
         params: {
           widget: 'Built-in tile id or installed widget name, e.g. "weather" or "Wall Plate"',
           surface: 'desktop (default) or overlay',
@@ -1150,16 +1150,16 @@ const CAPABILITIES = [
     type: 'xenonMenu', group: 'xenon', labelKey: 'deck_act_xenonMenu',
     params: [
       { name: 'mode', kind: 'select', options: ['toggle', 'open', 'close'], optionKeys: { open: 'deck_opt_xmenu_open' } },
-      { name: 'section', kind: 'select', labelKey: 'deck_param_xmenu_section', options: ['screens', 'now', 'capture', 'keys'], optionKeys: {
-        screens: 'xmenu_sec_screens', now: 'xmenu_sec_now', capture: 'xmenu_sec_capture', keys: 'xmenu_sec_keys',
+      { name: 'section', kind: 'select', labelKey: 'deck_param_xmenu_section', options: ['screens', 'now', 'airflow', 'capture', 'keys'], optionKeys: {
+        screens: 'xmenu_sec_screens', now: 'xmenu_sec_now', airflow: 'xmenu_sec_airflow', capture: 'xmenu_sec_capture', keys: 'xmenu_sec_keys',
       } },
     ],
     capability: {
       domain: 'layers', risk: 'safe', requires: 'xenonMenu',
       ai: {
         name: 'open_xenon_menu',
-        description: 'Open or close the Xenon menu: one place for everything Xenon does on the main screen. Sections: screens (the home: every screen of this PC as it stands on the desk; for each one what it shows, the dashboard or the widgets, its widgets on the desktop, above apps and games or attached to an app, when they show, the widget pages, and its animated wallpaper, screensaver or Ambient scene), now (screenshot, area, record, save the replay, gallery, performance over the game), capture (recording and replay options) and keys (every shortcut and macro, with conflicts). The old section names widgets, look and mode open screens. With the app it opens over the screen (Alt+Shift+X by default); otherwise it opens as a panel on the dashboard. mode: toggle (default), open or close; section: which one to show first (screens by default). Returns "where": screen, dashboard or closed. Use it for "open the Xenon menu", "show me the shortcuts", "where are my widget settings". To change a setting directly, call its own function instead.',
-        params: { mode: 'toggle (default), open or close', section: 'screens (default), now, capture or keys' },
+        description: 'Open or close the Xenon menu: one place for everything Xenon does on the main screen. Sections: screens (the home: every screen of this PC as it stands on the desk; for each one what it shows, the dashboard or the widgets, its widgets on the desktop, above apps and games or attached to an app, when they show, the widget pages, and its animated wallpaper, screensaver or Ambient scene), now (screenshot, area, record, save the replay, gallery, performance over the game), airflow (the fans Xenon drives: how they are and why, the fan check, the Airflow choices; only on a PC whose fans Xenon can reach), capture (recording and replay options) and keys (every shortcut and macro, with conflicts). The old section names widgets, look and mode open screens. With the app it opens over the screen (Alt+Shift+X by default); otherwise it opens as a panel on the dashboard. mode: toggle (default), open or close; section: which one to show first (screens by default). Returns "where": screen, dashboard or closed. Use it for "open the Xenon menu", "show me the shortcuts", "where are my widget settings". To change a setting directly, call its own function instead.',
+        params: { mode: 'toggle (default), open or close', section: 'screens (default), now, airflow, capture or keys' },
       },
     },
   },
@@ -1168,16 +1168,16 @@ const CAPABILITIES = [
   {
     type: 'xenonScreen', group: 'xenon', labelKey: 'deck_act_xenonScreen',
     params: [
-      { name: 'screen', kind: 'select', labelKey: 'deck_param_xenon_screen', options: ['chat', 'store', 'sparks', 'settings', 'mixer', 'whatsnew'], optionKeys: {
-        chat: 'xmenu_bit', store: 'xmenu_store', sparks: 'xmenu_sparks', settings: 'settings_title', mixer: 'deck_act_appMixer', whatsnew: 'xmenu_whatsnew',
+      { name: 'screen', kind: 'select', labelKey: 'deck_param_xenon_screen', options: ['chat', 'store', 'sparks', 'settings', 'mixer', 'whatsnew', 'pocket'], optionKeys: {
+        chat: 'xmenu_bit', store: 'xmenu_store', sparks: 'xmenu_sparks', settings: 'settings_title', mixer: 'deck_act_appMixer', whatsnew: 'xmenu_whatsnew', pocket: 'mybit_pocket_title',
       } },
     ],
     capability: {
       domain: 'layers', risk: 'safe', requires: 'xenonMenu',
       ai: {
         name: 'open_xenon_screen',
-        description: 'Open one Xenon screen by itself in a window over what the user is doing, without the dashboard: chat (talk to Bit), store (widgets and packs), sparks (buy Sparks), settings, or mixer (volume per app).',
-        params: { screen: 'chat, store, sparks, settings, mixer or whatsnew' },
+        description: 'Open one Xenon screen by itself in a window over what the user is doing, without the dashboard: chat (talk to Bit), store (widgets and packs), sparks (buy Sparks), settings, mixer (volume per app), or pocket (Bit\'s pocket: what Bit has to tell right now with its button, the quick keys the user chose, Ask Bit and its room).',
+        params: { screen: 'chat, store, sparks, settings, mixer, whatsnew or pocket' },
       },
     },
   },
@@ -1213,7 +1213,7 @@ const CAPABILITIES = [
   {
     type: 'desktopScene', group: 'xenon', hidden: true, labelKey: 'deck_act_desktopScene',
     params: [
-      { name: 'scene', kind: 'text', maxLen: 80 }, { name: 'show', kind: 'text', maxLen: 40 },
+      { name: 'scene', kind: 'text', maxLen: 80 }, { name: 'show', kind: 'text', maxLen: 40, optional: true },
       { name: 'screen', kind: 'text', maxLen: 2 }, { name: 'for', kind: 'select', options: ['wallpaper', 'saver', 'ambient'] },
     ],
     capability: {
@@ -1348,9 +1348,7 @@ const CAPABILITIES = [
   },
 ];
 
-if (typeof window !== 'undefined') {
-  window.CapabilityCatalog = { CAPABILITIES };
-}
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { CAPABILITIES };
-}
+// Entries kept in their own files by subject (catalog-pump.js, catalog-airflow.js, catalog-bit.js, catalog-home.js): the page loads them first.
+for (const sub of (typeof module !== 'undefined' && module.exports ? [require('./catalog-pump.js'), require('./catalog-airflow.js'), require('./catalog-bit.js'), require('./catalog-home.js')] : typeof window !== 'undefined' ? [/** @type {any} */ (window).CapabilityCatalogPump, /** @type {any} */ (window).CapabilityCatalogAirflow, /** @type {any} */ (window).CapabilityCatalogBit, /** @type {any} */ (window).CapabilityCatalogHome] : [])) CAPABILITIES.push(...(sub?.CAPABILITIES || []));
+if (typeof window !== 'undefined') window.CapabilityCatalog = { CAPABILITIES };
+if (typeof module !== 'undefined' && module.exports) module.exports = { CAPABILITIES };

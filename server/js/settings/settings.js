@@ -242,7 +242,7 @@ const DEFAULT_HUB_SETTINGS = Object.freeze({
   // preference about being interrupted, not a data opt-in.
   hubMessages: true,
   catalogDrops: true,
-  // The month's paid drops, shown once per session (js/store-catalog/catalog-drop.js). A new
+  // The Store's news, told by Bit (js/store-catalog/catalog-drop.js, server/store-drops/). A new
   // key on purpose: it starts on for everybody, whatever catalogDrops said.
   monthlyDrops: true,
   // `=== true` like versionPing, not `!== false`: a new outbound report starts
@@ -493,7 +493,7 @@ const DEFAULT_HUB_SETTINGS = Object.freeze({
   gameMode: true, // auto-pause ambient FX while a game / intensive app is running
   gameIgnore: Object.freeze([]), // apps the user says are not games (js/performance/game-ignore.js)
   gameAlways: Object.freeze([]), // apps the user says ARE games, e.g. one in a window (same rule)
-  bgGuard: true, // slow down, then still, an animated background that weighs on the PC (js/look/bg-guard.js)
+  bgGuard: true, bgFront: Object.freeze({ on: true, opacity: 100 }), // the guard (js/look/bg-guard.js); drawFront() over the widgets (js/look/bg-front.js)
   // Smart context profiles: per-activity page/lighting/deck/style that auto-apply
   // when the foreground activity changes and revert when it ends
   // (context-profiles.js). Off by default; empty entry = "don't touch that
@@ -546,14 +546,14 @@ const DEFAULT_HUB_SETTINGS = Object.freeze({
   streamerbotPort: 8080,
   streamerbotPassword: '',
   streamerbotPasswordSet: false,
-  // Home Assistant Smart Home bridge. url/entities are client-managed; `token` is
-  // a server-only secret (redacted on the wire, restored on save), so the client
-  // copy is always '' and the server surfaces a `tokenSet` flag for the UI.
+  // Home Assistant bridge: `token` is a server-only secret (redacted on the wire, restored on
+  // save), so the client copy is always '' and the server surfaces `tokenSet` for the UI.
   homeAssistant: Object.freeze({ url: '', token: '', entities: Object.freeze([]), cameras: Object.freeze([]), energyEntities: Object.freeze([]), camAngles: Object.freeze({}), areaOrder: Object.freeze([]), tileView: 'auto', tokenSet: false }),
   // UniFi Protect cameras. host/username/cameras are client-managed; the console
   // `password` is a server-only secret (redacted on the wire, restored on save),
   // so the client copy is always '' and the server surfaces a `passwordSet` flag.
   unifi: Object.freeze({ host: '', username: '', password: '', cameras: Object.freeze([]), passwordSet: false, columns: 0, fit: 'cover', aspect: '16:9', order: Object.freeze([]), refreshMs: 1500, angles: Object.freeze({}), notify: Object.freeze({ enabled: false, types: Object.freeze({ person: true, vehicle: true, package: false, animal: false, motion: false, ring: true }), cooldownSec: 45 }) }),
+  home: Object.freeze({ doorbell: true, doorbellPush: true, bitCameras: 'ask', log: true }),
   // Local hardware SDKs — opt-in, no secrets (unauthenticated localhost). Chroma:
   // just an enable flag. Wave Link: enable + optional pinned port (0 = auto-scan).
   chroma: Object.freeze({ enabled: false }),

@@ -134,7 +134,7 @@ pub fn open_dashboard(app: &AppHandle, page: &'static str, cat: Option<&'static 
     }
     show_now(app);
     let cat_arg = cat.map(|c| format!(", cat: '{c}'")).unwrap_or_default();
-    let _ = window.eval(&format!("window.DashboardOpen && window.DashboardOpen.run({{ open: '{page}'{cat_arg} }})"));
+    let _ = window.eval(format!("window.DashboardOpen && window.DashboardOpen.run({{ open: '{page}'{cat_arg} }})"));
 }
 
 /// The driver page leaves for the dashboard; its page load ends the driver.

@@ -17,11 +17,8 @@
   const MOOD_RGB = { happy: '110,231,135', neutral: '255,215,94', worried: '255,166,87', angry: '255,90,95', sleep: '138,180,248', ghost: '232,244,255' };
 
   const state = {
-    host: null,            // floating pet root element
     chip: null,            // topbar mini-Bit button (#clock-bit)
     tickTimer: null,
-    bubbleTimer: null,
-    typeTimer: null,
     chipBubbleEl: null,
     chipBubbleTimer: null,
     glitchAt: 0,
@@ -97,18 +94,17 @@
     } catch { /* audio blocked or unavailable — silence is acceptable */ }
   }
 
-  // One state machine, two mounts: the floating pet and the topbar chip each
-  // carry a live Bit, and setMood()/react() fan out to both, so there is never
-  // a second mood ladder.
+  // The chip's live Bit: setMood()/react() go through here.
   function bits() {
     const app = window.BitApp;
-    if (!app) return [];
-    return [state.host && state.host.querySelector('.vpet-sprite'), state.chip && state.chip.querySelector('.cb-sprite')]
-      .map((el) => el && app.playerFor(el)).filter(Boolean);
+    const el = state.chip && state.chip.querySelector('.cb-sprite');
+    const player = app && el ? app.playerFor(el) : null;
+    return player ? [player] : [];
   }
 
-  function mountBit(el, fidgets) {
-    if (window.BitApp) window.BitApp.mount(el, { mood: CLIP[state.mood] || 'idle', fidgets });
+  // A tiny Bit next to the clock stays still between moods.
+  function mountBit(el) {
+    if (window.BitApp) window.BitApp.mount(el, { mood: CLIP[state.mood] || 'idle', fidgets: false });
   }
 
   // A one-off move (a refill, a welcome back); the mood comes back after it.
@@ -124,11 +120,10 @@
   function setMood(next, force) {
     if (next === state.mood && !force) return;
     state.mood = next;
-    [state.host, state.chip].forEach((el) => {
-      if (!el) return;
-      el.dataset.mood = next;
-      el.style.setProperty('--vpet-rgb', MOOD_RGB[next] || MOOD_RGB.neutral);
-    });
+    if (state.chip) {
+      state.chip.dataset.mood = next;
+      state.chip.style.setProperty('--vpet-rgb', MOOD_RGB[next] || MOOD_RGB.neutral);
+    }
     bits().forEach((p) => p.setMood(CLIP[next] || 'idle'));
   }
 
@@ -150,7 +145,7 @@
   }
 
   function glitchPulse(now) {
-    if (document.hidden || (!state.host && !state.chip)) return;
+    if (document.hidden || !state.chip) return;
     if (now - state.glitchAt < GLITCH_EVERY_MS) return;
     state.glitchAt = now;
     const g = document.createElement('div');

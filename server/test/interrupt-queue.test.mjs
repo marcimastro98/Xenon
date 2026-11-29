@@ -211,3 +211,18 @@ test('corrupt stored state degrades to empty instead of throwing', () => {
   const { iq } = harness({ seed: { [IQ.K_SEEN]: '{not json' } });
   assert.deepEqual(iq.readSeen(), []);
 });
+
+test('what waits to be seen may show on a screen nobody touches, and nowhere else busy', () => {
+  const { iq, state } = harness();
+  state.classes = ['ambient-idle'];
+  assert.equal(iq.busy({ away: true }), false);
+  assert.equal(iq.busy({ away: false }), true);
+  assert.equal(iq.busy({}), true);
+  for (const cls of ['game-mode', 'lock-screen-active', 'ambient-scene-open', 'ambient-canvas-open']) {
+    state.classes = ['ambient-idle', cls];
+    assert.equal(iq.busy({ away: true }), true, cls);
+  }
+  state.classes = [];
+  state.overlays = ['.cw-perm-backdrop'];
+  assert.equal(iq.busy({ away: true }), true, 'a dialog is still a dialog');
+});

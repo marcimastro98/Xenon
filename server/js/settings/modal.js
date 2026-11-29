@@ -259,6 +259,7 @@ function toggleSettings() {
   if (!overlay) return;
   overlay.hidden = !overlay.hidden;
   if (!overlay.hidden) {
+    window.XenonUsageMarks?.mark('start.settings');   // a new install's first week (usage-marks)
     // The lock screen and ambient scenes sit above Settings, and the lock
     // screen's backdrop is see-through, so a Settings opened under one (voice,
     // a paired phone, a shortcut) showed through it. Opening Settings means the

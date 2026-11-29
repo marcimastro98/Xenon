@@ -77,8 +77,174 @@
 .xm-scrphone.is-add .xm-scrphone-shape { background: none; border-style: dashed; border-color: var(--cst-sep); }
 .xm-scrphone.is-add .xm-scrname { font-weight: 500; }
 .xm-scrtitle { margin: 0; font-size: 17px; font-weight: 600; }
-.xm-scrrows { width: 100%; }
+/* A screen's tab holds cards (ways to use it, a pump's lines, examples): on a well of its own
+   they ran into its edges, so here every line is its own card on the page instead. */
+.xm-scrrows { width: 100%; background: none; border-radius: 0; }
+.xm-scrrows > .xm-row:not(.xm-row--modes) { background: var(--cst-well); border-radius: 10px; }
 /* What a screen shows: one answer per line, so each says what it does in full. */
 .xm-scrrows .xm-modes { grid-template-columns: minmax(0, 1fr); }
 .xm-scrwidgets { gap: var(--space-3); }
 .xm-scrtheme { margin-top: var(--space-5); }
+/* Pump screens sit in the phones' row, each its own page small, in its shape and proportions as
+   mounted (--xm-pump-w/h from xenon-menu-pumps.js), inside its ring of lights moving as it does
+   now; the one picked is lit. The face page has a black ground on the pump too, so its picture
+   keeps it here. */
+.xm-scrpump[aria-pressed="true"] { background: var(--cst-on); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.xm-scrpump-shape {
+  position: relative; flex: none; display: grid; place-items: center; width: var(--xm-pump-w, 36px); height: var(--xm-pump-h, 36px); overflow: hidden;
+  color: var(--cst-muted); background: black; border: 1.5px solid var(--line); border-radius: 7px;
+}
+.xm-scrpump-look { position: relative; flex: none; display: grid; place-items: center; width: 58px; height: 58px; }
+.xm-scrpump-look > .xm-scrpump-shape { grid-area: 1 / 1; border-color: transparent; }
+.xm-scrpump-ring { grid-area: 1 / 1; width: 58px; height: 58px; }
+.xm-scrpump-ring > canvas { display: block; width: 58px; height: 58px; }
+.xm-scrpump-shape.is-round { border-radius: 50%; }
+.xm-scrpump-shape .xm-ic, .xm-scrpump-shape > svg { width: 14px; height: 14px; }
+.xm-scrpump.is-add .xm-scrpump-shape { background: none; border-style: dashed; border-color: var(--cst-sep); }
+/* The picked pump's own page, about the size of the real one: the page at the panel's size,
+   turned back by the mounting so its face reads upright as on the pump. */
+.xm-pumppreview {
+  position: relative; width: var(--xm-pump-w, 176px); height: var(--xm-pump-h, 176px); margin: 0 0 var(--space-3); overflow: hidden;
+  background: black; border-radius: 16px; box-shadow: 0 0 0 1.5px var(--line);
+}
+.xm-pumppreview.is-round { border-radius: 50%; }
+.xm-pumpframe, .xm-pumpthumb {
+  position: absolute; left: 50%; top: 50%; display: block; width: var(--xm-pump-fw, 100%); height: var(--xm-pump-fh, 100%);
+  border: 0; pointer-events: none; visibility: hidden; transform: translate(-50%, -50%) rotate(var(--xm-pump-turn, 0deg));
+}
+.xm-pumpframe.is-ready, .xm-pumpthumb.is-ready { visibility: visible; }
+/* On a card the page is drawn at four times the card's size and scaled down, so its words keep
+   the room they have on the pump instead of crowding a few pixels. */
+.xm-pumpthumb {
+  width: calc(var(--xm-pump-fw, 36px) * 4); height: calc(var(--xm-pump-fh, 36px) * 4);
+  transform: translate(-50%, -50%) rotate(var(--xm-pump-turn, 0deg)) scale(.25);
+}
+/* The pump picked: its picture, and beside it what it shows now and why. */
+.xm-pumphead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin: 0 0 var(--space-3); }
+.xm-pumphead .xm-pumppreview { margin: 0; }
+.xm-pumpnow { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.xm-pumpnow-cap { font-size: 13px; color: var(--cst-muted); }
+.xm-pumpnow-what { font-size: 20px; font-weight: 600; }
+.xm-pumpnow-why { font-size: 15px; color: var(--cst-muted); }
+.xm-pumpnow .xm-act { margin-top: var(--space-2); }
+.xm-pumpnow-live, .xm-pumpnow-tried { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.xm-pumpnow-tried, .xm-pumpnow.is-trying .xm-pumpnow-live { display: none; }
+.xm-pumpnow.is-trying .xm-pumpnow-tried { display: flex; }
+.xm-pumpnote { margin: 0; font-size: 14.5px; color: var(--cst-muted); }
+
+/* A line of "What it shows": its name and what it shows, the face drawn small; open, the
+   faces to pick as cards, then that face's choices. */
+.xm-pumpline { container-type: inline-size; display: flex; flex-direction: column; background: var(--cst-well); border-radius: 14px; }
+.xm-pumpline.is-open { gap: var(--space-3); padding: 0 18px 14px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent); }
+.xm-pumpline-head, .xm-pumpadd-head {
+  appearance: none; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 72px; padding: 12px 18px;
+  font: inherit; color: var(--cst-text); text-align: start; cursor: pointer; background: none; border: 0; border-radius: 14px;
+}
+.xm-pumpline.is-open > .xm-pumpline-head { padding-inline: 0; }
+.xm-pumpline-words { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.xm-pumpline-words .xm-label { font-size: 16px; font-weight: 600; }
+.xm-pumpline-face { flex: 0 1 auto; max-width: 112px; min-width: 0; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xm-pumpline-chev { flex: none; width: 16px; height: 16px; color: var(--cst-muted); }
+.xm-pumpline.is-open .xm-pumpline-chev { transform: rotate(-90deg); }
+@container (max-width: 420px) { .xm-pumpline-face { display: none; } }
+.xm-pumpline-cap { font-size: 14px; color: var(--cst-muted); }
+.xm-pumpline-remove {
+  appearance: none; align-self: flex-start; min-height: 44px; padding: 0; font: inherit; font-size: 15px; font-weight: 500;
+  color: var(--cst-danger); background: none; border: 0; cursor: pointer;
+}
+.xm-pumpline .xm-row { padding-inline: 0; background-image: none; }
+/* A face drawn small, round as most pumps are: a ring of readings, a number, a cover, an hour. */
+.xm-pumpmini {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: black;
+  font-size: 14px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums;
+}
+.xm-pumpmini-in { width: 28px; height: 28px; border-radius: 50%; }
+.xm-pumpmini--sensors .xm-pumpmini-in { border: 4px solid var(--accent); border-right-color: var(--cst-sep); }
+.xm-pumpmini--music .xm-pumpmini-in { border-radius: 6px; background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 30%, black), color-mix(in srgb, var(--accent) 55%, white)); }
+.xm-pumpmini--picture { background: radial-gradient(circle at 35% 30%, var(--accent), color-mix(in srgb, var(--accent) 35%, black) 60%, black); }
+.xm-pumpmini--picture .xm-pumpmini-in { display: none; }
+.xm-pumpmini--clock { font-size: 13px; font-weight: 600; color: var(--cst-text); }
+.xm-pumpmini--widget { font-size: 18px; color: var(--cst-muted); }
+/* A line Strumento draws: marks on the arc, open at the bottom, and the needle. */
+.xm-pumpmini--gauge { background: radial-gradient(circle closest-side, black 70%, transparent 72% 88%, black 90%), conic-gradient(from 138deg, black 0 84deg, transparent 0), repeating-conic-gradient(from 222deg, var(--accent) 0 6deg, black 0 45deg); }
+.xm-pumpmini--gauge .xm-pumpmini-in { width: 3px; height: 60%; border-radius: 2px; background: linear-gradient(oklch(68% 0.2 25) 0 50%, transparent 0); transform: rotate(35deg); }
+.xm-pumpfaces { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.xm-pumpface {
+  appearance: none; position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 10px 4px 12px;
+  font: inherit; font-size: 13px; font-weight: 500; color: var(--cst-muted); text-align: center; cursor: pointer; background: var(--cst-well); border: 0; border-radius: 12px;
+}
+.xm-pumpface .xm-pumpmini { width: 56px; height: 56px; }
+.xm-pumpface:hover { color: var(--cst-text); background: var(--cst-on); }
+.xm-pumpface[aria-pressed="true"] { font-weight: 600; color: var(--cst-text); background: var(--cst-on); box-shadow: inset 0 0 0 1.5px var(--cst-text); cursor: default; }
+.xm-pumpface-name { max-width: 100%; overflow-wrap: anywhere; }
+.xm-pumpface-tag { position: absolute; top: 6px; right: 6px; padding: 1px 5px; font-size: 10.5px; font-weight: 600; color: black; background: var(--cst-muted); border-radius: 6px; }
+/* A face of the person's own: the four ways to one. */
+.xm-pumpownface { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: color-mix(in srgb, black 20%, transparent); border-radius: 12px; }
+.xm-pumpownface .xm-sub { margin: 0; }
+.xm-pumpownface-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: var(--space-2); }
+.xm-pumpown { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.xm-pumpown-note { font-size: 13px; color: var(--cst-muted); }
+.xm-pumpown-note:empty { display: none; }
+/* A face's look (menu-pump-face-look.js): each colour set drawn as its four colours, then, for
+   colours of one's own, the system's picker for each; a line of the person's own words. */
+.xm-pumpswatches > .xm-choice { display: inline-flex; align-items: center; gap: var(--space-2); }
+.xm-pumpswatches > .xm-choice:has(.xm-pumpswatch), .xm-pumpswatch-own { padding-inline: 10px 14px; }
+.xm-pumpswatch {
+  flex: none; width: 22px; height: 22px; border-radius: 50%;
+  background: conic-gradient(var(--sw1) 0 25%, var(--sw2) 0 50%, var(--sw3) 0 75%, var(--sw4) 0);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, white 14%, transparent);
+}
+/* The colours of the picture on show: a hint of a picture's many, none of them its own. */
+.xm-pumpswatch.is-picture { background: conic-gradient(from 30deg, #f6b34a, #e5484d, #8e4ec6, #3e63dd, #30a46c, #f6b34a); }
+.xm-pumpswatch-own { cursor: pointer; }
+.xm-pumpswatch-own:focus-within { outline: 2px solid var(--cst-text); outline-offset: 2px; }
+.xm-pumpswatch-own > input { flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.xm-pumpswatch-own > input::-webkit-color-swatch-wrapper { padding: 0; }
+.xm-pumpswatch-own > input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.xm-row--stack > .xm-pumptext { width: min(320px, 100%); }
+
+/* Cards that say what they do: the ring's colours, drawn; the examples, words only. */
+.xm-pumpcards { display: flex; flex-direction: column; gap: var(--space-3); }
+.xm-pumpcards.is-plain { margin-top: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--cst-sep); }
+.xm-pumpcards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.xm-pumpcards.is-plain .xm-pumpcards-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+.xm-pumpcard {
+  appearance: none; display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 72px; padding: 14px 16px;
+  font: inherit; color: var(--cst-text); text-align: start; cursor: pointer; background: var(--cst-well); border: 0; border-radius: 14px;
+}
+.xm-pumpcard:hover { background: var(--cst-on); }
+.xm-pumpcard[aria-pressed="true"] { background: var(--cst-on); box-shadow: inset 0 0 0 1.5px var(--cst-text); cursor: default; }
+.xm-pumpcards.is-plain .xm-pumpcard { align-items: flex-start; }
+.xm-pumpcard-words { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.xm-pumpcard-name { font-size: 15.5px; font-weight: 600; }
+/* The ring around the screen in the colours it takes. */
+.xm-pumpring { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--cst-sep); }
+.xm-pumpring::before, .xm-pumpring::after { content: ""; grid-area: 1 / 1; border-radius: 50%; }
+.xm-pumpring::before { width: 40px; height: 40px; background: black; }
+.xm-pumpring--screen { background: conic-gradient(oklch(72% 0.17 35), oklch(85% 0.13 85), oklch(75% 0.12 235), oklch(68% 0.16 300), oklch(72% 0.17 35)); }
+.xm-pumpring--screen::after { width: 22px; height: 22px; background: linear-gradient(140deg, oklch(72% 0.17 35), oklch(75% 0.12 235)); }
+.xm-pumpring--theme { background: var(--accent); }
+.xm-pumpring--own { background: conic-gradient(from 200deg, oklch(84% 0.14 205), oklch(66% 0.24 355)); }
+.xm-pumpring--lights { background: conic-gradient(oklch(78% 0.09 255) 0 25%, var(--cst-sep) 0 50%, oklch(78% 0.09 255) 0 75%, var(--cst-sep) 0); }
+/* A screen's style (Look): Xenon's drop (the two shapes of PumpFaceDrop.css), Strumento's dial with its needle, or a Store widget's tile. */
+.xm-pumpring--style-xenon, .xm-pumpring--style-gauge, .xm-pumpring--style-widget { background: black; }
+.xm-pumpring--style-xenon::before { width: 34px; height: 34px; translate: 3px -2px; border-radius: 38% 62% 57% 43% / 55% 40% 60% 45%; background: color-mix(in oklab, oklch(84% 0.17 150) 45%, black); }
+.xm-pumpring--style-xenon::after { width: 32px; height: 32px; translate: -1px 1px; border-radius: 60% 40% 47% 53% / 46% 57% 43% 54%; background: oklch(84% 0.17 150); }
+.xm-pumpring--style-gauge::before { width: 46px; height: 46px; background: radial-gradient(circle closest-side, black 76%, transparent 78%), conic-gradient(from 138deg, black 0 84deg, transparent 0), repeating-conic-gradient(from 222deg, oklch(84% 0.17 150) 0 6deg, transparent 0 45deg); }
+.xm-pumpring--style-widget::before { width: 24px; height: 24px; border-radius: 7px; background: conic-gradient(oklch(84% 0.17 150) 0 25%, oklch(78% 0.11 255) 0 50%, oklch(74% 0.14 300) 0 75%, oklch(82% 0.15 85) 0); }
+.xm-pumpring--style-gauge::after { width: 3px; height: 34px; border-radius: 2px; background: linear-gradient(oklch(68% 0.2 25) 0 50%, transparent 0); transform: rotate(35deg); }
+/* How the ring moves: small cards, each with the ring drawn moving (js/menu/xenon-menu-pump-fx.js). */
+.xm-pumpcards.is-fx .xm-pumpcards-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+.xm-pumpcards.is-fx .xm-pumpcard { flex-direction: column; justify-content: center; gap: 8px; min-height: 104px; padding: 12px 8px; text-align: center; }
+.xm-pumpcards.is-fx .xm-pumpcard-words { align-items: center; }
+.xm-pumpcards.is-fx .xm-pumpcard-name { font-size: 13.5px; }
+.xm-pumpcards.is-fx .xm-sub:empty { display: none; }
+.xm-pumpring[class*="xm-pumpring--fx-"] { background: black; }
+.xm-pumpring[class*="xm-pumpring--fx-"] > canvas { grid-area: 1 / 1; width: 52px; height: 52px; }
+.xm-pumpring.xm-pumpring--fx-auto, .xm-pumpring.xm-pumpring--fx-style { background: conic-gradient(oklch(84% 0.17 150), oklch(78% 0.11 255), oklch(88% 0.14 90), oklch(84% 0.17 150)); }
+/* "Add a moment": a dashed line that opens on the moments still free. */
+.xm-pumpadd { border: 1.5px dashed var(--cst-sep); border-radius: 14px; }
+.xm-pumpadd-head { min-height: 64px; }
+.xm-pumpadd-head .xm-label { font-weight: 500; }
+.xm-pumpadd-head > svg, .xm-pumpadd-head > .xm-ic { flex: none; width: 18px; height: 18px; color: var(--cst-muted); }
+.xm-pumpadd-list { padding: 0 18px 16px; }

@@ -1,0 +1,22 @@
+/* Where the own Bit stands on the dashboard, as pictures of the two top bars (js/bit-companion/bar-pick.js,
+   loaded by it): each a card with the bar and this Bit live in its place by the clock, then Hidden. The
+   picture keeps its own shape; Bit sits at the fractions bar-pick.js sets (--bitc-bar-x/y/w), so it keeps
+   the picture's scale at any width. */
+.bitc-bars { display: grid; gap: 8px; min-width: 0; }
+.bitc-bars-row { display: grid; gap: 8px; }
+.bitc-bar-card {
+  display: grid; gap: 6px; padding: 6px 6px 8px; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-control, 8px);
+  background: transparent; color: var(--muted-text); font: inherit; text-align: start; cursor: pointer;
+}
+.bitc-bar-card[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--text); }
+.bitc-bar-card:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; }
+.bitc-bar-pic { position: relative; display: block; overflow: hidden; border-radius: calc(var(--radius-control, 8px) - 3px); }
+.bitc-bar-img { display: block; width: 100%; height: auto; aspect-ratio: 1088 / 82; }
+.bitc-bar-bit {
+  position: absolute; left: calc(var(--bitc-bar-x) * 100%); top: calc(var(--bitc-bar-y) * 100%);
+  width: calc(var(--bitc-bar-w) * 100%); aspect-ratio: 34 / 32; transform: translate(-50%, -50%); pointer-events: none;
+}
+.bitc-bar-bit svg { display: block; width: 100%; height: 100%; }
+.bitc-bar-name { padding-inline: 4px; font-size: 14px; font-weight: 600; }
+.bitc-bars-off { justify-self: stretch; }
+.bitc-bars-note[hidden] { display: none; }

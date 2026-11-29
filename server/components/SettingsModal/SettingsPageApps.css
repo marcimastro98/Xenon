@@ -152,20 +152,20 @@
 #settings-overlay .streaming-url { color: var(--cst-text); font-size: 14.5px; font-weight: 500; text-underline-offset: 2px; }
 #settings-overlay .streaming-poll { margin: 0; color: var(--cst-muted); font-size: 13.5px; font-weight: 500; opacity: 1; }
 #settings-overlay .streaming-copy-row { display: flex; flex: 1 0 100%; gap: 8px; min-width: 0; padding: 0; }
+/* The address is typed into Spotify's own page, so it shows whole: on a phone it wraps, never "…". */
 #settings-overlay .streaming-copy-val {
   flex: 1 1 auto;
   min-width: 0;
-  height: 40px;
-  padding: 0 12px;
-  overflow: hidden;
+  min-height: 40px;
+  padding: 9px 12px;
   border: 0;
   border-radius: 10px;
   color: var(--cst-text);
   background: var(--cst-well);
   font-size: 13.5px;
-  line-height: 40px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 #settings-overlay .streaming-copy-btn { align-self: auto; }
 #settings-overlay .streaming-notif { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
@@ -184,6 +184,7 @@
   font-size: 14px;
   font-weight: 600;
 }
+@media (any-pointer: coarse) { #settings-overlay .settings-seg-btn { min-height: 44px; } }
 #settings-overlay .settings-seg-btn:hover { color: var(--cst-text); background: var(--cst-well); }
 #settings-overlay .settings-seg-btn.is-active { color: var(--cst-text); background: var(--cst-on); box-shadow: none; }
 #settings-overlay .settings-seg-btn:focus-visible { outline: 2px solid var(--cst-key); outline-offset: -2px; }

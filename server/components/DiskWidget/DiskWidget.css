@@ -243,3 +243,29 @@
 .diskw-subtitle.is-updating {
   color: var(--text);
 }
+
+/* A short tile (a desktop widget on a laptop) keeps its height for the drive's numbers: the drive
+   by name alone, the four tabs on one line that slides when it cannot fit. .disk-panel in front
+   so these win over the wider steps of DiskWidgetAnalysisText.css, which loads later. */
+@container (max-height: 320px) {
+  .disk-panel .diskw-roots { min-height: 38px; }
+  .disk-panel .diskw-root { min-height: 36px; padding: 4px 11px; }
+  .disk-panel .diskw-root small { display: none; }
+  .disk-panel .diskw-tabs {
+    flex: none;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(max-content, 1fr);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
+/* The smallest desktop widget: the free space is the point, so the title row gives its room to it
+   and the share used goes under the number rather than cutting it. */
+@container (max-height: 200px) {
+  .disk-panel .diskw-head { display: none; }
+}
+@container (max-width: 260px) {
+  .disk-panel .diskw-cap-line { flex-wrap: wrap; row-gap: 2px; }
+}

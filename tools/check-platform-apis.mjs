@@ -43,6 +43,7 @@ const REVIEWED = {
   show: 'AppHandle::show is macOS-only; every call site here is Window::show, which is not gated.',
   new: 'Matches an iOS-only constructor by name only. We build no iOS target.',
   controller: 'PlatformWebview::controller exists on Windows (WebView2) and macOS (WKUserContentController); our only call, in memory_level.rs, is inside cfg(windows).',
+  ns_window: 'macOS-only, and every call is too: title_bar.rs calls it inside its cfg(target_os = "macos") mod mac and the macOS block of fold_menu, which this line-based scan cannot see as gated; layers/mod.rs native_handle and layers/macos/ are macOS-only as well.',
   transparent: 'Gated on macOS behind the macos-private-api feature, which Cargo.toml enables (with macOSPrivateApi in tauri.conf.json; server/test/window-backing.test.mjs holds both). The see-through window (see_through.rs) and the layer windows call it on every platform.',
 };
 

@@ -20,7 +20,7 @@ The program behind everything: it starts, answers the screen, saves settings, up
 |---|---|---|
 | **Updates** | Finds a new version, checks its signature, installs it and shows what is new. | `server/updates/**` `server/update-apply.ps1` `server/update-apply.sh` `server/grant-install-access.ps1` `server/helper-update.ps1` `server/release-asset-cli.js` and 10 more |
 | **Install and uninstall** | The scripts that put Xenon on a PC and take it off, on Windows, macOS and Linux, and its start at sign-in. | `server/install/**` `server/install.ps1` `server/install.sh` `server/uninstall.ps1` `server/uninstall.sh` `server/install-native.ps1` and 4 more |
-| **First run** | The loader, the welcome, the one question about the screen, the key that opens Xenon, and hints shown once. | `server/first-run/**` `server/js/usage-ask/**` `server/components/UsageAsk/**` `server/components/BootSplash/**` `server/components/XenonLoader/**` `server/components/GreetingSplash/**` and 4 more |
+| **First run** | Loader, welcome, first questions, starter layouts, the dashboard in a browser, the open key, one-time hints, first week. | `server/first-run/**` `server/usage-marks/**` `server/starter-presets/**` `server/js/usage-marks/**` `server/js/usage-ask/**` `server/js/starter-presets/**` and 10 more |
 | **Phones and tablets** | Pairing another device, HTTPS for it, and notifications sent to it. | `server/paired/**` `server/pair.html` `server/sw.js` `server/js/remote-access-page/**` `server/js/vendor/**` `server/components/RemoteAccessSettings/**` and 2 more |
 | **Settings** | The settings pages, their search, and saving without losing a change. Their rail is the Xenon menu's page list. | `server/settings/**` `server/js/settings/**` `server/js/settings-search/**` `server/components/SettingsModal/**` |
 | **Words** | Every text of the app in 11 languages, one file per language, and the glossary that keeps one name per thing. | `server/js/i18n.js` `server/js/i18n/**` `server/js/i18n-load.js` `server/app-strings/**` `tools/i18n/app-glossary.json` |
@@ -48,12 +48,12 @@ One row per tile on the dashboard.
 | **Sound** | Volume, output devices, the microphone and Wave Link. | `server/audio/**` `server/app-audio/**` `server/soundvolumeview-x64/**` `server/actions/wavelink*.js` `server/actions/voicemeeter*.js` `server/js/volume/**` and 5 more |
 | **Weather** | The weather tile and its full window. | `server/weather/**` `server/js/weather-tile/**` `server/components/WeatherModal/**` `server/components/WeatherTile/**` `server/js/weather/**` |
 | **Clock, calendar, tasks, notes** | The clock, the calendar with its feeds, tasks, timers and notes. | `server/time/**` `server/actions/widget-timers.js` `server/js/calendar/**` `server/js/tasks/**` `server/js/timer/**` `server/js/notes/**` and 6 more |
-| **Performance and FPS** | Game detection, the frame counter, Performance Mode and Core Shield. | `server/performance/**` `server/game-guess/**` `server/perf-session/**` `server/performance.ps1` `server/perf-priority.ps1` `server/processes.ps1` and 8 more |
+| **Performance and FPS** | Game detection, the frame counter, Performance Mode, Core Shield, readings drawn by RivaTuner over exclusive games. | `server/performance/**` `server/rtss/**` `server/game-guess/**` `server/perf-session/**` `server/performance.ps1` `server/perf-priority.ps1` and 9 more |
 | **PC numbers** | CPU, GPU, memory, network, fans, battery and power, with their history. | `server/system/**` `server/battery.js` `server/battery.ps1` `server/power/**` `server/device-battery/**` `server/sensor-service/**` and 21 more |
 | **Disk space** | What fills the drive, safe clean-up, duplicates and the developer clean-up. | `server/disk/**` `server/disk-space/**` `server/compact-vhdx.ps1` `server/js/disk-widget/**` `server/js/devclean-widget/**` `server/components/DiskWidget/**` and 2 more |
 | **Deck** | Buttons that run actions, with the editor, shortcuts and the one gate every action passes. | `server/deck/**` `server/deck-*.ps1` `server/deck-popup.html` `server/actions/registry*.js` `server/app-windows/**` `server/js/deck-editor/**` and 2 more |
-| **Lighting** | RGB devices, effects and the per-LED map. | `server/lights/**` `server/lighting-native/**` `server/lighting-providers/**` `server/hid/**` `server/actions/chroma*.js` `server/icue-sharpen.ps1` and 5 more |
-| **Smart home** | Home Assistant and UniFi: lights, switches, cameras. | `server/smart-home/**` `server/actions/home-assistant*.js` `server/actions/unifi*.js` `server/js/smart-home/**` `server/js/unifi-widget/**` `server/components/SmartHomePanel/**` and 1 more |
+| **Lighting** | RGB devices, the one list of light effects (pump rings too) and the per-LED map. | `server/lights/**` `server/js/light-fx/**` `server/lighting-native/**` `server/lighting-providers/**` `server/hid/**` `server/actions/chroma*.js` and 6 more |
+| **Smart home** | Home Assistant and UniFi: lights, cameras, the doorbell card, Bit's camera tool, the home log and its widget stream. | `server/smart-home/**` `server/actions/home-assistant*.js` `server/actions/unifi*.js` `server/js/smart-home/**` `server/js/unifi-widget/**` `server/components/SmartHomePanel/**` and 1 more |
 | **Phone** | Calls, messages and contacts from the phone, and sending files between phone and PC. | `server/transfer/**` `server/js/call-modal/**` `server/js/transfer-widget/**` `server/components/PhoneView/**` `server/components/PhoneWidget/**` `server/components/CallModal/**` and 2 more |
 | **Notifications** | The PC's notifications shown on the dashboard, and opening the app they came from. | `server/notifications.ps1` `server/notification-open/**` `server/components/NotificationsWidget/**` `server/js/notifications/**` |
 | **News, stocks, football** | The three tickers and where their data comes from. | `server/ticker/**` `server/js/football-widget/**` `server/components/StockWidget/**` `server/components/FootballWidget/**` `server/components/NewsWidget/**` `server/components/Ticker/**` and 1 more |
@@ -66,7 +66,8 @@ The assistant: chat, voice, memory and the things it can do on the PC.
 
 | Feature | What it does | Where |
 |---|---|---|
-| **Bit** | The assistant: chat and voice, the AI providers, its memory, its tools, and the looks and widgets it builds. | `server/ai/**` `server/js/ai/**` `server/js/bit-message-card/**` `server/components/AIPanel/**` `server/components/AskSheet/**` `server/components/BitMessage/**` and 2 more |
+| **Bit** | The assistant: chat and voice, the AI providers, its memory, its tools, and the looks and widgets it builds. | `server/ai/**` `server/js/ai/**` `server/js/bit-message-card/**` `server/components/AIPanel/**` `server/components/AskSheet/**` `server/components/BitMessage/**` and 3 more |
+| **Your own Bit** | Each person's own Bit: birth, growth, room, items, cards, video, tile, widget kit, site, desktop, notch, pocket, signs. | `server/bit/**` `docs/bit.html` `docs/bit-page.js` `docs/bit-shop.js` `tools/bit-shop-site.mjs` `server/js/bit-companion/**` and 8 more |
 | **Capabilities** | The one list of things the PC can do, shared by Bit, the Deck and the menu. | `server/capabilities/**` `server/js/capabilities/**` |
 
 ## Store and supporters
@@ -76,7 +77,7 @@ The catalog of looks and widgets, and what supporters get.
 | Feature | What it does | Where |
 |---|---|---|
 | **Supporters and Sparks** | Supporter codes, Sparks, the trial pass asked by email, what they unlock, the sheet before joining, the hub's messages. | `server/store-supporters/**` `server/components/SparksStore/**` `server/components/SupportAsk/**` `server/components/SupportGoal/**` `server/components/SupportSheet/**` `server/components/XenonCredits/**` and 4 more |
-| **Store** | The catalog: browse, buy, install, rate and update looks, widgets and packs. | `server/store-catalog/**` `server/community-*.js` `server/icon-packs.js` `server/sound-packs.js` `server/js/community-gallery/**` `server/js/installed-manager/**` and 4 more |
+| **Store** | The catalog: browse, buy, install, rate and update looks, widgets and packs. | `server/store-catalog/**` `server/store-drops/**` `server/community-*.js` `server/icon-packs.js` `server/sound-packs.js` `server/js/community-gallery/**` and 5 more |
 | **Sharing a look** | Export and import of themes, pages and packs as a code, with the safety checks on what comes in. | `server/js/presets/**` |
 
 ## On top of the desktop
@@ -87,8 +88,10 @@ What Xenon shows outside the dashboard: widgets on the desktop, the menu, alerts
 |---|---|---|
 | **Search** | One box that finds files and apps and can ask Bit. | `server/search/**` `server/spotlight-ask/**` `server/spotlight-hotkey/**` `server/search.ps1` `server/spotlight.html` `server/js/spotlight/**` and 3 more |
 | **Capture** | Screenshots, recording, instant replay, the gallery and the steps recorder. | `server/screens/**` `server/ffmpeg-install/**` `server/js/capture-toast/**` `server/js/capture-gallery/**` `server/components/CaptureGallery/**` `server/js/capture/**` |
+| **Pump screens** | The LCD on an AIO pump: faces by moment and alert, Store faces, its ring; shown by iCUE, NZXT CAM or Xenon over USB. | `server/pump-screen/**` `server/pump-face.html` `server/pump-widget.html` `server/js/pump/**` `server/components/PumpFace/**` `server/menu/menu-pump*.js` and 6 more |
+| **Airflow (fan control)** | Xenon drives the PC's fans: fan check, brain, safety rules, the hands, a held LINK hub's lights, Xenon → Fans. | `server/airflow/**` `server/fan-hands.ps1` `server/fan-hands-lhm.ps1` `server/js/airflow/**` `server/menu/menu-airflow*.js` `server/js/menu/xenon-menu-airflow*.js` and 6 more |
 | **Xenon menu** | The menu over the desktop and Xenon's first pages: screens, capture, keys, Store. Its page list is Settings' rail too. | `server/menu/**` `server/menu.html` `server/components/XenonMenu/**` `server/js/menu/**` |
-| **Widgets on the desktop** | Widgets outside the dashboard: on the desktop or over a game, where and when they show. | `server/layers/**` `server/layer-lite.html` `server/widget-options/**` `server/js/layer-edit/**` `server/js/layers-shell/**` `server/components/LayerHost/**` and 1 more |
+| **Widgets on the desktop** | Widgets outside the dashboard: on the desktop or over a game, where and when they show, their glass. | `server/layers/**` `server/desktop-glass/**` `server/layer-lite.html` `server/widget-options/**` `server/js/layer-edit/**` `server/js/layers-shell/**` and 2 more |
 | **Alerts and drawing** | Notifications at the top centre of the screen, and drawing over the screen. | `server/alerts/**` `server/screen-alerts.html` `server/draw.html` `server/components/ScreenAlerts/**` `server/components/ScreenDraw/**` `server/components/Toast/**` and 1 more |
 
 ## Connected apps
@@ -111,7 +114,7 @@ What lets other people build widgets safely.
 |---|---|---|
 | **xenon-mcp** | Lets Claude Code or Codex build and test a widget on a running Xenon. | `packages/mcp/**` `server/mcp/**` `server/ai-mcp-bridge.js` `server/js/mcp/**` |
 | **Shared core and brand** | Constants and formatters used by engine and screen alike, and the brand reference. | `packages/core/**` `packages/design-system/**` |
-| **Widget SDK** | Runs other people's widgets in a sandbox, with only the permissions they were given. | `server/widget-sdk/**` `server/sdk-*.js` `server/sdk-limits/**` `server/sdk-example/**` `server/sdk-service.html` `server/shell-driver.html` and 4 more |
+| **Widget SDK** | Runs other people's widgets in a sandbox with only their permissions, and tells their maker what breaks or does not fit. | `server/widget-sdk/**` `server/sdk-*.js` `server/sdk-limits/**` `server/sdk-example/**` `server/sdk-service.html` `server/shell-driver.html` and 4 more |
 
 ## App and helpers
 
@@ -121,6 +124,8 @@ The native programs around the engine, and the code that differs per operating s
 |---|---|---|
 | **Per-system readers** | What macOS and Linux read in place of the Windows scripts: the same facts in the same shapes, one file per fact. | `server/platform/**` `server/session-watch.ps1` |
 | **The app** | The Tauri window: shows the dashboard, starts the engine, draws widgets over the desktop. | `apps/native/**` |
+| **Nix package** | The flake that installs the Linux app on Nix and NixOS from the release .deb, its NixOS test and its bump tool. | `flake.nix` `flake.lock` `nix/**` `tools/nix/**` |
+| **Windows code signing** | Signs the Windows binaries with the Certum cloud certificate, also from a GitHub-hosted runner. | `tools/sign-windows.ps1` `tools/simplysign/**` `.github/workflows/sign-check.yml` |
 | **The capture program** | A Rust program for screenshots and recordings with the system's own capture; the engine starts it when needed. | `apps/capture/**` `tools/build-capture.mjs` |
 | **Helper for Windows** | A small C# program for media, windows, audio levels and the file index. | `helper/**` |
 | **Helper for macOS** | The same helper in Swift, speaking the same protocol. | `helper-mac/**` |

@@ -29,7 +29,9 @@ const PAIR_COLLECT_MS = 60 * 1000;
 const NAME_MAX = 40;
 const TOKEN_PREFIX = 'xmcp_';
 const ID_RE = /^[a-f0-9]{16}$/;
-const QUERY_KINDS = new Set(['where', 'issues', 'place']);
+const QUERY_KINDS = new Set(['where', 'issues', 'place', 'import', 'screen']);
+// The first dashboard to answer acts, alone: places the widget, opens the import window.
+const ACTS = new Set(['place', 'import']);
 const MAX_QUERIES = 8;
 
 const OTHERS_WAIT_MS = 400;
@@ -62,9 +64,18 @@ function parseStore(raw) {
 // hostnames were written by the widget.
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
 const text = (v, max = TEXT_MAX) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, max);
+// What the tile cuts off (fit-scan.js), already held to known words by the dashboard; cut again here.
+function cleanFit(f) {
+  if (!f || typeof f !== 'object' || !Array.isArray(f.items)) return null;
+  const items = f.items.slice(0, LIST_MAX).map((i) => ({
+    kind: text(i?.kind, 8), by: text(i?.by, 8), side: text(i?.side, 8), px: num(i?.px),
+    sel: text(i?.sel, 50), ...(i?.in ? { in: text(i.in, 50) } : {}), nth: num(i?.nth), of: num(i?.of), count: num(i?.count),
+  }));
+  return { width: num(f.w), height: num(f.h), items };
+}
 function cleanReport(kind, data) {
   const found = data.found === true;
-  if (kind === 'where') {
+  if (kind === 'where' || kind === 'screen') {
     const r = data.rect && typeof data.rect === 'object' ? data.rect : null;
     const rect = r ? { left: num(r.left), top: num(r.top), width: num(r.width), height: num(r.height), screenX: num(r.screenX), screenY: num(r.screenY) } : null;
     const ok = rect && Object.values(rect).every((v) => v !== null);
@@ -76,9 +87,10 @@ function cleanReport(kind, data) {
     found,
     onScreen: data.onScreen === true,
     approved: data.approved === true,
-    blocked: list(data.blocked).map((b) => ({ kind: text(b && b.kind, 40), ...(b && b.host ? { host: text(b.host, 255) } : {}) })),
-    errors: list(data.errors).map((e) => ({ kind: text(e && e.kind, 20), message: text(e && e.message), ...(e && e.count > 1 ? { count: Math.min(9999, Math.trunc(num(e.count) || 1)) } : {}) })),
+    blocked: list(data.blocked).map((b) => ({ kind: text(b?.kind, 40), ...(b?.host ? { host: text(b.host, 255) } : {}) })),
+    errors: list(data.errors).map((e) => ({ kind: text(e?.kind, 20), message: text(e?.message), ...(e?.count > 1 ? { count: Math.min(9999, Math.trunc(num(e.count) || 1)) } : {}) })),
     perf: p ? { level: text(p.level, 20), longTaskMsPerMin: num(p.longTaskMsPerMin), layoutShifts: num(p.layoutShifts) } : null,
+    fit: cleanFit(data.fit),
   };
 }
 
@@ -178,7 +190,7 @@ function createMcpDev({ file, broadcast = () => {}, now = Date.now, randomBytes 
   async function answerPair(pairId, allow) {
     sweepPairs();
     const p = pairs.get(String(pairId || ''));
-    if (!p || p.status !== 'pending') return { ok: false, error: 'not_found' };
+    if (p?.status !== 'pending') return { ok: false, error: 'not_found' };
     if (!allow) {
       p.status = 'denied';
       p.at = now();
@@ -221,14 +233,16 @@ function createMcpDev({ file, broadcast = () => {}, now = Date.now, randomBytes 
 
   // ── Questions to the open dashboard ──
   // Every loopback dashboard hears the question; the first useful answer wins.
-  // For 'place' the first dashboard to answer is the only one told to act, so
-  // two open windows never put the same widget on the page twice.
-  function ask(kind, args, timeoutMs = 2500) {
+  // For 'place' and 'import' the first dashboard to answer is the only one told
+  // to act, so two open windows never put the same widget on the page twice.
+  // `payload` never rides the broadcast (paired phones hear it too): only the
+  // dashboard that takes the question gets it, in the answer to its report.
+  function ask(kind, args, timeoutMs = 2500, payload = null) {
     if (!QUERY_KINDS.has(kind)) return Promise.resolve(null);
     if (queries.size >= MAX_QUERIES) return Promise.resolve(null);
     const reqId = newId();
     return new Promise((resolve) => {
-      const q = { kind, resolve, best: null, timer: null };
+      const q = { kind, resolve, best: null, timer: null, payload };
       q.timer = setTimeout(() => finish(reqId), Math.max(200, Math.min(10000, timeoutMs)));
       if (q.timer.unref) q.timer.unref();
       queries.set(reqId, q);
@@ -244,16 +258,17 @@ function createMcpDev({ file, broadcast = () => {}, now = Date.now, randomBytes 
     q.resolve(q.best);
   }
 
-  // One dashboard's answer. Returns whether it was taken (for 'place', whether
-  // THIS dashboard should act).
+  // One dashboard's answer. Returns whether it was taken (for 'place' and
+  // 'import', whether THIS dashboard should act): `{ payload }` when the
+  // question carried one, else true.
   function report(reqId, data) {
     const key = String(reqId || '');
     const q = queries.get(key);
     if (!q || !data || typeof data !== 'object') return false;
-    if (q.kind === 'place') {
+    if (ACTS.has(q.kind)) {
       q.best = { placed: true };
       finish(key);
-      return true;
+      return q.payload ? { payload: q.payload } : true;
     }
     // 'where' and 'issues': a dashboard that has the tile on screen beats one
     // that does not; the first that does ends the wait. One that does not gives

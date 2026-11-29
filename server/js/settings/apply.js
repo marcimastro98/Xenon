@@ -134,6 +134,8 @@ function applyHubSettings() {
   if (window.CustomBg && typeof window.CustomBg.apply === 'function') {
     window.CustomBg.apply(customOn ? bgCustom.code : null, customOn ? bgCustom.assets : null, bgCustom.fps, hubSettings.bgGuard !== false);
   }
+  // Its drawFront(), over the widgets (js/look/bg-front.js); after the back, whose time zero it shares.
+  if (window.BgFront) window.BgFront.apply(customOn ? bgCustom.code : null, bgCustom.assets, bgCustom.fps, hubSettings.bgGuard !== false, hubSettings.bgFront);
 
   // Static premium background — mutually exclusive with the animated aurora
   // (turning one on switches the other off: "zero animation" is the point) and,

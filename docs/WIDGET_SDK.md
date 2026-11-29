@@ -69,7 +69,8 @@ codex mcp add xenon-widgets -- npx -y xenon-mcp                 # Codex
 
 Any other MCP client runs `npx -y xenon-mcp` as a stdio server (Node.js 18+). In
 Claude Code, `/plugin install xenon-widgets --marketplace marcimastro98/Xenon`
-adds the same server plus a `build-widget` skill. The first time the assistant
+adds the same server plus a `build-widget` skill and a `build-look` skill for
+themes and backgrounds. The first time the assistant
 uses a tool, Xenon asks on the dashboard: **Let this tool build widgets?** The
 connected tools are listed in that Settings card, where **Remove** ends one.
 
@@ -80,10 +81,14 @@ connected tools are listed in that Settings card, where **Remove** ends one.
 | `new_widget` | A working starter in a new or empty folder |
 | `check_widget` | The install checks without installing: package rules, sandbox, Store review notes |
 | `install_widget` | Install or update from the folder, put it on your dashboard and show its page |
-| `widget_issues` | Errors, blocked requests, whether its permissions are approved, how heavy it is |
+| `widget_issues` | Errors, blocked requests, whether its permissions are approved, how heavy it is, what its tile cuts off |
 | `widget_screenshot` | A picture of the tile on screen now |
 | `my_widgets` | Your own widgets; with an id and a folder, writes one out to keep working on it |
 | `share_widget` | A share code, plus the Store review notes |
+| `preset_reference` | Xenon 5.3: the rules of a theme, animated background, package, page, Deck profile, top bar or icon pack, with an example |
+| `check_preset` | Xenon 5.3: the import checks, design and performance notes, and the share code |
+| `import_preset` | Xenon 5.3: opens it in the import window on the dashboard, where the person confirms it |
+| `dashboard_screenshot` | Xenon 5.3: a picture of the whole dashboard on screen now |
 
 The folder's name is the widget id unless the tool is given `id`. Limits are the
 same as any package: 40 files, 512 KB each, 3 MB in all.
@@ -143,12 +148,13 @@ window) does not report errors or pictures yet.
 | `entry` | no | HTML entry document, defaults to `index.html`. Must live in the package root. |
 | `streams` | no | Data streams you request: `status`, `system`, `network`, `media`, `audio`, `audioLevels`, `wavelink`, `voicemeeter`, `stocks`, `football`, `news`, `claude`, `codex`, `obs`, `discord`, `discordChannels`, `discordSoundboard`, `discordNotifications`, `streamerbot`, `homeassistant`, `twitchWatch`, `twitchChat`, `youtubeLive`, `youtube`, `tasks`, `notes`, `agenda`, `weather`, `battery`. *Capability reference* below is generated from the code and is the list that cannot go stale. See *Hardware sensors* for fans/power/battery. |
 | `surface` | no | `"tile"` (default) or `"ambient"` — an ambient package renders fullscreen as an Ambient/screensaver scene instead of a dashboard tile (see *Ambient scenes*). |
+| `tile` | no | `false` → the widget **lives only in the top bar** (or on Deck keys): it is never offered or placed as a dashboard tile or a widget on the screen, and runs in a hidden service frame instead (`background` is implied). Use it when a tile would only be an empty box, such as a badge that shows device batteries. Honoured only with a capability that runs without a tile (`badge`, `mini`, `topbarButton`, `island: { "dynamic" | "full": true }`, `deck.handlers`), otherwise ignored, so a widget always has somewhere to run. Leave it out (or `true`) for a widget that may also sit on a page. Three choices: page only (no bar capability), bar only (`"tile": false`), both (a bar capability + `"background": true`). A tile already on a page from an older version says where the widget went. Older Xenon ignores the key and still lets it be placed. (v5.3) |
 | `actions` | no | Action categories you request: `media`, `volume`, `audioDevice`, `mic`, `lighting`, `chroma`, `wavelink`, `voicemeeter`, `spotify`, `steam`, `obs`, `discord`, `homeassistant`, `twitch`, `youtube`, `youtubePlayer`, `streamerbot`, `url`, `browser`, `watch`, `tasks`, `soundboard`. *Capability reference* below is generated from the code and is the list that cannot go stale. |
 | `hosts` | no | Up to 8 exact hostnames the widget may reach **through the host-mediated fetch proxy** (see *Network*). Loopback/link-local names are rejected at install time. |
 | `userHosts` | no | Up to 4 addresses **the user types in**, for servers you can't know in advance (a NAS, Docker, a printer). Each is `{ id, label, scope }` — `id` (`^[a-z0-9][a-z0-9-]{0,40}$`) is what you read the value back under, `label` (≤ 60 chars) is the text above the field, `scope` is `"private"` (default — LAN only) or `"any"`. See *User-supplied addresses*. |
 | `hooks` | no | Up to 8 hook ids (`^[a-z0-9][a-z0-9-]{0,40}$`) the widget may receive local webhook events on (see *Local webhooks*). |
 | `deck` | no | Deck contributions: up to 8 `actions` (macros of ≤ 10 steps, each step restricted to the same low-risk action set as `actions`), up to 8 `states` the widget publishes, and up to 8 `handlers` — Deck keys answered by your own code, with up to 4 declared params each (see *Deck integration* and *Handler actions*). |
-| `background` | no | `true` + declared `deck.handlers`, `badge`, `mini`, `topbarButton`, and/or `island: { "dynamic": true }` or `island: { "full": true }` → the host may run your package in a hidden **service frame** so its Deck keys, badge or Dynamic Island activity keep working with no tile on screen. Ignored without one of those capabilities. At most **8** packages run this way at once (4 before v5.1), ranked by need: granted Deck keys first, then a badge, mini slot or bar button, then Dynamic Island activities. A package the user switched off in Settings → Top bar → Apps and widgets in the bar keeps a frame only for its Deck keys. One left out works only while its tile is on screen, and Settings → Installed says so. |
+| `background` | no | `true` + declared `deck.handlers`, `badge`, `mini`, `topbarButton`, and/or `island: { "dynamic": true }` or `island: { "full": true }` → the host may run your package in a hidden **service frame** so its Deck keys, badge or Dynamic Island activity keep working with no tile on screen. Ignored without one of those capabilities. At most **8** packages run this way at once (4 before v5.1), ranked by need: granted Deck keys first, then a badge, mini slot or bar button, then Dynamic Island activities; within each, a widget with `"tile": false` first, since it has no tile to fall back on. A package the user switched off in Settings → Top bar → Apps and widgets in the bar keeps a frame only for its Deck keys. One left out works only while its tile is on screen, and Settings → Installed says so. |
 | `storage` | no | `true` → your widget may keep a small persistent key/value store on this PC (its settings, chosen sources, last map view). Survives updates. See *Persistent storage*. |
 | `storageGroup` | no | A shared-store id (`^[a-z0-9][a-z0-9-]{0,40}$`). Every widget declaring the same group reads/writes ONE store, so a set of sibling widgets can share config/cache. Implies `storage`. |
 | `secrets` | no | `true` → your widget may store API keys in a **write-only** vault and use them via `{{secret:NAME}}` in proxied requests, so a published package ships no keys. See *Secrets & API keys*. |
@@ -163,6 +169,9 @@ window) does not report errors or pictures yet.
 | `shape` | no | The **silhouette of your own tile**: `{ "preset": "hexagon" }` or your own closed SVG path, `{ "path": "M .5 0 L 1 .5 L .5 1 L 0 .5 Z" }`. Optional `"fit": "fit"` keeps the proportions instead of stretching, and `"inset"` (0–25) is extra safe margin in percent. Not a permission — it cannot reach past your tile — and the user's own shape for that tile always wins. Ignored on an `ambient` package. See *Tile shape*. |
 | `category` | no | Where the "+" panel files your widget (v4.11.11): `"productivity"`, `"media"`, `"system"` or `"streaming"`, the same groups as Xenon's own widgets. Without it the panel uses the category of your widget's Store entry, and failing that it goes under *Other*. Every installed widget is also listed under the panel's **Installed** filter. Not a permission; any other value is dropped. |
 | `size` | no | The shape your widget is drawn for, so a new tile of it starts in that shape instead of the default span: `"small"` (one value at a glance), `"medium"`, `"wide"` (a short strip), `"tall"` (a full-height column) or `"large"` (the main instrument of a page). Xenon turns it into columns and rows from the screen it lands on: on the 2560x720 Xeneon Edge a `wide` tile is about 750x220 px, on a 1920x1080 monitor it takes more columns. The user can still resize it, so the widget must still recompose at every size. Not a permission; any other value is dropped, and Ambient packages ignore it. (v5.0) |
+| `pump` | no | **The pump screens your widget is drawn for** (the small LCD on an AIO cooler's pump): `true` means round and square, or list them, `["round"]`, `["round", "square", "wide"]`. Your widget then appears among the faces the user can give a pump in Xenon → Screens, and Bit can put it there. It runs as on the dashboard, with the permissions the user approved, and `placement` says `{ where: 'pump', shape }`. Draw for a small, often round screen seen from a metre away: one big thing, nothing near the edge of a round one (keep inside the circle), no taps (nobody touches a pump). Not a permission; any other value is dropped. (v5.3) |
+| `pumpStyle` | no | **Your widget can be a pump screen's style.** With [`pump`](#manifestjson) as well, it is offered beside Xenon and Gauge in Xenon → Screens → the pump → Look, and then draws every line of that screen that shows the readings, the game, the song or the clock (a picture stays the user's own, and a line with a widget of its own keeps it). [`placement.line`](#4c-quater-where-your-widget-is--placement-host--widget-v500) says which line you are drawing, and [`pumpRing`](#4e-quinquies-the-ring-of-lights-around-a-pump--pumpring-widget--host-v53) moves the lights around the screen. Not a permission; any value but `true` is dropped. (v5.3) |
+| `pumpAlerts` | no | **As a pump style, take the pump's alerts your own way.** `"dots"` or `"plain"`: while a notification, a call, a finished timer, a Discord message or a hot PC is on the screen, Xenon draws no card over your widget. It tells you only the kind ([`pumpAlert`](#4e-sexies-the-pumps-alerts-your-way--pumpalert-host--widget-v53)), you show it your way above the band it leaves free at the bottom, and Xenon writes the words there in your line's colours: the title in dots like a lit sign, or in plain type. Kept only with `pumpStyle` and only for a widget that asks for nothing that could take what it learns out of its frame: no `actions`, `hosts`, `userHosts`, `hooks`, `ai`, `storage`/`storageGroup`, `secrets` or `clipboard` (when a message or a call came is news of its own). Otherwise dropped, and Xenon's own card shows. Not a permission. (v5.3) |
 | `icon` | no | **Your widget's own glyph** (v4.11.11), shown on its tab in a tab group and on its result in the "+" panel's search, instead of the generic puzzle. SVG path data in a **24×24 box**, drawn the way every built-in widget icon is drawn: a 2 px round stroke in the text colour. A string, or up to 4 paths as an array; `{ "path": …, "fill": true }` draws a solid glyph instead. Not a permission. A malformed icon is dropped and your package still installs, with the puzzle. See *Widget icon*. |
 | `options` | no | **Your widget's own choices, set from the Store (Installed, Options) and the Xenon menu** (v5.0): what to show, which shape, when. Up to 32 entries; each is `{ id, kind, label }` with `kind` `"toggle"` (`default: true\|false`), `"select"` (2 to 8 `choices` of `{ value, label }`, `default` one of their values) or `"group"` (a heading; a toggle names it with `group`). `id` and `value` match `^[a-z][a-zA-Z0-9_-]{0,31}$`; `label` is a string or a map by two-letter language (`{ "en": "Memory", "it": "Memoria" }`), cut at 60 characters. The values arrive in `init.options` and again in an `options` message when they change. Not a permission. A wrong entry is left out and the rest are kept. See *Your own options*. |
 | `fit` | no | `true` → on the desktop and over everything your **box takes the size you ask for** with a `layer` message, instead of the size the user drew, so a counter is as big as its numbers. The menu then hides the size and the merge-into-tabs rows for your widget. Not a permission; ignored on an `ambient` package. See *Sizing your box*. (v5.0) |
@@ -484,8 +493,11 @@ The payloads are the dashboard's own SSE events, unmodified:
 - `devStorage` — `{ ok, docker, ollama, vscode, vhdx, reclaimable }`: how much space developer tools hold and how much could be freed, **numbers only**. See *Developer storage* below. A **pull** stream
 - `netPath` (v5.0.0) — `{ ok, link, linkMbps, signal, dbm, router, provider, internet, traffic }`: **how the way to the internet is doing, stretch by stretch**: delay, jitter and loss to the router, to the provider's first hop and to the internet, with the Wi-Fi signal and this PC's traffic. Numbers only, never an address. See *The way to the internet* below. A **pull** stream
 - `energy` (v5.0.0) — `{ ok, enabled, sampleMinutes, now, hours:[…], days:[…] }`: **how much energy this PC used**, in Wh per hour (72 h) and per day (90 days), from the sensor history, with the source of each figure. Numbers only. See *Energy, hour by hour and day by day* below. A **pull** stream
+- `airflow` (v5.3) — `{ ok, state, drive, mode, why, fans:[…], check, quieterDb }`: **how the PC's fans are** with Airflow, Xenon's fan control: each fan's speed and who drives it, and the reason behind what Xenon does. Read only. See *The fans* below. A **pull** stream
+- `bit` (v5.3) — `{ ok, hatched, stage, name, number, founder, genes:{…}, worn:[…], items:[…], played, signal, doing }`: **the person's own Bit**, to draw it with the Bit kit (`bit-kit.js`, copied into the package), play the moves it makes on the dashboard, show the sign it holds up and what it is busy with. Never what it learned about the person. See *Your own Bit* below. A **pull** stream
+- `homeEvents` (v5.3) — `{ ok, events:[{ kind, place, at }] }`: **what happened at home** while Xenon was connected to Home Assistant or UniFi Protect: rings at the door, the people, vehicles, parcels and animals the cameras picked out, doors and windows opened. Newest first, never a picture, never who. See *What happened at home* below. A **pull** stream
 - `network` — `{ ok, downloadBps, uploadBps, ping, latency, loss, interfaces:[…] }`: **every network adapter the machine has, one entry each**, so a monitoring widget can graph a 10GbE NAS link, the internet link and a VMware VMnet separately. See *Per-adapter network* below. A **pull** stream: send a `refresh` message for it at whatever cadence your graph wants (900ms floor)
-- `media` — `title`, `artist`, `album`, playback state, source, plus `position` and `duration` in seconds. A zero/absent `duration` means the current source has no seekable timeline. `position` is a whole number of seconds and can trail the real position by up to a second or two; when you need to time something to the song (lyrics, a beat-synced effect), read `positionMs` instead, the unrounded position in milliseconds as of the moment the event was sent (absent from an older Xenon Helper: fall back to `position * 1000`). Between events, add the time since you received the event to it while `playbackStatus` is `Playing`
+- `media` — `title`, `artist`, `album`, playback state, source, plus `position` and `duration` in seconds. A zero/absent `duration` means the current source has no seekable timeline. `position` is a whole number of seconds and can trail the real position by up to a second or two; when you need to time something to the song (lyrics, a beat-synced effect), read `positionMs` instead, the unrounded position in milliseconds as of the moment the event was sent (absent from an older Xenon Helper: fall back to `position * 1000`). Between events, add the time since you received the event to it while `playbackStatus` is `Playing`. `thumbnail` is the cover picture, or `null`/empty when there is none: a `data:image/...` URL you can put straight into an `<img>`, or an `https://` URL (some players give one, and Xenon looks the cover up online when the player gives none), which the sandbox cannot load directly: show it through `/sdk/tile/` (see "Map & radar tiles") with its host in `hosts`. The same track keeps the same cover, so redraw it only when `title` or `artist` change
 - `audio` — volume, mute, output device (`speaker` is the current default output; `speakers[]` lists every connected one, each with an `id` and `isDefault`), and `speakerApps[]` / `micApps[]`: the per-application mixer (one entry per active session, with `proc`, `volume`, `muted` and a resolved `icon`). Polled, so it updates about every 8 seconds
 - `audioLevels` — **how loud each app actually is right now**: `{ "discord": 0.42, "spotify": 0.81 }`, peak per process in `0..1`, roughly 12 times a second. See *Real audio levels* below — this one has conditions
 - `stocks` — the quotes/indices the user follows (same payload the Stocks tile gets)
@@ -1112,6 +1124,178 @@ total is right even if the widget was closed for hours.
   A tile that is not on screen is still refused (`not_visible`), so send the
   chip from the service frame only (`init.service`), or the two frames fight
   over it.
+
+### 3b-septies. The fans: `airflow` (v5.3)
+
+`streams: ["airflow"]` gives how the PC's fans are with Airflow, the fan control
+in the Xenon menu, Fans: whether Xenon drives them, in which mode, why, and
+every fan with its speed. It is the data for a fan tile, a "why is it loud?"
+badge or a pump card. Airflow is in beta in Xenon (new, run on few PCs so far): a widget
+that changes the mode may say so too.
+
+```js
+{
+  ok: true,
+  state: 'driving',   // 'off' | 'checking' (the fan check runs) | 'watching' (Xenon only shows what it would do)
+                      // | 'driving' | 'pc' (handed back to the PC) | 'unavailable' (Xenon cannot reach the fans)
+  drive: 'on',        // the person's switch: 'off' | 'shadow' (watching) | 'on'
+  mode: 'auto',       // 'auto' | 'quiet' | 'balanced' | 'cool' | 'pc'
+  why: 'heat-gpu',    // the headline reason, a code (below), or null
+  fans: [
+    { id: 'lhm:chip0:1', name: 'Front', kind: 'fan', place: 'front', rpm: 812, duty: 31,
+      xenon: true, leave: false, why: null },
+    { id: 'lhm:gpu0:0', name: 'GPU', kind: 'fan', place: 'gpu', rpm: 0, duty: 0,
+      xenon: false, leave: false, why: 'readonly' },
+  ],
+  check: null,        // while the fan check runs: { progress: 0.4 }
+  quieterDb: 4.5,     // while watching: how much quieter Xenon would be, in dB (estimated), or null
+}
+```
+
+- **`why` is a code**, translate it yourself: `idle` (nothing to do),
+  `learning`, `spike-ignored` (a short spike left alone), `heat-cpu`,
+  `heat-gpu`, `game-prepare` (a known game starting), `call-quiet`,
+  `night-quiet`, and the warnings `hot` (every fan at full), `stall` (a fan
+  stopped), `sensor` (a reading went wrong), `brain` (Xenon went silent and
+  the PC took over), `impossible` (the targets cannot hold). Unknown codes may
+  come later: show nothing rather than the raw code.
+- **A fan's `why`** says why Xenon does not drive it: `readonly` (it can only be
+  read), `leave` (the person left it to the PC), `unchecked` (the fan check
+  has not measured it, or the fan on that header or a new graphics card's fan
+  changed since), `three-pin`, `blind` (no speed reading), `unproven`
+  (a model Xenon never tried, until the fan check sees it go back to the PC), `stall`,
+  `sensor`, `brain`.
+- **`rpm` and `duty`** are whole numbers or `null` (a fan with no speed reading).
+  `duty` is the percent the fan is asked for, whoever asks.
+- **Nothing here changes a fan.** The mode is the `fans` action (§5c-sexies);
+  speeds are never a widget's to set.
+- **When it is empty.** `{ ok: false, error: 'unavailable' }` on a Mac, a laptop
+  or a PC whose fans Xenon cannot reach: hide the tile or say so.
+- **Pull it about every 2 s** (the reading is cached that long), only while
+  the widget is on screen.
+
+### 3b-octies. Your own Bit: `bit` (v5.3)
+
+Every Xenon has its own Bit, born on that PC and unlike any other: its colours,
+pattern, antenna tip, eyes, cheeks, character and the clothes it wears.
+`streams: ["bit"]` gives what a widget needs to draw THAT Bit, and the last move
+it made on the dashboard, so a widget's Bit moves with the others.
+
+```js
+{
+  ok: true,
+  hatched: true,
+  stage: 'young',      // 'egg' | 'baby' | 'young' | 'adult' | 'veteran' | 'legend'
+  name: 'Bit',         // the name the person gave it (up to 24 characters)
+  number: 1284,        // its number among every Bit born, or null (born offline)
+  founder: false,      // had Xenon before 5.3
+  everywhere: true,    // false: the person chose the classic Bit for the rest of the app
+  genes: {             // what it looks like: hand it to the Bit kit, never decode it yourself
+    classic: false, shiny: false, palette: 'sky-pastel', pattern: 'socks',
+    patternColor: 'accent', tip: 'capsule', eyes: 'ink', cheeks: 'rosy',
+    temperament: 'shy', quirk: 'juggle', voice: 'chirpy',
+  },
+  worn: ['scarf', 'hut'], // what it has on, item ids: one per place (see below)
+  items: [],           // the items it wears that Xenon's hub made (a month's supporters' item, a newer
+                       // shop item): their drawing, which the Bit kit takes in by itself
+  played: { clip: 'wave', at: 1764000000000 },  // the last move on the dashboard, or null
+  signal: 'done',      // what it has to tell, or null: 'done' | 'ask' | 'soon' | 'bell' | 'disk'
+  doing: 'code',       // what it does between moves, or null: 'idle' | 'code' | 'gamer' | 'tell'
+                       //   | 'listen' | 'think' | 'talk'
+}
+```
+
+Not hatched yet (or a reply Xenon cannot read as a Bit): `{ ok: true, hatched: false, stage: 'egg' }`.
+
+**Draw it with the Bit kit, never by hand.** A widget's frame runs only the
+scripts of its own package, so copy `bit-kit.js` into the package (the MCP
+`new_widget` with `bit: true` writes one; the same file is on the site,
+`docs/create/bit-kit.js`) and load it before your script:
+
+```html
+<div id="bit"></div>
+<script src="bit-kit.js" defer></script>
+<script src="main.js" defer></script>
+```
+
+```js
+const bit = XenonBit.mount(document.getElementById('bit'), { label: 'Bit' });
+// on every data message of the bit stream, and again when the theme changes:
+bit.set(m.data, { light: theme.appearance === 'light' });
+```
+
+- **The kit is the app's own engine**: the same shape, clips and clothes as the
+  dashboard, the egg before it hatches, idle moves in its own character, still
+  poses with reduced motion, and it stops while the frame is hidden.
+- **Places.** An item's place is where it goes: on the body (`head`, `face`,
+  `neck`, `back`, `feet`, `hand`), a `ride` under its feet that lifts it,
+  a `prop` on the floor beside it, its `home` behind everything, and a
+  `move` (how it teleports on the dashboard: nothing to draw). Every Bit has
+  the little house `hut`. The kit draws each in its place, the home only while
+  Bit sleeps; mount with `{ home: true }` to keep it behind Bit always (a room,
+  a scene about Bit).
+- **`played`** makes the kit play a move the dashboard played (a Deck key, Bit
+  in the chat, another widget). The first update only says where things stand:
+  a move from before the widget opened is not replayed.
+- **`signal`** is what Bit has to tell on the dashboard: `done` (a job
+  finished, like Claude Code or Codex), `ask` (a question waits for an answer),
+  `soon` (an event is near), `bell` (a timer rang), `disk` (a disk is almost
+  full). Only the kind, never what it is about. Bit never holds anything up:
+  the light on its antenna takes the sign's colour, and at its computer the
+  screen shows a small picture of it (a check, a "!", a clock, an hourglass, a
+  full box). The kit draws both with the body; mount with `{ signs: false }` to
+  draw your own from `signal`. It is `null` with nothing to tell, and on a
+  desktop layer.
+- **`doing`** is what Bit does on the dashboard between moves: `code` at its own
+  computer while Claude Code or Codex work, `gamer` with a pad while the person
+  plays a game, `tell` at its computer while it has a sign to tell, `listen`,
+  `think` and `talk` while the person talks with Bit in the chat or by voice
+  (it follows the talk: listening while they type or speak, thinking on the
+  answer, talking while the voice answers), else `idle`. The kit plays the same
+  loop (with `{ signs: false }`, `tell` rests as `idle`); a widget that draws
+  Bit its own way can read it to put Bit at work in its scene. `null` where the page does not know it (a desktop
+  layer). On the pump's screen `signal`, `doing` and `played` (moves asked from
+  the chat, a Deck key or a phone) come too, read from the same live data.
+- **`everywhere: false`**: the person keeps their own Bit in its own places (by the clock, on the desktop) and chose
+  the classic Bit for the rest of the app. A widget where Bit is the subject ("my
+  Bit") still draws theirs; one where Bit is a character in a scene (a pump
+  style, a game) draws the classic Bit, as the app does:
+  `bit.set(m.data, { light, classic: m.data.everywhere === false })`.
+- **Never in it**: the seed, what Bit learned about the person (its traits and
+  days) and what it owns. The genes draw it, nothing more.
+- **Pull it about once a second**, only while the widget is on screen: nothing
+  comes until you ask, `{ xenonSdk: 1, type: 'refresh', id, stream: 'bit' }`.
+- To make it move, the `bit` action category (§5c-septies).
+
+### 3b-nonies. What happened at home: `homeEvents` (v5.3)
+
+The home log Xenon keeps on the PC while it is connected to Home Assistant or
+UniFi Protect. `streams: ["homeEvents"]` gives the last 30 entries, newest first:
+
+```js
+{
+  ok: true,
+  events: [
+    { kind: 'ring', place: 'Front door', at: 1764172800000 },   // at: ms since 1970
+    { kind: 'person', place: 'Garden', at: 1764171000000 },
+    { kind: 'opened', place: 'Kitchen window', at: 1764160000000 },
+  ],
+}
+```
+
+- **`kind`**: `ring` (the doorbell), `person`, `vehicle`, `package`, `animal`
+  (what a UniFi Protect camera picked out) or `opened` (a Home Assistant door,
+  window or garage door sensor going from closed to open). Plain motion is never
+  logged. A new kind may come later: skip one you do not know.
+- **`place`**: the camera's or the sensor's name as the person set it (up to 80
+  characters, may be empty). Show it with `textContent`.
+- **Only what happened while Xenon was running**, up to 100 entries and 48
+  hours, one line a minute per kind and place.
+- **`{ ok: false, error: 'log_off' }`**: the person switched the home log off in
+  Settings (Smart Home or Cameras). Say so rather than showing an empty list.
+- **Never in it**: a picture, a face, who it was, a camera id or an address.
+- **Pull it every couple of seconds**, only while the widget is on screen.
+  Nothing in the SDK opens a door, a lock or a camera.
 
 ### 3c. Clock speeds and frame rate (v4.11.7)
 
@@ -2237,6 +2421,37 @@ another app's window. `init` says which, and a change is pushed:
   nobody is touching: keep motion slow and draw a few frames a second, not one
   per screen refresh. Xenon steps its own scenes' endless CSS animations to
   12 fps there; your frame's loop is yours to pace.
+  A widget with [`pump`](#manifestjson) the user put on an AIO pump's screen says
+  `'pump'`, with `shape`: `'round'`, `'square'` or `'wide'` (a 480 x 480 round
+  screen is the common one). Nobody touches it: draw one big readout, keep a
+  round one inside the circle, and ask for no taps. (v5.3)
+  It also brings `look`, what the user chose for that line of the pump in
+  Xenon → Screens: `{ colors: ['#6ee787', '#8ab4f8', '#ffd75e', '#b4a0ff'],
+  warn: '#ff5a5f', background: '#000000', size: 'normal', units: 'f' }`.
+  `colors` is four `#rrggbb`, the first one leading (rings, hands, glow);
+  `warn` is the `#rrggbb` for a reading that runs hot; `background` is the
+  `#rrggbb` behind everything; `size` is `'normal'` or `'big'` (bigger
+  numbers); `units`, `'c'` or `'f'`, is there only when the user picked a
+  unit for that line: show every temperature in it then, else follow
+  `init.tempUnit` / `hwTempUnit` as anywhere. `live` is there when the user
+  left the line's colours to follow what it shows (Colours → Live, the default):
+  four `#rrggbb` from a calm reading to a hot one (cool blue, green, amber,
+  red). `colors` are then Xenon's own; to match the screens Xenon draws, tint
+  each reading along `live` as it works harder. Use
+  them when they fit your design; they change when the user changes them, and
+  the frame reloads. Missing on an older Xenon: keep your own colours. (v5.3)
+  As the screen's style ([`pumpStyle`](#manifestjson)) it also brings `line`,
+  the line you are drawing: `{ face: 'sensors', moment: 'base', readings: ['cpuTemp', 'gpu'] }`.
+  `face` is `'sensors'` (the readings, from the `system` stream), `'game'` (the
+  FPS, `fps` in `system`, and the readings picked for it), `'music'` (the song,
+  `media`) or `'clock'` (the time): draw your own take on it. `readings` are the
+  ones the user picked for that line, the first one leading (`[]` for music and
+  the clock): ids from `cpuTemp`, `cpu`, `gpuTemp`, `gpu`, `ram`, `vram`, `power`,
+  `fps`, `cpuClock`, `gpuClock`. `moment` says why the line is on show, only its
+  kind: `'game'`, `'music'`, `'time'`, `'app'`, a situation, or `'base'` for
+  the rest of the time; never which app or which hours. Each line is a new
+  frame. While your widget cannot show (removed, Store widgets off, not
+  approved) Xenon draws those lines itself. Ask for the streams you draw. (v5.3)
 - `dashboard`: `false` when the user runs Xenon as widgets only, with no
   dashboard. Leave out anything that says "open it on the dashboard" then.
 
@@ -2476,6 +2691,77 @@ before 5.0.0: draw nothing then, never a made-up number. It needs no permission
 and nothing in the manifest. Say "numbered" in your Store text only when every
 copy is sold with Sparks; how many copies exist is the Store entry's copy cap,
 not something the widget knows.
+
+### 4e-quinquies. The ring of lights around a pump — `pumpRing` (widget → host) (v5.3)
+
+Many pump screens sit inside a ring of LEDs. While your widget draws a line of
+a pump screen (as its [`pumpStyle`](#manifestjson), or as the face of one line)
+and the user left that ring moving as the style draws (the pump's Lights → How
+they move → Like the style), you can say how it moves:
+
+```js
+window.parent.postMessage({ xenonSdk: 1, type: 'pumpRing', effect: 'level', level: 0.72 }, '*');
+window.parent.postMessage({ xenonSdk: 1, type: 'pumpRing', effect: 'spin', colors: ['#00e5ff', '#ff2e88'] }, '*');
+```
+
+- `effect`: one of the light effects listed below, the same the user picks from
+  in Lights. Never `'beat'` or `'meter'`: they read the sound, and only the user
+  turns that on. Anything else keeps it still. How fast the moving ones go, how much
+  of each (its tail, stars, drops), how lit its dark part stays and which way
+  round stay the user's (Lights → Speed, Amount, Background light, The other way
+  round). The effects that follow the PC (its load, its fans, today's sky,
+  the weather, a timer) read it on their own: a widget only names them. `'fans'`
+  stands still on a PC where Xenon reads no fan.
+- `level`: 0 to 1, how far the line is, for `'level'` and `'heat'`. Without it
+  Xenon uses the line's first reading, or the song's time.
+- `colors`: up to three `#rrggbb`, the colours of what you show, used when the
+  ring follows the screen. Without them the ring takes the line's own colours.
+
+The effects, generated from Xenon's own list of light effects:
+
+<!-- LIGHT-FX:START (auto-generated by tools/gen-sdk-reference.mjs — do not edit by hand) -->
+- Calm: `'still'` (Your colours, standing still), `'breathe'` (All the lights fade in and out slowly), `'alternate'` (Two colours swap places slowly, like a tide), `'aurora'` (Soft curtains of colour drift, like northern lights), `'candle'` (Each light flickers on its own, like a flame), `'starry'` (A few lights at a time glow softly and fade, like stars), `'lava'` (Slow blobs of your colours drift and melt into each other), `'shift'` (Every light together, from one colour to the next).
+- Moving: `'spin'` (A light with a long tail goes round), `'turn'` (Your colours turn round, every light on), `'comet'` (A bright head with a fading tail runs round), `'orbit'` (Two lights chase each other on opposite sides), `'scanner'` (A beam sweeps from one end to the other and back), `'chase'` (Small groups of lights step forward, like a theatre sign), `'bands'` (Bright and dim bands roll round), `'fill'` (The lights fill one by one, then empty, a new colour each time), `'ripple'` (Rings of light spread out from the top), `'sparkle'` (Quick white glints over your colours), `'rainbow'` (Every colour of the rainbow, turning; its own colours), `'heartbeat'` (Two beats and a rest, like a heart), `'fire'` (Flames rise from the bottom, hottest at the root), `'rain'` (Drops slide down and fade), `'lighthouse'` (One wide beam turns slowly, like a lighthouse).
+- Following the line or the PC: `'level'` (Fills up to a reading, from your first colour to your last; follows `level`), `'heat'` (Warms from your colour to red as a reading rises; follows `level`), `'clock'` (An arc for the hours, a dot for the minutes, a spark for the seconds; follows the time), `'load'` (Turns faster and warmer the harder the PC works; follows how hard the PC works), `'fans'` (Blades of light that turn with your fans; follows the fans' speed), `'sky'` (Today's sky: dawn, day, sunset and night at your times; follows today's sunrise and sunset; its own colours), `'weather'` (The weather outside: sun, clouds, rain, snow, storms; follows the weather outside; its own colours), `'timer'` (Empties as a Xenon timer runs down; follows a Xenon timer running).
+<!-- LIGHT-FX:END -->
+
+Xenon takes it at most once a second and only from a widget on a pump screen;
+anywhere else, or when the user picked how the ring moves, nothing happens and
+nothing answers. Your last word holds until the line changes. Say it again when
+what you show changes, not on every frame. Not a permission. On an older Xenon
+nothing happens.
+
+### 4e-sexies. The pump's alerts, your way — `pumpAlert` (host → widget) (v5.3)
+
+A pump style that sets [`pumpAlerts`](#manifestjson) is told when an alert
+comes and when it goes, and shows it its own way. Xenon then draws no card over
+it: it writes the words in the band at the bottom, and your widget keeps the rest.
+
+```js
+window.addEventListener('message', (e) => {
+  const d = e.data;
+  if (!d || d.xenonSdk !== 1 || d.type !== 'pumpAlert') return;
+  // d.kind: 'notify' | 'call' | 'timer' | 'discord' | 'hot', or null when it is over
+  // d.band: how much of the screen's height, from the bottom, Xenon writes in (0.38; 0 when over)
+  // d.seconds: how long it stays; 0 for a call, which stays while it rings
+});
+```
+
+- You get the kind only: never the app, the title, the words, who calls or a
+  timer's name. Xenon writes those itself, and leaves a message's words off
+  whenever the pump may not show them (as it does for every pump).
+- Keep what you draw above `band` while an alert is up (the words sit there),
+  and go back to the line when `kind` is `null`. A new alert can follow at once.
+- It comes only while your widget draws a line of a pump screen as its style. If
+  the screen changes while an alert shows (a game starts, your page loads late),
+  Xenon follows: you are told again with the seconds left, or told `null` when
+  another face takes over.
+- With [`pumpRing`](#4e-quinquies-the-ring-of-lights-around-a-pump--pumpring-widget--host-v53)
+  you can give the ring one calm effect for the alert (a `'ripple'` for a message,
+  a `'chase'` for a call). Keep it calm: no flashing.
+
+On an older Xenon, or without `pumpAlerts`, nothing comes and Xenon's own card
+covers the screen as before.
 
 ### 5. `action` — widget → host, and `action_result` — host → widget
 
@@ -2831,7 +3117,7 @@ action: { type: 'layerPage', page: 'next' }            // a page name or number;
 action: { type: 'screenDraw', mode: 'toggle' }         // drawing on the screen; mode: 'toggle' | 'start' | 'stop'
 // { ok: true, drawing: true } = open now; { ok: false, error: 'unsupported' | 'unavailable' }
 action: { type: 'xenonMenu', mode: 'open', section: 'keys' } // mode: 'toggle' | 'open' | 'close'
-// section: 'screens' | 'now' | 'capture' | 'keys' (the old 'widgets', 'look', 'mode' and 'overlay' open 'screens')
+// section: 'screens' | 'now' | 'airflow' | 'capture' | 'keys' ('airflow', the fans, only on a PC whose fans Xenon can reach; the old 'widgets', 'look', 'mode' and 'overlay' open 'screens')
 // { ok: true, where: 'screen' | 'dashboard' | 'closed', section } ; { ok: false, error: 'unavailable' }
 action: { type: 'gameCompanion' }                     // Bit's card for the game being played
 // { ok: true } ; { ok: false, error: 'companion_off' | 'screen_alerts_off' | 'unavailable' }
@@ -2928,6 +3214,56 @@ action: { type: 'sensorHistory', mode: 'on', every: '1' }  // mode: 'toggle' | '
 
 Listed to the user as "Switch game mode, Performance Mode and the sensor
 history, and tell Xenon the app in front is not a game".
+
+### 5c-sexies. The fans' mode: `fans` (v5.3)
+
+How Xenon drives the fans while Airflow is on, as a Deck key sets it. One line
+in the permission dialog. A mode only: a widget never sets a speed and never
+starts the fan check, and every speed still goes through Airflow's safety
+layer (too hot always means full speed).
+
+```js
+action: { type: 'airflowMode', mode: 'quiet' }   // 'auto' | 'quiet' | 'balanced' | 'cool' | 'pc'
+// { ok: true, mode: 'quiet' } ; { ok: false, error: 'airflow_off' }
+```
+
+```json
+{ "actions": ["fans"], "streams": ["airflow"] }
+```
+
+- **`airflow_off`**: Airflow is switched off; the person turns it on in the
+  Xenon menu, Fans. Say so on your button rather than retrying.
+- **`pc`** hands every fan back to the PC's own settings with Airflow still on.
+- Pair it with the `airflow` **stream** to show the mode in use.
+- Allowed in manifest Deck macros, with the same limit.
+
+Listed to the user as "Change how Xenon drives your fans: quieter, cooler or
+back to the PC".
+
+### 5c-septies. Your own Bit's moves: `bit` (v5.3)
+
+Makes the person's own Bit do a move, as a Deck key does: every Bit on the
+dashboard plays it, and so does a widget reading the `bit` stream. A move only:
+never its clothes or its name, which are the person's own choices in Bit's room.
+
+```js
+action: { type: 'bitReact', move: 'wave' }
+// 'surprise' (one at random) | 'wave' | 'dance' | 'hop' | 'spin' | 'moonwalk'
+// | 'juggle' | 'bow' | 'wink' | 'airGuitar' | 'cheer'
+// { ok: true, clip: 'wave' } ; { ok: false, error: 'egg' }
+```
+
+```json
+{ "actions": ["bit"], "streams": ["bit"] }
+```
+
+- **`egg`**: Bit has not hatched yet; the person taps the egg on the dashboard.
+- **`clip`** is the move it played (the one picked, for `surprise`).
+- Bit keeps its own pace: a move asked for is played, but a widget that asks
+  every second is noise nobody wants. Ask on a tap or a real moment.
+- Allowed in manifest Deck macros.
+
+Listed to the user as "Make your own Bit do a move".
 
 ### 5d. Turning one person up or down: `discordUserVol` (v4.11)
 
@@ -3135,7 +3471,7 @@ The exact set the SDK exposes today, generated from the code. Request
 these in your manifest `streams` / `actions`; the host only forwards what
 the user granted, and every action is re-validated server-side.
 
-**Data streams** (`streams`): `agenda`, `audio`, `audioLevels`, `battery`, `claude`, `codex`, `devStorage`, `discord`, `discordChannels`, `discordNotifications`, `discordSoundboard`, `diskIo`, `energy`, `football`, `gameSessions`, `homeassistant`, `lighting`, `media`, `netPath`, `network`, `news`, `notes`, `obs`, `perf`, `processes`, `scriptStates`, `sensors`, `spotify`, `status`, `stocks`, `streamerbot`, `system`, `tasks`, `twitchChat`, `twitchWatch`, `vitals`, `voicemeeter`, `wavelink`, `weather`, `youtube`, `youtubeLive`
+**Data streams** (`streams`): `agenda`, `airflow`, `audio`, `audioLevels`, `battery`, `bit`, `claude`, `codex`, `devStorage`, `discord`, `discordChannels`, `discordNotifications`, `discordSoundboard`, `diskIo`, `energy`, `football`, `gameSessions`, `homeEvents`, `homeassistant`, `lighting`, `media`, `netPath`, `network`, `news`, `notes`, `obs`, `perf`, `processes`, `scriptStates`, `sensors`, `spotify`, `status`, `stocks`, `streamerbot`, `system`, `tasks`, `twitchChat`, `twitchWatch`, `vitals`, `voicemeeter`, `wavelink`, `weather`, `youtube`, `youtubeLive`
 
 **Action categories** (`actions`) → the action `type`s each unlocks:
 
@@ -3143,10 +3479,12 @@ the user granted, and every action is re-validated server-side.
 |----------|--------------|
 | `audioDevice` | `audioDevice`, `audioDeviceToggle`, `audioDeviceFirst` |
 | `benchmark` | `benchmark` |
+| `bit` | `bitReact` |
 | `browser` | `browserOpen` |
 | `capture` | `screenshot`, `record`, `replay`, `screenText`, `screenPin`, `screenColor`, `screenMeasure`, `captureMarker` |
 | `chroma` | `chromaColor`, `chromaOff` |
 | `discord` | `discordMute`, `discordDeafen`, `discordPtt`, `discordJoin`, `discordLeave`, `discordInputVol`, `discordOutputVol`, `discordUserVol`, `discordUserMute`, `discordOpenChat`, `discordAudioToggle`, `discordSoundboard` |
+| `fans` | `airflowMode` |
 | `gallery` | `gallery` |
 | `homeassistant` | `haToggle`, `haLight`, `haMedia`, `haCover`, `haClimate`, `haFan`, `haVacuum`, `haLock`, `haAlarm`, `haScene`, `haScript`, `haButton` |
 | `layers` | `layersToggle`, `layerPage`, `screenDraw`, `xenonMenu`, `gameCompanion` |
@@ -3725,11 +4063,15 @@ Rules the host enforces:
     { type: 'meter', name: 'keyboard', value: 0.9, label: '90%', color: '#38bdf8', id: 'keyboard' },
   ] }, '*');
   ```
-- **Multiple owners, capped.** Unlike Island's single shared slot, several
-  *distinct* granted packages may each hold one badge at the same time, up to
-  4 concurrent chips. A package trying to claim a 5th slot is silently
-  ignored — this is a cosmetic layout limit, not an error, and there's no
-  reply message either way.
+- **Multiple owners, four on show.** Unlike Island's single shared slot, several
+  *distinct* granted packages may each hold one badge at the same time, and the
+  bar draws 4 chips, in the order they were first set. A fifth badge **waits**
+  (v5.3): Xenon keeps its latest value and draws it as soon as a place frees up
+  (one of the four is cleared, its widget goes, or the user switches one off in
+  Settings → Top bar, where the waiting one is named). A package the user
+  switched off there takes no place at all. This is a layout limit, not an
+  error, and there's no reply message either way. Before 5.3 a fifth badge was
+  dropped and did not come back on its own.
 - **Coalesced updates.** Bursts are rate-limited (~500 ms); the latest text
   always lands.
 - **Tappable, if you ask for it (v4.11.4).** `"badge": true` stays exactly what it

@@ -32,7 +32,7 @@ function load({ layer = false, gallery = null, model = null } = {}) {
   vm.createContext(sandbox);
   vm.runInContext(SRC, sandbox);
   const C = window.CaptureToast;
-  return { onCapture: C.onCapture, onRecording: C.onRecording, onSteps: C.onSteps, onReplay: C.onReplay, onExport: C.onExport, clock: C.clock, shown, calls, dismissed };
+  return { onCapture: C.onCapture, onRecording: C.onRecording, onSteps: C.onSteps, onReplay: C.onReplay, onExport: C.onExport, clock: C.clock, recording: C.recording, shown, calls, dismissed };
 }
 
 test('the game names the toast, without .exe; no file name repeats it', () => {
@@ -403,4 +403,16 @@ test('a screenshot card gives its size: with several monitors it tells which one
   assert.equal(shown[0].message, '3840 × 2160');
   onCapture({ kind: 'screenshot', id: 'a', width: 3840, height: 2160, folderMissing: true });
   assert.equal(shown[1].message, 'Your folder is not there, saved in Pictures');
+});
+
+test('the page knows a recording runs, card or no card', () => {
+  const { onRecording, recording } = load();
+  assert.equal(recording(), false);
+  onRecording({ on: true, since: 1, pill: true });
+  assert.equal(recording(), true);
+  onRecording({ on: false });
+  assert.equal(recording(), false);
+  const layer = load({ layer: true });
+  layer.onRecording({ on: true, since: 1 });
+  assert.equal(layer.recording(), true, 'a page that shows no card still knows');
 });

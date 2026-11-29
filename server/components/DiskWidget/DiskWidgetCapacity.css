@@ -269,3 +269,16 @@ button.diskw-crumb:hover {
   font-size: 11px !important;
   font-weight: 750 !important;
 }
+
+/* No analysis yet: what the tile is doing, then every drive's free space filling the tile
+   (capacity-and-advice.js renderWaiting), instead of one line in an empty box. */
+.diskw-waiting { display: flex; flex: 1 1 auto; flex-direction: column; gap: 10px; min-height: 0; }
+.diskw-waiting .diskw-state-card { min-height: 0; flex: none; }
+.diskw-drive {
+  display: flex; flex: 1 1 0; flex-direction: column; justify-content: center; gap: 4px;
+  min-height: 84px; max-height: 220px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: var(--radius-tile); background: var(--surface-alt);
+}
+.diskw-drive-name { color: var(--muted-text); font-size: 12px; font-weight: 650; }
+.diskw-drive-free { font-size: clamp(16px, 3.4cqh, 26px); font-weight: 760; }
+.diskw-seg-used { background: var(--accent); }

@@ -1,0 +1,130 @@
+/* The faces of the pump screen page (face-*.js). Every face keeps what it says
+   inside the circle a round pump shows: the square that fits it is 70% wide,
+   so lines stay within about 64% of the shorter side. Frame: PumpFace.css. */
+
+/* ── Sensors ──────────────────────────────────────────────────────────── */
+/* On the drop: PumpFaceDrop.css. Bars and numbers: the readings in rows or a grid. */
+.pf-bars, .pf-grid { width: calc(var(--u) * 64); }
+.pf-bars { display: grid; gap: calc(var(--u) * 4.2); }
+.pf-bars .pf-cell {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  row-gap: calc(var(--u) * 1.4);
+}
+.pf-bars .pf-label { margin: 0; text-align: left; font-size: calc(var(--u) * 4.2); }
+.pf-bars .pf-cell-value { justify-content: flex-end; }
+.pf-bar {
+  grid-column: 1 / -1;
+  height: calc(var(--u) * 2);
+  border-radius: calc(var(--u) * 1);
+  background: var(--pf-track);
+  overflow: hidden;
+}
+.pf-bar-fill {
+  height: 100%;
+  background: var(--slot);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 600ms ease-out;
+}
+.pf-bar-fill[data-tone="warm"] { background: var(--pf-warm); }
+.pf-bar-fill[data-tone="hot"] { background: var(--pf-hot); }
+
+.pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 6) calc(var(--u) * 3); }
+.pf-grid[data-count="1"] { grid-template-columns: 1fr; }
+.pf-grid[data-count="2"] { grid-template-columns: 1fr; gap: calc(var(--u) * 4); }
+.pf-grid .pf-cell { display: grid; justify-items: center; }
+.pf-grid .pf-cell-value:not(.pf-none) .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 17); font-weight: 300; }
+.pf-grid .pf-cell-value .pf-unit { font-size: calc(var(--u) * 4.4); }
+.pf-grid[data-count="1"] .pf-cell-value:not(.pf-none) .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 27); }
+.pf-grid .pf-label { order: 2; margin-top: calc(var(--u) * 0.8); font-size: calc(var(--u) * 4.2); color: var(--slot); }
+
+/* Edge-anchored parts are placed from the centre (50% plus or minus --u, one vmin): on a
+   round, square or wide panel that is the same spot as from the edge, and on a panel standing
+   up the layout stays together around the middle instead of sliding to the top. */
+
+/* ── Game ─────────────────────────────────────────────────────────────── */
+/* The song is the last line on the drop (PumpFaceDrop.css), narrower where the drop narrows. */
+.pf-game-track {
+  max-width: calc(var(--u) * 44);
+  margin-top: calc(var(--u) * 2.2);
+  text-align: center;
+  font-size: max(calc(var(--u) * 3.6), 9.5px);
+  font-weight: 650;
+  color: var(--pf-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Clock ────────────────────────────────────────────────────────────── */
+.pf-face-clock { align-content: center; justify-items: center; }
+.pf-time { display: flex; align-items: baseline; line-height: 0.9; }
+.pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 30); font-weight: 250; letter-spacing: -0.02em; }
+.pf-time[data-fit="1"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 28); }
+.pf-time[data-fit="2"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 24); }
+.pf-time[data-fit="3"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 21); }
+.pf-time-s { font-size: calc(var(--u) * 7); color: var(--pf-ink-3); margin-left: calc(var(--u) * 1.2); }
+.pf-time-ampm { font-size: calc(var(--u) * 6); font-weight: 500; color: var(--pf-ink-2); margin-left: calc(var(--u) * 1); }
+.pf-time-s:empty, .pf-time-ampm:empty { display: none; }
+.pf-date { font-size: calc(var(--u) * 4.8); font-weight: 500; color: var(--pf-ink-2); margin-top: calc(var(--u) * 2.5); }
+.pf-date:empty { display: none; }
+.pf-weather {
+  position: absolute;
+  top: calc(50% - var(--u) * 34);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.4);
+  font-size: calc(var(--u) * 5);
+  font-weight: 500;
+  color: var(--pf-ink-2);
+}
+.pf-sky {
+  width: calc(var(--u) * 6.5);
+  height: calc(var(--u) * 6.5);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pf-dial { position: absolute; inset: 4%; width: 92%; height: 92%; }
+.pf-tick { stroke: var(--pf-ink-3); stroke-width: 0.6; stroke-linecap: round; }
+.pf-tick-major { stroke: var(--pf-ink); stroke-width: 1.3; }
+.pf-hand { stroke-linecap: round; }
+.pf-hand-h { stroke: var(--pf-ink); stroke-width: 2.6; }
+.pf-hand-m { stroke: var(--pf-ink); stroke-width: 1.6; }
+.pf-hand-s { stroke: var(--pf-c1); stroke-width: 0.7; }
+.pf-hub { fill: var(--pf-c1); }
+.pf-date-dial { position: absolute; bottom: calc(50% - var(--u) * 25); margin: 0; font-size: calc(var(--u) * 4.2); }
+.pf-style-analog .pf-weather { top: calc(50% - var(--u) * 26); }
+
+/* ── Picture ──────────────────────────────────────────────────────────── */
+.pf-face-picture { display: block; }
+.pf-layer { position: absolute; inset: 0; width: 100%; height: 100%; animation: pf-in 700ms ease-out; }
+.pf-layer-out { opacity: 0; transition: opacity 700ms ease-in; }
+.pf-pic { display: block; }
+.pf-fit-cover { object-fit: cover; }
+.pf-fit-contain { object-fit: contain; }
+/* Drawn square: on an oblong panel it fills by its middle, never stretched (an oval moon). */
+.pf-art { display: block; object-fit: cover; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-layer { animation: none; }
+  .pf-layer-out, .pf-bar-fill { transition: none; }
+}
+
+/* ── Widget face (face-widget.js): a Store widget's page, framed; the clock stands in ── */
+.pf-widget {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+.pf-widget[hidden] { display: none; }
+.pf-face-in { position: absolute; inset: 0; display: grid; place-items: center; }

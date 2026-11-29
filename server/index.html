@@ -35,10 +35,9 @@
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Display faces for the alternate skins (Press Start 2P / VT323 for Retro,
-     Bangers / Comic Neue for Comic), added from a script because a stylesheet
-     linked here holds the first paint until Google answers. Both skins fall back
-     to Comic Sans MS / system fonts if offline. -->
+<!-- Display faces for the alternate skins (Press Start 2P / VT323 for Retro, Bangers / Comic Neue
+     for Comic), added from a script because a stylesheet linked here holds the first paint until
+     Google answers. Both fall back to Comic Sans MS / system fonts if offline. -->
 <script src="js/look/skin-fonts.js" async></script>
 
 <!-- Bit's pictures on the splash, ahead of the stylesheets: fetched in turn, Bit is missing until they arrive. -->
@@ -216,6 +215,8 @@
 <link rel="stylesheet" href="components/SupportAsk/SupportAsk.css">
 <link rel="stylesheet" href="components/SupportGoal/SupportGoal.css">
 <link rel="stylesheet" href="components/BitMessage/BitMessage.css">
+<link rel="stylesheet" href="components/BitCompanion/BitCompanion.css">
+<link rel="stylesheet" href="components/BitCompanion/BitTile.css">
 <link rel="stylesheet" href="components/Spotlight/Spotlight.css">
 <link rel="stylesheet" href="components/Spotlight/SpotlightResults.css">
 <link rel="stylesheet" href="components/SearchWidget/SearchWidget.css">
@@ -271,6 +272,7 @@
 <link rel="stylesheet" href="components/Topbar/TopbarLook.css">
 <link rel="stylesheet" href="styles/backgroundfx.css">
 <link rel="stylesheet" href="styles/backgroundfx-pause.css">
+<link rel="stylesheet" href="styles/backgroundfx-front.css">
 <!-- One tile's own buttons and fields (style.controls); after the skins so it wins -->
 <link rel="stylesheet" href="styles/tile-controls.css">
 <!-- Breakpoints / embed modes (must load last to override) -->
@@ -295,11 +297,11 @@
 <link rel="stylesheet" href="components/XenonMenu/XenonMenuGuide.css">
 <link rel="stylesheet" href="components/XenonMenu/XenonMenuWidgets.css">
 <link rel="stylesheet" href="components/XenonMenu/XenonMenuScreens.css">
+<link rel="stylesheet" href="components/XenonMenu/XenonMenuAirflow.css">
 <link rel="stylesheet" href="components/SheetPage/SheetPage.css">
 </head>
 <body>
-<!-- Bit while the dashboard loads, on the user's theme ground
-     (js/first-run/boot-splash.js, right below, runs before the rest of the page). -->
+<!-- Bit while the dashboard loads, on the user's theme ground (js/first-run/boot-splash.js, run before the rest). -->
 <div class="boot-splash" id="boot-splash" aria-hidden="true">
   <span class="boot-splash-bit"></span>
 </div>
@@ -331,9 +333,8 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
         <span data-i18n="ui_ambient">Ambient</span>
       </button>
-      <button class="topbtn topbtn-xenon" type="button" onclick="startVoiceSession()" data-i18n-title="ai_voice_session" title="Bit">
+      <button class="topbtn topbtn-xenon" type="button" onclick="startVoiceSession()" data-i18n-title="ai_voice_session" data-i18n-aria-label="ai_voice_session" title="Start voice chat" aria-label="Start voice chat">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0h2v4h4v2h2v12h-2v4h-4v-2h-4v2h-4v-4h-2v-12h2v-2h6z M8 8v4h2v-4z M14 8v4h2v-4z M10 14v2h4v-2z"/></svg>
-        <span>Bit</span>
       </button>
       <!-- Spotlight: discoverable path beside the pull-down gesture; the
            quickbar is adopted whole by the Minimal left rail, so this button
@@ -372,28 +373,19 @@
              Hidden whenever nothing is playing; turned off for good from
              Settings → Dynamic Island, where it is a normal segment row. -->
         <span class="clock-media" id="clock-media" hidden></span>
-        <!-- Vitals mini chips (opt-in, Settings → Notifiche → Vitals). Populated
-             by js/vitals/vitals.js; lives inside .clock so the minimal-topbar island
-             adopts it automatically when the clock is reparented. -->
+        <!-- Vitals mini chips (opt-in, Settings → Notifiche → Vitals), filled by js/vitals/vitals.js; inside
+             .clock so the minimal-topbar island adopts them when the clock is reparented. -->
         <span class="clock-vitals" id="clock-vitals" hidden></span>
-        <!-- Third-party SDK badge chips (Widget SDK `badge` capability, up to a
-             few at once). Populated by js/widget-sdk/sdk-badges.js; lives inside .clock for
-             the same free minimal-topbar reparenting as clock-vitals above. -->
+        <!-- SDK badge chips (Widget SDK `badge`, js/widget-sdk/sdk-badges.js); in .clock like clock-vitals above. -->
         <span class="clock-sdkbadges" id="clock-sdkbadges" hidden></span>
-        <!-- Claude Code marker: shows while a session is working and lights up
-             when one finishes answering. Populated by js/claude-widget/claude-widget.js; lives
-             inside .clock for the same free minimal-topbar reparenting as the
-             two above, so it is present in both the full and minimal bars. -->
+        <!-- Claude Code marker: shows while a session works, lights up when one finishes answering
+             (js/claude-widget/claude-widget.js); inside .clock like the two above, so in both bars. -->
         <span class="clock-claude" id="clock-claude" hidden></span>
-        <!-- OpenAI Codex marker: a Codex session working, or one waiting on an
-             approval. Populated by js/codex-widget/codex-widget.js; same island rules. -->
+        <!-- Codex marker: a session working or waiting on an approval (js/codex-widget/codex-widget.js); same island rules. -->
         <span class="clock-codex" id="clock-codex" hidden></span>
-        <!-- Performance Mode marker: on screen while a session runs (and always,
-             when the user asks for it in Settings). Populated by js/performance/perf-marker.js;
-             same island rules as the two above. -->
+        <!-- Performance Mode marker: on in a session or always (js/performance/perf-marker.js); same island rules. -->
         <span class="clock-perf" id="clock-perf" hidden></span>
-        <!-- Bit waiting with something to say: an untouched message folds in here, where
-             it covers nothing (js/bit-message-card/bit-message-card.js); same island rules. -->
+        <!-- The own Bit (js/bit-companion/) and a folded message of Bit (js/bit-message-card/); same island rules. -->
         <span class="clock-bit" id="clock-bit" hidden></span>
       </div>
     </div>
@@ -443,7 +435,7 @@
           </label>
         </div>
         <div class="media-textblock">
-          <div class="media-title" data-mf="media-title" data-i18n="media_empty_title">Niente in riproduzione</div>
+          <div class="media-title" data-mf="media-title" data-i18n="media_empty_title">Non in riproduzione</div>
           <div class="media-artist" data-mf="media-artist"></div>
         </div>
         <div class="media-progress" data-mf="media-progress" hidden>
@@ -479,7 +471,6 @@
           <button type="button" class="bit-chat-btn bit-chat-back" data-bit-back data-i18n-title="bit_back" data-i18n-aria-label="bit_back" title="Torna alla dashboard" aria-label="Torna alla dashboard">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
           </button>
-          <span class="bit-chat-face" data-chatf="bit" aria-hidden="true"></span>
           <strong class="bit-chat-name">Bit</strong>
           <button type="button" class="bit-chat-model" data-bit-model hidden aria-haspopup="true" aria-expanded="false">
             <span class="bit-chat-spark" data-bit-model-spark aria-hidden="true"></span>
@@ -606,7 +597,7 @@
           </div>
           <div class="tasks-scroll">
             <ul class="tasks-list" id="tasks-list" data-taskf="list"></ul>
-            <p class="tasks-empty" id="tasks-empty" data-taskf="empty" data-i18n="tasks_empty">Nessun task. Aggiungine uno!</p>
+            <p class="tasks-empty" id="tasks-empty" data-taskf="empty"></p>
             <div class="tasks-completed-section" id="tasks-completed-section" data-taskf="completed-section" hidden>
               <div class="tasks-completed-divider" data-i18n="tasks_completed_section">Completati</div>
               <ul class="tasks-list" id="tasks-completed-list" data-taskf="completed-list"></ul>
@@ -891,6 +882,10 @@
         <div class="slideshow-widget-mount"></div>
       </section>
 
+      <section class="panel bit-panel dashboard-widget" data-dashboard-widget="bit" data-dashboard-size="normal" data-dashboard-order="42" data-dashboard-hidden="true">
+        <div class="bit-tile-mount"></div>
+      </section>
+
     <aside class="panel side-panel dashboard-widget" data-dashboard-widget="system" data-dashboard-size="normal" data-dashboard-order="2">
       <div id="system-block" class="system-block">
         <div class="system-tabs" data-fit-levels="3">
@@ -1003,7 +998,7 @@
             <div class="stat-track"><div class="stat-fill net-fps" id="net-fps-fill" data-sf="net-fps-fill"></div></div>
           </div>
           <div class="stat-box net-box" data-system-card="latency" data-system-card-group="net" data-system-card-size="normal" data-system-card-order="2">
-            <div class="stat-head"><span data-i18n="net_latency">LATENZA</span><span class="stat-head-value" id="net-latency-tag">jitter</span></div>
+            <div class="stat-head"><span data-i18n="net_latency">LATENZA</span><span class="stat-head-value" id="net-latency-tag" data-i18n="net_latency_tag">jitter</span></div>
             <div class="stat-row">
               <div class="stat-value" id="net-latency-value" data-sf="net-latency-value">--</div>
               <div class="stat-unit">ms</div>
@@ -1099,12 +1094,10 @@
       </div>
     </div>
     <div class="ai-chat" id="ai-chat" aria-live="polite" aria-label="Conversazione AI"></div>
-    <!-- Voice mode: Bit listens, thinks and talks; the words appear beside it.
-         Tapping Bit listens again; tapping anywhere else stops (touchscreen-friendly). -->
+    <!-- Voice mode: Bit listens, thinks and talks, words beside it; tap Bit to listen again, anywhere else to stop. -->
     <div class="ai-voice-view" id="ai-voice-view" aria-hidden="true" onclick="_aiVoiceTapInterrupt()">
       <div class="ai-voice-stage">
         <div class="ai-presence" aria-hidden="true" onclick="event.stopPropagation(); _aiVoiceOrbTap()">
-          <div class="ai-voice-aura"></div>
           <div class="ai-voice-bit" data-voice-bit></div>
           <div class="ai-voice-bars">
             <span></span>
@@ -1498,7 +1491,6 @@
         </div>
       </div>
 
-
       <div data-dash-card class="settings-group settings-behavior-group" data-settings-cat="general">
         <div class="settings-group-head"><span data-i18n="settings_sec_dashboard">Dashboard</span></div>
         <!-- Sets the NATIVE app's interface scale, and is shown on every surface: the value lives in
@@ -1507,7 +1499,7 @@
         <label class="settings-row full" id="settings-native-zoom-row" data-search-kw="settings_native_zoom_kw">
           <span class="settings-label-line"><span data-i18n="settings_native_zoom">Scala interfaccia</span><span class="settings-value" id="settings-native-zoom-value">100%</span></span>
           <input class="settings-range" id="settings-native-zoom" type="range" min="0.6" max="2.5" step="0.05" oninput="updateNativeZoom(this.value)">
-          <span class="settings-note" data-i18n="settings_native_zoom_note">Ingrandisce tutta la dashboard, a prescindere dalla scala del sistema: più è grande, meno ci sta. Anche con Ctrl + rotellina.</span>
+          <span class="settings-note" data-i18n="settings_native_zoom_note">Ingrandisce tutta la dashboard, a prescindere dalla scala del sistema: più è grande, meno ci sta. Anche con Ctrl mentre scorri.</span>
           <span class="settings-note" id="settings-native-zoom-remote" data-i18n="settings_native_zoom_remote" hidden>Vale per l'app Xenon. In questa finestra usa lo zoom del browser.</span>
         </label>
         <!-- Stacked vs grid layout. Stored per DEVICE in localStorage by js/phone/phone-view.js, never in
@@ -1548,7 +1540,6 @@
           <div id="settings-pagehk-rows"></div>
         </div>
       </div>
-
 
       <div class="settings-group settings-behavior-group" data-settings-cat="general">
         <div class="settings-group-head"><span data-i18n="settings_sec_pc">Questo PC</span></div>
@@ -1603,8 +1594,8 @@
         <label class="settings-toggle-row">
           <input class="settings-check" id="settings-monthly-drops" type="checkbox" onchange="updateMonthlyDrops(this.checked)">
           <span class="settings-label-line">
-            <span data-i18n="settings_monthly_drops">Drop del mese</span>
-            <span class="settings-hint" data-i18n="settings_monthly_drops_hint">All'avvio, le novità per sostenitori degli ultimi 30 giorni che non hai</span>
+            <span data-i18n="settings_monthly_drops">Store news</span>
+            <span class="settings-hint" data-i18n="settings_monthly_drops_hint">Bit tells you about new paid creations in the Store that you don't have. Off: no card, no full screen, no dot</span>
           </span>
         </label>
         <label class="settings-toggle-row">
@@ -2009,19 +2000,9 @@
           <input class="settings-check" id="settings-vpet-enabled" type="checkbox" onchange="updateVitalsPetSetting('enabled', this.checked)">
           <span class="settings-label-line">
             <span data-i18n="settings_vpet_enabled">Attiva Bit</span>
-            <span class="settings-hint" data-i18n="settings_vpet_enabled_hint">Vive in un angolo della dashboard, commenta i vitali a zero con frasi sempre diverse e non molla finché non rimedi</span>
+            <span class="settings-hint" data-i18n="settings_vpet_enabled_hint">Sta vicino all'orologio, commenta i vitali a zero con frasi sempre diverse e non molla finché non rimedi</span>
           </span>
         </label>
-        <div class="settings-vitals-row" id="settings-vpet-position-row">
-          <label class="settings-toggle-row">
-            <span data-i18n="settings_vpet_position">Dove vive Bit</span>
-          </label>
-          <select class="settings-select" id="settings-vpet-position" data-custom-select data-cs-fixed onchange="updateVitalsPetSetting('position', this.value)">
-            <option value="floating" selected data-i18n="settings_vpet_position_floating">Angolo dashboard</option>
-            <option value="topbar" data-i18n="settings_vpet_position_topbar">Barra superiore</option>
-            <option value="both" data-i18n="settings_vpet_position_both">Entrambi</option>
-          </select>
-        </div>
         <div class="settings-vitals-row" id="settings-vpet-tone-row">
           <label class="settings-toggle-row">
             <span data-i18n="settings_vpet_tone">Tono degli insulti</span>
@@ -2587,12 +2568,10 @@
               </label>
             </div>
         </details>
-        <!-- Code-defined animated background: user JS runs inside a sandboxed iframe
-             (js/custom-bg.js) — no network, no access to the dashboard/files/settings. -->
+        <!-- Code background: user JS in a sandboxed iframe (js/custom-bg.js), no network, no dashboard access. -->
         <details class="settings-expander settings-fx-group settings-bgcode-group" id="settings-bgcode-group">
           <summary><span class="settings-label-line"><span data-i18n="settings_bg_code">Sfondo animato (codice)</span><span class="settings-hint" data-i18n="settings_bg_code_hint">Crea il tuo sfondo animato in JavaScript: gira in una sandbox isolata</span><span class="settings-hint settings-superseded-note" id="settings-bgcode-media-off" hidden data-i18n="settings_bg_static_media_off">Nascosto: è attivo uno sfondo personalizzato, rimuovilo per vederlo</span></span></summary>
-          <!-- Imported background = someone else's work: the source code is locked
-                 and never shown or editable. Pick a template below to make your own. -->
+          <!-- Imported background = someone else's work: its code stays locked and hidden. -->
           <p class="settings-note settings-bgcode-locked full" id="settings-bgcode-locked" hidden data-i18n="settings_bg_code_locked">Sfondo importato: il codice è protetto e non è visibile né modificabile. Scegli un modello qui sotto per crearne uno tuo.</p>
           <div class="settings-grid">
               <label class="settings-toggle-row full">
@@ -2604,8 +2583,7 @@
                 <span class="settings-label-line"><span data-i18n="settings_bg_code_name">Nome</span></span>
                 <input class="settings-text-input" id="settings-bgcode-name" type="text" maxlength="60" placeholder="Il mio sfondo" spellcheck="false" autocomplete="off" oninput="updateBgCustom('name',this.value)">
               </label>
-              <!-- Frame-rate cap: works on imported backgrounds too (the code stays
-                   locked, but how much CPU/GPU it may spend is the user's call). -->
+              <!-- Frame-rate cap: imported backgrounds too (how much they may spend is the user's call). -->
               <label class="settings-row full" id="settings-bgcode-fps-row">
                 <span class="settings-label-line"><span data-i18n="settings_bg_fps">Fotogrammi al secondo</span><span class="settings-hint" data-i18n="settings_bg_fps_hint">30 è l'ideale: fluido e leggero. Abbassalo per scene quasi statiche; 60 solo per movimenti molto rapidi.</span></span>
                 <!-- Raw value on purpose: an emptied field ('') must reach sanitizeBgFps
@@ -2613,8 +2591,8 @@
                      min/max are synced from CustomBg.FPS_MIN/FPS_MAX in syncBgFxControls. -->
                 <input type="number" id="settings-bgcode-fps" step="1" inputmode="numeric" onchange="updateBgCustom('fps', this.value)">
               </label>
-              <!-- The heavy-background guard (js/look/bg-guard.js): a device choice, not
-                   part of the background, so it never travels in a share code. -->
+              <!-- The heavy-background guard (js/look/bg-guard.js): a device choice, never in a share code.
+                   The front layer's rows go under it (js/settings/bg-front-settings.js). -->
               <label class="settings-toggle-row full" data-search-kw="settings_bg_guard_kw">
                 <input class="settings-check" id="settings-bgguard-enabled" type="checkbox" onchange="updateBgGuard(this.checked)">
                 <span class="settings-label-line">
@@ -2702,7 +2680,7 @@
           </div>
           <div class="settings-row full" id="settings-slideshow-folderblock" hidden>
             <span class="settings-label-line"><span data-i18n="settings_slideshow_folder">Cartella</span></span>
-            <input class="settings-text-input" type="text" id="settings-slideshow-folder" spellcheck="false" placeholder="C:\Users\nome\Pictures\GIF" onchange="updateSlideshowFolder(this.value)">
+            <input class="settings-text-input" type="text" id="settings-slideshow-folder" spellcheck="false" data-i18n-placeholder="settings_slideshow_folder_ph" placeholder="Incolla qui il percorso di una cartella" onchange="updateSlideshowFolder(this.value)">
             <span class="settings-hint" id="settings-slideshow-folder-status"></span>
             <span class="settings-hint" data-i18n="settings_slideshow_folder_hint">Incolla il percorso della cartella. Xenon mostra le immagini che ci sono dentro senza copiarle, quindi non c'è un limite al numero, e quello che aggiungi nella cartella compare da solo. Le sottocartelle non vengono lette.</span>
           </div>
@@ -3481,17 +3459,9 @@
         <div id="settings-lighting-hub" data-lightf="mount"></div>
       </div>
 
-      <!-- ── Telefono ────────────────────────────────────────────────────────
-           Everything the user's phone does WITH Xenon: it becomes the dashboard,
-           and it exchanges files with this PC. Both run on the home network and
-           neither touches the desktop.
-
-           Deliberately NOT in "Controllo Remoto", which is the Sunshine/Moonlight
-           wizard: that one streams and drives the DESKTOP from anywhere. The two
-           shared a category through v4.11.0's development and it read as one
-           confused panel, because the name promised desktop control and the first
-           two blocks did something else entirely. Three unrelated products in one
-           scroll is not a category, it is a leftover. -->
+      <!-- ── Telefono: what the phone does WITH Xenon on the home network (it becomes the dashboard, swaps files
+           with this PC). NOT "Controllo Remoto" (Sunshine/Moonlight, drives the DESKTOP from anywhere): sharing
+           one category through v4.11.0 read as one confused panel. -->
       <div class="settings-group" data-settings-cat="phone" hidden>
         <div class="settings-group-head"><span data-i18n="settings_phone_bluetooth">Bluetooth</span></div>
         <!-- Reading the phone over Bluetooth. FIRST in this category, and the
@@ -3505,7 +3475,7 @@
           <input class="settings-check" id="settings-phone" type="checkbox" onchange="updatePhoneSetting('enabled', this.checked)">
           <span class="settings-label-line">
             <span data-i18n="settings_phone">Telefono associato</span>
-            <span class="settings-hint" data-i18n="settings_phone_hint">Legge rubrica e registro chiamate dal telefono accoppiato via Bluetooth, e ti fa chiamare dal PC. I dati restano sul PC. Serve il Xenon Helper.</span>
+            <span class="settings-hint" data-i18n="settings_phone_hint">Legge rubrica e registro chiamate dal telefono accoppiato via Bluetooth, e ti fa chiamare dal PC. I dati restano sul PC. Serve Xenon Helper.</span>
           </span>
         </label>
         <label class="settings-toggle-row full" id="settings-phone-ring-row">
@@ -3831,7 +3801,7 @@
             <span data-i18n="settings_disk_devfolders">Cartelle dei progetti</span>
             <span class="settings-hint" data-i18n="settings_disk_devfolders_hint">Una per riga; solo qui dentro node_modules e le altre cartelle di build diventano pulibili</span>
           </span>
-          <textarea class="settings-text-input settings-textarea" id="settings-disk-devfolders" rows="3" spellcheck="false" placeholder="C:\Users\tu\Progetti" onchange="updateDiskSettings({ devFolders: this.value.split('\n') })"></textarea>
+          <textarea class="settings-text-input settings-textarea" id="settings-disk-devfolders" rows="3" spellcheck="false" data-i18n-placeholder="settings_disk_devfolders_ph" placeholder="Una cartella di progetti per riga" onchange="updateDiskSettings({ devFolders: this.value.split('\n') })"></textarea>
         </label>
         <label class="settings-row full">
           <span class="settings-label-line">
@@ -4861,9 +4831,6 @@
   </div>
 </div>
 
-<!-- Notifications render into a single stacked container created by js/alerts/toast.js
-     (XenonToast). The old static #event-toast was replaced by that system. -->
-
 <!-- Game Companion (opt-in, Settings → Funzioni AI): pill + overlay shown while gaming -->
 <button class="gc-pill" id="gc-pill" type="button" onclick="GameCompanion.openOverlay()" hidden>
   <span class="gc-pill-icon" id="gc-pill-icon" aria-hidden="true"></span>
@@ -4873,7 +4840,6 @@
 <div class="gc-overlay" id="gc-overlay" role="dialog" aria-modal="true" data-i18n-aria-label="gc_title" aria-label="Game Companion" hidden>
   <div class="gc-card" tabindex="-1">
     <div class="gc-head">
-      <span class="gc-bit" id="gc-bit" aria-hidden="true"></span>
       <div class="gc-headline">
         <strong class="gc-name">Bit</strong>
         <div class="gc-game" id="gc-game">—</div>
@@ -4884,11 +4850,9 @@
       <div class="gc-stat"><span class="gc-stat-value" id="gc-session">0:00</span><span class="gc-stat-label" data-i18n="gc_session">Sessione</span></div>
       <div class="gc-stat"><span class="gc-stat-value" id="gc-fps">—</span><span class="gc-stat-label">FPS</span></div>
     </div>
-    <div class="gc-reply">
-      <span class="gc-reply-bit" id="gc-reply-bit" aria-hidden="true"></span>
-      <div class="gc-insight" id="gc-insight" aria-live="polite"></div>
-    </div>
+    <div class="gc-reply"><div class="gc-insight" id="gc-insight" aria-live="polite"></div></div>
     <div class="gc-ask">
+      <span class="gc-bit" id="gc-bit" aria-hidden="true"></span>
       <input class="gc-ask-input" id="gc-question" type="text" maxlength="300" autocomplete="off" data-i18n-placeholder="gc_ask_placeholder" placeholder="Chiedi a Bit del gioco…" onkeydown="if(event.key==='Enter')GameCompanion.ask()">
       <button class="gc-ask-btn" id="gc-ask-btn" type="button" onclick="GameCompanion.ask()" data-i18n-title="gc_ask_send" data-i18n-aria-label="gc_ask_send" title="Invia" aria-label="Invia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
     </div>
@@ -4905,31 +4869,33 @@
   <div class="grid-plane floor"></div>
 </div>
 
-<!-- JavaScript — load order matters: utils → state → status → i18n → audio-feedback → clock → feature files → UI files → main -->
-<!-- Shared @xenon/core modules (served from the server/shared junction → packages/core).
-     Load first so js/state.js and js/utils.js can consume them; each has an inline
-     fallback so the dashboard still works if /shared is briefly unavailable. -->
+<!-- Load order matters (utils → state → status → i18n → audio → clock → features → UI → main); shared @xenon/core first. -->
 <script src="js/paired/remote-surface.js"></script>
 <script src="shared/src/constants.js"></script>
 <script src="shared/src/format.js"></script>
-<!-- Shared so no two fronts disagree: the Store layout (with the website and the hub)
-     and the update join (with the Xenon menu). community-gallery.js degrades without them. -->
+<!-- Shared so no two fronts disagree (Store layout: website, hub; update join: Xenon menu); community-gallery.js degrades without. -->
 <script src="shared/src/storefront-layout.js"></script>
 <script src="shared/src/store-updates.js"></script>
-<!-- Bit, the assistant's pixel face: one engine for the app, the site, the
-     Maker and the export tool (js/ai/bit-app.js mounts it here). -->
+<!-- Bit: one engine for app, site, Maker and export tool, with each person's own look and rhythm (js/ai/bit-app.js mounts it). -->
 <script src="shared/src/bit-clips.js"></script>
+<script src="shared/src/bit-color.js"></script>
+<script src="shared/src/bit-genes.js"></script>
+<script src="shared/src/bit-genome.js"></script>
+<script src="shared/src/bit-look.js"></script>
+<script src="shared/src/bit-wardrobe.js"></script>
 <script src="shared/src/bit.js"></script>
+<script src="shared/src/bit-clips-life.js"></script>
+<script src="shared/src/bit-clips-move.js"></script>
+<script src="shared/src/bit-director.js"></script>
 <script src="shared/src/bit-player.js"></script>
+<script src="shared/src/bit-icon.js"></script>
 <script src="shared/src/bit-phrases.js"></script>
 <script src="shared/src/bit-spark.js"></script>
-<!-- Store descriptions: a small Markdown subset, shared with the website catalog
-     and the hub. Without it the Store shows descriptions as plain text. -->
+<!-- Store descriptions: a small Markdown subset shared with the website catalog and the hub; plain text without it. -->
 <script src="shared/src/rich-text.js"></script>
 <script src="js/custom-select.js"></script>
 <script src="js/color-picker.js"></script>
-<!-- Monotone-cubic path builder shared by the stat sparklines (utils.js) and the
-     sensor-history charts (history-chart.js). Must load before both. -->
+<!-- Monotone-cubic path builder for the stat sparklines (utils.js) and history-chart.js: loads before both. -->
 <script src="js/store-supporters/spark-path.js"></script>
 <script src="js/first-run/xenon-loader.js"></script>
 <script src="js/streaming/live-stream.js"></script>
@@ -4940,14 +4906,15 @@
 <script src="js/alerts/toast-island.js"></script>
 <script src="js/alerts/toast.js"></script>
 <script src="js/alerts/alert-toasts.js"></script>
-<!-- Interrupt arbiter: owns busy()/whenIdle()/the daily budget for every modal
-     channel. Must load before any channel that waits its turn (catalog-drop). -->
+<script src="js/alerts/door-card.js"></script>
+<!-- Interrupt arbiter: busy()/whenIdle()/daily budget for every modal channel; before any channel that waits (catalog-drop). -->
 <script src="js/alerts/interrupt-queue.js"></script>
 <!-- Bit's messages: what every channel files instead of popping up. -->
 <script src="js/bit-message-card/pieces.js"></script>
 <script src="js/bit-message-card/bit-message-card.js"></script>
 <script src="js/store-catalog/rating-card.js"></script>
 <script src="js/ai/bit-messages.js"></script>
+<script src="js/usage-marks/usage-marks.js"></script>
 <script src="js/state.js"></script>
 <script src="js/topbar/status.js"></script>
 <script src="layer-i18n.js"></script>
@@ -5009,6 +4976,7 @@
 <script src="js/store-supporters/support-appeal.js"></script>
 <script src="js/look/bg-guard.js"></script>
 <script src="js/custom-bg.js"></script>
+<script src="js/look/bg-front.js"></script>
 <script src="js/windows-tiles/slideshow-widget.js"></script>
 <script src="js/look/theme-palette.js"></script>
 <script src="js/look/theme-tokens.js"></script>
@@ -5096,6 +5064,8 @@
 <script src="js/settings/ai-voice.js"></script>
 <script src="js/settings/calendar-feeds.js"></script>
 <script src="js/settings/settings.js"></script>
+<script src="js/settings/bg-front-settings.js"></script>
+<script src="js/settings/perf-hud-rtss.js"></script>
 <script src="js/store-supporters/xenon-credits.js"></script>
 <script src="js/store-supporters/sparks-mail.js"></script>
 <script src="js/ai/ai-xenon-settings.js"></script>
@@ -5170,8 +5140,9 @@
 <script src="js/ambient/ambient-mode.js"></script>
 <script src="js/ai/ai-turn-wait.js"></script>
 <script src="js/ai/bit-app.js"></script>
+<script src="js/ai/bit-floor.js"></script>
 <script src="js/ai/ai-bit-chat.js"></script>
-<script src="js/ai/ai-reply-choices.js"></script>
+<script src="js/ai/ai-reply-choices.js"></script><script src="js/ai/reply-controls.js"></script><script src="js/ai/reply-camera.js"></script>
 <script src="js/ai/ai-ask-card.js"></script>
 <script src="js/ai/bit-composer.js"></script>
 <script src="js/ai/bit-welcome.js"></script>
@@ -5246,6 +5217,8 @@
 <script src="js/deck/deck-model.js"></script>
 <script src="js/store-catalog/deck-store.js"></script>
 <script src="js/deck/deck-icons.js"></script>
+<script src="js/capabilities/catalog-pump.js"></script>
+<script src="js/capabilities/catalog-airflow.js"></script><script src="js/capabilities/catalog-bit.js"></script><script src="js/capabilities/catalog-home.js"></script>
 <script src="js/capabilities/capability-catalog.js"></script>
 <script src="js/deck/deck-actions.js"></script>
 <script src="js/deck/deck-error-text.js"></script>
@@ -5376,6 +5349,7 @@
 <script src="js/system/sensor-sources-settings.js"></script>
 <script src="js/performance/game-ignore-settings.js"></script>
 <script src="js/system/sensor-history-settings.js"></script>
+<script src="js/fans-widget/airflow-line.js"></script>
 <script src="js/fans-widget/readings.js"></script>
 <script src="js/fans-widget/fans-widget.js"></script>
 <script src="js/search/spotlight-bit.js"></script>
@@ -5404,8 +5378,7 @@
 <script src="js/devclean-widget/devclean-widget.js"></script>
 <script src="js/media/lyrics-widget-options.js"></script>
 <script src="js/media/lyrics-widget.js"></script>
-<!-- Says why search and the disk map went empty on a Mac. Self-gating: it acts
-     only on the flag the server sets, which exists only on macOS. -->
+<!-- Says why search and the disk map went empty on a Mac; acts only on the flag the server sets on macOS. -->
 <script src="js/system/macos-fda.js"></script>
 <script src="js/transfer-widget/says.js"></script>
 <script src="js/transfer-widget/known.js"></script>
@@ -5435,10 +5408,27 @@
 <script src="js/vitals-pet/saved.js"></script>
 <script src="js/vitals-pet/effects.js"></script>
 <script src="js/vitals-pet/vitals-pet.js"></script>
+<script src="js/bit-companion/wardrobe-keep.js"></script>
+<script src="js/bit-companion/wardrobe-tabs.js"></script>
+<script src="js/bit-companion/wardrobe.js"></script>
+<script src="js/bit-companion/card-dna.js"></script>
+<script src="js/bit-companion/card.js"></script>
+<script src="js/bit-companion/recap.js"></script>
+<script src="js/bit-companion/clip.js"></script>
+<script src="js/bit-companion/room-scenery.js"></script>
+<script src="js/bit-companion/room-panels.js"></script>
+<script src="js/bit-companion/room.js"></script>
+<script src="js/bit-companion/store-band.js"></script>
+<script src="js/bit-companion/sheet.js"></script>
+<script src="js/bit-companion/companion.js"></script>
+<script src="js/bit-companion/tile.js"></script>
+<script src="js/bit-companion/moments.js"></script>
+<script src="js/bit-companion/warp.js"></script>
 <script src="js/ticker/ticker.js"></script>
 <script src="js/widget-sdk/sdk-perf.js"></script>
 <script src="js/widget-sdk/sdk-diagnostics.js"></script>
 <script src="js/widget-sdk/sdk-youtube-player.js"></script>
+<script src="js/custom-widget/stream-readers.js"></script>
 <script src="js/custom-widget/theme-payload.js"></script>
 <script src="js/custom-widget/frame-messages.js"></script>
 <script src="js/custom-widget/instances.js"></script>
@@ -5485,6 +5475,7 @@
 <script src="js/smart-home/settings-picker.js"></script>
 <script src="js/smart-home/board.js"></script>
 <script src="js/smart-home/smart-home.js"></script>
+<script src="js/smart-home/home-section.js"></script>
 <script src="js/unifi-widget/camera-layout.js"></script>
 <script src="js/unifi-widget/shown-cameras.js"></script>
 <script src="js/unifi-widget/settings-sections.js"></script>
@@ -5531,6 +5522,7 @@
 <script src="js/community-gallery/order.js"></script>
 <script src="js/community-gallery/ratings.js"></script>
 <script src="js/community-gallery/store-dot.js"></script>
+<script src="js/community-gallery/hero.js"></script>
 <script src="js/community-gallery/community-gallery.js"></script>
 <script src="js/store-catalog/catalog-drop.js"></script>
 <script src="js/store-catalog/store-update-mail.js"></script>
@@ -5539,12 +5531,9 @@
 <script src="js/store-supporters/bit-trial-end.js"></script>
 <script src="js/store-supporters/support-sheet.js"></script>
 <script src="js/store-supporters/trial-sheet.js"></script>
-<!-- Share card: composes the postable PNG. Loaded after preset-share.js only for
-     readability — openShareDialog() checks window.ShareCard at click time, so the
-     order between the two is not load-bearing. -->
+<script src="js/presets/share-card-draw.js"></script>
 <script src="js/presets/share-card.js"></script>
-<!-- Announcement feed: hub-match.js is the pure targeting filter (unit tested),
-     hub-messages.js the surface that renders what survives it. -->
+<!-- Announcement feed: hub-match.js filters what reaches this PC (unit tested), hub-messages.js shows it. -->
 <script src="js/store-supporters/hub-match.js"></script>
 <script src="js/store-supporters/hub-messages.js"></script>
 <script src="js/updates/release-notice.js"></script>
@@ -5552,6 +5541,8 @@
 <script src="js/whats-new/pieces.js"></script>
 <script src="js/whats-new/whats-new.js"></script>
 <script src="js/look/look-trial.js"></script>
+<script src="js/starter-presets/starter-page.js"></script>
+<script src="js/starter-presets/settings-row.js"></script>
 <script src="js/updates/release-notes-card.js"></script>
 <script src="js/update/versions.js"></script>
 <script src="js/update/failure-words.js"></script>
@@ -5574,7 +5565,10 @@
 <script src="js/menu/xenon-menu-widget-view.js"></script>
 <script src="js/menu/xenon-menu-peek.js"></script>
 <script src="js/menu/xenon-menu-widgets.js"></script>
+<script src="js/menu/xenon-menu-pumps.js"></script>
+<script src="js/menu/xenon-menu-pump-rows.js"></script>
 <script src="js/menu/xenon-menu-screens.js"></script>
+<script src="js/menu/xenon-menu-airflow.js"></script>
 <script src="js/menu/xenon-menu.js"></script>
 <script src="js/menu/menu-gamepad.js"></script>
 <script src="js/menu/xenon-menu-panel.js"></script>
@@ -5582,29 +5576,10 @@
 <script src="js/windows-tiles/tile-play.js"></script>
 <script src="js/main.js"></script>
 <script src="js/grid/data-stream.js"></script>
-<!-- Installable app: registers the service worker, and only where that means
-     something (secure context, not the native shell, not inside an iframe).
-     Last, and on `load` + a delay, because nothing on screen waits for it. -->
+<!-- Installable app: registers the service worker where it means something (secure context, no shell, no iframe). Last, and late. -->
 <script src="js/paired/pwa.js"></script>
 
-<!-- EXPERIMENTAL — Xeneon Edge fractional-DPR zoom compensation.
-     The iCUE built-in browser renders at a FRACTIONAL devicePixelRatio (~1.8), which
-     makes 1px borders and thin lines resample to soft/dashed edges (crisp on a desktop
-     browser at integer DPR). Zooming the page UP to the next-higher integer DPR realigns
-     rendering to whole device pixels (we never zoom DOWN — that just downscales and
-     blurs; see recompute()). The page is counter-scaled (body in vw/vh, which
-     ignore zoom) so it still fills exactly one screen instead of overflowing by the zoom
-     factor. Gated to the Edge — a fractional DPR AND a wide bar aspect (~3.6:1) — so a
-     normal desktop/laptop (integer DPR, or 16:9/21:9) is never affected.
-
-     REACTIVE (not one-shot): inside iCUE the DPR/surface scale is not stable — it can
-     read as ~integer at boot and turn fractional once the widget settles (or after
-     sleep/wake, a re-layout, or a resize), and vice-versa. A boot-only check left the
-     page stuck on a stale compensation → intermittent blur ("a volte sì a volte no").
-     We now re-evaluate on every DPR and viewport change, applying OR removing the zoom
-     to match the current state. If this shifts or clips the bar layout, delete this
-     whole block to revert. -->
+<!-- EXPERIMENTAL: Xeneon Edge fractional-DPR zoom compensation, explained in the file. Delete this tag if it shifts or clips the bar. -->
 <script src="js/grid/page-zoom.js"></script>
-
 </body>
 </html>

@@ -26,7 +26,9 @@ pub fn registered_root() -> Option<PathBuf> {
 }
 
 pub fn after_copy(root: &Path) -> io::Result<()> {
-    super::posix::make_runtime_executable(root)
+    super::posix::make_runtime_executable(root)?;
+    super::posix::make_helper_executable(root);
+    Ok(())
 }
 
 /// `/Applications/Xenon.app` from `…/Xenon.app/Contents/MacOS/xenon-native`.

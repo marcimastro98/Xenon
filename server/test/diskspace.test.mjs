@@ -174,9 +174,12 @@ test('disk status exposes bounded display metadata and browse accepts opaque ids
     // Off Windows the annotation comes from the mount table through the
     // collector seam instead, and this fixture wires no getVolumes — so the
     // honest expectation is the empty shape, not the Windows one. The POSIX
-    // annotation itself is covered by its own test below.
-    assert.deepEqual(status.roots[0],
+    // annotation itself is covered by its own test below. The size comes from
+    // statfs on every system, so it is real here: only its shape is checked.
+    const { volume, ...root } = status.roots[0];
+    assert.deepEqual(root,
       { i: 0, path: path.parse(f.dir).root, drive: '', label: '', model: '', fileSystem: '', driveType: '' });
+    assert.ok(volume === null || (volume.capacity > 0 && volume.free >= 0 && volume.used === volume.capacity - volume.free));
   }
 
   const overview = await f.disk.overview(0);

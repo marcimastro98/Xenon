@@ -86,7 +86,7 @@ test('the screen picker and the greeting hold it back', () => {
     assert.ok(sel[1].includes(cls), `${cls} must hold the startup open back`);
   }
   // …and those are the classes those modules really create.
-  assert.match(read('js', 'paired/surface-picker.js'), /overlay\.className = 'sp-overlay'/);
+  assert.match(read('js', 'paired/surface-picker.js'), /overlay = el\('div', 'sp-overlay ua-overlay'\)/);
   assert.match(read('js', 'first-run/greeting.js'), /el\('div', `greeting-splash /);
 });
 

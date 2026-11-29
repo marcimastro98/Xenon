@@ -14,9 +14,9 @@
 //!
 //!   * `launched`  — written at startup, before anything else can fail;
 //!   * `exited`    — written when the app stops on purpose: the run loop's Exit
-//!                   event, and the three `restart()` paths that exec past it;
+//!     event, and the three `restart()` paths that exec past it;
 //!   * `PANIC`     — written by the panic hook, with thread, message and the
-//!                   `file:line:col` of the panic site.
+//!     `file:line:col` of the panic site.
 //!
 //! That third state is what makes the log worth having even when it is empty of
 //! panics: a `launched` with no `exited` and no `PANIC` after it means nothing
@@ -170,6 +170,7 @@ pub fn now_utc() -> String {
 /// in this diary says a word about it — which is exactly the hole a user on
 /// Bazzite fell into: a clock that stopped, a white window on the next click,
 /// and no record anywhere of why. WebKit knows the reason; this writes it down.
+#[cfg(target_os = "linux")]
 pub fn web_process_died(reason: &str, action: &str) {
     append("webprocess", &format!("{reason} -> {action}"));
 }

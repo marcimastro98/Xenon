@@ -79,6 +79,9 @@ const SERVER_OWNED = {
   // a save keeps the stored value whatever the page sent, so no page can ask for
   // the tab through /settings, and no save can take the answer back.
   autoOpenArmed: 'incoming.autoOpenArmed = !!prev && prev.autoOpenArmed === true;',
+  // Its other half: the browser is where the dashboard is seen (first question, POST
+  // /api/starter/browser, its only writer). No save can say it, or take it back.
+  browserDashboard: 'incoming.browserDashboard = !!prev && prev.browserDashboard === true;',
 };
 
 test('every settings key the browser does not send is kept from the persisted copy', () => {

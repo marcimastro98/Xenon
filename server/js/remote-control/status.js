@@ -70,6 +70,12 @@
     return !!(status && status.installed && status.installed.sunshine && status.installed.tailscale);
   }
 
+  // The panel is for a remote Xenon set up: the two tools alone (a gamer often has Tailscale
+  // already) opened "Access blocked" and "Remove all devices" on someone who never began.
+  function setUp(status) {
+    return toolsInstalled(status) && (status.configured === true || status.ready === true);
+  }
+
   function stepsDone(status) {
     const s = status || {};
     return [
@@ -94,7 +100,7 @@
   }
 
   window.RemoteControlStatus = {
-    state, platform, platformKey, api, loadRemoteScreens, getMounts, toolsInstalled, stepsDone,
+    state, platform, platformKey, api, loadRemoteScreens, getMounts, toolsInstalled, setUp, stepsDone,
     refreshStatus, installTool,
   };
 })();

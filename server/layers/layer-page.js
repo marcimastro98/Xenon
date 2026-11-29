@@ -66,9 +66,20 @@ function compose(html, tiles, dashboardHtml = '') {
     .replace(SCRIPTS_MARK, js.join('\n'));
 }
 
+// A widget window on the desktop draws its own glass (js/layers/layer-glass.js). Both pages a
+// layer can get, this light one and the dashboard, are files that only shrink, so it comes in here.
+const GLASS = Object.freeze({
+  css: '<link rel="stylesheet" href="components/LayerHost/LayerGlass.css">',
+  js: '<script src="js/layers/layer-glass.js"></script>',
+});
+function withGlass(html, layerKey) {
+  if (!String(layerKey || '').startsWith('desktop:')) return html;
+  return html.replace('</head>', `${GLASS.css}\n</head>`).replace('</body>', `${GLASS.js}\n</body>`);
+}
+
 // Whether composing for `tiles` needs index.html (the route reads it only then).
 function needsDashboardHtml(tiles) {
   return (Array.isArray(tiles) ? tiles : []).some((n) => !!(LayerTiles.lite(n) && LayerTiles.lite(n).markup));
 }
 
-module.exports = { compose, sliceTile, needsDashboardHtml };
+module.exports = { compose, sliceTile, needsDashboardHtml, withGlass, GLASS };

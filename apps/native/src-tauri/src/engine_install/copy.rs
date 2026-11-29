@@ -25,7 +25,7 @@ impl Counter {
 
     fn tick(&mut self) {
         self.done += 1;
-        if self.done % 50 == 0 {
+        if self.done.is_multiple_of(50) {
             super::progress::set(super::progress::current_step(), self.percent());
         }
     }
@@ -49,8 +49,18 @@ pub(super) fn is_user_data(rel: &Path) -> bool {
     matches!((parts.next().as_deref(), parts.next().as_deref()), (Some("server"), Some("data")))
 }
 
+/// The helper program the setup carries (tools/engine-bundle/carry-helper.mjs). The engine keeps
+/// it current on its own (server/updates/helper-update.js), so the copy only fills a missing one:
+/// an existing helper may be newer, or held open by a process that outlived its engine.
+pub(super) fn is_helper(rel: &Path) -> bool {
+    let mut parts = rel.components().map(|c| c.as_os_str().to_string_lossy().to_lowercase());
+    matches!((parts.next().as_deref(), parts.next().as_deref()), (Some("server"), Some("helper")))
+}
+
 /// Copies src over dst, file by file, overwriting what exists and keeping
-/// everything else (the same merge update-apply does).
+/// everything else (the same merge update-apply does). The helper is the
+/// exception: placed only where none is, and a failure there never stops the
+/// rest, since the engine downloads it at its first start when it is missing.
 pub fn merge_tree(src: &Path, dst: &Path, counter: &mut Counter) -> io::Result<()> {
     merge_inner(src, dst, Path::new(""), counter)
 }
@@ -67,7 +77,16 @@ fn merge_inner(src: &Path, dst: &Path, rel: &Path, counter: &mut Counter) -> io:
         if kind.is_dir() {
             merge_inner(src, dst, &child, counter)?;
         } else if kind.is_file() {
-            copy_file(&entry.path(), &dst.join(&child))?;
+            let to = dst.join(&child);
+            if is_helper(&child) {
+                if !to.exists() {
+                    if let Err(e) = copy_file(&entry.path(), &to) {
+                        super::log(&format!("helper not placed ({e}): the engine downloads it at its first start"));
+                    }
+                }
+            } else {
+                copy_file(&entry.path(), &to)?;
+            }
             counter.tick();
         }
     }

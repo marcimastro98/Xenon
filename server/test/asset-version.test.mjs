@@ -109,7 +109,7 @@ test('every dashboard page goes out through sendPage, and the file handler obeys
     assert.match(body, /await sendPage\(/, route);
     assert.doesNotMatch(body, /res\.end\(/, `${route} answers past sendPage`);
   }
-  assert.match(SERVER, /await sendPage\(LayerPage\.compose\(lite, tiles, dashboard\)\)/);
+  assert.match(SERVER, /await sendPage\(LayerPage\.withGlass\(LayerPage\.compose\(lite, tiles, dashboard\), layerKey\)\)/);
   assert.match(SERVER, /await sendPage\(html\);\s*\n\s*\n\s*\} else if \(reqPath === '\/pair'/, 'the dashboard itself');
 
   const handler = SERVER.slice(SERVER.indexOf("} else if (ext === '.css' || ext === '.js') {"));

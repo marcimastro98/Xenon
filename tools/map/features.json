@@ -120,6 +120,7 @@
       "what": "The catalog: browse, buy, install, rate and update looks, widgets and packs.",
       "files": [
         "server/store-catalog/**",
+        "server/store-drops/**",
         "server/community-*.js",
         "server/icon-packs.js",
         "server/sound-packs.js",
@@ -144,7 +145,7 @@
       "id": "widget-sdk",
       "area": "makers",
       "name": "Widget SDK",
-      "what": "Runs other people's widgets in a sandbox, with only the permissions they were given.",
+      "what": "Runs other people's widgets in a sandbox with only their permissions, and tells their maker what breaks or does not fit.",
       "files": [
         "server/widget-sdk/**",
         "server/sdk-*.js",
@@ -265,6 +266,46 @@
       ]
     },
     {
+      "id": "pump-screens",
+      "area": "desktop",
+      "name": "Pump screens",
+      "what": "The LCD on an AIO pump: faces by moment and alert, Store faces, its ring; shown by iCUE, NZXT CAM or Xenon over USB.",
+      "files": [
+        "server/pump-screen/**",
+        "server/pump-face.html",
+        "server/pump-widget.html",
+        "server/js/pump/**",
+        "server/components/PumpFace/**",
+        "server/menu/menu-pump*.js",
+        "server/js/menu/xenon-menu-pump*.js",
+        "server/js/capabilities/catalog-pump.js",
+        "tools/pump-face-shots/**",
+        "tools/pump-screen-tour/**",
+        "tools/pump-direct/**",
+        "server/airflow/link-busy.js"
+      ]
+    },
+    {
+      "id": "airflow",
+      "area": "desktop",
+      "name": "Airflow (fan control)",
+      "what": "Xenon drives the PC's fans: fan check, brain, safety rules, the hands, a held LINK hub's lights, Xenon → Fans.",
+      "files": [
+        "server/airflow/**",
+        "server/fan-hands.ps1",
+        "server/fan-hands-lhm.ps1",
+        "server/js/airflow/**",
+        "server/menu/menu-airflow*.js",
+        "server/js/menu/xenon-menu-airflow*.js",
+        "server/components/XenonMenu/XenonMenuAirflow.css",
+        "server/js/capabilities/catalog-airflow.js",
+        "tools/airflow-sim/**",
+        "tools/airflow-spike/**",
+        "tools/airflow-live/**",
+        "tools/link-capture/**"
+      ]
+    },
+    {
       "id": "menu",
       "area": "desktop",
       "name": "Xenon menu",
@@ -280,9 +321,10 @@
       "id": "layers",
       "area": "desktop",
       "name": "Widgets on the desktop",
-      "what": "Widgets outside the dashboard: on the desktop or over a game, where and when they show.",
+      "what": "Widgets outside the dashboard: on the desktop or over a game, where and when they show, their glass.",
       "files": [
         "server/layers/**",
+        "server/desktop-glass/**",
         "server/layer-lite.html",
         "server/widget-options/**",
         "server/js/layer-edit/**",
@@ -319,7 +361,30 @@
         "server/components/AskSheet/**",
         "server/components/BitMessage/**",
         "server/components/SheetPage/**",
-        "server/public/images/loader/**"
+        "server/public/images/loader/**",
+        "tools/bit-lab/**"
+      ]
+    },
+    {
+      "id": "my-bit",
+      "area": "bit",
+      "name": "Your own Bit",
+      "what": "Each person's own Bit: birth, growth, room, items, cards, video, tile, widget kit, site, desktop, notch, pocket, signs.",
+      "files": [
+        "server/bit/**",
+        "docs/bit.html",
+        "docs/bit-page.js",
+        "docs/bit-shop.js",
+        "tools/bit-shop-site.mjs",
+        "server/js/bit-companion/**",
+        "server/components/BitCompanion/**",
+        "server/components/BitPocket/**",
+        "server/assets/bit/**",
+        "tools/bit-bar-shots/**",
+        "apps/native/src-tauri/src/layers/bit_desk.rs",
+        "apps/native/src-tauri/src/layers/bit_desk/**",
+        "apps/native/src-tauri/src/monitor/notch.rs",
+        "apps/native/src-tauri/src/pocket_window.rs"
       ]
     },
     {
@@ -405,9 +470,10 @@
       "id": "performance",
       "area": "widgets",
       "name": "Performance and FPS",
-      "what": "Game detection, the frame counter, Performance Mode and Core Shield.",
+      "what": "Game detection, the frame counter, Performance Mode, Core Shield, readings drawn by RivaTuner over exclusive games.",
       "files": [
         "server/performance/**",
+        "server/rtss/**",
         "server/game-guess/**",
         "server/perf-session/**",
         "server/performance.ps1",
@@ -494,9 +560,10 @@
       "id": "lighting",
       "area": "widgets",
       "name": "Lighting",
-      "what": "RGB devices, effects and the per-LED map.",
+      "what": "RGB devices, the one list of light effects (pump rings too) and the per-LED map.",
       "files": [
         "server/lights/**",
+        "server/js/light-fx/**",
         "server/lighting-native/**",
         "server/lighting-providers/**",
         "server/hid/**",
@@ -513,7 +580,7 @@
       "id": "smart-home",
       "area": "widgets",
       "name": "Smart home",
-      "what": "Home Assistant and UniFi: lights, switches, cameras.",
+      "what": "Home Assistant and UniFi: lights, cameras, the doorbell card, Bit's camera tool, the home log and its widget stream.",
       "files": [
         "server/smart-home/**",
         "server/actions/home-assistant*.js",
@@ -717,16 +784,22 @@
       "id": "first-run",
       "area": "engine",
       "name": "First run",
-      "what": "The loader, the welcome, the one question about the screen, the key that opens Xenon, and hints shown once.",
+      "what": "Loader, welcome, first questions, starter layouts, the dashboard in a browser, the open key, one-time hints, first week.",
       "files": [
         "server/first-run/**",
+        "server/usage-marks/**",
+        "server/starter-presets/**",
+        "server/js/usage-marks/**",
         "server/js/usage-ask/**",
+        "server/js/starter-presets/**",
         "server/components/UsageAsk/**",
         "server/components/BootSplash/**",
         "server/components/XenonLoader/**",
         "server/components/GreetingSplash/**",
         "server/assets/first-run/**",
         "server/js/first-run/**",
+        "tools/first-run-journey/**",
+        "tools/first-run-shots/**",
         "server/hints/**",
         "server/js/xenon-hints.js"
       ]
@@ -828,6 +901,29 @@
       "what": "The Tauri window: shows the dashboard, starts the engine, draws widgets over the desktop.",
       "files": [
         "apps/native/**"
+      ]
+    },
+    {
+      "id": "nix-package",
+      "area": "native",
+      "name": "Nix package",
+      "what": "The flake that installs the Linux app on Nix and NixOS from the release .deb, its NixOS test and its bump tool.",
+      "files": [
+        "flake.nix",
+        "flake.lock",
+        "nix/**",
+        "tools/nix/**"
+      ]
+    },
+    {
+      "id": "windows-signing",
+      "area": "native",
+      "name": "Windows code signing",
+      "what": "Signs the Windows binaries with the Certum cloud certificate, also from a GitHub-hosted runner.",
+      "files": [
+        "tools/sign-windows.ps1",
+        "tools/simplysign/**",
+        ".github/workflows/sign-check.yml"
       ]
     },
     {

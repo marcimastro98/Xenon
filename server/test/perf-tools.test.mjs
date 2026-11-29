@@ -227,3 +227,77 @@ test('index-walk reads the host lines and its arguments, and never starts a host
   assert.deepEqual(args, { exe: 'x.exe', runs: 3, roots: ['C:/', 'D:/'] });
   assert.equal(IndexWalk.parseArgs(['--runs', 'x', 'C:/']).runs, 1);
 });
+
+const BgLayers = await import('../../tools/perf/bg-layers.mjs');
+
+test('bg-layers reads its flags and refuses a bad one', () => {
+  assert.deepEqual(BgLayers.parseArgs(['--fps', '60', '--gpu']), { code: null, preset: null, fps: 60, seconds: 6, base: 'HEAD', gpu: true });
+  assert.equal(BgLayers.parseArgs(['--preset', 'look.json']).fps, null, 'the fps of the preset unless --fps says otherwise');
+  assert.throws(() => BgLayers.parseArgs(['--code', 'a.js', '--preset', 'b.json']));
+  assert.throws(() => BgLayers.parseArgs(['--seconds', '0']));
+  assert.throws(() => BgLayers.parseArgs(['--what']));
+});
+
+test('bg-layers reads an exported background with its images, and refuses anything else', () => {
+  const look = { kind: 'bg', data: { code: 'function draw(){}', assets: { plate: 'data:image/webp;base64,AA' }, fps: 15 } };
+  assert.deepEqual(BgLayers.readPreset(JSON.stringify(look)), { code: 'function draw(){}', assets: { plate: 'data:image/webp;base64,AA' }, fps: 15 });
+  assert.deepEqual(BgLayers.readPreset(JSON.stringify({ kind: 'bg', data: { code: 'x', assets: [] } })), { code: 'x', assets: {}, fps: null });
+  assert.throws(() => BgLayers.readPreset(JSON.stringify({ kind: 'theme', data: { code: 'x' } })), /animated background/);
+  assert.throws(() => BgLayers.readPreset('{'));
+});
+
+test('bg-layers measures only the background of a code with no front layer', () => {
+  assert.deepEqual(BgLayers.modesFor('function draw(c){}'), ['back']);
+  assert.deepEqual(BgLayers.modesFor('// drawFrontier\nfunction draw(c){}'), ['back']);
+  assert.deepEqual(BgLayers.modesFor('function draw(c){}\nfunction drawFront(c){}'), ['back', 'front', 'naive']);
+});
+
+test('bg-layers counts composited frames and renderer frames per second', () => {
+  const ev = (name, ph = 'X') => ({ name, ph });
+  const out = BgLayers.readTrace([ev('Display::DrawAndSwap'), ev('Display::DrawAndSwap', 'E'), ev('Display::DrawAndSwap'), ev('DrawFrame'), ev('Other')], 2);
+  assert.deepEqual(out, { composited: 1, rendererFrames: 0.5 });
+});
+
+test('bg-layers measures the shipped Rain template, which has both layers', () => {
+  const code = BgLayers.rainTemplate();
+  assert.match(code, /function draw\(/);
+  assert.match(code, /function drawFront\(/);
+});
+
+const WinPageCost = await import('../../tools/perf/win-page-cost.mjs');
+
+test('win-page-cost reads its pages, the size and the page of a layer window', () => {
+  const opts = WinPageCost.parseArgs(['3047', '--size', '2560x1440@1.5', '--settle', '20', '--runs', '3', 'dashboard=/', 'widgets@shell=/?layer=desktop:']);
+  assert.deepEqual({ port: opts.port, width: opts.width, height: opts.height, scale: opts.scale, settle: opts.settle, runs: opts.runs, show: opts.show },
+    { port: 3047, width: 2560, height: 1440, scale: 1.5, settle: 20, runs: 3, show: false });
+  assert.deepEqual(opts.pages, [{ name: 'dashboard', shell: false, path: '/' }, { name: 'widgets', shell: true, path: '/?layer=desktop:' }]);
+  assert.throws(() => WinPageCost.parseArgs(['3047']), /usage/);
+  assert.throws(() => WinPageCost.parseArgs(['3047', 'dashboard=http://example.com/']), /not name=\/path/);
+  assert.throws(() => WinPageCost.parseArgs(['3047', '--size', 'big', 'a=/']), /WIDTHxHEIGHT/);
+});
+
+test('win-page-cost lets a page read its own copy and nothing else', () => {
+  const at = (method, url) => WinPageCost.mayPass({ method, url }, 3047);
+  assert.equal(at('GET', 'http://127.0.0.1:3047/settings'), 'go');
+  assert.equal(at('GET', 'data:image/png;base64,AA'), 'go');
+  assert.equal(at('POST', 'http://127.0.0.1:3047/startup/auto-open'), 'empty');
+  assert.equal(at('PUT', 'http://127.0.0.1:3047/settings'), 'empty');
+  assert.equal(at('GET', 'http://127.0.0.1:3030/'), 'stop');
+  assert.equal(at('GET', 'http://localhost:3047/'), 'stop');
+  assert.equal(at('GET', 'https://example.com/'), 'stop');
+  assert.equal(at('GET', 'not a url'), 'stop');
+});
+
+test('win-page-cost adds memory by kind of process and counts only its own on the card', () => {
+  const MB = 1024 * 1024;
+  const processes = [{ id: 1, type: 'browser' }, { id: 2, type: 'GPU' }, { id: 3, type: 'renderer' }, { id: 4, type: 'renderer' }, { id: 5, type: 'utility' }];
+  const memory = [{ Id: 1, PrivateMemorySize64: 60 * MB }, { Id: 2, PrivateMemorySize64: 200 * MB }, { Id: 3, PrivateMemorySize64: 90 * MB }, { Id: 4, PrivateMemorySize64: 10 * MB }];
+  const card = [
+    { Name: 'pid_2_luid_0x00000000_0x0001_phys_0', DedicatedUsage: 100 * MB, SharedUsage: 2 * MB },
+    { Name: 'pid_2_luid_0x00000000_0x0002_phys_0', DedicatedUsage: 20 * MB, SharedUsage: 1 * MB },
+    { Name: 'pid_22_luid_0x00000000_0x0001_phys_0', DedicatedUsage: 900 * MB, SharedUsage: 9 * MB },
+  ];
+  const got = WinPageCost.tally(processes, memory, card);
+  assert.deepEqual(got, { roles: { browser: 60, graphics: 200, page: 100, other: 0 }, total: 360, cardOwn: 120, cardShared: 3 });
+  assert.match(WinPageCost.line('dashboard', got, 60), /^dashboard\s+total  360 MB \| page  100 \| graphics  200 \| browser   60 \| other    0 \| on the card  120 \+ shared    3 \| 60 frames\/s$/);
+});

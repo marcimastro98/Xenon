@@ -77,6 +77,10 @@ pub(super) fn open(app: &AppHandle, s: &Surface) -> Option<Live> {
         Some(caps) => builder.initialization_script(caps),
         None => builder,
     };
+    let builder = match app.get_webview_window("main").filter(|_| kind == Kind::Menu) {
+        Some(main) => builder.initialization_script(crate::monitor::bit_screens_js(&main)),
+        None => builder,
+    };
     // Same arguments as the main webview when they share a profile (see
     // `crate::browser_args`); without the GPU pin when they do not.
     #[cfg(windows)]
@@ -96,6 +100,7 @@ pub(super) fn open(app: &AppHandle, s: &Surface) -> Option<Live> {
             }
             if kind == Kind::Menu {
                 menu_window::watch_close(&win);
+                crate::title_bar::fold_menu(&win);
             }
             Some(Live {
                 label,
@@ -110,6 +115,16 @@ pub(super) fn open(app: &AppHandle, s: &Surface) -> Option<Live> {
             crate::crash_log::note("layer-window", &format!("failed to open: {e}"));
             None
         }
+    }
+}
+
+/// Takes a layer window down.
+pub(super) fn close(app: &AppHandle, label: &str) {
+    // macOS: an alerts window whose web view is parked closes whole (layers/macos/park.rs).
+    #[cfg(target_os = "macos")]
+    backend::alerts_closing(app, label);
+    if let Some(win) = app.get_webview_window(label) {
+        let _ = win.destroy();
     }
 }
 
@@ -131,6 +146,14 @@ fn navigate(app: &AppHandle, label: &str, alerts: bool, kind: Kind, nonce: &str,
     match url.scheme() {
         // Xenon's own pages, on its own port only.
         "http" | "https" if crate::nav_policy::is_own_page(url, port()) => true,
+        // A press on the empty top of the menu's Mac window (title_bar.rs).
+        #[cfg(target_os = "macos")]
+        "xenon-titlebar" if kind == Kind::Menu => {
+            if let Some(win) = app.get_webview_window(label) {
+                crate::title_bar::signal(&win, url.path());
+            }
+            false
+        }
         "http" | "https" => {
             use tauri_plugin_opener::OpenerExt;
             if kind == Kind::Menu {
@@ -167,6 +190,19 @@ fn navigate(app: &AppHandle, label: &str, alerts: bool, kind: Kind, nonce: &str,
         // The alerts window's cards: it never speaks for the edit mode.
         "xenon-app" if url.path() == "alert-rects" => {
             report_rects(app, label, url, None);
+            // macOS: with no card its web view leaves the window (layers/macos/park.rs).
+            #[cfg(target_os = "macos")]
+            if alerts {
+                let showing = !spec::parse_rects(&query(url, "d").unwrap_or_default()).is_empty();
+                backend::alerts_cards(app, label, showing);
+            }
+            false
+        }
+        // That page holds something to show and is out of sight: back in view where this shell
+        // parked it (macOS), nothing to do elsewhere.
+        "xenon-app" if alerts && url.path() == "alert-wake" => {
+            #[cfg(target_os = "macos")]
+            backend::alerts_wake(app, label);
             false
         }
         // Bit answering there in "widgets only" (server/js/ai/screen-bit.js):

@@ -84,14 +84,13 @@ function renderSearchDiskSettings() {
     else {
       fetch('/index/status').then((r) => r.json()).then((st) => {
         if (_settingsCat !== 'search' || !st) return;
-        // macOS revoked Full Disk Access — which it does by itself, on every
-        // Xenon update, because the grant is bound to the app's signature. The
+        // No Full Disk Access on this Mac: never given, or taken away. The
         // list above still shows the folder the user chose and it is still
         // correct, so every other message here ("add a folder", "rerun the
         // installer") would send them to fix something that is not broken.
         if (st.fdaBlocked) {
           idxStatus.textContent = t('settings_search_idx_fda',
-            'macOS ha revocato a Xenon l’Accesso completo al disco: succede a ogni aggiornamento. Finché manca, Xenon non indicizza la tua cartella utente: altrimenti macOS chiederebbe il permesso per Scrivania, Documenti, Download, Foto e Musica a ogni scansione. Riattivalo in Impostazioni di Sistema → Privacy e Sicurezza → Accesso completo al disco: togli Xenon dall’elenco e riaggiungila.');
+            'Xenon non ha l’Accesso completo al disco, quindi resta fuori dalla tua cartella utente: altrimenti macOS chiederebbe il permesso per Scrivania, Documenti, Download, Foto e Musica a ogni scansione. Attivalo in Impostazioni di Sistema → Privacy e Sicurezza → Accesso completo al disco. Se Xenon è già nell’elenco e attiva, toglila e riaggiungila.');
           idxStatus.hidden = false;
           return;
         }

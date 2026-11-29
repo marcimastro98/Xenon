@@ -7,6 +7,7 @@ import { readFileSync as readFileSyncRaw } from './browser-source.mjs';
 import vm from 'node:vm';
 import { appStringsSource } from './i18n-source.mjs';
 import { engineSource } from './engine-source.mjs';
+import { airflowView } from './airflow-view-fixture.mjs';
 
 const readFileSync = (p) => readFileSyncRaw(p, 'utf8').replace(/\r\n/g, '\n');
 const require = createRequire(import.meta.url);
@@ -18,6 +19,9 @@ const MenuCap = require('../capabilities/xenon-menu.js');
 const View = require('../js/menu/xenon-menu.js');
 const { validateAction } = require('../js/deck/deck-actions.js');
 const ra = require('../paired/remote-access.js');
+
+// Keys are named for the machine the server runs on (deck-shortcuts.js hostIsMac).
+const keyNames = (pc, mac) => (process.platform === 'darwin' ? mac : pc);
 const src = (p) => readFileSync(new URL('../' + p, import.meta.url));
 const SERVER = engineSource();
 
@@ -53,6 +57,7 @@ const full = (over = {}) => ({
   scene: { wallpaper: true, saverMinutes: 10 },
   last: { seconds: 12, createdAt: NOW - 5 * 60000 },
   now: NOW, usageMode: 'widgets', alertsOn: true,
+  airflow: airflowView(),
   ...over,
 });
 const LAPTOP = { battery: { percent: 18, plugged: false, charging: false, minutesLeft: 75 }, saver: false, mode: 'balanced', modes: ['saver', 'balanced', 'performance'], canSet: true };
@@ -74,16 +79,30 @@ function walk(node, visit) {
   if (node && typeof node === 'object') { visit(node); Object.values(node).forEach((v) => walk(v, visit)); }
 }
 
-test('four sections in the approved order, each with a title and a line under it', () => {
+test('five sections in the approved order, each with a title and a line under it', () => {
   const out = Menu.compose(full());
-  assert.deepEqual(out.sections.map((s) => s.id), ['screens', 'now', 'capture', 'keys']);
+  assert.deepEqual(out.sections.map((s) => s.id), ['screens', 'now', 'airflow', 'capture', 'keys']);
   assert.deepEqual(SECTIONS, out.sections.map((s) => s.id));
   for (const s of out.sections) {
     assert.equal(s.title.key, 'xmenu_sec_' + s.id);
     assert.equal(s.sub.key, 'xmenu_sec_' + s.id + '_sub');
     assert.ok(s.icon);
   }
-  assert.equal(out.menuKey, 'Alt + Shift + X');
+  assert.equal(out.menuKey, keyNames('Alt + Shift + X', 'Option + Shift + X'));
+});
+
+// Airflow is new and has run on few PCs: its page says Beta and what that means, in every language.
+test('Fans says it is in beta under its name, and no other section does', () => {
+  const out = Menu.compose(full());
+  for (const s of out.sections) assert.equal(s.beta?.key, s.id === 'airflow' ? 'xmenu_sec_airflow_beta' : undefined, s.id);
+  for (const lang of LANGS) assert.ok(dict[lang].xmenu_sec_airflow_beta, lang);
+  assert.ok(src('js/menu/xenon-menu.js').includes('!own && s.beta ? [window.XenonPages.betaLine(doc, tt, text(s.beta, tt))]'));
+});
+
+test('Fans shows only on a PC whose fans Xenon can reach', () => {
+  // menuState() gives null on a Mac, a laptop or with Airflow unavailable for good.
+  assert.deepEqual(Menu.compose(full({ airflow: null })).sections.map((s) => s.id), ['screens', 'now', 'capture', 'keys']);
+  assert.equal(Menu.compose(full()).sections.find((s) => s.id === 'airflow').icon, 'fan');
 });
 
 test('every change a row makes is a Deck action the registry accepts', () => {
@@ -187,7 +206,7 @@ test('"Now": capture tiles close the menu first; the HUD tile places or toggles 
   assert.deepEqual(row(out, 'now', 'sparks').act, { open: 'sparks' });
   assert.deepEqual(row(out, 'now', 'whatsnew').act, { open: 'whatsnew' }, "What's New can always be read again");
   assert.deepEqual(row(out, 'widgets', 'store').act, { open: 'store:__screen' }, 'the list of widgets leads to the ones not installed yet');
-  assert.equal(row(out, 'now', 'shot').combo, 'Ctrl + Alt + F7', 'a Deck key that only takes a screenshot is shown');
+  assert.equal(row(out, 'now', 'shot').combo, keyNames('Ctrl + Alt + F7', 'Control + Option + F7'), 'a Deck key that only takes a screenshot is shown');
   assert.equal(row(out, 'now', 'hud').act.run.type, 'layersToggle');
   assert.deepEqual(row(out, 'now', 'hud').label, { key: 'xmenu_key_overlay' }, 'it says what it does: show or hide');
   const none = Menu.compose(full({ layers: { widgets: [] } }));
@@ -345,6 +364,24 @@ test('the readings sit in a column or a row, and FPS says what it is', () => {
   assert.equal(layout.value, 'row');
   assert.deepEqual(layout.options.map((o) => o.act.run), [{ type: 'perfHud', layout: 'column' }, { type: 'perfHud', layout: 'row' }]);
   assert.equal(hudItems(out).find((i) => i.id === 'part-fps').sub.key, 'xmenu_sub_fps');
+});
+
+test('over exclusive full screen RivaTuner draws them: a switch on Windows, the download only when it is missing', () => {
+  const url = 'https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download';
+  assert.equal(hudTune(Menu.compose(full()), 'rtss'), undefined, 'not on a PC that cannot have it');
+  const off = Menu.compose(full({ rtss: { on: false, running: false, showing: false, url } }));
+  assert.equal(hudTune(off, 'rtss').sub.key, 'xmenu_rtss_sub');
+  assert.deepEqual(hudTune(off, 'rtss').acts.on.run, { type: 'perfHud', rtss: 'on' });
+  assert.equal(hudTune(off, 'rtss-get'), undefined, 'no download for a person who does not want it');
+  const closed = Menu.compose(full({ rtss: { on: true, running: false, showing: false, url } }));
+  assert.equal(hudTune(closed, 'rtss').on, true);
+  assert.equal(hudTune(closed, 'rtss').sub.key, 'xmenu_rtss_closed');
+  assert.deepEqual(hudTune(closed, 'rtss-get').act.run, { type: 'openUrl', url });
+  const ready = Menu.compose(full({ rtss: { on: true, running: true, showing: false, url } }));
+  assert.equal(hudTune(ready, 'rtss').sub.key, 'xmenu_rtss_ready');
+  assert.equal(hudTune(ready, 'rtss-get'), undefined);
+  const showing = Menu.compose(full({ rtss: { on: true, running: true, showing: true, url } }));
+  assert.equal(hudTune(showing, 'rtss').sub.key, 'xmenu_rtss_showing');
 });
 
 test('the person ticks the readings, group by group, each one its capability', () => {
@@ -599,6 +636,13 @@ test('"Mode": three modes; screen alerts only in widgets only; "open the dashboa
   assert.equal(row(Menu.compose(full({ usageMode: 'both' })), 'mode', 'alerts'), undefined);
   assert.equal(row(Menu.compose(full({ usageMode: '' })), 'mode', 'mode').value, 'dashboard', 'not asked yet reads as the dashboard');
   assert.equal(row(Menu.compose(full({ usageMode: 'both' })), 'mode', 'dashboard').screenOnly, true);
+});
+
+// Seen 29 Nov 2026 on a Mac: the alerts row promised calls, which only ring where the PC's notifications are read.
+test('"Mode": the alerts row names calls only where a call can ring', () => {
+  assert.equal(row(Menu.compose(full()), 'mode', 'alerts').sub.key, 'xmenu_sub_alerts');
+  const mac = Menu.compose(full({ probes: { ...full().probes, callCards: false } }));
+  assert.equal(row(mac, 'mode', 'alerts').sub.key, 'xmenu_sub_alerts_nocalls');
 });
 
 test('"widgets only": nothing in the menu leads to the dashboard', () => {

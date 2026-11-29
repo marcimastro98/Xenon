@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+// A new install's first run, for real: a side copy of this checkout's engine with empty data, a
+// stand-in hub, and a headless page that answers every step. It says what went wrong, or nothing.
+//
+//   node tools/first-run-journey/run.mjs <new folder> <port> [--preset gaming] [--mode dashboard]
+//        [--hub-down] [--bar full|minimal|off] [--desk yes|no] [--later work] [--screens edge|one] [--out <dir>]
+//
+// Never the installed app: the copy is built and started by tools/restructure/side-copy.mjs (its
+// cuts, its port check), its hub address is rewritten to this PC, and the page may only make the
+// first run's own writes (rules.mjs). A first run happens once per data folder: every run builds
+// the copy again. Pictures of each step land in --out (default <folder>/shots).
+// --bar and --desk are the answers on Bit's stage (birth.mjs): its bar, and whether it goes onto the other screens.
+// --screens: the stand-in shell's screens, a monitor with an Edge (default) or `one`, a laptop alone (journey.mjs).
+// --later <id> goes on past the first run: that starter layout from Settings, then "Put it back" (later.mjs).
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { build, mustBeSideCopy, run } from '../restructure/side-copy.mjs';
+import { makeCert, startHub } from './hub.mjs';
+import { SCREEN_SETS, journey } from './journey.mjs';
+import { laterProblems } from './later.mjs';
+import { HUB_FILE, pointAtHub, problems } from './rules.mjs';
+import { tileProblems } from './tiles.mjs';
+
+const COPY_MINUTES = 6;
+const MODES = ['dashboard', 'widgets', 'both', 'phone'];
+const VALUED = ['--preset', '--mode', '--out', '--later', '--bar', '--desk', '--screens'];
+const BARS = ['full', 'minimal', 'off'];
+const WITH_DASHBOARD = ['dashboard', 'both'];
+
+/** @param {string[]} argv @returns {{ folder: string, port: string, preset: string, mode: string, hubDown: boolean, later: string, bar: string, desk: string, screens: string, out: string }} */
+export function readArgs(argv) {
+  const flag = (name, fallback) => { const at = argv.indexOf(name); return at < 0 ? fallback : argv[at + 1]; };
+  const [folder, port] = argv.filter((a, i) => !a.startsWith('--') && !VALUED.includes(argv[i - 1]));
+  const asked = { folder, port, preset: flag('--preset', 'gaming'), mode: flag('--mode', 'dashboard'), hubDown: argv.includes('--hub-down'), later: flag('--later', ''), bar: flag('--bar', 'full'), desk: flag('--desk', 'yes'), screens: flag('--screens', 'edge') };
+  if (!folder || !port) throw new Error('usage: run.mjs <new folder> <port> [--preset id] [--mode dashboard|widgets|both|phone] [--hub-down] [--bar full|minimal|off] [--desk yes|no] [--later id] [--screens edge|one] [--out dir]');
+  for (const id of [asked.preset, asked.later || asked.preset]) if (!/^[a-z]{3,20}$/.test(String(id))) throw new Error(`"${id}" is not a preset id`);
+  if (!MODES.includes(asked.mode)) throw new Error(`"${asked.mode}" is not one of ${MODES.join(', ')}`);
+  if (!BARS.includes(asked.bar)) throw new Error(`--bar is one of ${BARS.join(', ')}`);
+  if (!['yes', 'no'].includes(asked.desk)) throw new Error('--desk is yes or no');
+  if (!SCREEN_SETS[asked.screens]) throw new Error(`--screens is one of ${Object.keys(SCREEN_SETS).join(', ')}`);
+  if (asked.later && !WITH_DASHBOARD.includes(asked.mode)) throw new Error('--later needs a dashboard: --mode dashboard or both');
+  return { ...asked, out: flag('--out', path.join(folder, 'shots')) };
+}
+
+async function main() {
+  const asked = readArgs(process.argv.slice(2));
+  console.log(await build(asked.folder, asked.port));
+  const folder = path.resolve(asked.folder);
+  const cert = makeCert(folder);
+  const hub = await startHub(cert);
+  if (asked.hubDown) await hub.stop();   // its port now answers nobody
+  const hubFile = path.join(folder, HUB_FILE);
+  writeFileSync(hubFile, pointAtHub(readFileSync(hubFile, 'utf8'), hub.port));
+  process.env.NODE_EXTRA_CA_CERTS = cert.cert;   // the copy's engine trusts the stand-in, nothing else changes
+  mkdirSync(asked.out, { recursive: true });
+  const copy = run(asked.folder, asked.port, COPY_MINUTES);
+  let seen;
+  try {
+    await mustBeSideCopy(Number(asked.port));
+    seen = await journey({ base: `http://127.0.0.1:${asked.port}`, preset: asked.preset, mode: asked.mode, outDir: asked.out, laterPreset: asked.later, hubDown: asked.hubDown, bar: asked.bar, desk: asked.desk, screens: asked.screens });
+  } finally {
+    writeFileSync(path.join(folder, 'stop'), '');
+    await copy;
+    if (!asked.hubDown) await hub.stop();
+  }
+  const wrong = [...(seen.failed ? ['the journey stopped: ' + seen.failed, ...(seen.stoppedOn || []).map((s) => '  on screen then: ' + s)] : []), ...problems({ ...seen, hubCalls: hub.calls }, asked), ...(asked.later ? laterProblems(seen.later, asked.later) : []),
+    ...(seen.tiles ? tileProblems(seen.tiles, seen.after?.page || [], seen.after?.grouped || []) : [])];
+  console.log(JSON.stringify({ rows: seen.rows, page: seen.after?.page, tiles: seen.tiles, handoff: seen.handoff, talk: seen.talk, later: seen.later?.shown, posts: seen.posts, refused: [...new Set(seen.refused)], hub: hub.calls }, null, 1));
+  for (const line of wrong) console.error('WRONG: ' + line);
+  console.log(wrong.length ? `${wrong.length} problems, pictures in ${asked.out}` : `the first run went as it should, pictures in ${asked.out}`);
+  return wrong.length ? 1 : 0;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().then((code) => { process.exitCode = code; }, (e) => { console.error(e.message); process.exitCode = 1; });
+}

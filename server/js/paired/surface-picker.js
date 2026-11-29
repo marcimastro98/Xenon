@@ -1,21 +1,20 @@
 'use strict';
 
 // ─────────────────────────────────────────────────────────────────────────
-// "Where do you want Xenon?" — asked once, on first run, before the tour.
-//
-// Until v4.11 nobody was ever asked. Without a Xeneon Edge attached the native
-// app simply opened a window on the primary monitor, and the only way to change
-// that was a tray submenu almost nobody finds. Someone who wanted the dashboard
-// on their phone still got the app full-screen on the PC at every login.
-//
-// Two answers, and a third that keeps today's behaviour:
-//   • a screen on this PC  → the shell places the window there and remembers it
-//   • my phone or tablet   → this PC shows nothing; we land on the pairing panel
-//   • decide later         → 'auto', and we never ask again
+// "How do you want to use Xenon?" where no widgets can be drawn: in a browser,
+// and in a shell too old to draw them. Asked once, on first run. The app asks it
+// in js/usage-ask/usage-ask.js, and both look the same: one is the first thing a
+// new install shows, wherever it opens. Without widgets the only choice is where
+// the dashboard goes, so there are two answers:
+//   • this PC             → the shell places the window on the screen tapped and
+//                           remembers it; a browser stays where it is ('auto')
+//   • my phone or tablet  → nothing on this PC changes yet; we land on the pairing panel,
+//                           whose last step asks whether to keep Xenon on this PC too
+// The first row is already chosen, so there is no "later".
 //
 // The monitor list only exists inside the native shell (see native-bridge.js);
-// in a plain browser the first card is simply "this screen", which is honest —
-// a browser cannot move its own window to another display.
+// in a plain browser the picture is simply this screen, which is honest: a
+// browser cannot move its own window to another display.
 //
 // State derived, no step cursor: the same shape as the Sunshine wizard in
 // remote-control.js. There is nothing to get stuck halfway through.
@@ -32,8 +31,10 @@
 
   let overlay = null;
   let selectedId = '';
-  let bit = null;     // kept across redraws: a new list of screens must not restart Bit
-  let face = null;
+  let bit = null;
+  let picture = null;
+  let picked = '';
+  let list = [];
 
   function surface() {
     return (typeof window.getSurfaceChoice === 'function')
@@ -48,13 +49,25 @@
   }
 
   // ── The dialog ───────────────────────────────────────────────────────
+  // In the look of the app's own question, from the same pieces (js/usage-ask/pieces.js and
+  // js/first-run/usage-ask-picture.js): the screens on the left with what each will show, the
+  // rows on the right. A browser cannot list the screens, so it draws the one it is on.
+  const PC = 'pc';
+  const PHONE = 'phone';
+  const MODES = Object.freeze([PC, PHONE]);
+  const STEP = Object.freeze({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 });
+
+  const P = () => window.UsageAsk.pieces;
+  const plan = () => window.UsageAskPlan;
+
   function close() {
     if (!overlay) return;
+    document.removeEventListener('keydown', onKey, true);
     overlay.remove();
     overlay = null;
-    face = null;
+    picture = null;
+    if (bit && window.BitApp) window.BitApp.sweep();
     bit = null;
-    if (window.BitApp) window.BitApp.sweep();
     document.body.classList.remove('first-run-asking');
     if (typeof window.ambientFreeze === 'function') window.ambientFreeze('surface-picker', false);
   }
@@ -112,103 +125,6 @@
     }, 260);
   }
 
-  function screenCard(state) {
-    const card = document.createElement('div');
-    card.className = 'sp-card';
-
-    const head = document.createElement('div');
-    head.className = 'sp-card-head';
-    head.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
-    const title = document.createElement('b');
-    title.textContent = tr('surface_pc_title', 'On this PC');
-    head.appendChild(title);
-    card.appendChild(head);
-
-    const body = document.createElement('p');
-    body.textContent = state.supported
-      ? tr('surface_pc_body', 'Pick the screen Xenon should open on. You can change it any time.')
-      : tr('surface_pc_body_browser', 'Xenon stays on this screen, in this window. To have it open full-screen on a display of its own, use the Xenon app.');
-    card.appendChild(body);
-
-    // Inside the shell but the monitor list has not been pushed yet — it arrives
-    // a moment after the page loads. Say so, rather than fall through to the
-    // browser text, which would tell someone running the app that their screens
-    // cannot be chosen. The listener at the bottom of this file repaints.
-    if (state.supported && !state.displays.length) {
-      const wait = document.createElement('span');
-      wait.className = 'sp-note';
-      wait.textContent = tr('surface_reading', 'Reading the screens on this PC…');
-      card.appendChild(wait);
-    }
-
-    if (state.supported && state.displays.length) {
-      const list = document.createElement('div');
-      list.className = 'sp-screens';
-      state.displays.forEach((d) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'sp-screen' + (d.id === selectedId ? ' is-on' : '');
-        // A display the OS gave no name to can never be persisted, so it is
-        // shown and refused rather than silently offered.
-        btn.disabled = !d.id;
-        const name = document.createElement('span');
-        name.className = 'sp-screen-name';
-        name.textContent = d.label;
-        btn.appendChild(name);
-        if (d.edge || d.primary) {
-          const tag = document.createElement('span');
-          tag.className = 'sp-screen-tag';
-          tag.textContent = d.edge ? 'Xeneon Edge' : tr('surface_primary', 'primary');
-          btn.appendChild(tag);
-        }
-        btn.addEventListener('click', () => {
-          selectedId = d.id || '';
-          render();
-        });
-        list.appendChild(btn);
-      });
-      card.appendChild(list);
-    }
-
-    const go = document.createElement('button');
-    go.type = 'button';
-    go.className = 'settings-btn primary sp-go';
-    go.textContent = tr('surface_pc_cta', 'Use this PC');
-    go.addEventListener('click', chooseScreen);
-    card.appendChild(go);
-    return card;
-  }
-
-  function phoneCard() {
-    const card = document.createElement('div');
-    card.className = 'sp-card';
-
-    const head = document.createElement('div');
-    head.className = 'sp-card-head';
-    head.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/></svg>';
-    const title = document.createElement('b');
-    title.textContent = tr('surface_phone_title', 'On my phone or tablet');
-    head.appendChild(title);
-    card.appendChild(head);
-
-    const body = document.createElement('p');
-    body.textContent = tr('surface_phone_body', 'The dashboard opens in your phone’s browser over your own Wi-Fi. Nothing to install on the phone.');
-    card.appendChild(body);
-
-    const note = document.createElement('span');
-    note.className = 'sp-note';
-    note.textContent = tr('surface_phone_note', 'A step-by-step guide opens on this PC. Nothing is switched on until you do it there, and Xenon keeps opening here unless you ask it not to.');
-    card.appendChild(note);
-
-    const go = document.createElement('button');
-    go.type = 'button';
-    go.className = 'settings-btn sp-go sp-go-quiet';
-    go.textContent = tr('surface_phone_cta', 'Set up my phone');
-    go.addEventListener('click', choosePhone);
-    card.appendChild(go);
-    return card;
-  }
-
   // The screen already in use — the Edge when there is one, because that is what
   // the shell would have chosen on its own.
   function preferredId(state) {
@@ -219,73 +135,121 @@
     return (pick && pick.id) || '';
   }
 
-  function mountBit() {
-    if (bit || !window.BitApp || typeof window.BitApp.mount !== 'function') return;
-    const hold = window.BitApp.TILE_HOLD.filter((name) => name !== 'overlay-frozen');
-    bit = window.BitApp.mount(face, { mood: 'idle', fidgets: true, calm: true, label: 'Bit', hold });
-    if (bit && window.BootSplash) window.BootSplash.whenGone(() => { if (bit) bit.play('hello'); });
+  // The screen this page is on, in the shell's words, where there is no list of screens.
+  function thisScreen() {
+    const s = window.screen || {};
+    return [{ id: '', label: '', width: s.width || 16, height: s.height || 9, x: 0, y: 0, primary: true }];
   }
 
-  function render() {
+  function read() {
     const state = displays();
-    // The list can arrive AFTER the dialog opened (the shell pushes it once the
-    // page has loaded), so the preselection is made here too — otherwise the
-    // monitors would appear with none of them chosen and "Use this PC" would
-    // quietly mean "automatic".
-    if (!selectedId) selectedId = preferredId(state);
-    // `isConnected`, not just non-null: anything that removes the node without
-    // going through close() would otherwise leave us re-rendering into a
-    // detached element — a dialog that exists and is on nobody's screen.
-    if (!overlay || !overlay.isConnected) {
-      overlay = document.createElement('div');
-      overlay.className = 'sp-overlay';
-      overlay.setAttribute('role', 'dialog');
-      overlay.setAttribute('aria-modal', 'true');
-      document.body.appendChild(overlay);
-      document.body.classList.add('first-run-asking');
-      if (window.XenonToast) window.XenonToast.dismissAll();
-      if (typeof window.ambientFreeze === 'function') window.ambientFreeze('surface-picker', true);
-    }
-    overlay.textContent = '';
+    list = state.supported && state.displays.length ? state.displays : thisScreen();
+    if (!list.some((d) => d.id && d.id === selectedId)) selectedId = preferredId({ ...state, displays: list });
+  }
 
-    const box = document.createElement('div');
-    box.className = 'sp-box';
+  function bodyOf(mode) {
+    if (mode === PHONE) return tr('usage_ask_phone_body', 'The dashboard on your phone or tablet, over your Wi-Fi. Then you choose whether to keep Xenon on this PC too.');
+    if (!displays().supported) return tr('surface_pc_row_browser', 'The dashboard here, in this browser window.');
+    if (!plan().several(list)) return tr('usage_ask_dash_one_body', 'The dashboard in a window, like an app.');
+    const screen = list.find((d) => d.id === selectedId);
+    return tr('usage_ask_dash_body', 'The whole dashboard on {dash}.').replace('{dash}', screen ? plan().nameOf(screen, list) : '');
+  }
 
-    if (!face) {
-      face = document.createElement('span');
-      face.className = 'sp-bit';
-    }
-    box.appendChild(face);
+  // Until the guide's last step this PC keeps its window ('both'), so the phone only joins the picture.
+  function paint() {
+    const several = plan().several(list);
+    const movable = several && picked === PC;
+    P().paintRows(overlay, picked, bodyOf);
+    const hint = overlay.querySelector('.ua-hint');
+    hint.textContent = tr('usage_ask_screen_hint', 'Tap a screen to put the dashboard there.');
+    hint.classList.toggle('is-on', movable);
+    const shows = list.map((d) => (!several ? 'window' : d.id === selectedId ? 'dash' : 'plain'));
+    picture.paint({ shows, chosen: selectedId, phoneOn: picked === PHONE, movable });
+  }
 
-    const h = document.createElement('h2');
-    h.textContent = tr('surface_title', 'Where do you want Xenon?');
-    box.appendChild(h);
+  function choose(mode) {
+    picked = mode;
+    paint();
+    overlay.querySelector('.ua-card.is-on')?.focus();
+  }
 
-    const sub = document.createElement('p');
-    sub.className = 'sp-sub';
-    sub.textContent = tr('surface_sub', 'Xenon lives on a screen you can leave on. Pick one now: Settings → Display changes it whenever you like.');
-    box.appendChild(sub);
+  const answer = () => (picked === PHONE ? choosePhone() : chooseScreen());
 
-    const cards = document.createElement('div');
-    cards.className = 'sp-cards';
-    cards.appendChild(screenCard(state));
-    cards.appendChild(phoneCard());
-    box.appendChild(cards);
+  function rows() {
+    const names = { [PC]: tr('surface_pc_title', 'On this PC'), [PHONE]: tr('surface_phone_title', 'On my phone or tablet') };
+    const cards = P().el('div', 'ua-cards');
+    cards.setAttribute('role', 'radiogroup');
+    cards.setAttribute('aria-labelledby', 'sp-title');
+    cards.append(...MODES.map((mode) => P().choiceRow(mode, names[mode], { advised: mode === PC, onPick: choose, onGo: answer })));
+    return cards;
+  }
 
-    const later = document.createElement('button');
-    later.type = 'button';
-    later.className = 'sp-later';
-    later.textContent = tr('surface_later', 'Decide later');
-    later.addEventListener('click', () => finish({ kind: 'auto' }));
-    box.appendChild(later);
+  function build() {
+    const { el, subLine, meetBit } = P();
+    overlay = el('div', 'sp-overlay ua-overlay');
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'sp-title');
+    picture = window.UsageAskPicture.create({
+      nameOf: plan().nameOf,
+      tapLabel: (name) => tr('usage_ask_screen_aria', 'Put the dashboard on {name}').replace('{name}', name),
+      onTap: (id) => { selectedId = id || selectedId; paint(); },
+    });
+    const left = el('div', 'ua-left');
+    left.append(picture.node, el('p', 'ua-hint'));
+    const face = el('span', 'sp-bit');
+    const title = el('h2', '', tr('usage_ask_title', 'How do you want to use Xenon?'));
+    title.id = 'sp-title';
+    const titles = el('div', 'ua-titles');
+    titles.append(title);
+    const head = el('div', 'ua-head');
+    head.append(face, titles);
+    const go = el('button', 'ua-go', tr('usage_ask_go', 'Continue'));
+    go.type = 'button';
+    go.addEventListener('click', answer);
+    const right = el('div', 'ua-right');
+    right.append(head, subLine(), rows(), go);
+    const box = el('div', 'ua-box');
+    box.append(left, right);
+    overlay.append(box);
+    document.body.appendChild(overlay);
+    bit = meetBit(face);
+  }
 
-    overlay.appendChild(box);
-    mountBit();
+  // The picture follows the list of screens: the shell sends a new one when a screen is plugged
+  // in or out, and its first a moment after the page loads.
+  function redraw() {
+    read();
+    picture.draw(list);
+    paint();
+  }
+
+  // Arrows move the choice like any radio group; Enter answers, unless it is on a screen, which
+  // has its own click. No Esc and no "later", as in the app: the first row is already chosen.
+  function onKey(e) {
+    if (!overlay) return;
+    overlay.classList.add('is-keyed');
+    const on = /** @type {Element | null} */ (e.target);
+    if (STEP[e.key]) choose(MODES[(MODES.indexOf(picked) + STEP[e.key] + MODES.length) % MODES.length]);
+    else if (e.key === 'Enter' && !e.repeat && !on?.closest?.('.ua-screen')) answer();
+    else return;
+    e.preventDefault();
   }
 
   function start() {
-    selectedId = preferredId(displays());
-    render();
+    if (overlay?.isConnected) return true;
+    if (!window.UsageAsk?.pieces || !window.UsageAskPicture) return false;
+    close();
+    picked = PC;
+    selectedId = '';
+    build();
+    redraw();
+    document.addEventListener('keydown', onKey, true);
+    document.body.classList.add('first-run-asking');
+    if (window.XenonToast) window.XenonToast.dismissAll();
+    if (typeof window.ambientFreeze === 'function') window.ambientFreeze('surface-picker', true);
+    overlay.querySelector('.ua-card.is-on')?.focus();
+    return true;
   }
 
   // Only where the question can be answered honestly:
@@ -306,12 +270,10 @@
   // `push_display_state` to land (the caps injected before the page loads carry
   // `displayPicker` but no monitor list), which on a first run is 600ms of a
   // finished-looking dashboard with no question on it. The list is not needed to
-  // draw the dialog: `screenCard` says it is reading the screens until the push
-  // arrives, and the display listener below repaints when it does.
+  // draw the dialog: until the push arrives the picture is the screen the page is
+  // on, and the display listener below redraws it when it does.
   function maybeStart() {
-    if (!shouldAsk()) return false;
-    start();
-    return true;
+    return shouldAsk() && start();
   }
 
   // ── Relay a choice made somewhere the shell cannot hear ──────────────
@@ -343,6 +305,8 @@
 
   let lastRelayed = '';
   function reconcileShell() {
+    // Answered on another surface (the app's own question, another tab): nothing is left to ask here.
+    if (overlay && surface().asked) close();
     const native = window.XenonNative;
     if (!native || !native.isNative || typeof native.displayState !== 'function') return;
     const state = native.displayState();
@@ -383,11 +347,11 @@
   // unplugged is worse than no picker at all.
   if (window.XenonNative && typeof window.XenonNative.setDisplayListener === 'function') {
     window.XenonNative.setDisplayListener(() => {
-      if (overlay) render();
+      if (overlay) redraw();
       if (window.UsageAsk) window.UsageAsk.onDisplays();
       if (typeof window.renderSurfaceSection === 'function') window.renderSurfaceSection();
     });
   }
 
-  window.SurfacePicker = { start, maybeStart, shouldAsk, setUpPhone: choosePhone, reconcileShell, isOpen: () => !!overlay };
+  window.SurfacePicker = { start, close, maybeStart, shouldAsk, setUpPhone: choosePhone, reconcileShell, isOpen: () => !!overlay };
 })();

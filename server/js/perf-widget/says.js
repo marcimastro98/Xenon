@@ -1,6 +1,6 @@
 // What the FPS tile says and draws its numbers from: a stat box, the hints of the less known
-// numbers, the path of the frame graph, durations, the sentence about the last game, and the three
-// alerts it raises.
+// numbers, the path of the frame graph, durations, the sentence about the last game, the PC
+// shown before a game, and the three alerts it raises.
 'use strict';
 
 (() => {
@@ -68,6 +68,67 @@
     return num(v) + '°' + (typeof hwTempUnitSuffix === 'function' ? hwTempUnitSuffix() : 'C');
   }
 
+  // Before a game the tile shows the PC the game will run on, the way gaming control apps open:
+  // processor and graphics card side by side, each named, its load large over a bar, then what
+  // else this machine reads of it. A reading it has not got is left out, not shown as a dash.
+  const RIG = {
+    cpu: { load: 'cpu', name: 'cpuName', rows: ['cpuTemp', 'cpuClock', 'cpuPower', 'ram'] },
+    gpu: { load: 'gpu', name: 'gpuName', rows: ['gpuTemp', 'gpuClock', 'gpuPower', 'vram'] },
+  };
+  const ROW_WORDS = {
+    Temp: ['perf_rig_temp', 'Temperature'], Clock: ['perf_rig_clock', 'Clock'],
+    Power: ['perf_rig_power', 'Power'], ram: ['perf_ram', 'RAM'], vram: ['perf_vram', 'VRAM'],
+  };
+  const rowWords = (k) => ROW_WORDS[k] || ROW_WORDS[k.replace(/^(cpu|gpu)/, '')];
+  const ghz = (mhz) => (Number(mhz) > 0 ? (Number(mhz) / 1000).toFixed(2) + ' GHz' : '--');
+
+  function rig() {
+    const box = el('div', 'perfw-rig');
+    const cols = {};
+    for (const [part, spec] of Object.entries(RIG)) {
+      const col = el('div', 'perfw-rig-col perfw-rig-' + part);
+      const name = el('span', 'perfw-rig-name');
+      const load = el('b', 'perfw-rig-load', '--');
+      const bar = el('span', 'perfw-rig-bar');
+      const fill = bar.appendChild(el('i'));
+      const list = el('div', 'perfw-rig-rows');
+      const rows = {};
+      for (const k of spec.rows) {
+        const [key, fb] = rowWords(k);
+        const value = el('b', null, '--');
+        const row = list.appendChild(el('div', 'perfw-rig-row'));
+        row.append(el('span', null, t(key, fb)), value);
+        rows[k] = { row, value };
+      }
+      col.append(name, load, bar, list);
+      box.appendChild(col);
+      cols[part] = { col, name, load, fill, rows };
+    }
+    return { box, cols };
+  }
+
+  // `read(part)` words one reading of the 'system' tick ('--' when the PC has none).
+  // Returns each bar with its width in %, for the widget to set (a style is its script's to write).
+  function paintRig(r, sys, read) {
+    const s = sys || {};
+    const bars = [];
+    for (const [part, spec] of Object.entries(RIG)) {
+      const c = r.cols[part];
+      const load = s[spec.load] == null ? NaN : Number(s[spec.load]);
+      const named = typeof shortHwName === 'function' ? shortHwName(s[spec.name]) : '';
+      c.col.hidden = !Number.isFinite(load) && !named;
+      c.name.textContent = named || t('perf_' + part, part.toUpperCase());
+      c.load.textContent = Number.isFinite(load) ? Math.round(load) + '%' : '--';
+      bars.push([c.fill, Number.isFinite(load) ? Math.max(0, Math.min(100, load)) : 0]);
+      for (const k of spec.rows) {
+        const text = k.endsWith('Clock') ? ghz(s[k + 'MHz']) : read(k);
+        c.rows[k].row.hidden = text === '--';
+        c.rows[k].value.textContent = text;
+      }
+    }
+    return bars;
+  }
+
   // "Why does it stutter?" answered (SSE 'stutter_why'): same rule as above.
   function onStutterWhy(d) {
     if (!window.XenonToast || !window.AlertToasts) return;
@@ -94,6 +155,6 @@
 
   window.PerfWidgetSays = {
     el, t, GRAPH_W, GRAPH_H, HINT_LOW1, HINT_LOW01, HINT_FRAME, stat, num, graphPath, duration,
-    lastText, benchText, tempText, onStutterWhy, onExclusiveHint, onFpsAccess,
+    lastText, benchText, tempText, rig, paintRig, onStutterWhy, onExclusiveHint, onFpsAccess,
   };
 })();

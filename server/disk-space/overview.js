@@ -3,10 +3,10 @@
 // and duplicates, reused while it is fresh, with today's point in the drive's history.
 
 const path = require('node:path');
-const fs = require('node:fs');
 const DiskCategories = require('../disk/disk-categories.js');
 const DiskHistory = require('../disk/disk-history.js');
 const DiskKinds = require('../disk/disk-kinds.js');
+const { volumeOf } = require('./volume.js');
 const {
   CLIENT_DIRS_MAX, CLIENT_FILES_MAX, CATEGORY_ITEMS_MAX, DUPE_GROUPS_MAX,
 } = require('./limits.js');
@@ -115,15 +115,7 @@ function makeOverview({
     // verified in the background (see scheduleDupes) and pushed when done.
     const quick = await dupeVerifier.cachedOnly(dupeGroups || []);
 
-    let volume = null;
-    try {
-      const v = await fs.promises.statfs(root);
-      const capacity = Number(v.bsize) * Number(v.blocks);
-      const free = Number(v.bsize) * Number(v.bavail);
-      if (Number.isFinite(capacity) && capacity > 0 && Number.isFinite(free)) {
-        volume = { capacity, free: Math.max(0, free), used: Math.max(0, capacity - free) };
-      }
-    } catch { /* a configured folder can disappear between requests */ }
+    const volume = await volumeOf(root);
 
     const tree = (bigDirs || []).sort((a, b) => b.s - a.s).slice(0, CLIENT_DIRS_MAX);
     // Today's point in the drive's history, and what that history says. Only

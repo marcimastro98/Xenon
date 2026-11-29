@@ -173,6 +173,8 @@
   border-color: transparent;
   box-shadow: 0 2px 22px rgba(var(--accent-rgb), 0.7);
 }
+/* Bit alone, no word beside him: a square key like the others when they fold to icons. */
+.topbtn.topbtn-xenon { padding: 0; width: 36px; justify-content: center; }
 .topbtn.topbtn-xenon svg { fill: currentColor; stroke: none; filter: none; }
 /* Bit is the icon itself, in the button's ink with its face cut out, a
    touch larger than the line icons because a pixel glyph reads smaller. */
