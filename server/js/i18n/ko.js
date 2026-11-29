@@ -8504,6 +8504,7 @@ module.exports = {
   mybit_bar_hidden: '지금 상단 바가 숨겨져 있어요. 하나를 고르면 다시 나타나요.',
   mybit_desk_others: '다른 화면에서',
   mybit_talk_how_one: '좋아! 마지막으로, 어떻게 움직일까?',
+  mybit_talk_drag: '바탕 화면에서는 나를 원하는 곳으로 끌어다 놓을 수 있어. 다른 화면으로도. 내 위에서 마우스 휠을 돌리면 작아지거나 커져.',
   mybit_birth_retry: '컴퓨터를 눌러 다시 해 보세요.',
   sharecard_setup_btn: '내 셋업 공유',
   trial_sheet_terms: '무료, 카드 필요 없음: 후원자 드롭과 Lyrics. 스파크는 포함되지 않아요. 7일이 끝나면 체험한 항목은 이 PC에서 제거돼요. 후원자가 되면 그대로 남아요.',

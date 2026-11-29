@@ -371,6 +371,7 @@ test('in the app it asks about the other screens too: which ones and how it move
   buttonOf(r, 'mybit_talk_desk_yes').click();
   await r.settle();
   assert.equal(said(r), 'mybit_talk_how');
+  assert.equal(r.stage().querySelector('.bbirth-tip').textContent, 'mybit_talk_drag', 'it says it can be dragged and sized');
   const titles = r.stage().querySelectorAll('.bbirth-talk .bitc-choice-title').map((n) => n.textContent);
   assert.deepEqual(titles, ['mybit_desk_screens', 'mybit_roam'], 'which screens and how it moves, nothing more');
   const screens = () => r.stage().querySelectorAll('.bbirth-talk .bitc-choice')[0].querySelectorAll('button');

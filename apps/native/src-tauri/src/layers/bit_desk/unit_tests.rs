@@ -1,4 +1,5 @@
 use super::*;
+use super::ground::clear;
 
 fn msg(extra: &str) -> String {
     format!(r#"{{"on":true,"pal":["ff0000","00ff00"],"loop":[{{"ms":200,"rows":["A.","BA"]}}]{extra}}}"#)
@@ -226,4 +227,18 @@ fn every_size_the_page_sends_is_kept_and_none_past_the_range() {
         assert_eq!(parse(&msg(&format!(r#","cell":{c}"#))).expect("valid").cell, c);
     }
     assert_eq!(parse(&msg(r#","cell":40"#)).expect("valid").cell, CELL.1);
+}
+
+#[test]
+fn it_keeps_to_the_empty_part_of_the_bar() {
+    let lane = Lane { l: 0, r: 2560, floor: 1416 };
+    // Centred icons 1013-1414 and the tray from 2334: the stretch between them, never the icons.
+    let (a, b) = clear(&lane, 36, &[(1013, 1414), (2334, 2560)], 12).expect("a stretch");
+    let (from, to) = (place(&lane, a, 36, 36).0, place(&lane, b, 36, 36).0 + 36);
+    assert!((1426..=1428).contains(&from) && (2321..=2323).contains(&to), "{from}..{to}");
+    assert_eq!(clear(&lane, 36, &[], 12), None, "nothing known about the bar: the whole lane");
+    assert_eq!(clear(&lane, 36, &[(0, 2500)], 12), None, "no room for it: the whole lane");
+    // Left-aligned icons: the empty part right of them, up to the tray.
+    let (a, _) = clear(&lane, 36, &[(48, 700), (2334, 2560)], 12).unwrap();
+    assert_eq!(place(&lane, a, 36, 36).0, 712);
 }

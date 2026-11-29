@@ -196,6 +196,7 @@
       && (window.BitMoments?.rest?.() || 'idle') === 'idle', // not at its desk, coding or gaming
     roam: () => prefs().roam,
     from: () => spot().x,
+    bounds: () => spots().bounds(spot().x),
     canJump: () => !!engine().bitCellsWarp,
     seq: () => ++seq,
     changed: schedule,
@@ -263,6 +264,7 @@
     tapped,
     dropped: drop,
     resize,
+    ground: (a, b) => { if (spots().ground(Number(a), Number(b))) schedule(); },
     arrived: () => stroller.arrived(),
     hop,
     screens: () => screens()?.list() || [],

@@ -268,3 +268,11 @@ test('a tall music tile lets the cover grow to 760px', () => {
   assert.ok(tall.includes('--mp-art: clamp(120px, min(100cqw - 36px, 100cqh - 380px), 760px);'));
   assert.ok(tall.includes('--mp-art: clamp(120px, min(100cqw - 36px, 100cqh - 430px), 760px);'));
 });
+
+test('a narrow tall Liquid player spreads its words and keys to the bottom: no blank band under them', () => {
+  const css = read('../components/MediaPanel/LiquidPlayerSpotify.css');
+  const tall = css.slice(css.indexOf('(orientation: portrait) and (min-height: 520px)'), css.indexOf('Tall but short of that'));
+  assert.match(tall, /grid-template-rows: auto minmax\(0, 1fr\)/, 'the words and keys take the rows left under the cover');
+  assert.match(tall, /align-content: space-between/, 'spread down to the bottom');
+  assert.match(tall, /--mp-spare: max\(0px, 100cqh - var\(--mp-art\) - 420px\)/, 'the keys grow only with real spare height');
+});

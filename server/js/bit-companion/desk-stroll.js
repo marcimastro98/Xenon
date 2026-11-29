@@ -16,7 +16,7 @@
 
   /**
    * The strolls of the desktop Bit. desk.js hands it: free() (may one start now), roam(), from() (its
-   * place along the bar), canJump(), seq() (the next number for a walk), changed() (draw it again) and
+   * place along the bar), bounds() (how far along it a stroll may go, [lo, hi]), canJump(), seq() (the next number for a walk), changed() (draw it again) and
    * teleport(moved) (it goes the person's way, moved() puts it somewhere else or returns false to stay
    * gone no longer, then it comes back together).
    */
@@ -46,8 +46,9 @@
       if (walk || sitting || roam === 'stay' || !desk.free()) return arm();
       const jumps = roam === 'mix' && ++count % 2 === 0 && desk.canJump();
       const from = desk.from();
-      const d = between(jumps ? JUMP : REACH);
-      const to = from + d <= 1 && (from - d < 0 || Math.random() < 0.5) ? from + d : from - d;
+      const [lo, hi] = desk.bounds?.() || [0, 1]; // the empty part of the bar, never over its icons
+      const d = between(jumps ? JUMP : REACH) * (hi - lo);
+      const to = Math.min(hi, Math.max(lo, from + d <= hi && (from - d < lo || Math.random() < 0.5) ? from + d : from - d));
       if (jumps) jump(clamp01(to)); else setWalk(to, true);
     }
 

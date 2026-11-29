@@ -8520,6 +8520,7 @@ module.exports = {
   mybit_bar_hidden: 'The top bar is hidden right now. Pick one to bring it back.',
   mybit_desk_others: 'On the other screens',
   mybit_talk_how_one: 'Yes! Last thing: how do I get around?',
+  mybit_talk_drag: 'On the desktop you can drag me anywhere, even onto another screen. Turn the mouse wheel over me to make me smaller or bigger.',
   mybit_birth_retry: 'Press the computer to try again.',
   sharecard_setup_btn: 'Share my setup',
   trial_sheet_terms: 'Free, no card: the supporter drops and Lyrics. Sparks are not included. When the 7 days end, what you tried comes off this PC unless you become a supporter.',

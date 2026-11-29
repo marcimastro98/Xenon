@@ -648,3 +648,23 @@ test('with Claude Code or Codex at work it sits at its laptop on the desktop and
   r.advance(100);
   assert.equal(r.last().loop.length, bit.clip('idle').frames.length, 'back to its usual rest');
 });
+
+test('the shell says where the bar is empty: it stands beside the tray and strolls only there, never over the icons', () => {
+  const r = rig({ warp: true, pace: 'slow', bit: born({ warp: 'beam' }) });
+  r.desk.ground(0.56, 0.9);
+  r.advance(100);
+  assert.equal(r.last().home, 0.9, 'as far to the side as it can, until dragged');
+  for (let n = 0; n < 6; n += 1) {
+    for (let s = 0; s < 301 && !r.last()?.walk && r.last().home === 0.9; s += 1) r.advance(1000);
+    const m = r.last();
+    const at = m.walk ? m.walk.to : m.home;
+    assert.ok(at >= 0.56 && at <= 0.9, `stroll ${n} stays in the empty part: ${at}`);
+    if (m.walk) r.desk.arrived();
+    r.advance(20000);
+    if (r.last().walk) r.desk.arrived();
+    r.advance(1000);
+  }
+  r.desk.ground();
+  r.advance(100);
+  assert.equal(r.last().home, 0.7, 'no word on the bar: the old place');
+});

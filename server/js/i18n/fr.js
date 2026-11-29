@@ -8349,6 +8349,7 @@ module.exports = {
   mybit_bar_hidden: 'La barre supérieure est masquée pour l’instant. Choisissez-en une pour la remettre.',
   mybit_desk_others: 'Sur les autres écrans',
   mybit_talk_how_one: 'Super ! Dernière chose : comment je me déplace ?',
+  mybit_talk_drag: 'Sur le bureau, vous pouvez me faire glisser où vous voulez, même sur un autre écran. Tournez la molette de la souris sur moi pour me rendre plus petit ou plus grand.',
   mybit_birth_retry: 'Appuyez sur l’ordinateur pour réessayer.',
   sharecard_setup_btn: 'Partager mon setup',
   trial_sheet_terms: 'Gratuit, sans carte : les drops Supporters et Lyrics. Les Étincelles ne sont pas incluses. À la fin des 7 jours, ce que vous avez essayé est retiré de ce PC, sauf si vous devenez supporter.',

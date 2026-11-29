@@ -8401,6 +8401,7 @@ module.exports = {
   mybit_bar_hidden: 'La barra superior está oculta ahora. Elige una para que vuelva.',
   mybit_desk_others: 'En las otras pantallas',
   mybit_talk_how_one: '¡Bien! Última cosa: ¿cómo me muevo?',
+  mybit_talk_drag: 'En el escritorio puedes arrastrarme adonde quieras, también a otra pantalla. Gira la rueda del ratón sobre mí para hacerme más pequeño o más grande.',
   mybit_birth_retry: 'Pulsa el ordenador para volver a intentarlo.',
   sharecard_setup_btn: 'Compartir mi setup',
   trial_sheet_terms: 'Gratis y sin tarjeta: los drops de mecenas y Lyrics. Las Chispas no están incluidas. Al acabar los 7 días, lo que probaste se quita de este PC, salvo que te hagas mecenas.',

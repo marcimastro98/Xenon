@@ -155,6 +155,20 @@
   :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-art { width: var(--mp-art); max-width: none; }
   :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-content { width: min(100%, max(var(--mp-art), 300px)); text-align: start; }
   :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-app-row { justify-content: flex-start; }
+  /* A narrow tall tile: the cover stops at the tile's width and the height it leaves goes to
+     the words and the keys, spread down to the bottom as on a phone's player, never a blank
+     band under them. The keys grow a little with what is left over. */
+  :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-pane-play:not([hidden]) {
+    --mp-spare: max(0px, 100cqh - var(--mp-art) - 420px);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+  }
+  :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-content {
+    --mp-key: calc(clamp(40px, 12cqw, 56px) + min(var(--mp-spare) * 0.2, 16px));
+    --mp-play: calc(clamp(52px, 15cqw, 68px) + min(var(--mp-spare) * 0.3, 24px));
+    align-self: stretch;
+    align-content: space-between;
+  }
 }
 
 /* Tall but short of that: a cover on top would leave it a stamp, so it stays

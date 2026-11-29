@@ -8398,6 +8398,7 @@ module.exports = {
   mybit_bar_hidden: 'A barra superior está escondida agora. Escolhe uma para a voltar a mostrar.',
   mybit_desk_others: 'Nos outros ecrãs',
   mybit_talk_how_one: 'Boa! Última coisa: como me mexo?',
+  mybit_talk_drag: 'No ambiente de trabalho podes arrastar-me para onde quiseres, também para outro ecrã. Roda a roda do rato por cima de mim para me tornar mais pequeno ou maior.',
   mybit_birth_retry: 'Carrega no computador para tentares outra vez.',
   sharecard_setup_btn: 'Partilhar o meu setup',
   trial_sheet_terms: 'Grátis e sem cartão: os drops de apoiantes e o Lyrics. As Faíscas não estão incluídas. No fim dos 7 dias, o que experimentaste é removido deste PC, a não ser que te tornes apoiante.',

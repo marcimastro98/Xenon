@@ -8508,6 +8508,7 @@ module.exports = {
   mybit_bar_hidden: 'De bovenbalk is nu verborgen. Kies er een om hem terug te zetten.',
   mybit_desk_others: 'Op de andere schermen',
   mybit_talk_how_one: 'Joepie! Laatste vraag: hoe beweeg ik?',
+  mybit_talk_drag: 'Op het bureaublad kun je me overal heen slepen, ook naar een ander scherm. Draai het muiswiel boven me om me kleiner of groter te maken.',
   mybit_birth_retry: 'Druk op de computer om het opnieuw te proberen.',
   sharecard_setup_btn: 'Mijn setup delen',
   trial_sheet_terms: 'Gratis, zonder kaart: de supporter-drops en Lyrics. Vonken zitten er niet bij. Na de 7 dagen wordt wat je hebt geprobeerd van deze pc verwijderd, tenzij je supporter wordt.',

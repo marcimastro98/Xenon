@@ -7,7 +7,7 @@ use super::super::ffi::*;
 use super::win32::{render, tick, WIN};
 use super::{tell, wheel_call, Area};
 
-fn wide(s: &str) -> Vec<u16> {
+pub(super) fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(Some(0)).collect()
 }
 

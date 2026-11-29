@@ -8519,6 +8519,7 @@ module.exports = {
   mybit_bar_hidden: 'La barra in alto ora è nascosta. Scegline una per rimetterla.',
   mybit_desk_others: 'Sugli altri schermi',
   mybit_talk_how_one: 'Evvai! Ultima cosa: come mi muovo?',
+  mybit_talk_drag: 'Sul desktop puoi trascinarmi dove vuoi, anche su un altro schermo. Con la rotella del mouse sopra di me divento più piccolo o più grande.',
   mybit_birth_retry: 'Premi il computer per riprovare.',
   sharecard_setup_btn: 'Condividi il mio setup',
   trial_sheet_terms: 'Gratis, senza carta: i drop dei sostenitori e Lyrics. Le Scintille non sono incluse. Finiti i 7 giorni, quello che hai provato viene tolto da questo PC, a meno che tu non diventi sostenitore.',

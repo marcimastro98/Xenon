@@ -67,3 +67,27 @@ pub fn step(lane: &Lane, w: i32, from: f64, to: f64, pxs: f64, dt_ms: u64) -> f6
     let d = pxs * dt_ms as f64 / 1000.0 / room;
     if (to - from).abs() <= d { to } else if to > from { from + d } else { from - d }
 }
+
+/// The stretch of the lane clear of the bar's own things (`busy`: its icons, its tray, its clock, in
+/// physical px along it, kept `gap` px away), as places along the lane (0-1): the one furthest right that
+/// fits Bit three times, which on a bar with centred icons is the empty part between them and the tray.
+/// None when nothing is known about the bar or no stretch is wide enough: then the whole lane.
+pub fn clear(lane: &Lane, w: i32, busy: &[(i32, i32)], gap: i32) -> Option<(f64, f64)> {
+    if busy.is_empty() {
+        return None;
+    }
+    let mut spans: Vec<(i32, i32)> = busy.iter().map(|&(l, r)| (l - gap, r + gap)).collect();
+    spans.sort_unstable();
+    let (mut free, mut at) = (Vec::new(), lane.l);
+    for (l, r) in spans {
+        if l.min(lane.r) > at {
+            free.push((at, l.min(lane.r)));
+        }
+        at = at.max(r);
+    }
+    if lane.r > at {
+        free.push((at, lane.r));
+    }
+    let (l, r) = free.into_iter().rev().find(|&(l, r)| r - l >= 3 * w)?;
+    Some((along(lane, l, w), along(lane, r - w, w)))
+}

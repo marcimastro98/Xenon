@@ -6,7 +6,8 @@
 // and the top-left corner of the screen it landed on. desk.js asks; this file saves. Its size too (prefs
 // deskSize), chosen in its room or with the mouse wheel over it.
 (() => {
-  const HOME = 0.7; // along the bar until dragged: right of the centred icons, left of the tray
+  const HOME = 0.7; // along the bar until dragged, where the shell cannot say where the icons are
+  const EDGE = 0.001; // a place this close to the clear stretch's ends is in it
   // Logical px a cell (server/bit/prefs.js DESK_SIZES): medium about 36 px of Bit at 100%, small 24, large 48.
   const CELLS = Object.freeze({ small: 2, medium: 3, large: 4 });
   const SIZES = Object.keys(CELLS);
@@ -16,6 +17,7 @@
   let visit = null; // { screen, x, y }: dropped on a screen it is visiting
   let sizing = null; // a size chosen with the wheel, not saved yet
   let wheeled = -Infinity; // when the wheel last changed it
+  let clear = null; // { a, b }: the stretch of its bar clear of the icons and the tray (the shell's ground())
 
   const S = () => window.BitDeskScreens;
   const prefs = () => window.BitApp?.state()?.prefs || {};
@@ -32,10 +34,10 @@
   function place(here, cols, cell) {
     if (same(here, own())) {
       if (pending) return { x: pending.x, y: pending.y };
-      return { x: num(prefs().deskX) ?? HOME, y: num(prefs().deskY) };
+      return { x: num(prefs().deskX) ?? clear?.b ?? HOME, y: num(prefs().deskY) };
     }
     if (visit && same(visit.screen, here)) return { x: visit.x, y: visit.y };
-    return { x: S()?.home(here, cols, cell) ?? HOME, y: null };
+    return { x: clear?.b ?? S()?.home(here, cols, cell) ?? HOME, y: null };
   }
 
   async function post(body) {
@@ -93,6 +95,16 @@
     /** Logical px a cell, as the person sized it. */
     cell: () => CELLS[size()],
     resize,
+    /** The shell's word (bit_desk/win32.rs): the clear stretch of the bar it stands on, or none known. Until
+     *  dragged it stands at the stretch's right end, beside the tray: as far to the side as it can. */
+    ground(a, b) {
+      const ok = Number.isFinite(a) && Number.isFinite(b) && a >= 0 && b <= 1 && a <= b;
+      const was = JSON.stringify(clear);
+      clear = ok ? { a, b } : null;
+      return JSON.stringify(clear) !== was;
+    },
+    /** How far a stroll from `x` may go: inside the clear stretch when it stands in it, else the whole bar. */
+    bounds: (x) => (clear && x >= clear.a - EDGE && x <= clear.b + EDGE ? [clear.a, clear.b] : [0, 1]),
     /** Gone on to another screen: a visit's place is not kept. */
     leave: () => { visit = null; },
   });

@@ -21,7 +21,7 @@ use std::cell::RefCell;
 
 use super::super::ffi::*;
 use super::state::{now, Desk};
-use super::window_win32::create;
+use super::window_win32::{create, wide};
 use super::{tell, Area, Plan};
 
 const TIMER_ID: usize = 1;
@@ -31,6 +31,8 @@ pub(super) struct Win {
     pub(super) hwnd: isize,
     hook: isize,
     pub(super) desk: Desk,
+    /// The clear stretch of its bar the page was last told (None: not told yet).
+    told: Option<Option<(f64, f64)>>,
 }
 
 thread_local! {
@@ -96,7 +98,41 @@ fn arm(w: &Win, t: u64) {
     unsafe { SetTimer(w.hwnd, TIMER_ID, w.desk.wait_ms(t) as u32, 0) };
 }
 
+const CLOCK_PX: f64 = 110.0; // another screen's bar draws its clock at its right end, in no window of its own
+
+fn shown_rect(h: isize) -> Option<Rect> {
+    let mut r = Rect::default();
+    (h != 0 && unsafe { IsWindowVisible(h) } != 0 && unsafe { GetWindowRect(h, &mut r) } != 0 && r.r > r.l).then_some(r)
+}
+
+/// The parts of the taskbar on `mon` Bit keeps clear of, in physical px along it: its icons (the main bar's
+/// ReBarWindow32, another screen's WorkerW) and its tray (TrayNotifyWnd), or on another screen's bar the
+/// clock at its right end. Empty when no bar is found there; read again at each word from the page, since
+/// centred icons widen as apps open.
+fn bar_parts(mon: Area, scale: f64) -> Vec<(i32, i32)> {
+    let inside = |r: &Rect| { let (x, y) = ((r.l + r.r) / 2, (r.t + r.b) / 2); x >= mon.l && x < mon.r && y >= mon.t && y < mon.b };
+    for (class, icons, tray) in [("Shell_TrayWnd", "ReBarWindow32", Some("TrayNotifyWnd")), ("Shell_SecondaryTrayWnd", "WorkerW", None)] {
+        let mut bar = 0;
+        loop {
+            bar = unsafe { FindWindowExW(0, bar, wide(class).as_ptr(), std::ptr::null()) };
+            if bar == 0 {
+                break;
+            }
+            let Some(b) = shown_rect(bar).filter(inside) else { continue };
+            let child = |c: &str| shown_rect(unsafe { FindWindowExW(bar, 0, wide(c).as_ptr(), std::ptr::null()) });
+            let mut parts: Vec<(i32, i32)> = child(icons).map(|r| (r.l, r.r)).into_iter().collect();
+            match tray {
+                Some(t) => parts.extend(child(t).map(|r| (r.l, r.r))),
+                None => parts.push((b.r - (CLOCK_PX * scale).round() as i32, b.r)),
+            }
+            return parts;
+        }
+    }
+    Vec::new()
+}
+
 pub fn apply(plan: Plan) {
+    let mut ground = None;
     WIN.with(|cell| {
         let Ok(mut w) = cell.try_borrow_mut() else { return };
         if !plan.spec.on {
@@ -112,12 +148,21 @@ pub fn apply(plan: Plan) {
         }
         let t = now();
         w.desk.take(plan, t);
+        let clear = w.desk.clear_of(&bar_parts(w.desk.mon, w.desk.scale));
+        if w.told != Some(clear) {
+            w.told = Some(clear);
+            ground = Some(clear);
+        }
         recheck(&mut w);
         if !w.desk.hidden && !render(&w) {
             return close(&mut w);
         }
         arm(&w, t);
     });
+    // Outside the borrow: the page may answer at once.
+    if let Some(clear) = ground {
+        tell(clear.map_or_else(|| "ground()".into(), |(a, b)| format!("ground({a:.4},{b:.4})")));
+    }
 }
 
 pub(super) fn tick() {

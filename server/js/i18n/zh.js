@@ -8504,6 +8504,7 @@ module.exports = {
   mybit_bar_hidden: '顶栏现在是隐藏的。选一个就能让它回来。',
   mybit_desk_others: '在其他屏幕上',
   mybit_talk_how_one: '太好了！最后一件事：我怎么移动？',
+  mybit_talk_drag: '在桌面上，你可以把我拖到任何地方，也可以拖到另一个屏幕上。在我上面滚动鼠标滚轮，我就会变小或变大。',
   mybit_birth_retry: '按一下电脑，再试一次。',
   sharecard_setup_btn: '分享我的桌面',
   trial_sheet_terms: '免费，无需银行卡：支持者内容和 Lyrics。不包含火花。7 天结束后，试用过的内容会从这台电脑移除；成为支持者即可保留。',

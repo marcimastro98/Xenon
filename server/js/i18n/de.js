@@ -8369,6 +8369,7 @@ module.exports = {
   mybit_bar_hidden: 'Die obere Leiste ist gerade ausgeblendet. Wähle eine, um sie zurückzuholen.',
   mybit_desk_others: 'Auf den anderen Bildschirmen',
   mybit_talk_how_one: 'Juhu! Letzte Frage: Wie bewege ich mich?',
+  mybit_talk_drag: 'Auf dem Desktop kannst du mich überallhin ziehen, auch auf einen anderen Bildschirm. Dreh das Mausrad über mir, dann werde ich kleiner oder größer.',
   mybit_birth_retry: 'Drück auf den Computer, um es noch einmal zu versuchen.',
   sharecard_setup_btn: 'Mein Setup teilen',
   trial_sheet_terms: 'Kostenlos, ohne Karte: die Unterstützer-Drops und Lyrics. Funken sind nicht dabei. Nach den 7 Tagen wird, was du getestet hast, von diesem PC entfernt, außer du wirst Unterstützer.',

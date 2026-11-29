@@ -129,8 +129,9 @@
     t.rows.append(...[where, moves].filter(Boolean));
     const acts = makeEl('div', 'bitc-acts');
     acts.append(button('bitc-seg-btn is-main', say('mybit_guide_done'), () => t.end.done(), signal));
+    const tip = makeEl('p', 'bbirth-tip', say('mybit_talk_drag')); // nothing else says it can be moved or sized
     // With no screen to pick, it asks only how it moves: "where do I go" with nothing to choose read wrong.
-    return { line: say(where ? 'mybit_talk_how' : 'mybit_talk_how_one'), parts: [t.rows, acts], focus: t.rows.querySelector('button') };
+    return { line: say(where ? 'mybit_talk_how' : 'mybit_talk_how_one'), parts: [t.rows, tip, acts], focus: t.rows.querySelector('button') };
   }
 
   // One step on the stage: its line in the balloon over its head, then what answers it; the focus on the first answer.
