@@ -498,11 +498,12 @@ html:not(.js) .ask, html:not(.js) .pz { display: none; }
 /* The launch video, under the hero: it plays muted while in view (its words are on screen),
    one press starts it again from the top with sound. It never covers the page. */
 .film { padding-block: clamp(36px, 5vw, 72px); }
-.film-h { margin: 0 0 clamp(16px, 2vw, 26px); font: 800 clamp(30px, 3.4vw, 52px)/1 var(--f-display); letter-spacing: -.02em; }
-/* As tall as the screen allows under the heading, so the whole frame is in view at once. */
-.film-v { max-width: max(320px, calc((100svh - 150px) * 16 / 9)); }
+.film-h { margin: 0 0 clamp(16px, 2vw, 26px); text-align: center; font: 800 clamp(30px, 3.4vw, 52px)/1 var(--f-display); letter-spacing: -.02em; }
+/* Centred, and as big as the window allows under the sticky header and promo strip, with its
+   controls: the whole frame fits on any screen, while width caps it on phones. */
+.film-v { max-width: max(280px, calc((100svh - 156px - var(--strip-h, 0px)) * 16 / 9)); margin-inline: auto; }
 .film-v video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; background: var(--g-1); box-shadow: 0 0 0 1px var(--rule); }
-.film-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: max(320px, calc((100svh - 150px) * 16 / 9)); margin-top: 10px; }
+.film-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: max(280px, calc((100svh - 156px - var(--strip-h, 0px)) * 16 / 9)); margin: 10px auto 0; }
 .film-sound { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 12px; border: 0; border-radius: 6px; background: none; color: inherit; font: 700 18px/1 var(--f-text); cursor: pointer; }
 .film-sound:hover { background: var(--hover); }
 .film-sound[hidden], .film-bar .pz[hidden] { display: none; }
