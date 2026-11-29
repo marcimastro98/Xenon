@@ -51,10 +51,9 @@
         "text": "#8ab4f8"
       },
       "shots": 5,
-      "active": false,
       "addedAt": "2026-11-24",
-      "codeFile": true,
-      "updatedAt": "2026-11-28"
+      "updatedAt": "2026-11-29",
+      "codeFile": true
     },
     {
       "id": "tiny-lights",
