@@ -5,8 +5,7 @@
 // brain plan, has the safety layer judge every value, then hands the verdicts to
 // the drivers, or only keeps score (shadow.js) while watching. Switched off and
 // not checking, it does not tick at all; look() reads the fans once, moving
-// nothing, for the menu. A PC with no driver (none: 'platform') never ticks.
-// Stopping hands every fan back.
+// nothing, for the menu. A PC with no driver (none: 'platform') never ticks. Stopping hands every fan back.
 const { createSafety } = require('./safety.js');
 const { createBrain } = require('./brain.js');
 const { createHealth } = require('./health.js');
@@ -23,8 +22,7 @@ const { createLearning, localDay } = require('./loop-learning.js');
 
 const TICK_MS = 1000;
 const STUCK_MS = 10000;   // a tick still running after this hangs: the fans go back to the PC
-// A check asked for while no driver answers yet waits this long, then says so.
-const CHECK_WAIT_MS = 15000;
+const CHECK_WAIT_MS = 15000; // a check asked for while no driver answers yet waits this long, then says so
 // The Windows sensor service reads the fans only while the engine asks: a hello wakes
 // it and it answers a few seconds later. Until then it counts as reachable (the menu
 // offers the fan check, not a fix) and look() reads again; silent this long, it is not.
@@ -129,7 +127,10 @@ function createAirflowLoop({
     st.ended = null;
   }
 
-  async function endCheck(view, channels, now) {
+  // A check that ended on its own says why in the log once (loop-check.js endNote).
+  async function endCheck(view, verdict, channels, now) {
+    const note = Check.endNote(view, verdict);
+    if (note) warn(note);
     st.check = null;
     st.ended = { at: now, ok: view.result != null, why: view.why ?? null };
     if (!view.result) return;
@@ -174,11 +175,7 @@ function createAirflowLoop({
     if (st.check) ({ verdict, view } = Check.stepCheck({ check: st.check, snap, safety, now }));
     else ({ verdict, out } = brainStep(snap, channels, model, now));
     await act(st.check != null || (model.drive === 'on' && model.mode !== 'pc'), verdict);
-    if (view?.done) {
-      const note = Check.endNote(view, verdict);
-      if (note) warn(note);
-      await endCheck(view, channels, now);
-    }
+    if (view?.done) await endCheck(view, verdict, channels, now);
     publish({ at: now, model: store.peek() || model, channels, verdict, out, view, answering: reaching(snap, now) });
     await saves.due(st, now);
   }
