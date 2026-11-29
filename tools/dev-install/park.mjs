@@ -10,7 +10,8 @@
 //   node tools/dev-install/park.mjs restore   remove the trial install and bring the parked Xenon back
 //
 // clear and restore refuse unless a Xenon is parked, so they never delete the real one.
-// Windows only; rules in park-lib.mjs, tested in server/test/dev-install-park.test.mjs.
+// Rules in park-lib.mjs, tested in server/test/dev-install-park.test.mjs. On a Mac the same four
+// commands run park-mac.mjs (the app, its Library folders and the login agent).
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -134,8 +135,9 @@ async function restore(manifest) {
 }
 
 async function main() {
-  if (process.platform !== 'win32') throw new Error('Windows only');
   const action = process.argv[2] || 'status';
+  if (process.platform === 'darwin') return (await import('./park-mac.mjs')).main(action);
+  if (process.platform !== 'win32') throw new Error('Windows and macOS only');
   const now = state();
   if (action === 'status') {
     console.log(now.manifest ? `parked since ${now.manifest.at}` : 'nothing parked');

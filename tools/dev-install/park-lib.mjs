@@ -30,7 +30,7 @@ export function shortcuts({ APPDATA, USERPROFILE }) {
 }
 
 /** Where the parked set's notes live (task XML, registry, shortcuts, manifest). */
-export const parkDir = ({ LOCALAPPDATA }) => win.join(LOCALAPPDATA, 'Xenon-parked');
+export const parkDir = ({ LOCALAPPDATA }) => (LOCALAPPDATA ? win.join(LOCALAPPDATA, 'Xenon-parked') : '');
 
 /** The key the installer keeps under HKCU\Software, from the app's publisher and product name. */
 export function installerKey(conf) {
