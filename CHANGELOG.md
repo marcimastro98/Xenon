@@ -5,6 +5,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### 🐛 Fixed
+- **The fan check no longer stops "for safety" when one temperature reading is missed for a second.** With an iCUE LINK hub, a single missed reading from the hub (for example the pump's liquid temperature) was enough to stop the whole fan check and hand the fans back to the PC, so on some PCs the check could never finish. A reading that skips a beat now counts as a few seconds old, the same as a reading that arrives late; if it stays missing for more than five seconds the check still stops, as before. When the check stops on its own, Xenon's log now says which reading or fan caused it.
+
 ## [v5.3.1] - 29-11-2026
 
 ### 🐛 Fixed

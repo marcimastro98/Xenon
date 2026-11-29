@@ -53,7 +53,7 @@ function createAirflowLoop({
     check: null, wantedAt: null, ended: null, channels: [],
     timer: null, ticking: null, stopping: false, driving: false, restDue: false,
     availAt: -Infinity, usable: [], unavailable: {}, failing: new Set(),
-    untrusted: [], status: null, wake: null, again: null,
+    untrusted: [], status: null, wake: null, again: null, temps: {},
   };
 
   async function load() {
@@ -155,7 +155,8 @@ function createAirflowLoop({
     if (recheck || now - st.availAt >= AVAILABLE_EVERY_MS || await availability.soon(st, now, recheck)) availability.start(st, now);
     await availability.settle(st, recheck);
     const polls = await calls.poll(st.usable, recheck);
-    const snap = mergePolls(st.usable, polls, now);
+    const snap = mergePolls(st.usable, polls, now, st.temps);
+    st.temps = snap.temps;
     st.channels = buildInventory({ found: snap.found, model, labels: labels(), tachs: snap.tachs });
     return { snap, channels: st.channels };
   }
@@ -173,7 +174,11 @@ function createAirflowLoop({
     if (st.check) ({ verdict, view } = Check.stepCheck({ check: st.check, snap, safety, now }));
     else ({ verdict, out } = brainStep(snap, channels, model, now));
     await act(st.check != null || (model.drive === 'on' && model.mode !== 'pc'), verdict);
-    if (view?.done) await endCheck(view, channels, now);
+    if (view?.done) {
+      const note = Check.endNote(view, verdict);
+      if (note) warn(note);
+      await endCheck(view, channels, now);
+    }
     publish({ at: now, model: store.peek() || model, channels, verdict, out, view, answering: reaching(snap, now) });
     await saves.due(st, now);
   }

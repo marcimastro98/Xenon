@@ -42,6 +42,23 @@ function stepCheck({ check, snap, safety, now }) {
   return { view, verdict };
 }
 
+// Ends the person chose (or Xenon closing) are not news; every other end is logged with
+// what the safety layer saw, since the menu shows one sentence for several of them.
+const QUIET_ENDS = new Set(['cancel', 'stop']);
+
+/**
+ * The server log line for a check that ended on its own, or null.
+ * @param {any} view the check's last view @param {any} verdict the safety layer's last answer
+ */
+function endNote(view, verdict) {
+  if (!view?.done || view.result || QUIET_ENDS.has(view.why)) return null;
+  const parts = [];
+  if (verdict?.untrusted?.length) parts.push(`readings not trusted: ${verdict.untrusted.join(', ')}`);
+  const back = Object.entries(verdict?.channels || {}).filter(([, v]) => v.action === 'firmware');
+  if (back.length) parts.push(`fans back to the PC: ${back.map(([id, v]) => `${id} (${v.why})`).join(', ')}`);
+  return `airflow: the fan check stopped (${view.why || 'unknown'})${parts.length ? `; ${parts.join('; ')}` : ''}`;
+}
+
 /**
  * What a finished check leaves in the store: each fan's new measurements (a fan
  * never saved before keeps the place the fan list guessed), no measurements for a
@@ -60,4 +77,4 @@ function keepResult(store, result, channels, at) {
   });
 }
 
-module.exports = { checkChannels, stepCheck, keepResult };
+module.exports = { checkChannels, stepCheck, endNote, keepResult };

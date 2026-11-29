@@ -262,6 +262,44 @@ test('loop: heat during the check ends it at once, nothing kept, full speed aske
   assert.ok(Object.values(store.peek().fans).every((f) => !f.calib));
 });
 
+// The menu says "stopped for safety" for several reasons; the log must say which one and
+// what the safety layer saw, or a report from a real PC cannot be read (29 Nov 2026, a LINK hub).
+test('loop: a check ended by a lost reading says why in the log; one the person ends does not', async (t) => {
+  const { loop, run, driver, warnings } = await rig(t);
+  await loop.start();
+  loop.startCheck();
+  await run(20);
+  delete driver.state.temps.cpu;
+  await run(8);
+  assert.equal(loop.status().checkEnded.why, 'sensor');
+  const line = warnings.filter((w) => w.includes('the fan check stopped'));
+  assert.equal(line.length, 1, JSON.stringify(warnings));
+  assert.match(line[0], /\(sensor\); readings not trusted: cpu; fans back to the PC: .+ \(sensor\)/);
+
+  driver.state.temps.cpu = 45;
+  loop.startCheck();
+  await run(10);
+  loop.cancelCheck();
+  await run(3);
+  assert.equal(loop.status().checkEnded.why, 'cancel');
+  assert.equal(warnings.filter((w) => w.includes('the fan check stopped')).length, 1, 'cancelling is not logged');
+});
+
+// One lost LINK hub reply took the liquid out of one poll and ended a real check at once
+// (29 Nov 2026): a reading missing for a moment stands with its age, as a late one does.
+test('loop: a temperature missing from a poll or two does not end the check', async (t) => {
+  const { loop, run, driver } = await rig(t);
+  await loop.start();
+  loop.startCheck();
+  await run(20);
+  delete driver.state.temps.cpu;
+  await run(2);
+  driver.state.temps.cpu = 45;
+  await run(10);
+  assert.equal(loop.status().checkEnded, null);
+  assert.ok(loop.status().check, 'still checking');
+});
+
 test('loop: a check with no fans to move waits a little, then says so', async (t) => {
   const { loop, run, timers } = await rig(t, { driver: { silent: true } });
   await loop.start();
@@ -546,6 +584,15 @@ test('sense: two drivers make one reading, the fresher temperature wins', () => 
   assert.deepEqual([snap.at, snap.readAt, snap.guard], [20, 12, 'hot']);
   assert.deepEqual(snap.answering, ['x', 'y']);
   assert.deepEqual(snap.found.map((x) => [x.id, x.driver]), [['x:a:1', 'x'], ['y:a:1', 'y']]);
+});
+
+test('sense: a temperature missing from this poll stands with its age until it is stale', () => {
+  const d = { id: 'x', channels: () => [] };
+  const poll = (temps) => ({ at: 20000, temps, power: {}, tachs: {}, duty: {}, guard: null });
+  const before = { cpu: { value: 50, at: 18000 }, liquid: { value: 30, at: 14000 }, gpu: { value: 40, at: 18000 } };
+  const snap = mergePolls([d], [poll({ gpu: { value: 41, at: 20000 } })], 20000, before);
+  assert.deepEqual(snap.temps, { gpu: { value: 41, at: 20000 }, cpu: { value: 50, at: 18000 } }, 'cpu kept, liquid past STALE_MS dropped, gpu the new one');
+  assert.deepEqual(mergePolls([d], [null], 20000).temps, {}, 'nothing before, nothing made up');
 });
 
 test('loop: a tick that hangs hands the fans back instead of holding their last speed', async (t) => {
