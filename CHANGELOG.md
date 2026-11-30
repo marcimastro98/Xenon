@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### ✨ Changed
 - **Your Bit's card and page say how rare it really is.** Each part of a Bit (colour, marking, antenna, eyes, cheeks) is drawn first as common, uncommon or rare, and every common part has the same odds, so most Bits showed the same numbers, and a third of them the same "1 in 75,170" for the whole look. Each part now says Common, Uncommon or Rare, with its odds only when it is not common, and the line about the whole look says how many Bits in a hundred have a more common one ("Its look is rarer than 63% of Bits"). The card, its sheet in Xenon and its page on xenon-app.com all say it the same way, and Bit answers "how rare is my Bit?" with it too.
+- **A tall weather tile fills its height.** In a tall, narrow tile the next days used to sit in small rows with an empty band in the middle. Now the days get taller rows with bigger text and the details below (wind, humidity, air quality and the rest) show as many rows as fit, so the tile is full with three days as well as seven.
 - **A new install's first-week counts now include opening Xenon.** Alongside the first steps it already counted (placing a widget, opening Settings and so on), a new install now also counts, once, that Xenon was opened in its first 7 days. It goes with the other anonymous feature counts, under the same switch, with no install ID, and lets us see how many new installs reach each first step. The privacy page lists it.
 
 ### 🐛 Fixed

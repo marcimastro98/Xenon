@@ -203,7 +203,7 @@
   box-sizing: border-box;
   display: grid;
   /* The name asks for its width and stops at a third, so a narrow tile keeps its temperatures. */
-  grid-template-columns: minmax(max(3em, min(var(--wx-name, 0px), 34%)), 0.9fr) 24px minmax(7.5em, 3fr);
+  grid-template-columns: minmax(max(3em, min(var(--wx-name, 0px), 34%)), 0.9fr) var(--wx-fc-art, 24px) minmax(7.5em, 3fr);
   align-items: center;
   gap: clamp(6px, 2cqmin, 10px);
   width: 100%;
@@ -216,7 +216,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.weather-fc-art { width: 24px; height: 24px; }
+.weather-fc-art { width: var(--wx-fc-art, 24px); height: var(--wx-fc-art, 24px); }
 /* The day's low and high ride over the ends of its stretch of the bar. The box is the
    stretch itself, at least wide enough for both numbers, and never past the track. */
 .weather-fc-range {
