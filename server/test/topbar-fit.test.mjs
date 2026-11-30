@@ -39,7 +39,7 @@ test('the clock spills when what it holds runs past its own column', () => {
 
 test('a spilling clock gives up the place, then the date, and the bar has a rule for each step', async () => {
   const { TIGHT_STEPS } = require('../js/topbar/topbar-fit.js');
-  const { readFileSync } = await import('node:fs');
+  const { readFileSync } = await import('./browser-source.mjs');
   const css = readFileSync(new URL('../components/Topbar/Topbar.css', import.meta.url), 'utf8');
   assert.deepEqual(TIGHT_STEPS, ['topbar-tight-place', 'topbar-tight-date']);
   assert.match(css, /\.topbar\.topbar-tight-place \.clock-weather \.weather-place \{ display: none; \}/);
