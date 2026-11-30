@@ -18,6 +18,8 @@
   font-size: 0.9rem; color: var(--muted-text);
 }
 .sparks-hero-balance .xspark { width: 20px; height: 20px; }
+/* When a spent month's Sparks come back (sparks-store.js refillLine). */
+.sparks-hero-refill { margin: 6px 0 0; font-size: 0.9rem; font-weight: 600; color: var(--text, #e7e9ee); }
 .sparks-hero-balance b { font-size: 1.5rem; font-weight: 700; color: var(--text, #e7e9ee); font-variant-numeric: tabular-nums; }
 
 .sparks-block { display: flex; flex-direction: column; gap: 12px; }

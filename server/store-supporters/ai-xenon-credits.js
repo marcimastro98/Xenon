@@ -203,7 +203,7 @@ async function designAdvice(dataDir, code) {
 // else is dropped rather than shown.
 const MASKED_EMAIL = /^[^\s@]{0,64}•••@[^\s@]{1,253}$/u;
 
-// {ok, balance, included, topup, monthly, wallet, email?, welcomeUntil?} in whole
+// {ok, balance, included, topup, monthly, open, wallet, email?, welcomeUntil?} in whole
 // credits, or {ok:false, error, welcome?, trialEnded?}. `welcome`: no code yet, but the first
 // message to Bit will bring the trial Sparks, so the chat stays open for it.
 async function balance(dataDir) {
@@ -214,7 +214,7 @@ async function balance(dataDir) {
       const email = typeof out.email === 'string' && MASKED_EMAIL.test(out.email) ? { email: out.email } : {};
       // `wallet`: a Sparks code with no pass behind it, so no monthly Sparks to show.
       const welcome = Number.isInteger(out.welcomeUntil) ? { welcomeUntil: out.welcomeUntil } : {};
-      return { ...welcome, ok: true, balance: out.balance, included: out.included, topup: out.topup, monthly: out.monthly, wallet: out.wallet === true, ...email };
+      return { ...welcome, ok: true, balance: out.balance, included: out.included, topup: out.topup, monthly: out.monthly, open: out.open === true, wallet: out.wallet === true, ...email };
     }
     return { ok: false, error: out && KNOWN_ERRORS.has(out.error) ? out.error : 'network' };
   } catch (e) {

@@ -8637,3 +8637,4 @@ module.exports = {
   mybit_pass_earlier: '通行证有效期间，往月的物品也可随时领取。',
   mybit_pass_month: '{month}的物品',
 };
+  sparks_shop_refill: '每月的 {n} 火花将在{date}恢复。',

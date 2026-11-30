@@ -12,7 +12,8 @@ const { getDevices } = require('./sdk-write.js');
 const { shouldConnect } = require('./paint-rules.js');
 const { driversOf } = require('./drivers.js');
 const { icueImport } = require('./icue-import.js');
-const { icueImportAvailable: icueHere } = require('../pump-screen/icue.js');
+// Only where iCUE is installed: the Corsair line never speaks of a program the PC does not have.
+const { icueHere } = require('./icue-here.js');
 const fxLook = require('./fx-look.js');
 
 function isConnected() { return bridge.connected; }

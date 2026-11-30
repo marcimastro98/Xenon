@@ -8637,3 +8637,4 @@ module.exports = {
   mybit_pass_earlier: 'パスが有効な間は、前の月のアイテムもいつでも受け取れます。',
   mybit_pass_month: '{month}のアイテム',
 };
+  sparks_shop_refill: '毎月の{n}スパークは{date}に戻ります。',
