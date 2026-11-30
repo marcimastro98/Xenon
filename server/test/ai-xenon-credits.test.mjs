@@ -412,7 +412,7 @@ test('a one-shot can carry a picture, placed before the words (the Game Companio
 test('the balance is numbers only, and a tier name is the only model accepted', async () => {
   const dir = withPass();
   hub({ '/ai/session': session, '/ai/balance': { ok: true, balance: 120.5, included: 100, topup: 20.5, monthly: 300, token: 'leak' } });
-  assert.deepEqual(await X.balance(dir), { ok: true, balance: 120.5, included: 100, topup: 20.5, monthly: 300, wallet: false });
+  assert.deepEqual(await X.balance(dir), { ok: true, balance: 120.5, included: 100, topup: 20.5, monthly: 300, open: false, wallet: false });
   // A Sparks code session (no pass) says so, and only as a boolean.
   hub({ '/ai/session': session, '/ai/balance': { ok: true, balance: 5, included: 0, topup: 5, monthly: 0, wallet: 'yes' } });
   assert.equal((await X.balance(dir)).wallet, false);

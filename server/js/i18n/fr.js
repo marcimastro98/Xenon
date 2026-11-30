@@ -8482,3 +8482,4 @@ module.exports = {
   mybit_pass_earlier: 'Les objets des mois précédents restent à prendre tant que le pass est actif.',
   mybit_pass_month: 'L\'objet de {month}',
 };
+  sparks_shop_refill: 'Vos {n} Étincelles du mois reviennent le {date}.',

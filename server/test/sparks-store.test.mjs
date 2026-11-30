@@ -54,11 +54,11 @@ function matcher(sel) {
 const text = (n) => (n.textContent || '') + n.children.map((c) => (typeof c === 'object' ? text(c) : '')).join('');
 const byClass = (root, cls) => all(root).filter((n) => n.className.split(' ').includes(cls));
 
-function load({ status = 'ok', balance = 376, email = '', supporter = false, wallet = false, welcomeUntil, active = true, purchase = null } = {}) {
+function load({ status = 'ok', balance = 376, email = '', supporter = false, wallet = false, welcomeUntil, active = true, purchase = null, month = {}, words = {} } = {}) {
   const calls = { useXenon: 0, chat: 0, closed: 0, refresh: 0 };
   let onChange = null;
   const credits = {
-    state: { status, balance, email, wallet, welcomeUntil },
+    state: { status, balance, email, wallet, welcomeUntil, ...month },
     active: () => active, useXenon: () => { calls.useXenon += 1; }, refresh: () => { calls.refresh += 1; },
     supporterSaved: async () => supporter, sparksCodeSaved: async () => wallet,
     PACKS: [{ credits: 500, usd: 5 }, { credits: 1050, usd: 10 }, { credits: 2200, usd: 20 }],
@@ -76,7 +76,7 @@ function load({ status = 'ok', balance = 376, email = '', supporter = false, wal
   };
   const ctx = {
     console, Number, Array, Promise, Math, Object,
-    t: (k) => k,
+    t: (k) => words[k] ?? k,
     makeEl: (tag, cls, txt) => { const n = el(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; },
     document: { createElement: el },
     XenonCredits: credits,
@@ -397,4 +397,23 @@ test('every pack ends on its verb, so the card reads as something to press', asy
   }
   const css = read('../components/SparksStore/SparksStore.css');
   assert.match(css, /\.sparks-shop \.sparks-pack-buy \{[^}]*margin-top: auto;[^}]*background: var\(--cst-on/);
+});
+
+test("a pass whose month is spent reads when the month's Sparks come back; a lapsed one is promised nothing", async (t) => {
+  t.after(() => t.mock.timers.reset());
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-30T18:00:00Z') });
+  const words = { sparks_shop_refill: 'Your {n} monthly Sparks come back on {date}.' };
+  const spent = await paint({ balance: 0, words, month: { open: true, included: 0, monthly: 300 } });
+  const line = byClass(spent.root, 'sparks-hero-refill');
+  assert.equal(line.length, 1);
+  assert.equal(line[0].textContent, 'Your 300 monthly Sparks come back on December 1.', "the hub's next month, on the 1st (UTC)");
+  assert.ok(byClass(spent.root, 'sparks-hero-words')[0].children.includes(line[0]), 'under what Sparks are');
+  for (const month of [{ open: false, included: 0, monthly: 300 }, { open: true, included: 120, monthly: 300 }, { open: true, included: 0, monthly: 0 }, {}]) {
+    const p = await paint({ balance: 0, words, month });
+    assert.equal(byClass(p.root, 'sparks-hero-refill').length, 0, JSON.stringify(month));
+  }
+  spent.credits.state = { ...spent.credits.state, included: 300, balance: 300 };
+  spent.fire();
+  assert.equal(byClass(spent.root, 'sparks-hero-refill').length, 0, 'gone once they are back');
+  assert.equal(byClass(spent.root, 'sparks-hero-balance')[0].children[1].textContent, '300');
 });

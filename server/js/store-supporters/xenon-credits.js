@@ -28,7 +28,7 @@
   const WATCH_EVERY_MS = 15000;
   const WATCH_FOR_MS = 5 * 60000;
 
-  const EMPTY = { status: 'idle', balance: null, included: null, monthly: null, topup: null, email: '' };
+  const EMPTY = { status: 'idle', balance: null, included: null, monthly: null, open: false, topup: null, email: '' };
   let state = { ...EMPTY };
   let fetchedAt = 0;
   let askedAt = 0;
@@ -78,7 +78,7 @@
       if (out && out.ok === true && Number.isFinite(out.balance)) {
         const email = typeof out.email === 'string' ? out.email : '';
         const welcomeUntil = Number.isInteger(out.welcomeUntil) ? out.welcomeUntil : 0;
-        state = { status: 'ok', balance: out.balance, included: out.included, monthly: out.monthly, topup: out.topup, email, welcomeUntil, wallet: out.wallet === true };
+        state = { status: 'ok', balance: out.balance, included: out.included, monthly: out.monthly, open: out.open === true, topup: out.topup, email, welcomeUntil, wallet: out.wallet === true };
         fetchedAt = Date.now();
       } else {
         const noCode = out && (out.error === 'no_code' || out.error === 'bad_code');

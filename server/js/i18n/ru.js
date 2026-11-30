@@ -8592,6 +8592,7 @@ module.exports = {
   mybit_pass_month: 'Предмет месяца: {month}',
   mybit_recap_days_few: '{n} дня вместе',
   mybit_recap_days_many: '{n} дней вместе',
+  sparks_shop_refill: 'Ваши {n} Искр на месяц вернутся {date}.',
   mybit_recap_gaming_few: '{n} часа игр',
   mybit_recap_gaming_many: '{n} часов игр',
   mybit_recap_music_few: '{n} часа музыки',

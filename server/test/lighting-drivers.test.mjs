@@ -156,3 +156,37 @@ test('the import words exist in every language, with the place for the names', (
     assert.match(src, /\n {2}lighting_icue_import_hint: '(?:[^'\\\n]|\\.)*\{names\}(?:[^'\\\n]|\\.)*iCUE/, lang);
   }
 });
+
+// The Corsair line said "check that iCUE is open" on every Windows PC, iCUE or not, and a
+// user installed iCUE because of it (30 Nov 2026). It now needs iCUE.exe in a Corsair folder.
+test('the Corsair line speaks of iCUE only where iCUE.exe is installed', async () => {
+  const { findIcue, createIcueHere, corsairRoots } = require('../lights/icue-here.js');
+  const fold = (tree) => ({
+    readdir: async (dir, opts) => {
+      const key = String(dir).replace(/\\/g, '/');
+      if (!(key in tree)) throw Object.assign(new Error('missing'), { code: 'ENOENT' });
+      return opts?.withFileTypes ? tree[key].map((name) => ({ name, isDirectory: () => true })) : tree[key];
+    },
+  });
+  const roots = ['C:/PF/Corsair'];
+  assert.equal(await findIcue({ fsp: fold({ 'C:/PF/Corsair': ['Corsair iCUE5 Software'], 'C:/PF/Corsair/Corsair iCUE5 Software': ['iCUE.exe'] }), roots }), true);
+  assert.equal(await findIcue({ fsp: fold({ 'C:/PF/Corsair': ['CUE'], 'C:/PF/Corsair/CUE': ['ICUE.EXE'] }), roots }), true, 'any folder name, any case');
+  assert.equal(await findIcue({ fsp: fold({ 'C:/PF/Corsair': ['GIGABYTE plugin'], 'C:/PF/Corsair/GIGABYTE plugin': ['readme.txt'] }), roots }), false, 'a Corsair folder without iCUE');
+  assert.equal(await findIcue({ fsp: fold({}), roots }), false, 'no Corsair folder at all');
+  assert.deepEqual(corsairRoots({ ProgramFiles: 'C:/PF' }).map((p) => p.replace(/\\/g, '/')), ['C:/PF/Corsair']);
+
+  let t = 0;
+  let reads = 0;
+  let answer = true;
+  const here = createIcueHere({ platform: 'win32', now: () => t, find: async () => { reads++; return answer; } });
+  assert.equal(here(), false, 'nothing promised before the disk answers');
+  await new Promise((r) => setImmediate(r));
+  assert.equal(here(), true);
+  assert.equal(reads, 1, 'kept, not read again at every look');
+  answer = false;
+  t += 60_000;
+  here();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(here(), false, 'an uninstall is seen within a minute');
+  assert.equal(createIcueHere({ platform: 'darwin', find: async () => true })(), false, 'no iCUE SDK off Windows');
+});

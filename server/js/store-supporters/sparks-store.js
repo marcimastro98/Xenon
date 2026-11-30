@@ -45,8 +45,17 @@
       bal.appendChild(el('b', null, fmt(state.balance)));
       bal.appendChild(el('span', null, t('sparks_shop_yours')));
       head.appendChild(bal);
+      const back = refillLine(state);
+      if (back) words.appendChild(back);
     }
     return head;
+  }
+
+  // A pass whose month is spent hears when the next one comes: the hub gives it on the 1st, UTC (ai-credits.js).
+  function refillLine(s, now = new Date()) {
+    if (s.open !== true || s.included > 0 || !(s.monthly > 0)) return null;
+    const day = new Intl.DateTimeFormat(typeof lang === 'string' ? lang : 'en', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+    return el('p', 'sparks-hero-refill', t('sparks_shop_refill').replace('{n}', fmt(s.monthly)).replace('{date}', day));
   }
 
   // The pack that gives the most Sparks per dollar: a fact the prices show.
@@ -91,9 +100,7 @@
       Array.from(list.children).forEach((a, i) => dressPack(a, C().PACKS[i], best));
       box.appendChild(list);
     }
-    const pay = el('p', 'sparks-note');
-    pay.textContent = payNote(state, owner);
-    box.appendChild(pay);
+    box.appendChild(el('p', 'sparks-note', payNote(state, owner)));
     // Who sells and the way back, next to the price. The refund is made on Buy Me a Coffee.
     box.appendChild(el('p', 'sparks-note', t('sparks_pack_note').replace('{mail}', SALES_MAIL)));
     const status = el('p', 'sparks-note sparks-status');
@@ -193,7 +200,6 @@
     return host;
   }
 
-
   // Bit answers on Sparks only with Bit as the provider: the button turns that
   // on first, then opens the chat. A draft waits in the box, unsent: an answer
   // spends Sparks, so sending it stays the person's own tap.
@@ -217,9 +223,7 @@
 
   function uses(ctx, items) {
     const box = el('section', 'sparks-block');
-    const head = el('div', 'sparks-block-head');
-    head.appendChild(el('h4', 'sparks-block-title', t('sparks_shop_uses')));
-    box.appendChild(head);
+    box.appendChild(el('div', 'sparks-block-head')).appendChild(el('h4', 'sparks-block-title', t('sparks_shop_uses')));
     const grid = el('div', 'sparks-uses');
     grid.appendChild(useCard({
       art: bitIcon('sparks-bit'),
@@ -241,10 +245,7 @@
         art: ctx.icon('store'),
         title: t('sparks_use_store_t'),
         text: t('sparks_use_store_d'),
-        action: button(t('sparks_use_store_cta'), () => {
-          const rail = box.querySelector('.sparks-items');
-          if (rail) rail.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        }),
+        action: button(t('sparks_use_store_cta'), () => box.querySelector('.sparks-items')?.scrollIntoView({ block: 'start', behavior: 'smooth' })),
       }));
     }
     const maker = document.createElement('a');
@@ -288,10 +289,8 @@
         if (!root.isConnected) { off(); return; }
         const status = root.querySelector('.sparks-status');
         if (status) paintStatus(status);
-        if (credits.state.status !== 'ok') return;
-        const bal = root.querySelector('.sparks-hero-balance b');
-        if (bal) bal.textContent = fmt(credits.state.balance);
-        else root.querySelector('.sparks-hero').replaceWith(hero(credits.state, items.length > 0)); // the first balance read
+        // The number and the line on when the month's Sparks come back, drawn again from the new balance.
+        if (credits.state.status === 'ok') root.querySelector('.sparks-hero').replaceWith(hero(credits.state, items.length > 0));
       });
     }
   }
