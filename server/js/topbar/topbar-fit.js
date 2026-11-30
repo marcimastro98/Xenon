@@ -16,15 +16,27 @@
   // Pure: given the three boxes (left/right edges, plus the quickbar's height and
   // one button's height to spot a wrapped row), does the bar need to squeeze?
   function needsSqueeze(m) {
-    if (!m || !m.clock || !(m.clock.right > m.clock.left)) return false;
+    if (!(m?.clock?.right > m?.clock?.left)) return false;
     const rightHits = !!m.actions && m.actions.left < m.clock.right + CLEARANCE;
     const leftHits = !!m.quick && m.quick.right > m.clock.left - CLEARANCE;
     const wrapped = !!m.quick && m.buttonHeight > 0 && m.quick.height > m.buttonHeight * 1.5;
     return rightHits || leftHits || wrapped;
   }
 
+  // Pure: does what the clock holds run past its own column? Its column is what the
+  // two groups leave, so a badge or a track beside the weather can push the last chip
+  // over the edge of the pill (an SDK badge at 820px wide, 30 Nov 2026).
+  function clockSpills(m) {
+    if (!m?.clock || !m.clockContent) return false;
+    return m.clockContent.right > m.clock.right + 1 || m.clockContent.left < m.clock.left - 1;
+  }
+
+  // What the clock gives up, in order, when it spills: the place under the weather,
+  // then the date. Both stay one tap away (the weather card, the calendar).
+  const TIGHT_STEPS = ['topbar-tight-place', 'topbar-tight-date'];
+
   if (typeof window === 'undefined' || typeof document === 'undefined') {
-    if (typeof module !== 'undefined' && module.exports) module.exports = { needsSqueeze, CLEARANCE };
+    if (typeof module !== 'undefined' && module.exports) module.exports = { needsSqueeze, clockSpills, CLEARANCE, TIGHT_STEPS };
     return;
   }
 
@@ -51,6 +63,20 @@
     return right;
   }
 
+  // Every drawn piece inside the clock: its rows are `display: contents`, so their
+  // own boxes are empty and only the pieces show how far the content reaches.
+  function deepExtent(el) {
+    let left = Infinity;
+    let right = -Infinity;
+    for (const node of el.querySelectorAll('*')) {
+      const r = node.getBoundingClientRect();
+      if (r.width <= 0) continue;
+      left = Math.min(left, r.left);
+      right = Math.max(right, r.right);
+    }
+    return right > left ? { left, right } : null;
+  }
+
   function measure() {
     const clock = bar.querySelector(':scope > .clock');
     const quick = bar.querySelector(':scope > .quickbar');
@@ -58,9 +84,10 @@
     // The clock lives in the island in Minimal mode, and a hidden bar has no boxes.
     if (!clock || bar.getBoundingClientRect().width === 0) return null;
     const c = clock.getBoundingClientRect();
-    const button = quick && quick.querySelector('.topbtn');
+    const button = quick?.querySelector('.topbtn');
     return {
       clock: { left: c.left, right: c.right },
+      clockContent: deepExtent(clock),
       actions: actions ? { left: contentLeft(actions) } : null,
       quick: quick ? { right: contentRight(quick), height: quick.getBoundingClientRect().height } : null,
       buttonHeight: button ? button.getBoundingClientRect().height : 0,
@@ -72,8 +99,16 @@
     if (!bar) return;
     // Measure the roomy version; both reads happen inside this one frame, so the
     // labels never visibly blink off and on.
-    bar.classList.remove('topbar-squeezed');
-    bar.classList.toggle('topbar-squeezed', needsSqueeze(measure()));
+    bar.classList.remove('topbar-squeezed', ...TIGHT_STEPS);
+    const roomy = measure();
+    bar.classList.toggle('topbar-squeezed', needsSqueeze(roomy));
+    // Labels gone and the clock still spills: give up one piece at a time, measured again after each.
+    let spills = clockSpills(roomy);
+    for (const step of TIGHT_STEPS) {
+      if (!spills) break;
+      bar.classList.add(step);
+      spills = clockSpills(measure());
+    }
   }
 
   function schedule() {
@@ -85,11 +120,15 @@
     if (!bar || typeof ResizeObserver !== 'function') return;
     const ro = new ResizeObserver(schedule);
     ro.observe(bar);
-    bar.querySelectorAll(':scope > .quickbar, :scope > .clock, :scope > .top-actions').forEach((el) => ro.observe(el));
+    for (const el of bar.querySelectorAll(':scope > .quickbar, :scope > .clock, :scope > .top-actions')) ro.observe(el);
     // Page tools, dots and favourites change the right group's CONTENT without
     // always changing the observed boxes (it overflows instead of growing).
     const mo = new MutationObserver(schedule);
-    bar.querySelectorAll(':scope > .top-actions, :scope > .quickbar').forEach((el) => mo.observe(el, { childList: true, subtree: true }));
+    for (const el of bar.querySelectorAll(':scope > .top-actions, :scope > .quickbar')) mo.observe(el, { childList: true, subtree: true });
+    // A badge or a track arriving spills the clock without growing its box. Only those
+    // rows: the digits and the vitals rewrite their text every tick.
+    for (const el of bar.querySelectorAll('.clock-sdkbadges, .clock-media')) mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    for (const el of bar.querySelectorAll('.clock-vitals')) mo.observe(el, { attributes: true, attributeFilter: ['hidden'] });
     window.addEventListener('xenon:page-change', schedule);
     schedule();
   }

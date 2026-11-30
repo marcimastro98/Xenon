@@ -15,6 +15,16 @@ function cleanStr(value, max) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
 
+// Prose people read (a description): a text over `max` ends on a whole word with an ellipsis,
+// never halfway through one, as the permission window would otherwise show it.
+function cleanProse(value, max) {
+  const text = cleanStr(value, Infinity);
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(' ');
+  return (space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.-]+$/, '') + '…';
+}
+
 function cleanList(value, allowed, max) {
   if (!Array.isArray(value)) return [];
   const out = [];
@@ -229,6 +239,6 @@ function macroCategories(macro) {
 }
 
 module.exports = {
-  cleanStr, cleanList, normalizeHosts, normalizeUserHosts, resolveUserHosts, normalizeHooks,
+  cleanStr, cleanProse, cleanList, normalizeHosts, normalizeUserHosts, resolveUserHosts, normalizeHooks,
   normalizeHandlerParams, normalizeKeySuggestion, validateHandlerArgs, macroCategories,
 };

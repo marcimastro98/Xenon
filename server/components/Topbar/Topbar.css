@@ -218,6 +218,12 @@ body.ai-voice-mode .topbtn.topbtn-xenon { box-shadow: 0 0 0 2px rgba(var(--accen
 .topbar.topbar-squeezed .topbtn span:not(.topbtn-update-dot):not(.cgal-store-dot) { display: none; }
 .topbar.topbar-squeezed .topbtn { padding: 0; width: 36px; justify-content: center; }
 
+/* The clock's own content still runs past its column (js/topbar/topbar-fit.js, a
+   badge or a track beside the weather): the place goes, then the date and its dot. */
+.topbar.topbar-tight-place .clock-weather .weather-place { display: none; }
+.topbar.topbar-tight-date .clock-date,
+.topbar.topbar-tight-date .clock-meta-sep { display: none; }
+
 /* Narrow widths: collapse labels to icons so nothing wraps. The dots stay:
    they are the only sign that something is waiting behind the icon. */
 @media (max-width: 1180px) {
