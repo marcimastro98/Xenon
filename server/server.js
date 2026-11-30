@@ -3669,6 +3669,7 @@ const { timeWrites } = require('./time/write-state.js');
 // the mark keeps it (calendar-reminders.js keepNotified).
 timeWrites.events = Promise.resolve();
 const { agendaState } = require('./time/agenda-state.js');
+const { agendaPayload } = require('./time/agenda-payload.js');
 
 const { writeEvents, updateEvents } = require('./time/events-write.js');
 
@@ -5294,14 +5295,11 @@ data: ${JSON.stringify({ ...st, seed: true })}
   if (_storeRecovery.length && Date.now() - _storeRecoveryAt < 30 * 60 * 1000) {
     try { res.write(`event: store_recovery\ndata: ${JSON.stringify({ at: _storeRecoveryAt, stores: _storeRecovery.map(({ file, state, from }) => ({ file, state, from })) })}\n\n`); } catch (e) { /* ignore */ }
   }
-  // Seed the SDK data-only streams (tasks/notes/agenda) for custom widgets.
-  // Unlike system/media/audio/status these are broadcast ONLY on change, so a
-  // sandboxed widget subscribing to one (it can't fetch) would paint nothing
-  // until the user next edits a task/note/event. Same loopback-only stream and
-  // same payload shape as the change broadcasts; the custom-widget host forwards
-  // each only to a frame that was granted that stream.
+  // Seed the SDK data-only streams (tasks/notes/agenda): they are broadcast ONLY on change, so a
+  // sandboxed widget (it can't fetch) would paint nothing until the next edit. Same payload shape
+  // as the change broadcasts; the custom-widget host forwards each only to a frame granted it.
   { const seq = agendaState.tasksSeq; readTasks().then(t => { try { res.write(`event: tasks\ndata: ${JSON.stringify({ tasks: t, seq })}\n\n`); } catch (e) { /* ignore */ } }).catch(() => {}); }
-  { const seq = agendaState.eventsSeq; readEvents().then(ev => { try { res.write(`event: agenda\ndata: ${JSON.stringify({ events: ev, seq })}\n\n`); } catch (e) { /* ignore */ } }).catch(() => {}); }
+  { const seq = agendaState.eventsSeq; readEvents().then(ev => { try { res.write(`event: agenda\ndata: ${JSON.stringify(agendaPayload(ev, seq))}\n\n`); } catch (e) { /* ignore */ } }).catch(() => {}); }
   readNotes().then(n => { try { if (n) res.write(`event: notes\ndata: ${JSON.stringify(n)}\n\n`); } catch (e) { /* ignore */ } }).catch(() => {});
   // Timers too: timer_update otherwise fires only on mutations/completions, so
   // a reloaded dashboard (or a fresh Virtual Deck popup) would show blank

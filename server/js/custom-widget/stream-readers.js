@@ -113,5 +113,23 @@
     return { ok: true, events };
   }
 
-  window.CustomWidgetStreamReaders = { netPath, airflow, bit, homeEvents };
+  // The calendar (the `agenda` event, server/time/agenda-payload.js): the events saved in Xenon as
+  // they always came, then those of the calendars the user subscribed to, in the one list the guide
+  // promises. A subscribed event is rebuilt field by field and says `readOnly: true`.
+  const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+
+  function agenda(d) {
+    if (!d || typeof d !== 'object') return { events: [] };
+    const own = Array.isArray(d.events) ? d.events : [];
+    const subscribed = (Array.isArray(d.external) ? d.external : []).filter((e) => e && typeof e === 'object').map((e) => ({
+      id: str(e.id, 300), title: str(e.title, 300), notes: str(e.notes, 2000),
+      startsAt: str(e.startsAt, 40), endsAt: str(e.endsAt, 40), allDay: e.allDay === true,
+      source: str(e.source, 80), color: /^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '', readOnly: true,
+    }));
+    const out = { events: own.concat(subscribed) };
+    if (num(d.seq) != null) out.seq = d.seq;
+    return out;
+  }
+
+  window.CustomWidgetStreamReaders = { netPath, airflow, bit, homeEvents, agenda };
 })();
