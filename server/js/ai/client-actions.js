@@ -143,6 +143,9 @@ function _aiExecuteClientAction(action, args) {
       if (window.BitTold && args?.id) window.BitTold.watchFit(String(args.id));
       if (window.CustomWidget && window.CustomWidget.placeCreated && args && args.id) window.CustomWidget.placeCreated(String(args.id));
       break;
+    case 'made': // a creation that did not land is said under the reply (reply-made.js)
+      if (window.BitMade) window.BitMade.queue(args);
+      break;
     case 'reply_control': // a live control the reply keeps (reply-controls.js)
       if (window.BitControls) window.BitControls.queue(args);
       break;

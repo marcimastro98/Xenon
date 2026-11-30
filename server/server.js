@@ -2351,7 +2351,7 @@ async function executeAiTool(fnName, fnArgs, deps) {
   aiTurns.toolStart(fnName);
   try {
     const out = await runAiTool(fnName, fnArgs, deps);
-    aiTurns.record(out && out.clientActions);
+    aiTurns.record(aiTurnRecord.remember(fnName, fnArgs, out)?.clientActions); // a creation's end outlives the chat
     return out;
   } finally {
     aiTurns.toolEnd(fnName);
@@ -5866,7 +5866,7 @@ const handleRequest = async (req, res) => {
         ' (7) ASK WHEN GENUINELY UNSURE: you are a real assistant, not a guesser. When a request is ambiguous, could reasonably mean different things, or would produce a big/irreversible change from an unclear instruction, ask ONE short clarifying question before acting instead of guessing. But do NOT over-ask: when the intent is clear or a sensible default obviously fits, just do it. Balance: one good question beats a wrong action, and one confident action beats a needless question.' +
 
         // ── Other rules ─────────────────────────────────────────────────────
-        aiTurnRecord.SYSTEM_NOTE +
+        aiTurnRecord.systemNote() +
         aiDeckRun.TOOL_TEXT_NOTE +
         ' TOOL CALLS: invoke functions ONLY through the native function-calling mechanism. NEVER write a tool call as plain text (e.g. "[call:...]", "default_api.…", code blocks): anything you write as text is shown and spoken to the user verbatim.' +
         ' Always reply in the same language as the user.' +
