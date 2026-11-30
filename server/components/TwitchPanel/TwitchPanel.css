@@ -203,8 +203,13 @@ body:not(.layout-editing) .twitch-notice:not([hidden]) > .twitch-notice-txt {
 /* ── Chat card ──────────────────────────────────────────────────── */
 /* No `min-height: 0` here on purpose: the card floors at its own content minimum
    (header + the chat-log's min-height), so the chat can never be squeezed below a
-   clean, readable block. It still grows to take any spare height on a tall tile. */
-.twitch-card--chat { flex: 1 1 auto; display: flex; flex-direction: column; }
+   clean, readable block. It still grows to take any spare height on a tall tile.
+   That floor holds only because the log's flex-basis is 0 (below): with `auto` the
+   log's whole history counted as the card's minimum, the card grew with every
+   message past the tile's bottom and new lines were drawn where nobody could see them.
+   The chat keeps 60% of the cards' height and never gives it up: the actions card is the
+   one that shrinks and scrolls its own controls, so a 520px tile still shows a real chat. */
+.twitch-card--chat { flex: 1 0 60%; display: flex; flex-direction: column; }
 /* Chat header: label + an expand/collapse toggle on the right. */
 .twitch-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
 .twitch-card-head .twitch-card-label { margin-bottom: 0; }
@@ -226,9 +231,12 @@ body:not(.layout-editing) .twitch-notice:not([hidden]) > .twitch-notice-txt {
 .twitch-wrap.chat-expanded .twitch-card--actions .twitch-card-label,
 .twitch-wrap.chat-expanded .twitch-card--actions .twitch-fields,
 .twitch-wrap.chat-expanded .twitch-card--actions .twitch-selrow { display: none; }
-.twitch-wrap.chat-expanded .twitch-card--chat { flex: 1 1 auto; }
+/* The pinned keys cannot shrink, so on a short tile the expanded chat takes what is left,
+   even under its usual floor, rather than running past the bottom of the tile. */
+.twitch-wrap.chat-expanded .twitch-card--chat { flex: 1 1 auto; min-height: 0; }
+.twitch-wrap.chat-expanded .twitch-chat-log { min-height: 0; }
 .twitch-chat-log {
-  flex: 1 1 auto; width: 100%; min-height: 104px;
+  flex: 1 1 0; width: 100%; min-height: 104px;
   overflow-y: auto; overflow-x: hidden;
   display: flex; flex-direction: column; gap: 3px; padding-right: 4px;
   font-size: 0.8rem; line-height: 1.4; scrollbar-width: thin;
