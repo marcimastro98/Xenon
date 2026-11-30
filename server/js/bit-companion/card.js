@@ -30,13 +30,13 @@
   let pending = null; // { key, run }: the card being drawn, shared by every redraw of the drawer
   const keyOf = (bit) => JSON.stringify([bit.number, bit.name, bit.worn, bit.founder, bit.born, bit.genes, bit.prefs?.pose, groundOf(bit), pageOf(bit)]);
 
-  // Its odds: shiny or classic green when it is, then its whole look, since one gene alone repeats
-  // across Bits (every pastel colour is 1 in 39). Also the sheet's line.
+  // Its odds: shiny or classic green when it is, then how many Bits in a hundred look more common
+  // (rarerThan; one gene's or a look's "1 in N" repeats across many Bits). Also the sheet's line.
   function rareLine(bit, say, num) {
     const top = Array.isArray(bit?.rarity) ? bit.rarity[0] : null;
     const special = top?.gene === 'shiny' ? say('mybit_rare_shiny', { n: num(top.oneIn) })
       : top?.id === 'classic' ? say('mybit_rare_classic', { n: num(top.oneIn) }) : '';
-    const look = bit?.lookOneIn > 1 ? say('mybit_look_odds', { n: num(bit.lookOneIn) }) : '';
+    const look = Number.isInteger(bit?.rarerThan) && bit.rarerThan > 0 ? say('mybit_look_rarer', { n: num(bit.rarerThan) }) : '';
     return [special, look].filter(Boolean).join(' ');
   }
 
@@ -210,7 +210,7 @@
       ctx.fillText(fitLines(ctx, said.about, W - 160, 1, 600, [34, 30, 26]).lines[0] || '', W / 2, L.about);
     }
     ctx.textAlign = 'start';
-    window.BitDna?.strip(ctx, bit, { x: 64, y: L.strip, w: W - 128, say, num, font: FONT, tone, sizes: { swatch: 80, label: 26, odds: 30 } });
+    window.BitDna?.strip(ctx, bit, { x: 64, y: L.strip, w: W - 128, say, num, font: FONT, tone, sizes: { swatch: 64, label: 24, odds: 28 } });
     return { canvas, title: said.big };
   }
 

@@ -114,10 +114,10 @@ test('the wardrobe says every item, season and way to get one in words (en.js, t
     ...Object.keys(wardrobe.SEASONS).map((s) => `mybit_season_${s}`),
     ...wardrobe.SOURCES.filter((s) => s !== 'trait' && s !== 'founder').map((s) => `mybit_get_${s}`),
     ...wardrobe.SOURCES.filter((s) => s !== 'founder').flatMap((s) => [`mybit_group_${s}`, `mybit_group_${s}_line`]),
-    'mybit_season_now', 'mybit_look_odds',
+    'mybit_season_now', 'mybit_look_rarer', 'mybit_gene_tier_c', 'mybit_gene_tier_u', 'mybit_gene_tier_r',
   ].filter((key) => !has(key));
   assert.deepEqual(missing, []);
-  for (const gone of ['mybit_gift_open', 'mybit_tier_c', 'mybit_get_daily', 'mybit_group_daily', 'mybit_rare_palette']) {
+  for (const gone of ['mybit_gift_open', 'mybit_tier_c', 'mybit_get_daily', 'mybit_group_daily', 'mybit_rare_palette', 'mybit_look_odds']) {
     assert.ok(!has(gone), `${gone} is gone`);
   }
 });

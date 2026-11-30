@@ -265,6 +265,7 @@ function view(model, now) {
     stage: stageOf(model.days.count),
     rarity: genome.rarity(genes),
     lookOneIn: genome.lookOneIn(genes),
+    rarerThan: genome.rarerThan(genes), // Bits in a hundred with a more common look
     // What it looks like, without the seed: what a widget draws it from (the SDK `bit` stream).
     genes: Object.fromEntries(GENE_KEYS.map((k) => [k, genes[k]])),
     traits: Traits.progress(model.traits),

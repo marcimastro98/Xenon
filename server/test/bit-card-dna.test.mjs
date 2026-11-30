@@ -52,14 +52,14 @@ test('the DNA strip says each gene with its true odds, the pattern counted with 
   const bit = {
     genes: { shiny: true, classic: false },
     rarity: [
-      { gene: 'shiny', chance: 1 / 4096 }, { gene: 'tip', chance: 1 / 16 }, { gene: 'pattern', chance: 1 / 24 },
+      { gene: 'shiny', tier: 'r', chance: 1 / 4096 }, { gene: 'tip', chance: 1 / 16 }, { gene: 'pattern', tier: 'u', chance: 1 / 24 },
       { gene: 'patternColor', chance: 1 / 2 }, { gene: 'palette', chance: 1 / 64 }, { gene: 'eyes', chance: 1 / 8 }, { gene: 'cheeks', chance: 1 / 6 },
     ],
   };
   assert.deepEqual(JSON.parse(JSON.stringify(D.genes(bit))), [
-    { key: 'shiny', oneIn: 4096 }, { key: 'palette', oneIn: 64 }, { key: 'pattern', oneIn: 48 },
-    { key: 'tip', oneIn: 16 }, { key: 'eyes', oneIn: 8 }, { key: 'cheeks', oneIn: 6 },
-  ]);
+    { key: 'shiny', oneIn: 4096, tier: 'r' }, { key: 'palette', oneIn: 64, tier: 'c' }, { key: 'pattern', oneIn: 48, tier: 'u' },
+    { key: 'tip', oneIn: 16, tier: 'c' }, { key: 'eyes', oneIn: 8, tier: 'c' }, { key: 'cheeks', oneIn: 6, tier: 'c' },
+  ], 'a gene without a tier reads as common; the pattern takes the rarer of it and its colour');
   assert.equal(D.genes({ ...bit, genes: { classic: true } })[0].key, 'classic');
   assert.equal(D.genes({ genes: {} }).length, 0, 'no odds known: no strip');
 });
