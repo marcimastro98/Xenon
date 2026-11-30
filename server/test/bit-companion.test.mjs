@@ -30,7 +30,7 @@ const SETUP = 'js/bit-companion/room-setup.js';
 const egg = (prefs = {}) => ({ ok: true, hatched: false, stage: 'egg', founder: false, prefs: { ...PREFS, ...prefs }, everywhere: true, reactionsPerHour: 6 });
 const born = (prefs = {}, more = {}) => ({
   ...egg(prefs), hatched: true, seed: SEED, number: 1284, local: false, born: '2026-11-24T20:00:00.000Z', name: '', worn: [], owned: [],
-  days: 3, stage: 'baby', rarity: [{ gene: 'tip', id: 'leaf', chance: 0.01, oneIn: 100 }], lookOneIn: 52000,
+  days: 3, stage: 'baby', rarity: [{ gene: 'tip', id: 'leaf', chance: 0.01, oneIn: 100 }], lookOneIn: 52000, rarerThan: 40,
   traits: [{ id: 'gamer', item: 'headset', progress: 0.5, earned: false }], items: HUB_ITEMS,
   // On the site by default (server/bit/publish.js showNew), as a Bit born with the hub's number is.
   shown: true, page: 'https://xenon-app.com/bit.html#1284', ...more,
@@ -260,7 +260,7 @@ test('tapping its computer opens the stage of its birth, never its room; the Bit
   openAbout(r);
   assert.ok(sheet.querySelector('.broom-drawer .bitc-name input'), 'its name, in the drawer');
   const facts = sheet.querySelectorAll('.bitc-facts li').map((li) => li.textContent);
-  assert.deepEqual(facts, ['mybit_number', 'mybit_age', 'mybit_look_odds'], 'the odds of its whole look, never of one gene');
+  assert.deepEqual(facts, ['mybit_number', 'mybit_age', 'mybit_look_rarer'], 'how its whole look ranks among Bits, never the odds of one gene');
 });
 
 test('its room never hatches it: the button there opens the stage and the room closes under it', async () => {

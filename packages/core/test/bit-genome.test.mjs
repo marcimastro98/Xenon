@@ -88,6 +88,36 @@ test('rarity lists every visible trait, rarest first', () => {
   assert.ok(r.length >= 6);
   for (let i = 1; i < r.length; i++) assert.ok(r[i - 1].chance <= r[i].chance);
   for (const t of r) assert.equal(t.oneIn, Math.round(1 / t.chance));
+  for (const t of r) assert.ok(['c', 'u', 'r'].includes(t.tier), `${t.gene} has a tier`);
+});
+
+test('a tier is the same for every variant inside it, so its odds are too', () => {
+  for (const seed of seeds(300, 'tiers')) {
+    for (const t of genome.rarity(genome.decode(seed))) {
+      if (t.gene === 'palette' && t.id === 'classic') assert.equal(t.tier, 'r');
+      if (t.gene === 'shiny') assert.equal(t.tier, 'r');
+    }
+  }
+  const commons = G.EYES.filter((v) => v.tier === 'c').map((v) => genome.odds(G.EYES, v.id));
+  assert.equal(new Set(commons).size, 1, 'every common eye is as likely as the others');
+});
+
+test('rarerThan: the share of Bits with a more common look, as a simulation of many Bits finds it', () => {
+  const list = seeds(4000, 'rarer').map((seed) => genome.decode(seed));
+  const odds = list.map((g) => genome.lookOneIn(g));
+  for (const g of list.slice(0, 60)) {
+    const p = genome.rarerThan(g);
+    assert.ok(Number.isInteger(p) && p >= 0 && p <= 99, `${p} is a whole percent`);
+    const mine = genome.lookOneIn(g);
+    const seen = (odds.filter((n) => n < mine * 0.999999).length / odds.length) * 100;
+    assert.ok(Math.abs(seen - p) < 4, `rarerThan ${p} vs ${seen.toFixed(1)} seen`);
+  }
+  const counts = new Map();
+  for (const g of list) counts.set(genome.rarerThan(g), (counts.get(genome.rarerThan(g)) || 0) + 1);
+  assert.ok(counts.size > 20, 'it tells Bits apart: many different values');
+  const plain = list.find((g) => genome.rarerThan(g) === 0);
+  assert.ok(plain, 'the most common looks are rarer than no one');
+  assert.equal(genome.rarerThan({ ...plain, shiny: true }), 99, 'a shiny is rarer than nearly every Bit');
 });
 
 test('every palette is complete and the classic one is the logo green', () => {

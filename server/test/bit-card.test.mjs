@@ -43,13 +43,15 @@ test('the card: the name first, then the number and the hatch day in one sentenc
   // Born on this PC, offline: no number, no odds to show.
   const local = JSON.parse(JSON.stringify(C.words({ born: 'not a date' }, say, num, () => '')));
   assert.deepEqual([local.big, local.small, local.about], ['mybit_title', '', '']);
-  // One gene alone repeats across Bits (every pastel colour is 1 in 39): the line gives the whole look's odds.
-  assert.equal(C.rareLine({ rarity: [{ gene: 'eyes', id: 'gold', oneIn: 40 }], lookOneIn: 52000 }, say, num), 'mybit_look_odds{"n":"52000"}');
+  // One gene alone, or a look's "1 in N", repeats across many Bits: the line says how many Bits in a
+  // hundred look more common.
+  assert.equal(C.rareLine({ rarity: [{ gene: 'eyes', id: 'gold', oneIn: 40 }], lookOneIn: 52000, rarerThan: 63 }, say, num), 'mybit_look_rarer{"n":"63"}');
   assert.equal(C.rareLine(null, say, num), '');
-  assert.equal(C.rareLine({ rarity: [{ gene: 'eyes', id: 'gold', oneIn: 40 }] }, say, num), '', 'no look odds, no line');
-  assert.equal(C.rareLine({ rarity: [{ gene: 'shiny', id: 'shiny', oneIn: 4096 }], lookOneIn: 9000000 }, say, num),
-    'mybit_rare_shiny{"n":"4096"} mybit_look_odds{"n":"9000000"}', 'shiny first, then the whole look');
-  assert.equal(C.rareLine({ rarity: [{ gene: 'palette', id: 'classic', oneIn: 512 }], lookOneIn: 1 }, say, num), 'mybit_rare_classic{"n":"512"}');
+  assert.equal(C.rareLine({ rarity: [{ gene: 'eyes', id: 'gold', oneIn: 40 }], lookOneIn: 75170, rarerThan: 0 }, say, num), '', 'one of the most common looks: no line');
+  assert.equal(C.rareLine({ rarity: [{ gene: 'eyes', id: 'gold', oneIn: 40 }] }, say, num), '', 'not known, no line');
+  assert.equal(C.rareLine({ rarity: [{ gene: 'shiny', id: 'shiny', oneIn: 4096 }], rarerThan: 99 }, say, num),
+    'mybit_rare_shiny{"n":"4096"} mybit_look_rarer{"n":"99"}', 'shiny first, then the whole look');
+  assert.equal(C.rareLine({ rarity: [{ gene: 'palette', id: 'classic', oneIn: 512 }], rarerThan: 0 }, say, num), 'mybit_rare_classic{"n":"512"}');
   assert.equal(C.aboutLine({ founder: true }, say, num, 'en'), 'mybit_founder');
 });
 

@@ -15,7 +15,7 @@ function brief(view) {
   if (!view.hatched) return { hatched: false, founder: view.founder, place: view.prefs.place };
   return {
     hatched: true, name: view.name, number: view.number, local: view.local, founder: view.founder,
-    stage: view.stage, days: view.days, lookOneIn: view.lookOneIn,
+    stage: view.stage, days: view.days, lookOneIn: view.lookOneIn, rarerThan: view.rarerThan,
     traits: view.traits.map((t) => ({ id: t.id, item: t.item, progress: t.progress, earned: t.earned })),
     worn: view.worn, owned: view.owned,
     // Its page on xenon-app.com: only the person shows or hides it, on its sheet.

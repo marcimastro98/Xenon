@@ -47,19 +47,30 @@
     });
   }
 
-  // The genes the strip shows, with their true odds: the pattern counts with its colour.
+  const TIERS = ['c', 'u', 'r']; // common, uncommon, rare (Xenon.bitGenome.rarity)
+
+  // The genes the strip shows, with their true odds and tier: the pattern counts with its colour.
   function genes(bit) {
     const by = new Map((Array.isArray(bit?.rarity) ? bit.rarity : []).map((t) => [t.gene, t]));
     const odds = (...keys) => {
       const chance = keys.map((k) => by.get(k)?.chance).filter((v) => v > 0).reduce((a, b) => a * b, 1);
       return chance < 1 ? Math.round(1 / chance) : 0;
     };
+    const tier = (...keys) => TIERS[Math.max(0, ...keys.map((k) => TIERS.indexOf(by.get(k)?.tier)))];
+    const gene = (key, ...keys) => ({ key, oneIn: odds(...keys), tier: tier(...keys) });
     const out = [];
-    if (bit?.genes?.shiny) out.push({ key: 'shiny', oneIn: odds('shiny') });
-    out.push({ key: bit?.genes?.classic ? 'classic' : 'palette', oneIn: odds('palette') });
-    out.push({ key: 'pattern', oneIn: odds('pattern', 'patternColor') });
-    for (const key of ['tip', 'eyes', 'cheeks']) out.push({ key, oneIn: odds(key) });
+    if (bit?.genes?.shiny) out.push(gene('shiny', 'shiny'));
+    out.push(gene(bit?.genes?.classic ? 'classic' : 'palette', 'palette'));
+    out.push(gene('pattern', 'pattern', 'patternColor'));
+    for (const key of ['tip', 'eyes', 'cheeks']) out.push(gene(key, key));
     return out.filter((g) => g.oneIn > 1);
+  }
+
+  // One line of the strip, centred on cx, its font shrunk until it fits the gene's column.
+  function line(ctx, text, cx, y, maxW, weight, size, font) {
+    let px = size;
+    do ctx.font = `${weight} ${px--}px ${font}`; while (px > size * 0.6 && ctx.measureText(text).width > maxW);
+    ctx.fillText(text, cx, y);
   }
 
   // Part of the Bit standing still, from cell (x, y), `cells` wide, into a square of `size` px.
@@ -94,8 +105,9 @@
   }
 
   /**
-   * The strip of genes across `w` px from (x, y): a swatch from this Bit, the gene's name and
-   * "1 in N". Returns its height.
+   * The strip of genes across `w` px from (x, y): a swatch from this Bit, the gene's name, its
+   * tier and, when it is not a common one, "1 in N" (every common variant has the same odds, so
+   * the number would read the same on most Bits). Returns its height.
    */
   function strip(ctx, bit, opts) {
     const { x, y, w, say, num, font, tone, sizes } = opts;
@@ -112,15 +124,17 @@
       ctx.fillRect(cx - side / 2 - 4, y - 4, side + 8, side + 8);
       swatch(ctx, g.key, look, { x: cx - side / 2, y }, side);
       ctx.globalAlpha = 1;
+      const maxW = step - 12;
+      const at = y + side + sizes.label + 14;
       ctx.fillStyle = tone.muted;
-      ctx.font = `500 ${sizes.label}px ${font}`;
-      ctx.fillText(say(`mybit_dna_${g.key}`), cx, y + side + sizes.label + 14);
-      ctx.fillStyle = tone.text;
-      ctx.font = `700 ${sizes.odds}px ${font}`;
-      ctx.fillText(say('mybit_one_in', { n: num(g.oneIn) }), cx, y + side + sizes.label + sizes.odds + 24);
+      line(ctx, say(`mybit_dna_${g.key}`), cx, at, maxW, 500, sizes.label, font);
+      ctx.fillStyle = g.tier === 'c' ? tone.muted : tone.text;
+      line(ctx, say(`mybit_gene_tier_${g.tier}`), cx, at + sizes.odds + 8, maxW, g.tier === 'c' ? 600 : 800, sizes.odds, font);
+      ctx.fillStyle = tone.muted;
+      if (g.tier !== 'c') line(ctx, say('mybit_one_in', { n: num(g.oneIn) }), cx, at + sizes.odds + sizes.label + 14, maxW, 500, sizes.label, font);
     });
     ctx.textAlign = 'start';
-    return side + sizes.label + sizes.odds + 30;
+    return side + 2 * sizes.label + sizes.odds + 40;
   }
 
   window.BitDna = { POSES, poseOf, nextPose, pose, colors, genes, strip };

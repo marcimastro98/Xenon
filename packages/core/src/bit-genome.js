@@ -143,27 +143,78 @@
     return (PALETTES.length + 1) * colourings * G.TIPS.length * G.EYES.length * G.CHEEKS.length * 2;
   }
 
+  const tierOf = (list, id) => list.find((x) => x.id === id)?.tier || 'c';
+
   /**
-   * The chance of each visible trait, rarest first, for the birth card.
-   * @returns {{gene: string, id: string, chance: number, oneIn: number}[]}
+   * The chance of each visible trait, rarest first, for the birth card, with its tier: c(ommon),
+   * u(ncommon) or r(are). Every variant of a tier has the same odds, so a common one says little.
+   * @returns {{gene: string, id: string, tier: string, chance: number, oneIn: number}[]}
    */
   function rarity(g) {
     const paletteChance = g.classic ? G.CLASSIC_ODDS : (1 - G.CLASSIC_ODDS) * odds(PALETTES, g.palette);
     const pattern = G.PATTERNS.find((p) => p.id === g.pattern);
     const traits = [
-      { gene: 'palette', id: g.palette, chance: paletteChance },
-      { gene: 'pattern', id: g.pattern, chance: odds(G.PATTERNS, g.pattern) },
-      { gene: 'tip', id: g.tip, chance: odds(G.TIPS, g.tip) },
-      { gene: 'eyes', id: g.eyes, chance: odds(G.EYES, g.eyes) },
-      { gene: 'cheeks', id: g.cheeks, chance: odds(G.CHEEKS, g.cheeks) },
+      { gene: 'palette', id: g.palette, tier: g.classic ? 'r' : tierOf(PALETTES, g.palette), chance: paletteChance },
+      { gene: 'pattern', id: g.pattern, tier: tierOf(G.PATTERNS, g.pattern), chance: odds(G.PATTERNS, g.pattern) },
+      { gene: 'tip', id: g.tip, tier: tierOf(G.TIPS, g.tip), chance: odds(G.TIPS, g.tip) },
+      { gene: 'eyes', id: g.eyes, tier: tierOf(G.EYES, g.eyes), chance: odds(G.EYES, g.eyes) },
+      { gene: 'cheeks', id: g.cheeks, tier: tierOf(G.CHEEKS, g.cheeks), chance: odds(G.CHEEKS, g.cheeks) },
     ];
-    if (pattern && pattern.role === 'mark') traits.push({ gene: 'patternColor', id: g.patternColor, chance: odds(G.PATTERN_COLORS, g.patternColor) });
-    if (g.shiny) traits.push({ gene: 'shiny', id: 'shiny', chance: G.SHINY_ODDS });
+    if (pattern && pattern.role === 'mark') {
+      traits.push({ gene: 'patternColor', id: g.patternColor, tier: tierOf(G.PATTERN_COLORS, g.patternColor), chance: odds(G.PATTERN_COLORS, g.patternColor) });
+    }
+    if (g.shiny) traits.push({ gene: 'shiny', id: 'shiny', tier: 'r', chance: G.SHINY_ODDS });
     return traits.map((t) => ({ ...t, oneIn: Math.round(1 / t.chance) })).sort((a, b) => a.chance - b.chance);
   }
 
-  /** How many Bits it takes, on average, to see this whole look once: every visible gene's odds together. */
-  const lookOneIn = (g) => Math.round(1 / rarity(g).reduce((p, t) => p * t.chance, 1));
+  const lookChance = (g) => rarity(g).reduce((p, t) => p * t.chance, 1);
 
-  return { VERSION, PALETTES, palette, normalizeSeed, decode, fingerprint, lookCount, rarity, lookOneIn, odds, stream };
+  /** How many Bits it takes, on average, to see this whole look once: every visible gene's odds together. */
+  const lookOneIn = (g) => Math.round(1 / lookChance(g));
+
+  /**
+   * Each gene as groups of variants with the same odds: [chance of one variant, share of Bits in the group].
+   * @param {{id: string, tier: string}[]} list
+   * @param {number} [scale] the share of Bits that draw from this list at all
+   * @param {(v: any) => number} [split] how many ways one variant splits again (a marking's colours)
+   * @returns {[number, number][]}
+   */
+  function groupsOf(list, scale = 1, split = () => 1) {
+    const out = new Map();
+    for (const v of list) {
+      const chance = scale * odds(list, v.id) * split(v);
+      out.set(chance, (out.get(chance) || 0) + scale * odds(list, v.id));
+    }
+    return [...out];
+  }
+
+  // Every look's odds with the share of Bits that have looks that likely, built once: a few hundred
+  // groups, since variants of one tier share their odds.
+  let lookGroups = null;
+  function allLooks() {
+    if (lookGroups) return lookGroups;
+    const marks = G.PATTERN_COLORS.length;
+    const genes = [
+      [[G.CLASSIC_ODDS, G.CLASSIC_ODDS], ...groupsOf(PALETTES, 1 - G.CLASSIC_ODDS)],
+      groupsOf(G.PATTERNS, 1, (p) => (p.role === 'mark' ? 1 / marks : 1)),
+      groupsOf(G.TIPS),
+      groupsOf(G.EYES),
+      groupsOf(G.CHEEKS),
+      [[G.SHINY_ODDS, G.SHINY_ODDS], [1, 1 - G.SHINY_ODDS]],
+    ];
+    lookGroups = genes.reduce((acc, groups) => acc.flatMap(([c, s]) => groups.map(([c2, s2]) => [c * c2, s * s2])), [[1, 1]]);
+    return lookGroups;
+  }
+
+  /**
+   * How many Bits in a hundred have a more common look than this one, rounded down: 0 for the
+   * most common looks. It moves from Bit to Bit where "1 in N" for one gene does not.
+   */
+  function rarerThan(g) {
+    const mine = lookChance(g) * (1 + 1e-9); // the same odds computed in another order are not "more common"
+    const share = allLooks().reduce((s, [chance, part]) => (chance > mine ? s + part : s), 0);
+    return Math.min(99, Math.floor(share * 100 + 1e-9));
+  }
+
+  return { VERSION, PALETTES, palette, normalizeSeed, decode, fingerprint, lookCount, rarity, lookOneIn, rarerThan, odds, stream };
 });
