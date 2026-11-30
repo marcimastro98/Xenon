@@ -10,7 +10,7 @@ const SETTLE_MS = 350;
 const now = new Date().toISOString();
 const DROPS = {
   aurora: { id: 'aurora', name: 'Aurora', description: 'A pack about the northern sky.', tier: 'limited', left: 3, total: 50, addedAt: now, main: false },
-  river: { id: 'river', name: 'River', description: 'A pack about a river.', tier: 'supporters', sparks: 300, addedAt: now, main: false },
+  river: { id: 'river', name: 'River', description: 'A pack about a river.', paper: { bg: '#f6f7f1', text: '#1d2320' }, tier: 'supporters', sparks: 300, addedAt: now, main: false },
   main: { id: 'harbour', name: 'Harbour', description: 'The drop of the month: a whole look for a rainy evening.', tier: 'supporters', addedAt: now, main: true },
 };
 
@@ -114,11 +114,15 @@ export function newsFlows({ newWorld, bootPage, look, card, stage, check, judge,
     { view: 'news', drops: [DROPS.aurora, DROPS.river], on: '.bm-card.is-news', scope: '.bm-card', sizes: ['small-phone', 'phone', 'desktop', 'edge'] },
     { view: 'news-stage', drops: [DROPS.main], on: '.bm-stage', scope: '.bm-stage', sizes: ['small-phone', 'desktop', 'edge'] },
     { view: 'alerts-news', drops: [DROPS.aurora, DROPS.river], on: '.bm-card.is-news', scope: '.bm-card', sizes: ['desktop', 'edge'], alerts: true },
+    // A drop in its Store colours, and one whose picture never comes: the Store's own drawing takes its place.
+    { view: 'news-paper', drops: [DROPS.river], on: '.bm-card.is-news.is-paper', scope: '.bm-card', sizes: ['phone', 'desktop', 'edge'] },
+    { view: 'news-no-picture', drops: [DROPS.river], on: '.bm-card.is-news .bm-media .bm-cover', scope: '.bm-card', sizes: ['phone', 'desktop'], noPictures: true },
+    { view: 'alerts-news-no-picture', drops: [DROPS.river], on: '.bm-card.is-news .bm-media .bm-cover', scope: '.bm-card', sizes: ['desktop'], noPictures: true, alerts: true },
   ];
 
   async function sweepOne(browser, base, size, lang, swept) {
     // The page starts in the language: one chosen later is fetched first, and the news would be told in English.
-    const world = newWorld({ drops: swept.drops, language: lang, ...(swept.alerts ? { usageMode: 'widgets' } : {}) });
+    const world = newWorld({ drops: swept.drops, language: lang, noPictures: !!swept.noPictures, ...(swept.alerts ? { usageMode: 'widgets' } : {}) });
     const { ctx, page, errors } = await bootPage(browser, base, size, world, swept.alerts ? ALERTS : {});
     const tag = `${size.name}/${lang}/${swept.view}`;
     try {
@@ -126,7 +130,7 @@ export function newsFlows({ newWorld, bootPage, look, card, stage, check, judge,
       const spoken = await page.evaluate(() => document.documentElement.lang);
       check(`${tag} in its language`, spoken.startsWith(lang), spoken);
       await tell(page);
-      await page.locator(swept.on).waitFor({ timeout: 6000 });
+      await page.locator(swept.on).waitFor({ timeout: 10000 });
       await page.waitForTimeout(SETTLE_MS);
       await judge(page, size, lang, swept.view, swept.scope);
       check(`${tag} no page errors`, !errors.length, errors.join(' | '));

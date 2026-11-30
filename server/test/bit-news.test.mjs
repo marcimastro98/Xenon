@@ -24,7 +24,7 @@ const NEWS = {
   media: { type: 'image', url: 'https://assets.example/aurora.webp' }, action: { type: 'store', label: 'See in the Store' },
 };
 
-function cardRig({ stays = true, count = 2, openStage = null, win = {}, alerts = false } = {}) {
+function cardRig({ stays = true, count = 2, openStage = null, win = {}, alerts = false, look = {} } = {}) {
   const { document } = makeDom();
   if (alerts) document.documentElement.setAttribute('data-screen-alerts', '');
   const timers = new Map();
@@ -43,7 +43,7 @@ function cardRig({ stays = true, count = 2, openStage = null, win = {}, alerts =
     read: () => calls.push('read'),
     run: () => calls.push('run'),
     done() {}, answer() {},
-    card: { open: true, eyebrow: () => 'New in the Store', offer: () => 'Supporters · 300 Sparks', count: () => count, stays },
+    card: { open: true, eyebrow: () => 'New in the Store', offer: () => 'Supporters · 300 Sparks', count: () => count, stays, ...look },
   };
   if (openStage) hands.openStage = () => calls.push('stage');
   const remove = window.XenonBitCard.card(NEWS, hands);
@@ -67,6 +67,39 @@ test('news opens at once: its picture, what it is and what it costs', () => {
   assert.equal(r.text('.bm-text'), 'A pack about the northern sky.');
   assert.equal(r.text('.bm-go'), 'See in the Store');
   assert.equal(r.text('.bm-quiet'), 'bm_not_now');
+});
+
+test('a picture that does not come is asked for again, then as png, then the Store draws the entry', () => {
+  let drawn = 0;
+  const r = cardRig({
+    look: {
+      art: () => { drawn++; const art = r.document.createElement('canvas'); art.className = 'art'; return art; },
+      dress: (root) => root.classList.add('is-paper'),
+    },
+  });
+  assert.ok(r.root().classList.contains('is-paper'), 'the news wears its own colours');
+  const img = () => r.document.querySelector('.bm-media img');
+  const fail = () => img().dispatchEvent({ type: 'error' });
+  assert.equal(img().src, NEWS.media.url);
+  fail();
+  assert.equal(img().src, NEWS.media.url, 'the second try waits a moment');
+  r.wait();
+  assert.equal(img().src, NEWS.media.url + '?again=1', 'past what the browser kept of the miss');
+  fail();
+  r.wait();
+  assert.equal(img().src, 'https://assets.example/aurora.png');
+  assert.equal(drawn, 0);
+  fail();
+  assert.equal(drawn, 1);
+  assert.ok(r.document.querySelector('.bm-media .art'), 'the frame keeps the Store drawing, never empty');
+});
+
+test('with nothing to draw in its place, a picture that does not come takes its frame away', () => {
+  const r = cardRig();
+  const fail = () => r.document.querySelector('.bm-media img').dispatchEvent({ type: 'error' });
+  fail(); r.wait(); fail(); r.wait(); fail();
+  assert.equal(r.document.querySelector('.bm-media'), null);
+  assert.equal(r.text('.bm-title'), 'Aurora', 'the words stay');
 });
 
 test('it stays until somebody is at the screen, then steps aside with its count', () => {

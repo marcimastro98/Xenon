@@ -54,6 +54,17 @@ test('limited editions are told first, then the newest; the wire shape names no 
   assert.deepEqual(out[1], { id: 'b', name: 'B', description: '', tier: 'supporters', sparks: 300, addedAt: day(1), main: false });
 });
 
+test('the news carries its Store paper and ink, only when both are checked hex and text reads on them', () => {
+  const [one] = rules.select([pack('p', { preview: { bg: '#f6f7f1', text: '#1d2320', accent: '#6b2a8c' } })], { now: NOW });
+  assert.deepEqual(one.paper, { bg: '#f6f7f1', text: '#1d2320' });
+  const paper = (preview) => rules.select([pack('q', { preview })], { now: NOW })[0].paper;
+  assert.equal(paper({ bg: '#fff', text: '#000' }), undefined, 'short hex is left to the Store');
+  assert.equal(paper({ bg: '#f6f7f1' }), undefined, 'one colour alone says nothing about what can be read');
+  assert.equal(paper({ bg: 'red;x', text: '#000000' }), undefined);
+  assert.equal(paper({ bg: '#777777', text: '#888888' }), undefined, 'grey on grey would not read');
+  assert.equal(paper(null), undefined);
+});
+
 test('the main drop is the featured one, for 14 days, on a PC installed before it came out', () => {
   const main = (extra) => rules.select([pack('m', { featured: 'main', ...extra }), pack('n')], { now: NOW, installedDay: day(20) });
   assert.deepEqual(main({}).map((d) => d.main), [true, false]);

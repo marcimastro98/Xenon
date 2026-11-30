@@ -54,7 +54,7 @@
 .bm-line { margin-top: 2px; font: 400 15px / 1.3 var(--wn-body); color: var(--wn-text-2); }
 
 .bm-media { aspect-ratio: 16 / 9; max-height: 40vh; width: 100%; overflow: hidden; border-radius: 9px 9px 0 0; background: var(--wn-paper-3); }
-.bm-media img, .bm-media video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+.bm-media :is(img, video, canvas) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
 
 .bm-body { padding: 8px 18px 0; }
 .bm-text { margin: 0; font: 400 16px / 1.4 var(--wn-body); overflow-wrap: anywhere; }
@@ -109,6 +109,47 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .bm-scrim, .rn-corner
 .bm-eyebrow { margin-bottom: 2px; font: 600 13px / 1.2 var(--wn-body); color: var(--wn-text-2); }
 .bm-card.is-news .bm-line { font-weight: 600; color: var(--wn-text); }
 .bm-card.is-news .bm-x { align-self: flex-start; }
+/* As its Store page shows it: the picture large, then the name large, the price and one
+   sentence. Bit only says who brings it: small, beside the words, never over the picture. */
+.bm-card.is-news.is-open { width: min(560px, calc(100vw - 32px)); }
+.bm-card.is-news .bm-media { aspect-ratio: 16 / 10; max-height: 50vh; }
+.bm-card.is-news .bm-head,
+.bm-card.is-news .bm-head.is-over { align-items: flex-start; gap: 10px; padding: 16px 10px 0 18px; }
+.bm-card.is-news .bm-head .bm-bit { width: 40px; height: 38px; margin: 0; }
+.bm-card.is-news .bm-head.is-over .bm-words { padding: 0; }
+.bm-card.is-news .bm-eyebrow { margin-bottom: 4px; }
+.bm-card.is-news .bm-title { font-size: 30px; line-height: 1.08; }
+.bm-card.is-news .bm-line { margin-top: 6px; font-size: 16px; font-weight: 700; }
+.bm-card.is-news .bm-body { padding: 8px 18px 0 68px; }
+.bm-card.is-news .bm-text {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  font-size: 15px; color: var(--wn-text-2);
+}
+.bm-card.is-news .bm-foot { padding: 16px 18px 18px; }
+.bm-card.is-news .bm-go { min-height: 48px; padding: 0 22px; }
+/* A picture that did not come: the name on the drop's own paper (catalog-drop.js art). */
+.bm-cover {
+  display: grid; place-items: center; width: 100%; height: 100%; padding: 24px;
+  background: var(--wn-paper-3); color: var(--wn-text);
+  font: 800 clamp(28px, 6vw, 56px) / 1.05 var(--wn-display); text-align: center; overflow-wrap: anywhere;
+}
+.bm-offer-sparks { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.bm-offer-sparks .xspark { flex: none; width: 16px; height: 16px; }
+/* In the entry's own paper and ink (catalog-drop.js dress), on every style: the doubled class
+   outweighs the Liquid sheet (styles/liquid-sheets.css). The pair was checked readable. */
+:root .bm-card.bm-card.is-news.is-paper {
+  --wn-paper-3: color-mix(in srgb, var(--bm-ink) 8%, var(--bm-paper));
+  --wn-rule-2: color-mix(in srgb, var(--bm-ink) 18%, var(--bm-paper));
+  --wn-text: var(--bm-ink);
+  --wn-text-2: color-mix(in srgb, var(--bm-ink) 78%, var(--bm-paper));
+  --wn-main: var(--bm-ink);
+  --wn-main-ink: var(--bm-paper);
+  background: var(--bm-paper);
+  color: var(--bm-ink);
+  border-color: var(--wn-rule-2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .bm-also { margin: 8px 0 0; font: 400 14px / 1.35 var(--wn-body); color: var(--wn-text-2); overflow-wrap: anywhere; }
 
 /* In the clock, on both bars. First in the row: it is the one thing there that waits. */
@@ -129,7 +170,12 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .bm-scrim, .rn-corner
   .bm-head { flex-wrap: wrap; }
   .bm-head .bm-words { flex-basis: calc(100% - 80px); }
   .bm-head .bm-go { margin-left: auto; }
-  .bm-card.is-news .bm-head { flex-wrap: nowrap; }   /* Bit, the words and the cross on one row */
+  .bm-card.is-news .bm-head { flex-wrap: nowrap; padding: 14px 6px 0 14px; }   /* Bit, the words and the cross on one row */
+  .bm-card.is-news .bm-media { aspect-ratio: 16 / 9; max-height: 34vh; }
+  .bm-card.is-news .bm-title { font-size: 24px; }
+  .bm-card.is-news .bm-body { padding: 6px 14px 0; }
+  .bm-card.is-news .bm-foot { padding: 12px 14px 14px; }
+  .bm-card.is-news .bm-go { flex: 1 1 auto; }
   /* Over the dock (PhoneView/PhoneViewDock.css lifts it), a tall card still ends under the top of the screen. */
   .is-phone .bm-card:not(.is-face) { max-height: calc(100vh - var(--ph-dock-h, 64px) - var(--ph-bottom-lift, 0px) - 28px); }
 }

@@ -30,7 +30,7 @@
   const LOOK_EVERY = 60 * 60 * 1000;   // a drop published while the page stays open
   const LOOK_GAP = 5 * 60 * 1000;      // coming back into view asks again, not at every glance
   const MAX_PKGS = 200;                // as many as the address reads (server/store-drops/routes.js)
-  const LEAD_MAX = 240;                // the card tells the opening; the Store page has the rest
+  const LEAD_MAX = 140;                // the card tells what it is in a sentence; the Store page has the rest
 
   let news = [];                       // the engine's last answer: what the card lists and Bit's face counts
   let lastLook = 0;
@@ -52,19 +52,50 @@
 
   const tier = (drop) => (drop.tier === 'limited' ? t('gallery_limited_section', 'Limited edition') : t('gallery_supporters_section', 'Supporters'));
 
-  // What it costs or who it is for, in the catalog's own words and with the copies left NOW:
-  // a number filed with the message would go on saying yesterday's stock.
+  // What it costs or who it is for, as the Store's page says it, with the copies left NOW: a
+  // number filed with the message would go on saying yesterday's stock. A supporter drop is
+  // included in the pass, or bought alone for its Sparks.
   function offer(msg) {
     const drop = dropOf(msg);
     if (!drop) return '';
-    const words = [tier(drop)];
-    if (drop.tier === 'limited' && drop.total > 0) words.push(t('gallery_limited_left', '{n} of {t} left').replace('{n}', String(drop.left)).replace('{t}', String(drop.total)));
-    else if (drop.sparks > 0) words.push(t('gallery_sparks_price', '{n} Sparks').replace('{n}', String(drop.sparks)));
-    return words.join(' · ');
+    if (drop.tier === 'limited') {
+      const left = drop.total > 0 ? t('gallery_limited_left', '{n} of {t} left').replace('{n}', String(drop.left)).replace('{t}', String(drop.total)) : '';
+      return left ? tier(drop) + ', ' + left : tier(drop);
+    }
+    const line = document.createElement('span');
+    line.className = 'bm-offer';
+    line.append(t('gallery_hero_supporters', 'Included for supporters'));
+    if (drop.sparks > 0) {
+      const price = document.createElement('span');
+      price.className = 'bm-offer-sparks';
+      if (window.XenonCredits?.spark) price.append(window.XenonCredits.spark({ still: true }));
+      price.append(t('gallery_sparks_price', '{n} Sparks').replace('{n}', String(drop.sparks)));
+      const [before, after = ''] = t('gallery_or_sparks', 'or {price}').split('{price}');
+      line.append(' ' + before, price, after);
+    }
+    return line;
   }
 
-  // A Store description is written for its page: the card keeps the words before its list,
-  // in whole sentences, and one sentence too long ends on a word.
+  // The drop in its Store colours, as the engine sends them: only a pair that reads.
+  function dress(root, msg) {
+    const p = dropOf(msg)?.paper;
+    if (!p) return;
+    root.classList.add('is-paper');
+    root.style.setProperty('--bm-paper', p.bg);
+    root.style.setProperty('--bm-ink', p.text);
+  }
+
+  // A picture that does not come leaves a cover with the name, in the drop's colours: never an
+  // empty frame, and the same on the alerts window, where the Store is not loaded.
+  function art(msg) {
+    const drop = dropOf(msg);
+    if (!drop) return null;
+    const cover = document.createElement('div');
+    cover.className = 'bm-cover';
+    cover.textContent = drop.name;
+    return cover;
+  }
+
   function lead(text) {
     const before = String(text).split(/\s•\s/)[0].trim();
     let out = '';
@@ -148,6 +179,8 @@
         open: true,
         eyebrow: () => t('drop_new_in_store', 'New in the Store'),
         offer,
+        dress,
+        art,
         count: () => waiting().length,
         // The alerts window lies over the screen somebody works on: there it steps aside by the clock.
         stays: window.BitMessages.surface !== 'screen',

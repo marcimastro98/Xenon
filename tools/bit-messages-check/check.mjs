@@ -118,7 +118,7 @@ async function fence(page, world, host) {
   await page.route('**/*', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
-    if (url.hostname === 'assets.xenon-app.com') return route.fulfill({ status: 200, contentType: 'image/webp', body: PICTURE });
+    if (url.hostname === 'assets.xenon-app.com') return world.noPictures ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ status: 200, contentType: 'image/webp', body: PICTURE });
     if (url.host !== host) return route.abort();
     if (url.pathname === '/layer-i18n.js') {
       return route.fulfill({ status: 200, contentType: 'text/javascript', body: await LayerStrings.scriptFor(['en', world.language]) });

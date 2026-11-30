@@ -1,10 +1,13 @@
 'use strict';
+
 // Which of the Store's news this PC is told about. A paid creation (a Supporters pack or a
 // limited edition with copies left) published in the last 30 days that this PC does not have
 // is news; the month's main drop (`featured: 'main'` in the catalog, the hub allows one) is
 // the only one that may take the whole screen, for 14 days and only on a PC that was already
 // installed when it came out. Pure: the catalog, the receipts and the clock are handed in.
 // The page turns each one into a message of Bit's (js/store-catalog/catalog-drop.js).
+
+const { contrast } = require('../shared/src/bit-color.js');
 
 const DAY = 24 * 3600 * 1000;
 const RECENT_MS = 30 * DAY;
@@ -58,12 +61,24 @@ function isMain(entry, now, installedDay) {
   return !Number.isFinite(since) || at >= since;
 }
 
+// The entry's own paper and ink (the catalog's checked hex), so the news wears the colours its
+// Store page has: both, and only when text can be read on it (the Store's own bar, 4.5:1).
+const HEX_RE = /^#[0-9a-f]{6}$/i;
+const READABLE = 4.5;
+function paperOf(preview) {
+  const p = preview && typeof preview === 'object' ? preview : {};
+  if (!HEX_RE.test(String(p.bg)) || !HEX_RE.test(String(p.text))) return null;
+  if (contrast(p.bg, p.text) < READABLE) return null;
+  return { paper: { bg: p.bg, text: p.text } };
+}
+
 function wire(entry, main) {
   const s = entry.limited ? stock(entry.limited) : null;
   return {
     id: entry.id,
     name: String(entry.name || entry.id),
     description: typeof entry.description === 'string' ? entry.description : '',
+    ...paperOf(entry.preview),
     tier: entry.limited ? 'limited' : 'supporters',
     ...(Number.isInteger(entry.sparks) ? { sparks: entry.sparks } : null),
     ...(s ? { left: s.left, total: s.total } : null),

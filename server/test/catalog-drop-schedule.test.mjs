@@ -43,8 +43,18 @@ function dashboard({ hubSettings = {}, packages = [], file = inboxFile() } = {})
   const sessionMap = new Map();
   const opened = [];
   const body = { classList: { contains: () => false }, append(n) { opened.push(n); } };
+  // Enough of an element for the words the card is given: what is appended, read back as text.
+  const node = () => {
+    const n = {
+      parts: [], className: '', style: { setProperty() {} },
+      append(...xs) { n.parts.push(...xs); },
+      get textContent() { return n.parts.map((p) => (typeof p === 'string' ? p : p.textContent)).join(''); },
+      set textContent(v) { n.parts = [String(v)]; },
+    };
+    return n;
+  };
   const document = {
-    body, hidden: false, createElement: () => ({}),
+    body, hidden: false, createElement: () => node(),
     documentElement: { lang: 'en', hasAttribute: () => false },
     querySelector: () => null, getElementById: () => null,
     addEventListener() {}, removeEventListener() {},
@@ -91,7 +101,7 @@ function dashboard({ hubSettings = {}, packages = [], file = inboxFile() } = {})
     try { return JSON.parse(fs.readFileSync(file, 'utf8')).messages; } catch { return []; }
   };
   return {
-    timeouts, opened, file, inbox, stored, kinds,
+    timeouts, opened, file, inbox, stored, kinds, window,
     get asked() { return asked; },
     set catalog(v) { catalog = v; },
     set down(v) { down = v; },
@@ -170,9 +180,9 @@ test('the card says what it costs with the copies left now, lists the other news
   const msg = (id) => d.stored().find((m) => m.id === id);
   assert.equal(card.open, true);
   assert.equal(card.stays, true, 'on the dashboard it waits to be seen');
-  assert.equal(card.offer(msg('drop:lim')), 'Limited edition · 3 of 50 left');
-  assert.equal(card.offer(msg('drop:a')), 'Supporters · 300 Sparks');
-  assert.equal(card.offer(msg('drop:b')), 'Supporters');
+  assert.equal(card.offer(msg('drop:lim')), 'Limited edition, 3 of 50 left');
+  assert.equal(card.offer(msg('drop:a')).textContent, 'Included for supporters or 300 Sparks', 'as the Store page says it');
+  assert.equal(card.offer(msg('drop:b')).textContent, 'Included for supporters');
   assert.equal(card.offer({ id: 'drop:gone' }), '', 'a drop the engine no longer names falls back to its filed line');
   assert.equal(card.count(), 3);
   const body = { lines: [], append(node) { this.lines.push(node.textContent); } };
@@ -180,6 +190,26 @@ test('the card says what it costs with the copies left now, lists the other news
   assert.deepEqual(body.lines, ['Also new: Alpha, Beta']);
   assert.deepEqual(along(msg('drop:lim')), ['drop:a', 'drop:b']);
   assert.equal(card.count(), 0, 'read together: nothing left behind the face');
+});
+
+test('the card wears the Store colours the engine sends, and a cover with the name when its picture fails', async () => {
+  const d = dashboard();
+  d.catalog = [pack('p', 1, { name: 'Strip Chart', preview: { bg: '#f6f7f1', text: '#1d2320' } }), pack('q', 2, { preview: { bg: '#777777', text: '#888888' } })];
+  await d.start();
+  const { card } = d.kinds.drop;
+  const msg = (id) => d.stored().find((m) => m.id === id);
+  const root = () => { const classes = new Set(); const vars = {}; return { classes, vars, classList: { add: (c) => classes.add(c) }, style: { setProperty: (k, v) => { vars[k] = v; } } }; };
+  const p = root();
+  card.dress(p, msg('drop:p'));
+  assert.ok(p.classes.has('is-paper'));
+  assert.deepEqual(p.vars, { '--bm-paper': '#f6f7f1', '--bm-ink': '#1d2320' });
+  const q = root();
+  card.dress(q, msg('drop:q'));
+  assert.equal(q.classes.size, 0, 'a pair that cannot be read keeps the card as it is');
+  const cover = card.art(msg('drop:p'));
+  assert.equal(cover.className, 'bm-cover');
+  assert.equal(cover.textContent, 'Strip Chart');
+  assert.equal(card.art({ id: 'drop:gone' }), null, 'a drop the engine no longer names leaves the frame to go');
 });
 
 test('the main drop stands alone: its stage lists nothing and reads nothing else', async () => {
@@ -284,8 +314,8 @@ test('a long Store description is told by its opening words, cut where a sentenc
   d.catalog = [pack('a', 2, { description: long }), pack('b', 1, { description: oneSentence })];
   await d.start();
   const body = (id) => d.stored().find((m) => m.id === id).body;
-  assert.equal(body('drop:a'), 'A frame counter that also tells you who is to blame when a game lags: this PC, the Wi-Fi, the home line or the provider. A row, or a panel with the route in four sectors.',
-    'whole sentences, and the list after the first bullet stays in the Store');
-  assert.ok(body('drop:b').length <= 241, 'one long sentence is cut');
+  assert.equal(body('drop:a'), 'A frame counter that also tells you who is to blame when a game lags: this PC, the Wi-Fi, the home line or the provider.',
+    'what it is in a sentence: the rest, and the list after the first bullet, stay in the Store');
+  assert.ok(body('drop:b').length <= 141, 'one long sentence is cut');
   assert.match(body('drop:b'), /Word…$/, 'on a whole word, with an ellipsis');
 });
