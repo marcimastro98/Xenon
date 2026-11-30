@@ -2174,13 +2174,13 @@
   // page — a sandboxed widget shouldn't re-render (or wake its timers) off-screen.
   function onData(stream, payload) {
     if (stream === 'system') payload = withFanLabels(payload);
+    else if (stream === 'agenda') payload = Readers.agenda(payload);
     lastData[stream] = payload;
     if (HISTORY_STREAMS[stream] && payload && !payload.problem) historyPush(stream, payload, Date.now());
     for (const [, entry] of frames) {
-      // A background service frame is deliberately ALWAYS fed — even with the
-      // dashboard tab hidden: it exists exactly to keep the package's deck
-      // handlers/states alive while the user drives keys from another surface
-      // (e.g. the Virtual Deck popup). Everything else is gated on visibility:
+      // A background service frame is deliberately ALWAYS fed, even with the dashboard tab
+      // hidden: it keeps the package's deck handlers/states alive while the user drives keys
+      // from another surface (e.g. the Virtual Deck popup). Everything else is gated on visibility:
       // an ambient scene frame only exists while its overlay is open, and tile
       // frames additionally need their page on screen AND their own tile shown
       // (an inactive tab-group tab is not).

@@ -162,7 +162,9 @@ test('every list carries a number, and a screen never shows an older list over a
   // connect seed all carry it, the load taking it before the read.
   assert.match(SERVER, /const _nextListSeq = \(prev\) => Math\.max\(Date\.now\(\), prev \+ 1\);/);
   assert.match(SERVER, /broadcastSSE\('tasks', \{ tasks: safe, seq: _tasksSeq \}\);/);
-  assert.match(SERVER, /broadcastSSE\('agenda', \{ events: safe, seq: _eventsSeq \}\);/);
+  // The agenda goes out through agendaPayload, which takes the current number unless the caller read it first.
+  assert.match(SERVER, /broadcastSSE\('agenda', agendaPayload\(safe\)\);/);
+  assert.match(read('../time/agenda-payload.js'), /function agendaPayload\(events, seq = agendaState\.eventsSeq\) \{\n  return \{ events, seq,/);
   assert.match(SERVER, /const seq = _tasksSeq; json\(\{ tasks: await readTasks\(\), seq \}\);/);
   assert.match(SERVER, /const seq = _eventsSeq; json\(\{ events: await readEvents\(\), seq \}\);/);
   // The answer reaches the tile with its number.
