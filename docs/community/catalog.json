@@ -2,6 +2,33 @@
   "_note": "Xenon community gallery catalog. Rendered by docs/index.html and served to the app via GET /api/community/catalog. Entries are moderated: submit yours with a PR (see README.md in this folder). Every field is re-validated by the app before display, and installing always goes through the normal import preview. Entries with a 'limited' block are limited-edition drops: reservation-only (via Discord), carry no code, and set total/claimed copies — claimed>=total is sold out.",
   "entries": [
     {
+      "id": "fight-card",
+      "kind": "widget",
+      "name": "Fight Card",
+      "author": "xenon",
+      "featured": "on",
+      "description": "A death counter set as a boxing poster. Tap the number, a Deck key or a keyboard shortcut to count a death. Each game keeps its own count, and the card moves by itself to the game you start. Name the boss you are fighting to count its rounds, and keep the list of the bosses you beat with the round you won in. The count also shows next to the bar's buttons and on a Deck key. Everything stays on your PC.",
+      "category": "tools",
+      "tags": [
+        "death-counter",
+        "games",
+        "streaming",
+        "deck",
+        "free"
+      ],
+      "version": "1.0.0",
+      "pkgId": "fight-card",
+      "appVersionMin": "5.2.0",
+      "preview": {
+        "accent": "#b4231a",
+        "bg": "#f1e7cd",
+        "text": "#17130e"
+      },
+      "shots": 5,
+      "addedAt": "2026-11-30",
+      "codeFile": true
+    },
+    {
       "id": "track-record",
       "kind": "widget",
       "name": "Track Record",
