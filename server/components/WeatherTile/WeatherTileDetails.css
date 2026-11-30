@@ -100,6 +100,19 @@
 @container (max-height: 219px) {
   .weather-forecast--rows { display: none; }
 }
+/* Tall and upright, like the chat's column: the days and the details share the room under the
+   hours, the days in taller rows with bigger type, the details in as many whole rows as fit, and
+   both spread their rows over their share, so three days leave no empty band in the middle. */
+@container (min-height: 560px) and (not ((min-width: 560px) and (min-aspect-ratio: 13/10))) {
+  .weather-tile-root:not(.weather-tile-root--classic) {
+    --wx-day: clamp(40px, 7cqh, 64px);
+    --wx-fc-art: clamp(24px, 4cqh, 34px);
+  }
+  .weather-tile-root:not(.weather-tile-root--classic) .weather-forecast--rows { flex-grow: 1; justify-content: space-evenly; }
+  .weather-tile-root:not(.weather-tile-root--classic) .weather-facts { flex-grow: 1; align-content: space-evenly; }
+  .weather-tile-root:not(.weather-tile-root--classic) .weather-fc-day,
+  .weather-tile-root:not(.weather-tile-root--classic) .weather-fc-nums { font-size: clamp(14px, 2.2cqh, 18px); }
+}
 @container (max-height: 124px) {
   .weather-now-next { display: none; }
   .weather-now-range { display: none; }
