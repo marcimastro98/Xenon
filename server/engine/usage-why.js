@@ -13,9 +13,10 @@ const ERROR_KINDS = Object.freeze(['unavailable', 'failed', 'refused', 'nothing'
 // the feature works.
 //
 // The same goes for a request the person's own setup turns down on purpose: a
-// shortcut already taken or reserved, a widget or function that is not there, a
-// permission not granted. The feature answered as it should.
-const ASKED_WRONG_RE = /^(bad_|unknown_|needs_)|^(ambiguous|in_use|reserved|no_widget|no_function|not_granted)$/;
+// shortcut already taken or reserved, a widget, function or Deck key that is not
+// there (the answer lists the ones there are), a permission not granted. The
+// feature answered as it should.
+const ASKED_WRONG_RE = /^(bad_|unknown_|needs_)|^(ambiguous|in_use|reserved|no_widget|no_function|no_key|not_granted)$/;
 
 /** @param {unknown} error */
 const askedWrong = (error) => ASKED_WRONG_RE.test(String(error || ''));

@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5861,
+  "total": 5859,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -645,7 +645,6 @@
     "server/js/deck/deck-editor-behavior.js complexity/useOptionalChain": 2,
     "server/js/deck/deck-editor-behavior.js suspicious/useIterableCallbackReturn": 2,
     "server/js/deck/deck-editor-place.js complexity/useArrowFunction": 1,
-    "server/js/deck/deck-editor-place.js complexity/useOptionalChain": 2,
     "server/js/deck/deck-editor-shortcut.js complexity/useArrowFunction": 1,
     "server/js/deck/deck-editor-shortcut.js complexity/useOptionalChain": 2,
     "server/js/deck/deck-error-text.js complexity/useArrowFunction": 2,

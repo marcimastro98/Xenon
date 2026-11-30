@@ -99,10 +99,13 @@ test('a request asked wrong is a use, not a failure; a real failure still counts
 });
 
 test('a request the setup turns down on purpose is a use, not a failure', () => {
-  for (const error of ['in_use', 'reserved', 'no_widget', 'no_function', 'not_granted']) {
+  for (const error of ['in_use', 'reserved', 'no_widget', 'no_function', 'no_key', 'not_granted']) {
     usage.recordCapability({ type: 'layerWidgetKey' }, { ok: false, error });
   }
-  assert.deepEqual(usage._snapshot(), { 'cap.layerWidgetKey': { n: 5, err: 0 } });
+  assert.deepEqual(usage._snapshot(), { 'cap.layerWidgetKey': { n: 6, err: 0 } });
+  // A Deck key that does nothing on a tap is still a failure to put on the screen.
+  usage.recordCapability({ type: 'layerKey' }, { ok: false, error: 'no_action' });
+  assert.deepEqual(usage._snapshot()['cap.layerKey'], { n: 1, err: 1, kinds: { nothing: 1 } });
 });
 
 test('a failure carries one word for why, never the error text', () => {

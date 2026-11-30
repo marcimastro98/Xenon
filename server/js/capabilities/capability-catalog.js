@@ -971,7 +971,7 @@ const CAPABILITIES = [
       domain: 'layers', risk: 'safe', requires: 'layers',
       ai: {
         name: 'place_deck_key',
-        description: 'Put one of the Deck keys of the user on the screen as a small button that stays there, on the desktop or over everything, for someone who wants a light switch or a Streamer.bot action always at hand. The button runs nothing yet: the first tap shows the person what the key does and asks them to agree. Tell them so.',
+        description: 'Put one of the Deck keys of the user on the screen as a small button that stays there, on the desktop or over everything, for someone who wants a light switch or a Streamer.bot action always at hand. The button runs nothing yet: the first tap shows the person what the key does and asks them to agree. Tell them so. It finds keys already saved: for a key you make now with configure_deck, set onScreen on that key instead.',
         params: {
           key: 'The title of the Deck key, as the user says it',
           surface: 'desktop (default) or overlay',
