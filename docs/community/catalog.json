@@ -2,6 +2,30 @@
   "_note": "Xenon community gallery catalog. Rendered by docs/index.html and served to the app via GET /api/community/catalog. Entries are moderated: submit yours with a PR (see README.md in this folder). Every field is re-validated by the app before display, and installing always goes through the normal import preview. Entries with a 'limited' block are limited-edition drops: reservation-only (via Discord), carry no code, and set total/claimed copies — claimed>=total is sold out.",
   "entries": [
     {
+      "id": "tgk-dark-knight",
+      "kind": "theme",
+      "name": "TGK - Dark Knight",
+      "author": "The.GothamKnight",
+      "description": "Welcome to Gotham.\n\nInspired by the Dark Knight trilogy, this theme transforms your Xeneon Edge into a cinematic and atmospheric view of Gotham City at night.\n\nFeatures animated cape, batsignal, bats flying and rain.\nRain and bats are by default also enabled over your widgets, for maximum immersion and depth.\n\nCan be tuned or disabled in Settings -> Background -> Animated Background -> Effect Over Widgets.\n\n\"Not the hero we deserved, but the hero we needed.\" - James Gordon",
+      "category": "style",
+      "tags": [
+        "batman",
+        "theme",
+        "animated",
+        "background",
+        "cinematic"
+      ],
+      "version": "1.0.0",
+      "preview": {
+        "accent": "#cb2f1d",
+        "bg": "#080f17",
+        "text": "#dce6ef"
+      },
+      "shots": 2,
+      "addedAt": "2026-11-30",
+      "codeFile": true
+    },
+    {
       "id": "pump-dot-matrix",
       "kind": "widget",
       "name": "Dot Matrix",
