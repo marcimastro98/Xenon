@@ -221,7 +221,7 @@ const branches = {
     // is the listener actually running right now.
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
-      enabled: !!(hub.settings && hub.settings.wakeWord && hub.settings.wakeWord.enabled),
+      enabled: !!(hub.settings && hub.settings.wakeWord && hub.settings.wakeWord.enabled && hub.settings.bitAi !== false),
       whisper: _whisperReady(),
       listening: wakeWord.isActive(),
     }));

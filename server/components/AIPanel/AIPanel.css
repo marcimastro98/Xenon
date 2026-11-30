@@ -176,3 +176,27 @@ body.voice-speaking .ai-siri-ring { animation-duration: 3s; }
 }
 .ai-header-close svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
 .ai-header-close:hover { background: rgba(255,255,255,.14); color: rgba(255,255,255,.92); }
+
+/* Bit and the AI switched off (settings.bitAi, js/settings/apply.js applyBitAi): the places that talk
+   with Bit or show it are gone, the chat and Bit tiles say so with a button that turns them on
+   (js/bit-companion/bit-ai-switch.js), and Bit's settings page keeps only that switch. */
+.bit-ai-off .topbtn-xenon,
+.bit-ai-off .spot-bit,
+.bit-ai-off .ph-act[data-ph-action="bit"],
+.bit-ai-off .settings-group[data-settings-cat="ai"]:not(.settings-ai-group),
+.bit-ai-off .settings-ai-group .settings-grid > :not(#settings-bit-ai),
+.bit-ai-off :is(.chat-panel, .bit-panel) > :not(.bit-ai-off-note) { display: none !important; }
+.bit-ai-off-note { display: none; }
+.bit-ai-off .bit-ai-off-note {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+  padding: 20px;
+  text-align: center;
+}
+.bit-ai-off-words { font-size: 13px; max-width: 320px; line-height: 1.5; color: var(--muted-text); margin: 0; }
+.bit-ai-off-words strong { display: block; margin-bottom: 4px; font-size: 15px; color: var(--text); }

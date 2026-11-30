@@ -7,6 +7,7 @@ const { _whisperReady } = require('./whisper-ready.js');
 
 function wakeWordWanted() {
   const w = hub.settings && hub.settings.wakeWord;
+  if (hub.settings && hub.settings.bitAi === false) return false; // nothing answers while Bit and the AI are off
   // "Widgets only" has no dashboard: the on-screen alerts window answers it
   // (js/ai/screen-bit.js). With that window turned off nobody would, so the mic
   // stays closed.

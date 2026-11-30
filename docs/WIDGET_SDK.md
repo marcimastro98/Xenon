@@ -1206,6 +1206,8 @@ it made on the dashboard, so a widget's Bit moves with the others.
 ```
 
 Not hatched yet (or a reply Xenon cannot read as a Bit): `{ ok: true, hatched: false, stage: 'egg' }`.
+When the person switched Bit and the AI off (Settings → Bit), or the server cannot be reached:
+`{ ok: false, error: 'failed' }`. Show your widget's own empty state then, never an old Bit.
 
 **Draw it with the Bit kit, never by hand.** A widget's frame runs only the
 scripts of its own package, so copy `bit-kit.js` into the package (the MCP
@@ -4470,7 +4472,7 @@ Declare `"ai": true` and your widget may ask a question to **the AI the user cho
 for Bit**: Sparks when Bit runs on Sparks, otherwise their own key (OpenAI,
 Anthropic, Gemini), their Ollama, or their Claude or ChatGPT plan. Your widget
 never picks the provider, never sees a key and never learns which one answered.
-If the user has no AI set up you get `error: 'no_ai'`.
+If the user has no AI set up, or switched Bit and the AI off, you get `error: 'no_ai'`.
 
 ```js
 window.parent.postMessage({ xenonSdk: 1, type: 'ai', id: 7,

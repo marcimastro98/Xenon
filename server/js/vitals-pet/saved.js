@@ -27,7 +27,8 @@
 
   function petCfg() { const v = cfg(); return (v.pet && typeof v.pet === 'object') ? v.pet : {}; }
 
-  function activated() { const v = cfg(); return v.enabled !== false && v.pet && v.pet.enabled === true; }
+  // The pet is a Bit: none while Bit and the AI are switched off (settings.bitAi).
+  function activated() { const v = cfg(); return hubSettings?.bitAi !== false && v.enabled !== false && v.pet && v.pet.enabled === true; }
 
   // Follow the ACTIVE UI language (i18n mirrors it onto <html lang>) so Bit's
   // roasts match what the user actually reads — hubSettings.language can be ''

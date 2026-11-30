@@ -1,6 +1,6 @@
 // A new Bit's birth (js/bit-companion/birth.js, birth-fx.js): a stage of its own over the whole screen,
 // never in its room. Its little computer waits there switched off and pressing it is the one way on (no
-// other button, no "later" unless it cannot boot). It boots on a canvas (the lines it types first), comes apart into
+// "later" unless it cannot boot; a quiet way out for no Bit and no AI at all, bit-ai-switch.js). It boots on a canvas (the lines it types first), comes apart into
 // the Bit, which says one of twelve lines on what it is there for, then talks (birth-talk.js): its name,
 // the bar it stands in (bar-pick.js) and, in the app, the other screens. Then it flies to the clock.
 // While the stage is up it is the only Bit on the screen. Every seed and name here is made up.
@@ -195,6 +195,26 @@ test('it boots on the canvas: nothing else stands on the stage meanwhile, the li
   assert.equal(r.stage().querySelector('.bbirth-say').textContent, r.birth.lineFor(born()));
   assert.equal(r.stage().querySelector('.bbirth-number').textContent, 'mybit_number');
   assert.equal(r.birth.showing(), true, 'still the only Bit on the screen');
+});
+
+// The one way out (30 Nov 2026): a person who wants no Bit and no AI at all switches them off here
+// (bit-ai-switch.js) and the stage closes; once it boots the way out is gone.
+test('a quiet way out before it boots switches Bit and the AI off; once it boots it is gone', async () => {
+  const r = rig({ answers: hatches() });
+  let declined = 0;
+  r.ctx.BitAiSwitch = { decline: () => { declined++; } };
+  r.tell(egg());
+  r.birth.open();
+  assert.equal(r.stage().querySelectorAll('button').length, 2, 'the computer and the way out, nothing else');
+  buttonOf(r, 'bitai_skip').click();
+  assert.equal(r.stage(), null, 'the stage closes');
+  assert.equal(declined, 1);
+  assert.equal(r.document.body.classList.contains('first-run-asking'), false);
+  r.birth.open();
+  r.stage().querySelector('[data-hatch]').click();
+  assert.equal(buttonOf(r, 'bitai_skip'), undefined, 'booting: no way out under the lines');
+  await r.settle();
+  assert.equal(declined, 1);
 });
 
 test("the lines are typed whole before the boot ends, in every language", () => {

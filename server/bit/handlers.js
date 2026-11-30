@@ -74,7 +74,7 @@ function createRoutes({ store, hatch, founder, publish = NO_PUBLISH, keep = NO_K
     };
   }
 
-  return {
+  return withoutBit({
     'GET /api/bit': async (_req, _res, { json }, hands) => {
       try {
         await items.ready();
@@ -110,8 +110,21 @@ function createRoutes({ store, hatch, founder, publish = NO_PUBLISH, keep = NO_K
       } catch { json({ ok: false, error: 'write_failed' }); return; }
       json(out.ok ? await told() : { ...view(await store.ready()), ok: false, error: out.error });
     },
-  };
+  });
+
+  // Bit and the AI switched off (settings.bitAi): there is no Bit, no egg is written down and
+  // nothing changes, until they are switched back on. What it had stays as it was.
+  function withoutBit(routes) {
+    const off = () => /** @type {{ bitAi?: unknown } | null} */ (settings())?.bitAi === false;
+    return Object.fromEntries(Object.entries(routes).map(([key, run]) => [key, async (req, res, ctx, hands) => {
+      if (!off()) return run(req, res, ctx, hands);
+      ctx.json({ ok: false, error: 'bit_off', ...(key === 'GET /api/bit' ? { bit: OFF_VIEW } : {}) });
+    }]));
+  }
 }
+
+// The Bit as the page reads it while Bit and the AI are off (js/ai/bit-app.js heard).
+const OFF_VIEW = Object.freeze({ ok: false, off: true });
 
 // Tests and a store with no hub: nothing is kept through it.
 const NO_KEEP = Object.freeze({ claim: async () => ({ ok: false, error: 'network' }), shop: async () => ({ ok: false, error: 'network' }), perk: async () => ({ ok: false, error: 'network' }) });

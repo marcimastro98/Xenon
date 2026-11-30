@@ -5,6 +5,10 @@ let _osThemeChecked = false;   // one fresh /system/theme read per page load
 
 function applyHubSettings() {
   hubSettings = normalizeSettings(hubSettings);
+  // Bit and the AI switched off (settings.bitAi): their places hide from the first paint
+  // (components/AIPanel/AIPanel.css); the switch's file follows a change (bit-ai-switch.js).
+  document.documentElement.classList.toggle('bit-ai-off', hubSettings.bitAi === false);
+  window.BitAiSwitch?.follow();
   // The native shell's interface scale, applied on every hydrate rather than only
   // when this surface's settings panel is built.
   //

@@ -2873,7 +2873,7 @@ async function _xenonMenuState() {
   const pageKeys = (Array.isArray(hs.pageHotkeys) ? hs.pageHotkeys : []).map((b) => ({ combo: String(b.combo || ''), target: String(b.target || '') }));
   return XenonMenu.compose({
     probes: { ...capabilityRunner.probes(), appAudio: await _appAudioAvailable() },
-    layers: hs.layers,
+    layers: hs.layers, bitAi: hs.bitAi,
     monitors: layersHost.monitors(),
     layerNow: { whenOff: _situations.hidden(), keyOff: _widgetKeys.hidden(), keyPeek: !_widgetKeys.holdsRelease(), gaming: gameDetect.isGameRunning() },
     layerSteps: layersEdit.steps(),
@@ -5622,10 +5622,9 @@ const handleRequest = async (req, res) => {
       const provider = aiLocal.sanitizeProvider(aiBody.provider);
       const ollModel = aiLocal.sanitizeModel(aiBody.model);
 
-      if (provider === 'gemini' && !apiKey) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'missing_key' })); return;
-      }
+      // Bit and the AI switched off (settings.bitAi): nothing answers, from any page or phone.
+      const refused = hub.settings.bitAi === false ? 'bit_off' : provider === 'gemini' && !apiKey ? 'missing_key' : '';
+      if (refused) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: refused })); return; }
       if (!messages.length) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'no_messages' })); return;

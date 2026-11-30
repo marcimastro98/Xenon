@@ -362,15 +362,15 @@ const DEFAULT_HUB_SETTINGS = Object.freeze({
   geminiModelTts: 'auto',
   geminiModelLive: 'auto',
   hardwareScan: null,   // server-generated hardware probe; mirrored back as-is
+  bitAi: true, // Bit and the AI at all: off, every place of theirs is gone (Settings → Bit, or its birth)
   aiTtsEnabled: true,
   aiMicSensitivity: 50, // 0..100 — wake-word mic sensitivity slider (lower = stricter, fewer false positives)
   aiChatHidden: false, // user hid the AI chat tab in the Media tile
   aiMemory: true, // persistent AI memory — Xenon remembers durable facts about the user across sessions
   aiProReasoning: false, // advanced reasoning — route text chat turns to the stronger model
   aiLiveVoice: false, // Voce Live (beta) — full-duplex realtime voice via Gemini Live (off by default)
-  // Voice chat presentation: false = full opaque "room" (orb + text over a dark
-  // backdrop, the default); true = ambient — the dashboard stays visible and only
-  // the screen edge glows, with the live captions in a small glass strip.
+  // Voice chat presentation: false = the full opaque "room" (the default); true = ambient, the
+  // dashboard stays visible, only the screen edge glows and the captions sit in a glass strip.
   aiVoiceAmbient: false,
   // Which screens light their edges while a voice chat is on (native app,
   // js/ai/ai-edge-glow.js): auto = the screen Bit was called from.

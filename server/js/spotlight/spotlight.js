@@ -602,8 +602,8 @@
       if (send) reset();
     }
 
-    function openChat() {
-      void bit.press().then(() => askBit(false));
+    function openChat() { // nothing while Bit and the AI are switched off (settings.bitAi), Ctrl+B included
+      if (typeof hubSettings !== 'object' || hubSettings?.bitAi !== false) void bit.press().then(() => askBit(false));
     }
 
     // ── search plumbing ──

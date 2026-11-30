@@ -50,7 +50,8 @@ function getDashboardMediaView() {
 }
 
 function saveDashboardLayout(layout, options = {}) {
-  hubSettings = normalizeSettings({ ...hubSettings, dashboardLayout: layout });
+  const kept = window.BitAiSwitch ? window.BitAiSwitch.keepOff(layout) : layout; // no Bit tile while Bit and the AI are off
+  hubSettings = normalizeSettings({ ...hubSettings, dashboardLayout: kept });
   saveHubSettings({ server: options.server !== false });
   if (options.status !== false && typeof setSettingsStatus === 'function') {
     setSettingsStatus('settings_saved', 'ok');

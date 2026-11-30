@@ -12,9 +12,12 @@ const { geminiKeyFor } = require('./gemini-key-for.js');
 
 // 'no_ai' when the AI set for Bit cannot answer (no key, no Sparks code), or ''.
 // Checked before any request is made, so a missing key never costs a round trip.
-// A Sparks code is the pass OR a Sparks-only buyer's wallet code.
+// A Sparks code is the pass OR a Sparks-only buyer's wallet code. Also 'no_ai' when the
+// person switched Bit and the AI off (settings.bitAi): no feature asks the AI then, and a
+// widget (SDK `ai`) hears the answer it already knows, whose way on is Settings → Bit.
 async function userAiBlocker() {
   const settings = await readHubSettings().catch(() => null) || {};
+  if (settings.bitAi === false) return 'no_ai';
   const provider = aiLocal.sanitizeProvider(settings.aiProvider);
   if (provider === 'openai' && !settings.openaiApiKey) return 'no_ai';
   if (provider === 'anthropic' && !settings.anthropicApiKey) return 'no_ai';

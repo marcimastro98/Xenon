@@ -10,8 +10,7 @@
   // own list without overlay-frozen. The person's own Bit (a host marked data-own-bit) moves at
   // the pace moments.js reads instead: slower, never frozen, by those same states.
   const TILE_HOLD = ['overlay-frozen', 'ambient-idle', 'game-mode', 'low-power-gpu', 'perf-mode'];
-  const HOT_C = 28, COLD_C = 3;
-  const CHIP_HOT_C = 85; // a CPU or GPU this warm makes Bit fan itself
+  const HOT_C = 28, COLD_C = 3, CHIP_HOT_C = 85; // CHIP_HOT_C: a CPU or GPU this warm makes Bit fan itself
   const BORN = /^(\d{4})-(\d{2})-(\d{2})/;
   const RECENT_LINES = 6;
   // The person's own Bit, kept for the next page that opens (and the other windows).
@@ -235,16 +234,17 @@
 
   // The server's word on the Bit: once per page (a hatch or an outfit while
   // this page was closed) and on every 'bit' event. The classic Bit chosen for
-  // the app's places keeps every place classic.
+  // the app's places keeps every place classic. With Bit and the AI switched off (settings.bitAi) there is none.
   function heard(bit) {
-    if (!bit || typeof bit !== 'object' || bit.ok !== true) return;
-    state = bit;
+    const off = bit?.off === true;
+    if (!bit || typeof bit !== 'object' || (bit.ok !== true && !off)) return;
+    state = off ? null : bit;
     const hatched = bit.hatched ? ownOf(bit) : null;
     personal = lookFor(hatched);
     if (hatched) rhythmOf(hatched.seed);
     const mine = hatched && bit.everywhere !== false ? bit : null;
     if (JSON.stringify(ownOf(mine)) !== JSON.stringify(own)) setOwn(mine);
-    if (director) director.setCap(bit.reactionsPerHour);
+    if (director && !off) director.setCap(bit.reactionsPerHour);
     if (typeof dispatchEvent === 'function' && typeof CustomEvent === 'function') dispatchEvent(new CustomEvent('xenon-bit', { detail: bit }));
   }
 
@@ -293,7 +293,7 @@
   const seen = (what) => { if (!window.RemoteSurface?.isRemote?.()) fetch(SERVER + '/api/bit/seen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ what }) }).catch(() => {}); };
   window.BitApp = {
     TILE_HOLD, seen, mount, playerFor, still, icon, showIcon, glyph, say, greeting, context, sweep: syncHolds,
-    setOwn, own: () => own, look: () => look, director: () => director, listen, state: () => state, heard, personal: () => personal,
+    setOwn, own: () => own, look: () => look, director: () => director, listen, state: () => state, heard, ask: askServer, personal: () => personal,
     dressed: (worn) => (state?.hatched ? lookFor({ ...ownOf(state), worn }) : null),
   };
   startOwn();

@@ -310,7 +310,7 @@
   const BIT_ICON = 'M12 0h2v4h4v2h2v12h-2v4h-4v-2h-4v2h-4v-4h-2v-12h2v-2h6z M8 8v4h2v-4z M14 8v4h2v-4z M10 14v2h4v-2z';
   const DOCK_BUTTONS = [
     { sel: '.qbtn-search', glyph: '⌕', key: 'ph_search' },
-    { sel: '.topbtn-xenon', icon: BIT_ICON, key: 'ph_ai' },
+    { sel: '.topbtn-xenon', icon: BIT_ICON, key: 'ph_ai', id: 'bit' }, // id: hidden with Bit and the AI off (AIPanel.css)
     { sel: '.qbtn-apps', glyph: '▦', key: 'ph_apps' },
     { sel: '.qbtn-settings', glyph: '⚙', key: 'ph_settings', dot: 'settings-update-dot', count: 'cgal-store-dot' },
   ];
