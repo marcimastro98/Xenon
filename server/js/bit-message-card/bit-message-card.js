@@ -7,11 +7,17 @@
   const FOLD_MS = 20000;    // an untouched card steps aside to Bit's face
   const THANKS_MS = 4000;
   const PLAIN_MAX = 160;    // a text this short fits the card: nothing to open
+  const AGAIN_MS = 2500;    // a picture that failed is asked for again after this
   const {
     GREETING, el, button, stillNow, faceHome, seat, ask, presence, holdPage,
   } = window.BitMessageCardPieces;
   let folded = null;        // the card now waiting as Bit's face
 
+  // The picture or clip on top of a card, the stage and the chat (js/ai/bit-told.js).
+  // A picture that fails is asked for once more a moment later, past whatever the browser kept
+  // of an earlier miss, then as .png (a catalog shot may exist only so). What fails after that
+  // leaves the frame to `fallback` (the Store's news draws the entry's own art there), or takes
+  // the frame with it, so no empty box sits above the text.
   function clip(media) {
     const still = stillNow();
     const node = document.createElement('video');
@@ -26,29 +32,46 @@
     return node;
   }
 
-  // A catalog shot may exist only as .png; anything else that fails takes its
-  // frame with it, so no empty box is left above the text.
-  function picture(media, frame) {
+  function lose(frame, fallback) {
+    const art = fallback ? fallback() : null;
+    if (art) frame.replaceChildren(art);
+    else frame.remove();
+  }
+
+  function picture(media, frame, fallback) {
     const node = document.createElement('img');
     node.alt = media.alt || '';
     node.decoding = 'async';
+    const tries = [media.url + (media.url.includes('?') ? '&' : '?') + 'again=1'];
+    if (/\.webp(?=$|\?)/i.test(media.url)) tries.push(media.url.replace(/\.webp(?=$|\?)/i, '.png'));
+    let timer = 0;
+    let again = true;
     node.addEventListener('error', () => {
-      if (node.src.endsWith('.webp')) node.src = node.src.replace(/\.webp$/, '.png');
-      else frame.remove();
+      clearTimeout(timer);
+      const next = tries.shift();
+      if (!next) { lose(frame, fallback); return; }
+      // The first try again waits: a picture uploaded a moment after the news is there by then.
+      timer = setTimeout(() => { if (node.isConnected) node.src = next; }, again ? AGAIN_MS : 0);
+      again = false;
     });
     node.src = media.url;
     return node;
   }
 
-  function mediaFrame(media, cls) {
-    if (!media || !media.url) return null;
+  /**
+   * @param {{ type: string, url: string, alt?: string, poster?: string } | null | undefined} media
+   * @param {string} cls
+   * @param {(() => Node | null) | undefined} [fallback]
+   */
+  function mediaFrame(media, cls, fallback) {
+    if (!media?.url) return null;
     const frame = el('div', cls);
     if (media.type === 'video') {
       const node = clip(media);
-      node.addEventListener('error', () => frame.remove(), { once: true });
+      node.addEventListener('error', () => lose(frame, fallback), { once: true });
       frame.append(node);
     } else {
-      frame.append(picture(media, frame));
+      frame.append(picture(media, frame, fallback));
     }
     return frame;
   }
@@ -64,7 +87,8 @@
   // ── The card ───────────────────────────────────────────────────
   // h: { tr, bit(parent, cls, clip), read(), run(), answer(option), done(),
   //      off: { label, run }, extra(body, foot, close) -> main button, openStage(),
-  //      card: { open, eyebrow(), offer(msg), count(), stays, quiet } } (news: js/store-catalog/catalog-drop.js;
+  //      card: { open, eyebrow(), offer(msg) -> words or a node, count(), stays, quiet,
+//        dress(root, msg): its own colours, art(msg): what fills a picture that did not come } } (news: js/store-catalog/catalog-drop.js;
   //      quiet: the key of the closing button's word beside an offer, js/first-run/desk-offer.js)
   function card(msg, h) {
     const look = h.card || {};
@@ -105,7 +129,9 @@
       const words = el('div', 'bm-words');
       if (look.eyebrow) words.append(el('div', 'bm-eyebrow', look.eyebrow()));
       words.append(el('div', 'bm-title', msg.title));
-      if (line) words.append(el('div', 'bm-line', line));
+      // A line may be a node: the price, with its spark.
+      if (line && typeof line === 'object') { const box = el('div', 'bm-line'); box.append(line); words.append(box); }
+      else if (line) words.append(el('div', 'bm-line', line));
       row.append(words);
       parent.append(row);
       return row;
@@ -130,7 +156,8 @@
     function drawOpen() {
       reset(look.open ? 'is-open is-news' : 'is-open');
       root.setAttribute('role', 'dialog');
-      const frame = mediaFrame(msg.media, 'bm-media');
+      if (look.dress) look.dress(root, msg);
+      const frame = mediaFrame(msg.media, 'bm-media', look.art && (() => look.art(msg)));
       if (frame) root.append(frame);
       const row = head(root, look.open ? look.offer?.(msg) || msg.line : '', !!frame);
       const body = el('div', 'bm-body');
@@ -245,7 +272,7 @@
     const left = el('div', 'bm-stage-left');
     left.append(words);
     player = h.bit(left, 'bm-stage-bit', GREETING);
-    const frame = mediaFrame(msg.media, 'bm-stage-media');
+    const frame = mediaFrame(msg.media, 'bm-stage-media', h.card?.art && (() => h.card.art(msg)));
     const main = el('div', frame ? 'bm-stage-main' : 'bm-stage-main is-text');
     main.append(left);
     if (frame) main.append(frame);
