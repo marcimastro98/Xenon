@@ -69,6 +69,13 @@
 
   window.XenonUsageMarks = Object.freeze({ mark });
 
-  if (document.readyState === 'complete') fileIfDue();
-  else window.addEventListener('load', fileIfDue, { once: true });
+  // `start.open`: the base the hub reads every first step against. Said at every load, the
+  // server counts it once, in the first week of an install born on a build that counts it.
+  function onLoad() {
+    mark('start.open');
+    fileIfDue();
+  }
+
+  if (document.readyState === 'complete') onLoad();
+  else window.addEventListener('load', onLoad, { once: true });
 })();

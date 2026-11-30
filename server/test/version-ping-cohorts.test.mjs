@@ -113,6 +113,20 @@ test('a birth noted at boot survives a restart before the first ping', async () 
   calls = [];
   await send(dir, '2026-11-16', { fresh: false });
   assert.equal(calls[0].body.age, 'd1_7');
+  assert.deepEqual(await versionPing.readBirth(dir), { first: '2026-11-14', born: 'known', firstWeek: true },
+    'the pings carry along that this build counts the whole first week');
+});
+
+test('only a birth seen by this build says its first week is counted whole', async () => {
+  // Born on an older build: known, but its early steps were never sent.
+  const older = tmpDataDir();
+  fs.writeFileSync(path.join(older, 'version-ping.json'), JSON.stringify({ v: 2, day: '2026-11-14', first: '2026-11-14', born: 'known' }), 'utf8');
+  assert.equal((await versionPing.readBirth(older)).firstWeek, false);
+  // A ping that beat noteBirth on the same fresh boot is the same birth.
+  const raced = tmpDataDir();
+  await send(raced, '2026-11-14', { fresh: true });
+  assert.equal((await versionPing.readBirth(raced)).firstWeek, true);
+  assert.equal((await versionPing.readBirth(tmpDataDir())).firstWeek, false, 'no file, not fresh: not new');
 });
 
 test('noting a birth never writes over a state file', async () => {

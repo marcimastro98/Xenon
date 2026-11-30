@@ -17,13 +17,13 @@ const { createMarks, START, CHECKIN_REASONS, daysBetween, osWord } = require('..
 const DAY = 86400000;
 const T0 = Date.UTC(2026, 10, 20, 15);
 
-function rig({ born = 'known', first = '2026-11-20', on = true, ok = true, platform = 'win32' } = {}) {
+function rig({ born = 'known', first = '2026-11-20', firstWeek = true, on = true, ok = true, platform = 'win32' } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xenon-marks-'));
   const r = { dir, at: T0, counted: [], sent: [], on };
   r.make = () => createMarks({
     dataDir: dir,
     record: (id) => { if (!r.on) return false; r.counted.push(id); return true; },
-    birth: async () => ({ first, born }),
+    birth: async () => ({ first, born, firstWeek }),
     send: async (url, body) => { r.sent.push({ url, body }); return { ok }; },
     hubBase: 'https://hub.test',
     write: async (file, data) => fs.promises.writeFile(file, data),
@@ -39,7 +39,7 @@ test('a step counts once, and a fresh process remembers it', async () => {
   assert.deepEqual(await r.marks.mark('start.store'), { ok: true, counted: true });
   assert.deepEqual(await r.marks.mark('start.store'), { ok: true, counted: false });
   assert.deepEqual(await r.make().mark('start.store'), { ok: true, counted: false });
-  assert.deepEqual(r.counted, ['start.store']);
+  assert.deepEqual(r.counted, ['start.open', 'start.store'], 'the open goes in before the first step');
 });
 
 test('only the first 7 days of an install seen being born count', async () => {
@@ -55,6 +55,23 @@ test('only the first 7 days of an install seen being born count', async () => {
   assert.equal(unknown.counted.length + late.counted.length, 0);
 });
 
+test('opening Xenon is the base: counted once, alone or with the first step', async () => {
+  const r = rig();
+  assert.equal((await r.marks.mark('start.open')).counted, true);
+  assert.equal((await r.marks.mark('start.open')).counted, false);
+  assert.equal((await r.marks.mark('start.settings')).counted, true);
+  assert.deepEqual(r.counted, ['start.open', 'start.settings']);
+});
+
+test('an install born on a build that did not count its first week counts nothing', async () => {
+  // Born on 5.3.1, updated on day 2: its first day's steps never went out, so none count.
+  const r = rig({ firstWeek: false });
+  for (const id of ['start.open', 'start.mode.dashboard', 'start.store']) assert.equal((await r.marks.mark(id)).counted, false, id);
+  assert.deepEqual(r.counted, []);
+  r.at = T0 + 2 * DAY;
+  assert.equal((await r.marks.checkin()).due, true, 'Bit\'s question still goes to any install seen being born');
+});
+
 test('with the counts off nothing is counted or remembered, so it can count later', async () => {
   const r = rig({ on: false });
   assert.equal((await r.marks.mark('start.phone')).counted, false);
@@ -67,7 +84,7 @@ test('the first run\'s own widgets do not count: a widget counts after the usage
   assert.equal((await r.marks.mark('start.widget')).counted, false);
   await r.marks.mark('start.mode.widgets');
   assert.equal((await r.marks.mark('start.widget')).counted, true);
-  assert.deepEqual(r.counted, ['start.mode.widgets', 'start.widget']);
+  assert.deepEqual(r.counted, ['start.open', 'start.mode.widgets', 'start.widget']);
 });
 
 test('an invented step is refused; the support counts have no first-week gate', async () => {
@@ -84,7 +101,7 @@ test('two steps at once are both kept on disk', async () => {
   const r = rig();
   await Promise.all([r.marks.mark('start.store'), r.marks.mark('start.settings'), r.marks.mark('start.phone')]);
   const saved = JSON.parse(fs.readFileSync(path.join(r.dir, 'usage-marks.json'), 'utf8'));
-  assert.deepEqual(saved.marked.sort(), ['phone', 'settings', 'store']);
+  assert.deepEqual(saved.marked.sort(), ['open', 'phone', 'settings', 'store']);
 });
 
 test('a broken state file reads as nothing marked', async () => {

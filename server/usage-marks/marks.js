@@ -9,7 +9,10 @@
 //     a widget, opened Settings, opened the Store or paired a phone. Each is counted ONCE per
 //     install and only in its first 7 days, through the anonymous feature counts
 //     (engine/usage-stats.js, so nothing while that setting is off), and the hub reads them
-//     against the installs born in the same days.
+//     against `start.open`: the new installs that opened Xenon. The open goes in before any
+//     other step, and only an install BORN on a build that counts all of this (version-ping
+//     noteBirth's `firstWeek`) counts at all: one born on an older build and updated in its
+//     first days never sent its early steps, so the share would be of a week half seen.
 //   * The check-in: after a couple of days Bit asks "Is Xenon working for you?" once, with
 //     five answers. Only an answer the person PRESSES is sent (hub POST /feedback/leave,
 //     ask 'day3'), with the OS and nothing else.
@@ -28,6 +31,8 @@ const fsp = require('fs').promises;
 
 const STATE_BASENAME = 'usage-marks.json';
 const START = Object.freeze([
+  // The base the hub divides by, not a step: the page says it at every load, it counts once.
+  'open',
   'mode.dashboard', 'mode.widgets', 'mode.both', 'widget', 'settings', 'store', 'phone',
   // The starter layout picked at the first run (packages/core/src/starter-presets.js IDS).
   'preset.essentials', 'preset.gaming', 'preset.work', 'preset.streaming', 'preset.monitoring',
@@ -60,7 +65,7 @@ function osWord(platform) {
  * @param {object} o
  * @param {string} o.dataDir
  * @param {(id: string) => boolean} o.record      usage-stats record(): false when not counted
- * @param {() => Promise<{first: string, born: string}>} o.birth
+ * @param {() => Promise<{first: string, born: string, firstWeek?: boolean}>} o.birth
  * @param {(url: string, body: object) => Promise<{ok: boolean}>} o.send
  * @param {string} o.hubBase
  * @param {(file: string, data: string) => Promise<void>} o.write  atomic write
@@ -94,12 +99,22 @@ function createMarks({ dataDir, record, birth, send, hubBase, write, now = Date.
     return run;
   }
 
-  // Days since this install was seen being born, or -1 when it was not.
-  async function age() {
+  // Days since this install was seen being born, or -1 when it was not. With `wholeWeek`, -1
+  // also for a birth noted by a build that did not count the first week from its start.
+  async function age(wholeWeek = false) {
     try {
       const b = await birth();
-      return b && b.born === 'known' ? daysBetween(b.first, utcDay(now())) : -1;
+      if (b?.born !== 'known' || (wholeWeek && b.firstWeek !== true)) return -1;
+      return daysBetween(b.first, utcDay(now()));
     } catch { return -1; }
+  }
+
+  // Counted and remembered, or neither: with the counts off it is not remembered, so it
+  // can still count if the person turns the counts on later in the week.
+  function countOnce(s, step) {
+    if (record('start.' + step) !== true) return false;
+    s.marked.push(step);
+    return true;
   }
 
   /** One step or support count. Returns whether it was counted now. */
@@ -107,18 +122,18 @@ function createMarks({ dataDir, record, birth, send, hubBase, write, now = Date.
     if (SUPPORT.includes(id) || DROP.includes(id)) return { ok: true, counted: record(id) === true };
     const step = typeof id === 'string' && id.startsWith('start.') ? id.slice(6) : '';
     if (!START.includes(step)) return { ok: false, error: 'bad_request' };
-    const days = await age();
+    const days = await age(true);
     if (days < 0 || days >= FIRST_WEEK_DAYS) return { ok: true, counted: false };
     const counted = await change((s) => {
       if (s.marked.includes(step)) return { value: false };
       // The first run places starter widgets itself, before its answer is counted: a widget
       // counts only once the install has chosen how to use Xenon.
       if (step === 'widget' && !s.marked.some((m) => m.startsWith('mode.'))) return { value: false };
-      // Not counted (the setting is off): not remembered either, so it can still count
-      // if the person turns the counts on later in the week.
-      if (record(id) !== true) return { value: false };
-      s.marked.push(step);
-      return { value: true, save: true };
+      // Every step is a share of the installs that opened Xenon, so the open goes in first.
+      const opened = !s.marked.includes('open');
+      if (opened && !countOnce(s, 'open')) return { value: false };
+      const now = step === 'open' || countOnce(s, step);
+      return { value: now, save: now || opened };
     });
     return { ok: true, counted };
   }

@@ -125,7 +125,7 @@ async function readState(dataDir, { fresh = false } = {}) {
     // No file at all. This is a birth ONLY if the process also started without a
     // settings.json — otherwise it is an old install whose owner just switched
     // the setting on, or one whose state file was lost, and neither is new.
-    return { ...blank, born: fresh ? 'known' : 'unknown' };
+    return fresh ? { ...blank, born: 'known', firstWeek: 1 } : { ...blank };
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ...blank };
 
@@ -145,11 +145,12 @@ async function readState(dataDir, { fresh = false } = {}) {
   };
 }
 
-// When this install was born, for the first-week counts (usage-marks/marks.js): the day and
-// whether it was SEEN being born. Read only, never written here.
+// When this install was born, for the first-week counts (usage-marks/marks.js): the day,
+// whether it was SEEN being born, and whether the build that saw it counts the whole first
+// week (`firstWeek`, written by noteBirth from 5.3.2). Read only, never written here.
 async function readBirth(dataDir) {
-  const { first, born } = await readState(dataDir);
-  return { first, born };
+  const { first, born, firstWeek } = await readState(dataDir);
+  return { first, born, firstWeek: firstWeek === 1 };
 }
 
 async function writeState(dataDir, state) {
@@ -159,9 +160,11 @@ async function writeState(dataDir, state) {
 // Called only by the boot that saw an empty data folder. Nothing is sent: the
 // next ping, from this process or a restarted one, reads the birth from here.
 // 'wx' never writes over a state file, which then already holds the answer.
+// `firstWeek: 1` says this build counts the install's first week from its first page
+// (usage-marks/marks.js `start.open`); the pings carry it along untouched (`...st`).
 async function noteBirth(dataDir, day = utcDay()) {
   if (!DAY_RE.test(day)) return false;
-  const state = { v: PROTOCOL, day: '', first: day, born: 'known', week: '', month: '', version: '' };
+  const state = { v: PROTOCOL, day: '', first: day, born: 'known', week: '', month: '', version: '', firstWeek: 1 };
   try {
     await fsp.writeFile(path.join(dataDir, STATE_BASENAME), JSON.stringify(state), { flag: 'wx' });
     return true;
