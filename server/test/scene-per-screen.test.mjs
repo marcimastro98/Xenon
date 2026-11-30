@@ -257,6 +257,18 @@ test('under the desk the pump screens and the phones share one row, the pumps fi
   }
 });
 
+test('a pump card that changes key when Xenon starts or stops drawing on it stays open, not the first monitor', () => {
+  const monitor = { key: 'pg' };
+  const found = { key: 'pump-add' };
+  const own = { key: 'pump:pump' };
+  assert.equal(Screens.pickedOf([monitor], 'pump-add', [own]), own, 'switched on: the pump just found becomes the pump');
+  assert.equal(Screens.pickedOf([monitor], 'pump:pump', [found]), found, 'switched off: back to the card with the switch');
+  assert.equal(Screens.pickedOf([monitor], 'pump:pump', []), monitor, 'no pump left: the first screen');
+  assert.equal(Screens.pickedOf([monitor], 'gone-monitor', [own]), monitor, 'a monitor gone: the first screen, as before');
+  assert.equal(Screens.pickedOf([monitor], '', [own]), monitor, 'nothing tapped yet: the first screen');
+  assert.equal(Screens.pickedOf([], '', [own]), own, 'no monitor: the pump');
+});
+
 test('the screens where they stand on the desk, each its own shape; a phone paired again counts once', async () => {
   const { document } = makeDom();
   globalThis.CSS = globalThis.CSS || { escape: (s) => s };

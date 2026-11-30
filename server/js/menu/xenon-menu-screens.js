@@ -15,8 +15,17 @@
   if (node) module.exports = api;
   if (root) root.XenonMenuScreens = api;
 })(typeof window !== 'undefined' ? window : globalThis, function (MenuMap, Pumps, PumpRows) {
-  // The one shown: the screen (or pump) tapped before if it is still there, else the first.
-  const pickedOf = (screens, key) => screens.find((m) => m.key === key) || screens[0] || null;
+  // The one shown: the screen (or pump) tapped before if it is still there, else the first. A
+  // pump's card changes key when Xenon starts or stops drawing on it (the card of a pump just
+  // found becomes the pump's own, and back): the pump stays open, not the first monitor.
+  const PUMP_KEY = /^pump(:|-add$)/;
+  function pickedOf(screens, key, pumps = []) {
+    const all = [...screens, ...pumps];
+    const same = all.find((m) => m.key === key);
+    if (same) return same;
+    if (pumps.length && PUMP_KEY.test(key || '')) return pumps[0];
+    return all[0] || null;
+  }
   const tabOf = (view, id) => (view.tabs || []).find((t) => t.id === id) || (view.tabs || [])[0] || null;
   // Pairing and the list of paired devices are on Settings → Phone.
   const PAIR = Object.freeze({ id: 'pair', act: Object.freeze({ open: 'settings:phone' }) });
@@ -224,7 +233,7 @@
         if (pump) { picked = pump.key; chosenTab.set(pump.key, wanted); }
         wanted = '';
       }
-      const view = pickedOf([...(r.screens || []), ...(r.pumps || [])], picked);
+      const view = pickedOf(r.screens || [], picked, r.pumps || []);
       const redraw = (focus) => {
         hold();
         paint(box, r);
