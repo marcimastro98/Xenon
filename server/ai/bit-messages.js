@@ -29,6 +29,9 @@ const { ID_RE, cleanTime, cleanMessage, restoreMessage } = require('./bit-messag
 // The day-3 question first: it is due for a few days only, once in an install's life.
 // Desktop widgets offered to a dashboard-only install (js/first-run/desk-offer.js) go before the asks.
 const PRIORITY = { checkin: 9, hub: 8, drop: 7, sparks: 6, updates: 5, bit: 4, desk: 3, support: 2, share: 1, rate: 0 };
+// Bit's own notes and its Sparks, held while Bit and the AI are switched off (settings.bitAi);
+// the notices about Xenon itself (news, drops, updates, the day-3 question) still come.
+const BIT_OWN = Object.freeze(['bit', 'sparks']);
 
 const DAY = 24 * 3600 * 1000;
 const HOLD_MS = 2 * DAY;   // how long a card shown and not read keeps the next one waiting
@@ -90,6 +93,7 @@ function createBitMessages({ file, settings = () => ({}), onChange = () => {}, n
 
   function muted(msg) {
     const s = settings() || {};
+    if (s.bitAi === false && BIT_OWN.includes(msg.kind)) return true;
     if (msg.kind === 'hub') return s.hubMessages === false;
     if (msg.kind === 'drop') return s.monthlyDrops === false;
     if (msg.kind === 'rate') return s.ratingAsks === false;

@@ -182,6 +182,9 @@ function normalizeSettings(source) {
       ? value.ollamaUrl.replace(/\/+$/, '') : 'http://localhost:11434',
     hardwareScan: (value.hardwareScan && typeof value.hardwareScan === 'object')
       ? value.hardwareScan : null,
+    bitAi: value.bitAi !== false,
+    // Checked by the shared rules once Bit's files are in (bit-ai-parked.js); kept as it came before that.
+    bitAiParked: window.Xenon?.bitAiParked ? window.Xenon.bitAiParked.normalizeParked(value.bitAiParked) : (Array.isArray(value.bitAiParked) ? value.bitAiParked : []),
     aiTtsEnabled: value.aiTtsEnabled !== false,
     aiMicSensitivity: clampNumber(value.aiMicSensitivity, 0, 100, DEFAULT_HUB_SETTINGS.aiMicSensitivity),
     aiChatHidden: value.aiChatHidden === true,

@@ -190,9 +190,11 @@
     const moment = B ? B.describe(d, ctx) : null;
     if (!moment) return;
     const bit = window.BitChatFull;
-    const ask = bit && typeof bit.ask === 'function' ? (q) => bit.ask(q) : null;
+    // Bit and the AI switched off (settings.bitAi): the note still shows, with no "Ask Bit" and no voice.
+    const bitOn = typeof hubSettings !== 'object' || hubSettings?.bitAi !== false;
+    const ask = bitOn && bit && typeof bit.ask === 'function' ? (q) => bit.ask(q) : null;
     if (window.XenonToast) window.XenonToast.show(B.toast(moment, ctx, ask));
-    if (enabled()) speak(moment.text);
+    if (bitOn && enabled()) speak(moment.text);
   }
 
   function tick() {

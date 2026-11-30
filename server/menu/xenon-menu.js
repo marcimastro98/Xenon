@@ -28,14 +28,23 @@ const ICONS = Object.freeze({ screens: 'screens', now: 'bolt', airflow: 'fan', c
 const PRESENT = Object.freeze({ airflow: (st) => st.airflow != null });
 
 // → { menuKey, sections: [{ id, icon, title, sub, beta?, rows }] }
+// state.bitAi false: Bit and the AI are switched off (settings.bitAi), so nothing opens Bit's chat.
 function compose(state) {
   const st = { ...state, layers: LayersModel.normalize(state && state.layers), keys: (state && state.keys) || {} };
-  return {
+  const menu = {
     menuKey: comboText(st.keys.menu),
     sections: SECTIONS.filter((id) => !PRESENT[id] || PRESENT[id](st)).map((id) => ({
       id, icon: ICONS[id], title: k('xmenu_sec_' + id), sub: k('xmenu_sec_' + id + '_sub'), ...(Pages.BETA.includes(id) ? { beta: k('xmenu_sec_' + id + '_beta') } : {}), rows: BUILDERS[id](st),
     })),
   };
+  return st.bitAi === false ? withoutChat(menu) : menu;
+}
+
+// Every row and button that opens Bit's chat taken out, wherever it sits.
+function withoutChat(node) {
+  if (Array.isArray(node)) return node.filter((x) => x?.act?.open !== 'chat').map(withoutChat);
+  if (!node || typeof node !== 'object') return node;
+  return Object.fromEntries(Object.entries(node).map(([key, v]) => [key, withoutChat(v)]));
 }
 
 module.exports = { compose, addChoices, cornerOf, secondsText, agoText };

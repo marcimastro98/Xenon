@@ -22,6 +22,7 @@ const { createBitActions } = require('./actions.js');
 const { spriteFor } = require('./sprite.js');
 const Model = require('./model.js');
 const { broadcastSSE } = require('../http/sse-clients.js');
+const current = require('../settings/current.js');
 
 const TICK_MS = 60 * 1000;
 const FLUSH_EVERY = 10; // minutes between writes of what was learnt
@@ -79,7 +80,8 @@ const heardOff = (off) => off && broadcastSSE('bit', Model.view(store.peek(), ne
 
 async function tick() {
   const model = store.peek();
-  if (!model?.bit) return;
+  // Bit and the AI switched off (settings.bitAi): it learns nothing and the hub hears nothing.
+  if (!model?.bit || current.hub.settings?.bitAi === false) return;
   const now = new Date();
   const facts = readFacts(now.getTime());
   await store.remember((m) => Model.learn(m, facts, now));

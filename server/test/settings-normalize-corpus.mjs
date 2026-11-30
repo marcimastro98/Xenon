@@ -84,7 +84,7 @@ export function realistic(defaults) {
     browserFavorites: [{ title: 'Rig site', url: 'https://service.example/' }],
     appFavorites: [{ key: 'rig-notes', app: 'Rig Notes', title: 'Rig Notes', path: 'rig-notes.exe' }],
     aiProvider: 'ollama', ollamaModel: 'rig-model:1b', ollamaUrl: 'http://127.0.0.1:11434', localApiUrl: 'http://127.0.0.1:1234/v1', localApiModel: 'rig-local',
-    localApiKey: 'rig-key-local', localApiVision: true, openaiApiKey: 'rig-key-openai', anthropicApiKey: 'rig-key-anthropic', aiTtsEnabled: false,
+    localApiKey: 'rig-key-local', localApiVision: true, openaiApiKey: 'rig-key-openai', anthropicApiKey: 'rig-key-anthropic', bitAi: false, aiTtsEnabled: false,
     aiMicSensitivity: 80, aiChatHidden: true, aiMemory: false, aiProReasoning: true, aiLiveVoice: true, aiEdgeGlow: 'second',
     aiFeatures: { enabled: true, pcControl: true }, fanLabels: { 'mb|Fan #3': 'Rig top fan' },
     vitals: { enabled: true, topbar: true, state: { xp: 50, day: '2026-01-05', fills: 3, last: { hydration: 1767600000000 } } },

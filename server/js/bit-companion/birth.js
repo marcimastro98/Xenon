@@ -1,8 +1,8 @@
 'use strict';
 // A new Bit's birth, on a stage of its own over the whole screen, never in its room: the little computer
-// it lives in waits there switched off, and pressing it is the one way on: no other button and no "later"
-// (27 Nov 2026), every Xenon has its Bit. Only when it cannot boot (no hub yet) does a Close show, so
-// nobody is held on a stage that cannot finish. Pressed, it boots (the lines it types under it), it shakes,
+// it lives in waits there switched off, and pressing it is the one way on: no "later" (27 Nov 2026). The
+// one other button is for a person who wants no Bit and no AI at all (30 Nov 2026, bit-ai-switch.js). Only
+// when it cannot boot (no hub yet) does a Close show, so nobody is held on a stage that cannot finish. Pressed, it boots (the lines it types under it), it shakes,
 // flashes and comes apart into the Bit (birth-fx.js draws all of that), and the Bit says hello with a
 // line of its own on what it is there for, the same for the same Bit (its seed picks it). Then a short talk
 // (birth-talk.js): its name, where it stands, the other screens; and it flies to its place. While the stage
@@ -232,6 +232,8 @@
     u.acts.append(button('bitc-seg-btn', say('close'), () => close(), u.signal));
     u.hands = { say, num, post, told, signal: u.signal, note: (text) => { note.textContent = text; } };
     words.append(title, u.lead, u.hint, note);
+    // The one way out before it boots: Xenon with no Bit and no AI at all (bit-ai-switch.js); gone once it boots.
+    if (window.BitAiSwitch) words.append(button('bit-quiet-btn bbirth-skip', say('bitai_skip'), () => decline(u), u.signal));
     const hero = makeEl('div', 'bbirth-hero');
     hero.append(bubble, figure);
     const scene = makeEl('div', 'bbirth-scene');
@@ -246,6 +248,13 @@
     hush(u, true);
     tell();
     return true;
+  }
+
+  // No Bit and no AI: the stage closes and they are switched off; Settings → Bit turns them on again.
+  function decline(u) {
+    if (ui !== u || u.phase !== 'egg') return;
+    close();
+    window.BitAiSwitch?.decline();
   }
 
   function close() {

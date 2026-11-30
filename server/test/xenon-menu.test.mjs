@@ -1583,3 +1583,12 @@ test('editing the widgets on screen has one name on every surface', () => {
     if (lang !== 'en') assert.notEqual(dict[lang].xmenu_sub_edit, dict.en.xmenu_sub_edit, lang + ' translated');
   }
 });
+
+// Bit and the AI switched off (settings.bitAi): no row of the menu opens Bit's chat.
+test('with Bit and the AI off, nothing in the menu opens the chat', () => {
+  const chats = (out) => { const found = []; walk(out, (n) => { if (n.act?.open === 'chat') found.push(n); }); return found; };
+  assert.ok(chats(Menu.compose(full())).length > 0, 'on, the chat is offered');
+  const off = Menu.compose(full({ bitAi: false }));
+  assert.deepEqual(chats(off), []);
+  assert.deepEqual(off.sections.map((s) => s.id), Menu.compose(full()).sections.map((s) => s.id), 'every section is still there');
+});

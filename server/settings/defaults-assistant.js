@@ -36,6 +36,13 @@ const HUB_DEFAULTS_ASSISTANT = Object.freeze({
   geminiModelTts: 'auto',
   geminiModelLive: 'auto',
   hardwareScan: null,   // { ram, vram, cores, tier, recommended } — populated by /api/ai-local/scan
+  // Bit and the AI at all. Off (Settings → Bit, or Bit's birth): no chat, no voice, no Bit
+  // anywhere, its cards and the AI features stop, and the server answers no AI request.
+  // `!== false`: absent is on, as every install had them before the switch.
+  bitAi: true,
+  // While off: where Bit's tiles were before a stand-in took their place, so they go back
+  // when switched on (packages/core/src/bit-ai-layout.js).
+  bitAiParked: [],
   aiTtsEnabled: true,
   aiMicSensitivity: 50, // 0..100 slider — maps to the STT input gain (see _sttGain)
   aiChatHidden: false,

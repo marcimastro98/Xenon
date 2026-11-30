@@ -32,6 +32,7 @@
 .bbirth-note { margin: 0; color: var(--muted-text); font-size: 14px; }
 .bbirth-note:empty { display: none; }
 .bbirth-tip { margin: 0; color: var(--muted-text); font-size: 14px; line-height: 1.45; text-wrap: pretty; }
+.bbirth-skip { margin-top: 4px; padding-inline: 0; } /* the quiet way out: Xenon with no Bit and no AI (bit-ai-switch.js) */
 .bbirth .bitc-acts { width: 100%; }
 .bbirth .bitc-seg-btn { font-size: 15px; }
 

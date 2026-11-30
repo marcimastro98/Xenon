@@ -11,6 +11,7 @@ const aiXenon = require('../store-supporters/ai-xenon-credits.js');
 const aiCli = require('../ai/ai-cli.js');
 const aiGemini = require('../ai/ai-gemini.js');
 const { normalizeHardwareScan } = require('../ai/hardware-scan-normalize.js');
+const { normalizeParked } = require('../shared/src/bit-ai-parked.js');
 const { DEFAULT_HUB_SETTINGS } = require('./defaults.js');
 
 function normalizeHubAssistant(source) {
@@ -44,6 +45,8 @@ function normalizeHubAssistant(source) {
     geminiModelTts: aiGemini.sanitizeModel(source.geminiModelTts),
     geminiModelLive: aiGemini.sanitizeModel(source.geminiModelLive),
     hardwareScan: normalizeHardwareScan(source.hardwareScan),
+    bitAi: source.bitAi !== false, // Bit and the AI at all — ON unless switched off
+    bitAiParked: normalizeParked(source.bitAiParked), // where Bit's tiles were while off
     aiTtsEnabled: source.aiTtsEnabled !== false,
     aiMicSensitivity: clampNumber(source.aiMicSensitivity, 0, 100, DEFAULT_HUB_SETTINGS.aiMicSensitivity),
     aiChatHidden: source.aiChatHidden === true,

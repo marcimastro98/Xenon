@@ -381,7 +381,7 @@
     // tile that can only ever explain itself. Undefined means /version has not landed
     // yet — offer them, because guessing wrong on Windows hides a working feature.
     const WINDOWS_ONLY = new Set(['secondscreen', 'phone']);
-    const offered = (id) => !WINDOWS_ONLY.has(id) || !window.XenonPlatform || window.XenonPlatform === 'win32';
+    const offered = (id) => (!WINDOWS_ONLY.has(id) || !window.XenonPlatform || window.XenonPlatform === 'win32') && !(typeof hubSettings === 'object' && hubSettings?.bitAi === false && (id === 'chat' || id === 'bit')); // no Bit tile while it is off
 
     // Centered modal (backdrop + card) rather than a popover anchored to the "+":
     // it never depends on where the button sits, so nothing (the floating layout

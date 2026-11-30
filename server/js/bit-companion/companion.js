@@ -232,14 +232,14 @@
 
   // The signs it holds up (signals.js, signs.js on the shared table bit-signs.js) from the start, with their styles and the pocket's,
   // its extras (perks.js), its room's rows for the other screens (room-desk.js), the bar pictures (bar-pick.js), a tap's key (tap-key.js,
-  // room-tap.js), its page on the site (room-site.js) and its room's row in Settings (settings-room.js); the pocket itself (pocket.js) the first time it is asked for.
+  // room-tap.js), its page on the site (room-site.js), its room's row in Settings (settings-room.js) and the switch for Bit and the AI (bit-ai-switch.js); the pocket itself (pocket.js) the first time it is asked for.
   let pocketReady = null;
   function loadSigns() {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = 'components/BitPocket/BitPocket.css';
     document.head.append(css);
-    load(['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room-site.js', 'js/bit-companion/settings-room.js']);
+    load(['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room-site.js', 'js/bit-companion/settings-room.js', 'shared/src/bit-ai-parked.js', 'shared/src/bit-ai-layout.js', 'js/bit-companion/bit-ai-switch.js']);
   }
   loadSigns();
 
