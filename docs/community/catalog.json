@@ -2,6 +2,36 @@
   "_note": "Xenon community gallery catalog. Rendered by docs/index.html and served to the app via GET /api/community/catalog. Entries are moderated: submit yours with a PR (see README.md in this folder). Every field is re-validated by the app before display, and installing always goes through the normal import preview. Entries with a 'limited' block are limited-edition drops: reservation-only (via Discord), carry no code, and set total/claimed copies — claimed>=total is sold out.",
   "entries": [
     {
+      "id": "track-record",
+      "kind": "widget",
+      "name": "Track Record",
+      "author": "xenon",
+      "supportersOnly": true,
+      "locked": true,
+      "trial": "now",
+      "featured": "main",
+      "description": "Your daily habits and your days-without counts as number plates on a works sign. Tap a plate to mark today and the number grows; miss a planned day and it goes back to 0. Each habit asks only for the weekdays you pick, and a day off never breaks the run. A second view shows every plate's days as a chain with its 30-day rate, and any of the last 14 days can be corrected. A Deck key per plate and the day's count in the top bar. Everything stays on your PC.",
+      "category": "tools",
+      "tags": [
+        "habits",
+        "streaks",
+        "productivity",
+        "deck",
+        "supporter"
+      ],
+      "version": "1.0.0",
+      "pkgId": "track-record",
+      "appVersionMin": "5.0.0",
+      "preview": {
+        "accent": "#0b6e4f",
+        "bg": "#eef0ea",
+        "text": "#16181a"
+      },
+      "shots": 5,
+      "addedAt": "2026-11-30",
+      "codeFile": true
+    },
+    {
       "id": "tgk-dark-knight",
       "kind": "theme",
       "name": "TGK - Dark Knight",
@@ -358,7 +388,7 @@
       "supportersOnly": true,
       "locked": true,
       "trial": "now",
-      "featured": "main",
+      "featured": "on",
       "description": "A car stereo for your real music, on a page of its own. Your song is printed on the tape label and every album gets its own cassette. The reels turn only while music plays, the knob sets your real volume, and a finger on a reel winds through the song. Six keys store what Spotify is playing. After dark the legends light up and a warm lamp lights the tape.",
       "category": "media",
       "tags": [
