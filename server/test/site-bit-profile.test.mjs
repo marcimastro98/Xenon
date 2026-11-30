@@ -41,17 +41,39 @@ test('its look in numbers, its character and its stage, on its own colours', () 
   ctx.BitProfile.show(bit, { colors: { ink: '#123456', text: '#ffffff' }, title: 'Pip', stageNames: STAGES });
   assert.equal(host.hidden, false);
   assert.equal(host.querySelector('#bitf-h').textContent, 'Pip’s profile');
-  const oneIn = ctx.Xenon.bitGenome.lookOneIn(bit.genes);
-  assert.equal(host.querySelector('.bitf-big').textContent, `1 in ${new Intl.NumberFormat('en').format(oneIn)}`);
+  // A look's "1 in N" repeats on many Bits: the big line says how many in a hundred look more common.
+  const p = ctx.Xenon.bitGenome.rarerThan(bit.genes);
+  assert.equal(host.querySelector('.bitf-big').textContent, p > 0 ? `Rarer than ${p}% of Bits` : 'A common look');
   const genes = host.querySelectorAll('.bitf-genes li');
   assert.ok(genes.length >= 3, 'gene by gene');
-  assert.ok(genes.every((li) => /^1 in [\d,]+$/.test(li.querySelector('b').textContent) && li.querySelector('svg')), 'each with its odds and a swatch drawn from its colours');
+  for (const li of genes) {
+    assert.ok(li.querySelector('svg'), 'a swatch drawn from its colours');
+    const tier = ['c', 'u', 'r'].find((t) => li.classList.contains('is-' + t));
+    assert.equal(li.querySelector('b').textContent, { c: 'Common', u: 'Uncommon', r: 'Rare' }[tier], 'its tier');
+    const odds = li.querySelector('.bitf-odds');
+    if (tier === 'c') assert.equal(odds, null, 'a common part has the same odds as every common one: no number');
+    else assert.match(odds.textContent, /^1 in [\d,]+$/, 'past common, its true odds');
+  }
   assert.equal(host.querySelectorAll('.bitf-dl dt').length, 3, 'temperament, favourite move, voice');
   const steps = host.querySelectorAll('.bitf-stages li');
   assert.equal(steps.length, 5);
   assert.equal(steps.filter((li) => li.classList.contains('is-done')).length, 2, 'baby and young');
   assert.equal(steps[1].getAttribute('aria-current'), 'step');
   assert.equal(host.style._props['--bit-ink'], '#123456');
+});
+
+test('the most common looks say so; a rare part shows its tier and odds', () => {
+  const { ctx, host } = page();
+  const common = { classic: false, shiny: false, palette: 'sky-pastel', pattern: 'plain', patternColor: 'none', tip: 'orb', eyes: 'navy', cheeks: 'peach', temperament: 'calm', quirk: 'hop', voice: 'low' };
+  ctx.BitProfile.show({ ...aBit(ctx, []), genes: common }, { colors: null, title: 'Pip', stageNames: STAGES });
+  assert.equal(ctx.Xenon.bitGenome.rarerThan(common), 0);
+  assert.equal(host.querySelector('.bitf-big').textContent, 'A common look');
+  assert.equal(host.querySelectorAll('.bitf-odds').length, 0);
+  const rare = { ...common, pattern: 'face', patternColor: 'cream', tip: 'cup' };
+  ctx.BitProfile.show({ ...aBit(ctx, []), genes: rare }, { colors: null, title: 'Pip', stageNames: STAGES });
+  assert.match(host.querySelector('.bitf-big').textContent, /^Rarer than \d+% of Bits$/);
+  assert.equal(host.querySelectorAll('.bitf-genes .is-r').length, 2, 'marking and antenna are rare');
+  assert.equal(host.querySelectorAll('.bitf-odds').length, 2);
 });
 
 test('the traits it earned stand out, the others say how they are earned; none said means not known yet', () => {

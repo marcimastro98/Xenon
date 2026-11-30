@@ -146,3 +146,10 @@ test('the wardrobe\'s Bits try on their way\'s items, the hub\'s too, and only w
   seen([{ isIntersecting: false }]);
   assert.equal(tick, null, 'off screen it stops');
 });
+
+test('a Bit\'s rarest part is said only past common, from its own genes', () => {
+  // Every common part has the same odds, so "1 in N" for one would read the same on most Bits.
+  assert.match(JS, /X\.bitGenome\.rarity\(genes\)\[0\]/, 'from its genes, not a number the hub stored');
+  assert.match(JS, /top\.tier === 'c'/, 'a common part says nothing');
+  assert.ok(!/b\.rarity/.test(JS), 'the hub\'s rarity list is not read any more');
+});

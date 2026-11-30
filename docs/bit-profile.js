@@ -1,6 +1,7 @@
 // docs/bit-profile.js: the profile of one shown Bit on the Bit page (bit.html#<number>), under the
 // sheet that draws it. On a ground of the Bit's own hue, as the card the app makes of it
-// (server/js/bit-companion/card-dna.js): how rare its look is, gene by gene with the true odds
+// (server/js/bit-companion/card-dna.js): how rare its look is (bitGenome.rarerThan: Bits in a
+// hundred with a more common look), gene by gene with its tier and, past common, the true odds
 // (bit-kit.js bitGenome.rarity), its character (temperament, favourite move, voice), its stage of
 // five, and the traits it picked up from how its person uses the PC. The traits come from the hub
 // only when the owner's Xenon sends them (GET /bit/<n> traits: null when it does not say).
@@ -35,18 +36,23 @@
     return node;
   };
 
-  // The genes the strip shows, with their true odds, as the card's: the marking counts with its colour.
+  const TIERS = ['c', 'u', 'r']; // common, uncommon, rare
+
+  // The genes the strip shows, with their true odds and tier, as the card's: the marking counts
+  // with its colour.
   function genes(g) {
     const by = new Map(X.bitGenome.rarity(g).map((t) => [t.gene, t]));
     const odds = (...keys) => {
       const chance = keys.map((k) => by.get(k)?.chance).filter((v) => v > 0).reduce((a, b) => a * b, 1);
       return chance < 1 ? Math.round(1 / chance) : 0;
     };
+    const tier = (...keys) => TIERS[Math.max(0, ...keys.map((k) => TIERS.indexOf(by.get(k)?.tier)))];
+    const gene = (key, ...keys) => ({ key, oneIn: odds(...keys), tier: tier(...keys) });
     const out = [];
-    if (g.shiny) out.push({ key: 'shiny', oneIn: odds('shiny') });
-    out.push({ key: g.classic ? 'classic' : 'palette', oneIn: odds('palette') });
-    out.push({ key: 'pattern', oneIn: odds('pattern', 'patternColor') });
-    for (const key of ['tip', 'eyes', 'cheeks']) out.push({ key, oneIn: odds(key) });
+    if (g.shiny) out.push(gene('shiny', 'shiny'));
+    out.push(gene(g.classic ? 'classic' : 'palette', 'palette'));
+    out.push(gene('pattern', 'pattern', 'patternColor'));
+    for (const key of ['tip', 'eyes', 'cheeks']) out.push(gene(key, key));
     return out.filter((x) => x.oneIn > 1);
   }
 
@@ -76,15 +82,20 @@
 
   function lookBlock(bit, ink) {
     const box = el('div', 'bitf-look');
-    const oneIn = X.bitGenome.lookOneIn(bit.genes);
-    box.append(el('h3', 'bitf-kicker', say('look')), el('p', 'bitf-big', say('oneIn', { n: num(oneIn) })), el('p', 'bitf-line', say('lookLine', { n: num(oneIn) })));
+    // A look's "1 in N" repeats on many Bits (every common part has the same odds): say instead how
+    // many Bits in a hundred look more common, and for the most common looks just that.
+    const p = typeof X.bitGenome.rarerThan === 'function' ? X.bitGenome.rarerThan(bit.genes) : 0;
+    box.append(el('h3', 'bitf-kicker', say('look')),
+      el('p', 'bitf-big', p > 0 ? say('rarer', { n: num(p) }) : say('common')),
+      el('p', 'bitf-line', p > 0 ? say('rarerLine') : say('commonLine')));
     const look = X.bitLook.lookOf(bit.genes, { background: ink });
     const strip = el('ul', 'bitf-genes');
     for (const g of genes(bit.genes)) {
-      const li = el('li');
+      const li = el('li', 'is-' + g.tier);
       const sw = el('span', 'bitf-sw');
       sw.append(swatch(g.key, look));
-      li.append(sw, el('span', 'bitf-gl', say(g.key)), el('b', null, say('oneIn', { n: num(g.oneIn) })));
+      li.append(sw, el('span', 'bitf-gl', say(g.key)), el('b', null, say('tier_' + g.tier)));
+      if (g.tier !== 'c') li.append(el('span', 'bitf-odds', say('oneIn', { n: num(g.oneIn) })));
       strip.append(li);
     }
     box.append(strip);

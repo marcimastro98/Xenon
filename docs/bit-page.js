@@ -56,13 +56,22 @@
     return { ink: C.oklch(0.22, c * 0.45, h), text: C.oklch(0.97, c * 0.12, h), muted: C.oklch(0.8, c * 0.35, h), line: C.oklch(0.34, c * 0.5, h) };
   }
 
+  // Its rarest part from its own genes (bitGenome.rarity), only past common: every common part has
+  // the same odds, so on most Bits it would say the same number.
+  function rarest(genes) {
+    let top = null;
+    try { top = X?.bitGenome ? X.bitGenome.rarity(genes)[0] : null; } catch { top = null; }
+    if (!top || top.tier === 'c' || !Number.isFinite(top.oneIn) || top.oneIn < 2) return null;
+    return { gene: String(top.gene), id: String(top.id), oneIn: top.oneIn };
+  }
+
   // The hub's answer of one Bit, checked here: anything off and it is not drawn.
   // traits: the ids its Xenon said it earned, or null when it does not say (bit-profile.js).
   function clean(b) {
     if (!b || typeof b !== 'object' || !Number.isSafeInteger(b.number) || b.number < 1) return null;
     if (!b.genes || typeof b.genes !== 'object') return null;
     const name = typeof b.name === 'string' ? [...b.name.replace(/[\p{C}]/gu, '').trim()].slice(0, NAME_MAX).join('') : '';
-    const rare = Array.isArray(b.rarity) ? b.rarity[0] : null;
+    const rare = rarest(b.genes);
     return {
       number: b.number,
       name,
@@ -72,7 +81,7 @@
       born: typeof b.born === 'string' ? b.born : '',
       genes: b.genes,
       traits: Array.isArray(b.traits) ? b.traits.filter((id) => typeof id === 'string').slice(0, 12) : null,
-      rare: rare && Number.isFinite(rare.oneIn) && rare.oneIn > 1 ? { gene: String(rare.gene), id: String(rare.id), oneIn: rare.oneIn } : null,
+      rare,
     };
   }
 
