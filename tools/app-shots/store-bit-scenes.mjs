@@ -92,6 +92,8 @@ export const storeBitScenes = {
   'store-bit-try': { sizes: ['edge', 'desk', 'phone'], routes: withSparks, open: bitPicked, arg: { tab: 0, item: 9 } },
   'store-bit-place': { sizes: ['edge', 'desk', 'phone'], routes, open: bitPicked, arg: { place: 'head' } },
   'store-bit-supporters': { sizes: ['desk', 'phone'], routes, open: bitPicked, arg: { tab: 2 } },
+  // The shop's tab: its sets first (wardrobe-looks.js), the second one tried on.
+  'store-bit-sets': { sizes: ['edge', 'desk', 'phone'], routes: withSparks, open: bitPicked, arg: { tab: 3, item: 1 } },
   'store-bit-every': { sizes: EVERY, routes: withSparks, open: bitPicked, arg: { tab: 0, item: 9 } },
   'bit-room-every': { sizes: EVERY, routes: withSparks, open: bitRoom, arg: { item: 9 } },
 };

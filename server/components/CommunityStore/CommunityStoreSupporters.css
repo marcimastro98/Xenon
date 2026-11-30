@@ -116,6 +116,9 @@
 .cst-bit-card-words { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 10px 12px 12px; }
 .cst-bit-card-words b { font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
 .cst-bit-card .broom-price { color: inherit; }
+/* A shop item's price, its money after it, quieter (store-band.js cost). */
+.cst-bit-cost { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.cst-bit-cost .broom-money { color: var(--cst-muted); }
 .cst-bit-card.is-supporter { color: var(--bit-wall); background: var(--bit-brass); }
 .cst-bit-card.is-supporter:hover { background: color-mix(in oklab, var(--bit-brass) 88%, white); }
 .cst-bit-card.is-supporter .cst-bit-art { background: color-mix(in oklab, var(--bit-brass) 22%, var(--bit-wall)); }

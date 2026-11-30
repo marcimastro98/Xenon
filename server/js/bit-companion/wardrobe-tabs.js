@@ -211,10 +211,10 @@
   }
 
   /**
-   * A way-in tab opens with what its items are; the supporters' one offers the pass when this PC has
-   * none (a paired phone never: the pass is used on the PC). Null for the other tabs.
+   * A way-in tab opens with what its items are; the supporters' one with what the pass gives, its price
+   * and the way to it (wardrobe-pass.js). Null for the other tabs.
    * @param {string} id the tab
-   * @param {{ say: (key: string) => string, signal: AbortSignal }} ctx
+   * @param {{ say: Function, num: Function, signal: AbortSignal }} ctx
    */
   function intro(id, ctx) {
     if (!WAYS.includes(id)) return null;
@@ -222,12 +222,7 @@
     const head = makeEl('span', 'broom-intro-head');
     head.append(mark(id), makeEl('span', '', ctx.say(WAY_WORD[id])));
     note.append(head, makeEl('span', '', ctx.say(`mybit_group_${id}_line`)));
-    const join = id === 'supporter' && !window.RemoteSurface?.isRemote?.() ? window.BitKeep?.join?.(ctx) : null;
-    if (join) {
-      Promise.resolve(window.XenonCredits?.supporterSaved?.() ?? false).then((saved) => {
-        if (!saved && !ctx.signal.aborted) note.append(join);
-      }, () => {});
-    }
+    if (id === 'supporter') window.BitPass?.facts(note, ctx);
     return note;
   }
 

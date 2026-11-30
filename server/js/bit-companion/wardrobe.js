@@ -5,13 +5,13 @@
 // it goes on. A tap on an item it owns puts it on or takes it off (POST /api/bit/wear); a tap on any other
 // tries it on the big Bit for free, one per place on the body, until it is kept (wardrobe-keep.js) or
 // taken off; next month's supporters' item is only shown, blurred. The big Bit stands without its home,
-// so what it wears reads; the home shows while its place is chosen or one is tried on. The first card
-// tries on a look at random from the shop. Seasons to come are a surprise, never listed. The room's
-// first try-on is counted, anonymously (BitApp.seen). The server decides what the Bit owns and wears
-// (server/bit/); this file only asks and draws.
+// so what it wears reads; the home shows while its place is chosen or one is tried on. Over the cards,
+// whole looks (wardrobe-looks.js: the collection, a look at random, the shop's sets); the Supporters tab
+// says what the pass gives and shows this month's item big (wardrobe-pass.js). Seasons to come are a
+// surprise, never listed. The room's first try-on is counted, anonymously (BitApp.seen). The server
+// decides what the Bit owns and wears (server/bit/); this file only asks and draws.
 (() => {
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const RANDOM_GLYPH = ['.###.', '#...#', '....#', '...#.', '..#..', '.....', '..#..']; // the random look's card
 
   let tried = []; // ids tried on the big Bit, one per place on the body, until kept or taken off
   let look = null; // the look of the big Bit: what it wears and tries on, its home only when asked for
@@ -106,12 +106,6 @@
     return thumbs.get(key).cloneNode(true);
   }
 
-  function randomArt() {
-    const svg = figure(null, [-3, -2, 11, 11]);
-    RANDOM_GLYPH.forEach((row, y) => { [...row].forEach((c, x) => { if (c === '#') svg.append(cell(x, y, 1, 1, 'currentColor')); }); });
-    return svg;
-  }
-
   // Whether the big Bit stands in its home: while its place is chosen, or a home is tried on.
   const homeShown = () => place === 'home' || tried.some((id) => engine()?.bitWardrobe?.item(id)?.slot === 'home');
 
@@ -128,6 +122,7 @@
   function restyle(bit, ctx, clip) {
     look = lookNow(bit);
     for (const b of shown?.querySelectorAll('.broom-card[data-item]:not(.is-owned)') || []) b.setAttribute('aria-pressed', String(tried.includes(b.dataset.item)));
+    for (const b of shown?.querySelectorAll('.broom-card[data-items]') || []) b.setAttribute('aria-pressed', String(b.dataset.items.split(' ').every((id) => tried.includes(id))));
     if (tried.length && !triedOnce) { triedOnce = true; window.BitApp?.seen?.('try'); }
     worn(bit, ctx);
     ctx.refresh();
@@ -146,24 +141,10 @@
     if (it.slot === 'move' && tried.includes(it.id)) window.BitWarp?.move(document.querySelector('.broom .broom-bit'), '', () => {}, { own: it });
   }
 
-  // Two or three places on the body, each with something from the shop it does not own yet.
-  function random(bit, ctx) {
-    const mine = new Set(bit.owned);
-    const shop = engine().bitWardrobe.ITEMS.filter((it) => it.source === 'shop' && !mine.has(it.id) && it.slot !== 'move');
-    const slots = [...new Set(shop.map((it) => it.slot))];
-    for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
-    tried = slots.slice(0, 2 + Math.floor(Math.random() * 2)).map((slot) => {
-      const pool = shop.filter((it) => it.slot === slot);
-      return pool[Math.floor(Math.random() * pool.length)].id;
-    });
-    restyle(bit, ctx, 'spin');
-  }
-
-  async function toggle(it, bit, ctx) {
+  // What it wears for real, all of it; what it puts on takes the place of what was being tried in `slots`.
+  async function wear(worn, slots, ctx) {
     if (busy) return;
-    const worn = bit.worn.includes(it.id) ? bit.worn.filter((id) => id !== it.id) : [...bit.worn, it.id];
-    // What it puts on for real takes the place of what was being tried there.
-    tried = tried.filter((id) => engine().bitWardrobe.item(id)?.slot !== it.slot);
+    tried = tried.filter((id) => !slots.includes(engine().bitWardrobe.item(id)?.slot));
     busy = true;
     const out = await ctx.post('/api/bit/wear', { worn });
     busy = false;
@@ -171,6 +152,8 @@
     ctx.told(out);
     ctx.play('twirl');
   }
+
+  const toggle = (it, bit, ctx) => wear(bit.worn.includes(it.id) ? bit.worn.filter((id) => id !== it.id) : [...bit.worn, it.id], [it.slot], ctx);
 
   // A button with a picture, a name and what goes under it.
   function tile(cls, art, name, foot) {
@@ -202,25 +185,27 @@
     return btn;
   }
 
-  function randomCard(bit, ctx) {
-    const btn = tile('broom-card is-random', randomArt(), ctx.say('mybit_random'), makeEl('span', 'broom-tag', ctx.say('mybit_random_line')));
-    btn.addEventListener('click', () => random(bit, ctx), { signal: ctx.signal });
-    return btn;
-  }
+  // The rail's hands for the looks and the pass (wardrobe-looks.js, wardrobe-pass.js).
+  const kit = (bit, ctx) => ({
+    tab, place, figure, tried: () => tried,
+    put: (ids, clip) => { tried = ids.slice(); restyle(bit, ctx, ids.length ? clip : null); },
+    wear: (worn, slots) => wear(worn, slots, ctx),
+    hasTab: (id) => !!railParts?.tabs.some((t) => t.id === id),
+    open: (id) => railParts?.box.querySelector(`.broom-tab[data-tab="${id}"]`)?.click(),
+  });
 
   function fillList(list, entries, bit, ctx) {
     const shown = entries.filter((e) => window.BitTabs.holds(tab, e) && (!place || e.it.slot === place));
-    const shopLeft = entries.filter((e) => !e.owned && e.it.source === 'shop').length;
-    const cards = shown.map((e) => card(e, bit, ctx));
-    if (tab === 'all' && !place && shopLeft > 1) cards.unshift(randomCard(bit, ctx));
-    const note = window.BitTabs.intro(tab, ctx);
-    if (note) cards.unshift(note);
-    list.replaceChildren(...cards);
+    const hands = kit(bit, ctx);
+    const made = shown.map((e) => card(e, bit, ctx));
+    const cards = tab === 'supporter' && window.BitPass ? window.BitPass.arrange(made, shown, hands, ctx) : made;
+    const lead = window.BitLooks?.lead(entries, bit, hands, ctx) || [];
+    list.replaceChildren(...[window.BitTabs.intro(tab, ctx), ...lead, ...cards].filter(Boolean));
     const at = scrolled.get(`${tab}|${place}`);
     queueMicrotask(() => { list.scrollLeft = at?.left || 0; list.scrollTop = at?.top || 0; });
   }
 
-  let railParts = null; // the rail on screen: { box, entries, list }
+  let railParts = null; // the rail on screen: { box, entries, list, tabs }
 
   // The row of what it wears (wardrobe-worn.js), drawn again when a try-on or a chosen place changes it.
   function worn(bit, ctx) {
@@ -256,7 +241,7 @@
     const head = makeEl('div', 'broom-rail-head');
     const list = makeEl('div', 'broom-items');
     shown = list;
-    railParts = { box, entries, list };
+    railParts = { box, entries, list, tabs };
     const pick = (id) => { tab = id; fillList(list, entries, bit, ctx); };
     head.append(window.BitTabs.row(tabs, bit, { current: tab, label: ctx.say('mybit_wardrobe'), signal: ctx.signal, pick, art: { figure } }));
     const balance = ctx.balance?.();

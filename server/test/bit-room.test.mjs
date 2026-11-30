@@ -16,8 +16,8 @@ const SERVER = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const BIT_ENGINE = require('./fixtures/bit-engine.json');
 const src = (p) => readFileSync(join(SERVER, p), 'utf8');
-const ROOM = ['wardrobe-keep', 'wardrobe-tabs', 'wardrobe-worn', 'wardrobe', 'card-dna', 'card', 'recap', 'clip', 'room-scenery', 'room-panels', 'room-site', 'room', 'store-band'];
-const FILES = [...BIT_ENGINE, 'js/ai/bit-app.js', ...ROOM.map((f) => `js/bit-companion/${f}.js`)];
+const ROOM = ['wardrobe-keep', 'wardrobe-tabs', 'wardrobe-worn', 'wardrobe-looks', 'wardrobe-pass', 'wardrobe', 'card-dna', 'card', 'recap', 'clip', 'room-scenery', 'room-panels', 'room-site', 'room', 'store-band'];
+const FILES = [...BIT_ENGINE, 'shared/src/bit-sets.js', 'js/ai/bit-app.js', ...ROOM.map((f) => `js/bit-companion/${f}.js`)];
 // The supporters' items come with the view, as the hub made them (server/bit/items.js).
 const HUB_ITEMS = require('./fixtures/bit-hub-items.json').map((it) => ({ ...it, offered: true }));
 const SEED = '0123456789abcdef';
@@ -126,7 +126,7 @@ test("supporters' items have their own tab, with the Store's heart; the one stil
   tab.click();
   const cards = r.view.querySelector('.broom-items').children;
   assert.ok(cards[0].tagName === 'P' && cards[0].classList.contains('broom-intro'), 'it opens with what they are');
-  assert.equal(cards[0].textContent, 'mybit_group_supportermybit_group_supporter_line');
+  assert.equal(cards[0].textContent, 'mybit_group_supportermybit_group_supporter_linemybit_pass_earlier', 'and what the pass gives');
   assert.ok(cards.slice(1).every((c) => c.dataset.source === 'supporter'), 'only theirs');
   const crown = r.card('crown');
   const cape = r.card('cape');
@@ -252,11 +252,13 @@ test('the Store lists the room on its rail, gives it Esc first, and the Sparks v
   assert.match(sparks, /ctx\.goView\('__bit'\)/);
   const page = src('index.html');
   const at = (f) => page.indexOf(`js/bit-companion/${f}.js`);
-  // room-site.js and wardrobe-worn.js come with the companion (companion.js loadSigns), so index.html does not grow; the room asks for them when it draws.
-  const tagged = ROOM.filter((f) => f !== 'room-site' && f !== 'wardrobe-worn');
+  // room-site.js and the wardrobe's extra parts come with the companion (companion.js loadSigns), so index.html does not grow; the room asks for them when it draws.
+  const LATER = ['room-site', 'wardrobe-worn', 'wardrobe-looks', 'wardrobe-pass'];
+  const tagged = ROOM.filter((f) => !LATER.includes(f));
   assert.ok(tagged.every((f, i) => at(f) > 0 && (!i || at(f) > at(tagged[i - 1]))), 'each part before the room that uses it');
   assert.match(src('js/bit-companion/companion.js'), /'js\/bit-companion\/room-site\.js'/);
   assert.match(src('js/bit-companion/companion.js'), /'js\/bit-companion\/wardrobe-worn\.js'/);
+  for (const f of ['shared/src/bit-sets.js', 'js/bit-companion/wardrobe-looks.js', 'js/bit-companion/wardrobe-pass.js']) assert.ok(src('js/bit-companion/companion.js').includes(`'${f}'`), f);
   assert.match(src('js/bit-companion/companion.js'), /'components\/BitCompanion\/BitWardrobe\.css'/);
   assert.ok(at('room') < at('sheet'), 'and the room before its sheet');
   assert.equal(at('shelf'), -1, 'the old shelf is gone');
@@ -504,6 +506,10 @@ test("the Store's Bit shelf: this month's supporters' item first, then the shop'
   assert.equal(offered(items, [], new Date('2026-12-10T12:00:00Z'), 3).length, 3);
 
   r.tell(born());
+  r.ctx.XenonCredits = { PACKS: [{ credits: 500, usd: 5 }] };
+  const dressings = [];
+  const dressed = r.ctx.BitApp.dressed;
+  r.ctx.BitApp.dressed = (ids) => { dressings.push([...ids]); return dressed(ids); };
   const views = [];
   let built = null;
   const fakeShelf = (title, list, opts) => {
@@ -522,7 +528,9 @@ test("the Store's Bit shelf: this month's supporters' item first, then the shop'
   assert.equal(cards[0].dataset.item, 'crown');
   assert.ok(cards[0].classList.contains('is-supporter') && cards[0].querySelector('.broom-tag.is-supporter svg'), "the supporters' card, with the heart");
   const shop = cards.find((c) => c.classList.contains('is-shop'));
-  assert.ok(shop.querySelector('.cst-bit-art svg rect') && shop.querySelector('.broom-price'), 'the Bit wearing it, and its price');
+  assert.ok(shop.querySelector('.cst-bit-art svg rect') && shop.querySelector('.cst-bit-cost .broom-price'), 'the Bit wearing it, and its price');
+  assert.equal(shop.querySelector('.broom-money').textContent, `$${(r.ctx.Xenon.bitWardrobe.item(shop.dataset.item).price / 100).toFixed(2)}`, 'and its money, a cent a Spark');
+  assert.ok(dressings.length && dressings.every((ids) => ids.length === 1), 'each card the Bit wearing that one thing, nothing it wears already');
   assert.ok(shop.style.getPropertyValue('--bit-wall'), "the card takes the Bit's stage colours");
   shop.click();
   assert.deepEqual(views, ['__bit']);
@@ -560,7 +568,7 @@ test('in the Store the things to wear are a grid that fills the lower half, not 
 });
 
 // Its page on xenon-app.com, said in the room (room-site.js): under its number, a link when it is up, else a tap to
-// the switch at the top of its sheet; and for a Bit from before sharing was on by default, one question in the dock.
+// the switch at the top of its sheet, offered to a Bit from before sharing was on by default.
 const asked = (more = {}) => born({ shown: false, page: '', ...more });
 
 test('under its number: a link to its page when it is up, else a tap that opens the switch at the top of its sheet', async () => {
@@ -588,31 +596,135 @@ test('under its number: a link to its page when it is up, else a tap that opens 
   assert.equal(local.view.querySelector('.broom-site'), null, 'a Bit born here has no page');
 });
 
-test('a Bit from before is asked once: Show it puts it up, Not now is kept and the question goes', async () => {
-  const yes = rig({ answers: { '/api/bit/publish': { ok: true, bit: born() } } });
-  yes.tell(asked());
-  yes.open();
-  assert.equal(yes.view.querySelector('.broom-dock .broom-line').textContent, 'mybit_site_ask');
-  yes.view.querySelectorAll('.broom-dock button').find((b) => b.textContent === 'mybit_site_yes').click();
-  await settle();
-  assert.deepEqual(yes.posts.at(-1), { url: '/api/bit/publish', body: { public: true } });
-  assert.equal(yes.view.querySelector('.broom-dock .broom-line').textContent, 'mybit_try_hint', 'back to its card and video');
-  assert.ok(yes.view.querySelector('.broom-head a.broom-site'));
+test('a Bit from before is offered its page on the line under its number, never asked in the dock', () => {
+  const r = rig();
+  r.tell(asked());
+  r.open();
+  assert.equal(r.view.querySelector('.broom-dock .broom-line').textContent, 'mybit_try_hint', 'the dock keeps its card and video');
+  assert.equal(r.view.querySelector('.broom-site-ask'), null);
+  const offer = r.view.querySelector('.broom-head button.broom-site');
+  assert.ok(offer.classList.contains('is-offer'));
+  assert.equal(offer.textContent, 'mybit_site', 'worded as the offer, not as a fact');
+  offer.click();
+  const parts = r.view.querySelectorAll('.broom-drawer .broom-panel-body > *').map((n) => n.className);
+  assert.deepEqual(parts.slice(0, 2), ['bitc-name', 'bitc-site'], 'the switch, with what its page shows');
+  assert.equal(r.posts.length, 0, 'nothing goes up without the switch');
+  r.ctx.t = (key) => (key === 'mybit_site' ? 'Show it on xenon-app.com' : key);
+  r.tell(asked());
+  const host = r.view.querySelector('.broom-site.is-offer .broom-site-host');
+  assert.equal(host?.textContent, 'xenon-app.com', 'the address kept whole, so a narrow line breaks before it');
+  assert.equal(host.parentNode.textContent, 'Show it on xenon-app.com');
+  assert.equal(host.parentNode.parentNode, r.view.querySelector('.broom-site.is-offer'), 'one run of words in the button, so its spaces stay');
+  assert.match(src('components/BitCompanion/BitCompanion.css'), /\.broom-site-host \{ white-space: nowrap; \}/);
+  const css = src('components/BitCompanion/BitWardrobe.css');
+  assert.match(css, /\.broom-site\.is-offer \{ display: inline-flex; \}/, 'kept on a small stage, where the rest of the line hides');
+  assert.match(css, /\.broom-theatre:has\(\.broom-site\.is-offer\) > \* \{ --broom-band:/, 'the band over the Bit grows for it');
+});
 
-  const later = rig({ answers: { '/api/bit/prefs': (body) => ({ ok: true, bit: asked({ prefs: { place: 'topbar', reactions: 'normal', sounds: false, classic: false, ...body } }) }) } });
-  later.tell(asked());
-  later.open();
-  later.view.querySelectorAll('.broom-dock button').find((b) => b.textContent === 'mybit_site_later').click();
-  await settle();
-  assert.deepEqual(later.posts.at(-1), { url: '/api/bit/prefs', body: { siteAsked: true } });
-  assert.equal(later.view.querySelector('.broom-dock .broom-line').textContent, 'mybit_try_hint');
-  assert.equal(later.view.querySelector('.broom-head .broom-site').textContent, 'mybit_site_away', 'still one tap away');
+// Whole looks over the cards (wardrobe-looks.js, the sets in shared/src/bit-sets.js) and what the pass gives (wardrobe-pass.js).
+const words = (r) => { r.ctx.t = (key) => ({ mybit_have: '{n} of {total}', mybit_pass_month: 'For {month}' }[key] || key); };
 
-  const offline = rig();
-  offline.tell(asked());
-  offline.open();
-  offline.view.querySelectorAll('.broom-dock button').find((b) => b.textContent === 'mybit_site_yes').click();
+test('All and Yours open with how much of the collection it has; All leads to the sets while one is not whole', () => {
+  const r = rig();
+  r.tell(born({ owned: ['cap', 'guitar'] }));
+  words(r);
+  r.open();
+  const all = r.view.querySelector('.broom-items').children;
+  assert.ok(all[0].classList.contains('is-collection'), 'first in All');
+  const counted = r.ctx.BitLooks.collection(r.ctx.BitTabs.entries(r.ctx.BitApp.state(), r.ctx.Xenon.bitWardrobe), (it) => r.ctx.BitKeep.soon(it));
+  assert.equal(counted.have, 2);
+  assert.equal(all[0].textContent, `mybit_collection2 of ${counted.total}mybit_sets_see`);
+  assert.equal(all[0].querySelector('.bitc-bar').style.getPropertyValue('--bitc-fill'), String(2 / counted.total));
+  assert.ok(all[1].classList.contains('is-random'), 'then a look at random');
+  r.tab('mine').click();
+  const mine = r.view.querySelector('.broom-items').children[0];
+  assert.ok(mine.classList.contains('is-collection') && !mine.querySelector('button'), 'in Yours the count alone');
+  r.tab('all').click();
+  r.view.querySelector('.broom-intro.is-collection button').click();
+  assert.equal(r.tab('shop').getAttribute('aria-pressed'), 'true', 'to the shop, where the sets are');
+  assert.equal(r.ctx.BitLooks.collection([{ it: {}, owned: true }, { it: { soon: true }, owned: false }], (it) => it.soon).total, 1, "next month's preview is not counted yet");
+});
+
+test("the shop's sets: the whole Bit in each, how many pieces it has, what the rest costs; a tap tries on what it lacks", () => {
+  const r = rig();
+  r.ctx.XenonCredits = { PACKS: [{ credits: 500, usd: 5 }] };
+  r.tell(born({ owned: ['cap'] }));
+  words(r);
+  r.open();
+  r.tab('shop').click();
+  const sets = r.view.querySelectorAll('.broom-card.is-set');
+  assert.deepEqual(sets.map((c) => c.dataset.set), Array.from(r.ctx.Xenon.bitSets.SETS, (x) => x.id), 'every set, before the single items');
+  assert.ok(r.view.querySelector('.broom-items').children[1].classList.contains('is-set'), 'right after what the shop is');
+  const gamer = sets.find((c) => c.dataset.set === 'gamer');
+  assert.equal(gamer.querySelector('.broom-card-name').textContent, 'mybit_set_gamer');
+  assert.equal(gamer.querySelectorAll('.broom-tag')[0].textContent, '1 of 3', 'it has the cap');
+  assert.equal(gamer.querySelector('.broom-price').textContent, '150', 'the gamepad and the sneakers');
+  assert.equal(gamer.querySelector('.broom-money').textContent, '$1.50');
+  assert.equal(gamer.getAttribute('aria-label'), 'mybit_set_gamer, 1 of 3, gallery_sparks_price, $1.50');
+  gamer.click();
+  assert.deepEqual(Array.from(r.ctx.BitWardrobe.tried(), (it) => it.id), ['gamepad', 'sneakers'], 'only what it lacks, for free');
+  assert.equal(gamer.getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(r.lines(), ['mybit_shop_line_many_paid'], 'kept in one step, at the fixed prices');
+  gamer.click();
+  assert.equal(r.ctx.BitWardrobe.tried().length, 0, 'again takes them off');
+  r.tab('all').click();
+  assert.equal(r.view.querySelector('.broom-card.is-set'), null, 'the sets live in the shop');
+});
+
+test('a set it has whole goes on in one tap, and off again', async () => {
+  const worn = [];
+  const has = ['cap', 'gamepad', 'sneakers', 'beanie'];
+  const r = rig({ answers: { '/api/bit/wear': (body) => { worn.push(body.worn); return { ok: true, bit: born({ owned: has, worn: body.worn }) }; } } });
+  r.tell(born({ owned: has, worn: ['beanie'] }));
+  r.open();
+  r.tab('shop').click();
+  const gamer = () => r.view.querySelector('.broom-card.is-set[data-set="gamer"]');
+  assert.ok(gamer().classList.contains('is-owned'));
+  assert.equal(gamer().querySelectorAll('.broom-tag')[1].textContent, 'mybit_set_done');
+  assert.equal(gamer().getAttribute('aria-pressed'), 'false');
+  gamer().click();
   await settle();
-  assert.equal(offline.view.querySelector('.broom-note').textContent, 'mybit_site_failed');
-  assert.ok(offline.view.querySelectorAll('.broom-dock button').every((b) => !b.disabled), 'it can be tried again');
+  assert.deepEqual(worn.at(-1), ['cap', 'gamepad', 'sneakers'], 'the beanie makes room for the cap');
+  assert.equal(gamer().getAttribute('aria-pressed'), 'true');
+  gamer().click();
+  await settle();
+  assert.deepEqual(worn.at(-1), [], 'all of it off');
+});
+
+test("the Supporters tab says what the pass gives, then this month's item big, the earlier ones, and next month's last", async (t) => {
+  t.after(() => mock.timers.reset());
+  mock.timers.enable({ apis: ['Date'], now: new Date('2027-01-10T12:00:00Z') });
+  const r = rig();
+  r.tell(born());
+  words(r);
+  r.ctx.SparksStore = { MONTHLY: 300, MEMBER_USD: 5 };
+  r.ctx.Xenon.constants = { supportUrl: (source) => `https://example.com/support?src=${source}` };
+  let saved = false;
+  r.ctx.XenonCredits = { supporterSaved: async () => saved };
+  r.open();
+  r.tab('supporter').click();
+  await settle();
+  const intro = r.view.querySelector('.broom-intro.is-supporter');
+  assert.deepEqual(intro.querySelectorAll('.broom-pass-fact').map((n) => n.textContent), ['mybit_pass_earlier', 'sparks_plan_sparks', 'sparks_plan_packs']);
+  assert.equal(intro.querySelector('.broom-pass-price').textContent, 'sparks_plan_price');
+  assert.ok(intro.querySelector('a.broom-btn[data-support-source]'), 'its price, then the way to it');
+  const cards = r.view.querySelectorAll('.broom-card[data-item]');
+  assert.deepEqual(cards.map((c) => c.dataset.item), ['cape', 'crown', 'wings'], "January's first, then December's, then February's to come");
+  assert.ok(cards[0].classList.contains('is-feature') && !cards[1].classList.contains('is-feature'));
+  assert.equal(cards[0].querySelector('.broom-pass-month').textContent, 'For January');
+  assert.ok(cards[2].classList.contains('is-soon'));
+  cards[0].click();
+  assert.deepEqual(Array.from(r.ctx.BitWardrobe.tried(), (it) => it.id), ['cape'], 'tried on like any card');
+  saved = true;
+  r.tab('all').click();
+  r.tab('supporter').click();
+  await settle();
+  const mine = r.view.querySelector('.broom-intro.is-supporter');
+  assert.equal(mine.querySelector('.broom-pass-mine').textContent, 'sparks_plan_mine', 'a supporter is told it is included');
+  assert.equal(mine.querySelector('.broom-pass-price'), null);
+  assert.equal(mine.querySelector('a'), null);
+  const order = r.ctx.BitPass.order([{ month: '2026-12' }, { month: '2027-02', s: 1 }, { month: '2027-01' }], (it) => !!it.s);
+  assert.deepEqual(Array.from(order, (it) => it.month), ['2027-01', '2026-12', '2027-02']);
+  const css = src('components/BitCompanion/BitWardrobe.css');
+  assert.match(css, /\.broom-card\.is-feature \{\s+grid-column: 1 \/ -1; min-width: min\(340px, 100%\);/, 'across a grid, and wide in a row');
 });
