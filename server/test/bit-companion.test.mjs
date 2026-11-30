@@ -18,7 +18,7 @@ const SERVER = join(HERE, '..');
 const require = createRequire(import.meta.url);
 const BIT_ENGINE = require('./fixtures/bit-engine.json');
 const src = (p) => readFileSync(join(SERVER, p), 'utf8');
-const FILES = [...BIT_ENGINE, 'shared/src/bit-clips-move.js', 'js/dialog-focus.js', 'js/ai/bit-app.js', 'js/bit-companion/wardrobe-keep.js', 'js/bit-companion/wardrobe-tabs.js', 'js/bit-companion/wardrobe.js',
+const FILES = [...BIT_ENGINE, 'shared/src/bit-clips-move.js', 'js/dialog-focus.js', 'js/ai/bit-app.js', 'js/bit-companion/wardrobe-keep.js', 'js/bit-companion/wardrobe-tabs.js', 'js/bit-companion/wardrobe-worn.js', 'js/bit-companion/wardrobe.js',
   'js/bit-companion/card-dna.js', 'js/bit-companion/card.js', 'js/bit-companion/recap.js', 'js/bit-companion/clip.js', 'js/bit-companion/room-scenery.js',
   'js/bit-companion/room-panels.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room-site.js', 'js/bit-companion/room.js', 'js/bit-companion/sheet.js', 'js/bit-companion/birth-fx.js', 'js/bit-companion/birth-talk.js', 'js/bit-companion/birth.js', 'js/bit-companion/companion.js', 'js/bit-companion/settings-room.js', 'js/bit-companion/tile.js', 'js/bit-companion/moments.js', 'js/bit-companion/warp.js'];
 
@@ -44,6 +44,7 @@ function rig({ vitalsPet = false, answers = {}, setup = false } = {}) {
   clock.hidden = true;
   document.body.append(clock);
   const posts = [];
+  const seen = []; // the anonymous counts (BitApp.seen), kept apart from what the Bit asks
   const timers = new Map(); // id -> fn: a cleared timer never runs, as in a page
   let timerId = 0;
   const winHandlers = {};
@@ -81,6 +82,7 @@ function rig({ vitalsPet = false, answers = {}, setup = false } = {}) {
     },
     fetch: async (url, init) => {
       const body = init?.body ? JSON.parse(init.body) : undefined;
+      if (url === '/api/bit/seen') { seen.push(body.what); return { json: async () => ({ ok: true }) }; }
       if (body !== undefined) posts.push({ url, body });
       const answer = answers[url];
       const out = typeof answer === 'function' ? answer(body) : answer || { ok: false, error: 'offline' };
@@ -103,7 +105,7 @@ function rig({ vitalsPet = false, answers = {}, setup = false } = {}) {
   const runTimers = () => { const due = [...timers.values()]; timers.clear(); due.forEach((fn) => fn()); };
   const key = (k) => (winHandlers.keydown || []).forEach((fn) => fn({ key: k, preventDefault() {}, stopPropagation() {} }));
   return {
-    ctx, document, clock, posts, tell, send, reactions, fakeDirector, runTimers, key, answers, bars,
+    ctx, document, clock, posts, seen, tell, send, reactions, fakeDirector, runTimers, key, answers, bars,
     chip: () => clock.querySelector('.bitc-chip'),
     sheet: () => document.querySelector('.bitc-overlay'),
     birth: () => document.querySelector('.bbirth'),
@@ -340,7 +342,9 @@ test('the items: a tap puts on or takes off what it owns, its own first and with
   assert.ok(cap.querySelector('rect'), 'each item is drawn on this Bit, in its colours');
   assert.equal(cap.dataset.source, 'mine');
   assert.equal(cap.querySelector('.broom-price'), null, 'an owned item shows no price');
-  assert.equal(cap.querySelector('.broom-tag').textContent, 'mybit_shelf_owned');
+  assert.equal(cap.querySelector('.broom-tag').textContent, 'mybit_worn', 'what it wears says so');
+  assert.ok(cap.classList.contains('is-worn') && cap.querySelector('.broom-tag.is-worn svg'), 'with a tick');
+  assert.equal(card(r.sheet(), 'beanie').querySelector('.broom-tag').textContent, 'mybit_shelf_owned', 'its own, not on');
   const items = r.sheet().querySelectorAll('.broom-card[data-item]');
   assert.deepEqual(items.slice(0, 3).map((b) => b.dataset.source), ['mine', 'mine', 'shop'], 'what it owns comes first');
 
@@ -352,7 +356,7 @@ test('the items: a tap puts on or takes off what it owns, its own first and with
   assert.deepEqual(r.posts.at(-1).body, { worn: ['beanie'] });
 });
 
-test('the items: tabs by place on the body, the shop first with its prices; trying on is free', async (t) => {
+test('the items: tabs by the way they come, the shop first with its prices; trying on is free', async (t) => {
   t.after(() => mock.timers.reset());
   mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-25T12:00:00Z') });
   const r = rig({});
@@ -360,7 +364,7 @@ test('the items: tabs by place on the body, the shop first with its prices; tryi
   r.ctx.BitSheet.open();
   const tabs = r.sheet().querySelectorAll('.broom-tab');
   assert.deepEqual(tabs.slice(0, 5).map((b) => b.textContent), ['mybit_tab_all', 'mybit_mine', 'mybit_group_supporter', 'mybit_group_shop', 'mybit_tab_free'], 'then each way they come');
-  assert.ok(tabs.slice(5).length >= 4 && tabs.slice(5).every((b) => /^mybit_slot_/.test(b.textContent)), 'then each place on the body');
+  assert.equal(tabs.length, 5, 'no tab a place on the body: the row of what it wears does that');
   assert.equal(tabs[0].getAttribute('aria-pressed'), 'true');
 
   const cards = r.sheet().querySelectorAll('.broom-card');
@@ -372,26 +376,27 @@ test('the items: tabs by place on the body, the shop first with its prices; tryi
   // No season runs at the end of November: none is listed, each one is a surprise.
   assert.equal(r.sheet().querySelector('.broom-card[data-source="season"]'), null);
 
-  const head = tabs.find((b) => b.textContent === 'mybit_slot_head');
-  head.click();
-  assert.equal(head.getAttribute('aria-pressed'), 'true');
-  assert.equal(tabs[0].getAttribute('aria-pressed'), 'false');
+  // One place on the body, from the row of what it wears (wardrobe-worn.js): only its items, the tab kept.
+  const head = () => r.sheet().querySelector('.broom-worn .broom-place[data-place="head"]');
+  head().click();
+  assert.equal(head().getAttribute('aria-pressed'), 'true');
+  assert.equal(tabs[0].getAttribute('aria-pressed'), 'true');
   const W = r.ctx.Xenon.bitWardrobe;
   assert.ok(r.sheet().querySelectorAll('.broom-card').every((b) => W.item(b.dataset.item)?.slot === 'head'), 'one place: only its items');
-  tabs[0].click();
+  head().click();
 
   // December's crown is still to come at the end of November: shown, never tried on.
   tabs[2].click();
   card(r.sheet(), 'crown').click();
   assert.equal(card(r.sheet(), 'crown').getAttribute('aria-disabled'), 'true');
-  assert.equal(r.ctx.BitWardrobe.preview(), null, 'not before its day');
+  assert.equal(r.ctx.BitWardrobe.tried().length, 0, 'not before its day');
   assert.equal(keepBar(r), null);
   tabs[0].click();
 
   const posted = r.posts.length;
   card(r.sheet(), 'bandana').click();
   assert.equal(r.posts.length, posted, 'trying on asks nothing');
-  assert.ok(r.ctx.BitWardrobe.preview(), 'the big Bit wears it');
+  assert.ok([...r.ctx.BitWardrobe.preview().worn].some((it) => it.id === 'bandana'), 'the big Bit wears it');
   assert.equal(card(r.sheet(), 'bandana').getAttribute('aria-pressed'), 'true');
   assert.equal(keepBar(r).querySelector('.broom-keep-name').textContent, 'mybit_item_bandana');
   assert.deepEqual(keepLines(r), ['mybit_shop_line'], 'a shop item: its price in a sentence');
@@ -471,6 +476,8 @@ test("a supporter's item in its month is kept with the pass saved on this PC, an
   assert.equal(note(r), 'mybit_kept');
   assert.equal(card(r.sheet(), 'crown').dataset.source, 'mine', 'its own now');
   assert.equal(keepBar(r), null, 'and the step under it is back to its card');
+  assert.equal(dock(r).querySelector('.broom-line').textContent, 'mybit_kept_share', 'said as the way to show it');
+  assert.ok(r.seen.includes('keep') && !r.seen.includes('buy'), 'a keep pressed is counted; a pass is not a buy');
 });
 
 test('without a pass the support sheet is offered instead of the keep button', async (t) => {
@@ -568,6 +575,7 @@ test('a shop item bought on another PC comes back free, without the box', async 
   await settle(30);
   assert.deepEqual(r.posts.at(-2), { url: '/api/bit/buy', body: { item: 'bowtie' } });
   assert.equal(r.credits.refreshed, 1);
+  assert.ok(!r.seen.includes('buy'), 'brought back, not bought: not counted as a buy');
 });
 
 test('on a paired phone a kept item only says it is done from the PC', async (t) => {
@@ -808,7 +816,7 @@ test('a closed month is told once, as a message of Bit with its card; a new mont
 
 // ── room-setup.js: where to see it, how it moves on the other screens, what it can do; until it is done ──
 // Loaded on every page with a companion: its signs, and the pocket's styles (a link, no src).
-const ALWAYS = ['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room-site.js', 'js/bit-companion/settings-room.js', 'shared/src/bit-ai-parked.js', 'shared/src/bit-ai-layout.js', 'js/bit-companion/bit-ai-switch.js'];
+const ALWAYS = ['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room-site.js', 'js/bit-companion/settings-room.js', 'shared/src/bit-ai-parked.js', 'shared/src/bit-ai-layout.js', 'js/bit-companion/bit-ai-switch.js', 'js/bit-companion/wardrobe-worn.js'];
 const loaded = (head) => head.children.filter((n) => n.tag === 'script' && !ALWAYS.includes(n.src)).map((n) => n.src);
 
 test('the guided setup is fetched only while it is due', () => {

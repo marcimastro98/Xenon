@@ -23,8 +23,8 @@
 .broom { container: broom / size; height: 100%; min-height: 0; color: var(--text); }
 .broom :is(button, input) { font: inherit; }
 .broom :focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; }
-.broom-in { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; min-width: 0; overflow: hidden; }
-.broom-stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; min-width: 0; background: var(--broom-wall); color: var(--broom-text); }
+.broom-in { position: relative; display: grid; grid-template-rows: minmax(min-content, 1fr) minmax(0, auto); height: 100%; min-width: 0; overflow: hidden; }
+.broom-stage { display: grid; grid-template-rows: minmax(max(150px, 30cqh), 1fr) auto; min-height: 0; min-width: 0; background: var(--broom-wall); color: var(--broom-text); }
 .broom-theatre { --c: min(100cqh / 90, 100cqw / 64); --cur: calc(15 * var(--c)); position: relative; container: broom-stage / size; min-height: 0; overflow: hidden; }
 .broom-scenery > svg { position: absolute; display: block; }
 .broom-valance { inset-inline: 0; top: 0; width: 100%; height: calc(8 * var(--c)); }
@@ -100,14 +100,14 @@
   --broom-free: color-mix(in oklab, var(--color-success, #45d483) 78%, var(--broom-text));
   --text: var(--broom-text); --muted-text: var(--broom-muted); --line: var(--broom-seam);
   --control-bg: color-mix(in oklab, var(--broom-text) 9%, var(--broom-wall));
-  min-width: 0; min-height: 0; background: color-mix(in oklab, var(--broom-wall) 80%, black); color: var(--text); border-top: 1px solid var(--line);
+  min-width: 0; min-height: 0; overflow: hidden auto; background: color-mix(in oklab, var(--broom-wall) 80%, black); color: var(--text); border-top: 1px solid var(--line);
 }
 .broom-rail { display: grid; gap: 10px; min-width: 0; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); }
 .broom-rail-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
-/* A tab is a picture of this Bit over its word (wardrobe-tabs.js); the chosen one is a filled tile. */
+/* A tab is a picture over its word (wardrobe-tabs.js), five in a row that share it; the chosen one is a filled tile. */
 .broom-tabs { display: flex; flex: 1; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .broom-tab {
-  flex: none; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 68px; min-height: 66px; padding: 6px 10px 5px;
+  flex: 1 0 auto; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 52px; min-height: 66px; padding: 6px 6px 5px;
   border: 0; border-radius: 10px; background: transparent; color: var(--muted-text); font-size: 13px; font-weight: 600; cursor: pointer; touch-action: manipulation;
 }
 .broom-tab-art { display: grid; place-items: center; width: 40px; height: 36px; }
@@ -173,15 +173,10 @@
 .broom-price .xspark, .broom-btn svg { width: 16px; height: 16px; flex: none; }
 .broom-btn .broom-price { color: inherit; }
 
-@container broom (min-aspect-ratio: 2 / 1) { /* wide and low (the Edge, a monitor across): the rail at the side, as a grid; an egg has none, so the stage takes it all */
-  .broom-in { grid-template-columns: minmax(0, 1fr) clamp(300px, 30%, 420px); grid-template-rows: minmax(0, 1fr); }
+@container broom (min-aspect-ratio: 2 / 1) or ((min-width: 560px) and (min-aspect-ratio: 11 / 10)) { /* wide (the Edge, a monitor, a desktop's Store, a phone on its side): the rail at the side, as a grid, the Bit big beside it; an egg has none, so the stage takes it all */
+  .broom-in { grid-template-columns: minmax(0, 1fr) clamp(320px, 38%, 460px); grid-template-rows: minmax(0, 1fr); }
   .broom-in:has(> .broom-side:empty) { grid-template-columns: minmax(0, 1fr); }
   .broom-side { overflow: hidden auto; border-top: 0; border-inline-start: 1px solid var(--line); }
-  .broom-rail-head { flex-direction: column-reverse; align-items: stretch; }
-  .broom-balance { align-self: flex-end; }
-  .broom-tabs { display: grid; flex: none; grid-template-columns: repeat(var(--broom-tab-cols, 4), minmax(0, 1fr)); overflow: visible; }
-  .broom-tab { min-width: 0; padding-inline: 4px; }
-  .broom-tab-word { white-space: normal; overflow-wrap: anywhere; text-align: center; }
   .broom-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); overflow: visible; }
   .broom-card { width: auto; }
   .broom-intro { grid-column: 1 / -1; width: auto; padding: 0 0 4px; }
@@ -205,7 +200,7 @@
 .broom-drawer .broom-icon { background: transparent; color: var(--muted-text); }
 .broom-panel-body { display: grid; grid-auto-rows: max-content; align-content: start; gap: 18px; min-height: 0; padding: 16px 20px max(24px, env(safe-area-inset-bottom)); overflow: hidden auto; }
 /* Beside a drawer the stage and its row make room, so the Bit and the buttons under it stay whole. */
-@container broom (width > 600px) and (aspect-ratio < 2 / 1) { .broom.has-drawer .broom-in { padding-inline-end: min(440px, 100%); } }
+@container broom (width > 600px) and (aspect-ratio < 11 / 10) { .broom.has-drawer .broom-in { padding-inline-end: min(440px, 100%); } }
 @container broom (max-width: 600px) {
   .broom-drawer { inset: auto 0 0; width: 100%; height: 88%; border-inline-start: 0; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; }
   .broom-drawer.is-watching { opacity: 0; pointer-events: none; } /* the setup's effect plays on the Bit it covers (room-setup.js) */
@@ -215,10 +210,10 @@
 .cst-view.is-own:has(> .broom) { height: 100%; }
 .broom.is-store { min-height: 520px; border-radius: 10px; overflow: hidden; }
 /* There it is a shop: the things to wear take the lower part as a grid that scrolls, so a screenful
-   shows at once, instead of one row cut at the edge; the stage keeps the rest. (Wide and low: the
-   side grid above already does this.) */
-@container broom (aspect-ratio < 2 / 1) and (min-height: 560px) {
-  .broom.is-store .broom-in { grid-template-rows: minmax(240px, 1fr) minmax(0, 1fr); }
+   shows at once, instead of one row cut at the edge; the stage keeps the larger part, never less than
+   its Bit and the bar under it. (Wide: the side grid above already does this.) */
+@container broom (aspect-ratio < 2 / 1) and (min-height: 560px) and ((width < 560px) or (aspect-ratio < 11 / 10)) {
+  .broom.is-store .broom-in { grid-template-rows: minmax(min-content, 1.4fr) minmax(0, 1fr); }
   .broom.is-store .broom-side { overflow: hidden auto; scrollbar-width: thin; }
   .broom.is-store .broom-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); overflow: visible; }
   .broom.is-store .broom-card { width: auto; }

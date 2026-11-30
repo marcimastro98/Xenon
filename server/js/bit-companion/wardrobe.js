@@ -1,20 +1,23 @@
 'use strict';
-// The items of the person's own Bit, as the rail of its room (bit-companion/room.js): tabs for all
-// of them, its own, each way they come and each place on the body (wardrobe-tabs.js), then one card per
-// item with the Bit wearing it. A tap on an item it owns puts it on or takes it off (POST /api/bit/wear);
-// a tap on any other tries it on the big Bit for free, one per place on the body, until it is kept
-// (bit-companion/wardrobe-keep.js) or taken off; next month's supporters' item is only shown, blurred.
-// The first card tries on a look at random from the shop. Seasons to come are a surprise, never
-// listed. The server decides what the Bit owns and wears (server/bit/); this file only asks and draws.
+// The items of the person's own Bit, as the rail of its room (bit-companion/room.js): what it wears, a
+// cell a place on its body (wardrobe-worn.js, a tap shows only that place), tabs for all of them, its own
+// and each way they come (wardrobe-tabs.js), then one card per item, drawn close on the part of the Bit
+// it goes on. A tap on an item it owns puts it on or takes it off (POST /api/bit/wear); a tap on any other
+// tries it on the big Bit for free, one per place on the body, until it is kept (wardrobe-keep.js) or
+// taken off; next month's supporters' item is only shown, blurred. The big Bit stands without its home,
+// so what it wears reads; the home shows while its place is chosen or one is tried on. The first card
+// tries on a look at random from the shop. Seasons to come are a surprise, never listed. The room's
+// first try-on is counted, anonymously (BitApp.seen). The server decides what the Bit owns and wears
+// (server/bit/); this file only asks and draws.
 (() => {
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  // What it can still get, in this order after what it owns: what can be had today first.
-  const SOURCE_ORDER = ['shop', 'supporter', 'season', 'trait'];
   const RANDOM_GLYPH = ['.###.', '#...#', '....#', '...#.', '..#..', '.....', '..#..']; // the random look's card
 
   let tried = []; // ids tried on the big Bit, one per place on the body, until kept or taken off
-  let look = null; // the look the big Bit wears while something is tried on
+  let look = null; // the look of the big Bit: what it wears and tries on, its home only when asked for
   let tab = 'all';
+  let place = null; // the place on the body whose items alone show, or null for all
+  let triedOnce = false; // its first try-on in this room, counted once
   let startOn = null; // the tab the next rail opens on (the Store's supporters' band), kept through a reset
   let busy = false;
   let shown = null; // the list of cards on screen, marked again when a try-on changes
@@ -22,7 +25,6 @@
   const scrolled = new Map(); // tab → where its list was scrolled
 
   const engine = () => window.Xenon;
-  const traitKey = (id) => id.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 
   function cell(x, y, w, h, fill) {
     const rect = document.createElementNS(SVG_NS, 'rect');
@@ -98,7 +100,7 @@
       const xs = own.flatMap((r) => [r.x, r.x + r.w]);
       const ys = own.flatMap((r) => [r.y, r.y + r.h]);
       const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-      const side = Math.max(x1 - x0, y1 - y0, 10) + 2;
+      const side = Math.max(x1 - x0, y1 - y0, 6) + 2;
       thumbs.set(key, figure(dressed, [(x0 + x1 - side) / 2, (y0 + y1 - side) / 2, side, side], edgeCells(own), it.slot === 'home'));
     }
     return thumbs.get(key).cloneNode(true);
@@ -110,36 +112,24 @@
     return svg;
   }
 
-  // A shop item's price, the Sparks mark beside the number.
-  function priceTag(it, ctx) {
-    const tag = makeEl('span', 'broom-price');
-    const mark = typeof window.XenonCredits?.spark === 'function' ? window.XenonCredits.spark({ still: true }) : null;
-    if (mark) tag.append(mark);
-    tag.append(ctx.num(it.price));
-    return tag;
+  // Whether the big Bit stands in its home: while its place is chosen, or a home is tried on.
+  const homeShown = () => place === 'home' || tried.some((id) => engine()?.bitWardrobe?.item(id)?.slot === 'home');
+
+  // The big Bit's look: what it wears with what it tries on over it, its home left out unless asked for.
+  function lookNow(bit) {
+    const W = engine()?.bitWardrobe;
+    const home = homeShown();
+    const ids = [...(Array.isArray(bit.worn) ? bit.worn : []), ...tried].filter((id) => home || W?.item(id)?.slot !== 'home');
+    return window.BitApp?.dressed(ids) || null;
   }
 
-  // Under each card: "already its", the price, or how it comes (supporters, its season, its trait).
-  function footOf(it, owned, bit, ctx) {
-    if (owned) return makeEl('span', 'broom-tag is-owned', ctx.say('mybit_shelf_owned'));
-    if (it.source === 'shop') return priceTag(it, ctx);
-    if (it.source === 'season') return window.BitTabs.freeTag(ctx.say(`mybit_season_${it.season}`));
-    if (it.source === 'trait') {
-      const tr = (Array.isArray(bit.traits) ? bit.traits : []).find((x) => x.item === it.id);
-      const foot = window.BitTabs.freeTag(tr ? ctx.say(`mybit_trait_${traitKey(tr.id)}`) : '', 'is-trait');
-      const bar = makeEl('span', 'bitc-bar');
-      bar.style.setProperty('--bitc-fill', String(Math.max(0, Math.min(1, Number(tr?.progress) || 0))));
-      foot.append(bar);
-      return foot;
-    }
-    if (it.source === 'supporter' && window.BitKeep) return window.BitKeep.tag(it, ctx);
-    return makeEl('span', 'broom-tag', ctx.say(`mybit_group_${it.source}`));
-  }
-
-  // Tried on: the big Bit wears it at once, with what it already wears under it.
+  // Tried on: the big Bit wears it at once, with what it already wears under it, and the row of what it
+  // wears shows it in its place.
   function restyle(bit, ctx, clip) {
-    look = tried.length ? window.BitApp?.dressed([...bit.worn, ...tried]) || null : null;
+    look = lookNow(bit);
     for (const b of shown?.querySelectorAll('.broom-card[data-item]:not(.is-owned)') || []) b.setAttribute('aria-pressed', String(tried.includes(b.dataset.item)));
+    if (tried.length && !triedOnce) { triedOnce = true; window.BitApp?.seen?.('try'); }
+    worn(bit, ctx);
     ctx.refresh();
     if (clip) ctx.play(clip);
     ctx.changed();
@@ -182,17 +172,6 @@
     ctx.play('twirl');
   }
 
-  // What it owns first, then what it can still get, each kind in its order and cheapest first.
-  function entriesOf(bit, W) {
-    const mine = new Set(Array.isArray(bit.owned) ? bit.owned : []);
-    const listed = window.BitKeep?.listed || (() => true);
-    const running = new Set(Array.isArray(bit.seasons) ? bit.seasons : []);
-    const rank = (it) => SOURCE_ORDER.indexOf(it.source);
-    const rest = W.ITEMS.filter((it) => !mine.has(it.id) && rank(it) >= 0 && listed(it, W.ITEMS) && (it.source !== 'season' || running.has(it.season)))
-      .sort((a, b) => rank(a) - rank(b) || (a.price || 0) - (b.price || 0));
-    return [...W.ITEMS.filter((it) => mine.has(it.id)).map((it) => ({ it, owned: true })), ...rest.map((it) => ({ it, owned: false }))];
-  }
-
   // A button with a picture, a name and what goes under it.
   function tile(cls, art, name, foot) {
     const btn = makeEl('button', cls);
@@ -205,14 +184,17 @@
 
   function card({ it, owned }, bit, ctx) {
     const soon = !owned && window.BitKeep?.soon(it) === true;
-    const marks = [owned && 'is-owned', it.source === 'supporter' && 'is-supporter', soon && 'is-soon'];
+    const on = owned && bit.worn.includes(it.id);
+    const marks = [owned && 'is-owned', on && 'is-worn', it.source === 'supporter' && 'is-supporter', soon && 'is-soon'];
     const name = window.BitKeep?.name(it, ctx) ?? ctx.say(`mybit_item_${it.id}`);
-    const foot = footOf(it, owned, bit, ctx);
+    const foot = window.BitTabs.foot(it, { owned, worn: on }, bit, ctx);
     const btn = tile(['broom-card', ...marks.filter(Boolean)].join(' '), thumb(bit, it), name, foot);
     btn.dataset.item = it.id;
     btn.dataset.source = owned ? 'mine' : it.source;
-    btn.setAttribute('aria-pressed', String(owned ? bit.worn.includes(it.id) : tried.includes(it.id)));
-    const said = !owned && it.price ? ctx.say('gallery_sparks_price', { n: ctx.num(it.price) }) : foot.textContent;
+    btn.setAttribute('aria-pressed', String(owned ? on : tried.includes(it.id)));
+    const cash = !owned && it.source === 'shop' ? window.BitTabs.money(it.price) : '';
+    const priced = !owned && it.price ? [ctx.say('gallery_sparks_price', { n: ctx.num(it.price) }), cash].filter(Boolean).join(', ') : '';
+    const said = priced || foot.textContent;
     btn.setAttribute('aria-label', said ? `${name}, ${said}` : name);
     // Next month's is a preview: it can't be tried on before its day.
     if (soon) btn.setAttribute('aria-disabled', 'true');
@@ -227,19 +209,30 @@
   }
 
   function fillList(list, entries, bit, ctx) {
-    const shown = entries.filter((e) => window.BitTabs.holds(tab, e));
+    const shown = entries.filter((e) => window.BitTabs.holds(tab, e) && (!place || e.it.slot === place));
     const shopLeft = entries.filter((e) => !e.owned && e.it.source === 'shop').length;
     const cards = shown.map((e) => card(e, bit, ctx));
-    if (tab === 'all' && shopLeft > 1) cards.unshift(randomCard(bit, ctx));
+    if (tab === 'all' && !place && shopLeft > 1) cards.unshift(randomCard(bit, ctx));
     const note = window.BitTabs.intro(tab, ctx);
     if (note) cards.unshift(note);
     list.replaceChildren(...cards);
-    const at = scrolled.get(tab);
+    const at = scrolled.get(`${tab}|${place}`);
     queueMicrotask(() => { list.scrollLeft = at?.left || 0; list.scrollTop = at?.top || 0; });
   }
 
+  let railParts = null; // the rail on screen: { box, entries, list }
+
+  // The row of what it wears (wardrobe-worn.js), drawn again when a try-on or a chosen place changes it.
+  function worn(bit, ctx) {
+    const parts = railParts;
+    if (!parts) return;
+    const pick = (slot) => { place = slot; look = lookNow(bit); fillList(parts.list, parts.entries, bit, ctx); worn(bit, ctx); ctx.refresh(); };
+    const name = (it) => window.BitKeep?.name(it, ctx) ?? ctx.say(`mybit_item_${it.id}`);
+    window.BitWorn?.put(parts.box, parts.entries, { worn: bit.worn, tried, order: engine().bitWardrobe.PLACES, current: place, say: ctx.say, name, art: (it) => thumb(bit, it), signal: ctx.signal, pick });
+  }
+
   /**
-   * The rail of the room: tabs (wardrobe-tabs.js), then the cards of the chosen one.
+   * The rail of the room: what it wears (wardrobe-worn.js), tabs (wardrobe-tabs.js), then the cards of the chosen one.
    * @param {object} bit the server's view of the Bit (GET /api/bit)
    * @param {{ say: Function, num: Function, post: Function, told: Function, note: Function, play: (clip: string) => void,
    *   refresh: () => void, changed: () => void, balance?: () => Node|null, signal: AbortSignal }} ctx
@@ -252,21 +245,23 @@
     const mine = new Set(Array.isArray(bit.owned) ? bit.owned : []);
     if (!tried.length) tried = window.BitDeskTry?.take() || []; // back from ten minutes on the desktop (desk-try.js)
     tried = tried.filter((id) => !mine.has(id) && W.item(id));
-    look = tried.length ? window.BitApp?.dressed([...bit.worn, ...tried]) || null : null;
-    const entries = entriesOf(bit, W);
-    const tabs = window.BitTabs.list(entries, bit, W, ctx.say);
-    if (startOn) [tab, startOn] = [startOn, null];
+    const entries = window.BitTabs.entries(bit, W);
+    const tabs = window.BitTabs.list(entries, ctx.say);
+    if (startOn) [tab, startOn, place] = [startOn, null, null];
     if (!tabs.some((t) => t.id === tab)) tab = 'all';
+    if (place && !entries.some((e) => e.it.slot === place)) place = null;
+    look = lookNow(bit);
     const box = makeEl('section', 'broom-rail');
     box.setAttribute('aria-label', ctx.say('mybit_wardrobe'));
     const head = makeEl('div', 'broom-rail-head');
     const list = makeEl('div', 'broom-items');
     shown = list;
+    railParts = { box, entries, list };
     const pick = (id) => { tab = id; fillList(list, entries, bit, ctx); };
-    head.append(window.BitTabs.row(tabs, bit, { current: tab, label: ctx.say('mybit_wardrobe'), signal: ctx.signal, pick, art: { thumb, figure } }));
+    head.append(window.BitTabs.row(tabs, bit, { current: tab, label: ctx.say('mybit_wardrobe'), signal: ctx.signal, pick, art: { figure } }));
     const balance = ctx.balance?.();
     if (balance) head.append(balance);
-    list.addEventListener('scroll', () => scrolled.set(tab, { left: list.scrollLeft, top: list.scrollTop }), { passive: true, signal: ctx.signal });
+    list.addEventListener('scroll', () => scrolled.set(`${tab}|${place}`, { left: list.scrollLeft, top: list.scrollTop }), { passive: true, signal: ctx.signal });
     // A mouse wheel moves a row of cards sideways; a grid of them scrolls as it is.
     list.addEventListener('wheel', (e) => {
       if (list.scrollWidth <= list.clientWidth || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
@@ -275,13 +270,17 @@
     }, { passive: false, signal: ctx.signal });
     fillList(list, entries, bit, ctx);
     box.append(head, list);
+    worn(bit, ctx);
     return box;
   }
 
   window.BitWardrobe = {
-    rail, figure, priceTag,
-    /** The look the big Bit wears while something is tried on, or null. */
+    rail, figure,
+    priceTag: (it, ctx) => window.BitTabs.priceTag(it, ctx),
+    /** The big Bit's look in its room (what it wears and tries on), or null before a rail is drawn. */
     preview: () => look,
+    /** Whether the big Bit stands in its home now. */
+    homeShown,
     /** What is being tried on, as the engine's items. */
     tried: () => tried.map((id) => engine()?.bitWardrobe?.item(id)).filter(Boolean),
     /** Takes off what is being tried on (all of it, or these ids). */
@@ -292,6 +291,6 @@
     /** The next room opens on this tab (the Store's supporters' band). */
     openOn: (id) => { startOn = id; },
     /** The room closed: nothing stays tried on. */
-    reset: () => { tried = []; look = null; tab = 'all'; shown = null; thumbs.clear(); scrolled.clear(); window.BitKeep?.reset(); },
+    reset: () => { tried = []; look = null; tab = 'all'; place = null; triedOnce = false; shown = null; railParts = null; thumbs.clear(); scrolled.clear(); window.BitKeep?.reset(); },
   };
 })();

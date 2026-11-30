@@ -16,7 +16,7 @@ const SERVER = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const BIT_ENGINE = require('./fixtures/bit-engine.json');
 const src = (p) => readFileSync(join(SERVER, p), 'utf8');
-const ROOM = ['wardrobe-keep', 'wardrobe-tabs', 'wardrobe', 'card-dna', 'card', 'recap', 'clip', 'room-scenery', 'room-panels', 'room-site', 'room', 'store-band'];
+const ROOM = ['wardrobe-keep', 'wardrobe-tabs', 'wardrobe-worn', 'wardrobe', 'card-dna', 'card', 'recap', 'clip', 'room-scenery', 'room-panels', 'room-site', 'room', 'store-band'];
 const FILES = [...BIT_ENGINE, 'js/ai/bit-app.js', ...ROOM.map((f) => `js/bit-companion/${f}.js`)];
 // The supporters' items come with the view, as the hub made them (server/bit/items.js).
 const HUB_ITEMS = require('./fixtures/bit-hub-items.json').map((it) => ({ ...it, offered: true }));
@@ -31,6 +31,7 @@ const born = (more = {}) => ({
 function rig({ answers = {} } = {}) {
   const { document } = makeDom();
   const posts = [];
+  const seen = []; // the anonymous counts (BitApp.seen), kept apart from what the room asks
   const timers = []; // never run by themselves: a test runs them in time order
   const winHandlers = {};
   const ctx = {
@@ -57,6 +58,7 @@ function rig({ answers = {} } = {}) {
     },
     fetch: async (url, init) => {
       const body = init?.body ? JSON.parse(init.body) : undefined;
+      if (url === '/api/bit/seen') { seen.push(body.what); return { json: async () => ({ ok: true }) }; }
       if (body !== undefined) posts.push({ url, body });
       const answer = answers[url];
       const out = typeof answer === 'function' ? answer(body) : answer || { ok: false, error: 'offline' };
@@ -83,7 +85,7 @@ function rig({ answers = {} } = {}) {
       next.fn();
     }
   };
-  return { ctx, view, posts, open, card, tab, lines, winHandlers, run, tell: (bit) => ctx.BitApp.heard(bit) };
+  return { ctx, view, posts, seen, open, card, tab, lines, winHandlers, run, tell: (bit) => ctx.BitApp.heard(bit) };
 }
 
 test("the Store's view is the Bit's room: its own items first, the shop priced, this month's and the next supporter item", (t) => {
@@ -250,35 +252,124 @@ test('the Store lists the room on its rail, gives it Esc first, and the Sparks v
   assert.match(sparks, /ctx\.goView\('__bit'\)/);
   const page = src('index.html');
   const at = (f) => page.indexOf(`js/bit-companion/${f}.js`);
-  // room-site.js comes with the companion (companion.js loadSigns), so index.html does not grow; the room asks for it when it draws.
-  const tagged = ROOM.filter((f) => f !== 'room-site');
+  // room-site.js and wardrobe-worn.js come with the companion (companion.js loadSigns), so index.html does not grow; the room asks for them when it draws.
+  const tagged = ROOM.filter((f) => f !== 'room-site' && f !== 'wardrobe-worn');
   assert.ok(tagged.every((f, i) => at(f) > 0 && (!i || at(f) > at(tagged[i - 1]))), 'each part before the room that uses it');
   assert.match(src('js/bit-companion/companion.js'), /'js\/bit-companion\/room-site\.js'/);
+  assert.match(src('js/bit-companion/companion.js'), /'js\/bit-companion\/wardrobe-worn\.js'/);
+  assert.match(src('js/bit-companion/companion.js'), /'components\/BitCompanion\/BitWardrobe\.css'/);
   assert.ok(at('room') < at('sheet'), 'and the room before its sheet');
   assert.equal(at('shelf'), -1, 'the old shelf is gone');
 });
 
-test("the rail's tabs: a picture of this Bit over each word, a place shown by what it wears there", () => {
+test("the rail's tabs: a picture over each word, all, its own and each way they come", () => {
   const r = rig();
   r.tell(born({ owned: ['cap', 'guitar'] }));
   r.open();
   const tabs = r.view.querySelectorAll('.broom-tab');
-  assert.deepEqual(tabs.slice(0, 2).map((b) => b.dataset.tab), ['all', 'mine']);
+  assert.deepEqual(tabs.map((b) => b.dataset.tab), ['all', 'mine', 'supporter', 'shop', 'free']);
   for (const b of tabs) {
     assert.ok(b.querySelector('.broom-tab-art svg rect'), `${b.dataset.tab}: a picture`);
-    assert.match(b.querySelector('.broom-tab-word').textContent, /^mybit_(tab_all|mine|group_(supporter|shop)|tab_free|slot_\w+)$/);
+    assert.match(b.querySelector('.broom-tab-word').textContent, /^mybit_(tab_all|mine|group_(supporter|shop)|tab_free)$/);
   }
-  const n = tabs.length;
-  assert.equal(r.view.querySelector('.broom-tabs').style.getPropertyValue('--broom-tab-cols'), String(Math.ceil(n / Math.ceil(n / 4))), 'even rows on a wide rail, four across at most');
-  const head = tabs.find((b) => b.dataset.tab === 'head');
-  const cap = r.card('cap').querySelector('.broom-card-art svg');
-  assert.equal(head.querySelector('svg').getAttribute('viewBox'), cap.getAttribute('viewBox'), 'the head: its own cap, the one it wears');
-  head.click();
-  assert.equal(head.getAttribute('aria-pressed'), 'true');
-  assert.equal(tabs[0].getAttribute('aria-pressed'), 'false');
+});
+
+test('what it wears: a cell a place on the body, first in the rail; a tap shows that place alone, again all of them', () => {
+  const r = rig();
+  r.tell(born({ owned: ['cap', 'guitar'] }));
+  r.open();
   const W = r.ctx.Xenon.bitWardrobe;
+  const row = () => r.view.querySelector('.broom-rail > .broom-worn');
+  const cell = (slot) => row().querySelector(`.broom-place[data-place="${slot}"]`);
+  assert.equal(r.view.querySelector('.broom-rail').children[0], row(), 'first in the rail');
+  assert.equal(row().querySelector('.broom-worn-title').textContent, 'mybit_worn');
+  const slots = row().querySelectorAll('.broom-place').map((c) => c.dataset.place);
+  assert.deepEqual(slots, [...slots].sort((a, b) => W.PLACES.indexOf(a) - W.PLACES.indexOf(b)), 'in the order of the body');
+  assert.ok(slots.includes('head') && slots.includes('hand') && !slots.includes('move'), 'each place it has things for');
+  assert.equal(row().querySelector('.broom-places').style.getPropertyValue('--broom-places'), String(slots.length));
+  const cap = r.card('cap').querySelector('.broom-card-art svg');
+  assert.equal(cell('head').querySelector('svg').getAttribute('viewBox'), cap.getAttribute('viewBox'), 'the head: the cap it wears, drawn');
+  assert.ok(!cell('head').classList.contains('is-empty'));
+  assert.equal(cell('head').querySelector('.broom-place-word').textContent, 'mybit_slot_head');
+  assert.equal(cell('head').getAttribute('aria-label'), 'mybit_worn_on');
+  assert.ok(cell('hand').classList.contains('is-empty'), 'its guitar is its own but not on: the hand is empty');
+  assert.equal(cell('hand').getAttribute('aria-label'), 'mybit_worn_none');
+
+  cell('head').click();
+  assert.equal(cell('head').getAttribute('aria-pressed'), 'true', 'drawn again, the head chosen');
   const shown = r.view.querySelectorAll('.broom-card[data-item]');
-  assert.ok(shown.length && shown.every((c) => W.item(c.dataset.item).slot === 'head'), 'only what goes on the head');
+  assert.ok(shown.length > 1 && shown.every((c) => W.item(c.dataset.item).slot === 'head'), 'only what goes on the head');
+  assert.equal(r.view.querySelector('.broom-card.is-random'), null, 'no look at random for one place');
+  r.card('beanie').click();
+  assert.ok(cell('head').classList.contains('is-trying'), 'what it tries on shows in its place');
+  assert.equal(cell('head').getAttribute('aria-label'), 'mybit_worn_trying');
+  cell('head').click();
+  assert.equal(cell('head').getAttribute('aria-pressed'), 'false');
+  assert.ok(r.view.querySelectorAll('.broom-card[data-item]').some((c) => W.item(c.dataset.item).slot !== 'head'), 'all of them again');
+});
+
+test('the big Bit stands out of its home, so what it wears reads; its home shows while asked for', () => {
+  const r = rig();
+  r.tell(born({ owned: ['cap', 'hut'], worn: ['cap', 'hut'] }));
+  r.open();
+  const slots = () => Array.from(r.ctx.BitWardrobe.preview().worn, (it) => it.slot);
+  const room = r.view.querySelector('.broom');
+  assert.deepEqual(slots(), ['head'], 'the cap on, the hut left out');
+  assert.ok(!room.classList.contains('is-home') && !r.ctx.BitWardrobe.homeShown());
+  r.view.querySelector('.broom-place[data-place="home"]').click();
+  assert.deepEqual(slots(), ['head', 'home'], 'its place chosen: the hut is back');
+  assert.ok(room.classList.contains('is-home'), 'and the room knows, for its size');
+  r.view.querySelector('.broom-place[data-place="home"]').click();
+  assert.ok(!room.classList.contains('is-home'));
+  const css = src('components/BitCompanion/BitWardrobe.css');
+  assert.match(css, /\.broom:not\(\.is-home\) \.broom-bit \{ width: min\(calc\(62 \* var\(--c\)\), var\(--broom-fit\)\); \}/, 'a size up out of its home, never into its name');
+});
+
+// At every screen size the Bit stays in sight: the stage never drops under its floor, the Bit never grows into the
+// band with its name, a small stage keeps only the name and number, and the Sparks leave the tabs the whole rail.
+test('the room keeps its Bit whole and clear of its name at every size', () => {
+  const room = src('components/BitCompanion/BitCompanion.css');
+  const own = src('components/BitCompanion/BitWardrobe.css');
+  assert.match(room, /\.broom-in \{[^}]*grid-template-rows: minmax\(min-content, 1fr\) minmax\(0, auto\);/, 'the rail under it never squeezes the stage away');
+  assert.match(room, /\.broom-stage \{[^}]*grid-template-rows: minmax\(max\(150px, 30cqh\), 1fr\) auto;/, 'the stage has a floor');
+  assert.match(own, /--broom-fit: calc\(\(100cqh - 14 \* var\(--c\) - var\(--broom-band\)\) \* 18 \/ 15\)/, 'the Bit fits under the band');
+  const small = own.match(/@container broom-stage \(max-width: 620px\) or \(max-height: 420px\) \{([\s\S]*?)\n\}/);
+  assert.ok(small, 'a rule for a small stage');
+  assert.match(small[1], /\.broom-rare, \.broom-site \{ display: none; \}/, 'how rare it is and its page stay in its drawer');
+  assert.match(own, /@container broom-stage \(min-aspect-ratio: 12 \/ 5\) \{ \.broom-theatre > \* \{ --broom-band: 0px; \} \}/, 'a very wide stage has its name at the side');
+  assert.match(own, /\.broom-rail \.broom-balance \{ grid-row: 1; grid-column: 2;/, 'the Sparks beside what it wears, not in the tab row');
+  assert.ok(!/flex-direction: column-reverse/.test(room), 'no second Sparks place left in the side layout');
+});
+
+test('a shop price says its money too, at the dearest Spark; the keep line says it and what is left', () => {
+  const r = rig();
+  r.ctx.XenonCredits = { PACKS: [{ credits: 500, usd: 5 }, { credits: 1050, usd: 10 }], state: { status: 'ok', balance: 120 } };
+  r.tell(born());
+  r.open();
+  const beanie = r.card('beanie');
+  assert.equal(beanie.querySelector('.broom-cost .broom-price').textContent, '50');
+  assert.equal(beanie.querySelector('.broom-money').textContent, '$0.50', '500 for $5: a cent a Spark');
+  assert.equal(beanie.getAttribute('aria-label'), 'mybit_item_beanie, gallery_sparks_price, $0.50');
+  beanie.click();
+  assert.deepEqual(r.lines(), ['mybit_shop_line_paid mybit_you_have']);
+  const T = r.ctx.BitTabs;
+  assert.equal(T.moneyOf(50, [], 'en'), '', 'no packs known: no money said');
+  assert.equal(T.moneyOf(0, [{ credits: 500, usd: 5 }], 'en'), '');
+  assert.equal(T.moneyOf(1050, [{ credits: 500, usd: 5 }, { credits: 1050, usd: 10 }], 'en'), '$10.50', 'never cheaper than the smallest pack');
+});
+
+test('the wardrobe is counted step by step, anonymously, once each a room', () => {
+  const r = rig();
+  r.tell(born());
+  r.open();
+  assert.deepEqual(r.seen, ['room'], 'the room opened');
+  r.card('beanie').click();
+  r.card('beanie').click();
+  r.card('beanie').click();
+  assert.deepEqual(r.seen, ['room', 'try'], 'its first try-on, once');
+  const keep = src('js/bit-companion/wardrobe-keep.js');
+  assert.match(keep, /window\.BitApp\?\.seen\?\.\('keep'\); confirm\(/, 'a keep pressed');
+  assert.match(keep, /if \(done\.length && consent\) window\.BitApp\?\.seen\?\.\('buy'\);/, 'a buy with Sparks, not one brought back');
 });
 
 test('the share drawer: one choice on top, then only what it makes; its page on the site sits in its settings', () => {
@@ -459,9 +550,10 @@ test('a newly drawn own Bit starts in the rest of the moment (at its desk), any 
 
 test('in the Store the things to wear are a grid that fills the lower half, not one row cut at the edge', () => {
   const css = src('components/BitCompanion/BitCompanion.css');
-  const block = css.match(/@container broom \(aspect-ratio < 2 \/ 1\) and \(min-height: 560px\) \{([\s\S]*?)\n\}/);
-  assert.ok(block, 'a rule for the Store on a screen that is not wide and low');
-  assert.match(block[1], /\.broom\.is-store \.broom-in \{ grid-template-rows: minmax\(240px, 1fr\) minmax\(0, 1fr\); \}/);
+  const block = css.match(/@container broom \(aspect-ratio < 2 \/ 1\) and \(min-height: 560px\) and \(\(width < 560px\) or \(aspect-ratio < 11 \/ 10\)\) \{([\s\S]*?)\n\}/);
+  assert.ok(block, 'a rule for the Store on a screen where the rail sits under the stage');
+  assert.match(css, /@container broom \(min-aspect-ratio: 2 \/ 1\) or \(\(min-width: 560px\) and \(min-aspect-ratio: 11 \/ 10\)\) \{/, 'wide: the rail at the side, the Bit big beside it');
+  assert.match(block[1], /\.broom\.is-store \.broom-in \{ grid-template-rows: minmax\(min-content, 1\.4fr\) minmax\(0, 1fr\); \}/);
   assert.match(block[1], /\.broom\.is-store \.broom-items \{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(96px, 1fr\)\); overflow: visible; \}/); // three across on a phone
   assert.match(block[1], /\.broom\.is-store \.broom-side \{ overflow: hidden auto;/);
   assert.ok(!/^\.broom-items \{[^}]*display: grid/m.test(css), 'the dashboard room keeps its row');
