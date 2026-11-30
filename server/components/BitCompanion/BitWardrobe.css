@@ -66,3 +66,33 @@
 .broom-tag.is-worn svg { flex: none; width: 13px; height: 13px; }
 .broom-cost { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding: 0 10px; }
 .broom-money { font-size: 12px; font-weight: 600; color: var(--muted-text); font-variant-numeric: tabular-nums; }
+
+/* Over the cards (wardrobe-looks.js): how much of the collection it has, with a bar; the shop's sets, each the
+   whole Bit wearing it, then how many pieces it has and what the rest costs. */
+.broom-intro.is-collection .bitc-bar { height: 6px; background: color-mix(in oklab, var(--broom-text) 14%, transparent); }
+.broom-card.is-set .broom-card-art svg { width: 86%; height: 86%; }
+
+/* The Supporters tab (wardrobe-pass.js): what the pass gives, a line each, then its price or that this PC has it;
+   this month's item big across the row, the whole Bit wearing it on the left, its name and month on the right. */
+.broom-pass-fact { color: var(--muted-text); }
+.broom-pass-price { font-weight: 700; }
+.broom-pass-mine { font-weight: 700; color: var(--broom-worn); }
+.broom-pass-month { padding: 0 10px; font-size: 12px; font-weight: 600; }
+.broom-card.is-feature {
+  grid-column: 1 / -1; min-width: min(340px, 100%); padding: 0; gap: 6px 0; align-content: stretch;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto auto 1fr;
+}
+.broom-card.is-feature .broom-card-art { grid-row: 1 / -1; border-radius: 10px 0 0 10px; }
+.broom-card.is-feature .broom-card-art svg { width: 88%; height: 88%; }
+.broom-card.is-feature > :not(.broom-card-art) { grid-column: 2; }
+.broom-card.is-feature .broom-card-name { grid-row: 2; font-size: 16px; }
+.broom-card.is-feature .broom-pass-month { grid-row: 3; }
+.broom-card.is-feature .broom-tag { grid-row: 4; }
+
+/* Its page on the site, offered (room-site.js): in the stage's text colour, and kept on a small stage, where the
+   band over the Bit grows a line for it. */
+.broom-site.is-offer { color: var(--broom-text); text-align: start; text-wrap: balance; }
+@container broom-stage ((max-width: 620px) or (max-height: 420px)) and (aspect-ratio < 12 / 5) {
+  .broom-site.is-offer { display: inline-flex; }
+  .broom-theatre:has(.broom-site.is-offer) > * { --broom-band: calc(9 * var(--c) + 96px); }
+}

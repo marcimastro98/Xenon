@@ -47,7 +47,7 @@
 .broom-bit svg { display: block; width: 100%; height: 100%; }
 .broom-top { position: absolute; top: calc(9 * var(--c)); inset-inline: var(--cur); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .broom-who {
-  display: grid; justify-items: start; align-content: center; gap: 2px; min-width: 0; min-height: 44px; margin: -4px -8px; padding: 4px 8px;
+  display: grid; justify-items: start; align-content: center; gap: 2px; min-width: 0; min-height: 44px; margin: -4px 0 -4px -8px; padding: 4px 8px;
   border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: start; cursor: pointer;
 }
 .broom-name { max-width: 100%; margin: 0; font-size: clamp(20px, calc(4.2 * var(--c)), 34px); line-height: 1.1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -55,9 +55,9 @@
 .broom-rare { margin: 0; max-width: 34ch; font-size: 13px; line-height: 1.35; color: var(--broom-muted); text-wrap: pretty; }
 /* Under its number, its page on xenon-app.com (room-site.js): a link when it is up, else a tap to its switch. */
 .broom-head { display: grid; justify-items: start; gap: 6px; min-width: 0; }
-.broom-site { display: inline-flex; align-items: center; min-height: 44px; margin: -8px -8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--broom-muted); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; touch-action: manipulation; }
+.broom-site { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0 -8px -8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--broom-muted); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; touch-action: manipulation; }
 .broom-site.is-on { color: var(--broom-text); }
-.broom-site-ask { display: grid; justify-items: center; gap: 10px; max-width: 46ch; text-align: center; }
+.broom-site-host { white-space: nowrap; }
 .broom-tools { display: flex; flex: none; gap: 8px; }
 .broom-icon {
   display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px;

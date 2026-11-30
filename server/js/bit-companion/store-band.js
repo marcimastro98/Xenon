@@ -1,7 +1,8 @@
 'use strict';
 // The person's own Bit in the Store (community-gallery.js). The band: this month's supporters' item on
 // the Bit, in the Supporters view. The shelf: in Discover, a row of cards, each the Bit wearing one item
-// it can keep (this month's supporters' item, then the shop's, in a new order each day). Either one tap
+// it can keep (this month's supporters' item, then the shop's, in a new order each day), a shop item's price
+// in Sparks and in money. The Bit wears only that item, so it reads at a glance. Either one tap
 // opens the Store's "Your Bit" (bit-companion/wardrobe.js) on that item's tab with it already tried on,
 // for free, and the step that keeps it. Nothing shows before the Bit hatches. Every word is textContent.
 (() => {
@@ -38,16 +39,15 @@
     return { bit, W };
   }
 
-  // The Bit wearing it, on its own stage colour (set on `host`, the whole card), over what it already wears elsewhere.
-  function stage(bit, it, W, host) {
+  // The Bit wearing it alone, on its own stage colour (set on `host`, the whole card).
+  function stage(bit, it, host) {
     const art = makeEl('span', 'cst-bit-art');
     const tones = window.BitScenery?.colours(bit);
     if (tones) {
       (host || art).style.setProperty('--bit-wall', tones.wall);
       (host || art).style.setProperty('--bit-brass', tones.brass);
     }
-    const worn = (Array.isArray(bit.worn) ? bit.worn : []).filter((id) => W.item(id)?.slot !== it.slot);
-    art.append(window.BitWardrobe.figure(window.BitApp.dressed([...worn, it.id]), WHOLE));
+    art.append(window.BitWardrobe.figure(window.BitApp.dressed([it.id]), WHOLE));
     return art;
   }
 
@@ -71,9 +71,17 @@
     btn.type = 'button';
     const words = makeEl('span', 'cst-bit-words');
     words.append(window.BitKeep.tag(it, ctx), makeEl('b', '', say('mybit_band_title', { item: window.BitKeep.name(it, ctx) })), makeEl('span', '', say('mybit_group_supporter_line')));
-    btn.append(stage(r.bit, it, r.W), words, makeEl('span', 'cst-key cst-bit-go', say('mybit_band_try')));
+    btn.append(stage(r.bit, it), words, makeEl('span', 'cst-key cst-bit-go', say('mybit_band_try')));
     btn.addEventListener('click', () => tryOn(it, o.goView));
     return btn;
+  }
+
+  // A shop item's price in Sparks, then in money when the packs are known (wardrobe-tabs.js).
+  function cost(it) {
+    const box = makeEl('span', 'cst-bit-cost');
+    const cash = window.BitTabs?.money(it.price) || '';
+    box.append(window.BitWardrobe.priceTag(it, ctx), ...(cash ? [makeEl('span', 'broom-money', cash)] : []));
+    return box;
   }
 
   // One card of the shelf: the Bit wearing it, its name, and its price or the supporters' mark.
@@ -82,9 +90,9 @@
     btn.type = 'button';
     btn.dataset.item = it.id;
     const words = makeEl('span', 'cst-bit-card-words');
-    const way = it.source === 'shop' ? window.BitWardrobe.priceTag(it, ctx) : window.BitKeep.tag(it, ctx);
+    const way = it.source === 'shop' ? cost(it) : window.BitKeep.tag(it, ctx);
     words.append(makeEl('b', '', window.BitKeep.name(it, ctx)), way);
-    btn.append(stage(r.bit, it, r.W, btn), words);
+    btn.append(stage(r.bit, it, btn), words);
     btn.addEventListener('click', () => tryOn(it, goView));
     return btn;
   }

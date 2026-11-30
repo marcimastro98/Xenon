@@ -162,11 +162,11 @@
       top.replaceChildren(id, tools);
     }
 
-    // Under the Bit, one step: keep what it tries on, else once whether it shows on the site (room-site.js), else
-    // its card or video; the egg hatches. News of the Bit that changes none of it leaves the step alone, so an
-    // open buy stays open.
+    // Under the Bit, one step: keep what it tries on, else its card or video; the egg hatches. Its page on the
+    // site is offered on the line under its number (room-site.js), never here. News of the Bit that changes
+    // none of it leaves the step alone, so an open buy stays open.
     function dockFill(bit, force) {
-      const key = bit ? JSON.stringify([bit.hatched, bit.founder, bit.owned, window.BitWardrobe?.tried(), window.BitRoomSite?.asks(bit), room.bought]) : null;
+      const key = bit ? JSON.stringify([bit.hatched, bit.founder, bit.owned, window.BitWardrobe?.tried(), room.bought]) : null;
       if (!force && key && key === room.dockKey) return;
       room.dockKey = key;
       if (!key) { dock.replaceChildren(); return; }
@@ -178,7 +178,6 @@
       }
       const tried = window.BitWardrobe?.tried() || [];
       if (tried.length && window.BitKeep) { dock.replaceChildren(window.BitKeep.bar(bit, tried, hands)); return; }
-      if (window.BitRoomSite?.asks(bit)) { dock.replaceChildren(window.BitRoomSite.ask(hands)); return; }
       const video = window.BitClip?.recorderType?.() ? button('broom-btn is-main', say('mybit_clip_make'), () => make('clip'), signal) : null;
       const card = button(video ? 'broom-btn' : 'broom-btn is-main', say('mybit_share'), () => make('card'), signal);
       const acts = makeEl('div', 'broom-acts');
