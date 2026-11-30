@@ -1,0 +1,68 @@
+/* The fitting room's own parts, loaded with the companion (companion.js loadSigns): the row of what the Bit wears
+   (wardrobe-worn.js), the mark of what it has on and a price's money under a card (wardrobe-tabs.js foot), and the
+   big Bit a size up while it stands out of its home (room.js .is-home), so what it wears reads from afar. */
+/* The Bit never stands under its name. Above it is a band (the name, its number, how rare it is and its page: about
+   132px; on a small stage the name and number only, the rest is in its drawer); under that it is as big as the stage
+   lets it, its top two rows of cells being air. On a stage much wider than tall the name sits clear at its side. */
+.broom-theatre > * { --broom-band: calc(9 * var(--c) + 132px); --broom-fit: calc((100cqh - 14 * var(--c) - var(--broom-band)) * 18 / 15); }
+.broom-bit { width: min(calc(54 * var(--c)), var(--broom-fit)); }
+.broom:not(.is-home) .broom-bit { width: min(calc(62 * var(--c)), var(--broom-fit)); }
+@container broom-stage (max-width: 620px) or (max-height: 420px) {
+  .broom-rare, .broom-site { display: none; }
+  .broom-theatre > * { --broom-band: calc(9 * var(--c) + 56px); }
+}
+@container broom-stage (min-aspect-ratio: 12 / 5) { .broom-theatre > * { --broom-band: 0px; } }
+/* The room's buttons take the page's font (BitCompanion.css `font: inherit`, which wins over a class), so the
+   words inside them carry their own size: five tabs and seven places fit across the rail. */
+.broom-tab-word { font-size: 13px; }
+/* Its Sparks sit at the end of the line that says what it wears, so the five tabs have the rail's whole width. */
+.broom-rail { grid-template-columns: minmax(0, 1fr) auto; }
+.broom-rail > *, .broom-rail .broom-tabs { grid-column: 1 / -1; }
+.broom-rail-head { display: contents; }
+.broom-rail .broom-worn { grid-row: 1; }
+.broom-rail .broom-balance { grid-row: 1; grid-column: 2; align-self: start; justify-self: end; }
+.broom-rail:has(.broom-balance:not([hidden])) .broom-worn-title { display: flex; align-items: center; min-height: 44px; }
+/* On a narrow rail (a phone, beside a small stage) the tabs draw closer and the words a size down, so "Schiena"
+   fits under its place; a longer word ends in dots and the button still says it whole. */
+.broom-side { container: broom-rail / inline-size; }
+@container broom-rail (max-width: 360px) {
+  .broom-tab { min-width: 40px; padding-inline: 3px; }
+  .broom-tab-word { font-size: 12px; }
+  .broom-place .broom-place-word { font-size: 10px; letter-spacing: 0; }
+}
+/* A room up to a phone's height, with the rail under the stage, keeps its height for the Bit: tabs of words,
+   smaller cards. */
+@container broom (max-height: 900px) and (aspect-ratio < 2 / 1) and ((width < 560px) or (aspect-ratio < 11 / 10)) {
+  .broom-tab-art { display: none; }
+  .broom-tab { min-height: 44px; }
+  .broom-card { width: 104px; }
+}
+
+/* What it wears: one cell a place, the item drawn big on a tile of the stage's wall, an empty place a plus in a
+   frame. The place being tried on has a dashed frame; the chosen place, the one the cards show, a solid one. */
+.broom-worn { display: grid; gap: 6px; min-width: 0; }
+.broom-worn-title { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted-text); }
+.broom-places { display: grid; grid-template-columns: repeat(var(--broom-places, 7), minmax(0, 1fr)); gap: 4px; }
+.broom-place {
+  display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; min-height: 44px; padding: 0; border: 0;
+  background: transparent; color: var(--muted-text); font-weight: 600; cursor: pointer; touch-action: manipulation;
+}
+.broom-place-art { display: grid; place-items: center; width: 100%; max-width: 64px; aspect-ratio: 1; border-radius: 8px; background: var(--broom-wall); color: var(--broom-brass); }
+.broom-place-art svg { width: 84%; height: 84%; }
+.broom-place-art .broom-edge { fill: color-mix(in srgb, var(--broom-text) 22%, transparent); }
+.broom-place.is-empty .broom-place-art { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted-text); }
+.broom-place.is-empty .broom-place-art svg { width: 34%; height: 34%; }
+.broom-place.is-trying .broom-place-art { outline: 2px dashed var(--broom-brass); outline-offset: -2px; }
+.broom-place[aria-pressed='true'] { color: var(--text); }
+.broom-place[aria-pressed='true'] .broom-place-art { box-shadow: inset 0 0 0 2px var(--broom-text); }
+.broom-place:focus-visible { outline: 2px solid var(--broom-text); outline-offset: 2px; }
+.broom-place-word { max-width: 100%; font-size: 11px; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Under a card: on the Bit now, in the colour of done, with a tick and a frame the same colour; a shop price
+   with its money after it, quieter. */
+.broom-card.is-worn { box-shadow: inset 0 0 0 2px var(--broom-worn); }
+.broom-side, .broom-drawer { --broom-worn: color-mix(in oklab, var(--color-success, #45d483) 60%, var(--broom-text)); }
+.broom-tag.is-worn { display: flex; align-items: center; gap: 5px; color: var(--broom-worn); }
+.broom-tag.is-worn svg { flex: none; width: 13px; height: 13px; }
+.broom-cost { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding: 0 10px; }
+.broom-money { font-size: 12px; font-weight: 600; color: var(--muted-text); font-variant-numeric: tabular-nums; }

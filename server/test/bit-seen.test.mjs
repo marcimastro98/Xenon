@@ -24,8 +24,8 @@ function counting(on) {
   return dir;
 }
 
-test('the list: the pocket, a desktop try-on and one id per sign, each one the counter takes', () => {
-  assert.deepEqual([...Seen.SEEN], ['pocket', 'tryon', ...KINDS.map((k) => 'sign.' + k)]);
+test('the list: the pocket, a desktop try-on, the wardrobe step by step and one id per sign, each one the counter takes', () => {
+  assert.deepEqual([...Seen.SEEN], ['pocket', 'tryon', 'room', 'try', 'keep', 'buy', ...KINDS.map((k) => 'sign.' + k)]);
   counting(true);
   for (const id of Seen.IDS) assert.equal(usage.record(id), true, id);
 });

@@ -1,8 +1,10 @@
 'use strict';
 // The room of the person's own Bit, all in bit-companion/: a stage (room-scenery.js) with the Bit big in the
 // middle, its items on a rail (wardrobe.js) and under the Bit one step: keep what it tries on (wardrobe-keep.js),
-// else make its card or video; the egg has one button, which opens the stage of its birth (birth.js): a Bit is
-// never born in here. Sharing and settings open in a drawer (room-panels.js).
+// else make its card or video (after a buy, said as the way to show it); the egg has one button, which opens the
+// stage of its birth (birth.js): a Bit is never born in here. Sharing and settings open in a drawer
+// (room-panels.js). The Bit stands bigger out of its home (.is-home while the rail shows it there); a room
+// whose rail is drawn is counted once, anonymously (BitApp.seen).
 // It fills the Bit's sheet (sheet.js) and the Store's "Your Bit" view; the server keeps it all (server/bit/)
 // and every answer goes through BitApp.heard, so every place on the page follows.
 (() => {
@@ -61,7 +63,7 @@
     const store = opts.mode === 'store';
     const stop = new AbortController();
     const { signal } = stop;
-    const room = { on: false, kind: null, player: null, panel: null, colours: '', opener: null };
+    const room = { on: false, kind: null, player: null, panel: null, colours: '', opener: null, bought: false, counted: false };
     const root = makeEl('div', store ? 'broom is-store' : 'broom');
     const inner = makeEl('div', 'broom-in');
     const stage = makeEl('div', 'broom-stage');
@@ -86,7 +88,8 @@
       note: (text) => { noteEl.textContent = text || ''; },
       play: (id) => { if (room.player && window.Xenon?.bit?.clip(id)) room.player.play(id); },
       redraw: () => fill(bitNow()),
-      refresh: () => room.player?.refresh(), changed: () => dockFill(bitNow(), true), close: () => closePanel(),
+      refresh: () => { homeMark(); room.player?.refresh(); }, changed: () => dockFill(bitNow(), true), close: () => closePanel(),
+      bought: () => { room.bought = true; },
       takeOff: () => window.BitWardrobe?.takeOff(null, bitNow(), hands),
       balance: () => balance,
     };
@@ -110,6 +113,8 @@
       C.refresh?.(false);
       return b;
     }
+
+    const homeMark = () => root.classList.toggle('is-home', window.BitWardrobe?.homeShown?.() === true);
 
     // The theatre in its colours, drawn again only when they change (it hatched, or another Bit).
     function paintStage(bit) {
@@ -161,7 +166,7 @@
     // its card or video; the egg hatches. News of the Bit that changes none of it leaves the step alone, so an
     // open buy stays open.
     function dockFill(bit, force) {
-      const key = bit ? JSON.stringify([bit.hatched, bit.founder, bit.owned, window.BitWardrobe?.tried(), window.BitRoomSite?.asks(bit)]) : null;
+      const key = bit ? JSON.stringify([bit.hatched, bit.founder, bit.owned, window.BitWardrobe?.tried(), window.BitRoomSite?.asks(bit), room.bought]) : null;
       if (!force && key && key === room.dockKey) return;
       room.dockKey = key;
       if (!key) { dock.replaceChildren(); return; }
@@ -178,7 +183,7 @@
       const card = button(video ? 'broom-btn' : 'broom-btn is-main', say('mybit_share'), () => make('card'), signal);
       const acts = makeEl('div', 'broom-acts');
       acts.append(...[card, video].filter(Boolean));
-      dock.replaceChildren(makeEl('p', 'broom-line', say('mybit_try_hint')), acts);
+      dock.replaceChildren(makeEl('p', 'broom-line', say(room.bought ? 'mybit_kept_share' : 'mybit_try_hint')), acts);
     }
 
     // Opens the sharing drawer on the card, which draws itself, or on the video, started as if its own button was pressed.
@@ -222,6 +227,8 @@
       const had = root.contains(document.activeElement) ? document.activeElement.closest('.broom-card')?.dataset.item : null;
       const rail = bit.hatched ? window.BitWardrobe?.rail(bit, hands) : null;
       side.replaceChildren(...(rail ? [rail] : []));
+      homeMark();
+      if (rail && !room.counted) { room.counted = true; window.BitApp?.seen?.('room'); }
       if (had) side.querySelector(`.broom-card[data-item="${CSS.escape(had)}"]`)?.focus({ preventScroll: true });
     }
 

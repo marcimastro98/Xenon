@@ -37,6 +37,22 @@ async function bitView() {
   return null;
 }
 
+// The room with one tab open (`tab`: its word's index among the tabs), with `place` one place on the
+// body chosen in the row of what it wears, and with `item` the card at that place on the rail tapped:
+// a shop item tried on, with the bar that keeps it.
+async function bitPicked({ tab = 0, place = '', item = -1 } = {}) {
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  CommunityGallery.open('__bit'); // runs in the page on its own, so bitView's steps are written out here
+  for (let i = 0; i < 60 && !document.querySelector('.cgal-view svg'); i++) await pause(150);
+  await pause(900);
+  document.querySelectorAll('.broom-tab')[tab]?.click();
+  await pause(500);
+  if (place) { document.querySelector(`.broom-place[data-place="${place}"]`)?.click(); await pause(500); }
+  if (item >= 0) document.querySelectorAll('.broom-card')[item]?.click();
+  await pause(900);
+  return null;
+}
+
 async function shelf() {
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
   CommunityGallery.open();
@@ -46,14 +62,36 @@ async function shelf() {
   return null;
 }
 
+// Its room on its own, over the dashboard (BitCompanion.room), with `item` the card at that place tried on.
+async function bitRoom({ item = -1 } = {}) {
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (let i = 0; i < 60 && !window.BitCompanion?.state(); i++) await pause(150);
+  window.BitCompanion?.room();
+  for (let i = 0; i < 60 && !document.querySelector('.bitc-overlay .broom-bit svg'); i++) await pause(150);
+  await pause(900);
+  if (item >= 0) document.querySelectorAll('.bitc-overlay .broom-card')[item]?.click();
+  await pause(900);
+  return null;
+}
+
+// Every size a person may open it on, from a small phone to the Edge.
+const EVERY = ['small-phone', 'phone', 'phone-side', 'small-side', 'tablet', 'laptop', 'desk', 'monitor', 'edge'];
+
 const routes = {
   '/api/bit': { bit: BIT },
   '/api/community/catalog': CATALOG,
   '/api/community/supporter': { saved: false },
   '/api/community/trial': { ok: true, used: false },
 };
+// The same, with Sparks on this PC: the keep bar says how many are left.
+const withSparks = { ...routes, '/api/ai/xenon/balance': { ok: true, balance: 320 } };
 
 export const storeBitScenes = {
   'store-bit': { sizes: ['edge', 'desk', 'monitor', 'phone'], routes, open: bitView },
   'store-bit-shelf': { sizes: ['desk', 'phone'], routes, open: shelf },
+  'store-bit-try': { sizes: ['edge', 'desk', 'phone'], routes: withSparks, open: bitPicked, arg: { tab: 0, item: 9 } },
+  'store-bit-place': { sizes: ['edge', 'desk', 'phone'], routes, open: bitPicked, arg: { place: 'head' } },
+  'store-bit-supporters': { sizes: ['desk', 'phone'], routes, open: bitPicked, arg: { tab: 2 } },
+  'store-bit-every': { sizes: EVERY, routes: withSparks, open: bitPicked, arg: { tab: 0, item: 9 } },
+  'bit-room-every': { sizes: EVERY, routes: withSparks, open: bitRoom, arg: { item: 9 } },
 };

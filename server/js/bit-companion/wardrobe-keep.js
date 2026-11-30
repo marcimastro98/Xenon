@@ -68,7 +68,7 @@
 
   /** How a supporter or shop item is got, in one sentence; null for the others. */
   function line(it, ctx, now = new Date()) {
-    if (it.source === 'shop') return ctx.say('mybit_shop_line', { n: ctx.num(it.price) });
+    if (it.source === 'shop') return window.BitTabs.shopLine([it], ctx);
     if (it.source !== 'supporter') return null;
     const out = W().supporterOut(now).includes(it);
     return ctx.say(out ? 'mybit_keep_line' : 'mybit_keep_soon', { date: firstDay(it.month) });
@@ -142,8 +142,9 @@
   }
 
   // Kept: it goes on at once (it was being tried on), the room redraws it as owned, and the Bit
-  // opens its box: the moment ends on the Bit, with its video one tap away.
+  // opens its box: the moment ends on the Bit, with its card and video one tap away.
   async function kept(ids, out, ctx) {
+    ctx.bought?.();
     const worn = Array.isArray(out.bit?.worn) ? out.bit.worn : [];
     const on = await ctx.post('/api/bit/wear', { worn: [...worn, ...ids] });
     ctx.told(on.ok ? on : out);
@@ -167,6 +168,7 @@
     }
     busy = false;
     btn.disabled = false;
+    if (done.length && consent) window.BitApp?.seen?.('buy'); // a new buy, not one brought back from another PC
     if (done.length) { window.XenonCredits?.refresh?.(true); await kept(done, last, ctx); }
     if (failed) ctx.note(errorText(failed.out, failed.it, ctx));
     return failed?.out || null;
@@ -219,8 +221,9 @@
       acts.append(sparksButton(ctx, true));
       return;
     }
+    if (state?.status === 'ok' && Number.isFinite(state.balance)) lineEl.textContent += ` ${ctx.say('mybit_you_have', { n: ctx.num(state.balance) })}`;
     const keep = withPrice(many ? 'mybit_keep_for_many' : 'mybit_keep_for', total, ctx);
-    keep.addEventListener('click', () => confirm(items, total, bar, acts, ctx), { signal: ctx.signal });
+    keep.addEventListener('click', () => { window.BitApp?.seen?.('keep'); confirm(items, total, bar, acts, ctx); }, { signal: ctx.signal });
     acts.append(keep);
     // Bought before on another PC: it comes back free, without the box.
     copiesOf(items).then((mine) => {
@@ -236,6 +239,7 @@
     const join = joinLink(ctx, window.BitDeskTry?.tried(it.id) ? 'bit-tryon' : SOURCE);
     const keep = button(ctx.say('mybit_keep'), async () => {
       if (busy) return;
+      window.BitApp?.seen?.('keep');
       busy = true;
       keep.disabled = true;
       const out = await ctx.post('/api/bit/claim', { item: it.id });
@@ -266,9 +270,8 @@
     const box = makeEl('div', 'broom-keep');
     const words = makeEl('div', 'broom-keep-words');
     const shop = items.every((it) => it.source === 'shop');
-    const total = items.reduce((sum, it) => sum + (it.price || 0), 0);
     const first = items[0];
-    const said = shop && items.length > 1 ? ctx.say('mybit_shop_line_many', { n: ctx.num(total) }) : how(first, bit, ctx);
+    const said = shop && items.length > 1 ? window.BitTabs.shopLine(items, ctx) : how(first, bit, ctx);
     words.append(makeEl('p', 'broom-keep-name', names(items, ctx)), makeEl('p', 'broom-keep-line', said));
     const acts = makeEl('div', 'broom-keep-acts');
     acts.append(button(ctx.say(items.length > 1 ? 'mybit_take_off_many' : 'mybit_take_off'), () => ctx.takeOff(), ctx));
