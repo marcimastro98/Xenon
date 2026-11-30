@@ -133,6 +133,8 @@
 .ai-buy-go { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 44px; padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 
 /* ── "Annulla" and "Riprova ora": underlined words under a reply, no box. ──── */
+/* A creation that did not land, said by Xenon under the reply (js/ai/reply-made.js). */
+.ai-made-failed { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 0.92em; line-height: 1.35; color: var(--text); background: var(--danger-bg); border: 1px solid rgba(var(--danger-rgb), 0.4); overflow-wrap: anywhere; }
 .ai-undo-row { display: flex; justify-content: flex-start; margin: -6px 0 4px var(--ai-reply-indent, 38px); }
 .ai-undo-btn,
 .ai-retry-btn {

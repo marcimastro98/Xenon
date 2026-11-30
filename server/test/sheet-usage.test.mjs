@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { hiddenCategories, navState, leavesActive } = require('../js/ai/sheet-usage.js');
@@ -74,4 +75,15 @@ test('the bubbles show what was said, not the record of actions or the placehold
     { role: 'model', parts: [{ text: '[Xenon record: tools you ran in this reply: x ok]\n\nFatto.' }] },
   ];
   assert.deepEqual(SheetChat.bubbles(history), [{ role: 'assistant', text: 'Fatto.' }]);
+});
+
+test('the chat outlives its window for a day, saved as it goes', () => {
+  const talk = JSON.stringify({ history: [{ role: 'user', parts: [{ text: 'fammi un widget' }] }], summary: '', at: 1000 });
+  assert.equal(SheetChat.parse(talk, 1000 + 23 * 3600e3).history.length, 1, 'reopened the same day: there');
+  assert.deepEqual(SheetChat.parse(talk, 1000 + 25 * 3600e3), { history: [], summary: '' }, 'a day on: a new chat');
+  assert.equal(SheetChat.parse(JSON.stringify({ history: [{ role: 'user', parts: [{ text: 'x' }] }] })).history.length, 1, 'kept by 5.3.1 (no time): there');
+  const src = readFileSync(new URL('../js/ai/sheet-chat.js', import.meta.url), 'utf8');
+  assert.match(src, /localStorage\.setItem\(STORE_KEY, JSON\.stringify\(\{ \.\.\.talk, at: Date\.now\(\) \}\)\)/);
+  assert.match(src, /else localStorage\.removeItem\(STORE_KEY\);/, 'New chat empties it');
+  assert.match(src, /new MutationObserver\(\(\) => \{/, 'saved as the talk changes, not only on the way out');
 });

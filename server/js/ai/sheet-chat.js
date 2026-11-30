@@ -4,10 +4,14 @@
 // dashboard's chat, not a copy: the pane leaves its hidden tile for a full-window
 // sheet, as on a phone (js/ai/bit-chat-full.js), so Settings and the Store open over
 // it and Bit's voice overlay opens over those; when voice ends the chat is there.
-// A menu section and back reload the page, so the talk is kept for this window.
+// A menu section and back reload the page, and the window can be closed: the talk
+// is kept on this PC for a day, saved as it goes, so reopening the chat finds it
+// (closing it lost a chat and what Bit had made in it, 30 Nov 2026). New chat clears it.
 (function (root) {
   const STORE_KEY = 'xenon.sheetChat';
   const KEEP_TURNS = 40;
+  const KEEP_MS = 24 * 60 * 60 * 1000;
+  const SAVE_MS = 400;
   const RECORD_LINE = /^\[Xenon record[^\n]*\n*/;
   // What ai.js stores in place of a turn with no text of its own.
   const NO_TEXT = ['[richiesta vocale]', '[immagine allegata]', '[The user stopped this reply.]'];
@@ -26,10 +30,12 @@
     return { history: turns.slice(-KEEP_TURNS), summary: typeof summary === 'string' ? summary : '' };
   }
 
-  function parse(raw) {
+  // A talk older than a day starts a new chat: Bit's own list of what it made carries on.
+  function parse(raw, now = Date.now()) {
     try {
       const saved = JSON.parse(raw);
-      return saved && typeof saved === 'object' ? keep(saved.history, saved.summary) : keep();
+      const stale = saved && Number.isFinite(saved.at) && now - saved.at > KEEP_MS;
+      return saved && typeof saved === 'object' && !stale ? keep(saved.history, saved.summary) : keep();
     } catch {
       return keep();
     }
@@ -67,7 +73,8 @@
 
   function restore() {
     let saved = keep();
-    try { saved = parse(sessionStorage.getItem(STORE_KEY)); } catch { /* a new chat */ }
+    // Where 5.3.1 and older kept it while the window was open.
+    try { saved = parse(localStorage.getItem(STORE_KEY) || sessionStorage.getItem(STORE_KEY)); } catch { /* a new chat */ }
     if (!saved.history.length) return;
     aiConversationHistory = saved.history;
     aiConversationSummary = saved.summary;
@@ -78,8 +85,21 @@
 
   function save() {
     try {
-      sessionStorage.setItem(STORE_KEY, JSON.stringify(keep(aiConversationHistory, aiConversationSummary)));
+      const talk = keep(aiConversationHistory, aiConversationSummary);
+      if (talk.history.length) localStorage.setItem(STORE_KEY, JSON.stringify({ ...talk, at: Date.now() }));
+      else localStorage.removeItem(STORE_KEY);
     } catch { /* the next visit starts a new chat */ }
+  }
+
+  // Saved as the talk changes, not only on the way out: a closed window may never say goodbye.
+  let saveTimer = 0;
+  function watch() {
+    const chat = document.getElementById('ai-chat');
+    if (!chat) return;
+    new MutationObserver(() => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(save, SAVE_MS);
+    }).observe(chat, { childList: true });
   }
 
   // A voice session starts by clearing the talk, before its first wait: here it
@@ -130,6 +150,7 @@
     const model = pane.querySelector('[data-bit-model]');
     if (model) model.parentNode.insertBefore(talkButton(), model.nextSibling);
     restore();
+    watch();
     root.SheetChat = Object.freeze({ focus, askWaiting });
   }
 

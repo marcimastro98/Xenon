@@ -11,6 +11,8 @@
 // names or anything the user typed. The line rides in the history alone; the
 // text the user sees and hears is unchanged.
 
+const made = require('./ai-made.js');
+
 const MARK = '[Xenon record';
 const MAX_LISTED = 12;
 const NAME_RE = /^[a-z0-9_]{1,64}$/i;
@@ -65,4 +67,11 @@ function create() {
   };
 }
 
-module.exports = { create, outcome, SYSTEM_NOTE, MARK };
+// A making tool's end outlives the chat that ran it (ai-made.js): hands `out`
+// back with the chat's `made` action added.
+const remember = (name, args, out) => made.note(String(name || '').replace(/^mcp__xenon__/, ''), args, out, outcome(out?.fnResult));
+
+// The note on the record line, then what Bit made lately in any chat.
+const systemNote = () => SYSTEM_NOTE + made.promptLine();
+
+module.exports = { create, outcome, remember, systemNote, SYSTEM_NOTE, MARK };

@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5862,
+  "total": 5861,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -1545,7 +1545,7 @@
     "server/sensor-service/migrate.js complexity/useOptionalChain": 1,
     "server/sensor-service/reader.js complexity/useOptionalChain": 2,
     "server/sensor-service/routes.js correctness/noUnusedFunctionParameters": 2,
-    "server/server.js complexity/useOptionalChain": 128,
+    "server/server.js complexity/useOptionalChain": 127,
     "server/server.js correctness/noUnusedVariables": 37,
     "server/server.js suspicious/noAssignInExpressions": 5,
     "server/server.js suspicious/noUselessEscapeInString": 1,
