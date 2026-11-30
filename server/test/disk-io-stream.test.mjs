@@ -127,6 +127,37 @@ test('each ioreg object is parsed alone', () => {
   assert.equal(disks[1].model, 'Samsung T7');
 });
 
+// What `ioreg -r -c IOBlockStorageDriver -w0 -l -d 2` prints on a real Mac: the counters on the
+// driver, the name on the whole-disk IOMedia under it, and a reader with no disk in it first.
+const IOREG_REAL = `+-o IOBlockStorageDriver  <class IOBlockStorageDriver, id 0x100000bc7, registered, matched, active, busy 0 (0 ms), retain 6>
+    {
+      "IOClass" = "IOBlockStorageDriver"
+      "Statistics" = {"Operations (Write)"=0,"Bytes (Read)"=0,"Errors (Write)"=0,"Bytes (Write)"=0,"Operations (Read)"=0}
+    }
+
++-o IOBlockStorageDriver  <class IOBlockStorageDriver, id 0x10000071c, registered, matched, active, busy 0 (174 ms), retain 8>
+  | {
+  |   "IOClass" = "IOBlockStorageDriver"
+  |   "Statistics" = {"Operations (Write)"=1100,"Latency Time (Write)"=0,"Bytes (Read)"=900000,"Errors (Write)"=0,"Bytes (Write)"=400000,"Operations (Read)"=2200}
+  | }
+  |
+  +-o EXAMPLE SSD 1TB Media  <class IOMedia, id 0x10000071d, registered, matched, active, busy 0 (174 ms), retain 12>
+      {
+        "Whole" = Yes
+        "BSD Name" = "disk0"
+        "Size" = 1000555581440
+      }
+`;
+
+test('on a real Mac the counters sit on the driver and the name on the disk under it', () => {
+  // The first version looked for both in one object, which only an invented sample had: every
+  // Mac answered no disks at all.
+  assert.deepEqual(dc.parseIoregDisks(IOREG_REAL), [{
+    id: 'disk0', model: 'EXAMPLE SSD 1TB', serial: '',
+    readsCompleted: 2200, writesCompleted: 1100, readBytes: 900000, writeBytes: 400000,
+  }]);
+});
+
 test('the same disk presented twice is listed once', () => {
   const twice = IOREG + IOREG;
   assert.deepEqual(dc.parseIoregDisks(twice).map((d) => d.id), ['disk0', 'disk4']);

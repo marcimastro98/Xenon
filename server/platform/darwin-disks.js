@@ -82,18 +82,42 @@ async function disks() {
 // Asked for on Discord for an SDK monitoring widget. `iostat` is the obvious
 // tool and the wrong one here: on macOS it reports COMBINED transfers per disk,
 // with no read/write split, which is half of what was asked for. The IOKit
-// registry has both, as cumulative counters on each IOBlockStorageDriver:
+// registry has both, as cumulative counters on each IOBlockStorageDriver. The
+// counters sit on the driver and the disk's name on the whole-disk IOMedia right
+// under it, so `ioreg -l -d 2` prints the two together (a real Mac, 30 Nov 2026):
 //
-//   +-o AppleAPFSMedia ...
+//   +-o IOBlockStorageDriver  <class IOBlockStorageDriver, ...>
 //     "Statistics" = {"Bytes (Read)"=123,"Operations (Read)"=4,
 //                     "Bytes (Write)"=567,"Operations (Write)"=8, ...}
+//   +-o APPLE SSD AP1024Z Media  <class IOMedia, ...>
+//     "Whole" = Yes
 //     "BSD Name" = "disk0"
 //
+// Only drivers are counted: the APFS containers below a disk carry their own
+// Statistics, and adding them would count the same bytes twice.
 // server.js turns the counters into rates with the same inter-poll delta it
 // uses for the network ones.
 //
 // Pure, so the shape can be checked without a Mac. Everything is optional: a
 // registry that prints something else yields no disks rather than wrong ones.
+function readStats(chunk) {
+  const stats = /"Statistics"\s*=\s*\{([^}]*)\}/.exec(chunk);
+  if (!stats) return null;
+  const num = (key) => {
+    const g = new RegExp('"' + key.replace(/[().*+?^$|[\]{}\\]/g, '\\$&') + '"\\s*=\\s*(\\d+)').exec(stats[1]);
+    return g ? Number(g[1]) : null;
+  };
+  const readBytes = num('Bytes (Read)');
+  const writeBytes = num('Bytes (Write)');
+  if (readBytes === null && writeBytes === null) return null;
+  return {
+    readsCompleted: num('Operations (Read)') || 0,
+    writesCompleted: num('Operations (Write)') || 0,
+    readBytes: readBytes || 0,
+    writeBytes: writeBytes || 0,
+  };
+}
+
 function parseIoregDisks(out) {
   const text = String(out || '');
   const disks = [];
@@ -101,31 +125,29 @@ function parseIoregDisks(out) {
   // each one alone. A fixed window around the Statistics block is not enough:
   // the identity fields of the PREVIOUS disk are inside it, and every row after
   // the first came back wearing the first disk's name.
-  const chunks = text.split(/^\s*\+-o /m);
-  for (const chunk of chunks) {
-    const stats = /"Statistics"\s*=\s*\{([^}]*)\}/.exec(chunk);
-    if (!stats) continue;
-    const num = (key) => {
-      const g = new RegExp('"' + key.replace(/[().*+?^$|[\]{}\\]/g, '\\$&') + '"\\s*=\\s*(\\d+)').exec(stats[1]);
-      return g ? Number(g[1]) : null;
-    };
+  let pending = null; // a driver's counters, waiting for the disk under it
+  for (const chunk of text.split(/^[\s|]*\+-o /m)) {
     const pick = (key) => {
       const g = new RegExp('"' + key + '"\\s*=\\s*"([^"]*)"').exec(chunk);
       return g ? g[1] : '';
     };
-    const readBytes = num('Bytes (Read)');
-    const writeBytes = num('Bytes (Write)');
+    const header = /^(.*?)\s+<class (\w+)/.exec(chunk);
+    if (header && header[2] === 'IOBlockStorageDriver') {
+      const stats = readStats(chunk);
+      pending = stats ? { stats, model: pick('Product Name') || pick('Model'), serial: pick('Serial Number') } : null;
+      if (!pending || !pick('BSD Name')) continue; // the name comes with the media below
+    } else if (!pending || !/"Whole"\s*=\s*Yes/.test(chunk)) {
+      continue;
+    }
     const id = pick('BSD Name');
-    if (!id || (readBytes === null && writeBytes === null)) continue;
-    disks.push({
+    if (!id) continue;
+    const media = header && header[2] === 'IOMedia' ? header[1].replace(/\s+Media$/, '') : '';
+    disks.push(Object.assign({
       id,
-      model: (pick('Product Name') || pick('Model')).trim() || id,
-      serial: (pick('Serial Number') || '').trim(),
-      readsCompleted: num('Operations (Read)') || 0,
-      writesCompleted: num('Operations (Write)') || 0,
-      readBytes: readBytes || 0,
-      writeBytes: writeBytes || 0,
-    });
+      model: (pending.model || media).trim() || id,
+      serial: (pending.serial || '').trim(),
+    }, pending.stats));
+    pending = null;
   }
   // One entry per BSD name: a storage stack can present the same disk twice.
   const seen = new Set();
@@ -133,7 +155,7 @@ function parseIoregDisks(out) {
 }
 
 async function diskIo() {
-  const out = await runSoft('ioreg', ['-r', '-c', 'IOBlockStorageDriver', '-w0'], 5000);
+  const out = await runSoft('ioreg', ['-r', '-c', 'IOBlockStorageDriver', '-w0', '-l', '-d', '2'], 5000);
   if (out === null) return [];
   const found = parseIoregDisks(out);
   if (!found.length) return [];
