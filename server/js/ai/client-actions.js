@@ -136,7 +136,11 @@ function _aiExecuteClientAction(action, args) {
     case 'configure_deck':
       // Full-vocabulary deck composer: every action re-validated by
       // DeckActions.validateAction inside applyAiDeck before anything persists.
-      if (window.Deck && window.Deck.applyAiDeck) window.Deck.applyAiDeck(args || {});
+      if (window.Deck && window.Deck.applyAiDeck) {
+        const made = window.Deck.applyAiDeck(args || {});
+        // Keys Bit was also asked to put on the screen go there once the server has them.
+        if (made?.ok && window.DeckEditorPlace) window.DeckEditorPlace.placeMade(args || {});
+      }
       break;
     case 'place_created_widget':
       // Bit hears what the tile cuts off of it once it has drawn (bit-told.js).

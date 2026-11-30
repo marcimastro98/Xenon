@@ -407,7 +407,7 @@
           return;
         }
         if (data && Number.isFinite(data.rev)) lastServerRev = Math.max(lastServerRev, data.rev);
-        if (Object.keys(cur).length) queueDeckFlush();   // something re-dirtied mid-flight — go again
+        if (Object.keys(cur).length) queueDeckFlush(); else window.dispatchEvent(new Event('xenon-deck-saved'));   // re-dirtied mid-flight: again; else all is on the server (deck-editor-place.js)
       })
       .catch((err) => {
         if (token !== deckFlushToken) return;
