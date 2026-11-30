@@ -20,7 +20,7 @@ const {
   PUMP_SHAPES, PUMP_TRUE, PUMP_ALERT_LOOKS,
 } = require('./manifest-limits.js');
 const {
-  cleanStr, cleanList, normalizeHosts, normalizeUserHosts, normalizeHooks, normalizeHandlerParams,
+  cleanStr, cleanProse, cleanList, normalizeHosts, normalizeUserHosts, normalizeHooks, normalizeHandlerParams,
   normalizeKeySuggestion,
 } = require('./manifest-parts.js');
 
@@ -181,7 +181,7 @@ function normalizeManifest(raw, folderId) {
       name,
       version: version || '0.0.0',
       author: cleanStr(raw.author, 60),
-      description: cleanStr(raw.description, 200),
+      description: cleanProse(raw.description, 200),
       // Persistent per-package (or per-group) key/value store, and a write-only
       // secret vault for API keys used via {{secret:NAME}} in proxied requests.
       storage,

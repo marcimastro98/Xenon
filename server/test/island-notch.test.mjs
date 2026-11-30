@@ -246,6 +246,21 @@ test('an opening cut heads for the island\'s new shape instead of snapping to it
   has('if (t < 1) requestAnimationFrame(step);\n      else st.opening = false;');
 });
 
+test('an SDK widget under the island starts below it, with no cut over its own buttons', () => {
+  // The frame cannot see the island: a cut hid Track Record's header and Fight Card's undo.
+  const css = readFileSync(new URL('../components/TopbarMinimal/TopbarMinimalIslands.css', import.meta.url), 'utf8');
+  const SDK = '.grid-stack-item.island-clear:has(> .grid-stack-item-content > .custom-panel .cw-wrap.cw-mounted)';
+  const after = (tail) => {
+    const at = css.indexOf(SDK + tail);
+    assert.ok(at > 0, 'missing rule ' + tail);
+    return css.slice(at, css.indexOf('}', at));
+  };
+  assert.match(after(' {'), /clip-path: none/);
+  assert.match(after(' > .grid-stack-item-content {'), /top: var\(--island-clear, 0px\)/);
+  assert.match(after(' > .island-notch-edge {'), /display: none/);
+  assert.match(after(' > .grid-stack-item-content\n  > :is('), /clip-path: none/);
+});
+
 test('a glass tile slides its content too, not only its cut', () => {
   // Its surface rule outranks the content inset's, and one `transition` replaces
   // the other: measured on the Lyrics tile, the content dropped in one frame.

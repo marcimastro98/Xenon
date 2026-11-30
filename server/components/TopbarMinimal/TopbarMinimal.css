@@ -107,14 +107,6 @@ body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear > .grid-s
   padding-top: var(--island-under, 0px);
   transition: padding-top var(--island-content-ms, 360ms) var(--island-ease, cubic-bezier(.32, .72, 0, 1));
 }
-/* A mounted SDK widget draws its own look edge to edge (CustomWidget.css,
-   .cw-mounted), so the band above would be the host card showing through: a
-   flat strip across the top of the art with the island sitting in it, which
-   reads as the bar lying ON the widget. The guest keeps the full height and the
-   cutout bites into the art itself, the way a shaped tile's silhouette does. */
-body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear > .grid-stack-item-content > .custom-panel:has(.cw-wrap.cw-mounted) {
-  border-top-width: 0;
-}
 /* While the box is being moved frame by frame (js/topbar/topbar-minimal.js followIsland)
    the tiles are redrawn every frame, so their own transitions would only lag it.
    A tile that is closing sets its own value inline and keeps its transition.

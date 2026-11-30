@@ -256,3 +256,30 @@ body.xisland-live:not(.topbar-hidden):not(.topbar-noisland):not([data-panel]) .s
    textContent; the CSS is fixed host chrome and cannot be supplied by a guest. */
 .sdk-island.is-structured { align-items: center; padding: 9px 12px; }
 .sdk-island.is-structured.is-expanded { max-width: min(680px, 82vw); padding: 12px 16px; }
+
+/* ── An SDK widget under the clock island (cut and measuring: TopbarMinimal.css) ── */
+/* A mounted SDK widget draws its own look edge to edge (CustomWidget.css,
+   .cw-mounted), so the band above would be the host card showing through: a
+   flat strip across the top of the art with the island sitting in it. A cutout
+   biting into the art was no better: the widget cannot see the island, so its
+   own buttons sat under it, hidden and out of reach (Track Record's header and
+   Fight Card's undo at 1366x768, 30 Nov 2026). The whole tile starts below the
+   island instead, as every tile does while editing: no cut, no band, and the
+   frame's own size tells the widget how much room it has. */
+body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear > .grid-stack-item-content > .custom-panel:has(.cw-wrap.cw-mounted) {
+  border-top-width: 0;
+}
+body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear:has(> .grid-stack-item-content > .custom-panel .cw-wrap.cw-mounted) {
+  clip-path: none;
+}
+body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear:has(> .grid-stack-item-content > .custom-panel .cw-wrap.cw-mounted) > .grid-stack-item-content {
+  top: var(--island-clear, 0px);
+  transition: top var(--island-content-ms, 360ms) var(--island-ease, cubic-bezier(.32, .72, 0, 1));
+}
+body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear:has(> .grid-stack-item-content > .custom-panel .cw-wrap.cw-mounted) > .grid-stack-item-content
+  > :is(.panel, .dashboard-widget, .tile-decor-bg, .tile-decor-overlays, .tile-decor-above) {
+  clip-path: none;
+}
+body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear:has(> .grid-stack-item-content > .custom-panel .cw-wrap.cw-mounted) > .island-notch-edge {
+  display: none;
+}

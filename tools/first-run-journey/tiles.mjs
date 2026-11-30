@@ -104,7 +104,8 @@ export function tileProblems(tiles, promised, inGroups = [], { scrolls = false }
     const raw = RAW.exec(t.text);
     if (raw) out.push(`tile "${t.id}" prints "${raw[0]}": ${t.text.slice(0, 80)}`);
     if (t.spill) out.push(`tile "${t.id}" has something wider than the tile`);
-    if (t.deck?.blank) out.push(`the Deck in "${t.id}" has ${t.deck.blank} empty keys of ${t.deck.keys}`);
+    // Off the screen, WebKit gives a key's words no box, so its keys read blank: "runs past" says it.
+    if (t.deck?.blank && t.onScreen) out.push(`the Deck in "${t.id}" has ${t.deck.blank} empty keys of ${t.deck.keys}`);
     if (t.empty > EMPTY_PX && t.empty > t.h * EMPTY_SHARE) out.push(`tile "${t.id}" is empty for ${t.empty}px of its ${t.h}`);
   }
   return out;

@@ -223,6 +223,9 @@ test('the first page is read tile by tile: missing, small, blank, raw words, spi
     'tile "d" prints "NaN": CPU NaN %', 'tile "e" has something wider than the tile', 'the Deck in "deck" has 2 empty keys of 8',
   ]);
   assert.deepEqual(tileProblems([{ ...good, text: 'Annulled plans' }], []), [], 'a word that only contains "null" is a word');
+  // 30 Nov 2026, macOS WebKit: a Deck below the fold reads every key blank; running past is the problem.
+  assert.deepEqual(tileProblems([{ ...good, id: 'deck', onScreen: false, deck: { keys: 24, blank: 24, tinted: 0 } }], []),
+    ['tile "deck" runs past the screen']);
 });
 
 // 28 Nov 2026: a tile mostly empty (one line over a big box) reads as broken on a first page.

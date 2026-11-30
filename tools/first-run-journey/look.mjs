@@ -20,6 +20,8 @@ import { screensFor } from './screens.mjs';
 import { readTiles, tileProblems } from './tiles.mjs';
 
 const SETTLE_MS = 4000;
+const ISLAND_MS = 15000;
+const CUT_OPEN_MS = 900; // a cut opens softly over ~600 ms (topbar-minimal notch-motion.js)
 const USAGE = 'usage: look.mjs <port> <out.png> [--size monitor|all|edge,phone|WIDTHxHEIGHT] [--click selector]...';
 
 /** @param {string[]} argv */
@@ -44,6 +46,17 @@ export function tilePicture(out, screen, id) {
   return pictureFor(out, screen + '-' + String(id).replace(/[^\w-]/g, '_'), 2);
 }
 
+/** Minimal top bar: the island arrives after Bit's boot splash and only then opens the tiles
+ * under it, so a picture taken before showed tiles as they never stay (island over a widget). */
+async function islandSettled(/** @type {any} */ page) {
+  const settled = () => {
+    const mini = document.querySelector('body.topbar-minimal .topbar-mini');
+    return !mini?.matches('.island-waiting, .island-arriving');
+  };
+  await page.waitForFunction(settled, null, { timeout: ISLAND_MS }).catch(() => console.log('  the island had not settled after ' + ISLAND_MS + ' ms'));
+  await page.waitForTimeout(CUT_OPEN_MS);
+}
+
 /**
  * @param {any} browser
  * @param {ReturnType<typeof readArgs>} asked
@@ -57,7 +70,10 @@ async function lookAt(browser, asked, screen) {
     await page.goto(`http://127.0.0.1:${asked.port}/`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.grid-stack-item[gs-id]', { timeout: 60000 });
     await page.waitForTimeout(SETTLE_MS);
+    await islandSettled(page);
     for (const selector of asked.clicks) { await page.click(selector); await page.waitForTimeout(800); }
+    // A page reached by a click opens its island cut only once it is in place.
+    if (asked.clicks.length) await page.waitForTimeout(CUT_OPEN_MS);
     await page.screenshot({ path: path.resolve(pictureFor(asked.out, name, asked.screens.length)) });
     const tiles = await page.evaluate(readTiles);
     // The dashboard scrolls inside itself, so a page picture stops at the fold: a tile under it
