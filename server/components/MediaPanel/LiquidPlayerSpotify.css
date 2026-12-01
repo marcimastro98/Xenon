@@ -73,13 +73,17 @@
     align-items: center;
     gap: 12px 0;
   }
-  :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-content:has(> .media-actions > .media-lyrics-btn:not([hidden])) { --mp-lyr: 56px; }
+  /* An idle key (nothing playing) leaves the words their width: the title keeps its height anyway. */
+  :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-content:has(> .media-actions > .media-lyrics-btn:not([hidden], .is-idle)) { --mp-lyr: 56px; }
   :root[data-style="liquid"] .media-panel:not(.lyrics-open) :is(.media-app-row, .media-textblock, .media-progress, .msp-seek, .msp-row, .media-volume) { grid-column: 1 / -1; }
   :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-app-row { margin-bottom: -4px; }
   :root[data-style="liquid"] .media-panel:not(.lyrics-open) .app-pill { font-size: 13px; }
   /* The title and the lyrics key share the second row; the words stop short of the key. */
   :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-textblock { grid-row: 2; padding-inline-end: var(--mp-lyr); }
-  :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-progress:not([hidden]) { display: flex; }
+  /* The line keeps its room while nothing plays or a track has no length: the keys under it
+     stay put when a song starts (#154). */
+  :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-progress { display: flex; }
+  :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-progress[hidden] { visibility: hidden; }
   /* Spotify's own seek bar takes the line's place; it knows the track better. */
   :root[data-style="liquid"] .media-panel:not(.lyrics-open) .media-content:has(> .msp:not([hidden])) > .media-progress { display: none; }
 

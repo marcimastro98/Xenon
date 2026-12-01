@@ -817,7 +817,8 @@
         "server/js/vendor/**",
         "server/components/RemoteAccessSettings/**",
         "server/components/SurfacePicker/**",
-        "server/js/paired/**"
+        "server/js/paired/**",
+        "tools/paired-launch/**"
       ]
     },
     {

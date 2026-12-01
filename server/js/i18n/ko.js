@@ -3561,6 +3561,7 @@ module.exports = {
   settings_background_covered: '활성 배경에 가려져 있습니다. 이 색상을 보려면 배경을 제거하세요.',
   settings_accent_covered_retro: 'Pixel Retro 스타일은 고정된 CRT 팔레트를 사용합니다. 이 색을 보려면 모양 → 테마에서 다른 스타일을 선택하세요.',
   settings_accent_covered_album: '현재 강조색이 재생 중인 앨범 아트를 따르고 있습니다. 이 색을 사용하려면 ‘앨범 테마’를 끄세요.',
+  settings_auto_fixed_note: '직접 고른 색은 \'자동\'으로 바뀌지 않습니다. \'자동\'을 다시 누르면 시스템을 따릅니다. 강조색과 상태 색상은 그대로 남습니다.',
   settings_panel_surface: '패널',
   settings_panel_surface_hint: '위젯, 창 및 메뉴',
   settings_surface_alt: '보조 표면',

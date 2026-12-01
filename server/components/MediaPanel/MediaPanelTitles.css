@@ -5,14 +5,20 @@
    the tile ends up with a row of half-letters instead of a title. How many lines
    the title gets is decided by the steps further down, which know the tile's
    size; what this block guarantees is only that the artist keeps the place
-   underneath it. */
+   underneath it.
+   The title also keeps the room of every line it may take: a hidden twin with the same
+   rules holds two blank lines (one where the steps make the title one line), and the
+   words sit at its bottom, against the artist. A title that wraps then moves nothing,
+   and the keys under it stay put (#154). */
 .media-textblock {
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
-.media-textblock > .media-title,
-.media-textblock > .media-artist { flex: 0 0 auto; }
+.media-textblock > .media-title { grid-area: 1 / 1; align-self: end; }
+.media-textblock > .media-artist { grid-row: 2; }
+.media-title-room { visibility: hidden; white-space: pre-line; }
+.media-title-room::before { content: '\a0\a\a0'; }
 
 .media-app-row {
   display: flex;

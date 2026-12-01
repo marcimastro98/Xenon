@@ -308,6 +308,8 @@ const PRE_AUTH = [['/pair', 'GET'], ['/api/remote-access/redeem', 'POST']];
  * @param {string}  i.origin        Origin header (may be undefined)
  * @param {string}  i.fetchSite     Sec-Fetch-Site header
  * @param {string}  i.fetchMode     Sec-Fetch-Mode header
+ * @param {string}  i.fetchDest     Sec-Fetch-Dest header (app-launch.js)
+ * @param {string}  i.referer       Referer header (app-launch.js)
  * @param {string}  i.method        HTTP method
  * @param {string}  i.pathname      URL pathname
  * @param {boolean} i.hasDevice     did the presented token resolve to a device
@@ -315,7 +317,7 @@ const PRE_AUTH = [['/pair', 'GET'], ['/api/remote-access/redeem', 'POST']];
  * @param {number}  i.port          the port THIS listener answers on
  * @param {boolean} i.secure        the request arrived on the TLS listener
  * @param {string}  i.tlsHost       that listener's certificate name ('' = none)
- * @returns {'forbidden'|'bad_origin'|'bad_fetch_site'|'remote_denied'|'redirect_pair'|'unpaired'|'pre_auth'|'ok'}
+ * @returns {'forbidden'|'bad_origin'|'bad_fetch_site'|'app_launch'|'remote_denied'|'redirect_pair'|'unpaired'|'pre_auth'|'ok'}
  */
 function gateDecision(i) {
   const o = i || {};
@@ -386,19 +388,16 @@ function gateDecision(i) {
   //        top-level navigation — can only ever read. That is enforced by a
   //        test against server.js's own CSRF_MUTATION_PATHS.
   //
-  //    Kept as a check rather than deleted: on the T2 (HTTPS) transport the
-  //    header returns, and there it must still be `same-origin`, or `none` on a
-  //    navigation. Absent means "this transport cannot say", never "trust me".
-  //
-  //    ONE exemption, and it is a fact about the transport rather than a
-  //    relaxation: a subresource of an opaque-origin (sandboxed) document is
-  //    stamped `cross-site` even when it is the very same origin, so the keyed
-  //    widget-asset path can never satisfy this check. Measured on the echo
-  //    server described above. It costs nothing: that path is GET-only, mutates
-  //    nothing, and carries its own per-device credential.
+  //    Kept as a check: the T2 (HTTPS) door does carry the header, and there it must
+  //    say `same-origin`, or `none` on a navigation. Absent means "cannot say", not "trust me".
+  //    Two exemptions, facts about how a request is made rather than relaxations: a
+  //    subresource of an opaque-origin (sandboxed) document is stamped `cross-site` even
+  //    from this origin, so the keyed widget-asset path (GET-only, its own per-device key)
+  //    could never pass; and the installed app's launch on Android, which app-launch.js
+  //    answers with the refusal page and never with the dashboard (GitHub #164).
   const site = String(o.fetchSite || '').toLowerCase();
   const isNavigate = String(o.fetchMode || '').toLowerCase() === 'navigate';
-  if (site && site !== 'same-origin' && !(isNavigate && site === 'none') && !opaqueSubresource) return 'bad_fetch_site';
+  if (site && site !== 'same-origin' && !(isNavigate && site === 'none') && !opaqueSubresource) return isAppLaunch(o) ? 'app_launch' : 'bad_fetch_site';
 
   // 5. What it may reach. Allow by default; see REMOTE_DENY for what does not
   //    travel, and why.
@@ -422,8 +421,9 @@ const {
   isOwnAddressHost, isTlsNameHost, originAllowed, ownAddresses, pairingAddresses,
 } = require('./own-address.js');
 
-// ── Tokens and codes ─────────────────────────────────────────────────────────
+// ── The installed app's launch on Android ───────────────────────────────────
 
+const { gateHeaders, isAppLaunch, sendAppLaunch } = require('./app-launch.js');
 // ── Rate limiting ────────────────────────────────────────────────────────────
 
 const {
@@ -441,7 +441,7 @@ module.exports = {
   CODE_LENGTH, CODE_TTL_MS, CODE_MAX_ATTEMPTS, DEVICE_NAME_MAX,
   IDLE_EXPIRY_MS, REMOTE_DENY, REMOTE_ADMIN, DEFAULT_GET_MUTATORS, GET_READ_EXCEPTIONS, PRE_AUTH, useGetMutators,
   gateDecision, remotePathAllowed, withoutLoginLink, isOwnAddressHost, isTlsNameHost, originAllowed,
-  WIDGET_ASSET_PREFIX, parseWidgetAssetPath,
+  WIDGET_ASSET_PREFIX, parseWidgetAssetPath, gateHeaders, sendAppLaunch,
   ownAddresses, pairingAddresses,
   hashToken, newToken, newAssetKey, newCode, canonicalCode, formatCode, safeEqual,
   readCookie, cookieHeader, createRateLimiter, DASHBOARD_LOAD_REQUESTS, DEVICE_RATE_LIMIT,

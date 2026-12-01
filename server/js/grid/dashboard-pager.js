@@ -418,12 +418,15 @@
     return true;
   }
 
-  function goByDelta(delta) {
+  // One page on from page `index` among the active ones (step +1 / -1), or back to it (0).
+  function goFrom(index, step) {
     const activeIdx = pages.map((p, i) => (p.active === false ? -1 : i)).filter(i => i >= 0);
-    const here = activeIdx.indexOf(currentIndex);
-    const next = activeIdx[Math.max(0, Math.min(activeIdx.length - 1, here + (delta < 0 ? -1 : 1)))];
+    const here = activeIdx.indexOf(index);
+    const next = activeIdx[Math.max(0, Math.min(activeIdx.length - 1, here + Math.sign(step)))];
     if (next != null && pages[next]) goToPage(pages[next].id);
   }
+
+  function goByDelta(delta) { goFrom(currentIndex, delta < 0 ? -1 : 1); }
 
   // Show/hide pages by id. Pages not in `activeIds` are hidden (removed from
   // flow) and dropped from the dots; the current page is redirected if hidden.
@@ -451,7 +454,7 @@
 
   // Swipe-to-change-page is on by default. When the user turns it off in Settings,
   // the native horizontal scroll is blocked with the `.no-swipe` CSS class and the
-  // JS drag-pan below early-returns; dot and keyboard navigation still work.
+  // drag-pan (js/grid/pager-gestures.js) early-returns; dot and keyboard navigation still work.
   let swipeEnabled = true;
 
   // Read the preference from hubSettings (a sibling global) and apply it. Called
@@ -487,34 +490,17 @@
       settle(0);
     }, { passive: true });
 
+    // The background drag-pan and touch swipes the engine also reports as wheel events.
+    const gestures = window.PagerGestures?.bind(viewport, {
+      enabled: () => swipeEnabled && !document.body.classList.contains('layout-editing'),
+      interactive: INTERACTIVE, startIndex: () => currentIndex, goFrom,
+      goNearest: () => goToPage(pages[nearestActiveIndex()].id),
+    });
     viewport.addEventListener('wheel', (ev) => {
-      if (!swipeEnabled) return;
+      if (!swipeEnabled || gestures?.ownsWheel(ev)) return;
       const dir = shouldPageOnWheel(ev);
       if (dir !== 0) { ev.preventDefault(); goByDelta(dir); }
     }, { passive: false });
-
-    let dragStartX = 0, dragStartScroll = 0, dragging = false;
-    const editingNow = () => typeof document !== 'undefined' && document.body.classList.contains('layout-editing');
-    viewport.addEventListener('pointerdown', (ev) => {
-      // While editing the layout, never page-pan: all touches belong to GridStack
-      // drag/resize (whose grips/handles sit outside .dashboard-widget, so they'd
-      // otherwise start a pan that fights the resize and gets "stuck" on touch).
-      if (!swipeEnabled) return;
-      if (editingNow()) return;
-      if (ev.target.closest(INTERACTIVE)) return; // leave widgets alone
-      dragging = true; dragStartX = ev.clientX; dragStartScroll = viewport.scrollLeft;
-    });
-    viewport.addEventListener('pointermove', (ev) => {
-      if (!dragging) return;
-      viewport.scrollLeft = dragStartScroll - (ev.clientX - dragStartX);
-    });
-    const endDrag = () => {
-      if (!dragging) return;
-      dragging = false;
-      goToPage(pages[nearestActiveIndex()].id);
-    };
-    viewport.addEventListener('pointerup', endDrag);
-    viewport.addEventListener('pointercancel', endDrag);
 
     document.addEventListener('keydown', (ev) => {
       if (ev.target.closest(INTERACTIVE)) return;

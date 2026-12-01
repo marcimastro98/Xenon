@@ -17,6 +17,11 @@
 (function () {
   'use strict';
 
+  // The installed app's launch page (server/paired/app-launch.js) stamps this before it
+  // sends the app on to the dashboard, so a forward that comes back stops there. The
+  // dashboard is up, so the next launch is a launch again, not a loop.
+  try { sessionStorage.removeItem('xenon-app-launch'); } catch { /* storage off: nothing to clear */ }
+
   function suppressed() {
     if (typeof window === 'undefined') return true;
     if (!('serviceWorker' in navigator)) return true;

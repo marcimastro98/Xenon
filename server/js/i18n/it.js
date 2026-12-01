@@ -3567,6 +3567,7 @@ module.exports = {
   settings_background_covered: 'Coperto da uno sfondo attivo. Rimuovi lo sfondo per vedere questo colore.',
   settings_accent_covered_retro: 'Lo stile Pixel Retro usa la sua palette CRT fissa: scegli un altro stile in Aspetto → Temi per vedere questo colore.',
   settings_accent_covered_album: 'In questo momento l\'accento segue la copertina in riproduzione. Disattiva «Tema dall\'album» per usare questo colore.',
+  settings_auto_fixed_note: 'Auto non può cambiare i colori che hai scelto tu. Tocca di nuovo Auto per seguire il sistema: l\'accento e i colori di stato restano.',
   settings_panel_surface: 'Pannelli',
   settings_panel_surface_hint: 'Widget, finestre e menu',
   settings_surface_alt: 'Superficie secondaria',

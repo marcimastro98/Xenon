@@ -3511,6 +3511,7 @@ module.exports = {
   settings_background_covered: 'Von einem aktiven Hintergrund verdeckt. Entferne den Hintergrund, um diese Farbe zu sehen.',
   settings_accent_covered_retro: 'Der Stil Pixel Retro verwendet seine eigene feste CRT-Palette: wähle unter Erscheinungsbild → Themes einen anderen Stil, um diese Farbe zu sehen.',
   settings_accent_covered_album: 'Die Akzentfarbe folgt gerade dem Albumcover. Schalte „Album-Theme“ aus, um diese Farbe zu verwenden.',
+  settings_auto_fixed_note: 'Auto kann die Farben, die du selbst gewählt hast, nicht umschalten. Tippe noch einmal auf Auto, um dem System zu folgen: Akzent und Zustandsfarben bleiben.',
   settings_panel_surface_hint: 'Widgets, Fenster & Menüs',
   settings_surface_alt: 'Zweite Fläche',
   settings_surface_alt_hint: 'Karten, Zeilen & Abschnitte',

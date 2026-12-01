@@ -506,7 +506,7 @@ test('an unpaired device reaches exactly two paths, and is sent to pair from the
 });
 
 test('the gate never returns an unexpected verdict, whatever it is fed', () => {
-  const OK = new Set(['forbidden', 'bad_origin', 'bad_fetch_site', 'remote_denied', 'redirect_pair', 'unpaired', 'pre_auth', 'ok']);
+  const OK = new Set(['forbidden', 'bad_origin', 'bad_fetch_site', 'app_launch', 'remote_denied', 'redirect_pair', 'unpaired', 'pre_auth', 'ok']);
   const junk = [undefined, null, {}, { enabled: true }, { enabled: 'yes' },
     { enabled: true, host: 42, addresses: 'x', port: 'p', pathname: {}, method: [] }];
   for (const input of junk) assert.ok(OK.has(ra.gateDecision(input)), JSON.stringify(input));

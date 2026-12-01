@@ -125,6 +125,23 @@ function syncStyleModeControls() {
   const forcedAppearance = retro;
   const themeGroup = document.querySelector('.settings-theme-group');
   if (themeGroup) themeGroup.classList.toggle('is-disabled', forcedAppearance);
+
+  // Auto stays lit after a colour of the user's own froze the palette, and then nothing
+  // follows the OS (GitHub #160). Say so under the buttons, with the way back. A theme
+  // with its own light and dark halves does follow, and Pixel Retro has one palette.
+  const seg = document.querySelector('.settings-appearance-seg');
+  if (!seg) return;
+  let note = document.getElementById('settings-auto-fixed-note');
+  if (!note) {
+    note = document.createElement('span');
+    note.id = 'settings-auto-fixed-note';
+    note.className = 'settings-note';
+    note.setAttribute('data-i18n', 'settings_auto_fixed_note');
+    note.textContent = t('settings_auto_fixed_note');
+    seg.after(note);
+  }
+  note.hidden = !(hubSettings.appearance === 'auto' && hubSettings.autoPalette !== true
+    && !hubSettings.paletteVariants && !retro);
 }
 
 // ── Dynamic album-art accent ──────────────────────────────────────

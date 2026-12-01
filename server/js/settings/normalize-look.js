@@ -161,7 +161,7 @@ function normalizeCustomThemes(list) {
         || ('ct_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
       name: String(raw.name || '').trim().slice(0, 40),
       appearance: ['light', 'dark', 'auto'].includes(raw.appearance) ? raw.appearance : D.appearance,
-      autoPalette: raw.autoPalette === true || (raw.autoPalette == null && raw.appearance === 'auto'),
+      autoPalette: ThemePalette.autoPaletteOn(raw),
       styleMode: normStyleMode(raw.styleMode),
       retroScanlines: raw.retroScanlines !== false,
       accent: normalizeHex(raw.accent, D.accent),

@@ -3559,6 +3559,7 @@ module.exports = {
   settings_background_covered: 'Verborgen door een actieve achtergrond. Verwijder de achtergrond om deze kleur te zien.',
   settings_accent_covered_retro: 'De stijl Pixel Retro gebruikt zijn eigen vaste CRT-palet: kies een andere stijl bij Weergave → Thema\'s om deze kleur te zien.',
   settings_accent_covered_album: 'De accentkleur volgt op dit moment de albumhoes. Zet “Albumthema” uit om deze kleur te gebruiken.',
+  settings_auto_fixed_note: 'Automatisch kan de kleuren die je zelf koos niet wisselen. Tik nog eens op Automatisch om het systeem te volgen: je accent- en statuskleuren blijven.',
   settings_panel_surface: 'Panelen',
   settings_panel_surface_hint: 'Widgets, vensters en menu\'s',
   settings_surface_alt: 'Tweede oppervlak',

@@ -3561,6 +3561,7 @@ module.exports = {
   settings_background_covered: '被活动背景遮挡。移除背景即可看到此颜色。',
   settings_accent_covered_retro: 'Pixel Retro 风格使用固定的 CRT 配色，在“外观 → 主题”中选择其他风格才能看到此颜色。',
   settings_accent_covered_album: '当前强调色正跟随播放中的专辑封面。关闭“专辑主题”即可使用此颜色。',
+  settings_auto_fixed_note: '“自动”无法切换你自己选的颜色。再次点按“自动”即可跟随系统，强调色和状态颜色会保留。',
   settings_panel_surface: '面板',
   settings_panel_surface_hint: '小组件、窗口和菜单',
   settings_surface_alt: '次级表面',
