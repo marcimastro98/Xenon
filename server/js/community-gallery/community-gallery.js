@@ -28,18 +28,16 @@
     return (c && typeof c.supportUrl === 'function') ? c.supportUrl(source) : BMC_URL + '/membership';
   }
   const HUB_BASE = 'https://xenon-supporter-hub.xenonedge.workers.dev';
-  // Default reservation target for limited-edition drops (the project Discord
-  // invite). A drop may override it via limited.reserveUrl, but only a Discord
-  // https URL survives — re-checked here even though the server already
-  // allowlisted it, so a bad value can never reach an href.
+  // Default reservation target for limited-edition drops (the project Discord invite). A drop may override it
+  // via limited.reserveUrl, but only a Discord https URL survives — re-checked here even though the server
+  // already allowlisted it, so a bad value can never reach an href.
   const DISCORD_URL = 'https://discord.gg/MBVrw9kZyg';
   // Where supporters send their email/donation screenshot to be registered and
   // receive their personal access code (rendered only as a mailto: link).
   const SUPPORT_EMAIL = 'support@xenon-app.com';
-  // The drop's OWN Discord destination, '' when the entry sets none. The generic
-  // server invite is only an acceptable last resort for a Discord-only drop: put
-  // next to a working "Claim your copy" it lands you on the welcome channel with
-  // nothing about the drop in sight, which reads as a broken button.
+  // The drop's OWN Discord destination, '' when the entry sets none. The generic server invite is only an
+  // acceptable last resort for a Discord-only drop: put next to a working "Claim your copy" it lands you on
+  // the welcome channel with nothing about the drop in sight, which reads as a broken button.
   function reserveUrlFor(entry) {
     const u = entry && entry.limited && entry.limited.reserveUrl;
     if (typeof u === 'string') {
@@ -205,6 +203,7 @@
     JUST_ADDED_MAX, KIND_SHELF_MIN, INSTALLS_WAIT_MS, SPOT_SIDE_MAX, isFeatured,
   } = window.CommunityGalleryLayout;
   const { hexRgb, readablePair } = window.CommunityGalleryPaper;
+  const Topics = window.CommunityGalleryTopics;
 
   /* ── The storefront layout ────────────────────────────────────────────────
      Which sections the Store shows, in what order and in what shape. It is
@@ -233,7 +232,7 @@
   const storeState = {
     // Browse state (kept while the overlay is open).
     searchQuery: '',
-    sortBy: 'feat',
+    sortBy: 'feat', topic: '',   // topic: the chip picked over a kind's list
     // Aggregates load once per gallery render (batched ids, TTL-cached by the
     // local server) and paint into every .cgal-stars slot in the DOM. Averages
     // show only once an entry reaches the server's minimum vote count, so a
@@ -304,9 +303,8 @@
   }
   function kindIcon(kind) { return icon(ICONS[kind] ? kind : 'widget'); }
 
-  // Redraw generated canvas previews to the new size when the window resizes
-  // (desktop browser) — the bitmap is fixed at draw time and would otherwise
-  // stretch. Bound to the overlay lifecycle so nothing lingers after close.
+  // Redraw generated canvas previews to the new size when the window resizes (desktop browser) — the bitmap
+  // is fixed at draw time and would otherwise stretch. Bound to the overlay lifecycle so nothing lingers after close.
   let resizeTimer = null;
   function onResize() {
     if (resizeTimer) clearTimeout(resizeTimer);
@@ -406,9 +404,8 @@
     });
   }
 
-  // Lazy live preview for 'bg' entries: mount the sandboxed iframe only while
-  // the card is visible, and only for inline codes (a codeFile entry would need
-  // a fetch per card — not worth it for a browse view).
+  // Lazy live preview for 'bg' entries: mount the sandboxed iframe only while the card is visible, and only for
+  // inline codes (a codeFile entry would need a fetch per card — not worth it for a browse view).
   function armPreview(host, entry) {
     if (entry.kind !== 'bg' || !entry.code || !window.CustomBg || !window.PresetShare) return;
     if (!previewObserver) {
@@ -796,8 +793,8 @@
     pageEl.replaceChildren(page);
     (catalogAll.length ? Promise.resolve(catalogAll) : catalogEntries()).then((all) => {
       if (detailEntry !== entry) return;
-      const like = all.filter((e) => e && e.kind === entry.kind && e.id !== entry.id).slice(0, SHELF_MAX);
-      if (like.length) more.appendChild(shelf(t('gallery_more_like', 'More like this'), like, { more: entry.kind }));
+      const like = Topics.related(entry, all, SHELF_MAX), topic = Topics.topicOf(entry);
+      if (like.length) more.appendChild(shelf(t('gallery_more_like', 'More like this'), like, { more: topic ? Topics.viewId(topic) : entry.kind }));
     }).catch(() => { /* offline: the page stands on its own */ });
   }
 
@@ -1031,7 +1028,7 @@
   } = window.CommunityGalleryHero({ buildMedia, importButton, lockedKey, openDetail, wireCardOpen, heroOffer });
 
   const {
-    spotlightBlock, shelf,
+    spotlightBlock, shelf, endingShelf,
   } = window.CommunityGalleryShelves({ heroBanner, renderCard, icon, goView });
 
   function tryTrialButton(cls) {
@@ -1105,7 +1102,9 @@
     return idx ? storeUpdates.findUpdates(entries, idx) : [];
   }
 
-  const { matchesBrowse, installCount, sortList } = window.CommunityGalleryOrder({ storeState });
+  const {
+    matchesBrowse, installCount, sortList,
+  } = window.CommunityGalleryOrder({ storeState, kindLabel, railLabel });
 
   const catalogEntries = async () => {
     const out = await api('/api/community/catalog');
@@ -1164,9 +1163,8 @@
     return band;
   }
 
-  // A search that found nothing: what was typed can still become something. The words
-  // go into Bit's box as a draft and wait there; only the person sends them, because
-  // an answer spends Sparks.
+  // A search that found nothing: what was typed can still become something. The words go into Bit's box
+  // as a draft and wait there; only the person sends them, because an answer spends Sparks.
   function askBitBlock() {
     const box = el('div', 'cst-ask');
     const plan = window.SparksStore;
@@ -1193,6 +1191,7 @@
     if (activeTab === 'sparks') return t('xai_balance_unit', 'Sparks');
     if (activeTab === 'bit') return t('mybit_title', 'Your Bit');
     if (storeState.searchQuery) return t('gallery_results', 'Results');
+    if (Topics.viewTopic(activeKind)) return Topics.label(Topics.viewTopic(activeKind));
     const names = {
       '': t('gallery_tab_browse', 'Discover'),
       __new: t('gallery_new_filter', 'New'),
@@ -1265,9 +1264,7 @@
     await Promise.all([findUpdates(browse), countsWait]);
     if (!overlayEl || turn !== renderTurn) return;
 
-    // The head of a list: its name, and how it is ordered. No category filter:
-    // `category` says what a creation is ABOUT, `kind` says what it IS; the
-    // category stays as a fact on the entry's page.
+    // The head of a list: its name, and how it is ordered.
     const listHead = el('div', 'cst-listhead');
     const listTitle = el('h2', null);
     listHead.appendChild(listTitle);
@@ -1303,10 +1300,14 @@
       if (storeState.searchQuery) {
         const found = sortList(all.filter(matchesBrowse));
         if (found.length) return flatInto(frag, found);
-        frag.appendChild(askBitBlock());
+        const ways = Topics.chips(all, null, (id) => goView(id ? Topics.viewId(id) : ''));   // a dead end never: the topics lead on
+        frag.append(...[askBitBlock(), ways].filter(Boolean));
         return undefined;
       }
-      if (activeKind === '__limited') return flatInto(frag, sortList(limited), t('gallery_limited_empty', 'No limited drops right now: check back soon.'), renderPoster);
+      if (activeKind === '__limited') {
+        flatInto(frag, sortList(limited), t('gallery_limited_empty', 'No limited drops right now: check back soon.'), renderPoster);
+        return void frag.append(...[endingShelf(all)].filter(Boolean));
+      }
       if (activeKind === '__supporters') {
         for (const band of [supporterBand(), window.BitStoreBand?.band({ goView })]) if (band) frag.appendChild(band);
         flatInto(frag, sortList(supporters), undefined, renderPoster);
@@ -1316,7 +1317,11 @@
       const tagged = taggedView(all, activeKind); if (tagged) return flatInto(frag, sortList(tagged.list));
       if (activeKind === '__new') return flatInto(frag, newestFirst(all.filter(isNewEntry)));
       if (activeKind === '__added') return flatInto(frag, newestFirst(browse));
-      return flatInto(frag, sortList(all.filter((e) => e.kind === activeKind)));
+      const topic = Topics.viewTopic(activeKind); if (topic) return flatInto(frag, sortList(all.filter((e) => Topics.topicOf(e) === topic)));
+      const ofKind = all.filter((e) => e.kind === activeKind);   // under the chips of what they are for
+      const chips = Topics.chips(ofKind, storeState.topic, (id) => { storeState.topic = id; shown = PAGE; paintGrid(); });
+      if (chips) frag.appendChild(chips); else storeState.topic = '';
+      return flatInto(frag, sortList(storeState.topic ? ofKind.filter((e) => Topics.topicOf(e) === storeState.topic) : ofKind));
     }
 
     function paintHome(frag) {
@@ -1330,14 +1335,12 @@
       const spotIds = new Set(spot.side.map((e) => e.id));
       if (heroEntry) spotIds.add(heroEntry.id);
 
-      // Updates are not a shelf: they live on Installed, whose red count (and the
-      // Store dot) says one is waiting, and whose Update all handles them in one go.
-      // "Novità": everything published since THIS user's last visit, newest
-      // first, whatever its tier, minus what this machine already has (a thing
-      // you installed is not news to you). It sits below the supporter shelf,
-      // never above it: it is placed where the layout's `new` block is, or before
-      // the kind shelves when that block is off. Distinct from the `new` block
-      // itself, which is catalog recency and the same for everyone.
+      // Updates are not a shelf: they live on Installed, whose red count (and the Store dot) says one is waiting, and
+      // whose Update all handles them in one go.
+      // "Novità": everything published since THIS user's last visit, newest first, whatever its tier, minus what this
+      // machine already has (a thing you installed is not news to you). It sits below the supporter shelf, never above
+      // it: it is placed where the layout's `new` block is, or before the kind shelves when that block is off. Distinct
+      // from the `new` block itself, which is catalog recency and the same for everyone.
       const freshAll = newestFirst(all.filter(isNewEntry).filter((e) => entryInstallState(e) === 'none'));
       let freshDone = !freshAll.length;
       const putFresh = () => {
@@ -1408,15 +1411,10 @@
           }));
         } else if (b.type === 'kinds') {
           putFresh();
-          // A kind with one or two cards would leave most of its row empty: those share
-          // one shelf, and the rail still has each kind on its own.
-          const fewer = [];
-          KIND_ORDER.forEach((k) => {
-            const items = byInstalls(browse.filter((e) => e.kind === k && notSpot(e) && !justAddedIds.has(e.id)));
-            if (items.length >= KIND_SHELF_MIN) frag.appendChild(shelf(railLabel(k), items.slice(0, SHELF_MAX), { more: k, seeAll: true }));
-            else fewer.push(...items);
-          });
-          if (fewer.length) frag.appendChild(shelf(t('gallery_more_shelf', 'More'), fewer));
+          // A shelf per topic (per kind in a catalog without topics); the short ones share "More".
+          const { sets, rest } = Topics.shelves(browse.filter((e) => notSpot(e) && !justAddedIds.has(e.id)), { min: KIND_SHELF_MIN, kinds: KIND_ORDER, kindLabel: railLabel });
+          sets.forEach((s) => frag.appendChild(shelf(s.title, byInstalls(s.items).slice(0, SHELF_MAX), { more: s.more, seeAll: true })));
+          if (rest.length) frag.appendChild(shelf(t('gallery_more_shelf', 'More'), byInstalls(rest)));
         }
       });
       putFresh();
@@ -1481,7 +1479,7 @@
     const inPlace = tab === 'browse' && activeTab === 'browse' && !!regrid;
     activeTab = tab;
     if (tab === 'browse') activeKind = id;
-    shown = PAGE;
+    shown = PAGE; storeState.topic = '';
     storeState.searchQuery = '';
     if (rail) rail.search.value = '';
     syncRail();
@@ -1498,10 +1496,11 @@
     const fresh = entries.filter((e) => e && isNewEntry(e)).length;
     const rows = [railRow('', t('gallery_tab_browse', 'Discover'), icon('home'))];
     if (fresh) rows.push(railRow('__new', t('gallery_new_filter', 'New'), icon('new'), shortCount(fresh)));
-    KIND_ORDER.filter((k) => has((e) => e.kind === k)).forEach((k) => rows.push(railRow(k, railLabel(k), kindIcon(k))));
-    TAG_VIEWS.filter((v) => has(hasTag(v.tag))).forEach((v) => { rows.push(railRow(v.id, t(v.key, v.fallback), icon(v.icon))); });
     if (has((e) => !e.limited && (e.locked || e.supportersOnly))) rows.push(railRow('__supporters', t('gallery_supporters_section', 'Supporters'), icon('supporters')));
     if (has((e) => e.limited)) rows.push(railRow('__limited', t('gallery_limited_section', 'Limited edition'), icon('limited')));
+    const railGroup = (key, fallback, list) => (list.length ? [el('h4', 'cst-rail-head', t(key, fallback)), ...list] : []);   // rows under a name
+    rows.push(...railGroup('gallery_rail_kinds', 'By type', KIND_ORDER.filter((k) => has((e) => e.kind === k)).map((k) => railRow(k, railLabel(k), kindIcon(k)))));
+    rows.push(...railGroup('gallery_rail_places', 'Where it goes', TAG_VIEWS.filter((v) => has(hasTag(v.tag))).map((v) => railRow(v.id, t(v.key, v.fallback), icon(v.icon)))));
     rail.list.replaceChildren(...rows);
     syncRail();
   }
@@ -1575,7 +1574,7 @@
     // so stop the dashboard animating (and re-blurring) under it.
     // Shared token is safe — close() above runs synchronously before this refreeze.
     if (typeof window.ambientFreeze === 'function') window.ambientFreeze('gallery', true);
-    storeState.searchQuery = ''; storeState.sortBy = 'feat'; shown = PAGE; viewScroll = 0;
+    storeState.searchQuery = ''; storeState.sortBy = 'feat'; storeState.topic = ''; shown = PAGE; viewScroll = 0;
     activeTab = ownTab(filterKind);
     activeKind = (activeTab === 'browse' && !['__sparks', '__bit'].includes(filterKind) && filterKind) || '';
     if (window.InstalledManager) InstalledManager.reset();

@@ -376,17 +376,16 @@
             <option value="topbar" data-t="k_topbar">topbar (top bar setup)</option>
           </select>
         </label>
-        <label class="f"><span data-t="f_category">Category *</span>
-          <select id="category">
+        <label class="f"><span data-t="f_topic">What it is for *</span>
+          <select id="topic">
             <option value="" data-t="c_none">Choose one…</option>
-            <option value="style" data-t="c_style">style (themes, backgrounds, looks)</option>
-            <option value="deck" data-t="c_deck">deck (Deck profiles)</option>
-            <option value="streaming" data-t="c_streaming">streaming</option>
-            <option value="media" data-t="c_media">media</option>
-            <option value="smart-home" data-t="c_smarthome">smart-home</option>
-            <option value="system" data-t="c_system">system</option>
-            <option value="tools" data-t="c_tools">tools</option>
-            <option value="fun" data-t="c_fun">fun</option>
+            <option value="pc" data-t="tp_pc">PC &amp; hardware</option>
+            <option value="everyday" data-t="tp_everyday">Everyday (clock, notes, habits, home)</option>
+            <option value="music-video" data-t="tp_musicvideo">Music &amp; video</option>
+            <option value="games" data-t="tp_games">Games</option>
+            <option value="sports-news" data-t="tp_sportsnews">Sports &amp; news</option>
+            <option value="weather" data-t="tp_weather">Weather</option>
+            <option value="looks" data-t="tp_looks">Looks (themes, backgrounds, scenes)</option>
           </select>
         </label>
         <label class="f"><span data-t="f_name">Name *</span><input type="text" id="name" maxlength="60" required></label>
@@ -545,16 +544,9 @@
       k_icons: 'icônes (pack d\'icônes Deck)',
       k_sounds: 'sons (paquet soundboard)',
       k_topbar: 'topbar (configuration de la barre supérieure)',
-      f_category: 'Catégorie *',
+      f_topic: 'À quoi ça sert *',
       c_none: 'Choisir un élément…',
-      c_style: 'style (thèmes, arrière-plans, apparence)',
-      c_deck: 'deck (profils Deck)',
-      c_streaming: 'streaming',
-      c_media: 'médias',
-      c_smarthome: 'maison intelligente',
-      c_system: 'système',
-      c_tools: 'outils',
-      c_fun: 'divertissement',
+      tp_pc: 'PC et matériel', tp_everyday: 'Au quotidien (horloge, notes, habitudes, maison)', tp_musicvideo: 'Musique et vidéo', tp_games: 'Jeux', tp_sportsnews: 'Sport et actus', tp_weather: 'Météo', tp_looks: 'Look (thèmes, arrière-plans, scènes)',
       f_name: 'Nom *',
       f_author: 'Auteur / pseudo *',
       f_version: 'Version * <small>(p. ex. 1.0.0 : à incrémenter lors d\'une mise à jour)<\/small>',
@@ -603,7 +595,7 @@
       target_found: 'Mise à jour de « {name} », actuellement v{ver}.',
       target_suggest: 'Utilisez {next} ou une version supérieure.',
       e_name: 'Donnez un nom à votre création.',
-      e_category: 'Choisissez une catégorie : elle détermine l’endroit où votre participation est classée dans le store.',
+      e_topic: 'Choisissez à quoi ça sert : c’est là que votre participation sera classée dans le store.',
       e_author: 'Ajoutez le nom ou le pseudo que vous souhaitez afficher en tant qu’auteur sur la carte.',
       e_version_req: 'Ajoutez un numéro de version, p. ex. 1.0.0.',
       e_version_bad: 'La version doit contenir uniquement des chiffres et des points, p. ex. 1.0.0.',
@@ -642,13 +634,12 @@
       f_version: 'Versione * <small>(es. 1.0.0: aumentala quando aggiorni)</small>',
       f_tags: 'Tag * <small>(fino a 6: è così che ti trovano nello Store)</small>', f_desc: 'Descrizione *',
       desc_ph: 'Cosa fa, in una o due frasi. Puoi usare il Markdown: **grassetto**, *corsivo*, elenchi con - o 1.',
-      f_category: 'Categoria *', c_none: 'Scegli…',
-      c_style: 'style (temi, sfondi, aspetto)', c_deck: 'deck (profili Deck)', c_streaming: 'streaming',
-      c_media: 'media', c_smarthome: 'smart-home', c_system: 'system', c_tools: 'tools', c_fun: 'fun',
+      f_topic: 'A cosa serve *', c_none: 'Scegli…',
+      tp_pc: 'PC e hardware', tp_everyday: 'Ogni giorno (orologio, note, abitudini, casa)', tp_musicvideo: 'Musica e video', tp_games: 'Giochi', tp_sportsnews: 'Sport e notizie', tp_weather: 'Meteo', tp_looks: 'Look (temi, sfondi, scene)',
       f_accent: 'Accento *', f_bgcol: 'Sfondo *', f_textcol: 'Testo *',
       pal_auto: 'Compilati dal tuo codice: cambiali se la card deve avere un altro aspetto.',
       pal_manual: 'Questo tipo non contiene un tema, quindi i tre colori qui sotto partono dai valori predefiniti di Xenon: cambiali per adattarli alla tua creazione.',
-      e_category: 'Scegli una categoria: decide dove finisce la tua voce nello Store.',
+      e_topic: 'Scegli a cosa serve: decide dove finisce la tua voce nello Store.',
       e_author: 'Metti il nome o l\'handle che vuoi far vedere come autore sulla card.',
       e_version_req: 'Metti un numero di versione, es. 1.0.0.',
       e_version_bad: 'La versione deve avere solo numeri e punti, es. 1.0.0.',
@@ -726,13 +717,12 @@
       f_version: 'Versión * <small>(p. ej. 1.0.0; súbela cuando actualices)</small>',
       f_tags: 'Etiquetas * <small>(hasta 6: así te encuentran en la Tienda)</small>', f_desc: 'Descripción *',
       desc_ph: 'Qué hace, en una o dos frases. Admite Markdown: **negrita**, *cursiva*, listas con - o 1.',
-      f_category: 'Categoría *', c_none: 'Elige una…',
-      c_style: 'style (temas, fondos, apariencia)', c_deck: 'deck (perfiles de Deck)', c_streaming: 'streaming',
-      c_media: 'media', c_smarthome: 'smart-home', c_system: 'system', c_tools: 'tools', c_fun: 'fun',
+      f_topic: 'Para qué sirve *', c_none: 'Elige una…',
+      tp_pc: 'PC y hardware', tp_everyday: 'Día a día (reloj, notas, hábitos, casa)', tp_musicvideo: 'Música y vídeo', tp_games: 'Juegos', tp_sportsnews: 'Deportes y noticias', tp_weather: 'Tiempo', tp_looks: 'Estilo (temas, fondos, escenas)',
       f_accent: 'Acento *', f_bgcol: 'Fondo *', f_textcol: 'Texto *',
       pal_auto: 'Rellenados a partir de tu código. Cámbialos si la tarjeta tiene que verse distinta.',
       pal_manual: 'Este tipo no incluye un tema, así que los tres colores de abajo parten de los valores por defecto de Xenon. Cámbialos para que encajen con tu creación.',
-      e_category: 'Elige una categoría: decide dónde se clasifica tu entrada en la Tienda.',
+      e_topic: 'Elige para qué sirve: decide dónde se clasifica tu entrada en la Tienda.',
       e_author: 'Añade el nombre o alias que quieres que aparezca como autor en la tarjeta.',
       e_version_req: 'Añade un número de versión, p. ej. 1.0.0.',
       e_version_bad: 'La versión solo puede tener números y puntos, p. ej. 1.0.0.',
@@ -805,16 +795,9 @@
       k_icons: 'icons (Deck 아이콘 팩)',
       k_sounds: 'sounds (사운드보드 팩)',
       k_topbar: 'topbar (상단 바 설정)',
-      f_category: '카테고리 *',
+      f_topic: '용도 *',
       c_none: '하나를 선택하세요…',
-      c_style: 'style (테마, 배경, 스타일)',
-      c_deck: 'deck (Deck 프로필)',
-      c_streaming: 'streaming (스트리밍)',
-      c_media: 'media (미디어)',
-      c_smarthome: 'smart-home (스마트 홈)',
-      c_system: 'system (시스템)',
-      c_tools: 'tools (도구)',
-      c_fun: 'fun (재미)',
+      tp_pc: 'PC와 하드웨어', tp_everyday: '일상 (시계, 메모, 습관, 집)', tp_musicvideo: '음악과 영상', tp_games: '게임', tp_sportsnews: '스포츠와 뉴스', tp_weather: '날씨', tp_looks: '꾸미기 (테마, 배경, 장면)',
       f_version: '버전 * <small>(예: 1.0.0. 업데이트할 때 올리세요)</small>',
       f_tags: '태그 * <small>(최대 6개. 스토어에서 사람들이 이것으로 찾습니다)</small>',
       code_ph: '공유 및 가져오기 → 내보내기에서 복사한 코드를 붙여넣으세요…',
@@ -833,7 +816,7 @@
       target_found: '“{name}” 업데이트, 현재 v{ver}.',
       target_suggest: '{next} 이상을 사용하세요.',
       e_name: '작품 이름을 입력하세요.',
-      e_category: '카테고리를 고르세요. 스토어에서 항목이 분류되는 위치를 정합니다.',
+      e_topic: '용도를 고르세요. 스토어에서 항목이 분류되는 위치를 정합니다.',
       e_author: '카드에 제작자로 표시할 이름이나 핸들을 입력하세요.',
       e_version_req: '버전 번호를 입력하세요. 예: 1.0.0.',
       e_version_bad: '버전은 숫자와 점만 쓸 수 있습니다. 예: 1.0.0.',
@@ -908,16 +891,9 @@
       k_icons: 'icons (Deck アイコンパック)',
       k_sounds: 'sounds (サウンドボードパック)',
       k_topbar: 'topbar (トップバー設定)',
-      f_category: 'カテゴリ *',
+      f_topic: '用途 *',
       c_none: '選択してください…',
-      c_style: 'style (テーマ、背景、見た目)',
-      c_deck: 'deck (Deck プロファイル)',
-      c_streaming: 'streaming (配信)',
-      c_media: 'media (メディア)',
-      c_smarthome: 'smart-home (スマートホーム)',
-      c_system: 'system (システム)',
-      c_tools: 'tools (ツール)',
-      c_fun: 'fun (お楽しみ)',
+      tp_pc: 'PCとハードウェア', tp_everyday: '毎日 (時計、メモ、習慣、家)', tp_musicvideo: '音楽と動画', tp_games: 'ゲーム', tp_sportsnews: 'スポーツとニュース', tp_weather: '天気', tp_looks: '見た目 (テーマ、背景、シーン)',
       f_version: 'バージョン * <small>(例: 1.0.0。更新するときは上げてください)</small>',
       f_tags: 'タグ * <small>(最大 6 個。ストアで見つけてもらうためのものです)</small>',
       code_ph: '共有とインポート → エクスポートのコードを貼り付けてください…',
@@ -936,7 +912,7 @@
       target_found: '「{name}」を更新します (現在 v{ver})。',
       target_suggest: '{next} 以上にしてください。',
       e_name: '名前を付けてください。',
-      e_category: 'カテゴリを選んでください。ストアでの分類が決まります。',
+      e_topic: '用途を選んでください。ストアでの分類が決まります。',
       e_author: 'カードに作者として表示する名前かハンドルを入力してください。',
       e_version_req: 'バージョン番号を入力してください (例: 1.0.0)。',
       e_version_bad: 'バージョンは数字とドットだけで入力してください (例: 1.0.0)。',
@@ -1011,16 +987,9 @@
       k_icons: 'icons (Deck 图标包)',
       k_sounds: 'sounds (音效板包)',
       k_topbar: 'topbar (顶栏配置)',
-      f_category: '类别 *',
+      f_topic: '用途 *',
       c_none: '请选择…',
-      c_style: 'style (主题、背景、外观)',
-      c_deck: 'deck (Deck 配置文件)',
-      c_streaming: 'streaming (直播)',
-      c_media: 'media (媒体)',
-      c_smarthome: 'smart-home (智能家居)',
-      c_system: 'system (系统)',
-      c_tools: 'tools (工具)',
-      c_fun: 'fun (娱乐)',
+      tp_pc: '电脑与硬件', tp_everyday: '日常（时钟、笔记、习惯、家居）', tp_musicvideo: '音乐与视频', tp_games: '游戏', tp_sportsnews: '体育与新闻', tp_weather: '天气', tp_looks: '外观（主题、背景、场景）',
       f_version: '版本 * <small>(例如 1.0.0，更新时请提高版本号)</small>',
       f_tags: '标签 * <small>(最多 6 个，用户靠它们在商店中找到你的作品)</small>',
       code_ph: '粘贴从“分享与导入 → 导出”复制的代码…',
@@ -1039,7 +1008,7 @@
       target_found: '正在更新“{name}”，当前版本 v{ver}。',
       target_suggest: '请使用 {next} 或更高版本。',
       e_name: '请给你的作品取个名字。',
-      e_category: '请选择类别：它决定你的条目在商店中的归类。',
+      e_topic: '请选择用途：它决定你的条目在商店中的归类。',
       e_author: '请填写卡片上显示的作者名称或昵称。',
       e_version_req: '请填写版本号，例如 1.0.0。',
       e_version_bad: '版本号只能包含数字和点，例如 1.0.0。',
@@ -1357,16 +1326,21 @@
   // id, and the theme palette. Mirrors previewFromEnvelope in the admin panel, so
   // an imported file and a portal submission produce the same entry.
   var derivedPkgId = '';
+  // The hub still files every entry under one of its older categories (what Xenon before topics
+  // shows on an entry's page), so the form sends the one closest to the topic picked. A manifest's
+  // category suggests a topic only where the answer is plain.
+  var CATEGORY_OF_TOPIC = { pc: 'system', everyday: 'tools', 'music-video': 'media', games: 'fun', 'sports-news': 'media', weather: 'tools', looks: 'style' };
+  var TOPIC_OF_CATEGORY = { system: 'pc', style: 'looks' };
+  var CATEGORIES = ['deck', 'streaming', 'media', 'smart-home', 'system', 'style', 'fun', 'tools'];
   // The package's own version, description and category, into the fields still empty.
   function fillFromManifest(env) {
-    var catSel = document.getElementById('category');
-    var cats = Array.prototype.map.call(catSel.options, function (o) { return o.value; }).filter(Boolean);
-    var m = window.XenonSubmitManifest.read(env, cats);
+    var topicSel = document.getElementById('topic');
+    var m = window.XenonSubmitManifest.read(env, CATEGORIES);
     var versionEl = document.getElementById('version');
     var descEl = document.getElementById('description');
     if (m.version && !versionEl.value.trim()) versionEl.value = m.version;
     if (m.description && !descEl.value.trim()) descEl.value = m.description;
-    if (m.category && !catSel.value) catSel.value = m.category;
+    if (TOPIC_OF_CATEGORY[m.category] && !topicSel.value) topicSel.value = TOPIC_OF_CATEGORY[m.category];
   }
 
   function syncFromCode() {
@@ -1821,7 +1795,7 @@
     if (!got.fields) return;
     var f = got.fields;
     setSelect(kindSel, f.kind);
-    setSelect(document.getElementById('category'), f.category);
+    setSelect(document.getElementById('topic'), f.topic || TOPIC_OF_CATEGORY[f.category]);
     ['name', 'author', 'version', 'description', 'justification'].forEach(function (k) { setField(k, f[k]); });
     window.XenonSubmitTags.set(f.tags);
     if (got.code) { codeEl.value = got.code; paintSize(); syncFromCode(); }
@@ -1849,7 +1823,7 @@
     var name = document.getElementById('name').value.trim();
     var identity = window.XenonSubmitIdentity.secret();
     var author = document.getElementById('author').value.trim();
-    var category = document.getElementById('category').value;
+    var topic = document.getElementById('topic').value;
     window.XenonSubmitTags.commit();
     var tags = document.getElementById('tags').value.trim();
     var description = document.getElementById('description').value.trim();
@@ -1858,7 +1832,7 @@
     var palette = readPalette();
     var shotCount = shots.filter(Boolean).length;
     if (!name) { showErr(T('e_name', 'Give your creation a name.')); return; }
-    if (!category) { showErr(T('e_category', 'Pick a category: it decides where your entry is filed in the Store.')); return; }
+    if (!Object.prototype.hasOwnProperty.call(CATEGORY_OF_TOPIC, topic)) { showErr(T('e_topic', 'Pick what it is for: it decides where your entry is filed in the Store.')); return; }
     if (!author) { showErr(T('e_author', 'Add the name or handle you want shown as the author on the card.')); return; }
     // The version is what the app compares to decide an update exists, so an
     // entry without one can never ship a second version to the people who
@@ -1916,7 +1890,8 @@
 
     var fd = new FormData();
     fd.append('kind', kindSel.value);
-    fd.append('category', category);
+    fd.append('topic', topic);
+    fd.append('category', CATEGORY_OF_TOPIC[topic]);
     fd.append('name', name);
     fd.append('author', author);
     fd.append('identity', identity);
@@ -1971,7 +1946,7 @@
     else if (err === 'missing_changelog') showErr(T('e_changelog', 'Say what changed in this version: users see that line on the update prompt.'));
     else if (err === 'missing_version') showErr(T('e_version_req', 'Add a version number, e.g. 1.0.0.'));
     else if (err === 'bad_version') showErr(T('e_version_bad', 'The version must be numbers and dots only, e.g. 1.0.0.'));
-    else if (err === 'missing_category') showErr(T('e_category', 'Pick a category: it decides where your entry is filed in the Store.'));
+    else if (err === 'missing_category' || err === 'missing_topic') showErr(T('e_topic', 'Pick what it is for: it decides where your entry is filed in the Store.'));
     else if (err === 'missing_author') showErr(T('e_author', 'Add the name or handle you want shown as the author on the card.'));
     else if (err === 'missing_tags') showErr(T('e_tags', 'Add at least one tag: tags are how people find your entry in the Store.'));
     else if (err === 'missing_description') showErr(T('e_desc', 'Write a line or two about your creation: it is what the card shows.'));

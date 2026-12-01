@@ -32,6 +32,18 @@ test('the copy answers APIs empty and writes nothing', async () => {
   }
 });
 
+test('a run by hand gets the answers it was given, and still writes nothing', async () => {
+  const app = await startApp(0, { '/api/community/catalog': { ok: true, entries: [{ id: 'a', topic: 'weather' }] } });
+  try {
+    const base = `http://127.0.0.1:${app.port}`;
+    assert.deepEqual(await (await fetch(`${base}/api/community/catalog`)).json(), { ok: true, entries: [{ id: 'a', topic: 'weather' }] });
+    assert.deepEqual(await (await fetch(`${base}/api/community/catalog`, { method: 'POST' })).json(), { ok: false });
+    assert.equal((await fetch(`${base}/api/community/trial`)).status, 404);
+  } finally {
+    await app.stop();
+  }
+});
+
 test('scenes are picked by name, an unknown one is an error, none means all', () => {
   assert.deepEqual(pickScenes([]), Object.keys(SCENES));
   assert.deepEqual(pickScenes(['sparks-mail', '--out', 'x']), ['sparks-mail']);

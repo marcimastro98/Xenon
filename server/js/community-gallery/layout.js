@@ -9,7 +9,7 @@
   // only in a dashboard, and widgets made for the screen on an AIO pump (manifest `pump`).
   const TAG_VIEWS = [
     { id: '__screen', tag: 'on-screen', key: 'gallery_for_screen', fallback: 'On your desktop', icon: 'topbar' },
-    { id: '__pump', tag: 'pump-screen', key: 'gallery_for_pump', fallback: 'For pump screens', icon: 'pump' },
+    { id: '__pump', tag: 'pump-screen', key: 'gallery_for_pump', fallback: 'On your pump', icon: 'pump' },
   ];
   const hasTag = (tag) => (e) => Array.isArray(e?.tags) && e.tags.includes(tag);
   // The tag row the Store is on, with its entries; null on any other view.

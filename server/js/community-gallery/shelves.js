@@ -74,5 +74,14 @@ window.CommunityGalleryShelves = (wrapper) => {
     return wrap;
   }
 
-  return { spotlightBlock, shelf };
+  // What is on sale only until a date, the soonest end first: under the limited drops, so a page of
+  // sold-out drops still leads somewhere.
+  function endingShelf(all) {
+    const now = Date.now();
+    const ends = (e) => Date.parse(e.activeUntil || '') || 0;
+    const list = all.filter((e) => !e.limited && ends(e) > now).sort((a, b) => ends(a) - ends(b));
+    return list.length ? shelf(t('gallery_ending_soon', 'On sale for a short time'), list, {}) : null;
+  }
+
+  return { spotlightBlock, shelf, endingShelf };
 };

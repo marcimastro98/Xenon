@@ -2,7 +2,9 @@
 // Xenon server: static files from server/ (never data/), "/" is index.html, the
 // live streams stay open and silent, GET /settings is {} and every other API
 // answers {"ok":false}. Nothing is ever written. Scenes mock what they need.
-// Run: node tools/app-shots/serve.mjs [--port 8125]
+// Run: node tools/app-shots/serve.mjs [--port 8125] [--catalog site]
+// --catalog site: the Store opens on the site's catalog (docs/community/catalog.json, with the
+// topics of XENON_TOPICS_MAP when it is set), to try it by hand. Installing answers {"ok":false}.
 
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -10,6 +12,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SERVER_DIR, resolveFile } from '../toast-gallery/serve.mjs';
+import { storeRoutes } from './store-topic-scenes.mjs';
 
 // The app's strings as the real server sends them (/layer-i18n.js), with every
 // language in, so a scene's setLang() takes effect at once.
@@ -31,7 +34,8 @@ export function appFile(urlPath) {
   return p === '/' || p === '' ? path.join(SERVER_DIR, 'index.html') : resolveFile(p);
 }
 
-export function startApp(port = 0) {
+// `answers`: GET path -> the JSON it gets, for APIs a run by hand needs (the scenes mock theirs in the browser).
+export function startApp(port = 0, answers = {}) {
   const streams = new Set();
   const server = createServer(async (req, res) => {
     const p = String(req.url).split('?')[0];
@@ -43,6 +47,7 @@ export function startApp(port = 0) {
       return;
     }
     if (req.method !== 'GET') { res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"ok":false}'); return; }
+    if (Object.hasOwn(answers, p)) { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(answers[p])); return; }
     if (p === '/layer-i18n.js') {
       res.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' });
       res.end(await LayerStrings.scriptFor([...SUPPORTED_LANGS].sort()));
@@ -71,5 +76,6 @@ export function startApp(port = 0) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const at = process.argv.indexOf('--port');
-  startApp(at > 0 ? Number(process.argv[at + 1]) : 8125).then(({ port }) => console.log(`Dashboard copy: http://127.0.0.1:${port}/`));
+  const site = process.argv.includes('--catalog') ? storeRoutes() : {};
+  startApp(at > 0 ? Number(process.argv[at + 1]) : 8125, site).then(({ port }) => console.log(`Dashboard copy: http://127.0.0.1:${port}/`));
 }

@@ -168,7 +168,8 @@ test('an item a PC can pay for says the price by the key, and only then', () => 
 
 test('the shelves do not repeat Just added, and lead with what people install', () => {
   const home = js.slice(js.indexOf('function paintHome('), js.indexOf('function paintGrid('));
-  assert.match(home, /byInstalls\(browse\.filter\([^\n]*!justAddedIds\.has/);
+  assert.match(home, /Topics\.shelves\(browse\.filter\([^\n]*!justAddedIds\.has/);
+  assert.match(home, /byInstalls\(s\.items\)/);
   assert.match(home, /KIND_SHELF_MIN/);
   assert.match(home, /gallery_more_shelf/);
   assert.match(home, /seeAll: true/);
@@ -236,7 +237,7 @@ test('the rail rows a tag fills: For the screen and For pump screens', () => {
   assert.equal(taggedView(all, 'widget'), null);
   assert.equal(hasTag('pump-screen')(null), false);
   assert.match(js, /const tagged = taggedView\(all, activeKind\); if \(tagged\) return flatInto/);
-  assert.match(js, /TAG_VIEWS\.filter\(\(v\) => has\(hasTag\(v\.tag\)\)\)\.forEach/);
+  assert.match(js, /TAG_VIEWS\.filter\(\(v\) => has\(hasTag\(v\.tag\)\)\)\.map\(\(v\) => railRow/);
   assert.match(js, /\n {4}pump: solid\(/, 'the row has its own icon');
   const i18n = vm.runInNewContext(appStringsSource() + '\ni18n;', { window: {}, navigator: { language: 'en' }, localStorage: { getItem: () => null }, document: { documentElement: {} } });
   for (const lang of ['it', 'en', 'ko', 'ja', 'zh', 'es', 'fr', 'de', 'pt', 'ru', 'nl']) {

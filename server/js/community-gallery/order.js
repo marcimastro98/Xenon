@@ -3,7 +3,7 @@
 'use strict';
 
 window.CommunityGalleryOrder = (wrapper) => {
-  const { storeState } = wrapper;
+  const { storeState, kindLabel, railLabel } = wrapper;
 
   // Tags that say where an entry does NOT work: a search for "mac" must not find them.
   const NOT_FOR_SEARCH = new Set(['no-macos', 'no-linux']);
@@ -12,7 +12,8 @@ window.CommunityGalleryOrder = (wrapper) => {
     if (storeState.searchQuery) {
       const tags = (entry.tags || []).filter((tag) => !NOT_FOR_SEARCH.has(tag));
       const hay = [entry.name, entry.author, entry.description,
-        entry.publisher && entry.publisher.handle, ...tags].filter(Boolean).join(' ').toLowerCase();
+        entry.publisher && entry.publisher.handle, window.CommunityGalleryTopics.searchText(entry),
+        kindLabel(entry.kind), railLabel(entry.kind), ...tags].filter(Boolean).join(' ').toLowerCase();
       if (!hay.includes(storeState.searchQuery.replace(/^#/, ''))) return false;
     }
     return true;

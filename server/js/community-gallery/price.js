@@ -27,7 +27,10 @@ window.CommunityGalleryPrice = (wrapper) => {
     const installs = el('dd', 'cgal-installs', installsText(entry.id));
     installs.dataset.id = entry.id;
     fact(t('gallery_fact_installs', 'Installs'), installs);
-    if (entry.category) fact(t('gallery_fact_category', 'Category'), el('dd', null, t('gallery_cat_' + entry.category.replace('-', '_'), entry.category)));
+    // What it is for; an entry the hub has not filed under a topic still shows its old category.
+    const topic = window.CommunityGalleryTopics.label(entry.topic);
+    if (topic) fact(t('gallery_fact_category', 'Category'), el('dd', null, topic));
+    else if (entry.category) fact(t('gallery_fact_category', 'Category'), el('dd', null, t('gallery_cat_' + entry.category.replace('-', '_'), entry.category)));
     return facts;
   }
 

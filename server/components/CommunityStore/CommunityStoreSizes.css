@@ -55,6 +55,11 @@
   .cst-railrow { width: auto; height: 44px; gap: 6px; padding: 0 12px; }
   .cst-railrow > .cgal-ic { display: none; }
   .cst-railrow-count:empty { display: none; }
+  .cst-rail-head { display: none; }   /* the row of words has no room for group names */
+  /* The chips: one line that scrolls sideways, as on the site; four rows would push the cards off the screen. */
+  .cst-topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px -10px; padding: 0 16px; }
+  .cst-topic { flex: none; }
+  .cst-ask + .cst-topics { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
   .cst-close { top: 10px; right: 12px; width: 44px; height: 44px; }
   .cgal-scroll.cst-main { padding: 8px 16px 24px; }
   .cst-host { gap: 24px; }

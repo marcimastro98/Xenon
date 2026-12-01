@@ -586,7 +586,15 @@
   @media (max-width: 700px) {
     .seg { flex: 1 1 100%; flex-wrap: wrap; overflow: visible; }
   }
+  /* What things are for: the one row of chips, under the search and the two menus (type, order), and none until the
+     catalog files entries under topics. The type was a second row of chips: two rows each starting with "All" read as clutter. */
+  .seg.seg-topic { flex: 1 1 100%; order: 3; }
+  .seg.seg-topic[hidden] { display: none; }
+  /* On a phone it stays one line that scrolls sideways, so the cards are not pushed down by a third block of words. */
+  @media (max-width: 700px) { .seg.seg-topic { flex-wrap: nowrap; overflow-x: auto; margin-right: -18px; padding-right: 18px; } }
   .cat-select { position: relative; }
+  /* The type menu stands on the left of the row: its list opens rightwards, never off a phone's edge. */
+  .sel-kind-wrap .xsel-menu { left: 0; right: auto; }
   .cat-select select { appearance: none; min-height: 48px; padding: 0 34px 0 13px; border: 1.5px solid currentColor; border-radius: 6px; background: none; color: inherit; font: 600 16px/1 var(--sans); cursor: pointer; }
 
   .countbar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; margin-top: 8px; }
@@ -1171,7 +1179,8 @@
     <svg class="pg-bit" viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/><path class="bf" d="M2 4h1v2H2zM5 4h1v2H5zM2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/></svg>
     <div class="toolbar" id="toolbar" hidden>
       <input class="cat-search" id="search" type="search" data-i18n-ph="bar.search" placeholder="Search name, author, #tag…" aria-label="Search">
-      <div class="seg" id="chips-kind" role="group" aria-label="Type"></div>
+      <div class="cat-select sel-kind-wrap"><select id="sel-kind" aria-label="Type"></select></div>
+      <div class="seg seg-topic" id="chips-topic" role="group" aria-label="What it is for" hidden></div>
       <div class="cat-select"><select id="sel-sort" aria-label="Sort">
         <option value="feat" data-i18n="sort.feat">Featured</option>
         <option value="new" data-i18n="sort.new">Newest</option>
@@ -1301,6 +1310,8 @@ const I18N = {
     'hero.guide': 'Read the guidelines',
     'bar.search': 'Search name, author, #tag…',
     'bar.all': 'All',
+    'bar.kinds': 'All types',
+    'bar.topic': 'What it is for', 'tp.pc': 'PC & hardware', 'tp.everyday': 'Everyday', 'tp.sports-news': 'Sports & news', 'tp.weather': 'Weather', 'tp.games': 'Games', 'tp.music-video': 'Music & video', 'tp.looks': 'Looks',
     'k.theme': 'Theme', 'k.bg': 'Background', 'k.page': 'Page', 'k.deck': 'Deck', 'k.widget': 'Widget', 'k.bundle': 'Package', 'k.ambient': 'Ambient', 'k.icons': 'Icon pack', 'k.sounds': 'Sound pack', 'k.topbar': 'Top bar',
     'c.deck': 'Deck', 'c.streaming': 'Streaming', 'c.media': 'Media', 'c.smart_home': 'Smart home', 'c.system': 'System', 'c.style': 'Style', 'c.fun': 'Fun', 'c.tools': 'Tools',
     'card.by': 'by', 'card.try': 'Try in your browser', 'card.copy': 'Copy code', 'card.copied': 'Copied. Paste it in Xenon: Create and share → Import.', 'card.copyfail': 'Copy failed. Open the entry on GitHub and copy it there.',
@@ -1343,6 +1354,8 @@ const I18N = {
     'hero.guide': 'Lire les instructions',
     'bar.search': 'Rechercher un nom, un auteur, un #tag…',
     'bar.all': 'Tous',
+    'bar.kinds': 'Tous les types',
+    'bar.topic': 'À quoi ça sert', 'tp.pc': 'PC et matériel', 'tp.everyday': 'Au quotidien', 'tp.sports-news': 'Sport et actus', 'tp.weather': 'Météo', 'tp.games': 'Jeux', 'tp.music-video': 'Musique et vidéo', 'tp.looks': 'Look',
     'k.theme': 'Thème',
     'k.bg': 'Arrière-plan',
     'k.page': 'Page',
@@ -1428,6 +1441,8 @@ const I18N = {
     'hero.guide': 'Leggi le linee guida',
     'bar.search': 'Cerca nome, autore, #tag…',
     'bar.all': 'Tutti',
+    'bar.kinds': 'Tutti i tipi',
+    'bar.topic': 'A cosa serve', 'tp.pc': 'PC e hardware', 'tp.everyday': 'Ogni giorno', 'tp.sports-news': 'Sport e notizie', 'tp.weather': 'Meteo', 'tp.games': 'Giochi', 'tp.music-video': 'Musica e video', 'tp.looks': 'Look',
     'k.theme': 'Tema', 'k.bg': 'Sfondo', 'k.page': 'Pagina', 'k.deck': 'Deck', 'k.widget': 'Widget', 'k.bundle': 'Pacchetto', 'k.ambient': 'Ambient', 'k.icons': 'Pacchetto icone', 'k.sounds': 'Pacchetto suoni', 'k.topbar': 'Barra superiore',
     'c.deck': 'Deck', 'c.streaming': 'Streaming', 'c.media': 'Media', 'c.smart_home': 'Casa smart', 'c.system': 'Sistema', 'c.style': 'Stile', 'c.fun': 'Divertimento', 'c.tools': 'Strumenti',
     'card.by': 'di', 'card.try': 'Provalo nel browser', 'card.copy': 'Copia codice', 'card.copied': 'Copiato. Incollalo in Xenon: Crea e condividi → Importa.', 'card.copyfail': 'Copia non riuscita. Apri la voce su GitHub e copiala da lì.',
@@ -1470,6 +1485,8 @@ const I18N = {
     'hero.guide': 'Lee las pautas',
     'bar.search': 'Buscar nombre, autor, #tag…',
     'bar.all': 'Todos',
+    'bar.kinds': 'Todos los tipos',
+    'bar.topic': 'Para qué sirve', 'tp.pc': 'PC y hardware', 'tp.everyday': 'Día a día', 'tp.sports-news': 'Deportes y noticias', 'tp.weather': 'Tiempo', 'tp.games': 'Juegos', 'tp.music-video': 'Música y vídeo', 'tp.looks': 'Estilo',
     'k.theme': 'Tema', 'k.bg': 'Fondo', 'k.page': 'Página', 'k.deck': 'Deck', 'k.widget': 'Widget', 'k.bundle': 'Paquete', 'k.ambient': 'Ambient', 'k.icons': 'Pack de iconos', 'k.sounds': 'Pack de sonidos', 'k.topbar': 'Barra superior',
     'c.deck': 'Deck', 'c.streaming': 'Streaming', 'c.media': 'Multimedia', 'c.smart_home': 'Hogar inteligente', 'c.system': 'Sistema', 'c.style': 'Estilo', 'c.fun': 'Diversión', 'c.tools': 'Herramientas',
     'card.by': 'de', 'card.try': 'Pruébalo en el navegador', 'card.copy': 'Copiar código', 'card.copied': 'Copiado. Pégalo en Xenon: Crear y compartir → Importar.', 'card.copyfail': 'No se pudo copiar. Abre la entrada en GitHub y cópiala desde allí.',
@@ -1512,6 +1529,8 @@ const I18N = {
     'hero.guide': '가이드라인 보기',
     'bar.search': '이름, 제작자, #태그 검색…',
     'bar.all': '전체',
+    'bar.kinds': '모든 유형',
+    'bar.topic': '용도', 'tp.pc': 'PC와 하드웨어', 'tp.everyday': '일상', 'tp.sports-news': '스포츠와 뉴스', 'tp.weather': '날씨', 'tp.games': '게임', 'tp.music-video': '음악과 영상', 'tp.looks': '꾸미기',
     'k.theme': '테마', 'k.bg': '배경', 'k.page': '페이지', 'k.deck': 'Deck', 'k.widget': '위젯', 'k.bundle': '패키지', 'k.ambient': '앰비언트', 'k.icons': '아이콘 팩', 'k.sounds': '사운드 팩', 'k.topbar': '상단 바',
     'c.deck': 'Deck', 'c.streaming': '스트리밍', 'c.media': '미디어', 'c.smart_home': '스마트홈', 'c.system': '시스템', 'c.style': '스타일', 'c.fun': '재미', 'c.tools': '도구',
     'card.by': '제작:', 'card.try': '브라우저에서 체험', 'card.copy': '코드 복사', 'card.copied': '복사됨. Xenon에 붙여넣기: 만들기와 공유 → 가져오기.', 'card.copyfail': '복사 실패. GitHub에서 항목을 열어 복사하세요.',
@@ -1554,6 +1573,8 @@ const I18N = {
     'hero.guide': 'ガイドラインを読む',
     'bar.search': '名前・作者・#タグを検索…',
     'bar.all': 'すべて',
+    'bar.kinds': 'すべての種類',
+    'bar.topic': '用途', 'tp.pc': 'PCとハードウェア', 'tp.everyday': '毎日', 'tp.sports-news': 'スポーツとニュース', 'tp.weather': '天気', 'tp.games': 'ゲーム', 'tp.music-video': '音楽と動画', 'tp.looks': '見た目',
     'k.theme': 'テーマ', 'k.bg': '背景', 'k.page': 'ページ', 'k.deck': 'Deck', 'k.widget': 'ウィジェット', 'k.bundle': 'パッケージ', 'k.ambient': 'アンビエント', 'k.icons': 'アイコンパック', 'k.sounds': 'サウンドパック', 'k.topbar': 'トップバー',
     'c.deck': 'Deck', 'c.streaming': 'ストリーミング', 'c.media': 'メディア', 'c.smart_home': 'スマートホーム', 'c.system': 'システム', 'c.style': 'スタイル', 'c.fun': '楽しみ', 'c.tools': 'ツール',
     'card.by': '作者:', 'card.try': 'ブラウザで試す', 'card.copy': 'コードをコピー', 'card.copied': 'コピーしました。Xenonに貼り付け: 作成と共有 → インポート。', 'card.copyfail': 'コピーに失敗しました。GitHubで項目を開いてコピーしてください。',
@@ -1596,6 +1617,8 @@ const I18N = {
     'hero.guide': '查看指南',
     'bar.search': '搜索名称、作者、#标签…',
     'bar.all': '全部',
+    'bar.kinds': '全部类型',
+    'bar.topic': '用途', 'tp.pc': '电脑与硬件', 'tp.everyday': '日常', 'tp.sports-news': '体育与新闻', 'tp.weather': '天气', 'tp.games': '游戏', 'tp.music-video': '音乐与视频', 'tp.looks': '外观',
     'k.theme': '主题', 'k.bg': '背景', 'k.page': '页面', 'k.deck': 'Deck', 'k.widget': '组件', 'k.bundle': '套件', 'k.ambient': '氛围', 'k.icons': '图标包', 'k.sounds': '音效包', 'k.topbar': '顶栏',
     'c.deck': 'Deck', 'c.streaming': '直播', 'c.media': '媒体', 'c.smart_home': '智能家居', 'c.system': '系统', 'c.style': '风格', 'c.fun': '趣味', 'c.tools': '工具',
     'card.by': '作者:', 'card.try': '在浏览器中试用', 'card.copy': '复制代码', 'card.copied': '已复制。粘贴到 Xenon：设置 → 组件与分享 → 导入。', 'card.copyfail': '复制失败。请在 GitHub 打开该条目并从那里复制。',
@@ -1687,6 +1710,26 @@ function applyLang(lang) {
 // The app re-validates everything again on import.
 (function () {
   const KINDS = ['theme', 'bg', 'page', 'deck', 'widget', 'bundle', 'ambient', 'icons', 'sounds', 'topbar'];
+  // What an entry is for, as the hub files it; the same ids and order as the app's Store (js/community-gallery/topics.js).
+  const TOPICS = ['pc', 'everyday', 'music-video', 'games', 'sports-news', 'weather', 'looks'];
+  // What a search finds a topic by in any language: the app's own list (topics.js WORDS), kept equal by
+  // server/test/store-topics.test.mjs, so "giochi" finds the games on the English page too.
+  const TOPIC_WORDS = {
+    pc: ['pc & hardware', 'pc e hardware', 'pc y hardware', 'pc et matériel', 'pcとハードウェア', 'pc와 하드웨어', 'пк и железо',
+      '电脑与硬件', 'computer', 'hardware', 'system', 'sistema', 'ordenador', 'ordinateur', 'rechner', 'computador', 'компьютер', 'パソコン', '컴퓨터'],
+    everyday: ['everyday', 'ogni giorno', 'alltag', 'día a día', 'au quotidien', '毎日', '일상', 'dagelijks', 'dia a dia', 'на каждый день',
+      '日常', 'daily', 'quotidiano', 'productivity', 'produttività', 'productividad', 'productivité', 'produktivität', 'produtividade'],
+    'music-video': ['music & video', 'musica e video', 'musik & video', 'música y vídeo', 'musique et vidéo', '音楽と動画', '음악과 영상',
+      'muziek & video', 'música e vídeo', 'музыка и видео', '音乐与视频', 'music', 'musica', 'música', 'musique', 'musik', 'muziek', 'музыка', 'video', 'vídeo', 'vidéo', 'видео', '動画', '视频', '영상'],
+    games: ['games', 'giochi', 'spiele', 'juegos', 'jeux', 'ゲーム', '게임', 'jogos', 'игры', '游戏', 'game', 'gaming', 'gioco', 'videogiochi',
+      'videogame', 'juego', 'jeu', 'spiel', 'jogo', 'игра'],
+    'sports-news': ['sports & news', 'sport e notizie', 'sport & news', 'deportes y noticias', 'sport et actus', 'スポーツとニュース', '스포츠와 뉴스',
+      'sport & nieuws', 'esportes e notícias', 'спорт и новости', '体育与新闻', 'sport', 'notizie', 'deportes', 'noticias', 'actualités', 'nachrichten',
+      'nieuws', 'esportes', 'notícias', 'новости', 'スポーツ', 'ニュース', '体育', '新闻', '스포츠', '뉴스', 'calcio', 'football', 'fútbol'],
+    weather: ['weather', 'meteo', 'wetter', 'tiempo', 'météo', '天気', '날씨', 'weer', 'clima', 'погода', '天气', 'forecast', 'previsioni', 'pronóstico', 'prévisions'],
+    looks: ['looks', 'look', 'estilo', '見た目', '꾸미기', 'uiterlijk', 'visual', 'оформление', '外观', 'theme', 'tema', 'temi', 'thème', 'style', 'stile',
+      'aspetto', 'wallpaper', 'sfondo', 'sfondi', 'fondo', 'fond', 'hintergrund', 'achtergrond', 'fundo', 'фон', '背景', '배경'],
+  };
   const CATS = ['deck', 'streaming', 'media', 'smart-home', 'system', 'style', 'fun', 'tools'];
   const ID_RE = /^[a-z0-9][a-z0-9_-]{0,60}$/;
   const HEX = /^#[0-9a-fA-F]{3,8}$/;
@@ -1748,7 +1791,8 @@ function applyLang(lang) {
   const countEl = document.getElementById('count');
   const clearEl = document.getElementById('clear');
   const searchEl = document.getElementById('search');
-  const segKindEl = document.getElementById('chips-kind');
+  const selKindEl = document.getElementById('sel-kind');
+  const segTopicEl = document.getElementById('chips-topic');
   const selSortEl = document.getElementById('sel-sort');
 
   const PAGE = 9;              // load-more page size for flat (filtered) views
@@ -1756,12 +1800,14 @@ function applyLang(lang) {
   const PHONE_PREVIEW = 2;     // the same on a phone, set by .kblock.shelf in the styles
   let entries = [];
   let activeKind = '';
+  let activeTopic = '';
   let query = '';
   let sortBy = 'feat';
   let shown = PAGE;
 
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const KIND_LABEL = (k) => T('k.' + k) || k;
+  const TOPIC_LABEL = (id) => (id ? T('tp.' + id) : '');
   const CAT_LABEL = (c) => T('c.' + c.replace('-', '_')) || c;
 
   /* A drop the hub has CLOSED (`active:false` in the live status) is not sold
@@ -2101,6 +2147,14 @@ function applyLang(lang) {
     spark: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2l1.9 5.6a2 2 0 0 0 1.3 1.3l5.6 1.9-5.6 1.9a2 2 0 0 0-1.3 1.3L12 19.8l-1.9-5.6a2 2 0 0 0-1.3-1.3L3.2 11l5.6-1.9a2 2 0 0 0 1.3-1.3z"/></svg>',
     link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 13.5a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 1 0-5.7-5.7l-1.3 1.3"/><path d="M13.5 10.5a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 1 0 5.7 5.7l1.3-1.3"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+    // The topics' pictures, the app's own (topics.js GLYPHS).
+    'tp-pc': '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M7 5h1V2h2v3h4V2h2v3h1a2 2 0 0 1 2 2v1h3v2h-3v4h3v2h-3v1a2 2 0 0 1-2 2h-1v3h-2v-3h-4v3H8v-3H7a2 2 0 0 1-2-2v-1H2v-2h3v-4H2V8h3V7a2 2 0 0 1 2-2Zm2 4v6h6V9H9Z"/></svg>',
+    'tp-everyday': '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2ZM5 9v10h14V9H5Zm5.6 8.2L7.4 14l1.4-1.4 1.8 1.8 4.6-4.6 1.4 1.4-6 6Z"/></svg>',
+    'tp-music-video': '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M9 3h11v12.5a3.5 3.5 0 1 1-2-3.16V7h-7v10.5a3.5 3.5 0 1 1-2-3.16V3Z"/></svg>',
+    'tp-games': '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M7 6h10a5 5 0 0 1 5 5v4.5a3.5 3.5 0 0 1-6.2 2.2L14.3 16H9.7l-1.5 1.7A3.5 3.5 0 0 1 2 15.5V11a5 5 0 0 1 5-5Zm1 3v2H6v2h2v2h2v-2h2v-2h-2V9H8Zm8 .3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm2 2.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/></svg>',
+    'tp-sports-news': '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M6 3h12v2h3v3a4 4 0 0 1-3.9 4 6 6 0 0 1-4.1 3.9V18h3v3H8v-3h3v-2.1A6 6 0 0 1 6.9 12 4 4 0 0 1 3 8V5h3V3Zm0 4H5v1a2 2 0 0 0 1.3 1.9A6 6 0 0 1 6 8V7Zm12 0v1a6 6 0 0 1-.3 1.9A2 2 0 0 0 19 8V7h-1Z"/></svg>',
+    'tp-weather': '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M7 19a4 4 0 0 1-.6-7.96A6 6 0 0 1 17.7 11a4 4 0 0 1 .3 8H7Z"/></svg>',
+    'tp-looks': '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M20.7 3.3a1 1 0 0 0-1.4 0l-8.6 8.6 2.4 2.4 8.6-8.6a1 1 0 0 0 0-1.4l-1-1ZM9.3 13.3A3.5 3.5 0 0 0 4.5 16c0 1.6-1 2.6-2 3 1 1.3 2.6 2 4.5 2a4.5 4.5 0 0 0 4.7-5.3l-2.4-2.4Z"/></svg>',
   };
   function cico(name, cls) { const s = document.createElement('span'); s.className = 'cico' + (cls ? ' ' + cls : ''); if (ICONS[name]) s.innerHTML = ICONS[name]; return s; }
   function pill(cls, iconName, text) { const s = el('span', cls); s.appendChild(cico(iconName)); s.appendChild(document.createTextNode(text)); return s; }
@@ -2154,6 +2208,7 @@ function applyLang(lang) {
       description: typeof entry.description === 'string' ? entry.description.trim().slice(0, richText.DESCRIPTION_MAX) : '',
       version: (typeof entry.version === 'string' && VERSION_RE.test(entry.version.trim())) ? entry.version.trim() : '',
       category: CATS.includes(entry.category) ? entry.category : '',
+      topic: TOPICS.includes(entry.topic) ? entry.topic : '',
       // Storefront spotlight set in the hub admin — 'main' leads the page, 'on'
       // sits in the column beside it. Two literals only, like the app's read
       // boundary: anything else means not featured.
@@ -2376,7 +2431,7 @@ function applyLang(lang) {
     else if (entry.locked) meta.appendChild(supporterPill('dt-tier', entry));
     else meta.appendChild(el('span', 'dt-tier', KIND_LABEL(entry.kind)));
     meta.appendChild(bylineEl('dt-by', entry));
-    if (entry.category) meta.appendChild(el('span', null, CAT_LABEL(entry.category)));
+    if (entry.topic || entry.category) meta.appendChild(el('span', null, entry.topic ? TOPIC_LABEL(entry.topic) : CAT_LABEL(entry.category)));
     if (entry.version) meta.appendChild(el('span', null, 'v' + entry.version));
     info.appendChild(meta);
     const dtUntil = untilEl(entry, 'dt-until'); if (dtUntil) info.appendChild(dtUntil);
@@ -2741,7 +2796,8 @@ function applyLang(lang) {
     body.appendChild(nameRow);
 
     const by = bylineEl('cat-by', entry);
-    if (entry.category) by.appendChild(el('span', 'cat-catlabel', CAT_LABEL(entry.category)));
+    // What it is for; an entry the hub has not filed under a topic still shows its old category.
+    if (entry.topic || entry.category) by.appendChild(el('span', 'cat-catlabel', entry.topic ? TOPIC_LABEL(entry.topic) : CAT_LABEL(entry.category)));
     // Async-filled star slot (display-only on the website — voting happens in
     // the app, keyed on its install id). Hidden below the minimum vote count.
     const stars = el('span', 'cat-stars', starsText(entry.id));
@@ -2933,7 +2989,7 @@ function applyLang(lang) {
   // ── Filtering / sorting ──
   function matches(entry) {
     if (query) {
-      const hay = [entry.name, entry.author, entry.description, descOf(entry), entry.publisher && entry.publisher.handle, ...entry.tags].filter(Boolean).join(' ').toLowerCase();
+      const hay = [entry.name, entry.author, entry.description, descOf(entry), entry.publisher && entry.publisher.handle, TOPIC_LABEL(entry.topic), ...(TOPIC_WORDS[entry.topic] || []), KIND_LABEL(entry.kind), ...entry.tags].filter(Boolean).join(' ').toLowerCase();
       if (!hay.includes(query.replace(/^#/, ''))) return false;
     }
     return true;
@@ -3368,22 +3424,23 @@ function applyLang(lang) {
   });
 
   function paint() {
-    clearEl.hidden = !(activeKind || query);
+    clearEl.hidden = !(activeKind || activeTopic || query);
     countbarEl.hidden = false;
 
-    if (activeKind === '__limited') { const list = entries.filter((e) => e.limited && matches(e)); setCount(list.length); flatView(list); deepLink(); return; }
-    if (activeKind === '__supporters') { const list = entries.filter((e) => e.locked && !e.limited && matches(e)); setCount(list.length); flatView(list); deepLink(); return; }
+    const forTopic = (e) => !activeTopic || e.topic === activeTopic;
+    if (activeKind === '__limited') { const list = entries.filter((e) => e.limited && matches(e) && forTopic(e)); setCount(list.length); flatView(list); deepLink(); return; }
+    if (activeKind === '__supporters') { const list = entries.filter((e) => e.locked && !e.limited && matches(e) && forTopic(e)); setCount(list.length); flatView(list); deepLink(); return; }
 
     // Normal pool excludes the two special tiers — they live in their own strips.
-    let pool = entries.filter((e) => matches(e) && !e.limited && !e.locked);
+    let pool = entries.filter((e) => matches(e) && forTopic(e) && !e.limited && !e.locked);
     if (activeKind) pool = pool.filter((e) => e.kind === activeKind);
 
-    const browsingAll = !activeKind && !query;
+    const browsingAll = !activeKind && !activeTopic && !query;
     // Filtered views must keep the tiers findable: search / category / kind
     // include matching limited + locked entries (the strips only render in
     // browse-all, so without this a limited drop is unfindable by name).
     if (!browsingAll) {
-      let tierPool = entries.filter((e) => (e.limited || e.locked) && matches(e));
+      let tierPool = entries.filter((e) => (e.limited || e.locked) && matches(e) && forTopic(e));
       if (activeKind) tierPool = tierPool.filter((e) => e.kind === activeKind);
       pool = pool.concat(tierPool);
     }
@@ -3536,7 +3593,9 @@ function applyLang(lang) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.xsel.open').forEach((w) => w.classList.remove('open')); });
 
   function syncControls() {
-    Array.from(segKindEl.children).forEach((b) => b.classList.toggle('active', b.dataset.k === (activeKind || 'all')));
+    selKindEl.value = activeKind || 'all';
+    if (selKindEl._xselSync) selKindEl._xselSync();
+    Array.from(segTopicEl.children).forEach((b) => b.classList.toggle('active', b.dataset.k === (activeTopic || 'all')));
     selSortEl.value = sortBy;
     if (selSortEl._xselSync) selSortEl._xselSync();
   }
@@ -3546,20 +3605,33 @@ function applyLang(lang) {
     const kinds = KINDS.filter((k) => entries.some((e) => e.kind === k));
     const hasLimited = entries.some((e) => e.limited);
     const hasSup = entries.some((e) => e.locked);
-    const mk = (label, k, cls, iconName) => { const b = el('button', cls || ''); b.type = 'button'; b.dataset.k = k; if (iconName) b.appendChild(cico(iconName)); b.appendChild(document.createTextNode(label)); b.addEventListener('click', () => { activeKind = (k === 'all') ? '' : k; shown = PAGE; syncControls(); paint(); }); return b; };
-    segKindEl.replaceChildren();
-    segKindEl.appendChild(mk(T('bar.all'), 'all'));
-    if (hasLimited) segKindEl.appendChild(mk(T('k.limited'), '__limited', 'lim', 'spark'));
-    if (hasSup) segKindEl.appendChild(mk(T('sec.supporters'), '__supporters', 'sup', 'star'));
-    kinds.forEach((k) => segKindEl.appendChild(mk(KIND_LABEL(k), k)));
+    const opt = (label, k) => { const o = document.createElement('option'); o.value = k; o.textContent = label; return o; };
+    selKindEl.replaceChildren(opt(T('bar.kinds'), 'all'));
+    if (hasLimited) selKindEl.appendChild(opt(T('k.limited'), '__limited'));
+    if (hasSup) selKindEl.appendChild(opt(T('sec.supporters'), '__supporters'));
+    kinds.forEach((k) => selKindEl.appendChild(opt(KIND_LABEL(k), k)));
+    buildTopicRow();
 
     Array.from(selSortEl.options).forEach((o) => { const key = o.getAttribute('data-i18n'); if (key) { const v = T(key); if (v) o.textContent = v; } });
-    initSelect(selSortEl);   // no-op after the first build
+    initSelect(selKindEl); initSelect(selSortEl);   // no-op after the first build
     syncControls();
   }
 
+  // The row of what things are for: only the topics the catalog holds, and no row for fewer than two.
+  function buildTopicRow() {
+    const topics = TOPICS.filter((id) => entries.some((e) => e.topic === id));
+    segTopicEl.replaceChildren();
+    segTopicEl.hidden = topics.length < 2;
+    if (segTopicEl.hidden) { activeTopic = ''; return; }
+    segTopicEl.setAttribute('aria-label', T('bar.topic'));
+    const mk = (label, id) => { const b = el('button'); b.type = 'button'; b.dataset.k = id; if (id !== 'all') b.appendChild(cico('tp-' + id)); b.appendChild(document.createTextNode(label)); b.addEventListener('click', () => { activeTopic = (id === 'all') ? '' : id; shown = PAGE; syncControls(); paint(); }); return b; };
+    segTopicEl.appendChild(mk(T('bar.all'), 'all'));
+    topics.forEach((id) => segTopicEl.appendChild(mk(TOPIC_LABEL(id), id)));
+  }
+
   selSortEl.addEventListener('change', () => { sortBy = selSortEl.value; paint(); });
-  clearEl.addEventListener('click', () => { activeKind = ''; query = ''; searchEl.value = ''; shown = PAGE; buildControls(); paint(); });
+  selKindEl.addEventListener('change', () => { activeKind = selKindEl.value === 'all' ? '' : selKindEl.value; shown = PAGE; paint(); });
+  clearEl.addEventListener('click', () => { activeKind = ''; activeTopic = ''; query = ''; searchEl.value = ''; shown = PAGE; buildControls(); paint(); });
   // Debounced like the in-app Store: paint() rebuilds the whole storefront
   // (sections + generated canvas previews), far too heavy per keystroke.
   let searchTimer = null;

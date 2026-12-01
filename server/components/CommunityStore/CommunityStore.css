@@ -84,6 +84,28 @@ body.low-power-gpu .preset-modal.cst { backdrop-filter: none; }
 .cst-railrow-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cst-railrow-count { margin-left: auto; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cst-railrow-count.is-update { color: var(--cst-danger); }
+/* A group's name over its rows: what things are, the places beyond a dashboard. */
+.cst-rail-head { margin: 14px 10px 4px; font-size: 13px; font-weight: 700; color: var(--cst-muted); }
+
+/* Over a kind's list: what its entries are for, with how many. Wraps (a phone scrolls one line).
+   The list's 34px gap is for shelves; the chips belong to the cards under them. */
+.cst-topics { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 -16px; }
+.cst-topic {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 12px;
+  border: 0; border-radius: 6px;
+  font-size: 14.5px; font-weight: 600;
+  color: var(--cst-muted); background: none;
+  cursor: pointer;
+}
+.cst-topic svg { flex: none; width: 17px; height: 17px; margin-right: -2px; }
+.cst-topic b { font-weight: 600; font-variant-numeric: tabular-nums; opacity: .72; }
+/* Under a search that found nothing, the topics are where to go next. */
+.cst-ask:has(+ .cst-topics) { padding-bottom: 0; }
+.cst-ask + .cst-topics { justify-content: center; }
+.cst-topic:hover { color: var(--cst-text); background: var(--cst-well); }
+.cst-topic.on { color: var(--cst-text); background: var(--cst-on); }
+.cst-topic:focus-visible { outline: 2px solid var(--cst-key); outline-offset: -2px; }
 .cst-rail-make {
   margin-top: auto; padding: 10px;
   font-size: 13.5px; font-weight: 600;
@@ -132,7 +154,7 @@ body.low-power-gpu .preset-modal.cst { backdrop-filter: none; }
 .cst-name { margin: 0; font-size: clamp(34px, 2.8vw, 56px); line-height: 1.02; font-weight: 700; overflow-wrap: anywhere; }
 .cst-hero .cst-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .cst-hero-line {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
   margin: 0; font-size: 16px; line-height: 1.4; opacity: 0.86;
 }
 .cst-hero-offer { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; font-size: 15px; font-weight: 600; }

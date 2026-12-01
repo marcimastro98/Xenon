@@ -16,6 +16,7 @@ import { bitAiScenes } from './bit-ai-scenes.mjs';
 import { bitBarScenes } from './bit-bar-scenes.mjs';
 import { rtssScenes } from './rtss-scenes.mjs';
 import { storeScenes } from './store-scenes.mjs';
+import { storeTopicScenes } from './store-topic-scenes.mjs';
 import { storeBitScenes } from './store-bit-scenes.mjs';
 import { xenonScenes } from './xenon-scenes.mjs';
 import { macWindowScenes } from './mac-window-scenes.mjs';
@@ -108,6 +109,7 @@ export const SCENES = {
   ...bitAiScenes,
   ...bitBarScenes,
   ...storeScenes,
+  ...storeTopicScenes,
   ...storeBitScenes,
   ...trialScenes,
   ...chipScenes,

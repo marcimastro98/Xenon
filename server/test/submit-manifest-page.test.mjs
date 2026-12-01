@@ -66,6 +66,27 @@ test('the form loads it and fills only the fields still empty', () => {
   const fill = html.slice(html.indexOf('function fillFromManifest'), html.indexOf('function syncFromCode()'));
   assert.match(fill, /!versionEl\.value\.trim\(\)/);
   assert.match(fill, /!descEl\.value\.trim\(\)/);
-  assert.match(fill, /!catSel\.value/);
+  assert.match(fill, /!topicSel\.value/);
   assert.match(html, /fillFromManifest\(env\);/);
+});
+
+// Since topics (Dec 2026) the form asks what an entry is for, and still sends the hub the older
+// category closest to it, which Xenon before topics shows on the entry's page.
+test('the form asks what it is for and sends a category the hub knows with it', () => {
+  assert.doesNotMatch(html, /id="category"/);
+  const options = [...html.matchAll(/<option value="([a-z-]+)" data-t="tp_/g)].map((m) => m[1]);
+  assert.deepEqual(options, ['pc', 'everyday', 'music-video', 'games', 'sports-news', 'weather', 'looks']);
+  const map = /var CATEGORY_OF_TOPIC = (\{[^}]*\});/.exec(html);
+  assert.ok(map, 'the map is in the page');
+  const categoryOf = vm.runInNewContext('(' + map[1] + ')');
+  const known = ['deck', 'streaming', 'media', 'smart-home', 'system', 'style', 'fun', 'tools'];
+  assert.deepEqual(Object.keys(categoryOf).sort(), options.slice().sort());
+  for (const topic of options) assert.ok(known.includes(categoryOf[topic]), topic);
+  assert.match(html, /fd\.append\('topic', topic\);\s*fd\.append\('category', CATEGORY_OF_TOPIC\[topic\]\);/);
+  for (const lang of ['fr', 'it', 'es', 'ko', 'ja', 'zh']) {
+    const block = html.slice(html.indexOf(`\n    ${lang}: {`));
+    for (const key of ['f_topic', 'e_topic', 'tp_pc', 'tp_everyday', 'tp_musicvideo', 'tp_games', 'tp_sportsnews', 'tp_weather', 'tp_looks']) {
+      assert.match(block.slice(0, block.indexOf('\n    },')), new RegExp(`\\b${key}: '`), `${lang} ${key}`);
+    }
+  }
 });
