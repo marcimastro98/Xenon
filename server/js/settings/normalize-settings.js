@@ -92,6 +92,7 @@ function normalizeSettings(source) {
     // Automatic updates: on unless the user switched them off (server/updates/auto-update.js).
     autoUpdate: value.autoUpdate !== false,
     autoUpdateWidgets: value.autoUpdateWidgets !== false,
+    updateChannel: ['stable', 'beta'].includes(value.updateChannel) ? value.updateChannel : '',
     hubMessages: value.hubMessages !== false,
     catalogDrops: value.catalogDrops !== false,
     monthlyDrops: value.monthlyDrops !== false,

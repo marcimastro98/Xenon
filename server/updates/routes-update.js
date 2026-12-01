@@ -9,7 +9,8 @@ const { readPwshJson } = require('../powershell/read-json.js');
 const path = require('node:path');
 const { DATA_DIR } = require('../engine/paths.js');
 const { checkLatestRelease } = require('./latest-release.js');
-const { semverNewer } = require('./semver.js');
+const { releaseNewer } = require('./semver.js');
+const { effectiveChannel } = require('./update-channel.js');
 const versionPing = require('./version-ping.js');
 const { hub } = require('../settings/current.js');
 const supporterRedeem = require('../store-supporters/supporter-redeem.js');
@@ -89,7 +90,7 @@ const branches = {
       await readBody(req);
       if (!selfUpdate.supported()) { json({ ok: false, error: 'unsupported' }); return; }
       const u = await checkLatestRelease(true);
-      if (!u.ok || !semverNewer(u.latest, APP_VERSION)) { json({ ok: false, error: 'no_update' }); return; }
+      if (!u.ok || !releaseNewer(u.latest, APP_VERSION)) { json({ ok: false, error: 'no_update' }); return; }
       const r = await selfUpdate.prepare({ tag: u.tag, version: u.latest, allowGrant: true });
       json(r);
     } catch (e) { json({ ok: false, error: String(e && e.message || e) }); }
@@ -145,7 +146,10 @@ const branches = {
         name: u.ok ? u.name : '',
         publishedAt: u.ok ? u.publishedAt : '',
         mediaTypes: u.ok ? (u.mediaTypes || {}) : {},
-        updateAvailable: !!(u.ok && semverNewer(u.latest, APP_VERSION)),
+        // The track this install follows, and whether the offer is a beta.
+        channel: effectiveChannel(hub.settings, APP_VERSION),
+        prerelease: !!(u.ok && u.prerelease),
+        updateAvailable: !!(u.ok && releaseNewer(u.latest, APP_VERSION)),
       });
       // Opt-in anonymous version ping, off by default. Deliberately piggybacks
       // on this check so enabling it adds no new outbound request, and is

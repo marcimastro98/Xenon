@@ -1344,6 +1344,13 @@ jobs:
       TAG: ${{ inputs.tag || github.event.release.tag_name || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
     steps:
+      # The tag's own files, for a beta's notes (its CHANGELOG) and its Discord
+      # post (tools/beta/). Before the download: a checkout cleans the folder.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.tag || github.event.release.tag_name || github.ref }}
+          persist-credentials: false
+
       - name: Download build artifacts
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
@@ -1444,6 +1451,7 @@ jobs:
           '
 
       - name: Stage everything on a draft release
+        if: ${{ !contains(env.TAG, '-') }}
         run: |
           # Create the draft if this tag has no release yet; otherwise reuse it
           # (a re-run replaces the assets in place, published or not).
@@ -1452,3 +1460,35 @@ jobs:
           fi
           gh release upload "$TAG" assets/* --clobber --repo "${{ github.repository }}"
           echo "All assets staged on $TAG - polish the notes and click Publish."
+
+      # A beta (a tag with a "-", v5.3.2-beta.1) goes out at once, as a
+      # prerelease: GitHub's "latest" (every stable install, the site's download
+      # links, the app's built-in updater) never names one, so only the installs
+      # on the beta track get it (server/updates/latest-release.js). Created as a
+      # draft first, so nobody sees it until every asset is attached. A re-run
+      # re-uploads and leaves a published beta published.
+      - name: Publish a beta as a prerelease
+        id: beta
+        if: ${{ contains(env.TAG, '-') }}
+        run: |
+          node tools/beta/notes.mjs "$TAG" assets > beta-notes.md
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --prerelease --title "Xenon ${TAG#v}" --notes-file beta-notes.md --repo "$GITHUB_REPOSITORY"
+          fi
+          gh release upload "$TAG" assets/* --clobber --repo "$GITHUB_REPOSITORY"
+          first=false
+          if [ "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" = "true" ]; then
+            gh release edit "$TAG" --draft=false --prerelease --repo "$GITHUB_REPOSITORY"
+            first=true
+          fi
+          echo "first=$first" >> "$GITHUB_OUTPUT"
+
+      # Only on the first publish, so a re-run never posts twice. A release
+      # published by this workflow's token starts no other workflow (a GitHub
+      # rule), so discord-announce.yml never sees it: the post is made here.
+      - name: Tell the beta testers on Discord
+        if: ${{ contains(env.TAG, '-') && steps.beta.outputs.first == 'true' }}
+        env:
+          DISCORD_BETA_WEBHOOK: ${{ secrets.DISCORD_BETA_WEBHOOK }}
+          DISCORD_BETA_ROLE_ID: ${{ vars.DISCORD_BETA_ROLE_ID }}
+        run: node tools/beta/announce.mjs "$TAG" assets

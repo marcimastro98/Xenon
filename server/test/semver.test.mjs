@@ -30,3 +30,16 @@ test('semverNewer never reports an update on unparseable input', () => {
   assert.equal(semverNewer('3.0.2', ''), false);
   assert.equal(semverNewer(null, null), false);
 });
+
+test('releaseNewer orders betas: a beta tester is offered the next beta and the stable build', () => {
+  const { releaseNewer, isPrerelease } = require('../updates/semver.js');
+  assert.equal(releaseNewer('5.3.2-beta.2', '5.3.2-beta.1'), true);
+  assert.equal(releaseNewer('5.3.2', '5.3.2-beta.2'), true);
+  assert.equal(releaseNewer('5.3.2-beta.1', '5.3.1'), true);
+  assert.equal(releaseNewer('5.3.1', '5.3.2-beta.1'), false);
+  assert.equal(releaseNewer('banana', '5.3.1'), false);
+  // The Store's "needs at least" gate still reads x.y.z: a beta of 5.3.2 has 5.3.2's features.
+  assert.equal(semverNewer('5.3.2', '5.3.2-beta.1'), false);
+  assert.equal(isPrerelease('5.3.2-beta.1'), true);
+  assert.equal(isPrerelease('5.3.2'), false);
+});

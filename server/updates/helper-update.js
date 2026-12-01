@@ -13,7 +13,7 @@
 // spawns the exe), verifying it closes the "helper is the weakest link" gap: a
 // swapped release asset or a MITM'd download no longer gets code run here.
 //
-// Trust chain: releases/latest → SHA256SUMS (+ .sig) → verify the signature
+// Trust chain: releases/latest (a beta build: its own tag) → SHA256SUMS (+ .sig) → verify the signature
 // against the pinned key → the expected xenon-helper.exe hash → the downloaded
 // exe must hash to exactly that before it can replace anything. Anything that
 // does not verify fails closed and the helper simply stays on the PowerShell path.
@@ -24,6 +24,7 @@ const crypto = require('crypto');
 const { execFile } = require('child_process');
 const { Readable } = require('stream');
 const { UPDATE_PUBKEY_PEM, SELF_UPDATE_REPO, parseSumsEntry } = require('./self-update');
+const { isBetaVersion } = require('./release-api-path.js');
 
 const HELPER_ASSET = 'xenon-helper.exe';
 // The macOS helper ships packed (release.yml: tar is the only way its executable
@@ -190,7 +191,8 @@ function createHelperUpdate(opts) {
       // Asked first and offline: a current Mac helper costs no network at all.
       if (minVersion && !installing && !(await _belowMin())) return 'up-to-date';
 
-      const rel = (installing && appVersion)
+      // A beta build heals from its own release: "latest" is the stable one.
+      const rel = ((installing && appVersion) || isBetaVersion(appVersion))
         ? await _json(`https://api.github.com/repos/${repo}/releases/tags/v${appVersion}`)
         : await _json(`https://api.github.com/repos/${repo}/releases/latest`);
       if (!rel) return 'not-ready';

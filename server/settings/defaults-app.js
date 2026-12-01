@@ -55,6 +55,10 @@ const HUB_DEFAULTS_APP = Object.freeze({
   // installs what the user would otherwise be asked to install, at a moment
   // they are not using the PC. One tap in Settings -> General turns it off.
   autoUpdate: true,
+  // Which releases the updates follow: '' = this build's own track (a beta build
+  // gets the next betas, a stable build only stable releases), 'stable' or 'beta'
+  // when the user picked one in Settings -> General (server/updates/update-channel.js).
+  updateChannel: '',
   // Store widgets update themselves (server/store-catalog/widget-auto-update.js). Same posture
   // as autoUpdate: ON, normalized with `!== false`, sends nothing anywhere new (it
   // reads the catalog the Store already reads). It never raises a widget's

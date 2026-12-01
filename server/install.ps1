@@ -1670,10 +1670,9 @@ function Install-NativeAppIfPresent {
       }
     }
   }
-  # 2) The normal case: no local bundle. Download the signed *-setup.exe from the
-  # latest GitHub release - the SAME asset the dashboard's install button uses
-  # (install-native.ps1). Without this, a normal user who picked "Native app"
-  # got no app and the installer fell back to opening the browser.
+  # 2) The normal case: no local bundle. Download the signed *-setup.exe from the latest
+  # GitHub release (a beta engine: its own), the asset the dashboard's install button uses
+  # (install-native.ps1); without it "Native app" got no app and fell back to the browser.
   $maxAttempts = 2
   for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
     if ($attempt -gt 1) {
@@ -1684,7 +1683,8 @@ function Install-NativeAppIfPresent {
       Write-Step 'Downloading the native Xenon app installer...'
       [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
       $headers = @{ 'User-Agent' = 'XenonEdgeHub'; 'Accept' = 'application/vnd.github+json' }
-      $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/marcimastro98/Xenon/releases/latest' -Headers $headers -TimeoutSec 25
+      $relPath = if ((Get-AppVersion) -match '^v?(\d+\.\d+\.\d+-[0-9A-Za-z.-]+)$') { "tags/v$($Matches[1])" } else { 'latest' }
+      $release = Invoke-RestMethod -Uri "https://api.github.com/repos/marcimastro98/Xenon/releases/$relPath" -Headers $headers -TimeoutSec 25
       $asset = $release.assets | Where-Object { $_.name -like '*-setup.exe' } | Select-Object -First 1
       if (-not $asset) {
         Write-Host 'The native app installer is not attached to the latest release yet - you can install it later from the dashboard: Settings -> General.' -ForegroundColor Gray

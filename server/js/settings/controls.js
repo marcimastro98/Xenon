@@ -76,6 +76,7 @@ function syncSettingsControls() {
   if (versionPing) versionPing.checked = hubSettings.versionPing === true;
   const autoUpdateChk = $('settings-auto-update');
   if (autoUpdateChk) autoUpdateChk.checked = hubSettings.autoUpdate !== false;
+  window.BetaUpdates?.sync();
   const autoUpdateWidgetsChk = $('settings-auto-update-widgets');
   if (autoUpdateWidgetsChk) autoUpdateWidgetsChk.checked = hubSettings.autoUpdateWidgets !== false;
   refreshWidgetAutoUpdateLine();

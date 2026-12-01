@@ -39,6 +39,18 @@ fn versions_compare_by_number_not_by_text() {
 }
 
 #[test]
+fn betas_rank_between_the_releases_around_them() {
+    assert!(version_newer("5.3.2-beta.1", "5.3.1"), "a beta setup places its engine over the last stable");
+    assert!(version_newer("5.3.2-beta.2", "5.3.2-beta.1"));
+    assert!(version_newer("5.3.2-beta.10", "5.3.2-beta.9"), "numbers by value");
+    assert!(version_newer("5.3.2", "5.3.2-beta.2"), "the stable build after its betas");
+    assert!(!version_newer("5.3.1", "5.3.2-beta.1"), "never back to the last stable");
+    assert!(!version_newer("5.3.2-beta.1", "5.3.2-beta.1"));
+    assert!(version_newer("5.3.2-rc.1", "5.3.2-beta.3"), "words in ASCII order");
+    assert!(!version_newer("5.3.2+7", "5.3.2"), "build metadata is not newer");
+}
+
+#[test]
 fn user_data_is_recognised_in_any_case() {
     assert!(copy::is_user_data(Path::new("server/data")));
     assert!(copy::is_user_data(Path::new("Server/Data/settings.json")));

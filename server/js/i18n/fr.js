@@ -8485,4 +8485,6 @@ module.exports = {
   mybit_pass_earlier: 'Les objets des mois précédents restent à prendre tant que le pass est actif.',
   mybit_pass_month: 'L\'objet de {month}',
   sparks_shop_refill: 'Vos {n} Étincelles du mois reviennent le {date}.',
+  settings_beta_updates: 'Recevoir les versions bêta',
+  settings_beta_updates_hint: 'Les versions de test arrivent en premier et peuvent avoir des bugs. Désactivé, vous gardez votre version jusqu\'à la prochaine stable',
 };

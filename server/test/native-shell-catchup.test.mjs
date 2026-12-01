@@ -144,6 +144,28 @@ test('shellBehind trusts only a shell that reports its version and can update it
   assert.equal(fns.shellBehind({ current: '4.11.12' }), false, 'a browser has no shell');
 });
 
+test('shellBehind orders betas: the next beta and the stable build after it are both ahead', () => {
+  const ReleaseOrder = require('../shared/src/release-order.js');
+  const win = { __XENON_NATIVE__: true, __XENON_NATIVE_CAPS__: { shellVersion: '5.3.2-beta.1' }, Xenon: { releaseOrder: ReleaseOrder } };
+  const fns = load(['semverNewer', 'isNativeShell', 'shellBehind'], ['stripV'], { window: win });
+  assert.equal(fns.shellBehind({ current: '5.3.2-beta.2' }), true);
+  win.__XENON_NATIVE_CAPS__ = { shellVersion: '5.3.2-beta.2' };
+  assert.equal(fns.shellBehind({ current: '5.3.2' }), true, 'the stable build after the betas');
+  win.__XENON_NATIVE_CAPS__ = { shellVersion: '5.3.2' };
+  assert.equal(fns.shellBehind({ current: '5.3.2-beta.2' }), false, 'never back to a beta');
+});
+
+test('a beta target sends its tag with the shell signal; a stable one sends it as before', () => {
+  const ReleaseOrder = require('../shared/src/release-order.js');
+  const win = { Xenon: { releaseOrder: ReleaseOrder } };
+  const fns = load(['shellInstallSignal'], ['stripV'], { window: win });
+  assert.equal(fns.shellInstallSignal('v5.3.2-beta.2'), 'xenon-update:install?tag=v5.3.2-beta.2');
+  assert.equal(fns.shellInstallSignal('5.3.2'), 'xenon-update:install');
+  assert.equal(fns.shellInstallSignal('junk-1'), 'xenon-update:install', 'not a version: no tag');
+  delete win.Xenon;
+  assert.equal(fns.shellInstallSignal('5.3.2-beta.2'), 'xenon-update:install', 'without the shared order: as before');
+});
+
 test('the tap is written before anything restarts, and only when the app half is due', () => {
   const body = fnSource('nativeUpdateFlowInner');
   const branch = body.indexOf('backendOutdated && st && st.supported');
@@ -156,7 +178,7 @@ test('the tap is written before anything restarts, and only when the app half is
 test('the shell update starts once per page and is remembered', () => {
   const body = fnSource('runShellPhase');
   assert.match(body, /if \(shellPhaseRunning\) return;\n\s*shellPhaseRunning = true;\n\s*rememberShellTried\(target\);/);
-  assert.ok(body.indexOf('rememberShellTried(target)') < body.indexOf("'xenon-update:install'"),
+  assert.ok(body.indexOf('rememberShellTried(target)') < body.indexOf('shellInstallSignal(target)'),
     'remembered before the shell is asked');
   assert.match(fnSource('nativeUpdateFlow'), /if \(nativeFlowActive \|\| shellPhaseRunning\) return;/,
     'a tap on the toast or the pill during it is a no-op, not a second download');

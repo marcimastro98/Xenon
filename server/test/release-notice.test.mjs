@@ -157,6 +157,9 @@ test('notice-seen is CSRF guarded, and a phone may only POST it', () => {
 });
 
 test('the running version always has something to say', () => {
+  // A beta (5.3.2-beta.1) shows no What's New of its own (release-notes.js drops
+  // prereleases): its notes are on GitHub, the stable version gets the entry.
+  if (/-/.test(PACKAGE.version)) return;
   const entry = (WHATSNEW.releases || []).some((r) => r.version === PACKAGE.version);
   assert.ok(WHATSNEW.id === PACKAGE.version || entry,
     `package.json is ${PACKAGE.version}: set the id of server/whatsnew.json to it (major) or add a "releases" entry (patch, minor)`);

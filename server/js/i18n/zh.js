@@ -8640,4 +8640,6 @@ module.exports = {
   mybit_pass_earlier: '通行证有效期间，往月的物品也可随时领取。',
   mybit_pass_month: '{month}的物品',
   sparks_shop_refill: '每月的 {n} 火花将在{date}恢复。',
+  settings_beta_updates: '接收测试版',
+  settings_beta_updates_hint: '测试版会先到，但可能有问题。关闭后，你会停留在当前版本，直到下一个正式版',
 };

@@ -21,6 +21,8 @@ mod backend_nudge_windows;
 #[cfg(windows)]
 mod backend_bootstrap;
 mod shell_update;
+#[cfg(desktop)]
+mod beta_release;
 mod autostart;
 mod backend_probe;
 #[cfg(target_os = "macos")]
