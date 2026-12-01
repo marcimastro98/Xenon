@@ -68,12 +68,13 @@
       "sparks": 300,
       "description": "A chart recorder for your computer. CPU, memory, network and disk are drawn in four inks on green-ruled chart paper, and each pen writes its latest value beside it. Network and disk draw both halves: in and out, read and write. Choose the last 10 minutes or the last 2 hours; the paper is kept across restarts. Tap the paper to read the values at that moment. On a laptop it prints the battery in the margin. Works on the dashboard and on the desktop.",
       "category": "system",
+      "topic": "pc",
       "tags": [
         "monitor",
         "cpu",
         "network",
-        "desktop",
-        "supporter"
+        "supporter",
+        "on-screen"
       ],
       "version": "1.0.0",
       "pkgId": "strip-chart",
@@ -86,7 +87,7 @@
       "shots": 4,
       "addedAt": "2026-11-30",
       "codeFile": true,
-      "topic": "pc"
+      "updatedAt": "2026-12-01"
     },
     {
       "id": "fight-card",
