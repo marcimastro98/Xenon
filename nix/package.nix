@@ -62,6 +62,10 @@ stdenv.mkDerivation {
     gst_all_1.gstreamer
     gst_all_1.gst-plugins-base
     gst_all_1.gst-plugins-good
+    # YouTube in the dashboard: its streams need the parsers in -bad and the
+    # H.264/AAC decoders in -libav, or the video does not play (issue #161).
+    gst_all_1.gst-plugins-bad
+    gst_all_1.gst-libav
   ];
 
   unpackPhase = ''

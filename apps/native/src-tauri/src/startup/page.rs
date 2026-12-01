@@ -11,6 +11,10 @@ pub(crate) fn on_page_load(_webview: &tauri::webview::Webview, _payload: &tauri:
         // A cancelled `xenon-app:` signal also ends in a page-load event
         // (src/page_load.rs): none of the work below is for it.
         let started = matches!(_payload.event(), tauri::webview::PageLoadEvent::Started);
+        // Every page, every window: light or dark follows the system (color_scheme.rs).
+        if started {
+            color_scheme::follow_system(_webview);
+        }
         let is_dashboard = matches!(
             _payload.url().host_str(),
             Some("127.0.0.1") | Some("localhost")

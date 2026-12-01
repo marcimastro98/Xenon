@@ -12,7 +12,7 @@ const { normalizeLockWidgets } = require('./normalize-lock-widgets.js');
 function normalizeHubLook(source) {
   return {
     appearance: ['light', 'dark', 'auto'].includes(source.appearance) ? source.appearance : DEFAULT_HUB_SETTINGS.appearance,
-    autoPalette: source.autoPalette === true || (source.autoPalette == null && source.appearance === 'auto'),
+    autoPalette: themePalette.autoPaletteOn(source),
     styleMode: ['liquid', 'glass', 'retro', 'comic'].includes(source.styleMode) ? source.styleMode : 'glass',
     retroScanlines: source.retroScanlines !== false,
     accent: normalizeHex(source.accent, DEFAULT_HUB_SETTINGS.accent),

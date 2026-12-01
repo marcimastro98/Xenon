@@ -10,7 +10,7 @@ function normalizeSettings(source) {
   const resetLayout = layoutVersion < DASHBOARD_LAYOUT_VERSION;
   return {
     appearance: ['light', 'dark', 'auto'].includes(value.appearance) ? value.appearance : DEFAULT_HUB_SETTINGS.appearance,
-    autoPalette: value.autoPalette === true || (value.autoPalette == null && value.appearance === 'auto'),
+    autoPalette: ThemePalette.autoPaletteOn(value),
     styleMode: value.styleMode == null ? DEFAULT_HUB_SETTINGS.styleMode : normStyleMode(value.styleMode),
     retroScanlines: value.retroScanlines !== false,
     topbarStyle: ['full', 'minimal'].includes(value.topbarStyle) ? value.topbarStyle : DEFAULT_HUB_SETTINGS.topbarStyle,

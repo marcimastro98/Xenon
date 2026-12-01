@@ -3561,6 +3561,7 @@ module.exports = {
   settings_background_covered: 'アクティブな背景に隠されています。この色を表示するには背景を削除してください。',
   settings_accent_covered_retro: 'Pixel Retro スタイルは固定の CRT パレットを使います。この色を反映するには、外観 → テーマで別のスタイルを選んでください。',
   settings_accent_covered_album: '現在アクセントカラーは再生中のアルバムアートに追従しています。この色を使うには「アルバムのテーマ」をオフにしてください。',
+  settings_auto_fixed_note: '自分で選んだ色は「自動」では切り替わりません。もう一度「自動」をタップするとシステムに合わせます。アクセントと状態色はそのまま残ります。',
   settings_panel_surface: 'パネル',
   settings_panel_surface_hint: 'ウィジェット、ウィンドウ、メニュー',
   settings_surface_alt: '二次サーフェス',

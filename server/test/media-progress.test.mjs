@@ -210,9 +210,13 @@ test('every rule is for the Liquid look, and elsewhere the line is not drawn', (
     assert.match(line, /^\s*:root\[data-style="liquid"\]/, line);
   }
   assert.match(CSS, /^\.media-progress \{ display: none; \}$/m);
-  const shown = CSS.indexOf('.media-progress:not([hidden]) { display: flex; }');
+  const shown = CSS.indexOf('.media-panel:not(.lyrics-open) .media-progress { display: flex; }');
+  const kept = CSS.indexOf('.media-panel:not(.lyrics-open) .media-progress[hidden] { visibility: hidden; }');
   const big = CSS.indexOf('@container mediatile (min-height: 400px) and (min-width: 300px) {');
   assert.ok(big > 0 && shown > big, 'drawn only on a tile with room for it');
+  // Nothing playing or a track with no length: the line keeps its room unseen, so the keys
+  // under it stay put when a song starts (GitHub #154).
+  assert.ok(kept > big, 'a hidden line keeps its room');
 });
 
 test('no white handle on any bar of the widget: the fill alone shows the level', () => {

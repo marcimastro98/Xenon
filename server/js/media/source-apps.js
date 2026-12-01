@@ -192,8 +192,12 @@ function updateMediaSource() {
 
   const wrap = $('media-volume');
   if (!wrap) return;
-  if (!session) { wrap.hidden = true; return; }
-  wrap.hidden = false;
+  // Once this computer has reported its apps' sound (a Mac does not), the row keeps its place
+  // while it has nothing to show: arriving with the song, it moved the keys (GitHub #154).
+  if (audioData && Array.isArray(audioData.speakerApps) && audioData.speakerApps.length) updateMediaSource.volKept = true;
+  wrap.classList.toggle('is-idle', !session);
+  wrap.hidden = !session && !updateMediaSource.volKept;
+  if (!session) return;
   wireMediaVolume();
 
   const slider = $('media-vol-slider');

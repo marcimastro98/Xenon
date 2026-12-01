@@ -3503,6 +3503,7 @@ module.exports = {
   settings_background_covered: 'Masqué par un arrière-plan actif. Retirez l\'arrière-plan pour voir cette couleur.',
   settings_accent_covered_retro: 'Le style Pixel Retro utilise sa propre palette CRT fixe : choisissez un autre style dans Apparence → Thèmes pour voir cette couleur.',
   settings_accent_covered_album: 'L\'accent suit actuellement la pochette en cours de lecture. Désactivez « Thème de l\'album » pour utiliser cette couleur.',
+  settings_auto_fixed_note: 'Auto ne peut pas changer les couleurs que vous avez choisies. Touchez à nouveau Auto pour suivre le système : l\'accent et les couleurs d\'état restent.',
   settings_panel_surface: 'Panneaux',
   settings_panel_surface_hint: 'Widgets, fenêtres et menus',
   settings_surface_alt: 'Surface secondaire',

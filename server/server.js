@@ -5110,9 +5110,7 @@ function _remoteGate(req, res, secure) {
   const verdict = remoteAccessLib.gateDecision({
     enabled: remoteAccessEnabled(),
     host: req.headers.host || '',
-    origin: req.headers.origin,
-    fetchSite: req.headers['sec-fetch-site'],
-    fetchMode: req.headers['sec-fetch-mode'],
+    ...remoteAccessLib.gateHeaders(req.headers),   // Origin, Referer, Sec-Fetch-Site/-Mode/-Dest
     method: req.method,
     pathname,
     hasDevice: !!device,
@@ -5135,6 +5133,7 @@ function _remoteGate(req, res, secure) {
     case 'bad_fetch_site':
     case 'remote_denied':
       return _remoteJsonDeny(res, 403, verdict, req);
+    case 'app_launch': return remoteAccessLib.sendAppLaunch(res, _REMOTE_DENY_HTML);   // the installed app, paired/app-launch.js
     case 'unpaired':
       return _remoteJsonDeny(res, 401, 'unpaired', req);
     case 'redirect_pair':

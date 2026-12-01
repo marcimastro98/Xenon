@@ -8,6 +8,8 @@
   max-width: 340px;
 }
 .media-volume[hidden] { display: none !important; }
+/* No app to set while nothing plays: the row keeps its room, so the keys stay put (#154). */
+.media-volume.is-idle { visibility: hidden; }
 .media-vol-mute {
   flex-shrink: 0;
   width: 30px;
@@ -200,6 +202,7 @@
    not paint it solid. The layout it switches on is "Lyrics mode" at the end. */
 .media-lyrics-btn svg { fill: none; }
 .media-actions .media-lyrics-btn { margin-left: 4px; }
+.media-lyrics-btn.is-idle { visibility: hidden; }
 .media-actions .media-lyrics-btn svg { width: 19px; height: 19px; }
 .media-actions .media-lyrics-btn.is-on {
   color: var(--accent);

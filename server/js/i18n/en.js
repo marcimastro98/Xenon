@@ -3567,6 +3567,7 @@ module.exports = {
   settings_background_covered: 'Hidden by an active background. Remove the background to see this colour.',
   settings_accent_covered_retro: 'The Pixel Retro style uses its own fixed CRT palette: pick another style under Appearance → Themes to see this colour.',
   settings_accent_covered_album: 'The accent is currently following the album art. Turn off “Album theme” to use this colour instead.',
+  settings_auto_fixed_note: 'Auto can\'t switch the colors you picked yourself. Tap Auto again to follow the system: your accent and state colors stay.',
   settings_panel_surface: 'Panels',
   settings_panel_surface_hint: 'Widgets, windows & menus',
   settings_surface_alt: 'Secondary surface',

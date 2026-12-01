@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5855,
+  "total": 5852,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -479,7 +479,7 @@
     "server/js/audio/wavelink-widget.js complexity/useOptionalChain": 3,
     "server/js/audio/wavelink-widget.js suspicious/useIterableCallbackReturn": 2,
     "server/js/bit-message-card/bit-message-card.js complexity/useArrowFunction": 1,
-    "server/js/bit-message-card/bit-message-card.js complexity/useOptionalChain": 2,
+    "server/js/bit-message-card/bit-message-card.js complexity/useOptionalChain": 1,
     "server/js/bit-message-card/pieces.js complexity/useOptionalChain": 1,
     "server/js/browser-tile/browser-tile.js complexity/useArrowFunction": 1,
     "server/js/browser-tile/browser-tile.js complexity/useOptionalChain": 24,
@@ -1586,7 +1586,6 @@
     "server/store-catalog/rating-vote-rules.js complexity/useOptionalChain": 1,
     "server/store-catalog/rating-vote-tickets.js complexity/useOptionalChain": 1,
     "server/store-catalog/rating-votes.js complexity/useOptionalChain": 5,
-    "server/store-catalog/routes.js complexity/useOptionalChain": 1,
     "server/store-catalog/sdk-store.js complexity/noArguments": 1,
     "server/store-catalog/sdk-store.js complexity/useOptionalChain": 1,
     "server/store-catalog/sdk-store.js suspicious/noPrototypeBuiltins": 7,
@@ -1708,7 +1707,7 @@
     "server/updates/helper-first-install.js complexity/useOptionalChain": 1,
     "server/updates/helper-first-install.js correctness/noUnusedVariables": 1,
     "server/updates/helper-update.js complexity/useOptionalChain": 4,
-    "server/updates/latest-release.js complexity/useOptionalChain": 6,
+    "server/updates/latest-release.js complexity/useOptionalChain": 5,
     "server/updates/native-installer.js complexity/useOptionalChain": 4,
     "server/updates/release-media.js suspicious/noAssignInExpressions": 1,
     "server/updates/release-notes.js complexity/useOptionalChain": 2,

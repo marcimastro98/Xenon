@@ -112,6 +112,7 @@ test('a saved theme that says nothing of its backdrop keeps the old one, not the
     normalizeHex: same, normStyleMode: same, normalizePaletteVariants: same, sanitizeUiFont: same,
     normalizeBgAurora: same, normalizeBgGrid: same, normalizeBgStatic: same, normalizeBgCustom: same,
     TopbarLook: { themePart: () => null },
+    ThemePalette: Palette,
   };
   vm.createContext(context);
   const normalize = vm.runInContext(`(${body})`, context);

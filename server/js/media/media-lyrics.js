@@ -91,7 +91,10 @@
     const can = enabled() && playing();
     const on = can && open;
     placeButton(root, inst.btn);
-    inst.btn.hidden = !can;
+    // On but nothing playing: the key keeps its place unseen, so the transport beside it
+    // does not move when a song starts (#154).
+    inst.btn.hidden = !enabled();
+    inst.btn.classList.toggle('is-idle', !can);
     inst.btn.classList.toggle('is-on', on);
     inst.btn.setAttribute('aria-pressed', String(on));
     const label = t(on ? 'lyrics_close' : 'lyrics_show');

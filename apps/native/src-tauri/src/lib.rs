@@ -87,6 +87,7 @@ pub fn uninstall() -> i32 {
 #[cfg(windows)]
 mod login_task;
 mod managed;
+mod color_scheme;
 mod memory_level;
 mod monitor;
 mod monitor_names;

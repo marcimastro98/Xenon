@@ -272,8 +272,22 @@
   // roles swap with the OS tone, these do not, so editing one keeps Auto on.
   const AUTO_KEEPS = Object.freeze(['accent', 'successColor', 'warningColor', 'dangerColor', 'infoColor']);
 
+  // Whether Auto's stock palette is on (settings.autoPalette); one rule for both normalizers.
+  // Before 5.3, editing the accent or a state colour turned it off and left one tone's stock
+  // palette in the neutral roles with Auto still chosen, so the dashboard stopped following
+  // the OS for good (GitHub #160). That leftover holds nothing of the user's: it reads as on.
+  function autoPaletteOn(s) {
+    if (s.autoPalette === true) return true;
+    if (s.appearance !== 'auto') return false;
+    if (s.autoPalette == null) return true;
+    if (['mutedText', 'lineColor', 'accentText'].some((k) => normalizeHex(s[k], null))) return false;
+    if (normalizeVariants(s.paletteVariants)) return false;
+    const roles = ['background', 'surface', 'surfaceAlt', 'controlColor', 'text'];
+    return ['light', 'dark'].some((tone) => roles.every((k) => normalizeHex(s[k], null) === STOCK[tone][k]));
+  }
+
   return {
-    STOCK, STATE, AUTO_KEEPS, IMMERSIVE_SURFACE, normalizeHex, rgb, mix, luminance, contrast, bestText,
+    STOCK, STATE, AUTO_KEEPS, autoPaletteOn, IMMERSIVE_SURFACE, normalizeHex, rgb, mix, luminance, contrast, bestText,
     ensureContrast, ensureBackgroundContrast, toneFor, derive, cssTokens,
     VARIANT_KEYS, VARIANT_REQUIRED_KEYS, VARIANT_OPTIONAL_KEYS,
     normalizeVariants, variantFor, applyVariant,
