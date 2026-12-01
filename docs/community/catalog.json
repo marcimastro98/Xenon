@@ -24,7 +24,8 @@
       },
       "shots": 3,
       "addedAt": "2026-12-01",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "games"
     },
     {
       "id": "time-card",
@@ -53,7 +54,8 @@
       },
       "shots": 4,
       "addedAt": "2026-11-30",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "everyday"
     },
     {
       "id": "strip-chart",
@@ -82,7 +84,8 @@
       },
       "shots": 4,
       "addedAt": "2026-11-30",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "pc"
     },
     {
       "id": "fight-card",
@@ -110,7 +113,8 @@
       "shots": 5,
       "addedAt": "2026-11-30",
       "codeFile": true,
-      "updatedAt": "2026-12-01"
+      "updatedAt": "2026-12-01",
+      "topic": "games"
     },
     {
       "id": "track-record",
@@ -140,7 +144,8 @@
       },
       "shots": 5,
       "addedAt": "2026-11-30",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "everyday"
     },
     {
       "id": "tgk-dark-knight",
@@ -164,7 +169,8 @@
       },
       "shots": 2,
       "addedAt": "2026-11-30",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "pump-dot-matrix",
@@ -193,7 +199,8 @@
       },
       "shots": 5,
       "addedAt": "2026-11-29",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "pc"
     },
     {
       "id": "tgk-golden-sunset",
@@ -217,7 +224,8 @@
       },
       "shots": 2,
       "addedAt": "2026-11-28",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "pump-bit",
@@ -247,7 +255,8 @@
       "shots": 5,
       "addedAt": "2026-11-24",
       "updatedAt": "2026-11-29",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "pc"
     },
     {
       "id": "tiny-lights",
@@ -272,7 +281,8 @@
       },
       "shots": 2,
       "addedAt": "2026-11-21",
-      "code": "eyJ4ZW5vblByZXNldCI6MSwiZXhwb3J0ZWRBdCI6IiIsImFwcFZlcnNpb24iOiI1LjIuMCIsImdyaWRDb2xzIjoyNCwia2luZCI6IndpZGdldCIsIm5hbWUiOiJMaWdodHMgQnV0dG9uIiwiZGF0YSI6eyJpZCI6InRpbnktbGlnaHRzIiwibmFtZSI6IkxpZ2h0cyBCdXR0b24iLCJzdXJmYWNlIjoidGlsZSIsInN0cmVhbXMiOltdLCJhY3Rpb25zIjpbImxpZ2h0aW5nIl0sImhvc3RzIjpbXSwiaG9va3MiOltdLCJwYXlsb2FkIjp7ImlkIjoidGlueS1saWdodHMiLCJmaWxlcyI6W3sicGF0aCI6ImluZGV4Lmh0bWwiLCJkYXRhIjoiUENGa2IyTjBlWEJsSUdoMGJXdytDanhvZEcxc0lHeGhibWM5SW1WdUlqNEtQR2hsWVdRK0NqeHRaWFJoSUdOb1lYSnpaWFE5SW5WMFppMDRJajRLUEcxbGRHRWdibUZ0WlQwaWRtbGxkM0J2Y25RaUlHTnZiblJsYm5ROUluZHBaSFJvUFdSbGRtbGpaUzEzYVdSMGFDd2dhVzVwZEdsaGJDMXpZMkZzWlQweElqNEtQSFJwZEd4bFBreHBaMmgwY3lCaWRYUjBiMjQ4TDNScGRHeGxQZ284YkdsdWF5QnlaV3c5SW5OMGVXeGxjMmhsWlhRaUlHaHlaV1k5SW5kcFpHZGxkQzVqYzNNaVBnbzhMMmhsWVdRK0NqeGliMlI1UGdvZ0lEeGlkWFIwYjI0Z2FXUTlJbXRsZVNJZ2RIbHdaVDBpWW5WMGRHOXVJaUJoY21saExXeGhZbVZzUFNKTWFXZG9kSE1nYjI0Z2IzSWdiMlptSWo0S0lDQWdJRHh6ZG1jZ2RtbGxkMEp2ZUQwaU1DQXdJREkwSURJMElpQmhjbWxoTFdocFpHUmxiajBpZEhKMVpTSStQSEJoZEdnZ1pEMGlUVEV5SUROMk9TSXZQanh3WVhSb0lHUTlJazAyTGpZZ04wRTRJRGdnTUNBeElEQWdNVGN1TkNBM0lpOCtQQzl6ZG1jK0NpQWdQQzlpZFhSMGIyNCtDaUFnUEhOamNtbHdkQ0J6Y21NOUluZHBaR2RsZEM1cWN5SStQQzl6WTNKcGNIUStDand2WW05a2VUNEtQQzlvZEcxc1Bnbz0ifSx7InBhdGgiOiJtYW5pZmVzdC5qc29uIiwiZGF0YSI6ImV3b2dJQ0poY0draU9pQXhMQW9nSUNKcFpDSTZJQ0owYVc1NUxXeHBaMmgwY3lJc0NpQWdJbTVoYldVaU9pQWlUR2xuYUhSeklFSjFkSFJ2YmlJc0NpQWdJblpsY25OcGIyNGlPaUFpTVM0d0xqRWlMQW9nSUNKaGRYUm9iM0lpT2lBaWVHVnViMjRpTEFvZ0lDSmtaWE5qY21sd2RHbHZiaUk2SUNKUGJtVWdjbTkxYm1RZ1luVjBkRzl1SUhSb1lYUWdkSFZ5Ym5NZ1lXeHNJSGx2ZFhJZ1VFTWdiR2xuYUhSeklHOXVJR0Z1WkNCdlptWXVJaXdLSUNBaVkyRjBaV2R2Y25raU9pQWljM2x6ZEdWdElpd0tJQ0FpYVdOdmJpSTZJRnNpVFRFeUlETjJPU0lzSUNKTk5pNDJJRGRCT0NBNElEQWdNU0F3SURFM0xqUWdOeUpkTEFvZ0lDSmxiblJ5ZVNJNklDSnBibVJsZUM1b2RHMXNJaXdLSUNBaWMzUnlaV0Z0Y3lJNklGdGRMQW9nSUNKaFkzUnBiMjV6SWpvZ1d5SnNhV2RvZEdsdVp5SmRDbjBLIn0seyJwYXRoIjoid2lkZ2V0LmNzcyIsImRhdGEiOiJMeW9nYldGMFkyZ2dkR2hsSUdSaGMyaGliMkZ5WkNkeklITmphR1Z0WlN3Z2IzSWdkR2hsSUdaeVlXMWxJSEJoYVc1MGN5QmhiaUJ2Y0dGeGRXVWdkMmhwZEdVZ1kyRnVkbUZ6SUdKbGFHbHVaQ0IwYUdVZ1luVjBkRzl1SUc5dUlHUmhjbXNnZEdobGJXVnpJQ292Q2pweWIyOTBJSHNnWTI5c2IzSXRjMk5vWlcxbE9pQnNhV2RvZENCa1lYSnJPeUI5Q21oMGJXd3NJR0p2WkhrZ2V5Qm9aV2xuYUhRNklERXdNQ1U3SUcxaGNtZHBiam9nTURzZ1ltRmphMmR5YjNWdVpEb2dkSEpoYm5Od1lYSmxiblE3SUgwS1ltOWtlU0I3SUdScGMzQnNZWGs2SUdkeWFXUTdJSEJzWVdObExXbDBaVzF6T2lCalpXNTBaWEk3SUc5MlpYSm1iRzkzT2lCb2FXUmtaVzQ3SUgwS0kydGxlU0I3Q2lBZ0x5b2djR0ZrWkdsdVp5QnBibk5wWkdVZ2RHaGxJSE5wZW1Vc0lHRnpJR0VnYzJoaGNtVWdiMllnZEdobElHSjFkSFJ2Yml3Z2MyOGdhWFFnYm1WMlpYSWdaM0p2ZDNNZ2NHRnpkQ0IwYUdVZ2RHbHNaU0FxTHdvZ0lHSnZlQzF6YVhwcGJtYzZJR0p2Y21SbGNpMWliM2c3Q2lBZ2QybGtkR2c2SUcxcGJpZ3hNREIyZHl3Z01UQXdkbWdwT3dvZ0lHaGxhV2RvZERvZ2JXbHVLREV3TUhaM0xDQXhNREIyYUNrN0NpQWdjR0ZrWkdsdVp6b2dZMkZzWXlodGFXNG9NVEF3ZG5jc0lERXdNSFpvS1NBcUlEQXVNaklwT3dvZ0lHSnZjbVJsY2pvZ01Ec0tJQ0JpYjNKa1pYSXRjbUZrYVhWek9pQTFNQ1U3Q2lBZ1kyOXNiM0k2SUNObVptWTdDaUFnWW1GamEyZHliM1Z1WkRvZ2RtRnlLQzB0WVdOalpXNTBMQ0FqTVdWa056WXdLVHNLSUNCamRYSnpiM0k2SUhCdmFXNTBaWEk3Q2lBZ2RISmhibk5wZEdsdmJqb2dkSEpoYm5ObWIzSnRJREV5TUcxeklHVmhjMlV0YjNWME93cDlDaU5yWlhrNllXTjBhWFpsSUhzZ2RISmhibk5tYjNKdE9pQnpZMkZzWlNnd0xqa3lLVHNnZlFvamEyVjVXMlJoZEdFdGMzUmhkR1U5SW1KMWMza2lYU0I3SUc5d1lXTnBkSGs2SURBdU5qc2dmUW9qYTJWNVcyUmhkR0V0YzNSaGRHVTlJbVpoYVd4bFpDSmRJSHNnWW1GamEyZHliM1Z1WkRvZ0kyUTJORFUwTlRzZ2ZRcHpkbWNnZXlCa2FYTndiR0Y1T2lCaWJHOWphenNnZDJsa2RHZzZJREV3TUNVN0lHaGxhV2RvZERvZ01UQXdKVHNnWm1sc2JEb2dibTl1WlRzZ2MzUnliMnRsT2lCamRYSnlaVzUwUTI5c2IzSTdJSE4wY205clpTMTNhV1IwYURvZ01pNDBPeUJ6ZEhKdmEyVXRiR2x1WldOaGNEb2djbTkxYm1RN0lIMEsifSx7InBhdGgiOiJ3aWRnZXQuanMiLCJkYXRhIjoiSjNWelpTQnpkSEpwWTNRbk93b3ZMeUJQYm1VZ1luVjBkRzl1T2lCMGIyZG5iR1Z6SUhSb1pTQjNhRzlzWlNCc2FXZG9kR2x1WnlCeWFXY3VJRlJvWlNCMGIyOXNkR2x3SUhOaGVYTWdkMmg1SUdFZ2NISmxjM01nWm1GcGJHVmtMZ29vWm5WdVkzUnBiMjRnS0NrZ2V3b2dJR052Ym5OMElHdGxlU0E5SUdSdlkzVnRaVzUwTG1kbGRFVnNaVzFsYm5SQ2VVbGtLQ2RyWlhrbktUc0tJQ0JqYjI1emRDQnpaVzVrSUQwZ0tHMXpaeWtnUFQ0Z2QybHVaRzkzTG5CaGNtVnVkQzV3YjNOMFRXVnpjMkZuWlNoN0lIaGxibTl1VTJSck9pQXhMQ0F1TGk1dGMyY2dmU3dnSnlvbktUc0tJQ0JzWlhRZ2NtVnhTV1FnUFNBd093b2dJR3hsZENCMGFXMWxjaUE5SURBN0Nnb2dJR1oxYm1OMGFXOXVJSE5vYjNjb2MzUmhkR1VzSUhkb2VTa2dld29nSUNBZ2EyVjVMbVJoZEdGelpYUXVjM1JoZEdVZ1BTQnpkR0YwWlRzS0lDQWdJR3RsZVM1MGFYUnNaU0E5SUhkb2VTQjhmQ0FuSnpzS0lDQWdJR05zWldGeVZHbHRaVzkxZENoMGFXMWxjaWs3Q2lBZ0lDQnBaaUFvYzNSaGRHVWdQVDA5SUNkbVlXbHNaV1FuS1NCMGFXMWxjaUE5SUhObGRGUnBiV1Z2ZFhRb0tDa2dQVDRnYzJodmR5Z25jbVZoWkhrbktTd2dOREF3TUNrN0NpQWdmUW9LSUNCM2FXNWtiM2N1WVdSa1JYWmxiblJNYVhOMFpXNWxjaWduYldWemMyRm5aU2NzSUNobEtTQTlQaUI3Q2lBZ0lDQmpiMjV6ZENCdElEMGdaUzVrWVhSaE93b2dJQ0FnYVdZZ0tDRnRJSHg4SUcwdWVHVnViMjVUWkdzZ0lUMDlJREVwSUhKbGRIVnlianNLSUNBZ0lHbG1JQ2h0TG5SNWNHVWdQVDA5SUNkcGJtbDBKeUI4ZkNCdExuUjVjR1VnUFQwOUlDZDBhR1Z0WlNjcElIc0tJQ0FnSUNBZ1pHOWpkVzFsYm5RdVpHOWpkVzFsYm5SRmJHVnRaVzUwTG5OMGVXeGxMbk5sZEZCeWIzQmxjblI1S0NjdExXRmpZMlZ1ZENjc0lDaHRMblJvWlcxbElDWW1JRzB1ZEdobGJXVXVZV05qWlc1MEtTQjhmQ0FuSXpGbFpEYzJNQ2NwT3dvZ0lDQWdmU0JsYkhObElHbG1JQ2h0TG5SNWNHVWdQVDA5SUNkaFkzUnBiMjVmY21WemRXeDBKeWtnZXdvZ0lDQWdJQ0JwWmlBb2JTNXZheWtnYzJodmR5Z25jbVZoWkhrbktUc0tJQ0FnSUNBZ1pXeHpaU0J6YUc5M0tDZG1ZV2xzWldRbkxDQlRkSEpwYm1jb2JTNWxjbkp2Y2lCOGZDQW5abUZwYkdWa0p5a3BPd29nSUNBZ2ZRb2dJSDBwT3dvS0lDQnJaWGt1WVdSa1JYWmxiblJNYVhOMFpXNWxjaWduWTJ4cFkyc25MQ0FvS1NBOVBpQjdDaUFnSUNCemFHOTNLQ2RpZFhONUp5azdDaUFnSUNCelpXNWtLSHNnZEhsd1pUb2dKMkZqZEdsdmJpY3NJR2xrT2lBckszSmxjVWxrTENCaFkzUnBiMjQ2SUhzZ2RIbHdaVG9nSjJ4cFoyaDBVRzkzWlhJbkxDQnpkR0YwWlRvZ0ozUnZaMmRzWlNjZ2ZTQjlLVHNLSUNCOUtUc0tDaUFnYzJWdVpDaDdJSFI1Y0dVNklDZG9aV3hzYnljZ2ZTazdDbjBwS0NrN0NnPT0ifV19fX0"
+      "code": "eyJ4ZW5vblByZXNldCI6MSwiZXhwb3J0ZWRBdCI6IiIsImFwcFZlcnNpb24iOiI1LjIuMCIsImdyaWRDb2xzIjoyNCwia2luZCI6IndpZGdldCIsIm5hbWUiOiJMaWdodHMgQnV0dG9uIiwiZGF0YSI6eyJpZCI6InRpbnktbGlnaHRzIiwibmFtZSI6IkxpZ2h0cyBCdXR0b24iLCJzdXJmYWNlIjoidGlsZSIsInN0cmVhbXMiOltdLCJhY3Rpb25zIjpbImxpZ2h0aW5nIl0sImhvc3RzIjpbXSwiaG9va3MiOltdLCJwYXlsb2FkIjp7ImlkIjoidGlueS1saWdodHMiLCJmaWxlcyI6W3sicGF0aCI6ImluZGV4Lmh0bWwiLCJkYXRhIjoiUENGa2IyTjBlWEJsSUdoMGJXdytDanhvZEcxc0lHeGhibWM5SW1WdUlqNEtQR2hsWVdRK0NqeHRaWFJoSUdOb1lYSnpaWFE5SW5WMFppMDRJajRLUEcxbGRHRWdibUZ0WlQwaWRtbGxkM0J2Y25RaUlHTnZiblJsYm5ROUluZHBaSFJvUFdSbGRtbGpaUzEzYVdSMGFDd2dhVzVwZEdsaGJDMXpZMkZzWlQweElqNEtQSFJwZEd4bFBreHBaMmgwY3lCaWRYUjBiMjQ4TDNScGRHeGxQZ284YkdsdWF5QnlaV3c5SW5OMGVXeGxjMmhsWlhRaUlHaHlaV1k5SW5kcFpHZGxkQzVqYzNNaVBnbzhMMmhsWVdRK0NqeGliMlI1UGdvZ0lEeGlkWFIwYjI0Z2FXUTlJbXRsZVNJZ2RIbHdaVDBpWW5WMGRHOXVJaUJoY21saExXeGhZbVZzUFNKTWFXZG9kSE1nYjI0Z2IzSWdiMlptSWo0S0lDQWdJRHh6ZG1jZ2RtbGxkMEp2ZUQwaU1DQXdJREkwSURJMElpQmhjbWxoTFdocFpHUmxiajBpZEhKMVpTSStQSEJoZEdnZ1pEMGlUVEV5SUROMk9TSXZQanh3WVhSb0lHUTlJazAyTGpZZ04wRTRJRGdnTUNBeElEQWdNVGN1TkNBM0lpOCtQQzl6ZG1jK0NpQWdQQzlpZFhSMGIyNCtDaUFnUEhOamNtbHdkQ0J6Y21NOUluZHBaR2RsZEM1cWN5SStQQzl6WTNKcGNIUStDand2WW05a2VUNEtQQzlvZEcxc1Bnbz0ifSx7InBhdGgiOiJtYW5pZmVzdC5qc29uIiwiZGF0YSI6ImV3b2dJQ0poY0draU9pQXhMQW9nSUNKcFpDSTZJQ0owYVc1NUxXeHBaMmgwY3lJc0NpQWdJbTVoYldVaU9pQWlUR2xuYUhSeklFSjFkSFJ2YmlJc0NpQWdJblpsY25OcGIyNGlPaUFpTVM0d0xqRWlMQW9nSUNKaGRYUm9iM0lpT2lBaWVHVnViMjRpTEFvZ0lDSmtaWE5qY21sd2RHbHZiaUk2SUNKUGJtVWdjbTkxYm1RZ1luVjBkRzl1SUhSb1lYUWdkSFZ5Ym5NZ1lXeHNJSGx2ZFhJZ1VFTWdiR2xuYUhSeklHOXVJR0Z1WkNCdlptWXVJaXdLSUNBaVkyRjBaV2R2Y25raU9pQWljM2x6ZEdWdElpd0tJQ0FpYVdOdmJpSTZJRnNpVFRFeUlETjJPU0lzSUNKTk5pNDJJRGRCT0NBNElEQWdNU0F3SURFM0xqUWdOeUpkTEFvZ0lDSmxiblJ5ZVNJNklDSnBibVJsZUM1b2RHMXNJaXdLSUNBaWMzUnlaV0Z0Y3lJNklGdGRMQW9nSUNKaFkzUnBiMjV6SWpvZ1d5SnNhV2RvZEdsdVp5SmRDbjBLIn0seyJwYXRoIjoid2lkZ2V0LmNzcyIsImRhdGEiOiJMeW9nYldGMFkyZ2dkR2hsSUdSaGMyaGliMkZ5WkNkeklITmphR1Z0WlN3Z2IzSWdkR2hsSUdaeVlXMWxJSEJoYVc1MGN5QmhiaUJ2Y0dGeGRXVWdkMmhwZEdVZ1kyRnVkbUZ6SUdKbGFHbHVaQ0IwYUdVZ1luVjBkRzl1SUc5dUlHUmhjbXNnZEdobGJXVnpJQ292Q2pweWIyOTBJSHNnWTI5c2IzSXRjMk5vWlcxbE9pQnNhV2RvZENCa1lYSnJPeUI5Q21oMGJXd3NJR0p2WkhrZ2V5Qm9aV2xuYUhRNklERXdNQ1U3SUcxaGNtZHBiam9nTURzZ1ltRmphMmR5YjNWdVpEb2dkSEpoYm5Od1lYSmxiblE3SUgwS1ltOWtlU0I3SUdScGMzQnNZWGs2SUdkeWFXUTdJSEJzWVdObExXbDBaVzF6T2lCalpXNTBaWEk3SUc5MlpYSm1iRzkzT2lCb2FXUmtaVzQ3SUgwS0kydGxlU0I3Q2lBZ0x5b2djR0ZrWkdsdVp5QnBibk5wWkdVZ2RHaGxJSE5wZW1Vc0lHRnpJR0VnYzJoaGNtVWdiMllnZEdobElHSjFkSFJ2Yml3Z2MyOGdhWFFnYm1WMlpYSWdaM0p2ZDNNZ2NHRnpkQ0IwYUdVZ2RHbHNaU0FxTHdvZ0lHSnZlQzF6YVhwcGJtYzZJR0p2Y21SbGNpMWliM2c3Q2lBZ2QybGtkR2c2SUcxcGJpZ3hNREIyZHl3Z01UQXdkbWdwT3dvZ0lHaGxhV2RvZERvZ2JXbHVLREV3TUhaM0xDQXhNREIyYUNrN0NpQWdjR0ZrWkdsdVp6b2dZMkZzWXlodGFXNG9NVEF3ZG5jc0lERXdNSFpvS1NBcUlEQXVNaklwT3dvZ0lHSnZjbVJsY2pvZ01Ec0tJQ0JpYjNKa1pYSXRjbUZrYVhWek9pQTFNQ1U3Q2lBZ1kyOXNiM0k2SUNObVptWTdDaUFnWW1GamEyZHliM1Z1WkRvZ2RtRnlLQzB0WVdOalpXNTBMQ0FqTVdWa056WXdLVHNLSUNCamRYSnpiM0k2SUhCdmFXNTBaWEk3Q2lBZ2RISmhibk5wZEdsdmJqb2dkSEpoYm5ObWIzSnRJREV5TUcxeklHVmhjMlV0YjNWME93cDlDaU5yWlhrNllXTjBhWFpsSUhzZ2RISmhibk5tYjNKdE9pQnpZMkZzWlNnd0xqa3lLVHNnZlFvamEyVjVXMlJoZEdFdGMzUmhkR1U5SW1KMWMza2lYU0I3SUc5d1lXTnBkSGs2SURBdU5qc2dmUW9qYTJWNVcyUmhkR0V0YzNSaGRHVTlJbVpoYVd4bFpDSmRJSHNnWW1GamEyZHliM1Z1WkRvZ0kyUTJORFUwTlRzZ2ZRcHpkbWNnZXlCa2FYTndiR0Y1T2lCaWJHOWphenNnZDJsa2RHZzZJREV3TUNVN0lHaGxhV2RvZERvZ01UQXdKVHNnWm1sc2JEb2dibTl1WlRzZ2MzUnliMnRsT2lCamRYSnlaVzUwUTI5c2IzSTdJSE4wY205clpTMTNhV1IwYURvZ01pNDBPeUJ6ZEhKdmEyVXRiR2x1WldOaGNEb2djbTkxYm1RN0lIMEsifSx7InBhdGgiOiJ3aWRnZXQuanMiLCJkYXRhIjoiSjNWelpTQnpkSEpwWTNRbk93b3ZMeUJQYm1VZ1luVjBkRzl1T2lCMGIyZG5iR1Z6SUhSb1pTQjNhRzlzWlNCc2FXZG9kR2x1WnlCeWFXY3VJRlJvWlNCMGIyOXNkR2x3SUhOaGVYTWdkMmg1SUdFZ2NISmxjM01nWm1GcGJHVmtMZ29vWm5WdVkzUnBiMjRnS0NrZ2V3b2dJR052Ym5OMElHdGxlU0E5SUdSdlkzVnRaVzUwTG1kbGRFVnNaVzFsYm5SQ2VVbGtLQ2RyWlhrbktUc0tJQ0JqYjI1emRDQnpaVzVrSUQwZ0tHMXpaeWtnUFQ0Z2QybHVaRzkzTG5CaGNtVnVkQzV3YjNOMFRXVnpjMkZuWlNoN0lIaGxibTl1VTJSck9pQXhMQ0F1TGk1dGMyY2dmU3dnSnlvbktUc0tJQ0JzWlhRZ2NtVnhTV1FnUFNBd093b2dJR3hsZENCMGFXMWxjaUE5SURBN0Nnb2dJR1oxYm1OMGFXOXVJSE5vYjNjb2MzUmhkR1VzSUhkb2VTa2dld29nSUNBZ2EyVjVMbVJoZEdGelpYUXVjM1JoZEdVZ1BTQnpkR0YwWlRzS0lDQWdJR3RsZVM1MGFYUnNaU0E5SUhkb2VTQjhmQ0FuSnpzS0lDQWdJR05zWldGeVZHbHRaVzkxZENoMGFXMWxjaWs3Q2lBZ0lDQnBaaUFvYzNSaGRHVWdQVDA5SUNkbVlXbHNaV1FuS1NCMGFXMWxjaUE5SUhObGRGUnBiV1Z2ZFhRb0tDa2dQVDRnYzJodmR5Z25jbVZoWkhrbktTd2dOREF3TUNrN0NpQWdmUW9LSUNCM2FXNWtiM2N1WVdSa1JYWmxiblJNYVhOMFpXNWxjaWduYldWemMyRm5aU2NzSUNobEtTQTlQaUI3Q2lBZ0lDQmpiMjV6ZENCdElEMGdaUzVrWVhSaE93b2dJQ0FnYVdZZ0tDRnRJSHg4SUcwdWVHVnViMjVUWkdzZ0lUMDlJREVwSUhKbGRIVnlianNLSUNBZ0lHbG1JQ2h0TG5SNWNHVWdQVDA5SUNkcGJtbDBKeUI4ZkNCdExuUjVjR1VnUFQwOUlDZDBhR1Z0WlNjcElIc0tJQ0FnSUNBZ1pHOWpkVzFsYm5RdVpHOWpkVzFsYm5SRmJHVnRaVzUwTG5OMGVXeGxMbk5sZEZCeWIzQmxjblI1S0NjdExXRmpZMlZ1ZENjc0lDaHRMblJvWlcxbElDWW1JRzB1ZEdobGJXVXVZV05qWlc1MEtTQjhmQ0FuSXpGbFpEYzJNQ2NwT3dvZ0lDQWdmU0JsYkhObElHbG1JQ2h0TG5SNWNHVWdQVDA5SUNkaFkzUnBiMjVmY21WemRXeDBKeWtnZXdvZ0lDQWdJQ0JwWmlBb2JTNXZheWtnYzJodmR5Z25jbVZoWkhrbktUc0tJQ0FnSUNBZ1pXeHpaU0J6YUc5M0tDZG1ZV2xzWldRbkxDQlRkSEpwYm1jb2JTNWxjbkp2Y2lCOGZDQW5abUZwYkdWa0p5a3BPd29nSUNBZ2ZRb2dJSDBwT3dvS0lDQnJaWGt1WVdSa1JYWmxiblJNYVhOMFpXNWxjaWduWTJ4cFkyc25MQ0FvS1NBOVBpQjdDaUFnSUNCemFHOTNLQ2RpZFhONUp5azdDaUFnSUNCelpXNWtLSHNnZEhsd1pUb2dKMkZqZEdsdmJpY3NJR2xrT2lBckszSmxjVWxrTENCaFkzUnBiMjQ2SUhzZ2RIbHdaVG9nSjJ4cFoyaDBVRzkzWlhJbkxDQnpkR0YwWlRvZ0ozUnZaMmRzWlNjZ2ZTQjlLVHNLSUNCOUtUc0tDaUFnYzJWdVpDaDdJSFI1Y0dVNklDZG9aV3hzYnljZ2ZTazdDbjBwS0NrN0NnPT0ifV19fX0",
+      "topic": "pc"
     },
     {
       "id": "tear-off",
@@ -298,7 +308,8 @@
       },
       "shots": 2,
       "addedAt": "2026-11-21",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "everyday"
     },
     {
       "id": "tgk-battery-level",
@@ -324,7 +335,8 @@
       },
       "shots": 3,
       "addedAt": "2026-11-21",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "pc"
     },
     {
       "id": "radar-europe",
@@ -346,7 +358,8 @@
       },
       "shots": 2,
       "addedAt": "2026-11-11",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "weather"
     },
     {
       "id": "frieren-ispired-bundle",
@@ -370,7 +383,8 @@
       },
       "shots": 2,
       "addedAt": "2026-11-10",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "alibi",
@@ -403,7 +417,8 @@
       "activeUntil": "2026-12-10T23:59:59+01:00",
       "addedAt": "2026-11-10",
       "codeFile": true,
-      "updatedAt": "2026-11-11"
+      "updatedAt": "2026-11-11",
+      "topic": "games"
     },
     {
       "id": "sports",
@@ -430,7 +445,8 @@
       "shots": 3,
       "addedAt": "2026-11-08",
       "codeFile": true,
-      "updatedAt": "2026-12-01"
+      "updatedAt": "2026-12-01",
+      "topic": "sports-news"
     },
     {
       "id": "meter-reading",
@@ -459,7 +475,8 @@
       "shots": 5,
       "addedAt": "2026-11-08",
       "updatedAt": "2026-11-10",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "pc"
     },
     {
       "id": "car-stereo-scene",
@@ -490,7 +507,8 @@
       "shots": 2,
       "activeFrom": "2026-11-19T00:00:00+01:00",
       "addedAt": "2026-11-08",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "music-video"
     },
     {
       "id": "car-stereo",
@@ -522,7 +540,8 @@
       "activeFrom": "2026-11-19T00:00:00+01:00",
       "addedAt": "2026-11-08",
       "codeFile": true,
-      "updatedAt": "2026-11-19"
+      "updatedAt": "2026-11-19",
+      "topic": "music-video"
     },
     {
       "id": "haunted-house",
@@ -552,7 +571,8 @@
       "active": false,
       "addedAt": "2026-10-22",
       "codeFile": true,
-      "updatedAt": "2026-11-10"
+      "updatedAt": "2026-11-10",
+      "topic": "looks"
     },
     {
       "id": "haunted-house-all",
@@ -584,7 +604,8 @@
       "active": false,
       "addedAt": "2026-10-22",
       "codeFile": true,
-      "updatedAt": "2026-11-10"
+      "updatedAt": "2026-11-10",
+      "topic": "looks"
     },
     {
       "id": "casa",
@@ -614,7 +635,8 @@
       "shots": 6,
       "addedAt": "2026-10-16",
       "codeFile": true,
-      "updatedAt": "2026-11-10"
+      "updatedAt": "2026-11-10",
+      "topic": "everyday"
     },
     {
       "id": "pagina-100",
@@ -641,7 +663,8 @@
       "shots": 4,
       "addedAt": "2026-10-02",
       "codeFile": true,
-      "updatedAt": "2026-10-02"
+      "updatedAt": "2026-10-02",
+      "topic": "sports-news"
     },
     {
       "id": "nitrato",
@@ -672,7 +695,8 @@
       "activeUntil": "2026-11-02T23:59:59+01:00",
       "addedAt": "2026-10-02",
       "updatedAt": "2026-10-02",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "workload-river",
@@ -701,7 +725,8 @@
       "shots": 4,
       "addedAt": "2026-09-29",
       "updatedAt": "2026-10-02",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "pc"
     },
     {
       "id": "tgk-workstation-monitor",
@@ -730,7 +755,8 @@
       "shots": 3,
       "addedAt": "2026-11-16",
       "codeFile": true,
-      "updatedAt": "2026-11-16"
+      "updatedAt": "2026-11-16",
+      "topic": "pc"
     },
     {
       "id": "tgk-monitor-performance-metrics",
@@ -759,7 +785,8 @@
       "shots": 3,
       "addedAt": "2026-09-16",
       "updatedAt": "2026-11-16",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "pc"
     },
     {
       "id": "tgk-steam-launcher-battery",
@@ -789,7 +816,8 @@
       "active": true,
       "addedAt": "2026-09-16",
       "codeFile": true,
-      "updatedAt": "2026-09-28"
+      "updatedAt": "2026-09-28",
+      "topic": "games"
     },
     {
       "id": "tgk-spotify-player-library",
@@ -818,7 +846,8 @@
       "active": true,
       "addedAt": "2026-09-16",
       "codeFile": true,
-      "updatedAt": "2026-09-16"
+      "updatedAt": "2026-09-16",
+      "topic": "music-video"
     },
     {
       "id": "tgk-youtube-player-subscriptions",
@@ -848,7 +877,8 @@
       "active": true,
       "addedAt": "2026-09-16",
       "codeFile": true,
-      "updatedAt": "2026-09-16"
+      "updatedAt": "2026-09-16",
+      "topic": "music-video"
     },
     {
       "id": "pit-wall",
@@ -877,7 +907,8 @@
       },
       "shots": 4,
       "addedAt": "2026-08-25",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "pc"
     },
     {
       "id": "atelier-78",
@@ -907,7 +938,8 @@
       "shots": 4,
       "addedAt": "2026-08-25",
       "codeFile": true,
-      "updatedAt": "2026-11-21"
+      "updatedAt": "2026-11-21",
+      "topic": "music-video"
     },
     {
       "id": "workload",
@@ -935,7 +967,8 @@
       "shots": 2,
       "addedAt": "2026-09-28",
       "codeFile": true,
-      "updatedAt": "2026-11-12"
+      "updatedAt": "2026-11-12",
+      "topic": "pc"
     },
     {
       "id": "aracne",
@@ -966,7 +999,8 @@
       "active": false,
       "addedAt": "2026-08-05",
       "updatedAt": "2026-10-02",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "pc"
     },
     {
       "id": "dgm-telemetry",
@@ -993,7 +1027,8 @@
       "shots": 3,
       "addedAt": "2026-07-29",
       "updatedAt": "2026-11-04",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "pc"
     },
     {
       "id": "dgm-personal-training",
@@ -1020,7 +1055,8 @@
       "shots": 3,
       "addedAt": "2026-07-29",
       "codeFile": true,
-      "updatedAt": "2026-07-29"
+      "updatedAt": "2026-07-29",
+      "topic": "everyday"
     },
     {
       "id": "dgm-marcas-personales",
@@ -1046,7 +1082,8 @@
       "shots": 3,
       "addedAt": "2026-07-29",
       "codeFile": true,
-      "updatedAt": "2026-07-29"
+      "updatedAt": "2026-07-29",
+      "topic": "everyday"
     },
     {
       "id": "codex",
@@ -1075,7 +1112,8 @@
       "active": false,
       "addedAt": "2026-07-27",
       "updatedAt": "2026-09-26",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "weather"
     },
     {
       "id": "abisso",
@@ -1105,7 +1143,8 @@
       "activeUntil": "2026-08-24T23:59:59+02:00",
       "addedAt": "2026-07-23",
       "updatedAt": "2026-09-26",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "lakeside",
@@ -1133,7 +1172,8 @@
       "shots": 4,
       "addedAt": "2026-07-26",
       "codeFile": true,
-      "updatedAt": "2026-07-26"
+      "updatedAt": "2026-07-26",
+      "topic": "looks"
     },
     {
       "id": "notte-stellata",
@@ -1166,7 +1206,8 @@
       "activeUntil": "2026-08-24T23:59:59+02:00",
       "addedAt": "2026-07-23",
       "updatedAt": "2026-09-26",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "pc"
     },
     {
       "id": "kintsugi",
@@ -1191,7 +1232,8 @@
       },
       "shots": 2,
       "addedAt": "2026-07-23",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "limnograph",
@@ -1217,7 +1259,8 @@
       },
       "shots": 3,
       "addedAt": "2026-07-23",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "weather"
     },
     {
       "id": "afterimage",
@@ -1243,7 +1286,8 @@
       },
       "shots": 2,
       "addedAt": "2026-07-23",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "daybook",
@@ -1270,7 +1314,8 @@
       "shots": 2,
       "addedAt": "2026-07-23",
       "codeFile": true,
-      "updatedAt": "2026-11-04"
+      "updatedAt": "2026-11-04",
+      "topic": "everyday"
     },
     {
       "id": "docker-container-stats-display",
@@ -1296,7 +1341,8 @@
       "shots": 2,
       "addedAt": "2026-07-23",
       "codeFile": true,
-      "updatedAt": "2026-11-04"
+      "updatedAt": "2026-11-04",
+      "topic": "pc"
     },
     {
       "id": "dgm-clasificaci-n",
@@ -1323,7 +1369,8 @@
       "shots": 4,
       "addedAt": "2026-07-29",
       "codeFile": true,
-      "updatedAt": "2026-07-29"
+      "updatedAt": "2026-07-29",
+      "topic": "sports-news"
     },
     {
       "id": "dgm-resultados",
@@ -1350,7 +1397,8 @@
       "shots": 4,
       "addedAt": "2026-07-29",
       "updatedAt": "2026-11-04",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "sports-news"
     },
     {
       "id": "mixer",
@@ -1380,7 +1428,8 @@
       "active": true,
       "addedAt": "2026-07-20",
       "codeFile": true,
-      "updatedAt": "2026-11-04"
+      "updatedAt": "2026-11-04",
+      "topic": "music-video"
     },
     {
       "id": "prayer-times",
@@ -1407,7 +1456,8 @@
       "shots": 3,
       "addedAt": "2026-07-19",
       "updatedAt": "2026-11-04",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "everyday"
     },
     {
       "id": "dgm-calidad-del-aire",
@@ -1435,7 +1485,8 @@
       "shots": 4,
       "addedAt": "2026-07-29",
       "updatedAt": "2026-11-04",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "weather"
     },
     {
       "id": "dgm-tiempo-actual",
@@ -1464,7 +1515,8 @@
       "shots": 2,
       "addedAt": "2026-07-29",
       "updatedAt": "2026-11-04",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "weather"
     },
     {
       "id": "dgm-previsi-n-7-d-as",
@@ -1492,7 +1544,8 @@
       "shots": 3,
       "addedAt": "2026-07-29",
       "updatedAt": "2026-11-04",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "weather"
     },
     {
       "id": "dgm-radar-de-tormentas",
@@ -1520,7 +1573,8 @@
       "shots": 4,
       "addedAt": "2026-07-29",
       "codeFile": true,
-      "updatedAt": "2026-07-29"
+      "updatedAt": "2026-07-29",
+      "topic": "weather"
     },
     {
       "id": "keyring",
@@ -1549,7 +1603,8 @@
       "shots": 4,
       "addedAt": "2026-07-19",
       "updatedAt": "2026-11-04",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "everyday"
     },
     {
       "id": "thermal-card",
@@ -1578,7 +1633,8 @@
       "shots": 2,
       "addedAt": "2026-07-18",
       "updatedAt": "2026-11-04",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "pc"
     },
     {
       "id": "forest",
@@ -1603,7 +1659,8 @@
       "shots": 2,
       "addedAt": "2026-07-23",
       "codeFile": true,
-      "updatedAt": "2026-07-23"
+      "updatedAt": "2026-07-23",
+      "topic": "looks"
     },
     {
       "id": "dgm-news-sports",
@@ -1632,7 +1689,8 @@
       "shots": 4,
       "addedAt": "2026-07-29",
       "codeFile": true,
-      "updatedAt": "2026-07-29"
+      "updatedAt": "2026-07-29",
+      "topic": "sports-news"
     },
     {
       "id": "dgm-news-technology",
@@ -1661,7 +1719,8 @@
       "shots": 3,
       "addedAt": "2026-07-29",
       "codeFile": true,
-      "updatedAt": "2026-07-29"
+      "updatedAt": "2026-07-29",
+      "topic": "sports-news"
     },
     {
       "id": "explorador-de-mapas",
@@ -1690,7 +1749,8 @@
       "shots": 4,
       "addedAt": "2026-07-29",
       "codeFile": true,
-      "updatedAt": "2026-07-29"
+      "updatedAt": "2026-07-29",
+      "topic": "games"
     },
     {
       "id": "demonic",
@@ -1708,7 +1768,8 @@
       "version": "1.1.0",
       "shots": 2,
       "addedAt": "2026-07-17",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "dgm-news-general",
@@ -1736,7 +1797,8 @@
       "shots": 4,
       "addedAt": "2026-07-29",
       "codeFile": true,
-      "updatedAt": "2026-07-29"
+      "updatedAt": "2026-07-29",
+      "topic": "sports-news"
     },
     {
       "id": "vanguard-50",
@@ -1772,7 +1834,8 @@
       "shots": 4,
       "active": false,
       "addedAt": "2026-07-19",
-      "updatedAt": "2026-09-26"
+      "updatedAt": "2026-09-26",
+      "topic": "games"
     },
     {
       "id": "pow-comic",
@@ -1805,7 +1868,8 @@
       "activeUntil": "2026-08-24T23:59:59+02:00",
       "addedAt": "2026-07-23",
       "updatedAt": "2026-09-26",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "ambra",
@@ -1833,7 +1897,8 @@
       "shots": 3,
       "addedAt": "2026-07-20",
       "codeFile": true,
-      "updatedAt": "2026-07-20"
+      "updatedAt": "2026-07-20",
+      "topic": "looks"
     },
     {
       "id": "teleprompter",
@@ -1862,7 +1927,8 @@
       "active": true,
       "addedAt": "2026-07-17",
       "codeFile": true,
-      "updatedAt": "2026-11-04"
+      "updatedAt": "2026-11-04",
+      "topic": "everyday"
     },
     {
       "id": "nova-neon-district",
@@ -1892,7 +1958,8 @@
       },
       "shots": 4,
       "addedAt": "2026-09-26",
-      "updatedAt": "2026-09-26"
+      "updatedAt": "2026-09-26",
+      "topic": "looks"
     },
     {
       "id": "ember-nights",
@@ -1909,7 +1976,8 @@
       },
       "category": "style",
       "addedAt": "2026-07-09",
-      "code": "eyJ4ZW5vblByZXNldCI6MSwiZXhwb3J0ZWRBdCI6IjIwMjYtMDctMDkiLCJhcHBWZXJzaW9uIjoiNC40LjAiLCJncmlkQ29scyI6MjQsImtpbmQiOiJ0aGVtZSIsIm5hbWUiOiJFbWJlciBOaWdodHMiLCJkYXRhIjp7ImFwcGVhcmFuY2UiOiJkYXJrIiwic3R5bGVNb2RlIjoiZ2xhc3MiLCJhY2NlbnQiOiIjZmY3YTQ1IiwiYmFja2dyb3VuZCI6IiMxMjBhMDgiLCJ0ZXh0IjoiI2Y1ZWRlOCIsIm11dGVkVGV4dCI6IiNiMDlhOGUiLCJkeW5hbWljQWxidW1UaGVtZSI6ZmFsc2UsInBhbmVsQWxwaGEiOjAuNjIsInVpUm91bmRuZXNzIjoxLjIsImdsYXNzQmx1ciI6MjQsImdsYXNzU2F0dXJhdGUiOjE3MCwicGFuZWxCb3JkZXJTdHJlbmd0aCI6MSwicGFuZWxTaGFkb3dTdHJlbmd0aCI6MS4yLCJiZ0RpbSI6MC4zNSwiYmdCbHVyIjowLCJiZ0F1cm9yYSI6dHJ1ZSwiYmdHcmlkIjpmYWxzZSwiYmdTdGF0aWMiOmZhbHNlfX0"
+      "code": "eyJ4ZW5vblByZXNldCI6MSwiZXhwb3J0ZWRBdCI6IjIwMjYtMDctMDkiLCJhcHBWZXJzaW9uIjoiNC40LjAiLCJncmlkQ29scyI6MjQsImtpbmQiOiJ0aGVtZSIsIm5hbWUiOiJFbWJlciBOaWdodHMiLCJkYXRhIjp7ImFwcGVhcmFuY2UiOiJkYXJrIiwic3R5bGVNb2RlIjoiZ2xhc3MiLCJhY2NlbnQiOiIjZmY3YTQ1IiwiYmFja2dyb3VuZCI6IiMxMjBhMDgiLCJ0ZXh0IjoiI2Y1ZWRlOCIsIm11dGVkVGV4dCI6IiNiMDlhOGUiLCJkeW5hbWljQWxidW1UaGVtZSI6ZmFsc2UsInBhbmVsQWxwaGEiOjAuNjIsInVpUm91bmRuZXNzIjoxLjIsImdsYXNzQmx1ciI6MjQsImdsYXNzU2F0dXJhdGUiOjE3MCwicGFuZWxCb3JkZXJTdHJlbmd0aCI6MSwicGFuZWxTaGFkb3dTdHJlbmd0aCI6MS4yLCJiZ0RpbSI6MC4zNSwiYmdCbHVyIjowLCJiZ0F1cm9yYSI6dHJ1ZSwiYmdHcmlkIjpmYWxzZSwiYmdTdGF0aWMiOmZhbHNlfX0",
+      "topic": "looks"
     },
     {
       "id": "deep-ocean",
@@ -1926,7 +1994,8 @@
       },
       "category": "style",
       "addedAt": "2026-07-09",
-      "code": "eyJ4ZW5vblByZXNldCI6MSwiZXhwb3J0ZWRBdCI6IjIwMjYtMDctMDkiLCJhcHBWZXJzaW9uIjoiNC40LjAiLCJncmlkQ29scyI6MjQsImtpbmQiOiJ0aGVtZSIsIm5hbWUiOiJEZWVwIE9jZWFuIiwiZGF0YSI6eyJhcHBlYXJhbmNlIjoiZGFyayIsInN0eWxlTW9kZSI6ImdsYXNzIiwiYWNjZW50IjoiIzRjYzNmZiIsImJhY2tncm91bmQiOiIjMDUwZDE2IiwidGV4dCI6IiNlYWY0ZmIiLCJtdXRlZFRleHQiOiIjOGZhOWJjIiwiZHluYW1pY0FsYnVtVGhlbWUiOmZhbHNlLCJwYW5lbEFscGhhIjowLjU4LCJ1aVJvdW5kbmVzcyI6MSwiZ2xhc3NCbHVyIjoyMiwiZ2xhc3NTYXR1cmF0ZSI6MTYwLCJwYW5lbEJvcmRlclN0cmVuZ3RoIjoxLCJwYW5lbFNoYWRvd1N0cmVuZ3RoIjoxLCJiZ0RpbSI6MC4zLCJiZ0JsdXIiOjAsImJnQXVyb3JhIjp0cnVlLCJiZ0dyaWQiOmZhbHNlLCJiZ1N0YXRpYyI6ZmFsc2V9fQ"
+      "code": "eyJ4ZW5vblByZXNldCI6MSwiZXhwb3J0ZWRBdCI6IjIwMjYtMDctMDkiLCJhcHBWZXJzaW9uIjoiNC40LjAiLCJncmlkQ29scyI6MjQsImtpbmQiOiJ0aGVtZSIsIm5hbWUiOiJEZWVwIE9jZWFuIiwiZGF0YSI6eyJhcHBlYXJhbmNlIjoiZGFyayIsInN0eWxlTW9kZSI6ImdsYXNzIiwiYWNjZW50IjoiIzRjYzNmZiIsImJhY2tncm91bmQiOiIjMDUwZDE2IiwidGV4dCI6IiNlYWY0ZmIiLCJtdXRlZFRleHQiOiIjOGZhOWJjIiwiZHluYW1pY0FsYnVtVGhlbWUiOmZhbHNlLCJwYW5lbEFscGhhIjowLjU4LCJ1aVJvdW5kbmVzcyI6MSwiZ2xhc3NCbHVyIjoyMiwiZ2xhc3NTYXR1cmF0ZSI6MTYwLCJwYW5lbEJvcmRlclN0cmVuZ3RoIjoxLCJwYW5lbFNoYWRvd1N0cmVuZ3RoIjoxLCJiZ0RpbSI6MC4zLCJiZ0JsdXIiOjAsImJnQXVyb3JhIjp0cnVlLCJiZ0dyaWQiOmZhbHNlLCJiZ1N0YXRpYyI6ZmFsc2V9fQ",
+      "topic": "looks"
     },
     {
       "id": "silk-waves",
@@ -1938,7 +2007,8 @@
       "description": "Slow flowing wave lines over a midnight gradient, an animated backdrop that stays out of the way.",
       "category": "style",
       "addedAt": "2026-07-09",
-      "code": "eyJ4ZW5vblByZXNldCI6MSwiZXhwb3J0ZWRBdCI6IjIwMjYtMDctMDkiLCJhcHBWZXJzaW9uIjoiNC40LjAiLCJncmlkQ29scyI6MjQsImtpbmQiOiJiZyIsIm5hbWUiOiJTaWxrIFdhdmVzIiwiZGF0YSI6eyJuYW1lIjoiU2lsayBXYXZlcyIsImNvZGUiOiIvLyBGbG93aW5nIGdyYWRpZW50IHdhdmVzXG5mdW5jdGlvbiBkcmF3KGN0eCwgdCwgdywgaCkge1xuICBjb25zdCBnID0gY3R4LmNyZWF0ZUxpbmVhckdyYWRpZW50KDAsIDAsIHcsIGgpO1xuICBnLmFkZENvbG9yU3RvcCgwLCBcIiMwYjEwMjBcIik7XG4gIGcuYWRkQ29sb3JTdG9wKDEsIFwiIzEwMWEzYVwiKTtcbiAgY3R4LmZpbGxTdHlsZSA9IGc7IGN0eC5maWxsUmVjdCgwLCAwLCB3LCBoKTtcbiAgY3R4LnN0cm9rZVN0eWxlID0gXCJyZ2JhKDEyMCwxODAsMjU1LDAuMzUpXCI7IGN0eC5saW5lV2lkdGggPSAyO1xuICBmb3IgKGxldCBrID0gMDsgayA8IDQ7IGsrKykge1xuICAgIGN0eC5iZWdpblBhdGgoKTtcbiAgICBmb3IgKGxldCB4ID0gMDsgeCA8PSB3OyB4ICs9IDEyKSB7XG4gICAgICBjb25zdCB5ID0gaCAqIDAuNSArIE1hdGguc2luKHggKiAwLjAwOCArIHQgKyBrKSAqICgzMCArIGsgKiAxOCk7XG4gICAgICB4ID09PSAwID8gY3R4Lm1vdmVUbyh4LCB5KSA6IGN0eC5saW5lVG8oeCwgeSk7XG4gICAgfVxuICAgIGN0eC5zdHJva2UoKTtcbiAgfVxufSJ9fQ"
+      "code": "eyJ4ZW5vblByZXNldCI6MSwiZXhwb3J0ZWRBdCI6IjIwMjYtMDctMDkiLCJhcHBWZXJzaW9uIjoiNC40LjAiLCJncmlkQ29scyI6MjQsImtpbmQiOiJiZyIsIm5hbWUiOiJTaWxrIFdhdmVzIiwiZGF0YSI6eyJuYW1lIjoiU2lsayBXYXZlcyIsImNvZGUiOiIvLyBGbG93aW5nIGdyYWRpZW50IHdhdmVzXG5mdW5jdGlvbiBkcmF3KGN0eCwgdCwgdywgaCkge1xuICBjb25zdCBnID0gY3R4LmNyZWF0ZUxpbmVhckdyYWRpZW50KDAsIDAsIHcsIGgpO1xuICBnLmFkZENvbG9yU3RvcCgwLCBcIiMwYjEwMjBcIik7XG4gIGcuYWRkQ29sb3JTdG9wKDEsIFwiIzEwMWEzYVwiKTtcbiAgY3R4LmZpbGxTdHlsZSA9IGc7IGN0eC5maWxsUmVjdCgwLCAwLCB3LCBoKTtcbiAgY3R4LnN0cm9rZVN0eWxlID0gXCJyZ2JhKDEyMCwxODAsMjU1LDAuMzUpXCI7IGN0eC5saW5lV2lkdGggPSAyO1xuICBmb3IgKGxldCBrID0gMDsgayA8IDQ7IGsrKykge1xuICAgIGN0eC5iZWdpblBhdGgoKTtcbiAgICBmb3IgKGxldCB4ID0gMDsgeCA8PSB3OyB4ICs9IDEyKSB7XG4gICAgICBjb25zdCB5ID0gaCAqIDAuNSArIE1hdGguc2luKHggKiAwLjAwOCArIHQgKyBrKSAqICgzMCArIGsgKiAxOCk7XG4gICAgICB4ID09PSAwID8gY3R4Lm1vdmVUbyh4LCB5KSA6IGN0eC5saW5lVG8oeCwgeSk7XG4gICAgfVxuICAgIGN0eC5zdHJva2UoKTtcbiAgfVxufSJ9fQ",
+      "topic": "looks"
     },
     {
       "id": "nocturne-theme",
@@ -1962,7 +2032,8 @@
       ],
       "addedAt": "2026-07-10",
       "shots": 1,
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "nocturne-drift",
@@ -1981,7 +2052,8 @@
       ],
       "addedAt": "2026-07-10",
       "shots": 1,
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "nocturne-deck",
@@ -2001,7 +2073,8 @@
       "appVersionMin": "4.4.0",
       "addedAt": "2026-07-10",
       "shots": 1,
-      "codeFile": true
+      "codeFile": true,
+      "topic": "everyday"
     },
     {
       "id": "nocturne-now",
@@ -2022,7 +2095,8 @@
       "shots": 1,
       "addedAt": "2026-07-10",
       "codeFile": true,
-      "updatedAt": "2026-11-04"
+      "updatedAt": "2026-11-04",
+      "topic": "music-video"
     },
     {
       "id": "nocturne-hours",
@@ -2043,7 +2117,8 @@
       "appVersionMin": "4.4.0",
       "addedAt": "2026-07-10",
       "shots": 1,
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "nocturne-pack",
@@ -2069,7 +2144,8 @@
         "bg": "#0b0f14",
         "text": "#e6ecea"
       },
-      "updatedAt": "2026-07-19"
+      "updatedAt": "2026-07-19",
+      "topic": "looks"
     },
     {
       "id": "tranquility",
@@ -2088,7 +2164,8 @@
       ],
       "shots": 1,
       "addedAt": "2026-07-13",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "cats",
@@ -2107,7 +2184,8 @@
       ],
       "shots": 1,
       "addedAt": "2026-07-13",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     },
     {
       "id": "sakura",
@@ -2131,7 +2209,8 @@
       },
       "shots": 2,
       "addedAt": "2026-07-13",
-      "codeFile": true
+      "codeFile": true,
+      "topic": "looks"
     }
   ],
   "layout": {
