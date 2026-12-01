@@ -1027,6 +1027,15 @@ test('authorizeError singles out invalid_scope, keeping Discord\'s wording', () 
   assert.equal(e.detail, 'OAuth2 Error: invalid_scope: The requested scope is invalid, unknown, or malformed.');
 });
 
+// An app with no redirect registered: AUTHORIZE sends none, so Discord has no
+// fallback. The fix is on the app's OAuth2 page, not the signed-in account.
+test('authorizeError singles out a missing redirect, keeping Discord\'s wording', () => {
+  const msg = 'OAuth2 Error: invalid_request: Missing "redirect_uri" in request.';
+  const e = dc.authorizeError({ message: msg });
+  assert.equal(e.message, 'redirect_missing');
+  assert.equal(e.detail, msg);
+});
+
 test('login surfaces the real-world invalid_scope rejection end to end', async () => {
   const p = dc.createDiscordProvider(loginDeps((sock, msg) => {
     sock.emit('data', dc.encodeFrame(1, {

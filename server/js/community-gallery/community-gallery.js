@@ -17,7 +17,7 @@
 // below is ever assigned via innerHTML; all catalog-supplied text stays textContent.
 (function () {
   const {
-    t, el, descPlain, descInto, sparksPriceText, skeleton, memberLine, shortCount,
+    t, el, descPlain, descInto, sparksPriceText, skeleton, memberLine, shortCount, blockedText,
   } = window.CommunityGalleryWords;
   const MAKER_URL = 'https://xenon-app.com/maker/';
   const BMC_URL = 'https://www.buymeacoffee.com/marcimastro98';
@@ -532,7 +532,7 @@
     const glyph = isUpdate ? 'update' : iconName;
     if (glyph) b.appendChild(icon(glyph));
     b.appendChild(el('span', null, isUpdate ? t('gallery_update', 'Update…') : label));
-    if (entry.needsNewerApp) b.disabled = true;
+    if (blockedText(entry)) b.disabled = true;
     b.addEventListener('click', async () => {
       b.disabled = true;
       await startImport(entry, isUpdate);
@@ -734,7 +734,7 @@
     } else {
       cta.appendChild(importButton(entry, 'cst-key is-wide', t('gallery_import', 'Install')));
     }
-    if (entry.needsNewerApp) cta.appendChild(el('span', 'cgal-needs', t('gallery_requires_version', 'Requires Xenon') + ' v' + entry.appVersionMin));
+    if (blockedText(entry)) cta.appendChild(el('span', 'cgal-needs', blockedText(entry)));
   }
 
   function detailWords(entry) {
@@ -926,7 +926,7 @@
   // the whole card opens the entry's page, where the choice is made. `quiet` drops
   // the price word on a shelf where every card has the same one.
   function renderCard(entry, opts) {
-    const card = el('div', 'cst-card' + (dropUnavailable(entry) || entry.needsNewerApp ? ' dim' : ''));
+    const card = el('div', 'cst-card' + (dropUnavailable(entry) || blockedText(entry) ? ' dim' : ''));
     wireCardOpen(card, entry);
     card.appendChild(buildMedia(entry));
     card.appendChild(el('div', 'cst-card-name', entry.name));
@@ -950,7 +950,7 @@
   // the name large, one sentence. Same words a hero has, at a size that fits three
   // across, because these are what the membership opens.
   function renderPoster(entry) {
-    const card = el('div', 'cst-poster' + (dropUnavailable(entry) || entry.needsNewerApp ? ' dim' : ''));
+    const card = el('div', 'cst-poster' + (dropUnavailable(entry) || blockedText(entry) ? ' dim' : ''));
     if (readablePair(entry.preview)) {
       card.classList.add('is-paper');
       card.style.setProperty('--cst-paper', entry.preview.bg);
@@ -1657,7 +1657,7 @@
   // top, the same dialog its own Unlock button opens.
   async function unlockEntry(entry) {
     await openEntry(entry);
-    if (!entry || !overlayEl || entry.needsNewerApp) return;
+    if (!entry || !overlayEl || blockedText(entry)) return;
     const state = entryInstallState(entry);
     if (state !== 'current') await startImport(entry, state === 'update');
   }

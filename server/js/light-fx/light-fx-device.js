@@ -17,7 +17,7 @@
 
   const share = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : undefined);
 
-  // A pump's rings, as { from, n } over its LEDs: the sizes it says when they add up, else one ring.
+  // A pump's rings (or a fan's, like the LX's two), as { from, n } over its LEDs: the sizes it says when they add up, else one ring.
   function ringSizes(seg) {
     const sizes = Array.isArray(seg.rings) ? seg.rings : [];
     const whole = [{ from: 0, n: seg.ledIds.length }];
@@ -50,7 +50,7 @@
         zones.at.push(...at);
       } else if (seg.kind === 'pos' && Array.isArray(seg.pos) && seg.pos.length === at.length) {
         parts.push({ shape: 'line', at, x: across(seg.pos) });
-      } else if (seg.kind === 'pump') {
+      } else if (seg.kind === 'pump' || (seg.kind === 'fan' && Array.isArray(seg.rings))) {
         for (const r of ringSizes(seg)) parts.push({ shape: 'ring', at: at.slice(r.from, r.from + r.n) });
       } else {
         parts.push({ shape: OPEN.includes(seg.kind) ? 'line' : 'ring', at });

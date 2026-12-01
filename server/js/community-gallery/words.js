@@ -83,8 +83,18 @@
 
   const shortCount = (n) => (n > 99 ? '99+' : String(n));
 
+  // Why an entry cannot be installed here, or '' when it can: a newer Xenon, or a system it
+  // does not work on (the server reads both, js never compares versions or systems itself).
+  function blockedText(entry) {
+    if (!entry) return '';
+    if (entry.needsNewerApp) return t('gallery_requires_version', 'Requires Xenon') + ' v' + entry.appVersionMin;
+    if (entry.notHere === 'macos') return t('gallery_not_on_macos', 'Does not work on macOS');
+    if (entry.notHere === 'linux') return t('gallery_not_on_linux', 'Does not work on Linux');
+    return '';
+  }
+
   window.CommunityGalleryWords = {
     t, el, descPlain, descInto, compactCount, ratingLine, limitedLeftText, sparksPriceText, skeleton,
-    memberLine, shortCount,
+    memberLine, shortCount, blockedText,
   };
 })();

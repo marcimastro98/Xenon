@@ -3,6 +3,7 @@
 
 const communityCatalog = require('./community-catalog.js');
 const { semverNewer } = require('../updates/semver.js');
+const { notHereOn } = require('./os-fit.js');
 const { APP_VERSION } = require('../updates/app-version.js');
 const { hub } = require('../settings/current.js');
 const { readBody } = require('../http/read-body.js');
@@ -23,9 +24,14 @@ const branches = {
       const out = await communityCatalog.fetchVisibleCatalog(urlObj.searchParams.has('refresh'));
       // Annotate version gating server-side with the same semver helpers the
       // update checker uses, so the client never grows its own comparator.
+      // The same for the system: an entry tagged as not working on this one says so.
       if (out && Array.isArray(out.entries)) {
-        out.entries = out.entries.map(e => (e && e.appVersionMin)
-          ? { ...e, needsNewerApp: semverNewer(e.appVersionMin, APP_VERSION) } : e);
+        out.entries = out.entries.map((e) => {
+          if (!e) return e;
+          const next = e.appVersionMin ? { ...e, needsNewerApp: semverNewer(e.appVersionMin, APP_VERSION) } : e;
+          const notHere = notHereOn(e, process.platform);
+          return notHere ? { ...next, notHere } : next;
+        });
       }
       json(out);
     } catch (e) { err500(e.message); }

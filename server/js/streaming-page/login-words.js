@@ -53,6 +53,8 @@
         return t('streaming_discord_denied', 'Authorization was denied in Discord. Approve the request, and make sure you are signed in with the account that owns this application.');
       case 'invalid_scope':
         return withDetail(t('streaming_discord_invalidscope', 'Discord rejected the requested permissions. Check, in this order: the Discord desktop app is signed in with the account that OWNS this application (or one you added under the app\'s OAuth2 testers); your app has at least one redirect registered (http://localhost); and the app is not an Activity, the "Embedded App" flag blocks this kind of access.'));
+      case 'redirect_missing':
+        return withDetail(t('streaming_discord_noredirect', 'Your Discord app has no redirect saved. In the Developer Portal open the app, go to OAuth2, add http://localhost under Redirects and press Save Changes, then press Connect again.'));
       case 'authorize_failed':
         return withDetail(t('streaming_discord_authfailed', 'Discord refused the authorization. The Discord desktop app must be signed in with the same account that owns this application in the Developer Portal.'));
       case 'authorize_timeout':
