@@ -65,7 +65,7 @@
       "name": "Fight Card",
       "author": "xenon",
       "featured": "on",
-      "description": "A death counter set as a boxing poster. Tap the number, a Deck key or a keyboard shortcut to count a death. Each game keeps its own count, and the card moves by itself to the game you start. Name the boss you are fighting to count its rounds, and keep the list of the bosses you beat with the round you won in. The count also shows next to the bar's buttons and on a Deck key. Everything stays on your PC.",
+      "description": "A death counter set as a boxing poster. Tap the number or a Deck key to count a death, or set a keyboard shortcut (Windows and Linux). Each game keeps its own count, and the card moves by itself to the game you start. Name the boss you are fighting to count its rounds, and keep the list of the bosses you beat with the round you won in. The count also shows next to the bar's buttons and on a Deck key. Everything stays on your PC.",
       "category": "tools",
       "tags": [
         "death-counter",
@@ -74,7 +74,7 @@
         "deck",
         "free"
       ],
-      "version": "1.0.0",
+      "version": "1.0.1",
       "pkgId": "fight-card",
       "appVersionMin": "5.2.0",
       "preview": {
@@ -84,7 +84,8 @@
       },
       "shots": 5,
       "addedAt": "2026-11-30",
-      "codeFile": true
+      "codeFile": true,
+      "updatedAt": "2026-12-01"
     },
     {
       "id": "track-record",
