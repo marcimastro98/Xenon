@@ -5394,6 +5394,7 @@ module.exports = {
   native_home_hint_title: '快捷手势',
   native_home_hint: '从屏幕下方快速上滑即可回到桌面。点按顶部的细条即可返回 Xenon。可在 设置 → 通用 中关闭。',
   discord_community: '社区 Discord',
+  settings_follow: '关注 Xenon',
   close: '关闭',
   discord_invite_title: '加入 Xenon 社区',
   discord_invite_text: '分享你的主题、交流想法、获取帮助。来 Discord 和其他 Xenon 用户一起交流吧。',

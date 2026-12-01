@@ -5255,6 +5255,7 @@ module.exports = {
   native_home_hint_title: 'Schnelle Geste',
   native_home_hint: 'Wische schnell vom unteren Bildschirmteil nach oben, um zum Desktop zu gelangen. Tippe auf die Leiste oben, um zurückzukommen. Du kannst das unter Einstellungen → Allgemein ausschalten.',
   discord_community: 'Community-Discord',
+  settings_follow: 'Xenon folgen',
   close: 'Schließen',
   discord_invite_title: 'Tritt der Xenon-Community bei',
   discord_invite_text: 'Teile deine Designs, tausch Ideen aus und hol dir Hilfe. Triff andere Xenon-Nutzer auf unserem Discord.',

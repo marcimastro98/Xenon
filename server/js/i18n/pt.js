@@ -5282,6 +5282,7 @@ module.exports = {
   native_home_hint_title: 'Gesto rápido',
   native_home_hint: 'Desliza rapidamente para cima a partir da parte de baixo do ecrã para chegares ao ambiente de trabalho. Toca na barra em cima para voltar. Podes desligar isto em Definições → Geral.',
   discord_community: 'Discord da comunidade',
+  settings_follow: 'Siga o Xenon',
   close: 'Fechar',
   discord_invite_title: 'Junta-te à comunidade Xenon',
   discord_invite_text: 'Partilha os teus temas, troca ideias e obtém ajuda. Vem conviver com outros utilizadores do Xenon no nosso Discord.',

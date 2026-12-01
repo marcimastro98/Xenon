@@ -5234,6 +5234,7 @@ module.exports = {
   native_home_hint_title: 'Geste rapide',
   native_home_hint: 'Balayez rapidement vers le haut depuis le bas de l\'écran pour accéder au bureau. Touchez la barre en haut pour revenir. Vous pouvez désactiver ceci dans Réglages → Général.',
   discord_community: 'Discord de la communauté',
+  settings_follow: 'Suivre Xenon',
   close: 'Fermer',
   discord_invite_title: 'Rejoignez la communauté Xenon',
   discord_invite_text: 'Partagez vos thèmes, échangez des idées et obtenez de l\'aide. Venez retrouver d\'autres utilisateurs de Xenon sur notre Discord.',

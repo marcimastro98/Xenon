@@ -259,6 +259,7 @@ function inviteShown(usage) {
     document: {
       readyState: 'complete',
       querySelectorAll: () => [],
+      querySelector: () => null,   // no Settings page here: the follow row is skipped
       getElementById: () => null,
       createElement: () => ({ classList: { add() {} }, appendChild() {}, append() {}, addEventListener() {}, setAttribute() {} }),
       body: { appendChild: (n) => added.push(n) },

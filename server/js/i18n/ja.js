@@ -5394,6 +5394,7 @@ module.exports = {
   native_home_hint_title: 'クイックジェスチャー',
   native_home_hint: '画面下部から素早く上にスワイプすると デスクトップに移動します。上部のバーをタップすると Xenon に戻ります。設定 → 一般でオフにできます。',
   discord_community: 'コミュニティ Discord',
+  settings_follow: 'Xenon をフォロー',
   close: '閉じる',
   discord_invite_title: 'Xenon コミュニティに参加',
   discord_invite_text: 'テーマを共有したり、アイデアを交換したり、助けを求めたり。Discord で他の Xenon ユーザーと交流しましょう。',

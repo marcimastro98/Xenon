@@ -5394,6 +5394,7 @@ module.exports = {
   native_home_hint_title: '빠른 제스처',
   native_home_hint: '화면 하단에서 빠르게 위로 스와이프하면 바탕 화면으로 이동합니다. 상단의 바를 탭하면 Xenon으로 돌아옵니다. 설정 → 일반에서 끌 수 있습니다.',
   discord_community: '커뮤니티 Discord',
+  settings_follow: 'Xenon 팔로우',
   close: '닫기',
   discord_invite_title: 'Xenon 커뮤니티에 참여하세요',
   discord_invite_text: '테마를 공유하고 아이디어를 나누고 도움을 받아보세요. Discord에서 다른 Xenon 사용자들과 함께하세요.',

@@ -112,6 +112,11 @@
 /* A link on its own line, not inside a sentence: it gets a key's height to be hit. */
 #settings-overlay .settings-platform-beta-link { display: inline-flex; align-items: center; min-height: 32px; font-size: 13.5px; font-weight: 600; color: var(--cst-text); }
 @media (pointer: coarse) { #settings-overlay .settings-platform-beta-link { min-height: 44px; } }
+/* Xenon's social accounts (js/store-supporters/discord-invite.js): marks only, each a full touch key. */
+#settings-overlay .settings-follow { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+#settings-overlay .settings-follow-link { width: 36px; padding: 0; }
+@media (pointer: coarse) { #settings-overlay .settings-follow-link { width: 44px; min-height: 44px; } }
+#settings-overlay .settings-follow-link svg { width: 20px; height: 20px; }
 
 /* ── Search results ── */
 #settings-overlay .settings-search-list { gap: 2px; }

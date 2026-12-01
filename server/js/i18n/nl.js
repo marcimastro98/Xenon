@@ -5390,6 +5390,7 @@ module.exports = {
   native_home_hint_title: 'Snel gebaar',
   native_home_hint: 'Veeg snel omhoog vanaf de onderkant van het scherm om naar het bureaublad te gaan. Tik op de balk bovenaan om terug te keren. Je kunt dit uitschakelen bij Instellingen → Algemeen.',
   discord_community: 'Community-Discord',
+  settings_follow: 'Volg Xenon',
   close: 'Sluiten',
   discord_invite_title: 'Word lid van de Xenon-community',
   discord_invite_text: 'Deel je thema\'s, wissel ideeën uit en krijg hulp. Kom langs bij andere Xenon-gebruikers op onze Discord.',

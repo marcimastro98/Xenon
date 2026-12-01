@@ -5401,6 +5401,7 @@ module.exports = {
   native_home_hint_title: 'Gesto rapido',
   native_home_hint: 'Scorri velocemente verso l\'alto dal fondo dello schermo per andare al desktop. Tocca la barra in alto per tornare a Xenon. Puoi disattivarlo in Impostazioni → Generale.',
   discord_community: 'Discord della community',
+  settings_follow: 'Segui Xenon',
   close: 'Chiudi',
   discord_invite_title: 'Unisciti alla community di Xenon',
   discord_invite_text: 'Condividi i tuoi temi, scambia idee e chiedi aiuto. Vieni a conoscere gli altri utenti Xenon sul nostro Discord.',

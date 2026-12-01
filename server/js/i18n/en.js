@@ -5401,6 +5401,7 @@ module.exports = {
   native_home_hint_title: 'Quick gesture',
   native_home_hint: 'Swipe up quickly from the lower part of the screen to reach the desktop. Tap the bar at the top to come back. You can turn this off in Settings → General.',
   discord_community: 'Community Discord',
+  settings_follow: 'Follow Xenon',
   close: 'Close',
   discord_invite_title: 'Join the Xenon community',
   discord_invite_text: 'Share your themes, swap ideas and get help. Come hang out with other Xenon users on our Discord.',
