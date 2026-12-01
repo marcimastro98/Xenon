@@ -2,6 +2,31 @@
   "_note": "Xenon community gallery catalog. Rendered by docs/index.html and served to the app via GET /api/community/catalog. Entries are moderated: submit yours with a PR (see README.md in this folder). Every field is re-validated by the app before display, and installing always goes through the normal import preview. Entries with a 'limited' block are limited-edition drops: reservation-only (via Discord), carry no code, and set total/claimed copies — claimed>=total is sold out.",
   "entries": [
     {
+      "id": "frag-report",
+      "kind": "widget",
+      "name": "Frag Report",
+      "author": "rlseafor",
+      "description": "Your CS2 stats at a glance: Premier rating, FACEIT level and Elo, and your Leetify rating, aim stats and last 8 matches. Tap a match bar for the score, map and rating. Refreshes every 10 minutes, pauses when hidden, and keeps API keys in Xenon's vault. Data provided by Leetify and FACEIT.",
+      "category": "tools",
+      "tags": [
+        "cs",
+        "cs2",
+        "counter-strike",
+        "stats",
+        "faceit"
+      ],
+      "version": "1.0.0",
+      "pkgId": "cs2-ratings",
+      "preview": {
+        "accent": "#46d39a",
+        "bg": "#161b22",
+        "text": "#e9edf2"
+      },
+      "shots": 3,
+      "addedAt": "2026-12-01",
+      "codeFile": true
+    },
+    {
       "id": "time-card",
       "kind": "widget",
       "name": "Time Card",
