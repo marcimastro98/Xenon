@@ -70,6 +70,16 @@ test('an LX fan: 18 slots, an outer ring of 12 then an inner of 6, beside the ot
   assert.deepEqual(Device.partsOf(dev).map((p) => [p.shape, p.at.length]), [['ring', 12], ['ring', 6], ['ring', 8], ['ring', 12], ['ring', 6]]);
 });
 
+test('RX RGB MAX fans beside LX fans light up: 8 slots each, as the RX RGB', () => {
+  const l = layoutOf([{ channel: 1, type: 0x02, model: 0 }, { channel: 2, type: 0x03, model: 0 }, { channel: 3, type: 0x02, model: 0 }]);
+  assert.equal(l.ok, true);
+  if (!l.ok) return;
+  assert.equal(l.slots, 18 + 8 + 18);
+  assert.deepEqual(l.segments.map((s) => [s.kind, s.model, s.ledIds.length]),
+    [['fan', 'LX fan', 18], ['fan', 'RX MAX RGB fan', 8], ['fan', 'LX fan', 18]]);
+  assert.deepEqual(l.segments[1].ledIds.map((id) => l.slotOf.get(id)), range(18, 25));
+});
+
 test('a LED keeps its id when the chain grows; its slot moves', () => {
   const l = layoutOf(CHAIN);
   const grown = layoutOf([{ channel: 3, type: 0x0f, model: 0 }, ...CHAIN]);
