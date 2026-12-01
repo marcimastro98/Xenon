@@ -42,9 +42,19 @@ test('a Sparks drop shows its price, never the supporter mark', () => {
   assert.match(site, /else if \(sparksOnly\(entry\)\) media\.appendChild\(sparksPill\('cat-badge locked', entry\)\);\n\s*else if \(entry\.locked\)/);
   assert.match(site, /else if \(sparksOnly\(entry\)\) meta\.appendChild\(sparksPill\('dt-tier', entry\)\);\n\s*else if \(entry\.locked\)/);
   assert.equal((site.match(/sparksPill\('drop-badge sparks', entry\)/g) || []).length, 2, 'featured and spotlight cards');
-  // The supporters strip hides its gold badge (the heading says it); the price stays.
-  assert.match(site, /\.sup-strip \.drop-badge\.gold, \.lim-strip \.drop-badge\.lim \{ display: none; \}/);
+  // The supporters strip hides its gold badge (the heading says it), unless it names a Sparks price; the price stays.
+  assert.match(site, /\.sup-strip \.drop-badge\.gold:not\(\.or-sparks\), \.lim-strip \.drop-badge\.lim \{ display: none; \}/);
   assert.ok(!/\.drop-badge\.sparks \{[^}]*display: none/.test(site));
+});
+
+test('a supporter drop also sold for Sparks names both ways in, on its badge and in its card', () => {
+  assert.match(site, /function orSparks\(entry\) \{ return !entry\.limited && entry\.locked && entry\.sparks > 0 && !sparksOnly\(entry\); \}/);
+  assert.equal((site.match(/supporterPill\('(dt-tier|cat-badge locked|drop-badge gold)', entry\)/g) || []).length, 4, 'every supporter mark');
+  assert.ok(!/pill\('[^']*', 'star', T\('sec\.supporters'\)\)\)/.test(site), 'no supporter mark that skips the price');
+  assert.match(site, /if \(orSparks\(entry\)\) say\.appendChild\(orSparksNote\(entry\)\);/);
+  for (const key of ['card.or_sparks', 'dt.or_sparks']) {
+    assert.equal((site.match(new RegExp(`'${key.replace('.', '\\.')}': '`, 'g')) || []).length, 7, key + ' in all 7 languages');
+  }
 });
 
 test('no join key and no code key on a Sparks drop: its key opens the card', () => {
