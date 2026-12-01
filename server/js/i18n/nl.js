@@ -8644,4 +8644,6 @@ module.exports = {
   mybit_pass_earlier: 'Items van eerdere maanden neem je wanneer je wilt, zolang de pas actief is.',
   mybit_pass_month: 'Het item van {month}',
   sparks_shop_refill: 'Je {n} Vonken van de maand komen terug op {date}.',
+  settings_beta_updates: 'Bètaversies ontvangen',
+  settings_beta_updates_hint: 'Testversies komen eerder en kunnen fouten hebben. Uit blijf je op je versie tot de volgende stabiele',
 };

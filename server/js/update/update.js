@@ -13,7 +13,7 @@
   const {
     stripV, semverNewer, isNativeShell, rememberDismissed, isVersionSkipped, readShellTried,
     rememberShellTried, rememberShellPending, takeShellPending, shellBehind, shellCatchUpPlan,
-    hasUpdate,
+    hasUpdate, shellInstallSignal,
   } = window.UpdateVersions;
   const RESULT_ACK_KEY = 'xenon.update.resultAck'; // last apply failure already shown as a toast
   const { SHELL_ERR_KEY, surfaceStartupTaskNotice, surfaceShellFailure } = window.UpdateBootToasts;
@@ -619,7 +619,7 @@
       setTimeout(() => location.reload(), 25000);
     }
     // With this launch's nonce, or the shell drops it (see native-bridge.js).
-    try { window.location.href = (window.__xenonSignal || String)('xenon-update:install'); } catch { /* not native */ }
+    try { window.location.href = (window.__xenonSignal || String)(shellInstallSignal(target)); } catch { /* not native */ }
   }
 
   // ── The app catching up with its dashboard ───────────────────────────────────

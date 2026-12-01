@@ -8594,6 +8594,8 @@ module.exports = {
   mybit_pass_earlier: 'Предметы прошлых месяцев можно забрать в любое время, пока пропуск активен.',
   mybit_pass_month: 'Предмет месяца: {month}',
   sparks_shop_refill: 'Ваши {n} Искр на месяц вернутся {date}.',
+  settings_beta_updates: 'Получать бета-версии',
+  settings_beta_updates_hint: 'Тестовые версии приходят раньше, но в них бывают ошибки. Если выключено, вы остаётесь на своей версии до следующей стабильной',
   mybit_recap_days_few: '{n} дня вместе',
   mybit_recap_days_many: '{n} дней вместе',
   mybit_recap_gaming_few: '{n} часа игр',

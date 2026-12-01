@@ -8655,4 +8655,6 @@ module.exports = {
   mybit_pass_earlier: 'Gli oggetti dei mesi prima li prendi quando vuoi, finché il pass è attivo.',
   mybit_pass_month: 'L\'oggetto di {month}',
   sparks_shop_refill: 'Le tue {n} Scintille del mese tornano il {date}.',
+  settings_beta_updates: 'Ricevi le beta',
+  settings_beta_updates_hint: 'Le versioni di prova arrivano prima, ma possono avere difetti. Spenta, resti sulla tua versione fino alla prossima stabile',
 };

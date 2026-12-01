@@ -14,7 +14,7 @@
 // and helper-update.js gives the boot-time helper refresh, for any asset the
 // signed list carries:
 //
-//   releases/latest -> SHA256SUMS + SHA256SUMS.sig -> Ed25519 signature checked
+//   releases/latest (a beta build: its own tag) -> SHA256SUMS + SHA256SUMS.sig -> Ed25519 signature checked
 //   against the PINNED public key (self-update.js) -> the line for <assetName>
 //   -> the downloaded bytes must hash to exactly that before the file is kept.
 //
@@ -27,6 +27,8 @@ const path = require('path');
 const crypto = require('crypto');
 const { Readable } = require('stream');
 const { UPDATE_PUBKEY_PEM, SELF_UPDATE_REPO, parseSumsEntry } = require('./updates/self-update');
+const { releaseApiPath } = require('./updates/release-api-path.js');
+const { APP_VERSION } = require('./updates/app-version.js');
 
 const SUMS_ASSET = 'SHA256SUMS';
 const SIG_ASSET = 'SHA256SUMS.sig';
@@ -43,12 +45,15 @@ function isValidAssetName(name) {
 }
 
 // opts (deps injectable for tests): assetName, destDir (where the verified file
-// lands, as destDir/assetName), repo, fetchImpl, fsImpl, publicKeyPem.
+// lands, as destDir/assetName), repo, fetchImpl, fsImpl, publicKeyPem, appVersion
+// (defaults to this build's).
 function createReleaseAssetFetch(opts) {
   const o = opts || {};
   const assetName = o.assetName;
   const destDir = o.destDir;
   const repo = o.repo || SELF_UPDATE_REPO;
+  // The release this install's downloads come from: its own when it is a beta.
+  const releasePath = releaseApiPath(o.appVersion !== undefined ? o.appVersion : APP_VERSION);
   const fetchImpl = o.fetchImpl || globalThis.fetch;
   const f = o.fsImpl || fs;
   const publicKeyPem = o.publicKeyPem || UPDATE_PUBKEY_PEM;
@@ -88,7 +93,7 @@ function createReleaseAssetFetch(opts) {
       try { f.rmSync(target, { force: true }); } catch { /* ignore */ }
       drop();
 
-      const rel = await _json(`https://api.github.com/repos/${repo}/releases/latest`);
+      const rel = await _json(`https://api.github.com/repos/${repo}/${releasePath}`);
       if (!rel) return { ok: false, error: 'download_failed' };
       const assetUrl = _assetUrl(rel, assetName);
       if (!assetUrl) return { ok: false, error: 'no_asset' };

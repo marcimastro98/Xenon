@@ -318,6 +318,16 @@ To remove Xenon on Windows, open **Settings → Apps → Installed apps**, find 
 
 Xenon updates itself. When a new release is out, Xenon shows an **update prompt**. One tap downloads it (signature-verified), installs the engine first and then the app, shows real progress, and restores your previous version if anything goes wrong. Your data, layouts and settings are always preserved, and leftover files from old versions are cleaned up. No manual downloads needed. Widgets from the Store update themselves too, a day or more after a new version is published, and only when it asks for no new permissions; anything that does is left for you to approve. One switch in Settings turns it off.
 
+### Beta versions
+
+Betas are test versions of the next Xenon, published on GitHub as pre-releases (for example `5.3.2-beta.1`). They get new things first and can have bugs, and they only reach people who ask for them.
+
+1. Join the [Xenon Discord](https://discord.gg/MBVrw9kZyg) and pick the **Beta** role. Every beta is announced in #beta-testers, and that is where to tell us what broke.
+2. Install the newest beta once: open it on the [releases page](https://github.com/marcimastro98/Xenon/releases) and run the setup for your system over your Xenon. Your settings, widgets and data stay.
+3. From then on Xenon moves to each new beta by itself, engine and app, the same way it updates normally.
+
+To go back, turn off **Settings → General → Get beta versions**. Xenon keeps the beta you have and moves to the next stable version when it comes out. It never installs an older version. On Xenon 5.3.2 or newer the same switch also works the other way: turn it on and the next beta arrives without downloading anything.
+
 ---
 
 ## Requirements

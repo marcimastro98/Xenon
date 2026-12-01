@@ -56,8 +56,26 @@ async function withDir(run) {
   try { return await run(dir); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
-const mk = (dir, fetchImpl, assetName = ASSET) =>
-  createReleaseAssetFetch({ assetName, destDir: dir, fetchImpl, publicKeyPem: PUB_PEM });
+// A stable appVersion pinned, so the suite does not depend on package.json's.
+const mk = (dir, fetchImpl, assetName = ASSET, appVersion = '9.9.9') =>
+  createReleaseAssetFetch({ assetName, destDir: dir, fetchImpl, publicKeyPem: PUB_PEM, appVersion });
+
+test('a beta build takes the asset of its own release, never the stable one', async () => {
+  await withDir(async (dir) => {
+    const inner = makeFetch();
+    const asked = [];
+    const f = async (url) => {
+      const u = String(url);
+      asked.push(u);
+      if (u.endsWith('/releases/tags/v5.3.2-beta.1')) return inner('https://api.github.com/releases/latest');
+      if (u.includes('/releases/')) return { ok: false };
+      return inner(u);
+    };
+    const got = await mk(dir, f, ASSET, 'v5.3.2-beta.1').fetchVerified();
+    assert.equal(got.ok, true);
+    assert.ok(!asked.some((u) => u.includes('/releases/latest')), 'never asked for latest');
+  });
+});
 
 test('an asset that hashes to its signed line is kept under its own name', async () => {
   await withDir(async (dir) => {
@@ -117,7 +135,7 @@ test('asset names are plain file names, and the signed list is not one', async (
 
 test('the command line prints one JSON line through main()', async () => {
   await withDir(async (dir) => {
-    const got = await main(['node', 'x', ASSET, dir], { fetchImpl: makeFetch(), publicKeyPem: PUB_PEM });
+    const got = await main(['node', 'x', ASSET, dir], { fetchImpl: makeFetch(), publicKeyPem: PUB_PEM, appVersion: '9.9.9' });
     assert.equal(got.ok, true);
     assert.equal(got.sha256, sha256(BYTES));
   });

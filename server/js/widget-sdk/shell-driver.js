@@ -27,9 +27,17 @@ let hubSettings = {};
   // the mode is still "widgets only", to the dashboard otherwise.
   const MAIN_URL = '/?shell=main';
 
-  // Numeric dotted versions; only a strictly newer one reloads (a stale second
-  // server answering with an older one must not make the page flip forever).
+  // Only a strictly newer version reloads (a stale second server answering with
+  // an older one must not make the page flip forever). Betas in order, so the
+  // step from 5.3.2-beta.2 to 5.3.2 reloads too (packages/core release-order).
+  function releaseOrder() {
+    if (typeof window !== 'undefined') return window.Xenon?.releaseOrder || null;
+    return require('../../shared/src/release-order.js');
+  }
   function isNewer(next, cur) {
+    const order = releaseOrder();
+    const c = order ? order.compare(next, cur) : null;
+    if (c !== null) return c === 1;
     const a = String(next || '').split('.').map((n) => parseInt(n, 10) || 0);
     const b = String(cur || '').split('.').map((n) => parseInt(n, 10) || 0);
     for (let i = 0; i < Math.max(a.length, b.length); i++) {

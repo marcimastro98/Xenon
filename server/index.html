@@ -4868,7 +4868,6 @@
   <div class="grid-plane ceil"></div>
   <div class="grid-plane floor"></div>
 </div>
-
 <!-- Load order matters (utils → state → status → i18n → audio → clock → features → UI → main); shared @xenon/core first. -->
 <script src="js/paired/remote-surface.js"></script>
 <script src="shared/src/constants.js"></script>
@@ -4876,6 +4875,7 @@
 <!-- Shared so no two fronts disagree (Store layout: website, hub; update join: Xenon menu); community-gallery.js degrades without. -->
 <script src="shared/src/storefront-layout.js"></script>
 <script src="shared/src/store-updates.js"></script>
+<script src="shared/src/release-order.js"></script>
 <!-- Bit: one engine for app, site, Maker and export tool, with each person's own look and rhythm (js/ai/bit-app.js mounts it). -->
 <script src="shared/src/bit-clips.js"></script>
 <script src="shared/src/bit-color.js"></script>
@@ -5066,6 +5066,7 @@
 <script src="js/settings/settings.js"></script>
 <script src="js/settings/bg-front-settings.js"></script>
 <script src="js/settings/perf-hud-rtss.js"></script>
+<script src="js/settings/beta-updates.js"></script>
 <script src="js/store-supporters/xenon-credits.js"></script>
 <script src="js/store-supporters/sparks-mail.js"></script>
 <script src="js/ai/ai-xenon-settings.js"></script>
@@ -5578,7 +5579,6 @@
 <script src="js/grid/data-stream.js"></script>
 <!-- Installable app: registers the service worker where it means something (secure context, no shell, no iframe). Last, and late. -->
 <script src="js/paired/pwa.js"></script>
-
 <!-- EXPERIMENTAL: Xeneon Edge fractional-DPR zoom compensation, explained in the file. Delete this tag if it shifts or clips the bar. -->
 <script src="js/grid/page-zoom.js"></script>
 </body>

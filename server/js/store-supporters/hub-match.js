@@ -27,10 +27,13 @@
 
   // Numeric, part by part, shorter side zero-padded so '4.9' equals '4.9.0'.
   // Deliberately not a semver comparator: the feed pins minVersion/maxVersion to
-  // digits-and-dots server-side, so there are no prereleases to order.
+  // digits-and-dots server-side. This PC's own version can be a beta: it counts
+  // as the version it leads to (5.3.2-beta.1 has 5.3.2's features), so the
+  // -beta.1 is dropped instead of being read as more parts.
   function cmpVersion(a, b) {
-    const pa = String(a == null ? '' : a).split('.');
-    const pb = String(b == null ? '' : b).split('.');
+    const core = (v) => String(v == null ? '' : v).split(/[-+]/)[0];
+    const pa = core(a).split('.');
+    const pb = core(b).split('.');
     const len = Math.max(pa.length, pb.length);
     for (let i = 0; i < len; i++) {
       const x = Number(pa[i]);

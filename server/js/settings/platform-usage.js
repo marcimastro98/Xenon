@@ -108,6 +108,7 @@ async function initSettingsVersion() {
   try {
     const { version, platform } = await (await fetch('/version')).json();
     if (version) out.textContent = `Xenon v${version}${shellVersionSuffix(version)}`;
+    window.BetaUpdates?.noteVersion(version);
     if (platform) applyPlatformGating(platform);
   } catch { /* leave blank — no version indicator is better than a broken one */ }
   syncNotifMirrorSupport();

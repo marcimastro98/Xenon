@@ -14,6 +14,7 @@ const require = createRequire(import.meta.url);
 const UsageMode = require('../js/first-run/usage-mode.js');
 const LayersModel = require('../js/layers/layers-model.js');
 const ShellDriver = require('../js/widget-sdk/shell-driver.js');
+const ReleaseOrder = require('../shared/src/release-order.js');
 const { remotePathAllowed } = require('../paired/remote-access.js');
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const DRIVER_SRC = read('../js/widget-sdk/shell-driver.js');
@@ -27,6 +28,10 @@ test('only a strictly newer server version reloads the driver', () => {
   assert.equal(ShellDriver.isNewer('4.11.9', '4.11.13'), false, 'numeric, not text');
   assert.equal(ShellDriver.isNewer('4.12', '4.12.0'), false);
   assert.equal(ShellDriver.isNewer('', '4.12.0'), false);
+  assert.equal(ShellDriver.isNewer('5.3.2-beta.2', '5.3.2-beta.1'), true);
+  assert.equal(ShellDriver.isNewer('5.3.2', '5.3.2-beta.2'), true, 'the stable build after its betas');
+  assert.equal(ShellDriver.isNewer('5.3.2-beta.1', '5.3.2'), false);
+  assert.equal(ShellDriver.isNewer('5.3.1', '5.3.2-beta.1'), false);
 });
 
 test('the driver stays only while the mode is "widgets only"', () => {
@@ -45,7 +50,7 @@ function bootDriver(settings) {
   const synced = [];
   const location = { replace: (u) => replaced.push(u) };
   Object.defineProperty(location, 'href', { set: (v) => hrefs.push(v), get: () => '' });
-  const window = { location, UsageMode, LayersShell: { sync: () => synced.push(true) } };
+  const window = { location, UsageMode, LayersShell: { sync: () => synced.push(true) }, Xenon: { releaseOrder: ReleaseOrder } };
   const ctx = {
     window,
     document: { documentElement: { hasAttribute: (a) => a === 'data-shell-driver' } },
@@ -96,6 +101,7 @@ test('a newer server reloads the driver once; an older one is ignored', async ()
   status('4.12.0');
   status('4.11.13');
   assert.deepEqual(d.replaced, []);
+  status('4.12.1-beta.1');
   status('4.12.1');
   status('4.12.2');
   assert.deepEqual(d.replaced, ['/?shell=main']);
@@ -139,7 +145,7 @@ test('the driver page carries only what it needs, in order', () => {
   assert.deepEqual(scripts, [
     'shared/src/constants.js', 'js/streaming/live-stream.js',
     'js/utils/page-and-text.js', 'js/utils/time-and-format.js', 'js/utils/stat-spark.js', 'js/utils.js', 'js/state.js', 'js/layers/layer-tiles.js', 'js/layers/layer-when.js', 'js/layers/layers-model.js', 'js/first-run/usage-mode.js',
-    ...served('server/js/native-bridge.js'), 'js/ambient/screen-scene-model.js', ...served('server/js/layers-shell/layers-shell.js'), 'js/grid/dashboard-open.js', ...served('server/js/update/update.js'), 'js/media/album-theme.js',
+    ...served('server/js/native-bridge.js'), 'js/ambient/screen-scene-model.js', ...served('server/js/layers-shell/layers-shell.js'), 'js/grid/dashboard-open.js', 'shared/src/release-order.js', ...served('server/js/update/update.js'), 'js/media/album-theme.js',
     'js/lighting/driver-album-lights.js', 'js/widget-sdk/driver-sdk-host.js', 'js/performance/driver-perf.js', 'js/bit-companion/desk-driver.js', 'js/widget-sdk/shell-driver.js',
   ]);
   assert.doesNotMatch(HTML, /stylesheet/);

@@ -16,12 +16,16 @@
   // (a "v"-prefixed version from the server must never render as "vv3.2.4").
   const stripV = (s) => String(s || '').replace(/^v/i, '');
 
-  // Minimal semver triple compare: true only when a is strictly newer than b.
-  // Deliberately PERMISSIVE with junk (unlike the fail-closed server/updates/semver.js):
-  // a malformed segment coerces to 0, so a garbled caps.shellVersion still
-  // compares — the orchestrator would rather offer a shell update once too
-  // often than never on exactly the broken installs that need it.
+  // True only when a is strictly newer than b. Two release versions go through
+  // the shared order, betas included (5.3.2-beta.2 < 5.3.2: packages/core
+  // release-order.js). Otherwise deliberately PERMISSIVE with junk (unlike the
+  // fail-closed server/updates/semver.js): a malformed segment coerces to 0, so a
+  // garbled caps.shellVersion still compares — the orchestrator would rather
+  // offer a shell update once too often than never on exactly the broken
+  // installs that need it.
   function semverNewer(a, b) {
+    const c = window.Xenon?.releaseOrder?.compare(stripV(a), stripV(b)) ?? null;
+    if (c !== null) return c === 1;
     const pa = stripV(a).split('.');
     const pb = stripV(b).split('.');
     for (let i = 0; i < 3; i++) {
@@ -142,9 +146,19 @@
     return !!(info && (info.updateAvailable || (info.latest && shellBehind(info))));
   }
 
+  // The signal that starts the app's own update. The app's built-in address is
+  // the newest STABLE release, so a beta's version rides along and the app takes
+  // it from the beta's own release (apps/native beta_release.rs); a stable
+  // target sends the signal exactly as before. An older app ignores the extra
+  // part and answers "up to date".
+  function shellInstallSignal(target) {
+    const v = stripV(target);
+    return window.Xenon?.releaseOrder?.isPrerelease(v) ? 'xenon-update:install?tag=v' + v : 'xenon-update:install';
+  }
+
   window.UpdateVersions = {
     stripV, semverNewer, isNativeShell, rememberDismissed, isVersionSkipped, readShellTried,
     rememberShellTried, rememberShellPending, takeShellPending, shellBehind, shellCatchUpPlan,
-    hasUpdate,
+    hasUpdate, shellInstallSignal,
   };
 })();

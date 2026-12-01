@@ -1,7 +1,11 @@
 'use strict';
-// Tiny semver helpers for the update check. Only the major.minor.patch triplet
-// matters here — release tags are plain (v3.0.1), so anything fancier (ranges,
-// prerelease precedence) would be dead weight.
+// Version helpers for the update check. Two different questions, two answers:
+// - semverNewer: is the major.minor.patch higher? For "needs at least Xenon X"
+//   gates (Store entries): a beta of X has X's features, so it counts as X.
+// - releaseNewer: is this release newer, betas included (5.3.2-beta.1 <
+//   5.3.2-beta.2 < 5.3.2)? For deciding an update (packages/core release-order).
+
+const releaseOrder = require('../shared/src/release-order.js');
 
 function parseSemver(v) {
   const m = String(v || '').trim().replace(/^v/i, '').match(/^(\d+)\.(\d+)\.(\d+)/);
@@ -17,4 +21,6 @@ function semverNewer(a, b) {
   return false;
 }
 
-module.exports = { parseSemver, semverNewer };
+module.exports = {
+  parseSemver, semverNewer, releaseNewer: releaseOrder.newer, isPrerelease: releaseOrder.isPrerelease,
+};

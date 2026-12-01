@@ -9,7 +9,7 @@
 // executed with no prompt. So the installer is held to the same trust chain as
 // the source zip (self-update.js) and the helper (helper-update.js):
 //
-//   releases/latest → SHA256SUMS + SHA256SUMS.sig → Ed25519 signature checked
+//   releases/latest (a beta build: its own tag) → SHA256SUMS + SHA256SUMS.sig → Ed25519 signature checked
 //   against the PINNED public key → the line for Xenon-Setup-x64.exe → the
 //   downloaded bytes must hash to exactly that before the file is kept.
 //
@@ -24,17 +24,21 @@ const path = require('path');
 const crypto = require('crypto');
 const { Readable } = require('stream');
 const { UPDATE_PUBKEY_PEM, SELF_UPDATE_REPO, parseSumsEntry } = require('./self-update');
+const { releaseApiPath } = require('./release-api-path.js');
+const { APP_VERSION } = require('./app-version.js');
 
 const SETUP_ASSET = 'Xenon-Setup-x64.exe';
 const SUMS_ASSET = 'SHA256SUMS';
 const SIG_ASSET = 'SHA256SUMS.sig';
 
 // opts (deps injectable for tests): destDir (where the verified exe lands), repo,
-// fetchImpl, fsImpl, publicKeyPem.
+// fetchImpl, fsImpl, publicKeyPem, appVersion (defaults to this build's).
 function createNativeInstallerFetch(opts) {
   const o = opts || {};
   const destDir = o.destDir;
   const repo = o.repo || SELF_UPDATE_REPO;
+  // The release this install's downloads come from: its own when it is a beta.
+  const releasePath = releaseApiPath(o.appVersion !== undefined ? o.appVersion : APP_VERSION);
   const fetchImpl = o.fetchImpl || globalThis.fetch;
   const f = o.fsImpl || fs;
   const publicKeyPem = o.publicKeyPem || UPDATE_PUBKEY_PEM;
@@ -73,7 +77,7 @@ function createNativeInstallerFetch(opts) {
       try { f.rmSync(target, { force: true }); } catch { /* ignore */ }
       drop();
 
-      const rel = await _json(`https://api.github.com/repos/${repo}/releases/latest`);
+      const rel = await _json(`https://api.github.com/repos/${repo}/${releasePath}`);
       if (!rel) return { ok: false, error: 'download_failed' };
       const exeUrl = _assetUrl(rel, SETUP_ASSET);
       if (!exeUrl) return { ok: false, error: 'no_installer' };

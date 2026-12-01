@@ -31,6 +31,8 @@ mod win_api;
 mod windows;
 mod place;
 mod selftest;
+mod version;
+pub use version::version_newer;
 
 #[cfg(windows)]
 pub use uninstall::run as uninstall;
@@ -114,14 +116,6 @@ pub fn packaged(app: &tauri::AppHandle) -> Option<Bundle> {
         });
     }
     bundle
-}
-
-/// "5.1.0" > "5.0.12": numeric, dot by dot; anything unreadable counts as 0.
-pub fn version_newer(a: &str, b: &str) -> bool {
-    let parse = |v: &str| -> Vec<u64> {
-        v.trim().trim_start_matches(['v', 'V']).split('.').map(|p| p.parse().unwrap_or(0)).collect()
-    };
-    parse(a) > parse(b)
 }
 
 fn installed_version(root: &Path) -> Option<String> {

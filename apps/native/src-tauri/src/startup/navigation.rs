@@ -29,7 +29,7 @@ pub(super) fn allowed(nav_handle: &tauri::AppHandle, signal_nonce: &str, port: u
     // update and relaunch. Never a real navigation.
     #[cfg(desktop)]
     if scheme == "xenon-update" {
-        spawn_update_install(nav_handle.clone());
+        spawn_update_install(nav_handle.clone(), crate::beta_release::signal_tag(url));
         return false;
     }
     // The Settings "Restart Xenon" button navigates here (never a

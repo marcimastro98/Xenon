@@ -8537,4 +8537,6 @@ module.exports = {
   mybit_pass_earlier: 'Los objetos de meses anteriores los consigues cuando quieras mientras el pase esté activo.',
   mybit_pass_month: 'El objeto de {month}',
   sparks_shop_refill: 'Tus {n} Chispas del mes vuelven el {date}.',
+  settings_beta_updates: 'Recibir versiones beta',
+  settings_beta_updates_hint: 'Las versiones de prueba llegan antes y pueden tener fallos. Desactivado, te quedas en tu versión hasta la próxima estable',
 };

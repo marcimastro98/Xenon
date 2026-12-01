@@ -26,6 +26,8 @@ function normalizeHubApp(source) {
     monthlyDrops: source.monthlyDrops !== false,
     autoUpdate: source.autoUpdate !== false,
     autoUpdateWidgets: source.autoUpdateWidgets !== false,
+    // '' = follow the build (a beta build stays on betas), see updates/update-channel.js.
+    updateChannel: ['stable', 'beta'].includes(source.updateChannel) ? source.updateChannel : '',
     catalogStats: source.catalogStats === true,
     ratingAsks: source.ratingAsks !== false,
     usageStats: source.usageStats === true,

@@ -71,14 +71,15 @@ fn short_err(e: &dyn std::fmt::Display) -> String {
 }
 
 /// Download and install the pending update, then relaunch. Triggered by the user
-/// tapping the update toast (which navigates to `xenon-update:install`).
+/// tapping the update toast (which navigates to `xenon-update:install`). `tag`
+/// is a beta's tag from the dashboard on the beta track (beta_release.rs).
 ///
 /// EVERY exit path reports an event into the dashboard — a failed check,
 /// download or install used to die in silence here, which read as "Updating
 /// Xenon… and nothing happens" (the bug real users hit). Progress is throttled
 /// to ~5% steps so the eval channel never floods the webview.
 #[cfg(desktop)]
-pub(crate) fn spawn_update_install(app: tauri::AppHandle) {
+pub(crate) fn spawn_update_install(app: tauri::AppHandle, tag: Option<String>) {
     use serde_json::json;
     use tauri_plugin_updater::UpdaterExt;
     tauri::async_runtime::spawn(async move {
@@ -87,7 +88,11 @@ pub(crate) fn spawn_update_install(app: tauri::AppHandle) {
             report_update_event(&app, json!({ "phase": "error", "code": "managed_install" }));
             return;
         }
-        let updater = match app.updater() {
+        let built = match tag.as_deref().and_then(crate::beta_release::beta_endpoint) {
+            Some(url) => app.updater_builder().endpoints(vec![url]).and_then(|b| b.build()),
+            None => app.updater(),
+        };
+        let updater = match built {
             Ok(u) => u,
             Err(e) => {
                 report_update_event(

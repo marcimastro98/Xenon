@@ -8656,4 +8656,6 @@ module.exports = {
   mybit_pass_earlier: 'Earlier months\' items are yours to take any time while the pass is active.',
   mybit_pass_month: 'The item for {month}',
   sparks_shop_refill: 'Your {n} monthly Sparks come back on {date}.',
+  settings_beta_updates: 'Get beta versions',
+  settings_beta_updates_hint: 'Test versions arrive first, and they can have bugs. Off, you stay on your version until the next stable one',
 };

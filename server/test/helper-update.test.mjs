@@ -151,6 +151,23 @@ test('install() puts a missing helper in place, from this version\'s release', a
   });
 });
 
+test("refresh() on a beta build heals from the beta's own release", async () => {
+  await withTempExe(Buffer.from('old-helper'), async ({ exe }) => {
+    const BETA = '5.3.2-beta.1';
+    const inner = makeFetch({ tag: 'v' + BETA });
+    const asked = [];
+    const f = async (url) => {
+      const u = String(url);
+      asked.push(u);
+      if (u.endsWith('/releases/tags/v' + BETA)) return inner('https://api.github.com/releases/latest');
+      if (u.includes('/releases/latest')) return { ok: true, json: async () => ({ tag_name: '5.3.1', assets: [] }) };
+      return inner(u);
+    };
+    assert.equal(await mk(exe, f, { appVersion: BETA }).refresh(), 'installed');
+    assert.ok(!asked.some((u) => u.includes('/releases/latest')), 'never asked for latest');
+  });
+});
+
 test('install() creates the helper folder when it is not there', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xenon-hu-'));
   try {

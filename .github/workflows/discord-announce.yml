@@ -27,6 +27,9 @@ concurrency:
 jobs:
   announce:
     runs-on: ubuntu-latest
+    # A beta is for the beta testers' channel (release.yml posts it there), never
+    # #announcements, even when someone publishes one by hand.
+    if: ${{ !github.event.release.prerelease }}
     steps:
       - name: Wait for the release downloads to finish uploading
         env:

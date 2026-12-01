@@ -74,7 +74,7 @@ export function realistic(defaults) {
     text: '#f0f0f0', panelAlpha: 0.7, bgDim: 0.4, bgBlur: 6, uiRoundness: 1.5, glassBlur: 20, clockScale: 1.4, clockDateFormat: 'short',
     tempUnit: 'f', hwTempUnit: 'c', mediaVisualizer: 'minimal', mediaLyrics: false, lyricsOffsetMs: 340, lyricsTranslate: true, clockFormat: '24',
     topbarStyle: 'minimal', topbarRailsAutoHide: false, weekStart: 'sun', upcomingCount: 8, upcomingDays: 14, upcomingColumns: 2,
-    swipeNavigation: false, nativeZoom: 1.25, hideOnRdp: true, versionPing: true, hubMessages: false, autoUpdate: false, catalogStats: true,
+    swipeNavigation: false, nativeZoom: 1.25, hideOnRdp: true, versionPing: true, hubMessages: false, autoUpdate: false, updateChannel: 'beta', catalogStats: true,
     usageStats: true, batteryAskDevices: false, whatsNewSeen: ' 5.1.0 ', releaseNotesSeen: '5.0.0', updateFailSeen: '5.0.1', discordInviteSeen: true,
     firstRunDay: '2026-01-05', lastUsageDay: '2026-01-06', usageDays: 12.7, supportAskSeen: true, supportAskSeenDay: '2026-02-01',
     supportAppealYear: 2026, shareNudgeSeen: true, deskOfferSeen: true, discordFavChannels: ['123456789012345678', '223456789012345678'], browserAdblock: true,
