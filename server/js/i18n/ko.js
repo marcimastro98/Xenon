@@ -8636,5 +8636,5 @@ module.exports = {
   mybit_set_done: '모두 있어요',
   mybit_pass_earlier: '패스가 활성인 동안 지난달 아이템도 언제든 받을 수 있어요.',
   mybit_pass_month: '{month} 아이템',
-};
   sparks_shop_refill: '매달 받는 {n} 스파크는 {date}에 다시 채워집니다.',
+};

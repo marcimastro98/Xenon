@@ -8652,5 +8652,5 @@ module.exports = {
   mybit_set_done: 'All its own',
   mybit_pass_earlier: 'Earlier months\' items are yours to take any time while the pass is active.',
   mybit_pass_month: 'The item for {month}',
-};
   sparks_shop_refill: 'Your {n} monthly Sparks come back on {date}.',
+};
