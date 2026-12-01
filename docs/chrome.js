@@ -84,6 +84,13 @@
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
+    // On a tablet the menu is a panel and the page shows dimmed beside it: a tap there closes
+    // the menu and goes no further, so it never opens a link the person could barely see.
+    document.addEventListener('click', function (e) {
+      if (!xh.classList.contains('open') || sheet.contains(e.target) || btn.contains(e.target)) return;
+      e.preventDefault(); e.stopPropagation();
+      setMenu(false);
+    }, true);
     if (window.matchMedia) {
       var wide = window.matchMedia('(min-width: 1181px)');
       var onWide = function (m) { if (m.matches) setMenu(false); };

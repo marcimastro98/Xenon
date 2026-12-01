@@ -733,7 +733,9 @@ html.xh-lock, html.xh-lock body { overflow: hidden; }
   .xh-mlist a:hover::after { transform: translateX(3px) rotate(45deg); }
   /* The tag sits by its name; the arrow keeps the far end. */
   .xh-mlist a .xh-beta { margin: 0 auto 0 0; }
-  .xh-mfoot { margin-top: auto; width: 100%; max-width: 680px; box-sizing: border-box; padding: 28px 32px max(28px, env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+  /* On a tablet the buttons follow the list: pinned to the bottom of a tall screen they left a
+     blank page between the two. A phone keeps them at the bottom, under the thumb. */
+  .xh-mfoot { margin-top: 0; width: 100%; max-width: 680px; box-sizing: border-box; padding: 28px 32px max(28px, env(safe-area-inset-bottom)); display: grid; gap: 14px; }
   .xh-mlinks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .xh-mlinks li:first-child { grid-column: 1 / -1; }
   .xh-mlinks a { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 10px; color: var(--bone-0); text-decoration: none; font: 600 16px/1 var(--sans); }
@@ -746,6 +748,12 @@ html.xh-lock, html.xh-lock body { overflow: hidden; }
   .xh.open .xh-mlist li:nth-child(7) { animation-delay: .25s; } .xh.open .xh-mlist li:nth-child(8) { animation-delay: .285s; }
 }
 @keyframes xh-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* A tablet gets a panel at the right edge over the dimmed page, not a whole screen that the
+   list filled a third of. A tap on the dimmed page closes it (chrome.js). */
+@media (min-width: 701px) and (max-width: 1180px) {
+  .xh .xh-mnav { inset: 0 0 0 auto; width: min(440px, 100%); border-left: 1px solid var(--rule); box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45); transform: translateX(16px); }
+  .xh.open .xh-mnav { transform: none; }
+}
 @media (max-width: 700px) {
   .xh { position: static; }
   .xh .xh-w { height: 56px; gap: 14px; padding: 0 18px; }
@@ -753,7 +761,7 @@ html.xh-lock, html.xh-lock body { overflow: hidden; }
   .xh-mtop { height: 56px; padding: 0 18px; }
   .xh-mlist { padding: 0 18px; }
   .xh-mlist a { font-size: 26px; min-height: 52px; padding: 10px 0; }
-  .xh-mfoot { padding-top: 22px; }
+  .xh-mfoot { margin-top: auto; padding-top: 22px; }
   .xh-mfoot { padding-inline: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
