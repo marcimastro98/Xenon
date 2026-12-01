@@ -37,12 +37,13 @@
       "sparks": 200,
       "description": "Your tasks for today as a factory time card. Tap a task to punch in: the start is stamped in red and a session of 15, 25 or 50 minutes begins. When it ends, Xenon's own timer tells you, even with the card out of sight, and the end is stamped on the task. Each task adds up its time, the card shows today's total and the week's. Tick a task done right on the card. The minutes left show in the top bar, with a Deck key to punch in or out. Works on the dashboard and on the desktop.",
       "category": "tools",
+      "topic": "everyday",
       "tags": [
         "productivity",
         "focus",
         "tasks",
-        "desktop",
-        "supporter"
+        "supporter",
+        "on-screen"
       ],
       "version": "1.0.0",
       "pkgId": "time-card",
@@ -55,7 +56,7 @@
       "shots": 4,
       "addedAt": "2026-11-30",
       "codeFile": true,
-      "topic": "everyday"
+      "updatedAt": "2026-12-01"
     },
     {
       "id": "strip-chart",
