@@ -8533,5 +8533,5 @@ module.exports = {
   mybit_set_done: 'Todo suyo',
   mybit_pass_earlier: 'Los objetos de meses anteriores los consigues cuando quieras mientras el pase esté activo.',
   mybit_pass_month: 'El objeto de {month}',
-};
   sparks_shop_refill: 'Tus {n} Chispas del mes vuelven el {date}.',
+};

@@ -8530,5 +8530,5 @@ module.exports = {
   mybit_set_done: 'Tudo dele',
   mybit_pass_earlier: 'Os objetos dos meses anteriores obténs quando quiseres, enquanto o passe estiver ativo.',
   mybit_pass_month: 'O objeto de {month}',
-};
   sparks_shop_refill: 'As tuas {n} Faíscas do mês voltam a {date}.',
+};

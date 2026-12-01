@@ -8501,5 +8501,5 @@ module.exports = {
   mybit_set_done: 'Alles seins',
   mybit_pass_earlier: 'Die Teile der Vormonate holst du dir jederzeit, solange der Pass aktiv ist.',
   mybit_pass_month: 'Das Teil für {month}',
-};
   sparks_shop_refill: 'Deine {n} Funken des Monats kommen am {date} wieder.',
+};

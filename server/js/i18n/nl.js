@@ -8640,5 +8640,5 @@ module.exports = {
   mybit_set_done: 'Helemaal van hem',
   mybit_pass_earlier: 'Items van eerdere maanden neem je wanneer je wilt, zolang de pas actief is.',
   mybit_pass_month: 'Het item van {month}',
-};
   sparks_shop_refill: 'Je {n} Vonken van de maand komen terug op {date}.',
+};

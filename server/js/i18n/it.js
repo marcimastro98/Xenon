@@ -8651,5 +8651,5 @@ module.exports = {
   mybit_set_done: 'Tutto suo',
   mybit_pass_earlier: 'Gli oggetti dei mesi prima li prendi quando vuoi, finché il pass è attivo.',
   mybit_pass_month: 'L\'oggetto di {month}',
-};
   sparks_shop_refill: 'Le tue {n} Scintille del mese tornano il {date}.',
+};

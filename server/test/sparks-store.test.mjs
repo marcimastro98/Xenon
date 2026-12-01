@@ -75,7 +75,8 @@ function load({ status = 'ok', balance = 376, email = '', supporter = false, wal
     onChange: (fn) => { onChange = fn; return () => { onChange = null; }; },
   };
   const ctx = {
-    console, Number, Array, Promise, Math, Object,
+    // This realm's Date, so a test that sets the clock sets it for the script too.
+    console, Number, Array, Promise, Math, Object, Date, Intl,
     t: (k) => words[k] ?? k,
     makeEl: (tag, cls, txt) => { const n = el(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; },
     document: { createElement: el },
