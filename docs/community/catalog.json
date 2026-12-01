@@ -410,7 +410,7 @@
       "kind": "widget",
       "name": "Sports",
       "author": "halluci293",
-      "description": "Track your favorite teams across 14 major sports leagues (NFL, NBA, MLB, NHL, NCAA, and top global soccer) in one personalized dashboard.\n\n* **Live Scores:** Auto-refreshing updates during active games.\n* **Schedules & Records:** See current standings and upcoming matchups at a glance.\n* **Native Themes:** Fully supports Xenon's Light, Dark, and Retro modes.",
+      "description": "Track your favorite teams across 14 major leagues (NFL, NBA, MLB, NHL, NCAA, and top global soccer) in one dashboard.\n- **Live Situations:** Real-time scores, clocks, downs, innings, and OT/shootout highlights.\n- **Schedules & TV:** Upcoming matchups, standings, and regional carrier badges.\n- **Native Themes:** Full Liquid, Classic, and Retro parity (Light & Dark) with compact mode.",
       "category": "media",
       "tags": [
         "sports",
@@ -419,7 +419,8 @@
         "basketball",
         "hockey"
       ],
-      "version": "1.0.0",
+      "version": "2.0.0",
+      "changelog": "Complete v2.0 rewrite with live possession/inning situations, shootout & overtime highlights, carrier badges, and responsive tile scaling. Bugfixes and new features galore.",
       "pkgId": "sports-espn",
       "preview": {
         "accent": "#1ed760",
@@ -428,7 +429,8 @@
       },
       "shots": 3,
       "addedAt": "2026-11-08",
-      "codeFile": true
+      "codeFile": true,
+      "updatedAt": "2026-12-01"
     },
     {
       "id": "meter-reading",
