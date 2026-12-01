@@ -5,7 +5,7 @@
 window.CommunityGalleryPrice = (wrapper) => {
   const { entryInstallState, dropUnavailable, dropSoldOut, sparksOnly, icon, installsText } = wrapper;
 
-  const { t, el, limitedLeftText, sparksPriceText } = window.CommunityGalleryWords;
+  const { t, el, limitedLeftText, sparksPriceText, blockedText } = window.CommunityGalleryWords;
 
   function limitedMeter(entry) {
     const { total, left } = limitedStock(entry.limited);
@@ -37,7 +37,7 @@ window.CommunityGalleryPrice = (wrapper) => {
     const says = (text) => { node.textContent = text; };
     if (state === 'current') return says(t('gallery_installed', 'Installed'));
     if (state === 'update') return says(t('gallery_update', 'Update…').replace(/\s*(…|\.\.\.)$/, ''));
-    if (entry.needsNewerApp) return says(t('gallery_requires_version', 'Requires Xenon') + ' v' + entry.appVersionMin);
+    if (blockedText(entry)) return says(blockedText(entry));
     if (entry.limited) {
       if (dropUnavailable(entry)) return says(dropSoldOut(entry) ? t('gallery_limited_soldout', 'Sold out') : t('gallery_limited_closed', 'Claims closed'));
       return says(limitedLeftText(entry));

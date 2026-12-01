@@ -59,14 +59,18 @@ function loginCloseError(data) {
 // is gated — it is "only allowed for the application owner or whitelisted
 // testers" and the app "must not have the EMBEDDED flag set" (i.e. not an
 // Activity). rpc.voice.read/write and rpc.notifications.read are public, so
-// they are never the culprit. The redirect is NOT one of the causes: AUTHORIZE
-// takes no redirect_uri (it is validated only at the token exchange), so a
-// redirect problem surfaces as token_exchange_failed instead — don't send
-// people to the Redirects page for this one.
+// they are never the culprit.
+//
+// redirect_missing: AUTHORIZE sends no redirect_uri, so Discord falls back to the
+// first redirect registered on the app; an app with none answers "Missing
+// \"redirect_uri\" in request" (a real user hit it, 30 Nov 2026). That one is
+// fixed on the app's OAuth2 page, not by checking the signed-in account.
 function authorizeError(payload) {
   const detail = errDetail(payload && payload.message);
   const denied = !detail || /denied|declined|cancel/i.test(detail);
-  const code = /invalid_scope/i.test(detail) ? 'invalid_scope' : (denied ? 'authorize_denied' : 'authorize_failed');
+  const code = /invalid_scope/i.test(detail) ? 'invalid_scope'
+    : /redirect_uri/i.test(detail) ? 'redirect_missing'
+      : (denied ? 'authorize_denied' : 'authorize_failed');
   const e = new Error(code);
   if (detail) e.detail = detail;
   return e;

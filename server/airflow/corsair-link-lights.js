@@ -12,8 +12,13 @@ const { MAX_COLOUR_SLOTS } = require('./corsair-link-protocol.js');
 // slots: the device's room in the frame. lit: the slots with a light (the rest stay dark,
 // as iCUE leaves them). start: the slot the map's first LED is on, the one iCUE starts the
 // ring at, so an effect turns the same way from the same place with or without iCUE.
+// rings: a fan with two rings, their sizes in slot order, so an effect goes round each.
+// The LX fan is not measured here: its 18 slots, outer ring of 12 then inner of 6, are the
+// public device table of OpenLinkHub (database/external/lsh.json, lsh.go); where its ring
+// starts is not known, so it starts at its first slot.
 const SLOTS = new Map([
   [0x0f, { slots: 8, lit: 8, start: 0 }],      // RX RGB fan
+  [0x02, { slots: 18, lit: 18, start: 0, rings: [12, 6] }],   // LX RGB fan
   [0x11, { slots: 24, lit: 24, start: 10 }],   // TITAN AIO pump
   [0x06, { slots: 20, lit: 16, start: 11 }],   // LCD screen, on a pump's cap
 ]);
@@ -25,7 +30,7 @@ const OFF = Object.freeze({ r: 0, g: 0, b: 0 });
 const ledId = (channel, led) => channel * 256 + led;
 
 function partOf(d, at) {
-  const t = /** @type {{ slots: number, lit: number, start: number }} */ (SLOTS.get(d.type));
+  const t = /** @type {{ slots: number, lit: number, start: number, rings?: number[] }} */ (SLOTS.get(d.type));
   const ids = [];
   const slots = [];
   for (let k = 0; k < t.lit; k++) {
@@ -34,14 +39,16 @@ function partOf(d, at) {
     slots.push(at + led);
   }
   const kind = d.type === SCREEN ? 'screen' : linkDevice(d.type, d.model).kind;
-  return { kind, model: linkDevice(d.type, d.model).name, ids, slots };
+  return { kind, model: linkDevice(d.type, d.model).name, ids, slots, rings: t.rings };
 }
 
 // The parts the map draws: each fan, each pump with the ring of the screen on it. A pump's
 // `rings` are the LEDs of each ring in ledIds order (its own, then the screen's), so an
 // effect goes round each ring instead of running over both as one strip.
 function segmentsOf(parts) {
-  const out = parts.filter((p) => p.kind !== 'screen').map((p) => ({ kind: p.kind === 'pump' ? 'pump' : 'fan', model: p.model, ledIds: [...p.ids] }));
+  const out = parts.filter((p) => p.kind !== 'screen').map((p) => ({
+    kind: p.kind === 'pump' ? 'pump' : 'fan', model: p.model, ledIds: [...p.ids], ...(p.rings ? { rings: [...p.rings] } : null),
+  }));
   const pump = out.find((s) => s.kind === 'pump');
   if (pump) pump.rings = [pump.ledIds.length];
   for (const screen of parts.filter((p) => p.kind === 'screen')) {

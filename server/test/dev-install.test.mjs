@@ -64,9 +64,10 @@ test('an unknown or misspelt argument stops the tool instead of installing', () 
 
 // tools/dev-install/snapshot.mjs: uncommitted work installed apart from another session's.
 test('snapshot: the command line is read strictly, and a skip is a path, never a pattern', () => {
-  assert.deepEqual(parseSnapshotArgs([]), { base: 'HEAD', skip: [], dryRun: false });
-  assert.deepEqual(parseSnapshotArgs(['--base', 'abc', '--skip', 'server\\airflow\\', '--skip', 'a.js', '--dry-run']),
-    { base: 'abc', skip: ['server/airflow', 'a.js'], dryRun: true });
+  assert.deepEqual(parseSnapshotArgs([]), { base: 'HEAD', skip: [], only: [], dryRun: false });
+  assert.deepEqual(parseSnapshotArgs(['--base', 'abc', '--skip', 'server\\airflow\\', '--skip', 'a.js', '--only', 'b.js', '--dry-run']),
+    { base: 'abc', skip: ['server/airflow', 'a.js'], only: ['b.js'], dryRun: true });
+  assert.match(parseSnapshotArgs(['--only']).error, /--only needs/);
   assert.deepEqual(parseSnapshotArgs(['-h']), { help: true });
   assert.match(parseSnapshotArgs(['--skip']).error, /--skip needs/);
   assert.match(parseSnapshotArgs(['--base', '--dry-run']).error, /--base needs/);
@@ -76,4 +77,13 @@ test('snapshot: the command line is read strictly, and a skip is a path, never a
     ['server/ab.js', 'server/a.js', 'old-trace.txt'], ['server/airflow', 'server/a', 'old-trace.txt']);
   assert.deepEqual(take, ['CHANGELOG.md', 'server/a.js', 'server/ab.js']);
   assert.deepEqual(skipped, ['old-trace.txt', 'server/airflow/brain.js']);
+});
+
+test('snapshot --only: just the named files on an older base, and a name with nothing changed is said', () => {
+  const changed = ['server/a.js', 'server/airflow/brain.js', 'server/airflow/fan.js', 'CHANGELOG.md'];
+  const picked = pickPaths(changed, ['notes.txt'], ['server/airflow/fan.js'], ['server/airflow', 'server/a.js']);
+  assert.deepEqual(picked.take, ['server/a.js', 'server/airflow/brain.js']);
+  assert.deepEqual(picked.skipped, ['CHANGELOG.md', 'notes.txt', 'server/airflow/fan.js']);
+  assert.deepEqual(picked.missing, []);
+  assert.deepEqual(pickPaths(changed, [], [], ['server/ab.js', 'server/a.js']).missing, ['server/ab.js']);
 });

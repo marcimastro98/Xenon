@@ -55,6 +55,9 @@ test('a JSON answer is read as it is, and every code has words', async () => {
   assert.match(h.rpcLoginError(r), /Authorization was denied/);
   assert.match(h.rpcLoginError({ ok: false, error: 'no_client' }), /no Discord Client ID and Client Secret yet/);
   assert.match(h.rpcLoginError({ ok: false, error: 'login_failed', detail: 'EPERM: rename' }), /failed inside Xenon.*\. “EPERM: rename”/);
+  const noRedirect = h.rpcLoginError({ ok: false, error: 'redirect_missing', detail: 'OAuth2 Error: invalid_request: Missing "redirect_uri" in request.' });
+  assert.match(noRedirect, /add http:\/\/localhost under Redirects.*“OAuth2 Error: invalid_request/);
+  assert.doesNotMatch(noRedirect, /signed in with/, 'a missing redirect is not blamed on the account');
   // An unknown code is still shown rather than swallowed.
   assert.match(h.rpcLoginError({ ok: false, error: 'something_new' }), /\(something_new\)/);
 });
