@@ -2,6 +2,35 @@
   "_note": "Xenon community gallery catalog. Rendered by docs/index.html and served to the app via GET /api/community/catalog. Entries are moderated: submit yours with a PR (see README.md in this folder). Every field is re-validated by the app before display, and installing always goes through the normal import preview. Entries with a 'limited' block are limited-edition drops: reservation-only (via Discord), carry no code, and set total/claimed copies — claimed>=total is sold out.",
   "entries": [
     {
+      "id": "pump-dot-matrix",
+      "kind": "widget",
+      "name": "Dot Matrix",
+      "author": "xenon",
+      "supportersOnly": true,
+      "locked": true,
+      "trial": "now",
+      "description": "A style for the screen on your AIO pump that turns it into a board of lamps, like a departure board. A header names what is showing, the big number lights up in the middle and a bar, or the ring of lamps round the edge, fills with it. Underneath, your other readings show one after another. A song shows its title and artist two rows at a time, turning over as a departure board does, and the clock lights its seconds round the edge.\n\n- Takes the colours you pick for each line of the pump's screen.\n- On pumps whose ring of lights Xenon can drive, the ring fills too.\n- Round or square lamps; a scan line, sparkling lamps or nothing behind; Bit on the board or not.\n- Round, square, wide and tall screens. Reads your PC's sensors and what is playing.",
+      "category": "system",
+      "tags": [
+        "pump-screen",
+        "led",
+        "dot-matrix",
+        "aio",
+        "supporter"
+      ],
+      "version": "1.0.0",
+      "pkgId": "pump-dot-matrix",
+      "appVersionMin": "5.3.0",
+      "preview": {
+        "accent": "#6ee787",
+        "bg": "#000000",
+        "text": "#8ab4f8"
+      },
+      "shots": 5,
+      "addedAt": "2026-11-29",
+      "codeFile": true
+    },
+    {
       "id": "tgk-golden-sunset",
       "kind": "theme",
       "name": "TGK Golden Sunset",

@@ -500,11 +500,12 @@ html:not(.js) .ask, html:not(.js) .pz { display: none; }
 /* The launch video, under the hero: it plays muted while in view (its words are on screen),
    one press starts it again from the top with sound. It never covers the page. */
 .film { padding-block: clamp(36px, 5vw, 72px); }
-.film-h { margin: 0 0 clamp(16px, 2vw, 26px); font: 800 clamp(30px, 3.4vw, 52px)/1 var(--f-display); letter-spacing: -.02em; }
-/* As tall as the screen allows under the heading, so the whole frame is in view at once. */
-.film-v { max-width: max(320px, calc((100svh - 330px) * 16 / 9)); }
+.film-h { margin: 0 0 clamp(16px, 2vw, 26px); text-align: center; font: 800 clamp(30px, 3.4vw, 52px)/1 var(--f-display); letter-spacing: -.02em; }
+/* Centred, and as big as the window allows under the sticky header and promo strip, with its
+   controls: the whole frame fits on any screen, while width caps it on phones. */
+.film-v { max-width: max(280px, calc((100svh - 156px - var(--strip-h, 0px)) * 16 / 9)); margin-inline: auto; }
 .film-v video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; background: var(--g-1); box-shadow: 0 0 0 1px var(--rule); }
-.film-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: max(320px, calc((100svh - 330px) * 16 / 9)); margin-top: 10px; }
+.film-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: max(280px, calc((100svh - 156px - var(--strip-h, 0px)) * 16 / 9)); margin: 10px auto 0; }
 .film-sound { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 12px; border: 0; border-radius: 6px; background: none; color: inherit; font: 700 18px/1 var(--f-text); cursor: pointer; }
 .film-sound:hover { background: var(--hover); }
 .film-sound[hidden], .film-bar .pz[hidden] { display: none; }
@@ -807,6 +808,7 @@ html[data-mobile] .onphone { display: block; }
       <ul>
         <li><a href="/demo/" data-i18n="nav.demo">演示</a></li>
         <li><a href="/zh/catalog/" data-i18n="nav.catalog">目录</a></li>
+        <li><a href="/zh/bit.html" data-i18n="nav.bit">Bit</a></li>
         <li><a href="/maker/"><span data-i18n="nav.maker">Maker</span><span class="beta" data-i18n="beta">Beta</span></a></li>
         <li><a href="#support" data-i18n="nav.supporters">支持者</a></li>
         <li><a href="/zh/faq.html" data-i18n="nav.help">帮助</a></li>
@@ -841,6 +843,7 @@ html[data-mobile] .onphone { display: block; }
     <ul class="mlist">
       <li><a href="/demo/" data-i18n="nav.demo">演示</a></li>
       <li><a href="/zh/catalog/" data-i18n="nav.catalog">目录</a></li>
+      <li><a href="/zh/bit.html" data-i18n="nav.bit">Bit</a></li>
       <li><a href="/maker/"><span data-i18n="nav.maker">Maker</span><span class="beta" data-i18n="beta">Beta</span></a></li>
       <li><a href="#support" data-i18n="nav.supporters">支持者</a></li>
       <li><a href="/zh/faq.html" data-i18n="nav.help">帮助</a></li>
@@ -1421,6 +1424,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "Free app with PC widgets: temps, FPS, music and Deck keys on your desktop, over games, or as a dashboard on a spare monitor, tablet, phone or Xeneon Edge.",
     "skip": "Skip to content",
     "nav.catalog": "Catalog",
+    "nav.bit": "Bit",
     "nav.maker": "Maker",
     "nav.supporters": "Supporters",
     "nav.help": "Help",
@@ -1662,6 +1666,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "App gratuite de widgets PC : températures, FPS, musique et touches Deck sur le bureau, sur vos jeux ou en dashboard sur écran, tablette, mobile, Xeneon Edge.",
     "skip": "Aller au contenu",
     "nav.catalog": "Catalogue",
+    "nav.bit": "Bit",
     "nav.maker": "Maker",
     "nav.supporters": "Supporters",
     "nav.help": "Aide",
@@ -1903,6 +1908,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "App gratis di widget per il PC: temperature, FPS, musica e tasti Deck sul desktop, sopra i giochi o come dashboard su monitor, tablet, telefono e Xeneon Edge.",
     "skip": "Vai al contenuto",
     "nav.catalog": "Catalogo",
+    "nav.bit": "Bit",
     "nav.maker": "Maker",
     "nav.supporters": "Sostenitori",
     "nav.help": "Aiuto",
@@ -2144,6 +2150,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "App gratis de widgets para PC: temperaturas, FPS, música y teclas Deck en el escritorio, sobre juegos o como panel en un monitor, tablet, móvil o Xeneon Edge.",
     "skip": "Saltar al contenido",
     "nav.catalog": "Catálogo",
+    "nav.bit": "Bit",
     "nav.maker": "Maker",
     "nav.supporters": "Mecenas",
     "nav.help": "Ayuda",
@@ -2385,6 +2392,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "無料のPCウィジェットアプリ。温度、FPS、音楽、Deckキーをデスクトップ、ゲーム画面の上に。サブモニター、タブレット、スマホ、Xeneon Edgeではダッシュボードに。",
     "skip": "本文へスキップ",
     "nav.catalog": "カタログ",
+    "nav.bit": "Bit",
     "nav.maker": "Maker",
     "nav.supporters": "サポーター",
     "nav.help": "ヘルプ",
@@ -2626,6 +2634,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "무료 PC 위젯 앱. 온도, FPS, 음악, Deck 키를 바탕 화면과 게임 위에, 남는 모니터, 태블릿, 휴대폰, Xeneon Edge에서는 대시보드로.",
     "skip": "본문으로 건너뛰기",
     "nav.catalog": "카탈로그",
+    "nav.bit": "Bit",
     "nav.maker": "Maker",
     "nav.supporters": "후원자",
     "nav.help": "도움말",
@@ -2867,6 +2876,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "免费的电脑小组件应用：温度、FPS、音乐和 Deck 按键，放在桌面、游戏画面上，或在闲置显示器、平板、手机和 Xeneon Edge 上作为仪表盘。",
     "skip": "跳到正文",
     "nav.catalog": "目录",
+    "nav.bit": "Bit",
     "nav.maker": "Maker",
     "nav.supporters": "支持者",
     "nav.help": "帮助",

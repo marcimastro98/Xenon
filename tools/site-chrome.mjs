@@ -58,12 +58,12 @@ const socialRow = () => `<ul class="xf-social">${SOCIAL.map(({ k, label, href })
 export const BIT_PATHS = '<path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/><path class="bf" d="M2 4h1v2H2zM5 4h1v2H5zM2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/>';
 export const BRAND = `<a class="xh-brand" href="/" aria-label="Xenon"><svg class="mark-i" viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true">${BIT_PATHS}</svg>xenon</a>`;
 
-// Labels carry data-xl keys; docs/chrome.js swaps them into the page language.
-// The same five on a phone and on the home (docs/index.html), held equal by
-// server/test/site-menu.test.mjs. The fourth field marks a Beta place.
+// Labels carry data-xl keys, swapped into the page language by docs/chrome.js. The same six on a
+// phone and on the home (index.html), held equal by site-menu.test.mjs; the fourth marks a Beta place.
 const NAV = [
   ['/demo/', 'demo', 'Demo'],
   ['/catalog/', 'catalog', 'Catalog'],
+  ['/bit.html', 'f.bit', 'Bit'],
   ['/maker/', 'maker', 'Maker', true],
   ['/#support', 'supporters', 'Supporters'],
   ['/faq.html', 'help', 'Help'],

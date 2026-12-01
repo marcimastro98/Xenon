@@ -72,7 +72,7 @@
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
 <style>
-/* The Bit page: one Bit big on the sheet, the last ones shown in a grid under it. */
+/* The Bit page: one Bit big on the sheet (or the last ones shown), every Bit on a wall under it. */
 .bitp-stage { justify-self: center; align-self: center; width: clamp(220px, 30vw, 400px); }
 .bitp-stage svg { display: block; width: 100%; height: auto; }
 .bitp-stage .bitp-classic .bb { fill: var(--sheet-ink); }
@@ -82,12 +82,78 @@
 .bitp-caption { margin: 14px 0 0; color: inherit; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
 .bitp-note { margin: 16px 0 0; max-width: 56ch; color: inherit; font-size: 17px; line-height: 1.45; font-weight: 600; }
 .bitp-count { color: var(--bone-1); }
-.bitp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 20px 0 40px; padding: 0; list-style: none; }
-.bitp-tile { display: grid; gap: 2px; min-height: 44px; padding: 12px 12px 14px; background: var(--g-1); border-radius: var(--r-2); color: var(--bone-0); text-decoration: none; }
-.bitp-tile:hover { background: color-mix(in oklab, var(--g-1) 86%, var(--bone-0)); }
-.bitp-tile img { display: block; width: 100%; height: auto; aspect-ratio: 1; margin-bottom: 8px; border-radius: 6px; background: #302E31; }
-.bitp-tile b { overflow: hidden; font: 700 17px/1.25 var(--display); text-overflow: ellipsis; white-space: nowrap; }
-.bitp-tile span { color: var(--bone-1); font-size: 14px; }
+/* The sheet with no Bit asked for: the last ones shown, side by side, each with its own rhythm. */
+.bitp-stage.is-crowd { width: clamp(300px, 40vw, 540px); }
+.bitp-crowd { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; margin: 0; padding: 0; list-style: none; }
+.bitp-crowd li { flex: 0 0 calc((100% - 12px) / 3); min-width: 0; }
+.bitp-crowd a { display: grid; justify-items: center; gap: 2px; padding: 2px 4px 10px; border-radius: var(--r-2); color: inherit; text-decoration: none; }
+.bitp-crowd a:hover { background: color-mix(in oklab, var(--sheet-ink) 8%, transparent); }
+.bitp-crowd a:focus-visible { outline: 2px solid var(--sheet-ink); outline-offset: 2px; }
+.bitp-crowd-bit { display: block; width: 100%; }
+.bitp-crowd b { max-width: 100%; overflow: hidden; font: 700 16px/1.2 var(--display); text-overflow: ellipsis; white-space: nowrap; }
+/* A Bit's profile (bit-profile.js), under the sheet that draws it: on a ground of its own hue, as
+   the card the app makes of it. How rare its look is, its character, its stage, what it picked up. */
+.bitf { margin: 0 0 56px; padding: clamp(22px, 3vw, 40px); border-radius: var(--r-2); background: var(--bit-ink, var(--g-1)); color: var(--bit-text, var(--bone-0)); }
+.bitf h2 { margin: 0 0 28px; color: inherit; font: 700 clamp(28px, 3.4vw, 40px)/1.1 var(--display); text-wrap: balance; }
+.bitf h3 { margin: 0 0 12px; color: var(--bit-muted, var(--bone-1)); font: 600 15px/1.3 var(--sans); }
+.bitf-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); }
+.bitf-big { margin: 0; color: inherit; font: 700 clamp(48px, 6.4vw, 80px)/1 var(--display); }
+.bitf-line { max-width: 52ch; margin: 10px 0 0; color: var(--bit-muted, var(--bone-1)); font-size: 16px; line-height: 1.45; }
+.bitf-genes { display: flex; flex-wrap: wrap; gap: 16px 20px; margin: 28px 0 0; padding: 0; list-style: none; }
+.bitf-genes li { display: grid; align-content: start; justify-items: center; gap: 4px; min-width: 64px; text-align: center; }
+.bitf-sw { display: block; width: 60px; height: 60px; padding: 4px; background: var(--bit-line, var(--g-2)); }
+.bitf-sw svg { display: block; width: 100%; height: 100%; }
+.bitf-gl { color: var(--bit-muted, var(--bone-1)); font-size: 14px; line-height: 1.3; }
+.bitf-genes b { font: 700 17px/1.2 var(--display); overflow-wrap: anywhere; }
+.bitf-genes .is-c b { color: var(--bit-muted, var(--bone-1)); font-weight: 600; }
+.bitf-odds { color: var(--bit-muted, var(--bone-1)); font-size: 13px; line-height: 1.2; }
+.bitf-side { display: grid; align-content: start; gap: 32px; }
+.bitf-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 20px; margin: 0; }
+.bitf-dl dt { color: var(--bit-muted, var(--bone-1)); font-size: 15px; line-height: 1.6; }
+.bitf-dl dd { display: grid; gap: 2px; margin: 0; }
+.bitf-dl b { font: 700 19px/1.35 var(--display); }
+.bitf-dl dd span { color: var(--bit-muted, var(--bone-1)); font-size: 15px; line-height: 1.4; }
+.bitf-stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.bitf-stages li { display: grid; gap: 8px; min-width: 0; color: var(--bit-muted, var(--bone-1)); font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.bitf-bar { display: block; height: 8px; background: var(--bit-line, var(--g-2)); }
+.bitf-stages .is-done .bitf-bar { background: var(--bit-text, var(--bone-0)); }
+.bitf-stages [aria-current] { color: var(--bit-text, var(--bone-0)); font-weight: 700; }
+.bitf-traits { margin-top: 40px; }
+.bitf-traits .bitf-line { margin: 0; }
+.bitf-tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+.bitf-tr li { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 12px 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--bit-line, var(--rule-2)); color: var(--bit-muted, var(--bone-1)); }
+.bitf-tr b { color: inherit; font: 700 17px/1.3 var(--display); }
+.bitf-tr span { font-size: 14px; line-height: 1.35; }
+.bitf-tr .is-earned { background: var(--bit-line, var(--g-2)); box-shadow: none; color: var(--bit-text, var(--bone-0)); }
+/* Every Bit, in order of birth (bit-wall.js): a shown one on a ground of its own hue, as the card
+   the app makes of it; a private one as the shape every Bit shares; then the next number, an egg.
+   Wider than the text around it, so a wall reads as one. */
+.bitw-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
+.bitw-slot { min-width: 0; }
+.bitw-card { display: grid; justify-items: center; gap: 2px; height: 100%; padding: 4px 8px 12px; border-radius: var(--r-2); background: var(--g-1); color: var(--bone-2); text-align: center; text-decoration: none; }
+.bitw-stage { display: block; width: 100%; aspect-ratio: 18 / 17; }
+.bitw-stage svg { display: block; width: 100%; height: 100%; }
+.bitw-name { max-width: 100%; overflow: hidden; color: var(--bone-1); font: 700 16px/1.25 var(--display); text-overflow: ellipsis; white-space: nowrap; }
+.bitw-sub { max-width: 100%; min-height: 1.3em; overflow: hidden; font-size: 13px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.is-shown .bitw-card { background: var(--bit-ink, var(--g-2)); color: var(--bit-muted, var(--bone-1)); }
+.is-shown .bitw-name { color: var(--bit-text, var(--bone-0)); }
+.is-shown .bitw-card:hover { background: color-mix(in oklab, var(--bit-ink, var(--g-2)) 86%, var(--bit-text, #fff)); }
+.bitw-card[aria-current] { box-shadow: inset 0 0 0 2px var(--bit-text, var(--bone-0)); }
+.is-private .bitw-stage svg { fill: var(--g-3); }
+.is-next .bitw-card { background: transparent; box-shadow: inset 0 0 0 1.5px var(--rule-2); color: var(--bone-1); }
+.is-next .bitw-name { color: var(--bone-0); }
+.is-next .bitw-card:hover { background: var(--g-1); }
+.bitw-card:focus-visible { outline: 2px solid var(--bone-0); outline-offset: 2px; }
+.bitw-find { display: grid; justify-items: start; gap: 6px; margin: 18px 0 0; }
+.bitw-find label { color: var(--bone-1); font-size: 15px; line-height: 1.3; }
+.bitw-find-row { display: flex; gap: 8px; }
+.bitw-find input { width: 10ch; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--g-1); color: var(--bone-0); font: 600 17px/1 var(--sans); }
+.bitw-find input:focus-visible { outline: 2px solid var(--bone-0); outline-offset: 2px; }
+.bitw-find button, .bitw-more { min-height: 44px; padding: 0 18px; border: 1px solid color-mix(in oklab, var(--bone-0) 24%, transparent); border-radius: 8px; background: transparent; color: var(--bone-0); font: 600 16px/1 var(--sans); cursor: pointer; }
+.bitw-find button:hover, .bitw-more:hover { background: color-mix(in oklab, var(--bone-0) 8%, transparent); }
+.bitw-find button:focus-visible, .bitw-more:focus-visible { outline: 2px solid var(--bone-0); outline-offset: 2px; }
+.bitw-more { margin-top: 16px; }
+.bitw-note { margin: 14px 0 0; color: var(--bone-1); }
 /* The wardrobe: a made-up Bit for each way an item comes, as the app's tabs: the supporters' on
    the supporters' gold (the home's tiers), the shop's with the Spark, the free ones in green. */
 .bitp-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 40px; padding: 0; list-style: none; }
@@ -109,7 +175,19 @@
 .bitp-way.is-supporter p + .bitp-way-key { margin-top: 10px; }
 @media (max-width: 700px) {
   .bitp-stage { width: min(72vw, 280px); }
-  .bitp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bitw-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .bitw-card { padding: 2px 4px 10px; }
+  .bitw-name { font-size: 14px; }
+  .bitw-sub { font-size: 12px; }
+  .bitp-stage.is-crowd { width: 100%; max-width: 400px; }
+  .bitf-grid { grid-template-columns: minmax(0, 1fr); }
+  .bitf-genes { gap: 12px 6px; }
+  .bitf-genes b { font-size: 15px; }
+  .bitf-genes li { flex: 1 1 52px; min-width: 0; }
+  .bitf-sw { width: 52px; height: 52px; }
+  .bitf-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .bitf-dl dd { margin-bottom: 10px; }
+  .bitf-tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bitp-ways { grid-template-columns: minmax(0, 1fr); }
   .bitp-way { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-content: start; column-gap: 14px; }
   .bitp-way-pic { grid-row: 1 / span 3; margin: 0; }
@@ -145,7 +223,10 @@
 </style>
 <script src="/chrome.js" defer></script>
 <script src="/create/bit-kit.js" defer></script>
+<script src="/bit-profile-words.js" defer></script>
+<script src="/bit-profile.js" defer></script>
 <script src="/bit-page.js" defer></script>
+<script src="/bit-wall.js" defer></script>
 <script src="/bit-wear.js" defer></script>
 <script src="/bit-shop.js" defer></script>
 </head>
@@ -155,7 +236,7 @@
 <header class="xh" id="xh">
   <div class="xh-w">
     <a class="xh-brand" href="/ja/" aria-label="Xenon"><svg class="mark-i" viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/><path class="bf" d="M2 4h1v2H2zM5 4h1v2H5zM2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/></svg>xenon</a>
-    <nav class="xh-nav" aria-label="Main"><ul><li><a href="/demo/" data-xl="demo">デモ</a></li><li><a href="/ja/catalog/" data-xl="catalog">カタログ</a></li><li><a href="/maker/"><span data-xl="maker">Maker</span><span class="xh-beta" data-xl="beta">ベータ</span></a></li><li><a href="/ja/#support" data-xl="supporters">サポーター</a></li><li><a href="/ja/faq.html" data-xl="help">ヘルプ</a></li></ul></nav>
+    <nav class="xh-nav" aria-label="Main"><ul><li><a href="/demo/" data-xl="demo">デモ</a></li><li><a href="/ja/catalog/" data-xl="catalog">カタログ</a></li><li><a href="/ja/bit.html" data-xl="f.bit">Bit</a></li><li><a href="/maker/"><span data-xl="maker">Maker</span><span class="xh-beta" data-xl="beta">ベータ</span></a></li><li><a href="/ja/#support" data-xl="supporters">サポーター</a></li><li><a href="/ja/faq.html" data-xl="help">ヘルプ</a></li></ul></nav>
     <div class="xh-end">
       <div class="xh-marks">
         <a class="xh-mk dc" href="https://discord.gg/MBVrw9kZyg" data-discord target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.1 14.1 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg><span class="xh-n" data-count="dc"></span></a>
@@ -171,7 +252,7 @@
       <a class="xh-brand" href="/ja/" aria-label="Xenon"><svg class="mark-i" viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/><path class="bf" d="M2 4h1v2H2zM5 4h1v2H5zM2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/></svg>xenon</a>
       <button class="xh-menu xh-mclose" id="xh-mclose" type="button"><span class="xh-bars" aria-hidden="true"></span><span class="xh-sr" data-xl="close">閉じる</span></button>
     </div>
-    <ul class="xh-mlist"><li><a href="/demo/" data-xl="demo">デモ</a></li><li><a href="/ja/catalog/" data-xl="catalog">カタログ</a></li><li><a href="/maker/"><span data-xl="maker">Maker</span><span class="xh-beta" data-xl="beta">ベータ</span></a></li><li><a href="/ja/#support" data-xl="supporters">サポーター</a></li><li><a href="/ja/faq.html" data-xl="help">ヘルプ</a></li></ul>
+    <ul class="xh-mlist"><li><a href="/demo/" data-xl="demo">デモ</a></li><li><a href="/ja/catalog/" data-xl="catalog">カタログ</a></li><li><a href="/ja/bit.html" data-xl="f.bit">Bit</a></li><li><a href="/maker/"><span data-xl="maker">Maker</span><span class="xh-beta" data-xl="beta">ベータ</span></a></li><li><a href="/ja/#support" data-xl="supporters">サポーター</a></li><li><a href="/ja/faq.html" data-xl="help">ヘルプ</a></li></ul>
     <div class="xh-mfoot">
       <a class="xh-key" href="/ja/#install" data-xl="install">インストール</a>
       <ul class="xh-mlinks">
@@ -195,13 +276,33 @@
         <p class="bitp-note" id="bit-note" role="status" hidden></p>
         <div class="pg-act">
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="bit_top" data-xl="cta">Windows版をダウンロード</a>
+          <a class="pg-alt" href="#every" data-i18n="bit.act.every">すべての Bit を見る</a>
         </div>
       </div>
       <figure class="pg-pic bitp-stage" id="bit-stage"><svg class="bitp-classic" viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/><path class="bf" d="M2 4h1v2H2zM5 4h1v2H5zM2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/></svg></figure>
     </div>
   </section>
   <div class="pg-body">
+    <section class="bitf" id="bit-profile" hidden aria-labelledby="bitf-h"></section>
     <div class="wrap">
+    <h2 id="every" data-i18n="bit.h.every">すべての Bit</h2>
+    <p data-i18n="bit.every.p">Xenon をインストールするたびに Bit が 1 体生まれ、生まれた順に番号がつきます。カラーの Bit は持ち主が公開しているもので、ダッシュボードと同じようにここでも動きます。グレーの Bit は非公開です。</p>
+    <p class="bitp-count" id="bit-count" data-i18n="bit.loading">公開中の Bit を読み込んでいます。</p>
+    <form class="bitw-find" id="bit-find" role="search">
+      <label for="bit-find-n" data-i18n="bit.find.label">番号で Bit を探す</label>
+      <span class="bitw-find-row"><input id="bit-find-n" name="n" type="number" inputmode="numeric" min="1" step="1" required placeholder="1"><button type="submit" data-i18n="bit.find.go">開く</button></span>
+    </form>
+    </div>
+    <ul class="bitw-wall" id="bit-wall" aria-busy="true" aria-labelledby="every"></ul>
+    <div class="wrap">
+    <p class="bitw-note" id="bit-wall-note" role="status" hidden></p>
+    <button type="button" class="bitw-more" id="bit-more" hidden data-i18n="bit.more">もっと見る</button>
+
+    <h2 id="share" data-i18n="bit.h.how">あなたの Bit もここに</h2>
+    <p data-i18n-html="bit.how.p1">Bit がこのページに載るのは、持ち主が望んでいる間だけです。Xenon で自分の Bit をタップし、<strong>Bit の部屋</strong>、歯車（<strong>名前と設定</strong>）の順に開いて、いちばん下の<strong>xenon-app.com で公開する</strong>をオンにします。オフにすると 1 分以内にページから消えます。</p>
+    <p data-i18n="bit.how.p2">ページに出るのは見た目、名前、番号、成長段階、誕生日、バッジだけです。PC やその持ち主については何も出ません。</p>
+    <p data-i18n="bit.how.p3">公開すると、Bit のカードにこのページを開く QR コードが入ります。</p>
+
     <h2 id="wardrobe" data-i18n="bit.h.wear">Bit のワードローブ</h2>
     <p data-i18n="bit.wear.p">Xenon では、どのアイテムも自分の Bit に無料で試着でき、気に入ったものを手元に残せます。アイテムの入手方法は 3 つです。</p>
     <ul class="bitp-ways">
@@ -259,14 +360,6 @@
       </ul>
     </div>
 
-    <h2 data-i18n="bit.h.recent">サイトの Bit</h2>
-    <p class="bitp-count" id="bit-count" data-i18n="bit.loading">公開中の Bit を読み込んでいます。</p>
-    <ul class="bitp-grid" id="bit-grid"></ul>
-
-    <h2 data-i18n="bit.h.how">あなたの Bit をここで公開する</h2>
-    <p data-i18n-html="bit.how.p1">Bit がこのページに載るのは、持ち主が望んでいる間だけです。Xenon で自分の Bit をタップし、<strong>xenon-app.com で公開する</strong>をオンにします。オフにすると 1 分以内にページから消えます。</p>
-    <p data-i18n="bit.how.p2">ページに出るのは見た目、名前、番号、成長段階、誕生日、バッジだけです。PC やその持ち主については何も出ません。</p>
-    <p data-i18n="bit.how.p3">公開すると、Bit のカードにこのページを開く QR コードが入ります。</p>
     <!-- xenon:guides --><!-- /xenon:guides -->
     </div>
   </div>
