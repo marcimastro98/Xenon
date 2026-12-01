@@ -18,6 +18,7 @@ const { MAX_COLOUR_SLOTS } = require('./corsair-link-protocol.js');
 // starts is not known, so it starts at its first slot.
 const SLOTS = new Map([
   [0x0f, { slots: 8, lit: 8, start: 0 }],      // RX RGB fan
+  [0x03, { slots: 8, lit: 8, start: 0 }],      // RX RGB MAX fan, as the RX RGB (OpenLinkHub: 8 LEDs too)
   [0x02, { slots: 18, lit: 18, start: 0, rings: [12, 6] }],   // LX RGB fan
   [0x11, { slots: 24, lit: 24, start: 10 }],   // TITAN AIO pump
   [0x06, { slots: 20, lit: 16, start: 11 }],   // LCD screen, on a pump's cap
