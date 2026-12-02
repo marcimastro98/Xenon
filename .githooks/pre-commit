@@ -1,0 +1,77 @@
+#!/bin/sh
+#
+# Refuses a commit that contains a secret.
+#
+# This repository is public: what is committed here can be read by anyone and stays in the history
+# even when a later commit removes it. GitHub's push protection stops the tokens it knows at the push;
+# this stops them one step earlier, before they exist in a commit at all.
+#
+# Runs gitleaks when it is installed (it knows many more formats) and always the patterns below, so
+# the check does not depend on an extra program being on every machine.
+#
+# Turned on by `npm install` (the `prepare` script sets core.hooksPath to .githooks).
+# For a false positive that has been checked: git commit --no-verify
+
+set -e
+
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$staged" ] && exit 0
+
+fail=0
+
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! gitleaks git --pre-commit --staged --redact --no-banner; then
+    echo ""
+    echo "  gitleaks found what looks like a secret (see above)."
+    fail=1
+  fi
+fi
+
+# Only added lines are read, so what is already in the repository never blocks a commit.
+added=$(git diff --cached -U0 | grep '^+' | grep -v '^+++' || true)
+
+report() {
+  echo ""
+  echo "  REFUSED: $1"
+  echo "  $2"
+  fail=1
+}
+
+if printf '%s' "$added" | grep -qE 'AIza[0-9A-Za-z_-]{35}'; then
+  report "Google API key" "Read it from the environment or from the user's settings."
+fi
+
+if printf '%s' "$added" | grep -qE 'BEGIN (RSA |EC |OPENSSH |PGP )?PRIVATE KEY'; then
+  report "private key" "A private key never goes into the repository."
+fi
+
+if printf '%s' "$added" | grep -qiE '(postgres|postgresql|mysql|mongodb(\+srv)?)://[^:]+:[^@[:space:]]+@'; then
+  report "connection string with a password" "Read it from the environment."
+fi
+
+if printf '%s' "$added" | grep -qE 'ghp_[0-9A-Za-z]{36}|github_pat_[0-9A-Za-z_]{22,}'; then
+  report "GitHub token" "Revoke it now at github.com/settings/tokens."
+fi
+
+if printf '%s' "$added" | grep -qE '"private_key"[[:space:]]*:'; then
+  report "service account JSON" "Service account credentials never go into the repository."
+fi
+
+for file in $staged; do
+  case "$file" in
+    *.env.example|*.env.sample|*.env.template) ;;
+    *.env|.env|.env.*|*/.env|*/.env.*)
+      report "environment file ($file)" "A .env file is never committed; commit a .env.example without values."
+      ;;
+  esac
+done
+
+if [ "$fail" -ne 0 ]; then
+  echo ""
+  echo "  Commit stopped. The repository is public: take the secret out before going on."
+  echo "  For a checked false positive: git commit --no-verify"
+  echo ""
+  exit 1
+fi
+
+exit 0

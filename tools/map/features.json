@@ -1052,9 +1052,10 @@
       "id": "project",
       "area": "upkeep",
       "name": "Project files",
-      "what": "Readme, licence, package manifest, CI workflows and store listings.",
+      "what": "Readme, licence, package manifest, CI workflows, the git hook that refuses secrets, and store listings.",
       "files": [
         ".github/**",
+        ".githooks/**",
         "*.md",
         "LICENSE",
         "package.json",

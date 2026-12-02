@@ -31,6 +31,7 @@
     "doctor": "node tools/doctor.mjs",
     "version:set": "node tools/set-version.mjs",
     "beta": "node tools/beta/cli.mjs",
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "postinstall": "node tools/link-shared.mjs",
     "native:dev": "node tools/dev.mjs --native",
     "native:build": "npm run build --workspace @xenon/native",

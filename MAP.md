@@ -144,7 +144,7 @@ Tests, tools, the website and the project files.
 | **Restructure tools** | Cut long files into short ones and prove that nothing changed: the moves, their ledgers and the gate. | `tools/restructure/**` |
 | **Website tools** | Build the site's pages, their seven languages, the demo and the search data, check them and publish them. | `tools/i18n/**` `tools/demo/**` `tools/site-review/**` `tools/site-shots/**` `tools/build-demo.mjs` `tools/build-i18n.mjs` and 19 more |
 | **Tools** | Scripts for building, releasing, measuring and checking. | `tools/**` |
-| **Project files** | Readme, licence, package manifest, CI workflows and store listings. | `.github/**` `*.md` `LICENSE` `package.json` `package-lock.json` `.*` |
+| **Project files** | Readme, licence, package manifest, CI workflows, the git hook that refuses secrets, and store listings. | `.github/**` `.githooks/**` `*.md` `LICENSE` `package.json` `package-lock.json` and 1 more |
 
 ## Keeping this map true
 
