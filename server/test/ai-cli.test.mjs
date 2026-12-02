@@ -12,7 +12,7 @@
 //    translation: a supporter's opt-in, capped, on the plan's small model.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync, mkdtempSync } from 'node:fs';
+import { writeFileSync, mkdtempSync, mkdirSync } from 'node:fs';
 import { readFileSync } from './browser-source.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -30,8 +30,8 @@ const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8').replac
 
 // ── providers and models ──────────────────────────────────────────────────
 
-test('the two subscription providers are real provider ids, nothing else is', () => {
-  for (const p of ['claudecode', 'codex']) {
+test('the three subscription providers are real provider ids, nothing else is', () => {
+  for (const p of ['claudecode', 'codex', 'antigravity']) {
     assert.equal(cli.isCliProvider(p), true);
     assert.equal(aiLocal.sanitizeProvider(p), p);
   }
@@ -318,7 +318,7 @@ test("Bit's automatic lines never spend the subscription; what the user starts m
   // Sparks only within the daily number the user picked (vitals-roast-sparks.test.mjs).
   assert.match(roast, /\} else if \(aiCli\.isCliProvider\(provider\)\) \{[\s\S]*?text = '';/);
   assert.doesNotMatch(roast, /cliOneShot/);
-  assert.match(read('../js/vitals-pet/vitals-pet.js'), /if \(\['claudecode', 'codex'\]\.includes\(provider\)\) return bank\(\);/);
+  assert.match(read('../js/vitals-pet/vitals-pet.js'), /if \(\['claudecode', 'codex', 'antigravity'\]\.includes\(provider\)\) return bank\(\);/);
   for (const route of ["'/api/ai/summarize'", "'/api/disk/advisor'"]) {
     const at = S.indexOf('reqPath === ' + route);
     assert.ok(at > 0, route);
@@ -345,13 +345,15 @@ test('voice stays local and free: nothing quietly needs a Gemini key', () => {
   assert.match(S, /aiCli\.isCliProvider\(ttsProvider\)\) \{/);
 });
 
-test('settings keep the chosen model per program, and the page offers both', () => {
+test('settings keep the chosen model per program, and the page offers all three', () => {
   const S = engineSource();
   assert.match(S, /claudeCodeModel: aiCli\.sanitizeModel\(source\.claudeCodeModel\),/);
   assert.match(S, /codexModel: aiCli\.sanitizeModel\(source\.codexModel\),/);
+  assert.match(S, /antigravityModel: aiCli\.sanitizeModel\(source\.antigravityModel\),/);
   const H = read('../index.html');
   assert.match(H, /value="claudecode" id="ai-provider-claudecode"/);
   assert.match(H, /value="codex" id="ai-provider-codex"/);
+  assert.match(H, /value="antigravity" id="ai-provider-antigravity"/);
   assert.match(H, /id="settings-cli-panel"/);
   assert.doesNotMatch(H.slice(H.indexOf('id="settings-cli-panel"'), H.indexOf('id="settings-anthropic-panel"')), /type="password"/, 'no credential field: sign-in happens in the program');
 });
@@ -361,7 +363,7 @@ test('every language has the new strings, translated', () => {
   const ctx = { module: {} };
   vm.createContext(ctx);
   vm.runInContext(SRC.slice(0, SRC.search(/^function /m)) + ';globalThis.__i18n = i18n;', ctx);
-  const keys = ['settings_cli_intro', 'settings_cli_not_installed', 'settings_cli_not_logged_in', 'settings_cli_ready', 'settings_cli_limits', 'ai_cli_not_logged_in', 'ai_cli_failed'];
+  const keys = ['settings_cli_intro', 'settings_cli_answers_only', 'settings_cli_not_installed', 'settings_cli_not_logged_in', 'settings_cli_ready', 'settings_cli_limits', 'ai_cli_not_logged_in', 'ai_cli_failed'];
   for (const [l, d] of Object.entries(ctx.__i18n)) {
     for (const k of keys) {
       assert.ok(d[k], `${l}.${k}`);
@@ -618,22 +620,141 @@ test('addMcpServer: refuses an unknown provider or an empty launch before runnin
   assert.deepEqual(await cli.addMcpServer('codex', []), { ok: false, error: 'bad_launch' });
 });
 
-test('antigravity: parses models, usage, answer JSON, and builds sandboxed print args', () => {
-  assert.equal(cli.isCliProvider('antigravity'), true);
-  const models = I.parseAntigravityModels('Fetching available models...\ngemini-4-hydrogen-low\tGemini 4 Hydrogen (Low)\ngemini-4-neon-high\tGemini 4 Neon (High)\n');
-  assert.deepEqual(models, [
+// ── Antigravity (`agy`) ──────────────────────────────────────────────────
+// It cannot switch its own tools off nor take an MCP server for one run
+// (antigravity.google/docs/cli/headless), so it gets no Xenon tools, runs in a
+// mode whose commands are refused headless, and reads the prompt on stdin.
+const agy = require('../ai/cli-antigravity.js');
+const { cliSession } = require('../ai/cli-session.js');
+
+// A stand-in `agy`: the documented stream-json exchange, plus a status mode.
+function fakeAgy({ refuse = '', models = 'gemini-4-hydrogen-low\tGemini 4 Hydrogen (Low)', modelsErr = '' } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'xenon-fake-agy-'));
+  const file = join(dir, 'agy.js');
+  writeFileSync(file, `
+    const args = process.argv.slice(2);
+    const refuse = ${JSON.stringify(refuse)};
+    if (refuse && args.includes(refuse)) { process.stderr.write('Error: unknown flag: ' + refuse + '\\n'); process.exit(1); }
+    if (args[0] === '--version') { process.stdout.write('agy 1.6.2\\n'); process.exit(0); }
+    if (args[0] === 'models') {
+      if (${JSON.stringify(modelsErr)}) { process.stderr.write(${JSON.stringify(modelsErr)} + '\\n'); process.exit(1); }
+      process.stdout.write('Fetching available models...\\n' + ${JSON.stringify(models)} + '\\n'); process.exit(0);
+    }
+    let input = '';
+    process.stdin.on('data', (d) => { input += d; });
+    process.stdin.on('end', () => {
+      const ev = JSON.parse(input.trim());
+      process.stdout.write(JSON.stringify({ event: 'init', cwd: process.cwd(), tools: ['run_command'], permission_mode: 'accept-edits' }) + '\\n');
+      const response = JSON.stringify({ args, content: ev.message.content });
+      process.stdout.write(JSON.stringify({ event: 'result', result: { status: 'SUCCESS', response, usage: { input_tokens: 7, cache_read_tokens: 3, output_tokens: 2 } } }) + '\\n');
+    });
+  `);
+  return { cmd: process.execPath, pre: [file] };
+}
+
+test('Antigravity reads the prompt on stdin, never on its command line, whole', () => {
+  const args = I.antigravityArgs('gemini-4-hydrogen-low', new Set(), 'low');
+  assert.deepEqual(args, ['--input-format', 'stream-json', '--output-format', 'stream-json', '--mode=accept-edits',
+    '--sandbox', '--disable-slash-commands', '--model', 'gemini-4-hydrogen-low', '--effort', 'low']);
+  assert.deepEqual(I.antigravityArgs('default', new Set(), ''), args.slice(0, 7), 'its own model, no effort');
+  const long = 'x'.repeat(80000);
+  const input = I.antigravityInput('SYSTEM RULES', long);
+  assert.ok(input.endsWith('\n') && input.indexOf('\n') === input.length - 1, 'one JSON line');
+  assert.deepEqual(JSON.parse(input), { event: 'user', message: { content: 'SYSTEM RULES\n\n' + long } }, 'nothing trimmed, the rules first');
+});
+
+test("Antigravity's mode is never dropped, its tidy-up flags may be", async () => {
+  assert.ok(!agy.AGY_OPTIONAL.some((f) => f.startsWith('--mode') || f.includes('format')));
+  assert.equal(I.UNKNOWN_FLAG_RE.exec('Error: unknown flag: --sandbox')[1], '--sandbox');
+  assert.equal(I.UNKNOWN_FLAG_RE.exec("error: unknown option '--safe-mode'")[1], '--safe-mode');
+  const exe = fakeAgy({ refuse: '--sandbox' });
+  const r = await I.runWithOptional(exe, (skip) => I.antigravityArgs('default', skip), agy.AGY_OPTIONAL, { input: I.antigravityInput('s', 'hi'), env: process.env, timeoutMs: 15000 });
+  const out = JSON.parse(I.parseAntigravity(r).text);
+  assert.ok(!out.args.includes('--sandbox'), 'an agy older than 1.4.4 still answers');
+  assert.ok(out.args.includes('--mode=accept-edits'));
+  const refused = await I.runWithOptional(fakeAgy({ refuse: '--mode=accept-edits' }), (skip) => I.antigravityArgs('default', skip), agy.AGY_OPTIONAL, { input: I.antigravityInput('s', 'hi'), env: process.env, timeoutMs: 15000 });
+  assert.notEqual(refused.code, 0, 'no run without the mode that refuses commands');
+});
+
+test("Antigravity's answer is the stream's result event; its errors say what went wrong", () => {
+  const line = (o) => JSON.stringify(o) + '\n';
+  const ok = I.parseAntigravity({ stdout: line({ event: 'init', tools: [] }) + line({ event: 'step_update' }) + line({ event: 'result', result: { status: 'SUCCESS', response: 'Ciao\n', usage: { input_tokens: 10, cache_read_tokens: 5, output_tokens: 2 } } }), stderr: '' });
+  assert.deepEqual(ok, { text: 'Ciao', model: '', usage: { input: 15, output: 2 } });
+  const fail = (stdout, stderr = '') => { try { I.parseAntigravity({ stdout, stderr }); } catch (e) { return [e.code, e.message]; } return null; };
+  assert.deepEqual(fail(line({ event: 'result', result: { status: 'ERROR', response: '', error: 'authentication required' } })), ['cli_not_logged_in', 'authentication required']);
+  assert.deepEqual(fail(line({ event: 'result', result: { status: 'ERROR', response: '', error: 'model not found' } })), ['cli_failed', 'model not found']);
+  assert.deepEqual(fail(line({ status: 'SUCCESS', response: 'flat' })), ['cli_failed', 'no answer'], 'only the stream-json result counts');
+  assert.deepEqual(fail('', 'Error: secret keyring is locked'), ['cli_failed', 'Error: secret keyring is locked']);
+});
+
+test("Antigravity's model list, with a tab or spaces between slug and name", () => {
+  const list = I.parseAntigravityModels('Fetching available models...\ngemini-4-neon-xhigh           Gemini 4 Neon (XHigh)\ngemini-4-hydrogen-low\tGemini 4 Hydrogen (Low)\n--evil  x\nID   NAME\n');
+  assert.deepEqual(list, [
+    { id: 'gemini-4-neon-xhigh', label: 'Gemini 4 Neon (XHigh)', light: false },
     { id: 'gemini-4-hydrogen-low', label: 'Gemini 4 Hydrogen (Low)', light: true },
-    { id: 'gemini-4-neon-high', label: 'Gemini 4 Neon (High)', light: false },
   ]);
-  assert.deepEqual(I.parseAntigravityUsage({ code: 0, stdout: 'Gemini Models\tWeekly Limit Remaining\t90%\t2026-12-08Z\n', stderr: '' }), { loggedIn: true, method: '' });
-  assert.deepEqual(I.parseAntigravityUsage({ code: 1, stdout: '', stderr: 'Not logged in' }), { loggedIn: false, method: '' });
-  const parsed = I.parseAntigravity({ stdout: '{"status":"SUCCESS","response":"ok\\n","usage":{"input_tokens":10,"cache_read_tokens":5,"output_tokens":2}}\n', stderr: '' });
-  assert.deepEqual(parsed, { text: 'ok', model: '', usage: { input: 15, output: 2 } });
-  const args = I.antigravityArgs('Sys', 'gemini-4-hydrogen-low', 'Hi', new Set(), 'low');
-  assert.ok(args.includes('--sandbox'));
-  assert.ok(args.includes('--model'));
-  assert.ok(args.includes('gemini-4-hydrogen-low'));
-  assert.ok(args.includes('--effort'));
-  assert.ok(args.includes('low'));
-  assert.ok(args.some((a) => a.startsWith('--print=Sys')));
+});
+
+test("Antigravity's status: a model list means signed in, an authentication error means not", async () => {
+  const saved = cliSession.antigravityModels;
+  try {
+    const ready = await agy.antigravityStatus(fakeAgy());
+    assert.deepEqual([ready.installed, ready.loggedIn, ready.version], [true, true, '1.6.2']);
+    assert.equal(cliSession.antigravityModels.list[0].id, 'gemini-4-hydrogen-low', 'the picker gets the same list');
+    const out = await agy.antigravityStatus(fakeAgy({ modelsErr: 'Error: authentication required' }));
+    assert.equal(out.loggedIn, false);
+    const unsure = await agy.antigravityStatus(fakeAgy({ modelsErr: 'Error: network unreachable' }));
+    assert.equal(unsure.loggedIn, null);
+    assert.match(unsure.detail, /network unreachable/);
+  } finally { cliSession.antigravityModels = saved; }
+});
+
+test('Antigravity is found where its installer puts it, even with an old PATH', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'xenon-agy-home-'));
+  const win = process.platform === 'win32';
+  const file = win ? join(home, 'agy', 'bin', 'agy.exe') : join(home, '.local', 'bin', 'agy');
+  mkdirSync(join(file, '..'), { recursive: true });
+  writeFileSync(file, '');
+  const saved = { HOME: process.env.HOME, LOCALAPPDATA: process.env.LOCALAPPDATA };
+  const cached = cliSession.antigravityCache;
+  try {
+    if (win) process.env.LOCALAPPDATA = home; else process.env.HOME = home;
+    cliSession.antigravityCache = null;
+    const exe = await require('../ai/cli-places.js').resolveAntigravity();
+    assert.equal(exe && exe.cmd, file);
+  } finally {
+    for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    cliSession.antigravityCache = cached;
+  }
+});
+
+test('a Bit turn on Antigravity gets no Xenon tools, and Bit is told it can only answer', async () => {
+  const limits = require('../ai/cli-limits.js');
+  assert.deepEqual(cli.PROVIDERS.filter(limits.cliHasTools), ['claudecode', 'codex']);
+  const saved = { exe: cliSession.antigravityCache, url: cliSession.mcpUrl };
+  const before = I.toolSessions.size;
+  try {
+    cliSession.antigravityCache = fakeAgy();
+    cliSession.mcpUrl = 'http://127.0.0.1:1/api/ai/cli/mcp';
+    let called = false;
+    const r = await cli.chat({
+      provider: 'antigravity', model: 'default', systemText: 'RULES',
+      history: [{ role: 'user', parts: [{ text: 'set a timer' }] }],
+      tools: [{ functionDeclarations: [{ name: 'set_timer', description: 'x', parameters: { type: 'OBJECT', properties: {} } }] }],
+      executeTool: () => { called = true; return {}; },
+    });
+    const seen = JSON.parse(r.text);
+    assert.ok(seen.content.startsWith('RULES\n\n') && seen.content.includes('set a timer'));
+    assert.ok(!seen.args.some((a) => /mcp|xenon|RULES|timer/i.test(a)), 'no MCP server, no prompt in argv');
+    assert.deepEqual(r.usage, { input: 10, output: 2 });
+    assert.equal(called, false);
+    assert.equal(I.toolSessions.size, before, 'no tool session was opened');
+  } finally {
+    cliSession.antigravityCache = saved.exe;
+    cliSession.mcpUrl = saved.url;
+  }
+  const chatCli = read('../ai/chat-cli.js');
+  assert.match(chatCli, /const SYS_TOOLS = aiCli\.cliHasTools\(provider\) \? SYS_MCP : SYS_NO_TOOLS;/);
+  assert.match(chatCli, /Never say you did something\./);
+  assert.deepEqual(await cli.addMcpServer('antigravity', ['node']), { ok: false, error: 'bad_provider' });
 });

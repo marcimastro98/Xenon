@@ -1,5 +1,5 @@
 'use strict';
-// Reads the answer of a Claude Code or Codex turn out of what the program printed, and says so
+// Reads the answer of a Claude Code, Codex or Antigravity turn out of what the program printed, and says so
 // when the user is not signed in.
 
 // ── one turn ────────────────────────────────────────────────────────────────
@@ -51,28 +51,27 @@ function parseCodex(r) {
   throw new CliError(NOT_LOGGED_RE.test(why) ? 'cli_not_logged_in' : 'cli_failed', why || 'no answer');
 }
 
+// Antigravity's stream-json output ends with {"event":"result","result":{status, response,
+// error?, usage}}; a status other than SUCCESS carries the reason in `error`.
 function parseAntigravity(r) {
   let res = null;
   for (const line of String(r.stdout || '').split(/\r?\n/)) {
     let e;
     try { e = JSON.parse(line); } catch { continue; }
-    if (!e || typeof e !== 'object') continue;
-    if (e.event === 'result' && e.result && typeof e.result === 'object') res = e.result;
-    else if (typeof e.status === 'string' && ('response' in e || 'error' in e)) res = e;
+    if (e && e.event === 'result' && e.result && typeof e.result === 'object') res = e.result;
   }
-  if (res) {
-    const text = typeof res.response === 'string' ? res.response.trim() : '';
-    const err = typeof res.error === 'string' ? res.error.trim() : '';
-    if (res.status === 'SUCCESS' && text) {
-      const u = res.usage || {};
-      const input = (Number(u.input_tokens) || 0) + (Number(u.cache_read_tokens) || 0);
-      return { text, model: '', usage: { input, output: Number(u.output_tokens) || 0 } };
-    }
-    const msg = err || text || String(res.status || 'error');
-    throw new CliError(NOT_LOGGED_RE.test(msg) ? 'cli_not_logged_in' : 'cli_failed', msg);
+  if (!res) {
+    const why = String(r.stderr || '').trim().slice(-400);
+    throw new CliError(NOT_LOGGED_RE.test(why) ? 'cli_not_logged_in' : 'cli_failed', why || 'no answer');
   }
-  const why = (String(r.stderr || '').trim() || String(r.stdout || '').trim()).slice(-400);
-  throw new CliError(NOT_LOGGED_RE.test(why) ? 'cli_not_logged_in' : 'cli_failed', why || 'no answer');
+  const text = typeof res.response === 'string' ? res.response.trim() : '';
+  if (res.status === 'SUCCESS' && text) {
+    const u = res.usage || {};
+    const input = (Number(u.input_tokens) || 0) + (Number(u.cache_read_tokens) || 0);
+    return { text, model: '', usage: { input, output: Number(u.output_tokens) || 0 } };
+  }
+  const msg = (typeof res.error === 'string' && res.error.trim()) || text || String(res.status || 'error');
+  throw new CliError(NOT_LOGGED_RE.test(msg) ? 'cli_not_logged_in' : 'cli_failed', msg.slice(0, 400));
 }
 
 module.exports = { CliError, NOT_LOGGED_RE, parseClaude, parseCodex, parseAntigravity };

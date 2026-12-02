@@ -1,5 +1,5 @@
 'use strict';
-// Runs the Claude Code or Codex program once for the assistant: a clean environment, a time
+// Runs the Claude Code, Codex or Antigravity program once for the assistant: a clean environment, a time
 // limit, capped output, and a second try without a flag an older version does not know.
 
 const { spawn } = require('node:child_process');
@@ -58,7 +58,8 @@ function run(exe, args, { input = '', timeoutMs = TIMEOUT_MS, env, cwd, abortOn 
 // dropped and the call tried again, rather than the whole provider failing on
 // a program one release older than this code. Only flags that are about tidiness
 // are optional; the ones that keep tools off are not.
-const UNKNOWN_FLAG_RE = /(?:unknown option|unexpected argument)\s+'(--[a-z0-9-]+)/i;
+// "unknown option '--x'" (Node), "unexpected argument '--x'" (Rust), "unknown flag: --x" (Go).
+const UNKNOWN_FLAG_RE = /(?:unknown option|unexpected argument|unknown flag:?)\s+'?(--[a-z0-9-]+)/i;
 async function runWithOptional(exe, build, optional, opts) {
   const skip = new Set();
   for (let i = 0; i <= optional.length; i++) {

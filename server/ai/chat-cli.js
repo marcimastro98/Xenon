@@ -1,4 +1,4 @@
-// One chat turn answered by the Claude Code or Codex program of the person, with their own
+// One chat turn answered by the Claude Code, Codex or Antigravity program of the person, with their own
 // subscription.
 
 // The lines of the function stood in handleRequest of server/server.js, under `if
@@ -17,13 +17,14 @@ async function chatWithCli(context) {
         // same executeAiTool as every other provider; the program's own tools
         // (shell, files, web) stay off.
         const settings = await readHubSettings().catch(() => null);
-        const rawModel = provider === 'claudecode' ? settings && settings.claudeCodeModel
-          : provider === 'antigravity' ? settings && settings.antigravityModel
-            : settings && settings.codexModel;
-        const cliModel = aiCli.sanitizeModel(rawModel);
+        const cliModel = aiCli.sanitizeModel(settings?.[aiCli.MODEL_KEYS[provider]]);
         const SYS_XLATE = (langName ? ` Tool results (especially web_search) may be written in English; ALWAYS translate and write your final answer in ${langName}, never copy the English text verbatim.` : '');
         const SYS_MCP = ' Your tools come from the "xenon" MCP server; their names may carry a prefix such as mcp__xenon__. You have no other tools: no shell, no file access, no web browsing except the web_search tool.';
-        const systemText = SYS_BASE + SYS_MCP + ((isVoice || hasAudio) ? SYS_VOICE : SYS_TEXT) + SYS_LANG + SYS_XLATE;
+        // A program that cannot take Xenon's tools (Antigravity) only talks: it must not claim
+        // it did something, nor try its own tools, which are refused anyway.
+        const SYS_NO_TOOLS = ' In this chat you have no tools at all: you cannot act on the dashboard or the PC, run commands, read files or search the web. Never say you did something. When asked to act, say in one sentence that you can only answer here, and that Claude Code or Codex, chosen in Settings → Bit, can act.';
+        const SYS_TOOLS = aiCli.cliHasTools(provider) ? SYS_MCP : SYS_NO_TOOLS;
+        const systemText = SYS_BASE + SYS_TOOLS + ((isVoice || hasAudio) ? SYS_VOICE : SYS_TEXT) + SYS_LANG + SYS_XLATE;
         try {
           const result = await aiCli.chat({
             provider, model: cliModel, systemText, history: currentMessages,

@@ -5927,6 +5927,7 @@ module.exports = {
   ai_provider_codex: 'Codex',
   ai_provider_antigravity: 'Antigravity',
   settings_cli_intro: '选择 {app} 后，Bit 使用你的订阅而不是 API 密钥：由本机安装并由你登录的 {app} 程序回答。Xenon 不会查看或保存你的登录凭据。',
+  settings_cli_answers_only: '使用 {app} 时，Bit 只会回答：它不能使用 Xenon 的命令，所以无法设置计时器、打开应用或更改仪表盘。',
   settings_cli_guide: '如何安装 {app}',
   settings_cli_status: '状态',
   settings_cli_checking: '正在检查…',

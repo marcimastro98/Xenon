@@ -5764,6 +5764,7 @@ module.exports = {
   ai_provider_codex: 'Codex',
   ai_provider_antigravity: 'Antigravity',
   settings_cli_intro: 'Avec {app}, Bit utilise votre abonnement au lieu d’une clé API : c’est le programme {app} installé sur ce PC qui répond, avec la connexion que vous avez faite vous-même. Xenon ne voit ni ne conserve vos identifiants.',
+  settings_cli_answers_only: 'Avec {app}, Bit répond simplement : il ne peut pas utiliser les commandes de Xenon, donc il ne règle pas de minuteur, n\'ouvre pas d\'app et ne modifie pas le tableau de bord.',
   settings_cli_guide: 'Comment installer {app}',
   settings_cli_status: 'État',
   settings_cli_checking: 'Vérification…',

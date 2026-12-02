@@ -5927,6 +5927,7 @@ module.exports = {
   ai_provider_codex: 'Codex',
   ai_provider_antigravity: 'Antigravity',
   settings_cli_intro: '{app}를 선택하면 Bit이 API 키 대신 구독을 사용합니다. 이 PC에 설치되어 직접 로그인한 {app} 프로그램이 답변하며, Xenon은 로그인 정보를 보거나 저장하지 않습니다.',
+  settings_cli_answers_only: '{app}에서는 Bit가 답변만 합니다. Xenon 명령을 쓸 수 없어 타이머 설정, 앱 열기, 대시보드 변경은 할 수 없습니다.',
   settings_cli_guide: '{app} 설치 방법',
   settings_cli_status: '상태',
   settings_cli_checking: '확인 중…',

@@ -77,11 +77,11 @@
       const pet = petCfg();
       if (pet.aiRoasts !== true) return bank();
       if (typeof _aiProviderReady !== 'function' || typeof _aiProviderCfg !== 'function' || !_aiProviderReady()) return bank();
-      // Bit speaks up on its own: it never spends a Claude Code / Codex
-      // subscription, and Sparks only up to the daily number the user picked
-      // (the server holds both), so skip the round trip when it would say no.
+      // Bit speaks up on its own: it never spends a Claude Code / Codex /
+      // Antigravity subscription, and Sparks only up to the daily number the user
+      // picked (the server holds both), so skip the round trip when it would say no.
       const provider = _aiProviderCfg().provider;
-      if (['claudecode', 'codex'].includes(provider)) return bank();
+      if (['claudecode', 'codex', 'antigravity'].includes(provider)) return bank();
       const onSparks = provider === 'xenon';
       if (onSparks && !(Number(pet.roastSparksCap) > 0)) return bank();
       const now = Date.now();

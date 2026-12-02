@@ -1,5 +1,5 @@
 'use strict';
-// Where the two command-line assistants are found and where they run: Codex looked up again
+// Where the command-line assistants are found and where they run: Codex looked up again
 // when its cached copy is gone, the program of a provider, and the empty private folder made
 // once per run of the server.
 
@@ -29,17 +29,24 @@ async function resolveCodex() {
   const copy = await newestCodexCopy();
   return copy ? (cliSession.codexCache = win ? { cmd: copy, pre: [] } : await asLaunch(copy)) : null;
 }
+// Where Antigravity's own installer puts the program (antigravity.google/docs/getting-started),
+// then whatever is on PATH: a Xenon started before the install has the old PATH.
+function antigravityInstalled() {
+  if (process.platform !== 'win32') return path.join(os.homedir(), '.local', 'bin', 'agy');
+  return path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'agy', 'bin', 'agy.exe');
+}
 async function resolveAntigravity() {
-  if (cliSession.antigravityCache && (cliSession.antigravityCache.pre.length || await isFile(cliSession.antigravityCache.cmd))) {
-    return cliSession.antigravityCache;
-  }
+  const cached = cliSession.antigravityCache;
+  if (cached && (cached.pre.length || await isFile(cached.cmd))) return cached;
   cliSession.antigravityCache = null;
   const win = process.platform === 'win32';
-  for (const hit of await claudeRun.whichRaw('agy')) {
+  const hits = [antigravityInstalled()].concat(await claudeRun.whichRaw('agy'));
+  for (const hit of hits) {
     const low = hit.toLowerCase();
-    if (win ? low.endsWith('.exe') : !low.endsWith('.cmd') && !low.endsWith('.ps1')) {
-      return (cliSession.antigravityCache = win ? { cmd: hit, pre: [] } : await asLaunch(hit));
-    }
+    const runnable = win ? low.endsWith('.exe') : !low.endsWith('.cmd') && !low.endsWith('.ps1');
+    if (!runnable || !await isFile(hit)) continue;
+    cliSession.antigravityCache = win ? { cmd: hit, pre: [] } : await asLaunch(hit);
+    return cliSession.antigravityCache;
   }
   return null;
 }
