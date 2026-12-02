@@ -184,7 +184,8 @@
     if (th) messages(msgs, th.messages || [], th.status === 'running');
     else if (past?.loading) msgs.appendChild(el('div', 'agy-state', t('agy_loading', 'Reading the conversation…')));
     else if (past) messages(msgs, past.messages, false);
-    else msgs.appendChild(el('div', 'agy-state', t('agy_empty', 'Ask Antigravity something, or open a conversation from Chats.')));
+    // With a card waiting, the card is the page: the hint would only be squeezed under it.
+    else if (!approvals().length) msgs.appendChild(el('div', 'agy-state', t('agy_empty', 'Ask Antigravity something, or open a conversation from Chats.')));
     if (th?.status === 'error') msgs.appendChild(el('div', 'agy-run-err', errText(th.error)));
     if (th?.status === 'error' && th.note) msgs.appendChild(el('div', 'agy-run-note', th.note));
     box.appendChild(msgs);

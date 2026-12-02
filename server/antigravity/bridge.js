@@ -20,14 +20,18 @@ const NO_CARD = new Set(['read_file', 'view_file', 'view_file_outline', 'view_co
   'find_by_name', 'grep_search', 'list_dir', 'ask_question']);
 const ARG_KEYS = ['CommandLine', 'command', 'TargetFile', 'AbsolutePath', 'Path', 'path', 'file_path', 'Url', 'url', 'Query', 'query'];
 // What a card shows is all of what it asks about. A cut command would show a harmless start while
-// the rest ran unseen, so a longer one, or one whose argument the card cannot name, gets no card
-// and agy asks in its own terminal, which shows it whole (the Claude tile's rule).
+// the rest ran unseen, so a longer one, one with more lines than a card draws, or one whose argument
+// the card cannot name, gets no card and agy asks in its own terminal, which shows it whole.
 const MAX_DETAIL = 800;
-// Characters that reverse or hide text are drawn as their code, so the card reads as what runs.
-const HIDDEN_RE = /(?![\n\t])[\p{Cc}\p{Cf}]/gu;
+const MAX_LINES = 8;
+// Characters that reverse, hide or break text are drawn as their code, so the card reads as what runs.
+const HIDDEN_RE = /(?![\n\t])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 
 const clamp = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
-const shown = (v) => v.replace(/\r\n?/g, '\n').trim().replace(HIDDEN_RE, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+// Blank lines and runs of spaces fold, so nothing can be pushed out of sight below or beside the start.
+const shown = (v) => v.replace(/\r\n?/g, '\n').split('\n')
+  .map((line) => line.replace(HIDDEN_RE, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')).replace(/[ \t]+/g, ' ').trim())
+  .filter(Boolean).join('\n');
 
 function toolOf(ev) {
   const tc = typeof ev?.toolCall === 'object' && ev.toolCall ? ev.toolCall : {};
@@ -86,7 +90,7 @@ function createBridge({ wanted = () => false, onChange = () => {}, now = Date.no
     applyHook(ev);
     const { name, detail, all } = toolOf(ev);
     if (!name || NO_CARD.has(name) || !wanted() || pending.size >= MAX_PENDING) return null;
-    if (!detail || detail.length > MAX_DETAIL) return null;
+    if (!detail || detail.length > MAX_DETAIL || detail.split('\n').length > MAX_LINES) return null;
     const id = crypto.randomBytes(8).toString('hex');
     const s = sessions.get(String(ev.conversationId || '').trim());
     const card = {

@@ -12,7 +12,7 @@
 
   function createCards({ decide, deciding, repaint }) {
     const arming = AK.createArming(ARM_MS, repaint);
-    const sheet = AK.createSheet({ className: 'agy-overlay', freeze: 'antigravity-approval', scrollers: ['.agy-dec-cmd'] });
+    const sheet = AK.createSheet({ className: 'agy-overlay', freeze: 'antigravity-approval' });
 
     function key(cls, label, a, onPress) {
       const b = el('button', 'agy-key ' + cls, label);
