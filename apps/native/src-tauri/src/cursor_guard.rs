@@ -27,6 +27,8 @@ use crate::prefs;
 /// 250 ms keeps the thread wakeup rate low for battery/idle-power on weak PCs;
 /// the restore point being up to a tick stale is imperceptible.
 const POLL_INTERVAL: Duration = Duration::from_millis(250);
+/// Idle cadence when cursor_guard is disabled or the kiosk is hidden.
+const HIDDEN_INTERVAL: Duration = Duration::from_millis(1000);
 
 /// Master switch, mirrored from `DisplayPrefs::cursor_guard` (tray toggle).
 static ENABLED: AtomicBool = AtomicBool::new(true);
@@ -96,16 +98,14 @@ pub fn start(window: &WebviewWindow) {
 
     let app = window.app_handle().clone();
     crate::crash_log::spawn_supervised("xenon-cursor-guard", move || loop {
-        thread::sleep(POLL_INTERVAL);
+        let enabled = ENABLED.load(Ordering::Relaxed);
+        let hwnd = KIOSK_HWND.load(Ordering::Relaxed);
+        let hidden = hwnd != 0 && unsafe { IsWindowVisible(hwnd) } == 0;
+        thread::sleep(if !enabled || hidden { HIDDEN_INTERVAL } else { POLL_INTERVAL });
         if app.get_webview_window("main").is_none() {
             break; // window destroyed → stop the watcher
         }
-        if !ENABLED.load(Ordering::Relaxed) {
-            continue;
-        }
-        let hwnd = KIOSK_HWND.load(Ordering::Relaxed);
-        if hwnd != 0 && unsafe { IsWindowVisible(hwnd) } == 0 {
-            thread::sleep(HIDDEN_INTERVAL); // hidden kiosk → no touches to guard
+        if !enabled || hidden {
             continue;
         }
         let (Some((x, y)), Some(rect)) = (cursor_pos(), kiosk_rect()) else {

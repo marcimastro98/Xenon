@@ -130,16 +130,17 @@ pub fn start(window: &WebviewWindow) {
         let mut last_fg: isize = 0;
         let mut tick: u32 = 0;
         loop {
-            thread::sleep(POLL_INTERVAL);
-            if app.get_webview_window("main").is_none() {
+            let kiosk = KIOSK_HWND.load(Ordering::Relaxed);
+            let hidden = kiosk != 0 && unsafe { IsWindowVisible(kiosk) } == 0;
+            let enabled = ENABLED.load(Ordering::Relaxed);
+            thread::sleep(if !enabled || hidden { HIDDEN_INTERVAL } else { POLL_INTERVAL });
+            tick = tick.wrapping_add(1);
+            if tick.is_multiple_of(REASSERT_TICKS) && app.get_webview_window("main").is_none() {
                 break; // window destroyed → stop the watcher
             }
-            let kiosk = KIOSK_HWND.load(Ordering::Relaxed);
-            if kiosk != 0 && unsafe { IsWindowVisible(kiosk) } == 0 {
-                thread::sleep(HIDDEN_INTERVAL); // hidden kiosk → no focus to defend
+            if !enabled || hidden {
                 continue;
             }
-            tick = tick.wrapping_add(1);
             let fg = unsafe { GetForegroundWindow() };
             if fg != 0 && fg != KIOSK_HWND.load(Ordering::Relaxed) {
                 LAST_FOREGROUND.store(fg, Ordering::Relaxed);

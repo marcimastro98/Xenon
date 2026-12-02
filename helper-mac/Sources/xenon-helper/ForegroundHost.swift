@@ -29,6 +29,11 @@ enum ForegroundHost {
             report()
         }
         report()
+        // Stdin EOF = parent is gone; exit cleanly instead of polling WindowServer forever.
+        DispatchQueue.global(qos: .utility).async {
+            while readLine(strippingNewline: false) != nil {}
+            exit(0)
+        }
         // Same reason as HotkeyHost: the NSWorkspace notification is an AppKit
         // one, and AppKit's own run loop is what reliably delivers it. The
         // timer would fire under a bare RunLoop, the focus-change push would

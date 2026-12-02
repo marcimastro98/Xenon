@@ -104,8 +104,14 @@ pub(super) fn watch() {
 
 fn run_watcher(app: &AppHandle) {
     let mut last: Option<(f64, f64)> = None;
+    let mut idle_ticks: u32 = 0;
     loop {
-        std::thread::sleep(WATCH_EVERY);
+        let interval = if idle_ticks >= 10 {
+            std::time::Duration::from_millis(150)
+        } else {
+            WATCH_EVERY
+        };
+        std::thread::sleep(interval);
         if !WANTED.load(Ordering::Relaxed) {
             WATCHING.store(false, Ordering::SeqCst);
             if !WANTED.load(Ordering::Relaxed) || WATCHING.swap(true, Ordering::SeqCst) {
@@ -115,8 +121,10 @@ fn run_watcher(app: &AppHandle) {
         let p = NSEvent::mouseLocation();
         let now = Some((p.x, p.y));
         if now == last {
+            idle_ticks = idle_ticks.saturating_add(1);
             continue;
         }
+        idle_ticks = 0;
         last = now;
         if !QUEUED.swap(true, Ordering::Relaxed) && app.run_on_main_thread(tick).is_err() {
             WATCHING.store(false, Ordering::SeqCst);

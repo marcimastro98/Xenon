@@ -90,12 +90,27 @@ pub fn run(app: AppHandle, gen: u32) {
     let start = Instant::now();
     let mut hold = Hold::default();
     let mut first = true;
+    let mut idle_ticks: u32 = 0;
     while pad::live(gen) {
         let (any, down) = ask(&app, first).unwrap_or((false, false));
         first = false;
         if hold.step(down, start.elapsed().as_millis() as u64) {
             pad::fire(&app);
         }
-        std::thread::sleep(if any { READ_EVERY } else { LOOK_EVERY });
+        let wait = if !any {
+            idle_ticks = 0;
+            LOOK_EVERY
+        } else if down {
+            idle_ticks = 0;
+            READ_EVERY
+        } else {
+            idle_ticks = idle_ticks.saturating_add(1);
+            if idle_ticks >= 10 {
+                std::time::Duration::from_millis(150)
+            } else {
+                READ_EVERY
+            }
+        };
+        std::thread::sleep(wait);
     }
 }
