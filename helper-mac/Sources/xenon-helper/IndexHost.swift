@@ -159,6 +159,7 @@ enum IndexHost {
         let fm = FileManager.default
         let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey, .nameKey]
 
+        let keySet = Set(keys)
         for root in roots {
             guard !capped else { incomplete.append(root); continue }
             // skipsPackageDescendants is deliberately NOT set: an .app bundle is
@@ -184,7 +185,7 @@ enum IndexHost {
             while let url = e.nextObject() as? URL {
                 if out.count & 1023 == 0 { waitWhileHeld() }
                 if out.count >= FileIndex.maxEntries { capped = true; truncated = true; break }
-                guard let values = try? url.resourceValues(forKeys: Set(keys)) else { continue }
+                guard let values = try? url.resourceValues(forKeys: keySet) else { continue }
                 // Never descend through a link: it would make the walk unbounded
                 // and could count another volume into this root's total.
                 if values.isSymbolicLink == true { e.skipDescendants(); continue }
@@ -632,9 +633,8 @@ enum IndexHost {
         guard let stream = FSEventStreamCreate(
             kCFAllocatorDefault, callback, &context, paths,
             FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
-            1.0,   // coalesce a second of churn: a build directory is thousands
-                   // of events and one rescan answers all of them
-            UInt32(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer)
+            5.0,   // coalesce bursts of churn before waking up
+            UInt32(kFSEventStreamCreateFlagNone)
         ) else { return }
         watcherStream = stream
         FSEventStreamSetDispatchQueue(stream, DispatchQueue.global(qos: .utility))
@@ -642,6 +642,7 @@ enum IndexHost {
     }
 
     static var refreshPending = false
+    static var lastWalkEnd: CFAbsoluteTime = 0
     static let refreshLock = NSLock()
 
     // While a game runs the walk stands still, and with it every refresh, since
@@ -664,15 +665,23 @@ enum IndexHost {
     }
 
     // Coalesced: a rebuild is expensive and a burst of events must cost one.
+    // Normal background writes (full == false) are rate-limited to at most once
+    // every 60s so browser caches/logs don't trigger continuous full-disk walks;
+    // dropped-event rebuilds (full == true) run after a short 3s debounce.
     static func scheduleRefresh(full: Bool) {
         refreshLock.lock()
         if refreshPending { refreshLock.unlock(); return }
         refreshPending = true
+        let sinceLast = CFAbsoluteTimeGetCurrent() - lastWalkEnd
         refreshLock.unlock()
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 3) {
+        let delay: TimeInterval = full ? 3.0 : max(15.0, 60.0 - sinceLast)
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + delay) {
             let (list, capped, cappedRoots) = walk(rootList) { _, _ in }
             index.setEntries(list, capped: capped, cappedRoots: cappedRoots)
-            refreshLock.lock(); refreshPending = false; refreshLock.unlock()
+            refreshLock.lock()
+            lastWalkEnd = CFAbsoluteTimeGetCurrent()
+            refreshPending = false
+            refreshLock.unlock()
         }
     }
 }
