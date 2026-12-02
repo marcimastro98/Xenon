@@ -529,9 +529,14 @@
       "supportersOnly": true,
       "locked": true,
       "trial": "now",
+      "contents": {
+        "pages": 1,
+        "widgets": 1
+      },
       "featured": "on",
       "description": "A car stereo for your real music, on a page of its own. Your song is printed on the tape label and every album gets its own cassette. The reels turn only while music plays, the knob sets your real volume, and a finger on a reel winds through the song. Six keys store what Spotify is playing. After dark the legends light up and a warm lamp lights the tape.",
       "category": "media",
+      "topic": "music-video",
       "tags": [
         "music",
         "spotify",
@@ -549,9 +554,8 @@
       "shots": 4,
       "activeFrom": "2026-11-19T00:00:00+01:00",
       "addedAt": "2026-11-08",
-      "codeFile": true,
-      "updatedAt": "2026-11-19",
-      "topic": "music-video"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "haunted-house",
