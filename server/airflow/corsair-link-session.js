@@ -64,6 +64,10 @@ function createLinkSession({ link, leadingZero, now = Date.now }) {
   }
 
   let coloursOpen = false;
+  // A long frame goes in several reports, one at a time, each answered before the next.
+  async function paintFrame(data) {
+    for (const cmd of P.COMMAND.colours(data)) done(await send(cmd), 'colours');
+  }
   const software = async () => {
     coloursOpen = false;
     return done(await send(P.COMMAND.software()), 'software mode');
@@ -72,7 +76,7 @@ function createLinkSession({ link, leadingZero, now = Date.now }) {
     await send(P.COMMAND.closeColours());
     done(await send(P.COMMAND.openColours()), 'open colours');
     // An empty frame first, as iCUE sends one before its first colours.
-    done(await send(P.COMMAND.colours([])), 'colours');
+    await paintFrame([]);
     coloursOpen = true;
   }
 
@@ -135,7 +139,7 @@ function createLinkSession({ link, leadingZero, now = Date.now }) {
     /** @param {number[]} data a whole frame (P.colourData) */
     paint: (data) => serial(() => inMode(async () => {
       if (!coloursOpen) await openColours();
-      done(await send(P.COMMAND.colours(data)), 'colours');
+      await paintFrame(data);
     })),
     /** Whether the colour handle is still open: false after the hub was found back in hardware mode. */
     coloursOpen: () => coloursOpen,
