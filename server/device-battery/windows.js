@@ -80,7 +80,7 @@ async function read({ ask = true, guard = createGuard() } = {}) {
   const open = guard.wrapReports(openReports);
   const logitech = await readLogitech(open);
   const razerDevices = await readRazer(guarded);
-  const direct = await readDirect({ list: hid.list, open: guarded.open, openReports: open, peers, leadingZero: true });
+  const direct = await readDirect({ list: hid.list, open: guarded.open, openReports: open, peers, leadingZero: true, xinputHost: true });
   const standard = await readStandard(hid, hasOwnProtocol, guard).catch(() => []);
   return [...logitech, ...razerDevices, ...direct, ...standard, ...passive];
 }

@@ -1,8 +1,10 @@
 'use strict';
 // Runs the table in brands/ against the HID devices plugged in. A model says which
 // collection to talk to and how to read it:
-//   { label, products, read(io), kind?, page?, usage?, usbInterface?, size?, feature?, listenOnly?, vendor?, named? }
+//   { label, products, read(io), kind?, page?, usage?, usbInterface?, size?, feature?, listenOnly?, vendor?, named?, xinputHost? }
 // `named` is for a chip maker's vendor id, which other products share: no match, no bytes.
+// `xinputHost` is for a pad that answers only while the system's XInput driver reads it: it is
+// asked only through a transport that says `xinputHost` (Windows).
 // `kind` is what every product id of the model is (mouse, keyboard, headset, controller); a
 // model whose ids mix kinds leaves it out, and a reading can still say it (a receiver's slot).
 // `io` is all a model can do: ask (a report out, a matching report back), listen (no
@@ -102,8 +104,9 @@ async function readOne(model, info, transport, infos) {
   return named(model, info, await read(model, info, transport, infos));
 }
 
-// transport: { list, open, openReports, peers, leadingZero }. A model with no usage to go
-// by can fit several collections: the first that answers ends the search for that device.
+// transport: { list, open, openReports, peers, leadingZero, xinputHost? }. A model with no
+// usage to go by can fit several collections: the first that answers ends the search for
+// that device.
 async function readDirect(transport) {
   const infos = await transport.list({ vendorIds });
   const devices = new Map();
@@ -111,6 +114,7 @@ async function readDirect(transport) {
     const key = productKey(info.vendorId, info.productId);
     const model = byProduct.get(key);
     if (!model || devices.has(key) || !fits(model, info)) continue;
+    if (model.xinputHost && !transport.xinputHost) continue;
     const found = await readOne(model, info, transport, infos).catch(() => []);
     if (found.length) devices.set(key, found);
   }

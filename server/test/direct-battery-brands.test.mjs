@@ -468,6 +468,30 @@ test('8BitDo Pro 3: only padding is no reading', async () => {
   assert.deepEqual(await listenTo(model(0x2DC8, 0x6009), [report(20, { 0: 0x04 })]), []);
 });
 
+// The receiver's answer for the pad behind it: a header, then the level at byte 18.
+function ultimate2(level, header = '02 04 04 00 21 01') {
+  const r = Buffer.alloc(64);
+  bytes(header).copy(r);
+  r[18] = level;
+  return r;
+}
+
+test('8BitDo Ultimate 2: one fixed query, and the level the receiver answers for the pad', async () => {
+  const { readings, sent } = await readReports(model(0x2DC8, 0x310B), [ultimate2(64)]);
+  assert.deepEqual(readings, [{ percent: 64, charging: null }]);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].length, 64);
+  startsWith(sent[0], '81 04 21 01 00 00 06');
+  assert.ok(sent[0].subarray(7).every((b) => b === 0), 'the rest of the query is zeros');
+});
+
+test('8BitDo Ultimate 2: another answer, a level of 0 or past 100, and silence are no reading', async () => {
+  const pad = model(0x2DC8, 0x310B);
+  assert.deepEqual((await readReports(pad, [ultimate2(64, '02 04 04 00 01 00'), ultimate2(0)])).readings, []);
+  assert.deepEqual((await readReports(pad, [ultimate2(101)])).readings, []);
+  assert.deepEqual((await readReports(pad, [])).readings, []);
+});
+
 test('Switch: the level of 0 to 4 and the charging bit', async () => {
   const pad = model(NINTENDO, 0x2009);
   assert.deepEqual(await listenTo(pad, ['30 00 90']), [{ percent: 100, charging: true }]);

@@ -36,6 +36,13 @@ const POLL_ATTEMPTS = 6;
 const POLL_DELAY_MS = 30;                  // a dongle needs a moment to reach the mouse
 const FALLBACK_NAME = 'Razer device';
 
+// Razer numbers its mice, and the docks that relay a mouse's answers, below 0x0100: every id
+// in OpenRazer's mouse driver is, and none of its keyboards, keypads or headsets. Past it the
+// kind stays unknown, since one range there mixes keyboards, laptops and an eGPU.
+const LAST_MOUSE_ID = 0x00FF;
+// A Mouse Dock Pro answers for the mouse on it, so the name says whose battery it is.
+const DOCK_NAME = /^(?:razer\s+)?(mouse dock\b.*)$/i;
+
 function checksum(report) {
   let sum = 0;
   for (let i = CHECKSUM_FROM; i < AT_CHECKSUM; i++) sum ^= report[i];
@@ -74,6 +81,15 @@ async function exchange(link, transaction, command, delay) {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+function shownName(product) {
+  const name = String(product || '').replace(/\s+(dongle|receiver)$/i, '').trim();
+  const dock = DOCK_NAME.exec(name);
+  if (dock) return `Razer mouse (${dock[1]})`;
+  return name || FALLBACK_NAME;
+}
+
+const kindOf = (productId) => (productId <= LAST_MOUSE_ID ? 'mouse' : 'unknown');
+
 // null when this is not a battery device, or its mouse is off behind the dongle.
 async function readRazer(link, name, { delay = wait } = {}) {
   for (const transaction of TRANSACTION_IDS) {
@@ -81,7 +97,7 @@ async function readRazer(link, name, { delay = wait } = {}) {
     if (!level || !level[1]) continue;
     const charging = await exchange(link, transaction, COMMAND_CHARGING, delay).catch(() => null);
     return {
-      name: String(name || '').replace(/\s+(dongle|receiver)$/i, '').trim() || FALLBACK_NAME,
+      name: shownName(name),
       percent: Math.round((level[1] / LEVEL_MAX) * 100),
       charging: charging ? charging[1] === 1 : null,
     };
@@ -106,7 +122,7 @@ async function readRazerDevices(hid, interfaces) {
   for (const info of interfaces) {
     if (devices.has(info.productId)) continue;   // one USB device, several interfaces
     const device = await readInterface(hid, info).catch(() => null);
-    if (device) devices.set(info.productId, { ...device, source: 'razer' });
+    if (device) devices.set(info.productId, { ...device, source: 'razer', kind: kindOf(info.productId) });
   }
   return [...devices.values()];
 }
