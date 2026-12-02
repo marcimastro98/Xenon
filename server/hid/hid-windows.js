@@ -151,9 +151,19 @@ async function listAll() {
   return found;
 }
 
-async function open(info) {
+/**
+ * @param {any} info an interface of list()
+ * @param {{ noAccess?: boolean }} [opts] noAccess: when Windows refuses read/write, as it does
+ *   for a mouse or keyboard collection it keeps for itself, open it with no access: feature
+ *   reports still go through (hidapi's windows/hid.c does the same). Only a reader that asks
+ *   for it: a writer to a collection Windows keeps would be a change in what it reaches.
+ */
+async function open(info, { noAccess = false } = {}) {
   const a = load();
-  const handle = await call(a.createFile, info.path, GENERIC_READ_WRITE, FILE_SHARE_READ_WRITE, null, OPEN_EXISTING, 0, null);
+  let handle = await call(a.createFile, info.path, GENERIC_READ_WRITE, FILE_SHARE_READ_WRITE, null, OPEN_EXISTING, 0, null);
+  if (handle === INVALID_HANDLE && noAccess) {
+    handle = await call(a.createFile, info.path, 0, FILE_SHARE_READ_WRITE, null, OPEN_EXISTING, 0, null);
+  }
   if (handle === INVALID_HANDLE) throw new Error('could not open the USB device');
   const len = info.featureLength || 64;
   let closed = false;

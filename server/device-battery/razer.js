@@ -89,8 +89,10 @@ async function readRazer(link, name, { delay = wait } = {}) {
   return null;
 }
 
+// A Razer mouse answers on its mouse collection (OpenRGB opens interface 0, usage page 1,
+// usage 2), which Windows keeps for itself: a handle with no access is enough for these.
 async function readInterface(hid, info) {
-  const link = await hid.open(info);
+  const link = await hid.open(info, { noAccess: true });
   try {
     return await readRazer(link, info.product);
   } finally {
