@@ -79,15 +79,28 @@ function runPowerShellWorker(scriptPath, args = [], timeout = 8000) {
   });
 }
 
+// Deduplicate concurrent calls to the same collector so a worker timeout or
+// restart never causes a stampede of parallel powershell.exe fallback spawns.
+const _inFlightCollectors = new Map();
+
 // Run a read-only collector through the persistent worker, falling back to a
 // one-shot spawn on any worker problem. Returns the same parsed-JSON object as
 // runPowerShellScript, so call sites are unchanged.
-async function runCollector(scriptPath, args = [], timeout = 8000) {
-  try {
-    return parseJsonOutput(await runPowerShellWorker(scriptPath, args, timeout));
-  } catch {
-    return runPowerShellScript(scriptPath, args, timeout);
-  }
+function runCollector(scriptPath, args = [], timeout = 8000) {
+  const key = scriptPath + '\0' + JSON.stringify(args);
+  const existing = _inFlightCollectors.get(key);
+  if (existing) return existing;
+  const promise = (async () => {
+    try {
+      return parseJsonOutput(await runPowerShellWorker(scriptPath, args, timeout));
+    } catch {
+      return runPowerShellScript(scriptPath, args, timeout);
+    } finally {
+      _inFlightCollectors.delete(key);
+    }
+  })();
+  _inFlightCollectors.set(key, promise);
+  return promise;
 }
 
 module.exports = { _ensureWorker, runPowerShellWorker, runCollector };
