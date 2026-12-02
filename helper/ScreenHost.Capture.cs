@@ -51,69 +51,49 @@ internal static partial class ScreenHost
         private void Loop()
         {
             var frameMs = Math.Max(1, 1000 / _fps);
-            const int keepaliveMs = 1000; // re-send a static frame at most ~1/s
             using var encParams = new EncoderParameters(1);
             encParams.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, (long)_quality);
-
-            // Reuse the full-monitor capture buffer, optional scaled buffer, and JPEG stream
-            // across frames to avoid 60fps GDI+/heap churn.
-            using var shot = new Bitmap(_mon.Width, _mon.Height, PixelFormat.Format32bppArgb);
-            using var shotG = Graphics.FromImage(shot);
-            var needsScale = _mon.Width > _maxW || _mon.Height > _maxH;
-            Bitmap? scaledBmp = null;
-            Graphics? scaledG = null;
-            if (needsScale)
+            while (!_cts.IsCancellationRequested)
             {
-                var ratio = Math.Min((double)_maxW / _mon.Width, (double)_maxH / _mon.Height);
-                var w = Math.Max(1, (int)Math.Round(_mon.Width * ratio));
-                var h = Math.Max(1, (int)Math.Round(_mon.Height * ratio));
-                scaledBmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
-                scaledG = Graphics.FromImage(scaledBmp);
-                scaledG.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.Bilinear;
-            }
-            using var ms = new MemoryStream();
-
-            try
-            {
-                while (!_cts.IsCancellationRequested)
+                try
                 {
-                    var started = Environment.TickCount64;
-                    try
-                    {
-                        Capture(shotG);
-                        // Hash the captured pixels BEFORE scaling/encoding so a static
-                        // screen costs almost nothing (the encode is the expensive part).
-                        var hash = FastHash(shot);
-                        var now = Environment.TickCount64;
-                        var changed = hash != _lastHash;
-                        if (changed || now - _lastEmitTicks >= keepaliveMs)
-                        {
-                            Bitmap outBmp;
-                            if (needsScale && scaledBmp != null && scaledG != null)
-                            {
-                                scaledG.DrawImage(shot, 0, 0, scaledBmp.Width, scaledBmp.Height);
-                                outBmp = scaledBmp;
-                            }
-                            else
-                            {
-                                outBmp = shot;
-                            }
-                            EmitFrame(outBmp, encParams, ms);
-                            _lastHash = hash;
-                            _lastEmitTicks = now;
-                        }
-                    }
-                    catch { /* transient capture failure: skip this frame */ }
-
-                    var elapsed = (int)(Environment.TickCount64 - started);
-                    var wait = frameMs - elapsed;
-                    if (wait > 0 && _cts.Token.WaitHandle.WaitOne(wait)) break;
+                    using var buffers = new FrameBuffers(_mon.Width, _mon.Height, _maxW, _maxH);
+                    RunFrames(buffers, encParams, frameMs);
+                    return;
                 }
+                // This runs on its own thread, where an escaped exception ends the helper. Buffers
+                // that cannot be made (GDI+ out of memory, a monitor gone) are tried again, as a
+                // failed frame always was.
+                catch { }
+                if (_cts.Token.WaitHandle.WaitOne(1000)) return;
             }
-            finally
+        }
+
+        private void RunFrames(FrameBuffers buffers, EncoderParameters encParams, int frameMs)
+        {
+            const int keepaliveMs = 1000; // re-send a static frame at most ~1/s
+            while (!_cts.IsCancellationRequested)
             {
-                scaledG?.Dispose();
-                scaledBmp?.Dispose();
+                var started = Environment.TickCount64;
+                try
+                {
+                    Capture(buffers.ShotGraphics);
+                    // Hash the captured pixels BEFORE scaling/encoding so a static
+                    // screen costs almost nothing (the encode is the expensive part).
+                    var hash = FastHash(buffers.Shot);
+                    var now = Environment.TickCount64;
+                    if (hash != _lastHash || now - _lastEmitTicks >= keepaliveMs)
+                    {
+                        EmitFrame(buffers.Output(), encParams, buffers.Jpeg);
+                        _lastHash = hash;
+                        _lastEmitTicks = now;
+                    }
+                }
+                catch { /* transient capture failure: skip this frame */ }
+
+                var elapsed = (int)(Environment.TickCount64 - started);
+                var wait = frameMs - elapsed;
+                if (wait > 0 && _cts.Token.WaitHandle.WaitOne(wait)) return;
             }
         }
 

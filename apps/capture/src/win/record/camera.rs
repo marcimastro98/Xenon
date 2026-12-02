@@ -258,7 +258,10 @@ mod device {
                 let mut line = std::ptr::null_mut();
                 let mut pitch = 0i32;
                 b2.Lock2D(&mut line, &mut pitch)?;
-                if pitch.unsigned_abs() as usize >= row {
+                // `out` is reused and still holds an older picture: a frame that cannot
+                // be read whole is no frame, never a mix of the two.
+                let whole = pitch.unsigned_abs() as usize >= row;
+                if whole {
                     for y in 0..h as isize {
                         let from = line.offset(y * pitch as isize);
                         std::ptr::copy_nonoverlapping(
@@ -269,6 +272,7 @@ mod device {
                     }
                 }
                 b2.Unlock2D()?;
+                Ok(whole)
             } else {
                 let mut data = std::ptr::null_mut();
                 let mut len = 0u32;
@@ -276,8 +280,10 @@ mod device {
                 let n = out.len().min(len as usize);
                 std::ptr::copy_nonoverlapping(data, out.as_mut_ptr(), n);
                 buffer.Unlock()?;
+                // A short buffer leaves the rest black, as a fresh one did.
+                out[n..].fill(0);
+                Ok(true)
             }
-            Ok(true)
         }
     }
 }
