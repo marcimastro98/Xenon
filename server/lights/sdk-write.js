@@ -39,14 +39,39 @@ async function writeDeviceGradient(dev, palette) {
   if (await pushLeds(dev, fx.paletteGradient(palette, dev.ledIds.length))) bridge.lastWrite.set(dev.id, key);
 }
 
+// Compare a per-LED colour array against the previous write for `deviceId` without
+// allocating per-LED strings on every animation tick.
+function sameFrame(deviceId, tag, colors) {
+  const prev = bridge.lastWrite.get(deviceId);
+  if (!prev || typeof prev !== 'object' || prev.tag !== tag || prev.buf.length !== colors.length) return false;
+  const buf = prev.buf;
+  for (let i = 0; i < colors.length; i++) {
+    const c = colors[i];
+    const packed = c ? ((c.r & 0xff) << 16) | ((c.g & 0xff) << 8) | (c.b & 0xff) : -1;
+    if (buf[i] !== packed) return false;
+  }
+  return true;
+}
+
+function saveFrame(deviceId, tag, colors) {
+  const prev = bridge.lastWrite.get(deviceId);
+  const buf = (prev && typeof prev === 'object' && prev.buf.length === colors.length)
+    ? prev.buf
+    : new Int32Array(colors.length);
+  for (let i = 0; i < colors.length; i++) {
+    const c = colors[i];
+    buf[i] = c ? ((c.r & 0xff) << 16) | ((c.g & 0xff) << 8) | (c.b & 0xff) : -1;
+  }
+  bridge.lastWrite.set(deviceId, { tag, buf });
+}
+
 // Paint one frame of an effect across the device's LEDs (fx-look.js pass: one colour per
 // LED, brightness applied). The frame itself is the on-change key, so a still or slow effect
 // writes only when a LED actually changed.
 async function writeDeviceFrame(dev, colors) {
   if (!dev || !sinkReady(dev) || !colors || colors.length !== dev.ledIds.length) return;
-  const key = 'fx:' + colors.map(c => (c ? `${c.r},${c.g},${c.b}` : '-')).join('|');
-  if (bridge.lastWrite.get(dev.id) === key) return;
-  if (await pushLeds(dev, colors)) bridge.lastWrite.set(dev.id, key);
+  if (sameFrame(dev.id, 1, colors)) return;
+  if (await pushLeds(dev, colors)) saveFrame(dev.id, 1, colors);
 }
 
 // Paint the lighting map of a 'custom' device: each LED its own colour or effect,
@@ -60,9 +85,8 @@ async function writeDeviceCustom(dev, mode, follow, under = null) {
     dev, follow, under, temperature: bridge.config.effects.temperature ? bridge.layers.base : null, album: effectiveAlbum(),
     pump: (count) => pumpRing.frame(bridge.accent, count), brightness: bridge.config.brightness, nowMs: Date.now(),
   });
-  const key = 'custom:' + frame.map(c => (c ? `${c.r},${c.g},${c.b}` : '-')).join('|');
-  if (bridge.lastWrite.get(dev.id) === key) return;
-  if (await pushLeds(dev, frame)) bridge.lastWrite.set(dev.id, key);
+  if (sameFrame(dev.id, 2, frame)) return;
+  if (await pushLeds(dev, frame)) saveFrame(dev.id, 2, frame);
 }
 
 // Where a device's colours go: the iCUE SDK, or a controller Xenon drives itself.
