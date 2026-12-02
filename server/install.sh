@@ -421,7 +421,10 @@ register_macos_app_agent() {
   # process its bundle identity, which is what the permission is attached to.
   # It also exits immediately, so there is deliberately no KeepAlive here —
   # macOS does not restart GUI apps, and a KeepAlive on a command that always
-  # exits cleanly would spin.
+  # exits cleanly would spin. `--args --autostart` tells the app this is a
+  # sign-in, not the user opening it: without it the app showed its window (in
+  # "Widgets only", its menu) at every sign-in whenever this agent started it
+  # before the app's own login entry did. A running app ignores the arguments.
   cat > "$PLIST" <<PLIST_EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -434,6 +437,8 @@ register_macos_app_agent() {
     <string>/usr/bin/open</string>
     <string>-a</string>
     <string>$app</string>
+    <string>--args</string>
+    <string>--autostart</string>
   </array>
   <key>RunAtLoad</key>
   <true/>
