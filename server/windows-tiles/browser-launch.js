@@ -15,9 +15,9 @@ const {
 function readDevToolsPort(portFile, timeoutMs) {
   return new Promise((resolve, reject) => {
     const deadline = Date.now() + (timeoutMs || 8000);
-    const tick = () => {
+    const tick = async () => {
       let txt = '';
-      try { txt = fs.readFileSync(portFile, 'utf8'); } catch (e) { txt = ''; }
+      try { txt = await fs.promises.readFile(portFile, 'utf8'); } catch (e) { txt = ''; }
       const lines = txt.split('\n').map((l) => l.trim()).filter(Boolean);
       if (lines.length >= 2 && /^\d+$/.test(lines[0])) {
         resolve({ port: Number(lines[0]), wsPath: lines[1] });
