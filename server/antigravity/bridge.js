@@ -44,7 +44,7 @@ function visible(text) {
   let marks = -1;   // marks drawn on the letter before; -1 when the last thing drawn was no letter
   for (const c of text) {
     const mark = MARK_RE.test(c);
-    const draw = mark ? marks >= 0 && marks < MAX_MARKS : SHOWN_RE.test(c) && !BLANK_RE.test(c);
+    const draw = !BLANK_RE.test(c) && (mark ? marks >= 0 && marks < MAX_MARKS : SHOWN_RE.test(c));
     out += draw ? c : codeOf(c);
     if (mark) marks = draw ? marks + 1 : -1;
     else marks = draw && /^\p{L}$/u.test(c) ? 0 : -1;
