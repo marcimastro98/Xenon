@@ -1015,8 +1015,15 @@
       "supportersOnly": true,
       "locked": true,
       "perfWarning": true,
+      "contents": {
+        "theme": 1,
+        "widgets": 1,
+        "scenes": 1,
+        "decks": 1
+      },
       "description": "A night pack built on a real orb web, and a tile where the web IS the gauge: three wedges, one each for CPU, GPU and RAM, each woven out to its own load, with the spider sitting on the busiest. Plus a scene that hangs you from a line down an avenue, sun setting at the end of it.",
       "category": "style",
+      "topic": "pc",
       "tags": [
         "silk",
         "gauge",
@@ -1034,9 +1041,8 @@
       "shots": 3,
       "active": false,
       "addedAt": "2026-08-05",
-      "updatedAt": "2026-10-02",
-      "codeFile": true,
-      "topic": "pc"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "dgm-telemetry",
