@@ -135,6 +135,7 @@ function onOpenaiModelSelect(v) { onAiModelSelect('openaiModel', v); }
 const AI_CLI_INFO = {
   claudecode: { app: 'Claude Code', login: 'claude auth login', guide: 'https://code.claude.com/docs/en/setup', key: 'claudeCodeModel' },
   codex: { app: 'Codex', login: 'codex login', guide: 'https://developers.openai.com/codex/cli', key: 'codexModel' },
+  antigravity: { app: 'Antigravity CLI', login: 'agy', guide: 'https://antigravity.google/product/antigravity-cli/', key: 'antigravityModel' },
 };
 let _aiCliSeq = 0;
 function _aiCliText(k, info, extra) {

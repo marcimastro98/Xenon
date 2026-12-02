@@ -43,7 +43,7 @@ function voiceForLang(lang) {
 // 'claudecode'/'codex' are the user's own subscription through the official
 // Claude Code / Codex program (ai-cli.js); 'localapi' is a server the user runs
 // on this PC that speaks the OpenAI API (ai-local-server.js).
-const AI_PROVIDERS = Object.freeze(['gemini', 'ollama', 'localapi', 'openai', 'anthropic', 'claudecode', 'codex', 'xenon']);
+const AI_PROVIDERS = Object.freeze(['gemini', 'ollama', 'localapi', 'openai', 'anthropic', 'claudecode', 'codex', 'antigravity', 'xenon']);
 function sanitizeProvider(value) {
   return AI_PROVIDERS.includes(value) && value !== 'gemini' ? value : 'gemini';
 }

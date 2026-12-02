@@ -6,6 +6,7 @@
 const cliSession = {
   // ── locating the programs ───────────────────────────────────────────────────
   codexCache: null,
+  antigravityCache: null,
   // An empty folder of our own: no project files, no CLAUDE.md or AGENTS.md for
   // the program to pick up, nothing of the user's for it to wander into.
   //
@@ -21,6 +22,7 @@ const cliSession = {
   // Only if the program cannot be asked does Claude Code fall back to its
   // family aliases, which it resolves to the newest model of each family.
   codexModels: { at: 0, list: null },
+  antigravityModels: { at: 0, list: null },
   mcpUrl: '',
   active: 0,
 };

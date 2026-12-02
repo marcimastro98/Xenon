@@ -2,7 +2,7 @@
 // The limits of the assistant's subscription providers (Claude Code, Codex): which they are,
 // how long a turn may take, how much text is kept, and what a model name may look like.
 
-const PROVIDERS = Object.freeze(['claudecode', 'codex']);
+const PROVIDERS = Object.freeze(['claudecode', 'codex', 'antigravity']);
 const TIMEOUT_MS = 180000;          // a long reasoning answer, not a hung child
 const TOOL_TIMEOUT_MS = 300000;     // a turn that may call several dashboard tools
 const STATUS_TIMEOUT_MS = 30000;  // a first start on Windows can take a while

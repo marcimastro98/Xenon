@@ -617,3 +617,23 @@ test('addMcpServer: refuses an unknown provider or an empty launch before runnin
   assert.deepEqual(await cli.addMcpServer('gemini', ['node']), { ok: false, error: 'bad_provider' });
   assert.deepEqual(await cli.addMcpServer('codex', []), { ok: false, error: 'bad_launch' });
 });
+
+test('antigravity: parses models, usage, answer JSON, and builds sandboxed print args', () => {
+  assert.equal(cli.isCliProvider('antigravity'), true);
+  const models = I.parseAntigravityModels('Fetching available models...\ngemini-4-hydrogen-low\tGemini 4 Hydrogen (Low)\ngemini-4-neon-high\tGemini 4 Neon (High)\n');
+  assert.deepEqual(models, [
+    { id: 'gemini-4-hydrogen-low', label: 'Gemini 4 Hydrogen (Low)', light: true },
+    { id: 'gemini-4-neon-high', label: 'Gemini 4 Neon (High)', light: false },
+  ]);
+  assert.deepEqual(I.parseAntigravityUsage({ code: 0, stdout: 'Gemini Models\tWeekly Limit Remaining\t90%\t2026-12-08Z\n', stderr: '' }), { loggedIn: true, method: '' });
+  assert.deepEqual(I.parseAntigravityUsage({ code: 1, stdout: '', stderr: 'Not logged in' }), { loggedIn: false, method: '' });
+  const parsed = I.parseAntigravity({ stdout: '{"status":"SUCCESS","response":"ok\\n","usage":{"input_tokens":10,"cache_read_tokens":5,"output_tokens":2}}\n', stderr: '' });
+  assert.deepEqual(parsed, { text: 'ok', model: '', usage: { input: 15, output: 2 } });
+  const args = I.antigravityArgs('Sys', 'gemini-4-hydrogen-low', 'Hi', new Set(), 'low');
+  assert.ok(args.includes('--sandbox'));
+  assert.ok(args.includes('--model'));
+  assert.ok(args.includes('gemini-4-hydrogen-low'));
+  assert.ok(args.includes('--effort'));
+  assert.ok(args.includes('low'));
+  assert.ok(args.some((a) => a.startsWith('--print=Sys')));
+});

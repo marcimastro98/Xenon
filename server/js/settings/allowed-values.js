@@ -118,8 +118,8 @@ const BG_CUSTOM_CODE_MAX = 60000;
 const SURFACE_KINDS = ['auto', 'screen', 'phone', 'both'];
 // Every provider id Xenon AI knows, mirrored from ai-local.js AI_PROVIDERS.
 // Up here because normalizeSettings reads them at load (see SURFACE_KINDS).
-const AI_PROVIDER_IDS = ['gemini', 'ollama', 'localapi', 'openai', 'anthropic', 'claudecode', 'codex', 'xenon'];
-const AI_CLI_PROVIDERS = ['claudecode', 'codex'];
+const AI_PROVIDER_IDS = ['gemini', 'ollama', 'localapi', 'openai', 'anthropic', 'claudecode', 'codex', 'antigravity', 'xenon'];
+const AI_CLI_PROVIDERS = ['claudecode', 'codex', 'antigravity'];
 // How often the sensor readings refresh, in ms. Mirrors SENSOR_RATE_MS in
 // server.js — the server clamps to this same set, so an out-of-range value
 // saved by anything else lands back on the default rather than being honoured.

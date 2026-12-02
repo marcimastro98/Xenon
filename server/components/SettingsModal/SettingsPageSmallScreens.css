@@ -23,6 +23,7 @@
 /* ── Narrow: rows stack, the rail folds into a picker ── */
 @container settings-page (max-width: 980px) {
   #settings-overlay .settings-row > .ai-provider-toggle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #settings-overlay .ai-prov-col { display: none; }
 }
 @container settings-page (max-width: 640px) {
   #settings-overlay .sa-hint { grid-template-columns: minmax(0, 1fr); justify-items: start; }
