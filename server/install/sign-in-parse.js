@@ -164,6 +164,6 @@ function desktopEntryOff(text) {
 }
 
 module.exports = {
-  filetimeToMs, taskListed, subkeyListed, runEntry, runEntryOff, commandProgram, isProgram, bootSession, inUnit, procStartTicks,
+  filetimeToMs, taskListed, subkeyListed, regValue, runEntry, runEntryOff, commandProgram, isProgram, bootSession, inUnit, procStartTicks,
   ticksBetweenMs, sessionEnv, hasDisplay, desktopEntryOff,
 };

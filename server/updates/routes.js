@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { DATA_DIR } = require('../engine/paths.js');
 const { readPwshJson } = require('../powershell/read-json.js');
+const { appInstalled } = require('../install/native-app-installed.js');
 
 /** @type {Record<string, (req: any, res: any, context: any) => Promise<void>>} */
 const branches = {
@@ -31,14 +32,8 @@ const branches = {
       // 'installed' must reflect the app actually on disk, NOT just the chosen-
       // surface marker: uninstalling the native app leaves the marker as 'native',
       // so keying the promo off the marker alone kept it hidden after an uninstall.
-      // The kiosk installs per-user to %LOCALAPPDATA%\Xenon\xenon-native.exe.
-      let installed = false;
-      if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
-        try {
-          await fs.promises.access(path.join(process.env.LOCALAPPDATA, 'Xenon', 'xenon-native.exe'));
-          installed = true;
-        } catch { /* exe absent -> not installed */ }
-      }
+      // The app may sit in a folder chosen in its setup, not only %LOCALAPPDATA%\Xenon.
+      const installed = process.platform === 'win32' && (await appInstalled());
       // The installer (install-native.ps1) is Windows only: on a Mac or Linux the app
       // comes as its own download, and the promo would offer what cannot run there.
       json({ mode, installed, offered: process.platform === 'win32' });

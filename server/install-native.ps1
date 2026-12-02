@@ -51,6 +51,7 @@ foreach ($dir in @(
   }
 }
 $Repo = 'marcimastro98/Xenon'
+. (Join-Path $PSScriptRoot 'install\native-app-dirs.ps1')
 
 # Progress marker the dashboard polls (GET /api/native/install-status) so the
 # install button can show downloading -> installing -> done/error instead of a
@@ -153,8 +154,9 @@ try {
     # Started from the file the hash handle still holds: released only now.
     $lock.Dispose(); $lock = $null
     $proc.WaitForExit()
-    $appExe = Join-Path $env:LOCALAPPDATA 'Xenon\xenon-native.exe'
-    if (Test-Path $appExe) {
+    # Where the setup put it: a reinstall keeps a folder the person chose.
+    $appExe = Get-NativeAppExe
+    if ($appExe) {
       try { Start-Process -FilePath $appExe -WorkingDirectory (Split-Path -Parent $appExe) } catch { }
       Write-InstallStatus 'done' ''
     } else {

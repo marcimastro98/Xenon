@@ -9,7 +9,7 @@
         Spotlight, browser tile), scheduled tasks, the legacy Windows service
       * what Xenon set up inside other programs: its hooks and status line in
         Claude Code, and the "start Ollama at login" entry (Ollama itself stays)
-      * the native kiosk app (%LOCALAPPDATA%\Xenon), its autostart + uninstall
+      * the native kiosk app (wherever its setup put it), its autostart + uninstall
         registry entries, and its config (%APPDATA%/%LOCALAPPDATA%\com.marcimastro98.xenon)
       * bundled/downloaded extras inside the folder: node_modules, PresentMon,
         Xenon Helper, Whisper.cpp, the embedded-browser adblock
@@ -71,6 +71,7 @@ $serverDir   = Join-Path $root 'server'
 $dataDir     = Join-Path $serverDir 'data'
 $localAppData = [Environment]::GetFolderPath('LocalApplicationData')
 $appData      = [Environment]::GetFolderPath('ApplicationData')
+. (Join-Path $PSScriptRoot 'install\native-app-dirs.ps1')   # where the app is
 
 # -- output helpers -----------------------------------------------------------
 function Step($m) { Write-Host "`n== $m" -ForegroundColor Cyan }
@@ -470,13 +471,12 @@ Remove-RegValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 'XenonEdge
 
 # -- 3) native kiosk app ------------------------------------------------------
 Step 'Removing the native app'
-$nativeUninstaller = Join-Path (Join-Path $localAppData 'Xenon') 'uninstall.exe'
-if (Test-Path -LiteralPath $nativeUninstaller) {
+foreach ($nativeUninstaller in @(Get-NativeAppUninstallers)) {   # all found before the first run removes the entry
   if ($DryRun) { Info "$tag would run the native app uninstaller ($nativeUninstaller /S)" }
   else {
     Start-Process -FilePath $nativeUninstaller -ArgumentList '/S' -Wait -ErrorAction SilentlyContinue
     Start-Sleep -Seconds 1
-    Ok 'ran the native app uninstaller'
+    Ok "ran the native app uninstaller ($nativeUninstaller)"
   }
 }
 Remove-PathSafe (Join-Path $localAppData 'Xenon') 'native app folder (%LOCALAPPDATA%\Xenon)'

@@ -1272,9 +1272,9 @@ function Register-UninstallEntry {
   }
   foreach ($candidate in @(
     (Join-Path $root 'apps\native\src-tauri\icons\icon.ico'),
-    (Join-Path $env:LOCALAPPDATA 'Xenon\xenon-native.exe')
+    (Get-NativeAppExe)
   )) {
-    if (Test-Path -LiteralPath $candidate) { $values['DisplayIcon'] = $candidate; break }
+    if ($candidate -and (Test-Path -LiteralPath $candidate)) { $values['DisplayIcon'] = $candidate; break }
   }
   # The size Windows shows beside the entry, in KB. Best-effort: a blank column
   # is not worth failing the install over, and node_modules makes the walk the
@@ -1744,26 +1744,6 @@ function Install-NativeAppIfPresent {
   return $false
 }
 
-# Resolve the installed native app exe. The Tauri NSIS bundle installs per-user
-# (installMode currentUser) into %LOCALAPPDATA%\Xenon; the binary keeps the
-# cargo name (xenon-native.exe), not the product name. Fall back to the NSIS
-# uninstall registry key in case a future bundle changes the location - note
-# its InstallLocation value is stored WITH literal quotes.
-function Get-NativeAppExe {
-  $dirs = @((Join-Path $env:LOCALAPPDATA 'Xenon'))
-  try {
-    $reg = Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Xenon' -ErrorAction Stop
-    if ($reg.InstallLocation) { $dirs += $reg.InstallLocation.Trim('"') }
-  } catch { }
-  foreach ($dir in ($dirs | Select-Object -Unique)) {
-    foreach ($name in @('xenon-native.exe', 'Xenon.exe')) {
-      $path = Join-Path $dir $name
-      if (Test-Path $path) { return $path }
-    }
-  }
-  return $null
-}
-
 # Launch the freshly installed kiosk. The silent NSIS install never starts the
 # app, and the app registers its own login autostart only on first run - so
 # without this the user ends the install with nothing on screen. Safe to call
@@ -1887,6 +1867,7 @@ Start-InstallLog
 # Before ANY component is installed or any task is registered: refuse to make a
 # temporary folder the permanent home of the backend (never returns if it fires).
 . (Join-Path $PSScriptRoot 'install\other-install.ps1')
+. (Join-Path $PSScriptRoot 'install\native-app-dirs.ps1')
 $volatileReason = Get-VolatileRootReason $root
 if ($volatileReason) { Invoke-RelocateFromVolatileRoot $volatileReason }
 Invoke-OtherInstallCheck
