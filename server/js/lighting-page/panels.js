@@ -49,6 +49,10 @@
     return UI().tr(key, fallback);
   }
 
+  // The Fans section of the Xenon menu, where Airflow starts (a LINK hub lights up only then).
+  const opensMenu = () => !!(window.XenonMenuPanel && typeof window.XenonMenuPanel.open === 'function');
+  const openFans = () => window.XenonMenuPanel.open('airflow');
+
   function fixButton(rerender, row, goConnections) {
     if (row.fix === 'board') {
       return UI().button('settings-btn primary', 'lighting_board_take', 'Comandale con Xenon', async () => {
@@ -56,6 +60,7 @@
         rerender();
       });
     }
+    if (row.fix === 'fans') return opensMenu() ? UI().button('settings-btn', 'lighting_open_fans', 'Apri Ventole', openFans) : null;
     return row.fix === 'connections' ? UI().button('settings-btn', 'lighting_go_connections', 'Apri Connessioni', goConnections) : null;
   }
 

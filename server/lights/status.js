@@ -4,6 +4,7 @@
 const external = require('./lighting-external.js');
 const native = require('../lighting-native/index.js');
 const { probe: boardProbe } = require('../lighting-native/board-probe.js');
+const held = require('../lighting-native/held.js');
 const keyLook = require('./lighting-key-look.js');
 const pumpRing = require('./pump-ring.js');
 const { bridge } = require('./bridge-state.js');
@@ -86,7 +87,7 @@ function getStatus() {
   };
   // Lights that could take back the look they had in iCUE (icue-import.js): names only.
   status.icueImport = icueImport.offer(status.devices).map(({ id, name }) => ({ id, name }));
-  status.drivers = driversOf({ ...status, wanted: shouldConnect(), icueHere: icueHere() });
+  status.drivers = driversOf({ ...status, wanted: shouldConnect(), icueHere: icueHere(), idle: held.idle() });
   return status;
 }
 

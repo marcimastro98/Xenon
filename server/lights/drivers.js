@@ -7,6 +7,8 @@
 
 // Providers Xenon reaches through a program running on the PC rather than the lights themselves.
 const THROUGH_APP = new Set(['chroma', 'openrgb', 'homeassistant']);
+// Why a controller that is only held at times is not now (held.js idle), as the page says it.
+const IDLE_WHY = Object.freeze({ 'airflow-off': 'lighting_link_airflow_off', 'not-allowed': 'lighting_link_not_allowed' });
 // Programs that paint the motherboard themselves (lighting-native/board-apps.js), by process name.
 const BOARD_APP_NAMES = Object.freeze({
   icue: 'iCUE', gcc: 'GIGABYTE Control Center', openrgb: 'OpenRGB', signalrgb: 'SignalRGB',
@@ -20,6 +22,7 @@ const BOARD_APP_NAMES = Object.freeze({
  *   providers?: Array<{ id: string, name: string, needsPairing?: boolean, reason?: string|null,
  *     devices?: Array<{ id: string, name?: string, host?: string, optedIn?: boolean, paired?: boolean }> }>,
  *   pumpRing?: { owns?: boolean },
+ *   idle?: Array<{ id: string, name: string, maker?: string, why: string }>,
  * }} s
  */
 function driversOf(s) {
@@ -33,6 +36,9 @@ function driversOf(s) {
     rows.push(other && boards.has(d.id) ? { ...row, who: 'other', through: other, reasonKey: 'lighting_board_other' } : row);
   }
   rows.push(...corsairRows(s, devices.filter((x) => x.source !== 'native').length));
+  // A controller another part of Xenon takes only at times (Airflow's LINK hub). With iCUE
+  // connected, iCUE lights it.
+  if (!s.connected) for (const c of Array.isArray(s.idle) ? s.idle : []) rows.push(idleRow(c));
   const n = s.native || {};
   if (!n.enabled && !s.connected && n.idleBoards > 0) {
     rows.push({ id: 'board', nameKey: 'lighting_native_title', who: 'nobody', reasonKey: 'lighting_board_idle', fix: 'board' });
@@ -53,6 +59,11 @@ function corsairRows(s, count) {
   if (!s.available) return [{ id: 'icue', name: 'Corsair', who: 'nobody', reasonKey: 'lighting_sdk_missing', fix: 'connections' }];
   if (!s.wanted) return [];
   return [{ id: 'icue', name: 'Corsair', who: 'nobody', reasonKey: 'lighting_icue_off_hint', reason: s.reason || '', fix: 'connections' }];
+}
+
+function idleRow(c) {
+  const reasonKey = IDLE_WHY[c.why] || IDLE_WHY['airflow-off'];
+  return { id: c.id, name: c.name, brand: c.maker || '', who: 'nobody', reasonKey, fix: 'fans' };
 }
 
 function boardAppsOf(n) {
