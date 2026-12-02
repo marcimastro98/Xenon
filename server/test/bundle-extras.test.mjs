@@ -11,6 +11,7 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const CONTENTS = read('../js/presets/bundle-contents.js');
 const EXTRAS = read('../js/presets/bundle-extras.js');
+const LIGHTS = read('../js/presets/theme-lights.js');
 
 // The page as far as the module sees it: a server that answers GETs from `answers` and
 // records every POST.
@@ -32,6 +33,7 @@ function load({ answers = {}, layers = null, refuse = [] } = {}) {
   vm.createContext(ctx);
   vm.runInContext(CONTENTS, ctx);
   ctx.LayersModel = { normalize: (l) => ({ widgets: (l && l.widgets) || [] }) };
+  vm.runInContext(LIGHTS, ctx);
   vm.runInContext(EXTRAS, ctx);
   return { BX: ctx.BundleExtras, posts };
 }
@@ -119,4 +121,19 @@ test("a package's pump styles are read from their packed manifests, so the impor
   const broken = { id: 'b', payload: { files: [{ path: 'manifest.json', data: '%%%' }] } };
   assert.deepEqual(plain(BX.pumpStyleShapes([broken, { id: 'n' }, null])), [], 'nothing readable, nothing offered');
   assert.deepEqual(plain(BX.pumpStyleShapes(undefined)), []);
+});
+
+test("the lights take a package's theme only when the person ticked it", async () => {
+  const lighting = { animation: { style: 'lava', color: '#ff3d1f', speed: 80 }, manualColor: '', deviceModes: {} };
+  const deps = { applyIcons: async () => true, applySounds: async () => true };
+  const data = { theme: { accent: '#c3132e' } };
+  const quiet = load({ answers: { '/settings': { settings: { lighting } } } });
+  await quiet.BX.apply(data, null, { ...deps });
+  await quiet.BX.apply(data, null, { ...deps, choose: { pump: true } });
+  assert.deepEqual(quiet.posts, [], 'no choice, or a window without the row: the lights stay as they are');
+  const ticked = load({ answers: { '/settings': { settings: { lighting } } } });
+  await ticked.BX.apply(data, null, { ...deps, choose: { lights: true } });
+  assert.equal(ticked.posts.length, 1);
+  assert.equal(ticked.posts[0].path, '/api/lighting/effects');
+  assert.equal(ticked.posts[0].body.animation.color, '#c3132e');
 });

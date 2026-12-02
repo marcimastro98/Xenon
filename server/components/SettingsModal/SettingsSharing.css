@@ -109,6 +109,10 @@
 .preset-bundle-extras .preset-check-main { flex-direction: column; align-items: flex-start; gap: 2px; }
 .preset-bundle-extras .preset-check-name { white-space: normal; }
 .preset-bundle-extras .preset-check-meta { flex: initial; }
+/* The lights' row while Xenon's lights are off: readable, with the button that turns them on there. */
+.preset-check-row.is-offer:has(input:disabled) { opacity: 1; cursor: default; }
+.preset-check-row.is-offer input[type="checkbox"] { opacity: 0.45; }
+.preset-check-action { flex: none; margin-left: auto; }
 .preset-bundle-widgets { margin: 0 0 12px; }
 /* Live "your package will contain" footer + why-disabled note. */
 .preset-bundle-summary { font-weight: 600; color: var(--text, #e7e9ee); margin-top: 10px; }

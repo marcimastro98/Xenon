@@ -8,6 +8,7 @@
 //   build(picked, ids)      the data for the rows picked
 //   previewInto(body, data) the import window's choices for them, and what will not apply here
 //   pumpStyleShapes(widgets) the shapes its pump screen styles draw (the pump's choice covers them)
+// The theme on the PC's lights, the last choice of the window, is js/presets/theme-lights.js.
 //   apply(data, tx, deps)   install them, each through the path that checks it on the server
 // Ownership never travels: Bit wears only the clothes the person already has.
 (() => {
@@ -103,7 +104,7 @@
     const mt = document.createElement('span');
     mt.className = 'preset-check-meta'; mt.textContent = meta;
     main.append(nm, mt); row.append(cb, main); body.appendChild(row);
-    return { cb, mt };
+    return { cb, mt, row };
   }
 
   // A package's pump screen styles (manifest `pumpStyle`; `pump` lists the shapes they draw, true
@@ -137,7 +138,9 @@
     const pump = BC.readPump(data.pump);
     const styled = pumpStyleShapes(data.widgets);
     const outfit = BC.readOutfit(data.outfit);
-    if (!desktop.length && !pump && !styled.length && !outfit.length) return () => ({});
+    const TL = window.ThemeLights;
+    const lights = !!TL && !!TL.accentOf(data.theme);
+    if (!desktop.length && !pump && !styled.length && !outfit.length && !lights) return () => ({});
     const list = document.createElement('div');
     list.className = 'preset-check-list preset-bundle-extras';
     body.appendChild(list);
@@ -145,6 +148,7 @@
     if (desktop.length) rows.desktop = choiceRow(list, tr('bundle_apply_desktop', 'Put its widgets on my desktop'), tr('bundle_pick_desktop_meta', '{n} widgets placed').replace('{n}', String(desktop.length)), true);
     if (pump || styled.length) rows.pump = choiceRow(list, tr('bundle_apply_pump', 'Set up my pump screen with it'), pumpMeta(pump, data), true);
     if (outfit.length) rows.outfit = choiceRow(list, tr('bundle_apply_outfit', 'Dress Bit in it'), tr('bundle_outfit_own', 'Bit puts on only the clothes it already has.'), true);
+    if (lights) rows.lights = choiceRow(list, tr('bundle_apply_lights', "Light my PC in the theme's colours"), '', false);
     explainHere(rows, outfit, pump ? null : styled);
     return () => Object.fromEntries(Object.entries(rows).map(([k, r]) => [k, r.cb.checked && !r.cb.disabled]));
   }
@@ -169,6 +173,7 @@
       if (!have) off(rows.outfit, tr('bundle_outfit_none', 'Bit has none of these clothes yet.'));
       else if (have < outfit.length) rows.outfit.mt.textContent = tr('bundle_outfit_some', 'Bit has {n} of these {total} and puts those on.').replace('{n}', String(have)).replace('{total}', String(outfit.length));
     }
+    if (rows.lights) window.ThemeLights.say(rows.lights, await getJson('/api/lighting/status'));
   }
 
   async function placeDesktop(list) {
@@ -209,6 +214,9 @@
     if (pump && want('pump')) counts.pump = await setPump(pump);
     const outfit = BC.readOutfit(d.outfit);
     if (outfit.length && want('outfit')) counts.outfit = await dress(outfit);
+    // Only when ticked: no package carries the lights, so no choice means they stay as they are.
+    const accent = window.ThemeLights?.accentOf(d.theme);
+    if (accent && deps.choose?.lights === true) await window.ThemeLights.apply(accent);
     const clean = BC.normalize(counts) || {};
     return { counts: clean, any: Object.keys(clean).length > 0 };
   }
