@@ -18,12 +18,12 @@
   let pollFallbackTimers = [];
   let reconnectDelay = 2000;
   let streamDropped = false;   // the stream errored since it last opened
-  // First server version seen on this page load. A LATER status event carrying a
-  // different version means the server self-updated while this page stayed open
-  // (typical for the Xeneon Edge screen) — the stale client JS must reload, or
-  // its outdated normalizers can corrupt shared state on its next save (the
-  // v3.7→v4 "all widgets full screen" layout corruption).
+  // The version this page was built for (the `?v=` of its scripts), else the first one reported. A
+  // newer one in a status means the server updated under this page (typical for the Edge screen) or it
+  // is the copy the app showed while the PC did not answer (sw.js): the stale JS must reload, or its
+  // old normalizers can corrupt shared state on its next save (the v3.7→v4 layout corruption).
   let serverVersionSeen = '';
+  try { serverVersionSeen = (new URL(document.currentScript.src).searchParams.get('v') || '').replace(/-[0-9a-z]+-[0-9a-z]+$/, ''); } catch { /* no version on the URL */ }
   // Reload FORWARD only, once per version, per tab session. A duplicate/stale
   // OLD server still answering the port (e.g. left running after an update)
   // makes the reported version flip-flop old↔new; reloading toward it would

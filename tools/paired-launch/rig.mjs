@@ -66,6 +66,7 @@ export function doorEnvironment(base, folder, ports, cert, log) {
     XENON_PORT: String(ports.plain), XENON_BIND_HOST: '127.0.0.1', NODE_PATH: path.join(REPO, 'node_modules'),
     XENON_RIG_NO_NETWORK: '1', XENON_RIG_HTTPS_DOOR: '1', XENON_RIG_TLS_NAME: TLS_NAME,
     XENON_RIG_TLS_CERT: cert.cert, XENON_RIG_TLS_KEY: cert.key, XENON_RIG_HTTPS_PORT: String(ports.door), XENON_RIG_HTTPS_LOG: log,
+    XENON_RIG_SILENT_FILE: path.join(folder, 'door-silent'),
     NODE_OPTIONS: [base.NODE_OPTIONS, ...preloads].filter(Boolean).join(' '),
   };
 }
@@ -150,6 +151,8 @@ export async function startCopy({ ports, keep = false, base }) {
       plain: (o) => ask({ port: ports.plain, ...o }),
       door: (o) => ask({ port: ports.door, tls: cert.cert, ...o, headers: { Host: `${TLS_NAME}:${ports.door}`, ...(o.headers || {}) } }),
       serverLog: () => { try { return readFileSync(path.join(folder, 'server.log'), 'utf8'); } catch { return ''; } },
+      /** The door answers nothing while `on`, like a PC that is off; its held requests go through after. */
+      silence: (on) => { const file = path.join(folder, 'door-silent'); if (on) writeFileSync(file, ''); else rmSync(file, { force: true }); },
     };
   } catch (e) {
     let said = '';

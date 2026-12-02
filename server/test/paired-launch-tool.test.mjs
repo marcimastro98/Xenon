@@ -44,6 +44,7 @@ test('the copy runs off the network, under its own folders, with the stand-in lo
     assert.equal(env.XENON_RIG_TLS_NAME, TLS_NAME);
     assert.match(env.NODE_OPTIONS, /^--max-old-space-size=4096 --require ".*no-network\.cjs" --require ".*https-door\.cjs"$/);
     assert.ok(env.LOCALAPPDATA.startsWith(folder) && env.TEMP.startsWith(folder) && env.HOME.startsWith(folder));
+    assert.ok(env.XENON_RIG_SILENT_FILE.startsWith(folder), 'the switch that silences the door is the copy\'s own file');
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
 
@@ -93,6 +94,25 @@ test('the stand-in finds the engine\'s Tailscale module and only that, and moves
   assert.equal(door.doorPort(3443, { XENON_RIG_HTTPS_PORT: '3544' }), 3544);
   assert.equal(door.doorPort(3058, { XENON_RIG_HTTPS_PORT: '3544' }), 3058);
   assert.equal(door.doorPort(3443, {}), 3443);
+});
+
+test('a silenced door holds a request unanswered, and answers it once the silence ends', async () => {
+  const folder = mkdtempSync(path.join(os.tmpdir(), 'paired-launch-silent-'));
+  try {
+    const silent = path.join(folder, 'door-silent');
+    let answered = 0;
+    door.whenHeard(silent, () => { answered++; }, 20);
+    assert.equal(answered, 1, 'no silence: answered at once');
+    writeFileSync(silent, '');
+    door.whenHeard(silent, () => { answered++; }, 20);
+    await new Promise((done) => setTimeout(done, 120));
+    assert.equal(answered, 1, 'held while the PC is silent');
+    rmSync(silent);
+    await new Promise((done) => setTimeout(done, 120));
+    assert.equal(answered, 2, 'answered once it is back');
+    door.whenHeard(undefined, () => { answered++; });
+    assert.equal(answered, 3, 'a door with no switch always answers');
+  } finally { rmSync(folder, { recursive: true, force: true }); }
 });
 
 test('one log line per request: the fetch headers, the status, and whether the cookie came, never its value', () => {

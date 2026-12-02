@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadPlaywright } from '../toast-gallery/shoot.mjs';
 import { TLS_NAME, rigPorts, startCopy } from './rig.mjs';
+import { offlineScenarios } from './offline.mjs';
 import { scenarios, startLauncher, workFolder } from './scenarios.mjs';
 
 const LAUNCH_HEADERS = { 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document', Accept: 'text/html' };
@@ -80,7 +81,8 @@ async function main() {
     const pair = await rig.plain({ method: 'POST', pathname: '/api/remote-access/pair', body: {} });
     const code = JSON.parse(pair?.text || '{}').code;
     if (!code) throw new Error(`no pairing code: ${pair?.status} ${pair?.text?.slice(0, 120)}`);
-    const list = [...scenarios({ pw, rig, launcher, code, work, state }), ['WebKit and Firefox draw the launch page and stay on it', () => otherEngines(pw, rig)]];
+    const list = [...scenarios({ pw, rig, launcher, code, work, state }), ...offlineScenarios({ pw, rig, launcher, work, state }),
+      ['WebKit and Firefox draw the launch page and stay on it', () => otherEngines(pw, rig)]];
     for (const [name, run] of list) {
       let problems;
       try { problems = await run(); } catch (e) { problems = [`threw: ${e.message.split('\n')[0]}`]; }
