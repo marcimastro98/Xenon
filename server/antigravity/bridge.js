@@ -19,19 +19,24 @@ const STALE_MS = 10 * 60 * 1000;
 const NO_CARD = new Set(['read_file', 'view_file', 'view_file_outline', 'view_code_item',
   'find_by_name', 'grep_search', 'list_dir', 'ask_question']);
 const ARG_KEYS = ['CommandLine', 'command', 'TargetFile', 'AbsolutePath', 'Path', 'path', 'file_path', 'Url', 'url', 'Query', 'query'];
-// What a card shows is all of what it asks about. A cut command would show a harmless start while
-// the rest ran unseen, so a longer one, one with more lines than a card draws, or one whose argument
-// the card cannot name, gets no card and agy asks in its own terminal, which shows it whole.
+// What a card shows is exactly what it asks about, never rewritten. A cut command would show a
+// harmless start while the rest ran unseen, so a longer one, one with more lines than a card draws,
+// one padded with blank lines or long runs of spaces or tabs (they could push the rest out of
+// sight), or one whose argument the card cannot name, gets no card: agy asks in its own terminal.
 const MAX_DETAIL = 800;
 const MAX_LINES = 8;
+const PADDING_RE = /\n[ \t]*\n|[ \t]{9,}|\t\t/;
 // Characters that reverse, hide or break text are drawn as their code, so the card reads as what runs.
 const HIDDEN_RE = /(?![\n\t])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 
 const clamp = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
-// Blank lines and runs of spaces fold, so nothing can be pushed out of sight below or beside the start.
-const shown = (v) => v.replace(/\r\n?/g, '\n').split('\n')
-  .map((line) => line.replace(HIDDEN_RE, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')).replace(/[ \t]+/g, ' ').trim())
-  .filter(Boolean).join('\n');
+/** The command as the card draws it, or '' when the card must not (see above). */
+function shown(v) {
+  const text = v.trim();
+  if (text.split('\n').length > MAX_LINES || PADDING_RE.test(text)) return '';
+  const out = text.replace(HIDDEN_RE, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  return out.length > MAX_DETAIL ? '' : out;
+}
 
 function toolOf(ev) {
   const tc = typeof ev?.toolCall === 'object' && ev.toolCall ? ev.toolCall : {};
@@ -90,7 +95,7 @@ function createBridge({ wanted = () => false, onChange = () => {}, now = Date.no
     applyHook(ev);
     const { name, detail, all } = toolOf(ev);
     if (!name || NO_CARD.has(name) || !wanted() || pending.size >= MAX_PENDING) return null;
-    if (!detail || detail.length > MAX_DETAIL || detail.split('\n').length > MAX_LINES) return null;
+    if (!detail) return null;
     const id = crypto.randomBytes(8).toString('hex');
     const s = sessions.get(String(ev.conversationId || '').trim());
     const card = {
