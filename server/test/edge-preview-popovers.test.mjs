@@ -58,8 +58,9 @@ test('the dropdown converts between layout and on-screen pixels', () => {
   const at = CS.indexOf('function positionPanel(');
   const body = CS.slice(at, CS.indexOf('\n  function open()', at));
   assert.match(body, /probe\.height \/ panel\.offsetHeight/, 'the ratio is measured, not read off a transform');
-  assert.match(body, /panel\.scrollHeight \* scale/, 'the natural height becomes on-screen pixels');
-  assert.match(body, /\(h \/ scale\) \+ 'px'/, 'and max-height goes back to layout pixels');
+  assert.match(body, /\(panel\.scrollHeight \+ panel\.offsetHeight - panel\.clientHeight\) \* scale/,
+    'the natural height, the panel border included, becomes on-screen pixels');
+  assert.match(body, /maxHeight = Math\.ceil\(h \/ scale\) \+ 'px'/, 'and max-height goes back to layout pixels, rounded up');
   // The self-correcting second pass has to divide by it too, or it undershoots
   // by exactly the scale factor and never lands.
   assert.match(body, /\(wantLeft - got\.left\) \/ scale/);

@@ -87,7 +87,6 @@
      for absolutely-positioned ones. */
   max-height: 60vh;
   overflow-y: auto;
-  scrollbar-width: thin;
   box-shadow: 0 16px 40px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.3);
   animation: cs-drop-in 0.16s ease;
 }
