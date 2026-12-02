@@ -263,5 +263,7 @@ test('link: on Windows the command is a wrapper in the data folder, or quoted wh
   const spaced = link.hookCommand({ platform: 'win32', node: 'C:\\Program Files\\nodejs\\node.exe', dataDir: 'C:\\Users\\Dev User\\Xenon' });
   assert.match(spaced, /^"C:\\Program Files\\nodejs\\node\.exe" ".+hook\.js" ".+antigravity-bridge\.json"$/);
   const posix = link.hookCommand({ platform: 'darwin', node: '/usr/local/bin/node', dataDir: '/Users/dev/Library/Xenon data' });
-  assert.match(posix, /^'\/usr\/local\/bin\/node' '.+hook\.js' '\/Users\/dev\/Library\/Xenon data\/antigravity-bridge\.json'$/);
+  // Built from the host's path.join as well: on a Windows runner it joins with a backslash.
+  const bridge = path.join('/Users/dev/Library/Xenon data', 'antigravity-bridge.json');
+  assert.ok(posix.startsWith("'/usr/local/bin/node' '") && posix.endsWith("hook.js' '" + bridge + "'"), posix);
 });
