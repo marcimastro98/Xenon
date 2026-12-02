@@ -1168,8 +1168,14 @@
       "author": "xenon",
       "supportersOnly": true,
       "locked": true,
+      "contents": {
+        "theme": 1,
+        "widgets": 1,
+        "scenes": 1
+      },
       "description": "The deep ocean at night: jellyfish and marine snow in the backdrop, a calm Ambient clock, and the Dive widget where CPU load becomes dive depth. Descend from sunlight to the hadal zone, meet the anglerfish under heavy load, and a hydrothermal vent ignites when the CPU runs hot.",
       "category": "style",
+      "topic": "looks",
       "tags": [
         "ocean",
         "dark",
@@ -1188,9 +1194,8 @@
       "active": false,
       "activeUntil": "2026-08-24T23:59:59+02:00",
       "addedAt": "2026-07-23",
-      "updatedAt": "2026-09-26",
-      "codeFile": true,
-      "topic": "looks"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "lakeside",
