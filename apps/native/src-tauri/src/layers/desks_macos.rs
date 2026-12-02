@@ -67,8 +67,9 @@ pub fn supported() -> bool {
 
 pub fn start(app: AppHandle, gen: u32) {
     std::thread::spawn(move || {
+        let mut last_active: Option<u64> = None;
         while desks::live(gen) {
-            if let Some(d) = autoreleasepool(|_| read()) {
+            if let Some(d) = autoreleasepool(|_| read(&mut last_active)) {
                 desks::seen(&app, gen, d);
             }
             std::thread::sleep(EVERY);
@@ -76,16 +77,22 @@ pub fn start(app: AppHandle, gen: u32) {
     });
 }
 
-fn read() -> Option<Desk> {
+fn read(last_active: &mut Option<u64>) -> Option<Desk> {
     let cgs = cgs()?;
     // SAFETY: plain window-server queries; the copied list is released below.
-    let (active, list) = unsafe {
+    let (cid, active) = unsafe {
         let cid = (cgs.connection)();
-        ((cgs.active)(cid), (cgs.spaces)(cid))
+        (cid, (cgs.active)(cid))
     };
+    // Skip CGSCopyManagedDisplaySpaces + NSArray/Vec allocations when the active Space hasn't changed.
+    if *last_active == Some(active) {
+        return None;
+    }
+    let list = unsafe { (cgs.spaces)(cid) };
     if list.is_null() {
         return None;
     }
+    *last_active = Some(active);
     // SAFETY: a CFArray of CFDictionary, toll-free bridged to NSArray.
     let displays: Vec<Spaces> = items(unsafe { &*list }).iter().map(|d| spaces_of(d)).collect();
     unsafe { CFRelease(list) };

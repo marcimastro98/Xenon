@@ -82,8 +82,14 @@ fn jobs() -> Vec<Job> {
 
 fn follow(app: &AppHandle) {
     let mut last: Vec<(isize, Option<Spot>)> = Vec::new();
+    let mut idle_ticks: u32 = 0;
     loop {
-        std::thread::sleep(EVERY);
+        let wait = if idle_ticks >= 10 {
+            Duration::from_millis(250)
+        } else {
+            EVERY
+        };
+        std::thread::sleep(wait);
         let mut jobs = jobs();
         if jobs.is_empty() {
             // Stop, then look once more: a widget anchored while stopping
@@ -99,9 +105,14 @@ fn follow(app: &AppHandle) {
             jobs.iter().map(|j| (j.handle, anchor::spot(&list, &j.anchor, j.number, 1.0))).collect();
         let moves: Vec<(isize, Option<Spot>)> = now.iter().filter(|n| !last.contains(n)).cloned().collect();
         last = now;
-        if !moves.is_empty() && app.run_on_main_thread(move || apply(moves)).is_err() {
-            RUNNING.store(false, Ordering::SeqCst);
-            return;
+        if moves.is_empty() {
+            idle_ticks = idle_ticks.saturating_add(1);
+        } else {
+            idle_ticks = 0;
+            if app.run_on_main_thread(move || apply(moves)).is_err() {
+                RUNNING.store(false, Ordering::SeqCst);
+                return;
+            }
         }
     }
 }
