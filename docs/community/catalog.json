@@ -368,8 +368,16 @@
       "kind": "bundle",
       "name": "Frieren ispired Bundle",
       "author": "Clarette",
+      "contents": {
+        "theme": 1,
+        "wallpaper": 1,
+        "topbar": 1,
+        "pages": 3,
+        "decks": 1
+      },
       "description": "A Frieren-inspired theme featuring liquid glass-style windows and a deck designed for creative productivity and gaming. Includes a dedicated page for PC performance monitoring, system vitals, and deck controls; a dashboard with weather, calendar, and notes; and a page for music playback controls and Discord integration.",
       "category": "style",
+      "topic": "looks",
       "tags": [
         "frieren",
         "clear",
@@ -386,7 +394,7 @@
       "shots": 2,
       "addedAt": "2026-11-10",
       "codeFile": true,
-      "topic": "looks"
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "alibi",
