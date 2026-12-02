@@ -55,44 +55,72 @@ internal static partial class ScreenHost
             using var encParams = new EncoderParameters(1);
             encParams.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, (long)_quality);
 
-            while (!_cts.IsCancellationRequested)
+            // Reuse the full-monitor capture buffer, optional scaled buffer, and JPEG stream
+            // across frames to avoid 60fps GDI+/heap churn.
+            using var shot = new Bitmap(_mon.Width, _mon.Height, PixelFormat.Format32bppArgb);
+            using var shotG = Graphics.FromImage(shot);
+            var needsScale = _mon.Width > _maxW || _mon.Height > _maxH;
+            Bitmap? scaledBmp = null;
+            Graphics? scaledG = null;
+            if (needsScale)
             {
-                var started = Environment.TickCount64;
-                try
-                {
-                    using var shot = Capture();
-                    // Hash the captured pixels BEFORE scaling/encoding so a static
-                    // screen costs almost nothing (the encode is the expensive part).
-                    var hash = FastHash(shot);
-                    var now = Environment.TickCount64;
-                    var changed = hash != _lastHash;
-                    if (changed || now - _lastEmitTicks >= keepaliveMs)
-                    {
-                        using var outBmp = Scale(shot, _maxW, _maxH);
-                        EmitFrame(outBmp, encParams);
-                        _lastHash = hash;
-                        _lastEmitTicks = now;
-                    }
-                }
-                catch { /* transient capture failure: skip this frame */ }
+                var ratio = Math.Min((double)_maxW / _mon.Width, (double)_maxH / _mon.Height);
+                var w = Math.Max(1, (int)Math.Round(_mon.Width * ratio));
+                var h = Math.Max(1, (int)Math.Round(_mon.Height * ratio));
+                scaledBmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+                scaledG = Graphics.FromImage(scaledBmp);
+                scaledG.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.Bilinear;
+            }
+            using var ms = new MemoryStream();
 
-                var elapsed = (int)(Environment.TickCount64 - started);
-                var wait = frameMs - elapsed;
-                if (wait > 0 && _cts.Token.WaitHandle.WaitOne(wait)) break;
+            try
+            {
+                while (!_cts.IsCancellationRequested)
+                {
+                    var started = Environment.TickCount64;
+                    try
+                    {
+                        Capture(shotG);
+                        // Hash the captured pixels BEFORE scaling/encoding so a static
+                        // screen costs almost nothing (the encode is the expensive part).
+                        var hash = FastHash(shot);
+                        var now = Environment.TickCount64;
+                        var changed = hash != _lastHash;
+                        if (changed || now - _lastEmitTicks >= keepaliveMs)
+                        {
+                            Bitmap outBmp;
+                            if (needsScale && scaledBmp != null && scaledG != null)
+                            {
+                                scaledG.DrawImage(shot, 0, 0, scaledBmp.Width, scaledBmp.Height);
+                                outBmp = scaledBmp;
+                            }
+                            else
+                            {
+                                outBmp = shot;
+                            }
+                            EmitFrame(outBmp, encParams, ms);
+                            _lastHash = hash;
+                            _lastEmitTicks = now;
+                        }
+                    }
+                    catch { /* transient capture failure: skip this frame */ }
+
+                    var elapsed = (int)(Environment.TickCount64 - started);
+                    var wait = frameMs - elapsed;
+                    if (wait > 0 && _cts.Token.WaitHandle.WaitOne(wait)) break;
+                }
+            }
+            finally
+            {
+                scaledG?.Dispose();
+                scaledBmp?.Dispose();
             }
         }
 
-        private Bitmap Capture()
+        private void Capture(Graphics g)
         {
-            var bmp = new Bitmap(_mon.Width, _mon.Height, PixelFormat.Format32bppArgb);
-            try
-            {
-                using var g = Graphics.FromImage(bmp);
-                g.CopyFromScreen(_mon.X, _mon.Y, 0, 0, new Size(_mon.Width, _mon.Height), CopyPixelOperation.SourceCopy);
-                DrawCursor(g);
-            }
-            catch { bmp.Dispose(); throw; }
-            return bmp;
+            g.CopyFromScreen(_mon.X, _mon.Y, 0, 0, new Size(_mon.Width, _mon.Height), CopyPixelOperation.SourceCopy);
+            DrawCursor(g);
         }
 
         // BitBlt never captures the mouse pointer, and a virtual display draws its
@@ -131,26 +159,9 @@ internal static partial class ScreenHost
             }
         }
 
-        private static Bitmap Scale(Bitmap src, int maxW, int maxH)
+        private void EmitFrame(Bitmap bmp, EncoderParameters encParams, MemoryStream ms)
         {
-            if (src.Width <= maxW && src.Height <= maxH) return (Bitmap)src.Clone();
-            var ratio = Math.Min((double)maxW / src.Width, (double)maxH / src.Height);
-            var w = Math.Max(1, (int)Math.Round(src.Width * ratio));
-            var h = Math.Max(1, (int)Math.Round(src.Height * ratio));
-            var dst = new Bitmap(w, h, PixelFormat.Format32bppArgb);
-            try
-            {
-                using var g = Graphics.FromImage(dst);
-                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.Bilinear;
-                g.DrawImage(src, 0, 0, w, h);
-            }
-            catch { dst.Dispose(); throw; }
-            return dst;
-        }
-
-        private void EmitFrame(Bitmap bmp, EncoderParameters encParams)
-        {
-            using var ms = new MemoryStream();
+            ms.SetLength(0);
             bmp.Save(ms, JpegCodec, encParams);
             var b64 = Convert.ToBase64String(ms.GetBuffer(), 0, (int)ms.Length);
             var seq = ++_seq;

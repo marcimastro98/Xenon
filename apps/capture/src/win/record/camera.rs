@@ -66,15 +66,22 @@ impl Drop for Camera {
     }
 }
 
-fn keep(latest: &Mutex<Option<Picture>>, width: u32, height: u32, bgra: Vec<u8>) {
+fn keep(latest: &Mutex<Option<Picture>>, width: u32, height: u32, bgra: &mut Vec<u8>) {
     if let Ok(mut slot) = latest.lock() {
         let seq = slot.as_ref().map_or(1, |p| p.seq + 1);
-        *slot = Some(Picture {
-            width,
-            height,
-            bgra,
-            seq,
-        });
+        if let Some(prev) = slot.as_mut() {
+            prev.width = width;
+            prev.height = height;
+            prev.seq = seq;
+            std::mem::swap(&mut prev.bgra, bgra);
+        } else {
+            *slot = Some(Picture {
+                width,
+                height,
+                bgra: std::mem::take(bgra),
+                seq,
+            });
+        }
     }
 }
 
@@ -83,9 +90,10 @@ fn read(latest: Arc<Mutex<Option<Picture>>>, stop: Arc<AtomicBool>, ready: mpsc:
     // A 640x480 gradient with a white bar that crosses it once a second.
     let (w, h) = (640u32, 480u32);
     let mut n = 0u32;
+    let mut px = vec![0u8; (w * h * 4) as usize];
     while !stop.load(Ordering::SeqCst) {
         let bar = (n % 30) * w / 30;
-        let mut px = vec![0u8; (w * h * 4) as usize];
+        px.resize((w * h * 4) as usize, 0);
         for y in 0..h {
             for x in 0..w {
                 let i = ((y * w + x) * 4) as usize;
@@ -96,7 +104,7 @@ fn read(latest: Arc<Mutex<Option<Picture>>>, stop: Arc<AtomicBool>, ready: mpsc:
                 px[i + 3] = 255;
             }
         }
-        keep(&latest, w, h, px);
+        keep(&latest, w, h, &mut px);
         if n == 0 {
             let _ = ready.send(true);
         }
@@ -113,16 +121,17 @@ fn read(latest: Arc<Mutex<Option<Picture>>>, stop: Arc<AtomicBool>, ready: mpsc:
         return;
     };
     let mut first = true;
+    let mut scratch = Vec::new();
     while !stop.load(Ordering::SeqCst) {
-        match device::next(&reader, w, h) {
-            Ok(Some(px)) => {
-                keep(&latest, w, h, px);
+        match device::next(&reader, w, h, &mut scratch) {
+            Ok(true) => {
+                keep(&latest, w, h, &mut scratch);
                 if first {
                     first = false;
                     let _ = ready.send(true);
                 }
             }
-            Ok(None) => {}
+            Ok(false) => {}
             Err(_) => break,
         }
     }
@@ -225,9 +234,9 @@ mod device {
         pick.map(|(_, t)| t)
     }
 
-    /// The next picture as tight top-down BGRA rows; None when the camera
+    /// The next picture as tight top-down BGRA rows into `out`; false when the camera
     /// had nothing this time, an error when it is gone.
-    pub fn next(reader: &IMFSourceReader, w: u32, h: u32) -> Result<Option<Vec<u8>>> {
+    pub fn next(reader: &IMFSourceReader, w: u32, h: u32, out: &mut Vec<u8>) -> Result<bool> {
         unsafe {
             let mut flags = 0u32;
             let mut sample = None;
@@ -237,11 +246,14 @@ mod device {
                 return Err(Error::empty());
             }
             let Some(sample) = sample else {
-                return Ok(None);
+                return Ok(false);
             };
             let buffer = sample.ConvertToContiguousBuffer()?;
             let row = (w * 4) as usize;
-            let mut out = vec![0u8; row * h as usize];
+            let need = row * h as usize;
+            if out.len() != need {
+                out.resize(need, 0);
+            }
             if let Ok(b2) = buffer.cast::<IMF2DBuffer>() {
                 let mut line = std::ptr::null_mut();
                 let mut pitch = 0i32;
@@ -265,7 +277,7 @@ mod device {
                 std::ptr::copy_nonoverlapping(data, out.as_mut_ptr(), n);
                 buffer.Unlock()?;
             }
-            Ok(Some(out))
+            Ok(true)
         }
     }
 }
