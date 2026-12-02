@@ -457,6 +457,7 @@ module.exports = {
   place_pump_style_btn: '打开屏幕',
   place_pump_style_on: '{name} 现在绘制水泵屏幕',
   place_pump_style_on_msg: '可在 屏幕 → 水泵 → 外观 中更改。',
+  place_pump_style_theme_msg: '已使用主题的颜色。点“撤销”可恢复你的颜色，也可在 屏幕 → 水泵 → 外观 中更改。',
   place_page_done: '{name} 已在此页面上',
   place_page_done_msg: '在编辑模式中可以移动或移除。',
   usage_ask_both_title: '仪表板和小组件',

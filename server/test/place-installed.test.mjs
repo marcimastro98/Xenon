@@ -196,6 +196,32 @@ test('a pump screen style goes on every pump screen it fits once approved, with 
   assert.deepEqual(left, [], 'nothing left to offer');
 });
 
+test("a package that also sets a theme puts the pump in the theme's colours, and Undo gives each line its own back", async () => {
+  const style = { id: 'pump-clear', name: 'Clear', pumpStyle: true, pump: ['round'] };
+  const music = { when: { any: [{ c: 'music' }] }, show: { face: 'music', colors: 'fire' } };
+  const game = { when: { any: [{ c: 'game' }] }, show: { face: 'game' } };
+  const answer = (b) => (b.type === 'pumpGet' ? { ok: true, widgets: [], screens: [
+    { screen: 'pump', style: 'xenon', seen: { shape: 'round' }, base: { face: 'sensors', colors: 'fire' }, moments: [music, game] },
+    { screen: 'plain', style: 'xenon', seen: { shape: 'round' }, base: { face: 'clock' } }] } : null);
+  const d = load({ packages: [style], cw: { packageGranted: () => true }, answer });
+  d.use([style], { theme: true });
+  await settle();
+  const sets = d.posts.filter(([, b]) => b.type === 'pumpSet').map(([, b]) => [b.screen, JSON.parse(b.patch)]);
+  assert.deepEqual(sets[0], ['pump', { style: 'widget:pump-clear', base: { colors: 'theme' },
+    moments: [{ ...music, show: { face: 'music', colors: 'theme' } }, { ...game, show: { face: 'game', colors: 'theme' } }] }], 'every line, moments too');
+  assert.deepEqual(sets[1][1].base, { colors: 'theme' });
+  assert.match(d.toasts[0].message, /theme's colours/);
+  d.toasts[0].actions[0].onClick();
+  await settle();
+  const undo = d.posts.slice(-2).map(([, b]) => [b.screen, JSON.parse(b.patch)]);
+  assert.deepEqual(undo[0], ['pump', { style: 'xenon', base: { colors: 'fire' }, moments: [music, game] }], 'his own colours come back as they were');
+  assert.deepEqual(undo[1], ['plain', { style: 'xenon', base: { colors: 'live' }, moments: [] }], 'a line that had none goes back to the default');
+  const alone = load({ packages: [style], cw: { packageGranted: () => true }, answer });
+  alone.use([style], {});
+  await settle();
+  assert.deepEqual(JSON.parse(alone.posts.find(([, b]) => b.type === 'pumpSet')[1].patch), { style: 'widget:pump-clear' }, 'a style without a theme leaves the colours alone');
+});
+
 test('a pump style that fits no pump here says where it is chosen', async () => {
   const style = { id: 'pump-bit', name: 'Bit', pumpStyle: true, pump: ['round'] };
   const d = load({ packages: [style], cw: { packageGranted: () => true }, answer: (b) => (b.type === 'pumpGet' ? { ok: true, widgets: [], screens: [{ screen: 'wide', style: 'xenon', seen: { shape: 'wide' } }] } : null) });
@@ -246,12 +272,13 @@ test("a package's other widgets and the Maker link are not placed again", async 
 
 test("the import uses it, asks a pump style's approval only once, and the strings are in 11 languages", () => {
   const share = read('js/presets/preset-share.js');
-  for (const piece of ['PI.useInstalled(pkgs, { link: importSource.place === true, single }', 'offerAddToPage([pkgId], true)',
+  for (const piece of ['PI.useInstalled(pkgs, { link: importSource.place === true, single, theme }', 'offerAddToPage([pkgId], true)',
+    'offerAddToPage(res.widgets.ids.filter(id => !res.widgets.placed.includes(id)), false, !!res.theme)',
     'requestGrants(res.widgets.ids.filter((id) => !/** @type {any} */ (window).CustomWidget.cachedPackages().some((p) => p && p.id === id && p.pumpStyle === true)))',
     'const offTile = !!pkg && pkg.tile === false']) {
     assert.ok(share.includes(piece), piece);
   }
-  for (const key of ['place_pump_style_msg', 'place_pump_style_btn', 'place_pump_style_on', 'place_pump_style_on_msg', 'place_page_done', 'place_page_done_msg']) {
+  for (const key of ['place_pump_style_msg', 'place_pump_style_btn', 'place_pump_style_on', 'place_pump_style_on_msg', 'place_pump_style_theme_msg', 'place_page_done', 'place_page_done_msg']) {
     assert.equal((appStringsSource().match(new RegExp('\\b' + key + ':', 'g')) || []).length, 11, key);
   }
 });

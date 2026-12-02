@@ -457,6 +457,7 @@ module.exports = {
   place_pump_style_btn: 'Schermen openen',
   place_pump_style_on: '{name} tekent nu het scherm van je pomp',
   place_pump_style_on_msg: 'Je kunt het wijzigen in Schermen → de pomp → Uiterlijk.',
+  place_pump_style_theme_msg: 'In de kleuren van je thema. Ongedaan maken zet die van jou terug, of wijzig ze in Schermen → de pomp → Uiterlijk.',
   place_page_done: '{name} staat op deze pagina',
   place_page_done_msg: 'Verplaats of verwijder het in de bewerkmodus.',
   usage_ask_both_title: 'Dashboard en widgets',

@@ -457,6 +457,7 @@ module.exports = {
   place_pump_style_btn: 'Abrir Pantallas',
   place_pump_style_on: '{name} dibuja ahora la pantalla de tu bomba',
   place_pump_style_on_msg: 'Puedes cambiarlo en Pantallas → la bomba → Aspecto.',
+  place_pump_style_theme_msg: 'Con los colores de tu tema. Deshacer recupera los tuyos, o cámbialos en Pantallas → la bomba → Aspecto.',
   place_page_done: '{name} está en esta página',
   place_page_done_msg: 'Muévelo o quítalo en el modo de edición.',
   usage_ask_both_title: 'Panel y widgets',

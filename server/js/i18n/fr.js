@@ -457,6 +457,7 @@ module.exports = {
   place_pump_style_btn: 'Ouvrir Écrans',
   place_pump_style_on: '{name} dessine maintenant l\'écran de votre pompe',
   place_pump_style_on_msg: 'Vous pouvez le changer dans Écrans → la pompe → Apparence.',
+  place_pump_style_theme_msg: 'Aux couleurs de votre thème. Annuler remet les vôtres, ou changez-les dans Écrans → la pompe → Apparence.',
   place_page_done: '{name} est sur cette page',
   place_page_done_msg: 'Déplacez-le ou retirez-le en mode édition.',
   usage_ask_both_title: 'Tableau de bord et widgets',

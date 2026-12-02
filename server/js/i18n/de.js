@@ -457,6 +457,7 @@ module.exports = {
   place_pump_style_btn: 'Bildschirme öffnen',
   place_pump_style_on: '{name} zeichnet jetzt den Bildschirm deiner Pumpe',
   place_pump_style_on_msg: 'Ändern kannst du es unter Bildschirme → die Pumpe → Aussehen.',
+  place_pump_style_theme_msg: 'In den Farben deines Themas. Rückgängig holt deine zurück, oder ändere sie unter Bildschirme → die Pumpe → Aussehen.',
   place_page_done: '{name} ist auf dieser Seite',
   place_page_done_msg: 'Im Bearbeitungsmodus kannst du es verschieben oder entfernen.',
   usage_ask_both_title: 'Dashboard und Widgets',

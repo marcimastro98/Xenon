@@ -457,6 +457,7 @@ module.exports = {
   place_pump_style_btn: 'Abrir Ecrãs',
   place_pump_style_on: '{name} desenha agora o ecrã da tua bomba',
   place_pump_style_on_msg: 'Podes mudá-lo em Ecrãs → a bomba → Aspeto.',
+  place_pump_style_theme_msg: 'Com as cores do teu tema. Anular repõe as tuas, ou muda-as em Ecrãs → a bomba → Aspeto.',
   place_page_done: '{name} está nesta página',
   place_page_done_msg: 'Move-o ou retira-o no modo de edição.',
   usage_ask_both_title: 'Painel e widgets',

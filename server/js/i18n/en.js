@@ -457,6 +457,7 @@ module.exports = {
   place_pump_style_btn: 'Open Screens',
   place_pump_style_on: '{name} draws your pump\'s screen',
   place_pump_style_on_msg: 'You can change it in Screens → the pump → Look.',
+  place_pump_style_theme_msg: 'In your theme\'s colours. Undo brings back yours, or change them in Screens → the pump → Look.',
   place_page_done: '{name} is on this page',
   place_page_done_msg: 'Move it or take it off in Layout mode.',
   usage_ask_both_title: 'Dashboard and widgets',

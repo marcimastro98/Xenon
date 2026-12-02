@@ -457,6 +457,7 @@ module.exports = {
   place_pump_style_btn: '画面を開く',
   place_pump_style_on: '{name} がポンプの画面を描きます',
   place_pump_style_on_msg: '画面 → ポンプ → 見た目 で変更できます。',
+  place_pump_style_theme_msg: 'テーマの色になりました。「元に戻す」で元の色に戻せます。画面 → ポンプ → 見た目 でも変更できます。',
   place_page_done: '{name} をこのページに追加しました',
   place_page_done_msg: '編集モードで移動したり外したりできます。',
   usage_ask_both_title: 'ダッシュボードとウィジェット',

@@ -4129,7 +4129,7 @@
             tr('preset_deck_saved_preset', 'No Deck on the dashboard: saved to the Deck presets. Add a Deck widget and insert it from its profile menu.'), 'info');
         }
         // A widget the page already carries needs no "add to this page" offer.
-        if (res.widgets.installed) offerAddToPage(res.widgets.ids.filter(id => !res.widgets.placed.includes(id)));
+        if (res.widgets.installed) offerAddToPage(res.widgets.ids.filter(id => !res.widgets.placed.includes(id)), false, !!res.theme);
         if (res.widgets.failed) {
           toast(tr('preset_bundle_widgets_failed', 'Some widgets could not be installed.'), '', 'error');
         }
@@ -4143,14 +4143,14 @@
     // the same path as the "+" panel (permissions asked there if needed). Several:
     // where to find them, "+" then "Installed". Ambient scenes and headless
     // widgets have no tile, so they are not offered a page.
-    function offerAddToPage(pkgIds, single = false) {
+    function offerAddToPage(pkgIds, single = false, theme = false) {
       const CW = window.CustomWidget;
       if (!CW || typeof CW.cachedPackages !== 'function' || !window.XenonToast) return false;
       const ids = (pkgIds || []).filter(Boolean).map(String);
       const pkgs = (CW.cachedPackages() || []).filter((p) => p && ids.includes(p.id) && p.surface !== 'ambient' && p.tile !== false);
       if (!pkgs.length) return false;
-      // One widget by itself goes into use, a pump style onto the pump; the rest is offered (js/store-catalog/place-installed.js).
-      const PI = /** @type {any} */ (window).PlaceInstalled; if (PI) PI.useInstalled(pkgs, { link: importSource.place === true, single }, (left) => showInstalledToast(CW, left)); else if (importSource.place !== true) showInstalledToast(CW, pkgs);
+      // One widget by itself goes into use, a pump style onto the pump (in the theme's colours when the import set one); the rest is offered (js/store-catalog/place-installed.js).
+      const PI = /** @type {any} */ (window).PlaceInstalled; if (PI) PI.useInstalled(pkgs, { link: importSource.place === true, single, theme }, (left) => showInstalledToast(CW, left)); else if (importSource.place !== true) showInstalledToast(CW, pkgs);
       return true;
     }
 

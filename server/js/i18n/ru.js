@@ -457,6 +457,7 @@ module.exports = {
   place_pump_style_btn: 'Открыть Экраны',
   place_pump_style_on: 'Теперь {name} рисует экран помпы',
   place_pump_style_on_msg: 'Изменить можно в разделе Экраны → помпа → Вид.',
+  place_pump_style_theme_msg: 'В цветах темы. «Отменить» вернёт ваши, или измените их в разделе Экраны → помпа → Вид.',
   place_page_done: '{name} на этой странице',
   place_page_done_msg: 'Переместить или убрать можно в режиме правки.',
   usage_ask_both_title: 'Панель и виджеты',

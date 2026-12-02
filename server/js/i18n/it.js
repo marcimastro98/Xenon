@@ -457,6 +457,7 @@ module.exports = {
   place_pump_style_btn: 'Apri Schermi',
   place_pump_style_on: 'Ora {name} disegna lo schermo della pompa',
   place_pump_style_on_msg: 'Puoi cambiarlo in Schermi → la pompa → Aspetto.',
+  place_pump_style_theme_msg: 'Con i colori del tema. Annulla rimette i tuoi, oppure cambiali in Schermi → la pompa → Aspetto.',
   place_page_done: '{name} è su questa pagina',
   place_page_done_msg: 'In modalità modifica puoi spostarlo o toglierlo.',
   usage_ask_both_title: 'Dashboard e widget',

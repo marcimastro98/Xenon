@@ -457,6 +457,7 @@ module.exports = {
   place_pump_style_btn: '화면 열기',
   place_pump_style_on: '이제 {name}이(가) 펌프 화면을 그립니다',
   place_pump_style_on_msg: '화면 → 펌프 → 모양에서 바꿀 수 있어요.',
+  place_pump_style_theme_msg: '테마 색으로 바뀌었어요. 실행 취소로 원래 색을 되돌리거나 화면 → 펌프 → 모양에서 바꿀 수 있어요.',
   place_page_done: '{name}이(가) 이 페이지에 있어요',
   place_page_done_msg: '편집 모드에서 옮기거나 뺄 수 있어요.',
   usage_ask_both_title: '대시보드와 위젯',

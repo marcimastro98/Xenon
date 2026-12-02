@@ -73,9 +73,17 @@
     return ids.filter((id) => !pkgs.some((p) => p && p.id === id && (p.tile === false || p.pumpStyle === true)));
   }
 
+  // A package that brings a theme with its pump style brings the theme's colours to the pump too:
+  // every line of the screen takes the colour set 'theme' (js/pump/pump-faces.js COLOR_SETS),
+  // still changeable in Look. Undo gives each line back the colours it had; a line that never
+  // had its own has 'live', the default (pump-faces.js LOOK).
+  const linesOf = (v) => ({ base: { colors: v.base?.colors || 'live' }, moments: Array.isArray(v.moments) ? v.moments : [] });
+  const themedLines = (v) => ({ base: { colors: 'theme' }, moments: linesOf(v).moments.map((m) => ({ ...m, show: { ...m.show, colors: 'theme' } })) });
+
   // A pump screen's style, approved, becomes the style of every pump screen it fits, with Undo
   // (each screen back to the style it had). No pump it fits: where it is chosen, as before.
-  async function usePumpStyle(pkg) {
+  // `theme`: the same import also set a theme, whose colours the pump then takes.
+  async function usePumpStyle(pkg, theme = false) {
     // The shapes from the package itself: the approval may still be on its way to the server.
     const shapes = Array.isArray(pkg.pump) ? pkg.pump : [];
     const got = await post('/actions/run', { type: 'pumpGet' });
@@ -90,17 +98,21 @@
     // An update of the style already in use changes nothing on the pump: it just says it is there.
     // A new style also takes the ring's moves (Lights → How they move), or a ring set to one
     // effect would hide every light the style gives it; Undo gives both back.
-    // [screen, its style, its ring's move when the style does not move it yet]
-    const before = screens.filter((v) => v.style !== style).map((v) => [v.screen, v.style || 'xenon', v.leds?.move && v.leds.move !== 'style' ? v.leds.move : null]);
+    // move: its ring's move when the style does not move it yet; lines: its colours, with a theme.
+    const before = screens.filter((v) => v.style !== style).map((v) => ({
+      screen: v.screen, was: v.style || 'xenon', move: v.leds?.move && v.leds.move !== 'style' ? v.leds.move : null,
+      lines: theme ? linesOf(v) : null, themed: theme ? themedLines(v) : null,
+    }));
     if (!before.length) {
       toast({ type: 'success', duration: 8000, title: tr('preset_widget_ready', '{name} is installed').replace('{name}', String(pkg.name)), message: tr('place_pump_style_on_msg', 'You can change it in Screens → the pump → Look.') });
       return;
     }
-    const patch = (st, move) => JSON.stringify(move ? { style: st, leds: { move } } : { style: st });
-    for (const [screen, , move] of before) await post('/actions/run', { type: 'pumpSet', screen, patch: patch(style, move ? 'style' : null) });
+    const patch = (st, move, lines) => JSON.stringify({ style: st, ...(move ? { leds: { move } } : {}), ...(lines || {}) });
+    for (const b of before) await post('/actions/run', { type: 'pumpSet', screen: b.screen, patch: patch(style, b.move ? 'style' : null, b.themed) });
     toast({ type: 'success', duration: 14000, title: tr('place_pump_style_on', "{name} draws your pump's screen").replace('{name}', String(pkg.name)),
-      message: tr('place_pump_style_on_msg', 'You can change it in Screens → the pump → Look.'),
-      actions: [{ label: tr('ai_undo', 'Undo'), onClick: () => before.forEach(([screen, was, move]) => { post('/actions/run', { type: 'pumpSet', screen, patch: patch(was, move) }); }) }] });
+      message: theme ? tr('place_pump_style_theme_msg', "In your theme's colours. Undo brings back yours, or change them in Screens → the pump → Look.")
+        : tr('place_pump_style_on_msg', 'You can change it in Screens → the pump → Look.'),
+      actions: [{ label: tr('ai_undo', 'Undo'), onClick: () => before.forEach((b) => { post('/actions/run', { type: 'pumpSet', screen: b.screen, patch: patch(b.was, b.move, b.lines) }); }) }] });
   }
 
   // Installed means in use. Pump screen styles go on the pump once approved (the approval is
@@ -109,13 +121,14 @@
   // the screen with Solo widget. The Maker's link already put its widget on screen.
   // `fallback` runs the old offer where nothing is placed: a package's other widgets (its pages
   // already placed what its author meant; their approvals are asked by the import), no page here.
-  function useInstalled(pkgs, { link = false, single = false } = {}, fallback = () => {}) {
+  // `theme`: the import also set a theme (usePumpStyle).
+  function useInstalled(pkgs, { link = false, single = false, theme = false } = {}, fallback = () => {}) {
     const CW = window.CustomWidget;
     const styles = pkgs.filter((p) => p && p.pumpStyle === true);
     const rest = pkgs.filter((p) => p && p.pumpStyle !== true);
     styles.forEach((pkg) => {
-      if (CW && typeof CW.packageGranted === 'function' && !CW.packageGranted(pkg) && typeof CW.requestGrant === 'function') CW.requestGrant(pkg, () => usePumpStyle(pkg));
-      else usePumpStyle(pkg);
+      if (CW && typeof CW.packageGranted === 'function' && !CW.packageGranted(pkg) && typeof CW.requestGrant === 'function') CW.requestGrant(pkg, () => usePumpStyle(pkg, theme));
+      else usePumpStyle(pkg, theme);
     });
     if (!rest.length || link) return;
     if (!single || rest.length > 1 || !CW) { fallback(rest); return; }
