@@ -289,7 +289,6 @@ pub fn start_watchdog(app: AppHandle) {
         } else {
             // Off the Edge: keep the baseline current so returning to it re-pins once.
             // Same guard as above — a failed enumeration must not wipe the baseline.
-            let topology = topology_signature(&window);
             if !topology.is_empty() {
                 last_topology = topology;
             }
