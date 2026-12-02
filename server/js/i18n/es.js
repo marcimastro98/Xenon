@@ -8583,4 +8583,7 @@ module.exports = {
   bundle_no_layers: 'Los widgets en el escritorio no están disponibles en este ordenador.',
   bundle_no_pump: 'No hay pantalla de bomba en este ordenador.',
   gallery_fact_inside: 'Incluye',
+  bundle_pick_pump_style_theme: 'su estilo, con los colores del tema',
+  bundle_pick_pump_style: 'su estilo',
+  bundle_no_pump_fit: 'Ninguna pantalla de bomba de aquí tiene una forma que este estilo dibuje.',
 };

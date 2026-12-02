@@ -8701,4 +8701,7 @@ module.exports = {
   bundle_no_layers: 'I widget sul desktop non sono disponibili su questo computer.',
   bundle_no_pump: 'Nessuno schermo della pompa su questo computer.',
   gallery_fact_inside: 'Contiene',
+  bundle_pick_pump_style_theme: 'il suo stile, con i colori del tema',
+  bundle_pick_pump_style: 'il suo stile',
+  bundle_no_pump_fit: 'Nessuno schermo della pompa qui ha una forma che questo stile disegna.',
 };

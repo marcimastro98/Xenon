@@ -222,6 +222,20 @@ test("a package that also sets a theme puts the pump in the theme's colours, and
   assert.deepEqual(JSON.parse(alone.posts.find(([, b]) => b.type === 'pumpSet')[1].patch), { style: 'widget:pump-clear' }, 'a style without a theme leaves the colours alone');
 });
 
+test("with the import window's pump choice off, a style is only approved and said where it is chosen", async () => {
+  const style = { id: 'pump-clear', name: 'Clear', pumpStyle: true, pump: ['round'] };
+  const asked = [];
+  const cw = { packageGranted: () => false, requestGrant: (pkg, onAllow) => asked.push([pkg.id, onAllow]) };
+  const answer = (b) => (b.type === 'pumpGet' ? { ok: true, widgets: [], screens: [{ screen: 'pump', style: 'xenon', seen: { shape: 'round' }, base: { colors: 'fire' } }] } : null);
+  const d = load({ packages: [style], cw, answer });
+  d.use([style], { theme: true, pump: false });
+  assert.equal(asked[0][0], 'pump-clear', 'still approved, so it can be chosen later');
+  await asked[0][1]();
+  await settle();
+  assert.equal(d.posts.filter(([, b]) => b.type === 'pumpSet' || b.type === 'pumpGet').length, 0, 'the pump is not touched');
+  assert.match(d.toasts[0].message, /choose it in Screens/);
+});
+
 test('a pump style that fits no pump here says where it is chosen', async () => {
   const style = { id: 'pump-bit', name: 'Bit', pumpStyle: true, pump: ['round'] };
   const d = load({ packages: [style], cw: { packageGranted: () => true }, answer: (b) => (b.type === 'pumpGet' ? { ok: true, widgets: [], screens: [{ screen: 'wide', style: 'xenon', seen: { shape: 'wide' } }] } : null) });
@@ -272,8 +286,9 @@ test("a package's other widgets and the Maker link are not placed again", async 
 
 test("the import uses it, asks a pump style's approval only once, and the strings are in 11 languages", () => {
   const share = read('js/presets/preset-share.js');
-  for (const piece of ['PI.useInstalled(pkgs, { link: importSource.place === true, single, theme }', 'offerAddToPage([pkgId], true)',
-    'offerAddToPage(res.widgets.ids.filter(id => !res.widgets.placed.includes(id)), false, !!res.theme)',
+  for (const piece of ['PI.useInstalled(pkgs, { link: importSource.place === true, single, theme, pump }', 'offerAddToPage([pkgId], true)',
+    'offerAddToPage(res.widgets.ids.filter(id => !res.widgets.placed.includes(id)), false, { theme: !!res.theme, pump: picks.pump !== false })',
+    'applyBundle(d, name, gridCols, tx, picks)',
     'requestGrants(res.widgets.ids.filter((id) => !/** @type {any} */ (window).CustomWidget.cachedPackages().some((p) => p && p.id === id && p.pumpStyle === true)))',
     'const offTile = !!pkg && pkg.tile === false']) {
     assert.ok(share.includes(piece), piece);

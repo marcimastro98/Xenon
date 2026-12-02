@@ -8686,4 +8686,7 @@ module.exports = {
   bundle_no_layers: '这台电脑无法使用桌面小组件。',
   bundle_no_pump: '这台电脑没有水泵屏幕。',
   gallery_fact_inside: '包含',
+  bundle_pick_pump_style_theme: '它的样式，使用主题的颜色',
+  bundle_pick_pump_style: '它的样式',
+  bundle_no_pump_fit: '这里没有此样式可绘制的形状的水泵屏幕。',
 };

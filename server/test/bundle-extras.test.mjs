@@ -27,7 +27,7 @@ function load({ answers = {}, layers = null, refuse = [] } = {}) {
     const d = answers[path];
     return { ok: d !== undefined, json: async () => d };
   };
-  const ctx = { fetch, SERVER: '', hubSettings: { layers }, console };
+  const ctx = { fetch, SERVER: '', hubSettings: { layers }, console, atob, TextDecoder };
   ctx.window = ctx;
   vm.createContext(ctx);
   vm.runInContext(CONTENTS, ctx);
@@ -108,4 +108,15 @@ test('a refused placement is not counted as done', async () => {
   const { BX } = load({ refuse: ['/actions/run'] });
   const res = await BX.apply({ desktop: [{ widget: 'weather' }] }, null, { applyIcons: async () => false, applySounds: async () => false });
   assert.equal(res.any, false);
+});
+
+test("a package's pump styles are read from their packed manifests, so the import window can offer the pump", () => {
+  const { BX } = load();
+  const packed = (manifest) => ({ id: 'w', payload: { files: [{ path: 'manifest.json', data: Buffer.from(JSON.stringify(manifest)).toString('base64') }] } });
+  assert.deepEqual(plain(BX.pumpStyleShapes([packed({ name: 'Dial 黒鉄', pumpStyle: true, pump: ['round', 'wide', 'hexagon'] })])), ['round', 'wide'], 'only real shapes, a name in any script');
+  assert.deepEqual(plain(BX.pumpStyleShapes([packed({ pumpStyle: true, pump: true })])), ['round', 'square'], 'true is round and square');
+  assert.deepEqual(plain(BX.pumpStyleShapes([packed({ pump: ['round'] }), packed({ pumpStyle: 'yes', pump: true })])), [], 'a pump face that is not a style, or a style said wrong, is not one');
+  const broken = { id: 'b', payload: { files: [{ path: 'manifest.json', data: '%%%' }] } };
+  assert.deepEqual(plain(BX.pumpStyleShapes([broken, { id: 'n' }, null])), [], 'nothing readable, nothing offered');
+  assert.deepEqual(plain(BX.pumpStyleShapes(undefined)), []);
 });

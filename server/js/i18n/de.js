@@ -8551,4 +8551,7 @@ module.exports = {
   bundle_no_layers: 'Widgets auf dem Desktop gibt es auf diesem Computer nicht.',
   bundle_no_pump: 'An diesem Computer ist kein Pumpenbildschirm.',
   gallery_fact_inside: 'Enthält',
+  bundle_pick_pump_style_theme: 'sein Stil, in den Farben des Themas',
+  bundle_pick_pump_style: 'sein Stil',
+  bundle_no_pump_fit: 'Kein Pumpenbildschirm hier hat eine Form, die dieser Stil zeichnet.',
 };

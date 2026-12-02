@@ -8686,4 +8686,7 @@ module.exports = {
   bundle_no_layers: '이 컴퓨터에서는 데스크톱 위젯을 사용할 수 없습니다.',
   bundle_no_pump: '이 컴퓨터에는 펌프 화면이 없습니다.',
   gallery_fact_inside: '구성',
+  bundle_pick_pump_style_theme: '이 스타일을 테마 색으로',
+  bundle_pick_pump_style: '이 스타일',
+  bundle_no_pump_fit: '여기에는 이 스타일이 그릴 수 있는 모양의 펌프 화면이 없습니다.',
 };

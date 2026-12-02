@@ -8702,4 +8702,7 @@ module.exports = {
   bundle_no_layers: 'Widgets on the desktop are not available on this computer.',
   bundle_no_pump: 'No pump screen on this computer.',
   gallery_fact_inside: 'Inside',
+  bundle_pick_pump_style_theme: 'its style, in the theme\'s colours',
+  bundle_pick_pump_style: 'its style',
+  bundle_no_pump_fit: 'No pump screen here has a shape this style draws.',
 };

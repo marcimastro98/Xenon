@@ -8580,4 +8580,7 @@ module.exports = {
   bundle_no_layers: 'Os widgets no ambiente de trabalho não estão disponíveis neste computador.',
   bundle_no_pump: 'Não há ecrã de bomba neste computador.',
   gallery_fact_inside: 'Inclui',
+  bundle_pick_pump_style_theme: 'o seu estilo, com as cores do tema',
+  bundle_pick_pump_style: 'o seu estilo',
+  bundle_no_pump_fit: 'Nenhum ecrã de bomba aqui tem uma forma que este estilo desenhe.',
 };

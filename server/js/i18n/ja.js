@@ -8686,4 +8686,7 @@ module.exports = {
   bundle_no_layers: 'このコンピューターではデスクトップのウィジェットを使えません。',
   bundle_no_pump: 'このコンピューターにはポンプの画面がありません。',
   gallery_fact_inside: '内容',
+  bundle_pick_pump_style_theme: 'このスタイルを、テーマの色で',
+  bundle_pick_pump_style: 'このスタイル',
+  bundle_no_pump_fit: 'ここにはこのスタイルが描ける形のポンプの画面がありません。',
 };

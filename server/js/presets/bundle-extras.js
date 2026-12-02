@@ -7,6 +7,7 @@
 //   pickerRows(...)         their rows in "Create a package" (all off by default)
 //   build(picked, ids)      the data for the rows picked
 //   previewInto(body, data) the import window's choices for them, and what will not apply here
+//   pumpStyleShapes(widgets) the shapes its pump screen styles draw (the pump's choice covers them)
 //   apply(data, tx, deps)   install them, each through the path that checks it on the server
 // Ownership never travels: Bit wears only the clothes the person already has.
 (() => {
@@ -105,32 +106,61 @@
     return { cb, mt };
   }
 
+  // A package's pump screen styles (manifest `pumpStyle`; `pump` lists the shapes they draw, true
+  // being round and square) read from the packed manifests before anything is installed, so the
+  // person chooses whether the style goes on the pump (js/store-catalog/place-installed.js).
+  const PUMP_SHAPES = ['round', 'square', 'wide'];
+  function packedManifest(w) {
+    const files = Array.isArray(w?.payload?.files) ? w.payload.files : [];
+    const file = files.find((f) => f && f.path === 'manifest.json' && typeof f.data === 'string');
+    if (!file) return null;
+    try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.data), (c) => c.charCodeAt(0)))); } catch { return null; }
+  }
+  function pumpStyleShapes(widgets) {
+    const shapes = new Set();
+    for (const w of Array.isArray(widgets) ? widgets : []) {
+      const m = packedManifest(w);
+      if (m?.pumpStyle !== true) continue;
+      const own = m.pump === true ? ['round', 'square'] : Array.isArray(m.pump) ? m.pump : [];
+      for (const s of own) if (PUMP_SHAPES.includes(s)) shapes.add(s);
+    }
+    return [...shapes];
+  }
+
+  // What the pump's choice does: the setup it carries, or its style (in its theme's colours).
+  const pumpMeta = (pump, data) => (pump ? tr('bundle_pick_pump_meta', 'what your pump screen shows')
+    : data.theme ? tr('bundle_pick_pump_style_theme', "its style, in the theme's colours") : tr('bundle_pick_pump_style', 'its style'));
+
   // The import window: one choice per part that changes this PC, and the truth about each.
   function previewInto(body, data) {
     const desktop = BC.readDesktop(data.desktop);
     const pump = BC.readPump(data.pump);
+    const styled = pumpStyleShapes(data.widgets);
     const outfit = BC.readOutfit(data.outfit);
-    if (!desktop.length && !pump && !outfit.length) return () => ({});
+    if (!desktop.length && !pump && !styled.length && !outfit.length) return () => ({});
     const list = document.createElement('div');
     list.className = 'preset-check-list preset-bundle-extras';
     body.appendChild(list);
     const rows = {};
     if (desktop.length) rows.desktop = choiceRow(list, tr('bundle_apply_desktop', 'Put its widgets on my desktop'), tr('bundle_pick_desktop_meta', '{n} widgets placed').replace('{n}', String(desktop.length)), true);
-    if (pump) rows.pump = choiceRow(list, tr('bundle_apply_pump', 'Set up my pump screen with it'), tr('bundle_pick_pump_meta', 'what your pump screen shows'), true);
+    if (pump || styled.length) rows.pump = choiceRow(list, tr('bundle_apply_pump', 'Set up my pump screen with it'), pumpMeta(pump, data), true);
     if (outfit.length) rows.outfit = choiceRow(list, tr('bundle_apply_outfit', 'Dress Bit in it'), tr('bundle_outfit_own', 'Bit puts on only the clothes it already has.'), true);
-    explainHere(rows, outfit);
+    explainHere(rows, outfit, pump ? null : styled);
     return () => Object.fromEntries(Object.entries(rows).map(([k, r]) => [k, r.cb.checked && !r.cb.disabled]));
   }
 
   // What this PC cannot take is said and switched off, never left to fail quietly.
-  async function explainHere(rows, outfit) {
+  // `fits`: the shapes a style draws when it is the pump's only part; with no pump of those shapes here the choice is off.
+  async function explainHere(rows, outfit, fits) {
     const off = (r, text) => { r.cb.checked = false; r.cb.disabled = true; r.mt.textContent = text; };
     const caps = await getJson('/actions/catalog');
     const has = (cap) => caps?.capabilities?.[cap] !== false;
     if (rows.desktop && !has('layers')) off(rows.desktop, tr('bundle_no_layers', 'Widgets on the desktop are not available on this computer.'));
     if (rows.pump) {
       const pump = await getJson('/pump');
-      if (!pump?.screens || !Object.keys(pump.screens).length) off(rows.pump, tr('bundle_no_pump', 'No pump screen on this computer.'));
+      const screens = pump?.screens && typeof pump.screens === 'object' ? Object.values(pump.screens) : [];
+      if (!screens.length) off(rows.pump, tr('bundle_no_pump', 'No pump screen on this computer.'));
+      else if (fits && !screens.some((v) => fits.includes(v?.seen?.shape || 'round'))) off(rows.pump, tr('bundle_no_pump_fit', 'No pump screen here has a shape this style draws.'));
     }
     if (rows.outfit) {
       const bit = await getJson('/api/bit');
@@ -183,5 +213,5 @@
     return { counts: clean, any: Object.keys(clean).length > 0 };
   }
 
-  window.BundleExtras = Object.freeze({ candidates, pickerRows, build, previewInto, apply, positionOf, sizeOf });
+  window.BundleExtras = Object.freeze({ candidates, pickerRows, build, previewInto, pumpStyleShapes, apply, positionOf, sizeOf });
 })();

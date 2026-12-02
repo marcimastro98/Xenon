@@ -8690,4 +8690,7 @@ module.exports = {
   bundle_no_layers: 'Widgets op het bureaublad zijn niet beschikbaar op deze computer.',
   bundle_no_pump: 'Geen pompscherm op deze computer.',
   gallery_fact_inside: 'Bevat',
+  bundle_pick_pump_style_theme: 'de stijl, in de kleuren van het thema',
+  bundle_pick_pump_style: 'de stijl',
+  bundle_no_pump_fit: 'Geen pompscherm hier heeft een vorm die deze stijl tekent.',
 };

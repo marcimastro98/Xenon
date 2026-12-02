@@ -73,6 +73,13 @@
     return ids.filter((id) => !pkgs.some((p) => p && p.id === id && (p.tile === false || p.pumpStyle === true)));
   }
 
+  // A pump style installed and not put on a pump: where it is chosen.
+  function styleReady(pkg) {
+    toast({ type: 'success', duration: 14000, title: tr('preset_widget_ready', '{name} is installed').replace('{name}', String(pkg.name)),
+      message: tr('place_pump_style_msg', "A style for the pump's screen: choose it in Screens → the pump → Look → Style."),
+      actions: window.__xenonRemote ? [] : [{ label: tr('place_pump_style_btn', 'Open Screens'), primary: true, onClick: () => post('/screen-menu', { open: true, section: 'screens' }) }] });
+  }
+
   // A package that brings a theme with its pump style brings the theme's colours to the pump too:
   // every line of the screen takes the colour set 'theme' (js/pump/pump-faces.js COLOR_SETS),
   // still changeable in Look. Undo gives each line back the colours it had; a line that never
@@ -89,12 +96,7 @@
     const got = await post('/actions/run', { type: 'pumpGet' });
     const screens = got && Array.isArray(got.screens) ? got.screens.filter((v) => v && shapes.includes(v.seen?.shape || 'round')) : [];
     const style = 'widget:' + pkg.id;
-    if (!screens.length) {
-      toast({ type: 'success', duration: 14000, title: tr('preset_widget_ready', '{name} is installed').replace('{name}', String(pkg.name)),
-        message: tr('place_pump_style_msg', "A style for the pump's screen: choose it in Screens → the pump → Look → Style."),
-        actions: window.__xenonRemote ? [] : [{ label: tr('place_pump_style_btn', 'Open Screens'), primary: true, onClick: () => post('/screen-menu', { open: true, section: 'screens' }) }] });
-      return;
-    }
+    if (!screens.length) { styleReady(pkg); return; }
     // An update of the style already in use changes nothing on the pump: it just says it is there.
     // A new style also takes the ring's moves (Lights → How they move), or a ring set to one
     // effect would hide every light the style gives it; Undo gives both back.
@@ -121,14 +123,16 @@
   // the screen with Solo widget. The Maker's link already put its widget on screen.
   // `fallback` runs the old offer where nothing is placed: a package's other widgets (its pages
   // already placed what its author meant; their approvals are asked by the import), no page here.
-  // `theme`: the import also set a theme (usePumpStyle).
-  function useInstalled(pkgs, { link = false, single = false, theme = false } = {}, fallback = () => {}) {
+  // `pump`: the import window's choice for the pump (js/presets/bundle-extras.js); off, a style is
+  // only approved and said where it is chosen. `theme`: the import also set a theme (usePumpStyle).
+  function useInstalled(pkgs, { link = false, single = false, theme = false, pump = true } = {}, fallback = () => {}) {
     const CW = window.CustomWidget;
     const styles = pkgs.filter((p) => p && p.pumpStyle === true);
     const rest = pkgs.filter((p) => p && p.pumpStyle !== true);
     styles.forEach((pkg) => {
-      if (CW && typeof CW.packageGranted === 'function' && !CW.packageGranted(pkg) && typeof CW.requestGrant === 'function') CW.requestGrant(pkg, () => usePumpStyle(pkg, theme));
-      else usePumpStyle(pkg, theme);
+      const use = () => (pump ? usePumpStyle(pkg, theme) : styleReady(pkg));
+      if (CW && typeof CW.packageGranted === 'function' && !CW.packageGranted(pkg) && typeof CW.requestGrant === 'function') CW.requestGrant(pkg, use);
+      else use();
     });
     if (!rest.length || link) return;
     if (!single || rest.length > 1 || !CW) { fallback(rest); return; }
