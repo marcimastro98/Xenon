@@ -518,8 +518,8 @@ function initCustomSelect(selectEl) {
     let h = Math.min(natural, room, b.height - 2 * edge);
     if (keepSide && collapsible) h = Math.max(h, Math.min(openedH, room, b.height - 2 * edge));
     openedH = keepSide ? Math.max(openedH, h) : h;
-    panel.style.minHeight = collapsible ? (h / scale) + 'px' : '';
-    panel.style.maxHeight = (h / scale) + 'px';     // back into layout pixels
+    const fits = h >= natural && !collapsible;
+    panel.style.minHeight = collapsible ? (h / scale) + 'px' : ''; panel.style.overflowY = fits ? 'hidden' : 'auto'; panel.style.maxHeight = fits ? 'none' : Math.ceil(h / scale) + 'px';
     const wantLeft = Math.max(b.left, Math.min(r.left, b.left + b.width - m - panel.offsetWidth * scale));
     // Anchor to the trigger, then clamp so the whole panel stays within the
     // breathing margins (on a tiny screen it may overlap the trigger —
