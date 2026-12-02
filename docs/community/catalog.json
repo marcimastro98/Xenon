@@ -658,8 +658,14 @@
       "name": "Pagina 100",
       "author": "xenon",
       "authorSupporter": true,
+      "contents": {
+        "theme": 1,
+        "pages": 1,
+        "scenes": 1
+      },
       "description": "A teletext page. Tiles become blue teletext boxes, behind them a mosaic seascape whose sky follows the hour. The screensaver is a live page: headlines on 101, weather on 401, your PC on 600, and the four coloured keys change page.",
       "category": "style",
+      "topic": "sports-news",
       "tags": [
         "teletext",
         "retro",
@@ -676,9 +682,8 @@
       },
       "shots": 4,
       "addedAt": "2026-10-02",
-      "codeFile": true,
-      "updatedAt": "2026-10-02",
-      "topic": "sports-news"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "nitrato",
