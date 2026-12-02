@@ -21,6 +21,16 @@ if (['audio', 'mic', 'notes', 'tasks'].includes(activePanel)
   hubSettings.dashboardLayout.widgets[activePanel].visible = true;
 }
 
+// Suppress the browser's default context menu on the dashboard/tiles while keeping
+// native Copy/Paste available in editable fields and active text selections.
+document.addEventListener('contextmenu', (e) => {
+  const t = e.target;
+  if (t && t.closest && t.closest('input, textarea, [contenteditable="true"]')) return;
+  const sel = window.getSelection && window.getSelection();
+  if (sel && !sel.isCollapsed) return;
+  e.preventDefault();
+});
+
 // ── Initial render ────────────────────────────────────────────
 tickClock();
 applyTranslations();
