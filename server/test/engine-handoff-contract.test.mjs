@@ -102,3 +102,13 @@ test('the app never stages what either applier protects', () => {
     assert.ok(rust.includes(`"${last}"`), `handoff_stage.rs left_out() names ${p}`);
   }
 });
+
+test('the POSIX updater copies without rsync, and says so where the app looks', () => {
+  // handoff_stage.rs applier_copies(): an installed update-apply.sh without
+  // copy_tree needs rsync, so the app leaves it alone on a machine without one.
+  const sh = fs.readFileSync(path.join(SERVER, 'update-apply.sh'), 'utf8');
+  assert.match(sh, /^copy_tree\(\) \{/m);
+  assert.doesNotMatch(sh.replace(/^copy_tree\(\) \{[\s\S]*?\n\}\n/m, ''), /^\s*rsync /m, 'every copy goes through copy_tree');
+  const rust = fs.readFileSync(path.join(HANDOFF, 'handoff_stage.rs'), 'utf8');
+  assert.ok(rust.includes('applier.contains("copy_tree() {")'));
+});

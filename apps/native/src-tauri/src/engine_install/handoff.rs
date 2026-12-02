@@ -17,9 +17,9 @@
 //! dashboard never opens only to drop out under the update.
 
 use std::path::Path;
-use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+use super::handoff_splash::{push_until_settled, tell, VERSION};
 use super::handoff_stage::{self as files, Attempt};
 use super::{has_engine, http, installed_version, log, packaged, target_root, version_newer, Bundle};
 
@@ -48,6 +48,8 @@ pub(super) struct Facts {
     pub managed: bool,
     /// The folder can be written without an administrator.
     pub writable: bool,
+    /// The installed engine's updater can copy files on this machine.
+    pub copies: bool,
     pub last: Option<Attempt>,
     pub now: u64,
 }
@@ -83,6 +85,9 @@ pub(super) fn decide(f: &Facts) -> Plan {
     // start, on whichever screen Windows picks.
     if !f.writable {
         return Plan::Leave("read_only");
+    }
+    if !f.copies {
+        return Plan::Leave("no_rsync");
     }
     let tried = f.last.as_ref().is_some_and(|a| {
         a.version == f.bundle && a.state != "done" && f.now.saturating_sub(a.at) < RETRY_AFTER_SECS
@@ -152,6 +157,7 @@ pub(super) fn gather(bundle: &Bundle, port: u16, root: Option<&Path>) -> Facts {
             .or_else(|| root.and_then(files::staged_version)),
         managed: cfg!(target_os = "linux") && crate::managed::is_managed(),
         writable: root.is_some_and(writable),
+        copies: root.is_some_and(files::applier_copies),
         last: files::last_attempt(),
         now: files::now_secs(),
     }
@@ -245,42 +251,4 @@ fn answers_within(port: u16, total: Duration) -> bool {
         std::thread::sleep(Duration::from_secs(1));
     }
     false
-}
-
-// ── What the splash is told ─────────────────────────────────────────────────
-
-/// The carried version, shown while the splash waits.
-static VERSION: OnceLock<String> = OnceLock::new();
-/// Nothing until the handoff has decided: the splash waits a few seconds for it.
-static WORD: Mutex<Option<(&'static str, u8)>> = Mutex::new(None);
-
-fn tell(state: &'static str, percent: u8) {
-    if let Ok(mut w) = WORD.lock() {
-        *w = Some((state, percent.min(100)));
-    }
-}
-
-fn splash_js() -> Option<String> {
-    let (state, percent) = (*WORD.lock().ok()?)?;
-    let version = VERSION.get().map(String::as_str).unwrap_or("");
-    let body = serde_json::json!({ "state": state, "percent": percent, "version": version });
-    Some(format!("try{{window.__XENON_HANDOFF__={body};}}catch(e){{}}"))
-}
-
-/// An eval sent before the page has loaded is lost, so the word is sent again
-/// every 400 ms until the handoff has ended, and a few times after.
-fn push_until_settled(app: &tauri::AppHandle) {
-    use tauri::Manager;
-    let mut after_end = 0;
-    while after_end < 10 {
-        let js = splash_js();
-        if let (Some(js), Some(win)) = (js, app.get_webview_window("main")) {
-            let _ = win.eval(js);
-        }
-        let ended = WORD.lock().ok().and_then(|w| w.map(|(state, _)| state != "updating")).unwrap_or(false);
-        if ended {
-            after_end += 1;
-        }
-        std::thread::sleep(Duration::from_millis(400));
-    }
 }

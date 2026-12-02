@@ -21,6 +21,7 @@ fn facts() -> Facts {
         staged: None,
         managed: false,
         writable: true,
+        copies: true,
         last: None,
         now: 1_000_000,
     }
@@ -56,6 +57,18 @@ fn what_the_engine_or_the_system_owns_is_left_to_them() {
     assert_eq!(decide(&Facts { supported: false, ..facts() }), Plan::Leave("unsupported"));
     assert_eq!(decide(&Facts { staged: Some("5.3.1".into()), ..facts() }), Plan::Leave("staged"));
     assert_eq!(decide(&Facts { writable: false, ..facts() }), Plan::Leave("read_only"));
+    assert_eq!(decide(&Facts { copies: false, ..facts() }), Plan::Leave("no_rsync"));
+}
+
+#[test]
+fn an_updater_that_needs_rsync_is_not_asked_where_there_is_none() {
+    let s = Scratch::new("handoff-copies");
+    write(&s.0.join("server/update-apply.sh"), "copy_tree() { # rsync, else find and tar\n}\n");
+    assert!(files::applier_copies(&s.0), "an applier that copies without rsync");
+    // An older applier: rsync only. Whether it can run depends on this machine.
+    write(&s.0.join("server/update-apply.sh"), "rsync -a \"$ROOT_DIR\"/ \"$BACKUP_DIR\"/\n");
+    let rsync_here = std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join("rsync").is_file()));
+    assert_eq!(files::applier_copies(&s.0), cfg!(windows) || rsync_here);
 }
 
 #[test]
@@ -218,7 +231,8 @@ fn an_engine_that_refuses_ends_the_handoff_with_its_reason() {
 /// The whole handoff against a real installed engine, its own updater included.
 /// tools/engine-handoff-e2e.mjs runs it in a Linux container over a 5.3.1 engine;
 /// on its own it needs XENON_E2E_ROOT (the install), XENON_E2E_BUNDLE (a carried
-/// engine), XENON_E2E_PORT and XENON_E2E_EXPECT (`updated` or `rolled_back`).
+/// engine), XENON_E2E_PORT and XENON_E2E_EXPECT (`updated`, `rolled_back`, or
+/// `left` for an updater that cannot copy on this machine).
 #[test]
 #[ignore = "needs a real installed engine: tools/engine-handoff-e2e.mjs"]
 fn e2e_a_real_engine_takes_the_carried_one_or_keeps_its_own() {
@@ -230,6 +244,10 @@ fn e2e_a_real_engine_takes_the_carried_one_or_keeps_its_own() {
     let before = version(port).expect("the installed engine answers");
 
     let facts = handoff::gather(&bundle, port, Some(&root));
+    if var("XENON_E2E_EXPECT") == "left" {
+        assert_eq!(decide(&facts), Plan::Leave("no_rsync"), "{facts:?}");
+        return;
+    }
     assert_eq!(decide(&facts), Plan::Hand, "{facts:?}");
     let result = handoff::hand_over(&bundle, &root, port);
     // A rollback starts the old engine again: wait for it as the app would.
