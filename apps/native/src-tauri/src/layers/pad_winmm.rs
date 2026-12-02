@@ -18,7 +18,7 @@ use std::sync::OnceLock;
 use std::time::Instant;
 
 use super::ffi::{GetProcAddress, LoadLibraryW};
-use super::pad::{LOOK_EVERY, READ_EVERY};
+use super::pad::{Pace, LOOK_EVERY};
 
 const IDS: u32 = 16;
 const JOYERR_NOERROR: u32 = 0;
@@ -133,6 +133,7 @@ pub fn serve() {
     let mut ids = look();
     let mut looked = Instant::now();
     let mut held = false;
+    let mut pace = Pace::default();
     loop {
         if looked.elapsed() >= LOOK_EVERY {
             ids = look();
@@ -145,7 +146,7 @@ pub fn serve() {
                 return;
             }
         }
-        std::thread::sleep(if ids.is_empty() { LOOK_EVERY } else { READ_EVERY });
+        std::thread::sleep(pace.next(!ids.is_empty(), down));
     }
 }
 

@@ -7,8 +7,8 @@
 //!
 //! Watched only while the dashboard asks (`pad` in the spec: the Xenon menu can
 //! be drawn and `layers.menuPad` is on). With no controller connected the
-//! readers look for one every few seconds; with one they read it 20 times a
-//! second. Windows: XInput (pad_win32.rs) and, for PlayStation pads, winmm
+//! readers look for one every few seconds; with one they read it about 7 times
+//! a second, and 20 while the two buttons are down (`Pace`). Windows: XInput (pad_win32.rs) and, for PlayStation pads, winmm
 //! (pad_winmm.rs). Linux: the joystick event devices
 //! (pad_linux.rs). macOS: Game Controller, Beta (pad_macos.rs).
 #![cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
@@ -20,10 +20,16 @@ use tauri::{AppHandle, Manager};
 /// How long both buttons stay down before the menu opens: long enough that a
 /// game's own use of View or Menu never trips it.
 pub const HOLD_MS: u64 = 800;
-/// Reading a connected controller.
+/// Reading a connected controller while the chord is, or just was, down.
 pub const READ_EVERY: Duration = Duration::from_millis(50);
+/// Reading a connected controller nobody is holding the chord on: a hold is
+/// HOLD_MS long, so seeing its start up to this late costs a fifth of it, and a
+/// pad left connected all day is read a third as often.
+pub const READ_IDLE: Duration = Duration::from_millis(150);
 /// Looking for a controller when none is connected.
 pub const LOOK_EVERY: Duration = Duration::from_secs(3);
+/// Quick readings after the chord was let go before slowing down.
+const QUICK_READS: u32 = 10;
 
 static WANTED: AtomicBool = AtomicBool::new(false);
 /// Bumped on every start and stop: a reader whose generation is gone ends.
@@ -73,6 +79,29 @@ pub(super) fn live(gen: u32) -> bool {
 pub(super) fn fire(app: &AppHandle) {
     let Some(main) = app.get_webview_window("main") else { return };
     let _ = main.eval(crate::tray::OPEN_MENU_JS);
+}
+
+/// How often a reader looks: slower while nobody holds the chord.
+#[derive(Default, Debug)]
+pub struct Pace {
+    quiet: u32,
+}
+
+impl Pace {
+    /// How long a reader sleeps before its next reading: `connected` is
+    /// whether it has a controller, `down` whether the chord is held on one.
+    pub fn next(&mut self, connected: bool, down: bool) -> Duration {
+        if !connected || down {
+            self.quiet = 0;
+            return if connected { READ_EVERY } else { LOOK_EVERY };
+        }
+        self.quiet = self.quiet.saturating_add(1);
+        if self.quiet > QUICK_READS {
+            READ_IDLE
+        } else {
+            READ_EVERY
+        }
+    }
 }
 
 /// The hold of View + Menu: fires once when both have been down for
@@ -171,6 +200,26 @@ mod tests {
         assert!(!h.step(false, 5050));
         assert!(!h.step(true, 5100));
         assert!(h.step(true, 5100 + HOLD_MS));
+    }
+
+    #[test]
+    fn the_pace_slows_down_only_while_nobody_holds_the_chord() {
+        let mut p = Pace::default();
+        assert_eq!(p.next(false, false), LOOK_EVERY, "no controller: look for one");
+        for _ in 0..QUICK_READS {
+            assert_eq!(p.next(true, false), READ_EVERY);
+        }
+        assert_eq!(p.next(true, false), READ_IDLE, "a pad left alone is read less often");
+        assert_eq!(p.next(true, true), READ_EVERY, "the chord down: read quickly at once");
+        assert_eq!(p.next(true, false), READ_EVERY, "and for a moment after it is let go");
+        assert_eq!(p.next(false, false), LOOK_EVERY);
+        assert_eq!(p.next(true, false), READ_EVERY, "a pad plugged in again starts quick");
+    }
+
+    #[test]
+    fn the_slow_reading_still_sees_a_hold_in_time() {
+        // A hold that starts just after a reading is seen at most READ_IDLE late.
+        assert!(READ_IDLE.as_millis() as u64 * 4 <= HOLD_MS);
     }
 
     #[test]
