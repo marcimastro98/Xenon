@@ -187,7 +187,7 @@
 <link rel="stylesheet" href="components/ClaudeWidget/ClaudeWidgetConsole.css">
 <link rel="stylesheet" href="components/ClaudeWidget/ClaudeWidgetComposer.css">
 <link rel="stylesheet" href="components/ClaudeWidget/ClaudeWidgetPanels.css">
-<link rel="stylesheet" href="components/CodexWidget/CodexWidget.css">
+<link rel="stylesheet" href="components/CodexWidget/CodexWidget.css"><link rel="stylesheet" href="components/AntigravityWidget/AntigravityWidget.css">
 <link rel="stylesheet" href="components/AskSheet/AskSheet.css">
 <link rel="stylesheet" href="components/PerfMarker/PerfMarker.css">
 <link rel="stylesheet" href="components/ChatGPTWidget/ChatGPTWidget.css">
@@ -784,12 +784,9 @@
         <div class="codex-widget-mount"></div>
       </section>
 
-      <!-- Ask ChatGPT: conversations answered on the user's ChatGPT plan through
-           OpenAI Codex (server/codex/chatgpt-ask.js). Fed over SSE ('chatgpt'); hidden
-           by default, added from the "+" palette. -->
-      <section class="panel chatgpt-panel dashboard-widget" data-dashboard-widget="chatgpt" data-dashboard-size="normal" data-dashboard-order="39" data-dashboard-hidden="true">
-        <div class="chatgpt-widget-mount"></div>
-      </section>
+      <!-- Ask ChatGPT: conversations answered on the user's ChatGPT plan through OpenAI Codex. -->
+      <section class="panel chatgpt-panel dashboard-widget" data-dashboard-widget="chatgpt" data-dashboard-size="normal" data-dashboard-order="39" data-dashboard-hidden="true"><div class="chatgpt-widget-mount"></div></section>
+      <section class="panel antigravity-panel dashboard-widget" data-dashboard-widget="antigravity" data-dashboard-size="normal" data-dashboard-order="40" data-dashboard-hidden="true"><div class="antigravity-widget-mount"></div></section>
 
       <!-- News — merged headline stream from followed outlets and topics.
            Fed over SSE ('news'); hidden by default, added from the "+" palette. -->
@@ -5342,7 +5339,7 @@
 <script src="js/claude-widget/card-keys.js"></script>
 <script src="js/claude-widget/claude-widget.js"></script>
 <script src="js/codex-widget/lines.js"></script>
-<script src="js/codex-widget/codex-widget.js"></script>
+<script src="js/codex-widget/codex-widget.js"></script><script src="js/antigravity-widget/parts.js"></script><script src="js/antigravity-widget/antigravity-widget.js"></script>
 <script src="js/codex/chatgpt-widget.js"></script>
 <script src="js/ticker/news-widget.js"></script>
 <script src="js/system/sensor-access.js"></script>
