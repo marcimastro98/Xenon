@@ -24,30 +24,46 @@ function cleanFrameTimes(ms) {
   return ms.filter(v => Number.isFinite(v) && v > 0 && v <= MAX_FRAME_MS);
 }
 
-// Mean frame rate of the slowest `fraction` of frames, from frame times sorted
-// slowest first.
-function tailFps(slowestFirst, fraction) {
-  const n = Math.max(1, Math.floor(slowestFirst.length * fraction));
+// Mean frame rate of the slowest `fraction` of `count` frames, from `top`
+// sorted slowest first.
+function tailFps(top, count, fraction) {
+  const n = Math.max(1, Math.floor(count * fraction));
   let sum = 0;
-  for (let i = 0; i < n; i++) sum += slowestFirst[i];
+  for (let i = 0; i < n; i++) sum += top[i];
   return 1000 / (sum / n);
 }
 
 // `ms`: frame times in milliseconds, any order. Returns null when there is
 // nothing to measure.
 function frameStats(ms) {
-  const frames = cleanFrameTimes(ms);
-  if (!frames.length) return null;
-  const slowestFirst = frames.slice().sort((a, b) => b - a);
-  const total = frames.reduce((a, b) => a + b, 0);
+  if (!Array.isArray(ms) || !ms.length) return null;
+  const maxTop = Math.floor(ms.length * 0.01) + 1;
+  const top = [];
+  let count = 0;
+  let total = 0;
+  for (let i = 0; i < ms.length; i++) {
+    const v = ms[i];
+    if (!Number.isFinite(v) || v <= 0 || v > MAX_FRAME_MS) continue;
+    count++;
+    total += v;
+    if (top.length < maxTop || v > top[top.length - 1]) {
+      let pos = top.length < maxTop ? top.length : top.length - 1;
+      while (pos > 0 && top[pos - 1] < v) {
+        top[pos] = top[pos - 1];
+        pos--;
+      }
+      top[pos] = v;
+    }
+  }
+  if (!count) return null;
   const round1 = v => Math.round(v * 10) / 10;
   return {
-    count: frames.length,
-    avgFps: round1(1000 * frames.length / total),
-    low1Fps: frames.length >= MIN_FRAMES_LOW1 ? round1(tailFps(slowestFirst, 0.01)) : null,
-    low01Fps: frames.length >= MIN_FRAMES_LOW01 ? round1(tailFps(slowestFirst, 0.001)) : null,
-    p99Ms: round1(slowestFirst[Math.floor(frames.length * 0.01)]),
-    maxMs: round1(slowestFirst[0]),
+    count,
+    avgFps: round1(1000 * count / total),
+    low1Fps: count >= MIN_FRAMES_LOW1 ? round1(tailFps(top, count, 0.01)) : null,
+    low01Fps: count >= MIN_FRAMES_LOW01 ? round1(tailFps(top, count, 0.001)) : null,
+    p99Ms: round1(top[Math.floor(count * 0.01)]),
+    maxMs: round1(top[0]),
   };
 }
 
