@@ -73,7 +73,11 @@ updater_said
 # again only at a later start, so start the engine again as that start would.
 pkill -f "$HOME/old/server/server.js" || true; sleep 2; start_engine
 run ~/bundle updated
+# The updater ends a moment after the new engine answers.
+for i in $(seq 30); do grep -q 'apply OK' ~/old/server/data/update/update.log && break; sleep 1; done
 updater_said
+# The app starts the updater told to open no browser tab: it says so.
+if grep -q 'quiet: not opening the dashboard' ~/old/server/data/update/update.log; then echo "== browser: not opened"; else echo "== browser: OPENED"; fi
 echo "== engine now: $(curl -s http://127.0.0.1:__PORT__/version)"
 echo "== user data: $(cat ~/old/server/data/e2e-mark.txt 2>/dev/null || echo LOST)"
 `;
