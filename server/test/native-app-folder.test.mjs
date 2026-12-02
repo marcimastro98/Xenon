@@ -130,7 +130,9 @@ function search(body, { local, location = null }) {
     'try {',
     location === null ? '' : `  New-Item -Path '${key}' -Force | Out-Null; New-ItemProperty -Path '${key}' -Name InstallLocation -Value $env:XENON_LOCATION | Out-Null`,
     `  ${body}`,
-    `} finally { Remove-Item -LiteralPath '${key}' -Recurse -Force -ErrorAction SilentlyContinue }`,
+    // Only a key that was made is removed: a failed Remove-Item, even a silenced one, is the
+    // last command's result, and -Command turns it into exit code 1.
+    `} finally { if (Test-Path -LiteralPath '${key}') { Remove-Item -LiteralPath '${key}' -Recurse -Force } }`,
   ].join('\n');
   const r = spawnSync(POWERSHELL, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script], {
     encoding: 'utf8', windowsHide: true, timeout: 60_000,
