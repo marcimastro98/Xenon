@@ -26,21 +26,38 @@ const ARG_KEYS = ['CommandLine', 'command', 'TargetFile', 'AbsolutePath', 'Path'
 const MAX_DETAIL = 800;
 const MAX_LINES = 8;
 const PADDING_RE = /\n[ \t]*\n|[ \t]{9,}|\t\t/;
-// Characters that reverse, hide, break or blank out text are drawn as their code, so the card reads
-// as what runs: controls and formats, every space but the ASCII one, the code points Unicode says
-// render as nothing (fillers, tag letters, selectors) and the blank braille cell.
-const HIDDEN_RE = /(?![\n\t ])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Zs}\p{Default_Ignorable_Code_Point}\u2800]/gu;
+// What the card draws as itself is a list, so the card reads as what runs: printable ASCII, line
+// breaks and tabs, letters, digits, punctuation and symbols of any script, and up to two marks on a
+// letter (an accent, as a Mac folder name spells it). Everything else is drawn as its code: other
+// spaces, controls, formats, unassigned or private code points, piled-up marks, and what Unicode
+// says renders as nothing (fillers, tag letters, selectors) or the blank braille cell.
+const SHOWN_RE = /^[\x20-\x7e\n\t\p{L}\p{N}\p{P}\p{S}]$/u;
+const BLANK_RE = /^[\p{Default_Ignorable_Code_Point}\u2800]$/u;
+const MARK_RE = /^\p{M}$/u;
+const MAX_MARKS = 2;
 const codeOf = (c) => {
   const hex = c.codePointAt(0).toString(16);
   return hex.length > 4 ? '\\u{' + hex + '}' : '\\u' + hex.padStart(4, '0');
 };
+function visible(text) {
+  let out = '';
+  let marks = -1;   // marks drawn on the letter before; -1 when the last thing drawn was no letter
+  for (const c of text) {
+    const mark = MARK_RE.test(c);
+    const draw = mark ? marks >= 0 && marks < MAX_MARKS : SHOWN_RE.test(c) && !BLANK_RE.test(c);
+    out += draw ? c : codeOf(c);
+    if (mark) marks = draw ? marks + 1 : -1;
+    else marks = draw && /^\p{L}$/u.test(c) ? 0 : -1;
+  }
+  return out;
+}
 
 const clamp = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
 /** The command as the card draws it, or '' when the card must not (see above). */
 function shown(v) {
   const text = v.trim();
-  if (text.split('\n').length > MAX_LINES || PADDING_RE.test(text)) return '';
-  const out = text.replace(HIDDEN_RE, codeOf);
+  if (text.length > MAX_DETAIL || text.split('\n').length > MAX_LINES || PADDING_RE.test(text)) return '';
+  const out = visible(text);
   return out.length > MAX_DETAIL ? '' : out;
 }
 
