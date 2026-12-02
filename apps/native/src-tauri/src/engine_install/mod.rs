@@ -16,6 +16,7 @@
 
 mod copy;
 pub mod handoff;
+mod handoff_launch;
 mod handoff_splash;
 mod handoff_stage;
 mod http;

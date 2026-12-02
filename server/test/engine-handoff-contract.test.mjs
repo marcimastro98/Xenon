@@ -71,13 +71,30 @@ async function callApply(body) {
   return { applied, answer };
 }
 
-test('POST /update/apply: the app asks quietly; a tap in the dashboard (no body) is as before', async () => {
-  const quiet = await callApply('{"quiet":true}');
-  assert.deepEqual(quiet.applied, { port: 4321, quiet: true, hidden: true });
-  assert.deepEqual(quiet.answer, { ok: true, started: true });
-  assert.deepEqual((await callApply('')).applied, { port: 4321, quiet: false, hidden: false });
-  assert.deepEqual((await callApply('not json')).applied, { port: 4321, quiet: false, hidden: false });
-  assert.deepEqual((await callApply('{"quiet":"yes"}')).applied, { port: 4321, quiet: false, hidden: false });
+test('POST /update/apply never opens a browser tab when the update is done, whatever it is sent', async () => {
+  for (const body of ['', '{"quiet":false}', 'not json']) {
+    const { applied, answer } = await callApply(body);
+    assert.deepEqual(applied, { port: 4321, quiet: true });
+    assert.deepEqual(answer, { ok: true, started: true });
+  }
+});
+
+test('every updater takes the port and quiet from its environment, as the app starts it', () => {
+  // handoff_launch.rs starts the INSTALLED engine's updater itself, because
+  // engines up to 5.3.2-beta.1 ignore quiet on POST /update/apply and open a tab.
+  // It relies on what every updater since 5.0 reads; dropping any of it here
+  // breaks the next app's handoff to this engine.
+  const sh = fs.readFileSync(path.join(SERVER, 'update-apply.sh'), 'utf8');
+  const ps1 = fs.readFileSync(path.join(SERVER, 'update-apply.ps1'), 'utf8');
+  assert.match(sh, /\$\{XENON_UPDATE_QUIET:-\}" = '1' \] && QUIET=1/);
+  assert.match(sh, /XENON_PORT/);
+  assert.match(ps1, /^param\(\[switch\]\$Worker, \[switch\]\$NoElevate\b/m);
+  assert.match(ps1, /\$env:XENON_UPDATE_QUIET\) -eq '1'/);
+  assert.match(ps1, /\$env:XENON_PORT/);
+  const rust = fs.readFileSync(path.join(HANDOFF, 'handoff_launch.rs'), 'utf8');
+  for (const piece of ['"XENON_UPDATE_QUIET", "1"', '"XENON_PORT"', '"-NoElevate"', '--setenv=XENON_UPDATE_QUIET=1', '--setenv=XENON_PORT=']) {
+    assert.ok(rust.includes(piece), piece);
+  }
 });
 
 test('self-status still says whether the engine can update itself and what it has staged', () => {

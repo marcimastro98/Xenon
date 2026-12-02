@@ -7,11 +7,12 @@
 //! none of the fixes the setup's notes described (Discord, Dec 2026). This copies
 //! nothing over the running install. It puts the carried files where the
 //! engine's updater takes a prepared build from (`staged.json` + `app/`, what
-//! self-update.js makes of the signed release zip) and asks the engine to apply
-//! it (`POST /update/apply`). That updater, which every engine since 5.0 has,
-//! backs the install up, stops the engine, swaps the files, runs npm, starts it
-//! again, checks `/version` and rolls everything back when any step fails. The
-//! files come from the signed setup that was just run: nothing is downloaded.
+//! self-update.js makes of the signed release zip) and starts that engine's own
+//! updater on it, told to open no browser tab (handoff_launch.rs). That updater,
+//! which every engine since 5.0 has, backs the install up, stops the engine,
+//! swaps the files, runs npm, starts it again, checks `/version` and rolls
+//! everything back when any step fails. The files come from the signed setup
+//! that was just run: nothing is downloaded.
 //!
 //! The splash waits for the word this sends (`__XENON_HANDOFF__`), so the old
 //! dashboard never opens only to drop out under the update.
@@ -27,7 +28,7 @@ use super::{has_engine, http, installed_version, log, packaged, target_root, ver
 const RETRY_AFTER_SECS: u64 = 24 * 60 * 60;
 /// How long the engine may take to answer at all (a first install, a cold boot).
 const WAIT_FOR_ENGINE: Duration = Duration::from_secs(10 * 60);
-/// From the request to apply to the new version answering: npm included.
+/// From the updater's start to the new version answering: npm included.
 const WAIT_FOR_UPDATE: Duration = Duration::from_secs(6 * 60);
 /// An updater that has not stopped the engine by then never started.
 const WAIT_FOR_STOP: Duration = Duration::from_secs(3 * 60);
@@ -172,34 +173,25 @@ fn writable(root: &Path) -> bool {
 }
 
 pub(super) fn hand_over(bundle: &Bundle, root: &Path, port: u16) -> Result<(), String> {
+    hand_over_with(bundle, root, port, super::handoff_launch::launch)
+}
+
+/// `start` runs the installed engine's updater: handoff_launch::launch, or a
+/// stand-in in the tests.
+pub(super) fn hand_over_with(
+    bundle: &Bundle,
+    root: &Path,
+    port: u16,
+    start: impl FnOnce(&Path, u16) -> Result<(), String>,
+) -> Result<(), String> {
     tell("updating", 2);
     files::stage(bundle, root, &mut |done, all| tell("updating", 2 + (58 * done / all.max(1)) as u8))
         .map_err(|e| format!("stage: {e}"))?;
     tell("updating", 60);
     let result_file = root.join("server").join("data").join("update-result.json");
     let result_before = modified(&result_file);
-    ask_to_apply(port)?;
+    start(root, port)?;
     wait_for_version(port, &bundle.version, &result_file, result_before)
-}
-
-/// `POST /update/apply`, again while the engine is busy preparing or applying
-/// something of its own (it says so at once). `quiet`: an engine from 5.3.2 on
-/// then opens no browser tab when done; older ones ignore the body.
-fn ask_to_apply(port: u16) -> Result<(), String> {
-    for _ in 0..12 {
-        let answer = http::request(port, "POST", "/update/apply", r#"{"quiet":true}"#, Duration::from_secs(10));
-        let Some((200, body)) = answer else { return Err(format!("apply: no answer ({answer:?})")) };
-        let json: serde_json::Value = serde_json::from_str(&body).unwrap_or_default();
-        if json.get("ok").and_then(|v| v.as_bool()) == Some(true) {
-            return Ok(());
-        }
-        let error = json.get("error").and_then(|v| v.as_str()).unwrap_or("unknown").to_string();
-        if error != "prepare_in_flight" && error != "apply_in_flight" {
-            return Err(format!("apply: {error}"));
-        }
-        std::thread::sleep(Duration::from_secs(5));
-    }
-    Err("apply: the engine stayed busy".into())
 }
 
 /// Until the engine answers with the new version. The updater writes
