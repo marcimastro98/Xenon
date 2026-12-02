@@ -1134,8 +1134,13 @@
       "author": "xenon",
       "supportersOnly": true,
       "locked": true,
+      "contents": {
+        "widgets": 1,
+        "scenes": 1
+      },
       "description": "A herbarium you tend. Sow a specimen, let it grow in your real local weather, then hold the press and release inside the ink window. Each plate is engraved from its own seed and given a Latin name. Tap to open the codex full screen, and cross two plates to find new species.",
       "category": "fun",
+      "topic": "weather",
       "tags": [
         "game",
         "botanical",
@@ -1153,9 +1158,8 @@
       "shots": 3,
       "active": false,
       "addedAt": "2026-07-27",
-      "updatedAt": "2026-09-26",
-      "codeFile": true,
-      "topic": "weather"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "abisso",
