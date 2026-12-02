@@ -227,6 +227,35 @@ export function discordPayload(o) {
   };
 }
 
+/**
+ * The checks CI runs on a real engine besides npm test (ci.yml), as node argv. npm test
+ * alone let v5.3.2-beta.1 out with CI red: these start a copy of server/ alone.
+ * @param {string} dir where their logs go
+ * @returns {string[][]}
+ */
+export function engineChecks(dir) {
+  const log = (name) => `${dir}/${name}.log`;
+  return [
+    ['tools/ci/boot-check.mjs', log('boot')],
+    ['tools/ci/settings-save-check.mjs', '--list', log('save')],
+    ['tools/ci/ai-chat-check.mjs', '--list', log('chat')],
+  ];
+}
+
+/**
+ * What CI says of one commit, from `gh run list --workflow ci.yml --commit <sha> --json
+ * databaseId,status,conclusion` (newest first). Only the newest run counts: a push re-run
+ * replaces the older one.
+ * @param {{ databaseId: number, status: string, conclusion: string }[]} runs
+ * @returns {{ state: 'none' } | { state: 'running' | 'green' | 'red', id: number, conclusion?: string }}
+ */
+export function ciVerdict(runs) {
+  const run = Array.isArray(runs) ? runs[0] : null;
+  if (!run || !Number.isInteger(run.databaseId)) return { state: 'none' };
+  if (run.status !== 'completed') return { state: 'running', id: run.databaseId };
+  return { state: run.conclusion === 'success' ? 'green' : 'red', id: run.databaseId, conclusion: run.conclusion };
+}
+
 /** A Discord webhook URL, and nothing else, may receive the post. */
 export function isDiscordWebhook(url) {
   return /^https:\/\/(?:discord|discordapp)\.com\/api\/webhooks\/\d{17,20}\/[\w-]{20,}$/.test(String(url || ''));

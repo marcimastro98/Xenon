@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import {
   parseArgs, coreFromBranch, nextBetaTag, latestStable, unreleasedSection, headlines,
   planBeta, releaseNotes, discordPayload, isDiscordWebhook, releaseUrl,
-  stableInChangelog, switchIsOut, setupLinks, SETUPS,
+  stableInChangelog, switchIsOut, setupLinks, SETUPS, engineChecks, ciVerdict,
 } from '../../tools/beta/lib.mjs';
+import { readFileSync as readBetaFile } from 'node:fs';
 
 const CHANGELOG = [
   '# Changelog', '', 'Intro.', '',
@@ -136,4 +137,33 @@ test('beta: only a Discord webhook URL may receive the post', () => {
   assert.equal(isDiscordWebhook('http://discord.com/api/webhooks/123456789012345678/fake-token-over-plain-http'), false);
   assert.equal(isDiscordWebhook('https://evil.example/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwxyz'), false);
   assert.equal(isDiscordWebhook(''), false);
+});
+
+test('beta: the engine checks are the ones CI runs, each with its own log', () => {
+  const ci = readBetaFile(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  const checks = engineChecks('/tmp/x');
+  assert.equal(checks.length, 3);
+  for (const args of checks) {
+    assert.ok(ci.includes(`node ${args[0]}`), args[0] + ' is a step of ci.yml');
+    assert.match(args.at(-1), /^\/tmp\/x\/\w+\.log$/);
+  }
+  assert.equal(new Set(checks.map((a) => a.at(-1))).size, 3);
+});
+
+test('beta: only the newest CI run of the commit decides, and only success is green', () => {
+  assert.deepEqual(ciVerdict([]), { state: 'none' });
+  assert.deepEqual(ciVerdict(null), { state: 'none' });
+  assert.deepEqual(ciVerdict([{ databaseId: 7, status: 'in_progress', conclusion: '' }]), { state: 'running', id: 7 });
+  assert.equal(ciVerdict([{ databaseId: 8, status: 'completed', conclusion: 'success' }, { databaseId: 7, status: 'completed', conclusion: 'failure' }]).state, 'green');
+  for (const conclusion of ['failure', 'cancelled', 'timed_out', 'skipped', '']) {
+    assert.equal(ciVerdict([{ databaseId: 9, status: 'completed', conclusion }]).state, 'red', conclusion);
+  }
+});
+
+test('beta: no tag is made before the tests, the engine checks and a green CI', () => {
+  const cli = readBetaFile(new URL('../../tools/beta/cli.mjs', import.meta.url), 'utf8');
+  const at = (s) => { const i = cli.indexOf(s); assert.ok(i > 0, s); return i; };
+  const tag = at("git('tag', '-a'");
+  assert.ok(at('npmTest()') < tag && at('engineChecksPass()') < tag && at('await ciGreen(head)') < tag);
+  assert.ok(at("refs/heads/${p.branch}`])) fail(`the push of ${p.branch} failed: nothing was stamped") < at('await ciGreen(head)'));
 });
