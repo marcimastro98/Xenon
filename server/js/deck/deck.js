@@ -2525,7 +2525,7 @@
     document.querySelectorAll('.deck-key[data-live-bound]').forEach((node) => {
       if (paintLiveFace(node)) ticking = true;
     });
-    if (ticking && !liveTicker) liveTicker = setInterval(applyLiveFaces, 1000);
+    if (ticking && !liveTicker) liveTicker = setInterval(() => { if (!document.hidden) applyLiveFaces(); }, 1000);
     else if (!ticking && liveTicker) { clearInterval(liveTicker); liveTicker = null; }
   }
 
@@ -3092,7 +3092,7 @@
     document.body.appendChild(backdrop);
     deckMixLetGo = window.DialogFocus.hold(modal, { onEsc: closeDeckMixer });
     renderDeckMixApps();
-    deckMixTimer = setInterval(renderDeckMixApps, 2500);
+    deckMixTimer = setInterval(() => { if (!document.hidden) renderDeckMixApps(); }, 2500);
     requestAnimationFrame(() => requestAnimationFrame(() => backdrop.classList.add('visible')));
   }
 

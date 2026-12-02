@@ -96,11 +96,15 @@
 
   function fit() {
     frame = 0;
-    if (!bar) return;
+    if (!bar || document.hidden) return;
+    // Fast-path when hidden or in Minimal mode (clock lives in the island).
+    const clock = bar.querySelector(':scope > .clock');
+    if (!clock || bar.getBoundingClientRect().width === 0) return;
     // Measure the roomy version; both reads happen inside this one frame, so the
     // labels never visibly blink off and on.
     bar.classList.remove('topbar-squeezed', ...TIGHT_STEPS);
     const roomy = measure();
+    if (!roomy) return;
     bar.classList.toggle('topbar-squeezed', needsSqueeze(roomy));
     // Labels gone and the clock still spills: give up one piece at a time, measured again after each.
     let spills = clockSpills(roomy);
