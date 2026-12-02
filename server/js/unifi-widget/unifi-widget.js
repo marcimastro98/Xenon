@@ -733,9 +733,19 @@
   function renderWidgets() { tiles.forEach((tile) => { if (tile.state) render(tile); }); }
 
   function init() {
+    const SEL = '[data-dashboard-widget="unifi"]';
+    const hasTile = (nodes) => {
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (n.nodeType === 1 && (n.matches(SEL) || n.querySelector(SEL))) return true;
+      }
+      return false;
+    };
     let queued = false;
-    const obs = new MutationObserver(() => {
-      if (queued) return; queued = true;
+    const obs = new MutationObserver((records) => {
+      if (queued) return;
+      if (!records.some((r) => hasTile(r.addedNodes) || hasTile(r.removedNodes))) return;
+      queued = true;
       requestAnimationFrame(() => { queued = false; scan(); });
     });
     obs.observe(document.body, { childList: true, subtree: true });
