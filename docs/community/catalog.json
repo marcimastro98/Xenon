@@ -950,8 +950,13 @@
       "authorSupporter": true,
       "supportersOnly": true,
       "locked": true,
+      "contents": {
+        "widgets": 1,
+        "scenes": 1
+      },
       "description": "A working turntable, as a tile and as a full-screen Ambient scene. Lift the tonearm off the record and the music stops, put it back and it plays; turn the record to move through the track, flick it sideways to change record, swipe the wheel for volume and tap it to mute. Your album art is the label.",
       "category": "media",
+      "topic": "music-video",
       "tags": [
         "turntable",
         "vinyl",
@@ -969,9 +974,8 @@
       },
       "shots": 4,
       "addedAt": "2026-08-25",
-      "codeFile": true,
-      "updatedAt": "2026-11-21",
-      "topic": "music-video"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "workload",
