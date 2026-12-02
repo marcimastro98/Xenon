@@ -4,8 +4,8 @@
   "count": 127,
   "files": {
     "apps/capture/src/linux/tools.rs": 507,
-    "apps/native/splash/index.html": 515,
-    "apps/native/splash/words.js": 534,
+    "apps/native/splash/index.html": 509,
+    "apps/native/splash/words.js": 402,
     "apps/native/src-tauri/posix/xenon-bootstrap.sh": 338,
     "apps/native/src-tauri/windows/xenon-bootstrap.ps1": 714,
     "helper-mac/Sources/xenon-helper/IndexHost.swift": 614,

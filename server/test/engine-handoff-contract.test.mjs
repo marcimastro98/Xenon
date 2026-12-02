@@ -1,0 +1,104 @@
+// The app hands the engine its setup carries to an older installed engine
+// (apps/native/src-tauri/src/engine_install/handoff.rs). It does that through the
+// engine's own update path, the one every engine since 5.0 has: it writes a build
+// where self-update.js prepares one (DATA_DIR/update/app + staged.json) and asks
+// POST /update/apply. These tests pin the engine's side of that contract, so a
+// later engine cannot drop or reshape it without the app's handoff failing here
+// first: a newer setup over that engine would otherwise leave it old, silently.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { Readable } from 'node:stream';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { createSelfUpdate } = require('../updates/self-update.js');
+const { branches } = require('../updates/routes-update.js');
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SERVER = path.join(HERE, '..');
+const HANDOFF = path.join(SERVER, '..', 'apps', 'native', 'src-tauri', 'src', 'engine_install');
+
+function fakeFs(marker) {
+  return {
+    existsSync: (p) => /update-apply\.(ps1|sh)$/.test(String(p)) || /[\\/]app[\\/]server[\\/]server\.js$/.test(String(p)),
+    readFileSync: (p) => {
+      if (String(p).endsWith('staged.json')) return JSON.stringify(marker);
+      throw new Error('unexpected read ' + p);
+    },
+    writeFileSync: () => {},
+    rmSync: () => {},
+  };
+}
+
+function make(platform, marker = { version: '5.3.2', at: 1, from: 'setup' }) {
+  const calls = [];
+  const spawn = (file, args, opts) => { calls.push({ file, args, opts }); return { unref() {}, on() {} }; };
+  const su = createSelfUpdate({ root: 'C:\\X', dataDir: 'C:\\X\\server\\data', fsImpl: fakeFs(marker), spawn, platform });
+  return { su, calls };
+}
+
+test('a build the app wrote (staged.json with a version, app/server/server.js) is a staged build', () => {
+  assert.deepEqual(make('win32').su.staged(), { version: '5.3.2' });
+  assert.equal(make('win32', { at: 1 }).su.staged(), null, 'no version, no build');
+});
+
+for (const platform of ['win32', 'darwin', 'linux']) {
+  test(`${platform}: apply({ quiet }) runs the applier with no browser tab at the end`, () => {
+    const { su, calls } = make(platform);
+    assert.deepEqual(su.apply({ port: 3030, quiet: true, hidden: true }), { ok: true, started: true });
+    assert.equal(calls.length, 1);
+    const { args, opts } = calls[0];
+    const env = opts.env || {};
+    const quietSent = env.XENON_UPDATE_QUIET === '1' || args.includes('--setenv=XENON_UPDATE_QUIET=1');
+    assert.ok(quietSent, 'XENON_UPDATE_QUIET reaches the applier');
+  });
+}
+
+function fakeReq(body) {
+  const req = Readable.from(body ? [Buffer.from(body)] : []);
+  req.headers = {};
+  return req;
+}
+
+async function callApply(body) {
+  let applied = null;
+  let answer = null;
+  const selfUpdate = { apply: (o) => { applied = o; return { ok: true, started: true }; } };
+  await branches['POST /update/apply'](fakeReq(body), {}, { json: (v) => { answer = v; }, err500: (m) => { throw new Error(m); } }, { PORT: 4321, selfUpdate });
+  return { applied, answer };
+}
+
+test('POST /update/apply: the app asks quietly; a tap in the dashboard (no body) is as before', async () => {
+  const quiet = await callApply('{"quiet":true}');
+  assert.deepEqual(quiet.applied, { port: 4321, quiet: true, hidden: true });
+  assert.deepEqual(quiet.answer, { ok: true, started: true });
+  assert.deepEqual((await callApply('')).applied, { port: 4321, quiet: false, hidden: false });
+  assert.deepEqual((await callApply('not json')).applied, { port: 4321, quiet: false, hidden: false });
+  assert.deepEqual((await callApply('{"quiet":"yes"}')).applied, { port: 4321, quiet: false, hidden: false });
+});
+
+test('self-status still says whether the engine can update itself and what it has staged', () => {
+  const src = fs.readFileSync(path.join(SERVER, 'updates', 'routes-update.js'), 'utf8');
+  const at = src.indexOf("'GET /update/self-status'");
+  const route = src.slice(at, src.indexOf("'POST /update/prepare'", at));
+  assert.match(route, /supported: !unsupportedFor/);
+  assert.match(route, /staged: selfUpdate\.staged\(\)/);
+});
+
+test('the app never stages what either applier protects', () => {
+  // update-apply.sh is_protected_path and update-apply.ps1 $protectedPrefixes:
+  // the handoff's left_out() must name each of them, or a build staged by the
+  // app would carry files the applier refuses and a release zip never has.
+  const sh = fs.readFileSync(path.join(SERVER, 'update-apply.sh'), 'utf8');
+  const ps1 = fs.readFileSync(path.join(SERVER, 'update-apply.ps1'), 'utf8');
+  const shList = /is_protected_path\(\) \{[^\n]*\n\s*case "\$1" in\n\s*([^)]*)\)/.exec(sh)[1].split('|').map((p) => p.replace(/\/\*$/, ''));
+  const psList = [...(/\$protectedPrefixes = @\(([^)]*)\)/.exec(ps1)[1].matchAll(/'([^']+)'/g))].map((m) => m[1].replace(/\\/g, '/').replace(/\/$/, ''));
+  const rust = fs.readFileSync(path.join(HANDOFF, 'handoff_stage.rs'), 'utf8');
+  for (const p of new Set([...shList, ...psList])) {
+    const last = p.split('/').pop();
+    assert.ok(rust.includes(`"${last}"`), `handoff_stage.rs left_out() names ${p}`);
+  }
+});

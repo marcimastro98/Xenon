@@ -100,10 +100,14 @@ const branches = {
     // Hand off to the external applier (elevated, detached). Only valid once a
     // build is staged; from here the swap happens outside this process.
     // The port is this server's, so an install on XENON_PORT updates itself
-    // and not whatever else listens on 3030.
+    // and not whatever else listens on 3030. `quiet`: the app, handing the
+    // engine its setup carried (engine_install/handoff.rs), shows the
+    // dashboard itself, so no browser tab opens when done and no console
+    // flashes; it changes nothing else.
     try {
-      await readBody(req);
-      json(selfUpdate.apply({ port: PORT }));
+      let quiet = false;
+      try { quiet = JSON.parse(await readBody(req, 1024) || '{}').quiet === true; } catch { /* no body: not quiet */ }
+      json(selfUpdate.apply({ port: PORT, quiet, hidden: quiet }));
     } catch (e) { err500(e.message); }
   },
 

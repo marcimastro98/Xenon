@@ -79,6 +79,9 @@ pub(super) fn after_window(app: &tauri::App, window: tauri::WebviewWindow, autos
     // If the local backend never comes up, heal it once (Windows: its
     // logon task; macOS: its LaunchAgent, or the first-run bootstrap).
     spawn_backend_nudge(app.handle(), port);
+    // A setup newer than the engine that answers hands its engine to that
+    // engine's own updater, with the splash waiting on it (engine_install/handoff.rs).
+    engine_install::handoff::spawn(app.handle(), port);
 
     // Register — or REMOVE — the kiosk's own login entry, to match the
     // screen the user chose. This used to enable unconditionally on every

@@ -20,7 +20,10 @@ const SCRIPT = (() => {
   return scripts[scripts.length - 1][1];
 })();
 
-const WORDS = readFileSync(new URL('../../apps/native/splash/words.js', import.meta.url), 'utf8');
+// words-engine.js adds what the splash says while the app installs or updates
+// the engine it carries; the page loads it right after words.js.
+const WORDS = readFileSync(new URL('../../apps/native/splash/words.js', import.meta.url), 'utf8') + '\n'
+  + readFileSync(new URL('../../apps/native/splash/words-engine.js', import.meta.url), 'utf8');
 
 function fakeElement(text = '') {
   const classes = new Set();
@@ -45,7 +48,8 @@ function fakeElement(text = '') {
 
 // Boots the splash with the given shell flags. `answers` decides whether the
 // engine is up; flip it later to bring the engine up mid-run.
-function bootSplash({ flags = {}, setupAvailable = true, language = 'en-US' } = {}) {
+// `epoch`: what Date.now() says at the start, for code that must hold on a real clock.
+function bootSplash({ flags = {}, setupAvailable = true, language = 'en-US', epoch = 0 } = {}) {
   let now = 0;
   const timers = [];
   const els = {
@@ -70,7 +74,7 @@ function bootSplash({ flags = {}, setupAvailable = true, language = 'en-US' } = 
     window,
     document: { getElementById: (id) => els[id], documentElement: {} },
     navigator: { platform: 'Win32', language },
-    Date: { now: () => now },
+    Date: { now: () => epoch + now },
     setTimeout: (fn, ms) => { timers.push({ at: now + ms, fn }); },
     setInterval: (fn, ms) => {
       const handle = { cancelled: false };
@@ -285,8 +289,80 @@ test('a build that carries the engine shows the shell\'s progress, not the conso
   await s.advanceTo(25000);
   assert.equal(s.panel().title, 'Setting up Xenon');
   s.window.__XENON_INSTALL__ = { step: 'ready', percent: 100, failed: false, done: true };
+  // The engine it just installed is the one it carries: nothing to hand over.
+  s.window.__XENON_HANDOFF__ = { state: 'none', percent: 100, version: '5.3.2' };
   s.state.answers = true;
   await s.advanceTo(28000);
+  assert.ok(s.state.navigatedTo.includes('/?shell=main'));
+});
+
+// 5.3.2: a newer setup over an older installed engine. The shell hands the
+// engine it carries to that engine's own updater (engine_install/handoff.rs)
+// and reports {state, percent, version}; the old dashboard must not open first.
+const CARRIES = { __XENON_ENGINE_BUNDLED__: true };
+
+test('a newer setup over an older engine says it is updating, then opens the new dashboard', async () => {
+  const s = bootSplash({ flags: CARRIES, epoch: Date.UTC(2026, 11, 2) });
+  s.state.answers = true;
+  await s.advanceTo(1500);
+  assert.equal(s.state.navigatedTo, '', 'waits for the shell to say whether it updates');
+  s.window.__XENON_HANDOFF__ = { state: 'updating', percent: 30, version: '5.3.2' };
+  await s.advanceTo(2000);
+  let p = s.panel();
+  assert.equal(p.title, 'Updating Xenon');
+  assert.equal(p.body, 'Copying the new version…');
+  assert.match(p.note, /Xenon 5\.3\.2/);
+  assert.equal(p.bar, '30%');
+  assert.equal(p.buttonHidden, true);
+  // The updater stops the old engine: no offer to install or start may cover it.
+  s.state.answers = false;
+  s.window.__XENON_HANDOFF__ = { state: 'updating', percent: 70, version: '5.3.2' };
+  await s.advanceTo(90000);
+  p = s.panel();
+  assert.equal(p.title, 'Updating Xenon');
+  assert.equal(p.body, 'Installing it and restarting Xenon…');
+  assert.equal(s.state.navigatedTo, '');
+  // Done, but the new engine is not answering yet: the dashboard waits for it.
+  s.window.__XENON_HANDOFF__ = { state: 'done', percent: 100, version: '5.3.2' };
+  await s.advanceTo(95000);
+  assert.equal(s.state.navigatedTo, '');
+  s.state.answers = true;
+  await s.advanceTo(100000);
+  assert.ok(s.state.navigatedTo.includes('/?shell=main'));
+});
+
+test('a failed update opens the dashboard on the engine that was there', async () => {
+  const s = bootSplash({ flags: CARRIES });
+  s.state.answers = true;
+  s.window.__XENON_HANDOFF__ = { state: 'updating', percent: 10, version: '5.3.2' };
+  await s.advanceTo(3000);
+  assert.equal(s.panel().title, 'Updating Xenon');
+  s.window.__XENON_HANDOFF__ = { state: 'failed', percent: 100, version: '5.3.2' };
+  await s.advanceTo(8000);
+  assert.ok(s.state.navigatedTo.includes('/?shell=main'));
+});
+
+test('a shell that never says how the update went holds the dashboard only so long', async () => {
+  const silent = bootSplash({ flags: CARRIES });
+  silent.state.answers = true;
+  await silent.advanceTo(5000);
+  assert.equal(silent.state.navigatedTo, '');
+  await silent.advanceTo(12000);
+  assert.ok(silent.state.navigatedTo.includes('/?shell=main'), 'a few seconds with no word');
+
+  const stuck = bootSplash({ flags: CARRIES, epoch: Date.UTC(2026, 11, 2) });
+  stuck.state.answers = true;
+  stuck.window.__XENON_HANDOFF__ = { state: 'updating', percent: 60, version: '5.3.2' };
+  await stuck.advanceTo(7 * 60 * 1000);
+  assert.equal(stuck.state.navigatedTo, '');
+  await stuck.advanceTo(9 * 60 * 1000);
+  assert.ok(stuck.state.navigatedTo.includes('/?shell=main'), 'an update that never ends');
+});
+
+test('a build that carries no engine never waits for an update', async () => {
+  const s = bootSplash();
+  s.state.answers = true;
+  await s.advanceTo(3000);
   assert.ok(s.state.navigatedTo.includes('/?shell=main'));
 });
 

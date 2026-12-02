@@ -61,7 +61,7 @@ static IN_HOOK: AtomicBool = AtomicBool::new(false);
 
 /// Directory Tauri would give as `app_config_dir()`, resolved without an
 /// `AppHandle` — the hook has to be installed before the app exists.
-fn config_dir() -> Option<PathBuf> {
+pub(crate) fn config_dir() -> Option<PathBuf> {
     #[cfg(windows)]
     let base = std::env::var_os("APPDATA").map(PathBuf::from);
 
