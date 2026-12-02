@@ -1,10 +1,12 @@
-// The paid packs' descriptions in the site's languages. The hub keeps one English text per
+// The paid packs' descriptions in the Store's languages: the site's six besides English, and the
+// app's four more (de, nl, pt, ru; the site only reads its own). The hub keeps one English text per
 // entry; docs/catalog/text.json holds the translations, each beside the English it was made
-// from, so the catalog page can tell when the hub's text changed and show the new English
-// instead of an old translation.
+// from, so the catalog page and the app can tell when the hub's text changed and show the new
+// English instead of an old translation.
 //
 //   node tools/catalog-text.mjs                 what is missing or out of date
 //   node tools/catalog-text.mjs add <file.json> add translations: { "<id>": { "it": "...", ... } }
+//                                               (a row whose English is current takes only new languages)
 //
 // Reads the catalog from origin/main: the hub writes there, so the copy in a working branch
 // can be weeks old.
@@ -19,7 +21,7 @@ const TEXT_FILE = path.join(ROOT, 'docs', 'catalog', 'text.json');
 const NOTE = 'Translations of the paid packs\' descriptions. "en" is the hub text each one was made from: '
   + 'when it no longer matches, the catalog shows the hub text. Managed by tools/catalog-text.mjs.';
 
-export const TEXT_LANGS = ['it', 'es', 'fr', 'ja', 'ko', 'zh'];
+export const TEXT_LANGS = ['it', 'es', 'fr', 'ja', 'ko', 'zh', 'de', 'nl', 'pt', 'ru'];
 
 const englishOf = (entry) => (typeof entry.description === 'string' ? entry.description.trim() : '');
 
@@ -36,16 +38,21 @@ export function reviewText(entries, text) {
   return { missing, stale };
 }
 
-// The text file with these translations added, each stamped with the English of today.
+// The text file with these translations added, each stamped with the English of today. A row
+// made from today's English keeps its languages, so a file may bring only the new ones; a row
+// made from an older English needs every language again.
 export function mergeText(entries, text, translations) {
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const merged = { ...text };
   for (const [id, words] of Object.entries(translations)) {
     const entry = byId.get(id);
     if (!entry) throw new Error(`no entry "${id}" in the catalog`);
-    const lacking = TEXT_LANGS.filter((lang) => typeof words[lang] !== 'string' || !words[lang].trim());
+    const en = englishOf(entry);
+    const kept = text[id] && text[id].en === en ? text[id] : {};
+    const all = { ...kept, ...words };
+    const lacking = TEXT_LANGS.filter((lang) => typeof all[lang] !== 'string' || !all[lang].trim());
     if (lacking.length) throw new Error(`"${id}" lacks ${lacking.join(', ')}`);
-    merged[id] = { en: englishOf(entry), ...Object.fromEntries(TEXT_LANGS.map((lang) => [lang, words[lang].trim()])) };
+    merged[id] = { en, ...Object.fromEntries(TEXT_LANGS.map((lang) => [lang, all[lang].trim()])) };
   }
   return merged;
 }

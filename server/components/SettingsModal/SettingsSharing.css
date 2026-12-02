@@ -105,6 +105,10 @@
 .preset-check-main { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1 1 auto; }
 .preset-check-name { font-weight: 600; font-size: 0.9rem; color: var(--text, #e7e9ee); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .preset-check-meta { flex: none; font-size: 0.76rem; color: var(--text-dim, #8b91a1); }
+/* A package's desktop, pump and outfit rows: a sentence and its note, one above the other so neither is cut. */
+.preset-bundle-extras .preset-check-main { flex-direction: column; align-items: flex-start; gap: 2px; }
+.preset-bundle-extras .preset-check-name { white-space: normal; }
+.preset-bundle-extras .preset-check-meta { flex: initial; }
 .preset-bundle-widgets { margin: 0 0 12px; }
 /* Live "your package will contain" footer + why-disabled note. */
 .preset-bundle-summary { font-weight: 600; color: var(--text, #e7e9ee); margin-top: 10px; }

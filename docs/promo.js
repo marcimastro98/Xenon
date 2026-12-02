@@ -647,12 +647,18 @@
     requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('in')));
   }
 
+  // The catalog is the shelf itself: the drop is already a card there, and a corner card would sit
+  // on the entries people are choosing from (2 Dec 2026, Culprit over a column of cards). The strip
+  // still names it, and the panel keeps its one showing for the next page of the visit.
+  const onCatalog = () => /^\/(?:[a-z]{2}\/)?catalog(?:\/|$)/.test(location.pathname || '');
+
   let panelWatch = null;
   function renderPanel(pick, l, force) {
     document.querySelectorAll('.xp-panel').forEach((n) => n.remove());
     if (panelWatch) { document.removeEventListener('scroll', panelWatch, true); panelWatch = null; }
     if (!pick) return;
     if (force) { showPanel(pick, l); return; }
+    if (onCatalog()) return;
     const drop = pick.entry.id;
     if (dismissed('panel', drop)) return;
     if (!controlWatch) {

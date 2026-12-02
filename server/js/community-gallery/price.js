@@ -3,7 +3,9 @@
 'use strict';
 
 window.CommunityGalleryPrice = (wrapper) => {
-  const { entryInstallState, dropUnavailable, dropSoldOut, sparksOnly, icon, installsText } = wrapper;
+  const {
+    entryInstallState, dropUnavailable, dropSoldOut, sparksOnly, icon, installsText, insideWords,
+  } = wrapper;
 
   const { t, el, limitedLeftText, sparksPriceText, blockedText } = window.CommunityGalleryWords;
 
@@ -23,6 +25,9 @@ window.CommunityGalleryPrice = (wrapper) => {
       row.appendChild(el('dt', null, label)); row.appendChild(value);
       facts.appendChild(row);
     };
+    // A package names everything it holds, on a row of its own above the rest.
+    const inside = insideWords(entry);
+    if (inside.length) fact(t('gallery_fact_inside', 'Inside'), el('dd', 'cst-fact-inside', inside.join(', ')));
     if (entry.version) fact(t('gallery_fact_version', 'Version'), el('dd', null, entry.version));
     const installs = el('dd', 'cgal-installs', installsText(entry.id));
     installs.dataset.id = entry.id;

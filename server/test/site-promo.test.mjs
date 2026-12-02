@@ -400,6 +400,19 @@ test('render: the panel waits while a button was just pressed, then comes on the
   assert.ok(panelOf(dom), 'tried again, not dropped');
 });
 
+test('render: no panel on the catalog, where it would cover the cards; the strip stays and the panel waits', async () => {
+  for (const path of ['/catalog/', '/it/catalog/', '/catalog/alibi/', '/zh/catalog/river/']) {
+    const dom = await run({ path });
+    scrollTo(dom, 2000);
+    assert.equal(panelOf(dom), undefined, path);
+    assert.ok(dom.all().some((n) => dom.hasClass(n, 'xp-strip')), path + ': the strip still names the drop');
+    assert.doesNotMatch(dom.session.getItem('xenon.site.promo.v2') || '', /"panel:/, path + ': not spent');
+  }
+  const faq = await run({ path: '/catalogue-tips/' });
+  scrollTo(faq, 1100);
+  assert.ok(panelOf(faq), 'only the catalog itself');
+});
+
 test('render: a page too short to scroll never gets the panel', async () => {
   const dom = await run({ pageHeight: 900 });
   scrollTo(dom, 0);

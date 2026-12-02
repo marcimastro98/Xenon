@@ -50,6 +50,14 @@ test('only a drop by Xenon, with no outside publisher, is official', () => {
   assert.equal(official(null), false);
 });
 
+// The project signs its packs "xenon" or "Xenon"; a card shows the brand's spelling.
+test('a byline names Xenon with a capital whatever the pack wrote', () => {
+  assert.match(gallery, /createTextNode\(isOfficial\(entry\) \? 'Xenon' : \(entry\.author \|\| '—'\)\)/);
+  const seo = read('../tools/build-seo.mjs');
+  assert.match(seo, /for Xenon by \$\{authorName\(e\.author\)\}/);
+  assert.match(seo, /author: creatorSlug\(e\.author\) === OWN_SLUG \? \{ '@type': 'Organization', name: 'Xenon' \}/);
+});
+
 test('the Store and the Installed tab both say so, for installs and for updates', () => {
   assert.equal(gallery.split('official: isOfficial(entry)').length - 1, 3);
   assert.equal(manager.split('official: isOfficialDrop(upd)').length - 1, 4);

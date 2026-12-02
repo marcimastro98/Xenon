@@ -14,7 +14,7 @@ const KINDS = ['theme', 'bg', 'bundle', 'page', 'deck', 'topbar', 'icons', 'ambi
 const CODE_MAX = 60000;
 const TOO_LONG = { error: { ok: false, error: 'code_too_long', hint: 'A background\'s code is at most ' + CODE_MAX + ' characters.' } };
 
-const kindProp = { type: 'string', enum: KINDS, description: 'theme (colours, glass, fonts of the whole dashboard), bg (an animated background), bundle (a package: theme + bg + pages + more), page, deck, topbar, icons, ambient-layout (a native Ambient scene).' };
+const kindProp = { type: 'string', enum: KINDS, description: 'theme (colours, glass, fonts of the whole dashboard), bg (an animated background), bundle (a package that can hold all of these at once, plus widgets placed on the desktop, a pump screen setup and an outfit for Bit), page, deck, topbar, icons, ambient-layout (a native Ambient scene).' };
 const presetProps = {
   kind: kindProp,
   name: { type: 'string', description: 'The name people see.' },

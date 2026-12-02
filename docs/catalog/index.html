@@ -660,6 +660,8 @@
   .cat-by a { color: var(--plasma-2); }
   .cat-by a:hover { text-decoration: underline; }
   .cat-catlabel { margin-left: 10px; color: var(--dim); }
+  /* A package says what it holds, under its byline. */
+  .cat-inside { margin: 0; font: 600 14px/1.4 var(--sans); color: var(--text); }
   .by-star { margin-left: 4px; color: var(--supporter-star); font-size: 14px; vertical-align: -1px; }
   .sup-strip .by-star { color: inherit; }
   .cat-desc { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted);
@@ -1048,6 +1050,8 @@
   .dt-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .dt-thumb.on { outline: 2px solid var(--text); outline-offset: 2px; }
   .dt-info { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .dt-inside { margin: 10px 0 0; font: 500 15px/1.45 var(--sans); color: var(--muted); }
+  .dt-inside b { margin-right: 8px; color: var(--text); font-weight: 700; }
   .dt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 24px; font: 500 15px/1.4 var(--sans); color: var(--muted); }
   .dt-tier { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--text); }
   .dt-tier .cico { font-size: 13px; }
@@ -1098,6 +1102,18 @@
     .dt-foot { gap: 10px; padding: 12px 16px; }
     .dt-keys > *, .dt-keys .cat-claim, .dt-keys .cat-discord { padding: 0 12px; }
   }
+  /* More of the same use under an entry: a picture and a name each, so it reads as a way on
+     and not as a second card. The whole tile is the button. */
+  .dt-more { grid-column: 1 / -1; display: grid; gap: 10px; padding-top: 6px; }
+  .dt-more-h { font: 700 18px/1.3 var(--sans); }
+  .dt-more-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .dt-more-card { display: grid; gap: 4px; align-content: start; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .dt-more-card .cat-media { border-radius: 6px; }
+  .dt-more-card .cat-shot { cursor: pointer; }
+  .dt-more-name { margin-top: 4px; font: 700 16px/1.25 var(--sans); overflow-wrap: anywhere; }
+  @media (hover: hover) { .dt-more-card:hover .dt-more-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; } }
+  .dt-more-kind { font: 500 14px/1.3 var(--sans); color: var(--muted); }
+  @media (max-width: 720px) { .dt-more-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; } }
 
   /* ── Footer ── */
   /* The plain-HTML index of every entry. The grid above is built by script from
@@ -1302,6 +1318,7 @@
 // ── I18N (7 site languages; English is the fallback) ─────────────────────────
 const I18N = {
   en: {
+    'in.theme': 'Theme', 'in.wallpaper': 'Wallpaper', 'in.bg': 'Animated background', 'in.topbar': 'Top bar', 'in.icons': 'Icon pack', 'in.sounds': 'Sound pack', 'in.desktop': 'Desktop layout', 'in.pump': 'Pump screen', 'in.outfit': 'Outfit for Bit', 'in.pages_one': '{n} page', 'in.pages_many': '{n} pages', 'in.widgets_one': '{n} widget', 'in.widgets_many': '{n} widgets', 'in.scenes_one': '{n} Ambient scene', 'in.scenes_many': '{n} Ambient scenes', 'in.decks_one': '{n} Deck profile', 'in.decks_many': '{n} Deck profiles', 'dt.inside': 'Inside',
     'meta.title': 'Xenon catalog: themes, widgets and scenes from the community', 'meta.desc': 'Themes, animated backgrounds, pages, Deck profiles, widgets and scenes made by the Xenon community. Copy a code and import it into your dashboard.', 'seo.all': 'All {n} community items', 'seo.aria': 'All community items',
     'nav.home': '← Home',
     'hero.h': 'Catalog',
@@ -1336,7 +1353,7 @@ const I18N = {
     'sp.h': 'Sparks', 'sp.sub': 'Xenon\'s credits. Ask Bit in words for a widget, a theme or a page, and Bit builds it with Sparks.', 'sp.store': 'Some widgets, themes and packs here are bought with Sparks too.', 'sp.cost': 'A widget costs about {haiku} Sparks with Haiku, {sonnet} with Sonnet, {opus} with Opus.', 'sp.n': 'Sparks', 'sp.bonus': '+{n} free', 'sp.best': 'Best value', 'sp.widgets': '{n} widgets', 'sp.never': 'Sparks you buy never expire. Pay on Buy Me a Coffee: your code arrives by email.', 'plan.name': 'Supporter membership', 'plan.price': '{usd} USD a month', 'plan.sparks': '{n} Sparks every month', 'plan.packs': 'A new supporter pack every month', 'plan.keep': 'What you unlock stays yours',
     'dt.plan': 'As a supporter, {usd} USD a month:', 'dt.perk.sparks': '{spark}{n} Sparks every month', 'dt.perk.pack': 'A new pack every month', 'dt.perk.keep': 'What you unlock stays yours',
     'dt.trial': 'Or {a}try it free for 7 days{/a}, once per PC, with no card.', 'plan.trial': '{a}Try the supporter drops free for 7 days{/a}, once per PC, with no card.',
-    'dt.free': 'Free. Copy the code, then paste it in Xenon: Create and share → Import.', 'dt.get': 'Download Xenon', 'dt.close': 'Close', 'dt.pics': 'Pictures', 'dt.pic': 'Picture {n}', 'dt.zoom': 'See picture {n} large', 'dt.prev': 'Previous picture', 'dt.next': 'Next picture',
+    'dt.free': 'Free. Copy the code, then paste it in Xenon: Create and share → Import.', 'dt.get': 'Download Xenon', 'dt.close': 'Close', 'dt.more': 'More like this', 'dt.pics': 'Pictures', 'dt.pic': 'Picture {n}', 'dt.zoom': 'See picture {n} large', 'dt.prev': 'Previous picture', 'dt.next': 'Next picture',
     'card.unlock': 'Unlock with a code', 'card.sparks': '{n} Sparks', 'card.or_sparks': '{tier} or {sparks}', 'dt.or_sparks': 'Or buy it alone for {sparks} in the Xenon Store.', 'card.inxenon': 'Get it in Xenon', 'dt.sparks': 'Bought with Sparks in Xenon\'s Store: open the Store in Xenon to unlock it.', 'dt.sparks.pass': 'Supporters get {spark}{n} Sparks every month, and can spend them here.', 'card.loadmore': 'Show more ({n})',
     'state.loading': 'Loading the catalog…',
     'state.empty': 'Nothing matches your filters.',
@@ -1346,6 +1363,7 @@ const I18N = {
     'foot.discord': 'Discord', 'foot.coffee': 'Buy me a coffee',
   },
   fr: {
+    'in.theme': 'Thème', 'in.wallpaper': 'Fond d’écran', 'in.bg': 'Arrière-plan animé', 'in.topbar': 'Barre supérieure', 'in.icons': 'Pack d’icônes', 'in.sounds': 'Pack de sons', 'in.desktop': 'Widgets sur le bureau', 'in.pump': 'Écran de la pompe', 'in.outfit': 'Tenue pour Bit', 'in.pages_one': '{n} page', 'in.pages_many': '{n} pages', 'in.widgets_one': '{n} widget', 'in.widgets_many': '{n} widgets', 'in.scenes_one': '{n} scène Ambient', 'in.scenes_many': '{n} scènes Ambient', 'in.decks_one': '{n} profil Deck', 'in.decks_many': '{n} profils Deck', 'dt.inside': 'Contient',
     'meta.title': 'Catalogue Xenon : thèmes, widgets et scènes partagés', 'meta.desc': 'Thèmes, fonds animés, pages, profils Deck, widgets et scènes créés par la communauté Xenon. Copiez un code et importez-le dans votre dashboard.', 'seo.all': 'Les {n} créations de la communauté', 'seo.aria': 'Toutes les créations de la communauté',
     'nav.home': '← Accueil',
     'hero.h': 'Catalogue',
@@ -1421,7 +1439,7 @@ const I18N = {
     'sp.h': 'Étincelles', 'sp.sub': 'Les crédits de Xenon. Demandez à Bit, en mots, un widget, un thème ou une page, et Bit le construit avec des Étincelles.', 'sp.store': 'Certains widgets, thèmes et packs ici s’achètent aussi avec des Étincelles.', 'sp.cost': 'Un widget coûte environ {haiku} Étincelles avec Haiku, {sonnet} avec Sonnet, {opus} avec Opus.', 'sp.n': 'Étincelles', 'sp.bonus': '+{n} offertes', 'sp.best': 'Le meilleur rapport qualité-prix', 'sp.widgets': '{n} widgets', 'sp.never': 'Les Étincelles que vous achetez n’expirent jamais. Réglez sur Buy Me a Coffee : votre code vous est envoyé par e-mail.', 'plan.name': 'Abonnement Supporter', 'plan.price': '{usd} USD par mois', 'plan.sparks': '{n} Étincelles chaque mois', 'plan.packs': 'Un nouveau pack supporter chaque mois', 'plan.keep': 'Ce que vous débloquez reste à vous',
     'dt.plan': 'En tant que supporter, {usd} USD par mois :', 'dt.perk.sparks': '{spark}{n} Étincelles chaque mois', 'dt.perk.pack': 'Un nouveau pack chaque mois', 'dt.perk.keep': 'Ce que vous débloquez reste à vous',
     'dt.trial': 'Ou {a}essayez-le gratuitement pendant 7 jours{/a}, une fois par PC, sans carte bancaire.', 'plan.trial': '{a}Essayez les sorties des supporters gratuitement pendant 7 jours{/a}, une fois par PC, sans carte bancaire.',
-    'dt.free': 'Gratuit. Copiez le code, puis collez-le dans Xenon : Créer et partager → Importer.', 'dt.get': 'Télécharger Xenon', 'dt.close': 'Fermer', 'dt.pics': 'Images', 'dt.pic': 'Image {n}', 'dt.zoom': 'Voir l’image {n} en grand', 'dt.prev': 'Image précédente', 'dt.next': 'Image suivante',
+    'dt.free': 'Gratuit. Copiez le code, puis collez-le dans Xenon : Créer et partager → Importer.', 'dt.get': 'Télécharger Xenon', 'dt.close': 'Fermer', 'dt.more': 'Dans le même style', 'dt.pics': 'Images', 'dt.pic': 'Image {n}', 'dt.zoom': 'Voir l’image {n} en grand', 'dt.prev': 'Image précédente', 'dt.next': 'Image suivante',
     'card.unlock': 'Déverrouiller avec un code', 'card.sparks': '{n} Étincelles', 'card.or_sparks': '{tier} ou {sparks}', 'dt.or_sparks': 'Ou achetez-le seul pour {sparks} dans le store de Xenon.', 'card.inxenon': 'L\'obtenir dans Xenon', 'dt.sparks': 'Acheté avec des Étincelles dans le store de Xenon : ouvrez le store dans Xenon pour le déverrouiller.', 'dt.sparks.pass': 'Les Supporters reçoivent {spark}{n} Étincelles chaque mois et peuvent les dépenser ici.',
     'card.loadmore': 'Afficher plus ({n})',
     'state.loading': 'Chargement du catalogue…',
@@ -1433,6 +1451,7 @@ const I18N = {
     'foot.coffee': 'Offrez-moi un café',
   },
   it: {
+    'in.theme': 'Tema', 'in.wallpaper': 'Sfondo', 'in.bg': 'Sfondo animato', 'in.topbar': 'Barra superiore', 'in.icons': 'Pacchetto icone', 'in.sounds': 'Pacchetto suoni', 'in.desktop': 'Widget sul desktop', 'in.pump': 'Schermo della pompa', 'in.outfit': 'Vestito per Bit', 'in.pages_one': '{n} pagina', 'in.pages_many': '{n} pagine', 'in.widgets_one': '{n} widget', 'in.widgets_many': '{n} widget', 'in.scenes_one': '{n} scena Ambient', 'in.scenes_many': '{n} scene Ambient', 'in.decks_one': '{n} profilo Deck', 'in.decks_many': '{n} profili Deck', 'dt.inside': 'Contiene',
     'meta.title': 'Catalogo Xenon: temi, widget e scene della community', 'meta.desc': 'Temi, sfondi animati, pagine, profili Deck, widget e scene creati dalla community di Xenon. Copia un codice e importalo nella tua dashboard.', 'seo.all': 'Tutti i {n} contenuti della community', 'seo.aria': 'Tutti i contenuti della community',
     'nav.home': '← Home',
     'hero.h': 'Catalogo',
@@ -1467,7 +1486,7 @@ const I18N = {
     'sp.h': 'Scintille', 'sp.sub': 'I crediti di Xenon. Chiedi a Bit a parole un widget, un tema o una pagina: Bit lo costruisce con le Scintille.', 'sp.store': 'Alcuni widget, temi e pacchetti qui si comprano anche con le Scintille.', 'sp.cost': 'Un widget costa circa {haiku} Scintille con Haiku, {sonnet} con Sonnet, {opus} con Opus.', 'sp.n': 'Scintille', 'sp.bonus': '+{n} in omaggio', 'sp.best': 'Il più conveniente', 'sp.widgets': '{n} widget', 'sp.never': 'Le Scintille comprate non scadono mai. Paghi su Buy Me a Coffee: il tuo codice arriva via email.', 'plan.name': 'Abbonamento sostenitore', 'plan.price': '{usd} USD al mese', 'plan.sparks': '{n} Scintille ogni mese', 'plan.packs': 'Un pacchetto nuovo per i sostenitori ogni mese', 'plan.keep': 'Quello che sblocchi resta tuo',
     'dt.plan': 'Da sostenitore, {usd} USD al mese:', 'dt.perk.sparks': '{spark}{n} Scintille ogni mese', 'dt.perk.pack': 'Un pacchetto nuovo ogni mese', 'dt.perk.keep': 'Quello che sblocchi resta tuo',
     'dt.trial': 'Oppure {a}prova gratis per 7 giorni{/a}, una volta per PC, senza carta.', 'plan.trial': '{a}Prova le uscite dei sostenitori gratis per 7 giorni{/a}, una volta per PC, senza carta.',
-    'dt.free': 'Gratis. Copia il codice e incollalo in Xenon: Crea e condividi → Importa.', 'dt.get': 'Scarica Xenon', 'dt.close': 'Chiudi', 'dt.pics': 'Immagini', 'dt.pic': 'Immagine {n}', 'dt.zoom': 'Ingrandisci l’immagine {n}', 'dt.prev': 'Immagine precedente', 'dt.next': 'Immagine successiva',
+    'dt.free': 'Gratis. Copia il codice e incollalo in Xenon: Crea e condividi → Importa.', 'dt.get': 'Scarica Xenon', 'dt.close': 'Chiudi', 'dt.more': 'Altri simili', 'dt.pics': 'Immagini', 'dt.pic': 'Immagine {n}', 'dt.zoom': 'Ingrandisci l’immagine {n}', 'dt.prev': 'Immagine precedente', 'dt.next': 'Immagine successiva',
     'card.unlock': 'Sblocca con un codice', 'card.sparks': '{n} Scintille', 'card.or_sparks': '{tier} o {sparks}', 'dt.or_sparks': 'Oppure compralo da solo con {sparks} nello Store di Xenon.', 'card.inxenon': 'Prendilo in Xenon', 'dt.sparks': 'Si compra con le Scintille nello Store di Xenon: apri lo Store in Xenon per sbloccarlo.', 'dt.sparks.pass': 'I sostenitori ricevono {spark}{n} Scintille ogni mese e possono spenderle qui.', 'card.loadmore': 'Mostra altri ({n})',
     'state.loading': 'Carico il catalogo…',
     'state.empty': 'Nessun risultato per i filtri scelti.',
@@ -1477,6 +1496,7 @@ const I18N = {
     'foot.discord': 'Discord', 'foot.coffee': 'Offrimi un caffè',
   },
   es: {
+    'in.theme': 'Tema', 'in.wallpaper': 'Fondo de pantalla', 'in.bg': 'Fondo animado', 'in.topbar': 'Barra superior', 'in.icons': 'Pack de iconos', 'in.sounds': 'Pack de sonidos', 'in.desktop': 'Widgets en el escritorio', 'in.pump': 'Pantalla de la bomba', 'in.outfit': 'Ropa para Bit', 'in.pages_one': '{n} página', 'in.pages_many': '{n} páginas', 'in.widgets_one': '{n} widget', 'in.widgets_many': '{n} widgets', 'in.scenes_one': '{n} escena Ambient', 'in.scenes_many': '{n} escenas Ambient', 'in.decks_one': '{n} perfil de Deck', 'in.decks_many': '{n} perfiles de Deck', 'dt.inside': 'Incluye',
     'meta.title': 'Catálogo de Xenon: temas, widgets y escenas de la comunidad', 'meta.desc': 'Temas, fondos animados, páginas, perfiles de Deck, widgets y escenas creados por la comunidad de Xenon. Copia un código e impórtalo en tu dashboard.', 'seo.all': 'Los {n} elementos de la comunidad', 'seo.aria': 'Todos los elementos de la comunidad',
     'nav.home': '← Inicio',
     'hero.h': 'Catálogo',
@@ -1511,7 +1531,7 @@ const I18N = {
     'sp.h': 'Chispas', 'sp.sub': 'Los créditos de Xenon. Pide a Bit con palabras un widget, un tema o una página: Bit lo construye con Chispas.', 'sp.store': 'Algunos widgets, temas y packs de aquí también se compran con Chispas.', 'sp.cost': 'Un widget cuesta unas {haiku} Chispas con Haiku, {sonnet} con Sonnet y {opus} con Opus.', 'sp.n': 'Chispas', 'sp.bonus': '+{n} de regalo', 'sp.best': 'El más conveniente', 'sp.widgets': '{n} widgets', 'sp.never': 'Las Chispas compradas no caducan nunca. Paga en Buy Me a Coffee: tu código llega por email.', 'plan.name': 'Membresía de mecenas', 'plan.price': '{usd} USD al mes', 'plan.sparks': '{n} Chispas cada mes', 'plan.packs': 'Un paquete nuevo para mecenas cada mes', 'plan.keep': 'Lo que desbloqueas sigue siendo tuyo',
     'dt.plan': 'Como mecenas, {usd} USD al mes:', 'dt.perk.sparks': '{spark}{n} Chispas cada mes', 'dt.perk.pack': 'Un paquete nuevo cada mes', 'dt.perk.keep': 'Lo que desbloqueas sigue siendo tuyo',
     'dt.trial': 'O {a}prueba gratis durante 7 días{/a}, una vez por PC, sin tarjeta.', 'plan.trial': '{a}Prueba las novedades para quienes apoyan gratis durante 7 días{/a}, una vez por PC, sin tarjeta.',
-    'dt.free': 'Gratis. Copia el código y pégalo en Xenon: Crear y compartir → Importar.', 'dt.get': 'Descargar Xenon', 'dt.close': 'Cerrar', 'dt.pics': 'Imágenes', 'dt.pic': 'Imagen {n}', 'dt.zoom': 'Ampliar la imagen {n}', 'dt.prev': 'Imagen anterior', 'dt.next': 'Imagen siguiente',
+    'dt.free': 'Gratis. Copia el código y pégalo en Xenon: Crear y compartir → Importar.', 'dt.get': 'Descargar Xenon', 'dt.close': 'Cerrar', 'dt.more': 'Más como este', 'dt.pics': 'Imágenes', 'dt.pic': 'Imagen {n}', 'dt.zoom': 'Ampliar la imagen {n}', 'dt.prev': 'Imagen anterior', 'dt.next': 'Imagen siguiente',
     'card.unlock': 'Desbloquear con un código', 'card.sparks': '{n} Chispas', 'card.or_sparks': '{tier} o {sparks}', 'dt.or_sparks': 'O cómpralo solo por {sparks} en la Store de Xenon.', 'card.inxenon': 'Consíguelo en Xenon', 'dt.sparks': 'Se compra con Chispas en la Store de Xenon: abre la Store en Xenon para desbloquearlo.', 'dt.sparks.pass': 'Los mecenas reciben {spark}{n} Chispas cada mes y pueden gastarlas aquí.', 'card.loadmore': 'Ver más ({n})',
     'state.loading': 'Cargando el catálogo…',
     'state.empty': 'Nada coincide con tus filtros.',
@@ -1521,6 +1541,7 @@ const I18N = {
     'foot.discord': 'Discord', 'foot.coffee': 'Invítame a un café',
   },
   ko: {
+    'in.theme': '테마', 'in.wallpaper': '배경 화면', 'in.bg': '애니메이션 배경', 'in.topbar': '상단 바', 'in.icons': '아이콘 팩', 'in.sounds': '사운드 팩', 'in.desktop': '데스크톱 배치', 'in.pump': '펌프 화면', 'in.outfit': 'Bit 의상', 'in.pages_one': '페이지 {n}개', 'in.pages_many': '페이지 {n}개', 'in.widgets_one': '위젯 {n}개', 'in.widgets_many': '위젯 {n}개', 'in.scenes_one': 'Ambient 장면 {n}개', 'in.scenes_many': 'Ambient 장면 {n}개', 'in.decks_one': 'Deck 프로필 {n}개', 'in.decks_many': 'Deck 프로필 {n}개', 'dt.inside': '구성',
     'meta.title': 'Xenon 카탈로그: 커뮤니티 테마, 위젯, 씬', 'meta.desc': 'Xenon 커뮤니티가 만든 테마, 움직이는 배경, 페이지, Deck 프로필, 위젯, 씬. 코드를 복사해 대시보드로 가져오세요.', 'seo.all': '커뮤니티 항목 {n}개 전체', 'seo.aria': '커뮤니티 항목 전체', 'card.claim': '내 사본 받기', 'sort.installs': '다운로드순', 'sort.rated': '평점순', 'card.new': '신규',
     'nav.home': '← 홈',
     'hero.h': '카탈로그',
@@ -1555,7 +1576,7 @@ const I18N = {
     'sp.h': '스파크', 'sp.sub': 'Xenon의 크레딧입니다. Bit에게 위젯, 테마, 페이지를 말로 요청하면 Bit가 스파크로 만들어 줍니다.', 'sp.store': '여기 있는 일부 위젯, 테마, 팩도 스파크로 살 수 있습니다.', 'sp.cost': '위젯 하나에 Haiku는 약 {haiku}, Sonnet은 {sonnet}, Opus는 {opus} 스파크가 듭니다.', 'sp.n': '스파크', 'sp.bonus': '+{n} 무료', 'sp.best': '가장 알뜰한 선택', 'sp.widgets': '위젯 {n}개', 'sp.never': '구매한 스파크는 만료되지 않습니다. Buy Me a Coffee에서 결제하면 코드가 이메일로 옵니다.', 'plan.name': '후원자 멤버십', 'plan.price': '월 {usd} USD', 'plan.sparks': '매달 스파크 {n}개', 'plan.packs': '매달 새로운 후원자 팩', 'plan.keep': '잠금 해제한 것은 계속 당신의 것입니다',
     'dt.plan': '후원자는 월 {usd} USD:', 'dt.perk.sparks': '매달 {spark}스파크 {n}개', 'dt.perk.pack': '매달 새 팩', 'dt.perk.keep': '잠금 해제한 것은 계속 당신의 것',
     'dt.trial': '{a}7일 동안 무료로 써 볼{/a} 수도 있습니다. PC당 한 번, 카드는 필요 없습니다.', 'plan.trial': '{a}후원자 팩을 7일 동안 무료로 써 보세요{/a}. PC당 한 번, 카드는 필요 없습니다.',
-    'dt.free': '무료. 코드를 복사해 Xenon에 붙여넣으세요: 만들기와 공유 → 가져오기.', 'dt.get': 'Xenon 다운로드', 'dt.close': '닫기', 'dt.pics': '이미지', 'dt.pic': '이미지 {n}', 'dt.zoom': '이미지 {n} 크게 보기', 'dt.prev': '이전 이미지', 'dt.next': '다음 이미지',
+    'dt.free': '무료. 코드를 복사해 Xenon에 붙여넣으세요: 만들기와 공유 → 가져오기.', 'dt.get': 'Xenon 다운로드', 'dt.close': '닫기', 'dt.more': '비슷한 항목', 'dt.pics': '이미지', 'dt.pic': '이미지 {n}', 'dt.zoom': '이미지 {n} 크게 보기', 'dt.prev': '이전 이미지', 'dt.next': '다음 이미지',
     'card.unlock': '코드로 잠금 해제', 'card.sparks': '스파크 {n}개', 'card.or_sparks': '{tier} 또는 {sparks}', 'dt.or_sparks': '또는 Xenon 스토어에서 {sparks}로 이것만 살 수 있습니다.', 'card.inxenon': 'Xenon에서 받기', 'dt.sparks': 'Xenon 스토어에서 스파크로 구매합니다. Xenon에서 스토어를 열어 잠금 해제하세요.', 'dt.sparks.pass': '후원자는 매달 {spark}스파크 {n}개를 받아 여기에 쓸 수 있습니다.', 'card.loadmore': '더 보기 ({n})',
     'state.loading': '카탈로그 불러오는 중…',
     'state.empty': '필터에 맞는 항목이 없습니다.',
@@ -1565,6 +1586,7 @@ const I18N = {
     'foot.discord': 'Discord', 'foot.coffee': '커피 사주기',
   },
   ja: {
+    'in.theme': 'テーマ', 'in.wallpaper': '壁紙', 'in.bg': 'アニメーション背景', 'in.topbar': 'トップバー', 'in.icons': 'アイコンパック', 'in.sounds': 'サウンドパック', 'in.desktop': 'デスクトップの配置', 'in.pump': 'ポンプの画面', 'in.outfit': 'Bitの服', 'in.pages_one': '{n}ページ', 'in.pages_many': '{n}ページ', 'in.widgets_one': 'ウィジェット{n}個', 'in.widgets_many': 'ウィジェット{n}個', 'in.scenes_one': 'Ambientシーン{n}個', 'in.scenes_many': 'Ambientシーン{n}個', 'in.decks_one': 'Deckプロファイル{n}個', 'in.decks_many': 'Deckプロファイル{n}個', 'dt.inside': '内容',
     'meta.title': 'Xenon カタログ：コミュニティのテーマ、ウィジェット、シーン', 'meta.desc': 'Xenon コミュニティが作ったテーマ、動く背景、ページ、Deck プロファイル、ウィジェット、シーン。コードをコピーしてダッシュボードに読み込めます。', 'seo.all': 'コミュニティの全 {n} 件', 'seo.aria': 'コミュニティの全アイテム', 'card.claim': '自分の分を受け取る', 'sort.installs': 'ダウンロード数順', 'sort.rated': '評価順', 'card.new': '新着',
     'nav.home': '← ホーム',
     'hero.h': 'カタログ',
@@ -1599,7 +1621,7 @@ const I18N = {
     'sp.h': 'スパーク', 'sp.sub': 'Xenon のクレジットです。ウィジェット、テーマ、ページを Bit に言葉で頼めば、Bit がスパークで作ります。', 'sp.store': 'ここにある一部のウィジェット、テーマ、パックもスパークで買えます。', 'sp.cost': 'ウィジェット 1 個は Haiku で約 {haiku}、Sonnet で {sonnet}、Opus で {opus} スパークです。', 'sp.n': 'スパーク', 'sp.bonus': '+{n} おまけ', 'sp.best': 'いちばんお得', 'sp.widgets': 'ウィジェット {n} 個', 'sp.never': '買ったスパークに期限はありません。Buy Me a Coffee で支払うと、コードがメールで届きます。', 'plan.name': 'サポーター メンバーシップ', 'plan.price': '月 {usd} USD', 'plan.sparks': '毎月 {n} スパーク', 'plan.packs': '毎月新しいサポーター パック', 'plan.keep': 'アンロックしたものはずっとあなたのもの',
     'dt.plan': 'サポーターは月 {usd} USD：', 'dt.perk.sparks': '毎月 {spark}{n} スパーク', 'dt.perk.pack': '毎月新しいパック', 'dt.perk.keep': 'アンロックしたものはずっとあなたのもの',
     'dt.trial': '{a}7 日間無料で試す{/a}こともできます。PC ごとに 1 回、カードは不要です。', 'plan.trial': '{a}サポーターの配布を 7 日間無料で試す{/a}。PC ごとに 1 回、カードは不要です。',
-    'dt.free': '無料。コードをコピーして Xenon に貼り付けます: 作成と共有 → インポート。', 'dt.get': 'Xenon をダウンロード', 'dt.close': '閉じる', 'dt.pics': '画像', 'dt.pic': '画像 {n}', 'dt.zoom': '画像 {n} を拡大', 'dt.prev': '前の画像', 'dt.next': '次の画像',
+    'dt.free': '無料。コードをコピーして Xenon に貼り付けます: 作成と共有 → インポート。', 'dt.get': 'Xenon をダウンロード', 'dt.close': '閉じる', 'dt.more': '似たもの', 'dt.pics': '画像', 'dt.pic': '画像 {n}', 'dt.zoom': '画像 {n} を拡大', 'dt.prev': '前の画像', 'dt.next': '次の画像',
     'card.unlock': 'コードでアンロック', 'card.sparks': '{n} スパーク', 'card.or_sparks': '{tier} または {sparks}', 'dt.or_sparks': 'または Xenon のストアで {sparks} で単品購入できます。', 'card.inxenon': 'Xenon で入手', 'dt.sparks': 'Xenon のストアでスパークを使って購入します。Xenon でストアを開いてアンロックしてください。', 'dt.sparks.pass': 'サポーターは毎月 {spark}{n} スパークを受け取り、ここで使えます。', 'card.loadmore': 'もっと見る ({n})',
     'state.loading': 'カタログを読み込み中…',
     'state.empty': 'フィルターに一致する項目がありません。',
@@ -1609,6 +1631,7 @@ const I18N = {
     'foot.discord': 'Discord', 'foot.coffee': 'コーヒーを一杯',
   },
   zh: {
+    'in.theme': '主题', 'in.wallpaper': '壁纸', 'in.bg': '动态背景', 'in.topbar': '顶栏', 'in.icons': '图标包', 'in.sounds': '音效包', 'in.desktop': '桌面布局', 'in.pump': '水泵屏幕', 'in.outfit': 'Bit 的装扮', 'in.pages_one': '{n} 个页面', 'in.pages_many': '{n} 个页面', 'in.widgets_one': '{n} 个组件', 'in.widgets_many': '{n} 个组件', 'in.scenes_one': '{n} 个 Ambient 场景', 'in.scenes_many': '{n} 个 Ambient 场景', 'in.decks_one': '{n} 个 Deck 配置', 'in.decks_many': '{n} 个 Deck 配置', 'dt.inside': '包含',
     'meta.title': 'Xenon 目录：社区主题、组件和场景', 'meta.desc': 'Xenon 社区制作的主题、动态背景、页面、Deck 配置、组件和场景。复制代码，导入你的仪表盘即可。', 'seo.all': '全部 {n} 个社区作品', 'seo.aria': '全部社区作品', 'card.claim': '领取你的副本', 'sort.installs': '下载最多', 'sort.rated': '评分最高', 'card.new': '新',
     'nav.home': '← 首页',
     'hero.h': '目录',
@@ -1643,7 +1666,7 @@ const I18N = {
     'sp.h': '火花', 'sp.sub': 'Xenon 的积分。用文字向 Bit 要一个小组件、主题或页面，Bit 用火花把它做出来。', 'sp.store': '这里的部分小组件、主题和资源包也可用火花购买。', 'sp.cost': '一个小组件：Haiku 约 {haiku} 火花，Sonnet {sonnet}，Opus {opus}。', 'sp.n': '火花', 'sp.bonus': '赠送 {n}', 'sp.best': '最划算', 'sp.widgets': '{n} 个小组件', 'sp.never': '购买的火花永不过期。在 Buy Me a Coffee 付款，代码会通过邮件发给你。', 'plan.name': '支持者会员', 'plan.price': '每月 {usd} USD', 'plan.sparks': '每月 {n} 火花', 'plan.packs': '每月一个新的支持者资源包', 'plan.keep': '你解锁的内容永久归你',
     'dt.plan': '支持者每月 {usd} USD：', 'dt.perk.sparks': '每月 {spark}{n} 火花', 'dt.perk.pack': '每月一个新资源包', 'dt.perk.keep': '你解锁的内容永久归你',
     'dt.trial': '也可以{a}免费试用 7 天{/a}，每台电脑一次，无需银行卡。', 'plan.trial': '{a}免费试用支持者内容 7 天{/a}，每台电脑一次，无需银行卡。',
-    'dt.free': '免费。复制代码并粘贴到 Xenon：设置 → 组件与分享 → 导入。', 'dt.get': '下载 Xenon', 'dt.close': '关闭', 'dt.pics': '图片', 'dt.pic': '图片 {n}', 'dt.zoom': '放大图片 {n}', 'dt.prev': '上一张图片', 'dt.next': '下一张图片',
+    'dt.free': '免费。复制代码并粘贴到 Xenon：设置 → 组件与分享 → 导入。', 'dt.get': '下载 Xenon', 'dt.close': '关闭', 'dt.more': '更多类似内容', 'dt.pics': '图片', 'dt.pic': '图片 {n}', 'dt.zoom': '放大图片 {n}', 'dt.prev': '上一张图片', 'dt.next': '下一张图片',
     'card.unlock': '用代码解锁', 'card.sparks': '{n} 火花', 'card.or_sparks': '{tier}或 {sparks}', 'dt.or_sparks': '也可以在 Xenon 商店用 {sparks} 单独购买。', 'card.inxenon': '在 Xenon 中获取', 'dt.sparks': '在 Xenon 商店中用火花购买：在 Xenon 中打开商店即可解锁。', 'dt.sparks.pass': '支持者每月获得 {spark}{n} 火花，可以在这里使用。', 'card.loadmore': '显示更多 ({n})',
     'state.loading': '正在加载目录…',
     'state.empty': '没有符合筛选条件的内容。',
@@ -1807,6 +1830,17 @@ function applyLang(lang) {
 
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const KIND_LABEL = (k) => T('k.' + k) || k;
+  // What a package holds, in the order and words of the app (server/js/presets/bundle-contents.js).
+  const INSIDE_PARTS = ['theme', 'wallpaper', 'bg', 'topbar', 'pages', 'widgets', 'scenes', 'decks', 'icons', 'sounds', 'desktop', 'pump', 'outfit'];
+  const INSIDE_MANY = ['pages', 'widgets', 'scenes', 'decks'];
+  function insideCounts(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const out = {};
+    for (const p of INSIDE_PARTS) if (Number.isInteger(raw[p]) && raw[p] > 0) out[p] = Math.min(raw[p], 99);
+    return Object.keys(out).length ? out : null;
+  }
+  const insideWords = (entry) => Object.entries(entry.contents || {}).map(([p, n]) => (INSIDE_MANY.includes(p)
+    ? String(T('in.' + p + (n === 1 ? '_one' : '_many'))).replace('{n}', String(n)) : T('in.' + p)));
   const TOPIC_LABEL = (id) => (id ? T('tp.' + id) : '');
   const CAT_LABEL = (c) => T('c.' + c.replace('-', '_')) || c;
 
@@ -2213,6 +2247,7 @@ function applyLang(lang) {
       // sits in the column beside it. Two literals only, like the app's read
       // boundary: anything else means not featured.
       featured: (entry.featured === 'main' || entry.featured === 'on') ? entry.featured : '',
+      contents: kind === 'bundle' ? insideCounts(entry.contents) : null,
       tags: [], preview: null, publisher: null, shots: 0,
     };
     if (Array.isArray(entry.tags)) {
@@ -2434,6 +2469,13 @@ function applyLang(lang) {
     if (entry.topic || entry.category) meta.appendChild(el('span', null, entry.topic ? TOPIC_LABEL(entry.topic) : CAT_LABEL(entry.category)));
     if (entry.version) meta.appendChild(el('span', null, 'v' + entry.version));
     info.appendChild(meta);
+    const inside = insideWords(entry);
+    if (inside.length) {
+      const p = el('p', 'dt-inside');
+      p.appendChild(el('b', null, T('dt.inside')));
+      p.appendChild(document.createTextNode(inside.join(', ')));
+      info.appendChild(p);
+    }
     const dtUntil = untilEl(entry, 'dt-until'); if (dtUntil) info.appendChild(dtUntil);
     if (entry.description) { const d = el('div', 'dt-desc'); d.appendChild(richText.render(document, descOf(entry))); info.appendChild(d); }
     return info;
@@ -2554,6 +2596,30 @@ function applyLang(lang) {
     return foot;
   }
 
+  // More of the same use under an entry, picked as the app picks them (topics.js related()):
+  // same use first, then same type, in catalog order.
+  function relatedTo(entry, max) {
+    const score = (e) => (entry.topic && e.topic === entry.topic ? 2 : 0) + (e.kind === entry.kind ? 1 : 0);
+    return entries.filter((e) => e.id !== entry.id && score(e) > 0)
+      .map((e, i) => ({ e, i, s: score(e) })).sort((a, b) => b.s - a.s || a.i - b.i).slice(0, max).map((x) => x.e);
+  }
+  function detailMore(entry) {
+    const list = relatedTo(entry, 4);
+    if (!list.length) return null;
+    const sec = el('section', 'dt-more'); sec.setAttribute('aria-labelledby', 'dt-more-h');
+    const h = el('h3', 'dt-more-h', T('dt.more')); h.id = 'dt-more-h';
+    const row = el('div', 'dt-more-list');
+    list.forEach((e) => {
+      const b = el('button', 'dt-more-card'); b.type = 'button';
+      // The first picture only: a strip of them does not fit a tile this small.
+      b.append(mediaBlock({ ...e, shots: Math.min(e.shots, 1) }, 'cat-media', true), el('span', 'dt-more-name', e.name), el('span', 'dt-more-kind', KIND_LABEL(e.kind)));
+      b.addEventListener('click', () => openDetail(e));
+      row.appendChild(b);
+    });
+    sec.append(h, row);
+    return sec;
+  }
+
   // fromHash: we got here by honouring a link, so the URL is already right and
   // must not gain a second history entry for the same card.
   function openDetail(entry, fromHash) {
@@ -2569,9 +2635,11 @@ function applyLang(lang) {
 
     const body = el('div', 'dt-body');
     body.append(detailGallery(entry), detailInfo(entry));
+    const more = detailMore(entry); if (more) body.appendChild(more);
     modal.append(head, body, detailFoot(entry));
     detailEl.replaceChildren(modal);
-    if (!detailEl.open) detailEl.showModal();
+    // From a tile under another entry the dialog is already open: the focus moves to the new name.
+    if (!detailEl.open) detailEl.showModal(); else name.focus();
     detailEntry = entry;
     if (window.xtrack) xtrack('catalog_view_item', { item_id: entry.id, item_kind: entry.kind, locked: entry.locked === true });
     deepLinked = entry.id;
@@ -2807,6 +2875,8 @@ function applyLang(lang) {
     installs.dataset.iid = entry.id;
     by.appendChild(installs);
     body.appendChild(by);
+    const inside = insideWords(entry);
+    if (inside.length) body.appendChild(el('p', 'cat-inside', inside.join(' · ')));
 
     const cardUntil = untilEl(entry, 'cat-until'); if (cardUntil) body.appendChild(cardUntil);
     body.appendChild(el('p', 'cat-desc', richText.plain(descOf(entry))));

@@ -256,3 +256,28 @@ test('server.js declares both tools and hands create_preset actions to the clien
   assert.match(depsFn, /normalizeSettings: normalizeHubSettings/);
   assert.match(depsFn, /sdkEnabled: sdkFeatureEnabled\(\)/);
 });
+
+test('a bundle carries an icon pack, desktop placements, a pump screen and an outfit, read as the import reads them', () => {
+  const icons = P.presetReference('icons', deps).example;
+  const r = build('bundle', {
+    theme: { accent: '#123456', background: '#000000', text: '#ffffff' },
+    icons,
+    desktop: [{ widget: 'weather', position: 'top-left', size: 'small' }, { nope: 1 }],
+    pump: { base: { face: 'clock', style: 'digital' }, name: 'mine' },
+    outfit: ['topHat', 'notAnItem'],
+    sounds: { manifest: {}, clips: [] },
+  });
+  assert.equal(r.ok, true, r.error);
+  assert.deepEqual(paths(r).sort(), ['desktop', 'outfit', 'sounds']);
+  const data = PresetShare.decodePreset(r.code).data;
+  assert.deepEqual(Object.keys(data).sort(), ['desktop', 'icons', 'outfit', 'pump', 'theme']);
+  assert.deepEqual(data.desktop, [{ widget: 'weather', surface: 'desktop', position: 'top-left', size: 'small', show: 'always' }]);
+  assert.deepEqual(data.pump, { base: { face: 'clock', style: 'digital' } });
+  assert.deepEqual(data.outfit, ['topHat']);
+  assert.equal(data.icons.icons.length, icons.icons.length);
+
+  const badPump = build('bundle', { theme: { accent: '#123456' }, pump: { base: { face: 'nope' } } });
+  assert.equal(badPump.ok, false);
+  assert.equal(badPump.error, 'bad_part');
+  assert.match(badPump.hint, /clock/);
+});

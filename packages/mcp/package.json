@@ -1,6 +1,6 @@
 {
   "name": "xenon-mcp",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Build widgets, themes and animated backgrounds for the Xenon dashboard from Claude Code, Codex or any MCP client.",
   "mcpName": "io.github.marcimastro98/xenon-widgets",
   "license": "SEE LICENSE IN LICENSE",

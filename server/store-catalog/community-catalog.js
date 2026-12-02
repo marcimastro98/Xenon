@@ -41,6 +41,7 @@ const CATALOG_BASE = 'https://xenon-app.com/community/';
 const CATALOG_URL = CATALOG_BASE + 'catalog.json';
 
 const { fetchText } = require('./catalog-fetch.js');
+const catalogText = require('./catalog-text.js');
 // One shared code file. 4 MB since v4.11.10 (was 2): a remote-locked bundle carrying a theme
 // with painted backdrop images, a widget AND an Ambient scene lands around 3.5 MB, because
 // locking inflates a code by ~78%. Matches the import dialog's own 4 MB ceiling
@@ -90,6 +91,7 @@ function initCache(opts) {
   const dir = opts && opts.dataDir;
   if (!dir) return;
   _cacheFile = path.join(dir, 'community-catalog-cache.json');
+  catalogText.initCache(dir);
   _appVersion = typeof opts.appVersion === 'string' ? opts.appVersion : '';
   try {
     const raw = JSON.parse(fs.readFileSync(_cacheFile, 'utf8'));
@@ -203,7 +205,7 @@ async function fetchVisibleCatalog(force) {
     const layout = _catalogCache && _catalogCache.layout;
     return {
       ...out,
-      entries: filterVisibleEntries(out.entries, Date.now()),
+      entries: catalogText.withTranslations(filterVisibleEntries(out.entries, Date.now()), catalogText.current()),
       ...(layout ? { layout: { blocks: layout } } : null),
     };
   }
@@ -282,6 +284,6 @@ module.exports = {
   // Test seams (mirrors community-installs.js): inject the upstream fetcher and
   // reset the module cache so the SWR flow can be exercised without a network.
   _setFetcher(fn) { _fetchImpl = fn || fetchText; },
-  _resetCache() { _catalogCache = null; _catalogPending = null; _lastForcedAt = 0; _cacheFile = null; _appVersion = ''; },
+  _resetCache() { _catalogCache = null; _catalogPending = null; _lastForcedAt = 0; _cacheFile = null; _appVersion = ''; catalogText._reset(); },
   _expireCache() { if (_catalogCache) _catalogCache.fetchedAt = 0; },   // age past the TTL for tests
 };

@@ -22,7 +22,7 @@ function pagePicker(lang, text) {
   return context.descOf;
 }
 
-test('every translation holds the English it came from and all six languages', () => {
+test('every translation holds the English it came from and all ten languages', () => {
   assert.ok(Object.keys(saved).length >= 11);
   for (const [id, own] of Object.entries(saved)) {
     assert.ok(own.en, `${id}: no English`);
@@ -70,4 +70,12 @@ test('adding stamps today\'s English and refuses a gap or an unknown entry', () 
   assert.equal(merged.a.it, 'it');
   assert.throws(() => mergeText([{ id: 'a', description: 'E' }], {}, { b: words }), /no entry "b"/);
   assert.throws(() => mergeText([{ id: 'a', description: 'E' }], {}, { a: { it: 'x' } }), /lacks es/);
+});
+
+test("a row made from today's English takes new languages alone; an older one needs them all", () => {
+  const row = Object.fromEntries(TEXT_LANGS.map((lang) => [lang, lang]));
+  const current = mergeText([{ id: 'a', description: 'E.' }], { a: { ...row, en: 'E.', de: undefined } }, { a: { de: ' Deutsch ' } });
+  assert.equal(current.a.de, 'Deutsch');
+  assert.equal(current.a.it, 'it', 'the languages already there are kept');
+  assert.throws(() => mergeText([{ id: 'a', description: 'New.' }], { a: { ...row, en: 'Old.' } }, { a: { de: 'x' } }), /lacks it/);
 });

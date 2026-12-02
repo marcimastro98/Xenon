@@ -3,20 +3,26 @@
 // `store-topic-shelves`), and a kind's list with the
 // topic chips over it (`store-topic-chips`). On the site's catalog (docs/community/catalog.json)
 // with its real pictures. Entries the hub has not filed under a topic yet take one from
-// XENON_TOPICS_MAP, a JSON file of { "<topic>": ["<entry id>", ...] }, when it is set.
+// XENON_TOPICS_MAP, a JSON file of { "<topic>": ["<entry id>", ...] }, when it is set. The
+// paid packs' translations (docs/catalog/text.json) go on as the server puts them on.
 // scenes.mjs spreads these in.
 /* global CommunityGallery, innerHeight */
 
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const { normalizeTexts, withTranslations } = createRequire(import.meta.url)('../../server/store-catalog/catalog-text.js');
+const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'));
 
 export function siteCatalog() {
   // The app's wire shape: the file's own, with ok.
-  const cat = JSON.parse(readFileSync(new URL('../../docs/community/catalog.json', import.meta.url), 'utf8'));
+  const cat = readJson('../../docs/community/catalog.json');
+  const texts = normalizeTexts(readJson('../../docs/catalog/text.json'));
   const file = process.env.XENON_TOPICS_MAP;
-  if (!file) return { ok: true, ...cat };
   const topicOf = new Map();
-  for (const [topic, ids] of Object.entries(JSON.parse(readFileSync(file, 'utf8')))) for (const id of ids) topicOf.set(id, topic);
-  return { ok: true, ...cat, entries: cat.entries.map((e) => (e.topic || !topicOf.has(e.id) ? e : { ...e, topic: topicOf.get(e.id) })) };
+  if (file) for (const [topic, ids] of Object.entries(JSON.parse(readFileSync(file, 'utf8')))) for (const id of ids) topicOf.set(id, topic);
+  const entries = cat.entries.map((e) => (e.topic || !topicOf.has(e.id) ? e : { ...e, topic: topicOf.get(e.id) }));
+  return { ok: true, ...cat, entries: withTranslations(entries, texts) };
 }
 
 // Runs in the page: opens the Store on `view` (Discover when empty) and waits for its pictures.

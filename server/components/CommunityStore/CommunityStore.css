@@ -205,9 +205,11 @@ body.low-power-gpu .preset-modal.cst { backdrop-filter: none; }
   color: var(--cst-muted);
 }
 .cst-card-kind { display: inline-flex; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; }
+/* A package's line says what it holds: it gives way with an ellipsis, the stars stay. */
+.cst-card-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cst-card-price { display: inline-flex; align-items: center; gap: 4px; flex: none; white-space: nowrap; }
 .cst-card-price .xspark { flex: none; width: 14px; height: 14px; }
-.cst-card .cgal-stars { margin: 0; color: inherit; font-weight: 500; }
+.cst-card .cgal-stars { flex: none; margin: 0; color: inherit; font-weight: 500; }
 .cst-card .cgal-stars:empty { display: none; }
 /* A featured entry beside the hero: its picture as tall as its row, the words beside it. */
 .cst-side-item {

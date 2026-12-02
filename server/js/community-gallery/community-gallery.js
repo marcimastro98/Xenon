@@ -17,7 +17,8 @@
 // below is ever assigned via innerHTML; all catalog-supplied text stays textContent.
 (function () {
   const {
-    t, el, descPlain, descInto, sparksPriceText, skeleton, memberLine, shortCount, blockedText,
+    t, el, descPlain, descInto, descOf, sparksPriceText, skeleton, memberLine, shortCount,
+    blockedText,
   } = window.CommunityGalleryWords;
   const MAKER_URL = 'https://xenon-app.com/maker/';
   const BMC_URL = 'https://www.buymeacoffee.com/marcimastro98';
@@ -142,8 +143,7 @@
     // and that is the point — it is the way back in.
     // Shown for every limited drop, not only the ones with a claim page: a copy
     // handed over on Discord comes with the same personal code, so gating this
-    // on `claimUrl` hid the way back in from exactly the drops that are
-    // fulfilled by hand.
+    // on `claimUrl` hid the way back in from exactly the drops that are fulfilled by hand.
     // The owner of an older copy gets an update here. A limited copy has no public
     // file, so the hub is asked as the owner of THIS install (no code to retype);
     // when it does not know this install the user is told how to bring the file in.
@@ -350,7 +350,7 @@
   }
 
   const {
-    kindLabel, railLabel, firstSentence, untilLabel, paintSparksRow,
+    kindLabel, railLabel, firstSentence, untilLabel, paintSparksRow, insideWords, whatLabel,
   } = window.CommunityGalleryLook;
 
   // ── Anonymous star ratings (proxied: /api/community/ratings|rate) ──────────
@@ -452,7 +452,7 @@
   function saleCard(entry) {
     const shots = entry.shots || (entry.screenshot ? 1 : 0);
     const shot = (ext) => SHOTS_BASE + encodeURIComponent(entry.id) + '.' + ext;
-    return { kind: kindLabel(entry.kind), line: descPlain(entry.description || ''), preview: entry.preview || null, art: shots > 0 ? [shot('webp'), shot('png')] : [] };
+    return { kind: kindLabel(entry.kind), line: descPlain(descOf(entry)), preview: entry.preview || null, art: shots > 0 ? [shot('webp'), shot('png')] : [] };
   }
   const { drawPreview, previewCanvas } = window.CommunityGalleryPreview;
 
@@ -506,7 +506,7 @@
         a.textContent = '@' + entry.publisher.handle;
         host.appendChild(a);
       } else { host.appendChild(document.createTextNode('@' + entry.publisher.handle)); }
-    } else { host.appendChild(document.createTextNode(entry.author || '—')); }
+    } else { host.appendChild(document.createTextNode(isOfficial(entry) ? 'Xenon' : (entry.author || '—'))); }
     if (entry.authorSupporter) { host.appendChild(document.createTextNode(' ')); const st = icon('star', 'cgal-authorstar'); st.title = t('gallery_supporter_badge', 'Xenon supporter'); host.appendChild(st); }
   }
 
@@ -755,7 +755,7 @@
     detailCta = el('div', 'cgal-detail-cta');
     words.appendChild(detailCta);
     drawDetailCta();
-    if (entry.description) words.appendChild(descInto(el('div', 'cgal-detail-desc'), entry.description));
+    if (entry.description) words.appendChild(descInto(el('div', 'cgal-detail-desc'), descOf(entry)));
     if (entry.perfWarning === true) {
       words.appendChild(el('p', 'cgal-detail-perfnote',
         t('gallery_perf_warning_long', 'This item runs heavier animations or frequent updates. On small devices it can use noticeable CPU or GPU.')));
@@ -929,7 +929,7 @@
     card.appendChild(el('div', 'cst-card-name', entry.name));
     const line = el('div', 'cst-card-line');
     const left = el('span', 'cst-card-kind');
-    left.appendChild(el('span', null, kindLabel(entry.kind)));
+    left.appendChild(el('span', 'cst-card-what', whatLabel(entry)));
     // Async-filled slot (paintStars): empty until the aggregates land, and stays
     // empty below the minimum vote count.
     const stars = el('span', 'cgal-stars', starsShort(storeState.ratingsMap[entry.id]));
@@ -957,7 +957,7 @@
     card.appendChild(buildMedia(entry));
     const words = el('div', 'cst-poster-words');
     const line = el('div', 'cst-poster-line');
-    line.appendChild(el('span', null, kindLabel(entry.kind)));
+    line.appendChild(el('span', 'cst-card-what', whatLabel(entry)));
     const price = el('span', 'cst-card-price');
     priceInto(price, entry, true);
     if (!price.firstChild && entry.sparks > 0) {
@@ -967,7 +967,7 @@
     line.appendChild(price);
     words.appendChild(line);
     words.appendChild(el('h3', 'cst-poster-name', entry.name));
-    if (entry.description) words.appendChild(el('p', 'cst-poster-text', firstSentence(descPlain(entry.description))));
+    if (entry.description) words.appendChild(el('p', 'cst-poster-text', firstSentence(descPlain(descOf(entry)))));
     card.appendChild(words);
     return card;
   }
@@ -1022,7 +1022,7 @@
   const sparksOnly = (entry) => !!entry && !entry.limited && entry.sparks > 0 && entry.supportersOnly !== true;
   const {
     limitedMeter, detailFacts, priceInto, lockedTierInto, heroOffer,
-  } = window.CommunityGalleryPrice({ entryInstallState, dropUnavailable, dropSoldOut, sparksOnly, icon, installsText });
+  } = window.CommunityGalleryPrice({ entryInstallState, dropUnavailable, dropSoldOut, sparksOnly, icon, installsText, insideWords });
   const {
     heroBanner,
   } = window.CommunityGalleryHero({ buildMedia, importButton, lockedKey, openDetail, wireCardOpen, heroOffer });
@@ -1104,7 +1104,7 @@
 
   const {
     matchesBrowse, installCount, sortList,
-  } = window.CommunityGalleryOrder({ storeState, kindLabel, railLabel });
+  } = window.CommunityGalleryOrder({ storeState, kindLabel, railLabel, descOf });
 
   const catalogEntries = async () => {
     const out = await api('/api/community/catalog');

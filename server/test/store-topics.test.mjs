@@ -88,8 +88,8 @@ test('search finds what is filed under a topic by its name, in any language, and
   const order = read('js/community-gallery/order.js');
   assert.match(order, /window\.CommunityGalleryTopics\.searchText\(entry\),\n\s*kindLabel\(entry\.kind\), railLabel\(entry\.kind\)/);
   // The kind's names are handed in, as the split tool writes a factory (restructure-browser-state).
-  assert.match(order, /const \{ storeState, kindLabel, railLabel \} = wrapper;/);
-  assert.match(read('js/community-gallery/community-gallery.js'), /CommunityGalleryOrder\(\{ storeState, kindLabel, railLabel \}\)/);
+  assert.match(order, /const \{ storeState, kindLabel, railLabel, descOf \} = wrapper;/);
+  assert.match(read('js/community-gallery/community-gallery.js'), /CommunityGalleryOrder\(\{ storeState, kindLabel, railLabel, descOf \}\)/);
 });
 
 test("a topic's search words hold its name in each of the 11 languages", () => {
@@ -181,4 +181,20 @@ test("the site's catalog finds and draws the topics as the app does", () => {
     assert.ok(site.includes(`'tp-${id}': '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="${d}"/></svg>'`), id);
   }
   assert.match(site, /if \(id !== 'all'\) b\.appendChild\(cico\('tp-' \+ id\)\)/);
+});
+
+test("the site's entry dialog shows more of the same use, picked as the app picks them", () => {
+  const T = rig();
+  const site = readFileSync(path.join(here, '..', '..', 'docs', 'catalog', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+  const start = site.indexOf('  function relatedTo(entry, max) {');
+  const fn = site.slice(start, site.indexOf('\n  }\n', start) + 4);
+  const list = [entry('a', 'widget', 'games'), entry('b', 'theme', 'games'), entry('c', 'widget', 'pc'), entry('d', 'widget', ''),
+    entry('e', 'bg', 'looks'), entry('f', 'widget', 'games'), entry('g', 'theme', 'looks')];
+  const relatedTo = vm.runInNewContext(`(entries) => { ${fn} return relatedTo; }`)(list);
+  for (const e of list) assert.deepEqual(plain(relatedTo(e, 4).map((x) => x.id)), plain(T.related(e, list, 4).map((x) => x.id)), e.id);
+  assert.match(site, /const more = detailMore\(entry\); if \(more\) body\.appendChild\(more\);/);
+  assert.match(site, /if \(!detailEl\.open\) detailEl\.showModal\(\); else name\.focus\(\);/);
+  for (const lang of ['More like this', 'Altri simili', 'Más como este', 'Dans le même style', '似たもの', '비슷한 항목', '更多类似内容']) {
+    assert.ok(site.includes(`'dt.more': '${lang}'`), lang);
+  }
 });

@@ -16,6 +16,15 @@
   const richText = () => window.Xenon && window.Xenon.richText;
   const descPlain = (s) => { const rt = richText(); return rt ? rt.plain(s) : s; };
 
+  // An entry's description in the app's language when the catalog carries one: the server adds
+  // `descriptions` only while a translation matches the English (store-catalog/catalog-text.js).
+  function descOf(entry) {
+    const own = entry?.descriptions;
+    const lang = document.documentElement.lang;
+    const words = own && Object.hasOwn(own, lang) ? own[lang] : '';
+    return typeof words === 'string' && words ? words : entry?.description || '';
+  }
+
   function descInto(node, s) {
     const rt = richText();
     if (rt) node.appendChild(rt.render(document, s)); else node.textContent = s;
@@ -94,7 +103,7 @@
   }
 
   window.CommunityGalleryWords = {
-    t, el, descPlain, descInto, compactCount, ratingLine, limitedLeftText, sparksPriceText, skeleton,
-    memberLine, shortCount, blockedText,
+    t, el, descPlain, descInto, descOf, compactCount, ratingLine, limitedLeftText, sparksPriceText,
+    skeleton, memberLine, shortCount, blockedText,
   };
 })();

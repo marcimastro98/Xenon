@@ -17,6 +17,8 @@ const DashboardPresets = require('../js/presets/dashboard-presets.js');
 const AmbientScene = require('../js/ambient-scene.js');
 const CustomBg = require('../js/custom-bg.js');
 const IconPacks = require('../store-catalog/icon-packs.js');
+const BundleContents = require('../js/presets/bundle-contents.js');
+const PumpFaces = require('../js/pump/pump-faces.js');
 
 // Held inside normalizer bodies, not exported (guarded by the reference test).
 const THEME_ENUMS = Object.freeze({ appearance: ['dark', 'light', 'auto'], styleMode: ['liquid', 'glass', 'retro', 'comic'] });
@@ -173,8 +175,14 @@ const REF = {
   bundle() {
     return {
       what: 'A package: several parts in one code, each written exactly as its own kind.',
-      parts: { theme: 'theme data', pages: '[{name, data: page data}]', decks: '[deck profile] at most ' + PresetShare.BUNDLE_MAX_DECKS, bg: 'bg data', topbar: 'topbar data', widgets: '[widget or ambient entries] at most ' + PresetShare.BUNDLE_MAX_WIDGETS },
-      notes: ['Icon packs, sound packs and ambient-layout scenes are not part of a package: build them as their own code.'],
+      parts: {
+        theme: 'theme data', pages: '[{name, data: page data}]', decks: '[deck profile] at most ' + PresetShare.BUNDLE_MAX_DECKS, bg: 'bg data', topbar: 'topbar data',
+        widgets: '[widget or ambient entries] at most ' + PresetShare.BUNDLE_MAX_WIDGETS, icons: 'icon pack data (preset_reference icons)',
+        desktop: '[{widget: built-in tile id or a package id of this package, surface: ' + BundleContents.SURFACES.join('|') + ', position: ' + BundleContents.POSITIONS.join('|') + ', size: ' + BundleContents.SIZES.join('|') + ', show: ' + BundleContents.SHOWS.join('|') + '}] at most ' + BundleContents.MAX_DESKTOP + ': widgets placed on the desktop or over games',
+        pump: '{base: {face: ' + PumpFaces.FACES.join('|') + ', ...options of that face}, moments?, leds?, look?, style?}: the setup of a pump screen; pictures only as art: ids',
+        outfit: '[Bit wardrobe item ids] at most ' + BundleContents.MAX_OUTFIT + ': Bit wears only the ones the person already owns',
+      },
+      notes: ['Each part asks on import: the person can leave the desktop, the pump or the outfit out.', 'Sound packs (audio) and ambient-layout scenes are not part of a package: build a scene as its own code.'],
       example: { theme: THEME_EXAMPLE, pages: [{ name: 'Home', data: { items: [{ type: 'widget', widget: 'media', x: 0, y: 0, w: 24, h: 8 }] } }] },
     };
   },

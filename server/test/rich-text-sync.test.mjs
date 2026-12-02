@@ -50,8 +50,9 @@ test('the app loads the shared module and uses it for every description', () => 
   const page = readFileSync(join(ROOT, 'server', 'index.html'), 'utf8');
   assert.match(page, /<script src="shared\/src\/rich-text\.js"><\/script>/);
   const gallery = readFileSync(join(ROOT, 'server', 'js', 'community-gallery/community-gallery.js'), 'utf8');
-  assert.doesNotMatch(gallery, /el\('[^']+', '[^']+', entry\.description\)/, 'a description rendered raw');
-  assert.match(gallery, /descInto\(el\('div', 'cgal-detail-desc'\), entry\.description\)/);
+  assert.doesNotMatch(gallery, /el\('[^']+', '[^']+', (?:entry\.description|descOf\(entry\))\)/, 'a description rendered raw');
+  // descOf: the text in the app's language when the catalog carries it, else the English.
+  assert.match(gallery, /descInto\(el\('div', 'cgal-detail-desc'\), descOf\(entry\)\)/);
   const site = readFileSync(join(ROOT, 'docs', 'catalog', 'index.html'), 'utf8');
   assert.doesNotMatch(site, /el\('p', '[^']+', entry\.description/, 'a description rendered raw on the site');
 });

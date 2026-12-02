@@ -3,6 +3,7 @@
 // version, pictures, price and limits, and which entries are showing.
 
 const { DESCRIPTION_MAX } = require('./description-limit.js');
+const BundleContents = require('../js/presets/bundle-contents.js');
 
 const MAX_ENTRIES = 200;
 
@@ -134,6 +135,9 @@ function normalizeEntry(raw) {
   // override). Boolean-true-only, like the other v2 flags — the gallery shows a
   // "may use more resources" chip and the import dialog repeats it.
   if (raw.perfWarning === true) entry.perfWarning = true;
+  // What a package holds, counted by its build (js/presets/bundle-contents.js): the card says it.
+  const contents = kind === 'bundle' ? BundleContents.normalize(raw.contents) : null;
+  if (contents) entry.contents = contents;
   // Sold for Sparks (the hub's entries.sparks_price). Only the label and the
   // button come from here: the hub charges, and refuses what is not for sale.
   if (Number.isInteger(raw.sparks) && raw.sparks > 0 && raw.sparks <= SPARKS_MAX) entry.sparks = raw.sparks;

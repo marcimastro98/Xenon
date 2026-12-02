@@ -48,6 +48,7 @@
 .cst-fact:has(.cgal-installs:empty) { display: none; }
 .cst-facts dt { font-size: 13px; color: var(--cst-muted); }
 .cst-facts dd { margin: 2px 0 0; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; color: inherit; }
+.cst-fact:has(.cst-fact-inside) { grid-column: 1 / -1; }
 .cst-detail-more:not(:empty) { margin-top: 24px; }
 .cst-detail .cgal-gal { min-width: 0; }
 .cst-detail .cgal-gal-stage { border: 0; border-radius: 10px; aspect-ratio: 16 / 9; background: var(--cst-paper, var(--cst-sheet)); }

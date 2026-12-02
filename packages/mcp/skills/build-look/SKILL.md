@@ -56,6 +56,6 @@ and confirms. Nothing changes on their dashboard before that.
   colours that already pass.
 - A pair for light and dark mode goes in `paletteVariants`. Glass is `panelAlpha`, `glassBlur` and `glassSaturate`;
   roundness is `uiRoundness`; `styleMode` picks liquid, glass, retro or comic.
-- A theme can carry its background in `bgCustom`; a `bundle` adds pages, the top bar and more.
+- A theme can carry its background in `bgCustom`; a `bundle` adds pages, the top bar, Deck profiles, widgets, an icon pack, widgets placed on the desktop, a pump screen setup and an outfit for Bit (worn only from items the person owns). `preset_reference bundle` lists each part. The import asks before it changes the desktop, the pump or Bit.
 
 The person always confirms in Xenon's own window. Fonts cannot be generated: the person keeps their own.

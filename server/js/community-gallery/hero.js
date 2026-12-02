@@ -5,8 +5,8 @@
 window.CommunityGalleryHero = (wrapper) => {
   const { buildMedia, importButton, lockedKey, openDetail, wireCardOpen, heroOffer } = wrapper;
 
-  const { t, el, descPlain } = window.CommunityGalleryWords;
-  const { kindLabel, firstSentence, untilLabel } = window.CommunityGalleryLook;
+  const { t, el, descPlain, descOf } = window.CommunityGalleryWords;
+  const { firstSentence, untilLabel, whatLabel } = window.CommunityGalleryLook;
   const { readablePair } = window.CommunityGalleryPaper;
 
   // ── The hero: one entry on its own paper ───────────────────────────────────
@@ -54,9 +54,9 @@ window.CommunityGalleryHero = (wrapper) => {
       hero.style.setProperty('--cst-ink', entry.preview.text);
     }
     const words = el('div', 'cst-hero-words');
-    words.appendChild(el('div', 'cst-hero-kind', kindLabel(entry.kind)));
+    words.appendChild(el('div', 'cst-hero-kind', whatLabel(entry)));
     words.appendChild(el('h1', 'cst-name', entry.name));
-    if (entry.description) words.appendChild(el('p', 'cst-hero-line', firstSentence(descPlain(entry.description))));
+    if (entry.description) words.appendChild(el('p', 'cst-hero-line', firstSentence(descPlain(descOf(entry)))));
     const until = untilLabel(entry); if (until) words.appendChild(until);
     const offer = heroOffer(entry); if (offer) words.appendChild(offer);
     words.appendChild(heroKeys(entry));

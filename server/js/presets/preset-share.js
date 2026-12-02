@@ -897,6 +897,8 @@
     const stamp = () => { try { return new Date().toISOString(); } catch { return ''; } };
     // hubSettings is a shared-script-scope global from settings.js (a top-level
     // `let`, NOT window.hubSettings) — reach it by bare name, guarded.
+    // What a package holds and its parts outside the dashboard (bundle-contents.js, bundle-extras.js).
+    const BC = /** @type {any} */ (window).BundleContents; const BX = /** @type {any} */ (window).BundleExtras;
     const HS = () => { try { return (typeof hubSettings !== 'undefined' && hubSettings) ? hubSettings : {}; } catch { return {}; } };
     const appVersion = () => { try { return String(window.APP_VERSION || HS().appVersion || ''); } catch { return ''; } };
     const toast = (title, message, type) => {
@@ -1730,7 +1732,7 @@
       const widgets = await listSdkWidgets();
       const D = window.Deck;
       const decks = (D && D.listAllDeckProfiles) ? D.listAllDeckProfiles() : [];
-      openBundlePicker(pages, widgets, decks);
+      openBundlePicker(pages, widgets, decks, BX ? await BX.candidates() : null);
     }
 
     function checkRow(labelText, metaText, checked, disabled) {
@@ -1763,7 +1765,7 @@
       return el;
     }
 
-    function openBundlePicker(pages, widgets, decks) {
+    function openBundlePicker(pages, widgets, decks, extras) {
       const { body, close } = buildModal(tr('preset_bundle_title', 'Create a package'));
       const desc = document.createElement('p');
       desc.className = 'preset-modal-desc';
@@ -1828,7 +1830,7 @@
             : p.count ? p.count + ' ' + tr('preset_pick_widgets', 'widgets')
               : tr('preset_pick_empty', 'empty');
           const r = checkRow(p.name, meta, !off, off);
-          track(r.cb, 'page');
+          track(r.cb, 'pages');
           list.appendChild(r.row);
           pageRows.push({ id: p.id, cb: r.cb });
         });
@@ -1845,7 +1847,7 @@
           const meta = off ? importedMeta : p.keys + ' ' + tr('preset_deck_keys', 'keys')
             + (finish ? ', ' + tr('preset_deck_finish_meta', 'to set up after import: {n}').replace('{n}', finish) : '');
           const r = checkRow(p.name, meta, !off, off);
-          track(r.cb, 'deck');
+          track(r.cb, 'decks');
           list.appendChild(r.row);
           deckRows.push({ instanceId: p.instanceId, profileId: p.profileId, cb: r.cb });
         });
@@ -1893,35 +1895,24 @@
       const scenes = widgets.filter(w => w && w.surface === 'ambient').slice(0, Math.max(0, BUNDLE_MAX_WIDGETS - tiles.length));
       if (tiles.length) {
         list.appendChild(groupLabel(tr('preset_bundle_widgets', 'Community widgets')));
-        addPkgRows(tiles, 'widget');
+        addPkgRows(tiles, 'widgets');
       }
       if (scenes.length) {
         list.appendChild(groupLabel(tr('preset_bundle_scenes', 'Ambient scenes')));
-        addPkgRows(scenes, 'scene');
+        addPkgRows(scenes, 'scenes');
       }
+      const extraRows = BX ? BX.pickerRows(list, { checkRow, groupLabel, track }, extras) : null;
       body.appendChild(list);
 
       // Live summary footer: exactly what the code will contain.
       const summary = document.createElement('p');
       summary.className = 'preset-modal-desc preset-bundle-summary';
       body.appendChild(summary);
-      // Singular/plural labels reuse the per-kind names already translated.
-      const KIND_LABELS = {
-        theme: [tr('preset_kind_theme', 'Theme'), tr('preset_kind_theme', 'Theme')],
-        wallpaper: [tr('preset_bundle_wallpaper', 'Wallpaper picture'), tr('preset_bundle_wallpaper', 'Wallpaper picture')],
-        page: [tr('preset_kind_page', 'Page'), tr('preset_bundle_pages', 'Pages')],
-        deck: [tr('preset_kind_deck', 'Deck profile'), tr('preset_bundle_decks', 'Deck profiles')],
-        bg: [tr('preset_kind_bg', 'Animated background'), tr('preset_kind_bg', 'Animated background')],
-        widget: [tr('preset_kind_widget', 'Widget'), tr('preset_bundle_widgets', 'Community widgets')],
-        scene: [tr('preset_kind_ambient', 'Ambient scene'), tr('preset_bundle_scenes', 'Ambient scenes')],
-        topbar: [tr('preset_kind_topbar', 'Top bar'), tr('preset_kind_topbar', 'Top bar')],
-      };
+      // The same words as the Store card and the import window (bundle-contents.js).
       function refreshSummary() {
         const counts = {};
         tracked.forEach(({ cb, kind }) => { if (cb.checked && !cb.disabled) counts[kind] = (counts[kind] || 0) + 1; });
-        const parts = Object.keys(KIND_LABELS)
-          .filter(k => counts[k])
-          .map(k => counts[k] + ' ' + KIND_LABELS[k][counts[k] > 1 ? 1 : 0]);
+        const parts = BC.words(counts, tr);
         summary.textContent = parts.length
           ? tr('preset_bundle_summary', 'Your package will contain:') + ' ' + parts.join(', ')
           : tr('preset_bundle_empty', 'Pick at least one thing to include.');
@@ -1950,8 +1941,9 @@
           bg: !!(bgRow && picked(bgRow)),
           topbar: picked(topbarRow),
           widgetIds: widgetRows.filter(picked).map(r => r.id),
+          extras: extraRows ? extraRows.picked() : {}, extrasFrom: extras,
         };
-        if (!sel.theme && !sel.wallpaper && !sel.pageIds.length && !sel.deckRefs.length && !sel.bg && !sel.topbar && !sel.widgetIds.length) {
+        if (!tracked.some(({ cb }) => cb.checked && !cb.disabled)) {
           toast(tr('preset_bundle_empty', 'Pick at least one thing to include.'), '', 'error');
           return;
         }
@@ -2050,7 +2042,8 @@
       }
       if (widgets.length) data.widgets = widgets;
       if (sel.topbar && window.TopbarShare) data.topbar = TopbarShare.of(HS());
-      if (!data.theme && !data.wallpaper && !data.pages && !data.decks && !data.bg && !data.topbar && !data.widgets) return null;
+      if (BX) Object.assign(data, BX.build(sel.extras, sel.extrasFrom, widgets.map(w => w.id)));
+      if (!Object.keys(BC.count(data)).length) return null;
       return { name, code: encodePreset('bundle', name, data, { exportedAt: stamp(), appVersion: appVersion() }) };
     }
 
@@ -2242,7 +2235,7 @@
       if (!env) return false;
       if (env.kind === 'theme') return applyTheme(env.data, env.name);
       if (env.kind === 'page') return applyPage(env.data, env.name, env.gridCols);
-      if (env.kind === 'bundle') { const r = await applyBundle(env.data, env.name, env.gridCols); return !!(r && (r.theme || r.wallpaper || r.pages || r.decks || r.bg || r.topbar || r.widgets.installed)); }
+      if (env.kind === 'bundle') { const r = await applyBundle(env.data, env.name, env.gridCols); return !!(r && (r.theme || r.wallpaper || r.pages || r.decks || r.bg || r.topbar || r.widgets.installed || r.extras.any)); }
       if (env.kind === 'bg') return applyBg(env.data);
       if (env.kind === 'ambient-layout') return applyAmbientLayout(env.data, env.name);
       if (env.kind === 'icons') return applyIcons(env.data);
@@ -2416,8 +2409,8 @@
     // re-validated by its own boundary and marked imported, so nothing that
     // arrives in a bundle can be re-exported as the user's own. Returns a
     // summary for the toast/dialog.
-    async function applyBundle(data, name, gridCols, tx) {
-      const out = { theme: false, wallpaper: false, pages: 0, decks: 0, decksAsPresets: false, bg: false, topbar: false, widgets: { installed: 0, failed: 0, ids: [], placed: [] } };
+    async function applyBundle(data, name, gridCols, tx, choose) {
+      const out = { theme: false, wallpaper: false, pages: 0, decks: 0, decksAsPresets: false, bg: false, topbar: false, widgets: { installed: 0, failed: 0, ids: [], placed: [] }, extras: { counts: {}, any: false } };
       const pageBinds = [];
       if (!data || typeof data !== 'object') return out;
       if (data.theme && typeof data.theme === 'object') {
@@ -2494,6 +2487,7 @@
           out.widgets.placed = CustomWidget.bindPackages(mine);
         }
       }
+      if (BX) out.extras = await BX.apply(data, tx, { applyIcons, applySounds, choose });
       return out;
     }
     // Persist an embedded font to this machine through POST /font (same validated,
@@ -4029,19 +4023,10 @@
         c.textContent = text;
         items.appendChild(c);
       };
-      // Ambient scenes travel in the same widgets array (surface is a display
-      // hint; the manifest inside the payload is the authority) — name them
-      // separately so the summary says what's really inside.
-      const sceneCount = widgets.filter(w => w && w.surface === 'ambient').length;
-      const tileCount = widgets.length - sceneCount;
-      if (d.theme && typeof d.theme === 'object') chipFor(tr('preset_bundle_theme', 'Colours & style'));
-      if (wallpaperPayload(d.wallpaper)) chipFor(tr('preset_bundle_wallpaper', 'Wallpaper picture'));
-      if (pages.length) chipFor(pages.length + ' ' + tr('preset_bundle_pages', 'Pages'));
-      if (deckProfiles.length) chipFor(deckProfiles.length + ' ' + tr('preset_bundle_decks', 'Deck profiles'));
-      if (d.bg && typeof d.bg === 'object' && typeof d.bg.code === 'string' && d.bg.code.trim()) chipFor(tr('preset_kind_bg', 'Animated background'));
-      if (window.TopbarShare && TopbarShare.read(d.topbar)) chipFor(tr('preset_kind_topbar', 'Top bar'));
-      if (tileCount) chipFor(tileCount + ' ' + tr('preset_bundle_widgets', 'Community widgets'));
-      if (sceneCount) chipFor(sceneCount + ' ' + tr('preset_bundle_scenes', 'Ambient scenes'));
+      // Ambient scenes travel in the widgets array; count() names them apart by surface.
+      const has = BC.count({ ...d, decks: deckProfiles, widgets, wallpaper: wallpaperPayload(d.wallpaper),
+        topbar: window.TopbarShare ? TopbarShare.read(d.topbar) : null });
+      BC.words(has, tr).forEach(chipFor);
       if (!items.childNodes.length) { toast(tr('preset_import_bad', 'Not a valid preset code.'), '', 'error'); close(); return; }
       body.appendChild(items);
 
@@ -4113,13 +4098,14 @@
         body.appendChild(caution);
       }
 
+      const choose = BX ? BX.previewInto(body, d) : () => ({});
       const row = actionRow();
       const go = document.createElement('button');
       go.type = 'button'; go.className = 'settings-btn primary';
       go.textContent = importApplyLabel();
       go.addEventListener('click', async () => {
         go.disabled = true; go.textContent = tr('preset_bundle_installing', 'Installing…');
-        const res = await runTrackedInstall('bundle', name, (tx) => applyBundle(d, name, gridCols, tx));
+        const res = await runTrackedInstall('bundle', name, (tx) => applyBundle(d, name, gridCols, tx, choose()));
         close();
         // AFTER close(), never before: the grant dialog is a separate overlay, and
         // asking while this modal is still up is what made the prompt look like it
@@ -4131,19 +4117,13 @@
           try { await CustomWidget.getPackages(true); } catch { /* refresh best-effort */ }
           CustomWidget.requestGrants(res.widgets.ids.filter((id) => !/** @type {any} */ (window).CustomWidget.cachedPackages().some((p) => p && p.id === id && p.pumpStyle === true)));
         }
-        if (!res || (!res.theme && !res.wallpaper && !res.pages && !res.decks && !res.bg && !res.topbar && !res.widgets.installed && !res.widgets.failed)) {
+        if (!res || (!res.theme && !res.wallpaper && !res.pages && !res.decks && !res.bg && !res.topbar && !res.widgets.installed && !res.widgets.failed && !res.extras.any)) {
           toast(tr('preset_import_bad', 'Not a valid preset code.'), '', 'error');
           return;
         }
-        const parts = [];
-        if (res.theme) parts.push(tr('preset_bundle_theme', 'Colours & style'));
-        if (res.wallpaper) parts.push(tr('preset_bundle_wallpaper', 'Wallpaper picture'));
-        if (res.pages) parts.push(res.pages + ' ' + tr('preset_bundle_pages', 'Pages'));
-        if (res.decks) parts.push(res.decks + ' ' + tr('preset_bundle_decks', 'Deck profiles'));
-        if (res.bg) parts.push(tr('preset_kind_bg', 'Animated background'));
-        if (res.topbar) parts.push(tr('preset_kind_topbar', 'Top bar'));
-        if (res.widgets.installed) parts.push(res.widgets.installed + ' ' + tr('preset_bundle_widgets', 'Community widgets'));
-        toast(importDoneLabel(), parts.join(', ') || tr('preset_kind_bundle', 'Package'), 'success');
+        const done = { theme: +!!res.theme, wallpaper: +!!res.wallpaper, pages: res.pages, decks: res.decks, bg: +!!res.bg,
+          topbar: +!!res.topbar, widgets: res.widgets.installed, ...res.extras.counts };
+        toast(importDoneLabel(), BC.words(done, tr).join(', ') || tr('preset_kind_bundle', 'Package'), 'success');
         if (res.decksAsPresets) {
           toast(importDoneLabel(),
             tr('preset_deck_saved_preset', 'No Deck on the dashboard: saved to the Deck presets. Add a Deck widget and insert it from its profile menu.'), 'info');

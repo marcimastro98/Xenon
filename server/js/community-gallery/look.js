@@ -9,6 +9,17 @@
     return t('gallery_kind_' + kind, t('preset_kind_' + kind, kind));
   }
 
+  // What a package holds, in the words of the import window (js/presets/bundle-contents.js).
+  function insideWords(entry) {
+    return window.BundleContents && entry && entry.kind === 'bundle' ? window.BundleContents.words(entry.contents, t) : [];
+  }
+
+  // The card's line: the kind, and for a package what it holds ("Package · Theme, 3 widgets").
+  function whatLabel(entry) {
+    const inside = insideWords(entry);
+    return inside.length ? kindLabel(entry.kind) + ' · ' + inside.join(', ') : kindLabel(entry.kind);
+  }
+
   // The rail names what a view holds, so in the plural.
   function railLabel(kind) { return t('gallery_rail_' + kind, kindLabel(kind)); }
 
@@ -41,5 +52,7 @@
     row.querySelector('.cst-railrow-count').textContent = state.status === 'ok' ? window.XenonCredits.format(state.balance) : '';
   }
 
-  window.CommunityGalleryLook = { kindLabel, railLabel, firstSentence, untilLabel, paintSparksRow };
+  window.CommunityGalleryLook = {
+    kindLabel, railLabel, firstSentence, untilLabel, paintSparksRow, insideWords, whatLabel,
+  };
 })();

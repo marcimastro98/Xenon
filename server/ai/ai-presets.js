@@ -19,12 +19,13 @@ const { createReport, note, fail, summarize, isObject } = require('./ai-preset-d
 const { checkTheme, checkBg, checkPage, checkTopbar, knownFields, join } = require('./ai-preset-checks.js');
 const { checkWidgetEntry, checkIcons, checkAmbientLayout, checkWidgetList } = require('./ai-preset-packages.js');
 const { checkDeck } = require('./ai-preset-deck.js');
+const { checkBundleParts } = require('./ai-preset-bundle-parts.js');
 const { presetReference } = require('./ai-preset-reference.js');
 const { critiquePreset } = require('./ai-preset-critique.js');
 const { resolvePictures, pictureProblem } = require('./ai-attached-pictures.js');
 
 const SOUNDS_HINT = 'A sound pack is made of audio files, which cannot be written as text. Offer marketplace_search with kind "sounds", or tell the user to import their own clips in Settings.';
-const BUNDLE_FIELDS = ['theme', 'pages', 'decks', 'bg', 'topbar', 'widgets'];
+const BUNDLE_FIELDS = ['theme', 'pages', 'decks', 'bg', 'topbar', 'widgets', 'icons', 'desktop', 'pump', 'outfit'];
 
 const CHECKS = {
   theme: checkTheme,
@@ -41,7 +42,7 @@ const CHECKS = {
 
 // A package: every part through its own kind's check, at the import's caps.
 function checkBundle(data, ctx) {
-  knownFields(data, BUNDLE_FIELDS, ctx, 'a package carries theme, pages, decks, bg, topbar and widgets; share anything else as its own code');
+  knownFields(data, BUNDLE_FIELDS, ctx, 'a package carries ' + BUNDLE_FIELDS.join(', ') + '; a sound pack is audio, which cannot be written as text');
   const out = {};
   const part = (key) => Object.assign({}, ctx, { path: join(ctx.path, key) });
   for (const key of ['theme', 'bg', 'topbar']) {
@@ -78,6 +79,7 @@ function checkBundle(data, ctx) {
   const widgets = checkWidgetList(data.widgets, ctx, PresetShare.BUNDLE_MAX_WIDGETS, 'widgets');
   if (widgets === null) return null;
   if (widgets) out.widgets = widgets;
+  if (!checkBundleParts(data, out, ctx)) return null;
   if (!Object.keys(out).length) { fail(ctx.report, 'data', 'empty_package', 'A package needs at least one part.'); return null; }
   return out;
 }

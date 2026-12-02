@@ -307,7 +307,7 @@ function entryPage(e, indexable, live = []) {
   // A creator's line can be a few words: too short to stand as a result's snippet,
   // so it leads and the plain facts follow it.
   const own = plainDesc(e.description);
-  const about = `a ${kindLabel.toLowerCase()} for Xenon by ${e.author}`;
+  const about = `a ${kindLabel.toLowerCase()} for Xenon by ${authorName(e.author)}`;
   const howTo = 'Import it into your local Xenon in one paste.';
   const padded = `${own.replace(/\.$/, '')}. ${e.name}, ${about}.`;
   // A two-word line with a short name can still fall under the snippet floor.
@@ -327,7 +327,7 @@ function entryPage(e, indexable, live = []) {
     url,
     description: (plainDesc(e.description) || description).replace(/\s+/g, ' ').trim(),
     inLanguage: 'en',
-    author: { '@type': 'Person', name: e.author },
+    author: creatorSlug(e.author) === OWN_SLUG ? { '@type': 'Organization', name: 'Xenon' } : { '@type': 'Person', name: e.author },
     isPartOf: { '@id': `${SITE}/catalog/#catalog` },
     image,
   };
