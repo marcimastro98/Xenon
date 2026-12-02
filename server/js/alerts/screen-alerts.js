@@ -210,7 +210,21 @@ let hubSettings = {};
   }
 
   function watchCards() {
-    new MutationObserver(scheduleReport).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    const WATCH_SEL = '.xtoast, .call-card, .ai-voice-stage, .gc-overlay, .gc-card, .rn-corner, .wn-stage, .bm-card, .bm-stage, .xisland-slot, .xisland-bg';
+    const hasCard = (nodes) => {
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (n.nodeType === 1 && (n.matches(WATCH_SEL) || n.querySelector(WATCH_SEL))) return true;
+      }
+      return false;
+    };
+    new MutationObserver((records) => {
+      const relevant = records.some((r) => {
+        if (r.type === 'attributes') return r.target === document.body || (r.target.matches && r.target.matches(WATCH_SEL));
+        return r.target === document.body || hasCard(r.addedNodes) || hasCard(r.removedNodes);
+      });
+      if (relevant) scheduleReport();
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
     window.addEventListener('resize', scheduleReport);
     document.addEventListener('transitionend', scheduleReport, true);
     document.addEventListener('visibilitychange', () => { scheduleReport(); if (!document.hidden) window.BitMessages.check(); });
