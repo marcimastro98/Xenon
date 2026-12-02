@@ -76,7 +76,18 @@ async function pushLeds(dev, colors) {
       native.write(dev, colors);   // handed over, never awaited (see lighting-native)
     } else {
       // A LED with no colour (null) is left to iCUE: alpha 0, as releaseAll() hands lights back.
-      const arr = dev.ledIds.map((id, i) => (colors[i] ? { id, r: colors[i].r, g: colors[i].g, b: colors[i].b, a: 255 } : { id, r: 0, g: 0, b: 0, a: 0 }));
+      // Reuse the per-device LED object array across ticks to avoid per-frame object churn.
+      let arr = dev._sdkBuf;
+      if (!arr || arr.length !== dev.ledIds.length) {
+        arr = dev.ledIds.map((id) => ({ id, r: 0, g: 0, b: 0, a: 0 }));
+        dev._sdkBuf = arr;
+      }
+      for (let i = 0; i < arr.length; i++) {
+        const c = colors[i];
+        const slot = arr[i];
+        if (c) { slot.r = c.r; slot.g = c.g; slot.b = c.b; slot.a = 255; }
+        else { slot.r = 0; slot.g = 0; slot.b = 0; slot.a = 0; }
+      }
       await sdkCall(bridge.fns.setLedColors, 'CorsairSetLedColors', dev.id, arr.length, arr);
     }
     return true;
