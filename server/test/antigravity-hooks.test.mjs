@@ -151,6 +151,22 @@ test('bridge: at most 8 cards wait; sessions keep the folder for the next turn',
   b.stop();
 });
 
+test('bridge: the card shows the whole command and judges all of it; what it cannot show, agy asks', () => {
+  const b = createBridge({ wanted: () => true });
+  // A harmless start and the real work past what a cut card would show.
+  const hidden = 'echo ' + 'x'.repeat(400) + '\n  && rm -rf ~/projects';
+  b.requestPermission(JSON.parse(preTool('run_command', { CommandLine: hidden })));
+  const card = b.snapshot().approvals[0];
+  assert.equal(card.detail, hidden, 'all of it, lines kept');
+  assert.deepEqual(card.risk, ['irreversible'], 'so Allow needs a hold');
+  assert.equal(b.requestPermission(JSON.parse(preTool('run_command', { CommandLine: 'echo ' + 'x'.repeat(900) }))), null, 'too long to show: agy asks');
+  assert.equal(b.requestPermission(JSON.parse(preTool('run_command', { Program: 'rm -rf ~' }))), null, 'nothing it can show: agy asks');
+  // Characters that turn text around or hide it are shown as what they are.
+  b.requestPermission(JSON.parse(preTool('run_command', { CommandLine: 'echo safe \u202e; ls' })));
+  assert.equal(b.snapshot().approvals[1].detail, 'echo safe \\u202e; ls');
+  b.stop();
+});
+
 test('bridge: risk words come from the command, for the card only', () => {
   assert.deepEqual(riskOf('run_command', 'git push --force origin main'), ['irreversible', 'publish']);
   assert.deepEqual(riskOf('run_command', 'curl https://example.com'), ['network']);

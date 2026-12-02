@@ -4,7 +4,7 @@
 // promises: a card answers only with an explicit tap; every other way out (the wait running out,
 // too many waiting, nobody looking, a closed socket, shutdown) is NO decision, which agy treats
 // as if Xenon were not there. Only short, clamped words leave this file: a folder's name, never
-// its path; a command cut to one line.
+// its path; a command in full or not at all.
 
 const crypto = require('node:crypto');
 const path = require('node:path');
@@ -19,14 +19,23 @@ const STALE_MS = 10 * 60 * 1000;
 const NO_CARD = new Set(['read_file', 'view_file', 'view_file_outline', 'view_code_item',
   'find_by_name', 'grep_search', 'list_dir', 'ask_question']);
 const ARG_KEYS = ['CommandLine', 'command', 'TargetFile', 'AbsolutePath', 'Path', 'path', 'file_path', 'Url', 'url', 'Query', 'query'];
+// What a card shows is all of what it asks about. A cut command would show a harmless start while
+// the rest ran unseen, so a longer one, or one whose argument the card cannot name, gets no card
+// and agy asks in its own terminal, which shows it whole (the Claude tile's rule).
+const MAX_DETAIL = 800;
+// Characters that reverse or hide text are drawn as their code, so the card reads as what runs.
+const HIDDEN_RE = /(?![\n\t])[\p{Cc}\p{Cf}]/gu;
 
 const clamp = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+const shown = (v) => v.replace(/\r\n?/g, '\n').trim().replace(HIDDEN_RE, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 
 function toolOf(ev) {
   const tc = typeof ev?.toolCall === 'object' && ev.toolCall ? ev.toolCall : {};
   const args = tc.args && typeof tc.args === 'object' ? tc.args : {};
   const key = ARG_KEYS.find((k) => typeof args[k] === 'string' && args[k].trim());
-  return { name: clamp(tc.name || ev?.toolName, 60), detail: key ? clamp(args[key], 300) : '' };
+  // The risk words read every text argument, not only the one shown.
+  const all = Object.values(args).filter((v) => typeof v === 'string').join('\n');
+  return { name: clamp(tc.name || ev?.toolName, 60), detail: key ? shown(args[key]) : '', all };
 }
 
 /** What the card says about a call, from its tool and argument only. It describes, never decides. */
@@ -75,12 +84,13 @@ function createBridge({ wanted = () => false, onChange = () => {}, now = Date.no
   /** A tool call that waits on a person, or null: agy then goes on as if Xenon were not there. */
   function requestPermission(ev) {
     applyHook(ev);
-    const { name, detail } = toolOf(ev);
+    const { name, detail, all } = toolOf(ev);
     if (!name || NO_CARD.has(name) || !wanted() || pending.size >= MAX_PENDING) return null;
+    if (!detail || detail.length > MAX_DETAIL) return null;
     const id = crypto.randomBytes(8).toString('hex');
     const s = sessions.get(String(ev.conversationId || '').trim());
     const card = {
-      id, tool: name, detail, risk: riskOf(name, detail),
+      id, tool: name, detail, risk: riskOf(name, all),
       project: s?.cwd ? path.basename(s.cwd).slice(0, 60) : '', model: s?.model || '',
       createdAt: now(), expiresAt: now() + WAIT_MS,
     };
