@@ -26,15 +26,21 @@ const ARG_KEYS = ['CommandLine', 'command', 'TargetFile', 'AbsolutePath', 'Path'
 const MAX_DETAIL = 800;
 const MAX_LINES = 8;
 const PADDING_RE = /\n[ \t]*\n|[ \t]{9,}|\t\t/;
-// Characters that reverse, hide or break text are drawn as their code, so the card reads as what runs.
-const HIDDEN_RE = /(?![\n\t])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+// Characters that reverse, hide, break or blank out text are drawn as their code, so the card reads
+// as what runs: controls and formats, every space but the ASCII one, the code points Unicode says
+// render as nothing (fillers, tag letters, selectors) and the blank braille cell.
+const HIDDEN_RE = /(?![\n\t ])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Zs}\p{Default_Ignorable_Code_Point}\u2800]/gu;
+const codeOf = (c) => {
+  const hex = c.codePointAt(0).toString(16);
+  return hex.length > 4 ? '\\u{' + hex + '}' : '\\u' + hex.padStart(4, '0');
+};
 
 const clamp = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
 /** The command as the card draws it, or '' when the card must not (see above). */
 function shown(v) {
   const text = v.trim();
   if (text.split('\n').length > MAX_LINES || PADDING_RE.test(text)) return '';
-  const out = text.replace(HIDDEN_RE, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  const out = text.replace(HIDDEN_RE, codeOf);
   return out.length > MAX_DETAIL ? '' : out;
 }
 
