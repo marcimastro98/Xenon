@@ -10,8 +10,9 @@ use super::{fraction, place, Area, Lane};
 pub const PAD: f64 = 3.0;
 /// Behind the camera Bit cannot be seen, so it hurries across.
 pub const BEHIND_SPEEDUP: f64 = 4.0;
-#[cfg(any(target_os = "macos", test))]
 /// The island's bottom corners, logical pixels: about the notch's own.
+/// Drawn by island_macos.rs only.
+#[cfg(target_os = "macos")]
 pub const RADIUS: f64 = 9.0;
 
 /// A screen's notch: the camera's span along the top edge and how far down it reaches.
