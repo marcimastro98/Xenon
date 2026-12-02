@@ -1,6 +1,6 @@
 {
   "note": "Type errors per \"file code\". Written by tools/quality/typecheck.mjs: numbers only go down.",
-  "total": 1030,
+  "total": 1026,
   "counts": {
     "packages/core/src/bit-player.js TS2322": 3,
     "packages/mcp/bin/xenon-mcp.js TS2353": 1,
@@ -22,7 +22,6 @@
     "server/actions/wavelink.js TS2339": 2,
     "server/actions/wavelink.js TS2810": 1,
     "server/ai/ai-anthropic.js TS2339": 2,
-    "server/ai/ai-cli.js TS2353": 2,
     "server/ai/ai-cli.js TS2739": 1,
     "server/ai/ai-gemini.js TS2339": 2,
     "server/ai/ai-live.js TS2339": 4,
@@ -38,7 +37,6 @@
     "server/ai/bit-messages.js TS2339": 5,
     "server/ai/cli-mcp-tools.js TS2741": 1,
     "server/ai/cli-one-shot.js TS2739": 1,
-    "server/ai/cli-run.js TS2339": 2,
     "server/ai/complete-with-user-ai.js TS2339": 1,
     "server/ai/complete-with-user-ai.js TS2739": 1,
     "server/ai/local-ollama-calls.js TS2339": 3,

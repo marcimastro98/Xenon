@@ -71,6 +71,7 @@
     "wg.w.lighting": "<strong>Iluminación.</strong> Color, efectos y modo por dispositivo para los dispositivos iCUE y para luces en red como WLED, Hue y Nanoleaf. Los dispositivos iCUE, solo en Windows.",
     "wg.w.claude": "<strong>Claude Code.</strong> Cuando conectas Claude Code desde el mosaico: sus límites de 5 horas y semanal, cada sesión en marcha y lo que está haciendo, y las solicitudes de permiso, que puedes responder desde el mosaico.",
     "wg.w.codex": "<strong>Codex.</strong> Para OpenAI Codex en la app ChatGPT, tu editor o la terminal: las ventanas de uso de tu plan y tus tokens por día, y cuando conectas Codex desde el mosaico, cada sesión en marcha y las solicitudes que puedes responder desde el mosaico.",
+    "wg.w.antigravity": "<strong>Antigravity.</strong> Para la CLI Antigravity de Google, agy: pregúntale algo o sigue una de sus conversaciones, siempre en su sandbox, y mira los tokens que usó cada día. Cuando conectas agy desde el mosaico, también muestra cada sesión en marcha y las solicitudes que puedes responder desde el mosaico.",
     "wg.shot.sys": "El mosaico System: gráficos de CPU, GPU, RAM y el disco C, y después ping, latencia y velocidad de red, con las pestañas Volume y Microphone arriba",
     "wg.cap.sys": "El mosaico System, con Volume y Microphone como pestañas.",
     "wg.h.stream": "Streaming",

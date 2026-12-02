@@ -482,11 +482,10 @@
       // Local Claude Code usage aggregate → the Xenon Pulse reactor widget.
       try { const d = JSON.parse(e.data); if (window.ClaudeWidget) window.ClaudeWidget.onSSE(d); if (window.CustomWidget) window.CustomWidget.onData('claude', d); } catch {}
     });
-    es.addEventListener('chatgpt', e => {
-      // Ask ChatGPT: the conversation list, what is answering, and the one
-      // conversation that changed.
-      try { const d = JSON.parse(e.data); if (window.ChatGPTWidget) window.ChatGPTWidget.onSSE(d); } catch {}
-    });
+    // Ask ChatGPT (its conversation list, what is answering, the one conversation that changed) and
+    // Antigravity (its sessions, approval cards and the tile's turns): each feed goes to its tile alone.
+    es.addEventListener('chatgpt', e => { try { if (window.ChatGPTWidget) window.ChatGPTWidget.onSSE(JSON.parse(e.data)); } catch {} });
+    es.addEventListener('antigravity', e => { try { if (window.AntigravityWidget) window.AntigravityWidget.onSSE(JSON.parse(e.data)); } catch {} });
     es.addEventListener('codex', e => {
       // OpenAI Codex: plan windows, usage, live sessions and approval cards. SDK
       // widgets get ONLY `sdk`, the server-built allowlist of numbers

@@ -373,11 +373,13 @@ test('nothing lands over a request, for either agent', () => {
 
 test('the window comes with the tile wherever the tile can stand alone', () => {
   const layer = read('../js/layers/layer-tiles.js');
-  const claude = /claude: tile\([\s\S]*?\n\s*chatgpt: tile/.exec(layer)[0];
-  assert.equal((claude.match(/'js\/dialog-focus\.js'/g) || []).length, 2);
-  assert.equal((claude.match(/'js\/deck\/approval-keys\.js'/g) || []).length, 2);
-  assert.equal((claude.match(/components\/AskSheet\/AskSheet\.css/g) || []).length, 2);
-  assert.equal((claude.match(/styles\/liquid-sheets\.css/g) || []).length, 2);
+  // Each agent tile's row, up to the next row of the table.
+  for (const name of ['claude', 'openaicodex', 'antigravity']) {
+    const row = new RegExp('\\n\\s*' + name + ": tile\\([\\s\\S]*?(?=\\n\\s*[a-z]+: tile\\()").exec(layer)[0];
+    for (const file of ['js/dialog-focus.js', 'js/deck/approval-keys.js', 'components/AskSheet/AskSheet.css', 'styles/liquid-sheets.css']) {
+      assert.ok(row.includes(`'${file}'`), name + ': ' + file);
+    }
+  }
   const page = read('../index.html');
   const at = (name) => page.indexOf(`<script src="js/${name}"`);
   assert.ok(at('deck/approval-keys.js') > 0 && at('deck/approval-keys.js') < at('claude-widget/claude-widget.js'), 'Claude needs it on load');

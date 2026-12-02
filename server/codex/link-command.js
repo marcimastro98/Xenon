@@ -27,9 +27,9 @@ function quotePosix(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
 // machine-wide folder would let another local user plant the file Codex runs.
 // Any other DATA_DIR (a user name with a space) keeps the old quoted command.
 const CMD_SAFE_PATH = /^[A-Za-z0-9_.:~\\/-]+$/;
-function wrapperPath(dataDir, platform = process.platform) {
+function wrapperPath(dataDir, platform = process.platform, name = 'codex-hook.cmd') {
   if (platform !== 'win32') return null;
-  const p = path.join(dataDir, 'codex-hook.cmd');
+  const p = path.join(dataDir, name);
   return CMD_SAFE_PATH.test(p) ? p : null;
 }
 function wrapperBody(nodePath, scriptPath) {

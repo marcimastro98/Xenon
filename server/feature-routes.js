@@ -27,6 +27,7 @@ const FEATURES = Object.freeze([
   require('./store-drops/routes.js'),
   require('./desktop-glass/routes.js'),
   require('./paired/routes-installed-app.js'),
+  require('./antigravity/routes.js'),
 ]);
 
 const ROUTES = new Map(FEATURES.flatMap((f) => Object.entries(f.routes)));
@@ -83,7 +84,6 @@ const TABLE_FILES = () => [
   require('./audio/routes-volume.js'),
   require('./time/routes.js'),
   require('./codex/routes.js'),
-  require('./antigravity/routes.js'),
   require('./ticker/routes-lists.js'),
   require('./screens/routes-capture.js'),
   require('./windows-tiles/routes-tiles.js'),
@@ -171,4 +171,10 @@ function stop() {
   return Promise.all(slow);
 }
 
-module.exports = { has, run, stop, loadTables, tableRoutes, keys: () => [...ROUTES.keys()], tableKeys: () => [...TABLES.keys()] };
+// What the features hold an automatic update back for (a card waiting on a person, a turn
+// running): each names itself, as autoUpdateSignals() does for the older ones in server.js.
+function busy() {
+  return FEATURES.flatMap((f) => { try { return typeof f.busy === 'function' ? f.busy() : []; } catch { return []; } });
+}
+
+module.exports = { has, run, stop, busy, loadTables, tableRoutes, keys: () => [...ROUTES.keys()], tableKeys: () => [...TABLES.keys()] };

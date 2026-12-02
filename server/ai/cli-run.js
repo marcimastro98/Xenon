@@ -22,6 +22,10 @@ function childEnv(provider) {
 // Codex, offline, retries "waiting for network" for as long as it is let.
 // `signal`: an AbortSignal; the user pressed Cancel, so the child is killed and
 // the result says `cancelled` rather than looking like a failure.
+/**
+ * @param {{ cmd: string, pre: string[] }} exe @param {string[]} args
+ * @param {{ input?: string, timeoutMs?: number, env?: NodeJS.ProcessEnv, cwd?: string, abortOn?: RegExp | null, signal?: AbortSignal | null }} [opts]
+ */
 function run(exe, args, { input = '', timeoutMs = TIMEOUT_MS, env, cwd, abortOn = null, signal = null } = {}) {
   return new Promise((resolve) => {
     if (signal && signal.aborted) { resolve({ code: -1, stdout: '', stderr: '', timedOut: false, aborted: false, cancelled: true }); return; }

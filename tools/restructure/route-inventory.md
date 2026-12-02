@@ -11,10 +11,10 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 - Cross-site guard: the list or rule of `handleRequest` that refuses a cross-site request or a navigation.
 - JSONP: may answer `?cb=` (`JSONP_PATHS`).
 
-577 routes.
-- Asked by: 1 before the chain, 56 chain, 50 feature, 4 socket, 466 table.
-- Paired device: 40 no: REMOTE_ADMIN, 75 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 428 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
-- Cross-site guard: 367 (none), 201 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
+586 routes.
+- Asked by: 1 before the chain, 56 chain, 59 feature, 4 socket, 466 table.
+- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 432 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
+- Cross-site guard: 369 (none), 208 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
 - JSONP: GET /status.
 
 | Method | Address | Asked by | Body in | Paired device | Cross-site guard | JSONP | Note |
@@ -53,6 +53,15 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | GET | `/api/ai/turn` | table | server/ai/routes.js | yes |  |  |  |
 | POST | `/api/ai/turn/stop` | table | server/ai/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/ai/xenon/balance` | table | server/ai/routes.js | yes |  |  |  |
+| GET | `/api/antigravity` | feature | server/antigravity/routes.js | yes |  |  |  |
+| POST | `/api/antigravity/ask` | feature | server/antigravity/routes.js | no: REMOTE_DENY | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/antigravity/cancel` | feature | server/antigravity/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/antigravity/decide` | feature | server/antigravity/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/antigravity/event` | feature | server/antigravity/routes.js | no: REMOTE_DENY | CSRF_MUTATION_PATHS |  |  |
+| GET | `/api/antigravity/history` | feature | server/antigravity/routes.js | yes |  |  |  |
+| POST | `/api/antigravity/link` | feature | server/antigravity/routes.js | no: REMOTE_DENY | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/antigravity/permission` | feature | server/antigravity/routes.js | no: REMOTE_DENY | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/antigravity/unlink` | feature | server/antigravity/routes.js | no: REMOTE_DENY | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/battery` | table | server/system/routes-info.js | yes |  |  |  |
 | GET | `/api/bit` | feature | server/bit/routes.js | yes |  |  |  |
 | POST | `/api/bit/buy` | feature | server/bit/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |

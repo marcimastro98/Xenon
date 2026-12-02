@@ -540,7 +540,6 @@ const { nextSettingsRev } = require('./settings/settings-rev');   // shared by e
 
 const { checkLatestRelease } = require('./updates/latest-release.js');
 
-
 const { loadWhatsNew } = require('./updates/whats-new-read.js');
 
 const { audioCache } = require('./audio/device-cache.js');
@@ -1133,7 +1132,6 @@ async function recordWidgetOrigin(id, origin, catalogVersion) {
 }
 
 const { sdkHookGateOk } = require('./widget-sdk/request-gates.js');
-
 
 const sdkAssetCache = require('./widget-sdk/sdk-asset-cache');
 const sdkAssets = sdkAssetCache.createAssetStore({ root: SDK_ASSETS_DIR });
@@ -3340,6 +3338,7 @@ async function autoUpdateSignals() {
   try { if (_claudeBridge.pendingCount > 0) blockers.push('claude'); } catch { /* bridge off */ }
   try { if (_codexBridge.pendingCount > 0) blockers.push('codex'); } catch { /* bridge off */ }
   try { if (_chatgptAsker.activeCount > 0) blockers.push('chatgpt'); } catch { /* not ready */ }
+  blockers.push(...featureRoutes.busy());
   if (liveVoice.active) blockers.push('voice');
   try { if (calls.current().length > 0) blockers.push('call'); } catch { /* calls off */ }
   return { blockers, idleSec: await autoUpdateIdleSeconds() };
@@ -4477,7 +4476,7 @@ const CSRF_MUTATION_PATHS = new Set([
   // Moves chat transcripts to the Recycle Bin: never from a drive-by page or a
   // sandboxed widget frame.
   '/api/claude/history/delete',
-  // OpenAI Codex bridge, the same shape. /event and /permission are posted by
+  // OpenAI Codex's bridge and Antigravity's, the same shape. /event and /permission are posted by
   // codex-hook.js (which Codex runs) and are token-gated as well; listing them
   // stops a page from forging a session or an approval card. /decide answers a
   // real one, and /link writes the Codex hooks.json, so neither may be reachable
@@ -4488,6 +4487,7 @@ const CSRF_MUTATION_PATHS = new Set([
   '/api/codex/decide',
   '/api/codex/link',
   '/api/codex/unlink',
+  '/api/antigravity/event', '/api/antigravity/permission', '/api/antigravity/decide', '/api/antigravity/link', '/api/antigravity/unlink', '/api/antigravity/ask', '/api/antigravity/cancel',
   // The Ask ChatGPT tile: /ask spends the user plan on a program run, /cancel
   // kills one, /delete removes conversations. None may be a drive-by.
   '/api/chatgpt/ask',

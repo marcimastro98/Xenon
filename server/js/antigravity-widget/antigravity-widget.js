@@ -1,299 +1,297 @@
 'use strict';
-/**
- * Antigravity (`agy`) dashboard widget: 3-tab cockpit (`Live` | `Usage` | `Chats`)
- * with multi-turn agent chat, live hook status, quota windows, and resumable history.
- */
-
-(function () {
-  const { el, tr, renderQuotaPill, renderUsageFace, renderChatsFace, renderSelect, renderMessages, renderStrip, renderApprovals } = window.AntigravityWidgetParts;
-  const FULL_POLL_MS = 30000;
-  const RUN_POLL_MS = 1200;
+// Antigravity (`agy`) tile: Google's coding agent on this PC, in three faces.
+//
+//   LIVE   cards for the tool calls an agy session waits on (js/antigravity-widget/cards.js),
+//          the sessions agy's hooks report, and a conversation: a new one, one agy listed, or
+//          the next turn of one the tile started. A turn runs on the PC only.
+//   USAGE  tokens per day from agy's own transcripts: today, 7 and 30 days, by model.
+//   CHATS  the conversations `agy conversations list` names, newest first.
+//
+// Where the data comes from: GET /api/antigravity once the tile shows and on refresh; then the
+// SSE `antigravity` push carries what moves (sessions, cards, the tile's turns). No polling.
+// The hooks feed the live part only once the person linked them (server/antigravity/link.js).
+(() => {
+  const { el, t, toolLabel, errText, usageFace, chatsFace, messages } = window.AntigravityWidgetParts;
+  const AK = window.ApprovalKeys;
   const FACE_KEY = 'xeneonedge.antigravity.face.v1';
   const FACES = ['live', 'usage', 'chats'];
-  const NEW_THREAD = '__new__';
-  let state = null;
-  let face = (typeof localStorage !== 'undefined' && FACES.includes(localStorage.getItem(FACE_KEY)))
-    ? localStorage.getItem(FACE_KEY)
-    : 'live';
-  let draft = '';
-  let activeThreadId = '';
-  let targetConv = null;
-  let model = 'auto';
-  let mode = 'auto';
-  let effort = 'medium';
+  const SCROLLERS = ['.agy-msgs', '.agy-list', '.agy-decs'];
+
+  let payload = null;
+  let seeded = false;
   let loading = false;
+  let face = FACES.includes(readFace()) ? readFace() : 'live';
+  let open = null;            // { threadId } | { conversationId, title } | null: a new conversation
+  let draft = '';
   let sending = false;
   let linking = false;
-  let askError = '';
-  let fullTimer = null;
-  let liveTimer = null;
-  const historyCache = new Map();
+  let notice = '';
+  const choice = { model: '', mode: 'accept-edits', effort: '' };
+  const history = new Map();  // conversationId -> { loading, messages }
+  const deciding = new Set();
+  const press = AK.createPressGuard('.antigravity-widget-mount, .agy-overlay', () => renderNow());
+  const cards = window.AntigravityCards.createCards({ decide, deciding, repaint: () => renderNow() });
 
-  function setFace(next) {
-    face = FACES.includes(next) ? next : 'live';
-    try { localStorage.setItem(FACE_KEY, face); } catch { /* ignore */ }
-    renderAll();
-    if (face === 'chats' && !loading) load({ refresh: true });
+  function readFace() { try { return localStorage.getItem(FACE_KEY); } catch { return null; } }
+  function tiles() {
+    return Array.from(document.querySelectorAll('[data-dashboard-widget="antigravity"]')).filter((n) => n.closest('.pager-page, .layer-slot'));
+  }
+  function inView(tile) {
+    const page = tile.closest('.pager-page');
+    return !(page?.classList.contains('is-parked') && !document.body.classList.contains('layout-editing'));
+  }
+  const live = () => payload?.live || { sessions: [], approvals: [] };
+  const runs = () => (Array.isArray(payload?.runs) ? payload.runs : []);
+  const approvals = () => (Array.isArray(live().approvals) ? live().approvals : []);
+
+  async function post(path, body) {
+    try {
+      const r = await fetch(SERVER + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+      if (r.status === 403) return { ok: false, error: 'pc_only' };
+      return (await r.json().catch(() => null)) || { ok: false };
+    } catch { return { ok: false, error: 'offline' }; }
   }
 
-  function newSession() {
-    activeThreadId = NEW_THREAD;
-    targetConv = null;
+  async function load(fresh) {
+    if (loading) return;
+    loading = true;
+    renderNow();
+    try {
+      const r = await fetch(SERVER + '/api/antigravity' + (fresh ? '?refresh=1' : ''), { cache: 'no-store' });
+      if (r.ok) payload = await r.json();
+    } catch { /* keep what is on screen */ } finally { loading = false; renderNow(); }
+  }
+
+  async function decide(id, behavior) {
+    if (deciding.has(id)) return;
+    deciding.add(id);
+    renderNow();
+    const d = await post('/api/antigravity/decide', { id, behavior });
+    deciding.delete(id);
+    // agy stopped waiting (Ctrl-C, its own timeout) or another screen answered first.
+    if (!d.ok && window.XenonToast) window.XenonToast.show({ type: 'warn', title: t('codex_decide_late', 'That request is no longer waiting') });
+    if (payload?.live) payload.live.approvals = approvals().filter((a) => a.id !== id);
+    renderNow();
+  }
+
+  function thread() {
+    if (!open) return null;
+    return runs().find((r) => r.id === open.threadId || (open.conversationId && r.conversationId === open.conversationId)) || null;
+  }
+
+  async function send() {
+    const prompt = draft.trim();
+    if (!prompt || sending) return;
+    sending = true;
+    notice = '';
+    const th = thread();
+    const body = { prompt, threadId: th ? th.id : '', conversationId: th?.conversationId || open?.conversationId || '', ...choice };
+    draft = '';
+    renderNow();
+    const d = await post('/api/antigravity/ask', body);
+    sending = false;
+    if (d.ok) open = { threadId: d.threadId };
+    else { draft = prompt; notice = d.error === 'pc_only' ? t('agy_err_pc_only', 'This works only at the PC.') : errText(d.error); }
+    renderNow();
+  }
+
+  async function openConversation(c) {
+    open = { conversationId: c.id, title: c.title || '' };
     setFace('live');
-  }
-
-  function mounts() {
-    return Array.from(document.querySelectorAll('.antigravity-widget-mount'))
-      .filter((m) => document.contains(m) && !m.closest('[data-dashboard-hidden="true"]'));
+    if (thread() || history.has(c.id)) return;
+    history.set(c.id, { loading: true, messages: [] });
+    renderNow();
+    let d = null;
+    try { d = await (await fetch(SERVER + '/api/antigravity/history?id=' + encodeURIComponent(c.id), { cache: 'no-store' })).json(); } catch { /* shown as empty */ }
+    history.set(c.id, { loading: false, messages: d && Array.isArray(d.messages) ? d.messages : [] });
+    renderNow();
   }
 
   async function toggleLink() {
-    if (linking || !state) return;
+    if (linking || !payload) return;
     linking = true;
-    renderAll();
-    try {
-      const endpoint = state.linked ? '/api/antigravity/unlink' : '/api/antigravity/link';
-      const r = await fetch(endpoint, { method: 'POST' });
-      if (r.ok) { const d = await r.json(); state = { ...state, linked: !!d.linked }; }
-    } catch { /* ignore */ }
-    finally { linking = false; renderAll(); }
+    renderNow();
+    const d = await post(payload.link.linked ? '/api/antigravity/unlink' : '/api/antigravity/link');
+    linking = false;
+    if (d && typeof d.linked === 'boolean') payload.link = { linked: d.linked, current: !!d.current, unreadable: !!d.unreadable };
+    notice = d.error === 'pc_only' ? t('agy_err_pc_only', 'This works only at the PC.')
+      : d.error === 'unreadable' ? t('agy_link_unreadable', 'agy\'s hooks file could not be read, so Xenon left it as it is.') : '';
+    renderNow();
   }
 
-  function currentThread() {
-    if (activeThreadId === NEW_THREAD) return null;
-    const runs = (state && Array.isArray(state.runs)) ? state.runs : [];
-    if (activeThreadId) {
-      const hit = runs.find((r) => r.id === activeThreadId || r.conversationId === activeThreadId);
-      if (hit) return hit;
+  function setFace(next) {
+    face = FACES.includes(next) ? next : 'live';
+    try { localStorage.setItem(FACE_KEY, face); } catch { /* private mode */ }
+    renderNow();
+  }
+
+  function select(options, value, onChange, label) {
+    const s = el('select', 'agy-sel');
+    s.setAttribute('aria-label', label);
+    for (const [v, text] of options) {
+      const o = el('option', '', text);
+      o.value = v;
+      s.appendChild(o);
     }
-    return (!targetConv && runs.length) ? runs[0] : null;
+    s.value = value;
+    s.addEventListener('change', () => onChange(s.value));
+    if (typeof initCustomSelect === 'function') requestAnimationFrame(() => { if (s.isConnected) initCustomSelect(s); });
+    return s;
   }
 
-  async function sendPrompt() {
-    const prompt = draft.trim();
-    if (!prompt || sending) return;
-    sending = true; askError = '';
-    const prevDraft = draft; draft = '';
-    const sentThread = activeThreadId;
-    const sentConv = targetConv ? targetConv.id : '';
-    const sameTarget = () => activeThreadId === sentThread && (targetConv ? targetConv.id : '') === sentConv;
-    const thread = currentThread();
-    const body = { prompt, threadId: thread ? thread.id : '', conversationId: (thread && thread.conversationId) || sentConv, model: model === 'auto' ? '' : model, mode, effort };
-    renderAll();
-    try {
-      const r = await fetch('/api/antigravity/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const res = await r.json().catch(() => null);
-      if (!r.ok || (res && res.ok === false)) {
-        if (sameTarget()) {
-          draft = prevDraft;
-          const code = (res && res.error) || `HTTP ${r.status}`;
-          askError = code === 'link_required' ? tr('agy_link_required', 'Enable "Connect live" to approve commands, or use plan mode.') : String(code);
-        }
-      } else if (res && res.threadId && sameTarget()) activeThreadId = res.threadId;
-      await load({ live: true });
-    } catch (e) { if (sameTarget()) { draft = prevDraft; askError = String((e && e.message) || 'Network error'); } }
-    finally { sending = false; renderAll(); }
-  }
-
-  async function postLive(path, payload) {
-    try {
-      await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      await load({ live: true });
-    } catch { /* ignore */ }
-  }
-  const decideApproval = (id, allow) => postLive('/api/antigravity/decide', { id, allow });
-  const cancelRun = (threadId) => postLive('/api/antigravity/cancel', { threadId });
-
-  /** Switches to `Live` on a saved chat and fetches its `transcript.jsonl` history if not cached. */
-  async function openChat(conv, force = false) {
-    if (!conv || !conv.id) return;
-    targetConv = conv;
-    activeThreadId = conv.id;
-    setFace('live');
-    if (currentThread() || (!force && historyCache.has(conv.id))) return;
-    if (!force) { historyCache.set(conv.id, { loading: true, messages: [] }); renderAll(); }
-    try {
-      const r = await fetch('/api/antigravity/history?id=' + encodeURIComponent(conv.id));
-      const d = r.ok ? await r.json() : null;
-      historyCache.set(conv.id, { loading: false, messages: (d && Array.isArray(d.messages)) ? d.messages : [] });
-    } catch {
-      if (!force) historyCache.set(conv.id, { loading: false, messages: [] });
-    }
-    renderAll();
-  }
-
-  function renderLiveFace(body) {
-    const live = state.live || { sessions: [], approvals: [] };
-    const sessions = Array.isArray(live.sessions) ? live.sessions : [];
-    const approvals = Array.isArray(live.approvals) ? live.approvals : [];
-    const runs = Array.isArray(state.runs) ? state.runs : [];
-    const active = currentThread();
-
-    renderApprovals(body, approvals, decideApproval);
-    renderStrip(body, runs, sessions, active, targetConv, (id) => { activeThreadId = id; targetConv = null; renderAll(); }, openChat);
-
-    const consoleBox = el('div', 'agy-console');
-    const modelOpts = ['auto', ...((Array.isArray(state.models) ? state.models : []).filter((m) => m !== 'auto'))];
-    const pills = el('div', 'agy-pills');
-    pills.append(
-      renderSelect(modelOpts, modelOpts.includes(model) ? model : 'auto', (v) => { model = v; }),
-      renderSelect(['auto', 'accept-edits', 'plan'], mode, (v) => { mode = v; }),
-      renderSelect(['low', 'medium', 'high'], effort, (v) => { effort = v; }),
-      el('span', 'agy-spacer'),
+  function controls(th) {
+    const row = el('div', 'agy-pills');
+    const models = (Array.isArray(payload.models) ? payload.models : []).map((m) => [m.id, m.label || m.id]);
+    row.append(
+      select([['', t('agy_model_default', 'Default model')], ...models], choice.model, (v) => { choice.model = v; }, t('claude_models', 'Models')),
+      select([['accept-edits', t('agy_mode_edits', 'Ask before commands')], ['plan', t('agy_mode_plan', 'Plan only')]], choice.mode, (v) => { choice.mode = v; }, t('agy_mode', 'Mode')),
+      select([['', t('agy_effort_default', 'Usual effort')], ['low', t('agy_effort_low', 'Low effort')], ['medium', t('agy_effort_medium', 'Medium effort')], ['high', t('agy_effort_high', 'High effort')]], choice.effort, (v) => { choice.effort = v; }, t('claude_agent_effort', 'Effort')),
     );
-    if (active && active.status === 'running') {
-      const stop = el('button', 'agy-stop', tr('agy_stop', 'Stop'));
-      stop.type = 'button';
-      stop.addEventListener('click', () => cancelRun(active.id));
-      pills.appendChild(stop);
-    }
-    const liveBtn = el('button', state.linked ? 'agy-link-btn is-on' : 'agy-link-btn',
-      state.linked ? tr('agy_live_on', 'Live on') : tr('agy_connect_live', 'Connect live'));
-    liveBtn.type = 'button';
-    liveBtn.disabled = linking;
-    liveBtn.addEventListener('click', toggleLink);
-    pills.appendChild(liveBtn);
-    consoleBox.appendChild(pills);
-
-    const msgs = el('div', 'agy-msgs');
-    const hist = (!active && targetConv) ? historyCache.get(targetConv.id) : null;
-    if (active && Array.isArray(active.messages) && active.messages.length) renderMessages(msgs, active.messages, active.status === 'running', active.error);
-    else if (hist && hist.loading) msgs.appendChild(el('div', 'agy-state', tr('settings_cli_checking', 'Checking Antigravity…')));
-    else if (hist && hist.messages.length) renderMessages(msgs, hist.messages, false, '');
-    else msgs.appendChild(el('div', 'agy-state', tr('agy_no_live', 'No active Antigravity sessions right now.')));
-    if (askError) msgs.appendChild(el('div', 'agy-run-err', askError));
-    consoleBox.appendChild(msgs);
-    body.appendChild(consoleBox);
-
-    const comp = el('div', 'agy-composer');
-    const convLabel = targetConv ? (targetConv.title || targetConv.id.slice(0, 8)) : '';
-    if (convLabel) {
-      const chip = el('button', 'agy-target', convLabel);
-      chip.type = 'button'; chip.title = tr('agy_new_chat', 'New chat');
-      chip.addEventListener('click', newSession);
-      comp.appendChild(chip);
-    }
-    const input = el('input', 'agy-input');
-    input.type = 'text'; input.value = draft; input.placeholder = tr('agy_placeholder', 'Ask Antigravity…');
-    input.addEventListener('input', () => { draft = input.value; });
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPrompt(); } });
-    const send = el('button', 'agy-send', tr('agy_send', 'Send'));
-    send.type = 'button'; send.disabled = sending || (active && active.status === 'running');
-    send.addEventListener('click', sendPrompt);
-    comp.append(input, send);
-    body.appendChild(comp);
+    if (th?.status === 'running') row.appendChild(button('agy-stop', t('agy_stop', 'Stop'), () => post('/api/antigravity/cancel', { threadId: th.id })));
+    return row;
   }
 
-  /** Re-renders one visible tile while preserving input focus, caret, and scroll positions. */
-  function renderOne(mount) {
-    const activeInput = mount.querySelector('.agy-input');
-    const keepFocus = activeInput && document.activeElement === activeInput;
-    const selStart = keepFocus ? activeInput.selectionStart : null;
-    const oldMsgs = mount.querySelector('.agy-msgs');
-    const oldList = mount.querySelector('.agy-list');
-    const active = currentThread();
-    const nextKey = `${face}:${(active && active.id) || (targetConv && targetConv.id) || activeThreadId || ''}`;
-    const sameView = mount.dataset.agyKey === nextKey;
-    const msgAtBottom = !oldMsgs || !sameView || (oldMsgs.scrollHeight - oldMsgs.scrollTop - oldMsgs.clientHeight < 24);
-    const savedMsgTop = oldMsgs ? oldMsgs.scrollTop : 0;
-    const savedListTop = oldList ? oldList.scrollTop : 0;
-    mount.dataset.agyKey = nextKey;
+  function button(cls, label, onClick, keep) {
+    const b = el('button', cls, label);
+    b.type = 'button';
+    if (keep) b.dataset.keep = keep;
+    b.addEventListener('click', onClick);
+    return b;
+  }
 
-    const wrap = el('div', 'agy-wrap');
+  function sessionStrip(box) {
+    const mine = new Set(runs().map((r) => r.conversationId).filter(Boolean));
+    const others = (Array.isArray(live().sessions) ? live().sessions : []).filter((s) => !mine.has(s.id));
+    const all = runs().map((r) => ({ id: r.id, label: r.title, working: r.status === 'running', on: !!open && open.threadId === r.id, pick: () => { open = { threadId: r.id }; renderNow(); } }))
+      .concat(others.map((s) => ({ id: s.id, label: (s.tool ? toolLabel(s.tool) + ' · ' : '') + (s.project || s.id.slice(0, 8)), working: s.state === 'working', on: !!open && open.conversationId === s.id, pick: () => openConversation({ id: s.id, title: s.project }) })));
+    if (!all.length) return;
+    const strip = el('div', 'agy-strip');
+    for (const c of all) {
+      const chip = button('agy-chip' + (c.on ? ' is-on' : ''), '', c.pick);
+      chip.append(el('span', 'agy-chip-t', c.label), el('span', 'agy-chip-s' + (c.working ? ' is-working' : ''), c.working ? t('agy_working', 'Working') : t('agy_idle', 'Idle')));
+      strip.appendChild(chip);
+    }
+    box.appendChild(strip);
+  }
+
+  function liveFace(box) {
+    cards.inTile(box, approvals());
+    sessionStrip(box);
+    const th = thread();
+    box.appendChild(controls(th));
+    const msgs = el('div', 'agy-msgs');
+    const past = !th && open && open.conversationId ? history.get(open.conversationId) : null;
+    if (th) messages(msgs, th.messages || [], th.status === 'running');
+    else if (past?.loading) msgs.appendChild(el('div', 'agy-state', t('agy_loading', 'Reading the conversation…')));
+    else if (past) messages(msgs, past.messages, false);
+    else msgs.appendChild(el('div', 'agy-state', t('agy_empty', 'Ask Antigravity something, or open a conversation from Chats.')));
+    if (th?.status === 'error') msgs.appendChild(el('div', 'agy-run-err', errText(th.error)));
+    if (th?.status === 'error' && th.note) msgs.appendChild(el('div', 'agy-run-note', th.note));
+    box.appendChild(msgs);
+    box.appendChild(composer(th));
+  }
+
+  function composer(th) {
+    const row = el('div', 'agy-composer');
+    if (open) row.appendChild(button('agy-target', t('agy_new_chat', 'New chat'), () => { open = null; renderNow(); }));
+    const input = el('input', 'agy-input');
+    input.type = 'text';
+    input.value = draft;
+    input.dataset.keep = 'agy-input';
+    input.placeholder = t('agy_placeholder', 'Ask Antigravity…');
+    input.setAttribute('aria-label', input.placeholder);
+    input.addEventListener('input', () => { draft = input.value; });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
+    const go = button('agy-send', t('agy_send', 'Send'), send, 'agy-send');
+    go.disabled = sending || th?.status === 'running';
+    row.append(input, go);
+    return row;
+  }
+
+  function head() {
     const top = el('div', 'agy-top');
     top.appendChild(el('div', 'agy-title', 'Antigravity'));
-
-    if (state && state.installed && state.loggedIn) {
-      const qpill = renderQuotaPill(state, () => setFace('usage'));
-      if (qpill) top.appendChild(qpill);
+    if (payload?.installed && payload.loggedIn !== false) {
       const faces = el('div', 'agy-faces');
-      for (const [id, label] of [['live', tr('agy_live', 'Live')], ['usage', tr('agy_usage', 'Usage')], ['chats', tr('agy_chats', 'Chats')]]) {
-        const b = el('button', face === id ? 'agy-face is-on' : 'agy-face', label);
-        b.type = 'button';
-        b.addEventListener('click', () => setFace(id));
+      faces.setAttribute('role', 'tablist');
+      for (const [id, key, fb] of [['live', 'agy_live', 'Live'], ['usage', 'agy_usage', 'Usage'], ['chats', 'agy_chats', 'Chats']]) {
+        const b = button('agy-face' + (face === id ? ' is-on' : ''), t(key, fb), () => setFace(id));
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', String(face === id));
         faces.appendChild(b);
       }
       top.appendChild(faces);
+      const l = payload.link || {};
+      const linkBtn = button('agy-link-btn' + (l.linked ? ' is-on' : ''), l.linked ? t('agy_live_on', 'Live on') : t('agy_connect_live', 'Connect live'), toggleLink);
+      linkBtn.title = t('agy_link_hint', 'Shows agy\'s sessions here and asks you before a tool runs');
+      linkBtn.disabled = linking;
+      top.appendChild(linkBtn);
     }
+    const r = button('agy-refresh', '', () => load(true));
+    r.title = t('apps_refresh', 'Refresh');
+    r.setAttribute('aria-label', r.title);
+    r.disabled = loading;
+    top.appendChild(r);
+    return top;
+  }
 
-    top.appendChild(el('span', 'agy-spacer'));
+  function stateLine() {
+    if (!payload) return t('agy_checking', 'Checking Antigravity…');
+    if (!payload.installed) return t('agy_not_installed', 'Antigravity (agy) is not installed on this computer.');
+    if (payload.loggedIn === false) return t('agy_not_logged_in', 'Run agy in a terminal once to sign in.');
+    return '';
+  }
 
-    if (state && state.installed && state.loggedIn) {
-      const newBtn = el('button', 'agy-new-btn', tr('agy_new_session', '+ New session'));
-      newBtn.type = 'button';
-      newBtn.addEventListener('click', newSession);
-      top.appendChild(newBtn);
-    }
-
-    const btn = el('button', 'agy-refresh', '↻');
-    btn.type = 'button'; btn.title = tr('refresh', 'Refresh'); btn.disabled = loading;
-    btn.addEventListener('click', () => load({ refresh: true }));
-    top.appendChild(btn);
-    wrap.appendChild(top);
-
-    if (!state) {
-      wrap.appendChild(el('div', 'agy-state', tr('settings_cli_checking', 'Checking Antigravity…')));
-    } else if (!state.installed) {
-      wrap.appendChild(el('div', 'agy-state', tr('agy_not_installed', 'Antigravity CLI (agy) is not installed on this PC.')));
-    } else if (!state.loggedIn) {
-      wrap.appendChild(el('div', 'agy-state', tr('agy_not_logged_in', 'Run agy in a terminal to sign in.')));
-    } else {
+  function paintOne(mount) {
+    const focus = AK.keepFocus(mount);
+    const kept = AK.keepScroll(mount, SCROLLERS);
+    const msgs = mount.querySelector('.agy-msgs');
+    const atBottom = !msgs || msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 24;
+    const wrap = el('div', 'agy-wrap');
+    wrap.appendChild(head());
+    const line = stateLine();
+    if (line) wrap.appendChild(el('div', 'agy-state', line));
+    else {
       const body = el('div', 'agy-body');
-      if (face === 'usage') renderUsageFace(body, state);
-      else if (face === 'chats') renderChatsFace(body, state, openChat);
-      else renderLiveFace(body);
+      if (face === 'usage') usageFace(body, payload.usage);
+      else if (face === 'chats') chatsFace(body, payload.conversations, openConversation);
+      else liveFace(body);
+      if (notice) body.appendChild(el('div', 'agy-run-err', notice));
       wrap.appendChild(body);
     }
-
     mount.replaceChildren(wrap);
-    const nextMsgs = mount.querySelector('.agy-msgs');
-    if (nextMsgs) nextMsgs.scrollTop = msgAtBottom ? nextMsgs.scrollHeight : savedMsgTop;
-    const nextList = mount.querySelector('.agy-list');
-    if (nextList && sameView) nextList.scrollTop = savedListTop;
-    if (keepFocus) {
-      const nextInput = mount.querySelector('.agy-input');
-      if (nextInput) { nextInput.focus(); if (selStart != null) nextInput.setSelectionRange(selStart, selStart); }
-    }
+    AK.restoreScroll(mount, SCROLLERS, kept);
+    const next = mount.querySelector('.agy-msgs');
+    if (next && atBottom) next.scrollTop = next.scrollHeight;
+    focus();
   }
 
-  function renderAll() { mounts().forEach((m) => { if (!m.querySelector('.cs-wrap.cs-open')) renderOne(m); }); }
-  function hasRunning() { return !!(state && Array.isArray(state.runs) && state.runs.some((r) => r.status === 'running')); }
-
-  async function load({ refresh = false, live = false } = {}) {
-    if (loading && !live) return;
-    const prevRunning = hasRunning();
-    if (!live) { loading = true; renderAll(); }
-    try {
-      const q = refresh ? '?refresh=1' : (live ? '?live=1' : '');
-      const r = await fetch('/api/antigravity' + q);
-      if (r.ok) state = await r.json();
-    } catch { /* keep last snapshot */ }
-    finally {
-      if (!live) loading = false;
-      renderAll();
-      if (live && prevRunning && !hasRunning()) load({ refresh: true });
-      if (live && face === 'live' && targetConv && !currentThread()) {
-        const s = state && state.live && Array.isArray(state.live.sessions) && state.live.sessions.find((x) => x.id === targetConv.id);
-        if (s && s.state === 'working') openChat(targetConv, true);
-      }
-    }
+  function renderNow() {
+    if (press.pressing) { press.defer(); return; }
+    const shown = tiles();
+    shown.forEach((tile) => {
+      const mount = tile.querySelector('.antigravity-widget-mount');
+      if (mount && !mount.querySelector('.cs-wrap.cs-open')) paintOne(mount);
+    });
+    cards.syncSheet(approvals(), shown.some(inView));
   }
 
-  function ensurePoll() {
-    if (!fullTimer) fullTimer = setInterval(() => { if (!document.hidden && mounts().length) load({ refresh: false }); }, FULL_POLL_MS);
-    if (!liveTimer) {
-      let tick = 0;
-      liveTimer = setInterval(() => {
-        if (document.hidden || !mounts().length) return;
-        tick++;
-        if (hasRunning() || (state && state.linked && tick % 2 === 0)) load({ live: true });
-      }, RUN_POLL_MS);
-    }
+  // ── public ──
+  function renderWidgets() {
+    if (!tiles().length) { seeded = false; if (!approvals().length) cards.close(); return; }
+    renderNow();
+    if (!seeded) { seeded = true; load(false); }
   }
+  function onSSE(d) {
+    if (d?.part !== 'live') return;
+    const wasRunning = runs().some((r) => r.status === 'running');
+    payload = payload ? { ...payload, live: d.live, runs: d.runs } : null;
+    if (!payload) { if (d.live?.approvals?.length) load(false); return; }
+    renderNow();
+    // A turn that just ended changed agy's own list and usage.
+    if (wasRunning && !runs().some((r) => r.status === 'running')) load(false);
+  }
+  window.addEventListener('xenon:page-change', () => renderNow());
 
-  function renderWidgets() { ensurePoll(); renderAll(); if (!state && !loading) load({ refresh: false }); }
-  function init() { ensurePoll(); if (mounts().length) load({ refresh: false }); }
-  window.AntigravityWidget = { init, renderWidgets, refresh: () => load({ refresh: true }) };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  window.AntigravityWidget = { renderWidgets, onSSE };
 })();

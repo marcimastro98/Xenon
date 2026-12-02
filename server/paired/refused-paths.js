@@ -42,6 +42,13 @@ const REMOTE_DENY = new Set([
   // a token minted on the PC. Same reason as Claude's.
   '/api/codex/event',
   '/api/codex/permission',
+  // Antigravity's ingest, the same (antigravity/hook.js). A turn of its tile starts agy on the PC,
+  // and the link writes agy's hooks.json: both need the person at the PC, as a Claude run does.
+  '/api/antigravity/event',
+  '/api/antigravity/permission',
+  '/api/antigravity/ask',
+  '/api/antigravity/link',
+  '/api/antigravity/unlink',
   // The channel's RTMP stream key. Whoever holds it can broadcast to the user's
   // channel, and it is the one credential the dashboard is asked to show on
   // screen. It stays on the PC the user is standing at.

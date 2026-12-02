@@ -71,6 +71,7 @@
     "wg.w.lighting": "<strong>Éclairage.</strong> Couleur, effets et mode par appareil pour les périphériques iCUE et les lumières réseau telles que WLED, Hue et Nanoleaf. Périphériques iCUE uniquement sur Windows.",
     "wg.w.claude": "<strong>Claude Code.</strong> Une fois que vous avez connecté Claude Code depuis la tuile : ses limites de 5 heures et hebdomadaires, chaque session en cours d'exécution et ce qu'elle fait, ainsi que les demandes d'autorisation auxquelles vous pouvez répondre depuis la tuile.",
     "wg.w.codex": "<strong>Codex.</strong> Pour OpenAI Codex dans l'application ChatGPT, votre éditeur ou le terminal : les fenêtres d'utilisation de votre plan et vos jetons par jour, et une fois que vous avez connecté Codex depuis la tuile, chaque session en cours et les requêtes auxquelles vous pouvez répondre depuis la tuile.",
+    "wg.w.antigravity": "<strong>Antigravity.</strong> Pour la CLI Antigravity de Google, agy : posez-lui une question ou reprenez une de ses conversations, toujours dans son bac à sable, et voyez les jetons utilisés chaque jour. Une fois agy connecté depuis la tuile, elle montre aussi chaque session en cours et les requêtes auxquelles vous pouvez répondre depuis la tuile.",
     "wg.shot.sys": "La tuile Système : graphiques pour CPU, GPU, RAM et le disque C, puis ping, latence et vitesse du réseau, avec les onglets Volume et Microphone en haut",
     "wg.cap.sys": "La tuile Système, avec les onglets Volume et Microphone.",
     "wg.h.stream": "Streaming",
