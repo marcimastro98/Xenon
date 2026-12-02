@@ -62,6 +62,10 @@ function buildPingBody({ state, version, os, day, lang }) {
   // Only an OBSERVED birth produces a cohort. See note 2 in the header.
   if (st.born === 'known' && DAY_RE.test(st.first || '')) {
     body.cohort = st.first.slice(0, 7);
+    // The birth week too, so the hub can count how many of a week's new installs come back the
+    // week after (the month alone mixes four weeks). Same provenance rule as the month.
+    const bornWeek = isoWeek(st.first);
+    if (bornWeek) body.cohortWeek = bornWeek;
     body.age = ageBucket(st.first, day) || 'unknown';
   }
 

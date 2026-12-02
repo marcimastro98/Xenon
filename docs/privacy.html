@@ -156,7 +156,7 @@
         The Xenon app runs on your own PC and stores its data there. This website is a separate
         thing with separate rules. This page keeps the two apart and says what each one sends and stores.
         </p>
-        <p class="updated" data-i18n="pv.updated">Last updated: 30 November 2026</p>
+        <p class="updated" data-i18n="pv.updated">Last updated: 2 December 2026</p>
       </div>
       <svg class="pg-bit" viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/><path class="bf" d="M2 4h1v2H2zM5 4h1v2H5zM2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/></svg>
     </div>
@@ -232,7 +232,10 @@
       server (the same supporter hub the app talks to) saying that a download button was pressed, and
       which one (<code>hero</code>, <code>footer</code> and so on). That is the whole message: no
       cookie, no identifier, no IP kept, and nothing that could be joined to anything else. It adds 1 to
-      a counter for <em>(day, button)</em> and the request is discarded.
+      a counter for <em>(day, button)</em> and the request is discarded. When the link that brought you
+      here carried a campaign name (<code>utm_campaign</code>, for example from one of my posts), that name
+      goes along too and adds 1 to <em>(day, campaign)</em>. It is read from the page's address and never
+      stored in your browser.
     </p>
     <p data-i18n="pv.dl.p2">
       It exists because that single step was invisible to me. Cloudflare knows the page was viewed and
@@ -423,7 +426,7 @@
       <li data-i18n-html="pv.ping.l1">the version you are running (e.g. <code>4.11.0</code>);</li>
       <li data-i18n-html="pv.ping.l2">your operating system family (e.g. <code>win32</code>), not your machine, its name or its specifications;</li>
       <li data-i18n="pv.ping.l3">how old this install is, as one of five ranges: same day, 1–7 days, 8–30, 31–90, over 90;</li>
-      <li data-i18n-html="pv.ping.l4">the month this install first ran (e.g. <code>2026-07</code>), or <code>unknown</code>;</li>
+      <li data-i18n-html="pv.ping.l4">the month and the week this install first ran (e.g. <code>2026-07</code> and <code>2026-W28</code>; the week from Xenon 5.3.2), or <code>unknown</code>; with the week, the hub counts how many installs of each week are seen again the week after;</li>
       <li data-i18n-html="pv.ping.l5">the version you were on before, sent <em>only</em> on the first ping after it changed;</li>
       <li data-i18n="pv.ping.l6">two yes/no flags: whether this is the first ping of the week, and of the month;</li>
       <li data-i18n="pv.ping.l7">your interface language, as one of the eleven the app ships.</li>

@@ -38,6 +38,7 @@ test('a fresh install reports its cohort; a late opt-in reports unknown', async 
   await send(born, '2026-08-03', { fresh: true });
   assert.equal(calls[0].body.cohort, '2026-08');
   assert.equal(calls[0].body.age, 'd0');
+  assert.equal(calls[0].body.cohortWeek, '2026-W32', 'and its birth week');
 
   // Same missing state file, but the process found a settings.json: this install
   // has existed for who knows how long. Calling it born today is the one error
@@ -47,6 +48,7 @@ test('a fresh install reports its cohort; a late opt-in reports unknown', async 
   await send(old, '2026-08-03', { fresh: false });
   assert.equal(calls[0].body.cohort, 'unknown');
   assert.equal(calls[0].body.age, 'unknown');
+  assert.equal('cohortWeek' in calls[0].body, false, 'no birth week without a seen birth');
 });
 
 test('a v1 state file never becomes a birth', async () => {
@@ -288,7 +290,7 @@ test('buildPingBody is pure: same input, same output, no disk', () => {
   const args = { state, version: '4.12.0', os: 'linux', day: '2026-08-03', lang: 'it' };
   assert.deepEqual(versionPing.buildPingBody(args), versionPing.buildPingBody(args));
   assert.deepEqual(versionPing.buildPingBody(args), {
-    pv: 2, version: '4.12.0', os: 'linux', cohort: '2026-07', age: 'd31_90',
+    pv: 2, version: '4.12.0', os: 'linux', cohort: '2026-07', cohortWeek: '2026-W27', age: 'd31_90',
     newWeek: true, newMonth: true, from: '4.11.0', lang: 'it',
   });
 });

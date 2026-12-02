@@ -37,12 +37,23 @@
   // pointing straight at GitHub, so a Worker outage costs a statistic and never
   // the download itself. It is fire-and-forget in every sense — no response is
   // read, nothing is awaited, and a failure is invisible to the page. The hub
-  // stores one counter per (day, source); there is no identifier in it.
+  // stores one counter per (day, source) and one per (day, campaign); there is
+  // no identifier in it.
   const HUB = 'https://xenon-supporter-hub.xenonedge.workers.dev/go/download';
+  // The campaign of the link that brought the visitor here (?utm_campaign=), read
+  // from this page's address at the press and never stored, so a post can be
+  // judged by the downloads it brought. Only a short plain name goes out.
+  function linkCampaign() {
+    try {
+      const c = (new URLSearchParams(window.location.search).get('utm_campaign') || '').trim().toLowerCase();
+      return /^[a-z0-9][a-z0-9_-]{0,39}$/.test(c) ? c : '';
+    } catch (_) { return ''; }
+  }
   function countDownload(location) {
     countUse('download.click');
     try {
-      const url = HUB + '?b=1&s=' + encodeURIComponent(String(location || 'site').slice(0, 24));
+      const c = linkCampaign();
+      const url = HUB + '?b=1&s=' + encodeURIComponent(String(location || 'site').slice(0, 24)) + (c ? '&c=' + c : '');
       // sendBeacon survives the navigation a download click starts, which a
       // plain fetch does not reliably do.
       if (navigator.sendBeacon && navigator.sendBeacon(url)) return;

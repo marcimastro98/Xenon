@@ -136,7 +136,7 @@
         <!-- xenon:crumbs --><nav class="xc" aria-label="面包屑导航"><ol><li><a href="/zh/" data-xl="home">首页</a></li><li><a href="/zh/privacy.html" aria-current="page" data-xl="f.privacy">隐私</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/zh/"},{"@type":"ListItem","position":2,"name":"隐私","item":"https://xenon-app.com/zh/privacy.html"}]}</script><!-- /xenon:crumbs -->
         <h1 id="pg-h" data-i18n="pv.h1">隐私政策</h1>
         <p class="lede" data-i18n="pv.lede">Xenon 应用运行在你自己的电脑上，数据也保存在那里。本网站是另一回事，规则也不一样。本页把两者分开来讲，分别说明各自会发送和保存什么。</p>
-        <p class="updated" data-i18n="pv.updated">最后更新：2026年11月30日</p>
+        <p class="updated" data-i18n="pv.updated">最后更新：2026年12月2日</p>
       </div>
       <svg class="pg-bit" viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/><path class="bf" d="M2 4h1v2H2zM5 4h1v2H5zM2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/></svg>
     </div>
@@ -190,7 +190,7 @@
     <p data-i18n-html="pv.cf.p">除了 Analytics，本网站还会加载 <strong>Cloudflare Web Analytics</strong>，这是一个不使用 Cookie 的页面浏览计数器。它不设置 Cookie，不存储标识符，也无法在不同网站之间或不同访问之间跟踪你；它以汇总形式报告页面网址、来源页面、国家、设备类型和页面加载时间。因为它不识别任何人，所以不经过同意横幅就会运行，列在这里是为了让你知道它的存在。为什么两个都用：Analytics 只统计接受了横幅的访客，而这里给出的是完整的总数，那些数字要对照它来看。</p>
 
     <h3 data-i18n="pv.dl.h">下载计数器</h3>
-    <p data-i18n-html="pv.dl.p1">当你在本网站按下下载按钮时，页面还会向我自己的服务器（也就是应用所连接的那个支持者中心）发送一条只有一行的消息，说明有一个下载按钮被按下了，以及是哪一个（<code>hero</code>、<code>footer</code> 等等）。消息的全部内容就是这些：没有 Cookie，没有标识符，不保留 IP，也没有任何能和其他数据关联起来的东西。它给 <em>（日期，按钮）</em> 对应的计数器加 1，然后这个请求就被丢弃。</p>
+    <p data-i18n-html="pv.dl.p1">当你在本网站按下下载按钮时，页面还会向我自己的服务器（也就是应用所连接的那个支持者中心）发送一条只有一行的消息，说明有一个下载按钮被按下了，以及是哪一个（<code>hero</code>、<code>footer</code> 等等）。消息的全部内容就是这些：没有 Cookie，没有标识符，不保留 IP，也没有任何能和其他数据关联起来的东西。它给 <em>（日期，按钮）</em> 对应的计数器加 1，然后这个请求就被丢弃。如果把你带到这里的链接带有活动名称（<code>utm_campaign</code>，比如来自我发的帖子），这个名称也会随消息一起发送，并给 <em>（日期，活动）</em> 对应的计数器加 1。它只从页面地址中读取，从不保存在你的浏览器里。</p>
     <p data-i18n="pv.dl.p2">之所以有它，是因为这一步我原本完全看不到。Cloudflare 知道页面被浏览了，GitHub 知道下载完成了，但两者都看不到中间按下按钮的那一下，而正是这一下能说明下载页面到底管不管用。Google Analytics 本来可以报告它，但它只统计接受了横幅的人，而这个网站的访客里有相当一部分会把它完全屏蔽，所以这个数字会出现偏差，偏差的方向我也无法测量。</p>
     <p data-i18n-html="pv.dl.p3"><strong>下载链接本身不经过我的服务器。</strong>它和以前完全一样，直接指向 GitHub；计数器是另外单独发出的一条消息，发出后就不再理会，页面也不会等它。如果我的服务器宕机了，或者你屏蔽了它，下载照常进行，只是这次按下不会被计入。</p>
 
@@ -324,7 +324,7 @@
       <li data-i18n-html="pv.ping.l1">你正在运行的版本（例如 <code>4.11.0</code>）；</li>
       <li data-i18n-html="pv.ping.l2">你的操作系统类别（例如 <code>win32</code>），而不是你的电脑本身、它的名称或配置；</li>
       <li data-i18n="pv.ping.l3">这次安装有多久了，归入五档之一：当天、1 到 7 天、8 到 30 天、31 到 90 天、超过 90 天；</li>
-      <li data-i18n-html="pv.ping.l4">这次安装首次运行的月份（例如 <code>2026-07</code>），或者 <code>unknown</code>；</li>
+      <li data-i18n-html="pv.ping.l4">这次安装首次运行的月份和周（例如 <code>2026-07</code> 和 <code>2026-W28</code>；周从 Xenon 5.3.2 起），或者 <code>unknown</code>；有了周，中心就能统计每周的新安装中有多少在下一周再次出现；</li>
       <li data-i18n-html="pv.ping.l5">你之前使用的版本，<em>仅</em>在版本变更后的第一次上报中发送；</li>
       <li data-i18n="pv.ping.l6">两个是/否标记：这是否是本周的第一次上报，以及是否是本月的第一次上报；</li>
       <li data-i18n="pv.ping.l7">你的界面语言，是应用自带的十一种语言之一。</li>
