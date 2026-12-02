@@ -5,11 +5,12 @@
 const { queryIndex } = require('./linux-index-query.js');
 const { overviewFrom, browseFrom } = require('./linux-index-overview.js');
 
-function makeQuestions({ maxEntries, ixState, walkWhenDue, available }) {
+function makeQuestions({ maxEntries, ixState, walkWhenDue, available, asked }) {
   async function query(q) {
     if (!available()) return null;
     ixState.notBefore = 0;   // someone is asking: nothing left to wait for
     if (ixState.startTimer) walkWhenDue();
+    asked();
     try {
       return { ...queryIndex(ixState.entries, q || {}), building: ixState.building };
     } catch { return null; }
@@ -41,6 +42,7 @@ function makeQuestions({ maxEntries, ixState, walkWhenDue, available }) {
   // diskspace.js falls back exactly as it does for an absent helper.
   async function overview(root, opts) {
     if (!available() || !ixState.ready) return null;
+    asked();
     try { return { ...overviewFrom(ixState.entries, String(root || ''), opts || {}, ixState.aggs), capped: ixState.capped, building: ixState.building, version: ixState.version }; } catch { return null; }
   }
   async function sizes(root) {
@@ -63,6 +65,7 @@ function makeQuestions({ maxEntries, ixState, walkWhenDue, available }) {
   // different from top(): the caller wants that folder's own contents.
   async function list(dir, max) {
     if (!available() || !ixState.ready) return null;
+    asked();
     const d = String(dir || '').replace(/\/+$/, '') || '/';
     const out = [];
     for (const e of ixState.entries) {
@@ -76,6 +79,7 @@ function makeQuestions({ maxEntries, ixState, walkWhenDue, available }) {
   }
   async function browse(dir, opts) {
     if (!available() || !ixState.ready) return null;
+    asked();
     try { return { ...browseFrom(ixState.entries, String(dir || ''), opts || {}, ixState.aggs), version: ixState.version, building: ixState.building }; } catch { return null; }
   }
 

@@ -82,6 +82,8 @@ function createLinuxIndex(o = {}) {
     startTimer: null,
     held: false,
     waitingWalks: [],   // walks standing still until the game ends
+    askedSinceWalk: false, // a search or the disk map used the index since the last walk began
+    stale: false,       // a rewalk came due while nobody used the index: the next use starts it
   };
   ixState.notBefore = Date.now() + (o.startDelayMs || 0);   // see living-index.js
 
@@ -94,6 +96,8 @@ function createLinuxIndex(o = {}) {
   async function rebuild() {
     const token = ++ixState.scanToken;
     ixState.scanning = true;
+    ixState.askedSinceWalk = false;
+    ixState.stale = false;
     ixState.building = true;
     ixState.capped = false;
     ixState.stats_ = { files: 0, dirs: 0, bytes: 0 };
@@ -154,6 +158,10 @@ function createLinuxIndex(o = {}) {
       // Skipping the tick is right rather than queueing one: the walk in flight
       // is already producing exactly the fresh index this tick wanted.
       if (ixState.scanning || ixState.held) return;
+      // Nobody searched or opened the disk map since the last walk: walking up
+      // to 300k entries again is I/O no one reads. The next use starts it
+      // instead (asked()), and is answered from the index there is meanwhile.
+      if (!ixState.askedSinceWalk) { ixState.stale = true; return; }
       rebuild().catch(() => {});
     }, rescanMs);
     if (ixState.rescanTimer.unref) ixState.rescanTimer.unref();
@@ -191,9 +199,17 @@ function createLinuxIndex(o = {}) {
 
   function available() { return ixState.roots.length > 0; }
 
+  // A search or a disk-map read: the index is in use, so the next due rewalk runs,
+  // and one that came due while it was not runs now.
+  function asked() {
+    ixState.askedSinceWalk = true;
+    if (!ixState.stale || ixState.scanning || ixState.held || ixState.stopped) return;
+    rebuild().catch(() => {});
+  }
+
   const {
     query, stats, overview, sizes, dirs, top, dupes, list, browse,
-  } = makeQuestions({ maxEntries, ixState, walkWhenDue, available });
+  } = makeQuestions({ maxEntries, ixState, walkWhenDue, available, asked });
 
 
   function stop() {
