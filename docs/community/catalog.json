@@ -1234,9 +1234,15 @@
       "authorSupporter": true,
       "supportersOnly": true,
       "locked": true,
+      "contents": {
+        "theme": 1,
+        "widgets": 1,
+        "scenes": 1
+      },
       "featured": "on",
       "description": "An impasto night sky in the spirit of Van Gogh. The stars and swirls really move, the widget paints CPU, GPU and temperature as brushstrokes, and the Ambient scene shows only the time, the weather and what is playing.",
       "category": "style",
+      "topic": "pc",
       "tags": [
         "vangogh",
         "painterly",
@@ -1256,9 +1262,8 @@
       "active": false,
       "activeUntil": "2026-08-24T23:59:59+02:00",
       "addedAt": "2026-07-23",
-      "updatedAt": "2026-09-26",
-      "codeFile": true,
-      "topic": "pc"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "kintsugi",
