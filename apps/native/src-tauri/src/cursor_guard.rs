@@ -27,7 +27,8 @@ use crate::prefs;
 /// 250 ms keeps the thread wakeup rate low for battery/idle-power on weak PCs;
 /// the restore point being up to a tick stale is imperceptible.
 const POLL_INTERVAL: Duration = Duration::from_millis(250);
-/// Idle cadence when cursor_guard is disabled or the kiosk is hidden.
+/// Idle cadence while the guard is off or the kiosk is hidden (tray "Hide"):
+/// nothing can be touched, so the watcher naps instead of sampling.
 const HIDDEN_INTERVAL: Duration = Duration::from_millis(1000);
 
 /// Master switch, mirrored from `DisplayPrefs::cursor_guard` (tray toggle).
@@ -54,10 +55,6 @@ struct Rect {
     right: i32,
     bottom: i32,
 }
-
-/// Idle cadence while the kiosk is hidden (tray "Hide"): nothing can be touched,
-/// so the watcher just naps instead of sampling.
-const HIDDEN_INTERVAL: Duration = Duration::from_millis(1000);
 
 #[link(name = "user32")]
 extern "system" {
