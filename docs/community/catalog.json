@@ -913,8 +913,15 @@
       "authorSupporter": true,
       "supportersOnly": true,
       "locked": true,
+      "contents": {
+        "theme": 1,
+        "widgets": 4,
+        "scenes": 1,
+        "decks": 1
+      },
       "description": "A racing cluster drawn the way a current one is: black faces, fine graduations, one bright pointer, no chrome. CPU on a 100-line comb, GPU on a 48-segment bar, RAM on a half-circle capacity gauge, each naming what it measures and keeping a tell-tale on the last minute peak. Behind them, a circuit.",
       "category": "style",
+      "topic": "pc",
       "tags": [
         "racing",
         "cockpit",
@@ -933,7 +940,7 @@
       "shots": 4,
       "addedAt": "2026-08-25",
       "codeFile": true,
-      "topic": "pc"
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "atelier-78",
