@@ -585,17 +585,15 @@ function Get-VolatileRootReason([string]$Path) {
   return $null
 }
 
-# Copies the tree to %LOCALAPPDATA%\Programs\Xenon and re-runs the installer
-# from there, then exits with the child's code. Never returns on success.
-function Invoke-RelocateFromVolatileRoot([string]$Reason) {
-  $dest = Join-Path $env:LOCALAPPDATA 'Programs\Xenon'
-
-  Write-Host ''
-  Write-Host "  Xenon is being installed from a temporary location - it is $Reason." -ForegroundColor Yellow
-  Write-Host '  Installing from there works today and breaks in a few weeks, when' -ForegroundColor Yellow
-  Write-Host '  Windows deletes that folder along with your Xenon settings.' -ForegroundColor Yellow
-  Write-Host ''
-  Write-Step "Moving Xenon to a permanent folder: $dest"
+# Copies the tree to $Dest (another Xenon already there: server/install/other-install.ps1)
+# and re-runs the installer from there, then exits with the child's code. Never returns on success.
+function Invoke-RelocateFromVolatileRoot([string]$Reason, [string]$Dest = (Join-Path $env:LOCALAPPDATA 'Programs\Xenon')) {
+  if ($Reason) {
+    Write-Host "`n  Xenon is being installed from a temporary location - it is $Reason." -ForegroundColor Yellow
+    Write-Host '  Installing from there works today and breaks in a few weeks, when' -ForegroundColor Yellow
+    Write-Host "  Windows deletes that folder along with your Xenon settings.`n" -ForegroundColor Yellow
+  }
+  Write-Step "Copying Xenon to: $dest"
 
   try {
     New-Item -ItemType Directory -Path $dest -Force | Out-Null
@@ -608,7 +606,7 @@ function Invoke-RelocateFromVolatileRoot([string]$Reason) {
     $copied = $false
     if (Test-Path $robocopy) {
       $roboArgs = @($root, $dest, '/E', '/NFL', '/NDL', '/NJH', '/NJS', '/NP', '/R:1', '/W:1',
-                    '/XD', (Join-Path $root 'node_modules'))
+                    '/XD', (Join-Path $root 'node_modules'), (Join-Path $root '.git'))
       if (Test-Path (Join-Path $dest 'server\data')) {
         $roboArgs += @('/XD', (Join-Path $root 'server\data'))
       }
@@ -617,11 +615,7 @@ function Invoke-RelocateFromVolatileRoot([string]$Reason) {
       $copied = ($LASTEXITCODE -lt 8)
       $global:LASTEXITCODE = 0
     }
-    if (-not $copied) {
-      Get-ChildItem -Path $root -Force | Where-Object { $_.Name -ne 'node_modules' } | ForEach-Object {
-        Copy-Item -Path $_.FullName -Destination $dest -Recurse -Force -ErrorAction Stop
-      }
-    }
+    if (-not $copied) { Copy-XenonTree -From $root -To $dest }
   } catch {
     Write-Host ''
     Write-Host "  Xenon could not copy itself to $dest ($($_.Exception.Message))." -ForegroundColor Red
@@ -1892,8 +1886,10 @@ Start-InstallLog
 
 # Before ANY component is installed or any task is registered: refuse to make a
 # temporary folder the permanent home of the backend (never returns if it fires).
+. (Join-Path $PSScriptRoot 'install\other-install.ps1')
 $volatileReason = Get-VolatileRootReason $root
 if ($volatileReason) { Invoke-RelocateFromVolatileRoot $volatileReason }
+Invoke-OtherInstallCheck
 
 $installMode = Read-InstallMode
 $installerElevated = Test-IsElevated

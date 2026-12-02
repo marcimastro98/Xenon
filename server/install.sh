@@ -99,6 +99,8 @@ ${XDG_RUNTIME_DIR%/}"
   return 1
 }
 
+# shellcheck source=install/other-install.sh
+. "$SERVER_DIR/install/other-install.sh"
 VOLATILE_REASON="$(volatile_root_reason "$ROOT_DIR")"
 if [ -n "$VOLATILE_REASON" ]; then
   if [ "$XENON_OS" = 'macos' ]; then
@@ -110,26 +112,12 @@ if [ -n "$VOLATILE_REASON" ]; then
   warn 'Installing from there works today and breaks later, when the system'
   warn 'deletes that folder along with your Xenon settings.'
   step "Moving Xenon to a permanent folder: $PERM_ROOT"
-  mkdir -p "$PERM_ROOT" || fail "Could not create $PERM_ROOT. Unpack the Xenon archive into a folder of your own and run install.sh from there."
-  # node_modules is rebuilt at the destination below. server/data is only
-  # excluded when the destination already has one: a temp install that has been
-  # running keeps its settings, a real install never has its own overwritten.
-  RSYNC_EXCLUDES="--exclude=node_modules/"
-  [ -d "$PERM_ROOT/server/data" ] && RSYNC_EXCLUDES="$RSYNC_EXCLUDES --exclude=server/data/"
-  if command -v rsync >/dev/null 2>&1; then
-    # shellcheck disable=SC2086
-    rsync -a $RSYNC_EXCLUDES "$ROOT_DIR"/ "$PERM_ROOT"/ \
-      || fail "Copying Xenon into $PERM_ROOT failed. Unpack the archive into a folder of your own and run install.sh from there."
-  else
-    cp -R "$ROOT_DIR"/. "$PERM_ROOT"/ \
-      || fail "Copying Xenon into $PERM_ROOT failed. Unpack the archive into a folder of your own and run install.sh from there."
-  fi
-  [ -f "$PERM_ROOT/server/install.sh" ] || fail "The copy to $PERM_ROOT is incomplete. Unpack the archive into a folder of your own and run install.sh from there."
-  step 'Continuing the installation from the permanent folder…'
-  # No "$@": install.sh takes no arguments, and bash 3.2 (macOS /bin/bash)
-  # errors on "$@" under `set -u` when there are none.
-  exec bash "$PERM_ROOT/server/install.sh"
+  # A temp install that has been running keeps its settings; a real install at
+  # the destination never has its own overwritten (copy_xenon_tree).
+  continue_install_in "$PERM_ROOT"
 fi
+# A Xenon already in use in another folder: update that one, or start fresh here.
+check_other_install
 
 # ── 1) Node.js ───────────────────────────────────────────────────────────────
 # Homebrew is not on the PATH of a non-login shell (and never is under the macOS
