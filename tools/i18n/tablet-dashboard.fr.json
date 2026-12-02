@@ -25,7 +25,7 @@
     "tab.limits.p2": "Une dernière remarque : l’installateur Windows est signé, Windows affiche donc un éditeur vérifié. SmartScreen peut encore afficher un avertissement pendant un certain temps, car Microsoft accorde la réputation au fil du temps : cliquez sur <strong>Plus d’informations</strong>, puis sur <strong>Exécuter quand même</strong>. <a href=\"faq.html#warnings\">Le FAQ explique pourquoi et comment vérifier le fichier</a>.",
     "tab.h.faq": "Questions",
     "tab.faq.q1": "La tablette a-t-elle besoin d'une application ?",
-    "tab.faq.a1": "Non. N'importe quel navigateur suffit. Ajouter la page à l'écran d'accueil vous donne une icône plein écran, mais c'est facultatif.",
+    "tab.faq.a1": "Non. N'importe quel navigateur suffit. Ajouter la page à l'écran d'accueil vous donne une icône plein écran, mais c'est facultatif. Sur une tablette Android, Réglages, Téléphone, Plein écran masque aussi la barre d'état et la barre de navigation.",
     "tab.faq.q2": "Fonctionne-t-il sur un ancien iPad ou une tablette Android ?",
     "tab.faq.a2": "Si son navigateur ouvre encore des pages web modernes, oui. Les très anciens appareils dont le navigateur ne reçoit plus de mises à jour peuvent afficher certains éléments lentement ; le dashboard est léger, mais il s'agit d'une page dynamique.",
     "tab.faq.q3": "La tablette se connecte-t-elle via Internet ?",

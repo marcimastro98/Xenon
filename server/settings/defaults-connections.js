@@ -47,7 +47,7 @@ const HUB_DEFAULTS_CONNECTIONS = Object.freeze({
   // nothing to do with pairing (no Tailscale, not logged in, certificates not
   // enabled for the tailnet) and because turning it off must not turn off the
   // LAN door people already rely on.
-  remoteAccess: Object.freeze({ enabled: false, https: false }),
+  remoteAccess: Object.freeze({ enabled: false, https: false, fullscreen: false }),
   // Phone ↔ PC file transfer. Server-owned for the same reason remoteAccess is,
   // plus a sharper one: `inboxDir` is a real folder on THIS PC, and the settings
   // blob is mirrored to every browser surface and into the localStorage of every

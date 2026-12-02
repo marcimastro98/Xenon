@@ -11,10 +11,10 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 - Cross-site guard: the list or rule of `handleRequest` that refuses a cross-site request or a navigation.
 - JSONP: may answer `?cb=` (`JSONP_PATHS`).
 
-576 routes.
-- Asked by: 1 before the chain, 56 chain, 49 feature, 4 socket, 466 table.
-- Paired device: 39 no: REMOTE_ADMIN, 75 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 428 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
-- Cross-site guard: 367 (none), 200 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
+577 routes.
+- Asked by: 1 before the chain, 56 chain, 50 feature, 4 socket, 466 table.
+- Paired device: 40 no: REMOTE_ADMIN, 75 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 428 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
+- Cross-site guard: 367 (none), 201 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
 - JSONP: GET /status.
 
 | Method | Address | Asked by | Body in | Paired device | Cross-site guard | JSONP | Note |
@@ -236,6 +236,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | POST | `/api/push/test` | table | server/paired/routes-push.js | yes | CSRF_MUTATION_PATHS |  |  |
 | POST | `/api/push/unsubscribe` | table | server/paired/routes-push.js | yes | CSRF_MUTATION_PATHS |  |  |
 | POST | `/api/remote-access/enable` | table | server/paired/routes-access.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/remote-access/fullscreen` | feature | server/paired/routes-installed-app.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
 | POST | `/api/remote-access/https` | table | server/paired/routes-access.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
 | POST | `/api/remote-access/https/setup` | table | server/paired/routes-access.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
 | POST | `/api/remote-access/pair` | table | server/paired/routes-access.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |

@@ -26,6 +26,7 @@ const FEATURES = Object.freeze([
   require('./starter-presets/routes.js'),
   require('./store-drops/routes.js'),
   require('./desktop-glass/routes.js'),
+  require('./paired/routes-installed-app.js'),
 ]);
 
 const ROUTES = new Map(FEATURES.flatMap((f) => Object.entries(f.routes)));

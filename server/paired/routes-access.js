@@ -141,6 +141,8 @@ const branches = {
       // flicks itself back off — the panel needs to show it on, and next to it
       // the one reason it did not come up.
       httpsEnabled: !!(hub.settings && hub.settings.remoteAccess && hub.settings.remoteAccess.https === true),
+      // The installed app in full screen (manifest.webmanifest), see POST /fullscreen.
+      fullscreen: hub.settings?.remoteAccess?.fullscreen === true,
       // Whether this machine can bring that door up at all. Everything the door
       // is made of — the Tailscale CLI, its certificate, a TLS listener — exists
       // identically on all three platforms, so this is true everywhere and the

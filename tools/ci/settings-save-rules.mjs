@@ -110,7 +110,7 @@ export const PC_RULES = [
   ...ownedList('the followed football teams', 'football', 'teams', 'alerts', (now) => !now),
   ...ownedList('the followed news feeds', 'news', 'feeds', 'refreshSec', (now) => (now === 1800 ? 900 : 1800)),
   ...serverOwned('the Claude plan and budget', 'claude', (value) => ({ ...value, weeklyTokenBudget: 1 })),
-  ...serverOwned('paired access', 'remoteAccess', () => ({ enabled: false, https: false })),
+  ...serverOwned('paired access', 'remoteAccess', () => ({ enabled: false, https: false, fullscreen: true })),
   ...serverOwned('the file transfer settings', 'fileTransfer', (value) => ({ ...value, enabled: !value.enabled, keepDays: 30, inboxDir: 'elsewhere' })),
   ...serverOwned('the recording options', 'capture', (value) => ({ ...value, fps: 120, folder: 'elsewhere' })),
   ...serverOwned('the widgets on the screen', 'layers', (value) => ({ ...value, menuPad: !value.menuPad, overlayKey: 'ctrl+shift+f7' })),

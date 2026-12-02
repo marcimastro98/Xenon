@@ -82,6 +82,8 @@ const CLASSIFIED = Object.freeze({
   'GET /api/community/drops': { remote: true },
   'GET /api/desktop-glass': { remote: false },
   'GET /api/desktop-glass/picture': { remote: false },
+  // Full screen for the installed app (#181) changes every paired device's app: the PC decides it, like the doors.
+  'POST /api/remote-access/fullscreen': { remote: false },
 });
 
 const SERVER = engineSource();

@@ -193,6 +193,7 @@ const REMOTE_ADMIN = new Set([
   '/api/remote-access/status',
   '/api/remote-access/enable',
   '/api/remote-access/https',
+  '/api/remote-access/fullscreen',
   '/api/remote-access/https/setup',
   '/api/remote-access/pair',
   '/api/remote-access/pair/cancel',

@@ -4566,7 +4566,7 @@ const CSRF_MUTATION_PATHS = new Set([
   // pre-auth write on the remote door, and the Sec-Fetch-Site reject is the
   // layer that catches a shape the Origin check cannot see.
   '/api/remote-access/enable',
-  '/api/remote-access/https',
+  '/api/remote-access/https', '/api/remote-access/fullscreen',
   '/api/remote-access/https/setup',
   '/api/remote-access/pair',
   '/api/remote-access/pair/cancel',
