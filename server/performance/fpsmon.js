@@ -208,6 +208,17 @@ function getFrameWindow(n) {
   return entryWindow(_bestEntry(), n);
 }
 
+// Single-pass snapshot for perf-stream: scans _byPid once instead of three times.
+function getPerfSnapshot(n) {
+  const best = _bestEntry();
+  const detail = entryFps(best);
+  if (detail.fps == null) return { detail, stats: null, win: null };
+  const rawStats = entryStats(best);
+  const stats = rawStats ? Object.assign({ process: best.name || '', exclusive: best.exclusive === true }, rawStats) : null;
+  const win = entryWindow(best, n);
+  return { detail, stats, win };
+}
+
 function getFramesSince(mark, game) {
   _bestEntry();   // prunes stale entries
   return entryFramesSince(entryForGame(_byPid, game), mark);
@@ -275,7 +286,7 @@ function stopFpsMonitor() {
 
 module.exports = {
   startFpsMonitor, stopFpsMonitor, pauseFpsMonitor, resumeFpsMonitor,
-  getCurrentFps, getFpsDetail, getFrameStats, getFrameWindow, getFramesSince, getGamingProcess, getFrontFrames, setForegroundPid, setTrackedGame,
+  getCurrentFps, getFpsDetail, getFrameStats, getFrameWindow, getPerfSnapshot, getFramesSince, getGamingProcess, getFrontFrames, setForegroundPid, setTrackedGame,
   isGaming, isAvailable, reload,
   // Pure, and exported so every decision this module makes can be pinned
   // without a Windows box with a game running on it.

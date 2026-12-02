@@ -64,13 +64,14 @@ function snapshot(fps, last, bench, why, game, access) {
   const call = (name, ...args) => {
     try { return fps && typeof fps[name] === 'function' ? fps[name](...args) : null; } catch { return null; }
   };
-  const detail = call('getFpsDetail') || {};
+  const snap = call('getPerfSnapshot', GRAPH_FRAMES);
+  const detail = (snap && snap.detail) || call('getFpsDetail') || {};
   if (detail.fps == null) {
     const u = unreadable(fps, game, access);
     return u ? { active: false, ...u } : idle(last);
   }
-  const stats = call('getFrameStats') || {};
-  const win = call('getFrameWindow', GRAPH_FRAMES);
+  const stats = (snap ? snap.stats : call('getFrameStats')) || {};
+  const win = snap ? snap.win : call('getFrameWindow', GRAPH_FRAMES);
   let b = null;
   try { b = typeof bench === 'function' ? bench() : null; } catch { b = null; }
   return {
