@@ -129,6 +129,11 @@ fn fmt_utc(secs: i64) -> String {
 /// buffer is never flushed. Each record is small enough to reach the disk in one
 /// write.
 fn append(kind: &str, detail: &str) {
+    // Tests run code that notes what it did; their lines must not land in the
+    // crash log of the Xenon installed on the machine that runs them.
+    if cfg!(test) {
+        return;
+    }
     let Some(path) = path() else { return };
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
