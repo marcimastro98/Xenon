@@ -37,7 +37,7 @@ const HELPER_ASSET_MAC = 'xenon-helper-macos.tar.gz';
 // A Mac helper is replaced only BELOW it, never because a new build hashes
 // differently: macOS ties Accessibility and Automation grants to the binary, so
 // swapping it at every release would make every Mac grant them again.
-const MIN_MAC_HELPER = '0.7.0';
+const MIN_MAC_HELPER = '0.7.1';
 // By full path: the system's own tar, never whichever one PATH finds first.
 const TAR = process.platform === 'win32'
   ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe')

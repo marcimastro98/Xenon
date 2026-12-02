@@ -35,4 +35,9 @@
 //           requests keep being answered; stats gains held. hotkey-serve also
 //           reports a key let go (`release`), for a widget shown while held.
 //           Matches helper/XenonHelper.csproj 0.16.0.
-let helperVersion = "0.7.0"
+//   0.7.1 = same modes and answers, cheaper to run: index-serve walks again at
+//           most once a minute under steady churn (and never more than a sixth
+//           of the time), and foreground-serve ends when its server does
+//           (stdin closed) instead of polling the window server forever. Out to
+//           existing Macs so they stop paying for the old behaviour.
+let helperVersion = "0.7.1"

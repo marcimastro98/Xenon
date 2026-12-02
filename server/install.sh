@@ -300,7 +300,7 @@ install_media_adapter
 # version and never by hash, so the Accessibility grant is not lost at every
 # release). Bump all three with helper-mac/…/Version.swift whenever a mode is
 # added or its answers change; server/test/helper-update-mac.test.mjs holds them equal.
-MIN_MAC_HELPER='0.7.0'
+MIN_MAC_HELPER='0.7.1'
 
 # Compare dotted versions without sort -V, which BSD sort does not have.
 mac_helper_outdated() {

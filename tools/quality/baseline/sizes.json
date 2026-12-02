@@ -8,7 +8,7 @@
     "apps/native/splash/words.js": 534,
     "apps/native/src-tauri/posix/xenon-bootstrap.sh": 338,
     "apps/native/src-tauri/windows/xenon-bootstrap.ps1": 714,
-    "helper-mac/Sources/xenon-helper/IndexHost.swift": 678,
+    "helper-mac/Sources/xenon-helper/IndexHost.swift": 614,
     "packages/core/src/bit-clips.js": 628,
     "packages/core/src/bit-phrases.js": 707,
     "packages/design-system/brand-book.html": 525,
