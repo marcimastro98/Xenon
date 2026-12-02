@@ -67,6 +67,107 @@ fn taps(from: u32, len: u32, out: u32) -> Taps {
     t
 }
 
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::sync::{Arc, Condvar, Mutex, OnceLock};
+
+struct Batch {
+    remaining: Mutex<usize>,
+    done: Condvar,
+}
+
+struct Pool {
+    queue: Mutex<VecDeque<(Box<dyn FnOnce() + Send + 'static>, Arc<Batch>)>>,
+    wake: Condvar,
+}
+
+impl Pool {
+    fn global() -> &'static Pool {
+        static POOL: OnceLock<Pool> = OnceLock::new();
+        POOL.get_or_init(|| {
+            let n = std::thread::available_parallelism()
+                .map_or(1, |v| v.get())
+                .clamp(1, 8);
+            let pool = Pool {
+                queue: Mutex::new(VecDeque::new()),
+                wake: Condvar::new(),
+            };
+            // Leaked static reference to pool via OnceLock: spawn workers once.
+            std::thread::spawn(move || {
+                let p = Pool::global();
+                for id in 0..n {
+                    if id == 0 {
+                        // First worker runs on this already-spawned thread after spawning peers.
+                        continue;
+                    }
+                    std::thread::Builder::new()
+                        .name(format!("resample-{id}"))
+                        .spawn(move || worker_loop(p))
+                        .ok();
+                }
+                worker_loop(p);
+            });
+            pool
+        })
+    }
+
+    fn run_all<'a>(&self, jobs: Vec<Box<dyn FnOnce() + Send + 'a>>) {
+        let count = jobs.len();
+        if count == 0 {
+            return;
+        }
+        let batch = Arc::new(Batch {
+            remaining: Mutex::new(count),
+            done: Condvar::new(),
+        });
+        struct WaitGuard(Arc<Batch>);
+        impl Drop for WaitGuard {
+            fn drop(&mut self) {
+                let mut rem = self.0.remaining.lock().unwrap_or_else(|e| e.into_inner());
+                while *rem > 0 {
+                    rem = self.0.done.wait(rem).unwrap_or_else(|e| e.into_inner());
+                }
+            }
+        }
+        let _guard = WaitGuard(Arc::clone(&batch));
+        {
+            let mut q = self.queue.lock().unwrap_or_else(|e| e.into_inner());
+            for job in jobs {
+                // SAFETY: `_guard` blocks until all jobs in `batch` finish before `'a` ends.
+                let erased: Box<dyn FnOnce() + Send + 'static> =
+                    unsafe { std::mem::transmute(job) };
+                q.push_back((erased, Arc::clone(&batch)));
+            }
+        }
+        self.wake.notify_all();
+    }
+}
+
+fn worker_loop(pool: &'static Pool) {
+    loop {
+        let item = {
+            let mut q = pool.queue.lock().unwrap_or_else(|e| e.into_inner());
+            loop {
+                if let Some(item) = q.pop_front() {
+                    break item;
+                }
+                q = pool.wake.wait(q).unwrap_or_else(|e| e.into_inner());
+            }
+        };
+        let (job, batch) = item;
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(job));
+        let mut rem = batch.remaining.lock().unwrap_or_else(|e| e.into_inner());
+        *rem -= 1;
+        if *rem == 0 {
+            batch.done.notify_all();
+        }
+    }
+}
+
+thread_local! {
+    static SCRATCH: RefCell<(Vec<u8>, Vec<i32>)> = const { RefCell::new((Vec::new(), Vec::new())) };
+}
+
 fn to_byte(acc: i32) -> u8 {
     ((acc + ONE / 2) >> 14).clamp(0, 255) as u8
 }
@@ -126,14 +227,23 @@ impl Resampler {
             }
             return;
         }
-        // Each thread makes a band of output rows from the source rows that
-        // band reads: across into its own scratch, then down.
+        // Each worker makes a band of output rows from the source rows that
+        // band reads: across into its own reusable scratch, then down.
+        if self.threads <= 1 || oh < 64 {
+            self.band(src, stride, 0, out);
+            return;
+        }
         let band = oh.div_ceil(self.threads).max(1);
-        std::thread::scope(|s| {
-            for (n, chunk) in out.chunks_mut(band * line_len).enumerate() {
-                s.spawn(move || self.band(src, stride, n * band, chunk));
-            }
-        });
+        let jobs: Vec<Box<dyn FnOnce() + Send + '_>> = out
+            .chunks_mut(band * line_len)
+            .enumerate()
+            .map(|(n, chunk)| {
+                let job: Box<dyn FnOnce() + Send + '_> =
+                    Box::new(move || self.band(src, stride, n * band, chunk));
+                job
+            })
+            .collect();
+        Pool::global().run_all(jobs);
     }
 
     fn band(&self, src: &[u8], stride: usize, first_out: usize, chunk: &mut [u8]) {
@@ -151,29 +261,40 @@ impl Resampler {
             })
             .max()
             .unwrap_or(top);
-        let mut mid = vec![0u8; (bottom - top) * line_len];
-        for (r, line) in mid.chunks_mut(line_len).enumerate() {
-            let row = &src[(top + r) * stride..];
-            match ch {
-                1 => across::<1>(row, &self.x, line),
-                2 => across::<2>(row, &self.x, line),
-                _ => across::<4>(row, &self.x, line),
+        let mid_len = (bottom - top) * line_len;
+        SCRATCH.with(|cell| {
+            let mut borrow = cell.borrow_mut();
+            let (mid, acc) = &mut *borrow;
+            if mid.len() < mid_len {
+                mid.resize(mid_len, 0);
             }
-        }
-        let mut acc = vec![0i32; line_len];
-        for (r, line) in chunk.chunks_mut(line_len).enumerate() {
-            let (start, weights) = self.y.of(first_out + r);
-            acc.fill(0);
-            for (k, &w) in weights.iter().enumerate() {
-                let row = &mid[(start - top + k) * line_len..][..line_len];
-                for (a, &p) in acc.iter_mut().zip(row) {
-                    *a += p as i32 * w;
+            if acc.len() < line_len {
+                acc.resize(line_len, 0);
+            }
+            let mid = &mut mid[..mid_len];
+            let acc = &mut acc[..line_len];
+            for (r, line) in mid.chunks_mut(line_len).enumerate() {
+                let row = &src[(top + r) * stride..];
+                match ch {
+                    1 => across::<1>(row, &self.x, line),
+                    2 => across::<2>(row, &self.x, line),
+                    _ => across::<4>(row, &self.x, line),
                 }
             }
-            for (o, &a) in line.iter_mut().zip(&acc) {
-                *o = to_byte(a);
+            for (r, line) in chunk.chunks_mut(line_len).enumerate() {
+                let (start, weights) = self.y.of(first_out + r);
+                acc.fill(0);
+                for (k, &w) in weights.iter().enumerate() {
+                    let row = &mid[(start - top + k) * line_len..][..line_len];
+                    for (a, &p) in acc.iter_mut().zip(row) {
+                        *a += p as i32 * w;
+                    }
+                }
+                for (o, &a) in line.iter_mut().zip(acc.iter()) {
+                    *o = to_byte(a);
+                }
             }
-        }
+        });
     }
 }
 
