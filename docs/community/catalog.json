@@ -1301,8 +1301,13 @@
       "kind": "bundle",
       "name": "Limnograph",
       "author": "xenon",
+      "contents": {
+        "theme": 1,
+        "scenes": 1
+      },
       "description": "A 1970s alpine field station built around a mountain-lake photograph. Frosted survey panels, slow natural water refraction, and a fullscreen Ambient logbook with local time and live weather.",
       "category": "style",
+      "topic": "weather",
       "tags": [
         "alpine",
         "lake",
@@ -1321,7 +1326,7 @@
       "shots": 3,
       "addedAt": "2026-07-23",
       "codeFile": true,
-      "topic": "weather"
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "afterimage",
