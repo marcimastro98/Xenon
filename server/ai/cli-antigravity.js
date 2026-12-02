@@ -11,11 +11,13 @@ const { parseAntigravityModels, why } = require('./cli-status-text.js');
 
 // It has no flag that turns its own tools off, so it runs in the mode that asks before any
 // terminal command: in headless mode nobody can answer, so each one is refused (the docs call
-// it a soft deny). File edits are allowed only inside its workspace, the empty private folder
-// of workDir(). The sandbox is a second wall around commands, from version 1.4.4 on.
-const AGY_FLAGS = Object.freeze(['--input-format', 'stream-json', '--output-format', 'stream-json', '--mode=accept-edits']);
+// it a soft deny). `default`, which also asks before edits, cannot be chosen on the command
+// line; edits are allowed only inside its workspace, the empty private folder of workDir().
+// The sandbox is a second wall around commands (version 1.4.4 on). Neither is ever dropped:
+// an agy too old for them fails with its own error instead of running without them.
+const AGY_FLAGS = Object.freeze(['--input-format', 'stream-json', '--output-format', 'stream-json', '--mode=accept-edits', '--sandbox']);
 // Optional: an older program without one of these still answers.
-const AGY_OPTIONAL = Object.freeze(['--sandbox', '--disable-slash-commands', '--effort']);
+const AGY_OPTIONAL = Object.freeze(['--disable-slash-commands', '--effort']);
 
 // The prompt goes on stdin, never on the command line, where other programs on the PC could
 // read it: one `user` event, and closing stdin ends the run after the answer.
@@ -26,7 +28,7 @@ function antigravityInput(systemText, prompt) {
 
 function antigravityArgs(model, skip, effort = '') {
   const a = AGY_FLAGS.slice();
-  for (const f of ['--sandbox', '--disable-slash-commands']) if (!skip.has(f)) a.push(f);
+  if (!skip.has('--disable-slash-commands')) a.push('--disable-slash-commands');
   if (model !== 'default') a.push('--model', model);
   if (effort === 'low' && !skip.has('--effort')) a.push('--effort', 'low');
   return a;

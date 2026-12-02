@@ -1354,7 +1354,7 @@ const r = await xenon.ai('Summarise this headline in five words: ' + title);</co
       <ul>
         <li>One question, one answer: no tools and no history. The model sees only <code>system</code> and <code>prompt</code>. <code>prompt</code> is up to 8000 characters, <code>system</code> up to 2000; longer text is refused with <code>too_long</code>, never cut. <code>json: true</code> asks for a JSON answer, still delivered as text.</li>
         <li>One question at a time per widget (<code>busy</code>), and a daily number per widget that the user picks in <b>Settings → Bit → Widget questions</b>: 20, 50, 100 or 200, 50 to start. <code>left</code> says how many your widget has left today; past it you get <code>cap</code> until midnight.</li>
-        <li><code>no_ai</code> means the user has no AI set up; <code>no_credits</code> means Bit runs on Sparks and the balance is empty. Say so in your tile and stop asking.</li>
+        <li><code>no_ai</code> means the user has no AI a widget can use (none set up, or one such as Antigravity that never gets a widget's question); <code>no_credits</code> means Bit runs on Sparks and the balance is empty. Say so in your tile and stop asking.</li>
         <li>Every question can cost the user Sparks, money on their key or plan quota. Ask when the person does something (a tap, a new song, a new item), never on a timer.</li>
       </ul>
       <div class="note">The answer is text from a model: show it with <code>textContent</code>, never <code>innerHTML</code>. In <a href="#maker">Xenon Maker</a> the same thing is the <b>Ask Bit</b> step, which writes the answer into a text value your layers show.</div>

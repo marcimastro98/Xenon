@@ -5927,7 +5927,7 @@ module.exports = {
   ai_provider_codex: 'Codex',
   ai_provider_antigravity: 'Antigravity',
   settings_cli_intro: '{app} を選ぶと、Bit は API キーの代わりにサブスクリプションを使います。この PC にインストールされ、あなたがサインインした {app} が回答します。Xenon が認証情報を見たり保存したりすることはありません。',
-  settings_cli_answers_only: '{app} では Bit は答えるだけです。Xenon のコマンドは使えないため、タイマーの設定、アプリを開く、ダッシュボードの変更はできません。',
+  settings_cli_answers_only: '{app} では Bit は答えるだけです。Xenon のコマンドは使えないため、タイマーの設定、アプリを開く、ダッシュボードの変更はできません。ウィジェットと歌詞の翻訳には使われません。',
   settings_cli_guide: '{app} のインストール方法',
   settings_cli_status: '状態',
   settings_cli_checking: '確認中…',

@@ -5873,7 +5873,7 @@ module.exports = {
   ai_provider_codex: 'Codex',
   ai_provider_antigravity: 'Antigravity',
   settings_cli_intro: 'С {app} Bit использует вашу подписку вместо API-ключа: отвечает программа {app}, установленная на этом ПК, в которую вы вошли сами. Xenon не видит и не хранит ваши учётные данные.',
-  settings_cli_answers_only: 'С {app} Bit только отвечает: он не может использовать команды Xenon, поэтому не ставит таймеры, не открывает приложения и не меняет панель.',
+  settings_cli_answers_only: 'С {app} Bit только отвечает: он не может использовать команды Xenon, поэтому не ставит таймеры, не открывает приложения и не меняет панель. Виджеты и перевод текстов песен его не используют.',
   settings_cli_guide: 'Как установить {app}',
   settings_cli_status: 'Состояние',
   settings_cli_checking: 'Проверка…',

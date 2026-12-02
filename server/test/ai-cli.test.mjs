@@ -656,6 +656,7 @@ test('Antigravity reads the prompt on stdin, never on its command line, whole', 
   const args = I.antigravityArgs('gemini-4-hydrogen-low', new Set(), 'low');
   assert.deepEqual(args, ['--input-format', 'stream-json', '--output-format', 'stream-json', '--mode=accept-edits',
     '--sandbox', '--disable-slash-commands', '--model', 'gemini-4-hydrogen-low', '--effort', 'low']);
+  assert.deepEqual(I.antigravityArgs('default', new Set(['--sandbox', '--mode=accept-edits']), '').slice(0, 6), args.slice(0, 6), 'a skip list cannot take them out');
   assert.deepEqual(I.antigravityArgs('default', new Set(), ''), args.slice(0, 7), 'its own model, no effort');
   const long = 'x'.repeat(80000);
   const input = I.antigravityInput('SYSTEM RULES', long);
@@ -663,17 +664,22 @@ test('Antigravity reads the prompt on stdin, never on its command line, whole', 
   assert.deepEqual(JSON.parse(input), { event: 'user', message: { content: 'SYSTEM RULES\n\n' + long } }, 'nothing trimmed, the rules first');
 });
 
-test("Antigravity's mode is never dropped, its tidy-up flags may be", async () => {
-  assert.ok(!agy.AGY_OPTIONAL.some((f) => f.startsWith('--mode') || f.includes('format')));
-  assert.equal(I.UNKNOWN_FLAG_RE.exec('Error: unknown flag: --sandbox')[1], '--sandbox');
+test("Antigravity's mode and sandbox are never dropped, its tidy-up flags may be", async () => {
+  assert.ok(!agy.AGY_OPTIONAL.some((f) => f.startsWith('--mode') || f === '--sandbox' || f.includes('format')));
+  assert.equal(I.UNKNOWN_FLAG_RE.exec('Error: unknown flag: --disable-slash-commands')[1], '--disable-slash-commands');
   assert.equal(I.UNKNOWN_FLAG_RE.exec("error: unknown option '--safe-mode'")[1], '--safe-mode');
-  const exe = fakeAgy({ refuse: '--sandbox' });
-  const r = await I.runWithOptional(exe, (skip) => I.antigravityArgs('default', skip), agy.AGY_OPTIONAL, { input: I.antigravityInput('s', 'hi'), env: process.env, timeoutMs: 15000 });
+  assert.equal(I.UNKNOWN_FLAG_RE.exec("note\nerror: unexpected argument '--ephemeral' found")[1], '--ephemeral');
+  assert.equal(I.UNKNOWN_FLAG_RE.exec('denied: run_command(echo "unknown flag: --sandbox")'), null, 'words inside a notice are not the program refusing a flag');
+  const opts = { input: I.antigravityInput('s', 'hi'), env: process.env, timeoutMs: 15000 };
+  const build = (skip) => I.antigravityArgs('default', skip);
+  const r = await I.runWithOptional(fakeAgy({ refuse: '--disable-slash-commands' }), build, agy.AGY_OPTIONAL, opts);
   const out = JSON.parse(I.parseAntigravity(r).text);
-  assert.ok(!out.args.includes('--sandbox'), 'an agy older than 1.4.4 still answers');
-  assert.ok(out.args.includes('--mode=accept-edits'));
-  const refused = await I.runWithOptional(fakeAgy({ refuse: '--mode=accept-edits' }), (skip) => I.antigravityArgs('default', skip), agy.AGY_OPTIONAL, { input: I.antigravityInput('s', 'hi'), env: process.env, timeoutMs: 15000 });
-  assert.notEqual(refused.code, 0, 'no run without the mode that refuses commands');
+  assert.ok(!out.args.includes('--disable-slash-commands'), 'an older agy still answers');
+  assert.ok(out.args.includes('--mode=accept-edits') && out.args.includes('--sandbox'));
+  for (const flag of ['--mode=accept-edits', '--sandbox']) {
+    const refused = await I.runWithOptional(fakeAgy({ refuse: flag }), build, agy.AGY_OPTIONAL, opts);
+    assert.notEqual(refused.code, 0, flag + ': no run without it');
+  }
 });
 
 test("Antigravity's answer is the stream's result event; its errors say what went wrong", () => {
@@ -757,4 +763,13 @@ test('a Bit turn on Antigravity gets no Xenon tools, and Bit is told it can only
   assert.match(chatCli, /const SYS_TOOLS = aiCli\.cliHasTools\(provider\) \? SYS_MCP : SYS_NO_TOOLS;/);
   assert.match(chatCli, /Never say you did something\./);
   assert.deepEqual(await cli.addMcpServer('antigravity', ['node']), { ok: false, error: 'bad_provider' });
+});
+
+test("text someone else wrote (a widget's question, a song's lyrics) never reaches Antigravity", () => {
+  const blockers = read('../ai/user-ai-blockers.js');
+  const first = blockers.slice(blockers.indexOf('async function userAiBlocker()'));
+  assert.match(first.slice(0, first.indexOf('\n}')), /if \(provider === 'antigravity'\) return 'no_ai';/);
+  const complete = read('../ai/complete-with-user-ai.js');
+  assert.ok(complete.indexOf("provider === 'antigravity'") < complete.indexOf('aiCli.isCliProvider(provider)'), 'refused before the plan branch');
+  assert.match(complete, /throw Object\.assign\(new Error\('this AI is not used for this'\), \{ code: 'no_ai' \}\);/);
 });

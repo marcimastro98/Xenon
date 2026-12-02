@@ -15,10 +15,13 @@ const { geminiKeyFor } = require('./gemini-key-for.js');
 // A Sparks code is the pass OR a Sparks-only buyer's wallet code. Also 'no_ai' when the
 // person switched Bit and the AI off (settings.bitAi): no feature asks the AI then, and a
 // widget (SDK `ai`) hears the answer it already knows, whose way on is Settings → Bit.
+// And 'no_ai' on Antigravity: these features hand it text someone else wrote (a widget's
+// question, a song's lyrics), and it cannot run with its own tools off (ai-cli.js).
 async function userAiBlocker() {
   const settings = await readHubSettings().catch(() => null) || {};
   if (settings.bitAi === false) return 'no_ai';
   const provider = aiLocal.sanitizeProvider(settings.aiProvider);
+  if (provider === 'antigravity') return 'no_ai';
   if (provider === 'openai' && !settings.openaiApiKey) return 'no_ai';
   if (provider === 'anthropic' && !settings.anthropicApiKey) return 'no_ai';
   if (provider === 'xenon' && !(await aiXenon.hasCode(DATA_DIR))) return 'no_ai';

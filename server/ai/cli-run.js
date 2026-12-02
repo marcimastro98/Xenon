@@ -58,8 +58,10 @@ function run(exe, args, { input = '', timeoutMs = TIMEOUT_MS, env, cwd, abortOn 
 // dropped and the call tried again, rather than the whole provider failing on
 // a program one release older than this code. Only flags that are about tidiness
 // are optional; the ones that keep tools off are not.
-// "unknown option '--x'" (Node), "unexpected argument '--x'" (Rust), "unknown flag: --x" (Go).
-const UNKNOWN_FLAG_RE = /(?:unknown option|unexpected argument|unknown flag:?)\s+'?(--[a-z0-9-]+)/i;
+// "error: unknown option '--x'" (Node), "error: unexpected argument '--x'" (Rust), "Error: unknown
+// flag: --x" (Go). Only at the start of a line: the program's own complaint, never words the
+// model got printed somewhere in the middle of a notice.
+const UNKNOWN_FLAG_RE = /^(?:error:\s*)?(?:unknown option|unexpected argument|unknown flag:?)\s+'?(--[a-z0-9-]+)/im;
 async function runWithOptional(exe, build, optional, opts) {
   const skip = new Set();
   for (let i = 0; i <= optional.length; i++) {

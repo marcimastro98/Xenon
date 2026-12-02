@@ -5813,7 +5813,7 @@ module.exports = {
   ai_provider_codex: 'Codex',
   ai_provider_antigravity: 'Antigravity',
   settings_cli_intro: 'Com o {app}, o Bit usa a tua subscrição em vez de uma chave API: responde o programa {app} instalado neste PC, com a sessão que tu iniciaste. A Xenon nunca vê nem guarda as tuas credenciais.',
-  settings_cli_answers_only: 'Com o {app}, o Bit apenas responde: não pode usar os comandos do Xenon, por isso não define temporizadores, não abre apps nem altera o painel.',
+  settings_cli_answers_only: 'Com o {app}, o Bit apenas responde: não pode usar os comandos do Xenon, por isso não define temporizadores, não abre apps nem altera o painel. Os widgets e a tradução de letras não o usam.',
   settings_cli_guide: 'Como instalar o {app}',
   settings_cli_status: 'Estado',
   settings_cli_checking: 'A verificar…',

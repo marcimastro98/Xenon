@@ -41,6 +41,9 @@ async function completeWithUserAi({ system, user, maxTokens, json = false, tempe
     text = await aiLocalServer.oneShot({
       config: aiLocalServer.configFrom(settings), systemText: system, userText: user, maxTokens, onUsage, image,
     });
+  } else if (provider === 'antigravity') {
+    // Text someone else wrote never reaches a program whose own tools stay on (userAiBlocker).
+    throw Object.assign(new Error('this AI is not used for this'), { code: 'no_ai' });
   } else if (aiCli.isCliProvider(provider)) {
     if (image) { const e = new Error('this AI cannot see pictures'); e.code = 'no_vision'; throw e; }
     text = await aiCli.oneShot({
