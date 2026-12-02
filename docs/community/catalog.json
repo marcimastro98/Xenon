@@ -1949,8 +1949,14 @@
       "author": "xenon",
       "authorSupporter": true,
       "perfWarning": true,
+      "contents": {
+        "theme": 1,
+        "widgets": 1,
+        "scenes": 1
+      },
       "description": "A warm, minimal pack: an amber theme on deep espresso with the animated 'Bruma d'Ambra' background, a redesigned weather widget (temperature-forward, with an essential hourly strip) and an Ambient screensaver showing clock and weather.",
       "category": "style",
+      "topic": "looks",
       "tags": [
         "warm",
         "minimal",
@@ -1967,9 +1973,8 @@
       },
       "shots": 3,
       "addedAt": "2026-07-20",
-      "codeFile": true,
-      "updatedAt": "2026-07-20",
-      "topic": "looks"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "teleprompter",
