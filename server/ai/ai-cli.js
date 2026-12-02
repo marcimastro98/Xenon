@@ -48,7 +48,9 @@ const { childEnv, run, UNKNOWN_FLAG_RE, runWithOptional } = require('./cli-run.j
 
 const {
   parseClaudeInit, why, parseClaudeAuth, parseCodexLogin, parseCodexModels,
+  parseAntigravityUsage, parseAntigravityModels,
 } = require('./cli-status-text.js');
+const { antigravityStatus, antigravityModels, antigravityArgs } = require('./cli-antigravity.js');
 
 const { claudeInit } = require('./cli-claude-init.js');
 
@@ -64,18 +66,23 @@ async function status(provider, { fresh = false } = {}) {
   } else {
     const opts = { env: childEnv(provider), timeoutMs: STATUS_TIMEOUT_MS, cwd: await workDir() };
     // In parallel: a cold start is the slow part, and it is paid once.
-    const [ver, auth, init] = await Promise.all([
-      run(exe, ['--version'], opts),
-      run(exe, provider === 'claudecode' ? ['auth', 'status'] : ['login', 'status'], opts),
-      provider === 'claudecode' ? claudeInit({ fresh }) : Promise.resolve(null),
-    ]);
-    const version = (String(ver.stdout).match(/\d+\.\d+\.\d+/) || [''])[0];
-    const login = provider === 'claudecode' ? parseClaudeAuth(auth.stdout) : parseCodexLogin(auth);
-    value = { provider, installed: true, version, loggedIn: login.loggedIn, method: login.method, plan: (init && init.plan) || '' };
-    // An older Claude Code without `auth status`: an account in the
-    // initialize answer is proof enough that it is signed in.
-    if (value.loggedIn === null && init && init.hasAccount) value.loggedIn = true;
-    if (value.loggedIn === null) value.detail = [!version ? why(ver, '--version') : '', why(auth, provider === 'claudecode' ? 'auth status' : 'login status')].filter(Boolean).join(' | ');
+    if (provider === 'antigravity') {
+      const ver = await run(exe, ['--version'], opts);
+      const version = (String(ver.stdout).match(/\d+\.\d+\.\d+/) || [''])[0];
+      value = await antigravityStatus(exe, version, ver);
+    } else {
+      const authCmd = provider === 'claudecode' ? ['auth', 'status'] : ['login', 'status'];
+      const [ver, auth, init] = await Promise.all([
+        run(exe, ['--version'], opts),
+        run(exe, authCmd, opts),
+        provider === 'claudecode' ? claudeInit({ fresh }) : Promise.resolve(null),
+      ]);
+      const version = (String(ver.stdout).match(/\d+\.\d+\.\d+/) || [''])[0];
+      const login = provider === 'claudecode' ? parseClaudeAuth(auth.stdout) : parseCodexLogin(auth);
+      value = { provider, installed: true, version, loggedIn: login.loggedIn, method: login.method, plan: (init && init.plan) || '' };
+      if (value.loggedIn === null && init && init.hasAccount) value.loggedIn = true;
+      if (value.loggedIn === null) value.detail = [!version ? why(ver, '--version') : '', why(auth, authCmd.join(' '))].filter(Boolean).join(' | ');
+    }
   }
   statusCache.set(provider, { at: Date.now(), value });
   return value;
@@ -86,6 +93,7 @@ async function models(provider, { fresh = false } = {}) {
     const init = await claudeInit({ fresh }).catch(() => null);
     return init && init.models.length ? init.models : CLAUDE_MODELS.map((m) => Object.assign({ version: '', resolved: '' }, m));
   }
+  if (provider === 'antigravity') return antigravityModels({ fresh });
   if (provider !== 'codex') return [];
   if (!fresh && cliSession.codexModels.list && Date.now() - cliSession.codexModels.at < MODELS_TTL_MS) return cliSession.codexModels.list;
   const exe = await resolveCodex();
@@ -101,6 +109,10 @@ async function models(provider, { fresh = false } = {}) {
 // describes as light (it lists newest first), else the program's own default.
 async function lightModel(provider) {
   if (provider === 'claudecode') return 'haiku';
+  if (provider === 'antigravity') {
+    const hit = (await models('antigravity').catch(() => [])).find((m) => m.light);
+    return hit ? hit.id : 'default';
+  }
   if (provider !== 'codex') return 'default';
   const hit = (await models('codex').catch(() => [])).find((m) => m.light);
   return hit ? hit.id : 'default';
@@ -124,7 +136,7 @@ const {
 } = require('./cli-mcp-tools.js');
 function bridgeEnv(token) { return { XENON_MCP_URL: cliSession.mcpUrl, XENON_MCP_TOKEN: token }; }
 
-const { CliError, parseClaude, parseCodex } = require('./cli-answers.js');
+const { CliError, parseClaude, parseCodex, parseAntigravity } = require('./cli-answers.js');
 
 // Hooks off and CLAUDE.md ignored, whichever way it runs. Without tools the
 // program's safe mode does all of it; with tools it cannot be used, because
@@ -216,14 +228,18 @@ async function chat({ provider, model, systemText, history, tools, executeTool, 
     const dir = await workDir();
     if (provider === 'codex' && images.length) imageFiles = await writeCodexImages(dir, images);
     const withImages = provider === 'claudecode' && images.length > 0;
-    const opts = { input: withImages ? claudeImageInput(prompt, images) : prompt, env: childEnv(provider), cwd: dir, timeoutMs: token ? TOOL_TIMEOUT_MS : TIMEOUT_MS, abortOn: provider === 'codex' ? /waiting for network/i : null, signal };
+    const opts = { input: withImages ? claudeImageInput(prompt, images) : (provider === 'antigravity' ? '' : prompt), env: childEnv(provider), cwd: dir, timeoutMs: token ? TOOL_TIMEOUT_MS : TIMEOUT_MS, abortOn: provider === 'codex' ? /waiting for network/i : null, signal };
     const r = provider === 'claudecode'
       ? await runWithOptional(exe, (skip) => claudeArgs(sys, m, skip, token, withImages), ['--safe-mode', '--no-session-persistence', '--permission-prompts', '--disable-slash-commands'], opts)
-      : await runWithOptional(exe, (skip) => codexArgs(sys, m, dir, skip, token, imageFiles, effort), ['--ephemeral', '--ignore-user-config', '--ignore-rules'], opts);
+      : provider === 'antigravity'
+        ? await runWithOptional(exe, (skip) => antigravityArgs(sys, m, prompt, skip, effort), ['--disable-slash-commands'], opts)
+        : await runWithOptional(exe, (skip) => codexArgs(sys, m, dir, skip, token, imageFiles, effort), ['--ephemeral', '--ignore-user-config', '--ignore-rules'], opts);
     if (r.cancelled) throw new CliError('cli_cancelled');
     if (r.timedOut) throw new CliError('cli_timeout');
     if (r.aborted) throw new CliError('cli_offline');
-    const out = provider === 'claudecode' ? parseClaude(r) : parseCodex(r);
+    const out = provider === 'claudecode' ? parseClaude(r)
+      : provider === 'antigravity' ? parseAntigravity(r)
+        : parseCodex(r);
     const clientActions = token ? toolSessions.get(token).clientActions.slice() : [];
     return { text: out.text, model: out.model, usage: out.usage, clientActions, newContent: { role: 'model', parts: [{ text: out.text }] } };
   } finally {
@@ -270,5 +286,5 @@ module.exports = {
   resolveCodex, childEnv, workDir,
   configure, handleMcp, addMcpServer, MCP_SERVER_NAME,
   // exposed for unit tests
-  _internal: { run, buildPrompt, latestImages, claudeImageInput, claudeArgs, codexArgs, parseClaude, parseCodex, parseClaudeAuth, parseClaudeInit, parseCodexLogin, parseCodexModels, statusCache, childEnv, runWithOptional, UNKNOWN_FLAG_RE, geminiToolsToMcp, openToolSession, toolSessions, BRIDGE, mcpAddArgs },
+  _internal: { run, buildPrompt, latestImages, claudeImageInput, claudeArgs, codexArgs, antigravityArgs, parseClaude, parseCodex, parseAntigravity, parseClaudeAuth, parseClaudeInit, parseCodexLogin, parseCodexModels, parseAntigravityUsage, parseAntigravityModels, statusCache, childEnv, runWithOptional, UNKNOWN_FLAG_RE, geminiToolsToMcp, openToolSession, toolSessions, BRIDGE, mcpAddArgs },
 };

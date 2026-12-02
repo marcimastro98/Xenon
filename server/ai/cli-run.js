@@ -10,6 +10,7 @@ const { TIMEOUT_MS, MAX_STDOUT, MAX_STDERR } = require('./cli-limits.js');
 const STRIP_ENV = Object.freeze({
   claudecode: ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN'],
   codex: ['OPENAI_API_KEY', 'CODEX_API_KEY'],
+  antigravity: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'],
 });
 function childEnv(provider) {
   const env = Object.assign({}, process.env);

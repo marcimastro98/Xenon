@@ -87,6 +87,37 @@ function parseCodexModels(out) {
     .slice(0, 40);
 }
 
+// `agy usage` outputs tab-separated quota lines when signed in.
+function parseAntigravityUsage(r) {
+  const stdout = String((r && r.stdout) || '');
+  const text = stdout + '\n' + String((r && r.stderr) || '');
+  if (/not logged in|please log ?in|sign ?in|unauthori[sz]ed/i.test(text)) return { loggedIn: false, method: '' };
+  if (r && r.code === 0 && /limit remaining|\d+%/i.test(stdout)) return { loggedIn: true, method: '' };
+  return { loggedIn: null, method: '' };
+}
+
+// `agy models` prints "<id>\t<label>" lines after "Fetching available models...".
+function parseAntigravityModels(out) {
+  const seen = new Set();
+  const list = [];
+  for (const line of String(out || '').split(/\r?\n/)) {
+    const tab = line.indexOf('\t');
+    if (tab <= 0) continue;
+    const id = line.slice(0, tab).trim();
+    const label = line.slice(tab + 1).trim();
+    if (!MODEL_RE.test(id) || seen.has(id)) continue;
+    seen.add(id);
+    list.push({
+      id,
+      label: (label || id).slice(0, 60),
+      light: LIGHT_RE.test(label) || /-low\b/i.test(id),
+    });
+    if (list.length >= 40) break;
+  }
+  return list;
+}
+
 module.exports = {
   versionOf, parseClaudeInit, why, parseClaudeAuth, parseCodexLogin, LIGHT_RE, parseCodexModels,
+  parseAntigravityUsage, parseAntigravityModels,
 };

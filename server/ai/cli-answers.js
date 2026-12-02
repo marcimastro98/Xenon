@@ -51,4 +51,28 @@ function parseCodex(r) {
   throw new CliError(NOT_LOGGED_RE.test(why) ? 'cli_not_logged_in' : 'cli_failed', why || 'no answer');
 }
 
-module.exports = { CliError, NOT_LOGGED_RE, parseClaude, parseCodex };
+function parseAntigravity(r) {
+  let res = null;
+  for (const line of String(r.stdout || '').split(/\r?\n/)) {
+    let e;
+    try { e = JSON.parse(line); } catch { continue; }
+    if (!e || typeof e !== 'object') continue;
+    if (e.event === 'result' && e.result && typeof e.result === 'object') res = e.result;
+    else if (typeof e.status === 'string' && ('response' in e || 'error' in e)) res = e;
+  }
+  if (res) {
+    const text = typeof res.response === 'string' ? res.response.trim() : '';
+    const err = typeof res.error === 'string' ? res.error.trim() : '';
+    if (res.status === 'SUCCESS' && text) {
+      const u = res.usage || {};
+      const input = (Number(u.input_tokens) || 0) + (Number(u.cache_read_tokens) || 0);
+      return { text, model: '', usage: { input, output: Number(u.output_tokens) || 0 } };
+    }
+    const msg = err || text || String(res.status || 'error');
+    throw new CliError(NOT_LOGGED_RE.test(msg) ? 'cli_not_logged_in' : 'cli_failed', msg);
+  }
+  const why = (String(r.stderr || '').trim() || String(r.stdout || '').trim()).slice(-400);
+  throw new CliError(NOT_LOGGED_RE.test(why) ? 'cli_not_logged_in' : 'cli_failed', why || 'no answer');
+}
+
+module.exports = { CliError, NOT_LOGGED_RE, parseClaude, parseCodex, parseAntigravity };

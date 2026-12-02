@@ -17,7 +17,10 @@ async function chatWithCli(context) {
         // same executeAiTool as every other provider; the program's own tools
         // (shell, files, web) stay off.
         const settings = await readHubSettings().catch(() => null);
-        const cliModel = aiCli.sanitizeModel(settings && (provider === 'claudecode' ? settings.claudeCodeModel : settings.codexModel));
+        const rawModel = provider === 'claudecode' ? settings && settings.claudeCodeModel
+          : provider === 'antigravity' ? settings && settings.antigravityModel
+            : settings && settings.codexModel;
+        const cliModel = aiCli.sanitizeModel(rawModel);
         const SYS_XLATE = (langName ? ` Tool results (especially web_search) may be written in English; ALWAYS translate and write your final answer in ${langName}, never copy the English text verbatim.` : '');
         const SYS_MCP = ' Your tools come from the "xenon" MCP server; their names may carry a prefix such as mcp__xenon__. You have no other tools: no shell, no file access, no web browsing except the web_search tool.';
         const systemText = SYS_BASE + SYS_MCP + ((isVoice || hasAudio) ? SYS_VOICE : SYS_TEXT) + SYS_LANG + SYS_XLATE;

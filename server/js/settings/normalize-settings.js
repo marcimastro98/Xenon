@@ -166,6 +166,7 @@ function normalizeSettings(source) {
     xenonEffort: ['low', 'medium', 'high'].includes(value.xenonEffort) ? value.xenonEffort : 'medium',
     claudeCodeModel: normalizeCliModel(value.claudeCodeModel),
     codexModel: normalizeCliModel(value.codexModel),
+    antigravityModel: normalizeCliModel(value.antigravityModel),
     // Gemini, one per role. Same shape as the two above: `auto` / `auto:<family>`
     // follows the provider's releases, a concrete id is a pin. The server
     // resolves them (ai-models.js); the client only stores the choice.

@@ -355,8 +355,7 @@ const DEFAULT_HUB_SETTINGS = Object.freeze({
   xenonEffort: 'medium', // how hard the creation model reasons: 'low' | 'medium' | 'high'
   // Claude Code / Codex (the user's own subscription, ai-cli.js). 'default'
   // lets the program choose; no key, the program has its own sign-in.
-  claudeCodeModel: 'default',
-  codexModel: 'default',
+  claudeCodeModel: 'default', codexModel: 'default', antigravityModel: 'default',
   geminiModel: 'auto',
   geminiModelPro: 'auto',
   geminiModelTts: 'auto',

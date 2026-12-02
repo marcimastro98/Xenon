@@ -5811,6 +5811,7 @@ module.exports = {
   settings_cli_model_saved: '{model} (guardado, já não está na lista)',
   ai_provider_claudecode: 'Claude Code',
   ai_provider_codex: 'Codex',
+  ai_provider_antigravity: 'Antigravity',
   settings_cli_intro: 'Com o {app}, o Bit usa a tua subscrição em vez de uma chave API: responde o programa {app} instalado neste PC, com a sessão que tu iniciaste. A Xenon nunca vê nem guarda as tuas credenciais.',
   settings_cli_guide: 'Como instalar o {app}',
   settings_cli_status: 'Estado',

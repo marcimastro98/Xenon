@@ -29,8 +29,25 @@ async function resolveCodex() {
   const copy = await newestCodexCopy();
   return copy ? (cliSession.codexCache = win ? { cmd: copy, pre: [] } : await asLaunch(copy)) : null;
 }
+async function resolveAntigravity() {
+  if (cliSession.antigravityCache && (cliSession.antigravityCache.pre.length || await isFile(cliSession.antigravityCache.cmd))) {
+    return cliSession.antigravityCache;
+  }
+  cliSession.antigravityCache = null;
+  const win = process.platform === 'win32';
+  for (const hit of await claudeRun.whichRaw('agy')) {
+    const low = hit.toLowerCase();
+    if (win ? low.endsWith('.exe') : !low.endsWith('.cmd') && !low.endsWith('.ps1')) {
+      return (cliSession.antigravityCache = win ? { cmd: hit, pre: [] } : await asLaunch(hit));
+    }
+  }
+  return null;
+}
+
 function resolveExe(provider) {
-  return provider === 'claudecode' ? claudeRun.resolveExecutable() : resolveCodex();
+  if (provider === 'claudecode') return claudeRun.resolveExecutable();
+  if (provider === 'antigravity') return resolveAntigravity();
+  return resolveCodex();
 }
 
 async function workDir() {
@@ -43,4 +60,4 @@ async function workDir() {
 }
 
 
-module.exports = { resolveCodex, resolveExe, workDir };
+module.exports = { resolveCodex, resolveAntigravity, resolveExe, workDir };
