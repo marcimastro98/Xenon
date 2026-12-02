@@ -46,14 +46,17 @@ const need = {
   tasks:  ['full', 'agenda', 'tasks'].includes(activePanel),
 };
 
-setInterval(() => {
+function runClockTick() {
+  if (document.hidden) return;
   tickClock();
   // Vitals piggyback the clock tick (change-detected DOM writes, cheap math).
   if (window.VitalsWidget && typeof window.VitalsWidget.tick === 'function') window.VitalsWidget.tick();
   // Advance the calendar's "today" highlight when the local day rolls over past
   // midnight (no-op the rest of the day — just a string compare).
   if (typeof checkCalendarDayRollover === 'function') checkCalendarDayRollover();
-}, 1000);
+}
+setInterval(runClockTick, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) runClockTick(); });
 
 // Weather and events always use polling (long intervals, no benefit from SSE).
 // The weather cadence is user-configurable (Settings → Meteo → aggiornamento);
