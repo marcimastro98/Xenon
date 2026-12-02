@@ -2203,8 +2203,16 @@
       "author": "xenon",
       "authorSupporter": true,
       "perfWarning": true,
+      "contents": {
+        "theme": 1,
+        "pages": 1,
+        "widgets": 1,
+        "scenes": 1,
+        "decks": 1
+      },
       "description": "The whole Nocturne look in one install: the theme with its drifting backdrop, the now-playing widget, the ambient clock scene, the Deck profile and the desk page.",
       "category": "style",
+      "topic": "looks",
       "tags": [
         "theme",
         "pack",
@@ -2212,16 +2220,15 @@
         "dark"
       ],
       "appVersionMin": "4.4.0",
-      "shots": 1,
-      "addedAt": "2026-07-19",
-      "codeFile": true,
       "preview": {
         "accent": "#5cc9a7",
         "bg": "#0b0f14",
         "text": "#e6ecea"
       },
-      "updatedAt": "2026-07-19",
-      "topic": "looks"
+      "shots": 1,
+      "addedAt": "2026-07-19",
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "tranquility",
