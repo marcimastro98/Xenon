@@ -1,5 +1,5 @@
-// The POSIX updater's copies (backup, swap, rollback) go through copy_tree in
-// update-apply.sh: rsync where there is one, tar where there is not. A Linux
+// The POSIX updater's copies (backup, swap, rollback) go through copy_tree
+// (server/updates/copy-tree.sh): rsync where there is one, tar where there is not. A Linux
 // without rsync (a minimal Arch, for one) used to stop every update at its
 // backup and roll it back. These tests run the real function, both ways, on a
 // tree shaped like an install, with the patterns the backup leaves out.
@@ -9,9 +9,9 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const SCRIPT = fs.readFileSync(new URL('../update-apply.sh', import.meta.url), 'utf8');
-const FN = SCRIPT.slice(SCRIPT.indexOf('copy_tree() {'), SCRIPT.indexOf('\n}\n', SCRIPT.indexOf('copy_tree() {')) + 3);
+const COPY_TREE = fileURLToPath(new URL('../updates/copy-tree.sh', import.meta.url));
 const BACKUP_SKIPS = ['node_modules/', 'node_modules.xenon-rollback/', '/node-runtime/', 'server/data/', '.git/'];
 const posix = process.platform !== 'win32';
 const which = (cmd) => spawnSync('/bin/sh', ['-c', `command -v ${cmd}`], { encoding: 'utf8' }).stdout.trim();
@@ -35,7 +35,8 @@ function copyTree(from, into, skips, withRsync) {
     env.PATH = bin;
   }
   const quoted = skips.map((s) => `'${s}'`).join(' ');
-  const r = spawnSync('/bin/bash', ['-c', `set -uo pipefail\n${FN}\ncopy_tree "$1" "$2" ${quoted}`, 'x', from, into], { env, encoding: 'utf8' });
+  const script = `set -uo pipefail\n. "$0"\ncopy_tree "$1" "$2" ${quoted}`;
+  const r = spawnSync('/bin/bash', ['-c', script, COPY_TREE, from, into], { env, encoding: 'utf8' });
   if (bin) fs.rmSync(bin, { recursive: true, force: true });
   return r;
 }
@@ -84,11 +85,11 @@ for (const withRsync of [true, false]) {
     try {
       const r = copyTree(from, into, ['server/data/'], withRsync);
       assert.equal(r.status, 0, r.stderr);
-      const read = (rel) => fs.readFileSync(path.join(into, rel), 'utf8');
-      assert.equal(read('server/server.js'), 'new');
-      assert.equal(read('server/js/new.js'), 'added');
-      assert.equal(read('README.md'), 'kept');
-      assert.equal(read('server/data/settings.json'), 'the user');
+      const copied = (rel) => fs.readFileSync(path.join(into, rel), 'utf8');
+      assert.equal(copied('server/server.js'), 'new');
+      assert.equal(copied('server/js/new.js'), 'added');
+      assert.equal(copied('README.md'), 'kept');
+      assert.equal(copied('server/data/settings.json'), 'the user');
       assert.equal(fs.existsSync(path.join(into, 'server/data/x.json')), false);
       assert.equal(fs.readlinkSync(path.join(into, 'server', 'shared')), '../packages/core');
     } finally {

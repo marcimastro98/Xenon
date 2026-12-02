@@ -34,9 +34,10 @@ echo "== installing the old engine's dependencies"
 mkdir -p old/server/data && echo kept > old/server/data/e2e-mark.txt
 node -e '
 const fs = require("fs");
-const old = require("./old/package.json").version;
+const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+const old = read("old/package.json").version;
 const file = "bundle/app/package.json";
-const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
+const pkg = read(file);
 if (pkg.version === old) pkg.version = old.replace(/(\d+)$/, (n) => String(Number(n) + 1));
 fs.writeFileSync(file, JSON.stringify(pkg, null, 2));
 fs.writeFileSync("bundle/bundle.json", JSON.stringify({ version: pkg.version, files: ["server/server.js"] }));
@@ -61,7 +62,7 @@ run() {
   XENON_E2E_ROOT=~/old XENON_E2E_BUNDLE=$1 XENON_E2E_PORT=__PORT__ XENON_E2E_EXPECT=$2 \
     cargo test --lib -q e2e_a_real_engine -- --ignored --nocapture 2>&1 | grep -E 'test result|panicked|assert|left|right|Facts' || true
 }
-if ! command -v rsync >/dev/null && ! grep -q 'copy_tree() {' ~/old/server/update-apply.sh; then
+if ! command -v rsync >/dev/null && [ ! -f ~/old/server/updates/copy-tree.sh ]; then
   run ~/bundle left
   echo "== engine now: $(curl -s http://127.0.0.1:__PORT__/version)"
   exit 0

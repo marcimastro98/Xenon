@@ -44,14 +44,13 @@ pub(super) fn left_out(rel: &Path) -> bool {
 }
 
 /// Whether the installed engine's updater can copy files here. Its macOS and
-/// Linux applier copied only with rsync until copy_tree (5.3.2) added find and
+/// Linux applier copied only with rsync until server/updates/copy-tree.sh (5.3.2) added find and
 /// tar: over an older engine on a Linux without rsync, every handoff would roll back.
 pub(super) fn applier_copies(root: &Path) -> bool {
     if cfg!(windows) {
         return true;
     }
-    let applier = std::fs::read_to_string(root.join("server").join("update-apply.sh")).unwrap_or_default();
-    applier.contains("copy_tree() {")
+    root.join("server").join("updates").join("copy-tree.sh").is_file()
         || std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join("rsync").is_file()))
 }
 

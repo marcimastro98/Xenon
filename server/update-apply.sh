@@ -132,35 +132,10 @@ write_result() { # $1 = a JSON object as text
   json_write_atomic "$RESULT_PATH" "$1"
 }
 
-# Copies the tree $1 into $2, merging: nothing already in $2 is deleted. The rest
-# are rsync --exclude patterns. rsync where there is one; a Linux without it (a
-# minimal Arch, for one) copies with find and tar, where every update used to stop
-# at its backup and roll back. find picks the files because it reads a pattern
-# the same way everywhere, which tar's own --exclude does not: a name alone is
-# that folder at any depth, a leading / the top of the tree only, any other path
-# that path wherever it ends (rsync's meaning; a trailing / means a folder).
-copy_tree() { # $1 = from, $2 = into, then the patterns to leave out
-  local from="$1" into="$2" p
-  shift 2
-  local skip=()
-  if command -v rsync >/dev/null 2>&1; then
-    for p in "$@"; do skip+=(--exclude "$p"); done
-    rsync -a ${skip[@]+"${skip[@]}"} "$from"/ "$into"/
-    return
-  fi
-  for p in "$@"; do
-    p="${p%/}"
-    [ "${#skip[@]}" -eq 0 ] || skip+=(-o)
-    case "$p" in
-      /*)  skip+=(-path ".$p") ;;
-      */*) skip+=(-path "./$p" -o -path "*/$p") ;;
-      *)   skip+=(-name "$p") ;;
-    esac
-  done
-  if [ "${#skip[@]}" -eq 0 ]; then skip=(-false); fi
-  (cd "$from" && find . -mindepth 1 \( -type d \( "${skip[@]}" \) \) -prune -o -print |
-    tar -cf - --no-recursion -T -) | (cd "$into" && tar -xpf -)
-}
+# Every copy (backup, swap, rollback) goes through copy_tree: rsync, or find and
+# tar where there is no rsync. Loaded now, before any file of this install moves.
+# shellcheck source=updates/copy-tree.sh
+. "$SERVER_DIR/updates/copy-tree.sh"
 
 read_pkg_version() { # $1 = directory holding package.json
   [ -n "$NODE_BIN" ] || return 0

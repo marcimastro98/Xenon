@@ -63,12 +63,12 @@ fn what_the_engine_or_the_system_owns_is_left_to_them() {
 #[test]
 fn an_updater_that_needs_rsync_is_not_asked_where_there_is_none() {
     let s = Scratch::new("handoff-copies");
-    write(&s.0.join("server/update-apply.sh"), "copy_tree() { # rsync, else find and tar\n}\n");
-    assert!(files::applier_copies(&s.0), "an applier that copies without rsync");
     // An older applier: rsync only. Whether it can run depends on this machine.
     write(&s.0.join("server/update-apply.sh"), "rsync -a \"$ROOT_DIR\"/ \"$BACKUP_DIR\"/\n");
     let rsync_here = std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join("rsync").is_file()));
     assert_eq!(files::applier_copies(&s.0), cfg!(windows) || rsync_here);
+    write(&s.0.join("server/updates/copy-tree.sh"), "copy_tree() { # rsync, else find and tar\n}\n");
+    assert!(files::applier_copies(&s.0), "an applier that copies without rsync");
 }
 
 #[test]
