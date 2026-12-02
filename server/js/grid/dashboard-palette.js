@@ -48,7 +48,7 @@
     claude: I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.2c.35 2.6 1.05 3.3 3.6 3.6-2.55.35-3.25 1.05-3.6 3.6-.35-2.55-1.05-3.25-3.6-3.6 2.55-.35 3.25-1.05 3.6-3.6Z"/>'),
     // A generic terminal prompt: the tile works WITH Codex, it is not OpenAI's,
     // so it carries no OpenAI mark.
-    openaicodex: I('<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m7 9.5 3 2.5-3 2.5"/><path d="M12.5 15h4.5"/>'),
+    openaicodex: I('<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m7 9.5 3 2.5-3 2.5"/><path d="M12.5 15h4.5"/>'), antigravity: I('<path d="M12 3c1.1 0 2 .7 2.7 2.1 1.9 3.7 4.2 9.2 5.3 13 .4 1.3-.2 2.2-1.1 2.3-.8.1-1.6-.4-2.4-1.3l-2.5-2.7c-1-1.1-3-1.1-4 0l-2.5 2.7c-.8.9-1.6 1.4-2.4 1.3-.9-.1-1.5-1-1.1-2.3 1.1-3.8 3.4-9.3 5.3-13C10 3.7 10.9 3 12 3Z"/>'),
     bit: I('<rect x="5" y="8" width="14" height="12" rx="2"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><path d="M9.5 13v1.5M14.5 13v1.5"/>'),
     vitals: I('<path d="M12 21S3.8 15.9 2.9 10.8A5.2 5.2 0 0 1 12 6.4a5.2 5.2 0 0 1 9.1 4.4C20.2 15.9 12 21 12 21Z"/><path d="M7 12h2.4l1.3-2.6 2 4.4 1.4-1.8H17"/>'),
     unifi: I('<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 4.6-2.6a1 1 0 0 1 1.5.9v7.4a1 1 0 0 1-1.5.9L16 14"/><circle cx="9" cy="12" r="2.5"/>'),

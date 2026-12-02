@@ -83,6 +83,7 @@ const TABLE_FILES = () => [
   require('./audio/routes-volume.js'),
   require('./time/routes.js'),
   require('./codex/routes.js'),
+  require('./antigravity/routes.js'),
   require('./ticker/routes-lists.js'),
   require('./screens/routes-capture.js'),
   require('./windows-tiles/routes-tiles.js'),
