@@ -8,8 +8,6 @@
 
   const Kit = window.PumpFaceKit;
   const Faces = window.PumpFaces;
-  const SHAPES = ['round', 'square', 'wide'];
-  const VIAS = ['icue', 'cam', 'monitor', 'direct', 'browser'];
   const SWAP_MS = 450;
   const WEATHER_EVERY_MS = 15 * 60000;
   const OFFLINE_AFTER_MS = 8000;
@@ -20,9 +18,8 @@
 
   const query = new URLSearchParams(location.search);
   const screen = (query.get('screen') || 'pump').slice(0, 64);
-  // via first: a page with no ?shape= guesses it from via (NZXT CAM's address has neither).
-  const via = VIAS.includes(query.get('via')) ? query.get('via') : 'browser';
-  const shape = SHAPES.includes(query.get('shape')) ? query.get('shape') : guessShape();
+  // NZXT CAM's address has neither ?via= nor ?shape=: face-route.js reads what CAM adds.
+  const { via, shape } = window.PumpFaceRoute.route(query, window.nzxt?.v1, window.innerWidth, window.innerHeight);
   // The menu's picture of a pump (?preview=1): it mirrors that screen and never says
   // hello, so the pump keeps its own record of how it was seen.
   const preview = query.get('preview') === '1';
@@ -52,13 +49,6 @@
   let tried = null;
   let refreshTimer = 0;
   let cover = { key: '', url: '' };
-
-  function guessShape() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    if (w > h * 1.15 || h > w * 1.15) return 'wide';
-    return via === 'icue' || via === 'cam' || via === 'direct' ? 'round' : 'square';
-  }
 
   function readWords() {
     try {
