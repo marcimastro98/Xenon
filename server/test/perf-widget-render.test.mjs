@@ -125,10 +125,11 @@ test('the hardware row uses the user\'s temperature unit and hides a missing rea
 });
 
 // Before a game the tile is the PC the game will run on, not three numbers in an empty box:
-// processor and graphics card, each named, its load over a bar, then what else it reads.
-test('before a game the PC takes the tile: each part named, its load, and what else it reads', () => {
+// processor and graphics card, each named, its load over a bar, then what else was chosen.
+test('before a game the PC takes the tile: each part named, its load, and the readings chosen', () => {
   const m = mount();
   m.sandbox.shortHwName = (raw) => String(raw || '').replace(/^(AMD|NVIDIA GeForce) /, '');
+  m.sandbox.hubSettings = { perfHud: { cpuTemp: true, cpuClock: true, cpuPower: true, ram: true, gpuClock: true, gpuPower: true, vram: true } };
   m.W.renderWidgets();
   const GB = 1024 ** 3;
   m.W.onSystem({
@@ -150,6 +151,32 @@ test('before a game the PC takes the tile: each part named, its load, and what e
   assert.equal(col('cpu').querySelector('.perfw-rig-name').textContent, 'perf_cpu', 'no name: the part says what it is');
   assert.equal(col('gpu').hidden, true, 'a graphics card the PC does not read is not drawn');
   assert.equal(col('cpu').querySelector('.perfw-rig-bar i').style.width, '31%');
+});
+
+// #180: the readings chosen in Settings apply between games too. The same choices made
+// nothing change while the PC filled the tile, which read as a setting that did not work.
+test('before a game the PC shows only what was chosen, and follows a change at once', () => {
+  const m = mount();
+  m.sandbox.hubSettings = { perfHud: {} };
+  m.W.renderWidgets();
+  const sys = { cpu: 40, gpu: 70, cpuName: 'CPU', gpuName: 'GPU', cpuTemp: 60, gpuTemp: 65, cpuClockMHz: 5200, gpuClockMHz: 2800, power: { cpu: 90, gpu: 300 } };
+  m.W.onSystem(sys);
+  const col = (part) => m.q('.perfw-rig-' + part);
+  const shown = (part) => [...col(part).querySelectorAll('.perfw-rig-row')].filter((r) => !r.hidden).length;
+  assert.equal(shown('cpu'), 0, 'by default the processor shows its load alone');
+  assert.equal(shown('gpu'), 1, 'and the graphics card its load and temperature');
+  assert.ok(col('cpu').classList.contains('is-bare'), 'a part with no row chosen keeps its load across the column');
+  m.sandbox.hubSettings = { perfHud: { gpuTemp: false, cpuTemp: true } };
+  m.W.onSystem(sys);
+  assert.equal(shown('gpu'), 0, 'the temperature turned off is gone');
+  assert.equal(shown('cpu'), 1, 'the one turned on is there');
+  m.sandbox.hubSettings = { perfHud: { gpu: false, gpuTemp: false } };
+  m.W.onSystem(sys);
+  assert.equal(col('gpu').hidden, true, 'a part with nothing chosen is not drawn');
+  assert.equal(m.q('.perfw-wrap').classList.contains('is-norig'), false);
+  m.sandbox.hubSettings = { perfHud: { cpu: false, gpu: false, gpuTemp: false } };
+  m.W.onSystem(sys);
+  assert.equal(m.q('.perfw-wrap').classList.contains('is-norig'), true, 'nothing of the PC chosen: the line alone');
 });
 
 test('a game name is text, never markup', () => {

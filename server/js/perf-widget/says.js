@@ -102,29 +102,35 @@
       }
       col.append(name, load, bar, list);
       box.appendChild(col);
-      cols[part] = { col, name, load, fill, rows };
+      cols[part] = { col, name, load, bar, fill, rows };
     }
     return { box, cols };
   }
 
-  // `read(part)` words one reading of the 'system' tick ('--' when the PC has none).
+  // `read(part)` words one reading of the 'system' tick ('--' when the PC has none). `parts` is
+  // what the person chose to show (js/performance/perf-hud.js): the PC follows it like the rest of
+  // the tile, and a part with nothing chosen in it is not drawn.
   // Returns each bar with its width in %, for the widget to set (a style is its script's to write).
-  function paintRig(r, sys, read) {
+  function paintRig(r, sys, read, parts) {
     const s = sys || {};
     const bars = [];
     for (const [part, spec] of Object.entries(RIG)) {
       const c = r.cols[part];
       const load = s[spec.load] == null ? NaN : Number(s[spec.load]);
       const named = typeof shortHwName === 'function' ? shortHwName(s[spec.name]) : '';
-      c.col.hidden = !Number.isFinite(load) && !named;
       c.name.textContent = named || t('perf_' + part, part.toUpperCase());
       c.load.textContent = Number.isFinite(load) ? Math.round(load) + '%' : '--';
+      c.load.hidden = c.bar.hidden = !parts[spec.load];
       bars.push([c.fill, Number.isFinite(load) ? Math.max(0, Math.min(100, load)) : 0]);
+      let rows = 0;
       for (const k of spec.rows) {
         const text = k.endsWith('Clock') ? ghz(s[k + 'MHz']) : read(k);
-        c.rows[k].row.hidden = text === '--';
+        c.rows[k].row.hidden = !parts[k] || text === '--';
         c.rows[k].value.textContent = text;
+        if (!c.rows[k].row.hidden) rows++;
       }
+      c.col.classList.toggle('is-bare', !rows);
+      c.col.hidden = (!Number.isFinite(load) && !named) || (c.load.hidden && !rows);
     }
     return bars;
   }
