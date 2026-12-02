@@ -47,14 +47,20 @@ function handleGameRow(fields, game) {
   record(entry, r);
 }
 
+// The rolling samples only feed a median, so their order does not matter: once
+// full, the oldest slot is overwritten in place instead of shifting 240 numbers
+// on every frame. Filling (again, after a reset) points the next write at slot 0,
+// the oldest one.
+const nextSlot = new WeakMap();
 function push(arr, v) {
   if (arr.length < MAX_SAMPLES) {
     arr.push(v);
+    nextSlot.set(arr, 0);
     return;
   }
-  const i = arr._i || 0;
+  const i = nextSlot.get(arr) || 0;
   arr[i] = v;
-  arr._i = (i + 1) % MAX_SAMPLES;
+  nextSlot.set(arr, (i + 1) % MAX_SAMPLES);
 }
 
 // Splits a PresentMon stream into rows. `csv` holds what one process has sent so
