@@ -30,19 +30,53 @@
     let raf = 0;
     let timer = 0;
     let last = 0;
+    let stopped = false;
     const loop = (ms) => {
+      raf = 0;
+      if (stopped || document.hidden) return;
+      if (ms - last >= 1000 / FPS - 2) {
+        last = ms;
+        art.frame(ms / 1000);
+      }
       raf = requestAnimationFrame(loop);
-      if (document.hidden || ms - last < 1000 / FPS - 2) return;
-      last = ms;
-      art.frame(ms / 1000);
     };
     const filmed = () => {
+      timer = 0;
+      if (stopped || document.hidden) return;
+      art.frame(performance.now() / 1000);
       timer = setTimeout(filmed, 1000 / (FILMED_FPS * FILMED_AHEAD));
-      if (!document.hidden) art.frame(performance.now() / 1000);
     };
-    if (art && FILMED_FPS) filmed();
-    else if (art) raf = requestAnimationFrame(loop);
-    return { node: canvas, stop() { cancelAnimationFrame(raf); clearTimeout(timer); raf = 0; timer = 0; } };
+    const startLoop = () => {
+      if (stopped || document.hidden || !art) return;
+      if (FILMED_FPS) {
+        if (!timer) timer = setTimeout(filmed, 1000 / (FILMED_FPS * FILMED_AHEAD));
+      } else if (!raf) {
+        raf = requestAnimationFrame(loop);
+      }
+    };
+    const onVis = () => {
+      if (document.hidden) {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        if (timer) { clearTimeout(timer); timer = 0; }
+      } else {
+        startLoop();
+      }
+    };
+    if (art) {
+      document.addEventListener('visibilitychange', onVis);
+      startLoop();
+    }
+    return {
+      node: canvas,
+      stop() {
+        stopped = true;
+        document.removeEventListener('visibilitychange', onVis);
+        cancelAnimationFrame(raf);
+        clearTimeout(timer);
+        raf = 0;
+        timer = 0;
+      },
+    };
   }
 
   function fileLayer(url, fit) {

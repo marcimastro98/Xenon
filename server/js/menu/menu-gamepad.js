@@ -105,8 +105,10 @@
     const rootEl = opts.root;
     const memo = { prev: {}, next: {} };
     let frame = 0;
+    let idleTimer = 0;
 
     const pads = () => [...(nav.getGamepads() || [])].filter((g) => g && g.connected !== false);
+    const anyActive = (s) => Object.keys(s).some((k) => s[k]);
 
     function move(dir) {
       const list = focusables(rootEl);
@@ -133,12 +135,30 @@
 
     function tick() {
       frame = 0;
+      idleTimer = 0;
+      if (win.document.hidden) return;
       const list = pads();
       if (!list.length) { memo.prev = {}; return; }   // waits for gamepadconnected
-      for (const a of step(memo, merge(list.map(readPad)), Date.now())) act(a);
-      if (!win.document.hidden) frame = win.requestAnimationFrame(tick);
+      const merged = merge(list.map(readPad));
+      const acts = step(memo, merged, Date.now());
+      for (const a of acts) act(a);
+      if (acts.length || anyActive(merged)) {
+        frame = win.requestAnimationFrame(tick);
+      } else {
+        // Controller is connected but idle: poll at ~8 Hz instead of 60-240 Hz rAF.
+        idleTimer = win.setTimeout(wake, 120);
+      }
     }
-    const wake = () => { if (!frame) frame = win.requestAnimationFrame(tick); };
+    const wake = () => {
+      if (win.document.hidden) {
+        if (idleTimer) { win.clearTimeout(idleTimer); idleTimer = 0; }
+        return;
+      }
+      if (!frame) {
+        if (idleTimer) { win.clearTimeout(idleTimer); idleTimer = 0; }
+        frame = win.requestAnimationFrame(tick);
+      }
+    };
     // Any mouse or touch hands the page back: the ring goes until the pad moves.
     const calm = () => rootEl.classList.remove('xm-pad');
 
@@ -148,7 +168,9 @@
     wake();
     return function detach() {
       if (frame) win.cancelAnimationFrame(frame);
+      if (idleTimer) win.clearTimeout(idleTimer);
       frame = 0;
+      idleTimer = 0;
       win.removeEventListener('gamepadconnected', wake);
       win.document.removeEventListener('visibilitychange', wake);
       rootEl.removeEventListener('pointerdown', calm);
