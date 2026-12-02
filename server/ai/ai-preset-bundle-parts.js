@@ -7,7 +7,7 @@
 
 const BundleContents = require('../js/presets/bundle-contents.js');
 const PumpFaces = require('../js/pump/pump-faces.js');
-const Wardrobe = require('../../packages/core/src/bit-wardrobe.js');
+const Wardrobe = require('../shared/src/bit-wardrobe.js');
 const { note, fail, isObject } = require('./ai-preset-diff.js');
 const { join } = require('./ai-preset-checks.js');
 const { checkIcons } = require('./ai-preset-packages.js');

@@ -27,8 +27,10 @@ function ps(body, env = {}) {
   return r.stdout.trim();
 }
 
+// The real path: a Windows runner's temp folder is a short name (RUNNER~1) and macOS's
+// sits under a link (/var), while the installers report a folder resolved.
 function withDirs(fn) {
-  const dir = mkdtempSync(path.join(tmpdir(), 'xenon-other-'));
+  const dir = mkdtempSync(path.join(realpathSync.native(tmpdir()), 'xenon-other-'));
   try { return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
