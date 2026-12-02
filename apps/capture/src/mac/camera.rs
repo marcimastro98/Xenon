@@ -41,6 +41,9 @@ pub struct Keep {
     latest: Arc<Mutex<Option<Picture>>>,
     /// Told once, on the first picture.
     first: Mutex<Option<mpsc::Sender<()>>>,
+    /// The rows the next picture is copied into, swapped with the kept one's:
+    /// a 720p picture is 3.7 MB, too much to allocate 30 times a second.
+    spare: Mutex<Vec<u8>>,
 }
 
 define_class!(
@@ -53,11 +56,23 @@ define_class!(
     impl Output {
         #[unsafe(method(captureOutput:didOutputSampleBuffer:fromConnection:))]
         fn did_output(&self, _output: &AnyObject, buffer: &CMSampleBuffer, _connection: &AnyObject) {
-            let Some((width, height, bgra)) = copy(buffer) else { return };
             let keep = self.ivars();
+            let Ok(mut spare) = keep.spare.lock() else { return };
+            let Some((width, height)) = copy(buffer, &mut spare) else { return };
             if let Ok(mut slot) = keep.latest.lock() {
                 let seq = slot.as_ref().map_or(1, |p| p.seq + 1);
-                *slot = Some(Picture { width, height, bgra, seq });
+                match slot.as_mut() {
+                    Some(prev) => {
+                        prev.width = width;
+                        prev.height = height;
+                        prev.seq = seq;
+                        std::mem::swap(&mut prev.bgra, &mut *spare);
+                    }
+                    None => {
+                        let bgra = std::mem::take(&mut *spare);
+                        *slot = Some(Picture { width, height, bgra, seq });
+                    }
+                }
             }
             if let Some(tx) = keep.first.lock().ok().and_then(|mut f| f.take()) {
                 let _ = tx.send(());
@@ -66,8 +81,9 @@ define_class!(
     }
 );
 
-/// A camera buffer's picture as tight BGRA rows.
-fn copy(buffer: &CMSampleBuffer) -> Option<(u32, u32, Vec<u8>)> {
+/// A camera buffer's picture as tight BGRA rows, into `bgra`; its size, or
+/// None when it cannot be read whole (then `bgra` is not published).
+fn copy(buffer: &CMSampleBuffer, bgra: &mut Vec<u8>) -> Option<(u32, u32)> {
     let image = unsafe { buffer.image_buffer() }?;
     let (width, height) = frame::size(&image);
     let locked = Locked::read(&image)?;
@@ -76,12 +92,13 @@ fn copy(buffer: &CMSampleBuffer) -> Option<(u32, u32, Vec<u8>)> {
     if plane.stride < row {
         return None;
     }
-    let mut bgra = Vec::with_capacity(row * height as usize);
+    bgra.clear();
+    bgra.reserve(row * height as usize);
     for r in 0..height as usize {
         let at = r * plane.stride;
         bgra.extend_from_slice(plane.data.get(at..at + row)?);
     }
-    Some((width, height, bgra))
+    Some((width, height))
 }
 
 pub struct Camera {
@@ -112,7 +129,11 @@ impl Camera {
             unsafe { msg_send![AnyClass::get(c"AVCaptureVideoDataOutput")?, new] };
         let latest = Arc::new(Mutex::new(None));
         let (tx, rx) = mpsc::channel();
-        let keep = Keep { latest: latest.clone(), first: Mutex::new(Some(tx)) };
+        let keep = Keep {
+            latest: latest.clone(),
+            first: Mutex::new(Some(tx)),
+            spare: Mutex::new(Vec::new()),
+        };
         let delegate: Allocated<Output> = unsafe { msg_send![Output::class(), alloc] };
         let delegate: Retained<Output> = unsafe { msg_send![super(delegate.set_ivars(keep)), init] };
         let queue = DispatchQueue::new("app.xenon.capture.camera", None);
