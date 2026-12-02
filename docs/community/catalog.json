@@ -692,9 +692,16 @@
       "author": "xenon",
       "supportersOnly": true,
       "locked": true,
+      "contents": {
+        "theme": 1,
+        "pages": 1,
+        "widgets": 1,
+        "scenes": 1
+      },
       "featured": "on",
       "description": "A crooked 1920 town cut as a woodcut and projected like a silent film. The tint follows your clock, amber by day, blue at night: windows light up, smoke rises, a cat walks the roofs. The Didascalia title card counts down every hour. With a matching Ambient scene. AI-generated woodcut plates.",
       "category": "style",
+      "topic": "looks",
       "tags": [
         "halloween",
         "silent-film",
@@ -713,9 +720,8 @@
       "activeFrom": "2026-10-01T00:00:00+02:00",
       "activeUntil": "2026-11-02T23:59:59+01:00",
       "addedAt": "2026-10-02",
-      "updatedAt": "2026-10-02",
-      "codeFile": true,
-      "topic": "looks"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "workload-river",
