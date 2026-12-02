@@ -1270,8 +1270,13 @@
       "kind": "bundle",
       "name": "Kintsugi",
       "author": "xenon",
+      "contents": {
+        "theme": 1,
+        "scenes": 1
+      },
       "description": "Dark urushi lacquer mended with veins of gold, inspired by Japanese kintsugi. Ships a light and a dark palette, an animated golden-seams background and a matching Ambient clock scene.",
       "category": "style",
+      "topic": "looks",
       "tags": [
         "gold",
         "dark",
@@ -1289,7 +1294,7 @@
       "shots": 2,
       "addedAt": "2026-07-23",
       "codeFile": true,
-      "topic": "looks"
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "limnograph",
