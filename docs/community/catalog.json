@@ -368,8 +368,16 @@
       "kind": "bundle",
       "name": "Frieren ispired Bundle",
       "author": "Clarette",
+      "contents": {
+        "theme": 1,
+        "wallpaper": 1,
+        "topbar": 1,
+        "pages": 3,
+        "decks": 1
+      },
       "description": "A Frieren-inspired theme featuring liquid glass-style windows and a deck designed for creative productivity and gaming. Includes a dedicated page for PC performance monitoring, system vitals, and deck controls; a dashboard with weather, calendar, and notes; and a page for music playback controls and Discord integration.",
       "category": "style",
+      "topic": "looks",
       "tags": [
         "frieren",
         "clear",
@@ -386,7 +394,7 @@
       "shots": 2,
       "addedAt": "2026-11-10",
       "codeFile": true,
-      "topic": "looks"
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "alibi",
@@ -521,9 +529,14 @@
       "supportersOnly": true,
       "locked": true,
       "trial": "now",
+      "contents": {
+        "pages": 1,
+        "widgets": 1
+      },
       "featured": "on",
       "description": "A car stereo for your real music, on a page of its own. Your song is printed on the tape label and every album gets its own cassette. The reels turn only while music plays, the knob sets your real volume, and a finger on a reel winds through the song. Six keys store what Spotify is playing. After dark the legends light up and a warm lamp lights the tape.",
       "category": "media",
+      "topic": "music-video",
       "tags": [
         "music",
         "spotify",
@@ -541,9 +554,8 @@
       "shots": 4,
       "activeFrom": "2026-11-19T00:00:00+01:00",
       "addedAt": "2026-11-08",
-      "codeFile": true,
-      "updatedAt": "2026-11-19",
-      "topic": "music-video"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "haunted-house",
@@ -646,8 +658,14 @@
       "name": "Pagina 100",
       "author": "xenon",
       "authorSupporter": true,
+      "contents": {
+        "theme": 1,
+        "pages": 1,
+        "scenes": 1
+      },
       "description": "A teletext page. Tiles become blue teletext boxes, behind them a mosaic seascape whose sky follows the hour. The screensaver is a live page: headlines on 101, weather on 401, your PC on 600, and the four coloured keys change page.",
       "category": "style",
+      "topic": "sports-news",
       "tags": [
         "teletext",
         "retro",
@@ -664,9 +682,8 @@
       },
       "shots": 4,
       "addedAt": "2026-10-02",
-      "codeFile": true,
-      "updatedAt": "2026-10-02",
-      "topic": "sports-news"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "nitrato",
@@ -675,9 +692,16 @@
       "author": "xenon",
       "supportersOnly": true,
       "locked": true,
+      "contents": {
+        "theme": 1,
+        "pages": 1,
+        "widgets": 1,
+        "scenes": 1
+      },
       "featured": "on",
       "description": "A crooked 1920 town cut as a woodcut and projected like a silent film. The tint follows your clock, amber by day, blue at night: windows light up, smoke rises, a cat walks the roofs. The Didascalia title card counts down every hour. With a matching Ambient scene. AI-generated woodcut plates.",
       "category": "style",
+      "topic": "looks",
       "tags": [
         "halloween",
         "silent-film",
@@ -696,9 +720,8 @@
       "activeFrom": "2026-10-01T00:00:00+02:00",
       "activeUntil": "2026-11-02T23:59:59+01:00",
       "addedAt": "2026-10-02",
-      "updatedAt": "2026-10-02",
-      "codeFile": true,
-      "topic": "looks"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "workload-river",
@@ -890,8 +913,15 @@
       "authorSupporter": true,
       "supportersOnly": true,
       "locked": true,
+      "contents": {
+        "theme": 1,
+        "widgets": 4,
+        "scenes": 1,
+        "decks": 1
+      },
       "description": "A racing cluster drawn the way a current one is: black faces, fine graduations, one bright pointer, no chrome. CPU on a 100-line comb, GPU on a 48-segment bar, RAM on a half-circle capacity gauge, each naming what it measures and keeping a tell-tale on the last minute peak. Behind them, a circuit.",
       "category": "style",
+      "topic": "pc",
       "tags": [
         "racing",
         "cockpit",
@@ -910,7 +940,7 @@
       "shots": 4,
       "addedAt": "2026-08-25",
       "codeFile": true,
-      "topic": "pc"
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "atelier-78",
@@ -920,8 +950,13 @@
       "authorSupporter": true,
       "supportersOnly": true,
       "locked": true,
+      "contents": {
+        "widgets": 1,
+        "scenes": 1
+      },
       "description": "A working turntable, as a tile and as a full-screen Ambient scene. Lift the tonearm off the record and the music stops, put it back and it plays; turn the record to move through the track, flick it sideways to change record, swipe the wheel for volume and tap it to mute. Your album art is the label.",
       "category": "media",
+      "topic": "music-video",
       "tags": [
         "turntable",
         "vinyl",
@@ -939,9 +974,8 @@
       },
       "shots": 4,
       "addedAt": "2026-08-25",
-      "codeFile": true,
-      "updatedAt": "2026-11-21",
-      "topic": "music-video"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "workload",
@@ -981,8 +1015,15 @@
       "supportersOnly": true,
       "locked": true,
       "perfWarning": true,
+      "contents": {
+        "theme": 1,
+        "widgets": 1,
+        "scenes": 1,
+        "decks": 1
+      },
       "description": "A night pack built on a real orb web, and a tile where the web IS the gauge: three wedges, one each for CPU, GPU and RAM, each woven out to its own load, with the spider sitting on the busiest. Plus a scene that hangs you from a line down an avenue, sun setting at the end of it.",
       "category": "style",
+      "topic": "pc",
       "tags": [
         "silk",
         "gauge",
@@ -1000,9 +1041,8 @@
       "shots": 3,
       "active": false,
       "addedAt": "2026-08-05",
-      "updatedAt": "2026-10-02",
-      "codeFile": true,
-      "topic": "pc"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "dgm-telemetry",
@@ -1094,8 +1134,13 @@
       "author": "xenon",
       "supportersOnly": true,
       "locked": true,
+      "contents": {
+        "widgets": 1,
+        "scenes": 1
+      },
       "description": "A herbarium you tend. Sow a specimen, let it grow in your real local weather, then hold the press and release inside the ink window. Each plate is engraved from its own seed and given a Latin name. Tap to open the codex full screen, and cross two plates to find new species.",
       "category": "fun",
+      "topic": "weather",
       "tags": [
         "game",
         "botanical",
@@ -1113,9 +1158,8 @@
       "shots": 3,
       "active": false,
       "addedAt": "2026-07-27",
-      "updatedAt": "2026-09-26",
-      "codeFile": true,
-      "topic": "weather"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "abisso",
@@ -1124,8 +1168,14 @@
       "author": "xenon",
       "supportersOnly": true,
       "locked": true,
+      "contents": {
+        "theme": 1,
+        "widgets": 1,
+        "scenes": 1
+      },
       "description": "The deep ocean at night: jellyfish and marine snow in the backdrop, a calm Ambient clock, and the Dive widget where CPU load becomes dive depth. Descend from sunlight to the hadal zone, meet the anglerfish under heavy load, and a hydrothermal vent ignites when the CPU runs hot.",
       "category": "style",
+      "topic": "looks",
       "tags": [
         "ocean",
         "dark",
@@ -1144,9 +1194,8 @@
       "active": false,
       "activeUntil": "2026-08-24T23:59:59+02:00",
       "addedAt": "2026-07-23",
-      "updatedAt": "2026-09-26",
-      "codeFile": true,
-      "topic": "looks"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "lakeside",
@@ -1185,9 +1234,15 @@
       "authorSupporter": true,
       "supportersOnly": true,
       "locked": true,
+      "contents": {
+        "theme": 1,
+        "widgets": 1,
+        "scenes": 1
+      },
       "featured": "on",
       "description": "An impasto night sky in the spirit of Van Gogh. The stars and swirls really move, the widget paints CPU, GPU and temperature as brushstrokes, and the Ambient scene shows only the time, the weather and what is playing.",
       "category": "style",
+      "topic": "pc",
       "tags": [
         "vangogh",
         "painterly",
@@ -1207,17 +1262,21 @@
       "active": false,
       "activeUntil": "2026-08-24T23:59:59+02:00",
       "addedAt": "2026-07-23",
-      "updatedAt": "2026-09-26",
-      "codeFile": true,
-      "topic": "pc"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "kintsugi",
       "kind": "bundle",
       "name": "Kintsugi",
       "author": "xenon",
+      "contents": {
+        "theme": 1,
+        "scenes": 1
+      },
       "description": "Dark urushi lacquer mended with veins of gold, inspired by Japanese kintsugi. Ships a light and a dark palette, an animated golden-seams background and a matching Ambient clock scene.",
       "category": "style",
+      "topic": "looks",
       "tags": [
         "gold",
         "dark",
@@ -1235,15 +1294,20 @@
       "shots": 2,
       "addedAt": "2026-07-23",
       "codeFile": true,
-      "topic": "looks"
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "limnograph",
       "kind": "bundle",
       "name": "Limnograph",
       "author": "xenon",
+      "contents": {
+        "theme": 1,
+        "scenes": 1
+      },
       "description": "A 1970s alpine field station built around a mountain-lake photograph. Frosted survey panels, slow natural water refraction, and a fullscreen Ambient logbook with local time and live weather.",
       "category": "style",
+      "topic": "weather",
       "tags": [
         "alpine",
         "lake",
@@ -1262,15 +1326,20 @@
       "shots": 3,
       "addedAt": "2026-07-23",
       "codeFile": true,
-      "topic": "weather"
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "afterimage",
       "kind": "bundle",
       "name": "Afterimage",
       "author": "xenon",
+      "contents": {
+        "theme": 1,
+        "scenes": 1
+      },
       "description": "An early-2000s night-city desktop for Xenon. Opaque indigo panels clean up every native widget, the wallpaper drifts like a film exposure, and Ambient pairs a large clock with a live monthly calendar. Accent colours stay user-customizable.",
       "category": "style",
+      "topic": "looks",
       "tags": [
         "night-city",
         "minimal",
@@ -1289,7 +1358,7 @@
       "shots": 2,
       "addedAt": "2026-07-23",
       "codeFile": true,
-      "topic": "looks"
+      "updatedAt": "2026-12-02"
     },
     {
       "id": "daybook",
@@ -1880,8 +1949,14 @@
       "author": "xenon",
       "authorSupporter": true,
       "perfWarning": true,
+      "contents": {
+        "theme": 1,
+        "widgets": 1,
+        "scenes": 1
+      },
       "description": "A warm, minimal pack: an amber theme on deep espresso with the animated 'Bruma d'Ambra' background, a redesigned weather widget (temperature-forward, with an essential hourly strip) and an Ambient screensaver showing clock and weather.",
       "category": "style",
+      "topic": "looks",
       "tags": [
         "warm",
         "minimal",
@@ -1898,9 +1973,8 @@
       },
       "shots": 3,
       "addedAt": "2026-07-20",
-      "codeFile": true,
-      "updatedAt": "2026-07-20",
-      "topic": "looks"
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "teleprompter",
@@ -2129,8 +2203,16 @@
       "author": "xenon",
       "authorSupporter": true,
       "perfWarning": true,
+      "contents": {
+        "theme": 1,
+        "pages": 1,
+        "widgets": 1,
+        "scenes": 1,
+        "decks": 1
+      },
       "description": "The whole Nocturne look in one install: the theme with its drifting backdrop, the now-playing widget, the ambient clock scene, the Deck profile and the desk page.",
       "category": "style",
+      "topic": "looks",
       "tags": [
         "theme",
         "pack",
@@ -2138,16 +2220,15 @@
         "dark"
       ],
       "appVersionMin": "4.4.0",
-      "shots": 1,
-      "addedAt": "2026-07-19",
-      "codeFile": true,
       "preview": {
         "accent": "#5cc9a7",
         "bg": "#0b0f14",
         "text": "#e6ecea"
       },
-      "updatedAt": "2026-07-19",
-      "topic": "looks"
+      "shots": 1,
+      "addedAt": "2026-07-19",
+      "updatedAt": "2026-12-02",
+      "codeFile": true
     },
     {
       "id": "tranquility",
