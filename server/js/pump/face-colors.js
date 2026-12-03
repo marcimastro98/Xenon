@@ -41,9 +41,19 @@
   // A pick from album-theme.js as the ring's colours; a grey picture lights it white.
   const asList = (pick) => (pick ? [pick.led, ...pick.ledPalette.filter((c) => c !== pick.led)].slice(0, 3) : [WHITE]);
 
+  // A colour as #rrggbb. The face's colours are registered as <color> (PumpFace.css @property),
+  // so the page gives them back as rgb(), never as they were written.
+  const RGB = /^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/;
+  function asHex(value) {
+    const v = value.trim().toLowerCase();
+    if (HEX.test(v)) return v;
+    const m = RGB.exec(v);
+    return m ? `#${m.slice(1, 4).map((n) => Math.min(255, Number(n)).toString(16).padStart(2, '0')).join('')}` : '';
+  }
+
   function ownColours(layer) {
     const style = getComputedStyle(layer);
-    const list = OWN_TOKENS.map((t) => style.getPropertyValue(t).trim().toLowerCase()).filter((c) => HEX.test(c));
+    const list = OWN_TOKENS.map((t) => asHex(style.getPropertyValue(t))).filter(Boolean);
     return list.length ? list : [WHITE];
   }
 
