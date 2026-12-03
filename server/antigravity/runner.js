@@ -22,6 +22,7 @@ const MAX_PROMPT = 8000;
 const MAX_THREADS = 12;
 const MAX_MESSAGES = 40;
 const MAX_RUNNING = 3;
+const EXIT_WAIT_MS = 5000;
 const MAX_TEXT = 20000;
 const RUN_TIMEOUT_MS = 15 * 60 * 1000;
 const PUSH_EVERY_MS = 300;
@@ -125,6 +126,9 @@ function createRunner({ bridge, loadHistory = async () => [], onChange = () => {
     const exe = await resolve();
     if (!exe) return { ok: false, error: 'not_installed' };
     const thread = await threadFor({ threadId: String(body.threadId || ''), conversationId, prompt });
+    // agy's answer is in a moment before its process exits: a turn sent then waits for that exit.
+    const ending = running.get(thread.id);
+    if (ending && thread.status !== 'running') await Promise.race([ending.closed, new Promise((r) => setTimeout(r, EXIT_WAIT_MS))]);
     if (running.has(thread.id) || thread.status === 'running') return { ok: false, error: 'busy' };
     const known = bridge.cwdFor(thread.conversationId);
     const cwd = known && await isDir(known) ? known : await home();
@@ -150,7 +154,9 @@ function createRunner({ bridge, loadHistory = async () => [], onChange = () => {
       push();
       return;
     }
+    /** @type {{ child: import('node:child_process').ChildProcess, cancelled: boolean, timedOut: boolean, timer?: NodeJS.Timeout, exited?: () => void, closed?: Promise<void> }} */
     const job = { child, cancelled: false, timedOut: false };
+    job.closed = new Promise((r) => { job.exited = r; });
     job.timer = setTimeout(() => { job.timedOut = true; child.kill(); }, RUN_TIMEOUT_MS);
     running.set(thread.id, job);
     let err = '';
@@ -162,6 +168,7 @@ function createRunner({ bridge, loadHistory = async () => [], onChange = () => {
     const finish = (code) => {
       if (running.get(thread.id) !== job) return;
       running.delete(thread.id);
+      job.exited?.();
       clearTimeout(job.timer);
       const flag = code !== 0 && !reply.text && !job.cancelled && (UNKNOWN_FLAG_RE.exec(err) || [])[1];
       if (flag && AGY_OPTIONAL.includes(flag) && !skipped.has(flag)) {

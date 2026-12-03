@@ -35,6 +35,7 @@ process.stdin.on('end', () => {
   out({ event: 'step_update', step_update: { tool_name: 'view_file' } });
   out({ event: 'step_update', step_update: { text_delta: 'Echo: ' } });
   out({ event: 'result', result: { status: 'SUCCESS', response: 'Echo: ' + prompt } });
+  if (prompt === 'linger') setTimeout(() => {}, 400);
 });`;
 
 async function rig() {
@@ -74,6 +75,15 @@ test('runner: a turn runs sandboxed in the empty work folder, the prompt on stdi
   assert.ok(l.argv.includes('--mode=accept-edits'), 'a mode the tile does not offer falls back to asking');
   assert.ok(!l.argv.some((a) => a.includes('list the files')), 'never on the command line');
   assert.equal(JSON.parse(l.input).message.content, 'list the files');
+});
+
+test('runner: a turn sent once the answer is in waits for agy to exit, it is never refused as busy', async () => {
+  const { runner } = await rig();
+  const first = await runner.start({ prompt: 'linger' });
+  await until(() => runner.snapshot()[0].status === 'done');
+  const again = await runner.start({ prompt: 'two', threadId: first.threadId });
+  assert.deepEqual(again, { ok: true, threadId: first.threadId });
+  await until(() => runner.snapshot()[0].status === 'done' && runner.snapshot()[0].messages.length === 4);
 });
 
 test('runner: the next turn resumes the conversation in the folder its hooks reported', async () => {
