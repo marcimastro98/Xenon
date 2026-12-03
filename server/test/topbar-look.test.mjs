@@ -14,6 +14,7 @@ import { engineSource } from './engine-source.mjs';
 
 const require = createRequire(import.meta.url);
 const L = require('../js/topbar/topbar-look.js');
+const { apply } = require('../js/topbar/topbar-look-apply.js');
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const CSS = read('../components/Topbar/TopbarLook.css');
 const INDEX = read('../index.html');
@@ -192,7 +193,7 @@ test('apply sets only what differs and takes it all back on reset', () => {
   globalThis.window = { t: (k) => (k === 'ui_lock' ? 'Lock' : k) };
   try {
     const { doc, root, lock, label, xenon } = fakeDoc();
-    L.apply({ surface: 'glass', color: '#102030', accent: 'lock', toastPlace: 'top-right',
+    apply({ surface: 'glass', color: '#102030', accent: 'lock', toastPlace: 'top-right',
       buttons: { lock: { label: 'Chiudi', color: '#ff0000' } } }, doc);
     assert.equal(root.getAttribute('data-tb-surface'), 'glass');
     assert.equal(root.getAttribute('data-tb-accent'), 'lock');
@@ -206,7 +207,7 @@ test('apply sets only what differs and takes it all back on reset', () => {
     assert.equal(lock.classList.contains('tb-accent'), true);
     assert.equal(xenon.classList.contains('tb-accent'), false);
 
-    L.apply(null, doc);
+    apply(null, doc);
     for (const k of ['data-tb-surface', 'data-tb-accent', 'data-tb-toast-place']) assert.equal(root.getAttribute(k), null, k);
     assert.equal(root.style.get('--tb-color'), undefined);
     assert.equal(label.getAttribute('data-i18n'), 'ui_lock');
@@ -252,4 +253,37 @@ test('the marks a theme leaves come back clean, and never leave in a shared bar'
   const shared = L.asOwn(L.withThemePart(null, { shape: 'square' }));
   assert.equal(shared.shape, 'square');
   assert.ok(!('fromTheme' in shared) && !('ownPart' in shared));
+});
+
+test("a theme's bar leaves with the theme and gives back the person's own bar", () => {
+  const own = { surface: 'glass', opacity: 45, blur: 18, buttons: { lock: { label: 'Chiudi' } } };
+  const first = L.afterTheme(own, { surface: 'solid', shape: 'pill' });
+  assert.equal(first.surface, 'solid');
+  assert.equal(first.fromTheme, true);
+  assert.equal(first.buttons.lock.label, 'Chiudi', 'the buttons are the person\'s, never the theme\'s');
+  // A second theme with its own bar replaces the first and still remembers the bar under both.
+  const second = L.afterTheme(first, { surface: 'clear' });
+  assert.equal(second.surface, 'clear');
+  const back = L.afterTheme(second, null);
+  assert.equal(back.surface, 'glass');
+  assert.equal(back.opacity, 45);
+  assert.equal(back.shape, L.DEFAULTS.shape);
+  assert.equal(back.fromTheme, undefined, 'the bar is the person\'s own again');
+  assert.equal(back.buttons.lock.label, 'Chiudi');
+});
+
+test('a theme without a bar leaves a bar the person set, and the default bar comes back after a theme', () => {
+  assert.equal(L.afterTheme({ surface: 'glass' }, null), null, 'nothing to write');
+  assert.equal(L.afterTheme(L.DEFAULTS, undefined), null);
+  const back = L.afterTheme(L.afterTheme(L.DEFAULTS, { surface: 'solid' }), null);
+  assert.deepEqual(plain(back), plain(L.DEFAULTS));
+  // Changed by hand, the bar is the person's: no later theme takes it away.
+  assert.equal(L.afterTheme(L.asOwn(L.afterTheme(L.DEFAULTS, { surface: 'solid' })), null), null);
+});
+
+test('a stored theme flag is read flat and never nests one own part inside another', () => {
+  const look = L.normalize({ fromTheme: true, ownPart: { surface: 'glass', fromTheme: true, ownPart: { surface: 'solid' } } });
+  assert.equal(look.ownPart.surface, 'glass');
+  assert.equal('ownPart' in look.ownPart, false);
+  assert.equal(L.normalize({ fromTheme: 'yes', ownPart: { surface: 'glass' } }).fromTheme, undefined);
 });

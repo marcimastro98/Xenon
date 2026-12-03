@@ -226,6 +226,17 @@
       "server/test/quality-browser.test.mjs": "Names the path only to ask whether the ratchet counts it as a browser script; it never opens the file.",
       "tools/build-demo.mjs": "Writes the demo page from server/index.html and puts its own layer right after the tag of js/grid/data-stream.js, the script that runs after main.js and makes the stream the demo stands in for. server/test/demo-build.test.mjs holds that tag to one.",
       "tools/site-review/forms.mjs": "Names main.js as the file of a widget in a sample audit report; it never opens the dashboard's file."
+    },
+    "server/js/topbar/topbar-look.js": {
+      "server/ai/ai-preset-checks.js": "Requires the file under Node for the bar's rules (normalize, the theme part, the presets). Only the half that writes on the page left, and Node never had a page, so it keeps working as it did.",
+      "server/ai/ai-preset-reference.js": "Requires the file under Node for the bar's rules (normalize, the theme part, the presets). Only the half that writes on the page left, and Node never had a page, so it keeps working as it did.",
+      "server/js/presets/topbar-share.js": "Requires the file under Node for the bar's rules (normalize, the theme part, the presets). Only the half that writes on the page left, and Node never had a page, so it keeps working as it did.",
+      "server/server.js": "Requires the file under Node for the bar's rules (normalize, the theme part, the presets). Only the half that writes on the page left, and Node never had a page, so it keeps working as it did.",
+      "server/settings/defaults-screen.js": "Requires the file under Node for the bar's rules (normalize, the theme part, the presets). Only the half that writes on the page left, and Node never had a page, so it keeps working as it did.",
+      "server/settings/normalize-screen.js": "Requires the file under Node for the bar's rules (normalize, the theme part, the presets). Only the half that writes on the page left, and Node never had a page, so it keeps working as it did.",
+      "server/js/topbar/topbar-look-apply.js": "The half that left: it requires the rules under Node and reads window.TopbarLook in a page, where it loads right after the file.",
+      "server/test/ai-presets-reference.test.mjs": "Requires the rules under Node, as the engine does; nothing it checks moved.",
+      "server/test/server-settings-slice.mjs": "Hands the rules to the settings normalizer under Node, as server.js does; nothing it uses moved."
     }
   }
 }

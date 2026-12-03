@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5850,
+  "total": 5848,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -1228,7 +1228,6 @@
     "server/js/topbar/topbar-button-options.js complexity/useOptionalChain": 1,
     "server/js/topbar/topbar-layout-panel.js complexity/useArrowFunction": 1,
     "server/js/topbar/topbar-look.js complexity/useArrowFunction": 2,
-    "server/js/topbar/topbar-look.js complexity/useOptionalChain": 2,
     "server/js/topbar/topbar-look.js suspicious/noControlCharactersInRegex": 2,
     "server/js/topbar/topbar-minimal.js complexity/useArrowFunction": 1,
     "server/js/topbar/topbar-minimal.js complexity/useOptionalChain": 17,

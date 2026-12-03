@@ -2560,14 +2560,9 @@
       // theme must never wipe the user's current typeface.
       const uiFont = await writeEmbeddedFont(data.fontData, tx);
       if (uiFont) patch.uiFont = uiFont;
-      // A theme's bar style lands on the user's own bar: their buttons, rails
-      // and notification place are kept. A theme without one leaves a bar the
-      // user set, and gives it back when the theme before had put its own on.
-      const Bar = window.TopbarLook;
-      if (Bar) {
-        if (data.topbarLook) patch.topbarLook = Bar.withThemePart(HS().topbarLook, data.topbarLook);
-        else if (Bar.normalize(HS().topbarLook).fromTheme) patch.topbarLook = Bar.withoutThemePart(HS().topbarLook);
-      }
+      // A theme's bar style lands on the user's own bar and leaves with the theme (TopbarLook.afterTheme).
+      const bar = window.TopbarLook?.afterTheme(HS().topbarLook, data.topbarLook);
+      if (bar) patch.topbarLook = bar;
       if (!Object.keys(patch).length) return false;
       try {
         // normalizeSettings rebuilds known keys only, coercing each field (hex,

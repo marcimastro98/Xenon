@@ -146,5 +146,5 @@ test('saved themes, theme codes and theme import all use the theme part', () => 
   assert.match(SETTINGS, /\? TopbarLook\.withThemePart\(hubSettings\.topbarLook, theme\.topbarLook\)\n\s*: TopbarLook\.withoutThemePart\(hubSettings\.topbarLook\)/);
   const share = read('../js/presets/preset-share.js');
   assert.match(share, /const bar = window\.TopbarLook \? TopbarLook\.themePart\(s\.topbarLook\) : null;\n\s*if \(bar\) out\.topbarLook = bar;/);
-  assert.match(share, /if \(data\.topbarLook\) patch\.topbarLook = Bar\.withThemePart\(HS\(\)\.topbarLook, data\.topbarLook\);\n\s*else if \(Bar\.normalize\(HS\(\)\.topbarLook\)\.fromTheme\) patch\.topbarLook = Bar\.withoutThemePart\(HS\(\)\.topbarLook\);/);
+  assert.match(share, /const bar = window\.TopbarLook\?\.afterTheme\(HS\(\)\.topbarLook, data\.topbarLook\);\n\s*if \(bar\) patch\.topbarLook = bar;/);
 });

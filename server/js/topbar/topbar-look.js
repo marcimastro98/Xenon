@@ -7,8 +7,9 @@
 // one place can never be dropped by the other on the next save.
 //
 // Every default reproduces the bar as it was before this setting existed, and
-// apply() writes nothing for a default value: an existing user sees no change,
-// and the CSS for each choice lives behind its own :root[data-tb-*] attribute.
+// apply() (js/topbar/topbar-look-apply.js) writes nothing for a default value: an
+// existing user sees no change, and the CSS for each choice lives behind its own
+// :root[data-tb-*] attribute.
 (function (root, factory) {
   const api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -205,6 +206,13 @@
     return asOwn(look);
   }
 
+  // The bar once a theme is applied: its part laid on or, for a theme without one, the
+  // person's own bar back when the theme before had put its own on. null: the bar stays.
+  function afterTheme(value, part) {
+    if (part) return withThemePart(value, part);
+    return normalize(value).fromTheme ? withoutThemePart(value) : null;
+  }
+
   // `look` as the person's own bar: what a theme left behind is forgotten. For a change
   // made by hand, and for a bar shared as a code.
   function asOwn(value) {
@@ -286,113 +294,10 @@
     return 'data-tb-' + key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
   }
 
-  // ── Browser side ──────────────────────────────────────────────────────────
-
-  // The visible label of a bar button: its first plain <span> (the update dot
-  // and the Store dot carry classes and are left alone).
-  function labelSpan(el) {
-    for (const child of el.children) {
-      if (child.tagName === 'SPAN' && !child.className) return child;
-    }
-    return null;
-  }
-
-  function applyLabel(el, text) {
-    const span = labelSpan(el);
-    if (!span) return;
-    if (text) {
-      // Keep the translation key aside so a reset gets the translated word back,
-      // and drop it so a language change does not overwrite the user's label.
-      if (!span.hasAttribute('data-tb-key')) {
-        span.setAttribute('data-tb-key', span.getAttribute('data-i18n') || '');
-        span.setAttribute('data-tb-text', span.textContent);
-      }
-      span.removeAttribute('data-i18n');
-      span.textContent = text;
-      return;
-    }
-    if (!span.hasAttribute('data-tb-key')) return;
-    const key = span.getAttribute('data-tb-key');
-    const text0 = span.getAttribute('data-tb-text') || '';
-    if (key) span.setAttribute('data-i18n', key);
-    span.textContent = key && typeof window.t === 'function' ? window.t(key) : text0;
-    span.removeAttribute('data-tb-key');
-    span.removeAttribute('data-tb-text');
-  }
-
-  function applyIcon(el, icon) {
-    const own = el.querySelector(':scope > svg:not(.tb-icon)');
-    const prev = el.querySelector(':scope > svg.tb-icon');
-    const lib = typeof window.DeckIcons === 'object' && window.DeckIcons;
-    const wanted = icon && lib && lib.has(icon) ? icon : '';
-    if (prev && prev.getAttribute('data-icon') === wanted) return;
-    if (prev) prev.remove();
-    // A class, not `hidden`: the hidden property does nothing on an SVG element.
-    if (own) own.classList.toggle('tb-icon-off', !!wanted);
-    if (!wanted) return;
-    const svg = lib.el(wanted);
-    svg.classList.add('tb-icon');
-    svg.setAttribute('data-icon', wanted);
-    el.insertBefore(svg, el.firstChild);
-  }
-
-  function applyButton(el, b) {
-    const o = b || { icon: '', label: '', labelMode: 'auto', color: '', bg: '' };
-    if (o.color) el.style.setProperty('--tb-btn-fg', o.color); else el.style.removeProperty('--tb-btn-fg');
-    if (o.bg) el.style.setProperty('--tb-btn-bg', o.bg); else el.style.removeProperty('--tb-btn-bg');
-    el.classList.toggle('tb-btn-fg', !!o.color);
-    el.classList.toggle('tb-btn-bg', !!o.bg);
-    el.classList.toggle('tb-label-always', o.labelMode === 'always');
-    el.classList.toggle('tb-label-never', o.labelMode === 'never');
-    applyLabel(el, o.label);
-    applyIcon(el, o.icon);
-  }
-
-  // The element of a button id: a built-in one by its selector, a widget's by
-  // its data-tb-id (set where the widget button is created).
-  function buttonEl(doc, id) {
-    if (BUTTON_SELECTORS[id]) return doc.querySelector(BUTTON_SELECTORS[id]);
-    return SDK_BUTTON_RE.test(id) ? doc.querySelector('[data-tb-id="' + id + '"]') : null;
-  }
-
-  function apply(value, doc) {
-    const d = doc || (typeof document !== 'undefined' ? document : null);
-    if (!d || !d.documentElement) return;
-    const rootEl = d.documentElement;
-    const look = normalize(value);
-    const { attrs, vars } = tokens(look);
-    const toastBefore = rootEl.getAttribute(attrName('toastPlace'));
-    for (const key of Object.keys(attrs)) {
-      if (attrs[key] === null) rootEl.removeAttribute(attrName(key));
-      else rootEl.setAttribute(attrName(key), attrs[key]);
-    }
-    for (const name of Object.keys(vars)) {
-      if (vars[name] === null) rootEl.style.removeProperty(name);
-      else rootEl.style.setProperty(name, vars[name]);
-    }
-    for (const id of BUTTON_IDS) {
-      const el = buttonEl(d, id);
-      if (!el) continue;
-      el.classList.toggle('tb-accent', look.accent === id && id !== DEFAULTS.accent);
-      applyButton(el, look.buttons[id]);
-    }
-    for (const el of d.querySelectorAll('[data-tb-id]')) {
-      applyButton(el, look.buttons[el.getAttribute('data-tb-id')]);
-    }
-    // The capsule's size and corners shape the cutout in the tile beneath it,
-    // which is measured, not derived: measure again.
-    const minimal = typeof window !== 'undefined' && window.TopbarMinimal;
-    if (minimal && typeof minimal.reflowIsland === 'function') minimal.reflowIsland();
-    // A toast already on screen moves out of (or back into) the capsule at once.
-    const toast = typeof window !== 'undefined' && window.XenonToast;
-    if (toastBefore !== attrs.toastPlace && toast && typeof toast.refresh === 'function') toast.refresh();
-  }
-
   return {
     CHOICES, DEFAULTS, BUTTON_IDS, BUTTON_SELECTORS, LABEL_MAX, MAX_BUTTONS, RAIL_KEEPERS,
     PRESETS, PRESET_IDS, PRESET_KEYS, withPreset, presetOf, THEME_KEYS, themePart, withThemePart,
-    withoutThemePart, asOwn,
-    normalize, normalizeButton, normalizeHex, normalizeLabel, isButtonId,
-    tokens, attrName, apply, buttonEl,
+    withoutThemePart, afterTheme, asOwn,
+    normalize, normalizeButton, normalizeHex, normalizeLabel, isButtonId, tokens, attrName,
   };
 });
