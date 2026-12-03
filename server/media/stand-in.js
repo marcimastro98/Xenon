@@ -8,8 +8,7 @@ const { F } = require('../audio/svv-csv.js');
 const gameDetect = require('../performance/gamedetect.js');
 const { mediaNow } = require('./now-state.js');
 const { heardPlayer } = require('./heard.js');
-const { hydrateArtwork } = require('./artwork-lookup.js');
-const { applyStickyThumb } = require('./cover-memory.js');
+const { attachCover } = require('./cover-memory.js');
 const { soundingRows } = require('./sounding-rows.js');
 
 async function mediaStandIn(error) {
@@ -18,7 +17,7 @@ async function mediaStandIn(error) {
     // which the lyrics would read as a seek back.
     return liveMediaSnapshot(mediaNow.cache.data, Date.now() - mediaNow.cache.updatedAt);
   }
-  const fallback = applyStickyThumb(await hydrateArtwork(normalizeMedia(await getMediaFallback(error))));
+  const fallback = await attachCover(normalizeMedia(await getMediaFallback(error)));
   // Begun before a press, this read has not heard it.
   if (Date.now() < mediaNow.holdUntil) return mediaNow.cache.data;
   mediaNow.cache = { data: fallback, updatedAt: Date.now() };

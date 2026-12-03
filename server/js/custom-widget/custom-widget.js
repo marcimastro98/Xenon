@@ -468,7 +468,8 @@
   const lastData = {};        // stream → last payload (seed for late frames)
   let discordSeedInflight = null;   // shared one-shot seed of the `discord` stream
   const {
-    HISTORY_STREAMS, streamHistory, historySeed, withFanLabels, historyPrune, historyPush,
+    HISTORY_STREAMS, streamHistory, historySeed, withFanLabels, withMediaCover, historyPrune,
+    historyPush,
   } = window.CustomWidgetStreamData;
   // Deck states published by widgets over the bridge, keyed "pkg/stateId".
   // Authoritative copy — pushed wholesale into the Deck snapshot on change.
@@ -2168,13 +2169,12 @@
     }
   });
 
-  // SSE relay (called from main.js): cache + fan out to granted, ready frames.
-  // Always cache lastData so a frame returning to view gets fresh data on the next
-  // tick, but don't post to a hidden tab or to a frame parked on a non-current pager
-  // page — a sandboxed widget shouldn't re-render (or wake its timers) off-screen.
+  // SSE relay (main.js): cache lastData for a frame coming back, post to granted, ready frames only,
+  // never to a hidden tab or an off-page frame: a sandboxed widget must not wake off-screen.
   function onData(stream, payload) {
     if (stream === 'system') payload = withFanLabels(payload);
     else if (stream === 'agenda') payload = Readers.agenda(payload);
+    else if (stream === 'media') payload = withMediaCover(payload);
     lastData[stream] = payload;
     if (HISTORY_STREAMS[stream] && payload && !payload.problem) historyPush(stream, payload, Date.now());
     for (const [, entry] of frames) {

@@ -1617,8 +1617,6 @@ const { setMediaPreferredSource } = require('./media/preferred-source-set.js');
 // inside it would reach nobody until they update.
 
 
-const { hydrateArtwork } = require('./media/artwork-lookup.js');
-
 const { getWeather } = require('./weather/get-weather.js');
 
 const { getCpuUsage } = require('./system/cpu-usage.js');
@@ -1637,7 +1635,7 @@ const { getNetworkInfo } = require('./system/network-info.js');
 
 const { getDiskIo } = require('./system/disk-io.js');
 
-const { applyStickyThumb, mediaForBroadcast } = require('./media/cover-memory.js');
+const { attachCover, mediaForBroadcast } = require('./media/cover-memory.js');
 
 async function getMediaInfo(force = false) {
   if (!force && Date.now() < mediaNow.holdUntil) return mediaNow.cache.data;
@@ -1652,7 +1650,7 @@ async function getMediaInfo(force = false) {
     const data = (await heardInsteadOf(read)) || read;
     // Aged from when the host answered: an online cover lookup can take seconds.
     const readAt = Date.now();
-    const hydrated = applyStickyThumb(await hydrateArtwork(data));
+    const hydrated = await attachCover(data);
     mediaNow.cache = { data: hydrated, updatedAt: readAt };
     return liveMediaSnapshot(hydrated, Date.now() - readAt);
   } catch (e) {

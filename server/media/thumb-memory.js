@@ -22,7 +22,9 @@ const thumbMemory = {
   // payload omits one for the same track. So strip the thumbnail from BROADCASTS
   // while the track is unchanged — the SSE connect-seed and GET /media still carry
   // it in full so a fresh or reconnecting client always gets the art. The key
-  // mirrors the client's `trackKey` so we re-send whenever the client would clear.
+  // is the client's `trackKey` and the picture sent with it, so we re-send whenever
+  // the client would clear and when a track's cover changes (an online lookup first,
+  // the player's own a moment later).
   lastSentKey: null,
 };
 

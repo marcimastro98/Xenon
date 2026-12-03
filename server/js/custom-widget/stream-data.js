@@ -1,5 +1,5 @@
 // What the host does to a stream's data before a frame gets it: the last minutes it keeps for a
-// chart, and the names the user gave the fans.
+// chart, the names the user gave the fans, and the song's cover between updates.
 'use strict';
 
 (() => {
@@ -35,6 +35,24 @@
     return touched ? { ...payload, fans } : payload;
   }
 
+  // The server sends a song's cover once and leaves it out of the updates that follow for the
+  // same song (server/media/cover-memory.js mediaForBroadcast). The dashboard's Media tile keeps
+  // it (js/media/now-playing.js _lastThumb), but the host hands a frame that starts, or comes
+  // back on screen, mid-song the last update it has, and the pages with no Media tile (a layer
+  // window, "Widgets only", a pump screen, a scene) never kept it at all: a widget drew the
+  // song with no cover until the next one. Kept per song with the same key; copy-on-write.
+  const mediaCover = { key: '', url: '' };
+  function withMediaCover(payload) {
+    if (!payload || typeof payload !== 'object') return payload;
+    const key = `${payload.title || ''}|${payload.artist || payload.album || ''}`;
+    if (typeof payload.thumbnail === 'string' && payload.thumbnail) {
+      Object.assign(mediaCover, { key, url: payload.thumbnail });
+      return payload;
+    }
+    if (!payload.active || key !== mediaCover.key) Object.assign(mediaCover, { key: '', url: '' });
+    return mediaCover.url ? { ...payload, thumbnail: mediaCover.url } : payload;
+  }
+
   function historyPrune(stream, now) {
     const cfg = HISTORY_STREAMS[stream];
     const ring = streamHistory[stream];
@@ -52,6 +70,7 @@
   }
 
   window.CustomWidgetStreamData = {
-    HISTORY_STREAMS, streamHistory, historySeed, withFanLabels, historyPrune, historyPush,
+    HISTORY_STREAMS, streamHistory, historySeed, withFanLabels, withMediaCover, historyPrune,
+    historyPush,
   };
 })();
