@@ -23,7 +23,9 @@
   const TEXT_WAIT_MS = 150;
   const LIVE = '/pump-live/';
   const PICTURE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
-  const PICTURE_MAX = 6 * 1024 * 1024;
+  // 6 MB: read into a data URL it grows by 4/3, and the screens take one of 8 MiB at most
+  // (OWN_PICTURE_MAX in tools/site-kits/pump-boot.js).
+  const PICTURE_MAX = 6 * 1000 * 1000;
   const XENON = [{ r: 110, g: 231, b: 135 }, { r: 138, g: 180, b: 248 }, { r: 255, g: 215, b: 94 }];
   const ALERT = { r: 110, g: 231, b: 135 };
   const DARK = { r: 0, g: 0, b: 0 };
@@ -87,7 +89,9 @@
       heads.forEach((head, i) => {
         const spec = HEADS[head.id];
         const f = document.createElement('iframe');
-        f.title = head.node.querySelector('.pl-name')?.textContent.trim() || '';
+        // "CORSAIR iCUE LINK, Round, 2.1 in": the name and its size, not run together.
+        const name = head.node.querySelector('.pl-name');
+        f.title = name ? [...name.childNodes].map((n) => n.textContent.trim()).filter(Boolean).join(', ') : '';
         f.tabIndex = -1;
         f.setAttribute('aria-hidden', 'true');
         f.width = f.height = String(spec.px);

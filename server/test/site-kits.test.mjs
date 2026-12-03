@@ -60,3 +60,17 @@ test('a picture from the visitor is an image of a known kind', () => {
   assert.ok(!re.test('data:text/html;base64,PGI+'));
   assert.ok(!re.test('https://example.com/a.png'));
 });
+
+test('a picture the page takes is one the screens take', () => {
+  // The page reads the file into a data URL, which base64 makes 4/3 as long, plus its prefix.
+  const shim = readFileSync(new URL('tools/site-kits/pump-boot.js', root), 'utf8');
+  const page = readFileSync(new URL('docs/pump-lights.js', root), 'utf8');
+  const bytes = (src, name) => {
+    const m = new RegExp(`const ${name} = ([0-9 *]+);`).exec(src);
+    assert.ok(m, name);
+    return m[1].split('*').reduce((n, f) => n * Number(f), 1);
+  };
+  const longest = Math.max(...['png', 'jpeg', 'gif', 'webp'].map((k) => `data:image/${k};base64,`.length));
+  const sent = longest + 4 * Math.ceil(bytes(page, 'PICTURE_MAX') / 3);
+  assert.ok(sent <= bytes(shim, 'OWN_PICTURE_MAX'), `${sent} characters is more than the screens take`);
+});
