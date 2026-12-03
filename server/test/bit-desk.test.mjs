@@ -324,6 +324,22 @@ test('it comes in a beam of light, and crumbles away when turned off, then goes'
   assert.equal(empty(r.last()), false);
 });
 
+// Between the last of its bits flying off and its first message on the next screen (SEND_DELAY_MS) a
+// move must wait: played there, it took the place of coming together, and it just appeared.
+test('on every screen: nothing it plays on its way takes the place of coming together', () => {
+  const displays = [{ id: 'left', x: 0, y: 0, primary: true }, { id: 'right', x: 3840, y: 0, primary: false }];
+  const r = rig({ warp: true, displays, bit: born({ desk: 'all', roam: 'stay' }) });
+  r.advance(100);
+  assert.equal(r.desk.hop(), true);
+  const { crumble, assemble } = bitCellsWarp.KINDS;
+  r.advance(crumble.n * crumble.ms + 1);
+  assert.equal(r.desk.play('wave'), false, 'not while it is on its way');
+  r.advance(100);
+  const there = r.messages().find((m) => m.monitor === 'right');
+  assert.equal(there.once.frames.length, assemble.n, 'it comes together there first');
+  assert.equal(r.desk.play('wave'), true, 'and plays again once it is there');
+});
+
 test('on every screen: it crumbles here and comes together on the next one, left to right', () => {
   const displays = [{ id: 'right', x: 3840, y: 0, primary: false }, { id: 'left', x: 0, y: 0, primary: true }];
   const r = rig({ warp: true, displays, bit: born({ desk: 'all', roam: 'stay' }) });
