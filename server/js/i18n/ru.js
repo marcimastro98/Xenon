@@ -4039,7 +4039,7 @@ module.exports = {
   lighting_desc_govee: 'Wi-Fi ленты, лампы и подсветка мониторов Govee. Включите «LAN Control» в настройках устройства в приложении Govee Home.',
   lighting_desc_lifx: 'Wi-Fi лампы и ленты LIFX в локальной сети (хаб не нужен).',
   lighting_desc_wled: 'Wi-Fi LED-ленты и контроллеры (подсветка ТВ, фоновый свет, самодельные проекты).',
-  lighting_desc_openrgb: 'RGB для ПК не от Corsair: ASUS Aura, MSI, Gigabyte, Razer, RAM, материнские платы. Установите OpenRGB («Скачать» открывает официальный сайт), запустите его и включите SDK Server (Settings → SDK Server → Start Server), затем нажмите «Сканировать». ⚠️ В OpenRGB → Settings → Supported Devices отключите детекторы Corsair, чтобы кулер остался под iCUE.',
+  lighting_desc_openrgb: 'RGB компьютера других брендов: ASUS Aura, MSI, Gigabyte, Razer, материнские платы и память, а также память Corsair, пока iCUE закрыт. Установите OpenRGB («Скачать» открывает его сайт) и откройте его. На вкладке SDK Server нажмите Start Server (если такой вкладки нет, сервер уже работает), затем нажмите «Добавить» ниже: адрес 127.0.0.1 означает этот ПК. В OpenRGB в Settings, Supported Devices отключите пункты Corsair для вентиляторов, хаба и охлаждения, чтобы они остались за iCUE или Xenon.',
   lighting_desc_hue: 'Лампы Philips Hue через локальный мост (без облачного аккаунта).',
   lighting_desc_nanoleaf: 'Панели и световые планки Nanoleaf в локальной сети.',
   lighting_desc_homeassistant: 'Свет под управлением Home Assistant (Hue, IKEA, Zigbee, Tuya…). Настройте Home Assistant в Настройки → Умный дом, затем нажмите «Сканировать»: совместимые лампы появятся здесь.',

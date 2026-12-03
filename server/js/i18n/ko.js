@@ -4065,7 +4065,7 @@ module.exports = {
   lighting_desc_govee: 'Govee Wi-Fi 스트립, 램프, 모니터 백라이트. Govee Home 앱의 장치 설정에서 "LAN 제어"를 활성화하세요.',
   lighting_desc_lifx: '로컬 네트워크의 LIFX Wi-Fi 전구 및 스트립 (허브 불필요).',
   lighting_desc_wled: 'Wi-Fi LED 스트립 및 컨트롤러 (TV 바이어스 조명, 앰비언트 조명, DIY 프로젝트).',
-  lighting_desc_openrgb: 'Corsair 외 PC RGB: ASUS Aura, MSI, Gigabyte, Razer, RAM, 메인보드. OpenRGB를 설치하고("다운로드"가 공식 사이트를 엽니다) 실행한 뒤 SDK Server를 켜세요(Settings → SDK Server → Start Server). 그런 다음 "검색"을 누르세요. ⚠️ OpenRGB → Settings → Supported Devices에서 Corsair 감지기를 비활성화하면 쿨러는 iCUE에 남습니다.',
+  lighting_desc_openrgb: '다른 브랜드의 PC RGB: ASUS Aura, MSI, Gigabyte, Razer, 메인보드와 메모리, 그리고 iCUE가 닫혀 있는 동안 Corsair 메모리. OpenRGB를 설치하고("다운로드"가 사이트를 엽니다) 실행하세요. SDK Server 탭에서 Start Server를 누르고(이 탭이 없으면 서버가 이미 실행 중입니다), 아래의 "추가"를 누르세요. 127.0.0.1이 이 PC입니다. OpenRGB의 Settings, Supported Devices에서 팬, 허브, 쿨러의 Corsair 항목을 끄면 iCUE나 Xenon에 남습니다.',
   lighting_desc_hue: '로컬 브리지를 통한 Philips Hue 전구 (클라우드 계정 불필요).',
   lighting_desc_nanoleaf: '로컬 네트워크의 Nanoleaf 패널 및 라이트 바.',
   lighting_desc_homeassistant: 'Home Assistant가 관리하는 조명(Hue, IKEA, Zigbee, Tuya 등). 설정 → 스마트 홈에서 Home Assistant를 구성한 뒤 "검색"을 누르면 호환 조명이 여기에 표시됩니다.',

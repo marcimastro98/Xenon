@@ -4065,7 +4065,7 @@ module.exports = {
   lighting_desc_govee: 'Govee Wi-Fi 灯带、灯具和显示器背光。请在 Govee Home 应用的设备设置中开启"局域网控制"。',
   lighting_desc_lifx: '局域网内的 LIFX Wi-Fi 灯泡和灯带（无需网桥）。',
   lighting_desc_wled: 'Wi-Fi LED 灯带和控制器（电视背光、氛围灯、DIY 项目）。',
-  lighting_desc_openrgb: '非 Corsair 的 PC RGB：ASUS Aura、MSI、技嘉、雷蛇、内存、主板。请自行安装 OpenRGB（"下载"会打开官方网站），运行后开启其 SDK Server（Settings → SDK Server → Start Server），然后点击"搜索"。⚠️ 在 OpenRGB → Settings → Supported Devices 中关闭 Corsair 检测器，散热器即可保留给 iCUE。',
+  lighting_desc_openrgb: '其他品牌的 PC RGB：ASUS Aura、MSI、技嘉、雷蛇、主板和内存，iCUE 关闭时也包括 Corsair 内存。安装 OpenRGB（“下载”会打开它的网站）并打开它。在 SDK Server 标签页点击 Start Server（没有这个标签页说明它的服务器已在运行），然后点击下方的“添加”：127.0.0.1 就是这台电脑。在 OpenRGB 的 Settings、Supported Devices 中关闭风扇、集线器和散热器的 Corsair 项，它们就会留给 iCUE 或 Xenon。',
   lighting_desc_hue: '通过本地网桥控制 Philips Hue 灯泡（无需云账户）。',
   lighting_desc_nanoleaf: '本地网络上的 Nanoleaf 灯板和灯条。',
   lighting_desc_homeassistant: '由 Home Assistant 管理的灯光（Hue、宜家、Zigbee、涂鸦等）。请在 设置 → 智能家居 中配置 Home Assistant，然后点击"搜索"，兼容的灯光会显示在这里。',

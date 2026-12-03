@@ -73,3 +73,19 @@ test('openrgb skips Corsair controllers so it never fights iCUE', () => {
   assert.ok(openrgb._isCorsairController({ name: 'K95 Platinum', vendor: 'Corsair' }));
   assert.ok(!openrgb._isCorsairController({ name: 'ASUS Aura MB', vendor: 'ASUSTek' }));
 });
+
+// OpenRGB is never found by Scan (lighting-external.js: manualOnly): the guide says to add it,
+// and the address of this PC is already in the field.
+test('the OpenRGB guide says to add it with this PC address, in every language, and never to scan', async () => {
+  const fs = await import('node:fs');
+  const dir = new URL('../js/i18n/', import.meta.url);
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
+    const line = fs.readFileSync(new URL(file, dir), 'utf8').split('\n').find((l) => l.includes('lighting_desc_openrgb:'));
+    assert.ok(line, file);
+    assert.match(line, /127\.0\.0\.1/, file);
+    assert.match(line, /SDK Server/, file);
+    assert.doesNotMatch(line, /Settings → SDK Server|⚠/, file);
+  }
+  const page = fs.readFileSync(new URL('../js/lighting/lighting-connections.js', import.meta.url), 'utf8');
+  assert.match(page, /if \(p\.id === 'openrgb'\) input\.value = OPENRGB_HERE;/);
+});

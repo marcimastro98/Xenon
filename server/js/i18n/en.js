@@ -4071,7 +4071,7 @@ module.exports = {
   lighting_desc_govee: 'Govee Wi-Fi strips, lamps and monitor backlights. Enable "LAN Control" in the device settings of the Govee Home app.',
   lighting_desc_lifx: 'LIFX Wi-Fi bulbs and strips on the local network (no hub needed).',
   lighting_desc_wled: 'Wi-Fi LED strips & controllers (TV bias lighting, ambient lights, DIY projects).',
-  lighting_desc_openrgb: 'Non-Corsair PC RGB: ASUS Aura, MSI, Gigabyte, Razer, RAM, motherboards. Install OpenRGB ("Download" opens the official site), run it and enable its SDK Server (Settings → SDK Server → Start Server), then press "Scan". ⚠️ In OpenRGB → Settings → Supported Devices, disable the Corsair detectors so your cooler stays with iCUE.',
+  lighting_desc_openrgb: 'PC RGB of other brands: ASUS Aura, MSI, Gigabyte, Razer, motherboards and memory, and Corsair memory while iCUE is closed. Install OpenRGB ("Download" opens its site) and open it. In its SDK Server tab press Start Server (with no such tab, its server already runs), then press "Add" below: 127.0.0.1 is this PC. In OpenRGB, Settings, Supported Devices, turn off the Corsair entries for your fans, hub and cooler, so they stay with iCUE or Xenon.',
   lighting_desc_hue: 'Philips Hue bulbs via the local bridge (no cloud account).',
   lighting_desc_nanoleaf: 'Nanoleaf panels and light bars on the local network.',
   lighting_desc_homeassistant: 'Lights managed by Home Assistant (Hue, IKEA, Zigbee, Tuya…). Set up Home Assistant in Settings → Smart Home, then press "Scan": compatible lights show up here.',

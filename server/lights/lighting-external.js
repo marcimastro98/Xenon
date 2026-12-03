@@ -15,8 +15,8 @@ const discovery = require('./lighting-discovery');
 // Flags: `manualOnly` = never auto-scanned, add-by-IP only; `advanced` = rendered
 // in the collapsed "Advanced" group in the UI. OpenRGB carries both: it needs the
 // OpenRGB SDK server running and could otherwise be claimed off random :6742
-// responders — and although the module skips Corsair controllers (never fighting
-// iCUE), it stays an explicit power-user opt-in.
+// responders — and although the module leaves Corsair controllers to iCUE (memory
+// only while iCUE is closed), it stays an explicit power-user opt-in.
 const CATALOG = [
   { id: 'govee', name: 'Govee', type: 'udp', needsPairing: false, download: 'https://app-h5.govee.com/user-manual/wlan-guide', loader: () => require('../lighting-providers/govee') },
   { id: 'lifx', name: 'LIFX', type: 'udp', needsPairing: false, download: 'https://www.lifx.com/pages/app', loader: () => require('../lighting-providers/lifx') },

@@ -4065,7 +4065,7 @@ module.exports = {
   lighting_desc_govee: 'Govee Wi-Fiストリップ、ランプ、モニターバックライト。Govee Homeアプリのデバイス設定で「LAN制御」を有効にしてください。',
   lighting_desc_lifx: 'ローカルネットワーク上のLIFX Wi-Fi電球・ストリップ（ハブ不要）。',
   lighting_desc_wled: 'Wi-Fi LEDストリップ・コントローラー（TVバイアス照明、アンビエント照明、DIYプロジェクト）。',
-  lighting_desc_openrgb: 'Corsair以外のPC RGB：ASUS Aura、MSI、Gigabyte、Razer、RAM、マザーボード。OpenRGBをインストールし（「ダウンロード」で公式サイトが開きます）、起動してSDK Serverを有効にしてください（Settings → SDK Server → Start Server）。その後「検索」を押します。⚠️ OpenRGB → Settings → Supported DevicesでCorsairの検出を無効にすると、クーラーはiCUEに残ります。',
+  lighting_desc_openrgb: '他社製のPC RGB：ASUS Aura、MSI、Gigabyte、Razer、マザーボード、メモリ。iCUEを閉じている間はCorsairのメモリも対象です。OpenRGBをインストールして（「ダウンロード」でサイトが開きます）起動します。SDK ServerタブでStart Serverを押し（このタブがなければサーバーはすでに動いています）、下の「追加」を押します。127.0.0.1はこのPCです。OpenRGBのSettings、Supported Devicesで、ファン、ハブ、クーラーのCorsair項目をオフにすると、それらはiCUEかXenonに残ります。',
   lighting_desc_hue: 'ローカルブリッジ経由のPhilips Hue電球（クラウドアカウント不要）。',
   lighting_desc_nanoleaf: 'ローカルネットワーク上のNanoleafパネル・ライトバー。',
   lighting_desc_homeassistant: 'Home Assistantが管理する照明（Hue、IKEA、Zigbee、Tuyaなど）。設定 → スマートホームでHome Assistantを設定し、「検索」を押すと対応する照明がここに表示されます。',

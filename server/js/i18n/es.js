@@ -4017,7 +4017,7 @@ module.exports = {
   lighting_desc_govee: 'Tiras, lámparas y retroiluminación de monitor Govee por Wi-Fi. Activa «LAN Control» en los ajustes del dispositivo en la app Govee Home.',
   lighting_desc_lifx: 'Bombillas y tiras LIFX por Wi-Fi en la red local (sin hub).',
   lighting_desc_wled: 'Tiras y controladores LED por Wi-Fi (luz trasera de TV, luces ambientales, proyectos DIY).',
-  lighting_desc_openrgb: 'RGB de PC que no es Corsair: ASUS Aura, MSI, Gigabyte, Razer, RAM, placas base. Instala OpenRGB («Descargar» abre la web oficial), ábrelo y activa su SDK Server (Settings → SDK Server → Start Server), luego pulsa «Escanear». ⚠️ En OpenRGB → Settings → Supported Devices, desactiva los detectores de Corsair para que tu refrigeración siga con iCUE.',
+  lighting_desc_openrgb: 'RGB de PC de otras marcas: ASUS Aura, MSI, Gigabyte, Razer, placas base y memorias, y las memorias Corsair mientras iCUE está cerrado. Instala OpenRGB («Descargar» abre su web) y ábrelo. En su pestaña SDK Server pulsa Start Server (si no hay esa pestaña, su servidor ya está en marcha) y luego pulsa «Añadir» aquí abajo: 127.0.0.1 es este PC. En OpenRGB, Settings, Supported Devices, desactiva las entradas Corsair de ventiladores, hub y refrigeración, para que sigan con iCUE o con Xenon.',
   lighting_desc_hue: 'Bombillas Philips Hue mediante el puente local (sin cuenta en la nube).',
   lighting_desc_nanoleaf: 'Paneles y barras de luz Nanoleaf en la red local.',
   lighting_desc_homeassistant: 'Luces gestionadas por Home Assistant (Hue, IKEA, Zigbee, Tuya…). Configura Home Assistant en Ajustes → Hogar inteligente y luego pulsa «Escanear»: las luces compatibles aparecen aquí.',

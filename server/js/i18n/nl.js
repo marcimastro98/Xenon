@@ -4062,7 +4062,7 @@ module.exports = {
   lighting_desc_govee: 'Govee wifi-strips, lampen en monitorverlichting. Schakel "LAN-besturing" in bij de apparaatinstellingen van de Govee Home-app.',
   lighting_desc_lifx: 'LIFX wifi-lampen en -strips op het lokale netwerk (geen hub nodig).',
   lighting_desc_wled: 'Wifi-ledstrips en -controllers (tv-biaslighting, sfeerverlichting, doe-het-zelfprojecten).',
-  lighting_desc_openrgb: 'Pc-RGB van andere merken dan Corsair: ASUS Aura, MSI, Gigabyte, Razer, RAM, moederborden. Installeer OpenRGB ("Downloaden" opent de officiële site), start het en schakel de SDK Server in (Settings → SDK Server → Start Server), druk dan op "Zoeken". ⚠️ Schakel in OpenRGB → Settings → Supported Devices de Corsair-detectors uit, zodat je cooler bij iCUE blijft.',
+  lighting_desc_openrgb: 'Pc-RGB van andere merken: ASUS Aura, MSI, Gigabyte, Razer, moederborden en geheugen, en Corsair-geheugen zolang iCUE dicht is. Installeer OpenRGB ("Downloaden" opent de site) en open het. Druk in het tabblad SDK Server op Start Server (zonder dat tabblad draait de server al) en daarna hieronder op "Toevoegen": 127.0.0.1 is deze pc. Zet in OpenRGB bij Settings, Supported Devices de Corsair-items voor je ventilatoren, hub en koeler uit, zodat ze bij iCUE of Xenon blijven.',
   lighting_desc_hue: 'Philips Hue-lampen via de lokale bridge (geen cloudaccount nodig).',
   lighting_desc_nanoleaf: 'Nanoleaf-panelen en lightbars op het lokale netwerk.',
   lighting_desc_homeassistant: 'Lampen beheerd door Home Assistant (Hue, IKEA, Zigbee, Tuya…). Stel Home Assistant in bij Settings → Smart Home en druk dan op "Zoeken": compatibele lampen verschijnen hier.',

@@ -4071,7 +4071,7 @@ module.exports = {
   lighting_desc_govee: 'Strisce, lampade e retro-monitor Govee Wi-Fi. Attiva "Controllo LAN" nelle impostazioni del dispositivo nell\'app Govee Home.',
   lighting_desc_lifx: 'Lampadine e strisce LIFX Wi-Fi sulla rete locale (nessun hub necessario).',
   lighting_desc_wled: 'Strisce e controller LED Wi-Fi (retroilluminazione TV, luci ambientali, progetti fai-da-te).',
-  lighting_desc_openrgb: 'RGB del PC non-Corsair: ASUS Aura, MSI, Gigabyte, Razer, RAM, schede madri. Installa OpenRGB ("Scarica" apre il sito ufficiale), avvialo e attiva il suo SDK Server (Settings → SDK Server → Start Server), poi premi "Cerca". ⚠️ In OpenRGB → Settings → Supported Devices disattiva i rilevatori Corsair, così il dissipatore resta a iCUE.',
+  lighting_desc_openrgb: 'RGB del PC di altre marche: ASUS Aura, MSI, Gigabyte, Razer, schede madri e memorie, e le memorie Corsair quando iCUE è chiuso. Installa OpenRGB ("Scarica" apre il suo sito) e aprilo. Nella scheda SDK Server premi Start Server (se la scheda non c\'è, il suo server è già acceso), poi premi "Aggiungi" qui sotto: 127.0.0.1 è questo PC. In OpenRGB, Settings, Supported Devices, spegni le voci Corsair di ventole, hub e dissipatore, così restano a iCUE o a Xenon.',
   lighting_desc_hue: 'Lampadine Philips Hue tramite il bridge locale (nessun account cloud).',
   lighting_desc_nanoleaf: 'Pannelli e barre luminose Nanoleaf sulla rete locale.',
   lighting_desc_homeassistant: 'Luci gestite da Home Assistant (Hue, IKEA, Zigbee, Tuya…). Configura Home Assistant in Impostazioni → Smart Home, poi premi "Cerca": le luci compatibili appaiono qui.',
