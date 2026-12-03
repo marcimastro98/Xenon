@@ -1128,7 +1128,7 @@
 
   // The rail scrolls sideways on a narrow tile, so both axes are kept.
   const HELD_PAINT_MS = 400;
-  const SCROLLERS = ['.cw-rail-list', '.cw-cs-aside', '.cw-console', '.cw-usage', '.cw-hist-list', '.cw-decs', '.cw-dec-body', '.cw-dec-plan', '.cw-dec-cmd'];
+  const SCROLLERS = ['.cw-rail-list', '.cw-cs-aside', '.cw-console', '.cw-usage', '.cw-hist-list', '.cw-decs', '.cw-dec-body', '.cw-dec-plan'];
   const sheet = AK.createSheet({ className: 'cw-overlay', freeze: 'claude-approval', scrollers: SCROLLERS });
   function keepScroll(root) {
     return SCROLLERS.map((sel) => Array.from(root.querySelectorAll(sel), (n) => [n.scrollTop, n.scrollLeft]));

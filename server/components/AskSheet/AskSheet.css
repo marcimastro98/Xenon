@@ -53,13 +53,15 @@
   display: flex; flex-direction: column; gap: 14px;
 }
 
-/* The body gives way before the keys do, and a long command scrolls inside its well. The
-   floor is what is being asked: past it the sheet scrolls, it never hides the question. */
+/* A command is drawn whole and never gives way: the sheet scrolls and the keys come after it.
+   A long plan gives way before the keys do and scrolls inside its well; the floor is what is
+   being asked, and past it the sheet scrolls. */
 .ask-sheet .cw-dec-body, .ask-sheet .cx-dec-body { gap: 12px; min-height: 96px; }
 .ask-sheet .cw-dec-cmd, .ask-sheet .cx-dec-cmd, .ask-sheet .cw-dec-plan {
-  flex: 0 1 auto; min-height: 3.2em; max-height: none; padding: 12px 14px;
-  font-size: 15px; border-radius: var(--radius-control);
+  padding: 12px 14px; font-size: 15px; border-radius: var(--radius-control);
 }
+.ask-sheet .cw-dec-cmd, .ask-sheet .cx-dec-cmd { flex: 0 0 auto; }
+.ask-sheet .cw-dec-plan { flex: 0 1 auto; min-height: 3.2em; max-height: none; }
 .ask-sheet .cw-dec-plan { line-height: 1.5; gap: 8px; }
 .ask-sheet .cw-md-h { font-size: 16px; }
 .ask-sheet .cw-md-bullet { font-size: 14px; min-width: 18px; }

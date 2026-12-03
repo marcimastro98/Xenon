@@ -4,10 +4,12 @@
 
 const path = require('node:path');
 const { describeRisk, isDestructive } = require('../claude-code/claude-bridge.js');
+const { cardText, visible } = require('../claude-code/bridge-card-text.js');
 
 const MAX_STR = 220;
 const MAX_DETAIL = 800;
 const MAX_FILES = 12;
+const MAX_PATH = 300;
 
 function str(v, max) {
   if (typeof v !== 'string') return '';
@@ -28,7 +30,7 @@ function parsePatch(text) {
   let added = 0, removed = 0;
   for (const line of String(text || '').split(/\r?\n/)) {
     const m = /^\*\*\* (Add|Update|Delete) File: (.+)$/.exec(line);
-    if (m) { if (files.length < MAX_FILES) files.push({ verb: m[1].toLowerCase(), path: m[2].trim() }); continue; }
+    if (m) { files.push({ verb: m[1].toLowerCase(), path: m[2].trim() }); continue; }
     const mv = /^\*\*\* Move to: (.+)$/.exec(line);
     if (mv && files.length) { files[files.length - 1].verb = 'move'; files[files.length - 1].to = mv[1].trim(); continue; }
     if (line.startsWith('+') && !line.startsWith('+++')) added++;
@@ -36,14 +38,15 @@ function parsePatch(text) {
   }
   return { files, added, removed };
 }
+// A file the patch touches, drawn whole: relative to the project when it is inside it.
 function shown(p, cwd) {
   if (!p) return '';
   const abs = path.isAbsolute(p) || !cwd ? p : path.resolve(cwd, p);
   if (cwd) {
     const rel = path.relative(cwd, abs);
-    if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) return str(rel, 200);
+    if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) return visible(rel);
   }
-  return str(abs, 200);
+  return visible(abs);
 }
 
 function allArgs(i) {
@@ -56,48 +59,34 @@ function allArgs(i) {
   return lines.join('\n');
 }
 
-// Would the card show everything that is being approved? When it would cut
-// the text (an 800 character `echo` followed by `; curl … | sh`), the
-// decision goes back to Codex's own prompt, which shows it all.
-function fitsOnCard(tool, input) {
-  const t = String(tool || '');
-  const i = input && typeof input === 'object' ? input : {};
-  const len = (v) => (typeof v === 'string' ? v.trim().length : 0);
-  if (t === 'Bash') return len(i.command) <= MAX_DETAIL;
-  if (t === 'apply_patch') return true;                 // drawn as its files and line counts
-  if (t === 'write_stdin') return len(i.chars) <= 200;
-  if (/^mcp__/.test(t)) return allArgs(i).length <= 300;
-  if (t === 'request_permissions' || t === 'spawn_agent') return true;  // a reason or a task, nothing that runs
-  let raw = '';
-  try { raw = JSON.stringify(i); } catch { return false; }
-  return raw.length <= 300;
-}
-
-// { kind, text, note, files?, added?, removed?, server?, name? }
+// { kind, text, note, files?, added?, removed?, server?, name? }, or null when the card cannot
+// show everything that is being approved, whole and unchanged (bridge-card-text.js): an 800
+// character `echo` followed by `; curl … | sh`, or a patch's thirteenth file. The decision then
+// goes back to Codex's own prompt, which shows it all.
 function describeCodexTool(tool, input, cwd) {
   const t = str(tool, 80);
   const i = input && typeof input === 'object' ? input : {};
-  if (t === 'Bash') return { kind: 'command', text: str(i.command, MAX_DETAIL), note: str(i.description, 160) };
+  const card = (kind, v, max, extra) => {
+    const text = cardText(v, max);
+    return text === null ? null : Object.assign({ kind, text, note: '' }, extra);
+  };
+  if (t === 'Bash') return card('command', i.command, MAX_DETAIL, { note: visible(str(i.description, 160)) });
   if (t === 'apply_patch') {
     const p = parsePatch(i.command);
-    return {
-      kind: 'patch', text: '', note: '',
-      files: p.files.map((f) => Object.assign({ verb: f.verb, path: shown(f.path, cwd) }, f.to ? { to: shown(f.to, cwd) } : {})),
-      added: p.added, removed: p.removed,
-    };
+    const files = p.files.map((f) => Object.assign({ verb: f.verb, path: shown(f.path, cwd) }, f.to ? { to: shown(f.to, cwd) } : {}));
+    if (files.length > MAX_FILES || files.some((f) => f.path.length > MAX_PATH || (f.to || '').length > MAX_PATH)) return null;
+    return { kind: 'patch', text: '', note: '', files, added: p.added, removed: p.removed };
   }
-  if (t === 'write_stdin') return { kind: 'stdin', text: str(i.chars, 200), note: '' };
-  if (t === 'request_permissions') return { kind: 'permissions', text: str(i.reason, 300), note: '' };
-  if (t === 'spawn_agent') return { kind: 'agent', text: str(i.message || i.prompt || i.task, 300), note: '' };
+  if (t === 'write_stdin') return card('stdin', i.chars, 200);
+  if (t === 'request_permissions') return card('permissions', i.reason, 300);
+  if (t === 'spawn_agent') return card('agent', i.message || i.prompt || i.task, 300);
   const mcp = /^mcp__(.+?)__(.+)$/.exec(t);
-  if (mcp) {
-    // Every argument, not the first string: its order is the model's, and a
-    // harmless first field could sit in front of the one that matters.
-    return { kind: 'mcp', server: str(mcp[1], 60), name: str(mcp[2], 80), text: str(allArgs(i), 300), note: '' };
-  }
+  // Every argument, not the first string: its order is the model's, and a
+  // harmless first field could sit in front of the one that matters.
+  if (mcp) return card('mcp', allArgs(i), 300, { server: str(mcp[1], 60), name: str(mcp[2], 80) });
   let raw = '';
-  try { raw = JSON.stringify(i); } catch { raw = ''; }
-  return { kind: 'other', text: str(raw === '{}' ? '' : raw, 300), note: '' };
+  try { raw = JSON.stringify(i); } catch { return null; }
+  return card('other', raw === '{}' ? '' : raw, 300);
 }
 
 // The risk line describes; it never decides (same rule as the Claude card).
@@ -133,6 +122,6 @@ function irreversible(tool, input) {
 }
 
 module.exports = {
-  MAX_STR, MAX_DETAIL, MAX_FILES, str, firstLine, parsePatch, shown, allArgs, fitsOnCard,
+  MAX_STR, MAX_DETAIL, MAX_FILES, str, firstLine, parsePatch, shown, allArgs,
   describeCodexTool, codexRisks, irreversible,
 };
