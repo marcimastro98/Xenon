@@ -1,0 +1,24 @@
+# Headers of the folders Cloudflare serves without the Worker (run_worker_first in
+# site-host/wrangler.jsonc): the same ones site-host/worker.js puts on every answer it gives,
+# its SECURITY_HEADERS plus CORS. server/test/site-host.test.mjs keeps the two in step.
+# This file is read by Cloudflare and never served.
+/demo/*
+  Access-Control-Allow-Origin: *
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: object-src 'none'; base-uri 'self'
+
+/images/*
+  Access-Control-Allow-Origin: *
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: object-src 'none'; base-uri 'self'
+
+/fonts/*
+  Access-Control-Allow-Origin: *
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: object-src 'none'; base-uri 'self'

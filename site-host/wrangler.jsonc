@@ -17,7 +17,20 @@
     "binding": "ASSETS",
     "html_handling": "none",
     "not_found_handling": "none",
-    "run_worker_first": true
+    // The Worker answers every address, except the folders below: plain files with none of its
+    // rules, served straight from the assets. A request that runs the Worker counts against the
+    // daily limit of the Workers Free plan (100,000), and opening the demo alone loads about 1,000
+    // files: on 3 Dec 2026 /demo/ was 76k of the site's 100k requests. Their headers come from
+    // docs/_headers (asset answers skip worker.js).
+    // A skipped path never reaches the Worker, not even when the file is missing (a bare 404),
+    // so only folders without pages: the demo's subfolders, never /demo/ itself, which needs the
+    // Worker to answer with its index.html.
+    "run_worker_first": [
+      "/*",
+      "!/demo/js/*", "!/demo/components/*", "!/demo/styles/*", "!/demo/shared/*",
+      "!/demo/assets/*", "!/demo/demo/*", "!/demo/vendor/*", "!/demo/public/*",
+      "!/images/*", "!/fonts/*"
+    ]
   },
   // The live copy of /community/ the supporter hub writes on every publish (see worker.js).
   // The deploy passes SITE_COMMIT_TIME, the time of the commit this build came from.

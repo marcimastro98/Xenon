@@ -84,7 +84,7 @@ test('the host serves the built docs/ untouched, and the workflow deploys it aft
   const cfg = fs.readFileSync(path.join(ROOT, 'site-host/wrangler.jsonc'), 'utf8');
   assert.match(cfg, /"directory": "\.\.\/docs"/);
   assert.match(cfg, /"html_handling": "none"/, 'the automatic modes redirect /faq.html to /faq');
-  assert.match(cfg, /"run_worker_first": true/);
+  assert.ok(workerFirst().includes('/*'), 'every address not excluded runs the Worker');
   assert.doesNotMatch(cfg, /account_id/, 'the account comes from the CI secret');
   const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8').replace(/\r\n/g, '\n');
   const deploy = yml.indexOf('wrangler@');
@@ -160,6 +160,60 @@ test('every answer carries the security headers, a 404 and a redirect target inc
   assert.match(SECURITY_HEADERS['content-security-policy'], /object-src 'none'/);
   assert.doesNotMatch(SECURITY_HEADERS['content-security-policy'], /script-src|default-src/, 'a script allowlist would break inline scripts');
   assert.doesNotMatch(SECURITY_HEADERS['content-security-policy'], /upgrade-insecure/, 'the Maker calls http://127.0.0.1:3030');
+});
+
+/** The run_worker_first patterns of site-host/wrangler.jsonc. */
+function workerFirst() {
+  const cfg = fs.readFileSync(path.join(ROOT, 'site-host/wrangler.jsonc'), 'utf8');
+  const m = /"run_worker_first": (\[[^\]]*\])/.exec(cfg);
+  assert.ok(m, 'run_worker_first is a list of patterns');
+  return JSON.parse(m[1]);
+}
+
+/** Every file under a folder of docs/, as paths relative to it. */
+function filesUnder(dir) {
+  return fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name);
+}
+
+/** docs/_headers as { '/demo/*': { 'header-name': 'value' } }. */
+function headerRules() {
+  const rules = {};
+  let current = null;
+  for (const line of fs.readFileSync(path.join(ROOT, 'docs/_headers'), 'utf8').split(/\r?\n/)) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    if (!/^\s/.test(line)) { current = rules[line.trim()] = {}; continue; }
+    const at = line.indexOf(':');
+    current[line.slice(0, at).trim().toLowerCase()] = line.slice(at + 1).trim();
+  }
+  return rules;
+}
+
+test('the folders served without the Worker hold no page, and get the headers the Worker gives', () => {
+  const skipped = workerFirst().filter((p) => p.startsWith('!')).map((p) => p.slice(1));
+  assert.ok(skipped.includes('/demo/js/*'), 'opening the demo alone is ~1000 requests');
+  const rules = headerRules();
+  for (const [rule, headers] of Object.entries(rules)) {
+    assert.deepEqual(headers, { 'access-control-allow-origin': '*', ...SECURITY_HEADERS }, 'docs/_headers for ' + rule);
+  }
+  for (const p of skipped) {
+    assert.match(p, /^(\/[\w-]+)+\/\*$/, 'a folder, never a page pattern: ' + p);
+    assert.ok(!/^\/(community|\.well-known)\//.test(p), p + ' needs the Worker (live copy, security.txt)');
+    const folder = p.slice(0, -1);
+    assert.ok(Object.keys(rules).some((r) => folder.startsWith(r.slice(0, -1))), 'docs/_headers covers ' + p);
+    // A skipped path never reaches the Worker: a folder there would not answer with its index.html.
+    const dir = path.join(ROOT, 'docs', folder);
+    if (fs.existsSync(dir)) assert.deepEqual(filesUnder(dir).filter((f) => f.endsWith('.html')), [], 'no page under ' + p);
+  }
+  // docs/demo/ is git-ignored, built only by the deploy, so its folders come from the build script:
+  // the ones it copies, plus shared/ and the demo runtime it writes.
+  assert.ok(!skipped.includes('/demo/*'), '/demo/ itself needs the Worker to answer with its index.html');
+  const build = fs.readFileSync(path.join(ROOT, 'tools/build-demo.mjs'), 'utf8');
+  const copied = JSON.parse(/export const COPY_ALLOWLIST = (\[[^\]]+\])/.exec(build)[1].replace(/'/g, '"'));
+  const demo = path.join(ROOT, 'docs/demo');
+  const built = fs.existsSync(demo) ? fs.readdirSync(demo, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name) : [];
+  for (const d of new Set([...copied, 'shared', 'demo', ...built])) {
+    assert.ok(skipped.includes('/demo/' + d + '/*'), 'docs/demo/' + d + '/ served without the Worker');
+  }
 });
 
 test('security.txt (RFC 9116) names a contact and an Expires date still in the future', async () => {
