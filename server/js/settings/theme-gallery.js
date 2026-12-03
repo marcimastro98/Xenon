@@ -82,6 +82,9 @@ function applyThemeById(id) {
     for (const k of THEME_SETTING_KEYS) if (k in DEFAULT_HUB_SETTINGS) patch[k] = DEFAULT_HUB_SETTINGS[k];
     for (const k of THEME_SETTING_KEYS) if (k in builtin) patch[k] = builtin[k];
     patch.styleMode = builtin.skin;
+    // The bar's style is part of the look a theme brings: the stock look has the stock bar,
+    // so a package's square bar does not outlive its theme. Buttons and rails stay.
+    patch.topbarLook = TopbarLook.withThemePart(hubSettings.topbarLook, TopbarLook.DEFAULTS);
   } else {
     const theme = getCustomThemes().find(x => x.id === id);
     if (!theme) return;

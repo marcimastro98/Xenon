@@ -289,3 +289,35 @@ test('gains and losses follow the appearance of Xenon, not the one of the system
   assert.match(global, /--xe-stock-down:\s*var\(--color-danger\)/);
   assert.match(light, /:root\[data-appearance="light"\]\s*\{[^}]*--xe-stock-up:[^}]*--xe-stock-down:/);
 });
+
+test('a built-in style puts the top bar back to stock, and keeps the person\'s own buttons and rails', () => {
+  // A package's theme (Black Clearance) gave the bar a square solid look with an accent
+  // border; picking Liquid Glass afterwards reset every colour but left that bar on.
+  const TopbarLook = require('../js/topbar/topbar-look.js');
+  const gallery = read('js', 'settings/theme-gallery.js');
+  const at = gallery.indexOf('function applyThemeById(id) {');
+  assert.notEqual(at, -1, 'applyThemeById is gone');
+  const body = gallery.slice(at, gallery.indexOf('\n}\n', at) + 2);
+  const themed = TopbarLook.withThemePart(
+    { ...TopbarLook.DEFAULTS, railLeft: 'off', accent: 'none', buttons: { settings: { label: 'Mine' } } },
+    { surface: 'solid', color: '#0f1113', border: 'accent', shape: 'square', shadow: false, buttonStyle: 'ghost', clockFont: 'mono' },
+  );
+  const context = {
+    hubSettings: { styleMode: 'glass', accent: '#c3132e', topbarLook: themed, customThemes: [] },
+    BUILTIN_THEMES: [{ id: 'liquid', skin: 'liquid', accent: '#6ee787' }],
+    THEME_SETTING_KEYS: ['styleMode', 'accent'],
+    DEFAULT_HUB_SETTINGS: { styleMode: 'liquid', accent: '#6ee787' },
+    TopbarLook,
+    getCustomThemes: () => [],
+    normalizeSettings: (s) => s,
+    saveHubSettings() {}, applyHubSettings() {}, renderSettingsModal() {}, setSettingsStatus() {},
+  };
+  vm.createContext(context);
+  vm.runInContext(`(${body})('liquid')`, context);
+  const bar = TopbarLook.normalize(context.hubSettings.topbarLook);
+  assert.equal(TopbarLook.themePart(bar), null, 'the theme\'s bar outlived the theme');
+  assert.equal(context.hubSettings.accent, '#6ee787');
+  assert.equal(bar.railLeft, 'off');
+  assert.equal(bar.accent, 'none');
+  assert.equal(bar.buttons.settings.label, 'Mine');
+});
