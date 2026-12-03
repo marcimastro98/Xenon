@@ -236,8 +236,10 @@
     const input = document.createElement('input');
     input.type = 'text'; input.className = 'settings-text-input';
     input.placeholder = p.id === 'homeassistant' ? 'light.nome_luce' : '192.168.1.50';
-    // OpenRGB nearly always runs on this PC: its address is already there, so Add is one tap.
-    if (p.id === 'openrgb') input.value = OPENRGB_HERE;
+    // OpenRGB nearly always runs on this PC: its address is already there, so Add is one tap,
+    // until this PC's OpenRGB is added.
+    const hereAdded = (p.devices || []).some((d) => String(d.host || '').split(':')[0] === OPENRGB_HERE);
+    if (p.id === 'openrgb' && !hereAdded) input.value = OPENRGB_HERE;
     input.spellcheck = false; input.maxLength = 64;
     const btn = UI().button('settings-btn', 'lighting_add', 'Aggiungi', async () => {
       const ip = input.value.trim();

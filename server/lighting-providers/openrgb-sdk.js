@@ -20,10 +20,37 @@ const PKT = {
 const CLIENT_PROTOCOL = 4;
 const DEFAULT_PORT = 6742;
 
+// RGBControllerInterface.h
+const MODE_FLAG_AUTOMATIC_SAVE = 1 << 9;   // the device stores every change of this mode itself
+const MODE_COLORS_PER_LED = 1;
+const MODE_COLORS_MODE_SPECIFIC = 2;
+const CUSTOM_MODE_NAMES = ['Direct', 'Custom', 'Static'];
+
+// "host", "host:port", "[ipv6]" or "[ipv6]:port"; a bare IPv6 address such as ::1 has no port.
 function splitHostPort(host) {
   const s = String(host || '').trim();
-  const m = s.match(/^(.+):(\d+)$/);
+  const v6 = s.match(/^\[([^\]]+)\](?::(\d+))?$/);
+  if (v6) return { ip: v6[1], port: v6[2] ? Number(v6[2]) : DEFAULT_PORT };
+  const m = s.match(/^([^:]+):(\d+)$/);
   return m ? { ip: m[1], port: Number(m[2]) } : { ip: s, port: DEFAULT_PORT };
+}
+const joinHostPort = (ip, port) => (ip.includes(':') ? `[${ip}]:${port}` : `${ip}:${port}`);
+
+/** The mode SETCUSTOMMODE puts a device in, picked as OpenRGB picks it (RGBController::SetCustomMode):
+ *  the first of Direct, Custom and Static whose colours are per LED or its own. null: it stays as it is. */
+function customMode(modes) {
+  for (const name of CUSTOM_MODE_NAMES) {
+    const m = (modes || []).find((x) => x.name === name && (x.colorMode === MODE_COLORS_PER_LED || x.colorMode === MODE_COLORS_MODE_SPECIFIC));
+    if (m) return m;
+  }
+  return null;
+}
+
+/** A device painted without writing its own memory: its custom mode keeps nothing. Corsair memory
+ *  without Direct gets Custom, which saves every change to the module, so it is not one. */
+function paintsWithoutSaving(info) {
+  const m = customMode(info.modes);
+  return !!m && (m.flags & MODE_FLAG_AUTOMATIC_SAVE) === 0;
 }
 
 function header(deviceId, packetId, dataLen) {
@@ -45,8 +72,10 @@ class Client {
     this.waiters = [];       // [{ id, resolve }]: each reply goes to the request of its own packet id
     this.controllers = [];   // [{ index, numLeds }]
     this.proto = CLIENT_PROTOCOL;
-    this.stale = false;      // OpenRGB's device list changed: read it again before the next frame
-    this.closed = false;     // closed before the socket was up: it is dropped as it connects
+    this.stale = false;      // OpenRGB's device list changed since it was read
+    this.closed = false;     // closed by Xenon (or before the socket was up: dropped as it connects)
+    this.onStale = null;     // () => void: the device list changed
+    this.onLost = null;      // () => void: OpenRGB closed the connection
   }
 
   connect() {
@@ -60,8 +89,8 @@ class Client {
         if (this.closed) { onErr(new Error('closed')); return; }
         sock.setTimeout(0);
         sock.removeListener('error', onErr);
-        sock.on('error', () => this.close());
-        sock.on('close', () => this.close());
+        sock.on('error', () => {});      // 'close' follows
+        sock.on('close', () => { if (this.closed) return; this.close(); this.onLost?.(); });
         sock.on('data', (d) => { this.buf = Buffer.concat([this.buf, d]); this._drain(); });
         this.sock = sock;
         resolve(undefined);
@@ -77,13 +106,14 @@ class Client {
       if (this.buf.length < 16 + len) break;
       const data = this.buf.subarray(16, 16 + len);
       this.buf = this.buf.subarray(16 + len);
-      if (id === PKT.DEVICE_LIST_UPDATED) { this.stale = true; continue; }
+      if (id === PKT.DEVICE_LIST_UPDATED) { this.stale = true; this.onStale?.(); continue; }
       const at = this.waiters.findIndex((w) => w.id === id);
       if (at >= 0) this.waiters.splice(at, 1)[0].resolve(data);
     }
   }
 
   _read(id, timeoutMs) {
+    if (this.closed) return Promise.reject(new Error('closed'));
     return new Promise((resolve, reject) => {
       const waiter = { id, resolve: (data) => { clearTimeout(t); resolve(data); } };
       const t = setTimeout(() => {
@@ -101,7 +131,7 @@ class Client {
     this.sock.write(Buffer.concat([header(deviceId, packetId, body.length), body]));
   }
 
-  /** Every controller the server has, read only: [{ index, name, vendor, type, numLeds }]. */
+  /** Every controller the server has, read only: [{ index, name, vendor, type, modes, numLeds }]. */
   async enumerate() {
     this.stale = false;
     this._send(PKT.SET_CLIENT_NAME, 0, Buffer.from('XenonEdge\0', 'ascii'));
@@ -150,9 +180,9 @@ class Client {
   }
 }
 
-// Walk a controller-data blob to read its name, vendor and LED count. The layout
-// is version-dependent; we also accumulate zone LED counts as a fallback. Name +
-// vendor let us leave Corsair devices to iCUE (avoid fighting over them).
+// Walk a controller-data blob to read its name, vendor, type, modes and LED count. The layout
+// is version-dependent; we also accumulate zone LED counts as a fallback. Name, vendor and type
+// tell Corsair devices apart; the modes tell whether painting would write a device's memory.
 function parseController(buf, proto) {
   try {
     let o = 0;
@@ -172,11 +202,12 @@ function parseController(buf, proto) {
     skipStr();                   // location
 
     const numModes = u16();
-    i32();            // active mode
+    const activeMode = i32();
+    const modes = [];
     for (let m = 0; m < numModes; m++) {
-      skipStr();      // mode name
+      const modeName = readStr();
       i32();          // value
-      u32();          // flags
+      const flags = u32();
       u32();          // speed_min
       u32();          // speed_max
       if (proto >= 3) { u32(); u32(); } // brightness_min/max
@@ -185,8 +216,9 @@ function parseController(buf, proto) {
       u32();          // speed
       if (proto >= 3) u32();            // brightness
       u32();          // direction
-      u32();          // color_mode
+      const colorMode = u32();
       const nc = u16(); o += nc * 4;    // mode colours
+      modes.push({ name: modeName, flags, colorMode });
     }
 
     let zoneSum = 0;
@@ -206,10 +238,10 @@ function parseController(buf, proto) {
     }
 
     const numLeds = u16();
-    return { name, vendor, type, numLeds: numLeds > 0 ? numLeds : zoneSum };
+    return { name, vendor, type, modes, activeMode, numLeds: numLeds > 0 ? numLeds : zoneSum };
   } catch {
-    return { name: '', vendor: '', type: -1, numLeds: 0 };
+    return { name: '', vendor: '', type: -1, modes: [], activeMode: -1, numLeds: 0 };
   }
 }
 
-module.exports = { PKT, DEFAULT_PORT, Client, parseController, header, splitHostPort };
+module.exports = { PKT, DEFAULT_PORT, Client, parseController, customMode, paintsWithoutSaving, header, splitHostPort, joinHostPort };

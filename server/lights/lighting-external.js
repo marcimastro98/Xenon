@@ -69,7 +69,11 @@ const lastWriteAt = new Map();    // device id → ms timestamp (rate-limit)
 function applyConfig(providers) {
   const prev = config;
   config = {};
-  if (!providers || typeof providers !== 'object') return;
+  if (providers && typeof providers === 'object') readProviders(providers, prev);
+  forgetDropped(prev);
+}
+
+function readProviders(providers, prev) {
   for (const entry of CATALOG) {
     const p = providers[entry.id];
     if (!p || typeof p !== 'object') continue;
@@ -89,6 +93,18 @@ function applyConfig(providers) {
         };
       }).filter(d => d.host),
     };
+  }
+}
+
+// A device a new config drops or opts out (a restored backup) is let go as if removed.
+function forgetDropped(prev) {
+  for (const [providerId, pc] of Object.entries(prev)) {
+    const now = config[providerId]?.devices || [];
+    for (const dev of pc.devices) {
+      if (dev.optedIn === false) continue;
+      const kept = now.find(d => d.id === dev.id && d.host === dev.host);
+      if (!kept || kept.optedIn === false) forget(providerId, dev);
+    }
   }
 }
 
@@ -228,14 +244,22 @@ async function addDevice(providerId, host) {
   return dev;
 }
 
+// A device Xenon stops painting (removed, or opted out): a provider that holds something open
+// for it (OpenRGB's connection and its retries) lets go, without changing the light.
+function forget(providerId, dev) {
+  const mod = moduleCache[providerId];     // a provider never loaded holds nothing open
+  if (mod && typeof mod.forget === 'function') Promise.resolve(mod.forget(dev)).catch(() => { /* best-effort */ });
+}
+
 function removeDevice(providerId, id) {
   const pc = config[providerId];
   if (!pc) return false;
-  const before = pc.devices.length;
+  const gone = pc.devices.filter(d => d.id === id);
   pc.devices = pc.devices.filter(d => d.id !== id);
   lastWrite.delete(id);
   lastWriteAt.delete(id);
-  return pc.devices.length !== before;
+  for (const dev of gone) forget(providerId, dev);
+  return gone.length > 0;
 }
 
 function setDeviceOptIn(providerId, id, on) {
@@ -244,6 +268,7 @@ function setDeviceOptIn(providerId, id, on) {
   const dev = pc.devices.find(d => d.id === id);
   if (!dev) return false;
   dev.optedIn = !!on;
+  if (!dev.optedIn) forget(providerId, dev);
   return true;
 }
 
