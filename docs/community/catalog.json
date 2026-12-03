@@ -499,6 +499,7 @@
       "trial": "now",
       "description": "Joyride as a fullscreen Ambient scene. It opens by itself when the screen goes idle, with your real song on the tape, your hour on the display and the reels turning while music plays. It shares its six presets with the Joyride page.",
       "category": "media",
+      "topic": "music-video",
       "tags": [
         "ambient",
         "music",
@@ -515,10 +516,11 @@
         "text": "#e6e3dc"
       },
       "shots": 2,
+      "active": false,
       "activeFrom": "2026-11-19T00:00:00+01:00",
       "addedAt": "2026-11-08",
       "codeFile": true,
-      "topic": "music-video"
+      "updatedAt": "2026-12-03"
     },
     {
       "id": "car-stereo",
