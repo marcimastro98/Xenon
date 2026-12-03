@@ -85,9 +85,10 @@ any screen.
   iCUE closed); AMD cards and some USB coolers as Beta. Linux (Beta): fan chips
   the kernel can drive. Not on a Mac or a laptop.
 - **AIO pump screen**: the screen on a CORSAIR iCUE LINK or NZXT Kraken pump
-  shows temperatures and FPS in games, the song, a clock, a GIF or picture,
-  alerts, a Gauge style or a face from the Store, and its ring of lights can
-  follow it. An iCUE LINK screen works with iCUE closed, straight over USB
+  shows temperatures and FPS in games, the song, a clock, your own GIF or
+  picture, four moving wallpapers of Xenon's own, alerts, the Gauge style, or a
+  style or widget from the Store (Bit and Dot Matrix, for supporters) or made
+  with Bit or Xenon Maker, and its ring of lights can follow it. An iCUE LINK screen works with iCUE closed, straight over USB
   (Windows; Linux as Beta); otherwise through iCUE or NZXT CAM on Windows.
 - **Screen capture**: screenshots, screen recording with separate audio tracks,
   Instant Replay, a clip gallery with trimming, markers and clips from marks.
@@ -158,7 +159,8 @@ any screen.
 - [Fan control without curves](https://xenon-app.com/fan-control.html): Airflow,
   what it drives on each system, the fan check and the safety rules.
 - [AIO pump screen](https://xenon-app.com/aio-lcd-screen.html): what the screen
-  on a CORSAIR iCUE LINK or NZXT Kraken pump can show, with or without iCUE.
+  on a CORSAIR iCUE LINK or NZXT Kraken pump can show (GIFs, wallpapers, Store
+  styles and widgets, temperatures and FPS), with or without iCUE.
 - [Bit](https://xenon-app.com/bit.html): the companion every install hatches,
   and the Bits their owners chose to show.
 - [FAQ](https://xenon-app.com/faq.html): screens, games, price, Windows warnings,
