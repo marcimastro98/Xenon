@@ -1,0 +1,90 @@
+/* The pump screens and the PC's lights (docs/pump-lights.js): the home's #pump-lights and the
+   pump and lights guides. The inside of a dark case: the fans and the caps are drawn on the
+   canvas, each pump's own page sits in its screen, scaled from the resolution it is made for.
+   --c and --k are the sheet and its ink, as the home's other sections use them. */
+.pl-sec { --c: #0A0C0E; --k: #F2F4F5; --focus: var(--k); background: var(--c); color: var(--k); color-scheme: dark; padding-block: clamp(64px, 7vw, 104px) clamp(48px, 5vw, 72px); }
+
+.pl-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px clamp(32px, 5vw, 80px); align-items: end; }
+.pl-top h2 { margin: 0; font: 800 clamp(40px, 4.6vw, 72px)/.98 var(--f-display, inherit); letter-spacing: -.021em; text-wrap: balance; }
+.pl-sub { margin: 0; max-width: 44ch; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.42; font-weight: 500; color: color-mix(in oklab, var(--k) 82%, var(--c)); }
+
+/* What every screen shows: the home's word buttons, on this sheet. */
+.pl-pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 2px; margin: 28px 0 0 -9px; }
+.pl-pick .word { font-size: clamp(24px, 2.4vw, 36px); }
+
+/* The scene: a canvas the height of its layout, a box for each pump head over it. */
+.pl-view { margin: 20px 0 0; min-width: 0; }
+.pl-stage { position: relative; max-width: 1120px; height: var(--pl-h, 43vw); margin-inline: auto; }
+/* The case fades into the page at its sides, so no edge of the drawing shows. */
+.pl-lights { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect; }
+.pl-cap { position: absolute; left: var(--pl-x, 0); top: var(--pl-y, 0); width: var(--pl-cap, 0); height: var(--pl-cap, 0); transform: translate(-50%, -50%); }
+.pl-screen { position: absolute; left: 50%; top: 50%; width: var(--pl-side, 0); height: var(--pl-side, 0); transform: translate(-50%, -50%); overflow: hidden; background: #000; }
+.pl-round .pl-screen { border-radius: 50%; }
+.pl-square .pl-screen { border-radius: 3px; }
+.pl-screen img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pl-screen iframe { position: absolute; left: 0; top: 0; border: 0; transform: scale(var(--pl-k, 1)); transform-origin: 0 0; opacity: 0; transition: opacity .3s; pointer-events: none; color-scheme: dark; }
+.pl-screen.pl-on iframe { opacity: 1; }
+.pl-name { position: absolute; left: 50%; top: calc(100% + 14px); transform: translateX(-50%); margin: 0; white-space: nowrap; text-align: center; font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+.pl-name span { display: block; font-weight: 500; color: color-mix(in oklab, var(--k) 70%, var(--c)); }
+
+.pl-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 14.5px; line-height: 1.35; color: color-mix(in oklab, var(--k) 70%, var(--c)); }
+.pl-pause { flex: none; margin-right: -10px; color: var(--k); }
+.pl-sec .links { margin-top: 18px; }
+.pl-sec .links a { color: inherit; }
+
+/* Make it yours: the colours as swatches, the style, the visitor's picture and words. */
+.pl-make { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; max-width: 1120px; margin: 4px auto 0; padding: 14px 0; border-block: 1px solid color-mix(in oklab, var(--k) 14%, var(--c)); }
+.pl-make-h { margin: 0 6px 0 0; font: 800 clamp(20px, 1.8vw, 26px)/1.1 var(--f-display, inherit); letter-spacing: -.01em; }
+.pl-sws { display: flex; gap: 8px; }
+.pl-sw { width: 34px; height: 34px; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; background-clip: padding-box; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
+.pl-sw[aria-pressed="true"] { outline: 2px solid var(--k); outline-offset: 2px; }
+.pl-sw[data-pl-colors="live"] { background-image: conic-gradient(#5ec8ff, #6ee787, #ffd75e, #ff5c6c, #5ec8ff); }
+.pl-sw[data-pl-colors="xenon"] { background-image: linear-gradient(135deg, #6ee787 45%, #8ab4f8 55%); }
+.pl-sw[data-pl-colors="fire"] { background-image: linear-gradient(135deg, #ff7a45 45%, #ffc145 55%); }
+.pl-sw[data-pl-colors="ice"] { background-image: linear-gradient(135deg, #7dd3fc 45%, #e0f2fe 55%); }
+.pl-sw[data-pl-colors="violet"] { background-image: linear-gradient(135deg, #c084fc 45%, #f0abfc 55%); }
+.pl-sw[data-pl-colors="mono"] { background-image: linear-gradient(135deg, #ffffff 45%, #9a9a9a 55%); }
+.pl-tool { appearance: none; min-height: 38px; padding: 4px 12px; border: 1px solid color-mix(in oklab, var(--k) 30%, var(--c)); border-radius: 6px; background: none; color: var(--k); font-family: inherit; font-size: 16px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.pl-tool:hover { border-color: var(--k); }
+.pl-tool[aria-pressed="true"] { background: var(--k); color: var(--c); border-color: var(--k); }
+.pl-text { flex: 1 1 180px; min-width: 0; max-width: 300px; min-height: 38px; padding: 4px 12px; border: 1px solid color-mix(in oklab, var(--k) 30%, var(--c)); border-radius: 6px; background: color-mix(in oklab, var(--k) 6%, var(--c)); color: var(--k); font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1.2; }
+.pl-text::placeholder { color: color-mix(in oklab, var(--k) 55%, var(--c)); }
+.pl-said { flex-basis: 100%; margin: 0; font-size: 14.5px; color: #ffb4a8; }
+/* Styles from the Store, or your own: three cards, on the home's dark sheet and on a guide's page. */
+.pl-more { max-width: 1120px; margin: 36px auto 0; }
+.wrap > .pl-more { margin: 28px 0 32px; }
+.pl-more .pl-more-h { margin: 0 0 14px; font: 800 clamp(20px, 1.8vw, 26px)/1.1 var(--f-display, var(--display, inherit)); letter-spacing: -.01em; color: inherit; }
+.pl-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.pl-card { position: relative; margin: 0; }
+.pl-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 8px; background: #0b0e14; outline: 1px solid color-mix(in oklab, currentColor 14%, transparent); outline-offset: -1px; }
+.pl-more .pl-card h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 12px 0 4px; font-size: 19px; font-weight: 800; line-height: 1.2; font-family: var(--f-display, var(--display, inherit)); color: inherit; }
+.pl-card-go { color: inherit; text-decoration: none; }
+.pl-card-go::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+.pl-card:hover .pl-card-go, .pl-card-go:focus-visible { text-decoration: underline; }
+.pl-tag { font-size: 13.5px; font-weight: 600; color: color-mix(in oklab, currentColor 66%, transparent); }
+.pl-card p { margin: 0; font-size: 15.5px; line-height: 1.42; color: color-mix(in oklab, currentColor 80%, transparent); }
+.pl-card p a { color: inherit; }
+html:not(.pl-js) .pl-pick, html:not(.pl-js) .pl-pause, html:not(.pl-js) .pl-make, .pl-still .pl-pick, .pl-still .pl-make { display: none; }
+
+@media (max-width: 900px) {
+  .pl-top { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 639px) {
+  .pl-cards { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .pl-card { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-content: center; gap: 0 14px; }
+  .pl-card img { grid-row: span 2; }
+  .pl-more .pl-card h4 { margin-top: 0; align-self: end; }
+  .pl-card p { align-self: start; }
+  .pl-make { justify-content: flex-start; }
+  .pl-stage { height: var(--pl-h, 150vw); }
+  .pl-name { top: calc(100% + 8px); font-size: 14.5px; }
+}
+@media (pointer: coarse) {
+  .pl-pick .word, .pl-tool, .pl-text { min-height: 44px; }
+  .pl-sw { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-screen iframe { transition: none; }
+}

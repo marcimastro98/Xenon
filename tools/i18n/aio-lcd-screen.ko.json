@@ -1,7 +1,7 @@
 {
   "ko": {
-    "meta.title": "AIO LCD 화면에 온도, FPS, GIF 표시 (무료)",
-    "meta.desc": "CORSAIR iCUE LINK나 NZXT Kraken 펌프 화면에 온도, FPS, 노래, 시계, 내 GIF를 표시합니다. iCUE LINK 화면은 iCUE를 닫아도 됩니다.",
+    "meta.title": "수냉쿨러 LCD: GIF, 배경화면, 위젯, FPS (무료)",
+    "meta.desc": "CORSAIR iCUE LINK나 NZXT Kraken 수냉쿨러 LCD 화면에 내 GIF, 움직이는 배경화면, 스토어 스타일과 위젯, 온도, FPS를 띄웁니다. 무료, 계정 없이.",
     "ld.q1": "CORSAIR 펌프 화면에 iCUE가 필요한가요?",
     "ld.a1": "iCUE LINK AIO LCD는 필요 없습니다. iCUE를 닫으면 Xenon이 USB로 직접 그릴 수 있습니다(Windows, Linux는 베타). Xenon의 펌프 카드에서 켜기 전까지는 꺼져 있습니다. iCUE가 열려 있으면 iCUE 안의 Xenon 펌프 위젯이 같은 일을 합니다.",
     "ld.q2": "무료인가요?",
@@ -10,7 +10,7 @@
     "ld.a3": "iCUE LINK AIO LCD는 Linux에서 베타로 됩니다(OpenLinkHub를 닫은 상태). 다른 펌프는 Windows가 필요하며, Mac에서는 펌프 화면을 쓸 수 없습니다.",
     "aio.h1": "Xenon이 그리는 AIO 펌프 화면",
     "aio.lede": "CORSAIR iCUE LINK나 NZXT Kraken 펌프의 둥근 화면이나 네모난 화면에 Xenon이 보여 주는 것을 띄우고, 스스로 바뀌게 할 수 있습니다. 게임할 때는 온도와 FPS, 음악을 들을 때는 노래, 그 밖의 시간에는 시계나 내 이미지, 알림이 오면 그 알림을 보여 줍니다.",
-    "aio.updated": "최종 업데이트: 2026년 11월 28일",
+    "aio.updated": "최종 업데이트: 2026년 12월 3일",
     "aio.pic.alt": "Xenon의 화면 페이지에서 펌프를 고른 모습. 둥근 화면에 CPU 61 °C, GPU 72 °C, 지금 펌프에는 PC 수치, 탭은 표시할 내용, 알림, 조명, 모양, 줄은 게임할 때와 음악을 들을 때.",
     "aio.jump.shows": "표시할 내용",
     "aio.jump.styles": "스타일",
@@ -26,10 +26,10 @@
     "aio.styles.p1": "무료 기본 스타일 <strong>Xenon</strong>은 각 화면을 부드러운 색 방울 위에 그립니다. 가장 뜨거운 수치에 따라 호박색이나 빨간색으로 바뀌고, PC가 바쁠수록 더 빨리 움직입니다. <strong>계기판</strong>은 계기처럼 그립니다. 바늘이 있는 다이얼, 노래의 분을 표시한 다이얼, 바늘 시계, 날짜와 날씨입니다.",
     "aio.styles.p2": "펌프 화면용으로 만든 스토어 위젯은 화면 하나가 될 수도, 스타일 전체가 될 수도 있습니다. Xenon Maker에서 직접 만들거나 Bit에게 \"펌프 화면을 자동차 계기판처럼 만들어 줘\"라고 부탁할 수도 있습니다.",
     "aio.styles.p3": "줄마다 모양이 따로 있습니다. 부품이 얼마나 일하는지 따라가는 라이브 색, 테마, 이미지의 색이나 원하는 색, 큰 숫자, °C나 °F, 그리고 나만의 짧은 문구입니다.",
-    "aio.h.gif": "내 이미지나 GIF",
+    "aio.h.gif": "내 GIF, 이미지, 배경화면",
     "aio.gif.p1": "<strong>내 이미지나 GIF 사용</strong>으로 20MB까지의 PNG, JPG, WebP, GIF, WebM을 펌프에 띄웁니다. 모양에서는 화면을 돌리고, 밝기를 정하고, 밤에는 어둡게 합니다. 설정 백업에 이미지도 함께 남습니다.",
     "aio.h.lights": "조명 링",
-    "aio.lights.p1": "CORSAIR 펌프에서는 화면 둘레의 LED 링이 화면 내용을 따라갈 수 있습니다. GIF, 이미지, 노래 커버의 색, 테마 색, 직접 고른 두 가지 색, 또는 꺼 두기입니다. PC 전체를 같은 색으로를 켜면 팬, 키보드, 다른 조명도 같은 색이 됩니다.",
+    "aio.lights.p1": "CORSAIR 펌프에서는 화면 둘레의 LED 링이 화면 내용을 따라갈 수 있습니다. GIF, 이미지, 노래 커버의 색, 테마 색, 직접 고른 두 가지 색, 또는 꺼 두기입니다. PC 전체를 같은 색으로를 켜면 Xenon이 다루는 팬, 키보드, 다른 조명이 링의 첫 번째 색이 됩니다.",
     "aio.lights.p2": "효과는 네 그룹으로 나뉩니다. 차분함, 움직임, 음악, 그리고 내 PC입니다. 내 PC 그룹에서는 링이 수치만큼 차오르고, 열에 따라 따뜻한 색이 되고, 시계를 보여 주고, 팬의 실제 속도로 돌거나 오늘의 하늘과 날씨를 따라갑니다.",
     "aio.h.pumps": "지원하는 펌프",
     "aio.pump.th0": "펌프",
@@ -57,6 +57,20 @@
     "aio.faq.gif.q": "AIO 화면에 GIF를 띄우려면?",
     "aio.faq.gif.a": "<strong>Xenon → 화면</strong>을 열고 펌프를 누른 뒤, 표시할 내용에서 줄 하나를 고릅니다. <strong>내 이미지</strong>, 이어서 <strong>내 이미지나 GIF 사용</strong>을 고르고, 20MB까지의 PNG, JPG, WebP, GIF, WebM 파일을 선택하세요.",
     "ld.q4": "AIO 화면에 GIF를 띄우려면?",
-    "ld.a4": "Xenon → 화면을 열고 펌프를 누른 뒤, 표시할 내용에서 줄 하나를 고릅니다. 내 이미지, 이어서 내 이미지나 GIF 사용을 고르고, 20MB까지의 PNG, JPG, WebP, GIF, WebM 파일을 선택하세요."
+    "ld.a4": "Xenon → 화면을 열고 펌프를 누른 뒤, 표시할 내용에서 줄 하나를 고릅니다. 내 이미지, 이어서 내 이미지나 GIF 사용을 고르고, 20MB까지의 PNG, JPG, WebP, GIF, WebM 파일을 선택하세요.",
+    "aio.gif.p2": "<strong>이미지</strong>에는 Xenon의 움직이는 배경화면도 네 가지 있습니다. 오로라, 불씨, 물결, 궤도입니다.",
+    "aio.faq.find.q": "AIO 화면용 배경화면, 스타일, 위젯은 어디서 구하나요?",
+    "aio.faq.find.a": "Xenon에는 움직이는 배경화면이 네 가지 들어 있고, 가지고 있는 GIF나 이미지도 쓸 수 있습니다. 스토어에는 펌프 화면용 스타일이 있으며, <a href=\"/catalog/pump-bit/\">Bit</a>와 <a href=\"/catalog/pump-dot-matrix/\">Dot Matrix</a>는 후원자용입니다. 직접 만들려면 채팅에서 Bit에게 부탁하거나 <a href=\"/maker/\">Xenon Maker</a>에서 그리세요.",
+    "ld.q5": "AIO 화면용 배경화면, 스타일, 위젯은 어디서 구하나요?",
+    "ld.a5": "Xenon에는 움직이는 배경화면이 네 가지 들어 있고, 가지고 있는 GIF나 이미지도 쓸 수 있습니다. 스토어에는 펌프 화면용 스타일이 있으며, Bit와 Dot Matrix는 후원자용입니다. 직접 만들려면 채팅에서 Bit에게 부탁하거나 Xenon Maker에서 그리세요.",
+    "aio.more.h": "스토어 스타일, 또는 나만의 스타일",
+    "aio.more.alt.bit": "원형 펌프 화면의 Bit 스타일: CPU, GPU, RAM 수치 아래의 Xenon 로봇",
+    "aio.more.store": "스토어에 있음",
+    "aio.more.bit": "Xenon의 로봇이 화면에 살면서 수치를 몸짓으로 보여 줍니다.",
+    "aio.more.alt.dot": "원형 펌프 화면의 Dot Matrix 스타일: 초록 램프로 표시한 CPU 61도",
+    "aio.more.dot": "출발 안내판 같은 램프 보드.",
+    "aio.more.alt.maker": "Pump gauge 예시를 연 Xenon Maker: 둥근 계기판과 레이어 목록",
+    "aio.more.own.h": "직접 만들기",
+    "aio.more.own.p": "채팅에서 <a href=\"/bit.html\">Bit</a>에게 부탁하거나 <a href=\"/maker/\">Xenon Maker</a>에서 그리세요. 그다음 스토어에 공유할 수 있습니다."
   }
 }

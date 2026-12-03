@@ -1,7 +1,7 @@
 {
   "en": {
-    "meta.title": "Free AIO LCD screen software: temps, FPS and GIFs",
-    "meta.desc": "Show temperatures, FPS, the song, a clock or your own GIF on the screen of a CORSAIR iCUE LINK or NZXT Kraken pump. An iCUE LINK screen works with iCUE closed.",
+    "meta.title": "Free AIO LCD software: GIFs, wallpapers, widgets, FPS",
+    "meta.desc": "Your own GIF, moving wallpapers, styles and widgets from the Store, temps and FPS on a CORSAIR iCUE LINK or NZXT Kraken pump screen. Free, with no account.",
     "ld.q1": "Do I need iCUE for a CORSAIR pump screen?",
     "ld.a1": "Not for the iCUE LINK AIO LCD: with iCUE closed, Xenon can draw on it straight over USB, on Windows and as Beta on Linux. It stays off until you turn it on in the pump's card in Xenon. With iCUE open, Xenon's pump widget in iCUE does the same.",
     "ld.q2": "Is it free?",
@@ -10,7 +10,7 @@
     "ld.a3": "The iCUE LINK AIO LCD works on Linux as Beta, with OpenLinkHub closed. The other pumps need Windows, and there is no pump screen on a Mac.",
     "aio.h1": "Your AIO pump's screen, run by Xenon",
     "aio.lede": "The round or square screen on a CORSAIR iCUE LINK or NZXT Kraken pump can show what Xenon shows and change by itself: your temperatures and FPS while you play, the song while you listen to music, a clock or your own picture the rest of the time, and alerts as they arrive.",
-    "aio.updated": "Last updated: 28 November 2026",
+    "aio.updated": "Last updated: 3 December 2026",
     "aio.pic.alt": "Xenon, Screens, with the pump picked: a round face with the CPU at 61 °C and the GPU at 72 °C, PC readings on the pump now, the tabs What it shows, Alerts, Lights and Look, and the lines When you play and When you listen to music.",
     "aio.jump.shows": "What it shows",
     "aio.jump.styles": "Styles",
@@ -26,10 +26,10 @@
     "aio.styles.p1": "<strong>Xenon</strong>, the free default, draws each face on a soft drop of colour that turns amber or red with the hottest reading and moves faster the harder the PC works. <strong>Gauge</strong> draws an instrument: a dial with a needle, the song's minutes on a dial, a clock with hands, the date and the weather.",
     "aio.styles.p2": "A Store widget made for pump screens can be one face or the whole style. You can also make one in Xenon Maker, or ask Bit: \"make the pump screen look like a car dashboard\".",
     "aio.styles.p3": "Each line has its own look: Live colours that follow how hard each part works, your theme, colours from the picture or any colour, bigger numbers, °C or °F, and a few words of your own.",
-    "aio.h.gif": "Your own picture or GIF",
+    "aio.h.gif": "Your own GIF, picture or wallpaper",
     "aio.gif.p1": "<strong>Use your own picture or GIF</strong> puts a PNG, JPG, WebP, GIF or WebM of up to 20 MB on the pump. Look turns the screen, sets its brightness and darkens it at night. A settings backup keeps your pictures.",
     "aio.h.lights": "The ring of lights",
-    "aio.lights.p1": "On a CORSAIR pump, the ring of LEDs around the screen can follow what it shows: the colours of your GIF, picture or the song's cover, the theme colour, two colours of your own, or stay dark. Same colours across the PC paints the fans, keyboard and other lights in the same colours.",
+    "aio.lights.p1": "On a CORSAIR pump, the ring of LEDs around the screen can follow what it shows: the colours of your GIF, picture or the song's cover, the theme colour, two colours of your own, or stay dark. Same colours across the PC gives the fans, keyboard and other lights Xenon runs the ring's first colour.",
     "aio.lights.p2": "Its effects come in four groups: calm, moving, music, and your PC, where the ring fills up to a reading, warms with the heat, shows the clock, turns with your fans' real speed or follows today's sky and the weather.",
     "aio.h.pumps": "Which pumps work",
     "aio.pump.th0": "Pump",
@@ -57,6 +57,20 @@
     "aio.faq.gif.q": "How do I put a GIF on my AIO screen?",
     "aio.faq.gif.a": "Open <strong>Xenon → Screens</strong>, tap the pump and pick a line under What it shows. Choose <strong>Your own picture</strong>, then <strong>Use your own picture or GIF</strong>, and pick a PNG, JPG, WebP, GIF or WebM file of up to 20 MB.",
     "ld.q4": "How do I put a GIF on my AIO screen?",
-    "ld.a4": "Open Xenon → Screens, tap the pump and pick a line under What it shows. Choose Your own picture, then Use your own picture or GIF, and pick a PNG, JPG, WebP, GIF or WebM file of up to 20 MB."
+    "ld.a4": "Open Xenon → Screens, tap the pump and pick a line under What it shows. Choose Your own picture, then Use your own picture or GIF, and pick a PNG, JPG, WebP, GIF or WebM file of up to 20 MB.",
+    "aio.more.h": "Styles from the Store, or your own",
+    "aio.more.alt.bit": "The Bit style on a round pump screen: Xenon's robot under the CPU, GPU and RAM readings",
+    "aio.more.store": "In the Store",
+    "aio.more.bit": "Xenon's robot lives on the screen and acts out your readings.",
+    "aio.more.alt.dot": "The Dot Matrix style on a round pump screen: the CPU at 61 degrees in green lamps",
+    "aio.more.dot": "A board of lamps, like a departure board.",
+    "aio.more.alt.maker": "Xenon Maker with the Pump gauge example open: a round dial and the list of its layers",
+    "aio.more.own.h": "Your own",
+    "aio.more.own.p": "Ask <a href=\"/bit.html\">Bit</a> for one in the chat, or draw it in <a href=\"/maker/\">Xenon Maker</a>. Then share it in the Store.",
+    "aio.gif.p2": "<strong>Picture</strong> also has four moving wallpapers of Xenon's own: Aurora, Ember, Tide and Orbit.",
+    "aio.faq.find.q": "Where do I get wallpapers, styles and widgets for my AIO screen?",
+    "aio.faq.find.a": "Xenon has four moving wallpapers of its own and takes any GIF or picture you have. The Store has styles made for pump screens, for supporters, such as <a href=\"/catalog/pump-bit/\">Bit</a> and <a href=\"/catalog/pump-dot-matrix/\">Dot Matrix</a>. To make one of your own, ask Bit in the chat or draw it in <a href=\"/maker/\">Xenon Maker</a>.",
+    "ld.q5": "Where do I get wallpapers, styles and widgets for my AIO screen?",
+    "ld.a5": "Xenon has four moving wallpapers of its own and takes any GIF or picture you have. The Store has styles made for pump screens, for supporters, such as Bit and Dot Matrix. To make one of your own, ask Bit in the chat or draw it in Xenon Maker."
   }
 }

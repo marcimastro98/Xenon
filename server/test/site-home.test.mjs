@@ -32,7 +32,7 @@ const section = (id) => {
 };
 
 test('the sections come in the order of the plan, Download last', () => {
-  assert.deepEqual(sectionIds(), ['film', 'widgets', 'screens', 'games', 'bit', 'catalog', 'support', 'faq', 'install']);
+  assert.deepEqual(sectionIds(), ['film', 'widgets', 'screens', 'games', 'bit', 'pump', 'catalog', 'support', 'faq', 'install']);
   assert.doesNotMatch(home, /id="controls"|id="price"|id="make"|id="community"/);
 });
 
@@ -236,7 +236,7 @@ test('every language has the same keys, all used by the page', () => {
   const indirect = new Set(['meta.title', 'meta.desc']);
   const unused = en.filter((k) => !indirect.has(k) && !body.includes(`"${k}"`) && !body.includes(`'${k}'`));
   assert.deepEqual(unused, []);
-  const used = [...body.matchAll(/data-i18n(?:-html|-alt|-aria)?="([^"]+)"/g)].map((m) => m[1]);
+  const used = [...body.matchAll(/data-i18n(?:-html|-alt|-aria|-ph)?="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual([...new Set(used)].filter((k) => !(k in I18N.en)), []);
 });
 
