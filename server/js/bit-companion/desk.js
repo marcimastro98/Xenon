@@ -168,9 +168,10 @@
     if (!calm || !hop()) armTravel();
   }
 
-  /** A clip once on the desktop, then its loop again. False when it can't (off, walking, too long). */
+  /** A clip once on the desktop, then its loop again. False when it can't (off, walking, on its way, too
+   *  long): on its way, until its first message there, it would take the place of coming together. */
   function play(id) {
-    if (!out || stroller.walk() || leaving || !frames()?.cellsOf(id, lookNow())) return false;
+    if (!out || stroller.walk() || leaving || gone || !frames()?.cellsOf(id, lookNow())) return false;
     const ms = engine().bit.duration(id);
     once = { id, seq: ++seq, until: Date.now() + ms + ONCE_MARGIN_MS };
     recent.push(id);
