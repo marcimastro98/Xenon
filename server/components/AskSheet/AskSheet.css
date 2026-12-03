@@ -121,7 +121,7 @@
 
 /* Outside the tile no container query reaches it, so a phone has its own rules. */
 @media (max-width: 520px) {
-  .ask-overlay .ask-sheet { padding: 16px; }
+  .ask-overlay .ask-sheet { padding: 16px; gap: 12px; }
   .ask-foot .cw-dec-acts, .ask-foot .cx-dec-acts { flex: 1 1 100%; flex-wrap: wrap; }
   .ask-foot .cw-key, .ask-foot .cx-key { flex: 1 1 0; min-width: 0; padding: 0 12px; }
   .ask-foot .cx-key.is-quiet { order: 3; flex-basis: 100%; }
@@ -154,4 +154,9 @@
   .ask-foot .cx-key.is-quiet { order: 0; flex-basis: auto; }
   .ask-keys { flex: 1 1 auto; }
   .ask-key { flex: 1 1 auto; min-width: 0; padding: 0 10px; }
+}
+/* On a phone, however short, a command keeps the tile's 13px, so a long one and all three keys
+   fit one screen more often; past that the sheet scrolls and the keys still come after it. */
+@media (max-width: 520px) {
+  .ask-sheet .cw-dec-cmd, .ask-sheet .cx-dec-cmd { font-size: 13px; padding: 10px 12px; }
 }
