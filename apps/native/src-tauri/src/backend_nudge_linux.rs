@@ -41,10 +41,21 @@ pub(crate) fn spawn_backend_nudge(app: &tauri::AppHandle, port: u16) {
         // The unit exists but nothing answers: it crashed, or its login start
         // never fired. `--user restart` is the only correct verb here; a system
         // `systemctl` would address a unit that does not exist.
+        // systemctl is a host binary (see host_env_command): handed the
+        // AppImage's environment it can fail to load and the engine stays down,
+        // which is the frozen dashboard at login that only a restart fixed.
         if unit.map(|p| p.exists()).unwrap_or(false) {
-            let _ = std::process::Command::new("systemctl")
-                .args(["--user", "restart", "xenon-backend.service"])
-                .status();
+            let restarted = crate::find_in_path("systemctl").map(|exe| {
+                crate::host_env_command(&exe)
+                    .args(["--user", "restart", "xenon-backend.service"])
+                    .status()
+            });
+            match restarted {
+                Some(Ok(s)) if s.success() => {}
+                Some(Ok(s)) => crate::crash_log::note("backend", &format!("could not restart the engine (systemctl {s})")),
+                Some(Err(e)) => crate::crash_log::note("backend", &format!("could not restart the engine: {e}")),
+                None => crate::crash_log::note("backend", "could not restart the engine: no systemctl on PATH"),
+            }
             return;
         }
         // Installed, but through the autostart fallback: there is no manager to
