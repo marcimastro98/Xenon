@@ -1,7 +1,7 @@
 {
   "fr": {
-    "meta.title": "Écran LCD de l'AIO : températures, FPS et GIF sur la pompe",
-    "meta.desc": "Températures, FPS, le morceau, une horloge ou votre GIF sur l'écran d'une pompe CORSAIR iCUE LINK ou NZXT Kraken. L'écran iCUE LINK marche iCUE fermé.",
+    "meta.title": "Écran LCD d'AIO gratuit : GIF, fonds d'écran, widgets, FPS",
+    "meta.desc": "Votre GIF, des fonds animés, des styles et widgets du Store, températures et FPS sur l'écran d'une pompe CORSAIR iCUE LINK ou NZXT Kraken. Gratuit, sans compte.",
     "ld.q1": "Faut-il iCUE pour l'écran d'une pompe CORSAIR ?",
     "ld.a1": "Pas pour l'iCUE LINK AIO LCD : avec iCUE fermé, Xenon peut y dessiner directement en USB, sous Windows et en Bêta sous Linux. C'est éteint tant que vous ne l'activez pas dans la carte de la pompe dans Xenon. Avec iCUE ouvert, le widget de pompe de Xenon dans iCUE fait la même chose.",
     "ld.q2": "Est-ce gratuit ?",
@@ -10,7 +10,7 @@
     "ld.a3": "L'iCUE LINK AIO LCD marche sous Linux en Bêta, avec OpenLinkHub fermé. Les autres pompes demandent Windows, et il n'y a pas d'écran de pompe sur Mac.",
     "aio.h1": "L'écran de la pompe de votre AIO, piloté par Xenon",
     "aio.lede": "L'écran rond ou carré d'une pompe CORSAIR iCUE LINK ou NZXT Kraken peut afficher ce qu'affiche Xenon et changer tout seul : vos températures et vos FPS pendant que vous jouez, le morceau pendant que vous écoutez de la musique, une horloge ou votre propre image le reste du temps, et les alertes quand elles arrivent.",
-    "aio.updated": "Dernière mise à jour : 28 novembre 2026",
+    "aio.updated": "Dernière mise à jour : 3 décembre 2026",
     "aio.pic.alt": "Xenon, Écrans, avec la pompe choisie : un cadran rond avec le CPU à 61 °C et le GPU à 72 °C, les relevés du PC en ce moment sur la pompe, les onglets Ce qu'il affiche, Alertes, Lumières et Apparence, et les lignes Quand vous jouez et Quand vous écoutez de la musique.",
     "aio.jump.shows": "Ce qu'il affiche",
     "aio.jump.styles": "Styles",
@@ -26,10 +26,10 @@
     "aio.styles.p1": "<strong>Xenon</strong>, le style gratuit par défaut, dessine chaque cadran sur une goutte de couleur douce qui vire à l'ambre ou au rouge avec le relevé le plus chaud et bouge plus vite à mesure que le PC travaille. <strong>Cadran</strong> dessine un instrument : un cadran à aiguille, les minutes du morceau sur un cadran, une horloge à aiguilles, la date et la météo.",
     "aio.styles.p2": "Un widget du Store fait pour les écrans de pompe peut être un cadran ou tout le style. Vous pouvez aussi en créer un dans Xenon Maker, ou le demander à Bit : « donne à l'écran de la pompe l'air d'un tableau de bord de voiture ».",
     "aio.styles.p3": "Chaque ligne a son propre aspect : des couleurs en direct qui suivent l'effort de chaque pièce, votre thème, les couleurs de l'image ou n'importe quelle couleur, des chiffres plus grands, °C ou °F, et quelques mots à vous.",
-    "aio.h.gif": "Votre propre image ou GIF",
+    "aio.h.gif": "Votre propre GIF, image ou fond d'écran",
     "aio.gif.p1": "<strong>Utiliser votre propre image ou un GIF</strong> met sur la pompe un PNG, JPG, WebP, GIF ou WebM jusqu'à 20 Mo. Apparence fait pivoter l'écran, règle sa luminosité et l'assombrit la nuit. La sauvegarde des réglages garde vos images.",
     "aio.h.lights": "L'anneau de lumières",
-    "aio.lights.p1": "Sur une pompe CORSAIR, l'anneau de LED autour de l'écran peut suivre ce qu'il affiche : les couleurs de votre GIF, de l'image ou de la pochette du morceau, la couleur du thème, deux couleurs à vous, ou rester éteint. Mêmes couleurs sur tout le PC peint les ventilateurs, le clavier et les autres lumières des mêmes couleurs.",
+    "aio.lights.p1": "Sur une pompe CORSAIR, l'anneau de LED autour de l'écran peut suivre ce qu'il affiche : les couleurs de votre GIF, de l'image ou de la pochette du morceau, la couleur du thème, deux couleurs à vous, ou rester éteint. Mêmes couleurs sur tout le PC donne aux ventilateurs, au clavier et aux autres lumières pilotées par Xenon la première couleur de l'anneau.",
     "aio.lights.p2": "Ses effets sont rangés en quatre groupes : calmes, en mouvement, musique, et votre PC, où l'anneau se remplit jusqu'à un relevé, se réchauffe avec la chaleur, affiche l'horloge, tourne à la vraie vitesse de vos ventilateurs ou suit le ciel du jour et la météo.",
     "aio.h.pumps": "Quelles pompes fonctionnent",
     "aio.pump.th0": "Pompe",
@@ -57,6 +57,20 @@
     "aio.faq.gif.q": "Comment mettre un GIF sur l'écran de l'AIO ?",
     "aio.faq.gif.a": "Ouvrez <strong>Xenon → Écrans</strong>, touchez la pompe et choisissez une ligne dans Ce qu'il affiche. Choisissez <strong>Votre propre image</strong>, puis <strong>Utiliser votre propre image ou un GIF</strong>, et prenez un fichier PNG, JPG, WebP, GIF ou WebM jusqu'à 20 Mo.",
     "ld.q4": "Comment mettre un GIF sur l'écran de l'AIO ?",
-    "ld.a4": "Ouvrez Xenon → Écrans, touchez la pompe et choisissez une ligne dans Ce qu'il affiche. Choisissez Votre propre image, puis Utiliser votre propre image ou un GIF, et prenez un fichier PNG, JPG, WebP, GIF ou WebM jusqu'à 20 Mo."
+    "ld.a4": "Ouvrez Xenon → Écrans, touchez la pompe et choisissez une ligne dans Ce qu'il affiche. Choisissez Votre propre image, puis Utiliser votre propre image ou un GIF, et prenez un fichier PNG, JPG, WebP, GIF ou WebM jusqu'à 20 Mo.",
+    "aio.gif.p2": "<strong>Image</strong> propose aussi quatre fonds animés de Xenon : Aurore, Braise, Marée et Orbite.",
+    "aio.faq.find.q": "Où trouver des fonds d'écran, des styles et des widgets pour l'écran de l'AIO ?",
+    "aio.faq.find.a": "Xenon a quatre fonds animés à lui et accepte n'importe quel GIF ou image à vous. Le Store a des styles faits pour les écrans de pompe, pour les supporters, comme <a href=\"/catalog/pump-bit/\">Bit</a> et <a href=\"/catalog/pump-dot-matrix/\">Dot Matrix</a>. Pour créer le vôtre, demandez-le à Bit dans le chat ou dessinez-le dans <a href=\"/maker/\">Xenon Maker</a>.",
+    "ld.q5": "Où trouver des fonds d'écran, des styles et des widgets pour l'écran de l'AIO ?",
+    "ld.a5": "Xenon a quatre fonds animés à lui et accepte n'importe quel GIF ou image à vous. Le Store a des styles faits pour les écrans de pompe, pour les supporters, comme Bit et Dot Matrix. Pour créer le vôtre, demandez-le à Bit dans le chat ou dessinez-le dans Xenon Maker.",
+    "aio.more.h": "Des styles du Store, ou les vôtres",
+    "aio.more.alt.bit": "Le style Bit sur un écran de pompe rond : le robot de Xenon sous les mesures du CPU, du GPU et de la RAM",
+    "aio.more.store": "Dans le Store",
+    "aio.more.bit": "Le robot de Xenon vit sur l'écran et met en scène vos mesures.",
+    "aio.more.alt.dot": "Le style Dot Matrix sur un écran de pompe rond : le CPU à 61 degrés en lampes vertes",
+    "aio.more.dot": "Un tableau de lampes, comme celui des départs.",
+    "aio.more.alt.maker": "Xenon Maker avec l'exemple Pump gauge ouvert : un cadran rond et la liste de ses calques",
+    "aio.more.own.h": "Le vôtre",
+    "aio.more.own.p": "Demandez-en un à <a href=\"/bit.html\">Bit</a> dans le chat, ou dessinez-le dans <a href=\"/maker/\">Xenon Maker</a>. Puis partagez-le dans le Store."
   }
 }

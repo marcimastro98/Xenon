@@ -1,6 +1,6 @@
 // Writes a dictionary's strings into the home page markup: the text of every
-// [data-i18n] / [data-i18n-html] element and the alt / aria-label of every
-// [data-i18n-alt] / [data-i18n-aria] one. Used by build-i18n.mjs for the
+// [data-i18n] / [data-i18n-html] element and the alt / aria-label / placeholder of every
+// [data-i18n-alt] / [data-i18n-aria] / [data-i18n-ph] one. Used by build-i18n.mjs for the
 // language copies and by home-i18n.mjs to keep the English defaults in
 // docs/index.html equal to I18N.en, so crawlers and no-JS readers get the
 // same words the runtime would show.
@@ -51,7 +51,7 @@ function bakeText(src, dict, fallback) {
   return { out: out + src.slice(last), baked };
 }
 
-const ATTRS = [['alt', 'alt'], ['aria', 'aria-label']];
+const ATTRS = [['alt', 'alt'], ['aria', 'aria-label'], ['ph', 'placeholder']];
 
 function bakeAttrs(src, dict, fallback) {
   let baked = 0;

@@ -1,7 +1,7 @@
 {
   "zh": {
-    "meta.title": "AIO 水冷 LCD 屏幕：在水泵上显示温度、FPS 和 GIF",
-    "meta.desc": "在 CORSAIR iCUE LINK 或 NZXT Kraken 水泵屏幕上显示温度、FPS、歌曲、时钟或你自己的 GIF。iCUE LINK 屏幕在关闭 iCUE 时也能用。",
+    "meta.title": "AIO 水冷屏幕：免费显示 GIF、壁纸、小组件和 FPS",
+    "meta.desc": "在 CORSAIR iCUE LINK 或 NZXT Kraken 水冷屏幕上显示你自己的 GIF、动态壁纸、商店里的样式和小组件、温度和 FPS。免费，无需账号。",
     "ld.q1": "CORSAIR 水泵屏幕需要 iCUE 吗？",
     "ld.a1": "iCUE LINK AIO LCD 不需要：关闭 iCUE 时，Xenon 可以直接通过 USB 在上面绘制，支持 Windows，Linux 为测试版。在 Xenon 的水泵卡片里打开之前，它一直是关闭的。iCUE 打开时，iCUE 里的 Xenon 水泵小组件也能做到同样的事。",
     "ld.q2": "免费吗？",
@@ -10,7 +10,7 @@
     "ld.a3": "iCUE LINK AIO LCD 在 Linux 上可作为测试版使用，需关闭 OpenLinkHub。其他水泵需要 Windows，Mac 上没有水泵屏幕功能。",
     "aio.h1": "由 Xenon 驱动的 AIO 水泵屏幕",
     "aio.lede": "CORSAIR iCUE LINK 或 NZXT Kraken 水泵上的圆形或方形屏幕，可以显示 Xenon 的内容并自动切换：玩游戏时显示温度和 FPS，听音乐时显示歌曲，其余时间显示时钟或你自己的图片，有提醒时显示提醒。",
-    "aio.updated": "最后更新：2026年11月28日",
+    "aio.updated": "最后更新：2026年12月3日",
     "aio.pic.alt": "Xenon 的屏幕页面里选中了水泵：圆形表盘显示 CPU 61 °C、GPU 72 °C，水泵上现在是电脑读数，标签页有显示内容、提醒、灯光和外观，还有玩游戏时和听音乐时两行。",
     "aio.jump.shows": "显示内容",
     "aio.jump.styles": "样式",
@@ -26,10 +26,10 @@
     "aio.styles.p1": "免费的默认样式 <strong>Xenon</strong> 把每个表盘画在一滴柔和的色彩上，最热的读数会让它变成琥珀色或红色，电脑越忙它动得越快。<strong>仪表</strong>画成仪表盘：带指针的表盘、标出歌曲分钟的表盘、带指针的时钟、日期和天气。",
     "aio.styles.p2": "为水泵屏幕制作的商店小组件可以作为一个表盘，也可以作为整个样式。你也可以在 Xenon Maker 里自己做一个，或者对 Bit 说：“把水泵屏幕做成汽车仪表盘的样子”。",
     "aio.styles.p3": "每一行都有自己的外观：随各部件负载变化的实时颜色、你的主题、图片里的颜色或任意颜色、更大的数字、°C 或 °F，以及几个你自己的字。",
-    "aio.h.gif": "你自己的图片或 GIF",
+    "aio.h.gif": "你自己的 GIF、图片或壁纸",
     "aio.gif.p1": "<strong>使用自己的图片或 GIF</strong> 可以把最大 20 MB 的 PNG、JPG、WebP、GIF 或 WebM 放到水泵上。外观里可以旋转屏幕、调节亮度，并在夜里调暗。设置备份会保留你的图片。",
     "aio.h.lights": "灯环",
-    "aio.lights.p1": "在 CORSAIR 水泵上，屏幕周围的 LED 灯环可以跟随屏幕内容：你的 GIF、图片或歌曲封面的颜色，主题色，你自选的两种颜色，或者保持熄灭。打开整台电脑同样的颜色，风扇、键盘和其他灯光也会换成同样的颜色。",
+    "aio.lights.p1": "在 CORSAIR 水泵上，屏幕周围的 LED 灯环可以跟随屏幕内容：你的 GIF、图片或歌曲封面的颜色，主题色，你自选的两种颜色，或者保持熄灭。打开整台电脑同样的颜色，Xenon 控制的风扇、键盘和其他灯光会换成灯环的第一种颜色。",
     "aio.lights.p2": "灯效分四组：平静、动感、音乐，以及你的电脑。在“你的电脑”这一组里，灯环会按读数填满、随温度变暖、显示时钟、按风扇的真实转速旋转，或跟随今天的天色和天气。",
     "aio.h.pumps": "支持哪些水泵",
     "aio.pump.th0": "水泵",
@@ -57,6 +57,20 @@
     "aio.faq.gif.q": "怎样把 GIF 放到 AIO 水冷屏幕上？",
     "aio.faq.gif.a": "打开 <strong>Xenon → 屏幕</strong>，点一下水泵，在显示内容里选一行。选择<strong>你自己的图片</strong>，再选<strong>使用自己的图片或 GIF</strong>，然后挑一个最大 20 MB 的 PNG、JPG、WebP、GIF 或 WebM 文件。",
     "ld.q4": "怎样把 GIF 放到 AIO 水冷屏幕上？",
-    "ld.a4": "打开 Xenon → 屏幕，点一下水泵，在显示内容里选一行。选择你自己的图片，再选使用自己的图片或 GIF，然后挑一个最大 20 MB 的 PNG、JPG、WebP、GIF 或 WebM 文件。"
+    "ld.a4": "打开 Xenon → 屏幕，点一下水泵，在显示内容里选一行。选择你自己的图片，再选使用自己的图片或 GIF，然后挑一个最大 20 MB 的 PNG、JPG、WebP、GIF 或 WebM 文件。",
+    "aio.gif.p2": "<strong>图片</strong>里还有 Xenon 自带的四种动态壁纸：极光、余烬、潮汐和轨道。",
+    "aio.faq.find.q": "AIO 屏幕的壁纸、样式和小组件在哪里找？",
+    "aio.faq.find.a": "Xenon 自带四种动态壁纸，也能用你自己的任何 GIF 或图片。商店里有为水泵屏幕做的样式，例如 <a href=\"/catalog/pump-bit/\">Bit</a> 和 <a href=\"/catalog/pump-dot-matrix/\">Dot Matrix</a>，供支持者使用。想自己做一个，可以在聊天里请 Bit 做，或者在 <a href=\"/maker/\">Xenon Maker</a> 里画。",
+    "ld.q5": "AIO 屏幕的壁纸、样式和小组件在哪里找？",
+    "ld.a5": "Xenon 自带四种动态壁纸，也能用你自己的任何 GIF 或图片。商店里有为水泵屏幕做的样式，例如 Bit 和 Dot Matrix，供支持者使用。想自己做一个，可以在聊天里请 Bit 做，或者在 Xenon Maker 里画。",
+    "aio.more.h": "商店里的样式，或者你自己的",
+    "aio.more.alt.bit": "圆形水泵屏幕上的 Bit 样式：CPU、GPU 和 RAM 读数下方是 Xenon 的机器人",
+    "aio.more.store": "商店里有",
+    "aio.more.bit": "Xenon 的机器人住在屏幕上，用动作演出你的读数。",
+    "aio.more.alt.dot": "圆形水泵屏幕上的 Dot Matrix 样式：绿色灯点组成的 CPU 61 度",
+    "aio.more.dot": "像车站发车牌一样的灯点面板。",
+    "aio.more.alt.maker": "打开了 Pump gauge 示例的 Xenon Maker：圆形表盘和它的图层列表",
+    "aio.more.own.h": "你自己的",
+    "aio.more.own.p": "在聊天里请 <a href=\"/bit.html\">Bit</a> 做一个，或者在 <a href=\"/maker/\">Xenon Maker</a> 里画一个，然后分享到商店。"
   }
 }

@@ -1,4 +1,4 @@
-// tools/home-bake.mjs: dictionary strings written into the home markup (text, html, alt, aria-label).
+// tools/home-bake.mjs: dictionary strings written into the home markup (text, html, alt, aria-label, placeholder).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bake, readTables, syncEnglish } from '../../tools/home-bake.mjs';
@@ -37,4 +37,11 @@ test('syncEnglish rewrites the markup from I18N.en and leaves the script alone',
   assert.ok(out.includes('alt="New alt"') && out.includes('aria-label="New aria"'));
   assert.equal(out.slice(out.indexOf('<script>')), src.slice(src.indexOf('<script>')));
   assert.equal(syncEnglish(out), out);
+});
+
+test('bakes a placeholder, the attribute only, beside an aria-label of its own', () => {
+  const src = '<input placeholder="old" data-i18n-ph="e" aria-label="old" data-i18n-aria="f">';
+  const { out, baked } = bake(src, { e: 'Your "words"', f: 'Words & more' });
+  assert.equal(baked, 2);
+  assert.equal(out, '<input placeholder="Your &quot;words&quot;" data-i18n-ph="e" aria-label="Words &amp; more" data-i18n-aria="f">');
 });

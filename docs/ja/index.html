@@ -48,6 +48,10 @@
 <!-- The widgets section with its search, then the small game and the Maker clip. -->
 <script src="/home-widgets.js" defer></script>
 <script src="/home-game.js" defer></script>
+<!-- The pump screen and the lights: the effects engine the app uses, then the scene. -->
+<script src="/kit/light-fx.js" defer></script>
+<script src="/pump-art.js" defer></script>
+<script src="/pump-lights.js" defer></script>
 
 <!-- Cloudflare Web Analytics — cookieless pageview count, no consent gate. It runs
      for every visitor (GA4 only counts those who accept the banner), so it is the
@@ -102,6 +106,7 @@
 <!-- /site.css carries the shared tokens the consent box, the theme switch and
      the drop block read. The page's own style below loads after it and wins. -->
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/pump-lights.css">
 <style>
 /* ════════════════════════════════════════════════════════════════════════
    CARTA. Flat sheets of colour with the product large on them. The hero and
@@ -1055,6 +1060,78 @@ html[data-mobile] .onphone { display: block; }
     </div>
   </section>
 
+  <section class="pl-sec" id="pump" aria-labelledby="h-pump">
+    <div class="w" data-pl>
+      <div class="pl-top">
+        <h2 id="h-pump" data-i18n="pl.h2">ポンプの画面と PC のライト</h2>
+        <p class="pl-sub" data-i18n="pl.sub">ゲーム中の温度と FPS、曲、時計、自分の GIF、ストアのスタイルを、好きな色で CORSAIR と NZXT のポンプに表示。PC のライトもそれに合わせられます。</p>
+      </div>
+      <div class="pl-pick" role="group" aria-labelledby="pl-pick-h">
+        <span class="sr" id="pl-pick-h" data-i18n="pl.pick">すべての画面に表示</span>
+        <button class="word" type="button" data-pl-show="game" aria-pressed="false" data-i18n="pl.m.game">ゲーム中</button>
+        <button class="word" type="button" data-pl-show="music" aria-pressed="false" data-i18n="pl.m.music">音楽</button>
+        <button class="word" type="button" data-pl-show="clock" aria-pressed="false" data-i18n="pl.m.clock">時計</button>
+        <button class="word" type="button" data-pl-show="picture" aria-pressed="false" data-i18n="pl.m.picture">画像</button>
+        <button class="word" type="button" data-pl-show="message" aria-pressed="false" data-i18n="pl.m.msg">メッセージ</button>
+      </div>
+      <figure class="pl-view">
+        <div class="pl-stage">
+          <canvas class="pl-lights" aria-hidden="true"></canvas>
+            <div class="pl-cap pl-round" data-pl-head="corsair">
+              <div class="pl-screen"><img src="/images/home/pump-poster-corsair.webp" width="240" height="240" loading="lazy" decoding="async" alt="丸いポンプ画面に曲とジャケット、まわりに光のリング" data-i18n-alt="pl.alt.corsair"></div>
+              <p class="pl-name">CORSAIR iCUE LINK<span data-i18n="pl.s.round21">円形・2.1 インチ</span></p>
+            </div>
+            <div class="pl-cap pl-round" data-pl-head="elite">
+              <div class="pl-screen"><img src="/images/home/pump-poster-elite.webp" width="240" height="240" loading="lazy" decoding="async" alt="大きな丸いポンプ画面に 152 FPS、GPU の負荷と温度" data-i18n-alt="pl.alt.elite"></div>
+              <p class="pl-name">NZXT Kraken Elite<span data-i18n="pl.s.round272">円形・2.72 インチ</span></p>
+            </div>
+            <div class="pl-cap pl-square" data-pl-head="kraken">
+              <div class="pl-screen"><img src="/images/home/pump-poster-kraken.webp" width="240" height="240" loading="lazy" decoding="async" alt="小さな四角いポンプ画面に、光る軌道が動く画像" data-i18n-alt="pl.alt.kraken"></div>
+              <p class="pl-name">NZXT Kraken Plus<span data-i18n="pl.s.square154">四角・1.54 インチ</span></p>
+            </div>
+        </div>
+        <div class="pl-make" role="group" aria-labelledby="pl-make-h">
+          <h3 class="pl-make-h" id="pl-make-h" data-i18n="pl.make">自分好みに</h3>
+          <div class="pl-sws" role="group" aria-label="色" data-i18n-aria="pl.colours">
+            <button class="pl-sw" type="button" data-pl-colors="live" aria-pressed="true" aria-label="ライブ：色がそれぞれの数値に合わせて変わる" data-i18n-aria="pl.c.live"></button>
+            <button class="pl-sw" type="button" data-pl-colors="xenon" aria-pressed="false" aria-label="Xenon" data-i18n-aria="pl.c.xenon"></button>
+            <button class="pl-sw" type="button" data-pl-colors="fire" aria-pressed="false" aria-label="炎" data-i18n-aria="pl.c.fire"></button>
+            <button class="pl-sw" type="button" data-pl-colors="ice" aria-pressed="false" aria-label="氷" data-i18n-aria="pl.c.ice"></button>
+            <button class="pl-sw" type="button" data-pl-colors="violet" aria-pressed="false" aria-label="バイオレット" data-i18n-aria="pl.c.violet"></button>
+            <button class="pl-sw" type="button" data-pl-colors="mono" aria-pressed="false" aria-label="白" data-i18n-aria="pl.c.mono"></button>
+          </div>
+          <button class="pl-tool" type="button" data-pl-gauge aria-pressed="false" data-i18n="pl.gauge">メーター</button>
+          <button class="pl-tool" type="button" data-pl-picture data-i18n="pl.yours">自分の画像</button>
+          <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden data-pl-file>
+          <input class="pl-text" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="自分の言葉" data-i18n-ph="pl.words" aria-label="すべての画面に自分の言葉" data-i18n-aria="pl.words.aria" data-pl-text>
+          <p class="pl-said" role="status" hidden data-i18n="pl.bad">6 MB までの PNG、JPG、GIF、WebP の画像を選んでください。</p>
+        </div>
+        <figcaption class="pl-foot"><span data-i18n="pl.note">数値は例、サイズは実物どおり。画像はこのブラウザーの外に出ません。</span><button class="pz pl-pause" type="button" aria-pressed="false" data-i18n-aria="pl.pause" aria-label="ポンプ画面とライトを一時停止"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></button></figcaption>
+      </figure>
+      <div class="pl-more">
+        <h3 class="pl-more-h" data-i18n="pl.more.h">ストアのスタイル、または自分のスタイル</h3>
+        <ul class="pl-cards">
+          <li class="pl-card">
+            <img src="/images/home/style-bit.webp" width="640" height="480" loading="lazy" decoding="async" alt="丸いポンプ画面の Bit スタイル。CPU、GPU、RAM の数値の下に Xenon のロボット" data-i18n-alt="pl.more.alt.bit">
+            <h4><a class="pl-card-go" href="/catalog/pump-bit/">Bit</a> <span class="pl-tag" data-i18n="pl.more.store">ストアにあり</span></h4>
+            <p data-i18n="pl.more.bit">Xenon のロボットが画面に住み、数値を身ぶりで見せます。</p>
+          </li>
+          <li class="pl-card">
+            <img src="/images/home/style-dot-matrix.webp" width="640" height="480" loading="lazy" decoding="async" alt="丸いポンプ画面の Dot Matrix スタイル。緑のランプで CPU 61 度" data-i18n-alt="pl.more.alt.dot">
+            <h4><a class="pl-card-go" href="/catalog/pump-dot-matrix/">Dot Matrix</a> <span class="pl-tag" data-i18n="pl.more.store">ストアにあり</span></h4>
+            <p data-i18n="pl.more.dot">駅の発車標のような、ランプの盤面。</p>
+          </li>
+          <li class="pl-card">
+            <img src="/images/home/style-maker.webp" width="640" height="480" loading="lazy" decoding="async" alt="Pump gauge の例を開いた Xenon Maker。丸いメーターとレイヤーの一覧" data-i18n-alt="pl.more.alt.maker">
+            <h4 data-i18n="pl.more.own.h">自分で作る</h4>
+            <p data-i18n-html="pl.more.own.p">チャットで <a href="/ja/bit.html">Bit</a> に頼むか、<a href="/maker/">Xenon Maker</a> で描きます。できたらストアで共有できます。</p>
+          </li>
+        </ul>
+      </div>
+      <p class="links"><a href="/ja/aio-lcd-screen.html" data-i18n="pl.l.pump">ポンプの画面</a></p>
+    </div>
+  </section>
+
   <section class="paper" id="catalog" aria-labelledby="h-cat">
     <div class="w">
       <div class="big-head">
@@ -1659,6 +1736,45 @@ html[data-mobile] .onphone { display: block; }
     "ft.pump": "AIO pump screen",
     "screens.l.sensor": "Sensor panel for a second screen",
     "screens.l.deck": "The Deck on your phone",
+    "pl.h2": "Your pump's screen and your lights",
+    "pl.sub": "Temperatures and FPS while you play, the song, a clock, your own GIF or a style from the Store, in your colours, on CORSAIR and NZXT pumps. The PC's lights can follow it.",
+    "pl.pick": "Show on every screen",
+    "pl.m.game": "Playing",
+    "pl.m.music": "Music",
+    "pl.m.clock": "Clock",
+    "pl.m.picture": "Picture",
+    "pl.m.msg": "A message",
+    "pl.alt.corsair": "A round pump screen showing a song and its cover, inside a ring of lights",
+    "pl.s.round21": "Round, 2.1 in",
+    "pl.alt.elite": "A large round pump screen showing 152 FPS, the GPU load and its temperature",
+    "pl.s.round272": "Round, 2.72 in",
+    "pl.alt.kraken": "A small square pump screen showing a moving picture of glowing orbits",
+    "pl.s.square154": "Square, 1.54 in",
+    "pl.make": "Make it yours",
+    "pl.colours": "Colours",
+    "pl.c.live": "Live: each colour follows its reading",
+    "pl.c.xenon": "Xenon",
+    "pl.c.fire": "Fire",
+    "pl.c.ice": "Ice",
+    "pl.c.violet": "Violet",
+    "pl.c.mono": "White",
+    "pl.gauge": "Gauge",
+    "pl.yours": "Your picture",
+    "pl.words": "Your words",
+    "pl.words.aria": "Your words on every screen",
+    "pl.bad": "Pick a PNG, JPG, GIF or WebP picture up to 6 MB.",
+    "pl.note": "Example readings, real sizes. Your picture stays in this browser.",
+    "pl.pause": "Pause the pump screens and the lights",
+    "pl.more.h": "Styles from the Store, or your own",
+    "pl.more.alt.bit": "The Bit style on a round pump screen: Xenon's robot under the CPU, GPU and RAM readings",
+    "pl.more.store": "In the Store",
+    "pl.more.bit": "Xenon's robot lives on the screen and acts out your readings.",
+    "pl.more.alt.dot": "The Dot Matrix style on a round pump screen: the CPU at 61 degrees in green lamps",
+    "pl.more.dot": "A board of lamps, like a departure board.",
+    "pl.more.alt.maker": "Xenon Maker with the Pump gauge example open: a round dial and the list of its layers",
+    "pl.more.own.h": "Your own",
+    "pl.more.own.p": "Ask <a href=\"/ja/bit.html\">Bit<\/a> for one in the chat, or draw it in <a href=\"/maker/\">Xenon Maker<\/a>. Then share it in the Store.",
+    "pl.l.pump": "The pump's screen",
   };
 
   I18N.fr = {
@@ -1901,6 +2017,45 @@ html[data-mobile] .onphone { display: block; }
     "ft.pump": "Écran de pompe AIO",
     "screens.l.sensor": "Panneau de capteurs sur un second écran",
     "screens.l.deck": "Le Deck sur le téléphone",
+    "pl.h2": "L'écran de votre pompe et vos lumières",
+    "pl.sub": "Températures et FPS pendant que vous jouez, le morceau, une horloge, votre propre GIF ou un style du Store, dans vos couleurs, sur les pompes CORSAIR et NZXT. Les lumières du PC peuvent le suivre.",
+    "pl.pick": "Afficher sur chaque écran",
+    "pl.m.game": "En jeu",
+    "pl.m.music": "Musique",
+    "pl.m.clock": "Horloge",
+    "pl.m.picture": "Image",
+    "pl.m.msg": "Un message",
+    "pl.alt.corsair": "Un écran de pompe rond avec un morceau et sa pochette, dans un anneau de lumières",
+    "pl.s.round21": "Rond, 2,1 pouces",
+    "pl.alt.elite": "Un grand écran de pompe rond avec 152 FPS, la charge du GPU et sa température",
+    "pl.s.round272": "Rond, 2,72 pouces",
+    "pl.alt.kraken": "Un petit écran de pompe carré avec une image animée d'orbites lumineuses",
+    "pl.s.square154": "Carré, 1,54 pouce",
+    "pl.make": "À votre goût",
+    "pl.colours": "Couleurs",
+    "pl.c.live": "Vivantes : chaque couleur suit sa mesure",
+    "pl.c.xenon": "Xenon",
+    "pl.c.fire": "Feu",
+    "pl.c.ice": "Glace",
+    "pl.c.violet": "Violet",
+    "pl.c.mono": "Blanc",
+    "pl.gauge": "Cadran",
+    "pl.yours": "Votre image",
+    "pl.words": "Vos mots",
+    "pl.words.aria": "Vos mots sur chaque écran",
+    "pl.bad": "Choisissez une image PNG, JPG, GIF ou WebP de 6 Mo au plus.",
+    "pl.note": "Mesures d'exemple, tailles réelles. Votre image reste dans ce navigateur.",
+    "pl.pause": "Mettre en pause les écrans des pompes et les lumières",
+    "pl.more.h": "Des styles du Store, ou les vôtres",
+    "pl.more.alt.bit": "Le style Bit sur un écran de pompe rond : le robot de Xenon sous les mesures du CPU, du GPU et de la RAM",
+    "pl.more.store": "Dans le Store",
+    "pl.more.bit": "Le robot de Xenon vit sur l'écran et met en scène vos mesures.",
+    "pl.more.alt.dot": "Le style Dot Matrix sur un écran de pompe rond : le CPU à 61 degrés en lampes vertes",
+    "pl.more.dot": "Un tableau de lampes, comme celui des départs.",
+    "pl.more.alt.maker": "Xenon Maker avec l'exemple Pump gauge ouvert : un cadran rond et la liste de ses calques",
+    "pl.more.own.h": "Le vôtre",
+    "pl.more.own.p": "Demandez-en un à <a href=\"/ja/bit.html\">Bit<\/a> dans le chat, ou dessinez-le dans <a href=\"/maker/\">Xenon Maker<\/a>. Puis partagez-le dans le Store.",
+    "pl.l.pump": "L'écran de la pompe",
   };
 
   I18N.it = {
@@ -2143,6 +2298,45 @@ html[data-mobile] .onphone { display: block; }
     "ft.pump": "Schermo della pompa AIO",
     "screens.l.sensor": "Pannello sensori per un secondo schermo",
     "screens.l.deck": "Il Deck sul telefono",
+    "pl.h2": "Lo schermo della pompa e le tue luci",
+    "pl.sub": "Temperature e FPS mentre giochi, la canzone, un orologio, una tua GIF o uno stile dello Store, nei tuoi colori, sulle pompe CORSAIR e NZXT. Le luci del PC possono seguirlo.",
+    "pl.pick": "Mostra su ogni schermo",
+    "pl.m.game": "Gioco",
+    "pl.m.music": "Musica",
+    "pl.m.clock": "Orologio",
+    "pl.m.picture": "Immagine",
+    "pl.m.msg": "Un messaggio",
+    "pl.alt.corsair": "Uno schermo rotondo di pompa con una canzone e la sua copertina, dentro un anello di luci",
+    "pl.s.round21": "Rotondo, 2,1 pollici",
+    "pl.alt.elite": "Un grande schermo rotondo di pompa con 152 FPS, il carico della GPU e la sua temperatura",
+    "pl.s.round272": "Rotondo, 2,72 pollici",
+    "pl.alt.kraken": "Un piccolo schermo quadrato di pompa con un'immagine animata di orbite luminose",
+    "pl.s.square154": "Quadrato, 1,54 pollici",
+    "pl.make": "Fallo tuo",
+    "pl.colours": "Colori",
+    "pl.c.live": "Vivi: ogni colore segue la sua lettura",
+    "pl.c.xenon": "Xenon",
+    "pl.c.fire": "Fuoco",
+    "pl.c.ice": "Ghiaccio",
+    "pl.c.violet": "Viola",
+    "pl.c.mono": "Bianco",
+    "pl.gauge": "Strumento",
+    "pl.yours": "La tua immagine",
+    "pl.words": "Le tue parole",
+    "pl.words.aria": "Le tue parole su ogni schermo",
+    "pl.bad": "Scegli un'immagine PNG, JPG, GIF o WebP fino a 6 MB.",
+    "pl.note": "Letture di esempio, misure reali. La tua immagine resta in questo browser.",
+    "pl.pause": "Metti in pausa gli schermi delle pompe e le luci",
+    "pl.more.h": "Stili dallo Store, o tuoi",
+    "pl.more.alt.bit": "Lo stile Bit su uno schermo rotondo di pompa: il robot di Xenon sotto le letture di CPU, GPU e RAM",
+    "pl.more.store": "Nello Store",
+    "pl.more.bit": "Il robot di Xenon vive sullo schermo e mette in scena le tue letture.",
+    "pl.more.alt.dot": "Lo stile Dot Matrix su uno schermo rotondo di pompa: la CPU a 61 gradi in lampadine verdi",
+    "pl.more.dot": "Un tabellone di lampadine, come quello delle partenze.",
+    "pl.more.alt.maker": "Xenon Maker con l'esempio Pump gauge aperto: un quadrante rotondo e l'elenco dei suoi livelli",
+    "pl.more.own.h": "Il tuo",
+    "pl.more.own.p": "Chiedine uno a <a href=\"/ja/bit.html\">Bit<\/a> nella chat, o disegnalo in <a href=\"/maker/\">Xenon Maker<\/a>. Poi condividilo nello Store.",
+    "pl.l.pump": "Lo schermo della pompa",
   };
 
   I18N.es = {
@@ -2385,6 +2579,45 @@ html[data-mobile] .onphone { display: block; }
     "ft.pump": "Pantalla de la bomba AIO",
     "screens.l.sensor": "Panel de sensores en otra pantalla",
     "screens.l.deck": "El Deck en el móvil",
+    "pl.h2": "La pantalla de tu bomba y tus luces",
+    "pl.sub": "Temperaturas y FPS mientras juegas, la canción, un reloj, tu propio GIF o un estilo de la Tienda, en tus colores, en bombas CORSAIR y NZXT. Las luces del PC pueden seguirla.",
+    "pl.pick": "Mostrar en cada pantalla",
+    "pl.m.game": "Jugando",
+    "pl.m.music": "Música",
+    "pl.m.clock": "Reloj",
+    "pl.m.picture": "Imagen",
+    "pl.m.msg": "Un mensaje",
+    "pl.alt.corsair": "Una pantalla redonda de bomba con una canción y su portada, dentro de un anillo de luces",
+    "pl.s.round21": "Redonda, 2,1 pulgadas",
+    "pl.alt.elite": "Una pantalla redonda grande de bomba con 152 FPS, la carga de la GPU y su temperatura",
+    "pl.s.round272": "Redonda, 2,72 pulgadas",
+    "pl.alt.kraken": "Una pantalla cuadrada pequeña de bomba con una imagen animada de órbitas brillantes",
+    "pl.s.square154": "Cuadrada, 1,54 pulgadas",
+    "pl.make": "Hazlo tuyo",
+    "pl.colours": "Colores",
+    "pl.c.live": "Vivos: cada color sigue su lectura",
+    "pl.c.xenon": "Xenon",
+    "pl.c.fire": "Fuego",
+    "pl.c.ice": "Hielo",
+    "pl.c.violet": "Violeta",
+    "pl.c.mono": "Blanco",
+    "pl.gauge": "Instrumento",
+    "pl.yours": "Tu imagen",
+    "pl.words": "Tus palabras",
+    "pl.words.aria": "Tus palabras en cada pantalla",
+    "pl.bad": "Elige una imagen PNG, JPG, GIF o WebP de hasta 6 MB.",
+    "pl.note": "Lecturas de ejemplo, tamaños reales. Tu imagen se queda en este navegador.",
+    "pl.pause": "Pausar las pantallas de las bombas y las luces",
+    "pl.more.h": "Estilos de la Tienda, o los tuyos",
+    "pl.more.alt.bit": "El estilo Bit en una pantalla redonda de bomba: el robot de Xenon bajo las lecturas de CPU, GPU y RAM",
+    "pl.more.store": "En la Tienda",
+    "pl.more.bit": "El robot de Xenon vive en la pantalla y representa tus lecturas.",
+    "pl.more.alt.dot": "El estilo Dot Matrix en una pantalla redonda de bomba: la CPU a 61 grados en lámparas verdes",
+    "pl.more.dot": "Un tablero de lámparas, como el de las salidas.",
+    "pl.more.alt.maker": "Xenon Maker con el ejemplo Pump gauge abierto: una esfera redonda y la lista de sus capas",
+    "pl.more.own.h": "El tuyo",
+    "pl.more.own.p": "Pídele uno a <a href=\"/ja/bit.html\">Bit<\/a> en el chat, o dibújalo en <a href=\"/maker/\">Xenon Maker<\/a>. Luego compártelo en la Tienda.",
+    "pl.l.pump": "La pantalla de la bomba",
   };
 
   I18N.ja = {
@@ -2627,6 +2860,45 @@ html[data-mobile] .onphone { display: block; }
     "ft.pump": "AIO ポンプの画面",
     "screens.l.sensor": "サブモニター用のセンサーパネル",
     "screens.l.deck": "スマホで使う Deck",
+    "pl.h2": "ポンプの画面と PC のライト",
+    "pl.sub": "ゲーム中の温度と FPS、曲、時計、自分の GIF、ストアのスタイルを、好きな色で CORSAIR と NZXT のポンプに表示。PC のライトもそれに合わせられます。",
+    "pl.pick": "すべての画面に表示",
+    "pl.m.game": "ゲーム中",
+    "pl.m.music": "音楽",
+    "pl.m.clock": "時計",
+    "pl.m.picture": "画像",
+    "pl.m.msg": "メッセージ",
+    "pl.alt.corsair": "丸いポンプ画面に曲とジャケット、まわりに光のリング",
+    "pl.s.round21": "円形・2.1 インチ",
+    "pl.alt.elite": "大きな丸いポンプ画面に 152 FPS、GPU の負荷と温度",
+    "pl.s.round272": "円形・2.72 インチ",
+    "pl.alt.kraken": "小さな四角いポンプ画面に、光る軌道が動く画像",
+    "pl.s.square154": "四角・1.54 インチ",
+    "pl.make": "自分好みに",
+    "pl.colours": "色",
+    "pl.c.live": "ライブ：色がそれぞれの数値に合わせて変わる",
+    "pl.c.xenon": "Xenon",
+    "pl.c.fire": "炎",
+    "pl.c.ice": "氷",
+    "pl.c.violet": "バイオレット",
+    "pl.c.mono": "白",
+    "pl.gauge": "メーター",
+    "pl.yours": "自分の画像",
+    "pl.words": "自分の言葉",
+    "pl.words.aria": "すべての画面に自分の言葉",
+    "pl.bad": "6 MB までの PNG、JPG、GIF、WebP の画像を選んでください。",
+    "pl.note": "数値は例、サイズは実物どおり。画像はこのブラウザーの外に出ません。",
+    "pl.pause": "ポンプ画面とライトを一時停止",
+    "pl.more.h": "ストアのスタイル、または自分のスタイル",
+    "pl.more.alt.bit": "丸いポンプ画面の Bit スタイル。CPU、GPU、RAM の数値の下に Xenon のロボット",
+    "pl.more.store": "ストアにあり",
+    "pl.more.bit": "Xenon のロボットが画面に住み、数値を身ぶりで見せます。",
+    "pl.more.alt.dot": "丸いポンプ画面の Dot Matrix スタイル。緑のランプで CPU 61 度",
+    "pl.more.dot": "駅の発車標のような、ランプの盤面。",
+    "pl.more.alt.maker": "Pump gauge の例を開いた Xenon Maker。丸いメーターとレイヤーの一覧",
+    "pl.more.own.h": "自分で作る",
+    "pl.more.own.p": "チャットで <a href=\"/ja/bit.html\">Bit<\/a> に頼むか、<a href=\"/maker/\">Xenon Maker<\/a> で描きます。できたらストアで共有できます。",
+    "pl.l.pump": "ポンプの画面",
   };
 
   I18N.ko = {
@@ -2869,6 +3141,45 @@ html[data-mobile] .onphone { display: block; }
     "ft.pump": "AIO 펌프 화면",
     "screens.l.sensor": "보조 화면용 센서 패널",
     "screens.l.deck": "휴대폰에서 쓰는 Deck",
+    "pl.h2": "펌프 화면과 PC 조명",
+    "pl.sub": "게임 중 온도와 FPS, 노래, 시계, 내 GIF, 스토어 스타일을 원하는 색으로 CORSAIR와 NZXT 펌프에 띄웁니다. PC 조명도 화면을 따라갈 수 있습니다.",
+    "pl.pick": "모든 화면에 표시",
+    "pl.m.game": "게임 중",
+    "pl.m.music": "음악",
+    "pl.m.clock": "시계",
+    "pl.m.picture": "이미지",
+    "pl.m.msg": "메시지",
+    "pl.alt.corsair": "둥근 펌프 화면에 노래와 커버, 둘레에 빛의 링",
+    "pl.s.round21": "원형, 2.1인치",
+    "pl.alt.elite": "큰 원형 펌프 화면에 152 FPS, GPU 사용률과 온도",
+    "pl.s.round272": "원형, 2.72인치",
+    "pl.alt.kraken": "작은 사각 펌프 화면에 빛나는 궤도가 움직이는 이미지",
+    "pl.s.square154": "사각, 1.54인치",
+    "pl.make": "내 마음대로",
+    "pl.colours": "색",
+    "pl.c.live": "라이브: 색마다 해당 수치를 따라감",
+    "pl.c.xenon": "Xenon",
+    "pl.c.fire": "불꽃",
+    "pl.c.ice": "얼음",
+    "pl.c.violet": "바이올렛",
+    "pl.c.mono": "흰색",
+    "pl.gauge": "계기판",
+    "pl.yours": "내 이미지",
+    "pl.words": "내 문구",
+    "pl.words.aria": "모든 화면에 내 문구",
+    "pl.bad": "6MB 이하의 PNG, JPG, GIF, WebP 이미지를 고르세요.",
+    "pl.note": "예시 수치, 실제 크기. 이미지는 이 브라우저 밖으로 나가지 않습니다.",
+    "pl.pause": "펌프 화면과 조명 일시 정지",
+    "pl.more.h": "스토어 스타일, 또는 나만의 스타일",
+    "pl.more.alt.bit": "원형 펌프 화면의 Bit 스타일: CPU, GPU, RAM 수치 아래의 Xenon 로봇",
+    "pl.more.store": "스토어에 있음",
+    "pl.more.bit": "Xenon의 로봇이 화면에 살면서 수치를 몸짓으로 보여 줍니다.",
+    "pl.more.alt.dot": "원형 펌프 화면의 Dot Matrix 스타일: 초록 램프로 표시한 CPU 61도",
+    "pl.more.dot": "출발 안내판 같은 램프 보드.",
+    "pl.more.alt.maker": "Pump gauge 예시를 연 Xenon Maker: 둥근 계기판과 레이어 목록",
+    "pl.more.own.h": "직접 만들기",
+    "pl.more.own.p": "채팅에서 <a href=\"/ja/bit.html\">Bit<\/a>에게 부탁하거나 <a href=\"/maker/\">Xenon Maker<\/a>에서 그리세요. 그다음 스토어에 공유할 수 있습니다.",
+    "pl.l.pump": "펌프 화면",
   };
 
   I18N.zh = {
@@ -3111,6 +3422,45 @@ html[data-mobile] .onphone { display: block; }
     "ft.pump": "AIO 水泵屏幕",
     "screens.l.sensor": "副屏传感器面板",
     "screens.l.deck": "在手机上用 Deck",
+    "pl.h2": "水泵屏幕和电脑灯光",
+    "pl.sub": "玩游戏时的温度和 FPS、歌曲、时钟、你自己的 GIF 或商店里的样式，用你的颜色显示在 CORSAIR 和 NZXT 水泵上。电脑灯光也能跟着它变。",
+    "pl.pick": "在每块屏幕上显示",
+    "pl.m.game": "游戏中",
+    "pl.m.music": "音乐",
+    "pl.m.clock": "时钟",
+    "pl.m.picture": "图片",
+    "pl.m.msg": "一条消息",
+    "pl.alt.corsair": "圆形水泵屏幕上是一首歌和它的封面，外圈是一圈灯光",
+    "pl.s.round21": "圆形，2.1 英寸",
+    "pl.alt.elite": "大号圆形水泵屏幕上是 152 FPS、GPU 负载和温度",
+    "pl.s.round272": "圆形，2.72 英寸",
+    "pl.alt.kraken": "小号方形水泵屏幕上是发光轨道的动态图片",
+    "pl.s.square154": "方形，1.54 英寸",
+    "pl.make": "改成你喜欢的样子",
+    "pl.colours": "颜色",
+    "pl.c.live": "动态：每种颜色跟随各自的读数",
+    "pl.c.xenon": "Xenon",
+    "pl.c.fire": "火焰",
+    "pl.c.ice": "冰蓝",
+    "pl.c.violet": "紫罗兰",
+    "pl.c.mono": "白色",
+    "pl.gauge": "仪表",
+    "pl.yours": "你的图片",
+    "pl.words": "你的文字",
+    "pl.words.aria": "在每块屏幕上显示你的文字",
+    "pl.bad": "请选择不超过 6 MB 的 PNG、JPG、GIF 或 WebP 图片。",
+    "pl.note": "读数是示例，尺寸是真实的。你的图片只留在这个浏览器里。",
+    "pl.pause": "暂停水泵屏幕和灯光",
+    "pl.more.h": "商店里的样式，或者你自己的",
+    "pl.more.alt.bit": "圆形水泵屏幕上的 Bit 样式：CPU、GPU 和 RAM 读数下方是 Xenon 的机器人",
+    "pl.more.store": "商店里有",
+    "pl.more.bit": "Xenon 的机器人住在屏幕上，用动作演出你的读数。",
+    "pl.more.alt.dot": "圆形水泵屏幕上的 Dot Matrix 样式：绿色灯点组成的 CPU 61 度",
+    "pl.more.dot": "像车站发车牌一样的灯点面板。",
+    "pl.more.alt.maker": "打开了 Pump gauge 示例的 Xenon Maker：圆形表盘和它的图层列表",
+    "pl.more.own.h": "你自己的",
+    "pl.more.own.p": "在聊天里请 <a href=\"/ja/bit.html\">Bit<\/a> 做一个，或者在 <a href=\"/maker/\">Xenon Maker<\/a> 里画一个，然后分享到商店。",
+    "pl.l.pump": "水泵屏幕",
   };
 
   // Language engine. Every language has a URL of its own, generated by
@@ -3134,6 +3484,7 @@ html[data-mobile] .onphone { display: block; }
     }
     document.querySelectorAll('[data-i18n-alt]').forEach((el) => { const v = window.XT(el.dataset.i18nAlt); if (v) el.alt = v; });
     document.querySelectorAll('[data-i18n-aria]').forEach((el) => { const v = window.XT(el.dataset.i18nAria); if (v) el.setAttribute('aria-label', v); });
+    document.querySelectorAll('[data-i18n-ph]').forEach((el) => { const v = window.XT(el.dataset.i18nPh); if (v) el.placeholder = v; });
     const curEl = document.getElementById('lang-cur');
     if (curEl) curEl.textContent = cur.toUpperCase();
     document.querySelectorAll('#lang-menu a, #ft-langs a, #mnav-langs a').forEach((a) => {
