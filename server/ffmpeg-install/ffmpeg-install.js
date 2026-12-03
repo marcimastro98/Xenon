@@ -49,9 +49,10 @@ async function downloadPinned(url, dest, onProgress, fetchImpl = globalThis.fetc
       cb(null, chunk);
     },
   });
-  await pipeline(Readable.fromWeb(res.body), counter, fs.createWriteStream(dest));
+  await pipeline(Readable.fromWeb(/** @type {import('node:stream/web').ReadableStream} */ (res.body)), counter, fs.createWriteStream(dest));
 }
 
+/** @returns {Promise<void>} */
 function extractWithTar(zip, outDir, members) {
   const root = process.env.SystemRoot || process.env.windir || 'C:\\Windows';
   const tar = path.join(root, 'System32', 'tar.exe');

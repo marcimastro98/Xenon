@@ -25,6 +25,7 @@ const WHISPER_ZIP_URL = `https://github.com/ggml-org/whisper.cpp/releases/downlo
 // HTTPS GET to a file, following 30x redirects (GitHub asset and HuggingFace
 // URLs both redirect to a CDN). Streams to destPath and reports received/total
 // bytes from content-length. Rejects on non-200 (after redirects) or timeout.
+/** @returns {Promise<void>} */
 function _downloadToFile(url, destPath, onProgress, _redirects = 0) {
   return new Promise((resolve, reject) => {
     if (_redirects > 5) return reject(new Error('too many redirects'));
@@ -63,6 +64,7 @@ function _downloadToFile(url, destPath, onProgress, _redirects = 0) {
 // overload is enough — the overwrite (3-arg) overload is missing on Windows
 // PowerShell 5.1 / .NET Framework, so we never rely on it. Single quotes in paths
 // are doubled so the PowerShell single-quoted literals stay intact.
+/** @returns {Promise<void>} */
 function _unzipWindows(zipPath, destDir) {
   return new Promise((resolve, reject) => {
     const z = psEscape(zipPath);
@@ -92,6 +94,7 @@ function _findBrew() {
 // that message is the whole answer for the user. 20 minutes: a source build on a
 // cold machine is genuinely slow, and a timeout mid-build leaves a half state
 // brew itself has to clean up.
+/** @returns {Promise<void>} */
 function _runBrewInstall(brewPath, formula) {
   return new Promise((resolve, reject) => {
     execFile(brewPath, ['install', formula], { timeout: 20 * 60 * 1000, maxBuffer: 8 * 1024 * 1024 },

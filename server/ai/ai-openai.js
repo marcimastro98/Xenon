@@ -147,7 +147,7 @@ async function toolLoop({ send, model, geminiTools, history, systemText, execute
 // multimodal, so inline images go along as image_url parts (toolLoop's default).
 async function chat({ apiKey, model, geminiTools, history, systemText, executeTool }) {
   const key = String(apiKey || '').trim();
-  if (!key) { const e = new Error('ChatGPT (OpenAI): no API key configured.'); e.code = 'no_key'; throw e; }
+  if (!key) { const e = /** @type {NodeJS.ErrnoException} */ (new Error('ChatGPT (OpenAI): no API key configured.')); e.code = 'no_key'; throw e; }
   return toolLoop({
     send: (payload) => _post('/chat/completions', key, payload, 90000),
     model: sanitizeModel(model), geminiTools, history, systemText, executeTool,
@@ -163,9 +163,10 @@ const HELPER_REASONING_ROOM = 2048;
 // One-shot completion (no tools) → plain text. Used by summarize / JSON helpers.
 // `onUsage(totalTokens, { input, output })`, when given, hears what the call cost.
 // `image` ({ mimeType, data } base64), when given, rides with the text.
+/** @param {{ apiKey: string, model?: string, systemText?: string, userText?: string, maxTokens?: number, onUsage?: (total: number, usage: { input: number, output: number }) => void, image?: { mimeType: string, data: string } }} ask */
 async function oneShot({ apiKey, model, systemText, userText, maxTokens, onUsage, image }) {
   const key = String(apiKey || '').trim();
-  if (!key) { const e = new Error('ChatGPT (OpenAI): no API key configured.'); e.code = 'no_key'; throw e; }
+  if (!key) { const e = /** @type {NodeJS.ErrnoException} */ (new Error('ChatGPT (OpenAI): no API key configured.')); e.code = 'no_key'; throw e; }
   const messages = [];
   if (systemText) messages.push({ role: 'system', content: systemText });
   const text = String(userText || '');
@@ -209,7 +210,7 @@ function _concrete(value, fallback) {
 // Whisper.cpp path gets). Returns the transcript text. Multipart upload.
 async function stt({ apiKey, wavBuffer, lang, model }) {
   const key = String(apiKey || '').trim();
-  if (!key) { const e = new Error('ChatGPT (OpenAI): no API key configured.'); e.code = 'no_key'; throw e; }
+  if (!key) { const e = /** @type {NodeJS.ErrnoException} */ (new Error('ChatGPT (OpenAI): no API key configured.')); e.code = 'no_key'; throw e; }
   if (!wavBuffer || !wavBuffer.length) return '';
   const form = new FormData();
   form.append('file', new Blob([wavBuffer], { type: 'audio/wav' }), 'audio.wav');
@@ -231,6 +232,7 @@ async function stt({ apiKey, wavBuffer, lang, model }) {
 
 // Text-to-speech. Returns a WAV Buffer (response_format 'wav') so it matches the
 // server-side WAV player the Gemini/local TTS paths feed.
+/** @param {{ apiKey: string, text: string, voice?: string, model?: string }} speech */
 async function tts({ apiKey, text, voice, model }) {
   const key = String(apiKey || '').trim();
   const clean = String(text || '').trim().slice(0, 2000);

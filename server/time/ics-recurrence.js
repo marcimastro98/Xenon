@@ -138,7 +138,7 @@ function expandRecurrence(event, windowStart, windowEnd, budget) {
         const diff = (dow - c.getUTCDay() + 7) % 7;
         c.setUTCDate(c.getUTCDate() + diff);
         return c;
-      }).sort((a, b) => a - b);
+      }).sort((a, b) => a.getTime() - b.getTime());
     } else if (monthly) {
       const dim = new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth() + 1, 0)).getUTCDate();
       candidates = baseDay <= dim ? [new Date(cursor.getTime())] : []; // skip e.g. Feb for a day-31 series

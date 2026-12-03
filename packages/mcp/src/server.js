@@ -15,6 +15,10 @@ function clientName(info) {
   return raw.replace(/[^\w .-]/g, '').trim().slice(0, 40) || 'MCP';
 }
 
+/**
+ * `write` is where each reply line goes (stdout in the bin); every real caller passes it.
+ * @param {{ write?: (line: string) => void, makeClient?: typeof createClient, env?: NodeJS.ProcessEnv }} [opts]
+ */
 function createServer({ write, makeClient = createClient, env = process.env } = {}) {
   let client = null;
   let name = 'MCP';

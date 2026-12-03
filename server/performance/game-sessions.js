@@ -98,6 +98,13 @@ function widgetSnapshot(store, { enabled = true, limit = 20 } = {}) {
   };
 }
 
+/**
+ * @param {{
+ *   fps: { getFramesSince?: (mark: object | null, game: string) => { mark?: object | null, frames: number[] } | null, getCurrentFps?: () => number | null },
+ *   file: string, writeFileAtomic: (file: string, body: string) => Promise<void>, now?: () => number,
+ *   enabled?: () => boolean, onEnd?: (session: object) => void, log?: (message: string) => void,
+ * }} deps
+ */
 function createGameSessions({ fps, file, writeFileAtomic, now = Date.now, enabled = () => true, onEnd = () => {}, log = console.warn }) {
   let sessions = [];
   let open = null;
@@ -201,6 +208,7 @@ function createGameSessions({ fps, file, writeFileAtomic, now = Date.now, enable
 
   // Called on the status tick (every few seconds and on every game change).
   // perf: { active, moved }, the Performance Mode session right now.
+  /** @param {{ running?: boolean, game?: string, perf?: { active?: boolean, moved?: number } }} [state] */
   function tick({ running, game, perf } = {}) {
     if (!enabled()) { open = null; return; }
     // A running game reported without a name for a tick is still the same game.

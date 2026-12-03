@@ -93,6 +93,7 @@ function checkThemeBar(look, ctx) {
 }
 
 function checkTheme(data, ctx) {
+  /** @type {{ appearance?: string, autoPalette?: boolean, bgCustom?: { code?: string }, topbarLook?: object, [key: string]: unknown }} */
   const out = {};
   for (const key of Object.keys(data)) {
     const path = join(ctx.path, key);

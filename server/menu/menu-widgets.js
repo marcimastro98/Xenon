@@ -246,6 +246,7 @@ function pageHeading(pg, i, L) {
 // what a person had added.
 function placedRows(st) {
   const L = st.layers;
+  /** @type {import('./menu-rows.js').MenuRow[]} */
   const rows = [
     heading('yours', 'xmenu_your_widgets'),
     { kind: 'toggle', id: 'shown', label: k('xmenu_widgets_shown'), sub: k('xmenu_sub_shown'), on: L.enabled && LayersModel.surfaceShown(L, 'all'),

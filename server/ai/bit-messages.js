@@ -169,6 +169,7 @@ function createBitMessages({ file, settings = () => ({}), onChange = () => {}, n
     return changed;
   }
 
+  /** @param {{ messages?: unknown, live?: Record<string, unknown> }} [batch] request body, checked here */
   async function post({ messages, live } = {}) {
     await load();
     const t = now();
@@ -184,6 +185,7 @@ function createBitMessages({ file, settings = () => ({}), onChange = () => {}, n
   // The letters of the old mail, read or not: they stay readable in the chat and
   // nothing asks for attention again. `seen` are ids announced before the mail
   // kept them, which must not come back as new.
+  /** @param {{ letters?: unknown, gone?: unknown, seen?: unknown }} [batch] request body, checked here */
   async function importLetters({ letters, gone, seen } = {}) {
     await load();
     const t = now();

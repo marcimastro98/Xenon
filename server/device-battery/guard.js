@@ -9,6 +9,10 @@ const keyOf = (target) => (typeof target === 'string'
   ? target
   : `${target.vendorId.toString(16)}:${target.productId.toString(16)}`);
 
+/**
+ * @param {{ skip?: string[], note?: (touching: string | null) => void }} [opts] `skip`: the devices left out;
+ *   `note`: told the device being touched, null once it is let go
+ */
 function createGuard({ skip = [], note = () => {} } = {}) {
   const left = new Set(skip);
   let denied = false;

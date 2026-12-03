@@ -84,8 +84,9 @@ function obsEventToState(type, data) {
   }
 }
 
-// getConfig: async () -> { host, port, password }. Returns a client with a single
-// request(requestType, requestData) method; the socket is shared and idle-closed.
+// Returns a client with a single request(requestType, requestData) method; the
+// socket is shared and idle-closed.
+/** @param {() => Promise<{ host?: string, port?: number, password?: string } | null>} getConfig */
 function createObs(getConfig) {
   let ws = null;
   let ready = null;          // Promise<void> resolved once identified
@@ -117,7 +118,7 @@ function createObs(getConfig) {
     if (ready) return ready;
     // Assign `ready` synchronously (before awaiting getConfig) so concurrent
     // requests share ONE handshake instead of each opening a socket.
-    ready = new Promise((resolve, reject) => {
+    ready = /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
       let settled = false;
       // Reject the handshake BEFORE close() (which flushes others with obs_closed)
       // so the original caller sees the real cause (obs_timeout / connect_failed).
@@ -158,7 +159,7 @@ function createObs(getConfig) {
           }
         });
       }, (e) => done(e instanceof Error ? e : new Error('obs_config_failed')));
-    });
+    }));
     ready.catch(() => {});   // prevent unhandled rejection if nothing awaits yet
     return ready;
   }

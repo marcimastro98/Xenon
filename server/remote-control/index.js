@@ -17,7 +17,7 @@ const { createScreens } = require('./screens');
  * implementazioni fake al posto di installer/tailscale/sunshine reali senza
  * modificare il comportamento in produzione.
  *
- * @param {{ getSettings: Function, saveSettings: Function, deps?: Object }} options
+ * @param {{ getSettings?: Function, saveSettings?: Function, deps?: Object }} [options]
  */
 function createRemoteControl({ getSettings, saveSettings, deps = {} } = {}) {
   if (typeof getSettings !== 'function' || typeof saveSettings !== 'function') {
@@ -163,7 +163,7 @@ function createRemoteControl({ getSettings, saveSettings, deps = {} } = {}) {
     // an older install is upgraded first, and refused if it stays old.
     if (typeof installer.ensureSunshineCurrent === 'function') {
       const sv = await installer.ensureSunshineCurrent();
-      if (!sv.ok) { const e = new Error(sv.message || sv.error); e.code = sv.error; throw e; }
+      if (!sv.ok) { const e = /** @type {NodeJS.ErrnoException} */ (new Error(sv.message || sv.error)); e.code = sv.error; throw e; }
     }
     const settings = getSettings() || {};
     const onDemand = !!(settings.remoteControl && settings.remoteControl.onDemand);

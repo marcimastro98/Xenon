@@ -64,6 +64,7 @@ function _geminiTtsToWav(text, apiKey, voice = 'Charon') {
 // Speak text server-side using Gemini neural TTS (voice: Charon).
 // Playback is server-side so it works regardless of window focus or WebView quirks.
 // Resolves when speech finishes (or is stopped). Silently resolves on TTS error.
+/** @returns {Promise<void>} */
 function speakOnServer(text, langPrefix, apiKey, provider) {
   return new Promise(async (resolve) => {
     stopServerSpeak();

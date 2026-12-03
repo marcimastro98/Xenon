@@ -77,6 +77,11 @@ function errorCode(e) {
   return code === 'no_credits' || code === 'busy' || code === 'rate_limited' ? code : 'failed';
 }
 
+/**
+ * @param {{ dataDir?: string, now?: () => number, writeFile?: (file: string, data: string) => Promise<unknown>,
+ *   complete?: (req: { system: string, user: string, maxTokens: number, json: boolean }) => Promise<{ text?: string } | null>,
+ *   blocker?: () => Promise<string | null | undefined>, onError?: (e: Error) => void }} [deps]
+ */
 function createSdkAi({ dataDir, complete, blocker, now = Date.now, writeFile = writeFileAtomic, onError } = {}) {
   const usageFile = dataDir ? path.join(dataDir, USAGE_FILE) : '';
   const inflight = new Set();

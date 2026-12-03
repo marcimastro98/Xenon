@@ -17,6 +17,7 @@ function stopServerSpeak() {
 // `duck`/`broadcast`/`restore` let the chunked path duck the media volume and
 // announce speak_start ONCE (first chunk) and restore ONCE (after the last),
 // instead of flapping the volume on every sentence.
+/** @returns {Promise<void>} */
 function _playWavFile(wavPath, myToken, { duck = true, broadcast = true, restore = true } = {}) {
   return new Promise((resolve) => {
     if (speakState.genToken !== myToken) { fs.promises.unlink(wavPath).catch(() => {}); return resolve(); }

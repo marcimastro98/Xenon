@@ -19,6 +19,7 @@ function pidFilePath(profileDir) { return path.join(profileDir, 'edge.pid'); }
 // still a process whose command line carries our own profile directory. A pid
 // file outlives the process it names, and pids are recycled — without that check
 // this would eventually signal an unrelated program of the user's.
+/** @returns {Promise<void>} */
 function reapStaleProfilePosix(profileDir) {
   let pid = 0;
   try { pid = parseInt(fs.readFileSync(pidFilePath(profileDir), 'utf8'), 10); } catch (e) { pid = 0; }
@@ -49,6 +50,7 @@ function reapStaleProfilePosix(profileDir) {
 // it targets only the Edge we ourselves started (never the user's real browser),
 // and it avoids the "enumerate processes + kill by command line" pattern that
 // antivirus ML heuristics (Defender's Wacatac.B!ml) flag as suspicious.
+/** @returns {Promise<void>} */
 function reapStaleProfileEdge(profileDir) {
   if (process.platform !== 'win32') return reapStaleProfilePosix(profileDir);
   let pid = 0;
@@ -85,6 +87,7 @@ function clearProfileLocks(profileDir) {
 // its command line. To stay clear of the antivirus "enumerate + kill" heuristic,
 // PowerShell only READS the matching ProcessIds; the termination is done by the
 // ordinary `taskkill` tool. Own-profile processes only; never the user's real Edge.
+/** @returns {Promise<void>} */
 function sweepProfileEdge(profileDir) {
   if (process.platform !== 'win32') return Promise.resolve();
   const leaf = path.basename(profileDir);

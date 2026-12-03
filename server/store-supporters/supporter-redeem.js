@@ -95,6 +95,8 @@ function hubPost(pathname, body, maxBytes, timeoutMs) {
 // ── Redemption ───────────────────────────────────────────────────────────────
 // `allowTrial: false` keeps the trial out of a redeem whose result is written to
 // disk for good (the widget auto-updater): trial content lives in the vault only.
+// `kv` is the key version the sealed file names, checked by cleanKv().
+/** @param {{ entryId: string, code?: string, dataDir: string, kv?: unknown, viaTrial?: boolean, allowTrial?: boolean }} req */
 async function redeem({ entryId, code, dataDir, kv, viaTrial = false, allowTrial = true }) {
   const id = String(entryId || '');
   let canon = canonCode(code);

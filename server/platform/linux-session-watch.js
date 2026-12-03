@@ -58,6 +58,7 @@ const MONITORS = [
   { cmd: 'dbus-monitor', args: ['--system', signalRule('PrepareForSleep'), signalRule('PrepareForShutdown')], parser: dbusMonitorParser },
 ];
 
+/** @param {{ onEvent?: (word: string) => unknown, spawnFn?: typeof spawn, log?: Console }} [deps] */
 function createLinuxSessionWatch({ onEvent, spawnFn = spawn, log = console } = {}) {
   let wanted = false;
   let down = false;        // going off or to sleep: the delay stays released until "resume"

@@ -289,7 +289,7 @@ test("the import uses it, asks a pump style's approval only once, and the string
   for (const piece of ['PI.useInstalled(pkgs, { link: importSource.place === true, single, theme, pump }', 'offerAddToPage([pkgId], true)',
     'offerAddToPage(res.widgets.ids.filter(id => !res.widgets.placed.includes(id)), false, { theme: !!res.theme, pump: picks.pump !== false })',
     'applyBundle(d, name, gridCols, tx, picks)',
-    'requestGrants(res.widgets.ids.filter((id) => !/** @type {any} */ (window).CustomWidget.cachedPackages().some((p) => p && p.id === id && p.pumpStyle === true)))',
+    'requestGrants(res.widgets.ids.filter((id) => !CustomWidget.cachedPackages().some((p) => p && p.id === id && p.pumpStyle === true)))',
     'const offTile = !!pkg && pkg.tile === false']) {
     assert.ok(share.includes(piece), piece);
   }

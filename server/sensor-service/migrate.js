@@ -35,6 +35,7 @@ async function readMarker(dataDir) {
   try { return JSON.parse(await fs.promises.readFile(path.join(dataDir, MARKER), 'utf8')); } catch { return null; }
 }
 
+/** @param {{ dataDir?: string, version?: string, script?: string, env?: NodeJS.ProcessEnv, platform?: NodeJS.Platform, run?: typeof execFile, start?: typeof spawn }} [opts] */
 async function migrateElevatedEngine({ dataDir, version, script, env = process.env, platform = process.platform, run = execFile, start = spawn } = {}) {
   if (platform !== 'win32' || !dataDir || !script) return 'skip';
   const sys = system32(env);

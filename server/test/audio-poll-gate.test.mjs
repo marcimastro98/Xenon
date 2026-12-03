@@ -83,6 +83,6 @@ test('lighting is not treated as a live consumer of this tick', () => {
   assert.match(SRC, /lighting\.onAudio\(a\);/,
     'the call stays as the seam a future audio effect binds to');
   const LIGHTING = engineSource('server/lights/lighting.js');
-  assert.match(LIGHTING, /function onAudio\(\)\s*\{\s*\/\*[^}]*\*\/\s*\}/,
+  assert.match(LIGHTING, /function onAudio\(_audio\)\s*\{\s*\/\*[^}]*\*\/\s*\}/,
     'onAudio is still a no-op; if it grows a body, the poll gate must be revisited');
 });

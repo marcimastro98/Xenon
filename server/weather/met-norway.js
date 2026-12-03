@@ -59,7 +59,7 @@ function computeSunTimes(lat, lon, dateStr) {
   if (!Number.isFinite(d.getTime())) return { sunrise: '', sunset: '' };
   const rad = Math.PI / 180, deg = 180 / Math.PI;
   const start = new Date(d.getFullYear(), 0, 0);
-  const dayOfYear = Math.floor((d - start) / 86400000);
+  const dayOfYear = Math.floor((d.getTime() - start.getTime()) / 86400000);
   const zenith = 90.833;
   const calc = (isSunrise) => {
     const lngHour = lon / 15;

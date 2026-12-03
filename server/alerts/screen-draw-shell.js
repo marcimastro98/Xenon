@@ -10,6 +10,7 @@
 //   host       layers-host.js: draws() says a shell that can open the sheet is running
 //   broadcast  ({ drawing }) → void, the SSE push
 
+/** @param {{ host?: { draws?: () => boolean }, broadcast?: (msg: { drawing: boolean }) => void }} [deps] */
 function createScreenDrawShell({ host, broadcast } = {}) {
   let on = false;
 

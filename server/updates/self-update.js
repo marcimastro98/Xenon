@@ -132,6 +132,7 @@ function createSelfUpdate(opts) {
     return v ? { version: v } : null;
   }
 
+  /** @returns {Promise<void>} */
   function _expandArchive() {
     return new Promise((resolve, reject) => {
       // macOS/Linux: `unzip` is part of the base system on macOS and a package

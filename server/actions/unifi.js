@@ -38,9 +38,10 @@ const {
 
 // ---- lazy connection --------------------------------------------------------
 
-// getConfig: async () -> { host, username, password }. Returns a client that logs
-// in on demand, caches the session cookie + CSRF token, and re-logs-in once on a
-// 401. Holds no timers or sockets — snapshots are pulled per request.
+// Returns a client that logs in on demand, caches the session cookie + CSRF
+// token, and re-logs-in once on a 401. Holds no timers or sockets — snapshots
+// are pulled per request.
+/** @param {() => Promise<{ host?: string, username?: string, password?: string } | null>} getConfig */
 function createUnifiProtect(getConfig) {
   let session = null;          // { base, cookie, csrf }
   let loginInflight = null;

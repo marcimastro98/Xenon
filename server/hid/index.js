@@ -3,6 +3,8 @@
 // OS behind the same { list, open } shape; where none exists yet, `available`
 // is false and `reason` says so, so the UI explains instead of failing.
 
+// Only the Linux backend says `beta`.
+/** @returns {(typeof import('./hid-windows.js') & { beta?: boolean }) | typeof import('./hid-linux.js') | null} */
 function backend() {
   if (process.platform === 'win32') return require('./hid-windows.js');
   if (process.platform === 'linux') return require('./hid-linux.js');

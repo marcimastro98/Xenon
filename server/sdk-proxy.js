@@ -50,11 +50,11 @@ function isBlockedV4(v4) {
 // blocked address. A name that only resolves to blocked space fails the request.
 function guardedLookup(hostname, options, callback) {
   if (typeof options === 'function') { callback = options; options = {}; }
-  dns.lookup(hostname, { ...options, all: true }, (err, addresses) => {
+  dns.lookup(hostname, { ...options, all: true }, (err, /** @type {import('node:dns').LookupAddress[]} */ addresses) => {
     if (err) return callback(err);
     const safe = (addresses || []).filter(a => !isBlockedAddress(a.address));
     if (!safe.length) {
-      const blocked = new Error('blocked_address');
+      const blocked = /** @type {NodeJS.ErrnoException} */ (new Error('blocked_address'));
       blocked.code = 'EBLOCKED';
       return callback(blocked);
     }
@@ -83,7 +83,7 @@ function proxyFetch({ url, method, headers, body, maxBytes = PROXY_MAX_RESPONSE_
     let deadline = null;
     const finish = (fn, arg) => { if (!done) { done = true; clearTimeout(deadline); fn(arg); } };
     if (literalHostBlocked(url)) {
-      const e = new Error('blocked_address');
+      const e = /** @type {NodeJS.ErrnoException} */ (new Error('blocked_address'));
       e.code = 'EBLOCKED';
       return finish(reject, e);
     }

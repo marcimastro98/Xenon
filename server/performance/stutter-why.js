@@ -117,6 +117,20 @@ function sentenceOf(reason, n) {
 
 // stats: fpsmon getFrameStats(); frames: its newest frame times (ms); samples:
 // system readings taken while the game ran.
+/**
+ * @typedef {{
+ *   avgFps: number, count?: number | null, low1Fps?: number | null, low01Fps?: number | null,
+ *   p99Ms?: number | null, process?: string,
+ * }} FrameStats
+ * @typedef {{
+ *   ok: true, process: string, verdict: string, reason: string, also: string[], summary: string,
+ *   fps: number | null, low1Fps: number | null, low01Fps: number | null, hitches: number, seconds: number,
+ *   cap: number | null, gpu: number | null, cpu: number | null, busiestCore: number | null, vramPct: number | null,
+ *   memPct: number | null, gpuTemp: number | null, cpuTemp: number | null,
+ * }} StutterAnswer
+ * @param {{ stats?: FrameStats | null, frames?: number[], samples?: object[] }} [input]
+ * @returns {StutterAnswer | { ok: false, error: string }}
+ */
 function diagnose({ stats, frames, samples } = {}) {
   if (!stats || !(stats.avgFps > 0)) return { ok: false, error: 'no_frames' };
   const list = Array.isArray(frames) ? frames : [];
@@ -187,7 +201,8 @@ function createStutterWatch(deps) {
     const r = evaluate();
     const key = r.ok ? r.verdict + ':' + r.reason : '';
     // Two ticks in a row before the line changes: one odd tick never flickers it.
-    if (key && candidate === key) shown = { verdict: r.verdict, reason: r.reason };
+    // A key is only made from an answer (`r.ok`).
+    if (key && candidate === key) shown = { verdict: /** @type {StutterAnswer} */ (r).verdict, reason: /** @type {StutterAnswer} */ (r).reason };
     else if (!key) shown = null;
     candidate = key;
     tellCulprit(shown, game);
@@ -221,7 +236,7 @@ function createStutterWatch(deps) {
     }
     const r = evaluate();
     const app = r.ok ? culpritFor(r.reason) : null;
-    return app ? { ...r, app, summary: r.summary + ' ' + appSentence(app) } : r;
+    return app ? { ...r, app, summary: /** @type {StutterAnswer} */ (r).summary + ' ' + appSentence(app) } : r;   // app only for an answer
   }
 
   return { onSystem, current, explain };

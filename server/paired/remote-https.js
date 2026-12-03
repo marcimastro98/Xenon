@@ -63,6 +63,12 @@ const { readiness } = require('./https-readiness.js');
 
 // `retryDelays` is injected only by the tests: waiting out the real backoff to
 // assert that the door retries is a five-second unit test.
+/** @typedef {ReturnType<typeof import('../remote-control/tailscale.js').createTailscale>} Tailscale */
+/** @typedef {Awaited<ReturnType<Tailscale['getStatus']>>} TailscaleStatus */
+/**
+ * @param {{ tailscale?: Tailscale, dataDir?: string,
+ *   handler?: import('http').RequestListener, port?: number, log?: (message: string) => void, retryDelays?: number[] }} [deps]
+ */
 function createRemoteHttps({
   tailscale, dataDir, handler, port = DEFAULT_PORT, log = () => {},
   retryDelays = RETRY_DELAYS_MS,
@@ -117,7 +123,7 @@ function createRemoteHttps({
 
   async function _attempt() {
     if (server) return { ok: true, ...state };
-    const status = await tailscale.getStatus().catch(() => ({}));
+    const status = await tailscale.getStatus().catch(() => /** @type {Partial<TailscaleStatus>} */ ({}));
     const reason = readiness(status);
     if (reason !== 'ready') {
       state = { ...state, running: false, reason };
@@ -227,7 +233,7 @@ function createRemoteHttps({
     const now = Date.now();
     if (now - probedAt < PROBE_TTL_MS) return { ...state, port };
     probedAt = now;
-    const reason = readiness(await tailscale.getStatus().catch(() => ({})));
+    const reason = readiness(await tailscale.getStatus().catch(() => /** @type {Partial<TailscaleStatus>} */ ({})));
     state = { ...state, reason };
     // Ready and down means the retry timer simply has not fired yet, and the
     // person waiting for it is on the other side of this call. Fire-and-forget:
@@ -267,13 +273,13 @@ function createRemoteHttps({
     server = null;
     state = { ...state, running: false, reason: 'stopped', url: '' };
     if (!s) return;
-    await new Promise((resolve) => {
+    await /** @type {Promise<void>} */ (new Promise((resolve) => {
       const done = setTimeout(resolve, 2000);
       s.close(() => { clearTimeout(done); resolve(); });
       // close() waits for open connections, and SSE streams never end on their
       // own. Shutdown is not the moment to be polite about it.
       if (typeof s.closeAllConnections === 'function') s.closeAllConnections();
-    });
+    }));
   }
 
   function status() { return { ...state, port }; }

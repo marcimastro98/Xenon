@@ -69,6 +69,7 @@ function screenView(m, i, p, ctx) {
   if (!p.dashboard || screens.length === 1) {
     const wallName = wall ? name(wall) : k('xmenu_scr_own_wallpaper');
     // The minutes are the same on every screen; which scene runs is this screen's.
+    /** @type {import('./menu-rows.js').MenuRow[]} */
     const saverRows = [saverRow(sc)];
     if (sc.saverMinutes > 0) saverRows.push(sceneChoice(`saver-${n}`, 'xmenu_scr_saver', 'xmenu_scr_saver_sub', saver, list, 'xmenu_scr_no_saver', act('saver')), ...parts(saver));
     tabs.push(
@@ -137,12 +138,18 @@ function saverRow(sc) {
 // The screens with their tabs, and under them the theme. What is kept for every screen
 // (more scenes, the screensaver's minutes, the theme) is carried by the screens row, and
 // `tune` is what search finds inside it.
+/**
+ * @typedef {import('./menu-rows.js').MenuRow & { screens: ReturnType<typeof screenViews>, more: object, tune: object[] }} ScreensRow
+ *   the row of kind 'screens'
+ * @returns {import('./menu-rows.js').MenuRow[]}
+ */
 function lookSection(st) {
   const theme = themeRow();
   if (!(st.probes || {}).scene) return [theme];
   const sc = st.scene || {};
   const views = screenViews(st);
   const more = moreScenesRow();
+  /** @type {import('./menu-rows.js').MenuRow[]} */
   const rows = (sc.waiting || []).length ? [sceneWaitRow()] : [];
   if (!views.length) return [theme, ...rows, more, saverRow(sc)];
   rows.push({ kind: 'screens', id: 'sceneScreens', label: k('xmenu_scr_map'), sub: k('xmenu_scr_map_sub'), screens: views, more, theme, tune: [theme, saverRow(sc), more] });

@@ -41,6 +41,13 @@ function cleanSection(value) {
   return SECTIONS.includes(id) ? id : 'screens';
 }
 
+/**
+ * @param {{
+ *   host?: { menus?: () => boolean }, broadcast?: (state: { open: boolean, section: string }) => void,
+ *   panel?: (state: { section: string }) => void, run?: (action: object) => Promise<{ ok?: boolean, error?: string }>,
+ *   failed?: (error: string) => void, delayMs?: number, capturing?: () => boolean, holding?: () => boolean,
+ * }} [deps] see the deps list above
+ */
 function createScreenMenu({ host, broadcast, panel, run, failed, delayMs = CLOSE_FIRST_MS, capturing, holding } = {}) {
   let open = false;
   let section = 'screens';

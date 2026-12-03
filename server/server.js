@@ -6785,7 +6785,7 @@ function _startListen(host) {
 }
 
 server.on('error', err => {
-  if (err.code === 'EADDRINUSE') {
+  if (/** @type {NodeJS.ErrnoException} */ (err).code === 'EADDRINUSE') {
     // A previous instance (or one of its long-lived children — media host,
     // pwsh worker, embedded browser) may still be releasing port 3030. The tray
     // "Restart" respawns node fast, so an immediate exit here left the dashboard
@@ -6808,7 +6808,7 @@ server.on('error', err => {
     startupLog.write('FAILED: port ' + PORT + ' is already in use by another program, after '
       + EADDRINUSE_MAX_RETRIES + ' retries. Xenon cannot share it.');
     process.exit(1);
-  } else if ((err.code === 'EAFNOSUPPORT' || err.code === 'EADDRNOTAVAIL') && server.listening === false) {
+  } else if ((/** @type {NodeJS.ErrnoException} */ (err).code === 'EAFNOSUPPORT' || /** @type {NodeJS.ErrnoException} */ (err).code === 'EADDRNOTAVAIL') && server.listening === false) {
     // IPv6 not available on this system — fall back to IPv4 loopback
     console.warn('IPv6 not available, falling back to 127.0.0.1');
     _startListen('127.0.0.1');
@@ -7351,7 +7351,7 @@ function broadcastStatusNow() {
   try { _gameSessions.tick(gameSessionFacts(st.gameRunning, st.gameProcess)); } catch {}
   try { _captureMarkers.tick({ running: st.gameRunning, game: st.gameProcess }); } catch {}
   try { _perfStream.setGaming(st.gaming && perfWanted()); } catch {}
-  try { lighting.onStatus({ gaming: st.gaming }); } catch {}
+  try { lighting.onStatus(); } catch {}
   try { _gamePageSync(st.gameRunning); } catch {}
   try { briefing.onStatusTick(st); } catch {}
   const j = JSON.stringify(st);
@@ -7476,7 +7476,7 @@ setInterval(() => {
 // conditions (a failed listen) are still handled explicitly at their source, and
 // intentional shutdown sets _shuttingDown so these don't fire spuriously.
 let _shuttingDown = false;
-process.on('unhandledRejection', (reason) => {
+process.on('unhandledRejection', (/** @type {{ stack?: string, message?: string } | null | undefined} */ reason) => {
   if (_shuttingDown) return;
   console.error('[unhandledRejection] ' + ((reason && reason.stack) || (reason && reason.message) || reason));
 });
@@ -7508,7 +7508,7 @@ function _gracefulShutdown() {
   // The promise is awaited by the exit path below — firing it and exiting
   // immediately could kill the process mid write-fsync-rename. A game session
   // in progress is closed and saved the same way.
-  let shutdownFlush = featureStops.catch(() => {});
+  /** @type {Promise<unknown>} */ let shutdownFlush = featureStops.catch(() => {});
   try { shutdownFlush = Promise.all([shutdownFlush, _flushLightingPersist()]).catch(() => {}); } catch {}
   // The apps Core Shield moved go back while this process can still reach them.
   try { shutdownFlush = Promise.all([shutdownFlush, perfSession.shield.stop()]).catch(() => {}); } catch {}

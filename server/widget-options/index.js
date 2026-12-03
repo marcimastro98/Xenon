@@ -33,7 +33,7 @@ function createWidgetOptions({ dataDir, packages, announce }) {
 
   // One change from the menu or Bit: `value` is 'on'/'off' for a switch, the choice for a list.
   // One at a time, so two quick taps never write over each other.
-  let queue = Promise.resolve();
+  let queue = /** @type {Promise<unknown>} */ (Promise.resolve());
   function set(pkgId, optionId, value) {
     const run = queue.then(() => change(pkgId, optionId, value));
     queue = run.catch(() => {});

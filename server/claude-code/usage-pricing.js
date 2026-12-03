@@ -10,6 +10,7 @@
 // (Opus 5.5 is 0.05x, Fable 5.1 0.025x), and a 1-hour cache write costs 2x
 // input where a 5-minute one costs 1.25x; Claude Code writes both, so they are
 // priced apart. First match wins, so the more specific id comes first.
+/** @type {Array<[RegExp, number[]]>} */
 const PRICE_TABLE = [
   [/^claude-(fable|mythos)-5-1/, [10, 50, 12.5, 20, 0.25]],
   [/^claude-(fable|mythos)-5/,   [10, 50, 12.5, 20, 1]],

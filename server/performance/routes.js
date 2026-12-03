@@ -90,13 +90,13 @@ const branches = {
           "if($got -ne $env:PM_SHA){Remove-Item -LiteralPath $part -Force -ErrorAction SilentlyContinue; throw \"checksum mismatch (expected $env:PM_SHA, got $got)\"};",
           "Move-Item -LiteralPath $part -Destination $exe -Force",
         ].join(' ');
-        await new Promise((resolve, reject) =>
+        await /** @type {Promise<void>} */ (new Promise((resolve, reject) =>
           execFile('powershell.exe',
             ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', ps],
             { windowsHide: true, timeout: 180000, env: { ...process.env, PM_DIR: path.join(SERVER_DIR, 'presentmon'), PM_URL: PRESENTMON_URL, PM_SHA: PRESENTMON_SHA256 } },
             (psErr) => psErr ? reject(psErr) : resolve()
           )
-        );
+        ));
         try { fpsMonitor.reload(); } catch { /* monitor will retry on its own */ }
         json({ ok: true, installed: true });
       }

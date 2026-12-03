@@ -53,6 +53,7 @@ function createVitalsNag({ platform = process.platform, collectors = null, spawn
   }
 
   // → { ok: true, reach } or { ok: false, error }
+  /** @param {{ text?: string, mood?: string, all?: boolean, lang?: string, extra?: string[] }} [req] */
   async function popup({ text, mood, all = false, lang = '', extra = [] } = {}) {
     const line = cleanText(text);
     const face = MOODS.includes(mood) ? mood : 'angry';
@@ -81,6 +82,7 @@ function createVitalsNag({ platform = process.platform, collectors = null, spawn
   }
 
   // → { ok: true } or { ok: false, error: 'wayland' | 'needs_wmctrl' | 'failed' | 'unavailable' }
+  /** @param {{ text?: string, lang?: string }} [req] */
   async function hide({ text, lang = '' } = {}) {
     if (windows) {
       if (typeof spawnScript !== 'function') return { ok: false, error: 'unavailable' };

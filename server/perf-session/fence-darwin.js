@@ -9,6 +9,7 @@ const { execFile } = require('child_process');
 const TASKPOLICY = '/usr/sbin/taskpolicy';
 const TIMEOUT_MS = 4000;
 
+/** @returns {Promise<void>} */
 function taskpolicy(args) {
   return new Promise((resolve, reject) => {
     execFile(TASKPOLICY, args, { timeout: TIMEOUT_MS }, (err) => (err ? reject(err) : resolve()));

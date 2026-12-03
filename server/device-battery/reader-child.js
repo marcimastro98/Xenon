@@ -12,6 +12,9 @@ function backend() {
   return null;
 }
 
+/** @typedef {{ ask: boolean, skip: string[] }} ReadRequest what index.js sends: may it ask devices, and which to leave out */
+
+/** @param {ReadRequest} request */
 async function readOnce({ ask, skip }) {
   const guard = createGuard({ skip, note: (touching) => process.send({ touching }) });
   const reader = backend();
@@ -22,7 +25,7 @@ async function readOnce({ ask, skip }) {
 const finish = (message, code) => process.send(message, () => process.exit(code));
 
 process.once('message', (request) => {
-  readOnce(request).then((result) => finish({ result }, 0), (e) => finish({ error: e.message }, 1));
+  readOnce(/** @type {ReadRequest} */ (request)).then((result) => finish({ result }, 0), (e) => finish({ error: e.message }, 1));
 });
 // The server went away: nobody is left to read for.
 process.once('disconnect', () => process.exit(0));

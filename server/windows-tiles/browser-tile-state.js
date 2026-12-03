@@ -27,12 +27,12 @@ function makeTileState() {
   // `cancel()` drops the watch when the start it guarded failed.
   function nextFrame(tile, ms) {
     let done = null;
-    const p = new Promise((resolve) => {
+    const p = /** @type {Promise<boolean> & { cancel: () => void }} */ (new Promise((resolve) => {
       done = (got) => { clearTimeout(tm); tile.frameWaiters.delete(done); resolve(got); };
       const tm = setTimeout(() => done(false), ms);
       tm.unref && tm.unref();
       tile.frameWaiters.add(done);
-    });
+    }));
     p.cancel = () => done(true);
     return p;
   }

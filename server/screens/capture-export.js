@@ -28,7 +28,10 @@ function suffixOf(kind, mb) {
   return kind === 'gif' ? 'GIF' : 'Vertical';
 }
 
+/** @typedef {{ kind?: string, focus?: string, webcam?: boolean, mb?: number, from?: string }} ExportRequest */
+
 // The request checked against the capture: an error code, or what the engine gets.
+/** @param {{ webcam?: string }} e @param {ExportRequest} [req] */
 function shape(e, { kind, focus, webcam, mb } = {}) {
   if (!KINDS.includes(kind)) return { error: 'bad_kind' };
   if (kind === 'fit') {
@@ -47,6 +50,15 @@ function timeoutFor(e, kind) {
   return kind === 'fit' ? ms * FIT_FACTOR : ms;
 }
 
+/** @typedef {{ id: string, kind: string, pct: number, from: string }} ExportProgress */
+/** @typedef {{ id: string, kind: string, from: string, ok: boolean, entry?: { id: string, name: string }, bytes?: number, error?: string }} ExportDone */
+/**
+ * @param {{
+ *   host: import('./capture-host.js').CaptureHost, store: import('./captures.js').CaptureStore,
+ *   sizeOf: (file: string) => Promise<number | null>, onProgress?: (ev: ExportProgress) => void,
+ *   onDone?: (ev: ExportDone) => void, timers?: { setTimeout: typeof setTimeout, clearTimeout: typeof clearTimeout },
+ * }} deps
+ */
 function createCaptureExport({
   host, store, sizeOf, onProgress = () => {}, onDone = () => {},
   timers = { setTimeout, clearTimeout },
@@ -86,6 +98,7 @@ function createCaptureExport({
   // the result ({ ok, entry, bytes } or { ok:false, error }). `from` says who
   // asked ('gallery' or 'action'): the gallery follows its own copy, a key or
   // Bit is followed by a toast.
+  /** @param {string} id @param {ExportRequest} [options] */
   async function start(id, options = {}) {
     const e = store.get(id);
     if (!e) return { ok: false, error: 'not_found' };

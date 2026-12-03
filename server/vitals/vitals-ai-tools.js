@@ -102,7 +102,13 @@ function badArgs(args) {
   return '';
 }
 
-// → the tool result Bit reads.
+// → the tool result Bit reads. `read()` gives the settings held now; `update(edit)` is the
+// locked settings write, edit gets the stored settings and returns the next ones or null.
+/**
+ * @param {string} fnName
+ * @param {Record<string, unknown>} fnArgs
+ * @param {{ read?: () => object, update?: (edit: (cur: object) => object | null) => Promise<object>, now?: () => number }} [deps]
+ */
 async function run(fnName, fnArgs, { read: readSettings, update, now = Date.now } = {}) {
   const args = fnArgs && typeof fnArgs === 'object' ? fnArgs : {};
   const t = now();

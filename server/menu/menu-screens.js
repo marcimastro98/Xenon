@@ -113,7 +113,7 @@ function screensSection(st) {
   const widgets = widgetsSection(st);
   const look = lookSection(st);
   const mode = modeSection(st);
-  const map = look.find((r) => r.kind === 'screens');
+  const map = /** @type {import('./menu-look.js').ScreensRow | undefined} */ (look.find((r) => r.kind === 'screens'));
   const screens = screensOf(st);
   const pumps = pumpViews(st);
   const ctx = {
@@ -129,7 +129,7 @@ function screensSection(st) {
     more: map ? map.more : null,
     pumps,
     parts: { widgets, look, mode },
-    tune: [...mode, ...widgets, ...look.flatMap((r) => (r.kind === 'screens' ? r.tune : [r])), ...pumps.flatMap((p) => p.tabs.flatMap((t) => t.rows))],
+    tune: [...mode, ...widgets, ...look.flatMap((r) => (r.kind === 'screens' ? /** @type {import('./menu-look.js').ScreensRow} */ (r).tune : [r])), ...pumps.flatMap((p) => p.tabs.flatMap((t) => t.rows))],
   }];
 }
 

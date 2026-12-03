@@ -8,6 +8,16 @@ const {
   compactEntity, isCameraEntity, isMediaPlayerEntity,
 } = require('./home-assistant-entity.js');
 
+/** @typedef {() => Promise<{ baseUrl?: string, token?: string } | null>} HaGetConfig */
+/** @typedef {{ entity_id: string, state?: string, attributes?: { friendly_name?: string, entity_picture?: string } }} HaState */
+
+/**
+ * @param {{
+ *   getConfig: HaGetConfig, haLink: { ws: object | null }, states: Map<string, HaState>,
+ *   haMaps: { areaMap: Map<string, string>, deviceMap: Map<string, { id: string, name: string }> },
+ *   connect: () => Promise<void>, seedStates: () => Promise<void>,
+ * }} ctx
+ */
 function makeReads({ getConfig, haLink, states, haMaps, connect, seedStates }) {
   // All entities as compact objects (for the Settings device picker). Ensures a
   // live connection + fresh cache first.

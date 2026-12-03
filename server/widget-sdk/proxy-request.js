@@ -59,6 +59,7 @@ function normalizeProxyHost(value) {
 // declared. Callers must pass the output of resolveUserHosts and nothing else:
 // it is the function that re-validates those values, so an arbitrary list here
 // would widen the allowlist past what the manifest permits.
+/** @typedef {{ url: string, method: string, headers: Record<string, string>, body: string }} ProxyRequest */
 function validateProxyRequest(manifest, raw, extraHosts) {
   if (!manifest || !raw || typeof raw !== 'object') return { ok: false, error: 'bad_request' };
   const urlStr = typeof raw.url === 'string' ? raw.url.trim() : '';

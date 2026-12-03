@@ -40,6 +40,18 @@ const AUDIO = Object.freeze(['sound', 'sound_mic', 'silent']);
 // The corner of the webcam bubble; anything else = no webcam.
 const WEBCAM = Object.freeze(['tl', 'tr', 'bl', 'br']);
 
+/** @typedef {{ kind: 'recording', ok: boolean, id: string, name: string, game: string, seconds: number, reason: string, every?: number, span?: number, pruned?: number }} RecordingSaved */
+
+/**
+ * @param {{
+ *   host: import('./capture-host.js').CaptureHost, store: import('./captures.js').CaptureStore,
+ *   game?: () => string, mkdir: (dir: string) => Promise<unknown>, exists?: (file: string) => Promise<boolean>,
+ *   options?: () => Partial<import('./capture-settings.js').CaptureOptions>,
+ *   folder?: () => Promise<{ dir: string, missing?: boolean }>, now?: () => number,
+ *   onChange?: (state: object) => void, onSaved?: (e: RecordingSaved) => void,
+ *   markers?: Pick<import('./capture-markers.js').CaptureMarkers, 'between'>,
+ * }} deps
+ */
 function createRecorder({
   host, store, game = () => '', mkdir, exists = async () => true,
   options = () => ({}), folder = async () => ({ dir: '' }),
@@ -101,6 +113,7 @@ function createRecorder({
     return { ok: true, recording: true, target, ...info, ...lapse, ...notes };
   }
 
+  /** @param {{ target?: string, audio?: string, every?: number, webcam?: string }} [opts] */
   function start({ target, audio, every, webcam } = {}) {
     if (rec) return Promise.resolve({ ok: false, error: 'running' });
     if (starting) return Promise.resolve({ ok: false, error: 'starting' });

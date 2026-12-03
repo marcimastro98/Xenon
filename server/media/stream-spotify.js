@@ -42,7 +42,7 @@ const { makeQuery } = require('../streaming/spotify-query.js');
 //   fetch — fetch implementation (defaults to global fetch)
 function createSpotifyProvider(deps) {
   const d = deps || {};
-  const _fetch = d.fetch || ((...a) => fetch(...a));
+  const _fetch = d.fetch || (/** @param {Parameters<typeof fetch>} a */ (...a) => fetch(...a));
   const _sleep = d.sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
   const clientId = d.clientId || '';
   const tokensFile = d.tokensFile || path.join(__dirname, '..', 'stream-tokens.json');

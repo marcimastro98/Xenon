@@ -34,7 +34,7 @@ const { makeSignIn } = require('./youtube-sign-in.js');
 //   fetch — fetch implementation (defaults to global fetch)
 function createYouTubeProvider(deps) {
   const d = deps || {};
-  const _fetch = d.fetch || ((...a) => fetch(...a));
+  const _fetch = d.fetch || ((/** @type {Parameters<typeof fetch>} */ ...a) => fetch(...a));
   const clientId = d.clientId || '';
   const clientSecret = d.clientSecret || '';
   const tokensFile = d.tokensFile || path.join(__dirname, '..', 'stream-tokens.json');

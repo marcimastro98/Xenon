@@ -107,7 +107,7 @@ function createTailscale({ runner = defaultRunner, exe = null, exists = null, pl
     // fallback for a run that timed out before printing.
     const printed = safeAuthUrl((/(https:\/\/login\.tailscale\.com\/\S+)/
       .exec(`${r.stdout || ''}\n${r.stderr || ''}`) || [])[1]);
-    const authUrl = printed || (await getStatus().catch(() => ({}))).authUrl || '';
+    const authUrl = printed || (/** @type {{ authUrl?: string }} */ (await getStatus().catch(() => ({})))).authUrl || '';
 
     // Open it. On Windows the Tailscale GUI client does this itself, which is
     // exactly why nobody noticed it was missing everywhere else. Best-effort:
@@ -148,6 +148,9 @@ function createTailscale({ runner = defaultRunner, exe = null, exists = null, pl
    * user runs `sudo tailscale set --operator=$USER` once. Reported as its own
    * reason rather than folded into `failed`, because the remedy is one command
    * and the panel can print it.
+   *
+   * @param {string} fqdn
+   * @param {{ certFile?: string, keyFile?: string, timeoutMs?: number }} [opts]
    */
   async function cert(fqdn, { certFile, keyFile, timeoutMs = 90000 } = {}) {
     const name = normalizeDnsName(fqdn);

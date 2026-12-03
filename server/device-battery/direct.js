@@ -25,6 +25,14 @@ function padded(bytes, size) {
 
 // What a device said, numbered the way public tools number it: Windows puts a 0 in front
 // of the reports of a device with no report ids, hidraw does not.
+// `link` for the input/output reports, `feature` for the feature ones: a model uses one.
+/**
+ * @param {{
+ *   link?: { read: (timeoutMs: number) => Promise<Buffer | null>, write: (bytes: Buffer) => Promise<unknown> },
+ *   feature?: { setFeature: (bytes: number[]) => Promise<unknown>, getFeature: (reportId: number) => Promise<Buffer | null> },
+ *   size: number, leadingZero?: boolean, wait?: (ms: number) => Promise<unknown>,
+ * }} opts
+ */
 function createIo({ link, feature, size, leadingZero, wait = delay }) {
   const clean = (report) => (leadingZero && report && report[0] === 0 ? report.subarray(1) : report);
 

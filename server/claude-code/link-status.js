@@ -9,10 +9,12 @@ const { claudeRefresh } = require('./refresh-state.js');
 async function _claudeLinkStatus() {
   const st = await claudeLink.repairLink(DATA_DIR, PORT);
   if (st && st.repaired) {
+    // repairLink() adds these two only on the branch that repaired.
+    const fixed = /** @type {typeof st & { repairedMissing?: string[], repairedOutdated?: number }} */ (st);
     claudeRefresh.linkRepairedAt = Date.now();
     claudeState.bridgeToken = await claudeLink.ensureToken(DATA_DIR);
     console.log('[claude] Claude Code link updated to the current hook set: '
-      + (st.repairedMissing || []).length + ' missing, ' + (st.repairedOutdated || 0) + ' out of date');
+      + (fixed.repairedMissing || []).length + ' missing, ' + (fixed.repairedOutdated || 0) + ' out of date');
   }
   return { ...st, repairedAt: claudeRefresh.linkRepairedAt };
 }

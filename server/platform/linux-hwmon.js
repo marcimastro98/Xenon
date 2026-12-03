@@ -125,6 +125,7 @@ async function cpuTemp() {
 // by the browser never becomes a path (see readSensors).
 const HWMON_FILE_RE = /^(temp|fan|power|freq)(\d{1,2})_(input|average)$/;
 const HWMON_TYPES = { temp: 'temperature', fan: 'fan', power: 'power', freq: 'clock' };
+/** @type {Array<[RegExp, string]>} */
 const HWMON_KINDS = [
   [/^(k10temp|coretemp|zenpower|cpu[_-]thermal)$/, 'cpu'],
   [/^(amdgpu|radeon|nouveau|i915|xe)$/, 'gpu'],

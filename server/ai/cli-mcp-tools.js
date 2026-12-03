@@ -24,6 +24,7 @@ async function handleMcp(token, body) {
   try {
     const r = (await sess.executeTool(name, args)) || {};
     for (const a of r.clientActions || []) sess.clientActions.push(a);
+    /** @type {Array<{ type: 'text', text: string } | { type: 'image', data: string, mimeType: string }>} */
     const content = [{ type: 'text', text: JSON.stringify(r.fnResult === undefined ? { ok: true } : r.fnResult) }];
     // capture_screen hands back a JPEG; both programs show MCP images to the model.
     if (typeof r.pendingScreenImage === 'string' && r.pendingScreenImage) content.push({ type: 'image', data: r.pendingScreenImage, mimeType: 'image/jpeg' });

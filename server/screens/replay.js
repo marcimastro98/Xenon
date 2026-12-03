@@ -59,6 +59,13 @@ function ringByteRate(bitrate, { sound = true } = {}) {
   return Math.round((bitrate + (sound ? SOUND : 0)) / 8);
 }
 
+/** @typedef {{ kind: 'replay', ok: boolean, id: string, name: string, game: string, seconds: number, auto?: string, folderMissing?: boolean, pruned?: number }} ReplaySaved */
+/**
+ * @param {{ host: import('./capture-host.js').CaptureHost, store: import('./captures.js').CaptureStore, options?: () => Partial<import('./capture-settings.js').CaptureOptions>,
+ *   folder?: () => Promise<{ dir: string, missing?: boolean }>, game?: () => string, gaming?: () => boolean, ringDir: string, mkdir: (dir: string) => Promise<unknown>,
+ *   now?: () => number, timers?: { setTimeout: typeof setTimeout, clearTimeout: typeof clearTimeout }, onChange?: (state: object) => void, onSaved?: (e: ReplaySaved) => void,
+ *   markers?: Pick<import('./capture-markers.js').CaptureMarkers, 'between'>, log?: (msg: string) => void }} deps
+ */
 function createReplay({
   host, store, options = () => ({}), folder = async () => ({ dir: '' }),
   game = () => '', gaming = () => false, ringDir, mkdir,
@@ -249,6 +256,7 @@ function createReplay({
 
   // Saves the last `seconds` (all that is kept when absent or longer).
   // `auto` ('mark' | 'stutter') says a clip saved itself (capture-autoclips.js).
+  /** @param {{ seconds?: number, auto?: string }} [opts] */
   function save({ seconds, auto } = {}) {
     if (!host.available()) return Promise.resolve({ ok: false, error: 'unavailable' });
     if (!run) {
@@ -265,6 +273,7 @@ function createReplay({
   // The last seconds into a file of the caller's (the bug report package):
   // not indexed, no notice, nothing pruned. Never starts the replay: off or
   // waiting for a game answers with the reason and the caller goes on without.
+  /** @param {string} file @param {{ seconds?: number }} [opts] */
   function saveTo(file, { seconds } = {}) {
     if (!host.available()) return Promise.resolve({ ok: false, error: 'unavailable' });
     if (!run) return Promise.resolve({ ok: false, error: opts().replay !== true ? 'off' : 'not_running' });

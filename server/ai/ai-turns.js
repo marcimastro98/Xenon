@@ -102,7 +102,7 @@ function stop(id) {
 function checkpoint() {
   const turn = current();
   if (!turn || !turn.stopped) return;
-  const e = new Error('The user stopped this turn.');
+  const e = /** @type {NodeJS.ErrnoException} */ (new Error('The user stopped this turn.'));
   e.code = 'turn_stopped';
   throw e;
 }

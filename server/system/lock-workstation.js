@@ -13,11 +13,11 @@ function lockWorkstation() {
   // branch here on process.platform and pointed macOS at a CGSession binary the
   // OS has since removed, which is exactly the drift the seam exists to stop.
   if (nativeCollectors) return nativeCollectors.lock();
-  return new Promise((resolve, reject) => {
+  return /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
     execFile('rundll32.exe', ['user32.dll,LockWorkStation'], { windowsHide: true }, (err) => {
       if (err) reject(err); else resolve();
     });
-  });
+  }));
 }
 
 module.exports = { lockWorkstation };

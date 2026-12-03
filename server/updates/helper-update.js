@@ -150,10 +150,10 @@ function createHelperUpdate(opts) {
   async function _unpack(archive) {
     f.rmSync(stageDir, { recursive: true, force: true });
     f.mkdirSync(stageDir, { recursive: true });
-    await new Promise((resolve, reject) => {
+    await /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
       execFileImpl(TAR, ['-xzf', archive, '-C', stageDir, local], { timeout: 60000, windowsHide: true },
         (err) => (err ? reject(err) : resolve()));
-    });
+    }));
     const out = path.join(stageDir, local);
     if (!f.lstatSync(out).isFile()) throw new Error('not a file');
     return out;

@@ -29,7 +29,8 @@ const LIFECYCLE = Object.freeze([
   // the wait is short.
   Object.freeze({ event: 'SessionEnd', mode: 'event', timeout: 3, async: false }),
 ]);
-const EXPECTED = Object.freeze([PERMISSION].concat(LIFECYCLE));
+/** @typedef {{ event: string, mode: string, timeout: number, async: boolean, statusMessage?: string }} HookSpec */
+const EXPECTED = Object.freeze(/** @type {HookSpec[]} */ ([PERMISSION]).concat(LIFECYCLE));
 
 function ourHandler(spec, platform = process.platform, nodePath = process.execPath, scriptPath = HOOK_SCRIPT, wrapper = null) {
   const h = { type: 'command', command: hookCommand(platform, nodePath, scriptPath, spec.mode, wrapper), timeout: spec.timeout };

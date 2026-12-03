@@ -56,15 +56,18 @@ function configFrom(settings) {
   };
 }
 
+/** @typedef {Error & { code: string, detail?: string, problem?: string }} LocalServerError */
+
+/** @param {string} reason @param {string} [detail] @returns {LocalServerError} */
 function failure(reason, detail) {
-  const err = new Error('localserver_' + reason);
+  const err = /** @type {LocalServerError} */ (new Error('localserver_' + reason));
   err.code = reason;
   if (detail) err.detail = String(detail).slice(0, MAX_DETAIL + 20);
   return err;
 }
 
 function stopped() {
-  const err = new Error('turn_stopped');
+  const err = /** @type {NodeJS.ErrnoException} */ (new Error('turn_stopped'));
   err.code = 'turn_stopped';
   return err;
 }
@@ -134,6 +137,11 @@ function toolsProblem(status, text) {
   return /\btools?\b|jinja|function.?call/i.test(detail) ? 'refused' : '';
 }
 
+/**
+ * @param {{ baseUrl: string, apiKey: string }} config
+ * @param {{ model: string, messages: object[], tools?: object[], tool_choice?: string, max_tokens?: number }} payload
+ * @param {{ signal?: AbortSignal, timeoutMs?: number }} [opts]
+ */
 async function complete(config, payload, { signal, timeoutMs = CHAT_TIMEOUT_MS } = {}) {
   const { status, text } = await request(config, 'POST', '/v1/chat/completions', payload, { timeoutMs, signal });
   if (status < 200 || status >= 300) {
@@ -240,8 +248,9 @@ async function chat({ config, geminiTools, history, systemText, executeTool, sig
 
 // One request with no tools → plain text. `onUsage(total, { input, output })`
 // hears what it took, when the server counts; `image` is { mimeType, data }.
+/** @param {{ config: ReturnType<typeof configFrom>, systemText?: string, userText?: string, maxTokens?: number, onUsage?: (total: number, usage: { input: number, output: number }) => void, image?: { mimeType: string, data: string }, signal?: AbortSignal, timeoutMs?: number }} ask */
 async function oneShot({ config, systemText, userText, maxTokens, onUsage, image, signal, timeoutMs }) {
-  if (image && !config.vision) { const e = new Error('this AI cannot see pictures'); e.code = 'no_vision'; throw e; }
+  if (image && !config.vision) { const e = /** @type {NodeJS.ErrnoException} */ (new Error('this AI cannot see pictures')); e.code = 'no_vision'; throw e; }
   const messages = [];
   if (systemText) messages.push({ role: 'system', content: systemText });
   const text = String(userText || '');

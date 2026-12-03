@@ -36,14 +36,14 @@
   };
 
   // Words that mean a kind (IT + EN, accent-stripped, matched as whole words).
-  const KIND_WORDS = new Map([
+  const KIND_WORDS = new Map(/** @type {Array<[string, string]>} */ ([
     ...['foto', 'immagine', 'immagini', 'screenshot', 'screenshots', 'image', 'images',
       'photo', 'photos', 'picture', 'pictures', 'pic', 'pics'].map((w) => [w, 'image']),
     ...['video', 'videos', 'film', 'filmati', 'movie', 'movies'].map((w) => [w, 'video']),
     ...['musica', 'canzone', 'canzoni', 'brani', 'music', 'song', 'songs', 'audio'].map((w) => [w, 'audio']),
     ...['documento', 'documenti', 'document', 'documents'].map((w) => [w, 'document']),
     ...['archivio', 'archivi', 'archive', 'archives'].map((w) => [w, 'archive']),
-  ]);
+  ]));
 
   // Words that mean specific extensions. A word can map to several (excel →
   // both xlsx and xls). Bare known extensions ("pdf", "png") count too, plus
@@ -73,7 +73,7 @@
     'find', 'search', 'show', 'open', 'get', 'that', 'this',
   ]);
 
-  const MONTHS = new Map([
+  const MONTHS = new Map(/** @type {Array<[string, number]>} */ ([
     ...['gennaio', 'january'].map((w) => [w, 0]),
     ...['febbraio', 'february'].map((w) => [w, 1]),
     ...['marzo', 'march'].map((w) => [w, 2]),
@@ -86,7 +86,7 @@
     ...['ottobre', 'october'].map((w) => [w, 9]),
     ...['novembre', 'november'].map((w) => [w, 10]),
     ...['dicembre', 'december'].map((w) => [w, 11]),
-  ]);
+  ]));
 
   const UNIT_BYTES = { kb: 1024, mb: 1024 ** 2, gb: 1024 ** 3, tb: 1024 ** 4 };
 
@@ -156,6 +156,7 @@
       q.after = after; q.before = before;
       q.chips.push(Object.assign({ type: 'date' }, chip));
     };
+    /** @type {Array<[RegExp, (m: RegExpExecArray) => void]>} */
     const datePasses = [
       [/\b(?:ultim[ei]|last)\s+(\d{1,3})\s+(giorni|days)\b/, (m) => setDate(now - (+m[1]) * DAY_MS, null, { key: 'lastN', n: +m[1], unit: 'days' })],
       [/\b(?:ultim[ei]|last)\s+(\d{1,2})\s+(settimane|weeks)\b/, (m) => setDate(now - (+m[1]) * 7 * DAY_MS, null, { key: 'lastN', n: +m[1], unit: 'weeks' })],

@@ -82,6 +82,7 @@ function createCaptureGallery({
 
   // A trimmed copy of video `id` from `start` to `end` (seconds). Answers the
   // new capture's public entry and where it really starts (a keyframe).
+  /** @param {string} id @param {{ start?: number, end?: number }} [range] */
   async function trim(id, { start, end } = {}) {
     const e = store.get(id);
     if (!e) return { ok: false, error: 'not_found' };

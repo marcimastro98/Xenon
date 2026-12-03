@@ -43,6 +43,7 @@
 
   // What Bit is told when a style_tile call cannot be carried out (null = it can), so
   // it names the real choices instead of saying "done".
+  /** @param {{ material?: string, tint?: string }} [ask] the material and tint Bit asked for */
   function requestMiss({ material, tint } = {}) {
     const materials = MATERIALS.map((m) => m.id);
     if (!material && !tint) return { ok: false, error: 'nothing_to_change', materials };

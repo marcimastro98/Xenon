@@ -147,7 +147,7 @@
 
   for (const row of Object.values(TILES)) {
     for (const k of Object.keys(row)) if (Array.isArray(row[k])) Object.freeze(row[k]);
-    if (row.streams) Object.freeze(row.streams);
+    if ('streams' in row && row.streams) Object.freeze(row.streams);
     Object.freeze(row);
   }
   Object.freeze(TILES);

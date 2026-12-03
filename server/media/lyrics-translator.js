@@ -58,6 +58,13 @@ function normalizeEntry(raw) {
 
 // `onError(err)` hears why a request failed, so the server can say it in its
 // log: a failure is remembered for 10 minutes and must never be silent.
+/**
+ * @param {{
+ *   dataDir?: string,
+ *   complete?: (req: { system: string, user: string, maxTokens: number }) => Promise<{ text: string, tokens?: number, input?: number, output?: number }>,
+ *   now?: () => number, writeFile?: (file: string, data: string) => Promise<unknown>, debounceMs?: number, onError?: (err: Error) => void,
+ * }} [opts]
+ */
 function createLyricsTranslator({ dataDir, complete, now = Date.now, writeFile = writeFileAtomic, debounceMs, onError } = {}) {
   const cache = createJsonLru({
     dataDir, fileName: CACHE_FILE, maxEntries: MAX_ENTRIES, normalize: normalizeEntry,

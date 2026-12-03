@@ -22,10 +22,11 @@ const { computeAuth, streamerbotRequest } = require('./streamerbot-request.js');
 const { ACTIVITY_EVENTS, projectActivity } = require('./streamerbot-activity.js');
 
 
-// getConfig: async () -> { host, port, password, endpoint }. Returns a client
-// with request(requestType, payload) -> Promise<response>; the socket is shared
-// and idle-closed. Streamer.bot speaks a request/response JSON protocol where
-// each reply echoes the request `id` and carries a `status` ('ok' | 'error').
+// Returns a client with request(requestType, payload) -> Promise<response>; the
+// socket is shared and idle-closed. Streamer.bot speaks a request/response JSON
+// protocol where each reply echoes the request `id` and carries a `status`
+// ('ok' | 'error').
+/** @param {() => Promise<{ host?: string, port?: number, password?: string, endpoint?: string } | null>} getConfig @param {{ WebSocketImpl?: typeof DEFAULT_WS }} [opts] */
 function createStreamerbot(getConfig, opts) {
   const WebSocketImpl = (opts && opts.WebSocketImpl) || DEFAULT_WS;
   let ws = null;
@@ -76,7 +77,7 @@ function createStreamerbot(getConfig, opts) {
     if (ready) return ready;
     // Assign `ready` synchronously (before awaiting getConfig) so concurrent
     // requests share ONE handshake instead of each opening a socket.
-    ready = new Promise((resolve, reject) => {
+    ready = /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
       let settled = false;
       let timer = null;
       const done = (err) => {
@@ -141,7 +142,7 @@ function createStreamerbot(getConfig, opts) {
           }
         });
       }, (e) => done(e instanceof Error ? e : new Error('sb_config_failed')));
-    });
+    }));
     ready.catch(() => {});   // prevent unhandled rejection if nothing awaits yet
     return ready;
   }

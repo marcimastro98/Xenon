@@ -45,7 +45,7 @@ function errDetail(m) { return String(m == null ? '' : m).trim().slice(0, 200); 
 // the settings note can show Discord's actual words.
 function loginCloseError(data) {
   const detail = errDetail(data && data.message);
-  const e = new Error(/invalid client/i.test(detail) ? 'invalid_client_id' : 'discord_closed');
+  const e = /** @type {Error & { detail?: string }} */ (new Error(/invalid client/i.test(detail) ? 'invalid_client_id' : 'discord_closed'));
   if (detail) e.detail = detail;
   return e;
 }
@@ -71,7 +71,7 @@ function authorizeError(payload) {
   const code = /invalid_scope/i.test(detail) ? 'invalid_scope'
     : /redirect_uri/i.test(detail) ? 'redirect_missing'
       : (denied ? 'authorize_denied' : 'authorize_failed');
-  const e = new Error(code);
+  const e = /** @type {Error & { detail?: string }} */ (new Error(code));
   if (detail) e.detail = detail;
   return e;
 }

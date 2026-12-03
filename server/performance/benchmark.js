@@ -73,6 +73,16 @@ function resolveDocumentsDir(opts) {
 
 // `folder` (optional): () → Promise<{ dir, missing }>, the folder the user
 // chose ('' = Documents/Xenon/Benchmark), missing when the chosen one is gone.
+/**
+ * @param {{
+ *   fps: { getFramesSince?: (mark: object | null, game: string) => { mark?: { side: string } | null, frames: number[] } | null },
+ *   game: () => string, documentsDir: () => string | Promise<string>,
+ *   writeFile: (file: string, text: string) => Promise<void>, mkdir: (dir: string, opts: { recursive: boolean }) => Promise<unknown>,
+ *   folder?: (() => Promise<{ dir: string, missing?: boolean }>) | null, now?: () => number,
+ *   timers?: { setInterval: typeof setInterval, clearInterval: typeof clearInterval },
+ *   onStart?: (e: { game: string }) => void, onEnd?: (result: object) => void,
+ * }} deps
+ */
 function createBenchmark({
   fps, game, documentsDir, writeFile, mkdir, folder = null,
   now = Date.now, timers = { setInterval, clearInterval }, onStart = () => {}, onEnd = () => {},

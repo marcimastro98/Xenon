@@ -93,6 +93,7 @@
       else { state = 'healthy'; pressure = 24; }
     }
 
+    /** @type {Array<{ type: string, category?: string, bytes: number, count?: number, path?: string, risk: string, priority: number, why: string, effect: string, action: string }>} */
     const recommendations = categories.map((c) => ({
       type: 'category',
       category: c.id,

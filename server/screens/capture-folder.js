@@ -12,6 +12,12 @@
 // so the engine's own answer arrives first.
 const PICK_TIMEOUT_MS = 310000;
 
+/**
+ * @param {{
+ *   host: import('./capture-host.js').CaptureHost, validDir: (dir: string) => Promise<{ ok: boolean, error?: string }>,
+ *   title?: () => string | Promise<string>,
+ * }} deps
+ */
 function createCaptureFolder({ host, validDir, title = () => '' }) {
   let pending = null;
 

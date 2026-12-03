@@ -320,7 +320,7 @@ const PRE_AUTH = [['/pair', 'GET'], ['/api/remote-access/redeem', 'POST']];
  * @returns {'forbidden'|'bad_origin'|'bad_fetch_site'|'app_launch'|'remote_denied'|'redirect_pair'|'unpaired'|'pre_auth'|'ok'}
  */
 function gateDecision(i) {
-  const o = i || {};
+  const o = i || /** @type {Partial<typeof i>} */ ({});
   // 1. Off by default. Answered exactly as a build without the feature would,
   //    so a LAN scanner cannot tell the two apart.
   if (o.enabled !== true) return 'forbidden';

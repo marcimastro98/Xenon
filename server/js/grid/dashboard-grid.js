@@ -351,7 +351,7 @@ function ensureTileHandles() {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'gs-size-cycle';
-      btn.title = /** @type {any} */ (window).t?.('layout_resize') || 'Change size';
+      btn.title = window.t?.('layout_resize') || 'Change size';
       btn.setAttribute('aria-label', btn.title);
       btn.innerHTML = _SIZE_SVG;
       btn.addEventListener('click', (e) => {
@@ -425,7 +425,7 @@ function ensureTileHandles() {
       styleBtn.addEventListener('click', (e) => {
         e.preventDefault(); e.stopPropagation();
         const id = styleItem && styleItem.getAttribute('gs-id');
-        if (id && typeof window.openTileStyleEditor === 'function') window.openTileStyleEditor(id, styleBtn);
+        if (id && typeof window.openTileStyleEditor === 'function') window.openTileStyleEditor(id);
       });
       bar.appendChild(styleBtn);
     }

@@ -42,6 +42,7 @@ function liveWsUrl(apiKey) {
 
 // Build the one-time setup frame. Voice replies (AUDIO), plus input+output
 // transcription so the UI can show what was heard and what is being said.
+/** @param {{ model?: string, systemInstruction?: string, tools?: object[], voiceName?: string }} [opts] */
 function buildSetupMessage({ model, systemInstruction, tools, voiceName } = {}) {
   const generationConfig = { responseModalities: ['AUDIO'] };
   if (voiceName) {

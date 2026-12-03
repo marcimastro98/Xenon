@@ -48,6 +48,14 @@ const { NO_BACKEND } = require('../remote-control/tailscale');
 // a service needs elevation, starting the tray app must NOT have it.
 const STEPS = ['installing', 'service', 'client', 'login', 'operator', 'wait_login', 'wait_certs', 'starting', 'done'];
 
+/** @typedef {ReturnType<typeof import('../remote-control/tailscale.js').createTailscale>} Tailscale */
+/** @typedef {Awaited<ReturnType<Tailscale['getStatus']>>} TailscaleStatus */
+/**
+ * @param {{ tailscale?: Tailscale,
+ *   installer?: ReturnType<typeof import('../remote-control/installer.js').createInstaller>,
+ *   https?: ReturnType<typeof import('./remote-https.js').createRemoteHttps>, onSettings?: (on: boolean) => Promise<void>,
+ *   now?: () => number, sleep?: (ms: number) => Promise<void>, log?: (message: string) => void, operatorUser?: () => string }} [deps]
+ */
 function createHttpsSetup({
   tailscale, installer, https, onSettings,
   now = () => Date.now(), sleep, log = () => {},
@@ -79,7 +87,7 @@ function createHttpsSetup({
   }
 
   async function run() {
-    const st = () => tailscale.getStatus().catch(() => ({}));
+    const st = () => tailscale.getStatus().catch(() => /** @type {Partial<TailscaleStatus>} */ ({}));
 
     // 1. Install. `isInstalled` is winget's answer, which is the one that knows
     //    about a copy installed outside Xenon; the exe check in getStatus() is a

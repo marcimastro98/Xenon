@@ -10,7 +10,7 @@
     "types": ["node"],
     "maxNodeModuleJsDepth": 0
   },
-  "include": ["../../server/*.js", "../../server/*/*.js", "../../packages/core/src/**/*.js", "../../packages/mcp/src/**/*.js", "../../packages/mcp/bin/*"],
+  "include": ["../../server/*.js", "../../server/*/*.js", "../../packages/core/src/**/*.js", "../../packages/mcp/src/**/*.js", "../../packages/mcp/bin/*", "types/*.d.ts"],
   "exclude": [
     "../../server/js", "../../server/components", "../../server/styles", "../../server/vendor",
     "../../server/public", "../../server/assets", "../../server/shared", "../../server/sdk-example",

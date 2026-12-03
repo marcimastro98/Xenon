@@ -12,14 +12,14 @@ async function _enumSttDevice() {
   const ffmpeg = getFfmpegPath();
   let stderr = '';
   try {
-    await new Promise(resolve => {
+    await /** @type {Promise<void>} */ (new Promise(resolve => {
       const p = spawn(ffmpeg, ['-hide_banner', '-list_devices', 'true', '-f', 'dshow', '-i', 'dummy'], { windowsHide: true });
       p.stderr.setEncoding('utf8');
       p.stderr.on('data', d => { stderr += d; });
       p.on('exit', resolve);
       p.on('error', resolve);
       setTimeout(() => { try { p.kill(); } catch {} resolve(); }, 5000);
-    });
+    }));
   } catch {}
 
   const names = [];
@@ -104,7 +104,7 @@ async function _initSttDevice() {
   // Probe WASAPI support — if ffmpeg knows the format, use it (fast init ~200ms)
   let wasapiOk = false;
   try {
-    await new Promise(resolve => {
+    await /** @type {Promise<void>} */ (new Promise(resolve => {
       let stderr = '';
       const p = spawn(ffmpeg, ['-hide_banner', '-list_devices', 'true', '-f', 'wasapi', '-i', 'dummy'], { windowsHide: true });
       p.stderr.setEncoding('utf8');
@@ -112,7 +112,7 @@ async function _initSttDevice() {
       p.on('exit', () => { wasapiOk = !/Unknown input format/i.test(stderr); resolve(); });
       p.on('error', resolve);
       setTimeout(() => { try { p.kill(); } catch {} resolve(); }, 4000);
-    });
+    }));
   } catch {}
 
   if (wasapiOk) {

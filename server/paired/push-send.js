@@ -47,7 +47,7 @@ function postToService({ endpoint, body, jwt, vapidPublicKey, ttl = DEFAULT_TTL,
       res.on('end', () => settle({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode }));
     });
     req.setTimeout(timeoutMs, () => { req.destroy(new Error('timeout')); });
-    req.on('error', (e) => settle({ ok: false, status: 0, error: (e && e.code) || 'network' }));
+    req.on('error', (/** @type {NodeJS.ErrnoException} */ e) => settle({ ok: false, status: 0, error: (e && e.code) || 'network' }));
     // setTimeout above is an idle timeout; a service that trickles its reply
     // would hold the send open forever. Cap the whole exchange too.
     deadline = setTimeout(() => {

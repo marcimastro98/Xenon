@@ -34,6 +34,10 @@ const BASE = 'https://127.0.0.1:47990/api';
 // rejectUnauthorized:false non verrebbe applicato e OGNI richiesta fallirebbe con
 // errore TLS sul cert self-signed. Usiamo il modulo `https` direttamente, che
 // onora rejectUnauthorized. Accettabile solo su loopback (il traffico resta locale).
+/**
+ * @param {string} url
+ * @param {{ method?: string, headers?: Record<string, string>, body?: string }} [opts]
+ */
 function httpsFetch(url, { method = 'GET', headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
     let u;
@@ -198,6 +202,7 @@ function createSunshine({
     };
   }
 
+  /** @param {string} path @param {{ method?: string, body?: object }} [opts] */
   async function call(path, { method = 'GET', body } = {}) {
     const res = await fetchImpl(`${base}${path}`, {
       method,

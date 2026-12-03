@@ -29,7 +29,7 @@ function streamFile(abs, res, opts) {
 /**
  * @param {string|undefined} header the raw Range header
  * @param {number} size the file size in bytes
- * @returns {null | {invalid: true} | {start: number, end: number}}
+ * @returns {null | {invalid: true, start?: undefined, end?: undefined} | {invalid?: undefined, start: number, end: number}}
  *   null      → no Range header, serve the whole file
  *   invalid   → answer 416 with `Content-Range: bytes *␘/size`
  *   {start,end} → inclusive byte offsets for a 206

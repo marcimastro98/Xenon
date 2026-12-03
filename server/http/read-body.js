@@ -15,7 +15,7 @@ function readBody(req, maxBytes = READ_BODY_MAX_BYTES) {
     req.on('data', chunk => {
       size += chunk.length;
       if (size > maxBytes) {
-        const err = new Error('Payload too large');
+        const err = /** @type {NodeJS.ErrnoException} */ (new Error('Payload too large'));
         err.code = 'PAYLOAD_TOO_LARGE';
         reject(err);
         req.destroy();
@@ -35,7 +35,7 @@ function readBodyBuffer(req, maxBytes = BACKGROUND_MAX_BYTES) {
     req.on('data', chunk => {
       size += chunk.length;
       if (size > maxBytes) {
-        const err = new Error('Payload too large');
+        const err = /** @type {NodeJS.ErrnoException} */ (new Error('Payload too large'));
         err.code = 'PAYLOAD_TOO_LARGE';
         reject(err);
         req.destroy();

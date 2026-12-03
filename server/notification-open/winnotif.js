@@ -32,6 +32,7 @@ const HELPER_EXE = path.join(__dirname, '..', 'helper', 'xenon-helper.exe');
 
 // Wired once by server.js via init(). isExcluded filters per-app mutes; onItem
 // pushes one live notification; onFeed announces state/feed replacement.
+/** @type {(item: object) => boolean} */
 let _isExcluded = () => false;
 let _onItem = null;
 let _onFeed = null;

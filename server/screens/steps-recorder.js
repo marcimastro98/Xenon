@@ -26,13 +26,26 @@ function stampOf(ms) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
 }
 
+/** @typedef {{ dir?: unknown, html?: unknown, name?: unknown }} RememberedDoc */
 // A remembered document is the steps.html of a folder named after itself.
+/** @param {RememberedDoc | null} v @returns {v is { dir: string, html: string, name: string }} */
 function knownDoc(v) {
   if (!v || typeof v.dir !== 'string' || typeof v.html !== 'string' || typeof v.name !== 'string') return false;
   return path.isAbsolute(v.html) && path.basename(v.html) === 'steps.html'
     && path.dirname(v.html) === v.dir && path.basename(v.dir) === v.name && v.name !== '';
 }
 
+/**
+ * @param {{
+ *   host: import('./capture-host.js').CaptureHost, root: () => string | Promise<string>, mkdir: (dir: string) => Promise<unknown>,
+ *   readFile: (file: string) => Promise<Buffer>, writeFile: (file: string, data: string) => Promise<void>,
+ *   rename: (from: string, to: string) => Promise<void>, rmdir: (dir: string) => Promise<void>,
+ *   words?: () => Promise<Record<string, string>>, badge?: () => string | Promise<string>, lang?: () => string,
+ *   when?: (ms: number) => string, openFile?: (file: string) => void, reveal?: (file: string) => void, now?: () => number,
+ *   onChange?: (state: object) => void, onSaved?: (e: { count: number, reason: string }) => void,
+ *   remember?: { load: () => Promise<RememberedDoc | null>, save: (value: object) => unknown }, exists?: (file: string) => Promise<boolean>,
+ * }} deps
+ */
 function createStepsRecorder({
   host, root, mkdir, readFile, writeFile, rename, rmdir,
   words = async () => ({}), badge = async () => '', lang = () => 'en', when = (ms) => new Date(ms).toLocaleString(),

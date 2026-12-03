@@ -92,13 +92,16 @@ function enumerate() {
 async function enumerateOnce() {
   try {
     const filter = { deviceTypeMask: -1 };
-    const buf = Array(64).fill(null).map(() => ({}));
+    // Filled by the SDK, as the CorsairDeviceInfo struct in sdk-load.js.
+    const buf = /** @type {Array<{ type: number, id: string, serial: string, model: string, ledCount: number, channelCount: number }>} */ (
+      Array(64).fill(null).map(() => ({})));
     const count = [0];
     await sdkCall(bridge.fns.getDevices, 'CorsairGetDevices', filter, 64, buf, count);
     const list = [];
     for (let i = 0; i < count[0]; i++) {
       const d = buf[i];
-      const pos = Array(d.ledCount).fill(null).map(() => ({}));
+      // CorsairLedPosition, filled by the SDK.
+      const pos = /** @type {Array<{ id: number, cx: number, cy: number }>} */ (Array(d.ledCount).fill(null).map(() => ({})));
       const pc = [0];
       // One device failing to report its layout must not abandon the whole
       // enumeration: it lands with an empty ledIds, which enumerationComplete()

@@ -15,6 +15,10 @@ const MAX_STEPS = 40;
 // `onEnd(kept)` runs when the mode goes off (by hand or by the idle timer) with
 // what `keep()` stored when it went on: the surfaces the user had hidden, which
 // editing showed, go back to hidden. `onOff(byHand)` runs last, and says which.
+/**
+ * @param {{ broadcast?: (on: boolean) => void, onEnd?: (kept: string[]) => void, onOff?: (byHand: boolean) => void,
+ *   idleMs?: number, setTimer?: typeof setTimeout, clearTimer?: typeof clearTimeout }} [deps]
+ */
 function createLayersEdit({ broadcast = () => {}, onEnd = () => {}, onOff = () => {}, idleMs = IDLE_MS, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
   let on = false;
   let timer = null;

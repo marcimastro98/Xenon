@@ -86,6 +86,8 @@ function buildJwt({ audience, subject, jwk, now = Date.now() }) {
  *
  * `salt` and `ephemeral` are injectable so the test suite can pin a known
  * vector — production never passes them.
+ *
+ * @param {{ payload: Buffer | string, p256dh: string, auth: string, salt?: Buffer, ephemeral?: import('crypto').ECDH }} input
  */
 function encryptPayload({ payload, p256dh, auth, salt, ephemeral }) {
   const plaintext = Buffer.isBuffer(payload) ? payload : Buffer.from(String(payload), 'utf8');
@@ -104,7 +106,7 @@ function encryptPayload({ payload, p256dh, auth, salt, ephemeral }) {
   const shared = ecdh.computeSecret(uaPublic);
 
   const keyInfo = Buffer.concat([Buffer.from('WebPush: info\0', 'utf8'), uaPublic, asPublic]);
-  const ikm = crypto.hkdfSync('sha256', shared, authSecret, keyInfo, 32);
+  const ikm = Buffer.from(crypto.hkdfSync('sha256', shared, authSecret, keyInfo, 32));
 
   const useSalt = salt || crypto.randomBytes(16);
   if (useSalt.length !== 16) throw new Error('bad_salt');

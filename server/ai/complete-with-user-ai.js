@@ -21,6 +21,7 @@ const { _geminiOneShot } = require('./gemini-calls.js');
 // `json` asks Gemini for a JSON reply; the other providers follow the prompt.
 // `image` ({ mimeType, data } base64) is a picture the request is about; check
 // userAiVisionBlocker() first, since a plan run through its program sees none.
+/** @param {{ system: string, user: string, maxTokens?: number, json?: boolean, temperature?: number, image?: { mimeType: string, data: string } | null, use?: string }} ask */
 async function completeWithUserAi({ system, user, maxTokens, json = false, temperature, image = null, use }) {
   const settings = await readHubSettings().catch(() => null) || {};
   const provider = aiLocal.sanitizeProvider(settings.aiProvider);
@@ -45,7 +46,7 @@ async function completeWithUserAi({ system, user, maxTokens, json = false, tempe
     // Text someone else wrote never reaches a program whose own tools stay on (userAiBlocker).
     throw Object.assign(new Error('this AI is not used for this'), { code: 'no_ai' });
   } else if (aiCli.isCliProvider(provider)) {
-    if (image) { const e = new Error('this AI cannot see pictures'); e.code = 'no_vision'; throw e; }
+    if (image) { const e = /** @type {NodeJS.ErrnoException} */ (new Error('this AI cannot see pictures')); e.code = 'no_vision'; throw e; }
     text = await aiCli.oneShot({
       provider, model: await smallTaskModel(provider, settings), effort: 'low',
       // Total only: a plan's tokens have no price, and Codex's large fixed

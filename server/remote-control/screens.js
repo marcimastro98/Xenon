@@ -121,6 +121,16 @@ function readDrmConnectors(fsImpl) {
   return out;
 }
 
+/**
+ * @param {{
+ *   probe?: () => Promise<Array<{ id: string, name?: string, primary?: boolean }>>,
+ *   getSelected?: () => string,
+ *   runner?: typeof defaultRunner,
+ *   exe?: string,
+ *   platform?: NodeJS.Platform,
+ *   fsImpl?: typeof import('node:fs'),
+ * }} [opts]
+ */
 function createScreens({
   probe, getSelected = () => '', runner = defaultRunner, exe = DXGI_INFO,
   platform = process.platform, fsImpl = require('node:fs'),

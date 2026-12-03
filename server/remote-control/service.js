@@ -36,6 +36,12 @@ const FLATPAK_ID = 'dev.lizardbyte.app.Sunshine';
 // owns it and it can be queried and stopped by name.
 const TRANSIENT_UNIT = 'xenon-sunshine';
 
+/**
+ * @param {{
+ *   runner?: typeof defaultRunner, name?: string, tailscaleName?: string, platform?: NodeJS.Platform,
+ *   unit?: string, flatpakId?: string, fsImpl?: typeof import('node:fs'), homeDir?: string | null,
+ * }} [opts]
+ */
 function createService({
   runner = defaultRunner,
   name = SERVICE,
@@ -121,6 +127,11 @@ function createService({
 /**
  * Linux and macOS. Same contract as the Windows one, no elevation anywhere:
  * every command here acts on a service the user already owns.
+ *
+ * @param {{
+ *   runner?: typeof defaultRunner, platform?: NodeJS.Platform, unit?: string,
+ *   flatpakId?: string, fsImpl?: typeof import('node:fs'), homeDir?: string | null,
+ * }} [opts]
  */
 function createPosixService({
   runner, platform, unit,

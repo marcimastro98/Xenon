@@ -40,6 +40,8 @@ function grantFrom(pkg, userHosts) {
   return grant;
 }
 
+/** @typedef {{ id: string, grant: ReturnType<typeof grantFrom>, enabled: boolean }} GrantPlan */
+/** @returns {{ error: 'unknown_widget' } | (GrantPlan & { error?: undefined })} */
 function plan(body, packages) {
   const id = body && typeof body.id === 'string' ? body.id : '';
   const pkg = list(packages).find((p) => p.id === id);
@@ -47,6 +49,7 @@ function plan(body, packages) {
   return { id, grant: grantFrom(pkg, body.userHosts), enabled: body.enabled === true };
 }
 
+/** @param {{ sdkWidgets?: { grants?: object, enabled?: boolean } }} cur @param {GrantPlan} planned */
 function apply(cur, { id, grant, enabled }) {
   const sdk = cur.sdkWidgets && typeof cur.sdkWidgets === 'object' ? cur.sdkWidgets : {};
   const next = { ...sdk, grants: { ...(sdk.grants || {}), [id]: grant } };

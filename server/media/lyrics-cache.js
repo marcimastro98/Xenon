@@ -63,6 +63,7 @@ function expired(entry, now) {
   return false;
 }
 
+/** @param {{ dataDir?: string, now?: () => number, writeFile?: (file: string, data: string) => Promise<unknown>, debounceMs?: number }} [opts] */
 function createLyricsCache({ dataDir, now = Date.now, writeFile, debounceMs } = {}) {
   const store = createJsonLru({
     dataDir, fileName: FILE, maxEntries: MAX_ENTRIES, normalize: normalizeEntry,

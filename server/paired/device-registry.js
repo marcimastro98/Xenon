@@ -28,6 +28,7 @@ const CODE_MAX_ATTEMPTS = 5;            // wrong guesses before the code is burn
 // How long a paired device may go unused before its token stops working.
 const IDLE_EXPIRY_MS = 90 * 24 * 60 * 60 * 1000;
 
+/** @param {{ dir?: string, now?: () => number }} [opts] */
 function createRemoteAccess({ dir, now = () => Date.now() } = {}) {
   const file = path.join(String(dir || '.'), STORE_FILENAME);
   let store = { version: STORE_VERSION, devices: [] };
@@ -87,6 +88,9 @@ function createRemoteAccess({ dir, now = () => Date.now() } = {}) {
    * Redeem a pairing code for a device token.
    * Returns `{ ok:true, token, device }` or `{ ok:false, error }` — never
    * throws, and never says WHICH part was wrong.
+   *
+   * @param {string} code
+   * @param {{ name?: string, ip?: string }} [from]
    */
   async function redeem(code, { name, ip } = {}) {
     await load();

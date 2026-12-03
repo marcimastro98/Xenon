@@ -42,11 +42,12 @@ function makeConnection({
   // One launch+connect attempt. Resolves when the CDP socket is open, rejects on
   // any failure. Post-connect death (Edge exits, socket drops) routes through
   // killBrowser so the next open transparently re-launches.
+  /** @returns {Promise<void>} */
   function attemptLaunch() {
     return new Promise((resolve, reject) => {
       let settled = false;
       const done = (err) => { if (settled) return; settled = true; err ? reject(err) : resolve(); };
-      Promise.resolve().then(launch).then(({ proc: p, wsUrl }) => {
+      Promise.resolve().then(/** @type {() => Promise<{ proc: import('node:child_process').ChildProcess, wsUrl: string }>} */ (launch)).then(({ proc: p, wsUrl }) => {
         edge.proc = p;
         if (edge.proc && edge.proc.on) {
           edge.proc.on('exit', () => { if (edge.proc === p) killBrowser('edge_exited'); });

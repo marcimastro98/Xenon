@@ -183,6 +183,7 @@ async function removeOrphanAppTask() {
  * Answers { checked, found, problems, repaired, failed } — never throws, never
  * runs off Windows, and a machine with no such task (a dev checkout, a portable
  * run, the native app on another platform) is simply `found: false`.
+ * @param {{ dataDir?: string, repair?: boolean }} [opts]
  */
 async function checkStartupTask({ dataDir, repair = true } = {}) {
   const answer = { checked: false, found: false, problems: [], repaired: [], failed: '' };

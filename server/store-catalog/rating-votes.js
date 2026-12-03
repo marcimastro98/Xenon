@@ -33,6 +33,21 @@ const { makeAsks } = require('./rating-vote-asks.js');
 
 const { makeTickets } = require('./rating-vote-tickets.js');
 
+/**
+ * @typedef {{
+ *   ok?: boolean, error?: string, ticket?: string, at?: number, voted?: number, ripeAt?: number, passOpens?: boolean,
+ * }} HubReply what the hub's /ratings routes answer
+ * @typedef {{
+ *   catalogStats?: boolean, ratingAsks?: boolean, contentInstalls?: object[], dashboardLayout?: unknown, layers?: unknown,
+ * }} VoteSettings the hub settings read here
+ * @param {{
+ *   file: string, pcId: () => Promise<string>, scopedId: () => string | Promise<string>,
+ *   deviceId?: () => string | Promise<string>, hub: (pathname: string, body: object) => Promise<HubReply | null>,
+ *   redeemSaved?: (entryId: string) => Promise<unknown>, fileAsk?: (message: object) => Promise<unknown>,
+ *   settings?: () => VoteSettings, watching?: () => boolean, onVoted?: (entryId: string) => void,
+ *   now?: () => number, log?: { warn: (...args: unknown[]) => void },
+ * }} deps
+ */
 function createRatingVotes({
   file, pcId, scopedId, deviceId = async () => '', hub, redeemSaved = async () => null, fileAsk = async () => {},
   settings = () => ({}), watching = () => true, onVoted = () => {}, now = Date.now, log = console,
@@ -41,8 +56,8 @@ function createRatingVotes({
     state: null,
     loading: null,
     saving: undefined, // given its first value further down, where it was declared
-    timer: 0,
-    first: 0,
+    timer: /** @type {ReturnType<typeof setInterval> | 0} */ (0),
+    first: /** @type {ReturnType<typeof setTimeout> | 0} */ (0),
     ticking: false,
     lastTick: 0,
   };

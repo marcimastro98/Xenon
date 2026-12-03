@@ -53,12 +53,11 @@ async function readA50(io) {
   return r ? reading(validPercent(r[6]), r[8] !== 0) : [];
 }
 
-module.exports = [
+// The models, and the curve reading for the tests.
+module.exports = Object.assign([
   model('Logitech G PRO headset', [0x0AA7, 0x0AAA, 0x0ABA, 0x0AFB, 0x0AFC], 0x06, 0x0D, CURVE_PRO),
   model('Logitech G535', [0x0AC4], 0x05, 0x0D, CURVE_G535, 0x000C, 0x0001),
   model('Logitech G533', [0x0A66], 0x07, 0x01, CURVE_G533),
   model('Logitech G headset', [0x0A5C, 0x0A89, 0x0AB5, 0x0AFE, 0x0B1F, 0x0A5B, 0x0A87], 0x08, 0x0A, CURVE_G633),
   { label: 'ASTRO A50', kind: 'headset', products: ids(LOGITECH, [0x0B1C]), page: 0xFF32, usage: 0x0074, size: 64, read: readA50 },
-];
-module.exports.percentFromCurve = percentFromCurve;
-module.exports.CURVE_PRO = CURVE_PRO;
+], { percentFromCurve, CURVE_PRO });

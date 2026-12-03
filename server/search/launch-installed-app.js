@@ -11,9 +11,9 @@ async function launchInstalledApp(app) {
   if (app.kind === 'macapp') {
     if (!/\.app$/.test(app.target)) throw new Error('bad_app');
     await fs.promises.stat(app.target);
-    await new Promise((resolve, reject) => {
+    await /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
       execFile('open', [app.target], { timeout: 8000 }, (e) => (e ? reject(e) : resolve()));
-    });
+    }));
     return;
   }
   if (app.kind === 'desktop') {
@@ -24,10 +24,10 @@ async function launchInstalledApp(app) {
   }
   if (app.kind === 'store') {
     if (!/^[\w.-]+![\w.-]+$/.test(app.target)) throw new Error('bad_aumid');
-    await new Promise((resolve, reject) => {
+    await /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
       // argv array, no shell — the AUMID lands as one discrete argument.
       execFile('explorer.exe', ['shell:AppsFolder\\' + app.target], { windowsHide: true }, (e) => (e ? reject(e) : resolve()));
-    });
+    }));
     return;
   }
   // Start-Menu shortcut: server-enumerated, so this IS the app's launcher —

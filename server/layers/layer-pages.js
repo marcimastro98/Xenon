@@ -87,7 +87,7 @@ function setGamingPage(layers, ref, on) {
     // On: this page only. Off: this page loses it, the others keep theirs.
     return (p === page ? on : gaming && !on) ? { ...rest, gaming: true } : rest;
   });
-  const next = { ...cur, pages };
+  const next = /** @type {typeof cur & { resume?: string }} */ ({ ...cur, pages });
   // No games page, nothing to come back from.
   if (!pages.some((p) => p.gaming)) delete next.resume;
   return { layers: L.normalize(next), label: pageLabel(cur, page) };
@@ -214,7 +214,7 @@ function describePages(layers) {
 // stored value inside update(), and never two at once.
 //   current()     the layers the server holds in memory
 //   update(edit)  server.js updateLayersSetting: edit gets the stored layers
-function createGamePageSync({ current, update, warn = () => {} }) {
+function createGamePageSync({ current, update, warn = /** @type {(msg: string) => void} */ (() => {}) }) {
   let busy = false;
   return function sync(running) {
     if (busy) return;
@@ -236,7 +236,7 @@ function createGamePageSync({ current, update, warn = () => {} }) {
 // (POST /layers/desk). Same rules as the games page: a write only on a real
 // switch, re-checked on the stored value, never two at once; the last desktop
 // seen while one was being written is applied after it.
-function createDeskPageSync({ current, update, warn = () => {} }) {
+function createDeskPageSync({ current, update, warn = /** @type {(msg: string) => void} */ (() => {}) }) {
   let busy = false;
   let next = null;
   const run = (desk) => {
@@ -266,7 +266,7 @@ function createDeskPageSync({ current, update, warn = () => {} }) {
 
 // The situation pages on the status tick. A switch only when the matching page
 // changes, so a person who walks away from it mid-situation is left alone.
-function createWhenPageSync({ current, update, warn = () => {} }) {
+function createWhenPageSync({ current, update, warn = /** @type {(msg: string) => void} */ (() => {}) }) {
   let busy = false;
   let last;
   return function sync(facts) {

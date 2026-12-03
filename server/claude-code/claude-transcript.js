@@ -70,7 +70,7 @@ async function readWindow(file, bytes) {
 
 /**
  * The last turns of a session, oldest first.
- * @returns {Promise<{ok:boolean, error?:string, messages?:Array<{role:string,text:string,at:number}>}>}
+ * @returns {Promise<{ok:boolean, error?:string, closed?:boolean, messages?:Array<{role:string,text:string,at:number}>}>}
  */
 async function readTail(projectsDir, sessionId, opts) {
   const now = (opts && opts.now) || Date.now();

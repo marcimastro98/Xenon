@@ -68,6 +68,7 @@ function isInstalled(dataDir) { return !!extensionDir(dataDir); }
 // forever. Ten minutes covers the pinned zip on a slow link.
 const DOWNLOAD_DEADLINE_MS = 10 * 60 * 1000;
 // HTTPS GET → file, following the CDN redirects GitHub release assets use.
+/** @returns {Promise<void>} */
 function _downloadToFile(url, destPath, _redirects = 0) {
   return new Promise((resolve, reject) => {
     if (_redirects > 5) return reject(new Error('too many redirects'));
@@ -93,6 +94,7 @@ function _downloadToFile(url, destPath, _redirects = 0) {
 // Extract a zip via the .NET ZipFile API (fast native path; Expand-Archive is far
 // slower). The destDir must not already exist — the plain 2-arg overload can't
 // overwrite. Single quotes in paths are doubled so the PS literals stay intact.
+/** @returns {Promise<void>} */
 function _unzipWindows(zipPath, destDir) {
   return new Promise((resolve, reject) => {
     const z = psEscape(zipPath);

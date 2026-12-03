@@ -257,7 +257,7 @@ function parseStamp(raw) {
   const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/.exec(String(raw || '').trim());
   if (!m) return 0;
   const [, y, mo, d, h, mi, s, z] = m;
-  const parts = [Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(s)];
+  /** @type {[number, number, number, number, number, number]} */ const parts = [Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(s)];
   const ms = z ? Date.UTC(...parts) : new Date(...parts).getTime();
   return Number.isFinite(ms) ? ms : 0;
 }

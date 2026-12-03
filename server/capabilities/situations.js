@@ -26,6 +26,26 @@ const EVERY_MS = Object.freeze({ music: 3000, call: 6000, open: 15000, battery: 
 // onChange() the hidden list moved outside a tick
 // onPlan()   the set of facts in use moved (a source may need arming)
 // onFacts(f) every settled reading, for the pages
+/**
+ * @typedef {object} SituationReads
+ * @property {() => boolean} game
+ * @property {() => boolean} live
+ * @property {() => boolean} recording
+ * @property {() => boolean} timer
+ * @property {() => boolean} dnd
+ * @property {() => number} cpu
+ * @property {() => number | null} idleSec
+ * @property {() => string} front
+ * @property {() => Promise<boolean>} music
+ * @property {() => Promise<boolean>} call
+ * @property {() => Promise<string[]>} open
+ * @property {() => Promise<{ percent?: number, plugged?: boolean } | null | undefined>} battery
+ */
+/**
+ * @param {{ layers: () => unknown, read: SituationReads, isOwnApp?: (name: string) => boolean,
+ *   onChange?: () => void, onPlan?: () => void, onFacts?: (facts: object) => void,
+ *   clock?: () => Date, warn?: (msg: string) => void }} deps
+ */
 function createSituations({ layers, read, isOwnApp = () => false, onChange = () => {}, onPlan = () => {}, onFacts = () => {}, clock = () => new Date(), warn = () => {} }) {
   const facts = { front: '', open: [], battery: null, now: null };
   const askedAt = new Map();

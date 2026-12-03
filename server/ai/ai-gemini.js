@@ -171,6 +171,7 @@ function _httpError(status, bodyText) {
 // List the models this key can reach, classified. Paginated: the live list is
 // already 53 entries and pageSize is capped, so a single page would silently
 // truncate exactly the newest models at the end of it.
+/** @param {{ apiKey?: string, fetchImpl?: typeof fetch }} [opts] */
 async function listModels({ apiKey, fetchImpl } = {}) {
   const key = String(apiKey || '').trim();
   if (!key) return [];

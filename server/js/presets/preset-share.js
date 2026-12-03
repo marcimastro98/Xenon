@@ -4115,7 +4115,7 @@
         if (res && res.widgets && res.widgets.ids.length && window.CustomWidget
             && typeof CustomWidget.requestGrants === 'function') {
           try { await CustomWidget.getPackages(true); } catch { /* refresh best-effort */ }
-          CustomWidget.requestGrants(res.widgets.ids.filter((id) => !/** @type {any} */ (window).CustomWidget.cachedPackages().some((p) => p && p.id === id && p.pumpStyle === true)));
+          CustomWidget.requestGrants(res.widgets.ids.filter((id) => !CustomWidget.cachedPackages().some((p) => p && p.id === id && p.pumpStyle === true)));
         }
         if (!res || (!res.theme && !res.wallpaper && !res.pages && !res.decks && !res.bg && !res.topbar && !res.widgets.installed && !res.widgets.failed && !res.extras.any)) {
           toast(tr('preset_import_bad', 'Not a valid preset code.'), '', 'error');
@@ -4150,7 +4150,7 @@
       const pkgs = (CW.cachedPackages() || []).filter((p) => p && ids.includes(p.id) && p.surface !== 'ambient' && p.tile !== false);
       if (!pkgs.length) return false;
       // One widget by itself goes into use, a pump style onto the pump when the import window left that choice on (in the theme's colours when it set one); the rest is offered (js/store-catalog/place-installed.js).
-      const PI = /** @type {any} */ (window).PlaceInstalled; if (PI) PI.useInstalled(pkgs, { link: importSource.place === true, single, theme, pump }, (left) => showInstalledToast(CW, left)); else if (importSource.place !== true) showInstalledToast(CW, pkgs);
+      const PI = window.PlaceInstalled; if (PI) PI.useInstalled(pkgs, { link: importSource.place === true, single, theme, pump }, (left) => showInstalledToast(CW, left)); else if (importSource.place !== true) showInstalledToast(CW, pkgs);
       return true;
     }
 
@@ -4843,7 +4843,7 @@
       const widgetDeleteIds = r.widgetIds.filter(id => !otherWidgetRefs.has(id) && packageById.get(id) && packageById.get(id).origin === 'import');
       const widgetDeleteSet = new Set(widgetDeleteIds);
 
-      const currentSdk = HS().sdkWidgets || {};
+      const currentSdk = HS().sdkWidgets || { assign: {}, grants: {} };
       const assign = Object.assign({}, currentSdk.assign || {});
       // keepTiles (the end of a trial): the tiles keep pointing at the widget, so
       // they show it was a trial, and a reinstall puts it straight back in place.

@@ -87,6 +87,7 @@ function captureSection(st) {
   const p = st.probes || {};
   if (!p.capture && !p.captureVideo) return [{ kind: 'status', id: 'noCapture', label: k('xmenu_sec_capture'), value: k('xmenu_needs_engine') }];
   const c = st.capture || {};
+  /** @type {import('./menu-rows.js').MenuRow[]} */
   const rows = [{ kind: 'button', id: 'gallery', label: k('xmenu_gallery'), sub: k('xmenu_sub_gallery'), action: k('xmenu_open'), act: open('gallery'), primary: true, closes: true }];
   rows.push(...widgetsRow(st, p));
   if (p.captureVideo) rows.push(...recordRows(c, p));

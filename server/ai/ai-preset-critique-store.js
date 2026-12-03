@@ -11,6 +11,7 @@ const { finding } = require('./ai-preset-critique-core.js');
 const quoted = (word) => new RegExp('[\'"`]' + word + '[\'"`]');
 
 // Opt-in manifest grants → what in the code shows the widget uses them.
+/** @type {Array<[string, (manifest: Record<string, unknown>) => boolean, RegExp]>} */
 const GRANTS = [
   ['storage', (m) => m.storage === true || !!m.storageGroup, /['"`]store['"`]/],
   ['secrets', (m) => m.secrets === true, /['"`]secret['"`]|\{\{secret:/],
@@ -20,6 +21,7 @@ const GRANTS = [
   ['mini', (m) => m.mini === true, quoted('mini')],
 ];
 
+/** @type {Array<[RegExp, string]>} */
 const HIDDEN_CODE = [
   [/\beval\s*\(/, 'eval()'],
   [/\bnew\s+Function\s*\(/, 'new Function()'],

@@ -45,7 +45,7 @@ const branches = {
         if (remote && !remoteActions.remoteMayLaunch(rawTarget, hub.settings && hub.settings.appFavorites, await readDeckStore())) {
           fnResult = phoneRefusal('needs_pc');
         } else if (!allowed.ok) {
-          fnResult = { error: `not allowed (${allowed.error}): this tool opens apps by name, websites and documents on this PC. Scripts, network paths and special links are refused; running commands needs PC Control, which asks the user first.` };
+          fnResult = { error: `not allowed (${/** @type {{ ok: false, error: string }} */ (allowed).error}): this tool opens apps by name, websites and documents on this PC. Scripts, network paths and special links are refused; running commands needs PC Control, which asks the user first.` };
         } else {
         const opened = await openOnThisPc(allowed);
         if (opened.ok) fnResult = { ok: true, opened: rawTarget };

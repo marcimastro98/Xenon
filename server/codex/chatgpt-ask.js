@@ -157,6 +157,10 @@ function historyFor(conv) {
 // ── the runner ───────────────────────────────────────────────────────────────
 // `chat(opts)` is ai-cli.js chat(); `model()` the user's pick ('default' lets
 // Codex choose); `onChange(id)` repaints the tile.
+/**
+ * @param {{ store: ReturnType<typeof createStore>, chat: typeof import('../ai/ai-cli.js').chat,
+ *   model?: () => string, onChange?: (id: string) => void, now?: () => number }} deps
+ */
 function createAsker({ store, chat, model = () => 'default', onChange = () => {}, now = Date.now }) {
   const active = new Map();   // conversationId → { controller, startedAt }
 

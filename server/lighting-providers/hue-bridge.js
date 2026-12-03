@@ -88,6 +88,7 @@ function httpsJson(host, path, method, token, body, timeoutMs, bridgeId) {
       },
       rejectUnauthorized: false,
       timeout: timeoutMs || 1500,
+      /** @param {(err: Error | null, socket?: import('node:tls').TLSSocket) => void} onSocket */
       createConnection(opts, onSocket) {
         const socket = tls.connect({
           host, port: HUE_TLS_PORT,

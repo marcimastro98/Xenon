@@ -42,7 +42,7 @@ async function _post(apiKey, body, timeoutMs = 90000) {
     });
   } catch (e) {
     clearTimeout(timer);
-    if (e && e.name === 'AbortError') { const err = new Error('Claude (Anthropic): request timed out.'); err.code = 'timeout'; throw err; }
+    if (e && e.name === 'AbortError') { const err = /** @type {NodeJS.ErrnoException} */ (new Error('Claude (Anthropic): request timed out.')); err.code = 'timeout'; throw err; }
     throw e;
   }
   clearTimeout(timer);

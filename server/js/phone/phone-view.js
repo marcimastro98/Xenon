@@ -273,7 +273,7 @@
   }
 
   function clearStamps() {
-    document.querySelectorAll('.grid-stack-item').forEach((el) => { el.style.removeProperty('--ph-rows'); });
+    document.querySelectorAll('.grid-stack-item').forEach((/** @type {HTMLElement} */ el) => { el.style.removeProperty('--ph-rows'); });
     document.querySelectorAll('.dashboard.grid-stack').forEach((/** @type {HTMLElement} */ el) => { el.style.removeProperty('--ph-page-rows'); });
   }
 
@@ -348,7 +348,7 @@
   function dockIcon(spec) {
     const src = spec.sel ? document.querySelector(spec.sel + ' svg') : null;
     if (src) {
-      const svg = src.cloneNode(true);
+      const svg = /** @type {SVGElement} */ (src.cloneNode(true));
       // The clone must not answer to anything that addressed the original.
       svg.removeAttribute('id');
       svg.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
@@ -418,7 +418,7 @@
   }
 
   function pageDots() {
-    return [...document.querySelectorAll('.pager-dots .pager-dot')];
+    return /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.pager-dots .pager-dot')]);
   }
 
   function stepPage(dir) {
@@ -747,7 +747,7 @@
        * for the CAPTION only, for a feature whose real name is a sentence; the
        * accessible name stays `key`.
        *
-       * @param {{id:string, glyph:string, key:string, run:Function,
+       * @param {{id:string, glyph:string, key:string, run:() => void,
        *          icon?:string, short?:string, remove?:boolean}} spec
        */
       addDockAction(spec) {

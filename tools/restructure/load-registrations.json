@@ -5,14 +5,14 @@
       {
         "statement": "const layersEdit = require('./layers/layers-edit').createLayersEdit({",
         "callees": {
-          "server/layers/layers-edit.js": "803e38079348412b8eeabd793aa3bdae39498f3cc9a6254ee41b3faa67a121d0"
+          "server/layers/layers-edit.js": "d2667811689a8828ee5d149b46b815caebbdaa693f1a6ba795e1e711c41cadea"
         },
         "reason": "createLayersEdit keeps broadcast, onEnd and onOff in its closure and returns an object of functions; it calls none of them and starts no timer until set() is called."
       },
       {
         "statement": "const screenMenu = require('./menu/screen-menu').createScreenMenu({",
         "callees": {
-          "server/menu/screen-menu.js": "4335ddc53ae422f59cadd3c64f69ad4d12f164f97d2209ed5bad31941a63cf5f"
+          "server/menu/screen-menu.js": "8a0fc3eb7c0ce54b187cd6135474057f8471f0354fe661157efe4f5114d18410"
         },
         "reason": "createScreenMenu declares its own state and functions and returns them; host, broadcast, panel, run, failed, capturing and holding are first called by open(), close() and the other functions it returns."
       },
@@ -21,7 +21,7 @@
         "callees": {
           "server/capabilities/index.js": "0d0d328d934d5931ce64cded5b01b739d5658b18376205d2f5256b70e6b99bbf",
           "server/notification-open/index.js": "b7fd7d2575f0cd056a560a5732150fe311ec649240a939fdc8893e0d611e7f07",
-          "server/notification-open/start-apps.js": "93223b3724c28d1ce51644925a4257ae1285b02f9b6ddc0440998203f03466de",
+          "server/notification-open/start-apps.js": "60b9f0f3d2e568439bb358ead10887cd6391e8a83c9ed630385f1c6d798608dd",
           "server/power/index.js": "612a6ab6ebdaf88bb1df5f0de4e739eb9472412ddb39ba8c93ce6e626bc8b1a7"
         },
         "reason": "createCapabilities keeps the object it is handed and returns probes, run and seedKeys without calling any of it; platformDeps and createNotificationOpener build closures over what they are handed, and createStartAppIds keeps its reader for the first tap; power/index.js is only loaded here, as it is today, and is handed nothing."
@@ -41,14 +41,14 @@
       {
         "statement": "const lyricsTranslator = createLyricsTranslator({",
         "callees": {
-          "server/media/lyrics-translator.js": "2e83da29c3a1695675fda3afeceee2186b7be9cdcd05690f713f6d3293c54ec2"
+          "server/media/lyrics-translator.js": "73af3b67ae0cdca14690b856ee468948b05a198ce80fdccf00a8244368add3c9"
         },
         "reason": "createLyricsTranslator calls complete and onError only inside request(), which translate() reaches; at creation it builds a cache from its own functions and passes neither callback on."
       },
       {
         "statement": "const sdkAi = createSdkAi({",
         "callees": {
-          "server/widget-sdk/sdk-ai.js": "a818876d173db7d8fd8dad1ec4d7c0bf4a049666cc4d357ab8c0d7866184a405"
+          "server/widget-sdk/sdk-ai.js": "d4462c2718a164a30bb57e8a807626144995e9495d6a49b014f4c747d6ccab83"
         },
         "reason": "createSdkAi calls complete, blocker and onError only inside ask(); at creation it works out a file path and returns ask and usageToday."
       },
@@ -81,7 +81,7 @@
       {
         "statement": "const _situations = createSituations({",
         "callees": {
-          "server/capabilities/situations.js": "53fd18e41e404d202c2417ea9d43097de672b0c9c67a1f5313a783e36552433b",
+          "server/capabilities/situations.js": "60bfaa859cf062ed324bd58d48bfe66a88d3096c0dff231b9d80b63265c0323e",
           "server/power/index.js": "612a6ab6ebdaf88bb1df5f0de4e739eb9472412ddb39ba8c93ce6e626bc8b1a7"
         },
         "reason": "createSituations makes empty sets and returns tick, hidden and needs; layers, every reader, isOwnApp, onChange, onPlan, onFacts and warn, and the other rule sources of situation-sources.js, are first called from tick() or needs(); power/index.js is named inside the battery reader and loaded when that reader first runs, as it is today."
@@ -101,7 +101,7 @@
       {
         "statement": "const deckShortcutRunner = createDeckShortcutRunner({",
         "callees": {
-          "server/deck/deck-shortcut-runner.js": "34be4164a952461a182b5a058199cb33f32fa611b1c144766aaf38d3c7988dc5",
+          "server/deck/deck-shortcut-runner.js": "cf92a76eb9d65331e4dfa65e75c8c854d3a2d19f5ca7a5699534dd8cb6a007de",
           "server/deck/deck-sound-player.js": "168467083e542fe41c58dd3ee5245a6ebcce08b26f29adaca6b3b10e3ff83499",
           "server/js/deck/deck-actions.js": "670001e1c01d2f502465afbd97f2c2f8e04e9f2df6a145aa6361c551cc23fd04"
         },

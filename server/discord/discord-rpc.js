@@ -64,7 +64,7 @@ const { makeVoiceActions } = require('./rpc-voice-actions.js');
 //                             watch subscribes to NOTIFICATION_CREATE
 function createDiscordProvider(deps) {
   const d = deps || {};
-  const _fetch = d.fetch || ((...a) => fetch(...a));
+  const _fetch = d.fetch || ((/** @type {Parameters<typeof fetch>} */ ...a) => fetch(...a));
   const _connectPipe = d.connect || connectPipe;
   const wantNotifications = typeof d.wantNotifications === 'function' ? d.wantNotifications : () => false;
   const clientId = d.clientId != null ? String(d.clientId) : '';
@@ -74,7 +74,8 @@ function createDiscordProvider(deps) {
     createTokenStore({ tokensFile, storeKey: 'discord', normalize: normalizeDiscordCreds });
 
   let sock = null;
-  let ready = null;            // Promise<void> resolved once handshaked + authenticated
+  /** @type {Promise<void> | null} */
+  let ready = null;            // resolved once handshaked + authenticated
   let idleTimer = null;
   let onReady = null;          // fired once when the IPC READY dispatch arrives
   const pending = new Map();   // nonce -> { resolve, reject }

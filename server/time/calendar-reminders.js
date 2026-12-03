@@ -90,7 +90,7 @@ function createCalendarReminders({
   writeFileAtomic,
   hasListeners,
   broadcast,
-  onRing = () => {},
+  onRing = /** @type {(payload: ReturnType<typeof reminderPayload>) => void} */ (() => {}),
   now = Date.now,
   everyMs = CHECK_EVERY_MS,
 }) {

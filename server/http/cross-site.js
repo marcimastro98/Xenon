@@ -113,10 +113,10 @@ function isPublicFile(pathname) {
 }
 
 /**
- * @param req       the incoming request
- * @param port      this server's port (XENON_PORT)
- * @param pathname  the request path
- * @param opts.jsonp  (pathname) => true for the route the iCUE widget polls
+ * @param {import('http').IncomingMessage} req  the incoming request
+ * @param {number} [port]      this server's port (XENON_PORT)
+ * @param {string} [pathname]  the request path
+ * @param {{ jsonp?: (pathname: string) => boolean }} [opts]  jsonp: true for the route the iCUE widget polls
  */
 function refusedCrossSite(req, port = 3030, pathname = '', opts = {}) {
   if (!foreign(req, port)) return false;

@@ -37,6 +37,12 @@ function xdgFolder(f, fallback, { homedir, env, readFile }) {
     .then((text) => parseXdgDir(text, f.xdg, homedir) || fallback, () => fallback);
 }
 
+/**
+ * @param {string} kind
+ * @param {{ platform?: NodeJS.Platform, homedir?: string, execFile?: typeof import('node:child_process').execFile,
+ *   env?: NodeJS.ProcessEnv, readFile?: typeof fs.promises.readFile }} [opts]
+ * @returns {Promise<string>}
+ */
 function resolveUserFolder(kind, {
   platform = process.platform, homedir = os.homedir(), execFile,
   env = process.env, readFile = fs.promises.readFile,

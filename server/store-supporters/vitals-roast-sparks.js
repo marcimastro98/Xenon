@@ -39,6 +39,7 @@ function chargeOf(credits) {
 // A broken provider may still have billed; an empty balance or a busy hub did not.
 const UNBILLED = new Set(['no_credits', 'busy', 'rate_limited']);
 
+/** @param {{ dataDir?: string, now?: () => number, writeFile?: (file: string, data: string) => Promise<unknown> }} [deps] */
 function createRoastSparks({ dataDir, now = Date.now, writeFile = writeFileAtomic } = {}) {
   const usageFile = dataDir ? path.join(dataDir, USAGE_FILE) : '';
   let usage = null;

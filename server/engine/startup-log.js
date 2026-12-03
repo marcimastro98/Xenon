@@ -101,7 +101,7 @@ function install() {
   write(`engine starting: node ${process.version}, pid ${process.pid}, ${process.platform}`);
 
   process.on('uncaughtException', (err) => {
-    const e = err || {};
+    const e = /** @type {Partial<NodeJS.ErrnoException>} */ (err || {});
     // First line only: a MODULE_NOT_FOUND message carries its whole require
     // stack, which the frames below already say more precisely.
     const msg = String(e.message || err || '').split('\n')[0];
@@ -125,7 +125,7 @@ function install() {
   // half-started engine ends up answering nothing while looking alive. Recorded
   // without exiting, so it explains a degraded start without causing one.
   process.on('unhandledRejection', (reason) => {
-    const r = reason || {};
+    const r = /** @type {Partial<NodeJS.ErrnoException>} */ (reason || {});
     write(`unhandled rejection: ${r.code || r.name || ''} ${r.message || String(reason)}`.trim());
   });
 

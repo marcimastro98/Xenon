@@ -17,7 +17,7 @@ function sdkTileFetch(url, opts) {
   const p = (async () => {
     const r = await sdkProxy.proxyFetch({ url, method: 'GET', headers: {}, body: '' });
     const ct = String(r.contentType || '');
-    if ((r.status || 0) >= 400 || !/^image\//i.test(ct)) { const e = new Error('not_a_tile'); e.status = r.status; throw e; }
+    if ((r.status || 0) >= 400 || !/^image\//i.test(ct)) { const e = /** @type {Error & { status?: number }} */ (new Error('not_a_tile')); e.status = r.status; throw e; }
     if (memoryCache) sdkTileCachePut(url, ct, r.buffer);
     return { contentType: ct, buffer: r.buffer };
   })().finally(() => { _sdkTileInflight.delete(url); });

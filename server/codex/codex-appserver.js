@@ -65,9 +65,9 @@ const { makeAnswers } = require('./appserver-answers.js');
 // `resolveExe()` → { cmd, pre } | null (ai/cli-places.js resolveCodex);
 // `env()` → the child's environment; `cwd()` → a folder of ours.
 function createAppServer({
-  resolveExe, env, cwd, clientVersion = '0.0.0', isOurHook = () => false,
+  resolveExe, env, cwd, clientVersion = '0.0.0', isOurHook = /** @type {(cmd: string) => boolean} */ (() => false),
   onChange = () => {}, now = Date.now, spawnFn = spawn,
-  setTimer = setTimeout, clearTimer = clearTimeout, log = () => {},
+  setTimer = setTimeout, clearTimer = clearTimeout, log = /** @type {(msg: string) => void} */ (() => {}),
 }) {
   const caRun = {
     child: null,
@@ -212,6 +212,7 @@ function createAppServer({
 
 
   // ── public ──
+  /** @param {{ wanted?: boolean, visible?: boolean }} [demand] */
   function setDemand({ wanted, visible } = {}) {
     const was = caRun.demand.visible;
     caRun.demand = { wanted: !!wanted, visible: !!wanted && !!visible };

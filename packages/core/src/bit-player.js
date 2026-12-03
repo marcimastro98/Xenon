@@ -78,7 +78,7 @@
     const motionQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
     const state = {
       mood: bit.clip(opts.mood) ? opts.mood : 'idle',
-      current: null, index: 0, timer: 0, idleTimer: 0, recent: [], pokes: 0, tint: null, running: false,
+      current: null, index: 0, timer: /** @type {ReturnType<typeof setTimeout> | 0} */ (0), idleTimer: /** @type {ReturnType<typeof setTimeout> | 0} */ (0), recent: [], pokes: 0, tint: null, running: false,
       pageVisible: typeof document === 'undefined' || !document.hidden,
       inView: true,
       held: false,

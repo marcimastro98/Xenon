@@ -32,7 +32,7 @@ const DEFAULT_MAX_BYTES = 2 * 1024 * 1024 * 1024;
  *
  * @param {import('http').IncomingMessage} req
  * @param {string} target final path; the write goes to `<target>.part` first
- * @param {{limit:number, onProgress?:(n:number)=>void}} opts
+ * @param {{limit?:number, onProgress?:(n:number)=>void}} [opts]
  * @returns {Promise<{bytes:number}>}
  */
 async function receiveStream(req, target, opts) {

@@ -61,7 +61,7 @@ function _callOllama(baseUrl, payload, timeoutMs = 60000) {
         try { resolve(JSON.parse(data)); } catch (e) { reject(new Error('ollama: invalid JSON response')); }
       });
     });
-    req.on('error', (e) => {
+    req.on('error', (/** @type {NodeJS.ErrnoException} */ e) => {
       if (e.code === 'ECONNREFUSED') reject(new Error('Ollama non in esecuzione su ' + baseUrl));
       else reject(e);
     });
@@ -94,7 +94,7 @@ function _callOllamaNative(baseUrl, payload, timeoutMs = 60000) {
         try { resolve(JSON.parse(data)); } catch (e) { reject(new Error('ollama: invalid JSON response')); }
       });
     });
-    req.on('error', (e) => {
+    req.on('error', (/** @type {NodeJS.ErrnoException} */ e) => {
       if (e.code === 'ECONNREFUSED') reject(new Error('Ollama non in esecuzione su ' + baseUrl));
       else reject(e);
     });
@@ -210,6 +210,7 @@ async function supportsVisionLive(baseUrl, model) {
 
 // Stream `ollama pull` progress. Calls onProgress({status,total,completed}) for
 // each NDJSON line. Resolves on completion, rejects on connection/HTTP errors.
+/** @returns {Promise<void>} */
 function pullModel(baseUrl, model, onProgress) {
   return new Promise((resolve, reject) => {
     let u;
@@ -235,7 +236,7 @@ function pullModel(baseUrl, model, onProgress) {
       });
       res.on('end', () => resolve());
     });
-    req.on('error', (e) => reject(e.code === 'ECONNREFUSED' ? new Error('Ollama non in esecuzione') : e));
+    req.on('error', (/** @type {NodeJS.ErrnoException} */ e) => reject(e.code === 'ECONNREFUSED' ? new Error('Ollama non in esecuzione') : e));
     req.setTimeout(30 * 60 * 1000, () => { req.destroy(); reject(new Error('ollama pull timed out')); });
     req.write(body); req.end();
   });

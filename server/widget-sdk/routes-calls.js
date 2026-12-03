@@ -69,7 +69,8 @@ const branches = {
       // frame. Gated on the package DECLARING and being GRANTED `secrets`;
       // resolveProxySecrets re-pins the host (a secret can't redirect the
       // request) and re-checks headers for CRLF.
-      let outReq = v;
+      // v.ok was checked above: v is the request.
+      let outReq = /** @type {import('./proxy-request.js').ProxyRequest} */ (v);
       if (pkg.secrets === true && grants.secrets) {
         const rs = sdkStore.resolveProxySecrets(v, sdkSecretsLoad(pkgId), pkg.hosts.concat(filled.hosts));
         if (!rs.ok) { json({ ok: false, error: rs.error }); return; }

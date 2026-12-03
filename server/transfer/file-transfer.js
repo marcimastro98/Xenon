@@ -128,12 +128,9 @@ const { makeRecords } = require('./store-records.js');
 const { makeLoad } = require('./store-load.js');
 
 /**
- * @param {object} o
- * @param {string} o.dir          DATA_DIR/transfer
- * @param {string} [o.dataDir]    refused as an inbox
- * @param {string} [o.appRoot]    refused as an inbox
- * @param {()=>number} [o.now]
- * @param {()=>string} [o.rand]   16 hex characters
+ * `dir` is DATA_DIR/transfer; `dataDir` and `appRoot` are refused as an inbox; `rand` gives 16 hex characters.
+ * @param {{ dir?: string, dataDir?: string, appRoot?: string, now?: () => number, rand?: () => string,
+ *   maxBytes?: number, quotaBytes?: number, keepMs?: number, maxFiles?: number, maxInflight?: number }} [o]
  */
 function createFileTransfer(o) {
   const opts = o || {};
@@ -211,7 +208,7 @@ function createFileTransfer(o) {
   /**
    * Reserve room for one upload and mint its id. Synchronous on purpose.
    *
-   * @returns {{id:string, ext:string, target:string, limit:number}
+   * @returns {{id:string, ext:string, file:string, target:string, limit:number}
    *          | {error:string, status:number, max?:number}}
    */
   function begin(input) {

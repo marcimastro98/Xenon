@@ -38,12 +38,13 @@ function intToV4(n) {
 // [base, prefixLength] ranges that are not the public internet. Covers the
 // "this host", private, CGNAT, loopback, link-local, protocol-assignment,
 // documentation, benchmark, multicast, reserved and broadcast blocks.
-const V4_BLOCKED = [
+/** @type {Array<[number, number]>} */
+const V4_BLOCKED = /** @type {Array<[string, number]>} */ ([
   ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8],
   ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.0.2.0', 24],
   ['192.88.99.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15], ['198.51.100.0', 24],
   ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4],
-].map(([base, len]) => [v4ToInt(base), len]);
+]).map(([base, len]) => [v4ToInt(base), len]);
 
 function isPublicV4(ip) {
   const n = v4ToInt(ip);
@@ -132,7 +133,7 @@ function isPublicAddress(ip) {
 // ── URL check ────────────────────────────────────────────────────────────────
 
 function blocked(message) {
-  const e = new Error(message);
+  const e = /** @type {NodeJS.ErrnoException} */ (new Error(message));
   e.code = 'EBLOCKED';
   return e;
 }
@@ -174,6 +175,12 @@ function isPublicUrl(urlString, opts) {
 // dns.lookup replacement for http(s).request({ lookup }). Resolves every
 // address, keeps only public ones, and fails the request (EBLOCKED) when none
 // survive. Honours `all: true` (Node's happy-eyeballs path asks for it).
+/** @typedef {(err: NodeJS.ErrnoException | null, address?: string | import('dns').LookupAddress[], family?: number) => void} LookupCallback */
+/**
+ * @param {string} hostname
+ * @param {number | import('dns').LookupOptions | LookupCallback} options
+ * @param {LookupCallback} [callback]
+ */
 function publicLookup(hostname, options, callback) {
   if (typeof options === 'function') { callback = options; options = {}; }
   const opts = typeof options === 'number' ? { family: options } : (options || {});
@@ -245,6 +252,11 @@ function assertPublicOrLanUrl(urlString, opts) {
   return u;
 }
 
+/**
+ * @param {string} hostname
+ * @param {number | import('dns').LookupOptions | LookupCallback} options
+ * @param {LookupCallback} [callback]
+ */
 function publicOrLanLookup(hostname, options, callback) {
   if (typeof options === 'function') { callback = options; options = {}; }
   const opts = typeof options === 'number' ? { family: options } : (options || {});

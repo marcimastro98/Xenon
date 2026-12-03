@@ -36,6 +36,7 @@ function createDeckShortcutRunner(deps) {
   const pending = new Map();   // nonce → settle(claimed)
   const timers = new Set();
 
+  /** @type {(ms: number) => Promise<void>} */
   const sleep = (ms) => new Promise((resolve) => {
     const t = setTimeout(() => { timers.delete(t); resolve(); }, ms);
     timers.add(t);

@@ -236,7 +236,9 @@
       "server/settings/normalize-screen.js": "Requires the file under Node for the bar's rules (normalize, the theme part, the presets). Only the half that writes on the page left, and Node never had a page, so it keeps working as it did.",
       "server/js/topbar/topbar-look-apply.js": "The half that left: it requires the rules under Node and reads window.TopbarLook in a page, where it loads right after the file.",
       "server/test/ai-presets-reference.test.mjs": "Requires the rules under Node, as the engine does; nothing it checks moved.",
-      "server/test/server-settings-slice.mjs": "Hands the rules to the settings normalizer under Node, as server.js does; nothing it uses moved."
+      "server/test/server-settings-slice.mjs": "Hands the rules to the settings normalizer under Node, as server.js does; nothing it uses moved.",
+      "tools/quality/types/look.d.ts": "Types window.TopbarLook from the exports Node requires (typeof import), for the type checker only; the rules stayed in the file, so the type follows them.",
+      "tools/quality/types/settings.d.ts": "Types the bar's settings from the exports Node requires (normalize, the theme part), for the type checker only; the rules stayed in the file, so the type follows them."
     }
   }
 }

@@ -95,6 +95,7 @@ function hudRows(id, st) {
 // app needs picking, so that card carries no action and the page asks which one
 // (js/menu/xenon-menu-place.js). A mix no answer can say stays as it is and is named.
 function seeRow(w, st, id, move) {
+  /** @type {import('./menu-rows.js').MenuRow[]} */
   const options = LayerSee.CHOICES.filter((see) => see !== 'app').map((see) => ({
     value: see, label: k('see_' + see), sub: k(`see_${see}_sub`), act: run(move(LayerSee.changeFor(see))),
   }));
@@ -167,6 +168,7 @@ function tuneRows(w, st) {
   const hud = isHud(w);
   const free = w.surface !== 'anchor';   // an attached widget follows its app's window
   const head = (name, label) => ({ kind: 'tunehead', id: id('h-' + name), label: k(label) });
+  /** @type {import('./menu-rows.js').MenuRow[]} */
   const rows = [head('where', 'xmenu_tune_where'), seeRow(w, st, id, move), ...screenRows(w, st, id, move), ...pageRow(w, st, id, move)];
   if (free) rows.push(choiceRow(id('corner'), k('xmenu_where'), cornerHeld(box.rect), CORNERS.map((c) => [c, cornerKey(c)]), (v) => move({ position: v })));
   if (w.group) rows.push({ kind: 'button', id: id('leave'), label: k('xmenu_tabs_leave'), action: k('xmenu_tabs_leave_do'), act: run({ type: 'layerGroup', widget: w.id, mode: 'leave' }) });

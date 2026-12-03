@@ -43,8 +43,9 @@ const { makeReads } = require('./home-assistant-reads.js');
 
 const { makeCalls } = require('./home-assistant-calls.js');
 
-// getConfig: async () -> { baseUrl, token }. Returns a client whose socket is
-// shared, idle-closed, and (via watch) auto-reconnected.
+// Returns a client whose socket is shared, idle-closed, and (via watch)
+// auto-reconnected.
+/** @param {import('./home-assistant-reads.js').HaGetConfig} getConfig */
 function createHomeAssistant(getConfig) {
   const haLink = {
     ws: null,
@@ -100,7 +101,7 @@ function createHomeAssistant(getConfig) {
   function connect() {
     if (haLink.ready) return haLink.ready;
     // Assign `ready` synchronously so concurrent callers share one handshake.
-    haLink.ready = new Promise((resolve, reject) => {
+    haLink.ready = /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
       let settled = false;
       const done = (err) => { if (settled) return; settled = true; if (err) { reject(err); close(); } else resolve(); };
       Promise.resolve().then(getConfig).then((cfg) => {
@@ -150,7 +151,7 @@ function createHomeAssistant(getConfig) {
           }
         });
       }, (e) => done(e instanceof Error ? e : new Error('ha_config_failed')));
-    });
+    }));
     haLink.ready.catch(() => {});         // no unhandled rejection if nothing awaits yet
     return haLink.ready;
   }

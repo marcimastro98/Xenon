@@ -78,8 +78,12 @@ const { makeReads } = require('./wavelink-reads.js');
 
 // ── lazy connection ──────────────────────────────────────────────────────────
 //
-// getConfig: async () -> { enabled, port? }. Returns a client whose socket is
-// shared, idle-closed, and (via watch) auto-reconnected.
+// Returns a client whose socket is shared, idle-closed, and (via watch)
+// auto-reconnected.
+/**
+ * @param {() => Promise<{ enabled?: boolean, port?: number } | null>} getConfig
+ * @param {{ WebSocketImpl?: typeof DEFAULT_WS, canSetOrigin?: boolean, readPublishedPort?: typeof readPublishedPort }} [opts]
+ */
 function createWaveLink(getConfig, opts) {
   const o = opts || {};
   const WebSocketImpl = o.WebSocketImpl || DEFAULT_WS;
@@ -175,7 +179,7 @@ function createWaveLink(getConfig, opts) {
 
   function connect() {
     if (wlLink.ready) return wlLink.ready;
-    const attempt = new Promise((resolve, reject) => {
+    const attempt = /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
       let settled = false;
       // A failure forgets this attempt. close() alone does not: with no socket
       // yet it has nothing to close and returns early, which kept the rejection
@@ -195,7 +199,7 @@ function createWaveLink(getConfig, opts) {
           done();
         }, (e) => done(e instanceof Error ? e : new Error('wl_connect_failed')));
       }, (e) => done(e instanceof Error ? e : new Error('wl_config_failed')));
-    });
+    }));
     wlLink.ready = attempt;
     attempt.catch(() => {});
     return attempt;

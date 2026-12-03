@@ -120,6 +120,21 @@ function knownPackage(v) {
   return path.isAbsolute(v.file) && path.basename(v.file) === v.name && /^Bug report .+\.zip$/.test(v.name);
 }
 
+/**
+ * @typedef {{ dir: string, missing?: boolean }} BugFolder where a package goes; `missing` when the chosen one is gone
+ * @typedef {{ name: string, data?: string, file?: string, start?: number }} BugEntry one file of the .zip
+ * @typedef {{ file: string, name: string }} BugPackage
+ * @param {{
+ *   host: ReturnType<typeof import('../screens/capture-host.js').createCaptureHost>,
+ *   replay?: () => ReturnType<typeof import('../screens/replay.js').createReplay> | null,
+ *   folder?: () => Promise<BugFolder>, defaultDir: () => Promise<string>, logFolder?: () => Promise<BugFolder>,
+ *   system?: () => Promise<object>, foreground?: () => string, fs: typeof import('node:fs').promises,
+ *   tmpRoot: string, writeZip: (file: string, entries: BugEntry[]) => Promise<{ bytes: number }>,
+ *   reveal?: (file: string) => void, now?: () => number, when?: (ms: number) => string,
+ *   onSaved?: (result: Record<string, unknown> & { kind: string }) => void,
+ *   remember?: { load: () => Promise<Partial<BugPackage> | null>, save: (value: BugPackage) => void },
+ * }} opts
+ */
 function createBugReport({
   host, replay = () => null, folder = async () => ({ dir: '' }), defaultDir, logFolder = async () => ({ dir: '' }),
   system = async () => ({}), foreground = () => '', fs, tmpRoot, writeZip,
@@ -177,7 +192,7 @@ function createBugReport({
 
   async function build(seconds) {
     const at = now();
-    let where = { dir: '' };
+    let where = /** @type {BugFolder} */ ({ dir: '' });
     try { where = (await folder()) || where; } catch { /* the default folder */ }
     const dir = where.dir || await defaultDir();
     try { await fs.mkdir(dir, { recursive: true }); } catch { return { ok: false, error: 'write_failed' }; }
@@ -193,7 +208,7 @@ function createBugReport({
       let logsWanted = false;
       let logsMissing = false;
       let logs = [];
-      const lf = await logFolder().catch(() => ({ dir: '' }));
+      const lf = await logFolder().catch(() => /** @type {BugFolder} */ ({ dir: '' }));
       if (lf?.missing) logsMissing = true;
       else if (lf?.dir) {
         logsWanted = true;
@@ -204,6 +219,7 @@ function createBugReport({
       const videoSeconds = video?.ok ? Math.round(Number(video.seconds) || seconds) : 0;
       const videoWhy = videoSeconds ? '' : String(video?.error || '');
       const stamp = when(at);
+      /** @type {BugEntry[]} */
       const entries = [
         { name: 'README.txt', data: readmeText({ app, when: stamp, seconds, video: videoSeconds, noVideo: videoWhy, shot, logs, logsWanted, logsMissing }) },
         { name: 'system.txt', data: systemText({ ...sys, app: app === 'Desktop' ? '' : app + '.exe', time: stamp }) },
@@ -233,6 +249,7 @@ function createBugReport({
     }
   }
 
+  /** @param {{ seconds?: number }} [opts] */
   function make({ seconds } = {}) {
     if (!host.available()) return Promise.resolve({ ok: false, error: 'unavailable' });
     if (busy) return Promise.resolve({ ok: false, error: 'busy' });

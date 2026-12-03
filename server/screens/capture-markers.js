@@ -40,6 +40,14 @@ function spikeTimes(frames, end) {
   return out.reverse();
 }
 
+/** @typedef {{ t: number, kind: string }} CaptureMark */
+
+/**
+ * @param {{
+ *   fps?: { getFramesSince?: (mark: unknown, game: string) => { mark?: unknown, frames?: number[] } | null },
+ *   active?: () => boolean, autoMarks?: () => boolean, onAdd?: (mark: CaptureMark) => void, now?: () => number,
+ * }} deps
+ */
 function createCaptureMarkers({ fps, active = () => false, autoMarks = () => true, onAdd = () => {}, now = Date.now }) {
   let log = [];
   let frameMark = null;
@@ -69,6 +77,7 @@ function createCaptureMarkers({ fps, active = () => false, autoMarks = () => tru
   function reset() { frameMark = null; game = ''; }
 
   // Fed by the status tick with what game detection says.
+  /** @param {{ running?: boolean, game?: string }} [state] */
   function tick({ running, game: g } = {}) {
     const name = running ? String(g || '') : '';
     if (!name || !active() || !autoMarks() || !fps || typeof fps.getFramesSince !== 'function') return reset();
@@ -86,6 +95,7 @@ function createCaptureMarkers({ fps, active = () => false, autoMarks = () => tru
 
   // The markers of a video that covers [from, to] (wall-clock ms), in seconds
   // from its start.
+  /** @param {number} from @param {number} to */
   function between(from, to) {
     if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) return [];
     return log.filter(m => m.t >= from && m.t <= to)
@@ -96,6 +106,7 @@ function createCaptureMarkers({ fps, active = () => false, autoMarks = () => tru
 
   return { mark, tick, between };
 }
+/** @typedef {ReturnType<typeof createCaptureMarkers>} CaptureMarkers */
 
 // What a stored entry may carry: sorted, inside the video, capped.
 function normalizeMarkers(list, length) {

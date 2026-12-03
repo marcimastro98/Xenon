@@ -40,7 +40,7 @@ const branches = {
       if (!(ha.url && ha.token)) { json({ ok: false, error: 'not_configured' }); return; }
       const allowed = [].concat(ha.entities || [], ha.energyEntities || []);
       const p = (body.params && typeof body.params === 'object') ? body.params : {};
-      const release = sdkTileGate(pkgId, 'tile');
+      const release = sdkTileGate(pkgId);
       if (!release) { json({ ok: false, error: 'rate_limited' }); return; }
       try {
         if (body.op === 'history') {

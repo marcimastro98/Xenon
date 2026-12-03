@@ -41,6 +41,7 @@ const RESUME_DELAY_MS = 8000;    // settle after the STT recorder releases the m
 const SUSPEND_BACKSTOP_MS = 180000; // auto-resume if the STT stop call never arrives
 
 // Wired once by server.js via init().
+/** @type {{ getFfmpegPath: () => string | null, getInputArgs: () => string[] | null, transcribe: (wav: Buffer) => Promise<string>, isBusy: () => boolean, onWake: () => void }} */
 let _deps = {
   getFfmpegPath: () => null,   // → ffmpeg binary path
   getInputArgs: () => null,    // → ffmpeg mic input argv (null while device probe pending)
@@ -142,6 +143,7 @@ function _scheduleRestart(startedAt) {
 // Stop the capture child. Returns a promise that resolves once the child has
 // actually exited (bounded at 700 ms) so callers can wait for the microphone
 // device to be truly released — dshow cannot open a device twice.
+/** @returns {Promise<void>} */
 function _stopChild() {
   if (_restartTimer) { clearTimeout(_restartTimer); _restartTimer = null; }
   _segmenter = null;

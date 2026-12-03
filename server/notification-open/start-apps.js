@@ -49,6 +49,7 @@ function createStartAppIds(read, ttlMs = LIST_TTL_MS) {
 
 // explorer.exe exits with 1 even when it opened the app, so only a failure to
 // start explorer itself (a string code such as ENOENT) is an error.
+/** @returns {Promise<void>} */
 function launchAumid(execFile, aumid) {
   return new Promise((resolve, reject) => {
     execFile('explorer.exe', ['shell:AppsFolder\\' + aumid], { windowsHide: true, timeout: 8000 },

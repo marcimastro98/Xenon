@@ -7,6 +7,7 @@
 const TTL_MS = 20 * 1000;
 const WIDGET_ID = /^lw_[a-z0-9]{1,40}$/;
 
+/** @param {{ broadcast?: (id: string | null) => void, ttlMs?: number, setTimer?: typeof setTimeout, clearTimer?: typeof clearTimeout }} [deps] */
 function createLayersPeek({ broadcast = () => {}, ttlMs = TTL_MS, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
   let id = null;
   let timer = null;

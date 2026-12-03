@@ -34,10 +34,11 @@ async function saveSdkGrant(body) {
   const scan = await sdkWidgets.listPackages(SDK_WIDGETS_DIR);
   const plan = SdkGrant.plan(body, scan.packages);
   if (plan.error) return { ok: false, ...plan };
+  const planned = /** @type {import('./sdk-grant.js').GrantPlan} */ (plan);
   let rev = null;
   await withHubSettingsLock(async () => {
     const cur = await readHubSettingsForUpdate();
-    const written = await writeHubSettings({ ...cur, ...SdkGrant.apply(cur, plan), rev: nextSettingsRev(cur.rev) });
+    const written = await writeHubSettings({ ...cur, ...SdkGrant.apply(cur, planned), rev: nextSettingsRev(cur.rev) });
     hub.settings = written;
     rev = written.rev;
     broadcastSSE('settings', { rev });

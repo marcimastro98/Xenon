@@ -47,6 +47,17 @@ const FEATURES_BY_PLATFORM = Object.freeze({ win32: WINDOWS_FEATURES, darwin: MA
 const PING_ON_START = new Set(['linux']);
 const FEATURE_NAME = /^[a-z_]{1,32}$/;
 
+// The engine's JSON lines, as parsed: what else they carry depends on the command or event.
+/** @typedef {{ ok?: boolean, error?: string, [key: string]: unknown }} EngineReply */
+/** @typedef {{ event: string, [key: string]: unknown }} EngineEvent */
+
+/**
+ * @param {{
+ *   exe?: string, platform?: NodeJS.Platform, spawn?: typeof defaultSpawn, existsSync?: (file: string) => boolean,
+ *   now?: () => number, timers?: { setTimeout: typeof setTimeout, clearTimeout: typeof clearTimeout },
+ *   log?: (msg: string) => void,
+ * }} [deps]
+ */
 function createCaptureHost({
   exe, platform = process.platform, spawn = defaultSpawn, existsSync = fs.existsSync,
   now = Date.now, timers = { setTimeout, clearTimeout }, log = () => {},
@@ -149,6 +160,10 @@ function createCaptureHost({
   // Resolves with the engine's reply object, never rejects: { ok, ...} or
   // { ok: false, error } with error one of the engine's codes or
   // unavailable / engine_failing / engine_exited / timeout / stopped.
+  /**
+   * @param {string} cmd @param {object} [body] @param {{ timeoutMs?: number }} [opts]
+   * @returns {Promise<EngineReply>}
+   */
   function request(cmd, body = {}, { timeoutMs = REQUEST_TIMEOUT_MS } = {}) {
     if (stopped) return Promise.resolve({ ok: false, error: 'stopped' });
     if (!available()) return Promise.resolve({ ok: false, error: 'unavailable' });
@@ -185,6 +200,7 @@ function createCaptureHost({
   }
 
   // Returns the function that removes the listener.
+  /** @param {(ev: EngineEvent) => void} fn */
   function onEvent(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -197,6 +213,7 @@ function createCaptureHost({
 
   return { available, has, request, stop, onEvent, running: () => !!proc };
 }
+/** @typedef {ReturnType<typeof createCaptureHost>} CaptureHost */
 
 module.exports = {
   createCaptureHost, REQUEST_TIMEOUT_MS, CRASH_LIMIT, CRASH_WINDOW_MS, WINDOWS_FEATURES, MAC_FEATURES,

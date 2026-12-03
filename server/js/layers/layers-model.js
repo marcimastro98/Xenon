@@ -218,7 +218,7 @@
     if (surface === 'anchor' && !anchor) surface = 'desktop';
     const monitor = String(raw.monitor == null ? '' : raw.monitor);
     const opacity = num(raw.opacity);
-    const out = {
+    /** @type {ReturnType<typeof normalizeRef> & { id: string, surface: string, monitor: string, rect: ReturnType<typeof normalizeRect>, opacity: number, show: string, when?: object, bare?: boolean, through?: boolean, key?: ReturnType<typeof normalizeKey>, off?: boolean, anchor?: ReturnType<typeof normalizeAnchor>, page?: string, group?: string, own?: ReturnType<typeof normalizeOwn>, active?: boolean }} */ const out = {
       id: raw.id,
       ...ref,
       surface,
@@ -372,9 +372,9 @@
     return normalizeRect({ x: along(col, w), y: along(row, h), w, h });
   }
 
-  // A named place that is taken: the box goes beside what is there, never on top of it.
-  // Away from its edge first, then sideways; with no room it stays where it was asked,
-  // since overlapping is still better than refusing. A box dragged by hand never comes here.
+  /** A named place that is taken: the box goes beside what is there, never on top of it.
+   * Away from its edge first, then sideways; with no room it stays where it was asked,
+   * since overlapping is still better than refusing. A box dragged by hand never comes here. @param {unknown} layers @param {{ x: number, y: number, w: number, h: number }} rect @param {{ id?: string, page?: string, monitor?: string }} [where] the page and monitor to look on; `id` is the box being placed, never in its own way */
   function clearSpot(layers, rect, { id, page, monitor } = {}) {
     const cur = normalize(layers);
     const others = boxes(cur.widgets)

@@ -123,7 +123,7 @@ async function parseFile(filePath) {
   let carry = '';
   let consumed = 0;
   try {
-    await new Promise((resolve, reject) => {
+    await /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
       const stream = fs.createReadStream(filePath, { highWaterMark: READ_CHUNK_BYTES });
       stream.on('data', (chunk) => {
         const text = carry + chunk.toString('utf8');
@@ -141,7 +141,7 @@ async function parseFile(filePath) {
         if (carry) parseChunk(carry, byKey, state);
         resolve();
       });
-    });
+    }));
   } catch { return { records: [], meta: null, byKey: null, task: '', cwd: '', offset: 0 }; }
   const records = Array.from(byKey.values());
   stampProject(records, state.cwd);

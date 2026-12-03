@@ -49,13 +49,13 @@ class SdkError extends Error {
 // silent no-op, the on-change cache in writeDevice() recorded it as painted, and
 // nothing ever retried or told the user. Every SDK call goes through here now.
 function sdkCall(fn, label, ...args) {
-  return withSdkTimeout(new Promise((resolve, reject) => {
+  return withSdkTimeout(/** @type {Promise<void>} */ (new Promise((resolve, reject) => {
     fn.async(...args, (err, rc) => {
       if (err) return reject(err);
       if (rc !== 0) return reject(new SdkError(label, rc));
       resolve();
     });
-  }), label);
+  })), label);
 }
 
 // A write that failed because the session is gone must drop `connected`, so

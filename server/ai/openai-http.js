@@ -38,7 +38,7 @@ async function _post(pathname, apiKey, body, timeoutMs = 60000) {
     });
   } catch (e) {
     clearTimeout(timer);
-    if (e && e.name === 'AbortError') { const err = new Error('ChatGPT (OpenAI): request timed out.'); err.code = 'timeout'; throw err; }
+    if (e && e.name === 'AbortError') { const err = /** @type {NodeJS.ErrnoException} */ (new Error('ChatGPT (OpenAI): request timed out.')); err.code = 'timeout'; throw err; }
     throw e;
   }
   clearTimeout(timer);

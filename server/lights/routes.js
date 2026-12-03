@@ -42,7 +42,7 @@ const branches = {
     try {
       const ls = lighting.getStatus();
       const out = [];
-      (ls.devices || []).forEach((dv) => out.push({ value: dv.id, label: dv.name || dv.model || dv.id }));
+      (ls.devices || []).forEach((dv) => out.push({ value: dv.id, label: dv.model || dv.id }));
       (ls.providers || []).forEach((p) => (p.devices || []).forEach((dv) => out.push({ value: dv.id, label: (p.name ? p.name + ' · ' : '') + (dv.name || dv.id) })));
       // The parts of each device with a map, for the "colour one part" picker;
       // the editor names them the way the lighting map does.

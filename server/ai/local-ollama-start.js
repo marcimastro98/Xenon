@@ -87,6 +87,7 @@ function getOllamaAutostart() {
 async function _setOllamaAutostartDarwin(enabled) {
   const plist = _ollamaAgentPlistPath();
   const domain = `gui/${process.getuid ? process.getuid() : 0}`;
+  /** @type {(args: string[]) => Promise<void>} */
   const launchctl = (args) => new Promise((resolve) => {
     execFile('launchctl', args, { timeout: 10000 }, () => resolve());
   });

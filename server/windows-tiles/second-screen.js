@@ -109,6 +109,16 @@ async function defaultFindPackageDir() {
 //   'none'    — satisfied
 //   'install' — we can auto-install/create it (the UI shows a one-click button)
 //   'manual'  — can't be automated; the UI must explain `code` to the user
+/**
+ * @param {{
+ *   installer?: ReturnType<typeof createInstaller>,
+ *   runner?: typeof defaultRunner,
+ *   findPackageDir?: () => Promise<string>,
+ *   writeConfig?: (xml: string) => void,
+ *   probeDisplayActive?: () => Promise<boolean>,
+ *   platform?: NodeJS.Platform,
+ * }} [opts]
+ */
 function createSecondScreen({
   installer,
   runner = defaultRunner,

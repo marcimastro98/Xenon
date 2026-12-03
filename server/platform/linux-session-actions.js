@@ -77,7 +77,7 @@ async function hideWindows() {
       'org.kde.kglobalaccel.Component.invokeShortcut', 'string:Show Desktop'], 5000);
     return;
   }
-  const err = new Error(reason);
+  const err = /** @type {NodeJS.ErrnoException} */ (new Error(reason));
   err.code = reason;
   throw err;
 }

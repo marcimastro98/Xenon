@@ -76,6 +76,8 @@ const MAX_FAILURES = 10;
  * Owns DATA_DIR/web-push.json: the VAPID key pair (created once, on first use)
  * and the subscriptions. Loaded once and kept in memory; written through
  * writeFileAtomic like every other durable store here.
+ *
+ * @param {{ dir?: string, subject?: string, now?: () => number, log?: (message: string) => void }} [opts]
  */
 function createWebPush({ dir, subject = 'mailto:support@xenon-app.com', now = () => Date.now(), log = () => {} } = {}) {
   const file = path.join(String(dir || '.'), STORE_FILENAME);
@@ -113,6 +115,7 @@ function createWebPush({ dir, subject = 'mailto:support@xenon-app.com', now = ()
     return b64u(rawPublicFromJwk(store.keys));
   }
 
+  /** @param {unknown} input the browser's PushSubscription JSON @param {{ deviceId?: string }} [from] */
   async function subscribe(input, { deviceId } = {}) {
     await load();
     const sub = normalizeSubscription(input, { deviceId });
@@ -175,6 +178,9 @@ function createWebPush({ dir, subject = 'mailto:support@xenon-app.com', now = ()
    * `message` is what the service worker renders: { title, body, tag, url }.
    * It is JSON, it is encrypted, and it should stay short — the point is a
    * line on a lock screen, not the content itself.
+   *
+   * @param {{ title?: string, body?: string, tag?: string, url?: string }} message
+   * @param {{ ttl?: number, urgency?: string, deviceId?: string | null, request?: typeof import('https').request }} [opts]
    */
   async function send(message, { ttl = DEFAULT_TTL, urgency = 'normal', deviceId = null, request } = {}) {
     await load();

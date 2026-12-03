@@ -61,7 +61,7 @@ const branches = {
       const pkgId = String(urlObj.searchParams.get('pkg') || '');
       if (!sdkFeatureEnabled() || !/^[a-z0-9][a-z0-9-]{1,40}$/.test(pkgId)) { json({ ok: false, error: 'not_allowed' }); return; }
       if (!sdkGrantsFor(pkgId).streams.includes('spotify')) { json({ ok: false, error: 'not_allowed' }); return; }
-      const release = sdkTileGate(pkgId, 'tile');
+      const release = sdkTileGate(pkgId);
       if (!release) { json({ ok: false, error: 'rate_limited' }); return; }
       try {
         const params = {};

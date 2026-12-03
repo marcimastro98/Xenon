@@ -46,6 +46,7 @@ function pickCulprit(reason, apps, game) {
 }
 
 // deps: { read() → stats() or null, available()? → the table can be read, now()? }
+/** @param {{ read?: () => Promise<{ ok?: boolean, apps?: object[] } | null>, available?: () => boolean, now?: () => number, everyMs?: number }} [deps] */
 function createCulpritWatch({ read, available, now = Date.now, everyMs = READ_EVERY_MS } = {}) {
   let wanted = '';     // 'reason\ngame' the verdict blames now, '' when nothing to look for
   let found = '';      // the 'reason\ngame' the last read answered

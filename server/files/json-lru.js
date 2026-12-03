@@ -17,6 +17,12 @@ const { writeFileAtomic } = require('./atomic-write.js');
 const MAX_KEY_CHARS = 600;
 const WRITE_DEBOUNCE_MS = 5000;
 
+/**
+ * @template T
+ * @param {{ dataDir: string, fileName: string, maxEntries: number, normalize: (raw: unknown) => T | null,
+ *   durable?: (entry: T) => boolean, expired?: (entry: T, now: number) => boolean, now?: () => number,
+ *   writeFile?: (file: string, data: string) => Promise<unknown>, debounceMs?: number }} opts
+ */
 function createJsonLru({
   dataDir, fileName, maxEntries, normalize,
   durable = () => true, expired = () => false,

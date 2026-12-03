@@ -48,6 +48,7 @@ function openExternalPath(p, args, { platform = process.platform, run = execFile
   // http(s) URL. A stored path is absolute in practice, and a leading-dash
   // relative one degrades to xdg-open's own syntax error rather than anything
   // being run.
+  /** @type {[string, string[]]} */
   const posix = platform === 'darwin'
     ? ['/usr/bin/open', ['--', String(p)]]
     : ['xdg-open', [String(p)]];

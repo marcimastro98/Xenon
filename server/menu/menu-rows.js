@@ -6,6 +6,12 @@
 const DeckShortcuts = require('../js/deck/deck-shortcuts.js');
 const LayersModel = require('../js/layers/layers-model.js');
 
+/**
+ * @typedef {{ key: string, vars?: object } | { text: string }} MenuText a text the page translates, or one shown as it is
+ * @typedef {{ kind?: string, id?: string, label?: MenuText, sub?: MenuText, [field: string]: unknown }} MenuRow
+ *   a row, tab or option of a section: the page reads its other fields by `kind`
+ */
+
 const k = (key, vars) => (vars ? { key, vars } : { key });
 const run = (action) => ({ run: action });
 const open = (verb) => ({ open: verb });

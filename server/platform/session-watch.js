@@ -28,6 +28,7 @@ function parseEvent(line) {
 
 // onEvent(word) may return a promise; "done" is sent once it settles (the host
 // stops waiting by itself if it never does).
+/** @param {{ onEvent?: (word: string) => unknown, platform?: NodeJS.Platform, spawnFn?: typeof spawn, log?: Console }} [deps] */
 function createSessionWatch({ onEvent, platform = process.platform, spawnFn = spawn, log = console } = {}) {
   if (platform === 'linux') return createLinuxSessionWatch({ onEvent, spawnFn, log });
   let proc = null;

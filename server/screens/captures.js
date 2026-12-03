@@ -75,6 +75,8 @@ function markersOf(e) {
   return list.length ? { markers: list } : {};
 }
 
+/** @typedef {NonNullable<ReturnType<typeof normalizeEntry>>} CaptureEntry */
+
 // What may leave the server: everything but the path.
 function publicEntry(e) {
   if (!e) return null;
@@ -85,6 +87,15 @@ function publicEntry(e) {
   return clips ? { ...rest, clips } : rest;
 }
 
+/**
+ * @param {{
+ *   file: string, writeFileAtomic: (file: string, data: string) => Promise<void>,
+ *   picturesDir: () => string | Promise<string>, videosDir?: () => string | Promise<string>,
+ *   exists?: (p: string) => Promise<boolean>, now?: () => number, randomId?: () => string,
+ *   stat?: (p: string) => Promise<{ size: number }>, unlink?: (p: string) => Promise<void>,
+ *   onRemove?: (id: string) => void,
+ * }} deps
+ */
 function createCaptures({
   file, writeFileAtomic, picturesDir, videosDir = picturesDir, exists = p => fs.promises.access(p).then(() => true, () => false),
   now = Date.now, randomId = () => crypto.randomBytes(8).toString('hex'),
@@ -117,6 +128,7 @@ function createCaptures({
   // Where the next capture of `kind` goes. Two in the same second get " (2)".
   // `root`: a folder the user chose (already checked); the game's subfolder
   // goes straight in it, without the "Xenon" level the default folders get.
+  /** @param {{ kind: string, game?: string, root?: string, lapse?: number }} req */
   async function plan({ kind, game, root, lapse }) {
     if (!KINDS.includes(kind)) throw new Error(`unknown capture kind: ${kind}`);
     const label = labelOf(game);
@@ -135,6 +147,7 @@ function createCaptures({
 
   // Where an edited copy of `entry` goes: beside it, "<name> Trim.mp4";
   // `ext` when the copy is another kind of file (a GIF of a video).
+  /** @param {CaptureEntry} entry @param {string} suffix @param {string} [ext] */
   async function planBeside(entry, suffix, ext = path.extname(entry.file)) {
     const dir = path.dirname(entry.file);
     const base = `${path.basename(entry.file, path.extname(entry.file))} ${suffix}`;
@@ -148,6 +161,10 @@ function createCaptures({
   }
 
   // Records a capture the engine has written. Returns the public entry.
+  /**
+   * @param {{ id: string, kind: string, file: string, game?: string, width?: number, height?: number, hdr?: boolean,
+   *   seconds?: number, lapse?: number, webcam?: string, markers?: { at: number, kind: string }[] }} capture
+   */
   function add({ id, kind, file: f, game = '', width, height, hdr, seconds: secs, lapse, webcam, markers }) {
     const e = normalizeEntry({ id, kind, file: f, game, createdAt: now(), width, height, hdr, seconds: secs, lapse, webcam, markers });
     if (!e) return null;
@@ -164,12 +181,14 @@ function createCaptures({
   // The newest capture of `kind` still on disk: the user may have deleted the
   // latest ones in the file manager. Looks at the newest few only; `match`
   // narrows the kind (a timelapse among the recordings).
+  /** @param {string} [kind] @param {(e: CaptureEntry) => boolean} [match] */
   async function last(kind, match = () => true) {
     const recent = entries.filter(e => (!kind || e.kind === kind) && match(e)).slice(0, LAST_LOOKBACK);
     for (const e of recent) if (await exists(e.file)) return e;
     return null;
   }
 
+  /** @param {{ kind?: string, limit?: number }} [opts] */
   function list({ kind, limit = 50 } = {}) {
     const n = Math.max(1, Math.min(200, Math.trunc(Number(limit)) || 50));
     return entries.filter(e => !kind || e.kind === kind).slice(0, n).map(publicEntry);
@@ -180,6 +199,7 @@ function createCaptures({
   // last one already shown. Files the user deleted in the file manager are
   // skipped, not forgotten: a chosen folder on a drive that is unplugged now
   // comes back with it.
+  /** @param {{ kind?: string, game?: string, before?: number, limit?: number }} [opts] */
   async function browse({ kind, game, before, limit = 60 } = {}) {
     const n = Math.max(1, Math.min(200, Math.trunc(Number(limit)) || 60));
     // A GIF is a moving picture made from a video: it sits with the videos.
@@ -260,5 +280,6 @@ function createCaptures({
 
   return { load, plan, planBeside, add, get, last, list, browse, games, remove, usage, prune, flush: () => saving };
 }
+/** @typedef {ReturnType<typeof createCaptures>} CaptureStore */
 
 module.exports = { createCaptures, normalizeEntry, publicEntry, labelOf, stampOf, KINDS, VIDEO_KINDS, LAPSE_EVERY, WEBCAM_CORNERS, MAX_ENTRIES };

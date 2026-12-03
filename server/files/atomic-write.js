@@ -120,6 +120,7 @@ function writeFileAtomic(file, data, encoding = 'utf8') {
 // chain (currentContent is null when the file is missing/unreadable) and
 // returns the new content, or null/undefined to leave the file untouched.
 // Resolves with whatever `update` returned.
+/** @param {string} file @param {(current: string | null) => unknown} update @param {BufferEncoding} [encoding] */
 function updateFileAtomic(file, update, encoding = 'utf8') {
   return _enqueue(file, async () => {
     let current = null;
@@ -172,18 +173,19 @@ async function openAtomicWriteStream(file) {
   // exclusive 'wx' open would arrive as an async stream error in the middle of
   // the caller's pipeline instead of as a rejection from this function, where
   // it can still be answered with a clean status.
-  await new Promise((resolve, reject) => {
+  await /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
     const ok = () => { stream.off('error', bad); resolve(); };
     const bad = (e) => { stream.off('ready', ok); reject(e); };
     stream.once('ready', ok);
     stream.once('error', bad);
-  });
+  }));
 
   // Wait for the descriptor to actually be gone, not merely for the stream to
   // be marked destroyed. Windows refuses to unlink a file that still has an
   // open handle, so an abort that raced the close left the `.part` behind for
   // the boot sweep to find — which is exactly the litter this helper exists to
   // prevent. `closed` is set only after the 'close' event.
+  /** @returns {Promise<void>} */
   function onceClosed() {
     if (stream.closed) return Promise.resolve();
     return new Promise((resolve) => stream.once('close', resolve));

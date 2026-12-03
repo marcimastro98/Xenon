@@ -61,9 +61,9 @@ async function readCloud2(io) {
 // Frames as in HyperHeadset (MIT). The headset answers with the command or its own code
 // for the same thing, which is also what it pushes by itself.
 const ALPHA_WIRELESS_HEADER = [0x21, 0xBB];
-const ALPHA_WIRELESS_LINK = [0x03, 0x24];
-const ALPHA_WIRELESS_BATTERY = [0x0B, 0x25];
-const ALPHA_WIRELESS_CHARGING = [0x0C, 0x26];
+const ALPHA_WIRELESS_LINK = /** @type {[number, number]} */ ([0x03, 0x24]);
+const ALPHA_WIRELESS_BATTERY = /** @type {[number, number]} */ ([0x0B, 0x25]);
+const ALPHA_WIRELESS_CHARGING = /** @type {[number, number]} */ ([0x0C, 0x26]);
 const ALPHA_WIRELESS_OFF = 1;
 const WAIT_MS = 500;
 

@@ -71,6 +71,7 @@ function replayKeyOf(raw) {
   return owner ? { owner } : { key };
 }
 
+/** @typedef {ReturnType<typeof normalizeCaptureSettings>} CaptureOptions */
 function normalizeCaptureSettings(value) {
   const v = value && typeof value === 'object' ? value : {};
   return {

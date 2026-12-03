@@ -22,7 +22,7 @@ function onSystem(info) {
 }
 // Volume → flash effect removed (it was unreliable). No-op kept so the server's
 // audio SSE tick can still call it harmlessly.
-function onAudio() { /* volume flash removed */ }
+function onAudio(_audio) { /* volume flash removed */ }
 function onStatus() { apply(); } // re-evaluate game-mode idle
 
 // Start an event flash for the given type if its effect is enabled. Works even

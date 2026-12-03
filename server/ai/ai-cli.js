@@ -215,6 +215,7 @@ function turnPlan(provider, { sys, m, dir, token, prompt, images, imageFiles, ef
 // tools for this turn, on the programs that can take them; without them it is
 // a plain answer, as for a summary. `effort: 'low'` keeps the reasoning short,
 // for small automatic jobs.
+/** @param {{ provider: string, model?: string, systemText?: string, history: object[], tools?: object[], executeTool?: Function, signal?: AbortSignal | null, effort?: string }} turn */
 async function chat({ provider, model, systemText, history, tools, executeTool, signal = null, effort = '' }) {
   if (!isCliProvider(provider)) throw new CliError('cli_bad_provider');
   const images = latestImages(history);
@@ -279,6 +280,7 @@ async function addMcpServer(provider, launch) {
 }
 
 // `onUsage(totalTokens, { input, output })`, when given, hears what the run used.
+/** @param {{ provider: string, model?: string, systemText?: string, userText?: string, effort?: string, onUsage?: (total: number, usage: { input: number, output: number }) => void }} ask */
 async function oneShot({ provider, model, systemText, userText, effort, onUsage }) {
   const r = await chat({ provider, model, systemText, effort, history: [{ role: 'user', parts: [{ text: String(userText || '') }] }] });
   const u = r.usage;

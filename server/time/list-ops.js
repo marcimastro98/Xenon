@@ -23,10 +23,10 @@ function isListOp(body) {
 }
 
 /**
- * @param list    the current records
- * @param body    { op: 'add', item } | { op: 'update', id, patch } | { op: 'delete', id }
- * @param fields  the fields an update may change (never the id)
- * @returns { list, changed } or { error }
+ * @param {Array<{ id?: unknown }>} list  the current records
+ * @param {{ op?: string, id?: unknown, item?: { id?: unknown }, patch?: object }} body  add: item; update: id, patch; delete: id
+ * @param {readonly string[]} fields  the fields an update may change (never the id)
+ * @returns {{ list: Array<{ id?: unknown }>, changed: boolean, error?: undefined } | { error: string, list?: undefined, changed?: undefined }}
  */
 function applyListOp(list, body, fields) {
   const cur = Array.isArray(list) ? list : [];

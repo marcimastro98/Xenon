@@ -94,6 +94,7 @@ function cleanReport(kind, data) {
   };
 }
 
+/** @param {{ file?: string, broadcast?: (event: string, data: object) => void, now?: () => number, randomBytes?: typeof crypto.randomBytes }} [deps] */
 function createMcpDev({ file, broadcast = () => {}, now = Date.now, randomBytes = crypto.randomBytes } = {}) {
   let clients = null;           // loaded on first use
   const lastUsed = new Map();   // id → ms, memory only: not worth a disk write per call

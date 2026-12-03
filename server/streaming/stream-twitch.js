@@ -40,7 +40,7 @@ const { makeBroadcast } = require('./twitch-broadcast.js');
 //   fetch       — fetch implementation (defaults to global fetch)
 function createTwitchProvider(deps) {
   const d = deps || {};
-  const _fetch = d.fetch || ((...a) => fetch(...a));
+  const _fetch = d.fetch || ((/** @type {Parameters<typeof fetch>} */ ...a) => fetch(...a));
   const clientId = d.clientId != null ? d.clientId : TWITCH_CLIENT_ID;
   const tokensFile = d.tokensFile || path.join(__dirname, '..', 'stream-tokens.json');
   // Server-only token store (shared plumbing with the other providers).

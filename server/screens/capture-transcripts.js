@@ -27,6 +27,19 @@ const WHISPER_TIMEOUT_MS = (secs) => 120000 + secs * 3000;
 const PROGRESS_STEP = 5;
 const ERRORS = new Set(['no_audio', 'whisper_missing', 'too_long', 'not_found', 'not_video', 'busy', 'unavailable']);
 
+/**
+ * @param {{
+ *   host: import('./capture-host.js').CaptureHost, store: import('./captures.js').CaptureStore, dir: string,
+ *   whisper: () => { exe: string, model: string } | null,
+ *   spawn: (exe: string, args: string[]) => import('child_process').ChildProcess, clean: (text: string) => string,
+ *   speedArgs?: (wavBytes: number) => string[], lowPriority?: (pid: number) => void,
+ *   readFile: (file: string, encoding: BufferEncoding) => Promise<string>,
+ *   writeFileAtomic: (file: string, data: string) => Promise<void>, unlink: (file: string) => Promise<void>,
+ *   readdir: (dir: string) => Promise<string[]>, mkdir: (dir: string) => Promise<unknown>,
+ *   stat: (file: string) => Promise<{ size: number }>, tmp?: () => string, onState?: (ev: object) => void,
+ *   timers?: { setTimeout: typeof setTimeout, clearTimeout: typeof clearTimeout },
+ * }} deps
+ */
 function createCaptureTranscripts({
   host, store, dir, whisper, spawn, clean, speedArgs = () => [], lowPriority = () => {},
   readFile, writeFileAtomic, unlink, readdir, mkdir, stat,
@@ -159,6 +172,7 @@ function createCaptureTranscripts({
   }
 
   // Bit's chapters (text lines "m:ss Title") and summary for `id`.
+  /** @param {string} id @param {{ chapters?: string | null, summary?: string | null }} text */
   async function setChapters(id, { chapters, summary }) {
     const t = await read(id);
     if (!t) return { ok: false, error: store.get(id) ? 'no_transcript' : 'not_found' };

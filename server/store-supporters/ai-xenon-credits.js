@@ -155,6 +155,7 @@ const HELPER_MODEL_ID = 'claude-haiku-5-5';
 const SPARKS_PER_USD = 200;
 const HELPER_MIN_TOKENS = 1024;
 
+/** @param {{ dataDir: string, systemText?: string, userText?: string, maxTokens?: number, use?: string, image?: { mimeType: string, data: string }, onUsage?: (total: number, usage: { input: number, output: number, credits: number }) => void }} ask */
 async function oneShot({ dataDir, systemText, userText, maxTokens, onUsage, image, use }) {
   const resp = await roundTrip(dataDir, HELPER_MODEL)({
     system: systemText || undefined,

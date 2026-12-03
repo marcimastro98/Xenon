@@ -12,7 +12,7 @@ const { creditsState } = require('./credits-state.js');
 // `detail` is the hub's reason (Anthropic's message on a refused request): it
 // goes to the server log, never to the user.
 function fail(code, balance, detail) {
-  const err = new Error('Xenon credits: ' + code);
+  const err = /** @type {Error & { code?: string, balance?: number, detail?: string }} */ (new Error('Xenon credits: ' + code));
   err.code = code;
   if (Number.isFinite(balance)) err.balance = balance;
   if (typeof detail === 'string' && detail) err.detail = detail.slice(0, 300);

@@ -94,10 +94,19 @@ const CUT_TOOL_NOTE = 'Your last answer reached the length limit in the middle o
 // same { text, clientActions, newContent } shape as /api/ai.
 //
 // `post` replaces the call to Anthropic with the user's key: Xenon credits
-// (ai-xenon-credits.js) send each round through the supporter hub instead.
+// (ai-xenon-credits.js) send each round through the supporter hub instead, so
+// then no key is needed.
+/**
+ * @param {{ apiKey?: string, model?: string, geminiTools: Parameters<typeof follow>[0],
+ *   history: Parameters<typeof geminiHistoryToAnthropic>[0], systemText?: string, turnNote?: string,
+ *   executeTool: (name: string, args: object) => Promise<{ fnResult: unknown, clientActions?: unknown[],
+ *     pendingScreenImage?: unknown }>,
+ *   post?: (body: object) => Promise<{ content?: unknown[], stop_reason?: string }>,
+ *   maxTokens?: number }} turn
+ */
 async function chat({ apiKey, model, geminiTools, history, systemText, turnNote, executeTool, post, maxTokens }) {
   const key = String(apiKey || '').trim();
-  if (!post && !key) { const e = new Error('Claude (Anthropic): no API key configured.'); e.code = 'no_key'; throw e; }
+  if (!post && !key) { const e = /** @type {NodeJS.ErrnoException} */ (new Error('Claude (Anthropic): no API key configured.')); e.code = 'no_key'; throw e; }
   const send = post || ((body) => _post(key, body, CHAT_TIMEOUT_MS));
   const chatModel = sanitizeModel(model);
   // On the user's own key a Claude 5 model thinks first, out of the same length
@@ -184,9 +193,10 @@ function userContent(userText, image) {
 }
 
 // `image` ({ mimeType, data } base64), when given, rides with the text.
+/** @param {{ apiKey: string, model?: string, systemText?: string, userText?: string, maxTokens?: number, onUsage?: (total: number, usage: { input: number, output: number }) => void, image?: { mimeType: string, data: string } }} ask */
 async function oneShot({ apiKey, model, systemText, userText, maxTokens, onUsage, image }) {
   const key = String(apiKey || '').trim();
-  if (!key) { const e = new Error('Claude (Anthropic): no API key configured.'); e.code = 'no_key'; throw e; }
+  if (!key) { const e = /** @type {NodeJS.ErrnoException} */ (new Error('Claude (Anthropic): no API key configured.')); e.code = 'no_key'; throw e; }
   const id = sanitizeModel(model);
   const thinks = THINKS_BY_DEFAULT.test(id);
   const body = {

@@ -13,7 +13,7 @@ const { audioReads } = require('./read-state.js');
 function svvExec(args) {
   const run = nativeCollectors
     ? Promise.resolve(nativeCollectors.audioCommand(args))
-    : new Promise((resolve, reject) => execFile(SVV, args, e => (e ? reject(e) : resolve())));
+    : /** @type {Promise<void>} */ (new Promise((resolve, reject) => execFile(SVV, args, e => (e ? reject(e) : resolve()))));
   // Every audio change goes through here. A read already in flight began before
   // the change, and getAudioInfo() hands that same read to whoever asks next, so
   // a Deck mute key asking right after the press got the old state and waited

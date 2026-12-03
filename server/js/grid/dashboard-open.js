@@ -85,6 +85,7 @@
 
   // One slot of one Deck: the instance, the profile, the folders down to the page
   // (ids joined by '.'), the page and the slot. All of it or nothing.
+  /** @returns {(DeckSlotRequest & { open: 'deckkey' }) | null} */
   function deckKey(o) {
     const page = indexOf(o.page);
     const slot = indexOf(o.slot);
@@ -179,7 +180,7 @@
     if (req.open === 'settings') {
       if (typeof window.openSettings !== 'function') return false;
       window.openSettings(SETTINGS_PANES[req.cat] || req.cat);
-      const search = /** @type {any} */ (window).SettingsSearch;
+      const search = window.SettingsSearch;
       if (req.id && search) requestAnimationFrame(() => search.revealId(req.id));
       return true;
     }
@@ -189,14 +190,14 @@
       return true;
     }
     if (req.open === 'deckkey') {
-      const deck = /** @type {any} */ (window).Deck;
+      const deck = window.Deck;
       if (!deck) return false;
-      deck.openSlot(req);
+      deck.openSlot(deckKey(req));   // req passed deckKey already: this gives it its typed shape
       return true;
     }
     // Bit on the desktop tapped (js/bit-companion/desk.js): its pocket or its room, alone in the menu's window.
     if (req.open === 'pocket' || req.open === 'bitroom') {
-      const own = /** @type {any} */ (window).BitCompanion;
+      const own = window.BitCompanion;
       if (!own) return false;
       if (req.open === 'pocket') own.pocket({ sheet: true });
       else own.room();

@@ -13,6 +13,7 @@ function _startSttDevice() {
   _initSttDevice();
 }
 
+/** @returns {Promise<void>} */
 function _sttDeviceWhenReady() {
   _startSttDevice();
   return new Promise(resolve => {
