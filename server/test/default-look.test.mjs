@@ -290,34 +290,54 @@ test('gains and losses follow the appearance of Xenon, not the one of the system
   assert.match(light, /:root\[data-appearance="light"\]\s*\{[^}]*--xe-stock-up:[^}]*--xe-stock-down:/);
 });
 
-test('a built-in style puts the top bar back to stock, and keeps the person\'s own buttons and rails', () => {
-  // A package's theme (Black Clearance) gave the bar a square solid look with an accent
-  // border; picking Liquid Glass afterwards reset every colour but left that bar on.
+// applyThemeById from the gallery, on its own: a stand-in for everything around it.
+function galleryApply(hub, cards) {
   const TopbarLook = require('../js/topbar/topbar-look.js');
   const gallery = read('js', 'settings/theme-gallery.js');
   const at = gallery.indexOf('function applyThemeById(id) {');
   assert.notEqual(at, -1, 'applyThemeById is gone');
   const body = gallery.slice(at, gallery.indexOf('\n}\n', at) + 2);
-  const themed = TopbarLook.withThemePart(
-    { ...TopbarLook.DEFAULTS, railLeft: 'off', accent: 'none', buttons: { settings: { label: 'Mine' } } },
-    { surface: 'solid', color: '#0f1113', border: 'accent', shape: 'square', shadow: false, buttonStyle: 'ghost', clockFont: 'mono' },
-  );
   const context = {
-    hubSettings: { styleMode: 'glass', accent: '#c3132e', topbarLook: themed, customThemes: [] },
+    hubSettings: hub,
     BUILTIN_THEMES: [{ id: 'liquid', skin: 'liquid', accent: '#6ee787' }],
     THEME_SETTING_KEYS: ['styleMode', 'accent'],
     DEFAULT_HUB_SETTINGS: { styleMode: 'liquid', accent: '#6ee787' },
     TopbarLook,
-    getCustomThemes: () => [],
+    getCustomThemes: () => cards,
     normalizeSettings: (s) => s,
     saveHubSettings() {}, applyHubSettings() {}, renderSettingsModal() {}, setSettingsStatus() {},
   };
   vm.createContext(context);
-  vm.runInContext(`(${body})('liquid')`, context);
-  const bar = TopbarLook.normalize(context.hubSettings.topbarLook);
-  assert.equal(TopbarLook.themePart(bar), null, 'the theme\'s bar outlived the theme');
-  assert.equal(context.hubSettings.accent, '#6ee787');
-  assert.equal(bar.railLeft, 'off');
-  assert.equal(bar.accent, 'none');
-  assert.equal(bar.buttons.settings.label, 'Mine');
+  const apply = vm.runInContext(`(${body})`, context);
+  return { TopbarLook, apply: (id) => { apply(id); return context.hubSettings; } };
+}
+
+test('a theme\'s top bar goes with the theme, and the person\'s own bar comes back', () => {
+  // A package's theme (Black Clearance) gave the bar a square solid look with an accent
+  // border; picking Liquid Glass afterwards reset every colour but left that bar on.
+  const pack = { id: 'pack', styleMode: 'glass', accent: '#c3132e',
+    topbarLook: { surface: 'solid', color: '#0f1113', border: 'accent', shape: 'square', shadow: false, clockFont: 'mono' } };
+  const plainCard = { id: 'plain', styleMode: 'glass', accent: '#e8a34c' };
+  const { TopbarLook, apply } = galleryApply({ styleMode: 'liquid', accent: '#6ee787', customThemes: [],
+    topbarLook: TopbarLook0({ railLeft: 'off', accent: 'none', buttons: { settings: { label: 'Mine' } } }, 'floating') }, [pack, plainCard]);
+  for (const leave of ['liquid', 'plain']) {
+    assert.equal(TopbarLook.normalize(apply('pack').topbarLook).shape, 'square', 'the theme puts its bar on');
+    const bar = TopbarLook.normalize(apply(leave).topbarLook);
+    assert.equal(TopbarLook.presetOf(bar), 'floating', 'the theme\'s bar outlived the theme (' + leave + ')');
+    assert.equal(bar.railLeft, 'off');
+    assert.equal(bar.accent, 'none');
+    assert.equal(bar.buttons.settings.label, 'Mine');
+  }
 });
+
+test('a bar set by hand stays when a built-in style or a theme without a bar is picked', () => {
+  // Gaming profiles and the look trial switch styles on their own: a hand-set bar must survive.
+  const { TopbarLook, apply } = galleryApply({ styleMode: 'glass', accent: '#e8a34c', customThemes: [],
+    topbarLook: TopbarLook0({}, 'compact') }, [{ id: 'plain', styleMode: 'glass', accent: '#e8a34c' }]);
+  assert.equal(TopbarLook.presetOf(apply('liquid').topbarLook), 'compact');
+  assert.equal(TopbarLook.presetOf(apply('plain').topbarLook), 'compact');
+});
+
+function TopbarLook0(look, preset) {
+  return require('../js/topbar/topbar-look.js').withPreset(look, preset);
+}

@@ -40,7 +40,7 @@
     const layout = isObject(s.dashboardLayout) ? s.dashboardLayout : {};
     const rails = isObject(s.topbarRails) ? s.topbarRails : {};
     return {
-      look: TopbarLook.normalize(s.topbarLook),
+      look: TopbarLook.asOwn(s.topbarLook),
       style: layout.topbarHidden === true ? 'none' : (s.topbarStyle === 'minimal' ? 'minimal' : 'full'),
       clock: {
         align: ALIGNS.includes(clock.align) ? clock.align : 'center',

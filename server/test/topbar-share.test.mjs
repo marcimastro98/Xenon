@@ -143,8 +143,8 @@ test('a theme carries only the bar style, and none at all for an untouched bar',
 
 test('saved themes, theme codes and theme import all use the theme part', () => {
   assert.match(SETTINGS, /const bar = TopbarLook\.themePart\(raw\.topbarLook\);\n\s*if \(bar\) theme\.topbarLook = bar;/);
-  assert.match(SETTINGS, /patch\.topbarLook = TopbarLook\.withThemePart\(hubSettings\.topbarLook, theme\.topbarLook\)/);
+  assert.match(SETTINGS, /\? TopbarLook\.withThemePart\(hubSettings\.topbarLook, theme\.topbarLook\)\n\s*: TopbarLook\.withoutThemePart\(hubSettings\.topbarLook\)/);
   const share = read('../js/presets/preset-share.js');
   assert.match(share, /const bar = window\.TopbarLook \? TopbarLook\.themePart\(s\.topbarLook\) : null;\n\s*if \(bar\) out\.topbarLook = bar;/);
-  assert.match(share, /patch\.topbarLook = TopbarLook\.withThemePart\(HS\(\)\.topbarLook, data\.topbarLook\)/);
+  assert.match(share, /if \(data\.topbarLook\) patch\.topbarLook = Bar\.withThemePart\(HS\(\)\.topbarLook, data\.topbarLook\);\n\s*else if \(Bar\.normalize\(HS\(\)\.topbarLook\)\.fromTheme\) patch\.topbarLook = Bar\.withoutThemePart\(HS\(\)\.topbarLook\);/);
 });

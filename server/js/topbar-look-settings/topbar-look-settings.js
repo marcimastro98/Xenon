@@ -252,7 +252,9 @@
   // The one writer. `replace` takes `patch` as the whole look (a preset);
   // otherwise it is merged into the stored one.
   function set(patch, replace) {
-    const next = replace ? patch : { ...look(), ...patch };
+    const merged = replace ? patch : { ...look(), ...patch };
+    // A bar style changed by hand is the person's own from then on: no theme takes it back.
+    const next = replace || Object.keys(patch).some((key) => L.THEME_KEYS.includes(key)) ? L.asOwn(merged) : merged;
     hubSettings = normalizeSettings({ ...hubSettings, topbarLook: next });
     saveHubSettings();
     L.apply(hubSettings.topbarLook);

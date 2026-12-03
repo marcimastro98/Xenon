@@ -181,12 +181,36 @@
     return part;
   }
 
-  // `look` with a theme's part laid over it; everything else is kept.
+  // `look` with a theme's part laid over it; everything else is kept. The bar remembers
+  // that a theme put it there (`fromTheme`) and the person's own part it covered
+  // (`ownPart`, null for the default bar), kept across one theme replacing another.
   function withThemePart(value, part) {
     const look = normalize(value);
     if (!part || typeof part !== 'object' || Array.isArray(part)) return look;
     const p = normalize(part);
+    const own = look.fromTheme ? look.ownPart : themePart(look);
     for (const key of THEME_KEYS) look[key] = p[key];
+    look.fromTheme = true;
+    look.ownPart = own;
+    return look;
+  }
+
+  // `look` back on the person's own bar when a theme put the one it has: a theme's bar
+  // does not outlive the theme. A bar the person set is returned unchanged.
+  function withoutThemePart(value) {
+    const look = normalize(value);
+    if (!look.fromTheme) return look;
+    const own = normalize(look.ownPart);
+    for (const key of THEME_KEYS) look[key] = own[key];
+    return asOwn(look);
+  }
+
+  // `look` as the person's own bar: what a theme left behind is forgotten. For a change
+  // made by hand, and for a bar shared as a code.
+  function asOwn(value) {
+    const look = normalize(value);
+    delete look.fromTheme;
+    delete look.ownPart;
     return look;
   }
 
@@ -224,6 +248,12 @@
     out.colonBlink = v.colonBlink !== false;
     out.accent = v.accent === 'none' || BUTTON_IDS.includes(v.accent) ? v.accent : d.accent;
     out.buttons = normalizeButtons(v.buttons);
+    if (v.fromTheme === true) {
+      out.fromTheme = true;
+      // Only the part a theme carries, read flat: a stored part never nests another one.
+      const own = v.ownPart && typeof v.ownPart === 'object' && !Array.isArray(v.ownPart) ? v.ownPart : null;
+      out.ownPart = own ? themePart({ ...own, fromTheme: false }) : null;
+    }
     return out;
   }
 
@@ -361,6 +391,7 @@
   return {
     CHOICES, DEFAULTS, BUTTON_IDS, BUTTON_SELECTORS, LABEL_MAX, MAX_BUTTONS, RAIL_KEEPERS,
     PRESETS, PRESET_IDS, PRESET_KEYS, withPreset, presetOf, THEME_KEYS, themePart, withThemePart,
+    withoutThemePart, asOwn,
     normalize, normalizeButton, normalizeHex, normalizeLabel, isButtonId,
     tokens, attrName, apply, buttonEl,
   };

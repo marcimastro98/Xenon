@@ -1,6 +1,6 @@
 {
   "note": "Type errors per \"file code\". Written by tools/quality/typecheck.mjs: numbers only go down.",
-  "total": 1025,
+  "total": 1024,
   "counts": {
     "packages/core/src/bit-player.js TS2322": 3,
     "packages/mcp/bin/xenon-mcp.js TS2353": 1,
@@ -131,7 +131,7 @@
     "server/js/phone/phone-view.js TS2339": 12,
     "server/js/presets/dashboard-presets.js TS2304": 6,
     "server/js/presets/dashboard-presets.js TS2339": 8,
-    "server/js/presets/preset-share.js TS2304": 139,
+    "server/js/presets/preset-share.js TS2304": 138,
     "server/js/presets/preset-share.js TS2339": 89,
     "server/js/presets/preset-share.js TS2552": 6,
     "server/js/presets/share-link-privacy.js TS2339": 1,

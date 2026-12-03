@@ -41,8 +41,8 @@ function themeSignature(src) {
 // Exactly one card is highlighted: the saved theme whose full snapshot matches
 // the live look, or — if none does (you're on a bare style with your own
 // colours) — the current style.
-// The bar's share of a look. A theme without one matches any bar: it does not
-// change the bar when applied, so the bar cannot tell it apart either.
+// The bar's share of a look. A theme without one matches any bar: it never changes a
+// bar the person set, so the bar cannot tell it apart either.
 function themeBarSignature(src) {
   return JSON.stringify(TopbarLook.themePart(src && src.topbarLook));
 }
@@ -82,16 +82,18 @@ function applyThemeById(id) {
     for (const k of THEME_SETTING_KEYS) if (k in DEFAULT_HUB_SETTINGS) patch[k] = DEFAULT_HUB_SETTINGS[k];
     for (const k of THEME_SETTING_KEYS) if (k in builtin) patch[k] = builtin[k];
     patch.styleMode = builtin.skin;
-    // The bar's style is part of the look a theme brings: the stock look has the stock bar,
-    // so a package's square bar does not outlive its theme. Buttons and rails stay.
-    patch.topbarLook = TopbarLook.withThemePart(hubSettings.topbarLook, TopbarLook.DEFAULTS);
+    // A bar a theme put on goes with it, back to the person's own; a bar they set stays.
+    patch.topbarLook = TopbarLook.withoutThemePart(hubSettings.topbarLook);
   } else {
     const theme = getCustomThemes().find(x => x.id === id);
     if (!theme) return;
     patch = {};
     for (const k of THEME_SETTING_KEYS) patch[k] = theme[k];
-    // Only the bar's style; the user's buttons and rails stay theirs.
-    if (theme.topbarLook) patch.topbarLook = TopbarLook.withThemePart(hubSettings.topbarLook, theme.topbarLook);
+    // Only the bar's style; the user's buttons and rails stay theirs. A theme with no bar
+    // of its own gives back the person's bar if the theme before had put one on.
+    patch.topbarLook = theme.topbarLook
+      ? TopbarLook.withThemePart(hubSettings.topbarLook, theme.topbarLook)
+      : TopbarLook.withoutThemePart(hubSettings.topbarLook);
   }
   hubSettings = normalizeSettings({ ...hubSettings, ...patch });
   saveHubSettings();

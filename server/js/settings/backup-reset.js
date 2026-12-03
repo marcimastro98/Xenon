@@ -56,10 +56,12 @@ async function resetAllSettings() {
 // Aspetto "Ripristina default": resets ONLY the appearance/theme (the visual
 // identity of the Aspetto tab — THEME_SETTING_KEYS is the single source of
 // truth). Everything else — weather location, tickers, integrations, toggles,
-// the uploaded background, topbar layout — is left untouched.
+// the uploaded background, topbar layout — is left untouched. A bar style a theme put on
+// is part of that theme's look, so the person's own bar comes back with it.
 function resetAppearanceDefaults() {
   const patch = {};
   for (const key of THEME_SETTING_KEYS) patch[key] = DEFAULT_HUB_SETTINGS[key];
+  patch.topbarLook = TopbarLook.withoutThemePart(hubSettings.topbarLook);
   hubSettings = normalizeSettings({ ...hubSettings, ...patch });
   saveHubSettings();
   applyHubSettings();

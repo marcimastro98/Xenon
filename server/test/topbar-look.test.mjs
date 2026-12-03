@@ -217,3 +217,39 @@ test('apply sets only what differs and takes it all back on reset', () => {
     delete globalThis.window;
   }
 });
+
+test('a bar a theme puts on goes with the theme, back to the person\'s own', () => {
+  const compact = L.withPreset({ railLeft: 'off', buttons: { settings: { label: 'Mine' } } }, 'compact');
+  const pack = { surface: 'solid', color: '#0f1113', border: 'accent', shape: 'square', shadow: false, clockFont: 'mono' };
+  const themed = L.withThemePart(compact, pack);
+  assert.equal(themed.fromTheme, true);
+  assert.equal(themed.shape, 'square');
+  assert.equal(L.presetOf(themed.ownPart), 'compact', 'the part it covered is kept');
+  // A second theme replaces the first and still remembers the person's bar, not the first theme's.
+  const again = L.withThemePart(themed, { surface: 'glass', shape: 'pill' });
+  assert.equal(L.presetOf(again.ownPart), 'compact');
+  const back = L.withoutThemePart(again);
+  assert.equal(L.presetOf(back), 'compact');
+  assert.equal(back.railLeft, 'off');
+  assert.equal(back.buttons.settings.label, 'Mine');
+  assert.ok(!('fromTheme' in back) && !('ownPart' in back), 'the bar is the person\'s again');
+});
+
+test('a bar the person set is never taken back, and the default comes back as the default', () => {
+  const compact = L.withPreset(null, 'compact');
+  assert.deepEqual(plain(L.withoutThemePart(compact)), plain(compact));
+  const fromDefault = L.withoutThemePart(L.withThemePart(null, { shape: 'square', border: 'accent' }));
+  assert.equal(L.themePart(fromDefault), null);
+  assert.deepEqual(plain(L.normalize(null)), plain(L.normalize(L.DEFAULTS)), 'no marks on a bar no theme touched');
+});
+
+test('the marks a theme leaves come back clean, and never leave in a shared bar', () => {
+  const crafted = L.normalize({ fromTheme: true, ownPart: { shape: 'pill', fromTheme: true, ownPart: { shape: 'square' }, evil: '<x>' } });
+  assert.deepEqual(Object.keys(crafted.ownPart).sort(), [...L.THEME_KEYS].sort());
+  assert.equal(crafted.ownPart.shape, 'pill');
+  assert.equal(L.normalize({ fromTheme: 'yes', ownPart: { shape: 'pill' } }).fromTheme, undefined);
+  assert.equal(L.normalize({ fromTheme: true, ownPart: [] }).ownPart, null);
+  const shared = L.asOwn(L.withThemePart(null, { shape: 'square' }));
+  assert.equal(shared.shape, 'square');
+  assert.ok(!('fromTheme' in shared) && !('ownPart' in shared));
+});
