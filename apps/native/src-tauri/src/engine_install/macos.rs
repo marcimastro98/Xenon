@@ -41,6 +41,8 @@ fn app_bundle() -> Option<PathBuf> {
     (is_app && !app.starts_with("/Volumes")).then_some(app)
 }
 
+/// The agent opens the app with `--autostart` (a running app ignores it), so a
+/// sign-in that this agent wins is still a sign-in: no window, as on Windows.
 fn plist(app: &Path, logs: &Path) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
@@ -54,6 +56,8 @@ fn plist(app: &Path, logs: &Path) -> String {
     <string>/usr/bin/open</string>
     <string>-a</string>
     <string>{app}</string>
+    <string>--args</string>
+    <string>--autostart</string>
   </array>
   <key>RunAtLoad</key>
   <true/>
@@ -98,16 +102,31 @@ fn write_login_agent(home: &Path) -> io::Result<Option<PathBuf>> {
     Ok(Some(path))
 }
 
+/// An agent written before 5.3.2: it opens the app with no `--autostart`, so
+/// the app took every sign-in it won for the user opening it, and showed its
+/// window. A legacy agent that runs node itself is not this, and is left alone.
+fn opens_as_by_hand(agent: &str) -> bool {
+    agent.contains("<string>/usr/bin/open</string>") && !agent.contains("<string>--autostart</string>")
+}
+
 /// An install this app made while it ran from the disk image has no login
 /// item. Once the app runs from a stable place, write it (it takes effect at
 /// the next sign-in; this launch already started the engine). Installs made by
-/// install.sh carry no runtime folder and are left exactly as they are.
+/// install.sh carry no runtime folder and keep theirs, only brought up to date
+/// when it still opens the app as if by hand.
 pub fn ensure_login_item(root: &Path) {
-    if !root.join(super::RUNTIME_DIR).is_dir() {
+    let Some(home) = home() else { return };
+    let path = agent_path(&home);
+    if path.exists() {
+        let old = std::fs::read_to_string(&path).map(|t| opens_as_by_hand(&t)).unwrap_or(false);
+        if old {
+            if let Err(e) = write_login_agent(&home) {
+                super::log(&format!("login item: {e}"));
+            }
+        }
         return;
     }
-    let Some(home) = home() else { return };
-    if agent_path(&home).exists() {
+    if !root.join(super::RUNTIME_DIR).is_dir() {
         return;
     }
     if let Err(e) = write_login_agent(&home) {
@@ -156,4 +175,25 @@ pub fn check_register(root: &Path, scratch: &Path) -> Result<(), String> {
     }
     let node = root.join(super::RUNTIME_DIR).join("bin/node");
     if node.is_file() { Ok(()) } else { Err(format!("{} is missing", node.display())) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_agent_opens_the_app_as_a_sign_in() {
+        let text = plist(Path::new("/Applications/Xenon.app"), Path::new("/tmp/logs"));
+        let args = "<string>/Applications/Xenon.app</string>\n    <string>--args</string>\n    <string>--autostart</string>";
+        assert!(text.contains(args), "{text}");
+        assert!(!opens_as_by_hand(&text));
+    }
+
+    #[test]
+    fn only_an_old_open_agent_is_rewritten() {
+        let old = "<array>\n<string>/usr/bin/open</string>\n<string>-a</string>\n<string>/Applications/Xenon.app</string>\n</array>";
+        assert!(opens_as_by_hand(old));
+        let node = "<array>\n<string>/opt/homebrew/bin/node</string>\n<string>/x/server/server.js</string>\n</array>";
+        assert!(!opens_as_by_hand(node), "a legacy node agent is not touched");
+    }
 }

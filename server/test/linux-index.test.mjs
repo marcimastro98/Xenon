@@ -498,3 +498,36 @@ test('the disk map answers null while there is no index, never a zeroed map', as
   assert.equal(await idx.list('/tmp', 10), null);
   idx.stop();
 });
+
+test('nobody using the index: the periodic rewalk waits for the next search', { skip: NEEDS_POSIX }, async () => {
+  const tmp = smallTree();
+  try {
+    const idx = li.createLinuxIndex({ rescanMs: 20 });
+    idx.setRoots([tmp]);
+    do { await wait(1); } while ((await idx.stats()).building);
+    const first = (await idx.stats()).version;
+    await wait(120);
+    assert.equal((await idx.stats()).version, first, 'stats is not a use: no rewalk');
+
+    fs.writeFileSync(join(tmp, 'new-file.txt'), 'x');
+    const before = await idx.query({ terms: ['new-file'] });
+    assert.equal(before.items.length, 0, 'the first search is answered from the index there is');
+    do { await wait(1); } while ((await idx.stats()).version === first);
+    const after = await idx.query({ terms: ['new-file'] });
+    assert.equal(after.items.length, 1, 'and it started the walk that finds the new file');
+    idx.stop();
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('an index in use is still rewalked on its own', { skip: NEEDS_POSIX }, async () => {
+  const tmp = smallTree();
+  try {
+    const idx = li.createLinuxIndex({ rescanMs: 20 });
+    idx.setRoots([tmp]);
+    do { await wait(1); } while ((await idx.stats()).building);
+    const first = (await idx.stats()).version;
+    await idx.overview(tmp, {});
+    do { await wait(5); } while ((await idx.stats()).version === first);
+    idx.stop();
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

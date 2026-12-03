@@ -116,7 +116,7 @@ function _aiHasKey() {
   // ChatGPT/Claude use the server-only *Set flags; Gemini uses its browser key.
   const p = hubSettings.aiProvider;
   if (p === 'ollama' || p === 'localapi') return true;
-  if (p === 'claudecode' || p === 'codex') return true;   // the program's own sign-in
+  if (p === 'claudecode' || p === 'codex' || p === 'antigravity') return true;   // the program's own sign-in
   if (p === 'xenon') return !window.XenonCredits || XenonCredits.canAnswer();
   if (p === 'openai') return !!hubSettings.openaiApiKeySet;
   if (p === 'anthropic') return !!hubSettings.anthropicApiKeySet;

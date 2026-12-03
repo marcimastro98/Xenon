@@ -59,7 +59,7 @@ test('network lights, lights through another program, one that does not answer, 
 
 test('the status hands the page the list, deciding on the server whether iCUE is wanted', () => {
   const status = readFileSync(new URL('../lights/status.js', import.meta.url), 'utf8');
-  assert.match(status, /status\.drivers = driversOf\(\{ \.\.\.status, wanted: shouldConnect\(\), icueHere: icueHere\(\) \}\);/);
+  assert.match(status, /status\.drivers = driversOf\(\{ \.\.\.status, wanted: shouldConnect\(\), icueHere: icueHere\(\), idle: held\.idle\(\) \}\);/);
   const panels = readFileSync(new URL('../js/lighting-page/panels.js', import.meta.url), 'utf8');
   assert.doesNotMatch(panels, /wantsSession|status\.connected/, 'no second copy of shouldConnect on the page');
 });

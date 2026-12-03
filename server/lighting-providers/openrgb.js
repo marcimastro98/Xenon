@@ -1,14 +1,17 @@
 'use strict';
 // OpenRGB provider — drives every controller exposed by an OpenRGB SDK server over
 // its binary TCP protocol (default port 6742). This covers most non-Corsair PC RGB
-// (ASUS Aura, MSI, Gigabyte, Razer, RAM, motherboards, …) through one app.
+// (ASUS Aura, MSI, Gigabyte, Razer, RAM, motherboards, …) through one app, and
+// Corsair memory while nothing else drives Corsair lights (see corsairMemoryFree).
 //
-// No dependencies (Node's built-in `net`). One persistent connection per host is
-// kept while painting and dropped on release, so idle cost is zero. A whole OpenRGB
-// server is modelled as a single "device": one uniform colour is fanned to all of
-// its controllers, matching the "light up all my PC RGB" use case.
+// The wire is in openrgb-sdk.js. One persistent connection per host is kept while
+// painting and dropped on release, so idle cost is zero. A whole OpenRGB server is
+// modelled as a single "device": one uniform colour is fanned to all of its
+// controllers, matching the "light up all my PC RGB" use case. Reading the devices
+// (a probe, when the user adds OpenRGB) changes none of them: only painting switches
+// a device to direct mode, and a device whose paint mode saves itself is never painted.
 
-const net = require('net');
+const { DEFAULT_PORT, Client, parseController, paintsWithoutSaving, header, splitHostPort, joinHostPort } = require('./openrgb-sdk.js');
 
 const meta = {
   id: 'openrgb',
@@ -19,203 +22,50 @@ const meta = {
   download: 'https://openrgb.org/',
 };
 
-// Packet IDs (OpenRGB NetworkProtocol).
-const PKT = {
-  SET_CLIENT_NAME: 50,
-  REQUEST_CONTROLLER_COUNT: 0,
-  REQUEST_CONTROLLER_DATA: 1,
-  REQUEST_PROTOCOL_VERSION: 40,
-  RGBCONTROLLER_UPDATELEDS: 1050,
-  RGBCONTROLLER_SETCUSTOMMODE: 1100,
-};
-const CLIENT_PROTOCOL = 4;
-const DEFAULT_PORT = 6742;
+const DEVICE_TYPE_DRAM = 1;   // RGBControllerInterface.h
+const RECHECK_MS = 3000;     // as often as Airflow looks while it holds the hub (driver-link.js)
+// Connecting again: at once after a device-list change, then later and later while OpenRGB is not
+// up (at sign-in it often starts after Xenon) or after it closed. The engine paints only on a
+// change, so without this a colour asked for while OpenRGB was away would never reach it.
+const RETRY_MS = [0, 2000, 5000, 15000, 30000];
+const HERE = new Set(['127.0.0.1', 'localhost', '::1']);
 
-function splitHostPort(host) {
-  const s = String(host || '').trim();
-  const m = s.match(/^(.+):(\d+)$/);
-  return m ? { ip: m[1], port: Number(m[2]) } : { ip: s, port: DEFAULT_PORT };
-}
-
-function header(deviceId, packetId, dataLen) {
-  const h = Buffer.alloc(16);
-  h.write('ORGB', 0, 'ascii');
-  h.writeUInt32LE(deviceId >>> 0, 4);
-  h.writeUInt32LE(packetId >>> 0, 8);
-  h.writeUInt32LE(dataLen >>> 0, 12);
-  return h;
-}
-
-// One live SDK connection. Serialises request→response (we await each request,
-// so the next inbound packet is always its reply).
-class Client {
-  constructor(ip, port) {
-    this.ip = ip; this.port = port;
-    this.sock = null;
-    this.buf = Buffer.alloc(0);
-    this.waiters = [];
-    this.controllers = [];   // [{ index, numLeds }]
-    this.proto = CLIENT_PROTOCOL;
-  }
-
-  connect() {
-    return new Promise((resolve, reject) => {
-      const sock = net.createConnection({ host: this.ip, port: this.port });
-      sock.setNoDelay(true);
-      const onErr = (e) => { sock.destroy(); reject(e); };
-      sock.once('error', onErr);
-      sock.setTimeout(2500, () => onErr(new Error('timeout')));
-      sock.once('connect', () => {
-        sock.setTimeout(0);
-        sock.removeListener('error', onErr);
-        sock.on('error', () => this.close());
-        sock.on('close', () => this.close());
-        sock.on('data', (d) => { this.buf = Buffer.concat([this.buf, d]); this._drain(); });
-        this.sock = sock;
-        resolve();
-      });
-    });
-  }
-
-  _drain() {
-    while (this.buf.length >= 16) {
-      if (this.buf.toString('ascii', 0, 4) !== 'ORGB') { this.buf = Buffer.alloc(0); break; }
-      const len = this.buf.readUInt32LE(12);
-      if (this.buf.length < 16 + len) break;
-      const data = this.buf.slice(16, 16 + len);
-      this.buf = this.buf.slice(16 + len);
-      const w = this.waiters.shift();
-      if (w) w(data);
-    }
-  }
-
-  _read(timeoutMs) {
-    return new Promise((resolve, reject) => {
-      const t = setTimeout(() => { const i = this.waiters.indexOf(res); if (i >= 0) this.waiters.splice(i, 1); reject(new Error('read timeout')); }, timeoutMs || 2500);
-      const res = (data) => { clearTimeout(t); resolve(data); };
-      this.waiters.push(res);
-    });
-  }
-
-  _send(packetId, deviceId, data) {
-    if (!this.sock) return;
-    const body = data || Buffer.alloc(0);
-    this.sock.write(Buffer.concat([header(deviceId, packetId, body.length), body]));
-  }
-
-  async enumerate() {
-    this._send(PKT.SET_CLIENT_NAME, 0, Buffer.from('XenonEdge\0', 'ascii'));
-    // Negotiate protocol version.
-    const pv = Buffer.alloc(4); pv.writeUInt32LE(CLIENT_PROTOCOL, 0);
-    this._send(PKT.REQUEST_PROTOCOL_VERSION, 0, pv);
-    try { const r = await this._read(1500); this.proto = Math.min(CLIENT_PROTOCOL, r.readUInt32LE(0)); } catch { this.proto = 1; }
-    // Controller count.
-    this._send(PKT.REQUEST_CONTROLLER_COUNT, 0, Buffer.alloc(0));
-    const cnt = await this._read(2000);
-    const count = cnt.readUInt32LE(0);
-    this.controllers = [];
-    for (let i = 0; i < count; i++) {
-      const req = Buffer.alloc(4); req.writeUInt32LE(this.proto, 0);
-      this._send(PKT.REQUEST_CONTROLLER_DATA, i, req);
-      const blob = await this._read(2500);
-      const info = parseController(blob, this.proto);
-      // Leave Corsair devices to iCUE — never claim or write them via OpenRGB.
-      if (isCorsairController(info)) continue;
-      this.controllers.push({ index: i, numLeds: info.numLeds });
-      this._send(PKT.RGBCONTROLLER_SETCUSTOMMODE, i, Buffer.alloc(0)); // accept direct LED writes
-    }
-    return this.controllers;
-  }
-
-  paint(color) {
-    if (!this.sock) return;
-    for (const c of this.controllers) {
-      if (!c.numLeds) continue;
-      const body = Buffer.alloc(4 + 2 + c.numLeds * 4);
-      body.writeUInt32LE(body.length, 0);
-      body.writeUInt16LE(c.numLeds, 4);
-      for (let i = 0; i < c.numLeds; i++) {
-        const o = 6 + i * 4;
-        body[o] = color.r; body[o + 1] = color.g; body[o + 2] = color.b; body[o + 3] = 0;
-      }
-      this._send(PKT.RGBCONTROLLER_UPDATELEDS, c.index, body);
-    }
-  }
-
-  close() {
-    if (this.sock) { try { this.sock.destroy(); } catch { /* ignore */ } this.sock = null; }
-    this.waiters.forEach(w => { try { w(Buffer.alloc(0)); } catch { /* ignore */ } });
-    this.waiters = [];
-    this.controllers = [];
-  }
-}
-
-// Walk a controller-data blob to read its name, vendor and LED count. The layout
-// is version-dependent; we also accumulate zone LED counts as a fallback. Name +
-// vendor let us leave Corsair devices to iCUE (avoid fighting over them).
-function parseController(buf, proto) {
-  try {
-    let o = 0;
-    const u16 = () => { const v = buf.readUInt16LE(o); o += 2; return v; };
-    const u32 = () => { const v = buf.readUInt32LE(o); o += 4; return v; };
-    const i32 = () => { const v = buf.readInt32LE(o); o += 4; return v; };
-    const readStr = () => { const len = u16(); const s = buf.toString('utf8', o, o + len); o += len; return s.replace(/\0+$/, ''); };
-    const skipStr = () => { const len = u16(); o += len; };
-
-    u32();                       // data_size
-    u32();                       // device type
-    const name = readStr();      // name
-    const vendor = proto >= 1 ? readStr() : ''; // vendor
-    skipStr();                   // description
-    skipStr();                   // version
-    skipStr();                   // serial
-    skipStr();                   // location
-
-    const numModes = u16();
-    i32();            // active mode
-    for (let m = 0; m < numModes; m++) {
-      skipStr();      // mode name
-      i32();          // value
-      u32();          // flags
-      u32();          // speed_min
-      u32();          // speed_max
-      if (proto >= 3) { u32(); u32(); } // brightness_min/max
-      u32();          // colors_min
-      u32();          // colors_max
-      u32();          // speed
-      if (proto >= 3) u32();            // brightness
-      u32();          // direction
-      u32();          // color_mode
-      const nc = u16(); o += nc * 4;    // mode colours
-    }
-
-    let zoneSum = 0;
-    const numZones = u16();
-    for (let z = 0; z < numZones; z++) {
-      skipStr();      // zone name
-      i32();          // zone type
-      u32();          // leds_min
-      u32();          // leds_max
-      zoneSum += u32(); // leds_count
-      const matrixLen = u16();
-      if (matrixLen > 0) o += matrixLen;
-      if (proto >= 4) {
-        const numSeg = u16();
-        for (let s = 0; s < numSeg; s++) { skipStr(); i32(); u32(); u32(); }
-      }
-    }
-
-    const numLeds = u16();
-    return { name, vendor, numLeds: numLeds > 0 ? numLeds : zoneSum };
-  } catch {
-    return { name: '', vendor: '', numLeds: 0 };
-  }
-}
-
-// True for controllers that iCUE owns — the dashboard drives those through iCUE,
-// so OpenRGB must leave them alone (writing both ways corrupts the profile).
+// Corsair devices are iCUE's (writing both ways corrupts its profile), or Xenon's own
+// (it drives the iCUE LINK hub itself, server/airflow): OpenRGB leaves them alone.
 function isCorsairController(info) {
   return /corsair/i.test(info.name || '') || /corsair/i.test(info.vendor || '');
+}
+const isCorsairMemory = (info) => isCorsairController(info) && info.type === DEVICE_TYPE_DRAM;
+
+// Corsair memory is the one exception: no Xenon driver reaches it, so it follows Xenon through
+// OpenRGB, but only while no program that drives Corsair lights runs (iCUE on Windows,
+// OpenLinkHub on Linux: the check Airflow makes before it takes the hub). That check sees this
+// PC only, so an OpenRGB on another machine never gets its Corsair memory painted, and a check
+// that cannot run counts as one running: a doubt leaves the memory alone.
+let othersOnCorsair = null;
+let recheckMs = RECHECK_MS;
+let retryMs = RETRY_MS;
+function corsairCheck() {
+  if (!othersOnCorsair) {
+    const { createLinkBusy } = require('../airflow/link-busy.js');
+    const win = process.platform === 'win32';
+    othersOnCorsair = createLinkBusy({ table: win ? require('../perf-session/process-table-windows.js').createWindowsProcessTable() : undefined });
+  }
+  return othersOnCorsair;
+}
+const isHere = (ip) => HERE.has(String(ip).replace(/^\[|\]$/g, '').toLowerCase());
+async function corsairMemoryFree(ip) {
+  if (!isHere(ip)) return false;
+  try { return (await corsairCheck()()).length === 0; } catch { return false; }
+}
+
+/** The controllers Xenon paints, and whether Corsair memory was there to decide about. */
+async function chosen(all, ip) {
+  const paintable = all.filter(paintsWithoutSaving);
+  const memory = paintable.some(isCorsairMemory);
+  const memoryFree = memory && await corsairMemoryFree(ip);
+  const controllers = paintable.filter((c) => !isCorsairController(c) || (memoryFree && isCorsairMemory(c)));
+  return { controllers, memory, memoryFree };
 }
 
 // Back-compat shim for the unit test.
@@ -228,11 +78,12 @@ async function probe(host) {
   const client = new Client(ip, port);
   try {
     await client.connect();
-    const controllers = await client.enumerate();
+    const { controllers } = await chosen(await client.enumerate(), ip);
     const totalLeds = controllers.reduce((a, c) => a + (c.numLeds || 0), 0);
+    const where = port !== DEFAULT_PORT ? joinHostPort(ip, port) : ip;
     return {
-      id: 'openrgb:' + ip + (port !== DEFAULT_PORT ? ':' + port : ''),
-      host: port !== DEFAULT_PORT ? `${ip}:${port}` : ip,
+      id: 'openrgb:' + where,
+      host: where,
       name: 'OpenRGB',
       model: `OpenRGB (${controllers.length} device${controllers.length === 1 ? '' : 's'})`,
       ledCount: totalLeds,
@@ -245,36 +96,106 @@ async function probe(host) {
 }
 
 // Persistent connections, keyed by host. Built on first write, dropped on release.
+// { host, client, ip, connecting, latest, memory, memoryFree, checkedAt, checking }
 const conns = new Map();
+// Hosts waiting to connect again: { latest, timer }. A write meanwhile only updates the colour.
+const waiting = new Map();
 
-async function write(device, color) {
-  const host = String(device && device.host || '');
-  if (!host) return;
-  let c = conns.get(host);
-  if (!c) {
-    const { ip, port } = splitHostPort(host);
-    c = new Client(ip, port);
-    conns.set(host, c);
-    try { await c.connect(); await c.enumerate(); }
-    catch { c.close(); conns.delete(host); return; }
+// The colour asked for while connecting is kept in `latest` and painted once connected. A device
+// list that changes while it is read is read again later, so no frame goes to old indexes.
+async function connectFor(host, color, tries) {
+  const { ip, port } = splitHostPort(host);
+  const conn = { host, client: new Client(ip, port), ip, connecting: true, latest: color, memory: false, memoryFree: false, checkedAt: 0, checking: false };
+  conns.set(host, conn);
+  const mine = () => conns.get(host) === conn;    // false once released while connecting
+  conn.client.onStale = () => { if (!conn.connecting) reconnect(conn, 0); };
+  conn.client.onLost = () => { if (!conn.connecting) reconnect(conn, 1); };
+  try {
+    await conn.client.connect();
+    const all = mine() ? await conn.client.enumerate() : [];
+    const pick = await chosen(all, ip);
+    if (!mine()) throw new Error('released');
+    if (conn.client.stale || !conn.client.sock) throw new Error('device list changed or connection lost while reading');
+    Object.assign(conn, { memory: pick.memory, memoryFree: pick.memoryFree, checkedAt: Date.now() });
+    conn.client.claim(pick.controllers);
+    return conn;
+  } catch {
+    conn.client.close();
+    if (mine()) { conns.delete(host); retryLater(host, conn.latest, tries + 1); }
+    return null;
+  } finally {
+    conn.connecting = false;
   }
-  if (!c.sock) { conns.delete(host); return; }
-  c.paint(color);
 }
 
-// Release: drop the connection (OpenRGB keeps the last frame; reconnect on resume).
+function retryLater(host, color, tries) {
+  const wait = { latest: color, timer: null };
+  wait.timer = setTimeout(async () => {
+    if (waiting.get(host) !== wait) return;
+    waiting.delete(host);
+    const conn = await connectFor(host, wait.latest, tries);
+    if (conn) conn.client.paint(conn.latest);
+  }, retryMs[Math.min(tries, retryMs.length - 1)]);
+  wait.timer.unref?.();
+  waiting.set(host, wait);
+}
+
+// The connection no longer matches OpenRGB: its device list changed, it went away, or Corsair
+// memory changed hands. Connect again (`tries` sets how soon) and paint the last colour asked for.
+function reconnect(conn, tries) {
+  if (conns.get(conn.host) !== conn) return;
+  conns.delete(conn.host);
+  conn.client.close();
+  retryLater(conn.host, conn.latest, tries);
+}
+
+// With Corsair memory on the server, whether it may be painted is looked at again every few
+// seconds while frames go; a change reads the devices again (without the memory once iCUE runs).
+function recheckMemory(conn) {
+  if (!conn.memory || conn.checking || Date.now() - conn.checkedAt < recheckMs) return;
+  conn.checking = true;
+  corsairMemoryFree(conn.ip)
+    .then((free) => { if (free !== conn.memoryFree) reconnect(conn, 0); })
+    .finally(() => { conn.checking = false; conn.checkedAt = Date.now(); });
+}
+
+async function write(device, color) {
+  const host = String(device?.host || '');
+  if (!host) return;
+  const wait = waiting.get(host);
+  if (wait) { wait.latest = color; return; }   // painted once connected again
+  let conn = conns.get(host);
+  if (conn) conn.latest = color;
+  if (conn?.connecting) return;                // painted once the connection is up
+  if (!conn) conn = await connectFor(host, color, 0);
+  if (!conn) return;
+  conn.client.paint(conn.latest);
+  recheckMemory(conn);
+}
+
+// Release: drop the connection and any retry (OpenRGB keeps the last frame; reconnect on resume).
 async function release(device) {
-  const host = String(device && device.host || '');
-  const c = conns.get(host);
-  if (c) { c.close(); conns.delete(host); }
+  const host = String(device?.host || '');
+  const wait = waiting.get(host);
+  if (wait) { clearTimeout(wait.timer); waiting.delete(host); }
+  const conn = conns.get(host);
+  if (conn) { conns.delete(host); conn.client.close(); }
 }
 
 module.exports = {
   meta, probe, write, release,
-  // Internals exported for the unit test only.
+  forget: release,     // a removed or opted-out OpenRGB: its connection and retries go, the lights stay
+  // Internals exported for the unit tests and tools/openrgb-check only.
   _parseLedCount: parseLedCount,
   _parseController: parseController,
   _isCorsairController: isCorsairController,
+  _isHere: isHere,
+  _chosen: chosen,
+  _othersOnCorsair: () => corsairCheck()(),
   _header: header,
   _splitHostPort: splitHostPort,
+  /** @param {() => Promise<string[]>} check @param {number} [everyMs] */
+  _useCorsairCheck: (check, everyMs = RECHECK_MS) => { othersOnCorsair = check; recheckMs = everyMs; },
+  /** @param {number[]} [ms] */
+  _useRetryDelays: (ms = RETRY_MS) => { retryMs = ms; },
 };

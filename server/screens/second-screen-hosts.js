@@ -10,6 +10,9 @@ const { HELPER_EXE } = require('../engine/paths.js');
 const secondScreen = createSecondScreen();
 // Second-screen capture host: spawns the Xenon Helper `screen-serve` mode on
 // demand and relays its JPEG frames over the /second-screen/ws loopback socket.
-const screenCapture = createScreenCapture({ helperExe: HELPER_EXE });
+// Only where the feature exists: the macOS helper has no `screen-serve`, and a
+// host that only checked the file said "available" there and spawned a mode
+// that exits at once.
+const screenCapture = createScreenCapture({ helperExe: secondScreen.supported ? HELPER_EXE : null });
 
 module.exports = { secondScreen, screenCapture };

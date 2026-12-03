@@ -150,7 +150,7 @@ async function apply() {
     external.writeWith(resolve, gradientPal ? (id) => (wantsGradient(id) ? gradientPal : null) : null);
   } finally {
     bridge.applyInFlight = false;
-    if (bridge.applyAgain) { bridge.applyAgain = false; apply(); }
+    if (bridge.applyAgain) { bridge.applyAgain = false; setImmediate(apply); }
   }
 }
 

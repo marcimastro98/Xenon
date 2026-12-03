@@ -11,7 +11,7 @@ use std::sync::OnceLock;
 use tauri::AppHandle;
 
 use super::ffi::{GetProcAddress, GetTickCount64, LoadLibraryW};
-use super::pad::{self, Hold, LOOK_EVERY, READ_EVERY};
+use super::pad::{self, Hold, Pace, LOOK_EVERY};
 use super::pad_sony::Reader;
 use super::pad_winmm;
 
@@ -73,6 +73,7 @@ pub fn run(app: AppHandle, gen: u32) {
     let mut slots: Vec<u32> = Vec::new();
     let mut sony = Reader::default();
     let mut looked: u64 = 0;
+    let mut pace = Pace::default();
     while pad::live(gen) {
         // SAFETY: no arguments.
         let now = unsafe { GetTickCount64() };
@@ -95,6 +96,6 @@ pub fn run(app: AppHandle, gen: u32) {
         if hold.step(down, now) {
             pad::fire(&app);
         }
-        std::thread::sleep(if slots.is_empty() && !sony.running() { LOOK_EVERY } else { READ_EVERY });
+        std::thread::sleep(pace.next(!slots.is_empty() || sony.running(), down));
     }
 }

@@ -147,7 +147,7 @@ function syncVitalsPcCaps() {
 
 // /api/vitals/roast never spends Sparks or a Claude Code / Codex subscription
 // on its own, so on those providers the roasts are Bit's built-in lines.
-const VITALS_AI_BANK_PROVIDERS = Object.freeze(['claudecode', 'codex']);
+const VITALS_AI_BANK_PROVIDERS = Object.freeze(['claudecode', 'codex', 'antigravity']);
 // Claude Code and Codex: Bit never spends the plan, it uses its own lines.
 // Sparks: the roasts spend only the Sparks a day picked in the row below, which
 // shows only with Sparks as the AI.

@@ -154,13 +154,13 @@ internal static partial class AudioHost
         // captured once is stale forever (apps open and close). Same shape as
         // the lighting bridge's bounded re-enumeration.
         var sessions = new List<Session>();
-        var lastEnum = 0L;
         const long ReenumerateEveryMs = 2000;
+        var lastEnum = Environment.TickCount64 - ReenumerateEveryMs;
 
         while (!ExitRequested.IsSet)
         {
             var now = Environment.TickCount64;
-            if (now - lastEnum >= ReenumerateEveryMs || sessions.Count == 0)
+            if (now - lastEnum >= ReenumerateEveryMs)
             {
                 lastEnum = now;
                 var fresh = Enumerate();

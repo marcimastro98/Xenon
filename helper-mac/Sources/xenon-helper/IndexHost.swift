@@ -159,6 +159,7 @@ enum IndexHost {
         let fm = FileManager.default
         let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey, .nameKey]
 
+        let keySet = Set(keys)
         for root in roots {
             guard !capped else { incomplete.append(root); continue }
             // skipsPackageDescendants is deliberately NOT set: an .app bundle is
@@ -184,7 +185,7 @@ enum IndexHost {
             while let url = e.nextObject() as? URL {
                 if out.count & 1023 == 0 { waitWhileHeld() }
                 if out.count >= FileIndex.maxEntries { capped = true; truncated = true; break }
-                guard let values = try? url.resourceValues(forKeys: Set(keys)) else { continue }
+                guard let values = try? url.resourceValues(forKeys: keySet) else { continue }
                 // Never descend through a link: it would make the walk unbounded
                 // and could count another volume into this root's total.
                 if values.isSymbolicLink == true { e.skipDescendants(); continue }
@@ -608,71 +609,6 @@ enum IndexHost {
             guard let data = line.data(using: .utf8),
                   let req = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { continue }
             handle(req)
-        }
-    }
-
-    // FSEvents rather than one watcher per directory: a Mac with a million
-    // files would exhaust the descriptor limit long before the index finished.
-    // A dropped-event flag from the kernel means the stream lost track, and the
-    // only correct response is to rebuild rather than carry on with an index
-    // that is quietly wrong.
-    static func startWatchers() {
-        let paths = rootList as CFArray
-        var context = FSEventStreamContext(version: 0, info: nil, retain: nil, release: nil, copyDescription: nil)
-        let callback: FSEventStreamCallback = { _, _, count, _, flags, _ in
-            var mustRebuild = false
-            for i in 0..<count {
-                let f = flags[i]
-                if f & UInt32(kFSEventStreamEventFlagMustScanSubDirs) != 0 { mustRebuild = true }
-                if f & UInt32(kFSEventStreamEventFlagUserDropped) != 0 { mustRebuild = true }
-                if f & UInt32(kFSEventStreamEventFlagKernelDropped) != 0 { mustRebuild = true }
-            }
-            IndexHost.scheduleRefresh(full: mustRebuild)
-        }
-        guard let stream = FSEventStreamCreate(
-            kCFAllocatorDefault, callback, &context, paths,
-            FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
-            1.0,   // coalesce a second of churn: a build directory is thousands
-                   // of events and one rescan answers all of them
-            UInt32(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer)
-        ) else { return }
-        watcherStream = stream
-        FSEventStreamSetDispatchQueue(stream, DispatchQueue.global(qos: .utility))
-        FSEventStreamStart(stream)
-    }
-
-    static var refreshPending = false
-    static let refreshLock = NSLock()
-
-    // While a game runs the walk stands still, and with it every refresh, since
-    // they all go through walk(). Requests keep being answered from what the
-    // index holds, on their own thread.
-    private static var heldNow = false
-    private static let heldLock = NSLock()
-
-    static var isHeld: Bool {
-        heldLock.lock(); defer { heldLock.unlock() }
-        return heldNow
-    }
-
-    static func setHeld(_ on: Bool) {
-        heldLock.lock(); heldNow = on; heldLock.unlock()
-    }
-
-    static func waitWhileHeld() {
-        while isHeld { Thread.sleep(forTimeInterval: 0.5) }
-    }
-
-    // Coalesced: a rebuild is expensive and a burst of events must cost one.
-    static func scheduleRefresh(full: Bool) {
-        refreshLock.lock()
-        if refreshPending { refreshLock.unlock(); return }
-        refreshPending = true
-        refreshLock.unlock()
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 3) {
-            let (list, capped, cappedRoots) = walk(rootList) { _, _ in }
-            index.setEntries(list, capped: capped, cappedRoots: cappedRoots)
-            refreshLock.lock(); refreshPending = false; refreshLock.unlock()
         }
     }
 }

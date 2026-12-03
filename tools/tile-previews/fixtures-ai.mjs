@@ -128,3 +128,38 @@ export const openaicodex = (now) => {
   const feed = { app, live, link };
   return { answers: { '/api/codex': feed, '/api/codex/link': link }, events: { codex: feed } };
 };
+
+export const antigravity = (now) => {
+  const conversation = (id, title, ago, active = false) => ({ id, title, active, modified: new Date(now - ago).toISOString().slice(0, 16).replace('T', ' ') });
+  const live = {
+    sessions: [
+      { id: '0c5b7a3e-1d2f-4a6b-9c8d-7e6f5a4b3c21', project: 'harbor-shop', model: 'gemini-pro', tool: 'run_command', state: 'working', updatedAt: now - 40 * 1000 },
+      { id: '5e4d3c2b-1a09-4f8e-8d7c-6b5a49382716', project: 'tide-tables', model: 'gemini-flash', tool: 'view_file', state: 'working', updatedAt: now - 3 * MIN },
+    ],
+    approvals: [{
+      id: 'g1', tool: 'run_command', detail: 'npm test -- --watch=false', risk: [], project: 'harbor-shop', model: 'gemini-pro',
+      createdAt: now - 20 * 1000, expiresAt: now + 60 * 1000,
+    }],
+  };
+  const feed = {
+    installed: true, loggedIn: true, version: '1.4.6',
+    models: [{ id: 'gemini-pro', label: 'Gemini Pro' }, { id: 'gemini-flash', label: 'Gemini Flash' }],
+    conversations: {
+      total: 3,
+      items: [
+        conversation('5e4d3c2b-1a09-4f8e-8d7c-6b5a49382716', 'Speed up the tide chart', 3 * MIN, true),
+        conversation('0c5b7a3e-1d2f-4a6b-9c8d-7e6f5a4b3c21', 'Fix the cart total rounding', 40 * MIN),
+        conversation('9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d', 'Add dark mode to the settings page', 26 * HOUR),
+      ],
+    },
+    usage: {
+      today: { total: 1_240_000 }, sevenDays: { total: 8_900_000 }, thirtyDays: { total: 31_600_000 },
+      days: usageDays(now, 1_900_000).map(({ date, tokens }) => ({ date, tokens })),
+      models: [{ name: 'gemini-pro', total: 22_400_000 }, { name: 'gemini-flash', total: 9_200_000 }],
+    },
+    link: { linked: true, current: true, unreadable: false },
+    live,
+    runs: [],
+  };
+  return { answers: { '/api/antigravity': feed }, events: { antigravity: { part: 'live', live, runs: [] } } };
+};

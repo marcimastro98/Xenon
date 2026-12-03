@@ -68,7 +68,7 @@ test('an engine update never backs up, cleans or replaces the bundled runtime', 
   assert.match(ps1, /robocopy \$root \$backupDir [^\n]*\(Join-Path \$root 'node-runtime'\)/);
   const sh = read('server/update-apply.sh');
   assert.match(sh, /is_protected_path\(\)[\s\S]*?node-runtime\/\*/);
-  assert.match(sh, /--exclude '\/node-runtime\/'/);
+  assert.match(sh, /copy_tree "\$ROOT_DIR" "\$BACKUP_DIR" \\\n[^\n]*'\/node-runtime\/'[^\n]*\|\| die 'backup failed'/);
   // The engine runs on the bundled Node, so its npm installs the update too.
   assert.match(sh, /NPM_BIN="\$ROOT_DIR\/node-runtime\/bin\/npm"/);
 });

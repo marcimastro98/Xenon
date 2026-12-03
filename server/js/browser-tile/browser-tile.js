@@ -610,12 +610,12 @@
 
   function init() {
     probeAvailability();
-    let queued = false;
-    const obs = new MutationObserver(() => {
-      if (queued) return; queued = true;
-      requestAnimationFrame(() => { queued = false; scan(); });
-    });
-    obs.observe(document.body, { childList: true, subtree: true });
+    const SEL = '[data-dashboard-widget="browser"]';
+    const holdsTile = (n) => n.nodeType === 1 && (n.matches(SEL) || !!n.querySelector(SEL));
+    const touches = (r) => !!r.target.closest?.(SEL) || [...r.addedNodes, ...r.removedNodes].some(holdsTile);
+    let frame = 0; // rescan only for a change in, or of, a tile of this kind: the clock and other widgets rewrite the page all the time
+    new MutationObserver((recs) => { if (!frame && recs.some(touches)) frame = requestAnimationFrame(() => { frame = 0; scan(); }); })
+      .observe(document.body, { childList: true, subtree: true });
     new MutationObserver(evalPerfPause).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     evalPerfPause();
   }

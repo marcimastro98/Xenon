@@ -30,7 +30,7 @@ const path = require('path');
 const MAX_SESSIONS = 20;
 const MAX_PENDING = 8;
 const {
-  str, firstLine, parsePatch, fitsOnCard, describeCodexTool, codexRisks, irreversible,
+  str, firstLine, parsePatch, describeCodexTool, codexRisks, irreversible,
 } = require('./bridge-describe.js');
 const SESSION_STALE_MS = 60 * 60 * 1000;
 const SESSION_RESTING_MS = 8 * 60 * 1000;
@@ -123,7 +123,8 @@ function createBridge({ now = Date.now, onChange = () => {}, waitMs = () => DEFA
     const tool = str(d.tool_name, 80);
     const input = d.tool_input && typeof d.tool_input === 'object' ? d.tool_input : {};
     const cwd = s ? s.cwd : (typeof d.cwd === 'string' ? d.cwd : '');
-    if (!fitsOnCard(tool, input)) return null;           // Codex's own prompt asks instead
+    const detail = describeCodexTool(tool, input, cwd);
+    if (!detail) return null;                            // Codex's own prompt asks instead
     const id = 'x' + t.toString(36) + (++seq).toString(36);
     const ttl = Math.max(15000, Math.min(10 * 60 * 1000, Number(waitMs()) || DEFAULT_WAIT_MS));
     const danger = irreversible(tool, input);
@@ -131,7 +132,7 @@ function createBridge({ now = Date.now, onChange = () => {}, waitMs = () => DEFA
     const promise = new Promise((r) => { resolve = r; });
     const rec = {
       id, sessionId: s ? s.id : '', tool,
-      detail: describeCodexTool(tool, input, cwd),
+      detail,
       risks: codexRisks(tool, input, cwd),
       project: s ? s.project : '', model: s ? s.model : str(d.model, 48), task: s ? s.task : '',
       createdAt: t, expiresAt: t + ttl, urgentAt: danger ? t : t + URGENT_AFTER_MS,

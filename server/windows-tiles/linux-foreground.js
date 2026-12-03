@@ -172,10 +172,10 @@ function run(cmd, args) {
 
 // The binary name behind a pid. Preferred over WM_CLASS: it is what the
 // Windows probe reports, so one ignore list covers both platforms.
-function exeName(pid) {
+async function exeName(pid) {
   if (!pid) return '';
   try {
-    const exe = fs.readlinkSync(`/proc/${pid}/exe`);
+    const exe = await fs.promises.readlink(`/proc/${pid}/exe`);
     return (exe.split('/').filter(Boolean).pop() || '').toLowerCase();
   } catch {
     return '';
@@ -211,7 +211,7 @@ async function sampleX11() {
   const info = parseWindowInfo(
     await run('xprop', ['-id', active, 'WM_CLASS', '_NET_WM_PID', '_NET_WM_STATE']));
   if (!info) return { process: '', pid: 0, fullscreen: false };
-  return { ...info, process: exeName(info.pid) || info.process };
+  return { ...info, process: (await exeName(info.pid)) || info.process };
 }
 
 // Which backend this session can answer with, resolved once per start().

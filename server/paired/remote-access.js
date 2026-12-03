@@ -140,10 +140,10 @@ const DEFAULT_GET_MUTATORS = new Set([
   '/api/claude/event', '/api/claude/permission', '/api/claude/question', '/api/claude/turn-end',
   '/api/claude/decide', '/api/claude/answer', '/api/claude/reply', '/api/claude/link',
   '/api/claude/unlink', '/api/claude/run', '/api/claude/run/stop', '/api/claude/attach',
-  '/api/claude/folder', '/api/claude/history/delete',
+  '/api/claude/folder', '/api/claude/history/delete', '/search/open', '/search/reveal',
   '/api/codex/event', '/api/codex/permission', '/api/codex/decide', '/api/codex/link', '/api/codex/unlink',
-  '/api/chatgpt/ask', '/api/chatgpt/cancel', '/api/chatgpt/delete',
-  '/search/open', '/search/reveal',
+  '/api/antigravity/event', '/api/antigravity/permission', '/api/antigravity/decide', '/api/antigravity/link',
+  '/api/antigravity/unlink', '/api/antigravity/ask', '/api/antigravity/cancel', '/api/chatgpt/ask', '/api/chatgpt/cancel', '/api/chatgpt/delete',
   // A widget's question to the user's AI spends Sparks, a key's money or plan quota.
   '/sdk/ai',
   // Widget authors' MCP: tokens and installs.

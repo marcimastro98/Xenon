@@ -71,6 +71,7 @@
     "wg.w.lighting": "<strong>ライティング。</strong> iCUE デバイスと、WLED、Hue、Nanoleaf などのネットワーク上のライトの色、エフェクト、デバイスごとのモードを設定します。iCUE デバイスは Windows のみ。",
     "wg.w.claude": "<strong>Claude Code。</strong> タイルから Claude Code を接続すると、5時間と週間の上限、実行中の各セッションとその作業内容、タイルから答えられる許可リクエストを表示します。",
     "wg.w.codex": "<strong>Codex。</strong> ChatGPT アプリ、エディター、ターミナルの OpenAI Codex 向け。プランの使用量ウィンドウと1日ごとのトークンを表示し、タイルから Codex を接続すると、実行中の各セッションとタイルから答えられる依頼も表示します。",
+    "wg.w.antigravity": "<strong>Antigravity。</strong> Google の Antigravity CLI（agy）向け。質問したり会話の続きを進めたりでき、実行は常にサンドボックス内です。1日ごとのトークンも表示します。タイルから agy を接続すると、実行中の各セッションとタイルから答えられる依頼も表示します。",
     "wg.shot.sys": "システムのタイル。CPU、GPU、RAM、ディスク C のグラフに続いて ping、レイテンシ、ネットワーク速度があり、上に音量とマイクのタブが並んでいる",
     "wg.cap.sys": "システムのタイル。音量とマイクがタブになっています。",
     "wg.h.stream": "配信",

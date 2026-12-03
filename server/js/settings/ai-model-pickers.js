@@ -128,13 +128,15 @@ function onAiModelSelect(key, value) {
 
 function onOpenaiModelSelect(v) { onAiModelSelect('openaiModel', v); }
 
-// ── Claude Code / Codex (the user's own subscription) ───────────────────────
-// One panel for both. It says whether the program is installed and signed in,
+// ── Claude Code / Codex / Antigravity (the user's own subscription) ─────────
+// One panel for all three. It says whether the program is installed and signed in,
 // with what to run when it is not, and offers the models the program itself
 // lists. Nothing here handles a credential: sign-in happens in the program.
 const AI_CLI_INFO = {
   claudecode: { app: 'Claude Code', login: 'claude auth login', guide: 'https://code.claude.com/docs/en/setup', key: 'claudeCodeModel' },
   codex: { app: 'Codex', login: 'codex login', guide: 'https://developers.openai.com/codex/cli', key: 'codexModel' },
+  // No Xenon tools there (server/ai/ai-cli.js): the intro says Bit only answers.
+  antigravity: { app: 'Antigravity CLI', login: 'agy', guide: 'https://antigravity.google/docs/getting-started/', key: 'antigravityModel', note: 'settings_cli_answers_only' },
 };
 let _aiCliSeq = 0;
 function _aiCliText(k, info, extra) {
@@ -147,7 +149,7 @@ async function aiCliRefresh(provider, fresh) {
   if (!info) return;
   const seq = ++_aiCliSeq;
   const intro = $('settings-cli-intro');
-  if (intro) intro.textContent = _aiCliText('settings_cli_intro', info);
+  if (intro) intro.textContent = _aiCliText('settings_cli_intro', info) + (info.note ? ' ' + _aiCliText(info.note, info) : '');
   const guide = $('settings-cli-guide');
   if (guide) { guide.href = info.guide; guide.textContent = _aiCliText('settings_cli_guide', info); }
   const statusEl = $('settings-cli-status');

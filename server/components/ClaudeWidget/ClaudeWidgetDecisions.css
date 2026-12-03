@@ -35,10 +35,15 @@
 .cw-dec-cmd, .cw-dec-plan {
   font-family: var(--cw-mono); font-size: 13px; line-height: 1.45; color: var(--cw-ink);
   background: var(--cw-code); border-radius: 8px; padding: 8px 10px;
-  white-space: pre-wrap; word-break: break-word; max-height: 7.2em; overflow-y: auto;
+  white-space: pre-wrap; word-break: break-word;
 }
+/* A request is drawn whole above its keys and never scrolls on its own: reaching Allow means
+   reading past all of it (the bridge sends at most 8 lines, 800 characters). In a tile the card
+   grows and the list of cards scrolls; over the whole screen the sheet does. */
+.cw-decs .cw-dec:has(.cw-dec-cmd) { max-height: none; }
+.cw-dec-body:has(> .cw-dec-cmd) { flex: 0 0 auto; overflow: visible; }
 /* The plan is read as markdown (markdownInto), so the space comes from its blocks. */
-.cw-dec-plan { display: flex; flex-direction: column; gap: 5px; font-family: inherit; white-space: normal; max-height: 11em; }
+.cw-dec-plan { display: flex; flex-direction: column; gap: 5px; font-family: inherit; white-space: normal; max-height: 11em; overflow-y: auto; }
 .cw-dec-risks { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: 12.5px; font-weight: 650; }
 .cw-risk { display: inline-flex; align-items: center; gap: 6px; }
 .cw-risk::before { content: ''; width: 7px; height: 7px; border-radius: 1.5px; background: currentColor; }

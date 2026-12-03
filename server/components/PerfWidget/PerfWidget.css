@@ -57,7 +57,9 @@
 .perfw-wrap.is-idle .perfw-rig { flex: 0 1 auto; margin-top: auto; min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 5cqw, 56px); padding: 0 2px; }
 .perfw-wrap.is-idle .perfw-state { flex: 0 0 auto; display: block; margin-bottom: auto; padding-top: clamp(6px, 4cqh, 32px); font-size: clamp(13px, min(2.6cqh, 1.8cqw), 17px); }
 .perfw-rig-col { display: flex; flex-direction: column; gap: clamp(4px, 1.4cqh, 12px); min-width: 0; }
-.perfw-rig-col[hidden], .perfw-rig-row[hidden] { display: none; }
+.perfw-rig-col[hidden], .perfw-rig-row[hidden], .perfw-rig-load[hidden], .perfw-rig-bar[hidden] { display: none; }
+/* A part with no row chosen keeps its load alone, across the whole column. */
+.perfw-rig-col.is-bare .perfw-rig-rows { display: none; }
 .perfw-rig-name { font-size: clamp(12px, min(4cqh, 2.6cqw), 22px); font-weight: 600; color: var(--dim-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .perfw-rig-load { font-size: clamp(26px, min(26cqh, 12cqw), 128px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--text, #f0f3f1); font-variant-numeric: tabular-nums; }
 .perfw-rig-bar { display: block; height: clamp(4px, 1.3cqmin, 10px); border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--text, #f0f3f1) 12%, transparent); }
@@ -73,12 +75,16 @@
   .perfw-rig-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(12px, 3cqw, 40px); align-items: center; }
   .perfw-rig-name { grid-column: 1 / -1; }
   .perfw-rig-load, .perfw-rig-bar { grid-column: 1; }
+  .perfw-rig-col.is-bare .perfw-rig-load, .perfw-rig-col.is-bare .perfw-rig-bar { grid-column: 1 / -1; }
   .perfw-rig-rows { display: flex; grid-column: 2; grid-row: 2 / span 2; margin: 0; gap: clamp(2px, 2cqh, 8px); }
   .perfw-rig-row { font-size: clamp(12px, 6.5cqh, 18px); }
   .perfw-rig-name { font-size: clamp(12px, 6cqh, 18px); }
 }
 @container (max-height: 150px) { .perfw-rig-name, .perfw-rig-bar { display: none; } }
 @container (max-height: 105px) { .perfw-wrap.is-idle .perfw-rig { display: none; } .perfw-wrap.is-idle .perfw-state { flex: 1 1 auto; align-content: center; margin: 0; padding: 0; } }
+/* Nothing of the PC chosen, or not read yet: the line alone, in the middle. */
+.perfw-wrap.is-idle.is-norig .perfw-rig { display: none; }
+.perfw-wrap.is-idle.is-norig .perfw-state { flex: 1 1 auto; align-content: center; margin: 0; padding: 0; }
 @media (prefers-reduced-motion: reduce) { .perfw-rig-bar i { transition: none; } }
 /* Between games: the last one's numbers and one sentence comparing it with the
    time before. No graph and no live CPU/GPU, which would describe now, not it. */

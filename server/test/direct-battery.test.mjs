@@ -287,6 +287,23 @@ test('readDirect on Linux: a reply can come back on another collection of the sa
   assert.match(reader, /openReports: guard\.wrapReports\(openReports\), peers, leadingZero: false/, 'the Linux reader uses it');
 });
 
+const ultimate2 = { path: 'u', vendorId: 0x2DC8, productId: 0x310B, usagePage: 0xFF7A, usage: 1, inputLength: 64, outputLength: 64, product: '8BitDo Ultimate 2 Wireless Controller for PC' };
+
+test('readDirect: the 8BitDo Ultimate 2 is asked only where XInput keeps reading the pad', async () => {
+  const answer = Buffer.alloc(64);
+  bytes('02 04 04 00 21 01').copy(answer);
+  answer[18] = 64;
+  let opened = 0;
+  const transport = (extra) => ({ list: async () => [ultimate2], peers: (i) => [i], openReports: async () => { opened += 1; return reportLink([answer]); }, ...extra });
+  assert.deepEqual(await readDirect(transport({})), []);
+  assert.equal(opened, 0, 'with no XInput driver reading it, its channel is never written');
+  assert.deepEqual(await readDirect(transport({ xinputHost: true })),
+    [{ name: '8BitDo Ultimate 2 Wireless Controller for PC', percent: 64, charging: null, source: 'dongle', kind: 'controller' }]);
+  const source = (file) => fs.readFileSync(new URL(`../device-battery/${file}`, import.meta.url), 'utf8');
+  assert.match(source('windows.js'), /leadingZero: true, xinputHost: true/, 'the Windows reader says it');
+  for (const file of ['linux.js', 'darwin.js']) assert.doesNotMatch(source(file), /xinputHost/, file);
+});
+
 test('standard usage: scaled to the device\'s own limits', () => {
   assert.equal(scaleUsage(50, 0, 100), 50);
   assert.equal(scaleUsage(127, 0, 255), 50);

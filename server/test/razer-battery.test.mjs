@@ -1,5 +1,6 @@
 // Razer reads against a simulated device built from the protocol OpenRazer documents.
-// No Razer hardware has answered these yet: this proves our side of the protocol.
+// No Razer hardware has answered Xenon yet: this proves our side of the protocol. The read
+// through a Mouse Dock Pro is the one a public probe made on Windows (battery-hub#336).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -102,4 +103,22 @@ test('a reply for another command is not a reading', () => {
   assert.equal(razer.parseReply(reply, 0x3F, 0x84), null);
   assert.equal(razer.parseReply(Buffer.alloc(4), 0x1F, 0x84), null);
   assert.equal(razer.parseReply(null, 0x1F, 0x84), null);
+});
+
+const hidOf = (link) => ({ open: async () => ({ ...link, close: async () => {} }) });
+
+test('a mouse on a Mouse Dock Pro is read through the dock, named for it and marked a mouse', async () => {
+  const dock = simRazer({ 0x1F: { 0x80: 255, 0x84: 0 } });
+  const found = await razer.readRazerDevices(hidOf(dock), [{ productId: 0x00A4, product: 'Razer Mouse Dock Pro' }]);
+  assert.deepEqual(found, [{ name: 'Razer mouse (Mouse Dock Pro)', percent: 100, charging: false, source: 'razer', kind: 'mouse' }]);
+  assert.deepEqual(dock.sent.map((b) => b[2]), [0x1F, 0x1F], 'the dock relays transaction 1F to the mouse');
+});
+
+test('a Razer id below 0x0100 is a mouse, past it the kind stays unknown', async () => {
+  const link = simRazer({ 0x1F: { 0x80: 128, 0x84: 0 } });
+  const [mouse] = await razer.readRazerDevices(hidOf(link), [{ productId: 0x00AB, product: 'Razer Basilisk V3 Pro' }]);
+  assert.equal(mouse.kind, 'mouse');
+  assert.equal(mouse.name, 'Razer Basilisk V3 Pro');
+  const [keyboard] = await razer.readRazerDevices(hidOf(link), [{ productId: 0x025C, product: 'Razer BlackWidow V3 Pro' }]);
+  assert.equal(keyboard.kind, 'unknown');
 });

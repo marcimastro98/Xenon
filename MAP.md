@@ -102,6 +102,7 @@ Other programs Xenon talks to.
 |---|---|---|
 | **Claude Code** | The Claude tile: live sessions, permission requests answered from the screen, usage. | `server/claude-code/**` `server/claude-*.js` `server/js/claude-widget/**` `server/components/ClaudeWidget/**` `integrations/claude-code/**` `.claude-plugin/**` and 1 more |
 | **Codex and ChatGPT** | The Codex tile and the Ask ChatGPT tile. | `server/codex/**` `server/codex-*.js` `server/js/codex-widget/**` `server/components/CodexWidget/**` `server/components/ChatGPTWidget/**` `server/js/codex/**` |
+| **Antigravity** | The Antigravity tile: agy's sessions, approval cards from its hooks, turns, usage and conversations. | `server/antigravity/**` `server/js/antigravity-widget/**` `server/components/AntigravityWidget/**` |
 | **Discord** | Voice channel, who is talking, mute and volume per person. | `server/discord/**` `server/js/discord-widget/**` `server/components/DiscordWidget/**` `server/public/images/discord/**` |
 | **Streaming** | Twitch, YouTube, OBS and Streamer.bot: chat, watching, scene and stream controls. | `server/streaming/**` `server/stream-config.example.json` `server/actions/obs*.js` `server/actions/streamerbot*.js` `server/js/streaming-page/**` `server/components/TwitchPanel/**` and 9 more |
 | **Remote control** | Using the PC from another device through Sunshine, Moonlight and Tailscale. | `server/remote-control/**` `server/js/remote-control/**` `server/components/RemoteControlSettings/**` |
@@ -143,7 +144,7 @@ Tests, tools, the website and the project files.
 | **Restructure tools** | Cut long files into short ones and prove that nothing changed: the moves, their ledgers and the gate. | `tools/restructure/**` |
 | **Website tools** | Build the site's pages, their seven languages, the demo and the search data, check them and publish them. | `tools/i18n/**` `tools/demo/**` `tools/site-review/**` `tools/site-shots/**` `tools/build-demo.mjs` `tools/build-i18n.mjs` and 19 more |
 | **Tools** | Scripts for building, releasing, measuring and checking. | `tools/**` |
-| **Project files** | Readme, licence, package manifest, CI workflows and store listings. | `.github/**` `*.md` `LICENSE` `package.json` `package-lock.json` `.*` |
+| **Project files** | Readme, licence, package manifest, CI workflows, the git hook that refuses secrets, and store listings. | `.github/**` `.githooks/**` `*.md` `LICENSE` `package.json` `package-lock.json` and 1 more |
 
 ## Keeping this map true
 

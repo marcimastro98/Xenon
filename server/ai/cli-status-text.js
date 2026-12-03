@@ -87,6 +87,25 @@ function parseCodexModels(out) {
     .slice(0, 40);
 }
 
+// `agy models` prints one model a line, its slug then its name, apart by a tab or by spaces
+// (antigravity.google/docs/cli/reference); any other line ("Fetching available models...")
+// has no such gap and is skipped. A slug is lower case.
+const AGY_MODEL_LINE = /^([a-z0-9][A-Za-z0-9._:[\]-]{0,63})(?:\t+|\s{2,})(\S.*)$/;
+function parseAntigravityModels(out) {
+  const seen = new Set();
+  const list = [];
+  for (const line of String(out || '').split(/\r?\n/)) {
+    const m = AGY_MODEL_LINE.exec(line.trim());
+    if (!m || seen.has(m[1])) continue;
+    seen.add(m[1]);
+    const label = m[2].trim().slice(0, 60);
+    list.push({ id: m[1], label, light: LIGHT_RE.test(label) || /-low\b/i.test(m[1]) });
+    if (list.length >= 40) break;
+  }
+  return list;
+}
+
 module.exports = {
   versionOf, parseClaudeInit, why, parseClaudeAuth, parseCodexLogin, LIGHT_RE, parseCodexModels,
+  parseAntigravityModels,
 };

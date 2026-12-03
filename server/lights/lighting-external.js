@@ -15,8 +15,8 @@ const discovery = require('./lighting-discovery');
 // Flags: `manualOnly` = never auto-scanned, add-by-IP only; `advanced` = rendered
 // in the collapsed "Advanced" group in the UI. OpenRGB carries both: it needs the
 // OpenRGB SDK server running and could otherwise be claimed off random :6742
-// responders — and although the module skips Corsair controllers (never fighting
-// iCUE), it stays an explicit power-user opt-in.
+// responders — and although the module leaves Corsair controllers to iCUE (memory
+// only while iCUE is closed), it stays an explicit power-user opt-in.
 const CATALOG = [
   { id: 'govee', name: 'Govee', type: 'udp', needsPairing: false, download: 'https://app-h5.govee.com/user-manual/wlan-guide', loader: () => require('../lighting-providers/govee') },
   { id: 'lifx', name: 'LIFX', type: 'udp', needsPairing: false, download: 'https://www.lifx.com/pages/app', loader: () => require('../lighting-providers/lifx') },
@@ -69,7 +69,11 @@ const lastWriteAt = new Map();    // device id → ms timestamp (rate-limit)
 function applyConfig(providers) {
   const prev = config;
   config = {};
-  if (!providers || typeof providers !== 'object') return;
+  if (providers && typeof providers === 'object') readProviders(providers, prev);
+  forgetDropped(prev);
+}
+
+function readProviders(providers, prev) {
   for (const entry of CATALOG) {
     const p = providers[entry.id];
     if (!p || typeof p !== 'object') continue;
@@ -89,6 +93,18 @@ function applyConfig(providers) {
         };
       }).filter(d => d.host),
     };
+  }
+}
+
+// A device a new config drops or opts out (a restored backup) is let go as if removed.
+function forgetDropped(prev) {
+  for (const [providerId, pc] of Object.entries(prev)) {
+    const now = config[providerId]?.devices || [];
+    for (const dev of pc.devices) {
+      if (dev.optedIn === false) continue;
+      const kept = now.find(d => d.id === dev.id && d.host === dev.host);
+      if (!kept || kept.optedIn === false) forget(providerId, dev);
+    }
   }
 }
 
@@ -228,14 +244,22 @@ async function addDevice(providerId, host) {
   return dev;
 }
 
+// A device Xenon stops painting (removed, or opted out): a provider that holds something open
+// for it (OpenRGB's connection and its retries) lets go, without changing the light.
+function forget(providerId, dev) {
+  const mod = moduleCache[providerId];     // a provider never loaded holds nothing open
+  if (mod && typeof mod.forget === 'function') Promise.resolve(mod.forget(dev)).catch(() => { /* best-effort */ });
+}
+
 function removeDevice(providerId, id) {
   const pc = config[providerId];
   if (!pc) return false;
-  const before = pc.devices.length;
+  const gone = pc.devices.filter(d => d.id === id);
   pc.devices = pc.devices.filter(d => d.id !== id);
   lastWrite.delete(id);
   lastWriteAt.delete(id);
-  return pc.devices.length !== before;
+  for (const dev of gone) forget(providerId, dev);
+  return gone.length > 0;
 }
 
 function setDeviceOptIn(providerId, id, on) {
@@ -244,6 +268,7 @@ function setDeviceOptIn(providerId, id, on) {
   const dev = pc.devices.find(d => d.id === id);
   if (!dev) return false;
   dev.optedIn = !!on;
+  if (!dev.optedIn) forget(providerId, dev);
   return true;
 }
 

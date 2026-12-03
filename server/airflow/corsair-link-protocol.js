@@ -26,6 +26,9 @@ const STATUS = Object.freeze({ ok: 0x00, wrongMode: 0x03 });
 const ENDPOINT = Object.freeze({ devices: 0x36, speeds: 0x17, temps: 0x21, setSpeeds: 0x18, colours: 0x22 });
 const DATA = Object.freeze({ devices: [0x21, 0x00], speeds: [0x25, 0x00], temps: [0x10, 0x00], setSpeeds: [0x07, 0x00], colours: [0x12, 0x00] });
 const PERCENT_MODE = 0x00;
+// The bytes of a colour frame each report carries, after the report's 00 01 and the request.
+const COLOUR_CHUNK = REPORT_BYTES - 3 - 2;
+const MAX_COLOUR_REPORTS = 4;
 
 /** The full output report for a command: report id 0, then 00 01, then the command. */
 function packet(cmd) {
@@ -55,19 +58,32 @@ const COMMAND = Object.freeze({
   write: (type, data) => [0x06, HANDLE, ...frame(type, data)],
   openColours: () => [0x0d, COLOUR_HANDLE, ENDPOINT.colours],
   closeColours: () => [0x05, 0x01, COLOUR_HANDLE],
-  /** @param {number[]} data RGB per slot (colourData) */
-  colours: (data) => [0x06, COLOUR_HANDLE, ...frame(DATA.colours, data)],
+  /**
+   * One colour frame, as the reports it takes: the write, then 07 00 and the frame's next
+   * bytes for as long as it goes on (OpenLinkHub's lsh.go writeColor). A frame that fits one
+   * report is that one write, byte for byte as before.
+   * @param {number[]} data RGB per slot (colourData)
+   */
+  colours: (data) => {
+    const bytes = frame(DATA.colours, data);
+    const reports = [];
+    for (let at = 0; at < bytes.length; at += COLOUR_CHUNK) {
+      reports.push([at === 0 ? 0x06 : 0x07, COLOUR_HANDLE, ...bytes.slice(at, at + COLOUR_CHUNK)]);
+    }
+    return reports;
+  },
 });
 
-// The slots one report carries: what is left of it after the request and the write's header.
-const MAX_COLOUR_SLOTS = Math.floor((REPORT_BYTES - 3 - 8) / 3);
+// A long chain (a TITAN pump and eight LX fans is 168 slots) does not fit one report. Four
+// carry 675 slots, more than a full hub can have: 24 channels of the largest part, 24 slots.
+const MAX_COLOUR_SLOTS = Math.floor((MAX_COLOUR_REPORTS * COLOUR_CHUNK - 6) / 3);
 
 /**
  * A colour frame's data: red, green, blue per slot, each a whole 0..255.
  * @param {{ r: number, g: number, b: number }[]} slots
  */
 function colourData(slots) {
-  if (slots.length > MAX_COLOUR_SLOTS) throw new RangeError(`${slots.length} LEDs do not fit one report`);
+  if (slots.length > MAX_COLOUR_SLOTS) throw new RangeError(`${slots.length} LEDs do not fit a frame`);
   const byte = (v) => Math.round(Math.min(255, Math.max(0, Number(v) || 0)));
   return slots.flatMap((c) => [byte(c?.r), byte(c?.g), byte(c?.b)]);
 }

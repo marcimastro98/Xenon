@@ -61,7 +61,7 @@ static IN_HOOK: AtomicBool = AtomicBool::new(false);
 
 /// Directory Tauri would give as `app_config_dir()`, resolved without an
 /// `AppHandle` — the hook has to be installed before the app exists.
-fn config_dir() -> Option<PathBuf> {
+pub(crate) fn config_dir() -> Option<PathBuf> {
     #[cfg(windows)]
     let base = std::env::var_os("APPDATA").map(PathBuf::from);
 
@@ -129,6 +129,11 @@ fn fmt_utc(secs: i64) -> String {
 /// buffer is never flushed. Each record is small enough to reach the disk in one
 /// write.
 fn append(kind: &str, detail: &str) {
+    // Tests run code that notes what it did; their lines must not land in the
+    // crash log of the Xenon installed on the machine that runs them.
+    if cfg!(test) {
+        return;
+    }
     let Some(path) = path() else { return };
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);

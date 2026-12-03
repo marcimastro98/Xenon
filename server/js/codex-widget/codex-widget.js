@@ -38,7 +38,7 @@
   const ARM_MS = 450;
   const HOLD_MS = 900;
   const FACE_KEY = 'xeneonedge.codex.face.v1';
-  const SCROLLERS = ['.cx-livegrid', '.cx-usage', '.cx-decs', '.cx-dec-body', '.cx-dec-cmd', '.cx-list', '.cx-thread'];
+  const SCROLLERS = ['.cx-livegrid', '.cx-usage', '.cx-decs', '.cx-list', '.cx-thread'];
   const arming = AK.createArming(ARM_MS, () => paint());
   const press = AK.createPressGuard('.codex-widget-mount, .cx-overlay, #clock-codex', () => renderNow());
   const sheet = AK.createSheet({ className: 'cx-overlay', freeze: 'codex-approval', scrollers: SCROLLERS });

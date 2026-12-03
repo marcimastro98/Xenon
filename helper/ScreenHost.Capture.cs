@@ -51,25 +51,40 @@ internal static partial class ScreenHost
         private void Loop()
         {
             var frameMs = Math.Max(1, 1000 / _fps);
-            const int keepaliveMs = 1000; // re-send a static frame at most ~1/s
             using var encParams = new EncoderParameters(1);
             encParams.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, (long)_quality);
+            while (!_cts.IsCancellationRequested)
+            {
+                try
+                {
+                    using var buffers = new FrameBuffers(_mon.Width, _mon.Height, _maxW, _maxH);
+                    RunFrames(buffers, encParams, frameMs);
+                    return;
+                }
+                // This runs on its own thread, where an escaped exception ends the helper. Buffers
+                // that cannot be made (GDI+ out of memory, a monitor gone) are tried again, as a
+                // failed frame always was.
+                catch { }
+                if (_cts.Token.WaitHandle.WaitOne(1000)) return;
+            }
+        }
 
+        private void RunFrames(FrameBuffers buffers, EncoderParameters encParams, int frameMs)
+        {
+            const int keepaliveMs = 1000; // re-send a static frame at most ~1/s
             while (!_cts.IsCancellationRequested)
             {
                 var started = Environment.TickCount64;
                 try
                 {
-                    using var shot = Capture();
+                    Capture(buffers.ShotGraphics);
                     // Hash the captured pixels BEFORE scaling/encoding so a static
                     // screen costs almost nothing (the encode is the expensive part).
-                    var hash = FastHash(shot);
+                    var hash = FastHash(buffers.Shot);
                     var now = Environment.TickCount64;
-                    var changed = hash != _lastHash;
-                    if (changed || now - _lastEmitTicks >= keepaliveMs)
+                    if (hash != _lastHash || now - _lastEmitTicks >= keepaliveMs)
                     {
-                        using var outBmp = Scale(shot, _maxW, _maxH);
-                        EmitFrame(outBmp, encParams);
+                        EmitFrame(buffers.Output(), encParams, buffers.Jpeg);
                         _lastHash = hash;
                         _lastEmitTicks = now;
                     }
@@ -78,21 +93,14 @@ internal static partial class ScreenHost
 
                 var elapsed = (int)(Environment.TickCount64 - started);
                 var wait = frameMs - elapsed;
-                if (wait > 0 && _cts.Token.WaitHandle.WaitOne(wait)) break;
+                if (wait > 0 && _cts.Token.WaitHandle.WaitOne(wait)) return;
             }
         }
 
-        private Bitmap Capture()
+        private void Capture(Graphics g)
         {
-            var bmp = new Bitmap(_mon.Width, _mon.Height, PixelFormat.Format32bppArgb);
-            try
-            {
-                using var g = Graphics.FromImage(bmp);
-                g.CopyFromScreen(_mon.X, _mon.Y, 0, 0, new Size(_mon.Width, _mon.Height), CopyPixelOperation.SourceCopy);
-                DrawCursor(g);
-            }
-            catch { bmp.Dispose(); throw; }
-            return bmp;
+            g.CopyFromScreen(_mon.X, _mon.Y, 0, 0, new Size(_mon.Width, _mon.Height), CopyPixelOperation.SourceCopy);
+            DrawCursor(g);
         }
 
         // BitBlt never captures the mouse pointer, and a virtual display draws its
@@ -131,26 +139,9 @@ internal static partial class ScreenHost
             }
         }
 
-        private static Bitmap Scale(Bitmap src, int maxW, int maxH)
+        private void EmitFrame(Bitmap bmp, EncoderParameters encParams, MemoryStream ms)
         {
-            if (src.Width <= maxW && src.Height <= maxH) return (Bitmap)src.Clone();
-            var ratio = Math.Min((double)maxW / src.Width, (double)maxH / src.Height);
-            var w = Math.Max(1, (int)Math.Round(src.Width * ratio));
-            var h = Math.Max(1, (int)Math.Round(src.Height * ratio));
-            var dst = new Bitmap(w, h, PixelFormat.Format32bppArgb);
-            try
-            {
-                using var g = Graphics.FromImage(dst);
-                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.Bilinear;
-                g.DrawImage(src, 0, 0, w, h);
-            }
-            catch { dst.Dispose(); throw; }
-            return dst;
-        }
-
-        private void EmitFrame(Bitmap bmp, EncoderParameters encParams)
-        {
-            using var ms = new MemoryStream();
+            ms.SetLength(0);
             bmp.Save(ms, JpegCodec, encParams);
             var b64 = Convert.ToBase64String(ms.GetBuffer(), 0, (int)ms.Length);
             var seq = ++_seq;

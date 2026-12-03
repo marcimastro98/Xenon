@@ -1,9 +1,9 @@
 'use strict';
-// ── Xenon AI — subscription providers (Claude Code, Codex) ──────────────────
-// Lets Xenon AI answer through the user's own Claude or ChatGPT subscription
-// instead of an API key, by running the OFFICIAL command-line apps the user
-// installed and signed in to themselves: `claude` (Claude Code) and `codex`
-// (OpenAI Codex).
+// ── Xenon AI — subscription providers (Claude Code, Codex, Antigravity) ─────
+// Lets Xenon AI answer through the user's own Claude, ChatGPT or Google
+// subscription instead of an API key, by running the OFFICIAL command-line apps
+// the user installed and signed in to themselves: `claude` (Claude Code),
+// `codex` (OpenAI Codex) and `agy` (Google Antigravity).
 //
 // Why the programs and not the accounts. Anthropic does not let a third-party
 // app offer Claude.ai sign-in, read a Claude.ai token, or route requests
@@ -24,6 +24,9 @@
 //    they get instead is XENON's tools, the same ones every other provider
 //    has, over MCP: ai-mcp-bridge.js, started by the program for one turn and
 //    forwarding each call back here with a token that dies with the turn.
+//    Antigravity can neither switch its tools off nor take an MCP server for
+//    one run, so it gets no Xenon tools and runs in a mode where every command
+//    it would start is refused (cli-antigravity.js): it only answers.
 //  - NEVER an API key by accident. The key variables are removed from the
 //    child's environment: someone who picked "use my subscription" must not be
 //    billed per token because ANTHROPIC_API_KEY happened to be set.
@@ -37,7 +40,7 @@ const fsp = require('fs').promises;
 
 const {
   PROVIDERS, TIMEOUT_MS, TOOL_TIMEOUT_MS, STATUS_TIMEOUT_MS, STATUS_TTL_MS, MODELS_TTL_MS,
-  MAX_ACTIVE, CLAUDE_MODELS, isCliProvider, sanitizeModel,
+  MAX_ACTIVE, CLAUDE_MODELS, isCliProvider, sanitizeModel, cliHasTools, MODEL_KEYS,
 } = require('./cli-limits.js');
 
 
@@ -47,8 +50,11 @@ const { resolveCodex, resolveExe, workDir } = require('./cli-places.js');
 const { childEnv, run, UNKNOWN_FLAG_RE, runWithOptional } = require('./cli-run.js');
 
 const {
-  parseClaudeInit, why, parseClaudeAuth, parseCodexLogin, parseCodexModels,
+  parseClaudeInit, why, parseClaudeAuth, parseCodexLogin, parseCodexModels, parseAntigravityModels,
 } = require('./cli-status-text.js');
+const {
+  AGY_OPTIONAL, antigravityInput, antigravityArgs, antigravityStatus, antigravityModels,
+} = require('./cli-antigravity.js');
 
 const { claudeInit } = require('./cli-claude-init.js');
 
@@ -61,6 +67,8 @@ async function status(provider, { fresh = false } = {}) {
   let value;
   if (!exe) {
     value = { provider, installed: false, loggedIn: false };
+  } else if (provider === 'antigravity') {
+    value = await antigravityStatus(exe);
   } else {
     const opts = { env: childEnv(provider), timeoutMs: STATUS_TIMEOUT_MS, cwd: await workDir() };
     // In parallel: a cold start is the slow part, and it is paid once.
@@ -86,6 +94,7 @@ async function models(provider, { fresh = false } = {}) {
     const init = await claudeInit({ fresh }).catch(() => null);
     return init && init.models.length ? init.models : CLAUDE_MODELS.map((m) => Object.assign({ version: '', resolved: '' }, m));
   }
+  if (provider === 'antigravity') return antigravityModels({ fresh });
   if (provider !== 'codex') return [];
   if (!fresh && cliSession.codexModels.list && Date.now() - cliSession.codexModels.at < MODELS_TTL_MS) return cliSession.codexModels.list;
   const exe = await resolveCodex();
@@ -97,12 +106,13 @@ async function models(provider, { fresh = false } = {}) {
 }
 
 // The plan's small model, for automatic work that should use as little of the
-// plan's allowance as possible: Haiku on Claude Code, the newest model Codex
-// describes as light (it lists newest first), else the program's own default.
+// plan's allowance as possible: Haiku on Claude Code, the first model Codex or
+// Antigravity describes as light (Codex lists newest first), else the
+// program's own default.
 async function lightModel(provider) {
   if (provider === 'claudecode') return 'haiku';
-  if (provider !== 'codex') return 'default';
-  const hit = (await models('codex').catch(() => [])).find((m) => m.light);
+  if (provider !== 'codex' && provider !== 'antigravity') return 'default';
+  const hit = (await models(provider).catch(() => [])).find((m) => m.light);
   return hit ? hit.id : 'default';
 }
 
@@ -124,7 +134,7 @@ const {
 } = require('./cli-mcp-tools.js');
 function bridgeEnv(token) { return { XENON_MCP_URL: cliSession.mcpUrl, XENON_MCP_TOKEN: token }; }
 
-const { CliError, parseClaude, parseCodex } = require('./cli-answers.js');
+const { CliError, parseClaude, parseCodex, parseAntigravity } = require('./cli-answers.js');
 
 // Hooks off and CLAUDE.md ignored, whichever way it runs. Without tools the
 // program's safe mode does all of it; with tools it cannot be used, because
@@ -134,6 +144,7 @@ const { CliError, parseClaude, parseCodex } = require('./cli-answers.js');
 // tile, and one of them waits for a touchscreen approval), `claudeMdExcludes`
 // keeps their CLAUDE.md out of Xenon's chat, and skills and every other MCP
 // server stay out too.
+const CLAUDE_OPTIONAL = ['--safe-mode', '--no-session-persistence', '--permission-prompts', '--disable-slash-commands'];
 const CLAUDE_QUIET = JSON.stringify({ disableAllHooks: true, claudeMdExcludes: ['**/CLAUDE.md', '**/CLAUDE.local.md'] });
 function claudeArgs(systemText, model, skip, token, withImages = false) {
   // Images only ride on the stream-json input, which wants stream-json out.
@@ -159,13 +170,14 @@ function claudeArgs(systemText, model, skip, token, withImages = false) {
 // Codex's tool switches are config keys, not flags: an unknown one is a warning
 // there (a `--disable` of an unknown feature is a hard error), so an older or
 // newer Codex that renamed one still runs, just with that switch ignored.
+const CODEX_OPTIONAL = ['--ephemeral', '--ignore-user-config', '--ignore-rules'];
 const CODEX_OFF = Object.freeze(['shell_tool', 'unified_exec', 'apps', 'plugins', 'browser_use', 'computer_use', 'image_generation', 'hooks']);
 function codexArgs(systemText, model, dir, skip, token, imageFiles = [], effort = '') {
   // --image takes a list, so it goes first and a flag ends it before the prompt.
   const a = ['exec'];
   for (const f of imageFiles) a.push('--image', f);
   a.push('--json', '--skip-git-repo-check', '--sandbox', 'read-only', '-C', dir);
-  for (const f of ['--ephemeral', '--ignore-user-config', '--ignore-rules']) if (!skip.has(f)) a.push(f);
+  for (const f of CODEX_OPTIONAL) if (!skip.has(f)) a.push(f);
   // -c values are TOML; a JSON string literal is a valid TOML basic string, so
   // the instructions arrive as one string whatever they contain.
   if (systemText) a.push('-c', 'developer_instructions=' + JSON.stringify(systemText));
@@ -190,9 +202,19 @@ function codexArgs(systemText, model, dir, skip, token, imageFiles = [], effort 
   return a;
 }
 
+// How one turn runs on each program: stdin, the arguments (rebuilt without a flag an older
+// version does not know) and how the answer is read.
+function turnPlan(provider, { sys, m, dir, token, prompt, images, imageFiles, effort }) {
+  if (provider === 'antigravity') return { input: antigravityInput(sys, prompt), build: (skip) => antigravityArgs(m, skip, effort), optional: AGY_OPTIONAL, parse: parseAntigravity };
+  if (provider === 'codex') return { input: prompt, build: (skip) => codexArgs(sys, m, dir, skip, token, imageFiles, effort), optional: CODEX_OPTIONAL, parse: parseCodex };
+  const withImages = images.length > 0;
+  return { input: withImages ? claudeImageInput(prompt, images) : prompt, build: (skip) => claudeArgs(sys, m, skip, token, withImages), optional: CLAUDE_OPTIONAL, parse: parseClaude };
+}
+
 // `tools` (Gemini-style declarations) + `executeTool` give the model Xenon's
-// tools for this turn; without them it is a plain answer, as for a summary.
-// `effort: 'low'` keeps Codex's reasoning short, for small automatic jobs.
+// tools for this turn, on the programs that can take them; without them it is
+// a plain answer, as for a summary. `effort: 'low'` keeps the reasoning short,
+// for small automatic jobs.
 async function chat({ provider, model, systemText, history, tools, executeTool, signal = null, effort = '' }) {
   if (!isCliProvider(provider)) throw new CliError('cli_bad_provider');
   const images = latestImages(history);
@@ -207,23 +229,22 @@ async function chat({ provider, model, systemText, history, tools, executeTool, 
   if (known && Date.now() - known.at < STATUS_TTL_MS && known.value.loggedIn === false) throw new CliError('cli_not_logged_in');
   if (cliSession.active >= MAX_ACTIVE) throw new CliError('cli_busy');
   cliSession.active++;
-  const mcpTools = (cliSession.mcpUrl && typeof executeTool === 'function') ? geminiToolsToMcp(tools) : [];
+  const mcpTools = (cliSession.mcpUrl && cliHasTools(provider) && typeof executeTool === 'function') ? geminiToolsToMcp(tools) : [];
   const token = mcpTools.length ? openToolSession(mcpTools, executeTool) : '';
   let imageFiles = [];
   try {
-    const m = sanitizeModel(model);
-    const sys = String(systemText || '');
     const dir = await workDir();
     if (provider === 'codex' && images.length) imageFiles = await writeCodexImages(dir, images);
-    const withImages = provider === 'claudecode' && images.length > 0;
-    const opts = { input: withImages ? claudeImageInput(prompt, images) : prompt, env: childEnv(provider), cwd: dir, timeoutMs: token ? TOOL_TIMEOUT_MS : TIMEOUT_MS, abortOn: provider === 'codex' ? /waiting for network/i : null, signal };
-    const r = provider === 'claudecode'
-      ? await runWithOptional(exe, (skip) => claudeArgs(sys, m, skip, token, withImages), ['--safe-mode', '--no-session-persistence', '--permission-prompts', '--disable-slash-commands'], opts)
-      : await runWithOptional(exe, (skip) => codexArgs(sys, m, dir, skip, token, imageFiles, effort), ['--ephemeral', '--ignore-user-config', '--ignore-rules'], opts);
+    const plan = turnPlan(provider, {
+      sys: String(systemText || ''), m: sanitizeModel(model), dir, token, prompt,
+      images: provider === 'claudecode' ? images : [], imageFiles, effort,
+    });
+    const opts = { input: plan.input, env: childEnv(provider), cwd: dir, timeoutMs: token ? TOOL_TIMEOUT_MS : TIMEOUT_MS, abortOn: provider === 'codex' ? /waiting for network/i : null, signal };
+    const r = await runWithOptional(exe, plan.build, plan.optional, opts);
     if (r.cancelled) throw new CliError('cli_cancelled');
     if (r.timedOut) throw new CliError('cli_timeout');
     if (r.aborted) throw new CliError('cli_offline');
-    const out = provider === 'claudecode' ? parseClaude(r) : parseCodex(r);
+    const out = plan.parse(r);
     const clientActions = token ? toolSessions.get(token).clientActions.slice() : [];
     return { text: out.text, model: out.model, usage: out.usage, clientActions, newContent: { role: 'model', parts: [{ text: out.text }] } };
   } finally {
@@ -246,7 +267,8 @@ function mcpAddArgs(provider, launch) {
     : ['mcp', 'add', MCP_SERVER_NAME].concat(tail);
 }
 async function addMcpServer(provider, launch) {
-  if (!isCliProvider(provider)) return { ok: false, error: 'bad_provider' };
+  // Only the two programs whose `mcp add` is known; Settings offers no other.
+  if (provider !== 'claudecode' && provider !== 'codex') return { ok: false, error: 'bad_provider' };
   if (!Array.isArray(launch) || !launch.length) return { ok: false, error: 'bad_launch' };
   const exe = await resolveExe(provider);
   if (!exe) return { ok: false, error: 'not_installed' };
@@ -266,9 +288,9 @@ async function oneShot({ provider, model, systemText, userText, effort, onUsage 
 
 module.exports = {
   PROVIDERS, CLAUDE_MODELS, TIMEOUT_MS,
-  isCliProvider, sanitizeModel, status, models, lightModel, chat, oneShot, CliError,
+  isCliProvider, sanitizeModel, cliHasTools, MODEL_KEYS, status, models, lightModel, chat, oneShot, CliError,
   resolveCodex, childEnv, workDir,
   configure, handleMcp, addMcpServer, MCP_SERVER_NAME,
   // exposed for unit tests
-  _internal: { run, buildPrompt, latestImages, claudeImageInput, claudeArgs, codexArgs, parseClaude, parseCodex, parseClaudeAuth, parseClaudeInit, parseCodexLogin, parseCodexModels, statusCache, childEnv, runWithOptional, UNKNOWN_FLAG_RE, geminiToolsToMcp, openToolSession, toolSessions, BRIDGE, mcpAddArgs },
+  _internal: { run, buildPrompt, latestImages, claudeImageInput, claudeArgs, codexArgs, antigravityArgs, antigravityInput, turnPlan, parseClaude, parseCodex, parseAntigravity, parseClaudeAuth, parseClaudeInit, parseCodexLogin, parseCodexModels, parseAntigravityModels, statusCache, childEnv, runWithOptional, UNKNOWN_FLAG_RE, geminiToolsToMcp, openToolSession, toolSessions, BRIDGE, mcpAddArgs },
 };

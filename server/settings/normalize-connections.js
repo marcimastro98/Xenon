@@ -38,13 +38,15 @@ function normalizeHubConnections(source) {
     signalrgb: { enabled: !!(source.signalrgb && source.signalrgb.enabled === true) },
     wavelink: normalizeWaveLinkSettings(source.wavelink),
     remoteControl: normalizeRemoteControl(source.remoteControl),
-    // Paired-device access: one boolean, and nothing else lives here. The
+    // Paired-device access: booleans, and nothing else lives here. The
     // devices and their tokens are in DATA_DIR/remote-devices.json, NOT in
     // settings — settings.json is mirrored to the browser and to localStorage
     // on every surface, which is the last place a credential should sit.
     remoteAccess: {
       enabled: source.remoteAccess && source.remoteAccess.enabled === true,
       https: source.remoteAccess && source.remoteAccess.https === true,
+      // The installed app without the phone's status and navigation bars (manifest.webmanifest).
+      fullscreen: source.remoteAccess?.fullscreen === true,
     },
     fileTransfer: normalizeFileTransfer(source.fileTransfer),
     capture: CaptureSettings.normalizeCaptureSettings(source.capture),

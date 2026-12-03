@@ -4,7 +4,7 @@
 const aiLocalServer = require('../ai/ai-local-server.js');
 
 const HUB_DEFAULTS_ASSISTANT = Object.freeze({
-  aiProvider: 'gemini', // 'gemini' | 'ollama' | 'localapi' | 'openai' | 'anthropic' | 'claudecode' | 'codex' | 'xenon' — selected AI backend
+  aiProvider: 'gemini', // 'gemini' | 'ollama' | 'localapi' | 'openai' | 'anthropic' | 'claudecode' | 'codex' | 'antigravity' | 'xenon' — selected AI backend
   ollamaModel: 'auto',  // 'auto' | whitelist key | custom model tag
   ollamaUrl: 'http://localhost:11434',
   // A server the user runs on this PC (ai-local-server.js). The key is optional
@@ -28,6 +28,7 @@ const HUB_DEFAULTS_ASSISTANT = Object.freeze({
   // Claude Code / Codex (ai-cli.js): 'default' lets the program choose.
   claudeCodeModel: 'default',
   codexModel: 'default',
+  antigravityModel: 'default',
   // Gemini models, one per role. `auto` (or `auto:<family>`) follows whatever the
   // user's key can reach — see ai-models.js — so a model Google ships tomorrow is
   // in use without an app update, while a concrete id here is a pin kept forever.

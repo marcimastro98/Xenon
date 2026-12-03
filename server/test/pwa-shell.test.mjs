@@ -41,39 +41,59 @@ test('the worker caches the shell and never anything that describes the PC', () 
   for (const p of ['/api/', '/sse', '/settings', '/actions/', '/sdk/', '/status', '/system', '/media', '/audio']) {
     assert.ok(listed.includes(p), p + ' must never be cached');
   }
-  // Network first, always: the cache may only be reached from a catch block.
+  // Network first, always: an answer the network gives in time is what the page gets, and the
+  // cache is reached in one place only, once the network failed or stayed silent (#164).
   assert.ok(!/caches\.match\([^)]*\)\s*\|\|\s*fetch/.test(sw), 'cache-first would serve stale code after an update');
-  assert.match(sw, /catch[\s\S]{0,200}caches\.match/, 'the cache is only consulted when the network failed');
+  assert.match(sw, /const fresh = await Promise\.race\(\[network, late\]\);\s*if \(fresh\) return fresh;/);
+  assert.equal(sw.match(/caches\.match\(/g).length, 1, 'one way to the cache');
+  assert.match(sw, /networkOrCopy\(network, \(\) => caches\.match\(/);
   // Mutations are not the worker's business at all.
   assert.match(sw, /req\.method !== 'GET'/);
 });
 
-// sw.js against a fake cache and network: each load answers one asset request.
+// sw.js against a fake cache and network. The network is up, down (refuses at once, like a
+// closed port that answers) or silent (answers nothing until it is let through, like a PC that
+// is off). Timers run 1000 times faster, and the waits the worker asked for are kept.
 function worker() {
   const entries = new Map();
   const puts = [];
+  const waits = [];
+  const held = [];
   const cache = {
     keys: async () => [...entries.keys()].map((url) => ({ url })),
-    put: async (req, res) => { puts.push(req.url); entries.set(req.url, res); },
+    put: async (req, res) => { const key = typeof req === 'string' ? `http://pc${req}` : req.url; puts.push(key); entries.set(key, res); },
   };
   const listeners = {};
-  const net = { up: true };
-  const response = () => ({ ok: true, type: 'basic', clone() { return this; } });
+  const net = { mode: 'up', page: { url: 'http://pc/', redirected: false } };
+  const response = (extra = {}) => ({ ok: true, type: 'basic', redirected: false, clone() { return this; }, ...extra });
   const sandbox = {
     URL,
+    setTimeout: (run, ms) => { waits.push(ms); return setTimeout(run, ms / 1000); },
+    clearTimeout,
     self: { location: { origin: 'http://pc' }, addEventListener: (type, run) => { listeners[type] = run; }, clients: {} },
-    caches: { open: async () => cache, match: async (req) => entries.get(req.url) },
-    fetch: async () => { if (!net.up) throw new Error('offline'); return response(); },
+    caches: { open: async () => cache, match: async (req) => entries.get(typeof req === 'string' ? `http://pc${req}` : req.url) },
+    fetch: async (req) => {
+      if (net.mode === 'down') throw new Error('offline');
+      const answer = response(req.mode === 'navigate' ? net.page : { url: req.url });
+      if (net.mode === 'silent') return new Promise((done) => held.push(() => done(answer)));
+      return answer;
+    },
   };
   vm.runInNewContext(read('sw.js'), sandbox);
-  const load = async (url) => {
+  const ask = (url, mode = 'no-cors') => {
     let answer;
-    listeners.fetch({ request: { method: 'GET', url, mode: 'no-cors' }, respondWith: (p) => { answer = p; } });
+    const kept = [];
+    listeners.fetch({ request: { method: 'GET', url, mode }, respondWith: (p) => { answer = p; }, waitUntil: (p) => kept.push(p) });
+    return { answer, kept: Promise.all(kept) };
+  };
+  const load = async (url, mode) => {
+    const { answer, kept } = ask(url, mode);
     const out = await answer;
-    await new Promise((resolve) => setImmediate(resolve));
+    if (net.mode !== 'silent') await kept;
     return out;
   };
-  return { load, puts, net, entries };
+  const release = () => held.splice(0).forEach((done) => done());
+  return { ask, load, puts, net, entries, waits, release };
 }
 
 test('a file with a version is stored once, a file without one at every load', async () => {
@@ -92,9 +112,54 @@ test('a file with a version is stored once, a file without one at every load', a
 test('with the PC off, what was stored is what the page gets', async () => {
   const w = worker();
   const first = await w.load('http://pc/js/a.js?v=5.0.0-1-2');
-  w.net.up = false;
+  w.net.mode = 'down';
   assert.equal(await w.load('http://pc/js/a.js?v=5.0.0-1-2'), first);
   await assert.rejects(w.load('http://pc/js/never-seen.js?v=1'), /offline/);
+});
+
+test('a PC that answers nothing: the last copy after the wait, no wait for what follows, and a late answer refreshes the copy', async () => {
+  const w = worker();
+  const page = await w.load('http://pc/', 'navigate');
+  const script = await w.load('http://pc/js/a.js?v=5.0.0-1-2');
+  assert.deepEqual(w.puts, ['http://pc/', 'http://pc/js/a.js?v=5.0.0-1-2']);
+  w.net.mode = 'silent';
+  const launch = w.ask('http://pc/', 'navigate');
+  assert.equal(await launch.answer, page, 'the dashboard the app kept, instead of the splash for minutes');
+  assert.equal(w.waits.at(-1), 4000);
+  assert.equal(await w.ask('http://pc/js/a.js?v=5.0.0-1-2').answer, script);
+  assert.equal(w.waits.at(-1), 0, 'once the PC is silent the page\'s files do not wait one by one');
+  w.release();
+  await launch.kept;
+  assert.equal(w.puts.filter((u) => u === 'http://pc/').length, 2, 'the answer that came late still refreshed the copy');
+  w.net.mode = 'up';
+  await w.load('http://pc/js/b.js');
+  assert.equal(w.waits.at(-1), 4000, 'an answer ends the silence');
+});
+
+test('a silent PC with no copy is waited for, as before', async () => {
+  const w = worker();
+  w.net.mode = 'silent';
+  const launch = w.ask('http://pc/', 'navigate');
+  let done = false;
+  launch.answer.then(() => { done = true; });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(done, false, 'nothing to show: the request goes on');
+  w.release();
+  assert.equal((await launch.answer).url, 'http://pc/');
+});
+
+test('the copy of the page is the dashboard itself, never a page the navigation was sent on to', async () => {
+  const w = worker();
+  w.net.page = { url: 'http://pc/pair', redirected: true };
+  await w.load('http://pc/', 'navigate');
+  w.net.page = { url: 'http://pc/settings', redirected: false };
+  await w.load('http://pc/settings', 'navigate');
+  w.net.page = { url: 'http://pc/', redirected: false, ok: false };
+  await w.load('http://pc/', 'navigate');
+  assert.deepEqual(w.puts, [], 'the pairing page, another page or a refusal is never kept as the dashboard');
+  w.net.page = { url: 'http://pc/', redirected: false };
+  await w.load('http://pc/', 'navigate');
+  assert.deepEqual(w.puts, ['http://pc/']);
 });
 
 test('what the worker may cache matches what the server actually serves', () => {

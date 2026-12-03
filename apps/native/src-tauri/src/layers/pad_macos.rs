@@ -15,7 +15,7 @@ use objc2::rc::Retained;
 use objc2::runtime::{AnyClass, AnyObject, Bool};
 use objc2::{msg_send, sel};
 
-use super::pad::{self, Hold, LOOK_EVERY, READ_EVERY};
+use super::pad::{self, Hold, Pace, LOOK_EVERY};
 
 const RTLD_LAZY: c_int = 1;
 
@@ -90,12 +90,13 @@ pub fn run(app: AppHandle, gen: u32) {
     let start = Instant::now();
     let mut hold = Hold::default();
     let mut first = true;
+    let mut pace = Pace::default();
     while pad::live(gen) {
         let (any, down) = ask(&app, first).unwrap_or((false, false));
         first = false;
         if hold.step(down, start.elapsed().as_millis() as u64) {
             pad::fire(&app);
         }
-        std::thread::sleep(if any { READ_EVERY } else { LOOK_EVERY });
+        std::thread::sleep(pace.next(any, down));
     }
 }

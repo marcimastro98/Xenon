@@ -47,19 +47,31 @@ function handleGameRow(fields, game) {
   record(entry, r);
 }
 
+// The rolling samples only feed a median, so their order does not matter: once
+// full, the oldest slot is overwritten in place instead of shifting 240 numbers
+// on every frame. Filling (again, after a reset) points the next write at slot 0,
+// the oldest one.
+const nextSlot = new WeakMap();
 function push(arr, v) {
-  arr.push(v);
-  if (arr.length > MAX_SAMPLES) arr.shift();
+  if (arr.length < MAX_SAMPLES) {
+    arr.push(v);
+    nextSlot.set(arr, 0);
+    return;
+  }
+  const i = nextSlot.get(arr) || 0;
+  arr[i] = v;
+  nextSlot.set(arr, (i + 1) % MAX_SAMPLES);
 }
 
 // Splits a PresentMon stream into rows. `csv` holds what one process has sent so
 // far: the unfinished line and its header.
 function readRows(csv, chunk, onRow) {
   csv.buffer += chunk;
+  let start = 0;
   let nl;
-  while ((nl = csv.buffer.indexOf('\n')) >= 0) {
-    const line = csv.buffer.slice(0, nl).replace(/\r$/, '').trim();
-    csv.buffer = csv.buffer.slice(nl + 1);
+  while ((nl = csv.buffer.indexOf('\n', start)) >= 0) {
+    const line = csv.buffer.slice(start, nl).replace(/\r$/, '').trim();
+    start = nl + 1;
     if (!line) continue;
     const fields = line.split(',');
     if (!csv.cols) {
@@ -69,6 +81,8 @@ function readRows(csv, chunk, onRow) {
     }
     try { onRow(fields); } catch { /* ignore a malformed row */ }
   }
+  if (start > 0) csv.buffer = csv.buffer.slice(start);
+  else if (csv.buffer.length > 65536) csv.buffer = '';
 }
 
 const _gameCsv = { buffer: '', cols: null };

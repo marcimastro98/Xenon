@@ -29,15 +29,28 @@ const until = async (ok) => {
   assert.ok(ok(), 'never settled');
 };
 
-test('colour frames: the bytes iCUE sends, RGB clamped to whole bytes, one report at most', () => {
+test('colour frames: the bytes iCUE sends, RGB clamped to whole bytes', () => {
   assert.deepEqual(P.COMMAND.openColours(), [0x0d, 0x00, 0x22]);
   assert.deepEqual(P.COMMAND.closeColours(), [0x05, 0x01, 0x00]);
-  assert.deepEqual(P.COMMAND.colours([]), [0x06, 0x00, 0x02, 0x00, 0x00, 0x00, 0x12, 0x00], 'the empty frame first');
+  assert.deepEqual(P.COMMAND.colours([]), [[0x06, 0x00, 0x02, 0x00, 0x00, 0x00, 0x12, 0x00]], 'the empty frame first');
   const data = P.colourData([RED, { r: -5, g: 300, b: 12.6 }, null]);
   assert.deepEqual(data, [255, 0, 0, 0, 255, 13, 0, 0, 0]);
-  assert.deepEqual(P.COMMAND.colours(data).slice(0, 8), [0x06, 0x00, 11, 0x00, 0x00, 0x00, 0x12, 0x00]);
-  const full = P.colourData(new Array(P.MAX_COLOUR_SLOTS).fill(BLUE));
-  assert.equal(P.packet(P.COMMAND.colours(full)).length, P.REPORT_BYTES);
+  const [one, ...more] = P.COMMAND.colours(data);
+  assert.deepEqual([one.slice(0, 8), more], [[0x06, 0x00, 11, 0x00, 0x00, 0x00, 0x12, 0x00], []]);
+  const fits = P.COMMAND.colours(P.colourData(new Array(167).fill(BLUE)));
+  assert.equal(fits.length, 1, '167 slots: one report, as before');
+  assert.equal(P.packet(fits[0]).length, P.REPORT_BYTES);
+});
+
+// A TITAN pump and nine LX fans (a tester's chain) is 186 slots: past one report.
+test('a long frame goes on in 07 00 reports, the bytes in order, as OpenLinkHub sends it', () => {
+  const data = P.colourData(Array.from({ length: 186 }, (_, i) => ({ r: i, g: 255 - i, b: 7 })));
+  const reports = P.COMMAND.colours(data);
+  assert.deepEqual(reports.map((r) => r.slice(0, 2)), [[0x06, 0x00], [0x07, 0x00]]);
+  assert.deepEqual(reports[0].slice(2, 8), [0x30, 0x02, 0x00, 0x00, 0x12, 0x00], 'the length is the whole frame: 186 x 3 + 2');
+  assert.deepEqual(reports.flatMap((r) => r.slice(2)).slice(6), data);
+  for (const r of reports) assert.equal(P.packet(r).length, P.REPORT_BYTES);
+  assert.equal(P.COMMAND.colours(P.colourData(new Array(P.MAX_COLOUR_SLOTS).fill(BLUE))).length, 4);
   assert.throws(() => P.colourData(new Array(P.MAX_COLOUR_SLOTS + 1).fill(BLUE)), /do not fit/);
 });
 
@@ -89,12 +102,14 @@ test('a LED keeps its id when the chain grows; its slot moves', () => {
   assert.equal(grown.slotOf.get(fan13), 52);
 });
 
-test('a device whose slots were never measured, or a chain past one report, gets no lights', () => {
+test('a device whose slots were never measured, or a chain past four reports, gets no lights', () => {
   assert.deepEqual(layoutOf([...CHAIN, { channel: 3, type: 0x01, model: 0 }]), { ok: false, why: 'unknown-leds' });
   assert.deepEqual(layoutOf([{ channel: 1, type: 0x0e, model: 0 }]), { ok: false, why: 'unknown-leds' });
-  const many = range(1, 21).map((channel) => ({ channel, type: 0x0f, model: 0 }));
+  const tester = [{ channel: 1, type: 0x11, model: 5 }, ...range(2, 10).map((channel) => ({ channel, type: 0x02, model: 0 }))];
+  assert.equal(layoutOf(tester).slots, 186, 'a TITAN pump and nine LX fans are lit');
+  const many = range(1, 38).map((channel) => ({ channel, type: 0x02, model: 0 }));
   assert.deepEqual(layoutOf(many), { ok: false, why: 'too-many-leds' });
-  assert.equal(layoutOf(many.slice(0, 20)).ok, true);
+  assert.equal(layoutOf(many.slice(0, 37)).ok, true);
   // A screen with no pump under it is still drawn, as a pump part.
   assert.deepEqual(layoutOf([{ channel: 1, type: 0x06, model: 0 }]).segments.map((s) => [s.kind, s.ledIds.length]), [['pump', 16]]);
 });
@@ -127,6 +142,12 @@ test('the session opens the colour handle once, as iCUE does, and again after th
   await s.paint(one);
   assert.deepEqual(hub.frames.slice(-2), [[], one]);
   assert.equal(s.retakes(), 1);
+  // A frame past one report: the hub takes its parts in order, each one answered.
+  const long = P.colourData(new Array(186).fill(BLUE));
+  hub.log.length = 0;
+  await s.paint(long);
+  assert.deepEqual(hub.log, ['06 00 30 02', '07 00 00 ff']);
+  assert.deepEqual(hub.frames.at(-1), long);
 });
 
 // A stand-in session whose frames finish when the test says.

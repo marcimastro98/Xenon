@@ -79,6 +79,7 @@ function applyDashboardLayout() {
   step('footballRender', () => { if (window.FootballWidget && typeof window.FootballWidget.renderWidgets === 'function') window.FootballWidget.renderWidgets(); });
   step('claudeRender', () => { if (window.ClaudeWidget && typeof window.ClaudeWidget.renderWidgets === 'function') window.ClaudeWidget.renderWidgets(); });
   step('codexRender', () => { if (window.CodexWidget && typeof window.CodexWidget.renderWidgets === 'function') window.CodexWidget.renderWidgets(); });
+  step('antigravityRender', () => { if (window.AntigravityWidget && typeof window.AntigravityWidget.renderWidgets === 'function') window.AntigravityWidget.renderWidgets(); });
   step('chatgptRender', () => { if (window.ChatGPTWidget && typeof window.ChatGPTWidget.renderWidgets === 'function') window.ChatGPTWidget.renderWidgets(); });
   step('newsRender', () => { if (window.NewsWidget && typeof window.NewsWidget.renderWidgets === 'function') window.NewsWidget.renderWidgets(); });
   step('fansRender', () => { if (window.FansWidget && typeof window.FansWidget.renderWidgets === 'function') window.FansWidget.renderWidgets(); });

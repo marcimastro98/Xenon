@@ -112,7 +112,7 @@ test('the main action wears Bit green on the brand surfaces, never inside the da
   assert.match(key, /background:\s*var\(--main\)/);
   assert.match(key, /color:\s*var\(--main-ink\)/);
 
-  const splash = read('apps/native/splash/index.html');
+  const splash = read('apps/native/splash/splash.css');
   const btn = /\.setup-btn\s*\{([^}]*)\}/.exec(splash)?.[1] ?? '';
   assert.match(btn, new RegExp(`background:\\s*${MODES.dark.main}`, 'i'));
   assert.match(btn, new RegExp(`color:\\s*${MODES.dark.mainInk}`, 'i'));

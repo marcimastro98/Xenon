@@ -38,6 +38,7 @@ function normalizeHubAssistant(source) {
     xenonEffort: aiXenon.sanitizeEffort(source.xenonEffort),
     claudeCodeModel: aiCli.sanitizeModel(source.claudeCodeModel),
     codexModel: aiCli.sanitizeModel(source.codexModel),
+    antigravityModel: aiCli.sanitizeModel(source.antigravityModel),
     // Gemini, one per role. Same sanitizer for all four: `auto`/`auto:<family>`
     // or a concrete id, anything else falls back to `auto`.
     geminiModel: aiGemini.sanitizeModel(source.geminiModel),

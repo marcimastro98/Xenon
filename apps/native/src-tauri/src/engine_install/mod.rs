@@ -11,9 +11,15 @@
 //!
 //! The copy is a seed: from then on the engine updates itself exactly as
 //! before (server/updates/self-update.js), and the shell never overwrites a NEWER
-//! engine with its older bundle.
+//! engine with its older bundle. An OLDER engine is never copied over either:
+//! the newer bundle is handed to that engine's own updater (handoff.rs).
 
 mod copy;
+pub mod handoff;
+mod handoff_launch;
+mod handoff_splash;
+mod handoff_stage;
+mod http;
 mod progress;
 #[cfg(target_os = "linux")]
 mod linux;

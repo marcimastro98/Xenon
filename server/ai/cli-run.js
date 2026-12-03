@@ -1,5 +1,5 @@
 'use strict';
-// Runs the Claude Code or Codex program once for the assistant: a clean environment, a time
+// Runs the Claude Code, Codex or Antigravity program once for the assistant: a clean environment, a time
 // limit, capped output, and a second try without a flag an older version does not know.
 
 const { spawn } = require('node:child_process');
@@ -10,6 +10,7 @@ const { TIMEOUT_MS, MAX_STDOUT, MAX_STDERR } = require('./cli-limits.js');
 const STRIP_ENV = Object.freeze({
   claudecode: ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN'],
   codex: ['OPENAI_API_KEY', 'CODEX_API_KEY'],
+  antigravity: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'],
 });
 function childEnv(provider) {
   const env = Object.assign({}, process.env);
@@ -21,6 +22,10 @@ function childEnv(provider) {
 // Codex, offline, retries "waiting for network" for as long as it is let.
 // `signal`: an AbortSignal; the user pressed Cancel, so the child is killed and
 // the result says `cancelled` rather than looking like a failure.
+/**
+ * @param {{ cmd: string, pre: string[] }} exe @param {string[]} args
+ * @param {{ input?: string, timeoutMs?: number, env?: NodeJS.ProcessEnv, cwd?: string, abortOn?: RegExp | null, signal?: AbortSignal | null }} [opts]
+ */
 function run(exe, args, { input = '', timeoutMs = TIMEOUT_MS, env, cwd, abortOn = null, signal = null } = {}) {
   return new Promise((resolve) => {
     if (signal && signal.aborted) { resolve({ code: -1, stdout: '', stderr: '', timedOut: false, aborted: false, cancelled: true }); return; }
@@ -57,7 +62,10 @@ function run(exe, args, { input = '', timeoutMs = TIMEOUT_MS, env, cwd, abortOn 
 // dropped and the call tried again, rather than the whole provider failing on
 // a program one release older than this code. Only flags that are about tidiness
 // are optional; the ones that keep tools off are not.
-const UNKNOWN_FLAG_RE = /(?:unknown option|unexpected argument)\s+'(--[a-z0-9-]+)/i;
+// "error: unknown option '--x'" (Node), "error: unexpected argument '--x'" (Rust), "Error: unknown
+// flag: --x" (Go). Only at the start of a line: the program's own complaint, never words the
+// model got printed somewhere in the middle of a notice.
+const UNKNOWN_FLAG_RE = /^(?:error:\s*)?(?:unknown option|unexpected argument|unknown flag:?)\s+'?(--[a-z0-9-]+)/im;
 async function runWithOptional(exe, build, optional, opts) {
   const skip = new Set();
   for (let i = 0; i <= optional.length; i++) {

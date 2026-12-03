@@ -175,14 +175,15 @@
 .cx-thread-foot { flex: 0 0 auto; }
 
 /* ── decisions ── */
-.cx-decs { flex: 0 0 auto; min-height: 0; max-height: 64cqh; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+/* A card waiting on you takes the room it needs, the sessions below give theirs up first. */
+.cx-decs { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
 @container cx (min-width: 860px) {
   .cx-decs.is-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .cx-decs.is-pair > .cx-muted { grid-column: 1 / -1; }
 }
 .cx-dec {
   --cx-dec: var(--cx-warn);
-  flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; max-height: 64cqh; box-sizing: border-box;
+  flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; box-sizing: border-box;
   padding: 12px 14px; border-radius: 12px;
   background: color-mix(in srgb, var(--cx-dec) 10%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cx-dec) 48%, transparent);
@@ -192,11 +193,14 @@
 .cx-dec-kind { flex: 0 0 auto; font-weight: 750; color: var(--cx-dec); }
 .cx-dec-where { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cx-dec-timer { margin-left: auto; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.cx-dec-body { flex: 0 1 auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+/* A request is drawn whole above its keys and never scrolls on its own: reaching Allow means
+   reading past all of it (the bridge sends at most 8 lines, 800 characters, 12 files). The card
+   grows and the list of cards scrolls. */
+.cx-dec-body { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
 .cx-dec-what { font-size: clamp(15px, 4.4cqh, 19px); font-weight: 720; letter-spacing: -0.01em; }
 .cx-dec-cmd {
   font-family: var(--cx-mono); font-size: 13px; line-height: 1.45; background: var(--cx-code); border-radius: 8px; padding: 8px 10px;
-  white-space: pre-wrap; word-break: break-word; max-height: 7.2em; overflow-y: auto;
+  white-space: pre-wrap; word-break: break-word;
 }
 .cx-dec-cmd.is-files { display: flex; flex-direction: column; gap: 3px; white-space: normal; }
 .cx-file { display: flex; gap: 10px; min-width: 0; }

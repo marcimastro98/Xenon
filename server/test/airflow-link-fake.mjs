@@ -34,7 +34,7 @@ export function fakeLinkHub(o = {}) {
   const list = [channels.length, ...channels.flat()];
   const split = 506;
   const hub = {
-    mode: 'hardware', open: null, colours: null, frames: [], reads: 0, log: [], speeds: new Map(), queue: [], stale: [], silent: false, clock: 0, lastAt: 0,
+    mode: 'hardware', open: null, colours: null, part: null, frames: [], reads: 0, log: [], speeds: new Map(), queue: [], stale: [], silent: false, clock: 0, lastAt: 0,
     firmware: o.firmware ?? [3, 11, 646], rpm: o.rpm ?? [null, 2400, 900], temps: o.temps ?? [null, 312, 290],
   };
   const answer = (op, status, type = [0, 0], data = []) => {
@@ -59,6 +59,10 @@ export function fakeLinkHub(o = {}) {
     if (hub.open === 0x21) return answer(op, 0, TYPE.temps, readingsData(hub.temps));
     return answer(op, 0x01);
   }
+  function colourPart(op) {
+    if (hub.part.got.length === hub.part.want) { hub.frames.push(hub.part.got); hub.part = null; }
+    return answer(op, 0);
+  }
   function onWrite(cmd) {
     const op = cmd[0];
     if (hub.silent) return;
@@ -71,8 +75,15 @@ export function fakeLinkHub(o = {}) {
     if (op === 0x05 && cmd[2] === 0x00) { const was = hub.colours != null; hub.colours = null; return answer(op, was ? 0 : 0x01); }
     if (op === 0x06 && cmd[1] === 0x00) {
       if (hub.mode !== 'software' || hub.colours !== 0x22 || cmd[6] !== 0x12 || cmd[7] !== 0x00) return answer(op, 0x03);
-      hub.frames.push([...cmd.subarray(8, 8 + (cmd[2] | (cmd[3] << 8)) - 2)]);
-      return answer(op, 0);
+      const want = (cmd[2] | (cmd[3] << 8)) - 2;
+      hub.part = { want, got: [...cmd.subarray(8, 8 + want)] };
+      return colourPart(op);
+    }
+    // A frame longer than one report goes on in 07 00 reports.
+    if (op === 0x07 && cmd[1] === 0x00) {
+      if (hub.mode !== 'software' || hub.colours !== 0x22 || !hub.part) return answer(op, 0x03);
+      hub.part.got.push(...cmd.subarray(2, 2 + hub.part.want - hub.part.got.length));
+      return colourPart(op);
     }
     if (op === 0x02) return answer(op, 0, [hub.firmware[0], hub.firmware[1]], [hub.firmware[2] & 0xff, hub.firmware[2] >> 8]);
     if (op === 0x0d) {

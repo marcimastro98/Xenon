@@ -71,6 +71,7 @@
     "wg.w.lighting": "<strong>Illuminazione.</strong> Colore, effetti e modalità per ogni dispositivo, per i dispositivi iCUE e per le luci in rete come WLED, Hue e Nanoleaf. I dispositivi iCUE solo su Windows.",
     "wg.w.claude": "<strong>Claude Code.</strong> Dopo che hai collegato Claude Code dal riquadro: i limiti di 5 ore e settimanali, ogni sessione attiva e cosa sta facendo, e le richieste di permesso a cui puoi rispondere dal riquadro.",
     "wg.w.codex": "<strong>Codex.</strong> Per OpenAI Codex nell’app ChatGPT, nel tuo editor o nel terminale: le finestre di utilizzo del tuo piano e i token al giorno, e dopo che hai collegato Codex dal riquadro, ogni sessione attiva e le richieste a cui puoi rispondere dal riquadro.",
+    "wg.w.antigravity": "<strong>Antigravity.</strong> Per la CLI Antigravity di Google, agy: chiedigli qualcosa o continua una delle sue conversazioni, sempre nella sua sandbox, e guarda i token usati ogni giorno. Dopo che hai collegato agy dal riquadro, mostra anche ogni sessione attiva e le richieste a cui puoi rispondere dal riquadro.",
     "wg.shot.sys": "Il riquadro Sistema: grafici di CPU, GPU, RAM e disco C, poi ping, latenza e velocità di rete, con le tab Volume e Microfono in alto",
     "wg.cap.sys": "Il riquadro Sistema, con Volume e Microfono come tab.",
     "wg.h.stream": "Streaming",

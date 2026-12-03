@@ -76,6 +76,18 @@ function linkWanted(model, checking) {
   return model.drive !== 'off' || checking;
 }
 
+/**
+ * A LINK hub on this PC that Xenon does not hold, for the Lighting page: until something takes
+ * it, it shows only the look saved in it, and none when iCUE's memory look was turned off.
+ * 'not-allowed': the Fans menu's switch is off; 'airflow-off': allowed, but Airflow neither
+ * watches nor drives. Null with no hub, a held one, or another program on it.
+ * @param {any} status the loop's last status @param {any} model the store's model
+ */
+function idleLinkHub(status, model) {
+  if (status?.unavailable?.link !== 'link-off') return null;
+  return model?.options?.linkHub === true ? 'airflow-off' : 'not-allowed';
+}
+
 // The LINK hub over this OS's USB reports (Windows reads give the report id first).
 // The hub's lights join the lighting list while the driver holds it.
 function hubLights() {
@@ -121,4 +133,4 @@ function driversFor({ platform = process.platform, dataDir, laptop = platform ==
   return { drivers: [notOnLaptop(hwmon, laptop), link], none: null, stop: () => watchdog.stop(), hubLights: lights.why };
 }
 
-module.exports = { driversFor, linuxLaptop, heldNote, notOnLaptop, linkWanted, HELD_FILE };
+module.exports = { driversFor, linuxLaptop, heldNote, notOnLaptop, linkWanted, idleLinkHub, HELD_FILE };

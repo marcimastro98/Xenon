@@ -16,16 +16,23 @@ function u16(n) { const b = Buffer.alloc(2); b.writeUInt16LE(n, 0); return b; }
 function u32(n) { const b = Buffer.alloc(4); b.writeUInt32LE(n >>> 0, 0); return b; }
 function i32(n) { const b = Buffer.alloc(4); b.writeInt32LE(n, 0); return b; }
 
-// Minimal proto-4 controller blob: no modes, one zone, no segments.
-function controllerBlob({ name, vendor, zoneLeds, numLeds }) {
+// Minimal proto-4 controller blob: the modes given (none by default), one zone, no segments.
+function modeBlob({ name, flags, colorMode }) {
+  return Buffer.concat([
+    str(name), i32(0), u32(flags), u32(0), u32(0), u32(0), u32(0), u32(0), u32(0), u32(0), u32(0), u32(0), u32(colorMode),
+    u16(1), u32(0x0000ff),   // one mode colour
+  ]);
+}
+function controllerBlob({ name, vendor, zoneLeds, numLeds, modes = [] }) {
   return Buffer.concat([
     u32(0),            // data_size (unused by the parser)
     u32(0),            // device type
     str(name),
     str(vendor),
     str('desc'), str('1.0'), str('serial'), str('loc'),
-    u16(0),            // numModes
+    u16(modes.length), // numModes
     i32(0),            // active mode
+    ...modes.map(modeBlob),
     u16(1),            // numZones
     str('Zone 1'), i32(0), u32(0), u32(zoneLeds), u32(zoneLeds),
     u16(0),            // matrixLen
@@ -49,6 +56,12 @@ test('openrgb splitHostPort defaults to 6742 and honours an explicit port', () =
   assert.deepEqual(openrgb._splitHostPort(' 127.0.0.1 '), { ip: '127.0.0.1', port: 6742 });
 });
 
+test('openrgb splitHostPort reads an IPv6 address bare or in brackets', () => {
+  assert.deepEqual(openrgb._splitHostPort('::1'), { ip: '::1', port: 6742 });
+  assert.deepEqual(openrgb._splitHostPort('[::1]'), { ip: '::1', port: 6742 });
+  assert.deepEqual(openrgb._splitHostPort('[fe80::2]:7000'), { ip: 'fe80::2', port: 7000 });
+});
+
 test('openrgb parseController reads name/vendor/LED count (proto 4)', () => {
   const blob = controllerBlob({ name: 'ASUS Aura MB', vendor: 'ASUSTek', zoneLeds: 10, numLeds: 10 });
   const info = openrgb._parseController(blob, 4);
@@ -56,6 +69,13 @@ test('openrgb parseController reads name/vendor/LED count (proto 4)', () => {
   assert.equal(info.vendor, 'ASUSTek');
   assert.equal(info.numLeds, 10);
   assert.equal(openrgb._parseLedCount(blob, 4), 10);
+});
+
+test('openrgb parseController reads each mode name, flags and colour mode (proto 4)', () => {
+  const modes = [{ name: 'Direct', flags: 1 << 5, colorMode: 1 }, { name: 'Rainbow Wave', flags: 1 | 1 << 9, colorMode: 0 }];
+  const info = openrgb._parseController(controllerBlob({ name: 'Corsair DDR5', vendor: 'Corsair', zoneLeds: 10, numLeds: 10, modes }), 4);
+  assert.deepEqual(info.modes, modes);
+  assert.equal(info.numLeds, 10, 'the blob is read through to its LED count');
 });
 
 test('openrgb parseController falls back to the zone LED sum when numLeds is 0', () => {
@@ -72,4 +92,20 @@ test('openrgb skips Corsair controllers so it never fights iCUE', () => {
   assert.ok(openrgb._isCorsairController({ name: 'Corsair Vengeance RGB', vendor: '' }));
   assert.ok(openrgb._isCorsairController({ name: 'K95 Platinum', vendor: 'Corsair' }));
   assert.ok(!openrgb._isCorsairController({ name: 'ASUS Aura MB', vendor: 'ASUSTek' }));
+});
+
+// OpenRGB is never found by Scan (lighting-external.js: manualOnly): the guide says to add it,
+// and the address of this PC is already in the field.
+test('the OpenRGB guide says to add it with this PC address, in every language, and never to scan', async () => {
+  const fs = await import('node:fs');
+  const dir = new URL('../js/i18n/', import.meta.url);
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
+    const line = fs.readFileSync(new URL(file, dir), 'utf8').split('\n').find((l) => l.includes('lighting_desc_openrgb:'));
+    assert.ok(line, file);
+    assert.match(line, /127\.0\.0\.1/, file);
+    assert.match(line, /SDK Server/, file);
+    assert.doesNotMatch(line, /Settings → SDK Server|⚠/, file);
+  }
+  const page = fs.readFileSync(new URL('../js/lighting/lighting-connections.js', import.meta.url), 'utf8');
+  assert.match(page, /if \(p\.id === 'openrgb' && !hereAdded\) input\.value = OPENRGB_HERE;/);
 });

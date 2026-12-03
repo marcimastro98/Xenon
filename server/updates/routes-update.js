@@ -100,10 +100,12 @@ const branches = {
     // Hand off to the external applier (elevated, detached). Only valid once a
     // build is staged; from here the swap happens outside this process.
     // The port is this server's, so an install on XENON_PORT updates itself
-    // and not whatever else listens on 3030.
+    // and not whatever else listens on 3030. Quiet: no browser tab opens when
+    // the update is done. Whoever asked already shows the dashboard and reloads
+    // it (a dashboard, the app); a tab opens only at sign-in, by its setting.
     try {
       await readBody(req);
-      json(selfUpdate.apply({ port: PORT }));
+      json(selfUpdate.apply({ port: PORT, quiet: true }));
     } catch (e) { err500(e.message); }
   },
 

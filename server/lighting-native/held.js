@@ -28,10 +28,23 @@ function addSource(source) {
 function setChangeHook(fn) { onChange = typeof fn === 'function' ? fn : null; }
 function changed() { if (onChange) onChange(); }
 
+/** @typedef {{ id: string, name: string, maker: string, why: string }} IdleController */
+/** @type {Set<() => IdleController[]>} */
+const idlers = new Set();
+
+// Controllers a holder takes only at times and does not hold now, with why (Airflow's LINK hub
+// while Airflow is off): the Lighting page says so, instead of a light dark for no reason.
+/** @param {() => IdleController[]} fn @returns {() => void} removes it */
+function addIdle(fn) {
+  idlers.add(fn);
+  return () => { idlers.delete(fn); };
+}
+const idle = () => [...idlers].flatMap((fn) => fn());
+
 const devices = () => [...sources].flatMap((s) => s.devices());
 const owns = (/** @type {string} */ id) => [...sources].some((s) => s.owns(id));
 /** @returns {boolean} whether a source took the device */
 const write = (dev, colors) => [...sources].some((s) => s.write(dev, colors));
 const off = () => Promise.all([...sources].map((s) => s.off().catch(() => {}))).then(() => {});
 
-module.exports = { addSource, setChangeHook, changed, devices, owns, write, off };
+module.exports = { addSource, setChangeHook, changed, devices, owns, write, off, addIdle, idle };

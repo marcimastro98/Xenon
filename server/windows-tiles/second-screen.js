@@ -259,7 +259,7 @@ function createSecondScreen({
     return { ok: devconOk(r), raw: r };
   }
 
-  return { requirements, installDriver, createDisplay, removeDisplay, buildConfigXml };
+  return { supported, requirements, installDriver, createDisplay, removeDisplay, buildConfigXml };
 }
 
 module.exports = { createSecondScreen, buildConfigXml, VDD_HWID, CONFIG_PATH };

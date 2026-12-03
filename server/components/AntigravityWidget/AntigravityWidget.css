@@ -1,0 +1,188 @@
+/* Antigravity widget. The cockpit language of the Codex and Claude Code tiles: grey and quiet at
+   rest, colour only where something needs a person (accent = working, amber = this needs you,
+   red = cannot be undone). A state is a word in colour, never a dot. Laid out by the tile's own
+   size (container queries) so it reads on the Edge and folds down on a phone. */
+
+.antigravity-widget-mount,
+.agy-overlay {
+  --agy-ink: var(--text, #eef0f2);
+  --agy-2: color-mix(in srgb, var(--agy-ink) 66%, transparent);
+  --agy-3: color-mix(in srgb, var(--agy-ink) 45%, transparent);
+  --agy-line: color-mix(in srgb, var(--agy-ink) 11%, transparent);
+  --agy-well: color-mix(in srgb, var(--agy-ink) 5.5%, transparent);
+  --agy-go: var(--accent, #1ed760);
+  --agy-on-go: var(--on-accent, #06121f);
+  --agy-warn: var(--color-warn, #f0b84f);
+  --agy-crit: var(--color-danger, #ff6268);
+  --agy-code: rgba(0, 0, 0, 0.3);
+  --agy-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+:root[data-appearance="light"] .antigravity-widget-mount,
+:root[data-appearance="light"] .agy-overlay { --agy-code: color-mix(in srgb, var(--agy-ink) 7%, transparent); }
+
+.antigravity-widget-mount {
+  height: 100%; min-height: 0; box-sizing: border-box; padding: 12px 14px;
+  container-type: size; container-name: agy; color: var(--agy-ink);
+}
+.agy-wrap { display: flex; flex-direction: column; gap: 10px; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+.agy-top { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+.agy-title { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.agy-faces { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--agy-well); box-shadow: inset 0 0 0 1px var(--agy-line); }
+.agy-face {
+  appearance: none; border: 0; background: transparent; cursor: pointer; min-height: 28px; padding: 0 10px;
+  border-radius: 7px; font: inherit; font-size: 12px; font-weight: 650; color: var(--agy-2);
+}
+.agy-face:hover { color: var(--agy-ink); }
+.agy-face.is-on { color: var(--agy-ink); background: color-mix(in srgb, var(--agy-ink) 13%, transparent); }
+
+.agy-link-btn, .agy-refresh, .agy-stop, .agy-target {
+  appearance: none; border: 0; cursor: pointer; font: inherit; font-size: 11.5px; font-weight: 650; white-space: nowrap;
+  min-height: 28px; padding: 0 10px; border-radius: 8px; color: var(--agy-2);
+  background: var(--agy-well); box-shadow: inset 0 0 0 1px var(--agy-line);
+}
+.agy-link-btn:hover, .agy-refresh:hover, .agy-target:hover { color: var(--agy-ink); background: color-mix(in srgb, var(--agy-ink) 12%, transparent); }
+.agy-link-btn.is-on { color: var(--agy-go); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agy-go) 40%, transparent); }
+.agy-refresh { width: 28px; padding: 0; display: grid; place-items: center; }
+.agy-refresh::before {
+  content: ''; width: 13px; height: 13px; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 5.7'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.agy-stop { color: var(--agy-crit); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agy-crit) 45%, transparent); }
+.agy-link-btn:disabled, .agy-refresh:disabled { opacity: 0.45; cursor: default; }
+.agy-link-btn:focus-visible, .agy-refresh:focus-visible, .agy-stop:focus-visible, .agy-target:focus-visible,
+.agy-face:focus-visible, .agy-chip:focus-visible, .agy-item:focus-visible, .agy-send:focus-visible { outline: 2px solid var(--agy-ink); outline-offset: 2px; }
+
+.agy-state { flex: 1 1 auto; display: grid; place-items: center; text-align: center; font-size: 13px; line-height: 1.5; color: var(--agy-2); padding: 0 14px; }
+.agy-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.agy-run-err { flex: 0 0 auto; font-size: 12px; color: var(--agy-crit); }
+.agy-run-note { flex: 0 0 auto; font-size: 11.5px; color: var(--agy-2); overflow-wrap: anywhere; }
+
+/* ── approval cards ── */
+.agy-decs { flex: 0 1 auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; max-height: 70cqh; overflow-y: auto; }
+.agy-dec {
+  --agy-dec: var(--agy-warn);
+  flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
+  background: color-mix(in srgb, var(--agy-dec) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agy-dec) 48%, transparent);
+}
+.agy-dec.is-risky { --agy-dec: var(--agy-crit); }
+.agy-dec-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.agy-dec-what { flex: 0 0 auto; font-size: 15px; font-weight: 720; }
+.agy-dec-who { min-width: 0; font-size: 12px; color: var(--agy-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The card draws the whole command above its keys and never scrolls it: reaching Allow means
+   reading past all of it (the bridge sends at most 8 lines, 800 characters). */
+.agy-dec-body { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.agy-dec-cmd {
+  margin: 0; font-family: var(--agy-mono); font-size: 13px; line-height: 1.45; background: var(--agy-code); border-radius: 8px; padding: 8px 10px;
+  white-space: pre-wrap; word-break: break-word;
+}
+.agy-dec-risks { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: 12.5px; font-weight: 650; }
+.agy-risk.is-irreversible { color: var(--agy-crit); }
+.agy-risk.is-publish, .agy-risk.is-network { color: var(--agy-warn); }
+.agy-dec-timer { font-variant-numeric: tabular-nums; }
+.agy-dec-acts { display: flex; gap: 8px; flex: 0 0 auto; }
+.agy-key {
+  position: relative; overflow: hidden; flex: 1 1 0; min-height: 46px; padding: 0 12px;
+  appearance: none; border: 0; border-radius: 10px; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 750;
+  -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation;
+}
+.agy-key.is-allow { background: var(--agy-go); color: var(--agy-on-go); }
+.agy-key.is-deny { background: color-mix(in srgb, var(--agy-ink) 13%, transparent); color: var(--agy-ink); }
+.agy-key.is-quiet { background: transparent; color: var(--agy-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agy-ink) 26%, transparent); }
+.agy-key:hover:not(:disabled) { filter: brightness(1.08); }
+.agy-key:disabled { opacity: 0.42; cursor: default; }
+.agy-key:focus-visible { outline: 2px solid var(--agy-ink); outline-offset: 2px; }
+.agy-key .ak-label { position: relative; }
+.agy-key.is-hold { background: color-mix(in srgb, var(--agy-crit) 16%, transparent); color: var(--agy-ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--agy-crit) 70%, transparent); }
+.agy-key .ak-fill { position: absolute; inset: 0; background: var(--agy-crit); transform: scaleX(0); transform-origin: left center; }
+.agy-key.is-holding .ak-fill { transform: scaleX(1); transition: transform var(--ak-hold, 900ms) linear; }
+.agy-key.is-holding { color: #fff; }
+.agy-dec.is-arming .agy-key { opacity: 0.5; }
+
+/* ── live face ── */
+.agy-strip { flex: 0 0 auto; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.agy-chip {
+  appearance: none; border: 0; cursor: pointer; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+  min-height: 30px; padding: 0 10px; border-radius: 8px; background: var(--agy-well); box-shadow: inset 0 0 0 1px var(--agy-line);
+  font: inherit; font-size: 12px; color: var(--agy-2); max-width: 200px; white-space: nowrap;
+}
+.agy-chip.is-on { color: var(--agy-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agy-ink) 40%, transparent); }
+.agy-chip-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.agy-chip-s { flex: 0 0 auto; font-size: 11px; color: var(--agy-3); }
+.agy-chip-s.is-working { color: var(--agy-go); }
+
+.agy-pills { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.agy-pills .cs-wrap { flex: 0 1 auto; min-width: 0; }
+.agy-pills .cs-trigger { min-height: 28px; padding: 2px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 650; color: var(--agy-2); }
+.agy-sel { min-height: 28px; border-radius: 8px; padding: 2px 8px; font: inherit; font-size: 11.5px; font-weight: 650; }
+
+.agy-msgs { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.agy-msg { padding: 7px 10px; border-radius: 9px; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.agy-msg.is-user { align-self: flex-end; max-width: 86%; white-space: pre-wrap; background: color-mix(in srgb, var(--agy-ink) 12%, transparent); }
+.agy-msg.is-agent { align-self: stretch; display: flex; flex-direction: column; gap: 4px; background: var(--agy-well); color: var(--agy-ink); }
+.agy-msg-tools { font-size: 11px; color: var(--agy-3); }
+.agy-msg-text p { margin: 0 0 6px; }
+.agy-msg-text p:last-child { margin-bottom: 0; }
+.agy-msg-text code { font-family: var(--agy-mono); font-size: 0.92em; padding: 1px 4px; border-radius: 4px; background: var(--agy-code); }
+.agy-msg-text pre { margin: 4px 0; padding: 8px 10px; border-radius: 8px; background: var(--agy-code); overflow-x: auto; font-family: var(--agy-mono); font-size: 11.5px; }
+.agy-msg-text pre code { padding: 0; background: none; }
+.agy-msg-text a { color: var(--agy-go); }
+
+.agy-composer {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 10px;
+  border-radius: 10px; background: var(--agy-well); box-shadow: inset 0 0 0 1px var(--agy-line);
+}
+.agy-composer:focus-within { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--agy-ink) 45%, transparent); }
+.agy-target { flex: 0 0 auto; }
+.agy-input { flex: 1 1 auto; min-width: 0; min-height: 30px; border: 0; background: transparent; color: var(--agy-ink); font: inherit; font-size: 13px; outline: none; padding: 0; }
+.agy-input::placeholder { color: var(--agy-3); }
+.agy-send {
+  appearance: none; border: 0; cursor: pointer; flex: 0 0 auto; font: inherit; font-size: 12.5px; font-weight: 700;
+  min-height: 32px; padding: 0 14px; border-radius: 8px; background: var(--agy-go); color: var(--agy-on-go);
+}
+.agy-send:disabled { opacity: 0.45; cursor: default; }
+
+/* ── usage and chats ── */
+.agy-stats { flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.agy-stat { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 9px; background: var(--agy-well); box-shadow: inset 0 0 0 1px var(--agy-line); }
+.agy-stat-l { font-size: 11.5px; color: var(--agy-2); font-weight: 650; }
+.agy-stat-v { font-size: 16px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.agy-days { flex: 1 1 clamp(56px, 26cqh, 150px); min-height: 48px; display: flex; align-items: flex-end; gap: 3px; }
+.agy-day { flex: 1 1 0; min-width: 2px; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--agy-ink) 30%, transparent); }
+.agy-day.is-zero { background: color-mix(in srgb, var(--agy-ink) 12%, transparent); }
+.agy-day.is-today { background: var(--agy-go); }
+/* The chart takes the room a tall tile has; the model rows keep their own height under it. */
+.agy-days ~ .agy-list { flex: 0 1 auto; }
+.agy-list-head { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--agy-2); }
+.agy-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; }
+.agy-mitem { display: flex; flex-direction: column; gap: 5px; padding: 7px 10px; border-radius: 8px; background: var(--agy-well); }
+.agy-mrow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; }
+.agy-mrow-n { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agy-mrow-v { flex: 0 0 auto; color: var(--agy-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+.agy-bar { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--agy-ink) 10%, transparent); overflow: hidden; }
+.agy-bar-fill { display: block; height: 100%; border-radius: 3px; background: var(--agy-go); }
+
+.agy-item {
+  appearance: none; border: 0; cursor: pointer; text-align: left; font: inherit; color: inherit;
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 9px;
+  background: var(--agy-well); min-width: 0; flex: 0 0 auto;
+}
+.agy-item:hover { background: color-mix(in srgb, var(--agy-ink) 9%, transparent); }
+.agy-item-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.agy-item-title { font-size: 12.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agy-item-sub { font-size: 11px; color: var(--agy-3); font-variant-numeric: tabular-nums; }
+.agy-item-status { flex: 0 0 auto; font-size: 11.5px; font-weight: 600; color: var(--agy-3); }
+.agy-item-status.is-active { color: var(--agy-go); }
+
+/* Three keys do not fit a narrow tile side by side: "Answer in agy" moves under the other two. */
+@container agy (max-width: 420px) {
+  .agy-dec-acts { flex-wrap: wrap; }
+  .agy-dec-acts .agy-key.is-quiet { order: 3; flex-basis: 100%; }
+  .agy-stats { grid-template-columns: minmax(0, 1fr); }
+  .agy-stat { flex-direction: row; justify-content: space-between; align-items: baseline; }
+}
+@container agy (max-height: 260px) { .agy-pills, .agy-strip { display: none; } }
+@media (pointer: coarse) {
+  .agy-face, .agy-link-btn, .agy-refresh, .agy-stop, .agy-target, .agy-chip, .agy-pills .cs-trigger, .agy-sel, .agy-send { min-height: 44px; }
+  .agy-refresh { width: 44px; }
+}

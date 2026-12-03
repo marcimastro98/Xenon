@@ -4,11 +4,12 @@
 // terminal) is no decision.
 
 const {
-  APPROVAL_TTL_MS, URGENT_AFTER_MS, MAX_PENDING, MAX_INPUT_CHARS, MAX_PLAN_CHARS, PLAN_MODES,
+  APPROVAL_TTL_MS, URGENT_AFTER_MS, MAX_PENDING, MAX_PLAN_CHARS, PLAN_MODES,
 } = require('./bridge-limits.js');
 const { str, num, projectName } = require('./bridge-clamp.js');
 const { isDestructive, describeRisk } = require('./bridge-risk.js');
 const { describeTool } = require('./bridge-describe.js');
+const { cardText } = require('./bridge-card-text.js');
 const { describeQuestions, planFeedbackMessage } = require('./bridge-questions.js');
 const { HANDBACK_MS, handBackKey } = require('./bridge-mod.js');
 
@@ -48,14 +49,14 @@ function makeApprovals({ options, now, sessions, pending, issued, setWait, clear
     const tool = str(d.tool_name, 60) || 'tool';
     const isPlanTool = tool === 'ExitPlanMode';
     const questions = tool === 'AskUserQuestion' ? describeQuestions(d.tool_input) : null;
-    // What is being approved, in full. When it does not fit on the card, the
-    // card would show a harmless start while the rest ran unseen (an 800
-    // character `echo` followed by `; curl … | sh`), so the decision goes
-    // back to Claude Code's own terminal prompt, which shows all of it. The
-    // risk labels and the hold-to-confirm judge the full text, never the cut.
+    // What is being approved, whole and unchanged (bridge-card-text.js). When the
+    // card cannot show all of it (an 800 character `echo` followed by
+    // `; curl … | sh`, blank lines pushing the end out of sight), the decision
+    // goes back to Claude Code's own terminal prompt, which shows all of it. The
+    // risk labels and the hold-to-confirm judge the text as sent, never as drawn.
     const full = describeTool(tool, d.tool_input, Number.MAX_SAFE_INTEGER, true);
-    if (!isPlanTool && !questions && full.length > MAX_INPUT_CHARS) return null;
-    const detail = full;
+    const detail = isPlanTool || questions ? full : cardText(full);
+    if (detail === null) return null;
 
     // Too many already waiting → refuse to queue another. The caller hands this
     // back to the terminal rather than letting the tile become a backlog.
@@ -85,12 +86,12 @@ function makeApprovals({ options, now, sessions, pending, issued, setWait, clear
       choices: isPlan ? planChoices(s) : null,
       // Server-side only: the input exactly as Claude Code sent it, to echo back.
       input: isPlan && d.tool_input && typeof d.tool_input === 'object' && !Array.isArray(d.tool_input) ? d.tool_input : {},
-      risks: describeRisk(tool, detail, (s && s.cwd) || str(d.cwd, 400)),
+      risks: describeRisk(tool, full, (s && s.cwd) || str(d.cwd, 400)),
       task: (s && s.task) || '',
       model: (s && s.model) || '',
       createdAt,
       expiresAt: createdAt + ttlMs,
-      urgentAt: isDestructive(tool, detail) ? createdAt : createdAt + Math.min(URGENT_AFTER_MS, ttlMs / 2),
+      urgentAt: isDestructive(tool, full) ? createdAt : createdAt + Math.min(URGENT_AFTER_MS, ttlMs / 2),
       handBackKey: o.fromMod ? handBackKey(sessionId, tool) : '',
       resolve: null,
       timer: null,

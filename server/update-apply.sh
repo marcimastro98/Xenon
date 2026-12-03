@@ -132,6 +132,11 @@ write_result() { # $1 = a JSON object as text
   json_write_atomic "$RESULT_PATH" "$1"
 }
 
+# Every copy (backup, swap, rollback) goes through copy_tree: rsync, or find and
+# tar where there is no rsync. Loaded now, before any file of this install moves.
+# shellcheck source=updates/copy-tree.sh
+. "$SERVER_DIR/updates/copy-tree.sh"
+
 read_pkg_version() { # $1 = directory holding package.json
   [ -n "$NODE_BIN" ] || return 0
   "$NODE_BIN" -e '
@@ -442,7 +447,7 @@ die() { # $1 = message
   esac
   # Failures before the copy never modified the install — there is nothing to
   # roll back, the tree is already in its pre-update state. Restoring anyway
-  # would be WORSE than a no-op: a backup rsync that failed PARTWAY already
+  # would be WORSE than a no-op: a backup copy that failed PARTWAY already
   # holds server/server.js, and against that partial backup
   # remove_update_additions reads every file the copy never reached as "added
   # by the update" and deletes it from the untouched original install. So the
@@ -455,7 +460,7 @@ die() { # $1 = message
   # files — stop it before restoring.
   stop_server
   if [ "$TREE_TOUCHED" = "1" ] && [ -f "$BACKUP_DIR/server/server.js" ]; then
-    if rsync -a "$BACKUP_DIR"/ "$ROOT_DIR"/ 2>/dev/null; then
+    if copy_tree "$BACKUP_DIR" "$ROOT_DIR" 2>/dev/null; then
       log 'rolled back from backup'
       restored=1
     else
@@ -522,13 +527,8 @@ fi
 PHASE='backup'
 rm -rf "$BACKUP_DIR" 2>/dev/null
 mkdir -p "$BACKUP_DIR" || die 'could not create the backup folder'
-rsync -a \
-  --exclude 'node_modules/' \
-  --exclude 'node_modules.xenon-rollback/' \
-  --exclude '/node-runtime/' \
-  --exclude 'server/data/' \
-  --exclude '.git/' \
-  "$ROOT_DIR"/ "$BACKUP_DIR"/ || die 'backup failed'
+copy_tree "$ROOT_DIR" "$BACKUP_DIR" \
+  'node_modules/' 'node_modules.xenon-rollback/' '/node-runtime/' 'server/data/' '.git/' || die 'backup failed'
 log 'backup done'
 
 # 2) Stop the running server (frees the port and any file handles).
@@ -541,7 +541,7 @@ stop_server
 #    under server/data is untouched. Excluded defensively anyway.
 PHASE='copy'
 TREE_TOUCHED=1
-rsync -a --exclude 'server/data/' "$APP_DIR"/ "$ROOT_DIR"/ || die 'copy failed'
+copy_tree "$APP_DIR" "$ROOT_DIR" 'server/data/' || die 'copy failed'
 log 'files copied'
 
 # 3b) Remove files the previous version shipped that the new one no longer does.

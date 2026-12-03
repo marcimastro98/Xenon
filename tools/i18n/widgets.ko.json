@@ -71,6 +71,7 @@
     "wg.w.lighting": "<strong>조명.</strong> iCUE 장치와 WLED, Hue, Nanoleaf 같은 네트워크 조명의 색, 효과, 장치별 모드. iCUE 장치는 Windows 전용입니다.",
     "wg.w.claude": "<strong>Claude Code.</strong> 타일에서 Claude Code를 연결하면 5시간 한도와 주간 한도, 실행 중인 각 세션과 그 세션이 하는 일, 그리고 타일에서 답할 수 있는 권한 요청을 보여 줍니다.",
     "wg.w.codex": "<strong>Codex.</strong> ChatGPT 앱, 에디터, 터미널의 OpenAI Codex용입니다. 요금제 사용량 구간과 일별 토큰을 보여 주고, 타일에서 Codex를 연결하면 실행 중인 각 세션과 타일에서 답할 수 있는 요청도 보여 줍니다.",
+    "wg.w.antigravity": "<strong>Antigravity.</strong> Google의 Antigravity CLI(agy)용입니다. 질문하거나 대화를 이어 갈 수 있고 항상 샌드박스 안에서 실행되며, 일별 토큰을 보여 줍니다. 타일에서 agy를 연결하면 실행 중인 각 세션과 타일에서 답할 수 있는 요청도 보여 줍니다.",
     "wg.shot.sys": "시스템 타일. CPU, GPU, RAM, 디스크 C 그래프와 핑, 지연 시간, 네트워크 속도가 있고, 위에 볼륨과 마이크 탭이 있습니다",
     "wg.cap.sys": "볼륨과 마이크를 탭으로 묶은 시스템 타일.",
     "wg.h.stream": "스트리밍",

@@ -492,15 +492,15 @@ function initCustomSelect(selectEl) {
     panel.style.maxWidth = (b.width - 2 * m) + 'px';
     panel.style.maxHeight = 'none';                 // measure the natural height first
     panel.style.minHeight = '';
-    // A scaled ancestor (the Edge preview stage) means the panel's LAYOUT pixels
-    // and its ON-SCREEN pixels are different units, and every number here mixes
-    // the two: the trigger rect and the bounds are on-screen, scrollHeight is
-    // layout. Measure the ratio from the panel itself rather than reading the
-    // transform, so it holds however the scaling was applied — and so it is
-    // exactly 1, and everything below unchanged, when there is none.
+    // A scaled ancestor (the Edge preview stage) makes LAYOUT and ON-SCREEN pixels
+    // different units, and the numbers here mix them (rects on-screen, scrollHeight
+    // layout). The ratio is measured from the panel itself, so it holds however the
+    // scaling was applied, and is exactly 1 when there is none.
     const probe = panel.getBoundingClientRect();
     const scale = panel.offsetHeight > 0 ? (probe.height / panel.offsetHeight) || 1 : 1;
-    const natural = panel.scrollHeight * scale;     // on-screen height of the full list
+    // On-screen height of the full list. scrollHeight leaves out the panel's own border,
+    // so a short list got a box 2px too low for it and a scrollbar for nothing.
+    const natural = (panel.scrollHeight + panel.offsetHeight - panel.clientHeight) * scale;
     const spaceBelow = (b.top + b.height) - r.bottom - gap - edge;
     const spaceAbove = r.top - b.top - gap - edge;
     // Drop below unless it doesn't fit and there's more room above.
@@ -519,7 +519,7 @@ function initCustomSelect(selectEl) {
     if (keepSide && collapsible) h = Math.max(h, Math.min(openedH, room, b.height - 2 * edge));
     openedH = keepSide ? Math.max(openedH, h) : h;
     panel.style.minHeight = collapsible ? (h / scale) + 'px' : '';
-    panel.style.maxHeight = (h / scale) + 'px';     // back into layout pixels
+    panel.style.maxHeight = Math.ceil(h / scale) + 'px';   // layout pixels, rounded up
     const wantLeft = Math.max(b.left, Math.min(r.left, b.left + b.width - m - panel.offsetWidth * scale));
     // Anchor to the trigger, then clamp so the whole panel stays within the
     // breathing margins (on a tiny screen it may overlap the trigger —

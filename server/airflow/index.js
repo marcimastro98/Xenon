@@ -18,7 +18,9 @@ const { createRiseCause } = require('./rise-cause.js');
 const { perfSession } = require('../perf-session/engine-session.js');
 const { createEnginePriority } = require('./priority.js');
 const { createAirflowActions } = require('./actions.js');
-const { driversFor, linkWanted } = require('./drivers.js');
+const { driversFor, linkWanted, idleLinkHub } = require('./drivers.js');
+const held = require('../lighting-native/held.js');
+const { DEVICE_ID, MODEL, MAKER } = require('./link-lights.js');
 const { createSituation, createLabels } = require('./situation.js');
 
 const warn = (msg) => console.warn(msg);
@@ -46,6 +48,12 @@ const loop = createAirflowLoop({
   onDriving: enginePriority.holding, cpuName, parts: () => ({ cpu: cpuName, gpu: sensorReads.gpuCache.gpuName }),
 });
 
+// The Lighting page says why a LINK hub here is dark and where to start Airflow.
+const leaveIdle = held.addIdle(() => {
+  const why = idleLinkHub(loop.status(), store.peek());
+  return why ? [{ id: DEVICE_ID, name: MODEL, maker: MAKER, why }] : [];
+});
+
 let started = null;
 const start = () => (started ??= loop.start().catch((e) => warn(`airflow: could not start (${e.message})`)));
 const actions = createAirflowActions({ store, loop, start, hubLights: platform.hubLights, lastRise: rise.last });
@@ -68,6 +76,7 @@ async function menuState() {
 /** Server shutdown: every fan back to the PC, what was learned saved. */
 async function stop() {
   leave();
+  leaveIdle();
   live.stop();
   try { await loop.stop(); } finally { platform.stop(); }
 }

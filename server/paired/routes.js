@@ -1,6 +1,7 @@
 // What the engine answers when a phone asks to install the dashboard as an app.
 
 const { APP_VERSION } = require('../updates/app-version.js');
+const { hub } = require('../settings/current.js');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -25,7 +26,10 @@ const branches = {
       description: 'Your PC, on the screen next to it.',
       start_url: '/',
       scope: '/',
-      display: 'standalone',
+      // Full screen when the person chose it for a tablet that is a desk screen (#181).
+      // The launch page (app-launch.js) tells the app from a tab by `display-mode:
+      // browser` alone, so it holds for both.
+      display: hub.settings?.remoteAccess?.fullscreen === true ? 'fullscreen' : 'standalone',
       orientation: 'any',
       background_color: '#070808',
       theme_color: '#070808',

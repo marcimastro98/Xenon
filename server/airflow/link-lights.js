@@ -128,4 +128,4 @@ function createLinkLights({ onChange = () => {}, warn = () => {} } = {}) {
   };
 }
 
-module.exports = { createLinkLights, DEVICE_ID };
+module.exports = { createLinkLights, DEVICE_ID, MODEL, MAKER };

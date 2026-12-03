@@ -1,0 +1,64 @@
+/* The startup splash's look (index.html). */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  /* The dashboard's own boot ground (BootSplash.css), so the hand-over to it
+     does not flash. */
+  background: #06080a; color: #ededed;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-user-select: none; user-select: none; cursor: default;
+}
+/* Bit sits where the dashboard's splash draws it (the middle of the window),
+   and the words hang below, only when the start is slow: the dashboard's splash
+   has none, so a normal start is the same Bit from first to last. The two 1fr rows keep Bit centred; when the text
+   needs more room than half the window, the top row gives it up first, and
+   past that the page scrolls from the top, so nothing is ever cut off. */
+.wrap {
+  height: 100%; overflow-y: auto; padding: 24px 16px;
+  display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center;
+}
+/* Bit recharging, the same picture as the dashboard's boot splash (made by
+   tools/brand/build.mjs), at the same size: 5 screen pixels per Bit pixel, 7
+   on big windows. It stands still without motion, and while the page waits
+   for a click rather than for Xenon. */
+.bit {
+  grid-row: 2; width: 100px; aspect-ratio: 20 / 19;
+  background: url("bit-recharge.svg") center / contain no-repeat;
+  image-rendering: pixelated;
+}
+.wrap.is-asking .bit { background-image: url("bit-recharge-still.svg"); }
+@media (min-width: 900px) and (min-height: 600px) { .bit { width: 140px; } }
+@media (prefers-reduced-motion: reduce) { .bit { background-image: url("bit-recharge-still.svg"); } }
+.words {
+  grid-row: 3; align-self: start; width: min(100%, 46ch);
+  display: flex; flex-direction: column; gap: 8px; padding-top: 20px;
+}
+.status { font-size: 14px; color: #bdbdbd; text-align: center; min-height: 1.4em; margin: 0; }
+.hint { font-size: 13px; color: #bdbdbd; line-height: 1.5; margin: 0; }
+.status:empty, .hint:empty, .setup-note:empty { display: none; }
+/* The first-run offer, hidden until the probe gives up on finding Xenon (see
+   the setup handover in the script below). Left-aligned: it is a paragraph
+   to read, and centred lines make the eye hunt for each start. */
+.setup { display: none; flex-direction: column; align-items: flex-start; gap: 10px; }
+.setup.show { display: flex; }
+.setup-title { font-size: 17px; font-weight: 600; margin: 0; }
+.setup-body, .setup-note { font-size: 14px; color: #bdbdbd; line-height: 1.5; margin: 0; }
+.setup-note { font-size: 13px; }
+.setup-btn {
+  font: inherit; font-size: 14px; font-weight: 600; color: #0b2412;
+  background: #6ee787; border: 0; border-radius: 6px;
+  min-height: 44px; padding: 0 20px; margin: 6px 0 2px; cursor: pointer;
+}
+.setup-btn:hover { background: #8bf0a0; }
+.setup-btn:focus-visible { outline: 2px solid #ededed; outline-offset: 2px; }
+.setup-btn:disabled { background: #2c2c2c; color: #a6a6a6; cursor: default; }
+/* The engine install the shell runs itself (engine_install in src-tauri):
+   one bar, filled from what the shell reports, never from a timer. */
+.progress {
+  display: none; width: 100%; height: 6px; margin: 4px 0;
+  border-radius: 3px; background: #2c2c2c; overflow: hidden;
+}
+.progress.show { display: block; }
+.progress-fill { height: 100%; width: 0; background: #6ee787; transition: width 0.4s ease-out; }
+@media (prefers-reduced-motion: reduce) { .progress-fill { transition: none; } }

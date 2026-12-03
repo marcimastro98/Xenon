@@ -102,7 +102,21 @@
     page.appendChild(box);
   }
 
+  // The app added to the home screen of a phone or tablet, in full screen (#181): a tablet
+  // that is a desk screen loses the status and navigation bars. Shown once the secure door
+  // was asked for, since a phone installs the page as an app only over HTTPS.
+  function appendInstalledApp(page, st, act) {
+    if (st.httpsEnabled !== true) return;
+    const box = section(t('ra_app_title'));
+    box.appendChild(switchRow(t('ra_fullscreen'), t('ra_fullscreen_hint'), st.fullscreen === true, (toggle) => {
+      toggle.disabled = true;
+      act('/api/remote-access/fullscreen', { value: toggle.checked });
+    }));
+    page.appendChild(box);
+  }
+
   window.RemoteAccessPageRows = {
     el, section, switchRow, keyRow, addressRow, TAILNET_ADMIN, howToSetUp, appendLimits,
+    appendInstalledApp,
   };
 })();

@@ -76,8 +76,9 @@ flake.nix                       export-ignore
 flake.lock                      export-ignore
 tools/nix/                      export-ignore
 
-# CI workflows
+# CI workflows, and the git hook only a contributor runs
 .github/                        export-ignore
+.githooks/                      export-ignore
 site-host/                      export-ignore
 
 # Code checks (types, lint, file length) and the repo map. Only a contributor

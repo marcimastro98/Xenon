@@ -196,7 +196,10 @@
     for (const k of PERF_HUD_SYSTEM) r.system[k].value.textContent = statText(k, sys, net, tempText);
     // On by default, so a machine with no such sensor gets no dash it never asked for.
     r.system.gpuTemp.box.hidden = r.system.gpuTemp.value.textContent === '--';
-    if (!overGame()) for (const [bar, pct] of paintRig(r.pc, sys, (k) => statText(k, sys, net, tempText))) bar.style.width = pct + '%';
+    if (overGame()) return;
+    for (const [bar, pct] of paintRig(r.pc, sys, (k) => statText(k, sys, net, tempText), hudParts())) bar.style.width = pct + '%';
+    // Nothing of the PC chosen, or nothing read yet: the line says why, alone and in the middle.
+    r.wrap.classList.toggle('is-norig', Object.values(r.pc.cols).every((c) => c.col.hidden));
   }
 
   function refsFor(tile) {

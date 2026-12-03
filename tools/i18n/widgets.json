@@ -71,6 +71,7 @@
     "wg.w.lighting": "<strong>Lighting.</strong> Colour, effects and per-device mode for iCUE devices and for network lights such as WLED, Hue and Nanoleaf. iCUE devices on Windows only.",
     "wg.w.claude": "<strong>Claude Code.</strong> Once you connect Claude Code from the tile: its 5-hour and weekly limits, each running session and what it is doing, and permission requests you can answer from the tile.",
     "wg.w.codex": "<strong>Codex.</strong> For OpenAI Codex in the ChatGPT app, your editor or the terminal: the usage windows of your plan and your tokens per day, and once you connect Codex from the tile, each running session and the requests you can answer from the tile.",
+    "wg.w.antigravity": "<strong>Antigravity.</strong> For Google's Antigravity CLI, agy: ask it something or carry on one of its conversations, always in its sandbox, and see the tokens it used each day. Once you connect agy from the tile, it also shows each running session and the requests you can answer from the tile.",
     "wg.shot.sys": "The System tile: graphs for CPU, GPU, RAM and disk C, then ping, latency and network speed, with Volume and Microphone tabs at the top",
     "wg.cap.sys": "The System tile, with Volume and Microphone as tabs.",
     "wg.h.stream": "Streaming",

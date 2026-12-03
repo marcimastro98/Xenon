@@ -13,6 +13,17 @@ const { createRead } = require('../net-path/routes.js');
 // new route fails here until someone classifies it: may a paired device reach
 // it, and (for anything but a read) is it in CSRF_MUTATION_PATHS.
 const CLASSIFIED = Object.freeze({
+  // The Antigravity tile: a phone reads it and answers a card; agy's hook posts from the PC only,
+  // and a new turn or the link to agy's hooks file need the person at the PC.
+  'GET /api/antigravity': { remote: true },
+  'GET /api/antigravity/history': { remote: true },
+  'POST /api/antigravity/decide': { remote: true },
+  'POST /api/antigravity/cancel': { remote: true },
+  'POST /api/antigravity/ask': { remote: false },
+  'POST /api/antigravity/link': { remote: false },
+  'POST /api/antigravity/unlink': { remote: false },
+  'POST /api/antigravity/event': { remote: false },
+  'POST /api/antigravity/permission': { remote: false },
   'GET /api/net-path': { remote: true },
   'GET /api/energy': { remote: true },
   // The app's own strings: the dashboard on a paired phone fetches them too.
@@ -82,6 +93,8 @@ const CLASSIFIED = Object.freeze({
   'GET /api/community/drops': { remote: true },
   'GET /api/desktop-glass': { remote: false },
   'GET /api/desktop-glass/picture': { remote: false },
+  // Full screen for the installed app (#181) changes every paired device's app: the PC decides it, like the doors.
+  'POST /api/remote-access/fullscreen': { remote: false },
 });
 
 const SERVER = engineSource();

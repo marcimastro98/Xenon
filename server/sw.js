@@ -11,8 +11,10 @@
    So the rules here are deliberately timid:
 
    - NETWORK FIRST, always. The cache is only ever consulted when the network
-     actually failed. Nothing is ever served from cache while the PC is reachable,
-     so a self-update lands on the next reload exactly as it does today.
+     failed, or gave no answer for OFFLINE_WAIT_MS (a PC that is off answers
+     nothing). A PC that answers is never served from cache, so a self-update
+     lands on the next reload exactly as it does today; a copy shown while the PC
+     was slow is reloaded by the page once the PC reports a newer version.
    - Only same-origin GETs, and only for the SHELL: the document and the static
      assets under the directories server.js serves. Anything that carries live
      state or acts on the PC (/api/*, /sse, /settings, /actions/*, /sdk/*, every
@@ -62,11 +64,58 @@ function storedUrls(cache) {
   return stored;
 }
 
-async function keep(cache, url, req, response) {
+async function keep(cache, url, req, copy) {
   const urls = await storedUrls(cache);
   if (url.searchParams.has('v') && urls.has(req.url)) return;
   urls.add(req.url);
-  await cache.put(req, response.clone());
+  await cache.put(req, copy);
+}
+
+// A PC that is off, or a closed port behind a firewall that drops the request instead of
+// refusing it (Windows does), never answers: the request then waits minutes for the system to
+// give up, on the app's splash screen (#164). Past OFFLINE_WAIT_MS the last good copy is used,
+// as Workbox's page cache does after 3 s, and the request goes on: an answer that comes late
+// still refreshes the copy. Once one request went unanswered, the next ones do not wait for
+// SILENT_MS, or each of the page's scripts would add a wait of its own; any answer ends that.
+const OFFLINE_WAIT_MS = 4000;
+const SILENT_MS = 30000;
+let silentUntil = 0;
+
+async function networkOrCopy(network, copy) {
+  let timer = 0;
+  const wait = Date.now() < silentUntil ? 0 : OFFLINE_WAIT_MS;
+  const late = new Promise((done) => { timer = setTimeout(() => done(null), wait); });
+  try {
+    const fresh = await Promise.race([network, late]);
+    if (fresh) return fresh;
+    silentUntil = Date.now() + SILENT_MS;
+    return (await copy()) || await network;
+  } catch (err) {
+    const hit = await copy();
+    if (hit) return hit;
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// The dashboard document is kept only when it is a real 200 for the root itself. `ok` and
+// `type` do not say that: a navigation FOLLOWS the 302 an unpaired or revoked device gets, so
+// the pairing page arrives as a 200 `basic` response and was stored as the offline shell.
+// `redirected` tells the two apart, and pinning the final pathname also stops any other page
+// (spotlight, /pair opened directly) from being kept under the shell's key.
+function keepPage(fresh, req) {
+  let landed = '';
+  try { landed = new URL(fresh.url || req.url).pathname; } catch { landed = ''; }
+  if (!fresh || !fresh.ok || fresh.type !== 'basic' || fresh.redirected || landed !== '/') return undefined;
+  const copy = fresh.clone();   // now, before the page starts reading the answer
+  return caches.open(CACHE).then((c) => c.put('/', copy));
+}
+
+function keepAsset(fresh, url, req) {
+  if (!fresh || !fresh.ok || fresh.type !== 'basic') return undefined;
+  const copy = fresh.clone();
+  return caches.open(CACHE).then((c) => keep(c, url, req, copy));
 }
 
 self.addEventListener('install', () => {
@@ -90,55 +139,20 @@ self.addEventListener('fetch', (e) => {
   let url;
   try { url = new URL(req.url); } catch { return; }
   if (url.origin !== self.location.origin) return;        // fonts, R2, the catalog
+  // The document itself and the shell's files: network first, a copy only when the network
+  // is gone or silent. `credentials: 'include'` is not needed: a navigation carries the
+  // pairing cookie by itself. Anything else passes through untouched.
+  const page = req.mode === 'navigate';
+  if (!page && !isShell(url)) return;
 
-  // The document itself: network first, and the last good copy only when the
-  // network is gone. `credentials: 'include'` is not needed — a navigation
-  // carries the pairing cookie by itself.
-  if (req.mode === 'navigate') {
-    e.respondWith((async () => {
-      try {
-        const fresh = await fetch(req);
-        // Only a real 200 for the dashboard root itself. `ok` and `type` do not
-        // say that: a navigation FOLLOWS the 302 an unpaired or revoked device
-        // gets, so the pairing page arrives here as a 200 `basic` response and
-        // was stored as the offline shell — the exact strand this check was
-        // written to prevent. `redirected` distinguishes the two, and pinning
-        // the final pathname also stops any other page (spotlight, /pair opened
-        // directly) from being cached under the shell's key.
-        // The URL parse is its own try: a throw here must never fall into the
-        // offline branch below and serve a cached page over a live response.
-        let landed = '';
-        try { landed = new URL(fresh.url || req.url).pathname; } catch { landed = ''; }
-        if (fresh && fresh.ok && fresh.type === 'basic' && !fresh.redirected && landed === '/') {
-          const c = await caches.open(CACHE);
-          c.put('/', fresh.clone()).catch(() => {});
-        }
-        return fresh;
-      } catch (err) {
-        const hit = await caches.match('/');
-        if (hit) return hit;
-        throw err;
-      }
-    })());
-    return;
-  }
-
-  if (!isShell(url)) return;                              // pass through untouched
-
-  e.respondWith((async () => {
-    try {
-      const fresh = await fetch(req);
-      if (fresh && fresh.ok && fresh.type === 'basic') {
-        const c = await caches.open(CACHE);
-        keep(c, url, req, fresh).catch(() => {});
-      }
-      return fresh;
-    } catch (err) {
-      const hit = await caches.match(req);
-      if (hit) return hit;
-      throw err;
-    }
-  })());
+  const network = fetch(req);
+  // Registered before the answer is picked, so the copy is made before the page reads it.
+  // Whatever the PC answers ends the silence, and a late answer still refreshes the copy.
+  e.waitUntil(network.then((fresh) => {
+    silentUntil = 0;
+    return page ? keepPage(fresh, req) : keepAsset(fresh, url, req);
+  }).catch(() => {}));
+  e.respondWith(networkOrCopy(network, () => caches.match(page ? '/' : req)));
 });
 
 // ── Push (T2c) ───────────────────────────────────────────────────────────────

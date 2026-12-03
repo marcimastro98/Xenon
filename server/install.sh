@@ -300,7 +300,7 @@ install_media_adapter
 # version and never by hash, so the Accessibility grant is not lost at every
 # release). Bump all three with helper-mac/…/Version.swift whenever a mode is
 # added or its answers change; server/test/helper-update-mac.test.mjs holds them equal.
-MIN_MAC_HELPER='0.7.0'
+MIN_MAC_HELPER='0.7.1'
 
 # Compare dotted versions without sort -V, which BSD sort does not have.
 mac_helper_outdated() {
@@ -417,11 +417,9 @@ register_macos_app_agent() {
   local app="$1"
   MAC_APP_PATH="$app"
   mkdir -p "$HOME/Library/LaunchAgents" "$MAC_LOG_DIR"
-  # `open -a` and not the bundle executable: LaunchServices is what gives the
-  # process its bundle identity, which is what the permission is attached to.
-  # It also exits immediately, so there is deliberately no KeepAlive here —
-  # macOS does not restart GUI apps, and a KeepAlive on a command that always
-  # exits cleanly would spin.
+  # `open -a`: LaunchServices gives the bundle identity the permission is tied to.
+  # No KeepAlive: `open` exits at once, so it would spin. `--autostart` marks a
+  # sign-in, so the app stays hidden; a running app ignores the arguments.
   cat > "$PLIST" <<PLIST_EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -434,6 +432,8 @@ register_macos_app_agent() {
     <string>/usr/bin/open</string>
     <string>-a</string>
     <string>$app</string>
+    <string>--args</string>
+    <string>--autostart</string>
   </array>
   <key>RunAtLoad</key>
   <true/>

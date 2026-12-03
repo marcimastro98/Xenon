@@ -106,17 +106,16 @@ test('Bash risks reuse the Claude vocabulary; network-access is flagged; request
   assert.equal(cb.irreversible('Bash', { command: 'npm test' }), false);
 });
 
-test('describeCodexTool: command, mcp, stdin, unknown — all clamped', () => {
-  const big = 'x'.repeat(5000);
-  const c = cb.describeCodexTool('Bash', { command: big, description: 'why' }, CWD);
-  assert.ok(c.text.length <= 800);
-  assert.equal(c.note, 'why');
+test('describeCodexTool: command, mcp, stdin, unknown — whole, or no card', () => {
+  assert.equal(cb.describeCodexTool('Bash', { command: 'x'.repeat(5000) }, CWD), null, 'too long to show whole');
+  const c = cb.describeCodexTool('Bash', { command: 'npm test', description: 'why' }, CWD);
+  assert.deepEqual([c.kind, c.text, c.note], ['command', 'npm test', 'why']);
   const m = cb.describeCodexTool('mcp__github__create_issue', { title: 'Bug', n: 3 }, CWD);
   // Every argument is shown, not just the first string (its order is the model's).
   assert.deepEqual([m.kind, m.server, m.name, m.text], ['mcp', 'github', 'create_issue', 'title: Bug\nn: 3']);
   assert.equal(cb.describeCodexTool('write_stdin', { chars: 'y\n' }).kind, 'stdin');
   assert.equal(cb.describeCodexTool('Whatever', null).kind, 'other');
-  assert.equal(cb.describeCodexTool('Bash', { command: 'a\u0007b' }).text, 'a b');
+  assert.equal(cb.describeCodexTool('Bash', { command: 'a\u0007b' }).text, 'a\\u0007b', 'a control is drawn as its code');
 });
 
 test('lifecycle hooks drive the session; no cwd ever reaches the snapshot', async () => {

@@ -187,7 +187,7 @@
 <link rel="stylesheet" href="components/ClaudeWidget/ClaudeWidgetConsole.css">
 <link rel="stylesheet" href="components/ClaudeWidget/ClaudeWidgetComposer.css">
 <link rel="stylesheet" href="components/ClaudeWidget/ClaudeWidgetPanels.css">
-<link rel="stylesheet" href="components/CodexWidget/CodexWidget.css">
+<link rel="stylesheet" href="components/CodexWidget/CodexWidget.css"><link rel="stylesheet" href="components/AntigravityWidget/AntigravityWidget.css">
 <link rel="stylesheet" href="components/AskSheet/AskSheet.css">
 <link rel="stylesheet" href="components/PerfMarker/PerfMarker.css">
 <link rel="stylesheet" href="components/ChatGPTWidget/ChatGPTWidget.css">
@@ -784,12 +784,9 @@
         <div class="codex-widget-mount"></div>
       </section>
 
-      <!-- Ask ChatGPT: conversations answered on the user's ChatGPT plan through
-           OpenAI Codex (server/codex/chatgpt-ask.js). Fed over SSE ('chatgpt'); hidden
-           by default, added from the "+" palette. -->
-      <section class="panel chatgpt-panel dashboard-widget" data-dashboard-widget="chatgpt" data-dashboard-size="normal" data-dashboard-order="39" data-dashboard-hidden="true">
-        <div class="chatgpt-widget-mount"></div>
-      </section>
+      <!-- Ask ChatGPT: conversations answered on the user's ChatGPT plan through OpenAI Codex. -->
+      <section class="panel chatgpt-panel dashboard-widget" data-dashboard-widget="chatgpt" data-dashboard-size="normal" data-dashboard-order="39" data-dashboard-hidden="true"><div class="chatgpt-widget-mount"></div></section>
+      <section class="panel antigravity-panel dashboard-widget" data-dashboard-widget="antigravity" data-dashboard-size="normal" data-dashboard-order="40" data-dashboard-hidden="true"><div class="antigravity-widget-mount"></div></section>
 
       <!-- News — merged headline stream from followed outlets and topics.
            Fed over SSE ('news'); hidden by default, added from the "+" palette. -->
@@ -4027,6 +4024,17 @@
                 <span class="ai-prov-name" data-i18n="xai_provider_name">Bit</span>
               </label>
               <label>
+                <input type="radio" name="aiProvider" value="ollama" id="ai-provider-ollama">
+                <span class="ai-prov-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M8.2 3c-.9 0-1.6.8-1.6 1.7v1.9C5.6 7.3 5 8.5 5 9.9c0 .8.2 1.5.5 2.1v4.9C5.5 18.6 7 20 8.8 20h6.4c1.8 0 3.3-1.4 3.3-3.1v-4.9c.3-.6.5-1.3.5-2.1 0-1.4-.6-2.6-1.6-3.3V4.7c0-.9-.7-1.7-1.6-1.7-.8 0-1.5.6-1.6 1.4-.6-.2-1.4-.3-2.2-.3s-1.6.1-2.2.3C9.7 3.6 9 3 8.2 3zm2 8.4a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zm3.6 0a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zM12 14.5c1 0 1.9.5 1.9 1.1 0 .3-.3.5-.7.5h-2.4c-.4 0-.7-.2-.7-.5 0-.6.9-1.1 1.9-1.1z"/></svg></span>
+                <span class="ai-prov-name" data-i18n="ai_provider_local">Ollama</span>
+              </label>
+              <label>
+                <input type="radio" name="aiProvider" value="localapi" id="ai-provider-localapi">
+                <span class="ai-prov-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" fill-rule="evenodd" d="M4 3h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm3 2.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM4 13h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1zm3 2.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg></span>
+                <span class="ai-prov-name" data-i18n="ai_provider_localapi">Server locale</span>
+              </label>
+              <span class="ai-prov-col" aria-hidden="true">Google</span><span class="ai-prov-col" aria-hidden="true">OpenAI</span><span class="ai-prov-col" aria-hidden="true">Anthropic</span>
+              <label>
                 <input type="radio" name="aiProvider" value="gemini" id="ai-provider-gemini">
                 <span class="ai-prov-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M12 2c.5 5.4 4.4 9.3 9.8 9.8v.4C16.4 12.7 12.5 16.6 12 22h-.4C11.1 16.6 7.2 12.7 1.8 12.2v-.4C7.2 11.3 11.1 7.4 11.6 2Z"/></svg></span>
                 <span class="ai-prov-name" data-i18n="ai_provider_gemini">Gemini</span>
@@ -4041,25 +4049,16 @@
                 <span class="ai-prov-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#D97757" d="M12 1.6l1.9 6.9 5.1-4.9-2.9 6.6 6.7-1.4-5.9 3.6 5.9 3.6-6.7-1.4 2.9 6.6-5.1-4.9L12 22.4l-1.9-6.9-5.1 4.9 2.9-6.6-6.7 1.4 5.9-3.6-5.9-3.6 6.7 1.4-2.9-6.6 5.1 4.9L12 1.6z"/></svg></span>
                 <span class="ai-prov-name" data-i18n="ai_provider_anthropic">Claude</span>
               </label>
-              <label>
-                <input type="radio" name="aiProvider" value="claudecode" id="ai-provider-claudecode">
-                <span class="ai-prov-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#D97757" d="M12 1.6l1.9 6.9 5.1-4.9-2.9 6.6 6.7-1.4-5.9 3.6 5.9 3.6-6.7-1.4 2.9 6.6-5.1-4.9L12 22.4l-1.9-6.9-5.1 4.9 2.9-6.6-6.7 1.4 5.9-3.6-5.9-3.6 6.7 1.4-2.9-6.6 5.1 4.9L12 1.6z"/></svg></span>
-                <span class="ai-prov-name" data-i18n="ai_provider_claudecode">Claude Code</span>
-              </label>
+              <label><input type="radio" name="aiProvider" value="antigravity" id="ai-provider-antigravity"><span class="ai-prov-ic" aria-hidden="true"><svg viewBox="0 0 180 180" width="18" height="18"><defs><linearGradient id="ai-prov-agy-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE432"/><stop offset=".35" stop-color="#FC413D"/><stop offset=".7" stop-color="#3186FF"/><stop offset="1" stop-color="#00B95C"/></linearGradient></defs><path fill="url(#ai-prov-agy-fill)" d="M144.2 149.1c7.5 5.6 18.8 1.9 8.5-8.5C121.7 110.6 128.3 28.1 89.9 28.1S58 110.6 27.1 140.6c-11.3 11.3.9 14.1 8.4 8.5C64.6 129.4 62.7 94.7 89.9 94.7s25.3 34.7 54.3 54.4Z"/></svg></span><span class="ai-prov-name" data-i18n="ai_provider_antigravity">Antigravity</span></label>
               <label>
                 <input type="radio" name="aiProvider" value="codex" id="ai-provider-codex">
                 <span class="ai-prov-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7495-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>
                 <span class="ai-prov-name" data-i18n="ai_provider_codex">Codex</span>
               </label>
               <label>
-                <input type="radio" name="aiProvider" value="ollama" id="ai-provider-ollama">
-                <span class="ai-prov-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M8.2 3c-.9 0-1.6.8-1.6 1.7v1.9C5.6 7.3 5 8.5 5 9.9c0 .8.2 1.5.5 2.1v4.9C5.5 18.6 7 20 8.8 20h6.4c1.8 0 3.3-1.4 3.3-3.1v-4.9c.3-.6.5-1.3.5-2.1 0-1.4-.6-2.6-1.6-3.3V4.7c0-.9-.7-1.7-1.6-1.7-.8 0-1.5.6-1.6 1.4-.6-.2-1.4-.3-2.2-.3s-1.6.1-2.2.3C9.7 3.6 9 3 8.2 3zm2 8.4a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zm3.6 0a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zM12 14.5c1 0 1.9.5 1.9 1.1 0 .3-.3.5-.7.5h-2.4c-.4 0-.7-.2-.7-.5 0-.6.9-1.1 1.9-1.1z"/></svg></span>
-                <span class="ai-prov-name" data-i18n="ai_provider_local">Ollama</span>
-              </label>
-              <label>
-                <input type="radio" name="aiProvider" value="localapi" id="ai-provider-localapi">
-                <span class="ai-prov-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" fill-rule="evenodd" d="M4 3h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm3 2.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM4 13h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1zm3 2.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg></span>
-                <span class="ai-prov-name" data-i18n="ai_provider_localapi">Server locale</span>
+                <input type="radio" name="aiProvider" value="claudecode" id="ai-provider-claudecode">
+                <span class="ai-prov-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#D97757" d="M12 1.6l1.9 6.9 5.1-4.9-2.9 6.6 6.7-1.4-5.9 3.6 5.9 3.6-6.7-1.4 2.9 6.6-5.1-4.9L12 22.4l-1.9-6.9-5.1 4.9 2.9-6.6-6.7 1.4 5.9-3.6-5.9-3.6 6.7 1.4-2.9-6.6 5.1 4.9L12 1.6z"/></svg></span>
+                <span class="ai-prov-name" data-i18n="ai_provider_claudecode">Claude Code</span>
               </label>
             </div>
           </div>
@@ -4245,9 +4244,7 @@
             <p class="settings-note" data-i18n="settings_localapi_note">Bit usa i comandi di Xenon solo se il modello e il server gestiscono gli strumenti, altrimenti risponde e basta. La voce usa Whisper e le voci Edge, come con Ollama. Per i comandi Bit ha bisogno di molto contesto: avvia il server con almeno 32K, con meno risponde e basta.</p>
           </div>
 
-          <!-- Claude Code / Codex: the user's own subscription through the official
-               program (server/ai/ai-cli.js). No key: the program has its own sign-in,
-               and Xenon never handles it. One panel, filled per provider by settings.js. -->
+          <!-- Claude Code / Codex / Antigravity: the user's own subscription (server/ai/ai-cli.js). -->
           <div class="settings-subpanel full" id="settings-cli-panel" hidden>
             <p class="settings-note" id="settings-cli-intro"></p>
             <div class="settings-row full settings-cli-state">
@@ -5342,7 +5339,7 @@
 <script src="js/claude-widget/card-keys.js"></script>
 <script src="js/claude-widget/claude-widget.js"></script>
 <script src="js/codex-widget/lines.js"></script>
-<script src="js/codex-widget/codex-widget.js"></script>
+<script src="js/codex-widget/codex-widget.js"></script><script src="js/antigravity-widget/parts.js"></script><script src="js/antigravity-widget/cards.js"></script><script src="js/antigravity-widget/antigravity-widget.js"></script>
 <script src="js/codex/chatgpt-widget.js"></script>
 <script src="js/ticker/news-widget.js"></script>
 <script src="js/system/sensor-access.js"></script>

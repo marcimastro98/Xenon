@@ -97,13 +97,11 @@ impl Desk {
         if cfg!(target_os = "macos") { i32::MAX } else { self.spec.body as i32 * self.cell }
     }
 
-    fn pad(&self) -> i32 {
-        (island::PAD * self.scale).round() as i32
-    }
-
-    /// The black around the notch, while Bit lives in one.
+    /// The black around the notch, while Bit lives in one (a Mac's; elsewhere the tests).
+    #[cfg(any(target_os = "macos", test))]
     pub(super) fn island(&self) -> Option<Area> {
-        self.notch.map(|n| island::rect(n, self.size().0, self.pad(), island::depth(n, self.spec.cell)))
+        let pad = (island::PAD * self.scale).round() as i32;
+        self.notch.map(|n| island::rect(n, self.size().0, pad, island::depth(n, self.spec.cell)))
     }
 
     /// A place along the lane where it can be seen: never behind the camera.

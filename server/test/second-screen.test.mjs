@@ -225,6 +225,9 @@ for (const platform of ['linux', 'darwin']) {
     assert.equal(r.supported, false);
     assert.equal(r.ready, false);
     assert.deepEqual(r.steps, [{ id: 'platform', ok: false, action: 'manual', code: 'unsupported_platform' }]);
+    // second-screen-hosts.js gives the capture host no helper where this is false: the
+    // macOS helper has no screen-serve, and a host that only saw the file said "available".
+    assert.equal(createSecondScreen(d).supported, false);
     // Even with winget "available" and the driver "installed" in the fakes: the
     // platform decides before anything is probed.
     assert.equal(d.installer.calls.length, 0, 'nothing was probed');

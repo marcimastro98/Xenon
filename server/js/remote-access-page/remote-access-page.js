@@ -33,6 +33,7 @@
 
   const {
     el, section, switchRow, keyRow, addressRow, TAILNET_ADMIN, howToSetUp, appendLimits,
+    appendInstalledApp,
   } = window.RemoteAccessPageRows;
 
   // Same loader the share card uses — the vendored qrcode-generator is already
@@ -179,9 +180,8 @@
     const tls = st.https || {};
     const setup = st.httpsSetup || {};
     const box = el('div', 'ra-https-down');
-    // Name the one thing in the way — never a bare "failed", because each of
-    // these is a different action by the user and one of them is not on this
-    // machine at all.
+    // Name the one thing in the way — never a bare "failed", because each of these is a
+    // different action by the user and one of them is not on this machine at all.
     const why = el('p', 'settings-note settings-note-warn');
     why.textContent = t(HTTPS_WHY[tls.reason] || 'ra_https_why_failed');
     box.appendChild(why);
@@ -512,7 +512,7 @@
     appendDevices(page, st, pairingSheet(st));
 
     appendAwayFromHome(page, st);
-
+    appendInstalledApp(page, st, act);
     // Notifications sit under the HTTPS block because that is what unlocks
     // them: on the plain-HTTP door the browser will not deliver one whatever
     // this panel says. On the PC itself the door is loopback, which browsers

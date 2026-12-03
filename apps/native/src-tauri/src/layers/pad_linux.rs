@@ -2,7 +2,7 @@
 //! (`/dev/input/by-id/*-event-joystick`). The desktop gives the seat's user
 //! access to joysticks (udev `uaccess`), so no group or grant is needed; a
 //! device that cannot be opened is skipped. Opened without blocking and
-//! drained 20 times a second while one is connected; the folder is looked at
+//! drained at the shared pace (pad.rs `Pace`) while one is connected; the folder is looked at
 //! again every few seconds. Works the same on X11 and Wayland.
 #![cfg(target_os = "linux")]
 
@@ -13,7 +13,7 @@ use std::path::PathBuf;
 use std::time::Instant;
 use tauri::AppHandle;
 
-use super::pad::{self, Buttons, Hold, EVENT_SIZE, LOOK_EVERY, READ_EVERY};
+use super::pad::{self, Buttons, Hold, Pace, EVENT_SIZE, LOOK_EVERY};
 
 const BY_ID: &str = "/dev/input/by-id";
 /// O_NONBLOCK on Linux (x86_64 and aarch64).
@@ -69,6 +69,7 @@ pub fn run(app: AppHandle, gen: u32) {
     let mut hold = Hold::default();
     let mut pads: Vec<Pad> = Vec::new();
     let mut looked: Option<Instant> = None;
+    let mut pace = Pace::default();
     while pad::live(gen) {
         if looked.is_none_or(|t| t.elapsed() >= LOOK_EVERY) {
             looked = Some(Instant::now());
@@ -85,6 +86,6 @@ pub fn run(app: AppHandle, gen: u32) {
         if hold.step(down, start.elapsed().as_millis() as u64) {
             pad::fire(&app);
         }
-        std::thread::sleep(if pads.is_empty() { LOOK_EVERY } else { READ_EVERY });
+        std::thread::sleep(pace.next(!pads.is_empty(), down));
     }
 }

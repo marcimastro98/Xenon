@@ -56,6 +56,18 @@ function standIn(real, env) {
   return { ...real, createTailscale };
 }
 
+/**
+ * Runs `answer` now, or, while the file `silent` is there, once it is gone. A PC that is off, or
+ * a firewall that drops instead of refusing, answers nothing: the check makes the door hold its
+ * requests that way (offline.mjs), then lets them through, as a PC coming back would.
+ * @param {string | undefined} silent @param {() => void} answer @param {number} [pollMs]
+ */
+function whenHeard(silent, answer, pollMs = 200) {
+  if (!silent || !fs.existsSync(silent)) return answer();
+  const timer = setInterval(() => { if (!fs.existsSync(silent)) { clearInterval(timer); answer(); } }, pollMs);
+  return undefined;
+}
+
 function install(env) {
   const load = Module._load;
   let wrapped = null;
@@ -71,7 +83,7 @@ function install(env) {
   https.createServer = function createLoggedServer(options, handler) {
     const logged = (req, res) => {
       res.once('finish', () => { try { fs.appendFileSync(env.XENON_RIG_HTTPS_LOG, logLine(req, res.statusCode) + '\n'); } catch { /* the check reads what it can */ } });
-      return handler(req, res);
+      return whenHeard(env.XENON_RIG_SILENT_FILE, () => handler(req, res));
     };
     const server = createServer.call(this, options, logged);
     const listen = server.listen;
@@ -82,4 +94,4 @@ function install(env) {
 
 if (process.env.XENON_RIG_HTTPS_DOOR === '1') install(process.env);
 
-module.exports = { isTailscaleModule, doorPort, logLine, standIn, REAL_DOOR_PORT };
+module.exports = { isTailscaleModule, doorPort, logLine, standIn, whenHeard, REAL_DOOR_PORT };

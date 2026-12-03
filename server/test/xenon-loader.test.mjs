@@ -107,7 +107,8 @@ test('the hello plays to its last pose, and not longer, before the splash is gon
 });
 
 test('the native app opens on the same Bit, still without motion', () => {
-  const page = read('../../apps/native/splash/index.html');
+  // The look is in splash.css, linked from the page.
+  const page = read('../../apps/native/splash/index.html') + read('../../apps/native/splash/splash.css');
   assert.match(page, /\.bit \{[^}]*background: url\("bit-recharge\.svg"\)/);
   assert.match(page, /@media \(prefers-reduced-motion: reduce\) \{ \.bit \{ background-image: url\("bit-recharge-still\.svg"\); \} \}/);
   // Still while it waits for a click: moving would claim work that is not happening.
@@ -123,14 +124,19 @@ test('the native app opens on the same Bit, still without motion', () => {
 test('the native splash speaks plainly and has no stock decoration', () => {
   const page = read('../../apps/native/splash/index.html');
   const markup = page.slice(page.indexOf('<body>'), page.indexOf('<script>'));
-  const words = read('../../apps/native/splash/words.js');
-  const said = [...words.slice(words.indexOf('en: {'), words.indexOf('it: {')).matchAll(/^ {4}\w+: (.*),$/gm)].map((m) => m[1]);
-  assert.ok(said.length >= 10);
+  const english = (file, indent) => {
+    const words = read('../../apps/native/splash/' + file);
+    const block = words.slice(words.indexOf('en: {'), words.indexOf('it: {'));
+    return [...block.matchAll(new RegExp(`^ {${indent}}\\w+: (.*),$`, 'gm'))].map((m) => m[1]);
+  };
+  // words-engine.js holds what it says while the app installs or updates its engine.
+  const said = [...english('words.js', 4), ...english('words-engine.js', 6)];
+  assert.ok(said.length >= 26);
   for (const text of [markup, ...said]) {
     assert.doesNotMatch(text, /—|–/, 'no long dashes: ' + text.slice(0, 60));
     assert.doesNotMatch(text.replace(/&[a-z]+;/g, ''), /;/, 'short sentences, no semicolons: ' + text.slice(0, 60));
   }
-  const css = page.slice(page.indexOf('<style>'), page.indexOf('</style>'));
+  const css = read('../../apps/native/splash/splash.css');
   assert.doesNotMatch(css, /radial-gradient|999px|\bInter\b|text-align: center; line-height/);
   assert.match(css, /min-height: 44px;/, 'a button big enough to tap');
 });

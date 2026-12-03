@@ -21,6 +21,19 @@ if (['audio', 'mic', 'notes', 'tasks'].includes(activePanel)
   hubSettings.dashboardLayout.widgets[activePanel].visible = true;
 }
 
+// In Xenon's own app the web view's menu (Back, Refresh, Save as, Print) has no place on a
+// right-click: it shows only where Copy and Paste mean something, in a text field or on a
+// selection. A browser tab keeps its browser's menu.
+if (window.top === window && (window.__XENON_NATIVE__ === true || window.isTauri === true)) {
+  document.addEventListener('contextmenu', (e) => {
+    const t = e.target;
+    if (t instanceof Element && (t.closest('input, textarea') || (t instanceof HTMLElement && t.isContentEditable))) return;
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed) return;
+    e.preventDefault();
+  });
+}
+
 // ── Initial render ────────────────────────────────────────────
 tickClock();
 applyTranslations();

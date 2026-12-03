@@ -18,7 +18,7 @@ const AI_RECENT_KEEP = 16;      // raw turns kept verbatim after a fold (the res
 // Current AI provider config from hub settings (defaults to Gemini).
 function _aiProviderCfg() {
   const s = (typeof hubSettings !== 'undefined' && hubSettings) ? hubSettings : {};
-  const provider = ['ollama', 'localapi', 'openai', 'anthropic', 'claudecode', 'codex', 'xenon'].includes(s.aiProvider) ? s.aiProvider : 'gemini';
+  const provider = ['ollama', 'localapi', 'openai', 'anthropic', 'claudecode', 'codex', 'antigravity', 'xenon'].includes(s.aiProvider) ? s.aiProvider : 'gemini';
   // The model the client advertises. For openai/anthropic and the Claude Code /
   // Codex subscriptions the server reads the model from its own settings, so
   // this is informational there; for ollama it selects the local model.
@@ -29,6 +29,7 @@ function _aiProviderCfg() {
   else if (provider === 'localapi') model = typeof s.localApiModel === 'string' ? s.localApiModel : 'auto';
   else if (provider === 'claudecode') model = typeof s.claudeCodeModel === 'string' ? s.claudeCodeModel : 'default';
   else if (provider === 'codex') model = typeof s.codexModel === 'string' ? s.codexModel : 'default';
+  else if (provider === 'antigravity') model = typeof s.antigravityModel === 'string' ? s.antigravityModel : 'default';
   else if (provider === 'xenon') model = typeof s.xenonModel === 'string' ? s.xenonModel : 'sonnet';
   return {
     provider,
@@ -46,7 +47,7 @@ function _aiProviderReady() {
   // The program itself knows whether the user is signed in (and the hub whether
   // the pass has credits); the server answers a turn with a clear reason when
   // not, so there is no key to check.
-  if (p === 'claudecode' || p === 'codex' || p === 'xenon') return true;
+  if (p === 'claudecode' || p === 'codex' || p === 'antigravity' || p === 'xenon') return true;
   if (p === 'openai') return !!s.openaiApiKeySet;
   if (p === 'anthropic') return !!s.anthropicApiKeySet;
   return geminiKeyReady(s);
@@ -110,7 +111,11 @@ function _aiMaybeSummarize(apiKey) {
 
 // Claude Code / Codex answer with a reason code (ai-cli.js). Each one names the
 // program and, where the user can fix it, what to run.
-const AI_CLI_APPS = { claudecode: { app: 'Claude Code', login: 'claude' }, codex: { app: 'Codex', login: 'codex login' } };
+const AI_CLI_APPS = {
+  claudecode: { app: 'Claude Code', login: 'claude' },
+  codex: { app: 'Codex', login: 'codex login' },
+  antigravity: { app: 'Antigravity CLI', login: 'agy' },
+};
 function _aiFormatCliError(code, detail) {
   const p = _aiProviderCfg().provider;
   const who = AI_CLI_APPS[p] || AI_CLI_APPS.claudecode;

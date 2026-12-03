@@ -47,7 +47,7 @@ export function startLauncher(origin) {
   })));
 }
 
-async function browse(pw, rig, profile, app) {
+export async function browse(pw, rig, profile, app) {
   const args = [`--host-resolver-rules=MAP ${TLS_NAME} 127.0.0.1`, `--ignore-certificate-errors-spki-list=${rig.cert.spki}`];
   if (app) args.push(`--app=${app}`);
   const ctx = await pw.chromium.launchPersistentContext(profile, { channel: 'chromium', headless: true, locale: 'en-US', args });
@@ -61,14 +61,14 @@ async function browse(pw, rig, profile, app) {
 }
 
 // Where a page is and what it shows: the dashboard (it loads pwa.js) or a refusal heading.
-const shows = () => ({
+export const shows = () => ({
   url: location.href,
   dashboard: !!document.querySelector('script[src*="paired/pwa.js"]'),
   heading: document.getElementById('h')?.textContent || '',
 });
 
 /** Waits until the page stops moving, then says where it is and what it shows. */
-async function settle(page) {
+export async function settle(page) {
   const end = Date.now() + WAIT_MS;
   let last = '';
   let since = Date.now();

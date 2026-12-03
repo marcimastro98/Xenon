@@ -70,6 +70,14 @@ test('available() reflects the helper exe presence', () => {
   assert.equal(makeHost({ exists: false }).host.available(), false);
 });
 
+test('no helper given (an OS without the feature): unavailable, and start spawns nothing', async () => {
+  let spawned = 0;
+  const host = sc.createScreenCapture({ helperExe: null, existsSync: () => true, spawn: () => { spawned++; return fakeChild(); } });
+  assert.equal(host.available(), false);
+  await assert.rejects(host.start({}));
+  assert.equal(spawned, 0);
+});
+
 test('start() sends a start command with a virtual-monitor default and resolves on ack', async () => {
   const { host, child } = makeHost();
   const p = host.start({ fps: 20, maxWidth: 1280, maxHeight: 720, quality: 60 });
