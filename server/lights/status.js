@@ -16,6 +16,7 @@ const { icueImport } = require('./icue-import.js');
 // Only where iCUE is installed: the Corsair line never speaks of a program the PC does not have.
 const { icueHere } = require('./icue-here.js');
 const fxLook = require('./fx-look.js');
+const openrgb = require('../lighting-providers/openrgb.js');
 
 function isConnected() { return bridge.connected; }
 function getLastError() { return bridge.lastError; }
@@ -87,7 +88,13 @@ function getStatus() {
   };
   // Lights that could take back the look they had in iCUE (icue-import.js): names only.
   status.icueImport = icueImport.offer(status.devices).map(({ id, name }) => ({ id, name }));
-  status.drivers = driversOf({ ...status, wanted: shouldConnect(), icueHere: icueHere(), idle: held.idle() });
+  // Xenon holds a Corsair controller itself (the LINK hub, which only goes while iCUE is closed):
+  // where iCUE exists, the page then never asks for it to be opened, and points Corsair memory to OpenRGB.
+  const here = icueHere();
+  status.corsairHeld = here && held.devices().some((d) => /corsair/i.test(String(d.maker || '')));
+  status.drivers = driversOf({
+    ...status, wanted: shouldConnect(), icueHere: here, idle: held.idle(), openrgbHere: openrgb.answersHere(),
+  });
   return status;
 }
 

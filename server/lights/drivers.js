@@ -18,6 +18,7 @@ const BOARD_APP_NAMES = Object.freeze({
  * @param {{
  *   devices?: Array<{ id: string, model?: string, source?: string, maker?: string }>,
  *   connected?: boolean, available?: boolean, wanted?: boolean, icueHere?: boolean, reason?: string|null,
+ *   corsairHeld?: boolean, openrgbHere?: boolean,
  *   native?: { enabled?: boolean, idleBoards?: number, yieldedTo?: string[], controllers?: Array<{ id: string }> },
  *   providers?: Array<{ id: string, name: string, needsPairing?: boolean, reason?: string|null,
  *     devices?: Array<{ id: string, name?: string, host?: string, optedIn?: boolean, paired?: boolean }> }>,
@@ -52,10 +53,16 @@ function driversOf(s) {
 }
 
 // The Corsair lights iCUE carries: one line for all of them, or why none arrive. Only where iCUE
-// exists at all, so another system never hears about a component it cannot have.
+// exists at all, so another system never hears about a component it cannot have. While Xenon
+// holds a Corsair controller itself (the LINK hub), iCUE stays closed: opening it would take the
+// hub back, so the line points to OpenRGB for the memory, and goes once an OpenRGB here answers.
 function corsairRows(s, count) {
   if (s.connected && count > 0) return [{ id: 'icue', name: 'Corsair', count, who: 'via', through: 'iCUE' }];
   if (!s.icueHere || s.connected) return [];
+  if (s.corsairHeld) {
+    return s.wanted && !s.openrgbHere
+      ? [{ id: 'icue', name: 'Corsair', who: 'nobody', reasonKey: 'lighting_icue_hub_closed', fix: 'connections' }] : [];
+  }
   if (!s.available) return [{ id: 'icue', name: 'Corsair', who: 'nobody', reasonKey: 'lighting_sdk_missing', fix: 'connections' }];
   if (!s.wanted) return [];
   return [{ id: 'icue', name: 'Corsair', who: 'nobody', reasonKey: 'lighting_icue_off_hint', reason: s.reason || '', fix: 'connections' }];

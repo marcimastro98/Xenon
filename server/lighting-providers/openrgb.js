@@ -182,8 +182,15 @@ async function release(device) {
   if (conn) { conns.delete(host); conn.client.close(); }
 }
 
+// Whether an OpenRGB on this PC answers now, so the Lighting page stops sending Corsair memory to
+// it (lights/drivers.js): it then paints that memory, or this PC has none it can see, which its own
+// line and guide cover. Only a live connection counts: a release or a retry is not an answer.
+function answersHere() {
+  return [...conns.values()].some((c) => !c.connecting && isHere(c.ip));
+}
+
 module.exports = {
-  meta, probe, write, release,
+  meta, probe, write, release, answersHere,
   forget: release,     // a removed or opted-out OpenRGB: its connection and retries go, the lights stay
   // Internals exported for the unit tests and tools/openrgb-check only.
   _parseLedCount: parseLedCount,

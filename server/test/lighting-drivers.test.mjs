@@ -35,6 +35,23 @@ test('Corsair lights that do not arrive say why, only where iCUE can exist', () 
   assert.deepEqual([closed.who, closed.reasonKey, closed.reason, closed.fix], ['nobody', 'lighting_icue_off_hint', 'iCUE refused', 'connections']);
 });
 
+// A beta tester's PC (3 Dec 2026): Xenon drove the iCUE LINK hub, so iCUE was closed, and the Corsair line
+// told him to check that iCUE is open, which would have taken the hub back. With iCUE closed for Xenon,
+// Corsair memory reaches Xenon only through OpenRGB: the line says so, and goes once OpenRGB on this PC answers.
+test('with iCUE closed because Xenon drives the hub, the Corsair line points to OpenRGB, never back to iCUE', () => {
+  const held = { available: true, icueHere: true, wanted: true, devices: [HUB], corsairHeld: true };
+  const [row] = driversOf(held).filter((r) => r.id === 'icue');
+  assert.deepEqual([row.who, row.reasonKey, row.fix], ['nobody', 'lighting_icue_hub_closed', 'connections']);
+  assert.equal(row.reason, undefined, 'no bridge error that would read as iCUE being broken');
+  const sdkMissing = driversOf({ ...held, available: false }).filter((r) => r.id === 'icue');
+  assert.equal(sdkMissing[0].reasonKey, 'lighting_icue_hub_closed', 'no SDK download offered for an iCUE that stays closed');
+  assert.deepEqual(driversOf({ ...held, openrgbHere: true }).filter((r) => r.id === 'icue'), [],
+    'OpenRGB answers here: it paints the memory, or this PC has none it can see; its own line says which');
+  assert.deepEqual(driversOf({ ...held, wanted: false }).filter((r) => r.id === 'icue'), [], 'nothing asks for those lights');
+  const [plain] = driversOf({ available: true, icueHere: true, wanted: true });
+  assert.equal(plain.reasonKey, 'lighting_icue_off_hint', 'with nothing of Xenon on the hub, iCUE may be opened');
+});
+
 test('a motherboard nobody drives is offered to Xenon, and only then', () => {
   const idle = driversOf({ native: { enabled: false, idleBoards: 1 }, icueHere: true, available: true });
   assert.deepEqual(idle, [{ id: 'board', nameKey: 'lighting_native_title', who: 'nobody', reasonKey: 'lighting_board_idle', fix: 'board' }]);
@@ -59,7 +76,9 @@ test('network lights, lights through another program, one that does not answer, 
 
 test('the status hands the page the list, deciding on the server whether iCUE is wanted', () => {
   const status = readFileSync(new URL('../lights/status.js', import.meta.url), 'utf8');
-  assert.match(status, /status\.drivers = driversOf\(\{ \.\.\.status, wanted: shouldConnect\(\), icueHere: icueHere\(\), idle: held\.idle\(\) \}\);/);
+  assert.match(status, /status\.drivers = driversOf\(\{\s+\.\.\.status, wanted: shouldConnect\(\), icueHere: here, idle: held\.idle\(\), openrgbHere: openrgb\.answersHere\(\),\s+\}\);/);
+  assert.match(status, /status\.corsairHeld = here && held\.devices\(\)\.some\(\(d\) => \/corsair\/i\.test\(String\(d\.maker \|\| ''\)\)\);/,
+    'set before the list is made, so the Corsair line reads it');
   const panels = readFileSync(new URL('../js/lighting-page/panels.js', import.meta.url), 'utf8');
   assert.doesNotMatch(panels, /wantsSession|status\.connected/, 'no second copy of shouldConnect on the page');
 });
@@ -130,6 +149,7 @@ test('the words exist in every language of the app, with their places for a name
     for (const k of KEYS) assert.match(src, new RegExp(`\\n {2}lighting_who_${k}: '[^'\\n]+'`), lang + ' ' + k);
     assert.match(src, /\n {2}lighting_who_via: '[^'\n]*\{name\}/, lang);
     assert.match(src, /\n {2}lighting_who_count: '[^'\n]*\{n\}/, lang);
+    assert.match(src, /\n {2}lighting_icue_hub_closed: '(?:[^'\\\n]|\\.)*OpenRGB(?:[^'\\\n]|\\.)*',/, lang + ' hub_closed');
   }
 });
 

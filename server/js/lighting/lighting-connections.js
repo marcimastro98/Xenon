@@ -19,7 +19,10 @@
         : UI().el('span', 'lighting-provider-off', 'lighting_icue_disconnected', 'Non collegato');
     }
     const card = UI().card('', 'Corsair iCUE', state);
-    if (!status.available) {
+    if (status.corsairHeld && !status.connected) {
+      // Xenon drives the LINK hub, which it does only while iCUE is closed: opening iCUE would take it.
+      card.body.appendChild(UI().hintP('', 'lighting_icue_hub_closed'));
+    } else if (!status.available) {
       // Since iCUE 5.48 stopped installing the SDK component, this is the
       // ordinary case rather than a broken iCUE — so offer to fetch it.
       card.body.append(...sdkInstall(rerender));

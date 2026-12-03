@@ -104,6 +104,7 @@ test('the OpenRGB guide says to add it with this PC address, in every language, 
     assert.ok(line, file);
     assert.match(line, /127\.0\.0\.1/, file);
     assert.match(line, /SDK Server/, file);
+    assert.match(line, /PawnIO/, file + ': on Windows OpenRGB reads memory only with PawnIO, as administrator (tested on Corsair DDR5, 3 Dec 2026)');
     assert.doesNotMatch(line, /Settings → SDK Server|⚠/, file);
   }
   const page = fs.readFileSync(new URL('../js/lighting/lighting-connections.js', import.meta.url), 'utf8');

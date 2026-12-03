@@ -177,6 +177,29 @@ test('when iCUE starts while Xenon paints Corsair memory, the memory is left alo
   await srv.close();
 });
 
+// The Lighting page's Corsair line goes once an OpenRGB on this PC answers (lights/drivers.js): it
+// then paints the Corsair memory, or this PC has none OpenRGB can see. Never while connecting or after a release.
+test('the provider says when an OpenRGB on this PC answers, with Corsair memory or without', async () => {
+  const withMemory = await fakeServer([MEMORY, ASUS]);
+  const noMemory = await fakeServer([ASUS]);
+  try {
+    openrgb._useCorsairCheck(async () => [], 0);
+    assert.equal(openrgb.answersHere(), false, 'nothing connected');
+    await openrgb.write({ host: noMemory.host }, RED);
+    await until(() => noMemory.ids(PKT.UPDATELEDS).length === 1);
+    assert.equal(openrgb.answersHere(), true, 'no Corsair memory on it: the line has nothing left to ask');
+    await openrgb.release({ host: noMemory.host });
+    assert.equal(openrgb.answersHere(), false, 'released');
+    await openrgb.write({ host: withMemory.host }, RED);
+    await until(() => withMemory.ids(PKT.UPDATELEDS).length === 2);
+    assert.equal(openrgb.answersHere(), true);
+    await openrgb.release({ host: withMemory.host });
+    assert.equal(openrgb.answersHere(), false);
+  } finally {
+    await Promise.all([withMemory.close(), noMemory.close()]);
+  }
+});
+
 test('a colour asked for while the connection comes up is the one painted', async () => {
   const srv = await fakeServer([ASUS]);
   openrgb._useCorsairCheck(async () => []);

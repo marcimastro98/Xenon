@@ -24,7 +24,7 @@ class FakeNode {
   walk() { return [this, ...this.children.flatMap(c => (c instanceof FakeNode ? c.walk() : []))]; }
 }
 
-function render(native) {
+function render(native, extra = {}) {
   const copied = [];
   const posts = [];
   const ui = {
@@ -64,7 +64,7 @@ function render(native) {
   const document = { createElement: (tag) => new FakeNode(tag) };
   const pending = () => new Promise(() => {});   // the other cards' lookups, not under test
   vm.runInNewContext(SRC, { window, document, fetch: pending, SERVER: '', copyText: async (text) => { copied.push(text); return true; } });
-  const box = window.LightingConnections.build(() => {}, { available: true, connected: true, native });
+  const box = window.LightingConnections.build(() => {}, { available: true, connected: true, native, ...extra });
   const nodes = box.walk();
   return {
     copied,
@@ -118,4 +118,19 @@ test('a PC with no backend says so, and offers no switch', () => {
   const card = render({ available: false, beta: false });
   assert.equal(card.has('lighting_native_unsupported'), true);
   assert.equal(card.has('lighting_native_enable'), false);
+});
+
+// A beta tester's PC (3 Dec 2026): Xenon drove the iCUE LINK hub, so iCUE was closed, and the iCUE card
+// said to check that iCUE is open, which would take the hub from Xenon. It now says why iCUE stays
+// closed and where Corsair memory goes instead, also where the iCUE SDK is missing.
+test('with iCUE closed because Xenon drives the hub, the iCUE card never asks for iCUE to be opened', () => {
+  const opened = { available: true, beta: false, enabled: true, starting: false, controllers: [] };
+  for (const available of [true, false]) {
+    const held = render(opened, { connected: false, available, corsairHeld: true });
+    assert.equal(held.has('lighting_icue_hub_closed'), true, 'available ' + available);
+    assert.equal(held.has('lighting_icue_off_hint'), false);
+  }
+  const plain = render(opened, { connected: false, corsairHeld: false });
+  assert.equal(plain.has('lighting_icue_off_hint'), true, 'nothing of Xenon on the hub: iCUE may be opened');
+  assert.equal(plain.has('lighting_icue_hub_closed'), false);
 });
