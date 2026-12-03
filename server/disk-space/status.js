@@ -7,7 +7,7 @@ const { CLIENT_DIRS_MAX, CLIENT_FILES_MAX } = require('./limits.js');
 const { volumeOf } = require('./volume.js');
 
 function makeStatus({
-  livingIndex, getIndexRoots, getDriveDetails, IS_WIN, helperPresent, scan, lastScan, loadSummary,
+  livingIndex, getIndexRoots, getDriveDetails, PLATFORM, IS_WIN, helperPresent, scan, lastScan, loadSummary,
   listDrives, addableRoots, cleanSnapshot, overview,
 }) {
   // ── status (what the widget renders) ─────────────────────────────────────
@@ -21,8 +21,10 @@ function makeStatus({
       // `scan_unsupported` refusal), so a machine with a working index was
       // still being told to install a native companion — on Linux, with a
       // sentence naming INSTALL.bat, a file that platform does not have.
-      // The wire name stays `helper` because the client keys on it.
-      helper: helperPresent() || !!(livingIndex && livingIndex.available()),
+      // The wire name stays `helper` because the client keys on it. Linux has
+      // no helper at all, so an index without folders yet (the first seconds
+      // after start, or none chosen) is the no-roots card, not a missing helper.
+      helper: PLATFORM === 'linux' || helperPresent() || !!(livingIndex && livingIndex.available()),
       running: scan.running,
       progress: scan.progress,
       last: lastScan.lastSummary,

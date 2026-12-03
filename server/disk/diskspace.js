@@ -209,7 +209,7 @@ function createDiskSpace(opts) {
 
   const {
     status, insights,
-  } = makeStatus({ livingIndex, getIndexRoots, getDriveDetails, IS_WIN, helperPresent, scan, lastScan, loadSummary, listDrives, addableRoots, cleanSnapshot, overview });
+  } = makeStatus({ livingIndex, getIndexRoots, getDriveDetails, PLATFORM, IS_WIN, helperPresent, scan, lastScan, loadSummary, listDrives, addableRoots, cleanSnapshot, overview });
 
   function hold(on) { held = on === true; }
 

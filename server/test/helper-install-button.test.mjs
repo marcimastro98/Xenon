@@ -130,5 +130,5 @@ test('a helper that arrives tells a disk tile drawn without it', () => {
   const arrived = cut(read('../updates/helper-up-to-date.js'), 'function helperArrived() {', '\n}\n');
   assert.match(arrived, /broadcastSSE\('disk_update', \{ helper: true \}\)/);
   const onUpdate = cut(read('../js/disk-widget/disk-widget.js'), 'function onDiskUpdate(info) {', '\n  }\n');
-  assert.match(onUpdate, /info\.helper === true\) \{ if \(diskState\.status && !diskState\.status\.helper\) void refresh\(\); return; \}/);
+  assert.match(onUpdate, /info\.helper === true \|\| info\.indexOn === true\)\) \{ if \(diskState\.status && !\(diskState\.status\.helper && /);
 });

@@ -117,7 +117,7 @@
       {
         "statement": "const diskSpace = createDiskSpace({",
         "callees": {
-          "server/disk/diskspace.js": "703252ff95ea6346e79f5c2b8b9bf72301f2b107913f0dad19b620f0070f7455",
+          "server/disk/diskspace.js": "901ca94fec8186df3abb7299d0d84528b2dad12a5fd4a7a4b76aa8e247cfd79b",
           "server/disk/linux-trash.js": "84e9a6e929ee23eae175e1390fdfcc26556f3f8ff2320ab2612fc025ca5686fe",
           "server/disk-space/machine-places.js": "4b525d87ed5960457b9405355460a69f29c5cc189dd7831482ca6684330e40ed",
           "server/disk-space/volumes.js": "f184a7611c718050d9e9a4ad5115f9afc049895a0adc433c2fbae2281d8b96db",
@@ -126,7 +126,7 @@
           "server/disk-space/clean-job.js": "ddb3074a1d8d0c25dd333d17a3582300c3c7f33b4a0d2fe91d6b62b1455e911f",
           "server/disk-space/browse.js": "40f23f3f1c3cdd556217735bb7882537e45e4b2ccfd39d981c552e28186e6c9d",
           "server/disk-space/overview.js": "b2e820a0d90d20f901e244455e3f1e2ca0e034300e5f0cd0dd09cc60e0fa56f5",
-          "server/disk-space/status.js": "0c67842c65fa3242867cafb22bc4f5ac7cceb0f6d77e1925d3dabc6fd4652b8e"
+          "server/disk-space/status.js": "961ccc403aacb5e576193c2ce4c4a24ace4706471dd4015b5459f9526407fe0d"
         },
         "reason": "createDiskSpace reads its options into constants and hands getVolumes, getIndexRoots, getDriveDetails, getSettings, onCleanProgress, onDiskUpdate, revealExternal and shellDelete to the make functions of disk-space/, which keep them in closures and first call them from status, overview, browse, reveal, startScan or clean; createLinuxTrash only returns its delete function."
       },

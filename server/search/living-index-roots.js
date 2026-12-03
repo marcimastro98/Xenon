@@ -7,6 +7,7 @@ const { macDiskAccess } = require('./mac-disk-access.js');
 const { usableIndexRoots } = require('./index-roots.js');
 const { hub } = require('../settings/current.js');
 const { macFdaAnswer } = require('./mac-fda-answer.js');
+const { broadcastSSE } = require('../http/sse-clients.js');
 
 // Ask macOS whether the grant still holds, and re-point the index when the
 // answer changes. It can change while Xenon runs: the user turns it on or off
@@ -29,7 +30,11 @@ async function refreshMacFdaState() {
 // restarts the host only when they actually changed).
 function refreshLivingIndex() {
   const cfg = (hub.settings && hub.settings.searchSettings) || {};
+  const hadRoots = livingIndex.available();
   try { livingIndex.setRoots(usableIndexRoots(cfg.indexRoots)); } catch { /* helper absent */ }
+  // A disk tile that asked before the index had folders (on Linux, the first
+  // seconds after start) polls nothing: this is what tells it to ask again.
+  if (!hadRoots && livingIndex.available()) broadcastSSE('disk_update', { indexOn: true });
 }
 
 module.exports = { refreshMacFdaState, refreshLivingIndex };

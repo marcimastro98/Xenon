@@ -457,7 +457,7 @@
     const canInstall = diskState.status.canInstallHelper === true && !window.__xenonRemote;
     hint.appendChild(el('div', 'diskw-hint-text', canInstall
       ? tr('disk_helper_text_win', 'Xenon Helper è il componente che costruisce l’indice del disco, e su questo PC non c’è. Premi il pulsante per scaricarlo di nuovo.')
-      : tr('disk_helper_text', 'L’analisi del disco ha bisogno di un indice: aggiungi una cartella in Impostazioni → Ricerca e disco.')));
+      : tr('disk_helper_text', 'Xenon Helper è il componente che costruisce l’indice del disco, e su questo PC non c’è. Si installa insieme a Xenon: rilancia il programma di installazione per rimetterlo a posto.')));
     if (!canInstall) return hint;
 
     const label = tr('settings_media_viz_install', 'Installa Xenon Helper');
@@ -632,7 +632,7 @@
   // The server learned something after answering: Xenon Helper arrived (the tile asks again),
   // or the background duplicate check finished (the drive on screen is refetched).
   function onDiskUpdate(info) {
-    if (info && info.helper === true) { if (diskState.status && !diskState.status.helper) void refresh(); return; }
+    if (info && (info.helper === true || info.indexOn === true)) { if (diskState.status && !(diskState.status.helper && diskState.status.index?.on)) void refresh(); return; }
     if (!diskState.overview || diskState.overview.stale || !info || info.root !== diskState.overview.root) return;
     void loadOverview(false);
   }
