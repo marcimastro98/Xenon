@@ -125,8 +125,9 @@ New limited editions should use the Supporter Hub inventory instead of a hand-ed
 
 Maintainer flow:
 
-1. Add a `limited` block to the creator source `pack.json`, then run
-   `.agents/skills/xenon-creator/scripts/build-limited.mjs` (or the creation's wrapper).
+1. Add a `limited` block to the creator source `pack.json`, then build it with the creation's
+   wrapper. A new version of a drop already sold is built with the xenon-creator skill's
+   `scripts/build-limited-version.mjs`.
 2. Keep `<dropId>-limited-manifest.json` private. It contains the encrypted bundles' CEKs.
 3. In Supporter Hub `/admin` → **Automatic limited drops**, import the manifest and choose
    **Discord only** or **Site/app + Discord** with the channel buttons.

@@ -165,7 +165,7 @@ test('every key the redactor blanks is also preserved on save', () => {
 // `_aiProviderReady()` now, and there is no textual rule that separates "this
 // local holds the key for the request body" (correct, and still everywhere) from
 // "this local is about to be used as a gate". A grep is the wrong tool for that
-// half; the invariant in AGENTS.md is the one that has to carry it.
+// half; the written invariant is the one that has to carry it.
 test('no client module decides "is a key configured" from the raw geminiApiKey', () => {
   const dir = new URL('../js/', import.meta.url);
   const files = looseScripts().filter((f) => f !== 'i18n.js');
