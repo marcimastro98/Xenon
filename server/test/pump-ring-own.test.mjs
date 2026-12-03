@@ -147,14 +147,16 @@ test('the menu: a card for colours of one\'s own, a picker for each end, and the
   assert.ok(clock.includes('clock') && clock.includes('beat') && clock.includes('comet'));
 });
 
-// face-colors.js on a page of its own: what it says to the ring once a second.
-function facePage() {
+// face-colors.js on a page of its own: what it says to the ring once a second. `tokens`: the
+// face's colours as the browser gives them back (getComputedStyle).
+function facePage(tokens = {}) {
   const { document } = makeDom();
   const make = document.createElement.bind(document);
   document.createElement = (tag) => (tag === 'canvas' ? { width: 0, height: 0, getContext: () => ({}) } : make(tag));
   /** @type {any} */
-  const window = { PumpFaces: Faces };
-  const ctx = vm.createContext({ window, document, Intl, Number, Math, Date, Object, String, Array, JSON });
+  const window = { PumpFaces: Faces, extractAlbumAccent: async () => null };
+  const getComputedStyle = () => ({ getPropertyValue: (t) => tokens[t] || '' });
+  const ctx = vm.createContext({ window, document, getComputedStyle, Intl, Number, Math, Date, Object, String, Array, JSON });
   for (const file of ['light-fx-colour', 'light-fx-calm', 'light-fx-moving', 'light-fx-pc', 'light-fx']) vm.runInContext(readFileSync(new URL(`../js/light-fx/${file}.js`, import.meta.url), 'utf8'), ctx);
   vm.runInContext(readFileSync(new URL('../js/pump/ring-effects.js', import.meta.url), 'utf8'), ctx);
   vm.runInContext(readFileSync(new URL('../js/pump/face-kit.js', import.meta.url), 'utf8'), ctx);
@@ -185,4 +187,19 @@ test('the face page says how far its line is, only when the ring is lit up to it
   assert.deepEqual(said.at(-1).ring, { level: 0.25 }, 'the song\'s time');
   await colors.tick(face, { leds: { follow: 'own', move: 'level' }, style: 'xenon' }, { system: { gpu: 10 } });
   assert.equal(said.length, before + 1, 'no reading on this PC: nothing to light up to');
+});
+
+test('a face with no picture lights the ring in its own colours, given back by the browser as rgb()', async () => {
+  // PumpFace.css registers --pf-c1..4 as <color>, so the page reads them as rgb(), never as written.
+  const { colors, said } = facePage({ '--pf-c1': 'rgb(255, 122, 69)', '--pf-c2': ' rgb(255, 193, 69)' });
+  const face = { show: { face: 'game', colors: 'fire' }, layer: { querySelectorAll: () => [] } };
+  await colors.tick(face, { leds: { follow: 'screen', move: 'still' }, style: 'xenon' }, { system: { fps: 140 }, media: null });
+  assert.deepEqual(said.at(-1), { list: ['#ff7a45', '#ffc145'], ring: { colors: ['#ff7a45', '#ffc145'] } }, 'Fire, not white');
+});
+
+test('a face whose colours cannot be read still lights the ring white', async () => {
+  const { colors, said } = facePage({ '--pf-c1': 'color(display-p3 1 0 0)' });
+  const face = { show: { face: 'clock' }, layer: { querySelectorAll: () => [] } };
+  await colors.tick(face, { leds: { follow: 'screen', move: 'still' }, style: 'xenon' }, { system: {}, media: null });
+  assert.deepEqual(said.at(-1).list, ['#ffffff']);
 });
