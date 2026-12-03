@@ -1,0 +1,39 @@
+name: Pull request base
+
+# A pull request from a fork opens against main, the default branch, but main only changes
+# when a version is released: the work for the next one is on its vX.Y.Z branch. Every hour
+# this moves such pull requests there and says so in a comment (tools/github/pr-base.mjs).
+#
+# A schedule, not pull_request_target (which workflow-guard forbids): it runs main's own code
+# with a token that can edit pull requests, and reads nothing of a pull request but its number
+# and where it comes from. The maintainer's own branches are left where he opened them.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-base
+  cancel-in-progress: true
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false   # no token left in .git/config for later steps
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Move pull requests from forks to the next version's branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/github/pr-base.mjs
