@@ -1,5 +1,5 @@
 {
-  "_generated": "2026-10-21T06:43:14.383Z",
+  "_generated": "2026-12-03T08:19:34.875Z",
   "_note": "Auto-generated from Buy Me a Coffee + GitHub Sponsors + the supporter hub (plus any manualSupporters) by tools/build-supporters.mjs. Do not edit by hand — change docs/supporters-overrides.json instead. Names are privacy-masked (manual entries show as typed); full names and profile links are never published. Active members / recurring sponsors carry \"tier\":\"member\" and are highlighted on the site.",
   "supporters": [
     {
@@ -9,18 +9,35 @@
       "rank": 1
     },
     {
-      "name": "arthurcruz1",
+      "name": "Chris",
+      "tier": "member",
       "top": true,
       "rank": 2
     },
     {
-      "name": "Lars",
+      "name": "Pouyan",
       "tier": "member",
       "top": true,
       "rank": 3
     },
     {
-      "name": "Pouyan"
+      "name": "arthurcruz1"
+    },
+    {
+      "name": "Lars",
+      "tier": "member"
+    },
+    {
+      "name": "ColReg",
+      "tier": "member"
+    },
+    {
+      "name": "zabuzo5654",
+      "tier": "member"
+    },
+    {
+      "name": "Rob",
+      "tier": "member"
     },
     {
       "name": "kariim.____"
@@ -29,17 +46,17 @@
       "name": "The.GothamKnight"
     },
     {
-      "name": "nineteeneleven"
-    },
-    {
-      "name": "Forlin"
-    },
-    {
       "name": "Wayfinder",
       "tier": "member"
     },
     {
-      "name": "cassoce"
+      "name": "Leguna"
+    },
+    {
+      "name": "nineteeneleven"
+    },
+    {
+      "name": "Forlin"
     },
     {
       "name": "Simone",
@@ -50,6 +67,9 @@
       "tier": "member"
     },
     {
+      "name": "cassoce"
+    },
+    {
       "name": "Adrian"
     },
     {
@@ -57,23 +77,6 @@
     },
     {
       "name": "M4dM4x"
-    },
-    {
-      "name": "DeathFPV_LAPS",
-      "tier": "member"
-    },
-    {
-      "name": "Rob",
-      "tier": "member"
-    },
-    {
-      "name": "AliciaAster"
-    },
-    {
-      "name": "Domi"
-    },
-    {
-      "name": "Anonymous supporter"
     },
     {
       "name": "Nienor"
@@ -91,8 +94,50 @@
       "tier": "member"
     },
     {
-      "name": "SourSavage",
+      "name": "AliciaAster"
+    },
+    {
+      "name": "Dominik"
+    },
+    {
+      "name": "Pe3t",
       "tier": "member"
+    },
+    {
+      "name": "Domi"
+    },
+    {
+      "name": "teo",
+      "tier": "member"
+    },
+    {
+      "name": "Julien",
+      "tier": "member"
+    },
+    {
+      "name": "Anonymous supporter"
+    },
+    {
+      "name": "Bjørn",
+      "tier": "member"
+    },
+    {
+      "name": "Niakayandri",
+      "tier": "member"
+    },
+    {
+      "name": "Chase",
+      "tier": "member"
+    },
+    {
+      "name": "Justin",
+      "tier": "member"
+    },
+    {
+      "name": "Jedjed"
+    },
+    {
+      "name": "FlipBandit"
     },
     {
       "name": "Phin"
@@ -101,10 +146,10 @@
       "name": "ANDREACTION"
     },
     {
-      "name": "Pe3t"
+      "name": "Nachan"
     },
     {
-      "name": "Nachan"
+      "name": "intersecato"
     }
   ]
 }
