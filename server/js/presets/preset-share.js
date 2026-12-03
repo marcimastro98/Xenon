@@ -143,8 +143,7 @@
   const BUY_CONSENT = 'item-2026-11';
   // The community catalog caps a share code at 4 MB (hub MAX_CODE, and
   // community-catalog.js MAX_CODE_BYTES). A pack is always shareable as a FILE
-  // regardless, so this only gates the "publish to catalog" reach — the builder
-  // warns rather than blocks.
+  // regardless, so this only gates the "publish to catalog" reach: the builder warns rather than blocks.
   const CATALOG_CODE_MAX = 4 * 1024 * 1024;
 
   // ── Sound packs (kind 'sounds') ────────────────────────────────────────────
@@ -895,12 +894,13 @@
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const tr = (k, fb) => (typeof t === 'function' && t(k) && t(k) !== k) ? t(k) : fb;
     const stamp = () => { try { return new Date().toISOString(); } catch { return ''; } };
-    // hubSettings is a shared-script-scope global from settings.js (a top-level
-    // `let`, NOT window.hubSettings) — reach it by bare name, guarded.
+    // hubSettings: settings.js's top-level `let` (not window.hubSettings), reached by bare name, guarded.
     // What a package holds and its parts outside the dashboard (bundle-contents.js, bundle-extras.js).
     const BC = /** @type {any} */ (window).BundleContents; const BX = /** @type {any} */ (window).BundleExtras;
     const HS = () => { try { return (typeof hubSettings !== 'undefined' && hubSettings) ? hubSettings : {}; } catch { return {}; } };
-    const appVersion = () => { try { return String(window.APP_VERSION || HS().appVersion || ''); } catch { return ''; } };
+    // The running Xenon, stamped into every code made here (as the backup and Bit's codes are): asked once.
+    let runningVersion = ''; // stays '' when the engine does not answer: the code is made all the same
+    fetch('/version').then((r) => r.json()).then((j) => { if (typeof j?.version === 'string') runningVersion = j.version; }).catch(() => {});
     const toast = (title, message, type) => {
       if (window.XenonToast) window.XenonToast.show({ type: type || 'info', title, message: message || '', duration: 3600 });
     };
@@ -1084,7 +1084,7 @@
       if (finish) toast(name, tr('preset_deck_finish_meta', 'to set up after import: {n}').replace('{n}', finish), 'info');
       const shareWith = (widgets) => {
         const data = widgets && widgets.length ? Object.assign({}, prof, { widgets }) : prof;
-        openShareDialog('deck', name, encodePreset('deck', name, data, { exportedAt: stamp(), appVersion: appVersion() }), prof);
+        openShareDialog('deck', name, encodePreset('deck', name, data, { exportedAt: stamp(), appVersion: runningVersion }), prof);
       };
       // Keys referencing installed SDK widgets (macros/handlers/states) work on
       // another machine only if those packages travel too — offer to embed them.
@@ -1283,7 +1283,7 @@
       }
       const name = tr('preset_share_theme_name', 'My theme');
       const data = await themeExportData();
-      openShareDialog('theme', name, encodePreset('theme', name, data, { exportedAt: stamp(), appVersion: appVersion() }));
+      openShareDialog('theme', name, encodePreset('theme', name, data, { exportedAt: stamp(), appVersion: runningVersion }));
     }
     // Share only the code-defined animated background as its own compact code, so
     // it can be swapped in without carrying (or overwriting) a whole theme. Its
@@ -1311,13 +1311,13 @@
         const fps = CustomBg.sanitizeBgFps(cb.fps);
         if (fps !== CustomBg.FPS_DEFAULT) data.fps = fps;
       }
-      openShareDialog('bg', name, encodePreset('bg', name, data, { exportedAt: stamp(), appVersion: appVersion() }), null, data);
+      openShareDialog('bg', name, encodePreset('bg', name, data, { exportedAt: stamp(), appVersion: runningVersion }), null, data);
     }
     // Share the whole top bar: its look, style, buttons and rails.
     function exportTopbar() {
       const name = tr('preset_share_topbar_name', 'My top bar');
       const data = TopbarShare.of(HS());
-      openShareDialog('topbar', name, encodePreset('topbar', name, data, { exportedAt: stamp(), appVersion: appVersion() }), null, data);
+      openShareDialog('topbar', name, encodePreset('topbar', name, data, { exportedAt: stamp(), appVersion: runningVersion }), null, data);
     }
     // Build & share a Deck icon pack: pick SVG/PNG files, name the pack, get a
     // share code. Every file is checked here with the same rules the install
@@ -1446,7 +1446,7 @@
           manifest: { id, name, author: authorField.value.trim().slice(0, 40), version },
           icons: icons.map(ic => ({ id: ic.id, label: ic.label, type: ic.type, data: ic.data })),
         };
-        const code = encodePreset('icons', name, data, { exportedAt: stamp(), appVersion: appVersion() });
+        const code = encodePreset('icons', name, data, { exportedAt: stamp(), appVersion: runningVersion });
         close();
         // base64url re-encoding of already-base64 icon data inflates the code
         // well past the raw pack size — warn if it outgrows the catalog ceiling
@@ -1568,7 +1568,7 @@
           manifest: { id, name, author: authorField.value.trim().slice(0, 40), version },
           clips: clips.map(c => ({ id: c.id, label: c.label, ext: c.ext, data: c.data })),
         };
-        const code = encodePreset('sounds', name, data, { exportedAt: stamp(), appVersion: appVersion() });
+        const code = encodePreset('sounds', name, data, { exportedAt: stamp(), appVersion: runningVersion });
         close();
         if (code.length > CATALOG_CODE_MAX) toast(tr('pack_too_big_for_catalog', 'This pack is too large to publish to the catalog, but you can still share it as a file or link.'), '', 'info');
         openShareDialog('sounds', name, code);
@@ -1663,7 +1663,7 @@
       const dropped = await inlineDecorAssets(cp.data.items);
       if (dropped) toast(tr('preset_decor_too_large', 'Some widget images were too large to fit in the code and were left out.'), '', 'error');
       const name = cp.name || tr('preset_kind_page', 'Page');
-      openShareDialog('page', name, encodePreset('page', name, cp.data, { exportedAt: stamp(), appVersion: appVersion() }));
+      openShareDialog('page', name, encodePreset('page', name, cp.data, { exportedAt: stamp(), appVersion: runningVersion }));
     }
 
     function openPagePicker(pages, currentId) {
@@ -2044,7 +2044,7 @@
       if (sel.topbar && window.TopbarShare) data.topbar = TopbarShare.of(HS());
       if (BX) Object.assign(data, BX.build(sel.extras, sel.extrasFrom, widgets.map(w => w.id)));
       if (!Object.keys(BC.count(data)).length) return null;
-      return { name, code: encodePreset('bundle', name, data, { exportedAt: stamp(), appVersion: appVersion() }) };
+      return { name, code: encodePreset('bundle', name, data, { exportedAt: stamp(), appVersion: runningVersion }) };
     }
 
     // ---- single community-widget export ----
@@ -2116,7 +2116,7 @@
         }
       } catch { /* fall through to the error toast below */ }
       if (!entry) { toast(tr('preset_widget_fail', 'Could not export this widget.'), '', 'error'); return; }
-      const code = encodePreset(presetKind, entry.name, entry, { exportedAt: stamp(), appVersion: appVersion() });
+      const code = encodePreset(presetKind, entry.name, entry, { exportedAt: stamp(), appVersion: runningVersion });
       if (b64urlDecode(code).length > MAX_CODE_BYTES) {
         toast(tr('preset_widget_toobig', 'This widget is too big to share as a code.'), '', 'error');
         return;
@@ -2197,7 +2197,7 @@
       const data = { scene };
       if (widgets.length) data.widgets = widgets;
       const name = scene.name || tr('ambient_editor_untitled', 'Untitled scene');
-      const code = encodePreset('ambient-layout', name, data, { exportedAt: stamp(), appVersion: appVersion() });
+      const code = encodePreset('ambient-layout', name, data, { exportedAt: stamp(), appVersion: runningVersion });
       if (b64urlDecode(code).length > MAX_CODE_BYTES) {
         toast(tr('preset_widget_toobig', 'This is too big to share as a code.'), '', 'error');
         return;
@@ -2764,7 +2764,7 @@
         noImg.addEventListener('click', () => {
           close();
           const slim = stripProfileImages(deckProfile);
-          openShareDialog('deck', name, encodePreset('deck', name, slim, { exportedAt: stamp(), appVersion: appVersion() }));
+          openShareDialog('deck', name, encodePreset('deck', name, slim, { exportedAt: stamp(), appVersion: runningVersion }));
         });
         row.appendChild(noImg);
       }
@@ -2785,7 +2785,7 @@
             const fps = CustomBg.sanitizeBgFps(bgData.fps);
             if (fps !== CustomBg.FPS_DEFAULT) slim.fps = fps;
           }
-          openShareDialog('bg', name, encodePreset('bg', name, slim, { exportedAt: stamp(), appVersion: appVersion() }), null, slim);
+          openShareDialog('bg', name, encodePreset('bg', name, slim, { exportedAt: stamp(), appVersion: runningVersion }), null, slim);
         });
         row.appendChild(noImg);
       }
@@ -2905,7 +2905,7 @@
           // back on import. decodePreset() accepts the JSON form directly.
           let inner = code;
           try { inner = b64urlDecode(code); } catch { /* not b64url (already JSON) → lock as-is */ }
-          const res = await lockPreset(inner, { kind, name, appVersion: appVersion(), exportedAt: stamp() }, n);
+          const res = await lockPreset(inner, { kind, name, appVersion: runningVersion, exportedAt: stamp() }, n);
           closeDialog();
           openLockedShareDialog(kind, name, res.code, res.codes);
         } catch {

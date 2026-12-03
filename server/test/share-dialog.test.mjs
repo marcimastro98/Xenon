@@ -21,6 +21,7 @@ function rig() {
   const keys = windowKeys(window);
   vm.runInNewContext(SRC, {
     window, document, location: window.location, history: { replaceState() {} }, navigator: {},
+    fetch: async () => { throw new Error('no engine in this rig'); },
     TextEncoder, TextDecoder, btoa, atob, URL, setTimeout, clearTimeout, console,
   });
   const all = (selector) => descendants(document.body).filter((n) => matches(n, selector));

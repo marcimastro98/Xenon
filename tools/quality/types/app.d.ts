@@ -97,8 +97,6 @@ declare var __XENON_NATIVE_CAPS__: {
 } | undefined;
 
 interface Window {
-  /** Read by js/presets/preset-share.js for a share code's appVersion; no script sets it today. */
-  APP_VERSION?: string;
   /** js/settings-search/settings-search.js: only what the menu's open request uses. */
   SettingsSearch?: { revealId(id: string): void };
   /** js/bit-companion/companion.js: only what the menu's open request uses. */
