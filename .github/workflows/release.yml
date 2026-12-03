@@ -195,6 +195,29 @@ jobs:
           name: xenon-capture
           path: apps/capture/target/release/xenon-capture.exe
 
+  signing-ping:
+    # The hosted native job below waits for the maintainer's Approve (windows-signing). It starts
+    # once helper and capture are built, as this job does, so this is the moment it begins to
+    # wait: a Discord message with the run's link reaches his phone (tools/github/signing-ping.mjs).
+    # It never fails the release; without the secret it only warns.
+    runs-on: ubuntu-latest
+    needs: [gate, helper, capture]
+    if: needs.gate.outputs.proceed == 'true' && needs.gate.outputs.signer == 'hosted'
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false   # no token left in .git/config for later steps
+          ref: ${{ inputs.dry_run && github.sha || inputs.tag || github.event.release.tag_name || github.ref }}
+      - name: Tell the maintainer the signing waits
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name || github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DISCORD_RELEASE_WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+          DISCORD_OWNER_ID: ${{ vars.DISCORD_OWNER_ID }}
+        run: node tools/github/signing-ping.mjs "$TAG" "$RUN_URL"
+
   native:
     # Where the certificate is. The key never leaves Certum: SimplySign Desktop
     # opens a cloud session that puts the certificate in Cert:\CurrentUser\My of
