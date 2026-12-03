@@ -57,12 +57,20 @@ pub(super) fn find_edge_in(monitors: Vec<Monitor>) -> Option<Monitor> {
         return candidates.into_iter().next();
     }
     let virtual_names = virtual_display_names();
-    let is_virtual = |m: &Monitor| {
-        matches!(m.name(), Some(name) if virtual_names.iter().any(|v| v == name))
-    };
-    let real = candidates.iter().position(|m| !is_virtual(m));
+    let real = candidates.iter().position(|m| !is_virtual(m, &virtual_names));
     let pick = real.unwrap_or(0);
     candidates.into_iter().nth(pick)
+}
+
+fn is_virtual(monitor: &Monitor, virtual_names: &[String]) -> bool {
+    matches!(monitor.name(), Some(name) if virtual_names.iter().any(|v| v == name))
+}
+
+/// Whether an Edge `find_edge` returned is a real panel. With only Xenon's own
+/// second-screen display at 2560x720 attached, `find_edge` falls back to it, and
+/// that display comes and goes with the phone: it is not an Edge to wait for.
+pub(super) fn is_real_edge(edge: &Monitor) -> bool {
+    !is_virtual(edge, &virtual_display_names())
 }
 
 /// Whether the window currently sits on the given monitor (compared by origin).
@@ -79,15 +87,47 @@ pub(super) fn minimized(window: &WebviewWindow) -> bool {
     on_main(window.app_handle(), move || w.is_minimized().unwrap_or(false)).unwrap_or(false)
 }
 
-/// Whether the kiosk has left its screen: moved off it, or minimized.
+/// Whether the kiosk has left its screen: moved off it, shrunk to less than all
+/// of it, or minimized.
 ///
 /// A minimized window still answers for the screen it came from, so the origin
 /// alone reads it as in place, and the kiosk has no taskbar button to bring it back
 /// with. Windows 11 minimizes windows when a monitor goes away, its default, and a
 /// KVM switch takes one away. Reported on Discord: the Edge showed the desktop
-/// after every switch until "Automatic" was picked in the tray.
-pub(super) fn kiosk_off_screen(on_it: bool, minimized: bool) -> bool {
-    !on_it || minimized
+/// after every switch until "Automatic" was picked in the tray. A window that
+/// keeps the origin but not the size is the same miss (see `fills`).
+pub(super) fn kiosk_off_screen(on_it: bool, fills: bool, minimized: bool) -> bool {
+    !on_it || !fills || minimized
+}
+
+/// Whether the window still covers all of `monitor`, where that can go wrong.
+///
+/// Under X11 (an X session, or XWayland, which the AppImage forces through its
+/// GTK hook's `GDK_BACKEND=x11`) the fullscreen request made at login can be lost:
+/// the window then sits at the Edge's origin with an ordinary size, the origin
+/// check reads it as placed, and nothing ever put it back. Reported on Fedora with
+/// GNOME and the AppImage, worked around with a script that resized the window to
+/// 2560x720; the .rpm, native Wayland, never showed it. Native Wayland is left out
+/// on purpose: the compositor owns the size there, and a fractional scale can
+/// report a few pixels off, which would re-place a correct kiosk every minute.
+/// Only SMALLER counts: a window larger than the panel is the window's own
+/// 640x240 minimum at a high scale (a vertical Edge at scale 2 is 720 wide), which
+/// no re-place can shrink, so chasing it would re-place it once a minute forever.
+#[cfg(target_os = "linux")]
+pub(super) fn fills(window: &WebviewWindow, monitor: &Monitor) -> bool {
+    let w = window.clone();
+    let want = *monitor.size();
+    on_main(window.app_handle(), move || {
+        use gtk::glib::prelude::ObjectExt;
+        let x11 = gtk::gdk::Display::default().is_some_and(|d| d.type_().name() == "GdkX11Display");
+        !x11 || w.outer_size().map(|size| size.width >= want.width && size.height >= want.height).unwrap_or(true)
+    })
+    .unwrap_or(true)
+}
+
+#[cfg(not(target_os = "linux"))]
+pub(super) fn fills(_window: &WebviewWindow, _monitor: &Monitor) -> bool {
+    true
 }
 
 /// Bring a minimized window back without taking the foreground from whatever is

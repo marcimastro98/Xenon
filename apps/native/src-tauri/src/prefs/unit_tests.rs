@@ -47,3 +47,18 @@ mod language_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod edge_seen_tests {
+    use super::DisplayPrefs;
+
+    #[test]
+    fn files_written_before_edge_seen_have_not_seen_an_edge() {
+        let old: DisplayPrefs = serde_json::from_str(r#"{"fullscreen":false,"monitor":null,"placement":"auto"}"#).unwrap();
+        assert!(!old.edge_seen);
+        assert!(!DisplayPrefs::default().edge_seen);
+        let now: DisplayPrefs =
+            serde_json::from_str(r#"{"fullscreen":false,"monitor":null,"edge_seen":true}"#).unwrap();
+        assert!(now.edge_seen);
+    }
+}

@@ -154,9 +154,15 @@ mod repin_tests {
 
     #[test]
     fn a_minimized_kiosk_has_left_its_screen_even_where_its_origin_still_matches() {
-        assert!(kiosk_off_screen(true, true));
-        assert!(kiosk_off_screen(false, false));
-        assert!(!kiosk_off_screen(true, false));
+        assert!(kiosk_off_screen(true, true, true));
+        assert!(kiosk_off_screen(false, true, false));
+        assert!(!kiosk_off_screen(true, true, false));
+    }
+
+    #[test]
+    fn a_kiosk_at_its_origin_that_no_longer_fills_the_screen_has_left_it() {
+        // The AppImage under XWayland at login: on the Edge, at an ordinary size.
+        assert!(kiosk_off_screen(true, false, false));
     }
 
     #[test]

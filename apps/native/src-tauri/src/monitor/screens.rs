@@ -13,6 +13,7 @@ pub(super) struct PlacementCache {
     pub(super) monitor: Option<String>,
     pub(super) fingerprint: Option<String>,
     pub(super) fullscreen: bool,
+    pub(super) edge_seen: bool,
 }
 
 pub(super) fn placement_cache() -> PlacementCache {
@@ -120,4 +121,5 @@ pub fn set_placement_cache(prefs: &prefs::DisplayPrefs) {
     guard.monitor = prefs.monitor.clone();
     guard.fingerprint = prefs.monitor_fingerprint.clone();
     guard.fullscreen = prefs.fullscreen;
+    guard.edge_seen = prefs.edge_seen;
 }

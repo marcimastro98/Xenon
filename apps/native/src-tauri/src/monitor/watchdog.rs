@@ -6,10 +6,10 @@ use crate::prefs::Placement;
 use super::{
     DRIVER, HIDE_ON_RDP, HOME_MODE, NO_SCREEN, RAISE_TICKS_AFTER_LOSS, RDP_HIDDEN, Repin, VISIT,
     SETTLE_AFTER_WAKE, SHOW_OVERRIDE, WATCHDOG_INTERVAL, find_edge, game_mode, hide_window, slept,
-    is_edge_panel, is_remote_session, kiosk_has_foreground, kiosk_off_screen, minimized,
+    fills, is_edge_panel, is_remote_session, kiosk_has_foreground, kiosk_off_screen, minimized,
     move_back_quietly, place_fullscreen_on, place_on_edge, place_windowed_on, raise_quietly,
-    repin_action, window_is_on, pick::chosen_monitor, placement::push_display_state,
-    screens::placement_cache, target::place_now,
+    repin_action, window_is_on, pick::chosen_monitor, placement::{push_display_state, remember_edge},
+    screens::placement_cache, target::{apply_target, place_now, resolve, wait_for_lost_edge},
     watch_notes::{lost_a_screen, note_repin, note_window_state, topology_signature},
 };
 #[cfg(windows)]
@@ -180,7 +180,7 @@ pub fn start_watchdog(app: AppHandle) {
                     // Full screen on a chosen screen has a taskbar button, so
                     // minimizing it is the user's to do and to undo.
                     let gone = is_edge_panel(&target) && minimized(&window);
-                    let drifted = chases && kiosk_off_screen(window_is_on(&window, &target), gone);
+                    let drifted = chases && kiosk_off_screen(window_is_on(&window, &target), fills(&window, &target), gone);
                     if !drifted || topology_changed {
                         repin_attempts = 0;
                     }
@@ -222,15 +222,15 @@ pub fn start_watchdog(app: AppHandle) {
             continue;
         }
 
-        // Auto hid the window because no screen could be read when it was first
-        // placed, early at login typically. Nothing below would show it again:
+        // Auto hid the window: no screen could be read (early at login), or the Edge
+        // it waits for is missing (`auto_choice`). Nothing below would show it again:
         // the Edge branch only moves it, so Xenon sat in the tray, running and
         // invisible, which reads as "it did not start". Place it the way a launch
-        // would, as soon as a screen can be read; until then this is a no-op.
+        // would, as soon as it has a screen; until then this is a no-op.
         if NO_SCREEN.load(Ordering::SeqCst) {
-            place_now(&window);
+            apply_target(&window, resolve(&window, &cache), false); // a wake: never take the focus
             if !NO_SCREEN.load(Ordering::SeqCst) {
-                crate::crash_log::note("display", "the screens can be read again: showing the window");
+                crate::crash_log::note("display", "the window has its screen again: showing it");
                 push_display_state(&app);
                 repin_attempts = 0;
             }
@@ -238,6 +238,7 @@ pub fn start_watchdog(app: AppHandle) {
         }
 
         if let Some(edge) = find_edge(&window) {
+            remember_edge(&app, &cache, &edge);
             // Re-pin when the window drifted off the Edge OR the display topology
             // changed. The latter covers "monitor turned off": the window itself
             // hasn't moved, but Windows relocated the taskbar onto the Edge above
@@ -259,7 +260,7 @@ pub fn start_watchdog(app: AppHandle) {
             // resolution reverting on exit is not itself seen as a change to chase.
             // What stays allowed mid-game is bringing back a window that has left
             // the Edge, by a move that activates nothing (see `repin_action`).
-            let drifted = kiosk_off_screen(window_is_on(&window, &edge), minimized(&window));
+            let drifted = kiosk_off_screen(window_is_on(&window, &edge), fills(&window, &edge), minimized(&window));
             if !drifted || topology_changed {
                 repin_attempts = 0;
             }
@@ -288,9 +289,10 @@ pub fn start_watchdog(app: AppHandle) {
             }
         } else {
             // Off the Edge: keep the baseline current so returning to it re-pins once.
-            // Same guard as above — a failed enumeration must not wipe the baseline.
+            // Same guard as above: a failed read neither wipes the baseline nor hides.
             if !topology.is_empty() {
                 last_topology = topology;
+                wait_for_lost_edge(&window, &cache);
             }
         }
         }

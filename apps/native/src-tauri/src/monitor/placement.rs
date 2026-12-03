@@ -1,12 +1,12 @@
 // Applies a change of screen or of fullscreen that the user made in the dashboard or the tray.
 
 use std::sync::atomic::Ordering;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Monitor};
 use crate::prefs;
 use crate::prefs::Placement;
-use super::{display_state, NO_SCREEN, SHOW_OVERRIDE};
+use super::{display_state, is_real_edge, NO_SCREEN, SHOW_OVERRIDE};
 use super::ids::{fingerprint, id_of, monitor_by_id};
-use super::screens::{placement_cache, set_placement_cache};
+use super::screens::{placement_cache, set_placement_cache, PlacementCache};
 use super::target::{place_now, resolve, Target};
 
 /// Tray/Settings action: switch between full-screen and windowed, and remember it.
@@ -73,6 +73,12 @@ pub fn set_placement(app: &AppHandle, mode: Placement, apply_now: bool) {
     let mut snapshot = prefs::DisplayPrefs::default();
     prefs::update(app, |p| {
         p.placement = mode;
+        // Picking "Automatic" forgets the Edge: a missing one is no longer waited
+        // for, so an Edge unplugged for good does not leave Xenon hidden. One that
+        // is attached is remembered again by the watchdog's next look.
+        if mode == Placement::Auto {
+            p.edge_seen = false;
+        }
         snapshot = p.clone();
     });
     set_placement_cache(&snapshot);
@@ -105,6 +111,26 @@ pub fn set_placement(app: &AppHandle, mode: Placement, apply_now: bool) {
     }
     crate::sync_autostart(app);
     push_display_state(app);
+}
+
+/// `Auto` found the Edge: remember it if it is a real one, so that from now on a
+/// missing Edge is waited for (see `target::auto_choice`). Written once, unless
+/// the choice changed in the meantime (a pick from the tray racing the watchdog).
+pub(super) fn remember_edge(app: &AppHandle, cache: &PlacementCache, edge: &Monitor) {
+    if cache.edge_seen || !is_real_edge(edge) {
+        return;
+    }
+    let mut snapshot = None;
+    prefs::update(app, |p| {
+        if p.placement == Placement::Auto && !p.edge_seen {
+            p.edge_seen = true;
+            snapshot = Some(p.clone());
+        }
+    });
+    if let Some(p) = snapshot {
+        set_placement_cache(&p);
+        crate::crash_log::note("display", "automatic: the Edge is remembered; when it is missing the window waits for it");
+    }
 }
 
 /// Push the current display state into the dashboard page. Best-effort: the page

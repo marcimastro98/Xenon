@@ -71,14 +71,19 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
     if !autostarted {
         monitor::started_by_hand();
     }
-    let start_hidden =
-        (!display_prefs.shows_on_this_pc() || display_prefs.widgets_only) && autostarted;
+    // "Automatic" waiting for an Edge that is not up yet (issue #186): hidden
+    // at a login start like phone mode, shown when opened by hand.
+    let waits_for_edge = monitor::opens_waiting_for_edge(app.handle(), &display_prefs);
+    let start_hidden = (!display_prefs.shows_on_this_pc()
+        || display_prefs.widgets_only
+        || waits_for_edge)
+        && autostarted;
     // A deliberate launch in phone mode must SHOW the window: nothing is
     // written, so the next login is hidden again as chosen. Without this
     // the window is built visible and then hidden a moment later by
     // `place_now`, which is the same "opens and shows nothing" it is
     // meant to avoid.
-    if !display_prefs.shows_on_this_pc() && !autostarted {
+    if (!display_prefs.shows_on_this_pc() || waits_for_edge) && !autostarted {
         monitor::allow_show_this_session();
     }
     let (init_script, signal_nonce) = script::build(app, &display_prefs, gpu_flag, &see_through, port);

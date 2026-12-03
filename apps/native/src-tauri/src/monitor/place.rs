@@ -174,7 +174,19 @@ fn enter_borderless_fullscreen(window: &WebviewWindow, monitor: &Monitor) {
     let _ = window.set_position(point(rect.x, rect.y));
 }
 
-#[cfg(not(target_os = "macos"))]
+/// On Windows the screen is NAMED. A bare `set_fullscreen(true)` is tao's
+/// `Borderless(None)`, which takes the screen the window overlaps most
+/// (`MonitorFromWindow`, `MONITOR_DEFAULTTONEAREST`) and keeps the window's size
+/// until then: a dashboard opened as a window at 88% of the main screen, moved to
+/// the Edge's origin, can overlap the main screen more than the Edge, and then
+/// goes full screen on the main screen, at every retry (issue #186).
+#[cfg(windows)]
+fn enter_borderless_fullscreen(window: &WebviewWindow, monitor: &Monitor) {
+    let p = monitor.position();
+    let _ = window.set_fullscreen_on_monitor(tauri::PhysicalPosition::new(f64::from(p.x), f64::from(p.y)));
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
 fn enter_borderless_fullscreen(window: &WebviewWindow, monitor: &Monitor) {
     // On Wayland `set_fullscreen(true)` names no output, so the compositor keeps the
     // window on the one it was mapped on (a client cannot position itself there, so

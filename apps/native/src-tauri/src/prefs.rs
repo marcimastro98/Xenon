@@ -4,7 +4,8 @@
 //! screen the kiosk owns, and `placement` OUTRANKS the Edge auto-pin:
 //!
 //!   * `Auto` (the default, and the historical behaviour) — the Xeneon Edge if
-//!     one is attached, otherwise `monitor`/primary per `fullscreen`.
+//!     one is attached, otherwise `monitor`/primary per `fullscreen`; once an
+//!     Edge has been seen, a missing one is waited for instead (`edge_seen`).
 //!   * `Screen` — the user NAMED a display, and that choice wins even with an
 //!     Edge plugged in. Before v4.11 the Edge always won and the tray's monitor
 //!     picker was greyed out on any machine that had one, so the setting could
@@ -124,6 +125,15 @@ pub struct DisplayPrefs {
     /// launch: the splash uses the system's.
     #[serde(default)]
     pub language: Option<String>,
+    /// A real Xeneon Edge has been the kiosk's screen under `Auto`. While set,
+    /// `Auto` with no Edge attached waits for it, the window hidden, instead of
+    /// opening a window on the main screen: the Edge comes up after the other
+    /// screens at login and after a wake, and that window was issue #186. Set by
+    /// the watchdog the first time `Auto` finds the Edge; cleared when the user
+    /// picks "Automatic" again, which is the way out for an Edge gone for good.
+    /// Absent in older files: false, the old behaviour until an Edge is seen.
+    #[serde(default)]
+    pub edge_seen: bool,
 }
 
 /// A language code from the dashboard, or nothing: two lowercase letters.
@@ -172,6 +182,7 @@ impl Default for DisplayPrefs {
             menu_rect: None,
             see_through: false,
             language: None,
+            edge_seen: false,
         }
     }
 }

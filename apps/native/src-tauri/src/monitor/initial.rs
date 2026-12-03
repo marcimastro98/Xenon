@@ -10,6 +10,7 @@ use super::place::{monitor_rect, point, windowed_size_for};
 #[cfg(target_os = "macos")]
 use super::place::wait_until_on;
 use super::screens::{app_monitors, app_primary, monitors_of, primary_of};
+use super::target::{auto_choice, AutoChoice};
 
 /// How the window should be BUILT — its size, and whether it starts full-screen —
 /// decided before it exists and before `place_now` can measure anything.
@@ -57,6 +58,15 @@ pub fn initial_window(app: &AppHandle, prefs: &prefs::DisplayPrefs) -> (f64, f64
 /// any window exists.
 pub fn initial_screen_name(app: &AppHandle, prefs: &prefs::DisplayPrefs) -> Option<String> {
     initial_target(app, prefs).0.and_then(|m| m.name().cloned())
+}
+
+/// Whether `Auto` will wait for the Edge at this launch (see `target::auto_choice`):
+/// one has been seen and none is attached yet, the usual state of a login start.
+/// A login start then builds the window hidden rather than flashing it on the
+/// main screen, and a launch by hand shows a window anyway, as it always did.
+pub fn opens_waiting_for_edge(app: &AppHandle, prefs: &prefs::DisplayPrefs) -> bool {
+    prefs.placement == Placement::Auto
+        && auto_choice(find_edge_in(app_monitors(app)).is_some(), prefs.edge_seen, false) == AutoChoice::Wait
 }
 
 /// `(target screen, kiosk-or-fullscreen)` before the window exists, mirroring

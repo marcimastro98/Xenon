@@ -52,7 +52,9 @@ test('a window hidden at login in Auto mode is shown once a screen can be read',
   const hidden = wd.indexOf('if NO_SCREEN.load(Ordering::SeqCst) {');
   const edge = wd.indexOf('if let Some(edge) = find_edge(&window)');
   assert.ok(hidden > 0 && edge > hidden, 'checked before the Edge branch, which only moves the window');
-  assert.match(wd.slice(hidden, edge), /place_now\(&window\)/);
+  // Placed by the same rule as a launch, without taking the focus: it is a wake or a
+  // monitor coming back, often mid-game.
+  assert.match(wd.slice(hidden, edge), /apply_target\(&window, resolve\(&window, &cache\), false\)/);
 });
 
 test('opening Xenon again places it, and a second login launch changes nothing', () => {

@@ -7,7 +7,10 @@
 //!     native panel size, in either orientation, which is how we find it),
 //!     otherwise an ordinary window on the preferred/primary display. A watchdog
 //!     upgrades to the kiosk the moment an Edge appears, and re-pins after
-//!     display reorders, replug or resume from standby.
+//!     display reorders, replug or resume from standby. Once a real Edge has
+//!     been seen, a missing one is WAITED for, the window hidden, as an explicit
+//!     choice of the Edge is (`target::auto_choice`); picking "Automatic" again
+//!     forgets it.
 //!   * `Screen`: the user NAMED a display and it wins, Edge attached or not. If
 //!     that display is gone the window HIDES rather than reappearing somewhere
 //!     the user did not ask for; the watchdog restores it when the screen is back.
@@ -58,13 +61,13 @@ pub use watchdog::start_watchdog;
 
 pub use display_info::{bit_screens_js, display_list_json, display_state, displays};
 use display_info::game_mode;
-use edge::{find_edge, is_edge_panel, is_edge_size, kiosk_off_screen, minimized, window_is_on};
+use edge::{fills, find_edge, is_edge_panel, is_edge_size, is_real_edge, kiosk_off_screen, minimized, window_is_on};
 pub use edge::edge_present;
 use foreground::{kiosk_has_foreground, raise_quietly, xenon_has_foreground};
 #[cfg(windows)]
 use foreground::clear_stuck_topmost;
 use initial::{place_fullscreen_on, place_windowed_on, primary_or_first};
-pub use initial::{initial_screen_name, initial_window};
+pub use initial::{initial_screen_name, initial_window, opens_waiting_for_edge};
 use place::{extent, monitor_rect, place_on_edge, point};
 use repin::{move_back_quietly, Repin, repin_action, should_log_repin, slept};
 pub use visibility::{apply_rdp_hide_now, hide_window};
@@ -144,6 +147,7 @@ static PLACEMENT: Mutex<PlacementCache> = Mutex::new(PlacementCache {
     monitor: None,
     fingerprint: None,
     fullscreen: false,
+    edge_seen: false,
 });
 
 /// How much of the host screen a windowed dashboard fills. Large enough to read

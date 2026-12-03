@@ -1,13 +1,14 @@
 // The one place that decides where the window goes: the saved choice and the live screens in, a target out.
 
 use std::sync::atomic::Ordering;
-use tauri::{Monitor, WebviewWindow};
+use tauri::{Manager, Monitor, WebviewWindow};
 use crate::prefs;
 use crate::prefs::Placement;
-use super::{DRIVER, find_edge, hide_window, HOME_MODE, is_edge_panel, NO_SCREEN, place_fullscreen_on, place_on_edge, place_windowed_on, primary_or_first, show_for, SHOW_OVERRIDE, VISIT};
+use super::{DRIVER, find_edge, hide_window, HOME_MODE, is_edge_panel, is_remote_session, NO_SCREEN, place_fullscreen_on, place_on_edge, place_windowed_on, primary_or_first, show_for, SHOW_OVERRIDE, VISIT};
 use super::driver::visit_monitor;
 use super::ids::preferred_monitor;
 use super::pick::chosen_monitor;
+use super::placement::push_display_state;
 use super::screens::{current_of, placement_cache, PlacementCache};
 
 /// What the shell should do right now, given the saved choice and the live
@@ -17,13 +18,41 @@ pub enum Target {
     Kiosk(Monitor),
     /// Ordinary window, or reachable full-screen, on this monitor.
     Windowed(Monitor, bool),
-    /// Nothing on this PC: phone mode, or the chosen screen is unplugged.
+    /// Nothing on this PC: phone mode, or the chosen screen (or the Edge) is unplugged.
     Nothing(NoScreen),
 }
 
 pub enum NoScreen {
     Phone,
     ChosenMissing,
+    /// `Auto`, and the Edge this PC has shown Xenon on is not attached right now.
+    EdgeMissing,
+}
+
+/// What `Auto` does, from whether an Edge is attached, whether one has been
+/// seen before (`DisplayPrefs::edge_seen`) and whether the user asked to see the
+/// window anyway this session (`SHOW_OVERRIDE`).
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub(super) enum AutoChoice {
+    Edge,
+    Window,
+    Wait,
+}
+
+/// The `Auto` rule. A PC that has shown Xenon on its Edge waits for it, hidden,
+/// instead of opening a window on the main screen: the Edge comes up after the
+/// other screens at login and after a wake, and a placement made in that moment
+/// put the dashboard on the main screen (issue #186). The same wait as an
+/// explicit choice of the Edge (`Pick::Waiting`). A PC that never had an Edge
+/// keeps the window it always had.
+pub(super) fn auto_choice(edge_attached: bool, edge_seen: bool, shown_anyway: bool) -> AutoChoice {
+    if edge_attached {
+        AutoChoice::Edge
+    } else if edge_seen && !shown_anyway {
+        AutoChoice::Wait
+    } else {
+        AutoChoice::Window
+    }
 }
 
 pub(super) fn resolve(window: &WebviewWindow, cache: &PlacementCache) -> Target {
@@ -52,6 +81,10 @@ pub(super) fn resolve(window: &WebviewWindow, cache: &PlacementCache) -> Target 
         },
         Placement::Auto => match find_edge(window) {
             Some(edge) => Target::Kiosk(edge),
+            None if auto_choice(false, cache.edge_seen, shown_anyway()) == AutoChoice::Wait =>
+            {
+                Target::Nothing(NoScreen::EdgeMissing)
+            }
             None => {
                 let prefs = prefs::DisplayPrefs {
                     monitor: cache.monitor.clone(),
@@ -63,6 +96,25 @@ pub(super) fn resolve(window: &WebviewWindow, cache: &PlacementCache) -> Target 
                 }
             }
         },
+    }
+}
+
+/// The user asked to see the window this session (`SHOW_OVERRIDE`), or is in a
+/// Remote Desktop session, which has no Edge: it keeps its window there, as it
+/// always did (hiding it for RDP is the `hide_on_rdp` choice).
+fn shown_anyway() -> bool {
+    SHOW_OVERRIDE.load(Ordering::SeqCst) || is_remote_session()
+}
+
+/// The Edge `Auto` shows Xenon on went away: a monitor asleep, a wake, a link
+/// renegotiating. Windows moves the kiosk onto another screen, where it covered
+/// part of the desktop until the Edge came back. Hide it and wait, as for a
+/// chosen screen; the watchdog's NO_SCREEN check brings it back, and runs in
+/// place of this from the next tick on, so this fires once per loss.
+pub(super) fn wait_for_lost_edge(window: &WebviewWindow, cache: &PlacementCache) {
+    if auto_choice(false, cache.edge_seen, shown_anyway()) == AutoChoice::Wait {
+        place_now(window);
+        push_display_state(window.app_handle());
     }
 }
 
@@ -112,6 +164,13 @@ pub(super) fn apply_target(window: &WebviewWindow, target: Target, focus: bool) 
                 hide_window(window);
             }
         }
+        // `resolve` gives this only without SHOW_OVERRIDE (see `auto_choice`).
+        Target::Nothing(NoScreen::EdgeMissing) => {
+            if !NO_SCREEN.swap(true, Ordering::SeqCst) {
+                crate::crash_log::note("display", "automatic: the Edge is not connected; hidden until it is");
+                hide_window(window);
+            }
+        }
     }
 }
 
@@ -138,4 +197,34 @@ pub(crate) fn in_home_mode() -> bool {
 pub fn place_now(window: &WebviewWindow) {
     let cache = placement_cache();
     apply_target(window, resolve(window, &cache), true);
+}
+
+#[cfg(test)]
+mod auto_tests {
+    use super::*;
+
+    #[test]
+    fn an_attached_edge_is_always_the_kiosk() {
+        assert_eq!(auto_choice(true, false, false), AutoChoice::Edge);
+        assert_eq!(auto_choice(true, true, false), AutoChoice::Edge);
+        assert_eq!(auto_choice(true, true, true), AutoChoice::Edge);
+    }
+
+    #[test]
+    fn a_pc_that_never_had_an_edge_opens_a_window_as_before() {
+        assert_eq!(auto_choice(false, false, false), AutoChoice::Window);
+    }
+
+    #[test]
+    fn an_edge_seen_before_and_missing_now_is_waited_for_not_replaced_by_the_main_screen() {
+        // Issue #186: logging in before the Edge is up, or a wake that brings it
+        // back last, put a window on the main screen.
+        assert_eq!(auto_choice(false, true, false), AutoChoice::Wait);
+    }
+
+    #[test]
+    fn asking_to_see_it_still_opens_a_window_while_the_edge_is_missing() {
+        // The tray's "Show Xenon", or Xenon opened by hand.
+        assert_eq!(auto_choice(false, true, true), AutoChoice::Window);
+    }
 }

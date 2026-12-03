@@ -31,6 +31,7 @@ pub fn note_startup(window: &WebviewWindow, autostarted: bool) {
         ),
         Target::Nothing(NoScreen::Phone) => "nothing (phone)".to_string(),
         Target::Nothing(NoScreen::ChosenMissing) => "hidden until its screen is connected".to_string(),
+        Target::Nothing(NoScreen::EdgeMissing) => "hidden until the Edge is connected".to_string(),
     };
     crate::crash_log::note(
         "display",
