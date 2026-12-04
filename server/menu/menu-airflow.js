@@ -11,6 +11,7 @@ const { k, run, open, choiceRow, toggleRow } = require('./menu-rows.js');
 const { agoText } = require('./menu-now.js');
 const { fansTab, healthTab, set, CHECK, codeKey } = require('./menu-airflow-fans.js');
 const { accessCommand } = require('../airflow/linux-access.js');
+const { hwTempUnitOf } = require('../settings/hw-temp-unit.js');
 const { foundLines, hubAction, howItThinks } = require('./menu-airflow-found.js');
 
 const STOP = Object.freeze({ type: 'airflowCheck', do: 'cancel' });
@@ -192,7 +193,9 @@ function airflowSection(st) {
   const tabs = v.state === 'unavailable' ? [] : [
     { id: 'now', label: k('airflow_tab_now'), rows: nowTab(v) },
     // Once checked there is nothing to set: the tab says so before the cards.
-    { id: 'fans', label: k('airflow_tab_fans'), fans: fansTab(v), intro: introOf(v) },
+    // The AIO's liquid over the cards, °C or null, read again with the speeds while the tab shows,
+    // and the unit to show it in: the menu's own window has no settings of its own.
+    { id: 'fans', label: k('airflow_tab_fans'), fans: fansTab(v), intro: introOf(v), liquid: Number.isFinite(v.liquid) ? v.liquid : null, unit: hwTempUnitOf(st.units) },
     { id: 'health', label: k('airflow_tab_health'), rows: healthTab(v) },
     { id: 'options', label: k('airflow_tab_options'), rows: optionsTab(v) },
   ];

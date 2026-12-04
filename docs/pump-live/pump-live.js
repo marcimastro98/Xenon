@@ -754,7 +754,8 @@
 
   // What a sensor or game face can show. Each one is read from the `system` stream
   // the dashboard already gets, and a reading this PC lacks is left out on screen.
-  const READINGS = Object.freeze(['cpuTemp', 'cpu', 'gpuTemp', 'gpu', 'ram', 'vram', 'power', 'fps', 'cpuClock', 'gpuClock']);
+  // `liquidTemp` is an AIO's coolant, which Airflow reads while it runs (server/airflow/).
+  const READINGS = Object.freeze(['cpuTemp', 'cpu', 'gpuTemp', 'gpu', 'ram', 'vram', 'power', 'fps', 'cpuClock', 'gpuClock', 'liquidTemp']);
   const MAX_READINGS = 4;
   const SENSOR_STYLES = Object.freeze(['rings', 'bars', 'numbers']);
   const MUSIC_STYLES = Object.freeze(['cover', 'vinyl', 'pulse']);
@@ -1430,10 +1431,14 @@
 
   // Each reading: its word, how it is read off the `system` event, and the
   // range its ring fills. Temperatures arrive in °C and are written in the
-  // unit chosen in Settings; 80/90 °C mark warm and hot.
+  // unit chosen in Settings; a chip's fill to 100 °C, 80/90 °C mark warm and hot.
+  // An AIO's liquid lives lower: its ring fills to 60, a step past 50, where Airflow
+  // runs every fan full (server/airflow/limits.js COMPONENTS.liquid.full), so the
+  // hot end still shows; warm from 45, hot from 50; strain starts at 25.
   const READINGS = Object.freeze({
     cpuTemp: { key: 'pump_reading_cpu_temp', en: 'CPU temp', temp: true, read: (s) => s.cpuTemp },
     gpuTemp: { key: 'pump_reading_gpu_temp', en: 'GPU temp', temp: true, read: (s) => s.gpuTemp },
+    liquidTemp: { key: 'pump_reading_liquid_temp', en: 'Coolant', temp: true, max: 60, warm: 45, hot: 50, calm: 25, read: (s) => s.liquidTemp },
     cpu: { key: 'pump_reading_cpu', en: 'CPU load', unit: '%', max: 100, read: (s) => s.cpu },
     gpu: { key: 'pump_reading_gpu', en: 'GPU load', unit: '%', max: 100, read: (s) => s.gpu },
     ram: { key: 'pump_reading_ram', en: 'RAM', unit: '%', max: 100, read: (s) => s.memory?.percent },
@@ -1492,20 +1497,24 @@
     if (def.temp) {
       const f = shownPrefs().hwTempUnit === 'f';
       const shown = Math.round(f ? raw * 9 / 5 + 32 : raw);
-      const tone = raw >= HOT_C ? 'hot' : raw >= WARM_C ? 'warm' : 'ok';
-      return { name, label, value: raw, text: String(shown), unit: f ? '°F' : '°C', fraction: clamp01(raw / 100), tone };
+      const tone = raw >= (def.hot ?? HOT_C) ? 'hot' : raw >= (def.warm ?? WARM_C) ? 'warm' : 'ok';
+      return { name, label, value: raw, text: String(shown), unit: f ? '°F' : '°C', fraction: clamp01(raw / (def.max ?? 100)), tone };
     }
     const text = def.ghz ? (raw / 1000).toFixed(1) : String(Math.round(raw));
     return { name, label, value: raw, text, unit: def.unit, fraction: clamp01(raw / def.max), tone: 'ok' };
   }
 
-  // How hard a reading works, 0..1, or null with no reading: a temperature from 30 °C to 95 °C, the
-  // frame rate the other way round (a low one is the strain, 120 and over none), the rest its scale.
+  // How hard a reading works, 0..1, or null with no reading: a chip's temperature from 30 °C to 95 °C
+  // (a liquid's from its calm to its hot), the frame rate the other way round (a low one is the
+  // strain, 120 and over none), the rest its scale.
   const STRAIN_FPS = 120;
   function strain(r) {
     if (!r || r.value == null) return null;
     if (r.name === 'fps') return clamp01(1 - r.value / STRAIN_FPS);
-    return READINGS[r.name]?.temp ? clamp01((r.value - 30) / 65) : r.fraction;
+    const def = READINGS[r.name];
+    if (!def?.temp) return r.fraction;
+    const from = def.calm ?? 30;
+    return clamp01((r.value - from) / ((def.hot ?? 95) - from));
   }
 
   // Where the song is now, in seconds: the event's position plus the time since it came.
@@ -1993,10 +2002,12 @@
   const START = 225;
   const SWEEP = 270;
   const R_ARC = 44.6;
-  // Steps a reading's dial is cut in, each in four (Kit.READINGS max; temperatures to 100 °C).
-  const STEPS = Object.freeze({ fps: 6, power: 6, cpuClock: 6, gpuClock: 7 });
-  // A temperature's last tenth is marked red, as a car's last revs are.
+  // Steps a reading's dial is cut in, each in four (Kit.READINGS max; a chip's temperature to 100 °C).
+  const STEPS = Object.freeze({ fps: 6, power: 6, cpuClock: 6, gpuClock: 7, liquidTemp: 6 });
+  // A temperature's last tenth is marked red, as a car's last revs are; a liquid's from its hot
+  // point (Kit.READINGS `hot`), where Airflow runs every fan full.
   const RED_FROM = 0.9;
+  const redFrom = (def) => (!def?.temp ? null : def.hot && def.max ? def.hot / def.max : RED_FROM);
 
   const angle = (f) => START + Kit.clamp01(f) * SWEEP;
   function at(deg, r) {
@@ -2019,7 +2030,7 @@
   // A reading's marks, written in the unit the face shows (°F too) and GHz for a clock speed.
   function readingMarks(name) {
     const def = Kit.READINGS[name] || {};
-    const max = def.temp ? 100 : def.max || 100;
+    const max = def.max || 100;
     const steps = STEPS[name] || 5;
     const f = Kit.prefs().hwTempUnit === 'f';
     return marks(steps, (i) => {
@@ -2040,7 +2051,8 @@
   const clockText = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
   // The dial: its marks and numbers, the arc that fills up to the needle, and the needle.
-  // scale(marks, redline) redraws the marks when they change; set(fraction, tone) moves the rest.
+  // scale(marks, redFrom) redraws the marks when they change (red from that fraction, none when
+  // null); set(fraction, tone) moves the rest.
   function dial(root, gauge) {
     const svg = Kit.svg('svg', { viewBox: '0 0 100 100', class: 'pf-g-dial', 'aria-hidden': 'true' });
     const arc = gauge.arc ? Kit.gauge(svg, { r: R_ARC, width: 2.1, start: START, sweep: SWEEP }) : null;
@@ -2053,12 +2065,12 @@
     root.append(svg);
     let shown = '';
     return {
-      scale(list, redline) {
-        const key = JSON.stringify(list) + redline;
+      scale(list, red) {
+        const key = JSON.stringify(list) + red;
         if (key === shown) return;
         shown = key;
         ticks.replaceChildren(...list.flatMap((m) => {
-          const cls = 'pf-g-tick' + (m.major ? ' pf-g-major' : '') + (redline && m.f >= RED_FROM ? ' pf-g-redline' : '');
+          const cls = 'pf-g-tick' + (m.major ? ' pf-g-major' : '') + (red != null && m.f >= red - 1e-9 ? ' pf-g-redline' : '');
           const mark = line(angle(m.f), m.major ? 35.8 : 39.2, 41.7, cls);
           if (!m.label) return [mark];
           const [x, y] = at(angle(m.f), 30.6);
@@ -2105,7 +2117,7 @@
         const main = Kit.reading(first, data.system);
         const next = second ? Kit.reading(second, data.system) : null;
         if (!main) return;
-        dialOf.scale(readingMarks(first), !!Kit.READINGS[first].temp);
+        dialOf.scale(readingMarks(first), redFrom(Kit.READINGS[first]));
         dialOf.set(main.fraction, main.tone);
         say.big(main);
         say.top.textContent = next && next.value != null ? `${next.label} ${next.text}${next.unit}` : '';
@@ -2121,7 +2133,7 @@
     function paint() {
       const length = media ? Number(media.duration) : 0;
       const pos = media ? Math.max(0, Kit.songAt(media, at0)) : 0;
-      dialOf.scale(length > 0 ? songMarks(length) : marks(5, () => ''), false);
+      dialOf.scale(length > 0 ? songMarks(length) : marks(5, () => ''), null);
       dialOf.set(length > 0 ? pos / length : 0, 'ok');
       say.big(media ? { text: clockText(length > 0 ? Math.min(pos, length) : pos), value: pos } : { text: Kit.t('pump_face_nothing_playing', 'Nothing playing'), value: null });
       say.top.textContent = media ? media.artist || '' : '';
@@ -3455,7 +3467,7 @@
   // The face's words in the site's languages: tools/site-kits.mjs writes them in from
   // server/pump-screen/strings.js, as the app puts them in the page it serves.
   /** @type {Record<string, Record<string, string>>} */
-  const WORDS = {"en":{"locale":"en-US","pump_face_nothing_playing":"Nothing playing","pump_face_notification":"New notification","pump_face_call":"Incoming call","pump_face_timer_done":"Timer done","pump_face_hot":"Your PC is running hot","pump_face_no_reading":"No reading","pump_face_reconnecting":"Waiting for Xenon","pump_reading_cpu_temp":"CPU temp","pump_reading_cpu":"CPU load","pump_reading_gpu_temp":"GPU temp","pump_reading_gpu":"GPU load","pump_reading_ram":"RAM","pump_reading_vram":"VRAM","pump_reading_power":"Power","pump_reading_fps":"FPS","pump_reading_cpu_clock":"CPU clock","pump_reading_gpu_clock":"GPU clock"},"es":{"locale":"es-ES","pump_face_nothing_playing":"No suena nada","pump_face_notification":"Nueva notificación","pump_face_call":"Llamada entrante","pump_face_timer_done":"Temporizador terminado","pump_face_hot":"El PC está muy caliente","pump_face_no_reading":"Sin lectura","pump_face_reconnecting":"Esperando a Xenon","pump_reading_cpu_temp":"Temp. CPU","pump_reading_cpu":"Uso de CPU","pump_reading_gpu_temp":"Temp. GPU","pump_reading_gpu":"Uso de GPU","pump_reading_ram":"RAM","pump_reading_vram":"VRAM","pump_reading_power":"Consumo","pump_reading_fps":"FPS","pump_reading_cpu_clock":"Reloj CPU","pump_reading_gpu_clock":"Reloj GPU"},"fr":{"locale":"fr-FR","pump_face_nothing_playing":"Rien en lecture","pump_face_notification":"Nouvelle notification","pump_face_call":"Appel entrant","pump_face_timer_done":"Minuteur terminé","pump_face_hot":"Le PC chauffe trop","pump_face_no_reading":"Pas de mesure","pump_face_reconnecting":"En attente de Xenon","pump_reading_cpu_temp":"Temp. CPU","pump_reading_cpu":"Charge CPU","pump_reading_gpu_temp":"Temp. GPU","pump_reading_gpu":"Charge GPU","pump_reading_ram":"RAM","pump_reading_vram":"VRAM","pump_reading_power":"Puissance","pump_reading_fps":"FPS","pump_reading_cpu_clock":"Fréquence CPU","pump_reading_gpu_clock":"Fréquence GPU"},"it":{"locale":"it-IT","pump_face_nothing_playing":"Niente in riproduzione","pump_face_notification":"Nuova notifica","pump_face_call":"Chiamata in arrivo","pump_face_timer_done":"Timer finito","pump_face_hot":"Il PC è troppo caldo","pump_face_no_reading":"Nessuna lettura","pump_face_reconnecting":"In attesa di Xenon","pump_reading_cpu_temp":"Temp. CPU","pump_reading_cpu":"Uso CPU","pump_reading_gpu_temp":"Temp. GPU","pump_reading_gpu":"Uso GPU","pump_reading_ram":"RAM","pump_reading_vram":"VRAM","pump_reading_power":"Potenza","pump_reading_fps":"FPS","pump_reading_cpu_clock":"Clock CPU","pump_reading_gpu_clock":"Clock GPU"},"ja":{"locale":"ja-JP","pump_face_nothing_playing":"再生していません","pump_face_notification":"新しい通知","pump_face_call":"着信","pump_face_timer_done":"タイマー終了","pump_face_hot":"PCが高温です","pump_face_no_reading":"読み取りなし","pump_face_reconnecting":"Xenonを待っています","pump_reading_cpu_temp":"CPU温度","pump_reading_cpu":"CPU使用率","pump_reading_gpu_temp":"GPU温度","pump_reading_gpu":"GPU使用率","pump_reading_ram":"メモリ","pump_reading_vram":"VRAM","pump_reading_power":"消費電力","pump_reading_fps":"FPS","pump_reading_cpu_clock":"CPUクロック","pump_reading_gpu_clock":"GPUクロック"},"ko":{"locale":"ko-KR","pump_face_nothing_playing":"재생 중인 항목 없음","pump_face_notification":"새 알림","pump_face_call":"전화 수신","pump_face_timer_done":"타이머 종료","pump_face_hot":"PC 온도가 높습니다","pump_face_no_reading":"측정값 없음","pump_face_reconnecting":"Xenon을 기다리는 중","pump_reading_cpu_temp":"CPU 온도","pump_reading_cpu":"CPU 사용률","pump_reading_gpu_temp":"GPU 온도","pump_reading_gpu":"GPU 사용률","pump_reading_ram":"메모리","pump_reading_vram":"VRAM","pump_reading_power":"전력","pump_reading_fps":"FPS","pump_reading_cpu_clock":"CPU 클럭","pump_reading_gpu_clock":"GPU 클럭"},"zh":{"locale":"zh-CN","pump_face_nothing_playing":"没有在播放","pump_face_notification":"新通知","pump_face_call":"来电","pump_face_timer_done":"计时结束","pump_face_hot":"电脑温度过高","pump_face_no_reading":"无读数","pump_face_reconnecting":"正在等待 Xenon","pump_reading_cpu_temp":"CPU 温度","pump_reading_cpu":"CPU 占用","pump_reading_gpu_temp":"GPU 温度","pump_reading_gpu":"GPU 占用","pump_reading_ram":"内存","pump_reading_vram":"显存","pump_reading_power":"功耗","pump_reading_fps":"帧率","pump_reading_cpu_clock":"CPU 频率","pump_reading_gpu_clock":"GPU 频率"}};
+  const WORDS = {"en":{"locale":"en-US","pump_face_nothing_playing":"Nothing playing","pump_face_notification":"New notification","pump_face_call":"Incoming call","pump_face_timer_done":"Timer done","pump_face_hot":"Your PC is running hot","pump_face_no_reading":"No reading","pump_face_reconnecting":"Waiting for Xenon","pump_reading_cpu_temp":"CPU temp","pump_reading_cpu":"CPU load","pump_reading_gpu_temp":"GPU temp","pump_reading_gpu":"GPU load","pump_reading_ram":"RAM","pump_reading_vram":"VRAM","pump_reading_power":"Power","pump_reading_fps":"FPS","pump_reading_cpu_clock":"CPU clock","pump_reading_gpu_clock":"GPU clock","pump_reading_liquid_temp":"Coolant"},"es":{"locale":"es-ES","pump_face_nothing_playing":"No suena nada","pump_face_notification":"Nueva notificación","pump_face_call":"Llamada entrante","pump_face_timer_done":"Temporizador terminado","pump_face_hot":"El PC está muy caliente","pump_face_no_reading":"Sin lectura","pump_face_reconnecting":"Esperando a Xenon","pump_reading_cpu_temp":"Temp. CPU","pump_reading_cpu":"Uso de CPU","pump_reading_gpu_temp":"Temp. GPU","pump_reading_gpu":"Uso de GPU","pump_reading_ram":"RAM","pump_reading_vram":"VRAM","pump_reading_power":"Consumo","pump_reading_fps":"FPS","pump_reading_cpu_clock":"Reloj CPU","pump_reading_gpu_clock":"Reloj GPU","pump_reading_liquid_temp":"Líquido"},"fr":{"locale":"fr-FR","pump_face_nothing_playing":"Rien en lecture","pump_face_notification":"Nouvelle notification","pump_face_call":"Appel entrant","pump_face_timer_done":"Minuteur terminé","pump_face_hot":"Le PC chauffe trop","pump_face_no_reading":"Pas de mesure","pump_face_reconnecting":"En attente de Xenon","pump_reading_cpu_temp":"Temp. CPU","pump_reading_cpu":"Charge CPU","pump_reading_gpu_temp":"Temp. GPU","pump_reading_gpu":"Charge GPU","pump_reading_ram":"RAM","pump_reading_vram":"VRAM","pump_reading_power":"Puissance","pump_reading_fps":"FPS","pump_reading_cpu_clock":"Fréquence CPU","pump_reading_gpu_clock":"Fréquence GPU","pump_reading_liquid_temp":"Liquide"},"it":{"locale":"it-IT","pump_face_nothing_playing":"Niente in riproduzione","pump_face_notification":"Nuova notifica","pump_face_call":"Chiamata in arrivo","pump_face_timer_done":"Timer finito","pump_face_hot":"Il PC è troppo caldo","pump_face_no_reading":"Nessuna lettura","pump_face_reconnecting":"In attesa di Xenon","pump_reading_cpu_temp":"Temp. CPU","pump_reading_cpu":"Uso CPU","pump_reading_gpu_temp":"Temp. GPU","pump_reading_gpu":"Uso GPU","pump_reading_ram":"RAM","pump_reading_vram":"VRAM","pump_reading_power":"Potenza","pump_reading_fps":"FPS","pump_reading_cpu_clock":"Clock CPU","pump_reading_gpu_clock":"Clock GPU","pump_reading_liquid_temp":"Liquido"},"ja":{"locale":"ja-JP","pump_face_nothing_playing":"再生していません","pump_face_notification":"新しい通知","pump_face_call":"着信","pump_face_timer_done":"タイマー終了","pump_face_hot":"PCが高温です","pump_face_no_reading":"読み取りなし","pump_face_reconnecting":"Xenonを待っています","pump_reading_cpu_temp":"CPU温度","pump_reading_cpu":"CPU使用率","pump_reading_gpu_temp":"GPU温度","pump_reading_gpu":"GPU使用率","pump_reading_ram":"メモリ","pump_reading_vram":"VRAM","pump_reading_power":"消費電力","pump_reading_fps":"FPS","pump_reading_cpu_clock":"CPUクロック","pump_reading_gpu_clock":"GPUクロック","pump_reading_liquid_temp":"冷却液"},"ko":{"locale":"ko-KR","pump_face_nothing_playing":"재생 중인 항목 없음","pump_face_notification":"새 알림","pump_face_call":"전화 수신","pump_face_timer_done":"타이머 종료","pump_face_hot":"PC 온도가 높습니다","pump_face_no_reading":"측정값 없음","pump_face_reconnecting":"Xenon을 기다리는 중","pump_reading_cpu_temp":"CPU 온도","pump_reading_cpu":"CPU 사용률","pump_reading_gpu_temp":"GPU 온도","pump_reading_gpu":"GPU 사용률","pump_reading_ram":"메모리","pump_reading_vram":"VRAM","pump_reading_power":"전력","pump_reading_fps":"FPS","pump_reading_cpu_clock":"CPU 클럭","pump_reading_gpu_clock":"GPU 클럭","pump_reading_liquid_temp":"냉각수"},"zh":{"locale":"zh-CN","pump_face_nothing_playing":"没有在播放","pump_face_notification":"新通知","pump_face_call":"来电","pump_face_timer_done":"计时结束","pump_face_hot":"电脑温度过高","pump_face_no_reading":"无读数","pump_face_reconnecting":"正在等待 Xenon","pump_reading_cpu_temp":"CPU 温度","pump_reading_cpu":"CPU 占用","pump_reading_gpu_temp":"GPU 温度","pump_reading_gpu":"GPU 占用","pump_reading_ram":"内存","pump_reading_vram":"显存","pump_reading_power":"功耗","pump_reading_fps":"帧率","pump_reading_cpu_clock":"CPU 频率","pump_reading_gpu_clock":"GPU 频率","pump_reading_liquid_temp":"冷却液"}};
   const SCREEN = 'pump';
   const RUN = 'site';
   const SYSTEM_EVERY_MS = 2000;
@@ -3511,7 +3523,7 @@
     cpuTemp: Math.round(62 + 4 * wave(13000)), gpuTemp: Math.round(71 + 3 * wave(11000, 0.5)),
     memory: { percent: 54 }, vramUsed: 9200, vramTotal: 16384,
     fps: Math.round(152 + 9 * wave(5000, 0.2)), power: { total: Math.round(318 + 22 * wave(8000)) },
-    cpuClockMHz: 5120, gpuClockMHz: 2655,
+    cpuClockMHz: 5120, gpuClockMHz: 2655, liquidTemp: 36.4,
   });
   const SONG_S = 214;
   const mediaNow = () => ({

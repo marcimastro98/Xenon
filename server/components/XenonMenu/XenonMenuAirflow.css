@@ -14,6 +14,17 @@
 .xm-air-line { margin: 0; color: var(--cst-muted); font-size: 14px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
 .xm-air-head.xm-tone-warn .xm-air-title, .xm-air-line.xm-tone-warn { color: var(--color-warn); }
 .xm-air-line.xm-tone-on { color: var(--accent-ink, var(--accent)); }
+/* The AIO's liquid over the fan cards, drawn as one of them (xenon-menu-airflow.js setLiquid). */
+.xm-air-liquid {
+  display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 16px; box-sizing: border-box;
+  background: var(--cst-well); border-radius: 10px;
+}
+.xm-air-liquid[hidden] { display: none; }
+.xm-air-liquid .xm-ic { flex: none; width: 22px; height: 22px; color: var(--cst-muted); }
+.xm-air-liquid-label { flex: 1 1 auto; min-width: 0; }
+.xm-air-liquid-value { flex: none; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.xm-air-liquid[data-tone="warm"] .xm-air-liquid-value { color: var(--color-warn); }
+.xm-air-liquid[data-tone="hot"] .xm-air-liquid-value { color: var(--color-danger, var(--color-warn)); }
 .xm-air-progress {
   width: 100%; height: 8px; appearance: none; border: 0; border-radius: 4px; overflow: hidden;
   background: var(--cst-on); accent-color: var(--accent);

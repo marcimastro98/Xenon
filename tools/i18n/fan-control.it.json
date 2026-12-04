@@ -32,7 +32,7 @@
     "fc.modes.p3": "Anche Bit, i tasti del Deck e un telefono associato possono cambiare la modalità: chiedi a Bit di rendere le ventole più silenziose, o perché hanno accelerato.",
     "fc.h.curve": "Perché non una curva",
     "fc.curve.p1": "Una curva lega una temperatura a una velocità, quindi le ventole reagiscono quando il calore è già arrivato e inseguono ogni picco breve. Xenon legge il carico, che sale prima della temperatura, quindi muove le ventole prima e con più dolcezza.",
-    "fc.curve.p2": "Lascia passare i picchi brevi, tiene le ventole uguali alla stessa velocità così non ronzano l'una contro l'altra, si prepara quando parte un gioco che ha già visto, e può restare silenzioso durante una chiamata o di notte. Con un dissipatore a liquido segue il liquido, che si scalda piano, rispetto all'aria che respira il radiatore.",
+    "fc.curve.p2": "Lascia passare i picchi brevi, tiene le ventole uguali alla stessa velocità così non ronzano l'una contro l'altra, si prepara quando parte un gioco che ha già visto, e può restare silenzioso durante una chiamata o di notte. Con un dissipatore a liquido segue il liquido, che si scalda piano, rispetto all'aria che respira il radiatore. Xenon mostra anche la temperatura del liquido: in Xenon → Ventole, nel widget Ventole, su un tasto del Deck e sullo schermo della pompa.",
     "fc.h.systems": "Cosa guida su ogni sistema",
     "fc.sys.th0": "Sistema",
     "fc.sys.th1": "Ventole che Xenon può guidare",

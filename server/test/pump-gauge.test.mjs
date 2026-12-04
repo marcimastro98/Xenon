@@ -133,6 +133,20 @@ test('the dial: the needle turns to the reading, a hot one turns the face, the s
   assert.match(read('../components/PumpFace/PumpFaceGauge.css'), /\.pf-g-rest \.pf-g-needle polygon \{ opacity: 0; \}/);
 });
 
+test('the dial marks red from where it gets hot: a coolant from 50 °C, a CPU its last tenth, a load nowhere', () => {
+  const p = page();
+  const reds = (readings, system) => {
+    const f = p.mount({ face: 'sensors', readings });
+    f.face.update({ system });
+    const marks = [...f.root.querySelectorAll('.pf-g-tick')];
+    return marks.filter((m) => m.classList.contains('pf-g-major') && m.classList.contains('pf-g-redline')).length;
+  };
+  // 0 to 60 in steps of 10: 50 and 60, where Airflow runs every fan full.
+  assert.equal(reds(['liquidTemp'], { liquidTemp: 36 }), 2);
+  assert.equal(reds(['cpuTemp'], { cpuTemp: 50 }), 1);
+  assert.equal(reds(['cpu'], { cpu: 30 }), 0);
+});
+
 test('the switches: no needle draws none, no arc draws no arc', () => {
   const p = page();
   const bare = p.mount({ face: 'sensors', readings: ['cpu'], gauge: { needle: false, arc: false } });

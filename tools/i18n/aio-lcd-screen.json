@@ -20,7 +20,7 @@
     "aio.jump.faq": "Common questions",
     "aio.h.shows": "It changes by itself",
     "aio.shows.p1": "Open <strong>Xenon → Screens</strong> and tap the pump. What it shows has one line for each moment: when you play, when you listen to music, the rest of the time. When two apply at once, the higher line wins, and the menu says what is on the pump now and why.",
-    "aio.shows.p2": "Add puts in more moments: when you are live, when you record, at night, when the PC is busy or idle, at certain hours. Each face shows up to four PC readings: temperatures, load, RAM, VRAM, power, FPS and clocks.",
+    "aio.shows.p2": "Add puts in more moments: when you are live, when you record, at night, when the PC is busy or idle, at certain hours. Each face shows up to four PC readings: temperatures, load, RAM, VRAM, power, FPS and clocks, and the liquid's temperature while Xenon's fan control runs.",
     "aio.shows.p3": "Alerts chooses what comes over the face and for how long: notifications, calls, a finished timer, Discord messages, a PC running too hot. It can leave out the message text. Five examples (Gamer, Music, Animated, Clock hands, Monitor) fill every line in one tap.",
     "aio.h.styles": "Xenon, Gauge or a style of your own",
     "aio.styles.p1": "<strong>Xenon</strong>, the free default, draws each face on a soft drop of colour that turns amber or red with the hottest reading and moves faster the harder the PC works. <strong>Gauge</strong> draws an instrument: a dial with a needle, the song's minutes on a dial, a clock with hands, the date and the weather.",

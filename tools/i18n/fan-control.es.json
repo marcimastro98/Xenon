@@ -32,7 +32,7 @@
     "fc.modes.p3": "Bit, las teclas del Deck y un teléfono emparejado también pueden cambiar el modo: pide a Bit que haga los ventiladores más silenciosos, o pregúntale por qué han acelerado.",
     "fc.h.curve": "Por qué no una curva",
     "fc.curve.p1": "Una curva une una temperatura a una velocidad, así que los ventiladores reaccionan cuando el calor ya ha llegado y persiguen cada pico corto. Xenon lee la carga, que sube antes que la temperatura, así que mueve los ventiladores antes y con más suavidad.",
-    "fc.curve.p2": "Deja pasar los picos cortos, mantiene los ventiladores iguales a la misma velocidad para que no zumben entre sí, se prepara cuando empieza un juego que ya ha visto y puede quedarse en silencio durante una llamada o de noche. Con una refrigeración líquida sigue el líquido, que se calienta despacio, frente al aire que respira el radiador.",
+    "fc.curve.p2": "Deja pasar los picos cortos, mantiene los ventiladores iguales a la misma velocidad para que no zumben entre sí, se prepara cuando empieza un juego que ya ha visto y puede quedarse en silencio durante una llamada o de noche. Con una refrigeración líquida sigue el líquido, que se calienta despacio, frente al aire que respira el radiador. Xenon también muestra la temperatura del líquido: en Xenon → Ventiladores, en el widget Ventiladores, en una tecla del Deck y en la pantalla de la bomba.",
     "fc.h.systems": "Qué controla en cada sistema",
     "fc.sys.th0": "Sistema",
     "fc.sys.th1": "Ventiladores que Xenon puede controlar",

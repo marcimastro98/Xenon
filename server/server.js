@@ -2869,7 +2869,7 @@ async function _xenonMenuState() {
   const pageKeys = (Array.isArray(hs.pageHotkeys) ? hs.pageHotkeys : []).map((b) => ({ combo: String(b.combo || ''), target: String(b.target || '') }));
   return XenonMenu.compose({
     probes: { ...capabilityRunner.probes(), appAudio: await _appAudioAvailable() },
-    layers: hs.layers, bitAi: hs.bitAi,
+    layers: hs.layers, bitAi: hs.bitAi, units: { tempUnit: hs.tempUnit, hwTempUnit: hs.hwTempUnit },
     monitors: layersHost.monitors(),
     layerNow: { whenOff: _situations.hidden(), keyOff: _widgetKeys.hidden(), keyPeek: !_widgetKeys.holdsRelease(), gaming: gameDetect.isGameRunning() },
     layerSteps: layersEdit.steps(),

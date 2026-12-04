@@ -24,9 +24,17 @@ export default {
     'server/test/airflow-platform.test.mjs', 'server/test/airflow-store.test.mjs',
     'server/test/airflow-priority.test.mjs', 'server/test/airflow-available.test.mjs',
     'server/test/airflow-loop-drivers.test.mjs', 'server/test/airflow-loop-learning.test.mjs',
-    'server/test/airflow-actions.test.mjs',
+    'server/test/airflow-actions.test.mjs', 'server/test/airflow-liquid.test.mjs',
   ],
   mutations: [
+    // The liquid a pump screen, the Fans tile and widgets show: only one the safety layer trusts.
+    m(STATUS, 'a liquid the safety layer distrusts is shown', "  if (verdict?.untrusted?.includes('liquid')) return null;\n", ''),
+    m(STATUS, 'an old liquid is shown', ' || at - r.at > STALE_MS) return null;', ') return null;'),
+    m(STATUS, 'an impossible liquid is shown', 'if (!r || !saneTemp(r.value) || ', 'if (!r || '),
+    m(STATUS, 'the liquid not rounded to a tenth', 'return Math.round(r.value * 10) / 10;', 'return r.value;'),
+    m(LOOP, 'a tick tells no liquid', 'answering: reaching(snap, now), temps: snap.temps });', 'answering: reaching(snap, now) });'),
+    m(LOOP, 'a look tells no liquid', 'publish({ at: now, model, channels, answering, temps: snap.temps });', 'publish({ at: now, model, channels, answering });'),
+    m(INDEX, 'the liquid never reaches the system payload', '  rememberLiquid(status.liquid, status.at);\n', ''),
     // What the engine writes, and when.
     m(LOOP, 'watching writes', "(model.drive === 'on' && model.mode !== 'pc')", "(model.drive !== 'off' && model.mode !== 'pc')"),
     m(LOOP, '"leave it to the PC" still drives', "(model.drive === 'on' && model.mode !== 'pc')", "(model.drive === 'on')"),

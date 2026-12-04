@@ -14,7 +14,7 @@ const TEXT_MARK = 'xenon:text';
 const FILE_MARK = 'xenon:file';
 
 const PRESETS = Object.freeze(['live', 'xenon', 'theme', 'fire', 'ice', 'violet', 'mono']);
-const TEMPS = Object.freeze(['cpuTemp', 'gpuTemp']);
+const TEMPS = Object.freeze(['cpuTemp', 'gpuTemp', 'liquidTemp']);
 // The faces drawn over a background with numbers of their own; music and pictures fill the screen.
 const DRAWN = Object.freeze(['sensors', 'game', 'clock']);
 

@@ -71,7 +71,8 @@
       streams: { perf: 'onPerf', system: 'onSystem', perf_net: 'onNet' },
     },
     battery: tile('battery', 'BatteryWidget', ['js/system/battery-widget.js'], { battery: 'onSSE' }),
-    fans: tile('fans', 'FansWidget', ['js/system/sensor-access.js', 'js/fans-widget/readings.js', 'js/fans-widget/fans-widget.js'], { system: 'onSSE' }),
+    // readings.js (and the files split from it, loaded in a row) for the coolant in the user's unit.
+    fans: tile('fans', 'FansWidget', ['js/system/readings.js', 'js/system/weather.js', 'js/system/weather-state.js', 'js/system/system.js', 'js/system/sensor-access.js', 'js/fans-widget/readings.js', 'js/fans-widget/fans-widget.js'], { system: 'onSSE' }),
     power: tile('power', 'PowerWidget', ['js/store-supporters/spark-path.js', 'js/history-chart/numbers.js', 'js/history-chart/words.js', 'js/history-chart/history-chart.js', 'js/guardian-history/charts.js', 'js/guardian-history/guardian-history.js', 'js/system/sensor-access.js', 'js/system/power-widget.js'],
       { system: 'onSSE', homeassistant: 'onHaSSE' }, null, ['components/GuardianHistory/GuardianHistory.css']),
     stocks: tile('stocks', 'StockWidget', ['js/ticker/stock-widget.js'], { stocks: 'onSSE' }, 'StockWidget'),

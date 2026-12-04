@@ -36,6 +36,10 @@ export const SHOTS = {
   'sensors-rings-long-4': face({ face: 'sensors', style: 'rings', readings: ['cpuClock', 'gpu', 'power', 'gpuClock'] }, { system: { ...SYSTEM, gpu: 100 } }),
   'sensors-hot': face({ face: 'sensors', style: 'rings', readings: ['cpuTemp', 'gpuTemp'] }, { system: HOT_SYSTEM }),
   'sensors-no-reading': face({ face: 'sensors', style: 'rings', readings: ['gpuTemp', 'cpuTemp'] }, { system: MAC_SYSTEM }),
+  // An AIO's coolant (Airflow's reading): its own scale, warm from 45 and hot from 50, and none with Airflow off.
+  'sensors-liquid': face({ face: 'sensors', style: 'rings', readings: ['liquidTemp', 'cpuTemp', 'gpuTemp'] }),
+  'sensors-liquid-hot': face({ face: 'sensors', style: 'bars', readings: ['liquidTemp', 'cpuTemp'] }, { system: HOT_SYSTEM }),
+  'sensors-liquid-off': face({ face: 'sensors', style: 'numbers', readings: ['liquidTemp', 'cpuTemp'] }, { system: MAC_SYSTEM }),
   'sensors-bars': face({ face: 'sensors', style: 'bars', readings: ['cpuTemp', 'gpuTemp', 'ram', 'power'] }),
   'sensors-numbers': face({ face: 'sensors', style: 'numbers', readings: ['cpuTemp', 'gpuTemp', 'cpuClock', 'vram'] }),
   game: face({ face: 'game', readings: ['fps', 'gpuTemp', 'cpuTemp'], track: true }),
@@ -84,6 +88,7 @@ export const SHOTS = {
   'gauge-hot': face({ face: 'sensors', style: 'rings', readings: ['cpuTemp', 'gpuTemp'] }, { style: 'gauge', system: HOT_SYSTEM }),
   'gauge-hot-nowarn': face({ face: 'sensors', style: 'rings', readings: ['cpuTemp', 'gpuTemp'], warn: false }, { style: 'gauge', system: HOT_SYSTEM }),
   'gauge-clocks': face({ face: 'sensors', style: 'rings', readings: ['gpuClock', 'power'] }, { style: 'gauge' }),
+  'gauge-liquid': face({ face: 'sensors', style: 'rings', readings: ['liquidTemp', 'cpuTemp'] }, { style: 'gauge' }),
   'gauge-game': face({ face: 'game', readings: ['fps', 'gpuTemp', 'cpuTemp'], track: true, colors: 'fire' }, { style: 'gauge' }),
   'gauge-no-reading': face({ face: 'game', readings: ['fps', 'gpuTemp'], track: false }, { style: 'gauge', system: MAC_SYSTEM }),
   'gauge-music': face({ face: 'music', style: 'cover', colors: 'ice' }, { style: 'gauge' }),

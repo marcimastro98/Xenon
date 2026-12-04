@@ -32,7 +32,7 @@
     "fc.modes.p3": "Bit, les touches du Deck et un téléphone associé peuvent aussi changer le mode : demandez à Bit de rendre les ventilateurs plus silencieux, ou pourquoi ils ont accéléré.",
     "fc.h.curve": "Pourquoi pas une courbe",
     "fc.curve.p1": "Une courbe lie une température à une vitesse : les ventilateurs réagissent une fois la chaleur arrivée et courent après chaque pic bref. Xenon lit la charge, qui monte avant la température, donc il fait bouger les ventilateurs plus tôt et plus doucement.",
-    "fc.curve.p2": "Il laisse passer les pics brefs, garde les ventilateurs identiques à la même vitesse pour qu'ils ne bourdonnent pas l'un contre l'autre, se prépare quand démarre un jeu qu'il a déjà vu, et peut rester silencieux pendant un appel ou la nuit. Avec un watercooling, il suit le liquide, qui chauffe lentement, par rapport à l'air que respire le radiateur.",
+    "fc.curve.p2": "Il laisse passer les pics brefs, garde les ventilateurs identiques à la même vitesse pour qu'ils ne bourdonnent pas l'un contre l'autre, se prépare quand démarre un jeu qu'il a déjà vu, et peut rester silencieux pendant un appel ou la nuit. Avec un watercooling, il suit le liquide, qui chauffe lentement, par rapport à l'air que respire le radiateur. Xenon affiche aussi la température du liquide : dans Xenon → Ventilateurs, sur le widget Ventilateurs, sur une touche du Deck et sur l'écran de la pompe.",
     "fc.h.systems": "Ce qu'il pilote sur chaque système",
     "fc.sys.th0": "Système",
     "fc.sys.th1": "Ventilateurs que Xenon peut piloter",

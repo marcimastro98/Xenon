@@ -1,5 +1,6 @@
 // How the fans tile reads a fan: the speeds its bands and spin are scaled against, the shape of a
-// blade, the band a speed falls in, the name a fan goes by, and whether a header has no fan on it.
+// blade, the band a speed falls in, the name a fan goes by, whether a header has no fan on it, and
+// the AIO's liquid temperature in the tile's head.
 'use strict';
 
 (() => {
@@ -70,8 +71,35 @@
     return f && f.rpm != null && Number(f.rpm) === 0;
   }
 
+  // An AIO's liquid (the `system` payload's liquidTemp, read by Airflow while it runs) in the
+  // hardware unit Settings chose (js/system/readings.js). Warm from 45 °C, hot from 50, where
+  // Airflow runs every fan full (server/airflow/limits.js). No reading: the chip is hidden.
+  const LIQUID_WARM_C = 45;
+  const LIQUID_HOT_C = 50;
+  function setLiquid(chip, celsius) {
+    const known = typeof celsius === 'number' && Number.isFinite(celsius);
+    chip.hidden = !known;
+    if (!known) { chip.replaceChildren(); return; }
+    chip.dataset.tone = celsius >= LIQUID_HOT_C ? 'hot' : celsius >= LIQUID_WARM_C ? 'warm' : 'ok';
+    const shown = typeof toDisplayHwTemp === 'function' ? toDisplayHwTemp(celsius) : Math.round(celsius);
+    const unit = typeof hwTempUnitSuffix === 'function' ? hwTempUnitSuffix() : 'C';
+    const label = document.createElement('span');
+    label.className = 'fanw-liquid-label';
+    label.textContent = t('fans_liquid', 'Coolant');
+    const value = document.createElement('b');
+    value.textContent = shown + '°' + unit;
+    chip.replaceChildren(label, value);
+  }
+  function liquidChip(celsius) {
+    const chip = document.createElement('span');
+    chip.className = 'fanw-liquid';
+    chip.title = t('fans_liquid_why', 'The liquid in your AIO, read by Fan control while it runs.');
+    setLiquid(chip, celsius);
+    return chip;
+  }
+
   window.FansWidgetReadings = {
     t, SOFT_MAX_RPM, SOFT_MAX_PUMP_RPM, PUMP_RE, SPIN_SLOWEST_S, SPIN_FASTEST_S, SVG_NS, BLADE_COUNT,
-    BLADE_PATH, tiles, bandClass, fanKey, labelFor, isDeadHeader,
+    BLADE_PATH, tiles, bandClass, fanKey, labelFor, isDeadHeader, liquidChip, setLiquid,
   };
 })();

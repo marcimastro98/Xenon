@@ -100,11 +100,18 @@ test('SDK: the stream is rebuilt field by field, nothing else reaches a widget',
   view.fans[0].name = 'x'.repeat(200);
   view.fans.push(...Array.from({ length: 40 }, (_, i) => ({ id: `lhm:chip1:${i}`, name: 'Extra', kind: 'blower', rpm: -5, duty: 'a', xenon: 'yes', why: 'Not A Code' })));
   const out = readers().airflow({ ok: true, ...view });
-  assert.deepEqual(Object.keys(out).sort(), ['check', 'drive', 'fans', 'mode', 'ok', 'quieterDb', 'state', 'why']);
-  assert.deepEqual([out.state, out.drive, out.mode, out.why, out.quieterDb, out.check], ['driving', 'on', 'auto', 'idle', 4.5, { progress: 1 }]);
+  assert.deepEqual(Object.keys(out).sort(), ['check', 'drive', 'fans', 'liquid', 'mode', 'ok', 'quieterDb', 'state', 'why']);
+  assert.deepEqual([out.state, out.drive, out.mode, out.why, out.quieterDb, out.check, out.liquid], ['driving', 'on', 'auto', 'idle', 4.5, { progress: 1 }, 36.4]);
   assert.equal(out.fans.length, 32);
   assert.deepEqual(out.fans[0], { id: 'lhm:chip0:0', name: 'x'.repeat(48), kind: 'fan', place: 'front', rpm: 813, duty: 31, xenon: true, leave: false, why: null });
   assert.deepEqual(out.fans[4], { id: 'lhm:chip1:0', name: 'Extra', kind: 'fan', place: null, rpm: null, duty: null, xenon: false, leave: false, why: null });
+});
+
+test('SDK: the liquid is a temperature or null, never a string or an impossible number', () => {
+  const { airflow } = readers();
+  for (const [given, seen] of [[36.44, 36.4], [null, null], [undefined, null], ['38', null], [255, null], [Number.NaN, null]]) {
+    assert.equal(airflow({ ok: true, ...airflowView({ liquid: given }) }).liquid, seen, String(given));
+  }
 });
 
 test('SDK: a PC without Airflow says unavailable, anything else is a failed read', () => {

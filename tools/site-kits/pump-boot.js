@@ -68,7 +68,7 @@
     cpuTemp: Math.round(62 + 4 * wave(13000)), gpuTemp: Math.round(71 + 3 * wave(11000, 0.5)),
     memory: { percent: 54 }, vramUsed: 9200, vramTotal: 16384,
     fps: Math.round(152 + 9 * wave(5000, 0.2)), power: { total: Math.round(318 + 22 * wave(8000)) },
-    cpuClockMHz: 5120, gpuClockMHz: 2655,
+    cpuClockMHz: 5120, gpuClockMHz: 2655, liquidTemp: 36.4,
   });
   const SONG_S = 214;
   const mediaNow = () => ({

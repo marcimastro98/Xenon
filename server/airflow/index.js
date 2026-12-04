@@ -10,6 +10,7 @@ const Sources = require('../capabilities/situation-sources.js');
 const { readHubSettings } = require('../settings/read.js');
 const { getCpuName } = require('../system/cpu.js');
 const { sensorReads } = require('../system/sensor-reads-state.js');
+const { rememberLiquid } = require('../system/liquid-reading.js');
 const { createAirflowStore } = require('./store.js');
 const { createAirflowLoop } = require('./loop.js');
 const { createAirflowLive } = require('./live.js');
@@ -36,7 +37,12 @@ const live = createAirflowLive({ broadcast: broadcastSSE });
 // (unless switched off).
 const cause = createRiseCause({ read: (o) => perfSession.stats(o), game: () => situation.now(Date.now()).game });
 const rise = createRiseNotices({ broadcast: broadcastSSE, cause });
-const onStatus = (status) => { live.push(status); rise.push(status, store.peek()); };
+const onStatus = (status) => {
+  live.push(status);
+  rise.push(status, store.peek());
+  // The liquid it reads, for the `system` payload (pump screen, Fans tile, widgets, Bit).
+  rememberLiquid(status.liquid, status.at);
+};
 // While it holds the fans the engine never waits behind the work that heats the PC.
 const enginePriority = createEnginePriority({ warn });
 // The processor's own limit (limits.js tjMax), and which processor and graphics card these

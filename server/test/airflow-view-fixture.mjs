@@ -17,6 +17,7 @@ export function airflowView(over = {}) {
   return {
     at: NOW, state: 'driving', drive: 'on', mode: 'auto', why: 'idle', reasons: ['idle'],
     fans: FANS.map((f) => ({ ...f })),
+    liquid: 36.4,
     check: null, lastCheck: { at: NOW - DAY }, checkEnded: null,
     shadow: null,
     health: { slow: [], dust: { cpu: null, gpu: null }, cleaned: null, gain: {} },

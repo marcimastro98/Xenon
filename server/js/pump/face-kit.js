@@ -13,10 +13,14 @@
 
   // Each reading: its word, how it is read off the `system` event, and the
   // range its ring fills. Temperatures arrive in °C and are written in the
-  // unit chosen in Settings; 80/90 °C mark warm and hot.
+  // unit chosen in Settings; a chip's fill to 100 °C, 80/90 °C mark warm and hot.
+  // An AIO's liquid lives lower: its ring fills to 60, a step past 50, where Airflow
+  // runs every fan full (server/airflow/limits.js COMPONENTS.liquid.full), so the
+  // hot end still shows; warm from 45, hot from 50; strain starts at 25.
   const READINGS = Object.freeze({
     cpuTemp: { key: 'pump_reading_cpu_temp', en: 'CPU temp', temp: true, read: (s) => s.cpuTemp },
     gpuTemp: { key: 'pump_reading_gpu_temp', en: 'GPU temp', temp: true, read: (s) => s.gpuTemp },
+    liquidTemp: { key: 'pump_reading_liquid_temp', en: 'Coolant', temp: true, max: 60, warm: 45, hot: 50, calm: 25, read: (s) => s.liquidTemp },
     cpu: { key: 'pump_reading_cpu', en: 'CPU load', unit: '%', max: 100, read: (s) => s.cpu },
     gpu: { key: 'pump_reading_gpu', en: 'GPU load', unit: '%', max: 100, read: (s) => s.gpu },
     ram: { key: 'pump_reading_ram', en: 'RAM', unit: '%', max: 100, read: (s) => s.memory?.percent },
@@ -75,20 +79,24 @@
     if (def.temp) {
       const f = shownPrefs().hwTempUnit === 'f';
       const shown = Math.round(f ? raw * 9 / 5 + 32 : raw);
-      const tone = raw >= HOT_C ? 'hot' : raw >= WARM_C ? 'warm' : 'ok';
-      return { name, label, value: raw, text: String(shown), unit: f ? '°F' : '°C', fraction: clamp01(raw / 100), tone };
+      const tone = raw >= (def.hot ?? HOT_C) ? 'hot' : raw >= (def.warm ?? WARM_C) ? 'warm' : 'ok';
+      return { name, label, value: raw, text: String(shown), unit: f ? '°F' : '°C', fraction: clamp01(raw / (def.max ?? 100)), tone };
     }
     const text = def.ghz ? (raw / 1000).toFixed(1) : String(Math.round(raw));
     return { name, label, value: raw, text, unit: def.unit, fraction: clamp01(raw / def.max), tone: 'ok' };
   }
 
-  // How hard a reading works, 0..1, or null with no reading: a temperature from 30 °C to 95 °C, the
-  // frame rate the other way round (a low one is the strain, 120 and over none), the rest its scale.
+  // How hard a reading works, 0..1, or null with no reading: a chip's temperature from 30 °C to 95 °C
+  // (a liquid's from its calm to its hot), the frame rate the other way round (a low one is the
+  // strain, 120 and over none), the rest its scale.
   const STRAIN_FPS = 120;
   function strain(r) {
     if (!r || r.value == null) return null;
     if (r.name === 'fps') return clamp01(1 - r.value / STRAIN_FPS);
-    return READINGS[r.name]?.temp ? clamp01((r.value - 30) / 65) : r.fraction;
+    const def = READINGS[r.name];
+    if (!def?.temp) return r.fraction;
+    const from = def.calm ?? 30;
+    return clamp01((r.value - from) / ((def.hot ?? 95) - from));
   }
 
   // Where the song is now, in seconds: the event's position plus the time since it came.

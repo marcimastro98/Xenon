@@ -14,6 +14,12 @@
 .fanw-head { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 2px 2px 0; }
 .fanw-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--text, #f0f3f1); }
 .fanw-count { font-size: 11px; font-weight: 600; opacity: 0.7; background: rgba(255,255,255,0.07); border-radius: 999px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
+/* The AIO's liquid, at the head's far end: a reading, not a badge (fans-widget/readings.js). */
+.fanw-liquid { margin-left: auto; display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; }
+.fanw-liquid[hidden] { display: none; }
+.fanw-liquid-label { min-width: 0; font-size: 11px; font-weight: 600; color: var(--muted-text, rgba(240,243,241,0.62)); overflow: hidden; text-overflow: ellipsis; }
+.fanw-liquid b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text, #f0f3f1); }
+.fanw-liquid:is([data-tone="warm"], [data-tone="hot"]) b { color: rgb(var(--fanw-c)); }
 
 .fanw-state { flex: 1 1 auto; opacity: 0.6; font-size: 13px; padding: 22px 4px; text-align: center;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
@@ -60,8 +66,8 @@
   background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); }
 .fanw-row.is-calm { --fanw-c: 74, 222, 128; }
 .fanw-row.is-mid  { --fanw-c: 250, 204, 21; }
-.fanw-row.is-warm { --fanw-c: 251, 146, 60; }
-.fanw-row.is-hot  { --fanw-c: 239, 68, 68; }
+.fanw-row.is-warm, .fanw-liquid[data-tone="warm"] { --fanw-c: 251, 146, 60; }
+.fanw-row.is-hot, .fanw-liquid[data-tone="hot"] { --fanw-c: 239, 68, 68; }
 .fanw-row.is-max  { --fanw-c: 168, 85, 247; }
 .fanw-row.is-off { opacity: 0.5; }
 

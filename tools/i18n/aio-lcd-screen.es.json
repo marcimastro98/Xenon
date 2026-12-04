@@ -20,7 +20,7 @@
     "aio.jump.faq": "Preguntas frecuentes",
     "aio.h.shows": "Cambia sola",
     "aio.shows.p1": "Abre <strong>Xenon → Pantallas</strong> y toca la bomba. Qué muestra tiene una línea para cada momento: cuando juegas, cuando escuchas música, el resto del tiempo. Cuando dos valen a la vez gana la línea de más arriba, y el menú dice qué hay en la bomba ahora y por qué.",
-    "aio.shows.p2": "Añadir pone más momentos: cuando estás en directo, cuando grabas, de noche, cuando el PC está ocupado o en reposo, a ciertas horas. Cada esfera muestra hasta cuatro lecturas del PC: temperaturas, carga, RAM, VRAM, consumo, FPS y frecuencias.",
+    "aio.shows.p2": "Añadir pone más momentos: cuando estás en directo, cuando grabas, de noche, cuando el PC está ocupado o en reposo, a ciertas horas. Cada esfera muestra hasta cuatro lecturas del PC: temperaturas, carga, RAM, VRAM, consumo, FPS y frecuencias, y la temperatura del líquido mientras el control de ventiladores de Xenon está activo.",
     "aio.shows.p3": "Avisos elige qué aparece sobre la esfera y durante cuánto: notificaciones, llamadas, un temporizador terminado, mensajes de Discord, un PC demasiado caliente. Puede dejar fuera el texto de los mensajes. Cinco ejemplos (Gamer, Musical, Animada, Agujas, Monitor) llenan todas las líneas con un toque.",
     "aio.h.styles": "Xenon, Instrumento o un estilo propio",
     "aio.styles.p1": "<strong>Xenon</strong>, el gratuito que viene de serie, dibuja cada esfera sobre una gota suave de color que se vuelve ámbar o roja con la lectura más caliente y se mueve más rápido cuanto más trabaja el PC. <strong>Instrumento</strong> dibuja un indicador: una esfera con aguja, los minutos de la canción en una esfera, un reloj de agujas, la fecha y el tiempo.",

@@ -487,13 +487,13 @@ widget explicitly requests them, as described below.
 The payloads are the dashboard's own SSE events, unmodified:
 
 - `status` — mic mute, game mode/activity, foreground process; `gameRunning` is true while a detected game is alive (in front or behind another window) and `gameProcess` is its process name in lower case without `.exe` (empty when no game runs)
-- `system` — `cpu` (%), `gpu` (%|null), `memory.percent`, temperatures, clock speeds, `fps` / `presentFps` / `displayFps`, uptime… see *Clock speeds and frame rate* below
+- `system` — `cpu` (%), `gpu` (%|null), `memory.percent`, temperatures (with `liquidTemp`, an AIO's coolant, v5.3.2), clock speeds, `fps` / `presentFps` / `displayFps`, uptime… see *Clock speeds and frame rate* below
 - `diskIo` — `{ ok, disks:[…] }`: **per physical disk** throughput, IOPS, model and the volumes on it. See *Per-disk I/O* below. A **pull** stream, like `network`
 - `lighting` — `{ ok, enabled, devices:[{ id, name, maker, mode, parts:[{ index, kind, leds, name? }] }] }`: **the user's lights by name** and what each one shows (`mode`, the same values `lightDevice` takes). `parts` lists, in map order, each fan, the pump, each strip or RAM stick of a device Xenon knows the layout of (`kind`: `fan`, `pump`, `block`, `strip`, `dram`, `zone`, `header` for a motherboard output the user has not set up yet, `pos` for a keyboard); `index` is what `lightPart` takes. Lights with no layout (a WLED strip, a Hue bulb) come with `parts: []`. No colours per LED. A **pull** stream: send a `refresh` for it when your widget opens and after you change something
 - `devStorage` — `{ ok, docker, ollama, vscode, vhdx, reclaimable }`: how much space developer tools hold and how much could be freed, **numbers only**. See *Developer storage* below. A **pull** stream
 - `netPath` (v5.0.0) — `{ ok, link, linkMbps, signal, dbm, router, provider, internet, traffic }`: **how the way to the internet is doing, stretch by stretch**: delay, jitter and loss to the router, to the provider's first hop and to the internet, with the Wi-Fi signal and this PC's traffic. Numbers only, never an address. See *The way to the internet* below. A **pull** stream
 - `energy` (v5.0.0) — `{ ok, enabled, sampleMinutes, now, hours:[…], days:[…] }`: **how much energy this PC used**, in Wh per hour (72 h) and per day (90 days), from the sensor history, with the source of each figure. Numbers only. See *Energy, hour by hour and day by day* below. A **pull** stream
-- `airflow` (v5.3) — `{ ok, state, drive, mode, why, fans:[…], check, quieterDb }`: **how the PC's fans are** with Airflow, Xenon's fan control: each fan's speed and who drives it, and the reason behind what Xenon does. Read only. See *The fans* below. A **pull** stream
+- `airflow` (v5.3) — `{ ok, state, drive, mode, why, fans:[…], check, quieterDb, liquid }`: **how the PC's fans are** with Airflow, Xenon's fan control: each fan's speed and who drives it, the reason behind what Xenon does, and the AIO's coolant temperature (`liquid`, v5.3.2). Read only. See *The fans* below. A **pull** stream
 - `bit` (v5.3) — `{ ok, hatched, stage, name, number, founder, genes:{…}, worn:[…], items:[…], played, signal, doing }`: **the person's own Bit**, to draw it with the Bit kit (`bit-kit.js`, copied into the package), play the moves it makes on the dashboard, show the sign it holds up and what it is busy with. Never what it learned about the person. See *Your own Bit* below. A **pull** stream
 - `homeEvents` (v5.3) — `{ ok, events:[{ kind, place, at }] }`: **what happened at home** while Xenon was connected to Home Assistant or UniFi Protect: rings at the door, the people, vehicles, parcels and animals the cameras picked out, doors and windows opened. Newest first, never a picture, never who. See *What happened at home* below. A **pull** stream
 - `network` — `{ ok, downloadBps, uploadBps, ping, latency, loss, interfaces:[…] }`: **every network adapter the machine has, one entry each**, so a monitoring widget can graph a 10GbE NAS link, the internet link and a VMware VMnet separately. See *Per-adapter network* below. A **pull** stream: send a `refresh` message for it at whatever cadence your graph wants (900ms floor)
@@ -1149,8 +1149,19 @@ that changes the mode may say so too.
   ],
   check: null,        // while the fan check runs: { progress: 0.4 }
   quieterDb: 4.5,     // while watching: how much quieter Xenon would be, in dB (estimated), or null
+  liquid: 36.4,       // (v5.3.2) the AIO's liquid in °C, to a tenth, or null
 }
 ```
+
+- **`liquid` is the coolant of an AIO** (all-in-one liquid cooler) as Airflow
+  reads it: an iCUE LINK pump through the hub, a cooler LibreHardwareMonitor
+  reads on Windows, or one the kernel reads on Linux. It is `null` on a PC
+  without one, when the reading went stale or wrong (never `0`), and mostly
+  while Airflow is off: it reads the liquid while it watches, drives or runs the
+  fan check, and when off only when its fans are read, as each pull of this
+  stream does. For reference, Airflow runs every fan it drives at full
+  speed from 50 °C. Always °C (§3d-bis). The same number is `liquidTemp` in the
+  `system` stream (§3c-sexies), for a widget that has only that.
 
 - **`why` is a code**, translate it yourself: `idle` (nothing to do),
   `learning`, `spike-ignored` (a short spike left alone), `heat-cpu`,
@@ -1544,6 +1555,32 @@ if (m.type === 'data' && m.stream === 'vitals') {
 2. To mark a meter done, ask for the `vitals` **action** category and send
    `{ type: 'vitalsRefill', vital: 'hydration' }` (or `'all'`). It writes
    exactly what a tap on the bar writes, streak and level included.
+
+### 3c-sexies. An AIO's coolant: `liquidTemp` (v5.3.2)
+
+One more number on the `system` payload, so `streams: ["system"]` is again the
+whole grant:
+
+```js
+{ // …the rest of the system payload…
+  liquidTemp: 36.4,   // the AIO's liquid (coolant) in °C, to a tenth, or null
+}
+```
+
+- **It is Airflow's reading** (the `airflow` stream's `liquid`, §3b-septies):
+  an iCUE LINK pump, a cooler LibreHardwareMonitor reads on Windows, or one the
+  kernel reads on Linux.
+- **Always °C**, like every temperature here: write it in the unit the person
+  reads hardware in, `hwTempUnit` (§3d-bis).
+- **`null` is the usual answer**: no AIO Xenon can read, Airflow switched off
+  (it reads the liquid while it watches, drives or runs the fan check; when off,
+  only for a moment when its fans are looked at, as in the menu's Fans tab), or a
+  reading older than 10 seconds. Say "no reading" rather than `0`.
+- **The scale is lower than a chip's**: an AIO's liquid sits around 30-40 °C,
+  and Airflow runs every fan it drives at full speed from 50 °C. A ring that
+  fills to 100 °C would hardly move; Xenon's own pump faces fill it to 60 °C.
+- On a pump screen it is the reading "Coolant" of the sensor faces; a Deck key
+  shows it with the live value `{ source: 'sensor', name: 'liquidTemp' }`.
 
 ### 3d. `lang` — host → widget (v4.11.8)
 
@@ -2449,7 +2486,8 @@ another app's window. `init` says which, and a change is pushed:
   `media`) or `'clock'` (the time): draw your own take on it. `readings` are the
   ones the user picked for that line, the first one leading (`[]` for music and
   the clock): ids from `cpuTemp`, `cpu`, `gpuTemp`, `gpu`, `ram`, `vram`, `power`,
-  `fps`, `cpuClock`, `gpuClock`. `moment` says why the line is on show, only its
+  `fps`, `cpuClock`, `gpuClock`, `liquidTemp` (the AIO's coolant, `liquidTemp` in
+  `system`: null while Airflow reads none). `moment` says why the line is on show, only its
   kind: `'game'`, `'music'`, `'time'`, `'app'`, a situation, or `'base'` for
   the rest of the time; never which app or which hours. Each line is a new
   frame. While your widget cannot show (removed, Store widgets off, not

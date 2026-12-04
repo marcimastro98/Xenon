@@ -18,6 +18,7 @@
 :root[data-appearance="light"] .panel .day-cell.today { color: var(--accent-ink, var(--accent)); }
 :root[data-appearance="light"] .fanw-row:not(.is-off) .fanw-val b { color: color-mix(in srgb, rgb(var(--fanw-c)) 60%, var(--text)); }
 :root[data-appearance="light"] .fanw-blades path { fill: color-mix(in srgb, rgb(var(--fanw-c)) 60%, var(--text)); }
+:root[data-appearance="light"] .fanw-liquid:is([data-tone="warm"], [data-tone="hot"]) b { color: color-mix(in srgb, rgb(var(--fanw-c)) 60%, var(--text)); }
 :root[data-appearance="light"] .vt-pct { color: color-mix(in srgb, rgb(var(--vt-rgb)) 60%, var(--text)); }
 :root[data-appearance="light"] .pw-card--psu .pw-card-val b { color: color-mix(in srgb, rgb(250, 200, 90) 40%, var(--text)); }
 :root[data-appearance="light"] .bw-icon.down { stroke: var(--accent-ink, var(--accent)); }

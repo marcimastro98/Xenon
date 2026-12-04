@@ -10,10 +10,12 @@
   const START = 225;
   const SWEEP = 270;
   const R_ARC = 44.6;
-  // Steps a reading's dial is cut in, each in four (Kit.READINGS max; temperatures to 100 °C).
-  const STEPS = Object.freeze({ fps: 6, power: 6, cpuClock: 6, gpuClock: 7 });
-  // A temperature's last tenth is marked red, as a car's last revs are.
+  // Steps a reading's dial is cut in, each in four (Kit.READINGS max; a chip's temperature to 100 °C).
+  const STEPS = Object.freeze({ fps: 6, power: 6, cpuClock: 6, gpuClock: 7, liquidTemp: 6 });
+  // A temperature's last tenth is marked red, as a car's last revs are; a liquid's from its hot
+  // point (Kit.READINGS `hot`), where Airflow runs every fan full.
   const RED_FROM = 0.9;
+  const redFrom = (def) => (!def?.temp ? null : def.hot && def.max ? def.hot / def.max : RED_FROM);
 
   const angle = (f) => START + Kit.clamp01(f) * SWEEP;
   function at(deg, r) {
@@ -36,7 +38,7 @@
   // A reading's marks, written in the unit the face shows (°F too) and GHz for a clock speed.
   function readingMarks(name) {
     const def = Kit.READINGS[name] || {};
-    const max = def.temp ? 100 : def.max || 100;
+    const max = def.max || 100;
     const steps = STEPS[name] || 5;
     const f = Kit.prefs().hwTempUnit === 'f';
     return marks(steps, (i) => {
@@ -57,7 +59,8 @@
   const clockText = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
   // The dial: its marks and numbers, the arc that fills up to the needle, and the needle.
-  // scale(marks, redline) redraws the marks when they change; set(fraction, tone) moves the rest.
+  // scale(marks, redFrom) redraws the marks when they change (red from that fraction, none when
+  // null); set(fraction, tone) moves the rest.
   function dial(root, gauge) {
     const svg = Kit.svg('svg', { viewBox: '0 0 100 100', class: 'pf-g-dial', 'aria-hidden': 'true' });
     const arc = gauge.arc ? Kit.gauge(svg, { r: R_ARC, width: 2.1, start: START, sweep: SWEEP }) : null;
@@ -70,12 +73,12 @@
     root.append(svg);
     let shown = '';
     return {
-      scale(list, redline) {
-        const key = JSON.stringify(list) + redline;
+      scale(list, red) {
+        const key = JSON.stringify(list) + red;
         if (key === shown) return;
         shown = key;
         ticks.replaceChildren(...list.flatMap((m) => {
-          const cls = 'pf-g-tick' + (m.major ? ' pf-g-major' : '') + (redline && m.f >= RED_FROM ? ' pf-g-redline' : '');
+          const cls = 'pf-g-tick' + (m.major ? ' pf-g-major' : '') + (red != null && m.f >= red - 1e-9 ? ' pf-g-redline' : '');
           const mark = line(angle(m.f), m.major ? 35.8 : 39.2, 41.7, cls);
           if (!m.label) return [mark];
           const [x, y] = at(angle(m.f), 30.6);
@@ -122,7 +125,7 @@
         const main = Kit.reading(first, data.system);
         const next = second ? Kit.reading(second, data.system) : null;
         if (!main) return;
-        dialOf.scale(readingMarks(first), !!Kit.READINGS[first].temp);
+        dialOf.scale(readingMarks(first), redFrom(Kit.READINGS[first]));
         dialOf.set(main.fraction, main.tone);
         say.big(main);
         say.top.textContent = next && next.value != null ? `${next.label} ${next.text}${next.unit}` : '';
@@ -138,7 +141,7 @@
     function paint() {
       const length = media ? Number(media.duration) : 0;
       const pos = media ? Math.max(0, Kit.songAt(media, at0)) : 0;
-      dialOf.scale(length > 0 ? songMarks(length) : marks(5, () => ''), false);
+      dialOf.scale(length > 0 ? songMarks(length) : marks(5, () => ''), null);
       dialOf.set(length > 0 ? pos / length : 0, 'ok');
       say.big(media ? { text: clockText(length > 0 ? Math.min(pos, length) : pos), value: pos } : { text: Kit.t('pump_face_nothing_playing', 'Nothing playing'), value: null });
       say.top.textContent = media ? media.artist || '' : '';

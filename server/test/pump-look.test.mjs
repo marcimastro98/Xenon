@@ -96,6 +96,7 @@ test('the menu offers only what changes something on that face', () => {
   const apply = (p) => ({ type: 'pumpSet', patch: JSON.stringify({ base: p }) });
   assert.deepEqual(ids(lookRows('k', sensors(), '', apply)), ['look', 'colors', 'bg', 'bgown', 'size', 'units', 'warn', 'text']);
   assert.deepEqual(ids(lookRows('k', sensors({ readings: ['gpu', 'fps'] }), '', apply)), ['look', 'colors', 'bg', 'bgown', 'size', 'text'], 'no temperature, no unit and no warm colour');
+  assert.deepEqual(ids(lookRows('k', sensors({ readings: ['liquidTemp', 'cpu'] }), '', apply)), ['look', 'colors', 'bg', 'bgown', 'size', 'units', 'warn', 'text'], 'the coolant is a temperature too');
   assert.deepEqual(ids(lookRows('k', Faces.normalizeFace({ face: 'clock', weather: true }), '', apply)), ['look', 'colors', 'bg', 'bgown', 'size', 'units', 'text']);
   assert.deepEqual(ids(lookRows('k', Faces.normalizeFace({ face: 'music' }), '', apply)), ['look', 'colors', 'text']);
   assert.deepEqual(ids(lookRows('k', Faces.normalizeFace({ face: 'widget', id: 'neon-clock' }), '', apply)), ['look', 'colors', 'size', 'units']);

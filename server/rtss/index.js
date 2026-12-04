@@ -20,6 +20,7 @@ const { _perfNet } = require('../performance/engine-perf-net.js');
 const { _fpsDemand } = require('../performance/engine-fps-demand.js');
 const { latestSystemInfo } = require('../system/latest-reading.js');
 const { hub } = require('../settings/current.js');
+const { hwTempUnitOf } = require('../settings/hw-temp-unit.js');
 
 const SUPPORTED = process.platform === 'win32';
 // Where people get RivaTuner: its makers' own page. Any other copy may not be theirs.
@@ -35,8 +36,7 @@ function frameStats() {
 }
 
 function fahrenheit() {
-  const s = settings();
-  return s.hwTempUnit === 'f' || s.hwTempUnit === 'c' ? s.hwTempUnit === 'f' : s.tempUnit === 'f';
+  return hwTempUnitOf(settings()) === 'f';
 }
 
 async function text() {

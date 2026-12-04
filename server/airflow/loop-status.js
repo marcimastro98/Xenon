@@ -3,6 +3,7 @@
 // its engine (loop.js): one small object, words left to the client (reason codes
 // become "airflow_why_<code>" in server/js/i18n). Pure.
 const { explain } = require('./reasons.js');
+const { saneTemp, STALE_MS } = require('./limits.js');
 
 /**
  * @param {{ model: any, checking: boolean, answering: boolean }} s
@@ -31,12 +32,23 @@ function fanOf(c, verdict, out, driving) {
   };
 }
 
+// The liquid of an AIO as Airflow reads it now (the LINK hub's pump, a cooler's own sensor on
+// Linux), in °C to a tenth, for the pump screen, the Fans tile, Bit and widgets: only a reading
+// the safety layer would steer by (sane, fresh, not frozen), else null. A number that may be
+// wrong is worse than none on a screen people check the loop by.
+function liquidOf(temps, verdict, at) {
+  const r = temps?.liquid;
+  if (!r || !saneTemp(r.value) || !Number.isFinite(r.at) || at - r.at > STALE_MS) return null;
+  if (verdict?.untrusted?.includes('liquid')) return null;
+  return Math.round(r.value * 10) / 10;
+}
+
 /**
  * @param {{ at: number, model: any, channels: any[], verdict?: any, out?: any, view?: any,
  *   driving: boolean, answering: boolean, unavailable: Record<string, string>,
- *   shadow: any, health: any, wanted?: boolean }} s
+ *   shadow: any, health: any, wanted?: boolean, temps?: Record<string, { value: number, at: number }> | null }} s
  */
-function statusOf({ at, model, channels, verdict = null, out = null, view = null, driving, answering, unavailable, shadow, health, wanted = false }) {
+function statusOf({ at, model, channels, verdict = null, out = null, view = null, driving, answering, unavailable, shadow, health, wanted = false, temps = null }) {
   const checking = wanted || (view != null && !view.done);
   const reasons = explain({
     safety: verdict, plan: out,
@@ -51,6 +63,7 @@ function statusOf({ at, model, channels, verdict = null, out = null, view = null
     why: reasons.primary, reasons: reasons.all,
     alerts: verdict?.alerts || [],
     fans: channels.map((c) => fanOf(c, verdict, out, driving)),
+    liquid: liquidOf(temps, verdict, at),
     check: checking ? { phase: view?.phase ?? 'starting', progress: view?.progress ?? 0 } : null,
     lastCheck: model.check,
     shadow: shadow.report(),
@@ -59,4 +72,4 @@ function statusOf({ at, model, channels, verdict = null, out = null, view = null
   };
 }
 
-module.exports = { statusOf, stateOf };
+module.exports = { statusOf, stateOf, liquidOf };

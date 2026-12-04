@@ -6,9 +6,11 @@ export const SYSTEM = {
   cpu: 37, gpu: 88, cpuTemp: 61, gpuTemp: 72, memory: { percent: 54 },
   vramUsed: 9200, vramTotal: 16384, fps: 144, power: { total: 312 },
   cpuClockMHz: 5120, gpuClockMHz: 2655,
+  // An AIO's coolant (Airflow's reading): a warm case at idle.
+  liquidTemp: 36.4,
 };
-export const HOT_SYSTEM = { ...SYSTEM, cpuTemp: 93, gpuTemp: 84 };
-export const MAC_SYSTEM = { ...SYSTEM, fps: null, gpuTemp: null };
+export const HOT_SYSTEM = { ...SYSTEM, cpuTemp: 93, gpuTemp: 84, liquidTemp: 51.2 };
+export const MAC_SYSTEM = { ...SYSTEM, fps: null, gpuTemp: null, liquidTemp: null };
 
 export const WEATHER = { ok: true, code: 116, tempC: 14, condition: 'Partly cloudy' };
 

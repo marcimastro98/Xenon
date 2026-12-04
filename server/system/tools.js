@@ -44,7 +44,7 @@ const branches = {
         const gpuFan = fans.find(f => f && f.kind === 'gpu');
         const cpuFan = fans.find(f => f && f.kind !== 'gpu' && Number(f.rpm) > 0) || fans.find(f => f && f.kind !== 'gpu');
         const metrics = {
-          cpuTemp: sys.cpuTemp, gpuTemp: sys.gpuTemp, cpu: sys.cpu, gpu: sys.gpu,
+          cpuTemp: sys.cpuTemp, gpuTemp: sys.gpuTemp, liquidTemp: sys.liquidTemp, cpu: sys.cpu, gpu: sys.gpu,
           cpuFan: cpuFan ? cpuFan.rpm : null,
           gpuFan: gpuFan ? (gpuFan.rpm != null ? gpuFan.rpm + ' RPM' : (gpuFan.pct != null ? gpuFan.pct + '%' : null)) : null,
           cpuWatts: p.cpu, gpuWatts: p.gpu, totalWatts: p.total, psuWatts: p.psu,

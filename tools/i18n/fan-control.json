@@ -32,7 +32,7 @@
     "fc.modes.p3": "Bit, Deck keys and a paired phone can change the mode too: ask Bit to make the fans quieter, or why they sped up.",
     "fc.h.curve": "Why not a fan curve",
     "fc.curve.p1": "A fan curve ties one temperature to one speed, so the fans react after the heat has arrived and chase every short spike. Xenon reads the load, which rises before the temperature, so it moves the fans earlier and more gently.",
-    "fc.curve.p2": "It lets short peaks pass, keeps matching fans at the same speed so they do not hum against each other, gets ready when a game it has seen starts, and can stay quiet during a call or at night. With a liquid cooler it follows the liquid, which warms slowly, against the air the radiator breathes.",
+    "fc.curve.p2": "It lets short peaks pass, keeps matching fans at the same speed so they do not hum against each other, gets ready when a game it has seen starts, and can stay quiet during a call or at night. With a liquid cooler it follows the liquid, which warms slowly, against the air the radiator breathes. Xenon also shows the liquid's temperature: in Xenon → Fans, on the Fans widget, on a Deck key and on the pump's screen.",
     "fc.h.systems": "What it drives on each system",
     "fc.sys.th0": "System",
     "fc.sys.th1": "Fans Xenon can drive",

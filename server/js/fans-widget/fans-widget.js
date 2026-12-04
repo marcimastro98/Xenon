@@ -20,7 +20,7 @@
   const api = apiJson;      // fetch → JSON, null on failure (utils.js)
   const {
     t, SOFT_MAX_RPM, SOFT_MAX_PUMP_RPM, PUMP_RE, SPIN_SLOWEST_S, SPIN_FASTEST_S, SVG_NS, BLADE_COUNT,
-    BLADE_PATH, tiles, bandClass, fanKey, labelFor, isDeadHeader,
+    BLADE_PATH, tiles, bandClass, fanKey, labelFor, isDeadHeader, liquidChip, setLiquid,
   } = window.FansWidgetReadings;
 
   let fans = null;          // null = not seeded yet; [] = seeded, nothing reported
@@ -29,6 +29,7 @@
   let lastSig = '';         // skip repaints when the readings didn't change
   let editingKey = null;    // fan being renamed — repaints hold off so the input survives
   let platform = null;      // the host OS, from /system — decides which absence to explain
+  let liquid = null;        // the AIO's liquid in °C (system.liquidTemp), null without one
 
   // The one hint that matches reality. LHM is installed by the Xenon installer,
   // so "install it" is the wrong advice for the common case: unelevated, its
@@ -51,9 +52,6 @@
     }
     return SensorAccess.hintNode(t('fans_hint_lhm', 'Reading fan speeds needs LibreHardwareMonitor, a small free sensor reader. One click installs it.'), cls, true);
   }
-
-
-
 
   function svgEl(tag, attrs) {
     const n = document.createElementNS(SVG_NS, tag);
@@ -167,7 +165,7 @@
     const head = el('div', 'fanw-head');
     head.appendChild(el('span', 'fanw-title', t('layout_widget_fans', 'Fans')));
     const countSlot = el('span', 'fanw-count');
-    head.appendChild(countSlot);
+    head.append(countSlot, liquidChip(liquid));
     wrap.appendChild(head);
     // Who drives these fans and why (Airflow), filled and kept current by airflow-line.js.
     const airSlot = el('div', 'fanw-air-slot');
@@ -269,7 +267,7 @@
     if (window.FansAirflowLine) window.FansAirflowLine.seed();
     try {
       const d = await api('/system');
-      if (d) { access = d.sensorAccess || null; platform = d.platform || null; }
+      if (d) { access = d.sensorAccess || null; platform = d.platform || null; liquid = d.liquidTemp ?? null; }
       if (d && Array.isArray(d.fans)) fans = d.fans;
       else if (fans === null) fans = [];
     } finally { seedInflight = false; }
@@ -284,9 +282,11 @@
 
   // The 'system' event fires every 7s — skip the DOM rebuild when the RPM
   // readings didn't actually change (fans at steady speed, or none at all).
-  // Rebuilding would also restart every spin animation from 0°.
+  // Rebuilding would also restart every spin animation from 0°; the liquid's chip changes in place.
   function onSSE(d) {
     if (!d || !Array.isArray(d.fans)) return;
+    liquid = d.liquidTemp ?? null;
+    for (const chip of document.querySelectorAll('.fanw-liquid')) setLiquid(chip, liquid);
     const sig = JSON.stringify([d.fans, d.sensorAccess || null]);
     if (sig === lastSig && fans !== null) return;
     lastSig = sig;

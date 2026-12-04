@@ -15,6 +15,11 @@
 })(typeof window !== 'undefined' ? window : globalThis, () => {
   const POLL_MS = 2000;
   const COPIED_MS = 2000;
+  // The AIO's liquid turns warm at 45 °C and hot at 50, where Airflow runs every fan full.
+  const LIQUID_WARM_C = 45;
+  const LIQUID_HOT_C = 50;
+  // °C in the unit the menu model names (menu-airflow.js, from Settings): 'c' or 'f'.
+  const hwTemp = (c, unit) => Math.round(unit === 'f' ? c * 9 / 5 + 32 : c) + '°' + (unit === 'f' ? 'F' : 'C');
 
   // ctx: { el, button, say, tt, fill, icon, perform, server, row(r) → node }
   function create(ctx) {
@@ -161,12 +166,24 @@
       return card;
     }
 
+    // The AIO's liquid, kept in the page (hidden without a reading) so the speeds' read can fill it.
+    function setLiquid(line, c) {
+      const known = typeof c === 'number' && Number.isFinite(c);
+      line.hidden = !known;
+      if (known) line.dataset.tone = c >= LIQUID_HOT_C ? 'hot' : c >= LIQUID_WARM_C ? 'warm' : 'ok';
+      line.replaceChildren(...(known ? [icon('gauge'), el('span', 'xm-label xm-air-liquid-label', tt('fans_liquid')), el('b', 'xm-air-liquid-value', hwTemp(c, line.dataset.unit))].filter(Boolean) : []));
+    }
+
     function panel(t) {
       if (t.fans) {
         const box = el('div', 'xm-air-fans');
         box.setAttribute('role', 'tabpanel');
         if (!t.fans.length) box.appendChild(el('p', 'xm-empty', tt('airflow_no_fans')));
         else if (t.intro) box.appendChild(el('p', 'xm-air-line', say(t.intro)));
+        const liquid = el('div', 'xm-air-liquid');
+        liquid.dataset.unit = t.unit === 'f' ? 'f' : 'c';
+        setLiquid(liquid, t.liquid);
+        box.appendChild(liquid);
         box.append(...t.fans.filter((f) => !f.empty).map(fanCard));
         // Headers with nothing plugged in: out of the way, closed, still reachable.
         const empty = t.fans.filter((f) => f.empty);
@@ -205,7 +222,7 @@
       watch();
     }
 
-    // The speeds of the fans on the Fans tab, read again while it shows.
+    // The speeds of the fans on the Fans tab, and the liquid, read again while it shows.
     async function readSpeeds() {
       if (reading) return;
       reading = true;
@@ -213,6 +230,8 @@
         const res = await fetch(server + '/airflow', { cache: 'no-store' });
         const d = res.ok ? await res.json() : null;
         if (!d?.ok || !page) return;
+        const liquid = page.querySelector('.xm-air-liquid');
+        if (liquid) setLiquid(liquid, d.liquid);
         for (const f of d.fans || []) {
           const card = [...page.querySelectorAll('[data-fan]')].find((n) => n.dataset.fan === f.id);
           if (!card) continue;

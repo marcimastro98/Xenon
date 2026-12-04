@@ -10,6 +10,7 @@ const { screenIds } = require('./moments.js');
 const Edit = require('./edit.js');
 const { createChange } = require('./change.js');
 const { pumpStrings } = require('./strings.js');
+const { hwTempUnitOf } = require('../settings/hw-temp-unit.js');
 
 const MAX_BODY_BYTES = 16 * 1024;
 const PAGE = path.join(__dirname, '..', 'pump-face.html');
@@ -28,7 +29,7 @@ function prefsOf(s) {
     accent: typeof s.accent === 'string' && HEX.test(s.accent) ? s.accent.toLowerCase() : '#6ee787',
     lang: typeof s.language === 'string' && s.language ? s.language : 'en',
     tempUnit,
-    hwTempUnit: s.hwTempUnit === 'c' || s.hwTempUnit === 'f' ? s.hwTempUnit : tempUnit,
+    hwTempUnit: hwTempUnitOf(s),
     clockFormat: s.clockFormat === '12' || s.clockFormat === '24' ? s.clockFormat : 'auto',
   };
 }

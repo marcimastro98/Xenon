@@ -17,7 +17,8 @@
 
   // What a sensor or game face can show. Each one is read from the `system` stream
   // the dashboard already gets, and a reading this PC lacks is left out on screen.
-  const READINGS = Object.freeze(['cpuTemp', 'cpu', 'gpuTemp', 'gpu', 'ram', 'vram', 'power', 'fps', 'cpuClock', 'gpuClock']);
+  // `liquidTemp` is an AIO's coolant, which Airflow reads while it runs (server/airflow/).
+  const READINGS = Object.freeze(['cpuTemp', 'cpu', 'gpuTemp', 'gpu', 'ram', 'vram', 'power', 'fps', 'cpuClock', 'gpuClock', 'liquidTemp']);
   const MAX_READINGS = 4;
   const SENSOR_STYLES = Object.freeze(['rings', 'bars', 'numbers']);
   const MUSIC_STYLES = Object.freeze(['cover', 'vinyl', 'pulse']);

@@ -176,7 +176,7 @@ function createAirflowLoop({
     else ({ verdict, out } = brainStep(snap, channels, model, now));
     await act(st.check != null || (model.drive === 'on' && model.mode !== 'pc'), verdict);
     if (view?.done) await endCheck(view, verdict, channels, now);
-    publish({ at: now, model: store.peek() || model, channels, verdict, out, view, answering: reaching(snap, now) });
+    publish({ at: now, model: store.peek() || model, channels, verdict, out, view, answering: reaching(snap, now), temps: snap.temps });
     await saves.due(st, now);
   }
 
@@ -239,7 +239,7 @@ function createAirflowLoop({
     const asleep = st.usable.filter((d) => !snap.answering.includes(d.id));
     await Promise.all(asleep.map((d) => calls.run(d, (x) => x.hello()).catch(() => {})));
     const answering = reaching(snap, now);
-    publish({ at: now, model, channels, answering });
+    publish({ at: now, model, channels, answering, temps: snap.temps });
     if (!snap.answering.length && answering) lookAgain();
     return st.status;
   }

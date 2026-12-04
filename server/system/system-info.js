@@ -17,6 +17,7 @@ const { readChosenSensors } = require('./sensors-read.js');
 const { getCpuTemp } = require('./cpu-temp.js');
 const { getGpuInfo } = require('./gpu-read.js');
 const { rememberSystemInfo } = require('./latest-reading.js');
+const { liquidTemp } = require('./liquid-reading.js');
 
 // What getSystemInfo can say without waiting for a source that has not answered yet.
 function knownSystemSources() {
@@ -104,6 +105,9 @@ async function getSystemInfo({ partialOk = false } = {}) {
     vramTotal: gpu.vramTotal,
     gpuClockMHz: gpu.gpuClockMHz === undefined ? null : gpu.gpuClockMHz,
     vramClockMHz: gpu.vramClockMHz === undefined ? null : gpu.vramClockMHz,
+    // An AIO's coolant in °C, the one Airflow steers by (an iCUE LINK pump, a cooler LHM or
+    // the kernel reads), or null: no AIO it reaches, Airflow off, or the reading went stale.
+    liquidTemp: liquidTemp(),
     // In-game frame rate, or null when nothing is being measured.
     //
     // It rides `system` rather than `status`, which is where it was asked for.

@@ -20,7 +20,7 @@
     "aio.jump.faq": "Domande frequenti",
     "aio.h.shows": "Cambia da solo",
     "aio.shows.p1": "Apri <strong>Xenon → Schermi</strong> e tocca la pompa. Cosa mostra ha una riga per ogni momento: quando giochi, quando ascolti musica, il resto del tempo. Quando due valgono insieme vince la riga più in alto, e il menu dice cosa c'è sulla pompa adesso e perché.",
-    "aio.shows.p2": "Aggiungi mette altri momenti: quando sei in diretta, quando registri, di notte, quando il PC è occupato o fermo, a certe ore. Ogni quadrante mostra fino a quattro letture del PC: temperature, carico, RAM, VRAM, consumo, FPS e frequenze.",
+    "aio.shows.p2": "Aggiungi mette altri momenti: quando sei in diretta, quando registri, di notte, quando il PC è occupato o fermo, a certe ore. Ogni quadrante mostra fino a quattro letture del PC: temperature, carico, RAM, VRAM, consumo, FPS e frequenze, e la temperatura del liquido mentre il controllo delle ventole di Xenon è attivo.",
     "aio.shows.p3": "Avvisi sceglie cosa arriva sopra il quadrante e per quanto: notifiche, chiamate, un timer finito, messaggi di Discord, un PC troppo caldo. Può lasciare fuori il testo dei messaggi. Cinque esempi (Gamer, Musicale, Animata, Lancette, Monitor) riempiono tutte le righe con un tocco.",
     "aio.h.styles": "Xenon, Strumento o uno stile tuo",
     "aio.styles.p1": "<strong>Xenon</strong>, quello gratis di partenza, disegna ogni quadrante su una goccia morbida di colore che diventa ambra o rossa con la lettura più calda e si muove più veloce quanto più lavora il PC. <strong>Strumento</strong> disegna un indicatore: un quadrante con la lancetta, i minuti del brano su un quadrante, un orologio con le lancette, la data e il meteo.",

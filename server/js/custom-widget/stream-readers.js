@@ -49,6 +49,8 @@
     }));
     const check = d.check && typeof d.check === 'object' ? d.check : null;
     const db = d.shadow && typeof d.shadow === 'object' ? num(d.shadow.quieterDb) : null;
+    // The AIO's liquid in °C as Airflow reads it now, null without one (or with Airflow off).
+    const liquid = num(d.liquid) != null && d.liquid > -20 && d.liquid < 130 ? Math.round(d.liquid * 10) / 10 : null;
     return {
       ok: true,
       state: one(d.state, AIRFLOW_STATES),
@@ -58,6 +60,7 @@
       fans,
       check: check ? { progress: Math.min(1, Math.max(0, Number(check.progress) || 0)) } : null,
       quieterDb: db == null ? null : Math.round(db * 10) / 10,
+      liquid,
     };
   }
 

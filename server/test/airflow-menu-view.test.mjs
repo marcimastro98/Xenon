@@ -54,8 +54,8 @@ function rig({ clipboard = true, answer = null } = {}) {
     perform: (_row, act) => performed.push(act), server: 'http://127.0.0.1:3030',
     row: (x) => { const n = el('div', 'row row-' + x.kind); n.dataset.row = x.id; return n; },
   });
-  const mount = (v) => {
-    const r = airflowSection({ airflow: v })[0];
+  const mount = (v, units) => {
+    const r = airflowSection({ airflow: v, units })[0];
     const page = view.draw(r);
     document.body.appendChild(page);
     return page;
@@ -119,6 +119,22 @@ test('a tab changes in place, and the speeds are read only while Fans shows', as
 
   tabNamed(page, 'health').click();
   assert.equal(timers.size, 0, 'off the Fans tab the reading stops');
+});
+
+test('the coolant shows in the unit the menu model names, and keeps it when the speeds are read again', async () => {
+  const answer = { ok: true, fans: [], liquid: 50.2 };
+  const { mount, timers } = rig({ answer });
+  const page = mount(airflowView(), { hwTempUnit: 'f' });
+  tabNamed(page, 'fans').click();
+  const line = page.querySelector('.xm-air-liquid');
+  assert.equal(line.hidden, false);
+  assert.equal(line.querySelector('.xm-air-liquid-value').textContent, '98°F');
+  await tick(timers);
+  assert.equal(line.querySelector('.xm-air-liquid-value').textContent, '122°F');
+  assert.equal(line.dataset.tone, 'hot', 'the tone goes by °C: 50.2 is where every fan runs full');
+  const plain = rig().mount(airflowView());
+  tabNamed(plain, 'fans').click();
+  assert.equal(plain.querySelector('.xm-air-liquid-value').textContent, '36°C');
 });
 
 test('a fan card opens its choices and closes again, keeping the keyboard on it', () => {
