@@ -1,7 +1,9 @@
 // Layout mode on the built demo, in a real browser, on every skin: the controls meant
 // to work while editing (a tab group's tabs and their remove buttons, the System and
-// Agenda tab bars) must take the pointer, and the rest of each tile must still be the
-// drag surface. Then it really switches a tab, drags one past the next and removes one.
+// Agenda tab bars, the buttons of the cards inside a tile such as System's CPU or
+// Network) must take the pointer, and the rest of each tile must still be the drag
+// surface. Then it really switches a tab, drags one past the next and removes one, and
+// hides a card of the System tile with its eye.
 // 5.0.0 broke all of it on its default look (Liquid Glass): the panel's backdrop-filter
 // trapped the tab bar under the drag overlay.
 // The demo's DashboardGrid.css is swapped for the working tree's (docs/ is the live
@@ -18,7 +20,7 @@ import { loadPlaywright } from '../toast-gallery/shoot.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WORKING_CSS = path.resolve(HERE, '..', '..', 'server', 'components', 'DashboardGrid', 'DashboardGrid.css');
 const SKINS = ['liquid', 'classic', 'comic', 'retro'];
-const CONTROLS = '.tabgroup-tab, .tabgroup-remove, .sys-tab, .cal-task-toggle button, .cw-body .cw-btn, .cw-swap-btn, .vol-hidden-hint button';
+const CONTROLS = '.tabgroup-tab, .tabgroup-remove, .sys-tab, .cal-task-toggle button, .cw-body .cw-btn, .cw-swap-btn, .vol-hidden-hint button, .layout-controls[data-layout-kind="card"] .layout-control-btn';
 const SETTLE_MS = 3000;
 
 // Runs in the page: which controls get the pointer, and whether the tile body still drags.
@@ -88,6 +90,21 @@ async function interact(page) {
   return fails;
 }
 
+// The eye on a card of the System tile hides it (a beta tester could not hide Network and
+// Latency, 4 Dec 2026: the click fell through the lifted panel to the drag overlay).
+async function hideCard(page) {
+  const card = page.locator('#sys-grid-net [data-system-card]').last();
+  if (!(await card.count())) return ['no card in the System tile\'s Network & Gaming group'];
+  const id = await card.getAttribute('data-system-card');
+  const eye = card.locator('.layout-controls .layout-control-btn[aria-label="Hide"]');
+  const b = await eye.boundingBox();
+  if (!b) return ['the card has no eye to hide it'];
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.waitForTimeout(400);
+  const shown = await page.evaluate((cid) => getDashboardLayout().cards.net[cid]?.visible, id);
+  return shown === false ? [] : [`the eye on the ${id} card did not hide it`];
+}
+
 async function runSkin(browser, port, css, skin) {
   const ctx = await browser.newContext({ viewport: { width: 2560, height: 720 }, locale: 'en-US' });
   try {
@@ -106,6 +123,7 @@ async function runSkin(browser, port, css, skin) {
     const hits = await page.evaluate(readHits, CONTROLS);
     const fails = [...hits.blocked.map((b) => 'blocked: ' + b), ...hits.bodiesNotDragging.map((b) => 'tile body does not drag: ' + b)];
     fails.push(...await interact(page));
+    fails.push(...await hideCard(page));
     fails.push(...errors.map((e) => 'page error: ' + e));
     return fails;
   } finally {

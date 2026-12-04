@@ -158,9 +158,9 @@ body.low-power-gpu .grid-stack-item[data-tile-thin][data-tile-glass] { --panel-a
 /* Tiles whose top strip is a tab bar (tab-groups, System, Agenda) hide the
    pill: the bar is translucent and sits above the overlay (z 45 > 40), so the
    pill would bleed through it half-covered. The dashed outline + grab cursor
-   remain the edit cue there — the whole tile still drags. A Custom widget's
-   panel is lifted over the overlay too (below), which would cover its pill. */
-.layout-editing .grid-stack-item-content:has(.tabgroup-bar, .system-tabs, .cal-task-toggle, .cw-body .cw-btn, .cw-swap-btn) .gs-edit-grip { display: none; }
+   remain the edit cue there — the whole tile still drags. Every panel lifted
+   over the overlay (below: Custom widget, cards) would cover its pill too. */
+.layout-editing .grid-stack-item-content:has(.tabgroup-bar, .system-tabs, .cal-task-toggle, .cw-body .cw-btn, .cw-swap-btn, .vol-hidden-hint, .layout-controls[data-layout-kind="card"]) .gs-edit-grip { display: none; }
 
 /* Tab bars stay interactive above the overlay while editing (switch the active
    member, per-tab ×-remove); their buttons never start a drag (GridStack
@@ -188,11 +188,11 @@ body.low-power-gpu .grid-stack-item[data-tile-thin][data-tile-glass] { --panel-a
    as a whole and made click-through, and only the controls take the pointer
    again: anywhere else the hit falls through to the overlay and drags the tile.
    Every control lifted above the overlay from inside a panel belongs in both
-   lists (server/test/edit-overlay-controls.test.mjs). */
-.layout-editing .grid-stack-item-content > :has(.tabgroup-bar, .system-tabs, .cal-task-toggle, .cw-body .cw-btn, .cw-swap-btn, .vol-hidden-hint) {
+   lists (server/test/edit-overlay-controls.test.mjs), a card's buttons too. */
+.layout-editing .grid-stack-item-content > :has(.tabgroup-bar, .system-tabs, .cal-task-toggle, .cw-body .cw-btn, .cw-swap-btn, .vol-hidden-hint, .layout-controls[data-layout-kind="card"]) {
   z-index: 41; pointer-events: none;
 }
-.layout-editing :is(.tabgroup-bar, .system-tabs, .cal-task-toggle, .cw-body .cw-btn, .cw-swap-btn, .vol-hidden-hint) { pointer-events: auto; }
+.layout-editing :is(.tabgroup-bar, .system-tabs, .cal-task-toggle, .cw-body .cw-btn, .cw-swap-btn, .vol-hidden-hint, .layout-controls[data-layout-kind="card"]) { pointer-events: auto; }
 
 /* Media/Chat panels normally isolate their blending (`isolation: isolate` for
    the z-index:-1 album-ambient backdrop). That makes the panel one atomic

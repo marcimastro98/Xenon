@@ -81,3 +81,27 @@ test('a lifted panel sits between the drag overlay and the edit bar, and lets dr
   assert.ok(z > overlay && z < bar, `panel lift z ${z} must be above the overlay (${overlay}) and below the edit bar (${bar})`);
   assert.match(lift.body, /pointer-events:\s*none/);
 });
+
+// The buttons of a card inside a tile (System's CPU, Ping, Network...: move, size, hide) sit in
+// that tile's panel, which the rules above lift and make click-through. Their own z-index is set
+// outside Layout mode (DashboardLayoutEditor.css), so the scan above does not see them: with the
+// System tab bar lifting the panel, a tap on the eye fell through to the drag overlay and nothing
+// hid (a beta tester, 4 Dec 2026). A widget's buttons live in the tile's edit bar instead.
+test('the buttons of a card inside a tile take the pointer in Layout mode', () => {
+  const { lifted, reachable } = liftLists();
+  const cardButtons = '.layout-controls[data-layout-kind="card"]';
+  assert.ok(lifted.includes(cardButtons), 'a panel holding a card\'s buttons is lifted above the overlay');
+  assert.ok(reachable.includes(cardButtons), 'a card\'s buttons get pointer-events back');
+  assert.ok(!lifted.includes('.layout-controls'), 'only cards: a widget\'s buttons are in the edit bar, which must not be made click-through');
+});
+
+// A lifted panel paints over the drag pill (it lives in the overlay), translucent on Liquid Glass:
+// every tile whose panel is lifted hides its pill instead of showing it half-covered.
+test('every tile whose panel is lifted hides the drag pill', () => {
+  const { lifted } = liftLists();
+  const grid = rules(readFileSync(GRID_CSS, 'utf8'));
+  const grip = grid.find((r) => r.selector.startsWith('.layout-editing .grid-stack-item-content:has(') && r.selector.endsWith('.gs-edit-grip'));
+  assert.ok(grip, 'DashboardGrid.css hides the pill on lifted tiles');
+  const hidden = splitList(/:has\((.*)\)\s*\.gs-edit-grip$/.exec(grip.selector)[1]);
+  for (const c of lifted) assert.ok(hidden.includes(c), `"${c}" lifts its panel, so its tile hides the pill too`);
+});
