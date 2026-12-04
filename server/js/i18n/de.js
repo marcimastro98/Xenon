@@ -1345,7 +1345,7 @@ module.exports = {
   settings_idle_anim_pause_hint: 'Nach einer Minute ohne Eingabe werden Aurora, Raster und kleine Endlosanimationen pausiert, um die GPU zu entlasten; beim nächsten Tippen laufen sie weiter',
   settings_hybrid_gpu_pause: 'Animationen bei Hybrid-GPU reduzieren',
   settings_hybrid_gpu_pause_hint: 'Dieser PC hat zwei Grafikkarten und Xenon zeichnet auf der integrierten, die weniger Reserven hat: Aurora, Raster, animierter Hintergrund und kleine Animationen stehen still, Diagramme springen statt zu gleiten, und über einem Video oder GIF ist die Ambient-Uhr voll statt aus Glas. Schalte es aus, um alles zu behalten, auf Kosten einiger Bilder',
-  settings_bg_code_frozen_gpu: 'Auf diesem PC bleibt der Hintergrund nach ein paar Sekunden stehen: Er hat zwei Grafikkarten und Xenon zeichnet auf der integrierten. Das liegt nicht an deinem Code. Du kannst es unter Darstellung, Oberfläche mit „Animationen bei Hybrid-GPU reduzieren“ ändern.',
+  settings_bg_code_frozen_gpu: 'Auf diesem PC bleibt der Hintergrund nach ein paar Sekunden stehen: Er hat zwei Grafikkarten und Xenon zeichnet auf der integrierten. Das liegt nicht an deinem Code. Du kannst es unter Aussehen, Animationen mit „Animationen bei Hybrid-GPU reduzieren“ ändern.',
   settings_bg_guard: 'Schwere Hintergründe entlasten',
   settings_bg_guard_hint: 'Belastet ein animierter Hintergrund den PC, zeichnet er zuerst nur noch halb so viele Bilder, dann mit geringerer Auflösung und bleibt zuletzt als Standbild stehen.',
   settings_bg_slow_fps: 'Dieser Hintergrund hat den PC belastet: Er zeichnet jetzt halb so viele Bilder.',

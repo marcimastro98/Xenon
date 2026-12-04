@@ -1345,7 +1345,7 @@ module.exports = {
   settings_idle_anim_pause_hint: 'Dopo un minuto senza tocchi mette in pausa aurora, griglia e le piccole animazioni per ridurre il consumo della GPU; riprendono al primo tocco',
   settings_hybrid_gpu_pause: 'Riduci animazioni su GPU ibrida',
   settings_hybrid_gpu_pause_hint: 'Questo PC ha due schede video e Xenon disegna su quella integrata, che ha meno margine: aurora, griglia, sfondo animato e piccole animazioni restano fermi, i grafici scattano invece di scivolare e sopra un video o una GIF l’orologio Ambient è pieno invece che di vetro. Spegnilo per tenere tutto, a costo di qualche fotogramma',
-  settings_bg_code_frozen_gpu: 'Su questo PC lo sfondo si ferma dopo pochi secondi: ha due schede video e Xenon disegna su quella integrata. Non dipende dal tuo codice. Puoi cambiarlo con "Riduci animazioni su GPU ibrida", in Aspetto, Superficie.',
+  settings_bg_code_frozen_gpu: 'Su questo PC lo sfondo si ferma dopo pochi secondi: ha due schede video e Xenon disegna su quella integrata. Non dipende dal tuo codice. Puoi cambiarlo con "Riduci animazioni su GPU ibrida", in Aspetto, Animazioni.',
   settings_bg_guard: 'Alleggerisci gli sfondi pesanti',
   settings_bg_guard_hint: 'Se uno sfondo animato pesa sul PC, prima dimezza i fotogrammi, poi la risoluzione, infine resta fermo come immagine.',
   settings_bg_slow_fps: 'Questo sfondo pesava sul PC: ora disegna la metà dei fotogrammi.',

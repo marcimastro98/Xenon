@@ -1345,7 +1345,7 @@ module.exports = {
   settings_idle_anim_pause_hint: 'Après une minute sans activité, met en pause l’aurore, la grille et les petites animations en boucle pour réduire l’usage du GPU ; elles reprennent au toucher suivant',
   settings_hybrid_gpu_pause: 'Réduire les animations sur GPU hybride',
   settings_hybrid_gpu_pause_hint: 'Ce PC a deux cartes graphiques et Xenon dessine sur celle intégrée, qui a moins de marge : l’aurore, la grille, le fond animé et les petites animations restent immobiles, les graphiques sautent au lieu de glisser et sur une vidéo ou un GIF l’horloge Ambient est pleine au lieu d’être en verre. Désactivez-le pour tout garder, au prix de quelques images',
-  settings_bg_code_frozen_gpu: 'Sur ce PC le fond s’arrête après quelques secondes : il a deux cartes graphiques et Xenon dessine sur celle intégrée. Ce n’est pas votre code. Vous pouvez le changer avec « Réduire les animations sur GPU hybride », dans Apparence, Surface.',
+  settings_bg_code_frozen_gpu: 'Sur ce PC le fond s’arrête après quelques secondes : il a deux cartes graphiques et Xenon dessine sur celle intégrée. Ce n’est pas votre code. Vous pouvez le changer avec « Réduire les animations sur GPU hybride », dans Apparence, Animations.',
   settings_bg_guard: 'Alléger les fonds lourds',
   settings_bg_guard_hint: 'Si un fond animé pèse sur le PC, il passe d’abord à la moitié des images, puis à une résolution plus basse, et finit immobile comme une image.',
   settings_bg_slow_fps: 'Ce fond pesait sur le PC : il dessine maintenant la moitié des images.',

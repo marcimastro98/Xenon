@@ -1345,7 +1345,7 @@ module.exports = {
   settings_idle_anim_pause_hint: 'Na een minuut zonder invoer worden de aurora, het raster en kleine lopende animaties gepauzeerd om het GPU-gebruik te verlagen; ze hervatten bij de volgende aanraking',
   settings_hybrid_gpu_pause: 'Animaties beperken bij hybride GPU',
   settings_hybrid_gpu_pause_hint: 'Deze pc heeft twee videokaarten en Xenon tekent op de geïntegreerde, die minder ruimte heeft: de aurora, het raster, de bewegende achtergrond en kleine animaties staan stil, grafieken springen in plaats van te glijden en boven een video of GIF is de Ambient-klok vol in plaats van glas. Zet het uit om alles te houden, ten koste van wat beelden',
-  settings_bg_code_frozen_gpu: 'Op deze pc stopt de achtergrond na een paar seconden: hij heeft twee videokaarten en Xenon tekent op de geïntegreerde. Het ligt niet aan jouw code. Je kunt het aanpassen met “Animaties beperken bij hybride GPU”, onder Weergave, Oppervlak.',
+  settings_bg_code_frozen_gpu: 'Op deze pc stopt de achtergrond na een paar seconden: hij heeft twee videokaarten en Xenon tekent op de geïntegreerde. Het ligt niet aan jouw code. Je kunt het aanpassen met “Animaties beperken bij hybride GPU”, onder Uiterlijk, Animaties.',
   settings_bg_guard: 'Zware achtergronden lichter maken',
   settings_bg_guard_hint: 'Belast een geanimeerde achtergrond de pc, dan tekent hij eerst de helft van de beelden, daarna op lagere resolutie en blijft hij ten slotte stilstaan als afbeelding.',
   settings_bg_slow_fps: 'Deze achtergrond belastte de pc: hij tekent nu de helft van de beelden.',

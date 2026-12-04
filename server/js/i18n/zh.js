@@ -1345,7 +1345,7 @@ module.exports = {
   settings_idle_anim_pause_hint: '一分钟没有操作后，暂停极光、网格和小的循环动画以降低 GPU 占用；下次触摸时恢复',
   settings_hybrid_gpu_pause: '在双显卡上减少动画',
   settings_hybrid_gpu_pause_hint: '这台电脑有两块显卡，而 Xenon 绘制在余量较小的集成显卡上：极光、网格、动态背景和小动画保持静止，图表直接跳到新数值，视频或 GIF 壁纸上的 Ambient 时钟是纯色而不是玻璃。关闭它可以全部恢复，代价是损失一些帧',
-  settings_bg_code_frozen_gpu: '在这台电脑上背景几秒后会停止：它有两块显卡，而 Xenon 绘制在集成显卡上。这不是你的代码的问题。你可以在「外观 → 表面」中通过「在双显卡上减少动画」来更改。',
+  settings_bg_code_frozen_gpu: '在这台电脑上背景几秒后会停止：它有两块显卡，而 Xenon 绘制在集成显卡上。这不是你的代码的问题。你可以在「外观 → 动画」中通过「在双显卡上减少动画」来更改。',
   settings_bg_guard: '减轻过重的背景',
   settings_bg_guard_hint: '如果动态背景拖慢电脑，会先把帧数减半，再降低分辨率，最后停成一张静态图片。',
   settings_bg_slow_fps: '这个背景拖慢了电脑：现在只绘制一半的帧。',

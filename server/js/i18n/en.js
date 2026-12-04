@@ -1345,7 +1345,7 @@ module.exports = {
   settings_idle_anim_pause_hint: 'After a minute without input, pauses the aurora, grid and small looping animations to lower GPU use; they resume on the next touch',
   settings_hybrid_gpu_pause: 'Reduce animations on hybrid GPU',
   settings_hybrid_gpu_pause_hint: 'This PC has two graphics cards and Xenon draws on the integrated one, which has less headroom: the aurora, grid, animated background and small animations stay still, graphs step instead of gliding, and over a video or GIF wallpaper the Ambient clock is solid instead of glass. Switch it off to keep everything, at the cost of some frames',
-  settings_bg_code_frozen_gpu: 'On this PC the background stops after a few seconds: it has two graphics cards and Xenon draws on the integrated one. This is not your code. You can change it with "Reduce animations on hybrid GPU", under Appearance, Surface.',
+  settings_bg_code_frozen_gpu: 'On this PC the background stops after a few seconds: it has two graphics cards and Xenon draws on the integrated one. This is not your code. You can change it with "Reduce animations on hybrid GPU", under Appearance, Animations.',
   settings_bg_guard: 'Lighten heavy backgrounds',
   settings_bg_guard_hint: 'If an animated background weighs on the PC, it first drops to half the frames, then to a lower resolution, and finally stays still as a picture.',
   settings_bg_slow_fps: 'This background was weighing on the PC: it now draws half the frames.',

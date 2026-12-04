@@ -1345,7 +1345,7 @@ module.exports = {
   settings_idle_anim_pause_hint: '입력이 1분간 없으면 오로라, 그리드, 작은 반복 애니메이션을 멈춰 GPU 사용을 줄입니다. 다음 터치에서 다시 시작합니다',
   settings_hybrid_gpu_pause: '하이브리드 GPU에서 애니메이션 줄이기',
   settings_hybrid_gpu_pause_hint: '이 PC에는 그래픽 카드가 두 개 있고 Xenon은 여유가 적은 내장 GPU에 그립니다. 오로라, 그리드, 움직이는 배경, 작은 애니메이션이 정지하고, 그래프는 새 값으로 바로 넘어가며, 동영상이나 GIF 배경 위의 Ambient 시계는 유리 대신 단색이 됩니다. 끄면 모두 돌아오지만 프레임을 일부 잃습니다',
-  settings_bg_code_frozen_gpu: '이 PC에서는 배경이 몇 초 뒤 멈춥니다. 그래픽 카드가 두 개이고 Xenon이 내장 GPU에 그리기 때문입니다. 코드 문제가 아닙니다. 모양 → 표면의 「하이브리드 GPU에서 애니메이션 줄이기」로 바꿀 수 있습니다.',
+  settings_bg_code_frozen_gpu: '이 PC에서는 배경이 몇 초 뒤 멈춥니다. 그래픽 카드가 두 개이고 Xenon이 내장 GPU에 그리기 때문입니다. 코드 문제가 아닙니다. 디자인 → 애니메이션의 「하이브리드 GPU에서 애니메이션 줄이기」로 바꿀 수 있습니다.',
   settings_bg_guard: '무거운 배경 가볍게',
   settings_bg_guard_hint: '애니메이션 배경이 PC에 부담을 주면 먼저 프레임을 절반으로, 그다음 해상도를 낮추고, 마지막에는 정지 이미지로 멈춥니다.',
   settings_bg_slow_fps: '이 배경이 PC에 부담을 주어 이제 프레임을 절반만 그립니다.',

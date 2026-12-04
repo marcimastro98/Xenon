@@ -1345,7 +1345,7 @@ module.exports = {
   settings_idle_anim_pause_hint: 'Ao fim de um minuto sem atividade, pausa a aurora, a grelha e as pequenas animações em ciclo para baixar o uso da GPU; recomeçam ao toque seguinte',
   settings_hybrid_gpu_pause: 'Reduzir animações em GPU híbrida',
   settings_hybrid_gpu_pause_hint: 'Este PC tem duas placas gráficas e o Xenon desenha na integrada, que tem menos folga: a aurora, a grelha, o fundo animado e as pequenas animações ficam paradas, os gráficos saltam em vez de deslizarem e sobre um vídeo ou GIF o relógio Ambient é sólido em vez de vidro. Desliga-o para ter tudo, à custa de alguns fotogramas',
-  settings_bg_code_frozen_gpu: 'Neste PC o fundo para ao fim de alguns segundos: tem duas placas gráficas e o Xenon desenha na integrada. Não é culpa do teu código. Podes mudá-lo com «Reduzir animações em GPU híbrida», em Aparência, Superfície.',
+  settings_bg_code_frozen_gpu: 'Neste PC o fundo para ao fim de alguns segundos: tem duas placas gráficas e o Xenon desenha na integrada. Não é culpa do teu código. Podes mudá-lo com «Reduzir animações em GPU híbrida», em Aspeto, Animações.',
   settings_bg_guard: 'Aliviar fundos pesados',
   settings_bg_guard_hint: 'Se um fundo animado pesar no PC, primeiro desce para metade dos fotogramas, depois para menos resolução e no fim fica parado como imagem.',
   settings_bg_slow_fps: 'Este fundo pesava no PC: agora desenha metade dos fotogramas.',
