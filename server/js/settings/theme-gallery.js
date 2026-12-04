@@ -68,9 +68,12 @@ function snapshotCurrentTheme() {
 
 // Apply a gallery card. A built-in STYLE resets to its stock look; a saved THEME
 // applies its whole snapshot. Routed through normalizeSettings + applyHubSettings,
-// exactly like the manual controls.
+// exactly like the manual controls. Instead of an id it also takes a look that
+// snapshotCurrentTheme() took, applied whole like a saved theme: a context profile
+// gives back the look it found, and a look never saved as a card has no id of its own
+// (its base style's id would reset it to the stock look, its background included).
 function applyThemeById(id) {
-  const builtin = BUILTIN_THEMES.find(x => x.id === id);
+  const builtin = typeof id === 'string' ? BUILTIN_THEMES.find(x => x.id === id) : null;
   let patch;
   if (builtin) {
     // A built-in style resets to that style's STOCK look: every theme token back
@@ -85,7 +88,8 @@ function applyThemeById(id) {
     // A bar a theme put on goes with it, back to the person's own; a bar they set stays.
     patch.topbarLook = TopbarLook.withoutThemePart(hubSettings.topbarLook);
   } else {
-    const theme = getCustomThemes().find(x => x.id === id);
+    const theme = typeof id === 'string' ? getCustomThemes().find(x => x.id === id)
+      : (id && typeof id === 'object' ? id : null);
     if (!theme) return;
     patch = {};
     for (const k of THEME_SETTING_KEYS) patch[k] = theme[k];

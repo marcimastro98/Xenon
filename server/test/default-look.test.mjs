@@ -293,23 +293,19 @@ test('gains and losses follow the appearance of Xenon, not the one of the system
 // applyThemeById from the gallery, on its own: a stand-in for everything around it.
 function galleryApply(hub, cards) {
   const TopbarLook = require('../js/topbar/topbar-look.js');
-  const gallery = read('js', 'settings/theme-gallery.js');
-  const at = gallery.indexOf('function applyThemeById(id) {');
-  assert.notEqual(at, -1, 'applyThemeById is gone');
-  const body = gallery.slice(at, gallery.indexOf('\n}\n', at) + 2);
   const context = {
-    hubSettings: hub,
+    hubSettings: { ...hub, customThemes: cards },
     BUILTIN_THEMES: [{ id: 'liquid', skin: 'liquid', accent: '#6ee787' }],
     THEME_SETTING_KEYS: ['styleMode', 'accent'],
     DEFAULT_HUB_SETTINGS: { styleMode: 'liquid', accent: '#6ee787' },
     TopbarLook,
-    getCustomThemes: () => cards,
     normalizeSettings: (s) => s,
     saveHubSettings() {}, applyHubSettings() {}, renderSettingsModal() {}, setSettingsStatus() {},
   };
+  context.window = context;
   vm.createContext(context);
-  const apply = vm.runInContext(`(${body})`, context);
-  return { TopbarLook, apply: (id) => { apply(id); return context.hubSettings; } };
+  vm.runInContext(read('js', 'settings/theme-gallery.js'), context);
+  return { TopbarLook, apply: (id) => { context.applyThemeById(id); return context.hubSettings; } };
 }
 
 test('a theme\'s top bar goes with the theme, and the person\'s own bar comes back', () => {

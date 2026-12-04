@@ -161,8 +161,10 @@ declare function applyTopbarSetup(share: ReturnType<typeof import('../../../serv
 declare function getCustomThemes(): HubThemeCard[];
 /** js/settings/theme-gallery.js */
 declare function findActiveThemeId(): string;
-/** js/settings/theme-gallery.js */
-declare function applyThemeById(id: string): void;
+/** js/settings/theme-gallery.js: a gallery id, or a whole look snapshotCurrentTheme() took. */
+declare function applyThemeById(id: string | Partial<HubSettings>): void;
+/** js/settings/theme-gallery.js: the live look, every THEME_SETTING_KEYS field and the bar's style. */
+declare function snapshotCurrentTheme(): Partial<HubSettings>;
 /** js/settings/theme-gallery.js: the new card, or null when the same look is saved already. */
 declare function saveImportedThemeCard(name: string, installId?: string): HubThemeCard | null;
 /** js/i18n.js: the text for `key` in the chosen language, English, or the key itself. */
