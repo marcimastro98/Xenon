@@ -1,35 +1,13 @@
 'use strict';
-// External (non-iCUE) lighting providers: catalogue + colour fan-out + config +
-// on-demand discovery. Provider modules are lazy-loaded — a module is required
-// only when it has a configured device, so an unused provider costs nothing.
+// External (non-iCUE) lighting providers: colour fan-out + config + on-demand
+// discovery (the catalogue is in external-catalog.js). Provider modules are
+// lazy-loaded — a module is required only when it has a configured device, so an
+// unused provider costs nothing.
 // Every colour push is fire-and-forget and per-device rate-limited, so a slow or
 // unreachable LAN device can never block the Node event loop or starve the others.
 
 const discovery = require('./lighting-discovery');
-
-// Static catalogue of external (non-iCUE) providers. All network-only systems —
-// no drivers, no extra companion software required for the defaults.
-// `type` selects the discovery path: 'lan' = HTTP probe via the subnet sweep,
-// 'udp' = the module's own discover() (multicast/broadcast), 'runtime' = devices
-// come from an already-configured integration (Home Assistant), never the LAN.
-// Flags: `manualOnly` = never auto-scanned, add-by-IP only; `advanced` = rendered
-// in the collapsed "Advanced" group in the UI. OpenRGB carries both: it needs the
-// OpenRGB SDK server running and could otherwise be claimed off random :6742
-// responders — and although the module leaves Corsair controllers to iCUE (memory
-// only while iCUE is closed), it stays an explicit power-user opt-in.
-const CATALOG = [
-  { id: 'govee', name: 'Govee', type: 'udp', needsPairing: false, download: 'https://app-h5.govee.com/user-manual/wlan-guide', loader: () => require('../lighting-providers/govee') },
-  { id: 'lifx', name: 'LIFX', type: 'udp', needsPairing: false, download: 'https://www.lifx.com/pages/app', loader: () => require('../lighting-providers/lifx') },
-  { id: 'yeelight', name: 'Yeelight', type: 'udp', needsPairing: false, download: 'https://www.yeelight.com/faq/', loader: () => require('../lighting-providers/yeelight') },
-  { id: 'wled', name: 'WLED', type: 'lan', needsPairing: false, download: 'https://kno.wled.ge/basics/getting-started/', loader: () => require('../lighting-providers/wled') },
-  { id: 'hue', name: 'Philips Hue', type: 'lan', needsPairing: true, download: 'https://www.philips-hue.com/', loader: () => require('../lighting-providers/hue') },
-  { id: 'nanoleaf', name: 'Nanoleaf', type: 'lan', needsPairing: true, download: 'https://nanoleaf.me/', loader: () => require('../lighting-providers/nanoleaf') },
-  { id: 'homeassistant', name: 'Home Assistant', type: 'runtime', needsPairing: false, download: 'https://www.home-assistant.io/', loader: () => require('../lighting-providers/homeassistant') },
-  { id: 'chroma', name: 'Razer Chroma', type: 'runtime', needsPairing: false, download: 'https://www.razer.com/synapse-4', loader: () => require('../lighting-providers/chroma') },
-  { id: 'openrgb', name: 'OpenRGB', type: 'lan', needsPairing: false, manualOnly: true, advanced: true, download: 'https://openrgb.org/', loader: () => require('../lighting-providers/openrgb') },
-];
-
-const catalogById = id => CATALOG.find(p => p.id === id) || null;
+const { CATALOG, catalogById } = require('./external-catalog.js');
 
 const moduleCache = {};
 const lastError = {};             // providerId → message
@@ -41,6 +19,7 @@ function providerModule(id) {
   try { moduleCache[id] = entry.loader(); }
   catch (e) { lastError[id] = 'load failed: ' + e.message; return null; }
   if (runtimeHooks[id] && typeof moduleCache[id].setRuntime === 'function') moduleCache[id].setRuntime(runtimeHooks[id]);
+  if (typeof moduleCache[id].onShapeChange === 'function') moduleCache[id].onShapeChange(() => shapesChanged(id));
   return moduleCache[id];
 }
 
@@ -60,7 +39,7 @@ function providerMaxHz(id) {
 
 // providerId → { devices: [{ id, name, host, optedIn }] }
 let config = {};
-const lastWrite = new Map();      // device id → "r,g,b" (on-change guard)
+const lastWrite = new Map();      // device id → what it was last sent (on-change guard)
 const lastWriteAt = new Map();    // device id → ms timestamp (rate-limit)
 
 // Replace the whole external config (called on startup + when providers change).
@@ -127,7 +106,8 @@ function hasDevices() {
 // Providers with per-LED support (a writeGradient export) paint a real gradient;
 // the bulb-style ones spread the palette stops across the provider's devices
 // (bulb 1 = dominant colour, bulb 2 = the next, …) so a multi-light room still
-// shows the cover's range. Fire-and-forget; each device's error is isolated.
+// shows the cover's range. `resolve` may give a device of shapes() a frame (one colour
+// per LED, painted with writeFrame). Fire-and-forget; each device's error is isolated.
 function writeWith(resolve, resolvePalette) {
   const now = Date.now();
   for (const entry of CATALOG) {
@@ -141,21 +121,57 @@ function writeWith(resolve, resolvePalette) {
       if (dev.optedIn === false) continue;
       const pal = resolvePalette ? resolvePalette(dev.id) : null;
       const gradient = !!(pal && pal.length >= 2 && typeof mod.writeGradient === 'function');
-      const color = gradient ? null
+      const look = gradient ? null
         : (pal && pal.length >= 2) ? pal[palIdx++ % pal.length]
         : resolve(dev.id);
-      if (!gradient && !color) continue;
-      const key = gradient
-        ? 'grad:' + pal.map(c => `${c.r},${c.g},${c.b}`).join('|')
-        : `${color.r},${color.g},${color.b}`;
+      if (!gradient && !look) continue;
+      const frame = Array.isArray(look);
+      const key = gradient ? 'grad:' + rgbList(pal) : frame ? 'frame:' + rgbList(look) : rgbList([look]);
       if (lastWrite.get(dev.id) === key) continue;                       // unchanged → skip
-      if (now - (lastWriteAt.get(dev.id) || 0) < minInterval) continue;  // too soon → retry next tick
+      if (now - (lastWriteAt.get(dev.id) || 0) < minInterval) { paintLater(minInterval); continue; }  // too soon
       lastWrite.set(dev.id, key);
       lastWriteAt.set(dev.id, now);
-      const p = gradient ? mod.writeGradient(dev, pal) : mod.write(dev, color);
+      const p = gradient ? mod.writeGradient(dev, pal) : frame ? mod.writeFrame(dev, look) : mod.write(dev, look);
       Promise.resolve(p).catch(e => { lastError[entry.id] = 'write: ' + e.message; });
     }
   }
+}
+
+// Nothing here paints by itself, so a look that holds still (no ticker) would keep what the
+// provider was last sent: `repaint` (paint.js) is asked for in two cases. A write the rate limit
+// held back, once its slot is free; and a provider's LEDs that changed (OpenRGB answered, or its
+// device list changed), whose devices were sent something drawn for other LEDs.
+let repaint = () => {};
+let laterTimer = null;
+let laterAt = 0;
+const whenRepaintNeeded = (fn) => { repaint = fn; };
+// One repaint, at the earliest slot asked for: a slow provider never delays a faster one.
+function paintLater(ms) {
+  if (laterTimer && laterAt <= Date.now() + ms) return;
+  clearTimeout(laterTimer);
+  laterAt = Date.now() + ms;
+  laterTimer = setTimeout(() => { laterTimer = null; repaint(); }, ms);
+  laterTimer.unref?.();
+}
+function shapesChanged(id) {
+  for (const d of config[id]?.devices || []) { lastWrite.delete(d.id); lastWriteAt.delete(d.id); }
+  repaint();
+}
+
+const rgbList = (colours) => colours.map(c => (c ? `${c.r},${c.g},${c.b}` : '-')).join('|');
+
+// The external devices painted LED by LED (a provider with shapeOf and writeFrame: OpenRGB), each
+// as a device of the effect engine, { id, ledIds, segments }, while its provider can paint it.
+function shapes() {
+  const out = [];
+  for (const [id, mod] of Object.entries(moduleCache)) {
+    if (typeof mod?.shapeOf !== 'function' || typeof mod.writeFrame !== 'function') continue;
+    for (const dev of config[id]?.devices || []) {
+      const shape = dev.optedIn === false ? null : mod.shapeOf(dev);
+      if (shape) out.push(shape);
+    }
+  }
+  return out;
 }
 
 // Uniform-colour convenience (same colour to every device).
@@ -166,6 +182,8 @@ function write(color) { if (color) writeWith(() => color); }
 // same flag), so sending them an off-command would kill a light the dashboard
 // never controlled.
 function release() {
+  clearTimeout(laterTimer);   // handed back: nothing paints them again until asked
+  laterTimer = null;
   for (const entry of CATALOG) {
     const pc = config[entry.id];
     if (!pc || !pc.devices.length) continue;
@@ -206,29 +224,9 @@ async function pairDevice(providerId, host) {
   return r;
 }
 
-// On-demand discovery across all providers: one HTTP subnet sweep for the 'lan'
-// providers, plus each discover()-capable provider's own path (UDP multicast /
-// broadcast, or the Home Assistant entity list) — all in parallel, all bounded
-// by their own short timeouts. `manualOnly` providers are never scanned.
+// On-demand discovery across all providers (lighting-discovery.js findAll); what it finds is added.
 async function scan() {
-  const lan = [], udp = [];
-  for (const e of CATALOG) {
-    if (e.manualOnly) continue;   // add-by-IP only (OpenRGB)
-    const mod = providerModule(e.id);
-    if (!mod) continue;
-    if (e.type === 'lan' && typeof mod.probe === 'function') lan.push({ id: e.id, probe: mod.probe });
-    else if (typeof mod.discover === 'function') udp.push({ id: e.id, discover: mod.discover });
-  }
-
-  const sweepPromise = discovery.sweep(lan)
-    .catch(e => { for (const p of lan) lastError[p.id] = 'scan: ' + e.message; return {}; });
-  const udpResults = await Promise.all(udp.map(p =>
-    Promise.resolve().then(() => p.discover())
-      .catch(e => { lastError[p.id] = 'scan: ' + e.message; return []; })
-  ));
-  const byProvider = await sweepPromise;
-  udp.forEach((p, i) => { byProvider[p.id] = udpResults[i] || []; });
-
+  const byProvider = await discovery.findAll(CATALOG, providerModule, (id, e) => { lastError[id] = 'scan: ' + e.message; });
   for (const id of Object.keys(byProvider)) mergeFound(id, byProvider[id]);
   return { found: byProvider, config: getConfig() };
 }
@@ -296,5 +294,5 @@ function getStatus() {
 
 module.exports = {
   applyConfig, getConfig, getStatus, hasDevices, setRuntime,
-  write, writeWith, release, scan, addDevice, removeDevice, setDeviceOptIn, pairDevice,
+  write, writeWith, shapes, whenRepaintNeeded, release, scan, addDevice, removeDevice, setDeviceOptIn, pairDevice,
 };

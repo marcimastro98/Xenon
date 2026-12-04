@@ -104,15 +104,20 @@ async function apply() {
     };
 
     // The effect of all the lights (or one device's own), drawn LED by LED on the devices that
-    // can (iCUE, the native controllers), each part in its shape (fx-look.js). External
-    // providers keep the one colour of the layer, so their per-write HTTP/UDP cost stays bounded.
+    // can (iCUE, the native controllers, an external one with LEDs of its own: OpenRGB), each
+    // part in its shape (fx-look.js). The other external providers keep the one colour of the
+    // layer, so their per-write HTTP/UDP cost stays bounded.
     const brightness = bridge.config.brightness;
     const animNow = Date.now();
     const globalIsAnim = !eventColor && !deckColor && picked != null && picked === bridge.layers.animation
       && bridge.config.animation.style !== 'solid';
     const follows = (id) => { const m = bridge.config.deviceModes[id]; return !m || !m.mode || m.mode === 'follow' || m.mode === 'custom'; };
+    const outside = external.shapes();
     const drawAll = globalIsAnim
-      ? fxLook.pass(bridge.config.animation, paintDevices().filter((d) => bridge.config.devices[d.id] !== false && follows(d.id)), animNow, brightness)
+      ? fxLook.pass(bridge.config.animation, [
+        ...paintDevices().filter((d) => bridge.config.devices[d.id] !== false && follows(d.id)),
+        ...outside.filter((d) => follows(d.id)),
+      ], animNow, brightness)
       : null;
     // A device's own effect, else the one of all the lights where it follows them; null: none.
     const frameOf = (dev) => {
@@ -144,10 +149,12 @@ async function apply() {
       await writeDevice(dev.id, resolve(dev.id));
     }
     // External providers (WLED/Hue/…): independent of iCUE, non-blocking fan-out.
-    // With an album palette, per-LED-capable providers (WLED strips, Hue bulbs
-    // via the bridge) paint the gradient; the rest spread the cover colours
-    // across their devices (one stop per lamp).
-    external.writeWith(resolve, gradientPal ? (id) => (wantsGradient(id) ? gradientPal : null) : null);
+    // With an album palette, per-LED-capable providers (Hue bulbs via the bridge,
+    // OpenRGB) paint the gradient; the rest spread the cover colours across their
+    // devices (one stop per lamp). One with LEDs of its own gets the effect's frame.
+    const outsideById = new Map(outside.map((d) => [d.id, d]));
+    const resolveOutside = (id) => (outsideById.has(id) && frameOf(outsideById.get(id))) || resolve(id);
+    external.writeWith(resolveOutside, gradientPal ? (id) => (wantsGradient(id) ? gradientPal : null) : null);
   } finally {
     bridge.applyInFlight = false;
     if (bridge.applyAgain) { bridge.applyAgain = false; setImmediate(apply); }
@@ -176,5 +183,9 @@ function stopEvent(silent) {
   if (bridge.eventTimer) { clearInterval(bridge.eventTimer); bridge.eventTimer = null; }
   if (!silent) apply();
 }
+
+// An external light needs painting again (its LEDs became known, or a write waited for the rate
+// limit) while nothing moves: with an effect running, the next tick does it.
+external.whenRepaintNeeded(() => { if (!bridge.animTimer) setImmediate(apply); });
 
 module.exports = { apply, stopEvent };

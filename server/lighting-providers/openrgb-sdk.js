@@ -19,6 +19,8 @@ const PKT = {
 };
 const CLIENT_PROTOCOL = 4;
 const DEFAULT_PORT = 6742;
+const BLACK = { r: 0, g: 0, b: 0 };
+const byte = (v) => Math.max(0, Math.min(255, Math.round(v) || 0));
 
 // RGBControllerInterface.h
 const MODE_FLAG_AUTOMATIC_SAVE = 1 << 9;   // the device stores every change of this mode itself
@@ -156,7 +158,17 @@ class Client {
     for (const c of this.controllers) this._send(PKT.RGBCONTROLLER_SETCUSTOMMODE, c.index, Buffer.alloc(0));
   }
 
-  paint(color) {
+  /** One colour on every LED. */
+  paint(color) { this._update(() => color); }
+
+  /** One colour per LED of the claimed controllers, in claim order (a frame of an effect). A frame
+   *  drawn for another device list (it changed since) leaves no LED unlit: the rest take its last colour. */
+  paintFrame(colours) {
+    let at = 0;
+    this._update(() => colours[Math.min(at++, colours.length - 1)]);
+  }
+
+  _update(colourOf) {
     if (!this.sock) return;
     for (const c of this.controllers) {
       if (!c.numLeds) continue;
@@ -165,7 +177,8 @@ class Client {
       body.writeUInt16LE(c.numLeds, 4);
       for (let i = 0; i < c.numLeds; i++) {
         const o = 6 + i * 4;
-        body[o] = color.r; body[o + 1] = color.g; body[o + 2] = color.b; body[o + 3] = 0;
+        const color = colourOf() || BLACK;
+        body[o] = byte(color.r); body[o + 1] = byte(color.g); body[o + 2] = byte(color.b); body[o + 3] = 0;
       }
       this._send(PKT.RGBCONTROLLER_UPDATELEDS, c.index, body);
     }

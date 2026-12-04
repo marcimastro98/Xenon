@@ -82,4 +82,32 @@ async function sweep(providers, opts) {
   return byProvider;
 }
 
-module.exports = { sweep, localSubnets };
+// On-demand discovery across all providers: one HTTP subnet sweep for the 'lan'
+// providers, plus each discover()-capable provider's own path (UDP multicast /
+// broadcast, or the Home Assistant entity list) — all in parallel, all bounded
+// by their own short timeouts. `manualOnly` providers are never scanned.
+// `catalog` is external-catalog.js's, `moduleOf(id)` loads a provider (null when it
+// cannot), `failed(id, error)` notes a provider whose search failed.
+// Returns providerId → [device descriptors].
+async function findAll(catalog, moduleOf, failed) {
+  const lan = [], udp = [];
+  for (const e of catalog) {
+    if (e.manualOnly) continue;   // add-by-IP only (OpenRGB)
+    const mod = moduleOf(e.id);
+    if (!mod) continue;
+    if (e.type === 'lan' && typeof mod.probe === 'function') lan.push({ id: e.id, probe: mod.probe });
+    else if (typeof mod.discover === 'function') udp.push({ id: e.id, discover: mod.discover });
+  }
+
+  const sweepPromise = sweep(lan)
+    .catch(e => { for (const p of lan) failed(p.id, e); return {}; });
+  const udpResults = await Promise.all(udp.map(p =>
+    Promise.resolve().then(() => p.discover())
+      .catch(e => { failed(p.id, e); return []; })
+  ));
+  const byProvider = await sweepPromise;
+  udp.forEach((p, i) => { byProvider[p.id] = udpResults[i] || []; });
+  return byProvider;
+}
+
+module.exports = { sweep, findAll, localSubnets };
