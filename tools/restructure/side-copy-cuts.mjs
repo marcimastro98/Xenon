@@ -24,6 +24,9 @@ export const CUTS = [
   ['const st = await claudeLink.repairLink(DATA_DIR, PORT);', 'const st = await claudeLink.status(DATA_DIR, PORT);'],
   ['return codexLink.repairLink(DATA_DIR, PORT); })', 'return null; })'],
   ["reqPath === '/startup/auto-open' && req.method === 'POST'", "false && reqPath === '/startup/auto-open' && req.method === 'POST'"],
+  // No sensor-service migration: a copy started elevated (an ssh session as an administrator is) finds the installed
+  // app's logon task, runs enable-sensors.ps1, which rewrites the service and restarts the installed app (4 Dec 2026).
+  ['.migrateElevatedEngine({ dataDir: DATA_DIR,', ' && Promise.resolve({ dataDir: DATA_DIR,'],
   // No disk index (file search, disk map): its helper would read the whole disk, for a copy that only tries a page.
   ['try { livingIndex.setRoots(usableIndexRoots(cfg.indexRoots)); }', 'try { livingIndex.setRoots([]); }'],
 ];
