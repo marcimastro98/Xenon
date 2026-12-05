@@ -1,6 +1,6 @@
 [package]
 name = "xenon-native"
-version = "5.3.2-beta.4"
+version = "5.3.2-beta.5"
 description = "Xenon native kiosk shell for any second screen"
 authors = ["Marcello Mastroeni (marcimastro98)"]
 edition = "2021"
