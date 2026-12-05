@@ -7825,6 +7825,7 @@ module.exports = {
   airflow_problem_pump_stopped: 'Diese Pumpe blieb beim Test bei niedriger Drehzahl stehen. Eine Pumpe darf nie stehen, deshalb überlässt Xenon sie dem PC.',
   airflow_problem_no_handback: 'Beim Test ging er nicht zum PC zurück, als Xenon ihn losließ, deshalb steuert Xenon ihn nicht. Du kannst den Test bei kühlem PC wiederholen.',
   airflow_problem_changed: 'Er dreht anders als beim Test: Vielleicht wurde er ausgetauscht. Xenon überlässt ihn dem PC, bis du ihn erneut testest.',
+  airflow_problem_slow_duty: 'Beim Test erreichte er jede neue Geschwindigkeit zu langsam, um sie zu messen (so steuert LibreHardwareMonitor die Anschlüsse mancher Mainboards), deshalb überlässt Xenon ihn dem PC.',
   airflow_part_new_cpu: 'Neuer Prozessor',
   airflow_part_new_gpu: 'Neue Grafikkarte',
   airflow_part_relearning: 'Xenon lernt das Wärmeverhalten neu',

@@ -38,9 +38,8 @@ const NEXT = Object.freeze({ spin: 'pair', pair: 'sweep', sweep: 'start', start:
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
-/**
- * @typedef {{ at: number, tachs: Record<string, number|null>, duty?: Record<string, number|null> }} CheckReading
- */
+/** duty: what the hands set; out: what the chip puts out, where the driver reads it.
+ * @typedef {{ at: number, tachs: Record<string, number|null>, duty?: Record<string, number|null>, out?: Record<string, number|null> }} CheckReading */
 
 /** @param {{ channels: import('./calibrate-plan.js').CheckChannel[], clock?: () => number }} opts */
 function createFanCheck({ channels, clock = Date.now }) {
@@ -61,6 +60,8 @@ function createFanCheck({ channels, clock = Date.now }) {
   let base = {};
   let prev = {};
   let pairIdx = 0;
+  let pairFrom = startedAt;
+  const slowDuty = new Set();   // headers that did not reach the pairing duty in time (pair())
   const taken = new Set();
   /** @type {Map<string, string[]>} */
   const claims = new Map();
@@ -88,18 +89,25 @@ function createFanCheck({ channels, clock = Date.now }) {
     if (pairIdx >= chs.length) return beginSweep(now);
     const ch = chs[pairIdx];
     targets[ch.id] = Math.max(PAIR_DUTY, ch.floor);
+    pairFrom = now;
     settle.change(now, [ch.id], ch.settleMs);
   }
 
-  function pair(now, tachs) {
+  /** @param {number} now @param {CheckReading} reading */ function pair(now, { tachs, out }) {
     const ch = chs[pairIdx];
-    // Stopped by the lowering (a weak fan on a voltage header): paired now and put
-    // back to full, before the safety layer could call it a stall.
+    // Stopped by the lowering (a weak fan on a voltage header): paired now, back to full before the stall rule.
     const stopped = readable(tachs).some((id) => !taken.has(id) && prev[id] > Fit.STOP_RPM && tachs[id] <= Fit.STOP_RPM);
-    if (!stopped && !settled(now, readable(tachs))) return;
+    // A chip easing toward the duty (calibrate-fit.js) is waited for. One still on its way at the
+    // limit goes to the PC: its fan, still slowing, would be paired with the next header lowered.
+    const easing = !stopped && Fit.easing(out?.[ch.id], targets[ch.id]);
+    if (easing && now - pairFrom < limitOf([ch.id])) return;
+    if (!stopped && !easing && !settled(now, readable(tachs))) return;
     const now_ = stopped ? Object.fromEntries(readable(tachs).map((id) => [id, tachs[id]])) : snapshot(readable(tachs));
-    claims.set(ch.id, Fit.pairDrops(prev, now_, taken));
-    if (stopped) targets[ch.id] = 100;
+    const turns = !taken.has(ch.tach) && now_[ch.tach] > Fit.STOP_RPM;   // its own reading, no other header's
+    const drops = Fit.pairDrops(prev, now_, taken, easing ? Fit.EASED_DROP : Fit.PAIR_DROP);
+    if (easing && (drops.length || turns)) slowDuty.add(ch.id);   // else empty
+    claims.set(ch.id, easing ? [] : drops);
+    if (stopped || easing) targets[ch.id] = 100;
     prev = now_;
     pairIdx += 1;
     lowerNext(now);
@@ -213,6 +221,7 @@ function createFanCheck({ channels, clock = Date.now }) {
     const problems = {};
     const at = clock();
     for (const ch of chs) {
+      if (slowDuty.has(ch.id)) { problems[ch.id] = 'slow-duty'; continue; }
       const pairedElsewhere = new Set(chs.filter((c) => c.id !== ch.id).flatMap((c) => claims.get(c.id) || []));
       const r = Fit.fitChannel({
         ch, base, claimed: claims.get(ch.id) || [], pairedElsewhere, at,
@@ -259,7 +268,7 @@ function createFanCheck({ channels, clock = Date.now }) {
       prev = base;
       phase = 'pair';
       lowerNext(now);
-    } else if (phase === 'pair') pair(now, reading.tachs);
+    } else if (phase === 'pair') pair(now, reading);
     else if (phase === 'sweep') sweep(now, reading.tachs);
     else if (phase === 'start') start(now, reading.tachs);
     else if (phase === 'back') backStep(now, reading.tachs);

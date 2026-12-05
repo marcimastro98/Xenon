@@ -7968,6 +7968,7 @@ module.exports = {
   airflow_problem_pump_stopped: '此水泵在检测中低速时停转。水泵绝不能停，因此 Xenon 把它交给电脑。',
   airflow_problem_no_handback: '检测时 Xenon 放开后它没有回到电脑控制，因此 Xenon 不控制它。可以在电脑凉下来后重新检测。',
   airflow_problem_changed: '转速和检测时不同：可能已被更换。在重新检测前，Xenon 把它交给电脑控制。',
+  airflow_problem_slow_duty: '检测时它达到每个新转速太慢，无法测量（LibreHardwareMonitor 在部分主板上就是这样控制接口的），因此 Xenon 把它交给电脑。',
   airflow_part_new_cpu: '新处理器',
   airflow_part_new_gpu: '新显卡',
   airflow_part_relearning: 'Xenon 正在重新学习它的发热情况',

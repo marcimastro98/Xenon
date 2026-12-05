@@ -7964,6 +7964,7 @@ module.exports = {
   airflow_problem_pump_stopped: 'Deze pomp stopte bij de test op een lage snelheid. Een pomp mag nooit stoppen, dus Xenon laat hem aan de pc.',
   airflow_problem_no_handback: 'Bij de test ging hij niet terug naar de pc toen Xenon hem losliet, dus Xenon stuurt hem niet aan. Je kunt de test opnieuw doen als de pc koel is.',
   airflow_problem_changed: 'Hij draait anders dan bij de test: misschien is hij vervangen. Xenon laat hem aan de pc over tot je opnieuw test.',
+  airflow_problem_slow_duty: 'Bij de test bereikte hij elke nieuwe snelheid te traag om te meten (zo stuurt LibreHardwareMonitor de aansluitingen van sommige moederborden aan), dus Xenon laat hem aan de pc.',
   airflow_part_new_cpu: 'Nieuwe processor',
   airflow_part_new_gpu: 'Nieuwe videokaart',
   airflow_part_relearning: 'Xenon leert opnieuw hoe warm hij wordt',

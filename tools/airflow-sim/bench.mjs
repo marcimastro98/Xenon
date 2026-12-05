@@ -9,7 +9,9 @@
 // (rampRpmS, as an iCUE LINK hub does) and its control say so (settleMs). Fans start
 // at 40 % of their top speed, or at startRpm (a hub already running its profile).
 // A control Xenon never tried (beta) may keep Xenon's last duty once let go (keepsLast),
-// as a control whose hand-back does nothing would.
+// as a control whose hand-back does nothing would. A header's chip may ease its output
+// toward a new duty (dutyRampS, % a second; LHM 0.9.6 on MSI's NCT6687D-R system fans:
+// about 2): read() reports both the duty the hands set and the one the chip puts out.
 import { seeded } from './scenarios.mjs';
 
 const FAN_TAU_S = 1;
@@ -65,7 +67,7 @@ export function createBench(spec = defaultBench(), { latencyMs = 1500, seed = 3,
   const rng = seeded(seed);
   let t = start;
   const controls = spec.controls.map((c) => ({
-    ...c, applied: FIRMWARE_DUTY, held: false, queue: [],
+    ...c, applied: FIRMWARE_DUTY, out: FIRMWARE_DUTY, held: false, queue: [],
     fans: c.fans.map((f) => ({ ...f, rpm: f.startRpm ?? f.maxRpm * 0.4, spinning: true })),
   }));
   const bios = (spec.bios || []).map((f) => ({ ...f, rpm: f.maxRpm * 0.6, spinning: true }));
@@ -99,7 +101,11 @@ export function createBench(spec = defaultBench(), { latencyMs = 1500, seed = 3,
         f.rpm += Math.max(-most, Math.min(most, step));
         if (target === 0 && f.rpm < TACH_FLOOR) f.rpm = 0;
       };
-      for (const c of controls) for (const f of c.fans) move(f, c.applied);
+      for (const c of controls) {
+        const most = c.dutyRampS ? c.dutyRampS * (ms / 1000) : Infinity;
+        c.out += Math.max(-most, Math.min(most, c.applied - c.out));
+      }
+      for (const c of controls) for (const f of c.fans) move(f, c.out);
       for (const f of bios) move(f, spec.biosDuty(t));
     },
     read() {
@@ -111,7 +117,11 @@ export function createBench(spec = defaultBench(), { latencyMs = 1500, seed = 3,
       }
       // A guessed reading with no fan on it reads 0, as an empty header does.
       for (const c of controls) if (c.tach && !(c.tach in tachs)) tachs[c.tach] = 0;
-      return { at: t, tachs, duty: Object.fromEntries(controls.map((c) => [c.id, c.applied])) };
+      return {
+        at: t, tachs,
+        duty: Object.fromEntries(controls.map((c) => [c.id, c.applied])),
+        out: Object.fromEntries(controls.map((c) => [c.id, Math.round(c.out * 10) / 10])),
+      };
     },
     fan: (tach) => [...controls.flatMap((c) => c.fans), ...bios].find((f) => f.tach === tach),
     /** The readings of the fans really on a control (what the check has to find out). */

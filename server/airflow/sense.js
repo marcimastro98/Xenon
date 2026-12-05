@@ -15,7 +15,7 @@ const finite = (v) => typeof v === 'number' && Number.isFinite(v);
  * @param {Record<string, { value: number, at: number }>} [before] the last tick's temperatures
  */
 function mergePolls(drivers, polls, at, before = {}) {
-  const snap = { at, readAt: null, temps: {}, power: {}, tachs: {}, duty: {}, found: [], guard: null, answering: [] };
+  const snap = { at, readAt: null, temps: {}, power: {}, tachs: {}, duty: {}, out: {}, found: [], guard: null, answering: [] };
   drivers.forEach((d, i) => {
     const p = polls[i];
     if (!p) return;
@@ -28,6 +28,7 @@ function mergePolls(drivers, polls, at, before = {}) {
     for (const [k, w] of Object.entries(p.power || {})) if (finite(w) && w >= 0) snap.power[k] = w;
     Object.assign(snap.tachs, p.tachs || {});
     Object.assign(snap.duty, p.duty || {});
+    Object.assign(snap.out, p.out || {});
     snap.guard ??= p.guard || null;
     for (const ch of d.channels()) snap.found.push({ ...ch, driver: d.id });
   });

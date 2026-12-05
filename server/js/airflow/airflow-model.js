@@ -6,7 +6,7 @@
 //   { v: 1, drive: 'off'|'shadow'|'on', mode: 'auto'|'quiet'|'balanced'|'cool'|'pc',
 //     slider: 0-100, options: { night: { on, from, to }, callQuiet, allowZero, linkHub, riseAlert, roomAir },
 //     fans: { '<driver>:<chip>:<channel>': { place, leave, pump, calib } },
-//     check: { at, problems: { '<id>': 'no-start'|'no-speed'|'pump-stopped'|'no-handback'|'changed' } } | null }
+//     check: { at, problems: { '<id>': 'no-start'|'no-speed'|'pump-stopped'|'no-handback'|'changed'|'slow-duty' } } | null }
 //   'changed' is not the check's: a fan that turned far from its check while driven
 //   (server/airflow/loop-learning.js), left to the PC until checked again.
 //
@@ -40,7 +40,7 @@
   // Speed readings one control moves: more than one behind a hub or a card's shared control.
   const MAX_TACHS = 8;
   const RPM_MAX = 10000;
-  const CHECK_PROBLEMS = Object.freeze(['no-start', 'no-speed', 'pump-stopped', 'no-handback', 'changed']);
+  const CHECK_PROBLEMS = Object.freeze(['no-start', 'no-speed', 'pump-stopped', 'no-handback', 'changed', 'slow-duty']);
 
   const isObject = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
   const bool = (v, fallback) => (typeof v === 'boolean' ? v : fallback);

@@ -7975,6 +7975,7 @@ module.exports = {
   airflow_problem_pump_stopped: 'Questa pompa si è fermata a bassa velocità durante la prova. Una pompa non deve mai fermarsi, quindi Xenon la lascia al PC.',
   airflow_problem_no_handback: 'Alla prova, quando Xenon l’ha lasciata, non è tornata al PC, quindi Xenon non la guida. Puoi rifare la prova a PC fresco.',
   airflow_problem_changed: 'Gira in modo diverso da quando l’hai provata: forse è stata cambiata. Xenon la lascia al PC finché non rifai la prova.',
+  airflow_problem_slow_duty: 'Alla prova ha raggiunto ogni nuova velocità troppo lentamente per misurarla (su alcune schede madri LibreHardwareMonitor guida così le prese), quindi Xenon la lascia al PC.',
   airflow_part_new_cpu: 'Processore nuovo',
   airflow_part_new_gpu: 'Scheda video nuova',
   airflow_part_relearning: 'Xenon sta imparando come scalda',

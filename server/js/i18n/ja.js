@@ -7968,6 +7968,7 @@ module.exports = {
   airflow_problem_pump_stopped: 'このポンプはチェック中に低速で停止しました。ポンプは決して止まってはいけないため、Xenon は PC に任せています。',
   airflow_problem_no_handback: 'チェック中、Xenon が手放しても PC に戻らなかったため、Xenon は制御しません。PC が冷えた状態でもう一度チェックできます。',
   airflow_problem_changed: 'チェックしたときと回り方が違います。交換された可能性があります。もう一度チェックするまで、Xenon は PC に任せます。',
+  airflow_problem_slow_duty: 'チェック中、新しい回転数に達するのが遅すぎて測定できませんでした（一部のマザーボードでは LibreHardwareMonitor がこのように制御します）。そのため Xenon は PC に任せています。',
   airflow_part_new_cpu: '新しいプロセッサー',
   airflow_part_new_gpu: '新しいグラフィックカード',
   airflow_part_relearning: 'Xenon が発熱の仕方を学び直しています',

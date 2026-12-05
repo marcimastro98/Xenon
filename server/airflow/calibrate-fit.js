@@ -11,6 +11,12 @@ const { PUMP_FLOOR } = require('./limits.js');
 const STOP_RPM = 60;
 // A reading that drops this much when one control is lowered belongs to it.
 const PAIR_DROP = 0.15;
+// A chip may ease its output toward a new duty instead of setting it: LHM 0.9.6 drives MSI's
+// NCT6687D-R system fan headers (X870, Z890) at about 2 % a second (LHM pull 2294, Apr 2026).
+// Its output counts as there within DUTY_SLACK. What a header too slow to pair moved, however
+// little (EASED_DROP), is nobody's: no other header may claim it.
+const DUTY_SLACK = 2;
+const EASED_DROP = 0.05;
 // Across the sweep a reading must move at least this much to stay paired: a fan
 // the BIOS slowed by chance while the check lowered a control does not follow the
 // sweep after it. Pumps move least, about 20 % from 80 to 50 % duty.
@@ -28,16 +34,21 @@ const isRpm = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
  * The readings that dropped when this control was lowered, and had not dropped for
  * an earlier one. @param {Record<string, number>} before @param {Record<string, number>} after
  * @param {Set<string>} taken readings already paired (left alone, then marked)
+ * @param {number} [drop] the share a reading must drop
  */
-function pairDrops(before, after, taken) {
+function pairDrops(before, after, taken, drop = PAIR_DROP) {
   const out = [];
   for (const [id, was] of Object.entries(before)) {
     const now = after[id];
     if (taken.has(id) || !isRpm(was) || !isRpm(now) || was <= STOP_RPM) continue;
-    if (now <= was * (1 - PAIR_DROP)) { out.push(id); taken.add(id); }
+    if (now <= was * (1 - drop)) { out.push(id); taken.add(id); }
   }
   return out;
 }
+
+/** Whether the duty a chip reports putting out is still short of the target; false when it reports none.
+ * @param {number|null|undefined} out @param {number} target */
+const easing = (out, target) => typeof out === 'number' && Number.isFinite(out) && Math.abs(out - target) > DUTY_SLACK;
 
 // Whether a reading followed the sweep: it moved enough between the highest and the
 // lowest duty the fan still turned at, the right way. With one turning point there
@@ -118,4 +129,4 @@ function fitChannel({ ch, base, claimed, pairedElsewhere, sweep, startDuty, at }
   return { calib, problem: null };
 }
 
-module.exports = { fitChannel, pairDrops, STOP_RPM, PAIR_DROP, FOLLOW_SPAN, STOP_MARGIN };
+module.exports = { fitChannel, pairDrops, easing, STOP_RPM, PAIR_DROP, EASED_DROP, FOLLOW_SPAN, STOP_MARGIN };

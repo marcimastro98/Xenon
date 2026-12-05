@@ -7968,6 +7968,7 @@ module.exports = {
   airflow_problem_pump_stopped: '이 펌프는 점검 중 낮은 속도에서 멈췄습니다. 펌프는 절대 멈추면 안 되므로 Xenon이 PC에 맡깁니다.',
   airflow_problem_no_handback: '점검 중 Xenon이 놓았을 때 PC로 돌아가지 않아 Xenon이 제어하지 않습니다. PC가 식은 상태에서 다시 점검할 수 있습니다.',
   airflow_problem_changed: '점검했을 때와 다르게 돕니다. 교체되었을 수 있습니다. 다시 점검할 때까지 Xenon이 PC에 맡깁니다.',
+  airflow_problem_slow_duty: '점검 중 새 속도에 너무 느리게 도달해 측정할 수 없었습니다(일부 메인보드에서 LibreHardwareMonitor가 이렇게 제어합니다). 그래서 Xenon이 PC에 맡깁니다.',
   airflow_part_new_cpu: '새 프로세서',
   airflow_part_new_gpu: '새 그래픽 카드',
   airflow_part_relearning: 'Xenon이 발열 방식을 다시 배우는 중',

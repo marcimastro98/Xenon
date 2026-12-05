@@ -30,7 +30,7 @@ function checkChannels(found, model, channels) {
  * @param {{ check: any, snap: any, safety: any, now: number }} t
  */
 function stepCheck({ check, snap, safety, now }) {
-  const reading = snap.readAt == null ? null : { at: snap.readAt, tachs: snap.tachs, duty: snap.duty };
+  const reading = snap.readAt == null ? null : { at: snap.readAt, tachs: snap.tachs, duty: snap.duty, out: snap.out };
   let view = check.step(reading);
   const verdict = safety.check({
     temps: snap.temps, power: snap.power, channels: check.safetyChannels(reading),

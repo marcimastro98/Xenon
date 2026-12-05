@@ -146,6 +146,9 @@ function channelOf(c, fans, chipOf) {
     zeroByDefault: c.type === 'gpu',
     rpm: fan ? fan.rpm : null, tach: fan ? tachId(fanKey, chipOf) : null,
     duty: c.held ? c.duty : c.value,
+    // The duty a board header's chip puts out, for the fan check: it may still be easing toward
+    // the one set (calibrate-fit.js easing). Graphics cards and coolers report the one set.
+    out: c.type === 'mb' ? c.value : null,
     held: c.held, restorable: c.restorable, min: c.min, max: c.max,
   };
 }
@@ -206,6 +209,7 @@ function createLhmDriver({ service = sensorService.instance(), files = createFan
       tachs: Object.fromEntries([...status.fans].map(([lhmId, f]) => [tachId(lhmId, chipOf), f.rpm]).filter(([id]) => id)),
       rpm: Object.fromEntries(channels.map((c) => [c.id, c.rpm])),
       duty: Object.fromEntries(channels.map((c) => [c.id, c.duty])),
+      out: Object.fromEntries(channels.map((c) => [c.id, c.out])),
       held: Object.fromEntries(channels.map((c) => [c.id, c.held])),
     };
   }

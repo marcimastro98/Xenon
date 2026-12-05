@@ -7854,6 +7854,7 @@ module.exports = {
   airflow_problem_pump_stopped: 'Esta bomba parou a baixa velocidade durante o teste. Uma bomba nunca deve parar, por isso o Xenon deixa-a ao PC.',
   airflow_problem_no_handback: 'No teste não voltou ao PC quando o Xenon a largou, por isso o Xenon não a controla. Podes repetir o teste com o PC frio.',
   airflow_problem_changed: 'Roda de forma diferente de quando foi testada: talvez tenha sido trocada. O Xenon deixa-a ao PC até repetires o teste.',
+  airflow_problem_slow_duty: 'No teste chegou a cada nova velocidade devagar demais para ser medida (é assim que o LibreHardwareMonitor controla as ligações de algumas placas-mãe), por isso o Xenon deixa-a ao PC.',
   airflow_part_new_cpu: 'Processador novo',
   airflow_part_new_gpu: 'Placa gráfica nova',
   airflow_part_relearning: 'O Xenon está a aprender como aquece',

@@ -7805,6 +7805,7 @@ module.exports = {
   airflow_problem_pump_stopped: 'Cette pompe s’est arrêtée à basse vitesse pendant le test. Une pompe ne doit jamais s’arrêter : Xenon la laisse au PC.',
   airflow_problem_no_handback: 'Pendant le test, il n’est pas revenu au PC quand Xenon l’a relâché : Xenon ne le pilote pas. Vous pouvez refaire le test avec le PC froid.',
   airflow_problem_changed: 'Il tourne autrement que lors du test : il a peut-être été remplacé. Xenon le laisse au PC jusqu’à ce que vous refassiez le test.',
+  airflow_problem_slow_duty: 'Pendant le test, il a atteint chaque nouvelle vitesse trop lentement pour la mesurer (LibreHardwareMonitor pilote ainsi les connecteurs de certaines cartes mères) : Xenon le laisse au PC.',
   airflow_part_new_cpu: 'Nouveau processeur',
   airflow_part_new_gpu: 'Nouvelle carte graphique',
   airflow_part_relearning: 'Xenon réapprend sa façon de chauffer',

@@ -7976,6 +7976,7 @@ module.exports = {
   airflow_problem_pump_stopped: 'This pump stopped at a low speed during the check. A pump must never stop, so Xenon leaves it to the PC.',
   airflow_problem_no_handback: 'At the check it did not go back to the PC when Xenon let go, so Xenon does not drive it. You can run the check again with the PC cool.',
   airflow_problem_changed: 'It turns differently than when it was checked: maybe it was replaced. Xenon leaves it to the PC until you check it again.',
+  airflow_problem_slow_duty: 'At the check it reached each new speed too slowly to be measured (LibreHardwareMonitor drives some boards’ headers this way), so Xenon leaves it to the PC.',
   airflow_part_new_cpu: 'New processor',
   airflow_part_new_gpu: 'New graphics card',
   airflow_part_relearning: 'Xenon is learning how it heats up',
