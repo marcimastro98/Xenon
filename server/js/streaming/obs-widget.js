@@ -276,7 +276,7 @@
     // the live watch + preview. Non-OBS users never add the widget, so this never
     // runs for them and no OBS socket is opened.
     if (configured === null) probeConfigured().then(paint);
-    if (!scenesLoaded) loadScenes().then(paint);
+    if (!scenesLoaded || !reachable) loadScenes().then(paint);   // and again while OBS did not answer
   }
 
   // ── SSE hooks (fed by data-stream.js) ───────────────────────────────────────────
@@ -288,9 +288,9 @@
     if (s.obsMutes && typeof s.obsMutes === 'object') st.mutes = s.obsMutes;
     if (s.obsVolumes && typeof s.obsVolumes === 'object') st.volumes = s.obsVolumes;
     if (Array.isArray(s.obsInputs)) st.inputs = s.obsInputs;
-    // Receiving OBS state means OBS is reachable; refresh scenes once.
-    reachable = true;
-    if (configured !== true) { configured = true; if (!scenesLoaded && tiles().length) loadScenes().then(paint); }
+    // OBS answers. Its scenes are asked again while none came (OBS opened after the tile asked) or one is missing.
+    reachable = true; configured = true;
+    if (tiles().length && (!scenes.length || (st.scene && !scenes.includes(st.scene)))) loadScenes().then(paint);
     if (tiles().length) paint();
   }
   function onObsPreview(p) { previewImg = (p && p.image) || ''; if (tiles().length) paint(); }
