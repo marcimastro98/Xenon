@@ -14,6 +14,7 @@ const Lcd = require('./lcd-corsair.js');
 const { createPumpDirect } = require('./direct.js');
 const { createPumpApps } = require('./direct-apps.js');
 const { createLcdLink } = require('./lcd-link.js');
+const { REAL_PORT } = require('../engine/real-port.js');
 const { createDirectBrowser } = require('./direct-browser.js');
 
 // Enough for a moving ring and a crossfade; iCUE sends 25.
@@ -22,7 +23,6 @@ const QUALITY = 80;
 // 'pump' is the name the iCUE widget and the CAM address use when none is given, so a
 // screen set up through iCUE keeps its settings when Xenon draws on it itself.
 const DEFAULT_SCREEN = 'pump';
-const REAL_PORT = 3030;
 
 function directAllowed(env, port) {
   if (!env || !Number.isInteger(port)) return false;

@@ -2,14 +2,19 @@
 // Airflow's actions (js/capabilities/catalog-airflow.js), run by the capability runner
 // after validateAction: the menu's switches, a Deck key's mode, Bit's questions and
 // changes, a paired phone. One rule set for all of them, so none can do what another
-// cannot. Nothing here names a raw fan speed: a mode, a few choices and the fan check
-// are all there is, and every speed still goes through safety.js.
+// cannot. Nothing here names a raw fan speed: a mode, a few choices, the fan check and
+// pointing one fan out are all there is, and every speed still goes through safety.js.
 
 const Model = require('../js/airflow/airflow-model.js');
 
 // The choices a patch may carry; anything else in it is ignored.
-const OPTION_KEYS = Object.freeze(['callQuiet', 'allowZero', 'linkHub', 'riseAlert']);
+const OPTION_KEYS = Object.freeze(['callQuiet', 'allowZero', 'linkHub', 'riseAlert', 'roomAir']);
 const FAN_KEYS = Object.freeze(['place', 'leave', 'pump']);
+// Why a fan cannot be pointed out (identify.js WHYS), as the menu and Bit are told.
+const IDENTIFY_ERRORS = Object.freeze({
+  'unknown-fan': 'unknown_fan', pump: 'fan_is_pump', checking: 'fan_check_running', 'not-driving': 'fans_not_driven',
+  hot: 'fans_at_full', 'not-driven': 'fan_not_driven', fast: 'fan_near_full',
+});
 
 function parsePatch(text) {
   try {
@@ -68,7 +73,8 @@ function createAirflowActions({ store, loop, start = async () => {}, clock = Dat
     const [s, model] = await Promise.all([fresh(), store.ready()]);
     const fans = (s?.fans || []).map((f) => {
       const own = model.fans[f.id];
-      return { ...f, leave: own?.leave === true, checked: !!own?.calib, problem: model.check?.problems?.[f.id] || null };
+      // identify: 'ready' when the fan can be pointed out now, 'on' while it is, else why not.
+      return { ...f, leave: own?.leave === true, checked: !!own?.calib, problem: model.check?.problems?.[f.id] || null, identify: loop.identify.state(f.id) };
     });
     return { ...s, fans, slider: model.slider, options: model.options, hubLights: hubLights(), rise: lastRise() };
   }
@@ -114,6 +120,13 @@ function createAirflowActions({ store, loop, start = async () => {}, clock = Dat
         await start();
         const out = loop.startCheck();
         return out.ok ? { ok: true } : { ok: false, error: out.why === 'running' ? 'busy' : 'unavailable' };
+      }
+      case 'airflowIdentify': {
+        if (a.do === 'stop') { loop.identify.stop(); return { ok: true }; }
+        // Judged on the fans as they are now, as the menu that offered it saw them.
+        await fresh();
+        const out = loop.identify.start(a.fan);
+        return out.ok ? { ok: true, seconds: out.seconds } : { ok: false, error: IDENTIFY_ERRORS[out.why] };
       }
       default: return { ok: false, error: 'unsupported' };
     }

@@ -170,6 +170,6 @@ button.fanw-air:hover, button.fanw-air:focus-visible { background: rgba(255,255,
   .fanw-scroll[data-fans="few"] .fanw-row { min-height: clamp(64px, 18cqh, 220px); }
   .fanw-scroll[data-fans="some"] .fanw-row { min-height: clamp(64px, 14cqh, 180px); }
   .fanw-scroll:not([data-fans="many"]) .fanw-glyph { width: clamp(44px, 6cqh, 84px); height: clamp(44px, 6cqh, 84px); }
-  .fanw-scroll:not([data-fans="many"]) .fanw-name-text { font-size: clamp(14.5px, 1.6cqh, 20px); }
-  .fanw-scroll:not([data-fans="many"]) .fanw-val b { font-size: clamp(22px, 3cqh, 40px); }
+  .fanw-scroll:not([data-fans="many"]) .fanw-name-text { font-size: clamp(14.5px, calc(1.6cqh * var(--xe-cu, 1)), 20px); }
+  .fanw-scroll:not([data-fans="many"]) .fanw-val b { font-size: clamp(22px, calc(3cqh * var(--xe-cu, 1)), 40px); }
 }

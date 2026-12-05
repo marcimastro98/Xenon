@@ -29,6 +29,18 @@ export const CUTS = [
   ['.migrateElevatedEngine({ dataDir: DATA_DIR,', ' && Promise.resolve({ dataDir: DATA_DIR,'],
   // No disk index (file search, disk map): its helper would read the whole disk, for a copy that only tries a page.
   ['try { livingIndex.setRoots(usableIndexRoots(cfg.indexRoots)); }', 'try { livingIndex.setRoots([]); }'],
+  // No command to the sensor service's fan hands: they take the newest name in one folder, the installed app's and
+  // the copy's alike. A copy that drove no board fan still sent "every fan back to the firmware" each second, and its
+  // start deleted the installed app's names: under load the board turned a case fan up, the installed app saw it
+  // disobey and dropped its fan check (4 Dec 2026). The copy only says hello, a minute older than any name the
+  // installed app writes, so the service keeps reading for the copy and never takes its hello over a command. A
+  // copy ends killed, its last hello left behind: at start it deletes only hellos over a minute old by their seq (a
+  // copy's, never a command or a name the installed app keeps writing), or past the 200 names the service lists the
+  // installed app's command would go unseen.
+  ['    try { names = await files.list(fanDir); } catch { return; }', '    try { names = (await files.list(fanDir)).filter((n) => /^fan-0-\\d+$/.test(n) && Number(n.slice(6)) < now() - 60000); } catch { return; }'],
+  ['    if (!status) return hello();', '    return hello();'],
+  ['  /** Every fan back to the firmware at once (no need to wait for the lease). */\n  async function release() {', '  async function release() {\n    return hello();'],
+  ['  const nextSeq = () => (seq = Math.max(now(), seq + 1));', '  const nextSeq = () => (seq = Math.max(now() - 60000, seq + 1));'],
 ];
 
 /** @param {number} port @returns {string[][]} the cuts of a copy on that port: the frame counter gets a session name of its own */

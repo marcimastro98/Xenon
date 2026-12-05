@@ -123,7 +123,7 @@ test('brain: the pump stays at its low while the liquid sits where the slider le
   }
 });
 
-test('brain: a liquid past the warmth the slider allows still speeds the pump up', () => {
+test('brain: a liquid nearing its ceiling speeds the pump up', () => {
   const outs = warmCase({ seconds: 900, seed: 5, air: 30, G0: 0.6, G: 0.4, R: 0.3, load: () => 95, start: 0.25 });
   assert.ok(Math.max(...outs.map((o) => o.fractions.pump)) > 0.7, 'a liquid nearing its ceiling with the pump at its low');
 });

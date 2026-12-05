@@ -13,7 +13,7 @@
 // Pricing comfort keeps the plan continuous: a target just within reach never costs full
 // speed, one just out of reach not nothing. A working plan stays until a new one is clearly better (KEEP_DB).
 const N = require('./brain-noise.js');
-const { constraints, alphaOf, aimOf, PDEV_K } = require('./brain-needs.js');
+const { constraints, alphaOf, aimOf, airFor, PDEV_K } = require('./brain-needs.js');
 const { depsFor } = require('./inventory.js');
 
 const STEP = 0.02;
@@ -230,7 +230,7 @@ function urgency({ models, readings, targets, measured }) {
     const now = Number.isFinite(r?.dieSmooth) ? r.dieSmooth : r?.die;
     if (!m || !r || !Number.isFinite(now) || !Number.isFinite(targets[node])) continue;
     const P = Number.isFinite(r.Peff) ? r.Peff : Number.isFinite(r.power) ? r.power : 0;
-    const die = m.predict(measured, P, readings.ambient, URGENT_HORIZON_S) + m.coefficients().R * P;
+    const die = m.predict(measured, P, airFor(node, readings), URGENT_HORIZON_S) + m.coefficients().R * P;
     const aim = aimOf(node, targets[node], readings, m);
     if (now > aim + URGENT_OVER || die > aim + URGENT_OVER) hot.push(node);
   }
@@ -287,4 +287,4 @@ function plan(input) {
   };
 }
 
-module.exports = { plan, constraints, groupsOf, STEP, RAMP, PDEV_K, MIN_C_PER_DB, MIN_STEP_C };
+module.exports = { plan, constraints, groupsOf, servesOf, STEP, RAMP, PDEV_K, MIN_C_PER_DB, MIN_STEP_C };

@@ -10,21 +10,28 @@
 // Safety is NOT here: safety.js checks every value this returns.
 const L = require('./limits.js');
 const { createNodeModel } = require('./brain-model.js');
-const { createAir, createLow } = require('./brain-air.js');
+const { createAir } = require('./brain-air.js');
 const { lastOf, resumeOf } = require('./brain-resume.js');
 const { createContext } = require('./brain-context.js');
-const { plan: makePlan, groupsOf } = require('./brain-plan.js');
+const { plan: makePlan, groupsOf, servesOf } = require('./brain-plan.js');
+const { airFor } = require('./brain-needs.js');
 const { createCorrection } = require('./brain-correct.js');
 const { createSmoother } = require('./brain-smooth.js');
+const { createRoomAir } = require('./brain-room.js');
 const R = require('./reasons.js');
 
 const DIE_SMOOTH_MS = 10000;
 const OFFSET_SMOOTH_MS = 60000;
 const POWER_FRESH_MS = 10000;
-// The pump speeds up as the liquid warms past its idle (the lowest lately, never under 30 C, kept across restarts: brain-air.js)
-// or past the warmth over the air the slider lets it hold (limits.js liquidRiseFor), the higher, at the latest `span` degrees under its
-// ceiling: at 88 % on a warm case's 37 C idle it was the loudest thing in the PC, and held to the idle it climbed for warmth kept on purpose.
-const PUMP = Object.freeze({ low: 0.6, from: 30, span: 4 });
+// The pump holds its low, speeds up only in the last `span` degrees under the liquid's ceiling, and never runs
+// ahead of the fans that cool the liquid: they shed the heat, the pump's flow adds a degree or two (CORSAIR: 1-2 C
+// from 80 to 100 % under an extreme load, the fans run on the coolant) and is the part people hear. Past the
+// ceiling it climbs from its low whatever the fans do, to full at the liquid's limit. Climbing from the warmth the
+// slider allows over the air, it took a TITAN from 60 to 75 % at 42 C on an idle PC while the radiator fans held
+// still (a beta tester, 4 Dec 2026); a warm case or the quiet end of the slider keeps that warmth inside the span
+// itself, so the liquid alone cannot tell heat the fans were meant to take from heat the plan keeps on purpose.
+const PUMP = Object.freeze({ low: 0.6, span: 4 });
+const pumpClimbsAt = () => L.COMPONENTS.liquid.full - L.COMPONENTS.liquid.margin - PUMP.span;
 const SPIKE_TICKS = 6;
 const PREDICT_S = 60;
 // Right after Xenon takes the fans it holds the speeds they already turn at while
@@ -45,7 +52,9 @@ const WARMUP_MS = 10000;
 // degrees for the rest of a game. Work is read on the power and on the die's slow
 // average, never on the slow node: with R not yet learned a few seconds of burst
 // swing the slow node by degrees, and each swing let a guessed plan run the fans at
-// full speed on an idle PC.
+// full speed on an idle PC. A liquid read where the pump climbs (pumpFraction) ends the
+// hold too: that is a reading, not a guess. Read on the dies only, the hold kept a
+// radiator at 20 % while the liquid climbed 41.4 -> 42.7 at 55 W (the owner's PC, 4 Dec 2026).
 const LEARN_MARGIN = 8;
 const LEARN_POWER_X = 1.5;
 const LEARN_POWER_W = 25;
@@ -80,6 +89,7 @@ function createBrain({ channels, cpuName = '', memory = {}, saved = {}, last = n
   for (const [k, m] of Object.entries(models)) if (saved?.[k]) m.load(saved[k]);
   const context = createContext({ memory });
   const smoother = createSmoother();
+  const room = createRoomAir();
   const hasRadiator = channels.some((c) => c.place === 'radiator') || channels.some((c) => c.kind === 'pump');
   const beats = groupsOf(channels.filter((c) => c.controllable && c.kind !== 'pump')).filter((g) => g.length > 1);
 
@@ -101,7 +111,6 @@ function createBrain({ channels, cpuName = '', memory = {}, saved = {}, last = n
     return out;
   }
   const air = createAir(saved?.air);
-  const liquidLow = createLow(saved?.pumpLow);
   const correction = createCorrection({ models, smoothMs: DIE_SMOOTH_MS });
   const st = { at: 0, startedAt: null, resume: null, driving: false, plan: null, tookAt: null, out: null, dieSmooth: {}, dieSlow: {}, dieSeen: {}, restP: {}, offset: {}, powerAt: {}, dies: [], slows: [] };
 
@@ -121,18 +130,21 @@ function createBrain({ channels, cpuName = '', memory = {}, saved = {}, last = n
 
   // untrusted: components the safety layer stopped believing; the brain ignores
   // them too, so a frozen reading never feeds the model or the plan.
-  function observe(snap, dt, untrusted) {
+  // roomAir: the person says the radiator breathes room air (brain-room.js).
+  function observe(snap, dt, untrusted, roomAir) {
     const fr = measuredFractions(snap);
     const slows = ['cpu', 'gpu'].filter((n) => !untrusted.has(n)).map((n) => models[n].state().S);
     const liquid = val(snap.temps?.liquid) != null && !untrusted.has('cpu');
     const a = air.update({ now: snap.at, dt, board: val(snap.temps?.board), slows, liquid, cardPower: untrusted.has('gpu') ? null : snap.power?.gpu });
     const readings = { ambient: a.smooth, liquidTarget: hasRadiator };
+    const airOf = room.air(roomAir && hasRadiator, a.smooth, dt);
+    if (airOf) readings.airOf = airOf;
     for (const node of ['cpu', 'gpu']) {
       const die = val(snap.temps?.[node]);
       const power = snap.power?.[node];
       if (Number.isFinite(power) && power > 0) st.powerAt[node] = snap.at;
       if (die == null || untrusted.has(node)) continue;
-      models[node].observe({ at: snap.at, die, power: Number.isFinite(power) ? power : null, ambient: a.now, fractions: fr, liquid: node === 'cpu' ? val(snap.temps?.liquid) : null });
+      models[node].observe({ at: snap.at, die, power: Number.isFinite(power) ? power : null, ambient: node === 'cpu' ? room.modelAir(a.now) : a.now, fractions: fr, liquid: node === 'cpu' ? val(snap.temps?.liquid) : null });
       st.dieSmooth[node] = ema(st.dieSmooth[node], die, dt, DIE_SMOOTH_MS);
       // A plain mean until it is half a minute old: one first reading slowly
       // forgotten would read as a climb.
@@ -171,13 +183,22 @@ function createBrain({ channels, cpuName = '', memory = {}, saved = {}, last = n
     return !Number.isFinite(rest) || !Number.isFinite(P) ? false : P > Math.max(rest * LEARN_POWER_X, rest + LEARN_POWER_W);
   }
 
-  function pumpFraction(snap, kept) {
+  function pumpFraction(snap, fans) {
     const liquid = val(snap.temps?.liquid) ?? models.cpu.state().S;
     if (!Number.isFinite(liquid)) return 1;
-    const low = Math.max(liquidLow.see(snap.at, [liquid]), Number.isFinite(kept) ? kept : -Infinity);
-    const top = L.COMPONENTS.liquid.full - L.COMPONENTS.liquid.margin;
-    const from = Math.max(PUMP.from, Math.min(top - PUMP.span, low));
-    return PUMP.low + (1 - PUMP.low) * L.clamp01((liquid - from) / (top - from));
+    const { full, margin } = L.COMPONENTS.liquid;
+    const top = full - margin;
+    const ramp = (from, span) => PUMP.low + (1 - PUMP.low) * L.clamp01((liquid - from) / span);
+    return Math.min(ramp(top - PUMP.span, PUMP.span), Math.max(fans, ramp(top, margin)));
+  }
+
+  // How fast the fans that cool the liquid turn (the planner's own: on the radiator or the CPU cooler,
+  // brain-plan.js servesOf), at the speeds Xenon asked last or found when it took them. 1 with none it moves, so a
+  // pump with no fan to wait for keeps its whole ramp.
+  function liquidFansNow(planned, start) {
+    const now = planned.filter((ch) => ch.controllable && ch.kind !== 'pump' && servesOf(ch).has('liquid'))
+      .map((ch) => st.out?.[ch.id] ?? start[ch.id]).filter(Number.isFinite);
+    return now.length ? Math.max(...now) : 1;
   }
 
   /**
@@ -189,7 +210,8 @@ function createBrain({ channels, cpuName = '', memory = {}, saved = {}, last = n
     const dt = st.at ? Math.max(100, snap.at - st.at) : 1000;
     st.at = snap.at;
     st.startedAt ??= snap.at;
-    const { readings, measured } = observe(snap, dt, new Set(Array.isArray(ctx.untrusted) ? ctx.untrusted : []));
+    const untrusted = new Set(Array.isArray(ctx.untrusted) ? ctx.untrusted : []);
+    const { readings, measured } = observe(snap, dt, untrusted, ctx.options?.roomAir === true);
     // Decided once, on the first tick: a restart of seconds resumes (brain-resume.js).
     st.resume ??= resumeOf(last, snap.at, new Set(channels.map((ch) => ch.id))) || false;
     st.driving = ctx.driving === true;
@@ -208,8 +230,10 @@ function createBrain({ channels, cpuName = '', memory = {}, saved = {}, last = n
     correction.step(targets, readings, dt);
     const since = snap.at - st.startedAt;
     const nodes = Object.keys(live);
+    const liquidNow = untrusted.has('liquid') ? null : val(snap.temps?.liquid);
     const learning = nodes.some((n) => !models[n].state().calibrated)
-      && nodes.every((n) => st.dieSmooth[n] != null && st.dieSmooth[n] < targets[n] - LEARN_MARGIN && !working(n, readings));
+      && nodes.every((n) => st.dieSmooth[n] != null && st.dieSmooth[n] < targets[n] - LEARN_MARGIN && !working(n, readings))
+      && !(liquidNow != null && liquidNow >= pumpClimbsAt());
     // A jammed fan, handed back to the board by the safety layer, moves no air: the plan
     // counts it as standing still, so the others take its share at once rather than once
     // the correction has learned the missing air (a front fan jammed mid-game in the simulator).
@@ -224,19 +248,20 @@ function createBrain({ channels, cpuName = '', memory = {}, saved = {}, last = n
     // was called that while learning): only of a component already at its target.
     const impossible = p.impossible.filter((n) => (correction.overBy(n, targets, readings) ?? -Infinity) > -REACH_NEAR);
     correction.hold(impossible);
+    room.step(impossible.includes('cpu'), readings.ambient, dt);
     // A fan Xenon has just taken starts from the speed it is turning at: no jump.
     const startAt = planned.map((ch) => ({ ...ch, startFrac: ch.startFrac ?? start[ch.id] }));
     const held = p.urgent.length > 0 ? p.fractions
       : since < WARMUP_MS ? { ...p.fractions, ...start }
         : learning ? Object.fromEntries(Object.entries(p.fractions).map(([id, f]) => [id, Math.min(f, st.out?.[id] ?? Infinity, st.tookAt[id] ?? Infinity)]))
           : p.fractions;
-    const s = smoother.step({ now: snap.at, dtMs: dt, channels: startAt, fractions: held, urgent: p.urgent.length > 0, calm: c.calm || liquidPaced(p.binding, readings), measured: snap.rpm, pumpFraction: pumpFraction(snap, readings.ambient + L.liquidRiseFor(c.bias)) });
+    const s = smoother.step({ now: snap.at, dtMs: dt, channels: startAt, fractions: held, urgent: p.urgent.length > 0, calm: c.calm || liquidPaced(p.binding, readings), measured: snap.rpm, pumpFraction: pumpFraction(snap, liquidFansNow(planned, start)) });
     st.out = { ...s.fractions };
     const confidence = Math.min(...Object.keys(live).map((n) => models[n].confidence()).concat(1));
     const predicted = {};
     for (const [n, m] of Object.entries(live)) {
       const P = Math.max(readings[n].Peff ?? 0, c.anticipate[n] || 0);
-      predicted[n] = Math.round((m.predict(s.fractions, P, readings.ambient, PREDICT_S) + m.coefficients().R * P) * 10) / 10;
+      predicted[n] = Math.round((m.predict(s.fractions, P, airFor(n, readings), PREDICT_S) + m.coefficients().R * P) * 10) / 10;
     }
     return {
       duties: s.duties, fractions: s.fractions, planned: p.fractions, targets, predicted, bias: c.bias,
@@ -248,7 +273,7 @@ function createBrain({ channels, cpuName = '', memory = {}, saved = {}, last = n
   return {
     tick,
     models,
-    save: () => ({ cpu: models.cpu.save(), gpu: models.gpu.save(), air: air.save(), pumpLow: liquidLow.save() }),
+    save: () => ({ cpu: models.cpu.save(), gpu: models.gpu.save(), air: air.save() }),
     /** The speeds asked last, for the next brain if this one ends within seconds; null while watching. */
     last: () => lastOf(st),
     memory: () => context.memory(),

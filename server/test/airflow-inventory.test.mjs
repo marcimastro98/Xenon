@@ -7,6 +7,8 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { buildInventory, fanId, depsFor, rpmAt } = require('../airflow/inventory.js');
+const { statusOf } = require('../airflow/loop-status.js');
+const Model = require('../js/airflow/airflow-model.js');
 
 const calib = (extra = {}) => ({ at: 1, maxRpm: 1500, minDuty: 20, startDuty: 30, curve: [[20, 450], [60, 1000], [100, 1500]], ...extra });
 const found = (id, extra = {}) => ({ id, name: 'Fan #1', labelKey: 'mb|Fan #1', source: 'mb', controllable: true, rpm: 800, duty: 40, ...extra });
@@ -65,6 +67,25 @@ test('every reason a seen fan is left to the PC', () => {
   const model = { fans: Object.fromEntries(cases.map(([f, prefs]) => [f.id, prefs])) };
   const list = buildInventory({ found: cases.map(([f]) => f), model });
   assert.deepEqual(list.map((c) => [c.controllable, c.why]), cases.map(([, , why]) => [false, why]));
+});
+
+test('a header that only shows a speed another control moves says whose speed it is', () => {
+  // A LINK pump's speed wire on the board's CPU_FAN header: the check paired that reading with the pump.
+  const model = { fans: {
+    'link:hub:pump-1': { calib: calib({ tachs: ['link:hub:rpm-1', 'lhm:chip:rpm-2'] }) },
+    'lhm:chip:fan-2': { calib: calib({ hasTach: false }) },
+    'lhm:chip:fan-3': { calib: calib({ hasTach: false }) },
+  } };
+  const list = buildInventory({ found: [
+    found('link:hub:pump-1', { name: 'TITAN AIO pump', source: 'hub', kind: 'pump', tach: 'link:hub:rpm-1' }),
+    found('lhm:chip:fan-2', { name: 'Fan #2', tach: 'lhm:chip:rpm-2', rpm: 2129 }),
+    found('lhm:chip:fan-3', { name: 'Fan #3', tach: 'lhm:chip:rpm-3', rpm: 0 }),
+  ], model });
+  assert.deepEqual(list.map((c) => [c.why, c.speedOf]), [[null, null], ['blind', 'link:hub:pump-1'], ['blind', null]]);
+  const gone = buildInventory({ found: [found('lhm:chip:fan-2', { name: 'Fan #2', tach: 'lhm:chip:rpm-2', rpm: 2129 })], model });
+  assert.equal(gone[0].speedOf, null, 'the control that moves it is not there now: nothing to name');
+  const status = statusOf({ at: 1, model: Model.normalize(model), channels: list, driving: false, answering: true, unavailable: {}, shadow: { report: () => null }, health: { report: () => null } });
+  assert.deepEqual(status.fans.map((f) => f.speedOf), [null, 'link:hub:pump-1', null], 'and the menu is told');
 });
 
 test('a card fan may stop although its check never saw it stop: the card stops it', () => {

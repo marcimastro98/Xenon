@@ -13,16 +13,23 @@ const require = createRequire(import.meta.url);
 const { createAirflowActions, patched } = require('../airflow/actions.js');
 const { createAirflowStore, FILE } = require('../airflow/store.js');
 const { createAirflowLive, PROGRESS_STEP, MIN_GAP_MS } = require('../airflow/live.js');
+const { WHYS } = require('../airflow/identify.js');
 const Model = require('../js/airflow/airflow-model.js');
 
 const CALIB = { at: NOW - 1000, maxRpm: 1500 };
 
 /** A stand-in engine: a status of a given age, the calls it got. */
-function fakeLoop({ age = 0, startCheck = { ok: true }, cleaned = true } = {}) {
+function fakeLoop({ age = 0, startCheck = { ok: true }, cleaned = true, identify = {} } = {}) {
   const s = airflowView();
   const calls = [];
   return {
     calls,
+    // Pointing a fan out (identify.js): the state it tells of each fan, the answer to a start.
+    identify: {
+      state: (id) => identify[id] || 'ready',
+      start: (id) => { calls.push('identify ' + id); return identify.start || { ok: true, why: null, seconds: 10 }; },
+      stop: () => calls.push('identify stop'),
+    },
     status: () => ({ ...s, at: NOW - age }),
     look: () => { calls.push('look'); return { ...s, at: NOW }; },
     refresh: () => calls.push('refresh'),
@@ -54,12 +61,36 @@ test('airflowGet: the engine status with each fan\'s own choices and the slider'
   assert.equal(out.ok, true);
   assert.equal(out.state, 'driving');
   assert.equal(out.slider, 70);
-  assert.deepEqual(out.options, { night: { on: false, from: 23, to: 7 }, callQuiet: true, allowZero: false, linkHub: false, riseAlert: true });
+  assert.deepEqual(out.options, { night: { on: false, from: 23, to: 7 }, callQuiet: true, allowZero: false, linkHub: false, riseAlert: true, roomAir: false });
   const by = Object.fromEntries(out.fans.map((f) => [f.id, [f.checked, f.leave, f.problem]]));
   assert.deepEqual(by, {
     'lhm:chip0:0': [true, false, null], 'lhm:chip0:1': [true, true, null],
     'lhm:chip0:2': [false, false, 'no-start'], 'lhm:gpu0:0': [false, false, null],
   });
+});
+
+test('the view says of each fan whether it can be pointed out now, as the engine tells it', async (t) => {
+  const { run } = await rig(t, { loop: fakeLoop({ identify: { 'lhm:chip0:0': 'on', 'lhm:chip0:2': 'pump', 'lhm:gpu0:0': 'not-driven' } }) });
+  const out = await run({ type: 'airflowGet' });
+  assert.deepEqual(out.fans.map((f) => f.identify), ['on', 'ready', 'pump', 'not-driven']);
+});
+
+test('airflowIdentify: one fan pointed out on fans just read, stopped, and each refusal by its name', async (t) => {
+  const { run, loop } = await rig(t, { loop: fakeLoop({ age: 5000 }) });
+  assert.deepEqual(await run({ type: 'airflowIdentify', fan: 'lhm:chip0:0', do: 'start' }), { ok: true, seconds: 10 });
+  assert.deepEqual(loop.calls, ['look', 'identify lhm:chip0:0'], 'judged on the fans as they are now');
+  assert.deepEqual(await run({ type: 'airflowIdentify', fan: 'lhm:chip0:0', do: 'stop' }), { ok: true });
+  assert.equal(loop.calls.at(-1), 'identify stop');
+  assert.deepEqual((await run({ type: 'airflowIdentify', fan: 'lhm:chip0:1' })).ok, true, 'start is what it does when not told');
+  const refused = {
+    'unknown-fan': 'unknown_fan', pump: 'fan_is_pump', checking: 'fan_check_running', 'not-driving': 'fans_not_driven',
+    hot: 'fans_at_full', 'not-driven': 'fan_not_driven', fast: 'fan_near_full',
+  };
+  assert.deepEqual(Object.keys(refused).sort(), [...WHYS].sort(), 'every reason the engine can give');
+  for (const [why, error] of Object.entries(refused)) {
+    const no = await rig(t, { loop: fakeLoop({ identify: { start: { ok: false, why } } }) });
+    assert.deepEqual(await no.run({ type: 'airflowIdentify', fan: 'lhm:chip0:0', do: 'start' }), { ok: false, error }, why);
+  }
 });
 
 test('the view says why a held LINK hub shows no lights, null otherwise', async (t) => {
@@ -125,6 +156,8 @@ test('airflowSet: a raw speed or any unknown key is never kept, out of range is 
   for (const word of ['duty', 'pwm', 'rpm']) assert.ok(!text.includes(word), `${word} never reaches the store`);
   assert.deepEqual(await set({ riseAlert: false }), { ok: true });
   assert.equal((await onDisk()).options.riseAlert, false, 'the notice can be switched off');
+  assert.deepEqual(await set({ roomAir: true }), { ok: true });
+  assert.equal((await onDisk()).options.roomAir, true, 'the radiator can be said to breathe room air');
 });
 
 test('airflowSet: a fan\'s choices only for a fan this PC has now', async (t) => {
@@ -216,6 +249,16 @@ test('live: told when the state, a reason, a step or who drives changes, never f
   pass(MIN_GAP_MS);
   live.push(checking(0.31));
   assert.equal(sent.length, 5);
+
+  // A fan pointed out, then back: the open menus read the fans again both times.
+  pass(MIN_GAP_MS);
+  live.push({ ...base, identify: 'lhm:chip0:0' });
+  assert.equal(sent.length, 6);
+  pass(MIN_GAP_MS);
+  live.push({ ...base, identify: 'lhm:chip0:0', at: NOW + 1000 });
+  assert.equal(sent.length, 6);
+  live.push({ ...base, identify: null });
+  assert.equal(sent.length, 7);
 });
 
 test('live: a reason that flips every second is told at most every 2 s, the latest one last', () => {

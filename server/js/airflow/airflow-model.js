@@ -4,7 +4,7 @@
 // the menu card, Bit, the Deck and the tests.
 //
 //   { v: 1, drive: 'off'|'shadow'|'on', mode: 'auto'|'quiet'|'balanced'|'cool'|'pc',
-//     slider: 0-100, options: { night: { on, from, to }, callQuiet, allowZero, linkHub, riseAlert },
+//     slider: 0-100, options: { night: { on, from, to }, callQuiet, allowZero, linkHub, riseAlert, roomAir },
 //     fans: { '<driver>:<chip>:<channel>': { place, leave, pump, calib } },
 //     check: { at, problems: { '<id>': 'no-start'|'no-speed'|'pump-stopped'|'no-handback'|'changed' } } | null }
 //   'changed' is not the check's: a fan that turned far from its check while driven
@@ -18,6 +18,8 @@
 // linkHub: Xenon may take a CORSAIR iCUE LINK hub (its lights go off while Xenon holds
 // it, and iCUE must be closed); off by default, the hub keeps its own profile.
 // riseAlert: a pop-up says why when the fans climb enough to be heard (server/airflow/rise.js).
+// roomAir: the radiator breathes room air, not the case air the board reads: its own chamber, or a front or side
+// intake (server/airflow/brain.js).
 // A fan's name is not here: it keeps the one given in the Fans widget
 // (settings.fanLabels), so there is one place to rename it.
 ((root, factory) => {
@@ -161,6 +163,7 @@
         allowZero: bool(o.allowZero, false),
         linkHub: bool(o.linkHub, false),
         riseAlert: bool(o.riseAlert, true),
+        roomAir: bool(o.roomAir, false),
       },
       fans,
       check: normalizeCheck(v.check),

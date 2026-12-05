@@ -14,9 +14,10 @@ const NE = 'server/airflow/brain-needs.js';
 const R = 'server/airflow/reasons.js';
 const RL = 'server/airflow/brain-rls.js';
 const AI = 'server/airflow/brain-air.js';
+const RM = 'server/airflow/brain-room.js';
 const m = (name, file, from, to) => ({ name, file, from, to });
 export default {
-  tests: ['server/test/airflow-brain-model.test.mjs', 'server/test/airflow-brain-warm-aio.test.mjs', 'server/test/airflow-brain-learn.test.mjs', 'server/test/airflow-brain-plan.test.mjs', 'server/test/airflow-brain-motion.test.mjs', 'server/test/airflow-brain-swing.test.mjs', 'server/test/airflow-brain-pace.test.mjs', 'server/test/airflow-sim.test.mjs'],
+  tests: ['server/test/airflow-brain-model.test.mjs', 'server/test/airflow-brain-warm-aio.test.mjs', 'server/test/airflow-brain-learn.test.mjs', 'server/test/airflow-brain-plan.test.mjs', 'server/test/airflow-brain-motion.test.mjs', 'server/test/airflow-brain-swing.test.mjs', 'server/test/airflow-brain-pace.test.mjs', 'server/test/airflow-brain-pump.test.mjs', 'server/test/airflow-brain-room-air.test.mjs', 'server/test/airflow-sim.test.mjs'],
   mutations: [
     m('smooth: a stopped fan started for nothing', S, 'if (s.frac > 0 && (now - s.zeroSince < STOP_AFTER_MS', 'if ((now - s.zeroSince < STOP_AFTER_MS'),
     m('plan: fans bought for what they do not serve', P, 'const served = cons.filter((c) => serves[gi].has(c.node));', 'const served = cons;'),
@@ -99,9 +100,34 @@ export default {
     m('brain: the learning hold runs out', B, 'const learning = nodes.some(', 'const learning = since < 480000 && nodes.some('),
     m('brain: no learning hold', B, ': learning ? Object.fromEntries(', ': false ? Object.fromEntries('),
     m('brain: hold lets fans climb back', B, 'Math.min(f, st.out?.[id] ?? Infinity, st.tookAt[id] ?? Infinity)', 'Math.min(f, st.tookAt[id] ?? Infinity)'),
-    m('brain: work never ends the hold', B, ' && !working(n, readings));', ');'),
+    m('brain: work never ends the hold', B, ' && !working(n, readings))', ')'),
     m('plan: one fill only', P, 'if (!started.size) return first;', 'return first;'),
-    m('pump: held to the idle only', B, 'const low = Math.max(liquidLow.see(snap.at, [liquid]), Number.isFinite(kept) ? kept : -Infinity);', 'const low = liquidLow.see(snap.at, [liquid]);'),
+    // The pump comes last: its low until PUMP.span under the liquid's ceiling, never ahead of the fans that cool
+    // the liquid under it, from its low to full past it (4 Dec 2026).
+    m('pump: climbs from the warmth the slider allows again', B, 'const PUMP = Object.freeze({ low: 0.6, span: 4 });', 'const PUMP = Object.freeze({ low: 0.6, span: 7 });'),
+    m('pump: never full at the ceiling', B, 'ramp(top - PUMP.span, PUMP.span)', 'ramp(top - PUMP.span, 2 * PUMP.span)'),
+    m('pump: not at full with no liquid to read', B, 'if (!Number.isFinite(liquid)) return 1;', 'if (!Number.isFinite(liquid)) return PUMP.low;'),
+    m('pump: runs ahead of the fans again', B, 'Math.min(ramp(top - PUMP.span, PUMP.span), Math.max(fans, ramp(top, margin)))', 'ramp(top - PUMP.span, PUMP.span)'),
+    m('pump: waits for the fans past the ceiling', B, 'Math.max(fans, ramp(top, margin))', 'Math.max(fans, PUMP.low)'),
+    m('pump: past the ceiling from nothing, not from its low', B, 'Math.max(fans, ramp(top, margin))', 'Math.max(fans, L.clamp01((liquid - top) / margin))'),
+    m('pump: waits for fans it does not move', B, 'return now.length ? Math.max(...now) : 1;', 'return now.length ? Math.max(...now) : 0;'),
+    m('pump: waits for fans found jammed', B, ".filter((ch) => ch.controllable && ch.kind !== 'pump' && servesOf(ch).has('liquid'))", ".filter((ch) => ch.kind !== 'pump' && servesOf(ch).has('liquid'))"),
+    m('pump: waits for the radiator fans only', B, "servesOf(ch).has('liquid'))", "ch.place === 'radiator')"),
+    m('pump: waits for a case fan too', B, "servesOf(ch).has('liquid'))", "servesOf(ch).has('cpu'))"),
+    // The learning hold ends where the pump climbs: a reading, not a guess (5 Dec 2026).
+    m('learning: the hold reads the dies only', B, '      && !(liquidNow != null && liquidNow >= pumpClimbsAt());', ';'),
+    // A radiator that breathes room air: the CPU on it modelled, planned and corrected on ROOM_AIR, or the case
+    // air when cooler (5 Dec 2026).
+    m('room air: the option ignored', B, 'room.air(roomAir && hasRadiator, a.smooth, dt)', 'room.air(false, a.smooth, dt)'),
+    m('room air: never the case air when cooler', RM, 'const room = Math.min(caseAir, L.ROOM_AIR);', 'const room = L.ROOM_AIR;'),
+    m('room air: the model left on the case air', B, "ambient: node === 'cpu' ? room.modelAir(a.now) : a.now,", 'ambient: a.now,'),
+    m('room air: the comfort on the case air', NE, "airFor('liquid', readings) + liquidRiseFor(bias)", 'readings.ambient + liquidRiseFor(bias)'),
+    m('room air: a cold room read under its case air now', RM, 'Math.min(caseNow, Math.max(at, L.ROOM_AIR))', 'Math.min(caseNow, at)'),
+    m('room air: turned on, the room taken at once', RM, 'const ROOM_EASE = 1 / 300;', 'const ROOM_EASE = 1000;'),
+    m('room air: the comfort never taken up in a warm room', RM, 'const ROOM_LIFT = Object.freeze({ up: 1 / 60, down: 2 / 3600 });', 'const ROOM_LIFT = Object.freeze({ up: 0, down: 2 / 3600 });'),
+    m('room air: the plan on the case air', NE, '    if (!m || !r || !Number.isFinite(r.Peff) || !(r.hasPower)) continue;\n    const Ta = airFor(node, readings);', '    if (!m || !r || !Number.isFinite(r.Peff) || !(r.hasPower)) continue;\n    const Ta = readings.ambient;'),
+    m('room air: the aim on the case air', NE, 'P = readings[node]?.Peff) {\n  const Ta = airFor(node, readings);', 'P = readings[node]?.Peff) {\n  const Ta = readings.ambient;'),
+    m('room air: a card on the room too', NE, 'const airFor = (node, readings) => readings.airOf?.[node] ?? readings.ambient;', 'const airFor = (node, readings) => readings.airOf?.cpu ?? readings.ambient;'),
     m('anchor: a moment kept while still creeping', A, 'const CREEP_MAX = 0.25;', 'const CREEP_MAX = 0.5;'),
     m('anchor: a moment kept before the smoothing caught up', A, ' || smoothedMs < SMOOTH_READY_MS) return;', ') return;'),
     m('correction: counts a burst', CO, 'const over = raw - swing;', 'const over = raw;'),

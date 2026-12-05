@@ -38,6 +38,9 @@ function slowLimit(node, limits, readings, rp) {
 // stream gets much closer.
 const onLiquid = (node, readings) => node === 'cpu' && readings.liquidTarget === true;
 const slowFloor = (node, readings) => (onLiquid(node, readings) ? LIQUID_MIN_RISE : 0);
+// The air a heat source's slow node sheds its heat to: the case air (readings.ambient), or for one whose cooler
+// breathes other air its own (readings.airOf: a radiator that breathes room air, brain.js).
+const airFor = (node, readings) => readings.airOf?.[node] ?? readings.ambient;
 
 /**
  * What each heat source needs, as minimum alpha (1/s):
@@ -53,20 +56,20 @@ const slowFloor = (node, readings) => (onLiquid(node, readings) ? LIQUID_MIN_RIS
  * many minutes to move and is planned at the average: counted at the swing, a browser's
  * 45-80 W bursts were fifteen watts it never saw (24 Nov 2026). The swing's margin on the
  * liquid had also covered the die's peaks, so the die over it is planned at the swing's
- * peak (PEAK_K). The liquid's comfort is its target or the air plus what the slider allows
+ * peak (PEAK_K). The liquid's comfort is its target or the air its radiator breathes plus what the slider allows
  * (liquidRiseFor), whichever is higher, never past its ceiling.
  * @param {{ models: any, readings: any, targets: Record<string, number>, ceilings?: Record<string, number>, anticipate?: Record<string, number>, correction?: Record<string, number>, bias?: number }} input
  * @returns {{ node: string, hard: number, want: number, reach: number, heat: number, model: any, power: number }[]}
  */
 function constraints({ models, readings, targets, ceilings = {}, anticipate = {}, correction = {}, bias = 0.5 }) {
   const out = [];
-  const Ta = readings.ambient;
   const comfort = { ...targets };
-  if (Number.isFinite(targets.liquid)) comfort.liquid = Math.min(Math.max(targets.liquid, Ta + liquidRiseFor(bias)), ceilings.liquid ?? Infinity);
+  if (Number.isFinite(targets.liquid)) comfort.liquid = Math.min(Math.max(targets.liquid, airFor('liquid', readings) + liquidRiseFor(bias)), ceilings.liquid ?? Infinity);
   const limits = { ...targets, ...ceilings };
   for (const [node, m] of Object.entries(models || {})) {
     const r = readings[node];
     if (!m || !r || !Number.isFinite(r.Peff) || !(r.hasPower)) continue;
+    const Ta = airFor(node, readings);
     const P = Math.max(r.Peff + PDEV_K * (r.Pdev || 0), anticipate[node] || 0);
     const avg = Math.max(r.Peff, anticipate[node] || 0);
     const c = m.coefficients();
@@ -100,7 +103,7 @@ function constraints({ models, readings, targets, ceilings = {}, anticipate = {}
  * @param {string} node @param {number} target @param {any} readings @param {any} model @param {number} [P]
  */
 function aimOf(node, target, readings, model, P = readings[node]?.Peff) {
-  const Ta = readings.ambient;
+  const Ta = airFor(node, readings);
   if (!Number.isFinite(target) || !model || !Number.isFinite(Ta) || !Number.isFinite(P)) return target;
   return Math.max(target, Ta + slowFloor(node, readings) + model.coefficients().R * P);
 }
@@ -111,4 +114,4 @@ function alphaOf(con, frac) {
   return c.b0 + con.model.ids.reduce((s, id) => s + c.b[id] * (frac[id] ?? 0) ** EXP, 0);
 }
 
-module.exports = { constraints, alphaOf, aimOf, onLiquid, PDEV_K };
+module.exports = { constraints, alphaOf, aimOf, onLiquid, airFor, PDEV_K };

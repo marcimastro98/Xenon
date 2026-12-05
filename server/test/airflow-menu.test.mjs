@@ -5,14 +5,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
 import { appStringsSource } from './i18n-source.mjs';
 import { airflowView, newView, NOW } from './airflow-view-fixture.mjs';
 
 const require = createRequire(import.meta.url);
 const { airflowSection, stepOf, NIGHT_HOURS } = require('../menu/menu-airflow.js');
-const { codeKey } = require('../menu/menu-airflow-fans.js');
+const { codeKey, IDENTIFY_WHYS } = require('../menu/menu-airflow-fans.js');
+const { WHYS } = require('../airflow/identify.js');
 const { validateAction } = require('../js/deck/deck-actions.js');
 const Model = require('../js/airflow/airflow-model.js');
+const { NOT_DRIVEN } = require('../airflow/inventory.js');
 
 const dict = (() => {
   const src = appStringsSource();
@@ -49,6 +52,7 @@ function everyView() {
     ...Model.CHECK_PROBLEMS.map((p, i) => ({ ...fans[0], id: 'p' + i, problem: p })),
     ...['readonly', 'leave', 'unchecked', 'three-pin', 'blind', 'brain', 'sensor', 'stall'].map((why, i) => ({ ...fans[0], id: 'w' + i, why })),
   ] }));
+  views.push(airflowView({ fans: [fans[0], { ...fans[0], id: 's1', why: 'blind', rpm: 900, speedOf: fans[0].id }] }));
   views.push(airflowView({ health: { slow: [{ id: 'lhm:chip0:0', ratio: 0.8 }], dust: { cpu: { warmer: 0.12, dusty: true }, gpu: { warmer: 0.01, dusty: false } }, cleaned: '2026-11-20', gain: { cpu: 3.2, gpu: 0.2 } } }));
   views.push(airflowView({ health: { ...airflowView().health, parts: { cpu: dayAgo(1), gpu: dayAgo(2) } } }));
   views.push(airflowView({ options: { night: { on: false, from: 23, to: 7 }, callQuiet: false, allowZero: true }, lastCheck: null }));
@@ -60,6 +64,7 @@ function everyView() {
   views.push(newView({ fans: [], options: { ...airflowView().options, linkHub: true }, unavailable: { link: 'link-off' } }));
   for (const why of ['vendor-app', 'no-hub', 'weird']) views.push(airflowView({ unavailable: { link: why }, options: { ...airflowView().options, linkHub: true } }));
   views.push(airflowView({ fans: [...fans, { ...fans[2], id: 'pd', pumpBy: 'device' }, { ...fans[2], id: 'pn', pumpBy: 'name' }, { ...fans[0], id: 'hub:9', checked: false, why: 'unchecked' }] }));
+  views.push(airflowView({ fans: ['on', 'ready', ...IDENTIFY_WHYS].map((identify, i) => ({ ...fans[0], id: 'i' + i, identify })) }));
   return views;
 }
 
@@ -243,21 +248,68 @@ test('fans: an empty header says so, a pump at full is no fault, a fan Xenon sto
   ]);
 });
 
+test('fans: a header that shows the speed of a pump Xenon drives names the pump, and never says it has no speed', () => {
+  const [front] = airflowView().fans;
+  const pump = { ...front, id: 'hub:pump', name: 'TITAN AIO pump', kind: 'pump', source: 'hub', rpm: 2129, duty: 60 };
+  const header = { ...front, id: 'mb:2', name: 'Fan #2', why: 'blind', rpm: 2129, duty: 66, xenon: false };
+  const note = (fans) => tab(section(airflowView({ fans })), 'fans').fans.at(-1).note;
+  assert.deepEqual(note([pump, { ...header, speedOf: 'hub:pump' }]), { text: { key: 'airflow_fan_why_speed_of', vars: { name: 'TITAN AIO pump' } }, tone: 'none' });
+  assert.equal(note([pump, { ...header, speedOf: 'gone' }]).text.key, 'airflow_fan_why_blind', 'a control that is not listed cannot be named');
+  assert.equal(note([pump, { ...header, speedOf: 'hub:pump', rpm: 0 }]).text.key, 'airflow_fan_empty', 'a header that shows nothing is empty first');
+});
+
 test('fans: the tab says there is nothing to set only once the fans were checked', () => {
   assert.equal(tab(section(airflowView()), 'fans').intro.key, 'airflow_fans_intro');
   assert.equal(tab(section(newView()), 'fans').intro, null);
 });
 
-test('a fan card: leave it to the PC, a pump, and where it sits', () => {
+test('a fan card: leave it to the PC, a pump, finding it, and where it sits', () => {
   const [front, , pump] = tab(section(airflowView()), 'fans').fans;
-  assert.deepEqual(front.rows.map((r) => r.id), ['airflow-leave-lhm:chip0:0', 'airflow-pump-lhm:chip0:0', 'airflow-place-lhm:chip0:0']);
+  assert.deepEqual(front.rows.map((r) => r.id), ['airflow-leave-lhm:chip0:0', 'airflow-pump-lhm:chip0:0', 'airflow-identify-lhm:chip0:0', 'airflow-place-lhm:chip0:0']);
   assert.deepEqual(JSON.parse(front.rows[0].acts.on.run.patch), { fan: { id: 'lhm:chip0:0', leave: true } });
   assert.equal(pump.kind, 'pump');
   assert.equal(pump.rows[1].on, true);
-  const place = front.rows[2];
+  const place = front.rows[3];
   assert.equal(place.value, 'front');
   assert.deepEqual(place.options.map((o) => o.value), [...Model.PLACES]);
   assert.deepEqual(JSON.parse(place.options[1].act.run.patch), { fan: { id: 'lhm:chip0:0', place: Model.PLACES[1] } });
+});
+
+const findRow = (f) => tab(section(airflowView({ fans: [f] })), 'fans').fans[0].rows.find((r) => r.id === 'airflow-identify-' + f.id);
+
+test('find this fan: a button only where it works now, the same button stops it while it spins', () => {
+  const front = airflowView().fans[0];
+  const ready = findRow(front);
+  assert.deepEqual([ready.kind, keyOf(ready.label), keyOf(ready.sub), keyOf(ready.action)], ['button', 'airflow_fan_identify', 'airflow_fan_identify_sub', 'airflow_btn_identify']);
+  assert.deepEqual(ready.act.run, { type: 'airflowIdentify', fan: front.id, do: 'start' });
+  assert.ok(validateAction(ready.act.run));
+  const on = findRow({ ...front, identify: 'on' });
+  assert.deepEqual([on.kind, keyOf(on.sub), keyOf(on.action), on.primary], ['button', 'airflow_fan_identify_on', 'airflow_btn_stop', true]);
+  assert.deepEqual(on.act.run, { type: 'airflowIdentify', fan: front.id, do: 'stop' });
+});
+
+test('find this fan: while one spins the top names it and offers Stop, so a closed card is not the only place that says so', () => {
+  const [front, ...rest] = airflowView().fans;
+  const head = section(airflowView({ fans: [front, { ...rest[0], identify: 'on' }, ...rest.slice(1)] })).head;
+  assert.deepEqual([head.title.text ?? keyOf(head.title), keyOf(head.line), head.tone], [rest[0].name, 'airflow_fan_identify_on', 'none']);
+  assert.deepEqual(head.actions.map((a) => [keyOf(a.label), a.primary, a.act.run]), [['airflow_btn_stop', true, { type: 'airflowIdentify', fan: rest[0].id, do: 'stop' }]]);
+  assert.notEqual(keyOf(section(airflowView()).head.line), 'airflow_fan_identify_on', 'nothing spinning: the usual line');
+});
+
+test('find this fan: where it cannot work the reason stands in its place, never a button; a pump has no row', () => {
+  const [front, , pump, gpu] = airflowView().fans;
+  for (const why of IDENTIFY_WHYS) {
+    const row = findRow({ ...front, identify: why });
+    assert.deepEqual([row.kind, keyOf(row.label), keyOf(row.sub), keyOf(row.value)], ['status', 'airflow_fan_identify', codeKey('airflow_identify_why_', why), 'airflow_identify_no'], why);
+    assert.equal(row.act, undefined, why);
+  }
+  // Every reason the engine gives has its sentence, but the two that leave nothing to say here.
+  assert.deepEqual([...IDENTIFY_WHYS, 'pump', 'unknown-fan'].sort(), [...WHYS].sort());
+  assert.equal(keyOf(findRow(gpu).sub), 'airflow_identify_why_not_driven', 'a graphics card Xenon only reads');
+  assert.equal(findRow(pump), undefined, 'a pump is never sped up: nothing offered');
+  for (const identify of [undefined, null, 'unknown-fan', '<script>', 7]) assert.equal(findRow({ ...front, identify }), undefined, String(identify));
+  const before = tab(section(newView()), 'fans').fans;
+  assert.deepEqual(before.map((c) => keyOf(c.rows.find((r) => r.id.startsWith('airflow-identify-'))?.sub)), ['airflow_identify_why_not_driving', 'airflow_identify_why_not_driving', undefined, 'airflow_identify_why_not_driving']);
 });
 
 test('a pump by its device or its name says why and has no switch; one the person marked can be taken back', () => {
@@ -333,6 +385,24 @@ test('options: night hours only when night is on, an hour set elsewhere kept amo
   const relearn = rowOf(off, 'airflow-relearn');
   assert.deepEqual(JSON.parse(relearn.act.run.patch), { relearn: true });
   assert.equal(keyOf(relearn.sub), 'airflow_relearn_sub');
+});
+
+test('options: the radiator\'s room air is offered only with a liquid cooler', () => {
+  const rows = tab(section(airflowView()), 'options').rows;
+  const room = rowOf(rows, 'airflow-room-air');
+  assert.equal(room.on, false, 'off until the person says so');
+  assert.equal(keyOf(room.sub), 'airflow_room_air_sub');
+  assert.deepEqual(JSON.parse(room.acts.on.run.patch), { roomAir: true });
+  assert.equal(rowOf(tab(section(airflowView({ options: { ...airflowView().options, roomAir: true } })), 'options').rows, 'airflow-room-air').on, true);
+  const air = airflowView().fans.filter((f) => f.kind !== 'pump' && f.place !== 'radiator');
+  assert.equal(rowOf(tab(section(airflowView({ fans: air })), 'options').rows, 'airflow-room-air'), undefined, 'no liquid cooler, nothing to say');
+  // The brain reads the channels Xenon drives only: a cooler left to the PC is not offered, one handed back for now is.
+  const cooler = (why) => airflowView().fans.map((f) => (f.kind === 'pump' || f.place === 'radiator' ? { ...f, why } : f));
+  for (const why of NOT_DRIVEN) assert.equal(rowOf(tab(section(airflowView({ fans: cooler(why) })), 'options').rows, 'airflow-room-air'), undefined, why);
+  assert.ok(rowOf(tab(section(airflowView({ fans: cooler('stall') })), 'options').rows, 'airflow-room-air'), 'a cooler handed back for now');
+  const source = readFileSync(new URL('../airflow/inventory.js', import.meta.url), 'utf8');
+  const body = source.slice(source.indexOf('function notDrivenWhy'), source.indexOf('\n}\n', source.indexOf('function notDrivenWhy')));
+  assert.deepEqual([...body.matchAll(/return '([a-z-]+)'/g)].map((m) => m[1]).sort(), [...NOT_DRIVEN].sort(), 'NOT_DRIVEN lists every reason notDrivenWhy gives');
 });
 
 test('health: a new processor or graphics card is told for a week, then no more', () => {

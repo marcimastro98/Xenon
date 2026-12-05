@@ -32,7 +32,7 @@ export default {
     m(STATUS, 'an old liquid is shown', ' || at - r.at > STALE_MS) return null;', ') return null;'),
     m(STATUS, 'an impossible liquid is shown', 'if (!r || !saneTemp(r.value) || ', 'if (!r || '),
     m(STATUS, 'the liquid not rounded to a tenth', 'return Math.round(r.value * 10) / 10;', 'return r.value;'),
-    m(LOOP, 'a tick tells no liquid', 'answering: reaching(snap, now), temps: snap.temps });', 'answering: reaching(snap, now) });'),
+    m(LOOP, 'a tick tells no liquid', 'answering: reaching(st, snap, now), temps: snap.temps });', 'answering: reaching(st, snap, now) });'),
     m(LOOP, 'a look tells no liquid', 'publish({ at: now, model, channels, answering, temps: snap.temps });', 'publish({ at: now, model, channels, answering });'),
     m(INDEX, 'the liquid never reaches the system payload', '  rememberLiquid(status.liquid, status.at);\n', ''),
     // What the engine writes, and when.

@@ -51,8 +51,9 @@ const FREE = new Set([
   'xenonMenu', 'dnd', 'notifications', 'screenAlerts', 'layerList', 'layersToggle', 'layerPage',
   // What a pump screen shows. Opening iCUE's import (pumpIcue) starts a program: not here.
   'pumpFace', 'pumpSetup', 'pumpStyle', 'pumpSet', 'pumpGet', 'pumpDirect',
-  // Airflow's mode and choices. The fan check (airflowCheck) is PC_ONLY, below.
-  'airflowMode', 'airflowSet', 'airflowGet',
+  // Airflow's mode and choices, and pointing one fan out (one fan at full speed for seconds,
+  // the phone in hand at the case). The fan check (airflowCheck) is PC_ONLY, below.
+  'airflowMode', 'airflowSet', 'airflowGet', 'airflowIdentify',
   // The person's own Bit: the same dashboard on the phone (no purchase is here).
   'bitGet', 'bitReact', 'bitPlace', 'bitDesk', 'bitWarp', 'bitWear', 'bitRename',
   // A camera over the dashboard: what the phone's own camera tile already shows.

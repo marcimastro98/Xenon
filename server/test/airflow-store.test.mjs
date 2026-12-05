@@ -25,7 +25,7 @@ test('model: a fresh install is switched off, automatic, halfway, calls quiet', 
   const m = Model.normalize(undefined);
   assert.deepEqual(m, {
     v: 1, drive: 'off', mode: 'auto', slider: 50,
-    options: { night: { on: false, from: 23, to: 7 }, callQuiet: true, allowZero: false, linkHub: false, riseAlert: true },
+    options: { night: { on: false, from: 23, to: 7 }, callQuiet: true, allowZero: false, linkHub: false, riseAlert: true, roomAir: false },
     fans: {}, check: null,
   });
   assert.deepEqual(Model.normalize([]), m);
@@ -41,7 +41,7 @@ test('model: values out of range fall back, never clamp into something unasked',
   assert.equal(m.drive, 'off');
   assert.equal(m.mode, 'auto');
   assert.equal(m.slider, 50);
-  assert.deepEqual(m.options, { night: { on: false, from: 23, to: 7 }, callQuiet: true, allowZero: false, linkHub: false, riseAlert: true });
+  assert.deepEqual(m.options, { night: { on: false, from: 23, to: 7 }, callQuiet: true, allowZero: false, linkHub: false, riseAlert: true, roomAir: false });
   assert.equal(Model.normalize({ slider: '' }).slider, 50);
   assert.equal(Model.normalize({ slider: null }).slider, 50);
   assert.equal(Model.normalize({ slider: '30' }).slider, 30);

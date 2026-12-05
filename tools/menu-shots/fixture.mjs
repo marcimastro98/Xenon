@@ -86,13 +86,22 @@ export const PUMP = {
 
 // The Fans section (Airflow): a PC Xenon drives, or with MENU_AIRFLOW=new the same PC before
 // its fan check (the first steps), MENU_AIRFLOW=hub the same with an iCUE LINK hub not yet
-// allowed. GET /airflow answers the same while the section is open.
-const AIRFLOWS = { new: () => newView(), hub: () => newView({ unavailable: { link: 'link-off' } }) };
-// A PC Xenon drives, with two headers that have nothing plugged in (the closed group under the fans).
+// allowed, MENU_AIRFLOW=spin the driven PC while its front fan is pointed out ("Find this fan").
+// GET /airflow answers the same while the section is open.
+const AIRFLOWS = { new: () => newView(), hub: () => newView({ unavailable: { link: 'link-off' } }), spin: () => spinView() };
+// A PC Xenon drives, with a board header that only shows the pump's speed (its speed wire) and two
+// headers that have nothing plugged in (the closed group under the fans).
 function drivenView() {
   const v = airflowView();
-  const empty = (n) => ({ ...v.fans[0], id: 'lhm:chip0:' + n, name: 'Fan #' + n, place: 'case', why: 'blind', rpm: 0, duty: null, xenon: false, planned: null });
-  return { ...v, fans: [...v.fans, empty(5), empty(6)] };
+  const pump = v.fans.find((f) => f.kind === 'pump');
+  const wire = { ...v.fans[0], id: 'lhm:chip0:4', name: 'Fan #4', place: 'case', why: 'blind', rpm: pump.rpm, duty: 66, xenon: false, planned: null, speedOf: pump.id, identify: 'not-driven' };
+  const empty = (n) => ({ ...v.fans[0], id: 'lhm:chip0:' + n, name: 'Fan #' + n, place: 'case', why: 'blind', rpm: 0, duty: null, xenon: false, planned: null, identify: 'not-driven' });
+  return { ...v, fans: [...v.fans, wire, empty(5), empty(6)] };
+}
+// The same PC a few seconds after "Spin it up" on the front fan: that one at full speed, the plan still the brain's.
+function spinView() {
+  const v = drivenView();
+  return { ...v, identify: v.fans[0].id, fans: v.fans.map((f, i) => (i ? f : { ...f, rpm: 1482, duty: 100, identify: 'on' })) };
 }
 export const AIRFLOW = (AIRFLOWS[process.env.MENU_AIRFLOW] || drivenView)();
 

@@ -5,6 +5,8 @@
 // Airflow is on. Nothing ticks until Airflow is switched on or a fan check is asked
 // for. Loading this file starts nothing: routes.js calls start() once.
 const { DATA_DIR } = require('../engine/paths.js');
+const { PORT } = require('../engine/port.js');
+const { REAL_PORT } = require('../engine/real-port.js');
 const { broadcastSSE } = require('../http/sse-clients.js');
 const Sources = require('../capabilities/situation-sources.js');
 const { readHubSettings } = require('../settings/read.js');
@@ -19,7 +21,7 @@ const { createRiseCause } = require('./rise-cause.js');
 const { perfSession } = require('../perf-session/engine-session.js');
 const { createEnginePriority } = require('./priority.js');
 const { createAirflowActions } = require('./actions.js');
-const { driversFor, linkWanted, idleLinkHub } = require('./drivers.js');
+const { driversFor, driverPlatform, linkWanted, idleLinkHub } = require('./drivers.js');
 const held = require('../lighting-native/held.js');
 const { DEVICE_ID, MODEL, MAKER } = require('./link-lights.js');
 const { createSituation, createLabels } = require('./situation.js');
@@ -31,7 +33,15 @@ const leave = Sources.addSource(situation.source);
 const labels = createLabels({ read: readHubSettings });
 // Called by the drivers only after `loop` exists (from its ticks).
 const wantLink = () => linkWanted(store.peek(), loop.checking());
-const platform = driversFor({ dataDir: DATA_DIR, wantLink });
+// Only the real Xenon gets drivers (drivers.js driverPlatform), and Airflow never starts in a test process or a copy:
+// started, it read and at stop wrote its learning in the checkout's own data folder (a test that stops the routes,
+// 5 Dec 2026).
+const system = driverPlatform(process.env, process.platform, PORT);
+// Said once, so an install moved to another port (XENON_PORT) does not lose its fan control without a word.
+if (system === 'none' && PORT !== REAL_PORT && ['win32', 'linux'].includes(process.platform) && !process.env.NODE_TEST_CONTEXT && process.env.XENON_AIRFLOW !== '0') {
+  warn(`airflow: only the Xenon on port ${REAL_PORT} drives fans, this one is on ${PORT} (XENON_AIRFLOW=1 lets it)`);
+}
+const platform = driversFor({ platform: system, dataDir: DATA_DIR, wantLink });
 const live = createAirflowLive({ broadcast: broadcastSSE });
 // The fans climbed enough to be heard: why and for which program, once, on every screen
 // (unless switched off).
@@ -61,7 +71,7 @@ const leaveIdle = held.addIdle(() => {
 });
 
 let started = null;
-const start = () => (started ??= loop.start().catch((e) => warn(`airflow: could not start (${e.message})`)));
+const start = () => (started ??= system === 'none' ? Promise.resolve() : loop.start().catch((e) => warn(`airflow: could not start (${e.message})`)));
 const actions = createAirflowActions({ store, loop, start, hubLights: platform.hubLights, lastRise: rise.last });
 
 /**

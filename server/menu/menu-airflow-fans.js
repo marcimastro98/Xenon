@@ -1,7 +1,7 @@
 'use strict';
 // The Fans and Health tabs of the Xenon menu's Fans section (menu-airflow.js): every fan
-// and pump with its speed, who drives it and why, and its choices (left to the PC, where it
-// sits, a pump); then how the cooling holds up over the weeks (a new processor or card being
+// and pump with its speed, who drives it and why, and its choices (left to the PC, a pump,
+// finding which one it is, where it sits); then how the cooling holds up over the weeks (a new processor or card being
 // learned, dust, a fan slower than when it was checked, what cleaning gained) and the last fan
 // check. Pure.
 
@@ -19,6 +19,8 @@ const GAIN_FELT = 0.5;
 const NEW_PART_DAYS = 7;
 const DAY_MS = 86400000;
 const FAN_WHYS = Object.freeze(['readonly', 'leave', 'unchecked', 'three-pin', 'blind', 'unproven', 'brain', 'sensor', 'stall']);
+// Why a fan cannot be pointed out now (airflow/identify.js), each with a sentence. A pump has none: never.
+const IDENTIFY_WHYS = Object.freeze(['not-driving', 'not-driven', 'checking', 'hot', 'fast']);
 
 // A header that gave no speed and shows none: most likely nothing is plugged in.
 const isEmpty = (f) => f.why === 'blind' && !(Number(f.rpm) > 0);
@@ -28,6 +30,10 @@ const isEmpty = (f) => f.why === 'blind' && !(Number(f.rpm) > 0);
 function noteOf(f, v) {
   if (f.problem && Model.CHECK_PROBLEMS.includes(f.problem)) return { text: k(codeKey('airflow_problem_', f.problem)), tone: 'warn' };
   if (isEmpty(f)) return { text: k('airflow_fan_empty'), tone: 'none' };
+  // The speed beside it is another control's (a pump's speed wire on a board header): "it reports no
+  // speed" under 2,129 RPM read as the PC and Xenon both driving the pump (a beta tester, 4 Dec 2026).
+  const owner = f.why === 'blind' && f.speedOf ? v.fans.find((o) => o.id === f.speedOf) : null;
+  if (owner) return { text: k('airflow_fan_why_speed_of', { name: owner.name || owner.id }), tone: 'none' };
   // A pump the board runs at full speed is normal, not a 3-pin fan to fix in the BIOS.
   if (f.kind === 'pump' && f.why === 'three-pin') return { text: k('airflow_fan_why_pump_full'), tone: 'none' };
   if (f.why && FAN_WHYS.includes(f.why)) return { text: k(codeKey('airflow_fan_why_', f.why)), tone: ['stall', 'sensor', 'three-pin'].includes(f.why) ? 'warn' : 'none' };
@@ -57,6 +63,21 @@ function pumpRow(f, fan) {
   return toggleRow(id, k('airflow_fan_pump'), f.kind === 'pump', fan({ pump: true }), fan({ pump: false }), k('airflow_fan_pump_sub'));
 }
 
+// "Find this fan": Xenon runs it at full speed for a moment so the person can tell which one it
+// is, then say where it sits. A button only where it works now, else the reason in its place;
+// nothing for a pump, nor for a state this page does not know.
+const identifyAct = (f, what) => run({ type: 'airflowIdentify', fan: f.id, do: what });
+
+function identifyRow(f) {
+  const id = 'airflow-identify-' + f.id;
+  const label = k('airflow_fan_identify');
+  const act = (what) => identifyAct(f, what);
+  if (f.identify === 'on') return { kind: 'button', id, label, sub: k('airflow_fan_identify_on'), action: k('airflow_btn_stop'), act: act('stop'), primary: true };
+  if (f.identify === 'ready') return { kind: 'button', id, label, sub: k('airflow_fan_identify_sub'), action: k('airflow_btn_identify'), act: act('start') };
+  if (!IDENTIFY_WHYS.includes(f.identify)) return null;
+  return { kind: 'status', id, label, sub: k(codeKey('airflow_identify_why_', f.identify)), value: k('airflow_identify_no'), tone: 'none' };
+}
+
 /** One card per fan and pump (empty headers flagged, drawn apart); the drawer keeps their speeds current. */
 function fansTab(v) {
   const gpuControls = v.fans.filter((f) => f.source === 'gpu').length;
@@ -72,8 +93,9 @@ function fansTab(v) {
       rows: [
         toggleRow('airflow-leave-' + f.id, k('airflow_fan_leave'), f.leave, fan({ leave: true }), fan({ leave: false }), k('airflow_fan_leave_sub')),
         pumpRow(f, fan),
+        identifyRow(f),
         choiceRow('airflow-place-' + f.id, k('airflow_fan_place'), f.place || 'case', Model.PLACES.map((p) => [p, k('airflow_place_' + p)]), (p) => fan({ place: p })),
-      ],
+      ].filter(Boolean),
     };
   });
 }
@@ -113,4 +135,4 @@ function healthTab(v) {
   return rows;
 }
 
-module.exports = { fansTab, healthTab, set, CHECK, codeKey, NEW_PART_DAYS };
+module.exports = { fansTab, healthTab, set, CHECK, codeKey, nameOf, identifyAct, NEW_PART_DAYS, IDENTIFY_WHYS };

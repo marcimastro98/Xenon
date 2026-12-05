@@ -42,8 +42,8 @@ const GROUPS = Object.freeze({
     tools: ['get_pump_screen', 'show_on_pump', 'set_pump_setup', 'set_pump_style', 'set_pump_screen', 'set_pump_direct', 'add_pump_to_icue', 'choose_pump_picture'],
   },
   fans: {
-    about: 'the PC fans and pump driven by Xenon (Airflow): how they are and why, quieter or cooler, handing them back to the PC, turning it on, a fan left alone',
-    tools: ['get_fans', 'set_fan_mode', 'set_airflow'],
+    about: 'the PC fans and pump driven by Xenon (Airflow): how they are and why, quieter or cooler, handing them back to the PC, turning it on, a fan left alone, telling which fan is which',
+    tools: ['get_fans', 'set_fan_mode', 'set_airflow', 'identify_fan'],
   },
   my_bit: {
     about: 'the user\'s own Bit (the little companion on their dashboard): how it is and how rare, a move now, what it wears and what it can get, where it stands, its name',

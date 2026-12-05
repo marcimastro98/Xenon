@@ -10,7 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { driversFor, linuxLaptop, heldNote, notOnLaptop, linkWanted } = require('../airflow/drivers.js');
+const { driversFor, driverPlatform, linuxLaptop, heldNote, notOnLaptop, linkWanted } = require('../airflow/drivers.js');
 const { createSituation, createLabels, LABELS_EVERY_MS } = require('../airflow/situation.js');
 const LayerWhen = require('../js/layers/layer-when.js');
 
@@ -23,6 +23,64 @@ async function tmp(t) {
 test('drivers: a Mac gets none and says so', () => {
   const p = driversFor({ platform: 'darwin', dataDir: os.tmpdir() });
   assert.deepEqual([p.drivers.length, p.none], [0, 'platform']);
+});
+
+test('drivers: only the real Xenon drives fans: not a test process, not a copy on another port, unless told', () => {
+  assert.equal(driverPlatform({}, 'win32', 3030), 'win32');
+  assert.equal(driverPlatform({}, 'linux', 3030), 'linux');
+  assert.equal(driverPlatform({ NODE_TEST_CONTEXT: 'child-v8' }, 'win32', 3030), 'none');
+  assert.equal(driverPlatform({ NODE_TEST_CONTEXT: 'child' }, 'linux', 3030), 'none');
+  // A copy beside it (the restructure gate, the CI rigs, a side copy) is on another port.
+  assert.equal(driverPlatform({}, 'win32', 3039), 'none');
+  assert.equal(driverPlatform({ XENON_AIRFLOW: '1' }, 'win32', 3039), 'win32');
+  assert.equal(driverPlatform({ XENON_AIRFLOW: '0' }, 'win32', 3030), 'none');
+  // A test process never drives fans, even with the copy's switch left in the shell it runs from.
+  assert.equal(driverPlatform({ XENON_AIRFLOW: '1', NODE_TEST_CONTEXT: 'child-v8' }, 'win32', 3999), 'none');
+  // This file runs under node --test: the rule holds here, on Windows too.
+  assert.ok(process.env.NODE_TEST_CONTEXT, 'run this file with node --test');
+  assert.deepEqual(driversFor({ platform: driverPlatform(process.env, 'win32', 3030), dataDir: os.tmpdir() }).drivers, []);
+});
+
+// The engine's own Airflow, in a process that is not a test (as the gate's servers are), on another port, as
+// Windows: no fan driver module is ever loaded. Each one is replaced by a stand-in that only records its name, so
+// this test can never reach real fans, on the PC either, even when the rule breaks.
+const DRIVER_MODULES = ['driver-lhm.js', 'driver-link.js', 'driver-hwmon.js', 'watchdog.js'];
+const COPY_PROBE = `
+const Module = require('node:module');
+const path = require('node:path');
+const asked = [];
+const load = Module._load;
+Module._load = function (request, parent, isMain) {
+  const name = path.basename(request);
+  if (${JSON.stringify(DRIVER_MODULES)}.includes(name)) { asked.push(name); return new Proxy({}, { get: () => () => ({}) }); }
+  return load.call(this, request, parent, isMain);
+};
+Object.defineProperty(process, 'platform', { value: 'win32' });
+const airflow = require(process.argv[1]);
+airflow.start().then(() => { process.stdout.write(JSON.stringify({ asked, available: airflow.available() })); process.exit(0); });
+`;
+
+test('the engine run beside the real Xenon on another port loads no fan driver', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const env = { ...process.env, XENON_PORT: '3999' };
+  delete env.NODE_TEST_CONTEXT;
+  delete env.XENON_AIRFLOW;
+  const engine = require.resolve('../airflow/index.js');
+  const out = execFileSync(process.execPath, ['-e', COPY_PROBE, engine], { env, encoding: 'utf8', timeout: 60000 });
+  assert.deepEqual(JSON.parse(out.slice(out.lastIndexOf('{"asked"'))), { asked: [], available: false });
+});
+
+test('in a test process Airflow never starts: the data folder it would read and, at stop, write is left alone', async () => {
+  const { DATA_DIR } = require('../engine/paths.js');
+  const file = path.join(DATA_DIR, 'airflow-learned.json');
+  const stamp = () => fs.stat(file).then((s) => s.mtimeMs, () => null);
+  const before = await stamp();
+  // Run straight with node, not node --test, this process would be the real Xenon on 3030 and start Airflow for real.
+  assert.ok(process.env.NODE_TEST_CONTEXT, 'run this file with node --test');
+  const airflow = require('../airflow/index.js');
+  await airflow.start();
+  await airflow.stop();
+  assert.equal(await stamp(), before);
 });
 
 test('drivers: Linux gets hwmon, which answers "laptop" on a laptop before touching anything', async () => {

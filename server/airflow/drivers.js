@@ -10,6 +10,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { writeFileAtomic } = require('../files/atomic-write.js');
+const { REAL_PORT } = require('../engine/real-port.js');
 
 const HELD_FILE = 'airflow-held.json';
 const HELD_MAX_BYTES = 256 * 1024;
@@ -113,6 +114,22 @@ function linkDriver(platform, wanted, lights) {
 }
 
 /**
+ * The system whose fan drivers an engine gets: only the real Xenon's. None in a test process (node --test sets
+ * NODE_TEST_CONTEXT in each test file's process) or in a copy run beside it on another port (the restructure gate,
+ * the CI rigs, a side copy). Four tests load the engine's routes, and loading them starts Airflow: on a PC with Xenon
+ * installed, the real drivers deleted that app's live fan commands to the sensor service and handed its fans back to
+ * the firmware (5 Dec 2026). XENON_AIRFLOW=1 lets a copy drive fans anyway (a try on real fans), never a test
+ * process: left in the shell `npm test` runs from, it brought the real drivers back. XENON_AIRFLOW=0 keeps the real
+ * one off. The pump screens hold the same rule (pump-screen/direct-start.js).
+ * @param {Record<string, string | undefined>} env @param {string} platform @param {number} port the engine's
+ */
+function driverPlatform(env, platform, port) {
+  if (env.NODE_TEST_CONTEXT || env.XENON_AIRFLOW === '0') return 'none';
+  if (env.XENON_AIRFLOW === '1') return platform;
+  return port === REAL_PORT ? platform : 'none';
+}
+
+/**
  * @param {{ platform?: string, dataDir: string, laptop?: () => Promise<boolean>, wantLink?: () => boolean }} opts
  *   laptop: this OS's own test by default; wantLink: whether the person lets Xenon take a LINK hub
  * @returns {{ drivers: any[], none: string|null, stop: () => void, hubLights: () => string|null }}
@@ -133,4 +150,4 @@ function driversFor({ platform = process.platform, dataDir, laptop = platform ==
   return { drivers: [notOnLaptop(hwmon, laptop), link], none: null, stop: () => watchdog.stop(), hubLights: lights.why };
 }
 
-module.exports = { driversFor, linuxLaptop, heldNote, notOnLaptop, linkWanted, idleLinkHub, HELD_FILE };
+module.exports = { driversFor, driverPlatform, linuxLaptop, heldNote, notOnLaptop, linkWanted, idleLinkHub, HELD_FILE };

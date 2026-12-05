@@ -9,7 +9,7 @@ const Model = require('../js/airflow/airflow-model.js');
  * What a driver reports for one channel.
  * @typedef {{ id: string, name: string, labelKey?: string, kind?: 'fan'|'pump', source: 'mb'|'gpu'|'hub',
  *   controllable: boolean, zeroByDefault?: boolean, rpm?: number|null, duty?: number|null, tach?: string|null,
- *   place?: string, beta?: boolean }} Found (place: the driver's own guess, e.g. an AIO kit's fans on the radiator;
+ *   place?: string, beta?: boolean, settleMs?: number }} Found (place: the driver's own guess, e.g. an AIO kit's fans on the radiator;
  *   beta: a control Xenon never tried on real hardware, driven only once the check saw it go back)
  */
 
@@ -65,7 +65,9 @@ function rpmOf(f, calib, tachs) {
   return v.length ? Math.min(...v) : null;
 }
 
-// Why Xenon does not drive a channel it can see, or null when it does.
+// Why Xenon does not drive a channel it can see, or null when it does. NOT_DRIVEN lists them for the menu, which
+// offers what only a driven channel uses (menu-airflow.js, the radiator's room air).
+const NOT_DRIVEN = Object.freeze(['readonly', 'leave', 'unchecked', 'three-pin', 'blind', 'unproven']);
 function notDrivenWhy(f, prefs) {
   if (!f.controllable) return 'readonly';
   if (prefs.leave) return 'leave';
@@ -78,7 +80,7 @@ function notDrivenWhy(f, prefs) {
   return null;
 }
 
-function channelOf(f, prefs, labels, tachs) {
+function channelOf(f, prefs, labels, tachs, owner) {
   const place = prefs.place;
   const name = (f.labelKey && labels[f.labelKey]) || f.name;
   // The name the person gave it counts too: a header they called 'pump' is one, never stopped.
@@ -101,6 +103,9 @@ function channelOf(f, prefs, labels, tachs) {
     beta: f.beta === true,
     controllable: why == null,
     why,
+    // The control whose speed this header shows, when the check paired the header's own reading with
+    // that one: a LINK pump's speed wire on the board's CPU_FAN header. Its own output moves nothing seen.
+    speedOf: why === 'blind' ? owner : null,
     hasTach: c ? c.hasTach : Number.isFinite(f.rpm),
     maxRpm: c?.maxRpm ?? null,
     minDuty: c?.minDuty ?? null,
@@ -115,6 +120,8 @@ function channelOf(f, prefs, labels, tachs) {
     deps: depsFor(place, kind),
     rpm: rpmOf(f, c, tachs),
     duty: Number.isFinite(f.duty) ? f.duty : null,
+    // How long this control's fans take to reach a new speed, when its driver says (the LINK hub).
+    settleMs: Number.isFinite(f.settleMs) ? f.settleMs : null,
   };
 }
 
@@ -124,16 +131,19 @@ function channelOf(f, prefs, labels, tachs) {
  */
 function buildInventory({ found, model, labels = {}, tachs = {} }) {
   const m = Model.normalize(model);
-  const out = [];
-  const ids = new Set();
+  const byId = new Map();
   for (const f of Array.isArray(found) ? found : []) {
-    if (!f || !Model.isFanId(f.id) || ids.has(f.id) || typeof f.name !== 'string') continue;
-    ids.add(f.id);
+    if (!f || !Model.isFanId(f.id) || byId.has(f.id) || typeof f.name !== 'string') continue;
+    byId.set(f.id, f);
+  }
+  const list = [...byId.values()];
+  // Which control each speed reading follows, as the check paired them.
+  const owners = new Map(list.flatMap((f) => (m.fans[f.id]?.calib?.tachs || []).map((tach) => [tach, f.id])));
+  return list.map((f) => {
     // A fan the person never touched has no saved entry: its place is guessed.
     const prefs = m.fans[f.id] || { ...Model.normalizeFan({}), place: guessPlace(f) };
-    out.push(channelOf(f, prefs, labels, tachs));
-  }
-  return out;
+    return channelOf(f, prefs, labels, tachs, owners.get(f.tach) ?? null);
+  });
 }
 
-module.exports = { buildInventory, fanId, depsFor, rpmAt };
+module.exports = { buildInventory, fanId, depsFor, rpmAt, NOT_DRIVEN };

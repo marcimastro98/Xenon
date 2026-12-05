@@ -4,11 +4,13 @@
 // refuses the installed app's port and any folder it did not make; it stops what it started.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 import {
   CUTS, MARKER_ADDRESS, RESIZE_NOTICE, build, cutProblems, cutsFor, engineFiles, mustBeSideCopy, onlyResizeNotice, placeCuts, recordUntilSame, run, sidePort, sideRoot,
@@ -168,4 +170,75 @@ test('a recording that differs only by the resize notice is made again, twice at
   assert.deepEqual([real.again, real.problems], [1, [other]], 'what the second recording shows is what is reported');
   assert.deepEqual(await tried([[notice]], [0, 1]), { code: 1, again: 1, problems: [], recorded: 2, said: ['Recorded again (1 of 2 at most): the only difference was the notice "ResizeObserver loop completed with undelivered notifications." on desktop widgets 2, which an engine gives on some runs and not on others.'] });
   assert.deepEqual((await tried([[notice]], [1])).recorded, 1, 'a recording that failed is not compared');
+});
+
+// The real Windows fan driver with the copy's cuts made, loaded where it lives so its own requires resolve.
+function cutLhmDriver() {
+  const file = path.join(SERVER, 'airflow', 'driver-lhm.js');
+  let text = readFileSync(file, 'utf8');
+  let made = 0;
+  for (const [from, to] of CUTS) if (text.includes(from)) { text = text.replace(from, () => to); made += 1; }
+  const mod = { exports: {} };
+  vm.runInThisContext(`(function (exports, require, module, __filename, __dirname) {${text}\n})`, { filename: file })(mod.exports, createRequire(file), mod, file, path.dirname(file));
+  return { made, createLhmDriver: mod.exports.createLhmDriver };
+}
+
+test("a copy never deletes, overrides or outranks the installed app's fan commands to the sensor service", async (t) => {
+  const require = createRequire(import.meta.url);
+  const { createFanFiles } = require('../airflow/fan-files.js');
+  const real = require('../airflow/driver-lhm.js');
+  const cut = cutLhmDriver();
+  assert.equal(cut.made, 4, 'the four cuts of the fan driver');
+  const NOW = 1_800_000_000_000;
+  const root = mkdtempSync(path.join(os.tmpdir(), 'xenon-side-copy-lhm-'));
+  const files = createFanFiles();
+  t.after(() => { void files.close(); rmSync(root, { recursive: true, force: true }); });
+  mkdirSync(path.join(root, 'fan'));
+  const status = {
+    v: 1, at: NOW, gen: 1700, guard: null, hot: false, lhm: true,
+    controls: [{ k: 0, id: '/lpc/it8689e/0/control/2', hw: 'Chip', type: 'mb', name: 'Fan Control #3', min: 0, max: 100, value: 25, held: 'set', duty: 25, restorable: true }],
+    fans: [{ id: '/lpc/it8689e/0/fan/2', name: 'Fan #3', rpm: 530 }],
+    temps: { cpu: 46.5, gpu: 38, gpuHot: null, liquid: null }, power: { cpu: 41.2, gpu: 20 },
+  };
+  writeFileSync(path.join(root, 'fan.json'), JSON.stringify({ at: NOW, data: status }));
+  utimesSync(path.join(root, 'fan.json'), NOW / 1000, NOW / 1000);
+  await files.stat(root);
+  // The installed app's live command, half a second old: its case fan at 25 %. Next to it, a hello an earlier copy
+  // left when it was killed (a minute and a second old by its seq), and two names never a copy's to delete: a hello
+  // under a minute old and an old command.
+  const installed = `fan-1700-${NOW - 500}-c0_25`;
+  const leftover = `fan-0-${NOW - 61000}`;
+  const kept = [`fan-0-${NOW - 30000}`, `fan-1700-${NOW - 120000}-c0_25`];
+  // What the service obeys: the newest valid name (fan-hands.ps1 Get-FanCommandName), a command only with a gen.
+  const grammar = new RegExp(/\$FanNameRe = '([^']+)'/.exec(readFileSync(path.join(SERVER, 'fan-hands.ps1'), 'utf8'))[1]);
+  const names = () => readdirSync(path.join(root, 'fan')).sort();
+  const obeyed = () => names().filter((n) => grammar.test(n)).sort((x, y) => Number(grammar.exec(y)[2]) - Number(grammar.exec(x)[2]))[0];
+  // The folder after each step: the start, a fan asked for, then nothing asked and the end.
+  const drive = async (make) => {
+    for (const name of names()) rmSync(path.join(root, 'fan', name));
+    for (const name of [installed, leftover, ...kept]) writeFileSync(path.join(root, 'fan', name), '');
+    const driver = make({ service: { readingsDir: root, state: async () => ({ running: true, outdated: false }) }, files, now: () => NOW });
+    await driver.clear();
+    const seen = { started: names() };
+    const id = Object.keys((await driver.poll()).duty)[0];
+    await driver.apply({ [id]: { action: 'set', duty: 60 } });
+    seen.asked = names();
+    seen.obeyed = obeyed();
+    await driver.apply({});
+    await driver.release();
+    seen.ended = names();
+    return seen;
+  };
+  const copy = await drive(cut.createLhmDriver);
+  assert.deepEqual(copy.started, [installed, ...kept].sort(), 'only the stale hello is gone');
+  assert.deepEqual(copy.asked, [`fan-0-${NOW - 60000}`, installed, ...kept].sort(), 'asked for a fan, it still only says hello');
+  assert.equal(copy.obeyed, installed, 'the installed command is the one the service obeys');
+  assert.deepEqual(copy.ended, [`fan-0-${NOW + 2 - 60000}`, installed, ...kept].sort());
+  assert.ok(grammar.test(`fan-0-${NOW + 2 - 60000}`), 'a hello the service reads, so it keeps answering for the copy');
+  // The uncut driver, as copies were before: the installed command deleted, a command of its own, then every fan
+  // handed back to the firmware.
+  const uncut = await drive(real.createLhmDriver);
+  assert.deepEqual(uncut.started, []);
+  assert.deepEqual(uncut.asked, [`fan-1700-${NOW}-c0_60`]);
+  assert.deepEqual(uncut.ended, [`fan-1700-${NOW + 2}`]);
 });

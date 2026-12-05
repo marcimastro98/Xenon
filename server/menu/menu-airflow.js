@@ -9,8 +9,9 @@
 const Model = require('../js/airflow/airflow-model.js');
 const { k, run, open, choiceRow, toggleRow } = require('./menu-rows.js');
 const { agoText } = require('./menu-now.js');
-const { fansTab, healthTab, set, CHECK, codeKey } = require('./menu-airflow-fans.js');
+const { fansTab, healthTab, set, CHECK, codeKey, nameOf, identifyAct } = require('./menu-airflow-fans.js');
 const { accessCommand } = require('../airflow/linux-access.js');
+const { NOT_DRIVEN } = require('../airflow/inventory.js');
 const { hwTempUnitOf } = require('../settings/hw-temp-unit.js');
 const { foundLines, hubAction, howItThinks } = require('./menu-airflow-found.js');
 
@@ -91,6 +92,13 @@ function endedLine(v) {
   return { text: k(codeKey('airflow_check_end_', CHECK_ENDS.includes(e.why) ? e.why : 'other')), tone: 'warn' };
 }
 
+// A fan being pointed out runs at full speed, hidden from the brain on purpose (airflow/loop.js):
+// the top names it with the way to stop it, whichever card is open or closed.
+function identifyHead(v, f) {
+  const gpuControls = v.fans.filter((x) => x.source === 'gpu').length;
+  return { title: nameOf(f, gpuControls), line: k('airflow_fan_identify_on'), tone: 'none', actions: [{ label: k('airflow_btn_stop'), act: identifyAct(f, 'stop'), primary: true }] };
+}
+
 function headOf(v, step) {
   if (v.state === 'unavailable') return unavailableHead(v);
   if (v.state === 'checking') {
@@ -100,6 +108,8 @@ function headOf(v, step) {
       progress: Math.round((v.check?.progress || 0) * 100), actions: [{ label: k('airflow_btn_stop'), act: run(STOP) }],
     };
   }
+  const pointed = v.fans.find((f) => f.identify === 'on');
+  if (pointed) return identifyHead(v, pointed);
   const live = v.state === 'driving' || v.state === 'watching';
   const title = v.state === 'off' && step === 1 ? 'airflow_state_off_new' : 'airflow_state_' + v.state;
   // The first step already offers the check; later, fans found since then get it at the top.
@@ -164,6 +174,11 @@ function optionsTab(v) {
     toggleRow('airflow-zero', k('airflow_allow_zero'), v.options.allowZero, set({ allowZero: true }), set({ allowZero: false }), k('airflow_allow_zero_sub')),
     toggleRow('airflow-rise', k('airflow_rise_alert'), v.options.riseAlert, set({ riseAlert: true }), set({ riseAlert: false }), k('airflow_rise_alert_sub')),
   );
+  // Only with a liquid cooler Xenon drives: a pump, or fans placed on the radiator, it can set (brain.js
+  // hasRadiator reads the driven channels only). A fan the safety layer handed back for now still counts.
+  if (v.fans?.some((f) => (f.kind === 'pump' || f.place === 'radiator') && !NOT_DRIVEN.includes(f.why))) {
+    rows.push(toggleRow('airflow-room-air', k('airflow_room_air'), v.options.roomAir === true, set({ roomAir: true }), set({ roomAir: false }), k('airflow_room_air_sub')));
+  }
   const link = linkHubRow(v);
   if (link) rows.push(link);
   rows.push(

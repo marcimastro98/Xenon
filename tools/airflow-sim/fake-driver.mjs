@@ -32,6 +32,7 @@ export function createFakeDriver(bench, opts = {}) {
     labelKey: `mb|${c.id}`, source: c.id.includes(':gpu:') ? 'gpu' : 'mb', controllable: true,
     zeroByDefault: c.id.includes(':gpu:'), rpm: c.tach ? reading.tachs[c.tach] ?? null : null,
     tach: c.tach, duty: reading.duty[c.id], held: held.has(c.id) ? 'set' : null, min: c.floor || 0,
+    ...(Number.isFinite(c.settleMs) ? { settleMs: c.settleMs } : {}),
   });
 
   return {

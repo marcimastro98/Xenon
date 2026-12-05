@@ -2,8 +2,8 @@
 // A copy of this checkout's engine that can stay up longer than a minute without
 // touching the PC it runs on: it gets its own port, data, home and temp folders, and
 // the code that would act on the PC (the logon task, the links in the user's home,
-// the helper and capture installs, the updaters, the paired-device certificate) is cut
-// out first. Each cut names one line of the engine and must be found in exactly one
+// the helper and capture installs, the updaters, the paired-device certificate, the
+// commands to the sensor service's fan hands) is cut out first. Each cut names one line of the engine and must be found in exactly one
 // file; when a cut no longer fits, nothing starts. The copy answers a marker file,
 // which the page check asks for before it opens a page.
 //

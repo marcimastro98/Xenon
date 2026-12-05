@@ -29,12 +29,14 @@ test('fanControl follows whether Airflow can reach fans here', () => {
 test('every Airflow action is dispatched to Airflow\'s one rule set', async () => {
   const airflow = fakeAirflow(true);
   const caps = createCapabilities({ airflow });
-  for (const type of ['airflowGet', 'airflowMode', 'airflowSet', 'airflowCheck']) assert.deepEqual(await caps.run({ type }), { ok: true });
-  assert.deepEqual(airflow.ran, ['airflowGet', 'airflowMode', 'airflowSet', 'airflowCheck']);
+  const types = Catalog.CAPABILITIES.map((c) => c.type);
+  for (const type of types) assert.deepEqual(await caps.run({ type }), { ok: true });
+  assert.deepEqual(airflow.ran, types);
 });
 
-test('a phone may change the mode and the choices, never start the fan check', () => {
-  for (const type of ['airflowMode', 'airflowSet', 'airflowGet']) assert.ok(FREE.has(type), type);
+test('a phone may change the mode and the choices and point a fan out, never start the fan check', () => {
+  for (const type of ['airflowMode', 'airflowSet', 'airflowGet', 'airflowIdentify']) assert.ok(FREE.has(type), type);
+  assert.deepEqual(remoteMayRun({ type: 'airflowIdentify', fan: 'lhm:chip0:0', do: 'start' }, {}), { ok: true }, 'one fan, for seconds, phone in hand at the case');
   assert.equal(FREE.has('airflowCheck'), false);
   assert.equal(remoteMayRun({ type: 'airflowCheck', do: 'start' }, {}).ok, false, 'the check runs every fan loud for minutes');
   assert.deepEqual(remoteMayRun({ type: 'airflowMode', mode: 'quiet' }, {}), { ok: true });
@@ -42,7 +44,7 @@ test('a phone may change the mode and the choices, never start the fan check', (
 
 test('the catalog offers the model\'s modes, needs fanControl, and names no raw speed', () => {
   const list = Catalog.CAPABILITIES;
-  assert.deepEqual(list.map((c) => c.type).sort(), ['airflowCheck', 'airflowGet', 'airflowMode', 'airflowSet']);
+  assert.deepEqual(list.map((c) => c.type).sort(), ['airflowCheck', 'airflowGet', 'airflowIdentify', 'airflowMode', 'airflowSet']);
   const mode = list.find((c) => c.type === 'airflowMode');
   assert.deepEqual(mode.params[0].options, [...Model.MODES]);
   for (const c of list) {
@@ -85,7 +87,7 @@ test('SDK: a read-only airflow stream and a fans category with the mode alone', 
   assert.ok(SDK.SDK_STREAMS.includes('airflow'));
   assert.deepEqual([...SDK.SDK_ACTION_CATEGORIES.fans], ['airflowMode']);
   const granted = Object.values(SDK.SDK_ACTION_CATEGORIES).flat();
-  for (const type of ['airflowSet', 'airflowCheck', 'airflowGet']) assert.ok(!granted.includes(type), `${type} is never a widget's`);
+  for (const type of ['airflowSet', 'airflowCheck', 'airflowGet', 'airflowIdentify']) assert.ok(!granted.includes(type), `${type} is never a widget's`);
 });
 
 test('SDK: the bridge pulls /airflow every 2 s while the widget is seen, through the reader', () => {

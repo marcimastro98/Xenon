@@ -1,9 +1,9 @@
 'use strict';
 // Airflow's live event: the engine publishes a status every tick it runs (loop.js),
 // the dashboards hear 'airflow' only when something they show changed: the state, the
-// mode, the headline reason, the check's step, who drives a fan or why not. Speeds
-// move every second and are not a reason to redraw a menu; the Fans section reads
-// them itself while it is open (GET /airflow). A reason that flips every second
+// mode, the headline reason, the check's step, who drives a fan or why not, the fan being
+// pointed out (identify.js). Speeds move every second and are not a reason to redraw a menu;
+// the Fans section reads them itself while it is open (GET /airflow). A reason that flips every second
 // (a short peak let pass, then idle) is told at most every MIN_GAP_MS, the latest one
 // last, so every open menu does not read the fans again each second.
 
@@ -19,7 +19,7 @@ function signature(s) {
     s.check ? [s.check.phase, Math.floor((s.check.progress || 0) * 100 / PROGRESS_STEP)] : null,
     s.lastCheck?.at ?? null, s.checkEnded?.at ?? null,
     (s.fans || []).map((f) => [f.id, f.xenon, f.why]),
-    s.unavailable,
+    s.unavailable, s.identify ?? null,
   ]);
 }
 

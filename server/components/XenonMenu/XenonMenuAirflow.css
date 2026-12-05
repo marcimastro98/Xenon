@@ -73,7 +73,7 @@
 .xm-air-tabs { --xm-tabs-top: 0px; }
 .xm-air-tabs .xm-wtab { min-height: 44px; }
 
-.xm-air-fans { display: flex; flex-direction: column; gap: var(--space-2); }
+.xm-air-fans { display: flex; flex-direction: column; gap: var(--space-2); container-type: inline-size; }
 .xm-air-fan { background: var(--cst-well); border-radius: 10px; overflow: hidden; }
 .xm-air-fantop {
   appearance: none; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 10px 16px;
@@ -95,10 +95,20 @@
 .xm-air-emptyfans[open] { padding-bottom: 12px; }
 .xm-air-emptyfans .xm-air-fan { background: var(--cst-sheet); }
 
-/* A phone: the speed goes under the name, the badge stays in reach. */
+/* A phone: the speed goes under the name, the badge stays beside it. The words take what the
+   icon and the badge leave (a fixed share put the badge on a row of its own under the icon). */
 @media (max-width: 480px) {
   .xm-air-fantop { flex-wrap: wrap; row-gap: 4px; }
-  .xm-air-fantop .xm-words { flex-basis: calc(100% - 100px); }
+  .xm-air-fantop .xm-words { flex: 1 1 0; }
   .xm-air-speed { order: 3; flex-basis: 100%; padding-inline-start: 36px; text-align: start; }
+  .xm-air-fantop:has(.xm-sub) > :is(.xm-ic, .xm-air-by) { align-self: flex-start; } /* beside the name, not the note */
   .xm-air-steplist { font-size: 12px; }
+}
+/* A narrow column beside the menu's list (a tablet): a card with a note does the same, or the
+   note is squeezed into four lines between the icon and the speed. */
+@container (max-width: 620px) {
+  .xm-air-fantop:has(.xm-sub) { flex-wrap: wrap; row-gap: 4px; }
+  .xm-air-fantop:has(.xm-sub) .xm-words { flex: 1 1 0; }
+  .xm-air-fantop:has(.xm-sub) .xm-air-speed { order: 3; flex-basis: 100%; padding-inline-start: 36px; text-align: start; }
+  .xm-air-fantop:has(.xm-sub) > :is(.xm-ic, .xm-air-by) { align-self: flex-start; }
 }

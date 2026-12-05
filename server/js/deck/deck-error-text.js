@@ -64,6 +64,13 @@
     // Airflow (airflow/actions.js).
     airflow_off: ['deck_err_airflow_off', 'Airflow is off: turn it on in the Xenon menu, Fans'],
     needs_check: ['deck_err_needs_check', 'run the fan check first, in the Xenon menu, Fans'],
+    // Pointing one fan out (airflow/identify.js): the words its card shows where it cannot.
+    fans_not_driven: ['airflow_identify_why_not_driving', 'Xenon can spin up a fan only while it drives the fans'],
+    fan_not_driven: ['airflow_identify_why_not_driven', 'the PC has this fan, so Xenon cannot spin it up'],
+    fan_check_running: ['airflow_identify_why_checking', 'wait for the fan check to finish'],
+    fans_at_full: ['airflow_identify_why_hot', 'every fan is at full speed now: try again once it has cooled down'],
+    fan_near_full: ['airflow_identify_why_fast', 'this fan is already near its top speed, so it would not stand out: try again with the PC at rest'],
+    fan_is_pump: ['airflow_identify_why_pump', 'a pump is never sped up to point it out'],
     // The home cameras (smart-home/camera-show.js).
     no_cameras: ['deck_err_no_cameras', 'no camera is connected: add Home Assistant or UniFi Protect in Settings'],
     no_camera: ['deck_err_no_camera', 'no camera has that name: check it on the key'],

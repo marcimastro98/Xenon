@@ -503,7 +503,7 @@ test('the card and the picture take those proportions, the picture turned back t
   assert.ok(frameRule.includes('width: var(--xm-pump-fw, 100%); height: var(--xm-pump-fh, 100%)'), 'the page at the panel size');
   assert.ok(frameRule.includes('rotate(var(--xm-pump-turn, 0deg))'), 'turned back');
   const face = readFileSync(new URL('../components/PumpFace/PumpFace.css', import.meta.url), 'utf8');
-  assert.ok(face.includes('.pf-stage[data-rotate="90"], .pf-stage[data-rotate="270"] { inset: auto; left: 50%; top: 50%; width: 100vh; height: 100vw; }'), 'a quarter turn swaps the stage sides');
+  assert.ok(face.includes('.pf-stage[data-rotate="90"], .pf-stage[data-rotate="270"] { inset: auto; left: 50%; top: 50%; width: calc(100vh * var(--xe-vp, 1)); height: calc(100vw * var(--xe-vp, 1)); }'), 'a quarter turn swaps the stage sides');
 });
 
 test('no picture on a paired phone, for a pump not set up yet, or once no pump is picked', () => {

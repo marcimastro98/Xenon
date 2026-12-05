@@ -29,6 +29,8 @@ function fanOf(c, verdict, out, driving) {
     xenon: driving && v?.action === 'set',
     planned: out?.duties?.[c.id] ?? null,
     why: c.why ?? (v?.action === 'firmware' ? v.why : null),
+    // A header that only shows another control's speed (inventory.js): the menu names that one.
+    speedOf: c.speedOf ?? null,
   };
 }
 

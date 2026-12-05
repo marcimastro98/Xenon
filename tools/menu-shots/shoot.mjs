@@ -8,7 +8,8 @@
 //   MENU_FIND=posizione  adds a picture of the search for that text (menu rows and Settings rows).
 // The pump card's picture is the real pump page, served by tools/pump-face-shots next to the menu.
 //   MENU_AIRFLOW=new  shows the Fans section before the fan check instead of a PC Xenon drives;
-//   MENU_AIRFLOW=hub  the same with an iCUE LINK hub Xenon may not use yet.
+//   MENU_AIRFLOW=hub  the same with an iCUE LINK hub Xenon may not use yet;
+//   MENU_AIRFLOW=spin the driven PC while its front fan is pointed out (the fans-find picture).
 
 import { createServer } from 'node:http';
 import { mkdir, readFile } from 'node:fs/promises';
@@ -145,6 +146,16 @@ async function main() {
             // The top of Fans: what it found, the first steps, how Airflow thinks.
             ['fans-top', () => page.locator('.xm-air-head').evaluate((n) => n.scrollIntoView({ block: 'start' }))],
             ['fans-list', () => page.locator('.xm-air-tabs .xm-wtab').nth(1).click()],
+            // The board header that only shows the pump's speed (fixture.mjs), in the middle of the picture.
+            ['fans-wire', async () => { const c = page.locator('.xm-air-fan[data-fan="lhm:chip0:4"]'); if (await c.count()) await c.evaluate((n) => n.scrollIntoView({ block: 'center' })); }],
+            // A fan's card opened on "Find this fan" (the button, or Stop with MENU_AIRFLOW=spin), then the
+            // card of a fan the PC has, where the reason stands in the button's place.
+            ...[['fans-find', 'lhm:chip0:0'], ['fans-find-no', 'lhm:gpu0:0']].map(([name, id]) => [name, async () => {
+              const top = page.locator(`.xm-air-fan[data-fan="${id}"] .xm-air-fantop`);
+              if (!(await top.count())) return;
+              await top.click();
+              await page.locator(`[data-row="airflow-identify-${id}"]`).evaluate((n) => n.scrollIntoView({ block: 'center' }));
+            }]),
             // The headers with nothing plugged in, opened (when the fixture has any).
             ['fans-empty', async () => { const s = page.locator('.xm-air-emptyfans summary'); if (await s.count()) { await s.click(); await s.evaluate((n) => n.scrollIntoView({ block: 'start' })); } }],
             ...['fans-health', 'fans-options'].map((name, i) => [name, () => page.locator('.xm-air-tabs .xm-wtab').nth(i + 2).click()])];

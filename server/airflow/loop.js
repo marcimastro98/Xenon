@@ -16,17 +16,15 @@ const { mergePolls } = require('./sense.js');
 const Check = require('./loop-check.js');
 const { statusOf } = require('./loop-status.js');
 const { createSaves, SAVE_EVERY_MS } = require('./loop-save.js');
-const { createAvailability, AVAILABLE_EVERY_MS } = require('./loop-available.js');
+const { createAvailability, reaching, AVAILABLE_EVERY_MS, WAKE_MS } = require('./loop-available.js');
 const { createDriverCalls } = require('./loop-drivers.js');
 const { createLearning, localDay } = require('./loop-learning.js');
+const { createIdentify } = require('./identify.js');
 
 const TICK_MS = 1000;
 const STUCK_MS = 10000;   // a tick still running after this hangs: the fans go back to the PC
 const CHECK_WAIT_MS = 15000; // a check asked for while no driver answers yet waits this long, then says so
-// The Windows sensor service reads the fans only while the engine asks: a hello wakes
-// it and it answers a few seconds later. Until then it counts as reachable (the menu
-// offers the fan check, not a fix) and look() reads again; silent this long, it is not.
-const WAKE_MS = 15000;
+// A sleeping sensor service (loop-available.js reaching) is read again this often by look().
 const WAKE_RETRY_MS = 1500;
 
 /**
@@ -46,6 +44,7 @@ function createAirflowLoop({
   const release = (d) => calls.run(d, (x) => x.release());
   const availability = createAvailability({ drivers, letGo: release });
   const learning = createLearning({ store, parts, warn });
+  const identify = createIdentify({ clock });
   const st = {
     learned: null, last: null, brain: null, brainKey: '', health: null, shadow: null,
     check: null, wantedAt: null, ended: null, channels: [],
@@ -77,14 +76,15 @@ function createAirflowLoop({
   function brainStep(snap, channels, model, now) {
     const driven = channels.filter((c) => c.controllable);
     const watching = model.drive !== 'on' || model.mode === 'pc';
-    const rpm = Object.fromEntries(channels.map((c) => [c.id, c.rpm]));
+    // A fan being pointed out (identify.js) reads to the brain at the speed the brain asked of it.
+    const rpm = identify.unseen(Object.fromEntries(channels.map((c) => [c.id, c.rpm])), now);
     const ctx = { ...situation(now), mode: model.mode, slider: model.slider, allowZero: model.options.allowZero, options: model.options, untrusted: st.untrusted, stalled: safety.stalled(), driving: !watching };
     const out = driven.length ? brainFor(driven).tick({ at: now, temps: snap.temps, power: snap.power, rpm, duty: snap.duty }, ctx) : null;
     // Watching, nothing was asked of the fans: a fan the PC stopped is no stall of ours.
     const judged = watching ? driven.map((c) => ({ ...c, hasTach: false })) : driven;
     const verdict = safety.check({
       temps: snap.temps, power: snap.power, channels: judged,
-      plan: { at: now, targets: out?.duties || {}, allowZero: model.options.allowZero },
+      plan: { at: now, targets: identify.targets(out, !watching, now), allowZero: model.options.allowZero },
     });
     st.untrusted = verdict.untrusted;
     if (out && model.drive === 'shadow') st.shadow.observe({ at: now, channels, rpm, duties: out.duties, predicted: out.predicted, targets: out.targets });
@@ -139,15 +139,6 @@ function createAirflowLoop({
     catch (e) { warn(`airflow: the fan check could not be saved (${e.code || e.message})`); st.ended = { at: now, ok: false, why: 'save' }; }
   }
 
-  // Reachable: a driver answered, or one that can run was asked only a moment ago.
-  function reaching(snap, now) {
-    if (snap.answering.length) { st.wake = null; return true; }
-    if (!st.usable.length) return false;
-    if (!st.wake || now - st.wake.last > WAKE_MS) st.wake = { from: now, last: now };
-    st.wake.last = now;
-    return now - st.wake.from < WAKE_MS;
-  }
-
   // One reading of every usable driver, joined with the person's choices.
   async function sense(now, model, recheck = false) {
     await load();
@@ -176,15 +167,14 @@ function createAirflowLoop({
     else ({ verdict, out } = brainStep(snap, channels, model, now));
     await act(st.check != null || (model.drive === 'on' && model.mode !== 'pc'), verdict);
     if (view?.done) await endCheck(view, verdict, channels, now);
-    publish({ at: now, model: store.peek() || model, channels, verdict, out, view, answering: reaching(snap, now), temps: snap.temps });
+    publish({ at: now, model: store.peek() || model, channels, verdict, out, view, answering: reaching(st, snap, now), temps: snap.temps });
     await saves.due(st, now);
   }
 
   function publish(s) {
-    st.status = {
-      ...statusOf({ ...s, driving: st.driving, unavailable: none ? { pc: none } : st.unavailable, shadow: st.shadow, health: st.health, wanted: st.wantedAt != null }),
-      checkEnded: st.ended,
-    };
+    const status = statusOf({ ...s, driving: st.driving, unavailable: none ? { pc: none } : st.unavailable, shadow: st.shadow, health: st.health, wanted: st.wantedAt != null });
+    // A fan being pointed out goes back unless this status is of a tick that put it through.
+    st.status = { ...status, checkEnded: st.ended, identify: identify.settle(status, s) };
     onStatus(st.status);
   }
 
@@ -238,7 +228,7 @@ function createAirflowLoop({
     // A hello holds no fan: it only has a sleeping service read them.
     const asleep = st.usable.filter((d) => !snap.answering.includes(d.id));
     await Promise.all(asleep.map((d) => calls.run(d, (x) => x.hello()).catch(() => {})));
-    const answering = reaching(snap, now);
+    const answering = reaching(st, snap, now);
     publish({ at: now, model, channels, answering, temps: snap.temps });
     if (!snap.answering.length && answering) lookAgain();
     return st.status;
@@ -271,6 +261,8 @@ function createAirflowLoop({
     checking: () => st.check != null || st.wantedAt != null,
     cancelCheck() { st.wantedAt = null; st.check?.cancel('cancel'); },
     status: () => st.status,
+    /** Points one fan out for a moment: start(id), stop(), state(id) (identify.js). */
+    identify,
     /** Learns this PC again from scratch (a new cooler, case or fans): the choices and fan checks stay. */
     async relearn() {
       await st.ticking;
@@ -291,6 +283,7 @@ function createAirflowLoop({
       if (st.again) timers.clearTimeout?.(st.again);
       Object.assign(st, { timer: null, again: null });
       st.check?.cancel('stop');
+      identify.stop();
       await st.ticking;
       await rest();
     },

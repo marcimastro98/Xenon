@@ -27,6 +27,9 @@ const COMPONENTS = Object.freeze({
 // under a light 50-60 W load ran the radiator and a case fan at 80-90 % on a CPU 13 degrees
 // under its own target (24 Nov 2026).
 const LIQUID_RISE = Object.freeze({ quiet: 12, cool: 6 });
+// The room a radiator that breathes room air is taken to breathe (brain.js): no sensor reads it. The liquid's targets
+// sit the slider's own rise over it at both ends (39 - 12, 33 - 6), so its comfort there is its target.
+const ROOM_AIR = COMPONENTS.liquid.quiet - LIQUID_RISE.quiet;
 
 // A die is handed back once RESUME_BELOW under its `full`: it follows its power within a
 // second, so ten degrees under means the load is really gone. A liquid takes minutes to move
@@ -134,7 +137,7 @@ function biasFor(mode, slider) {
 const saneTemp = (v) => Number.isFinite(v) && v >= SANE_TEMP.min && v <= SANE_TEMP.max;
 
 module.exports = {
-  COMPONENTS, LIQUID_RISE, RESUME_BELOW, RESUME_AFTER_MS, STALE_MS, LATE_OK_MS, SANE_TEMP, STALL_MS, LEASE_MS,
+  COMPONENTS, LIQUID_RISE, ROOM_AIR, RESUME_BELOW, RESUME_AFTER_MS, STALE_MS, LATE_OK_MS, SANE_TEMP, STALL_MS, LEASE_MS,
   WRITE_EVERY_MS, PUMP_FLOOR, MODES, MODE_NAMES, RATE,
   tjMax, cpuFullAt, fullAt, resumeAt, targetFor, liquidRiseFor, biasFor, saneTemp, clamp01,
 };

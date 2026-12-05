@@ -15,8 +15,24 @@ const AVAILABLE_EVERY_MS = 60000;
 const SOON_EVERY_MS = 5000;
 const SOON_WHYS = Object.freeze(['outdated', 'no-service']);
 const WAIT_MS = 250;
+// The Windows sensor service reads the fans only while the engine asks: a hello wakes
+// it and it answers a few seconds later. Until then it counts as reachable (the menu
+// offers the fan check, not a fix) and look() reads again; silent this long, it is not.
+const WAKE_MS = 15000;
 
 /** @typedef {{ ok: boolean, why: string|null }} Answer */
+
+/**
+ * Reachable: a driver answered, or one that can run was asked only a moment ago.
+ * @param {any} st the engine's state (wake, usable) @param {{ answering: string[] }} snap @param {number} now
+ */
+function reaching(st, snap, now) {
+  if (snap.answering.length) { st.wake = null; return true; }
+  if (!st.usable.length) return false;
+  if (!st.wake || now - st.wake.last > WAKE_MS) st.wake = { from: now, last: now };
+  st.wake.last = now;
+  return now - st.wake.from < WAKE_MS;
+}
 
 /**
  * `letGo` hands a dropped driver's fans back; the tick never waits for it (loop-drivers.js
@@ -80,4 +96,4 @@ function createAvailability({ drivers, waitMs = WAIT_MS, letGo = (d) => d.releas
   };
 }
 
-module.exports = { createAvailability, AVAILABLE_EVERY_MS, SOON_EVERY_MS, SOON_WHYS, WAIT_MS };
+module.exports = { createAvailability, reaching, AVAILABLE_EVERY_MS, SOON_EVERY_MS, SOON_WHYS, WAIT_MS, WAKE_MS };
