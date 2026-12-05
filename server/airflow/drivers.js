@@ -132,22 +132,24 @@ function driverPlatform(env, platform, port) {
 /**
  * @param {{ platform?: string, dataDir: string, laptop?: () => Promise<boolean>, wantLink?: () => boolean }} opts
  *   laptop: this OS's own test by default; wantLink: whether the person lets Xenon take a LINK hub
- * @returns {{ drivers: any[], none: string|null, stop: () => void, hubLights: () => string|null }}
- *   none: why this PC has no driver; hubLights: why a held LINK hub shows no lights, or null
+ * @returns {{ drivers: any[], none: string|null, stop: () => void, hubLights: () => string|null, pointOut: (fanId: string|null) => void, fanLit: (fanId: string) => boolean }}
+ *   none: why this PC has no driver; hubLights: why a held LINK hub shows no lights, or null;
+ *   pointOut: the fan being pointed out, lit on the hub; fanLit: whether that fan would be
  */
 function driversFor({ platform = process.platform, dataDir, laptop = platform === 'win32' ? require('./laptop-windows.js').windowsLaptop : linuxLaptop, wantLink = () => false }) {
-  if (platform !== 'win32' && platform !== 'linux') return { drivers: [], none: 'platform', stop: () => {}, hubLights: () => null };
+  if (platform !== 'win32' && platform !== 'linux') return { drivers: [], none: 'platform', stop: () => {}, hubLights: () => null, pointOut: () => {}, fanLit: () => false };
   const lights = hubLights();
+  const shown = { hubLights: lights.why, pointOut: lights.point, fanLit: lights.lit };
   const link = notOnLaptop(linkDriver(platform, wantLink, lights), laptop);
   if (platform === 'win32') {
     const lhm = notOnLaptop(require('./driver-lhm.js').createLhmDriver(), laptop);
-    return { drivers: [lhm, link], none: null, stop: () => { lhm.close().catch(() => {}); }, hubLights: lights.why };
+    return { drivers: [lhm, link], none: null, stop: () => { lhm.close().catch(() => {}); }, ...shown };
   }
   const { startWatchdog } = require('./watchdog.js');
   const { createHwmonDriver } = require('./driver-hwmon.js');
   const watchdog = startWatchdog();
   const hwmon = createHwmonDriver({ watchdog, ...heldNote({ dataDir }) });
-  return { drivers: [notOnLaptop(hwmon, laptop), link], none: null, stop: () => watchdog.stop(), hubLights: lights.why };
+  return { drivers: [notOnLaptop(hwmon, laptop), link], none: null, stop: () => watchdog.stop(), ...shown };
 }
 
 module.exports = { driversFor, driverPlatform, linuxLaptop, heldNote, notOnLaptop, linkWanted, idleLinkHub, HELD_FILE };

@@ -7876,6 +7876,8 @@ module.exports = {
   airflow_fan_identify: 'Encontrar este ventilador',
   airflow_fan_identify_sub: 'Xenon lo pone al máximo un momento y luego se lo devuelve a Airflow. Escucha y mira cuál acelera.',
   airflow_fan_identify_on: 'Ahora va al máximo: escucha y mira cuál es. En un momento vuelve solo a como estaba.',
+  airflow_fan_identify_sub_lit: 'Xenon lo pone al máximo un momento y lo ilumina en blanco, con el resto del hub apagado, y luego se lo devuelve a Airflow. Mira cuál se enciende.',
+  airflow_fan_identify_on_lit: 'Ahora va al máximo e iluminado en blanco: búscalo. En un momento vuelve solo a como estaba.',
   airflow_btn_identify: 'Hacerlo girar',
   airflow_identify_no: 'No disponible',
   airflow_identify_why_not_driving: 'Xenon solo puede hacer girar un ventilador mientras controla los ventiladores.',

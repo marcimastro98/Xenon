@@ -96,7 +96,7 @@ function endedLine(v) {
 // the top names it with the way to stop it, whichever card is open or closed.
 function identifyHead(v, f) {
   const gpuControls = v.fans.filter((x) => x.source === 'gpu').length;
-  return { title: nameOf(f, gpuControls), line: k('airflow_fan_identify_on'), tone: 'none', actions: [{ label: k('airflow_btn_stop'), act: identifyAct(f, 'stop'), primary: true }] };
+  return { title: nameOf(f, gpuControls), line: k(f.lit ? 'airflow_fan_identify_on_lit' : 'airflow_fan_identify_on'), tone: 'none', actions: [{ label: k('airflow_btn_stop'), act: identifyAct(f, 'stop'), primary: true }] };
 }
 
 function headOf(v, step) {

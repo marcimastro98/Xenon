@@ -7995,6 +7995,8 @@ module.exports = {
   airflow_fan_identify: 'Find this fan',
   airflow_fan_identify_sub: 'Xenon runs it at full speed for a moment, then gives it back to Airflow. Listen and look for the one that speeds up.',
   airflow_fan_identify_on: 'At full speed now: listen and look for it. It goes back by itself in a moment.',
+  airflow_fan_identify_sub_lit: 'Xenon runs it at full speed for a moment and lights it white, with the rest of the hub dark, then gives it back to Airflow. Look for the one that lights up.',
+  airflow_fan_identify_on_lit: 'At full speed and lit white now: look for it. It goes back by itself in a moment.',
   airflow_btn_identify: 'Spin it up',
   airflow_identify_no: 'Not available',
   airflow_identify_why_not_driving: 'Xenon can spin up a fan only while it drives the fans.',

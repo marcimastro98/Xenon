@@ -7873,6 +7873,8 @@ module.exports = {
   airflow_fan_identify: 'Encontrar esta ventoinha',
   airflow_fan_identify_sub: 'O Xenon põe-na no máximo por um momento e depois devolve-a ao Airflow. Ouve e vê qual acelera.',
   airflow_fan_identify_on: 'Está no máximo: ouve e vê qual é. Daqui a um momento volta sozinha ao que estava.',
+  airflow_fan_identify_sub_lit: 'O Xenon põe-na no máximo por um momento e acende-a a branco, com o resto do hub apagado, e depois devolve-a ao Airflow. Vê qual se acende.',
+  airflow_fan_identify_on_lit: 'Está no máximo e acesa a branco: procura-a. Daqui a um momento volta sozinha ao que estava.',
   airflow_btn_identify: 'Pô-la a girar',
   airflow_identify_no: 'Indisponível',
   airflow_identify_why_not_driving: 'O Xenon só pode pôr uma ventoinha a girar enquanto controla as ventoinhas.',

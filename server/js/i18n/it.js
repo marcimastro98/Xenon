@@ -7994,6 +7994,8 @@ module.exports = {
   airflow_fan_identify: 'Trova questa ventola',
   airflow_fan_identify_sub: 'Xenon la fa girare al massimo per un momento, poi la ridà ad Airflow. Ascolta e guarda quale accelera.',
   airflow_fan_identify_on: 'Ora gira al massimo: ascolta e guarda qual è. Tra un momento torna com’era, da sola.',
+  airflow_fan_identify_sub_lit: 'Xenon la fa girare al massimo per un momento e la illumina di bianco, con il resto dell’hub spento, poi la ridà ad Airflow. Guarda quale si accende.',
+  airflow_fan_identify_on_lit: 'Ora gira al massimo ed è accesa di bianco: cercala. Tra un momento torna com’era, da sola.',
   airflow_btn_identify: 'Falla girare',
   airflow_identify_no: 'Non disponibile',
   airflow_identify_why_not_driving: 'Xenon può far girare una ventola solo mentre guida le ventole.',

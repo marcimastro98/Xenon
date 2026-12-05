@@ -7844,6 +7844,8 @@ module.exports = {
   airflow_fan_identify: 'Diesen Lüfter finden',
   airflow_fan_identify_sub: 'Xenon lässt ihn kurz mit voller Drehzahl laufen und gibt ihn dann an Airflow zurück. Hör und schau, welcher schneller wird.',
   airflow_fan_identify_on: 'Läuft jetzt mit voller Drehzahl: Hör und schau, welcher es ist. Gleich läuft er von selbst wieder wie vorher.',
+  airflow_fan_identify_sub_lit: 'Xenon lässt ihn kurz mit voller Drehzahl laufen und leuchtet ihn weiß an, der Rest des Hubs bleibt dunkel, dann gibt es ihn an Airflow zurück. Schau, welcher aufleuchtet.',
+  airflow_fan_identify_on_lit: 'Läuft jetzt mit voller Drehzahl und leuchtet weiß: Such ihn. Gleich läuft er von selbst wieder wie vorher.',
   airflow_btn_identify: 'Hochdrehen',
   airflow_identify_no: 'Nicht verfügbar',
   airflow_identify_why_not_driving: 'Xenon kann einen Lüfter nur hochdrehen, während es die Lüfter steuert.',

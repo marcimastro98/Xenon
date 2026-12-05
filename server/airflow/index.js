@@ -52,6 +52,8 @@ const onStatus = (status) => {
   rise.push(status, store.peek());
   // The liquid it reads, for the `system` payload (pump screen, Fans tile, widgets, Bit).
   rememberLiquid(status.liquid, status.at);
+  // The fan being pointed out shows on the LINK hub's lights too.
+  platform.pointOut(status.identify ?? null);
 };
 // While it holds the fans the engine never waits behind the work that heats the PC.
 const enginePriority = createEnginePriority({ warn });
@@ -72,7 +74,7 @@ const leaveIdle = held.addIdle(() => {
 
 let started = null;
 const start = () => (started ??= system === 'none' ? Promise.resolve() : loop.start().catch((e) => warn(`airflow: could not start (${e.message})`)));
-const actions = createAirflowActions({ store, loop, start, hubLights: platform.hubLights, lastRise: rise.last });
+const actions = createAirflowActions({ store, loop, start, hubLights: platform.hubLights, fanLit: platform.fanLit, lastRise: rise.last });
 
 /**
  * Whether this PC can have its fans driven at all (the capability `fanControl`): not a

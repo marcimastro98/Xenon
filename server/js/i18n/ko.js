@@ -7987,6 +7987,8 @@ module.exports = {
   airflow_fan_identify: '이 팬 찾기',
   airflow_fan_identify_sub: 'Xenon이 이 팬을 잠깐 최대 속도로 돌린 뒤 Airflow에 돌려줍니다. 어느 팬이 빨라지는지 듣고 살펴보세요.',
   airflow_fan_identify_on: '지금 최대 속도로 돌고 있습니다. 어느 팬인지 듣고 살펴보세요. 잠시 뒤 알아서 원래대로 돌아갑니다.',
+  airflow_fan_identify_sub_lit: 'Xenon이 이 팬을 잠깐 최대 속도로 돌리며 흰색으로 켜고 허브의 나머지는 끈 뒤 Airflow에 돌려줍니다. 어느 팬이 켜지는지 살펴보세요.',
+  airflow_fan_identify_on_lit: '지금 최대 속도로 돌며 흰색으로 켜져 있습니다. 찾아보세요. 잠시 뒤 알아서 원래대로 돌아갑니다.',
   airflow_btn_identify: '돌려 보기',
   airflow_identify_no: '사용할 수 없음',
   airflow_identify_why_not_driving: 'Xenon은 팬을 제어하는 동안에만 팬을 돌려 볼 수 있습니다.',

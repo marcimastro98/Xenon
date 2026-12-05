@@ -7983,6 +7983,8 @@ module.exports = {
   airflow_fan_identify: 'Deze ventilator vinden',
   airflow_fan_identify_sub: 'Xenon laat hem even op volle snelheid draaien en geeft hem dan terug aan Airflow. Luister en kijk welke sneller gaat.',
   airflow_fan_identify_on: 'Draait nu op volle snelheid: luister en kijk welke het is. Zo meteen gaat hij vanzelf terug.',
+  airflow_fan_identify_sub_lit: 'Xenon laat hem even op volle snelheid draaien en verlicht hem wit, de rest van de hub donker, en geeft hem dan terug aan Airflow. Kijk welke oplicht.',
+  airflow_fan_identify_on_lit: 'Draait nu op volle snelheid en licht wit op: zoek hem. Zo meteen gaat hij vanzelf terug.',
   airflow_btn_identify: 'Voluit draaien',
   airflow_identify_no: 'Niet beschikbaar',
   airflow_identify_why_not_driving: 'Xenon kan een ventilator alleen voluit laten draaien terwijl het de ventilatoren stuurt.',

@@ -7987,6 +7987,8 @@ module.exports = {
   airflow_fan_identify: '找出这个风扇',
   airflow_fan_identify_sub: 'Xenon 让它全速运转片刻，然后交还给 Airflow。听一听、看一看是哪个风扇变快了。',
   airflow_fan_identify_on: '正在全速运转：听一听、看一看是哪一个。稍后会自动恢复原来的转速。',
+  airflow_fan_identify_sub_lit: 'Xenon 让它全速运转片刻并亮起白光，集线器其余灯光熄灭，然后交还给 Airflow。看看是哪个风扇亮了。',
+  airflow_fan_identify_on_lit: '正在全速运转并亮起白光：找找看是哪一个。稍后会自动恢复原状。',
   airflow_btn_identify: '转一下',
   airflow_identify_no: '不可用',
   airflow_identify_why_not_driving: '只有在 Xenon 控制风扇时，才能让某个风扇加速。',

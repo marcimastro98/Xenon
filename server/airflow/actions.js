@@ -56,11 +56,12 @@ function patched(model, p) {
 
 /**
  * @param {{ store: any, loop: any, start?: () => Promise<any>, clock?: () => number, hubLights?: () => string|null,
- *   lastRise?: () => any }} deps
+ *   fanLit?: (fanId: string) => boolean, lastRise?: () => any }} deps
  *   hubLights: why the LINK hub Airflow holds shows no lights (drivers.js), or null;
+ *   fanLit: whether a fan pointed out also lights up (a fan of the LINK hub, drivers.js);
  *   lastRise: the last climb told and the program behind it (rise.js), or null
  */
-function createAirflowActions({ store, loop, start = async () => {}, clock = Date.now, hubLights = () => null, lastRise = () => null }) {
+function createAirflowActions({ store, loop, start = async () => {}, clock = Date.now, hubLights = () => null, fanLit = () => false, lastRise = () => null }) {
   // The status as fresh as it needs to be: a running engine has it from its last tick,
   // otherwise the fans are read once (a menu or a phone asking).
   async function fresh() {
@@ -73,8 +74,9 @@ function createAirflowActions({ store, loop, start = async () => {}, clock = Dat
     const [s, model] = await Promise.all([fresh(), store.ready()]);
     const fans = (s?.fans || []).map((f) => {
       const own = model.fans[f.id];
-      // identify: 'ready' when the fan can be pointed out now, 'on' while it is, else why not.
-      return { ...f, leave: own?.leave === true, checked: !!own?.calib, problem: model.check?.problems?.[f.id] || null, identify: loop.identify.state(f.id) };
+      // identify: 'ready' when the fan can be pointed out now, 'on' while it is, else why not;
+      // lit: pointed out, it also lights up.
+      return { ...f, leave: own?.leave === true, checked: !!own?.calib, problem: model.check?.problems?.[f.id] || null, identify: loop.identify.state(f.id), lit: fanLit(f.id) };
     });
     return { ...s, fans, slider: model.slider, options: model.options, hubLights: hubLights(), rise: lastRise() };
   }
@@ -126,7 +128,7 @@ function createAirflowActions({ store, loop, start = async () => {}, clock = Dat
         // Judged on the fans as they are now, as the menu that offered it saw them.
         await fresh();
         const out = loop.identify.start(a.fan);
-        return out.ok ? { ok: true, seconds: out.seconds } : { ok: false, error: IDENTIFY_ERRORS[out.why] };
+        return out.ok ? { ok: true, seconds: out.seconds, lit: fanLit(a.fan) } : { ok: false, error: IDENTIFY_ERRORS[out.why] };
       }
       default: return { ok: false, error: 'unsupported' };
     }

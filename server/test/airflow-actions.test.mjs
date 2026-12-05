@@ -77,7 +77,7 @@ test('the view says of each fan whether it can be pointed out now, as the engine
 
 test('airflowIdentify: one fan pointed out on fans just read, stopped, and each refusal by its name', async (t) => {
   const { run, loop } = await rig(t, { loop: fakeLoop({ age: 5000 }) });
-  assert.deepEqual(await run({ type: 'airflowIdentify', fan: 'lhm:chip0:0', do: 'start' }), { ok: true, seconds: 10 });
+  assert.deepEqual(await run({ type: 'airflowIdentify', fan: 'lhm:chip0:0', do: 'start' }), { ok: true, seconds: 10, lit: false });
   assert.deepEqual(loop.calls, ['look', 'identify lhm:chip0:0'], 'judged on the fans as they are now');
   assert.deepEqual(await run({ type: 'airflowIdentify', fan: 'lhm:chip0:0', do: 'stop' }), { ok: true });
   assert.equal(loop.calls.at(-1), 'identify stop');

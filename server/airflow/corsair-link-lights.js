@@ -29,6 +29,7 @@ const OFF = Object.freeze({ r: 0, g: 0, b: 0 });
 
 // A map id per LED that a device added to the chain never shifts: its channel, then the LED.
 const ledId = (channel, led) => channel * 256 + led;
+const channelOfLed = (id) => Math.floor(id / 256);
 
 function partOf(d, at) {
   const t = /** @type {{ slots: number, lit: number, start: number, rings?: number[] }} */ (SLOTS.get(d.type));
@@ -95,4 +96,4 @@ function frameOf(layout, ledIds, colors) {
   return frame;
 }
 
-module.exports = { layoutOf, frameOf, ledId, SLOTS };
+module.exports = { layoutOf, frameOf, ledId, channelOfLed, SLOTS };

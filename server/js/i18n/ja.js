@@ -7987,6 +7987,8 @@ module.exports = {
   airflow_fan_identify: 'このファンを探す',
   airflow_fan_identify_sub: 'Xenon がこのファンを少しの間だけ最大速度で回し、その後 Airflow に戻します。どのファンが速くなるか、音と目で確かめてください。',
   airflow_fan_identify_on: '今、最大速度で回っています。どのファンか、音と目で確かめてください。まもなく自動で元に戻ります。',
+  airflow_fan_identify_sub_lit: 'Xenon がこのファンを少しの間だけ最大速度で回して白く光らせ、ハブのほかのライトは消します。その後 Airflow に戻します。光ったファンを探してください。',
+  airflow_fan_identify_on_lit: '今、最大速度で回って白く光っています。探してみてください。まもなく自動で元に戻ります。',
   airflow_btn_identify: '回してみる',
   airflow_identify_no: '利用できません',
   airflow_identify_why_not_driving: 'Xenon がファンを回せるのは、Xenon がファンを制御している間だけです。',

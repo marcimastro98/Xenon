@@ -65,15 +65,16 @@ function pumpRow(f, fan) {
 
 // "Find this fan": Xenon runs it at full speed for a moment so the person can tell which one it
 // is, then say where it sits. A button only where it works now, else the reason in its place;
-// nothing for a pump, nor for a state this page does not know.
+// nothing for a pump, nor for a state this page does not know. A fan of the LINK hub also lights up.
 const identifyAct = (f, what) => run({ type: 'airflowIdentify', fan: f.id, do: what });
 
 function identifyRow(f) {
   const id = 'airflow-identify-' + f.id;
   const label = k('airflow_fan_identify');
   const act = (what) => identifyAct(f, what);
-  if (f.identify === 'on') return { kind: 'button', id, label, sub: k('airflow_fan_identify_on'), action: k('airflow_btn_stop'), act: act('stop'), primary: true };
-  if (f.identify === 'ready') return { kind: 'button', id, label, sub: k('airflow_fan_identify_sub'), action: k('airflow_btn_identify'), act: act('start') };
+  const lit = f.lit ? '_lit' : '';
+  if (f.identify === 'on') return { kind: 'button', id, label, sub: k('airflow_fan_identify_on' + lit), action: k('airflow_btn_stop'), act: act('stop'), primary: true };
+  if (f.identify === 'ready') return { kind: 'button', id, label, sub: k('airflow_fan_identify_sub' + lit), action: k('airflow_btn_identify'), act: act('start') };
   if (!IDENTIFY_WHYS.includes(f.identify)) return null;
   return { kind: 'status', id, label, sub: k(codeKey('airflow_identify_why_', f.identify)), value: k('airflow_identify_no'), tone: 'none' };
 }

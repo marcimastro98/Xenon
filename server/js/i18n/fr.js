@@ -7824,6 +7824,8 @@ module.exports = {
   airflow_fan_identify: 'Trouver ce ventilateur',
   airflow_fan_identify_sub: 'Xenon le fait tourner à fond un instant, puis le rend à Airflow. Écoutez et regardez lequel accélère.',
   airflow_fan_identify_on: 'Il tourne à fond : écoutez et regardez lequel c’est. Il revient tout seul dans un instant.',
+  airflow_fan_identify_sub_lit: 'Xenon le fait tourner à fond un instant et l’éclaire en blanc, le reste du hub éteint, puis le rend à Airflow. Regardez lequel s’allume.',
+  airflow_fan_identify_on_lit: 'Il tourne à fond et s’éclaire en blanc : cherchez-le. Il revient tout seul dans un instant.',
   airflow_btn_identify: 'Le faire tourner',
   airflow_identify_no: 'Indisponible',
   airflow_identify_why_not_driving: 'Xenon ne peut faire tourner un ventilateur que lorsqu’il pilote les ventilateurs.',
