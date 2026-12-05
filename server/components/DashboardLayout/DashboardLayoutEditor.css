@@ -206,7 +206,7 @@ body:not([data-panel]) .side-panel .device-caption { display: none; }
      (collapsible via the header bar, flippable top/bottom). */
   display: none;
   width: auto;
-  max-height: 50vh;
+  max-height: calc(50vh * var(--xe-vp, 1));
   padding: 8px;
   flex-direction: column;
   gap: 8px;

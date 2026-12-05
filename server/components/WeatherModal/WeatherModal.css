@@ -237,7 +237,7 @@
   flex: 1 1 auto;
   display: flex;
   min-width: 0;
-  height: min(640px, calc(100dvh - 150px));
+  height: min(640px, calc(calc(100dvh * var(--xe-vp, 1)) - 150px));
   min-height: 240px;
   border-radius: 12px;
   overflow: hidden;

@@ -243,7 +243,7 @@ button.sdk-meter:focus-visible { outline: 2px solid var(--accent); outline-offse
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .sdk-detail-card {
-  width: min(380px, 100%); max-height: calc(100vh - 32px); overflow-y: auto;
+  width: min(380px, 100%); max-height: calc(calc(100vh * var(--xe-vp, 1)) - 32px); overflow-y: auto;
   border-radius: 18px; padding: 14px 16px 16px;
   color: var(--text); background: var(--surface); border: 1px solid var(--line);
   box-shadow: 0 18px 50px color-mix(in srgb, var(--bg) 52%, transparent);

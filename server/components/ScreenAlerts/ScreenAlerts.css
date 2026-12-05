@@ -73,7 +73,7 @@ html[data-screen-alerts] .call-overlay {
   inset: 16px auto auto 50%;
   transform: translateX(-50%);
   display: block;
-  width: min(420px, calc(100vw - 32px));
+  width: min(420px, calc(calc(100vw * var(--xe-vp, 1)) - 32px));
   padding: 0;
   background: none;
   backdrop-filter: none;
@@ -98,7 +98,7 @@ html[data-screen-alerts] .call-overlay {
 /* Under 460 px of height the card turns into its one-row grid (CallModal.css),
    which needs the width it was drawn for. */
 @media (max-height: 460px) and (min-width: 600px) {
-  html[data-screen-alerts] .call-overlay { width: min(780px, calc(100vw - 32px)); }
+  html[data-screen-alerts] .call-overlay { width: min(780px, calc(calc(100vw * var(--xe-vp, 1)) - 32px)); }
 }
 
 /* The Game Companion card (js/ai/screen-companion.js), opened from a key or the

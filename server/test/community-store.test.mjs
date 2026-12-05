@@ -134,7 +134,7 @@ test('supporter packs lead on their own paper, with the offer and the Sparks bes
 });
 
 test('an entry page fits a low screen: the gallery follows the height of the window', () => {
-  assert.match(css, /--cst-gal-w: calc\(\(100dvh - 110px\) \* 1\.5\);/);
+  assert.match(css, /--cst-gal-w: calc\(\(calc\(100dvh \* var\(--xe-vp, 1\)\) - 110px\) \* 1\.5\);/);
   assert.match(css, /grid-template-columns: minmax\(0, var\(--cst-gal-w\)\) minmax\(380px, 1fr\);/);
 });
 

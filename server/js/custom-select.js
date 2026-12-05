@@ -476,28 +476,28 @@ function initCustomSelect(selectEl) {
     if (!useFixed) return;
     const r = trigger.getBoundingClientRect();
     const b = bounds();
-    const m = 8, gap = 5;
+    panel.style.position = 'fixed';
+    panel.style.margin = '0';
+    panel.style.right = 'auto';
+    panel.style.bottom = 'auto';
+    panel.style.maxHeight = 'none';                 // measure the natural height first
+    panel.style.minHeight = '';
+    // A scaled ancestor (the Edge preview stage, the interface scale's CSS zoom) makes
+    // LAYOUT and ON-SCREEN pixels different units, and the numbers here mix them (rects
+    // on-screen, scrollHeight layout). The ratio is measured from the panel itself, so it
+    // holds however the scaling was applied, and is exactly 1 when there is none.
+    const probe = panel.getBoundingClientRect();
+    const scale = panel.offsetHeight > 0 ? (probe.height / panel.offsetHeight) || 1 : 1;
+    const m = 8 * scale, gap = 5 * scale; // on-screen px, as the rects they are added to
     // Vertical breathing room: keep the panel visibly clear of the top/bottom
     // edges so a long list (e.g. the Deck action picker, ~50 rows) reads as a
     // bounded floating menu instead of a full-height sheet that looks clipped on
     // the very short Xeneon Edge display. Scales with the box, never below m.
     const edge = Math.max(m, Math.round(b.height * 0.07));
-    panel.style.position = 'fixed';
-    panel.style.margin = '0';
-    panel.style.right = 'auto';
-    panel.style.bottom = 'auto';
     // A categorised list gets room for its names whatever the trigger's width,
-    // and no fixed panel is ever wider than the box it must stay inside.
-    panel.style.minWidth = (collapsible ? Math.max(r.width, Math.min(340, b.width - 2 * m)) : r.width) + 'px';
-    panel.style.maxWidth = (b.width - 2 * m) + 'px';
-    panel.style.maxHeight = 'none';                 // measure the natural height first
-    panel.style.minHeight = '';
-    // A scaled ancestor (the Edge preview stage) makes LAYOUT and ON-SCREEN pixels
-    // different units, and the numbers here mix them (rects on-screen, scrollHeight
-    // layout). The ratio is measured from the panel itself, so it holds however the
-    // scaling was applied, and is exactly 1 when there is none.
-    const probe = panel.getBoundingClientRect();
-    const scale = panel.offsetHeight > 0 ? (probe.height / panel.offsetHeight) || 1 : 1;
+    // and no fixed panel is ever wider than the box it must stay inside (layout px).
+    panel.style.minWidth = (collapsible ? Math.max(r.width, Math.min(340 * scale, b.width - 2 * m)) : r.width) / scale + 'px';
+    panel.style.maxWidth = (b.width - 2 * m) / scale + 'px';
     // On-screen height of the full list. scrollHeight leaves out the panel's own border,
     // so a short list got a box 2px too low for it and a scrollbar for nothing.
     const natural = (panel.scrollHeight + panel.offsetHeight - panel.clientHeight) * scale;

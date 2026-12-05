@@ -211,7 +211,7 @@
       if (!grip || !list.contains(grip)) return;
       const rowEl = grip.closest('.sw-row');
       if (!rowEl) return;
-      dragging = { list, row: rowEl, pointerId: e.pointerId, startY: e.clientY, moved: false };
+      dragging = { list, row: rowEl, pointerId: e.pointerId, startY: e.clientY, z: window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1, moved: false };
       try { grip.setPointerCapture(e.pointerId); } catch { /* not fatal: the move/up still arrive */ }
       e.preventDefault();
     });
@@ -226,7 +226,7 @@
         d.row.classList.add('is-dragging');
         list.classList.add('is-reordering');
       }
-      d.row.style.transform = 'translateY(' + dy + 'px)';
+      d.row.style.transform = 'translateY(' + dy / d.z + 'px)'; // the drag is in screen px, the transform renders ×z
 
       // Swap with a neighbour once the row has travelled HALF a row, measured
       // against that neighbour so the gap between rows is included. Comparing
@@ -251,7 +251,7 @@
         // The row jumped one slot in the layout, so re-base the origin by the
         // same distance and it stays exactly under the finger.
         d.startY += pitch;
-        d.row.style.transform = 'translateY(' + (e.clientY - d.startY) + 'px)';
+        d.row.style.transform = 'translateY(' + (e.clientY - d.startY) / d.z + 'px)';
       }
     });
 
@@ -590,7 +590,7 @@
       tip.append(el('span', 'sw-tip-price', fmtPrice(p.c, q.currency)));
       const tm = fmtTime(p.t, view.range); if (tm) tip.append(el('span', 'sw-tip-time', tm));
       tip.style.opacity = '1';
-      tip.style.left = (rel * rect.width) + 'px';
+      tip.style.left = (rel * rect.width / (window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1)) + 'px'; // rect in screen px
     });
     host.addEventListener('pointerleave', () => { cross.style.opacity = '0'; dot.style.opacity = '0'; tip.style.opacity = '0'; });
     return host;

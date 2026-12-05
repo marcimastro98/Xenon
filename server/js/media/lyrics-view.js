@@ -73,7 +73,7 @@
     let resumeTimer = null;
     let settleTimer = null;
     let placedY = null;
-    let drag = null;
+    let drag = null;                // { id, y0, z, from, moved }: z turns the pointer's screen px into layout px
     let swallowClick = false;
     let run = null;                 // the line whose words are lighting: { row, playing, epoch, anims }
     let extras = null;              // { tr: [], read: [] } by the server's line order, or null
@@ -259,11 +259,11 @@
 
     function onPointerDown(e) {
       if (!snap || snap.state !== 'synced' || e.button > 0) return;
-      drag = { id: e.pointerId, y0: e.clientY, from: following ? baseY : manualY, moved: false };
+      drag = { id: e.pointerId, y0: e.clientY, z: window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1, from: following ? baseY : manualY, moved: false };
     }
     function onPointerMove(e) {
       if (!drag || e.pointerId !== drag.id) return;
-      const dy = e.clientY - drag.y0;
+      const dy = (e.clientY - drag.y0) / drag.z;
       if (!drag.moved && Math.abs(dy) < DRAG_THRESHOLD_PX) return;
       if (!drag.moved) { drag.moved = true; try { viewport.setPointerCapture(e.pointerId); } catch {} }
       holdManual();

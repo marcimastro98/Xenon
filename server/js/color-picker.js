@@ -158,11 +158,11 @@
     pop.style.visibility = 'hidden';
     const place = () => {
       if (!pop || !anchor.isConnected) return;   // a caller may redraw its row on a pick
-      const pad = 8;
-      const vw = window.innerWidth, vh = window.innerHeight;
-      pop.style.maxWidth = Math.max(160, vw - pad * 2) + 'px';
-      pop.style.maxHeight = Math.max(160, vh - pad * 2) + 'px';
-      const r = anchor.getBoundingClientRect();
+      // In layout px: a rect and the window read ×zoom under the interface scale (page-zoom.js).
+      const pad = 8, z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
+      const vw = window.innerWidth / z, vh = window.innerHeight / z;
+      pop.style.maxWidth = Math.max(160, vw - pad * 2) + 'px'; pop.style.maxHeight = Math.max(160, vh - pad * 2) + 'px';
+      const a = anchor.getBoundingClientRect(), r = { left: a.left / z, top: a.top / z, bottom: a.bottom / z };
       const pw = pop.offsetWidth, ph = pop.offsetHeight;
       let top = r.bottom + 6;
       if (top + ph > vh - pad) top = r.top - ph - 6; // flip above the anchor

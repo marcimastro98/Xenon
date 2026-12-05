@@ -77,14 +77,14 @@
   grid-area: place;
   overflow: hidden;
   color: var(--muted-text);
-  font-size: clamp(12px, 3.4cqmin, 15px);
+  font-size: clamp(12px, calc(3.4cqmin * var(--xe-cu, 1)), 15px);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .weather-now-temp {
   grid-area: temp;
-  font-size: clamp(40px, 19cqmin, 92px);
+  font-size: clamp(40px, calc(19cqmin * var(--xe-cu, 1)), 92px);
   font-weight: 600;
   line-height: 1.05;
 }
@@ -93,7 +93,7 @@
   display: grid;
   gap: 2px;
   min-width: 0;
-  font-size: clamp(12px, 3.2cqmin, 14px);
+  font-size: clamp(12px, calc(3.2cqmin * var(--xe-cu, 1)), 14px);
   line-height: 1.25;
 }
 .weather-now-condition { font-weight: 600; }
@@ -118,7 +118,7 @@
   margin-top: clamp(4px, 1.6cqmin, 8px);
   overflow: hidden;
   color: var(--muted-text);
-  font-size: clamp(12px, 3.2cqmin, 14px);
+  font-size: clamp(12px, calc(3.2cqmin * var(--xe-cu, 1)), 14px);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -143,7 +143,7 @@
 .weather-hours {
   --wx-col: clamp(46px, 13cqmin, 64px);
   --wx-hour-art: clamp(28px, 8.4cqmin, 46px);
-  --wx-hour-temp: clamp(16px, 4.6cqmin, 24px);
+  --wx-hour-temp: clamp(16px, calc(4.6cqmin * var(--xe-cu, 1)), 24px);
   flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(var(--wx-col), 1fr));
@@ -167,7 +167,7 @@
 .weather-hour.is-now { background: var(--wx-now); }
 .weather-hour-time {
   color: var(--muted-text);
-  font-size: clamp(12px, 3.1cqmin, 14px);
+  font-size: clamp(12px, calc(3.1cqmin * var(--xe-cu, 1)), 14px);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   line-height: 1.2;
@@ -184,7 +184,7 @@
 .weather-hour-rain {
   min-height: 1.2em;
   color: var(--wx-rain);
-  font-size: clamp(11px, 2.8cqmin, 13px);
+  font-size: clamp(11px, calc(2.8cqmin * var(--xe-cu, 1)), 13px);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   line-height: 1.2;
@@ -211,7 +211,7 @@
 }
 .weather-fc-day {
   overflow: hidden;
-  font-size: clamp(12px, 3cqmin, 14px);
+  font-size: clamp(12px, calc(3cqmin * var(--xe-cu, 1)), 14px);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -233,7 +233,7 @@
   gap: 1ch;
   width: var(--w);
   margin-left: clamp(0px, calc((var(--s, 0%) + var(--e, 100%)) / 2 - var(--w) / 2), calc(100% - var(--w)));
-  font-size: clamp(12px, 3cqmin, 14px);
+  font-size: clamp(12px, calc(3cqmin * var(--xe-cu, 1)), 14px);
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
   white-space: nowrap;

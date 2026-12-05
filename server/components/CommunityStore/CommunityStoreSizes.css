@@ -18,8 +18,7 @@
   .cst-hero .cgal-media img { inset: 0; translate: none; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
 }
 @container cst-main (max-width: 900px) {
-  .cst-spot { padding-right: 0; }
-  .cst-side { display: none; }
+  .cst-side { display: none; } /* the spotlight keeps its room for the close key, or the hero ran under it */
   .cst-detail-grid { grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; padding-right: 0; }
 }
 
@@ -66,7 +65,7 @@
   .cst-view, .cst-page { --cols: 2; --cst-bit-cols: 2.3; }
   .cst-row, .cgal-hrail { --cols: 1.6; }
   .cst-keys { display: none; }
-  .cst-listhead { padding-right: 0; }
+  .cst-listhead, .cst-spot { padding-right: 0; } /* the close key sits on the rail's row here */
   .cst-shelf-head { padding-right: 0; }
   .cst-stage .cst-row { --cols: 1.15; }
   .cst-overlay .cst-view.is-own .settings-btn { min-height: 44px; }

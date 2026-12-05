@@ -38,7 +38,7 @@ test('a reading this PC lacks says so in small words on every face, never at a n
   assert.deepEqual(bare.map((r) => r.sel), []);
   // The words' own sizes stay small: at most 7 units, as on the other faces (PumpFace.css).
   for (const r of words) {
-    const units = [...r.body.matchAll(/var\(--u\) \* ([\d.]+)/g)].map((m) => Number(m[1]));
+    const units = [...r.body.matchAll(/var\(--u\)\)? \* ([\d.]+)/g)].map((m) => Number(m[1])); // var(--u), or var(--uf, var(--u)) for text
     assert.ok(units.length && units.every((n) => n <= 7), r.sel);
   }
 });

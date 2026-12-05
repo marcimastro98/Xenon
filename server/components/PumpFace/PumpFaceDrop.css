@@ -68,7 +68,7 @@
   text-align: center;
 }
 .pf-drop-label, .pf-game-mid > .pf-label {
-  font-size: max(calc(var(--u) * 5.2), 11px);
+  font-size: max(calc(var(--uf, var(--u)) * 5.2), 11px);
   font-weight: 700;
   color: var(--pf-ink-2);
   margin: 0;
@@ -76,10 +76,10 @@
 .pf-drop-value { line-height: 0.86; }
 /* A number's size carries :not(.pf-none): "No reading" keeps its small words (PumpFace.css). */
 .pf-drop-value .pf-num { font-family: "Sofia Sans Semi Condensed", "Sofia Sans", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; }
-.pf-drop-value:not(.pf-none) .pf-num { font-size: min(calc(var(--u) * var(--nk, 1) * 33), calc(var(--u) * var(--nk, 1) * 86 / var(--len, 2))); }
-.pf-drop-value .pf-unit { font-size: calc(var(--u) * 6); font-weight: 750; margin: calc(var(--u) * 1.4) 0 0 calc(var(--u) * 0.6); }
-.pf-drop-n3 .pf-drop-value:not(.pf-none) .pf-num, .pf-drop-n4 .pf-drop-value:not(.pf-none) .pf-num { font-size: min(calc(var(--u) * var(--nk, 1) * 25), calc(var(--u) * var(--nk, 1) * 66 / var(--len, 2))); }
-.pf-drop-value.pf-none .pf-num { font-family: inherit; font-size: calc(var(--u) * 6.4); font-weight: 650; letter-spacing: 0; padding: calc(var(--u) * 4) 0; }
+.pf-drop-value:not(.pf-none) .pf-num { font-size: min(calc(var(--uf, var(--u)) * var(--nk, 1) * 33), calc(var(--uf, var(--u)) * var(--nk, 1) * 86 / var(--len, 2))); }
+.pf-drop-value .pf-unit { font-size: calc(var(--uf, var(--u)) * 6); font-weight: 750; margin: calc(var(--u) * 1.4) 0 0 calc(var(--u) * 0.6); }
+.pf-drop-n3 .pf-drop-value:not(.pf-none) .pf-num, .pf-drop-n4 .pf-drop-value:not(.pf-none) .pf-num { font-size: min(calc(var(--uf, var(--u)) * var(--nk, 1) * 25), calc(var(--uf, var(--u)) * var(--nk, 1) * 66 / var(--len, 2))); }
+.pf-drop-value.pf-none .pf-num { font-family: inherit; font-size: calc(var(--uf, var(--u)) * 6.4); font-weight: 650; letter-spacing: 0; padding: calc(var(--u) * 4) 0; }
 .pf-drop-cell {
   display: flex;
   align-items: baseline;
@@ -89,18 +89,18 @@
   white-space: nowrap;
 }
 .pf-drop-mid > .pf-main + .pf-drop-cell { margin-top: calc(var(--u) * 3); }
-.pf-drop-name { font-size: max(calc(var(--u) * 4.4), 9.5px); font-weight: 700; color: var(--pf-ink-2); }
+.pf-drop-name { font-size: max(calc(var(--uf, var(--u)) * 4.4), 9.5px); font-weight: 700; color: var(--pf-ink-2); }
 .pf-drop-cell .pf-rest-value { align-items: baseline; }
 .pf-drop-cell .pf-rest-value .pf-num { font-family: "Sofia Sans Semi Condensed", "Sofia Sans", system-ui, sans-serif; font-weight: 800; }
-.pf-drop-cell .pf-rest-value:not(.pf-none) .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 7.4); }
-.pf-drop-cell .pf-rest-value .pf-unit { font-size: calc(var(--u) * 3.8); font-weight: 700; margin: 0 0 0 calc(var(--u) * 0.4); }
-.pf-drop-cell .pf-rest-value.pf-none .pf-num { font-family: inherit; font-size: max(calc(var(--u) * 4.2), 9.5px); font-weight: 650; }
+.pf-drop-cell .pf-rest-value:not(.pf-none) .pf-num { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 7.4); }
+.pf-drop-cell .pf-rest-value .pf-unit { font-size: calc(var(--uf, var(--u)) * 3.8); font-weight: 700; margin: 0 0 0 calc(var(--u) * 0.4); }
+.pf-drop-cell .pf-rest-value.pf-none .pf-num { font-family: inherit; font-size: max(calc(var(--uf, var(--u)) * 4.2), 9.5px); font-weight: 650; }
 .pf-drop-n4 .pf-drop-cell { margin-top: calc(var(--u) * 0.4); }
 
 /* Game: the frame rate large, its name under it, the two readings, then the song. */
-.pf-game-value:not(.pf-none) .pf-num { font-size: min(calc(var(--u) * var(--nk, 1) * 30), calc(var(--u) * var(--nk, 1) * 78 / var(--len, 2))); }
+.pf-game-value:not(.pf-none) .pf-num { font-size: min(calc(var(--uf, var(--u)) * var(--nk, 1) * 30), calc(var(--uf, var(--u)) * var(--nk, 1) * 78 / var(--len, 2))); }
 /* Big numbers: the game holds five lines, so its own number grows less. */
-.pf-big .pf-game-value:not(.pf-none) .pf-num { font-size: min(calc(var(--u) * 32), calc(var(--u) * 84 / var(--len, 2))); }
+.pf-big .pf-game-value:not(.pf-none) .pf-num { font-size: min(calc(var(--uf, var(--u)) * 32), calc(var(--uf, var(--u)) * 84 / var(--len, 2))); }
 .pf-game-mid > .pf-label { margin-top: calc(var(--u) * 1.2); }
 .pf-game-mid > .pf-label + .pf-drop-cell { margin-top: calc(var(--u) * 2); }
 .pf-game-mid > .pf-game-track { max-width: calc(var(--u) * 34); margin-top: calc(var(--u) * 1.6); }
@@ -113,13 +113,13 @@
 .pf-clock-mid .pf-time { line-height: 0.86; }
 .pf-clock-mid .pf-time-hm {
   font-family: "Sofia Sans Semi Condensed", "Sofia Sans", system-ui, sans-serif;
-  font-size: calc(var(--u) * var(--nk, 1) * 27);
+  font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 27);
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-.pf-clock-mid .pf-time[data-fit="1"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 24); }
-.pf-clock-mid .pf-time[data-fit="2"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 21); }
-.pf-clock-mid .pf-time[data-fit="3"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 18); }
+.pf-clock-mid .pf-time[data-fit="1"] .pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 24); }
+.pf-clock-mid .pf-time[data-fit="2"] .pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 21); }
+.pf-clock-mid .pf-time[data-fit="3"] .pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 18); }
 .pf-clock-mid :is(.pf-time-s, .pf-time-ampm) { color: var(--pf-ink-2); font-weight: 750; }
 .pf-clock-mid .pf-date { font-weight: 700; color: var(--pf-ink-2); margin-top: calc(var(--u) * 2); }
 

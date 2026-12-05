@@ -92,8 +92,8 @@ body:not(.layout-editing) .twitch-notice:not([hidden]) > .twitch-notice-ico {
   border-radius: 28%; background: rgba(var(--accent-rgb), 0.14);
 }
 body:not(.layout-editing) .twitch-notice:not([hidden]) > .twitch-notice-ico svg { width: 50%; height: 50%; }
-.twitch-notice-title { font-size: clamp(16px, 6cqh, 28px); font-weight: 800; color: var(--text, #e7e9ee); }
-.twitch-notice-line { max-width: 34em; font-size: clamp(12px, 3.6cqh, 16px); color: var(--text-dim, #8b91a1); }
+.twitch-notice-title { font-size: clamp(16px, calc(6cqh * var(--xe-cu, 1)), 28px); font-weight: 800; color: var(--text, #e7e9ee); }
+.twitch-notice-line { max-width: 34em; font-size: clamp(12px, calc(3.6cqh * var(--xe-cu, 1)), 16px); color: var(--text-dim, #8b91a1); }
 body:not(.layout-editing) .twitch-notice:not([hidden]) > .twitch-notice-txt {
   flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; padding: 0 20px;
   border-radius: 12px; background: rgba(var(--accent-rgb), 0.18); font-weight: 800;

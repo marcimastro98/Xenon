@@ -40,16 +40,19 @@
     // Switching to Minimal builds the capsule and rails the first time.
     if (barEls().some((el) => !watched.includes(el))) { unwatch(); watch(); }
     const w = window.innerWidth || document.documentElement.clientWidth || 0;
+    // Rects and the window read in screen px under the interface scale's CSS zoom, while the
+    // sheet's insets render ×zoom: written in layout px (grid/page-zoom.js).
+    const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
     let top = 0;
     for (const sel of ['.topbar', '#topbar-mini']) {
       const r = shown(document.querySelector(sel));
-      if (r && r.top < 200) top = Math.max(top, r.bottom);
+      if (r && r.top / z < 200) top = Math.max(top, r.bottom);
     }
     const left = shown(document.querySelector('.edge-rail-left'));
     const right = shown(document.querySelector('.edge-rail-right'));
-    o.style.setProperty('--sbp-top', Math.round(top ? top + GAP : 0) + 'px');
-    o.style.setProperty('--sbp-left', Math.round(left && left.right > 0 ? left.right + GAP : 0) + 'px');
-    o.style.setProperty('--sbp-right', Math.round(right && right.left < w ? w - right.left + GAP : 0) + 'px');
+    o.style.setProperty('--sbp-top', Math.round(top ? top / z + GAP : 0) + 'px');
+    o.style.setProperty('--sbp-left', Math.round(left && left.right > 0 ? left.right / z + GAP : 0) + 'px');
+    o.style.setProperty('--sbp-right', Math.round(right && right.left < w ? (w - right.left) / z + GAP : 0) + 'px');
   }
 
   function schedule() {

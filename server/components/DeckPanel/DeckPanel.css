@@ -69,7 +69,7 @@
   position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 12px);
   z-index: 70; padding: 10px 16px; border-radius: 12px;
   /* left:50% alone caps a shrink-to-fit width at half the screen. */
-  width: max-content; max-width: calc(100vw - 32px); text-align: center;
+  width: max-content; max-width: calc(calc(100vw * var(--xe-vp, 1)) - 32px); text-align: center;
   background: rgba(20, 24, 32, .92); color: #e7e9ee; font-size: 13px; font-weight: 600;
   border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 12px 36px rgba(0, 0, 0, .5);
   opacity: 0; transition: opacity .25s ease, transform .25s ease; pointer-events: none;
@@ -206,7 +206,7 @@
    and positioned via JS; fixed + a high z-index keeps it above the dashboard. */
 .deck-pmenu {
   position: fixed; top: 0; left: 0; z-index: 80;
-  min-width: 184px; max-width: min(86vw, 280px); padding: 8px;
+  min-width: 184px; max-width: min(calc(86vw * var(--xe-vp, 1)), 280px); padding: 8px;
   border-radius: 14px;
   background: rgba(16, 19, 26, .97); border: 1px solid rgba(255, 255, 255, .1);
   box-shadow: 0 18px 44px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .06);

@@ -72,8 +72,8 @@
   text-align: center;
 }
 .pf-music-title, .pf-music-artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pf-music-title { font-size: calc(var(--u) * 5.6); font-weight: 650; }
-.pf-music-artist { font-size: calc(var(--u) * 4.2); color: var(--pf-ink-2); margin-top: calc(var(--u) * 0.8); }
+.pf-music-title { font-size: calc(var(--uf, var(--u)) * 5.6); font-weight: 650; }
+.pf-music-artist { font-size: calc(var(--uf, var(--u)) * 4.2); color: var(--pf-ink-2); margin-top: calc(var(--u) * 0.8); }
 .pf-idle .pf-music-title { color: var(--pf-ink-3); font-weight: 500; }
 
 .pf-style-vinyl .pf-music-disc { top: calc(50% - var(--u) * 43); width: calc(var(--u) * 60); }

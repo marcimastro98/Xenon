@@ -254,7 +254,7 @@
 .cw-gauge-head { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .cw-gauge-key { flex: 0 0 auto; min-width: 2.2em; font-size: 13px; font-weight: 650; color: var(--cw-2); }
 .cw-gauge-val {
-  flex: 0 0 auto; font-size: clamp(20px, 6.5cqh, 34px); font-weight: 760; line-height: 1;
+  flex: 0 0 auto; font-size: clamp(20px, calc(6.5cqh * var(--xe-cu, 1)), 34px); font-weight: 760; line-height: 1;
   letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
 }
 .cw-gauge.is-warn .cw-gauge-val { color: var(--cw-warn); }

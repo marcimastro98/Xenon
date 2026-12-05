@@ -27,7 +27,7 @@ body.topbar-minimal.layout-editing:not([data-panel]) .layout-dock {
   left: 0;
   right: 0;
   width: fit-content;
-  max-width: min(880px, calc(100vw - 24px));
+  max-width: min(880px, calc(calc(100vw * var(--xe-vp, 1)) - 24px));
   margin: 0 auto;
   z-index: 56;            /* over tiles, under the pill (57) / rails (58) / modals */
 }
@@ -165,7 +165,7 @@ body.topbar-minimal:not([data-panel]) .topbar-mini {
      time, date, weather and a track in it, the title shrank to nothing and the
      transport spilled past the capsule's edge (Discord, Oct 2026). */
   width: max-content;
-  max-width: calc(100vw - 24px);
+  max-width: calc(calc(100vw * var(--xe-vp, 1)) - 24px);
   display: inline-flex;
   align-items: center;
   gap: 14px;

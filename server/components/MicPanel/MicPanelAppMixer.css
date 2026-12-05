@@ -195,10 +195,10 @@
   .status-label {
     min-height: clamp(22px, 8cqh, 40px);
     padding: 0 clamp(12px, 2.4cqw, 26px);
-    font-size: clamp(10px, 3.2cqh, 17px);
+    font-size: clamp(10px, calc(3.2cqh * var(--xe-cu, 1)), 17px);
   }
   .mic-context {
-    font-size: clamp(12px, 4cqh, 22px);
+    font-size: clamp(12px, calc(4cqh * var(--xe-cu, 1)), 22px);
     width: min(100%, 540px);
     max-width: 100%;
     white-space: nowrap;
@@ -222,7 +222,7 @@
     gap: clamp(6px, 2cqh, 10px);
     padding: clamp(9px, 3cqh, 14px) clamp(6px, 1.4cqw, 10px);
   }
-  .mic-vol-value { font-size: clamp(12px, 4cqh, 20px); }
+  .mic-vol-value { font-size: clamp(12px, calc(4cqh * var(--xe-cu, 1)), 20px); }
   .mic-vol-track {
     width: clamp(34px, 8cqw, 50px);
     height: clamp(80px, 40cqh, 160px);
@@ -237,5 +237,5 @@
     width: clamp(13px, 3.5cqh, 18px);
     height: clamp(13px, 3.5cqh, 18px);
   }
-  .mic-vol-label { font-size: clamp(8px, 2.2cqh, 11px); }
+  .mic-vol-label { font-size: clamp(8px, calc(2.2cqh * var(--xe-cu, 1)), 11px); }
 }

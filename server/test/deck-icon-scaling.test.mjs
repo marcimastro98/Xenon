@@ -46,10 +46,13 @@ function decl(entry) {
 // Evaluate one of these declarations for a given cap size. They are all the same
 // shape — max(<floor>px, calc(<cap> * <fraction>)) optionally multiplied by the
 // per-key --ico-scale preset — so a tiny evaluator is enough, and it fails loudly
-// rather than guessing if the shape ever changes.
+// rather than guessing if the shape ever changes. A font size reads the cap through its
+// text sibling first (--deck-cell-f, the same length where the engine zooms text right:
+// font-viewport-units.test.mjs).
+const CAP = String.raw`(?:var\(--deck-cell-f, var\(--deck-cell, var\(--deck-key-min-f, var\(--deck-key-min, 76px\)\)\)\)|var\(--deck-cell, var\(--deck-key-min, 76px\)\))`;
+const SHAPE = new RegExp(String.raw`^(?:calc\()?max\((\d+(?:\.\d+)?)px,\s*calc\(` + CAP + String.raw` \* (\.\d+)\)\)(?: \* var\(--ico-scale, 1\))?\)?$`);
 function sizeAt(declaration, cap, icoScale = 1) {
-  const m = /^(?:calc\()?max\((\d+(?:\.\d+)?)px,\s*calc\(var\(--deck-cell, var\(--deck-key-min, 76px\)\) \* (\.\d+)\)\)(?: \* var\(--ico-scale, 1\))?\)?$/
-    .exec(declaration.trim());
+  const m = SHAPE.exec(declaration.trim());
   assert.ok(m, `unrecognised sizing shape: ${declaration}`);
   return Math.max(Number(m[1]), cap * Number(m[2])) * icoScale;
 }

@@ -32,7 +32,7 @@
 .xm-mapline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .xm-mapcount { margin: 0; }
 /* Never taller than half the window: the list under it must stay in reach. */
-.xm-map { position: relative; width: 100%; max-width: calc(50vh * var(--xm-ratio)); aspect-ratio: var(--xm-ratio); }
+.xm-map { position: relative; width: 100%; max-width: calc(calc(50vh * var(--xe-vp, 1)) * var(--xm-ratio)); aspect-ratio: var(--xm-ratio); }
 .xm-mapscreen {
   position: absolute; left: var(--xm-sleft); top: var(--xm-stop); width: var(--xm-swidth); height: var(--xm-sheight);
   background: var(--surface); border: 1px solid var(--line); border-radius: 6px;

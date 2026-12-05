@@ -137,7 +137,7 @@ body.low-power-gpu .preset-modal.cst { backdrop-filter: none; }
 .cst-spot { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 26%, 520px); gap: 20px; }
 .cst-spot.is-solo { grid-template-columns: minmax(0, 1fr); padding-right: 54px; }
 .cst-hero {
-  --cst-hero-h: clamp(320px, 42vh, 460px);
+  --cst-hero-h: clamp(320px, calc(42vh * var(--xe-vp, 1)), 460px);
   display: grid; grid-template-columns: clamp(340px, 32%, 460px) minmax(0, 1fr);
   min-width: 0; height: var(--cst-hero-h);
   border-radius: 10px; overflow: hidden;
@@ -151,7 +151,7 @@ body.low-power-gpu .preset-modal.cst { backdrop-filter: none; }
   padding: 28px 32px;
 }
 .cst-hero-kind { font-size: 14px; font-weight: 600; opacity: 0.72; }
-.cst-name { margin: 0; font-size: clamp(34px, 2.8vw, 56px); line-height: 1.02; font-weight: 700; overflow-wrap: anywhere; }
+.cst-name { margin: 0; font-size: clamp(34px, calc(2.8vw * var(--xe-vu, 1)), 56px); line-height: 1.02; font-weight: 700; overflow-wrap: anywhere; }
 .cst-hero .cst-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .cst-hero-line {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;

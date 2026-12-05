@@ -12,13 +12,13 @@
 /* Opened inside the melt of the first question: the melt is the fade, the ground is there at once. */
 .bbirth.is-melted .bbirth-back { animation: none; }
 .bbirth-scene {
-  position: relative; display: grid; justify-items: center; align-content: center; gap: clamp(16px, 3vmin, 32px);
+  position: relative; display: grid; justify-items: center; align-content: center; gap: clamp(16px, calc(3vmin * var(--xe-vp, 1)), 32px);
   min-height: 100%; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
   animation: bbirth-fade 240ms ease-out both;
 }
 /* Bit and the balloon over its head. The balloon's room is kept from the start, so the Bit the canvas lands
    (birth-fx.js) is never pushed down when it speaks; a short line sits just over its head. */
-.bbirth-hero { --bbirth-fig: clamp(150px, min(60vw, 42vh), 340px); --bbirth-room: clamp(110px, 20vh, 190px); display: grid; grid-template-rows: minmax(var(--bbirth-room), auto) auto; justify-items: center; }
+.bbirth-hero { --bbirth-fig: clamp(150px, min(calc(60vw * var(--xe-vp, 1)), calc(42vh * var(--xe-vp, 1))), 340px); --bbirth-room: clamp(110px, calc(20vh * var(--xe-vp, 1)), 190px); display: grid; grid-template-rows: minmax(var(--bbirth-room), auto) auto; justify-items: center; }
 .bbirth-bubble { position: relative; z-index: 1; display: grid; align-content: end; justify-items: center; }
 .bbirth-figure { width: var(--bbirth-fig); aspect-ratio: 18 / 17; }
 .bbirth-bit { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
@@ -27,7 +27,7 @@
 .bbirth-bit[data-hatch]:active svg { transform: translateY(2%) scale(0.98); }
 .bbirth-hint { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.45; text-wrap: pretty; }
 .bbirth-words { display: grid; justify-items: center; gap: 14px; width: min(100%, 34rem); text-align: center; }
-.bbirth-title { margin: 0; font-size: clamp(22px, 1.4vw + 14px, 30px); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.bbirth-title { margin: 0; font-size: clamp(22px, calc(1.4vw * var(--xe-vu, 1)) + 14px, 30px); font-weight: 700; line-height: 1.2; text-wrap: balance; }
 .bbirth-lead { margin: 0; color: var(--muted-text); font-size: 16px; line-height: 1.45; text-wrap: pretty; }
 .bbirth-note { margin: 0; color: var(--muted-text); font-size: 14px; }
 .bbirth-note:empty { display: none; }
@@ -39,7 +39,7 @@
 /* The lines its computer types while it boots. */
 .bbirth-log {
   display: grid; gap: 6px; min-height: calc(3 * 1.5em + 12px); margin: 0; padding: 0; list-style: none; justify-self: stretch;
-  font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace; font-size: clamp(14px, 0.6vw + 11px, 18px);
+  font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace; font-size: clamp(14px, calc(0.6vw * var(--xe-vu, 1)) + 11px, 18px);
   line-height: 1.5; color: var(--muted-text); text-align: start;
 }
 .bbirth-log li::before { content: '> '; color: var(--bbirth-ink); }
@@ -48,9 +48,9 @@
 /* What it says once born: a comic balloon in its own colour, its tail down to its head. The figure's stage
    keeps room over the head for its jumps, so the balloon reaches into it. */
 .bbirth-say {
-  position: relative; margin: 0 0 calc(20px - 0.11 * var(--bbirth-fig)); padding: 12px 20px; width: max-content; max-width: min(30rem, calc(100vw - 40px));
+  position: relative; margin: 0 0 calc(20px - 0.11 * var(--bbirth-fig)); padding: 12px 20px; width: max-content; max-width: min(30rem, calc(calc(100vw * var(--xe-vp, 1)) - 40px));
   background: var(--surface, var(--bg)); color: var(--text); border: 2px solid var(--bbirth-ink); border-radius: 22px;
-  font-size: clamp(17px, 0.6vw + 13px, 21px); font-weight: 600; line-height: 1.35; text-align: center; text-wrap: pretty;
+  font-size: clamp(17px, calc(0.6vw * var(--xe-vu, 1)) + 13px, 21px); font-weight: 600; line-height: 1.35; text-align: center; text-wrap: pretty;
   transform-origin: 42% 100%; animation: bbirth-pop 180ms ease-out both;
 }
 /* The tail: a triangle of ink with one of fill inside it, over the balloon's own edge where they meet. */
@@ -125,9 +125,9 @@
 
 /* A wide screen: the Bit and its balloon on the left, the answers on the right. */
 @media (min-aspect-ratio: 5 / 4) and (min-width: 720px) {
-  .bbirth-scene { grid-template-columns: auto minmax(0, 34rem); justify-content: center; align-items: center; column-gap: clamp(28px, 5vw, 80px); }
+  .bbirth-scene { grid-template-columns: auto minmax(0, 34rem); justify-content: center; align-items: center; column-gap: clamp(28px, calc(5vw * var(--xe-vp, 1)), 80px); }
   .bbirth-words { justify-items: start; text-align: start; }
-  .bbirth-hero { --bbirth-fig: clamp(150px, min(30vw, 52vh), 340px); }
+  .bbirth-hero { --bbirth-fig: clamp(150px, min(calc(30vw * var(--xe-vp, 1)), calc(52vh * var(--xe-vp, 1))), 340px); }
   /* The pictures of the two top bars are whole bars: given the room, the clock and Bit beside it read. */
   .bbirth-scene { transition: grid-template-columns 240ms ease-out; } /* Bit slides aside, never jumps */
   .bbirth-scene:has(.bitc-bars) { grid-template-columns: auto minmax(0, 56rem); }
@@ -137,7 +137,7 @@
 }
 
 /* The canvas over everything; the rest fades when it flies away. */
-.bbirth-fx { position: fixed; left: 0; top: 0; width: var(--bbirth-w, 100vw); height: var(--bbirth-h, 100vh); z-index: 1; pointer-events: none; }
+.bbirth-fx { position: fixed; left: 0; top: 0; width: var(--bbirth-w, calc(100vw * var(--xe-vp, 1))); height: var(--bbirth-h, calc(100vh * var(--xe-vp, 1))); z-index: 1; pointer-events: none; }
 .bbirth.is-leaving { pointer-events: none; }
 .bbirth.is-leaving :is(.bbirth-back, .bbirth-scene) { opacity: 0; transition: opacity 320ms ease-out; }
 .bbirth-arriving { visibility: hidden; }

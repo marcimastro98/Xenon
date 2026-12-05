@@ -1,14 +1,14 @@
 
 /* ══ Community gallery ("Store") — premium storefront overlay ══════════════ */
-.cgal-overlay { padding: 3.2vh 3vw; }
+.cgal-overlay { padding: calc(3.2vh * var(--xe-vp, 1)) calc(3vw * var(--xe-vp, 1)); }
 .cgal-modal {
   width: min(1080px, 100%);
   /* Locked height so switching category filters — which only swaps the scroll
      area's contents — can't resize the whole dialog on every click (#2). The
      scroll body (.cgal-scroll, flex:1) absorbs the difference and scrolls
      internally instead. Capped to the viewport on short screens. */
-  height: min(880px, calc(100vh - 6vh));
-  max-height: calc(100vh - 6vh);
+  height: min(880px, calc(calc(100vh * var(--xe-vp, 1)) - calc(6vh * var(--xe-vp, 1))));
+  max-height: calc(calc(100vh * var(--xe-vp, 1)) - calc(6vh * var(--xe-vp, 1)));
   padding: 0; overflow: hidden;
   display: flex; flex-direction: column;
   border-radius: 22px;

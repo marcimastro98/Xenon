@@ -180,7 +180,7 @@
 :root[data-style="liquid"] .timer-card:only-child :is(.timer-ring, .timer-ring svg) { width: min(62cqh, 60cqw, 240px); height: min(62cqh, 60cqw, 240px); }
 :root[data-style="liquid"] .timer-card:only-child :is(.timer-circle-bg, .timer-circle-arc) { stroke-width: 1.4; }
 :root[data-style="liquid"] .timer-card:only-child .timer-info { align-self: center; align-items: center; max-width: 52cqmin; }
-:root[data-style="liquid"] .timer-card:only-child .timer-time { font-size: clamp(1.5rem, 12cqmin, 3.2rem); font-weight: 700; }
+:root[data-style="liquid"] .timer-card:only-child .timer-time { font-size: clamp(1.5rem, calc(12cqmin * var(--xe-cu, 1)), 3.2rem); font-weight: 700; }
 :root[data-style="liquid"] .timer-card:only-child .timer-actions { grid-area: 2 / 1; }
 :root[data-style="liquid"] :is(.timer-add-label-input, .timer-add-dur-input):not(:focus, .timer-input-error) { border-color: transparent; }
 :root[data-style="liquid"] .timer-add-btn { border-color: transparent; background: var(--lg-key); color: var(--text); }

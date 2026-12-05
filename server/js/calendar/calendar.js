@@ -64,8 +64,12 @@
     const dd = $('time-picker-dropdown');
     const btn = $('time-picker-btn');
     if (!dd || !btn) return;
-    const r = btn.getBoundingClientRect();
-    const vw = window.innerWidth, vh = window.innerHeight, m = 8, gap = 6;
+    // In layout px: under the interface scale the rect and the window read in screen px, and
+    // the list opened that much further down and right, off the window.
+    const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
+    const b = btn.getBoundingClientRect();
+    const r = { left: b.left / z, top: b.top / z, bottom: b.bottom / z };
+    const vw = window.innerWidth / z, vh = window.innerHeight / z, m = 8, gap = 6;
     dd.style.position = 'fixed';
     dd.style.margin = '0';
     dd.style.left = '0';

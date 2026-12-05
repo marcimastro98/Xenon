@@ -11,6 +11,7 @@ window.TransferWidgetPhoneSheet = (wrapper) => {
     sheetHold, toggleHelp, PULL_CLOSE_SHARE, PULL_FLICK, PULL_FLICK_MIN, PULL_FLICK_FRESH, closeSheet,
     markHistory, stepBack,
   } = window.TransferWidgetSheetSteps;
+  const PHONE_WIDTH = '(max-width: 699.98px)'; // the sheet's phone layout (TransferWidget CSS)
 
   // ── the phone sheet ────────────────────────────────────────────────────────
 
@@ -64,14 +65,17 @@ window.TransferWidgetPhoneSheet = (wrapper) => {
     let pull = null;
     bar.addEventListener('pointerdown', (e) => {
       if ((e.button != null && e.button !== 0) || e.target.closest('button')) return;
-      if (!window.matchMedia || !window.matchMedia('(max-width: 699.98px)').matches) return;
-      pull = { y: e.clientY, dy: 0, at: Date.now(), speed: 0 };
+      const phone = window.XenonPageZoom ? window.XenonPageZoom.media(PHONE_WIDTH) : window.matchMedia?.(PHONE_WIDTH);
+      if (!phone?.matches) return;
+      // The pointer and the sheet's rect read in screen px, the pull renders ×zoom: all in layout px.
+      const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
+      pull = { y: e.clientY / z, z, dy: 0, at: Date.now(), speed: 0 };
       panel.classList.add('is-pulled');
       try { bar.setPointerCapture(e.pointerId); } catch { /* older engine */ }
     });
     bar.addEventListener('pointermove', (e) => {
       if (!pull) return;
-      const dy = Math.max(0, e.clientY - pull.y);
+      const dy = Math.max(0, e.clientY / pull.z - pull.y);
       const now = Date.now();
       pull.speed = (dy - pull.dy) / Math.max(1, now - pull.at);
       pull.dy = dy;
@@ -80,11 +84,11 @@ window.TransferWidgetPhoneSheet = (wrapper) => {
     });
     const letGo = (canClose) => {
       if (!pull) return;
-      const { dy } = pull;
+      const { dy, z } = pull;
       const speed = Date.now() - pull.at > PULL_FLICK_FRESH ? 0 : pull.speed;
       pull = null;
       panel.classList.remove('is-pulled');
-      const tall = panel.getBoundingClientRect().height || 400;
+      const tall = panel.getBoundingClientRect().height / z || 400;
       if (canClose && (dy > tall * PULL_CLOSE_SHARE || (dy > PULL_FLICK_MIN && speed > PULL_FLICK))) { closeSheet(); return; }
       panel.style.removeProperty('--xfer-pull');
     };

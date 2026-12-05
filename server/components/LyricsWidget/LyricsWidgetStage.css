@@ -24,8 +24,8 @@ body.lyw-has-stage .shell { z-index: 70; }
   border-width: 0 !important;
 }
 
-.lyrics-panel.lyw-staged .lyrics-widget-mount { padding: 22px clamp(18px, 6vw, 96px) 16px; }
-.lyrics-panel.lyw-staged .lyv { --lyv-size: clamp(24px, 4.6cqi, 64px); }
+.lyrics-panel.lyw-staged .lyrics-widget-mount { padding: 22px clamp(18px, calc(6vw * var(--xe-vp, 1)), 96px) 16px; }
+.lyrics-panel.lyw-staged .lyv { --lyv-size: clamp(24px, 4.6cqi, 64px); --lyv-size-f: clamp(24px, calc(4.6cqi * var(--xe-cu, 1)), 64px); }
 .lyrics-panel.lyw-staged .lyw-head { padding-right: 52px; }
 /* The options sheet covers the tile, but the ✕ stays above it: keep "Done" clear. */
 .lyrics-panel.lyw-staged .lyo-head { padding-right: 52px; }
@@ -174,7 +174,7 @@ body.lyw-has-stage .shell { z-index: 70; }
 }
 
 .lyw-pitch-lead {
-  font-size: clamp(18px, 5cqi, 24px);
+  font-size: clamp(18px, calc(5cqi * var(--xe-cu, 1)), 24px);
   font-weight: 780;
   letter-spacing: -0.025em;
   line-height: 1.15;

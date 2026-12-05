@@ -301,14 +301,14 @@
     frame.addEventListener('pointerdown', (e) => {
       const a = angleOf(cam);
       if (a.zoom <= 1) return;
-      drag = { x: e.clientX, y: e.clientY, panX: a.panX, panY: a.panY, span: a.zoom - 1, moved: false };
+      drag = { x: e.clientX, y: e.clientY, z: window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1, panX: a.panX, panY: a.panY, span: a.zoom - 1, moved: false };
       try { frame.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
       frame.classList.add('is-panning');
       e.preventDefault();
     });
     const panTo = (e) => {
       const w = frame.clientWidth || 1, h = frame.clientHeight || 1;
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      const dx = (e.clientX - drag.x) / drag.z, dy = (e.clientY - drag.y) / drag.z; // screen px to the frame's layout px
       if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
       const panX = Math.min(100, Math.max(-100, drag.panX + (dx * 200) / (drag.span * w)));
       const panY = Math.min(100, Math.max(-100, drag.panY + (dy * 200) / (drag.span * h)));

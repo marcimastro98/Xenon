@@ -22,7 +22,7 @@
 .upd-card {
   position: relative;
   width: min(640px, 100%);
-  max-height: min(82vh, 760px);
+  max-height: min(calc(82vh * var(--xe-vp, 1)), 760px);
   display: flex;
   flex-direction: column;
   border-radius: 20px;

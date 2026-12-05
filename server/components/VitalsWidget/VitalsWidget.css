@@ -196,7 +196,7 @@ body.topbar-minimal .topbar-mini .cv-bar { width: 18px; }
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .vt-card {
-  width: min(420px, calc(100vw - 48px));
+  width: min(420px, calc(calc(100vw * var(--xe-vp, 1)) - 48px));
   border-radius: 18px; padding: 16px 18px;
   color: var(--text);
   background: var(--surface);

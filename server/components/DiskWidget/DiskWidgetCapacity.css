@@ -43,7 +43,7 @@
 
 .diskw-cap-free {
   overflow: hidden;
-  font-size: clamp(15px, 2.2cqw, 20px);
+  font-size: clamp(15px, calc(2.2cqw * var(--xe-cu, 1)), 20px);
   font-variant-numeric: tabular-nums;
   font-weight: 760;
   letter-spacing: -0.02em;
@@ -280,5 +280,5 @@ button.diskw-crumb:hover {
   border: 1px solid var(--line); border-radius: var(--radius-tile); background: var(--surface-alt);
 }
 .diskw-drive-name { color: var(--muted-text); font-size: 12px; font-weight: 650; }
-.diskw-drive-free { font-size: clamp(16px, 3.4cqh, 26px); font-weight: 760; }
+.diskw-drive-free { font-size: clamp(16px, calc(3.4cqh * var(--xe-cu, 1)), 26px); font-weight: 760; }
 .diskw-seg-used { background: var(--accent); }

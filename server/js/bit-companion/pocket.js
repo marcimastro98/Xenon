@@ -167,12 +167,17 @@
 
   // Beside the Bit that was tapped: over it when there is room, else under it.
   function placeBy(card, anchor) {
-    const r = anchor?.getBoundingClientRect?.();
-    if (!r) { card.classList.add('is-centred'); return; }
+    const s = anchor?.isConnected ? anchor.getBoundingClientRect() : null;
+    card.classList.toggle('is-centred', !s);
+    if (!s) { card.style.left = card.style.top = ''; return; }
+    // In layout px, the ones written back: under the interface scale's CSS zoom a rect and the
+    // window read in screen px (grid/page-zoom.js), and the card landed off screen.
+    const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
+    const r = { left: s.left / z, top: s.top / z, bottom: s.bottom / z, width: s.width / z };
     const w = card.offsetWidth;
     const h = card.offsetHeight;
-    const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
-    const top = r.top - h - 8 >= 8 ? r.top - h - 8 : Math.min(r.bottom + 8, innerHeight - h - 8);
+    const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth / z - w - 8);
+    const top = r.top - h - 8 >= 8 ? r.top - h - 8 : Math.min(r.bottom + 8, innerHeight / z - h - 8);
     card.style.left = Math.round(left) + 'px';
     card.style.top = Math.round(Math.max(8, top)) + 'px';
   }
@@ -185,7 +190,8 @@
     root.setAttribute('aria-label', t('mybit_pocket_title'));
     const card = makeEl('div', 'bitp-card');
     ui = { root, card, sheet: !!o.sheet, ac: new AbortController(), keysBox: makeEl('div', 'bitp-keys'), choices: null, usual: [], picking: false };
-    ui.edit = button('bitp-btn is-quiet', '', () => { ui.picking = !ui.picking; drawKeys(); });
+    // The list of every key is taller than the four: placed again so it stays in the window.
+    ui.edit = button('bitp-btn is-quiet', '', () => { ui.picking = !ui.picking; drawKeys(); if (!o.sheet) placeBy(card, o.anchor); });
     const foot = makeEl('div', 'bitp-foot');
     foot.append(button('bitp-btn', t('mybit_pocket_ask'), () => act({ chat: true })), button('bitp-btn', t('mybit_pocket_room'), () => act({ room: true })), ui.edit);
     card.append(nowRow(), ui.keysBox, foot);

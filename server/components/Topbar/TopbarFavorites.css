@@ -8,7 +8,7 @@
   align-items: center;
   gap: 5px;
   min-width: 0;
-  max-width: min(250px, 34vw);
+  max-width: min(250px, calc(34vw * var(--xe-vp, 1)));
   overflow: hidden;
   flex-wrap: nowrap;
 }

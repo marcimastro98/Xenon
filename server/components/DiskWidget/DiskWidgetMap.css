@@ -279,13 +279,13 @@
 }
 
 .diskw-cell-name {
-  font-size: clamp(9px, 1.5cqw, 12px);
+  font-size: clamp(9px, calc(1.5cqw * var(--xe-cu, 1)), 12px);
   font-weight: 740;
 }
 
 .diskw-cell-value {
   margin-top: 1px;
   color: var(--muted-text);
-  font-size: clamp(8px, 1.2cqw, 10px);
+  font-size: clamp(8px, calc(1.2cqw * var(--xe-cu, 1)), 10px);
   font-variant-numeric: tabular-nums;
 }

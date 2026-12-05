@@ -9,7 +9,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin-top: clamp(16px, 3vh, 28px);
+  margin-top: clamp(16px, calc(3vh * var(--xe-vp, 1)), 28px);
 }
 /* A key cap: a darker lip at the bottom, pressed down and green while it is held. */
 .uak-key {
@@ -46,7 +46,7 @@
 .uak-later {
   align-self: flex-start;
   min-height: 44px;
-  margin-top: clamp(16px, 3vh, 28px);
+  margin-top: clamp(16px, calc(3vh * var(--xe-vp, 1)), 28px);
   padding: 0 18px;
   border: 0;
   border-radius: 10px;
@@ -59,7 +59,7 @@
 }
 .uak-later:hover { background: var(--sp-well-hover); }
 .uak-later:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 2px; }
-.uak-acts { margin-top: clamp(16px, 3vh, 28px); }
+.uak-acts { margin-top: clamp(16px, calc(3vh * var(--xe-vp, 1)), 28px); }
 .uak-acts > .uak-later { margin-top: 0; }
 
 @media (max-width: 900px) {

@@ -109,7 +109,7 @@
 .weather-classic-window .weather-hero-temp {
   margin-top: 4px;
   color: #fff;
-  font-size: clamp(82px, 8.5vw, 124px);
+  font-size: clamp(82px, calc(8.5vw * var(--xe-vu, 1)), 124px);
   font-weight: 200;
   letter-spacing: -3px;
   line-height: 0.88;
@@ -352,7 +352,7 @@
 @media (max-height: 620px) and (min-width: 900px) {
   .weather-classic-window .weather-hero-card { min-height: 300px; padding: 18px; }
   .weather-classic-window .weather-hero-card .weather-hero-visual { width: min(210px, 50%); right: 0; top: 14px; }
-  .weather-classic-window .weather-hero-temp { font-size: clamp(66px, 6.5vw, 98px); }
+  .weather-classic-window .weather-hero-temp { font-size: clamp(66px, calc(6.5vw * var(--xe-vu, 1)), 98px); }
   .weather-classic-window .weather-hero-condition { font-size: 17px; }
   .weather-classic-window .weather-hero-chips span { padding: 7px 9px; }
   .weather-classic-window .weather-metric { min-height: 60px; padding: 9px 11px; }

@@ -36,6 +36,7 @@ function homeOnScreen(home, hits, islandEls = []) {
     HOME_Z: Number(SRC.match(/const HOME_Z = (\d+);/)[1]),
     root: { contains: (n) => islandEls.includes(n) },
     document: { body, elementsFromPoint: () => hits },
+    window: {}, // the page at 100%: no interface-scale helper, a factor of 1
     getComputedStyle: (n) => ({ position: n.position, zIndex: n.zIndex }),
     home,
   };

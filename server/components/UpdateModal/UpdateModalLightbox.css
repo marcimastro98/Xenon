@@ -24,8 +24,8 @@
 }
 
 .upd-lightbox-img {
-  max-width: 96vw;
-  max-height: 92vh;
+  max-width: calc(96vw * var(--xe-vp, 1));
+  max-height: calc(92vh * var(--xe-vp, 1));
   object-fit: contain;
   border-radius: 12px;
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);

@@ -567,7 +567,7 @@
 
   function writeDockHeight() {
     if (!dock) return;
-    const h = Math.round(dock.getBoundingClientRect().height);
+    const h = Math.round(dock.getBoundingClientRect().height / (window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1)); // screen px to the var's layout px
     if (h > 0) document.documentElement.style.setProperty('--ph-dock-h', h + 'px');
   }
 
@@ -661,9 +661,9 @@
 
   function sync() {
     if (collapsedToButton()) return;
+    const size = window.XenonPageZoom ? window.XenonPageZoom.viewport() : { width: window.innerWidth, height: window.innerHeight }; // as the page lays out under a scale (grid/page-zoom.js)
     const want = stackMode({
-      width: window.innerWidth,
-      height: window.innerHeight,
+      width: size.width, height: size.height,
       preference: readPref(),
       embedded: isEmbedded(),
     });

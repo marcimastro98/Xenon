@@ -133,8 +133,9 @@
     const h = window.innerHeight || host.clientHeight;
     canvas.width = Math.ceil(w * dpr);
     canvas.height = Math.ceil(h * dpr);
-    canvas.style.setProperty('--bbirth-w', `${w}px`); // the page's pixels, one canvas pixel each
-    canvas.style.setProperty('--bbirth-h', `${h}px`);
+    const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1; // the interface scale's CSS zoom (grid/page-zoom.js)
+    canvas.style.setProperty('--bbirth-w', `${w / z}px`); // the window in layout px, drawn in the rects' screen px: one canvas pixel each
+    canvas.style.setProperty('--bbirth-h', `${h / z}px`);
     const ctx = canvas.getContext?.('2d');
     if (!ctx || !X()) return null;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

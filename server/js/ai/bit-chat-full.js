@@ -7,6 +7,11 @@
 (function (root) {
   const PANE = '[data-chatf="pane"]';
   const NARROW = '(max-width: 600px)';
+  // Asked when it matters, as the page lays out under the interface scale (grid/page-zoom.js).
+  const isNarrow = () => {
+    const q = root.XenonPageZoom ? root.XenonPageZoom.media(NARROW) : root.matchMedia && root.matchMedia(NARROW);
+    return !!(q && q.matches);
+  };
   const HISTORY_MARK = 'bitChatSheet';
 
   // Pure: should this tap open the sheet?
@@ -72,7 +77,7 @@
   function ask(text) {
     const p = document.getElementById('media-pane-chat');
     if (!p) return false;
-    if (!isOpen() && !onScreen(p)) open(p, !(root.matchMedia && root.matchMedia(NARROW).matches));
+    if (!isOpen() && !onScreen(p)) open(p, !isNarrow());
     const input = p.querySelector('.ai-text-input');
     if (input && text) {
       input.value = String(text).slice(0, input.maxLength > 0 ? input.maxLength : undefined);
@@ -83,7 +88,6 @@
   }
 
   if (typeof document !== 'undefined') {
-    const narrow = root.matchMedia ? root.matchMedia(NARROW) : null;
 
     document.addEventListener('click', (e) => {
       const target = e.target && e.target.closest ? e.target : null;
@@ -94,7 +98,7 @@
       const p = target.closest(PANE);
       if (!p) return;
       const ok = shouldOpen({
-        narrow: narrow && narrow.matches,
+        narrow: isNarrow(),
         editing: document.body.classList.contains('layout-editing'),
         inSheet: !!p.closest('.bit-sheet'),
       });
@@ -112,7 +116,7 @@
     root.addEventListener('popstate', () => { if (isOpen()) close(true); });
 
     // Turning the phone to a wide screen gives the tile its room back.
-    if (narrow && narrow.addEventListener) narrow.addEventListener('change', () => { if (!narrow.matches) close(false); });
+    root.addEventListener('resize', () => { if (isOpen() && !isNarrow()) close(false); });
   }
 
   const api = { shouldOpen, close, isOpen, ask };

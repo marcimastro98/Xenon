@@ -1,7 +1,7 @@
 
 /* ── Supporters: the packs on their own paper, the offer, the Sparks ── */
 .cst-stage { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.cst-stage .cst-shelf-head h2 { font-size: clamp(26px, 2.2vw, 34px); }
+.cst-stage .cst-shelf-head h2 { font-size: clamp(26px, calc(2.2vw * var(--xe-vu, 1)), 34px); }
 .cst-stage .cst-row, .cst-stage .cst-grid { --cols: var(--cst-poster-cols, 3); }
 .cst-offer { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: -6px 0 16px; }
 .cst-host > .cst-offer { margin-top: 0; }
@@ -21,7 +21,7 @@
 .cst-poster .cgal-media { aspect-ratio: 16 / 9; border-radius: 0; background: none; }
 .cst-poster-words { display: flex; flex-direction: column; flex: 1; gap: 4px; min-width: 0; padding: 14px 18px 18px; }
 .cst-poster-line { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; opacity: 0.72; }
-.cst-poster-name { margin: 0; font-size: clamp(24px, 1.9vw, 30px); line-height: 1.1; font-weight: 700; overflow-wrap: anywhere; }
+.cst-poster-name { margin: 0; font-size: clamp(24px, calc(1.9vw * var(--xe-vu, 1)), 30px); line-height: 1.1; font-weight: 700; overflow-wrap: anywhere; }
 .cst-poster-text {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   margin: 2px 0 0; font-size: 15px; line-height: 1.35; opacity: 0.86;
@@ -40,7 +40,7 @@
 .cst-sparks-band > [data-xspark] { flex: none; width: 52px; height: 52px; }
 .cst-sparks-band > [data-xspark] svg { display: block; width: 100%; height: 100%; }
 .cst-sparks-words { display: flex; flex-direction: column; flex: 1; gap: 2px; min-width: 0; }
-.cst-sparks-words b { font-size: clamp(24px, 1.9vw, 30px); line-height: 1.1; font-weight: 700; }
+.cst-sparks-words b { font-size: clamp(24px, calc(1.9vw * var(--xe-vu, 1)), 30px); line-height: 1.1; font-weight: 700; }
 .cst-sparks-words span { font-size: 15px; line-height: 1.35; color: var(--cst-muted); }
 .cst-sparks-packs { display: flex; flex: none; gap: 28px; }
 .cst-sparks-pack { display: flex; flex-direction: column; gap: 2px; font-size: 14.5px; color: var(--cst-muted); }
@@ -63,7 +63,7 @@
 .cst-bit-art svg { width: 100%; height: 100%; }
 .cst-bit-band:hover .cst-bit-go { filter: brightness(1.06); }
 .cst-bit-words { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.cst-bit-words b { font-size: clamp(20px, 1.6vw, 26px); line-height: 1.15; font-weight: 700; overflow-wrap: anywhere; }
+.cst-bit-words b { font-size: clamp(20px, calc(1.6vw * var(--xe-vu, 1)), 26px); line-height: 1.15; font-weight: 700; overflow-wrap: anywhere; }
 .cst-bit-words > span:last-child { font-size: 15px; line-height: 1.35; color: var(--cst-muted); }
 .cst-bit-words .broom-tag { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--cst-key); }
 .cst-bit-words .broom-tag svg { width: 14px; height: 14px; fill: currentColor; }

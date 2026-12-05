@@ -20,10 +20,14 @@
     if (!entry || !entry.ready || !entry.frame) return;
     let r;
     try { r = entry.frame.getBoundingClientRect(); } catch { return; }
-    const width = Math.round(r.width);
-    const height = Math.round(r.height);
+    // What the widget reads from its own window (innerWidth, devicePixelRatio): under the
+    // interface scale's CSS zoom the rect is in screen px and the frame's content takes the
+    // zoom into its pixel ratio (measured in Chromium: a 450 px rect, innerWidth 300, dpr 1.5).
+    const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
+    const width = Math.round(r.width / z);
+    const height = Math.round(r.height / z);
     if (!width || !height) return;   // not laid out / hidden — skip
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (window.devicePixelRatio || 1) * z;
     if (entry.szW === width && entry.szH === height && entry.szDpr === dpr) return;
     entry.szW = width; entry.szH = height; entry.szDpr = dpr;
     post(entry, { type: 'size', width, height, dpr });

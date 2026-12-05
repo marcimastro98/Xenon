@@ -138,7 +138,9 @@
       clone.setAttribute('aria-hidden', 'true');
       track.replaceChildren(unit, clone);
       const pxPerSec = 20 + (clampSpeed(c.speed) / 100) * 90; // 20..110 px/s
-      const dur = Math.max(12, Math.round((oneWidth * reps) / pxPerSec));
+      // In layout px, as the speed is (a rect reads ×zoom under the interface scale).
+      const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
+      const dur = Math.max(12, Math.round((oneWidth / z * reps) / pxPerSec));
       track.style.setProperty('--xe-ticker-dur', dur + 's');
       track.style.animation = '';
     });

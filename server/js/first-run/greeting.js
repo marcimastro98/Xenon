@@ -65,7 +65,10 @@
   // Sets the pixel grid for the current screen and redraws the sky. The markup
   // comes from the static tables in greeting-scene.js, never from data.
   function applyLayout(overlay, sky, part) {
-    const L = GreetingScene.layoutFor(window.innerWidth, window.innerHeight);
+    // The window in layout px: under the interface scale's CSS zoom it reads in screen px, and the
+    // grid's lengths render ×zoom (grid/page-zoom.js).
+    const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
+    const L = GreetingScene.layoutFor(window.innerWidth / z, window.innerHeight / z);
     overlay.classList.toggle('greet-land', L.mode === 'land');
     overlay.classList.toggle('greet-port', L.mode === 'port');
     overlay.style.setProperty('--u', `${L.unit}px`);

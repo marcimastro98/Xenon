@@ -164,7 +164,7 @@ body.low-power-gpu .deck-key.is-on .deck-key-onfx { animation: none; }
   position: absolute; inset: 0; z-index: 4; display: grid; place-items: center;
   padding: 4px; border-radius: inherit; pointer-events: none;
   background: rgba(20, 12, 0, .78); color: #ffd28a;
-  font-weight: 700; font-size: max(9px, calc(var(--deck-cell, 76px) * .14)); line-height: 1.1;
+  font-weight: 700; font-size: max(9px, calc(var(--deck-cell-f, var(--deck-cell, 76px)) * .14)); line-height: 1.1;
 }
 
 /* Key Logic: trigger buttons (name + the action assigned to that gesture) */
@@ -197,7 +197,7 @@ body.low-power-gpu .deck-key.is-on .deck-key-onfx { animation: none; }
 /* ── Live value badge (timer countdown / SDK widget state text) ── */
 .deck-key-live {
   position: absolute; left: 8%; right: 8%; top: 6px;
-  font-size: max(12px, calc(var(--deck-cell, var(--deck-key-min, 76px)) * .135)); font-weight: 700; font-variant-numeric: tabular-nums;
+  font-size: max(12px, calc(var(--deck-cell-f, var(--deck-cell, var(--deck-key-min-f, var(--deck-key-min, 76px)))) * .135)); font-weight: 700; font-variant-numeric: tabular-nums;
   text-align: center; letter-spacing: .02em; color: var(--text, #e8eaf0);
   text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
@@ -233,7 +233,7 @@ body.low-power-gpu .deck-key.is-on .deck-key-onfx { animation: none; }
   transition: height .08s linear, width .08s linear;
 }
 .deck-key.is-slider[data-orient="h"] .deck-slider-fill { top: 0; bottom: 0; left: 0; right: auto; height: auto; width: 50%; }
-.deck-key.is-slider .deck-key-live { top: auto; bottom: 22%; font-size: max(11px, calc(var(--deck-cell, var(--deck-key-min, 76px)) * .124)); }
+.deck-key.is-slider .deck-key-live { top: auto; bottom: 22%; font-size: max(11px, calc(var(--deck-cell-f, var(--deck-cell, var(--deck-key-min-f, var(--deck-key-min, 76px)))) * .124)); }
 .deck-key.is-slider[data-orient="h"] .deck-key-live { bottom: 8%; }
 .deck-key.is-slider .deck-label { z-index: 2; }
 

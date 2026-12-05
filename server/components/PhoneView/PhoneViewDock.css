@@ -214,7 +214,7 @@
    bar's own height instead of its usual 82vh. */
 .is-phone .tbp {
   bottom: calc(var(--ph-dock-h, 64px) + var(--ph-bottom-lift, 0px) + 8px);
-  max-height: calc(100vh - var(--ph-dock-h, 64px) - var(--ph-bottom-lift, 0px) - 72px);
+  max-height: calc(calc(100vh * var(--xe-vp, 1)) - var(--ph-dock-h, 64px) - var(--ph-bottom-lift, 0px) - 72px);
 }
 
 /* ── Things that do not belong on a phone ────────────────────────────────── */

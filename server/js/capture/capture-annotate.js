@@ -150,15 +150,15 @@
     picture.addEventListener('error', () => tellError('not_found'));
     picture.src = o.url('/captures/file?id=' + encodeURIComponent(o.entry.id));
 
-    let scale = 1; // screen pixels per picture pixel
+    let scale = 1; // screen pixels per picture pixel; a style length is in layout px, screen px / the interface scale
     function fit() {
       if (!size.width) return;
       const r = stage.getBoundingClientRect();
       scale = Math.min(r.width / size.width, r.height / size.height);
       if (!(scale > 0)) return;
-      const dpr = window.devicePixelRatio || 1;
-      canvas.style.width = Math.floor(size.width * scale) + 'px';
-      canvas.style.height = Math.floor(size.height * scale) + 'px';
+      const dpr = window.devicePixelRatio || 1, z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
+      canvas.style.width = Math.floor(size.width * scale / z) + 'px';
+      canvas.style.height = Math.floor(size.height * scale / z) + 'px';
       canvas.width = Math.max(1, Math.floor(size.width * scale * dpr));
       canvas.height = Math.max(1, Math.floor(size.height * scale * dpr));
       draw();
@@ -236,14 +236,14 @@
     }
 
     function startText(p, ev) {
-      const r = stage.getBoundingClientRect();
+      const r = stage.getBoundingClientRect(), z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
       const input = el('input', 'cann-input');
       input.type = 'text';
       input.maxLength = A.MAX_TEXT;
       input.placeholder = tr('cann_text_ph', 'Type, then press Enter');
       input.setAttribute('aria-label', tr('cann_text', 'Text'));
-      input.style.left = Math.max(0, Math.min(ev.clientX - r.left, r.width - 200)) + 'px';
-      input.style.top = Math.max(0, Math.min(ev.clientY - r.top, r.height - 44)) + 'px';
+      input.style.left = Math.max(0, Math.min((ev.clientX - r.left) / z, r.width / z - 200)) + 'px';
+      input.style.top = Math.max(0, Math.min((ev.clientY - r.top) / z, r.height / z - 44)) + 'px';
       typing = { input, p };
       input.addEventListener('keydown', (k) => {
         if (k.key === 'Enter') { k.preventDefault(); commitText(); }

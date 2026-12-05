@@ -180,7 +180,7 @@
     // test sees what is behind or above it, never the pill).
     function homeOnScreen(home) {
       if (!home || home.none || typeof document.elementsFromPoint !== 'function') return false;
-      const hits = document.elementsFromPoint(home.left + home.width / 2, home.top + home.height / 2);
+      const z = window.XenonPageZoom?.screenPerLayoutPx() ?? 1, hits = document.elementsFromPoint((home.left + home.width / 2) * z, (home.top + home.height / 2) * z); // layout box, screen hit test
       const hit = hits.find(el => !root.contains(el));
       for (let el = hit; el && el !== document.body; el = el.parentElement) {
         const cs = getComputedStyle(el);

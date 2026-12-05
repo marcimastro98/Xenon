@@ -112,7 +112,7 @@ body.voice-speaking .ai-siri-ring { animation-duration: 3s; }
   content: '';
   position: absolute;
   left: 50%; top: 34%;
-  width: 70vmin; height: 70vmin;
+  width: calc(70vmin * var(--xe-vp, 1)); height: calc(70vmin * var(--xe-vp, 1));
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(circle, rgba(var(--accent-rgb), .07), transparent 62%);

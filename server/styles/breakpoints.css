@@ -7,7 +7,7 @@
 /* ── Responsive dashboard ────────────────────────────────── */
 @media (max-width: 1120px) {
   body { overflow: auto; }
-  .shell { height: auto; min-height: 100vh; }
+  .shell { height: auto; min-height: calc(100vh * var(--xe-vp, 1)); }
   .dashboard { grid-template-columns: 1fr 1fr; }
   .media-panel:not([data-dashboard-size="full"]) { grid-column: 1 / -1; grid-row: span 1; }
 }
@@ -113,7 +113,7 @@
 /* ── Single-panel embed modes (?panel=mic|notes|media|system|audio) ── */
 body[data-panel] { overflow: hidden; }
 body[data-panel] .shell {
-  height: 100vh;
+  height: calc(100vh * var(--xe-vp, 1));
   min-height: 0;
   padding: 8px;
   gap: 6px;
@@ -166,7 +166,7 @@ body[data-panel="mic"] .agenda-panel { display: none; }
 
 body[data-panel="mic"] .shell {
   grid-template-rows: minmax(0, 1fr);
-  padding: clamp(16px, 3vw, 36px);
+  padding: clamp(16px, calc(3vw * var(--xe-vp, 1)), 36px);
   gap: 0;
 }
 
@@ -178,8 +178,8 @@ body[data-panel="mic"] .mic-panel {
 
 body[data-panel="mic"] .topbar {
   position: fixed;
-  top: clamp(8px, 1.8vw, 20px);
-  right: clamp(10px, 2.2vw, 28px);
+  top: clamp(8px, calc(1.8vw * var(--xe-vp, 1)), 20px);
+  right: clamp(10px, calc(2.2vw * var(--xe-vp, 1)), 28px);
   z-index: 5;
   padding: 0;
   background: transparent;

@@ -31,7 +31,7 @@
   grid-template-rows: 1fr;
   transition: grid-template-rows .22s ease, opacity .18s ease;
 }
-.timer-add-body > * { min-height: 0; }
+.timer-add-body > * { min-height: 0; min-width: 0; } /* the row narrows with its tile; an input's own width cut the buttons off */
 .timer-add-section[data-collapsed="true"] .timer-add-body {
   grid-template-rows: 0fr;
   opacity: 0;

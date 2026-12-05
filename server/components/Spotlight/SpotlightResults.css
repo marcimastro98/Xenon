@@ -46,7 +46,7 @@
 .spot-list {
   overflow-y: auto;
   overscroll-behavior: contain;
-  max-height: min(58vh, calc(100vh - 210px));
+  max-height: min(calc(58vh * var(--xe-vp, 1)), calc(calc(100vh * var(--xe-vp, 1)) - 210px));
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -232,13 +232,13 @@ img.spot-icon-app {
 
 /* Edge bar (short viewport). */
 @media (max-height: 760px) {
-  .spot-shell { margin-top: 9vh; }
+  .spot-shell { margin-top: calc(9vh * var(--xe-vp, 1)); }
   /* SAME offset when expanded: rising to the very top overlapped the island/
      topbar behind the halo — results grow downward instead. */
-  .spot-expanded .spot-shell { margin-top: 9vh; }
+  .spot-expanded .spot-shell { margin-top: calc(9vh * var(--xe-vp, 1)); }
   .spot-bar { min-height: 54px; }
   .spot-bar .spot-input { font-size: 19px; }
-  .spot-list { max-height: calc(100vh - 140px); }
+  .spot-list { max-height: calc(calc(100vh * var(--xe-vp, 1)) - 140px); }
   .spotlight::before {
     background: radial-gradient(ellipse 88% 78% at 50% 30%, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.12) 58%, transparent 94%);
   }

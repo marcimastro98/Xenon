@@ -5,7 +5,7 @@
    the screen's shorter side. Faces: PumpFaceFaces.css. */
 
 :root {
-  --u: 1vmin;
+  --u: calc(1vmin * var(--xe-vp, 1)); --uf: calc(1vmin * var(--xe-vu, 1));
   --pf-ink: #ededed;
   --pf-ink-2: #bdbdbd;
   --pf-ink-3: #8a8a8a;
@@ -51,7 +51,7 @@ html, body {
 .pf-stage { position: absolute; inset: 0; }
 /* Turned a quarter, the stage swaps the panel's sides before it turns, so a face on an
    oblong panel fills it instead of being cut at the long edges. */
-.pf-stage[data-rotate="90"], .pf-stage[data-rotate="270"] { inset: auto; left: 50%; top: 50%; width: 100vh; height: 100vw; }
+.pf-stage[data-rotate="90"], .pf-stage[data-rotate="270"] { inset: auto; left: 50%; top: 50%; width: calc(100vh * var(--xe-vp, 1)); height: calc(100vw * var(--xe-vp, 1)); }
 .pf-stage[data-rotate="90"] { transform: translate(-50%, -50%) rotate(90deg); }
 .pf-stage[data-rotate="180"] { transform: rotate(180deg); }
 .pf-stage[data-rotate="270"] { transform: translate(-50%, -50%) rotate(270deg); }
@@ -95,18 +95,18 @@ html, body {
   line-height: 0.9;
   white-space: nowrap;
 }
-.pf-main .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 27); font-weight: 300; letter-spacing: -0.02em; }
-.pf-main .pf-unit { font-size: calc(var(--u) * 7); font-weight: 500; color: var(--pf-ink-2); margin: calc(var(--u) * 2.4) 0 0 calc(var(--u) * 0.8); }
+.pf-main .pf-num { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 27); font-weight: 300; letter-spacing: -0.02em; }
+.pf-main .pf-unit { font-size: calc(var(--uf, var(--u)) * 7); font-weight: 500; color: var(--pf-ink-2); margin: calc(var(--u) * 2.4) 0 0 calc(var(--u) * 0.8); }
 [data-tone="warm"] > .pf-num { color: var(--pf-warm); }
 [data-tone="hot"] > .pf-num { color: var(--pf-hot); }
 .pf-none > .pf-num { color: var(--pf-ink-3); }
-.pf-main.pf-none .pf-num { font-size: calc(var(--u) * 7); font-weight: 500; letter-spacing: 0; padding: calc(var(--u) * 8) 0; }
-.pf-rest-value .pf-num, .pf-cell-value .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 9); font-weight: 400; }
-.pf-rest-value .pf-unit, .pf-cell-value .pf-unit { font-size: calc(var(--u) * 3.8); color: var(--pf-ink-2); margin: calc(var(--u) * 0.8) 0 0 calc(var(--u) * 0.5); }
-.pf-rest-value.pf-none .pf-num, .pf-cell-value.pf-none .pf-num { font-size: calc(var(--u) * 4); font-weight: 500; }
+.pf-main.pf-none .pf-num { font-size: calc(var(--uf, var(--u)) * 7); font-weight: 500; letter-spacing: 0; padding: calc(var(--u) * 8) 0; }
+.pf-rest-value .pf-num, .pf-cell-value .pf-num { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 9); font-weight: 400; }
+.pf-rest-value .pf-unit, .pf-cell-value .pf-unit { font-size: calc(var(--uf, var(--u)) * 3.8); color: var(--pf-ink-2); margin: calc(var(--u) * 0.8) 0 0 calc(var(--u) * 0.5); }
+.pf-rest-value.pf-none .pf-num, .pf-cell-value.pf-none .pf-num { font-size: calc(var(--uf, var(--u)) * 4); font-weight: 500; }
 
 .pf-label {
-  font-size: calc(var(--u) * 4.6);
+  font-size: calc(var(--uf, var(--u)) * 4.6);
   font-weight: 600;
   color: var(--pf-ink-2);
   margin-top: calc(var(--u) * 1.2);
@@ -166,15 +166,15 @@ html, body {
 /* An app's own icon fills its circle: Windows hands small ones, drawn up smooth. */
 .pf-alert-icon img { width: 72%; height: 72%; object-fit: contain; image-rendering: auto; }
 .pf-alert-text { display: grid; gap: calc(var(--u) * 1.2); max-width: calc(var(--u) * 64); }
-.pf-alert-kicker { font-size: calc(var(--u) * 4.4); font-weight: 600; color: var(--pf-c1); }
+.pf-alert-kicker { font-size: calc(var(--uf, var(--u)) * 4.4); font-weight: 600; color: var(--pf-c1); }
 .pf-alert-title, .pf-alert-body {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
 }
-.pf-alert-title { font-size: calc(var(--u) * 7); font-weight: 650; line-height: 1.12; -webkit-line-clamp: 2; }
-.pf-alert-body { font-size: calc(var(--u) * 4.4); color: var(--pf-ink-2); line-height: 1.25; -webkit-line-clamp: 3; }
+.pf-alert-title { font-size: calc(var(--uf, var(--u)) * 7); font-weight: 650; line-height: 1.12; -webkit-line-clamp: 2; }
+.pf-alert-body { font-size: calc(var(--uf, var(--u)) * 4.4); color: var(--pf-ink-2); line-height: 1.25; -webkit-line-clamp: 3; }
 .pf-alert-ring .pf-fill { transition: none; }
 /* Over a style that takes alerts: the words alone, in its colours, in the band it leaves free below;
    they come on in steps, as a lit sign does. */
@@ -206,7 +206,7 @@ html, body {
   right: 0;
   bottom: calc(50% - var(--u) * 36);
   text-align: center;
-  font-size: calc(var(--u) * 3.8);
+  font-size: calc(var(--uf, var(--u)) * 3.8);
   font-weight: 500;
   color: var(--pf-ink-3);
 }
@@ -270,7 +270,7 @@ html, body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: max(calc(var(--u) * 4.2), 10px);
+  font-size: max(calc(var(--uf, var(--u)) * 4.2), 10px);
   font-weight: 650;
   color: var(--pf-ink-2);
 }

@@ -145,16 +145,20 @@
     document.body.append(stage);
     const player = mountBit(bitHost);
 
+    // Rects are screen px; Bit's size and its translate are the stage's own px, which a CSS
+    // zoom on <html> (the Windows app's interface scale) enlarges: measured, 1 elsewhere.
     function placeBit() {
       const box = stage.getBoundingClientRect();
+      const zoom = stage.offsetWidth ? box.width / stage.offsetWidth : 1;
+      const at = (screenX, screenY) => [(screenX - box.left) / zoom, (screenY - box.top) / zoom];
       const width = bitHost.offsetWidth;
       const height = bitHost.offsetHeight;
       const walks = getComputedStyle(stage).getPropertyValue('--wn-walk').trim() === '1' && step > 0;
       const spot = sheets[step].querySelector('.wn-spot').getBoundingClientRect();
       const mark = stops[step].getBoundingClientRect();
-      const x = walks ? mark.left + mark.width / 2 - width / 2 : spot.left + spot.width / 2 - width / 2;
-      const feet = walks ? band.getBoundingClientRect().top + height * 0.044 : spot.bottom;
-      bitHost.style.transform = `translate(${Math.round(x - box.left)}px, ${Math.round(feet - height - box.top)}px)`;
+      const [mid, ground] = walks ? at(mark.left + mark.width / 2, band.getBoundingClientRect().top) : at(spot.left + spot.width / 2, spot.bottom);
+      const feet = walks ? ground + height * 0.044 : ground;
+      bitHost.style.transform = `translate(${Math.round(mid - width / 2)}px, ${Math.round(feet - height)}px)`;
     }
 
     function restBit() {

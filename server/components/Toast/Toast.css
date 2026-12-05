@@ -36,12 +36,12 @@
    that card at the bottom, so nothing moves there. */
 @media (min-width: 561px) {
   body:has(> .rn-corner, > .bm-card:not(.is-face), > .wn-look) .xtoast-stack { top: 16px; left: auto; right: 16px; transform: none; }
-  body:has(> .bm-card.is-open, > .bm-card.is-poll, > .wn-look) .xtoast-stack { width: min(400px, calc(50vw - 276px)); }
+  body:has(> .bm-card.is-open, > .bm-card.is-poll, > .wn-look) .xtoast-stack { width: min(400px, calc(calc(50vw * var(--xe-vp, 1)) - 276px)); }
 }
 /* Too narrow for both side by side (a 420 px card, 400 px notifications): the
    bottom corner, since a card can be any height. */
 @media (min-width: 561px) and (max-width: 1260px) {
-  :root body:has(> .rn-corner, > .bm-card:not(.is-face), > .wn-look) .xtoast-stack { top: auto; bottom: 16px; width: min(400px, calc(100vw - 32px)); }
+  :root body:has(> .rn-corner, > .bm-card:not(.is-face), > .wn-look) .xtoast-stack { top: auto; bottom: 16px; width: min(400px, calc(calc(100vw * var(--xe-vp, 1)) - 32px)); }
 }
 
 .xtoast-stack {
@@ -61,7 +61,7 @@
   flex-direction: column;
   align-items: stretch;
   gap: 8px;
-  width: min(400px, calc(100vw - 28px));
+  width: min(400px, calc(calc(100vw * var(--xe-vp, 1)) - 28px));
   pointer-events: none; /* children re-enable; gaps stay click-through */
 }
 
@@ -187,7 +187,7 @@
   left: 0;
   right: 0;
   margin-inline: auto;
-  width: min(400px, calc(100vw - 28px));
+  width: min(400px, calc(calc(100vw * var(--xe-vp, 1)) - 28px));
 }
 body[data-topbar-align="left"] .xisland-slot { left: 12px; right: auto; margin: 0; }
 body[data-topbar-align="right"] .xisland-slot { left: auto; right: 12px; margin: 0; }

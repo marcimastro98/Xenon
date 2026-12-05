@@ -25,7 +25,7 @@
    inside the page rather than at the root, so the toolbars do not retract. */
 .is-stacked,
 .is-stacked body {
-  height: 100dvh;
+  height: calc(100dvh * var(--xe-vp, 1));
   overflow: hidden;
 }
 .is-stacked body { padding-top: env(safe-area-inset-top); }
@@ -96,7 +96,7 @@
      actually showing lets a tile grow past the bottom of the screen. */
   /* The lower bound is a VARIABLE, so a widget whose content has a real floor can
      raise its own — see `--ph-min` below. 180px is the general case. */
-  height: clamp(var(--ph-min, 180px), calc(var(--ph-rows, 8) * 34px), min(80dvh, calc(100dvh - var(--ph-chrome, 158px)))) !important;
+  height: clamp(var(--ph-min, 180px), calc(var(--ph-rows, 8) * 34px), min(calc(80dvh * var(--xe-vp, 1)), calc(calc(100dvh * var(--xe-vp, 1)) - var(--ph-chrome, 158px)))) !important;
   min-height: 0 !important;
   transform: none !important;
 }
@@ -139,7 +139,7 @@
   /* Only implicit rows: the dashboard's own two-row template made the first two
      rows shorter than the rest. */
   grid-template-rows: none;
-  grid-auto-rows: clamp(34px, calc((100dvh - var(--ph-chrome, 108px) - (var(--ph-page-rows, 8) - 1) * 12px) / var(--ph-page-rows, 8)), 88px);
+  grid-auto-rows: clamp(34px, calc((calc(100dvh * var(--xe-vp, 1)) - var(--ph-chrome, 108px) - (var(--ph-page-rows, 8) - 1) * 12px) / var(--ph-page-rows, 8)), 88px);
   align-items: stretch;
 }
 .is-tablet .dashboard.grid-stack > .grid-stack-item {

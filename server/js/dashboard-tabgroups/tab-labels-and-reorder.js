@@ -118,9 +118,11 @@ function _bindTabReorder(bar) {
     }) || null;
     if (ref !== drag.tab.nextElementSibling) bar.insertBefore(drag.tab, ref);
     // Follow the finger inside the bar so the pill reads as picked up, not as a
-    // slot that snaps only once a midpoint is crossed.
+    // slot that snaps only once a midpoint is crossed. The offset is measured in
+    // screen px and written in layout px: under the interface scale they differ.
+    const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
     const rect = drag.tab.getBoundingClientRect();
-    drag.tab.style.transform = 'translateX(' + (e.clientX - rect.left - drag.grabOffsetX) + 'px)';
+    drag.tab.style.transform = 'translateX(' + (e.clientX - rect.left - drag.grabOffsetX) / z + 'px)';
   };
 
   const onUp = (e) => {

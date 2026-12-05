@@ -26,7 +26,7 @@
   z-index: 4100; /* above the tour, which must not start on top of this */
   display: grid;
   place-items: safe center;
-  padding: clamp(16px, 3vmin, 48px);
+  padding: clamp(16px, calc(3vmin * var(--xe-vp, 1)), 48px);
   overflow-y: auto;
   background: linear-gradient(rgba(8, 10, 22, 0.3) 0 0), #161c30 url("../../assets/wallpapers/dusk.webp") center / cover no-repeat;
   animation: sp-fade 0.22s ease both;

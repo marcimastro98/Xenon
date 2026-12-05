@@ -25,8 +25,8 @@
   border-radius: 28%; color: rgb(var(--accent-rgb)); background: rgba(var(--accent-rgb), 0.14);
 }
 .obs-setup-ico svg { width: 52%; height: 52%; }
-.obs-setup-title { font-size: clamp(17px, 3.4cqh, 30px); font-weight: 800; color: var(--text, #e7e9ee); }
-.obs-setup-line { max-width: 32em; margin-top: -0.4em; font-size: clamp(12px, 1.9cqh, 16px); color: var(--text-dim, #8b91a1); }
+.obs-setup-title { font-size: clamp(17px, calc(3.4cqh * var(--xe-cu, 1)), 30px); font-weight: 800; color: var(--text, #e7e9ee); }
+.obs-setup-line { max-width: 32em; margin-top: -0.4em; font-size: clamp(12px, calc(1.9cqh * var(--xe-cu, 1)), 16px); color: var(--text-dim, #8b91a1); }
 .obs-setup-steps {
   display: grid; gap: clamp(6px, 1.2cqh, 12px); width: min(100%, 30em);
   margin: 0; padding: 0; list-style: none; counter-reset: step; text-align: start;
@@ -35,7 +35,7 @@
   counter-increment: step; display: flex; align-items: center; gap: 12px;
   padding: clamp(8px, 1.6cqh, 14px) 14px; border-radius: 12px;
   background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
-  font-size: clamp(12px, 1.8cqh, 15px); font-weight: 600; color: var(--text, #e7e9ee);
+  font-size: clamp(12px, calc(1.8cqh * var(--xe-cu, 1)), 15px); font-weight: 600; color: var(--text, #e7e9ee);
 }
 .obs-setup-steps li::before {
   content: counter(step); flex: 0 0 auto; display: grid; place-items: center; width: 26px; height: 26px;

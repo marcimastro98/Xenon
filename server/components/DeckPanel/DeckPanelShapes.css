@@ -238,7 +238,7 @@
 }
 .deck-key.is-add {
   color: color-mix(in srgb, var(--accent, #7aa2ff) 75%, #cfe0ff);
-  font-size: max(20px, calc(var(--deck-cell, var(--deck-key-min, 76px)) * .4)); font-weight: 300;
+  font-size: max(20px, calc(var(--deck-cell-f, var(--deck-cell, var(--deck-key-min-f, var(--deck-key-min, 76px)))) * .4)); font-weight: 300;
   background: rgba(var(--accent-rgb, 43,108,255), .05);
   border: 1px dashed rgba(var(--accent-rgb, 43,108,255), .45);
   box-shadow: inset 0 0 12px rgba(var(--accent-rgb, 43,108,255), .12);

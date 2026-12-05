@@ -118,7 +118,7 @@ test('the card is a sheet: page blurred, one main key, the price with its spark'
   const css = read('../components/GameCompanion/GameCompanion.css');
   assert.doesNotMatch(css.replace('linear-gradient(var(--bit-fill) 0 0)', ''), /gradient/, 'one flat layer of the Bit colour is the only one');
   assert.doesNotMatch(css, /var\(--surface-alt\)/, 'a grey wash hid the dashboard');
-  assert.match(css, /\.gc-card \{[^}]*max-height: calc\(100dvh - 36px\);/);
+  assert.match(css, /\.gc-card \{[^}]*max-height: calc\(calc\(100dvh \* var\(--xe-vp, 1\)\) - 36px\);/);
   assert.match(css, /\.gc-insight \{[^}]*overflow-y: auto;/, 'a long answer scrolls in its bubble');
   const sheets = read('../styles/liquid-sheets.css');
   assert.match(sheets, /\[data-screen-alerts\] :is\(\.call-overlay, \.gc-overlay\) \{ background: none;/, 'no scrim over a game');

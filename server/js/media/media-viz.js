@@ -142,12 +142,12 @@
     const host = panel();
     if (!host) return;
     const r = host.getBoundingClientRect();
-    // A tile scrolled off-screen measures 0; keep the last good size rather than
-    // reallocating a 0x0 canvas and losing the history.
+    // A tile scrolled off-screen measures 0: keep the last good size and the history.
     if (r.width < 8 || r.height < 8) return;
-    dpr = Math.min(2, window.devicePixelRatio || 1);   // capped: a 3x strip costs triple for no visible gain
-    cssW = Math.round(r.width);
-    cssH = Math.round(Math.max(14, Math.min(look.max, r.height * look.h)));
+    const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1; // the rect is in screen px; the strip in layout px, ×z on screen
+    dpr = Math.min(2, window.devicePixelRatio || 1) * z;   // device px per layout px; capped: a 3x strip costs triple for no visible gain
+    cssW = Math.round(r.width / z);
+    cssH = Math.round(Math.max(14, Math.min(look.max, (r.height / z) * look.h)));
     canvas.style.height = cssH + 'px';
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);

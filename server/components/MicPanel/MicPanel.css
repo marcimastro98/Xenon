@@ -43,7 +43,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(4px, 1vh, 8px);
+  gap: clamp(4px, calc(1vh * var(--xe-vp, 1)), 8px);
   margin: 0;
   min-width: 0;
   width: min(100%, 320px);
@@ -75,7 +75,7 @@
 
 .mic-context {
   width: min(100%, 320px);
-  font-size: clamp(11px, 1.8vh, 14px);
+  font-size: clamp(11px, calc(1.8vh * var(--xe-vu, 1)), 14px);
   font-weight: 800;
   color: var(--muted-text);
   max-width: 100%;
@@ -88,8 +88,8 @@
   grid-area: button;
   position: relative;
   z-index: 1;
-  width: clamp(88px, 25vh, 128px);
-  height: clamp(88px, 25vh, 128px);
+  width: clamp(88px, calc(25vh * var(--xe-vp, 1)), 128px);
+  height: clamp(88px, calc(25vh * var(--xe-vp, 1)), 128px);
   margin: 0;
   display: grid;
   place-items: center;
@@ -162,8 +162,8 @@ body.low-power-gpu .ring2 { animation-play-state: paused; }
 .mic-btn {
   position: relative;
   z-index: 1;
-  width: clamp(62px, 18vh, 90px);
-  height: clamp(62px, 18vh, 90px);
+  width: clamp(62px, calc(18vh * var(--xe-vp, 1)), 90px);
+  height: clamp(62px, calc(18vh * var(--xe-vp, 1)), 90px);
   border-radius: 50%;
   border: 1px solid rgba(255,255,255,0.12);
   cursor: pointer;
@@ -182,7 +182,7 @@ body.low-power-gpu .ring2 { animation-play-state: paused; }
 
 .mic-btn:hover { transform: translateY(-1px); }
 .mic-btn:active { transform: scale(0.94); }
-.mic-btn svg { width: clamp(23px, 6vh, 34px); height: clamp(23px, 6vh, 34px); fill: var(--on-success); filter: drop-shadow(0 1px 4px rgba(0,0,0,0.34)); }
+.mic-btn svg { width: clamp(23px, calc(6vh * var(--xe-vp, 1)), 34px); height: clamp(23px, calc(6vh * var(--xe-vp, 1)), 34px); fill: var(--on-success); filter: drop-shadow(0 1px 4px rgba(0,0,0,0.34)); }
 .mic-btn.muted svg { fill: var(--on-danger); }
 
 .mic-vol {

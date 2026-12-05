@@ -6,12 +6,12 @@
 
 .bitp { position: fixed; inset: 0; z-index: 9000; }
 .bitp-card {
-  position: absolute; width: 320px; max-width: calc(100vw - 16px); display: grid; gap: var(--space-2); padding: var(--space-3);
+  position: absolute; width: 360px; max-width: calc(calc(100vw * var(--xe-vp, 1)) - 16px); display: grid; gap: var(--space-2); padding: var(--space-3);
   border: 1px solid var(--line); border-radius: var(--radius-modal); color: var(--text);
   background: var(--surface-raised); box-shadow: var(--shadow-lg);
 }
 .bitp-card.is-centred { left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.bitp.is-sheet .bitp-card { position: relative; width: min(440px, calc(100vw - 32px)); margin: 0 auto; top: 50%; transform: translateY(-50%); padding: var(--space-4); }
+.bitp.is-sheet .bitp-card { position: relative; width: min(440px, calc(calc(100vw * var(--xe-vp, 1)) - 16px)); margin: 0 auto; top: 50%; transform: translateY(-50%); padding: var(--space-4) var(--space-3); }
 /* Alone in its own little window over the desktop Bit (the shell's pocket_window.rs, marked by js/ai/sheet-page.js):
    the card is the whole window, which the system rounds, and the window takes the card's height. */
 html.is-pocket-window, html.is-pocket-window body, html.is-pocket-window .bitp { background: var(--surface-raised); overflow: hidden; }
@@ -23,14 +23,20 @@ html.is-pocket-window .bitp.is-sheet .bitp-card { position: static; width: auto;
 .bitp-now.is-quiet .bitp-line { color: var(--muted-text); font-weight: 500; }
 
 .bitp-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
-.bitp-keys.is-picking { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); max-height: 46vh; overflow-y: auto; }
+.bitp-keys.is-picking { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); max-height: calc(46vh * var(--xe-vp, 1)); overflow-y: auto; }
 .bitp-key {
-  display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-height: 64px; padding: var(--space-1);
+  /* Room for the longest single word of every language (Temporizador, Screenshot), down to a
+     360 px phone: 1px at the sides, 11px text, and a card of 360 (the pocket window's width)
+     where 320 broke them mid-word. */
+  display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-height: 64px; padding: var(--space-1) 1px;
   border: 1px solid transparent; border-radius: var(--radius-control); background: var(--control-bg); color: inherit;
-  font-size: 11.5px; line-height: 1.2; text-align: center; cursor: pointer; touch-action: manipulation;
+  font-size: 11px; line-height: 1.2; text-align: center; cursor: pointer; touch-action: manipulation;
 }
 .bitp-key .xm-ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.bitp-key span { hyphens: auto; overflow-wrap: anywhere; }
+/* A word breaks only when it alone is wider than the key, never spilling out of it (hyphens: auto
+   split words that fit). */
+.bitp-key span { overflow-wrap: anywhere; }
+.bitp-key:lang(ko) span { word-break: keep-all; }
 .bitp-key[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .bitp-key:disabled { opacity: 0.45; cursor: default; }
 .bitp-key:focus-visible,

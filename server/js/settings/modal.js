@@ -226,10 +226,12 @@ function packSettingsColumns() {
     return;
   }
   content.classList.add('is-packed');
+  const zoom = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
   for (const c of cards) {
     if (c.hidden) { c.style.removeProperty('grid-row-end'); continue; }
-    const h = c.getBoundingClientRect().height;
-    c.style.setProperty('grid-row-end', 'span ' + (Math.ceil(h) + PACK_GAP), 'important');
+    // In layout px (a rect reads ×zoom under the interface scale), rounded up as at 100%.
+    const h = c.getBoundingClientRect().height / zoom;
+    c.style.setProperty('grid-row-end', 'span ' + (Math.ceil(Number(h.toFixed(2))) + PACK_GAP), 'important');
   }
   if (!_packObserver && typeof ResizeObserver === 'function') {
     _packObserver = new ResizeObserver(() => {

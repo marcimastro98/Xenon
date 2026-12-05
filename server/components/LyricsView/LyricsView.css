@@ -5,7 +5,7 @@
    nothing here uses filter or blur. */
 
 .lyv {
-  --lyv-size: clamp(16px, 5.4cqi, 22px);
+  --lyv-size: clamp(16px, 5.4cqi, 22px); --lyv-size-f: clamp(16px, calc(5.4cqi * var(--xe-cu, 1)), 22px);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -15,7 +15,7 @@
 }
 
 .lyv.is-compact {
-  --lyv-size: clamp(15px, 4.6cqi, 20px);
+  --lyv-size: clamp(15px, 4.6cqi, 20px); --lyv-size-f: clamp(15px, calc(4.6cqi * var(--xe-cu, 1)), 20px);
 }
 
 .lyv-viewport {
@@ -50,7 +50,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-size: var(--lyv-size);
+  font-size: var(--lyv-size-f, var(--lyv-size));
   font-weight: 750;
   line-height: 1.25;
   letter-spacing: -0.012em;
@@ -102,7 +102,7 @@
   gap: 0.32em;
   height: 1.6em;
   padding: 0 0.3em;
-  font-size: var(--lyv-size);
+  font-size: var(--lyv-size-f, var(--lyv-size));
 }
 
 .lyv-gap.is-short { height: 0; overflow: hidden; }
@@ -133,7 +133,7 @@
 .lyv-plain-line {
   margin: 0;
   padding: 0.2em 0.2em;
-  font-size: calc(var(--lyv-size) * 0.86);
+  font-size: calc(var(--lyv-size-f, var(--lyv-size)) * 0.86);
   font-weight: 650;
   line-height: 1.35;
   overflow-wrap: anywhere;

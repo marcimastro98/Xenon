@@ -330,6 +330,6 @@ test('the window writes the list as text, and opens on the button that leaves th
   // The list wraps long paths and scrolls, in the stylesheet, not inline.
   const css = readFileSync(new URL('../components/SettingsModal/SettingsSharing.css', import.meta.url), 'utf8');
   assert.match(css, /\.preset-modal-lines \{[^}]*overflow-wrap: anywhere;[^}]*\}/);
-  assert.match(css, /\.preset-modal-lines \{[^}]*max-height: 40vh; overflow-y: auto;[^}]*\}/);
+  assert.match(css, /\.preset-modal-lines \{[^}]*max-height: calc\(40vh \* var\(--xe-vp, 1\)\); overflow-y: auto;[^}]*\}/);
   assert.doesNotMatch(PAGE.slice(PAGE.indexOf('async function send(')), /innerHTML|\.style\b/);
 });

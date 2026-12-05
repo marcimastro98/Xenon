@@ -8,7 +8,7 @@
 .ask-overlay {
   position: fixed; inset: 0; z-index: 9000;
   display: flex; align-items: center; justify-content: center;
-  padding: clamp(10px, 3vh, 28px); box-sizing: border-box;
+  padding: clamp(10px, calc(3vh * var(--xe-vp, 1)), 28px); box-sizing: border-box;
   /* No blur here: a full-screen blur is a per-frame cost on the Edge's integrated GPU. */
   background: rgba(6, 7, 9, 0.72);
   color: var(--text);

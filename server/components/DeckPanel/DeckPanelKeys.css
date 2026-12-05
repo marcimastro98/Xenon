@@ -47,6 +47,10 @@
     (100cqw - (var(--deck-cols, 3) - 1) * var(--deck-gap)) / var(--deck-cols, 3),
     (100cqh - (var(--deck-rows, 2) - 1) * var(--deck-gap)) / var(--deck-rows, 2)
   );
+  --deck-cell-f: min(
+    (calc(100cqw * var(--xe-cu, 1)) - (var(--deck-cols, 3) - 1) * var(--deck-gap)) / var(--deck-cols, 3),
+    (calc(100cqh * var(--xe-cu, 1)) - (var(--deck-rows, 2) - 1) * var(--deck-gap)) / var(--deck-rows, 2)
+  );
   grid-template-columns: repeat(var(--deck-cols, 3), var(--deck-cell, 1fr));
   grid-template-rows: repeat(var(--deck-rows, 2), var(--deck-cell, 1fr));
   justify-content: center; align-content: center;
@@ -74,7 +78,7 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 5px; padding: 6px; cursor: pointer;
   color: var(--text, #e7e9ee); text-align: center;
-  font-size: max(8px, calc(var(--deck-cell, var(--deck-key-min, 76px)) * .135));
+  font-size: max(8px, calc(var(--deck-cell-f, var(--deck-cell, var(--deck-key-min-f, var(--deck-key-min, 76px)))) * .135));
   overflow: hidden;
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.14),
@@ -134,7 +138,7 @@ body.perf-mode .deck-key.is-glint::after { display: none; }
    the old ceilings) next to a desktop browser. Scaling with the cap all the way
    up is what makes one profile look like itself on every screen it lands on. */
 .deck-key .deck-ico {
-  font-size: calc(max(17px, calc(var(--deck-cell, var(--deck-key-min, 76px)) * .36)) * var(--ico-scale, 1));
+  font-size: calc(max(17px, calc(var(--deck-cell-f, var(--deck-cell, var(--deck-key-min-f, var(--deck-key-min, 76px)))) * .36)) * var(--ico-scale, 1));
   line-height: 1; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7));
 }
 .deck-key .deck-ico img {

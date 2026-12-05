@@ -13,7 +13,7 @@
    the screen's shorter side. Faces: PumpFaceFaces.css. */
 
 :root {
-  --u: 1vmin;
+  --u: calc(1vmin * var(--xe-vp, 1)); --uf: calc(1vmin * var(--xe-vu, 1));
   --pf-ink: #ededed;
   --pf-ink-2: #bdbdbd;
   --pf-ink-3: #8a8a8a;
@@ -59,7 +59,7 @@ html, body {
 .pf-stage { position: absolute; inset: 0; }
 /* Turned a quarter, the stage swaps the panel's sides before it turns, so a face on an
    oblong panel fills it instead of being cut at the long edges. */
-.pf-stage[data-rotate="90"], .pf-stage[data-rotate="270"] { inset: auto; left: 50%; top: 50%; width: 100vh; height: 100vw; }
+.pf-stage[data-rotate="90"], .pf-stage[data-rotate="270"] { inset: auto; left: 50%; top: 50%; width: calc(100vh * var(--xe-vp, 1)); height: calc(100vw * var(--xe-vp, 1)); }
 .pf-stage[data-rotate="90"] { transform: translate(-50%, -50%) rotate(90deg); }
 .pf-stage[data-rotate="180"] { transform: rotate(180deg); }
 .pf-stage[data-rotate="270"] { transform: translate(-50%, -50%) rotate(270deg); }
@@ -103,18 +103,18 @@ html, body {
   line-height: 0.9;
   white-space: nowrap;
 }
-.pf-main .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 27); font-weight: 300; letter-spacing: -0.02em; }
-.pf-main .pf-unit { font-size: calc(var(--u) * 7); font-weight: 500; color: var(--pf-ink-2); margin: calc(var(--u) * 2.4) 0 0 calc(var(--u) * 0.8); }
+.pf-main .pf-num { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 27); font-weight: 300; letter-spacing: -0.02em; }
+.pf-main .pf-unit { font-size: calc(var(--uf, var(--u)) * 7); font-weight: 500; color: var(--pf-ink-2); margin: calc(var(--u) * 2.4) 0 0 calc(var(--u) * 0.8); }
 [data-tone="warm"] > .pf-num { color: var(--pf-warm); }
 [data-tone="hot"] > .pf-num { color: var(--pf-hot); }
 .pf-none > .pf-num { color: var(--pf-ink-3); }
-.pf-main.pf-none .pf-num { font-size: calc(var(--u) * 7); font-weight: 500; letter-spacing: 0; padding: calc(var(--u) * 8) 0; }
-.pf-rest-value .pf-num, .pf-cell-value .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 9); font-weight: 400; }
-.pf-rest-value .pf-unit, .pf-cell-value .pf-unit { font-size: calc(var(--u) * 3.8); color: var(--pf-ink-2); margin: calc(var(--u) * 0.8) 0 0 calc(var(--u) * 0.5); }
-.pf-rest-value.pf-none .pf-num, .pf-cell-value.pf-none .pf-num { font-size: calc(var(--u) * 4); font-weight: 500; }
+.pf-main.pf-none .pf-num { font-size: calc(var(--uf, var(--u)) * 7); font-weight: 500; letter-spacing: 0; padding: calc(var(--u) * 8) 0; }
+.pf-rest-value .pf-num, .pf-cell-value .pf-num { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 9); font-weight: 400; }
+.pf-rest-value .pf-unit, .pf-cell-value .pf-unit { font-size: calc(var(--uf, var(--u)) * 3.8); color: var(--pf-ink-2); margin: calc(var(--u) * 0.8) 0 0 calc(var(--u) * 0.5); }
+.pf-rest-value.pf-none .pf-num, .pf-cell-value.pf-none .pf-num { font-size: calc(var(--uf, var(--u)) * 4); font-weight: 500; }
 
 .pf-label {
-  font-size: calc(var(--u) * 4.6);
+  font-size: calc(var(--uf, var(--u)) * 4.6);
   font-weight: 600;
   color: var(--pf-ink-2);
   margin-top: calc(var(--u) * 1.2);
@@ -174,15 +174,15 @@ html, body {
 /* An app's own icon fills its circle: Windows hands small ones, drawn up smooth. */
 .pf-alert-icon img { width: 72%; height: 72%; object-fit: contain; image-rendering: auto; }
 .pf-alert-text { display: grid; gap: calc(var(--u) * 1.2); max-width: calc(var(--u) * 64); }
-.pf-alert-kicker { font-size: calc(var(--u) * 4.4); font-weight: 600; color: var(--pf-c1); }
+.pf-alert-kicker { font-size: calc(var(--uf, var(--u)) * 4.4); font-weight: 600; color: var(--pf-c1); }
 .pf-alert-title, .pf-alert-body {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
 }
-.pf-alert-title { font-size: calc(var(--u) * 7); font-weight: 650; line-height: 1.12; -webkit-line-clamp: 2; }
-.pf-alert-body { font-size: calc(var(--u) * 4.4); color: var(--pf-ink-2); line-height: 1.25; -webkit-line-clamp: 3; }
+.pf-alert-title { font-size: calc(var(--uf, var(--u)) * 7); font-weight: 650; line-height: 1.12; -webkit-line-clamp: 2; }
+.pf-alert-body { font-size: calc(var(--uf, var(--u)) * 4.4); color: var(--pf-ink-2); line-height: 1.25; -webkit-line-clamp: 3; }
 .pf-alert-ring .pf-fill { transition: none; }
 /* Over a style that takes alerts: the words alone, in its colours, in the band it leaves free below;
    they come on in steps, as a lit sign does. */
@@ -214,7 +214,7 @@ html, body {
   right: 0;
   bottom: calc(50% - var(--u) * 36);
   text-align: center;
-  font-size: calc(var(--u) * 3.8);
+  font-size: calc(var(--uf, var(--u)) * 3.8);
   font-weight: 500;
   color: var(--pf-ink-3);
 }
@@ -278,7 +278,7 @@ html, body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: max(calc(var(--u) * 4.2), 10px);
+  font-size: max(calc(var(--uf, var(--u)) * 4.2), 10px);
   font-weight: 650;
   color: var(--pf-ink-2);
 }
@@ -299,7 +299,7 @@ html, body {
   align-items: end;
   row-gap: calc(var(--u) * 1.4);
 }
-.pf-bars .pf-label { margin: 0; text-align: left; font-size: calc(var(--u) * 4.2); }
+.pf-bars .pf-label { margin: 0; text-align: left; font-size: calc(var(--uf, var(--u)) * 4.2); }
 .pf-bars .pf-cell-value { justify-content: flex-end; }
 .pf-bar {
   grid-column: 1 / -1;
@@ -322,10 +322,10 @@ html, body {
 .pf-grid[data-count="1"] { grid-template-columns: 1fr; }
 .pf-grid[data-count="2"] { grid-template-columns: 1fr; gap: calc(var(--u) * 4); }
 .pf-grid .pf-cell { display: grid; justify-items: center; }
-.pf-grid .pf-cell-value:not(.pf-none) .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 17); font-weight: 300; }
-.pf-grid .pf-cell-value .pf-unit { font-size: calc(var(--u) * 4.4); }
-.pf-grid[data-count="1"] .pf-cell-value:not(.pf-none) .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 27); }
-.pf-grid .pf-label { order: 2; margin-top: calc(var(--u) * 0.8); font-size: calc(var(--u) * 4.2); color: var(--slot); }
+.pf-grid .pf-cell-value:not(.pf-none) .pf-num { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 17); font-weight: 300; }
+.pf-grid .pf-cell-value .pf-unit { font-size: calc(var(--uf, var(--u)) * 4.4); }
+.pf-grid[data-count="1"] .pf-cell-value:not(.pf-none) .pf-num { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 27); }
+.pf-grid .pf-label { order: 2; margin-top: calc(var(--u) * 0.8); font-size: calc(var(--uf, var(--u)) * 4.2); color: var(--slot); }
 
 /* Edge-anchored parts are placed from the centre (50% plus or minus --u, one vmin): on a
    round, square or wide panel that is the same spot as from the edge, and on a panel standing
@@ -337,7 +337,7 @@ html, body {
   max-width: calc(var(--u) * 44);
   margin-top: calc(var(--u) * 2.2);
   text-align: center;
-  font-size: max(calc(var(--u) * 3.6), 9.5px);
+  font-size: max(calc(var(--uf, var(--u)) * 3.6), 9.5px);
   font-weight: 650;
   color: var(--pf-ink-2);
   white-space: nowrap;
@@ -348,14 +348,14 @@ html, body {
 /* ── Clock ────────────────────────────────────────────────────────────── */
 .pf-face-clock { align-content: center; justify-items: center; }
 .pf-time { display: flex; align-items: baseline; line-height: 0.9; }
-.pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 30); font-weight: 250; letter-spacing: -0.02em; }
-.pf-time[data-fit="1"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 28); }
-.pf-time[data-fit="2"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 24); }
-.pf-time[data-fit="3"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 21); }
-.pf-time-s { font-size: calc(var(--u) * 7); color: var(--pf-ink-3); margin-left: calc(var(--u) * 1.2); }
-.pf-time-ampm { font-size: calc(var(--u) * 6); font-weight: 500; color: var(--pf-ink-2); margin-left: calc(var(--u) * 1); }
+.pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 30); font-weight: 250; letter-spacing: -0.02em; }
+.pf-time[data-fit="1"] .pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 28); }
+.pf-time[data-fit="2"] .pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 24); }
+.pf-time[data-fit="3"] .pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 21); }
+.pf-time-s { font-size: calc(var(--uf, var(--u)) * 7); color: var(--pf-ink-3); margin-left: calc(var(--u) * 1.2); }
+.pf-time-ampm { font-size: calc(var(--uf, var(--u)) * 6); font-weight: 500; color: var(--pf-ink-2); margin-left: calc(var(--u) * 1); }
 .pf-time-s:empty, .pf-time-ampm:empty { display: none; }
-.pf-date { font-size: calc(var(--u) * 4.8); font-weight: 500; color: var(--pf-ink-2); margin-top: calc(var(--u) * 2.5); }
+.pf-date { font-size: calc(var(--uf, var(--u)) * 4.8); font-weight: 500; color: var(--pf-ink-2); margin-top: calc(var(--u) * 2.5); }
 .pf-date:empty { display: none; }
 .pf-weather {
   position: absolute;
@@ -365,7 +365,7 @@ html, body {
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 1.4);
-  font-size: calc(var(--u) * 5);
+  font-size: calc(var(--uf, var(--u)) * 5);
   font-weight: 500;
   color: var(--pf-ink-2);
 }
@@ -386,7 +386,7 @@ html, body {
 .pf-hand-m { stroke: var(--pf-ink); stroke-width: 1.6; }
 .pf-hand-s { stroke: var(--pf-c1); stroke-width: 0.7; }
 .pf-hub { fill: var(--pf-c1); }
-.pf-date-dial { position: absolute; bottom: calc(50% - var(--u) * 25); margin: 0; font-size: calc(var(--u) * 4.2); }
+.pf-date-dial { position: absolute; bottom: calc(50% - var(--u) * 25); margin: 0; font-size: calc(var(--uf, var(--u)) * 4.2); }
 .pf-style-analog .pf-weather { top: calc(50% - var(--u) * 26); }
 
 /* ── Picture ──────────────────────────────────────────────────────────── */
@@ -491,8 +491,8 @@ html, body {
   text-align: center;
 }
 .pf-music-title, .pf-music-artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pf-music-title { font-size: calc(var(--u) * 5.6); font-weight: 650; }
-.pf-music-artist { font-size: calc(var(--u) * 4.2); color: var(--pf-ink-2); margin-top: calc(var(--u) * 0.8); }
+.pf-music-title { font-size: calc(var(--uf, var(--u)) * 5.6); font-weight: 650; }
+.pf-music-artist { font-size: calc(var(--uf, var(--u)) * 4.2); color: var(--pf-ink-2); margin-top: calc(var(--u) * 0.8); }
 .pf-idle .pf-music-title { color: var(--pf-ink-3); font-weight: 500; }
 
 .pf-style-vinyl .pf-music-disc { top: calc(50% - var(--u) * 43); width: calc(var(--u) * 60); }
@@ -580,8 +580,8 @@ html, body {
   color: var(--pf-ink-2);
 }
 .pf-g-line:empty { display: none; }
-.pf-g-top { top: calc(50% - var(--u) * 17); font-size: calc(var(--u) * 4.6); }
-.pf-g-label { top: calc(50% + var(--u) * 30); font-size: calc(var(--u) * 4.4); }
+.pf-g-top { top: calc(50% - var(--u) * 17); font-size: calc(var(--uf, var(--u)) * 4.6); }
+.pf-g-label { top: calc(50% + var(--u) * 30); font-size: calc(var(--uf, var(--u)) * 4.4); }
 .pf-g-big {
   position: absolute;
   top: calc(50% + var(--u) * 17);
@@ -593,14 +593,14 @@ html, body {
   white-space: nowrap;
   color: var(--pf-g-ink);
 }
-.pf-g-big .pf-num { font-size: calc(var(--u) * 16 * var(--nk, 1)); font-weight: 700; letter-spacing: -0.01em; }
-.pf-g-big .pf-unit { font-size: calc(var(--u) * 5); font-weight: 600; color: var(--pf-ink-2); margin: calc(var(--u) * 1.2) 0 0 calc(var(--u) * 0.5); }
-.pf-g-big[data-digits="3"] .pf-num { font-size: calc(var(--u) * min(16 * var(--nk, 1), 16)); }
-.pf-g-big[data-digits="4"] .pf-num { font-size: calc(var(--u) * min(16 * var(--nk, 1), 13)); }
+.pf-g-big .pf-num { font-size: calc(var(--uf, var(--u)) * 16 * var(--nk, 1)); font-weight: 700; letter-spacing: -0.01em; }
+.pf-g-big .pf-unit { font-size: calc(var(--uf, var(--u)) * 5); font-weight: 600; color: var(--pf-ink-2); margin: calc(var(--u) * 1.2) 0 0 calc(var(--u) * 0.5); }
+.pf-g-big[data-digits="3"] .pf-num { font-size: calc(var(--uf, var(--u)) * min(16 * var(--nk, 1), 16)); }
+.pf-g-big[data-digits="4"] .pf-num { font-size: calc(var(--uf, var(--u)) * min(16 * var(--nk, 1), 13)); }
 /* No reading, nothing playing: the words on two lines if they must, and no needle, only its hub:
    resting on 0 it would say 0 (and cross the words below the hub in a long language). */
 .pf-g-big.pf-none { max-width: calc(var(--u) * 30); white-space: normal; text-align: center; line-height: 1.1; word-break: auto-phrase; text-wrap: balance; }
-.pf-g-big.pf-none .pf-num { font-size: calc(var(--u) * 5.2); font-weight: 600; letter-spacing: 0; color: var(--pf-ink-3); }
+.pf-g-big.pf-none .pf-num { font-size: calc(var(--uf, var(--u)) * 5.2); font-weight: 600; letter-spacing: 0; color: var(--pf-ink-3); }
 .pf-g-rest .pf-g-needle polygon { opacity: 0; }
 .pf-g-rest .pf-g-needle { opacity: 0.35; }
 .pf-face-gauge > .pf-own-text { top: calc(50% - var(--u) * 9); }
@@ -637,7 +637,7 @@ html, body {
 .pf-g-min { fill: var(--pf-c2); }
 .pf-g-sec { fill: var(--pf-g-hand); }
 .pf-g-hub { fill: var(--pf-g-hand); }
-.pf-g-date { top: calc(50% + var(--u) * 20); font-size: calc(var(--u) * 5); }
+.pf-g-date { top: calc(50% + var(--u) * 20); font-size: calc(var(--uf, var(--u)) * 5); }
 .pf-g-clock .pf-weather { top: calc(50% - var(--u) * 20); transform: translate(-50%, -50%); }
 .pf-g-clock > .pf-own-text { top: calc(50% - var(--u) * 11); }
 
@@ -716,7 +716,7 @@ html, body {
   text-align: center;
 }
 .pf-drop-label, .pf-game-mid > .pf-label {
-  font-size: max(calc(var(--u) * 5.2), 11px);
+  font-size: max(calc(var(--uf, var(--u)) * 5.2), 11px);
   font-weight: 700;
   color: var(--pf-ink-2);
   margin: 0;
@@ -724,10 +724,10 @@ html, body {
 .pf-drop-value { line-height: 0.86; }
 /* A number's size carries :not(.pf-none): "No reading" keeps its small words (PumpFace.css). */
 .pf-drop-value .pf-num { font-family: "Sofia Sans Semi Condensed", "Sofia Sans", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; }
-.pf-drop-value:not(.pf-none) .pf-num { font-size: min(calc(var(--u) * var(--nk, 1) * 33), calc(var(--u) * var(--nk, 1) * 86 / var(--len, 2))); }
-.pf-drop-value .pf-unit { font-size: calc(var(--u) * 6); font-weight: 750; margin: calc(var(--u) * 1.4) 0 0 calc(var(--u) * 0.6); }
-.pf-drop-n3 .pf-drop-value:not(.pf-none) .pf-num, .pf-drop-n4 .pf-drop-value:not(.pf-none) .pf-num { font-size: min(calc(var(--u) * var(--nk, 1) * 25), calc(var(--u) * var(--nk, 1) * 66 / var(--len, 2))); }
-.pf-drop-value.pf-none .pf-num { font-family: inherit; font-size: calc(var(--u) * 6.4); font-weight: 650; letter-spacing: 0; padding: calc(var(--u) * 4) 0; }
+.pf-drop-value:not(.pf-none) .pf-num { font-size: min(calc(var(--uf, var(--u)) * var(--nk, 1) * 33), calc(var(--uf, var(--u)) * var(--nk, 1) * 86 / var(--len, 2))); }
+.pf-drop-value .pf-unit { font-size: calc(var(--uf, var(--u)) * 6); font-weight: 750; margin: calc(var(--u) * 1.4) 0 0 calc(var(--u) * 0.6); }
+.pf-drop-n3 .pf-drop-value:not(.pf-none) .pf-num, .pf-drop-n4 .pf-drop-value:not(.pf-none) .pf-num { font-size: min(calc(var(--uf, var(--u)) * var(--nk, 1) * 25), calc(var(--uf, var(--u)) * var(--nk, 1) * 66 / var(--len, 2))); }
+.pf-drop-value.pf-none .pf-num { font-family: inherit; font-size: calc(var(--uf, var(--u)) * 6.4); font-weight: 650; letter-spacing: 0; padding: calc(var(--u) * 4) 0; }
 .pf-drop-cell {
   display: flex;
   align-items: baseline;
@@ -737,18 +737,18 @@ html, body {
   white-space: nowrap;
 }
 .pf-drop-mid > .pf-main + .pf-drop-cell { margin-top: calc(var(--u) * 3); }
-.pf-drop-name { font-size: max(calc(var(--u) * 4.4), 9.5px); font-weight: 700; color: var(--pf-ink-2); }
+.pf-drop-name { font-size: max(calc(var(--uf, var(--u)) * 4.4), 9.5px); font-weight: 700; color: var(--pf-ink-2); }
 .pf-drop-cell .pf-rest-value { align-items: baseline; }
 .pf-drop-cell .pf-rest-value .pf-num { font-family: "Sofia Sans Semi Condensed", "Sofia Sans", system-ui, sans-serif; font-weight: 800; }
-.pf-drop-cell .pf-rest-value:not(.pf-none) .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 7.4); }
-.pf-drop-cell .pf-rest-value .pf-unit { font-size: calc(var(--u) * 3.8); font-weight: 700; margin: 0 0 0 calc(var(--u) * 0.4); }
-.pf-drop-cell .pf-rest-value.pf-none .pf-num { font-family: inherit; font-size: max(calc(var(--u) * 4.2), 9.5px); font-weight: 650; }
+.pf-drop-cell .pf-rest-value:not(.pf-none) .pf-num { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 7.4); }
+.pf-drop-cell .pf-rest-value .pf-unit { font-size: calc(var(--uf, var(--u)) * 3.8); font-weight: 700; margin: 0 0 0 calc(var(--u) * 0.4); }
+.pf-drop-cell .pf-rest-value.pf-none .pf-num { font-family: inherit; font-size: max(calc(var(--uf, var(--u)) * 4.2), 9.5px); font-weight: 650; }
 .pf-drop-n4 .pf-drop-cell { margin-top: calc(var(--u) * 0.4); }
 
 /* Game: the frame rate large, its name under it, the two readings, then the song. */
-.pf-game-value:not(.pf-none) .pf-num { font-size: min(calc(var(--u) * var(--nk, 1) * 30), calc(var(--u) * var(--nk, 1) * 78 / var(--len, 2))); }
+.pf-game-value:not(.pf-none) .pf-num { font-size: min(calc(var(--uf, var(--u)) * var(--nk, 1) * 30), calc(var(--uf, var(--u)) * var(--nk, 1) * 78 / var(--len, 2))); }
 /* Big numbers: the game holds five lines, so its own number grows less. */
-.pf-big .pf-game-value:not(.pf-none) .pf-num { font-size: min(calc(var(--u) * 32), calc(var(--u) * 84 / var(--len, 2))); }
+.pf-big .pf-game-value:not(.pf-none) .pf-num { font-size: min(calc(var(--uf, var(--u)) * 32), calc(var(--uf, var(--u)) * 84 / var(--len, 2))); }
 .pf-game-mid > .pf-label { margin-top: calc(var(--u) * 1.2); }
 .pf-game-mid > .pf-label + .pf-drop-cell { margin-top: calc(var(--u) * 2); }
 .pf-game-mid > .pf-game-track { max-width: calc(var(--u) * 34); margin-top: calc(var(--u) * 1.6); }
@@ -761,13 +761,13 @@ html, body {
 .pf-clock-mid .pf-time { line-height: 0.86; }
 .pf-clock-mid .pf-time-hm {
   font-family: "Sofia Sans Semi Condensed", "Sofia Sans", system-ui, sans-serif;
-  font-size: calc(var(--u) * var(--nk, 1) * 27);
+  font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 27);
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-.pf-clock-mid .pf-time[data-fit="1"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 24); }
-.pf-clock-mid .pf-time[data-fit="2"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 21); }
-.pf-clock-mid .pf-time[data-fit="3"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 18); }
+.pf-clock-mid .pf-time[data-fit="1"] .pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 24); }
+.pf-clock-mid .pf-time[data-fit="2"] .pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 21); }
+.pf-clock-mid .pf-time[data-fit="3"] .pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 18); }
 .pf-clock-mid :is(.pf-time-s, .pf-time-ampm) { color: var(--pf-ink-2); font-weight: 750; }
 .pf-clock-mid .pf-date { font-weight: 700; color: var(--pf-ink-2); margin-top: calc(var(--u) * 2); }
 

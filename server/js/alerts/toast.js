@@ -429,10 +429,10 @@
     el.addEventListener('mouseenter', () => pause(id));
     el.addEventListener('mouseleave', () => { if (!drag) arm(id); });
 
-    // Swipe-to-dismiss (touch + pointer). Fling the card horizontally past a
-    // threshold to dismiss; a small drag snaps back. The dismiss timer is paused
-    // for the whole gesture, so a press-and-hold to read never auto-closes.
-    let drag = null; // { startX, startY, dx, horizontal, surface }
+    // Swipe-to-dismiss (touch + pointer): past a threshold it dismisses, a small drag snaps back,
+    // and the dismiss timer waits for the whole gesture. Moves are in layout px: under the interface
+    // scale a pointer reads in screen px, and the card ran ahead of the finger and left too soon.
+    let drag = null; // { startX, startY, z, dx, horizontal, surface }
     let wasDragged = false; // set on a horizontal swipe so it doesn't count as a tap
     // On the island the whole glass moves with the finger, not just the card.
     const dragSurface = () => {
@@ -447,15 +447,15 @@
       // retargeted click ran THAT: "Skip this version" installed the update it was declining.
       if (e.target.closest('.xtoast-close, .xtoast-action, .xisland-more')) return;
       wasDragged = false;
-      drag = { startX: e.clientX, startY: e.clientY, dx: 0, horizontal: false, surface: dragSurface() };
+      drag = { startX: e.clientX, startY: e.clientY, z: window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1, dx: 0, horizontal: false, surface: dragSurface() };
       el.classList.add('is-held');
       pause(id);
       try { el.setPointerCapture(e.pointerId); } catch { /* older engine */ }
     });
     el.addEventListener('pointermove', (e) => {
       if (!drag) return;
-      const dx = e.clientX - drag.startX;
-      const dy = e.clientY - drag.startY;
+      const dx = (e.clientX - drag.startX) / drag.z;
+      const dy = (e.clientY - drag.startY) / drag.z;
       if (!drag.horizontal) {
         if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;   // movement threshold
         if (Math.abs(dy) > Math.abs(dx)) { drag = null; el.classList.remove('is-held'); return; } // vertical scroll wins

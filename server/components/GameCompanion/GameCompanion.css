@@ -73,7 +73,7 @@
   --bit-bubble: linear-gradient(var(--bit-fill) 0 0) var(--control-bg, rgba(255,255,255,.08));
   --px-tail: polygon(0 0, 100% 0, 100% 100%, 66.67% 100%, 66.67% 66.67%, 33.33% 66.67%, 33.33% 33.33%, 0 33.33%);
   width: min(440px, 100%);
-  max-height: calc(100dvh - 36px);
+  max-height: calc(calc(100dvh * var(--xe-vp, 1)) - 36px);
   display: flex;
   flex-direction: column;
   gap: 16px;

@@ -267,7 +267,7 @@
 /* ── A home camera in Bit's reply (js/ai/reply-camera.js) ─────
    The picture across the bubble, its name under it; before Bit first looks
    for the AI, the question and three answers sit under the picture. */
-.ai-cam { display: grid; gap: 6px; margin: 10px -4px -2px; min-width: min(260px, 100%); max-width: min(440px, 54vh); } /* no % here: the bubble sizes to it; a short wide screen keeps room for the question */
+.ai-cam { display: grid; gap: 6px; margin: 10px -4px -2px; min-width: min(260px, 100%); max-width: min(440px, calc(54vh * var(--xe-vp, 1))); } /* no % here: the bubble sizes to it; a short wide screen keeps room for the question */
 .ai-cam-shot { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: color-mix(in oklab, currentColor 12%, transparent); cursor: zoom-in; }
 .ai-cam-shot img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .ai-cam-shot:focus-visible, .ai-cam-ask-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

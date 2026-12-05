@@ -23,19 +23,23 @@
   const HEX = /^#[0-9a-f]{6}$/i;
   const BIT_K = 0.5; // one cell of a move's bits, in Bit's cells
 
+  // Bit is read and drawn in layout px, the ones its canvas is placed in: under the interface scale's
+  // CSS zoom a rect reads in screen px while a length renders ×zoom (grid/page-zoom.js).
+  const zoom = () => (window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1);
   const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp01 = (n) => Math.min(1, Math.max(0, n));
   const easeIn = (t) => t * t * t;
   const lerp = (a, b, t) => a + (b - a) * t;
   const pick = (name) => (NAMES.includes(name) || name === 'download' ? name : NAMES[Math.floor(Math.random() * NAMES.length)]);
 
-  /** The cells of the frame on screen, in page pixels. @returns {{x,y,w,h,c,o}[]} */
+  /** The cells of the frame on screen, in layout px. @returns {{x,y,w,h,c,o}[]} */
   function cellsOf(sprite) {
     const svg = sprite?.querySelector?.('svg');
     const vb = svg?.viewBox?.baseVal;
     const box = svg?.getBoundingClientRect();
     if (!vb?.width || !box?.width) return [];
-    const k = box.width / vb.width;
+    const z = zoom();
+    const k = box.width / z / vb.width;
     const flip = !!sprite.closest?.('.is-left'); // the CSS mirror of a Bit walking left
     const out = [];
     for (const path of svg.querySelectorAll('path')) {
@@ -49,7 +53,7 @@
           for (let i = 0; i < w - 1e-6; i += 1) {
             const pw = Math.min(1, w - i) * sx * k;
             const px = (tx + sx * (x + i) - vb.x) * k;
-            out.push({ x: box.left + (flip ? box.width - px - pw : px), y: box.top + (ty + sy * (y + j) - vb.y) * k, w: pw, h: Math.min(1, h - j) * sy * k, c, o });
+            out.push({ x: box.left / z + (flip ? box.width / z - px - pw : px), y: box.top / z + (ty + sy * (y + j) - vb.y) * k, w: pw, h: Math.min(1, h - j) * sy * k, c, o });
           }
         }
       }
@@ -111,13 +115,13 @@
     const canvas = document.createElement('canvas');
     canvas.className = 'bit-warp';
     canvas.setAttribute('aria-hidden', 'true');
-    const dpr = Math.min(2, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1);
+    const dpr = Math.min(2, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1) * zoom(); // device px per layout px: sharp
     canvas.width = Math.ceil(area.w * dpr);
     canvas.height = Math.ceil(area.h * dpr);
     for (const [k, v] of Object.entries({ x: area.x, y: area.y, w: area.w, h: area.h })) canvas.style.setProperty(`--warp-${k}`, `${Math.round(v)}px`);
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('no 2d canvas');
-    ctx.setTransform(dpr, 0, 0, dpr, -area.x * dpr, -area.y * dpr); // drawn in page pixels
+    ctx.setTransform(dpr, 0, 0, dpr, -area.x * dpr, -area.y * dpr); // drawn in layout px
     document.body.append(canvas); // only once it can draw: never one left behind
     return { canvas, ctx };
   }
@@ -233,7 +237,7 @@
     }
   }
 
-  const centreOf = (sprite) => { const r = sprite.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+  const centreOf = (sprite) => { const r = sprite.getBoundingClientRect(); const z = zoom(); return { x: (r.left + r.width / 2) / z, y: (r.top + r.height / 2) / z }; };
 
   /**
    * Bit leaves where it stands, relocate() moves it, and it arrives there. Without anything to draw

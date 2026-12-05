@@ -42,7 +42,7 @@ body[data-panel="sheet"] .deck-mix-backdrop {
 body[data-panel="sheet"] .deck-mix-modal {
   width: 100%;
   max-height: none;
-  padding: 24px clamp(16px, 4vw, 40px);
+  padding: 24px clamp(16px, calc(4vw * var(--xe-vp, 1)), 40px);
   border: 0;
   border-radius: 0;
   background: none;

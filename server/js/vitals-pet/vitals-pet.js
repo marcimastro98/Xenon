@@ -165,6 +165,14 @@
     if (state.audioCtx) { try { state.audioCtx.close().catch(() => {}); } catch { /* already closed */ } state.audioCtx = null; }
   }
 
+  // `el` under the chip, at most `most` wide, in the window; its width. In layout px: under the interface scale's CSS zoom rects and the window read in screen px (grid/page-zoom.js).
+  function underChip(el, most) {
+    const [z, r] = [window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1, state.chip.getBoundingClientRect()];
+    const w = Math.min(most, window.innerWidth / z - 16);
+    el.style.top = Math.round(r.bottom / z + 8) + 'px';
+    el.style.left = Math.round(Math.max(8, Math.min(window.innerWidth / z - w - 8, (r.left + r.width / 2) / z - w / 2))) + 'px';
+    return w;
+  }
   // Its bubble under the chip. Phrase bank or AI reply: textContent only.
   function showBubble(text, ms) {
     if (!state.chip || !text) return;
@@ -176,11 +184,7 @@
     }
     state.chipBubbleEl.textContent = text;
     state.chipBubbleEl.style.setProperty('--vpet-rgb', MOOD_RGB[state.mood] || MOOD_RGB.neutral);
-    const r = state.chip.getBoundingClientRect();
-    const width = Math.min(280, window.innerWidth - 16);
-    state.chipBubbleEl.style.maxWidth = width + 'px';
-    state.chipBubbleEl.style.top = Math.round(r.bottom + 8) + 'px';
-    state.chipBubbleEl.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - width - 8, r.left + r.width / 2 - width / 2))) + 'px';
+    state.chipBubbleEl.style.maxWidth = underChip(state.chipBubbleEl, 280) + 'px';
     state.chipBubbleEl.hidden = false;
     state.chipBubbleTimer = setTimeout(() => { if (state.chipBubbleEl) state.chipBubbleEl.hidden = true; }, ms || BUBBLE_MS);
   }
@@ -265,15 +269,11 @@
     if (open) { closeMenu(); return; }
     if (!state.chip) return;
     const menu = buildMenu();
-    // A fixed menu right under the chip (clamped to the viewport).
-    menu.classList.add('vpet-menu-anchored');
+    menu.classList.add('vpet-menu-anchored'); // fixed, under the chip
     menu.dataset.mood = state.mood;
     menu.style.setProperty('--vpet-rgb', MOOD_RGB[state.mood] || MOOD_RGB.neutral);
     document.body.appendChild(menu);
-    const r = state.chip.getBoundingClientRect();
-    const w = menu.offsetWidth || 220;
-    menu.style.top = Math.round(r.bottom + 8) + 'px';
-    menu.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2))) + 'px';
+    underChip(menu, menu.offsetWidth || 220);
     setTimeout(() => document.addEventListener('pointerdown', onOutsideMenu, { once: true }), 0);
   }
   function onOutsideMenu(e) {

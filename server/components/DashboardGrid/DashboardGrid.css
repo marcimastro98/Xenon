@@ -323,7 +323,7 @@ body.topbar-minimal.layout-editing .grid-stack > .grid-stack-item.island-clear >
 }
 .tile-style-overlay.is-left { justify-content: flex-start; }
 .tile-style-pop {
-  width: min(340px, calc(100vw - 32px)); height: min(700px, calc(100vh - 40px)); overflow: hidden;
+  width: min(340px, calc(calc(100vw * var(--xe-vp, 1)) - 32px)); height: min(700px, calc(calc(100vh * var(--xe-vp, 1)) - 40px)); overflow: hidden;
   display: flex; flex-direction: column; gap: 10px; padding: 6px 16px 14px;
   border: 1px solid var(--panel-border); border-radius: 16px;
   background: rgba(10, 13, 14, 0.96); color: var(--text);
@@ -419,7 +419,7 @@ body.tile-styling.layout-editing .grid-stack-item.is-style-target > .grid-stack-
 .tile-style-btn:disabled { opacity: 0.45; cursor: default; }
 
 /* ── Tabbed tile-style editor (Material / Colours / Background / Decor / Controls) ── */
-.tile-style-pop.wide { width: min(420px, calc(100vw - 32px)); }
+.tile-style-pop.wide { width: min(420px, calc(calc(100vw * var(--xe-vp, 1)) - 32px)); }
 /* One line, whatever the language and however many tabs: the row scrolls. */
 .tile-style-tabs {
   display: flex; flex: 0 0 auto; gap: 2px; padding: 3px; overflow-x: auto; scrollbar-width: none;

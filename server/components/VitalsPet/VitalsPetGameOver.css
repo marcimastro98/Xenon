@@ -44,7 +44,7 @@
 }
 .vpet-go-card {
   position: relative;
-  max-width: min(430px, 86vw);
+  max-width: min(430px, calc(86vw * var(--xe-vp, 1)));
   padding: 26px 28px 20px;
   text-align: center;
   background: var(--vpet-surface);

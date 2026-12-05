@@ -347,5 +347,6 @@ test('the pull, the grabber and the spring live only where the sheet stands on t
   assert.match(block, /\.xfer-sheet\.is-pulled \{ transition: none; \}/);
   assert.match(block, /\.xfer-sheet-bar \{ touch-action: none; \}/, 'the page must not scroll under the pull');
   assert.match(block, /prefers-reduced-motion: reduce\) \{\s*\.xfer-sheet \{ transition: none; \}/);
-  assert.match(SRC, /matchMedia\('\(max-width: 699\.98px\)'\)/, 'JS and CSS use one breakpoint');
+  assert.match(SRC, /const PHONE_WIDTH = '\(max-width: 699\.98px\)'/, 'JS and CSS use one breakpoint');
+  assert.match(SRC, /media\(PHONE_WIDTH\)[\s\S]*matchMedia\?\.\(PHONE_WIDTH\)/, 'read as the page lays out under the scale');
 });

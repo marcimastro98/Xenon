@@ -100,7 +100,7 @@ test('beside a card at the top centre the notifications keep their corner, or go
   assert.ok(narrow >= 0, 'a window too narrow for both');
   assert.ok(TOAST_CSS.slice(narrow, TOAST_CSS.indexOf('}', narrow)).includes('top: auto; bottom: 16px;'));
   // A wide card leaves less room: the notifications narrow instead of going under it.
-  assert.ok(TOAST_CSS.includes('body:has(> .bm-card.is-open, > .bm-card.is-poll, > .wn-look) .xtoast-stack { width: min(400px, calc(50vw - 276px)); }'));
+  assert.ok(TOAST_CSS.includes('body:has(> .bm-card.is-open, > .bm-card.is-poll, > .wn-look) .xtoast-stack { width: min(400px, calc(calc(50vw * var(--xe-vp, 1)) - 276px)); }'));
 });
 
 test('the window is cut to the glass and to the card it grows into', () => {

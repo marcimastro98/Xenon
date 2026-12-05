@@ -31,7 +31,7 @@
 .cw-dec-where { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cw-dec-timer { margin-left: auto; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .cw-dec-body { flex: 0 1 auto; display: flex; flex-direction: column; gap: 9px; min-height: 0; overflow-y: auto; }
-.cw-dec-what { font-size: clamp(15px, 4.4cqh, 19px); font-weight: 720; letter-spacing: -0.01em; }
+.cw-dec-what { font-size: clamp(15px, calc(4.4cqh * var(--xe-cu, 1)), 19px); font-weight: 720; letter-spacing: -0.01em; }
 .cw-dec-cmd, .cw-dec-plan {
   font-family: var(--cw-mono); font-size: 13px; line-height: 1.45; color: var(--cw-ink);
   background: var(--cw-code); border-radius: 8px; padding: 8px 10px;

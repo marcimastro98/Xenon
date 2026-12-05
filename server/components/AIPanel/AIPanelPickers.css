@@ -86,7 +86,7 @@ body.ai-picker-open .ai-voice-hint { visibility: hidden; }
   text-align: left;
   /* Never taller than the display: the command gives way first, so the keys stay on
      screen, and past that the whole card scrolls. */
-  max-height: calc(100dvh - 32px);
+  max-height: calc(calc(100dvh * var(--xe-vp, 1)) - 32px);
   overflow-y: auto;
   overscroll-behavior-y: contain;
   background: var(--glass-sheen), rgba(var(--oled-bg-rgb), .97);

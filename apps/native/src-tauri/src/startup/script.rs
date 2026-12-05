@@ -38,13 +38,17 @@ pub(super) fn build(
         // Windows only: WebKit blocks the third-party cookie the
         // player embed would need, so elsewhere it could not work.
         "twitchLogin": cfg!(windows),
-        // The interface scale as WKWebView page zoom (xenon-zoom:set).
-        // macOS only: there the dashboard's CSS `zoom` reaches into
-        // the sandboxed widget frames without shrinking their
-        // viewport, so SDK widgets came out enlarged, blurry and
-        // cropped (Discord, Oct 2026). WebView2 keeps the CSS path:
-        // it resets native zoom on every cancelled signal navigation.
-        "nativePageZoom": cfg!(target_os = "macos"),
+        // The interface scale as the web view's own page zoom
+        // (xenon-zoom:set), on the two WebKit shells. On macOS the
+        // dashboard's CSS `zoom` reaches into the sandboxed widget
+        // frames without shrinking their viewport, so SDK widgets came
+        // out enlarged, blurry and cropped (Discord, Oct 2026). On
+        // Linux WebKitGTK does not enlarge viewport units with it, so
+        // the page's counter-scaled body left the dashboard in two
+        // thirds of the window at 150% (Discord, Dec 2026). WebView2
+        // keeps the CSS path: it resets native zoom on every cancelled
+        // signal navigation.
+        "nativePageZoom": cfg!(any(target_os = "macos", target_os = "linux")),
         // The monitor list, injected BEFORE the page loads. It used
         // to arrive only with the first `push_display_state`, after
         // the dashboard had loaded — so the first-run screen picker

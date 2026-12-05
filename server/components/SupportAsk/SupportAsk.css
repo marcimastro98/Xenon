@@ -3,7 +3,7 @@
  * main key on the same material as every other card, no colour of its own. An ask that
  * looks like an advert is read as one. */
 
-.support-ask { width: min(420px, calc(100vw - 36px)); }
+.support-ask { width: min(420px, calc(calc(100vw * var(--xe-vp, 1)) - 36px)); }
 /* Korean may break between any two syllables, which split the name in the title and
    half the words in the note. It puts spaces between words, so it wraps there instead. */
 .support-ask:lang(ko) { word-break: keep-all; }

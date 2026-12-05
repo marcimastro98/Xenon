@@ -11,7 +11,7 @@
   z-index: 200;
   display: flex;
   flex-direction: column;
-  width: min(400px, calc(100vw - 24px));
+  width: min(400px, calc(calc(100vw * var(--xe-vp, 1)) - 24px));
   border: 1px solid var(--floating-ui-border);
   border-radius: 16px;
   background: rgba(var(--panel-rgb), 0.96);
@@ -69,7 +69,7 @@
 
 /* Phone: a sheet from the bottom, full width. */
 @media (max-width: 560px) {
-  .tbp { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 82vh; }
+  .tbp { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: calc(82vh * var(--xe-vp, 1)); }
   .tbp-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tbp-close { width: 44px; height: 44px; }
   .tbp-foot > .settings-btn { min-height: 44px; }

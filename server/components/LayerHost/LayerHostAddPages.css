@@ -7,7 +7,7 @@
   transform: translateX(-50%);
   z-index: 30;
   width: min(320px, calc(100% - 24px));
-  max-height: min(60vh, 480px);
+  max-height: min(calc(60vh * var(--xe-vp, 1)), 480px);
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;

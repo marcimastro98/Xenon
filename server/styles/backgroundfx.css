@@ -96,33 +96,33 @@ body.aurora-on #bg-aurora { opacity: var(--aurora-opacity, 0.45); }
 }
 /* Primary accent pool, upper left — the "key light". */
 .aurora-blob.b1 {
-  top: -30vh; left: -14vw;
-  width: 68vw; height: 68vw;
+  top: calc(-30vh * var(--xe-vp, 1)); left: calc(-14vw * var(--xe-vp, 1));
+  width: calc(68vw * var(--xe-vp, 1)); height: calc(68vw * var(--xe-vp, 1));
   background: radial-gradient(circle at center, rgba(var(--accent-rgb), 0.52), transparent 68%);
   animation: aurora-drift-1 calc(var(--aurora-duration, 40s) * 2) ease-in-out infinite;
 }
 /* Counter pool, lower right — dimmer, drifting against the key light. */
 .aurora-blob.b2 {
-  bottom: -34vh; right: -16vw;
-  width: 62vw; height: 62vw;
+  bottom: calc(-34vh * var(--xe-vp, 1)); right: calc(-16vw * var(--xe-vp, 1));
+  width: calc(62vw * var(--xe-vp, 1)); height: calc(62vw * var(--xe-vp, 1));
   background: radial-gradient(circle at center, rgba(var(--accent-rgb), 0.30), transparent 68%);
   animation: aurora-drift-2 calc(var(--aurora-duration, 40s) * 2.6) ease-in-out infinite;
 }
 /* Soft neutral "air" above the horizon — breathes, never travels. */
 .aurora-blob.b3 {
-  top: -12vh; left: 26vw;
-  width: 50vw; height: 50vw;
+  top: calc(-12vh * var(--xe-vp, 1)); left: calc(26vw * var(--xe-vp, 1));
+  width: calc(50vw * var(--xe-vp, 1)); height: calc(50vw * var(--xe-vp, 1));
   background: radial-gradient(circle at center, rgba(255, 255, 255, 0.10), transparent 64%);
   animation: aurora-breathe calc(var(--aurora-duration, 40s) * 3.2) ease-in-out infinite;
 }
 
 @keyframes aurora-drift-1 {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50%      { transform: translate3d(7vw, 5vh, 0) scale(1.08); }
+  50%      { transform: translate3d(calc(7vw * var(--xe-vp, 1)), calc(5vh * var(--xe-vp, 1)), 0) scale(1.08); }
 }
 @keyframes aurora-drift-2 {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1.04); }
-  50%      { transform: translate3d(-6vw, -4vh, 0) scale(0.96); }
+  50%      { transform: translate3d(calc(-6vw * var(--xe-vp, 1)), calc(-4vh * var(--xe-vp, 1)), 0) scale(0.96); }
 }
 @keyframes aurora-breathe {
   0%, 100% { transform: scale(0.94); }

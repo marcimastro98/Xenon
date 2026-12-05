@@ -129,7 +129,7 @@ body.xisland-live:not(.topbar-hidden):not(.topbar-noisland):not([data-panel]) .s
   align-items: stretch;
   gap: 12px;
   width: max-content; /* hug a short line; the cap below bounds a long one */
-  max-width: min(520px, 66vw); /* fixed cap: never widens under a tile → no reflow bobbing */
+  max-width: min(520px, calc(66vw * var(--xe-vp, 1))); /* fixed cap: never widens under a tile → no reflow bobbing */
   padding: 10px 16px;
   border-radius: 18px;
   border: 1px solid var(--floating-ui-border);
@@ -218,7 +218,7 @@ body.xtoast-island:not([data-panel]) .sdk-island {
 @keyframes xe-isl-row-in { from { opacity: 0; } }
 /* Multi-row flow pins the card width so per-sentence reflow can't wobble. */
 body.xisland-live:not(.topbar-hidden):not(.topbar-noisland):not([data-panel]) .sdk-island.is-flow {
-  width: min(520px, 66vw);
+  width: min(520px, calc(66vw * var(--xe-vp, 1)));
 }
 /* Live meta column (speed on top, time left below) — right-aligned, split off
    by a hairline like an iOS Live Activity, so numbers never touch the prose. */
@@ -255,7 +255,7 @@ body.xisland-live:not(.topbar-hidden):not(.topbar-noisland):not([data-panel]) .s
    Every node is built by Xenon from sdk-island-schema.js. Widget strings are
    textContent; the CSS is fixed host chrome and cannot be supplied by a guest. */
 .sdk-island.is-structured { align-items: center; padding: 9px 12px; }
-.sdk-island.is-structured.is-expanded { max-width: min(680px, 82vw); padding: 12px 16px; }
+.sdk-island.is-structured.is-expanded { max-width: min(680px, calc(82vw * var(--xe-vp, 1))); padding: 12px 16px; }
 
 /* ── An SDK widget under the clock island (cut and measuring: TopbarMinimal.css) ── */
 /* A mounted SDK widget draws its own look edge to edge (CustomWidget.css,

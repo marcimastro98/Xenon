@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: clamp(18px, 2vw, 30px);
+  padding: clamp(18px, calc(2vw * var(--xe-vp, 1)), 30px);
   border-radius: 16px;
   background: var(--sp-sheen), var(--sp-glass);
   -webkit-backdrop-filter: var(--sp-blur);
@@ -28,7 +28,7 @@
 .ua-head h2 {
   margin: 0;
   font-family: var(--wn-display);
-  font-size: clamp(27px, 2.5vw, 36px);
+  font-size: clamp(27px, calc(2.5vw * var(--xe-vu, 1)), 36px);
   font-weight: 700;
   line-height: 1.08;
   color: var(--sp-text);
@@ -44,7 +44,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-top: clamp(12px, 2vh, 20px);
+  margin-top: clamp(12px, calc(2vh * var(--xe-vp, 1)), 20px);
 }
 .ua-card {
   display: flex;
@@ -103,7 +103,7 @@
 .ua-go {
   align-self: stretch;
   min-height: 48px;
-  margin-top: clamp(12px, 2vh, 20px);
+  margin-top: clamp(12px, calc(2vh * var(--xe-vp, 1)), 20px);
   border: 0;
   border-radius: 10px;
   background: var(--wn-main);
@@ -119,7 +119,7 @@
 
 /* A step's own buttons, with Back first: a square arrow in the same well as the other
    secondary buttons, as tall as the button beside it. */
-.ua-acts { display: flex; align-items: stretch; gap: 10px; margin-top: clamp(12px, 2vh, 20px); }
+.ua-acts { display: flex; align-items: stretch; gap: 10px; margin-top: clamp(12px, calc(2vh * var(--xe-vp, 1)), 20px); }
 .ua-acts > .ua-go { flex: 1; margin-top: 0; }
 .ua-back {
   flex: none;
@@ -173,7 +173,7 @@
 
 /* A window as short as an Edge: everything a little closer. */
 @media (max-height: 760px) and (min-width: 901px) {
-  .ua-map { --stage-h: min(560px, 78dvh); }
+  .ua-map { --stage-h: min(560px, calc(78dvh * var(--xe-vp, 1))); }
   .ua-card { padding: 9px 12px; }
   .ua-go { min-height: 44px; }
 }
@@ -186,7 +186,7 @@
 /* A monitor on its side: the picture above, where it has the room. */
 @media (orientation: portrait) and (min-width: 901px) {
   .ua-box { grid-template-columns: minmax(0, 860px); justify-content: center; }
-  .ua-map { --stage-h: 40dvh; }
+  .ua-map { --stage-h: calc(40dvh * var(--xe-vp, 1)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

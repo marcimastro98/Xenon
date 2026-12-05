@@ -1,5 +1,7 @@
 // Linux: an AppImage must draw with the host's graphics libraries, not the ones it carries.
 
+mod search_path;
+
 /// The libraries an AppImage must NOT be allowed to shadow, and why this exists
 /// at all.
 ///
@@ -40,8 +42,17 @@ const HOST_OWNED_LIBS: &[&str] = &[
 /// bound the bundled copy through GTK's own DT_NEEDED, and a second copy loaded
 /// by path would not win the soname lookup that Mesa later does. Only a fresh
 /// process with a fixed search path can. It happens before Tauri builds anything,
-/// costs one exec on AppImage launches only, and is guarded by an environment
-/// variable so the second process never does it again.
+/// costs one exec on AppImage launches only, and the second process sees the
+/// shim first on its search path and stops there.
+///
+/// Done or not is read from that path, never from a flag: a restart from inside
+/// the app (the tray's Restart, an update, the see-through switch) starts the
+/// AppImage again with this process's environment, and AppRun puts its mount's
+/// libraries first again, a new mount or, extracted (`APPIMAGE_EXTRACT_AND_RUN`),
+/// the same one. The flag this used to be was inherited, so the restarted process
+/// skipped the repair and its WebKit could not draw (reported as a crash after
+/// Restart from the tray, Arch, Dec 2026). `XENON_HOST_LIBS_FIXED` now only names
+/// the mount it was done for, so its leftovers can be dropped from the path.
 ///
 /// Every failure here is silent and non-fatal: this is a repair, and a machine it
 /// cannot be applied to must still get whatever the unrepaired app manages.
@@ -50,12 +61,10 @@ pub(crate) fn prefer_host_graphics_libs() {
     use std::os::unix::process::CommandExt;
 
     const GUARD: &str = "XENON_HOST_LIBS_FIXED";
-    if std::env::var_os(GUARD).is_some() {
-        return;
-    }
     let Some(appdir) = std::env::var_os("APPDIR").map(std::path::PathBuf::from) else {
         return; // not an AppImage — the host's libraries are already the only ones
     };
+    let repaired_for = std::env::var_os(GUARD).map(std::path::PathBuf::from);
     // Where AppRun's LD_LIBRARY_PATH points, i.e. where a bundled soname would be
     // found. Listing the whole path rather than guessing one lib dir: linuxdeploy
     // uses usr/lib on some builds and usr/lib/x86_64-linux-gnu on others.
@@ -76,6 +85,9 @@ pub(crate) fn prefer_host_graphics_libs() {
     let Some(shim) = host_libs_shim_dir() else {
         return;
     };
+    if bundled_dirs.first() == Some(&shim) {
+        return; // this process is the repaired one
+    }
 
     let mut linked = 0;
     for soname in HOST_OWNED_LIBS {
@@ -102,8 +114,7 @@ pub(crate) fn prefer_host_graphics_libs() {
         return; // nothing to shadow: leave the process exactly as it is
     }
 
-    let mut search = vec![shim];
-    search.extend(bundled_dirs);
+    let search = search_path::repaired_search_path(&shim, &bundled_dirs, repaired_for.as_deref(), &appdir);
     let Ok(joined) = std::env::join_paths(search) else {
         return;
     };
@@ -115,7 +126,7 @@ pub(crate) fn prefer_host_graphics_libs() {
     let error = std::process::Command::new(exe)
         .args(std::env::args_os().skip(1))
         .env("LD_LIBRARY_PATH", joined)
-        .env(GUARD, "1")
+        .env(GUARD, &appdir)
         .exec();
     let _ = error;
 }

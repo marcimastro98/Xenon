@@ -36,7 +36,7 @@
 .devclean-pitch-num {
   font-variant-numeric: proportional-nums;
   color: var(--accent);
-  font-size: clamp(30px, 9cqi, 46px);
+  font-size: clamp(30px, calc(9cqi * var(--xe-cu, 1)), 46px);
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1;
@@ -49,7 +49,7 @@
 }
 
 .devclean-pitch-title.is-lead {
-  font-size: clamp(18px, 5cqi, 24px);
+  font-size: clamp(18px, calc(5cqi * var(--xe-cu, 1)), 24px);
   font-weight: 780;
   letter-spacing: -0.025em;
   line-height: 1.15;

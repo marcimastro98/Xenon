@@ -39,7 +39,7 @@
 .ac-w-ico {
   flex: 0 0 auto;
   display: grid;
-  width: calc(var(--ac-scale, 1) * clamp(20px, 20cqmin, 24vmin));
+  width: calc(var(--ac-scale, 1) * clamp(20px, 20cqmin, calc(24vmin * var(--xe-vp, 1))));
   aspect-ratio: 1;
   color: var(--accent, #1ed760);
 }
@@ -71,7 +71,7 @@
 }
 .ac-body[data-style="rings"] .ac-gauge-ring,
 .ac-body[data-style="rings"] .ac-stat-val { grid-area: ring; }
-.ac-body[data-style="rings"] .ac-stat-val { align-self: center; font-size: calc(var(--ac-scale, 1) * clamp(10px, 8cqmin, 3.4vmin)); }
+.ac-body[data-style="rings"] .ac-stat-val { align-self: center; font-size: calc(var(--ac-scale, 1) * clamp(10px, calc(8cqmin * var(--xe-cu, 1)), calc(3.4vmin * var(--xe-vu, 1)))); }
 .ac-body[data-style="rings"] .ac-stat-label { grid-area: label; }
 .ac-gauge-ring { width: min(26cqw, 64cqh); height: auto; }
 .ac-stat:only-child .ac-gauge-ring { width: min(80cqw, 72cqh); }

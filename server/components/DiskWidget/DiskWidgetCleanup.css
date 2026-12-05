@@ -40,7 +40,7 @@
 
 .diskw-clean-loader h3 {
   margin: 0;
-  font-size: clamp(16px, 2.8cqw, 22px);
+  font-size: clamp(16px, calc(2.8cqw * var(--xe-cu, 1)), 22px);
   letter-spacing: -0.035em;
 }
 
@@ -211,7 +211,7 @@
 .diskw-clean-summary > strong,
 .diskw-dupe-intro > strong {
   margin-top: 3px;
-  font-size: clamp(19px, 3.4cqw, 26px);
+  font-size: clamp(19px, calc(3.4cqw * var(--xe-cu, 1)), 26px);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
 }

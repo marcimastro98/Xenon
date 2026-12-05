@@ -12,7 +12,7 @@
   align-items: end;
   row-gap: calc(var(--u) * 1.4);
 }
-.pf-bars .pf-label { margin: 0; text-align: left; font-size: calc(var(--u) * 4.2); }
+.pf-bars .pf-label { margin: 0; text-align: left; font-size: calc(var(--uf, var(--u)) * 4.2); }
 .pf-bars .pf-cell-value { justify-content: flex-end; }
 .pf-bar {
   grid-column: 1 / -1;
@@ -35,10 +35,10 @@
 .pf-grid[data-count="1"] { grid-template-columns: 1fr; }
 .pf-grid[data-count="2"] { grid-template-columns: 1fr; gap: calc(var(--u) * 4); }
 .pf-grid .pf-cell { display: grid; justify-items: center; }
-.pf-grid .pf-cell-value:not(.pf-none) .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 17); font-weight: 300; }
-.pf-grid .pf-cell-value .pf-unit { font-size: calc(var(--u) * 4.4); }
-.pf-grid[data-count="1"] .pf-cell-value:not(.pf-none) .pf-num { font-size: calc(var(--u) * var(--nk, 1) * 27); }
-.pf-grid .pf-label { order: 2; margin-top: calc(var(--u) * 0.8); font-size: calc(var(--u) * 4.2); color: var(--slot); }
+.pf-grid .pf-cell-value:not(.pf-none) .pf-num { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 17); font-weight: 300; }
+.pf-grid .pf-cell-value .pf-unit { font-size: calc(var(--uf, var(--u)) * 4.4); }
+.pf-grid[data-count="1"] .pf-cell-value:not(.pf-none) .pf-num { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 27); }
+.pf-grid .pf-label { order: 2; margin-top: calc(var(--u) * 0.8); font-size: calc(var(--uf, var(--u)) * 4.2); color: var(--slot); }
 
 /* Edge-anchored parts are placed from the centre (50% plus or minus --u, one vmin): on a
    round, square or wide panel that is the same spot as from the edge, and on a panel standing
@@ -50,7 +50,7 @@
   max-width: calc(var(--u) * 44);
   margin-top: calc(var(--u) * 2.2);
   text-align: center;
-  font-size: max(calc(var(--u) * 3.6), 9.5px);
+  font-size: max(calc(var(--uf, var(--u)) * 3.6), 9.5px);
   font-weight: 650;
   color: var(--pf-ink-2);
   white-space: nowrap;
@@ -61,14 +61,14 @@
 /* ── Clock ────────────────────────────────────────────────────────────── */
 .pf-face-clock { align-content: center; justify-items: center; }
 .pf-time { display: flex; align-items: baseline; line-height: 0.9; }
-.pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 30); font-weight: 250; letter-spacing: -0.02em; }
-.pf-time[data-fit="1"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 28); }
-.pf-time[data-fit="2"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 24); }
-.pf-time[data-fit="3"] .pf-time-hm { font-size: calc(var(--u) * var(--nk, 1) * 21); }
-.pf-time-s { font-size: calc(var(--u) * 7); color: var(--pf-ink-3); margin-left: calc(var(--u) * 1.2); }
-.pf-time-ampm { font-size: calc(var(--u) * 6); font-weight: 500; color: var(--pf-ink-2); margin-left: calc(var(--u) * 1); }
+.pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 30); font-weight: 250; letter-spacing: -0.02em; }
+.pf-time[data-fit="1"] .pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 28); }
+.pf-time[data-fit="2"] .pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 24); }
+.pf-time[data-fit="3"] .pf-time-hm { font-size: calc(var(--uf, var(--u)) * var(--nk, 1) * 21); }
+.pf-time-s { font-size: calc(var(--uf, var(--u)) * 7); color: var(--pf-ink-3); margin-left: calc(var(--u) * 1.2); }
+.pf-time-ampm { font-size: calc(var(--uf, var(--u)) * 6); font-weight: 500; color: var(--pf-ink-2); margin-left: calc(var(--u) * 1); }
 .pf-time-s:empty, .pf-time-ampm:empty { display: none; }
-.pf-date { font-size: calc(var(--u) * 4.8); font-weight: 500; color: var(--pf-ink-2); margin-top: calc(var(--u) * 2.5); }
+.pf-date { font-size: calc(var(--uf, var(--u)) * 4.8); font-weight: 500; color: var(--pf-ink-2); margin-top: calc(var(--u) * 2.5); }
 .pf-date:empty { display: none; }
 .pf-weather {
   position: absolute;
@@ -78,7 +78,7 @@
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 1.4);
-  font-size: calc(var(--u) * 5);
+  font-size: calc(var(--uf, var(--u)) * 5);
   font-weight: 500;
   color: var(--pf-ink-2);
 }
@@ -99,7 +99,7 @@
 .pf-hand-m { stroke: var(--pf-ink); stroke-width: 1.6; }
 .pf-hand-s { stroke: var(--pf-c1); stroke-width: 0.7; }
 .pf-hub { fill: var(--pf-c1); }
-.pf-date-dial { position: absolute; bottom: calc(50% - var(--u) * 25); margin: 0; font-size: calc(var(--u) * 4.2); }
+.pf-date-dial { position: absolute; bottom: calc(50% - var(--u) * 25); margin: 0; font-size: calc(var(--uf, var(--u)) * 4.2); }
 .pf-style-analog .pf-weather { top: calc(50% - var(--u) * 26); }
 
 /* ── Picture ──────────────────────────────────────────────────────────── */

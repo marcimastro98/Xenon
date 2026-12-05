@@ -64,7 +64,7 @@ body.ai-voice-mode.ai-voice-ambient .ai-voice-view {
 body.ai-voice-mode.ai-voice-ambient .ai-voice-stage {
   display: flex;
   width: min(780px, 100%);
-  max-height: 46vh;
+  max-height: calc(46vh * var(--xe-vp, 1));
   box-sizing: border-box;
   flex-direction: row;
   align-items: center;
@@ -93,7 +93,7 @@ body.ai-voice-mode.ai-voice-ambient .ai-voice-reply {
   font-size: 20px;
   font-weight: 500;
   text-align: left;
-  max-height: 30vh;
+  max-height: calc(30vh * var(--xe-vp, 1));
 }
 body.ai-voice-mode.ai-voice-ambient .ai-voice-reply.ai-voice-reply-long { font-size: 15px; }
 body.ai-voice-mode.ai-voice-ambient .ai-voice-hint {

@@ -13,13 +13,13 @@
 /* The gallery is as wide as the window's height lets it be, its thumbnails included,
    so on a low screen picture, name and key are all there with no scrolling. */
 .cst-detail-grid {
-  --cst-gal-w: calc((100dvh - 110px) * 1.5);
+  --cst-gal-w: calc((calc(100dvh * var(--xe-vp, 1)) - 110px) * 1.5);
   display: grid; grid-template-columns: minmax(0, var(--cst-gal-w)) minmax(380px, 1fr); gap: 32px;
   align-items: start; padding-right: 54px;
 }
 .cst-detail-words { display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 640px; }
 .cst-kind { font-size: 14px; font-weight: 600; color: var(--cst-muted); }
-.cst-detail .cst-name { font-size: clamp(32px, 2.6vw, 46px); line-height: 1.05; }
+.cst-detail .cst-name { font-size: clamp(32px, calc(2.6vw * var(--xe-vu, 1)), 46px); line-height: 1.05; }
 .cst-by { margin-bottom: 8px; font-size: 14.5px; color: var(--cst-muted); }
 .cst-by a { color: inherit; }
 .cst-tier { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14px; font-weight: 600; color: var(--cst-muted); }

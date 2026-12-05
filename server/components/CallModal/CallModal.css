@@ -18,7 +18,7 @@
 .call-overlay {
   position: fixed; inset: 0; z-index: 9600;   /* above the Claude approval overlay */
   display: flex; align-items: center; justify-content: center;
-  padding: clamp(12px, 4vh, 28px); box-sizing: border-box;
+  padding: clamp(12px, calc(4vh * var(--xe-vp, 1)), 28px); box-sizing: border-box;
   background: rgba(4, 6, 8, 0.86);
   backdrop-filter: blur(14px);
   animation: call-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
@@ -114,7 +114,7 @@
    beside the caller instead of re-parenting anything. */
 .call-stack { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .call-name {
-  font-size: clamp(22px, 5vw, 28px); font-weight: 700; line-height: 1.2;
+  font-size: clamp(22px, calc(5vw * var(--xe-vu, 1)), 28px); font-weight: 700; line-height: 1.2;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }

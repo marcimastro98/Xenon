@@ -170,7 +170,7 @@
    16:9 box that fits 94vw × 86vh. `touch-action: none` lets us own pan gestures. */
 .up-overlay-frame {
   position: relative; overflow: hidden;
-  width: min(94vw, calc(86vh * 16 / 9)); aspect-ratio: 16 / 9;
+  width: min(calc(94vw * var(--xe-vp, 1)), calc(calc(86vh * var(--xe-vp, 1)) * 16 / 9)); aspect-ratio: 16 / 9;
   border-radius: 12px; box-shadow: 0 24px 80px rgba(0,0,0,0.6);
   background: #0b0d0f; touch-action: none;
 }

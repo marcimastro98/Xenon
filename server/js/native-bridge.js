@@ -504,12 +504,11 @@
     }, 160);
   }
 
-  // Apply the scale via CSS `zoom` on <html> (magnifies everything ×z), with the
-  // body counter-scaled to (100/z)vw × (100/z)vh so the page still fills EXACTLY
-  // one screen instead of overflowing (in this WebView2 vw/vh are relative to the
-  // unzoomed viewport). `__pageZoom` is the contract client-coordinate code reads
-  // to divide out the magnification — draggables that clamp with
-  // getBoundingClientRect (see clampDashboardDock) rely on it plus a safety reset.
+  // Apply the scale via CSS `zoom` on <html> (magnifies everything ×z), with the body
+  // counter-scaled so the page still fills EXACTLY one screen: by z in WebView2, by what
+  // grid/page-zoom.js measures elsewhere (WebKitGTK: nothing). `__pageZoom` is the contract
+  // client-coordinate code reads to divide out the magnification — draggables that clamp
+  // with getBoundingClientRect (see clampDashboardDock) rely on it plus a safety reset.
   //
   // The macOS shell is the exception (cap `nativePageZoom`): there WKWebView
   // carries a CSS `zoom` into the sandboxed widget frames without shrinking
@@ -572,13 +571,10 @@
       scheduleZoomRelayout();
       return;
     }
-    if (z === 1) {
-      if (el) el.style.zoom = '';
-      if (body) { body.style.width = ''; body.style.height = ''; body.style.minHeight = ''; }
-    } else {
-      if (el) el.style.zoom = String(z);
-      if (body) { body.style.width = (100 / z) + 'vw'; body.style.height = (100 / z) + 'vh'; body.style.minHeight = '0'; }
-    }
+    if (el) el.style.zoom = z === 1 ? '' : String(z);
+    const k = window.XenonPageZoom ? window.XenonPageZoom.measure(z) : z;
+    const fit = (unit) => (z === 1 ? '' : (100 / k) + unit);
+    if (body) { body.style.width = fit('vw'); body.style.height = fit('vh'); body.style.minHeight = z === 1 ? '' : '0'; }
     window.__pageZoom = z;
     scheduleZoomRelayout();
   }

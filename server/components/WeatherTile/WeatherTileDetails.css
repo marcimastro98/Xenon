@@ -27,7 +27,7 @@
 .weather-fact dt {
   overflow: hidden;
   color: var(--muted-text);
-  font-size: clamp(11.5px, 2.9cqmin, 13px);
+  font-size: clamp(11.5px, calc(2.9cqmin * var(--xe-cu, 1)), 13px);
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -35,7 +35,7 @@
 .weather-fact dd {
   margin: 0;
   overflow: hidden;
-  font-size: clamp(14px, 3.7cqmin, 17px);
+  font-size: clamp(14px, calc(3.7cqmin * var(--xe-cu, 1)), 17px);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   line-height: 1.25;
@@ -63,7 +63,7 @@
     max-width: clamp(200px, 34%, 320px);
   }
   .weather-tile-root.has-body:not(.weather-tile-root--compact) .weather-now-art { justify-self: start; width: clamp(44px, 24cqh, 88px); margin-left: clamp(4px, 1.4cqi, 14px); }
-  .weather-tile-root.has-body:not(.weather-tile-root--compact) .weather-now-temp { font-size: clamp(40px, 22cqh, 84px); }
+  .weather-tile-root.has-body:not(.weather-tile-root--compact) .weather-now-temp { font-size: clamp(40px, calc(22cqh * var(--xe-cu, 1)), 84px); }
 }
 /* Very wide, like the Edge's strip: now, the hours and the days side by side. */
 @container (min-width: 820px) and (min-aspect-ratio: 13/10) {
@@ -75,7 +75,7 @@
   }
   .weather-tile-root.has-body:not(.weather-tile-root--compact) .weather-hours {
     --wx-hour-art: clamp(28px, 12cqh, 48px);
-    --wx-hour-temp: clamp(16px, 6.4cqh, 24px);
+    --wx-hour-temp: clamp(16px, calc(6.4cqh * var(--xe-cu, 1)), 24px);
     grid-row: 1 / -1;
     align-self: center;
   }
@@ -111,7 +111,7 @@
   .weather-tile-root:not(.weather-tile-root--classic) .weather-forecast--rows { flex-grow: 1; justify-content: space-evenly; }
   .weather-tile-root:not(.weather-tile-root--classic) .weather-facts { flex-grow: 1; align-content: space-evenly; }
   .weather-tile-root:not(.weather-tile-root--classic) .weather-fc-day,
-  .weather-tile-root:not(.weather-tile-root--classic) .weather-fc-nums { font-size: clamp(14px, 2.2cqh, 18px); }
+  .weather-tile-root:not(.weather-tile-root--classic) .weather-fc-nums { font-size: clamp(14px, calc(2.2cqh * var(--xe-cu, 1)), 18px); }
 }
 @container (max-height: 124px) {
   .weather-now-next { display: none; }
@@ -146,7 +146,7 @@
 }
 .weather-compact-temp {
   flex: 0 0 auto;
-  font-size: clamp(24px, 6cqi, 32px);
+  font-size: clamp(24px, calc(6cqi * var(--xe-cu, 1)), 32px);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   line-height: 1;
@@ -165,8 +165,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.weather-compact-condition { font-size: clamp(12px, 2.8cqi, 14px); font-weight: 600; }
-.weather-compact-feels { color: var(--muted-text); font-size: clamp(12px, 2.4cqi, 12.5px); }
+.weather-compact-condition { font-size: clamp(12px, calc(2.8cqi * var(--xe-cu, 1)), 14px); font-weight: 600; }
+.weather-compact-feels { color: var(--muted-text); font-size: clamp(12px, calc(2.4cqi * var(--xe-cu, 1)), 12.5px); }
 /* Wind and rain: present, but a step quieter than the line on the left. */
 .weather-compact-stats {
   flex: 0 0 auto;
@@ -181,7 +181,7 @@
   line-height: 1.2;
 }
 .weather-compact-stat b {
-  font-size: clamp(12px, 2.6cqi, 14px);
+  font-size: clamp(12px, calc(2.6cqi * var(--xe-cu, 1)), 14px);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   white-space: nowrap;

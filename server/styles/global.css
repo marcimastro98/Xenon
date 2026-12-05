@@ -171,7 +171,7 @@ html {
 }
 
 body {
-  min-height: 100dvh;
+  min-height: calc(100dvh * var(--xe-vp, 1));
   overflow: hidden;
   position: relative;
   background: var(--bg);
@@ -263,7 +263,7 @@ input[type="range"] { touch-action: none; }
   background: rgba(2, 5, 6, 0.42); backdrop-filter: blur(3px);
 }
 .svg-paste-box {
-  width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow: auto;
+  width: min(560px, calc(calc(100vw * var(--xe-vp, 1)) - 32px)); max-height: calc(calc(100vh * var(--xe-vp, 1)) - 40px); overflow: auto;
   display: flex; flex-direction: column; gap: 10px; padding: 18px;
   border: 1px solid var(--panel-border); border-radius: 16px;
   background: rgba(10, 13, 14, 0.97); color: var(--text);

@@ -204,7 +204,7 @@ body.bit-sheet-open { overflow: hidden; }
    dimmed dashboard. No blur: a full-screen blur costs the Edge's integrated GPU. */
 .bit-sheet.bit-sheet-card {
   align-items: center; justify-content: center;
-  padding: clamp(10px, 3vh, 28px);
+  padding: clamp(10px, calc(3vh * var(--xe-vp, 1)), 28px);
   background: rgba(6, 7, 9, 0.72);
 }
 .bit-sheet-card > [data-chatf="pane"] {

@@ -111,8 +111,9 @@
     // exist — the menu lands in the letterbox and is cut off. Same fault as the
     // dropdown panel in js/custom-select.js, reported from the same screen.
     const stage = document.documentElement.classList.contains('edge-preview') ? document.body : null;
-    const roomW = stage ? stage.offsetWidth : window.innerWidth;
-    const roomH = stage ? stage.offsetHeight : window.innerHeight;
+    // The window's size reads in screen px under the zoom, as the anchor rect does.
+    const roomW = stage ? stage.offsetWidth : window.innerWidth / z;
+    const roomH = stage ? stage.offsetHeight : window.innerHeight / z;
     let left = rLeft;
     left = Math.max(margin, Math.min(left, roomW - mw - margin));
     let top = rBottom + 6;

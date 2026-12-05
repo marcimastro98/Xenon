@@ -140,7 +140,7 @@ body:not([data-bg-static]) .lockscreen-overlay { background-color: rgba(7, 8, 14
 
 /* ── The stage: clock over cards on a monitor ─────────────────────────── */
 .lockscreen-stage {
-  --u: min(1cqw, 1.78cqh);
+  --u: min(1cqw, 1.78cqh); --uf: min(calc(1cqw * var(--xe-cu, 1)), calc(1.78cqh * var(--xe-cu, 1)));
   --lk-card-font: max(1em, 14px);
   --lk-clock-height: 20em;
   --lk-cover: minmax(0, 38%);
@@ -155,7 +155,7 @@ body:not([data-bg-static]) .lockscreen-overlay { background-color: rgba(7, 8, 14
   justify-items: center;
   align-items: center;
   row-gap: calc(var(--u) * 2);
-  font-size: var(--u);
+  font-size: var(--uf, var(--u));
   transform: translate(var(--lk-shift-x, 0), var(--lk-shift-y, 0));
   transition: transform 2s ease-in-out;
 }
@@ -472,7 +472,7 @@ body:not([data-bg-static]) .lockscreen-overlay { background-color: rgba(7, 8, 14
 /* ── A strip: the Edge, or any screen much wider than tall ─────────────── */
 @container scene (min-aspect-ratio: 5/2) or ((max-height: 520px) and (min-aspect-ratio: 3/2)) {
   .lockscreen-stage {
-    --u: 1.5cqh;
+    --u: 1.5cqh; --uf: calc(1.5cqh * var(--xe-cu, 1));
     --lk-card-font: max(2em, 13px);
     --lk-clock-height: 28em;
     padding: 5cqh 3.2cqw;
@@ -503,7 +503,7 @@ body:not([data-bg-static]) .lockscreen-overlay { background-color: rgba(7, 8, 14
 /* ── Upright: a phone, or a tablet stood up ────────────────────────────── */
 @container scene (max-aspect-ratio: 1/1) {
   .lockscreen-stage {
-    --u: min(2.3cqw, 1.2cqh);
+    --u: min(2.3cqw, 1.2cqh); --uf: min(calc(2.3cqw * var(--xe-cu, 1)), calc(1.2cqh * var(--xe-cu, 1)));
     --lk-card-font: max(1em, 13px);
     --lk-clock-height: min(18em, calc((100cqw - var(--u) * 3.6) / 3.3));
     --lk-cover: 7em;

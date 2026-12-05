@@ -85,7 +85,7 @@
   /* Long lists scroll instead of overflowing the viewport. Fixed-positioned
      panels get a precise max-height from positionPanel(); this is the baseline
      for absolutely-positioned ones. */
-  max-height: 60vh;
+  max-height: calc(60vh * var(--xe-vp, 1));
   overflow-y: auto;
   box-shadow: 0 16px 40px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.3);
   animation: cs-drop-in 0.16s ease;

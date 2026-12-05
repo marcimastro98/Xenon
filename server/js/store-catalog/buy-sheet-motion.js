@@ -24,9 +24,12 @@
     function fly(from, to) {
       if (still()) return Promise.resolve();
       const base = overlay.getBoundingClientRect();
+      // Rects read in screen px under the interface scale's CSS zoom, a translate renders ×zoom:
+      // the path in layout px (grid/page-zoom.js), or the sparks overshot Bit.
+      const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
       const at = (node) => {
         const r = node.getBoundingClientRect();
-        return [r.left - base.left + r.width / 2 - SPARK_HALF, r.top - base.top + r.height / 2 - SPARK_HALF];
+        return [(r.left - base.left + r.width / 2) / z - SPARK_HALF, (r.top - base.top + r.height / 2) / z - SPARK_HALF];
       };
       const [sx, sy] = at(from);
       const [ex, ey] = at(to);

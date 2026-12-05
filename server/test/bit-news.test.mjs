@@ -382,7 +382,7 @@ test('on a phone a tall card ends under the top of the screen, and its cross is 
   // The dock lifts the card by its height, the ticker's and 12 pixels...
   assert.match(dock, /\.is-phone \.bm-card,[^{]*\{\s*bottom: calc\(var\(--ph-dock-h, 64px\) \+ var\(--ph-bottom-lift, 0px\) \+ 12px\);/);
   // ...so the height it may take is the screen less that lift and 16 pixels at the top.
-  assert.match(css, /\.is-phone \.bm-card:not\(\.is-face\) \{ max-height: calc\(100vh - var\(--ph-dock-h, 64px\) - var\(--ph-bottom-lift, 0px\) - 28px\); \}/);
+  assert.match(css, /\.is-phone \.bm-card:not\(\.is-face\) \{ max-height: calc\(calc\(100vh \* var\(--xe-vp, 1\)\) - var\(--ph-dock-h, 64px\) - var\(--ph-bottom-lift, 0px\) - 28px\); \}/);
   const cross = /\.bm-x \{[^}]*width: (\d+)px;/.exec(css);
   assert.ok(cross && Number(cross[1]) >= 44, 'the cross is ' + (cross && cross[1]) + ' pixels wide');
   assert.match(css, /\.bm-x \{ min-height: 44px;/);

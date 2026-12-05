@@ -29,14 +29,14 @@
 }
 .deck-ed-preview-caption { align-self: flex-start; padding: 0 10px; font-size: 13px; font-weight: 700; color: var(--ded-muted); }
 /* The preview cap is sized off a fixed footprint (no grid to derive it from). */
-.deck-ed-preview-root { --ed-cap: clamp(84px, 24vh, 132px); --deck-key-min: var(--ed-cap); }
+.deck-ed-preview-root { --ed-cap: clamp(84px, calc(24vh * var(--xe-vp, 1)), 132px); --ed-cap-f: clamp(84px, calc(24vh * var(--xe-vu, 1)), 132px); --deck-key-min: var(--ed-cap); --deck-key-min-f: var(--ed-cap-f); }
 .deck-ed-preview-root .deck-key { width: var(--ed-cap); height: var(--ed-cap); cursor: default; }
 /* No edit-mode jiggle / hover lift in a static preview. */
 .deck-ed-preview-root .deck-key:hover { transform: none; filter: none; }
 
 /* A key that can light up previews both faces, off and on, side by side. */
 .deck-ed-preview-pair { display: flex; gap: 10px; align-items: flex-start; }
-.deck-ed-preview-pair .deck-ed-preview-root { --ed-cap: clamp(64px, 17vh, 88px); }
+.deck-ed-preview-pair .deck-ed-preview-root { --ed-cap: clamp(64px, calc(17vh * var(--xe-vp, 1)), 88px); --ed-cap-f: clamp(64px, calc(17vh * var(--xe-vu, 1)), 88px); }
 .deck-ed-preview-fig { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .deck-ed-preview-tag { font-size: 12px; font-weight: 600; color: var(--ded-muted); }
 /* Either face can be tapped to edit it in Look; the one being edited is marked. */
@@ -145,8 +145,8 @@
   .deck-ed-preset-chip { flex: 0 0 auto; width: auto; max-width: 180px; background: var(--ded-well); }
   .deck-ed-preview { width: auto; }
   .deck-ed-preview-caption { display: none; }
-  .deck-ed-preview-root { --ed-cap: 64px; }
-  .deck-ed-preview-pair .deck-ed-preview-root { --ed-cap: 54px; }
+  .deck-ed-preview-root { --ed-cap: 64px; --ed-cap-f: 64px; }
+  .deck-ed-preview-pair .deck-ed-preview-root { --ed-cap: 54px; --ed-cap-f: 54px; }
   .deck-ed-styletools { order: 1; flex: 1 1 0; min-width: 0; width: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 2px; }
   .deck-ed-styletools .deck-ed-btn { min-height: 40px; padding: 4px 10px; font-size: 14px; line-height: 1.15; text-align: left; background: none; }
 }

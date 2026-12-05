@@ -203,7 +203,7 @@ body.ai-voice-mode:not(.ai-voice-ambient) .ai-voice-reply:not(:empty) { animatio
 .ai-voice-user:not(:empty) { animation: xn-emerge .5s cubic-bezier(.22,1,.36,1) both; }
 
 .ai-voice-reply {
-  font-size: clamp(20px, 2.2vw, 28px);
+  font-size: clamp(20px, calc(2.2vw * var(--xe-vu, 1)), 28px);
   font-weight: 300;
   letter-spacing: -.018em;
   color: rgba(255,255,255,.97);
@@ -213,7 +213,7 @@ body.ai-voice-mode:not(.ai-voice-ambient) .ai-voice-reply:not(:empty) { animatio
   text-align: center;
   word-break: normal;
   overflow-wrap: break-word;
-  max-height: 60vh;
+  max-height: calc(60vh * var(--xe-vp, 1));
   overflow-y: auto;
   scrollbar-width: none;
   /* Belt-and-braces: ensure the element is always rendered visible, even on
@@ -226,12 +226,12 @@ body.ai-voice-mode:not(.ai-voice-ambient) .ai-voice-reply:not(:empty) { animatio
 /* Long answers (capability rundowns, etc.): shrink, left-align and honour the
    line breaks between points so nothing overflows the compact voice view. */
 .ai-voice-reply.ai-voice-reply-long {
-  font-size: clamp(14px, 1.5vw, 18px);
+  font-size: clamp(14px, calc(1.5vw * var(--xe-vu, 1)), 18px);
   line-height: 1.5;
   font-weight: 400;
   text-align: left;
   white-space: pre-line;
-  max-height: 52vh;
+  max-height: calc(52vh * var(--xe-vp, 1));
 }
 
 .ai-voice-hint {

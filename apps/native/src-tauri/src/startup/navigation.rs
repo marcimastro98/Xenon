@@ -133,7 +133,7 @@ pub(super) fn allowed(nav_handle: &tauri::AppHandle, signal_nonce: &str, port: u
         }
         return false;
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
     if scheme == "xenon-zoom" {
         let z = url
             .query_pairs()

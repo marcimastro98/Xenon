@@ -451,3 +451,15 @@ test('asleep, the pocket greets whoever just tapped Bit, it never says see you',
     assert.notEqual(all.it[key], all.en[key], key + ' has its Italian words');
   }
 });
+
+test('the card is as wide as the pocket window, room for the longest word of a key in every language', () => {
+  // At 320 px "Temporizador", "Screenshot" and "Cuentagotas" broke mid-word in their keys (measured
+  // with the real fonts in all 11 languages, Dec 2026); at 360 every one fits.
+  const css = readFileSync(new URL('../components/BitPocket/BitPocket.css', import.meta.url), 'utf8');
+  const rs = require('node:fs').readFileSync(new URL('../../apps/native/src-tauri/src/pocket_window.rs', import.meta.url), 'utf8');
+  const card = Number(/\.bitp-card \{[^}]*?width: (\d+)px/.exec(css)[1]);
+  assert.equal(card, Number(/const W: f64 = ([\d.]+);/.exec(rs)[1]));
+  assert.ok(card >= 360);
+  assert.match(css, /\.bitp-key \{[^}]*padding: var\(--space-1\) 1px;[^}]*font-size: 11px;/);
+  assert.doesNotMatch(css, /\.bitp-key span \{[^}]*hyphens: auto/, 'hyphens: auto split words that fit');
+});

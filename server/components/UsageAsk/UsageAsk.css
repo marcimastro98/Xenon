@@ -10,8 +10,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(380px, 580px);
   align-items: center;
-  gap: clamp(24px, 3.4vw, 60px);
-  width: min(max(1500px, 84vw), 2240px, 100%);
+  gap: clamp(24px, calc(3.4vw * var(--xe-vp, 1)), 60px);
+  width: min(max(1500px, calc(84vw * var(--xe-vp, 1))), 2240px, 100%);
   color: var(--sp-text);
   font-family: var(--wn-body);
   text-align: left;
@@ -27,7 +27,7 @@
 }
 .ua-stage { position: relative; display: flex; justify-content: center; }
 .ua-map {
-  --stage-h: min(760px, 66dvh);
+  --stage-h: min(760px, calc(66dvh * var(--xe-vp, 1)));
   position: relative;
   width: min(100%, calc(var(--stage-h) * var(--ratio, 1.78)));
   aspect-ratio: var(--ratio, 1.78);

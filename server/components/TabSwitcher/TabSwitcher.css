@@ -11,8 +11,8 @@
 }
 
 .tab-panel {
-  width: min(340px, calc(100vw - 24px));
-  max-height: calc(100vh - 62px);
+  width: min(340px, calc(calc(100vw * var(--xe-vp, 1)) - 24px));
+  max-height: calc(calc(100vh * var(--xe-vp, 1)) - 62px);
   overflow: hidden;
   border: 1px solid #26302d;
   border-radius: 14px;

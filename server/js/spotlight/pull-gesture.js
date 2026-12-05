@@ -31,11 +31,18 @@ window.SpotlightPullGesture = (wrapper) => {
     return spotState.dropEl;
   }
 
-  // Where the shell rests once open — the drop glides to this rect.
+  // The gesture works in layout px, the ones its styles are written in: under the interface
+  // scale (CSS zoom on <html>, native-bridge.js) a pointer and a rect read in screen px.
+  const screenPerLayoutPx = () => (window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1);
+  const at = (e) => ({ x: e.clientX / spotState.pull.z, y: e.clientY / spotState.pull.z });
+
+  // Where the shell rests once open (its CSS: 9% from the top in a short window, else 26%) —
+  // the drop glides to this rect. The window as the page lays out in it (grid/page-zoom.js).
   function shellRestRect() {
-    const w = Math.min(620, window.innerWidth - 48);
-    const top = Math.min(window.innerHeight * (window.innerHeight <= 760 ? 0.09 : 0.26), 220);
-    return { left: (window.innerWidth - w) / 2, top, width: w, height: 62 };
+    const v = window.XenonPageZoom ? window.XenonPageZoom.viewport() : { width: window.innerWidth, height: window.innerHeight };
+    const w = Math.min(620, v.width - 48);
+    const top = Math.min(v.height * (v.height <= 760 ? 0.09 : 0.26), 220);
+    return { left: (v.width - w) / 2, top, width: w, height: 62 };
   }
 
   function zoneStretch(zone, p) {
@@ -56,13 +63,17 @@ window.SpotlightPullGesture = (wrapper) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       const zone = e.target && e.target.closest && e.target.closest('.topbar, #topbar-mini');
       if (!zone) return;
-      spotState.pull = { x: e.clientX, y: e.clientY, id: e.pointerId, active: false, zone, zoneRect: zone.getBoundingClientRect(), detached: false, cx: e.clientX };
+      const z = screenPerLayoutPx();
+      const r = zone.getBoundingClientRect();
+      const zoneRect = { left: r.left / z, right: r.right / z, bottom: r.bottom / z };
+      spotState.pull = { x: e.clientX / z, y: e.clientY / z, z, id: e.pointerId, active: false, zone, zoneRect, detached: false, cx: e.clientX / z };
     });
 
     window.addEventListener('pointermove', (e) => {
       if (!spotState.pull || e.pointerId !== spotState.pull.id) return;
-      const dy = e.clientY - spotState.pull.y;
-      const dx = Math.abs(e.clientX - spotState.pull.x);
+      const p0 = at(e);
+      const dy = p0.y - spotState.pull.y;
+      const dx = Math.abs(p0.x - spotState.pull.x);
       if (!spotState.pull.active) {
         if (dy > PULL_START_PX && dy > dx * 1.5) {
           spotState.pull.active = true;
@@ -71,7 +82,7 @@ window.SpotlightPullGesture = (wrapper) => {
           d.className = 'spot-drop spot-drop-attached';
           d.hidden = false;
           d.style.borderRadius = '50% / 44% 56%';
-          spotState.pull.cx = Math.max(spotState.pull.zoneRect.left + 24, Math.min(spotState.pull.zoneRect.right - 24, e.clientX));
+          spotState.pull.cx = Math.max(spotState.pull.zoneRect.left + 24, Math.min(spotState.pull.zoneRect.right - 24, p0.x));
         } else if (dx > 24 || dy < -PULL_START_PX) {
           spotState.pull = null; // horizontal or upward: not ours
         }
@@ -100,7 +111,7 @@ window.SpotlightPullGesture = (wrapper) => {
 
       // The drop rides just under the fingertip (slight lag — a drop trails,
       // it doesn't teleport), clamped onto the capsule while still attached.
-      const tx = spotState.pull.detached ? e.clientX : Math.max(zr.left + 24, Math.min(zr.right - 24, e.clientX));
+      const tx = spotState.pull.detached ? p0.x : Math.max(zr.left + 24, Math.min(zr.right - 24, p0.x));
       spotState.pull.cx += (tx - spotState.pull.cx) * (spotState.pull.detached ? 0.3 : 0.5);
       const bottom = zr.bottom + drag * 0.8;
       spotState.dropEl.style.width = w + 'px';
@@ -124,7 +135,7 @@ window.SpotlightPullGesture = (wrapper) => {
     const finish = (e) => {
       if (!spotState.pull || (e.pointerId != null && e.pointerId !== spotState.pull.id)) return;
       const wasActive = spotState.pull.active;
-      const dy = wasActive ? (e.clientY - spotState.pull.y) : 0;
+      const dy = wasActive ? (at(e).y - spotState.pull.y) : 0;
       const zone = spotState.pull.zone;
       const zr = spotState.pull.zoneRect;
       const detached = spotState.pull.detached;

@@ -203,19 +203,19 @@
     let from = null;
     head.addEventListener('pointerdown', (e) => {
       if (e.button != null && e.button !== 0) return;
-      const r = pop.getBoundingClientRect();
-      pop.style.position = 'fixed'; pop.style.margin = '0';
-      pop.style.left = `${r.left}px`; pop.style.top = `${r.top}px`;
+      // In layout px: under the interface scale a rect and a pointer read in screen px.
+      const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1, r = pop.getBoundingClientRect();
+      Object.assign(pop.style, { position: 'fixed', margin: '0', left: `${r.left / z}px`, top: `${r.top / z}px` });
       overlay.classList.add('is-moved');
-      from = { x: e.clientX, y: e.clientY, left: r.left, top: r.top };
+      from = { x: e.clientX, y: e.clientY, left: r.left / z, top: r.top / z, z };
       try { head.setPointerCapture(e.pointerId); } catch (_) {}
       e.preventDefault();
     });
     head.addEventListener('pointermove', (e) => {
       if (!from) return;
-      const w = pop.offsetWidth, h = Math.min(pop.offsetHeight, window.innerHeight - 12);
-      pop.style.left = `${Math.max(6, Math.min(window.innerWidth - w - 6, from.left + e.clientX - from.x))}px`;
-      pop.style.top = `${Math.max(6, Math.min(window.innerHeight - h - 6, from.top + e.clientY - from.y))}px`;
+      const { z } = from, w = pop.offsetWidth, h = Math.min(pop.offsetHeight, window.innerHeight / z - 12);
+      pop.style.left = `${Math.max(6, Math.min(window.innerWidth / z - w - 6, from.left + e.clientX / z - from.x / z))}px`;
+      pop.style.top = `${Math.max(6, Math.min(window.innerHeight / z - h - 6, from.top + e.clientY / z - from.y / z))}px`;
     });
     const end = (e) => { from = null; try { head.releasePointerCapture(e.pointerId); } catch (_) {} };
     head.addEventListener('pointerup', end);

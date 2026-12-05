@@ -9,7 +9,7 @@
   right: 18px;
   bottom: 18px;
   z-index: 240;
-  width: min(380px, calc(100vw - 36px));
+  width: min(380px, calc(calc(100vw * var(--xe-vp, 1)) - 36px));
   padding: 16px;
   border-radius: 16px;
   background: #14161c;

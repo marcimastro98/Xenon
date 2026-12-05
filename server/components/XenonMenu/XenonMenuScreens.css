@@ -6,7 +6,7 @@
 .xm-scrcap { margin: 0 0 var(--space-2); }
 .xm-scrdesk { display: grid; place-items: center; padding: var(--space-2); background: var(--cst-well); border-radius: 14px; }
 /* Never taller than about half the window: the tabs beside or under it stay in reach. */
-.xm-scrmap { position: relative; width: 100%; max-width: calc(42vh * var(--xm-ratio)); aspect-ratio: var(--xm-ratio); }
+.xm-scrmap { position: relative; width: 100%; max-width: calc(calc(42vh * var(--xe-vp, 1)) * var(--xm-ratio)); aspect-ratio: var(--xm-ratio); }
 .xm-scrmon {
   appearance: none; position: absolute; left: var(--xm-sleft); top: var(--xm-stop); width: var(--xm-swidth); height: var(--xm-sheight);
   padding: 3px; font: inherit; color: var(--cst-text); background: none; border: 0; cursor: pointer;
@@ -50,7 +50,7 @@
 @container (max-width: 84px) {
   .xm-scrface { padding: 4px 2px; }
   .xm-scrname { font-size: 11px; -webkit-line-clamp: 3; }
-  .xm-scrchip { padding: 1px 3px; font-size: clamp(7.5px, 15cqi, 9px); line-height: 13px; white-space: normal; text-overflow: clip; border-radius: 6px; }
+  .xm-scrchip { padding: 1px 3px; font-size: clamp(7.5px, calc(15cqi * var(--xe-cu, 1)), 9px); line-height: 13px; white-space: normal; text-overflow: clip; border-radius: 6px; }
 }
 /* The screen tapped plays its scene behind its words, drawn at four times its size and
    scaled down, so the scene keeps the screen's own shape. */

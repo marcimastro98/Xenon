@@ -217,7 +217,7 @@
     grid-column: 1 / -1; grid-row: 3; align-self: stretch;
     display: flex; flex-direction: column; min-height: 0; margin: 10px 0 8px;
   }
-  .media-panel.lyrics-open .media-lyrics .lyv { --lyv-size: clamp(17px, 3.6cqi, 28px); gap: 4px; }
+  .media-panel.lyrics-open .media-lyrics .lyv { --lyv-size: clamp(17px, 3.6cqi, 28px); --lyv-size-f: clamp(17px, calc(3.6cqi * var(--xe-cu, 1)), 28px); gap: 4px; }
   .media-panel.lyrics-open .media-lyrics .lyv-foot { min-height: 24px; }
   .media-panel.lyrics-open .media-actions { grid-column: 1 / -1; grid-row: 4; margin-top: 0; }
   .media-panel.lyrics-open .msp { grid-column: 1 / -1; grid-row: 5; max-width: none; margin-top: 10px; }

@@ -6,7 +6,7 @@
 .support-sheet-overlay {
   position: fixed; inset: 0; z-index: 12200;
   display: flex; align-items: center; justify-content: center;
-  padding: clamp(8px, 3vh, 28px) 16px; box-sizing: border-box;
+  padding: clamp(8px, calc(3vh * var(--xe-vp, 1)), 28px) 16px; box-sizing: border-box;
   /* No blur: a full-screen blur is a per-frame cost on the Edge's integrated GPU. */
   background: rgba(6, 7, 9, 0.72);
   color: var(--text);
