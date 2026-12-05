@@ -59,7 +59,14 @@
   let idleTimer = null;
   let paused = false;
   let lastRearm = 0;
-  let enabled = true; // hubSettings.idleAnimationPause — driven from Settings
+  // The setting as it is now, then as Settings pushes it (setEnabled). settings.js applies the
+  // settings before this file loads, with no AmbientIdle to tell yet, and the copy read from the
+  // engine can be applied before it loads too: left at "on" until the next push, a switch turned
+  // off kept pausing for the whole session. hubSettings is settings.js's own top-level `let`.
+  function settingNow() {
+    try { return hubSettings.idleAnimationPause !== false; } catch { return true; }
+  }
+  let enabled = settingNow();
   let frozenAnims = []; // decorative loops paused via WAAPI, to resume on wake
 
   function isInfinite(a) {
