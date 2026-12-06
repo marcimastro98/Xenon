@@ -184,6 +184,7 @@
       "trial": "now",
       "description": "A style for the screen on your AIO pump that turns it into a board of lamps, like a departure board. A header names what is showing, the big number lights up in the middle and a bar, or the ring of lamps round the edge, fills with it. Underneath, your other readings show one after another. A song shows its title and artist two rows at a time, turning over as a departure board does, and the clock lights its seconds round the edge.\n\n- Takes the colours you pick for each line of the pump's screen.\n- On pumps whose ring of lights Xenon can drive, the ring fills too.\n- Round or square lamps; a scan line, sparkling lamps or nothing behind; Bit on the board or not.\n- Round, square, wide and tall screens. Reads your PC's sensors and what is playing.",
       "category": "system",
+      "topic": "pc",
       "tags": [
         "pump-screen",
         "led",
@@ -191,7 +192,8 @@
         "aio",
         "supporter"
       ],
-      "version": "1.0.0",
+      "version": "1.0.1",
+      "changelog": "Shows your AIO coolant when you pick it as a reading (Xenon 5.3.2), with a drop as its sign, red from 50 °C.",
       "pkgId": "pump-dot-matrix",
       "appVersionMin": "5.3.0",
       "preview": {
@@ -202,7 +204,7 @@
       "shots": 5,
       "addedAt": "2026-11-29",
       "codeFile": true,
-      "topic": "pc"
+      "updatedAt": "2026-12-06"
     },
     {
       "id": "tgk-golden-sunset",
