@@ -2,13 +2,14 @@
 // ffmpeg arguments are pure, so what a clip must keep is checked here, and the
 // clips shipped in server/assets/whatsnew must exist and stay small.
 import assert from 'node:assert/strict';
-import { statSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, statSync, readFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { CLIP as MAKER_CLIP, STILLS, concatList, encodeArgs, stillArgs } from '../../tools/whats-new-media/maker.mjs';
-import { CELLS, CLIP as MOSAIC_CLIP, cellSize, mosaicArgs } from '../../tools/whats-new-media/supporters.mjs';
+import { CELLS, CLIP as MOSAIC_CLIP, cellSize, mosaicArgs, packsDir } from '../../tools/whats-new-media/supporters.mjs';
 import { CLIP as WIDGETS_CLIP, arrivals, tileBox, view, widgetsArgs } from '../../tools/whats-new-media/widgets.mjs';
 import { SCREENS, assertSideCopy } from '../../tools/whats-new-media/map.mjs';
 import { MAX_CLIP_BYTES, OUT_DIR, POSTER_AT, homePosterArgs, posterArgs } from '../../tools/whats-new-media/build.mjs';
@@ -56,6 +57,19 @@ test('the four drops fill the sheet with a gap between them', () => {
   const filter = after(mosaicArgs('root', 'o.mp4'), '-filter_complex');
   assert.match(filter, /xstack=inputs=4/);
   for (const i of [0, 1, 2, 3]) assert.ok(filter.includes(`[c${i}]`));
+});
+
+// The Store packs sit beside the app in the suite folder; an older checkout keeps them inside it.
+test('the mosaic reads the packs beside the app, or inside it when there are none beside', (t) => {
+  const suite = mkdtempSync(path.join(os.tmpdir(), 'mosaic-suite-'));
+  t.after(() => rmSync(suite, { recursive: true, force: true }));
+  const app = path.join(suite, 'app');
+  mkdirSync(path.join(app, 'xenon-creator-output'), { recursive: true });
+  assert.equal(packsDir(app), path.join(app, 'xenon-creator-output'));
+  mkdirSync(path.join(suite, 'xenon-creator-output'));
+  assert.equal(packsDir(app), path.join(suite, 'xenon-creator-output'));
+  const args = mosaicArgs(app, 'o.mp4');
+  assert.ok(args.includes(path.join(suite, 'xenon-creator-output', CELLS[0].video)));
 });
 
 test('a mosaic cell keeps the shape of the sheet, so nothing is stretched', () => {

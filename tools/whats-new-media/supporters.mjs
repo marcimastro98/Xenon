@@ -1,6 +1,7 @@
 // The supporter sheet's moving picture: the drops open today, four to a sheet,
 // from the marketing files of each pack. Crops keep brand names out: the Wall
 // Plate cell is its Hall card, the only one with no streaming service on it.
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 const PACKS = 'xenon-creator-output';
@@ -17,9 +18,15 @@ export function cellSize(clip = CLIP) {
   return { w: (clip.width - clip.gap) / 2, h: (clip.height - clip.gap) / 2 };
 }
 
+/** The Store packs: beside the app in the suite folder, inside it in an older checkout. */
+export function packsDir(root) {
+  const beside = path.join(root, '..', PACKS);
+  return existsSync(beside) ? beside : path.join(root, PACKS);
+}
+
 /** ffmpeg inputs of one cell: a looped video or stills held for the whole clip. */
-function cellInputs(cell, clip, root) {
-  const file = (f) => path.join(root, PACKS, f);
+function cellInputs(cell, clip, packs) {
+  const file = (f) => path.join(packs, f);
   if (cell.stills) return cell.stills.flatMap((f) => ['-loop', '1', '-t', String(clip.seconds), '-i', file(f)]);
   if (cell.span) return ['-ss', String(cell.from), '-t', String(cell.span), '-i', file(cell.video)];
   return ['-stream_loop', '-1', '-i', file(cell.video)];
@@ -43,8 +50,9 @@ export function mosaicArgs(root, out, cells = CELLS, clip = CLIP) {
   const inputs = [];
   const filters = [];
   let at = 0;
+  const packs = packsDir(root);
   cells.forEach((cell, i) => {
-    inputs.push(...cellInputs(cell, clip, root));
+    inputs.push(...cellInputs(cell, clip, packs));
     filters.push(cellFilter(cell, i, at, clip));
     at += cell.stills ? cell.stills.length : 1;
   });
