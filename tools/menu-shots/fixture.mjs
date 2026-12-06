@@ -86,9 +86,10 @@ export const PUMP = {
 
 // The Fans section (Airflow): a PC Xenon drives, or with MENU_AIRFLOW=new the same PC before
 // its fan check (the first steps), MENU_AIRFLOW=hub the same with an iCUE LINK hub not yet
-// allowed, MENU_AIRFLOW=spin the driven PC while its front fan is pointed out ("Find this fan").
+// allowed, MENU_AIRFLOW=spin the driven PC while its front fan is pointed out ("Find this fan"),
+// MENU_AIRFLOW=watch the same PC while Xenon only watches.
 // GET /airflow answers the same while the section is open.
-const AIRFLOWS = { new: () => newView(), hub: () => newView({ unavailable: { link: 'link-off' } }), spin: () => spinView() };
+const AIRFLOWS = { new: () => newView(), hub: () => newView({ unavailable: { link: 'link-off' } }), spin: () => spinView(), watch: () => watchView() };
 // A PC Xenon drives, with a board header that only shows the pump's speed (its speed wire) and two
 // headers that have nothing plugged in (the closed group under the fans).
 function drivenView() {
@@ -102,6 +103,12 @@ function drivenView() {
 function spinView() {
   const v = drivenView();
   return { ...v, identify: v.fans[0].id, fans: v.fans.map((f, i) => (i ? f : { ...f, rpm: 1482, duty: 100, identify: 'on' })) };
+}
+// The same PC while Xenon only watches: the PC keeps every fan, each card shows what Xenon would set.
+function watchView() {
+  const v = drivenView();
+  const watched = (f) => (f.xenon ? { ...f, xenon: false, planned: f.duty, duty: f.duty - 9 } : f);
+  return { ...v, state: 'watching', drive: 'shadow', fans: v.fans.map(watched), shadow: { minutes: 42, quieterDb: 3.1, changesNow: 24, changesXenon: 5 } };
 }
 export const AIRFLOW = (AIRFLOWS[process.env.MENU_AIRFLOW] || drivenView)();
 

@@ -8030,6 +8030,7 @@ module.exports = {
   airflow_fan_beta: 'Beta: Xenon is driving this model for the first time.',
   airflow_fans_intro: 'Nothing to set: Xenon checked every header and drives the ones it can by itself. Tap a fan only to leave it to the PC, find which one it is or say where it sits.',
   airflow_fans_intro_new: 'New fans to check: {n}. Tap Check the new fans at the top: after the check Xenon drives them too.',
+  airflow_fans_intro_watching: 'While Xenon watches, the PC still drives every fan. The cards show the speed Xenon would set.',
   airflow_fans_empty: 'Headers with nothing plugged in ({n})',
   airflow_fan_empty: 'Probably nothing plugged in: it doesn’t turn and gives no speed.',
   airflow_fan_why_pump_full: 'Full speed is normal for a pump. The PC keeps it.',

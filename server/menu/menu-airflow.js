@@ -193,11 +193,15 @@ function optionsTab(v) {
   return rows;
 }
 
-// Over the fan cards: nothing to set once checked, unless fans came after the check.
+// Over the fan cards: nothing to set once checked, unless fans came after the check. "Xenon
+// drives them" only while it does: watching, the cards show what it would set; off or back to
+// the PC, the head already says what to do.
 function introOf(v) {
   if (!checked(v)) return null;
   const n = newFans(v);
-  return n ? k('airflow_fans_intro_new', { n }) : k('airflow_fans_intro');
+  if (n) return k('airflow_fans_intro_new', { n });
+  if (v.state === 'watching') return k('airflow_fans_intro_watching');
+  return v.state === 'driving' ? k('airflow_fans_intro') : null;
 }
 
 /** The Fans section's rows from the menu state's `airflow` (actions.view()), or none. */

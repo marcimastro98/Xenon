@@ -7859,6 +7859,7 @@ module.exports = {
   airflow_fan_beta: 'Bêta : Xenon pilote ce modèle pour la première fois.',
   airflow_fans_intro: 'Rien à régler : Xenon a testé chaque connecteur et pilote seul ceux qu’il peut. Touchez un ventilateur seulement pour le laisser au PC, savoir lequel c’est ou dire où il se trouve.',
   airflow_fans_intro_new: 'Nouveaux ventilateurs à tester : {n}. Touchez Tester les nouveaux ventilateurs en haut : après le test, Xenon les pilote aussi.',
+  airflow_fans_intro_watching: 'Tant que Xenon observe, le PC pilote encore chaque ventilateur. Les cartes montrent la vitesse que Xenon mettrait.',
   airflow_fans_empty: 'Connecteurs sans rien de branché ({n})',
   airflow_fan_empty: 'Sans doute rien de branché : il ne tourne pas et n’indique pas sa vitesse.',
   airflow_fan_why_pump_full: 'À fond, c’est normal pour une pompe. Le PC la garde.',

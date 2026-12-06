@@ -8022,6 +8022,7 @@ module.exports = {
   airflow_fan_beta: '测试版：Xenon 第一次控制这个型号。',
   airflow_fans_intro: '无需设置：Xenon 已检查每个接口，能控制的会自动控制。只有想交给电脑、找出是哪一个或说明位置时，才需要点按风扇。',
   airflow_fans_intro_new: '待检测的新风扇：{n}。点按上方的“检测新风扇”：检测后 Xenon 也会控制它们。',
+  airflow_fans_intro_watching: 'Xenon 观察期间，每个风扇仍由电脑控制。卡片上显示的是 Xenon 会设定的转速。',
   airflow_fans_empty: '没有连接任何设备的接口（{n}）',
   airflow_fan_empty: '可能没有连接任何设备：不转，也不报告转速。',
   airflow_fan_why_pump_full: '水泵全速运转是正常的。由电脑控制。',

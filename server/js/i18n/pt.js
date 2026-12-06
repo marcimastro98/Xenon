@@ -7908,6 +7908,7 @@ module.exports = {
   airflow_fan_beta: 'Beta: o Xenon controla este modelo pela primeira vez.',
   airflow_fans_intro: 'Nada para configurar: o Xenon testou cada conector e controla sozinho os que pode. Toca numa ventoinha só para a deixar ao PC, saber qual é ou dizer onde está.',
   airflow_fans_intro_new: 'Ventoinhas novas por testar: {n}. Toca em Testar as ventoinhas novas, em cima: depois do teste, o Xenon também as controla.',
+  airflow_fans_intro_watching: 'Enquanto o Xenon observa, o PC continua a controlar cada ventoinha. Os cartões mostram a velocidade que o Xenon poria.',
   airflow_fans_empty: 'Conectores sem nada ligado ({n})',
   airflow_fan_empty: 'Provavelmente não há nada ligado: não roda e não indica a velocidade.',
   airflow_fan_why_pump_full: 'No máximo é normal numa bomba. Fica com o PC.',

@@ -8018,6 +8018,7 @@ module.exports = {
   airflow_fan_beta: 'Bèta: Xenon stuurt dit model voor het eerst aan.',
   airflow_fans_intro: 'Niets in te stellen: Xenon heeft elke aansluiting getest en stuurt zelf de aansluitingen die het kan. Tik alleen op een ventilator om hem aan de pc te laten, te zien welke het is of te zeggen waar hij zit.',
   airflow_fans_intro_new: 'Nieuwe ventilatoren om te testen: {n}. Tik bovenaan op Nieuwe ventilatoren testen: na de test stuurt Xenon ze ook.',
+  airflow_fans_intro_watching: 'Zolang Xenon meekijkt, stuurt de pc nog elke ventilator. De kaarten tonen de snelheid die Xenon zou instellen.',
   airflow_fans_empty: 'Aansluitingen waar niets op zit ({n})',
   airflow_fan_empty: 'Waarschijnlijk zit hier niets op: hij draait niet en meldt geen snelheid.',
   airflow_fan_why_pump_full: 'Volle snelheid is normaal voor een pomp. De pc houdt hem.',

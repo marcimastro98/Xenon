@@ -7879,6 +7879,7 @@ module.exports = {
   airflow_fan_beta: 'Beta: Xenon steuert dieses Modell zum ersten Mal.',
   airflow_fans_intro: 'Nichts einzustellen: Xenon hat jeden Anschluss geprüft und steuert die, die es kann, von selbst. Tippe einen Lüfter nur an, um ihn dem PC zu lassen, herauszufinden, welcher es ist, oder zu sagen, wo er sitzt.',
   airflow_fans_intro_new: 'Neue Lüfter zum Testen: {n}. Tippe oben auf Neue Lüfter testen: Nach dem Test steuert Xenon auch sie.',
+  airflow_fans_intro_watching: 'Solange Xenon zuschaut, steuert der PC weiter jeden Lüfter. Die Karten zeigen die Drehzahl, die Xenon setzen würde.',
   airflow_fans_empty: 'Anschlüsse, an denen nichts hängt ({n})',
   airflow_fan_empty: 'Wahrscheinlich hängt hier nichts: Er dreht nicht und meldet keine Drehzahl.',
   airflow_fan_why_pump_full: 'Volle Drehzahl ist für eine Pumpe normal. Der PC behält sie.',

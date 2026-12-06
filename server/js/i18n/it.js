@@ -8029,6 +8029,7 @@ module.exports = {
   airflow_fan_beta: 'Beta: Xenon guida questo modello per la prima volta.',
   airflow_fans_intro: 'Niente da impostare: Xenon ha provato ogni uscita e guida da solo quelle che può. Tocca una ventola solo per lasciarla al PC, capire qual è o dire dov’è.',
   airflow_fans_intro_new: 'Ventole nuove da provare: {n}. Tocca Prova le ventole nuove in alto: dopo la prova Xenon guida anche loro.',
+  airflow_fans_intro_watching: 'Mentre Xenon osserva, il PC guida ancora ogni ventola. Sotto le ventole vedi la velocità che Xenon metterebbe.',
   airflow_fans_empty: 'Uscite senza niente collegato ({n})',
   airflow_fan_empty: 'Probabilmente non c’è niente collegato: non gira e non dà la velocità.',
   airflow_fan_why_pump_full: 'Al massimo è normale per una pompa. La tiene il PC.',

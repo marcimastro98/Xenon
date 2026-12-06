@@ -265,6 +265,14 @@ test('fans: the tab says there is nothing to set only once the fans were checked
   assert.equal(tab(section(newView()), 'fans').intro, null);
 });
 
+// "Xenon drives the ones it can by itself" over cards marked PC with "Xenon would set 35%" read as
+// fans Xenon failed to drive, to a beta tester on Linux who was only watching (6 Dec 2026).
+test('fans: the tab says Xenon drives them only while it does', () => {
+  assert.equal(tab(section(airflowView({ drive: 'shadow', state: 'watching' })), 'fans').intro.key, 'airflow_fans_intro_watching');
+  assert.equal(tab(section(airflowView({ drive: 'off', state: 'off' })), 'fans').intro, null, 'off: the head says what to do');
+  assert.equal(tab(section(airflowView({ state: 'pc', mode: 'pc' })), 'fans').intro, null, 'back to the PC: the head says so');
+});
+
 test('a fan card: leave it to the PC, a pump, finding it, and where it sits', () => {
   const [front, , pump] = tab(section(airflowView()), 'fans').fans;
   assert.deepEqual(front.rows.map((r) => r.id), ['airflow-leave-lhm:chip0:0', 'airflow-pump-lhm:chip0:0', 'airflow-identify-lhm:chip0:0', 'airflow-place-lhm:chip0:0']);

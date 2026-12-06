@@ -8022,6 +8022,7 @@ module.exports = {
   airflow_fan_beta: '베타: Xenon이 이 모델을 처음으로 제어합니다.',
   airflow_fans_intro: '설정할 것은 없습니다. Xenon이 모든 단자를 확인했고 제어할 수 있는 것은 알아서 움직입니다. PC에 맡기거나, 어느 팬인지 찾거나, 위치를 알려 줄 때만 팬을 누르세요.',
   airflow_fans_intro_new: '점검할 새 팬: {n}. 위의 새 팬 점검을 누르세요. 점검 후에는 Xenon이 이 팬도 제어합니다.',
+  airflow_fans_intro_watching: 'Xenon이 지켜보는 동안에도 모든 팬은 PC가 제어합니다. 카드에는 Xenon이라면 설정할 속도가 표시됩니다.',
   airflow_fans_empty: '아무것도 연결되지 않은 단자 ({n})',
   airflow_fan_empty: '아무것도 연결되지 않은 것 같습니다. 돌지 않고 속도도 알려 주지 않습니다.',
   airflow_fan_why_pump_full: '펌프는 최고 속도가 정상입니다. PC가 제어합니다.',
