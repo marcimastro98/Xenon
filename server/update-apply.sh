@@ -109,6 +109,7 @@ PHASE='start'          # last stage entered — maps to a reason code on failure
 TREE_TOUCHED=0         # the copy step ran — ROOT_DIR may hold staged files
 DEPS_TOUCHED=0         # npm ran — node_modules may be mixed
 NM_BAK_ACTIVE=0        # the rename-aside snapshot exists for THIS run
+NPM_DETAIL=''          # npm's own one-line account of a failed install, for the dashboard
 NEW_VER=''
 OLD_VER=''
 
@@ -116,16 +117,17 @@ OLD_VER=''
 # Node does the JSON, for the same reason the Windows applier uses ConvertTo-Json
 # rather than hand-built strings: a version or a path with a quote in it must not
 # be able to produce a file the server cannot parse. Written temp+rename, so a
-# crash mid-write never leaves a truncated file behind.
+# crash mid-write never leaves a truncated file behind. On stdin: Linux refuses an
+# argument over 128 KB, and the manifest (3,600 paths in 5.3) is past that.
 json_write_atomic() { # $1 = destination path, $2 = the JSON text to write
   [ -n "$NODE_BIN" ] || return 0
   [ -n "${2:-}" ] || { log "json write skipped, empty payload ($1)"; return 0; }
-  "$NODE_BIN" -e '
+  printf '%s' "$2" | "$NODE_BIN" -e '
     const fs = require("fs");
-    const [dest, payload] = process.argv.slice(1);
-    fs.writeFileSync(dest + ".tmp", payload);
+    const dest = process.argv[1];
+    fs.writeFileSync(dest + ".tmp", fs.readFileSync(0));
     fs.renameSync(dest + ".tmp", dest);
-  ' "$1" "$2" 2>/dev/null || log "json write failed ($1)"
+  ' "$1" 2>/dev/null || log "json write failed ($1)"
 }
 
 write_result() { # $1 = a JSON object as text
@@ -136,6 +138,8 @@ write_result() { # $1 = a JSON object as text
 # tar where there is no rsync. Loaded now, before any file of this install moves.
 # shellcheck source=updates/copy-tree.sh
 . "$SERVER_DIR/updates/copy-tree.sh"
+# shellcheck source=updates/npm-deps.sh
+. "$SERVER_DIR/updates/npm-deps.sh"
 
 read_pkg_version() { # $1 = directory holding package.json
   [ -n "$NODE_BIN" ] || return 0
@@ -474,7 +478,7 @@ die() { # $1 = message
     rm -rf "$NM" 2>/dev/null
     mv "$NM_BAK" "$NM" 2>/dev/null && log 'node_modules restored from snapshot'
   elif [ "$DEPS_TOUCHED" = "1" ] && [ -n "$NPM_BIN" ]; then
-    ( cd "$ROOT_DIR" && "$NPM_BIN" install --no-audit --no-fund >/dev/null 2>&1 )
+    ( cd "$ROOT_DIR" && "$NPM_BIN" install --ignore-scripts --no-audit --no-fund >/dev/null 2>&1 )
     log "node_modules reconciled against restored lockfile (npm exit $?)"
   fi
 
@@ -489,12 +493,12 @@ die() { # $1 = message
     log 'rollback NOT verified: previous version did not answer within 45s'
   fi
   write_result "$( "$NODE_BIN" -e '
-    const [reason, rolledBack, verified, from, to] = process.argv.slice(1);
+    const [reason, rolledBack, verified, from, to, detail] = process.argv.slice(1);
     process.stdout.write(JSON.stringify({
       ok: false, reason, rolledBack: rolledBack === "1", rollbackVerified: verified === "true",
-      from, to, at: new Date().toISOString(),
+      from, to, at: new Date().toISOString(), ...(detail ? { detail } : {}),
     }));
-  ' "$reason" "$restored" "$verified" "$OLD_VER" "$NEW_VER" 2>/dev/null )"
+  ' "$reason" "$restored" "$verified" "$OLD_VER" "$NEW_VER" "$NPM_DETAIL" 2>/dev/null )"
   exit 1
 }
 
@@ -554,23 +558,15 @@ staged_file_list > "$STAGED_LIST" || die 'could not enumerate the staged tree'
 remove_stale_app_files "$STAGED_LIST"
 
 # 4) Reconcile dependencies (the release zip has no node_modules; deps may have
-#    changed). The old tree is snapshotted by RENAME first — instant, and a
-#    failed install is undone exactly by renaming back, with no dependence on npm
-#    or the network. If the rename is blocked, fall back to installing in place;
-#    the rollback then reconciles against the restored old lockfile.
+#    changed): updates/npm-deps.sh.
 PHASE='npm_install'
 if [ -n "$NPM_BIN" ]; then
   DEPS_TOUCHED=1
-  if [ -d "$NM" ]; then
-    if mv "$NM" "$NM_BAK" 2>/dev/null; then
-      NM_BAK_ACTIVE=1
-      log 'node_modules snapshotted (renamed aside)'
-    else
-      log 'node_modules rename blocked; installing in place'
-    fi
+  set_aside_node_modules
+  if ! npm_install_deps "$ROOT_DIR" "$UPD_DIR/npm-install.log"; then
+    NPM_DETAIL="$(npm_detail "$UPD_DIR/npm-install.log")"
+    die "npm install failed"
   fi
-  ( cd "$ROOT_DIR" && "$NPM_BIN" install --no-audit --no-fund ) >> "$LOG" 2>&1 || die "npm install failed"
-  log 'npm install done'
 else
   log 'npm not found; keeping existing node_modules'
 fi
