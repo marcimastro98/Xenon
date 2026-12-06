@@ -17,7 +17,8 @@ const text = (v) => (typeof v === 'string' ? v : '');
 
 function card() {
   const { document } = makeDom();
-  const window = { XenonReleaseNotice: require('../js/updates/release-notice.js') };
+  // The card takes Escape on the window (before the page's own on the document).
+  const window = { XenonReleaseNotice: require('../js/updates/release-notice.js'), addEventListener() {}, removeEventListener() {} };
   vm.runInNewContext(src('js/updates/release-notes-card.js'), { window, document, console });
   return { api: window.XenonReleaseNotes, document };
 }

@@ -864,8 +864,8 @@
   // At startup, curated "What's New" for the running version takes precedence over
   // the "update available" nudge (you can only act on one popup at a time, and the
   // update dot/pill stays visible either way). Whichever doesn't auto-open is still
-  // reachable — the update modal from the Settings pill, and What's New from the
-  // version number in Settings.
+  // reachable — the update modal from the Settings pill, and What's New from
+  // Settings → About.
   async function boot() {
     // Update notices, What's New and the shell catch-up belong to the main
     // dashboard; a layer window has none of that chrome on screen.
@@ -907,17 +907,16 @@
     if (wn) openWhatsNew(wn);
   }
 
-  // The version number on Settings' About page is the way back to it; Bit is the other.
-  function wireVersionLabel() {
-    const el = document.getElementById('settings-version');
-    if (!el) return;
-    el.setAttribute('role', 'button');
-    el.tabIndex = 0;
-    el.title = tr('whatsnew_sub', 'Scopri cosa è cambiato in questa versione');
-    el.addEventListener('click', reopenWhatsNew);
-    el.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reopenWhatsNew(); }
-    });
+  // "See what changed in this version" (Settings → About): this version's notes, else its What's New,
+  // else the release page, never nothing (a beta tester, 5 Dec 2026). Focus comes back to the button.
+  async function showThisVersion(e) {
+    const btn = e.currentTarget;
+    const wn = await loadWhatsNew();
+    if (document.querySelector('.rn-overlay, .wn-stage')) return;   // a second tap while it loaded
+    const notes = wn && notice().currentNotes(wn);
+    if (notes) openReleaseNotes(wn, notes, () => btn.focus());
+    else if (wn && notice().pick({ wn }).major) openWhatsNew(wn, () => btn.focus());
+    else openExternal(wn?.url || 'https://github.com/marcimastro98/Xenon/releases/latest');
   }
 
   // Manual "Check for updates" button (forces a fresh probe).
@@ -958,6 +957,6 @@
   };
   window.XenonWhatsNew = { load: loadWhatsNew, open: openWhatsNew, reopen: reopenWhatsNew };
 
-  document.addEventListener('DOMContentLoaded', wireVersionLabel, { once: true });
+  document.addEventListener('DOMContentLoaded', () => document.getElementById('settings-whatsnew')?.addEventListener('click', showThisVersion), { once: true });
   document.addEventListener('DOMContentLoaded', boot, { once: true });
 })();

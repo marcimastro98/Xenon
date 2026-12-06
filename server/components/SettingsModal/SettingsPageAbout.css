@@ -84,6 +84,28 @@
   white-space: normal;
 }
 #settings-overlay .settings-nav-version::before { content: none; }
+/* Opens What's New of this build (update.js): a link on its own line, a key's height to be hit. */
+#settings-overlay .settings-about-whatsnew {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cst-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+#settings-overlay .settings-about-whatsnew:hover { text-decoration-thickness: 2px; }
+#settings-overlay .settings-about-whatsnew:focus-visible { outline: 2px solid var(--cst-key); outline-offset: 2px; border-radius: 4px; }
+@media (pointer: coarse) { #settings-overlay .settings-about-whatsnew { min-height: 44px; } }
 #settings-overlay .settings-update-pill {
   display: inline-flex;
   align-items: center;

@@ -89,16 +89,18 @@
     function close() {
       if (done) return;
       done = true;
-      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, true);
       if (player) player.destroy();
       overlay.remove();
       onClose();
     }
-    function onKey(e) { if (e.key === 'Escape') close(); }
+    // Taken on the window in the capture phase, before the page's Esc on the document (main.js):
+    // opened from Settings → About, Escape closes the card, not Settings too.
+    function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
     player = build(card, close);
     overlay.append(card);
     document.body.append(overlay);
-    document.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
     const main = card.querySelector('.rn-main');
     if (main) main.focus({ focusVisible: false });   // the ring is for Tab: it opens by itself, nobody got here by keyboard
     return close;

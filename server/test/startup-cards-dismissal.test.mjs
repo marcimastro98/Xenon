@@ -244,10 +244,13 @@ test('promotion is wired to hydration, not to load', () => {
 // What's New is once per release id: it is remembered the moment it is put on
 // screen, not by a button the user has to find. Closing it any other way used to
 // bring it back at every startup, and the paid drops window queued behind it.
-test("What's New is remembered when it is closed, and the version label re-opens it", () => {
+test("What's New is remembered when it is closed, and a real button on About re-opens it", () => {
   assert.match(UPDATE, /onClose: \(\) => \{[\s\S]{0,120}rememberWhatsNew\(wn\.id\);/);
   assert.doesNotMatch(UPDATE, /dismissBtn/, 'there is no "don\'t show again" button any more');
-  assert.match(UPDATE, /getElementById\('settings-version'\)[\s\S]{0,400}addEventListener\('click', reopenWhatsNew\)/);
+  assert.match(UPDATE, /getElementById\('settings-whatsnew'\)\?\.addEventListener\('click', showThisVersion\)/);
+  // "See what changed in this version" read as a link and did nothing (a beta tester, 5 Dec 2026).
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<button type="button" class="settings-about-whatsnew" id="settings-whatsnew" data-i18n="whatsnew_sub">/);
 });
 
 // ── What a new install no longer has to close ──────────────────────────

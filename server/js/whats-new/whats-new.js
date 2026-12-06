@@ -238,7 +238,9 @@
 
     function onKey(e) {
       if (stage.hidden) return;
-      if (e.key === 'Escape') close();
+      // Its Escape is its own: taken on the window in the capture phase, before the page's own on
+      // the document (main.js), which also closed Settings, where About opens this stage.
+      if (e.key === 'Escape') { e.stopPropagation(); close(); }
       else if (e.key === 'ArrowRight') go(step + 1);
       else if (e.key === 'ArrowLeft') go(step - 1);
       else if (e.key === 'Tab') trapTab(e);
@@ -254,13 +256,13 @@
       timers.clear();
       resize.disconnect();
       pauseClips();
-      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, true);
       if (player) player.destroy();
       stage.remove();
       opts.onClose();
     }
 
-    document.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
     stage.classList.toggle('is-still', stillNow());
     // Bit starts on its spot: only a step between sheets is a walk.
     stage.classList.add('is-placing');

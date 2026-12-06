@@ -42,17 +42,33 @@
     return !!(wn && wn.id && Array.isArray(wn.highlights) && wn.highlights.length && wn.id !== seen);
   }
 
-  function notesPending(wn, seen) {
+  // The releases up to the running one and past `seen`, newest first.
+  function releasedSince(wn, seen) {
     const list = wn && Array.isArray(wn.releases) ? wn.releases : [];
-    const open = list
+    return list
       .filter((r) => r && r.version && compare(r.version, wn.version) <= 0 && (!seen || compare(r.version, seen) > 0))
       .sort((a, b) => compare(b.version, a.version));
+  }
+
+  function notesOf(open) {
     if (!open.length) return null;
     return {
       version: open[0].version,
       news: open.flatMap((r) => r.news || []),
       fixes: open.flatMap((r) => r.fixes || []),
     };
+  }
+
+  function notesPending(wn, seen) {
+    return notesOf(releasedSince(wn, seen));
+  }
+
+  // "See what changed in this version" (Settings → About): the notes of the newest release
+  // up to the running one, seen or not. A beta has those of the version before it until its
+  // own are written.
+  function currentNotes(wn) {
+    const notes = notesOf(releasedSince(wn, '').slice(0, 1));
+    return notes && (notes.news.length || notes.fixes.length) ? notes : null;
   }
 
   // A failure read once is over. Only a finished attempt with a time counts.
@@ -81,5 +97,5 @@
     return !!(asked || (notesSeen && notesSeen !== notesAtBirth) || tourSeen);
   }
 
-  return { compare, shortVersion, localText, pick, failurePending, returningUser, summary };
+  return { compare, shortVersion, localText, pick, currentNotes, failurePending, returningUser, summary };
 });

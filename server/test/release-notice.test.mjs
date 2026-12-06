@@ -59,6 +59,43 @@ test('a version newer than the one running says nothing yet', () => {
   assert.equal(notice.pick({ wn, notesSeen: '' }).notes, null);
 });
 
+// "See what changed in this version" in Settings → About opened the 5.0 story on 5.3.1 (a beta
+// tester, 5 Dec 2026): it shows the running version's own notes, read or not.
+test('this version\'s notes: the newest release up to the running one, seen or not, alone', () => {
+  const wn = { ...major, version: '5.0.2', releases: [release('5.0.1', 2), release('5.0.2', 1, 1), release('5.0.3')] };
+  const now = notice.currentNotes(wn);
+  assert.equal(now.version, '5.0.2');
+  assert.deepEqual(now.fixes.map((f) => f.text), ['5.0.2 fix 0'], 'not merged with the versions before');
+  assert.equal(now.news.length, 1);
+  assert.equal(notice.currentNotes({ ...wn, version: '5.0.3-beta.2' }).version, '5.0.3', 'a beta reads as its version');
+  assert.equal(notice.currentNotes({ ...wn, releases: [release('5.0.3')] }), null, 'only a newer one: nothing');
+  assert.equal(notice.currentNotes({ ...wn, releases: [release('5.0.2', 0, 0)] }), null, 'an empty one: nothing');
+  assert.equal(notice.currentNotes(null), null);
+});
+
+test('the About button shows those notes, else What\'s New, else the release page, and never twice', () => {
+  const update = readFileSync(new URL('../js/update/update.js', import.meta.url), 'utf8');
+  const fn = update.slice(update.indexOf('async function showThisVersion('), update.indexOf('\n  }\n', update.indexOf('async function showThisVersion(')));
+  assert.match(fn, /notice\(\)\.currentNotes\(wn\)/);
+  assert.match(fn, /if \(notes\) openReleaseNotes\(wn, notes, \(\) => btn\.focus\(\)\);\n\s+else if \(wn && notice\(\)\.pick\(\{ wn \}\)\.major\) openWhatsNew\(wn, \(\) => btn\.focus\(\)\);\n\s+else openExternal\(/);
+  assert.ok(fn.indexOf("document.querySelector('.rn-overlay, .wn-stage')") > fn.indexOf('await loadWhatsNew()'), 'checked once the load is back');
+  assert.match(update, /getElementById\('settings-whatsnew'\)\?\.addEventListener\('click', showThisVersion\)/);
+});
+
+// Opened from Settings, Escape closed the card and Settings with it: main.js answers Esc on the
+// document in the capture phase, so these take it on the window, earlier, and the sheet window
+// (Settings in the native app) leaves its Esc to them.
+test('the stage and the notes card take Escape first and keep it', () => {
+  for (const f of ['whats-new/whats-new.js', 'updates/release-notes-card.js']) {
+    const src = readFileSync(new URL(`../js/${f}`, import.meta.url), 'utf8');
+    assert.match(src, /window\.addEventListener\('keydown', onKey, true\);/, f);
+    assert.match(src, /window\.removeEventListener\('keydown', onKey, true\);/, f);
+    assert.match(src, /e\.key === 'Escape'\) \{ e\.stopPropagation\(\); close\(\); \}/, f);
+  }
+  const sheet = readFileSync(new URL('../js/ai/sheet-page.js', import.meta.url), 'utf8');
+  assert.match(sheet, /const INNER_LAYERS = '[^']*\.rn-overlay, \.wn-stage:not\(\[hidden\]\)';/);
+});
+
 test('versions compare as numbers, not as text', () => {
   assert.equal(notice.compare('5.0.10', '5.0.9'), 1);
   assert.equal(notice.compare('v5.1.0', '5.1.0'), 0);
@@ -260,7 +297,7 @@ test('a video plays only on the sheet it belongs to, and not when things stand s
   const aside = stage.slice(stage.indexOf('function stepAside('), stage.indexOf('function trapTab('));
   assert.match(aside, /pauseClips\(\)/);
   assert.match(aside, /playClips\(\)/);
-  const end = stage.slice(stage.indexOf('function close('), stage.indexOf("document.addEventListener('keydown', onKey);"));
+  const end = stage.slice(stage.indexOf('function close('), stage.indexOf("window.addEventListener('keydown', onKey, true);"));
   assert.match(end, /pauseClips\(\)/);
 });
 
