@@ -4627,6 +4627,7 @@ module.exports = {
   startup_task_fixed_title: 'Xenon ha reparado su propio inicio automático',
   startup_task_fixed_msg: 'Algo había cambiado las condiciones con las que arranca: se habría detenido con la batería, o lo habrían cerrado a los pocos días. Ya están como se instalaron.',
   update_self_unsupported: 'Esta instalación no puede actualizarse sola, y reinstalar no la repara. Envíanos este motivo:',
+  update_self_git: 'Este Xenon funciona desde una copia del código obtenida con git, que se actualiza con git: en su carpeta ejecuta git pull y luego otra vez el instalador (./INSTALL.sh en Linux y macOS, INSTALL.bat en Windows).',
   update_failed_rolled_back: 'La actualización no se pudo aplicar y se restauró la versión anterior.',
   update_failed_not_rolled_back: 'La actualización falló y la recuperación automática también: vuelve a ejecutar INSTALL.bat.',
   update_native_backend_phase: 'Actualizando el panel…',

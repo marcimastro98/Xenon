@@ -4705,6 +4705,7 @@ module.exports = {
   startup_task_fixed_title: 'Xenon が自分のスタートアップ設定を直しました',
   startup_task_fixed_msg: '起動条件が書き換えられていました。そのままではバッテリー動作で停止したり、数日後に終了されたりします。インストール時の状態に戻しました。',
   update_self_unsupported: 'このインストールは自動更新できず、再インストールしても直りません。この理由をお知らせください:',
+  update_self_git: 'この Xenon は git で取得したソースのコピーから動いており、更新も git で行います。そのフォルダーで git pull を実行してから、インストーラーをもう一度実行してください (Linux と macOS は ./INSTALL.sh、Windows は INSTALL.bat)。',
   update_failed_rolled_back: '更新を適用できなかったため、以前のバージョンを復元しました。',
   update_failed_not_rolled_back: '更新に失敗し、自動復旧も失敗しました。INSTALL.bat をもう一度実行してください。',
   update_native_backend_phase: 'ダッシュボードを更新中…',

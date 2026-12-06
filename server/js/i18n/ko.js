@@ -4705,6 +4705,7 @@ module.exports = {
   startup_task_fixed_title: 'Xenon이 자신의 시작 항목을 되돌렸습니다',
   startup_task_fixed_msg: '시작 조건이 바뀌어 있었습니다. 그대로 두면 배터리에서 멈추거나 며칠 뒤 종료됐을 것입니다. 설치 당시 상태로 되돌렸습니다.',
   update_self_unsupported: '이 설치본은 스스로 업데이트할 수 없고, 다시 설치해도 고쳐지지 않습니다. 이 사유를 보내주세요:',
+  update_self_git: '이 Xenon은 git으로 받은 소스 사본에서 실행되며, 업데이트도 git으로 합니다. 그 폴더에서 git pull을 실행한 다음 설치 프로그램을 다시 실행하세요 (Linux와 macOS는 ./INSTALL.sh, Windows는 INSTALL.bat).',
   update_failed_rolled_back: '업데이트를 적용하지 못해 이전 버전이 복원되었습니다.',
   update_failed_not_rolled_back: '업데이트가 실패했고 자동 복구도 실패했습니다. INSTALL.bat을 다시 실행해 주세요.',
   update_native_backend_phase: '대시보드 업데이트 중…',

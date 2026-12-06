@@ -4616,6 +4616,7 @@ module.exports = {
   startup_task_fixed_title: 'Xenon hat seinen Autostart wieder in Ordnung gebracht',
   startup_task_fixed_msg: 'Etwas hatte die Bedingungen geändert, unter denen es startet: im Akkubetrieb wäre es gestoppt worden, oder nach ein paar Tagen beendet. Beides ist wieder wie bei der Installation.',
   update_self_unsupported: 'Diese Installation kann sich nicht selbst aktualisieren, und eine Neuinstallation repariert das nicht. Schick uns diesen Grund:',
+  update_self_git: 'Dieses Xenon läuft aus einer mit git geholten Kopie des Quellcodes, und die wird mit git aktualisiert: Führe in ihrem Ordner git pull aus und danach dort erneut das Installationsprogramm (./INSTALL.sh unter Linux und macOS, INSTALL.bat unter Windows).',
   update_failed_rolled_back: 'Das Update konnte nicht angewendet werden; die vorherige Version wurde wiederhergestellt.',
   update_failed_not_rolled_back: 'Das Update ist fehlgeschlagen und die automatische Wiederherstellung ebenfalls: bitte INSTALL.bat erneut ausführen.',
   update_native_backend_phase: 'Dashboard wird aktualisiert…',

@@ -82,3 +82,25 @@ test('the message is translated in every language the app ships', () => {
   const missing = LANGS.filter((l) => !found.has(l));
   assert.deepEqual(missing, [], `update_self_unsupported missing from: ${missing.join(', ')}`);
 });
+
+// A copy of the source cloned with git (INSTALL.sh installs in place, and the Linux app then
+// runs the engine its login entry names) never updates itself, by design. "Reinstalling does
+// not repair it. Send us this reason" read as a fault to a beta tester on Fedora (6 Dec 2026):
+// that install is told how it does update instead.
+test('a git checkout is told how it updates, not asked to report a fault', () => {
+  const body = flowBody();
+  const guard = body.indexOf('backendOutdated && st && !st.supported');
+  assert.ok(guard > -1, 'the guard exists — without it these assertions say nothing');
+  const after = body.slice(guard, body.indexOf('backendOutdated && st && st.supported'));
+  assert.match(after, /st\.reason === 'git_checkout'/, 'the git reason has its own branch');
+  assert.match(after, /update_self_git/, 'and its own string');
+  assert.doesNotMatch(after, /nativeUpdateFlow\(info\)/, 'still no retry: pressing again changes nothing');
+  const found = new Set();
+  let current = null;
+  for (const line of I18N.split('\n')) {
+    const ns = line.match(/^ {2}"?([a-z]{2})"?: \{/) || line.match(/^Object\.assign\(i18n\.([a-z]{2})/);
+    if (ns) current = ns[1];
+    if (/^\s*"?update_self_git"?:/.test(line)) found.add(current);
+  }
+  assert.deepEqual(LANGS.filter((l) => !found.has(l)), [], 'update_self_git in every language');
+});

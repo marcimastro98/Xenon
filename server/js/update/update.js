@@ -504,11 +504,10 @@
       // The reason rides along in the same parenthetical shape the prepare
       // failure uses. It is a code, not a sentence, and deliberately so: it is
       // there to be read back to us, and a stuck install is diagnosed from it in
-      // one line instead of a round of guesses.
-      const why = (st.reason ? ' (' + st.reason + ')' : '');
-      ctrl.fail(tr('update_failed_title', 'Aggiornamento non riuscito'),
-        tr('update_self_unsupported',
-          'Questa installazione non può aggiornarsi da sola, e reinstallare non la ripara. Mandaci questo motivo:') + why);
+      // one line instead of a round of guesses. A copy cloned with git updates with git by design.
+      const text = st.reason === 'git_checkout' ? tr('update_self_git', 'Questo Xenon gira da una copia del codice presa con git, che si aggiorna con git: nella sua cartella esegui git pull, poi di nuovo l’installer (./INSTALL.sh su Linux e macOS, INSTALL.bat su Windows).')
+        : tr('update_self_unsupported', 'Questa installazione non può aggiornarsi da sola, e reinstallare non la ripara. Mandaci questo motivo:') + (st.reason ? ' (' + st.reason + ')' : '');
+      ctrl.fail(tr('update_failed_title', 'Aggiornamento non riuscito'), text);
       return;
     }
 

@@ -4712,6 +4712,7 @@ module.exports = {
   startup_task_fixed_title: 'Xenon repaired its own startup entry',
   startup_task_fixed_msg: 'Something had changed the conditions it starts under: it would have stopped on battery, or been stopped after a few days. Those are back as they were installed.',
   update_self_unsupported: 'This installation cannot update itself, and reinstalling does not repair it. Send us this reason:',
+  update_self_git: 'This Xenon runs from a copy of the source made with git, which updates with git: in its folder run git pull, then run the installer there again (./INSTALL.sh on Linux and macOS, INSTALL.bat on Windows).',
   update_failed_rolled_back: 'The update could not be applied and your previous version was restored.',
   update_failed_not_rolled_back: 'The update failed and automatic recovery also failed: please run the Xenon installer again.',
   update_native_backend_phase: 'Updating the dashboard…',

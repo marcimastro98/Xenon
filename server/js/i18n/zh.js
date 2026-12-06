@@ -4705,6 +4705,7 @@ module.exports = {
   startup_task_fixed_title: 'Xenon 修好了自己的开机启动项',
   startup_task_fixed_msg: '有程序改动了它的启动条件：这样下去它会在电池供电时停止，或者几天后被结束。现在已恢复成安装时的样子。',
   update_self_unsupported: '此安装无法自行更新，重新安装也无法修复。请把这个原因发给我们:',
+  update_self_git: '这个 Xenon 运行在用 git 获取的源代码副本上，需要用 git 更新：在它的文件夹中运行 git pull，然后再次运行安装程序（Linux 和 macOS 用 ./INSTALL.sh，Windows 用 INSTALL.bat）。',
   update_failed_rolled_back: '更新无法应用，已恢复之前的版本。',
   update_failed_not_rolled_back: '更新失败，自动恢复也失败了，请重新运行 INSTALL.bat。',
   update_native_backend_phase: '正在更新仪表盘…',
