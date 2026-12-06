@@ -30,6 +30,7 @@ mod backend_child_macos;
 #[cfg(target_os = "macos")]
 mod backend_nudge_macos;
 mod backend_nudge_linux;
+mod external_open;
 mod host_graphics_linux;
 #[cfg(windows)]
 pub use layers::{pad_reader, PAD_READER_ARG};

@@ -224,11 +224,7 @@ pub fn build(app: &App) -> tauri::Result<()> {
                 "crash-log" => {
                     use tauri_plugin_opener::OpenerExt;
                     if let Some(path) = crate::crash_log::path() {
-                        let opened = app
-                            .opener()
-                            .open_path(path.to_string_lossy(), None::<&str>)
-                            .is_ok();
-                        if !opened {
+                        if !crate::external_open::open_path(app, &path) {
                             let _ = app.opener().reveal_item_in_dir(&path);
                         }
                     }

@@ -155,13 +155,12 @@ fn navigate(app: &AppHandle, label: &str, alerts: bool, kind: Kind, nonce: &str,
             false
         }
         "http" | "https" => {
-            use tauri_plugin_opener::OpenerExt;
             if kind == Kind::Menu {
                 if let Some(win) = app.get_webview_window(label) {
                     menu_window::lower(&win);
                 }
             }
-            let _ = app.opener().open_url(url.as_str(), None::<&str>);
+            crate::external_open::open_url(app, url.as_str());
             false
         }
         "xenon-app" if url.path() == "layer-rects" => {

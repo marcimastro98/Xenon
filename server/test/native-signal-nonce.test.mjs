@@ -44,10 +44,12 @@ test('the main window hook checks the nonce before acting on any signal', () => 
 
 test('only web and contact links reach the OS opener, and only our port is our page', () => {
   const hook = mainHook();
-  const opener = hook.indexOf('.opener().open_url(');
+  // external_open.rs: the opener, or on Linux the host's xdg-open without the AppImage's environment.
+  const opener = hook.indexOf('external_open::open_url(');
   assert.ok(opener > 0);
   assert.match(hook.slice(opener - 200, opener), /if nav_policy::opens_externally\(url\) \{/);
-  assert.equal(hook.split('.opener().open_url(').length, 2, 'one opener call, behind the allowlist');
+  assert.equal(hook.split('external_open::open_url(').length, 2, 'one opener call, behind the allowlist');
+  assert.doesNotMatch(hook, /\.opener\(\)\.open_url\(/, 'no second way to the OS opener');
   assert.match(hook, /if nav_policy::is_own_page\(url, port\) \{\s*return true;/);
   assert.doesNotMatch(hook, /Some\("127\.0\.0\.1"\) \| Some\("localhost"\)/, 'no any-port loopback rule left');
   assert.match(POLICY, /matches!\(url\.scheme\(\), "http" \| "https" \| "mailto" \| "tel"\)/);

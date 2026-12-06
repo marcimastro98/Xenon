@@ -215,8 +215,7 @@ pub(super) fn allowed(nav_handle: &tauri::AppHandle, signal_nonce: &str, port: u
     // (search-ms:, ms-*:, vscode://, smb://, file:), and a widget
     // frame can name any of them. Same list as the layer windows.
     if nav_policy::opens_externally(url) {
-        use tauri_plugin_opener::OpenerExt;
-        let _ = nav_handle.opener().open_url(url.as_str(), None::<&str>);
+        crate::external_open::open_url(nav_handle, url.as_str());
     }
     false
 }
