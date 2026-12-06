@@ -3,7 +3,7 @@
 // where the work for the next release happens: main only changes when a version ships, so a
 // pull request based on it misses everything already done for the next one.
 //   GITHUB_REPOSITORY=owner/repo node tools/github/pr-base.mjs [--dry-run]
-// .github/workflows/pr-base.yml runs it every hour for the open pull requests from forks. It
+// .github/workflows/pr-base.yml runs it once a day for the open pull requests from forks. It
 // needs GH_TOKEN, calls only `gh` (argv, no shell) and never runs a pull request's code. With
 // no branch newer than the last stable release the pull requests stay on main.
 import { execFileSync } from 'node:child_process';
