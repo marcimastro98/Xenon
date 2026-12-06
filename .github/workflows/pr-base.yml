@@ -1,7 +1,7 @@
 name: Pull request base
 
 # A pull request from a fork opens against main, the default branch, but main only changes
-# when a version is released: the work for the next one is on its vX.Y.Z branch. Every hour
+# when a version is released: the work for the next one is on its vX.Y.Z branch. Once a day
 # this moves such pull requests there and says so in a comment (tools/github/pr-base.mjs).
 #
 # A schedule, not pull_request_target (which workflow-guard forbids): it runs main's own code
@@ -9,7 +9,7 @@ name: Pull request base
 # and where it comes from. The maintainer's own branches are left where he opened them.
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 6 * * *'
   workflow_dispatch: {}
 
 permissions:
