@@ -28,6 +28,11 @@ const L = require('./limits.js');
 // whole degrees and a big cooler moves little per watt.
 const FROZEN_MS = 30000;
 const FROZEN_POWER_SWING_W = Object.freeze({ cpu: 30, gpu: 80 });
+// The swing counts on the power held over this long, not on single readings: a jump of a
+// second or a few (a page, a video waking a Radeon at the desktop) does not warm a die
+// reported in whole degrees by one, and counted as a swing it handed a tester's case fans
+// to the PC for seconds at a time (6 Dec 2026). A real load change holds for longer.
+const POWER_HOLD_MS = 10000;
 
 /**
  * @typedef {{ value: number|null, at: number, guarded?: boolean }} Reading
@@ -48,13 +53,28 @@ function createSafety({ cpuName = '', clock = Date.now } = {}) {
   const written = new Map();
   /** @type {Map<string, { value: number, since: number, pMin: number, pMax: number }>} */
   const still = new Map();
+  /** @type {Map<string, { at: number, w: number }[]>} each component's power over the last POWER_HOLD_MS */
+  const powerSeen = new Map();
   // Every component ever read: one that vanishes from the readings is untrusted,
   // not forgotten (a driver that drops a key must not silence its channels).
   /** @type {Set<string>} */
   const known = new Set();
 
-  // Frozen: the same value for FROZEN_MS while the component's power swung.
-  function frozen(name, r, power, now) {
+  // The component's power averaged over the last POWER_HOLD_MS; null until its readings span
+  // that long (a first reading alone is one jump, not a held level). The oldest reading kept
+  // is the last one at or before the window's start, so ticks of any spacing cover it.
+  function heldPower(name, w, now) {
+    const seen = powerSeen.get(name) || [];
+    if (Number.isFinite(w)) seen.push({ at: now, w });
+    while (seen.length > 1 && now - seen[1].at >= POWER_HOLD_MS) seen.shift();
+    powerSeen.set(name, seen);
+    if (!seen.length || now - seen[0].at < POWER_HOLD_MS) return null;
+    return seen.reduce((sum, p) => sum + p.w, 0) / seen.length;
+  }
+
+  // Frozen: the same value for FROZEN_MS while the component's held power swung.
+  function frozen(name, r, rawPower, now) {
+    const power = heldPower(name, rawPower, now);
     const s = still.get(name);
     if (!s || s.value !== r.value) {
       still.set(name, { value: r.value, since: now, pMin: power ?? Infinity, pMax: power ?? -Infinity });
@@ -166,8 +186,8 @@ function createSafety({ cpuName = '', clock = Date.now } = {}) {
     /** Lets a stalled channel be driven again (after the user checked the fan). */
     clear: (id) => { stalled.delete(id); zeroSince.delete(id); },
     stalled: () => [...stalled],
-    reset() { full = false; coolSince = 0; zeroSince.clear(); stalled.clear(); written.clear(); still.clear(); known.clear(); },
+    reset() { full = false; coolSince = 0; zeroSince.clear(); stalled.clear(); written.clear(); still.clear(); powerSeen.clear(); known.clear(); },
   };
 }
 
-module.exports = { createSafety, FROZEN_MS, FROZEN_POWER_SWING_W };
+module.exports = { createSafety, FROZEN_MS, FROZEN_POWER_SWING_W, POWER_HOLD_MS };

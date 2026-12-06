@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { createSafety, FROZEN_MS, FROZEN_POWER_SWING_W } = require('../airflow/safety.js');
+const { createSafety, FROZEN_MS, FROZEN_POWER_SWING_W, POWER_HOLD_MS } = require('../airflow/safety.js');
 const L = require('../airflow/limits.js');
 
 const CPU = 'AMD Ryzen 7 9700X';
@@ -246,9 +246,11 @@ test('rule 3: an absurd reading is untrusted', () => {
 test('rule 3: a die frozen while its power swings is untrusted', () => {
   const r = rig();
   const seconds = FROZEN_MS / 1000;
+  // The load steps up and holds: the swing is the held power's, a full POWER_HOLD_MS after the step.
+  const step = 12;
   let v = null;
   for (let i = 0; i <= seconds; i += 1) {
-    v = r.run(1, { temps: { cpu: 61.125, gpu: 50 + (i % 3) }, power: { cpu: i % 2 ? 60 : 60 + FROZEN_POWER_SWING_W.cpu, gpu: 200 } });
+    v = r.run(1, { temps: { cpu: 61.125, gpu: 50 + (i % 3) }, power: { cpu: i < step ? 60 : 60 + FROZEN_POWER_SWING_W.cpu, gpu: 200 } });
     if (i < seconds) assert.deepEqual(v.untrusted, [], `second ${i}`);
   }
   assert.deepEqual(v.untrusted, ['cpu']);
@@ -265,13 +267,33 @@ test('rule 3: a die steady under steady power is not frozen', () => {
 
 test('rule 3: a GPU needs a larger power swing to count as frozen', () => {
   const r = rig();
-  const swing = (i, w) => ({ cpu: 60, gpu: i % 2 ? 150 : 150 + w });
+  const tick = (i, gpu) => r.run(1, { temps: { cpu: 60 + (i % 2), gpu: 55 }, power: { cpu: 60, gpu } });
+  const hold = POWER_HOLD_MS / 1000;
   let i = 0;
   let v = null;
-  for (; i < FROZEN_MS / 1000 + 5; i += 1) v = r.run(1, { temps: { cpu: 60 + (i % 2), gpu: 55 }, power: swing(i, FROZEN_POWER_SWING_W.cpu) });
+  // A held step the size of the CPU's swing: not enough for a card.
+  for (; i < FROZEN_MS / 1000 + 5; i += 1) v = tick(i, i < 12 ? 150 : 150 + FROZEN_POWER_SWING_W.cpu);
   assert.deepEqual(v.untrusted, []);
-  for (let j = 0; j < 2; j += 1, i += 1) v = r.run(1, { temps: { cpu: 60 + (i % 2), gpu: 55 }, power: swing(i, FROZEN_POWER_SWING_W.gpu) });
+  // The card's own swing counts once the whole window holds it, not a tick before.
+  for (let j = 0; j < hold; j += 1, i += 1) v = tick(i, 150 + FROZEN_POWER_SWING_W.gpu);
+  assert.deepEqual(v.untrusted, [], 'one reading from before the step is still in the window');
+  v = tick(i, 150 + FROZEN_POWER_SWING_W.gpu);
   assert.deepEqual(v.untrusted, ['gpu']);
+});
+
+// A Radeon at the desktop reads whole degrees (LHM keeps the last value when a read is
+// skipped) and jumps for a second or a few at a time, a page or a video waking it. Brief
+// jumps do not warm a die by a degree, so a steady reading under them is no frozen sensor:
+// counted as a swing, they handed a beta tester's case fans to the PC for a few seconds
+// at a time (6 Dec 2026).
+test('rule 3: a die steady through brief power jumps is not frozen', () => {
+  const r = rig();
+  const burst = (i) => (i % 15 < 3 ? 20 + FROZEN_POWER_SWING_W.gpu + 40 : 20);
+  for (let i = 0; i < 4 * FROZEN_MS / 1000; i += 1) {
+    const v = r.run(1, { temps: { cpu: 60 + (i % 2), gpu: 44 }, power: { cpu: 60, gpu: burst(i) } });
+    assert.deepEqual(v.untrusted, [], `second ${i}`);
+    assert.notEqual(v.channels.front1.action, 'firmware', `second ${i}`);
+  }
 });
 
 test('rule 3: a sensor that vanished after being seen stays untrusted', () => {
@@ -418,6 +440,16 @@ test('reset() forgets every state', () => {
   assert.deepEqual(r.safety.stalled(), []);
   assert.deepEqual(v.untrusted, []);
   assert.equal(v.mode, 'brain');
+});
+
+test('reset() forgets the power held before it', () => {
+  const r = rig();
+  const at = (i, gpu) => ({ temps: { cpu: 60 + (i % 2), gpu: 55 }, power: { cpu: 60, gpu } });
+  for (let i = 0; i < POWER_HOLD_MS / 1000; i += 1) r.run(1, at(i, 300));
+  r.safety.reset();
+  let v = null;
+  for (let i = 0; i < FROZEN_MS / 1000 + POWER_HOLD_MS / 1000; i += 1) v = r.run(1, at(i, 150));
+  assert.deepEqual(v.untrusted, [], 'a steady card after the reset is not frozen by the load before it');
 });
 
 test('no temperature ever read: every fan stays with the PC, none is driven blind', () => {

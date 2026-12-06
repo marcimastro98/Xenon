@@ -20,6 +20,10 @@ export default {
     m('lease: ten times longer', 'now - plan.at > L.LEASE_MS', 'now - plan.at > L.LEASE_MS * 10'),
     m('lease: one tick early', 'now - plan.at > L.LEASE_MS', 'now - plan.at >= L.LEASE_MS'),
     m('lease: firmware keeps the last write', "out[ch.id] = { action: 'firmware', why }; written.delete(ch.id);", "out[ch.id] = { action: 'firmware', why };"),
+    // The swing is the held power's: a jump of a few seconds is no load change (6 Dec 2026).
+    m('sensor: frozen on a single reading', 'const power = heldPower(name, rawPower, now);', 'const power = rawPower;'),
+    m('sensor: a window not yet full counts', 'if (!seen.length || now - seen[0].at < POWER_HOLD_MS) return null;', 'if (!seen.length) return null;'),
+    m('sensor: the held window never ages', 'while (seen.length > 1 && now - seen[1].at >= POWER_HOLD_MS) seen.shift();', ''),
     m('sensor: a vanished one is forgotten', 'for (const name of known) if (!temps || !(name in temps)) bad.add(name);', ''),
     m('sensor: stale accepted', 'now - r.at > L.STALE_MS', 'now - r.at > L.STALE_MS * 100'),
     // A late reading the hands guard keeps the last speed (rule 3), never ends full (rule 1).
@@ -36,7 +40,7 @@ export default {
     m('sensor: frozen on steady power', 's.pMax - s.pMin >= swing', 's.pMax - s.pMin >= 0'),
     m('sensor: one GPU swing for all', 'const swing = FROZEN_POWER_SWING_W[name];', 'const swing = FROZEN_POWER_SWING_W.cpu;'),
     m('sensor: a channel needs all of its sensors broken', 'if (deps.some((d) => bad.has(d)))', 'if (deps.every((d) => bad.has(d)))'),
-    m('sensor: channel on unseen sensors driven', "if (!deps.length && seen.length) { firmware('sensor'); continue; }", ''),
+    m('sensor: channel on unseen sensors driven', "if (!deps.length) { firmware('sensor'); continue; }", ''),
     m('stall: only above half speed', 'const asked = duty > 0;', 'const asked = duty > 50;'),
     m('stall: ten times slower', 'if (now - zeroSince.get(ch.id) >= L.STALL_MS)', 'if (now - zeroSince.get(ch.id) >= L.STALL_MS * 10)'),
     m('stall: count not restarted', 'if (!asked || ch.rpm == null || ch.rpm > 0) { zeroSince.delete(ch.id); return false; }', 'if (!asked || ch.rpm == null || ch.rpm > 0) return false;'),
@@ -57,7 +61,8 @@ export default {
     m('write: same value rewritten', 'last.duty !== duty && now - last.at >= L.WRITE_EVERY_MS', 'now - last.at >= L.WRITE_EVERY_MS'),
     m('write: held value not reported', 'duty: write || !last ? duty : last.duty', 'duty'),
     m('reset: keeps stalls', 'zeroSince.clear(); stalled.clear(); written.clear();', 'zeroSince.clear(); written.clear();'),
-    m('reset: keeps known sensors', 'still.clear(); known.clear(); }', 'still.clear(); }'),
+    m('reset: keeps known sensors', 'powerSeen.clear(); known.clear(); }', 'powerSeen.clear(); }'),
+    m('reset: keeps the held power', 'still.clear(); powerSeen.clear();', 'still.clear();'),
     m('reset: keeps full', 'reset() { full = false;', 'reset() {'),
   ],
 };
