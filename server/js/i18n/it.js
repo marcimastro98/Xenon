@@ -8031,6 +8031,7 @@ module.exports = {
   airflow_fans_empty: 'Uscite senza niente collegato ({n})',
   airflow_fan_empty: 'Probabilmente non c’è niente collegato: non gira e non dà la velocità.',
   airflow_fan_why_pump_full: 'Al massimo è normale per una pompa. La tiene il PC.',
+  airflow_fan_why_gpu_fixed: 'Queste ventole le controlla la scheda video: alla prova ventole non hanno seguito le velocità impostate da Xenon.',
   airflow_fan_resting: 'Ferma: adesso non serve aria.',
   airflow_fan_why_brain: 'Tornata al PC per un momento: Xenon non ha risposto in tempo.',
   airflow_fan_why_sensor: 'Tornata al PC: una temperatura che segue non arriva più.',

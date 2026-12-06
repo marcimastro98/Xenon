@@ -8024,6 +8024,7 @@ module.exports = {
   airflow_fans_empty: '아무것도 연결되지 않은 단자 ({n})',
   airflow_fan_empty: '아무것도 연결되지 않은 것 같습니다. 돌지 않고 속도도 알려 주지 않습니다.',
   airflow_fan_why_pump_full: '펌프는 최고 속도가 정상입니다. PC가 제어합니다.',
+  airflow_fan_why_gpu_fixed: '이 팬은 그래픽 카드가 제어합니다. 팬 점검에서 Xenon이 설정한 속도를 따르지 않았습니다.',
   airflow_fan_resting: '멈춤: 지금은 바람이 필요 없습니다.',
   airflow_fan_why_brain: 'Xenon이 제때 응답하지 않아 잠시 PC로 돌아갔습니다.',
   airflow_fan_why_sensor: '따라가는 온도 값이 들어오지 않아 PC로 돌아갔습니다.',

@@ -8032,6 +8032,7 @@ module.exports = {
   airflow_fans_empty: 'Headers with nothing plugged in ({n})',
   airflow_fan_empty: 'Probably nothing plugged in: it doesn’t turn and gives no speed.',
   airflow_fan_why_pump_full: 'Full speed is normal for a pump. The PC keeps it.',
+  airflow_fan_why_gpu_fixed: 'The graphics card controls these fans: at the fan check they did not follow the speeds Xenon set.',
   airflow_fan_resting: 'Stopped: no air needed right now.',
   airflow_fan_why_brain: 'Back to the PC for a moment: Xenon didn’t answer in time.',
   airflow_fan_why_sensor: 'Back to the PC: a temperature it follows stopped arriving.',

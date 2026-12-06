@@ -7881,6 +7881,7 @@ module.exports = {
   airflow_fans_empty: 'Anschlüsse, an denen nichts hängt ({n})',
   airflow_fan_empty: 'Wahrscheinlich hängt hier nichts: Er dreht nicht und meldet keine Drehzahl.',
   airflow_fan_why_pump_full: 'Volle Drehzahl ist für eine Pumpe normal. Der PC behält sie.',
+  airflow_fan_why_gpu_fixed: 'Diese Lüfter steuert die Grafikkarte: Beim Lüftertest folgten sie nicht den Drehzahlen, die Xenon gesetzt hat.',
   airflow_fan_resting: 'Steht: Gerade wird keine Luft gebraucht.',
   airflow_fan_why_brain: 'Kurz zurück beim PC: Xenon hat nicht rechtzeitig geantwortet.',
   airflow_fan_why_sensor: 'Zurück beim PC: Eine Temperatur, der er folgt, kommt nicht mehr an.',

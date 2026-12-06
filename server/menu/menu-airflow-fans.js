@@ -36,6 +36,9 @@ function noteOf(f, v) {
   if (owner) return { text: k('airflow_fan_why_speed_of', { name: owner.name || owner.id }), tone: 'none' };
   // A pump the board runs at full speed is normal, not a 3-pin fan to fix in the BIOS.
   if (f.kind === 'pump' && f.why === 'three-pin') return { text: k('airflow_fan_why_pump_full'), tone: 'none' };
+  // A card that ignored the fixed speeds keeps its fans: there is no BIOS setting or 3-pin fan to look
+  // for (an RTX card told its owner to check the BIOS, a beta tester, 5 Dec 2026).
+  if (f.source === 'gpu' && f.why === 'three-pin') return { text: k('airflow_fan_why_gpu_fixed'), tone: 'none' };
   if (f.why && FAN_WHYS.includes(f.why)) return { text: k(codeKey('airflow_fan_why_', f.why)), tone: ['stall', 'sensor', 'three-pin'].includes(f.why) ? 'warn' : 'none' };
   if (f.xenon && Number(f.rpm) === 0 && Number(f.duty) === 0) return { text: k('airflow_fan_resting'), tone: 'none' };
   if (v.state === 'watching' && Number.isFinite(f.planned)) return { text: k('airflow_would', { n: Math.round(f.planned) }), tone: 'none' };

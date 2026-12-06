@@ -7861,6 +7861,7 @@ module.exports = {
   airflow_fans_empty: 'Connecteurs sans rien de branché ({n})',
   airflow_fan_empty: 'Sans doute rien de branché : il ne tourne pas et n’indique pas sa vitesse.',
   airflow_fan_why_pump_full: 'À fond, c’est normal pour une pompe. Le PC la garde.',
+  airflow_fan_why_gpu_fixed: 'Ces ventilateurs sont pilotés par la carte graphique : au test des ventilateurs, ils n’ont pas suivi les vitesses réglées par Xenon.',
   airflow_fan_resting: 'À l’arrêt : pas besoin d’air pour l’instant.',
   airflow_fan_why_brain: 'Rendu au PC un instant : Xenon n’a pas répondu à temps.',
   airflow_fan_why_sensor: 'Rendu au PC : une température qu’il suit n’arrive plus.',

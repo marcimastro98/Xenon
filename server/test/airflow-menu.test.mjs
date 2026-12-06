@@ -239,13 +239,15 @@ test('fans: an empty header says so, a pump at full is no fault, a fan Xenon sto
     { ...front, id: 'p1', kind: 'pump', why: 'three-pin', rpm: 2300, duty: null, xenon: false },
     { ...front, id: 'f1', why: 'three-pin', rpm: 1900, duty: null, xenon: false },
     { ...front, id: 'g1', rpm: 0, duty: 0 },
+    { ...front, id: 'gpu:0:0', source: 'gpu', why: 'three-pin', rpm: 1400, duty: null, xenon: false },
   ] });
   const fans = tab(section(v), 'fans').fans;
-  assert.deepEqual(fans.map((f) => f.empty), [true, false, false, false, false], 'only a blind header that does not turn is empty');
+  assert.deepEqual(fans.map((f) => f.empty), [true, false, false, false, false, false], 'only a blind header that does not turn is empty');
   assert.deepEqual(fans.map((f) => [f.note.text.key, f.note.tone]), [
     ['airflow_fan_empty', 'none'], ['airflow_fan_why_blind', 'none'], ['airflow_fan_why_pump_full', 'none'],
     ['airflow_fan_why_three_pin', 'warn'], ['airflow_fan_resting', 'none'],
-  ]);
+    ['airflow_fan_why_gpu_fixed', 'none'],
+  ], 'a card that ignored the fixed speeds keeps its fans, with no BIOS advice');
 });
 
 test('fans: a header that shows the speed of a pump Xenon drives names the pump, and never says it has no speed', () => {

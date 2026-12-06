@@ -8020,6 +8020,7 @@ module.exports = {
   airflow_fans_empty: 'Aansluitingen waar niets op zit ({n})',
   airflow_fan_empty: 'Waarschijnlijk zit hier niets op: hij draait niet en meldt geen snelheid.',
   airflow_fan_why_pump_full: 'Volle snelheid is normaal voor een pomp. De pc houdt hem.',
+  airflow_fan_why_gpu_fixed: 'Deze ventilatoren worden door de videokaart aangestuurd: bij de ventilatortest volgden ze de snelheden van Xenon niet.',
   airflow_fan_resting: 'Staat stil: er is nu geen lucht nodig.',
   airflow_fan_why_brain: 'Even terug bij de pc: Xenon antwoordde niet op tijd.',
   airflow_fan_why_sensor: 'Terug bij de pc: een temperatuur die hij volgt komt niet meer binnen.',

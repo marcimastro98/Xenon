@@ -7910,6 +7910,7 @@ module.exports = {
   airflow_fans_empty: 'Conectores sem nada ligado ({n})',
   airflow_fan_empty: 'Provavelmente não há nada ligado: não roda e não indica a velocidade.',
   airflow_fan_why_pump_full: 'No máximo é normal numa bomba. Fica com o PC.',
+  airflow_fan_why_gpu_fixed: 'Estas ventoinhas são controladas pela placa gráfica: no teste das ventoinhas não seguiram as velocidades definidas pelo Xenon.',
   airflow_fan_resting: 'Parada: agora não é preciso ar.',
   airflow_fan_why_brain: 'De volta ao PC por um momento: o Xenon não respondeu a tempo.',
   airflow_fan_why_sensor: 'De volta ao PC: uma temperatura que segue deixou de chegar.',

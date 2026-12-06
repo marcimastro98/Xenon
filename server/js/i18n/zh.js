@@ -8024,6 +8024,7 @@ module.exports = {
   airflow_fans_empty: '没有连接任何设备的接口（{n}）',
   airflow_fan_empty: '可能没有连接任何设备：不转，也不报告转速。',
   airflow_fan_why_pump_full: '水泵全速运转是正常的。由电脑控制。',
+  airflow_fan_why_gpu_fixed: '这些风扇由显卡控制：风扇检测时它们没有跟随 Xenon 设定的转速。',
   airflow_fan_resting: '已停止：现在不需要风。',
   airflow_fan_why_brain: 'Xenon 未及时响应，暂时交还给电脑。',
   airflow_fan_why_sensor: '所跟随的温度读不到了，已交还给电脑。',
