@@ -170,3 +170,10 @@ test('the Store news counts are plain counts, and never say which drop', async (
   assert.deepEqual(await r.marks.mark('drop.vanguard-50'), { ok: false, error: 'bad_request' });
   assert.deepEqual(r.counted, ['drop.stage', 'drop.card', 'drop.open']);
 });
+
+test('the things to try after "Not sure what to do with it" are two plain counts, never which one', async () => {
+  const r = rig({ born: 'unknown' });
+  for (const id of ['checkin.uses', 'checkin.use']) assert.equal((await r.marks.mark(id)).counted, true, id);
+  assert.deepEqual(await r.marks.mark('checkin.use.fps'), { ok: false, error: 'bad_request' });
+  assert.deepEqual(r.counted, ['checkin.uses', 'checkin.use']);
+});

@@ -8,7 +8,8 @@
 // The question: once the server says it is due (installs 2 to 6 days old that have not been
 // asked), it goes into Bit's inbox as a 'checkin' message with five answers, shown on any
 // screen, the alerts window of a widgets-only install included. Pressing one sends that
-// answer, with the OS, to the hub; closing the card sends nothing.
+// answer, with the OS, to the hub; closing the card sends nothing. "Not sure what to do with
+// it" is followed, on the PC's dashboard, by things to try on this PC (below).
 (() => {
   const REASONS = {
     useful: ['checkin_useful', 'Yes, I use it'],
@@ -63,8 +64,123 @@
     if (filed) post('/api/checkin/filed');
   }
 
+  // ── "Not sure what to do with it": things to try, in the same card ──────────────────
+  // After that answer Bit offers what this PC can do at once, each one picked from what
+  // Xenon sees here and set up with one tap: the FPS over games (a game was already read
+  // here), the page with the music (something plays now and its tile is on another page),
+  // the dashboard on a phone (none is paired). When none applies, the thank-you stays as it
+  // was. Only on the PC's own dashboard, never on a phone or in the alerts window. Two plain
+  // counts, never which: `checkin.uses` when offered, `checkin.use` when one is tried.
+  const FPS_OVER_GAMES = Object.freeze({ type: 'layerPlace', widget: 'perf', surface: 'overlay', position: 'top-left', size: 'hud', show: 'gaming' });
+  const USE_DONE_MS = 10000;
+  // Drawn like the question, and kept like the thank-you: never folded into Bit's face,
+  // which would bring the answered question back (bit-message-card.js `folds`).
+  const LOOK = 'is-poll is-thanks';
+  const onThisPc = () => !window.__xenonRemote && !!document.getElementById('settings-overlay')
+    && !(typeof isLayerPage === 'function' && isLayerPage());
+
+  async function getJson(path) {
+    try {
+      const res = await fetch(base() + path, { cache: 'no-store' });
+      return res.ok ? await res.json() : null;
+    } catch { return null; }
+  }
+
+  // Only where frames were really read on this PC, and not when the FPS already sit over games.
+  async function fpsUse() {
+    const caps = (await getJson('/actions/catalog'))?.capabilities;
+    if (caps?.layers !== true || caps?.frameStats !== true) return null;
+    const placed = typeof hubSettings === 'object' && hubSettings ? hubSettings.layers?.widgets : null;
+    if (Array.isArray(placed) && placed.some((w) => w?.widget === 'perf' && w.surface === 'overlay')) return null;
+    const played = (await getJson('/perf/sessions?limit=20'))?.sessions;
+    if (!Array.isArray(played) || !played.some((g) => Number(g?.avgFps) > 0)) return null;
+    return {
+      label: t('checkin_use_fps', 'Show the FPS over my games'),
+      async run() {
+        const done = await post('/actions/run', FPS_OVER_GAMES);
+        const id = done?.ok === true ? done.placed?.id : '';
+        if (!id) return { failed: true };
+        return { done: t('checkin_use_fps_done', 'The FPS now show over your games, top left, while you play.'), undo: () => post('/actions/run', { type: 'layerRemove', target: id }) };
+      },
+    };
+  }
+
+  function musicUse() {
+    const tile = document.querySelector('[data-dashboard-widget="media"]');
+    const playing = typeof mediaData === 'object' && mediaData?.active && (mediaData.title || mediaData.app);
+    const pager = window.DashboardPager;
+    if (!tile || !playing || !pager || pager.isOnCurrentPage(tile)) return null;
+    return {
+      label: t('checkin_use_music', 'Go to my music'),
+      run: async () => (pager.goToPageOf(tile)
+        ? { done: t('checkin_use_music_done', 'This page shows what is playing, with its controls. Swipe to come back.') }
+        : { failed: true }),
+    };
+  }
+
+  async function phoneUse() {
+    const guide = window.RemoteAccessGuide;
+    if (typeof window.__surfaceHasPairedDevice !== 'function' || !guide) return null;
+    let paired = true;
+    try { paired = await window.__surfaceHasPairedDevice(); } catch { paired = true; }
+    if (paired) return null;
+    // The guide takes over the screen: the card has nothing more to say.
+    return { label: t('checkin_use_phone', 'Put the dashboard on my phone'), run: async () => { guide.open(); return null; } };
+  }
+
+  // Bit's face and two lines at the top of the card, as the card draws its own.
+  function headOf(card, title, line) {
+    const { el } = card;
+    const row = el('div', 'bm-head');
+    card.face(row, 'happy');
+    const words = el('div', 'bm-words');
+    words.append(el('div', 'bm-title', title), el('div', 'bm-line', line));
+    row.append(words);
+    card.root.append(row);
+  }
+
+  const closeCard = (card) => { card.remove(); card.done(); };
+
+  async function tryUse(card, use) {
+    mark('checkin.use');
+    const res = await use.run();
+    if (!res) { closeCard(card); return; }
+    const { el, button } = card;
+    card.reset(LOOK);
+    card.root.setAttribute('role', 'status');
+    headOf(card, t(res.failed ? 'checkin_use_failed_title' : 'checkin_use_done_title', res.failed ? 'That did not work' : 'Done'),
+      res.failed ? t('checkin_use_failed', 'Xenon could not set it up this time. Nothing was changed.') : res.done);
+    const foot = el('div', 'bm-foot');
+    if (res.undo) foot.append(button('bm-quiet', t('checkin_use_undo', 'Undo'), () => { res.undo(); closeCard(card); }));
+    foot.append(button('bm-go', card.tr('rn_ok'), () => closeCard(card)));
+    card.root.append(foot);
+    setTimeout(() => { if (foot.isConnected) closeCard(card); }, USE_DONE_MS);
+  }
+
+  function drawUses(card, uses) {
+    const { el, button } = card;
+    card.reset(LOOK);
+    card.root.setAttribute('role', 'dialog');
+    headOf(card, t('checkin_uses_title', 'Things to try on this PC'), t('checkin_uses_line', 'Picked from what Xenon sees here. One tap sets it up.'));
+    const list = el('div', 'bm-answers');
+    for (const use of uses) list.append(button('bm-answer', use.label, () => tryUse(card, use)));
+    const foot = el('div', 'bm-foot');
+    foot.append(button('bm-quiet', card.tr('bm_not_now'), () => closeCard(card)));
+    card.root.append(list, foot);
+  }
+
+  async function after(_msg, option, card) {
+    if (option.id !== 'purpose' || !onThisPc()) return;
+    const uses = (await Promise.all([fpsUse(), musicUse(), phoneUse()])).filter(Boolean);
+    // The thank-you may have left meanwhile (its own timer): then nothing is offered.
+    if (!uses.length || !card.root.isConnected) return;
+    card.hold();
+    mark('checkin.uses');
+    drawUses(card, uses);
+  }
+
   if (window.BitMessages) {
-    window.BitMessages.kind('checkin', { answer: (_msg, option) => post('/api/checkin/answer', { reason: option.id }) });
+    window.BitMessages.kind('checkin', { answer: (_msg, option) => post('/api/checkin/answer', { reason: option.id }), after });
   }
 
   window.XenonUsageMarks = Object.freeze({ mark });

@@ -209,6 +209,8 @@
       words.append(text);
       root.append(words);
       timer = setTimeout(() => { remove(); h.done(); }, THANKS_MS);
+      // A kind may follow the answer in this card (usage-marks.js): it holds the thank-you, redraws, closes.
+      h.after?.(option, { el, button, root, reset, remove, hold: () => clearTimeout(timer), face: (row, mood) => { player = h.bit(row, 'bm-bit', mood); }, done: h.done, tr: h.tr });
     }
 
     const drawFirst = () => (msg.poll ? drawPoll() : look.open ? drawOpen() : drawClosed());

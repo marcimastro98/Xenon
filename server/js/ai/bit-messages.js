@@ -157,6 +157,7 @@
       later: () => { later.add(msg.id); up = null; present(msg); },
       off: offSwitch(msg),
       extra: kind?.extra && ((body, foot, close) => kind.extra(body, foot, close, msg)),
+      after: kind?.after && !msg.preview && ((option, card) => kind.after(msg, option, card)),
       card: kind?.card,
     };
   }

@@ -19,7 +19,9 @@
 //
 // The support sheet's two counts (`support.sheet`, `support.go`) pass through here too, and
 // the Store's news (`drop.stage`, `drop.card`, `drop.open`: a drop shown full screen, shown as
-// a card, opened in the Store, never which one): they have no first-week gate, they are plain counts.
+// a card, opened in the Store, never which one), and the things to try Bit offers after "Not sure
+// what to do with it" (`checkin.uses`: offered, `checkin.use`: one was tried, never which):
+// they have no first-week gate, they are plain counts.
 //
 // An install counts as new only when it was SEEN being born (updates/version-ping.js
 // `born: 'known'`): an old install whose state file was lost must not look a week old.
@@ -39,6 +41,7 @@ const START = Object.freeze([
 ]);
 const SUPPORT = Object.freeze(['support.sheet', 'support.go']);
 const DROP = Object.freeze(['drop.stage', 'drop.card', 'drop.open']);
+const USES = Object.freeze(['checkin.uses', 'checkin.use']);
 // The day-3 answers: at most five, the most Bit's card shows (hub-message-clean.js).
 const CHECKIN_REASONS = Object.freeze(['useful', 'purpose', 'setup', 'heavy', 'broken']);
 const FIRST_WEEK_DAYS = 7;
@@ -119,7 +122,7 @@ function createMarks({ dataDir, record, birth, send, hubBase, write, now = Date.
 
   /** One step or support count. Returns whether it was counted now. */
   async function mark(id) {
-    if (SUPPORT.includes(id) || DROP.includes(id)) return { ok: true, counted: record(id) === true };
+    if (SUPPORT.includes(id) || DROP.includes(id) || USES.includes(id)) return { ok: true, counted: record(id) === true };
     const step = typeof id === 'string' && id.startsWith('start.') ? id.slice(6) : '';
     if (!START.includes(step)) return { ok: false, error: 'bad_request' };
     const days = await age(true);
@@ -171,4 +174,4 @@ function createMarks({ dataDir, record, birth, send, hubBase, write, now = Date.
   return { mark, checkin, filed, answer };
 }
 
-module.exports = { createMarks, START, SUPPORT, DROP, CHECKIN_REASONS, FIRST_WEEK_DAYS, CHECKIN_FROM_DAY, daysBetween, osWord };
+module.exports = { createMarks, START, SUPPORT, DROP, USES, CHECKIN_REASONS, FIRST_WEEK_DAYS, CHECKIN_FROM_DAY, daysBetween, osWord };
