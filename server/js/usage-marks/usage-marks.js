@@ -100,7 +100,7 @@
         const done = await post('/actions/run', FPS_OVER_GAMES);
         const id = done?.ok === true ? done.placed?.id : '';
         if (!id) return { failed: true };
-        return { done: t('checkin_use_fps_done', 'The FPS now show over your games, top left, while you play.'), undo: () => post('/actions/run', { type: 'layerRemove', target: id }) };
+        return { done: t('checkin_use_fps_done', 'While you play, you now see the FPS in the top left corner.'), undo: () => post('/actions/run', { type: 'layerRemove', target: id }) };
       },
     };
   }
@@ -141,6 +141,13 @@
 
   const closeCard = (card) => { card.remove(); card.done(); };
 
+  // A redraw takes the focused button away: the keyboard lands on the new first one, unless
+  // somebody is typing elsewhere meanwhile.
+  function focusIn(card, node) {
+    const at = document.activeElement;
+    if (!at || at === document.body || card.root.contains(at)) node.focus?.({ preventScroll: true });
+  }
+
   async function tryUse(card, use, list) {
     // One use, once: a second tap while the first sets up would place it twice.
     if (list.inert) return;
@@ -155,8 +162,10 @@
       res.failed ? t('checkin_use_failed', 'Xenon could not set it up this time. Nothing was changed.') : res.done);
     const foot = el('div', 'bm-foot');
     if (res.undo) foot.append(button('bm-quiet', t('checkin_use_undo', 'Undo'), () => undo(card, res.undo, foot)));
-    foot.append(button('bm-go', card.tr('rn_ok'), () => closeCard(card)));
+    const ok = button('bm-go', card.tr('rn_ok'), () => closeCard(card));
+    foot.append(ok);
     card.root.append(foot);
+    focusIn(card, ok);
     setTimeout(() => { if (foot.isConnected) closeCard(card); }, USE_DONE_MS);
   }
 
@@ -170,8 +179,10 @@
     card.root.setAttribute('role', 'status');
     headOf(card, t('checkin_use_failed_title', 'That did not work'), t('checkin_undo_failed', 'Xenon could not take it back. You can remove it from the screen yourself.'));
     const end = card.el('div', 'bm-foot');
-    end.append(card.button('bm-go', card.tr('rn_ok'), () => closeCard(card)));
+    const ok = card.button('bm-go', card.tr('rn_ok'), () => closeCard(card));
+    end.append(ok);
     card.root.append(end);
+    focusIn(card, ok);
   }
 
   function drawUses(card, uses) {
@@ -179,11 +190,13 @@
     card.reset(LOOK);
     card.root.setAttribute('role', 'dialog');
     headOf(card, t('checkin_uses_title', 'Things to try on this PC'), t('checkin_uses_line', 'Picked from what Xenon sees here. One tap sets it up.'));
-    const list = el('div', 'bm-answers');
+    const list = el('div', 'bm-answers is-fresh');
+    list.addEventListener('pointermove', () => list.classList.remove('is-fresh'), { once: true });
     for (const use of uses) list.append(button('bm-answer', use.label, () => tryUse(card, use, list)));
     const foot = el('div', 'bm-foot');
     foot.append(button('bm-quiet', card.tr('bm_not_now'), () => closeCard(card)));
     card.root.append(list, foot);
+    focusIn(card, list.firstChild);
   }
 
   async function after(_msg, option, card) {

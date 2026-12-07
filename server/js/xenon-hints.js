@@ -138,7 +138,7 @@
     once('layout', () => !!window.XenonToast?.show({
       type: 'info', kicker: 'Xenon', duration: HINT_MS,
       title: tr('hint_layout_title', 'Arrange the dashboard'),
-      message: tr('hint_layout_text', 'Add, move and remove tiles right on the dashboard, and see each change as you make it. Layout starts it any time.'),
+      message: tr('hint_layout_text', 'Add, move and remove tiles right on the dashboard, and see each change as you make it.'),
       actions: [{ label: tr('hint_layout_go', 'Edit the layout'), primary: true, onClick: () => {
         if (typeof closeSettings === 'function') closeSettings();
         setDashboardLayoutEditMode(true);

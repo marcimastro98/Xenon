@@ -102,6 +102,9 @@
   height: 52px;
   padding: 5px 2px 4px;
 }
+/* A phone on its side (js/phone/phone-view.js) has twice the width: the keys share it
+   instead of leaving the right half of the bar empty. */
+.is-phone-wide .ph-btn.ph-act { max-width: 168px; }
 .ph-ico {
   display: flex;
   align-items: center;

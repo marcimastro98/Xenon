@@ -24,6 +24,8 @@
      metrics push the floor past the available width. `min-width: 0` is what
      makes `flex: 1` mean what it reads like. */
   min-width: 0;
+  /* A narrow tile (a phone on its side) ends the placeholder with an ellipsis, not mid-word. */
+  text-overflow: ellipsis;
   height: 42px;
   border-radius: 21px;
   border: 1px solid rgba(255,255,255,.10);

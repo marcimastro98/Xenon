@@ -171,6 +171,8 @@
   transition: background 0.15s ease, transform 0.32s var(--xt-spring);
 }
 .xtoast-action:hover { background: var(--xt-veil-strong); }
+/* A finger needs 44px; a mouse keeps the slimmer row. */
+@media (pointer: coarse) { .xtoast-action { min-height: 44px; } }
 .xtoast-action.is-primary {
   background: rgb(var(--xt-rgb));
   color: var(--xt-ink);

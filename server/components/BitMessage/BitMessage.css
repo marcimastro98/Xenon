@@ -99,6 +99,10 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .bm-scrim, .rn-corner
   cursor: pointer;
 }
 .bm-answer:hover { background: var(--wn-main); border-color: var(--wn-main); color: var(--wn-main-ink); }
+/* Answers drawn under a still pointer (Bit's things to try, js/usage-marks/usage-marks.js) do not
+   light up the one beneath it as if chosen: until the pointer moves. */
+.bm-answers.is-fresh .bm-answer:hover { background: var(--wn-paper-3); border-color: var(--wn-rule-2); color: var(--wn-text); }
+.bm-card button:focus-visible { outline: 2px solid var(--wn-main); outline-offset: 2px; }
 .bm-card.is-poll .bm-foot { padding: 6px 14px 10px; }
 
 .bm-face { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
