@@ -9,6 +9,10 @@
 //              where do-not-disturb holds it anyway. Only where the app draws Xenon.
 //   phone      a phone just paired is one of the screens in Xenon (the paired toast).
 //   dashboard  in "widgets only", where the dashboard went.
+//   layout     the first time Settings opens on the dashboard: tiles are added, moved
+//              and removed on the dashboard itself, seen as they change, not in
+//              Settings. "I struggled to find options for customising the layout"
+//              was an uninstall note (7 Dec 2026). Its button starts that editing.
 // A phone or tablet paired to this PC shows none of them: they are about the PC.
 (() => {
   // In "widgets only" the dashboard hint waits a while after the start, behind
@@ -126,6 +130,29 @@
     }
   }
 
+  // Settings opened on the dashboard (its overlay shown, settings/modal.js). Not in
+  // "widgets only", where the dashboard is not in use, nor on a single-widget page.
+  function settingsOpened() {
+    if (typeof isLayerPage === 'function' && isLayerPage()) return;
+    if (widgetsOnlyHere() || document.body.dataset.panel || typeof setDashboardLayoutEditMode !== 'function') return;
+    once('layout', () => !!window.XenonToast?.show({
+      type: 'info', kicker: 'Xenon', duration: HINT_MS,
+      title: tr('hint_layout_title', 'Arrange the dashboard'),
+      message: tr('hint_layout_text', 'Add, move and remove tiles right on the dashboard, and see each change as you make it. Layout starts it any time.'),
+      actions: [{ label: tr('hint_layout_go', 'Edit the layout'), primary: true, onClick: () => {
+        if (typeof closeSettings === 'function') closeSettings();
+        setDashboardLayoutEditMode(true);
+      } }],
+    }));
+  }
+
+  function watchSettings(overlay) {
+    const watcher = new MutationObserver(() => { if (!overlay.hidden) settingsOpened(); });
+    seen().then((list) => {
+      if (list && !list.includes('layout')) watcher.observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
+    });
+  }
+
   // Settings, About: "Show the hints again". Not on a paired phone, where they never show.
   function wireAbout() {
     const row = document.querySelector('.settings-hints-group');
@@ -141,10 +168,12 @@
   function start() {
     if (typeof isLayerPage === 'function' && isLayerPage()) return;
     wireAbout();
-    if (native() && !remote() && document.getElementById('settings-overlay')) watchGames();
+    const overlay = document.getElementById('settings-overlay');
+    if (native() && !remote() && overlay) watchGames();
+    if (overlay && !remote()) watchSettings(overlay);
   }
 
-  window.XenonHints = { once, reset, paired, screen, DASHBOARD_AFTER_MS };
+  window.XenonHints = { once, reset, paired, screen, settingsOpened, DASHBOARD_AFTER_MS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();

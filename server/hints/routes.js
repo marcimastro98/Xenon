@@ -11,7 +11,7 @@ const path = require('path');
 const fsp = require('fs').promises;
 const { writeFileAtomic } = require('../files/atomic-write.js');
 
-const IDS = Object.freeze(['game', 'phone', 'dashboard']);
+const IDS = Object.freeze(['game', 'phone', 'dashboard', 'layout']);
 const MAX_BODY_BYTES = 1024;
 
 let seen = null;   // the ids once read; null until the first request

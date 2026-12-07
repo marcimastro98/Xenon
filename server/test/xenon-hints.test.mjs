@@ -36,12 +36,13 @@ test('the server keeps the shown hints, each once, known ids only, and forgets t
     assert.deepEqual(await call('POST /hints/seen', '{"id":"phone"}', dir), { ok: true, seen: ['phone'] });
     assert.deepEqual(await call('POST /hints/seen', '{"id":"game"}', dir), { ok: true, seen: ['game', 'phone'] });
     assert.deepEqual(await call('POST /hints/seen', '{"id":"game"}', dir), { ok: true, seen: ['game', 'phone'] });
+    assert.deepEqual(await call('POST /hints/seen', '{"id":"layout"}', dir), { ok: true, seen: ['game', 'phone', 'layout'] });
     for (const bad of ['{"id":"tour"}', '{}', 'not json', '{"id":["game"]}']) {
       assert.deepEqual(await call('POST /hints/seen', bad, dir), { ok: false, error: 'bad_request' }, bad);
     }
-    assert.deepEqual(JSON.parse(readRaw(path.join(dir, 'hints-seen.json'), 'utf8')), { seen: ['game', 'phone'] });
+    assert.deepEqual(JSON.parse(readRaw(path.join(dir, 'hints-seen.json'), 'utf8')), { seen: ['game', 'phone', 'layout'] });
     hints.stop();   // a restart reads the file again
-    assert.deepEqual((await call('GET /hints', '', dir)).seen, ['game', 'phone']);
+    assert.deepEqual((await call('GET /hints', '', dir)).seen, ['game', 'phone', 'layout']);
     assert.deepEqual(await call('POST /hints/reset', '', dir), { ok: true, seen: [] });
     hints.stop();
     assert.deepEqual((await call('GET /hints', '', dir)).seen, []);
@@ -229,6 +230,37 @@ test('in "widgets only" the alerts window tells where the dashboard went, later,
   assert.equal(q.toasts.length, 0, 'with a dashboard the dashboard tells it');
 });
 
+test('the first Settings opened on the dashboard says the layout is edited there, with a button that starts it', async () => {
+  const p = page();
+  const calls = [];
+  p.ctx.closeSettings = () => calls.push('close');
+  p.ctx.setDashboardLayoutEditMode = (on) => calls.push('edit:' + on);
+  await p.api.settingsOpened();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(p.toasts.length, 1);
+  assert.equal(p.toasts[0].title, 'T:hint_layout_title');
+  assert.equal(p.toasts[0].message, 'T:hint_layout_text');
+  assert.equal(p.toasts[0].actions[0].label, 'T:hint_layout_go');
+  p.toasts[0].actions[0].onClick();
+  assert.deepEqual(calls, ['close', 'edit:true'], 'Settings closes and the dashboard is in edit mode');
+  assert.deepEqual(p.posts, [['/hints/seen', { id: 'layout' }]]);
+  p.api.settingsOpened();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(p.toasts.length, 1, 'once');
+  // Not where the dashboard is not in use, and not without the editor.
+  for (const set of [(q) => { q.ctx.hubSettings.usageMode = 'widgets'; }, () => {}]) {
+    const q = page();
+    q.ctx.closeSettings = () => {};
+    set(q);
+    if (q.ctx.hubSettings.usageMode === 'widgets') q.ctx.setDashboardLayoutEditMode = () => {};
+    q.api.settingsOpened();
+    await new Promise((r) => setImmediate(r));
+    assert.equal(q.toasts.length, 0);
+  }
+  // Asked when the overlay shows: the page watches it from the start.
+  assert.match(src('js/xenon-hints.js'), /if \(overlay && !remote\(\)\) watchSettings\(overlay\);/);
+});
+
 test('Settings, About brings the hints back, and is hidden on a paired phone', async () => {
   const p = page({ about: true });
   p.document.querySelector('.settings-hints-group button').click();
@@ -254,7 +286,8 @@ test('every hint in all 11 languages, with its place for the key', () => {
   const ctx = {};
   vm.runInNewContext(i18n.slice(0, i18n.search(/^function /m)) + '\nthis.i18n = i18n;', ctx);
   const keys = ['hint_game_title', 'hint_game_text', 'hint_phone_line', 'hint_dash_title',
-    'hints_again_title', 'hints_again_btn', 'hints_again_done', 'hints_again_failed'];
+    'hints_again_title', 'hints_again_btn', 'hints_again_done', 'hints_again_failed',
+    'hint_layout_title', 'hint_layout_text', 'hint_layout_go'];
   for (const lang of LANGS) {
     const words = ctx.i18n[lang];
     for (const k of keys) {
