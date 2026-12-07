@@ -1827,6 +1827,7 @@ module.exports = {
   checkin_use_failed_title: 'Dat lukte niet',
   checkin_use_failed: 'Xenon kon het deze keer niet klaarzetten. Er is niets veranderd.',
   checkin_use_undo: 'Ongedaan maken',
+  checkin_undo_failed: 'Xenon kon het niet ongedaan maken. Je kunt het zelf van het scherm halen.',
   support_ask_monthly: 'Maandelijks steunen',
   support_ask_once: 'Eén keer: $5 of $25',
   support_ask_already: 'Ik steun Xenon al',

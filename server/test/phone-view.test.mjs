@@ -471,3 +471,13 @@ test('on its side each tile takes its PC place, the page never scrolls, and the 
   assert.match(src, /attributeFilter: \['gs-x', 'gs-y', 'gs-h', 'gs-w'\]/);
   assert.match(src, /classList\.remove\('is-stacked', 'is-phone', 'is-tablet', 'is-phone-wide'\)/);
 });
+
+test('a tile one column wide or one row tall is read as 1, not 8: gridstack drops gs-w and gs-h at 1', () => {
+  const src = readFileSync(new URL('../js/phone/phone-view.js', import.meta.url), 'utf8');
+  const body = src.slice(src.indexOf('  function tileCoords(el) {'), src.indexOf('  // Rows the page spans'));
+  const tileCoords = new Function(body + 'return tileCoords;')();
+  const tile = (attrs, node) => ({ getAttribute: (k) => (k in attrs ? String(attrs[k]) : null), gridstackNode: node });
+  assert.deepEqual(tileCoords(tile({ 'gs-x': 3, 'gs-y': 2 }, { w: 1, h: 1 })), { y: 2, x: 3, h: 1, w: 1 });
+  assert.deepEqual(tileCoords(tile({ 'gs-x': 0, 'gs-y': 0, 'gs-w': 6, 'gs-h': 4 }, { w: 6, h: 4 })), { y: 0, x: 0, h: 4, w: 6 });
+  assert.deepEqual(tileCoords(tile({}, undefined)), { y: 0, x: 0, h: 8, w: 8 }, 'before gridstack has placed it');
+});

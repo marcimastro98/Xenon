@@ -1827,6 +1827,7 @@ module.exports = {
   checkin_use_failed_title: '되지 않았습니다',
   checkin_use_failed: '이번에는 준비하지 못했습니다. 바뀐 것은 없습니다.',
   checkin_use_undo: '실행 취소',
+  checkin_undo_failed: '되돌리지 못했습니다. 화면에서 직접 제거할 수 있습니다.',
   support_ask_monthly: '매달 후원하기',
   support_ask_once: '한 번만: 5달러 또는 25달러',
   support_ask_already: '이미 후원하고 있어요',

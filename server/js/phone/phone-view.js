@@ -240,12 +240,10 @@
   }
 
   function tileCoords(el) {
-    return {
-      y: parseInt(el.getAttribute('gs-y'), 10) || 0,
-      x: parseInt(el.getAttribute('gs-x'), 10) || 0,
-      h: parseInt(el.getAttribute('gs-h'), 10) || 8,
-      w: parseInt(el.getAttribute('gs-w'), 10) || 8,
-    };
+    // Gridstack drops gs-w / gs-h at 1: its node has the size; 8 only before it has one.
+    const size = (attr, key) => parseInt(el.getAttribute(attr), 10) || (el.gridstackNode ? Number(el.gridstackNode[key]) || 1 : 8);
+    const at = (attr) => parseInt(el.getAttribute(attr), 10) || 0;
+    return { y: at('gs-y'), x: at('gs-x'), h: size('gs-h', 'h'), w: size('gs-w', 'w') };
   }
 
   // Rows the page spans, at least the grid's MIN_FILL_ROWS: a tablet tile's share.

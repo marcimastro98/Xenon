@@ -146,11 +146,9 @@
     }));
   }
 
+  // Watched for good, not only while unseen: "Show the hints again" brings it back at the next opening.
   function watchSettings(overlay) {
-    const watcher = new MutationObserver(() => { if (!overlay.hidden) settingsOpened(); });
-    seen().then((list) => {
-      if (list && !list.includes('layout')) watcher.observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
-    });
+    new MutationObserver(() => { if (!overlay.hidden) settingsOpened(); }).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
   }
 
   // Settings, About: "Show the hints again". Not on a paired phone, where they never show.

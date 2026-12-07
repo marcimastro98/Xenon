@@ -1827,6 +1827,7 @@ module.exports = {
   checkin_use_failed_title: 'うまくいきませんでした',
   checkin_use_failed: '今回は準備できませんでした。何も変更されていません。',
   checkin_use_undo: '元に戻す',
+  checkin_undo_failed: '元に戻せませんでした。画面から自分で取り除けます。',
   support_ask_monthly: '毎月支援する',
   support_ask_once: '一度だけ: 5ドルまたは25ドル',
   support_ask_already: 'すでに支援しています',

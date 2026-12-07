@@ -1827,6 +1827,7 @@ module.exports = {
   checkin_use_failed_title: 'Non ha funzionato',
   checkin_use_failed: 'Xenon non è riuscito a prepararlo questa volta. Non è cambiato niente.',
   checkin_use_undo: 'Annulla',
+  checkin_undo_failed: 'Xenon non è riuscito ad annullarlo. Puoi toglierlo tu dallo schermo.',
   support_ask_monthly: 'Sostieni ogni mese',
   support_ask_once: 'Una volta sola: 5\u00a0$ o 25\u00a0$',
   support_ask_already: 'Sostengo già Xenon',

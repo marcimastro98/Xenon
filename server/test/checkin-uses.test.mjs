@@ -18,7 +18,7 @@ const settle = () => new Promise((r) => setImmediate(r));
 
 function rig({
   layers = true, frameStats = true, sessions = [{ game: 'g', avgFps: 92 }], placed = [], paired = false,
-  playing = true, mediaHere = false, remote = false, dashboard = true, placeOk = true,
+  playing = true, mediaHere = false, remote = false, dashboard = true, placeOk = true, removeOk = true,
 } = {}) {
   const { document } = makeDom();
   if (dashboard) {
@@ -49,6 +49,7 @@ function rig({
       const body = JSON.parse(opts.body);
       posts.push([url, body]);
       if (url === '/actions/run' && body.type === 'layerPlace') return answer(placeOk ? { ok: true, placed: { id: 'w-7' } } : { ok: false, error: 'failed' });
+      if (url === '/actions/run' && body.type === 'layerRemove') return answer(removeOk ? { ok: true, removed: 1 } : { ok: false, error: 'failed' });
       return answer({ ok: true });
     }
     if (url === '/actions/catalog') return answer({ capabilities: { layers, frameStats } });
@@ -108,9 +109,27 @@ test('the FPS over games is placed with one tap, and Undo takes away exactly wha
   assert.equal(r.document.querySelector('.bm-line').textContent, 'T:checkin_use_fps_done');
   assert.deepEqual(r.marks(), ['checkin.uses', 'checkin.use']);
   r.press('.bm-quiet', 'T:checkin_use_undo');
-  assert.deepEqual(r.posts.at(-1), ['/actions/run', { type: 'layerRemove', target: 'w-7' }]);
+  r.press('.bm-quiet', 'T:checkin_use_undo');
+  await settle(); await settle();
+  assert.deepEqual(r.posts.filter(([, b]) => b.type === 'layerRemove'), [['/actions/run', { type: 'layerRemove', target: 'w-7' }]], 'taken back once');
   assert.equal(r.root(), null, 'the card is gone');
   assert.equal(r.done.length, 1);
+});
+
+test('a double tap sets a use up once, and an Undo that fails says so', async () => {
+  const r = rig({ removeOk: false });
+  r.press('.bm-answer', 'Not sure');
+  await settle(); await settle();
+  r.press('.bm-answer', 'T:checkin_use_fps');
+  r.press('.bm-answer', 'T:checkin_use_fps');
+  await settle(); await settle();
+  assert.equal(r.posts.filter(([, b]) => b.type === 'layerPlace').length, 1, 'one overlay');
+  assert.deepEqual(r.marks(), ['checkin.uses', 'checkin.use'], 'tried counted once');
+  r.press('.bm-quiet', 'T:checkin_use_undo');
+  await settle(); await settle();
+  assert.equal(r.document.querySelector('.bm-line').textContent, 'T:checkin_undo_failed');
+  assert.ok(r.root(), 'the card stays to say it');
+  assert.equal(r.done.length, 0);
 });
 
 test('a place that fails says so and changes nothing; the music goes to its page; the phone opens the guide', async () => {

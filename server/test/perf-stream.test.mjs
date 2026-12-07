@@ -252,6 +252,57 @@ test('a game read by nothing says why: the reader keeps ending, another app in f
   assert.deepEqual(s.snapshot(), { active: false, game: 'Game.exe' });
 });
 
+test('a game left behind stays "behind" after game mode lets it go, until it is back or closed', (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const sent = [];
+  const st = { front: 'game', game: 'Game.exe' };
+  const s = createPerfStream({
+    fps: { ...fakeFps({ fps: null }), isAvailable: () => true, readerFailing: () => false },
+    wanted: () => true, hasClients: () => true, broadcast: (p) => sent.push(p), last: () => null,
+    game: () => st.game, access: () => null, front: () => st.front, now: () => 0,
+  });
+  s.setGaming(true);
+  st.front = 'Discord';
+  t.mock.timers.tick(INTERVAL_MS);
+  assert.deepEqual(sent.at(-1), { active: false, game: 'Game.exe', behind: true });
+  // Game mode lets go (game-judge's grace is over): the tile is not sent back to "start a game".
+  s.setGaming(false);
+  s.setGaming(false);
+  assert.deepEqual(sent.at(-1), { active: false, game: 'Game.exe', behind: true });
+  assert.equal(sent.length, 2, 'nothing new to say');
+  // The game closes behind the other app: the tile goes idle once.
+  st.game = '';
+  s.setGaming(false);
+  assert.deepEqual(sent.at(-1), { active: false, last: null });
+  s.setGaming(false);
+  assert.equal(sent.length, 3);
+});
+
+test('a pause is no proof of silence: the quiet clock starts again after one', (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const sent = [];
+  const st = { now: 0, clients: true };
+  const s = createPerfStream({
+    fps: { ...fakeFps({ fps: null }), isAvailable: () => true, readerFailing: () => false },
+    wanted: () => true, hasClients: () => st.clients, broadcast: (p) => sent.push(p),
+    game: () => 'Game.exe', access: () => null, front: () => 'game', now: () => st.now,
+  });
+  s.setGaming(true);
+  st.now = 5000;
+  s.setGaming(false);
+  st.now = 3_600_000;
+  s.setGaming(true);
+  assert.equal(sent.at(-1).quiet, undefined, 'a stream stopped and started again');
+  st.clients = false;
+  t.mock.timers.tick(INTERVAL_MS);
+  st.now += QUIET_MS * 3;
+  st.clients = true;
+  t.mock.timers.tick(INTERVAL_MS);
+  assert.equal(s.snapshot().quiet, undefined, 'nobody looked meanwhile');
+  st.now += QUIET_MS;
+  assert.equal(s.snapshot().quiet, true, 'then QUIET_MS of real silence');
+});
+
 test('the stutter line carries the program that weighs on the PC, checked, never trusted', () => {
   const why = (w) => snapshot(fakeFps(), null, null, () => w).why;
   assert.deepEqual(why({ verdict: 'low', reason: 'cpu_bound', app: { name: 'encoder', cpu: 15, path: 'x' } }),

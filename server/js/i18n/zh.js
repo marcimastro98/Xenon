@@ -1827,6 +1827,7 @@ module.exports = {
   checkin_use_failed_title: '没有成功',
   checkin_use_failed: '这次 Xenon 没能设置好。什么都没有改变。',
   checkin_use_undo: '撤销',
+  checkin_undo_failed: 'Xenon 没能撤销。你可以自己把它从屏幕上移除。',
   support_ask_monthly: '按月支持',
   support_ask_once: '只支持一次：5\u00a0美元或 25\u00a0美元',
   support_ask_already: '我已经在支持了',

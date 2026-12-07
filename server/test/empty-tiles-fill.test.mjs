@@ -115,9 +115,12 @@ test('in a tall tile the fans are one a row, larger, and the tasks\' empty state
 // left over.
 test('on a phone or tablet the system cards and the month take the tile\'s spare height', () => {
   const css = read('../components/PhoneView/PhoneViewWidgets.css');
-  // In the column; a phone on its side does not scroll, so there they share the height as on the PC.
-  assert.match(css, /\.is-stacked:not\(\.is-phone-wide\) \.system-grid \{\s*grid-auto-rows: minmax\(min-content, 1fr\);/);
-  assert.ok(css.includes('.is-stacked:not(.is-phone-wide) .system-block { flex: 1 0 auto; min-height: min-content; }'));
+  // In the column and on a phone on its side alike: there the page does not scroll, the tile does,
+  // and a card cut at its share hid its number (8 Dec 2026).
+  assert.match(css, /\n\.is-stacked \.system-grid \{\s*grid-auto-rows: minmax\(min-content, 1fr\);/);
+  assert.ok(css.includes('\n.is-stacked .system-block { flex: 1 0 auto; min-height: min-content; }'));
+  assert.ok(css.includes('\n.is-stacked .stat-box { min-height: min-content; }'));
+  assert.ok(css.includes('\n.is-stacked body:not([data-panel]) .side-panel {'), 'the tile scrolls the rest');
   assert.ok(css.includes('.is-stacked .cal-pane .calendar-card { flex: 1 0 auto; }'));
   assert.ok(css.includes('.is-stacked .upcoming-block { flex: 0 0 auto; }'), 'the events list stays its own size under the month');
 });

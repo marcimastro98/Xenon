@@ -247,6 +247,11 @@ test('the first Settings opened on the dashboard says the layout is edited there
   p.api.settingsOpened();
   await new Promise((r) => setImmediate(r));
   assert.equal(p.toasts.length, 1, 'once');
+  // "Show the hints again" brings it back at the next opening, with no reload.
+  await p.api.reset();
+  await p.api.settingsOpened();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(p.toasts.length, 2, 'again after a reset');
   // Not where the dashboard is not in use, and not without the editor.
   for (const set of [(q) => { q.ctx.hubSettings.usageMode = 'widgets'; }, () => {}]) {
     const q = page();
@@ -259,6 +264,7 @@ test('the first Settings opened on the dashboard says the layout is edited there
   }
   // Asked when the overlay shows: the page watches it from the start.
   assert.match(src('js/xenon-hints.js'), /if \(overlay && !remote\(\)\) watchSettings\(overlay\);/);
+  assert.doesNotMatch(src('js/xenon-hints.js'), /function watchSettings[\s\S]{0,200}seen\(\)/, 'watched for good, not only while unseen');
 });
 
 test('Settings, About brings the hints back, and is hidden on a paired phone', async () => {

@@ -126,7 +126,8 @@ function createPerfStream(deps) {
   }
 
   function tick() {
-    if (!deps.hasClients() || !deps.wanted()) return;
+    // Nobody looking: the quiet clock starts again when somebody is (a pause is no proof of silence).
+    if (!deps.hasClients() || !deps.wanted()) { unread = { game: '', since: 0 }; return; }
     const payload = read();
     const kind = kindOf(payload);
     if (kind !== 'active' && kind === sent) return;
@@ -136,6 +137,15 @@ function createPerfStream(deps) {
 
   function stopTimer() {
     if (timer) { clearInterval(timer); timer = null; }
+    unread = { game: '', since: 0 };
+  }
+
+  // Game mode lets go of a game a few seconds after another app comes in front, while the
+  // game still runs: the tile keeps saying it is behind until it is back in front or closed.
+  function stillBehind() {
+    if (!deps.hasClients() || !deps.wanted()) return null;
+    const u = unreadable(deps.fps, deps.game, deps.access, deps.front);
+    return u?.behind ? { active: false, ...u } : null;
   }
 
   // Called on every status tick and on every game-mode flip.
@@ -144,9 +154,14 @@ function createPerfStream(deps) {
       timer = setInterval(tick, intervalMs);
       if (timer.unref) timer.unref();
       tick();
-    } else if (!on && timer) {
+    } else if (!on) {
       stopTimer();
-      if (sent) { sent = ''; deps.broadcast(idle(deps.last)); }
+      if (!sent) return;
+      const p = stillBehind() || idle(deps.last);
+      const kind = kindOf(p);
+      if (kind === sent) return;
+      sent = kind;
+      deps.broadcast(p);
     }
   }
 
@@ -154,7 +169,9 @@ function createPerfStream(deps) {
   // left alone (the next reading is a frame away).
   function sessionEnded() {
     if (timer && sent === 'active') return;
-    if (deps.hasClients() && deps.wanted()) deps.broadcast(idle(deps.last));
+    if (!deps.hasClients() || !deps.wanted()) return;
+    if (!timer) sent = '';
+    deps.broadcast(idle(deps.last));
   }
 
   return { setGaming, sessionEnded, stop: stopTimer, running: () => !!timer, snapshot: read };

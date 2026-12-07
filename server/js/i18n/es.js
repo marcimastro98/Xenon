@@ -1827,6 +1827,7 @@ module.exports = {
   checkin_use_failed_title: 'No ha funcionado',
   checkin_use_failed: 'Xenon no ha podido prepararlo esta vez. No se ha cambiado nada.',
   checkin_use_undo: 'Deshacer',
+  checkin_undo_failed: 'Xenon no ha podido deshacerlo. Puedes quitarlo tú de la pantalla.',
   support_ask_monthly: 'Apoyar cada mes',
   support_ask_once: 'Solo una vez: 5\u00a0$ o 25\u00a0$',
   support_ask_already: 'Ya apoyo Xenon',

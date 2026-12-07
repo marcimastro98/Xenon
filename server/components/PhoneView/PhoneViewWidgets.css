@@ -15,7 +15,7 @@
    for. Never under its content, and a share of what is left over: an upright
    tablet's 788px tile kept its cards at their natural 370px over an empty half
    (28 Nov 2026), with the blocks below growing (flex: 1 0 auto). */
-.is-stacked:not(.is-phone-wide) .system-grid {
+.is-stacked .system-grid {
   grid-auto-rows: minmax(min-content, 1fr);
   overflow: visible;
 }
@@ -30,12 +30,14 @@
    The selector carries `body:not([data-panel])` on purpose — the rule it has to
    beat has it, and `.is-stacked .side-panel` alone is one point short, so it
    would lose and the fix would look right in the file and do nothing. */
-.is-stacked:not(.is-phone-wide) body:not([data-panel]) .side-panel {
+.is-stacked body:not([data-panel]) .side-panel {
   overflow-y: auto;
   overflow-x: hidden;
 }
-.is-stacked:not(.is-phone-wide) .system-block { flex: 1 0 auto; min-height: min-content; }
-.is-stacked:not(.is-phone-wide) .stat-box { min-height: min-content; }
+/* Also on a phone on its side: its page is fitted to a short screen, and a card
+   cut at 30px hid the number it is there for. The tile scrolls, the page does not. */
+.is-stacked .system-block { flex: 1 0 auto; min-height: min-content; }
+.is-stacked .stat-box { min-height: min-content; }
 /* The Volume tab is a SIZE container on the desktop grid (AudioSection.css), and
    size containment makes its content count as zero height. Under the
    content-sized block above that left the pane a few pixels tall: the card fell

@@ -141,7 +141,10 @@
 
   const closeCard = (card) => { card.remove(); card.done(); };
 
-  async function tryUse(card, use) {
+  async function tryUse(card, use, list) {
+    // One use, once: a second tap while the first sets up would place it twice.
+    if (list.inert) return;
+    list.inert = true;
     mark('checkin.use');
     const res = await use.run();
     if (!res) { closeCard(card); return; }
@@ -151,10 +154,24 @@
     headOf(card, t(res.failed ? 'checkin_use_failed_title' : 'checkin_use_done_title', res.failed ? 'That did not work' : 'Done'),
       res.failed ? t('checkin_use_failed', 'Xenon could not set it up this time. Nothing was changed.') : res.done);
     const foot = el('div', 'bm-foot');
-    if (res.undo) foot.append(button('bm-quiet', t('checkin_use_undo', 'Undo'), () => { res.undo(); closeCard(card); }));
+    if (res.undo) foot.append(button('bm-quiet', t('checkin_use_undo', 'Undo'), () => undo(card, res.undo, foot)));
     foot.append(button('bm-go', card.tr('rn_ok'), () => closeCard(card)));
     card.root.append(foot);
     setTimeout(() => { if (foot.isConnected) closeCard(card); }, USE_DONE_MS);
+  }
+
+  // Undo says so when it could not take the use back, instead of closing on nothing.
+  async function undo(card, run, foot) {
+    if (foot.inert) return;
+    foot.inert = true;
+    const done = await run();
+    if (done?.ok === true) { closeCard(card); return; }
+    card.reset(LOOK);
+    card.root.setAttribute('role', 'status');
+    headOf(card, t('checkin_use_failed_title', 'That did not work'), t('checkin_undo_failed', 'Xenon could not take it back. You can remove it from the screen yourself.'));
+    const end = card.el('div', 'bm-foot');
+    end.append(card.button('bm-go', card.tr('rn_ok'), () => closeCard(card)));
+    card.root.append(end);
   }
 
   function drawUses(card, uses) {
@@ -163,7 +180,7 @@
     card.root.setAttribute('role', 'dialog');
     headOf(card, t('checkin_uses_title', 'Things to try on this PC'), t('checkin_uses_line', 'Picked from what Xenon sees here. One tap sets it up.'));
     const list = el('div', 'bm-answers');
-    for (const use of uses) list.append(button('bm-answer', use.label, () => tryUse(card, use)));
+    for (const use of uses) list.append(button('bm-answer', use.label, () => tryUse(card, use, list)));
     const foot = el('div', 'bm-foot');
     foot.append(button('bm-quiet', card.tr('bm_not_now'), () => closeCard(card)));
     card.root.append(list, foot);

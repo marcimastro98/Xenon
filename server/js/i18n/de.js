@@ -1827,6 +1827,7 @@ module.exports = {
   checkin_use_failed_title: 'Das hat nicht geklappt',
   checkin_use_failed: 'Xenon konnte es diesmal nicht einrichten. Nichts wurde geändert.',
   checkin_use_undo: 'Rückgängig',
+  checkin_undo_failed: 'Xenon konnte es nicht rückgängig machen. Du kannst es selbst vom Bildschirm entfernen.',
   support_ask_monthly: 'Monatlich unterstützen',
   support_ask_once: 'Nur einmal: 5\u00a0$ oder 25\u00a0$',
   support_ask_already: 'Ich unterstütze Xenon schon',
