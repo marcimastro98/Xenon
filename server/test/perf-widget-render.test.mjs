@@ -14,7 +14,7 @@ import { makeDom, settle } from './mini-dom.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = readFileSync(join(HERE, '..', 'js', 'perf-widget/perf-widget.js'), 'utf8');
 const LABELS = {
-  perf_idle: 'Start a game', perf_no_reader: 'Install PresentMon', perf_mac: 'Mac cannot', perf_linux: 'Use MangoHud', layout_widget_perf: 'Game performance',
+  perf_idle: 'Start a game', perf_no_reader: 'Install PresentMon', perf_fps_stopping: 'Reader stops', perf_fps_behind: 'Bring it front', perf_fps_quiet: 'No frames yet', perf_mac: 'Mac cannot', perf_linux: 'Use MangoHud', layout_widget_perf: 'Game performance',
   perf_last_more: 'Last game, {n} FPS more', perf_last_less: 'Last game, {n} FPS less',
   perf_last_same: 'Last game, same', perf_last: 'Last game', perf_duration: 'Duration',
   perf_dur_hm: '{h} h {m} min', perf_dur_m: '{m} min', perf_frametime: 'Frame time', perf_frame_short: 'Frame',
@@ -362,10 +362,17 @@ test('a game that runs but cannot be read is named, never "start a game"', () =>
   const wrap = m.q('.perfw-wrap');
   assert.ok(wrap.classList.contains('is-idle'));
   assert.equal(m.q('.perfw-game').textContent, 'Tabletop Simulator');
-  assert.equal(m.q('.perfw-state').textContent, '', 'nothing to do about it, so nothing is said');
+  assert.equal(m.q('.perfw-state').textContent, '', 'its first seconds: nothing is said yet');
   assert.equal(m.q('.perfw-fps b').textContent, '--');
   m.W.onPerf({ active: false, game: 'Tabletop Simulator.exe', reader: false });
   assert.equal(m.q('.perfw-state').textContent, 'Install PresentMon');
+  // Each cause the server names comes with what to do.
+  for (const [k, text] of [['stopping', 'Reader stops'], ['behind', 'Bring it front'], ['quiet', 'No frames yet']]) {
+    m.W.onPerf({ active: false, game: 'Tabletop Simulator.exe', [k]: true });
+    assert.equal(m.q('.perfw-state').textContent, text, k);
+  }
+  m.W.onPerf({ active: false, game: 'Tabletop Simulator.exe', behind: 'yes' });
+  assert.equal(m.q('.perfw-state').textContent, '', 'only a real true counts');
   // The last game waits for this one to end: its numbers are not this game's.
   m.W.onPerf({ active: false, game: 'Tabletop Simulator.exe', last: { game: 'old', avgFps: 90 } });
   assert.ok(!wrap.classList.contains('is-last'));

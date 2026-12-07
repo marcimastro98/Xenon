@@ -1453,6 +1453,9 @@ if (m.type === 'data' && m.stream === 'perf') {
     // On Windows, from Xenon 5.1.1, access: 'signin' means Windows lets Xenon
     // read frame rates from the next sign-in (sign out and back in), access:
     // 'rights' that the permission is missing (Settings → Performance → Allow FPS).
+    // From Xenon 5.3.2, past those: stopping: true when the frame reader keeps
+    // ending, behind: true when another app is in front of the game, and
+    // quiet: true when 20 s went by with none of these and still no frame.
     if (d.game) return showUnreadable(d.game, d.reader === false, d.access);
     return showIdle(d.last);
   }

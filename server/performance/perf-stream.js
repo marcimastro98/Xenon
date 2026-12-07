@@ -12,10 +12,15 @@
 // cannot be read, so the tile names it instead of saying "start a game"; `reader:
 // false` adds that the frame reader is not installed, and with deps.access,
 // `access: 'signin' | 'rights'` that Windows does not let it read yet
-// (sensor-service/fps-access.js).
+// (sensor-service/fps-access.js). Past those, `stopping` says the reader keeps
+// ending (fpsmon.js readerFailing), `behind` that another app is in front (many
+// games stop drawing there; deps.front), and `quiet` that QUIET_MS went by with
+// none of these and still no frame: a "fps was not reading" that said nothing
+// was the uninstall note of 6 Dec 2026.
 
 const INTERVAL_MS = 250;
 const GRAPH_FRAMES = 120;
+const QUIET_MS = 20000;
 
 const round1 = (v) => (Number.isFinite(v) ? Math.round(v * 10) / 10 : null);
 
@@ -30,7 +35,9 @@ function idle(last) {
   return { active: false, last: s };
 }
 
-function unreadable(fps, game, access) {
+const bare = (name) => String(name || '').trim().toLowerCase().replace(/\.exe$/, '');
+
+function unreadable(fps, game, access, front) {
   let g = '';
   try { g = typeof game === 'function' ? String(game() || '') : ''; } catch { g = ''; }
   if (!g) return null;
@@ -39,7 +46,13 @@ function unreadable(fps, game, access) {
   if (!reader) return { game: g, reader: false };
   let a = null;
   try { a = typeof access === 'function' ? access() : null; } catch { a = null; }
-  return a === 'signin' || a === 'rights' ? { game: g, access: a } : { game: g };
+  if (a === 'signin' || a === 'rights') return { game: g, access: a };
+  let stopping = false;
+  try { stopping = !!(fps && typeof fps.readerFailing === 'function' && fps.readerFailing() === true); } catch { stopping = false; }
+  if (stopping) return { game: g, stopping: true };
+  let f = '';
+  try { f = typeof front === 'function' ? bare(front()) : ''; } catch { f = ''; }
+  return f && f !== bare(g) ? { game: g, behind: true } : { game: g };
 }
 
 // "Why does it stutter?" (stutter-why.js): { verdict, reason } once it held for
@@ -60,13 +73,13 @@ function appOf(a) {
   return null;
 }
 
-function snapshot(fps, last, bench, why, game, access) {
+function snapshot(fps, last, bench, why, game, access, front) {
   const call = (name, ...args) => {
     try { return fps && typeof fps[name] === 'function' ? fps[name](...args) : null; } catch { return null; }
   };
   const detail = call('getFpsDetail') || {};
   if (detail.fps == null) {
-    const u = unreadable(fps, game, access);
+    const u = unreadable(fps, game, access, front);
     return u ? { active: false, ...u } : idle(last);
   }
   const stats = call('getFrameStats') || {};
@@ -92,14 +105,25 @@ function snapshot(fps, last, bench, why, game, access) {
 
 // What a tile was last told: live readings ('active') go out every tick, an
 // idle one only when it says something new.
-const kindOf = (p) => (p.active ? 'active' : p.game ? 'game:' + p.game + (p.reader === false ? ':noreader' : '') + (p.access ? ':' + p.access : '') : '');
+const CAUSES = ['stopping', 'behind', 'quiet'];
+const kindOf = (p) => (p.active ? 'active' : p.game ? 'game:' + p.game + (p.reader === false ? ':noreader' : '') + (p.access ? ':' + p.access : '')
+  + CAUSES.filter((c) => p[c] === true).map((c) => ':' + c).join('') : '');
 
-// deps: { fps, wanted(), hasClients(), broadcast(payload), last()?, bench()?, why()?, game()?, access()?, intervalMs? }
+// deps: { fps, wanted(), hasClients(), broadcast(payload), last()?, bench()?, why()?, game()?, access()?, front()?, now()?, intervalMs? }
 function createPerfStream(deps) {
   const intervalMs = deps.intervalMs || INTERVAL_MS;
+  const now = deps.now || Date.now;
   let timer = null;
   let sent = '';
-  const read = () => snapshot(deps.fps, deps.last, deps.bench, deps.why, deps.game, deps.access);
+  // The game that has run unread with no cause to name, and since when.
+  let unread = { game: '', since: 0 };
+  function read() {
+    const p = snapshot(deps.fps, deps.last, deps.bench, deps.why, deps.game, deps.access, deps.front);
+    const plain = !p.active && p.game && p.reader !== false && !p.access && !p.stopping && !p.behind;
+    if (!plain) { unread = { game: '', since: 0 }; return p; }
+    if (unread.game !== p.game) unread = { game: p.game, since: now() };
+    return now() - unread.since >= QUIET_MS ? { ...p, quiet: true } : p;
+  }
 
   function tick() {
     if (!deps.hasClients() || !deps.wanted()) return;
@@ -136,4 +160,4 @@ function createPerfStream(deps) {
   return { setGaming, sessionEnded, stop: stopTimer, running: () => !!timer, snapshot: read };
 }
 
-module.exports = { createPerfStream, snapshot, INTERVAL_MS, GRAPH_FRAMES };
+module.exports = { createPerfStream, snapshot, INTERVAL_MS, GRAPH_FRAMES, QUIET_MS };

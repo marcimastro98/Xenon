@@ -7315,9 +7315,9 @@ const _perfStream = createPerfStream({
   broadcast: (payload) => broadcastSSE('perf', payload),
   last: () => _gameSessions.last(),
   bench: () => _benchmark.status(),
-  // A game that runs but draws no readable frames is named, not "start a game".
-  game: () => (gameDetect.isGameRunning() ? gameDetect.getGameProcess() : ''),
-  access: () => require('./sensor-service/fps-access.js').instance().current(),
+  // What the tile says while a game runs unread (perf-stream.js `unreadable`).
+  game: () => (gameDetect.isGameRunning() ? gameDetect.getGameProcess() : ''), access: () => require('./sensor-service/fps-access.js').instance().current(),
+  front: () => gameDetect.getForegroundProcess(),
 });
 
 function syncBackgroundHold() {

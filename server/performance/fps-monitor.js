@@ -54,6 +54,8 @@ if (process.platform === 'linux') {
     getGamingProcess: () => impl.getGamingProcess(),
     isGaming: () => impl.isGaming(),
     isAvailable: () => impl.isAvailable(),
+    // MangoHud is not a process of ours that can keep ending.
+    readerFailing: () => false,
     reload: () => { impl.reload().catch(() => {}); },
     backend: 'mangohud',
     logDir: impl.logDir,

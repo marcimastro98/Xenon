@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { engineSource } from './engine-source.mjs';
 
 const require = createRequire(import.meta.url);
-const { createPerfStream, snapshot, INTERVAL_MS, GRAPH_FRAMES } = require('../performance/perf-stream.js');
+const { createPerfStream, snapshot, INTERVAL_MS, GRAPH_FRAMES, QUIET_MS } = require('../performance/perf-stream.js');
 
 function fakeFps(over = {}) {
   const state = { fps: 120, ...over };
@@ -215,6 +215,41 @@ test('a game whose frames Windows does not let Xenon read says what fixes it, on
   fps.state.fps = 120;
   assert.equal(s.snapshot().active, true);
   assert.equal('access' in s.snapshot(), false);
+});
+
+test('a game read by nothing says why: the reader keeps ending, another app in front, or no frame for a while', (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const sent = [];
+  const st = { failing: false, front: 'game', now: 1_000_000 };
+  const fps = { ...fakeFps({ fps: null }), isAvailable: () => true, readerFailing: () => st.failing };
+  const s = createPerfStream({
+    fps, wanted: () => true, hasClients: () => true, broadcast: (p) => sent.push(p),
+    game: () => 'Game.exe', access: () => null, front: () => st.front, now: () => st.now,
+  });
+  s.setGaming(true);
+  assert.deepEqual(sent, [{ active: false, game: 'Game.exe' }], 'the game in front, the reader fine: nothing to say yet');
+  st.now += QUIET_MS;
+  t.mock.timers.tick(INTERVAL_MS);
+  assert.deepEqual(sent.at(-1), { active: false, game: 'Game.exe', quiet: true }, 'no frame for QUIET_MS: said once');
+  t.mock.timers.tick(INTERVAL_MS * 4);
+  assert.equal(sent.length, 2);
+  st.front = 'Discord';
+  t.mock.timers.tick(INTERVAL_MS);
+  assert.deepEqual(sent.at(-1), { active: false, game: 'Game.exe', behind: true });
+  st.failing = true;
+  t.mock.timers.tick(INTERVAL_MS);
+  assert.deepEqual(sent.at(-1), { active: false, game: 'Game.exe', stopping: true }, 'a reader that keeps ending comes first');
+  // Back in front with a healthy reader: the quiet count starts again.
+  st.failing = false;
+  st.front = 'game';
+  t.mock.timers.tick(INTERVAL_MS);
+  assert.deepEqual(sent.at(-1), { active: false, game: 'Game.exe' });
+  // Throwing helpers say nothing more than the game.
+  const throwing = createPerfStream({ fps: { ...fps, readerFailing: () => { throw new Error('x'); } }, wanted: () => true, hasClients: () => true, broadcast: () => {}, game: () => 'Game.exe', front: () => { throw new Error('y'); } });
+  assert.deepEqual(throwing.snapshot(), { active: false, game: 'Game.exe' });
+  // Unknown front (nothing recent): never "behind".
+  st.front = '';
+  assert.deepEqual(s.snapshot(), { active: false, game: 'Game.exe' });
 });
 
 test('the stutter line carries the program that weighs on the PC, checked, never trusted', () => {

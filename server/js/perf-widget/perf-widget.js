@@ -100,13 +100,16 @@
     const platform = sys && sys.platform;
     if (platform === 'darwin') return t('perf_mac', 'A Mac cannot measure the frame rate of other apps.');
     if (platform === 'linux') return t('perf_linux', 'Start the game with MangoHud to see its frame rate.');
-    // A game runs but draws no readable frames. Only a missing reader or a
-    // Windows permission has a fix to offer; otherwise the numbers come back by
-    // themselves, so nothing is said.
+    // A game runs but draws no readable frames: the cause the server named, with
+    // what to do. Nothing is said for its first seconds (a loading screen), until
+    // the stream adds `quiet` (server/performance/perf-stream.js).
     if (runningGame()) {
       if (perf.reader === false) return t('perf_no_reader', 'Install PresentMon in Settings to see its frame rate.');
       if (perf.access === 'signin') return t('perf_fps_signin', 'Sign out of Windows and back in to see its frame rate.');
       if (perf.access === 'rights') return t('perf_fps_rights', 'Allow FPS in Settings to see its frame rate.');
+      if (perf.stopping === true) return t('perf_fps_stopping', 'The FPS reader keeps stopping. Restart the PC; if it goes on, report a bug in Settings.');
+      if (perf.behind === true) return t('perf_fps_behind', 'Another app is in front, and many games stop drawing behind it: bring the game to the front.');
+      if (perf.quiet === true) return t('perf_fps_quiet', 'No frames from it yet. If it stays blank, report a bug in Settings.');
       return '';
     }
     return t('perf_idle', 'Start a game to see its frame rate.');

@@ -64,3 +64,12 @@ test('the line stays short and only the end of stderr is kept', () => {
   flooded.add('x'.repeat(5000));
   assert.equal(flooded.explain('code 1'), 'code 1', 'kept to its last 2000 characters, never grown for hours');
 });
+
+test('failing is true from an end until rows come again, for the Game performance tile', () => {
+  const { clock, log } = rig();
+  assert.equal(log.failing(), false);
+  log.ended(clock.t - 1000, 'code 6');
+  assert.equal(log.failing(), true);
+  log.rows();
+  assert.equal(log.failing(), false);
+});

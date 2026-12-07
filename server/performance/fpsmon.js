@@ -230,6 +230,11 @@ function isGaming() {
   return fpsWatch.lastGamingAt > 0 && (Date.now() - fpsWatch.lastGamingAt) < GAMING_GRACE_MS;
 }
 
+// PresentMon ended and has not read a frame since (perf-stream.js tells the tile).
+function readerFailing() {
+  return _readerLog.failing();
+}
+
 function startFpsMonitor() {
   if (fpsWatch.stopped || fpsWatch.paused || fpsWatch.proc) return;
   start();
@@ -276,7 +281,7 @@ function stopFpsMonitor() {
 module.exports = {
   startFpsMonitor, stopFpsMonitor, pauseFpsMonitor, resumeFpsMonitor,
   getCurrentFps, getFpsDetail, getFrameStats, getFrameWindow, getFramesSince, getGamingProcess, getFrontFrames, setForegroundPid, setTrackedGame,
-  isGaming, isAvailable, reload,
+  isGaming, isAvailable, readerFailing, reload,
   // Pure, and exported so every decision this module makes can be pinned
   // without a Windows box with a game running on it.
   parseHeader, rowValues, pickEntry, entryFps, entryStats, entryWindow, entryFramesSince, entryForGame,

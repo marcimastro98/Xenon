@@ -46,6 +46,8 @@ function createReaderLog(log = console.warn, now = Date.now) {
       failing = false;
       log('fps: PresentMon reading again');
     },
+    // Ended and not read a row since: the Game performance tile says so.
+    failing: () => failing,
   };
 }
 
