@@ -244,6 +244,7 @@
       y: parseInt(el.getAttribute('gs-y'), 10) || 0,
       x: parseInt(el.getAttribute('gs-x'), 10) || 0,
       h: parseInt(el.getAttribute('gs-h'), 10) || 8,
+      w: parseInt(el.getAttribute('gs-w'), 10) || 8,
     };
   }
 
@@ -268,12 +269,12 @@
   }
 
   function stampRows(el) {
-    const { h } = tileCoords(el);
-    el.style.setProperty('--ph-rows', String(h));
+    const { x, y, w, h } = tileCoords(el);   // rows for the column; the PC's place for a phone on its side
+    for (const [k, v] of [['--ph-rows', h], ['--ph-x', x + 1], ['--ph-y', y + 1], ['--ph-w', w]]) el.style.setProperty(k, String(v));
   }
 
   function clearStamps() {
-    document.querySelectorAll('.grid-stack-item').forEach((/** @type {HTMLElement} */ el) => { el.style.removeProperty('--ph-rows'); });
+    document.querySelectorAll('.grid-stack-item').forEach((/** @type {HTMLElement} */ el) => { for (const k of ['--ph-rows', '--ph-x', '--ph-y', '--ph-w']) el.style.removeProperty(k); });
     document.querySelectorAll('.dashboard.grid-stack').forEach((/** @type {HTMLElement} */ el) => { el.style.removeProperty('--ph-page-rows'); });
   }
 
@@ -296,8 +297,6 @@
   // real button and clicks it, so state, i18n and behaviour stay in exactly one
   // place, and a chrome that moved that button (the Dynamic Island rails) still
   // works because the lookup is by class, not by position.
-  // Forwarders: each aims at a real topbar button that always exists, so this
-  // module never learns what any of them do.
   //
   // `dot` names an indicator that lives on the real button and would otherwise
   // be invisible here: the topbar copy is hidden on a phone, so whatever it was
@@ -618,7 +617,7 @@
       observer = new MutationObserver(() => { if (!sorting) scheduleSort(); });
     }
     document.querySelectorAll('.pager').forEach((p) => observer.observe(p, {
-      childList: true, subtree: true, attributeFilter: ['gs-x', 'gs-y', 'gs-h'],
+      childList: true, subtree: true, attributeFilter: ['gs-x', 'gs-y', 'gs-h', 'gs-w'],
     }));
     syncGridStatic();
   }
@@ -638,7 +637,7 @@
   function disable() {
     if (!active) return;
     active = null;
-    document.documentElement.classList.remove('is-stacked', 'is-phone', 'is-tablet');
+    document.documentElement.classList.remove('is-stacked', 'is-phone', 'is-tablet', 'is-phone-wide');
     syncGridStatic();
     if (observer) observer.disconnect();
     if (pending) { cancelAnimationFrame(pending); pending = 0; }
@@ -672,6 +671,7 @@
     portrait = want === 'portrait';
     if (want === 'off' || want === 'portrait') disable(); else enable(want);
     document.documentElement.classList.toggle('is-portrait', portrait);
+    document.documentElement.classList.toggle('is-phone-wide', want === 'phone' && readPref() !== 'on' && size.width > size.height); // PhoneViewWidgets.css
     // The tiles are the same, their geometry is not: the layout pass places
     // them again (dashboard-layout.js listens), and only on a change.
     if (wasPortrait !== portrait) {

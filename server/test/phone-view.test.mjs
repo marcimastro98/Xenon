@@ -451,3 +451,23 @@ test('on a phone the Deck tile is as tall as its rows of keys need', () => {
   const deck = fs.readFileSync(path.join(HERE, '..', 'js', 'deck', 'deck.js'), 'utf8');
   assert.match(deck, /\[root, tile\.closest\('\.grid-stack-item'\)\]\.forEach\(\(n\) => \{ n\?\.style\.setProperty\('--deck-rows'/, "the rows reach the tile's item, where the floor is read");
 });
+
+test('a phone on its side keeps the PC page fitted to the screen; upright, an explicit column or a tablet does not', () => {
+  const src = readFileSync(path.join(HERE, '..', 'js', 'phone/phone-view.js'), 'utf8');
+  assert.match(src, /classList\.toggle\('is-phone-wide', want === 'phone' && readPref\(\) !== 'on' && size\.width > size\.height\)/);
+  // `want` is the phone for every phone on its side, and never for a tablet or an embed.
+  for (const [w, h] of [[844, 390], [932, 430], [667, 375], [740, 360]]) assert.equal(pv.stackMode({ width: w, height: h, preference: 'auto' }), 'phone', `${w}x${h}`);
+  assert.equal(pv.stackMode({ width: 1024, height: 768, preference: 'auto' }), 'tablet');
+  assert.equal(pv.stackMode({ width: 844, height: 390, preference: 'auto', embedded: true }), 'off');
+});
+
+test('on its side each tile takes its PC place, the page never scrolls, and the stamps follow gs-w', () => {
+  const css = readFileSync(new URL('../components/PhoneView/PhoneViewWidgets.css', import.meta.url), 'utf8');
+  assert.match(css, /\.is-phone-wide \.pager-page \{\n\s+overflow: hidden;/);
+  assert.match(css, /grid-column: var\(--ph-x, 1\) \/ span var\(--ph-w, 24\);/);
+  assert.match(css, /grid-row: var\(--ph-y, 1\) \/ span var\(--ph-rows, 8\);/);
+  const src = readFileSync(new URL('../js/phone/phone-view.js', import.meta.url), 'utf8');
+  assert.match(src, /\['--ph-x', x \+ 1\], \['--ph-y', y \+ 1\], \['--ph-w', w\]/);
+  assert.match(src, /attributeFilter: \['gs-x', 'gs-y', 'gs-h', 'gs-w'\]/);
+  assert.match(src, /classList\.remove\('is-stacked', 'is-phone', 'is-tablet', 'is-phone-wide'\)/);
+});

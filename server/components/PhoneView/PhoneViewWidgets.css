@@ -15,7 +15,7 @@
    for. Never under its content, and a share of what is left over: an upright
    tablet's 788px tile kept its cards at their natural 370px over an empty half
    (28 Nov 2026), with the blocks below growing (flex: 1 0 auto). */
-.is-stacked .system-grid {
+.is-stacked:not(.is-phone-wide) .system-grid {
   grid-auto-rows: minmax(min-content, 1fr);
   overflow: visible;
 }
@@ -30,12 +30,12 @@
    The selector carries `body:not([data-panel])` on purpose — the rule it has to
    beat has it, and `.is-stacked .side-panel` alone is one point short, so it
    would lose and the fix would look right in the file and do nothing. */
-.is-stacked body:not([data-panel]) .side-panel {
+.is-stacked:not(.is-phone-wide) body:not([data-panel]) .side-panel {
   overflow-y: auto;
   overflow-x: hidden;
 }
-.is-stacked .system-block { flex: 1 0 auto; min-height: min-content; }
-.is-stacked .stat-box { min-height: min-content; }
+.is-stacked:not(.is-phone-wide) .system-block { flex: 1 0 auto; min-height: min-content; }
+.is-stacked:not(.is-phone-wide) .stat-box { min-height: min-content; }
 /* The Volume tab is a SIZE container on the desktop grid (AudioSection.css), and
    size containment makes its content count as zero height. Under the
    content-sized block above that left the pane a few pixels tall: the card fell
@@ -87,3 +87,35 @@
    788px tile a month at its natural size left an empty half under the events (28 Nov 2026). */
 .is-stacked .cal-pane .calendar-card { flex: 1 0 auto; }
 .is-stacked .upcoming-block { flex: 0 0 auto; }
+
+/* ── A phone on its side ──────────────────────────────────────────────────── */
+/* The system cards above take what their text needs because the column scrolls; on
+   its side the page does not, so they share the tile's height as on the PC. */
+/* A phone on its side, unless "Single column" was chosen (`is-phone-wide`, set in
+   js/phone/phone-view.js sync): the page is the PC's
+   own arrangement fitted to the screen, so it never scrolls; the pager turns the pages
+   sideways as on the PC. Each tile takes its PC place on the 24 columns (--ph-x, --ph-w)
+   and rows (--ph-y, --ph-rows), and the page's rows (--ph-page-rows) share the height
+   between the chrome. The DOM order the stack set does not matter here: the places do.
+   One column was four screens of scroll on an 844x390 phone, and "if you put your
+   phone landscape, you shouldn't have to scroll" was an uninstall note (4 Dec 2026).
+   The PC's pages are wide strips (the Edge is 2560x720), close to a phone on its side. */
+.is-phone-wide .pager-page {
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.is-phone-wide .dashboard.grid-stack {
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--ph-page-rows, 8), minmax(0, 1fr));
+  grid-auto-rows: 0;
+  align-items: stretch;
+  gap: 6px;
+  height: 100% !important;
+  padding-bottom: 6px;
+}
+.is-phone-wide .dashboard.grid-stack > .grid-stack-item {
+  grid-column: var(--ph-x, 1) / span var(--ph-w, 24);
+  grid-row: var(--ph-y, 1) / span var(--ph-rows, 8);
+  height: auto !important;
+  min-height: 0 !important;
+}
