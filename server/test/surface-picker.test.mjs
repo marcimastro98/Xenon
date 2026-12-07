@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 import { readFileSync as readRaw } from './browser-source.mjs';
 import { makeDom } from './mini-dom.mjs';
 
@@ -85,7 +86,7 @@ test('Continue keeps the dashboard in this window, and the question is asked onc
   const d = load();
   d.SP.maybeStart();
   $(d, '.ua-go').click();
-  assert.deepEqual(plain(d.surfaces), [{ kind: 'auto', monitor: '', label: '', asked: true }]);
+  assert.deepEqual(plain(d.surfaces), [{ kind: 'auto', monitor: '', label: '', shape: '', asked: true }]);
   assert.equal(d.SP.isOpen(), false);
   assert.equal($(d, '.sp-overlay'), null);
   assert.equal(load({ asked: true }).SP.maybeStart(), false, 'answered here or in the app');
@@ -151,7 +152,7 @@ test('a shell that draws no widgets shows its screens: a tap puts the dashboard 
   pick(d, 'pc');
   $(d, '.ua-go').click();
   assert.ok(d.log.includes('screen:B:true'));
-  assert.deepEqual(plain(d.surfaces), [{ kind: 'screen', monitor: 'B', label: 'Display B', asked: true }]);
+  assert.deepEqual(plain(d.surfaces), [{ kind: 'screen', monitor: 'B', label: 'Display B', shape: '2560x1440', asked: true }]);
 });
 
 test('the screens a shell sends a moment late redraw the picture', () => {
@@ -172,4 +173,122 @@ test('one look for both questions: the rows, the picture and Bit come from the a
   assert.ok(app.includes('choiceRow(mode, tr(TITLE[mode], mode)') && app.includes('paintRows(overlay, picked, bodyOf)'), 'the app\'s rows are the same');
   assert.doesNotMatch(PICKER, /innerHTML|sp-card|sp-later|settings-btn/);
   assert.doesNotMatch(src('components/SurfacePicker/SurfacePicker.css'), /\.sp-(box|card|later|go)\b/, 'the old cards are gone');
+});
+
+// The app relays the screen choice stored in the settings to its shell (reconcileShell). On
+// Windows the stored id is `\\.\DISPLAYn`, renumbered when the screens come up in another
+// order, and the old number relayed put the dashboard on the main screen (GitHub #186).
+const D = (n) => '\\\\.\\DISPLAY' + n;
+const shown = (n, w, h, more = {}) => screen(D(n), { label: `Display ${n} — ${w}×${h}`, width: w, height: h, ...more });
+const EDGE_NOW = shown(3, 2560, 720, { edge: true });
+const MAIN_NOW = shown(2, 3840, 2160, { primary: true });
+
+function shellWith({ state, choice }) {
+  const d = load({ shell: [] });
+  const relayed = [];
+  let current = { kind: 'screen', asked: true, ...choice };
+  d.ctx.getSurfaceChoice = () => current;
+  d.ctx.setSurfaceChoice = (patch) => { current = { ...current, ...patch }; d.surfaces.push(patch); };
+  d.ctx.XenonNative.displayState = () => ({ supported: true, known: true, mode: 'screen', fullscreen: false, displays: [MAIN_NOW, EDGE_NOW], ...state });
+  d.ctx.XenonNative.chooseScreen = (id, full, shape) => { relayed.push([id, full, shape]); return true; };
+  return { ...d, relayed, choice: () => current };
+}
+
+test('an old number for the same screen is taken from the shell, never relayed', () => {
+  // Chosen as "Display 2" (the Edge then); the Edge came up third and the shell found it by its size.
+  const d = shellWith({ state: { monitor: D(3) }, choice: { monitor: D(2), label: 'Display 2 — 2560×720' } });
+  d.SP.reconcileShell();
+  assert.deepEqual(d.relayed, [], 'the main screen, now "Display 2", is never asked for');
+  assert.deepEqual(plain(d.surfaces), [{ monitor: D(3), label: 'Display 3 — 2560×720', shape: '2560x720' }]);
+  d.SP.reconcileShell();
+  assert.equal(d.surfaces.length, 1, 'once: the two copies agree now');
+});
+
+test('a choice from the Xenon menu, Bit, a Deck key or a phone carries its size beside the name', () => {
+  // usageMode (server/capabilities/usage-mode.js) stores the monitor's name as the label.
+  const d = shellWith({ state: { monitor: D(3) }, choice: { monitor: D(2), label: 'XENEON EDGE', shape: '2560x720' } });
+  d.SP.reconcileShell();
+  assert.deepEqual(d.relayed, []);
+  assert.deepEqual(plain(d.surfaces), [{ monitor: D(3), label: 'Display 3 — 2560×720', shape: '2560x720' }]);
+  const e = shellWith({ state: { monitor: D(3) }, choice: { monitor: D(2), label: 'DELL U2720Q', shape: '3840x2160' } });
+  e.SP.reconcileShell();
+  assert.deepEqual(e.relayed, [[D(2), false, '3840x2160']], 'another screen chosen there is relayed with its size');
+});
+
+test('the Edge turned upright is still the Edge the choice was made on', () => {
+  const upright = shown(3, 720, 2560, { edge: true });
+  const d = shellWith({ state: { monitor: D(3), displays: [MAIN_NOW, upright] }, choice: { monitor: D(2), label: 'Display 2 — 2560×720' } });
+  d.SP.reconcileShell();
+  assert.deepEqual(d.relayed, []);
+  assert.equal(d.choice().monitor, D(3));
+});
+
+test('a different screen chosen elsewhere is relayed, with its size', () => {
+  // A paired phone picked the main screen while the shell shows the Edge.
+  const d = shellWith({ state: { monitor: D(3) }, choice: { monitor: D(2), label: 'Display 2 — 3840×2160' } });
+  d.SP.reconcileShell();
+  assert.deepEqual(d.relayed, [[D(2), false, '3840x2160']]);
+  assert.deepEqual(d.surfaces, []);
+});
+
+test('of two screens of one size, the one chosen is relayed, not swapped for the other', () => {
+  const left = shown(1, 2560, 1440);
+  const right = shown(2, 2560, 1440);
+  const d = shellWith({ state: { monitor: D(1), displays: [left, right] }, choice: { monitor: D(2), label: 'Display 2 — 2560×1440' } });
+  d.SP.reconcileShell();
+  assert.deepEqual(d.relayed, [[D(2), false, '2560x1440']]);
+  assert.deepEqual(d.surfaces, []);
+});
+
+test('a choice stored without a size is relayed as before', () => {
+  const d = shellWith({ state: { monitor: D(3) }, choice: { monitor: D(2), label: '' } });
+  d.SP.reconcileShell();
+  assert.deepEqual(d.relayed, [[D(2), false, '']]);
+});
+
+test('automatic, both and phone are relayed as before, so a choice made in the tray is not undone at launch', () => {
+  const d = shellWith({ state: { known: false, mode: 'auto', monitor: '' }, choice: { kind: 'auto', monitor: '', label: '' } });
+  let asked = 0;
+  d.ctx.XenonNative.chooseAutoScreen = () => { asked += 1; return true; };
+  d.SP.reconcileShell();   // read against the defaults, as it always was: nothing to send
+  const real = d.ctx.XenonNative.displayState;
+  d.ctx.XenonNative.displayState = () => ({ ...real(), known: true, mode: 'screen', monitor: D(3) });
+  d.ctx.screensChanged();   // the shell's first push: the tray had put it on a screen
+  assert.equal(asked, 0);
+});
+
+test('nothing is relayed before the shell says where the window is, then the push settles it', () => {
+  let known = false;
+  const d = shellWith({ state: {}, choice: { monitor: D(2), label: 'Display 2 — 2560×720' } });
+  const real = d.ctx.XenonNative.displayState;
+  d.ctx.XenonNative.displayState = () => (known ? { ...real(), monitor: D(3) } : { ...real(), known: false, mode: 'auto', monitor: '' });
+  d.SP.reconcileShell();
+  assert.deepEqual([d.relayed, d.surfaces], [[], []], 'defaults read as a change to relay');
+  known = true;
+  d.ctx.screensChanged();   // the shell's first push
+  assert.deepEqual(d.relayed, []);
+  assert.equal(d.choice().monitor, D(3));
+});
+
+test('the bridge hands the size to the shell, and an older shell reads only what it knows', () => {
+  const bridge = src('js/native-bridge.js');
+  assert.match(bridge, /\+ \(shape \? '&shape=' \+ encodeURIComponent\(shape\) : ''\)/);
+  assert.match(bridge, /known: !!caps\.display,/, 'known once the shell pushed its state');
+});
+
+test('the choice read back from the settings keeps its size, and a later change keeps it too', () => {
+  // Through the real getter (js/settings/surface.js): the tests above hand reconcileShell a choice.
+  const { normalizeSurfaceChoice } = createRequire(import.meta.url)('../settings/normalize-surface.js');
+  const ctx = {
+    hubSettings: { surfaceChoice: { kind: 'screen', asked: true, monitor: D(2), label: 'XENEON EDGE', shape: '2560x720' } },
+    surfaceChoiceFrom: (s) => s.surfaceChoice,
+    normalizeSettings: (s) => ({ ...s, surfaceChoice: normalizeSurfaceChoice(s.surfaceChoice) }),
+    saveHubSettings() {},
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(src('js/settings/surface.js'), ctx);
+  assert.equal(ctx.getSurfaceChoice().shape, '2560x720');
+  ctx.setSurfaceChoice({ monitor: D(3), label: 'Display 3 — 2560×720' });
+  assert.deepEqual(plain(ctx.getSurfaceChoice()), { kind: 'screen', asked: true, monitor: D(3), label: 'Display 3 — 2560×720', shape: '2560x720' });
 });

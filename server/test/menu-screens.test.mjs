@@ -122,7 +122,7 @@ test('usageMode with a screen puts the dashboard there, by its number', async ()
   const r = recorder([DELL, EDGE]);
   assert.ok(validateAction({ type: 'usageMode', mode: 'both', screen: '2' }));
   assert.deepEqual(await r.caps.run({ type: 'usageMode', mode: 'both', screen: '2' }), { ok: true, mode: 'both', screen: '2' });
-  assert.deepEqual(r.writes, [['both', { kind: 'screen', monitor: 'C', label: 'XENEON EDGE', asked: true }]]);
+  assert.deepEqual(r.writes, [['both', { kind: 'screen', monitor: 'C', label: 'XENEON EDGE', shape: '2560x720', asked: true }]]);
 });
 
 test('a screen that is not there names the ones that are, and writes nothing', async () => {

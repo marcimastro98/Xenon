@@ -79,3 +79,20 @@ test('every launch writes where the window went to the crash log', () => {
   assert.match(note, /started \{\}; show on: \{asked\}; screens: \{\}; placed: \{placed\}/);
   assert.match(fnBody(MON, 'note_pick'), /LAST_PICK_NOTE/, 'said once, not every 3 seconds');
 });
+
+// GitHub #186, the second half: the dashboard keeps its own copy of the choice (so a
+// paired phone can change it), and that copy kept the old number after the shell
+// renumbered its own. Relayed, the old "Display 2" put the dashboard on the main screen.
+test('a choice the dashboard relays carries its size, and the shell finds the screen by it', () => {
+  const SIGNAL = read('../../apps/native/src-tauri/src/display_signal.rs');
+  assert.match(SIGNAL, /let shape = param\("shape"\)\.filter\(\|s\| is_shape\(s\)\);\n\s*monitor::move_to_named_monitor\(app, &id, shape\.as_deref\(\)\);/);
+  const move = fnBody(MON, 'move_to_named_monitor');
+  assert.match(move, /Some\(shape\) => relayed_monitor\(&window, name, shape\)/);
+  assert.match(move, /None => monitor_by_id\(&window, name\)/, 'a pick from a live list keeps its id');
+  assert.match(fnBody(MON, 'relayed_monitor'), /pick_in\(&monitors, Some\(id\), Some\(shape\)\)/, 'the rule of the saved choice');
+});
+
+test('the size the shell writes in a screen\'s label is the one the dashboard reads back', () => {
+  assert.match(MON, /label: format!\("Display \{\} — \{\}×\{\}", i \+ 1, s\.width, s\.height\)/,
+    'surface-picker.js shapeOf reads this label: change both together');
+});

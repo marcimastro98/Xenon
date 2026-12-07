@@ -65,8 +65,19 @@ test('both halves produce the identical shape, for identical input', () => {
 
 test('the default is auto and unasked — never a screen nobody chose', () => {
   for (const [who, fn] of BOTH) {
-    assert.deepEqual(fn(undefined), { kind: 'auto', asked: false, monitor: '', label: '' }, who);
-    assert.deepEqual(fn({}), { kind: 'auto', asked: false, monitor: '', label: '' }, who);
+    assert.deepEqual(fn(undefined), { kind: 'auto', asked: false, monitor: '', label: '', shape: '' }, who);
+    assert.deepEqual(fn({}), { kind: 'auto', asked: false, monitor: '', label: '', shape: '' }, who);
+  }
+});
+
+// The size finds the chosen screen again when Windows renumbers it (GitHub #186); it goes
+// into a query the shell reads, so only "<width>x<height>" is kept.
+test('the size of the chosen screen is kept only as two numbers', () => {
+  for (const [who, fn] of BOTH) {
+    assert.equal(fn({ kind: 'screen', shape: '2560x720' }).shape, '2560x720', who);
+    for (const bad of ['2560×720', '2560x720@1', 'x720', '', 42, null, '2560x720&id=1']) {
+      assert.equal(fn({ kind: 'screen', shape: bad }).shape, '', `${who}: ${bad}`);
+    }
   }
 });
 
@@ -198,7 +209,7 @@ test('the client sends the key, so the server can never reset it', () => {
   assert.match(SERVER, /surfaceChoice: normalizeSurfaceChoice\(surfaceChoiceFrom\(source\)\)/);
   // And both defaults exist, so a settings file written before this feature
   // hydrates to "never asked" rather than to undefined.
-  const DEFAULT = /surfaceChoice: Object\.freeze\(\{ kind: 'auto', asked: false, monitor: '', label: '' \}\)/;
+  const DEFAULT = /surfaceChoice: Object\.freeze\(\{ kind: 'auto', asked: false, monitor: '', label: '', shape: '' \}\)/;
   assert.match(CLIENT, DEFAULT, 'the client default is missing');
   assert.match(SERVER, DEFAULT, 'the server default is missing');
 });

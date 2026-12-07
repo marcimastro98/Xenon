@@ -83,7 +83,7 @@
     if (picked && window.XenonNative && typeof window.XenonNative.chooseScreen === 'function') {
       window.XenonNative.chooseScreen(picked.id, state.fullscreen);
     }
-    finish({ kind: picked ? 'screen' : 'auto', monitor: picked ? picked.id : '', label: picked ? picked.label : '' });
+    finish({ kind: picked ? 'screen' : 'auto', monitor: picked ? picked.id : '', label: picked ? picked.label : '', shape: plan().sizeOf(picked) });
   }
 
   function choosePhone() {
@@ -277,16 +277,10 @@
   }
 
   // ── Relay a choice made somewhere the shell cannot hear ──────────────
-  // A paired phone can write the choice into settings, but it has no way to tell
-  // the native shell: the only channel is a custom-scheme navigation, and that
-  // exists solely inside the shell's own webview. So the dashboard page RUNNING
-  // IN THE SHELL notices the settings change and fires the signal on the phone's
-  // behalf. Called from settings.js on every settings apply, including the ones
-  // that arrive over SSE from another surface.
-  //
-  // Idempotent by construction: it compares against what the shell reports and
-  // sends nothing when they already agree, so a settings save for an unrelated
-  // reason never re-places the window.
+  // A paired phone can write the choice into settings but cannot tell the native shell:
+  // the only channel is a custom-scheme navigation inside the shell's own webview. So the
+  // dashboard page RUNNING IN THE SHELL relays it, on every settings apply (settings.js, also
+  // over SSE) and display push. Idempotent: nothing is sent while the shell agrees.
   // Has at least one phone or tablet actually been paired? Cached per call site
   // because phone mode is the only branch that asks, and only until it applies.
   async function hasPairedDevice() {
@@ -310,9 +304,13 @@
     const native = window.XenonNative;
     if (!native || !native.isNative || typeof native.displayState !== 'function') return;
     const state = native.displayState();
-    if (!state.supported) return;
     const want = surface();
-    if (!want.asked) return;
+    if (!state.supported || !want.asked) return;
+    // A screen is compared with the shell's own, which its first push brings (`known`).
+    if (want.kind === 'screen' && !state.known) return;
+    // The same screen under a new Windows number (GitHub #186): take the shell's, relay nothing.
+    const moved = plan().renumbered(want, state);
+    if (moved) { window.setSurfaceChoice({ monitor: moved.id, label: moved.label || '', shape: plan().shapeOf(want) }); lastRelayed = 'screen|' + moved.id; return; }
     const key = want.kind + '|' + (want.monitor || '');
     if (key === lastRelayed) return;
     if (want.kind === 'phone') {
@@ -329,7 +327,7 @@
     }
     if (want.kind === 'screen' && want.monitor) {
       if (state.mode === 'screen' && state.monitor === want.monitor) { lastRelayed = key; return; }
-      if (native.chooseScreen(want.monitor, state.fullscreen)) lastRelayed = key;
+      if (native.chooseScreen(want.monitor, state.fullscreen, plan().shapeOf(want))) lastRelayed = key;
       return;
     }
     // 'both' is 'auto' as far as the shell is concerned: the phone is paired and
@@ -347,6 +345,7 @@
   // unplugged is worse than no picker at all.
   if (window.XenonNative && typeof window.XenonNative.setDisplayListener === 'function') {
     window.XenonNative.setDisplayListener(() => {
+      reconcileShell();
       if (overlay) redraw();
       if (window.UsageAsk) window.UsageAsk.onDisplays();
       if (typeof window.renderSurfaceSection === 'function') window.renderSurfaceSection();

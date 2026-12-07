@@ -73,10 +73,11 @@ function settingsFallbackKeys() {
   return [...m[0].matchAll(/([A-Za-z][A-Za-z0-9_]*)\s*:/g)].map((k) => k[1]).sort();
 }
 
-// `supported` and `displays` are the bridge's own: the first is "is there a shell
-// at all", the second is lifted from the caps root rather than from the `display`
-// block. Everything else must come from Rust and reach the page.
-const BRIDGE_OWN = ['displays', 'supported'];
+// `supported`, `known` and `displays` are the bridge's own: the first is "is there a
+// shell at all", the second "has its first push come" (the `display` block is not
+// in the init snapshot), the third is lifted from the caps root rather than from the
+// `display` block. Everything else must come from Rust and reach the page.
+const BRIDGE_OWN = ['displays', 'known', 'supported'];
 
 test('every field monitor.rs emits is forwarded by the native bridge', () => {
   const rust = rustDisplayKeys();

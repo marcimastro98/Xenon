@@ -1,12 +1,13 @@
 // Applies a change of screen or of fullscreen that the user made in the dashboard or the tray.
 
 use std::sync::atomic::Ordering;
-use tauri::{AppHandle, Manager, Monitor};
+use tauri::{AppHandle, Manager, Monitor, WebviewWindow};
 use crate::prefs;
 use crate::prefs::Placement;
 use super::{display_state, is_real_edge, NO_SCREEN, SHOW_OVERRIDE};
 use super::ids::{fingerprint, id_of, monitor_by_id};
-use super::screens::{placement_cache, set_placement_cache, PlacementCache};
+use super::pick::{note_pick, pick_in};
+use super::screens::{monitors_of, placement_cache, set_placement_cache, PlacementCache};
 use super::target::{place_now, resolve, Target};
 
 /// Tray/Settings action: switch between full-screen and windowed, and remember it.
@@ -37,12 +38,20 @@ pub fn set_fullscreen_pref(app: &AppHandle, on: bool) {
 /// Picking a display IS the explicit choice, so it also switches the mode to
 /// `Screen` — and there is no longer an "a Xeneon Edge is attached, so no"
 /// early-return: refusing the pick was exactly the behaviour this replaces.
-pub fn move_to_named_monitor(app: &AppHandle, name: &str) {
+///
+/// `shape` comes with a choice the dashboard relays from its stored copy, whose
+/// id may be an old number (see `relayed_monitor`); a pick from a live list has
+/// none, and its id is current.
+pub fn move_to_named_monitor(app: &AppHandle, name: &str, shape: Option<&str>) {
     let Some(window) = app.get_webview_window("main") else { return };
     // An id we did not just read from the OS is not an id. Resolving before
     // writing is what stops any caller from putting an arbitrary string into
     // display.json and leaving the window unplaceable at the next launch.
-    let Some(monitor) = monitor_by_id(&window, name) else { return };
+    let found = match shape {
+        Some(shape) => relayed_monitor(&window, name, shape),
+        None => monitor_by_id(&window, name),
+    };
+    let Some(monitor) = found else { return };
     let mut snapshot = prefs::DisplayPrefs::default();
     prefs::update(app, |p| {
         // The id, not the raw OS name: an unnamed output would otherwise save a
@@ -62,6 +71,19 @@ pub fn move_to_named_monitor(app: &AppHandle, name: &str) {
     // the kind of half-applied setting this whole feature exists to remove.
     crate::sync_autostart(app);
     push_display_state(app);
+}
+
+/// The screen a choice relayed by the dashboard names: the id stored with the
+/// choice and the size it had then (`"2560x720"`). The dashboard keeps its own
+/// copy of the choice, so that a paired phone can change it, and that copy is not
+/// renumbered when the shell's is (`heal_saved_id`): its "Display 2" can be the
+/// main screen by now. Resolved by the rule of the saved choice, so the shape
+/// wins over an id that moved (issue #186). `None`: not attached, change nothing.
+fn relayed_monitor(window: &WebviewWindow, id: &str, shape: &str) -> Option<Monitor> {
+    let monitors = monitors_of(window)?;
+    let pick = pick_in(&monitors, Some(id), Some(shape));
+    note_pick(pick, &monitors, Some(id), Some(shape));
+    monitors.into_iter().nth(pick.index()?)
 }
 
 /// Set the placement mode without naming a screen: "automatic" or "my phone".

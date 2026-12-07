@@ -23,7 +23,9 @@ function surfaceFor(host, screen) {
   const screens = screensOf({ monitors: typeof host.monitors === 'function' ? host.monitors() : [] });
   const m = /^[1-9]\d?$/.test(String(screen)) ? screens[Number(screen) - 1] : null;
   if (!m) return { error: { ok: false, error: 'bad_screen', choices: screens.map((_, i) => String(i + 1)) } };
-  return { surface: { kind: 'screen', monitor: m.key, label: m.name || '', asked: true } };
+  // The size finds the screen again when Windows renumbers it (js/first-run/usage-ask-plan.js).
+  const shape = m.width > 0 && m.height > 0 ? `${m.width}x${m.height}` : '';
+  return { surface: { kind: 'screen', monitor: m.key, label: m.name || '', shape, asked: true } };
 }
 
 async function setMode(d, action) {

@@ -12,6 +12,7 @@ function normalizeSurfaceChoice(value) {
     asked: v.asked === true,
     monitor: typeof v.monitor === 'string' ? v.monitor.slice(0, 256) : '',
     label: typeof v.label === 'string' ? v.label.slice(0, 120) : '',
+    shape: typeof v.shape === 'string' && /^\d{1,5}x\d{1,5}$/.test(v.shape) ? v.shape : '',
   };
 }
 

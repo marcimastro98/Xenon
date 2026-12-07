@@ -303,7 +303,7 @@ test('tapping a monitor moves the dashboard, and the answer goes there', async (
   assert.equal(bodyOf(d, 'both'), 'The dashboard on LG, the widgets on DELL.');
   await go(d);
   assert.deepEqual(d.chosen, [['B', true]], 'full screen as the shell had it');
-  assert.deepEqual({ ...d.surfaces[0] }, { kind: 'screen', monitor: 'B', label: 'Display B', asked: true });
+  assert.deepEqual({ ...d.surfaces[0] }, { kind: 'screen', monitor: 'B', label: 'Display B', shape: '2560x1440', asked: true });
 });
 
 test('a monitor is a button whenever there are screens to choose between', () => {

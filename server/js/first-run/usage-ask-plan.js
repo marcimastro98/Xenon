@@ -101,8 +101,8 @@
     const phone = mode === PHONE;
     const screen = list.find((d) => d.id && d.id === dashOf(mode, list, dash)) || null;
     const surface = screen
-      ? { kind: 'screen', monitor: screen.id, label: screen.label || '' }
-      : { kind: phone ? 'both' : 'auto', monitor: '', label: '' };
+      ? { kind: 'screen', monitor: screen.id, label: screen.label || '', shape: sizeOf(screen) }
+      : { kind: phone ? 'both' : 'auto', monitor: '', label: '', shape: '' };
     const dashId = screen ? screen.id : '';
     return { usage: phone ? 'both' : mode, phone, browser, dash: dashId, desk: phone ? deskScreen(list, '') : deskScreen(list, dashId, desk), surface };
   }
@@ -146,10 +146,31 @@
     return out;
   }
 
+  // A stored screen choice names its screen by id and by size. On Windows the id is `\\.\DISPLAYn`,
+  // renumbered when the screens come up in another order, and the shell finds its own choice
+  // again by size (pick.rs). A choice stored before `shape` existed has the size only in its label,
+  // the shell's "Display 2 — 2560×720" (display_info.rs). `renumbered` is the shell's screen when it
+  // is the same choice under a new number: the stored id no longer names a screen of that size
+  // and the shell's has it (GitHub #186); null otherwise.
+  const sizeOf = (d) => (d && d.width > 0 && d.height > 0 ? d.width + 'x' + d.height : '');
+  function shapeOf(choice) {
+    if (choice?.shape) return choice.shape;
+    const m = /(?:^|\D)(\d{1,5})×(\d{1,5})\s*$/.exec(typeof choice?.label === 'string' ? choice.label : '');
+    return m ? m[1] + 'x' + m[2] : '';
+  }
+  const hasShape = (d, shape) => !!d && (shape === d.width + 'x' + d.height || shape === d.height + 'x' + d.width);
+  function renumbered(choice, state) {
+    if (choice.kind !== 'screen' || state.mode !== 'screen' || !choice.monitor || state.monitor === choice.monitor) return null;
+    const shape = shapeOf(choice);
+    const chosen = state.displays.find((d) => d.id === state.monitor);
+    if (!shape || hasShape(state.displays.find((d) => d.id === choice.monitor), shape) || !hasShape(chosen, shape)) return null;
+    return chosen;
+  }
+
   function nameOf(display, list) {
     const { name, size } = ScreenName.screenName(display, list);
     return name || size;
   }
 
-  return Object.freeze({ PHONE, BROWSER, several, advice, cards, dashScreen, deskScreen, choosable, tap, scene, answer, starters, deskPick, shownOn, shownNow, nameOf });
+  return Object.freeze({ PHONE, BROWSER, several, advice, cards, dashScreen, deskScreen, choosable, tap, scene, answer, starters, deskPick, shownOn, shownNow, nameOf, sizeOf, shapeOf, renumbered });
 });

@@ -249,7 +249,7 @@ pub fn build(app: &App) -> tauri::Result<()> {
                 }
                 other => {
                     if let Some(name) = other.strip_prefix("mon:") {
-                        monitor::move_to_named_monitor(app, name);
+                        monitor::move_to_named_monitor(app, name, None);
                     }
                 }
             }

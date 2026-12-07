@@ -15,7 +15,7 @@ function getOnboardingSeen() {
 // dashboard page relay it (see js/paired/surface-picker.js).
 function getSurfaceChoice() {
   const s = surfaceChoiceFrom(hubSettings) || {};
-  return { kind: s.kind || 'auto', asked: s.asked === true, monitor: s.monitor || '', label: s.label || '' };
+  return { kind: s.kind || 'auto', asked: s.asked === true, monitor: s.monitor || '', label: s.label || '', shape: s.shape || '' };
 }
 window.getSurfaceChoice = getSurfaceChoice;
 
@@ -161,7 +161,7 @@ function renderSurfaceSection() {
   const native = window.XenonNative;
   const state = (native && typeof native.displayState === 'function')
     ? native.displayState()
-    : { supported: false, displays: [], mode: 'auto', monitor: '', fullscreen: false, active: '', missing: false, gpuMismatch: false };
+    : { supported: false, known: false, displays: [], mode: 'auto', monitor: '', fullscreen: false, active: '', missing: false, gpuMismatch: false };
   const choice = getSurfaceChoice();
   const rows = surfaceRows();
   rows.renderSurfaceWindow(state, choice);

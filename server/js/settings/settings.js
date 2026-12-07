@@ -573,7 +573,7 @@ const DEFAULT_HUB_SETTINGS = Object.freeze({
   // be written into the same object literal in normalizeSettings — the choice
   // won, the colour was destroyed, and Settings then threw on it. See
   // surfaceChoiceFrom() and its twin in server/settings/normalize-surface.js.
-  surfaceChoice: Object.freeze({ kind: 'auto', asked: false, monitor: '', label: '' }),
+  surfaceChoice: Object.freeze({ kind: 'auto', asked: false, monitor: '', label: '', shape: '' }),
   language: '', // '' means "use browser language or 'en'"; set to a SUPPORTED_LANGS code to persist across browser resets
   // Second-screen capture preferences (client-owned). fps/quality tune the live
   // stream; width/height is the virtual display mode applied via create-display.

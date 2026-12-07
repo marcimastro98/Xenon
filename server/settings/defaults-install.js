@@ -13,7 +13,7 @@ const HUB_DEFAULTS_INSTALL = Object.freeze({
   // the choice on every surface, and so a paired phone — which has no way to
   // speak to the shell — can still ask for it.
   // NOT `surface`: that key is the theme's panel colour. See surfaceChoiceFrom().
-  surfaceChoice: Object.freeze({ kind: 'auto', asked: false, monitor: '', label: '' }),
+  surfaceChoice: Object.freeze({ kind: 'auto', asked: false, monitor: '', label: '', shape: '' }),
   language: '', // '' = follow the browser; a WEATHER_LANGS code persists the user's chosen UI language across browser-storage resets
   // Identity of this settings store, minted on the first write (see
   // SETTINGS_STORE_ID_RE). Empty here because a default blob has not been

@@ -1025,6 +1025,7 @@
     const d = caps.display || {};
     return {
       supported: isNative && caps.displayPicker === true,
+      known: !!caps.display,   // the shell's first push came: mode and monitor are its own
       displays: Array.isArray(caps.displays) ? caps.displays : [],
       mode: typeof d.mode === 'string' ? d.mode : 'auto',
       monitor: d.monitor || '',
@@ -1082,10 +1083,13 @@
     return true;
   }
 
-  function chooseScreen(id, fullscreen) {
+  // `shape` ("2560x720"): a relayed choice's id may be an old Windows number, so the
+  // shell finds the screen of that size (relayed_monitor); an older shell ignores it.
+  function chooseScreen(id, fullscreen, shape) {
     if (!id) return false;
     return sendDisplaySignal(
       'xenon-display:screen?id=' + encodeURIComponent(id) + '&fullscreen=' + (fullscreen ? '1' : '0')
+        + (shape ? '&shape=' + encodeURIComponent(shape) : '')
     );
   }
   function chooseAutoScreen() { return sendDisplaySignal('xenon-display:auto'); }

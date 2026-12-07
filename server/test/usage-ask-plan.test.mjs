@@ -57,12 +57,12 @@ test('what each screen shows, on one screen and on three', () => {
 
 test('an answer with a screen names it; with one screen the shell needs no place', () => {
   assert.deepEqual(plan.answer({ mode: 'both', list: [MAIN, EDGE], dash: 'C' }), {
-    usage: 'both', phone: false, browser: false, dash: 'C', desk: 'A', surface: { kind: 'screen', monitor: 'C', label: 'Display C' },
+    usage: 'both', phone: false, browser: false, dash: 'C', desk: 'A', surface: { kind: 'screen', monitor: 'C', label: 'Display C', shape: '2560x720' },
   });
   assert.deepEqual(plan.answer({ mode: 'dashboard', list: [MAIN], dash: 'A' }), {
-    usage: 'dashboard', phone: false, browser: false, dash: '', desk: 'A', surface: { kind: 'auto', monitor: '', label: '' },
+    usage: 'dashboard', phone: false, browser: false, dash: '', desk: 'A', surface: { kind: 'auto', monitor: '', label: '', shape: '' },
   });
-  assert.deepEqual(plan.answer({ mode: 'widgets', list: [MAIN, SIDE], dash: 'B' }).surface, { kind: 'auto', monitor: '', label: '' });
+  assert.deepEqual(plan.answer({ mode: 'widgets', list: [MAIN, SIDE], dash: 'B' }).surface, { kind: 'auto', monitor: '', label: '', shape: '' });
 });
 
 test('the phone is recorded as both and nothing on this PC moves', () => {
@@ -70,7 +70,7 @@ test('the phone is recorded as both and nothing on this PC moves', () => {
   assert.equal(answer.usage, 'both');
   assert.equal(answer.phone, true);
   assert.equal(answer.dash, '');
-  assert.deepEqual(answer.surface, { kind: 'both', monitor: '', label: '' });
+  assert.deepEqual(answer.surface, { kind: 'both', monitor: '', label: '', shape: '' });
 });
 
 test('the starters: none for the dashboard, the exact action, a monitor only when the desk moved', () => {

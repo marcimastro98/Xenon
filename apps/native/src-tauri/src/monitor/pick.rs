@@ -115,7 +115,7 @@ pub(super) fn pick_in(monitors: &[Monitor], id: Option<&str>, saved: Option<&str
 /// resolves the choice every 3 seconds, says it once and not every tick.
 static LAST_PICK_NOTE: Mutex<String> = Mutex::new(String::new());
 
-fn note_pick(pick: Pick, monitors: &[Monitor], id: Option<&str>, saved: Option<&str>) {
+pub(super) fn note_pick(pick: Pick, monitors: &[Monitor], id: Option<&str>, saved: Option<&str>) {
     let describe = |i: usize| {
         monitors.get(i).map_or_else(String::new, |m| {
             format!("{} {}", m.name().map(String::as_str).unwrap_or("?"), fingerprint(m))
@@ -208,6 +208,20 @@ mod pick_tests {
             pick_chosen(Some(1), &shapes(&[EDGE, MAIN]), Some(EDGE)),
             Pick::Shape { index: 0, moved: true }
         );
+    }
+
+    #[test]
+    fn a_choice_the_dashboard_relays_with_its_size_finds_the_edge_after_a_renumbering() {
+        // Issue #186: the dashboard's copy still says "Display 2", which is now the
+        // main screen; the size it sends ("2560x720", no scale) finds the Edge.
+        let relayed = "2560x720";
+        assert_eq!(
+            pick_chosen(Some(1), &shapes(&[EDGE, MAIN]), Some(relayed)),
+            Pick::Shape { index: 0, moved: true }
+        );
+        assert_eq!(pick_chosen(Some(0), &shapes(&[EDGE, MAIN]), Some(relayed)), Pick::Name(0));
+        // The Edge not up yet: nothing to move to, never the main screen instead.
+        assert_eq!(pick_chosen(Some(0), &shapes(&[MAIN]), Some(relayed)), Pick::Waiting);
     }
 
     #[test]

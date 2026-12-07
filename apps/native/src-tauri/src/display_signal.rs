@@ -25,7 +25,7 @@ pub(crate) fn display_state_js(state: &serde_json::Value) -> String {
 /// Handle one `xenon-display:` signal. Runs on a spawned thread — never on the
 /// WebView UI thread the navigation hook is called from.
 pub(crate) fn apply_display_signal(app: &tauri::AppHandle, path: &str, query: Option<&str>) {
-    // Tiny query reader: the dashboard sends at most two params and encodes the
+    // Tiny query reader: the dashboard sends at most three params and encodes the
     // monitor id with encodeURIComponent.
     let param = |key: &str| -> Option<String> {
         let q = query?;
@@ -63,8 +63,10 @@ pub(crate) fn apply_display_signal(app: &tauri::AppHandle, path: &str, query: Op
             }
             // Validation lives here: an id that does not resolve against the live
             // monitor list is never written. It reconciles autostart itself, so
-            // every caller — this one and the tray — gets it.
-            monitor::move_to_named_monitor(app, &id);
+            // every caller — this one and the tray — gets it. A malformed shape is
+            // dropped, and the id is then resolved as before.
+            let shape = param("shape").filter(|s| is_shape(s));
+            monitor::move_to_named_monitor(app, &id, shape.as_deref());
         }
         "fullscreen" => {
             let Some(on) = param("on") else { return };
@@ -101,4 +103,24 @@ fn percent_decode(raw: &str) -> String {
         i += 1;
     }
     String::from_utf8_lossy(&out).into_owned()
+}
+
+/// `"2560x720"`: the size of a screen, as the dashboard stores it with a choice.
+fn is_shape(raw: &str) -> bool {
+    let dim = |n: &str| n.len() <= 5 && n.parse::<u32>().is_ok_and(|v| v > 0);
+    raw.split_once('x').is_some_and(|(w, h)| dim(w) && dim(h))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_shape;
+
+    #[test]
+    fn a_shape_is_two_sizes_and_nothing_else() {
+        assert!(is_shape("2560x720"));
+        assert!(is_shape("720x2560"));
+        for bad in ["", "2560", "2560x", "x720", "0x720", "2560x720x1", "2560x720@1", "-1x720", "999999x720", "a x b"] {
+            assert!(!is_shape(bad), "{bad}");
+        }
+    }
 }
