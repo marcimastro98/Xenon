@@ -110,7 +110,9 @@ test('every dashboard page goes out through sendPage, and the file handler obeys
     assert.doesNotMatch(body, /res\.end\(/, `${route} answers past sendPage`);
   }
   assert.match(SERVER, /await sendPage\(LayerPage\.withGlass\(LayerPage\.compose\(lite, tiles, dashboard\), layerKey\)\)/);
-  assert.match(SERVER, /await sendPage\(html\);\s*\n\s*\n\s*\} else if \(reqPath === '\/pair'/, 'the dashboard itself');
+  // The dashboard itself; the one answer past sendPage is the repair page for a page file the install lost
+  // (engine/missing-page.js), which is not the dashboard and has no assets to version.
+  assert.match(SERVER, /await sendPage\(html\);\s*\n\s*\} catch \(e\) \{\n\s*if \(!\(e instanceof PageMissing\)\) throw e;\n\s*await MissingPage\.sendMissing\(res, e\.file, [^\n]+\);\n\s*\}\s*\n\s*\n\s*\} else if \(reqPath === '\/pair'/, 'the dashboard itself');
 
   const handler = SERVER.slice(SERVER.indexOf("} else if (ext === '.css' || ext === '.js') {"));
   assert.match(handler.slice(0, 900), /assetVersion\.cacheControl\(urlObj\.searchParams\.get\('v'\), stat, APP_VERSION\)/);
