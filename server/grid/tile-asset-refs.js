@@ -25,7 +25,7 @@ function collectTileAssetRefs(layout, presets) {
     if (Array.isArray(layout.copies)) layout.copies.forEach(c => _collectTileAssetRefsFromStyle(c && c.style, set));
   }
   // Saved "My presets" keep tile styles too (widget/group/page items, already
-  // bounded to 200 KB by sanitizeDashboardPresets) — a deep string scan keeps
+  // bounded by sanitizeDashboardPresets) — a deep string scan keeps
   // their assets alive without chasing every nesting shape.
   if (Array.isArray(presets) && presets.length) {
     try {
