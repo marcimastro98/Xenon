@@ -825,8 +825,9 @@
       "name": "TGK Steam — Launcher & Battery",
       "author": "The.GothamKnight",
       "authorSupporter": true,
-      "description": "Launch recent Steam games, track playtime and monitor Steam Controller battery status. Requires a SteamID64 and Steam Web API key. The API key is stored through Xenon secret storage. Battery monitoring is optional and requires the TGK - Steam Controller Battery Millennium plugin. Available on GitHub",
+      "description": "Launch your recently played Steam games, view playtime statistics and monitor your controller's battery directly from your Xenon dashboard.\n\nSupports all controllers recognized by Xenon, with automatic detection and native battery monitoring. No Millennium or external plugin required.\n\nRequires Xenon 5.2.0 or later. Existing users must manually approve the update due to the new battery permission.",
       "category": "tools",
+      "topic": "games",
       "tags": [
         "steam",
         "games",
@@ -834,8 +835,8 @@
         "playtime",
         "controller"
       ],
-      "version": "1.0.1",
-      "changelog": "TGK Steam v1.0.1\n\n- Updated optional Steam Controller battery integration to use Xenon `scriptStates`.\n- Supports the separately distributed Steam Controller Battery Millennium plugin. (https://github.com/The-GothamKnight/)\n\nGame launching, recent games, and Steam API setup are unchanged.",
+      "version": "1.1.0",
+      "changelog": "Native Xenon battery integration, support for all compatible controllers, dynamic controller names and removal of the Millennium dependency. Manual update approval required.",
       "pkgId": "tgk-steam",
       "appVersionMin": "4.11.8",
       "preview": {
@@ -843,12 +844,11 @@
         "bg": "#0b0d12",
         "text": "#e9edf6"
       },
-      "shots": 3,
+      "shots": 2,
       "active": true,
       "addedAt": "2026-09-16",
-      "codeFile": true,
-      "updatedAt": "2026-09-28",
-      "topic": "games"
+      "updatedAt": "2026-12-09",
+      "codeFile": true
     },
     {
       "id": "tgk-spotify-player-library",
