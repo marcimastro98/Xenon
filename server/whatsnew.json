@@ -462,17 +462,17 @@
             "zh": "想抢先体验新功能的人可以用测试版"
           },
           "text": {
-            "it": "Impostazioni → Generale → Ricevi le beta: Xenon passa da solo a ogni nuova beta, con gli stessi controlli di firma di ogni aggiornamento. Spento, resti sulla versione stabile.",
-            "en": "Settings → General → Get beta versions: Xenon moves to each new beta by itself, with the same signature checks as any update. Off, you stay on the stable version.",
-            "es": "Ajustes → General → Recibir versiones beta: Xenon pasa solo a cada nueva beta, con las mismas comprobaciones de firma que cualquier actualización. Apagado, sigues en la versión estable.",
-            "fr": "Réglages → Général → Recevoir les versions bêta : Xenon passe seul à chaque nouvelle bêta, avec les mêmes vérifications de signature que toute mise à jour. Désactivé, tu restes sur la version stable.",
-            "de": "Einstellungen → Allgemein → Beta-Versionen erhalten: Xenon wechselt selbst zu jeder neuen Beta, mit denselben Signaturprüfungen wie jedes Update. Aus bleibst du auf der stabilen Version.",
-            "pt": "Definições → Geral → Receber versões beta: o Xenon passa sozinho para cada nova beta, com as mesmas verificações de assinatura de qualquer atualização. Desligado, fica na versão estável.",
-            "ru": "Настройки → Общие → Получать бета-версии: Xenon сам переходит на каждую новую бету с теми же проверками подписи, что и любое обновление. Если выключено, остаётесь на стабильной версии.",
-            "nl": "Instellingen → Algemeen → Bètaversies ontvangen: Xenon gaat zelf naar elke nieuwe bèta, met dezelfde handtekeningcontroles als elke update. Uit blijf je op de stabiele versie.",
-            "ko": "설정 → 일반 → 베타 버전 받기: Xenon이 새 베타로 스스로 넘어가며, 모든 업데이트와 같은 서명 검사를 거칩니다. 끄면 안정 버전에 머뭅니다.",
-            "ja": "設定 → 一般 → ベータ版を受け取る：Xenon が新しいベータに自動で移ります。署名の確認はほかの更新と同じです。オフなら安定版のままです。",
-            "zh": "设置 → 常规 → 接收测试版:Xenon 会自动更新到每个新测试版,签名检查与普通更新相同。关闭时保持稳定版。"
+            "it": "Impostazioni → Generale → Ricevi le beta: Xenon passa da solo a ogni nuova beta, con gli stessi controlli di firma di ogni aggiornamento. Spento, ricevi solo le versioni stabili.",
+            "en": "Settings → General → Get beta versions: Xenon moves to each new beta by itself, with the same signature checks as any update. Off, you only get stable versions.",
+            "es": "Ajustes → General → Recibir versiones beta: Xenon pasa solo a cada nueva beta, con las mismas comprobaciones de firma que cualquier actualización. Desactivado, solo recibes versiones estables.",
+            "fr": "Réglages → Général → Recevoir les versions bêta : Xenon passe seul à chaque nouvelle bêta, avec les mêmes vérifications de signature que toute mise à jour. Désactivé, vous ne recevez que les versions stables.",
+            "de": "Einstellungen → Allgemein → Beta-Versionen erhalten: Xenon wechselt selbst zu jeder neuen Beta, mit denselben Signaturprüfungen wie jedes Update. Aus bekommst du nur stabile Versionen.",
+            "pt": "Definições → Geral → Receber versões beta: o Xenon passa sozinho para cada nova beta, com as mesmas verificações de assinatura de qualquer atualização. Desligado, recebe só versões estáveis.",
+            "ru": "Настройки → Общие → Получать бета-версии: Xenon сам переходит на каждую новую бету с теми же проверками подписи, что и любое обновление. Если выключено, вы получаете только стабильные версии.",
+            "nl": "Instellingen → Algemeen → Bètaversies ontvangen: Xenon gaat zelf naar elke nieuwe bèta, met dezelfde handtekeningcontroles als elke update. Uit krijg je alleen stabiele versies.",
+            "ko": "설정 → 일반 → 베타 버전 받기: Xenon이 새 베타로 스스로 넘어가며, 모든 업데이트와 같은 서명 검사를 거칩니다. 끄면 정식 버전만 받습니다.",
+            "ja": "設定 → 一般 → ベータ版を受け取る：Xenon が新しいベータに自動で移ります。署名の確認はほかの更新と同じです。オフなら安定版だけを受け取ります。",
+            "zh": "设置 → 通用 → 接收测试版:Xenon 会自动更新到每个新测试版,签名检查与普通更新相同。关闭时只接收正式版。"
           }
         },
         {
@@ -480,7 +480,7 @@
             "it": "La temperatura del liquido del tuo AIO",
             "en": "Your AIO's coolant temperature",
             "es": "La temperatura del líquido de tu AIO",
-            "fr": "La température du liquide de ton AIO",
+            "fr": "La température du liquide de votre AIO",
             "de": "Die Kühlmitteltemperatur deiner AIO",
             "pt": "A temperatura do líquido do seu AIO",
             "ru": "Температура жидкости вашей СЖО",
@@ -508,7 +508,7 @@
             "it": "Trova quale ventola è quale",
             "en": "Find which fan is which",
             "es": "Encuentra qué ventilador es cuál",
-            "fr": "Trouve quel ventilateur est lequel",
+            "fr": "Trouvez quel ventilateur est lequel",
             "de": "Finde heraus, welcher Lüfter welcher ist",
             "pt": "Descubra qual ventoinha é qual",
             "ru": "Узнайте, какой вентилятор где",
@@ -521,7 +521,7 @@
             "it": "Apri una ventola nel menu Ventole e tocca \"Falla girare\": gira al massimo per una decina di secondi, poi torna ad Airflow da sola.",
             "en": "Open a fan in the Fans menu and tap \"Spin it up\": it runs at full speed for about ten seconds, then goes back to Airflow by itself.",
             "es": "Abre un ventilador en el menú Ventiladores y toca \"Hacerlo girar\": va al máximo unos diez segundos y luego vuelve solo a Airflow.",
-            "fr": "Ouvre un ventilateur dans le menu Ventilateurs et touche « Le faire tourner » : il tourne à fond une dizaine de secondes, puis revient seul à Airflow.",
+            "fr": "Ouvrez un ventilateur dans le menu Ventilateurs et touchez « Le faire tourner » : il tourne à fond une dizaine de secondes, puis revient seul à Airflow.",
             "de": "Öffne einen Lüfter im Lüfter-Menü und tippe auf „Hochdrehen“: Er läuft etwa zehn Sekunden auf voller Drehzahl und geht dann von selbst zurück an Airflow.",
             "pt": "Abra uma ventoinha no menu Ventoinhas e toque em \"Pô-la a girar\": roda no máximo uns dez segundos e depois volta sozinha ao Airflow.",
             "ru": "Откройте вентилятор в меню «Вентиляторы» и нажмите «Раскрутить»: он около десяти секунд работает на полной скорости, затем сам возвращается под управление Airflow.",
@@ -555,7 +555,7 @@
             "ru": "Память, материнская плата и ленты, добавленные через OpenRGB, показывают эффект по каждому светодиоду, как и подсветка, которой Xenon управляет сам, а не один меняющийся цвет.",
             "nl": "RAM, moederborden en strips die via OpenRGB zijn toegevoegd tonen een effect per LED, zoals de lampen die Xenon zelf aanstuurt, in plaats van één kleur die verandert.",
             "ko": "OpenRGB로 추가한 RAM, 메인보드, 스트립도 한 가지 색이 바뀌는 대신 Xenon이 직접 제어하는 조명처럼 LED 하나하나에 효과를 보여 줍니다.",
-            "ja": "OpenRGB で追加したメモリ、マザーボード、LED ストリップも、1色が変わるだけでなく、Xenon が直接制御するライトと同じように LED ごとにエフェクトを表示します。",
+            "ja": "OpenRGB で追加したメモリ、マザーボード、LED ストリップは、これまで1色が変わるだけでしたが、Xenon が直接制御するライトと同じように LED ごとにエフェクトを表示します。",
             "zh": "通过 OpenRGB 添加的内存、主板和灯带会像 Xenon 直接控制的灯一样逐颗 LED 显示效果,而不再只是一种颜色在变化。"
           }
         }
@@ -567,10 +567,10 @@
             "en": "Presets",
             "es": "Preajustes",
             "fr": "Préréglages",
-            "de": "Vorlagen",
+            "de": "Presets",
             "pt": "Predefinições",
             "ru": "Пресеты",
-            "nl": "Presets",
+            "nl": "Voorinstellingen",
             "ko": "프리셋",
             "ja": "プリセット",
             "zh": "预设"
@@ -580,10 +580,10 @@
             "en": "Importing a shared page with pictures no longer empties My presets.",
             "es": "Importar una página compartida con imágenes ya no vacía Mis preajustes.",
             "fr": "Importer une page partagée avec des images ne vide plus Mes préréglages.",
-            "de": "Das Importieren einer geteilten Seite mit Bildern leert „Meine Vorlagen“ nicht mehr.",
+            "de": "Das Importieren einer geteilten Seite mit Bildern leert „Meine Presets“ nicht mehr.",
             "pt": "Importar uma página partilhada com imagens já não esvazia As minhas predefinições.",
             "ru": "Импорт общей страницы с картинками больше не очищает «Мои пресеты».",
-            "nl": "Een gedeelde pagina met afbeeldingen importeren maakt Mijn presets niet meer leeg.",
+            "nl": "Een gedeelde pagina met afbeeldingen importeren maakt Mijn voorinstellingen niet meer leeg.",
             "ko": "이미지가 있는 공유 페이지를 가져와도 더 이상 내 프리셋이 비지 않습니다.",
             "ja": "画像入りの共有ページを読み込んでも「マイプリセット」が空にならなくなりました。",
             "zh": "导入带图片的共享页面不会再清空\"我的预设\"。"
@@ -591,14 +591,14 @@
         },
         {
           "area": {
-            "it": "Prestazioni di gioco",
+            "it": "Prestazioni in gioco",
             "en": "Game performance",
-            "es": "Rendimiento en juegos",
+            "es": "Rendimiento en juego",
             "fr": "Performances en jeu",
             "de": "Spielleistung",
-            "pt": "Desempenho em jogos",
-            "ru": "Производительность в играх",
-            "nl": "Gameprestaties",
+            "pt": "Desempenho em jogo",
+            "ru": "Производительность в игре",
+            "nl": "Spelprestaties",
             "ko": "게임 성능",
             "ja": "ゲームパフォーマンス",
             "zh": "游戏性能"
