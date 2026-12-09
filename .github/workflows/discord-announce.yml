@@ -73,7 +73,7 @@ jobs:
           RELEASE_NAME: ${{ github.event.release.name }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           RELEASE_URL: ${{ github.event.release.html_url }}
-          RELEASE_BODY: ${{ github.event.release.body }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE_TS: ${{ github.event.release.published_at }}
         run: |
           set -euo pipefail
@@ -81,6 +81,11 @@ jobs:
             echo "DISCORD_WEBHOOK_URL secret not set — skipping announcement."
             exit 0
           fi
+
+          # Read the body the release has NOW, not the one in the event payload:
+          # a re-run of this workflow replays the payload from when it was first
+          # published, so it would post the stale notes again.
+          RELEASE_BODY=$(gh release view "$RELEASE_TAG" --repo "$REPO" --json body -q .body)
 
           title="${RELEASE_NAME:-$RELEASE_TAG}"
 
