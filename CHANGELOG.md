@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [v5.3.2] - 09-12-2026
+
 ### ✨ Added
 - **"Not sure what to do with it" now gets an answer.** When you give that answer to Bit's question in your first days, Bit's card goes on with things to try on that PC, each picked from what Xenon sees there and set up with one tap: the FPS over your games (only where a game's frames were already read), the page with your music (when something is playing and its tile is on another page), the dashboard on your phone (when no phone is paired). Placing the FPS comes with Undo. Nothing is offered when nothing fits, on a phone or in the alerts window. Two anonymous counts tell how often the suggestions were shown and tried, never which one (privacy page updated).
 - **A package's theme can light up your PC too.** When you import a package with a theme, the import window has one more tick, "Light my PC in the theme's colours", ticked when Xenon drives your lights: untick it to keep yours. Ticked, every light Xenon drives keeps its effect and its speed but takes the theme's colours: a candle stays a candle, an aurora stays an aurora, now in red if the theme is red. The message that follows has Undo, which brings back every light exactly as it was, and you can change them any time in Settings → Lighting. If Xenon does not drive your lights yet, the tick says so and has a Turn on button right there; if it drives none here, it tells you where to choose them. Lights Xenon does not drive are never touched.

@@ -445,6 +445,265 @@
   "url": "https://github.com/marcimastro98/Xenon/releases/latest",
   "releases": [
     {
+      "version": "5.3.2",
+      "news": [
+        {
+          "title": {
+            "it": "Versioni beta, per chi vuole le novità prima",
+            "en": "Beta versions, for people who want new things first",
+            "es": "Versiones beta, para quien quiere las novedades antes",
+            "fr": "Des versions bêta, pour qui veut les nouveautés en premier",
+            "de": "Beta-Versionen für alle, die Neues zuerst wollen",
+            "pt": "Versões beta, para quem quer as novidades primeiro",
+            "ru": "Бета-версии для тех, кто хочет новое раньше всех",
+            "nl": "Bètaversies, voor wie nieuwe dingen eerst wil",
+            "ko": "새 기능을 먼저 써 보고 싶은 분을 위한 베타 버전",
+            "ja": "新機能を先に試したい人のためのベータ版",
+            "zh": "想抢先体验新功能的人可以用测试版"
+          },
+          "text": {
+            "it": "Impostazioni → Generale → Ricevi le beta: Xenon passa da solo a ogni nuova beta, con gli stessi controlli di firma di ogni aggiornamento. Spento, resti sulla versione stabile.",
+            "en": "Settings → General → Get beta versions: Xenon moves to each new beta by itself, with the same signature checks as any update. Off, you stay on the stable version.",
+            "es": "Ajustes → General → Recibir versiones beta: Xenon pasa solo a cada nueva beta, con las mismas comprobaciones de firma que cualquier actualización. Apagado, sigues en la versión estable.",
+            "fr": "Réglages → Général → Recevoir les versions bêta : Xenon passe seul à chaque nouvelle bêta, avec les mêmes vérifications de signature que toute mise à jour. Désactivé, tu restes sur la version stable.",
+            "de": "Einstellungen → Allgemein → Beta-Versionen erhalten: Xenon wechselt selbst zu jeder neuen Beta, mit denselben Signaturprüfungen wie jedes Update. Aus bleibst du auf der stabilen Version.",
+            "pt": "Definições → Geral → Receber versões beta: o Xenon passa sozinho para cada nova beta, com as mesmas verificações de assinatura de qualquer atualização. Desligado, fica na versão estável.",
+            "ru": "Настройки → Общие → Получать бета-версии: Xenon сам переходит на каждую новую бету с теми же проверками подписи, что и любое обновление. Если выключено, остаётесь на стабильной версии.",
+            "nl": "Instellingen → Algemeen → Bètaversies ontvangen: Xenon gaat zelf naar elke nieuwe bèta, met dezelfde handtekeningcontroles als elke update. Uit blijf je op de stabiele versie.",
+            "ko": "설정 → 일반 → 베타 버전 받기: Xenon이 새 베타로 스스로 넘어가며, 모든 업데이트와 같은 서명 검사를 거칩니다. 끄면 안정 버전에 머뭅니다.",
+            "ja": "設定 → 一般 → ベータ版を受け取る：Xenon が新しいベータに自動で移ります。署名の確認はほかの更新と同じです。オフなら安定版のままです。",
+            "zh": "设置 → 常规 → 接收测试版:Xenon 会自动更新到每个新测试版,签名检查与普通更新相同。关闭时保持稳定版。"
+          }
+        },
+        {
+          "title": {
+            "it": "La temperatura del liquido del tuo AIO",
+            "en": "Your AIO's coolant temperature",
+            "es": "La temperatura del líquido de tu AIO",
+            "fr": "La température du liquide de ton AIO",
+            "de": "Die Kühlmitteltemperatur deiner AIO",
+            "pt": "A temperatura do líquido do seu AIO",
+            "ru": "Температура жидкости вашей СЖО",
+            "nl": "De koelvloeistoftemperatuur van je AIO",
+            "ko": "AIO 냉각수 온도",
+            "ja": "AIO の冷却液の温度",
+            "zh": "一体式水冷的冷却液温度"
+          },
+          "text": {
+            "it": "Si vede nel menu Ventole, nel widget Ventole, sullo schermo della pompa e su un tasto del Deck. La pompa resta silenziosa e le ventole del radiatore raffreddano il liquido per prime.",
+            "en": "It shows in the Fans menu, the Fans widget, on the pump screen and on a Deck key. The pump stays quiet and the radiator fans cool the liquid first.",
+            "es": "Se ve en el menú Ventiladores, en el widget Ventiladores, en la pantalla de la bomba y en una tecla del Deck. La bomba sigue silenciosa y los ventiladores del radiador enfrían el líquido primero.",
+            "fr": "Elle s'affiche dans le menu Ventilateurs, le widget Ventilateurs, sur l'écran de la pompe et sur une touche du Deck. La pompe reste silencieuse et les ventilateurs du radiateur refroidissent le liquide d'abord.",
+            "de": "Sie erscheint im Lüfter-Menü, im Lüfter-Widget, auf dem Pumpenbildschirm und auf einer Deck-Taste. Die Pumpe bleibt leise, und die Radiatorlüfter kühlen die Flüssigkeit zuerst.",
+            "pt": "Aparece no menu Ventoinhas, no widget Ventoinhas, no ecrã da bomba e numa tecla do Deck. A bomba fica silenciosa e as ventoinhas do radiador arrefecem o líquido primeiro.",
+            "ru": "Она видна в меню «Вентиляторы», в виджете «Вентиляторы», на экране помпы и на клавише Deck. Помпа остаётся тихой, а вентиляторы радиатора охлаждают жидкость первыми.",
+            "nl": "Je ziet hem in het menu Ventilatoren, de Ventilatoren-widget, op het pompscherm en op een Deck-toets. De pomp blijft stil en de radiatorventilatoren koelen de vloeistof eerst.",
+            "ko": "팬 메뉴, 팬 위젯, 펌프 화면, Deck 키에 표시됩니다. 펌프는 조용히 유지되고 라디에이터 팬이 먼저 냉각수를 식힙니다.",
+            "ja": "ファンのメニュー、ファンウィジェット、ポンプの画面、Deck のキーに表示されます。ポンプは静かなまま、ラジエーターのファンが先に冷却液を冷やします。",
+            "zh": "显示在风扇菜单、风扇小组件、水泵屏幕和 Deck 按键上。水泵保持安静,由冷排风扇先给冷却液降温。"
+          }
+        },
+        {
+          "title": {
+            "it": "Trova quale ventola è quale",
+            "en": "Find which fan is which",
+            "es": "Encuentra qué ventilador es cuál",
+            "fr": "Trouve quel ventilateur est lequel",
+            "de": "Finde heraus, welcher Lüfter welcher ist",
+            "pt": "Descubra qual ventoinha é qual",
+            "ru": "Узнайте, какой вентилятор где",
+            "nl": "Vind welke ventilator welke is",
+            "ko": "어느 팬이 어느 것인지 찾기",
+            "ja": "どのファンがどれかを見つける",
+            "zh": "找出哪个风扇是哪个"
+          },
+          "text": {
+            "it": "Apri una ventola nel menu Ventole e tocca \"Falla girare\": gira al massimo per una decina di secondi, poi torna ad Airflow da sola.",
+            "en": "Open a fan in the Fans menu and tap \"Spin it up\": it runs at full speed for about ten seconds, then goes back to Airflow by itself.",
+            "es": "Abre un ventilador en el menú Ventiladores y toca \"Hacerlo girar\": va al máximo unos diez segundos y luego vuelve solo a Airflow.",
+            "fr": "Ouvre un ventilateur dans le menu Ventilateurs et touche « Le faire tourner » : il tourne à fond une dizaine de secondes, puis revient seul à Airflow.",
+            "de": "Öffne einen Lüfter im Lüfter-Menü und tippe auf „Hochdrehen“: Er läuft etwa zehn Sekunden auf voller Drehzahl und geht dann von selbst zurück an Airflow.",
+            "pt": "Abra uma ventoinha no menu Ventoinhas e toque em \"Pô-la a girar\": roda no máximo uns dez segundos e depois volta sozinha ao Airflow.",
+            "ru": "Откройте вентилятор в меню «Вентиляторы» и нажмите «Раскрутить»: он около десяти секунд работает на полной скорости, затем сам возвращается под управление Airflow.",
+            "nl": "Open een ventilator in het menu Ventilatoren en tik op \"Voluit draaien\": hij draait zo'n tien seconden op volle snelheid en gaat dan vanzelf terug naar Airflow.",
+            "ko": "팬 메뉴에서 팬을 열고 \"돌려 보기\"를 누르면 약 10초 동안 최대 속도로 돈 뒤 스스로 Airflow로 돌아갑니다.",
+            "ja": "ファンのメニューでファンを開いて「回してみる」をタップすると、約10秒全速で回り、その後自動で Airflow に戻ります。",
+            "zh": "在风扇菜单中打开一个风扇并点\"转一下\":它会全速转约十秒,然后自动交还给 Airflow。"
+          }
+        },
+        {
+          "title": {
+            "it": "Effetti LED per LED anche con OpenRGB",
+            "en": "Effects LED by LED with OpenRGB too",
+            "es": "Efectos LED a LED también con OpenRGB",
+            "fr": "Des effets LED par LED avec OpenRGB aussi",
+            "de": "Effekte LED für LED auch mit OpenRGB",
+            "pt": "Efeitos LED a LED também com OpenRGB",
+            "ru": "Эффекты по каждому светодиоду и через OpenRGB",
+            "nl": "Effecten per LED, ook met OpenRGB",
+            "ko": "OpenRGB에서도 LED 하나하나에 효과",
+            "ja": "OpenRGB でも LED ごとのエフェクト",
+            "zh": "OpenRGB 灯光也能逐颗 LED 显示效果"
+          },
+          "text": {
+            "it": "RAM, scheda madre e strisce aggiunte con OpenRGB mostrano un effetto LED per LED, come le luci che Xenon guida da solo, invece di un solo colore che cambia.",
+            "en": "RAM, motherboards and strips added through OpenRGB show an effect LED by LED, like the lights Xenon drives itself, instead of one colour that changes.",
+            "es": "La RAM, la placa base y las tiras añadidas con OpenRGB muestran un efecto LED a LED, como las luces que Xenon controla él mismo, en lugar de un solo color que cambia.",
+            "fr": "La RAM, la carte mère et les bandes ajoutées via OpenRGB affichent un effet LED par LED, comme les lumières que Xenon pilote lui-même, au lieu d'une seule couleur qui change.",
+            "de": "RAM, Mainboards und Streifen, die über OpenRGB hinzugefügt wurden, zeigen einen Effekt LED für LED wie die Lichter, die Xenon selbst steuert, statt einer einzigen Farbe, die wechselt.",
+            "pt": "A RAM, a motherboard e as fitas adicionadas pelo OpenRGB mostram um efeito LED a LED, como as luzes que o Xenon controla sozinho, em vez de uma só cor que muda.",
+            "ru": "Память, материнская плата и ленты, добавленные через OpenRGB, показывают эффект по каждому светодиоду, как и подсветка, которой Xenon управляет сам, а не один меняющийся цвет.",
+            "nl": "RAM, moederborden en strips die via OpenRGB zijn toegevoegd tonen een effect per LED, zoals de lampen die Xenon zelf aanstuurt, in plaats van één kleur die verandert.",
+            "ko": "OpenRGB로 추가한 RAM, 메인보드, 스트립도 한 가지 색이 바뀌는 대신 Xenon이 직접 제어하는 조명처럼 LED 하나하나에 효과를 보여 줍니다.",
+            "ja": "OpenRGB で追加したメモリ、マザーボード、LED ストリップも、1色が変わるだけでなく、Xenon が直接制御するライトと同じように LED ごとにエフェクトを表示します。",
+            "zh": "通过 OpenRGB 添加的内存、主板和灯带会像 Xenon 直接控制的灯一样逐颗 LED 显示效果,而不再只是一种颜色在变化。"
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "area": {
+            "it": "Preset",
+            "en": "Presets",
+            "es": "Preajustes",
+            "fr": "Préréglages",
+            "de": "Vorlagen",
+            "pt": "Predefinições",
+            "ru": "Пресеты",
+            "nl": "Presets",
+            "ko": "프리셋",
+            "ja": "プリセット",
+            "zh": "预设"
+          },
+          "text": {
+            "it": "Importare una pagina condivisa con immagini non svuota più I miei preset.",
+            "en": "Importing a shared page with pictures no longer empties My presets.",
+            "es": "Importar una página compartida con imágenes ya no vacía Mis preajustes.",
+            "fr": "Importer une page partagée avec des images ne vide plus Mes préréglages.",
+            "de": "Das Importieren einer geteilten Seite mit Bildern leert „Meine Vorlagen“ nicht mehr.",
+            "pt": "Importar uma página partilhada com imagens já não esvazia As minhas predefinições.",
+            "ru": "Импорт общей страницы с картинками больше не очищает «Мои пресеты».",
+            "nl": "Een gedeelde pagina met afbeeldingen importeren maakt Mijn presets niet meer leeg.",
+            "ko": "이미지가 있는 공유 페이지를 가져와도 더 이상 내 프리셋이 비지 않습니다.",
+            "ja": "画像入りの共有ページを読み込んでも「マイプリセット」が空にならなくなりました。",
+            "zh": "导入带图片的共享页面不会再清空\"我的预设\"。"
+          }
+        },
+        {
+          "area": {
+            "it": "Prestazioni di gioco",
+            "en": "Game performance",
+            "es": "Rendimiento en juegos",
+            "fr": "Performances en jeu",
+            "de": "Spielleistung",
+            "pt": "Desempenho em jogos",
+            "ru": "Производительность в играх",
+            "nl": "Gameprestaties",
+            "ko": "게임 성능",
+            "ja": "ゲームパフォーマンス",
+            "zh": "游戏性能"
+          },
+          "text": {
+            "it": "Quando un gioco non mostra gli FPS, il riquadro dice perché e cosa fare.",
+            "en": "When a game shows no FPS, the tile says why and what to do.",
+            "es": "Cuando un juego no muestra FPS, el panel dice por qué y qué hacer.",
+            "fr": "Quand un jeu n'affiche pas de FPS, la tuile dit pourquoi et quoi faire.",
+            "de": "Wenn ein Spiel keine FPS zeigt, sagt die Kachel, warum und was zu tun ist.",
+            "pt": "Quando um jogo não mostra FPS, o painel diz porquê e o que fazer.",
+            "ru": "Если игра не показывает FPS, плитка говорит почему и что делать.",
+            "nl": "Als een game geen FPS toont, zegt de tegel waarom en wat je kunt doen.",
+            "ko": "게임에 FPS가 표시되지 않으면 타일이 이유와 해결 방법을 알려 줍니다.",
+            "ja": "ゲームの FPS が表示されないとき、タイルが理由と対処法を伝えます。",
+            "zh": "游戏不显示 FPS 时,磁贴会说明原因和处理办法。"
+          }
+        },
+        {
+          "area": {
+            "it": "Aggiornamenti",
+            "en": "Updates",
+            "es": "Actualizaciones",
+            "fr": "Mises à jour",
+            "de": "Updates",
+            "pt": "Atualizações",
+            "ru": "Обновления",
+            "nl": "Updates",
+            "ko": "업데이트",
+            "ja": "更新",
+            "zh": "更新"
+          },
+          "text": {
+            "it": "Su Linux e macOS gli aggiornamenti non si fermano più a \"installazione delle dipendenze non riuscita\", e a fine aggiornamento non si apre più una scheda del browser.",
+            "en": "On Linux and macOS updates no longer stop at \"dependency installation failed\", and an update no longer opens a browser tab when it ends.",
+            "es": "En Linux y macOS las actualizaciones ya no se detienen en \"falló la instalación de dependencias\", y al terminar ya no se abre una pestaña del navegador.",
+            "fr": "Sous Linux et macOS, les mises à jour ne s'arrêtent plus sur « échec de l'installation des dépendances », et la fin d'une mise à jour n'ouvre plus d'onglet de navigateur.",
+            "de": "Unter Linux und macOS bleiben Updates nicht mehr bei „Installation der Abhängigkeiten fehlgeschlagen“ stehen, und am Ende öffnet sich kein Browser-Tab mehr.",
+            "pt": "No Linux e no macOS as atualizações já não param em \"falha na instalação das dependências\", e no fim já não se abre um separador do navegador.",
+            "ru": "В Linux и macOS обновления больше не останавливаются на «не удалось установить зависимости», а по завершении больше не открывается вкладка браузера.",
+            "nl": "Op Linux en macOS stoppen updates niet meer bij \"installatie van afhankelijkheden mislukt\", en na een update opent er geen browsertabblad meer.",
+            "ko": "Linux와 macOS에서 업데이트가 더 이상 \"종속성 설치 실패\"에서 멈추지 않으며, 업데이트가 끝나도 브라우저 탭이 열리지 않습니다.",
+            "ja": "Linux と macOS で更新が「依存関係のインストールに失敗しました」で止まらなくなり、更新の最後にブラウザーのタブが開かなくなりました。",
+            "zh": "在 Linux 和 macOS 上,更新不再停在\"依赖安装失败\",更新结束时也不再打开浏览器标签页。"
+          }
+        },
+        {
+          "area": {
+            "it": "Prestazioni",
+            "en": "Performance",
+            "es": "Rendimiento",
+            "fr": "Performances",
+            "de": "Leistung",
+            "pt": "Desempenho",
+            "ru": "Производительность",
+            "nl": "Prestaties",
+            "ko": "성능",
+            "ja": "パフォーマンス",
+            "zh": "性能"
+          },
+          "text": {
+            "it": "Xenon usa meno CPU e memoria in background e mentre resta sullo schermo.",
+            "en": "Xenon uses less CPU and memory in the background and while it sits on screen.",
+            "es": "Xenon usa menos CPU y memoria en segundo plano y mientras está en pantalla.",
+            "fr": "Xenon utilise moins de CPU et de mémoire en arrière-plan et pendant qu'il reste à l'écran.",
+            "de": "Xenon braucht im Hintergrund und auf dem Bildschirm weniger CPU und Speicher.",
+            "pt": "O Xenon usa menos CPU e memória em segundo plano e enquanto está no ecrã.",
+            "ru": "Xenon расходует меньше процессора и памяти в фоне и пока остаётся на экране.",
+            "nl": "Xenon gebruikt minder CPU en geheugen op de achtergrond en terwijl het op het scherm staat.",
+            "ko": "Xenon이 백그라운드에서, 그리고 화면에 떠 있는 동안 CPU와 메모리를 덜 사용합니다.",
+            "ja": "Xenon がバックグラウンドでも画面表示中でも、CPU とメモリをあまり使わなくなりました。",
+            "zh": "Xenon 在后台和显示在屏幕上时占用更少的 CPU 和内存。"
+          }
+        },
+        {
+          "area": {
+            "it": "Ventole",
+            "en": "Fans",
+            "es": "Ventiladores",
+            "fr": "Ventilateurs",
+            "de": "Lüfter",
+            "pt": "Ventoinhas",
+            "ru": "Вентиляторы",
+            "nl": "Ventilatoren",
+            "ko": "팬",
+            "ja": "ファン",
+            "zh": "风扇"
+          },
+          "text": {
+            "it": "Le ventole del case non tornano più al PC per qualche secondo, e il controllo ventole non si ferma più \"per sicurezza\" quando manca una sola lettura.",
+            "en": "Case fans no longer go back to the PC for a few seconds at a time, and fan control no longer stops \"for safety\" when a single reading is missed.",
+            "es": "Los ventiladores de la caja ya no vuelven al PC durante unos segundos, y el control de ventiladores ya no se detiene \"por seguridad\" cuando falta una sola lectura.",
+            "fr": "Les ventilateurs du boîtier ne repassent plus au PC quelques secondes, et le contrôle des ventilateurs ne s'arrête plus « par sécurité » quand une seule lecture manque.",
+            "de": "Gehäuselüfter gehen nicht mehr für ein paar Sekunden an den PC zurück, und die Lüftersteuerung stoppt nicht mehr „zur Sicherheit“, wenn ein einzelner Messwert fehlt.",
+            "pt": "As ventoinhas da caixa já não voltam ao PC por alguns segundos, e o controlo das ventoinhas já não para \"por segurança\" quando falha uma única leitura.",
+            "ru": "Корпусные вентиляторы больше не возвращаются к ПК на несколько секунд, а управление вентиляторами больше не останавливается «для безопасности» из-за одного пропущенного показания.",
+            "nl": "Behuizingsventilatoren gaan niet meer een paar seconden terug naar de pc, en de ventilatorregeling stopt niet meer \"voor de veiligheid\" als één meting ontbreekt.",
+            "ko": "케이스 팬이 몇 초씩 PC로 돌아가는 일이 없어졌고, 측정값 하나가 빠져도 팬 제어가 \"안전을 위해\" 멈추지 않습니다.",
+            "ja": "ケースファンが数秒間 PC に戻ることがなくなり、読み取りが1回欠けただけでファン制御が「安全のため」止まることもなくなりました。",
+            "zh": "机箱风扇不再隔一会儿就交还给电脑几秒钟,风扇控制也不会因为漏读一次数值就\"出于安全\"停止。"
+          }
+        }
+      ]
+    },
+    {
       "version": "5.3.1",
       "news": [],
       "fixes": [
