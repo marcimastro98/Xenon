@@ -192,8 +192,8 @@
         "aio",
         "supporter"
       ],
-      "version": "1.0.1",
-      "changelog": "Shows your AIO coolant when you pick it as a reading (Xenon 5.3.2), with a drop as its sign, red from 50 °C.",
+      "version": "1.0.2",
+      "changelog": "Uses about half the CPU on the pump screen: only the lamps that change are drawn again.",
       "pkgId": "pump-dot-matrix",
       "appVersionMin": "5.3.0",
       "preview": {
@@ -204,7 +204,7 @@
       "shots": 5,
       "addedAt": "2026-11-29",
       "codeFile": true,
-      "updatedAt": "2026-12-06"
+      "updatedAt": "2026-12-09"
     },
     {
       "id": "tgk-golden-sunset",
