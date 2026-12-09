@@ -184,6 +184,7 @@
       "trial": "now",
       "description": "A style for the screen on your AIO pump that turns it into a board of lamps, like a departure board. A header names what is showing, the big number lights up in the middle and a bar, or the ring of lamps round the edge, fills with it. Underneath, your other readings show one after another. A song shows its title and artist two rows at a time, turning over as a departure board does, and the clock lights its seconds round the edge.\n\n- Takes the colours you pick for each line of the pump's screen.\n- On pumps whose ring of lights Xenon can drive, the ring fills too.\n- Round or square lamps; a scan line, sparkling lamps or nothing behind; Bit on the board or not.\n- Round, square, wide and tall screens. Reads your PC's sensors and what is playing.",
       "category": "system",
+      "topic": "pc",
       "tags": [
         "pump-screen",
         "led",
@@ -191,7 +192,8 @@
         "aio",
         "supporter"
       ],
-      "version": "1.0.0",
+      "version": "1.0.1",
+      "changelog": "Shows your AIO coolant when you pick it as a reading (Xenon 5.3.2), with a drop as its sign, red from 50 °C.",
       "pkgId": "pump-dot-matrix",
       "appVersionMin": "5.3.0",
       "preview": {
@@ -202,7 +204,7 @@
       "shots": 5,
       "addedAt": "2026-11-29",
       "codeFile": true,
-      "topic": "pc"
+      "updatedAt": "2026-12-06"
     },
     {
       "id": "tgk-golden-sunset",
@@ -239,6 +241,7 @@
       "trial": "now",
       "description": "A style for your AIO pump's screen, with Bit, Xenon's robot, living on it. Each line becomes a scene: Bit idling under your readings and overheating at 90 °C, gaming under the frame rate, dancing to the song, and living his day on the clock.\n\nNow and then he has a moment of his own, from what is true: an umbrella when it rains where you are, a wish at dusk, a breather after your PC worked hard.\n\n- Your own Bit, in his colours and clothes, once yours has hatched.\n- Xenon's alerts (calls, timers, Discord, a hot PC) in big dots under him, and he reacts.\n- Where Xenon drives the pump's ring of lights, it follows each scene, moment and alert.\n- Your colours for each line; stars, a city or nothing behind him.\n- He moves a lot, a little, or with No surprises.\n- Round, square and wide screens.",
       "category": "system",
+      "topic": "pc",
       "tags": [
         "pump-screen",
         "bit",
@@ -246,7 +249,8 @@
         "aio",
         "supporter"
       ],
-      "version": "1.2.0",
+      "version": "1.2.1",
+      "changelog": "Shows your AIO coolant when you pick it as a reading (Xenon 5.3.2), red from 50 °C.",
       "pkgId": "pump-bit",
       "appVersionMin": "5.3.0",
       "preview": {
@@ -256,9 +260,8 @@
       },
       "shots": 5,
       "addedAt": "2026-11-24",
-      "updatedAt": "2026-11-29",
       "codeFile": true,
-      "topic": "pc"
+      "updatedAt": "2026-12-06"
     },
     {
       "id": "tiny-lights",
@@ -499,6 +502,7 @@
       "trial": "now",
       "description": "Joyride as a fullscreen Ambient scene. It opens by itself when the screen goes idle, with your real song on the tape, your hour on the display and the reels turning while music plays. It shares its six presets with the Joyride page.",
       "category": "media",
+      "topic": "music-video",
       "tags": [
         "ambient",
         "music",
@@ -515,10 +519,11 @@
         "text": "#e6e3dc"
       },
       "shots": 2,
+      "active": false,
       "activeFrom": "2026-11-19T00:00:00+01:00",
       "addedAt": "2026-11-08",
-      "codeFile": true,
-      "topic": "music-video"
+      "updatedAt": "2026-12-03",
+      "codeFile": true
     },
     {
       "id": "car-stereo",
@@ -552,9 +557,10 @@
         "text": "#e6e3dc"
       },
       "shots": 4,
+      "active": false,
       "activeFrom": "2026-11-19T00:00:00+01:00",
       "addedAt": "2026-11-08",
-      "updatedAt": "2026-12-02",
+      "updatedAt": "2026-12-03",
       "codeFile": true
     },
     {
@@ -819,8 +825,9 @@
       "name": "TGK Steam — Launcher & Battery",
       "author": "The.GothamKnight",
       "authorSupporter": true,
-      "description": "Launch recent Steam games, track playtime and monitor Steam Controller battery status. Requires a SteamID64 and Steam Web API key. The API key is stored through Xenon secret storage. Battery monitoring is optional and requires the TGK - Steam Controller Battery Millennium plugin. Available on GitHub",
+      "description": "Launch your recently played Steam games, view playtime statistics and monitor your controller's battery directly from your Xenon dashboard.\n\nSupports all controllers recognized by Xenon, with automatic detection and native battery monitoring. No Millennium or external plugin required.\n\nRequires Xenon 5.2.0 or later. Existing users must manually approve the update due to the new battery permission.",
       "category": "tools",
+      "topic": "games",
       "tags": [
         "steam",
         "games",
@@ -828,8 +835,8 @@
         "playtime",
         "controller"
       ],
-      "version": "1.0.1",
-      "changelog": "TGK Steam v1.0.1\n\n- Updated optional Steam Controller battery integration to use Xenon `scriptStates`.\n- Supports the separately distributed Steam Controller Battery Millennium plugin. (https://github.com/The-GothamKnight/)\n\nGame launching, recent games, and Steam API setup are unchanged.",
+      "version": "1.1.0",
+      "changelog": "Native Xenon battery integration, support for all compatible controllers, dynamic controller names and removal of the Millennium dependency. Manual update approval required.",
       "pkgId": "tgk-steam",
       "appVersionMin": "4.11.8",
       "preview": {
@@ -837,12 +844,11 @@
         "bg": "#0b0d12",
         "text": "#e9edf6"
       },
-      "shots": 3,
+      "shots": 2,
       "active": true,
       "addedAt": "2026-09-16",
-      "codeFile": true,
-      "updatedAt": "2026-09-28",
-      "topic": "games"
+      "updatedAt": "2026-12-09",
+      "codeFile": true
     },
     {
       "id": "tgk-spotify-player-library",
@@ -1656,6 +1662,7 @@
       "perfWarning": true,
       "description": "Encrypted 2FA codes and passwords in one place. Codes stay on screen by your keyboard with a countdown ring; the code for a focused desktop app floats to the top. Copying a password needs a tap you confirm. Everything is encrypted on this PC, with no cloud and no recovery.",
       "category": "tools",
+      "topic": "everyday",
       "tags": [
         "2fa",
         "totp",
@@ -1663,7 +1670,8 @@
         "security",
         "on-screen"
       ],
-      "version": "1.0.0",
+      "version": "1.1.0",
+      "changelog": "Fixes from a security review: a stronger key for your vault (moved over the first time you unlock), sign-in links checked before they are saved, and Settings that say plainly what a passphrase change and a copied password protect.",
       "pkgId": "keyring",
       "appVersionMin": "4.7.0",
       "preview": {
@@ -1673,9 +1681,8 @@
       },
       "shots": 4,
       "addedAt": "2026-07-19",
-      "updatedAt": "2026-11-04",
       "codeFile": true,
-      "topic": "everyday"
+      "updatedAt": "2026-12-03"
     },
     {
       "id": "thermal-card",

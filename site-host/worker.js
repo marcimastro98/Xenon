@@ -20,7 +20,8 @@ const ALLOWED = new Set(['GET', 'HEAD']);
 // Security headers on every answer (24 Nov 2026). The CSP only holds rules that cannot break a
 // page of the site (no plugins, no foreign <base>). No upgrade-insecure-requests: the Maker talks
 // to the local app at http://127.0.0.1:3030. A full script/style allowlist would need every inline
-// script and embed audited first.
+// script and embed audited first. The folders served without this Worker (the demo's subfolders,
+// /images/, /fonts/: run_worker_first in wrangler.jsonc) get the same ones from docs/_headers.
 export const SECURITY_HEADERS = {
   'strict-transport-security': 'max-age=31536000',
   'x-content-type-options': 'nosniff',
