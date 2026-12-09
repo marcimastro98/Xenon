@@ -32,7 +32,7 @@ test('only the hub\'s public answers, without cookies, and a number from the has
 });
 
 test('names go in as text and every Bit is drawn as nodes, never as markup', () => {
-  const scripts = ['bit-page.js', 'bit-wall.js', 'bit-profile.js', 'bit-profile-words.js'].map((f) => [f, read('docs', f)]);
+  const scripts = ['bit-page.js', 'bit-wall.js', 'bit-peek.js', 'bit-profile.js', 'bit-profile-words.js'].map((f) => [f, read('docs', f)]);
   for (const [f, js] of scripts) {
     for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function']) {
       assert.ok(!js.includes(bad), `${f}: ${bad}`);
@@ -44,6 +44,26 @@ test('names go in as text and every Bit is drawn as nodes, never as markup', () 
   const wall = read('docs', 'bit-wall.js');
   assert.match(wall, /document\.createElementNS\(SVG_NS, 'svg'\)/, 'the waiting ones are SVG nodes');
   assert.match(read('docs', 'bit-profile.js'), /node\.textContent = text/);
+});
+
+test('the wall shows only the Bits their owners chose to show, a page at a time', () => {
+  const wall = read('docs', 'bit-wall.js');
+  assert.match(wall, /getJson\(`\/bit\/wall\?after=\$\{after\}`\)/, 'the hub gives the shown ones only');
+  assert.doesNotMatch(wall, /is-private|\/bit\/list/, 'no square for a Bit kept private');
+  assert.match(wall, /window\.BitPeek\.attach\(a, bit\)/);
+  assert.doesNotMatch(PAGE, /\.is-private/);
+});
+
+test('the glance at a Bit: only where a pointer hovers, beside its square, never in the way of the click', () => {
+  const peek = read('docs', 'bit-peek.js');
+  const at = (src) => PAGE.indexOf(`<script src="${src}" defer>`);
+  assert.ok(at('/bit-page.js') < at('/bit-peek.js') && at('/bit-peek.js') < at('/bit-wall.js'), 'after its words, before the wall');
+  for (const l of LANGS.slice(1)) assert.ok(read('docs', l, 'bit.html').includes('<script src="/bit-peek.js" defer>'), l);
+  assert.match(peek, /matchMedia\('\(hover: hover\) and \(pointer: fine\)'\)/);
+  assert.match(peek, /setAttribute\('role', 'tooltip'\)/);
+  assert.match(peek, /key === 'Escape'/);
+  assert.match(PAGE, /\.bitk \{[^}]*pointer-events: none;/);
+  assert.match(PAGE, /prefers-reduced-motion: no-preference\) \{\s*\.bitk\.is-in/);
 });
 
 test('every word the script writes, in the seven languages of the site', () => {

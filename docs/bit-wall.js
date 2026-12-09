@@ -1,11 +1,11 @@
-// docs/bit-wall.js: the wall on the Bit page (bit.html#every). One square for every Bit the hub
-// has hatched, in order of birth: a Bit its owner shows is drawn alive on a ground of its own hue
-// (as the app's card, server/js/bit-companion/card-dna.js) and moves as it does in its owner's
-// Xenon; one kept private is the shadow every Bit shares, with its number. After the last one, an
-// egg: the next number, for whoever installs next. PAGE numbers at a time, then "Show more".
-// Reads GET /bit/stats (how many were born, through BitPage.stats) and GET /bit/list?from=&to= (the
-// shown ones in a range). A hub without the list (an older deploy) leaves the last ones shown from
-// stats: every shown Bit while they are all among them, else the rest carry only their number.
+// docs/bit-wall.js: the wall on the Bit page (bit.html#every). The Bits their owners chose to show,
+// in order of birth, each drawn alive on a ground of its own hue (as the app's card,
+// server/js/bit-companion/card-dna.js) and moving as it does in its owner's Xenon. A Bit kept
+// private is not on it. Resting the pointer on one shows a glance at it (bit-peek.js); a click
+// opens its profile. After the last one, an egg: the next number, for whoever installs next.
+// Reads GET /bit/stats (how many were born and shown, through BitPage.stats) and GET
+// /bit/wall?after= (the next shown ones, a page at a time, then "Show more"). A hub without the
+// wall (an older deploy) leaves the last ones shown from stats, in order of birth.
 // Needs /create/bit-kit.js and /bit-page.js (BitPage: the page's words and the hub reader) first.
 // Names from the hub go in as text, never markup.
 (() => {
@@ -15,11 +15,10 @@
   if (!P || !P.ready || !X) return;
   const { say, num, clean, colors, getJson, stats } = P;
 
-  const PAGE = 60;           // numbers per page: the hub answers up to 120 (LIST_SPAN)
   const REACT_GAP_MS = 1200; // a Bit pointed at again this soon keeps doing what it does
   const REACTIONS = ['hello', 'giggle', 'twirl', 'cheer', 'nod', 'wobble', 'bowThanks', 'wave', 'hop', 'spin', 'dance'];
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  // The body every Bit shares (bit-clips.js BODY), on the player's own stage, for a Bit kept private.
+  // The body every Bit shares (bit-clips.js BODY), on the player's own stage, when a Bit cannot be drawn.
   const BODY = 'M6 0h1v2H6zM3 2h6v1H3zM2 3h8v6H2zM3 9h6v1H3zM3 10h2v1H3zM7 10h2v1H7z';
 
   const wall = document.getElementById('bit-wall');
@@ -31,9 +30,8 @@
 
   const players = new Map(); // number -> { api, last }
   let born = 0;
-  let upTo = 0;
-  let fallback = null; // the last ones shown, by number, when the hub has no list
-  let exact = true;    // false: a Bit missing from the fallback may be shown all the same
+  let after = 0;       // the number of the last Bit on the wall
+  let fallback = null; // the last ones shown, from stats, when the hub has no wall
 
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
@@ -85,16 +83,7 @@
       a.addEventListener('pointerenter', poke);
       a.addEventListener('focus', poke);
     } catch { stage.append(shadow()); }
-    return li;
-  }
-
-  function privateSlot(n) {
-    const li = el('li', 'bitw-slot is-private');
-    const card = el('div', 'bitw-card');
-    const stage = el('span', 'bitw-stage');
-    stage.append(shadow());
-    card.append(stage, el('b', 'bitw-name', '#' + num(n)), el('span', 'bitw-sub', exact ? say('private') : ''));
-    li.append(card);
+    if (window.BitPeek) window.BitPeek.attach(a, bit);
     return li;
   }
 
@@ -112,36 +101,37 @@
     return li;
   }
 
-  async function shownIn(from, to) {
+  // The next page of shown Bits after `after`: { bits, more }. A hub without the wall gives the
+  // last ones shown from stats, once.
+  async function nextShown() {
     let out = null;
-    try { out = await getJson(`/bit/list?from=${from}&to=${to}`); } catch { out = null; }
+    try { out = await getJson(`/bit/wall?after=${after}`); } catch { out = null; }
     const body = out && out.body;
-    if (body && body.ok === true && Array.isArray(body.bits)) { exact = true; return body.bits.map(clean).filter(Boolean); }
-    if (fallback) { exact = fallback.exact; return fallback.bits.filter((b) => b.number >= from && b.number <= to); }
+    if (body && body.ok === true && Array.isArray(body.bits)) return { bits: body.bits.map(clean).filter(Boolean), more: body.more === true };
+    if (out && out.status === 404 && fallback) {
+      const bits = fallback.filter((b) => b.number > after).sort((x, y) => x.number - y.number);
+      return { bits, more: false };
+    }
     throw new Error('offline');
   }
 
   async function page() {
-    const from = upTo + 1;
-    const to = Math.min(born, upTo + PAGE);
     more.hidden = true;
     wall.setAttribute('aria-busy', 'true');
-    let bits;
-    try { bits = await shownIn(from, to); } catch {
+    let next;
+    try { next = await nextShown(); } catch {
       setNote(say('offline'));
       more.hidden = false;
       wall.setAttribute('aria-busy', 'false');
       return;
     }
     setNote('');
-    const byNumber = new Map(bits.filter((b) => b.number >= from && b.number <= to).map((b) => [b.number, b]));
-    const slots = [];
-    for (let n = from; n <= to; n++) slots.push(byNumber.has(n) ? shownSlot(byNumber.get(n)) : privateSlot(n));
-    upTo = to;
-    if (upTo >= born) slots.push(nextSlot(born + 1));
+    const slots = next.bits.map(shownSlot);
+    if (next.bits.length) after = next.bits[next.bits.length - 1].number;
+    if (!next.more) slots.push(nextSlot(born + 1));
     wall.append(...slots);
     wall.setAttribute('aria-busy', 'false');
-    more.hidden = upTo >= born;
+    more.hidden = !next.more;
     mark();
   }
 
@@ -162,10 +152,10 @@
       return;
     }
     born = s.born;
-    fallback = { bits: s.recent, exact: s.shown <= s.recent.length };
+    fallback = s.recent;
     count.textContent = s.shown ? say('count', { born: num(born), shown: num(s.shown) }) : say('none');
-    if (born) await page();
-    else { wall.append(nextSlot(1)); wall.setAttribute('aria-busy', 'false'); }
+    if (s.shown) await page();
+    else { wall.append(nextSlot(born + 1)); wall.setAttribute('aria-busy', 'false'); }
   }
 
   more.addEventListener('click', () => { page(); });
