@@ -32,6 +32,7 @@ name: Release (atomic)
 #   1. npm run version:set X.Y.Z  (+ CHANGELOG), merge to main
 #   2. git tag vX.Y.Z && git push origin vX.Y.Z
 #   3. wait for this workflow (~15 min) → a DRAFT release appears with all assets
+#      and notes from CHANGELOG.md (tools/release/notes.mjs)
 #   4. polish the release notes on GitHub and click Publish
 #   5. submit Xenon-Setup-x64.exe / xenon-native.exe / xenon-helper.exe /
 #      xenon-capture.exe to
@@ -1476,10 +1477,24 @@ jobs:
       - name: Stage everything on a draft release
         if: ${{ !contains(env.TAG, '-') }}
         run: |
+          # The notes come from CHANGELOG.md, never from GitHub's auto-generated
+          # notes: the 5.3.2 draft shipped with only the auto-generated compare
+          # link because no PR was merged between 5.3.1 and 5.3.2. notes.mjs fails
+          # when the version has no section there, so a release can never again
+          # go out without notes.
+          node tools/release/notes.mjs "$TAG" > release-notes.md
+          # Defense in depth: the notes must say more than the closing line.
+          if [ "$(wc -c < release-notes.md)" -lt 200 ] || ! grep -q 'The full list is in CHANGELOG.md.' release-notes.md; then
+            echo "FATAL: release notes for $TAG are empty or incomplete - check CHANGELOG.md" >&2
+            exit 1
+          fi
           # Create the draft if this tag has no release yet; otherwise reuse it
           # (a re-run replaces the assets in place, published or not).
           if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release create "$TAG" --draft --generate-notes --title "$TAG" --repo "${{ github.repository }}"
+            gh release create "$TAG" --draft --notes-file release-notes.md --title "$TAG" --repo "${{ github.repository }}"
+          elif [ "$(gh release view "$TAG" --repo "${{ github.repository }}" --json isDraft -q .isDraft)" = "true" ]; then
+            # A re-run refreshes the notes while the release is still a draft.
+            gh release edit "$TAG" --notes-file release-notes.md --repo "${{ github.repository }}"
           fi
           gh release upload "$TAG" assets/* --clobber --repo "${{ github.repository }}"
           echo "All assets staged on $TAG - polish the notes and click Publish."
