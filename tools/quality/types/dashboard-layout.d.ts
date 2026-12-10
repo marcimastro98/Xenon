@@ -112,6 +112,8 @@ declare var DashboardPortrait: typeof import('../../../server/js/grid/dashboard-
 declare var DashboardInstances: typeof import('../../../server/js/dashboard-instances.js');
 /** js/presets/dashboard-presets.js */
 declare var DashboardPresets: typeof import('../../../server/js/presets/dashboard-presets.js');
+/** js/presets/preset-tile-data.js */
+declare var PresetTileData: typeof import('../../../server/js/presets/preset-tile-data.js');
 
 /** js/phone/phone-view.js: the stacked phone and tablet layouts. */
 declare var PhoneView: Pick<typeof import('../../../server/js/phone/phone-view.js'), 'readingOrder'> & {

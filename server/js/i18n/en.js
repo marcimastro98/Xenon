@@ -4155,6 +4155,8 @@ module.exports = {
   palette_tab_title: 'Add as tab',
   palette_close: 'Close',
   preset_save: 'Save preset',
+  preset_save_tab: 'Save this tab as a preset',
+  preset_saved: 'Saved to My presets',
   preset_save_page: 'Save page',
   preset_my: 'My presets',
   preset_insert: 'Insert',

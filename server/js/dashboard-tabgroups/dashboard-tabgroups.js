@@ -118,6 +118,8 @@ function reorderMembers(layout, gid, order) {
 //  • opts.move    → ALWAYS move the existing instance into the group (no copy),
 //                   even for a duplicable one. `widgetId` may be a primary widget
 //                   id OR a copy instance id (`base~xxxx`) already on the page.
+//  • opts.seed    → ALWAYS a new copy; seed(layout, copyId) gives it its own
+//                   setup before it is drawn (a saved Browser preset).
 function addAsTab(widgetId, targetMember, opts = {}) {
   const layout = getDashboardLayout();
   const DI = window.DashboardInstances;
@@ -131,7 +133,7 @@ function addAsTab(widgetId, targetMember, opts = {}) {
   // second custom tab / can't assign it independently". Every non-custom caller
   // already filters widgetId === targetMember out before calling, so scoping the
   // guard to the non-copy paths changes nothing for them.
-  const alwaysCopy = !move && widgetId === 'custom';
+  const alwaysCopy = !move && (widgetId === 'custom' || !!opts.seed);
   if (!targetMember || (!alwaysCopy && widgetId === targetMember)) return null;
   const groups = layout.groups || (layout.groups = {});
   const targetGeo = layout.widgets[targetMember]
@@ -167,6 +169,7 @@ function addAsTab(widgetId, targetMember, opts = {}) {
     if (!g.members.includes(copyId)) g.members.push(copyId);
     g.active = copyId;
     added = copyId;
+    if (opts.seed) opts.seed(layout, copyId);
   } else {
     // Move path: take the EXISTING instance into the group. Detach it from any
     // previous group first (so a move never leaves a duplicate membership).

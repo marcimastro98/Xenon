@@ -596,36 +596,19 @@
         if (_search && _search.input.value.trim()) renderResults(); else render();
       });
     };
+    // The saved presets, first under All: a tile someone set up is what they look for.
+    const mine = () => (filter === 'all' && window.MyPresets
+      ? window.MyPresets.pickerItems({ tabTarget, pageId, builtins, close: closePalette }) : []);
     const render = () => {
       paintFilters();
       pop.textContent = '';
       const shown = PM().filterEntries(model, filter);
       if (tabTarget && filter === 'all') renderBlock(pop, 'palette_move_existing', moveEntries.map(moveItem), (e) => e.pick());
+      renderBlock(pop, 'preset_my', mine(), (e) => e.pick());
       for (const [cat, list] of PM().groupByCategory(shown)) {
         renderBlock(pop, PM().CATEGORY_KEY[cat], list.map(toItem), (e) => e.pick());
       }
-      if (!pop.childElementCount) {
-        // The text sits in its own span: applyTranslations rewrites the text of
-        // a data-i18n element, and would take the Store button with it.
-        const empty = Object.assign(document.createElement('div'), { className: 'widget-palette-empty' });
-        const msg = empty.appendChild(document.createElement('span'));
-        const safe = typeof hubSettings !== 'undefined' && hubSettings && hubSettings.safeMode;
-        // Installed widgets made for the top bar only are never offered here: "none yet" would be untrue.
-        const barOnly = !safe && (CW()?.cachedPackages?.() || []).some((p) => p && p.tile === false);
-        const key = filter === 'installed' ? (safe ? 'palette_store_safe' : barOnly ? 'palette_store_bar_only' : 'palette_store_empty') : 'palette_empty';
-        msg.setAttribute('data-i18n', key);
-        msg.textContent = tr(key, key === 'palette_empty' ? 'Tutti i widget sono già in uso' : '');
-        if (filter === 'installed' && !safe && window.CommunityGallery && typeof window.CommunityGallery.open === 'function') {
-          const open = document.createElement('button');
-          open.type = 'button';
-          open.className = 'widget-palette-empty-btn';
-          open.setAttribute('data-i18n', 'palette_open_store');
-          open.textContent = tr('palette_open_store', 'Open the Store');
-          open.addEventListener('click', () => { closePalette(); window.CommunityGallery.open('widget'); });
-          empty.appendChild(open);
-        }
-        pop.appendChild(empty);
-      }
+      if (!pop.childElementCount) window.PaletteEmpty.render(pop, filter, closePalette);
       // Under Installed, the bundled examples not installed yet: one tap installs
       // and places one. The reference widget the SDK guide starts from lives here.
       if (filter === 'installed') renderBlock(pop, 'palette_examples', examples(), (e) => e.pick());
@@ -638,6 +621,7 @@
     // on the page and adding a new one are different acts.
     const input = attachSearch(modal, filterRow, pop, render, () => [
       ...(tabTarget && filter === 'all' ? moveEntries.map(moveItem) : []),
+      ...mine(),
       ...PM().filterEntries(model, filter).map(toItem),
       ...(filter === 'installed' ? examples() : []),
       ...PM().filterEntries(placedModel, filter).map(toPlacedItem),

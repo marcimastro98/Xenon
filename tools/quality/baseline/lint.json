@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5844,
+  "total": 5841,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -991,9 +991,8 @@
     "server/js/phone/phone-view.js suspicious/useIterableCallbackReturn": 4,
     "server/js/phone/phone-widget.js complexity/useArrowFunction": 1,
     "server/js/phone/phone-widget.js complexity/useOptionalChain": 13,
-    "server/js/presets/dashboard-presets.js complexity/useOptionalChain": 25,
+    "server/js/presets/dashboard-presets.js complexity/useOptionalChain": 23,
     "server/js/presets/dashboard-presets.js style/useConst": 1,
-    "server/js/presets/dashboard-presets.js suspicious/noPrototypeBuiltins": 1,
     "server/js/presets/preset-share.js complexity/noCommaOperator": 1,
     "server/js/presets/preset-share.js complexity/useArrowFunction": 1,
     "server/js/presets/preset-share.js complexity/useOptionalChain": 108,

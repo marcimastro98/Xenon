@@ -84,7 +84,8 @@
         ]
       },
       "server/test/tile-tab-colors.test.mjs": "Loads the file as a Node module for tabColorVars, which stays in it (see tabgroups-logic.test.mjs).",
-      "server/test/grid-logic.test.mjs": "Loads the file as a Node module for functions that stay in it (see tabgroups-logic.test.mjs)."
+      "server/test/grid-logic.test.mjs": "Loads the file as a Node module for functions that stay in it (see tabgroups-logic.test.mjs).",
+      "server/test/browser-preset.test.mjs": "Loads the file as a Node module for addAsTab, which stays in it (see tabgroups-logic.test.mjs)."
     },
     "server/js/dashboard-layout/dashboard-layout.js": {
       "server/test/layout-logic.test.mjs": {

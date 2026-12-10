@@ -65,6 +65,8 @@ function renderGroupTile(gridItem, group) {
     x.appendChild(cross);
     rm.appendChild(x);
     rm.addEventListener('click', (e) => { e.stopPropagation(); removeMemberFromGroup(group.id, mid); });
+    const save = window.MyPresets?.tabButton(base, mid);
+    if (save) tab.appendChild(save);
     tab.appendChild(rm);
     bar.appendChild(tab);
   });

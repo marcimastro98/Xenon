@@ -4090,6 +4090,8 @@ module.exports = {
   palette_tab_title: 'Als Tab hinzufügen',
   palette_close: 'Schließen',
   preset_save: 'Preset speichern',
+  preset_save_tab: 'Diesen Tab als Preset speichern',
+  preset_saved: 'In Meine Presets gespeichert',
   preset_save_page: 'Seite speichern',
   preset_my: 'Meine Presets',
   preset_insert: 'Einfügen',

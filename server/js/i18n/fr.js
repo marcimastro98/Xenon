@@ -4081,6 +4081,8 @@ module.exports = {
   palette_tab_title: 'Ajouter comme onglet',
   palette_close: 'Fermer',
   preset_save: 'Enregistrer le préréglage',
+  preset_save_tab: 'Enregistrer cet onglet comme préréglage',
+  preset_saved: 'Enregistré dans Mes préréglages',
   preset_save_page: 'Enregistrer la page',
   preset_my: 'Mes préréglages',
   preset_insert: 'Insérer',

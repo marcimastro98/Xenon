@@ -4123,6 +4123,8 @@ module.exports = {
   palette_tab_title: 'Добавить как вкладку',
   palette_close: 'Закрыть',
   preset_save: 'Сохранить пресет',
+  preset_save_tab: 'Сохранить эту вкладку как пресет',
+  preset_saved: 'Сохранено в «Мои пресеты»',
   preset_save_page: 'Сохранить страницу',
   preset_my: 'Мои пресеты',
   preset_insert: 'Вставить',

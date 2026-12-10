@@ -4146,6 +4146,8 @@ module.exports = {
   palette_tab_title: 'Als tabblad toevoegen',
   palette_close: 'Sluiten',
   preset_save: 'Voorinstelling opslaan',
+  preset_save_tab: 'Dit tabblad opslaan als voorinstelling',
+  preset_saved: 'Opgeslagen in Mijn voorinstellingen',
   preset_save_page: 'Pagina opslaan',
   preset_my: 'Mijn voorinstellingen',
   preset_insert: 'Invoegen',

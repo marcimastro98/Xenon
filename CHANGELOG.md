@@ -6,6 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### ✨ Added
+- **A Browser tile you set up can be saved and added again by name.** Save it in Layout mode (the bookmark on the tile, or on its tab when it shares a tile with others) and it appears under My presets when you add a tile or a tab, where you can search for it. It comes back with its address and with the controls hidden if you had hidden them, as a tile of its own: removing or changing it leaves the saved one as it was. The address stays on this PC: a page you share does not carry it. All your other presets are listed there too. Thanks to PsychDA on GitHub, who asked for it.
 - **Widgets can show your Discord servers' icons and text channels.** A widget allowed to read your Discord servers and voice channels now also gets each server's picture and its text channels, in the order Discord shows them, and can open one in Discord with a tap. Until now a widget had only the voice channels, so showing the rest took a script of your own running on the PC. It is the same permission as before, now worded "Discord servers, channels and members". Widgets made in Xenon Maker can list them too. Thanks to fanatic789 on GitHub, who asked for it.
 
 ### 🐛 Fixed

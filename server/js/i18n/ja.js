@@ -4149,6 +4149,8 @@ module.exports = {
   palette_tab_title: 'タブとして追加',
   palette_close: '閉じる',
   preset_save: 'プリセットを保存',
+  preset_save_tab: 'このタブをプリセットとして保存',
+  preset_saved: 'マイプリセットに保存しました',
   preset_save_page: 'ページを保存',
   preset_my: 'マイプリセット',
   preset_insert: '挿入',

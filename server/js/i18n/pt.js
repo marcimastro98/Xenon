@@ -4097,6 +4097,8 @@ module.exports = {
   palette_tab_title: 'Adicionar como separador',
   palette_close: 'Fechar',
   preset_save: 'Guardar predefinição',
+  preset_save_tab: 'Guardar este separador como predefinição',
+  preset_saved: 'Guardado em As minhas predefinições',
   preset_save_page: 'Guardar página',
   preset_my: 'As minhas predefinições',
   preset_insert: 'Inserir',

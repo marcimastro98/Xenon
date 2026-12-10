@@ -194,7 +194,10 @@ function saveTilePreset(gsId) {
   const kind = (layout.groups && layout.groups[gsId]) ? 'group' : 'widget';
   const data = DP.capture(layout, kind, gsId, null);
   if (!data) { if (typeof setSettingsStatus === 'function') setSettingsStatus('settings_error', 'error'); return; }
-  const fallback = t('preset_kind_' + kind);
+  // Added here, not in capture(): a page's share code is captured there too, and
+  // an address stays on this PC.
+  if (kind === 'widget') window.MyPresets?.withBrowserSetup(data, layout, gsId);
+  const fallback = data.browser ? t('layout_widget_browser') : t('preset_kind_' + kind);
   const name = (typeof prompt === 'function') ? prompt(t('preset_name_prompt'), fallback) : fallback;
   if (name === null) return;  // cancelled
   const list = getDashboardPresets().slice();
@@ -205,6 +208,8 @@ function saveTilePreset(gsId) {
   list.push({ id: _genPresetId(), name: String(name || '').trim() || fallback, kind, createdAt: Date.now(), gridCols: DP.PRESET_GRID_COLUMNS, data });
   setDashboardPresets(list);
   refreshDashboardLayoutEditor();
+  // Nothing on the tile changes when it is saved: say where it went.
+  window.XenonToast?.show({ type: 'success', title: t('preset_saved'), message: list[list.length - 1].name, duration: 3000 });
 }
 
 function saveCurrentPagePreset() {
@@ -226,19 +231,20 @@ function saveCurrentPagePreset() {
 }
 
 // Insert a saved preset onto the current page (page presets create a new page).
-function insertDashboardPreset(presetId) {
+function insertDashboardPreset(presetId, targetPageId) {
   const DP = window.DashboardPresets;
   const preset = getDashboardPresets().find(p => p.id === presetId);
   if (!DP || !preset) return;
   const layout = getDashboardLayout();
   const pager = window.DashboardPager;
-  const pageId = (pager && typeof pager.getCurrentPage === 'function' && pager.getCurrentPage())
+  const pageId = targetPageId || (pager && typeof pager.getCurrentPage === 'function' && pager.getCurrentPage())
     || (layout.pages[0] && layout.pages[0].id);
   const res = DP.insertPreset(layout, preset, pageId);
   if (!res || !res.ok) {
     if (res && res.full && typeof setSettingsStatus === 'function') setSettingsStatus('preset_page_limit', 'error');
     return res || { ok: false };
   }
+  window.MyPresets?.seed(preset, layout, res.id);
   saveDashboardLayout(layout);
   // Tiles that name their Store package get it now; a bundle import runs this
   // before the package exists and binds again once it is installed.

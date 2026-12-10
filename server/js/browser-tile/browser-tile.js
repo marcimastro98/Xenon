@@ -779,5 +779,5 @@
   }
 
   // Expose pure helpers for tests / debugging, plus restart()/reconcile for settings.js.
-  window.BrowserTile = { mapPointerToPage, cdpModifiers, tabLabel, restart, reconcileFromSettings, openFromSdk, sdkBlockedHost, pickRevealTarget };
+  window.BrowserTile = { mapPointerToPage, cdpModifiers, tabLabel, restart, reconcileFromSettings, openFromSdk, sdkBlockedHost, pickRevealTarget, getTabsConfig };
 })();

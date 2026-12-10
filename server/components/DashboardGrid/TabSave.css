@@ -1,0 +1,18 @@
+/* A Browser tab's "save to My presets" in Layout mode. It borrows the box of the
+   tab's × (.tabgroup-remove) and drops the red: saving removes nothing. */
+.layout-editing .tabgroup-remove.tabgroup-save {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  border-color: color-mix(in srgb, var(--text) 30%, transparent);
+}
+.layout-editing .tabgroup-remove.tabgroup-save:hover { background: color-mix(in srgb, var(--text) 22%, transparent); color: var(--text); }
+/* Liquid Glass reddens the × on hover (liquid-edit.css) with a stronger selector. */
+:root[data-style="liquid"] .layout-editing .tabgroup-remove.tabgroup-save:hover { background: var(--lg-key-hover); color: var(--text); }
+.layout-editing .tabgroup-remove.tabgroup-save { position: relative; }
+.layout-editing .tabgroup-remove.tabgroup-save:focus-visible { outline: 2px solid rgba(var(--accent-rgb), 0.7); outline-offset: 1px; }
+/* On touch it sits beside the × that removes the tab: a wider gap, and a hit area
+   that grows up, down and away from the ×, never towards it. */
+@media (pointer: coarse) {
+  .layout-editing .tabgroup-remove.tabgroup-save { margin-right: 8px; }
+  .layout-editing .tabgroup-remove.tabgroup-save::after { content: ''; position: absolute; inset: -11px 0 -11px -12px; }
+}

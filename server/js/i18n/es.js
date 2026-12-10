@@ -4097,6 +4097,8 @@ module.exports = {
   palette_tab_title: 'Añadir como pestaña',
   palette_close: 'Cerrar',
   preset_save: 'Guardar preajuste',
+  preset_save_tab: 'Guardar esta pestaña como preajuste',
+  preset_saved: 'Guardado en Mis preajustes',
   preset_save_page: 'Guardar página',
   preset_my: 'Mis preajustes',
   preset_insert: 'Insertar',

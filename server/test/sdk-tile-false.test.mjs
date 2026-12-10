@@ -169,7 +169,7 @@ test('every place that adds a widget to a page checks it', () => {
 });
 
 test('the + panel\'s Installed filter says a bar-only widget lives in the bar, not "none yet"', () => {
-  const src = read('../js/grid/dashboard-palette.js');
+  const src = read('../js/grid/palette-empty.js');
   const at = src.indexOf("const barOnly = !safe");
   assert.ok(at > 0, 'the empty state looks for installed bar-only widgets');
   assert.match(src.slice(at, at + 400), /tile === false[\s\S]*palette_store_bar_only/);

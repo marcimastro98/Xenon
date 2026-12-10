@@ -4149,6 +4149,8 @@ module.exports = {
   palette_tab_title: '添加为标签页',
   palette_close: '关闭',
   preset_save: '保存预设',
+  preset_save_tab: '将此标签页保存为预设',
+  preset_saved: '已保存到我的预设',
   preset_save_page: '保存页面',
   preset_my: '我的预设',
   preset_insert: '插入',

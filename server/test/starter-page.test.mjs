@@ -14,6 +14,7 @@ const require = createRequire(import.meta.url);
 const src = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const TABLE = src('shared/src/starter-presets.js');
 const INSTANCES = src('js/dashboard-instances.js');
+const TILE_DATA = src('js/presets/preset-tile-data.js');
 const PRESETS = src('js/presets/dashboard-presets.js');
 const TRIAL = src('js/look/look-trial.js');
 const PAGE = src('js/starter-presets/starter-page.js');
@@ -61,6 +62,7 @@ function load({ placed = [], pages = 1, can = {}, found = [], table = true, copi
   if (table) vm.runInContext(TABLE, ctx);
   vm.runInContext(INSTANCES, ctx);
   if (!copies) ctx.DashboardInstances = { ...ctx.DashboardInstances, isDuplicable: () => false };
+  vm.runInContext(TILE_DATA, ctx);
   vm.runInContext(PRESETS, ctx);
   vm.runInContext(TRIAL, ctx);
   vm.runInContext(PAGE, ctx);
