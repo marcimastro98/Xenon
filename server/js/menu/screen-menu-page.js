@@ -26,6 +26,17 @@
   let staying = false;   // a result's button turned this window into another screen
   let view = null;
   let settings = null;   // the hub's, for the pages of Settings this setup leaves out
+  let detachGamepad = null;
+
+  function syncGamepad() {
+    const enabled = !(settings && settings.layers && settings.layers.menuPad === false);
+    if (enabled && !detachGamepad && view && window.MenuGamepad) {
+      detachGamepad = MenuGamepad.forMenu(window, root, view, close);
+    } else if (!enabled && detachGamepad) {
+      detachGamepad();
+      detachGamepad = null;
+    }
+  }
 
   // ── Theme and language, as the other layer pages apply them ──
   function resolveAppearance(mode) {
@@ -59,6 +70,7 @@
     const next = normalizeLangCode(hs.language);
     if (next && i18n[next]) lang = next;
     el.lang = lang;
+    syncGamepad();
   }
 
   function translateFrame() {
@@ -191,7 +203,7 @@
     let left = '';
     try { left = back ? sessionStorage.getItem(SECTION_KEY) || '' : ''; } catch (e) { /* the server's section */ }
     if (left || (state && state.section)) view.show(left || state.section);
-    if (window.MenuGamepad) MenuGamepad.forMenu(window, root, view, close);
+    syncGamepad();
     await view.load();
     // Like a launcher: the window opens ready to type a function's name.
     const find = root.querySelector('.xm-find');
