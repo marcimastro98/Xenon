@@ -164,6 +164,71 @@ body:not([data-panel]) .side-panel .device-caption { display: none; }
   outline-offset: -4px;
 }
 
+/* A System card while the layout is edited. Its keys float over its top right corner and
+   used to cover its name on a narrow card (CPU read "C", Speaker "Sp") and to run out of a
+   short one (a low System tile on the Edge). The card now keeps room for them and shows only
+   its name beside them, its readings back when editing ends, and a narrow card measures
+   itself and takes smaller keys.
+   --card-key is a key's size, --card-keys-pad the plate round the keys (3px in, 1px border),
+   --card-keys-room their width with the 7px inset. */
+body:not(.tile-styling).layout-editing .side-panel [data-system-card] {
+  container: syscard / inline-size;
+  --card-key: 28px;
+  --card-keys-pad: 8px;
+  --card-keys-room: 140px;
+}
+body:not(.tile-styling).layout-editing .side-panel [data-system-card] > .layout-controls {
+  box-sizing: border-box;
+  height: calc(var(--card-key) + var(--card-keys-pad));
+  top: max(2px, min(7px, calc((100% - var(--card-key) - var(--card-keys-pad)) / 2)));
+}
+body:not(.tile-styling).layout-editing .side-panel [data-system-card] > .layout-controls .layout-control-btn { height: 100%; width: auto; min-width: 0; aspect-ratio: 1; }
+/* Network has a fifth key (its source). */
+body:not(.tile-styling).layout-editing .side-panel [data-system-card]:has(> .layout-controls > :nth-child(5)) { --card-keys-more: 31px; }
+body:not(.tile-styling).layout-editing .side-panel [data-system-card] > .layout-controls svg { width: min(15px, 60%); height: min(15px, 60%); }
+body:not(.tile-styling).layout-editing .side-panel [data-system-card] :is(.stat-head-name, .stat-head-right, .stat-head-temp, .stat-head-value, .device-name, .device-chevron, .vol-value) { display: none; }
+/* The reading under the name too: in a low card it showed as the top half of its digits. */
+body:not(.tile-styling).layout-editing .side-panel .stat-box[data-system-card] > :not(.stat-head, .layout-controls) { display: none; }
+body:not(.tile-styling).layout-editing .side-panel [data-system-card] .stat-head > :first-child { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+body:not(.tile-styling).layout-editing .side-panel [data-system-card] :is(.stat-head, .vol-header) { padding-right: calc(var(--card-keys-room) + var(--card-keys-more, 0px)); }
+body:not(.tile-styling).layout-editing .side-panel [data-system-card] .device-info { margin-right: calc(var(--card-keys-room) + var(--card-keys-more, 0px)); }
+body:not(.tile-styling).layout-editing .side-panel [data-system-card] :is(.device-label, .vol-title) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A short audio tab shows the device's name in place of its label: editing, the label. */
+body:not(.tile-styling).layout-editing .side-panel [data-system-card] .device-label { display: block; }
+/* The device's own icon says speaker or microphone: on a narrow row its name gets the room. */
+@container syscard (max-width: 204px) { .device-icon { display: none; } }
+/* Smaller keys only where 28px ones cannot fit (a card under about 170px, 144 inside its
+   padding, which the query measures): a finger needs every pixel (a Steam Deck).
+   A narrow stat card is too narrow for its name beside even those: the keys go to its
+   bottom, under the name, where the hidden readings were. */
+@container syscard (max-width: 144px) {
+  .layout-controls[data-layout-kind="card"] { --card-key: 22px; --card-keys-pad: 6px; right: 5px; gap: 2px; padding: 2px; }
+  :is(.vol-header, .device-info) { --card-keys-room: 110px; }
+  .stat-head { --card-keys-room: 0px; --card-keys-more: 0px; }
+  body:not(.tile-styling).layout-editing .side-panel .stat-box[data-system-card] > .layout-controls[data-layout-kind="card"] { top: auto; bottom: 4px; }
+}
+/* A low System tile (a short strip on the Edge) shares its height among four rows of cards,
+   a sliver each once the edit bar takes its own row. While editing, a low tile lays the cards
+   side by side in as many columns as fit, so each is tall enough for its name and keys, and
+   keeps the keys beside the name: under it there is no room. The tile measures its height
+   only here, in a grid tile on the dashboard: stacked on a phone or in a layer, it grows with
+   its cards. */
+:root:not(.is-stacked) body:not(.tile-styling).layout-editing .grid-stack .side-panel .system-block { container: sysblock / size; }
+/* No card gets shorter than its keys: a tile too small for them all scrolls instead. */
+body:not(.tile-styling).layout-editing .side-panel .system-block { overflow-y: auto; }
+body:not(.tile-styling).layout-editing .side-panel .system-block > .system-grid { flex-shrink: 0; }
+body:not(.tile-styling).layout-editing .side-panel .stat-box[data-system-card] { min-height: calc(var(--card-key) + var(--card-keys-pad) + 6px); }
+@container sysblock (max-height: 230px) {
+  .system-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .system-grid > [data-system-card][data-system-card-fill] { grid-column: auto; }
+  .system-grid > [data-system-card]:has(> .layout-controls > :nth-child(5)) { grid-column: 1 / -1; }
+  body:not(.tile-styling).layout-editing .side-panel .stat-box[data-system-card] > .layout-controls[data-layout-kind="card"] {
+    top: max(2px, min(7px, calc((100% - var(--card-key) - var(--card-keys-pad)) / 2)));
+    bottom: auto;
+  }
+  @container syscard (max-width: 144px) { .stat-head { --card-keys-room: 110px; --card-keys-more: 24px; } }
+}
+
 /* The hide / move-page pair used to float over a tile's top-right corner, so
    the System tabs, the calendar nav and the Deck bar reserved room for it while
    editing. It now lives in the tile's edit bar (DashboardGrid.css), above the

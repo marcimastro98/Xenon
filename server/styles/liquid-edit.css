@@ -63,14 +63,20 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-:root[data-style="liquid"] body:not(.tile-styling).layout-editing [data-system-card] .stat-head { padding-right: 126px; }
+/* The keys have no plate here: 4 x 28px, 3px apart, 7px in (DashboardLayoutEditor.css). */
+:root[data-style="liquid"] body:not(.tile-styling).layout-editing .side-panel [data-system-card] { --card-keys-pad: 0px; --card-keys-room: 132px; }
+@container syscard (max-width: 144px) {
+  :root[data-style="liquid"] .layout-controls[data-layout-kind="card"] { --card-keys-pad: 0px; padding: 0; }
+  :root[data-style="liquid"] :is(.vol-header, .device-info) { --card-keys-room: 104px; }
+}
 /* The volume bar runs the card's whole width, its percentage and mute key at the right end,
    right under the keys: they showed through the clear keys and hid the last one (a Steam
-   Deck, 10 Dec 2026). The bar steps aside for the four keys (4 x 28px, 3px apart, 7px in)
-   and, like the other cards while the layout is edited, shows its name: the percentage
-   ran into it on a narrow tile. */
+   Deck, 10 Dec 2026). The bar steps aside for the keys. As upright strips (a tall tile) the
+   strip stands in the middle, clear of the keys, and needs no room. */
 :root[data-style="liquid"]:not(.is-phone) body:not(.tile-styling).layout-editing :is(.system-audio-pane, .audio-panel) .volume-wrap[data-system-card] { padding-right: 134px; }
-:root[data-style="liquid"]:not(.is-phone) body:not(.tile-styling).layout-editing :is(.system-audio-pane, .audio-panel) .volume-wrap[data-system-card] .vol-value { visibility: hidden; }
+@container syspane (min-width: 240px) and (min-height: 300px) {
+  :root[data-style="liquid"]:not(.is-phone) body:not(.tile-styling).layout-editing :is(.system-audio-pane, .audio-panel) .volume-wrap[data-system-card]:not([data-fit="1"]) { padding-right: 0; }
+}
 
 /* The tile's keys sit on the tile, not on black plates. Danger is said on hover and by
    the icon: red on every tile at rest reads as an alarm on the whole dashboard. */

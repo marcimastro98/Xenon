@@ -34,6 +34,12 @@ body:not([data-panel]) .system-audio-pane:not([hidden]) {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+/* While the layout is edited each row carries its own keys (about 120px): in a narrow tall
+   pane two rows side by side left no room for their names, so they stack. A short pane keeps
+   them side by side, names cut, so a finger still reaches both without scrolling. */
+@container syspane (max-width: 359.98px) and (min-height: 300px) {
+  body:not(.tile-styling).layout-editing .system-audio-pane .device-section { grid-template-columns: 1fr; }
+}
 
 /* The app list carries the `hidden` attribute while nothing plays, and its own
    display rule above would otherwise keep an empty bordered strip on screen. */
