@@ -5309,7 +5309,7 @@ module.exports = {
   cw_act_youtubeplayer: 'YouTube-video\'s in deze widget afspelen',
   cw_stream_obs: 'OBS-status (scène, opname)',
   cw_stream_discord: 'Discord-spraakstatus',
-  cw_stream_discord_channels: 'Discord-servers, spraakkanalen en leden',
+  cw_stream_discord_channels: 'Discord-servers, kanalen en leden',
   cw_stream_discord_soundboard: 'Catalogus van het Discord-soundboard',
   cw_stream_discord_notifications: 'Inhoud van Discord-meldingen (DM’s en vermeldingen)',
   cw_stream_streamerbot: 'Streamer.bot-status & events',

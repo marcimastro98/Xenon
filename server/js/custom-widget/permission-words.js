@@ -33,7 +33,7 @@
     codex: ['cw_stream_codex', 'OpenAI Codex plan usage'],
     obs: ['cw_stream_obs', 'OBS status (scene, recording)'],
     discord: ['cw_stream_discord', 'Discord voice status'],
-    discordChannels: ['cw_stream_discord_channels', 'Discord servers, voice channels and members'],
+    discordChannels: ['cw_stream_discord_channels', 'Discord servers, channels and members'],
     discordSoundboard: ['cw_stream_discord_soundboard', 'Discord soundboard catalog'],
     discordNotifications: ['cw_stream_discord_notifications', 'Discord notification content (DMs and mentions)'],
     streamerbot: ['cw_stream_streamerbot', 'Streamer.bot status & events'],

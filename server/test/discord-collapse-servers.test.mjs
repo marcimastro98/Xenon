@@ -12,6 +12,7 @@
 // RPC layer, and the SDK's copy of the channel list carries it too.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { readFileSync } from './browser-source.mjs';
 import { appStringsSource } from './i18n-source.mjs';
 import { engineSource } from './engine-source.mjs';
@@ -23,6 +24,14 @@ const SERVER = engineSource();
 const SETTINGS = read('../js/settings/settings.js');
 const RPC = engineSource('server/discord/discord-rpc.js');
 const CUSTOM = read('../js/custom-widget/custom-widget.js');
+const READERS = read('../js/custom-widget/stream-readers.js');
+function readers() {
+  const window = {};
+  vm.runInNewContext(READERS, { window });
+  // The answer is built in another realm: copy it into this one so deepEqual compares values.
+  const { discordChannels } = window.CustomWidgetStreamReaders;
+  return { discordChannels: (...args) => JSON.parse(JSON.stringify(discordChannels(...args))) };
+}
 const CSS = read('../components/DiscordWidget/DiscordWidget.css');
 const I18N = appStringsSource();
 const SDK_DOC = read('../../docs/WIDGET_SDK.md');
@@ -59,8 +68,8 @@ test('the state is saved to the server, not just to this tab', () => {
 
 // ── the id has to get there ────────────────────────────────────────────────
 test('the RPC layer sends a guild id with every channel', () => {
-  const enum_ = RPC.slice(RPC.indexOf('async function enumVoiceChannels'));
-  assert.match(enum_.slice(0, enum_.indexOf('async function listVoiceChannels')),
+  const enum_ = RPC.slice(RPC.indexOf('async function enumGuildChannels'));
+  assert.match(enum_.slice(0, enum_.indexOf('async function enumVoiceChannels')),
     /guildId: String\(guild\.id \|\| ''\)/);
   // …and the roster pass must not drop it on the way through.
   const roster = RPC.slice(RPC.indexOf('async function voiceRoster'));
@@ -70,9 +79,37 @@ test('the RPC layer sends a guild id with every channel', () => {
 
 test('an SDK widget on discordChannels gets the guild id too', () => {
   const loader = CUSTOM.slice(CUSTOM.indexOf('discordChannels: Object.freeze({'));
-  assert.match(loader.slice(0, 1600), /guildId: String\(c\.guildId \|\| ''\)/,
-    'the SDK rebuilds the channel objects by hand — a new field is dropped unless it is added here');
-  assert.match(SDK_DOC, /`discordChannels` — `\{ ok, channels:\[\{ id, name, guild, guildId, members:\[\] \}\] \}`/);
+  assert.match(loader.slice(0, 400), /return Readers\.discordChannels\(catalog, roster\);/,
+    'the SDK rebuilds the channel objects by hand in stream-readers.js');
+  const { channels } = readers().discordChannels(
+    { ok: true, channels: [{ id: 1, name: 'General', guild: 'One', guildId: '199737254929760257' }] },
+    { ok: true, channels: [{ id: '1', name: 'General', guild: 'One', members: [{ id: '9' }] }] },
+  );
+  assert.deepEqual(channels, [{ id: '1', name: 'General', guild: 'One', guildId: '199737254929760257', members: [{ id: '9' }] }]);
+  assert.match(SDK_DOC, /`discordChannels` — `\{ ok, channels:\[\{ id, name, guild, guildId, members:\[\] \}\], guilds:\[\{ id, name, icon, text:\[\{ id, name, type \}\] \}\] \}`/);
+});
+
+test('an SDK widget on discordChannels gets the servers, their icons and text channels', () => {
+  const { guilds, ok } = readers().discordChannels({
+    ok: true,
+    channels: [],
+    guilds: [
+      { id: '199737254929760257', name: 'One', icon: 'https://cdn.discordapp.com/icons/x.png', token: 'leak', text: [
+        { id: '5', name: 'general', type: 'text', topic: 'leak' }, null, { name: 'no id' },
+      ] },
+      { id: '199737254929760258', name: 'Two', icon: 7 },
+      { name: 'no id' },
+    ],
+  }, null);
+  assert.equal(ok, true);
+  // Rebuilt field by field: whatever else comes from the server stays out.
+  assert.deepEqual(guilds, [
+    { id: '199737254929760257', name: 'One', icon: 'https://cdn.discordapp.com/icons/x.png', text: [{ id: '5', name: 'general', type: 'text' }] },
+    { id: '199737254929760258', name: 'Two', icon: '', text: [] },
+  ]);
+  // An older engine that sends no servers: an empty list, never a broken stream.
+  assert.deepEqual(readers().discordChannels({ ok: true, channels: [] }, null).guilds, []);
+  assert.deepEqual(readers().discordChannels(null, null), { ok: false, channels: [], guilds: [] });
 });
 
 // ── grouping ───────────────────────────────────────────────────────────────

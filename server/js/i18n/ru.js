@@ -5265,7 +5265,7 @@ module.exports = {
   cw_act_youtubeplayer: 'Воспроизводить видео YouTube внутри этого виджета',
   cw_stream_obs: 'Состояние OBS (сцена, запись)',
   cw_stream_discord: 'Состояние голоса Discord',
-  cw_stream_discord_channels: 'Серверы, голосовые каналы и участники Discord',
+  cw_stream_discord_channels: 'Серверы, каналы и участники Discord',
   cw_stream_discord_soundboard: 'Каталог саундборда Discord',
   cw_stream_discord_notifications: 'Содержимое уведомлений Discord (личные сообщения и упоминания)',
   cw_stream_streamerbot: 'Состояние и события Streamer.bot',

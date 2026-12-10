@@ -312,38 +312,11 @@
     // Read from this page, no request; vitals.js also pushes on every change.
     vitals: Object.freeze({ ttl: 5000, load: async () => (window.VitalsWidget && typeof window.VitalsWidget.sdkSnapshot === 'function'
       ? window.VitalsWidget.sdkSnapshot() : { ok: false, enabled: false, meters: [] }) }),
+    // Every voice channel with who sits there, and the servers with their icons and text
+    // channels: two local reads merged and rebuilt field by field (stream-readers.js).
     discordChannels: Object.freeze({ ttl: 5000, load: async () => {
-      const [catalog, roster] = await Promise.all([
-        api('/stream/discord/channels'),
-        api('/stream/discord/roster'),
-      ]);
-      const byId = new Map();
-      if (catalog && Array.isArray(catalog.channels)) {
-        catalog.channels.forEach((c) => {
-          // guildId rides along with the guild NAME so an SDK widget can group
-          // and remember servers the way the built-in Channels tab does — by
-          // something that survives a rename and tells two servers with the
-          // same name apart.
-          if (c && c.id != null) {
-            byId.set(String(c.id), {
-              id: String(c.id), name: c.name || '', guild: c.guild || '',
-              guildId: String(c.guildId || ''), members: [],
-            });
-          }
-        });
-      }
-      if (roster && Array.isArray(roster.channels)) {
-        roster.channels.forEach((c) => {
-          if (!c || c.id == null) return;
-          const id = String(c.id);
-          const prev = byId.get(id) || { id, name: c.name || '', guild: c.guild || '', members: [] };
-          prev.name = c.name || prev.name;
-          prev.guild = c.guild || prev.guild;
-          prev.members = Array.isArray(c.members) ? c.members : [];
-          byId.set(id, prev);
-        });
-      }
-      return { ok: !!((catalog && catalog.ok) || (roster && roster.ok)), channels: Array.from(byId.values()) };
+      const [catalog, roster] = await Promise.all([api('/stream/discord/channels'), api('/stream/discord/roster')]);
+      return Readers.discordChannels(catalog, roster);
     } }),
     discordSoundboard: Object.freeze({ ttl: 60000, load: async () => {
       const data = await api('/stream/discord/sounds');

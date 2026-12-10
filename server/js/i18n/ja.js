@@ -5313,7 +5313,7 @@ module.exports = {
   cw_act_youtubeplayer: 'このウィジェット内で YouTube 動画を再生',
   cw_stream_obs: 'OBS の状態（シーン、録画）',
   cw_stream_discord: 'Discord ボイスの状態',
-  cw_stream_discord_channels: 'Discord のサーバー、ボイス チャンネル、メンバー',
+  cw_stream_discord_channels: 'Discord のサーバー、チャンネル、メンバー',
   cw_stream_discord_soundboard: 'Discord サウンドボードのカタログ',
   cw_stream_discord_notifications: 'Discord の通知内容（DM とメンション）',
   cw_stream_streamerbot: 'Streamer.bot の状態とイベント',

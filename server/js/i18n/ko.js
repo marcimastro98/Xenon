@@ -5313,7 +5313,7 @@ module.exports = {
   cw_act_youtubeplayer: '이 위젯 안에서 YouTube 동영상 재생',
   cw_stream_obs: 'OBS 상태(장면, 녹화)',
   cw_stream_discord: 'Discord 음성 상태',
-  cw_stream_discord_channels: 'Discord 서버, 음성 채널, 멤버',
+  cw_stream_discord_channels: 'Discord 서버, 채널, 멤버',
   cw_stream_discord_soundboard: 'Discord 사운드보드 카탈로그',
   cw_stream_discord_notifications: 'Discord 알림 내용(DM 및 멘션)',
   cw_stream_streamerbot: 'Streamer.bot 상태 및 이벤트',

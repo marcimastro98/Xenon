@@ -5320,7 +5320,7 @@ module.exports = {
   cw_act_youtubeplayer: 'Riproduci video YouTube dentro questo widget',
   cw_stream_obs: 'Stato OBS (scena, registrazione)',
   cw_stream_discord: 'Stato voce Discord',
-  cw_stream_discord_channels: 'Server, canali vocali e partecipanti Discord',
+  cw_stream_discord_channels: 'Server, canali e partecipanti Discord',
   cw_stream_discord_soundboard: 'Catalogo Soundboard Discord',
   cw_stream_discord_notifications: 'Contenuto notifiche Discord (DM e menzioni)',
   cw_stream_streamerbot: 'Stato ed eventi Streamer.bot',

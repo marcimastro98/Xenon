@@ -1,6 +1,6 @@
 'use strict';
 // What the Discord app sends turned into what the tile draws: the people in a voice channel
-// with their pictures, soundboard sounds, and notifications.
+// with their pictures, server icons, soundboard sounds, and notifications.
 
 // A Discord snowflake id (channel/guild/user) is a run of digits. Validate any
 // channel id from the wire before sending it to SELECT_VOICE_CHANNEL.
@@ -35,6 +35,23 @@ function avatarUrl(user) {
     ? Number(disc) % 5
     : Number((BigInt(id) >> 22n) % 6n);
   return 'https://cdn.discordapp.com/embed/avatars/' + index + '.png';
+}
+
+// A server's icon on Discord's CDN, built like avatarUrl from two checked values:
+// the guild's own id and the icon's 32-hex hash. Discord's RPC hands the icon over
+// as a whole `icon_url` (GET_GUILD) or, in a fuller guild object, as the bare
+// `icon` hash; only the hash is taken from either, and only when the URL names this
+// very guild. '' when the server has no icon (the widget draws its initials).
+const ICON_URL = /^https:\/\/cdn\.discordapp\.com\/icons\/(\d{5,25})\/((?:a_)?[0-9a-f]{32})\.[a-z]{3,4}(?:\?.*)?$/;
+function guildIconUrl(guild) {
+  const id = guild && typeof guild.id === 'string' ? guild.id.trim() : '';
+  if (!isSnowflake(id)) return '';
+  let hash = typeof guild.icon === 'string' && /^(a_)?[0-9a-f]{32}$/.test(guild.icon) ? guild.icon : '';
+  if (!hash && typeof guild.icon_url === 'string') {
+    const m = ICON_URL.exec(guild.icon_url.trim());
+    if (m && m[1] === id) hash = m[2];
+  }
+  return hash ? 'https://cdn.discordapp.com/icons/' + id + '/' + hash + '.png?size=64' : '';
 }
 
 function channelMembers(ch, cap = 50) {
@@ -121,5 +138,5 @@ function normSound(s) {
 }
 
 module.exports = {
-  isSnowflake, avatarUrl, channelMembers, isSoundId, parseSoundRef, normNotification, normSound,
+  isSnowflake, avatarUrl, guildIconUrl, channelMembers, isSoundId, parseSoundRef, normNotification, normSound,
 };

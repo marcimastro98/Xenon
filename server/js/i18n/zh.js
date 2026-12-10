@@ -5313,7 +5313,7 @@ module.exports = {
   cw_act_youtubeplayer: '在此小组件内播放 YouTube 视频',
   cw_stream_obs: 'OBS 状态（场景、录制）',
   cw_stream_discord: 'Discord 语音状态',
-  cw_stream_discord_channels: 'Discord 服务器、语音频道和成员',
+  cw_stream_discord_channels: 'Discord 服务器、频道和成员',
   cw_stream_discord_soundboard: 'Discord 音效板目录',
   cw_stream_discord_notifications: 'Discord 通知内容（私信和提及）',
   cw_stream_streamerbot: 'Streamer.bot 状态和事件',

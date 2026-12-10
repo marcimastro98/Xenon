@@ -5,6 +5,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### ✨ Added
+- **Widgets can show your Discord servers' icons and text channels.** A widget allowed to read your Discord servers and voice channels now also gets each server's picture and its text channels, in the order Discord shows them, and can open one in Discord with a tap. Until now a widget had only the voice channels, so showing the rest took a script of your own running on the PC. It is the same permission as before, now worded "Discord servers, channels and members". Widgets made in Xenon Maker can list them too. Thanks to fanatic789 on GitHub, who asked for it.
+
 ### 🐛 Fixed
 - **The buttons on the cards inside a tile answer a tap in Layout mode.** On a touchscreen (a Steam Deck, the Xeneon Edge, a tablet), a tap on a card's eye, move or size button, on the System tabs or on the buttons above a tile did nothing while you edited the layout, though a mouse click worked. After such a tap, dragging a tile with your finger also stopped working until the dashboard was reloaded. Both work now, and a finger that slides off a button still does not press it. While you edit, a System card's buttons also no longer cover the card: it shows its name beside them (its readings come back when you finish), a narrow card gets smaller buttons, the Volume bar steps aside for them, and a low System tile, such as a short strip on the Edge, puts its cards side by side so each has room for its name and buttons (a tile too small for all of them scrolls). Thanks to daftMOOSE, a beta tester on Discord, who reported it.
 - **Hiding a card no longer leaves half a row empty.** In the System tile, a card left alone in its row, after you hide the one beside it or when a card is not available on your PC (FPS on a Mac), now takes the whole row. Show the card again and both go back side by side. Thanks to Wayfinder, a beta tester on Discord, who reported it.

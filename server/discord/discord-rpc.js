@@ -42,7 +42,7 @@ const normalizeDiscordCreds = makeCredsNormalizer({ userId: 40, username: 100, s
 // ── Pure helpers (unit-tested; no I/O) ──────────────────────────────────────
 
 const {
-  isSnowflake, avatarUrl, channelMembers, isSoundId, parseSoundRef, normNotification, normSound,
+  isSnowflake, avatarUrl, guildIconUrl, channelMembers, isSoundId, parseSoundRef, normNotification, normSound,
 } = require('./rpc-shapes.js');
 
 const { makeWatch } = require('./rpc-watch.js');
@@ -101,7 +101,7 @@ function createDiscordProvider(deps) {
   const speaking = new Set();  // user ids currently speaking in the watched channel
 
   const {
-    selfUserId, listVoiceChannels, voiceRoster, currentChannelId, listSoundboardSounds,
+    selfUserId, listVoiceChannels, channelCatalog, voiceRoster, currentChannelId, listSoundboardSounds,
     playSoundboard, voiceState,
   } = makeVoiceReads({ creds, watchState, command });
 
@@ -254,7 +254,7 @@ function createDiscordProvider(deps) {
 
   // NB: getAccessToken stays a private closure — never exposed on the provider, so
   // no consumer (or generic forwarding layer) can pull a live token off it.
-  return { configured, status, login, logout, runAction, openTextChannel, listVoiceChannels, listSoundboardSounds, voiceRoster, voiceState, watchVoice, notifStatus, holdingUserOverrides, close };
+  return { configured, status, login, logout, runAction, openTextChannel, listVoiceChannels, channelCatalog, listSoundboardSounds, voiceRoster, voiceState, watchVoice, notifStatus, holdingUserOverrides, close };
 }
 
 module.exports = {
@@ -273,6 +273,7 @@ module.exports = {
   userVolumeFor,
   channelMembers,
   avatarUrl,
+  guildIconUrl,
   encodeFrame,
   createDecoder,
   notifScopeState,

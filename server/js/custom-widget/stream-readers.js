@@ -134,5 +134,34 @@
     return out;
   }
 
-  window.CustomWidgetStreamReaders = { netPath, airflow, bit, homeEvents, agenda };
+  // Discord's voice channels (GET /stream/discord/channels) merged with who sits in each
+  // (GET /stream/discord/roster), and the servers in Discord's order with their icon and text
+  // channels. guildId rides along with the server's NAME so a widget can group and remember
+  // servers the way the built-in Channels tab does: by something that survives a rename and
+  // tells two servers with the same name apart.
+  function discordChannels(catalog, roster) {
+    const byId = new Map();
+    for (const c of Array.isArray(catalog?.channels) ? catalog.channels : []) {
+      if (c?.id == null) continue;
+      byId.set(String(c.id), { id: String(c.id), name: c.name || '', guild: c.guild || '', guildId: String(c.guildId || ''), members: [] });
+    }
+    for (const c of Array.isArray(roster?.channels) ? roster.channels : []) {
+      if (c?.id == null) continue;
+      const id = String(c.id);
+      const prev = byId.get(id) || { id, name: c.name || '', guild: c.guild || '', members: [] };
+      prev.name = c.name || prev.name;
+      prev.guild = c.guild || prev.guild;
+      prev.members = Array.isArray(c.members) ? c.members : [];
+      byId.set(id, prev);
+    }
+    const guilds = (Array.isArray(catalog?.guilds) ? catalog.guilds : []).filter((g) => g?.id != null).map((g) => ({
+      id: String(g.id), name: g.name || '', icon: typeof g.icon === 'string' ? g.icon : '',
+      text: (Array.isArray(g.text) ? g.text : []).filter((t) => t?.id != null).map((t) => ({
+        id: String(t.id), name: t.name || '', type: String(t.type || 'text'),
+      })),
+    }));
+    return { ok: !!(catalog?.ok || roster?.ok), channels: Array.from(byId.values()), guilds };
+  }
+
+  window.CustomWidgetStreamReaders = { netPath, airflow, bit, homeEvents, agenda, discordChannels };
 })();

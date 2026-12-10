@@ -41,10 +41,11 @@ const branches = {
 
   'GET /stream/discord/channels': async (_req, _res, { json }) => {
     // Voice channels across the user's guilds, for the Deck editor's join picker
-    // and the dashboard widget's channel list. Returns {ok:false} (not an error)
+    // and the dashboard widget's channel list, plus the servers with their icons
+    // and text channels for the SDK's discordChannels. Empty lists (not an error)
     // when Discord is offline so callers fall back to a typed channel-id field.
-    try { json({ ok: true, channels: await discordLink.rpc.listVoiceChannels() }); }
-    catch (e) { json({ ok: false, channels: [], error: String((e && e.message) || e) }); }
+    try { json({ ok: true, ...(await discordLink.rpc.channelCatalog()) }); }
+    catch (e) { json({ ok: false, channels: [], guilds: [], error: String((e && e.message) || e) }); }
   },
 
   'GET /stream/discord/sounds': async (_req, _res, { json }) => {

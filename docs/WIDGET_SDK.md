@@ -507,7 +507,7 @@ The payloads are the dashboard's own SSE events, unmodified:
 - `codex` — OpenAI Codex plan usage: the plan's usage windows, tokens per day and how many sessions are working. Numbers only, never a folder, a project, a conversation or a command. See *OpenAI Codex plan usage* below
 - `obs` — OBS state (current scene, recording/streaming flags, audio sources)
 - `discord` — Discord voice state (connected, mute/deafen, current channel, speaking) plus `members[]` for the channel the user is in: `{ id, name, avatar, mute, deaf, speaking, volume, localMute }`. `avatar` is the public address of that person's Discord avatar (`https://cdn.discordapp.com/...`, never empty for a real member: Discord's default avatar when they have none); to draw it, declare `cdn.discordapp.com` in your manifest `hosts` and load it through the image proxy, like any picture from the web (see *Artwork that stays cached* below). `mute`/`deaf` are that person's own mic state; `volume` (0-200, `null` if unreported) and `localMute` are what THIS machine hears — the pair `discordUserVol` writes
-- `discordChannels` — `{ ok, channels:[{ id, name, guild, guildId, members:[] }] }`; Discord voice-channel catalog merged with the live roster (same `members[]` shape). `guild` is the server's name and `guildId` its snowflake — group by the id, not the name: it survives a rename and tells two servers that share a name apart
+- `discordChannels` — `{ ok, channels:[{ id, name, guild, guildId, members:[] }], guilds:[{ id, name, icon, text:[{ id, name, type }] }] }`; Discord voice-channel catalog merged with the live roster (same `members[]` shape). `guild` is the server's name and `guildId` its snowflake — group by the id, not the name: it survives a rename and tells two servers that share a name apart. `guilds` (v5.3.3) lists the servers in the order Discord gives them, up to 30, each with its `icon` (the server's picture on `cdn.discordapp.com`, or `''` when it has none: declare that host and load it through `/sdk/asset/`, like an avatar) and its `text` channels, up to 100 per server, in Discord's order: `type` is `text`, `announcement`, `forum` or `media`. A text channel's `id` is what [`discordOpenChat`](#5d-bis-replying-to-a-message-discordopenchat-v500) opens, and what `channelId` of a `discordNotifications` item matches, so a widget can mark the channel a message came in. Categories, threads and stage channels are not listed. A server whose channels cannot be read is left out, so build the rail from `guilds` and from `channels`' `guildId` together
 - `discordSoundboard` — `{ ok, sounds:[{ id, guildId, name, guild }] }`; the soundboard catalog available to the connected Discord account
 - `discordNotifications` — `{ ok, enabled, hide, state, items:[{ id, at, title, body, icon, channelId, messageType }] }`; private DM/mention notifications, with the user's privacy setting preserved. `icon` is the sender's picture on `cdn.discordapp.com` (declare that host to show it), `channelId` is what [`discordOpenChat`](#5d-bis-replying-to-a-message-discordopenchat-v500) opens. Request this grant only when the widget genuinely displays notification content
 - `streamerbot` — Streamer.bot connection state, globals, and activity events
@@ -3367,6 +3367,9 @@ PC with that chat open, and starts Discord first when it is closed.
 // channelId comes from an item of the discordNotifications stream
 action: { type: 'discordOpenChat', channel: item.channelId }
 ```
+
+Since v5.3.3 `channel` can also be the `id` of a server's text channel from
+`guilds[].text` of the `discordChannels` stream: Discord opens that channel.
 
 - `ok: true` means the chat is on screen. `ok: false` covers everything else,
   including Discord opening without the chat, so say the user has to find it

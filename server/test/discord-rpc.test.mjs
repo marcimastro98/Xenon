@@ -730,6 +730,75 @@ test('provider.voiceRoster lists each voice channel with its current members', a
   p.close();
 });
 
+test('provider.channelCatalog lists the servers with their icons and text channels', async () => {
+  const tokensFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'xdc-')), 'tokens.json');
+  fs.writeFileSync(tokensFile, JSON.stringify({ discord: { accessToken: 'tok', refreshToken: 'r', expiresAt: Date.now() + 3600_000, username: 'me' } }));
+  const hash = '0123456789abcdef0123456789abcdef';
+  const asked = [];
+  const p = dc.createDiscordProvider({
+    clientId: 'id', clientSecret: 'secret', tokensFile,
+    connect: () => Promise.resolve(fakePipe((cmd, args) => {
+      asked.push(cmd);
+      if (cmd === 'GET_GUILDS') return { guilds: [
+        { id: '199737254929760257', name: 'Server One' },
+        { id: '199737254929760258', name: 'Server Two' },
+      ] };
+      if (cmd === 'GET_GUILD') {
+        // Server Two's answer names another server's icon: it must not be taken.
+        if (args.guild_id === '199737254929760257') return { id: args.guild_id, name: 'Server One', icon_url: `https://cdn.discordapp.com/icons/199737254929760257/${hash}.jpg` };
+        // …and here it even claims to be that other server.
+        if (args.guild_id === '199737254929760258') return { id: '199737254929760257', name: 'Server Two', icon_url: `https://cdn.discordapp.com/icons/199737254929760257/${hash}.jpg` };
+        return { id: args.guild_id, name: 'Server Two', icon_url: `https://cdn.discordapp.com/icons/199737254929760257/${hash}.jpg` };
+      }
+      if (cmd === 'GET_CHANNELS') {
+        if (args.guild_id === '199737254929760258') return { channels: [{ id: '300000000000000001', name: 'lobby', type: 2 }] };
+        return { channels: [
+          { id: '100000000000000001', name: 'Info', type: 4 },          // category: left out
+          { id: '100000000000000002', name: 'general', type: 0 },
+          { id: '100000000000000003', name: 'news', type: 5 },
+          { id: '100000000000000004', name: 'General', type: 2 },      // voice
+          { id: '100000000000000005', name: 'help', type: 15 },
+          { id: '100000000000000006', name: 'clips', type: 16 },
+          { id: '100000000000000007', name: 'Stage', type: 13 },       // stage: left out
+          { id: 'not-an-id', name: 'broken', type: 0 },               // not a snowflake: left out
+          { id: '100000000000000008', name: 'proto', type: 'constructor' }, // not a channel type: left out
+          { id: '100000000000000009', name: 'string', type: '0' },        // a type is a number
+        ] };
+      }
+      return {};
+    })),
+  });
+  const r = await p.channelCatalog();
+  assert.deepEqual(r.channels, [
+    { id: '100000000000000004', name: 'General', guild: 'Server One', guildId: '199737254929760257' },
+    { id: '300000000000000001', name: 'lobby', guild: 'Server Two', guildId: '199737254929760258' },
+  ]);
+  assert.deepEqual(r.guilds, [
+    { id: '199737254929760257', name: 'Server One', icon: `https://cdn.discordapp.com/icons/199737254929760257/${hash}.png?size=64`, text: [
+      { id: '100000000000000002', name: 'general', type: 'text' },
+      { id: '100000000000000003', name: 'news', type: 'announcement' },
+      { id: '100000000000000005', name: 'help', type: 'forum' },
+      { id: '100000000000000006', name: 'clips', type: 'media' },
+    ] },
+    { id: '199737254929760258', name: 'Server Two', icon: '', text: [] },
+  ]);
+  // The icons are kept: the next read asks Discord for the channels again, not for the icons.
+  const before = asked.filter((c) => c === 'GET_GUILD').length;
+  assert.equal(before, 2);
+  await p.channelCatalog();
+  assert.equal(asked.filter((c) => c === 'GET_GUILD').length, before);
+  p.close();
+});
+
+test('provider.channelCatalog degrades to empty lists when not connected', async () => {
+  const p = dc.createDiscordProvider({
+    clientId: 'id', clientSecret: 'secret',
+    tokensFile: path.join(os.tmpdir(), 'no-such-tokens.json'),
+    connect: () => Promise.reject(new Error('discord_not_running')),
+  });
+  assert.deepEqual(await p.channelCatalog(), { channels: [], guilds: [] });
+});
+
 test('provider.voiceRoster degrades to { ok:false } when not connected', async () => {
   const p = dc.createDiscordProvider({
     clientId: 'id', clientSecret: 'secret',
@@ -1166,6 +1235,25 @@ test('avatarUrl builds Discord CDN addresses from a checked id and hash', () => 
   assert.equal(dc.avatarUrl({ id, avatar: hash }), `https://cdn.discordapp.com/avatars/${id}/${hash}.png?size=64`);
   // Animated: the .png is the still first frame, calmer on a dashboard.
   assert.equal(dc.avatarUrl({ id, avatar: 'a_' + hash }), `https://cdn.discordapp.com/avatars/${id}/a_${hash}.png?size=64`);
+});
+
+test('guildIconUrl takes only the hash, and only for the same server', () => {
+  const id = '199737254929760257';
+  const hash = '0123456789abcdef0123456789abcdef';
+  const want = `https://cdn.discordapp.com/icons/${id}/${hash}.png?size=64`;
+  assert.equal(dc.guildIconUrl({ id, icon: hash }), want);
+  assert.equal(dc.guildIconUrl({ id, icon_url: `https://cdn.discordapp.com/icons/${id}/${hash}.jpg` }), want);
+  assert.equal(dc.guildIconUrl({ id, icon_url: `https://cdn.discordapp.com/icons/${id}/a_${hash}.gif?size=128` }),
+    `https://cdn.discordapp.com/icons/${id}/a_${hash}.png?size=64`);
+  for (const bad of [
+    `https://cdn.discordapp.com/icons/199737254929760258/${hash}.jpg`,   // another server's icon
+    `https://evil.example/icons/${id}/${hash}.jpg`,
+    `https://cdn.discordapp.com/icons/${id}/${hash}.jpg/../../x`,
+    'javascript:alert(1)',
+    null,
+  ]) assert.equal(dc.guildIconUrl({ id, icon_url: bad }), '', String(bad));
+  assert.equal(dc.guildIconUrl({ id, icon: 'not-a-hash' }), '');
+  assert.equal(dc.guildIconUrl({ id: 'x', icon: hash }), '');
 });
 
 test('avatarUrl falls back to Discord\'s own default avatar', () => {

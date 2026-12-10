@@ -1108,7 +1108,7 @@ parent.postMessage({ xenonSdk:1, type:'hello' }, '*');</code></pre>
             <tr><td><code>claude</code></td><td>Local Claude Code usage aggregate (the "Xenon Pulse" data).</td></tr>
             <tr><td><code>obs</code></td><td>OBS state: current scene, recording / streaming flags, audio sources.</td></tr>
             <tr><td><code>discord</code></td><td>Discord voice: connected, mute / deafen, channel, who's speaking.</td></tr>
-            <tr><td><code>discordChannels</code></td><td>Discord servers, voice channels and their live member roster. Lazy: request a refresh when the Channels view opens.</td></tr>
+            <tr><td><code>discordChannels</code></td><td>Discord servers with their icons, voice channels with their live member roster, and each server's text channels (an id <code>discordOpenChat</code> opens). Lazy: request a refresh when the Channels view opens.</td></tr>
             <tr><td><code>discordSoundboard</code></td><td>The connected account's Soundboard catalog. Lazy and cached for 60 seconds.</td></tr>
             <tr><td><code>discordNotifications</code></td><td>Private DM / mention notifications, respecting the user's privacy setting. <b>Privacy:</b> request this separate grant only when notification content is essential.</td></tr>
             <tr><td><code>streamerbot</code></td><td>Streamer.bot connection, globals and activity events.</td></tr>

@@ -5184,7 +5184,7 @@ module.exports = {
   cw_act_youtubeplayer: 'YouTube-Videos in diesem Widget abspielen',
   cw_stream_obs: 'OBS-Status (Szene, Aufnahme)',
   cw_stream_discord: 'Discord-Sprachstatus',
-  cw_stream_discord_channels: 'Discord-Server, Sprachkanäle und Mitglieder',
+  cw_stream_discord_channels: 'Discord-Server, Kanäle und Mitglieder',
   cw_stream_discord_soundboard: 'Katalog des Discord-Soundboards',
   cw_stream_discord_notifications: 'Inhalt der Discord-Benachrichtigungen (DMs und Erwähnungen)',
   cw_stream_streamerbot: 'Streamer.bot-Status & Ereignisse',

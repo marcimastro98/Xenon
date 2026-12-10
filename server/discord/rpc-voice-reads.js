@@ -1,10 +1,10 @@
 'use strict';
-// What Discord is asked about voice: the voice channels, who is in them, the channel the user
-// is in, the soundboard, and the full voice state the tile shows.
+// What Discord is asked about voice: the servers and their channels, who is in them, the channel
+// the user is in, the soundboard, and the full voice state the tile shows.
 
-const { GUILD_VOICE } = require('./rpc-limits.js');
+const { GUILD_VOICE, TEXT_KINDS, MAX_TEXT_PER_GUILD, GUILD_ICON_TTL_MS } = require('./rpc-limits.js');
 const {
-  isSnowflake, channelMembers, isSoundId, parseSoundRef, normSound,
+  isSnowflake, guildIconUrl, channelMembers, isSoundId, parseSoundRef, normSound,
 } = require('./rpc-shapes.js');
 
 function makeVoiceReads({ creds, watchState, command }) {
@@ -16,30 +16,83 @@ function makeVoiceReads({ creds, watchState, command }) {
     catch { return ''; }
   }
 
-  // Enumerate the user's guild voice channels (id/name/guild/guildId), capped.
-  // Shared by the editor picker (listVoiceChannels) and the widget roster
-  // (voiceRoster). Best-effort: a guild we can't read is skipped.
+  // Enumerate the user's guilds and their channels, capped: the voice channels
+  // (id/name/guild/guildId) and, per guild, its text channels. Shared by the editor
+  // picker (listVoiceChannels), the widget roster (voiceRoster) and the SDK's
+  // discordChannels catalog (channelCatalog). One GET_CHANNELS per guild answers
+  // both lists. Best-effort: a guild we can't read is skipped.
   //
   // guildId rides along with the name because the widget's Channels tab remembers
   // which servers the user collapsed, and it has to remember them by something
   // that survives a rename — and that tells two servers with the same name apart.
-  async function enumVoiceChannels(cap) {
+  async function enumGuildChannels(cap) {
     const g = await command('GET_GUILDS');
-    const guilds = (g && Array.isArray(g.guilds)) ? g.guilds.slice(0, 30) : [];
-    const out = [];
+    const guilds = Array.isArray(g?.guilds) ? g.guilds.slice(0, 30) : [];
+    const voice = [];
+    const servers = [];
     for (const guild of guilds) {
-      if (out.length >= cap) break;
+      if (voice.length >= cap) break;
       try {
         const ch = await command('GET_CHANNELS', { guild_id: guild.id });
-        const chans = (ch && Array.isArray(ch.channels)) ? ch.channels : [];
+        const chans = Array.isArray(ch?.channels) ? ch.channels : [];
+        const text = [];
         for (const c of chans) {
-          if (c.type === GUILD_VOICE && out.length < cap) {
-            out.push({ id: String(c.id), name: c.name || '', guild: guild.name || '', guildId: String(guild.id || '') });
+          if (c.type === GUILD_VOICE && voice.length < cap) {
+            voice.push({ id: String(c.id), name: c.name || '', guild: guild.name || '', guildId: String(guild.id || '') });
+          } else if (Object.hasOwn(TEXT_KINDS, c.type) && typeof c.type === 'number' && text.length < MAX_TEXT_PER_GUILD && isSnowflake(String(c.id))) {
+            text.push({ id: String(c.id), name: c.name || '', type: TEXT_KINDS[c.type] });
           }
         }
+        if (isSnowflake(String(guild.id || ''))) servers.push({ guild, text });
       } catch { /* skip unreadable guild */ }
     }
-    return out;
+    return { voice, servers };
+  }
+
+  async function enumVoiceChannels(cap) {
+    return (await enumGuildChannels(cap)).voice;
+  }
+
+  // Server icons, kept for GUILD_ICON_TTL_MS: GET_GUILDS names the servers but has
+  // no icon, so each one costs a GET_GUILD. Read in small parallel batches, and a
+  // server whose read fails keeps the icon it had (or none).
+  const guildIcons = new Map();   // guild id -> { url, at }
+  async function iconsFor(guilds) {
+    const now = Date.now();
+    const stale = guilds.filter((g) => {
+      const known = guildIcons.get(String(g.id));
+      return !known || now - known.at > GUILD_ICON_TTL_MS;
+    });
+    const BATCH = 6;
+    for (let i = 0; i < stale.length; i += BATCH) {
+      await Promise.all(stale.slice(i, i + BATCH).map(async (g) => {
+        const id = String(g.id);
+        let url = guildIconUrl({ id, icon: g.icon, icon_url: g.icon_url });
+        if (!url) {
+          try { url = guildIconUrl({ ...(await command('GET_GUILD', { guild_id: id })), id }); }  // the asked id wins
+          catch { url = guildIcons.get(id)?.url || ''; }
+        }
+        guildIcons.set(id, { url, at: now });
+      }));
+    }
+    for (const id of guildIcons.keys()) {
+      if (!guilds.some((g) => String(g.id) === id)) guildIcons.delete(id);
+    }
+    return (id) => guildIcons.get(String(id))?.url || '';
+  }
+
+  // The SDK's discordChannels catalog: every voice channel, and the servers in
+  // Discord's order, each with its icon and its text channels. A text channel's id
+  // is what discordOpenChat opens. Degrades to empty lists when Discord is offline.
+  async function channelCatalog() {
+    try {
+      const { voice, servers } = await enumGuildChannels(300);
+      const icon = await iconsFor(servers.map((s) => s.guild));
+      const guilds = servers.map(({ guild, text }) => ({
+        id: String(guild.id), name: guild.name || '', icon: icon(guild.id), text,
+      }));
+      return { channels: voice, guilds };
+    } catch { return { channels: [], guilds: [] }; }
   }
 
   // Voice channels across the user's guilds, for the editor picker. Degrades to []
@@ -185,7 +238,7 @@ function makeVoiceReads({ creds, watchState, command }) {
 
 
   return {
-    selfUserId, listVoiceChannels, voiceRoster, currentChannelId, listSoundboardSounds,
+    selfUserId, listVoiceChannels, channelCatalog, voiceRoster, currentChannelId, listSoundboardSounds,
     playSoundboard, voiceState,
   };
 }

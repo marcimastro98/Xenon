@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5848,
+  "total": 5844,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -368,7 +368,7 @@
     "server/js/ai/attachments.js complexity/useOptionalChain": 2,
     "server/js/ai/audio-feedback.js suspicious/useIterableCallbackReturn": 1,
     "server/js/ai/bit-chat-full.js complexity/useArrowFunction": 1,
-    "server/js/ai/bit-chat-full.js complexity/useOptionalChain": 5,
+    "server/js/ai/bit-chat-full.js complexity/useOptionalChain": 4,
     "server/js/ai/bit-chat-model.js complexity/useArrowFunction": 1,
     "server/js/ai/bit-chat-model.js complexity/useOptionalChain": 8,
     "server/js/ai/bit-chat-model.js suspicious/useIterableCallbackReturn": 1,
@@ -579,7 +579,7 @@
     "server/js/custom-select.js complexity/useOptionalChain": 11,
     "server/js/custom-select.js suspicious/useIterableCallbackReturn": 1,
     "server/js/custom-widget/custom-widget.js complexity/useArrowFunction": 1,
-    "server/js/custom-widget/custom-widget.js complexity/useOptionalChain": 76,
+    "server/js/custom-widget/custom-widget.js complexity/useOptionalChain": 74,
     "server/js/custom-widget/custom-widget.js suspicious/noAssignInExpressions": 1,
     "server/js/custom-widget/custom-widget.js suspicious/noControlCharactersInRegex": 8,
     "server/js/custom-widget/custom-widget.js suspicious/noPrototypeBuiltins": 1,
@@ -1237,7 +1237,6 @@
     "server/js/topbar/topbar-minimal/notch-motion.js complexity/useOptionalChain": 1,
     "server/js/topbar/topbar-minimal/rail-settings.js complexity/useOptionalChain": 2,
     "server/js/transfer-widget/known.js complexity/useOptionalChain": 1,
-    "server/js/transfer-widget/phone-sheet.js complexity/useOptionalChain": 1,
     "server/js/transfer-widget/settings-page.js complexity/useOptionalChain": 1,
     "server/js/transfer-widget/sheet-steps.js complexity/useOptionalChain": 1,
     "server/js/transfer-widget/transfer-widget.js complexity/useArrowFunction": 1,
