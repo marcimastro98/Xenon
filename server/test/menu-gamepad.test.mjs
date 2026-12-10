@@ -79,6 +79,48 @@ test('attach does nothing where the webview has no Gamepad API', () => {
   detach();
 });
 
+test('attach ignores buttons already held when the menu opens and fires only on new presses', () => {
+  let heldPad = pad([1]); // B already active (e.g. flight-sim toggle switch)
+  let rafCb = null;
+  let backs = 0;
+  const noop = () => {};
+  const win = {
+    navigator: { getGamepads: () => [heldPad] },
+    document: { hidden: false, addEventListener: noop, removeEventListener: noop },
+    requestAnimationFrame: (cb) => { rafCb = cb; return 1; },
+    cancelAnimationFrame: noop,
+    addEventListener: noop,
+    removeEventListener: noop,
+  };
+  const root = {
+    classList: { add: noop, remove: noop },
+    addEventListener: noop,
+    removeEventListener: noop,
+    ownerDocument: win.document,
+  };
+  const detach = P.attach(win, { root, onBack: () => { backs += 1; } });
+  // Frame 1: seeds initial state without firing B
+  rafCb();
+  assert.equal(backs, 0);
+  // Frame 2: still held -> still does not fire
+  rafCb();
+  assert.equal(backs, 0);
+  // Frame 3: released, then Frame 4: freshly pressed -> fires once
+  heldPad = pad([]);
+  rafCb();
+  heldPad = pad([1]);
+  rafCb();
+  assert.equal(backs, 1);
+  detach();
+});
+
+test('screen-menu-page gates MenuGamepad on settings.layers.menuPad', async () => {
+  const fs = await import('node:fs/promises');
+  const page = await fs.readFile(new URL('../js/menu/screen-menu-page.js', import.meta.url), 'utf8');
+  assert.match(page, /settings\.layers\.menuPad === false/);
+  assert.match(page, /syncGamepad\(\)/);
+});
+
 test('the menu page and the dashboard panel load it', async () => {
   const fs = await import('node:fs/promises');
   const menu = await fs.readFile(new URL('../menu.html', import.meta.url), 'utf8');

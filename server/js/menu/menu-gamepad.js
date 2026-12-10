@@ -103,7 +103,7 @@
     const nav = win.navigator;
     if (!nav || typeof nav.getGamepads !== 'function') return () => {};
     const rootEl = opts.root;
-    const memo = { prev: {}, next: {} };
+    const memo = { prev: {}, next: {}, seeded: false };
     let frame = 0;
 
     const pads = () => [...(nav.getGamepads() || [])].filter((g) => g && g.connected !== false);
@@ -134,23 +134,31 @@
     function tick() {
       frame = 0;
       const list = pads();
-      if (!list.length) { memo.prev = {}; return; }   // waits for gamepadconnected
-      for (const a of step(memo, merge(list.map(readPad)), Date.now())) act(a);
+      if (!list.length) { memo.prev = {}; memo.seeded = false; return; }   // waits for gamepadconnected
+      const state = merge(list.map(readPad));
+      if (!memo.seeded) {
+        // Ignore buttons/axes already held when the menu opens (e.g. flight-sim switches).
+        memo.prev = state;
+        memo.seeded = true;
+      } else {
+        for (const a of step(memo, state, Date.now())) act(a);
+      }
       if (!win.document.hidden) frame = win.requestAnimationFrame(tick);
     }
     const wake = () => { if (!frame) frame = win.requestAnimationFrame(tick); };
+    const onVisible = () => { if (!win.document.hidden) { memo.seeded = false; wake(); } };
     // Any mouse or touch hands the page back: the ring goes until the pad moves.
     const calm = () => rootEl.classList.remove('xm-pad');
 
     win.addEventListener('gamepadconnected', wake);
-    win.document.addEventListener('visibilitychange', wake);
+    win.document.addEventListener('visibilitychange', onVisible);
     rootEl.addEventListener('pointerdown', calm);
     wake();
     return function detach() {
       if (frame) win.cancelAnimationFrame(frame);
       frame = 0;
       win.removeEventListener('gamepadconnected', wake);
-      win.document.removeEventListener('visibilitychange', wake);
+      win.document.removeEventListener('visibilitychange', onVisible);
       rootEl.removeEventListener('pointerdown', calm);
     };
   }
