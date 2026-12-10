@@ -58,6 +58,11 @@
   grid-column: span 1;
 }
 
+/* A card left alone in its row, after a hide, takes the row (js/system/system-card-fill.js). */
+[data-system-card][data-system-card-fill] {
+  grid-column: 1 / -1;
+}
+
 .stat-box[data-system-card-size="compact"] {
   min-height: 78px;
 }
