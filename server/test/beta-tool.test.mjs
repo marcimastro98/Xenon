@@ -167,3 +167,12 @@ test('beta: no tag is made before the tests, the engine checks and a green CI', 
   assert.ok(at('npmTest()') < tag && at('engineChecksPass()') < tag && at('await ciGreen(head)') < tag);
   assert.ok(at("refs/heads/${p.branch}`])) fail(`the push of ${p.branch} failed: nothing was stamped") < at('await ciGreen(head)'));
 });
+
+test('beta: the wait for CI lasts until the run has ended', () => {
+  // gh run watch came back while the run was still going (10 Dec 2026), and the beta
+  // stopped as if CI were red. The wait polls the run's state until it is no longer running.
+  const cli = readBetaFile(new URL('../../tools/beta/cli.mjs', import.meta.url), 'utf8');
+  const wait = cli.slice(cli.indexOf('async function ciGreen'), cli.indexOf('function plan('));
+  assert.doesNotMatch(wait, /'run', 'watch'/);
+  assert.match(wait, /while \(v\.state === 'running' && Date\.now\(\) < end\)/);
+});

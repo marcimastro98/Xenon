@@ -37,6 +37,7 @@ const engineChecksPass = () => engineChecks(os.tmpdir()).every((args) => run(pro
 // A CI run appears a few seconds after the push; past that, CI never started for it.
 const CI_APPEAR_MS = 180_000;
 const CI_POLL_MS = 15_000;
+const CI_RUN_MAX_MS = 60 * 60_000;
 
 function ciRuns(sha) {
   const out = spawnSync('gh', ['run', 'list', '--workflow', 'ci.yml', '--commit', sha, '--json', 'databaseId,status,conclusion'], { cwd: root, encoding: 'utf8' });
@@ -52,8 +53,10 @@ async function ciGreen(sha) {
   if (v.state === 'none') { console.error('beta: CI never started for ' + sha.slice(0, 9)); return false; }
   if (v.state === 'running') {
     console.log(`Waiting for CI on ${sha.slice(0, 9)}: https://github.com/${DEFAULT_REPO}/actions/runs/${v.id}`);
-    spawnSync('gh', ['run', 'watch', String(v.id), '--interval', '30'], { cwd: root, stdio: 'ignore' });
-    v = ciVerdict(ciRuns(sha));
+    // Polled, not `gh run watch`: on 10 Dec 2026 watch came back while the run was still going
+    // and the beta stopped there. A run that outlasts CI_RUN_MAX_MS counts as not green.
+    const end = Date.now() + CI_RUN_MAX_MS;
+    while (v.state === 'running' && Date.now() < end) { await sleep(CI_POLL_MS); v = ciVerdict(ciRuns(sha)); }
   }
   if (v.state !== 'green') console.error(`beta: CI on ${sha.slice(0, 9)} ended ${v.conclusion || v.state}: https://github.com/${DEFAULT_REPO}/actions/runs/${v.id}`);
   return v.state === 'green';
