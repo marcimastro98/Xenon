@@ -2,6 +2,33 @@
   "_note": "Xenon community gallery catalog. Rendered by docs/index.html and served to the app via GET /api/community/catalog. Entries are moderated: submit yours with a PR (see README.md in this folder). Every field is re-validated by the app before display, and installing always goes through the normal import preview. Entries with a 'limited' block are limited-edition drops: reservation-only (via Discord), carry no code, and set total/claimed copies — claimed>=total is sold out.",
   "entries": [
     {
+      "id": "price-tags",
+      "kind": "widget",
+      "name": "Price Tags",
+      "author": "xenon",
+      "description": "Your Steam wishlist as price tags hanging on a rail. Each tag shows the game's cover, today's price and, on a deal, the cut and how many days it has left. Deals come first, then your own order. Tap a tag to open the game's store page. Type your profile name once; the wishlist has to be public on Steam. Prices refresh every half hour while the tile is on screen, and the top bar can tell you when a game goes on sale.",
+      "category": "tools",
+      "topic": "games",
+      "tags": [
+        "steam",
+        "wishlist",
+        "sales",
+        "games",
+        "free"
+      ],
+      "version": "1.0.0",
+      "pkgId": "price-tags",
+      "appVersionMin": "5.2.0",
+      "preview": {
+        "accent": "#e9ff2c",
+        "bg": "#d8bb8d",
+        "text": "#1f1a14"
+      },
+      "shots": 4,
+      "addedAt": "2026-12-10",
+      "codeFile": true
+    },
+    {
       "id": "frag-report",
       "kind": "widget",
       "name": "Frag Report",
