@@ -4,7 +4,7 @@ use std::time::{Duration, SystemTime};
 use tauri::{Monitor, WebviewWindow};
 use super::{MAX_REPIN_ATTEMPTS, SLEEP_GAP, SLOW_REPIN_EVERY, SLOW_REPIN_LOG_EVERY};
 #[cfg(test)]
-use super::edge::kiosk_off_screen;
+use super::edge::{covers, kiosk_off_screen};
 #[cfg(windows)]
 use super::edge::restore_quietly;
 
@@ -163,6 +163,20 @@ mod repin_tests {
     fn a_kiosk_at_its_origin_that_no_longer_fills_the_screen_has_left_it() {
         // The AppImage under XWayland at login: on the Edge, at an ordinary size.
         assert!(kiosk_off_screen(true, false, false));
+    }
+
+    #[test]
+    fn a_kiosk_shifted_on_its_own_screen_no_longer_covers_it() {
+        use tauri::{PhysicalPosition as At, PhysicalSize as Size};
+        // The Edge to the right of a 2560-wide main display, as Windows lays it out.
+        let (origin, edge) = (At::new(2560, 0), Size::new(2560, 720));
+        assert!(covers(At::new(2560, 0), Size::new(2560, 720), origin, edge));
+        // HDR switched on the main display: the same screen, a quarter to the right and down.
+        assert!(!covers(At::new(3200, 16), Size::new(2560, 720), origin, edge));
+        assert!(!covers(At::new(2560, 0), Size::new(1920, 720), origin, edge), "smaller");
+        assert!(covers(At::new(2560, 0), Size::new(2560, 760), origin, edge), "larger is not chased");
+        // A shifted kiosk is off its screen even where the screen under it is the right one.
+        assert!(kiosk_off_screen(true, covers(At::new(3200, 16), Size::new(2560, 720), origin, edge), false));
     }
 
     #[test]

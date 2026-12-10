@@ -1,6 +1,8 @@
 // Finds the Xeneon Edge among the screens and tells whether the window still sits on its screen.
 
 use tauri::{Manager, Monitor, PhysicalSize, WebviewWindow};
+#[cfg(any(windows, test))]
+use tauri::PhysicalPosition;
 use super::display_info::virtual_display_names;
 use super::screens::{current_of, monitors_of, on_main};
 
@@ -125,9 +127,33 @@ pub(super) fn fills(window: &WebviewWindow, monitor: &Monitor) -> bool {
     .unwrap_or(true)
 }
 
-#[cfg(not(target_os = "linux"))]
+/// On Windows the kiosk is a borderless full-screen window, so its rectangle IS its
+/// screen's, to the pixel. A display mode change can leave it on its screen but
+/// shifted: turning HDR on or off on the main display moved the dashboard about a
+/// quarter of the Edge to the right and a little down, and it stayed there until
+/// Xenon was restarted (reported on Discord). The screen under it still read as the
+/// Edge, so the origin check above took it for placed. Its own corner tells.
+#[cfg(windows)]
+pub(super) fn fills(window: &WebviewWindow, monitor: &Monitor) -> bool {
+    let w = window.clone();
+    let (origin, want) = (*monitor.position(), *monitor.size());
+    on_main(window.app_handle(), move || match (w.outer_position(), w.outer_size()) {
+        (Ok(at), Ok(size)) => covers(at, size, origin, want),
+        _ => true,
+    })
+    .unwrap_or(true)
+}
+
+#[cfg(target_os = "macos")]
 pub(super) fn fills(_window: &WebviewWindow, _monitor: &Monitor) -> bool {
     true
+}
+
+/// Whether a window at `at` and of `size` covers the screen at `origin` of `want`.
+/// Only SMALLER counts, see `fills`.
+#[cfg(any(windows, test))]
+pub(super) fn covers(at: PhysicalPosition<i32>, size: PhysicalSize<u32>, origin: PhysicalPosition<i32>, want: PhysicalSize<u32>) -> bool {
+    at == origin && size.width >= want.width && size.height >= want.height
 }
 
 /// Bring a minimized window back without taking the foreground from whatever is
