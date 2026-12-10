@@ -2,6 +2,37 @@
   "_note": "Xenon community gallery catalog. Rendered by docs/index.html and served to the app via GET /api/community/catalog. Entries are moderated: submit yours with a PR (see README.md in this folder). Every field is re-validated by the app before display, and installing always goes through the normal import preview. Entries with a 'limited' block are limited-edition drops: reservation-only (via Discord), carry no code, and set total/claimed copies — claimed>=total is sold out.",
   "entries": [
     {
+      "id": "next-stop",
+      "kind": "widget",
+      "name": "Next Stop",
+      "author": "xenon",
+      "supportersOnly": true,
+      "locked": true,
+      "sparks": 200,
+      "description": "Your day as the line map above a metro door. Each event is a stop on the line, the part of the day already gone turns grey, and the next stop is lit in amber. The panel says what it is and how many minutes away. Ten minutes before, the top bar says it too, and a Deck key can show it all day. It reads the events saved in Xenon and the calendars you subscribed to (Google, Outlook, iCloud), each stop in its calendar's colour. All-day events sit apart. Tap a stop to read it. On a narrow tile or a phone the line runs down the side. Works on the dashboard and on the desktop.",
+      "category": "tools",
+      "topic": "everyday",
+      "tags": [
+        "calendar",
+        "agenda",
+        "productivity",
+        "desktop",
+        "supporter"
+      ],
+      "version": "1.0.0",
+      "pkgId": "next-stop",
+      "appVersionMin": "5.3.2",
+      "preview": {
+        "accent": "#b0216a",
+        "bg": "#f3f1ea",
+        "text": "#16181d"
+      },
+      "shots": 4,
+      "activeFrom": "2026-12-15",
+      "addedAt": "2026-12-10",
+      "codeFile": true
+    },
+    {
       "id": "price-tags",
       "kind": "widget",
       "name": "Price Tags",
