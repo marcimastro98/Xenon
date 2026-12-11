@@ -86,7 +86,10 @@ fn first_time(st: &mut State, p: &Plan) -> Entry {
         _ => {}
     }
     noactivate_tree(p.hwnd);
-    exclude_from_peek(p.hwnd);
+    // A widget anchored to an app fades with that app; the others stay, like the desktop.
+    if p.kind != Kind::Anchor {
+        exclude_from_peek(p.hwnd);
+    }
     set_floating(p.hwnd);
     // Nothing is drawn or clickable until the page says where its tiles are: a
     // monitor-sized window that swallowed clicks would break the desktop.

@@ -16,9 +16,17 @@
 //! A windowed Xenon on a shared screen is left alone: there, Win+D hiding it is
 //! exactly what the user asked for.
 //!
-//! macOS and Linux have no equivalent to fix. macOS's Show Desktop moves every
-//! window aside as a system gesture, and the Linux desktops each implement it
-//! their own way; the kiosk there behaves like any other app.
+//! Aero Peek (PR #191) is the same complaint without a click: hovering a taskbar
+//! thumbnail or the Show Desktop corner fades every ordinary window on every
+//! screen to glass. The same kiosk opts out with `DWMWA_EXCLUDED_FROM_PEEK`
+//! (`set_excluded_from_peek`); a windowed Xenon fades like any other app.
+//!
+//! macOS and Linux have no equivalent to fix for Win+D. Of the hover previews,
+//! only KDE Plasma's "Highlight Window" dims other windows, and it skips only
+//! windows that are not of the normal type: no per-window opt-out to set.
+//! macOS's Show Desktop moves every window aside as a system gesture, and the
+//! Linux desktops each implement it their own way; the kiosk there behaves like
+//! any other app.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -88,7 +96,9 @@ mod win {
 
     /// Exclude a dedicated-screen dashboard from Windows Aero Peek (hovering
     /// taskbar thumbnails or the Show Desktop corner), so DWM does not fade it
-    /// out while the user previews another window.
+    /// out while the user previews another window. The three placements call it
+    /// (monitor/place.rs, monitor/initial.rs) and the round home button, so every
+    /// way into a mode sets it: on for the Edge and full screen, off for a window.
     pub fn set_excluded_from_peek(window: &tauri::WebviewWindow, on: bool) {
         if EXCLUDED_FROM_PEEK.load(Ordering::Relaxed) == on {
             return;
