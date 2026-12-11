@@ -81,6 +81,8 @@ pub fn enter_home(window: &WebviewWindow) {
         return;
     }
     HOME_MODE.store(true, Ordering::SeqCst);
+    // The round button is not a screen of its own: it fades with the rest.
+    crate::show_desktop::set_excluded_from_peek(window, false);
     // The chosen screen comes first: with a monitor picked AND an Edge attached,
     // asking find_edge first would drop the round return button on the Edge —
     // a different screen from the one the dashboard was just filling.

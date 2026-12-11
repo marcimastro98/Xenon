@@ -16,9 +16,17 @@
 //! A windowed Xenon on a shared screen is left alone: there, Win+D hiding it is
 //! exactly what the user asked for.
 //!
-//! macOS and Linux have no equivalent to fix. macOS's Show Desktop moves every
-//! window aside as a system gesture, and the Linux desktops each implement it
-//! their own way; the kiosk there behaves like any other app.
+//! Aero Peek (PR #191) is the same complaint without a click: hovering a taskbar
+//! thumbnail or the Show Desktop corner fades every ordinary window on every
+//! screen to glass. The same kiosk opts out with `DWMWA_EXCLUDED_FROM_PEEK`
+//! (`set_excluded_from_peek`); a windowed Xenon fades like any other app.
+//!
+//! macOS and Linux have no equivalent to fix for Win+D. Of the hover previews,
+//! only KDE Plasma's "Highlight Window" dims other windows, and it skips only
+//! windows that are not of the normal type: no per-window opt-out to set.
+//! macOS's Show Desktop moves every window aside as a system gesture, and the
+//! Linux desktops each implement it their own way; the kiosk there behaves like
+//! any other app.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -65,6 +73,16 @@ mod win {
         fn GetClassNameW(hwnd: isize, buf: *mut u16, max: i32) -> i32;
         fn SetWindowPos(hwnd: isize, after: isize, x: i32, y: i32, cx: i32, cy: i32, flags: u32) -> i32;
     }
+    #[link(name = "dwmapi")]
+    extern "system" {
+        fn DwmSetWindowAttribute(
+            hwnd: isize,
+            attr: u32,
+            value: *const core::ffi::c_void,
+            size: u32,
+        ) -> i32;
+    }
+    const DWMWA_EXCLUDED_FROM_PEEK: u32 = 12;
     const EVENT_SYSTEM_FOREGROUND: u32 = 0x0003;
     const WINEVENT_OUTOFCONTEXT: u32 = 0x0000;
     const HWND_TOPMOST: isize = -1;
@@ -74,6 +92,31 @@ mod win {
     const SWP_NOACTIVATE: u32 = 0x0010;
 
     static APP: OnceLock<AppHandle> = OnceLock::new();
+    static EXCLUDED_FROM_PEEK: AtomicBool = AtomicBool::new(false);
+
+    /// Exclude a dedicated-screen dashboard from Windows Aero Peek (hovering
+    /// taskbar thumbnails or the Show Desktop corner), so DWM does not fade it
+    /// out while the user previews another window. The three placements call it
+    /// (monitor/place.rs, monitor/initial.rs) and the round home button, so every
+    /// way into a mode sets it: on for the Edge and full screen, off for a window.
+    pub fn set_excluded_from_peek(window: &tauri::WebviewWindow, on: bool) {
+        if EXCLUDED_FROM_PEEK.load(Ordering::Relaxed) == on {
+            return;
+        }
+        let Ok(hwnd) = window.hwnd() else { return };
+        let val: i32 = i32::from(on);
+        let hr = unsafe {
+            DwmSetWindowAttribute(
+                hwnd.0 as isize,
+                DWMWA_EXCLUDED_FROM_PEEK,
+                (&val as *const i32).cast(),
+                core::mem::size_of::<i32>() as u32,
+            )
+        };
+        if hr == 0 {
+            EXCLUDED_FROM_PEEK.store(on, Ordering::Relaxed);
+        }
+    }
 
     fn class_of(hwnd: isize) -> String {
         let mut buf = [0u16; 64];
@@ -119,7 +162,10 @@ mod win {
 }
 
 #[cfg(windows)]
-pub use win::start;
+pub use win::{set_excluded_from_peek, start};
+
+#[cfg(not(windows))]
+pub fn set_excluded_from_peek(_window: &tauri::WebviewWindow, _on: bool) {}
 
 #[cfg(test)]
 mod tests {

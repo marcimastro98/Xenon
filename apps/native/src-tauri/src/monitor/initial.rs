@@ -131,6 +131,7 @@ pub(super) fn place_windowed_on(window: &WebviewWindow, monitor: &Monitor, focus
     let rect = monitor_rect(monitor);
     let _ = window.set_position(point(rect.x, rect.y));
     let _ = window.center();
+    crate::show_desktop::set_excluded_from_peek(window, false);
     if focus {
         let _ = window.set_focus();
     }
@@ -154,6 +155,7 @@ pub(super) fn place_fullscreen_on(window: &WebviewWindow, monitor: &Monitor, foc
         crate::crash_log::note("display", "the window had not reached its screen after 600 ms; going full screen anyway");
     }
     let _ = window.set_fullscreen(true);
+    crate::show_desktop::set_excluded_from_peek(window, true);
     if focus {
         let _ = window.set_focus();
     }

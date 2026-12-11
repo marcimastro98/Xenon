@@ -142,6 +142,7 @@ pub const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
 pub const DWMWA_EXTENDED_FRAME_BOUNDS: u32 = 9;
 pub const DWMWA_CLOAKED: u32 = 14;
 pub const DWMWA_TRANSITIONS_FORCEDISABLED: u32 = 3;
+pub const DWMWA_EXCLUDED_FROM_PEEK: u32 = 12;
 // The animated wallpaper and the screensaver (scene.rs).
 pub const GWL_STYLE: i32 = -16;
 pub const WS_CHILD: isize = 0x4000_0000;

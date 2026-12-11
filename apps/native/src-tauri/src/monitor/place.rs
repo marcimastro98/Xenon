@@ -122,6 +122,7 @@ pub(super) fn place_on_edge(window: &WebviewWindow, edge: &Monitor, focus: bool)
         crate::crash_log::note("display", "the window had not reached its screen after 600 ms; sizing it anyway");
     }
     enter_borderless_fullscreen(window, edge);
+    crate::show_desktop::set_excluded_from_peek(window, true);
     if focus {
         let _ = window.set_focus();
     }
