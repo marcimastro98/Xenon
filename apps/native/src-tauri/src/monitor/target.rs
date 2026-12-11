@@ -123,16 +123,19 @@ pub(super) fn apply_target(window: &WebviewWindow, target: Target, focus: bool) 
     match target {
         Target::Kiosk(m) => {
             NO_SCREEN.store(false, Ordering::SeqCst);
+            crate::show_desktop::set_excluded_from_peek(window, true);
             show_for(window, focus);
             place_on_edge(window, &m, focus);
         }
         Target::Windowed(m, true) => {
             NO_SCREEN.store(false, Ordering::SeqCst);
+            crate::show_desktop::set_excluded_from_peek(window, true);
             show_for(window, focus);
             place_fullscreen_on(window, &m, focus);
         }
         Target::Windowed(m, false) => {
             NO_SCREEN.store(false, Ordering::SeqCst);
+            crate::show_desktop::set_excluded_from_peek(window, false);
             show_for(window, focus);
             place_windowed_on(window, &m, focus);
         }
@@ -155,6 +158,7 @@ pub(super) fn apply_target(window: &WebviewWindow, target: Target, focus: bool) 
                 if let Some(m) = current_of(window)
                     .or_else(|| primary_or_first(window))
                 {
+                    crate::show_desktop::set_excluded_from_peek(window, false);
                     place_windowed_on(window, &m, true);
                 }
             }

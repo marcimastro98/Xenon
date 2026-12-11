@@ -5,7 +5,7 @@ use super::{EDITING, Entry, lifted, Plan, POS_ONLY, SCREENS_OFF, State, STATE};
 use super::anchored::{follow, unhook_target};
 use super::front::{set_foreground_hook, watch_front};
 use super::region::watch_cursor;
-use super::styles::{cut_region, keep_bottom, keep_size, move_to, no_title_bar, no_transitions, noactivate_tree, set_floating, show};
+use super::styles::{cut_region, exclude_from_peek, keep_bottom, keep_size, move_to, no_title_bar, no_transitions, noactivate_tree, set_floating, show};
 use super::super::{menu_window, scene};
 use super::super::clicks_win32::Clicks;
 use super::super::ffi::*;
@@ -65,6 +65,7 @@ fn first_time(st: &mut State, p: &Plan) -> Entry {
     match p.kind {
         Kind::Wallpaper => {
             noactivate_tree(p.hwnd);
+            exclude_from_peek(p.hwnd);
             if !scene::attach(p.hwnd) {
                 crate::crash_log::note("layer-wallpaper", "no desktop window to attach to");
             }
@@ -85,6 +86,7 @@ fn first_time(st: &mut State, p: &Plan) -> Entry {
         _ => {}
     }
     noactivate_tree(p.hwnd);
+    exclude_from_peek(p.hwnd);
     set_floating(p.hwnd);
     // Nothing is drawn or clickable until the page says where its tiles are: a
     // monitor-sized window that swallowed clicks would break the desktop.

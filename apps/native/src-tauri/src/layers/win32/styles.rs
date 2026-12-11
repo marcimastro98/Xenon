@@ -144,6 +144,11 @@ pub(super) fn no_transitions(h: isize) {
     unsafe { DwmSetWindowAttribute(h, DWMWA_TRANSITIONS_FORCEDISABLED, (&on as *const i32).cast(), 4) };
 }
 
+pub(super) fn exclude_from_peek(h: isize) {
+    let on: i32 = 1;
+    unsafe { DwmSetWindowAttribute(h, DWMWA_EXCLUDED_FROM_PEEK, (&on as *const i32).cast(), 4) };
+}
+
 pub(super) fn move_to(h: isize, after: isize, r: Rect, flags: u32) {
     unsafe { SetWindowPos(h, after, r.l, r.t, r.r - r.l, r.b - r.t, flags | SWP_NOACTIVATE) };
 }
