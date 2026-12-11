@@ -129,6 +129,7 @@ jobs:
       - name: Install the Linux build dependencies
         if: runner.os == 'Linux'
         run: |
+          sh tools/ci/apt-sources.sh
           sudo apt-get update
           sudo apt-get install -y \
             libwebkit2gtk-4.1-dev build-essential curl wget file \
