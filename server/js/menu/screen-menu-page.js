@@ -28,8 +28,11 @@
   let settings = null;   // the hub's, for the pages of Settings this setup leaves out
   let detachGamepad = null;
 
+  // "Use a controller" (layers.menuPad) covers the whole menu: opening it with the
+  // two middle buttons and moving in it. Off, a pad that is always pressing
+  // something (a flight-sim panel) leaves the menu alone.
   function syncGamepad() {
-    const enabled = !(settings && settings.layers && settings.layers.menuPad === false);
+    const enabled = settings?.layers?.menuPad !== false;
     if (enabled && !detachGamepad && view && window.MenuGamepad) {
       detachGamepad = MenuGamepad.forMenu(window, root, view, close);
     } else if (!enabled && detachGamepad) {
@@ -60,6 +63,7 @@
 
   function applySettings(hs) {
     if (hs) settings = hs;
+    syncGamepad();   // before the look: the controller toggle does not wait for the theme code
     if (!hs || !window.ThemeTokens) return;
     const el = document.documentElement;
     const skin = ThemeTokens.applySkin(el, hs);
@@ -70,7 +74,6 @@
     const next = normalizeLangCode(hs.language);
     if (next && i18n[next]) lang = next;
     el.lang = lang;
-    syncGamepad();
   }
 
   function translateFrame() {

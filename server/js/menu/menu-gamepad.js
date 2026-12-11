@@ -37,12 +37,23 @@
     return s;
   }
 
-  // All connected pads read as one: a handheld's built-in pad and a paired one
-  // both work.
-  function merge(states) {
-    const out = {};
-    for (const s of states) for (const k of Object.keys(s)) out[k] = out[k] || s[k];
-    return out;
+  // What every connected pad did this frame, each pad on its own: a handheld's
+  // built-in pad and a paired one both work, and a panel that always holds a
+  // button (a flight-sim box) does not hide the same button pressed on another
+  // pad. A pad seen for the first time is seeded; `memos` is keyed by pad index.
+  function stepPads(memos, list, now) {
+    const acts = new Set();
+    const seen = new Set();
+    list.forEach((gp, i) => {
+      const key = Number.isInteger(gp.index) ? gp.index : i;
+      seen.add(key);
+      const state = readPad(gp);
+      const memo = memos.get(key);
+      if (!memo) { const fresh = { prev: {}, next: {} }; seed(fresh, state); memos.set(key, fresh); return; }
+      for (const a of step(memo, state, now)) acts.add(a);
+    });
+    for (const key of [...memos.keys()]) if (!seen.has(key)) memos.delete(key);
+    return [...acts];
   }
 
   // What happened since the last frame: presses fire once on the way down;
@@ -60,6 +71,14 @@
     }
     memo.prev = state;
     return acts;
+  }
+
+  // The state when the menu opens, or a pad arrives, counts as the old one:
+  // what is already held there (a flight-sim switch, a throttle at the end of its
+  // travel) is not a press, and a held direction does not repeat until let go.
+  function seed(memo, state) {
+    memo.prev = state;
+    for (const d of DIRS) memo.next[d] = state[d] ? Infinity : 0;
   }
 
   // The rect nearest `from` in direction `dir`, or -1. Only rects whose centre
@@ -103,7 +122,7 @@
     const nav = win.navigator;
     if (!nav || typeof nav.getGamepads !== 'function') return () => {};
     const rootEl = opts.root;
-    const memo = { prev: {}, next: {}, seeded: false };
+    const memos = new Map();   // pad index -> { prev, next }
     let frame = 0;
 
     const pads = () => [...(nav.getGamepads() || [])].filter((g) => g && g.connected !== false);
@@ -134,19 +153,14 @@
     function tick() {
       frame = 0;
       const list = pads();
-      if (!list.length) { memo.prev = {}; memo.seeded = false; return; }   // waits for gamepadconnected
-      const state = merge(list.map(readPad));
-      if (!memo.seeded) {
-        // Ignore buttons/axes already held when the menu opens (e.g. flight-sim switches).
-        memo.prev = state;
-        memo.seeded = true;
-      } else {
-        for (const a of step(memo, state, Date.now())) act(a);
-      }
+      if (!list.length) { memos.clear(); return; }   // waits for gamepadconnected
+      for (const a of stepPads(memos, list, Date.now())) act(a);
       if (!win.document.hidden) frame = win.requestAnimationFrame(tick);
     }
     const wake = () => { if (!frame) frame = win.requestAnimationFrame(tick); };
-    const onVisible = () => { if (!win.document.hidden) { memo.seeded = false; wake(); } };
+    // A page shown again starts from what is held now; a pad plugged in is seeded
+    // on its first frame (stepPads).
+    const onVisible = () => { if (!win.document.hidden) { memos.clear(); wake(); } };
     // Any mouse or touch hands the page back: the ring goes until the pad moves.
     const calm = () => rootEl.classList.remove('xm-pad');
 
@@ -186,5 +200,5 @@
     });
   }
 
-  return { readPad, merge, step, nearest, nextSection, back, attach, forMenu, REPEAT_FIRST_MS, REPEAT_EVERY_MS };
+  return { readPad, step, seed, stepPads, nearest, nextSection, back, attach, forMenu, REPEAT_FIRST_MS, REPEAT_EVERY_MS };
 });

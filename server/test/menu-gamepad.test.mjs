@@ -22,10 +22,16 @@ test('readPad maps the standard layout, and the stick counts past the dead zone'
   assert.deepEqual(P.readPad(null), {});
 });
 
-test('two pads read as one', () => {
-  const s = P.merge([P.readPad(pad([0])), P.readPad(pad([5]))]);
-  assert.equal(s.a, true);
-  assert.equal(s.rb, true);
+test('each pad is read on its own: a button one pad always holds does not hide it on another', () => {
+  const memos = new Map();
+  const panel = { ...pad([1]), index: 0 };            // a flight-sim box with B always on
+  const xbox = (held) => ({ ...pad(held), index: 1 });
+  assert.deepEqual(P.stepPads(memos, [panel, xbox([])], 0), [], 'first frame: both seeded');
+  assert.deepEqual(P.stepPads(memos, [panel, xbox([])], 16), []);
+  assert.deepEqual(P.stepPads(memos, [panel, xbox([1])], 32), ['b'], 'B on the other pad closes');
+  assert.deepEqual(P.stepPads(memos, [{ ...pad([13]), index: 0 }, xbox([13])], 48), ['down'], 'the same press on two pads counts once');
+  assert.deepEqual(P.stepPads(memos, [xbox([])], 64), []);
+  assert.equal(memos.has(0), false, 'a pad that left is forgotten');
 });
 
 test('a press fires once; a held direction fires, waits, then repeats', () => {
@@ -114,10 +120,77 @@ test('attach ignores buttons already held when the menu opens and fires only on 
   detach();
 });
 
+// A page wired to a pad the test changes between frames; fires counts what reached the menu.
+function wired(first) {
+  let current = first;
+  let rafCb = null;
+  const listeners = {};
+  const fired = [];
+  const noop = () => {};
+  const focusable = { focus: () => fired.push('focus'), getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }), closest: () => null };
+  const win = {
+    navigator: { getGamepads: () => (Array.isArray(current) ? current : current ? [current] : []) },
+    document: { hidden: false, activeElement: null, addEventListener: noop, removeEventListener: noop },
+    requestAnimationFrame: (cb) => { rafCb = cb; return 1; },
+    cancelAnimationFrame: noop,
+    addEventListener: (k, fn) => { listeners[k] = fn; },
+    removeEventListener: noop,
+  };
+  const root = {
+    classList: { add: noop, remove: noop },
+    addEventListener: noop,
+    removeEventListener: noop,
+    ownerDocument: win.document,
+    contains: () => false,
+    querySelectorAll: () => [focusable],
+  };
+  const detach = P.attach(win, { root, onBack: () => fired.push('back') });
+  return {
+    fired, detach,
+    set: (p) => { current = p; },
+    frame: () => { const cb = rafCb; rafCb = null; if (cb) cb(); },
+    connect: () => listeners.gamepadconnected(),
+  };
+}
+
+test('a direction already held when the menu opens neither moves nor repeats until let go', (t) => {
+  let now = 0;
+  t.mock.method(Date, 'now', () => now);
+  const pad1 = wired(pad([], [0, -1]));   // a throttle at the end of its travel reads as "up"
+  for (let i = 0; i < 40; i++) { now += 100; pad1.frame(); }
+  assert.deepEqual(pad1.fired, [], 'four seconds held: nothing');
+  pad1.set(pad([], [0, 0])); now += 16; pad1.frame();
+  pad1.set(pad([], [0, -1])); now += 16; pad1.frame();
+  assert.deepEqual(pad1.fired, ['focus'], 'a new push moves once');
+  pad1.detach();
+});
+
+test('seed: what is held counts as the old state, and a held direction waits for release', () => {
+  const memo = { prev: {}, next: {} };
+  P.seed(memo, { b: true, down: true });
+  assert.deepEqual(P.step(memo, { b: true, down: true }, 10_000), []);
+  assert.deepEqual(P.step(memo, { b: false, down: false }, 10_016), []);
+  assert.deepEqual(P.step(memo, { b: true, down: true }, 10_032), ['b', 'down']);
+});
+
+test('a second controller plugged in while the menu is open: its held buttons are not presses', () => {
+  const idle = { ...pad([]), index: 0 };
+  const pad1 = wired([idle]);
+  pad1.frame();
+  pad1.set([idle, { ...pad([1]), index: 1 }]);    // a flight-sim panel arrives with B always on
+  pad1.connect();
+  pad1.frame(); pad1.frame();
+  assert.deepEqual(pad1.fired, []);
+  pad1.set([idle, { ...pad([]), index: 1 }]); pad1.frame();
+  pad1.set([idle, { ...pad([1]), index: 1 }]); pad1.frame();
+  assert.deepEqual(pad1.fired, ['back']);
+  pad1.detach();
+});
+
 test('screen-menu-page gates MenuGamepad on settings.layers.menuPad', async () => {
   const fs = await import('node:fs/promises');
   const page = await fs.readFile(new URL('../js/menu/screen-menu-page.js', import.meta.url), 'utf8');
-  assert.match(page, /settings\.layers\.menuPad === false/);
+  assert.match(page, /settings\?\.layers\?\.menuPad !== false/);
   assert.match(page, /syncGamepad\(\)/);
 });
 
