@@ -187,23 +187,23 @@
     // an object {k,m} carries the failure kind + message so the editor can show a
     // real error instead of a silently-black backdrop.
     'function report(err){try{parent.postMessage({__xbgError:(err==null?null:err)},"*");}catch(e){}}',
-    // Cap the backing store. A backdrop is the one surface that is repainted in
-    // full every frame and re-uploaded to the GPU each time, so its pixel count is
-    // a per-frame bandwidth cost, not a one-off allocation. At a 4K desktop on
-    // 150% scaling this was ~7.3M pixels a frame; on the hybrid-GPU kiosk that
-    // lands on a minimal integrated adapter sharing system memory, which is
-    // precisely where there is no bandwidth to spare. The snippet still draws in
-    // CSS pixels (setTransform below), the element still fills the viewport, and
-    // the browser scales the result — invisible on a soft backdrop sitting behind
-    // a dim veil and the whole UI, and it never makes a backdrop look different
-    // between surfaces, only slightly softer on very large ones.
+    // Cap the backing store. A backdrop is repainted in full every frame and
+    // re-uploaded to the GPU each time, so its pixel count is a per-frame bandwidth
+    // cost: ~7.3M pixels at 4K on 150% scaling, on the hybrid-GPU kiosk's minimal
+    // integrated adapter, which has none to spare. The snippet still draws in CSS
+    // pixels (setTransform below), the element still fills the viewport, and the
+    // browser scales the result: only slightly softer on very large surfaces.
     // pxCap starts at that ceiling and only the heavy-background guard lowers it.
-    'var BG_MAX_PX=2600000,pxCap=BG_MAX_PX;',
+    // fresh() runs before every paint: an HDR switch can change the window with no
+    // resize event (Discord, Dec 2026), and drawFront() then left trails over the
+    // widgets. Not the transform: a snippet may leave its own, which is no resize.
+    'var BG_MAX_PX=2600000,pxCap=BG_MAX_PX,sw=0,sh=0,sr=0;',
     'function size(){var d=Math.min(window.devicePixelRatio||1,2);',
     'var w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);',
     'var over=(w*d)*(h*d)/pxCap;if(over>1)d=d/Math.sqrt(over);',
     'canvas.width=Math.max(1,Math.floor(w*d));canvas.height=Math.max(1,Math.floor(h*d));',
-    'ctx.setTransform(d,0,0,d,0,0);}',
+    'ctx.setTransform(d,0,0,d,0,0);sw=w;sh=h;sr=window.devicePixelRatio||1;}',
+    'function fresh(){if(Math.max(1,innerWidth)!==sw||Math.max(1,innerHeight)!==sh||(window.devicePixelRatio||1)!==sr)size();}',
     'size();addEventListener("resize",size);',
     'var draw=null,assets={};',
     // Paint at most __fps times per second: ticks arriving early are skipped
@@ -221,7 +221,7 @@
     'function frame(t){raf=0;if(start===null)start=t;var a=T0+t;',
     'if(a<due-1){raf=requestAnimationFrame(frame);return;}',
     'due=(Math.floor((a+1)/step)+1)*step;var el=Math.max(0,(t-start)/1000),t0=G?performance.now():0;lastEl=el;',
-    'try{if(draw)draw(ctx,el,innerWidth,innerHeight,assets);}catch(e){report({k:"runtime",m:String(e&&e.message||e)});return;}',
+    'try{fresh();if(draw)draw(ctx,el,innerWidth,innerHeight,assets);}catch(e){report({k:"runtime",m:String(e&&e.message||e)});return;}',
     // Only after the warm-up: the first seconds pay for JIT and image decode.
     'if(G&&warmedUp){var lv=guardStep(G,performance.now()-t0,t0);if(lv>0)degrade(lv);if(still)return;}',
     'next();}',

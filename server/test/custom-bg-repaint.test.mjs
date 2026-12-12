@@ -10,6 +10,7 @@
 // frame repaints once when the canvas reports it was restored, and when the
 // shell reports a display change.
 import { test } from 'node:test';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { readFileSync } from './browser-source.mjs';
 import { createRequire } from 'node:module';
@@ -56,4 +57,53 @@ test('an emptied background shows the theme, never white', () => {
   // Every backdrop frame (the front layer too) is built by makeFrame().
   const mount = SRC.slice(SRC.indexOf('function makeFrame('), SRC.indexOf('frame.srcdoc = buildSrcdoc(', SRC.indexOf('function makeFrame(')));
   assert.match(mount, /frame\.style\.colorScheme = 'normal';/);
+});
+
+// An HDR switch (Discord, Dec 2026): the window moved and came back, and from then on
+// the bats of a drawFront() left trails in a strip over the widgets. The canvas no
+// longer matched the size the snippet was told, and no resize event said so. Each
+// paint now checks it, and only a real change of size sets the canvas again.
+function runPaints(code) {
+  const doc = buildSrcdoc(code, {}, 30, false);
+  const start = doc.indexOf('<script>') + '<script>'.length;
+  const script = doc.slice(start, doc.indexOf('</scr' + 'ipt>', start));
+  let rafs = [];
+  let scale = 1;
+  const seen = [];
+  const canvas = { width: 0, height: 0, addEventListener() {} };
+  const ctx2d = {
+    setTransform(a) { scale = a; },
+    fillRect() {},
+  };
+  canvas.getContext = () => ctx2d;
+  const win = {
+    innerWidth: 2560, innerHeight: 400, devicePixelRatio: 1.5, // under the pixel cap
+    document: { getElementById: () => canvas, addEventListener() {}, hidden: false },
+    addEventListener() {},
+    requestAnimationFrame: (cb) => { rafs.push(cb); return rafs.length; },
+    cancelAnimationFrame: () => { rafs = []; },
+    // The loop sleeps on a timer between paints and the boot waits 3 s: run them now.
+    setTimeout: (fn) => { fn(); return 1; }, clearTimeout() {},
+    performance: { timeOrigin: 0, now: () => 0 },
+    parent: { postMessage() {} },
+    __seen: (w) => seen.push({ w, width: canvas.width, scale }),
+  };
+  win.window = win;
+  vm.createContext(win);
+  vm.runInContext(script, win);
+  let t = 0;
+  const paint = () => { const cbs = rafs; rafs = []; t += 1000; cbs.forEach((cb) => cb(t)); };
+  return { win, paint, seen };
+}
+
+test('a paint sets the canvas again when the window changed unseen, and only then', () => {
+  const f = runPaints('function draw(ctx,t,w){__seen(w);}');
+  f.paint();
+  assert.deepEqual(f.seen.at(-1), { w: 2560, width: 3840, scale: 1.5 });
+  f.win.innerWidth = 1920; // the window changed, no resize event
+  f.paint();
+  assert.deepEqual(f.seen.at(-1), { w: 1920, width: 2880, scale: 1.5 });
+  f.win.devicePixelRatio = 1.75; // moved to a denser screen, no event
+  f.paint();
+  assert.deepEqual(f.seen.at(-1), { w: 1920, width: 3360, scale: 1.75 });
 });
