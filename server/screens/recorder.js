@@ -34,6 +34,8 @@ const PASS_THROUGH = new Set([
   'engine_failing', 'disk_full',
 ]);
 const TARGETS = Object.freeze(['screen', 'window']);
+const SCREENS = Object.freeze(['active', 'primary']);
+const isScreen = (v) => SCREENS.includes(v) || (typeof v === 'string' && /^\d+$/.test(v));
 // "sound" is the app's sound for a window, the PC's for the screen; the
 // microphone is an extra track, never on unless asked.
 const AUDIO = Object.freeze(['sound', 'sound_mic', 'silent']);
@@ -74,7 +76,7 @@ function createRecorder({
     try { return options() || {}; } catch { return {}; }
   };
 
-  async function open(target, audio, every, webcam) {
+  async function open(target, audio, every, webcam, screen) {
     const g = String(game() || '');
     const o = opts();
     // The chosen folder, or Videos when it is gone (an unplugged drive): the
@@ -83,11 +85,24 @@ function createRecorder({
     try { where = (await folder()) || where; } catch { /* the default folder */ }
     const plan = await store.plan({ kind: 'recording', game: g, root: where.dir || undefined, lapse: every });
     try { await mkdir(plan.dir); } catch { return { ok: false, error: 'write_failed' }; }
+    let mon = {};
+    if (target === 'screen' && screen && screen !== 'active') {
+      if (/^\d+$/.test(screen)) {
+        mon = { monitor: Number(screen) };
+      } else {
+        try {
+          const res = await host.request('monitors', {}, { timeoutMs: 5000 });
+          const list = res && Array.isArray(res.monitors) ? res.monitors : [];
+          const pick = list.find((m) => m && m.primary) || list[0];
+          if (pick && Number.isInteger(pick.index)) mon = { monitor: pick.index };
+        } catch { /* fall back to the engine's active monitor */ }
+      }
+    }
     const wanted = { sound: audio !== 'silent', mic: audio === 'sound_mic' };
     const look = { fps: o.fps || FPS, height: o.height || 0, quality: o.quality || 'normal', badge: o.badge !== false };
     const lapse = every ? { every } : {};
     const cam = webcam ? { webcam } : {};
-    const reply = await host.request('record_start', { target, path: plan.file, ...look, ...wanted, ...lapse, ...cam }, { timeoutMs: START_TIMEOUT_MS });
+    const reply = await host.request('record_start', { target, ...mon, path: plan.file, ...look, ...wanted, ...lapse, ...cam }, { timeoutMs: START_TIMEOUT_MS });
     // The user closed the desktop's dialog: nothing to report, like a screenshot.
     if (reply && reply.error === 'cancelled') return { ok: true, cancelled: true };
     if (!reply || reply.ok !== true) {
@@ -113,18 +128,19 @@ function createRecorder({
     return { ok: true, recording: true, target, ...info, ...lapse, ...notes };
   }
 
-  /** @param {{ target?: string, audio?: string, every?: number, webcam?: string }} [opts] */
-  function start({ target, audio, every, webcam } = {}) {
+  /** @param {{ target?: string, screen?: string, audio?: string, every?: number, webcam?: string }} [opts] */
+  function start({ target, screen, audio, every, webcam } = {}) {
     if (rec) return Promise.resolve({ ok: false, error: 'running' });
     if (starting) return Promise.resolve({ ok: false, error: 'starting' });
     if (!host.available()) return Promise.resolve({ ok: false, error: 'unavailable' });
     const t = TARGETS.includes(target) ? target : 'screen';
+    const s = isScreen(screen) ? screen : 'active';
     const e = LAPSE_EVERY.includes(every) ? every : 0;
     // A timelapse has no sound: minutes squeezed into seconds would be noise.
     const a = e ? 'silent' : AUDIO.includes(audio) ? audio : 'sound';
     const w = !e && WEBCAM.includes(webcam) ? webcam : '';
     early = null;
-    starting = open(t, a, e, w).catch(() => ({ ok: false, error: 'failed' })).then((result) => {
+    starting = open(t, a, e, w, s).catch(() => ({ ok: false, error: 'failed' })).then((result) => {
       starting = null;
       // The window closed in the first instant: the end came before the start reply.
       if (rec && early) finish(early);

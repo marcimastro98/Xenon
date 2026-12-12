@@ -423,3 +423,70 @@ test('computer sound that did not come is told; asked for silence, nothing is sa
   await win.rec.start({ target: 'screen', audio: 'sound' });
   assert.equal(win.changes[0].noSound, undefined);
 });
+
+test('screen "primary" asks the engine for the main monitor index and passes it to record_start', async () => {
+  const { host, rec } = setup();
+  const origRequest = host.request.bind(host);
+  host.request = (cmd, body, opts) => {
+    if (cmd === 'monitors') {
+      host.requests.push({ cmd, body, opts });
+      return Promise.resolve({ monitors: [{ index: 0, primary: false }, { index: 2, primary: true }] });
+    }
+    return origRequest(cmd, body, opts);
+  };
+  await rec.start({ target: 'screen', screen: 'primary' });
+  assert.deepEqual(host.requests.map((q) => q.cmd), ['monitors', 'record_start']);
+  assert.equal(host.requests[1].body.monitor, 2);
+  await rec.stop();
+
+  // Window target and default "active" screen do not query monitors.
+  await rec.start({ target: 'window', screen: 'primary' });
+  await rec.stop();
+  await rec.start({ target: 'screen', screen: 'active' });
+  await rec.stop();
+  const starts = host.requests.filter((q) => q.cmd === 'record_start');
+  assert.equal(starts[1].body.monitor, undefined);
+  assert.equal(starts[2].body.monitor, undefined);
+});
+
+test('screen "primary" falls back to the active monitor when monitors fails', async () => {
+  const { host, rec } = setup();
+  const origRequest = host.request.bind(host);
+  host.request = (cmd, body, opts) => {
+    if (cmd === 'monitors') {
+      host.requests.push({ cmd, body, opts });
+      return Promise.reject(new Error('boom'));
+    }
+    return origRequest(cmd, body, opts);
+  };
+  const r = await rec.start({ target: 'screen', screen: 'primary' });
+  assert.equal(r.ok, true);
+  assert.equal(host.requests[1].body.monitor, undefined);
+});
+
+test('record capability: screen choice reaches the recorder and passes action validation', async () => {
+  const { host, rec } = setup();
+  const origRequest = host.request.bind(host);
+  host.request = (cmd, body, opts) => {
+    if (cmd === 'monitors') {
+      host.requests.push({ cmd, body, opts });
+      return Promise.resolve({ monitors: [{ index: 1, primary: true }] });
+    }
+    return origRequest(cmd, body, opts);
+  };
+  const caps = createCapabilities({
+    capture: { host: { available: () => true }, store: () => ({ last: async () => null }), recorder: () => rec, reveal: () => {} },
+  });
+  await caps.run({ type: 'record', mode: 'start', target: 'screen', screen: 'primary' });
+  assert.equal(host.requests.find((q) => q.cmd === 'record_start').body.monitor, 1);
+  await caps.run({ type: 'record', mode: 'stop' });
+
+  await caps.run({ type: 'record', mode: 'start', target: 'screen', screen: '2' });
+  const starts = host.requests.filter((q) => q.cmd === 'record_start');
+  assert.equal(starts[1].body.monitor, 2);
+  await caps.run({ type: 'record', mode: 'stop' });
+
+  assert.equal(validateAction({ type: 'record', target: 'screen', screen: 'primary' }).screen, 'primary');
+  assert.equal(validateAction({ type: 'record', target: 'screen', screen: '2' }).screen, '2');
+  assert.equal(validateAction({ type: 'record', target: 'screen', screen: '' }).screen, undefined);
+});

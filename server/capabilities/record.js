@@ -12,6 +12,8 @@
 
 const MODES = Object.freeze(['toggle', 'start', 'stop', 'reveal']);
 const TARGETS = Object.freeze(['screen', 'window']);
+const SCREENS = Object.freeze(['active', 'primary']);
+const isValidScreen = (v) => SCREENS.includes(v) || (typeof v === 'string' && /^\d+$/.test(v));
 const AUDIO = Object.freeze(['sound', 'sound_mic', 'silent']);
 // The webcam bubble's corner; 'off' (or anything else) = no webcam.
 const WEBCAM = Object.freeze(['off', 'tl', 'tr', 'bl', 'br']);
@@ -42,13 +44,14 @@ async function run(d, action) {
   if (mode === 'stop') return r.stop();
   if (r.status().every) return { ok: false, error: 'running' };
   const target = TARGETS.includes(action.target) ? action.target : 'screen';
+  const screen = isValidScreen(action.screen) ? action.screen : 'active';
   const wantAudio = chosen(action.audio, c, 'recordAudio');
   const wantWebcam = chosen(action.webcam, c, 'recordWebcam');
   const audio = AUDIO.includes(wantAudio) ? wantAudio : 'sound';
   const webcam = WEBCAM.includes(wantWebcam) && wantWebcam !== 'off' ? wantWebcam : '';
-  const opts = { target, audio, ...(webcam ? { webcam } : {}) };
+  const opts = { target, ...(screen !== 'active' ? { screen } : {}), audio, ...(webcam ? { webcam } : {}) };
   if (mode === 'start') return r.start(opts);
   return r.toggle(opts);
 }
 
-module.exports = { MODES, TARGETS, AUDIO, WEBCAM, available, run };
+module.exports = { MODES, TARGETS, SCREENS, AUDIO, WEBCAM, available, run };
