@@ -1938,11 +1938,63 @@
       return wrap;
     }
 
+    function captureScreenPickControl(step, name) {
+      const wrap = document.createElement('div');
+      const sel = document.createElement('select'); sel.className = 'deck-ed-input';
+      const cur = step.params[name] === 'active' ? '' : String(step.params[name] || '');
+      const base = [
+        { value: '', key: 'deck_opt_screen_active' },
+        { value: 'primary', key: 'deck_opt_screen_primary' },
+      ];
+      base.forEach((b) => {
+        const o = document.createElement('option');
+        o.value = b.value; o.setAttribute('data-i18n', b.key); o.textContent = t(b.key);
+        sel.appendChild(o);
+      });
+      if (cur && !base.some((b) => b.value === cur)) {
+        const o = document.createElement('option');
+        o.value = cur;
+        o.textContent = /^\d+$/.test(cur) ? `Monitor ${Number(cur) + 1}` : cur;
+        sel.appendChild(o);
+      }
+      sel.value = cur;
+      step.params[name] = sel.value;
+      sel.addEventListener('change', () => { step.params[name] = sel.value; });
+      wrap.appendChild(sel);
+      fetch('/capture/monitors').then((r) => (r.ok ? r.json() : null)).then((res) => {
+        const list = res && Array.isArray(res.monitors) ? res.monitors : [];
+        if (!list.length) return;
+        const known = new Set(base.map((b) => b.value));
+        const placeholder = cur && !known.has(cur) ? sel.querySelector(`option[value="${CSS.escape(cur)}"]`) : null;
+        if (placeholder) placeholder.remove();
+        list.forEach((m) => {
+          if (!Number.isInteger(m.index)) return;
+          const val = String(m.index);
+          known.add(val);
+          const cleanName = String(m.name || '').replace(/^\\\\.\\/, '').trim() || `Monitor ${m.index + 1}`;
+          const size = m.width > 0 && m.height > 0 ? ` (${m.width}×${m.height})` : '';
+          const o = document.createElement('option');
+          o.value = val;
+          o.textContent = `${cleanName}${size}`;
+          sel.appendChild(o);
+        });
+        if (cur && !known.has(cur)) {
+          const o = document.createElement('option');
+          o.value = cur;
+          o.textContent = /^\d+$/.test(cur) ? `Monitor ${Number(cur) + 1}` : cur;
+          sel.appendChild(o);
+        }
+        sel.value = cur;
+        enhanceSelects(wrap);
+      }).catch(() => {});
+      return wrap;
+    }
+
     const { hotkeyCaptureControl } = window.DeckEditorHotkeyField({ t });
 
     const {
       stepParams,
-    } = window.DeckEditorStepParams({ DA, appPickControl, audioDevicePickControl, claudeProjectPickControl, dashboardPageControl, discordChannelPickControl, discordSoundPickControl, field, haEntityPickControl, hotkeyCaptureControl, input, lightDevicePickControl, lightPartPickControl, obsPickControl, obsScenes, obsSources, runningAppPickControl, sbActionPickControl, sbCodeTriggerPickControl, sdkHandlerParams, sdkMacroPickControl, signalRgbEffectPickControl, soundPickControl, storeAppPickControl, swatchRow, t, vmBusOptions, vmStripOptions, wlChannelPickControl, wlEffectOptions, wlMixOptions, wlOutputOptions, wlPickControl });
+    } = window.DeckEditorStepParams({ DA, appPickControl, audioDevicePickControl, captureScreenPickControl, claudeProjectPickControl, dashboardPageControl, discordChannelPickControl, discordSoundPickControl, field, haEntityPickControl, hotkeyCaptureControl, input, lightDevicePickControl, lightPartPickControl, obsPickControl, obsScenes, obsSources, runningAppPickControl, sbActionPickControl, sbCodeTriggerPickControl, sdkHandlerParams, sdkMacroPickControl, signalRgbEffectPickControl, soundPickControl, storeAppPickControl, swatchRow, t, vmBusOptions, vmStripOptions, wlChannelPickControl, wlEffectOptions, wlMixOptions, wlOutputOptions, wlPickControl });
 
     function renderSteps() {
       stepsHost.replaceChildren();

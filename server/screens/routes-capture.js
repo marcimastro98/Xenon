@@ -115,6 +115,18 @@ const branches = {
     } catch (e) { err500(e.message); }
   },
 
+  'GET /capture/monitors': async (_req, _res, { json }, { _captureHost }) => {
+    try {
+      if (!_captureHost || !_captureHost.available()) { json({ monitors: [] }); return; }
+      const r = await _captureHost.request('monitors', {}, { timeoutMs: 5000 });
+      const list = r && Array.isArray(r.monitors) ? r.monitors : [];
+      json({ monitors: list.map((m) => ({
+        index: m.index, name: m.name || '', primary: m.primary === true,
+        width: m.width || 0, height: m.height || 0,
+      })) });
+    } catch { json({ monitors: [] }); }
+  },
+
   'GET /capture/settings': async (_req, _res, { json, err500 }, { _captureFolder, _captures, _replay, defaultCaptureFolder, replayDiskInfo }) => {
     // Loopback-only (REMOTE_DENY): the answer names the recordings folder on
     // this PC. The settings blob carries only `folderSet`.
