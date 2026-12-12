@@ -78,19 +78,31 @@ function createRecorder({
     try { return options() || {}; } catch { return {}; }
   };
 
-  // The main screen as the engine numbers it. Asked at every start, since the order of the
-  // screens changes when one is turned off or plugged in; when it cannot be told, the
-  // engine takes the screen in use.
-  async function mainMonitor() {
+  // Resolve 'primary' or a persistent monitor id against the engine's own
+  // monitors list at every start, since OS numbering changes on reconnects.
+  // 'primary' falls back to the screen in use when unknown; a specific id
+  // reports 'no_monitor' when that screen is disconnected.
+  async function pickMonitor(screen) {
     try {
       const res = await host.request('monitors', {}, { timeoutMs: MONITORS_TIMEOUT_MS });
       const list = Array.isArray(res?.monitors) ? res.monitors : [];
-      const main = list.find((m) => m?.primary);
-      return Number.isInteger(main?.index) ? { monitor: main.index } : {};
-    } catch { return {}; }
+      if (screen === 'primary') {
+        const main = list.find((m) => m?.primary);
+        return Number.isInteger(main?.index) ? { monitor: main.index } : {};
+      }
+      const match = list.find((m) => m && (m.id === screen || (!m.id && m.name === screen)));
+      return match && Number.isInteger(match.index) ? { monitor: match.index } : { error: 'no_monitor' };
+    } catch {
+      return screen === 'primary' ? {} : { error: 'no_monitor' };
+    }
   }
 
   async function open(target, audio, every, webcam, screen) {
+    let mon = {};
+    if (target === 'screen' && screen && screen !== 'active') {
+      mon = await pickMonitor(screen);
+      if (mon.error) return { ok: false, error: mon.error };
+    }
     const g = String(game() || '');
     const o = opts();
     // The chosen folder, or Videos when it is gone (an unplugged drive): the
@@ -99,7 +111,6 @@ function createRecorder({
     try { where = (await folder()) || where; } catch { /* the default folder */ }
     const plan = await store.plan({ kind: 'recording', game: g, root: where.dir || undefined, lapse: every });
     try { await mkdir(plan.dir); } catch { return { ok: false, error: 'write_failed' }; }
-    const mon = target === 'screen' && screen === 'primary' ? await mainMonitor() : {};
     const wanted = { sound: audio !== 'silent', mic: audio === 'sound_mic' };
     const look = { fps: o.fps || FPS, height: o.height || 0, quality: o.quality || 'normal', badge: o.badge !== false };
     const lapse = every ? { every } : {};
@@ -136,7 +147,8 @@ function createRecorder({
     if (starting) return Promise.resolve({ ok: false, error: 'starting' });
     if (!host.available()) return Promise.resolve({ ok: false, error: 'unavailable' });
     const t = TARGETS.includes(target) ? target : 'screen';
-    const s = SCREENS.includes(screen) ? screen : 'active';
+    const rawS = typeof screen === 'string' ? screen.trim().slice(0, 256) : '';
+    const s = SCREENS.includes(rawS) ? rawS : (rawS || 'active');
     const e = LAPSE_EVERY.includes(every) ? every : 0;
     // A timelapse has no sound: minutes squeezed into seconds would be noise.
     const a = e ? 'silent' : AUDIO.includes(audio) ? audio : 'sound';

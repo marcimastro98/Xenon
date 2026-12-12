@@ -474,6 +474,39 @@ test('the Record key carries its screen to the recorder, and a key without one i
   await caps.run({ type: 'record', mode: 'stop' });
 
   assert.equal(validateAction({ type: 'record', target: 'screen', screen: 'primary' }).screen, 'primary');
+  assert.equal(validateAction({ type: 'record', target: 'screen', screen: 'MONITOR\\AAA\\0001' }).screen, 'MONITOR\\AAA\\0001');
+  assert.equal(validateAction({ type: 'record', target: 'screen', screen: 'DP-1' }).screen, 'DP-1');
   assert.equal(validateAction({ type: 'record', target: 'screen', screen: '2' }).screen, 'active');
   assert.equal('screen' in validateAction({ type: 'record', target: 'screen' }), false);
+});
+
+test('screen choice resolves persistent id from engine monitors at start and reports no_monitor when disconnected', async () => {
+  let list = [
+    { index: 0, id: 'MONITOR\\AAA\\0001', name: 'Display 1', primary: true },
+    { index: 1, id: 'MONITOR\\BBB\\0002', name: 'LG ULTRAGEAR', primary: false },
+  ];
+  const { host, rec } = setup();
+  const ask = host.request.bind(host);
+  host.request = (cmd, body, opts) => {
+    if (cmd === 'monitors') { host.requests.push({ cmd, body, opts }); return Promise.resolve({ monitors: list }); }
+    return ask(cmd, body, opts);
+  };
+  const r1 = await rec.start({ target: 'screen', screen: 'MONITOR\\BBB\\0002' });
+  assert.equal(r1.ok, true);
+  assert.equal(host.requests[1].body.monitor, 1);
+  await rec.stop();
+
+  // Monitor reconnected at a different index: the persistent id still finds it.
+  list = [
+    { index: 0, id: 'MONITOR\\BBB\\0002', name: 'LG ULTRAGEAR', primary: false },
+    { index: 1, id: 'MONITOR\\AAA\\0001', name: 'Display 1', primary: true },
+  ];
+  const r2 = await rec.start({ target: 'screen', screen: 'MONITOR\\BBB\\0002' });
+  assert.equal(r2.ok, true);
+  assert.equal(host.requests[4].body.monitor, 0);
+  await rec.stop();
+
+  // Disconnected monitor: returns no_monitor without starting.
+  const r3 = await rec.start({ target: 'screen', screen: 'MONITOR\\GONE\\9999' });
+  assert.deepEqual(r3, { ok: false, error: 'no_monitor' });
 });

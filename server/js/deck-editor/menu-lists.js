@@ -242,10 +242,21 @@
     return state.audioDevicesPromise;
   }
 
+  function captureMonitors() {
+    if (!state.captureMonitorsPromise) state.captureMonitorsPromise = fetch('/capture/monitors').then((r) => r.json()).then((d) => {
+      const list = (d && Array.isArray(d.monitors)) ? d.monitors : [];
+      return list.filter((m) => m && m.id).map((m) => ({
+        value: String(m.id),
+        label: m.width > 0 && m.height > 0 ? `${m.name || m.id} (${m.width}x${m.height})` : (m.name || String(m.id)),
+      }));
+    }).catch(() => []);
+    return state.captureMonitorsPromise;
+  }
+
   window.DeckEditorMenuLists = {
     obsScenes, obsSources, sbActions, sbCodeTriggers, sbGlobals, discordChannels, discordSounds,
     signalRgbEffects, claudeProjects, wlChannels, wlMixOptions, vmStripOptions, vmBusOptions,
     wlEffectOptions, wlOutputOptions, lightingLists, lightDevices, audioApps, runningApps, storeApps,
-    audioDevices,
+    audioDevices, captureMonitors,
   };
 })();

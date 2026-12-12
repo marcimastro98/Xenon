@@ -62,7 +62,7 @@ const BY_AI_NAME = new Map(CAPABILITIES.filter(c => c.capability.ai).map(c => [c
 function aiParamSchema(param, description) {
   if (param.kind === 'select') return { type: 'STRING', enum: param.options.slice(), description };
   // 'hidden' has no Deck control (another picker or the voice sets it).
-  if (param.kind === 'text' || param.kind === 'hidden') return { type: 'STRING', description };
+  if (param.kind === 'text' || param.kind === 'hidden' || param.kind === 'captureScreen') return { type: 'STRING', description };
   throw new Error(`capability param kind "${param.kind}" has no AI schema`);
 }
 

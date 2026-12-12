@@ -4,7 +4,7 @@
 
 window.DeckEditorDevicePick = (wrapper) => {
     const {
-      enhanceSelects, haEntities, input, lightDevices, lightingLists, signalRgbEffects, t, wlChannels,
+      captureMonitors, enhanceSelects, haEntities, input, lightDevices, lightingLists, signalRgbEffects, t, wlChannels,
     } = wrapper;
 
     // A param control for the signalRgbEffect kind: a searchable dropdown of the
@@ -152,8 +152,33 @@ window.DeckEditorDevicePick = (wrapper) => {
       return wrap;
     }
 
+    function captureScreenPickControl(step, name) {
+      const wrap = document.createElement('div');
+      const cur = typeof step.params[name] === 'string' ? step.params[name] : '';
+      const build = (monitors) => {
+        const sel = document.createElement('select'); sel.className = 'deck-ed-input';
+        const items = [
+          { value: 'active', label: t('deck_opt_screen_active') },
+          { value: 'primary', label: t('deck_opt_screen_primary') },
+          ...(monitors || []),
+        ];
+        if (cur && cur !== 'active' && cur !== 'primary' && !items.some((it) => it.value === cur)) {
+          items.push({ value: cur, label: t('deck_opt_screen_disconnected') });
+        }
+        items.forEach((it) => { const o = document.createElement('option'); o.value = it.value; o.textContent = it.label; sel.appendChild(o); });
+        sel.value = cur || 'active';
+        step.params[name] = sel.value === 'active' ? '' : sel.value;
+        sel.addEventListener('change', () => { step.params[name] = sel.value === 'active' ? '' : sel.value; });
+        wrap.replaceChildren(sel);
+        enhanceSelects(wrap);
+      };
+      build([]);
+      if (captureMonitors) captureMonitors().then(build).catch(() => {});
+      return wrap;
+    }
+
     return {
       signalRgbEffectPickControl, haEntityPickControl, wlChannelPickControl, wlPickControl,
-      lightDevicePickControl, lightPartPickControl,
+      lightDevicePickControl, lightPartPickControl, captureScreenPickControl,
     };
 };

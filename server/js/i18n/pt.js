@@ -1426,6 +1426,7 @@ module.exports = {
   deck_param_record_screen: 'Ecrã',
   deck_opt_screen_active: 'Ecrã ativo',
   deck_opt_screen_primary: 'Ecrã principal',
+  deck_opt_screen_disconnected: 'Ecrã desligado',
   deck_act_timelapse: 'Timelapse',
   deck_param_every: 'Uma foto a cada',
   deck_opt_lapse_1: '1 segundo',

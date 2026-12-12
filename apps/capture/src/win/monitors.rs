@@ -1,7 +1,7 @@
 //! The monitors, in the order Windows enumerates them, with whether each one
 //! is in HDR and the user's SDR white level on it.
 
-use windows::core::{Interface, BOOL};
+use windows::core::{Interface, BOOL, PCWSTR};
 use windows::Win32::Devices::Display::{
     DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes, QueryDisplayConfig,
     DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL, DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME,
@@ -12,7 +12,8 @@ use windows::Win32::Foundation::{LPARAM, RECT, WIN32_ERROR};
 use windows::Win32::Graphics::Dxgi::Common::DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020;
 use windows::Win32::Graphics::Dxgi::{CreateDXGIFactory1, IDXGIFactory1, IDXGIOutput6};
 use windows::Win32::Graphics::Gdi::{
-    EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO, MONITORINFOEXW,
+    EnumDisplayDevicesW, EnumDisplayMonitors, GetMonitorInfoW, DISPLAY_DEVICEW, HDC, HMONITOR,
+    MONITORINFO, MONITORINFOEXW,
 };
 use windows::Win32::UI::WindowsAndMessaging::MONITORINFOF_PRIMARY;
 
@@ -25,6 +26,8 @@ pub struct Monitor {
     pub rect: RECT,
     pub primary: bool,
     pub name: String,
+    pub id: String,
+    pub label: String,
     pub hdr: bool,
     /// SDR white in scRGB units (nits / 80); only meaningful when `hdr`.
     pub white: f32,
@@ -137,6 +140,24 @@ fn sdr_white(gdi_name: &str) -> Option<f32> {
     None
 }
 
+fn device_identity(gdi_name: &str) -> (String, String) {
+    let wide: Vec<u16> = gdi_name.encode_utf16().chain(std::iter::once(0)).collect();
+    let mut dd = DISPLAY_DEVICEW {
+        cb: std::mem::size_of::<DISPLAY_DEVICEW>() as u32,
+        ..Default::default()
+    };
+    let ok = unsafe { EnumDisplayDevicesW(PCWSTR(wide.as_ptr()), 0, &mut dd, 0) };
+    if !ok.as_bool() {
+        return (gdi_name.to_string(), String::new());
+    }
+    let id = wide_to_string(&dd.DeviceID);
+    let label = wide_to_string(&dd.DeviceString);
+    (
+        if id.is_empty() { gdi_name.to_string() } else { id },
+        label,
+    )
+}
+
 pub fn list() -> Vec<Monitor> {
     let mut handles: Vec<HMONITOR> = Vec::new();
     unsafe {
@@ -159,12 +180,15 @@ pub fn list() -> Vec<Monitor> {
             } else {
                 DEFAULT_WHITE
             };
+            let (id, label) = device_identity(&name);
             Monitor {
                 handle,
                 index,
                 rect,
                 primary,
                 name,
+                id,
+                label,
                 hdr: is_hdr,
                 white,
             }

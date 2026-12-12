@@ -1426,6 +1426,7 @@ module.exports = {
   deck_param_record_screen: '화면',
   deck_opt_screen_active: '사용 중인 화면',
   deck_opt_screen_primary: '주 화면',
+  deck_opt_screen_disconnected: '연결 끊긴 화면',
   deck_act_timelapse: '타임랩스',
   deck_param_every: '사진 간격',
   deck_opt_lapse_1: '1초',

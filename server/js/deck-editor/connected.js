@@ -37,6 +37,7 @@
     sbCodeTriggersPromise: null,
     sbGlobalsPromise: null,
     audioDevicesPromise: null,
+    captureMonitorsPromise: null,
     discordChannelsPromise: null,
     discordSoundsPromise: null,
     haEntitiesPromise: null,
@@ -81,7 +82,7 @@
       state.signalrgbEnabled = nextSignalRgb;
       state.lightingConfigured = nextLighting;
       state.claudeLinked = nextClaude;
-      if (changed) { state.scenesPromise = null; state.sourcesPromise = null; state.sbActionsPromise = null; state.sbCodeTriggersPromise = null; state.sbGlobalsPromise = null; state.discordChannelsPromise = null; state.discordSoundsPromise = null; state.haEntitiesPromise = null; state.haDomains = null; state.wlChannelsPromise = null; state.wlStatePromise = null; state.vmStatePromise = null; state.lightDevicesPromise = null; state.signalRgbEffectsPromise = null; state.claudeProjectsPromise = null; }   // config changed → re-fetch the lists
+      if (changed) { state.scenesPromise = null; state.sourcesPromise = null; state.sbActionsPromise = null; state.sbCodeTriggersPromise = null; state.sbGlobalsPromise = null; state.discordChannelsPromise = null; state.discordSoundsPromise = null; state.haEntitiesPromise = null; state.haDomains = null; state.wlChannelsPromise = null; state.wlStatePromise = null; state.vmStatePromise = null; state.lightDevicesPromise = null; state.signalRgbEffectsPromise = null; state.claudeProjectsPromise = null; state.captureMonitorsPromise = null; }   // config changed → re-fetch the lists
       // Compute the set of HA device domains the user actually HAS, so the action
       // picker offers only the actions relevant to their devices (generic, not
       // hardcoded). This runs after the fast capability check; the caller does a

@@ -9,6 +9,7 @@
 /// `index` is the order screencapture's `-D` counts in (main = 1, minus one).
 pub const MONITORS: &str = r#"
 ObjC.import('AppKit');
+ObjC.import('CoreGraphics');
 function run() {
   const all = $.NSScreen.screens;
   if (!all.count) return '[]';
@@ -19,12 +20,20 @@ function run() {
     const f = s.frame;
     let name = '';
     try { name = ObjC.unwrap(s.localizedName) || ''; } catch (e) { name = ''; }
+    const display = ObjC.unwrap(s.deviceDescription.objectForKey('NSScreenNumber')) || 0;
+    let id = '';
+    try {
+      if (display) {
+        const u = $.CGDisplayCreateUUIDFromDisplayID(display);
+        if (u) id = ObjC.unwrap($.CFBridgingRelease($.CFUUIDCreateString(null, u))) || '';
+      }
+    } catch (e) { id = ''; }
     out.push({
-      index: i, name: name, primary: i === 0,
+      index: i, id: id, name: name, primary: i === 0,
       x: Math.round(f.origin.x), y: Math.round(mainH - f.origin.y - f.size.height),
       width: Math.round(f.size.width), height: Math.round(f.size.height),
       scale: s.backingScaleFactor,
-      display: ObjC.unwrap(s.deviceDescription.objectForKey('NSScreenNumber')) || 0,
+      display: display,
     });
   }
   return JSON.stringify(out);

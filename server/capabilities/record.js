@@ -43,7 +43,8 @@ async function run(d, action) {
   if (mode === 'stop') return r.stop();
   if (r.status().every) return { ok: false, error: 'running' };
   const target = TARGETS.includes(action.target) ? action.target : 'screen';
-  const screen = SCREENS.includes(action.screen) ? action.screen : 'active';
+  const rawScreen = typeof action.screen === 'string' ? action.screen.trim().slice(0, 256) : '';
+  const screen = SCREENS.includes(rawScreen) ? rawScreen : (rawScreen || 'active');
   const wantAudio = chosen(action.audio, c, 'recordAudio');
   const wantWebcam = chosen(action.webcam, c, 'recordWebcam');
   const audio = AUDIO.includes(wantAudio) ? wantAudio : 'sound';
