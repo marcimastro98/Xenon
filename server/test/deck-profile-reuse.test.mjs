@@ -87,6 +87,15 @@ test('a removed deck is still kept out of the live list', () => {
   assert.deepEqual(offered, [], 'a deck no longer on the dashboard is not "another Deck"');
 });
 
+test('the Xenon menu macro store (keys) is not offered as another Deck', () => {
+  const store = {
+    deck: { profiles: [profile('Gaming', 2)] },
+    keys: { profiles: [profile('Profile 1', 3)] },
+  };
+  const offered = otherDeckProfiles(store, { copies: [] }, 'deck');
+  assert.deepEqual(offered, [], 'internal menu keys are not a dashboard Deck');
+});
+
 test('an empty placeholder profile is still not offered', () => {
   const store = {
     deck: { profiles: [profile('Work', 4)] },

@@ -98,6 +98,7 @@
   }
 
   function isLiveInstance(id, live) {
+    if (id === 'keys') return false;                 // Xenon menu's macro store, never a dashboard Deck
     if (String(id).indexOf('~') < 0) return true;   // the primary 'deck' is always live
     return live ? live.has(id) : true;              // unknown layout → treat as live
   }
