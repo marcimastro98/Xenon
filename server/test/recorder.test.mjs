@@ -537,6 +537,12 @@ test('the Record key keeps a screen id, and the AI is offered only the named scr
   assert.equal(validateAction({ type: 'record', target: 'screen', screen: '2' }).screen, 'active', 'an old index is not an id');
   assert.equal('screen' in validateAction({ type: 'record', target: 'screen', screen: '   ' }), false);
 
+  // The name the picker showed travels with the key, capped, to name a screen that is gone; the AI never sees it.
+  const named = validateAction({ type: 'record', target: 'screen', screen: WIN_A, screenName: `Monitor B 1 (1920×1080)${'x'.repeat(100)}` });
+  assert.equal(named.screenName.length, 80);
+  assert.ok(named.screenName.startsWith('Monitor B 1 (1920×1080)'));
+
   const fn = aiFunctions({}).find((f) => f.name === 'record_screen');
   assert.deepEqual(fn.parameters.properties.screen.enum, ['active', 'primary']);
+  assert.equal('screenName' in fn.parameters.properties, false);
 });

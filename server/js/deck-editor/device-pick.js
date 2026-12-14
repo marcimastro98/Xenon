@@ -156,15 +156,22 @@ window.DeckEditorDevicePick = (wrapper) => {
     // id the capture engine gives it (/capture/monitors), which a reconnect keeps.
     // Drawn at once, a saved screen reading "saved" until the list says whether it is
     // connected. The list fills the same select, so a person already in it keeps focus
-    // and an open menu. 'active' is left out of the key, like a key made before.
+    // and an open menu. 'active' is left out of the key, like a key made before. The name
+    // the picker showed goes with the key (screenName), so a screen that is gone is named.
     function captureScreenPickControl(step, name) {
       const wrap = document.createElement('div');
       const sel = document.createElement('select'); sel.className = 'deck-ed-input';
       const word = (key) => ({ key, label: t(key) });
+      let listed = [];
       const fill = (monitors) => {
         const cur = typeof step.params[name] === 'string' && step.params[name] ? step.params[name] : 'active';
-        const items = [{ value: 'active', ...word('deck_opt_screen_active') }, { value: 'primary', ...word('deck_opt_screen_primary') }, ...(monitors || [])];
-        if (!items.some((it) => it.value === cur)) items.push({ value: cur, ...word(monitors ? 'deck_opt_screen_disconnected' : 'deck_opt_screen_saved') });
+        listed = monitors || [];
+        const items = [{ value: 'active', ...word('deck_opt_screen_active') }, { value: 'primary', ...word('deck_opt_screen_primary') }, ...listed];
+        if (!items.some((it) => it.value === cur)) {
+          const known = typeof step.params.screenName === 'string' ? step.params.screenName.trim() : '';
+          const gone = word(monitors ? 'deck_opt_screen_disconnected' : 'deck_opt_screen_saved');
+          items.push(known ? { value: cur, label: `${gone.label} · ${known}` } : { value: cur, ...gone });
+        }
         sel.replaceChildren(...items.map((it) => {
           const o = document.createElement('option'); o.value = it.value; o.textContent = it.label;
           if (it.key) o.setAttribute('data-i18n', it.key);
@@ -173,7 +180,12 @@ window.DeckEditorDevicePick = (wrapper) => {
         sel.value = cur;
       };
       fill(null);
-      sel.addEventListener('change', () => { step.params[name] = sel.value === 'active' ? '' : sel.value; });
+      sel.addEventListener('change', () => {
+        step.params[name] = sel.value === 'active' ? '' : sel.value;
+        const picked = listed.find((m) => m.value === sel.value);
+        if (picked) step.params.screenName = picked.label.slice(0, 80);
+        else if (sel.value === 'active' || sel.value === 'primary') delete step.params.screenName;
+      });
       wrap.appendChild(sel);
       enhanceSelects(wrap);
       captureMonitors().then((monitors) => { if (monitors) fill(monitors); });
