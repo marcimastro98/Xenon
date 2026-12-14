@@ -188,10 +188,14 @@ window.DiscordWidgetChannelList = (wrapper) => {
       frag.appendChild(el('div', 'dc-guild dc-guild--fav', t('discord_w_favourites', 'Favourites')));
       pinned.forEach(channelRow);
     }
-    // "Only starred" keeps the starred channels and the starred servers.
+    // "Only starred" keeps the starred channels and the starred servers, plus
+    // whichever server holds the voice channel the user is currently in.
     const anyStarred = pinned.length > 0 || split.starred.length > 0;
     const onlyFav = favOnly() && anyStarred;
-    const groups = onlyFav ? split.starred : split.starred.concat(split.others);
+    const activeOthers = (onlyFav && activeId)
+      ? split.others.filter(g => g.channels.some(c => c.id === activeId))
+      : [];
+    const groups = onlyFav ? split.starred.concat(activeOthers) : split.starred.concat(split.others);
     const ids = groups.map(g => g.id).filter(Boolean);
     const bar = el('div', 'dc-guild-all');
     if (anyStarred) {

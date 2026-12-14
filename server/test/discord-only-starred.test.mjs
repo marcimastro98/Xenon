@@ -24,7 +24,7 @@ function node(tag, cls, text) {
   };
 }
 
-function world({ favOnly, favs = ['2'] }) {
+function world({ favOnly, favs = ['2'], voice = null }) {
   const saved = [];
   const ctx = {
     hubSettings: { discordFavChannels: favs, discordCollapsedGuilds: [], discordFavOnly: favOnly },
@@ -44,7 +44,7 @@ function world({ favOnly, favs = ['2'] }) {
     { id: '3', name: 'Music', guild: 'B', guildId: '20' },
   ];
   const { paintChannels } = ctx.DiscordWidgetChannelList({
-    el: node, discordState: { connected: true, channels, voice: null, roster: new Map() }, runAction() {},
+    el: node, discordState: { connected: true, channels, voice, roster: new Map() }, runAction() {},
     toggleFav() {}, toggleGuild() {}, toggleAllGuilds() {}, memberChip: () => node('i'), memberShape: () => '',
   });
   const list = node('div', 'dc-chan-list');
@@ -80,6 +80,13 @@ test('nothing starred: no switch, the whole list as before', () => {
   assert.doesNotMatch(w.all(), /Only starred|Show all/);
 });
 
+test('with "Only starred" on, the server of the active voice channel is still shown', () => {
+  const w = world({ favOnly: true, voice: { channel: { id: '3' } } });
+  assert.match(w.all(), /Squad/);
+  assert.match(w.all(), /Music/);
+  assert.doesNotMatch(w.all(), /Lobby/);
+});
+
 test('the choice survives a save on both sides and from a widget on the screen', () => {
   const { normalizeHubApp } = require('../settings/normalize-app.js');
   assert.equal(normalizeHubApp({ discordFavOnly: true }).discordFavOnly, true);
@@ -87,4 +94,19 @@ test('the choice survives a save on both sides and from a widget on the screen',
   assert.equal(normalizeHubApp({}).discordFavOnly, false);
   assert.match(read('../js/settings/normalize-settings.js'), /discordFavOnly: value\.discordFavOnly === true/);
   assert.equal(require('../grid/tile-settings.js').FIELDS.discordFavOnly, 'bool');
+});
+
+test('the channel list is read again only when the user moves into a channel it does not have', () => {
+  const ctx = { hubSettings: {} };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(read('../js/discord-widget/lists.js'), ctx);
+  const { listStale } = ctx.DiscordWidgetLists;
+  const listed = [{ id: '1' }, { id: '2' }];
+  const inChannel = (id) => ({ voice: { ok: true, channel: id ? { id } : null }, channels: listed });
+  assert.equal(listStale({ voice: { ok: true }, channels: null }), true, 'never read');
+  assert.equal(listStale(inChannel('9'), '1'), true, 'moved into a server joined since');
+  assert.equal(listStale(inChannel('9'), '9'), false, 'another push of the same call');
+  assert.equal(listStale(inChannel('2'), '1'), false, 'moved into a listed channel');
+  assert.equal(listStale(inChannel(''), '1'), false, 'left the call');
 });

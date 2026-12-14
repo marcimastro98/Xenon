@@ -65,6 +65,18 @@
 
   function isCollapsed(guildId) { return !!guildId && collapsedIds().includes(String(guildId)); }
 
+  // Whether the voice-channel list needs reading: never read yet, or the user just moved
+  // into a channel it does not have, such as one on a server joined since it was read.
+  // Only on a move (`wasIn`, the channel before this push), so the many pushes of one
+  // call, or a DM call that is never in the list, read it once and not at every push.
+  //
+  // Pure, so it can be checked without a browser or a Discord account.
+  function listStale(state, wasIn = '') {
+    if (!Array.isArray(state.channels)) return true;
+    const id = String(state.voice?.channel?.id || '');
+    return id !== '' && id !== String(wasIn || '') && !state.channels.some((c) => String(c?.id) === id);
+  }
+
   function fmtNotifTime(at) {
     if (!Number.isFinite(at)) return '';
     try { return new Date(at).toLocaleTimeString([], timeParts()); }
@@ -72,6 +84,6 @@
   }
 
   window.DiscordWidgetLists = {
-    splitFavourites, favIds, isFav, groupByGuild, collapsedIds, isCollapsed, fmtNotifTime,
+    splitFavourites, favIds, isFav, groupByGuild, collapsedIds, isCollapsed, listStale, fmtNotifTime,
   };
 })();
