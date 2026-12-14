@@ -429,7 +429,7 @@
         <div class="media-app-row">
           <div class="app-pill"><span class="media-app-icon" id="media-app-icon"></span><span data-mf="media-app">Media</span></div>
           <label class="media-source-picker" id="media-source-picker" data-i18n-title="media_source_label" title="Sorgente media" hidden>
-            <select id="media-source-select" data-custom-select onchange="setPreferredMediaSource(this.value)">
+            <select id="media-source-select" data-custom-select data-cs-fixed onchange="setPreferredMediaSource(this.value)">
               <option value="" data-i18n="media_source_auto">Auto</option>
             </select>
           </label>
@@ -575,7 +575,7 @@
           <div class="tasks-controls-row">
             <label class="tasks-ctrl-group">
               <span class="tasks-ctrl-label" data-i18n="task_ctrl_priority">Priorità</span>
-              <select class="tasks-select" id="tasks-priority-select" data-custom-select>
+              <select class="tasks-select" id="tasks-priority-select" data-custom-select data-cs-fixed>
                 <option value="high" data-i18n="task_priority_high">Alta</option>
                 <option value="medium" selected data-i18n="task_priority_medium">Media</option>
                 <option value="low" data-i18n="task_priority_low">Bassa</option>
@@ -583,7 +583,7 @@
             </label>
             <label class="tasks-ctrl-group">
               <span class="tasks-ctrl-label" data-i18n="task_ctrl_recur">Ricorrenza</span>
-              <select class="tasks-select" id="tasks-recur-select" data-custom-select onchange="onTaskRecurrenceChange()">
+              <select class="tasks-select" id="tasks-recur-select" data-custom-select data-cs-fixed onchange="onTaskRecurrenceChange()">
                 <option value="never" data-i18n="task_recur_never">Mai</option>
                 <option value="daily" data-i18n="task_recur_daily">Ogni giorno</option>
                 <option value="weekly" data-i18n="task_recur_weekly">Ogni settimana</option>

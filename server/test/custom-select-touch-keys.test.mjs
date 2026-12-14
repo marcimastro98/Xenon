@@ -90,7 +90,7 @@ const KEYS = (() => {
 test('with a list open the arrows move its highlight and Enter picks that row', () => {
   assert.match(KEYS, /if \(wrap\.classList\.contains\('cs-open'\)\) \{ moveActive\(e\.key === 'ArrowDown' \? 1 : -1\); return; \}/);
   assert.ok(KEYS.indexOf('moveActive(') < KEYS.indexOf('selectEl.value = opts[next].value'), 'the value only moves with the list closed');
-  assert.match(KEYS, /const row = wrap\.classList\.contains\('cs-open'\) && panel\.querySelector\('\.cs-option\.cs-active'\); if \(row\) row\.click\(\);/);
+  assert.match(KEYS, /const row = wrap\.classList\.contains\('cs-open'\) && panel\.querySelector\('\.cs-option\.cs-active:not\(\.cs-selected\)'\); if \(row\) row\.click\(\);/);
 });
 
 test('the button is named by the field caption, then the choice', () => {
@@ -100,8 +100,9 @@ test('the button is named by the field caption, then the choice', () => {
   assert.match(CS, /trigger\.setAttribute\('aria-labelledby', `\$\{caption\.id\} \$\{labelEl\.id\}`\)/);
 });
 
-test('keyboard focus shows the theme ring, and a finger gets 44 px', () => {
-  assert.match(CSS, /\.cs-trigger:focus-visible \{ outline: none; box-shadow: var\(--focus-ring\); \}/);
+test('keyboard focus shows an outline in the text colour, and a finger gets 44 px', () => {
+  assert.match(CSS, /\.cs-trigger:focus-visible \{ outline: 2px solid currentColor; outline-offset: 2px; \}/);
+  assert.doesNotMatch(CSS, /\.cs-trigger:focus-visible[^}]*outline: none/, 'an outline, which no box-shadow rule elsewhere can wipe out');
   assert.match(CSS, /@media \(any-pointer: coarse\) \{ \.cs-option \{ min-height: 44px; \} \}/);
   assert.match(DECK_CSS, /@media \(any-pointer: coarse\) \{ :is\(\.deck-ed-modal, \.deck-asw\) \.cs-trigger \{ min-height: 44px; \} \}/);
 });

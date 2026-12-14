@@ -276,8 +276,9 @@
 .cs-group-toggle ~ .cs-option .cs-option-label { overflow: hidden; text-overflow: ellipsis; }
 @media (prefers-reduced-motion: reduce) { .cs-group-chev { transition: none; } }
 
-/* Keyboard focus shows the theme's ring, like the other controls (the open list keeps its own glow). */
-.cs-trigger:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* Keyboard focus: an outline in the field's own text colour, which reads on every theme (the accent on a light
+   background does not) and which no place's box-shadow (Settings, the Claude tile) can take away. */
+.cs-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* A finger needs 44 px: on a touch screen (a phone, the Xeneon Edge) every row of an open list grows to it.
    The field itself is sized by the place that holds it (a tile has no room to spare). */

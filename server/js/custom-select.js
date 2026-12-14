@@ -579,8 +579,8 @@ function initCustomSelect(selectEl) {
     const opts = Array.from(selectEl.options).filter(o => !o.disabled);   // skip hint rows
     const idx = opts.findIndex(o => o.value === selectEl.value);
     if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();   // an open list: Enter picks the row the arrows moved to
-      const row = wrap.classList.contains('cs-open') && panel.querySelector('.cs-option.cs-active'); if (row) row.click(); else wrap.classList.contains('cs-open') ? close() : open();
+      e.preventDefault();   // an open list: Enter picks the row the arrows moved to (the chosen one only closes it)
+      const row = wrap.classList.contains('cs-open') && panel.querySelector('.cs-option.cs-active:not(.cs-selected)'); if (row) row.click(); else wrap.classList.contains('cs-open') ? close() : open();
     } else if (e.key === 'Escape') {
       close();
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
