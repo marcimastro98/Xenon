@@ -1501,6 +1501,7 @@ module.exports = {
   capture_folder_title: 'Dove salvare le registrazioni',
   deck_act_recordingOptions: 'Opzioni di registrazione',
   deck_err_no_window: 'nessuna finestra in primo piano',
+  deck_err_no_monitor: 'lo schermo che questo tasto registra non è collegato: collegalo o scegline un altro nell\'editor del Deck',
   deck_err_no_encoder: 'questo Windows non ha un codificatore video',
   deck_err_disk_full: 'il disco è pieno',
   bench_failed: 'Impossibile salvare il benchmark',

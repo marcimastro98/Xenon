@@ -28,6 +28,8 @@ const { LAPSE_EVERY } = require('./captures');
 // your screen" dialog, which the engine gives 120 s.
 const START_TIMEOUT_MS = 150000;
 const MONITORS_TIMEOUT_MS = 5000;
+// A screen's id as the engine writes it (a Windows device path is about 100).
+const SCREEN_ID_MAX = 256;
 const FPS = 60;
 // Engine failures the caller can act on keep their code; the rest are "failed".
 const PASS_THROUGH = new Set([
@@ -35,9 +37,6 @@ const PASS_THROUGH = new Set([
   'engine_failing', 'disk_full',
 ]);
 const TARGETS = Object.freeze(['screen', 'window']);
-// "active" is the screen in use; "primary" the main one, for a key pressed on a dashboard
-// that has a screen of its own, which would otherwise be the screen in use.
-const SCREENS = Object.freeze(['active', 'primary']);
 // "sound" is the app's sound for a window, the PC's for the screen; the
 // microphone is an extra track, never on unless asked.
 const AUDIO = Object.freeze(['sound', 'sound_mic', 'silent']);
@@ -78,23 +77,17 @@ function createRecorder({
     try { return options() || {}; } catch { return {}; }
   };
 
-  // Resolve 'primary' or a persistent monitor id against the engine's own
-  // monitors list at every start, since OS numbering changes on reconnects.
-  // 'primary' falls back to the screen in use when unknown; a specific id
-  // reports 'no_monitor' when that screen is disconnected.
+  // The engine's number for 'primary' or for a screen's id, asked at every start: the
+  // numbers change when a screen is turned off or plugged in, the ids do not.
+  // 'primary' that cannot be told records the screen in use; a screen's id that
+  // is not there now fails with 'no_monitor' rather than record another screen.
   async function pickMonitor(screen) {
-    try {
-      const res = await host.request('monitors', {}, { timeoutMs: MONITORS_TIMEOUT_MS });
-      const list = Array.isArray(res?.monitors) ? res.monitors : [];
-      if (screen === 'primary') {
-        const main = list.find((m) => m?.primary);
-        return Number.isInteger(main?.index) ? { monitor: main.index } : {};
-      }
-      const match = list.find((m) => m && (m.id === screen || (!m.id && m.name === screen)));
-      return match && Number.isInteger(match.index) ? { monitor: match.index } : { error: 'no_monitor' };
-    } catch {
-      return screen === 'primary' ? {} : { error: 'no_monitor' };
-    }
+    const res = await host.request('monitors', {}, { timeoutMs: MONITORS_TIMEOUT_MS }).catch(() => null);
+    const list = Array.isArray(res?.monitors) ? res.monitors : [];
+    const found = screen === 'primary' ? list.find((m) => m?.primary) : list.find((m) => m?.id === screen);
+    if (Number.isInteger(found?.index)) return { monitor: found.index };
+    if (screen === 'primary') return {};
+    return { error: res && res.ok === false && PASS_THROUGH.has(res.error) ? res.error : 'no_monitor' };
   }
 
   async function open(target, audio, every, webcam, screen) {
@@ -147,8 +140,9 @@ function createRecorder({
     if (starting) return Promise.resolve({ ok: false, error: 'starting' });
     if (!host.available()) return Promise.resolve({ ok: false, error: 'unavailable' });
     const t = TARGETS.includes(target) ? target : 'screen';
-    const rawS = typeof screen === 'string' ? screen.trim().slice(0, 256) : '';
-    const s = SCREENS.includes(rawS) ? rawS : (rawS || 'active');
+    // "active" is the screen in use; "primary" the main one, for a key pressed on a dashboard
+    // that has a screen of its own, which would otherwise be the screen in use; else a screen's id.
+    const s = typeof screen === 'string' && screen.trim() ? screen.trim().slice(0, SCREEN_ID_MAX) : 'active';
     const e = LAPSE_EVERY.includes(every) ? every : 0;
     // A timelapse has no sound: minutes squeezed into seconds would be noise.
     const a = e ? 'silent' : AUDIO.includes(audio) ? audio : 'sound';

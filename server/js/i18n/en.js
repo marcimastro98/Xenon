@@ -1501,6 +1501,7 @@ module.exports = {
   capture_folder_title: 'Where to save recordings',
   deck_act_recordingOptions: 'Recording options',
   deck_err_no_window: 'no window in front',
+  deck_err_no_monitor: 'the screen this key records is not connected: plug it in or pick another in the Deck editor',
   deck_err_no_encoder: 'this Windows has no video encoder',
   deck_err_disk_full: 'the disk is full',
   bench_failed: 'Could not save the benchmark',

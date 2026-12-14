@@ -1501,6 +1501,7 @@ module.exports = {
   capture_folder_title: '녹화 저장 위치',
   deck_act_recordingOptions: '녹화 옵션',
   deck_err_no_window: '앞에 있는 창이 없습니다',
+  deck_err_no_monitor: '이 키가 녹화하는 화면이 연결되어 있지 않습니다. 연결하거나 Deck 편집기에서 다른 화면을 고르세요',
   deck_err_no_encoder: '이 Windows에는 비디오 인코더가 없습니다',
   deck_err_disk_full: '디스크가 가득 찼습니다',
   bench_failed: '벤치마크를 저장할 수 없습니다',

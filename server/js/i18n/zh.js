@@ -1501,6 +1501,7 @@ module.exports = {
   capture_folder_title: '录像保存位置',
   deck_act_recordingOptions: '录制选项',
   deck_err_no_window: '前台没有窗口',
+  deck_err_no_monitor: '此按键录制的屏幕未连接：请接上它，或在 Deck 编辑器中选择其他屏幕',
   deck_err_no_encoder: '此 Windows 没有视频编码器',
   deck_err_disk_full: '磁盘已满',
   bench_failed: '无法保存基准测试',

@@ -9,7 +9,9 @@
 /// `index` is the order screencapture's `-D` counts in (main = 1, minus one).
 pub const MONITORS: &str = r#"
 ObjC.import('AppKit');
-ObjC.import('CoreGraphics');
+// CGDisplayCreateUUIDFromDisplayID is ColorSync's: imported from anywhere else
+// the bridge has no signature for it and osascript crashes on the call.
+ObjC.import('ColorSync');
 function run() {
   const all = $.NSScreen.screens;
   if (!all.count) return '[]';
@@ -25,7 +27,7 @@ function run() {
     try {
       if (display) {
         const u = $.CGDisplayCreateUUIDFromDisplayID(display);
-        if (u) id = ObjC.unwrap($.CFBridgingRelease($.CFUUIDCreateString(null, u))) || '';
+        if (u) id = ObjC.unwrap(ObjC.castRefToObject($.CFUUIDCreateString($(), u))) || '';
       }
     } catch (e) { id = ''; }
     out.push({

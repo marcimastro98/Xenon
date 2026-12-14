@@ -242,13 +242,22 @@
     return state.audioDevicesPromise;
   }
 
+  // The screens a Record key can name, as { value: id, label }. Two of the same
+  // model read alike, so a repeated label gets a number in the engine's order.
   function captureMonitors() {
     if (!state.captureMonitorsPromise) state.captureMonitorsPromise = fetch('/capture/monitors').then((r) => r.json()).then((d) => {
-      const list = (d && Array.isArray(d.monitors)) ? d.monitors : [];
-      return list.filter((m) => m && m.id).map((m) => ({
-        value: String(m.id),
-        label: m.width > 0 && m.height > 0 ? `${m.name || m.id} (${m.width}x${m.height})` : (m.name || String(m.id)),
-      }));
+      const list = (d && Array.isArray(d.monitors)) ? d.monitors.filter((m) => m && typeof m.id === 'string' && m.id) : [];
+      const labels = list.map((m) => {
+        const name = m.name || t('deck_param_record_screen');
+        return m.width > 0 && m.height > 0 ? `${name} (${m.width}×${m.height})` : name;
+      });
+      const total = (label) => labels.filter((l) => l === label).length;
+      const seen = new Map();
+      return list.map((m, i) => {
+        const label = labels[i];
+        seen.set(label, (seen.get(label) || 0) + 1);
+        return { value: m.id, label: total(label) > 1 ? `${label} ${seen.get(label)}` : label };
+      });
     }).catch(() => []);
     return state.captureMonitorsPromise;
   }

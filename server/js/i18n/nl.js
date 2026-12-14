@@ -1501,6 +1501,7 @@ module.exports = {
   capture_folder_title: 'Waar opnames worden opgeslagen',
   deck_act_recordingOptions: 'Opname-opties',
   deck_err_no_window: 'geen venster op de voorgrond',
+  deck_err_no_monitor: 'het scherm dat deze toets opneemt is niet aangesloten: sluit het aan of kies een ander in de Deck-editor',
   deck_err_no_encoder: 'deze Windows heeft geen video-encoder',
   deck_err_disk_full: 'de schijf is vol',
   bench_failed: 'Kon de benchmark niet opslaan',

@@ -1501,6 +1501,7 @@ module.exports = {
   capture_folder_title: 'Où enregistrer les vidéos',
   deck_act_recordingOptions: 'Options d\'enregistrement',
   deck_err_no_window: 'aucune fenêtre au premier plan',
+  deck_err_no_monitor: 'l\'écran que cette touche enregistre n\'est pas branché : branchez-le ou choisissez-en un autre dans l\'éditeur du Deck',
   deck_err_no_encoder: 'ce Windows n’a pas d’encodeur vidéo',
   deck_err_disk_full: 'le disque est plein',
   bench_failed: 'Impossible d’enregistrer le benchmark',

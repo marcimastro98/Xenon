@@ -96,13 +96,14 @@ impl Backend {
         let list: Vec<Value> = monitors::list()
             .iter()
             .map(|m| {
-                let display_name = if !m.label.is_empty() && !m.label.eq_ignore_ascii_case("Generic PnP Monitor") {
-                    m.label.as_str()
-                } else {
+                // The monitor's own name, or "DISPLAY1" for a panel that reports none.
+                let name = if m.label.is_empty() {
                     m.name.strip_prefix(r"\\.\").unwrap_or(&m.name)
+                } else {
+                    m.label.as_str()
                 };
                 json!({
-                    "index": m.index, "id": m.id, "name": display_name, "primary": m.primary, "hdr": m.hdr,
+                    "index": m.index, "id": m.id, "name": name, "primary": m.primary, "hdr": m.hdr,
                     "x": m.rect.left, "y": m.rect.top,
                     "width": m.rect.right - m.rect.left, "height": m.rect.bottom - m.rect.top,
                 })

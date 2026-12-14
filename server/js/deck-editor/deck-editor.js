@@ -18,10 +18,10 @@
     state, refreshCapabilities, haEntities, sdkMacros, sdkHandlers, sdkDeckStates,
   } = window.DeckEditorConnected;
   const {
-    obsScenes, obsSources, sbActions, sbCodeTriggers, sbGlobals, discordChannels, discordSounds, captureMonitors,
+    obsScenes, obsSources, sbActions, sbCodeTriggers, sbGlobals, discordChannels, discordSounds,
     signalRgbEffects, claudeProjects, wlChannels, wlMixOptions, vmStripOptions, vmBusOptions,
     wlEffectOptions, wlOutputOptions, lightingLists, lightDevices, audioApps, runningApps, storeApps,
-    audioDevices,
+    audioDevices, captureMonitors,
   } = window.DeckEditorMenuLists;
 
 

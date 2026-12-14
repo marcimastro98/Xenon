@@ -19,7 +19,7 @@
       {
         "statement": "const capabilityRunner = capabilities.createCapabilities({",
         "callees": {
-          "server/capabilities/index.js": "e3f3c1d535d55528aa88841d00f43ab457f5abdf2b11817bb57883ebe5b74ee1",
+          "server/capabilities/index.js": "d55d93d9cbc63376b13354b680ec60face973dd33712c1bb328cbb45c4e3a9b6",
           "server/notification-open/index.js": "b7fd7d2575f0cd056a560a5732150fe311ec649240a939fdc8893e0d611e7f07",
           "server/notification-open/start-apps.js": "60b9f0f3d2e568439bb358ead10887cd6391e8a83c9ed630385f1c6d798608dd",
           "server/power/index.js": "612a6ab6ebdaf88bb1df5f0de4e739eb9472412ddb39ba8c93ce6e626bc8b1a7"
@@ -103,14 +103,14 @@
         "callees": {
           "server/deck/deck-shortcut-runner.js": "cf92a76eb9d65331e4dfa65e75c8c854d3a2d19f5ca7a5699534dd8cb6a007de",
           "server/deck/deck-sound-player.js": "168467083e542fe41c58dd3ee5245a6ebcce08b26f29adaca6b3b10e3ff83499",
-          "server/js/deck/deck-actions.js": "670001e1c01d2f502465afbd97f2c2f8e04e9f2df6a145aa6361c551cc23fd04"
+          "server/js/deck/deck-actions.js": "26685a0ba31781718474ce38fe8df637191137d79d033092dfc9e09a0c7923eb"
         },
         "reason": "createDeckShortcutRunner and createDeckSoundPlayer make empty sets and maps and return their functions; readConfigs, steps, run, broadcast, serverFirst, resolveFile, ffplay and spawn are first called by press, pressKey, handOff or play; deck-actions.js is only asked for its triggerSteps function and is handed nothing."
       },
       {
         "statement": "const deckPress = createDeckPress({",
         "callees": {
-          "server/deck/deck-press.js": "341b3acb597ab26fba6ee6de1049818cd0c35d4334aa785fa42b10b60f6caa8e"
+          "server/deck/deck-press.js": "48e2bd3ef74316ddbb4487bec4d56f2e3d4bb3244009b0586bae941c298b6b28"
         },
         "reason": "createDeckPress declares placed, read, press and accept and returns the last three; layers.get, layers.update, readConfigs and runner are first used when one of them is called."
       },

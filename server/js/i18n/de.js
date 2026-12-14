@@ -1501,6 +1501,7 @@ module.exports = {
   capture_folder_title: 'Speicherort für Aufnahmen',
   deck_act_recordingOptions: 'Aufnahmeoptionen',
   deck_err_no_window: 'kein Fenster im Vordergrund',
+  deck_err_no_monitor: 'der Bildschirm, den diese Taste aufnimmt, ist nicht angeschlossen: schließe ihn an oder wähle im Deck-Editor einen anderen',
   deck_err_no_encoder: 'dieses Windows hat keinen Video-Encoder',
   deck_err_disk_full: 'der Datenträger ist voll',
   bench_failed: 'Benchmark konnte nicht gespeichert werden',

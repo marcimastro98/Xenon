@@ -1501,6 +1501,7 @@ module.exports = {
   capture_folder_title: 'Куда сохранять записи',
   deck_act_recordingOptions: 'Параметры записи',
   deck_err_no_window: 'нет окна на переднем плане',
+  deck_err_no_monitor: 'экран, который записывает эта клавиша, не подключён: подключите его или выберите другой в редакторе Deck',
   deck_err_no_encoder: 'в этой Windows нет видеокодера',
   deck_err_disk_full: 'диск заполнен',
   bench_failed: 'Не удалось сохранить бенчмарк',

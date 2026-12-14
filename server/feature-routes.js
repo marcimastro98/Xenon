@@ -28,6 +28,7 @@ const FEATURES = Object.freeze([
   require('./desktop-glass/routes.js'),
   require('./paired/routes-installed-app.js'),
   require('./antigravity/routes.js'),
+  require('./screens/routes-monitors.js'),
 ]);
 
 const ROUTES = new Map(FEATURES.flatMap((f) => Object.entries(f.routes)));

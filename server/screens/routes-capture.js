@@ -10,22 +10,6 @@ const { VIDEO_KINDS } = require('./captures.js');
 
 /** @type {Record<string, (req: any, res: any, context: any, engine?: any) => Promise<void>>} */
 const branches = {
-  'GET /capture/monitors': async (_req, _res, { json }, { _captureHost }) => {
-    if (!_captureHost || !_captureHost.available()) { json({ ok: false, monitors: [] }); return; }
-    try {
-      const r = await _captureHost.request('monitors', {}, { timeoutMs: 5000 });
-      const list = Array.isArray(r?.monitors) ? r.monitors : [];
-      const monitors = list.map((m) => ({
-        id: typeof m.id === 'string' && m.id ? m.id : String(m.name || ''),
-        name: String(m.name || ''),
-        width: Number(m.width) || 0,
-        height: Number(m.height) || 0,
-        primary: m.primary === true,
-      })).filter((m) => m.id);
-      json({ ok: true, monitors });
-    } catch { json({ ok: false, monitors: [] }); }
-  },
-
   'GET /api/screenshot': async (_req, res, { urlObj }, { captureScreenshot }) => {
     try {
       // Same capture the AI's vision tool uses — one implementation, so the

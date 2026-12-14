@@ -1501,6 +1501,7 @@ module.exports = {
   capture_folder_title: '録画の保存先',
   deck_act_recordingOptions: '録画の設定',
   deck_err_no_window: '前面にウィンドウがありません',
+  deck_err_no_monitor: 'このキーが録画する画面が接続されていません。接続するか、Deck エディターで別の画面を選んでください',
   deck_err_no_encoder: 'この Windows にはビデオエンコーダーがありません',
   deck_err_disk_full: 'ディスクがいっぱいです',
   bench_failed: 'ベンチマークを保存できませんでした',

@@ -337,7 +337,7 @@ function validateAction(raw) {
       v = known ? v : p.options[0];
     } else {
       v = String(v == null ? '' : v);
-      if (p.kind === 'path') v = unquotePath(v); else if (p.kind === 'captureScreen' && /^\d+$/.test(v.trim())) v = 'active';
+      if (p.kind === 'path') v = unquotePath(v); else if (p.kind === 'captureScreen') v = /^\d+$/.test(v.trim()) ? 'active' : v.trim(); // a bare number is an old index
       v = v.slice(0, p.maxLen || 1024);
       // An `optional` param is omitted when empty, so actions that predate it
       // validate to their exact original shape (no stored-config churn).

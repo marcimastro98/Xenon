@@ -78,7 +78,7 @@ const KEYS = [
   'deck_err_vm_unavailable', 'deck_err_vm_bad_strip', 'deck_err_vm_bad_bus',
   'deck_err_vm_bad_param', 'deck_err_vm_bad_macro', 'deck_err_vm_bad_value',
   // Screenshot and recording keys.
-  'deck_err_no_window', 'deck_err_no_encoder', 'deck_err_disk_full',
+  'deck_err_no_window', 'deck_err_no_monitor', 'deck_err_no_encoder', 'deck_err_disk_full',
   'deck_err_over_exclusive', 'deck_err_no_frames', 'deck_err_too_soon', 'deck_err_no_game', 'deck_err_no_pages', 'deck_err_no_widgets', 'deck_err_save_failed',
   // Wave Link (actions/wavelink.js): the ones a person can act on.
   'deck_err_wl_off', 'deck_err_wl_unreachable', 'deck_err_wl_channel', 'deck_err_wl_mix', 'deck_err_wl_not_in_mix',
