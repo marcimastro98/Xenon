@@ -155,27 +155,28 @@ window.DeckEditorDevicePick = (wrapper) => {
     // The Record key's screen: the one in use, the main one, or one screen by the
     // id the capture engine gives it (/capture/monitors), which a reconnect keeps.
     // Drawn at once, a saved screen reading "saved" until the list says whether it is
-    // connected; drawn again with the list. 'active' is left out of the key, like a key made before.
+    // connected. The list fills the same select, so a person already in it keeps focus
+    // and an open menu. 'active' is left out of the key, like a key made before.
     function captureScreenPickControl(step, name) {
       const wrap = document.createElement('div');
+      const sel = document.createElement('select'); sel.className = 'deck-ed-input';
       const word = (key) => ({ key, label: t(key) });
-      const build = (monitors) => {
+      const fill = (monitors) => {
         const cur = typeof step.params[name] === 'string' && step.params[name] ? step.params[name] : 'active';
         const items = [{ value: 'active', ...word('deck_opt_screen_active') }, { value: 'primary', ...word('deck_opt_screen_primary') }, ...(monitors || [])];
         if (!items.some((it) => it.value === cur)) items.push({ value: cur, ...word(monitors ? 'deck_opt_screen_disconnected' : 'deck_opt_screen_saved') });
-        const sel = document.createElement('select'); sel.className = 'deck-ed-input';
-        for (const it of items) {
+        sel.replaceChildren(...items.map((it) => {
           const o = document.createElement('option'); o.value = it.value; o.textContent = it.label;
           if (it.key) o.setAttribute('data-i18n', it.key);
-          sel.appendChild(o);
-        }
+          return o;
+        }));
         sel.value = cur;
-        sel.addEventListener('change', () => { step.params[name] = sel.value === 'active' ? '' : sel.value; });
-        wrap.replaceChildren(sel);
-        enhanceSelects(wrap);
       };
-      build(null);
-      captureMonitors().then((monitors) => { if (monitors) build(monitors); });
+      fill(null);
+      sel.addEventListener('change', () => { step.params[name] = sel.value === 'active' ? '' : sel.value; });
+      wrap.appendChild(sel);
+      enhanceSelects(wrap);
+      captureMonitors().then((monitors) => { if (monitors) fill(monitors); });
       return wrap;
     }
 
