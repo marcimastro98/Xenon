@@ -19,6 +19,8 @@ function renderMediaSourcePicker(data) {
 
   picker.hidden = uniqueSessions.length < 2;
   if (picker.hidden) {
+    // A list left open would come back open by itself when a second source shows up.
+    picker.querySelector?.('.cs-wrap.cs-open')?._csClose?.();
     if (preferredMediaSource && !seenSources.has(preferredMediaSource)) {
       preferredMediaSource = '';
       localStorage.removeItem(MEDIA_SOURCE_STORAGE_KEY);
