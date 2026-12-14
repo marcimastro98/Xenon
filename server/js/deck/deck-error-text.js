@@ -44,6 +44,7 @@
     bad_device: ['deck_err_light_missing', 'that light is not available right now'],
     // Screenshot and recording keys.
     no_window: ['deck_err_no_window', 'no window in front'],
+    no_monitor: ['deck_err_no_monitor', 'the screen this key records is not connected: plug it in or pick another in the Deck editor'],
     no_encoder: ['deck_err_no_encoder', 'this Windows has no video encoder'],
     disk_full: ['deck_err_disk_full', 'the disk is full'],
     too_short: ['deck_err_too_short', 'nothing was recorded yet, try again in a moment'],

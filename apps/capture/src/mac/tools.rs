@@ -18,6 +18,7 @@ pub use reading::{parse_ocr, parse_ocr_words, parse_picked, parse_sampled, Picke
 #[derive(Debug, Clone, PartialEq)]
 pub struct Monitor {
     pub index: usize,
+    pub id: String,
     pub name: String,
     pub primary: bool,
     pub x: i64,
@@ -43,6 +44,13 @@ pub fn parse_monitors(json: &str) -> Vec<Monitor> {
         .filter_map(|v| {
             let m = Monitor {
                 index: v.get("index")?.as_u64()? as usize,
+                id: v
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .chars()
+                    .take(128)
+                    .collect(),
                 name: v
                     .get("name")
                     .and_then(Value::as_str)

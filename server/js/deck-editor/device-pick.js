@@ -4,7 +4,7 @@
 
 window.DeckEditorDevicePick = (wrapper) => {
     const {
-      enhanceSelects, haEntities, input, lightDevices, lightingLists, signalRgbEffects, t, wlChannels,
+      captureMonitors, enhanceSelects, haEntities, input, lightDevices, lightingLists, signalRgbEffects, t, wlChannels,
     } = wrapper;
 
     // A param control for the signalRgbEffect kind: a searchable dropdown of the
@@ -152,8 +152,54 @@ window.DeckEditorDevicePick = (wrapper) => {
       return wrap;
     }
 
+    // The Record key's screen: the one in use, the main one, or one screen by the
+    // id the capture engine gives it (/capture/monitors), which a reconnect keeps.
+    // Drawn at once, a saved screen reading "saved" until the list says whether it is
+    // connected. The list fills the same select, so a person already in it keeps focus
+    // and an open menu. 'active' is left out of the key, like a key made before. The name
+    // the picker showed goes with the key (screenName), so a screen that is gone is named.
+    function captureScreenPickControl(step, name) {
+      const wrap = document.createElement('div');
+      const sel = document.createElement('select'); sel.className = 'deck-ed-input';
+      const word = (key) => ({ key, label: t(key) });
+      let listed = [];
+      const fill = (monitors) => {
+        const cur = typeof step.params[name] === 'string' && step.params[name] ? step.params[name] : 'active';
+        listed = monitors || [];
+        const items = [{ value: 'active', ...word('deck_opt_screen_active') }, { value: 'primary', ...word('deck_opt_screen_primary') }, ...listed];
+        if (!items.some((it) => it.value === cur)) {
+          const known = typeof step.params.screenName === 'string' ? step.params.screenName.trim() : '';
+          const gone = word(monitors ? 'deck_opt_screen_disconnected' : 'deck_opt_screen_saved');
+          items.push(known ? { value: cur, label: `${gone.label} · ${known}` } : { value: cur, ...gone });
+        }
+        sel.replaceChildren(...items.map((it) => {
+          const o = document.createElement('option'); o.value = it.value; o.textContent = it.label;
+          if (it.key) o.setAttribute('data-i18n', it.key);
+          return o;
+        }));
+        sel.value = cur;
+      };
+      fill(null);
+      sel.addEventListener('change', () => {
+        step.params[name] = sel.value === 'active' ? '' : sel.value;
+        const picked = listed.find((m) => m.value === sel.value);
+        if (picked) step.params.screenName = picked.label.slice(0, 80);
+        else if (sel.value === 'active' || sel.value === 'primary') delete step.params.screenName;
+      });
+      wrap.appendChild(sel);
+      enhanceSelects(wrap);
+      // An open menu is drawn when it opens: open it again so it shows the screens that came in.
+      captureMonitors().then((monitors) => {
+        if (!monitors) return;
+        fill(monitors);
+        const cs = wrap.querySelector('.cs-wrap.cs-open');
+        if (cs && typeof cs._csClose === 'function') { cs._csClose(); cs.querySelector('.cs-trigger').click(); }
+      });
+      return wrap;
+    }
+
     return {
       signalRgbEffectPickControl, haEntityPickControl, wlChannelPickControl, wlPickControl,
-      lightDevicePickControl, lightPartPickControl,
+      lightDevicePickControl, lightPartPickControl, captureScreenPickControl,
     };
 };

@@ -400,9 +400,9 @@ const CAPABILITIES = [
     params: [
       { name: 'target', kind: 'select', options: ['screen', 'window'] },
       // 'primary' for a key on a dashboard with a screen of its own, which a tap makes the one in use.
-      { name: 'screen', kind: 'select', options: ['active', 'primary'], optional: true, labelKey: 'deck_param_record_screen', optionKeys: { active: 'deck_opt_screen_active', primary: 'deck_opt_screen_primary' } },
-      // 'chosen' = what the Xenon menu picked (capabilities/record.js).
-      { name: 'audio', kind: 'select', options: ['sound', 'sound_mic', 'silent'], keeps: ['chosen'] },
+      { name: 'screen', kind: 'captureScreen', options: ['active', 'primary'], optional: true, maxLen: 256, labelKey: 'deck_param_record_screen', optionKeys: { active: 'deck_opt_screen_active', primary: 'deck_opt_screen_primary' } },
+      { name: 'screenName', kind: 'hidden', maxLen: 80, optional: true }, // what the picker showed, to name a screen that is gone
+      { name: 'audio', kind: 'select', options: ['sound', 'sound_mic', 'silent'], keeps: ['chosen'] }, // 'chosen' = what the Xenon menu picked (capabilities/record.js)
       { name: 'webcam', kind: 'select', options: ['off', 'br', 'bl', 'tr', 'tl'], keeps: ['chosen'],
         optionKeys: { off: 'deck_opt_cam_off', tl: 'deck_opt_cam_tl', tr: 'deck_opt_cam_tr', bl: 'deck_opt_cam_bl', br: 'deck_opt_cam_br' } },
       { name: 'mode', kind: 'select', options: ['toggle', 'start', 'stop', 'reveal'] },

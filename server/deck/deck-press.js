@@ -36,7 +36,9 @@ function fingerprint(list) {
 // Everything the action was told, arguments included: the person agrees to this.
 function detailOf(action) {
   const spec = actionSpec(action.type);
-  const choices = new Set(((spec && spec.params) || []).filter((p) => p.kind === 'select').map((p) => p.name));
+  // A choice among named options says nothing a person needs; a screen's id would say less.
+  const choices = new Set(((spec && spec.params) || []).filter((p) => p.kind === 'select' || p.kind === 'captureScreen').map((p) => p.name));
+  if (action.type === 'record' && action.target === 'window') choices.add('screenName');   // a window key records no screen
   const text = Object.keys(action)
     .filter((k) => k !== 'type' && !choices.has(k) && typeof action[k] === 'string' && action[k].trim())
     .map((k) => action[k].trim())

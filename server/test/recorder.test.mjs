@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { createRecorder, FPS, START_TIMEOUT_MS } = require('../screens/recorder.js');
-const { createCapabilities } = require('../capabilities/index.js');
+const { createCapabilities, aiFunctions } = require('../capabilities/index.js');
 const { createRegistry } = require('../actions/registry.js');
 const { validateAction } = require('../js/deck/deck-actions.js');
 const { CAPABILITIES } = require('../js/capabilities/capability-catalog.js');
@@ -474,6 +474,75 @@ test('the Record key carries its screen to the recorder, and a key without one i
   await caps.run({ type: 'record', mode: 'stop' });
 
   assert.equal(validateAction({ type: 'record', target: 'screen', screen: 'primary' }).screen, 'primary');
+  assert.equal(validateAction({ type: 'record', target: 'screen', screen: 'MONITOR\\AAA\\0001' }).screen, 'MONITOR\\AAA\\0001');
+  assert.equal(validateAction({ type: 'record', target: 'screen', screen: 'DP-1' }).screen, 'DP-1');
   assert.equal(validateAction({ type: 'record', target: 'screen', screen: '2' }).screen, 'active');
   assert.equal('screen' in validateAction({ type: 'record', target: 'screen' }), false);
+});
+
+// Invented ids in the shapes the engines write: a Windows device interface path, a
+// macOS display UUID, a Linux connector.
+const WIN_A = '\\\\?\\DISPLAY#AAA0001#5&1a2b3c4d&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}';
+const WIN_B = '\\\\?\\DISPLAY#BBB0002#5&1a2b3c4d&0&UID4353#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}';
+
+test('a saved screen is found by its id at every start, wherever the engine numbers it now', async () => {
+  const { host, rec, dirs } = setup();
+  let monitors = [
+    { index: 0, id: WIN_A, name: 'Monitor A', primary: true },
+    { index: 1, id: WIN_B, name: 'Monitor B', primary: false },
+  ];
+  answerMonitors(host, { get monitors() { return monitors; } });
+  assert.equal((await rec.start({ target: 'screen', screen: WIN_B })).ok, true);
+  assert.equal(host.requests.filter((q) => q.cmd === 'record_start').at(-1).body.monitor, 1);
+  await rec.stop();
+
+  // Turned off and on again: Windows numbers it first now.
+  monitors = [{ index: 0, id: WIN_B, name: 'Monitor B' }, { index: 1, id: WIN_A, name: 'Monitor A', primary: true }];
+  assert.equal((await rec.start({ target: 'screen', screen: WIN_B })).ok, true);
+  assert.equal(host.requests.filter((q) => q.cmd === 'record_start').at(-1).body.monitor, 0);
+  await rec.stop();
+
+  // Not connected: nothing is recorded, no folder is made, and another screen is never taken instead.
+  const made = dirs.length;
+  const starts = host.requests.filter((q) => q.cmd === 'record_start').length;
+  assert.deepEqual(await rec.start({ target: 'screen', screen: '00000000-0000-4000-8000-00000000000A' }), { ok: false, error: 'no_monitor' });
+  assert.deepEqual(await rec.start({ target: 'screen', screen: 'Monitor B' }), { ok: false, error: 'no_monitor' }, 'a name is not an id');
+  assert.equal(dirs.length, made);
+  assert.equal(host.requests.filter((q) => q.cmd === 'record_start').length, starts);
+  assert.equal(rec.status().on, false);
+});
+
+test('a saved screen the engine cannot list is no "not connected", and the next start tries again', async () => {
+  // Never "not connected" for a screen nobody could look for: the key would tell the person to plug in a plugged-in screen.
+  for (const [reply, error] of [[{ ok: false, error: 'engine_failing' }, 'engine_failing'], [{ ok: false, error: 'timeout' }, 'failed'], [new Error('boom'), 'failed'], [null, 'failed'], [{ ok: true }, 'failed']]) {
+    const { host, rec } = setup();
+    answerMonitors(host, reply);
+    assert.deepEqual(await rec.start({ target: 'screen', screen: 'DP-1' }), { ok: false, error });
+    answerMonitors(host, { monitors: [{ index: 0, id: 'DP-1' }] });
+    assert.equal((await rec.start({ target: 'screen', screen: 'DP-1' })).ok, true);
+  }
+});
+
+test('the Record key keeps a screen id, and the AI is offered only the named screens', async () => {
+  const { host, rec } = setup();
+  answerMonitors(host, { monitors: [{ index: 0, id: 'DP-1' }, { index: 1, id: 'HDMI-1' }] });
+  const caps = createCapabilities({
+    capture: { host: { available: () => true }, store: () => ({ last: async () => null }), recorder: () => rec, reveal: () => {} },
+  });
+  await caps.run({ type: 'record', mode: 'start', target: 'screen', screen: validateAction({ type: 'record', screen: ' HDMI-1 ' }).screen });
+  assert.equal(host.requests.find((q) => q.cmd === 'record_start').body.monitor, 1);
+  await caps.run({ type: 'record', mode: 'stop' });
+
+  assert.equal(validateAction({ type: 'record', target: 'screen', screen: WIN_A }).screen, WIN_A);
+  assert.equal(validateAction({ type: 'record', target: 'screen', screen: '2' }).screen, 'active', 'an old index is not an id');
+  assert.equal('screen' in validateAction({ type: 'record', target: 'screen', screen: '   ' }), false);
+
+  // The name the picker showed travels with the key, capped, to name a screen that is gone; the AI never sees it.
+  const named = validateAction({ type: 'record', target: 'screen', screen: WIN_A, screenName: `Monitor B 1 (1920×1080)${'x'.repeat(100)}` });
+  assert.equal(named.screenName.length, 80);
+  assert.ok(named.screenName.startsWith('Monitor B 1 (1920×1080)'));
+
+  const fn = aiFunctions({}).find((f) => f.name === 'record_screen');
+  assert.deepEqual(fn.parameters.properties.screen.enum, ['active', 'primary']);
+  assert.equal('screenName' in fn.parameters.properties, false);
 });
