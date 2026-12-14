@@ -101,7 +101,7 @@ test('the button is named by the field caption, then the choice', () => {
 });
 
 test('keyboard focus shows an outline in the text colour, and a finger gets 44 px', () => {
-  assert.match(CSS, /\.cs-trigger:focus-visible \{ outline: 2px solid currentColor; outline-offset: 2px; \}/);
+  assert.match(CSS, /\.cs-trigger:focus-visible \{ outline: 2px solid currentColor; outline-offset: -2px; \}/);
   assert.doesNotMatch(CSS, /\.cs-trigger:focus-visible[^}]*outline: none/, 'an outline, which no box-shadow rule elsewhere can wipe out');
   assert.match(CSS, /@media \(any-pointer: coarse\) \{ \.cs-option \{ min-height: 44px; \} \}/);
   assert.match(DECK_CSS, /@media \(any-pointer: coarse\) \{ :is\(\.deck-ed-modal, \.deck-asw\) \.cs-trigger \{ min-height: 44px; \} \}/);

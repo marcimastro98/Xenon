@@ -30,6 +30,7 @@ function renderMediaSourcePicker(data) {
     return;
   }
 
+  watchMediaSourceList(picker);
   const auto = document.createElement('option');
   auto.value = '';
   auto.textContent = t('media_source_auto');
@@ -43,6 +44,29 @@ function renderMediaSourcePicker(data) {
   select.replaceChildren(...options);
   select.value = seenSources.has(preferredMediaSource) ? preferredMediaSource : '';
   syncMediaSourceSelectLabel(select);
+
+  // The source list opens inside the tile, which cuts what passes its edges (a list fixed to the screen
+  // does not escape either: Liquid's glass holds it). Where the picker sits changes with the tile's
+  // shape, so the open list is moved sideways until it is inside the tile.
+  function watchMediaSourceList(picker) {
+    if (picker._fitsList || typeof MutationObserver !== 'function') return;
+    picker._fitsList = true;
+    new MutationObserver(() => {
+      const panel = picker.querySelector('.cs-wrap.cs-open .cs-panel');
+      const tile = picker.closest('.media-panel');
+      if (!panel || !tile) return;
+      panel.style.left = '';
+      panel.style.right = '';
+      const p = panel.getBoundingClientRect(), box = tile.getBoundingClientRect();
+      const scale = panel.offsetWidth ? p.width / panel.offsetWidth || 1 : 1; // on-screen px per layout px
+      const m = 8 * scale;
+      const shift = p.left < box.left + m ? box.left + m - p.left : p.right > box.right - m ? box.right - m - p.right : 0;
+      if (!shift) return;
+      const left = panel.offsetLeft + shift / scale; // read while the list still hangs from its right side
+      panel.style.right = 'auto';
+      panel.style.left = `${left}px`;
+    }).observe(picker, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
 }
 
 function setPreferredMediaSource(source) {
