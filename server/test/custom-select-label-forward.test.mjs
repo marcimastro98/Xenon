@@ -13,7 +13,7 @@
 // open; after, both close it, and a click on the modal header still does.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync } from './browser-source.mjs';
 
 const CS = readFileSync(new URL('../js/custom-select.js', import.meta.url), 'utf8');
 

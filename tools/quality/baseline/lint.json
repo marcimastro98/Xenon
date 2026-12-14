@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5841,
+  "total": 5839,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -576,8 +576,9 @@
     "server/js/community-gallery/words.js complexity/useOptionalChain": 1,
     "server/js/custom-bg.js complexity/useArrowFunction": 1,
     "server/js/custom-bg.js complexity/useOptionalChain": 3,
-    "server/js/custom-select.js complexity/useOptionalChain": 11,
+    "server/js/custom-select.js complexity/useOptionalChain": 10,
     "server/js/custom-select.js suspicious/useIterableCallbackReturn": 1,
+    "server/js/custom-select/closing.js complexity/useOptionalChain": 1,
     "server/js/custom-widget/custom-widget.js complexity/useArrowFunction": 1,
     "server/js/custom-widget/custom-widget.js complexity/useOptionalChain": 74,
     "server/js/custom-widget/custom-widget.js suspicious/noAssignInExpressions": 1,
@@ -681,7 +682,7 @@
     "server/js/discord-widget/channel-list.js complexity/useOptionalChain": 4,
     "server/js/discord-widget/channel-list.js suspicious/useIterableCallbackReturn": 1,
     "server/js/discord-widget/discord-widget.js complexity/useArrowFunction": 1,
-    "server/js/discord-widget/discord-widget.js complexity/useOptionalChain": 13,
+    "server/js/discord-widget/discord-widget.js complexity/useOptionalChain": 11,
     "server/js/discord-widget/discord-widget.js suspicious/useIterableCallbackReturn": 1,
     "server/js/discord-widget/lists.js complexity/useOptionalChain": 4,
     "server/js/discord-widget/notification-feed.js suspicious/useIterableCallbackReturn": 1,

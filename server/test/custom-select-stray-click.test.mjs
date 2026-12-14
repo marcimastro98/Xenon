@@ -21,7 +21,7 @@
 // Measured at 3.5ms and 9.1ms before, but the sign is what matters, not the size.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync } from './browser-source.mjs';
 
 const CS = readFileSync(new URL('../js/custom-select.js', import.meta.url), 'utf8');
 
