@@ -575,7 +575,7 @@
           <div class="tasks-controls-row">
             <label class="tasks-ctrl-group">
               <span class="tasks-ctrl-label" data-i18n="task_ctrl_priority">Priorità</span>
-              <select class="tasks-select" id="tasks-priority-select" data-custom-select>
+              <select class="tasks-select" id="tasks-priority-select" data-custom-select data-cs-fixed>
                 <option value="high" data-i18n="task_priority_high">Alta</option>
                 <option value="medium" selected data-i18n="task_priority_medium">Media</option>
                 <option value="low" data-i18n="task_priority_low">Bassa</option>
@@ -583,7 +583,7 @@
             </label>
             <label class="tasks-ctrl-group">
               <span class="tasks-ctrl-label" data-i18n="task_ctrl_recur">Ricorrenza</span>
-              <select class="tasks-select" id="tasks-recur-select" data-custom-select onchange="onTaskRecurrenceChange()">
+              <select class="tasks-select" id="tasks-recur-select" data-custom-select data-cs-fixed onchange="onTaskRecurrenceChange()">
                 <option value="never" data-i18n="task_recur_never">Mai</option>
                 <option value="daily" data-i18n="task_recur_daily">Ogni giorno</option>
                 <option value="weekly" data-i18n="task_recur_weekly">Ogni settimana</option>
@@ -4890,6 +4890,7 @@
 <script src="shared/src/bit-spark.js"></script>
 <!-- Store descriptions: a small Markdown subset shared with the website catalog and the hub; plain text without it. -->
 <script src="shared/src/rich-text.js"></script>
+<script src="js/custom-select/closing.js"></script>
 <script src="js/custom-select.js"></script>
 <script src="js/color-picker.js"></script>
 <!-- Monotone-cubic path builder for the stat sparklines (utils.js) and history-chart.js: loads before both. -->

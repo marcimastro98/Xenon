@@ -206,6 +206,7 @@
   transition: border-color .15s ease;
 }
 .deck-ed-input:focus { outline: none; border-color: var(--accent, #2b6cff); }
+@media (any-pointer: coarse) { .deck-ed-input:not([type="color"]) { min-height: 44px; } }   /* a finger's 44 px on a touch screen */
 /* Selects re-apply the shared chevron (the .deck-ed-input `background` shorthand
    above would otherwise clear it) so they match every other dropdown in the app. */
 select.deck-ed-input {

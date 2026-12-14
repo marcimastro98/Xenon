@@ -39,7 +39,7 @@
   const AGENDA = {
     css: ['components/CustomSelect/CustomSelect.css', 'components/CalendarView/CalendarView.css', 'components/CalendarView/CalendarViewDays.css', 'components/DayModal/DayModal.css', 'components/DayModal/DayModalTimePicker.css',
       'components/TasksPanel/TasksPanel.css', 'components/TasksPanel/TasksPanelList.css', 'components/TimerPanel/TimerPanel.css', 'components/TimerPanel/TimerPanelCards.css', 'components/NotesPanel/NotesPanel.css', 'styles/liquid-sheets.css', 'styles/liquid-sheets-windows.css'],
-    js: ['js/custom-select.js', 'js/dialog-focus.js', 'js/list-sync.js', 'js/calendar/month-grid.js', 'js/calendar/upcoming-and-day-window.js', 'js/calendar/events-sync.js', 'js/calendar/calendar.js', 'js/notes/render.js', 'js/notes/sync-and-edits.js', 'js/notes/notes.js', 'js/tasks/list.js', 'js/tasks/placement.js', 'js/tasks/tasks.js', 'js/timer/render.js', 'js/timer/actions.js', 'js/timer/timer.js'],
+    js: ['js/custom-select/closing.js', 'js/custom-select.js', 'js/dialog-focus.js', 'js/list-sync.js', 'js/calendar/month-grid.js', 'js/calendar/upcoming-and-day-window.js', 'js/calendar/events-sync.js', 'js/calendar/calendar.js', 'js/notes/render.js', 'js/notes/sync-and-edits.js', 'js/notes/notes.js', 'js/tasks/list.js', 'js/tasks/placement.js', 'js/tasks/tasks.js', 'js/timer/render.js', 'js/timer/actions.js', 'js/timer/timer.js'],
   };
 
   const TILES = {
@@ -88,12 +88,12 @@
     youtubelive: tile('youtubelive', 'YouTubeLiveWidget', ['js/streaming/youtubelive-widget.js'], {}),
     twitchwatch: tile('twitchwatch', 'TwitchWatchWidget', ['js/grid/tile-tab-memory.js', 'js/streaming/twitch-chat.js', 'js/streaming/watch-view.js', 'js/streaming/twitchwatch-widget/known.js', 'js/streaming/twitchwatch-widget/labels.js', 'js/streaming/twitchwatch-widget/library-card.js', 'js/streaming/twitchwatch-widget.js'], {}, null, ['components/TwitchWatchWidget/TwitchWatchWidgetChat.css']),
     spotify: tile('spotify', 'SpotifyWidget', ['js/grid/tile-tab-memory.js', 'js/media/spotify-widget/look.js', 'js/media/spotify-widget/tiles.js', 'js/media/spotify-widget.js'], {}, null, ['components/SpotifyWidget/SpotifyWidgetTabs.css']),
-    claude: tile('claude', 'ClaudeWidget', ['js/deck/approval-keys.js', 'js/dialog-focus.js', 'js/custom-select.js', 'js/claude-code/claude-history.js', 'js/claude-code/claude-thread.js', 'js/claude-code/claude-roadmap.js', 'js/claude-code/claude-ident.js',
+    claude: tile('claude', 'ClaudeWidget', ['js/deck/approval-keys.js', 'js/dialog-focus.js', 'js/custom-select/closing.js', 'js/custom-select.js', 'js/claude-code/claude-history.js', 'js/claude-code/claude-thread.js', 'js/claude-code/claude-roadmap.js', 'js/claude-code/claude-ident.js',
       'js/claude-code/claude-clawd.js', 'js/claude-code/claude-rail.js', 'js/claude-code/claude-console.js', 'js/claude-code/claude-agents.js', 'js/claude-widget/words.js', 'js/claude-widget/model-words.js', 'js/claude-widget/known.js', 'js/claude-widget/lines.js', 'js/claude-widget/composer-parts.js', 'js/claude-widget/ticker.js', 'js/claude-widget/figures.js', 'js/claude-widget/markdown.js', 'js/claude-widget/decision-sheet.js', 'js/claude-widget/link-panel.js', 'js/claude-widget/budget-editor.js', 'js/claude-widget/session-parts.js', 'js/claude-widget/small-controls.js', 'js/claude-widget/decision-keys.js', 'js/claude-widget/decisions-shown.js', 'js/claude-widget/run-options.js', 'js/claude-widget/topbar.js', 'js/claude-widget/console-state.js', 'js/claude-widget/tile-header.js', 'js/claude-widget/side-panel.js', 'js/claude-widget/slash-picker.js', 'js/claude-widget/composer-card.js', 'js/claude-widget/card-keys.js', 'js/claude-widget/claude-widget.js'], { claude: 'onSSE' },
       'ClaudeWidget', ['components/ClaudeWidget/ClaudeWidgetDecisions.css', 'components/ClaudeWidget/ClaudeWidgetHeader.css', 'components/ClaudeWidget/ClaudeWidgetConsole.css', 'components/ClaudeWidget/ClaudeWidgetComposer.css', 'components/ClaudeWidget/ClaudeWidgetPanels.css', 'components/CustomSelect/CustomSelect.css', 'components/AskSheet/AskSheet.css', 'styles/liquid-sheets.css', 'styles/liquid-sheets-windows.css']),
     openaicodex: tile('openaicodex', 'CodexWidget', ['js/deck/approval-keys.js', 'js/dialog-focus.js', 'js/codex-widget/lines.js', 'js/codex-widget/codex-widget.js'], { codex: 'onSSE' },
       'CodexWidget', ['components/AskSheet/AskSheet.css', 'styles/liquid-sheets.css', 'styles/liquid-sheets-windows.css']),
-    antigravity: tile('antigravity', 'AntigravityWidget', ['js/deck/approval-keys.js', 'js/dialog-focus.js', 'js/custom-select.js', 'js/antigravity-widget/parts.js',
+    antigravity: tile('antigravity', 'AntigravityWidget', ['js/deck/approval-keys.js', 'js/dialog-focus.js', 'js/custom-select/closing.js', 'js/custom-select.js', 'js/antigravity-widget/parts.js',
       'js/antigravity-widget/cards.js', 'js/antigravity-widget/antigravity-widget.js'], { antigravity: 'onSSE' },
       'AntigravityWidget', ['components/CustomSelect/CustomSelect.css', 'components/AskSheet/AskSheet.css', 'styles/liquid-sheets.css', 'styles/liquid-sheets-windows.css']),
     chatgpt: tile('chatgpt', 'ChatGPTWidget', ['js/deck/approval-keys.js', 'js/codex/chatgpt-widget.js'], { chatgpt: 'onSSE', codex: 'onCodex' }),
@@ -108,7 +108,7 @@
     devclean: tile('devclean', 'DevCleanWidget', ['js/store-supporters/devclean-pitch.js', 'js/devclean-widget/says.js', 'js/devclean-widget/devclean-widget.js'], { devclean: 'onProgress' }, 'DevClean', ['components/DevClean/DevCleanPitch.css']),
     lyrics: tile('lyrics', 'LyricsWidget', ['js/lyrics-core/timing.js', 'js/lyrics-core/lyrics-core.js', 'js/media/lyrics-view.js', 'js/media/lyrics-translation.js', 'js/media/lyrics-stage.js',
       'js/media/lyrics-widget-options.js', 'js/media/lyrics-widget.js'], {}, 'LyricsWidget', ['components/LyricsWidget/LyricsWidgetStage.css', 'components/LyricsView/LyricsView.css']),
-    smarthome: tile('smarthome', 'SmartHome', ['js/custom-select.js', 'js/smart-home/smart-home-order.js', 'js/smart-home/smart-home-dashboard-tile.js', 'js/smart-home/state-words.js', 'js/smart-home/units.js', 'js/smart-home/pieces.js', 'js/smart-home/glow.js', 'js/smart-home/sheet-controls.js', 'js/smart-home/sheet-bodies.js', 'js/smart-home/sheet.js', 'js/smart-home/tile-items.js', 'js/smart-home/settings-picker.js', 'js/smart-home/board.js', 'js/smart-home/smart-home.js'],
+    smarthome: tile('smarthome', 'SmartHome', ['js/custom-select/closing.js', 'js/custom-select.js', 'js/smart-home/smart-home-order.js', 'js/smart-home/smart-home-dashboard-tile.js', 'js/smart-home/state-words.js', 'js/smart-home/units.js', 'js/smart-home/pieces.js', 'js/smart-home/glow.js', 'js/smart-home/sheet-controls.js', 'js/smart-home/sheet-bodies.js', 'js/smart-home/sheet.js', 'js/smart-home/tile-items.js', 'js/smart-home/settings-picker.js', 'js/smart-home/board.js', 'js/smart-home/smart-home.js'],
       { homeassistant: 'onSSE' }, 'SmartHomePanel', ['components/SmartHomePanel/SmartHomePanelControls.css', 'components/CustomSelect/CustomSelect.css']),
     // Seeds itself from /api/lighting/status when drawn; no stream.
     lighting: tile('lighting', 'LightingWidget', ['js/lighting/lighting-widget.js'], {}),
@@ -121,7 +121,7 @@
     tasks: { ...AGENDA, markup: ['agenda', 'tasks'] },
     timer: { ...AGENDA, markup: ['agenda', 'timer'] },
     notes: { ...AGENDA, markup: ['agenda', 'notes'] },
-    remote: tile('remote', 'RemoteControl', ['js/custom-select.js', 'js/remote-control/status.js', 'js/remote-control/page-pieces.js', 'js/remote-control/remote-control.js'], {}, 'RemoteControlSettings',
+    remote: tile('remote', 'RemoteControl', ['js/custom-select/closing.js', 'js/custom-select.js', 'js/remote-control/status.js', 'js/remote-control/page-pieces.js', 'js/remote-control/remote-control.js'], {}, 'RemoteControlSettings',
       ['components/CustomSelect/CustomSelect.css']),
     twitch: tile('twitch', 'StreamingPage', ['js/streaming/twitch-chat.js', 'js/streaming-page/login-words.js', 'js/streaming-page/discord-notifications.js', 'js/streaming-page/streaming-page.js'],
       { status: 'onStatus', obs: 'onObs', obs_preview: 'onObsPreview' }, 'TwitchPanel'),
@@ -131,7 +131,7 @@
     // (layer-lite-tiles.js attaches it).
     deck: {
       css: ['components/CustomSelect/CustomSelect.css', 'components/DeckPanel/DeckPanel.css', 'components/DeckPanel/DeckPanelKeys.css', 'components/DeckPanel/DeckPanelKeyStates.css', 'components/DeckPanel/DeckPanelShapes.css', 'components/DeckPanel/DeckPanelWindows.css', 'components/DeckPanel/DeckPanelKeyEditor.css', 'components/DeckPanel/DeckPanelPresetsEffects.css', 'components/DeckPanel/DeckPanelFaceControls.css'],
-      js: ['shared/src/format.js', 'js/custom-select.js', 'js/store-supporters/spark-path.js', 'js/deck/deck-shortcuts.js', 'js/deck/deck-model.js', 'js/vitals/vitals-core.js', 'js/store-catalog/deck-store.js',
+      js: ['shared/src/format.js', 'js/custom-select/closing.js', 'js/custom-select.js', 'js/store-supporters/spark-path.js', 'js/deck/deck-shortcuts.js', 'js/deck/deck-model.js', 'js/vitals/vitals-core.js', 'js/store-catalog/deck-store.js',
         'js/deck/deck-icons.js', 'js/capabilities/catalog-pump.js', 'js/capabilities/catalog-airflow.js', 'js/capabilities/catalog-bit.js', 'js/capabilities/catalog-home.js', 'js/capabilities/capability-catalog.js', 'js/deck/deck-actions.js', 'js/deck/deck-error-text.js', 'js/look/decor-bg.js', 'js/deck/key-face.js', 'js/deck/look-stamps.js', 'js/deck/store-reads.js', 'js/deck/press-feedback.js', 'js/deck/grid-fit.js', 'js/deck/key-actions.js', 'js/deck/profile-names.js', 'js/deck/parts.js', 'js/deck/live-state.js', 'js/deck/nav.js', 'js/deck/edit-tools.js', 'js/deck/style-preview.js', 'js/deck/key-cap.js', 'js/deck/deck.js',
         'js/deck/deck-feed.js'],
       markup: ['deck'],
