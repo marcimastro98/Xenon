@@ -1427,6 +1427,7 @@ module.exports = {
   deck_opt_screen_active: '使用中の画面',
   deck_opt_screen_primary: 'メイン画面',
   deck_opt_screen_disconnected: '未接続の画面',
+  deck_opt_screen_saved: '保存された画面',
   deck_act_timelapse: 'タイムラプス',
   deck_param_every: '撮影の間隔',
   deck_opt_lapse_1: '1秒',

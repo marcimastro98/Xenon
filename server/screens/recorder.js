@@ -79,15 +79,18 @@ function createRecorder({
 
   // The engine's number for 'primary' or for a screen's id, asked at every start: the
   // numbers change when a screen is turned off or plugged in, the ids do not.
-  // 'primary' that cannot be told records the screen in use; a screen's id that
-  // is not there now fails with 'no_monitor' rather than record another screen.
+  // 'primary' that cannot be told records the screen in use. A screen's id fails rather
+  // than record another screen: 'no_monitor' only when the engine's list lacks it, since
+  // the key then tells the person to plug the screen in; an engine that could not list fails as itself.
   async function pickMonitor(screen) {
     const res = await host.request('monitors', {}, { timeoutMs: MONITORS_TIMEOUT_MS }).catch(() => null);
-    const list = Array.isArray(res?.monitors) ? res.monitors : [];
+    const listed = !!res && res.ok !== false && Array.isArray(res.monitors);
+    const list = listed ? res.monitors : [];
     const found = screen === 'primary' ? list.find((m) => m?.primary) : list.find((m) => m?.id === screen);
     if (Number.isInteger(found?.index)) return { monitor: found.index };
     if (screen === 'primary') return {};
-    return { error: res && res.ok === false && PASS_THROUGH.has(res.error) ? res.error : 'no_monitor' };
+    if (listed) return { error: 'no_monitor' };
+    return { error: PASS_THROUGH.has(res?.error) ? res.error : 'failed' };
   }
 
   async function open(target, audio, every, webcam, screen) {

@@ -1427,6 +1427,7 @@ module.exports = {
   deck_opt_screen_active: 'Aktiver Bildschirm',
   deck_opt_screen_primary: 'Hauptbildschirm',
   deck_opt_screen_disconnected: 'Getrennter Bildschirm',
+  deck_opt_screen_saved: 'Gespeicherter Bildschirm',
   deck_act_timelapse: 'Zeitraffer',
   deck_param_every: 'Bildabstand',
   deck_opt_lapse_1: '1 Sekunde',

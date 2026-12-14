@@ -512,8 +512,9 @@ test('a saved screen is found by its id at every start, wherever the engine numb
   assert.equal(rec.status().on, false);
 });
 
-test('a saved screen the engine cannot list says why, and the next start tries again', async () => {
-  for (const [reply, error] of [[{ ok: false, error: 'engine_failing' }, 'engine_failing'], [{ ok: false, error: 'timeout' }, 'no_monitor'], [new Error('boom'), 'no_monitor'], [null, 'no_monitor']]) {
+test('a saved screen the engine cannot list is no "not connected", and the next start tries again', async () => {
+  // Never "not connected" for a screen nobody could look for: the key would tell the person to plug in a plugged-in screen.
+  for (const [reply, error] of [[{ ok: false, error: 'engine_failing' }, 'engine_failing'], [{ ok: false, error: 'timeout' }, 'failed'], [new Error('boom'), 'failed'], [null, 'failed'], [{ ok: true }, 'failed']]) {
     const { host, rec } = setup();
     answerMonitors(host, reply);
     assert.deepEqual(await rec.start({ target: 'screen', screen: 'DP-1' }), { ok: false, error });

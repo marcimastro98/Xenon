@@ -154,26 +154,28 @@ window.DeckEditorDevicePick = (wrapper) => {
 
     // The Record key's screen: the one in use, the main one, or one screen by the
     // id the capture engine gives it (/capture/monitors), which a reconnect keeps.
-    // Drawn once the list is in, so a saved screen reads "not connected" only when
-    // the list says so. 'active' is left out of the key, like a key made before.
+    // Drawn at once, a saved screen reading "saved" until the list says whether it is
+    // connected; drawn again with the list. 'active' is left out of the key, like a key made before.
     function captureScreenPickControl(step, name) {
       const wrap = document.createElement('div');
-      const saved = typeof step.params[name] === 'string' && step.params[name] ? step.params[name] : 'active';
       const word = (key) => ({ key, label: t(key) });
-      captureMonitors().then((monitors) => {
-        const items = [{ value: 'active', ...word('deck_opt_screen_active') }, { value: 'primary', ...word('deck_opt_screen_primary') }, ...monitors];
-        if (!items.some((it) => it.value === saved)) items.push({ value: saved, ...word('deck_opt_screen_disconnected') });
+      const build = (monitors) => {
+        const cur = typeof step.params[name] === 'string' && step.params[name] ? step.params[name] : 'active';
+        const items = [{ value: 'active', ...word('deck_opt_screen_active') }, { value: 'primary', ...word('deck_opt_screen_primary') }, ...(monitors || [])];
+        if (!items.some((it) => it.value === cur)) items.push({ value: cur, ...word(monitors ? 'deck_opt_screen_disconnected' : 'deck_opt_screen_saved') });
         const sel = document.createElement('select'); sel.className = 'deck-ed-input';
         for (const it of items) {
           const o = document.createElement('option'); o.value = it.value; o.textContent = it.label;
           if (it.key) o.setAttribute('data-i18n', it.key);
           sel.appendChild(o);
         }
-        sel.value = saved;
+        sel.value = cur;
         sel.addEventListener('change', () => { step.params[name] = sel.value === 'active' ? '' : sel.value; });
         wrap.replaceChildren(sel);
         enhanceSelects(wrap);
-      });
+      };
+      build(null);
+      captureMonitors().then((monitors) => { if (monitors) build(monitors); });
       return wrap;
     }
 

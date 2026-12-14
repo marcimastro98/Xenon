@@ -1427,6 +1427,7 @@ module.exports = {
   deck_opt_screen_active: '当前屏幕',
   deck_opt_screen_primary: '主屏幕',
   deck_opt_screen_disconnected: '已断开的屏幕',
+  deck_opt_screen_saved: '已保存的屏幕',
   deck_act_timelapse: '延时摄影',
   deck_param_every: '拍摄间隔',
   deck_opt_lapse_1: '1 秒',
