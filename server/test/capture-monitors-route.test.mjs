@@ -42,6 +42,8 @@ test('no engine, or an engine that fails, answers with an empty list and the rea
     [{ ok: false, error: 'unavailable', monitors: [] }]);
   assert.deepEqual(await ask(engine({ ok: false, error: 'engine_failing' })), [{ ok: false, error: 'engine_failing', monitors: [] }]);
   assert.deepEqual(await ask(engine(null)), [{ ok: false, error: 'failed', monitors: [] }]);
+  // An ok with no list is no answer: an empty list would make every saved screen read "disconnected".
+  assert.deepEqual(await ask(engine({ ok: true })), [{ ok: false, error: 'failed', monitors: [] }]);
   const warn = console.warn;
   console.warn = () => {};
   try {

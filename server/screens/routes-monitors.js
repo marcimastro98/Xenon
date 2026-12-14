@@ -30,9 +30,9 @@ function createMonitorsRead(host) {
     if (!host.available()) { json({ ok: false, error: 'unavailable', monitors: [] }); return; }
     try {
       const r = await host.request('monitors', {}, { timeoutMs: MONITORS_TIMEOUT_MS });
-      if (!r || r.ok === false) { json({ ok: false, error: r?.error || 'failed', monitors: [] }); return; }
-      const list = Array.isArray(r.monitors) ? r.monitors : [];
-      json({ ok: true, monitors: list.map(monitorOf).filter(Boolean) });
+      // No list is no answer: the editor would read every saved screen as disconnected.
+      if (!r || r.ok === false || !Array.isArray(r.monitors)) { json({ ok: false, error: r?.error || 'failed', monitors: [] }); return; }
+      json({ ok: true, monitors: r.monitors.map(monitorOf).filter(Boolean) });
     } catch (e) {
       console.warn(`[capture] the screens could not be listed: ${e?.message || e}`);
       json({ ok: false, error: 'failed', monitors: [] });

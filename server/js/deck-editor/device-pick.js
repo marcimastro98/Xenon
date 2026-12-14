@@ -188,7 +188,13 @@ window.DeckEditorDevicePick = (wrapper) => {
       });
       wrap.appendChild(sel);
       enhanceSelects(wrap);
-      captureMonitors().then((monitors) => { if (monitors) fill(monitors); });
+      // An open menu is drawn when it opens: open it again so it shows the screens that came in.
+      captureMonitors().then((monitors) => {
+        if (!monitors) return;
+        fill(monitors);
+        const cs = wrap.querySelector('.cs-wrap.cs-open');
+        if (cs && typeof cs._csClose === 'function') { cs._csClose(); cs.querySelector('.cs-trigger').click(); }
+      });
       return wrap;
     }
 

@@ -152,6 +152,10 @@ test('a Record key\'s screen is a choice like its target: its id is not read out
     const [step] = describeSteps(stepsOf(deckKey('k', tapOf({ type: 'record', target: 'screen', screen }))));
     assert.equal(step.detail, '');
   }
+  // The name the picker showed says which screen; a key that records a window names none.
+  const named = { type: 'record', target: 'screen', screen: id, screenName: 'Monitor B 2 (1920×1080)' };
+  assert.equal(describeSteps(stepsOf(deckKey('k', tapOf(named))))[0].detail, 'Monitor B 2 (1920×1080)');
+  assert.equal(describeSteps(stepsOf(deckKey('k', tapOf({ ...named, target: 'window' }))))[0].detail, '');
 });
 
 test('a key\'s look keeps only what the page can draw', () => {

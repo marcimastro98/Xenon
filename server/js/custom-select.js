@@ -648,8 +648,8 @@ function initCustomSelect(selectEl) {
   // loop. Same shape as `wrap._csClose` above.
   selectEl._csSync = syncLabel;
 
-  // Re-render when the options change (an i18n switch, a list that arrives late), an open list too unless its search box is in use.
-  const obs = new MutationObserver(() => { syncLabel(); if (wrap.classList.contains('cs-open') && !panel.contains(document.activeElement)) { renderOptions(panel.querySelector('.cs-search-input')?.value); positionPanel(true); const c = panel.querySelector('.cs-option.cs-selected'); if (c) setActive(c); } });
+  // Re-render when option text changes (i18n language switch updates textContent).
+  const obs = new MutationObserver(() => { syncLabel(); });
   obs.observe(selectEl, { subtree: true, characterData: true, childList: true });
 
   // ── Init ───────────────────────────────────────────────────
