@@ -275,3 +275,10 @@
 .cs-group-static ~ .cs-option::before { display: none; }
 .cs-group-toggle ~ .cs-option .cs-option-label { overflow: hidden; text-overflow: ellipsis; }
 @media (prefers-reduced-motion: reduce) { .cs-group-chev { transition: none; } }
+
+/* Keyboard focus shows the theme's ring, like the other controls (the open list keeps its own glow). */
+.cs-trigger:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* A finger needs 44 px: on a touch screen (a phone, the Xeneon Edge) every row of an open list grows to it.
+   The field itself is sized by the place that holds it (a tile has no room to spare). */
+@media (any-pointer: coarse) { .cs-option { min-height: 44px; } }
