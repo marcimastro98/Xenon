@@ -13,6 +13,7 @@
 #settings-overlay .sa-status { grid-column: 1 / -1; max-width: none; color: var(--cst-muted); font-size: 13.5px; font-weight: 500; opacity: 1; }
 #settings-overlay .sa-status.is-ok { color: var(--cst-key); }
 #settings-overlay .sa-status.is-warn { color: var(--cst-gold); }
+#settings-overlay .sa-changes { line-break: strict; }   /* the sensors key's changes in Windows: no Japanese line opens on "ー" */
 #settings-overlay .settings-group-bare { row-gap: 28px; }
 #settings-overlay .settings-group-bare::before { content: none; }
 #settings-overlay :is(#settings-smarthome-hub, #settings-energy-hub, #settings-unifi-hub, #settings-streaming-hub, .sh-set-card, .sh-set-picker) {

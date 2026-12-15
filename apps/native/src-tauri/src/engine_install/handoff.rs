@@ -20,18 +20,16 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
+use super::handoff_launch::Updater;
 use super::handoff_splash::{push_until_settled, tell, VERSION};
 use super::handoff_stage::{self as files, Attempt};
+use super::handoff_wait::{modified, wait_for_update, Next, UPDATER_CEILING};
 use super::{has_engine, http, installed_version, log, packaged, target_root, version_newer, Bundle};
 
 /// A failed handoff of one version is tried again after this long, not at every start.
 const RETRY_AFTER_SECS: u64 = 24 * 60 * 60;
 /// How long the engine may take to answer at all (a first install, a cold boot).
 const WAIT_FOR_ENGINE: Duration = Duration::from_secs(10 * 60);
-/// From the updater's start to the new version answering: npm included.
-const WAIT_FOR_UPDATE: Duration = Duration::from_secs(6 * 60);
-/// An updater that has not stopped the engine by then never started.
-const WAIT_FOR_STOP: Duration = Duration::from_secs(3 * 60);
 
 /// What decides whether to hand the carried engine over.
 #[derive(Debug, Default)]
@@ -51,6 +49,9 @@ pub(super) struct Facts {
     pub writable: bool,
     /// The installed engine's updater can copy files on this machine.
     pub copies: bool,
+    /// The engine on the port refuses to be stopped by this app, so by the updater
+    /// it would start too (handoff_reach.rs).
+    pub out_of_reach: bool,
     pub last: Option<Attempt>,
     pub now: u64,
 }
@@ -86,6 +87,11 @@ pub(super) fn decide(f: &Facts) -> Plan {
     // start, on whichever screen Windows picks.
     if !f.writable {
         return Plan::Leave("read_only");
+    }
+    // Its updater would copy the new files under the engine it could not stop,
+    // find the old version answering, roll back, and do it again every day.
+    if f.out_of_reach {
+        return Plan::Leave("engine_out_of_reach");
     }
     if !f.copies {
         return Plan::Leave("no_rsync");
@@ -137,8 +143,7 @@ fn run(bundle: &Bundle, port: u16) -> &'static str {
         }
         Err(reason) => {
             files::note_attempt(&bundle.version, "failed", &reason);
-            files::unstage(&root, &bundle.version);
-            log(&format!("handoff of {} failed: {reason}; the engine keeps {from}", bundle.version));
+            log(&format!("handoff of {} failed: {reason} (the engine was {from})", bundle.version));
             "failed"
         }
     }
@@ -159,9 +164,21 @@ pub(super) fn gather(bundle: &Bundle, port: u16, root: Option<&Path>) -> Facts {
         managed: cfg!(target_os = "linux") && crate::managed::is_managed(),
         writable: root.is_some_and(writable),
         copies: root.is_some_and(files::applier_copies),
+        out_of_reach: out_of_reach(port),
         last: files::last_attempt(),
         now: files::now_secs(),
     }
+}
+
+#[cfg(windows)]
+fn out_of_reach(port: u16) -> bool {
+    super::handoff_reach::engine_out_of_reach(port)
+}
+
+/// macOS and Linux: the engine runs as this user, and the updater stops it with a signal.
+#[cfg(not(windows))]
+fn out_of_reach(_port: u16) -> bool {
+    false
 }
 
 /// Whether this user can create a file in the engine's own folder.
@@ -177,61 +194,46 @@ pub(super) fn hand_over(bundle: &Bundle, root: &Path, port: u16) -> Result<(), S
 }
 
 /// `start` runs the installed engine's updater: handoff_launch::launch, or a
-/// stand-in in the tests.
+/// stand-in in the tests. What this staged is taken back only once nothing
+/// started here can still read it: before the updater runs, or after it ended.
 pub(super) fn hand_over_with(
     bundle: &Bundle,
     root: &Path,
     port: u16,
-    start: impl FnOnce(&Path, u16) -> Result<(), String>,
+    start: impl FnOnce(&Path, u16) -> Result<Updater, String>,
 ) -> Result<(), String> {
+    let began = Instant::now();
     tell("updating", 2);
-    files::stage(bundle, root, &mut |done, all| tell("updating", 2 + (58 * done / all.max(1)) as u8))
-        .map_err(|e| format!("stage: {e}"))?;
-    tell("updating", 60);
     let result_file = root.join("server").join("data").join("update-result.json");
     let result_before = modified(&result_file);
-    start(root, port)?;
-    wait_for_version(port, &bundle.version, &result_file, result_before)
-}
-
-/// Until the engine answers with the new version. The updater writes
-/// update-result.json when it ends: a new one saying it failed ends the wait.
-fn wait_for_version(port: u16, version: &str, result_file: &Path, before: Option<std::time::SystemTime>) -> Result<(), String> {
-    let started = Instant::now();
-    let mut stopped = false;
-    while started.elapsed() < WAIT_FOR_UPDATE {
-        let share = started.elapsed().as_secs() * 38 / WAIT_FOR_UPDATE.as_secs().max(1);
-        tell("updating", 60 + share.min(38) as u8);
-        match http::get_json(port, "/version") {
-            Some(v) if v.get("version").and_then(|x| x.as_str()) == Some(version) => return Ok(()),
-            Some(_) => {}
-            None => stopped = true,
+    let started = files::stage(bundle, root, &mut |done, all| tell("updating", 2 + (58 * done / all.max(1)) as u8))
+        .map_err(|e| format!("stage: {e}"))
+        .and_then(|()| {
+            tell("updating", 60);
+            start(root, port)
+        });
+    let updater = match started {
+        Ok(updater) => updater,
+        Err(reason) => {
+            files::unstage(root, &bundle.version);
+            return Err(reason);
         }
-        if modified(result_file) != before {
-            if let Some(reason) = failed_result(result_file) {
-                return Err(format!("the updater rolled back: {reason}"));
-            }
+    };
+    match wait_for_update(port, &bundle.version, &result_file, result_before, &updater, began) {
+        Next::Done => Ok(()),
+        Next::Failed(reason) => {
+            files::unstage(root, &bundle.version);
+            Err(reason)
         }
-        if !stopped && started.elapsed() > WAIT_FOR_STOP {
-            return Err("the updater did not start".into());
+        Next::Hung | Next::Wait => {
+            log(&format!(
+                "handoff of {}: the updater still runs after {} minutes; its staged build is left to it",
+                bundle.version,
+                UPDATER_CEILING.as_secs() / 60
+            ));
+            Err("the updater did not end in time".into())
         }
-        std::thread::sleep(Duration::from_secs(2));
     }
-    Err("no answer with the new version in time".into())
-}
-
-fn modified(path: &Path) -> Option<std::time::SystemTime> {
-    std::fs::metadata(path).and_then(|m| m.modified()).ok()
-}
-
-/// The reason of a failed update, from the updater's own result file.
-fn failed_result(path: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(path).ok()?;
-    let info: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).ok()?;
-    if info.get("ok")?.as_bool()? {
-        return None;
-    }
-    Some(info.get("reason").and_then(|r| r.as_str()).unwrap_or("unknown").to_string())
 }
 
 fn answers_within(port: u16, total: Duration) -> bool {

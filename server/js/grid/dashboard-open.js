@@ -37,7 +37,7 @@
   // openSettingsCategory), mirrored by SETTINGS_CATS in spec.rs. Its window's
   // rail opens any page of Settings in a sheet (js/menu/xenon-pages.js isCat).
   const SETTINGS_CATS = ['ambient', 'appearance', 'capture', 'general', 'notifications',
-    'ai', 'smarthome', 'spotify', 'streaming', 'unifi', 'slideshow', 'phone'];
+    'ai', 'smarthome', 'spotify', 'streaming', 'unifi', 'slideshow', 'phone', 'performance'];
   // The screens that open alone in the Xenon menu's window (js/ai/sheet-page.js).
   const SHEET_SCREENS = ['settings', 'store', 'sparks', 'gallery', 'chat', 'mixer', 'macro', 'deckkey', 'import', 'whatsnew', 'pocket', 'bitroom'];
   const KEY_ID = /^[\w-]{1,64}$/;

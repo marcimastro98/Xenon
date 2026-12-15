@@ -3,9 +3,10 @@
 use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Manager, WebviewWindow};
 use crate::prefs::Placement;
-use super::{DRIVER, HOME_MODE, place_windowed_on, primary_or_first, SHOW_OVERRIDE, show_window, VISIT, window_is_on};
+use super::{DRIVER, EDGE_FOUND, EDGE_STARTUP_GRACE, HOME_MODE, NO_SCREEN, place_windowed_on, primary_or_first, SHOW_OVERRIDE, show_window, VISIT, window_is_on};
 use super::ids::fingerprint;
-use super::screens::{monitors_of, placement_cache};
+use super::placement::push_display_state;
+use super::screens::{monitors_of, placement_cache, PlacementCache};
 use super::target::{apply_target, NoScreen, resolve, Target};
 
 /// One crash-log line per launch: how it started, what was asked, which screens
@@ -31,7 +32,13 @@ pub fn note_startup(window: &WebviewWindow, autostarted: bool) {
         ),
         Target::Nothing(NoScreen::Phone) => "nothing (phone)".to_string(),
         Target::Nothing(NoScreen::ChosenMissing) => "hidden until its screen is connected".to_string(),
-        Target::Nothing(NoScreen::EdgeMissing) => "hidden until the Edge is connected".to_string(),
+        // A restart of a run that had found the Edge waits for it without a limit.
+        Target::Nothing(NoScreen::EdgeMissing) if EDGE_FOUND.load(Ordering::SeqCst) => {
+            "hidden until the Edge is connected".to_string()
+        }
+        Target::Nothing(NoScreen::EdgeMissing) => {
+            format!("hidden, waiting up to {} s for the Edge", EDGE_STARTUP_GRACE.as_secs())
+        }
     };
     crate::crash_log::note(
         "display",
@@ -78,6 +85,28 @@ pub fn reveal(app: &AppHandle) {
     } else {
         show_now(app);
     }
+}
+
+/// The watchdog's way back for a window `Auto` hid (`NO_SCREEN`): no screen could
+/// be read (early at login), or the Edge it waits for is missing (`auto_choice`).
+/// Places it the way a launch would as soon as it has a screen, or where it goes
+/// without an Edge once a start has waited long enough (`EDGE_STARTUP_GRACE`);
+/// until then a no-op. Never takes the focus: it follows a wake or a login.
+/// True when the window is shown again.
+pub(super) fn reveal_when_placeable(window: &WebviewWindow, cache: &PlacementCache) -> bool {
+    let target = resolve(window, cache);
+    let windowed = matches!(target, Target::Windowed(..));
+    apply_target(window, target, false);
+    if NO_SCREEN.load(Ordering::SeqCst) {
+        return false;
+    }
+    crate::crash_log::note("display", if windowed {
+        "automatic: no Edge is connected; showing the dashboard on the screen it would use without one"
+    } else {
+        "the window has its screen again: showing it"
+    });
+    push_display_state(window.app_handle());
+    true
 }
 
 /// Tray "Show Xenon": reveal the window now even when a rule wants it hidden

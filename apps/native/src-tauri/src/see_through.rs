@@ -178,6 +178,7 @@ fn restart(app: &AppHandle, why: &str) {
     }
     crate::crash_log::note("display", why);
     crate::stop_owned_backend();
+    crate::monitor::note_restart(app);
     app.restart();
 }
 

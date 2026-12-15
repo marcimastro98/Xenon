@@ -64,9 +64,10 @@ pub fn initial_screen_name(app: &AppHandle, prefs: &prefs::DisplayPrefs) -> Opti
 /// one has been seen and none is attached yet, the usual state of a login start.
 /// A login start then builds the window hidden rather than flashing it on the
 /// main screen, and a launch by hand shows a window anyway, as it always did.
+/// The wait has only just begun here; the watchdog shows the window when it ends.
 pub fn opens_waiting_for_edge(app: &AppHandle, prefs: &prefs::DisplayPrefs) -> bool {
     prefs.placement == Placement::Auto
-        && auto_choice(find_edge_in(app_monitors(app)).is_some(), prefs.edge_seen, false) == AutoChoice::Wait
+        && auto_choice(find_edge_in(app_monitors(app)).is_some(), prefs.edge_seen, false, false) == AutoChoice::Wait
 }
 
 /// `(target screen, kiosk-or-fullscreen)` before the window exists, mirroring

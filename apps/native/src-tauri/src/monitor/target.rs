@@ -1,10 +1,11 @@
 // The one place that decides where the window goes: the saved choice and the live screens in, a target out.
 
 use std::sync::atomic::Ordering;
+use std::time::{Duration, Instant};
 use tauri::{Manager, Monitor, WebviewWindow};
 use crate::prefs;
 use crate::prefs::Placement;
-use super::{DRIVER, find_edge, hide_window, HOME_MODE, is_edge_panel, is_remote_session, NO_SCREEN, place_fullscreen_on, place_on_edge, place_windowed_on, primary_or_first, show_for, SHOW_OVERRIDE, VISIT};
+use super::{DRIVER, EDGE_FOUND, EDGE_STARTUP_GRACE, find_edge, hide_window, HOME_MODE, is_edge_panel, is_remote_session, LAUNCHED, NO_SCREEN, place_fullscreen_on, place_on_edge, place_windowed_on, primary_or_first, show_for, SHOW_OVERRIDE, VISIT};
 use super::driver::visit_monitor;
 use super::ids::preferred_monitor;
 use super::pick::chosen_monitor;
@@ -30,8 +31,9 @@ pub enum NoScreen {
 }
 
 /// What `Auto` does, from whether an Edge is attached, whether one has been
-/// seen before (`DisplayPrefs::edge_seen`) and whether the user asked to see the
-/// window anyway this session (`SHOW_OVERRIDE`).
+/// seen before (`DisplayPrefs::edge_seen`), whether the user asked to see the
+/// window anyway this session (`SHOW_OVERRIDE`) and whether a start has waited
+/// long enough for it (`startup_wait_over`).
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub(super) enum AutoChoice {
     Edge,
@@ -44,15 +46,29 @@ pub(super) enum AutoChoice {
 /// other screens at login and after a wake, and a placement made in that moment
 /// put the dashboard on the main screen (issue #186). The same wait as an
 /// explicit choice of the Edge (`Pick::Waiting`). A PC that never had an Edge
-/// keeps the window it always had.
-pub(super) fn auto_choice(edge_attached: bool, edge_seen: bool, shown_anyway: bool) -> AutoChoice {
+/// keeps the window it always had, and so does a start whose wait is over: an
+/// Edge that is off, unplugged or at another mode must not hide Xenon for good.
+pub(super) fn auto_choice(edge_attached: bool, edge_seen: bool, shown_anyway: bool, waited_enough: bool) -> AutoChoice {
     if edge_attached {
         AutoChoice::Edge
-    } else if edge_seen && !shown_anyway {
+    } else if edge_seen && !shown_anyway && !waited_enough {
         AutoChoice::Wait
     } else {
         AutoChoice::Window
     }
+}
+
+/// Whether a start without the Edge has waited long enough for it: the grace
+/// period is over and the Edge has not been found in this session. Once it has
+/// been, a missing Edge was lost while Xenon ran and is waited for (issue #186).
+pub(super) fn startup_wait_over(found_this_session: bool, since_launch: Duration) -> bool {
+    !found_this_session && since_launch >= EDGE_STARTUP_GRACE
+}
+
+/// `startup_wait_over` for this process, now.
+fn waited_enough() -> bool {
+    let since_launch = LAUNCHED.get_or_init(Instant::now).elapsed();
+    startup_wait_over(EDGE_FOUND.load(Ordering::SeqCst), since_launch)
 }
 
 pub(super) fn resolve(window: &WebviewWindow, cache: &PlacementCache) -> Target {
@@ -81,7 +97,7 @@ pub(super) fn resolve(window: &WebviewWindow, cache: &PlacementCache) -> Target 
         },
         Placement::Auto => match find_edge(window) {
             Some(edge) => Target::Kiosk(edge),
-            None if auto_choice(false, cache.edge_seen, shown_anyway()) == AutoChoice::Wait =>
+            None if auto_choice(false, cache.edge_seen, shown_anyway(), waited_enough()) == AutoChoice::Wait =>
             {
                 Target::Nothing(NoScreen::EdgeMissing)
             }
@@ -110,9 +126,11 @@ fn shown_anyway() -> bool {
 /// renegotiating. Windows moves the kiosk onto another screen, where it covered
 /// part of the desktop until the Edge came back. Hide it and wait, as for a
 /// chosen screen; the watchdog's NO_SCREEN check brings it back, and runs in
-/// place of this from the next tick on, so this fires once per loss.
+/// place of this from the next tick on, so this fires once per loss. A start
+/// that never found the Edge is past its wait here (`waited_enough`), and keeps
+/// the window it showed.
 pub(super) fn wait_for_lost_edge(window: &WebviewWindow, cache: &PlacementCache) {
-    if auto_choice(false, cache.edge_seen, shown_anyway()) == AutoChoice::Wait {
+    if auto_choice(false, cache.edge_seen, shown_anyway(), waited_enough()) == AutoChoice::Wait {
         place_now(window);
         push_display_state(window.app_handle());
     }
@@ -167,7 +185,7 @@ pub(super) fn apply_target(window: &WebviewWindow, target: Target, focus: bool) 
         // `resolve` gives this only without SHOW_OVERRIDE (see `auto_choice`).
         Target::Nothing(NoScreen::EdgeMissing) => {
             if !NO_SCREEN.swap(true, Ordering::SeqCst) {
-                crate::crash_log::note("display", "automatic: the Edge is not connected; hidden until it is");
+                crate::crash_log::note("display", "automatic: the Edge is not connected; hidden while waiting for it");
                 hide_window(window);
             }
         }
@@ -195,6 +213,8 @@ pub(crate) fn in_home_mode() -> bool {
 /// Place the window where the user's choice says it belongs. Called at startup,
 /// after every choice, and whenever the watchdog decides a repair is due.
 pub fn place_now(window: &WebviewWindow) {
+    // The first call is the launch's: the bounded wait for the Edge counts from it.
+    LAUNCHED.get_or_init(Instant::now);
     let cache = placement_cache();
     apply_target(window, resolve(window, &cache), true);
 }
@@ -202,29 +222,59 @@ pub fn place_now(window: &WebviewWindow) {
 #[cfg(test)]
 mod auto_tests {
     use super::*;
+    use std::time::Duration;
+
+    const HOUR: Duration = Duration::from_secs(3600);
 
     #[test]
     fn an_attached_edge_is_always_the_kiosk() {
-        assert_eq!(auto_choice(true, false, false), AutoChoice::Edge);
-        assert_eq!(auto_choice(true, true, false), AutoChoice::Edge);
-        assert_eq!(auto_choice(true, true, true), AutoChoice::Edge);
+        assert_eq!(auto_choice(true, false, false, false), AutoChoice::Edge);
+        assert_eq!(auto_choice(true, true, false, false), AutoChoice::Edge);
+        assert_eq!(auto_choice(true, true, true, false), AutoChoice::Edge);
+        assert_eq!(auto_choice(true, true, false, true), AutoChoice::Edge);
     }
 
     #[test]
     fn a_pc_that_never_had_an_edge_opens_a_window_as_before() {
-        assert_eq!(auto_choice(false, false, false), AutoChoice::Window);
+        assert_eq!(auto_choice(false, false, false, false), AutoChoice::Window);
     }
 
     #[test]
     fn an_edge_seen_before_and_missing_now_is_waited_for_not_replaced_by_the_main_screen() {
         // Issue #186: logging in before the Edge is up, or a wake that brings it
         // back last, put a window on the main screen.
-        assert_eq!(auto_choice(false, true, false), AutoChoice::Wait);
+        assert_eq!(auto_choice(false, true, false, false), AutoChoice::Wait);
     }
 
     #[test]
     fn asking_to_see_it_still_opens_a_window_while_the_edge_is_missing() {
         // The tray's "Show Xenon", or Xenon opened by hand.
-        assert_eq!(auto_choice(false, true, true), AutoChoice::Window);
+        assert_eq!(auto_choice(false, true, true, false), AutoChoice::Window);
+    }
+
+    #[test]
+    fn a_start_without_the_edge_waits_for_it_only_for_the_grace_period() {
+        // 5.3.2: an Edge seen once and missing at a login start (off, unplugged,
+        // sold, at another mode) left Xenon running with nothing on any screen.
+        let early = startup_wait_over(false, EDGE_STARTUP_GRACE - Duration::from_secs(1));
+        assert_eq!(auto_choice(false, true, false, early), AutoChoice::Wait);
+        let due = startup_wait_over(false, EDGE_STARTUP_GRACE);
+        assert_eq!(auto_choice(false, true, false, due), AutoChoice::Window);
+        let much_later = startup_wait_over(false, HOUR);
+        assert_eq!(auto_choice(false, true, false, much_later), AutoChoice::Window);
+    }
+
+    #[test]
+    fn an_edge_lost_while_xenon_runs_is_still_waited_for() {
+        // Found in this session, then asleep or turned off: jumping onto the main
+        // screen while the person works is what #186 was about.
+        let over = startup_wait_over(true, HOUR);
+        assert_eq!(auto_choice(false, true, false, over), AutoChoice::Wait);
+    }
+
+    #[test]
+    fn an_edge_that_comes_up_after_the_grace_period_still_gets_the_kiosk() {
+        let over = startup_wait_over(false, HOUR);
+        assert_eq!(auto_choice(true, true, false, over), AutoChoice::Edge);
     }
 }

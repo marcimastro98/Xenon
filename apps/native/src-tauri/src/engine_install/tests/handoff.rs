@@ -2,8 +2,10 @@
 // what is staged, and the conversation with a fake engine.
 
 use std::path::Path;
+use std::time::Duration;
 
 use super::super::handoff::{decide, Facts, Plan};
+use super::super::handoff_wait::{next, Look, Next};
 use super::super::handoff_stage::{self as files, Attempt};
 use super::super::*;
 use super::{write, Scratch};
@@ -18,6 +20,7 @@ fn facts() -> Facts {
         managed: false,
         writable: true,
         copies: true,
+        out_of_reach: false,
         last: None,
         now: 1_000_000,
     }
@@ -54,6 +57,108 @@ fn what_the_engine_or_the_system_owns_is_left_to_them() {
     assert_eq!(decide(&Facts { staged: Some("5.3.1".into()), ..facts() }), Plan::Leave("staged"));
     assert_eq!(decide(&Facts { writable: false, ..facts() }), Plan::Leave("read_only"));
     assert_eq!(decide(&Facts { copies: false, ..facts() }), Plan::Leave("no_rsync"));
+}
+
+#[test]
+fn an_engine_its_updater_could_not_stop_is_never_handed_over() {
+    // Before 5.1.0 the engine's logon task ran with highest privileges: started by
+    // the Task Scheduler, that engine refuses PROCESS_TERMINATE to this unelevated
+    // app and to the updater it starts. The updater would copy the new files under
+    // the old engine, find the old version answering and roll back, every day.
+    assert_eq!(decide(&Facts { out_of_reach: true, ..facts() }), Plan::Leave("engine_out_of_reach"));
+}
+
+#[test]
+fn the_engines_listener_is_read_from_the_tcp_tables() {
+    use super::super::handoff_reach::listeners_in;
+    // MIB_TCPTABLE_OWNER_PID: a count, then rows of state, address, port in
+    // network byte order, remote address, remote port, process id.
+    let row4 = |port: u16, pid: u32| -> Vec<u8> {
+        [2u32, 0x0100_007f, u32::from(port.to_be()), 0, 0, pid].iter().flat_map(|v| v.to_le_bytes()).collect()
+    };
+    let mut v4 = 2u32.to_le_bytes().to_vec();
+    v4.extend(row4(3030, 4242));
+    v4.extend(row4(5353, 99));
+    assert_eq!(listeners_in(&v4, false, 3030), vec![4242]);
+    assert_eq!(listeners_in(&v4, false, 3031), Vec::<u32>::new());
+    // MIB_TCP6TABLE_OWNER_PID: the address and its scope come before the port.
+    let mut row6 = vec![0u8; 16];
+    for v in [0u32, u32::from(3030u16.to_be())] {
+        row6.extend(v.to_le_bytes());
+    }
+    row6.extend([0u8; 16]);
+    for v in [0u32, 0, 2, 777] {
+        row6.extend(v.to_le_bytes());
+    }
+    let mut v6 = 1u32.to_le_bytes().to_vec();
+    v6.extend(row6);
+    assert_eq!(listeners_in(&v6, true, 3030), vec![777]);
+    // A table cut short, or one claiming more rows than it holds, reads only whole rows.
+    assert_eq!(listeners_in(&v4[..30], false, 3030), vec![4242]);
+    assert_eq!(listeners_in(&[9, 0, 0, 0], false, 3030), Vec::<u32>::new());
+    assert_eq!(listeners_in(&[], true, 3030), Vec::<u32>::new());
+}
+
+/// One look at the update, as the app takes it every two seconds.
+fn look(updated: bool, running: bool, rolled_back: Option<&str>, minutes: u64) -> Look {
+    let rolled_back = rolled_back.map(str::to_string);
+    Look { updated, updater_running: running, rolled_back, ended_before: !running, elapsed: Duration::from_secs(minutes * 60) }
+}
+
+#[test]
+fn the_staged_build_is_never_taken_from_an_updater_that_still_runs() {
+    // A slow updater (a big backup, an antivirus, a slow npm): the app used to give
+    // up after 3 minutes without the engine stopping, or 6 without the new version,
+    // and took the staged files away under it.
+    assert_eq!(next(&look(false, true, None, 4)), Next::Wait, "the engine has not stopped yet");
+    assert_eq!(next(&look(false, true, None, 7)), Next::Wait, "npm is still running");
+    // It wrote its failed result but is still restoring: wait until it has ended.
+    assert_eq!(next(&look(false, true, Some("npm_install_failed"), 9)), Next::Wait);
+    assert_eq!(next(&look(false, true, None, 12)), Next::Wait, "past where the splash gave up");
+}
+
+#[test]
+fn the_handoff_ends_when_the_new_version_answers_or_the_updater_has_ended() {
+    assert_eq!(next(&look(true, true, None, 2)), Next::Done);
+    assert_eq!(next(&look(true, false, None, 40)), Next::Done);
+    assert_eq!(
+        next(&look(false, false, Some("npm_install_failed"), 9)),
+        Next::Failed("the updater rolled back: npm_install_failed".into())
+    );
+    // One that never got going (no worker), or died without a word: seen ended twice.
+    assert_eq!(next(&look(false, false, None, 0)), Next::Failed("the updater ended without the new version".into()));
+    let first = Look { ended_before: false, ..look(false, false, None, 3) };
+    assert_eq!(next(&first), Next::Wait, "one /version that missed its answer is looked at again");
+    let said = Look { ended_before: false, ..look(false, false, Some("copy_failed"), 3) };
+    assert_eq!(next(&said), Next::Failed("the updater rolled back: copy_failed".into()), "its own word needs no second look");
+}
+
+#[test]
+fn an_updater_that_hangs_is_given_up_on_and_its_files_are_left_to_it() {
+    assert_eq!(next(&look(false, true, None, 29)), Next::Wait);
+    assert_eq!(next(&look(false, true, None, 30)), Next::Hung);
+    assert_eq!(next(&look(false, true, Some("verify_failed"), 31)), Next::Hung);
+}
+
+#[test]
+fn the_windows_updater_is_followed_through_the_workers_it_starts() {
+    use super::super::handoff_launch::chain_alive;
+    let ps = |id: u32, parent: u32| (id, parent, "powershell.exe".to_string());
+    // The app started 100; it started its -Worker (200) and ended.
+    let worker = [ps(200, 100), (4, 0, "System".into())];
+    assert!(chain_alive(&worker, 100));
+    // The worker hands the rest to the updater the update installed (-Resume), and waits for it.
+    assert!(chain_alive(&[ps(200, 100), ps(300, 200)], 100));
+    assert!(chain_alive(&[(100, 1, "POWERSHELL.EXE".into())], 100), "the first one, before it started the worker");
+    // All gone: the robocopy it ran, the engine's own PowerShell worker and the
+    // restarted engine are not the updater.
+    let after = [
+        (500, 300, "robocopy.exe".to_string()),
+        ps(600, 700),
+        (700, 800, "node.exe".into()),
+    ];
+    assert!(!chain_alive(&after, 100));
+    assert!(!chain_alive(&[], 100));
 }
 
 #[test]

@@ -4,12 +4,12 @@ use std::{thread, sync::atomic::Ordering, time::SystemTime};
 use tauri::{AppHandle, Manager};
 use crate::prefs::Placement;
 use super::{
-    DRIVER, HIDE_ON_RDP, HOME_MODE, NO_SCREEN, RAISE_TICKS_AFTER_LOSS, RDP_HIDDEN, Repin, VISIT,
+    DRIVER, EDGE_FOUND, HIDE_ON_RDP, HOME_MODE, NO_SCREEN, RAISE_TICKS_AFTER_LOSS, RDP_HIDDEN, Repin, VISIT,
     SETTLE_AFTER_WAKE, SHOW_OVERRIDE, WATCHDOG_INTERVAL, find_edge, game_mode, hide_window, slept,
     fills, is_edge_panel, is_remote_session, kiosk_has_foreground, kiosk_off_screen, minimized,
     move_back_quietly, place_fullscreen_on, place_on_edge, place_windowed_on, raise_quietly,
     repin_action, window_is_on, pick::chosen_monitor, placement::{push_display_state, remember_edge},
-    screens::placement_cache, target::{apply_target, place_now, resolve, wait_for_lost_edge},
+    reveal::reveal_when_placeable, screens::placement_cache, target::{place_now, wait_for_lost_edge},
     watch_notes::{lost_a_screen, note_repin, note_window_state, topology_signature},
 };
 #[cfg(windows)]
@@ -222,22 +222,18 @@ pub fn start_watchdog(app: AppHandle) {
             continue;
         }
 
-        // Auto hid the window: no screen could be read (early at login), or the Edge
-        // it waits for is missing (`auto_choice`). Nothing below would show it again:
-        // the Edge branch only moves it, so Xenon sat in the tray, running and
-        // invisible, which reads as "it did not start". Place it the way a launch
-        // would, as soon as it has a screen; until then this is a no-op.
+        // Auto hid the window (`reveal_when_placeable`). Nothing below would show it
+        // again: the Edge branch only moves it, so Xenon sat in the tray, running and
+        // invisible, which reads as "it did not start".
         if NO_SCREEN.load(Ordering::SeqCst) {
-            apply_target(&window, resolve(&window, &cache), false); // a wake: never take the focus
-            if !NO_SCREEN.load(Ordering::SeqCst) {
-                crate::crash_log::note("display", "the window has its screen again: showing it");
-                push_display_state(&app);
+            if reveal_when_placeable(&window, &cache) {
                 repin_attempts = 0;
             }
             continue;
         }
 
         if let Some(edge) = find_edge(&window) {
+            EDGE_FOUND.store(true, Ordering::SeqCst);
             remember_edge(&app, &cache, &edge);
             // Re-pin when the window drifted off the Edge OR the display topology
             // changed. The latter covers "monitor turned off": the window itself

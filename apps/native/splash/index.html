@@ -366,10 +366,10 @@
     // how far it got in window.__XENON_HANDOFF__ {state: 'none' | 'updating' |
     // 'done' | 'failed', version, percent}. The dashboard opens once it has
     // spoken, or the old one would open and drop out under the update. A shell
-    // that never speaks is waited for HANDOFF_WAIT_MS, an update at most
-    // HANDOFF_MAX_MS (the shell gives up at 6 minutes and says so).
+    // that never speaks is waited for HANDOFF_WAIT_MS; 'updating' (its updater still runs) at
+    // most HANDOFF_MAX_MS, longer than the shell's own UPDATER_CEILING (handoff_wait.rs).
     var HANDOFF_WAIT_MS = 8000;
-    var HANDOFF_MAX_MS = 8 * 60 * 1000;
+    var HANDOFF_MAX_MS = 32 * 60 * 1000;
     var readyAt = 0;
     var updatingSince = 0;
     var gaveUpOnUpdate = false;

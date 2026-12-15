@@ -1,7 +1,9 @@
 //! The few Win32 calls the uninstall needs, declared by hand: a message box in
 //! the system's language, stopping the processes that run from a folder, and
-//! one program run as administrator behind the system's own prompt.
-//! No new crate: kernel32 and user32 are linked by every Windows build already.
+//! one program run as administrator behind the system's own prompt. And what
+//! the engine handoff asks: which processes run, who listens on the engine's
+//! port, and whether this app may end it.
+//! No new crate: kernel32, user32 and iphlpapi ship with every Windows.
 
 use std::path::{Path, PathBuf};
 
@@ -13,6 +15,11 @@ const PROCESS_TERMINATE: u32 = 0x0001;
 const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
 const SYNCHRONIZE: u32 = 0x0010_0000;
 const MAX_PATH: usize = 260;
+const ERROR_ACCESS_DENIED: i32 = 5;
+const ERROR_INSUFFICIENT_BUFFER: u32 = 122;
+const AF_INET: u32 = 2;
+const AF_INET6: u32 = 23;
+const TCP_TABLE_OWNER_PID_LISTENER: i32 = 3;
 
 pub const MB_OK: u32 = 0x0000_0000;
 pub const MB_YESNOCANCEL: u32 = 0x0000_0003;
@@ -52,6 +59,11 @@ extern "system" {
     fn TerminateProcess(process: Handle, code: u32) -> i32;
     fn WaitForSingleObject(handle: Handle, millis: u32) -> u32;
     fn CloseHandle(handle: Handle) -> i32;
+}
+
+#[link(name = "iphlpapi")]
+extern "system" {
+    fn GetExtendedTcpTable(table: *mut u32, size: *mut u32, order: i32, family: u32, class: i32, reserved: u32) -> u32;
 }
 
 #[link(name = "user32")]
@@ -197,21 +209,62 @@ fn image_path(process: Handle) -> Option<PathBuf> {
     (ok != 0).then(|| PathBuf::from(String::from_utf16_lossy(&buf[..size as usize])))
 }
 
-fn process_ids() -> Vec<u32> {
+/// Every running process: (id, parent id, program file name).
+pub fn processes() -> Vec<(u32, u32, String)> {
     let snapshot = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) };
     if snapshot == 0 || snapshot == -1 {
         return Vec::new();
     }
     let mut entry: ProcessEntry32W = unsafe { std::mem::zeroed() };
     entry.size = std::mem::size_of::<ProcessEntry32W>() as u32;
-    let mut ids = Vec::new();
+    let mut out = Vec::new();
     let mut more = unsafe { Process32FirstW(snapshot, &mut entry) } != 0;
     while more {
-        ids.push(entry.process_id);
+        let len = entry.exe_file.iter().position(|&c| c == 0).unwrap_or(MAX_PATH);
+        out.push((entry.process_id, entry.parent_process_id, String::from_utf16_lossy(&entry.exe_file[..len])));
         more = unsafe { Process32NextW(snapshot, &mut entry) } != 0;
     }
     unsafe { CloseHandle(snapshot) };
-    ids
+    out
+}
+
+fn process_ids() -> Vec<u32> {
+    processes().into_iter().map(|(id, _, _)| id).collect()
+}
+
+/// The TCP listeners with their process ids (MIB_TCPTABLE_OWNER_PID or its
+/// IPv6 twin), as raw bytes for handoff_reach::listeners_in. None when Windows
+/// would not give the table.
+pub fn tcp_listeners(ipv6: bool) -> Option<Vec<u8>> {
+    let family = if ipv6 { AF_INET6 } else { AF_INET };
+    let mut size = 0u32;
+    // The table can grow between asking its size and reading it: a few tries.
+    for _ in 0..4 {
+        let mut buf = vec![0u32; (size as usize).div_ceil(4)];
+        let ptr = if buf.is_empty() { std::ptr::null_mut() } else { buf.as_mut_ptr() };
+        match unsafe { GetExtendedTcpTable(ptr, &mut size, 0, family, TCP_TABLE_OWNER_PID_LISTENER, 0) } {
+            0 => {
+                let mut bytes: Vec<u8> = buf.iter().flat_map(|w| w.to_le_bytes()).collect();
+                bytes.truncate(size as usize);
+                return Some(bytes);
+            }
+            ERROR_INSUFFICIENT_BUFFER => continue,
+            _ => return None,
+        }
+    }
+    None
+}
+
+/// Whether this process may end process `id`, the right Stop-Process needs.
+/// Some(false) only when Windows refuses it; None when the answer is anything
+/// else (the process has gone, say).
+pub fn may_terminate(id: u32) -> Option<bool> {
+    let process = unsafe { OpenProcess(PROCESS_TERMINATE, 0, id) };
+    if process != 0 {
+        unsafe { CloseHandle(process) };
+        return Some(true);
+    }
+    (std::io::Error::last_os_error().raw_os_error() == Some(ERROR_ACCESS_DENIED)).then_some(false)
 }
 
 /// Ends every process (but this one) whose program file `wanted` accepts, and

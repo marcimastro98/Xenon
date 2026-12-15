@@ -180,7 +180,7 @@
 
 /* A hairline above every row that follows a row, 16 px in from the well's edges. As a
    background: it adds no height, and hidden rows between two rows cost nothing. */
-#settings-overlay :is(.settings-row, .settings-toggle-row, .settings-grid, .settings-toggle-grid, .settings-vitals-row, .settings-ambient-row, .settings-ambient-classic, .settings-ambient-scene-row, details, .settings-subpanel, .settings-vitals-items, .sh-set-row, .sh-set-actions, .streaming-setup, .streaming-notif, .lighting-event, .ra-pair, .remote-ready-row, .remote-panel-screen-row, .remote-controls-row):not([hidden])
+#settings-overlay :is(.settings-row, .settings-toggle-row, .settings-grid, .settings-toggle-grid, .settings-vitals-row, .settings-ambient-row, .settings-ambient-classic, .settings-ambient-scene-row, details, .settings-subpanel, .settings-vitals-items, .sh-set-row, .sh-set-actions, .streaming-setup, .streaming-notif, .lighting-event, .ra-pair, .remote-ready-row, .remote-panel-screen-row, .remote-controls-row, .sa-hint):not([hidden])
   ~ :is(.settings-row, .settings-toggle-row, .settings-grid, .settings-toggle-grid, .settings-vitals-row, .settings-ambient-row, .settings-ambient-classic, .settings-ambient-scene-row, details, .settings-subpanel, .settings-vitals-items, .sh-set-row, .sh-set-actions, .streaming-setup, .streaming-notif, .lighting-event, .ra-pair, .remote-ready-row, .remote-panel-screen-row, .remote-controls-row):not([hidden]) {
   background: linear-gradient(var(--cst-sep), var(--cst-sep)) 16px 0 / calc(100% - 32px) 1px no-repeat;
 }

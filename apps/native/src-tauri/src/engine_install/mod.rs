@@ -17,8 +17,11 @@
 mod copy;
 pub mod handoff;
 mod handoff_launch;
+#[cfg(any(windows, test))]
+mod handoff_reach;
 mod handoff_splash;
 mod handoff_stage;
+mod handoff_wait;
 mod http;
 mod progress;
 #[cfg(target_os = "linux")]

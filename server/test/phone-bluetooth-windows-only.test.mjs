@@ -31,7 +31,7 @@ function settingsPage(platform) {
   const bluetooth = group('settings-phone-row');
   const pairing = group(null);
   document.body.appendChild(content);
-  const ctx = { document, window: {}, t: () => '', syncAudioCommsControl: () => {} };
+  const ctx = { document, window: {}, t: () => '', syncAudioCommsControl: () => {}, syncSwipeHomeControl: () => {} };
   vm.createContext(ctx);
   vm.runInContext(GATE + '\napplyPlatformGating(' + JSON.stringify(platform) + ');', ctx);
   return { bluetooth, pairing };

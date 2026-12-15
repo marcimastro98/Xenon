@@ -350,13 +350,48 @@ test('a shell that never says how the update went holds the dashboard only so lo
   await silent.advanceTo(12000);
   assert.ok(silent.state.navigatedTo.includes('/?shell=main'), 'a few seconds with no word');
 
+  // A shell that stopped speaking mid-update: it gives an updater up after 30
+  // minutes (UPDATER_CEILING), so its last 'updating' is trusted a little longer.
   const stuck = bootSplash({ flags: CARRIES, epoch: Date.UTC(2026, 11, 2) });
   stuck.state.answers = true;
   stuck.window.__XENON_HANDOFF__ = { state: 'updating', percent: 60, version: '5.3.2' };
-  await stuck.advanceTo(7 * 60 * 1000);
+  await stuck.advanceTo(31 * 60 * 1000);
   assert.equal(stuck.state.navigatedTo, '');
-  await stuck.advanceTo(9 * 60 * 1000);
+  await stuck.advanceTo(33 * 60 * 1000);
   assert.ok(stuck.state.navigatedTo.includes('/?shell=main'), 'an update that never ends');
+});
+
+test('a slow update keeps the splash until the updater has ended', async () => {
+  // A big backup, an antivirus, a slow npm. While the shell says 'updating' its
+  // updater still runs: opening the dashboard on the old engine, still up during
+  // the backup, would have it drop out under the update; no Start or Repair either.
+  const s = bootSplash({ flags: { ...CARRIES, __XENON_BACKEND_INSTALLED__: true }, epoch: Date.UTC(2026, 11, 2) });
+  s.state.answers = true;
+  s.window.__XENON_HANDOFF__ = { state: 'updating', percent: 60, version: '5.3.2' };
+  for (const minutes of [5, 9, 12]) {
+    await s.advanceTo(minutes * 60 * 1000);
+    assert.equal(s.state.navigatedTo, '', `the old engine still answers at ${minutes} min: no dashboard yet`);
+    assert.equal(s.panel().title, 'Updating Xenon');
+  }
+  s.state.answers = false; // stopped for the swap and npm
+  for (const minutes of [15, 25]) {
+    await s.advanceTo(minutes * 60 * 1000);
+    const p = s.panel();
+    assert.equal(p.title, 'Updating Xenon', `still the update at ${minutes} min`);
+    assert.equal(p.buttonHidden, true, `no Start or Repair at ${minutes} min`);
+  }
+  s.window.__XENON_HANDOFF__ = { state: 'done', percent: 100, version: '5.3.2' };
+  s.state.answers = true;
+  await s.advanceTo(26 * 60 * 1000);
+  assert.ok(s.state.navigatedTo.includes('/?shell=main'));
+});
+
+test('the splash outwaits the shell, which gives an updater up only at its ceiling', () => {
+  const rust = readFileSync(new URL('../../apps/native/src-tauri/src/engine_install/handoff_wait.rs', import.meta.url), 'utf8');
+  const ceiling = rust.match(/const UPDATER_CEILING: Duration = Duration::from_secs\((\d+) \* 60\);/);
+  const cap = SCRIPT.match(/var HANDOFF_MAX_MS = (\d+) \* 60 \* 1000;/);
+  assert.ok(ceiling && cap, 'both limits are where this test reads them');
+  assert.ok(Number(cap[1]) > Number(ceiling[1]), `splash ${cap[1]} min, shell ${ceiling[1]} min`);
 });
 
 test('a build that carries no engine never waits for an update', async () => {

@@ -351,7 +351,7 @@ test('the sensors repair is a row with the page key, and only when there is some
 // 5.1.0: the sensors read through the "Xenon Sensors" service. An update that
 // changes its scripts cannot reach Program Files, so the page offers the same
 // prompt as "Update sensors"; a 'service' answer waits for real readings.
-function loadSensorAccess(answers, fetchAnswer) {
+function loadSensorAccess(answers, fetchAnswer, globals = {}) {
   const { document } = makeDom();
   const host = document.createElement('div');
   host.id = 'settings-sensors-hub';
@@ -367,7 +367,7 @@ function loadSensorAccess(answers, fetchAnswer) {
   const apiJson = async (url) => { asked.push(url); return typeof answers[url] === 'function' ? answers[url]() : answers[url]; };
   const fetch = async () => ({ json: async () => fetchAnswer });
   const fastTimeout = (fn) => setTimeout(fn, 0);
-  const sandbox = { window, document, makeEl, apiJson, fetch, setTimeout: fastTimeout };
+  const sandbox = { window, document, makeEl, apiJson, fetch, setTimeout: fastTimeout, ...globals };
   vm.createContext(sandbox);
   vm.runInContext(read('../js/system/sensor-access.js'), sandbox);
   return { window, host, asked };
@@ -396,10 +396,36 @@ test('a service answer is done only once the sensors really read', async () => {
   let polls = 0;
   const access = () => ({ sensorAccess: ++polls < 3 ? 'needs_admin' : 'ok' });
   const s = loadSensorAccess({ '/system': access }, { ok: true, status: 'service' });
-  const node = s.window.SensorAccess.hintNode('text', '', false);
-  s.host.appendChild(node);
+  await s.window.SensorAccess.initSettings();
+  const node = s.host.querySelector('.sa-hint');
   node.querySelector('button').click();
   for (let i = 0; i < 50 && !/is-ok/.test(node.querySelector('.sa-status').className); i++) await new Promise((r) => setTimeout(r, 5));
   assert.match(node.querySelector('.sa-status').textContent, /^Done! Fan speeds/);
   assert.ok(polls >= 3, 'the stale needs_admin was not taken as the answer');
+});
+
+// "Enable sensors" changes Windows for good, so only Settings runs it, with what
+// changes in a closed expander beside the key. A tile says why its
+// reading is missing and opens that page; it never runs the repair.
+test('the sensors repair runs from Settings, which says what it changes; a tile only opens it', async () => {
+  const s = loadSensorAccess({ '/system': { sensorAccess: 'needs_admin' } });
+  await s.window.SensorAccess.initSettings();
+  assert.equal(s.host.querySelectorAll('.sa-hint .sa-hint-text').length, 1, 'only the reason: the expander holds the rest');
+  const more = s.host.querySelector('details.settings-expander');
+  assert.ok(more, 'the detail waits in an expander');
+  assert.ok(!more.open, 'closed until asked for');
+  assert.equal(more.querySelector('summary .settings-label-line').textContent, 'What changes in Windows');
+  const facts = more.querySelectorAll('.settings-expander-list > li').map((n) => n.textContent);
+  assert.equal(facts.length, 4);
+  assert.match(facts[2], /Performance Log Users/);
+  assert.match(facts[3], /^Uninstalling Xenon removes the sensor service\./);
+
+  const opened = [];
+  const tile = loadSensorAccess({}, null, { openSettingsCategory: (cat) => opened.push(cat) }).window.SensorAccess.hintNode('reason', 'pw-foot-hint');
+  assert.deepEqual(tile.querySelectorAll('.sa-hint-text').map((n) => n.textContent), ['reason']);
+  const key = tile.querySelector('button');
+  assert.equal(key.textContent, 'Set up in Settings');
+  key.click();
+  assert.deepEqual(opened, ['performance']);
+  assert.doesNotMatch(read('../js/fans-widget/fans-widget.js') + read('../js/system/power-widget.js'), /One click installs it/);
 });

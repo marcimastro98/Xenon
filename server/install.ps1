@@ -307,9 +307,15 @@ function Show-Banner {
   Write-Host '   ---------------------------------------------------' -ForegroundColor DarkGray
   Write-Host ''
   Write-Host '   This one-click setup will, only if needed:' -ForegroundColor Gray
-  Write-Host '     - install Node.js, FFmpeg and hardware-sensor support' -ForegroundColor DarkGray
+  Write-Host '     - install Node.js, FFmpeg, LibreHardwareMonitor and PawnIO,' -ForegroundColor DarkGray
+  Write-Host '       a driver that lets it read temperatures, fans and watts' -ForegroundColor DarkGray
+  Write-Host '     - as administrator: add a "Xenon Sensors" task that starts at every' -ForegroundColor DarkGray
+  Write-Host '       sign-in to read them, and add you to Performance Log Users (FPS)' -ForegroundColor DarkGray
   Write-Host '     - set up the native Xenon Helper and PresentMon (FPS)' -ForegroundColor DarkGray
   Write-Host '     - start Xenon now and launch it automatically at login' -ForegroundColor DarkGray
+  Write-Host '     - with the Xenon app on a touchscreen PC: turn off Windows touch' -ForegroundColor DarkGray
+  Write-Host '       edge swipes, so the swipe up reaches Xenon' -ForegroundColor DarkGray
+  Write-Host '   UNINSTALL.bat removes the Xenon tasks and turns edge swipes back on.' -ForegroundColor DarkGray
   Write-Host ''
 }
 
@@ -1586,45 +1592,6 @@ function Remove-BackendServiceIfPresent {
   }
 }
 
-# Windows 11 claims touch swipes that start at the screen edge for its own
-# gestures (taskbar reveal, Start, notification centre), so the native app's
-# "swipe up to the desktop" gesture loses the race on the touchscreen. The only
-# switch Windows honours is the MACHINE policy AllowEdgeSwipe=0 under HKLM (the
-# HKCU twin is silently ignored), which needs elevation, and the shell only
-# re-reads it when Explorer restarts or the user signs in - so this applies it
-# and restarts Explorer once. Native installs only; UNINSTALL.bat removes it.
-# Mouse/keyboard and the taskbar itself are unaffected - only the touch
-# edge-swipe gesture is reserved for Xenon.
-function Disable-WindowsEdgeSwipe {
-  $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\EdgeUI'
-  # Clean up the value older builds wrote under HKCU - Windows ignores it there.
-  try { Remove-ItemProperty -Path 'HKCU:\SOFTWARE\Policies\Microsoft\Windows\EdgeUI' -Name 'AllowEdgeSwipe' -ErrorAction Stop } catch { }
-  try {
-    $current = (Get-ItemProperty -Path $key -Name 'AllowEdgeSwipe' -ErrorAction SilentlyContinue).AllowEdgeSwipe
-    if ($current -eq 0) { return } # already applied - never restart Explorer on a re-run
-    if (-not (Test-IsElevated)) {
-      Write-Host 'Note: Windows may intercept the touchscreen swipe-up gesture (it opens Start/taskbar instead of Xenon).' -ForegroundColor Yellow
-      Write-Host 'Rerun INSTALL.bat once as Administrator to reserve the edge swipe for Xenon.' -ForegroundColor Yellow
-      return
-    }
-    if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
-    New-ItemProperty -Path $key -Name 'AllowEdgeSwipe' -PropertyType DWord -Value 0 -Force | Out-Null
-    Write-Step 'Reserved the touchscreen bottom-edge swipe for Xenon (Windows edge gestures off).'
-    # Explorer only reads this policy at startup/sign-in; restart it so the
-    # gesture works right away instead of after the next sign-out.
-    try {
-      Stop-Process -Name explorer -Force -ErrorAction Stop
-      Start-Sleep -Milliseconds 1200
-      if (-not (Get-Process -Name explorer -ErrorAction SilentlyContinue)) { Start-Process 'explorer.exe' }
-      Write-Step 'Restarted Windows Explorer to apply the gesture change immediately.'
-    } catch {
-      Write-Host 'Sign out and back in once to finish applying the gesture change.' -ForegroundColor Yellow
-    }
-  } catch {
-    Write-Host "Could not adjust the Windows edge-swipe policy: $($_.Exception.Message)" -ForegroundColor Yellow
-  }
-}
-
 # Install the native kiosk app (Tauri/NSIS) from its bundled installer if one
 # shipped with this release (built by `npm run native:build`). It ensures the
 # WebView2 runtime and sets its own login autostart. Entirely optional: the
@@ -1868,6 +1835,7 @@ Start-InstallLog
 # temporary folder the permanent home of the backend (never returns if it fires).
 . (Join-Path $PSScriptRoot 'install\other-install.ps1')
 . (Join-Path $PSScriptRoot 'install\native-app-dirs.ps1')
+. (Join-Path $PSScriptRoot 'install\edge-swipe.ps1')
 $volatileReason = Get-VolatileRootReason $root
 if ($volatileReason) { Invoke-RelocateFromVolatileRoot $volatileReason }
 Invoke-OtherInstallCheck

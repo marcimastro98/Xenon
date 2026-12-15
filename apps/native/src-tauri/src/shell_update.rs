@@ -156,6 +156,8 @@ pub(crate) fn spawn_update_install(app: tauri::AppHandle, tag: Option<String>) {
                 },
                 move || {
                     report_update_event(&done_app, json!({ "phase": "installing" }));
+                    // Before the install: on Windows it ends this process itself.
+                    crate::monitor::note_restart(&done_app);
                 },
             )
             .await;
@@ -172,6 +174,7 @@ pub(crate) fn spawn_update_install(app: tauri::AppHandle, tag: Option<String>) {
                 app.restart();
             }
             Err(e) => {
+                crate::monitor::forget_restart(&app);
                 crash_log::note("update", &format!("install failed: {}", short_err(&e)));
                 report_update_event(
                     &app,

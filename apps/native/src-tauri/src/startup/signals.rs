@@ -13,6 +13,7 @@ pub(super) fn app(nav_handle: &tauri::AppHandle, url: &tauri::Url) {
         "restart" => {
             crash_log::session_end("restart from the dashboard");
             stop_owned_backend();
+            monitor::note_restart(nav_handle);
             nav_handle.restart()
         }
         // The dashboard (this webview) relays the server's

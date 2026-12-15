@@ -21,9 +21,11 @@
 .fanw-liquid b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text, #f0f3f1); }
 .fanw-liquid:is([data-tone="warm"], [data-tone="hot"]) b { color: rgb(var(--fanw-c)); }
 
-.fanw-state { flex: 1 1 auto; opacity: 0.6; font-size: 13px; padding: 22px 4px; text-align: center;
+/* Muted ink, not an opacity: the sensors hint inside sits on top of it, and
+   stacked opacities took its words under 2:1. */
+.fanw-state { flex: 1 1 auto; color: var(--muted-text, rgba(240,243,241,0.62)); font-size: 13px; padding: 22px 4px; text-align: center;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-.fanw-state-hint { font-size: 11.5px; opacity: 0.75; max-width: 280px; line-height: 1.4; }
+.fanw-state-hint { font-size: 11.5px; max-width: 280px; line-height: 1.4; }
 /* Shown under the fans when the GPU is the only one reporting. */
 .fanw-foot-hint { flex: 0 0 auto; padding: 2px 4px 0; }
 /* Why the case fan count doesn't match: a quiet aside, not an error — it must

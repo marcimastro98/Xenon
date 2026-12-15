@@ -237,6 +237,7 @@ pub fn build(app: &App) -> tauri::Result<()> {
                 "restart" => {
                     crate::crash_log::session_end("restart from the tray");
                     crate::stop_owned_backend();
+                    crate::monitor::note_restart(app);
                     app.restart()
                 }
                 "quit" => app.exit(0),

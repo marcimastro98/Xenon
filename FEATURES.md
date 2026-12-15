@@ -264,7 +264,7 @@ Add it from the **"+"** palette (System category). The charge of your wireless p
 - Colour-coded levels, and devices that go to sleep fade out instead of freezing at a stale percent.
 - Like Fans and Energy, it degrades gracefully: with no LibreHardwareMonitor, no iCUE and no Home Assistant you get a friendly hint, never an error.
 
-> **One tap to switch your hardware sensors on.** LibreHardwareMonitor reads CPU temperature, fan RPM and CPU watts through a driver that only loads with administrator rights. If Xenon was installed by double-clicking the installer (as most people do), those sensors stay empty. The Fans and Energy widgets say exactly that and offer an **Enable sensors** button: one Windows prompt and Xenon repairs the startup task permanently, then restarts itself so the sensors come alive immediately. The same button lives in Settings → Performance → Hardware sensors.
+> **One tap to switch your hardware sensors on.** LibreHardwareMonitor reads CPU temperature, fan RPM and CPU watts through a driver that only loads with administrator rights. If Xenon was installed by double-clicking the installer (as most people do), those sensors stay empty. The Fans and Energy widgets say exactly that, and their **Set up in Settings** button opens Settings → Performance → Hardware sensors, where **Enable sensors** does it with one Windows prompt. Beside it, **What changes in Windows** lists what the button changes (the sensor service, a task that starts at sign-in; LibreHardwareMonitor and the PawnIO driver if missing; the Windows group for FPS) and what uninstalling Xenon leaves behind.
 
 ---
 

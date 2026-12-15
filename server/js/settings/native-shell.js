@@ -14,6 +14,14 @@ function syncSwipeHomeControl() {
   const isNativeApp = !!(window.XenonNative && window.XenonNative.isNative);
   // display (not `hidden`): the settings category switcher owns `hidden`.
   if (row) row.style.display = isNativeApp ? '' : 'none';
+  // Only Windows has the machine-wide edge-swipe block, so only there does the
+  // hint say so; run again once the platform is known (applyPlatformGating).
+  const hint = row?.querySelector('.settings-hint');
+  if (hint) {
+    const key = window.XenonPlatform === 'win32' ? 'settings_swipe_home_hint_windows' : 'settings_swipe_home_hint';
+    hint.dataset.i18n = key;
+    hint.textContent = t(key);
+  }
   const on = hubSettings.swipeHomeGesture !== false;
   if (check) check.checked = on;
   if (window.XenonNative && typeof window.XenonNative.setHomeGestureEnabled === 'function') {

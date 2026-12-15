@@ -4,8 +4,9 @@
 //! stops, the engine's files go, and the app's own uninstaller finishes
 //! silently. No console, no PowerShell, no administrator prompt: everything
 //! here is the user's own, except the sensor service ("Enable sensors": a task
-//! and two folders only an administrator can remove) and an engine task raised
-//! to run as administrator before 5.1.0, which ask once together. An engine
+//! and two folders only an administrator can remove), an engine task raised
+//! to run as administrator before 5.1.0 and the machine-wide edge-swipe
+//! policy, which ask once together. An engine
 //! installed with INSTALL.bat keeps its UNINSTALL.bat, which also undoes what
 //! that installer did as administrator.
 
@@ -102,29 +103,35 @@ fn unregister() {
     let _ = quiet("reg.exe").args(["delete", UNINSTALL_KEY, "/f"]).status();
 }
 
-/// What only an administrator can remove: the sensor service and an engine
-/// task still raised (unregister() already deleted it when it was not). One
+/// What only an administrator can remove: the sensor service, an engine task
+/// still raised (unregister() already deleted it when it was not) and the
+/// machine-wide edge-swipe block the app or its installer set. One
 /// visible prompt, only when one of them is there, never a silent leftover that
 /// runs a missing script at every sign-in. False when the engine task is still there.
 ///
 /// What runs elevated is System32's cmd.exe with fixed commands, never this
 /// program: it sits in a folder the user can write, beside DLLs it would load.
 fn remove_elevated_parts() -> bool {
-    let present = task_exists(BACKEND_TASK) || task_exists(SENSOR_SERVICE) || sensor_service_dirs().iter().any(|d| d.exists());
+    let edge_swipe = edge_swipe_blocked();
+    let present = task_exists(BACKEND_TASK)
+        || task_exists(SENSOR_SERVICE)
+        || sensor_service_dirs().iter().any(|d| d.exists())
+        || edge_swipe;
     if present {
-        if let Some((cmd, line)) = api::known_folder(&api::FOLDERID_SYSTEM).and_then(|sys| elevated_command(&sys, &sensor_service_dirs())) {
+        if let Some((cmd, line)) = api::known_folder(&api::FOLDERID_SYSTEM).and_then(|sys| elevated_command(&sys, &sensor_service_dirs(), edge_swipe)) {
             api::run_elevated(&cmd, &line);
         }
     }
     !task_exists(BACKEND_TASK)
 }
 
-/// `cmd.exe /d /c` (no AutoRun from the user's registry) running schtasks and
-/// ping by full path: end and delete the sensor task, delete the engine task,
-/// wait for the service's PowerShell to let go, remove both folders (`rd /s`
+/// `cmd.exe /d /c` (no AutoRun from the user's registry) running schtasks, reg
+/// and ping by full path: end and delete the sensor task, delete the engine task,
+/// turn touch edge swipes back on (as UNINSTALL.bat does), wait for the
+/// service's PowerShell to let go, remove both folders (`rd /s`
 /// removes a link inside as a link). None when a path holds a character cmd
 /// would read as syntax, which a known folder never should.
-pub(super) fn elevated_command(system: &Path, dirs: &[PathBuf]) -> Option<(PathBuf, String)> {
+pub(super) fn elevated_command(system: &Path, dirs: &[PathBuf], edge_swipe: bool) -> Option<(PathBuf, String)> {
     let safe = |p: &Path| {
         let s = p.to_string_lossy().into_owned();
         (!s.is_empty() && !s.contains(['"', '%', '^', '!', '\r', '\n'])).then_some(s)
@@ -135,8 +142,11 @@ pub(super) fn elevated_command(system: &Path, dirs: &[PathBuf]) -> Option<(PathB
         format!("{schtasks} /End /TN \"{SENSOR_SERVICE}\""),
         format!("{schtasks} /Delete /TN \"{SENSOR_SERVICE}\" /F"),
         format!("{schtasks} /Delete /TN \"{BACKEND_TASK}\" /F"),
-        format!("\"{sys}\\PING.EXE\" -n 3 127.0.0.1"),
     ];
+    if edge_swipe {
+        steps.push(format!("\"{sys}\\reg.exe\" delete \"{}\" /v AllowEdgeSwipe /f", crate::edge_swipe::KEY));
+    }
+    steps.push(format!("\"{sys}\\PING.EXE\" -n 3 127.0.0.1"));
     for dir in dirs {
         steps.push(format!("rd /s /q \"{}\"", safe(dir)?));
     }
@@ -150,6 +160,23 @@ fn sensor_service_dirs() -> Vec<PathBuf> {
         .filter_map(api::known_folder)
         .map(|dir| dir.join(SENSOR_SERVICE))
         .collect()
+}
+
+/// The block Xenon writes (AllowEdgeSwipe = 0). Any other value was set by
+/// someone else, an administrator's policy for one, and stays.
+fn edge_swipe_blocked() -> bool {
+    quiet("reg.exe")
+        .args(["query", crate::edge_swipe::KEY, "/v", "AllowEdgeSwipe"])
+        .output()
+        .is_ok_and(|out| out.status.success() && blocks_edge_swipe(&String::from_utf8_lossy(&out.stdout)))
+}
+
+/// `reg query` prints the value as `AllowEdgeSwipe    REG_DWORD    0x0`.
+pub(super) fn blocks_edge_swipe(query: &str) -> bool {
+    query.lines().any(|l| {
+        let mut words = l.split_whitespace();
+        words.next() == Some("AllowEdgeSwipe") && words.next() == Some("REG_DWORD") && words.next() == Some("0x0")
+    })
 }
 
 fn task_exists(task: &str) -> bool {

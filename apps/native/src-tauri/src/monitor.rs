@@ -10,7 +10,8 @@
 //!     display reorders, replug or resume from standby. Once a real Edge has
 //!     been seen, a missing one is WAITED for, the window hidden, as an explicit
 //!     choice of the Edge is (`target::auto_choice`); picking "Automatic" again
-//!     forgets it.
+//!     forgets it. At a start the wait is bounded (`EDGE_STARTUP_GRACE`): an Edge
+//!     that is not up by then opens the window as if there were none.
 //!   * `Screen`: the user NAMED a display and it wins, Edge attached or not. If
 //!     that display is gone the window HIDES rather than reappearing somewhere
 //!     the user did not ask for; the watchdog restores it when the screen is back.
@@ -20,8 +21,8 @@
 //! the tray's monitor picker was greyed out on every machine that had one.
 
 use std::sync::atomic::AtomicBool;
-use std::sync::Mutex;
-use std::time::Duration;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 use crate::prefs::Placement;
 
@@ -43,11 +44,13 @@ mod initial;
 mod foreground;
 mod display_info;
 mod notch;
+mod restart;
 
 pub use driver::{end_visit, opened_to_nothing, seed_driver, set_driver, started_by_hand};
 pub(crate) use driver::{pointer, pointer_monitor};
 pub use home::{enter_home, exit_home};
 pub use notch::notch_at;
+pub use restart::{forget_restart, note_restart, resume_after_restart};
 pub use placement::{move_to_named_monitor, push_display_state, set_fullscreen_pref, set_placement};
 pub use reveal::{backend_port, note_startup, open_dashboard, reveal, show_now};
 use screens::PlacementCache;
@@ -108,6 +111,15 @@ static NO_SCREEN: AtomicBool = AtomicBool::new(false);
 /// about where it lives, so nothing is written to prefs and the next topology
 /// change re-evaluates from scratch.
 static SHOW_OVERRIDE: AtomicBool = AtomicBool::new(false);
+
+/// The watchdog has found the Edge in this session. From then on a missing Edge
+/// was lost while Xenon ran (asleep, turned off) and is waited for as long as it
+/// takes; until then the wait at a start is bounded (`EDGE_STARTUP_GRACE`).
+static EDGE_FOUND: AtomicBool = AtomicBool::new(false);
+
+/// When this process first decided where its window goes: the launch's own
+/// `place_now`. The start of the bounded wait for the Edge.
+static LAUNCHED: OnceLock<Instant> = OnceLock::new();
 
 /// True while the main window holds the "widgets only" driver page
 /// (server/shell-driver.html): the user chose no dashboard on this PC, the
@@ -206,6 +218,15 @@ const SLEEP_GAP: Duration = Duration::from_secs(20);
 /// come back from sleep, renegotiate its link and report its real mode. The Edge
 /// can be the last screen to do so.
 const SETTLE_AFTER_WAKE: Duration = Duration::from_secs(30);
+
+/// How long a start without the Edge waits for it, hidden, once `Auto` has shown
+/// Xenon on one (`edge_seen`). The #186 case is an Edge that comes up seconds after
+/// the other screens at boot; 30 s is the time `SETTLE_AFTER_WAKE` already gives a
+/// display to come back and report its real mode, which covers it with margin. Past
+/// it the window opens as it does with no Edge, as in 5.3.1: an Edge that is off,
+/// unplugged, sold or at another mode otherwise left Xenon running with nothing on
+/// any screen. The watchdog still moves it onto the Edge when one comes up.
+const EDGE_STARTUP_GRACE: Duration = Duration::from_secs(30);
 
 /// Slow retries write to the crash log at most this often, so a window that can
 /// never land (a display that is gone for good) does not fill the file.

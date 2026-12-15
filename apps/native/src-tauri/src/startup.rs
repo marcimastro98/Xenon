@@ -29,6 +29,7 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
     // happen before the backend is necessarily up.
     let display_prefs = prefs::load(app.handle());
     monitor::set_placement_cache(&display_prefs);
+    monitor::resume_after_restart(app.handle());
     // Decide the WebView2 render GPU ONCE, before any webview exists, and
     // record it: `additional_browser_args` is an environment option fixed
     // for the whole process, so every later builder must read back the

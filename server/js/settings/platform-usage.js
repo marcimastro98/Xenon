@@ -23,6 +23,7 @@ function applyPlatformGating(platform) {
   window.XenonPlatform = platform || '';
   renderPlatformBeta(platform);
   syncAudioCommsControl();   // a Windows-only row inside a shared pane
+  syncSwipeHomeControl();    // a Windows-only sentence inside a shared row
   if (platform === 'win32') return;
   document.querySelectorAll('[data-settings-win-only]').forEach((el) => {
     const cat = el.dataset.settingsCat || el.dataset.settingsWinOnly;

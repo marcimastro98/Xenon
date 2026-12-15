@@ -5,9 +5,10 @@
 // kernel driver it can only load elevated. Since 5.1.0 Xenon itself never runs
 // elevated: one UAC prompt (POST /system/enable-sensors) installs the "Xenon
 // Sensors" service, which reads them from Program Files and leaves the readings
-// where the engine can read them. Shared by the Fans and Energy widgets and by
-// Settings → Performance ("Hardware sensors", #settings-sensors-hub) so the fix
-// is wherever the user notices the problem.
+// where the engine can read them. The repair lives in Settings → Performance
+// ("Hardware sensors", #settings-sensors-hub); the Fans and Energy widgets say
+// why their reading is missing and open that page, so the fix is one tap from
+// wherever the user notices the problem.
 (function () {
   const el = makeEl;
   const t = (k, fb) => (typeof window.t === 'function' ? window.t(k) : (fb != null ? fb : k));
@@ -74,19 +75,34 @@
     return null;
   }
 
-  // A hint line plus the repair button. `text` is the caller's already-localized
-  // explanation of what is missing (fans vs CPU watts read differently).
+  // The Fans and Energy tiles' hint: why the reading is missing (`text`, already
+  // localized: fans and CPU watts read differently) and a key that opens
+  // Settings → Performance, whose first row is the repair. The tile never runs it:
+  // the repair changes Windows for good, and a tile has no room to say how.
   // `cls` ADDS the caller's placement class — it never replaces `sa-hint`, which
-  // carries the layout: without it the text/status blocks (max-width, so they do
-  // not self-centre) pin left while the inline button centres, and the block falls
-  // apart. `install`: the sensor reader itself is missing ('missing'), so the
-  // same prompt also installs it and the wait is longer; the label says so.
-  // `label` overrides the key's text (the outdated-service card).
-  function hintNode(text, cls, install, label) {
+  // carries the layout: without it the text block (max-width, so it does not
+  // self-centre) pins left while the inline button centres.
+  function hintNode(text, cls) {
     const wrap = el('div', 'sa-hint' + (cls ? ' ' + cls : ''));
     wrap.appendChild(el('div', 'sa-hint-text', text));
+    const btn = wrap.appendChild(el('button', 'sa-btn'));
+    btn.type = 'button';
+    btn.textContent = t('sensors_setup_btn', 'Set up in Settings');
+    btn.addEventListener('click', () => openSettingsCategory('performance'));
+    return wrap;
+  }
 
-    const btn = el('button', 'sa-btn');
+  // The repair on the Settings page: the reason, the key and its status; what the
+  // key changes in Windows waits in the expander beside it (changesExpander). `install`: the sensor reader itself is
+  // missing ('missing'), so the same prompt also installs it and the wait is
+  // longer; the label says so. `label` overrides the key's text.
+  function repairNode(text, install, label) {
+    const wrap = el('div', 'sa-hint sa-hint--settings');
+    const words = wrap.appendChild(el('div'));
+    words.append(el('div', 'sa-hint-text', text));
+
+    // On this page the key looks like every other key.
+    const btn = el('button', 'settings-btn primary');
     btn.type = 'button';
     btn.textContent = label || (install ? t('sensors_install_btn', 'Install sensors') : t('sensors_enable_btn', 'Enable sensors'));
     const status = el('div', 'sa-status');
@@ -150,6 +166,25 @@
     return wrap;
   }
 
+  // Everything the key changes in Windows, closed until asked for: what is
+  // installed, the group's English name (Windows in another language translates
+  // it) and what uninstalling Xenon removes. Facts from enable-sensors.ps1,
+  // uninstall.ps1 and the app's uninstaller (engine_install/uninstall.rs).
+  function changesExpander() {
+    const box = el('details', 'settings-expander sa-changes');
+    const name = box.appendChild(el('summary'));
+    name.appendChild(el('span', 'settings-label-line', t('sensors_changes_title', 'What changes in Windows')));
+    const list = box.appendChild(el('ul', 'settings-expander-list'));
+    t('sensors_changes_note', 'The sensor service is a task named “Xenon Sensors”. It starts each time you sign in and reads the sensors for Xenon.\nLibreHardwareMonitor and the PawnIO driver are installed only if they are missing.\nTo read FPS, Xenon adds you to the Windows group that may record performance data, called Performance Log Users in English.\nUninstalling Xenon removes the sensor service. LibreHardwareMonitor, PawnIO and your place in the group stay unless you remove them.')
+      .split('\n').forEach((line) => { if (line.trim()) list.appendChild(el('li', null, line.trim())); });
+    return box;
+  }
+
+  // A repair row and what it changes, under the group's title.
+  function appendRepair(group, text, install, label) {
+    group.append(repairNode(text, install, label), changesExpander());
+  }
+
   // Settings → Performance. The same repair, findable by a user who never added
   // the Fans/Energy widgets and only knows their CPU temperature is missing.
   // Reads /system rather than taking a param: Settings opens independently of the
@@ -196,9 +231,7 @@
     const desc = install
       ? t('sensors_missing_desc', 'CPU temperature, fan speeds and watts need a small free sensor reader (LibreHardwareMonitor) and Windows’ permission to use it. One click installs both.')
       : t('sensors_admin_desc', 'CPU temperature, fan speeds and watts come from your PC’s sensors, which Windows protects: without your permission they stay empty forever. One click and one confirmation.');
-    const repair = group.appendChild(hintNode(desc, 'sa-hint--settings', install));
-    // Same block as the tiles, but on this page the key looks like every other key.
-    repair.querySelector('.sa-btn').className = 'settings-btn primary';
+    appendRepair(group, desc, install);
     host.replaceChildren(group);
   }
 
@@ -217,10 +250,9 @@
   function outdatedServiceCard(r) {
     if (!r || !r.service || !r.service.outdated) return null;
     const group = settingsGroup(t('sensors_admin_title', 'Hardware sensors'));
-    const repair = group.appendChild(hintNode(
+    appendRepair(group,
       t('sensors_update_desc', 'Xenon was updated, but its sensor service still runs the previous version. One confirmation brings it up to date.'),
-      'sa-hint--settings', false, t('sensors_update_btn', 'Update sensors')));
-    repair.querySelector('.sa-btn').className = 'settings-btn primary';
+      false, t('sensors_update_btn', 'Update sensors'));
     return group;
   }
 
@@ -237,10 +269,9 @@
       wrap.appendChild(el('div', 'sa-hint-text', t('fps_access_signin_desc', 'Sign out of Windows and back in, or restart the PC, and the FPS counter starts in your games. Windows gives Xenon the permission only from the next sign-in.')));
       return group;
     }
-    const repair = group.appendChild(hintNode(
+    appendRepair(group,
       t('fps_access_rights_desc', 'To read the frame rate of your games, Xenon needs Windows’ permission. One confirmation gives it, together with the hardware sensors.'),
-      'sa-hint--settings', false, t('fps_access_btn', 'Allow FPS')));
-    repair.querySelector('.sa-btn').className = 'settings-btn primary';
+      false, t('fps_access_btn', 'Allow FPS'));
     return group;
   }
 
