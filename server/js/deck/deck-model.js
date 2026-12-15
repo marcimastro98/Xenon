@@ -339,16 +339,7 @@ function normalizeKey(raw, cols, rows) {
       // Output-device binding: the device id the key is on for (same id the
       // audioDevice picker stores; 260 = the action's own cap).
       if (raw.state.device) key.state.device = clampStr(raw.state.device, 260);
-      // Recording binding: screen id (or 'primary') or target ('window') so
-      // two Record keys on different screens do not both light at once.
-      if (raw.state.screen) key.state.screen = clampStr(raw.state.screen, 256);
-      if (raw.state.target === 'screen' || raw.state.target === 'window') key.state.target = raw.state.target;
-      // Backfill screen/target for keys saved before per-screen binding existed.
-      if (key.state.source === 'recordingOn' && !key.state.screen && !key.state.target) {
-        const inferred = inferRecordingScope(key.triggers);
-        if (inferred.target) key.state.target = inferred.target;
-        if (inferred.screen) key.state.screen = inferred.screen;
-      }
+      if (key.state.source === 'recordingOn') Object.assign(key.state, ((typeof window !== 'undefined' && window.DeckRecordScope) || require('./record-scope.js')).keyScope(key.triggers)); // which recording lights it: js/deck/record-scope.js
     }
     // Optional alternate face while the bound state is ON (a toggle key that
     // changes glyph/label/colour per state). Same caps/validation as the base face.
@@ -1369,16 +1360,7 @@ function evaluateKeyState(state, snapshot) {
     // A benchmark recording the game's frame times (server/performance/benchmark.js).
     case 'benchmarkRunning': return !!snapshot.benchmarkRunning;
     // A screen or window recording in progress (server/screens/recorder.js).
-    case 'recordingOn': {
-      if (!snapshot.recordingOn) return false;
-      if (state.target === 'window') return snapshot.recordingTarget === 'window';
-      if (state.screen && state.screen !== 'active') {
-        if (snapshot.recordingTarget && snapshot.recordingTarget !== 'screen') return false;
-        if (state.screen === 'primary') return !!snapshot.recordingPrimary || snapshot.recordingScreen === 'primary';
-        return !!snapshot.recordingScreen && snapshot.recordingScreen === state.screen;
-      }
-      return true;
-    }
+    case 'recordingOn': return ((typeof window !== 'undefined' && window.DeckRecordScope) || require('./record-scope.js')).lit(state, snapshot);
     // The same recorder taking a timelapse (`every` on SSE `recording`).
     case 'timelapseOn': return !!snapshot.timelapseOn;
     // The steps recorder running (server/screens/steps-recorder.js).
@@ -1477,37 +1459,9 @@ function cycleIndexOf(key, snapshot) {
   const n = parseInt(v, 10);
   return (Number.isInteger(n) && n >= 1 && n <= key.cycle.length + 1) ? n - 1 : 0;
 }
-// Infer screen/target scope from a key's triggers when a legacy recordingOn
-// state binding has neither, so existing multi-screen Record keys stay isolated.
-function inferRecordingScope(triggers) {
-  if (!triggers || typeof triggers !== 'object') return {};
-  for (const name of ['tap', 'double', 'hold', 'tapOff', 'release']) {
-    const raw = triggers[name];
-    const first = Array.isArray(raw) ? raw[0] : (raw && Array.isArray(raw.steps) ? raw.steps[0] : raw);
-    if (!first || first.type !== 'record') continue;
-    const p = first.params || first;
-    if (p.mode === 'reveal' || p.mode === 'stop') continue;
-    if (p.target === 'window') return { target: 'window' };
-    if (typeof p.screen === 'string' && p.screen && p.screen !== 'active') return { screen: clampStr(p.screen, 256) };
-    return {};
-  }
-  return {};
-}
 // SSE `recording` → the two keys it lights: one recorder, a timelapse when it
 // carries `every`, so a Record key stays dark during a timelapse and back.
-// Also carries which screen/target is recording so two Record keys for different
-// screens do not both turn active at once.
-function recordingStates(d) {
-  const on = !!(d && d.on);
-  const lapse = on && !!d.every;
-  return {
-    recordingOn: on && !lapse,
-    timelapseOn: lapse,
-    recordingTarget: (on && typeof d.target === 'string') ? d.target : '',
-    recordingScreen: (on && typeof d.screen === 'string') ? d.screen : '',
-    recordingPrimary: !!(on && d.primary),
-  };
-}
+function recordingStates(d) { return ((typeof window !== 'undefined' && window.DeckRecordScope) || require('./record-scope.js')).states(d); }
 // The trigger a cycle key runs in a state: tap for the first, cycle1.. after it.
 function cycleTriggerName(index) {
   return index > 0 ? 'cycle' + index : 'tap';

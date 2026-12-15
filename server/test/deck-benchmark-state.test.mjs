@@ -104,8 +104,7 @@ test('a dashboard that connects mid-recording is seeded; the editor binds a Reco
   const seed = s.slice(s.indexOf('sseClients.add(res);'), s.indexOf('// Seed a ringing call.'));
   assert.match(seed, /const rec = _recorder\.status\(\);\n\s+if \(rec\.on\) res\.write\(`event: recording\\ndata: \$\{JSON\.stringify\(\{ \.\.\.rec, seed: true \}\)\}\\n\\n`\);/);
   const editor = read('../js/deck-editor/deck-editor.js');
-  assert.match(editor, /find\(\(s\) => s\.type === 'record' && \(!s\.params \|\| s\.params\.mode !== 'reveal'\)\)/);
-  assert.match(editor, /if \(p\.screen && p\.screen !== 'active'\) return \{ source: 'recordingOn', screen: p\.screen \};/);
+  assert.match(editor, /s\.type === 'record' && \(!s\.params \|\| s\.params\.mode !== 'reveal'\)\)\) return \{ source: 'recordingOn' \}/);
   assert.match(editor, /recordingOn: 'record'/);
 });
 
@@ -138,23 +137,31 @@ test('two Record keys for different screens only light the screen being recorded
   assert.equal(dm.evaluateKeyState(keyA, snapOff), false);
   assert.equal(dm.evaluateKeyState(keyB, snapOff), false);
 
-  // Legacy saved keys without state.screen/target are backfilled from triggers on normalize.
-  const normalized = dm.normalizeDeckConfig({
-    cols: 2, rows: 1, activeProfile: 'p1',
-    profiles: [{
-      id: 'p1', name: 'Main', root: {
-        pages: [{
-          keys: [
-            { id: 'k1', kind: 'action', state: { source: 'recordingOn' }, triggers: { tap: { type: 'record', params: { target: 'screen', screen: 'MONITOR\\AAA\\0001' } } } },
-            { id: 'k2', kind: 'action', state: { source: 'recordingOn' }, triggers: { tap: { type: 'record', params: { target: 'screen', screen: 'MONITOR\\BBB\\0002' } } } },
-          ],
-        }],
-      },
-    }],
-  });
-  const [n1, n2] = normalized.profiles[0].root.pages[0].keys;
-  assert.deepEqual(n1.state, { source: 'recordingOn', screen: 'MONITOR\\AAA\\0001' });
-  assert.deepEqual(n2.state, { source: 'recordingOn', screen: 'MONITOR\\BBB\\0002' });
+  // The key's own Record action says which recording lights it, in the shapes a trigger is
+  // saved in (a bare action, or steps), so keys saved before this light right too.
+  const deck = (keys) => dm.normalizeDeckConfig({ cols: 4, rows: 1, activeProfile: 'p1', profiles: [{ id: 'p1', name: 'Main', root: { pages: [{ keys }] } }] }).profiles[0].root.pages[0].keys;
+  const recordKey = (id, tap, extra = {}) => ({ id, kind: 'action', state: { source: 'recordingOn' }, triggers: { tap }, ...extra });
+  const keys = deck([
+    recordKey('k1', { type: 'record', target: 'screen', screen: 'MONITOR\\AAA\\0001' }),
+    recordKey('k2', { steps: [{ action: { type: 'record', target: 'screen', screen: 'MONITOR\\BBB\\0002' }, delayMs: 0 }] }),
+    recordKey('k3', { type: 'record', target: 'window' }),
+    recordKey('k4', { type: 'record', target: 'screen', screen: 'active' }),
+  ]);
+  assert.deepEqual(keys.map((k) => k.state), [
+    { source: 'recordingOn', screen: 'MONITOR\\AAA\\0001' },
+    { source: 'recordingOn', screen: 'MONITOR\\BBB\\0002' },
+    { source: 'recordingOn', target: 'window' },
+    { source: 'recordingOn' },
+  ]);
+  // A stop key lights for any recording; a screen saved on the state is the action's, not its own.
+  const [stop, moved] = deck([
+    recordKey('k1', { type: 'record', mode: 'stop' }, { triggers: { tap: { type: 'record', mode: 'stop' }, hold: { type: 'record', screen: 'primary' } } }),
+    recordKey('k2', { type: 'record', screen: 'primary' }, { state: { source: 'recordingOn', screen: 'MONITOR\\AAA\\0001' } }),
+  ]);
+  assert.deepEqual(stop.state, { source: 'recordingOn' });
+  assert.deepEqual(moved.state, { source: 'recordingOn', screen: 'primary' });
+  assert.equal(dm.evaluateKeyState(moved.state, snapA), true);
+  assert.equal(dm.evaluateKeyState(moved.state, snapB), false);
 });
 
 test('shutdown finishes a recording before the engine is stopped and the index written', () => {
