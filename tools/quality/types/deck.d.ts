@@ -9,6 +9,8 @@ declare var DeckModel: typeof import('../../../server/js/deck/deck-model.js');
 declare var DeckActions: typeof import('../../../server/js/deck/deck-actions.js');
 /** js/deck/deck-shortcuts.js */
 declare var DeckShortcuts: typeof import('../../../server/js/deck/deck-shortcuts.js');
+/** js/deck/record-scope.js */
+declare var DeckRecordScope: typeof import('../../../server/js/deck/record-scope.js');
 /** js/deck/deck-icons.js */
 declare var DeckIcons: typeof import('../../../server/js/deck/deck-icons.js');
 /** js/store-catalog/deck-store.js */

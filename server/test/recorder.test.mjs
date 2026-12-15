@@ -494,6 +494,8 @@ test('a saved screen is found by its id at every start, wherever the engine numb
   answerMonitors(host, { get monitors() { return monitors; } });
   assert.equal((await rec.start({ target: 'screen', screen: WIN_B })).ok, true);
   assert.equal(host.requests.filter((q) => q.cmd === 'record_start').at(-1).body.monitor, 1);
+  assert.equal(rec.status().screen, WIN_B);
+  assert.equal(rec.status().primary, undefined);
   await rec.stop();
 
   // Turned off and on again: Windows numbers it first now.
@@ -510,6 +512,36 @@ test('a saved screen is found by its id at every start, wherever the engine numb
   assert.equal(dirs.length, made);
   assert.equal(host.requests.filter((q) => q.cmd === 'record_start').length, starts);
   assert.equal(rec.status().on, false);
+});
+
+test('the screen the engine chose is named to the dashboards, so only its Record key lights', async () => {
+  const started = (more) => ({ ok: true, width: 1, height: 1, fps: 60, monitor: 1, ...more });
+  // The screen in use: the engine's reply names it, with no question more to the engine.
+  let { host, rec, changes } = setup({ startReply: started({ screen: WIN_B, primary: false }) });
+  assert.equal((await rec.start({ target: 'screen' })).ok, true);
+  assert.deepEqual(host.requests.map((q) => q.cmd), ['record_start']);
+  assert.equal(rec.status().screen, WIN_B);
+  assert.equal(rec.status().primary, undefined);
+  assert.equal(changes.find((c) => c.on).screen, WIN_B);
+  await rec.stop();
+
+  // A main screen that could not be told before the start: the reply says which screen it
+  // was and whether it is the main one, and a screen that is not the main one is not called so.
+  for (const [primary, said] of [[true, true], [false, undefined]]) {
+    ({ host, rec } = setup({ startReply: started({ screen: WIN_A, primary }) }));
+    answerMonitors(host, { monitors: [] });
+    assert.equal((await rec.start({ target: 'screen', screen: 'primary' })).ok, true);
+    assert.deepEqual([rec.status().screen, rec.status().primary], [WIN_A, said]);
+    await rec.stop();
+  }
+
+  // An engine that does not name the screen, and a window: no screen is named, nothing fails.
+  for (const [reply, target] of [[started({}), 'screen'], [started({ screen: null }), 'screen'], [started({ screen: WIN_A }), 'window']]) {
+    ({ host, rec } = setup({ startReply: reply }));
+    assert.equal((await rec.start({ target })).ok, true);
+    assert.equal(rec.status().screen, undefined);
+    await rec.stop();
+  }
 });
 
 test('a saved screen the engine cannot list is no "not connected", and the next start tries again', async () => {
