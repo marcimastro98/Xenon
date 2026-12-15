@@ -3295,6 +3295,7 @@ module.exports = {
   dlg_cancel: 'Annuleren',
   dlg_save: 'Opslaan',
   dlg_replace: 'Vervangen',
+  dlg_delete: 'Verwijderen',
   settings_bg_code_error: 'Codefout',
   settings_bg_code_nodraw: 'Definieer een functie draw(ctx, t, w, h).',
   settings_bg_code_note: 'De code tekent op een schermvullend canvas en draait in een geïsoleerde sandbox: geen netwerk, geen toegang tot het dashboard, je bestanden of je instellingen. Contract: definieer function draw(ctx, t, w, h), ctx is de 2D-context, t de verstreken seconden, w en h de grootte in pixels. Importeer alleen achtergronden van mensen die je vertrouwt.',

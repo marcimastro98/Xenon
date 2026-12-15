@@ -72,7 +72,10 @@ async function removeSecondScreenDisplay(btn) {
   const status = $('settings-secondscreen-status');
   const msg = (typeof t === 'function') ? t('second_screen_remove_confirm')
     : 'Remove the virtual second screen? Windows will close it and move any open windows back. You can re-create it anytime from here.';
-  if (typeof confirm === 'function' && !confirm(msg)) return;
+  const ok = (typeof settingsPrompt === 'function')
+    ? await settingsPrompt({ type: 'confirm', danger: true, title: t('second_screen_remove'), message: msg, okLabel: t('second_screen_remove') })
+    : (typeof confirm !== 'function' || confirm(msg));
+  if (!ok) return;
   if (btn) btn.disabled = true;
   if (status) { status.hidden = false; status.textContent = t('second_screen_working'); }
   try {

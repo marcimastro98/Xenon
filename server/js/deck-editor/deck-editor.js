@@ -2185,9 +2185,9 @@
 
     // Save the key currently being edited as a reusable preset, then refresh the
     // preset strip so it shows up immediately (the modal stays open).
-    btnSavePreset.addEventListener('click', () => {
+    btnSavePreset.addEventListener('click', async () => {
       if (window.Deck && typeof window.Deck.saveKeyPreset === 'function') {
-        window.Deck.saveKeyPreset(collectKey(true), baseTitle);
+        await window.Deck.saveKeyPreset(collectKey(true), baseTitle);
       }
       fillKeyPresets();
     });
