@@ -87,8 +87,14 @@ function createRecorder({
     const listed = !!res && res.ok !== false && Array.isArray(res.monitors);
     const list = listed ? res.monitors : [];
     const found = screen === 'primary' ? list.find((m) => m?.primary) : list.find((m) => m?.id === screen);
-    if (Number.isInteger(found?.index)) return { monitor: found.index };
-    if (screen === 'primary') return {};
+    if (Number.isInteger(found?.index)) {
+      return {
+        monitor: found.index,
+        screen: typeof found.id === 'string' && found.id ? found.id : screen,
+        primary: found.primary === true || screen === 'primary',
+      };
+    }
+    if (screen === 'primary') return { screen: 'primary', primary: true };
     if (listed) return { error: 'no_monitor' };
     return { error: PASS_THROUGH.has(res?.error) ? res.error : 'failed' };
   }
@@ -111,7 +117,8 @@ function createRecorder({
     const look = { fps: o.fps || FPS, height: o.height || 0, quality: o.quality || 'normal', badge: o.badge !== false };
     const lapse = every ? { every } : {};
     const cam = webcam ? { webcam } : {};
-    const reply = await host.request('record_start', { target, ...mon, path: plan.file, ...look, ...wanted, ...lapse, ...cam }, { timeoutMs: START_TIMEOUT_MS });
+    const monOpt = Number.isInteger(mon.monitor) ? { monitor: mon.monitor } : {};
+    const reply = await host.request('record_start', { target, ...monOpt, path: plan.file, ...look, ...wanted, ...lapse, ...cam }, { timeoutMs: START_TIMEOUT_MS });
     // The user closed the desktop's dialog: nothing to report, like a screenshot.
     if (reply && reply.error === 'cancelled') return { ok: true, cancelled: true };
     if (!reply || reply.ok !== true) {
@@ -125,7 +132,9 @@ function createRecorder({
     };
     // The engine's pill is the indicator on this screen: the dashboards then show no card.
     const pill = look.badge && typeof host.has === 'function' && host.has('badge');
-    rec = { id: plan.id, file: plan.file, game: g, target, since: now(), info, every, webcam, pill, ending: null };
+    const recScreen = target === 'screen' && mon.screen ? { screen: mon.screen } : {};
+    const recPrimary = target === 'screen' && mon.primary ? { primary: true } : {};
+    rec = { id: plan.id, file: plan.file, game: g, target, ...recScreen, ...recPrimary, since: now(), info, every, webcam, pill, ending: null };
     // Asked for but refused (privacy setting, no microphone): the video goes on without it.
     const notes = {};
     if (wanted.mic && !info.mic) notes.noMic = true;
@@ -133,7 +142,7 @@ function createRecorder({
     if (wanted.sound && !info.sound) notes.noSound = true;
     if (webcam && !info.camera) notes.noCamera = true;
     if (where.missing === true) notes.folderMissing = true;
-    tell(onChange, { on: true, since: rec.since, target, ...(pill ? { pill } : {}), ...lapse, ...notes });
+    tell(onChange, { on: true, since: rec.since, target, ...recScreen, ...recPrimary, ...(pill ? { pill } : {}), ...lapse, ...notes });
     return { ok: true, recording: true, target, ...info, ...lapse, ...notes };
   }
 
@@ -225,7 +234,7 @@ function createRecorder({
     stop,
     // A second press while the engine is still opening is not a stop.
     toggle: (opts) => (starting ? Promise.resolve({ ok: true, starting: true }) : rec ? stop() : start(opts)),
-    status: () => (rec ? { on: true, since: rec.since, target: rec.target, ...(rec.pill ? { pill: true } : {}), ...(rec.every ? { every: rec.every } : {}) } : { on: false }),
+    status: () => (rec ? { on: true, since: rec.since, target: rec.target, ...(rec.screen ? { screen: rec.screen } : {}), ...(rec.primary ? { primary: true } : {}), ...(rec.pill ? { pill: true } : {}), ...(rec.every ? { every: rec.every } : {}) } : { on: false }),
     // Shutdown: a recording in progress is finished and indexed, not lost.
     flush: () => (rec || starting ? stop() : Promise.resolve(null)),
   };

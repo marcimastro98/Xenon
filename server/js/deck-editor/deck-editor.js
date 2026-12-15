@@ -1142,7 +1142,14 @@
       if (find((s) => s.type === 'lightPower' && (!s.params || s.params.state !== 'off'))) return { source: 'lightsOn' };
       // A benchmark key lights while it records; one that only shows the file never does.
       if (find((s) => s.type === 'benchmark' && (!s.params || s.params.mode !== 'reveal'))) return { source: 'benchmarkRunning' };
-      if (find((s) => s.type === 'record' && (!s.params || s.params.mode !== 'reveal'))) return { source: 'recordingOn' };
+      const rec = find((s) => s.type === 'record' && (!s.params || s.params.mode !== 'reveal'));
+      if (rec) {
+        const p = rec.params || {};
+        if (p.mode === 'stop') return { source: 'recordingOn' };
+        if (p.target === 'window') return { source: 'recordingOn', target: 'window' };
+        if (p.screen && p.screen !== 'active') return { source: 'recordingOn', screen: p.screen };
+        return { source: 'recordingOn' };
+      }
       if (find((s) => s.type === 'timelapse' && (!s.params || s.params.mode !== 'reveal'))) return { source: 'timelapseOn' };
       // A steps key lights while the steps recorder runs; open and show never do.
       if (find((s) => s.type === 'steps' && (!s.params || !['open', 'reveal'].includes(s.params.mode)))) return { source: 'stepsOn' };

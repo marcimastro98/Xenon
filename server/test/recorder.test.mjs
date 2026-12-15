@@ -494,6 +494,8 @@ test('a saved screen is found by its id at every start, wherever the engine numb
   answerMonitors(host, { get monitors() { return monitors; } });
   assert.equal((await rec.start({ target: 'screen', screen: WIN_B })).ok, true);
   assert.equal(host.requests.filter((q) => q.cmd === 'record_start').at(-1).body.monitor, 1);
+  assert.equal(rec.status().screen, WIN_B);
+  assert.equal(rec.status().primary, undefined);
   await rec.stop();
 
   // Turned off and on again: Windows numbers it first now.
