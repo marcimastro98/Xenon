@@ -110,6 +110,25 @@ test('check_widget: package errors come back with a hint, good ones with permiss
   assert.deepEqual(good.critique, { notes: [] });
 });
 
+// SteelSeries Sonar (5.4): a coding assistant finds the stream, the action category and their
+// rules through sdk_reference, and check_widget keeps both permissions.
+test('a Sonar mixer widget: sdk_reference documents it and check_widget keeps its permissions', async () => {
+  const { d } = deps({ getSdkReference: (s) => require('../ai/ai-knowledge.js').getSdkReference(s) });
+  const ref = await T.runOp('sdk_reference', {}, d);
+  assert.ok(ref.streams.includes('sonar'));
+  assert.deepEqual(ref.actionCategories.sonar, ['sonarVolume', 'sonarMute', 'sonarChatMix', 'sonarMode']);
+  // Its own section, found by the word an assistant would ask for.
+  const own = (await T.runOp('sdk_reference', { section: 'sonar' }, d)).section;
+  assert.match(own.title, /Sonar/);
+  for (const word of ['sonarChatMix', 'sonar_wrong_mode', 'chatCapture']) assert.ok(own.text.includes(word), word);
+  const files = starter();
+  const m = JSON.parse(Buffer.from(files[0].data, 'base64').toString('utf8'));
+  files[0] = { path: 'manifest.json', data: Buffer.from(JSON.stringify({ ...m, streams: ['sonar'], actions: ['sonar'] })).toString('base64') };
+  const r = await T.runOp('check_widget', { id: 'clock', files }, d);
+  assert.equal(r.ok, true, r.error);
+  assert.deepEqual(r.permissions, { streams: ['sonar'], actions: ['sonar'], hosts: [] });
+});
+
 // An option the app drops never reaches the Xenon menu: the author learns
 // which one here, instead of looking for it there.
 test('check_widget: says which Xenon menu options are kept, which dropped, and fit', async () => {

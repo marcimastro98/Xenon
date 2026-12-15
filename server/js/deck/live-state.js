@@ -6,7 +6,7 @@
   const { readStore } = window.DeckStoreReads;
 
   // Latest known live state; key nodes bound via data-state-bound reflect it.
-  const stateSnapshot = { benchmarkRunning: false, recordingOn: false, timelapseOn: false, stepsOn: false, replayOn: false, micMuted: false, speakerMuted: false, obsRecording: false, obsStreaming: false, obsScene: '', obsMutes: {}, remoteConnected: false, remoteActive: false, sbGlobals: {}, sdkStates: {}, sdkStateMeta: {}, scriptStates: {}, discordMuted: false, discordDeafened: false, mediaPlaying: false, mediaSource: '', haStates: {}, timers: {}, masterVolume: NaN, discordInputVolume: NaN, discordOutputVolume: NaN, lightsOn: false, outputDevice: '' };
+  const stateSnapshot = { benchmarkRunning: false, recordingOn: false, timelapseOn: false, stepsOn: false, replayOn: false, micMuted: false, speakerMuted: false, obsRecording: false, obsStreaming: false, obsScene: '', obsMutes: {}, remoteConnected: false, remoteActive: false, sbGlobals: {}, sdkStates: {}, sdkStateMeta: {}, scriptStates: {}, discordMuted: false, discordDeafened: false, mediaPlaying: false, mediaSource: '', haStates: {}, timers: {}, masterVolume: NaN, discordInputVolume: NaN, discordOutputVolume: NaN, sonarState: null, lightsOn: false, outputDevice: '' };
 
   // Whether a key on any Deck shows one of these live states, in view or not.
   function usesState(sources) {
@@ -19,6 +19,8 @@
   // aren't broadcast) — null means "leave the fader where the user put it"
   // instead of faking a value and snapping their drag back.
   function sliderLiveValue(slider) {
+    const sonarChannel = window.SonarModel.faderChannelOf(slider.target);
+    if (sonarChannel) return window.SonarModel.channelVolumeOf(stateSnapshot.sonarState, sonarChannel);
     switch (slider.target) {
       case 'volume':        return Number.isFinite(stateSnapshot.masterVolume) ? stateSnapshot.masterVolume : null;
       case 'haLight': {

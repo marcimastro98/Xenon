@@ -85,6 +85,7 @@
     on('obs_launching', (d) => { if (D() && typeof D().setObsLaunching === 'function') D().setObsLaunching(d); });
     on('streamerbot', (d) => { if (D()) D().refreshStates({ sbGlobals: (d && d.globals) || {} }); });
     on('ha_states', (d) => { if (D()) D().refreshStates({ haStates: (d && d.states) || {} }); });
+    on('sonar', (d) => { if (D()) D().refreshStates({ sonarState: d }); });
     // Widget-published deck states: the popup hosts no widget frames, so these
     // arrive via the server relay (custom-widget.js POSTs each change to
     // /sdk/deck-states; seeded on connect) — without this listener every

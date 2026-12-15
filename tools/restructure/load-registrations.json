@@ -89,12 +89,13 @@
       {
         "statement": "const deckRegistry = createRegistry(deckRegistryDeps);",
         "callees": {
-          "server/actions/registry.js": "58d1a1cbd258b259a1825b4dce390d01fa017d3087e306ba35da08b023131040",
+          "server/actions/registry.js": "4e0dcd86ddab38d3f5d69ac7d698585205c9f5b524790df67a5177ed3362718a",
           "server/actions/registry-app-window.js": "0b737e7e68ad2d8f8ca0da4dc774175c6c6203a6208f6942628dbe142d7f3191",
           "server/actions/registry-app-paths.js": "93cdff77306c38f6fa3995a479d456a7dee7556375eb97000e2f528847b283e2",
           "server/actions/registry-open-paths.js": "f6207de9d38676dcb40defbae243773a85c2cdea1f5a6efbc2461c26ccd0cb0d",
           "server/actions/registry-values.js": "0b207071509e48058ab84622c970205734afbbb9bf6443300ff6c2834d7a790d",
-          "server/actions/registry-audio-devices.js": "ced1ac18020c9fa3c206c04c34318655a7967711746c4b3738f1ede1e2db8757"
+          "server/actions/registry-audio-devices.js": "ced1ac18020c9fa3c206c04c34318655a7967711746c4b3738f1ede1e2db8757",
+          "server/actions/registry-sonar.js": "7d89028abef6d745bbd67c5a28e9d1b0241fb985444537092d4a42e3cffd94a0"
         },
         "reason": "createRegistry keeps the object it is handed, reads its platform property and returns run; everything else in it is the two functions run and runDeckState, so nothing of the object is called before run() is."
       },
@@ -103,7 +104,7 @@
         "callees": {
           "server/deck/deck-shortcut-runner.js": "cf92a76eb9d65331e4dfa65e75c8c854d3a2d19f5ca7a5699534dd8cb6a007de",
           "server/deck/deck-sound-player.js": "168467083e542fe41c58dd3ee5245a6ebcce08b26f29adaca6b3b10e3ff83499",
-          "server/js/deck/deck-actions.js": "670001e1c01d2f502465afbd97f2c2f8e04e9f2df6a145aa6361c551cc23fd04"
+          "server/js/deck/deck-actions.js": "e1f95f9eda72936d554a6e79b7adbe643383397349d74affe072bc701b1bf1c2"
         },
         "reason": "createDeckShortcutRunner and createDeckSoundPlayer make empty sets and maps and return their functions; readConfigs, steps, run, broadcast, serverFirst, resolveFile, ffplay and spawn are first called by press, pressKey, handOff or play; deck-actions.js is only asked for its triggerSteps function and is handed nothing."
       },

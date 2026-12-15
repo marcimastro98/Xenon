@@ -429,18 +429,20 @@
       "id": "audio",
       "area": "widgets",
       "name": "Sound",
-      "what": "Volume, output devices, the microphone and Wave Link.",
+      "what": "Volume, output devices, the microphone, Wave Link and SteelSeries Sonar.",
       "files": [
         "server/audio/**",
         "server/app-audio/**",
         "server/soundvolumeview-x64/**",
         "server/actions/wavelink*.js",
         "server/actions/voicemeeter*.js",
+        "server/actions/registry-sonar.js",
         "server/js/volume/**",
         "server/components/AudioSection/**",
         "server/components/MicPanel/**",
         "server/components/DevicePicker/**",
         "server/components/WaveLinkWidget/**",
+        "server/components/SonarWidget/**",
         "server/js/audio/**"
       ]
     },

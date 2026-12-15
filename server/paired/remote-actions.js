@@ -34,6 +34,7 @@ const FREE = new Set([
   'spotifyRepeat', 'spotifyVolume', 'spotifySeek', 'spotifyPlaylist', 'spotifyPlayUri', 'spotifyDevice',
   'wlInputVolume', 'wlInputMute', 'wlOutputVolume', 'wlOutputMute', 'wlMixVolume', 'wlMixMute',
   'wlEffect', 'wlOutputDevice', 'wlSwitchMonitoring', 'wlSetMonitorMix',
+  'sonarVolume', 'sonarMute', 'sonarChatMix', 'sonarMode',
   'vmStripMute', 'vmStripGain', 'vmStripBus', 'vmBusMute', 'vmBusGain', 'vmParam',
   // Discord voice controls (joining a channel or playing to others is not here).
   'discordMute', 'discordDeafen', 'discordPtt', 'discordLeave', 'discordInputVol',

@@ -38,7 +38,8 @@ const SDK_API_VERSION = 1;
 // never an address. Pulled; its echoes stop 10 s after the last read (net-path/).
 // `energy` is what this PC drew, in Wh per hour (72 h) and per day (90 days),
 // from the sensor history (sensor-history/energy.js). Pulled, numbers only.
-const SDK_STREAMS = Object.freeze(['status', 'system', 'network', 'diskIo', 'devStorage', 'media', 'audio', 'audioLevels', 'wavelink', 'voicemeeter', 'stocks', 'football', 'news', 'claude', 'codex', 'obs', 'discord', 'discordChannels', 'discordSoundboard', 'discordNotifications', 'streamerbot', 'homeassistant', 'twitchWatch', 'twitchChat', 'youtubeLive', 'youtube', 'tasks', 'notes', 'agenda', 'weather', 'battery', 'processes', 'sensors', 'spotify', 'scriptStates', 'lighting', 'perf', 'gameSessions', 'vitals', 'netPath', 'energy', 'airflow', 'bit', 'homeEvents']);
+// `sonar` is the SteelSeries GG Sonar mixer (audio/sonar-*.js): read only while on, granted and a dashboard is open.
+const SDK_STREAMS = Object.freeze(['status', 'system', 'network', 'diskIo', 'devStorage', 'media', 'audio', 'audioLevels', 'wavelink', 'voicemeeter', 'sonar', 'stocks', 'football', 'news', 'claude', 'codex', 'obs', 'discord', 'discordChannels', 'discordSoundboard', 'discordNotifications', 'streamerbot', 'homeassistant', 'twitchWatch', 'twitchChat', 'youtubeLive', 'youtube', 'tasks', 'notes', 'agenda', 'weather', 'battery', 'processes', 'sensors', 'spotify', 'scriptStates', 'lighting', 'perf', 'gameSessions', 'vitals', 'netPath', 'energy', 'airflow', 'bit', 'homeEvents']);
 
 // Action categories a package may request → the deck-action types each grants.
 // Deliberately a small, low-blast-radius subset of the action registry; every
@@ -70,6 +71,9 @@ const SDK_ACTION_CATEGORIES = Object.freeze({
   // Its own line, for the reason audioDevice is not in `volume`: moving a fader
   // and moving the sound to other hardware are different asks.
   wavelinkOutput: Object.freeze(['wlOutputDevice']),
+  // SteelSeries GG Sonar: a channel's volume and mute, the chat mix and the mode. Its own line:
+  // another app's mixer, reached only while the user turned it on in Settings.
+  sonar: Object.freeze(['sonarVolume', 'sonarMute', 'sonarChatMix', 'sonarMode']),
   // Timers and stopwatches on the user's Timers tile, under a name the widget
   // cannot choose (actions/widget-timers.js), so the user's own stay out of reach.
   timers: Object.freeze(['timerStart', 'stopwatchStart', 'timerToggle', 'timerCancel']),

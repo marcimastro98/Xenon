@@ -17,6 +17,7 @@ const { refreshWinNotifWatch } = require('../notification-open/watch-refresh.js'
 const winNotif = require('../notification-open/winnotif.js');
 const calls = require('../transfer/calls.js');
 const { refreshAudioLevelsWatch } = require('../audio/levels-wanted.js');
+const { refreshSonarWatch } = require('../audio/sonar-watch.js');
 const { refreshNews } = require('../ticker/news-refresh.js');
 const { _feedWidgetInUse } = require('../grid/feed-widget-in-use.js');
 const { newsState } = require('../ticker/news-state.js');
@@ -85,6 +86,7 @@ const branches = {
       refreshHaWatch();                        // start/stop the live Home Assistant watch if its config changed
       refreshSbWatch();                        // start/stop the live Streamer.bot globals watch if its config changed
       refreshWlWatch();                        // start/stop the live Wave Link mixer watch if its config changed
+      refreshSonarWatch();                     // start/stop the Sonar mixer watch: its switch or a widget's grant changed
       // UniFi Protect caches a login session — drop it so a changed
       // host/username/password takes effect on the next snapshot pull instead of
       // silently reusing the stale console (login re-runs lazily). Do this BEFORE

@@ -164,7 +164,7 @@ function optionalEnum(raw, list) {
 
 // Touch-slider targets a slider key can drive. Each maps to one existing
 // registry action's absolute mode, so a slider never widens the action surface.
-const SLIDER_TARGETS = ['volume', 'appVolume', 'spotifyVolume', 'obsInput', 'haLight', 'discordInput', 'discordOutput'];
+const SLIDER_TARGETS = ['volume', 'appVolume', 'spotifyVolume', 'obsInput', 'haLight', 'discordInput', 'discordOutput', 'sonarMaster', 'sonarGame', 'sonarChat', 'sonarMedia', 'sonarAux', 'sonarMic'];
 
 function normalizeSlider(raw) {
   if (!raw || typeof raw !== 'object' || !SLIDER_TARGETS.includes(raw.target)) return null;

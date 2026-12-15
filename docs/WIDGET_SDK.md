@@ -146,10 +146,10 @@ window) does not report errors or pictures yet.
 | `name` | yes | ≤ 60 chars. |
 | `version`, `author`, `description` | no | Shown to the user (description ≤ 200 chars). |
 | `entry` | no | HTML entry document, defaults to `index.html`. Must live in the package root. |
-| `streams` | no | Data streams you request: `status`, `system`, `network`, `media`, `audio`, `audioLevels`, `wavelink`, `voicemeeter`, `stocks`, `football`, `news`, `claude`, `codex`, `obs`, `discord`, `discordChannels`, `discordSoundboard`, `discordNotifications`, `streamerbot`, `homeassistant`, `twitchWatch`, `twitchChat`, `youtubeLive`, `youtube`, `tasks`, `notes`, `agenda`, `weather`, `battery`. *Capability reference* below is generated from the code and is the list that cannot go stale. See *Hardware sensors* for fans/power/battery. |
+| `streams` | no | Data streams you request: `status`, `system`, `network`, `media`, `audio`, `audioLevels`, `wavelink`, `voicemeeter`, `sonar`, `stocks`, `football`, `news`, `claude`, `codex`, `obs`, `discord`, `discordChannels`, `discordSoundboard`, `discordNotifications`, `streamerbot`, `homeassistant`, `twitchWatch`, `twitchChat`, `youtubeLive`, `youtube`, `tasks`, `notes`, `agenda`, `weather`, `battery`. *Capability reference* below is generated from the code and is the list that cannot go stale. See *Hardware sensors* for fans/power/battery. |
 | `surface` | no | `"tile"` (default) or `"ambient"` — an ambient package renders fullscreen as an Ambient/screensaver scene instead of a dashboard tile (see *Ambient scenes*). |
 | `tile` | no | `false` → the widget **lives only in the top bar** (or on Deck keys): it is never offered or placed as a dashboard tile or a widget on the screen, and runs in a hidden service frame instead (`background` is implied). Use it when a tile would only be an empty box, such as a badge that shows device batteries. Honoured only with a capability that runs without a tile (`badge`, `mini`, `topbarButton`, `island: { "dynamic" | "full": true }`, `deck.handlers`), otherwise ignored, so a widget always has somewhere to run. Leave it out (or `true`) for a widget that may also sit on a page. Three choices: page only (no bar capability), bar only (`"tile": false`), both (a bar capability + `"background": true`). A tile already on a page from an older version says where the widget went. Older Xenon ignores the key and still lets it be placed. (v5.3) |
-| `actions` | no | Action categories you request: `media`, `volume`, `audioDevice`, `mic`, `lighting`, `chroma`, `wavelink`, `voicemeeter`, `spotify`, `steam`, `obs`, `discord`, `homeassistant`, `twitch`, `youtube`, `youtubePlayer`, `streamerbot`, `url`, `browser`, `watch`, `tasks`, `soundboard`. *Capability reference* below is generated from the code and is the list that cannot go stale. |
+| `actions` | no | Action categories you request: `media`, `volume`, `audioDevice`, `mic`, `lighting`, `chroma`, `wavelink`, `voicemeeter`, `sonar`, `spotify`, `steam`, `obs`, `discord`, `homeassistant`, `twitch`, `youtube`, `youtubePlayer`, `streamerbot`, `url`, `browser`, `watch`, `tasks`, `soundboard`. *Capability reference* below is generated from the code and is the list that cannot go stale. |
 | `hosts` | no | Up to 8 exact hostnames the widget may reach **through the host-mediated fetch proxy** (see *Network*). Loopback/link-local names are rejected at install time. |
 | `userHosts` | no | Up to 4 addresses **the user types in**, for servers you can't know in advance (a NAS, Docker, a printer). Each is `{ id, label, scope }` — `id` (`^[a-z0-9][a-z0-9-]{0,40}$`) is what you read the value back under, `label` (≤ 60 chars) is the text above the field, `scope` is `"private"` (default — LAN only) or `"any"`. See *User-supplied addresses*. |
 | `hooks` | no | Up to 8 hook ids (`^[a-z0-9][a-z0-9-]{0,40}$`) the widget may receive local webhook events on (see *Local webhooks*). |
@@ -2832,6 +2832,7 @@ the same gate Deck keys go through):
 | `chroma` | `{ type: 'chromaColor', device, color }`, `{ type: 'chromaOff', device }` — Razer Chroma per-device lighting (`device`: `all` \| `keyboard` \| `mouse` \| `mousepad` \| `headset` \| `keypad` \| `chromalink`; `color`: `#rrggbb`). Requires the user to enable Razer Chroma in Settings. |
 | `wavelink` | `{ type: 'wlInputVolume', mixId, mix, value }`, `{ type: 'wlInputMute', mixId, mix }`, `{ type: 'wlOutputVolume', mix, value }`, `{ type: 'wlOutputMute', mix }`, `{ type: 'wlMixVolume', mixId, value }`, `{ type: 'wlMixMute', mixId }`, `{ type: 'wlEffect', mixId, effectId, mode: 'toggle' \| 'on' \| 'off' }`, `{ type: 'wlSwitchMonitoring' }`, `{ type: 'wlSetMonitorMix', monitorMix }` — Elgato Wave Link mixer (`mix`: `stream` \| `local` \| `all`; `value`: 0–100; ids from the `wavelink` stream: `wlMixVolume` and `wlMixMute` take a `mixes[].id`, `wlEffect` a `channels[].id` and one of its `effects[].id`, Wave Link 3 only, `wl_unsupported` otherwise). Requires the user to enable Wave Link in Settings. |
 | `wavelinkOutput` | `{ type: 'wlOutputDevice', deviceId }` — move the Wave Link output to another device, `deviceId` from `outputs.devices[].id` in the `wavelink` stream. Wave Link 3 only. Its own line in the permission dialog, for the reason `audioDevice` is apart from `volume`. |
+| `sonar` | `{ type: 'sonarVolume', channel, mode?, value, mix? }`, `{ type: 'sonarMute', channel, mode, mix? }`, `{ type: 'sonarChatMix', value }`, `{ type: 'sonarMode', mode }` — the SteelSeries GG Sonar mixer. `channel`: `game`, `chatRender`, `media`, `aux`, `chatCapture` (the microphone) or `master`; `value`: 0…100 for a volume, −100…100 for the chat mix (Sonar's game and chat balance, 0 = even), clamped; `mode`: `set` (default) \| `up` \| `down` for a volume, where `value` is the step, `toggle` \| `mute` \| `unmute` for a mute, `toggle` \| `classic` \| `stream` for Sonar's mode; `mix`: `monitoring` \| `streaming`, only in stream mode (`monitoring` when left out). Windows only, Beta (Sonar's API is unofficial). Only while the user turned Sonar on in Settings and GG runs on this PC. See [Driving the SteelSeries Sonar mixer](#5h-driving-the-steelseries-sonar-mixer-sonar-v540-beta). Errors: `sonar_off`, `sonar_gg_missing`, `sonar_gg_not_running`, `sonar_not_running`, `sonar_bad_channel`, `sonar_bad_mix`, `sonar_bad_value`, `sonar_wrong_mode` (a mix named in classic mode), `sonar_not_applied` (Sonar answered but changed nothing, e.g. its audio devices are off), `sonar_chatmix_different_device` (Game and Chat use different output devices in Sonar, so it offers no chat mix), `sonar_chatmix_unavailable` (Sonar does not offer the chat mix right now, for any other reason), `sonar_unavailable`. |
 | `timers` | `{ type: 'timerStart', label, minutes }`, `{ type: 'stopwatchStart', label }`, `{ type: 'timerToggle', label }`, `{ type: 'timerCancel', label }` — timers and stopwatches on the user's Timers tile, shown as `<your package id>: <label>`. A widget reaches only its own: the host adds the prefix, so asking for the name of a timer the user made answers `not_found` and never touches it. Up to 5 per widget (`max_timers`), 24 characters per label (the rest is cut), no `everyMinutes`. There is no stream of the Timers tile. Not available in manifest Deck macros. |
 | `steam` | `{ type: 'launchSteamGame', gameId }` — start a game the user owns, by Steam AppID. `gameId` is digits only (it becomes `steam://rungameid/<id>`), so a widget names a number, never a command. Steam has to be installed for the protocol handler to exist; nothing happens otherwise. Not part of `url`: that category is http(s) links, and it stays that way. |
 | `voicemeeter` | `{ type: 'vmStripMute', strip, mode }`, `{ type: 'vmStripGain', strip, mode, value }`, `{ type: 'vmStripBus', strip, bus, mode }`, `{ type: 'vmBusMute', bus, mode }`, `{ type: 'vmBusGain', bus, mode, value }`, `{ type: 'vmMacro', index, mode }` — Voicemeeter strips, buses and routing (`strip`: index; `bus`: a LABEL, `A1`…`B3`; `mode`: `toggle` \| `on` \| `off` for the flags, `set` \| `up` \| `down` for gain; gain in dB, clamped to −60…+12). Windows only, and only while Voicemeeter is running. `vmParam` is a Deck-key privilege and is **not** in this category: it names any parameter the mixer has, `Command.Shutdown` included. |
@@ -2854,7 +2855,9 @@ The `wavelink` **stream** pushes the live mixer state — `{ enabled, connected,
 
 The `voicemeeter` **stream** does the same for Voicemeeter: `{ type, edition, strips: [{ index, mute, gain, routes: { A1: true, B1: false, … } }], buses: [{ index, label, mute, gain }] }`, sized to the edition that is running (Voicemeeter 3 strips / 2 buses, Banana 5 / 5, Potato 8 / 8). Target a bus by its **label**, never by its index: `B1` is bus 1 on Voicemeeter, bus 3 on Banana and bus 5 on Potato, so an index stored in a widget would point at a different output on someone else's machine. The stream is polled from the mixer's own change flag and only while a dashboard is connected, so it costs nothing on a PC that has no Voicemeeter.
 
-> Local-hardware note: apps like Razer Synapse and Wave Link expose a **loopback** endpoint, which the sandbox and fetch proxy deliberately block. These `chroma`/`wavelink` categories are the supported path — Xenon's backend does the local talking, you request the category, the user grants it. Do **not** try to reach `127.0.0.1` from a widget; it won't work by design.
+The `sonar` **stream** does the same for SteelSeries GG Sonar: `{ enabled, connected, mode, channels: [{ id, volume, muted }], mixes?: { monitoring: [...], streaming: [...] }, chatMix: { available, balance, state }, error? }`. `mode` is `classic` or `stream`; `volume` is a whole 0…100 and, in classic mode, a channel's volume **already includes the master** (Sonar reports what you hear: lowering the master from 100 to 50 makes a channel that read 80 read 40, and setting a channel sets that reported value). `mixes` exists only in stream mode, where `channels` is the monitoring mix. `chatMix.balance` is −100…100 and `available` is true only while Sonar's own state is `enabled`. `error` names why the mixer is out of reach (`sonar_gg_missing`, `sonar_gg_not_running`, `sonar_not_running`, `sonar_unavailable`, `sonar_wrong_mode`) or that the last change was not applied (`sonar_not_applied`). It is read about once a second, and only while Sonar is on in Settings, a dashboard is open and a widget was granted the stream; with Sonar off a widget gets `{ enabled: false, connected: false, mode: '', channels: [], chatMix: { available: false, balance: 0, state: '' } }`.
+
+> Local-hardware note: apps like Razer Synapse, Wave Link and SteelSeries GG expose a **loopback** endpoint, which the sandbox and fetch proxy deliberately block. These `chroma`/`wavelink`/`sonar` categories are the supported path — Xenon's backend does the local talking, you request the category, the user grants it. Do **not** try to reach `127.0.0.1` from a widget; it won't work by design.
 
 Actions are rate-limited to one per ~250 ms per widget instance.
 
@@ -3510,6 +3513,88 @@ action: { type: 'audioDeviceFirst', device1: headsetId, device2: speakersId }
   next `audio` push (or the entry in `speakers[]` with `isDefault: true`).
 - On macOS, switching needs `SwitchAudioSource`, as for `audioDevice`.
 
+### 5h. Driving the SteelSeries Sonar mixer: `sonar` (v5.4.0, Beta)
+
+SteelSeries GG's Sonar mixer on Windows: each channel's volume and mute, the
+master, ChatMix (the game and chat balance) and the mode, Classic or
+Streamer. Xenon's backend talks to Sonar for you; a widget never reaches it
+directly. **Beta**: Sonar's local API is not published by SteelSeries (their
+documented API is GameSense, which has no mixer), so Xenon follows what GG
+does today and a GG update may change it.
+
+```js
+// Set the game channel to 40%, or nudge the master down by 5 points
+action: { type: 'sonarVolume', channel: 'game', value: '40' }
+action: { type: 'sonarVolume', channel: 'master', mode: 'down', value: '5' }
+// Mute or unmute the microphone
+action: { type: 'sonarMute', channel: 'chatCapture', mode: 'toggle' }
+// ChatMix: -100 all game, 0 even, 100 all chat
+action: { type: 'sonarChatMix', value: '-30' }
+// Classic or Streamer
+action: { type: 'sonarMode', mode: 'stream' }
+// Streamer mode: the stream mix instead of the personal one
+action: { type: 'sonarVolume', channel: 'chatRender', value: '70', mix: 'streaming' }
+```
+
+```json
+{ "streams": ["sonar"], "actions": ["sonar"] }
+```
+
+- **Where it works.** Windows, with SteelSeries GG installed and running and
+  Sonar turned on inside GG, and only after the user turns on *SteelSeries
+  Sonar* in Settings → Streaming (off by default). On macOS and Linux, and on
+  a PC without GG, the Deck catalog (`GET /actions/catalog`) reports
+  `capabilities.sonar: false`, the stream says `enabled: false` and the
+  actions are refused. The permission dialog shows its own lines: *Read your
+  SteelSeries Sonar mixer* for the stream, *Change your SteelSeries Sonar
+  mixer* for the actions.
+- **Channels.** `channel` is `game`, `chatRender` (Chat), `media`, `aux`,
+  `chatCapture` (the microphone) or `master`. Anything else is refused.
+  Media and Aux are optional in Sonar: until the user adds them in GG their
+  Windows devices stay off, but Sonar still lists them and a write to them
+  still answers, so draw what the stream reports.
+- **`sonarVolume`.** `value` is 0…100 and is clamped (Sonar itself silently
+  ignores a volume above 100%). `mode` is `set` (the default), `up` or `down`;
+  for a step, `value` is the distance and its sign comes from `mode`. Values
+  are plain decimals: `'0x10'` or `''` is `sonar_bad_value`.
+- **`sonarMute`.** `mode` is `toggle`, `mute` or `unmute`, nothing else.
+  Muting the `master` mutes every channel you hear (game, chat, media, aux)
+  but **not the microphone**; unmuting one channel also unmutes the master.
+  That is Sonar's own behaviour, so read the next push rather than assuming.
+- **`sonarChatMix`.** `value` is −100…100, clamped. Sonar offers ChatMix only
+  while `chatMix.available` is true (its own state is `enabled`). SteelSeries'
+  help names the usual reason it is not: Game and Chat set to different
+  playback devices in Sonar (`chatMix.state: 'differentDeviceSelected'`):
+  then the action answers `sonar_chatmix_different_device`. In any other
+  state (for example `noDeviceSelected`) it answers `sonar_chatmix_unavailable`,
+  which names no cause.
+- **`sonarMode`.** `mode` is `classic`, `stream` or `toggle`.
+- **`mix` only in Streamer mode.** Streamer mode has two mixes, `monitoring`
+  (what the user hears, the default) and `streaming` (what the audience
+  hears). Naming a mix in Classic mode answers `sonar_wrong_mode`; a mix that
+  is neither is `sonar_bad_mix`.
+- **Volumes include the master.** In Classic mode a channel's `volume` is
+  what Sonar reports, and that already includes the master: lowering the
+  master from 100 to 50 makes a channel that read 80 read 40, and setting a
+  channel sets that reported value. Do not multiply by the master again.
+- **The stream.** `{ enabled, connected, mode, channels: [{ id, volume,
+  muted }], mixes?: { monitoring: [...], streaming: [...] }, chatMix: {
+  available, balance, state }, error? }`. `mixes` exists only in Streamer
+  mode, where `channels` is the `monitoring` mix. It is read about once a
+  second, and only while Sonar is on in Settings, a dashboard is open and
+  either a widget was granted the stream or the Sonar tile is placed; a push
+  comes only when something changed.
+- **Errors**, in `action_result.error` and in the stream's `error`:
+  `sonar_off` (the switch in Settings is off), `sonar_gg_missing` (SteelSeries
+  GG is not installed on this computer), `sonar_gg_not_running` (GG is
+  not running), `sonar_not_running` (Sonar is off in GG), `sonar_unavailable`
+  (Sonar did not answer; it is looked up again on the next try, since its
+  port changes on every restart), `sonar_bad_channel`, `sonar_bad_mix`,
+  `sonar_bad_value`, `sonar_wrong_mode`, `sonar_chatmix_different_device`,
+  `sonar_chatmix_unavailable`, and
+  `sonar_not_applied`: Sonar answered but changed nothing, for example when
+  its virtual audio devices are disabled. It is never reported as success.
+
 <!-- SDK-REFERENCE:START (auto-generated by tools/gen-sdk-reference.mjs — do not edit by hand) -->
 ### Capability reference (auto-generated)
 
@@ -3517,7 +3602,7 @@ The exact set the SDK exposes today, generated from the code. Request
 these in your manifest `streams` / `actions`; the host only forwards what
 the user granted, and every action is re-validated server-side.
 
-**Data streams** (`streams`): `agenda`, `airflow`, `audio`, `audioLevels`, `battery`, `bit`, `claude`, `codex`, `devStorage`, `discord`, `discordChannels`, `discordNotifications`, `discordSoundboard`, `diskIo`, `energy`, `football`, `gameSessions`, `homeEvents`, `homeassistant`, `lighting`, `media`, `netPath`, `network`, `news`, `notes`, `obs`, `perf`, `processes`, `scriptStates`, `sensors`, `spotify`, `status`, `stocks`, `streamerbot`, `system`, `tasks`, `twitchChat`, `twitchWatch`, `vitals`, `voicemeeter`, `wavelink`, `weather`, `youtube`, `youtubeLive`
+**Data streams** (`streams`): `agenda`, `airflow`, `audio`, `audioLevels`, `battery`, `bit`, `claude`, `codex`, `devStorage`, `discord`, `discordChannels`, `discordNotifications`, `discordSoundboard`, `diskIo`, `energy`, `football`, `gameSessions`, `homeEvents`, `homeassistant`, `lighting`, `media`, `netPath`, `network`, `news`, `notes`, `obs`, `perf`, `processes`, `scriptStates`, `sensors`, `sonar`, `spotify`, `status`, `stocks`, `streamerbot`, `system`, `tasks`, `twitchChat`, `twitchWatch`, `vitals`, `voicemeeter`, `wavelink`, `weather`, `youtube`, `youtubeLive`
 
 **Action categories** (`actions`) → the action `type`s each unlocks:
 
@@ -3540,6 +3625,7 @@ the user granted, and every action is re-validated server-side.
 | `obs` | `obsScene`, `obsSceneNext`, `obsRecord`, `obsStream`, `obsMute`, `obsInputVolume` |
 | `pages` | `dashboardPage` |
 | `performance` | `gameMode`, `perfMode`, `gameIgnore`, `sensorHistory` |
+| `sonar` | `sonarVolume`, `sonarMute`, `sonarChatMix`, `sonarMode` |
 | `soundboard` | `playSound`, `soundStopAll` |
 | `spotify` | `spotifyPlay`, `spotifyNext`, `spotifyPrev`, `spotifySave`, `spotifyLike`, `spotifyShuffle`, `spotifyRepeat`, `spotifyVolume`, `spotifySeek`, `spotifyPlaylist`, `spotifyPlayUri`, `spotifyDevice` |
 | `steam` | `launchSteamGame` |

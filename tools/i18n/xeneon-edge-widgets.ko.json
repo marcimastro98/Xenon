@@ -56,7 +56,7 @@
     "edge.widgets.p1": "Xenon에는 40개가 넘는 위젯이 있습니다. 각각 스트립 위에서 배치하고, 크기를 바꾸고, 페이지 사이로 옮길 수 있습니다.",
     "edge.wg.pc": "<strong>PC와 게임.</strong> CPU, GPU, RAM, 디스크 센서, 게임 중 실제 FPS, 팬, 전력 사용량, 기기 배터리.",
     "edge.wg.media": "<strong>음악과 소리.</strong> Spotify, 모든 앱의 재생, YouTube, 앱별 볼륨, 마이크.",
-    "edge.wg.stream": "<strong>방송과 채팅.</strong> Discord, Twitch, YouTube Live, OBS, Streamer.bot, Elgato Wave Link.",
+    "edge.wg.stream": "<strong>방송과 채팅.</strong> Discord, Twitch, YouTube Live, OBS, Streamer.bot, Elgato Wave Link, SteelSeries Sonar(베타).",
     "edge.wg.day": "<strong>하루 일정.</strong> 캘린더, 일정, 날씨, 메모, 할 일, 타이머, 주식, 축구 결과, 뉴스.",
     "edge.widgets.p2": "<a href=\"widgets.html\">모든 위젯</a>에서 각 위젯이 무엇을 보여 주는지 하나씩 볼 수 있습니다. 아직 아무도 만들지 않은 위젯은 <a href=\"/maker/\">Xenon Maker</a>로 코드 없이 만들 수 있고, <a href=\"/create/\">위젯 SDK</a>로 직접 만든 HTML과 JavaScript를 실행할 수 있습니다.",
     "edge.faq.dl.q": "Xeneon Edge 위젯은 어디서 다운로드하나요?",

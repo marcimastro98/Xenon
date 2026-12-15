@@ -272,6 +272,8 @@ function normalizeSettings(source) {
       const port = parseInt(w.port, 10);
       return { enabled: w.enabled === true, port: (port >= 1 && port <= 65535) ? port : 0 };
     })(),
+    // SteelSeries GG Sonar: opt-in, off by default. Mirror of normalizeSonarSettings (server/audio/sonar-values.js).
+    sonar: { enabled: !!(value.sonar && value.sonar.enabled === true) },
     // Monotonic save revision: bumped on every real (server-bound) save so the
     // boot-time merge can tell which copy is newer and a stale server copy can
     // never clobber a more recent local one (see hydrateHubSettingsFromServer).

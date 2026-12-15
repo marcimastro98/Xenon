@@ -13,7 +13,7 @@
   const PLAIN_STREAMS = Object.freeze({
     status: 'status', media: 'media', system: 'system', battery: 'battery', processes: 'processes',
     sensors: 'sensors', audio: 'audio', discord: 'discord', homeassistant: 'homeassistant',
-    script_states: 'scriptStates', wavelink: 'wavelink', voicemeeter: 'voicemeeter', stocks: 'stocks', football: 'football',
+    script_states: 'scriptStates', wavelink: 'wavelink', voicemeeter: 'voicemeeter', sonar: 'sonar', stocks: 'stocks', football: 'football',
     claude: 'claude', news: 'news', tasks: 'tasks', notes: 'notes', agenda: 'agenda', obs: 'obs',
     streamerbot: 'streamerbot', perf: 'perf',
   });

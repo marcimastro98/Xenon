@@ -40,6 +40,11 @@ const PROVIDERS = readdirSync(new URL('../actions/', import.meta.url))
     .map((f) => readFileSync(new URL('../capabilities/' + f, import.meta.url), 'utf8'))
     .join('\n')
   + readFileSync(new URL('../screens/recorder.js', import.meta.url), 'utf8')
+  // SteelSeries Sonar's keys answer with the codes of its client, which knows GG and Sonar.
+  + readdirSync(new URL('../audio/', import.meta.url))
+    .filter((f) => /^sonar-.*\.js$/.test(f))
+    .map((f) => readFileSync(new URL('../audio/' + f, import.meta.url), 'utf8'))
+    .join('\n')
   // Instant Replay answers the replay key's save with its own codes.
   + readFileSync(new URL('../screens/replay.js', import.meta.url), 'utf8')
   // "Clips from marks" answers no_marks / whole_video from the gallery.
@@ -147,6 +152,17 @@ test('the sentence fits every key that can get the code', async () => {
   assert.match(describe('no_pages', tt), /only one widget page/);
   assert.match(describe('no_widgets', tt), /no widgets yet/);
   assert.match(describe('unknown_page', tt), /no such page/);
+});
+
+// Seen on real Sonar: every refused ChatMix said "Game and Chat need the same output device",
+// also when Sonar's state was noDeviceSelected. Only the state that means it says it.
+test('Sonar ChatMix: the device sentence only for the state that means it', async () => {
+  const { describe } = (await import('../js/deck/deck-error-text.js')).default;
+  const tt = (_key, fallback) => fallback;
+  assert.match(describe('sonar_chatmix_different_device', tt), /same output device/);
+  const general = describe('sonar_chatmix_unavailable', tt);
+  assert.match(general, /ChatMix/);
+  assert.doesNotMatch(general, /device/, 'the general refusal names no cause Sonar did not report');
 });
 
 // "This key could not run" over "open a game first" reads as a broken key.

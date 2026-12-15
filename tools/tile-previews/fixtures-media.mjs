@@ -141,6 +141,17 @@ export const wavelink = () => {
   return { answers: { '/api/wavelink/state': feed }, events: { wavelink: feed } };
 };
 
+// SteelSeries Sonar in Classic mode, with ChatMix on: every channel the tile can show.
+export const sonar = () => {
+  const ch = (id, volume, muted = false) => ({ id, volume, muted });
+  const feed = {
+    enabled: true, connected: true, installed: true, mode: 'classic',
+    channels: [ch('master', 80), ch('game', 64), ch('chatRender', 48), ch('media', 30, true), ch('aux', 52), ch('chatCapture', 72)],
+    chatMix: { available: true, balance: -30, state: 'enabled' },
+  };
+  return { answers: { '/api/sonar/state': feed }, events: { sonar: feed }, settings: { sonar: { enabled: true } } };
+};
+
 export const obs = () => {
   const inputs = ['Mic', 'Desktop', 'Music'];
   return {

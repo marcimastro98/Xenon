@@ -45,7 +45,7 @@ The same widgets rearrange themselves for each shape. Above, left to right: a sp
 
 ## What do you want on your screen?
 
-47 widgets built in, plus the community catalog. Here are eight; [the full list](https://xenon-app.com/widgets.html) has Discord, Twitch, YouTube, weather, football, news and the rest.
+50 widgets built in, plus the community catalog. Here are eight; [the full list](https://xenon-app.com/widgets.html) has Discord, Twitch, YouTube, weather, football, news and the rest.
 
 <table>
   <tr>
@@ -106,7 +106,7 @@ Build widgets and themes with no code, [in the browser](https://xenon-app.com/ma
 - **Games:** [FPS and frame times](FEATURES.md#game-performance), [screenshots, recording and Instant Replay](FEATURES.md#capture-screenshots-recordings-instant-replay), [Performance Mode](FEATURES.md#performance-mode).
 - **Music and sound:** [what's playing in any app](FEATURES.md#media), [volume per app](FEATURES.md#audio), [microphone](FEATURES.md#microphone), [Spotify](FEATURES.md#spotify), [Discord voice](FEATURES.md#discord-voice-control).
 - **Your day:** [calendar](FEATURES.md#calendar), [tasks](FEATURES.md#tasks), [timers](FEATURES.md#timers), [notes](FEATURES.md#notes), [weather](FEATURES.md#weather), [stocks](FEATURES.md#stocks), [football](FEATURES.md#football), [news](FEATURES.md#news), [notifications](FEATURES.md#notifications), [incoming calls](FEATURES.md#incoming-calls), [Vitals](FEATURES.md#vitals).
-- **Streaming:** [Twitch, YouTube, OBS, Streamer.bot and Wave Link](FEATURES.md#streaming).
+- **Streaming:** [Twitch, YouTube, OBS, Streamer.bot, Wave Link and SteelSeries Sonar (Beta)](FEATURES.md#streaming).
 - **Home:** [Home Assistant](FEATURES.md#smart-home-home-assistant), [UniFi cameras](FEATURES.md#cameras-unifi-protect), [RGB lighting](FEATURES.md#rgb-lighting) through iCUE, Govee, LIFX, WLED, Hue and Nanoleaf.
 - **Coding:** [Claude Code](FEATURES.md#claude-code), [Codex](FEATURES.md#codex), [ChatGPT](FEATURES.md#ask-chatgpt), [Developer cleanup](FEATURES.md#developer-cleanup) for supporters.
 - **Phone:** [the dashboard on your phone](FEATURES.md#phone-access) *(beta)*, [calls and messages over Bluetooth](FEATURES.md#phone) *(Windows, beta)*, [file transfer](FEATURES.md#file-transfer), [Remote PC control](FEATURES.md#remote-pc-control).

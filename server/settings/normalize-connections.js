@@ -5,6 +5,7 @@
 const CaptureSettings = require('../screens/capture-settings.js');
 const { normalizeTicker } = require('../ticker/settings-normalize.js');
 const { normalizeWaveLinkSettings } = require('../audio/wavelink-values.js');
+const { normalizeSonarSettings } = require('../audio/sonar-values.js');
 const { normalizeHomeAssistant } = require('../actions/home-assistant.js');
 const { normalizeRemoteControl } = require('../remote-control/settings.js');
 const { normalizeUnifi } = require('../actions/unifi.js');
@@ -37,6 +38,8 @@ function normalizeHubConnections(source) {
     // SignalRGB scene switcher — opt-in enable flag (Windows-only; no secrets).
     signalrgb: { enabled: !!(source.signalrgb && source.signalrgb.enabled === true) },
     wavelink: normalizeWaveLinkSettings(source.wavelink),
+    // SteelSeries GG Sonar: opt-in, off by default; GG publishes its own address, no token.
+    sonar: normalizeSonarSettings(source.sonar),
     remoteControl: normalizeRemoteControl(source.remoteControl),
     // Paired-device access: booleans, and nothing else lives here. The
     // devices and their tokens are in DATA_DIR/remote-devices.json, NOT in

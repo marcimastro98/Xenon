@@ -149,6 +149,11 @@ window.DeckEditorActionIcons = () => {
       wlMixMute: _ai('<path d="M4 6h16M4 12h16M4 18h16"/><path d="M3 3l18 18"/>'),
       wlEffect: _ai('<path d="M15 4V2M15 10V8M11 6h-2M21 6h-2M18 3l1-1M18 9l1 1"/><path d="M3 21 14 10"/>'),
       wlOutputDevice: _ai('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="15" width="5" height="6" rx="1.5"/><rect x="17" y="15" width="5" height="6" rx="1.5"/>'),
+      // SteelSeries Sonar: waves out of a point for a channel's level, its mute, the game and chat balance and the mode.
+      sonarVolume: _ai('<circle cx="7" cy="12" r="1.6"/><path d="M10.5 8.5a5 5 0 0 1 0 7M13.5 5.5a9 9 0 0 1 0 13"/><path d="M19 8v8M17 10l2-2 2 2"/>'),
+      sonarMute: _ai('<circle cx="7" cy="12" r="1.6"/><path d="M10.5 8.5a5 5 0 0 1 0 7"/><path d="m15 9 6 6M21 9l-6 6"/>'),
+      sonarChatMix: _ai('<path d="M3 12h18"/><circle cx="9" cy="12" r="2.5"/><path d="M3 7v10M21 7v10"/>'),
+      sonarMode: _ai('<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="3"/>'),
       vmStripMute: _ai('<path d="M8 3v18M16 3v18"/><rect x="5" y="8" width="6" height="4" rx="1"/><path d="m14 14 6 6M20 14l-6 6"/>'),
       vmStripGain: _ai('<path d="M12 3v18"/><rect x="8" y="9" width="8" height="5" rx="1"/><path d="M5 6h2M5 18h2M17 6h2M17 18h2"/>'),
       vmStripBus: _ai('<circle cx="5" cy="12" r="2"/><path d="M7 12h4M11 12l4-6h4M11 12l4 6h4"/>'),
@@ -186,7 +191,7 @@ window.DeckEditorActionIcons = () => {
       timer: ACTION_ICONS.timerStart, vitals: ACTION_ICONS.vitalsRefill, audio: ACTION_ICONS.volume, obs: ACTION_ICONS.obsScene,
       stream: ACTION_ICONS.ytBroadcast, streamerbot: ACTION_ICONS.sbDoAction, discord: ACTION_ICONS.discordDeafen,
       spotify: ACTION_ICONS.spotifyPlay, homeassistant: ACTION_ICONS.haToggle, chroma: ACTION_ICONS.chromaColor,
-      wavelink: ACTION_ICONS.wlInputVolume, voicemeeter: ACTION_ICONS.vmStripGain, lighting: ACTION_ICONS.lightColor,
+      wavelink: ACTION_ICONS.wlInputVolume, sonar: ACTION_ICONS.sonarVolume, voicemeeter: ACTION_ICONS.vmStripGain, lighting: ACTION_ICONS.lightColor,
       perf: ACTION_ICONS.benchmark, capture: ACTION_ICONS.screenshot, screen: ACTION_ICONS.screenMeasure,
       remote: ACTION_ICONS.remoteScreenCycle, sdk: ACTION_ICONS.sdkMacro, ai: ACTION_ICONS.ai, claude: ACTION_ICONS.claudeAsk,
     };

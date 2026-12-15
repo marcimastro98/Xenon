@@ -748,7 +748,7 @@ function _refreshDeckShortcuts(configs) {
   const next = DeckShortcuts.collectShortcuts(configs);
   const sig = (s) => s.list.map((x) => x.keyId + '=' + x.combo).join('|');
   const changed = sig(next) !== sig(shortcutState.found);
-  shortcutState.found = next;
+  shortcutState.found = next; noteDeckSonar(configs); // a Sonar fader on the Deck shows Sonar's volume
   if (changed && hub.settings) { try { refreshHotkeyListener(); } catch { /* the next save retries */ } }
 }
 
@@ -1886,11 +1886,9 @@ const { buildSbState, refreshSbWatch } = require('./streaming/streamerbot-watch.
 
 const { wlWatching } = require('./audio/wavelink-watching.js');
 const { wlWatch } = require('./audio/wavelink-watch-state.js');
-
 const { buildWlState, refreshWlWatch } = require('./audio/wavelink-watch.js');
-
+const { refreshSonarWatch, sonarAction, noteDeckSonar } = require('./audio/sonar-watch.js');
 const { vmWatch } = require('./audio/voicemeeter-watch-state.js');
-
 const { refreshVoicemeeterWatch } = require('./audio/voicemeeter-watch.js');
 
 const { unifiWatching } = require('./smart-home/unifi-events-watching.js');
@@ -2206,6 +2204,7 @@ const deckRegistryDeps = {
   // flag from live settings and rejects when off, so a disabled integration
   // surfaces as a clean {ok:false} (no localhost probe) via run().
   waveLink: (action) => deckWaveLink.runAction(action),
+  sonar: sonarAction, // SteelSeries GG Sonar: off, missing or not running answers a named error (audio/sonar-client.js)
   // Voicemeeter strips, buses and routing. The client owns the session and the
   // edition check; a machine without Voicemeeter answers a named error rather
   // than throwing.
@@ -5186,13 +5185,14 @@ function openSseClient(req, res, isRemote, remote) {
   refreshHaWatch();
   refreshSbWatch();
   refreshWlWatch();
+  refreshSonarWatch();
   refreshVoicemeeterWatch();
   refreshUnifiEventsWatch();
   refreshWinNotifWatch();
   refreshWakeWordWatch();
   refreshAudioLevelsWatch();
   _syncCodexDemand();
-  req.on('close', () => { sseClients.delete(res); if (sseClients.size === 0) streamingLive.obsWanted = false; _syncFpsMonitor(); refreshObsWatch(); refreshDiscordWatch(); refreshHaWatch(); refreshSbWatch(); refreshWlWatch(); refreshVoicemeeterWatch(); refreshUnifiEventsWatch(); refreshWinNotifWatch(); refreshWakeWordWatch(); refreshAudioLevelsWatch(); _syncCodexDemand(); });
+  req.on('close', () => { sseClients.delete(res); if (sseClients.size === 0) streamingLive.obsWanted = false; _syncFpsMonitor(); refreshObsWatch(); refreshDiscordWatch(); refreshHaWatch(); refreshSbWatch(); refreshWlWatch(); refreshSonarWatch(); refreshVoicemeeterWatch(); refreshUnifiEventsWatch(); refreshWinNotifWatch(); refreshWakeWordWatch(); refreshAudioLevelsWatch(); _syncCodexDemand(); });
 
   // A dashboard is open, which is what "a day of use" means — see noteUsageDay.
   noteUsageDay();

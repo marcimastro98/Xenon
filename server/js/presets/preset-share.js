@@ -617,7 +617,7 @@
   const SLIDER_TARGET_ACTION = {
     volume: 'volume', appVolume: 'appVolume', spotifyVolume: 'spotifyVolume',
     obsInput: 'obsInputVolume', haLight: 'haLight',
-    discordInput: 'discordInputVol', discordOutput: 'discordOutputVol',
+    discordInput: 'discordInputVol', discordOutput: 'discordOutputVol', sonarMaster: 'sonarVolume', sonarGame: 'sonarVolume', sonarChat: 'sonarVolume', sonarMedia: 'sonarVolume', sonarAux: 'sonarVolume', sonarMic: 'sonarVolume',
   };
 
   // Which action types a (sanitized) profile contains, as [{ type, count }]

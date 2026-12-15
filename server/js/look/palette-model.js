@@ -25,7 +25,7 @@
     { labelKey: 'palette_cat_productivity', ids: ['agenda', 'calendar', 'tasks', 'timer', 'notes', 'weather', 'search', 'transfer', 'stocks', 'football', 'news', 'notifications', 'vitals', 'bit', 'phone'] },
     { labelKey: 'palette_cat_media', ids: ['media', 'lyrics', 'chat', 'chatgpt', 'browser', 'slideshow'] },
     { labelKey: 'palette_cat_system', ids: ['system', 'perf', 'screen', 'fans', 'power', 'battery', 'disk', 'devclean', 'audio', 'mic', 'secondscreen', 'remote', 'smarthome', 'unifi', 'lighting', 'claude', 'openaicodex', 'antigravity'] },
-    { labelKey: 'palette_cat_streaming', ids: ['twitch', 'twitchwatch', 'youtube', 'youtubelive', 'obs', 'discord', 'spotify', 'streamerbot', 'wavelink', 'deck'] },
+    { labelKey: 'palette_cat_streaming', ids: ['twitch', 'twitchwatch', 'youtube', 'youtubelive', 'obs', 'discord', 'spotify', 'streamerbot', 'wavelink', 'sonar', 'deck'] },
   ];
   // The Store's categories are a different vocabulary (they describe packs and
   // themes too), so a widget's catalog category is translated, never shown raw.
@@ -43,7 +43,7 @@
     'agenda', 'audio', 'battery', 'bit', 'browser', 'calendar', 'chat', 'chatgpt', 'claude', 'deck', 'devclean',
     'discord', 'disk', 'fans', 'football', 'lighting', 'lyrics', 'media', 'mic', 'news', 'notes',
     'notifications', 'obs', 'openaicodex', 'antigravity', 'perf', 'phone', 'power', 'remote', 'search', 'slideshow',
-    'smarthome', 'spotify', 'stocks', 'streamerbot', 'system', 'tasks', 'timer', 'transfer', 'twitch',
+    'smarthome', 'sonar', 'spotify', 'stocks', 'streamerbot', 'system', 'tasks', 'timer', 'transfer', 'twitch',
     'twitchwatch', 'unifi', 'vitals', 'wavelink', 'weather', 'youtube', 'youtubelive',
   ]);
   const STORE_SHOTS = 'https://assets.xenon-app.com/community/shots/';

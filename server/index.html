@@ -167,6 +167,7 @@
 <link rel="stylesheet" href="components/TwitchPanel/TwitchPanel.css">
 <link rel="stylesheet" href="components/ObsWidget/ObsWidget.css">
 <link rel="stylesheet" href="components/WaveLinkWidget/WaveLinkWidget.css">
+<link rel="stylesheet" href="components/SonarWidget/SonarWidget.css">
 <link rel="stylesheet" href="components/LightingWidget/LightingWidget.css">
 <link rel="stylesheet" href="components/YouTubeWidget/YouTubeWidget.css">
 <link rel="stylesheet" href="components/YouTubeWidget/YouTubeWidgetLayouts.css">
@@ -687,8 +688,7 @@
         </div>
       </section>
 
-      <!-- Notes standalone shell — content lives in the Agenda "Appunti" tab by
-           default and is moved here via syncNotesWidgetPlacement() when extracted. -->
+      <!-- Notes standalone shell: content lives in the Agenda "Appunti" tab and moves here via syncNotesWidgetPlacement(). -->
       <section class="panel notes-panel dashboard-widget" data-dashboard-widget="notes" data-dashboard-size="normal" data-dashboard-order="5" data-dashboard-hidden="true"></section>
 
       <!-- Tasks standalone shell — content is moved here via syncTasksWidgetPlacement() when visible -->
@@ -720,12 +720,9 @@
       <section class="panel streamerbot-panel dashboard-widget" data-dashboard-widget="streamerbot" data-dashboard-size="normal" data-dashboard-order="22" data-dashboard-hidden="true">
         <div class="streamerbot-widget-mount"></div>
       </section>
-      <section class="panel wavelink-panel dashboard-widget" data-dashboard-widget="wavelink" data-dashboard-size="normal" data-dashboard-order="30" data-dashboard-hidden="true">
-        <div class="wavelink-widget-mount"></div>
-      </section>
-      <section class="panel lighting-panel dashboard-widget" data-dashboard-widget="lighting" data-dashboard-size="normal" data-dashboard-order="31" data-dashboard-hidden="true">
-        <div class="lighting-widget-mount"></div>
-      </section>
+      <section class="panel wavelink-panel dashboard-widget" data-dashboard-widget="wavelink" data-dashboard-size="normal" data-dashboard-order="30" data-dashboard-hidden="true"><div class="wavelink-widget-mount"></div></section>
+      <section class="panel sonar-panel dashboard-widget" data-dashboard-widget="sonar" data-dashboard-size="normal" data-dashboard-order="30" data-dashboard-hidden="true"><div class="sonar-widget-mount"></div></section>
+      <section class="panel lighting-panel dashboard-widget" data-dashboard-widget="lighting" data-dashboard-size="normal" data-dashboard-order="31" data-dashboard-hidden="true"><div class="lighting-widget-mount"></div></section>
       <section class="panel notifications-panel dashboard-widget" data-dashboard-widget="notifications" data-dashboard-size="normal" data-dashboard-order="23" data-dashboard-hidden="true">
         <div class="notifications-widget-mount"></div>
       </section>
@@ -5297,6 +5294,9 @@
 <script src="js/discord-widget/discord-widget.js"></script>
 <script src="js/streaming/streamerbot-widget.js"></script>
 <script src="js/audio/wavelink-widget.js"></script>
+<script src="js/audio/sonar-model.js"></script>
+<script src="js/audio/sonar-widget.js"></script>
+<script src="js/settings/sonar-settings.js"></script>
 <script src="js/lighting/lighting-widget.js"></script>
 <script src="js/notifications/notification-open.js"></script>
 <script src="js/notifications/notifications-widget.js"></script>

@@ -45,7 +45,7 @@ One row per tile on the dashboard.
 | Feature | What it does | Where |
 |---|---|---|
 | **Music** | What is playing, the player buttons, lyrics and Spotify. | `server/media/**` `server/media.ps1` `server/media-key.ps1` `server/js/media/**` `server/js/lyrics-core/**` `server/components/MediaPanel/**` and 3 more |
-| **Sound** | Volume, output devices, the microphone and Wave Link. | `server/audio/**` `server/app-audio/**` `server/soundvolumeview-x64/**` `server/actions/wavelink*.js` `server/actions/voicemeeter*.js` `server/js/volume/**` and 5 more |
+| **Sound** | Volume, output devices, the microphone, Wave Link and SteelSeries Sonar. | `server/audio/**` `server/app-audio/**` `server/soundvolumeview-x64/**` `server/actions/wavelink*.js` `server/actions/voicemeeter*.js` `server/actions/registry-sonar.js` and 7 more |
 | **Weather** | The weather tile and its full window. | `server/weather/**` `server/js/weather-tile/**` `server/components/WeatherModal/**` `server/components/WeatherTile/**` `server/js/weather/**` |
 | **Clock, calendar, tasks, notes** | The clock, the calendar with its feeds, tasks, timers and notes. | `server/time/**` `server/actions/widget-timers.js` `server/js/calendar/**` `server/js/tasks/**` `server/js/timer/**` `server/js/notes/**` and 6 more |
 | **Performance and FPS** | Game detection, the frame counter, Performance Mode, Core Shield, readings drawn by RivaTuner over exclusive games. | `server/performance/**` `server/rtss/**` `server/game-guess/**` `server/perf-session/**` `server/performance.ps1` `server/perf-priority.ps1` and 9 more |

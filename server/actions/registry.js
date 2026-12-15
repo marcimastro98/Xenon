@@ -23,7 +23,7 @@ const {
 } = require('./registry-app-paths.js');
 const { isBlockedOpenPath, isRunnableScriptPath } = require('./registry-open-paths.js');
 const { runWindowAction } = require('./registry-app-window.js');
-
+const { runSonarAction } = require('./registry-sonar.js');
 // deps: { fileExists(path)->bool, openExternal(path)->Promise,
 //         mediaAction(cmd)->Promise, micMute(mode)->Promise<{muted}>, volume(mode)->Promise,
 //         obs(requestType, requestData)->Promise, obsNext()->Promise,
@@ -564,6 +564,7 @@ function createRegistry(deps) {
           const r = await d.voicemeeter(action);
           return r && r.ok === false ? { ok: false, error: r.error || 'voicemeeter_failed' } : { ok: true };
         }
+        case 'sonarVolume': case 'sonarMute': case 'sonarChatMix': case 'sonarMode': return runSonarAction(action, d.sonar);
         case 'lightPower':
         case 'lightColor':
         case 'lightAuto':
@@ -700,5 +701,4 @@ function createRegistry(deps) {
 }
 
 const { resolveOutputDevice, pickToggleDevice, pickFirstConnected } = require('./registry-audio-devices.js');
-
 module.exports = { createRegistry, isHttpUrl, isAllowedAppPath, parseLaunchArgs, appPathTakesArgs,completeDarwinBundle, completePosixTypedPath, completeWindowsEnvPath, isBlockedOpenPath, isRunnableScriptPath, isAppUserModelId, isSteamAppId, normalizeUrl, normalizeKeys, resolveOutputDevice, pickToggleDevice, pickFirstConnected };

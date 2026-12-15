@@ -439,11 +439,11 @@
         if (window.CustomWidget) window.CustomWidget.onData('wavelink', d);
       } catch {}
     });
-    // Voicemeeter mixer state → sandboxed SDK widgets granted the `voicemeeter`
-    // stream (no built-in tile draws it).
+    // Voicemeeter mixer state → SDK widgets granted that stream (no built-in tile draws it); Sonar → its tile and SDK widgets.
     es.addEventListener('voicemeeter', e => {
       try { if (window.CustomWidget) window.CustomWidget.onData('voicemeeter', JSON.parse(e.data)); } catch {}
     });
+    es.addEventListener('sonar', e => { try { const d = JSON.parse(e.data); if (window.SonarWidget) window.SonarWidget.onSSE(d); if (window.Deck) window.Deck.refreshStates({ sonarState: d }); if (window.CustomWidget) window.CustomWidget.onData('sonar', d); } catch {} });
     es.addEventListener('stocks', e => {
       // Live stock quotes → the Borsa widget and the ticker bar.
       try {

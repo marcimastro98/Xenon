@@ -26,6 +26,8 @@ const CLASSIFIED = Object.freeze({
   'POST /api/antigravity/permission': { remote: false },
   'GET /api/net-path': { remote: true },
   'GET /api/energy': { remote: true },
+  // SteelSeries Sonar's mixer, read-only like /api/wavelink/state: a paired phone shows the same dashboard.
+  'GET /api/sonar/state': { remote: true },
   // The app's own strings: the dashboard on a paired phone fetches them too.
   'GET /i18n-langs.json': { remote: true },
   // Whether FFmpeg is there may be read anywhere; installing it is the PC's call.

@@ -1304,8 +1304,8 @@
       spotifyVolume: () => state.spotifyConnected !== false,
       obsInput: () => state.obsConfigured !== false,
       haLight: () => state.homeAssistantConfigured !== false && (!state.haDomains || state.haDomains.has('light')),
-      discordInput: () => state.discordConnected !== false,
-      discordOutput: () => state.discordConnected !== false,
+      discordInput: () => state.discordConnected !== false, discordOutput: () => state.discordConnected !== false,
+      ...Object.fromEntries((DM.SLIDER_TARGETS || []).filter((tg) => tg.startsWith('sonar')).map((tg) => [tg, () => !(state.serverCaps && state.serverCaps.sonar === false)])),
     };
     // Rebuilt when the capabilities land (they are fetched as the editor opens),
     // so a gate that depends on them is not decided on "unknown".
@@ -1622,7 +1622,7 @@
       { group: 'spotify', labelKey: 'deck_cat_spotify' },
       { group: 'homeassistant', labelKey: 'deck_cat_homeassistant' },
       { group: 'chroma', labelKey: 'deck_cat_chroma' },
-      { group: 'wavelink', labelKey: 'deck_cat_wavelink' },
+      { group: 'wavelink', labelKey: 'deck_cat_wavelink' }, { group: 'sonar', labelKey: 'deck_cat_sonar' },
       { group: 'voicemeeter', labelKey: 'deck_cat_voicemeeter' },
       { group: 'remote', labelKey: 'deck_cat_remote' },
       { group: 'sdk', labelKey: 'deck_cat_sdk' },
@@ -1640,7 +1640,7 @@
       spotify: 'deck_cat_hint_spotify',
       homeassistant: 'deck_cat_hint_homeassistant',
       chroma: 'deck_cat_hint_chroma',
-      wavelink: 'deck_cat_hint_wavelink',
+      wavelink: 'deck_cat_hint_wavelink', sonar: 'deck_cat_hint_sonar',
       voicemeeter: 'deck_cat_hint_voicemeeter',
       lighting: 'deck_cat_hint_lighting',
       remote: 'deck_cat_hint_remote',

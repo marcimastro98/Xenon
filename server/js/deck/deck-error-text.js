@@ -154,6 +154,19 @@
     wl_unknown_effect: ['deck_err_wl_effect', 'that channel does not have this effect in Wave Link'],
     wl_unknown_device: ['deck_err_unknown_device', 'that output device is not connected right now'],
     wl_unsupported: ['deck_err_wl_unsupported', 'your version of Wave Link does not have this'],
+    // SteelSeries Sonar (audio/sonar-client.js, actions/registry-sonar.js): each code names what to do.
+    sonar_off: ['deck_err_sonar_off', 'Sonar is off in Xenon: turn it on in Settings, Streaming'],
+    sonar_unavailable: ['deck_err_sonar_unreachable', 'Xenon cannot reach Sonar: is SteelSeries GG installed and open?'],
+    sonar_gg_missing: ['deck_err_sonar_gg_missing', 'SteelSeries GG is not installed on this computer'],
+    sonar_gg_not_running: ['deck_err_sonar_gg', 'SteelSeries GG is not running: open it to use Sonar'],
+    sonar_not_running: ['deck_err_sonar_not_running', 'Sonar is turned off in SteelSeries GG: turn it on there'],
+    sonar_not_applied: ['deck_err_sonar_not_applied', 'Sonar did not apply the change: restart Sonar in SteelSeries GG'],
+    sonar_wrong_mode: ['deck_err_sonar_wrong_mode', 'the stream mix exists only in Sonar\'s Streamer mode'],
+    sonar_chatmix_unavailable: ['deck_err_sonar_chatmix', 'Sonar does not offer ChatMix right now'],
+    sonar_chatmix_different_device: ['deck_err_sonar_chatmix_device', 'Sonar does not offer ChatMix right now: Game and Chat need the same output device'],
+    sonar_bad_channel: ['deck_err_sonar_channel', 'Sonar does not have that channel right now'],
+    sonar_bad_mix: ['deck_err_sonar_mix', 'Sonar has two mixes in Streamer mode, personal and stream: pick one of them'],
+    sonar_bad_value: ['deck_err_sonar_value', 'this key needs a number: 0 to 100 for a volume, -100 to 100 for ChatMix'],
     // The other apps keys talk to (actions/obs.js, streamerbot.js, home-assistant.js,
     // chroma.js). "unavailable" from the registry means the build lacks the
     // module, which no person can fix: it stays a code.
@@ -199,7 +212,7 @@
   const NOTICES = new Set([
     'no_game', 'no_app', 'no_frames', 'too_soon', 'too_short', 'no_file', 'no_steps', 'no_pages', 'no_widgets', 'over_exclusive', 'not_recording',
     'no_marks', 'whole_video', 'already_small', 'no_webcam', 'no_phone', 'transfer_off', 'send_busy',
-    'off', 'not_running', 'saving', 'busy', 'vitals_off', 'vital_off', 'companion_off', 'screen_alerts_off', 'wl_disabled',
+    'off', 'not_running', 'saving', 'busy', 'vitals_off', 'vital_off', 'companion_off', 'screen_alerts_off', 'wl_disabled', 'sonar_off',
     'nothing_running', 'running', 'no_second_screen', 'nothing_to_undo', 'app_not_open', 'airflow_off', 'needs_check',
   ]);
 

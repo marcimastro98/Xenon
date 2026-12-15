@@ -26,8 +26,7 @@
 
   const { ensure, showState, showBarOnly } = window.CustomWidgetTileBody({ ICONS, el });
 
-  // Client copy of the category → deck-action-type map (server/sdk-widgets.js
-  // is the authority; keep in sync). Used to gate bridge action dispatch.
+  // Client copy of the category → action-type map that gates bridge actions (authority: server/widget-sdk/surface.js).
   const ACTION_CATEGORIES = {
     media: ['media', 'mediaSeek'],
     volume: ['volume', 'appVolume', 'appMute'],
@@ -37,6 +36,7 @@
     chroma: ['chromaColor', 'chromaOff'],
     wavelink: ['wlInputVolume', 'wlInputMute', 'wlOutputVolume', 'wlOutputMute', 'wlMixVolume', 'wlMixMute', 'wlEffect', 'wlSwitchMonitoring', 'wlSetMonitorMix'],
     wavelinkOutput: ['wlOutputDevice'],
+    sonar: ['sonarVolume', 'sonarMute', 'sonarChatMix', 'sonarMode'],
     timers: ['timerStart', 'stopwatchStart', 'timerToggle', 'timerCancel'],
     voicemeeter: ['vmStripMute', 'vmStripGain', 'vmStripBus', 'vmBusMute', 'vmBusGain', 'vmMacro'],
     steam: ['launchSteamGame'],

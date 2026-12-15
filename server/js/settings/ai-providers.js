@@ -67,6 +67,7 @@ function syncAiSettingsControls() {
   }
   const wlEnabledInput = $('settings-wavelink-enabled');
   if (wlEnabledInput) wlEnabledInput.checked = !!(hubSettings.wavelink && hubSettings.wavelink.enabled === true);
+  if (window.SonarSettings) window.SonarSettings.sync();   // its switch and status line, under Wave Link's
   const chromaEnabledInput = $('settings-chroma-enabled');
   if (chromaEnabledInput) chromaEnabledInput.checked = !!(hubSettings.chroma && hubSettings.chroma.enabled === true);
   // Bind the local-provider section once, then refresh its values on every render.

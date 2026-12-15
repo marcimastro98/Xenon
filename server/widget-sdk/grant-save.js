@@ -10,6 +10,7 @@ const { SDK_WIDGETS_DIR } = require('./data-places.js');
 const { hub } = require('../settings/current.js');
 const { writeHubSettings } = require('../settings/write.js');
 const { withHubSettingsLock } = require('../settings/write-lock.js');
+const { refreshSonarWatch } = require('../audio/sonar-watch.js');
 
 // Forget what the user approved for a package whose code was just replaced by
 // a different package under the same id: the new code asks for itself.
@@ -26,7 +27,7 @@ async function dropSdkGrant(id) {
     hub.settings = next;
     return next;
   }).catch(() => null);
-  if (saved) broadcastSSE('settings', { rev: saved.rev });
+  if (saved) { broadcastSSE('settings', { rev: saved.rev }); refreshSonarWatch(); }
 }
 
 // POST /sdk/grant: Allow pressed on a widget on the PC's screen (sdk-grant.js).
@@ -43,6 +44,7 @@ async function saveSdkGrant(body) {
     rev = written.rev;
     broadcastSSE('settings', { rev });
   });
+  refreshSonarWatch(); // a grant of the `sonar` stream starts the mixer watch, a lost one stops it
   return { ok: true, rev };
 }
 

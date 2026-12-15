@@ -60,6 +60,11 @@ person's own dashboard, so you can see it run and fix it.
   hand. Read sdk_reference section "bit". `new_widget` with `bit: true` writes a starter with the kit.
 - For what happened at home (Xenon 5.3), the `homeEvents` stream: rings, what the cameras picked out, doors and windows
   opened, newest first, never a picture. Read sdk_reference section "homeEvents".
+- For the SteelSeries GG Sonar mixer (Xenon 5.4, Beta, Windows), the `sonar` stream and the `sonar` actions
+  (`sonarVolume`, `sonarMute`, `sonarChatMix`, `sonarMode`). Channels have fixed ids (`chatCapture` is the mic), a
+  volume already includes the master, `mix` exists only in Streamer mode, and ChatMix works only while
+  `chatMix.available`. When `connected` is false, say why from `error` instead of drawing empty faders. Read
+  sdk_reference section "sonar".
 - Put text on the page with `textContent`, never `innerHTML`.
 - Read `theme` and follow its colours, and declare a `color-scheme`: up to Xenon 4.11.13 a page with none turns the tile white.
 - Follow the look too: on `theme.look === 'liquid'` (Liquid Glass, the default) cards inside the tile have no outline,

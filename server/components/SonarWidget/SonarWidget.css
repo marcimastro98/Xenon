@@ -1,0 +1,144 @@
+/* SteelSeries GG Sonar mixer tile (js/audio/sonar-widget.js): the Wave Link
+   tile's rows (mute | name and fader | percent) and segmented head, drawn with
+   the theme's tokens so every look and both appearances read it. Prefix `snw-`. */
+.sonar-panel { display: flex; }
+.sonar-widget-mount {
+  width: 100%; height: 100%; min-height: 0; display: flex; border-radius: inherit;
+  container: snw / size;
+}
+
+.snw-wrap {
+  box-sizing: border-box; width: 100%; height: 100%; min-height: 0;
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+  border-radius: inherit; overflow: hidden; color: var(--text);
+}
+/* Every part that can be absent sets its own display; `hidden` must still win. */
+.snw-wrap [hidden] { display: none !important; }
+
+.snw-head { flex: 0 0 auto; min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.snw-logo { font-size: 0.92rem; font-weight: 900; letter-spacing: 0.03em; white-space: nowrap; }
+
+/* The mode in the head, the streamer mixes in the body: two choices each, as tall
+   as the Wave Link tile's buttons (34px). */
+.snw-seg {
+  display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; min-width: 0;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+}
+.snw-body > .snw-seg { align-self: flex-start; }
+.snw-seg-btn {
+  min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 800; white-space: nowrap;
+  color: var(--muted-text); background: transparent;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.snw-seg-btn:hover { color: var(--text); }
+.snw-seg-btn.is-active { color: var(--on-accent); background: var(--accent); }
+
+.snw-state {
+  flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center;
+  padding: 18px 10px; text-align: center; text-wrap: pretty;
+  font-size: 0.85rem; font-weight: 600; line-height: 1.4; color: var(--muted-text);
+}
+.snw-state-text { margin: 0; }
+.snw-state-btn {
+  min-height: 40px; padding: 0 18px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 0.82rem; font-weight: 800; color: var(--text);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+}
+.snw-state-btn:hover { background: var(--hover-bg); }
+
+.snw-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.snw-notice {
+  margin: 0; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; line-height: 1.35;
+  color: var(--text); background: var(--warning-bg); border: 1px solid color-mix(in srgb, var(--color-warn) 45%, transparent);
+}
+/* The list scrolls when the tile is short, and never grows past its rows. Its 4px inset, given
+   back by the margin, keeps a focus ring inside the scroll box instead of cut off by it. */
+.snw-list {
+  flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain;
+  display: flex; flex-direction: column; gap: 8px; padding: 4px 8px 4px 4px; margin: -4px -4px -4px -4px;
+  scroll-padding-block: 4px; scrollbar-width: thin;
+}
+
+.snw-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 40px; align-items: center; gap: 10px; }
+.snw-mute {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0; border-radius: 10px; cursor: pointer;
+  color: var(--text); background: color-mix(in srgb, var(--text) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.snw-mute svg { width: 18px; height: 18px; }
+.snw-mute:hover { background: var(--hover-bg); }
+.snw-row.is-muted .snw-mute {
+  color: var(--color-danger);
+  background: var(--danger-bg);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, transparent);
+}
+.snw-col { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.snw-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.snw-row.is-muted .snw-name { color: var(--muted-text); }
+.snw-pct { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; color: var(--muted-text); }
+
+/* A fader with a tall hit area and a thin track. */
+.snw-slider {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 0;
+  background: transparent; cursor: pointer;
+}
+.snw-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--text) 16%, transparent); }
+.snw-slider::-moz-range-track { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--text) 16%, transparent); }
+.snw-slider::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--accent); }
+.snw-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--on-accent);
+}
+.snw-slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid var(--on-accent); }
+.snw-row.is-muted .snw-slider { opacity: 0.5; }
+
+.snw-wrap :is(.snw-mute, .snw-seg-btn, .snw-slider, .snw-state-btn):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* On paper the green ring is ink green, which keeps its contrast on the light glass. */
+:root[data-appearance="light"] .snw-wrap :is(.snw-mute, .snw-seg-btn, .snw-slider, .snw-state-btn):focus-visible { outline-color: var(--accent-ink, var(--accent)); }
+
+/* The master closes the list, as the Wave Link tile's mix level does. */
+.snw-row--master { padding-top: 10px; padding-inline-end: 4px; border-top: 1px solid var(--divider); }
+.snw-row--master .snw-name { font-weight: 800; }
+
+/* Chat mix: all game on the left, all chat on the right. */
+.snw-chat { display: flex; flex-direction: column; gap: 2px; padding-top: 8px; border-top: 1px solid var(--divider); }
+.snw-chat-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.snw-chat-end { font-size: 11px; font-weight: 700; color: var(--muted-text); }
+/* Sonar does not offer it now: the row stays, dimmed, with the reason under it. */
+.snw-chat-why { margin: 2px 0 0; font-size: 11px; font-weight: 600; line-height: 1.35; color: var(--muted-text); text-wrap: pretty; }
+.snw-chat.is-off .snw-chat-line { opacity: 0.5; }
+.snw-chat.is-off .snw-slider { cursor: not-allowed; }
+
+/* A narrow tile (a phone column, a small Edge tile): the gutters give way before the faders. */
+@container snw (max-width: 300px) {
+  .snw-wrap { padding: 12px; gap: 8px; }
+  .snw-row { grid-template-columns: 40px minmax(0, 1fr) 34px; gap: 8px; }
+  .snw-mute { width: 40px; height: 40px; }
+  .snw-seg-btn { padding: 0 10px; font-size: 11px; }
+}
+/* A short tile: rows close up and the list scrolls. */
+@container snw (max-height: 340px) {
+  .snw-wrap { padding-block: 10px; gap: 8px; }
+  .snw-list { gap: 4px; }
+  .snw-mute { width: 36px; height: 36px; }
+  .snw-row { grid-template-columns: 36px minmax(0, 1fr) 34px; }
+  .snw-row--master, .snw-chat { padding-top: 6px; }
+}
+/* A tile too short for every fader: ChatMix that Sonar does not offer gives its row back to
+   them, its name and the reason on one line, without the dimmed slider. Streamer mode needs
+   the room sooner: its mix switch takes about 48px more. */
+@container snw (max-height: 440px) {
+  .snw-chat.is-off { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+  .snw-chat.is-off .snw-chat-line { display: none; }
+  .snw-chat.is-off .snw-chat-why { margin: 0; }
+}
+@container snw (max-height: 540px) {
+  .snw-wrap.is-stream .snw-chat.is-off { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+  .snw-wrap.is-stream .snw-chat.is-off .snw-chat-line { display: none; }
+  .snw-wrap.is-stream .snw-chat.is-off .snw-chat-why { margin: 0; }
+}

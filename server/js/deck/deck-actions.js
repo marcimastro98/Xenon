@@ -1,13 +1,8 @@
 'use strict';
-// Typed-action catalog (metadata only) + validator for the Deck widget. Shared
-// by the editor (browser, window.DeckActions) and — in a later phase — the
-// server action registry (require). No DOM, no execution here.
-//
-// param.kind: 'text' | 'path' | 'url' | 'color' | 'select' (select carries
-//             `options`) | 'audioApp' | 'runningApp' | 'storeApp' | 'obsScene' | 'obsSource' |
-//             'sbAction' | 'sbCodeTrigger' | 'discordChannel' | 'discordSound' |
-//             'haEntity' | 'wlChannel' | 'lightDevice' | 'lightPart' | 'sound' (picker controls) |
-//             'hidden' (no control: another param's picker sets it).
+// Typed-action catalog (metadata only) + validator, shared by the Deck editor (browser,
+// window.DeckActions) and the server action registry (require). No DOM, no execution here.
+// param.kind: 'text' | 'path' | 'url' | 'color' | 'select' (carries `options`) | 'hidden' (no control:
+// another param's picker sets it) | the name of an editor picker ('audioApp', 'obsScene', 'wlChannel', ...).
 
 const ACTION_CATALOG = [
   { type: 'openApp',  group: 'launch', labelKey: 'deck_act_openApp',  params: [{ name: 'path', kind: 'path' }, { name: 'args', kind: 'text', optional: true, maxLen: 500, labelKey: 'deck_param_app_args' }] },
@@ -193,6 +188,11 @@ const ACTION_CATALOG = [
   { type: 'wlOutputDevice', group: 'wavelink', labelKey: 'deck_act_wlOutputDevice', params: [{ name: 'deviceId', kind: 'wlOutput' }] },
   { type: 'wlSwitchMonitoring', group: 'wavelink', labelKey: 'deck_act_wlSwitchMonitoring', params: [] },
   { type: 'wlSetMonitorMix',    group: 'wavelink', labelKey: 'deck_act_wlSetMonitorMix',    params: [{ name: 'monitorMix', kind: 'text' }] },
+  // SteelSeries GG Sonar (server/audio/sonar-*.js), checked again by actions/registry-sonar.js; `mix` (stream mode) is for widgets: a key edits the mix the person hears.
+  { type: 'sonarVolume',  group: 'sonar', requires: 'sonar', labelKey: 'deck_act_sonarVolume',  params: [{ name: 'channel', kind: 'select', strict: true, options: ['master', 'game', 'chatRender', 'media', 'aux', 'chatCapture'], optionKeys: { master: 'sonar_ch_master', game: 'sonar_ch_game', chatRender: 'sonar_ch_chatRender', media: 'sonar_ch_media', aux: 'sonar_ch_aux', chatCapture: 'sonar_ch_chatCapture' } }, { name: 'mode', kind: 'select', strict: true, optional: true, options: ['set', 'up', 'down'] }, { name: 'value', kind: 'text', maxLen: 16 }, { name: 'mix', kind: 'hidden', optional: true, maxLen: 16 }] },
+  { type: 'sonarMute',    group: 'sonar', requires: 'sonar', labelKey: 'deck_act_sonarMute',    params: [{ name: 'channel', kind: 'select', strict: true, options: ['master', 'game', 'chatRender', 'media', 'aux', 'chatCapture'], optionKeys: { master: 'sonar_ch_master', game: 'sonar_ch_game', chatRender: 'sonar_ch_chatRender', media: 'sonar_ch_media', aux: 'sonar_ch_aux', chatCapture: 'sonar_ch_chatCapture' } }, { name: 'mode', kind: 'select', strict: true, options: ['toggle', 'mute', 'unmute'] }, { name: 'mix', kind: 'hidden', optional: true, maxLen: 16 }] },
+  { type: 'sonarChatMix', group: 'sonar', requires: 'sonar', labelKey: 'deck_act_sonarChatMix', params: [{ name: 'value', kind: 'text', maxLen: 16, labelKey: 'deck_param_sonar_balance' }] },
+  { type: 'sonarMode',    group: 'sonar', requires: 'sonar', labelKey: 'deck_act_sonarMode',    params: [{ name: 'mode', kind: 'select', strict: true, options: ['toggle', 'classic', 'stream'], optionKeys: { toggle: 'deck_opt_toggle', classic: 'sonar_mode_classic', stream: 'sonar_mode_stream' } }] },
   // Voicemeeter — the mixer's own strips, buses and routing, through the local
   // Remote API DLL (host-mediated; see actions/voicemeeter.js). Windows already
   // shows Voicemeeter's virtual cards, so volume and device selection worked

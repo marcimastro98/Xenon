@@ -36,6 +36,8 @@
   // Map a slider key's target + a 0–100 value to the registry action it drives.
   function sliderAction(slider, value) {
     const v = String(value);
+    const sonarChannel = window.SonarModel.faderChannelOf(slider.target);
+    if (sonarChannel) return { type: 'sonarVolume', channel: sonarChannel, value: v };
     switch (slider.target) {
       case 'volume':        return { type: 'volume', mode: 'set', value: v };
       case 'appVolume':     return { type: 'appVolume', app: slider.app, mode: 'set', value: v };

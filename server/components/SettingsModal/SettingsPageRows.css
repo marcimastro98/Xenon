@@ -110,6 +110,8 @@
   font-size: 17px;
   font-weight: 700;
 }
+/* A group's name with its Beta mark beside it (js/settings/sonar-settings.js). */
+#settings-overlay .settings-sonar-title { display: inline-flex; align-items: center; gap: var(--space-2); }
 #settings-overlay .settings-group-head > .settings-hint { flex-basis: auto; font-size: 13.5px; font-weight: 500; text-align: left; }
 /* A heading inside a well: the next part of the same section. */
 #settings-overlay .settings-group > .settings-group-head:not(:first-child) {

@@ -56,7 +56,7 @@
     "edge.widgets.p1": "Xenon には40種類以上のウィジェットがあります。どれもストリップ上で配置、サイズ変更、ページ間の移動ができます。",
     "edge.wg.pc": "<strong>PCとゲーム。</strong> CPU、GPU、RAM、ディスクのセンサー、ゲーム中の実際のFPS、ファン、消費電力、デバイスのバッテリー。",
     "edge.wg.media": "<strong>音楽とサウンド。</strong> Spotify、あらゆるアプリの再生、YouTube、アプリごとの音量、マイク。",
-    "edge.wg.stream": "<strong>配信とチャット。</strong> Discord、Twitch、YouTube Live、OBS、Streamer.bot、Elgato Wave Link。",
+    "edge.wg.stream": "<strong>配信とチャット。</strong> Discord、Twitch、YouTube Live、OBS、Streamer.bot、Elgato Wave Link、SteelSeries Sonar（ベータ）。",
     "edge.wg.day": "<strong>毎日のこと。</strong> カレンダー、予定、天気、メモ、タスク、タイマー、株価、サッカーの結果、ニュース。",
     "edge.widgets.p2": "<a href=\"widgets.html\">ウィジェット一覧</a>に、それぞれが何を表示するかと合わせて全部載っています。まだ誰も作っていないウィジェットは、<a href=\"/maker/\">Xenon Maker</a>でコードなしで作れます。自分のHTMLとJavaScriptを動かすなら<a href=\"/create/\">ウィジェットSDK</a>を使います。",
     "edge.faq.dl.q": "Xeneon Edge のウィジェットはどこでダウンロードできますか？",

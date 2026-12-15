@@ -11,10 +11,10 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 - Cross-site guard: the list or rule of `handleRequest` that refuses a cross-site request or a navigation.
 - JSONP: may answer `?cb=` (`JSONP_PATHS`).
 
-586 routes.
-- Asked by: 1 before the chain, 56 chain, 59 feature, 4 socket, 466 table.
-- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 432 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
-- Cross-site guard: 369 (none), 208 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
+587 routes.
+- Asked by: 1 before the chain, 56 chain, 60 feature, 4 socket, 466 table.
+- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 433 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
+- Cross-site guard: 370 (none), 208 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
 - JSONP: GET /status.
 
 | Method | Address | Asked by | Body in | Paired device | Cross-site guard | JSONP | Note |
@@ -263,6 +263,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | POST | `/api/signalrgb/config` | table | server/lights/routes.js | yes |  |  |  |
 | GET | `/api/signalrgb/effects` | table | server/lights/routes.js | yes |  |  |  |
 | GET | `/api/signalrgb/status` | table | server/lights/routes.js | yes |  |  |  |
+| GET | `/api/sonar/state` | feature | server/audio/routes-sonar.js | yes |  |  |  |
 | POST | `/api/speak` | table | server/ai/routes-voice.js | yes |  |  |  |
 | POST | `/api/speak/stop` | table | server/ai/routes-voice.js | yes |  |  |  |
 | POST | `/api/starter/browser` | feature | server/starter-presets/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
