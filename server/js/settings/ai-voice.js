@@ -112,7 +112,10 @@ async function forgetAiMemoryFact(id) {
 
 async function clearAiMemory() {
   const msg = t('settings_ai_memory_clear_confirm', 'Delete everything Xenon remembers about you?');
-  if (typeof confirm === 'function' && !confirm(msg)) return;
+  const ok = (typeof settingsPrompt === 'function')
+    ? await settingsPrompt({ type: 'confirm', danger: true, title: t('settings_ai_memory_clear', 'Clear memory'), message: msg, okLabel: t('dlg_delete', 'Delete') })
+    : (typeof confirm !== 'function' || confirm(msg));
+  if (!ok) return;
   try {
     await fetch('/api/ai/memory', {
       method: 'DELETE',

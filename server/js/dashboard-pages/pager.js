@@ -160,7 +160,17 @@ function removeDashboardPage(id, options) {
     || (Array.isArray(layout.copies) && layout.copies.some(c => c && c.page === id));
   const msg = (typeof t === 'function') ? t('layout_remove_page_confirm')
     : 'Removing this page will remove its modules (you can restore them from the layout dock). Continue?';
-  if (!opts.skipConfirm && hasModules && typeof confirm === 'function' && !confirm(msg)) return false;
+  if (!opts.skipConfirm && hasModules) {
+    if (typeof settingsPrompt === 'function') {
+      const title = (typeof t === 'function') ? t('layout_remove_page', 'Remove page') : 'Remove page';
+      const okLabel = (typeof t === 'function') ? t('dlg_delete', 'Delete') : 'Delete';
+      return settingsPrompt({ type: 'confirm', danger: true, title, message: msg, okLabel }).then((ok) => {
+        if (!ok) return false;
+        return removeDashboardPage(id, Object.assign({}, opts, { skipConfirm: true }));
+      });
+    }
+    if (typeof confirm === 'function' && !confirm(msg)) return false;
+  }
   // Rescue any live singleton-host primary (e.g. System, which owns the live
   // Volume/Microphone panes) onto a surviving page if a copy of it lives there —
   // before the hide loop below would otherwise park the primary and leave that

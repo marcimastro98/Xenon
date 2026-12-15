@@ -187,7 +187,7 @@ function _genPresetId() { return 'ps_' + Date.now().toString(36) + Math.random()
 
 // Save THIS tile (a standalone widget/copy, or a whole tab-group) as a preset.
 // Called from the per-tile "save" handle (window.saveTilePreset, see below).
-function saveTilePreset(gsId) {
+async function saveTilePreset(gsId) {
   const DP = window.DashboardPresets;
   if (!DP) return;
   const layout = getDashboardLayout();
@@ -198,7 +198,9 @@ function saveTilePreset(gsId) {
   // an address stays on this PC.
   if (kind === 'widget') window.MyPresets?.withBrowserSetup(data, layout, gsId);
   const fallback = data.browser ? t('layout_widget_browser') : t('preset_kind_' + kind);
-  const name = (typeof prompt === 'function') ? prompt(t('preset_name_prompt'), fallback) : fallback;
+  const name = (typeof settingsPrompt === 'function')
+    ? await settingsPrompt({ title: t('layout_save_preset', 'Save as preset'), message: t('preset_name_prompt'), value: fallback, maxLength: 80 })
+    : ((typeof prompt === 'function') ? prompt(t('preset_name_prompt'), fallback) : fallback);
   if (name === null) return;  // cancelled
   const list = getDashboardPresets().slice();
   // gridCols stamps the geometry units — without it normalizePresets would
@@ -212,7 +214,7 @@ function saveTilePreset(gsId) {
   window.XenonToast?.show({ type: 'success', title: t('preset_saved'), message: list[list.length - 1].name, duration: 3000 });
 }
 
-function saveCurrentPagePreset() {
+async function saveCurrentPagePreset() {
   const DP = window.DashboardPresets;
   if (!DP) return;
   const layout = getDashboardLayout();
@@ -222,7 +224,9 @@ function saveCurrentPagePreset() {
   const data = DP.capture(layout, 'page', null, pageId);
   if (!data) { if (typeof setSettingsStatus === 'function') setSettingsStatus('settings_error', 'error'); return; }
   const fallback = t('preset_kind_page');
-  const name = (typeof prompt === 'function') ? prompt(t('preset_name_prompt'), fallback) : fallback;
+  const name = (typeof settingsPrompt === 'function')
+    ? await settingsPrompt({ title: t('layout_save_preset', 'Save as preset'), message: t('preset_name_prompt'), value: fallback, maxLength: 80 })
+    : ((typeof prompt === 'function') ? prompt(t('preset_name_prompt'), fallback) : fallback);
   if (name === null) return;
   const list = getDashboardPresets().slice();
   list.push({ id: _genPresetId(), name: String(name || '').trim() || fallback, kind: 'page', createdAt: Date.now(), gridCols: DP.PRESET_GRID_COLUMNS, data });

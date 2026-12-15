@@ -88,11 +88,15 @@ function ambientPackageRow(pkg, active) {
   return row;
 }
 
-function deleteAmbientScene(id) {
+async function deleteAmbientScene(id) {
   const scenes = Array.isArray(hubSettings.ambientScenes) ? hubSettings.ambientScenes : [];
   const target = scenes.find(s => s && s.id === id);
   if (!target) return;
-  if (!window.confirm(t('ambient_scene_delete_confirm').replace('{name}', target.name || t('ambient_editor_untitled')))) return;
+  const msg = t('ambient_scene_delete_confirm').replace('{name}', target.name || t('ambient_editor_untitled'));
+  const ok = (typeof settingsPrompt === 'function')
+    ? await settingsPrompt({ type: 'confirm', danger: true, title: t('dlg_delete', 'Delete'), message: msg, okLabel: t('dlg_delete', 'Delete') })
+    : (typeof window.confirm !== 'function' || window.confirm(msg));
+  if (!ok) return;
   const next = scenes.filter(s => s && s.id !== id);
   const patch = { ambientScenes: next };
   // If the deleted scene was the active one, fall back to the builtin scene so
