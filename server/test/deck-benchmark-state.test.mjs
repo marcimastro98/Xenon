@@ -91,7 +91,10 @@ test('recordingOn is a state source, fed by the `recording` SSE on the dashboard
   vm.runInNewContext(main.slice(start, end), ctx);
   ctx.fn({ data: JSON.stringify({ on: true, since: 5 }) });
   ctx.fn({ data: JSON.stringify({ on: false, reason: 'stopped' }) });
-  assert.deepEqual(JSON.parse(JSON.stringify(states)), [{ recordingOn: true, timelapseOn: false }, { recordingOn: false, timelapseOn: false }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(states)), [
+    { recordingOn: true, timelapseOn: false, recordingTarget: '', recordingScreen: '', recordingPrimary: false },
+    { recordingOn: false, timelapseOn: false, recordingTarget: '', recordingScreen: '', recordingPrimary: false },
+  ]);
   assert.equal(cards.length, 2);
   assert.match(read('../js/deck/deck-feed.js'), /on\('recording', \(d\) => \{ if \(D\(\)\) D\(\)\.refreshStates\(window\.DeckModel\.recordingStates\(d\)\); \}\);/);
 });
@@ -103,6 +106,62 @@ test('a dashboard that connects mid-recording is seeded; the editor binds a Reco
   const editor = read('../js/deck-editor/deck-editor.js');
   assert.match(editor, /s\.type === 'record' && \(!s\.params \|\| s\.params\.mode !== 'reveal'\)\)\) return \{ source: 'recordingOn' \}/);
   assert.match(editor, /recordingOn: 'record'/);
+});
+
+test('two Record keys for different screens only light the screen being recorded', () => {
+  const keyA = { source: 'recordingOn', screen: 'MONITOR\\AAA\\0001' };
+  const keyB = { source: 'recordingOn', screen: 'MONITOR\\BBB\\0002' };
+  const keyPrimary = { source: 'recordingOn', screen: 'primary' };
+  const keyWindow = { source: 'recordingOn', target: 'window' };
+  const keyGeneric = { source: 'recordingOn' };
+
+  const snapA = dm.recordingStates({ on: true, target: 'screen', screen: 'MONITOR\\AAA\\0001', primary: true });
+  assert.equal(dm.evaluateKeyState(keyA, snapA), true);
+  assert.equal(dm.evaluateKeyState(keyB, snapA), false);
+  assert.equal(dm.evaluateKeyState(keyPrimary, snapA), true);
+  assert.equal(dm.evaluateKeyState(keyWindow, snapA), false);
+  assert.equal(dm.evaluateKeyState(keyGeneric, snapA), true);
+
+  const snapB = dm.recordingStates({ on: true, target: 'screen', screen: 'MONITOR\\BBB\\0002' });
+  assert.equal(dm.evaluateKeyState(keyA, snapB), false);
+  assert.equal(dm.evaluateKeyState(keyB, snapB), true);
+  assert.equal(dm.evaluateKeyState(keyPrimary, snapB), false);
+  assert.equal(dm.evaluateKeyState(keyWindow, snapB), false);
+
+  const snapWin = dm.recordingStates({ on: true, target: 'window' });
+  assert.equal(dm.evaluateKeyState(keyA, snapWin), false);
+  assert.equal(dm.evaluateKeyState(keyB, snapWin), false);
+  assert.equal(dm.evaluateKeyState(keyWindow, snapWin), true);
+
+  const snapOff = dm.recordingStates({ on: false, reason: 'stopped' });
+  assert.equal(dm.evaluateKeyState(keyA, snapOff), false);
+  assert.equal(dm.evaluateKeyState(keyB, snapOff), false);
+
+  // The key's own Record action says which recording lights it, in the shapes a trigger is
+  // saved in (a bare action, or steps), so keys saved before this light right too.
+  const deck = (keys) => dm.normalizeDeckConfig({ cols: 4, rows: 1, activeProfile: 'p1', profiles: [{ id: 'p1', name: 'Main', root: { pages: [{ keys }] } }] }).profiles[0].root.pages[0].keys;
+  const recordKey = (id, tap, extra = {}) => ({ id, kind: 'action', state: { source: 'recordingOn' }, triggers: { tap }, ...extra });
+  const keys = deck([
+    recordKey('k1', { type: 'record', target: 'screen', screen: 'MONITOR\\AAA\\0001' }),
+    recordKey('k2', { steps: [{ action: { type: 'record', target: 'screen', screen: 'MONITOR\\BBB\\0002' }, delayMs: 0 }] }),
+    recordKey('k3', { type: 'record', target: 'window' }),
+    recordKey('k4', { type: 'record', target: 'screen', screen: 'active' }),
+  ]);
+  assert.deepEqual(keys.map((k) => k.state), [
+    { source: 'recordingOn', screen: 'MONITOR\\AAA\\0001' },
+    { source: 'recordingOn', screen: 'MONITOR\\BBB\\0002' },
+    { source: 'recordingOn', target: 'window' },
+    { source: 'recordingOn' },
+  ]);
+  // A stop key lights for any recording; a screen saved on the state is the action's, not its own.
+  const [stop, moved] = deck([
+    recordKey('k1', { type: 'record', mode: 'stop' }, { triggers: { tap: { type: 'record', mode: 'stop' }, hold: { type: 'record', screen: 'primary' } } }),
+    recordKey('k2', { type: 'record', screen: 'primary' }, { state: { source: 'recordingOn', screen: 'MONITOR\\AAA\\0001' } }),
+  ]);
+  assert.deepEqual(stop.state, { source: 'recordingOn' });
+  assert.deepEqual(moved.state, { source: 'recordingOn', screen: 'primary' });
+  assert.equal(dm.evaluateKeyState(moved.state, snapA), true);
+  assert.equal(dm.evaluateKeyState(moved.state, snapB), false);
 });
 
 test('shutdown finishes a recording before the engine is stopped and the index written', () => {
