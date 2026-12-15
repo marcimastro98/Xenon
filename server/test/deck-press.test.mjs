@@ -146,6 +146,18 @@ test('the sheet shows every step, with every text the action was told', () => {
   assert.ok(long[0].detail.length <= 403);
 });
 
+test('a Record key\'s screen is a choice like its target: its id is not read out to the person', () => {
+  const id = '\\\\?\\DISPLAY#AAA0001#5&1a2b3c4d&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}';
+  for (const screen of [id, 'primary']) {
+    const [step] = describeSteps(stepsOf(deckKey('k', tapOf({ type: 'record', target: 'screen', screen }))));
+    assert.equal(step.detail, '');
+  }
+  // The name the picker showed says which screen; a key that records a window names none.
+  const named = { type: 'record', target: 'screen', screen: id, screenName: 'Monitor B 2 (1920×1080)' };
+  assert.equal(describeSteps(stepsOf(deckKey('k', tapOf(named))))[0].detail, 'Monitor B 2 (1920×1080)');
+  assert.equal(describeSteps(stepsOf(deckKey('k', tapOf({ ...named, target: 'window' }))))[0].detail, '');
+});
+
 test('a key\'s look keeps only what the page can draw', () => {
   assert.deepEqual(lookOf({ title: ' Lights ', bg: '#112233', icon: { type: 'emoji', value: 'x' } }),
     { title: 'Lights', icon: { type: 'emoji', value: 'x' }, bg: '#112233' });

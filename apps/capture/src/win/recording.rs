@@ -81,6 +81,9 @@ impl Backend {
         self.recording = Some(recording);
         if let Some(o) = info.as_object_mut() {
             o.insert("monitor".into(), json!(mon.map(|m| m.index)));
+            // The screen by its id, so the server can tell which Record key it is.
+            o.insert("screen".into(), json!(mon.map(|m| m.id.clone())));
+            o.insert("primary".into(), json!(mon.map(|m| m.primary)));
             o.insert("exe".into(), json!(exe));
             if let Some(s) = every {
                 o.insert("every".into(), json!(s));

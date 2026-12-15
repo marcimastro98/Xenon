@@ -6,7 +6,7 @@
   const { readStore } = window.DeckStoreReads;
 
   // Latest known live state; key nodes bound via data-state-bound reflect it.
-  const stateSnapshot = { benchmarkRunning: false, recordingOn: false, timelapseOn: false, stepsOn: false, replayOn: false, micMuted: false, speakerMuted: false, obsRecording: false, obsStreaming: false, obsScene: '', obsMutes: {}, remoteConnected: false, remoteActive: false, sbGlobals: {}, sdkStates: {}, sdkStateMeta: {}, scriptStates: {}, discordMuted: false, discordDeafened: false, mediaPlaying: false, mediaSource: '', haStates: {}, timers: {}, masterVolume: NaN, discordInputVolume: NaN, discordOutputVolume: NaN, sonarState: null, lightsOn: false, outputDevice: '' };
+  const stateSnapshot = { benchmarkRunning: false, recordingOn: false, recordingTarget: '', recordingScreen: '', recordingPrimary: false, timelapseOn: false, stepsOn: false, replayOn: false, micMuted: false, speakerMuted: false, obsRecording: false, obsStreaming: false, obsScene: '', obsMutes: {}, remoteConnected: false, remoteActive: false, sbGlobals: {}, sdkStates: {}, sdkStateMeta: {}, scriptStates: {}, discordMuted: false, discordDeafened: false, mediaPlaying: false, mediaSource: '', haStates: {}, timers: {}, masterVolume: NaN, discordInputVolume: NaN, discordOutputVolume: NaN, sonarState: null, lightsOn: false, outputDevice: '' };
 
   // Whether a key on any Deck shows one of these live states, in view or not.
   function usesState(sources) {

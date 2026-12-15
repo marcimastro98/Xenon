@@ -178,10 +178,10 @@ test('catalog, Deck validation and the AI function line up', () => {
 });
 
 test('Deck: SSE recording lights the Record key or the Timelapse key, never both', () => {
-  assert.deepEqual(DeckModel.recordingStates({ on: true }), { recordingOn: true, timelapseOn: false });
-  assert.deepEqual(DeckModel.recordingStates({ on: true, every: 5 }), { recordingOn: false, timelapseOn: true });
-  assert.deepEqual(DeckModel.recordingStates({ on: false, every: 5 }), { recordingOn: false, timelapseOn: false });
-  assert.deepEqual(DeckModel.recordingStates(null), { recordingOn: false, timelapseOn: false });
+  assert.deepEqual(DeckModel.recordingStates({ on: true }), { recordingOn: true, timelapseOn: false, recordingTarget: '', recordingScreen: '', recordingPrimary: false });
+  assert.deepEqual(DeckModel.recordingStates({ on: true, every: 5 }), { recordingOn: false, timelapseOn: true, recordingTarget: '', recordingScreen: '', recordingPrimary: false });
+  assert.deepEqual(DeckModel.recordingStates({ on: false, every: 5 }), { recordingOn: false, timelapseOn: false, recordingTarget: '', recordingScreen: '', recordingPrimary: false });
+  assert.deepEqual(DeckModel.recordingStates(null), { recordingOn: false, timelapseOn: false, recordingTarget: '', recordingScreen: '', recordingPrimary: false });
   assert.ok(DeckModel.DECK_STATE_SOURCES.includes('timelapseOn'));
   const read = rel => readFileSync(new URL('../' + rel, import.meta.url), 'utf8');
   assert.match(read('js/deck/deck-feed.js'), /on\('recording', \(d\) => \{ if \(D\(\)\) D\(\)\.refreshStates\(window\.DeckModel\.recordingStates\(d\)\); \}\);/);

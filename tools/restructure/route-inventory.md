@@ -11,10 +11,10 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 - Cross-site guard: the list or rule of `handleRequest` that refuses a cross-site request or a navigation.
 - JSONP: may answer `?cb=` (`JSONP_PATHS`).
 
-587 routes.
-- Asked by: 1 before the chain, 56 chain, 60 feature, 4 socket, 466 table.
-- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 433 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
-- Cross-site guard: 370 (none), 208 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
+588 routes.
+- Asked by: 1 before the chain, 56 chain, 61 feature, 4 socket, 466 table.
+- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 434 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
+- Cross-site guard: 371 (none), 208 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
 - JSONP: GET /status.
 
 | Method | Address | Asked by | Body in | Paired device | Cross-site guard | JSONP | Note |
@@ -333,6 +333,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | POST | `/bit/messages/import` | chain | server/server.js | yes | CSRF_MUTATION_PATHS |  |  |
 | POST | `/bit/messages/read` | chain | server/server.js | yes | CSRF_MUTATION_PATHS |  |  |
 | POST | `/bit/messages/shown` | chain | server/server.js | yes | CSRF_MUTATION_PATHS |  |  |
+| GET | `/capture/monitors` | feature | server/screens/routes-monitors.js | yes |  |  |  |
 | GET | `/capture/settings` | table | server/screens/routes-capture.js | no: REMOTE_DENY | CSRF_MUTATION_PATHS |  |  |
 | POST | `/capture/settings` | table | server/screens/routes-capture.js | no: REMOTE_DENY | CSRF_MUTATION_PATHS |  |  |
 | POST | `/capture/settings/pick` | table | server/screens/routes-capture.js | no: REMOTE_DENY | CSRF_MUTATION_PATHS |  |  |

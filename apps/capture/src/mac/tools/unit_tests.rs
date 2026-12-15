@@ -42,6 +42,19 @@ mod tests {
     }
 
     #[test]
+    fn reads_the_screen_id_and_caps_it() {
+        let long = "A".repeat(300);
+        let list = parse_monitors(&format!(
+            r#"[{{"index":0,"id":"00000000-0000-4000-8000-00000000000A","width":10,"height":10}},
+                {{"index":1,"width":10,"height":10}},
+                {{"index":2,"id":"{long}","width":10,"height":10}}]"#
+        ));
+        assert_eq!(list[0].id, "00000000-0000-4000-8000-00000000000A");
+        assert_eq!(list[1].id, "");
+        assert_eq!(list[2].id.len(), 128);
+    }
+
+    #[test]
     fn finds_the_display_under_a_point() {
         let list = parse_monitors(
             r#"[{"index":0,"primary":true,"x":0,"y":0,"width":100,"height":100},

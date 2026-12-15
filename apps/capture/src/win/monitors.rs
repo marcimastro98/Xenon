@@ -5,8 +5,9 @@ use windows::core::{Interface, BOOL};
 use windows::Win32::Devices::Display::{
     DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes, QueryDisplayConfig,
     DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL, DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME,
-    DISPLAYCONFIG_DEVICE_INFO_HEADER, DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO,
-    DISPLAYCONFIG_SDR_WHITE_LEVEL, DISPLAYCONFIG_SOURCE_DEVICE_NAME, QDC_ONLY_ACTIVE_PATHS,
+    DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME, DISPLAYCONFIG_DEVICE_INFO_HEADER,
+    DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO, DISPLAYCONFIG_SDR_WHITE_LEVEL,
+    DISPLAYCONFIG_SOURCE_DEVICE_NAME, DISPLAYCONFIG_TARGET_DEVICE_NAME, QDC_ONLY_ACTIVE_PATHS,
 };
 use windows::Win32::Foundation::{LPARAM, RECT, WIN32_ERROR};
 use windows::Win32::Graphics::Dxgi::Common::DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020;
@@ -24,7 +25,12 @@ pub struct Monitor {
     pub index: usize,
     pub rect: RECT,
     pub primary: bool,
+    /// The GDI name, `\\.\DISPLAY1`: Windows numbers these again on a reconnect.
     pub name: String,
+    /// The monitor's device interface path (see Target); empty when Windows has none.
+    pub id: String,
+    /// The name the monitor reports, for people; may be empty.
+    pub label: String,
     pub hdr: bool,
     /// SDR white in scRGB units (nits / 80); only meaningful when `hdr`.
     pub white: f32,
@@ -80,13 +86,26 @@ fn hdr_monitors() -> Vec<HMONITOR> {
     out
 }
 
-/// The SDR white level of the display whose GDI name is `gdi_name`, in scRGB units.
-fn sdr_white(gdi_name: &str) -> Option<f32> {
+/// What Windows' display configuration says about the screen a GDI name shows.
+#[derive(Default)]
+struct Target {
+    /// The monitor's device interface path, the id OBS saves too: it follows the
+    /// monitor and its port, not the DISPLAYx number Windows gives out again on
+    /// every reconnect.
+    path: String,
+    /// The name the monitor reports ("LG ULTRAGEAR"); empty for some panels.
+    friendly: String,
+    /// SDR white in scRGB units, when Windows has one.
+    white: Option<f32>,
+}
+
+/// Each active path's source GDI name with its target; one query for all screens.
+fn targets() -> Vec<(String, Target)> {
     let (mut np, mut nm) = (0u32, 0u32);
     if unsafe { GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &mut np, &mut nm) }
         != WIN32_ERROR(0)
     {
-        return None;
+        return Vec::new();
     }
     let mut paths = vec![DISPLAYCONFIG_PATH_INFO::default(); np as usize];
     let mut modes = vec![DISPLAYCONFIG_MODE_INFO::default(); nm as usize];
@@ -101,40 +120,59 @@ fn sdr_white(gdi_name: &str) -> Option<f32> {
         )
     };
     if rc != WIN32_ERROR(0) {
-        return None;
+        return Vec::new();
     }
-    for p in paths.iter().take(np as usize) {
-        let mut src = DISPLAYCONFIG_SOURCE_DEVICE_NAME {
-            header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
-                r#type: DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME,
-                size: std::mem::size_of::<DISPLAYCONFIG_SOURCE_DEVICE_NAME>() as u32,
-                adapterId: p.sourceInfo.adapterId,
-                id: p.sourceInfo.id,
-            },
-            ..Default::default()
-        };
-        if unsafe { DisplayConfigGetDeviceInfo(&mut src.header) } != 0
-            || wide_to_string(&src.viewGdiDeviceName) != gdi_name
-        {
-            continue;
-        }
-        let mut w = DISPLAYCONFIG_SDR_WHITE_LEVEL {
-            header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
-                r#type: DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL,
-                size: std::mem::size_of::<DISPLAYCONFIG_SDR_WHITE_LEVEL>() as u32,
-                adapterId: p.targetInfo.adapterId,
-                id: p.targetInfo.id,
-            },
-            ..Default::default()
-        };
-        if unsafe { DisplayConfigGetDeviceInfo(&mut w.header) } != 0 {
-            return None;
-        }
+    paths
+        .iter()
+        .take(np as usize)
+        .filter_map(|p| {
+            let mut src = DISPLAYCONFIG_SOURCE_DEVICE_NAME {
+                header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
+                    r#type: DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME,
+                    size: std::mem::size_of::<DISPLAYCONFIG_SOURCE_DEVICE_NAME>() as u32,
+                    adapterId: p.sourceInfo.adapterId,
+                    id: p.sourceInfo.id,
+                },
+                ..Default::default()
+            };
+            if unsafe { DisplayConfigGetDeviceInfo(&mut src.header) } != 0 {
+                return None;
+            }
+            Some((wide_to_string(&src.viewGdiDeviceName), target(p)))
+        })
+        .collect()
+}
+
+fn target(p: &DISPLAYCONFIG_PATH_INFO) -> Target {
+    let mut out = Target::default();
+    let mut name = DISPLAYCONFIG_TARGET_DEVICE_NAME {
+        header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
+            r#type: DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,
+            size: std::mem::size_of::<DISPLAYCONFIG_TARGET_DEVICE_NAME>() as u32,
+            adapterId: p.targetInfo.adapterId,
+            id: p.targetInfo.id,
+        },
+        ..Default::default()
+    };
+    if unsafe { DisplayConfigGetDeviceInfo(&mut name.header) } == 0 {
+        out.path = wide_to_string(&name.monitorDevicePath);
+        out.friendly = wide_to_string(&name.monitorFriendlyDeviceName);
+    }
+    let mut w = DISPLAYCONFIG_SDR_WHITE_LEVEL {
+        header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
+            r#type: DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL,
+            size: std::mem::size_of::<DISPLAYCONFIG_SDR_WHITE_LEVEL>() as u32,
+            adapterId: p.targetInfo.adapterId,
+            id: p.targetInfo.id,
+        },
+        ..Default::default()
+    };
+    if unsafe { DisplayConfigGetDeviceInfo(&mut w.header) } == 0 {
         // SDRWhiteLevel is in thousandths of 80 nits, i.e. already scRGB x1000.
         let white = w.SDRWhiteLevel as f32 / 1000.0;
-        return (1.0..=50.0).contains(&white).then_some(white);
+        out.white = (1.0..=50.0).contains(&white).then_some(white);
     }
-    None
+    out
 }
 
 pub fn list() -> Vec<Monitor> {
@@ -148,14 +186,21 @@ pub fn list() -> Vec<Monitor> {
         );
     }
     let hdr = hdr_monitors();
+    let mut targets = targets();
     handles
         .into_iter()
         .filter_map(|h| info(h).map(|i| (h, i)))
         .enumerate()
         .map(|(index, (handle, (rect, primary, name)))| {
             let is_hdr = hdr.contains(&handle);
+            // A mirrored screen has a path per monitor: the first one names it.
+            let t = targets
+                .iter()
+                .position(|(gdi, _)| *gdi == name)
+                .map(|i| targets.swap_remove(i).1)
+                .unwrap_or_default();
             let white = if is_hdr {
-                sdr_white(&name).unwrap_or(DEFAULT_WHITE)
+                t.white.unwrap_or(DEFAULT_WHITE)
             } else {
                 DEFAULT_WHITE
             };
@@ -165,6 +210,8 @@ pub fn list() -> Vec<Monitor> {
                 rect,
                 primary,
                 name,
+                id: t.path,
+                label: t.friendly,
                 hdr: is_hdr,
                 white,
             }

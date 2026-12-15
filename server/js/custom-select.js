@@ -1,30 +1,5 @@
 'use strict';
 
-// One set of global listeners closes any open dropdown on an outside click,
-// Escape, scroll or resize — installed once, so re-initialising selects (e.g.
-// the Deck editor re-renders) never leaks a listener per instance.
-let _csGlobalArmed = false;
-function _csCloseAll() {
-  document.querySelectorAll('.cs-wrap.cs-open').forEach(w => {
-    if (typeof w._csClose === 'function') w._csClose();
-  });
-}
-function _csArmGlobal() {
-  if (_csGlobalArmed) return;
-  _csGlobalArmed = true;
-  document.addEventListener('click', _csCloseAll, { passive: true });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') _csCloseAll(); });
-  window.addEventListener('resize', _csCloseAll, { passive: true });
-  // capture: catch scrolls inside any container (modals, panels), not just window.
-  // But ignore scrolls that happen *inside* an open panel — a long, scrollable
-  // option list must not close itself when the user scrolls through it.
-  window.addEventListener('scroll', (e) => {
-    const tgt = e.target;
-    if (tgt && tgt.closest && tgt.closest('.cs-panel')) return;
-    _csCloseAll();
-  }, { passive: true, capture: true });
-}
-
 // The (i) on rows that explain themselves (`data-cs-info`). Static markup.
 const CS_INFO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>';
 
@@ -108,18 +83,18 @@ function initCustomSelect(selectEl) {
   const trigger = document.createElement('button');
   trigger.type = 'button';
   trigger.className = 'cs-trigger';
-  trigger.setAttribute('aria-haspopup', 'listbox');
-  trigger.setAttribute('aria-expanded', 'false');
-
+  trigger.setAttribute('aria-haspopup', 'listbox'); trigger.setAttribute('aria-expanded', 'false');
   const labelEl = document.createElement('span');
   labelEl.className = 'cs-label';
+  // A screen reader hears the caption, then the choice: the select's <label>, or the text beside it when the label holds the field.
+  const host = selectEl.labels?.[0], caption = host && (host.contains(selectEl) ? Array.from(host.children).find((n) => n !== wrap && n !== selectEl && n.textContent.trim()) : host);
+  if (caption) { initCustomSelect.named = (initCustomSelect.named || 0) + 1; caption.id ||= `cs-caption-${initCustomSelect.named}`; labelEl.id = `cs-value-${initCustomSelect.named}`; trigger.setAttribute('aria-labelledby', `${caption.id} ${labelEl.id}`); }
 
   const chevron = document.createElement('span');
   chevron.className = 'cs-chevron';
   chevron.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,5.5 8,10.5 13,5.5"/></svg>';
 
-  trigger.appendChild(labelEl);
-  trigger.appendChild(chevron);
+  trigger.appendChild(labelEl); trigger.appendChild(chevron);
 
   const panel = document.createElement('ul');
   panel.className = 'cs-panel';
@@ -604,16 +579,16 @@ function initCustomSelect(selectEl) {
     const opts = Array.from(selectEl.options).filter(o => !o.disabled);   // skip hint rows
     const idx = opts.findIndex(o => o.value === selectEl.value);
     if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      wrap.classList.contains('cs-open') ? close() : open();
+      e.preventDefault();   // an open list: Enter picks the row the arrows moved to (the chosen one only closes it)
+      const row = wrap.classList.contains('cs-open') && panel.querySelector('.cs-option.cs-active:not(.cs-selected)'); if (row) row.click(); else wrap.classList.contains('cs-open') ? close() : open();
     } else if (e.key === 'Escape') {
       close();
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
+      if (wrap.classList.contains('cs-open')) { moveActive(e.key === 'ArrowDown' ? 1 : -1); return; }   // open: the highlight moves, the value waits
       const next = Math.max(0, Math.min(opts.length - 1, idx + (e.key === 'ArrowDown' ? 1 : -1)));
       selectEl.value = opts[next].value;
-      selectEl.dispatchEvent(new Event('change', { bubbles: true }));
-      syncLabel();
+      selectEl.dispatchEvent(new Event('change', { bubbles: true })); syncLabel();
     }
   });
 

@@ -903,6 +903,7 @@
         "server/js/save-file.js",
         "server/js/dialog-focus.js",
         "server/js/custom-select.js",
+        "server/js/custom-select/**",
         "server/js/color-picker.js",
         "server/components/CustomSelect/**",
         "server/components/ColorPicker/**"

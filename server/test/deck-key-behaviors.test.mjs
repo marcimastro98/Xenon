@@ -148,20 +148,30 @@ test('momentary: press on the way down, release after it on the way up, lit whil
   assert.equal(snap.scriptStates['deck.k1'], undefined);
 });
 
-test('repeat: runs at once, again after the delay, then every interval, and stops on release', async () => {
+// On the test's own clock: on a busy runner real timers ran late and the key "repeated" only twice in 240 ms.
+// After each step the run's promise settles (setImmediate is not on the mock clock): one still going is skipped.
+test('repeat: runs at once, again after the delay, then every interval, and stops on release', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+  const done = () => new Promise((r) => setImmediate(r));
+  const step = async (ms) => { t.mock.timers.tick(ms); await done(); };
   const { bind, log, releaseAll } = loadBinder({ scriptStates: {} });
   const node = fakeNode();
   bind(node, { id: 'k1', kind: 'action', mode: 'repeat', repeat: { delay: 100, every: 50 }, triggers: trig('tap') }, {});
   node.emit('pointerdown', { button: 0, pointerId: 1 });
+  await done();
   assert.equal(runs(log).length, 1);
   assert.deepEqual(log[0][2], { type: 'tap' });
-  await wait(240);
-  const held = runs(log).length;
-  assert.ok(held >= 3, 'repeated while held: ' + held);
+  await step(99);
+  assert.equal(runs(log).length, 1, 'nothing before the delay');
+  await step(1);
+  assert.equal(runs(log).length, 2, 'again after the delay');
   assert.deepEqual(log.filter((e) => e[0] === 'run')[1][2], { type: 'repeat' });
+  await step(50);
+  await step(50);
+  assert.equal(runs(log).length, 4, 'then every interval');
   releaseAll({ pointerId: 1 });
-  await wait(120);
-  assert.equal(runs(log).length, held, 'nothing more after release');
+  await step(200);
+  assert.equal(runs(log).length, 4, 'nothing more after release');
 });
 
 test('cycle: each tap runs the state it is in and moves on, wrapping to the first', async () => {

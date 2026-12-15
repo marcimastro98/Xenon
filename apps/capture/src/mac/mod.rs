@@ -162,8 +162,9 @@ impl Backend {
         let list: Vec<Value> = monitors()
             .iter()
             .map(|m| {
+                let id = if m.id.is_empty() { m.name.as_str() } else { m.id.as_str() };
                 json!({
-                    "index": m.index, "name": m.name, "primary": m.primary, "hdr": false,
+                    "index": m.index, "id": id, "name": m.name, "primary": m.primary, "hdr": false,
                     "x": m.x, "y": m.y, "width": m.width, "height": m.height,
                 })
             })

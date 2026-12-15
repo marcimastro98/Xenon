@@ -69,10 +69,16 @@ export async function fakeServer(list, { beforeCount, port = 0 } = {}) {
   return state;
 }
 
+// A check that throws is not ready yet (a controller nothing was sent to has no last packet to read);
+// it still fails at the deadline, with that cause.
 export const until = async (fn, ms = 3000) => {
   const end = Date.now() + ms;
-  while (Date.now() < end) { if (fn()) return; await new Promise((r) => setTimeout(r, 15)); }
-  throw new Error('timed out');
+  let why;
+  while (Date.now() < end) {
+    try { if (fn()) return; } catch (e) { why = e; }
+    await new Promise((r) => setTimeout(r, 15));
+  }
+  throw new Error('timed out', why ? { cause: why } : undefined);
 };
 export const RED = { r: 255, g: 0, b: 0 };
 export const BLUE = { r: 0, g: 0, b: 255 };

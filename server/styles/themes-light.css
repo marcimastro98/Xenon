@@ -231,11 +231,11 @@
 /* ── Settings' shared controls, for the windows outside the overlay (light) ── */
 :root[data-appearance="light"] .settings-close { background: var(--control-bg); }
 :root[data-appearance="light"] .settings-close:hover { background: var(--hover-bg); color: var(--lt-strong); }
-:root[data-appearance="light"] .settings-btn:not(.danger) {
+:root[data-appearance="light"] .settings-btn:not(.danger, .primary) {
   background: var(--control-bg);
   border-color: var(--lt-border);
 }
-:root[data-appearance="light"] .settings-btn:not(.danger):hover { background: var(--hover-bg); }
+:root[data-appearance="light"] .settings-btn:not(.danger, .primary):hover { background: var(--hover-bg); }
 :root[data-appearance="light"] .settings-upload { background: rgba(var(--accent-rgb),0.06); }
 
 /* ── Timer ───────────────────────────────────────────────── */

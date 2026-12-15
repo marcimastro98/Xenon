@@ -339,6 +339,7 @@ function normalizeKey(raw, cols, rows) {
       // Output-device binding: the device id the key is on for (same id the
       // audioDevice picker stores; 260 = the action's own cap).
       if (raw.state.device) key.state.device = clampStr(raw.state.device, 260);
+      if (key.state.source === 'recordingOn') Object.assign(key.state, ((typeof window !== 'undefined' && window.DeckRecordScope) || require('./record-scope.js')).keyScope(key.triggers)); // which recording lights it: js/deck/record-scope.js
     }
     // Optional alternate face while the bound state is ON (a toggle key that
     // changes glyph/label/colour per state). Same caps/validation as the base face.
@@ -1359,7 +1360,7 @@ function evaluateKeyState(state, snapshot) {
     // A benchmark recording the game's frame times (server/performance/benchmark.js).
     case 'benchmarkRunning': return !!snapshot.benchmarkRunning;
     // A screen or window recording in progress (server/screens/recorder.js).
-    case 'recordingOn': return !!snapshot.recordingOn;
+    case 'recordingOn': return ((typeof window !== 'undefined' && window.DeckRecordScope) || require('./record-scope.js')).lit(state, snapshot);
     // The same recorder taking a timelapse (`every` on SSE `recording`).
     case 'timelapseOn': return !!snapshot.timelapseOn;
     // The steps recorder running (server/screens/steps-recorder.js).
@@ -1460,11 +1461,7 @@ function cycleIndexOf(key, snapshot) {
 }
 // SSE `recording` → the two keys it lights: one recorder, a timelapse when it
 // carries `every`, so a Record key stays dark during a timelapse and back.
-function recordingStates(d) {
-  const on = !!(d && d.on);
-  const lapse = on && !!d.every;
-  return { recordingOn: on && !lapse, timelapseOn: lapse };
-}
+function recordingStates(d) { return ((typeof window !== 'undefined' && window.DeckRecordScope) || require('./record-scope.js')).states(d); }
 // The trigger a cycle key runs in a state: tap for the first, cycle1.. after it.
 function cycleTriggerName(index) {
   return index > 0 ? 'cycle' + index : 'tap';

@@ -24,8 +24,9 @@ test('text over a dark picture keeps its own colour', () => {
   assert.ok(!/\.cgal-tier\b/.test(rules), 'the chip over a picture is not repainted');
 });
 
-test('a danger button stays red: the generic button rule leaves it alone', () => {
-  assert.ok(css.includes('.settings-btn:not(.danger)'));
+test('a danger button stays red and a main one keeps its accent: the generic button rule leaves both alone', () => {
+  assert.ok(css.includes('.settings-btn:not(.danger, .primary) {'));
+  assert.ok(css.includes('.settings-btn:not(.danger, .primary):hover {'));
   assert.ok(!/\.settings-btn\s*[,{]/.test(css), 'no rule on every settings button');
 });
 

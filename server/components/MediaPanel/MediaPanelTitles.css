@@ -91,7 +91,7 @@
 .media-source-picker .cs-panel {
   left: auto;
   right: 0;
-  max-width: 280px;
+  max-width: min(280px, 100cqw - 16px);
 }
 
 .media-source-picker .cs-option {

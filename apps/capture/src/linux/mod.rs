@@ -138,7 +138,7 @@ impl Backend {
             .iter()
             .map(|m| {
                 json!({
-                    "index": m.index, "name": m.name, "primary": m.primary, "hdr": false,
+                    "index": m.index, "id": m.name, "name": m.name, "primary": m.primary, "hdr": false,
                     "x": m.x, "y": m.y, "width": m.width, "height": m.height,
                 })
             })

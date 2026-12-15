@@ -242,10 +242,27 @@
     return state.audioDevicesPromise;
   }
 
+  // The screens a Record key can name, as { value: id, label }, or null when they could not be listed.
+  function captureMonitors() {
+    if (!state.captureMonitorsPromise) state.captureMonitorsPromise = fetch('/capture/monitors').then((r) => r.json()).then((d) => {
+      if (d?.ok !== true || !Array.isArray(d.monitors)) return null;
+      const list = d.monitors.filter((m) => m && typeof m.id === 'string' && m.id);
+      // Two of the same model read alike: each gets its number in the engine's order, before the size.
+      const names = list.map((m) => m.name || t('deck_param_record_screen'));
+      const seen = new Map();
+      return list.map((m, i) => {
+        seen.set(names[i], (seen.get(names[i]) || 0) + 1);
+        const name = names.filter((n) => n === names[i]).length > 1 ? `${names[i]} ${seen.get(names[i])}` : names[i];
+        return { value: m.id, label: m.width > 0 && m.height > 0 ? `${name} (${m.width}×${m.height})` : name };
+      });
+    }).catch(() => null);
+    return state.captureMonitorsPromise;
+  }
+
   window.DeckEditorMenuLists = {
     obsScenes, obsSources, sbActions, sbCodeTriggers, sbGlobals, discordChannels, discordSounds,
     signalRgbEffects, claudeProjects, wlChannels, wlMixOptions, vmStripOptions, vmBusOptions,
     wlEffectOptions, wlOutputOptions, lightingLists, lightDevices, audioApps, runningApps, storeApps,
-    audioDevices,
+    audioDevices, captureMonitors,
   };
 })();

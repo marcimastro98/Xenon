@@ -275,3 +275,12 @@
 .cs-group-static ~ .cs-option::before { display: none; }
 .cs-group-toggle ~ .cs-option .cs-option-label { overflow: hidden; text-overflow: ellipsis; }
 @media (prefers-reduced-motion: reduce) { .cs-group-chev { transition: none; } }
+
+/* Keyboard focus: an outline in the field's own text colour, drawn over its edge. Inside the field it reads
+   wherever the text does (outside, a pill on a dark tile hid it), no scrolling pane cuts it, and no place's
+   box-shadow (Settings, the Claude tile) can take it away. */
+.cs-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+/* A finger needs 44 px: on a touch screen (a phone, the Xeneon Edge) every row of an open list grows to it.
+   The field itself is sized by the place that holds it (a tile has no room to spare). */
+@media (any-pointer: coarse) { .cs-option { min-height: 44px; } }

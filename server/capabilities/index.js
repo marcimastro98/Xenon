@@ -57,10 +57,10 @@ const energy = require('./energy.js');
 const BY_TYPE = new Map(CAPABILITIES.map(c => [c.type, c]));
 const BY_AI_NAME = new Map(CAPABILITIES.filter(c => c.capability.ai).map(c => [c.capability.ai.name, c]));
 
-// Deck param kind → Gemini schema. Only kinds a capability actually uses are
-// mapped; an unmapped kind is a catalog mistake and fails the test suite.
+// Deck param kind → Gemini schema; an unmapped kind is a catalog mistake and fails the test suite.
+// A captureScreen also keeps a screen's id, which only the Deck editor's picker knows: the AI gets its named options.
 function aiParamSchema(param, description) {
-  if (param.kind === 'select') return { type: 'STRING', enum: param.options.slice(), description };
+  if (param.kind === 'select' || param.kind === 'captureScreen') return { type: 'STRING', enum: param.options.slice(), description };
   // 'hidden' has no Deck control (another picker or the voice sets it).
   if (param.kind === 'text' || param.kind === 'hidden') return { type: 'STRING', description };
   throw new Error(`capability param kind "${param.kind}" has no AI schema`);

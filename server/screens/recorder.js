@@ -28,6 +28,8 @@ const { LAPSE_EVERY } = require('./captures');
 // your screen" dialog, which the engine gives 120 s.
 const START_TIMEOUT_MS = 150000;
 const MONITORS_TIMEOUT_MS = 5000;
+// A screen's id as the engine writes it (a Windows device path is about 100).
+const SCREEN_ID_MAX = 256;
 const FPS = 60;
 // Engine failures the caller can act on keep their code; the rest are "failed".
 const PASS_THROUGH = new Set([
@@ -35,9 +37,6 @@ const PASS_THROUGH = new Set([
   'engine_failing', 'disk_full',
 ]);
 const TARGETS = Object.freeze(['screen', 'window']);
-// "active" is the screen in use; "primary" the main one, for a key pressed on a dashboard
-// that has a screen of its own, which would otherwise be the screen in use.
-const SCREENS = Object.freeze(['active', 'primary']);
 // "sound" is the app's sound for a window, the PC's for the screen; the
 // microphone is an extra track, never on unless asked.
 const AUDIO = Object.freeze(['sound', 'sound_mic', 'silent']);
@@ -78,19 +77,39 @@ function createRecorder({
     try { return options() || {}; } catch { return {}; }
   };
 
-  // The main screen as the engine numbers it. Asked at every start, since the order of the
-  // screens changes when one is turned off or plugged in; when it cannot be told, the
-  // engine takes the screen in use.
-  async function mainMonitor() {
-    try {
-      const res = await host.request('monitors', {}, { timeoutMs: MONITORS_TIMEOUT_MS });
-      const list = Array.isArray(res?.monitors) ? res.monitors : [];
-      const main = list.find((m) => m?.primary);
-      return Number.isInteger(main?.index) ? { monitor: main.index } : {};
-    } catch { return {}; }
+  // The engine's number for 'primary' or for a screen's id, asked at every start: the
+  // numbers change when a screen is turned off or plugged in, the ids do not.
+  // 'primary' that cannot be told records the screen in use. A screen's id fails rather
+  // than record another screen: 'no_monitor' only when the engine's list lacks it, since
+  // the key then tells the person to plug the screen in; an engine that could not list fails as itself.
+  async function pickMonitor(screen) {
+    const res = await host.request('monitors', {}, { timeoutMs: MONITORS_TIMEOUT_MS }).catch(() => null);
+    const listed = !!res && res.ok !== false && Array.isArray(res.monitors);
+    const list = listed ? res.monitors : [];
+    const found = screen === 'primary' ? list.find((m) => m?.primary) : list.find((m) => m?.id === screen);
+    if (Number.isInteger(found?.index)) {
+      return {
+        monitor: found.index,
+        screen: typeof found.id === 'string' && found.id ? found.id : screen,
+        primary: found.primary === true || screen === 'primary',
+      };
+    }
+    if (screen === 'primary') return { screen: 'primary', primary: true };
+    if (listed) return { error: 'no_monitor' };
+    return { error: PASS_THROUGH.has(res?.error) ? res.error : 'failed' };
   }
+  // The screen the engine chose itself (the screen in use, or a main screen it could not
+  // name before), as its reply names it. An engine that does not name it leaves the asked one.
+  const chosenScreen = (mon, reply) => (typeof reply.screen === 'string' && reply.screen
+    ? { ...mon, screen: reply.screen.slice(0, SCREEN_ID_MAX), primary: reply.primary === true }
+    : mon);
 
   async function open(target, audio, every, webcam, screen) {
+    let mon = {};
+    if (target === 'screen' && screen && screen !== 'active') {
+      mon = await pickMonitor(screen);
+      if (mon.error) return { ok: false, error: mon.error };
+    }
     const g = String(game() || '');
     const o = opts();
     // The chosen folder, or Videos when it is gone (an unplugged drive): the
@@ -99,12 +118,12 @@ function createRecorder({
     try { where = (await folder()) || where; } catch { /* the default folder */ }
     const plan = await store.plan({ kind: 'recording', game: g, root: where.dir || undefined, lapse: every });
     try { await mkdir(plan.dir); } catch { return { ok: false, error: 'write_failed' }; }
-    const mon = target === 'screen' && screen === 'primary' ? await mainMonitor() : {};
     const wanted = { sound: audio !== 'silent', mic: audio === 'sound_mic' };
     const look = { fps: o.fps || FPS, height: o.height || 0, quality: o.quality || 'normal', badge: o.badge !== false };
     const lapse = every ? { every } : {};
     const cam = webcam ? { webcam } : {};
-    const reply = await host.request('record_start', { target, ...mon, path: plan.file, ...look, ...wanted, ...lapse, ...cam }, { timeoutMs: START_TIMEOUT_MS });
+    const monOpt = Number.isInteger(mon.monitor) ? { monitor: mon.monitor } : {};
+    const reply = await host.request('record_start', { target, ...monOpt, path: plan.file, ...look, ...wanted, ...lapse, ...cam }, { timeoutMs: START_TIMEOUT_MS });
     // The user closed the desktop's dialog: nothing to report, like a screenshot.
     if (reply && reply.error === 'cancelled') return { ok: true, cancelled: true };
     if (!reply || reply.ok !== true) {
@@ -118,7 +137,10 @@ function createRecorder({
     };
     // The engine's pill is the indicator on this screen: the dashboards then show no card.
     const pill = look.badge && typeof host.has === 'function' && host.has('badge');
-    rec = { id: plan.id, file: plan.file, game: g, target, since: now(), info, every, webcam, pill, ending: null };
+    if (target === 'screen' && !Number.isInteger(mon.monitor)) mon = chosenScreen(mon, reply);
+    const recScreen = target === 'screen' && mon.screen ? { screen: mon.screen } : {};
+    const recPrimary = target === 'screen' && mon.primary ? { primary: true } : {};
+    rec = { id: plan.id, file: plan.file, game: g, target, ...recScreen, ...recPrimary, since: now(), info, every, webcam, pill, ending: null };
     // Asked for but refused (privacy setting, no microphone): the video goes on without it.
     const notes = {};
     if (wanted.mic && !info.mic) notes.noMic = true;
@@ -126,7 +148,7 @@ function createRecorder({
     if (wanted.sound && !info.sound) notes.noSound = true;
     if (webcam && !info.camera) notes.noCamera = true;
     if (where.missing === true) notes.folderMissing = true;
-    tell(onChange, { on: true, since: rec.since, target, ...(pill ? { pill } : {}), ...lapse, ...notes });
+    tell(onChange, { on: true, since: rec.since, target, ...recScreen, ...recPrimary, ...(pill ? { pill } : {}), ...lapse, ...notes });
     return { ok: true, recording: true, target, ...info, ...lapse, ...notes };
   }
 
@@ -136,7 +158,9 @@ function createRecorder({
     if (starting) return Promise.resolve({ ok: false, error: 'starting' });
     if (!host.available()) return Promise.resolve({ ok: false, error: 'unavailable' });
     const t = TARGETS.includes(target) ? target : 'screen';
-    const s = SCREENS.includes(screen) ? screen : 'active';
+    // "active" is the screen in use; "primary" the main one, for a key pressed on a dashboard
+    // that has a screen of its own, which would otherwise be the screen in use; else a screen's id.
+    const s = typeof screen === 'string' && screen.trim() ? screen.trim().slice(0, SCREEN_ID_MAX) : 'active';
     const e = LAPSE_EVERY.includes(every) ? every : 0;
     // A timelapse has no sound: minutes squeezed into seconds would be noise.
     const a = e ? 'silent' : AUDIO.includes(audio) ? audio : 'sound';
@@ -216,7 +240,7 @@ function createRecorder({
     stop,
     // A second press while the engine is still opening is not a stop.
     toggle: (opts) => (starting ? Promise.resolve({ ok: true, starting: true }) : rec ? stop() : start(opts)),
-    status: () => (rec ? { on: true, since: rec.since, target: rec.target, ...(rec.pill ? { pill: true } : {}), ...(rec.every ? { every: rec.every } : {}) } : { on: false }),
+    status: () => (rec ? { on: true, since: rec.since, target: rec.target, ...(rec.screen ? { screen: rec.screen } : {}), ...(rec.primary ? { primary: true } : {}), ...(rec.pill ? { pill: true } : {}), ...(rec.every ? { every: rec.every } : {}) } : { on: false }),
     // Shutdown: a recording in progress is finished and indexed, not lost.
     flush: () => (rec || starting ? stop() : Promise.resolve(null)),
   };

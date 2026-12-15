@@ -42,6 +42,8 @@ const CLASSIFIED = Object.freeze({
   'GET /hints': { remote: false },
   'POST /hints/seen': { remote: false },
   'POST /hints/reset': { remote: false },
+  // The screens a Record key can name: the Deck editor on a phone picks from them too.
+  'GET /capture/monitors': { remote: true },
   // The PC's screens went off or came back: only the PC knows.
   'POST /screens-off': { remote: false },
   // Pump screens: a phone may read and change them like the dashboard; the face page
