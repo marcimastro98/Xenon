@@ -47,3 +47,11 @@ test('every in-app question names words that every language has', () => {
   }
   assert.ok(keys >= 15, 'the keys were read');
 });
+
+// A name asked in the window comes after the click: a list redrawn right after the call
+// would still miss the preset just saved, one save behind.
+test('a list of presets is redrawn after the name is given, not before', () => {
+  const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+  assert.match(read('js/deck-editor/deck-editor.js'), /await window\.Deck\.saveKeyPreset\(collectKey\(true\), baseTitle\);\n\s+\}\n\s+fillKeyPresets\(\);/);
+  assert.match(read('js/deck/deck.js'), /await saveProfileAsPreset\(instanceId, p\.id, p\.name\); render\(tile, instanceId\);/);
+});

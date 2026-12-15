@@ -2142,7 +2142,7 @@
         tools.appendChild(ren);
         const save = el('button', 'deck-pmenu-tool'); save.type = 'button';
         save.innerHTML = SAVE_SVG; save.title = tr('deck_profile_save', 'Salva come preset');
-        save.addEventListener('click', (e) => { e.stopPropagation(); saveProfileAsPreset(instanceId, p.id, p.name); render(tile, instanceId); });
+        save.addEventListener('click', async (e) => { e.stopPropagation(); await saveProfileAsPreset(instanceId, p.id, p.name); render(tile, instanceId); });
         tools.appendChild(save);
         if (window.PresetShare && window.PresetShare.shareDeckProfile) {
           const share = el('button', 'deck-pmenu-tool'); share.type = 'button';
