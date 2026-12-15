@@ -82,33 +82,27 @@ function createRecorder({
   // 'primary' that cannot be told records the screen in use. A screen's id fails rather
   // than record another screen: 'no_monitor' only when the engine's list lacks it, since
   // the key then tells the person to plug the screen in; an engine that could not list fails as itself.
-  async function askMonitors() {
+  async function pickMonitor(screen) {
     const res = await host.request('monitors', {}, { timeoutMs: MONITORS_TIMEOUT_MS }).catch(() => null);
     const listed = !!res && res.ok !== false && Array.isArray(res.monitors);
-    return { res, listed, list: listed ? res.monitors : [] };
-  }
-  // A screen as the dashboards are told it: its id, so a Deck lights only the Record key
-  // of the screen that records, and whether it is the main one, for a key set to "main".
-  const named = (m, asked) => ({
-    screen: typeof m.id === 'string' && m.id ? m.id : asked,
-    primary: m.primary === true || asked === 'primary',
-  });
-  async function pickMonitor(screen) {
-    const { res, listed, list } = await askMonitors();
+    const list = listed ? res.monitors : [];
     const found = screen === 'primary' ? list.find((m) => m?.primary) : list.find((m) => m?.id === screen);
-    if (Number.isInteger(found?.index)) return { monitor: found.index, ...named(found, screen) };
+    if (Number.isInteger(found?.index)) {
+      return {
+        monitor: found.index,
+        screen: typeof found.id === 'string' && found.id ? found.id : screen,
+        primary: found.primary === true || screen === 'primary',
+      };
+    }
     if (screen === 'primary') return { screen: 'primary', primary: true };
     if (listed) return { error: 'no_monitor' };
     return { error: PASS_THROUGH.has(res?.error) ? res.error : 'failed' };
   }
   // The screen the engine chose itself (the screen in use, or a main screen it could not
-  // name before), from the number its reply carries. Unknown leaves the asked one.
-  async function chosenScreen(mon, index) {
-    const found = (await askMonitors()).list.find((m) => m?.index === index);
-    if (!found || typeof found.id !== 'string' || !found.id) return mon;
-    const seen = named(found, '');
-    return { ...mon, ...seen, primary: mon.primary === true || seen.primary };
-  }
+  // name before), as its reply names it. An engine that does not name it leaves the asked one.
+  const chosenScreen = (mon, reply) => (typeof reply.screen === 'string' && reply.screen
+    ? { ...mon, screen: reply.screen.slice(0, SCREEN_ID_MAX), primary: reply.primary === true }
+    : mon);
 
   async function open(target, audio, every, webcam, screen) {
     let mon = {};
@@ -143,9 +137,7 @@ function createRecorder({
     };
     // The engine's pill is the indicator on this screen: the dashboards then show no card.
     const pill = look.badge && typeof host.has === 'function' && host.has('badge');
-    if (target === 'screen' && !Number.isInteger(mon.monitor) && Number.isInteger(reply.monitor)) {
-      mon = await chosenScreen(mon, reply.monitor);
-    }
+    if (target === 'screen' && !Number.isInteger(mon.monitor)) mon = chosenScreen(mon, reply);
     const recScreen = target === 'screen' && mon.screen ? { screen: mon.screen } : {};
     const recPrimary = target === 'screen' && mon.primary ? { primary: true } : {};
     rec = { id: plan.id, file: plan.file, game: g, target, ...recScreen, ...recPrimary, since: now(), info, every, webcam, pill, ending: null };

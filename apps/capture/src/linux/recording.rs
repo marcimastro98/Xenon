@@ -146,9 +146,12 @@ impl Backend {
         };
         self.recording = Some(started);
         let (w, h) = rect.map_or((0, 0), |(_, _, w, h)| tuning.size(w, h));
+        // The screen by its name (its id here), so the server can tell which Record key it is.
+        let named = monitor.and_then(|i| self.monitor_list().into_iter().find(|m| m.index == i));
         let mut info = json!({
             "width": w, "height": h, "fps": tuning.fps, "hdr": false, "mic": sound.mic,
             "monitor": monitor, "exe": front.exe,
+            "screen": named.as_ref().map(|m| m.name.clone()), "primary": named.as_ref().map(|m| m.primary),
         });
         if let Some(o) = info.as_object_mut() {
             if sound.monitor.is_some() {

@@ -48,6 +48,7 @@ impl Backend {
             "width": mon.map_or(0, |m| m.width), "height": mon.map_or(0, |m| m.height),
             "fps": Value::Null, "hdr": false, "mic": mic,
             "monitor": mon.map(|m| m.index), "exe": front.exe,
+            "screen": mon.as_ref().map(|m| m.id.clone()), "primary": mon.as_ref().map(|m| m.primary),
         });
         if let (Some(o), true) = (info.as_object_mut(), req.get("webcam").is_some()) {
             o.insert("camera".into(), json!(false));
@@ -104,6 +105,7 @@ impl Backend {
             "width": width, "height": height, "fps": fps, "hdr": false,
             "sound": sound, "mic": opened.mic,
             "monitor": mon.map(|m| m.index), "exe": front.exe,
+            "screen": mon.as_ref().map(|m| m.id.clone()), "primary": mon.as_ref().map(|m| m.primary),
         });
         if let Some(o) = info.as_object_mut() {
             if let Some(s) = every {

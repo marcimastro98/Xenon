@@ -515,29 +515,29 @@ test('a saved screen is found by its id at every start, wherever the engine numb
 });
 
 test('the screen the engine chose is named to the dashboards, so only its Record key lights', async () => {
-  const monitors = [{ index: 0, id: WIN_A, primary: true }, { index: 1, id: WIN_B, primary: false }];
-  // The screen in use: the engine says which by its number, the list gives its id.
-  let { host, rec, changes } = setup({ startReply: { ok: true, width: 1, height: 1, fps: 60, monitor: 1 } });
-  answerMonitors(host, { monitors });
+  const started = (more) => ({ ok: true, width: 1, height: 1, fps: 60, monitor: 1, ...more });
+  // The screen in use: the engine's reply names it, with no question more to the engine.
+  let { host, rec, changes } = setup({ startReply: started({ screen: WIN_B, primary: false }) });
   assert.equal((await rec.start({ target: 'screen' })).ok, true);
-  assert.equal(host.requests.find((q) => q.cmd === 'record_start').body.monitor, undefined);
+  assert.deepEqual(host.requests.map((q) => q.cmd), ['record_start']);
   assert.equal(rec.status().screen, WIN_B);
   assert.equal(rec.status().primary, undefined);
   assert.equal(changes.find((c) => c.on).screen, WIN_B);
   await rec.stop();
 
-  // A main screen the engine could not tell before the start, told after it.
-  ({ host, rec } = setup({ startReply: { ok: true, width: 1, height: 1, fps: 60, monitor: 0 } }));
-  let calls = 0;
-  answerMonitors(host, { get monitors() { calls += 1; return calls === 1 ? [] : monitors; } });
-  assert.equal((await rec.start({ target: 'screen', screen: 'primary' })).ok, true);
-  assert.deepEqual([rec.status().screen, rec.status().primary], [WIN_A, true]);
-  await rec.stop();
+  // A main screen that could not be told before the start: the reply says which screen it
+  // was and whether it is the main one, and a screen that is not the main one is not called so.
+  for (const [primary, said] of [[true, true], [false, undefined]]) {
+    ({ host, rec } = setup({ startReply: started({ screen: WIN_A, primary }) }));
+    answerMonitors(host, { monitors: [] });
+    assert.equal((await rec.start({ target: 'screen', screen: 'primary' })).ok, true);
+    assert.deepEqual([rec.status().screen, rec.status().primary], [WIN_A, said]);
+    await rec.stop();
+  }
 
-  // A number the list lacks, a list that fails, a window: no screen is named, nothing fails.
-  for (const [list, target] of [[{ monitors: [{ index: 0, id: WIN_A }] }, 'screen'], [new Error('boom'), 'screen'], [{ monitors }, 'window']]) {
-    ({ host, rec } = setup({ startReply: { ok: true, width: 1, height: 1, fps: 60, monitor: 1 } }));
-    answerMonitors(host, list);
+  // An engine that does not name the screen, and a window: no screen is named, nothing fails.
+  for (const [reply, target] of [[started({}), 'screen'], [started({ screen: null }), 'screen'], [started({ screen: WIN_A }), 'window']]) {
+    ({ host, rec } = setup({ startReply: reply }));
     assert.equal((await rec.start({ target })).ok, true);
     assert.equal(rec.status().screen, undefined);
     await rec.stop();
