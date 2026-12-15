@@ -3296,6 +3296,7 @@ module.exports = {
   dlg_cancel: '취소',
   dlg_save: '저장',
   dlg_replace: '교체',
+  dlg_delete: '삭제',
   settings_bg_code_error: '코드 오류',
   settings_bg_code_nodraw: 'draw(ctx, t, w, h) 함수를 정의하세요.',
   settings_bg_code_note: '이 코드는 전체 화면 캔버스에 그리며 격리된 샌드박스에서 실행됩니다: 네트워크 없음, 대시보드·파일·설정 접근 없음. 계약: function draw(ctx, t, w, h)를 정의하세요. ctx는 2D 컨텍스트, t는 경과 초, w와 h는 픽셀 단위 크기입니다. 신뢰할 수 있는 사람의 배경만 가져오세요.',

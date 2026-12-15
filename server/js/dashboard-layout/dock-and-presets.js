@@ -199,7 +199,7 @@ async function saveTilePreset(gsId) {
   if (kind === 'widget') window.MyPresets?.withBrowserSetup(data, layout, gsId);
   const fallback = data.browser ? t('layout_widget_browser') : t('preset_kind_' + kind);
   const name = (typeof settingsPrompt === 'function')
-    ? await settingsPrompt({ title: t('layout_save_preset', 'Save as preset'), message: t('preset_name_prompt'), value: fallback, maxLength: 80 })
+    ? await settingsPrompt({ title: t('preset_save'), message: t('preset_name_prompt'), value: fallback, maxLength: 80 })
     : ((typeof prompt === 'function') ? prompt(t('preset_name_prompt'), fallback) : fallback);
   if (name === null) return;  // cancelled
   const list = getDashboardPresets().slice();
@@ -225,7 +225,7 @@ async function saveCurrentPagePreset() {
   if (!data) { if (typeof setSettingsStatus === 'function') setSettingsStatus('settings_error', 'error'); return; }
   const fallback = t('preset_kind_page');
   const name = (typeof settingsPrompt === 'function')
-    ? await settingsPrompt({ title: t('layout_save_preset', 'Save as preset'), message: t('preset_name_prompt'), value: fallback, maxLength: 80 })
+    ? await settingsPrompt({ title: t('preset_save'), message: t('preset_name_prompt'), value: fallback, maxLength: 80 })
     : ((typeof prompt === 'function') ? prompt(t('preset_name_prompt'), fallback) : fallback);
   if (name === null) return;
   const list = getDashboardPresets().slice();

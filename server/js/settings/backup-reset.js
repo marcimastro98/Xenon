@@ -11,7 +11,7 @@
 async function restartXenon() {
   const msg = t('settings_restart_confirm', 'Riavviare Xenon? Le tue impostazioni, i widget e gli sfondi restano: serve solo a ripulire eventuali blocchi.');
   const ok = (typeof settingsPrompt === 'function')
-    ? await settingsPrompt({ type: 'confirm', title: t('settings_restart_app', 'Riavvia Xenon'), message: msg, okLabel: t('settings_restart_app', 'Riavvia Xenon') })
+    ? await settingsPrompt({ type: 'confirm', title: t('settings_restart_app'), message: msg, okLabel: t('settings_restart_app') })
     : (typeof window.confirm !== 'function' || window.confirm(msg));
   if (!ok) return;
   setSettingsStatus('settings_restart_running', 'ok');

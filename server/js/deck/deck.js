@@ -225,10 +225,7 @@
     const profile = window.DeckModel.getProfile(durableConfig(instanceId), profileId);
     if (!profile) return;
     const suggested = defName || profile.name || tr('deck_profile_default', 'Profilo');
-    const label = tr('preset_name_prompt', 'Nome del preset:');
-    const name = (typeof settingsPrompt === 'function')
-      ? await settingsPrompt({ title: tr('layout_save_preset', 'Salva come preset'), message: label, value: suggested, maxLength: 80 })
-      : ((typeof prompt === 'function') ? prompt(label, suggested) : suggested);
+    const name = typeof settingsPrompt === 'function' ? await settingsPrompt({ title: tr('preset_save', 'Salva preset'), message: tr('preset_name_prompt', 'Nome del preset:'), value: suggested, maxLength: 80 }) : (typeof prompt === 'function' ? prompt(tr('preset_name_prompt', 'Nome del preset:'), suggested) : suggested);
     if (name === null) return;  // cancelled
     const list = readPresets().slice();
     list.push({ id: 'dp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: String(name || '').trim() || suggested, profile, createdAt: Date.now() });
@@ -351,10 +348,7 @@
   async function saveKeyPreset(keyObj, defName) {
     if (!keyObj || typeof keyObj !== 'object') return;
     const suggested = defName || keyObj.title || tr('deck_edit_name', 'Tasto');
-    const label = tr('preset_name_prompt', 'Nome del preset:');
-    const name = (typeof settingsPrompt === 'function')
-      ? await settingsPrompt({ title: tr('layout_save_preset', 'Salva come preset'), message: label, value: suggested, maxLength: 80 })
-      : ((typeof prompt === 'function') ? prompt(label, suggested) : suggested);
+    const name = typeof settingsPrompt === 'function' ? await settingsPrompt({ title: tr('preset_save', 'Salva preset'), message: tr('preset_name_prompt', 'Nome del preset:'), value: suggested, maxLength: 80 }) : (typeof prompt === 'function' ? prompt(tr('preset_name_prompt', 'Nome del preset:'), suggested) : suggested);
     if (name === null) return;  // cancelled
     const list = readKeyPresets().slice();
     list.push({ id: 'dk_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: String(name || '').trim() || suggested, key: keyObj, createdAt: Date.now() });
@@ -2334,10 +2328,7 @@
           const msg = keys
             ? tr('deck_purge_orphans_confirm_keys', 'Rimuovere i profili rimasti da Deck non più presenti? Perderai #n tasti già programmati, e non si possono recuperare. I Deck attuali non vengono toccati.').replace('#n', String(keys))
             : tr('deck_purge_orphans_confirm', 'Rimuovere i profili rimasti da Deck non più presenti sulla dashboard? I Deck attuali non vengono toccati.');
-          const ok = (typeof settingsPrompt === 'function')
-            ? await settingsPrompt({ type: 'confirm', danger: true, title: tr('deck_purge_orphans', 'Rimuovi Deck non più presenti'), message: msg, okLabel: tr('dlg_delete', 'Elimina') })
-            : (typeof confirm !== 'function' || confirm(msg));
-          if (!ok) return;
+          if (!(typeof settingsPrompt === 'function' ? await settingsPrompt({ type: 'confirm', danger: true, title: tr('deck_purge_orphans', 'Rimuovi Deck non più presenti'), message: msg, okLabel: tr('dlg_delete', 'Elimina') }) : typeof confirm !== 'function' || confirm(msg))) return;
           purgeOrphanInstances();
           render(tile, instanceId);
         });

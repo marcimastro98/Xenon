@@ -3261,6 +3261,7 @@ module.exports = {
   dlg_cancel: 'Cancelar',
   dlg_save: 'Guardar',
   dlg_replace: 'Substituir',
+  dlg_delete: 'Eliminar',
   settings_bg_code_error: 'Erro no código',
   settings_bg_code_nodraw: 'Define uma função draw(ctx, t, w, h).',
   settings_bg_code_note: 'O código pinta um canvas em ecrã inteiro e corre num sandbox isolado: sem rede, sem acesso ao painel, aos teus ficheiros ou às definições. Contrato: define function draw(ctx, t, w, h), ctx é o contexto 2D, t os segundos decorridos, w e h o tamanho em píxeis. Importa fundos apenas de pessoas de confiança.',

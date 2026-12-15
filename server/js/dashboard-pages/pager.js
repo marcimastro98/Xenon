@@ -162,8 +162,8 @@ function removeDashboardPage(id, options) {
     : 'Removing this page will remove its modules (you can restore them from the layout dock). Continue?';
   if (!opts.skipConfirm && hasModules) {
     if (typeof settingsPrompt === 'function') {
-      const title = (typeof t === 'function') ? t('layout_remove_page', 'Remove page') : 'Remove page';
-      const okLabel = (typeof t === 'function') ? t('dlg_delete', 'Delete') : 'Delete';
+      const title = (typeof t === 'function') ? t('layout_remove_page') : 'Remove page';
+      const okLabel = title;
       return settingsPrompt({ type: 'confirm', danger: true, title, message: msg, okLabel }).then((ok) => {
         if (!ok) return false;
         return removeDashboardPage(id, Object.assign({}, opts, { skipConfirm: true }));

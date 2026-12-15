@@ -3296,6 +3296,7 @@ module.exports = {
   dlg_cancel: '取消',
   dlg_save: '保存',
   dlg_replace: '替换',
+  dlg_delete: '删除',
   settings_bg_code_error: '代码错误',
   settings_bg_code_nodraw: '请定义函数 draw(ctx, t, w, h)。',
   settings_bg_code_note: '代码绘制在全屏画布上，并在隔离沙箱中运行：无网络，无法访问仪表盘、你的文件或设置。约定：定义 function draw(ctx, t, w, h)，ctx 是 2D 上下文，t 是经过的秒数，w 和 h 是以像素为单位的尺寸。请只导入你信任的人的背景。',

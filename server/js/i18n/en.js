@@ -3302,6 +3302,7 @@ module.exports = {
   dlg_cancel: 'Cancel',
   dlg_save: 'Save',
   dlg_replace: 'Replace',
+  dlg_delete: 'Delete',
   settings_bg_code_error: 'Code error',
   settings_bg_code_nodraw: 'Define a function draw(ctx, t, w, h).',
   settings_bg_code_note: 'The code paints a full-screen canvas and runs in an isolated sandbox: no network, no access to the dashboard, your files or your settings. Contract: define function draw(ctx, t, w, h), ctx is the 2D context, t the elapsed seconds, w and h the size in pixels. Only import backgrounds from people you trust.',

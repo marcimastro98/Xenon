@@ -3302,6 +3302,7 @@ module.exports = {
   dlg_cancel: 'Annulla',
   dlg_save: 'Salva',
   dlg_replace: 'Sostituisci',
+  dlg_delete: 'Elimina',
   settings_bg_code_error: 'Errore nel codice',
   settings_bg_code_nodraw: 'Definisci una funzione draw(ctx, t, w, h).',
   settings_bg_code_note: 'Il codice disegna su una canvas a schermo intero e gira in una sandbox isolata: nessuna rete, nessun accesso alla dashboard, ai tuoi file o alle impostazioni. Contratto: definisci function draw(ctx, t, w, h), ctx è il contesto 2D, t i secondi trascorsi, w e h la dimensione in pixel. Importa sfondi solo da persone di cui ti fidi.',

@@ -73,7 +73,7 @@ async function removeSecondScreenDisplay(btn) {
   const msg = (typeof t === 'function') ? t('second_screen_remove_confirm')
     : 'Remove the virtual second screen? Windows will close it and move any open windows back. You can re-create it anytime from here.';
   const ok = (typeof settingsPrompt === 'function')
-    ? await settingsPrompt({ type: 'confirm', danger: true, title: t('second_screen_remove', 'Remove virtual screen'), message: msg, okLabel: t('dlg_delete', 'Delete') })
+    ? await settingsPrompt({ type: 'confirm', danger: true, title: t('second_screen_remove'), message: msg, okLabel: t('second_screen_remove') })
     : (typeof confirm !== 'function' || confirm(msg));
   if (!ok) return;
   if (btn) btn.disabled = true;

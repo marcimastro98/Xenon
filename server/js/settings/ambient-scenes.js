@@ -94,7 +94,7 @@ async function deleteAmbientScene(id) {
   if (!target) return;
   const msg = t('ambient_scene_delete_confirm').replace('{name}', target.name || t('ambient_editor_untitled'));
   const ok = (typeof settingsPrompt === 'function')
-    ? await settingsPrompt({ type: 'confirm', danger: true, title: t('dlg_delete', 'Delete'), message: msg, okLabel: t('dlg_delete', 'Delete') })
+    ? await settingsPrompt({ type: 'confirm', danger: true, title: t('ambient_scene_delete'), message: msg, okLabel: t('dlg_delete') })
     : (typeof window.confirm !== 'function' || window.confirm(msg));
   if (!ok) return;
   const next = scenes.filter(s => s && s.id !== id);
