@@ -2,6 +2,32 @@
   "_note": "Xenon community gallery catalog. Rendered by docs/index.html and served to the app via GET /api/community/catalog. Entries are moderated: submit yours with a PR (see README.md in this folder). Every field is re-validated by the app before display, and installing always goes through the normal import preview. Entries with a 'limited' block are limited-edition drops: reservation-only (via Discord), carry no code, and set total/claimed copies — claimed>=total is sold out.",
   "entries": [
     {
+      "id": "sonar-dials",
+      "kind": "widget",
+      "name": "Sonar Dials",
+      "author": "fanatic789",
+      "description": "SteelSeries GG Sonar as big touch dials, the way Stream Deck knobs drive it. One dial per channel (Master, Game, Chat, Media, Aux, Mic): drag up or right for louder, tap the dial to mute, like pressing a Stream Deck dial. ChatMix slider with a centre detent, Classic/Streamer switch, and in Streamer mode a choice between your own mix and the stream mix. Every dial, the ChatMix bar and the mode switch can be hidden in the widget's options. Fits a full Edge, a half or a thin strip. Needs Xenon 5.4.0+ with SteelSeries Sonar turned on in Settings → Streaming. No local script needed.",
+      "category": "media",
+      "topic": "music-video",
+      "tags": [
+        "sonar",
+        "steelseries",
+        "mixer",
+        "audio",
+        "dials"
+      ],
+      "version": "1.1.0",
+      "pkgId": "sonar-dials",
+      "preview": {
+        "accent": "#ff5a1f",
+        "bg": "#0b0d10",
+        "text": "#eef0f3"
+      },
+      "shots": 3,
+      "addedAt": "2026-12-16",
+      "codeFile": true
+    },
+    {
       "id": "discord-voice-widget",
       "kind": "widget",
       "name": "Discord Voice Widget",
