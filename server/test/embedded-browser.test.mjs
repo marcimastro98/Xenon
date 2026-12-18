@@ -777,9 +777,12 @@ function makeHiddenPageWS(state) {
   };
 }
 
+// No test on this host wants a stall: a 40 ms wait for the first frame was overrun on a loaded
+// macOS runner and restarted a stream that was fine. A page never made visible still fails each
+// test, through its frame count or its focus state, whatever this wait is.
 function hiddenPageHost(state, counts) {
   return eb.createEmbeddedBrowser({
-    WebSocketImpl: makeHiddenPageWS(state), idleMs: 10000, frameWaitMs: 40,
+    WebSocketImpl: makeHiddenPageWS(state), idleMs: 10000, frameWaitMs: 2000,
     launch: async () => { counts.launches += 1; return { proc: { on() {}, kill() { counts.kills += 1; }, unref() {} }, wsUrl: 'ws://x' }; },
   });
 }
