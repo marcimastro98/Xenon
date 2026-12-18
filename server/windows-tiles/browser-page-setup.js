@@ -1,7 +1,7 @@
 'use strict';
 // What the embedded browser does to a page it has just attached or wants to hear and see: it
 // presents itself as the installed Edge, adds the audio gate, sets the size, opens or closes
-// the sound, and forces one frame.
+// the sound, keeps a shown page visible, and forces one frame.
 
 const { STEALTH_SHIM, AUDIO_SHIM } = require('./browser-page-shims.js');
 
@@ -86,7 +86,17 @@ function makePageSetup({ edge, activeSession, send }) {
     } catch (e) { /* best effort */ }
   }
 
-  return { setPageMuted, applyAudio, setupPage, forceFrame };
+  // A screencast does not keep its page visible, and Chromium composites only a visible page:
+  // a page the system turned `hidden` (macOS, #201) froze its tile on the last picture while
+  // its scripts kept running. Focus emulation holds the page visible and focused for as long
+  // as this session stays attached. Asked only while the tile is shown, so a tile off screen
+  // goes back to the system's visibility and costs what it did before.
+  function keepVisible(session, visible) {
+    if (!session) return Promise.resolve();
+    return send('Emulation.setFocusEmulationEnabled', { enabled: !!visible }, session).catch(() => {});
+  }
+
+  return { setPageMuted, applyAudio, setupPage, forceFrame, keepVisible };
 }
 
 module.exports = { makePageSetup };

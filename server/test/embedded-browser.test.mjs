@@ -743,3 +743,127 @@ test('Edge is restarted for a stall at most once per window (#144)', async () =>
     assert.equal(counts.kills, 1, 'a page that stalls again does not restart Edge again');
   } finally { host.shutdown(); }
 });
+
+// #201: on macOS the page Edge streams could turn `hidden` hours into a healthy stream. A hidden
+// page composites nothing, so the tile froze on its last picture while the page kept running.
+// A screencast alone does not keep a page visible; focus emulation does, for as long as the
+// session that asked for it stays attached. This fake paints a session only while it has it.
+function makeHiddenPageWS(state) {
+  const Base = makeFakeWS(false);
+  return class HiddenPageWS extends Base {
+    paint(sessionId) {
+      if (!state.focused.has(sessionId)) return;
+      setTimeout(() => this._emit('message', { data: JSON.stringify({
+        method: 'Page.screencastFrame', sessionId,
+        params: { data: 'CCCC', metadata: {}, sessionId: 1 },
+      }) }), 0);
+    }
+    send(raw) {
+      const m = JSON.parse(raw);
+      state.log.push({ method: m.method, sessionId: m.sessionId, params: m.params });
+      if (m.method === 'Emulation.setFocusEmulationEnabled') {
+        if (m.params.enabled) state.focused.add(m.sessionId); else state.focused.delete(m.sessionId);
+      }
+      if (m.method === 'Page.startScreencast') { state.starts += 1; this.paint(m.sessionId); }
+      if (m.method === 'Emulation.setDeviceMetricsOverride') this.paint(m.sessionId);
+      return super.send(raw);
+    }
+  };
+}
+
+function hiddenPageHost(state, counts) {
+  return eb.createEmbeddedBrowser({
+    WebSocketImpl: makeHiddenPageWS(state), idleMs: 10000, frameWaitMs: 40,
+    launch: async () => { counts.launches += 1; return { proc: { on() {}, kill() { counts.kills += 1; }, unref() {} }, wsUrl: 'ws://x' }; },
+  });
+}
+
+const focusCalls = (state, sessionId) => state.log
+  .filter((c) => c.method === 'Emulation.setFocusEmulationEnabled' && c.sessionId === sessionId)
+  .map((c) => c.params.enabled);
+
+test('a page the system reports hidden still paints while its tile is shown (#201)', async () => {
+  const state = { starts: 0, focused: new Set(), log: [] };
+  const counts = { launches: 0, kills: 0 };
+  const host = hiddenPageHost(state, counts);
+  try {
+    let frames = 0;
+    await host.open('a', 'example.com', 400, 300, 1, () => { frames += 1; });
+    await host.startScreencast('a');
+    await delay(10);
+    assert.ok(frames >= 1, 'the hidden page painted the tile');
+    assert.equal(state.starts, 1, 'no stall recovery was needed');
+    assert.equal(counts.kills, 0, 'Edge was kept');
+
+    const session = host._tiles.get('a').pages[0].sessionId;
+    const methods = state.log.filter((c) => c.sessionId === session).map((c) => c.method);
+    assert.ok(methods.indexOf('Emulation.setFocusEmulationEnabled') < methods.indexOf('Page.startScreencast'),
+      'the page is made visible before its stream starts, so the first frame can paint');
+  } finally { host.shutdown(); }
+});
+
+test('a tile that stops streaming lets its page go back to the system visibility (#201)', async () => {
+  const state = { starts: 0, focused: new Set(), log: [] };
+  const counts = { launches: 0, kills: 0 };
+  const host = hiddenPageHost(state, counts);
+  try {
+    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    const session = host._tiles.get('a').pages[0].sessionId;
+    await host.startScreencast('a');
+    await host.stopScreencast('a');
+    await delay(10);
+    assert.deepEqual(focusCalls(state, session), [true, false]);
+  } finally { host.shutdown(); }
+});
+
+test('a popup on top takes the visibility from its opener and gives it back (#201)', async () => {
+  const state = { starts: 0, focused: new Set(), log: [] };
+  const counts = { launches: 0, kills: 0 };
+  let wsInstance = null;
+  const Hidden = makeHiddenPageWS(state);
+  class DriveWS extends Hidden { constructor(...a) { super(...a); wsInstance = this; } }
+  const host = eb.createEmbeddedBrowser({
+    WebSocketImpl: DriveWS, idleMs: 10000, frameWaitMs: 40,
+    launch: async () => ({ proc: { on() {}, kill() { counts.kills += 1; }, unref() {} }, wsUrl: 'ws://x' }),
+  });
+  try {
+    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    await host.startScreencast('a');
+    const tile = host._tiles.get('a');
+    const base = tile.pages[0];
+    wsInstance._emit('message', { data: JSON.stringify({
+      method: 'Target.targetCreated',
+      params: { targetInfo: { targetId: 'PT-201', type: 'page', openerId: base.targetId } },
+    }) });
+    await delay(60);
+    const popup = tile.pages[1];
+    assert.ok(popup, 'the popup is stacked');
+    assert.deepEqual(focusCalls(state, base.sessionId), [true, false], 'the covered opener is let go');
+    assert.deepEqual(focusCalls(state, popup.sessionId), [true], 'the popup on top is kept visible');
+
+    wsInstance._emit('message', { data: JSON.stringify({
+      method: 'Target.targetDestroyed', params: { targetId: 'PT-201' } }) });
+    await delay(60);
+    assert.deepEqual(focusCalls(state, base.sessionId), [true, false, true], 'the opener is visible again');
+    assert.equal(counts.kills, 0);
+  } finally { host.shutdown(); }
+});
+
+test('a stream stopped and started again at once leaves the shown page visible (#201)', async () => {
+  // The dashboard hides and shows a group in one go, so a stop and a start for the same tile
+  // reach the host together. The stop's "let it rest" must never land after the start's "keep
+  // it visible", or the shown tile is hidden, stalls, and Edge is restarted for every tile.
+  const state = { starts: 0, focused: new Set(), log: [] };
+  const counts = { launches: 0, kills: 0 };
+  const host = hiddenPageHost(state, counts);
+  try {
+    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    await host.startScreencast('a');
+    const session = host._tiles.get('a').pages[0].sessionId;
+    await Promise.all([host.stopScreencast('a'), host.startScreencast('a')]);
+    await delay(60);
+    assert.equal(host._tiles.get('a').streaming, true);
+    assert.equal(state.focused.has(session), true, 'the shown page is still kept visible');
+    assert.equal(counts.kills, 0, 'Edge was kept');
+  } finally { host.shutdown(); }
+});

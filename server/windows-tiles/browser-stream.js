@@ -4,7 +4,7 @@
 
 function makeStream({
   frameWaitMs, stallRestartGapMs, edge, tiles, killBrowser, activeSession, screencastParams,
-  nextFrame, releaseFrameWaiters, applyAudio, forceFrame, send,
+  nextFrame, releaseFrameWaiters, applyAudio, forceFrame, keepVisible, send,
 }) {
   async function startScreencast(tileId) {
     const tile = tiles.get(tileId);
@@ -23,6 +23,8 @@ function makeStream({
         // Watched from before the start: Edge may push the first frame ahead of
         // the command's own answer.
         painted = nextFrame(tile, frameWaitMs);
+        // Visible first: a page the system hid paints nothing, not even the forced frame (#201).
+        await keepVisible(activeSession(tile), true);
         await send('Page.startScreencast', screencastParams(tile), activeSession(tile));
         // `Page.startScreencast` only pushes frames on a compositor change. On an
         // already-painted, static page — the common case after the tile flips
@@ -99,7 +101,10 @@ function makeStream({
     releaseFrameWaiters(tile);
     tile.audible = false;        // no longer the viewed tab — silence it
     applyAudio(tile);
-    await send('Page.stopScreencast', {}, activeSession(tile)).catch(() => {});
+    // Both sent now, not one after the other's answer: a start for this tile that arrives
+    // meanwhile must find its "visible" after this "rest", or the shown page stays hidden.
+    const session = activeSession(tile);
+    await Promise.all([send('Page.stopScreencast', {}, session).catch(() => {}), keepVisible(session, false)]);
   }
 
   return { startScreencast, stopScreencast };

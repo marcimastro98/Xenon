@@ -6,7 +6,7 @@ const { FRAME_INTERVAL_MS } = require('./browser-render-size.js');
 
 function makeTargets({
   edge, tiles, bySession, orphanSweep, scratchTargets, pendingAdoption, activeSession,
-  releaseFrameWaiters, setPageMuted, applyAudio, setupPage, send, startScreencast,
+  releaseFrameWaiters, setPageMuted, applyAudio, setupPage, keepVisible, send, startScreencast,
 }) {
   function onEvent(method, params, sessionId) {
     if (method === 'Target.targetCreated') { onTargetCreated(params.targetInfo || {}); return; }
@@ -102,7 +102,10 @@ function makeTargets({
     // Silence + stop streaming the opener while the popup is on top.
     const openerSession = activeSession(tile);
     if (openerSession) setPageMuted(openerSession, true);
-    if (tile.streaming && openerSession) send('Page.stopScreencast', {}, openerSession).catch(() => {});
+    if (tile.streaming && openerSession) {
+      send('Page.stopScreencast', {}, openerSession).catch(() => {});
+      keepVisible(openerSession, false);   // covered now; startScreencast gives it back when the popup closes
+    }
     tile.pages.push({ targetId, sessionId });
     bySession.set(sessionId, tileId);
     try { await setupPage(sessionId, tile); } catch (e) { /* best effort */ }

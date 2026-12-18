@@ -167,7 +167,7 @@ function createEmbeddedBrowser(opts) {
   } = makeConnection({ WebSocketImpl, idleMs, cmdTimeoutMs, navTimeoutMs, edge, launch, pending, tiles, bySession, orphanSweep, scratchTargets, pendingAdoption, createTargetWindow, onMessage, clearResizeSettle, releaseFrameWaiters, checkAlive });
 
   const {
-    setPageMuted, applyAudio, setupPage, forceFrame,
+    setPageMuted, applyAudio, setupPage, forceFrame, keepVisible,
   } = makePageSetup({ edge, activeSession, send });
 
   // One command went unanswered. A browser-level question Edge answers at once
@@ -264,11 +264,11 @@ function createEmbeddedBrowser(opts) {
 
   const {
     startScreencast, stopScreencast,
-  } = makeStream({ frameWaitMs, stallRestartGapMs, edge, tiles, killBrowser, activeSession, screencastParams, nextFrame, releaseFrameWaiters, applyAudio, forceFrame, send });
+  } = makeStream({ frameWaitMs, stallRestartGapMs, edge, tiles, killBrowser, activeSession, screencastParams, nextFrame, releaseFrameWaiters, applyAudio, forceFrame, keepVisible, send });
 
   const {
     onEvent, scheduleOrphanSweep, sweepOrphanTargets,
-  } = makeTargets({ edge, tiles, bySession, orphanSweep, scratchTargets, pendingAdoption, activeSession, releaseFrameWaiters, setPageMuted, applyAudio, setupPage, send, startScreencast });
+  } = makeTargets({ edge, tiles, bySession, orphanSweep, scratchTargets, pendingAdoption, activeSession, releaseFrameWaiters, setPageMuted, applyAudio, setupPage, keepVisible, send, startScreencast });
 
   const {
     setSize, input, navHistory, reload, clearData, closeTile,
