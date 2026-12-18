@@ -231,9 +231,10 @@ test('"not applied" clears once Sonar is a new process, the switch goes off, or 
     const rig = await startRig();
     let failMode = false;
     let slowPut = null;
+    let putReached = () => {};
     const request = async (target, what) => {
       if (failMode && what.path === '/mode') { failMode = false; throw Object.assign(new Error('timeout'), { code: 'timeout' }); }
-      if (slowPut && what.method === 'PUT') { const wait = slowPut; slowPut = null; await wait; }
+      if (slowPut && what.method === 'PUT') { const wait = slowPut; slowPut = null; putReached(); await wait; }
       return loopbackRequest(target, what);
     };
     const sonar = createSonar(on, { corePropsFile: rig.file, request });
@@ -247,8 +248,10 @@ test('"not applied" clears once Sonar is a new process, the switch goes off, or 
       sonar.close();
       let release;
       slowPut = new Promise((r) => { release = r; });
+      // The other request fails only once the write is in flight, not after a fixed wait a slow runner overran.
+      const inFlight = new Promise((r) => { putReached = r; });
       const write = sonar.runAction(op({ type: 'sonarVolume', channel: 'game', value: '30' }));
-      await new Promise((r) => setTimeout(r, 20));
+      await inFlight;
       failMode = true;
       await sonar.read();
       release();
