@@ -1547,7 +1547,7 @@
       own.appendChild(sparks);
       paintSparksRow(sparks);
       stopCredits = XenonCredits.onChange(() => paintSparksRow(sparks));
-      XenonCredits.refresh(false);
+      XenonCredits.refresh(XenonCredits.state.status !== 'ok');   // a code saved a moment ago must show now, not in a minute
     }
     // The person's Bit in its room, with its shop (bit-companion/room.js), marked with the Bit itself.
     if (window.BitRoom) { const mark = el('span', 'cgal-ic'); window.BitApp?.showIcon(mark, 'idle'); own.appendChild(railRow('__bit', t('mybit_title', 'Your Bit'), mark)); }

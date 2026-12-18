@@ -139,6 +139,8 @@
 .cst-view .sparks-shop .sparks-pack:hover { border: 0; background: var(--cst-on); }
 .cst-view .sparks-shop .sparks-pack.is-best { border: 0; background: var(--cst-on); }
 .cst-view .sparks-plan-btn { border: 0; border-radius: 10px; color: var(--cst-key-ink); background: var(--cst-key); }
+/* Hover keeps the green key and lifts it a little: the grey hover of the other Store buttons made dark text on grey, with the glow. */
+.cst-view .sparks-plan-btn:hover:not(:disabled) { background: var(--cst-key); filter: brightness(1.1); box-shadow: none; }
 
 /* Supporters: the sheet for a PC with no code. Real packs on top, the price under
    them, what a month buys in two columns, the one green key. */
