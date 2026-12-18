@@ -445,6 +445,265 @@
   "url": "https://github.com/marcimastro98/Xenon/releases/latest",
   "releases": [
     {
+      "version": "5.4.0",
+      "news": [
+        {
+          "title": {
+            "it": "SteelSeries Sonar da Xenon (Beta)",
+            "en": "SteelSeries Sonar from Xenon (Beta)",
+            "es": "SteelSeries Sonar desde Xenon (Beta)",
+            "fr": "SteelSeries Sonar depuis Xenon (Bêta)",
+            "de": "SteelSeries Sonar aus Xenon (Beta)",
+            "pt": "SteelSeries Sonar a partir do Xenon (Beta)",
+            "ru": "SteelSeries Sonar из Xenon (бета)",
+            "nl": "SteelSeries Sonar vanuit Xenon (bèta)",
+            "ko": "Xenon에서 SteelSeries Sonar 제어 (베타)",
+            "ja": "Xenon から SteelSeries Sonar を操作（ベータ）",
+            "zh": "在 Xenon 中控制 SteelSeries Sonar(测试版)"
+          },
+          "text": {
+            "it": "Accendilo in Impostazioni → Streaming: il widget Sonar ha volume e muto per Gioco, Chat, Media, Aux, microfono e master, il ChatMix e la modalità Streamer. Anche i tasti del Deck e Bit.",
+            "en": "Turn it on in Settings → Streaming: the Sonar widget has volume and mute for Game, Chat, Media, Aux, the microphone and the master, ChatMix and Streamer mode. Deck keys and Bit can do it too.",
+            "es": "Actívalo en Ajustes → Streaming: el widget Sonar tiene volumen y silencio para Juego, Chat, Media, Aux, el micrófono y el máster, ChatMix y el modo Streamer. También las teclas del Deck y Bit.",
+            "fr": "Activez-le dans Réglages → Streaming : le widget Sonar a le volume et la sourdine pour Jeu, Chat, Média, Aux, le micro et le master, le ChatMix et le mode Streamer. Les touches du Deck et Bit aussi.",
+            "de": "Schalte es unter Einstellungen → Streaming ein: Das Sonar-Widget hat Lautstärke und Stummschaltung für Spiel, Chat, Medien, Aux, Mikrofon und Master, ChatMix und den Streamer-Modus. Deck-Tasten und Bit können es auch.",
+            "pt": "Ative-o em Definições → Streaming: o widget Sonar tem volume e silêncio para Jogo, Chat, Media, Aux, o microfone e o master, o ChatMix e o modo Streamer. As teclas do Deck e o Bit também.",
+            "ru": "Включите в «Настройки → Стриминг»: в виджете Sonar громкость и отключение звука для Игры, Чата, Медиа, Aux, микрофона и мастера, ChatMix и режим Streamer. Клавиши Deck и Bit тоже умеют.",
+            "nl": "Zet het aan in Instellingen → Streaming: de Sonar-widget heeft volume en dempen voor Game, Chat, Media, Aux, de microfoon en de master, ChatMix en de Streamer-modus. Deck-toetsen en Bit ook.",
+            "ko": "설정 → 스트리밍에서 켜세요. Sonar 위젯에서 게임, 채팅, 미디어, Aux, 마이크, 마스터의 볼륨과 음소거, ChatMix, 스트리머 모드를 다룹니다. Deck 키와 Bit도 할 수 있습니다.",
+            "ja": "設定 → ストリーミングでオンにします。Sonar ウィジェットで ゲーム、チャット、メディア、Aux、マイク、マスターの音量とミュート、ChatMix、ストリーマーモードを操作できます。Deck のキーと Bit からも使えます。",
+            "zh": "在 设置 → 直播 中开启:Sonar 小组件可调节游戏、聊天、媒体、Aux、麦克风和主音量的音量与静音,以及 ChatMix 和主播模式。Deck 按键和 Bit 也可以。"
+          }
+        },
+        {
+          "title": {
+            "it": "Salva un riquadro Browser e riaggiungilo",
+            "en": "Save a Browser tile and add it again",
+            "es": "Guarda un panel Navegador y añádelo de nuevo",
+            "fr": "Enregistrez une tuile Navigateur et rajoutez-la",
+            "de": "Eine Browser-Kachel speichern und wieder hinzufügen",
+            "pt": "Guarde um painel Navegador e adicione-o de novo",
+            "ru": "Сохраните плитку «Браузер» и добавляйте снова",
+            "nl": "Bewaar een Browser-tegel en voeg hem opnieuw toe",
+            "ko": "브라우저 타일을 저장하고 다시 추가",
+            "ja": "ブラウザタイルを保存して、また追加",
+            "zh": "保存浏览器磁贴并再次添加"
+          },
+          "text": {
+            "it": "In modalità modifica, il segnalibro sul riquadro lo salva con il suo indirizzo: lo ritrovi in I miei preset quando aggiungi un riquadro o una scheda.",
+            "en": "In Layout mode, the bookmark on the tile saves it with its address: you find it under My presets when you add a tile or a tab.",
+            "es": "En el modo de edición, el marcador del panel lo guarda con su dirección: lo encuentras en Mis preajustes al añadir un panel o una pestaña.",
+            "fr": "En mode édition, le signet sur la tuile l'enregistre avec son adresse : vous la retrouvez dans Mes préréglages en ajoutant une tuile ou un onglet.",
+            "de": "Im Bearbeitungsmodus speichert das Lesezeichen auf der Kachel sie mit ihrer Adresse: Du findest sie unter „Meine Presets“, wenn du eine Kachel oder einen Tab hinzufügst.",
+            "pt": "No modo de edição, o marcador no painel guarda-o com o seu endereço: encontra-o em As minhas predefinições ao adicionar um painel ou um separador.",
+            "ru": "В режиме правки закладка на плитке сохраняет её вместе с адресом: она появится в «Моих пресетах», когда вы добавляете плитку или вкладку.",
+            "nl": "In de bewerkmodus bewaart de bladwijzer op de tegel hem met zijn adres: je vindt hem onder Mijn voorinstellingen als je een tegel of tabblad toevoegt.",
+            "ko": "편집 모드에서 타일의 북마크를 누르면 주소와 함께 저장됩니다. 타일이나 탭을 추가할 때 내 프리셋에서 찾을 수 있습니다.",
+            "ja": "編集モードでタイルのブックマークを押すと、アドレスごと保存されます。タイルやタブを追加するときに「マイプリセット」に出てきます。",
+            "zh": "在编辑模式中,点磁贴上的书签即可连同网址一起保存:添加磁贴或标签页时可在\"我的预设\"中找到。"
+          }
+        },
+        {
+          "title": {
+            "it": "La tasca di Bit, più comoda",
+            "en": "Bit's pocket, easier to use",
+            "es": "El bolsillo de Bit, más cómodo",
+            "fr": "La poche de Bit, plus pratique",
+            "de": "Bits Tasche, einfacher zu benutzen",
+            "pt": "O bolso do Bit, mais fácil de usar",
+            "ru": "Карман Bit стал удобнее",
+            "nl": "Bits zak, makkelijker in gebruik",
+            "ko": "더 쓰기 쉬워진 Bit 포켓",
+            "ja": "使いやすくなった Bit のポケット",
+            "zh": "更好用的 Bit 口袋"
+          },
+          "text": {
+            "it": "Tocca Bit: tasti rotondi che si accendono, e una domanda veloce che Bit risponde lì. Su un Mac con la notch la tasca cresce dal nero della fotocamera e si fa da parte quando vai nella barra dei menu.",
+            "en": "Tap Bit: round keys that light up, and a quick question Bit answers right there. On a Mac with a notch the pocket grows out of the camera's black and steps aside when you reach for the menu bar.",
+            "es": "Toca a Bit: teclas redondas que se iluminan y una pregunta rápida que Bit responde ahí mismo. En un Mac con notch el bolsillo crece desde el negro de la cámara y se aparta cuando vas a la barra de menús.",
+            "fr": "Touchez Bit : des touches rondes qui s'allument, et une question rapide à laquelle Bit répond sur place. Sur un Mac à encoche, la poche sort du noir de la caméra et s'écarte quand vous allez vers la barre des menus.",
+            "de": "Tippe auf Bit: runde Tasten, die aufleuchten, und eine schnelle Frage, die Bit gleich dort beantwortet. Auf einem Mac mit Notch wächst die Tasche aus dem Schwarz der Kamera und weicht aus, wenn du zur Menüleiste gehst.",
+            "pt": "Toque no Bit: teclas redondas que se acendem e uma pergunta rápida que o Bit responde ali mesmo. Num Mac com notch o bolso cresce a partir do preto da câmara e afasta-se quando vai à barra de menus.",
+            "ru": "Нажмите на Bit: круглые клавиши, которые подсвечиваются, и быстрый вопрос, на который Bit отвечает прямо там. На Mac с вырезом карман вырастает из черноты камеры и отходит, когда вы тянетесь к строке меню.",
+            "nl": "Tik op Bit: ronde toetsen die oplichten, en een snelle vraag die Bit daar meteen beantwoordt. Op een Mac met notch groeit de zak uit het zwart van de camera en gaat opzij als je naar de menubalk gaat.",
+            "ko": "Bit을 누르면 불이 켜지는 둥근 키와, Bit이 바로 답하는 빠른 질문 칸이 나옵니다. 노치가 있는 Mac에서는 포켓이 카메라의 검은 부분에서 자라나고, 메뉴 막대로 가면 비켜 줍니다.",
+            "ja": "Bit をタップすると、点灯する丸いキーと、Bit がその場で答える質問欄が出ます。ノッチのある Mac では、ポケットがカメラの黒い部分から広がり、メニューバーに向かうとよけてくれます。",
+            "zh": "点一下 Bit:会亮起的圆形按键,还能输入快速问题让 Bit 当场回答。在带刘海的 Mac 上,口袋从摄像头的黑色区域长出,鼠标移向菜单栏时会自动让开。"
+          }
+        },
+        {
+          "title": {
+            "it": "Registra lo schermo che vuoi",
+            "en": "Record the screen you want",
+            "es": "Graba la pantalla que quieras",
+            "fr": "Enregistrez l'écran que vous voulez",
+            "de": "Nimm den Bildschirm auf, den du willst",
+            "pt": "Grave o ecrã que quiser",
+            "ru": "Записывайте нужный экран",
+            "nl": "Neem het scherm op dat je wilt",
+            "ko": "원하는 화면 녹화",
+            "ja": "好きな画面を録画",
+            "zh": "录制你想要的屏幕"
+          },
+          "text": {
+            "it": "Il tasto Registra video del Deck può registrare lo schermo principale o uno scelto per nome, e lo ritrova anche dopo che lo spegni e riaccendi.",
+            "en": "The Deck's Record video key can record the main screen or one you pick by name, and finds it again after you turn it off and on.",
+            "es": "La tecla Grabar vídeo del Deck puede grabar la pantalla principal o una elegida por nombre, y la encuentra aunque la apagues y enciendas.",
+            "fr": "La touche Enregistrer la vidéo du Deck peut enregistrer l'écran principal ou un écran choisi par son nom, et le retrouve après l'avoir éteint et rallumé.",
+            "de": "Die Deck-Taste „Video aufnehmen“ kann den Hauptbildschirm oder einen nach Namen gewählten aufnehmen und findet ihn auch nach dem Aus- und Einschalten wieder.",
+            "pt": "A tecla Gravar vídeo do Deck pode gravar o ecrã principal ou um escolhido pelo nome, e volta a encontrá-lo depois de o desligar e ligar.",
+            "ru": "Клавиша Deck «Записать видео» может записывать основной экран или выбранный по имени и находит его снова после выключения и включения.",
+            "nl": "De Deck-toets Video opnemen kan het hoofdscherm opnemen of een scherm dat je op naam kiest, en vindt het terug nadat je het uit- en aanzet.",
+            "ko": "Deck의 동영상 녹화 키로 주 화면이나 이름으로 고른 화면을 녹화할 수 있고, 화면을 껐다 켜도 다시 찾습니다.",
+            "ja": "Deck の「動画を録画」キーで、メイン画面または名前で選んだ画面を録画できます。電源を入れ直しても同じ画面を見つけます。",
+            "zh": "Deck 的\"录制视频\"键可以录制主屏幕或按名称选择的屏幕,屏幕关了再开也能重新找到。"
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "area": {
+            "it": "Prestazioni in gioco",
+            "en": "Game performance",
+            "es": "Rendimiento en juego",
+            "fr": "Performances en jeu",
+            "de": "Spielleistung",
+            "pt": "Desempenho em jogo",
+            "ru": "Производительность в игре",
+            "nl": "Spelprestaties",
+            "ko": "게임 성능",
+            "ja": "ゲームパフォーマンス",
+            "zh": "游戏性能"
+          },
+          "text": {
+            "it": "Su Windows gli FPS restano a schermo per tutta la partita, senza numeri impossibili, e si vedono subito dopo aver attivato i sensori, senza uscire da Windows.",
+            "en": "On Windows the FPS stay on screen for the whole game, with no impossible numbers, and show right after you enable the sensors, with no sign-out.",
+            "es": "En Windows los FPS se quedan en pantalla toda la partida, sin números imposibles, y aparecen nada más activar los sensores, sin cerrar sesión.",
+            "fr": "Sous Windows les FPS restent à l'écran pendant toute la partie, sans nombres impossibles, et s'affichent dès que vous activez les capteurs, sans fermer la session.",
+            "de": "Unter Windows bleiben die FPS das ganze Spiel über sichtbar, ohne unmögliche Werte, und erscheinen gleich nach dem Aktivieren der Sensoren, ohne Abmelden.",
+            "pt": "No Windows os FPS ficam no ecrã durante todo o jogo, sem números impossíveis, e aparecem logo depois de ativar os sensores, sem terminar sessão.",
+            "ru": "В Windows FPS остаются на экране всю игру, без невозможных чисел, и появляются сразу после включения датчиков, без выхода из системы.",
+            "nl": "Op Windows blijven de FPS het hele spel in beeld, zonder onmogelijke getallen, en verschijnen ze meteen nadat je de sensoren aanzet, zonder afmelden.",
+            "ko": "Windows에서 FPS가 게임 내내 화면에 남고 말이 안 되는 숫자도 나오지 않으며, 센서를 켜면 로그아웃 없이 바로 보입니다.",
+            "ja": "Windows で FPS がゲーム中ずっと表示され、ありえない数字も出なくなりました。センサーを有効にすれば、サインアウトせずにすぐ表示されます。",
+            "zh": "在 Windows 上,FPS 会在整局游戏中一直显示,不再出现离谱的数字,并且开启传感器后无需注销即可立即显示。"
+          }
+        },
+        {
+          "area": {
+            "it": "Xeneon Edge",
+            "en": "Xeneon Edge",
+            "es": "Xeneon Edge",
+            "fr": "Xeneon Edge",
+            "de": "Xeneon Edge",
+            "pt": "Xeneon Edge",
+            "ru": "Xeneon Edge",
+            "nl": "Xeneon Edge",
+            "ko": "Xeneon Edge",
+            "ja": "Xeneon Edge",
+            "zh": "Xeneon Edge"
+          },
+          "text": {
+            "it": "Xenon si apre anche quando l'Edge non è collegato, e torna al suo posto sull'Edge dopo aver acceso o spento l'HDR.",
+            "en": "Xenon opens even when the Edge is not connected, and goes back into place on the Edge after you turn HDR on or off.",
+            "es": "Xenon se abre aunque el Edge no esté conectado, y vuelve a su sitio en el Edge tras activar o desactivar el HDR.",
+            "fr": "Xenon s'ouvre même quand l'Edge n'est pas branché, et reprend sa place sur l'Edge après avoir activé ou coupé le HDR.",
+            "de": "Xenon öffnet sich auch ohne angeschlossenen Edge und kehrt nach dem Ein- oder Ausschalten von HDR an seinen Platz auf dem Edge zurück.",
+            "pt": "O Xenon abre mesmo quando o Edge não está ligado, e volta ao seu lugar no Edge depois de ligar ou desligar o HDR.",
+            "ru": "Xenon открывается, даже когда Edge не подключён, и возвращается на место на Edge после включения или выключения HDR.",
+            "nl": "Xenon opent ook als de Edge niet is aangesloten, en gaat terug op zijn plek op de Edge nadat je HDR aan- of uitzet.",
+            "ko": "Edge가 연결되지 않아도 Xenon이 열리고, HDR을 켜거나 끈 뒤에도 Edge의 제자리로 돌아갑니다.",
+            "ja": "Edge がつながっていなくても Xenon が開き、HDR を切り替えたあとも Edge の元の位置に戻ります。",
+            "zh": "即使没有连接 Edge,Xenon 也能打开;开关 HDR 后也会回到 Edge 上原来的位置。"
+          }
+        },
+        {
+          "area": {
+            "it": "Store",
+            "en": "Store",
+            "es": "Tienda",
+            "fr": "Store",
+            "de": "Store",
+            "pt": "Loja",
+            "ru": "Магазин",
+            "nl": "Store",
+            "ko": "스토어",
+            "ja": "ストア",
+            "zh": "商店"
+          },
+          "text": {
+            "it": "Installare un widget non aggiunge più pagine da solo: se la pagina è piena, Xenon ti chiede dove metterlo.",
+            "en": "Installing a widget no longer adds pages by itself: when the page is full, Xenon asks where to put it.",
+            "es": "Instalar un widget ya no añade páginas por sí solo: si la página está llena, Xenon te pregunta dónde ponerlo.",
+            "fr": "Installer un widget n'ajoute plus de pages tout seul : si la page est pleine, Xenon vous demande où le mettre.",
+            "de": "Ein Widget zu installieren fügt keine Seiten mehr von selbst hinzu: Ist die Seite voll, fragt Xenon, wohin damit.",
+            "pt": "Instalar um widget já não acrescenta páginas sozinho: se a página está cheia, o Xenon pergunta onde o pôr.",
+            "ru": "Установка виджета больше не добавляет страницы сама: если страница заполнена, Xenon спросит, куда его поставить.",
+            "nl": "Een widget installeren voegt niet meer zelf pagina's toe: als de pagina vol is, vraagt Xenon waar hij moet komen.",
+            "ko": "위젯을 설치해도 더 이상 페이지가 저절로 추가되지 않습니다. 페이지가 가득 차면 어디에 둘지 묻습니다.",
+            "ja": "ウィジェットをインストールしても、ページが勝手に増えなくなりました。ページがいっぱいなら、どこに置くか Xenon が尋ねます。",
+            "zh": "安装小组件不再自动添加页面:页面已满时,Xenon 会询问放在哪里。"
+          }
+        },
+        {
+          "area": {
+            "it": "Modalità modifica",
+            "en": "Layout mode",
+            "es": "Modo de edición",
+            "fr": "Mode édition",
+            "de": "Bearbeitungsmodus",
+            "pt": "Modo de edição",
+            "ru": "Режим правки",
+            "nl": "Bewerkmodus",
+            "ko": "편집 모드",
+            "ja": "編集モード",
+            "zh": "编辑模式"
+          },
+          "text": {
+            "it": "Su uno schermo touch i pulsanti delle schede dentro un riquadro rispondono al tocco, e puoi gestire le pagine anche con i puntini delle pagine spenti.",
+            "en": "On a touchscreen the buttons on the cards inside a tile answer a tap, and you can manage pages even with the page dots turned off.",
+            "es": "En una pantalla táctil los botones de las tarjetas dentro de un panel responden al toque, y puedes gestionar las páginas aunque los puntos de página estén desactivados.",
+            "fr": "Sur un écran tactile les boutons des cartes dans une tuile répondent au toucher, et vous pouvez gérer les pages même avec les points de page désactivés.",
+            "de": "Auf einem Touchscreen reagieren die Tasten der Karten in einer Kachel auf Antippen, und du kannst Seiten auch mit ausgeschalteten Seitenpunkten verwalten.",
+            "pt": "Num ecrã tátil os botões dos cartões dentro de um painel respondem ao toque, e pode gerir as páginas mesmo com os pontos de página desligados.",
+            "ru": "На сенсорном экране кнопки карточек внутри плитки реагируют на касание, а страницами можно управлять даже с выключенными точками страниц.",
+            "nl": "Op een touchscreen reageren de knoppen van de kaarten in een tegel op een tik, en je kunt pagina's beheren ook als de paginapuntjes uit staan.",
+            "ko": "터치스크린에서 타일 안 카드의 버튼이 탭에 반응하고, 페이지 점을 꺼도 페이지를 관리할 수 있습니다.",
+            "ja": "タッチ画面で、タイル内のカードのボタンがタップに反応します。ページのドットをオフにしていてもページを管理できます。",
+            "zh": "在触摸屏上,磁贴内卡片的按钮可以点按响应;即使关闭了页面圆点,也能管理页面。"
+          }
+        },
+        {
+          "area": {
+            "it": "Riquadro Browser",
+            "en": "Browser tile",
+            "es": "Panel Navegador",
+            "fr": "Tuile Navigateur",
+            "de": "Browser-Kachel",
+            "pt": "Painel Navegador",
+            "ru": "Плитка «Браузер»",
+            "nl": "Browser-tegel",
+            "ko": "브라우저 타일",
+            "ja": "ブラウザタイル",
+            "zh": "浏览器磁贴"
+          },
+          "text": {
+            "it": "Su Mac non si blocca più sull'ultima immagine dopo ore, e resta nitido quando lo ridimensioni.",
+            "en": "On a Mac it no longer freezes on its last picture after hours, and it stays sharp when you resize it.",
+            "es": "En Mac ya no se queda congelado en la última imagen tras horas, y sigue nítido al cambiar su tamaño.",
+            "fr": "Sur Mac elle ne se fige plus sur sa dernière image après des heures, et reste nette quand vous la redimensionnez.",
+            "de": "Auf dem Mac friert sie nach Stunden nicht mehr beim letzten Bild ein und bleibt scharf, wenn du ihre Größe änderst.",
+            "pt": "No Mac já não fica parado na última imagem ao fim de horas, e fica nítido quando o redimensiona.",
+            "ru": "На Mac плитка больше не замирает на последнем кадре через несколько часов и остаётся чёткой при изменении размера.",
+            "nl": "Op een Mac bevriest hij na uren niet meer op het laatste beeld, en blijft hij scherp als je het formaat wijzigt.",
+            "ko": "Mac에서 몇 시간 뒤 마지막 화면에 멈추지 않고, 크기를 바꿔도 선명하게 유지됩니다.",
+            "ja": "Mac で数時間後に最後の画面のまま止まらなくなり、サイズを変えてもくっきりしたままです。",
+            "zh": "在 Mac 上运行数小时后不会再卡在最后一帧,调整大小后也保持清晰。"
+          }
+        }
+      ]
+    },
+    {
       "version": "5.3.2",
       "news": [
         {
