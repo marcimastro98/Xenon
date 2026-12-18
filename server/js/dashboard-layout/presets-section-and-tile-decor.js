@@ -98,9 +98,16 @@ function refreshDashboardLayoutEditor() {
     appendDashboardDockSection(dockBody, `layout_hidden_${groupId}`, chips);
   });
 
-  // Page add/remove now lives next to the pager dots in the topbar (see
-  // dashboard-pager.js renderDots), so the dock only carries hidden-item
-  // restore chips and the Reset/Done actions.
+  // Page add/remove lives next to the pager dots in the topbar (see
+  // dashboard-pager.js renderDots). A hidden top bar stays hidden while
+  // editing, dots included, so then the dock carries the same tools: renderDots
+  // below fills this host.
+  if (layout.topbarHidden === true && window.DashboardPager) {
+    const pageTools = document.createElement('div');
+    pageTools.className = 'layout-chip-list layout-dock-page-tools';
+    pageTools.id = window.DashboardPager.DOCK_TOOLS_ID;
+    appendDashboardDockSection(dockBody, 'layout_pages', pageTools);
+  }
 
   // Saved presets: reinsert a saved widget / tab-group / page, or save the
   // current page. Always shown so the "save page" action stays reachable.

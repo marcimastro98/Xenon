@@ -15,6 +15,10 @@
 //
 // The process token never changes, so whoami runs once per engine. The record
 // is read again on each refresh, since the setup can run without a restart.
+//
+// None of it matters while the sensor service reads frames as SYSTEM
+// (fps-relay.ps1, performance/fps-service-source.js): then there is nothing to
+// tell, whatever this engine's token says.
 
 const fs = require('fs');
 // Every path here is a Windows one, whatever machine builds it (a test on a Mac
@@ -46,7 +50,9 @@ function stateOf(token, record) {
   return 'rights';
 }
 
-function createFpsAccess({ env = process.env, platform = process.platform, run = execFile, fsp = fs.promises, now = Date.now } = {}) {
+const serviceServes = () => !!require('../performance/fps-service-source.js').instance().current();
+
+function createFpsAccess({ env = process.env, platform = process.platform, run = execFile, fsp = fs.promises, now = Date.now, serving = serviceServes } = {}) {
   const enabled = platform === 'win32' && !!env.ProgramData;
   const dir = winPath.join(env.ProgramData || 'C:\\ProgramData', SERVICE_NAME);
   let token;          // undefined = not asked yet, null = whoami failed
@@ -76,6 +82,7 @@ function createFpsAccess({ env = process.env, platform = process.platform, run =
   async function refresh() {
     if (!enabled) return null;
     checkedAt = now();
+    if (serving()) { state = null; refused = false; return null; }
     if (token === undefined) token = await readToken();
     const record = token && token.user && !token.canTrace ? await readRecord(token.user) : null;
     state = stateOf(token, record);
@@ -96,7 +103,7 @@ function createFpsAccess({ env = process.env, platform = process.platform, run =
     if (enabled && !pending && now() - checkedAt >= RECHECK_MS) {
       pending = refresh().catch(() => null).finally(() => { pending = null; });
     }
-    return state;
+    return enabled && serving() ? null : state;
   }
 
   return { refresh, current, worthTelling };

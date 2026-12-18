@@ -380,9 +380,9 @@ Remove-TaskSafe 'XenonInstallNativeOnce'
 # The native app's own sign-in task (apps/native login_task.rs); the app's
 # uninstaller below cannot take it, so it would fire at a missing exe.
 Remove-TaskSafe 'Xenon App'
-# The sensor service (enable-sensors.ps1): its task, then its two folders. Both
-# folders come from the known-folder API and are removed without following links.
-if (-not $DryRun) { Stop-ScheduledTask -TaskName 'Xenon Sensors' -ErrorAction SilentlyContinue }
+# The sensor service (enable-sensors.ps1): its task and frame traces (they outlive its PresentMon),
+# then its two folders, from the known-folder API, removed without following links.
+if (-not $DryRun) { Stop-ScheduledTask -TaskName 'Xenon Sensors' -ErrorAction SilentlyContinue; foreach ($t in 'XenonFpsService', 'XenonFpsServiceGame') { & (Join-Path ([Environment]::SystemDirectory) 'logman.exe') stop $t -ets 2>&1 | Out-Null } }
 Remove-TaskSafe 'Xenon Sensors'
 foreach ($sf in @([Environment+SpecialFolder]::ProgramFiles, [Environment+SpecialFolder]::CommonApplicationData)) {
   $base = [Environment]::GetFolderPath($sf)

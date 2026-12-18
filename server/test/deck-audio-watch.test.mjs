@@ -81,5 +81,5 @@ test('a press on a mic key pushes the mic state without waiting for the status t
   const at = SRV.indexOf('  micMute: async (mode) => {');
   assert.ok(at > 0, 'micMute dep moved');
   const dep = SRV.slice(at, SRV.indexOf('  volume: async', at));
-  assert.match(dep, /setMicMute\(isMuted\);[\s\S]*broadcastStatusNow\(\);[\s\S]*return \{ muted: isMuted \};/);
+  assert.match(dep, /const r = await micMuteKey\(mode\);[\s\S]*broadcastStatusNow\(\);[\s\S]*return r;/);
 });

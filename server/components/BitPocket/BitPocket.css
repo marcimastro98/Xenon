@@ -22,35 +22,72 @@ html.is-pocket-window .bitp.is-sheet .bitp-card { position: static; width: auto;
 .bitp-line { flex: 1 1 140px; min-width: 0; margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .bitp-now.is-quiet .bitp-line { color: var(--muted-text); font-weight: 500; }
 
-.bitp-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
+.bitp-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px var(--space-1); }
 .bitp-keys.is-picking { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); max-height: calc(46vh * var(--xe-vp, 1)); overflow-y: auto; }
 .bitp-key {
   /* Room for the longest single word of every language (Temporizador, Screenshot), down to a
      360 px phone: 1px at the sides, 11px text, and a card of 360 (the pocket window's width)
      where 320 broke them mid-word. */
-  display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-height: 64px; padding: var(--space-1) 1px;
-  border: 1px solid transparent; border-radius: var(--radius-control); background: var(--control-bg); color: inherit;
+  display: grid; justify-items: center; align-content: start; gap: 6px; min-height: 64px; padding: var(--space-1) 1px;
+  border: 0; border-radius: var(--radius-control); background: none; color: inherit;
   font-size: 11px; line-height: 1.2; text-align: center; cursor: pointer; touch-action: manipulation;
 }
-.bitp-key .xm-ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* The control itself is the round dot, as in a Mac's Control Center: grey when off, the accent when on. */
+.bitp-key-dot {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--control-bg);
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+.bitp-key:hover .bitp-key-dot { background: color-mix(in srgb, var(--control-bg), var(--text) 10%); }
+.bitp-key:active .bitp-key-dot { transform: scale(0.94); }
+.bitp-key[aria-pressed="true"] .bitp-key-dot { background: var(--accent); color: var(--on-accent); }
+.bitp-key .xm-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* A word breaks only when it alone is wider than the key, never spilling out of it (hyphens: auto
    split words that fit). */
 .bitp-key span { overflow-wrap: anywhere; }
 .bitp-key:lang(ko) span { word-break: keep-all; }
-.bitp-key[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.bitp-key-label { color: var(--muted-text); }
+/* A running timer: the key says the time left under "Stop timer", bold, figures that do not jump. */
+.bitp-key .bitp-key-time { margin-top: -4px; font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .bitp-key:disabled { opacity: 0.45; cursor: default; }
-.bitp-key:focus-visible,
-.bitp-btn:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; }
+/* --focus-ring is a box-shadow list (Base/components-base.css): as an outline colour it was dropped, and no ring showed. */
+.bitp-key:focus-visible { outline: none; }
+.bitp-key:focus-visible .bitp-key-dot,
+.bitp-btn:focus-visible,
+.bitp-icon:focus-visible,
+.bitp-ask-field:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .bitp-note { margin: 0; font-size: 12.5px; color: var(--muted-text); }
 
-.bitp-foot { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+/* The question for Bit, then its room and the choice of keys as two quiet round buttons. */
+/* Bit's answer to a question typed below (js/bit-companion/pocket-ask.js): a long one scrolls in its own box,
+   so the field stays in reach. */
+.bitp-reply { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); max-height: 220px; overflow-y: auto; overscroll-behavior: contain; }
+.bitp-reply[hidden] { display: none; }
+.bitp-reply-text { margin: 0; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bitp-reply-text strong { font-weight: 600; }
+.bitp-reply-text.is-wait { color: var(--muted-text); }
+.bitp-reply-text.is-error { color: var(--muted-text); }
+.bitp-foot { display: flex; align-items: center; gap: var(--space-1); }
+.bitp-foot > [hidden] { display: none; }
+.bitp-ask { flex: 1; min-width: 0; margin: 0; }
+.bitp-ask-field {
+  width: 100%; height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: var(--control-bg);
+  color: var(--text); font: inherit; font-size: 13px;
+}
+.bitp-ask-field::placeholder { color: var(--muted-text); }
+.bitp-icon {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--muted-text); cursor: pointer; touch-action: manipulation;
+}
+.bitp-icon:hover { background: var(--control-bg); color: var(--text); }
+.bitp-icon .xm-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (pointer: coarse) { .bitp-ask-field, .bitp-icon, .bitp-now .bitp-btn { height: 44px; min-height: 44px; } .bitp-icon { width: 44px; } .bitp-ask-field { border-radius: 22px; } }
+
 .bitp-btn {
   flex: 1 1 auto; min-height: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-control); background: var(--control-bg);
   color: inherit; font-size: 13px; font-weight: 600; cursor: pointer; touch-action: manipulation;
 }
 .bitp-btn.is-main { background: var(--accent); color: var(--on-accent); }
-.bitp-btn.is-quiet { background: transparent; color: var(--muted-text); font-weight: 500; }
-.bitp-now .bitp-btn { flex: none; margin-left: auto; }
+.bitp-now .bitp-btn { flex: none; margin-left: auto; min-height: 32px; border-radius: 16px; }
 
 @media (max-width: 480px) {
   .bitp:not(.is-sheet) .bitp-card { left: var(--space-2) !important; right: var(--space-2); top: auto !important; bottom: var(--space-2); width: auto; transform: none; }
@@ -62,3 +99,52 @@ html.is-pocket-window .bitp.is-sheet .bitp-card { position: static; width: auto;
 .bitc-seg-btn.is-perk { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
 .bitp-key.is-perk { position: relative; }
 .bitp-key.is-perk .bit-perk-heart { position: absolute; top: 6px; right: 6px; }
+
+/* On a Mac with Bit in the notch (the shell's pocket_window.rs, `notch=` in the address, js/ai/sheet-page.js):
+   the pocket is the black island grown down out of the notch, flush with it on Bit's side. The window is
+   see-through and flat against the screen's top; the top band, as tall as the island, stays black while Bit
+   comes out into the first row (js/bit-companion/pocket-notch.js). It grows from the island's size once, then
+   the content comes in; closed, it goes back in the same way, quicker. */
+html.is-pocket-notch .bitp { background: transparent; }
+html.is-pocket-notch .bitp.is-sheet .bitp-card {
+  --text: #f5f5f7; --muted-text: rgb(235 235 245 / 0.6); --control-bg: rgb(255 255 255 / 0.12); --line: transparent;
+  position: relative; top: auto; padding: calc(var(--pocket-notch-h, 32px) + 8px) 16px 16px; gap: 14px;
+  background: #000; color: var(--text); border-radius: 0 0 24px 24px;
+  font-family: system-ui, -apple-system, sans-serif;
+  animation: bitp-grow 420ms cubic-bezier(0.3, 1.2, 0.4, 1) both;
+}
+html.is-pocket-notch .bitp-card > * { animation: bitp-in 220ms 120ms ease-out both; }
+html.is-pocket-notch .bitp-line, html.is-pocket-notch .bitp-reply-text { font-size: 13px; }
+/* Bit out of the notch, beside its line; the island's band over it closes the pocket as Bit did. */
+.bitp-bit, .bitp-band { display: none; }
+html.is-pocket-notch .bitp-bit { display: block; flex: none; width: 34px; height: 32px; }
+html.is-pocket-notch .bitp-bit svg { display: block; width: 100%; height: 100%; }
+html.is-pocket-notch .bitp-band { display: block; position: absolute; inset: 0 0 auto; height: var(--pocket-notch-h, 32px); padding: 0; border: 0; background: transparent; cursor: pointer; }
+/* From the island, which is flush with the pocket on Bit's side (pocket_window.rs). */
+html.is-pocket-notch.is-bit-right .bitp.is-sheet .bitp-card { animation-name: bitp-grow-right; }
+@keyframes bitp-grow {
+  from { clip-path: inset(0 calc(100% - var(--pocket-island-w, 200px)) calc(100% - var(--pocket-notch-h, 32px)) 0 round 0 0 10px 10px); }
+  to { clip-path: inset(0 round 0 0 24px 24px); }
+}
+@keyframes bitp-grow-right {
+  from { clip-path: inset(0 0 calc(100% - var(--pocket-notch-h, 32px)) calc(100% - var(--pocket-island-w, 200px)) round 0 0 10px 10px); }
+  to { clip-path: inset(0 round 0 0 24px 24px); }
+}
+@keyframes bitp-in { from { opacity: 0; transform: translateY(-6px); } }
+html.is-pocket-notch .bitp.is-leaving { pointer-events: none; }
+html.is-pocket-notch .bitp.is-leaving .bitp-card { animation: bitp-shrink 200ms cubic-bezier(0.5, 0, 0.75, 0) both; }
+html.is-pocket-notch.is-bit-right .bitp.is-leaving .bitp-card { animation-name: bitp-shrink-right; }
+html.is-pocket-notch .bitp.is-leaving .bitp-card > * { animation: bitp-out 100ms ease-in both; }
+@keyframes bitp-shrink {
+  from { clip-path: inset(0 round 0 0 24px 24px); }
+  to { clip-path: inset(0 calc(100% - var(--pocket-island-w, 200px)) calc(100% - var(--pocket-notch-h, 32px)) 0 round 0 0 10px 10px); }
+}
+@keyframes bitp-shrink-right {
+  from { clip-path: inset(0 round 0 0 24px 24px); }
+  to { clip-path: inset(0 0 calc(100% - var(--pocket-notch-h, 32px)) calc(100% - var(--pocket-island-w, 200px)) round 0 0 10px 10px); }
+}
+@keyframes bitp-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html.is-pocket-notch .bitp.is-sheet .bitp-card, html.is-pocket-notch.is-bit-right .bitp.is-sheet .bitp-card,
+  html.is-pocket-notch .bitp-card > * { animation: none; }
+}

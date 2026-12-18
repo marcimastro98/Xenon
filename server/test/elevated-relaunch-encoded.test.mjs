@@ -19,7 +19,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const SENSORS = readFileSync(new URL('../enable-sensors.ps1', import.meta.url), 'utf8');
+const SENSORS_MAIN = readFileSync(new URL('../enable-sensors.ps1', import.meta.url), 'utf8');
+// Its unelevated half: the command the prompt runs is built there.
+const SENSORS_COMMAND = readFileSync(new URL('../enable-sensors-command.ps1', import.meta.url), 'utf8');
+const SENSORS = SENSORS_MAIN + '\n' + SENSORS_COMMAND;
 const COMPACT = readFileSync(new URL('../compact-vhdx.ps1', import.meta.url), 'utf8');
 
 function fnBody(src, name) {
@@ -76,8 +79,8 @@ for (const [name, src] of [['enable-sensors.ps1', SENSORS], ['compact-vhdx.ps1',
 }
 
 test('enable-sensors.ps1 checks the task name before it goes anywhere', () => {
-  const check = SENSORS.indexOf("if ($TaskName -notmatch '^[A-Za-z0-9 ._()-]{1,128}$')");
-  assert.ok(check > 0 && check < SENSORS.indexOf('-Verb RunAs'));
+  const check = SENSORS_MAIN.indexOf("if ($TaskName -notmatch '^[A-Za-z0-9 ._()-]{1,128}$')");
+  assert.ok(check > 0 && check < SENSORS_MAIN.indexOf('-Verb RunAs'));
   assert.match(SENSORS, /-TaskName " \+ \(ConvertTo-PsLiteral \$TaskName\) \+/);
   assert.match(SENSORS, /' -UserSid ' \+ \(ConvertTo-PsLiteral \$Sid\) \+ ' -Elevated'/);
 });
@@ -88,9 +91,9 @@ test('enable-sensors.ps1: the elevated side runs and copies only the bytes hashe
   assert.match(cmd, /-ne `\$h\[`\$k\]\)\{exit 3\}/, 'a changed file stops everything');
   assert.match(cmd, /\[ScriptBlock\]::Create\(`\$t\)/, 'the script runs from those bytes, never -File');
   assert.match(cmd, /`\$global:XenonSensorFiles=`\$f/);
-  const hashed = SENSORS.slice(SENSORS.indexOf('$hashes = @{}'), SENSORS.indexOf('-Verb RunAs'));
-  assert.match(hashed, /@\('enable-sensors\.ps1'\) \+ \$ServiceFiles/);
-  assert.match(hashed, /'-EncodedCommand', \$encoded/);
+  assert.match(fnBody(SENSORS_COMMAND, 'Get-CheckedHashes'), /@\('enable-sensors\.ps1'\) \+ \$ServiceFiles/);
+  const prompt = SENSORS_MAIN.slice(SENSORS_MAIN.indexOf('New-ElevatedCommand $PSScriptRoot (Get-CheckedHashes'), SENSORS_MAIN.indexOf('-Verb RunAs'));
+  assert.match(prompt, /'-EncodedCommand', \$encoded/);
   const install = fnBody(SENSORS, 'Install-SensorService');
   assert.match(install, /\[IO\.File\]::WriteAllBytes\(\(Join-Path \$pfDir \$f\), \$files\[\$f\]\)/, 'copied from the checked bytes');
   assert.doesNotMatch(install, /Copy-Item|ReadAllBytes/, 'never a second read');

@@ -223,6 +223,10 @@
       return;
     }
     const install = access === 'missing';
+    // The same prompt grants the FPS permission (the group), but this card only
+    // spoke of sensors: someone who had just installed PresentMon read nothing
+    // here about the frame rate they were missing.
+    const fps = (await apiJson('/api/sensor-service'))?.fpsAccess === 'rights';
 
     const group = el('div', 'settings-group');
     const head = el('div', 'settings-group-head');
@@ -231,7 +235,7 @@
     const desc = install
       ? t('sensors_missing_desc', 'CPU temperature, fan speeds and watts need a small free sensor reader (LibreHardwareMonitor) and Windows’ permission to use it. One click installs both.')
       : t('sensors_admin_desc', 'CPU temperature, fan speeds and watts come from your PC’s sensors, which Windows protects: without your permission they stay empty forever. One click and one confirmation.');
-    appendRepair(group, desc, install);
+    appendRepair(group, fps ? desc + ' ' + t('sensors_fps_too', 'The same confirmation lets Xenon read the FPS in your games.') : desc, install);
     host.replaceChildren(group);
   }
 

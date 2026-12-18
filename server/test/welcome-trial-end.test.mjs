@@ -20,7 +20,7 @@ const require = createRequire(import.meta.url);
 const trialEnd = require('../welcome-trial/trial-end.js');
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const LANGS = ['it', 'en', 'ko', 'ja', 'zh', 'es', 'fr', 'de', 'pt', 'ru', 'nl'];
-const KEYS = ['bit_trial_end_title', 'bit_trial_end_line', 'bit_trial_end_other', 'bit_trial_remind_title', 'bit_trial_remind_body'];
+const KEYS = ['bit_trial_end_title', 'bit_trial_end_line', 'bit_trial_remind_title', 'bit_trial_remind_body'];
 const dir = () => mkdtempSync(join(tmpdir(), 'xenon-trial-end-'));
 
 test('the first end is kept, a second one changes nothing', async () => {
@@ -98,7 +98,7 @@ function load({ state, now = Date.now(), stored = '', withStore = true }) {
     document: { createElement: (tag) => new El(tag), querySelectorAll: (sel) => root.querySelectorAll(sel) },
     window: {},
   };
-  ctx.window.XenonCredits = { state, onChange: (fn) => { onChange = fn; }, openCredits: () => opened.push('credits') };
+  ctx.window.XenonCredits = { state, onChange: (fn) => { onChange = fn; }, openCredits: () => opened.push('credits'), openShop: () => opened.push('shop') };
   ctx.window.Xenon = { constants: { supportUrl: (s) => 'https://hub.example/go/support?s=' + s } };
   ctx.window.XenonToast = { show: (o) => toasts.push(o) };
   ctx.window.open = (url) => opened.push(url);
@@ -138,10 +138,11 @@ test('an ended trial turns the card into the supporter offer', () => {
   assert.ok(block && !block.hidden);
   assert.equal(s.words.hidden, true, 'the buy-Sparks words step aside');
   assert.match(block.text(), /\[bit_trial_end_title\]\[bit_trial_end_line\]/);
-  const [join, other] = block.querySelectorAll('.bit-main-btn').concat(block.querySelectorAll('.bit-quiet-btn'));
+  const [join, sparks] = block.querySelectorAll('.bit-main-btn').concat(block.querySelectorAll('.bit-second-btn'));
   join.click();
-  other.click();
-  assert.deepEqual(s.opened, ['https://hub.example/go/support?s=welcome-end', 'credits']);
+  sparks.click();
+  assert.deepEqual(s.opened, ['https://hub.example/go/support?s=welcome-end', 'shop'], 'the month first, then Sparks; no way around them');
+  assert.ok(block.querySelector('[data-bit-nokey-line]'), 'with the price of Sparks under them');
   s.api.paint();
   assert.equal(s.card.querySelectorAll('[data-bit-trial-end]').length, 1, 'built once');
 });
@@ -153,6 +154,14 @@ test('any other PC keeps the usual card', () => {
     assert.equal(s.card.querySelector('[data-bit-trial-end]'), null, JSON.stringify(state));
     assert.equal(s.words.hidden, false);
   }
+});
+
+test('the usual card offers the supporter month under Sparks, with its line', () => {
+  const s = load({ state: { status: 'no_code' } });
+  s.ctx.t = (k) => (k === 'bit_trial_end_line' ? '{usd} USD, {n} Sparks' : k);
+  const offer = s.words.appendChild(new El('span', { 'data-bit-nokey-offer': '' }));
+  s.api.paint();
+  assert.equal(offer.textContent, '5 USD, 300 Sparks');
 });
 
 test('the offer line carries the Store price and monthly Sparks', () => {

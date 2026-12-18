@@ -21,7 +21,7 @@
 # Administrators with Users read-only (in its want folder this user may add files):
 #   cpu.json      {"at": <ms>, "data": <cpu-temp.ps1 output>}
 #   sensors.json  {"at": <ms>, "data": <sensors.ps1 list output>}
-#   service.json  {"v": 1, "hash": <sha256 of the four scripts>, "pid", "at", "wanted", "fan"}
+#   service.json  {"v": 1, "hash": <sha256 of the scripts>, "pid", "at", "wanted", "fan", "fps"}
 # The engine reads them (server/sensor-service/reader.js) and compares the hash
 # with its own copies of the scripts to tell an out-of-date service.
 #
@@ -30,11 +30,17 @@
 # fan.json and keeps fan-held.json; while it is asked, or holds a fan, the loop
 # ticks every second. Its own rules hand every fan back if the engine goes quiet.
 #
+# Frame rates ride it too: fps-relay.ps1 runs PresentMon as SYSTEM on the same
+# kind of request (fps-* names in "want") and hands its rows to the engine
+# through a pipe only the user named by -UserSid (the task's own argument) may
+# open; service.json's "fps" says where.
+#
 # -OutDir and -Once exist for the tests, which run unelevated. An elevated run
 # is accepted only from the Program Files folder, with its fixed folder.
 
 param(
   [string]$OutDir,
+  [string]$UserSid,
   [switch]$Once
 )
 
@@ -77,12 +83,13 @@ $WantedForMs = 30000
 $IdleCheckMs = 2000
 $HeartbeatMs = 15000
 $ReleaseAfterIdleMs = 600000
+$FpsTickMs = 500
 
 function Get-ScriptsHash {
   $sha = [Security.Cryptography.SHA256]::Create()
   try {
     $all = New-Object System.Collections.Generic.List[byte]
-    foreach ($f in @('sensor-service.ps1', 'cpu-temp.ps1', 'sensors.ps1', 'fan-hands.ps1', 'fan-hands-lhm.ps1')) {
+    foreach ($f in @('sensor-service.ps1', 'cpu-temp.ps1', 'sensors.ps1', 'fan-hands.ps1', 'fan-hands-lhm.ps1', 'fps-relay.ps1')) {
       $all.AddRange([IO.File]::ReadAllBytes((Join-Path $here $f)))
     }
     return ([BitConverter]::ToString($sha.ComputeHash($all.ToArray())) -replace '-', '').ToLowerInvariant()
@@ -178,9 +185,12 @@ try { if (-not $mutex.WaitOne(0)) { exit 0 } } catch [Threading.AbandonedMutexEx
 . (Join-Path $here 'fan-hands.ps1')
 . (Join-Path $here 'fan-hands-lhm.ps1')
 Initialize-FanHands
+$FpsUserSid = $UserSid
+. (Join-Path $here 'fps-relay.ps1')
 
 $hash = Get-ScriptsHash
 $lastBeat = 0
+$lastRead = 0
 $lastWanted = Get-NowMs
 try {
   while ($true) {
@@ -189,24 +199,38 @@ try {
     $fanName = Get-FanCommandName $FanDir
     $fanActive = Test-FanHandsActive $fanName $now
     Set-FanHandsPriority $fanActive
-    if ($interval -or $fanActive) {
+    # The frame readers can tick faster than this: the sensors and the hands keep their own pace.
+    $readDue = ($fanActive -and ($now - $lastRead) -ge 950) -or ($interval -and ($now - $lastRead) -ge ($interval - 50))
+    if ($readDue) {
       $lastWanted = $now
+      $lastRead = $now
       # Also opens the LHM session the fan hands use, and refreshes its CPU tree.
       Write-Reading 'cpu.json' $CpuScript @()
       if ($interval) { Write-Reading 'sensors.json' $SensorsScript @('list') }
       if ($fanActive) { try { Invoke-FanHands $fanName $now } catch { } }
-    } elseif ($global:XenonCpuLhm -and ($now - $lastWanted) -gt $ReleaseAfterIdleMs) {
+    } elseif (-not $interval -and -not $fanActive -and $global:XenonCpuLhm -and ($now - $lastWanted) -gt $ReleaseAfterIdleMs) {
       Close-Sessions
     }
+    $fpsActive = $false
+    try { $fpsActive = Update-FpsRelays } catch { $global:XenonFps.error = 'relay: ' + $_.Exception.Message }
     if ($Once -or ($now - $lastBeat) -ge $HeartbeatMs) {
-      $beat = [ordered]@{ v = 1; hash = $hash; pid = $PID; at = $now; wanted = [bool]$interval; fan = [bool]$fanActive }
-      try { Write-Snapshot 'service.json' ($beat | ConvertTo-Json -Compress) } catch { }
+      $beat = [ordered]@{ v = 1; hash = $hash; pid = $PID; at = $now; wanted = [bool]$interval; fan = [bool]$fanActive; fps = (Get-FpsBeat) }
+      try { Write-Snapshot 'service.json' ($beat | ConvertTo-Json -Compress -Depth 3) } catch { }
       $lastBeat = $now
     }
     if ($Once) { break }
-    Start-Sleep -Milliseconds $(if ($fanActive) { 1000 } elseif ($interval) { $interval } else { $IdleCheckMs })
+    $sleep = if ($fanActive) { 1000 } elseif ($interval) { $interval } else { $IdleCheckMs }
+    # A frame request is seen within the idle tick even while the sensors ask
+    # for a slower pace; an open reader is looked at twice a second.
+    $fpsTick = $fpsActive -or (Test-FpsReady)
+    if ($fpsActive) { $sleep = [Math]::Min($sleep, $FpsTickMs) } elseif ($fpsTick) { $sleep = [Math]::Min($sleep, $IdleCheckMs) }
+    # Those ticks never push a reading past its time: wake when it is due.
+    $untilRead = $lastRead + $interval - (Get-NowMs)
+    if ($fpsTick -and $interval -and -not $fanActive) { $sleep = [Math]::Max(1, [Math]::Min($sleep, $untilRead)) }
+    Start-Sleep -Milliseconds $sleep
   }
 } finally {
+  try { Stop-FpsRelays } catch { }
   try { Stop-FanHands } catch { }
   Close-Sessions
   try { $mutex.ReleaseMutex() } catch { }

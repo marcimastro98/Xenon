@@ -1,13 +1,15 @@
 // docs/bye.js: the goodbye page (bye.html) the Windows app opens after "Remove Xenon".
 // One reason, an optional note, sent to the hub only when Send is pressed
 // (POST /feedback/leave, ask 'uninstall'). No identifier: the reason, the system from
-// ?os= when it is one the hub knows, and the note if one was typed. The words the
+// ?os= when it is one the hub knows, what the app last said about the FPS in games from
+// ?fps= (server/performance/fps-outcome.js), and the note if one was typed. The words the
 // script shows sit in the page as hidden elements, so every language copy carries
 // its own (tools/i18n/bye*.json).
 (() => {
   'use strict';
   const HUB = 'https://xenon-supporter-hub.xenonedge.workers.dev';
   const OSES = ['win', 'mac', 'linux'];
+  const FPS_STATES = ['service', 'own', 'nopm', 'signin', 'rights', 'stopping', 'behind', 'quiet'];
   const NOTE_MAX = 500;
   const TIMEOUT_MS = 10000;
 
@@ -24,10 +26,10 @@
     const el = $('bye-w-' + key);
     return el ? el.textContent.trim() : '';
   };
-  const os = (() => {
-    const v = new URLSearchParams(location.search).get('os');
-    return OSES.includes(v) ? v : '';
-  })();
+  const query = new URLSearchParams(location.search);
+  const known = (key, list) => (list.includes(query.get(key)) ? query.get(key) : '');
+  const os = known('os', OSES);
+  const fps = known('fps', FPS_STATES);
   const reason = () => {
     const picked = form.querySelector('input[name="reason"]:checked');
     return picked ? picked.value : '';
@@ -71,6 +73,7 @@
     if (!picked || busy) return;
     const body = { ask: 'uninstall', reason: picked };
     if (os) body.os = os;
+    if (fps) body.fps = fps;
     const note = text.value.trim().slice(0, NOTE_MAX);
     if (note) body.text = note;
 

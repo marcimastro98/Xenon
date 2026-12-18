@@ -57,7 +57,7 @@
     pending = null;
   }
 
-  const size = () => sizing || (SIZES.includes(prefs().deskSize) ? prefs().deskSize : 'medium');
+  const size = () => sizing || (SIZES.includes(prefs().deskSize) ? prefs().deskSize : 'small');
 
   /** The wheel over it: one size bigger (step > 0) or smaller. True when it changed; desk.js draws it again. */
   function resize(step) {

@@ -271,6 +271,55 @@ test('with Solo widget it goes on the screen; where nothing can be placed the ol
   assert.deepEqual(left, ['keyring'], 'no page here: offered as before');
 });
 
+// A Store install on a full page used to get a page of its own nobody asked for;
+// people found "random pages" they could not explain. Now they choose.
+function fullPage({ newPage = 'custom-2' } = {}) {
+  const calls = [];
+  const cw = {
+    placeCreated: async (id, opts) => { calls.push(['placeCreated', id, typeof opts?.onFull]); opts.onFull({ id }); return null; },
+    addOnNewPage: (id) => { calls.push(['addOnNewPage', id]); return newPage; },
+    addToPage: (id) => { calls.push(['addToPage', id]); return 'custom-1'; },
+  };
+  const d = load({ packages: [{ id: 'keyring', name: 'Keyring' }], cw });
+  return { d, calls };
+}
+
+test('a Store widget that does not fit the page in view makes no page by itself: the person chooses', async () => {
+  const { d, calls } = fullPage();
+  const left = [];
+  d.use([{ id: 'keyring', name: 'Keyring' }], { single: true }, (l) => left.push(l));
+  await settle(); await settle();
+  assert.deepEqual(calls, [['placeCreated', 'keyring', 'function']]);
+  assert.deepEqual(left, [], 'one offer, not the old toast too');
+  assert.equal(d.toasts.length, 1);
+  assert.equal(d.toasts[0].title, 'Keyring is installed');
+  assert.match(d.toasts[0].message, /This page is full/);
+  assert.deepEqual(d.toasts[0].actions.map((a) => `${a.label}${a.primary ? ' (primary)' : ''}`).join(' | '), 'Add to a new page (primary) | Add to this page');
+  d.toasts[0].actions[0].onClick();
+  d.toasts[0].actions[1].onClick();
+  assert.deepEqual(calls.slice(1), [['addOnNewPage', 'keyring'], ['addToPage', 'keyring']]);
+});
+
+test('with every page in use, New page says so and still offers this page', async () => {
+  const { d, calls } = fullPage({ newPage: null });
+  d.use([{ id: 'keyring', name: 'Keyring' }], { single: true });
+  await settle(); await settle();
+  d.toasts[0].actions[0].onClick();
+  assert.equal(d.toasts[1].type, 'error');
+  assert.equal(d.toasts[1].title, 'Maximum number of pages reached');
+  d.toasts[1].actions[0].onClick();
+  assert.deepEqual(calls.slice(1), [['addOnNewPage', 'keyring'], ['addToPage', 'keyring']]);
+});
+
+test('only the Store asks: Bit and the MCP tools still give a full page a page of its own', () => {
+  for (const file of ['js/ai/client-actions.js', 'js/mcp/mcp-dev-client.js']) {
+    assert.doesNotMatch(read(file), /placeCreated\([^)]*onFull/, file);
+  }
+  for (const key of ['place_page_full_msg', 'place_new_page_btn', 'place_page_limit_msg']) {
+    assert.equal((appStringsSource().match(new RegExp('\\b' + key + ':', 'g')) || []).length, 11, key);
+  }
+});
+
 test("a package's other widgets and the Maker link are not placed again", async () => {
   const placed = [];
   const cw = { placeCreated: async (id) => { placed.push(id); return 'x'; } };

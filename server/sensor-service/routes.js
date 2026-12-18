@@ -7,14 +7,20 @@
 const { instance } = require('./reader.js');
 const fpsAccess = require('./fps-access.js');
 const fpsMonitor = require('../performance/fps-monitor.js');
+const { bundledIsPinned } = require('../performance/presentmon-launch.js');
+
+const presentMonHere = () => fpsMonitor.backend === 'presentmon' && fpsMonitor.isAvailable();
 
 async function fpsAccessState() {
-  try { return fpsMonitor.backend === 'presentmon' && fpsMonitor.isAvailable() ? await fpsAccess.instance().refresh() : null; }
+  try { return presentMonHere() ? await fpsAccess.instance().refresh() : null; }
   catch { return null; }
 }
 
 async function readState(req, res, { json }) {
-  try { json({ ok: true, service: await instance().state(), fpsAccess: await fpsAccessState() }); }
+  try {
+    const service = await instance().state({ pinnedPresentMon: presentMonHere() && await bundledIsPinned() });
+    json({ ok: true, service, fpsAccess: await fpsAccessState() });
+  }
   catch { json({ ok: false, service: null, fpsAccess: null }); }
 }
 

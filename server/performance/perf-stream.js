@@ -109,7 +109,8 @@ const CAUSES = ['stopping', 'behind', 'quiet'];
 const kindOf = (p) => (p.active ? 'active' : p.game ? 'game:' + p.game + (p.reader === false ? ':noreader' : '') + (p.access ? ':' + p.access : '')
   + CAUSES.filter((c) => p[c] === true).map((c) => ':' + c).join('') : '');
 
-// deps: { fps, wanted(), hasClients(), broadcast(payload), last()?, bench()?, why()?, game()?, access()?, front()?, now()?, intervalMs? }
+// deps: { fps, wanted(), hasClients(), broadcast(payload), last()?, bench()?, why()?, game()?, access()?, front()?, now()?, intervalMs?,
+//   seen(payload)? (every reading the tile gets: fps-outcome.js) }
 function createPerfStream(deps) {
   const intervalMs = deps.intervalMs || INTERVAL_MS;
   const now = deps.now || Date.now;
@@ -129,6 +130,7 @@ function createPerfStream(deps) {
     // Nobody looking: the quiet clock starts again when somebody is (a pause is no proof of silence).
     if (!deps.hasClients() || !deps.wanted()) { unread = { game: '', since: 0 }; return; }
     const payload = read();
+    if (typeof deps.seen === 'function') { try { deps.seen(payload); } catch { /* a note, never the tile */ } }
     const kind = kindOf(payload);
     if (kind !== 'active' && kind === sent) return;
     sent = kind;

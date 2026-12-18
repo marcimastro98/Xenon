@@ -31,7 +31,7 @@ const bitLook = require('../../packages/core/src/bit-look.js');
 const SEED = '0123456789abcdef';
 const LOOK = bitLook.lookOf(genome.decode(SEED), { background: '#0d1117' });
 const MAX_PAYLOAD = 64 * 1024;
-const born = (prefs = {}) => ({ ok: true, hatched: true, seed: SEED, prefs: { roam: 'mix', warp: 'crumble', desk: 'main', deskX: null, ...prefs } });
+const born = (prefs = {}) => ({ ok: true, hatched: true, seed: SEED, prefs: { roam: 'mix', warp: 'crumble', desk: 'main', deskX: null, deskSize: 'medium', ...prefs } });
 
 function rig({ native = true, caps = { bitDesk: true }, bit: state = born(), reduced = false, pace = 'live', save = { ok: true }, warp = false, displays = [], active = '', sign = '', menu = 'screen', driver = false, keys = [] } = {}) {
   let now = 0;
@@ -627,29 +627,29 @@ test('the room starts from what the desktop wore, and its support link says it c
   assert.ok(K.includes('window.BitDeskTry?.button(items, ctx)'));
 });
 
-test('its size: medium as today, small and large from its prefs, the wheel one step a turn, kept', async () => {
-  const r = rig();
+test('its size: small for a new Bit, medium and large from its prefs, the wheel one step a turn, kept', async () => {
+  const r = rig({ bit: born({ deskSize: undefined }) });
   r.advance(100);
-  assert.equal(r.last().cell, 3, 'medium, the size it always had');
+  assert.equal(r.last().cell, 2, 'small, the size a new Bit has');
   r.desk.resize(1);
   r.advance(100);
-  assert.equal(r.last().cell, 4);
+  assert.equal(r.last().cell, 3);
   r.desk.resize(1);
   r.advance(100);
-  assert.equal(r.last().cell, 4, 'a fast wheel is one size, not two');
+  assert.equal(r.last().cell, 3, 'a fast wheel is one size, not two');
   await Promise.resolve();
+  r.advance(500);
+  r.desk.resize(1);
   r.advance(500);
   r.desk.resize(1);
   r.advance(100);
   assert.equal(r.last().cell, 4, 'nothing past large');
   r.advance(500);
   r.desk.resize(-1);
-  r.advance(500);
-  r.desk.resize(-1);
   r.advance(100);
-  assert.equal(r.last().cell, 2);
-  assert.deepEqual(r.posts.map((p) => p.body), [{ deskSize: 'large' }, { deskSize: 'medium' }, { deskSize: 'small' }]);
-  for (const [deskSize, cell] of [['small', 2], ['large', 4], ['giant', 3]]) {
+  assert.equal(r.last().cell, 3);
+  assert.deepEqual(r.posts.map((p) => p.body), [{ deskSize: 'medium' }, { deskSize: 'large' }, { deskSize: 'medium' }]);
+  for (const [deskSize, cell] of [['medium', 3], ['large', 4], ['giant', 2]]) {
     const s = rig({ bit: born({ deskSize }) });
     s.advance(100);
     assert.equal(s.last().cell, cell, deskSize);

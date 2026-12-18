@@ -6,7 +6,7 @@
 
 const Menu = require('../menu/menu-functions.js');
 
-// Its own: a 25-minute timer and the microphone, which the menu has no tile for.
+// Its own: a timer (25 minutes, or the length picked on the pocket, pocket.js) and the microphone, which the menu has no tile for.
 const OWN = Object.freeze([
   { id: 'timer', icon: 'timer', label: 'mybit_pocket_timer', action: { type: 'timerStart', label: 'Bit', minutes: '25' } },
   { id: 'mic', icon: 'mic', label: 'deck_act_micMute', action: { type: 'micMute', mode: 'toggle' } },

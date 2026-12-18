@@ -8,6 +8,12 @@ body[data-panel="sheet"] #bg-static,
 body[data-panel="sheet"] #bg-grid,
 body[data-panel="sheet"] #user-bg-layer { display: none; }
 
+/* Bit's pocket grown out of a Mac's notch (components/BitPocket): a see-through window with nothing but the
+   pocket in it. Here, in the head, and marked by js/first-run/boot-splash.js, so the dashboard never shows
+   for a frame while the page loads (BitPocket.css comes later, with Bit). */
+html.is-pocket-notch, html.is-pocket-notch body { background: transparent !important; }
+html.is-pocket-notch body > :not(.bitp) { visibility: hidden !important; }
+
 /* Settings is a page of the window here, with the menu's rail: Esc closes the window
    (js/ai/sheet-page.js), a close button would only lead back to Screens. */
 body[data-panel="sheet"] #settings-overlay .settings-close { display: none; }

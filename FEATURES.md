@@ -155,7 +155,9 @@ Save arrangements you like and reuse them in one tap. In Layout mode every tile 
 
 ### Pages
 
-The page controls sit next to the **page dots** in the top bar and appear the moment you enter Layout mode: **+** adds a page, **✎** renames the one you are on, **×** removes it, and **‹ ›** move it left or right in the order. A dashboard holds 1–8 pages.
+The page controls sit next to the **page dots** in the top bar and appear the moment you enter Layout mode: **+** adds a page, **✎** renames the one you are on, **×** removes it, and **‹ ›** move it left or right in the order. A dashboard holds 1–8 pages. The dots come back while you edit even if you turned **Page dots** off for the top bar, and with the top bar hidden the same controls are in the layout dock under **Pages**.
+
+A widget you install from the Store goes on the page you are looking at. When that page is full, Xenon asks: a new page named after the widget, or this page with its tiles made smaller.
 
 Adding is always safe: the new page starts empty and nothing on your existing pages moves.
 
@@ -264,7 +266,7 @@ Add it from the **"+"** palette (System category). The charge of your wireless p
 - Colour-coded levels, and devices that go to sleep fade out instead of freezing at a stale percent.
 - Like Fans and Energy, it degrades gracefully: with no LibreHardwareMonitor, no iCUE and no Home Assistant you get a friendly hint, never an error.
 
-> **One tap to switch your hardware sensors on.** LibreHardwareMonitor reads CPU temperature, fan RPM and CPU watts through a driver that only loads with administrator rights. If Xenon was installed by double-clicking the installer (as most people do), those sensors stay empty. The Fans and Energy widgets say exactly that, and their **Set up in Settings** button opens Settings → Performance → Hardware sensors, where **Enable sensors** does it with one Windows prompt. Beside it, **What changes in Windows** lists what the button changes (the sensor service, a task that starts at sign-in; LibreHardwareMonitor and the PawnIO driver if missing; the Windows group for FPS) and what uninstalling Xenon leaves behind.
+> **One tap to switch your hardware sensors on.** LibreHardwareMonitor reads CPU temperature, fan RPM and CPU watts through a driver that only loads with administrator rights. If Xenon was installed by double-clicking the installer (as most people do), those sensors stay empty. The Fans and Energy widgets say exactly that, and their **Set up in Settings** button opens Settings → Performance → Hardware sensors, where **Enable sensors** does it with one Windows prompt. Beside it, **What changes in Windows** lists what the button changes (the sensor service, a task that starts at sign-in and also reads the FPS in games; LibreHardwareMonitor and the PawnIO driver if missing; the Windows group for FPS) and what uninstalling Xenon leaves behind.
 
 ---
 

@@ -395,7 +395,8 @@
         "apps/native/src-tauri/src/layers/bit_desk.rs",
         "apps/native/src-tauri/src/layers/bit_desk/**",
         "apps/native/src-tauri/src/monitor/notch.rs",
-        "apps/native/src-tauri/src/pocket_window.rs"
+        "apps/native/src-tauri/src/pocket_window.rs",
+        "apps/native/src-tauri/src/pocket_window/**"
       ]
     },
     {
@@ -490,6 +491,7 @@
         "server/game-guess/**",
         "server/perf-session/**",
         "server/performance.ps1",
+        "server/fps-relay.ps1",
         "server/perf-priority.ps1",
         "server/processes.ps1",
         "server/actions/perf-registry.js",
@@ -522,6 +524,7 @@
         "server/network.ps1",
         "server/sensors.ps1",
         "server/enable-sensors.ps1",
+        "server/enable-sensors-command.ps1",
         "server/pwsh-worker.ps1",
         "server/disk-io.ps1",
         "server/idle.ps1",

@@ -62,6 +62,7 @@ pub use display::{saver_held, set_paused};
 pub(super) use display::number_at;
 use focus::saver_focus;
 pub use focus::forget_return_focus;
+pub(crate) use focus::front_app;
 use region::{hit_test, watch};
 pub use region::set_region;
 pub use park::{cards as alerts_cards, closing as alerts_closing, wake as alerts_wake};

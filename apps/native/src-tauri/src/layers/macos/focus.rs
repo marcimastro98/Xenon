@@ -10,7 +10,7 @@ use super::super::spec::Kind;
 
 /// The front app when it is not Xenon, by message: NSWorkspace may be used
 /// off the main thread.
-pub(super) fn front_app() -> Option<(Retained<AnyObject>, i32)> {
+pub(crate) fn front_app() -> Option<(Retained<AnyObject>, i32)> {
     let workspace: Retained<AnyObject> =
         unsafe { msg_send![AnyClass::get(c"NSWorkspace")?, sharedWorkspace] };
     let app: Option<Retained<AnyObject>> = unsafe { msg_send![&*workspace, frontmostApplication] };

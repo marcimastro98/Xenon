@@ -271,7 +271,7 @@ pub fn apply(mut plan: Plan) {
         }
         if fresh {
             if let Some(window) = &m.window {
-                window.orderFrontRegardless();
+                super::island::veil::bring(window);
             }
         }
         arm(m, mtm, t);

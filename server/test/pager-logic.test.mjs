@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { clampPageIndex, resolvePageId, shouldPageOnWheel, computeActivePages, computeParkedIndices, restsOnPage } = require('../js/grid/dashboard-pager.js');
@@ -81,4 +82,67 @@ test('restsOnPage: nothing to compare means nothing to wait for', () => {
   assert.equal(restsOnPage(300, []), true);
   assert.equal(restsOnPage(NaN, [0, 10]), true);
   assert.equal(restsOnPage(300, null), true);
+});
+
+// Layout mode manages pages from the tools beside the dots. A bar without dots
+// ("Page dots" off, a music takeover, or the top bar hidden) left no way to
+// rename, move or remove a page.
+test('the page tools stay reachable in Layout mode when the dots are not in the bar', async () => {
+  const { readFileSync } = await import('./browser-source.mjs');
+  const read = (p) => readFileSync(fileURLToPath(new URL('../' + p, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
+  const pager = read('js/grid/dashboard-pager.js');
+  assert.match(pager, /const DOCK_TOOLS_ID = 'layout-dock-page-tools';/);
+  // In the dock the pages come too, by name, so a move or a removal shows.
+  assert.match(pager, /const dock = document\.getElementById\(DOCK_TOOLS_ID\);\s*if \(dock\) dock\.replaceChildren\(\.\.\.active\.map\(\(page\) => navDot\(page, pages\.indexOf\(page\), true\)\), tools\); else dotsHost\.appendChild\(tools\);/);
+  assert.match(pager, /function navDot\(page, i, labelled = labelsEnabled\(\)\) \{/);
+  // Under 900 px the full bar in Layout mode takes two rows; a phone shows no empty Pages section.
+  assert.match(read('components/Topbar/Topbar.css'), /@media \(max-width: 900px\) \{\s*body\.layout-editing:not\(\[data-panel\]\):not\(\.topbar-minimal\) \.topbar \{\s*grid-template-columns: minmax\(0, 1fr\) auto;\s*grid-template-areas: "quick actions" "clock clock";/);
+  assert.match(read('components/PhoneView/PhoneViewDock.css'), /\.is-phone \.layout-dock-section:has\(> \.layout-dock-page-tools\) \{ display: none; \}/);
+  assert.match(pager, /renderDots, DOCK_TOOLS_ID,/);
+  const dock = read('js/dashboard-layout/presets-section-and-tile-decor.js');
+  assert.match(dock, /if \(layout\.topbarHidden === true && window\.DashboardPager\) \{[^}]*pageTools\.id = window\.DashboardPager\.DOCK_TOOLS_ID;\s*appendDashboardDockSection\(dockBody, 'layout_pages', pageTools\);/);
+  // The dock is built before it re-renders the dots, so its host is there to fill.
+  assert.ok(dock.indexOf("'layout_pages'") < dock.indexOf('window.DashboardPager.renderDots();'));
+  const css = read('components/DashboardPager/DashboardPager.css');
+  assert.match(css, /html:not\(\.is-phone\) body\.layout-editing \.pager-dots\.topbar-item-hidden,\s*html:not\(\.is-phone\) body\.topbar-minimal\.layout-editing \.topbar-mini > \.pager-dots\.island-seg-hidden \{\s*display: inline-flex !important;/);
+  const { appStringsSource } = await import('./i18n-source.mjs');
+  assert.equal((appStringsSource().match(/\blayout_pages:/g) || []).length, 11);
+});
+
+// The tools themselves (js/dashboard-pages/dashboard-pages.js): each acts on the page they were built for.
+test('the page tools move, rename, remove and add, and say when a move or a removal cannot happen', async () => {
+  const { readFileSync } = await import('./browser-source.mjs');
+  const vm = await import('node:vm');
+  const el = (tag) => ({
+    tag, children: [], attrs: {}, listeners: {}, className: '', disabled: false, title: '',
+    setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { this.children.push(c); }, append(...c) { this.children.push(...c); },
+    addEventListener(type, fn) { this.listeners[type] = fn; },
+  });
+  const calls = [];
+  // The reader hands over the whole split script (dashboard-pages/pager.js too): its page
+  // functions are swapped for recorders once it has run.
+  const stubs = {
+    settingsPrompt: async (o) => { calls.push(['prompt', o.value]); return 'Games'; },
+    storedPageName: (id) => 'name of ' + id,
+    renameDashboardPage: (id, name) => calls.push(['rename', id, name]),
+    moveDashboardPage: (id, dir) => calls.push(['move', id, dir]),
+    removeDashboardPage: (id, opts) => calls.push(['remove', id, opts === undefined]),
+    addDashboardPage: () => calls.push(['add']),
+  };
+  const ctx = { console, t: (k) => k, window: {}, document: { createElement: el, createElementNS: (ns, tag) => el(tag) } };
+  vm.createContext(ctx);
+  vm.runInContext(readFileSync(fileURLToPath(new URL('../js/dashboard-pages/dashboard-pages.js', import.meta.url)), 'utf8'), ctx);
+  Object.assign(ctx, stubs);
+  const tools = ctx.window.DashboardPages.tools({ id: 'page-b', position: 1, count: 3 });
+  assert.equal(tools.className, 'pager-page-tools');
+  const [left, right, rename, remove, add] = tools.children;
+  assert.deepEqual(tools.children.map((b) => b.className).join(), 'pager-page-btn pager-page-move,pager-page-btn pager-page-move,pager-page-btn pager-page-rename,pager-page-btn pager-page-remove,pager-page-btn pager-page-add');
+  assert.deepEqual(tools.children.map((b) => b.attrs['aria-label']).join(), 'layout_move_page_left,layout_move_page_right,layout_rename_page,layout_remove_page,layout_add_page');
+  assert.ok(tools.children.every((b) => !b.disabled));
+  left.listeners.click(); right.listeners.click(); remove.listeners.click(); add.listeners.click();
+  rename.listeners.click();
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(calls.map((c) => c.join()), ['move,page-b,-1', 'move,page-b,1', 'remove,page-b,true', 'add', 'prompt,name of page-b', 'rename,page-b,Games']);
+  const first = ctx.window.DashboardPages.tools({ id: 'page-a', position: 0, count: 1 }).children;
+  assert.deepEqual(first.map((b) => b.disabled).join(), 'true,true,false,true,false', 'the only page: no move, no removal');
 });

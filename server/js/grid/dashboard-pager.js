@@ -74,6 +74,7 @@
   const pages = [];        // { id, label, element, onEnter, onLeave }
   let viewport = null;     // the scroll-snap container
   let dotsHost = null;     // element that holds the dot buttons
+  const DOCK_TOOLS_ID = 'layout-dock-page-tools'; // the Layout dock's copy of the page tools
   let currentIndex = 0;
   // Declared with the rest of the module state, not beside goBack(): a `let`
   // is in its temporal dead zone until its own line runs, and setCurrentIndex
@@ -218,10 +219,9 @@
   }
 
   // One navigation dot for the topbar host.
-  function navDot(page, i) {
+  function navDot(page, i, labelled = labelsEnabled()) {
     const dot = document.createElement('button');
     dot.type = 'button';
-    const labelled = labelsEnabled();
     dot.className = 'pager-dot' + (labelled ? ' is-labelled' : '') + (i === currentIndex ? ' is-active' : '');
     // The name is user-written: textContent, never innerHTML. aria-label stays
     // on the button either way, so nothing about the a11y contract changes.
@@ -238,28 +238,6 @@
     return dot;
   }
 
-  // Rename the page you are on, from Layout mode. settingsPrompt (settings/modal.js)
-  // rather than the native prompt(): the Edge WebView does not answer that one
-  // reliably, which is exactly why the helper exists. An empty answer is a
-  // reset, not a blank name — DashboardPages.rename resolves what that means.
-  async function renameCurrentPage() {
-    const id = getCurrentPage();
-    if (!id || !window.DashboardPages || typeof window.DashboardPages.rename !== 'function') return;
-    const label = (key, fb) => (typeof t === 'function' ? t(key) : fb);
-    const current = typeof window.DashboardPages.storedName === 'function'
-      ? window.DashboardPages.storedName(id) : '';
-    if (typeof settingsPrompt !== 'function') return;
-    const next = await settingsPrompt({
-      type: 'text',
-      title: label('layout_rename_page', 'Rename page'),
-      message: label('layout_rename_page_hint', 'Leave empty to restore the default name.'),
-      value: current,
-      maxLength: 40,
-    });
-    if (next === null) return;   // cancelled — an empty string is a deliberate reset
-    window.DashboardPages.rename(id, next);
-  }
-
   function renderDots() {
     const editing = typeof document !== 'undefined' && document.body.classList.contains('layout-editing');
     if (!dotsHost) return;
@@ -270,79 +248,13 @@
       activeCount++;
       dotsHost.appendChild(navDot(page, i));
     });
-    // In Layout mode, the dots double as a page manager: reorder the current
-    // page (‹ › — swap with its neighbour), remove it (× — disabled when it's
-    // the only one) and add a new, unnamed one (+).
-    if (editing && window.DashboardPages) {
-      const label = (key, fb) => (typeof t === 'function' ? t(key) : fb);
-      // Their own group, set apart from the dots, with drawn icons: the text
-      // glyphs (‹ › ✎ × +) sat on the font's baseline, never centred in their
-      // square, and 22 px buttons packed against the dots were hard to hit.
-      const tools = document.createElement('span');
-      tools.className = 'pager-page-tools';
-      const ICON = {
-        prev: 'M15 6l-6 6 6 6', next: 'M9 6l6 6-6 6',
-        rename: 'M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4',
-        remove: 'M7 7l10 10M17 7 7 17', add: 'M12 5v14M5 12h14',
-      };
-      const setIcon = (btn, d) => {
-        const NS = 'http://www.w3.org/2000/svg';
-        const svg = document.createElementNS(NS, 'svg');
-        svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
-        svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor');
-        svg.setAttribute('stroke-width', '2.2'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
-        const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d);
-        svg.appendChild(path);
-        btn.textContent = '';
-        btn.appendChild(svg);
-      };
-      const activeIdx = pages.map((p, i) => (p.active === false ? -1 : i)).filter(i => i >= 0);
-      const herePos = activeIdx.indexOf(currentIndex);
-      const mkMove = (dir, glyph, key, fb, disabled) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'pager-page-btn pager-page-move';
-        setIcon(btn, glyph);
-        btn.title = label(key, fb);
-        btn.setAttribute('aria-label', btn.title);
-        btn.disabled = disabled;
-        btn.addEventListener('click', () => {
-          const id = getCurrentPage();
-          if (id && typeof window.DashboardPages.move === 'function') window.DashboardPages.move(id, dir);
-        });
-        return btn;
-      };
-      tools.appendChild(mkMove(-1, ICON.prev, 'layout_move_page_left', 'Move page left', herePos <= 0));
-      tools.appendChild(mkMove(1, ICON.next, 'layout_move_page_right', 'Move page right', herePos < 0 || herePos >= activeIdx.length - 1));
-
-      const rename = document.createElement('button');
-      rename.type = 'button';
-      rename.className = 'pager-page-btn pager-page-rename';
-      setIcon(rename, ICON.rename);
-      rename.title = label('layout_rename_page', 'Rename page');
-      rename.setAttribute('aria-label', rename.title);
-      rename.addEventListener('click', () => renameCurrentPage());
-      tools.appendChild(rename);
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'pager-page-btn pager-page-remove';
-      setIcon(remove, ICON.remove);
-      remove.title = label('layout_remove_page', 'Remove page');
-      remove.setAttribute('aria-label', remove.title);
-      remove.disabled = activeCount <= 1;
-      remove.addEventListener('click', () => { const id = getCurrentPage(); if (id) window.DashboardPages.remove(id); });
-      tools.appendChild(remove);
-
-      const add = document.createElement('button');
-      add.type = 'button';
-      add.className = 'pager-page-btn pager-page-add';
-      setIcon(add, ICON.add);
-      add.title = label('layout_add_page', 'Add page');
-      add.setAttribute('aria-label', add.title);
-      add.addEventListener('click', () => window.DashboardPages.add());
-      tools.appendChild(add);
-      dotsHost.appendChild(tools);
-    }
+    // In Layout mode the dots carry the page tools (js/dashboard-pages/dashboard-pages.js). A hidden top
+    // bar takes the dots off screen: the Layout dock holds the tools then, after the pages by name.
+    if (!editing || !window.DashboardPages || typeof window.DashboardPages.tools !== 'function') return;
+    const active = pages.filter(p => p.active !== false);
+    const tools = window.DashboardPages.tools({ id: getCurrentPage(), position: active.indexOf(pages[currentIndex]), count: activeCount });
+    const dock = document.getElementById(DOCK_TOOLS_ID);
+    if (dock) dock.replaceChildren(...active.map((page) => navDot(page, pages.indexOf(page), true)), tools); else dotsHost.appendChild(tools);
   }
 
   function setCurrentIndex(index) {
@@ -564,7 +476,7 @@
   }
 
   if (typeof window !== 'undefined') {
-    window.DashboardPager = { init, registerPage, setLabel, goToPage, goToPageOf, goByDelta, goBack, resolvePage, getCurrentPage, isOnCurrentPage, holdIfParked, setActivePages, setPages, renderDots, refreshSwipe, navigate: (target) => navigateTo(window.DashboardPager, target) };
+    window.DashboardPager = { init, registerPage, setLabel, goToPage, goToPageOf, goByDelta, goBack, resolvePage, getCurrentPage, isOnCurrentPage, holdIfParked, setActivePages, setPages, renderDots, DOCK_TOOLS_ID, refreshSwipe, navigate: (target) => navigateTo(window.DashboardPager, target) };
     // Shared rule for the layout module so "which pages are active" lives in one
     // place. Caller supplies the current (dynamic) page-id list.
     window.computeActivePagesForLayout = (allPageIds, widgets, editing) => computeActivePages(allPageIds, widgets, editing);

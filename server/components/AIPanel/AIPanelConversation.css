@@ -204,7 +204,9 @@ body.game-mode .ai-step-arc, body.low-power-gpu .ai-step-arc { animation: none; 
   padding: 0 18px 9px 40px; margin-bottom: -6px;
 }
 .bit-say:not(:has(.bit-say-line:not(:empty), .ai-status:not(:empty))),
-.bit-say-tight .bit-say:not(:has(.ai-status:not(:empty))) { display: none; }
+.bit-say-tight .bit-say:not(:has(.ai-status:not(:empty))),
+/* No composer (Bit cannot answer): the Bit the bubble points at is gone with it. */
+[data-chatf="pane"]:has(> .ai-input-row[hidden]) > .bit-say { display: none; }
 .bit-say-bubble {
   position: relative; display: flex; flex-direction: column; gap: 4px;
   max-width: min(100%, 440px); padding: 8px 13px 9px;

@@ -48,8 +48,8 @@ One row per tile on the dashboard.
 | **Sound** | Volume, output devices, the microphone, Wave Link and SteelSeries Sonar. | `server/audio/**` `server/app-audio/**` `server/soundvolumeview-x64/**` `server/actions/wavelink*.js` `server/actions/voicemeeter*.js` `server/actions/registry-sonar.js` and 7 more |
 | **Weather** | The weather tile and its full window. | `server/weather/**` `server/js/weather-tile/**` `server/components/WeatherModal/**` `server/components/WeatherTile/**` `server/js/weather/**` |
 | **Clock, calendar, tasks, notes** | The clock, the calendar with its feeds, tasks, timers and notes. | `server/time/**` `server/actions/widget-timers.js` `server/js/calendar/**` `server/js/tasks/**` `server/js/timer/**` `server/js/notes/**` and 6 more |
-| **Performance and FPS** | Game detection, the frame counter, Performance Mode, Core Shield, readings drawn by RivaTuner over exclusive games. | `server/performance/**` `server/rtss/**` `server/game-guess/**` `server/perf-session/**` `server/performance.ps1` `server/perf-priority.ps1` and 9 more |
-| **PC numbers** | CPU, GPU, memory, network, fans, battery and power, with their history. | `server/system/**` `server/battery.js` `server/battery.ps1` `server/power/**` `server/device-battery/**` `server/sensor-service/**` and 21 more |
+| **Performance and FPS** | Game detection, the frame counter, Performance Mode, Core Shield, readings drawn by RivaTuner over exclusive games. | `server/performance/**` `server/rtss/**` `server/game-guess/**` `server/perf-session/**` `server/performance.ps1` `server/fps-relay.ps1` and 10 more |
+| **PC numbers** | CPU, GPU, memory, network, fans, battery and power, with their history. | `server/system/**` `server/battery.js` `server/battery.ps1` `server/power/**` `server/device-battery/**` `server/sensor-service/**` and 22 more |
 | **Disk space** | What fills the drive, safe clean-up, duplicates and the developer clean-up. | `server/disk/**` `server/disk-space/**` `server/compact-vhdx.ps1` `server/js/disk-widget/**` `server/js/devclean-widget/**` `server/components/DiskWidget/**` and 2 more |
 | **Deck** | Buttons that run actions, with the editor, shortcuts and the one gate every action passes. | `server/deck/**` `server/deck-*.ps1` `server/deck-popup.html` `server/actions/registry*.js` `server/app-windows/**` `server/js/deck-editor/**` and 2 more |
 | **Lighting** | RGB devices, the one list of light effects (pump rings too) and the per-LED map. | `server/lights/**` `server/js/light-fx/**` `server/lighting-native/**` `server/lighting-providers/**` `server/hid/**` `server/actions/chroma*.js` and 6 more |
@@ -67,7 +67,7 @@ The assistant: chat, voice, memory and the things it can do on the PC.
 | Feature | What it does | Where |
 |---|---|---|
 | **Bit** | The assistant: chat and voice, the AI providers, its memory, its tools, and the looks and widgets it builds. | `server/ai/**` `server/js/ai/**` `server/js/bit-message-card/**` `server/components/AIPanel/**` `server/components/AskSheet/**` `server/components/BitMessage/**` and 3 more |
-| **Your own Bit** | Each person's own Bit: birth, growth, room, items, cards, video, tile, widget kit, site, desktop, notch, pocket, signs. | `server/bit/**` `docs/bit.html` `docs/bit-page.js` `docs/bit-shop.js` `tools/bit-shop-site.mjs` `server/js/bit-companion/**` and 8 more |
+| **Your own Bit** | Each person's own Bit: birth, growth, room, items, cards, video, tile, widget kit, site, desktop, notch, pocket, signs. | `server/bit/**` `docs/bit.html` `docs/bit-page.js` `docs/bit-shop.js` `tools/bit-shop-site.mjs` `server/js/bit-companion/**` and 9 more |
 | **Capabilities** | The one list of things the PC can do, shared by Bit, the Deck and the menu. | `server/capabilities/**` `server/js/capabilities/**` |
 
 ## Store and supporters

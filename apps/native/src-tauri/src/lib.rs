@@ -213,27 +213,32 @@ pub fn run() {
             .plugin(tauri_plugin_updater::Builder::new().build());
     }
 
-    builder
+    #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
+    let mut app = builder
         // When the loopback dashboard first loads (not the splash), check once
         // for a newer signed release and, if any, surface the update toast.
         .on_page_load(startup::page::on_page_load)
         .setup(startup::setup)
         .build(tauri::generate_context!())
-        .expect("error while building the Xenon native app")
-        .run(|_app, _event| {
-            if matches!(_event, tauri::RunEvent::Exit) {
-                // Close the session in the crash diary. A launch with no exit
-                // line and no panic after it is the signature of a process that
-                // was killed from the outside — antivirus, Task Manager, or the
-                // PC going down hard — and that distinction is the whole point
-                // of keeping the file.
-                crash_log::session_end("clean shutdown");
-                // Whatever we started, we stop. On macOS the backend is this
-                // app's own child (see spawn_backend_nudge), so quitting must
-                // take it with us rather than leave a headless server holding
-                // port 3030.
-                #[cfg(target_os = "macos")]
-                stop_owned_backend();
-            }
-        });
+        .expect("error while building the Xenon native app");
+    // Xenon lives in the menu bar (tray.rs), not the Dock. Info.plist's LSUIElement
+    // covers the launch itself; this keeps tao from switching back to Regular.
+    #[cfg(target_os = "macos")]
+    app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+    app.run(|_app, _event| {
+        if matches!(_event, tauri::RunEvent::Exit) {
+            // Close the session in the crash diary. A launch with no exit
+            // line and no panic after it is the signature of a process that
+            // was killed from the outside — antivirus, Task Manager, or the
+            // PC going down hard — and that distinction is the whole point
+            // of keeping the file.
+            crash_log::session_end("clean shutdown");
+            // Whatever we started, we stop. On macOS the backend is this
+            // app's own child (see spawn_backend_nudge), so quitting must
+            // take it with us rather than leave a headless server holding
+            // port 3030.
+            #[cfg(target_os = "macos")]
+            stop_owned_backend();
+        }
+    });
 }

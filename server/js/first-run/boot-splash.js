@@ -127,6 +127,14 @@
 
   window.BootSplash = { ready, remember, whenGone };
   if (done) return;
+  // Bit's pocket grown out of a Mac's notch (`alone=pocket&notch=`, js/ai/sheet-page.js): a see-through window
+  // where a splash would show whole before the pocket, so none, and the page marked from the first frame.
+  if (sheet && /[?&]alone=pocket(&|$)/.test(location.search) && /[?&]notch=/.test(location.search)) {
+    document.documentElement.classList.add('is-pocket-notch');
+    done = true;
+    remove();
+    return;
+  }
 
   const look = readLook();
   if (look && look.off) {

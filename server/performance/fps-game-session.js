@@ -1,6 +1,7 @@
 'use strict';
 
-// A second PresentMon, on one game, for as long as Windows composes it.
+// A second PresentMon, on one game, while the main session does not read it whole
+// (fps-game-watch.js decides when; a composed row of the main session asks too).
 //
 // A window above a game, or the focus somewhere else, turns it into "Composed:
 // Flip", and the display tracking of the main session then reports almost
@@ -21,7 +22,7 @@ const LOG_EVERY_MS = 60000;
 
 // log: an end it did not ask for goes to server.log, so a counter that went blank
 // in a game can be explained. One line a minute at most, however often it fails.
-function createGameSession({ launch, onChunk, stopTrace, now = Date.now, log = console.warn }) {
+function createGameSession({ launch, onChunk, stopTrace, now = () => Date.now(), log = console.warn }) {
   let proc = null;
   let pid = '';
   let wantedAt = 0;
@@ -88,7 +89,7 @@ function createGameSession({ launch, onChunk, stopTrace, now = Date.now, log = c
     if (wantedAt >= retryAt) begin(id);
   }
 
-  // Nobody asked for a while: the game went back to a flip mode, or it closed.
+  // Nobody asked for a while: the main session reads the game whole, or it closed.
   function tick() {
     if (proc && now() - wantedAt > LINGER_MS) stop();
   }

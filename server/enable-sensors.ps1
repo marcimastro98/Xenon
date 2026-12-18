@@ -13,8 +13,9 @@
 #     its "want" and "fan" folders this user may add files (names the service reads)
 #   - the "Xenon Sensors" scheduled task: at this user's sign-in, as SYSTEM, so
 #     no console ever shows and nothing of the user's environment comes along
-#   - this user in Performance Log Users, so PresentMon reads FPS without
-#     administrator rights (from the next sign-in)
+#   - PresentMon.exe beside it when this install's copy is the pinned release:
+#     the service reads frame rates as SYSTEM (fps-relay.ps1); and this user in
+#     Performance Log Users, for an engine reading on its own (from the next sign-in)
 #   - LibreHardwareMonitor (machine-wide) and the PawnIO driver when missing,
 #     through winget with fixed ids
 # and sets the engine's own task to normal rights. An engine that still runs
@@ -46,7 +47,11 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 $OutputEncoding = $utf8NoBom
 
 $ServiceTask = 'Xenon Sensors'
-$ServiceFiles = @('sensor-service.ps1', 'cpu-temp.ps1', 'sensors.ps1', 'fan-hands.ps1', 'fan-hands-lhm.ps1')
+$ServiceFiles = @('sensor-service.ps1', 'cpu-temp.ps1', 'sensors.ps1', 'fan-hands.ps1', 'fan-hands-lhm.ps1', 'fps-relay.ps1')
+# Pinned as in install.ps1 and performance/presentmon-download.js (bump all three):
+# SYSTEM runs it, so only the reviewed release is copied from the user's folder.
+$PresentMonLeaf = 'presentmon\PresentMon.exe'
+$PresentMonSha256 = 'E57A2F8EE1DE1EF1A5516D875F1B115E881943CD729FE9C5A2F88B1DC79A8A3B'
 # A local or domain account (S-1-5-21-...) or a Microsoft Entra one (S-1-12-1-...).
 $SidPattern = '^S-1-(5-21|12-1)(-\d{1,10}){4}$'
 # BUILTIN\Performance Log Users, by SID: its name changes with the language.
@@ -178,37 +183,6 @@ function Get-Sha256Hex([byte[]]$Bytes) {
   try { return ([BitConverter]::ToString($sha.ComputeHash($Bytes)) -replace '-', '') } finally { $sha.Dispose() }
 }
 
-# A value as a PowerShell single-quoted literal. Inside single quotes only the
-# quote character is special, and PowerShell accepts four Unicode quote marks
-# (U+2018 to U+201B) as that character too, so every one of the five is doubled.
-function ConvertTo-PsLiteral([string]$Value) {
-  $quotes = [string]([char]0x27) + [char]0x2018 + [char]0x2019 + [char]0x201A + [char]0x201B
-  $sb = New-Object System.Text.StringBuilder
-  foreach ($ch in $Value.ToCharArray()) {
-    if ($quotes.IndexOf($ch) -ge 0) { [void]$sb.Append($ch) }
-    [void]$sb.Append($ch)
-  }
-  return "'" + $sb.ToString() + "'"
-}
-
-# The command the elevated PowerShell runs: read each script once, refuse it
-# unless its hash is the one taken before the prompt, then run this script from
-# those bytes. $global:XenonSensorFiles hands the same bytes to Install-SensorService.
-function New-ElevatedCommand([string]$Dir, [hashtable]$Hashes, [string]$Sid, [switch]$Restart) {
-  $pairs = ($Hashes.Keys | Sort-Object | ForEach-Object { (ConvertTo-PsLiteral $_) + '=' + (ConvertTo-PsLiteral $Hashes[$_]) }) -join ';'
-  # First, before any command can load a module: system folders only, so no
-  # module or program from the user's folders runs with these rights.
-  $lines = @(
-    "`$ErrorActionPreference='Stop';`$y=[Environment]::SystemDirectory;`$env:PSModulePath=`$y+'\WindowsPowerShell\v1.0\Modules';`$env:PATH=`$y+';'+[Environment]::GetFolderPath('Windows')"
-    "`$d=" + (ConvertTo-PsLiteral $Dir) + ";`$h=@{" + $pairs + "};`$f=@{}"
-    "foreach(`$k in `$h.Keys){`$b=[IO.File]::ReadAllBytes((Join-Path `$d `$k));`$s=[Security.Cryptography.SHA256]::Create();if(([BitConverter]::ToString(`$s.ComputeHash(`$b)) -replace '-','') -ne `$h[`$k]){exit 3};`$f[`$k]=`$b}"
-    "`$global:XenonSensorFiles=`$f"
-    "`$t=[Text.Encoding]::UTF8.GetString(`$f['enable-sensors.ps1']).TrimStart([char]0xFEFF)"
-    "& ([ScriptBlock]::Create(`$t)) -TaskName " + (ConvertTo-PsLiteral $TaskName) + ' -DataDir ' + (ConvertTo-PsLiteral $DataDir) + ' -UserSid ' + (ConvertTo-PsLiteral $Sid) + ' -Elevated' + $(if ($Restart) { ' -RestartEngine' } else { '' })
-  )
-  return ($lines -join "`n")
-}
-
 # Deletes a file or folder without ever following a link inside it: a link is
 # removed as a link, so nothing outside the folder can be reached.
 function Remove-TreeNoFollow([string]$Path) {
@@ -268,10 +242,11 @@ function New-AdminFolder([string]$Path, [string]$Writer, [string]$FileRights = '
   throw 'The readings folder could not be created.'
 }
 
-function Register-SensorTask([string]$Dir, [string]$Account) {
+# -UserSid (checked against $SidPattern): whose engine may open the frame reader's pipe.
+function Register-SensorTask([string]$Dir, [string]$Account, [string]$Sid) {
   $ps = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
   $script = Join-Path $Dir 'sensor-service.ps1'
-  $action = New-ScheduledTaskAction -Execute $ps -WorkingDirectory $Dir -Argument ('-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $script + '"')
+  $action = New-ScheduledTaskAction -Execute $ps -WorkingDirectory $Dir -Argument ('-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $script + '" -UserSid ' + $Sid)
   # At this user's sign-in, but as SYSTEM: the service never runs with the
   # user's environment, profile or registry.
   $trigger = New-ScheduledTaskTrigger -AtLogOn -User $Account
@@ -319,12 +294,16 @@ function Install-SensorService([string]$Sid) {
   if ((Test-Path -LiteralPath $pfDir) -and (Test-IsLink (Get-Item -LiteralPath $pfDir -Force))) { Remove-TreeNoFollow $pfDir }
   [void][IO.Directory]::CreateDirectory($pfDir)
   foreach ($f in $ServiceFiles) { [IO.File]::WriteAllBytes((Join-Path $pfDir $f), $files[$f]) }
+  # The task was ended above, and with it any PresentMon it ran (fps-relay.ps1
+  # ties each one to the service with a job object): the file is free.
+  $pm = $files[$PresentMonLeaf]
+  if ($pm -and (Get-Sha256Hex $pm) -eq $PresentMonSha256) { [IO.File]::WriteAllBytes((Join-Path $pfDir 'PresentMon.exe'), $pm) }
 
   $readings = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::CommonApplicationData)) $ServiceTask
   New-AdminFolder $readings $null
   New-AdminFolder (Join-Path $readings 'want') $Sid
   New-AdminFolder (Join-Path $readings 'fan') $Sid 'Write, Delete'   # the engine deletes its old fan commands
-  Register-SensorTask $pfDir $account
+  Register-SensorTask $pfDir $account $Sid
   Write-FpsAccess $readings $Sid (Add-FpsReader $Sid $account)
   & $schtasks /Run /TN $ServiceTask 2>&1 | Out-Null
 }
@@ -335,6 +314,7 @@ if ($TaskName -notmatch '^[A-Za-z0-9 ._()-]{1,128}$') {
 }
 
 if (-not $Elevated) {
+  . (Join-Path $PSScriptRoot 'enable-sensors-command.ps1')
   $UserSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
   if (Test-Elevated) {
     # Already admin: an engine started elevated before 5.1.0 (migrate.js, or its
@@ -348,9 +328,7 @@ if (-not $Elevated) {
       # leaves that job (silent breakaway): the same short command the UAC path
       # runs, files read once and checked. Never detached from Node: a console-
       # less powershell exits without running anything (VM, 11 Nov 2026).
-      $hashes = @{}
-      foreach ($f in @('enable-sensors.ps1') + $ServiceFiles) { $hashes[$f] = Get-Sha256Hex ([IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $f))) }
-      $command = New-ElevatedCommand $PSScriptRoot $hashes $UserSid -Restart
+      $command = New-ElevatedCommand $PSScriptRoot (Get-CheckedHashes $PSScriptRoot) $UserSid -Restart
       $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
       $psExe = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
       Start-Process -FilePath $psExe -ArgumentList @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $encoded) -WindowStyle Hidden
@@ -358,15 +336,13 @@ if (-not $Elevated) {
       return
     }
     $global:XenonSensorFiles = @{}
-    foreach ($f in $ServiceFiles) { $global:XenonSensorFiles[$f] = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $f)) }
+    foreach ($f in @((Get-CheckedHashes $PSScriptRoot).Keys)) { $global:XenonSensorFiles[$f] = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $f)) }
   } else {
     if (-not $PSScriptRoot -or -not (Test-StatusPath)) {
       Out-Result $false 'failed' 'The Xenon data folder is not where it should be.'
       return
     }
-    $hashes = @{}
-    foreach ($f in @('enable-sensors.ps1') + $ServiceFiles) { $hashes[$f] = Get-Sha256Hex ([IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $f))) }
-    $command = New-ElevatedCommand $PSScriptRoot $hashes $UserSid
+    $command = New-ElevatedCommand $PSScriptRoot (Get-CheckedHashes $PSScriptRoot) $UserSid
     $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
     Remove-Item -LiteralPath $Status -Force -ErrorAction SilentlyContinue
     $psExe = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'

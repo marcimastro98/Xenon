@@ -450,7 +450,7 @@
   // Optional display meta per state ({label, icon, color}) for key.live badges.
   const sdkStateMeta = {};
 
-  const { tiles, expandWrapOf, currentPageId, spanOnPage } = window.CustomWidgetPlaces;
+  const { tiles, expandWrapOf, currentPageId, spanOnPage, fits, ownPage } = window.CustomWidgetPlaces;
 
   // Store widgets placed on a layer surface (js/layers/layer-host.js) are keyed by the
   // layer id and live only in memory: a layer page never saves sdkWidgets.assign.
@@ -3699,9 +3699,10 @@
   // at, in the shape it was drawn for. When that page has no room for it, it
   // gets a page of its own, named after it, instead of squeezing every tile.
   // A new version of one already on a tile only refreshes that tile, and a
-  // turn that sends the same widget twice places it once.
+  // turn that sends the same widget twice places it once. A Store install
+  // passes `onFull`: nobody asked to place it, so the person chooses instead.
   const _placing = new Set();
-  async function placeCreated(pkgId) {
+  async function placeCreated(pkgId, { onFull } = {}) {
     if (_placing.has(pkgId)) return null;
     _placing.add(pkgId);
     try {
@@ -3712,20 +3713,19 @@
       // Kept to the bar (`tile: false`): it runs there, so no page is made for it, only its permissions asked.
       if (!pkg || pkg.tile === false) { if (pkg && !packageGranted(pkg)) requestGrants([pkg]); return null; }
       const page = currentPageId();
-      const DG = window.DashboardGrid;
-      const span = spanOnPage(pkg, page) || { w: 8, h: 6 };
-      const pages = window.DashboardPages;
-      if (pkg && page && DG && typeof DG.fitsOnPage === 'function' && !DG.fitsOnPage(page, span) && pages && typeof pages.add === 'function') {
-        const fresh = pages.add();
-        if (fresh) {
-          if (typeof pages.rename === 'function') pages.rename(fresh, pkg.name);
-          return addToPage(pkgId, fresh);
-        }
+      if (!fits(pkg, page)) {
+        if (typeof onFull === 'function') { onFull(pkg); return null; }
+        const own = addOnNewPage(pkgId);
+        if (own) return own;
       }
       return addToPage(pkgId, page);
     } finally {
       _placing.delete(pkgId);
     }
+  }
+  function addOnNewPage(pkgId) {
+    const fresh = ownPage(packageById(pkgId));
+    return fresh ? addToPage(pkgId, fresh) : null;
   }
   function addAsTab(pkgId, targetMember) {
     const TG = window.DashboardTabGroups;
@@ -3757,7 +3757,7 @@
     onStreamBack,
     // A Store widget in a NEW tile, on a page or as a tab: the "+" panel, the
     // Installed list and the after-install prompt all use these.
-    addToPage, addAsTab, bindPackages, placeCreated,
+    addToPage, addAsTab, bindPackages, placeCreated, addOnNewPage,
     // The bundled examples not installed yet, and installing one: the "+" panel
     // offers them under Installed, as the empty tile's chooser always has.
     missingExamples, installExample,

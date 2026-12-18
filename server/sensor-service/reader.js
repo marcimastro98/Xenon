@@ -20,7 +20,10 @@ const path = require('path');
 const crypto = require('crypto');
 
 const SERVICE_NAME = 'Xenon Sensors';
-const SCRIPTS = ['sensor-service.ps1', 'cpu-temp.ps1', 'sensors.ps1', 'fan-hands.ps1', 'fan-hands-lhm.ps1'];
+const SCRIPTS = ['sensor-service.ps1', 'cpu-temp.ps1', 'sensors.ps1', 'fan-hands.ps1', 'fan-hands-lhm.ps1', 'fps-relay.ps1'];
+// The frame reader's pipe as service.json names it (fps-relay.ps1): fixed prefix, a 32-hex nonce.
+const FPS_PIPE_RE = /^XenonFps-[0-9a-f]{32}$/;
+const FPS_KINDS = new Set(['main', 'game']);
 const ALIVE_MS = 60000;      // the service writes its heartbeat every 15 s
 const FRESH_MS = 15000;      // a reading older than this is not shown as current
 const STALE_OK_MS = 60000;   // ...but bridges the seconds the service takes to wake
@@ -123,20 +126,44 @@ function createSensorService({ env = process.env, serverDir = path.join(__dirnam
     return { ok: true, lhm: base.lhm === true || svc.lhm === true, sensors: rows.concat(own.filter((r) => !(r && seen.has(r.id)))) };
   }
 
+  // Where the service's frame reader answers (fps-relay.ps1): { pipe } while the
+  // service runs this engine's scripts and has PresentMon, otherwise null.
+  async function fpsPipe() {
+    const beat = await heartbeat();
+    const fps = beat?.fps;
+    if (fps?.v !== 1 || typeof fps.pipe !== 'string' || !FPS_PIPE_RE.test(fps.pipe)) return null;
+    const mine = await scriptsHash();
+    if (!mine || beat.hash !== mine) return null;
+    return { pipe: fps.pipe, error: typeof fps.error === 'string' ? fps.error.slice(0, 300) : null };
+  }
+
+  // Asks the service for a frame reader: 'main', or 'game' on one process id.
+  // The name is the request, as with want-<ms>; touched again while it is wanted.
+  async function wantFps(kind, pid) {
+    if (!FPS_KINDS.has(kind)) return;
+    const id = String(pid || '');
+    if (kind === 'game' && !/^\d{1,10}$/.test(id)) return;
+    const leaf = kind === 'main' ? 'fps-main' : 'fps-game-' + id;
+    try { await fsp.writeFile(path.join(wantDir, leaf), ''); } catch { /* no service folder: the reader never opens */ }
+  }
+
   // null = no service running; otherwise whether its scripts are older than
   // this engine's (an update changed them: one more prompt brings it level).
-  async function state() {
+  // `pinnedPresentMon`: this engine has the pinned PresentMon while the service
+  // has none to run, so the same prompt also gives the service its frame reader.
+  async function state({ pinnedPresentMon = false } = {}) {
     const beat = await heartbeat();
     if (!beat) return null;
     const mine = await scriptsHash();
-    return { running: true, outdated: !!mine && typeof beat.hash === 'string' && beat.hash !== mine };
+    const older = !!mine && typeof beat.hash === 'string' && beat.hash !== mine;
+    return { running: true, outdated: older || (pinnedPresentMon && beat.fps?.v !== 1) };
   }
 
-  return { cpu, mergeSensors, state, reading, readingsDir, wantDir, wantFile };
+  return { cpu, mergeSensors, state, reading, fpsPipe, wantFps, readingsDir, wantDir, wantFile };
 }
 
 // The one the engine uses: server.js reads through it, routes.js reports its state.
 let shared = null;
 const instance = () => (shared = shared || createSensorService());
 
-module.exports = { createSensorService, instance, freshData, readJsonFile, SERVICE_NAME, SCRIPTS, MAX_FILE_BYTES };
+module.exports = { createSensorService, instance, freshData, readJsonFile, SERVICE_NAME, SCRIPTS, MAX_FILE_BYTES, FPS_PIPE_RE };

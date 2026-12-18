@@ -12,6 +12,10 @@ fn the_elevated_uninstall_runs_system_tools_with_fixed_commands() {
     assert!(line.starts_with("/d /c \""), "no AutoRun from the user's registry");
     assert!(line.contains(r#""C:\Windows\System32\schtasks.exe" /Delete /TN "Xenon Sensors" /F"#));
     assert!(line.contains(r#""C:\Windows\System32\schtasks.exe" /Delete /TN "Xenon Edge Widget" /F"#));
+    // The service's PresentMon dies with it, its traces do not: stopped by name.
+    assert!(line.contains(r#""C:\Windows\System32\logman.exe" stop XenonFpsService -ets"#));
+    assert!(line.contains(r#""C:\Windows\System32\logman.exe" stop XenonFpsServiceGame -ets"#));
+    assert!(line.find("logman.exe").unwrap() > line.find("/End").unwrap(), "after the service ended");
     assert!(line.contains(r#"rd /s /q "C:\Program Files\Xenon Sensors""#));
     assert!(line.contains(r#"rd /s /q "C:\ProgramData\Xenon Sensors""#));
     // The machine-wide edge-swipe policy goes too, as UNINSTALL.bat removes it.

@@ -67,5 +67,63 @@
     return framesOn(loop, extra, reduced) || framesOn(stand, null, reduced);
   }
 
-  window.BitDeskFrames = Object.freeze({ BODY, COLS: BOX.x1 - BOX.x0 + 1, cellsOf, picture });
+  // The time left on a timer (timer-now.js), in Bit's place: 3x5 pixel figures on a little dark screen,
+  // so it reads on a light desktop as in the black of a notch. Inside the rows the notch shows (BODY).
+  const GLYPHS = Object.freeze({
+    0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'],
+    3: ['111', '001', '111', '001', '111'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'],
+    6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '001', '001', '001'], 8: ['111', '101', '111', '101', '111'],
+    9: ['111', '101', '111', '001', '111'], ':': ['0', '1', '0', '1', '0'], h: ['100', '100', '111', '101', '101'],
+  });
+  const INK = { figure: 'f2f4f7', mark: 'f5b83d', plate: '14202c' }; // the sign table's white and amber, Bit's screen glass
+  const TEXT_Y = 3;
+
+  function clockCells(text) {
+    const chars = [...text].filter((c) => GLYPHS[c]);
+    const width = chars.reduce((w, c) => w + GLYPHS[c][0].length, 0) + chars.length - 1;
+    const x0 = BOX.x0 + Math.floor((BOX.x1 - BOX.x0 + 1 - width) / 2);
+    const map = new Map();
+    for (let y = TEXT_Y - 1; y <= TEXT_Y + 5; y++) for (let x = x0 - 1; x <= x0 + width; x++) map.set(`${x},${y}`, INK.plate);
+    let x = x0;
+    for (const c of chars) {
+      GLYPHS[c].forEach((row, dy) => {
+        for (let dx = 0; dx < row.length; dx++) if (row[dx] === '1') map.set(`${x + dx},${TEXT_Y + dy}`, /\d/.test(c) ? INK.figure : INK.mark);
+      });
+      x += GLYPHS[c][0].length + 1;
+    }
+    return map;
+  }
+
+  /**
+   * The time left, one frame a second until `until` (ms), as the loop of one message; null when the
+   * shell can't take it. `left` is in seconds; `clock` writes it (timer-now.js clock()).
+   */
+  function countdown(left, until, clock, reduced) {
+    const first = Math.round((left % 1) * 1000) || 1000;
+    const count = reduced ? 1 : Math.max(1, Math.min(MAX_FRAMES, Math.ceil((until - Date.now() - first) / 1000) + 2));
+    const maps = Array.from({ length: count }, (_, i) => clockCells(clock(Math.ceil(left) - i)));
+    const g = engine().bitCells?.grid(maps, BOX);
+    if (!g) return null;
+    return { pal: g.palette, loop: g.frames.map((rows, i) => ({ ms: i === 0 ? first : 1000, rows })), once: null };
+  }
+
+  // A microphone on the same glass: white, with a red line across it when muted (mic-now.js).
+  const MIC = ['..WWW..', '..WWW..', 'W.WWW.W', 'W..W..W', '.WWWWW.', '...W...', '..WWW..'];
+  const MIC_INK = { live: '3fd16b', cut: 'ff5a4d' }; // the sign table's green and red
+
+  /** The microphone in Bit's place, one still frame; null when the shell can't take it. */
+  function micSign(muted) {
+    const x0 = BOX.x0 + Math.floor((BOX.x1 - BOX.x0 + 1 - MIC[0].length) / 2);
+    const map = new Map();
+    for (let y = TEXT_Y - 1; y <= TEXT_Y + MIC.length; y++) for (let x = x0 - 1; x <= x0 + MIC[0].length; x++) map.set(`${x},${y}`, INK.plate);
+    MIC.forEach((row, dy) => {
+      for (let dx = 0; dx < row.length; dx++) if (row[dx] === 'W') map.set(`${x0 + dx},${TEXT_Y + dy}`, muted ? INK.figure : MIC_INK.live);
+    });
+    if (muted) for (let i = 0; i < MIC.length; i++) map.set(`${x0 + i},${TEXT_Y + i}`, MIC_INK.cut);
+    const g = engine().bitCells?.grid([map], BOX);
+    if (!g) return null;
+    return { pal: g.palette, loop: [{ ms: 1000, rows: g.frames[0] }], once: null };
+  }
+
+  window.BitDeskFrames = Object.freeze({ BODY, COLS: BOX.x1 - BOX.x0 + 1, cellsOf, picture, countdown, micSign });
 })();

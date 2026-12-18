@@ -119,7 +119,7 @@
 
   // Installed means in use. Pump screen styles go on the pump once approved (the approval is
   // asked here, so the import asks nothing else for them); one other widget goes on the page in
-  // view through the same path as one Bit made (a page of its own when this one is full), or on
+  // view through the same path as one Bit made (when this one is full, offerRoom asks where), or on
   // the screen with Solo widget. The Maker's link already put its widget on screen.
   // `fallback` runs the old offer where nothing is placed: a package's other widgets (its pages
   // already placed what its author meant; their approvals are asked by the import), no page here.
@@ -139,11 +139,34 @@
     putToUse(CW, rest[0], fallback);
   }
 
+  // The page in view has no room: a page of its own or this one, with its tiles made smaller, is
+  // the person's choice, never a page made for them. Left alone, the widget waits under + in
+  // Layout mode like any installed one.
+  function offerRoom(CW, pkg) {
+    const here = () => CW.addToPage(pkg.id);
+    const ownPage = () => {
+      if (CW.addOnNewPage(pkg.id)) return;
+      toast({ type: 'error', title: tr('preset_page_limit', 'Maximum number of pages reached'),
+        message: tr('place_page_limit_msg', 'Delete a page in Layout mode, or add it to this page.'),
+        actions: [{ label: tr('preset_widget_add_here', 'Add to this page'), primary: true, onClick: here }] });
+    };
+    toast({ type: 'success', duration: 14000,
+      title: tr('preset_widget_ready', '{name} is installed').replace('{name}', String(pkg.name)),
+      message: tr('place_page_full_msg', 'This page is full. Put it on a new page, or on this one and its tiles get smaller.'),
+      actions: [
+        { label: tr('place_new_page_btn', 'Add to a new page'), primary: true, onClick: ownPage },
+        { label: tr('preset_widget_add_here', 'Add to this page'), onClick: here },
+      ] });
+  }
+
   async function putToUse(CW, pkg, fallback) {
     const settings = typeof hubSettings === 'undefined' ? null : hubSettings;
     const solo = !!window.UsageMode && !!settings && window.UsageMode.widgetsOnly(settings.usageMode);
     if (solo && placeable([pkg.id]).length && (await drawsOnScreen())) { await place(pkg.id); return; }
-    const inst = typeof CW.placeCreated === 'function' ? await CW.placeCreated(pkg.id) : null;
+    let full = false;
+    const onFull = () => { full = true; };
+    const inst = typeof CW.placeCreated === 'function' ? await CW.placeCreated(pkg.id, { onFull }) : null;
+    if (full) { offerRoom(CW, pkg); return; }
     if (!inst) { fallback([pkg]); return; }
     toast({ type: 'success', duration: 8000, title: tr('place_page_done', '{name} is on this page').replace('{name}', String(pkg.name)),
       message: tr('place_page_done_msg', 'Move it or take it off in Layout mode.') });

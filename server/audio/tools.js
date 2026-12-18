@@ -6,28 +6,36 @@
 const { audioCache } = require('./device-cache.js');
 const { offerControl } = require('../ai/reply-control-offer.js');
 
+/**
+ * Bit says it is done only when the system took it: an unknown microphone is an error, not a yes.
+ * @param {boolean} mute
+ * @param {(mute: boolean) => Promise<boolean>} setMicMute
+ */
+async function micTo(mute, setMicMute) {
+  if (!(await setMicMute(mute))) return { ok: false, error: 'microphone_unavailable', muted: audioCache.muted };
+  audioCache.muted = mute;
+  return { ok: true, muted: mute };
+}
+
 /** @type {Record<string, (context: any, engine?: any) => Promise<any>>} */
 const branches = {
   'toggle_mic': async ({ clientActions }, { setMicMute }) => {
       let fnResult;
-      audioCache.muted = !audioCache.muted; setMicMute(audioCache.muted);
-      fnResult = { ok: true, muted: audioCache.muted };
+      fnResult = await micTo(!audioCache.muted, setMicMute);
       offerControl(clientActions, { kind: 'mic' });
       return fnResult;
   },
 
   'mute_mic': async ({ clientActions }, { setMicMute }) => {
       let fnResult;
-      audioCache.muted = true; setMicMute(true);
-      fnResult = { ok: true, muted: true };
+      fnResult = await micTo(true, setMicMute);
       offerControl(clientActions, { kind: 'mic' });
       return fnResult;
   },
 
   'unmute_mic': async ({ clientActions }, { setMicMute }) => {
       let fnResult;
-      audioCache.muted = false; setMicMute(false);
-      fnResult = { ok: true, muted: false };
+      fnResult = await micTo(false, setMicMute);
       offerControl(clientActions, { kind: 'mic' });
       return fnResult;
   },

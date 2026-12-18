@@ -17,7 +17,7 @@
     'shared/src/bit-look.js', 'shared/src/bit-wardrobe.js', 'shared/src/bit.js', 'shared/src/bit-clips-life.js',
     'shared/src/bit-clips-move.js', 'shared/src/bit-director.js', 'shared/src/bit-player.js', 'shared/src/bit-icon.js',
     'shared/src/bit-phrases.js',
-    'js/ai/bit-app.js', 'shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js',
+    'js/ai/bit-app.js', 'shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/timer-now.js', 'js/bit-companion/mic-now.js',
     'js/bit-companion/moments.js', 'js/bit-companion/tap-key.js', 'shared/src/bit-cells.js', 'shared/src/bit-cells-warp.js',
     'js/bit-companion/desk-frames.js', 'js/bit-companion/desk-screens.js', 'js/bit-companion/desk-spot.js',
     'js/bit-companion/desk-try.js', 'js/bit-companion/desk-stroll.js', 'js/bit-companion/desk.js',

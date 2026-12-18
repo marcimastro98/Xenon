@@ -29,6 +29,7 @@ const readFileSync = (p, enc) => { const s = readFileSyncRaw(p, enc); return typ
 
 const require = createRequire(import.meta.url);
 const { parseHeader, rowValues, pickEntry, entryFps } = require('../performance/fpsmon.js');
+const { MIN_FRAMES } = require('../performance/fps-reading.js');
 const SERVER = engineSource();
 
 // The real headers, as each version writes them.
@@ -124,9 +125,11 @@ test('each column is judged on its own, not one on behalf of the other', () => {
 
 // ── Turning samples into an answer ───────────────────────────────────────────
 
-const entry = (present, display, over = {}) => Object.assign({
-  name: 'game.exe', samples: present, display, usesFps: false, lastSeen: Date.now(),
-}, over);
+// arrivals: the newest rows came together, as a game's do (fps-reading.js steady).
+const entry = (present, display, over = {}) => {
+  const e = Object.assign({ name: 'game.exe', samples: present, display, usesFps: false, lastSeen: Date.now() }, over);
+  return Object.assign({ arrivals: Array(MIN_FRAMES).fill(e.lastSeen) }, e);
+};
 const ms = (fps, n = 30) => Array.from({ length: n }, () => 1000 / fps);
 
 test('the reported number is the one on the screen', () => {
@@ -149,8 +152,20 @@ test('no display timing falls back to the present side, and says so', () => {
 });
 
 test('a source that reports FPS directly is not inverted', () => {
-  const r = entryFps(entry([60, 60, 61], [], { usesFps: true }));
+  const r = entryFps(entry([60, 60, 61, 60, 59, 60, 61, 60, 60, 60], [], { usesFps: true }));
   assert.equal(r.fps, 60);
+});
+
+// Measured on the PC, 18 Dec 2026: while a game draws, the display-tracked
+// session can stay almost blind (one row of it in 25 s, 0.77 ms after the one
+// before). A median of one row is that row, and the tile read 3794 FPS for a
+// game running at 240. A frame rate needs frames: too few reads as nothing yet.
+test('a few stray rows are no frame rate, on either side', () => {
+  const r = entryFps(entry([0.2636], [0.2636]));
+  assert.deepEqual(r, { fps: null, presentFps: null, displayFps: null }, 'not 3794');
+  assert.equal(entryFps(entry(ms(240, MIN_FRAMES - 1), [])).fps, null);
+  assert.equal(entryFps(entry(ms(240, MIN_FRAMES), [])).fps, 240);
+  assert.equal(entryFps(entry(ms(240, MIN_FRAMES), [0.2636])).fps, 240, 'a lone display row does not win over a real present side');
 });
 
 test('nothing at all is null, never zero', () => {

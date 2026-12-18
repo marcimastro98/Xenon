@@ -91,7 +91,7 @@ test('a composed game is read from the session that sees all its frames', () => 
     const before = presentMons().length;
     main.stdout.emit('data', Buffer.from('Application,ProcessID,PresentMode,msBetweenPresents,msBetweenDisplayChange\n'));
     main.stdout.emit('data', Buffer.from('biggame.exe,7777,Composed: Flip,120.0,120.0\n'.repeat(3)));
-    assert.equal(fpsmon.getCurrentFps(), 8, 'the sparse reading, before the second session answers');
+    assert.equal(fpsmon.getCurrentFps(), null, 'three sparse rows say 8 FPS for a game at 250: nothing yet');
 
     assert.equal(presentMons().length, before + 1, 'one second session');
     const game = presentMons()[before];
@@ -118,6 +118,33 @@ test('a composed game is read from the session that sees all its frames', () => 
     fpsmon.pauseFpsMonitor();
     assert.equal(game.killed, true, 'it goes with the main session');
     assert.ok(spawned.some((p) => /logman/i.test(p.exe) && p.args.includes('XenonFpsGame')), 'its trace is stopped too');
+  } finally {
+    fpsmon.setTrackedGame(null);
+    fpsmon.pauseFpsMonitor();
+    Object.defineProperty(process, 'platform', realPlatform);
+  }
+});
+
+// Measured on the PC, 18 Dec 2026: the blind main session's stray rows carry no
+// display interval, so they stayed when the second session started, and the
+// first readings mixed them in (3794 FPS for a game at 240).
+test('the second session starts from its own frames, without the main session\'s strays', () => {
+  Object.defineProperty(process, 'platform', { value: 'win32' });
+  try {
+    fpsmon.setTrackedGame(() => ({ pid: 7778, name: 'straygame' }));
+    fpsmon.resumeFpsMonitor();
+    const main = presentMons()[presentMons().length - 1];
+    const before = presentMons().length;
+    main.stdout.emit('data', Buffer.from('Application,ProcessID,PresentMode,msBetweenPresents,msBetweenDisplayChange\n'));
+    main.stdout.emit('data', Buffer.from('straygame.exe,7778,Composed: Copy with GPU GDI,0.2636,\n'.repeat(12)));
+    const game = presentMons()[before];
+    assert.ok(game, 'a composed row starts the second session');
+    game.stdout.emit('data', Buffer.from('Application,ProcessID,msBetweenPresents\n'));
+    game.stdout.emit('data', Buffer.from('straygame.exe,7778,4.1667\n'.repeat(5)));
+    assert.equal(fpsmon.getCurrentFps(), null, 'five frames of its own are not a reading yet, the strays are gone');
+    game.stdout.emit('data', Buffer.from('straygame.exe,7778,4.1667\n'.repeat(15)));
+    assert.equal(fpsmon.getCurrentFps(), 240);
+    assert.equal(fpsmon.getFrameWindow(100).frames.length, 20, 'only the second session\'s frames');
   } finally {
     fpsmon.setTrackedGame(null);
     fpsmon.pauseFpsMonitor();

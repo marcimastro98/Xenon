@@ -29,6 +29,8 @@ pub(super) fn set_shown(d: Option<&Desk>) {
     if let Ok(mut s) = SHOWN.lock() {
         *s = d.map(|d| [d.at().0, d.at().1, d.size().0, d.size().1]);
     }
+    #[cfg(any(target_os = "macos", test))]
+    island::keep(d.and_then(Desk::island));
 }
 
 /// The page re-sends what it shows at least every 20 s.

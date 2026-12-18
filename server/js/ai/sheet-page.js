@@ -25,6 +25,17 @@
   let showAll = false;
   const POCKET = /[?&]alone=pocket(&|$)/.test(window.location.search);
   if (POCKET) document.documentElement.classList.add('is-pocket-window');
+  // Under a Mac's notch the shell says how tall and wide the black island is and on which side Bit stands
+  // (`notch=h,w,l|r`, logical px): the pocket grows out of it on that side (components/BitPocket). The shell
+  // sets the same again on a reused window.
+  const NOTCH = POCKET && /[?&]notch=(\d{1,3}),(\d{1,4}),([lr])(&|$)/.exec(window.location.search);
+  if (NOTCH) {
+    const root = document.documentElement;
+    root.classList.add('is-pocket-notch');
+    root.classList.toggle('is-bit-right', NOTCH[3] === 'r');
+    root.style.setProperty('--pocket-notch-h', NOTCH[1] + 'px');
+    root.style.setProperty('--pocket-island-w', NOTCH[2] + 'px');
+  }
   const signal = (path) => { try { window.location.href = (window.__xenonSignal || String)('xenon-app:' + path); } catch (e) { /* not the shell */ } };
   const fit = typeof ResizeObserver === 'function' && POCKET ? new ResizeObserver((all) => {
     const h = Math.ceil(all[0].target.getBoundingClientRect().height);

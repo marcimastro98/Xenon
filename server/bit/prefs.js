@@ -19,7 +19,7 @@ const OLD_PLACES = Object.freeze({ corner: 'topbar', both: 'topbar' });
 const REACTIONS = Object.freeze({ normal: 6, few: 2, off: 0 });
 const DEFAULT_PREFS = Object.freeze({
   place: 'topbar', reactions: 'normal', sounds: false, classic: false, pose: '', card: 'plain', roam: 'mix', warp: 'any',
-  desk: 'all', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'medium', deskNotch: true, tap: 'pocket', tapKey: '', keys: [], setup: false, met: false, siteAsked: false,
+  desk: 'all', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'small', deskNotch: true, tap: 'pocket', tapKey: '', keys: [], setup: false, met: false, siteAsked: false,
 });
 // On the desktop it strolls along the bar now and then, sometimes teleporting (mix), only on foot, or
 // stays where it stands (desk.js); warp: how it teleports (js/bit-companion/warp.js, desk-frames.js), 'any' a

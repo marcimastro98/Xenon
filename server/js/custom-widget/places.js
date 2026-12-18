@@ -40,5 +40,23 @@
     return pkg && pkg.size && DG && typeof DG.sizeForHint === 'function' ? DG.sizeForHint(pkg.size, page) : null;
   }
 
-  window.CustomWidgetPlaces = { tiles, expandWrapOf, currentPageId, spanOnPage };
+  // Whether the package's tile fits on `page` as it is now, without making the
+  // tiles already there smaller. No page or no grid: nothing to measure, it fits.
+  function fits(pkg, page) {
+    const DG = window.DashboardGrid;
+    if (!page || !DG || typeof DG.fitsOnPage !== 'function') return true;
+    return DG.fitsOnPage(page, spanOnPage(pkg, page) || { w: 8, h: 6 });
+  }
+
+  // A new page named after the widget: its id, or null when no page can be added
+  // (the pages are at their limit), so the caller decides where it goes instead.
+  function ownPage(pkg) {
+    const pages = window.DashboardPages;
+    if (!pkg || !pages || typeof pages.add !== 'function') return null;
+    const fresh = pages.add();
+    if (fresh && typeof pages.rename === 'function') pages.rename(fresh, pkg.name);
+    return fresh || null;
+  }
+
+  window.CustomWidgetPlaces = { tiles, expandWrapOf, currentPageId, spanOnPage, fits, ownPage };
 })();

@@ -62,7 +62,7 @@ mod keys;
 #[cfg(target_os = "linux")]
 mod glow_linux;
 #[cfg(target_os = "macos")]
-mod glow_macos;
+pub(crate) mod glow_macos;
 #[cfg(windows)]
 mod glow_win32;
 #[cfg(target_os = "linux")]
@@ -71,6 +71,8 @@ mod layer_shell;
 pub(crate) mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
+#[cfg(target_os = "macos")]
+pub(crate) use macos::front_app;
 mod menu_window;
 #[cfg(any(windows, test))]
 mod roll;

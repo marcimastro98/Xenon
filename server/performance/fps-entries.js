@@ -4,6 +4,7 @@
 
 const { createFrameRing } = require('./frame-stats.js');
 const { parseHeader, rowValues } = require('./presentmon-rows.js');
+const { MIN_FRAMES } = require('./fps-reading.js');
 
 const MAX_SAMPLES = 240;         // rolling frame-time samples kept per process
 // Frames kept per process for the readers by mark (game sessions on the 3 s
@@ -17,7 +18,7 @@ const _byPid = new Map();        // pid -> { name, samples:number[], usesFps:boo
 function entryFor(r) {
   let entry = _byPid.get(r.pid);
   if (!entry) {
-    entry = { name: r.name, samples: [], display: [], usesFps: r.usesFps, lastSeen: 0, presentRing: createFrameRing(RING_FRAMES), displayRing: createFrameRing(RING_FRAMES) };
+    entry = { name: r.name, samples: [], display: [], arrivals: [], usesFps: r.usesFps, lastSeen: 0, presentRing: createFrameRing(RING_FRAMES), displayRing: createFrameRing(RING_FRAMES) };
     _byPid.set(r.pid, entry);
   }
   return entry;
@@ -29,18 +30,25 @@ function record(entry, r) {
   if (r.present != null) { push(entry.samples, r.present); entry.presentRing.push(r.present); }
   if (r.display != null) { push(entry.display, r.display); entry.displayRing.push(r.display); }
   entry.lastSeen = Date.now();
+  // When its newest MIN_FRAMES rows came (fps-reading.js steady): frames, or strays.
+  entry.arrivals.push(entry.lastSeen);
+  if (entry.arrivals.length > MIN_FRAMES) entry.arrivals.shift();
 }
 
 // A row of the second session (fps-game-session.js): every frame, present side
-// only. The rows the main session left behind go, or their gaps of seconds would
-// read as stutter and their display side would win over the complete one.
+// only. At its first row the rows the main session left behind go, or their gaps
+// of seconds would read as stutter and their display side would win over the
+// complete one. Those strays often carry no display interval at all (18 Dec 2026:
+// 0.26 ms apart, read as 3794 FPS), so the first row clears, not a display side.
 function handleGameRow(fields, game) {
   const r = rowValues(_gameCsv.cols, fields, game);
   if (!r) return;
   const entry = entryFor(r);
-  if (entry.displayRing.size()) {
+  if (_gameCsv.fresh) {
+    _gameCsv.fresh = false;
     entry.samples.length = 0;
     entry.display.length = 0;
+    entry.arrivals.length = 0;
     entry.presentRing.clear();
     entry.displayRing.clear();
   }
@@ -85,7 +93,7 @@ function readRows(csv, chunk, onRow) {
   else if (csv.buffer.length > 65536) csv.buffer = '';
 }
 
-const _gameCsv = { buffer: '', cols: null };
+const _gameCsv = { buffer: '', cols: null, fresh: false };  // fresh: no row of this session read yet
 
 module.exports = {
   MAX_SAMPLES, RING_FRAMES, _csv, _byPid, entryFor, record, handleGameRow, push, readRows, _gameCsv,

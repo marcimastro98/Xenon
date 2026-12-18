@@ -6,7 +6,9 @@
 // PresentMon captures present events through ETW, so it reports the *real*
 // frame rate of any application — including exclusive-fullscreen games that
 // bypass the desktop compositor (where the DWM fallback in network.ps1 reads
-// nothing). It needs administrator rights (ETW tracing).
+// nothing). It needs ETW tracing rights: the sensor service's reader has them
+// (SYSTEM), the engine's own PresentMon only as a Performance Log Users member
+// (presentmon-launch.js picks which).
 //
 // We stream PresentMon's CSV to stdout, parse it by *header name* (so it keeps
 // working across CLI versions), keep a short rolling window of frame times per
@@ -20,12 +22,11 @@
 // or anywhere on PATH as "PresentMon.exe".
 // ─────────────────────────────────────────────────────────────────────────
 
-const { spawn } = require('child_process');
-const fs = require('fs');
-const path = require('path');
 const { createGameSession } = require('./fps-game-session');
+const { createGameWatch } = require('./fps-game-watch.js');
 const { createReaderLog, createStderrTail } = require('./fps-reader-log');
 const { createFrontFrames } = require('../game-guess/front-frames.js');
+const { isAvailable, launchMain, launchGame } = require('./presentmon-launch.js');
 
 const {
   pickEntry, entryFps, entryStats, entryWindow, entryFramesSince, entryForGame,
@@ -33,37 +34,17 @@ const {
 const RESTART_DELAY_MS = 5000;   // wait before relaunching after an exit
 const FAIL_BACKOFF_MS = 60000;   // back off hard after repeated instant failures
 const GAMING_GRACE_MS = 10000;   // stay "gaming" briefly after frames stop (anti-flicker)
-const { isTrackedGame, parseHeader, rowValues } = require('./presentmon-rows.js');
+const { parseHeader, rowValues } = require('./presentmon-rows.js');
 
 const {
   _csv, _byPid, entryFor, record, handleGameRow, readRows, _gameCsv,
 } = require('./fps-entries.js');
 
-// Where the single-binary PresentMon CLI is expected to live.
-const PRESENTMON_CANDIDATES = [
-  path.join(__dirname, '..', 'presentmon', 'PresentMon.exe'),
-  path.join(__dirname, '..', 'PresentMon.exe'),
-];
-
-const {
-  ETW_SESSION_NAME, GAME_SESSION_NAME, stopEtwSession,
-} = require('./presentmon-session.js');
+const { GAME_SESSION_NAME, stopEtwSession } = require('./presentmon-session.js');
 
 const { fpsWatch } = require('./fpsmon-state.js');
 // PresentMon runs on Windows only: elsewhere this module reads nothing to report.
 const _readerLog = createReaderLog(process.platform === 'win32' ? (line) => console.warn(line) : () => {});
-
-function presentMonPath() {
-  for (const candidate of PRESENTMON_CANDIDATES) {
-    try { if (fs.existsSync(candidate)) return candidate; } catch { /* ignore */ }
-  }
-  return 'PresentMon.exe'; // last resort: rely on PATH (spawn errors → fallback)
-}
-
-// True when the PresentMon binary is present locally (vs. relying on PATH).
-function isAvailable() {
-  return PRESENTMON_CANDIDATES.some(c => { try { return fs.existsSync(c); } catch { return false; } });
-}
 
 // The app in front's composed frames, which the row filter drops: kept apart, only
 // to ask whether it is a game (game-guess/), never counted as one.
@@ -76,7 +57,11 @@ function handleRow(fields, game, front) {
     if (front) _frontFrames.add(rowValues(_csv.cols, fields, { pid: front, name: '' }));
     return;
   }
-  if (r.composed && isTrackedGame(game, r.pid, r.name)) _gameFrames.want(r.pid);
+  // The game's pid only: another process of its name (a second client, a launcher)
+  // asking for its own pid would stop and restart the reader every second.
+  if (game?.pid && String(r.pid) === String(game.pid)) {
+    if (r.composed) _gameFrames.want(r.pid); else _gameWatch.flipRow(r.pid);
+  }
   const entry = entryFor(r);
   entry.exclusive = r.exclusive;
   if (!_gameFrames.owns(r.pid)) record(entry, r);
@@ -95,28 +80,26 @@ function onData(chunk) {
 }
 
 const _gameFrames = createGameSession({
-  launch: pid => spawn(presentMonPath(), [
-    '-output_stdout', '-stop_existing_session', '-no_top', '-session_name', GAME_SESSION_NAME,
-    '-process_id', pid, '-no_track_display', '-terminate_on_proc_exit',
-  ], { windowsHide: true }),
+  launch: launchGame,
   onChunk(text, fresh) {
-    if (fresh) { _gameCsv.buffer = ''; _gameCsv.cols = null; }
+    if (fresh) { _gameCsv.buffer = ''; _gameCsv.cols = null; _gameCsv.fresh = true; }
     const game = trackedGame();
     readRows(_gameCsv, text, fields => handleGameRow(fields, game));
   },
   stopTrace: () => stopEtwSession(GAME_SESSION_NAME),
 });
+const _gameWatch = createGameWatch({ gameFrames: _gameFrames, trackedGame: () => trackedGame() });
 
 function start() {
   if (fpsWatch.stopped || fpsWatch.paused || process.platform !== 'win32') return;
   if (fpsWatch.restartTimer) { clearTimeout(fpsWatch.restartTimer); fpsWatch.restartTimer = null; }
-  const exe = presentMonPath();
   _csv.cols = null;
   _csv.buffer = '';
   _byPid.clear(); // fresh PresentMon session → PIDs from the old one are meaningless
+  _gameWatch.start();
   const startedAt = Date.now();
   try {
-    fpsWatch.proc = spawn(exe, ['-output_stdout', '-stop_existing_session', '-no_top', '-session_name', ETW_SESSION_NAME], { windowsHide: true });
+    fpsWatch.proc = launchMain();
   } catch (e) {
     fpsWatch.proc = null;
     _readerLog.ended(startedAt, e && e.message);
@@ -258,6 +241,7 @@ function pauseFpsMonitor() {
   _readerLog.reading(false);
   if (fpsWatch.restartTimer) { clearTimeout(fpsWatch.restartTimer); fpsWatch.restartTimer = null; }
   if (fpsWatch.proc) { try { fpsWatch.proc.kill(); } catch { /* ignore */ } fpsWatch.proc = null; stopEtwSession(); }
+  _gameWatch.stop();
   _gameFrames.stop();
   _byPid.clear(); // a future session's PIDs are unrelated to this one
 }
@@ -274,6 +258,7 @@ function stopFpsMonitor() {
   fpsWatch.stopped = true;
   if (fpsWatch.restartTimer) { clearTimeout(fpsWatch.restartTimer); fpsWatch.restartTimer = null; }
   if (fpsWatch.proc) { try { fpsWatch.proc.kill(); } catch { /* ignore */ } fpsWatch.proc = null; stopEtwSession(); }
+  _gameWatch.stop();
   _gameFrames.stop();
   _byPid.clear();
 }

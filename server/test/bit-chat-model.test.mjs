@@ -214,7 +214,7 @@ test('the head carries the back arrow, the button and the panel, in every chat c
 test('every word of the head, the panel and the card is in all 11 languages', () => {
   const i18n = vm.runInNewContext(`${appStringsSource()}\ni18n;`, { window: {}, navigator: { language: 'en' }, localStorage: { getItem: () => null }, document: { documentElement: {} }, console });
   const keys = ['bit_back', 'bit_balance_title', 'bit_balance_title_none', 'bit_model_topup', 'bit_model_who', 'bit_model_cost', 'bit_model_ask_cost',
-    'bit_nokey_title', 'bit_nokey_line', 'bit_nokey_cta', 'bit_nokey_key', 'xai_model_haiku', 'xai_model_sonnet', 'xai_model_opus', 'xai_pack_credits'];
+    'bit_nokey_title', 'bit_nokey_what', 'bit_nokey_line', 'bit_nokey_cta', 'xai_model_haiku', 'xai_model_sonnet', 'xai_model_opus', 'xai_pack_credits'];
   for (const l of LANGS) {
     for (const k of keys) {
       const v = i18n[l][k];

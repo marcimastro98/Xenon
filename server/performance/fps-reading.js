@@ -26,7 +26,7 @@ function pickEntry(byPid, now, wantedPid) {
   let front = null;
   const wanted = String(wantedPid || '');
   for (const [pid, entry] of byPid) {
-    if (now - entry.lastSeen > SAMPLE_WINDOW_MS) continue;
+    if (now - entry.lastSeen > SAMPLE_WINDOW_MS || !steady(entry, now)) continue;
     if (!entry.samples.length && !entry.display.length) continue;
     if (wanted && String(pid) === wanted) front = entry;
     if (!best || weight(entry) > weight(best)) best = entry;
@@ -38,8 +38,24 @@ function pickEntry(byPid, now, wantedPid) {
 }
 function weight(entry) { return Math.max(entry.samples.length, entry.display.length); }
 
+// Fewer frames than this are no frame rate yet. While a game draws, the
+// display-tracked session can stay almost blind: on the PC (18 Dec 2026) one row
+// in 25 s, 0.77 ms after the one before, and a median of one row read 3794 FPS
+// for a game at 240. Ten frames are 42 ms at 240 FPS, a third of a second at 30.
+const MIN_FRAMES = 10;
+// ...and those frames came close together. Strays of a blind session spread over
+// a minute add up to ten samples too (the verifier, 18 Dec 2026: 3794 FPS again
+// after 18 s when the game's own reader could not start). Ten in 5 s is 2 FPS.
+const RATE_WINDOW_MS = 5000;
+
+// An entry whose newest MIN_FRAMES rows (fps-entries.js record) came within RATE_WINDOW_MS.
+function steady(entry, now) {
+  const a = entry.arrivals;
+  return Array.isArray(a) && a.length >= MIN_FRAMES && now - a[a.length - MIN_FRAMES] <= RATE_WINDOW_MS;
+}
+
 function medianOf(arr) {
-  if (!arr || !arr.length) return null;
+  if (!arr || arr.length < MIN_FRAMES) return null;
   const m = median(arr);
   return Number.isFinite(m) && m > 0 ? m : null;
 }
@@ -111,6 +127,6 @@ function entryForGame(byPid, game) {
 }
 
 module.exports = {
-  SAMPLE_WINDOW_MS, STATS_SAMPLES, median, pickEntry, weight, medianOf, entryFps, entryStats,
+  MIN_FRAMES, RATE_WINDOW_MS, steady, SAMPLE_WINDOW_MS, STATS_SAMPLES, median, pickEntry, weight, medianOf, entryFps, entryStats,
   entryWindow, entryFramesSince, entryForGame,
 };

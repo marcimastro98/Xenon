@@ -73,7 +73,10 @@
     if (!wanted() && !leaving) return { on: false };
     const look = lookNow();
     const shown = playing();
-    const f = look && frames()?.picture({ look, loopId: loopId(), once: shown, gone, reduced: reduced(), sign: window.BitSigns?.kind() });
+    const mic = !gone && window.BitMic?.showing(); // the microphone just muted or live, for a moment (mic-now.js)
+    const left = !gone && window.BitTimer?.showing(); // the time left on its timer, in its place now and then (timer-now.js)
+    const f = look && ((mic && frames()?.micSign(mic.muted)) || (left && frames()?.countdown(left.left, left.until, window.BitTimer.clock, reduced()))
+      || frames()?.picture({ look, loopId: loopId(), once: shown, gone, reduced: reduced(), sign: window.BitSigns?.kind() }));
     if (!f) return { on: false };
     const at = spot();
     const msg = { on: true, monitor: here(), cell: spots().cell(), body: frames().BODY, pal: f.pal, loop: f.loop, home: stroller.away() ?? at.x };
@@ -256,6 +259,8 @@
     addEventListener('xenon-bit-desk-try', schedule); // something from the room put on, or its ten minutes over
     addEventListener('xenon-bit-work', schedule); // Claude Code or Codex start or stop working (moments.js)
     addEventListener('xenon-bit-birth', schedule); // the stage of its birth opened or closed (birth.js)
+    addEventListener('xenon-bit-timer-show', schedule); // its timer's time left takes its place or gives it back (timer-now.js)
+    addEventListener('xenon-bit-mic-show', schedule); // the microphone, the same (mic-now.js)
     schedule();
     armFidget();
     armTravel();

@@ -145,6 +145,72 @@ function removePageInstances(layout, pageId, widgetDefaults) {
 }
 
 if (typeof window !== 'undefined') {
+  const label = (key, fb) => (typeof t === 'function' ? t(key) : fb);
+
+  // Rename a page from Layout mode. settingsPrompt (settings/modal.js) rather
+  // than the native prompt(): the Edge WebView does not answer that one
+  // reliably, which is exactly why the helper exists. An empty answer is a
+  // reset, not a blank name: renameDashboardPage resolves what that means.
+  const askPageName = async (id) => {
+    if (!id || typeof settingsPrompt !== 'function') return;
+    const next = await settingsPrompt({
+      type: 'text',
+      title: label('layout_rename_page', 'Rename page'),
+      message: label('layout_rename_page_hint', 'Leave empty to restore the default name.'),
+      value: storedPageName(id),
+      maxLength: 40,
+    });
+    if (next === null) return;   // cancelled; an empty string is a deliberate reset
+    renameDashboardPage(id, next);
+  };
+
+  // Drawn icons: the text glyphs (‹ › ✎ × +) sat on the font's baseline, never
+  // centred in their square.
+  const TOOL_ICONS = {
+    prev: 'M15 6l-6 6 6 6', next: 'M9 6l6 6-6 6',
+    rename: 'M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4',
+    remove: 'M7 7l10 10M17 7 7 17', add: 'M12 5v14M5 12h14',
+  };
+  const toolButton = (kind, icon, key, fallback, onClick, disabled = false) => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pager-page-btn pager-page-' + kind;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.2'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', TOOL_ICONS[icon]);
+    svg.appendChild(path);
+    btn.appendChild(svg);
+    btn.title = label(key, fallback);
+    btn.setAttribute('aria-label', btn.title);
+    btn.disabled = disabled;
+    btn.addEventListener('click', onClick);
+    return btn;
+  };
+
+  // Layout mode's page manager for the page in view (`here`: its id, its place
+  // among the shown pages and how many are shown): move it (‹ ›, swap with its
+  // neighbour), rename it, remove it (× disabled on the only one) and add a new,
+  // unnamed one (+). js/grid/dashboard-pager.js puts it next to the dots, or in
+  // the Layout dock when the top bar is hidden. Its own group, set apart from
+  // the dots, with targets big enough for a finger.
+  const pageTools = ({ id, position, count }) => {
+    const tools = document.createElement('span');
+    tools.className = 'pager-page-tools';
+    const on = (act) => () => { if (id) act(id); };
+    tools.append(
+      toolButton('move', 'prev', 'layout_move_page_left', 'Move page left', on((p) => moveDashboardPage(p, -1)), position <= 0),
+      toolButton('move', 'next', 'layout_move_page_right', 'Move page right', on((p) => moveDashboardPage(p, 1)), position < 0 || position >= count - 1),
+      toolButton('rename', 'rename', 'layout_rename_page', 'Rename page', on(askPageName)),
+      toolButton('remove', 'remove', 'layout_remove_page', 'Remove page', on(removeDashboardPage), count <= 1),
+      toolButton('add', 'add', 'layout_add_page', 'Add page', () => addDashboardPage()),
+    );
+    return tools;
+  };
+
   window.DashboardPages = {
     init: initDashboardPages,
     rebuild: rebuildDashboardPages,
@@ -156,6 +222,7 @@ if (typeof window !== 'undefined') {
     relabel: relabelDashboardPages,
     remove: removeDashboardPage,
     move: moveDashboardPage,
+    tools: pageTools,
   };
 }
 

@@ -332,7 +332,8 @@ test('the service carries the hands: installed, hashed, ticking and handing back
   assert.ok(SERVICE.indexOf('. (Join-Path $here') > SERVICE.indexOf('$mutex.WaitOne(0)'), 'only the instance that holds the lock');
   const fin = SERVICE.slice(SERVICE.lastIndexOf('} finally {'));
   assert.ok(fin.indexOf('Stop-FanHands') > 0 && fin.indexOf('Stop-FanHands') < fin.indexOf('Close-Sessions'), 'fans handed back before the session closes');
-  assert.match(SERVICE, /Start-Sleep -Milliseconds \$\(if \(\$fanActive\) \{ 1000 \}/);
+  assert.match(SERVICE, /\$sleep = if \(\$fanActive\) \{ 1000 \}/);
+  assert.match(SERVICE, /\$readDue = \(\$fanActive -and \(\$now - \$lastRead\) -ge 950\)/, 'the hands keep a 1 s pace when the frame reader ticks faster');
 });
 
 test('the hands never open what the user can write', () => {

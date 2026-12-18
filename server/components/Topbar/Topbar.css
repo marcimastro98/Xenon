@@ -246,3 +246,17 @@ body.ai-voice-mode .topbtn.topbtn-xenon { box-shadow: 0 0 0 2px rgba(var(--accen
 .is-portrait body:not([data-panel]) .topbar > .top-actions { grid-area: actions; }
 .is-portrait body:not([data-panel]) .topbar > .clock { grid-area: clock; justify-self: center; text-align: center; }
 .is-portrait body:not([data-panel]) .topbar .clock-meta { flex-wrap: wrap; justify-content: center; }
+
+/* Layout mode puts the page tools beside the dots (about 200 px more): under
+   900 px the full bar takes the same two rows, or the clock runs over them. */
+@media (max-width: 900px) {
+  body.layout-editing:not([data-panel]):not(.topbar-minimal) .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "quick actions" "clock clock";
+    justify-items: stretch;
+    row-gap: 6px;
+  }
+  body.layout-editing:not([data-panel]):not(.topbar-minimal) .topbar > .quickbar { grid-area: quick; flex-wrap: nowrap; }
+  body.layout-editing:not([data-panel]):not(.topbar-minimal) .topbar > .top-actions { grid-area: actions; }
+  body.layout-editing:not([data-panel]):not(.topbar-minimal) .topbar > .clock { grid-area: clock; justify-self: center; text-align: center; }
+}

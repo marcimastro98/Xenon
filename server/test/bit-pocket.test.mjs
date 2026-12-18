@@ -14,6 +14,8 @@ const Pocket = require('../bit/pocket.js');
 const Menu = require('../menu/menu-functions.js');
 const SIGNALS = readFileSync(new URL('../js/bit-companion/signals.js', import.meta.url), 'utf8');
 const POCKET = readFileSync(new URL('../js/bit-companion/pocket.js', import.meta.url), 'utf8');
+const POCKET_ASK = readFileSync(new URL('../js/bit-companion/pocket-ask.js', import.meta.url), 'utf8');
+const POCKET_NOTCH = readFileSync(new URL('../js/bit-companion/pocket-notch.js', import.meta.url), 'utf8');
 const EVERY_PROBE = new Proxy({}, { get: () => true });
 
 test('its keys: the menu\'s one-tap tools and two of its own; the usual four are among them', () => {
@@ -161,7 +163,7 @@ test('an event of the stream that is not JSON, or not one it reads, changes noth
 
 // ── pocket.js ───────────────────────────────────────────────────────────────
 
-function pocketRig({ keys = [], signal = null, keysAnswer = null, prefsOk = true } = {}) {
+function pocketRig({ keys = [], signal = null, keysAnswer = null, prefsOk = true, timer = null, muted = false, ai = null } = {}) {
   const { document } = makeDom();
   const posts = [];
   const asked = [];
@@ -170,11 +172,13 @@ function pocketRig({ keys = [], signal = null, keysAnswer = null, prefsOk = true
   const counted = [];
   let state = { ok: true, hatched: true, prefs: { keys } };
   const winHandlers = {};
+  const later = [];
   const ctx = {
     console, Math, Promise, Object, Array, String, Number, JSON, AbortController, document,
+    setInterval: () => 1, clearInterval: () => {}, setTimeout: (fn) => { later.push(fn); return later.length; },
     innerWidth: 1280, innerHeight: 720,
     addEventListener: (type, fn) => { (winHandlers[type] ||= []).push(fn); },
-    t: (key) => key,
+    t: (key) => (key === 'mybit_pocket_minutes' ? '{n} min' : key), // the one label with a number in it
     SERVER: '',
     makeEl: (tag, cls, text) => {
       const n = document.createElement(tag);
@@ -185,13 +189,21 @@ function pocketRig({ keys = [], signal = null, keysAnswer = null, prefsOk = true
     XenonMenuIcons: { make: (doc, name) => { const s = doc.createElement('svg'); s.className = 'xm-ic ic-' + name; return s; } },
     BitSignals: { top: () => signal, seen: () => { seen++; } },
     BitSigns: { svg: (kind) => { const s = document.createElement('svg'); s.className = 'bit-sign bit-sign-' + kind; return s; } },
-    BitApp: { state: () => state, heard: (next) => { state = next; }, seen: (what) => counted.push(what) },
+    BitApp: { state: () => state, heard: (next) => { state = next; }, seen: (what) => counted.push(what), personal: () => null, mount: (host) => counted.push('mount:' + host.className) },
     BitSheet: { open: () => opened.push('room') },
+    BitMic: { muted: () => muted, load: () => {} },
+    BitTimer: { now: () => timer, load: () => {}, clock: (secs) => `${Math.floor(secs / 60)}:${String(Math.ceil(secs) % 60).padStart(2, '0')}` },
     DashboardOpen: { run: (req) => opened.push(req.open), sheetAddress: (req) => '/?panel=sheet&open=' + req.open },
     aiAsk: (q) => asked.push(q),
     XenonToast: { show: (o) => opened.push('toast:' + o.message) },
     location: { href: '' },
     fetch: async (url, init) => {
+      if (url === '/api/ai') {
+        const body = JSON.parse(init.body);
+        posts.push({ url, body });
+        const out = ai.answer(body);
+        return { ok: out.ok !== false, status: out.status || 200, json: async () => out };
+      }
       if (url === '/api/bit/pocket') {
         const out = keysAnswer || { ok: true, usual: [...Pocket.USUAL], choices: Pocket.choices(EVERY_PROBE) };
         return { json: async () => out };
@@ -204,13 +216,17 @@ function pocketRig({ keys = [], signal = null, keysAnswer = null, prefsOk = true
   };
   ctx.window = ctx;
   vm.createContext(ctx);
+  if (ai) { ctx._aiHasKey = () => ai.ready; ctx.XenonCredits = { PACKS: [{ credits: 500, usd: 5 }], format: String, set: (n) => { ctx.sparks = n; } }; vm.runInContext(POCKET_ASK, ctx); }
+  vm.runInContext(POCKET_NOTCH, ctx);
   vm.runInContext(POCKET, ctx);
   const P = ctx.BitPocket;
   const all = (sel) => document.querySelectorAll(sel);
   const keyNamed = (label) => all('.bitp-key').find((b) => b.textContent === label);
   const btnNamed = (label) => all('.bitp-btn').find((b) => b.textContent === label);
+  const iconNamed = (label) => all('.bitp-icon').find((b) => b.getAttribute('aria-label') === label);
   const press = (key) => (winHandlers.keydown || []).forEach((fn) => fn({ key, stopImmediatePropagation() {} }));
-  return { ctx, P, all, keyNamed, btnNamed, press, posts, asked, opened, seen: () => seen, counted, location: ctx.location };
+  const fire = (type) => (winHandlers[type] || []).forEach((fn) => fn({ type }));
+  return { ctx, P, later, all, keyNamed, btnNamed, iconNamed, press, fire, posts, asked, opened, seen: () => seen, counted, location: ctx.location };
 }
 
 test('the pocket: what Bit is doing, then the usual four keys; opening it is seeing its signs', async () => {
@@ -221,7 +237,133 @@ test('the pocket: what Bit is doing, then the usual four keys; opening it is see
   assert.equal(r.seen(), 1);
   await settle();
   assert.deepEqual(r.all('.bitp-key').map((b) => b.textContent), ['mybit_pocket_timer', 'deck_act_micMute', 'xmenu_shot', 'deck_act_dnd']);
-  assert.ok(r.btnNamed('mybit_pocket_ask') && r.btnNamed('mybit_pocket_room') && r.btnNamed('mybit_pocket_edit'));
+  assert.ok(r.all('.bitp-ask-field')[0] && r.iconNamed('mybit_pocket_room') && r.iconNamed('mybit_pocket_edit'));
+  assert.equal(r.btnNamed('mybit_pocket_edit_done').hidden, true, 'done only while choosing keys');
+});
+
+test('a question typed in the pocket goes to Bit; Enter with nothing typed opens the chat', async () => {
+  const r = pocketRig();
+  r.P.open();
+  await settle();
+  const field = r.all('.bitp-ask-field')[0];
+  field.value = '  how hot is the GPU?  ';
+  r.all('.bitp-ask')[0].dispatchEvent({ type: 'submit', preventDefault() {} });
+  await settle();
+  assert.deepEqual(r.asked, ['how hot is the GPU?']);
+  assert.equal(r.P.isOpen(), false);
+  const sheet = pocketRig();
+  sheet.P.open({ sheet: true });
+  await settle();
+  sheet.all('.bitp-ask')[0].dispatchEvent({ type: 'submit', preventDefault() {} });
+  await settle();
+  assert.deepEqual(sheet.posts, [{ url: '/screen-menu', body: { sheet: { open: 'chat' } } }]);
+});
+
+test('grown out of the notch, the pocket has Bit in its first row, and the island\'s band sends it back in', async () => {
+  const r = pocketRig();
+  r.ctx.document.documentElement.classList.add('is-pocket-notch');
+  r.P.open({ sheet: true });
+  await settle();
+  const row = r.all('.bitp-now')[0];
+  assert.equal(row.children[0].className, 'bitp-bit', 'Bit first, before its line');
+  assert.ok(r.counted.includes('mount:bitp-bit'), 'drawn as the person\'s own Bit');
+  const band = r.all('.bitp-band')[0];
+  assert.equal(band.getAttribute('aria-label'), 'bm_close');
+  band.dispatchEvent({ type: 'click' });
+  assert.ok(r.all('.bitp')[0].classList.contains('is-leaving'), 'back into the island first');
+  r.later.splice(0).forEach((fn) => fn());
+  assert.equal(r.P.isOpen(), false);
+  const plain = pocketRig();
+  plain.P.open({ sheet: true });
+  assert.equal(plain.all('.bitp-bit').length + plain.all('.bitp-band').length, 0, 'anywhere else Bit is already beside it');
+});
+
+test('a question is answered in the pocket, with what was asked before as its context', async () => {
+  let n = 0;
+  const r = pocketRig({ ai: { ready: true, answer: (body) => ({ text: `answer ${++n}`, credits: 400 - n, turns: body.messages.length }) } });
+  r.P.open({ sheet: true });
+  await settle();
+  const field = r.all('.bitp-ask-field')[0];
+  field.value = 'how hot is the GPU?';
+  r.all('.bitp-ask')[0].dispatchEvent({ type: 'submit', preventDefault() {} });
+  assert.equal(field.value, '', 'the field is free for the next one');
+  await settle();
+  assert.equal(r.P.isOpen(), true, 'no chat window: the answer is here');
+  assert.equal(r.all('.bitp-reply-text')[0].textContent, 'answer 1');
+  assert.equal(r.ctx.sparks, 399, 'the balance follows the turn');
+  field.value = 'and the CPU?';
+  r.all('.bitp-ask')[0].dispatchEvent({ type: 'submit', preventDefault() {} });
+  await settle();
+  const sent = r.posts.filter((p) => p.url === '/api/ai').map((p) => p.body);
+  assert.deepEqual(sent[1].messages.map((m) => m.parts[0].text), ['how hot is the GPU?', 'answer 1', 'and the CPU?']);
+  assert.equal(sent[1].surface, 'screen', 'no dashboard to act on');
+  assert.equal(r.all('.bitp-reply-text')[0].textContent, 'answer 2');
+});
+
+test('with no Sparks the pocket says so and opens their shop, never the chat', async () => {
+  const none = pocketRig({ ai: { ready: false, answer: () => assert.fail('nothing can answer: nothing is sent') } });
+  none.P.open({ sheet: true });
+  await settle();
+  none.all('.bitp-ask-field')[0].value = 'hi';
+  none.all('.bitp-ask')[0].dispatchEvent({ type: 'submit', preventDefault() {} });
+  await settle();
+  assert.match(none.all('.bitp-reply-text')[0].textContent, /^bit_nokey_title bit_nokey_line$/);
+  assert.equal(none.all('.bitp-ask-field')[0].value, 'hi', 'the question waits for the Sparks');
+  none.btnNamed('bit_nokey_cta').dispatchEvent({ type: 'click' });
+  await settle();
+  assert.equal(none.location.href, '/?panel=sheet&open=sparks', 'the Sparks shop, where the menu\'s screens open');
+  assert.equal(none.posts.length, 0, 'nothing asked');
+  const ran = pocketRig({ ai: { ready: true, answer: () => ({ ok: false, status: 402, error: 'xenon_no_credits' }) } });
+  ran.P.open({ sheet: true });
+  await settle();
+  ran.all('.bitp-ask-field')[0].value = 'hi';
+  ran.all('.bitp-ask')[0].dispatchEvent({ type: 'submit', preventDefault() {} });
+  await settle();
+  assert.ok(ran.btnNamed('bit_nokey_cta'), 'run out on the way: the same offer');
+  assert.equal(ran.all('.bitp-ask-field')[0].value, 'hi', 'and the question kept');
+});
+
+test('what is typed survives a redraw of the keys (a timer ticking, the mic muted elsewhere)', async () => {
+  const r = pocketRig();
+  r.P.open();
+  await settle();
+  const field = r.all('.bitp-ask-field')[0];
+  field.value = 'half a';
+  r.fire('xenon-bit-timer');
+  r.fire('xenon-bit-mic');
+  r.iconNamed('mybit_pocket_edit').click();
+  r.btnNamed('mybit_pocket_edit_done').click();
+  assert.equal(r.all('.bitp-ask-field')[0], field);
+  assert.equal(field.value, 'half a');
+});
+
+test('the mic key says what a tap does: mute it, or turn it back on', async () => {
+  const live = pocketRig();
+  live.P.open();
+  await settle();
+  const key = live.keyNamed('deck_act_micMute');
+  assert.equal(key.getAttribute('aria-pressed'), 'false');
+  const muted = pocketRig({ muted: true });
+  muted.P.open();
+  await settle();
+  const back = muted.keyNamed('mybit_pocket_mic_on');
+  assert.ok(back, 'muted: the key offers to turn it back on');
+  assert.equal(back.getAttribute('aria-pressed'), 'true');
+  back.click();
+  await settle();
+  assert.deepEqual(muted.posts, [{ url: '/actions/run', body: { type: 'micMute', mode: 'toggle' } }]);
+});
+
+test('while a timer runs its key says how long is left, and a tap stops that timer', async () => {
+  const r = pocketRig({ timer: { label: 'Bit', left: 125 } });
+  r.P.open();
+  await settle();
+  const key = r.all('.bitp-key')[0];
+  assert.equal(key.textContent, 'mybit_pocket_timer_stop2:05');
+  assert.equal(r.all('.bitp-key-time')[0].textContent, '2:05');
+  key.click();
+  await settle();
+  assert.deepEqual(r.posts, [{ url: '/actions/run', body: { type: 'timerCancel', label: 'Bit' } }]);
 });
 
 test('a key runs its Deck action on the dashboard, or through the menu\'s window alone in it', async () => {
@@ -229,6 +371,10 @@ test('a key runs its Deck action on the dashboard, or through the menu\'s window
   r.P.open();
   await settle();
   r.keyNamed('mybit_pocket_timer').click();
+  assert.equal(r.P.isOpen(), true, 'the timer key asks how long first');
+  assert.deepEqual(r.all('.bitp-key').map((b) => b.textContent), ['5 min', '15 min', '25 min', '60 min']);
+  assert.equal(r.posts.length, 0, 'nothing started before a length is picked');
+  r.all('.bitp-key')[2].click();
   await settle();
   assert.deepEqual(r.posts, [{ url: '/actions/run', body: { type: 'timerStart', label: 'Bit', minutes: '25' } }]);
   assert.equal(r.P.isOpen(), false, 'closed before it runs');
@@ -274,7 +420,8 @@ test('its own choice of keys: four at most, saved in its prefs; a failed save sa
   const r = pocketRig();
   r.P.open();
   await settle();
-  r.btnNamed('mybit_pocket_edit').click();
+  r.iconNamed('mybit_pocket_edit').click();
+  assert.equal(r.all('.bitp-ask')[0].hidden, true, 'the question waits while the keys are chosen');
   const keys = r.all('.bitp-key');
   assert.equal(keys.length, Pocket.IDS.length, 'every key this PC runs');
   assert.equal(keys.filter((b) => b.getAttribute('aria-pressed') === 'true').length, 4);
@@ -290,7 +437,7 @@ test('its own choice of keys: four at most, saved in its prefs; a failed save sa
   const failing = pocketRig({ prefsOk: false });
   failing.P.open();
   await settle();
-  failing.btnNamed('mybit_pocket_edit').click();
+  failing.iconNamed('mybit_pocket_edit').click();
   failing.keyNamed('deck_act_micMute').click();
   await settle();
   assert.ok(failing.opened.includes('toast:mybit_pocket_failed'));
@@ -320,9 +467,9 @@ test('Esc, a tap outside or a second tap on Bit closes it; Ask Bit and its room 
   r.P.open();
   assert.equal(r.P.isOpen(), false, 'a second tap closes it');
   r.P.open();
-  r.btnNamed('mybit_pocket_room').click();
+  r.iconNamed('mybit_pocket_room').click();
   r.P.open();
-  r.btnNamed('mybit_pocket_ask').click();
+  r.all('.bitp-ask')[0].dispatchEvent({ type: 'submit', preventDefault() {} });
   await settle();
   assert.deepEqual(r.opened, ['room', 'chat']);
   assert.equal(r.all('.bitp').length, 0);
@@ -363,7 +510,7 @@ test('eight keys with the extra; kept for supporters, a fifth wears the heart an
   r.ctx.BitPerks = { keys: () => 4, locked: () => true, mark: (b, id) => marked.push([b.textContent, id]), offer: (id, again) => offered.push([id, again]) };
   r.P.open();
   await settle();
-  r.btnNamed('mybit_pocket_edit').click();
+  r.iconNamed('mybit_pocket_edit').click();
   const free = r.all('.bitp-key').filter((b) => b.getAttribute('aria-pressed') === 'false');
   assert.ok(free.every((b) => !b.disabled), 'closed: a fifth key opens the extra');
   assert.equal(marked.length, free.length);
@@ -381,7 +528,7 @@ test('eight keys with the extra; kept for supporters, a fifth wears the heart an
   open.ctx.BitPerks = { keys: () => 8, locked: () => false, mark: () => assert.fail('no heart'), offer: () => {} };
   open.P.open();
   await settle();
-  open.btnNamed('mybit_pocket_edit').click();
+  open.iconNamed('mybit_pocket_edit').click();
   assert.ok(open.all('.bitp-key').every((b) => !b.disabled), 'eight: room for more');
 });
 

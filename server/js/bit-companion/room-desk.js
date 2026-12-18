@@ -144,7 +144,7 @@
       screensOf(p, h, ui),
       notch,
       ...(more ? moves(p, h, ui) : []),
-      more ? ui.choice(h.say('mybit_desk_size'), 'deskSize', DESK_SIZES, p.deskSize || 'medium', (v) => h.say(`mybit_desk_size_${v}`), h) : null,
+      more ? ui.choice(h.say('mybit_desk_size'), 'deskSize', DESK_SIZES, p.deskSize || 'small', (v) => h.say(`mybit_desk_size_${v}`), h) : null,
       more ? line(guide) : null,
       differs ? line(differs) : null,
     ].filter(Boolean);

@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import { readFileSync } from './browser-source.mjs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -157,12 +158,51 @@ test('a widget made for a full page gets a page of its own, and is placed once p
   const cw = read('js/custom-widget/custom-widget.js');
   const body = cw.slice(cw.indexOf('async function placeCreated'), cw.indexOf('function addAsTab'));
   assert.match(body, /if \(_placing\.has\(pkgId\)\) return null;/);
-  assert.match(body, /!DG\.fitsOnPage\(page, span\)/);
-  assert.match(body, /const fresh = pages\.add\(\);/);
-  assert.match(body, /pages\.rename\(fresh, pkg\.name\)/);
-  assert.match(body, /return addToPage\(pkgId, fresh\);/);
+  assert.match(body, /if \(!fits\(pkg, page\)\) \{/);
+  // The Store passes onFull instead: no page is made for an install (test/place-installed.test.mjs).
+  assert.match(body, /if \(typeof onFull === 'function'\) \{ onFull\(pkg\); return null; \}\s*const own = addOnNewPage\(pkgId\);\s*if \(own\) return own;/);
+  assert.match(body, /function addOnNewPage\(pkgId\) \{\s*const fresh = ownPage\(packageById\(pkgId\)\);\s*return fresh \? addToPage\(pkgId, fresh\) : null;/);
   assert.match(body, /finally \{\s*_placing\.delete\(pkgId\);/);
+  assert.match(cw, /placeCreated, addOnNewPage,/);
   assert.match(read('js/dashboard-pages/dashboard-pages.js'), /goToPage\(id\);\s*return id;\s*\}/);
+});
+
+// js/custom-widget/places.js measures the page and makes the widget's own page.
+function places({ fits = true, added = 'page-9', max = false } = {}) {
+  const calls = [];
+  const window = {
+    CustomWidgetInstances: { WEATHER_VIEW_ID: 'weather-view' },
+    DashboardGrid: {
+      fitsOnPage: (page, span) => { calls.push(['fitsOnPage', page, span.w, span.h]); return fits; },
+      sizeForHint: () => ({ w: 6, h: 4 }),
+    },
+    DashboardPages: {
+      add: () => { calls.push(['add']); return max ? null : added; },
+      rename: (id, name) => calls.push(['rename', id, name]),
+    },
+  };
+  const ctx = { window, document: { querySelectorAll: () => [] } };
+  vm.createContext(ctx);
+  vm.runInContext(read('js/custom-widget/places.js'), ctx);
+  return { P: window.CustomWidgetPlaces, calls };
+}
+
+test('a page is full when the tile does not fit as it is now, in the shape it was drawn for', () => {
+  const full = places({ fits: false });
+  assert.equal(full.P.fits({ id: 'a', size: 'wide' }, 'page-1'), false);
+  assert.equal(full.P.fits({ id: 'a' }, 'page-1'), false);
+  assert.deepEqual(full.calls.map((c) => c.join()), ['fitsOnPage,page-1,6,4', 'fitsOnPage,page-1,8,6']);
+  assert.equal(places({ fits: false }).P.fits({ id: 'a' }, undefined), true, 'no page to measure: it fits');
+});
+
+test("a widget's own page is named after it, and none past the page limit", () => {
+  const made = places();
+  assert.equal(made.P.ownPage({ id: 'keyring', name: 'Keyring' }), 'page-9');
+  assert.deepEqual(made.calls.map((c) => c.join()), ['add', 'rename,page-9,Keyring']);
+  const atMax = places({ max: true });
+  assert.equal(atMax.P.ownPage({ id: 'keyring', name: 'Keyring' }), null);
+  assert.deepEqual(atMax.calls.map((c) => c.join()), ['add']);
+  assert.equal(places().P.ownPage(null), null);
 });
 
 test('the model is told to fill the tile, not just to pick its shape', () => {

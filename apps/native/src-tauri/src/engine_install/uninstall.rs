@@ -21,8 +21,13 @@ use crate::BACKEND_TASK;
 const APP_TASK: &str = "Xenon App";
 /// enable-sensors.ps1's task and folder name (under Program Files and ProgramData).
 const SENSOR_SERVICE: &str = "Xenon Sensors";
+/// fps-relay.ps1's trace names: its PresentMon ends with the service, the traces
+/// stay until a reboot unless stopped by name.
+const SENSOR_TRACES: [&str; 2] = ["XenonFpsService", "XenonFpsServiceGame"];
 const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
 const APP_DATA_DIR: &str = "com.marcimastro98.xenon";
+/// The words server/performance/fps-outcome.js writes (its STATES), and nothing else.
+const FPS_STATES: [&str; 8] = ["service", "own", "nopm", "signin", "rights", "stopping", "behind", "quiet"];
 
 pub fn run() -> i32 {
     let words = words::for_language(api::ui_language());
@@ -45,6 +50,8 @@ pub fn run() -> i32 {
     }
     stop_processes(engine, shell.as_deref());
     remove_engine_files_beside_app();
+    // Read before the engine's files go: the goodbye page may carry it.
+    let fps = engine.and_then(fps_outcome);
     let left = engine.and_then(|root| remove_engine(root, keep));
     if !keep {
         remove_app_data();
@@ -60,14 +67,15 @@ pub fn run() -> i32 {
     }
     // One optional question on the site: why Xenon is leaving. Nothing is sent unless
     // the person answers there (xenon-app.com/bye.html, the hub's /feedback/leave).
-    api::open_web_page(&bye_page(api::ui_language()));
+    api::open_web_page(&bye_page(api::ui_language(), fps));
     run_app_uninstaller(shell.as_deref());
     0
 }
 
 /// The goodbye page in the Windows language when the site has it (docs/<lang>/bye.html),
-/// in English otherwise. Primary language ids from winnt.h.
-pub(super) fn bye_page(primary: u16) -> String {
+/// in English otherwise, with what the Game performance tile last said about the FPS.
+/// Primary language ids from winnt.h.
+pub(super) fn bye_page(primary: u16, fps: Option<&str>) -> String {
     let lang = match primary {
         0x10 => "it/",
         0x0a => "es/",
@@ -77,7 +85,16 @@ pub(super) fn bye_page(primary: u16) -> String {
         0x04 => "zh/",
         _ => "",
     };
-    format!("https://xenon-app.com/{lang}bye.html?os=win")
+    let fps = fps.filter(|s| FPS_STATES.contains(s)).map(|s| format!("&fps={s}")).unwrap_or_default();
+    format!("https://xenon-app.com/{lang}bye.html?os=win{fps}")
+}
+
+/// server/data/fps-outcome.json: one word from FPS_STATES, or nothing.
+pub(super) fn fps_outcome(root: &Path) -> Option<&'static str> {
+    let text = std::fs::read_to_string(root.join("server").join("data").join("fps-outcome.json")).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
+    let state = value.get("state")?.as_str()?;
+    FPS_STATES.iter().copied().find(|s| *s == state)
 }
 
 fn say(words: &Words, text: &str, icon: u32) {
@@ -125,8 +142,9 @@ fn remove_elevated_parts() -> bool {
     !task_exists(BACKEND_TASK)
 }
 
-/// `cmd.exe /d /c` (no AutoRun from the user's registry) running schtasks, reg
-/// and ping by full path: end and delete the sensor task, delete the engine task,
+/// `cmd.exe /d /c` (no AutoRun from the user's registry) running schtasks, reg,
+/// logman and ping by full path: end and delete the sensor task and stop its
+/// frame traces, delete the engine task,
 /// turn touch edge swipes back on (as UNINSTALL.bat does), wait for the
 /// service's PowerShell to let go, remove both folders (`rd /s`
 /// removes a link inside as a link). None when a path holds a character cmd
@@ -143,6 +161,9 @@ pub(super) fn elevated_command(system: &Path, dirs: &[PathBuf], edge_swipe: bool
         format!("{schtasks} /Delete /TN \"{SENSOR_SERVICE}\" /F"),
         format!("{schtasks} /Delete /TN \"{BACKEND_TASK}\" /F"),
     ];
+    for trace in SENSOR_TRACES {
+        steps.push(format!("\"{sys}\\logman.exe\" stop {trace} -ets"));
+    }
     if edge_swipe {
         steps.push(format!("\"{sys}\\reg.exe\" delete \"{}\" /v AllowEdgeSwipe /f", crate::edge_swipe::KEY));
     }

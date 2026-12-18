@@ -4,7 +4,28 @@
 //! Plain numbers in physical pixels, the same on every OS so they are tested
 //! everywhere (unit_tests.rs); only macos.rs and island_macos.rs draw them.
 
+use std::sync::Mutex;
+
 use super::{fraction, place, Area, Lane};
+
+#[cfg(target_os = "macos")]
+pub mod veil;
+
+/// The island Bit stands in now, physical (l, t, r, b): its pocket grows out of it (pocket_window.rs).
+static NOW: Mutex<Option<[i32; 4]>> = Mutex::new(None);
+
+/// The island Bit stands in now; None off a notch.
+pub fn now() -> Option<[i32; 4]> {
+    NOW.lock().ok().and_then(|s| *s)
+}
+
+/// Kept by state.rs as Bit is drawn (`Some` in a notch) and when it closes.
+#[cfg(any(target_os = "macos", test))]
+pub(super) fn keep(a: Option<Area>) {
+    if let Ok(mut s) = NOW.lock() {
+        *s = a.map(|a| [a.l, a.t, a.r, a.b]);
+    }
+}
 
 /// Kept between Bit and the island's edges, logical pixels.
 pub const PAD: f64 = 3.0;

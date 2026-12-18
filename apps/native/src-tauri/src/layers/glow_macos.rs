@@ -91,7 +91,7 @@ impl Screen {
 
 /// The main display's height in points: AppKit counts y up from its bottom
 /// edge, Tauri down from its top. Core Graphics may be asked from any thread.
-pub(super) fn main_height() -> f64 {
+pub(crate) fn main_height() -> f64 {
     unsafe { CGDisplayBounds(CGMainDisplayID()) }.size.height
 }
 

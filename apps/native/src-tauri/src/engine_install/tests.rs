@@ -163,12 +163,30 @@ mod uninstall_tests {
     #[test]
     fn the_goodbye_page_follows_the_windows_language_and_is_https_only() {
         use super::super::uninstall::bye_page;
-        assert_eq!(bye_page(0x10), "https://xenon-app.com/it/bye.html?os=win");
-        assert_eq!(bye_page(0x04), "https://xenon-app.com/zh/bye.html?os=win");
+        assert_eq!(bye_page(0x10, None), "https://xenon-app.com/it/bye.html?os=win");
+        assert_eq!(bye_page(0x04, None), "https://xenon-app.com/zh/bye.html?os=win");
         // German has no site page: English, never a page that does not exist.
-        assert_eq!(bye_page(0x07), "https://xenon-app.com/bye.html?os=win");
+        assert_eq!(bye_page(0x07, None), "https://xenon-app.com/bye.html?os=win");
+        assert_eq!(bye_page(0x10, Some("signin")), "https://xenon-app.com/it/bye.html?os=win&fps=signin");
+        assert_eq!(bye_page(0x10, Some("x&y=1")), "https://xenon-app.com/it/bye.html?os=win");
         assert!(!super::super::win_api::open_web_page("file:///C:/Windows/System32/calc.exe"));
         assert!(!super::super::win_api::open_web_page("C:\\Windows\\System32\\cmd.exe"));
+    }
+
+    #[test]
+    fn the_fps_word_is_read_from_the_engine_only_when_it_is_one_of_the_known() {
+        use super::super::uninstall::fps_outcome;
+        let root = std::env::temp_dir().join(format!("xenon-fps-outcome-{}", std::process::id()));
+        let data = root.join("server").join("data");
+        std::fs::create_dir_all(&data).unwrap();
+        assert_eq!(fps_outcome(&root), None);
+        std::fs::write(data.join("fps-outcome.json"), r#"{"v":1,"state":"service"}"#).unwrap();
+        assert_eq!(fps_outcome(&root), Some("service"));
+        std::fs::write(data.join("fps-outcome.json"), r#"{"v":1,"state":"anything&else"}"#).unwrap();
+        assert_eq!(fps_outcome(&root), None);
+        std::fs::write(data.join("fps-outcome.json"), "not json").unwrap();
+        assert_eq!(fps_outcome(&root), None);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

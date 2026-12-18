@@ -166,8 +166,9 @@ function syncSensorHistoryControls() {
 
 // What this row says depends on which FPS reader the platform has.
 //
-// Windows: PresentMon is a download Xenon performs itself, so the row is purely
-// a "missing → here is the button" prompt and disappears once installed.
+// Windows: PresentMon is a download Xenon performs itself, so the row offers the
+// button while it is missing. Once installed, the row stays only while Windows
+// still has to let Xenon read frame rates (fps-access.js), and says that step.
 //
 // Linux: MangoHud is a package from the distro AND a per-launch decision
 // (`mangohud %command%`), so there is no button to offer and the row stays
@@ -194,9 +195,18 @@ async function refreshGameModeStatus() {
       row.hidden = false;
       return;
     }
-    if (note) { note.setAttribute('data-i18n', 'settings_gamemode_need_tool'); note.textContent = t('settings_gamemode_need_tool'); }
-    if (btn) btn.hidden = false;
-    row.hidden = !!data.presentMonAvailable;
+    // Installed is only half of it on Windows too: until Windows lets Xenon
+    // trace (fps-access.js), the counter stays empty. The row stays and says
+    // what is left, instead of vanishing as if the FPS were now on their way.
+    // 'rights', 'signin' or null (/api/sensor-service, fps-access.js).
+    const access = data.presentMonAvailable ? (await apiJson(SERVER + '/api/sensor-service'))?.fpsAccess : null;
+    const key = !data.presentMonAvailable ? 'settings_gamemode_need_tool'
+      : access === 'rights' ? 'settings_gamemode_need_access'
+        : access === 'signin' ? 'settings_gamemode_need_signin' : null;
+    if (!key) { row.hidden = true; return; }
+    if (note) { note.setAttribute('data-i18n', key); note.textContent = t(key); }
+    if (btn) btn.hidden = !!data.presentMonAvailable;
+    row.hidden = false;
   } catch {
     // If we can't tell, hide the button rather than nag — the server may be old.
     row.hidden = true;
@@ -213,6 +223,8 @@ async function installPresentMon(btn) {
     if (!res.ok || !data.ok) throw new Error('install failed');
     setSettingsStatus('settings_gamemode_installed', 'ok');
     await refreshGameModeStatus();
+    // The permission card at the top of the page exists only once PresentMon does.
+    window.SensorAccess?.initSettings?.();
   } catch {
     setSettingsStatus('settings_gamemode_install_failed', 'error');
     btn.disabled = false;

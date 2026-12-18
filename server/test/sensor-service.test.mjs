@@ -217,7 +217,8 @@ test('an unelevated engine, or one without its task, is left alone', async () =>
 // -- the scripts ---------------------------------------------------------------
 
 const SERVICE = read('sensor-service.ps1');
-const ENABLE = read('enable-sensors.ps1');
+// The unelevated half (the checked command) lives in its own file, read with it.
+const ENABLE = read('enable-sensors.ps1') + '\n' + read('enable-sensors-command.ps1');
 const INSTALL = read('install.ps1');
 
 test('the service runs elevated only from its Program Files folder, with a clean environment', () => {
@@ -320,7 +321,7 @@ test('an engine already elevated hands the work to a PowerShell that outlives it
   const already = ENABLE.slice(ENABLE.indexOf('if (Test-Elevated) {'), ENABLE.indexOf('} else {', ENABLE.indexOf('if (Test-Elevated) {')));
   // Started from PowerShell, it leaves Node's kill-on-close job; it runs the
   // same checked command as the UAC path, plus the restart.
-  assert.match(already, /New-ElevatedCommand \$PSScriptRoot \$hashes \$UserSid -Restart/);
+  assert.match(already, /New-ElevatedCommand \$PSScriptRoot \(Get-CheckedHashes \$PSScriptRoot\) \$UserSid -Restart/);
   assert.match(already, /Start-Process -FilePath \$psExe -ArgumentList @\([^)]*'-EncodedCommand', \$encoded\)/);
   assert.doesNotMatch(already, /-Verb RunAs/, 'already elevated: no prompt');
   assert.match(already, /Out-Result \$true 'restarting'/);

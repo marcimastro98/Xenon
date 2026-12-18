@@ -1778,6 +1778,7 @@ const { companionLookSparks } = require('./ai/companion-look-sparks.js');
 const { svvExec } = require('./audio/svv-exec.js');
 
 const { setMicMute } = require('./audio/mic-mute.js');
+const { micMuteKey } = require('./audio/mic-key.js');
 
 const { deckObs, deckSb } = require('./streaming/deck-clients.js');
 
@@ -1945,14 +1946,11 @@ const deckRegistryDeps = {
   mediaAction: (cmd) => mediaAction(cmd),
   mediaSeek: (position) => mediaSeek(position),
   micMute: async (mode) => {
-    if (mode === 'mute') audioCache.muted = true;
-    else if (mode === 'unmute') audioCache.muted = false;
-    else audioCache.muted = !audioCache.muted;          // 'toggle'
-    setMicMute(audioCache.muted);
+    const r = await micMuteKey(mode);
     // Push it now rather than on the next 3s status tick, so a Deck key's face
     // follows the press on every screen (issue #139).
     broadcastStatusNow();
-    return { muted: audioCache.muted };
+    return r;
   },
   volume: async (mode, value) => {
     if (!audioCache.speakerId) throw new Error('Cache not ready');
@@ -7317,7 +7315,7 @@ const _perfStream = createPerfStream({
   bench: () => _benchmark.status(),
   // What the tile says while a game runs unread (perf-stream.js `unreadable`).
   game: () => (gameDetect.isGameRunning() ? gameDetect.getGameProcess() : ''), access: () => require('./sensor-service/fps-access.js').instance().current(),
-  front: () => gameDetect.getForegroundProcess(),
+  front: () => gameDetect.getForegroundProcess(), seen: require('./performance/fps-outcome.js').instance().seen,
 });
 
 function syncBackgroundHold() {

@@ -171,8 +171,9 @@
 }
 @media (prefers-reduced-motion: reduce) { .bit-chat-model > svg { transition: none; } }
 
-/* Nothing can answer yet: Bit says what it needs, one green way to get it and
-   a quiet way around it (an own Gemini key). */
+/* Nothing can answer yet: Bit says what it needs and what it does with it, then
+   the two ways to get it, each with its price under it: Sparks (Bit green) and
+   the supporter month (js/store-supporters/bit-trial-end.js fills its line). */
 .media-chat-nokey:not([hidden]) {
   flex: 1 1 auto;
   display: flex;
@@ -183,14 +184,31 @@
   text-align: center;
   padding: 20px;
 }
-.bit-nokey-face { display: grid; place-items: end center; width: 56px; height: 52px; }
-.bit-nokey-face svg { width: 56px; height: auto; display: block; }
-.bit-nokey-words p { font-size: 13px; max-width: 320px; line-height: 1.5; color: var(--muted-text); margin: 0; }
-.bit-nokey-words strong { display: block; margin-bottom: 4px; font-size: 15px; color: var(--text); }
-.bit-nokey-actions { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.bit-nokey-face { display: grid; place-items: end center; }
+.bit-nokey-face svg { height: auto; display: block; }
+.bit-nokey-face { width: 72px; height: 66px; }
+.bit-nokey-face svg { width: 72px; }
+.bit-nokey-words { display: flex; flex-direction: column; align-items: center; gap: 20px; width: min(100%, 340px); }
+.bit-nokey-words[hidden] { display: none; }
+.bit-nokey-words p { font-size: 14px; line-height: 1.5; color: var(--muted-text); margin: 0; text-wrap: pretty; }
+.bit-nokey-words strong { display: block; margin-bottom: 6px; font-size: 17px; color: var(--text); text-wrap: balance; }
+.bit-nokey-actions { display: flex; flex-direction: column; align-items: stretch; width: 100%; }
+.bit-nokey-actions > button { width: 100%; }
+.bit-nokey-note { margin: 6px 0 16px; font-size: 12.5px; line-height: 1.4; color: var(--muted-text); }
+.bit-nokey-note:last-child { margin-bottom: 0; }
+.bit-nokey-note:empty { display: none; }
+.bit-second-btn {
+  min-height: 44px; padding: 0 18px;
+  border: 0; border-radius: 8px;
+  background: var(--control-bg, rgb(255 255 255 / 0.08)); color: var(--text);
+  font: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer;
+}
+.bit-second-btn:hover { filter: brightness(1.15); }
+.bit-second-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* The phone's full-screen chat (js/ai/bit-chat-full.js): under Settings and the
-   Store (220), so Ricarica and "Uso una chiave Gemini" open on top of it. */
+   Store (220), so Ricarica and the Sparks shop open on top of it. */
 .bit-sheet {
   position: fixed; inset: 0; z-index: 205;
   display: flex; flex-direction: column;

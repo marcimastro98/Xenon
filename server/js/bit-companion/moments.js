@@ -254,6 +254,8 @@
     on('stutter_why', () => react('fpsDrop'));
     // What Bit keeps to tell until it is seen (signals.js), from the same stream.
     for (const name of SIGNAL_EVENTS) on(name, (d) => window.BitSignals?.heard(name, d));
+    on('timer_update', (d) => window.BitTimer?.heard(d)); // the timer it waits on (timer-now.js)
+    on('status', (d) => window.BitMic?.heard(d)); // the microphone muted or live (mic-now.js)
   }
 
   if (typeof addEventListener === 'function') {

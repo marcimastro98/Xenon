@@ -23,7 +23,7 @@ const PLACES = {
   'server/layers/layer-strings.js': [['server/js/i18n.js', true], ['server/js/i18n-load.js', true]],
   'server/media/stream-spotify.js': [['server/stream-tokens.json']],
   'server/notification-open/winnotif.js': [['server/notifications.ps1', true], ['server/helper/xenon-helper.exe']],
-  'server/performance/fpsmon.js': [['server/presentmon/PresentMon.exe'], ['server/PresentMon.exe']],
+  'server/performance/presentmon-launch.js': [['server/presentmon/PresentMon.exe'], ['server/PresentMon.exe']],
   'server/performance/gamedetect.js': [['server/foreground.ps1', true], ['server/helper']],
   'server/platform/session-watch.js': [['server/session-watch.ps1', true]],
   'server/search/filesearch.js': [['server/search.ps1', true]],
@@ -43,12 +43,15 @@ function joins(text) {
   return found;
 }
 
+// Split out of a moved file, its lines with them: they are held to the same places.
+const SPLIT_OUT = ['server/performance/presentmon-launch.js'];
+
 const rootMoves = JSON.parse(read('tools/restructure/moved.json')).moves
   .filter((move) => /^server\/[^/]+\.js$/.test(move.from) && /^server\/[^/]+\/[^/]+\.js$/.test(move.to));
 
 test('every moved file that looks around from its folder is in the list', () => {
   const looking = rootMoves.map((move) => move.to).filter((file) => existsSync(path.join(REPO, file)) && /\b__dirname\b/.test(read(file)));
-  assert.deepEqual(looking.sort(), Object.keys(PLACES).sort());
+  assert.deepEqual([...looking, ...SPLIT_OUT].sort(), Object.keys(PLACES).sort());
 });
 
 test('every such line is a join that starts at the folder, and ends where it ended in the root', () => {

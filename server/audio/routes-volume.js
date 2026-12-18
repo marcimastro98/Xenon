@@ -109,8 +109,8 @@ const branches = {
   },
 
   'POST|GET /toggle': async (_req, _res, { json }, { setMicMute }) => {
-    audioCache.muted = !audioCache.muted;
-    setMicMute(audioCache.muted);
+    const want = !audioCache.muted;
+    if (await setMicMute(want)) audioCache.muted = want;
     json({ muted: audioCache.muted });
   },
 

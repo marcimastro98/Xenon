@@ -146,6 +146,20 @@ body.layout-editing .pager-page.is-parked { content-visibility: visible; }
   margin-left: 10px; padding-left: 12px;
   border-left: 1px solid rgba(255, 255, 255, 0.14);
 }
+/* The tools hang off the dots, so dots taken out of the bar ("Page dots" off, or
+   a music takeover) come back while editing: otherwise no page could be
+   renamed, moved or removed. Not on a phone, whose view hides the tools. */
+html:not(.is-phone) body.layout-editing .pager-dots.topbar-item-hidden,
+html:not(.is-phone) body.topbar-minimal.layout-editing .topbar-mini > .pager-dots.island-seg-hidden {
+  display: inline-flex !important;
+}
+/* A tablet's bar is one flex row (PhoneView.css): with the tools it takes a
+   second row, buttons at the right, instead of squeezing the clock to nothing
+   and pushing the last tools past the edge. */
+.is-tablet body.layout-editing .topbar { flex-wrap: wrap; row-gap: 6px; }
+.is-tablet body.layout-editing .topbar .top-actions { margin-left: auto; }
+/* The Layout dock's copy (a hidden top bar): a plain row, nothing to set apart from. */
+.layout-dock-page-tools .pager-page-tools { margin-left: 0; padding-left: 0; border-left: 0; }
 .pager-page-btn {
   display: inline-flex;
   align-items: center;

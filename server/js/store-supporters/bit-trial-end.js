@@ -1,11 +1,12 @@
 // The end of the welcome Sparks, in Bit's chat.
 //
 // The trial lasts a few days (the hub decides how many). In its last two days
-// one reminder a day says when it ends and what keeps Bit on. When it is over
-// the server says so (`trialEnded` on /api/ai/xenon/balance, kept by
-// welcome-trial/trial-end.js), and the card shown while Bit cannot answer turns
-// from "buy Sparks" into the supporter offer: what a month costs and buys, the
-// way to join, and the other ways for whoever wants none of it.
+// one reminder a day says when it ends and what keeps Bit on. The card shown
+// while Bit cannot answer offers Sparks first and the supporter month under them,
+// whose line is written here. When the trial is over the server says so
+// (`trialEnded` on /api/ai/xenon/balance, kept by welcome-trial/trial-end.js),
+// and the card leads with the supporter offer: what a month costs and buys, the
+// way to join, and Sparks after it.
 //
 // The offer's numbers come from js/store-supporters/sparks-store.js, so they never drift from the
 // Store. Both links go through the hub's counted redirect, under their own
@@ -56,7 +57,8 @@
   }
 
   // The words and buttons of the ended trial, built once per chat copy beside
-  // the usual ones, which stay in the page for whoever gets Sparks some other way.
+  // the usual ones, which stay in the page for whoever gets Sparks some other way:
+  // the supporter month first, then Sparks, each with its price under it.
   function endBlock() {
     const words = el('div', 'bit-nokey-words');
     words.dataset.bitTrialEnd = '';
@@ -66,10 +68,12 @@
     const join = el('button', 'bit-main-btn', t('trial_support'));
     join.type = 'button';
     join.addEventListener('click', () => openSupport('welcome-end'));
-    const other = el('button', 'bit-quiet-btn', t('bit_trial_end_other'));
-    other.type = 'button';
-    other.addEventListener('click', () => { if (credits()) credits().openCredits(); });
-    actions.append(join, other);
+    const sparks = el('button', 'bit-second-btn', t('bit_nokey_cta'));
+    sparks.type = 'button';
+    sparks.addEventListener('click', () => { if (credits()) credits().openShop(); });
+    const price = el('span', 'bit-nokey-note');
+    price.dataset.bitNokeyLine = ''; // js/ai/bit-chat-model.js writes the first pack's price
+    actions.append(join, sparks, price);
     words.append(p, actions);
     return words;
   }
@@ -92,6 +96,15 @@
     }
     const ended = state().status === 'no_code' && state().trialEnded === true;
     document.querySelectorAll(CARD).forEach((card) => paintCard(card, ended));
+    const offer = offerLine();
+    document.querySelectorAll('[data-bit-nokey-offer]').forEach((n) => { n.textContent = offer; });
+  }
+
+  // The usual card's supporter button, in every chat copy (index.html, cloned by the chat's copies).
+  if (typeof document.addEventListener === 'function') {
+    document.addEventListener('click', (e) => {
+      if (e.target?.closest?.('[data-bit-nokey-support]')) openSupport('bit-nokey');
+    });
   }
 
   function readDay() { try { return localStorage.getItem(REMIND_KEY) || ''; } catch { return ''; } }

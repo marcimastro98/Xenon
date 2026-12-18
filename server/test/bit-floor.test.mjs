@@ -147,7 +147,7 @@ test("replies: Bit's bubble with its pose beside it, the person's plain on the r
   assert.match(conv, /\.ai-msg-assistant \.ai-msg-bubble \{[^}]*background: var\(--bit-bubble\)/);
   assert.match(conv, /--bit-bubble: linear-gradient\(var\(--bit-fill\) 0 0\) var\(--control-bg/, "on the person's bubble's ground, so a light theme shows it");
   assert.match(conv, /\.ai-msg-user \.ai-msg-bubble \{[^}]*background: var\(--control-bg/);
-  assert.match(conv, /\.bit-say:not\(:has\(\.bit-say-line:not\(:empty\), \.ai-status:not\(:empty\)\)\),\n\.bit-say-tight \.bit-say:not\(:has\(\.ai-status:not\(:empty\)\)\) \{ display: none; \}/);
+  assert.match(conv, /\.bit-say:not\(:has\(\.bit-say-line:not\(:empty\), \.ai-status:not\(:empty\)\)\),\n\.bit-say-tight \.bit-say:not\(:has\(\.ai-status:not\(:empty\)\)\),\n[^\n]*\n\[data-chatf="pane"\]:has\(> \.ai-input-row\[hidden\]\) > \.bit-say \{ display: none; \}/, 'no composer, no Bit: its bubble goes with it');
   assert.match(conv, /@container bitchat \(max-width: 300px\) \{ \.bit-floor-bit \{ display: none; \} \}/, 'a narrow pane keeps its composer');
   const replies = read('../components/AIPanel/AIPanelReplies.css');
   assert.match(replies, /\.ai-choices:not\(\.ai-ask\) \{[^}]*align-self: flex-end/);

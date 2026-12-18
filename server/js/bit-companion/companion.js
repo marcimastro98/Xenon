@@ -230,7 +230,7 @@
   // Desktop widgets offered once to a dashboard-only install (first-run/desk-offer.js): only the app draws them.
   if (window.__XENON_NATIVE__ === true && !(typeof isLayerPage === 'function' && isLayerPage())) load(['js/first-run/desk-offer.js']);
 
-  // The signs it holds up (signals.js, signs.js on the shared table bit-signs.js) from the start, with their styles and the pocket's,
+  // The signs it holds up (signals.js, signs.js on the shared table bit-signs.js) the timer it waits on (timer-now.js) and the microphone (mic-now.js) from the start, with their styles and the pocket's,
   // its extras (perks.js), its room's rows for the other screens (room-desk.js), the bar pictures (bar-pick.js), a tap's key (tap-key.js,
   // room-tap.js), its page on the site (room-site.js), its room's row in Settings (settings-room.js), the switch for Bit and the AI (bit-ai-switch.js)
   // and in its room the row of what it wears (wardrobe-worn.js, with BitWardrobe.css), the collection and the shop's sets (bit-sets.js,
@@ -240,14 +240,14 @@
     for (const href of ['components/BitPocket/BitPocket.css', 'components/BitCompanion/BitWardrobe.css']) {
       document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
     }
-    load(['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room-site.js', 'js/bit-companion/settings-room.js', 'shared/src/bit-ai-parked.js', 'shared/src/bit-ai-layout.js', 'js/bit-companion/bit-ai-switch.js', 'js/bit-companion/wardrobe-worn.js', 'shared/src/bit-sets.js', 'js/bit-companion/wardrobe-looks.js', 'js/bit-companion/wardrobe-pass.js']);
+    load(['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/timer-now.js', 'js/bit-companion/mic-now.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room-site.js', 'js/bit-companion/settings-room.js', 'shared/src/bit-ai-parked.js', 'shared/src/bit-ai-layout.js', 'js/bit-companion/bit-ai-switch.js', 'js/bit-companion/wardrobe-worn.js', 'shared/src/bit-sets.js', 'js/bit-companion/wardrobe-looks.js', 'js/bit-companion/wardrobe-pass.js']);
   }
   loadSigns();
 
   /** Its pocket, beside `anchor` or alone in the menu's window (`sheet`). */
   function pocket(o) {
     if (!pocketReady) {
-      const tag = load(['js/bit-companion/pocket.js']);
+      const tag = load(['js/bit-companion/pocket-notch.js', 'js/bit-companion/pocket-ask.js', 'js/bit-companion/pocket.js']);
       pocketReady = new Promise((done) => { tag.onload = done; tag.onerror = done; });
     }
     pocketReady.then(() => window.BitPocket?.open(o));
