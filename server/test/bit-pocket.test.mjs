@@ -14,6 +14,7 @@ const Pocket = require('../bit/pocket.js');
 const Menu = require('../menu/menu-functions.js');
 const SIGNALS = readFileSync(new URL('../js/bit-companion/signals.js', import.meta.url), 'utf8');
 const POCKET = readFileSync(new URL('../js/bit-companion/pocket.js', import.meta.url), 'utf8');
+const REPLY_CHOICES = readFileSync(new URL('../js/ai/ai-reply-choices.js', import.meta.url), 'utf8');
 const POCKET_ASK = readFileSync(new URL('../js/bit-companion/pocket-ask.js', import.meta.url), 'utf8');
 const POCKET_NOTCH = readFileSync(new URL('../js/bit-companion/pocket-notch.js', import.meta.url), 'utf8');
 const EVERY_PROBE = new Proxy({}, { get: () => true });
@@ -216,7 +217,7 @@ function pocketRig({ keys = [], signal = null, keysAnswer = null, prefsOk = true
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  if (ai) { ctx._aiHasKey = () => ai.ready; ctx.XenonCredits = { PACKS: [{ credits: 500, usd: 5 }], format: String, set: (n) => { ctx.sparks = n; } }; vm.runInContext(POCKET_ASK, ctx); }
+  if (ai) { ctx._aiHasKey = () => ai.ready; ctx.XenonCredits = { PACKS: [{ credits: 500, usd: 5 }], format: String, set: (n) => { ctx.sparks = n; } }; vm.runInContext(REPLY_CHOICES, ctx); vm.runInContext(POCKET_ASK, ctx); }
   vm.runInContext(POCKET_NOTCH, ctx);
   vm.runInContext(POCKET, ctx);
   const P = ctx.BitPocket;
@@ -298,6 +299,25 @@ test('a question is answered in the pocket, with what was asked before as its co
   assert.deepEqual(sent[1].messages.map((m) => m.parts[0].text), ['how hot is the GPU?', 'answer 1', 'and the CPU?']);
   assert.equal(sent[1].surface, 'screen', 'no dashboard to act on');
   assert.equal(r.all('.bitp-reply-text')[0].textContent, 'answer 2');
+});
+
+test('the question stays above the answer, and the answers Bit offers are buttons that send themselves', async () => {
+  const r = pocketRig({ ai: { ready: true, answer: (body) => ({ text: body.messages.length === 1 ? 'Can I look at your screen?\n[[Yes, look]]\n[[No]]' : 'Looking now.' }) } });
+  r.P.open({ sheet: true });
+  await settle();
+  const field = r.all('.bitp-ask-field')[0];
+  field.value = 'what is on my screen?';
+  r.all('.bitp-ask')[0].dispatchEvent({ type: 'submit', preventDefault() {} });
+  await settle();
+  assert.equal(r.all('.bitp-reply-q')[0].textContent, 'what is on my screen?', 'the message is seen');
+  assert.equal(r.all('.bitp-reply-text')[0].textContent, 'Can I look at your screen?', 'the choice lines are not shown as text');
+  assert.deepEqual(r.all('.bitp-choices')[0].children.map((b) => b.textContent), ['Yes, look', 'No']);
+  r.btnNamed('Yes, look').dispatchEvent({ type: 'click' });
+  await settle();
+  assert.equal(r.all('.bitp-reply-q')[0].textContent, 'Yes, look', 'the tap is the next question');
+  assert.equal(r.all('.bitp-reply-text')[0].textContent, 'Looking now.');
+  const sent = r.posts.filter((p) => p.url === '/api/ai').map((p) => p.body);
+  assert.deepEqual(sent[1].messages.map((m) => m.parts[0].text), ['what is on my screen?', 'Can I look at your screen?\n[[Yes, look]]\n[[No]]', 'Yes, look']);
 });
 
 test('with no Sparks the pocket says so and opens their shop, never the chat', async () => {

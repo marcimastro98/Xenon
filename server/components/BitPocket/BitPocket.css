@@ -66,13 +66,25 @@ html.is-pocket-window .bitp.is-sheet .bitp-card { position: static; width: auto;
 .bitp-reply-text strong { font-weight: 600; }
 .bitp-reply-text.is-wait { color: var(--muted-text); }
 .bitp-reply-text.is-error { color: var(--muted-text); }
+/* What the person asked, then Bit's answer in the chat's markdown, then its one-tap answers. */
+.bitp-reply-q { margin: 0; align-self: flex-end; max-width: 92%; padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.bitp-reply-text.is-md { white-space: normal; }
+.bitp-reply-text.is-md > :first-child { margin-top: 0; }
+.bitp-reply-text.is-md > :last-child { margin-bottom: 0; }
+.bitp-reply-text.is-md p, .bitp-reply-text.is-md ul, .bitp-reply-text.is-md ol { margin: 0 0 6px; }
+.bitp-reply-text.is-md ul, .bitp-reply-text.is-md ol { padding-left: 18px; }
+.bitp-reply-text.is-md code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 1px 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); }
+.bitp-choices { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.bitp-choices .bitp-btn { flex-direction: column; align-items: flex-start; height: auto; padding-block: 7px; text-align: left; }
+.bitp-choices small { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; color: var(--muted-text); }
 .bitp-foot { display: flex; align-items: center; gap: var(--space-1); }
 .bitp-foot > [hidden] { display: none; }
 .bitp-ask { flex: 1; min-width: 0; margin: 0; }
 .bitp-ask-field {
-  width: 100%; height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: var(--control-bg);
+  width: 100%; height: 40px; padding: 0 14px; border: 1px solid; border-radius: 20px; background: var(--control-bg);
   color: var(--text); font: inherit; font-size: 13px;
 }
+.bitp .bitp-ask-field { border-color: rgba(255, 255, 255, 0.28); } /* over the theme's own field rule */
 .bitp-ask-field::placeholder { color: var(--muted-text); }
 .bitp-icon {
   flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
@@ -80,7 +92,7 @@ html.is-pocket-window .bitp.is-sheet .bitp-card { position: static; width: auto;
 }
 .bitp-icon:hover { background: var(--control-bg); color: var(--text); }
 .bitp-icon .xm-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-@media (pointer: coarse) { .bitp-ask-field, .bitp-icon, .bitp-now .bitp-btn { height: 44px; min-height: 44px; } .bitp-icon { width: 44px; } .bitp-ask-field { border-radius: 22px; } }
+@media (pointer: coarse) { .bitp-ask-field, .bitp-icon, .bitp-now .bitp-btn { height: 44px; min-height: 44px; } .bitp-icon { width: 44px; } .bitp-ask-field { border-radius: 22px; font-size: 16px; } }
 
 .bitp-btn {
   flex: 1 1 auto; min-height: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-control); background: var(--control-bg);

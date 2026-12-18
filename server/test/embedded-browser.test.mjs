@@ -8,6 +8,12 @@ const require = createRequire(import.meta.url);
 const eb = require('../windows-tiles/embedded-browser.js');
 
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+// A chain of CDP answers takes as long as the machine's timers allow (a Windows runner
+// is slow to tick): wait for what the test asserts, not for a guessed time.
+async function until(check, ms = 3000) {
+  const end = Date.now() + ms;
+  while (!check() && Date.now() < end) await delay(10);
+}
 
 // ── Pure helpers ──────────────────────────────────────────────────────────────
 
@@ -835,7 +841,7 @@ test('a popup on top takes the visibility from its opener and gives it back (#20
       method: 'Target.targetCreated',
       params: { targetInfo: { targetId: 'PT-201', type: 'page', openerId: base.targetId } },
     }) });
-    await delay(60);
+    await until(() => tile.pages[1] && focusCalls(state, tile.pages[1].sessionId).length > 0);
     const popup = tile.pages[1];
     assert.ok(popup, 'the popup is stacked');
     assert.deepEqual(focusCalls(state, base.sessionId), [true, false], 'the covered opener is let go');
@@ -843,7 +849,7 @@ test('a popup on top takes the visibility from its opener and gives it back (#20
 
     wsInstance._emit('message', { data: JSON.stringify({
       method: 'Target.targetDestroyed', params: { targetId: 'PT-201' } }) });
-    await delay(60);
+    await until(() => focusCalls(state, base.sessionId).length >= 3);
     assert.deepEqual(focusCalls(state, base.sessionId), [true, false, true], 'the opener is visible again');
     assert.equal(counts.kills, 0);
   } finally { host.shutdown(); }

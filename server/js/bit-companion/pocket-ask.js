@@ -12,12 +12,34 @@
   const providerCfg = () => (typeof _aiProviderCfg === 'function' ? _aiProviderCfg() : {});
   const errorText = (e) => (typeof _aiFormatApiError === 'function' ? _aiFormatApiError(e) : t('mybit_pocket_failed'));
 
-  function line(box, text, state = '') {
-    box.replaceChildren(makeEl('p', 'bitp-reply-text' + (state ? ' is-' + state : ''), text));
+  // The person's own words stay above whatever Bit says, so the answer reads as an answer.
+  function frame(box, q, ...nodes) {
+    box.replaceChildren(...(q ? [makeEl('p', 'bitp-reply-q', q)] : []), ...nodes);
+  }
+  function line(box, q, text, state = '') {
+    frame(box, q, makeEl('p', 'bitp-reply-text' + (state ? ' is-' + state : ''), text));
+  }
+
+  // Bit's answer as the chat draws it: markdown for the body, and the "[[Yes]]" lines it ends with as
+  // buttons that send that answer (js/ai/ai-reply-choices.js). The markdown is the chat's own escaped output.
+  function answer(box, q, text, pick) {
+    const { text: body, choices, notes } = window.AiReplyChoices?.split(text) ?? { text, choices: [] };
+    const md = makeEl('div', 'bitp-reply-text is-md');
+    if (typeof _aiRenderMarkdown === 'function') md.innerHTML = _aiRenderMarkdown(body);
+    else md.textContent = body;
+    const row = makeEl('div', 'bitp-choices');
+    choices.forEach((c, i) => {
+      const b = makeEl('button', 'bitp-btn', c);
+      if (notes?.[i]) b.append(makeEl('small', '', notes[i])); // what the answer means, under its name
+      b.type = 'button';
+      b.addEventListener('click', () => pick(c));
+      row.append(b);
+    });
+    frame(box, q, md, ...(choices.length ? [row] : []));
   }
 
   // What Bit needs to answer, and the way to the shop; the price is the Store's first pack (xenon-credits.js).
-  function noSparks(box, act) {
+  function noSparks(box, q, act) {
     const C = window.XenonCredits;
     const pack = C?.PACKS?.[0];
     const p = makeEl('p', 'bitp-reply-text');
@@ -26,7 +48,7 @@
     const buy = makeEl('button', 'bitp-btn is-main', t('bit_nokey_cta'));
     buy.type = 'button';
     buy.addEventListener('click', () => act({ open: 'sparks' }));
-    box.replaceChildren(p, buy);
+    frame(box, q, p, buy);
   }
 
   async function turn(history) {
@@ -55,26 +77,26 @@
     async function ask(q, field) {
       if (busy) return;
       box.hidden = false;
-      if (!ready()) { noSparks(box, act); return; }
+      if (!ready()) { noSparks(box, q, act); return; }
       busy = true;
       field.value = '';
-      line(box, t('ai_state_thinking'), 'wait');
+      line(box, q, t('ai_state_thinking'), 'wait');
       history.push({ role: 'user', parts: [{ text: q }] });
       try {
         const data = await turn(history);
         if (Array.isArray(data.clientActions) && data.clientActions.length && typeof _aiRunMadeActions === 'function') _aiRunMadeActions(data.clientActions);
         const text = String(data.text || '').trim() || t('ai_no_reply');
         history.push({ role: 'model', parts: [{ text }] });
-        line(box, text);
+        answer(box, q, text, (c) => ask(c, field));
       } catch (e) {
         history.pop();
         if (NO_SPARKS.has(e?.message)) {
           if (e.message === 'xenon_no_code') window.XenonCredits?.refresh?.(true); // the chips learn it too (bubbles.js)
           field.value = q;
-          noSparks(box, act);
+          noSparks(box, q, act);
           return;
         }
-        line(box, errorText(e), 'error');
+        line(box, q, errorText(e), 'error');
         if (!field.value) field.value = q; // asked again with Enter
       } finally {
         busy = false;
