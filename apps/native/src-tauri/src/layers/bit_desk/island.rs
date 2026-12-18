@@ -9,6 +9,10 @@ use std::sync::Mutex;
 use super::{fraction, place, Area, Lane};
 
 #[cfg(target_os = "macos")]
+pub mod space;
+#[cfg(target_os = "macos")]
+pub mod tuck;
+#[cfg(target_os = "macos")]
 pub mod veil;
 
 /// The island Bit stands in now, physical (l, t, r, b): its pocket grows out of it (pocket_window.rs).

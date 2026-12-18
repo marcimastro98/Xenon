@@ -12,7 +12,7 @@ use objc2_app_kit::{NSBackingStoreType, NSStatusWindowLevel, NSWindow, NSWindowC
 use objc2_foundation::{NSPoint, NSRect, NSSize};
 
 use super::super::glow_macos::{image::image, main_height};
-use super::island::{pill, Notch, RADIUS};
+use super::island::{pill, tuck, Notch, RADIUS};
 use super::Area;
 
 pub(super) struct Island {
@@ -88,25 +88,30 @@ fn paint(layer: &AnyObject, a: Area, scale: f64) {
 /// The island at `a` around `notch`: made and grown out of the notch when it
 /// is new, else moved or resized at once. Under Bit's panel, which is ordered after.
 pub(super) fn show(island: &mut Option<Island>, a: Area, notch: Notch, scale: f64) {
+    let small = frame_of(Area { l: notch.l, t: notch.t, r: notch.r, b: notch.b }, scale);
     if let Some(i) = island.as_mut() {
         if i.at != a {
             paint(&i.layer, a, scale);
-            i.window.setFrame_display(frame_of(a, scale), true);
+            // Out of the menu bar's way it stays behind the camera until the pointer goes (island/tuck.rs).
+            i.window.setFrame_display(if tuck::tucked() { small } else { frame_of(a, scale) }, true);
+            tuck::follow(&i.window, frame_of(a, scale), small);
             i.at = a;
         }
         return;
     }
     let Some((window, layer)) = create() else { return };
     paint(&layer, a, scale);
-    window.setFrame_display(frame_of(Area { l: notch.l, t: notch.t, r: notch.r, b: notch.b }, scale), false);
+    window.setFrame_display(small, false);
     window.orderFrontRegardless();
     // Grows out of the camera's black, the way the island opens on a phone.
     let animator: Retained<AnyObject> = unsafe { msg_send![&*window, animator] };
     let _: () = unsafe { msg_send![&*animator, setFrame: frame_of(a, scale), display: true] };
+    tuck::follow(&window, frame_of(a, scale), small);
     *island = Some(Island { window, layer, at: a });
 }
 
 pub(super) fn hide(island: &mut Option<Island>) {
+    tuck::stop();
     if let Some(i) = island.take() {
         i.window.orderOut(None);
         i.window.close();
