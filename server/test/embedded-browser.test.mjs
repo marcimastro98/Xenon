@@ -867,3 +867,81 @@ test('a stream stopped and started again at once leaves the shown page visible (
     assert.equal(counts.kills, 0, 'Edge was kept');
   } finally { host.shutdown(); }
 });
+
+// Chromium refuses Page.startScreencast while a screencast already runs on that page
+// ("Screencast is already active", page_handler.cc), where it once took the new size.
+// A resize re-issues the stream with new caps, so the running one must be stopped first.
+function makeOneStreamWS(state) {
+  const Base = makeFakeWS(false);
+  return class OneStreamWS extends Base {
+    send(raw) {
+      const m = JSON.parse(raw);
+      if (m.method === 'Page.stopScreencast') state.active.delete(m.sessionId);
+      if (m.method === 'Page.startScreencast') {
+        if (state.active.has(m.sessionId)) {
+          state.refused += 1;
+          setTimeout(() => this._emit('message', { data: JSON.stringify({ id: m.id, error: { code: -32000, message: 'Screencast is already active' } }) }), 0);
+          return;
+        }
+        state.active.add(m.sessionId);
+        state.started.push(m.params);
+        setTimeout(() => this._emit('message', { data: JSON.stringify({
+          method: 'Page.screencastFrame', sessionId: m.sessionId,
+          params: { data: 'DDDD', metadata: {}, sessionId: 1 },
+        }) }), 0);
+      }
+      return super.send(raw);
+    }
+  };
+}
+
+test('a resize of a streaming tile restarts its stream at the new size (Chromium refuses a second start)', async () => {
+  const state = { active: new Set(), started: [], refused: 0 };
+  const host = eb.createEmbeddedBrowser({
+    WebSocketImpl: makeOneStreamWS(state), idleMs: 10000, frameWaitMs: 40,
+    launch: async () => ({ proc: { on() {}, kill() {}, unref() {} }, wsUrl: 'ws://x' }),
+  });
+  try {
+    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    await host.startScreencast('a');
+    await host.setSize('a', 900, 500, 1);
+    const tile = host._tiles.get('a');
+    assert.equal(state.refused, 0, 'no start was sent over a running stream');
+    const last = state.started[state.started.length - 1];
+    assert.equal(last.maxWidth, Math.round(900 * tile.dpr), 'the stream runs at the new width');
+    assert.equal(last.maxHeight, Math.round(500 * tile.dpr), 'and at the new height');
+  } finally { host.shutdown(); }
+});
+
+test('a start overtaken by a stop leaves the tile silent and its page not streamed (#201)', async () => {
+  // A tile shown and hidden again within one round trip: the start waits for the page to be
+  // made visible, the stop lands meanwhile. The start must give up, not stream and unmute a
+  // tile nobody sees.
+  const state = { active: new Set(), started: [], refused: 0, muted: new Map() };
+  const Base = makeOneStreamWS(state);
+  class AudioWS extends Base {
+    send(raw) {
+      const m = JSON.parse(raw);
+      const set = m.method === 'Runtime.evaluate' && /__xenonAudio\.set\((true|false)\)/.exec(m.params.expression);
+      if (set) state.muted.set(m.sessionId, set[1] === 'true');
+      return super.send(raw);
+    }
+  }
+  const host = eb.createEmbeddedBrowser({
+    WebSocketImpl: AudioWS, idleMs: 10000, frameWaitMs: 40,
+    launch: async () => ({ proc: { on() {}, kill() {}, unref() {} }, wsUrl: 'ws://x' }),
+  });
+  try {
+    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    const session = host._tiles.get('a').pages[0].sessionId;
+    for (const order of ['start-stop', 'stop-start-stop']) {
+      await host.startScreencast('a');
+      if (order === 'start-stop') await Promise.all([host.startScreencast('a'), host.stopScreencast('a')]);
+      else await Promise.all([host.stopScreencast('a'), host.startScreencast('a'), host.stopScreencast('a')]);
+      await delay(30);
+      assert.equal(host._tiles.get('a').streaming, false, order);
+      assert.equal(state.active.has(session), false, order + ': no screencast left running');
+      assert.equal(state.muted.get(session), true, order + ': the page is silent');
+    }
+  } finally { host.shutdown(); }
+});

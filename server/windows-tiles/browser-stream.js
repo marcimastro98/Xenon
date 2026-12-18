@@ -10,6 +10,9 @@ function makeStream({
     const tile = tiles.get(tileId);
     if (!tile) return;
     tile.streaming = true;
+    // A stop can land during any wait below (a tile shown and hidden within one round trip):
+    // then this start must give up, never stream or unmute a page nobody sees.
+    const stillWanted = () => tile.streaming && tiles.get(tileId) === tile;
     // Navigating to a real page briefly tears down the current document; during
     // that window `Page.startScreencast` rejects with "Not attached to an active
     // page". Heavy pages (google, youtube) stay in that window long enough to be
@@ -17,7 +20,7 @@ function makeStream({
     // permanently black tile); fast pages like example.com commit before we ask,
     // which is why they always worked. Retry until the page is attached again.
     for (let attempt = 0; attempt < 20; attempt++) {
-      if (!tile.streaming || !tiles.has(tileId)) return;   // stopped/closed meanwhile
+      if (!stillWanted()) return;   // stopped/closed meanwhile
       let painted = null;
       try {
         // Watched from before the start: Edge may push the first frame ahead of
@@ -25,6 +28,11 @@ function makeStream({
         painted = nextFrame(tile, frameWaitMs);
         // Visible first: a page the system hid paints nothing, not even the forced frame (#201).
         await keepVisible(activeSession(tile), true);
+        if (!stillWanted()) { painted.cancel(); return; }
+        // Chromium refuses a start over a running screencast ("Screencast is already active"),
+        // and a resize re-issues one with new caps: stop first. Not awaited, so nothing can
+        // come between the two; a stop with nothing running is a no-op.
+        send('Page.stopScreencast', {}, activeSession(tile)).catch(() => {});
         await send('Page.startScreencast', screencastParams(tile), activeSession(tile));
         // `Page.startScreencast` only pushes frames on a compositor change. On an
         // already-painted, static page — the common case after the tile flips
@@ -34,6 +42,7 @@ function makeStream({
         // resized the tile, which was the only thing forcing a repaint). Nudge one
         // fresh frame out with a 1px device-metrics wiggle, which reliably repaints.
         await forceFrame(tile);
+        if (!stillWanted()) return;   // the stop that overtook it already stopped and muted the page
         tile.audible = true;     // this is now the visible/active tab — let it be heard
         applyAudio(tile);
         if (!(await painted)) await recoverStalledStream(tileId, tile);
