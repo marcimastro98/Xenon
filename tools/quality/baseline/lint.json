@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5839,
+  "total": 5837,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -654,7 +654,7 @@
     "server/js/deck/deck-feed.js complexity/useOptionalChain": 22,
     "server/js/deck/deck-icons.js complexity/useArrowFunction": 1,
     "server/js/deck/deck-icons.js suspicious/noPrototypeBuiltins": 1,
-    "server/js/deck/deck-model.js complexity/useOptionalChain": 51,
+    "server/js/deck/deck-model.js complexity/useOptionalChain": 50,
     "server/js/deck/deck-model.js suspicious/noPrototypeBuiltins": 6,
     "server/js/deck/deck-shortcuts.js complexity/useOptionalChain": 4,
     "server/js/deck/deck-shortcuts.js suspicious/noAssignInExpressions": 3,
@@ -1443,7 +1443,7 @@
     "server/performance/feeds-wanted.js complexity/useOptionalChain": 1,
     "server/performance/fps-entries.js suspicious/noAssignInExpressions": 1,
     "server/performance/fps-game-session.js complexity/useOptionalChain": 2,
-    "server/performance/fps-reading.js complexity/useOptionalChain": 4,
+    "server/performance/fps-reading.js complexity/useOptionalChain": 3,
     "server/performance/fpsmon.js complexity/useOptionalChain": 2,
     "server/performance/game-judge.js complexity/useOptionalChain": 1,
     "server/performance/game-readings.js suspicious/noAssignInExpressions": 1,

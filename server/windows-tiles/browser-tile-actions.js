@@ -3,22 +3,18 @@
 // pointer, back and forward, a reload, its site data wiped, and to close.
 
 const { inputToCdp } = require('./browser-input.js');
-const { clampDim, renderScale } = require('./browser-render-size.js');
+const { clampDim, viewportMetrics } = require('./browser-render-size.js');
 
 function makeTileActions({
   tiles, bySession, armIdle, activeSession, clearResizeSettle, releaseFrameWaiters, send,
   scheduleResizeSettle, startScreencast, scheduleOrphanSweep,
 }) {
-  async function setSize(tileId, w, h, dpr) {
+  async function setSize(tileId, w, h) {
     const tile = tiles.get(tileId);
     if (!tile) return;
     tile.w = clampDim(w, tile.w);
     tile.h = clampDim(h, tile.h);
-    if (Number.isFinite(dpr) && dpr > 0) tile.reqDpr = Math.min(dpr, 3);
-    // Recompute the render scale from the new size too: growing a tile spends the pixel
-    // budget so it eases off supersampling, shrinking it earns more back.
-    tile.dpr = renderScale(tile.w, tile.h, tile.reqDpr || 1);
-    const metrics = { width: tile.w, height: tile.h, deviceScaleFactor: tile.dpr, mobile: false };
+    const metrics = viewportMetrics(tile);
     // Resize every page in the stack, not just the active one — otherwise a
     // backgrounded opener is left at a stale viewport and streams misfit once the
     // popup on top of it closes.

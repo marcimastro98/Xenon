@@ -5,6 +5,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### 🐛 Fixed
+- **A page made of another site's frame fills the Browser tile.** Some pages are only a frame around another site, such as a TikFinity chat widget. In the Browser tile they showed in the top-left corner, about a quarter of the tile, with white around them, while the same link filled the window in Chrome or Edge. The tile drew pages at a higher resolution to keep them sharp, and at that resolution the browser draws such a frame smaller than the page. Pages are now drawn at their own size, so the frame fills the tile. Thanks to Ghxstfaceee on Discord, who reported it.
+
 ## [v5.4.0] - 18-12-2026
 
 ### ✨ Added

@@ -4,6 +4,7 @@
 // the sound, keeps a shown page visible, and forces one frame.
 
 const { STEALTH_SHIM, AUDIO_SHIM } = require('./browser-page-shims.js');
+const { viewportMetrics } = require('./browser-render-size.js');
 
 function makePageSetup({ edge, activeSession, send }) {
   // Push a page's audio-gate state. The gate (AUDIO_SHIM) defaults to muted; this
@@ -69,7 +70,7 @@ function makePageSetup({ edge, activeSession, send }) {
     // Per-page audio gate (see AUDIO_SHIM). Starts muted; startScreencast makes the
     // visible/active page audible, stopScreencast mutes it again.
     await send('Page.addScriptToEvaluateOnNewDocument', { source: AUDIO_SHIM }, sessionId).catch(() => {});
-    await send('Emulation.setDeviceMetricsOverride', { width: tile.w, height: tile.h, deviceScaleFactor: tile.dpr, mobile: false }, sessionId).catch(() => {});
+    await send('Emulation.setDeviceMetricsOverride', viewportMetrics(tile), sessionId).catch(() => {});
   }
 
   // Force a single screencast frame by momentarily perturbing the device metrics.
@@ -78,11 +79,10 @@ function makePageSetup({ edge, activeSession, send }) {
   // the same tick and never reaches a stable frame.
   async function forceFrame(tile) {
     if (!tile) return;
-    const base = { width: tile.w, height: tile.h, deviceScaleFactor: tile.dpr, mobile: false };
     const session = activeSession(tile);
     try {
-      await send('Emulation.setDeviceMetricsOverride', Object.assign({}, base, { width: tile.w + 1 }), session);
-      await send('Emulation.setDeviceMetricsOverride', base, session);
+      await send('Emulation.setDeviceMetricsOverride', viewportMetrics(tile, tile.w + 1), session);
+      await send('Emulation.setDeviceMetricsOverride', viewportMetrics(tile), session);
     } catch (e) { /* best effort */ }
   }
 

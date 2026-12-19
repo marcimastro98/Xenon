@@ -148,7 +148,7 @@
     tab.lastW = m.w; tab.lastH = m.h;
     // A dropped send needs no watchdog: the relay's own reconnect handler re-opens
     // the active tab, which measures the stage again.
-    if (!relaySend({ type: 'resize', tile: tab.tileId, w: m.w, h: m.h, dpr: m.dpr })) return;
+    if (!relaySend({ type: 'resize', tile: tab.tileId, w: m.w, h: m.h })) return;
     if (!retry) tab.resizeTries = 0;
     clearResizeWatchdog(tab);
     tab.resizeTimer = setTimeout(() => {

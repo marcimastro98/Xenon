@@ -6411,13 +6411,13 @@ function _handleEmbeddedClient(client) {
           // idle sibling surfaces still on the same page; user-typed navigations
           // are flagged separately below and don't.
           const onNav = (url) => { send({ type: 'nav', tile: localId, url }); _applyBrowserSync(localId, connId, url, false); };
-          const r = await embeddedBrowser.open(tid, m.url, m.w, m.h, m.dpr, onFrame, onNav);
+          const r = await embeddedBrowser.open(tid, m.url, m.w, m.h, onFrame, onNav);
           await embeddedBrowser.startScreencast(tid);
           send({ type: 'opened', tile: localId, url: r.url });
           break;
         }
         case 'navigate': { browserSync.markUserNav(localId, connId, Date.now()); const r = await embeddedBrowser.navigate(tid, m.url); send({ type: 'nav', tile: localId, url: r.url }); break; }
-        case 'resize':    await embeddedBrowser.setSize(tid, m.w, m.h, m.dpr); break;
+        case 'resize':    await embeddedBrowser.setSize(tid, m.w, m.h); break;
         case 'input':     browserSync.markInput(localId, connId, Date.now()); await embeddedBrowser.input(tid, m.event); break;
         case 'screencast': if (m.on) await embeddedBrowser.startScreencast(tid); else await embeddedBrowser.stopScreencast(tid); break;
         case 'reload':    browserSync.markInput(localId, connId, Date.now()); await embeddedBrowser.reload(tid); break;

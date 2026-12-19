@@ -16,28 +16,15 @@ function clampDim(v, fallback) {
   return Math.max(64, Math.min(n, 4096));
 }
 
-// ── Render resolution ────────────────────────────────────────────────────────
-// The tile's sharpness is bounded by the resolution the page is rasterised at:
-// deviceScaleFactor × the tile's CSS size. The client reports window.devicePixelRatio,
-// but on the embedded (iCUE) surface that reading is flaky and frequently UNDER-reports
-// (1.0 when the panel is really ~1.2), so a small dashboard tile ends up rendered at too
-// few pixels and looks soft when scaled onto the display.
-//
-// renderScale() therefore SUPERSAMPLES: it aims to rasterise small tiles at up to
-// MIN_SUPERSAMPLE× device pixels (which the canvas then downsamples crisply, and which
-// also nudges resolution-aware sites like YouTube to serve sharper assets), while a
-// MAX_FRAME_PX budget caps the total raster so a large/expanded tile never renders more
-// pixels than we can cheaply JPEG-encode on the software renderer. The result never drops
-// below the display's own dpr, so a big tile keeps exactly its native resolution — no
-// regression for the already-good expanded case.
-const MIN_SUPERSAMPLE = 2;       // target at least 2× device pixels on small tiles…
-const MAX_FRAME_PX = 2_600_000;  // …but never rasterise more than ~1920×1350 worth of pixels
-function renderScale(w, h, dpr) {
-  const base = Number.isFinite(dpr) && dpr > 0 ? Math.min(dpr, 3) : 1;
-  const budget = Math.sqrt(MAX_FRAME_PX / Math.max(1, w * h));
-  return Math.min(3, Math.max(base, Math.min(MIN_SUPERSAMPLE, budget)));
+// ── The page's viewport ──────────────────────────────────────────────────────
+// Always at device scale 1. Chromium draws a cross-site iframe at 1/scale of its size
+// in the top-left corner when the scale is emulated above 1, and leaves the rest of it
+// unpainted: a page that is only a frame of another site, such as a TikFinity chat
+// widget, filled a third of its tile and showed white around it. Emulating a higher
+// scale did not make the stream sharper either: headless Chromium 160 screencasts
+// frames at the viewport's own size whatever the emulated scale.
+function viewportMetrics(tile, width = tile.w) {
+  return { width, height: tile.h, deviceScaleFactor: 1, mobile: false };
 }
 
-module.exports = {
-  MAX_STREAM_FPS, FRAME_INTERVAL_MS, clampDim, MIN_SUPERSAMPLE, MAX_FRAME_PX, renderScale,
-};
+module.exports = { MAX_STREAM_FPS, FRAME_INTERVAL_MS, clampDim, viewportMetrics };

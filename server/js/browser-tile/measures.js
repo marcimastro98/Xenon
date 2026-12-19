@@ -52,8 +52,7 @@
 
   function groupMetrics(group) {
     const rect = group.stage.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    return { w: Math.max(64, Math.round(rect.width)), h: Math.max(64, Math.round(rect.height)), dpr };
+    return { w: Math.max(64, Math.round(rect.width)), h: Math.max(64, Math.round(rect.height)) };
   }
 
   // Identity from the ATOM (data-dashboard-instance), not the enclosing grid

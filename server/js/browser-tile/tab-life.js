@@ -14,7 +14,7 @@ window.BrowserTileTabLife = (wrapper) => {
   function openTab(group, tab) {
     if (!tab || !tab.url) return;
     const mtr = groupMetrics(group);
-    if (relaySend({ type: 'open', tile: tab.tileId, url: tab.url, w: mtr.w, h: mtr.h, dpr: mtr.dpr, binary: true })) {
+    if (relaySend({ type: 'open', tile: tab.tileId, url: tab.url, w: mtr.w, h: mtr.h, binary: true })) {
       tab.opened = true; tab.streaming = true;
       // The size this page was opened at is what its frames are checked against.
       tab.lastW = mtr.w; tab.lastH = mtr.h; tab.resizeTries = 0;

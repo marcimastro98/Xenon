@@ -142,7 +142,7 @@ test('open() creates a target, attaches a session and navigates; startScreencast
   const host = eb.createEmbeddedBrowser({ WebSocketImpl: TrackingWS, launch: async () => ({ proc, wsUrl: 'ws://x' }), idleMs: 10000 });
 
   let frame = null;
-  await host.open('browser', 'example.com', 400, 300, 1, (data, meta) => { frame = { data, meta }; });
+  await host.open('browser', 'example.com', 400, 300, (data, meta) => { frame = { data, meta }; });
   await host.startScreencast('browser');
   await delay(30);
 
@@ -173,8 +173,8 @@ test('every page opens in a browser window of its own (#116)', async () => {
   const proc = { on() {}, kill() {}, unref() {} };
   const host = eb.createEmbeddedBrowser({ WebSocketImpl: SpyWS, launch: async () => ({ proc, wsUrl: 'ws://x' }), idleMs: 10000 });
 
-  await host.open('edge', 'example.com', 800, 480, 1, () => {});
-  await host.open('desktop', 'example.com', 1600, 900, 1, () => {});
+  await host.open('edge', 'example.com', 800, 480, () => {});
+  await host.open('desktop', 'example.com', 1600, 900, () => {});
   await delay(30);
 
   assert.ok(created.length >= 2, 'both tiles created a target');
@@ -206,7 +206,7 @@ test('a browser that rejects newWindow still gets a tile', async () => {
   const proc = { on() {}, kill() {}, unref() {} };
   const host = eb.createEmbeddedBrowser({ WebSocketImpl: PickyWS, launch: async () => ({ proc, wsUrl: 'ws://x' }), idleMs: 10000 });
 
-  await host.open('edge', 'example.com', 800, 480, 1, () => {});
+  await host.open('edge', 'example.com', 800, 480, () => {});
   await delay(30);
   assert.equal(host._tiles.has('edge'), true, 'the tile opened anyway');
   assert.ok(created.some((p) => p && p.newWindow === true), 'it asked for a window first');
@@ -214,7 +214,7 @@ test('a browser that rejects newWindow still gets a tile', async () => {
 
   // The refusal is remembered: the next tile does not pay for the round trip again.
   created.length = 0;
-  await host.open('desktop', 'example.com', 800, 480, 1, () => {});
+  await host.open('desktop', 'example.com', 800, 480, () => {});
   await delay(30);
   assert.ok(created.length > 0 && created.every((p) => !p || p.newWindow !== true), 'it stopped asking');
   host.shutdown();
@@ -227,7 +227,7 @@ test('a popup auto-attaches as a stacked page and detaches back to the opener', 
   }
   const proc = { on() {}, kill() {}, unref() {} };
   const host = eb.createEmbeddedBrowser({ WebSocketImpl: DriveWS, launch: async () => ({ proc, wsUrl: 'ws://x' }), idleMs: 10000 });
-  await host.open('browser', 'twitch.tv', 400, 300, 1, () => {});
+  await host.open('browser', 'twitch.tv', 400, 300, () => {});
   await host.startScreencast('browser');
   await delay(20);
   const tile = host._tiles.get('browser');
@@ -280,7 +280,7 @@ test('a popup whose attach fails is closed, never leaked as a live Edge tab', as
   }
   const proc = { on() {}, kill() {}, unref() {} };
   const host = eb.createEmbeddedBrowser({ WebSocketImpl: FailAttachWS, launch: async () => ({ proc, wsUrl: 'ws://x' }), idleMs: 10000 });
-  await host.open('browser', 'example.com', 400, 300, 1, () => {});
+  await host.open('browser', 'example.com', 400, 300, () => {});
   const baseTarget = host._tiles.get('browser').pages[0].targetId;
 
   wsInstance._emit('message', { data: JSON.stringify({
@@ -315,7 +315,7 @@ test('the orphan sweep closes page targets owned by no tile and spares owned one
   }
   const proc = { on() {}, kill() {}, unref() {} };
   const host = eb.createEmbeddedBrowser({ WebSocketImpl: SweepWS, launch: async () => ({ proc, wsUrl: 'ws://x' }), idleMs: 10000 });
-  await host.open('browser', 'example.com', 400, 300, 1, () => {});
+  await host.open('browser', 'example.com', 400, 300, () => {});
   wsInstance._ownedTarget = host._tiles.get('browser').pages[0].targetId;
 
   await host._sweepOrphanTargets();
@@ -343,7 +343,7 @@ test('open() strips "Headless" from the UA and injects the same-tab shim', async
   }
   const proc = { on() {}, kill() {}, unref() {} };
   const host = eb.createEmbeddedBrowser({ WebSocketImpl: CaptureWS, launch: async () => ({ proc, wsUrl: 'ws://x' }), idleMs: 10000 });
-  await host.open('browser', 'twitch.tv', 400, 300, 1, () => {});
+  await host.open('browser', 'twitch.tv', 400, 300, () => {});
 
   const ua = sent.find((m) => m.method === 'Emulation.setUserAgentOverride');
   assert.ok(ua, 'a UA override was set');
@@ -383,7 +383,7 @@ test('clearData wipes the tile page storage and hard-reloads', async () => {
   }
   const proc = { on() {}, kill() {}, unref() {} };
   const host = eb.createEmbeddedBrowser({ WebSocketImpl: CaptureWS, launch: async () => ({ proc, wsUrl: 'ws://x' }), idleMs: 10000 });
-  await host.open('browser', 'twitch.tv', 400, 300, 1, () => {});
+  await host.open('browser', 'twitch.tv', 400, 300, () => {});
   sent.length = 0;
   await host.clearData('browser');
 
@@ -407,7 +407,7 @@ test('clearData throws for an unknown tile', async () => {
 test('navigate rejects a blocked scheme', async () => {
   const proc = { on() {}, kill() {}, unref() {} };
   const host = eb.createEmbeddedBrowser({ WebSocketImpl: makeFakeWS(false), launch: async () => ({ proc, wsUrl: 'ws://x' }), idleMs: 10000 });
-  await host.open('browser', 'example.com', 400, 300, 1, () => {});
+  await host.open('browser', 'example.com', 400, 300, () => {});
   await assert.rejects(host.navigate('browser', 'file:///etc/passwd'), /blocked_scheme/);
   host.shutdown();
 });
@@ -429,7 +429,7 @@ test('open() self-heals: a failed first launch is retried and then succeeds', as
   // backoff ourselves — otherwise it drains and open() never settles.
   const keepAlive = setInterval(() => {}, 50);
   try {
-    await host.open('browser', 'example.com', 400, 300, 1, () => {});
+    await host.open('browser', 'example.com', 400, 300, () => {});
     assert.equal(launches, 2, 'the launch was retried after the first failure');
     assert.equal(host._tiles.has('browser'), true);
   } finally {
@@ -442,7 +442,7 @@ test('the headless browser is killed after the last tile closes (idle)', async (
   let killed = false;
   const proc = { on() {}, kill() { killed = true; }, unref() {} };
   const host = eb.createEmbeddedBrowser({ WebSocketImpl: makeFakeWS(false), launch: async () => ({ proc, wsUrl: 'ws://x' }), idleMs: 20 });
-  await host.open('browser', 'example.com', 400, 300, 1, () => {});
+  await host.open('browser', 'example.com', 400, 300, () => {});
   await host.closeTile('browser');
   await delay(80);
   assert.equal(killed, true, 'Edge process killed once no tiles remain');
@@ -469,12 +469,12 @@ test('a resize forces a second repaint once the page has settled (#116)', async 
   const proc = { on() {}, kill() {}, unref() {} };
   const host = eb.createEmbeddedBrowser({ WebSocketImpl: trackMetrics(widths), launch: async () => ({ proc, wsUrl: 'ws://x' }), idleMs: 10000 });
 
-  await host.open('browser', 'example.com', 400, 300, 1, () => {});
+  await host.open('browser', 'example.com', 400, 300, () => {});
   await host.startScreencast('browser');
   await delay(30);
 
   widths.length = 0;
-  await host.setSize('browser', 600, 400, 1);
+  await host.setSize('browser', 600, 400);
   await delay(30);
   // The immediate half: the new viewport, then startScreencast's own forced frame.
   assert.deepEqual(widths, [600, 601, 600], 'resize applies the size and forces one frame');
@@ -491,15 +491,38 @@ test('a resize forces a second repaint once the page has settled (#116)', async 
   host.shutdown();
 });
 
+test('every viewport is emulated at device scale 1, so a cross-site frame fills its tile', async () => {
+  // Above 1, Chromium draws a cross-site iframe at 1/scale in the top-left corner and
+  // leaves the rest white: a TikFinity chat widget filled a third of its tile.
+  const scales = [];
+  class ScaleWS extends makeFakeWS(true) {
+    send(raw) {
+      const m = JSON.parse(raw);
+      if (m.method === 'Emulation.setDeviceMetricsOverride') scales.push(m.params.deviceScaleFactor);
+      return super.send(raw);
+    }
+  }
+  const proc = { on() {}, kill() {}, unref() {} };
+  const host = eb.createEmbeddedBrowser({ WebSocketImpl: ScaleWS, launch: async () => ({ proc, wsUrl: 'ws://x' }), idleMs: 10000 });
+  try {
+    await host.open('browser', 'example.com', 400, 300, () => {});
+    await host.startScreencast('browser');
+    await host.setSize('browser', 600, 400);
+    await delay(30);
+    assert.ok(scales.length >= 4, 'open, the forced frames and the resize all set the viewport');
+    assert.deepEqual([...new Set(scales)], [1]);
+  } finally { host.shutdown(); }
+});
+
 test('the settle repaint is dropped when the tile closes first (#116)', async () => {
   const widths = [];
   const proc = { on() {}, kill() {}, unref() {} };
   const host = eb.createEmbeddedBrowser({ WebSocketImpl: trackMetrics(widths), launch: async () => ({ proc, wsUrl: 'ws://x' }), idleMs: 10000 });
 
-  await host.open('browser', 'example.com', 400, 300, 1, () => {});
+  await host.open('browser', 'example.com', 400, 300, () => {});
   await host.startScreencast('browser');
   await delay(30);
-  await host.setSize('browser', 600, 400, 1);
+  await host.setSize('browser', 600, 400);
   widths.length = 0;
   await host.closeTile('browser');
 
@@ -571,18 +594,18 @@ test('a hung Edge is restarted, and the next open works on a fresh one (#144)', 
   });
   const keepAlive = setInterval(() => {}, 20);
   try {
-    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    await host.open('a', 'example.com', 400, 300, () => {});
     assert.equal(launches, 1);
 
     state.hung = true;
-    await assert.rejects(host.open('b', 'example.com', 400, 300, 1, () => {}), /cdp_timeout/,
+    await assert.rejects(host.open('b', 'example.com', 400, 300, () => {}), /cdp_timeout/,
       'an unanswered command fails instead of waiting forever');
     for (let i = 0; i < 500 && kills < 1; i++) await delay(10);   // the probe has its own deadline
     await delay(80);   // the old socket has to be gone before a new open, as the tile waits before its retry
     assert.equal(kills, 1, 'the probe got no answer either: the hung Edge is killed');
 
     state.hung = false;
-    await host.open('c', 'example.com', 400, 300, 1, () => {});
+    await host.open('c', 'example.com', 400, 300, () => {});
     assert.equal(launches, 2, 'the next open starts a fresh Edge');
     assert.equal(host._tiles.has('c'), true);
   } finally {
@@ -602,7 +625,7 @@ test('a slow page is not a hung browser: Edge is kept (#144)', async () => {
   });
   const keepAlive = setInterval(() => {}, 20);
   try {
-    await assert.rejects(host.open('a', 'example.com', 400, 300, 1, () => {}), /cdp_timeout/);
+    await assert.rejects(host.open('a', 'example.com', 400, 300, () => {}), /cdp_timeout/);
     await delay(450);   // longer than the probe's deadline: an unanswered one would have killed by now
     assert.equal(kills, 0, 'the probe was answered: the browser is alive and stays');
     assert.equal(launches, 1);
@@ -669,7 +692,7 @@ test('a stream that never paints is restarted, and Edge is kept when that works 
   const host = stallingHost(state, counts);
   try {
     let frames = 0;
-    await host.open('a', 'example.com', 400, 300, 1, () => { frames += 1; });
+    await host.open('a', 'example.com', 400, 300, () => { frames += 1; });
     await host.startScreencast('a');
     assert.equal(state.starts, 2, 'the silent stream was started again');
     assert.equal(frames, 1, 'the restarted stream painted the tile');
@@ -682,14 +705,14 @@ test('Edge that paints nothing even after a stream restart is restarted, with an
   const counts = { launches: 0, kills: 0 };
   const host = stallingHost(state, counts);
   try {
-    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    await host.open('a', 'example.com', 400, 300, () => {});
     await assert.rejects(host.startScreencast('a'), /stalled_closed/);
     assert.equal(counts.kills, 1, 'the stuck Edge was killed');
     assert.equal(host._tiles.size, 0);
 
     await delay(80);   // the tile retries after a pause, once the old socket is gone
     state.paintFrom = 0;
-    await host.open('b', 'example.com', 400, 300, 1, () => {});
+    await host.open('b', 'example.com', 400, 300, () => {});
     await host.startScreencast('b');
     assert.equal(counts.launches, 2, 'the retried open runs on a fresh Edge');
   } finally { host.shutdown(); }
@@ -700,13 +723,13 @@ test('a stream stopped or closed before its first frame is not a stall (#144)', 
   const counts = { launches: 0, kills: 0 };
   const host = stallingHost(state, counts);
   try {
-    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    await host.open('a', 'example.com', 400, 300, () => {});
     const started = host.startScreencast('a');
     await delay(5);
     await host.stopScreencast('a');
     await started;
 
-    await host.open('b', 'example.com', 400, 300, 1, () => {});
+    await host.open('b', 'example.com', 400, 300, () => {});
     const startedB = host.startScreencast('b');
     await delay(5);
     await host.closeTile('b');
@@ -722,12 +745,12 @@ test('a page stuck on its own is reopened without restarting Edge for the other 
   const counts = { launches: 0, kills: 0 };
   const host = stallingHost(state, counts);
   try {
-    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    await host.open('a', 'example.com', 400, 300, () => {});
     await host.startScreencast('a');
     state.healthy.add(state.lastSession);   // tile a keeps painting when asked
 
     state.paintFrom = Infinity;
-    await host.open('b', 'example.com', 400, 300, 1, () => {});
+    await host.open('b', 'example.com', 400, 300, () => {});
     await assert.rejects(host.startScreencast('b'), /stalled_closed/, 'the tile retries, reopening only its page');
     assert.equal(counts.kills, 0, 'Edge is kept: another tile still paints');
     assert.equal(host._tiles.has('a'), true);
@@ -739,12 +762,12 @@ test('Edge is restarted for a stall at most once per window (#144)', async () =>
   const counts = { launches: 0, kills: 0 };
   const host = stallingHost(state, counts);
   try {
-    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    await host.open('a', 'example.com', 400, 300, () => {});
     await assert.rejects(host.startScreencast('a'), /stalled_closed/);
     assert.equal(counts.kills, 1);
 
     await delay(80);
-    await host.open('b', 'example.com', 400, 300, 1, () => {});
+    await host.open('b', 'example.com', 400, 300, () => {});
     await assert.rejects(host.startScreencast('b'), /stalled_closed/, 'the tile still gets an error it handles');
     assert.equal(counts.kills, 1, 'a page that stalls again does not restart Edge again');
   } finally { host.shutdown(); }
@@ -797,7 +820,7 @@ test('a page the system reports hidden still paints while its tile is shown (#20
   const host = hiddenPageHost(state, counts);
   try {
     let frames = 0;
-    await host.open('a', 'example.com', 400, 300, 1, () => { frames += 1; });
+    await host.open('a', 'example.com', 400, 300, () => { frames += 1; });
     await host.startScreencast('a');
     await delay(10);
     assert.ok(frames >= 1, 'the hidden page painted the tile');
@@ -816,7 +839,7 @@ test('a tile that stops streaming lets its page go back to the system visibility
   const counts = { launches: 0, kills: 0 };
   const host = hiddenPageHost(state, counts);
   try {
-    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    await host.open('a', 'example.com', 400, 300, () => {});
     const session = host._tiles.get('a').pages[0].sessionId;
     await host.startScreencast('a');
     await host.stopScreencast('a');
@@ -836,7 +859,7 @@ test('a popup on top takes the visibility from its opener and gives it back (#20
     launch: async () => ({ proc: { on() {}, kill() { counts.kills += 1; }, unref() {} }, wsUrl: 'ws://x' }),
   });
   try {
-    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    await host.open('a', 'example.com', 400, 300, () => {});
     await host.startScreencast('a');
     const tile = host._tiles.get('a');
     const base = tile.pages[0];
@@ -866,7 +889,7 @@ test('a stream stopped and started again at once leaves the shown page visible (
   const counts = { launches: 0, kills: 0 };
   const host = hiddenPageHost(state, counts);
   try {
-    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    await host.open('a', 'example.com', 400, 300, () => {});
     await host.startScreencast('a');
     const session = host._tiles.get('a').pages[0].sessionId;
     await Promise.all([host.stopScreencast('a'), host.startScreencast('a')]);
@@ -911,14 +934,13 @@ test('a resize of a streaming tile restarts its stream at the new size (Chromium
     launch: async () => ({ proc: { on() {}, kill() {}, unref() {} }, wsUrl: 'ws://x' }),
   });
   try {
-    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    await host.open('a', 'example.com', 400, 300, () => {});
     await host.startScreencast('a');
-    await host.setSize('a', 900, 500, 1);
-    const tile = host._tiles.get('a');
+    await host.setSize('a', 900, 500);
     assert.equal(state.refused, 0, 'no start was sent over a running stream');
     const last = state.started[state.started.length - 1];
-    assert.equal(last.maxWidth, Math.round(900 * tile.dpr), 'the stream runs at the new width');
-    assert.equal(last.maxHeight, Math.round(500 * tile.dpr), 'and at the new height');
+    assert.equal(last.maxWidth, 900, 'the stream runs at the new width');
+    assert.equal(last.maxHeight, 500, 'and at the new height');
   } finally { host.shutdown(); }
 });
 
@@ -941,7 +963,7 @@ test('a start overtaken by a stop leaves the tile silent and its page not stream
     launch: async () => ({ proc: { on() {}, kill() {}, unref() {} }, wsUrl: 'ws://x' }),
   });
   try {
-    await host.open('a', 'example.com', 400, 300, 1, () => {});
+    await host.open('a', 'example.com', 400, 300, () => {});
     const session = host._tiles.get('a').pages[0].sessionId;
     for (const order of ['start-stop', 'stop-start-stop']) {
       await host.startScreencast('a');

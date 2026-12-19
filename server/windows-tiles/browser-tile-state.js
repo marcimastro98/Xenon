@@ -18,7 +18,7 @@ function makeTileState() {
       // quality 85 (not 70): the stream is loopback so bandwidth is free, and the
       // lower setting left visible JPEG softness/ringing on text-heavy pages.
       format: 'jpeg', quality: 85,
-      maxWidth: Math.round(tile.w * tile.dpr), maxHeight: Math.round(tile.h * tile.dpr),
+      maxWidth: tile.w, maxHeight: tile.h,
       everyNthFrame: 1,
     };
   }

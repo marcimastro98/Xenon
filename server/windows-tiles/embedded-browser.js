@@ -34,7 +34,7 @@ const { inputToCdp } = require('./browser-input.js');
 
 // ── CDP host ─────────────────────────────────────────────────────────────────
 
-const { clampDim, renderScale } = require('./browser-render-size.js');
+const { clampDim } = require('./browser-render-size.js');
 
 const { makeTileState } = require('./browser-tile-state.js');
 
@@ -90,7 +90,7 @@ function createEmbeddedBrowser(opts) {
   const launch = o.launch || (() => defaultLaunch(profileDir, getExtensionDirs));
 
   const pending = new Map();   // cdp message id -> { resolve, reject }
-  const tiles = new Map();     // tileId -> { targetId, sessionId, onFrame, onNav, w, h, dpr }
+  const tiles = new Map();     // tileId -> { targetId, sessionId, onFrame, onNav, w, h }
   const bySession = new Map(); // CDP sessionId -> tileId
   const orphanSweep = {
     // Every page target must be attributable: a tile's stack, the launch's own
@@ -192,20 +192,15 @@ function createEmbeddedBrowser(opts) {
     );
   }
 
-  // Open (or re-open) a tile on `url`, sized to w×h CSS px at the given dpr.
+  // Open (or re-open) a tile on `url`, sized to w×h CSS px.
   // onFrame(base64Jpeg, metadata) and onNav(url) report back to the relay.
-  async function open(tileId, url, w, h, dpr, onFrame, onNav) {
+  async function open(tileId, url, w, h, onFrame, onNav) {
     const norm = normalizeUrl(url);
     if (!norm.ok) throw new Error(norm.error);
     if (tiles.has(tileId)) await closeTile(tileId);
     await ensureBrowser();
     const width = clampDim(w, 800);
     const height = clampDim(h, 600);
-    // reqDpr = the display's own pixel ratio (what the client reported); dpr = the
-    // scale we actually rasterise at (reqDpr, supersampled for small tiles). Keep both:
-    // reqDpr is re-used to recompute the render scale when the tile is resized.
-    const reqDpr = Number.isFinite(dpr) && dpr > 0 ? Math.min(dpr, 3) : 1;
-    const scale = renderScale(width, height, reqDpr);
     // Size is applied via Emulation.setDeviceMetricsOverride below, not here:
     // the window is created empty and the viewport emulated into it.
     const { targetId } = await createTargetWindow('about:blank');
@@ -219,7 +214,7 @@ function createEmbeddedBrowser(opts) {
       const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
       // A tile owns a STACK of pages: the base page plus any popups layered on top.
       // The last entry is the active page (streamed + driven); see activeSession().
-      tile = { pages: [{ targetId, sessionId }], onFrame, onNav, w: width, h: height, dpr: scale, reqDpr, streaming: false, audible: false, nextAckAt: 0, settleTimer: null, frameWaiters: new Set(), recovering: false };
+      tile = { pages: [{ targetId, sessionId }], onFrame, onNav, w: width, h: height, streaming: false, audible: false, nextAckAt: 0, settleTimer: null, frameWaiters: new Set(), recovering: false };
       tiles.set(tileId, tile);
       bySession.set(sessionId, tileId);
     } finally { pendingAdoption.delete(targetId); }

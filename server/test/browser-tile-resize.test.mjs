@@ -29,7 +29,7 @@ function loadResizeLogic() {
   const timers = new Map();
   let seq = 0;
   let now = 0;
-  const stage = { w: 900, h: 160, dpr: 1 };
+  const stage = { w: 900, h: 160 };
   let relayUp = true;
 
   const context = vm.createContext({
@@ -54,7 +54,7 @@ function loadResizeLogic() {
     setTimeout: (fn, ms) => { const id = ++seq; timers.set(id, { fn, at: now + ms }); return id; },
     clearTimeout: (id) => { timers.delete(id); },
     activeTab: (group) => group.tabs[group.active] || null,
-    groupMetrics: () => ({ w: stage.w, h: stage.h, dpr: stage.dpr }),
+    groupMetrics: () => ({ w: stage.w, h: stage.h }),
     relaySend: (msg) => { if (!relayUp) return false; sent.push(msg); return true; },
   });
 
