@@ -153,6 +153,11 @@ test('convert: an iCUE widget becomes a package /sdk/install accepts', () => {
   assert.ok(valid.ok, valid.reason);
   assert.deepEqual(valid.manifest.streams, ['sensors', 'system']);
   assert.equal(valid.manifest.size, 'wide');
+  assert.deepEqual(valid.manifest.canvas.slice(0, 4), [
+    { width: 840, height: 344 }, { width: 840, height: 696 }, { width: 1688, height: 696 }, { width: 2536, height: 696 },
+  ], "the Xeneon Edge's slots, lying first");
+  assert.deepEqual(valid.manifest.canvas[4], { width: 696, height: 416 }, 'a standing small slot is not a lying one turned');
+  assert.equal(valid.manifest.canvas.length, 8);
   assert.equal(valid.manifest.version, '1.2.0');
   const paths = valid.files.map((f) => f.relPath).sort();
   assert.deepEqual(paths, [

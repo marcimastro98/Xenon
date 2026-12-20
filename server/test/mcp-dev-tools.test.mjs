@@ -144,11 +144,27 @@ test('check_widget: says which Xenon menu options are kept, which dropped, and f
   files[0] = { path: 'manifest.json', data: Buffer.from(JSON.stringify(m)).toString('base64') };
   const r = await T.runOp('check_widget', { id: 'clock', files }, d);
   assert.equal(r.ok, true);
-  assert.deepEqual(r.menu, { options: ['compact'], dropped: ['Bad id', 'look'], fit: true });
+  assert.deepEqual(r.menu, { options: ['compact'], dropped: ['Bad id', 'look'], fit: true, canvas: null });
   assert.match(r.menuHint, /options/);
   const plain = await T.runOp('check_widget', { id: 'clock', files: starter() }, d);
-  assert.deepEqual(plain.menu, { options: [], dropped: [], fit: false });
+  assert.deepEqual(plain.menu, { options: [], dropped: [], fit: false, canvas: null });
   assert.equal(plain.menuHint, undefined);
+});
+
+test('check_widget: shows the fixed sizes a widget is drawn at, and says when they were dropped', async () => {
+  const { d } = deps();
+  const withCanvas = (canvas) => {
+    const files = starter();
+    const m = JSON.parse(Buffer.from(files[0].data, 'base64').toString('utf8'));
+    files[0] = { path: 'manifest.json', data: Buffer.from(JSON.stringify({ ...m, canvas })).toString('base64') };
+    return files;
+  };
+  const kept = await T.runOp('check_widget', { id: 'clock', files: withCanvas([{ width: 840, height: 344 }]) }, d);
+  assert.deepEqual(kept.menu.canvas, [{ width: 840, height: 344 }]);
+  assert.equal(kept.menuHint, undefined);
+  const bad = await T.runOp('check_widget', { id: 'clock', files: withCanvas([{ width: 840.5, height: 344 }]) }, d);
+  assert.equal(bad.menu.canvas, null);
+  assert.match(bad.menuHint, /"canvas" was dropped/);
 });
 
 test('install_widget: installs as the person\'s own and places it', async () => {

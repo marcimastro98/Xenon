@@ -240,5 +240,22 @@ function macroCategories(macro) {
 
 module.exports = {
   cleanStr, cleanProse, cleanList, normalizeHosts, normalizeUserHosts, resolveUserHosts, normalizeHooks,
-  normalizeHandlerParams, normalizeKeySuggestion, validateHandlerArgs, macroCategories,
+  normalizeHandlerParams, normalizeKeySuggestion, validateHandlerArgs, macroCategories, normalizeCanvas,
 };
+// The sizes a widget is drawn at (`canvas`): the host renders its page at the one nearest the tile's
+// shape and scales it to fit, for a design made for fixed screens (an iCUE widget). Whole pixels,
+// at most CANVAS_MAX sizes, duplicates dropped; anything else drops the key.
+const CANVAS_MAX = 12;
+const CANVAS_PX = Object.freeze({ min: 64, max: 4096 });
+function normalizeCanvas(raw) {
+  if (!Array.isArray(raw)) return null;
+  const out = [];
+  for (const c of raw.slice(0, CANVAS_MAX)) {
+    const w = c && Number(c.width);
+    const h = c && Number(c.height);
+    if (![w, h].every((n) => Number.isInteger(n) && n >= CANVAS_PX.min && n <= CANVAS_PX.max)) return null;
+    if (!out.some((o) => o.width === w && o.height === h)) out.push({ width: w, height: h });
+  }
+  return out.length ? out : null;
+}
+

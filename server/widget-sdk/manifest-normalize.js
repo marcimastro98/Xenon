@@ -21,7 +21,7 @@ const {
 } = require('./manifest-limits.js');
 const {
   cleanStr, cleanProse, cleanList, normalizeHosts, normalizeUserHosts, normalizeHooks, normalizeHandlerParams,
-  normalizeKeySuggestion,
+  normalizeKeySuggestion, normalizeCanvas,
 } = require('./manifest-parts.js');
 
 function normalizeDeckExtras(raw, declaredActions) {
@@ -266,6 +266,8 @@ function normalizeManifest(raw, folderId) {
       // On the screen its box takes the size the widget asks for (`layer` message `fit`),
       // so the menu offers no size of its own. Cosmetic, no grant.
       fit: raw.fit === true && raw.surface !== 'ambient',
+      // Drawn at fixed sizes, scaled into the tile (normalizeCanvas). Cosmetic, no grant.
+      canvas: raw.surface === 'ambient' ? null : normalizeCanvas(raw.canvas),
       // The pump screens it was drawn for (the LCD on an AIO pump): the menu and Bit offer it
       // as a face there. Cosmetic like `size`, no grant; [] = not made for one.
       pump: raw.pump === true ? [...PUMP_TRUE] : cleanList(raw.pump, PUMP_SHAPES, PUMP_SHAPES.length),

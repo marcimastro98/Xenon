@@ -3188,7 +3188,7 @@
       try { frame.remove(); } catch { /* gone */ }
       paint();
     });
-    body.replaceChildren(frame);
+    body.replaceChildren(frame); window.CustomWidgetCanvasFit.attach(body, frame, pkg.canvas);   // fixed-size designs (canvas-fit.js)
     observeSize(entry);   // report tile size to the widget on mount + on every resize
   }
 

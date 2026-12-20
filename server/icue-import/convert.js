@@ -34,6 +34,29 @@ const SIZE_BY_DEVICE = Object.freeze({
   dashboard_lcd: 'wide', keyboard_lcd: 'small', pump_lcd: 'small', pump_dashboard_lcd: 'small',
 });
 
+// The screens iCUE draws a widget on, per device: the Xeneon Edge's eight slots (CORSAIR's widget guide
+// gives 840x344 to 2536x696; the full table, standing slots included, from widget makers' references),
+// the pump screen at 480x480 and the keyboard screen at 320x170. A widget is laid out at the one
+// nearest its tile's shape and scaled (manifest `canvas`), so its own media queries match.
+const EDGE_SLOTS = [[840, 344], [840, 696], [1688, 696], [2536, 696], [696, 416], [696, 840], [696, 1688], [696, 2536]];
+const PUMP_SCREEN = [[480, 480]];
+const CANVAS_BY_DEVICE = Object.freeze({
+  dashboard_lcd: EDGE_SLOTS,
+  pump_lcd: PUMP_SCREEN,
+  pump_dashboard_lcd: PUMP_SCREEN,
+  keyboard_lcd: [[320, 170]],
+});
+
+function canvasOf(devices) {
+  const sizes = [];
+  for (const d of Array.isArray(devices) ? devices : []) {
+    for (const [width, height] of CANVAS_BY_DEVICE[d?.type] || []) {
+      if (!sizes.some((c) => c.width === width && c.height === height)) sizes.push({ width, height });
+    }
+  }
+  return sizes;
+}
+
 function xenonId(icueId) {
   const slug = String(icueId).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   return `icue-${slug}`.slice(0, ID_MAX).replace(/-+$/, '');
@@ -97,6 +120,7 @@ function readPlugins(manifest, report) {
 function xenonManifest(icue, id, need, options) {
   const device = Array.isArray(icue.supported_devices) && icue.supported_devices[0];
   const size = device && SIZE_BY_DEVICE[device.type];
+  const canvas = canvasOf(icue.supported_devices);
   return {
     api: 1,
     id,
@@ -109,6 +133,7 @@ function xenonManifest(icue, id, need, options) {
     ...(need.actions.length ? { actions: need.actions } : {}),
     ...(options.length ? { options } : {}),
     ...(size ? { size } : {}),
+    ...(canvas.length ? { canvas } : {}),
   };
 }
 

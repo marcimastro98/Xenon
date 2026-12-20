@@ -79,12 +79,31 @@
     return uses.length ? t('icue_import_uses', 'It shows {what}.').replace('{what}', uses.join(', ')) : '';
   }
 
+  // The tile this widget is already on, from the dashboard's assignments ('custom' is the base tile).
+  function placedTile(id) {
+    const assign = (typeof hubSettings === 'object' && hubSettings && hubSettings.sdkWidgets && hubSettings.sdkWidgets.assign) || {};
+    const key = Object.keys(assign).find((k) => assign[k] === id);
+    if (!key) return null;
+    return key === 'custom'
+      ? document.querySelector('[data-dashboard-widget="custom"]:not([data-dashboard-instance])')
+      : document.querySelector(`[data-dashboard-instance="${CSS.escape(key)}"]`);
+  }
+
+  // A new widget goes where any installed one goes. One imported again is already on a page: the
+  // person is taken to it, and asked there for the approval the new code needs.
   async function putOnScreen(id) {
     const CW = window.CustomWidget;
     if (CW && typeof CW.refreshPackages === 'function') await CW.refreshPackages();
     const pkg = CW && typeof CW.cachedPackages === 'function' ? CW.cachedPackages().find((p) => p && p.id === id) : null;
     const done = () => toast('success', t('icue_import_done', 'Widget installed'),
       t('icue_import_done_msg', 'Add it from + in Layout mode, under Custom widget.'));
+    const tile = pkg && placedTile(id);
+    if (tile) {
+      if (window.DashboardPager) window.DashboardPager.goToPageOf(tile);
+      toast('success', t('widget_autoupdate_toast_one', '{name} updated').replace('{name}', String(pkg.name)));
+      if (!CW.packageGranted(pkg)) CW.requestGrant(pkg, () => {});
+      return;
+    }
     if (pkg && window.PlaceInstalled) window.PlaceInstalled.useInstalled([pkg], { single: true }, done);
     else done();
   }

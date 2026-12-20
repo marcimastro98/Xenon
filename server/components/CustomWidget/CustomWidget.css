@@ -147,6 +147,10 @@ body.layout-editing .sdk-yt-frame { pointer-events: none; }
   color-scheme: normal;
 }
 .cw-frame--dark { color-scheme: dark; }
+/* A widget drawn at a fixed size (js/custom-widget/canvas-fit.js): laid out at that size from the
+   top-left corner and scaled into the tile by an inline transform; the tile shows around it. */
+.cw-body.cw-canvas { overflow: hidden; }
+.cw-frame.cw-frame--canvas { position: absolute; top: 0; left: 0; flex: none; transform-origin: 0 0; border-radius: 0; }
 
 /* While arranging the layout the guest iframe must be inert: a sandboxed frame
    fills the whole tile and would otherwise swallow the pointer, leaving only the
