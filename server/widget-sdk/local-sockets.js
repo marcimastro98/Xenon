@@ -11,7 +11,8 @@ const crypto = require('node:crypto');
 const WebSocket = require('ws');
 const { sdkGrantsFor } = require('./grants.js');
 const { localPortRefusal } = require('./local-ports.js');
-const { probeIsXenon } = require('./local-port-fetch.js');
+const { probeRefused } = require('./local-port-fetch.js');
+const { debuggerPath } = require('./local-ports.js');
 const { broadcastSSE } = require('../http/sse-clients.js');
 
 const MAX_SOCKETS_PER_PACKAGE = 4;
@@ -67,8 +68,10 @@ function relayMessage(id, data, isBinary) {
 // its error. `adopt` takes the socket in the tick it opens, so no message and no error goes unheard.
 function connect(host, port, path, adopt) {
   return new Promise((resolve, reject) => {
+    // The origin a sandboxed widget frame really has: a program that checks origins (a debugger
+    // does) turns it away as it would the frame itself.
     const ws = new WebSocket(`ws://${host}:${port}${path}`, {
-      followRedirects: false, perMessageDeflate: false, maxPayload: MESSAGE_MAX_BYTES, handshakeTimeout: HANDSHAKE_TIMEOUT_MS,
+      origin: 'null', followRedirects: false, perMessageDeflate: false, maxPayload: MESSAGE_MAX_BYTES, handshakeTimeout: HANDSHAKE_TIMEOUT_MS,
     });
     ws.once('open', () => { ws.removeAllListeners('error'); resolve(adopt(ws)); });
     ws.once('error', reject);
@@ -78,7 +81,7 @@ function connect(host, port, path, adopt) {
 async function openOn(port, path, adopt) {
   for (const host of ['127.0.0.1', '[::1]']) {
     try {
-      if (await probeIsXenon(host, port, true)) return null;
+      if (await probeRefused(host, port, true)) return null;
       return await connect(host, port, path, adopt);
     } catch (e) {
       if (host === '[::1]' || /** @type {NodeJS.ErrnoException} */ (e).code !== 'ECONNREFUSED') throw e;
@@ -91,6 +94,7 @@ async function openOn(port, path, adopt) {
 async function open({ pkg, port, path }) {
   if (!granted(pkg, port)) return { ok: false, error: 'port_not_granted' };
   if (typeof path !== 'string' || !path.startsWith('/') || path.length > PATH_MAX) return { ok: false, error: 'bad_url' };
+  if (debuggerPath(path)) return { ok: false, error: 'blocked_address' };
   const pending = opening.get(pkg) || 0;
   if ([...sockets.values()].filter((s) => s.pkg === pkg).length + pending >= MAX_SOCKETS_PER_PACKAGE) return { ok: false, error: 'too_many_sockets' };
   const adopt = (/** @type {import('ws').WebSocket} */ ws) => {

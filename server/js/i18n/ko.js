@@ -5410,7 +5410,7 @@ module.exports = {
   cw_stream_notification_count: 'PC에서 기다리는 알림 수 (숫자만)',
   cw_stream_files: '이 PC에서 아래에 나열된 파일과 폴더 읽기',
   cw_perm_files: '이 PC에서 읽을 수 있는 것:',
-  cw_perm_local_ports: '이 PC의 프로그램을 읽을 수 있습니다 (읽기 전용):',
+  cw_perm_local_ports: '이 PC의 프로그램을 읽고 짧은 메시지를 보낼 수 있습니다:',
   cw_perm_local_port: '포트 {port}',
   cw_stream_streamerbot: 'Streamer.bot 상태 및 이벤트',
   cw_stream_homeassistant: 'Home Assistant 기기 상태',

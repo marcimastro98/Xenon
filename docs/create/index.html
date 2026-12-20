@@ -1230,7 +1230,7 @@ addEventListener('message', e =&gt; {
       <div class="note">Apps like Razer Synapse, Wave Link or SteelSeries GG expose a <code>127.0.0.1</code> endpoint, which the sandbox blocks on purpose. Don't try to reach them directly: use the matching <code>chroma</code> / <code>wavelink</code> / <code>sonar</code> action category instead and let Xenon do the local talking.</div>
 
       <h3 id="sdk-localports">A program on this PC (<code>localPorts</code>)</h3>
-      <p>Some data comes from a program on the same PC: a game's telemetry on <code>localhost:8111</code>, a small music server your widget ships. Declare its port, and the person approves it on its own line when they install your widget: "It can read a program on this PC: port 8111".</p>
+      <p>Some data comes from a program on the same PC: a game's telemetry on <code>localhost:8111</code>, a small music server your widget ships. Declare its port, and the person approves it on its own line when they install your widget: "It can read a program on this PC and send it short messages: port 8111".</p>
       <div class="code">
         <div class="code-bar"><span class="fname">a program on this PC</span></div>
         <button class="copy-btn" data-copy>Copy</button>
@@ -1245,7 +1245,7 @@ parent.postMessage({ xenonSdk:1, type:<span class="tok-s">'socket'</span>, op:<s
       </div>
       <ul>
         <li>Read only: <code>GET</code> with no body, <code>Accept</code> the one header you may set. A WebSocket takes short text (up to 1&nbsp;KB, one message a second), and up to 30 incoming messages a second reach you.</li>
-        <li>Only ports from 1024 to 65535, up to 4. Xenon's own ports, and ports where one request can take over the PC (Docker, DevTools, adb, WinRM), are refused at install and at every request.</li>
+        <li>Only ports from 1024 to 65535, up to 4. Xenon's own ports, and ports where one request can take over the PC (Docker, DevTools, adb, WinRM), are refused at install and at every request. So is a debugger on any port (Chrome or Edge DevTools, the Node inspector).</li>
         <li>Approving <code>hosts</code> never approves a port, and a new port in an update waits for the person's yes. A Store listing that uses <code>localPorts</code> names the program it reads.</li>
         <li>With <code>xenon-client.js</code>: <code>xenon.fetch('http://localhost:8111/state')</code> and <code>xenon.socket('ws://localhost:16329/')</code>.</li>
       </ul>

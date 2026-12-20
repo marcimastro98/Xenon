@@ -2889,7 +2889,7 @@
     if (hosts.length || userHostSlots.length) {
       body.push(el('div', 'cw-perm-note', t('cw_perm_net_note', 'Network access is limited to the servers listed above and always goes through Xenon: never directly from the widget.')));
     }
-    if (pkg.localPorts?.length) addSection('cw_perm_local_ports', 'It can read a program on this PC (read only):', pkg.localPorts.map((p) => t('cw_perm_local_port', 'port {port}').replace('{port}', String(p))), {});
+    if (pkg.localPorts?.length) addSection('cw_perm_local_ports', 'It can read a program on this PC and send it short messages:', pkg.localPorts.map((p) => t('cw_perm_local_port', 'port {port}').replace('{port}', String(p))), {});
     if (hooks.length) addSection('cw_perm_hooks', 'It can receive local events:', hooks, {});
     if (deckNames.length) addSection('cw_perm_deck', 'It adds to the Deck:', deckNames, {});
     // Storage + secrets: local-only capabilities. Storage is the widget's own

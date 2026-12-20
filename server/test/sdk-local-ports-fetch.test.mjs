@@ -14,15 +14,16 @@ const { XENON_FRAME_ANCESTORS } = require('../widget-sdk/local-ports.js');
 const { branches } = require('../widget-sdk/routes-calls.js');
 const { hub } = require('../settings/current.js');
 
-// A program on this PC: records every path it is asked for; `xenon` makes it answer as Xenon does.
-function program({ xenon = false, host = '127.0.0.1' } = {}) {
+// A program on this PC: records every path it is asked for; `xenon` makes it answer as Xenon does,
+// `version` is what it answers on /json/version (a debugger's, to play one).
+function program({ xenon = false, host = '127.0.0.1', version = null } = {}) {
   const asked = [];
   const server = http.createServer((req, res) => {
     asked.push(req.method + ' ' + req.url);
     const headers = { 'Content-Type': 'application/json' };
     if (xenon) headers['Content-Security-Policy'] = XENON_FRAME_ANCESTORS + "; object-src 'none'";
     res.writeHead(200, headers);
-    res.end('{"speed":42}');
+    res.end(version && req.url === '/json/version' ? JSON.stringify(version) : '{"speed":42}');
   });
   return new Promise((resolve) => server.listen(0, host, () => resolve({ port: server.address().port, asked, close: () => server.close() })));
 }
@@ -63,6 +64,28 @@ test('request: a declared port is read only and rebuilt on 127.0.0.1', () => {
   assert.equal(sdk.validateProxyRequest(m, { url: 'http://localhost:8111/', headers: { Authorization: 'x' } }).error, 'bad_headers');
   assert.equal(sdk.validateProxyRequest(m, { url: 'http://localhost:8111/', headers: { Cookie: 'x' } }).error, 'bad_headers');
   assert.equal(sdk.validateProxyRequest(manifestWith([]), { url: 'http://localhost:8111/' }).error, 'host_not_allowed');
+  for (const path of ['/json', '/json/version', '/JSON/list', '/devtools/page/x', '/devtools'])
+    assert.equal(sdk.validateProxyRequest(m, { url: 'http://localhost:8111' + path }).error, 'host_not_allowed', path);
+  assert.equal(sdk.validateProxyRequest(m, { url: 'http://localhost:8111/jsonfeed' }).ok, true, 'only the debugger paths');
+});
+
+test('a debugger on a port of its own is never sent the request', async () => {
+  for (const version of [
+    { Browser: 'Chrome/140.0.0.0', 'Protocol-Version': '1.3', webSocketDebuggerUrl: 'ws://127.0.0.1/devtools/browser/x' },
+    { Browser: 'node.js/v24.0.0', 'Protocol-Version': '1.1' },
+  ]) {
+    const p = await program({ version });
+    try {
+      const req = sdk.validateProxyRequest(manifestWith([p.port]), { url: `http://localhost:${p.port}/state` });
+      await assert.rejects(fetchLocalPort(req, 1024), /blocked_address/, version.Browser);
+      assert.deepEqual(p.asked, ['GET /', 'GET /json/version'], 'only the probes reached it');
+    } finally { p.close(); }
+  }
+  const p = await program({ version: { name: 'game', version: '1.2' } });
+  try {
+    const req = sdk.validateProxyRequest(manifestWith([p.port]), { url: `http://localhost:${p.port}/state` });
+    assert.equal((await fetchLocalPort(req, 1024)).status, 200, 'a version answer that is no debugger');
+  } finally { p.close(); }
 });
 
 test('proxy: the loopback block opens only for the exact port, never for a refused one', async () => {
@@ -93,7 +116,7 @@ test('a program listening only on ::1 is reached there', async (t) => {
     const req = sdk.validateProxyRequest(manifestWith([p.port]), { url: `http://localhost:${p.port}/state` });
     const r = await fetchLocalPort(req, 1024);
     assert.equal(r.buffer.toString(), '{"speed":42}');
-    assert.deepEqual(p.asked, ['GET /', 'GET /state']);
+    assert.deepEqual(p.asked, ['GET /', 'GET /json/version', 'GET /state']);
   } finally { p.close(); }
 });
 
@@ -120,7 +143,7 @@ test('route: only a granted port is read', async () => {
     assert.equal(asHost.error, 'port_not_granted', 'a host grant is not a port grant');
     const post = await callFetch(manifestWith([p.port], 'wt4'), { localPorts: [p.port] }, { url: `http://localhost:${p.port}/state`, method: 'POST', body: 'x' });
     assert.equal(post.error, 'local_read_only');
-    assert.deepEqual(p.asked, ['GET /', 'GET /state']);
+    assert.deepEqual(p.asked, ['GET /', 'GET /json/version', 'GET /state']);
   } finally { p.close(); }
 });
 

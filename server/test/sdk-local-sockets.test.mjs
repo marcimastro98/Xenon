@@ -144,6 +144,35 @@ test('a socket is opened only after asking afresh whether the port is Xenon', as
   } finally { sockets.closeAll(); wss.close(); server.close(); hub.settings = was; }
 });
 
+test('a debugger on a port of its own is never connected to, and the socket carries the frame origin', async () => {
+  const was = hub.settings;
+  const kinds = {
+    devtools: { Browser: 'Chrome/140.0.0.0', 'Protocol-Version': '1.3', webSocketDebuggerUrl: 'ws://127.0.0.1/devtools/browser/x' },
+    inspector: { Browser: 'node.js/v24.0.0', 'Protocol-Version': '1.1' },
+    program: { name: 'game', version: '1.2' },
+  };
+  let kind = 'program';
+  const origins = [];
+  const server = require('node:http').createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(req.url === '/json/version' ? JSON.stringify(kinds[kind]) : '{}');
+  });
+  const wss = new WebSocketServer({ server });
+  wss.on('connection', (_ws, req) => origins.push(req.headers.origin));
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  try {
+    grant('vis', [port]);
+    assert.equal((await sockets.open({ pkg: 'vis', port, path: '/live' })).ok, true, 'a program that is no debugger');
+    assert.deepEqual(origins, ['null']);
+    for (const path of ['/devtools/browser/x', '/json', '/JSON/list?x', '/devtools'])
+      assert.equal((await sockets.open({ pkg: 'vis', port, path })).error, 'blocked_address', path);
+    for (kind of ['devtools', 'inspector'])
+      assert.equal((await sockets.open({ pkg: 'vis', port, path: '/live' })).error, 'blocked_address', kind);
+    assert.equal(origins.length, 1, 'nothing more reached the listener as a socket');
+  } finally { sockets.closeAll(); wss.close(); server.close(); hub.settings = was; }
+});
+
 test('POST /sdk/socket is a feature route: only a ws: address on this PC on a declared port, closed at shutdown', async () => {
   const features = require('../feature-routes.js');
   assert.ok(features.keys().includes('POST /sdk/socket'));

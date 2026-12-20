@@ -3,6 +3,7 @@
 // this PC or a private network unless the user said so, and the methods and headers allowed.
 
 const { FETCH_BODY_MAX_BYTES: PROXY_BODY_MAX_BYTES } = require('../sdk-limits/limits.js');
+const { debuggerPath } = require('./local-ports.js');
 
 const PROXY_METHODS = Object.freeze(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD']);
 // Request headers a widget may set through the proxy: the usual API-auth and
@@ -57,6 +58,7 @@ function validateLocalRequest(manifest, url, raw) {
   const port = Number(url.port);
   const declared = Array.isArray(manifest.localPorts) ? manifest.localPorts : [];
   if (url.protocol !== 'http:' || !url.port || !declared.includes(port)) return { ok: false, error: 'host_not_allowed' };
+  if (debuggerPath(url.pathname)) return { ok: false, error: 'host_not_allowed' };
   const method = typeof raw.method === 'string' ? raw.method.toUpperCase() : 'GET';
   if (method !== 'GET' || (raw.body != null && raw.body !== '')) return { ok: false, error: 'local_read_only' };
   /** @type {Record<string, string>} */

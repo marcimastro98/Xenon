@@ -5311,7 +5311,7 @@ module.exports = {
   cw_stream_notification_count: 'Cuántas notificaciones te esperan en el PC (solo el número)',
   cw_stream_files: 'Leer los archivos y carpetas de abajo, en este PC',
   cw_perm_files: 'Puede leer en este PC:',
-  cw_perm_local_ports: 'Puede leer un programa de este PC (solo lectura):',
+  cw_perm_local_ports: 'Puede leer un programa de este PC y enviarle mensajes cortos:',
   cw_perm_local_port: 'puerto {port}',
   cw_stream_streamerbot: 'Estado y eventos de Streamer.bot',
   cw_stream_homeassistant: 'Estado de dispositivos Home Assistant',

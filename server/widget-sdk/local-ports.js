@@ -21,6 +21,13 @@ const XENON_PORTS = Object.freeze([...new Set([PORT, 3030, 3443])]);
 // moved to: server.js sends this directive on every answer (pinned by sdk-local-ports.test.mjs).
 const XENON_FRAME_ANCESTORS = "frame-ancestors 'self' file: qrc:";
 
+// A debugger (Chrome/Edge DevTools, the Node inspector, Firefox's remote agent) on a port of its own
+// choosing would take commands over a socket, so the port list alone cannot keep it out. Its paths
+// are refused, and a listener that answers /json/version the way they do is refused whole.
+const DEBUGGER_PATH_RE = /^\/(?:json|devtools)(?:[/?#]|$)/i;
+const DEBUGGER_VERSION_PATH = '/json/version';
+const DEBUGGER_FIELDS = Object.freeze(['Protocol-Version', 'webSocketDebuggerUrl', 'V8-Version']);
+
 function isPortNumber(value) {
   return Number.isInteger(value) && value >= MIN_LOCAL_PORT && value <= MAX_PORT;
 }
@@ -48,6 +55,18 @@ function normalizeLocalPorts(raw) {
   return { ok: true, ports };
 }
 
+/** @param {string} path the request's path and query */
+function debuggerPath(path) {
+  return DEBUGGER_PATH_RE.test(String(path || ''));
+}
+
+/** @param {string} body what the listener answered on DEBUGGER_VERSION_PATH */
+function answersAsDebugger(body) {
+  let parsed;
+  try { parsed = JSON.parse(body); } catch { return false; }
+  return !!parsed && typeof parsed === 'object' && DEBUGGER_FIELDS.some((f) => f in parsed);
+}
+
 /** @param {import('http').IncomingHttpHeaders} headers */
 function answersAsXenon(headers) {
   const csp = headers?.['content-security-policy'];
@@ -56,5 +75,5 @@ function answersAsXenon(headers) {
 
 module.exports = {
   MAX_LOCAL_PORTS, MIN_LOCAL_PORT, DANGEROUS_LOCAL_PORTS, XENON_PORTS, XENON_FRAME_ANCESTORS,
-  localPortRefusal, normalizeLocalPorts, answersAsXenon,
+  DEBUGGER_VERSION_PATH, localPortRefusal, normalizeLocalPorts, answersAsXenon, answersAsDebugger, debuggerPath,
 };

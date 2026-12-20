@@ -3826,7 +3826,7 @@ your visibility already gate how often you actually run.
 Some data comes from a program on the same PC: a game's telemetry
 (`http://localhost:8111`), a small music server your widget ships, a local
 build tool. Declare its port, and the person approves it on its own line in
-the install window ("It can read a program on this PC: port 8111"):
+the install window ("It can read a program on this PC and send it short messages: port 8111"):
 
 ```json
 "localPorts": [8111]
@@ -3867,7 +3867,10 @@ Rules (enforced by the engine against your manifest and the person's approval):
 - Refused at install and at every request: ports below 1024, Xenon's own ports,
   and ports where one request can take over the PC (Docker 2375/2376, adb 5037,
   WinRM 5985/5986, DevTools 9222, the Node inspector 9229). A program that
-  answers as Xenon is never sent your request (`blocked_address`).
+  answers as Xenon is never sent your request (`blocked_address`), and neither is
+  a debugger on any port (Chrome or Edge DevTools, the Node inspector): a listener
+  that answers `/json/version` as one is refused, and so are `/json` and
+  `/devtools` paths. A socket carries `Origin: null`, the origin your frame has.
 - On a paired phone the request still runs on the PC: it is the PC's program.
 - A new port in an update waits for the person's approval, like any new
   permission. A Store listing that uses `localPorts` must name the program.

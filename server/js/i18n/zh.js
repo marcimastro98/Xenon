@@ -5410,7 +5410,7 @@ module.exports = {
   cw_stream_notification_count: '电脑上等待查看的通知数量（仅数量）',
   cw_stream_files: '读取此电脑上下面列出的文件和文件夹',
   cw_perm_files: '可以读取此电脑上的：',
-  cw_perm_local_ports: '可以读取此电脑上的一个程序（只读）：',
+  cw_perm_local_ports: '可以读取此电脑上的一个程序，并向它发送简短消息：',
   cw_perm_local_port: '端口 {port}',
   cw_stream_streamerbot: 'Streamer.bot 状态和事件',
   cw_stream_homeassistant: 'Home Assistant 设备状态',
