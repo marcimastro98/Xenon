@@ -73,7 +73,11 @@ test('a phone and a foreign page cannot approve', () => {
 
 test('a screen page saves through the server and takes the approval back if refused', () => {
   const src = read('../js/custom-widget/custom-widget.js');
-  assert.match(src, /isLayerPage\(\)\) approveFromScreen\(pkg, patch, uh\.values\);\s+else persist\(patch\);/);
+  assert.match(src, /isLayerPage\(\)\) approveFromScreen\(pkg, patch, uh\.values\);\s+else \{ persist\(patch\);/);
+  // The widget's calls wait for the approval to reach the server, on either path (grantLanding).
+  assert.match(src, /else \{ persist\(patch\); if \(typeof flushHubSettingsToServer === 'function'\) grantLanding = flushHubSettingsToServer\(\)/);
+  assert.match(src, /grantLanding = api\('\/sdk\/grant'/);
+  for (const route of ['fetch', 'store', 'secret']) assert.match(src, new RegExp(`await grantLanding\\.then\\(\\(\\) => api\\('/sdk/${route}'`), route);
   const fn = src.slice(src.indexOf('function approveFromScreen('));
   const body = fn.slice(0, fn.indexOf('\n  }'));
   assert.match(body, /api\('\/sdk\/grant'/);

@@ -246,8 +246,14 @@
     try { fn(); } catch (e) { console.error(e); }
   }
 
+  // iCUE's channel answers only after the page is parsed, so a widget's `type="module"` script (run
+  // after parsing) has set `icueEvents` before the first call: wait for the same moment.
   function start() {
     if (state.started) return;
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start, { once: true });
+      return;
+    }
     state.started = true;
     applyData(null);
     if (!window.iCUE) window.iCUE = icueGlobal();

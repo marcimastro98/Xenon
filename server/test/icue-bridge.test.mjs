@@ -29,7 +29,7 @@ function page(metas) {
   return `<!DOCTYPE html><html><head>${metas}</head><body><script>/* widget */</script></body></html>`;
 }
 
-function frame({ plugins, metas = '', widgetCode, permissions }) {
+function frame({ plugins, metas = '', widgetCode, permissions, parsing = false }) {
   const manifest = { id: 'com.example.t', name: 'T', version: '1.0.0', required_plugins: plugins, ...(permissions ? { permissions } : {}) };
   const res = convertIcueWidget({
     files: [
@@ -50,7 +50,11 @@ function frame({ plugins, metas = '', widgetCode, permissions }) {
     console, setTimeout, Promise, Event: class { constructor(type) { this.type = type; } },
     // A beat the test plays by hand (`beats`), so no real interval keeps the run alive.
     setInterval: (fn) => { beats.push(fn); return beats.length; },
-    document: { dispatchEvent: (e) => events.push(e.type) },
+    document: {
+      readyState: parsing ? 'loading' : 'complete',
+      dispatchEvent: (e) => events.push(e.type),
+      addEventListener: (type, fn) => events.push({ type, fn }),
+    },
     addEventListener: (type, fn) => { if (type === 'message') listeners.push(fn); },
     parent, log: [],
   };
@@ -101,6 +105,19 @@ test('bridge: hello first, settings in place before the widget runs, then iCUE s
   assert.equal(f.run('iCUE_initialized'), true);
   assert.equal(f.run('iCUE.iCUELanguage'), 'it');
   assert.deepEqual(f.events, ['icue-channel-ready']);
+});
+
+// A widget may set icueEvents in a `type="module"` script, which runs once the page is parsed.
+test('bridge: a start that comes while the page is still parsing waits for it, as iCUE\'s channel does', () => {
+  const f = frame({ plugins: [], widgetCode: 'log.push("parsed");', parsing: true });
+  f.send({ type: 'init', lang: 'en', streams: [], options: {} });
+  assert.equal(f.run('iCUE_initialized'), false);
+  f.run('icueEvents = { onICUEInitialized: () => log.push("icue") }; document.readyState = "interactive";');
+  const waiting = f.events.find((e) => e.type === 'DOMContentLoaded');
+  assert.ok(waiting, 'listens for the end of parsing');
+  waiting.fn();
+  assert.equal(f.run('iCUE_initialized'), true);
+  assert.deepEqual(f.run('log'), ['parsed', 'icue']);
 });
 
 test('bridge: sensor getters answer on asyncResponse, the blocking default at once', async () => {

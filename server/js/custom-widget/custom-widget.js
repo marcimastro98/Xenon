@@ -22,6 +22,7 @@
   const { t, langCode, tempUnit, hwTempUnit } = window.CustomWidgetHostSays;
   const el = makeEl;   // shared DOM factory from utils.js
   const api = apiJson; // shared fetch-JSON helper from utils.js
+  let grantLanding = Promise.resolve();   // the save of the last Allow: a widget's calls wait for it, or the server refuses them
   const Readers = window.CustomWidgetStreamReaders;  // what a widget sees of a pulled reply
 
   const { ensure, showState, showBarOnly } = window.CustomWidgetTileBody({ ICONS, el });
@@ -502,7 +503,7 @@
   function approveFromScreen(pkg, patch, userHosts) {
     const before = hubSettings.sdkWidgets;
     hubSettings.sdkWidgets = { ...before, ...patch };
-    api('/sdk/grant', { method: 'POST', body: JSON.stringify({ id: pkg.id, userHosts, enabled: patch.enabled === true }) })
+    grantLanding = api('/sdk/grant', { method: 'POST', body: JSON.stringify({ id: pkg.id, userHosts, enabled: patch.enabled === true }) })
       .then((saved) => {
         if (saved && saved.ok) return;
         hubSettings.sdkWidgets = before;
@@ -1360,11 +1361,11 @@
     // package's userHosts slots (filling a slot IS the approval).
     const filled = resolvedUserHosts(packageById(entry.pkgId), grant).hosts;
     if (!host || !(grant.hosts.includes(host) || filled.includes(host))) { reply({ ok: false, error: 'host_not_allowed' }); return; }
-    const d = await api('/sdk/fetch', {
+    const d = await grantLanding.then(() => api('/sdk/fetch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ pkg: entry.pkgId, url: msg.url, method: msg.method, headers: msg.headers, body: msg.body }),
-    });
+    }));
     if (!d) { reply({ ok: false, error: 'offline' }); return; }
     reply({ ok: !!d.ok, status: d.status, contentType: d.contentType, location: d.location, encoding: d.encoding, body: d.body, error: d.error, limit: Number.isFinite(d.limit) ? d.limit : undefined });
   }
@@ -1378,13 +1379,13 @@
     const reqId = (typeof msg.id === 'string' || typeof msg.id === 'number') ? msg.id : null;
     const reply = (extra) => post(entry, Object.assign({ type: 'store_result', id: reqId }, extra));
     if (!grant.storage) { reply({ ok: false, error: 'not_granted' }); return; }
-    const d = await api('/sdk/store', {
+    const d = await grantLanding.then(() => api('/sdk/store', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       // `quiet` marks a write made while this package is still settling after a
       // sync re-mount: stored, but not broadcast back (see onStoreChanged).
       body: JSON.stringify({ pkg: entry.pkgId, op: msg.op, origin: SURFACE_ID, quiet: storeWriteIsQuiet(entry.pkgId) }),
-    });
+    }));
     if (!d) { reply({ ok: false, error: 'offline' }); return; }
     reply({ ok: !!d.ok, value: d.value, keys: d.keys, error: d.error });
   }
@@ -1396,11 +1397,11 @@
     const reqId = (typeof msg.id === 'string' || typeof msg.id === 'number') ? msg.id : null;
     const reply = (extra) => post(entry, Object.assign({ type: 'secret_result', id: reqId }, extra));
     if (!grant.secrets) { reply({ ok: false, error: 'not_granted' }); return; }
-    const d = await api('/sdk/secret', {
+    const d = await grantLanding.then(() => api('/sdk/secret', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ pkg: entry.pkgId, op: msg.op }),
-    });
+    }));
     if (!d) { reply({ ok: false, error: 'offline' }); return; }
     reply({ ok: !!d.ok, names: d.names, has: d.has, error: d.error });
   }
@@ -2070,7 +2071,7 @@
     } else if (d.type === 'fetch') {
       if (entry.ready) onBridgeFetch(entry, grant, d);
     } else if (d.type === 'fileRead') {
-      if (entry.ready) window.CustomWidgetFileRelay.relay(entry, grant, d, post, api);
+      if (entry.ready) window.CustomWidgetFileRelay.relay(entry, grant, d, post, (p, o) => grantLanding.then(() => api(p, o)));
     } else if (d.type === 'spotifyQuery') {
       if (entry.ready) onBridgeSpotifyQuery(entry, grant, d);
     } else if (d.type === 'youtubeQuery') {
@@ -3030,7 +3031,7 @@
       if (instId != null) patch.assign = { ...(cur.assign || {}), [assignKeyOf(instId)]: pkg.id };
       if (turnsOn) patch.enabled = true;
       if (typeof isLayerPage === 'function' && isLayerPage()) approveFromScreen(pkg, patch, uh.values);
-      else persist(patch);
+      else { persist(patch); if (typeof flushHubSettingsToServer === 'function') grantLanding = flushHubSettingsToServer().catch(() => {}); }
       closePermDialog();
       paint();
       syncServiceFrames();   // a fresh handler grant may want a background frame

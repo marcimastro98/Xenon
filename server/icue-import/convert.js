@@ -44,17 +44,17 @@ const SIZE_BY_DEVICE = Object.freeze({
   dashboard_lcd: 'wide', keyboard_lcd: 'small', pump_lcd: 'small', pump_dashboard_lcd: 'small',
 });
 
-// The screens iCUE draws a widget on, per device: the Xeneon Edge's eight slots (CORSAIR's widget guide
-// gives 840x344 to 2536x696; the full table, standing slots included, from widget makers' references),
-// the pump screen at 480x480 and the keyboard screen at 320x170. A widget is laid out at the one
-// nearest its tile's shape and scaled (manifest `canvas`), so its own media queries match.
+// The screens iCUE draws a widget on, per device, as CORSAIR's own widgets name them in their media
+// queries: the Xeneon Edge's eight slots, the square pump screen (480x480 from a widget maker's README;
+// only its shape matters) and the keyboard screen at 248x170. A widget is laid out at the one nearest
+// its tile's shape and scaled (manifest `canvas`), so its own media queries match.
 const EDGE_SLOTS = [[840, 344], [840, 696], [1688, 696], [2536, 696], [696, 416], [696, 840], [696, 1688], [696, 2536]];
 const PUMP_SCREEN = [[480, 480]];
 const CANVAS_BY_DEVICE = Object.freeze({
   dashboard_lcd: EDGE_SLOTS,
   pump_lcd: PUMP_SCREEN,
   pump_dashboard_lcd: PUMP_SCREEN,
-  keyboard_lcd: [[320, 170]],
+  keyboard_lcd: [[248, 170]],
 });
 
 function canvasOf(devices) {
