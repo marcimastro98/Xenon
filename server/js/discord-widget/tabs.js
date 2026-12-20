@@ -73,6 +73,8 @@
     });
     const sHint = mount.querySelector('.dc-sound-hint');
     if (sHint) sHint.textContent = t('discord_w_sound_hint', 'Join a voice channel to play a sound');
+    const sNote = mount.querySelector('.dc-sound-note');
+    if (sNote) sNote.textContent = t('discord_w_sound_refused', 'Discord did not allow this sound here. Sounds from other servers need Nitro.');
     const lMsg = mount.querySelector('.dc-launch-msg');
     if (lMsg) lMsg.textContent = t('discord_w_offline', 'Discord isn\'t running');
     const lBtn = mount.querySelector('.dc-launch-btn');

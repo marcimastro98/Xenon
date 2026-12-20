@@ -125,7 +125,10 @@ window.DiscordWidgetSkeleton = (wrapper) => {
     // the ▶ auditions it locally from Discord's CDN without broadcasting.
     const pSb = el('div', 'dc-panel dc-panel--soundboard'); pSb.dataset.dtab = 'soundboard';
     const sbHint = el('div', 'dc-sound-hint', t('discord_w_sound_hint', 'Join a voice channel to play a sound')); sbHint.hidden = true;
-    pSb.append(sbHint, el('div', 'dc-sound-grid'));
+    // Why the last tap did nothing, when Discord refused the sound (sound-tiles.js).
+    const sbNote = el('div', 'dc-sound-note', t('discord_w_sound_refused', 'Discord did not allow this sound here. Sounds from other servers need Nitro.'));
+    sbNote.hidden = true; sbNote.setAttribute('role', 'status');
+    pSb.append(sbHint, sbNote, el('div', 'dc-sound-grid'));
     body.appendChild(pSb);
 
     // Notifications panel: the mirrored DM/mention feed (opt-in) -------------

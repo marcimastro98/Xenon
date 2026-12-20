@@ -17,10 +17,17 @@ window.DiscordWidgetSoundTiles = (wrapper) => {
     const play = el('button', 'dc-sound-play'); play.type = 'button';
     play.title = s.name || '';   // full name on hover when the label is truncated
     play.appendChild(el('span', 'dc-sound-name', s.name || s.id));
-    play.addEventListener('click', () => runAction(play, { type: 'discordSoundboard', sound: ref }));
+    play.addEventListener('click', async () => {
+      // Found before the action: it paints the grid again, and this tile is gone from the page by then.
+      const note = play.closest('.dc-panel--soundboard')?.querySelector('.dc-sound-note');
+      const r = await runAction(play, { type: 'discordSoundboard', sound: ref });
+      if (note) note.hidden = r?.error !== 'sound_refused';
+    });
     const prev = el('button', 'dc-sound-prev'); prev.type = 'button';
-    prev.title = t('deck_sound_preview', 'Preview');
-    prev.innerHTML = ICONS.play;   // static, trusted SVG
+    // Headphones, not a play arrow: people took the arrow for the button that plays into the call.
+    const listen = t('discord_w_sound_preview', 'Preview: only you hear it');
+    prev.title = listen; prev.setAttribute('aria-label', listen);
+    prev.innerHTML = ICONS.deafOn;   // static, trusted SVG
     prev.addEventListener('click', (e) => { e.stopPropagation(); previewSound(s.id); });
     tile.append(play, prev);
     return tile;

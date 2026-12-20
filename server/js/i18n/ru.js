@@ -2807,6 +2807,8 @@ module.exports = {
   discord_w_unfavourite: 'Убрать из избранного',
   discord_w_soundboard: 'Звуковая панель',
   discord_w_sound_hint: 'Зайдите в голосовой канал, чтобы проиграть звук',
+  discord_w_sound_refused: 'Discord не разрешил этот звук здесь. Для звуков с других серверов нужен Nitro.',
+  discord_w_sound_preview: 'Предпрослушивание: слышите только вы',
   discord_w_no_sounds: 'Нет звуков на звуковой панели',
   discord_w_loading: 'Загрузка…',
   discord_w_offline: 'Discord не запущен',

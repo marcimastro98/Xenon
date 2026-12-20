@@ -154,8 +154,9 @@ function createDiscordProvider(deps) {
     if (nonce && pending.has(nonce)) {
       const p = pending.get(nonce);
       pending.delete(nonce);
-      if (data.evt === 'ERROR') p.reject(new Error((data.data && data.data.message) || 'discord_rpc_error'));
-      else p.resolve(data.data);
+      if (data.evt !== 'ERROR') { p.resolve(data.data); return; }
+      // With Discord's RPC error code, e.g. 4018 for a refused sound.
+      p.reject(Object.assign(new Error(data.data?.message || 'discord_rpc_error'), { code: data.data?.code }));
     }
   }
 

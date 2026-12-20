@@ -37,6 +37,7 @@
 /* The soundboard: each sound a soft key with its name, the preview a bare glyph on it;
    whether it played is said in colour. */
 :root[data-style="liquid"] .dc-sound-hint { padding: 0; border: 0; background: none; font-size: 13px; font-weight: 500; color: var(--muted-text); }
+:root[data-style="liquid"] .dc-sound-note { padding: 0; border: 0; background: none; font-size: 13px; font-weight: 500; color: var(--color-danger); }
 :root[data-style="liquid"] .dc-sound-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
 :root[data-style="liquid"] .dc-sound { min-height: 48px; border: 0; border-radius: 10px; background: var(--lg-key); }
 :root[data-style="liquid"] .dc-sound:hover { background: var(--lg-key-hover); }

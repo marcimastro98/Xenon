@@ -2818,6 +2818,8 @@ module.exports = {
   discord_w_unfavourite: 'お気に入りから削除',
   discord_w_soundboard: 'サウンドボード',
   discord_w_sound_hint: 'サウンドを再生するにはボイスチャンネルに参加してください',
+  discord_w_sound_refused: 'Discord はここでこのサウンドを許可しませんでした。ほかのサーバーのサウンドには Nitro が必要です。',
+  discord_w_sound_preview: 'プレビュー：自分にだけ聞こえます',
   discord_w_no_sounds: 'サウンドボードのサウンドがありません',
   discord_w_loading: '読み込み中…',
   discord_w_offline: 'Discord が起動していません',

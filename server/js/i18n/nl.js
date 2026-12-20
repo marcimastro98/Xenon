@@ -2817,6 +2817,8 @@ module.exports = {
   discord_w_unfavourite: 'Uit favorieten verwijderen',
   discord_w_soundboard: 'Soundboard',
   discord_w_sound_hint: 'Word lid van een spraakkanaal om een geluid af te spelen',
+  discord_w_sound_refused: 'Discord stond dit geluid hier niet toe. Geluiden van andere servers hebben Nitro nodig.',
+  discord_w_sound_preview: 'Voorbeeld: alleen jij hoort het',
   discord_w_no_sounds: 'Geen soundboard-geluiden',
   discord_w_loading: 'Laden…',
   discord_w_offline: 'Discord is niet actief',

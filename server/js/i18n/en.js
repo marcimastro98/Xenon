@@ -2824,6 +2824,8 @@ module.exports = {
   discord_w_unfavourite: 'Remove from favourites',
   discord_w_soundboard: 'Soundboard',
   discord_w_sound_hint: 'Join a voice channel to play a sound',
+  discord_w_sound_refused: 'Discord did not allow this sound here. Sounds from other servers need Nitro.',
+  discord_w_sound_preview: 'Preview: only you hear it',
   discord_w_no_sounds: 'No soundboard sounds',
   discord_w_loading: 'Loading…',
   discord_w_offline: 'Discord isn\'t running',

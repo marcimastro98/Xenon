@@ -327,7 +327,12 @@ function fakePipe(onCommand) {
     queueMicrotask(() => {
       if (op === 0) { sock.emit('data', dc.encodeFrame(1, { cmd: 'DISPATCH', evt: 'READY', data: {} })); return; }
       if (op === 1 && msg.cmd === 'AUTHENTICATE') { sock.emit('data', dc.encodeFrame(1, { cmd: 'AUTHENTICATE', nonce: msg.nonce, data: {} })); return; }
-      if (op === 1) { const data = onCommand ? onCommand(msg.cmd, msg.args) : {}; sock.emit('data', dc.encodeFrame(1, { cmd: msg.cmd, nonce: msg.nonce, data })); }
+      if (op === 1) {
+        const data = onCommand ? onCommand(msg.cmd, msg.args) : {};
+        // { rpcError: { code, message } } answers the command as Discord does when it refuses one.
+        const frame = data && data.rpcError ? { cmd: msg.cmd, nonce: msg.nonce, evt: 'ERROR', data: data.rpcError } : { cmd: msg.cmd, nonce: msg.nonce, data };
+        sock.emit('data', dc.encodeFrame(1, frame));
+      }
     });
     return true;
   };
@@ -882,6 +887,42 @@ test('provider.runAction plays a soundboard sound into the current channel', asy
   assert.deepEqual(await p.runAction({ type: 'discordSoundboard', sound: '199737254929760257|123' }), { ok: true });
   const play = sent.find((s) => s[0] === 'PLAY_SOUNDBOARD_SOUND');
   assert.deepEqual(play[1], { sound_id: '123', guild_id: '199737254929760257', channel_id: '111' });
+  p.close();
+});
+
+test('provider.runAction names a sound Discord refuses (4018), so the widget can say why', async () => {
+  const tokensFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'xdc-')), 'tokens.json');
+  fs.writeFileSync(tokensFile, JSON.stringify({ discord: { accessToken: 'tok', refreshToken: 'r', expiresAt: Date.now() + 3600_000, username: 'me' } }));
+  const p = dc.createDiscordProvider({
+    clientId: 'id', clientSecret: 'secret', tokensFile,
+    connect: () => Promise.resolve(fakePipe((cmd) => {
+      if (cmd === 'GET_SELECTED_VOICE_CHANNEL') return { id: '111', name: 'General', type: 2 };
+      if (cmd === 'PLAY_SOUNDBOARD_SOUND') return { rpcError: { code: 4018, message: 'Invalid Sound.' } };
+      return {};
+    })),
+  });
+  // A sound from another server without Nitro: Discord answers 4018 and plays nothing.
+  assert.deepEqual(await p.runAction({ type: 'discordSoundboard', sound: '199737254929760257|123' }), { ok: false, error: 'sound_refused' });
+  p.close();
+});
+
+test("provider.runAction plays one of Discord's default sounds with guild 0, the only guild Discord accepts for them", async () => {
+  const tokensFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'xdc-')), 'tokens.json');
+  fs.writeFileSync(tokensFile, JSON.stringify({ discord: { accessToken: 'tok', refreshToken: 'r', expiresAt: Date.now() + 3600_000, username: 'me' } }));
+  const sent = [];
+  const p = dc.createDiscordProvider({
+    clientId: 'id', clientSecret: 'secret', tokensFile,
+    connect: () => Promise.resolve(fakePipe((cmd, args) => {
+      sent.push([cmd, args]);
+      if (cmd === 'GET_SELECTED_VOICE_CHANNEL') return { id: '111', name: 'General', type: 2 };
+      return {};
+    })),
+  });
+  // Without a guild Discord answers 4018 Invalid Sound (airhorn is sound 2, listed with no guild).
+  assert.deepEqual(await p.runAction({ type: 'discordSoundboard', sound: '|2' }), { ok: true });
+  assert.deepEqual(await p.runAction({ type: 'discordSoundboard', sound: '3' }), { ok: true });
+  const plays = sent.filter((s) => s[0] === 'PLAY_SOUNDBOARD_SOUND').map((s) => s[1]);
+  assert.deepEqual(plays, [{ sound_id: '2', guild_id: '0', channel_id: '111' }, { sound_id: '3', guild_id: '0', channel_id: '111' }]);
   p.close();
 });
 

@@ -7,6 +7,9 @@ const {
   isSnowflake, guildIconUrl, channelMembers, isSoundId, parseSoundRef, normSound,
 } = require('./rpc-shapes.js');
 
+const DEFAULT_SOUND_GUILD = '0'; // the guild Discord takes for its own default sounds
+const RPC_INVALID_SOUND = 4018; // Discord's answer to a sound it will not play
+
 function makeVoiceReads({ creds, watchState, command }) {
   // Our own account id, for the self check below. Reads the persisted creds
   // (identify wrote it at link time); '' when unknown, which fails open — the
@@ -207,11 +210,18 @@ function makeVoiceReads({ creds, watchState, command }) {
   async function playSoundboard(ref) {
     const { soundId, guildId } = parseSoundRef(ref);
     if (!isSoundId(soundId)) return { ok: false, error: 'bad_sound' };
-    const payload = { sound_id: soundId };
-    if (isSnowflake(guildId)) payload.guild_id = guildId;
+    // Discord lists its default sounds with no guild, and plays one sent without a guild as 4018 Invalid Sound.
+    const payload = { sound_id: soundId, guild_id: isSnowflake(guildId) ? guildId : DEFAULT_SOUND_GUILD };
     const chId = await currentChannelId();
     if (chId) payload.channel_id = chId;
-    await command('PLAY_SOUNDBOARD_SOUND', payload);
+    try {
+      await command('PLAY_SOUNDBOARD_SOUND', payload);
+    } catch (e) {
+      // Refused (another server's sound without Nitro, or one this account cannot use here): named, so the
+      // widget can say why instead of only flashing red.
+      if (e && e.code === RPC_INVALID_SOUND) return { ok: false, error: 'sound_refused' };
+      throw e;
+    }
     return { ok: true };
   }
 

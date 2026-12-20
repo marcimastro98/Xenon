@@ -2795,6 +2795,8 @@ module.exports = {
   discord_w_favourite: 'Épingler en haut',
   discord_w_unfavourite: 'Retirer des favoris',
   discord_w_sound_hint: 'Rejoignez un salon vocal pour jouer un son',
+  discord_w_sound_refused: 'Discord n\'a pas autorisé ce son ici. Les sons d\'autres serveurs nécessitent Nitro.',
+  discord_w_sound_preview: 'Aperçu\u00a0: vous seul l’entendez',
   discord_w_no_sounds: 'Aucun son de soundboard',
   discord_w_loading: 'Chargement…',
   discord_w_offline: 'Discord n\'est pas lancé',

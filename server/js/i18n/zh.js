@@ -2818,6 +2818,8 @@ module.exports = {
   discord_w_unfavourite: '取消收藏',
   discord_w_soundboard: '音效板',
   discord_w_sound_hint: '加入语音频道以播放音效',
+  discord_w_sound_refused: 'Discord 不允许在这里播放此音效。其他服务器的音效需要 Nitro。',
+  discord_w_sound_preview: '试听：只有你能听到',
   discord_w_no_sounds: '没有音效板音效',
   discord_w_loading: '加载中…',
   discord_w_offline: 'Discord 未运行',

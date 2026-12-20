@@ -2798,6 +2798,8 @@ module.exports = {
   discord_w_favourite: 'Fijar arriba',
   discord_w_unfavourite: 'Quitar de favoritos',
   discord_w_sound_hint: 'Únete a un canal de voz para reproducir un sonido',
+  discord_w_sound_refused: 'Discord no ha permitido este sonido aquí. Los sonidos de otros servidores requieren Nitro.',
+  discord_w_sound_preview: 'Vista previa: solo la oyes tú',
   discord_w_no_sounds: 'No hay sonidos en el soundboard',
   discord_w_loading: 'Cargando…',
   discord_w_offline: 'Discord no se está ejecutando',

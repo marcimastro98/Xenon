@@ -2818,6 +2818,8 @@ module.exports = {
   discord_w_unfavourite: '즐겨찾기에서 제거',
   discord_w_soundboard: '사운드보드',
   discord_w_sound_hint: '사운드를 재생하려면 음성 채널에 참여하세요',
+  discord_w_sound_refused: 'Discord에서 여기서는 이 사운드를 허용하지 않았어요. 다른 서버의 사운드는 Nitro가 필요해요.',
+  discord_w_sound_preview: '미리 듣기: 나만 들려요',
   discord_w_no_sounds: '사운드보드 사운드 없음',
   discord_w_loading: '불러오는 중…',
   discord_w_offline: 'Discord가 실행되고 있지 않습니다',
