@@ -12,19 +12,33 @@ const FILE_MAX = 1024 * 1024;       // a text file a widget may read, as iCUE-co
 const FOLDER_ENTRIES_MAX = 200;
 const XENON_DIR = path.resolve(__dirname, '..', '..');
 // Places that hold keys, passwords and browser profiles, or Xenon's own data outside its folder:
-// never read, whatever was declared. Matched on any run of path steps, case aside.
-const SECRET_STEPS = [
-  ['.ssh'], ['.aws'], ['.gnupg'], ['.kube'], ['.docker'], ['.azure'], ['.password-store'], ['.config', 'gcloud'],
-  ['.netrc'], ['.npmrc'], ['.pypirc'], ['.git-credentials'], ['keychains'], ['cookies'],
-  ['google', 'chrome'], ['microsoft', 'edge'], ['bravesoftware'], ['mozilla', 'firefox'], ['.mozilla'], ['vivaldi'],
-  ['com.marcimastro98.xenon'],
-];
+// never read, whatever was declared. Any step that starts with a dot (.ssh, .aws, .env, .config…)
+// counts, below the folders iCUE itself names (<AppData>, <Runtime>, which are dot folders on Linux);
+// these names and runs of names count anywhere, case aside.
+const SECRET_NAMES = new Set([
+  'keychains', 'keyrings', 'cookies', 'credentials', 'login data', 'chromium', 'bravesoftware', 'vivaldi',
+  'opera software', 'thebrowsercompany', 'mozilla', 'firefox', 'safari', '1password', 'bitwarden', 'keepassxc',
+  'com.marcimastro98.xenon',
+]);
+const SECRET_RUNS = [['google', 'chrome'], ['microsoft', 'edge'], ['microsoft', 'protect'], ['microsoft', 'vault']];
 const SECRET_NAME_RE = /^xenon-backup-.*\.json$/i;   // Xenon's settings exports (settings/routes.js, server.js)
 
+const stepsOf = (p) => p.split(/[\\/]+/).filter(Boolean).map((s) => s.toLowerCase());
+
 function secretPlace(abs) {
-  const steps = abs.split(/[\\/]+/).map((s) => s.toLowerCase());
+  const steps = stepsOf(abs);
   if (SECRET_NAME_RE.test(steps[steps.length - 1] || '')) return true;
-  return SECRET_STEPS.some((run) => steps.some((_, i) => run.every((step, j) => steps[i + j] === step)));
+  if (steps.some((s) => SECRET_NAMES.has(s))) return true;
+  if (SECRET_RUNS.some((run) => steps.some((_, i) => run.every((step, j) => steps[i + j] === step)))) return true;
+  const base = ['AppData', 'Runtime'].map((m) => macroDir(m)).find((d) => d && inside(abs, d));
+  return stepsOf(base ? path.relative(base, abs) : abs).some((s) => s.startsWith('.'));
+}
+
+// A declared folder that, once its links are followed, is a whole home, holds one, or sits in a disk's
+// first levels: manifest-files.js refuses such names, this refuses a name that only leads there.
+function tooBroadReal(real, home) {
+  if (inside(home, real)) return true;
+  return stepsOf(real).length < (/^[A-Za-z]:/.test(real) ? 4 : 3);
 }
 
 // Where each of iCUE's macros points on this machine (CORSAIR's permissions.md; Linux as macOS's
@@ -85,7 +99,9 @@ async function readDeclared(files, asked, since) {
   const real = await realOrNull(abs);
   if (!real) return { ok: false, error: 'missing', path: shown(abs) };
   // A link may lead out of what was declared: the place it reaches has to be declared too.
-  const realDeclared = await Promise.all(declared.map(async (d) => ({ kind: d.kind, abs: (await realOrNull(d.abs)) || d.abs })));
+  const home = await realOrNull(os.homedir()) || os.homedir();
+  const realDeclared = (await Promise.all(declared.map(async (d) => ({ kind: d.kind, abs: (await realOrNull(d.abs)) || d.abs }))))
+    .filter((d) => d.kind !== 'folder' || !tooBroadReal(d.abs, home));
   const allowed = async (p) => declaredFor(p, realDeclared) && !inside(p, await realOrNull(XENON_DIR) || XENON_DIR) && !secretPlace(p);
   if (!await allowed(real)) return { ok: false, error: 'not_declared' };
   const st = await fs.promises.stat(real).catch(() => null);

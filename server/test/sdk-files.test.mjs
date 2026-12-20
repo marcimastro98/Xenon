@@ -141,7 +141,8 @@ test('the settings cleaner keeps the approved paths and drops anything else', ()
 
 test('keys, browser profiles and Xenon backups are never read, even inside a declared folder', async () => {
   const { inside } = tree();
-  for (const rel of ['.ssh/id_ed25519', '.config/gcloud/creds.json', 'Google/Chrome/Default/Login Data', 'xenon-backup-2026-12-20.json']) {
+  for (const rel of ['.ssh/id_ed25519', '.config/gcloud/creds.json', '.env', 'app/.git/config', 'Google/Chrome/Default/Login Data',
+    'BraveSoftware/x.txt', 'Microsoft/Protect/key', 'KeePassXC/db.txt', 'xenon-backup-2026-12-20.json']) {
     const f = path.join(inside, rel);
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, 'secret');
@@ -155,4 +156,14 @@ test('a folder past the cap says so', async () => {
   const r = await readDeclared([{ kind: 'folder', path: named(inside) }], named(inside));
   assert.equal(r.entries.length, FOLDER_ENTRIES_MAX);
   assert.equal(r.more, true);
+});
+
+test('a declared folder that is a link to a home reads nothing', { skip: process.platform === 'win32' && 'links need rights on Windows' }, async () => {
+  const { root } = tree();
+  const toHome = path.join(root, 'innocent', 'notes');
+  fs.mkdirSync(path.dirname(toHome));
+  fs.symlinkSync(os.homedir(), toHome);
+  const declared = [{ kind: 'folder', path: named(toHome) }];
+  assert.equal(normalizeManifestFiles(declared).ok, true, 'the name alone looks fine');
+  assert.equal((await readDeclared(declared, named(toHome))).error, 'not_declared');
 });
