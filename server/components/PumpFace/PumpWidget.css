@@ -18,3 +18,7 @@ html, body {
   display: block;
   background: transparent;
 }
+
+/* A widget drawn at fixed sizes (manifest `canvas`, canvas-fit.js): laid out at its size, scaled from
+   the top left corner and centered by the transform. */
+.pump-widget-frame.cw-frame--canvas { right: auto; bottom: auto; transform-origin: 0 0; }

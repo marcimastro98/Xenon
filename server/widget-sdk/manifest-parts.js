@@ -245,7 +245,7 @@ module.exports = {
 // The sizes a widget is drawn at (`canvas`): the host renders its page at the one nearest the tile's
 // shape and scales it to fit, for a design made for fixed screens (an iCUE widget). Whole pixels,
 // at most CANVAS_MAX sizes, duplicates dropped; anything else drops the key.
-const CANVAS_MAX = 12;
+const CANVAS_MAX = 16;
 const CANVAS_PX = Object.freeze({ min: 64, max: 4096 });
 function normalizeCanvas(raw) {
   if (!Array.isArray(raw)) return null;

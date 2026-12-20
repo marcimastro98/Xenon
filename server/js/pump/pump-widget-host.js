@@ -145,7 +145,7 @@
     frame.title = pkg.name || '';
     frame.src = widgets().assetBase(pkg.id) + pkg.entry;
     widgets().registerCanvasFrame(INSTANCE, pkg.id, frame);
-    host.replaceChildren(frame);
+    host.replaceChildren(frame); window.CustomWidgetCanvasFit.attach(host, frame, pkg.canvas);   // fixed-size designs (canvas-fit.js)
     shown = sig;
     alertsLook = window.pumpPlacement.line && (pkg.pumpAlerts === 'dots' || pkg.pumpAlerts === 'plain') ? pkg.pumpAlerts : null;
     watchWeather(Array.isArray(pkg.streams) && pkg.streams.includes('weather'));

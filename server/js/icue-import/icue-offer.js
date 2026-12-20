@@ -11,7 +11,7 @@
     if (!listing) {
       listing = fetch(SERVER + '/sdk/icue/widgets')
         .then((r) => (r.ok ? r.json() : null))
-        .then((d) => (d && d.ok && Array.isArray(d.widgets) ? d.widgets : []))
+        .then((d) => (d?.ok && Array.isArray(d.widgets) ? d.widgets : []))
         .catch(() => []);
     }
     return listing;

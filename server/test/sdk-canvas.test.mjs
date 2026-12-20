@@ -18,7 +18,7 @@ test('canvas: whole pixel sizes within bounds, duplicates dropped, anything else
   assert.equal(normalizeCanvas([{ width: 9000, height: 344 }]), null);
   assert.equal(normalizeCanvas([]), null);
   assert.equal(normalizeCanvas('840x344'), null);
-  assert.equal(normalizeCanvas(Array.from({ length: 20 }, (_, i) => ({ width: 100 + i, height: 100 }))).length, 12);
+  assert.equal(normalizeCanvas(Array.from({ length: 20 }, (_, i) => ({ width: 100 + i, height: 100 }))).length, 16, "an iCUE widget made for every Corsair screen has 14");
 });
 
 test('canvas reaches the normalized manifest of a tile widget, never of an ambient scene', () => {

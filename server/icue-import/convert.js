@@ -45,17 +45,26 @@ const SIZE_BY_DEVICE = Object.freeze({
 });
 
 // The screens iCUE draws a widget on, per device, as CORSAIR's own widgets name them in their media
-// queries: the Xeneon Edge's eight slots, the square pump screen (480x480 from a widget maker's README;
-// only its shape matters) and the keyboard screen at 248x170. A widget is laid out at the one nearest
-// its tile's shape and scaled (manifest `canvas`), so its own media queries match.
+// queries: the Xeneon Edge's eight slots, the 1:1 screen of a pump (480x480 from a widget maker's
+// README; only its shape matters), the four slots of the 5-inch pump dashboard ("Taiga") and the
+// keyboard screen at 248x170. A widget is laid out at the one nearest its tile's shape and scaled
+// (manifest `canvas`), so its own media queries match.
 const EDGE_SLOTS = [[840, 344], [840, 696], [1688, 696], [2536, 696], [696, 416], [696, 840], [696, 1688], [696, 2536]];
 const PUMP_SCREEN = [[480, 480]];
 const CANVAS_BY_DEVICE = Object.freeze({
   dashboard_lcd: EDGE_SLOTS,
-  pump_lcd: PUMP_SCREEN,
-  pump_dashboard_lcd: PUMP_SCREEN,
+  pump_lcd: [[480, 480]],
+  pump_dashboard_lcd: [[616, 226], [456, 304], [616, 456], [456, 616]],
   keyboard_lcd: [[248, 170]],
 });
+// The pump screens Xenon offers the widget on (manifest `pump`): a pump's own screen is round or
+// square, the 5-inch pump dashboard is wide.
+const PUMP_BY_DEVICE = Object.freeze({ pump_lcd: ['round', 'square'], pump_dashboard_lcd: ['wide'] });
+function pumpOf(devices) {
+  const shapes = (Array.isArray(devices) ? devices : []).flatMap((d) => PUMP_BY_DEVICE[d?.type] || []);
+  return [...new Set(shapes)];
+}
+
 
 function canvasOf(devices) {
   const sizes = [];
@@ -158,6 +167,7 @@ function filesOf(permissions, report) {
 function xenonManifest(icue, id, need, options, hosts, files) {
   const device = Array.isArray(icue.supported_devices) && icue.supported_devices[0];
   const size = device && SIZE_BY_DEVICE[device.type];
+  const pump = pumpOf(icue.supported_devices);
   const canvas = canvasOf(icue.supported_devices);
   return {
     api: 1,
@@ -174,6 +184,7 @@ function xenonManifest(icue, id, need, options, hosts, files) {
     ...(options.length ? { options } : {}),
     ...(size ? { size } : {}),
     ...(canvas.length ? { canvas } : {}),
+    ...(pump.length ? { pump } : {}),
   };
 }
 

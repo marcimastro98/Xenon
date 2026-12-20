@@ -169,6 +169,26 @@ function widget(extra = {}) {
   };
 }
 
+test('convert: a widget iCUE puts on pump screens is offered on Xenon\'s, at their sizes', () => {
+  const w = widget();
+  const manifest = w.files.find((f) => f.path === 'manifest.json');
+  const m = JSON.parse(manifest.bytes.toString());
+  m.supported_devices = [{ type: 'dashboard_lcd' }, { type: 'pump_lcd' }, { type: 'keyboard_lcd' }, { type: 'pump_dashboard_lcd' }];
+  manifest.bytes = Buffer.from(JSON.stringify(m));
+  const res = convertIcueWidget(w);
+  assert.ok(res.ok);
+  const valid = validateWidgetPayload({ id: res.id, files: res.files });
+  assert.ok(valid.ok, valid.reason);
+  assert.deepEqual(valid.manifest.pump, ['round', 'square', 'wide'], "a pump's own screen and the pump dashboard");
+  assert.equal(valid.manifest.canvas.length, 14, 'every screen it was drawn for, none dropped');
+  assert.deepEqual(valid.manifest.canvas.slice(8), [
+    { width: 480, height: 480 }, { width: 248, height: 170 },
+    { width: 616, height: 226 }, { width: 456, height: 304 }, { width: 616, height: 456 }, { width: 456, height: 616 },
+  ]);
+  const edgeOnly = convertIcueWidget(widget());
+  assert.equal(validateWidgetPayload({ id: edgeOnly.id, files: edgeOnly.files }).manifest.pump.length, 0, 'an Edge-only widget stays off the pump');
+});
+
 test('convert: an iCUE widget becomes a package /sdk/install accepts', () => {
   const res = convertIcueWidget(widget());
   assert.ok(res.ok);

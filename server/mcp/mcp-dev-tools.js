@@ -175,7 +175,7 @@ function menuOf(files, manifest) {
   const dropped = declared.filter((id) => !kept.includes(id));
   const menu = { options: kept, dropped, fit: manifest.fit === true, canvas: manifest.canvas || null };
   const hints = [dropped.length && 'Some options never reach the user (Options in the Store and the Xenon menu): see sdk_reference section "options" (ids, kinds, 2 to 8 choices).',
-    rawManifest(files).canvas !== undefined && !manifest.canvas && '"canvas" was dropped: a list of up to 12 { width, height } in whole pixels from 64 to 4096 (sdk_reference section "manifest").'].filter(Boolean);
+    rawManifest(files).canvas !== undefined && !manifest.canvas && '"canvas" was dropped: a list of up to 16 { width, height } in whole pixels from 64 to 4096 (sdk_reference section "manifest").'].filter(Boolean);
   return hints.length ? { menu, menuHint: hints.join(' ') } : { menu };
 }
 
