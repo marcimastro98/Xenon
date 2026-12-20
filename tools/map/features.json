@@ -993,6 +993,15 @@
       ]
     },
     {
+      "id": "icue-import",
+      "area": "upkeep",
+      "name": "iCUE widget import",
+      "what": "Turns a widget made for CORSAIR iCUE into a Xenon widget.",
+      "files": [
+        "server/icue-import/**"
+      ]
+    },
+    {
       "id": "quality-tools",
       "area": "upkeep",
       "name": "Quality checks and this map",

@@ -1,0 +1,278 @@
+// iCUE in a Xenon widget frame. The Xenon iCUE import copies this file into every widget it
+// converts (as xenon-icue/bridge.js) and loads it right after xenon-icue/env.js, before the
+// widget's own scripts. It plays the part of iCUE's own bootstrap and of its plugins, fed by the
+// Xenon SDK bridge instead of Qt's WebChannel: the widget's code runs unchanged.
+//
+// What iCUE does, in the same order: the settings become globals (`window[name]`), then `tr`,
+// `iCUE`, `resourcePath`, the plugins with their `plugin<Name>_initialized` flag and
+// `onInitialized` event, then `iCUE_initialized` and `icueEvents.onICUEInitialized`, then the
+// `icue-channel-ready` event. A later settings change calls `icueEvents.onDataUpdated`.
+// Plugin getters answer as iCUE does: `method(requestId, ...args)` and the value comes back on
+// the `asyncResponse(requestId, value)` signal; `getDefaultSensorIdBlock` answers at once.
+(function () {
+  'use strict';
+
+  const cfg = window.__xenonIcue;
+  const vars = window.__xenonIcueVars;
+  if (!cfg || !vars) return;
+
+  const LANG_TO_ICUE = { en: 'en', de: 'de', es: 'es', fr: 'fr', it: 'it', ja: 'ja', ko: 'ko', pt: 'pt', ru: 'ru', zh: 'zh_CN' };
+  const START_WAIT_MS = 2000;        // the longest the first data may take before the widget starts anyway
+  const NO_VALUE = '-1';             // what iCUE answers for a sensor it cannot read
+
+  const state = {
+    lang: 'en', hwUnit: 'c', options: {}, started: false, actionId: 0,
+    sensors: new Map(), media: null, waiting: new Set(),
+  };
+  let resolveReady;
+  const ready = new Promise((r) => { resolveReady = r; });
+
+  const post = (msg) => window.parent.postMessage(Object.assign({ xenonSdk: 1 }, msg), '*');
+
+  function signal() {
+    const fns = [];
+    const sig = {
+      connect(fn) { if (typeof fn === 'function') fns.push(fn); },
+      disconnect(fn) { const i = fns.indexOf(fn); if (i >= 0) fns.splice(i, 1); },
+    };
+    const emit = (...args) => {
+      for (const fn of fns.slice()) {
+        try { fn(...args); } catch (e) { console.error(e); }
+      }
+    };
+    return [sig, emit];
+  }
+
+  // ── Translations, labels and the setting values ────────────────────────────
+  function translate(key) {
+    const t = cfg.translations || {};
+    const pick = (code) => t[code] && t[code].translation && t[code].translation[key];
+    return pick(LANG_TO_ICUE[state.lang] || 'en') || pick('en') || key;
+  }
+
+  function evaluate(desc) {
+    if (!desc) return undefined;
+    if ('v' in desc) return desc.v;
+    if (desc.tr) return translate(desc.tr);
+    if (desc.fn === 'tempUnit') return state.hwUnit === 'f' ? '°F' : '°C';
+    if (desc.fn === 'defaultSensor') return sensorsApi.defaultSensor(desc.args[0], desc.args[1]);
+    if (desc.arr) return desc.arr.map(evaluate);
+    if (desc.obj) {
+      const out = {};
+      for (const k of Object.keys(desc.obj)) out[k] = evaluate(desc.obj[k]);
+      return out;
+    }
+    return undefined;
+  }
+
+  const FALLBACK = { switch: false, textfield: '', color: '#ffffff', 'media-selector': '' };
+
+  function valueOf(prop) {
+    if (prop.option && Object.prototype.hasOwnProperty.call(state.options, prop.option)) {
+      const chosen = state.options[prop.option];
+      if (prop.type === 'switch') return chosen === true;
+      if (prop.keys) {
+        const i = Number(String(chosen).slice(1));
+        if (prop.keys[i] !== undefined) return prop.keys[i];
+      }
+    }
+    const v = evaluate(prop.default);
+    if (v !== undefined) return v;
+    if (prop.type === 'slider') return typeof prop.min === 'number' ? prop.min : 0;
+    if (prop.keys) return prop.keys[0];
+    return Object.prototype.hasOwnProperty.call(FALLBACK, prop.type) ? FALLBACK[prop.type] : '';
+  }
+
+  function applyData(names) {
+    for (const prop of cfg.properties) {
+      if (!names || names.includes(prop.name)) window[prop.name] = valueOf(prop);
+    }
+  }
+
+  // ── Sensors plugin ─────────────────────────────────────────────────────────
+  const sensorsApi = (function () {
+    const [asyncResponse, respond] = signal();
+    const [sensorAdded, added] = signal();
+    const [sensorRemoved, removed] = signal();
+    const [sensorDataChanged, dataChanged] = signal();
+    const [sensorValueChanged, valueChanged] = signal();
+    const [sensorUnitsChanged, unitsChanged] = signal();
+
+    const fahrenheit = (s) => s.type === 'temperature' && state.hwUnit === 'f';
+    const typeOf = (s) => (s.type === 'fan' && /pump/i.test(s.name) ? 'pump' : s.type === 'clock' ? 'frequency' : s.type);
+    function kindOf(s) {
+      if (s.type !== 'temperature') return 'default';
+      if (s.hwKind === 'cpu') return /package|tctl|tdie/i.test(s.name) ? 'package' : /core/i.test(s.name) ? 'core' : 'cpu-temp';
+      return s.hwKind === 'gpu' ? 'gpu-temp' : 'default';
+    }
+    const unitsOf = (s) => (!s ? NO_VALUE : fahrenheit(s) ? '°F' : s.unit || '');
+    function valueText(s) {
+      if (!s || s.value == null || !Number.isFinite(Number(s.value))) return NO_VALUE;
+      const v = Number(s.value);
+      return String(fahrenheit(s) ? Math.round((v * 9 / 5 + 32) * 10) / 10 : v);
+    }
+
+    function defaultSensor(type, kind) {
+      const all = [...state.sensors.values()];
+      const ofType = all.filter((s) => typeOf(s) === type);
+      const best = (kind && ofType.find((s) => kindOf(s) === kind)) || ofType[0] || all[0];
+      return best ? best.id : '';
+    }
+
+    const later = (rid, fn) => setTimeout(() => respond(rid, fn()), 0);
+    const plugin = {
+      asyncResponse, sensorAdded, sensorRemoved, sensorDataChanged, sensorValueChanged, sensorUnitsChanged,
+      getSensorValue: (rid, id) => later(rid, () => valueText(state.sensors.get(id))),
+      getSensorUnits: (rid, id) => later(rid, () => unitsOf(state.sensors.get(id))),
+      getSensorName: (rid, id) => later(rid, () => (state.sensors.get(id) || {}).name || ''),
+      getSensorDeviceName: (rid, id) => later(rid, () => (state.sensors.get(id) || {}).hw || ''),
+      getSensorType: (rid, id) => later(rid, () => { const s = state.sensors.get(id); return s ? typeOf(s) : ''; }),
+      getSensorKind: (rid, id) => later(rid, () => { const s = state.sensors.get(id); return s ? kindOf(s) : ''; }),
+      getAllSensorIds: (rid) => later(rid, () => [...state.sensors.keys()]),
+      sensorIsConnected: (rid, id) => later(rid, () => valueText(state.sensors.get(id)) !== NO_VALUE),
+      getDefaultSensorId: (rid, type, kind) => later(rid, () => defaultSensor(type, kind)),
+      getDefaultSensorIdBlock: (type, kind) => defaultSensor(type, kind),
+    };
+
+    function update(list) {
+      const next = new Map();
+      for (const s of Array.isArray(list) ? list : []) if (s && typeof s.id === 'string') next.set(s.id, s);
+      const before = state.sensors;
+      state.sensors = next;
+      if (!state.started) return;
+      for (const [id, s] of next) {
+        const old = before.get(id);
+        if (!old) { added(id); continue; }
+        if (valueText(old) !== valueText(s)) {
+          if ((valueText(old) === NO_VALUE) !== (valueText(s) === NO_VALUE)) dataChanged(id);
+          valueChanged(id, valueText(s));
+        }
+        if (unitsOf(old) !== unitsOf(s)) unitsChanged(id, unitsOf(s));
+      }
+      for (const id of before.keys()) if (!next.has(id)) removed(id);
+    }
+
+    return { plugin, update, defaultSensor };
+  })();
+
+  // ── Media plugin ───────────────────────────────────────────────────────────
+  const mediaApi = (function () {
+    const FIELDS = ['songName', 'artist', 'album', 'thumbnail', 'isPlaying'];
+    const [asyncResponse, respond] = signal();
+    const signals = {};
+    const plugin = { asyncResponse, songName: '', artist: '', album: '', thumbnail: '', isPlaying: false };
+    for (const f of FIELDS) {
+      const [sig, emit] = signal();
+      plugin[`${f}Changed`] = sig;
+      signals[f] = emit;
+    }
+    const getter = (f) => (rid) => setTimeout(() => respond(rid, plugin[f]), 0);
+    Object.assign(plugin, {
+      getSongName: getter('songName'), getArtist: getter('artist'), getAlbum: getter('album'),
+      getThumbnail: getter('thumbnail'), getIsPlaying: getter('isPlaying'),
+      triggerPlayPause: () => mediaAction('playpause'),
+      triggerNextTrack: () => mediaAction('next'),
+      triggerPreviousTrack: () => mediaAction('previous'),
+    });
+
+    function mediaAction(cmd) {
+      state.actionId += 1;
+      post({ type: 'action', id: state.actionId, action: { type: 'media', cmd } });
+    }
+
+    function update(m) {
+      const thumb = m && typeof m.thumbnail === 'string' && m.thumbnail.startsWith('data:image/') ? m.thumbnail : '';
+      const next = {
+        songName: (m && m.title) || '', artist: (m && m.artist) || '', album: (m && m.album) || '',
+        thumbnail: thumb, isPlaying: !!m && m.playbackStatus === 'Playing',
+      };
+      for (const f of FIELDS) {
+        if (plugin[f] === next[f]) continue;
+        plugin[f] = next[f];
+        if (state.started) signals[f]();
+      }
+    }
+
+    return { plugin, update };
+  })();
+
+  const PLUGINS = { Sensorsdataprovider: sensorsApi.plugin, Mediadataprovider: mediaApi.plugin };
+  const STREAM_OF = { Sensorsdataprovider: 'sensors', Mediadataprovider: 'media' };
+
+  // ── Globals iCUE defines ───────────────────────────────────────────────────
+  if (typeof window.tr !== 'function') window.tr = (key) => ready.then(() => translate(String(key)));
+  if (typeof window.resourcePath !== 'function') window.resourcePath = (p) => p;
+  if (typeof window.pathToMacrosFormat !== 'function') window.pathToMacrosFormat = (p) => p;
+
+  function icueGlobal() {
+    return {
+      iCUELanguage: LANG_TO_ICUE[state.lang] || 'en',
+      fpsLimit: 30,
+      isPreview: false,
+      defaultTemperatureUnit: () => (state.hwUnit === 'f' ? '°F' : '°C'),
+    };
+  }
+
+  function call(fn) {
+    if (typeof fn !== 'function') return;
+    try { fn(); } catch (e) { console.error(e); }
+  }
+
+  function start() {
+    if (state.started) return;
+    state.started = true;
+    applyData(null);
+    if (!window.iCUE) window.iCUE = icueGlobal();
+    window.plugins = window.plugins || {};
+    for (const name of cfg.plugins) {
+      if (!PLUGINS[name]) continue;
+      window.plugins[name] = PLUGINS[name];
+      vars[`plugin${name}_initialized`].set(true);
+      call((vars[`plugin${name}Events`].get() || {}).onInitialized);
+    }
+    vars.iCUE_initialized.set(true);
+    call((vars.icueEvents.get() || {}).onICUEInitialized);
+    document.dispatchEvent(new Event('icue-channel-ready'));
+  }
+
+  function dataArrived(stream) {
+    if (!state.waiting.delete(stream) || state.waiting.size || state.started) return;
+    start();
+  }
+
+  function onInit(m) {
+    state.lang = typeof m.lang === 'string' ? m.lang : 'en';
+    state.hwUnit = m.hwTempUnit === 'f' || (!m.hwTempUnit && m.tempUnit === 'f') ? 'f' : 'c';
+    state.options = m.options && typeof m.options === 'object' ? m.options : {};
+    const granted = Array.isArray(m.streams) ? m.streams : [];
+    for (const name of cfg.plugins) if (STREAM_OF[name] && granted.includes(STREAM_OF[name])) state.waiting.add(STREAM_OF[name]);
+    resolveReady();
+    if (!state.waiting.size) start();
+    else setTimeout(start, START_WAIT_MS);
+  }
+
+  function onOptions(values) {
+    if (!values || typeof values !== 'object') return;
+    state.options = values;
+    if (!state.started) return;
+    applyData(cfg.properties.filter((p) => p.option).map((p) => p.name));
+    call((vars.icueEvents.get() || {}).onDataUpdated);
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.source !== window.parent) return;
+    const m = e.data;
+    if (!m || m.xenonSdk !== 1) return;
+    if (m.type === 'init') onInit(m);
+    else if (m.type === 'data' && m.stream === 'sensors') { sensorsApi.update(m.data && m.data.sensors); dataArrived('sensors'); }
+    else if (m.type === 'data' && m.stream === 'media') { mediaApi.update(m.data); dataArrived('media'); }
+    else if (m.type === 'options') onOptions(m.values);
+    else if (m.type === 'lang' && typeof m.lang === 'string') state.lang = m.lang;
+    else if (m.type === 'tempUnit') state.hwUnit = (m.hwTempUnit || m.tempUnit) === 'f' ? 'f' : 'c';
+  });
+
+  // iCUE has the settings in place before the page's own scripts run, and widgets read them at
+  // load (`textColor` in a top-level call): the defaults go in now, the real values at start.
+  applyData(null);
+  post({ type: 'hello' });
+})();

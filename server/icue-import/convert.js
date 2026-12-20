@@ -1,0 +1,184 @@
+'use strict';
+// An iCUE widget (the folder a `.icuewidget` zip holds, or one iCUE installed) turned into a
+// Xenon widget package, as the `{ id, files:[{ path, data }] }` payload `validateWidgetPayload`
+// checks and `/sdk/install` writes. The widget's own code is not touched: inline scripts move to
+// files unchanged, and `xenon-icue/bridge.js` (a copy of `server/sdk-example/icue-bridge.js`)
+// gives it the iCUE globals and plugins it expects, fed by the SDK bridge. `xenon-icue/env.js`
+// declares the globals iCUE's own bootstrap declares and carries what the import learned.
+// The report lists everything that will not work, for the user to see before installing. Pure.
+
+const path = require('node:path');
+const { ASSET_MIME } = require('../widget-sdk/package-names.js');
+const { readProperties, readGroups, rewriteHtml, SHARED_DIR } = require('./html.js');
+const { rewriteFonts, FONT_DIR } = require('./fonts.js');
+const { toOptions } = require('./options.js');
+
+const ENV_FILE = 'xenon-icue/env.js';
+const BRIDGE_FILE = 'xenon-icue/bridge.js';
+const ENTRY = 'index.html';
+const MAX_TRANSLATION_BYTES = 256 * 1024;
+const ID_MAX = 41;
+const DESCRIPTION_MAX = 200;
+const NAME_MAX = 60;
+const SHARED_REF_RE = new RegExp(`\\b(?:src|href)\\s*=\\s*["']${SHARED_DIR}/([^"']+)["']`, 'g');
+
+// iCUE plugin modules Xenon gives a widget, and what each needs from the SDK.
+const PLUGINS = Object.freeze({
+  sensorsdataprovider: { global: 'Sensorsdataprovider', streams: ['sensors'], actions: [] },
+  mediadataprovider: { global: 'Mediadataprovider', streams: ['media'], actions: ['media'] },
+});
+
+// The tile shape a new tile starts in, from the first device the widget was made for.
+const SIZE_BY_DEVICE = Object.freeze({
+  dashboard_lcd: 'wide', keyboard_lcd: 'small', pump_lcd: 'small', pump_dashboard_lcd: 'small',
+});
+
+function xenonId(icueId) {
+  const slug = String(icueId).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return `icue-${slug}`.slice(0, ID_MAX).replace(/-+$/, '');
+}
+
+function parsePlugin(entry) {
+  const m = /^widgetbuilder\.([a-z]+):/.exec(String(entry));
+  return m ? m[1] : String(entry);
+}
+
+function jsonOf(file) {
+  try { return JSON.parse(file.bytes.toString('utf8')); } catch { return null; }
+}
+
+function servable(relPath) {
+  return Object.hasOwn(ASSET_MIME, path.posix.extname(relPath).toLowerCase());
+}
+
+function envSource(config) {
+  const lines = [
+    '// Written by the Xenon iCUE import. The globals iCUE declares before a widget runs.',
+    'let iCUE_initialized = false;',
+    `let uniqueId = ${JSON.stringify(config.uniqueId)};`,
+    'let icueEvents = { onDataUpdated: null, onICUEInitialized: null, onUpdateRequested: null };',
+    'let tick_offset = 0;',
+    'let tick_start = Date.now();',
+    'function tick() { return Date.now() - tick_start + tick_offset; }',
+  ];
+  // The bridge is another script: it reaches these bindings only through accessors written here,
+  // because a global `let` cannot be named from a string without eval.
+  const vars = [
+    '  iCUE_initialized: { get: () => iCUE_initialized, set: (v) => { iCUE_initialized = v; } },',
+    '  icueEvents: { get: () => icueEvents },',
+  ];
+  for (const g of config.plugins) {
+    lines.push(`let plugin${g}_initialized = false;`, `let plugin${g}Events = { onInitialized: null };`);
+    vars.push(
+      `  plugin${g}_initialized: { get: () => plugin${g}_initialized, set: (v) => { plugin${g}_initialized = v; } },`,
+      `  plugin${g}Events: { get: () => plugin${g}Events },`,
+    );
+  }
+  lines.push('window.__xenonIcueVars = Object.freeze({', ...vars, '});');
+  lines.push(`window.__xenonIcue = ${JSON.stringify(config)};`, '');
+  return lines.join('\n');
+}
+
+function readPlugins(manifest, report) {
+  const globals = [];
+  const streams = new Set();
+  const actions = new Set();
+  for (const entry of Array.isArray(manifest.required_plugins) ? manifest.required_plugins : []) {
+    const plugin = PLUGINS[parsePlugin(entry)];
+    if (!plugin) { report.plugins.push(String(entry)); continue; }
+    globals.push(plugin.global);
+    for (const s of plugin.streams) streams.add(s);
+    for (const a of plugin.actions) actions.add(a);
+  }
+  return { globals, streams: [...streams], actions: [...actions] };
+}
+
+function xenonManifest(icue, id, need, options) {
+  const device = Array.isArray(icue.supported_devices) && icue.supported_devices[0];
+  const size = device && SIZE_BY_DEVICE[device.type];
+  return {
+    api: 1,
+    id,
+    name: String(icue.name || id).slice(0, NAME_MAX),
+    version: String(icue.version || '1.0.0'),
+    author: String(icue.author || ''),
+    description: String(icue.description || '').slice(0, DESCRIPTION_MAX),
+    entry: ENTRY,
+    ...(need.streams.length ? { streams: need.streams } : {}),
+    ...(need.actions.length ? { actions: need.actions } : {}),
+    ...(options.length ? { options } : {}),
+    ...(size ? { size } : {}),
+  };
+}
+
+// The widget's own files that a browser may load, and the files of iCUE's shared `common` folder
+// the page names (only those: a package holds at most 40 files).
+function widgetFiles(byPath, page, shared, report) {
+  const files = new Map();
+  for (const [relPath, file] of byPath) {
+    if (relPath === 'manifest.json' || relPath === ENTRY) continue;
+    if (servable(relPath)) files.set(relPath, file.bytes);
+    else report.skipped.push(relPath);
+  }
+  const named = new Set([...page.html.matchAll(SHARED_REF_RE)].map((m) => m[1]));
+  for (const f of shared || []) {
+    const rel = f.path.replace(/\\/g, '/');
+    if (named.has(rel) && servable(rel)) files.set(`${SHARED_DIR}/${rel}`, f.bytes);
+  }
+  for (const s of page.inline) files.set(s.file, Buffer.from(s.code, 'utf8'));
+  files.set(ENTRY, Buffer.from(page.html, 'utf8'));
+  return files;
+}
+
+// iCUE's built-in fonts swapped for the shipped open ones (fonts.js), in every page and stylesheet.
+function withFonts(files, fonts, report) {
+  const available = new Set(fonts.keys());
+  const used = new Set();
+  for (const [relPath, bytes] of files) {
+    if (!/\.(css|html?)$/i.test(relPath)) continue;
+    const res = rewriteFonts(bytes.toString('utf8'), relPath, available);
+    if (!res.used.length && !res.unknown.length) continue;
+    files.set(relPath, Buffer.from(res.text, 'utf8'));
+    for (const f of res.used) used.add(f);
+    report.fonts.push(...res.unknown);
+  }
+  for (const f of used) files.set(`${FONT_DIR}/${f}`, fonts.get(f));
+}
+
+/**
+ * @param {{ files: Array<{ path: string, bytes: Buffer }>, shared?: Array<{ path: string, bytes: Buffer }>,
+ *   fonts?: Map<string, Buffer>, bridge: Buffer }} input the widget folder, iCUE's `common` folder,
+ *   the open fonts (server/assets/fonts/icue), the bridge source
+ */
+function convertIcueWidget(input) {
+  const byPath = new Map(input.files.map((f) => [f.path.replace(/\\/g, '/'), f]));
+  const icue = byPath.has('manifest.json') ? jsonOf(byPath.get('manifest.json')) : null;
+  if (!icue || typeof icue !== 'object' || !icue.id) return { ok: false, reason: 'bad_manifest' };
+  if (!byPath.has(ENTRY)) return { ok: false, reason: 'missing_entry' };
+  const id = xenonId(icue.id);
+  const report = { plugins: [], settings: [], handlers: 0, outside: [], skipped: [], fonts: [] };
+  const need = readPlugins(icue, report);
+
+  const html = byPath.get(ENTRY).bytes.toString('utf8');
+  const translationFile = byPath.get('translation.json');
+  const translations = translationFile && translationFile.bytes.length <= MAX_TRANSLATION_BYTES
+    ? jsonOf(translationFile) || {} : {};
+  const { options, properties, kept } = toOptions(readProperties(html), readGroups(html), translations);
+  report.settings = kept;
+  const page = rewriteHtml(html, { headScripts: [ENV_FILE, BRIDGE_FILE] });
+  report.handlers = page.handlers;
+  report.outside = page.outside;
+
+  const files = widgetFiles(byPath, page, input.shared, report);
+  withFonts(files, input.fonts || new Map(), report);
+  const config = { source: { id: String(icue.id), version: String(icue.version || '') }, uniqueId: id,
+    plugins: need.globals, properties, translations };
+  files.set(ENV_FILE, Buffer.from(envSource(config), 'utf8'));
+  files.set(BRIDGE_FILE, input.bridge);
+  const manifest = xenonManifest(icue, id, need, options);
+  files.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'));
+  const out = [...files].map(([relPath, bytes]) => ({ path: relPath, data: Buffer.from(bytes).toString('base64') }));
+  return { ok: true, id, manifest, files: out, report };
+}
+
+module.exports = { convertIcueWidget, xenonId, PLUGINS, ENV_FILE, BRIDGE_FILE };

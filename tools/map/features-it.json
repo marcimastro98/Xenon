@@ -82,6 +82,7 @@
     "helper-mac": ["Helper per macOS", "Lo stesso helper in Swift, con lo stesso protocollo."],
     "site": ["Sito", "xenon-app.com in 7 lingue. Modificarlo cambia il sito pubblico."],
     "icue": ["Widget per iCUE", "Il pacchetto widget per CORSAIR iCUE (in pausa)."],
+    "icue-import": ["Importa widget iCUE", "Trasforma un widget fatto per CORSAIR iCUE in un widget Xenon."],
     "quality-tools": ["Controlli di qualità e questa mappa", "Tipi, lint, lunghezza dei file e lo strumento che scrive questa mappa."],
     "restructure-tools": ["Strumenti della ristrutturazione", "Dividere i file lunghi e dimostrare che non è cambiato niente: gli spostamenti, i loro registri e il gate."],
     "site-tools": ["Strumenti del sito", "Costruiscono le pagine del sito, le sette lingue, la demo e i dati di ricerca, le controllano e le pubblicano."],

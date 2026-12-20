@@ -1,0 +1,184 @@
+// The iCUE bridge (server/sdk-example/icue-bridge.js) run as a converted widget runs it: env.js,
+// then the bridge, then the widget's own script, in one frame-like context fed SDK messages.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { convertIcueWidget } = require('../icue-import/convert.js');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const BRIDGE = fs.readFileSync(path.join(here, '..', 'sdk-example', 'icue-bridge.js'));
+
+const tick = () => new Promise((r) => setTimeout(r, 5));
+
+const SENSORS = [
+  { id: '/cpu/0/temperature/1', hw: 'Test CPU', hwKind: 'cpu', type: 'temperature', name: 'Package', value: 60, unit: '°C' },
+  { id: '/gpu/0/temperature/0', hw: 'Test GPU', hwKind: 'gpu', type: 'temperature', name: 'GPU Core', value: 50, unit: '°C' },
+  { id: '/board/0/fan/1', hw: 'Test Board', hwKind: 'board', type: 'fan', name: 'Fan #1', value: 900, unit: 'RPM' },
+  { id: '/board/0/fan/2', hw: 'Test Board', hwKind: 'board', type: 'fan', name: 'Pump', value: 2400, unit: 'RPM' },
+];
+
+function page(metas) {
+  return `<!DOCTYPE html><html><head>${metas}</head><body><script>/* widget */</script></body></html>`;
+}
+
+function frame({ plugins, metas = '', widgetCode }) {
+  const manifest = { id: 'com.example.t', name: 'T', version: '1.0.0', required_plugins: plugins };
+  const res = convertIcueWidget({
+    files: [
+      { path: 'manifest.json', bytes: Buffer.from(JSON.stringify(manifest)) },
+      { path: 'index.html', bytes: Buffer.from(page(metas)) },
+      { path: 'translation.json', bytes: Buffer.from(JSON.stringify({ it: { translation: { Hello: 'Ciao' } } })) },
+    ],
+    bridge: BRIDGE,
+  });
+  assert.ok(res.ok);
+  const env = Buffer.from(res.files.find((f) => f.path === 'xenon-icue/env.js').data, 'base64').toString('utf8');
+  const posted = [];
+  const listeners = [];
+  const events = [];
+  const parent = { postMessage: (m) => posted.push(m) };
+  const sandbox = {
+    console, setTimeout, Promise, Event: class { constructor(type) { this.type = type; } },
+    document: { dispatchEvent: (e) => events.push(e.type) },
+    addEventListener: (type, fn) => { if (type === 'message') listeners.push(fn); },
+    parent, log: [],
+  };
+  sandbox.window = sandbox;
+  const ctx = vm.createContext(sandbox);
+  vm.runInContext(env, ctx);
+  vm.runInContext(BRIDGE.toString('utf8'), ctx);
+  vm.runInContext(widgetCode, ctx);
+  const sendFrom = (source, m) => listeners.forEach((fn) => fn({ source, data: { xenonSdk: 1, ...m } }));
+  const send = (m) => sendFrom(parent, m);
+  return { ctx, posted, events, send, sendFrom, run: (code) => vm.runInContext(code, ctx), manifest: res.manifest };
+}
+
+const SENSOR_METAS = `
+<meta name="x-icue-property" content="sensorId" data-label="tr('Sensor')" data-type="sensors-combobox"
+ data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('temperature', 'package')">
+<meta name="x-icue-property" content="showUnits" data-label="Units" data-type="switch" data-default="true">
+<meta name="x-icue-property" content="digits" data-label="Digits" data-type="combobox" data-values="['0', '1', '2']" data-default="'1'">
+<meta name="x-icue-property" content="textColor" data-label="Color" data-type="color" data-default="'#F08E33'">`;
+
+const SENSOR_WIDGET = `
+log.push('load:' + textColor + ':' + showUnits);
+icueEvents = {
+  onICUEInitialized: () => log.push('icue:' + sensorId),
+  onDataUpdated: () => log.push('data:' + showUnits + ':' + digits),
+};
+pluginSensorsdataproviderEvents = {
+  onInitialized: () => {
+    log.push('plugin:' + pluginSensorsdataprovider_initialized + ':' + iCUE_initialized);
+    plugins.Sensorsdataprovider.sensorValueChanged.connect((id, v) => log.push('value:' + id + '=' + v));
+    plugins.Sensorsdataprovider.sensorRemoved.connect((id) => log.push('removed:' + id));
+  },
+};`;
+
+test('bridge: hello first, settings in place before the widget runs, then iCUE start order', async () => {
+  const f = frame({ plugins: ['widgetbuilder.sensorsdataprovider:Sensors:1.0'], metas: SENSOR_METAS, widgetCode: SENSOR_WIDGET });
+  assert.deepEqual(JSON.parse(JSON.stringify(f.posted)), [{ xenonSdk: 1, type: 'hello' }]);
+  assert.deepEqual(f.run('log'), ['load:#F08E33:true'], 'defaults exist at load, as in iCUE');
+  f.send({ type: 'init', lang: 'it', streams: ['sensors'], options: {} });
+  assert.equal(f.run('iCUE_initialized'), false, 'waits for the first sensors before starting');
+  f.send({ type: 'data', stream: 'sensors', data: { sensors: SENSORS } });
+  assert.deepEqual(f.run('log').slice(1), ['plugin:true:false', 'icue:/cpu/0/temperature/1']);
+  assert.equal(f.run('iCUE_initialized'), true);
+  assert.equal(f.run('iCUE.iCUELanguage'), 'it');
+  assert.deepEqual(f.events, ['icue-channel-ready']);
+});
+
+test('bridge: sensor getters answer on asyncResponse, the blocking default at once', async () => {
+  const f = frame({ plugins: ['widgetbuilder.sensorsdataprovider:Sensors:1.0'], metas: SENSOR_METAS, widgetCode: SENSOR_WIDGET });
+  f.send({ type: 'init', lang: 'en', streams: ['sensors'], options: {} });
+  f.send({ type: 'data', stream: 'sensors', data: { sensors: SENSORS } });
+  f.run(`
+    window.answers = {};
+    const p = plugins.Sensorsdataprovider;
+    p.asyncResponse.connect((rid, v) => { answers[rid] = v; });
+    p.getSensorValue(1, '/cpu/0/temperature/1'); p.getSensorUnits(2, '/cpu/0/temperature/1');
+    p.sensorIsConnected(3, '/nope'); p.getSensorType(4, '/board/0/fan/2'); p.getSensorKind(5, '/gpu/0/temperature/0');
+    p.getAllSensorIds(6); p.getSensorName(7, '/cpu/0/temperature/1'); p.getSensorValue(8, '/nope');`);
+  await tick();
+  const a = f.run('answers');
+  assert.equal(a[1], '60');
+  assert.equal(a[2], '°C');
+  assert.equal(a[3], false);
+  assert.equal(a[4], 'pump');
+  assert.equal(a[5], 'gpu-temp');
+  assert.deepEqual([...a[6]], SENSORS.map((s) => s.id));
+  assert.equal(a[7], 'Package');
+  assert.equal(a[8], '-1', 'an unknown sensor reads as iCUE says it: -1');
+  assert.equal(f.run("plugins.Sensorsdataprovider.getDefaultSensorIdBlock('temperature', 'gpu-temp')"), '/gpu/0/temperature/0');
+  assert.equal(f.run("plugins.Sensorsdataprovider.getDefaultSensorIdBlock('fan', '')"), '/board/0/fan/1');
+});
+
+test('bridge: later readings become iCUE signals, in the user\'s temperature unit', async () => {
+  const f = frame({ plugins: ['widgetbuilder.sensorsdataprovider:Sensors:1.0'], metas: SENSOR_METAS, widgetCode: SENSOR_WIDGET });
+  f.send({ type: 'init', lang: 'en', streams: ['sensors'], options: {}, hwTempUnit: 'f' });
+  f.send({ type: 'data', stream: 'sensors', data: { sensors: SENSORS } });
+  f.send({ type: 'data', stream: 'sensors', data: { sensors: [{ ...SENSORS[0], value: 70 }, SENSORS[1]] } });
+  const log = f.run('log');
+  assert.ok(log.includes('value:/cpu/0/temperature/1=158'), log.join(' '));
+  assert.ok(log.includes('removed:/board/0/fan/1'));
+  assert.equal(f.run('iCUE.defaultTemperatureUnit()'), '°F');
+});
+
+test('bridge: a change in Xenon\'s options reaches the widget as iCUE data', () => {
+  const f = frame({ plugins: ['widgetbuilder.sensorsdataprovider:Sensors:1.0'], metas: SENSOR_METAS, widgetCode: SENSOR_WIDGET });
+  f.send({ type: 'init', lang: 'en', streams: ['sensors'], options: { showUnits: true, digits: 'c1' } });
+  f.send({ type: 'data', stream: 'sensors', data: { sensors: SENSORS } });
+  assert.equal(f.run('digits'), '1');
+  f.send({ type: 'options', values: { showUnits: false, digits: 'c2' } });
+  assert.equal(f.run('log').at(-1), 'data:false:2');
+});
+
+test('bridge: starts anyway when the sensors grant was not given', async () => {
+  const f = frame({ plugins: ['widgetbuilder.sensorsdataprovider:Sensors:1.0'], metas: SENSOR_METAS, widgetCode: SENSOR_WIDGET });
+  f.send({ type: 'init', lang: 'en', streams: [], options: {} });
+  assert.equal(f.run('iCUE_initialized'), true);
+  assert.equal(f.run('sensorId'), '', 'no sensor to default to');
+});
+
+test('bridge: tr answers from the widget\'s translations, in the user\'s language', async () => {
+  const f = frame({ plugins: [], widgetCode: 'window.said = []; tr("Hello").then((t) => said.push(t)); tr("Other").then((t) => said.push(t));' });
+  await tick();
+  assert.deepEqual([...f.run('said')], [], 'waits for the language');
+  f.send({ type: 'init', lang: 'it', streams: [], options: {} });
+  await tick();
+  assert.deepEqual([...f.run('said')], ['Ciao', 'Other']);
+});
+
+const MEDIA_WIDGET = `
+pluginMediadataproviderEvents = { onInitialized: () => {
+  plugins.Mediadataprovider.songNameChanged.connect(() => log.push('song:' + plugins.Mediadataprovider.songName));
+  plugins.Mediadataprovider.isPlayingChanged.connect(() => log.push('playing:' + plugins.Mediadataprovider.isPlaying));
+} };`;
+
+test('bridge: media follows the media stream and its controls are Xenon media actions', async () => {
+  const f = frame({ plugins: ['widgetbuilder.mediadataprovider:Media:1.1'], widgetCode: MEDIA_WIDGET });
+  assert.deepEqual(f.manifest.actions, ['media']);
+  f.send({ type: 'init', lang: 'en', streams: ['media'], actions: ['media'], options: {} });
+  f.send({ type: 'data', stream: 'media', data: { title: 'One', artist: 'A', playbackStatus: 'Playing', thumbnail: 'https://x/y.jpg' } });
+  assert.equal(f.run('plugins.Mediadataprovider.songName'), 'One');
+  assert.equal(f.run('plugins.Mediadataprovider.thumbnail'), '', 'only a picture the frame can load');
+  f.send({ type: 'data', stream: 'media', data: { title: 'Two', artist: 'A', playbackStatus: 'Paused' } });
+  assert.deepEqual([...f.run('log')], ['song:Two', 'playing:false']);
+  f.run('plugins.Mediadataprovider.triggerPlayPause(); plugins.Mediadataprovider.triggerNextTrack();');
+  assert.deepEqual(JSON.parse(JSON.stringify(f.posted.slice(1).map((m) => m.action))), [{ type: 'media', cmd: 'playpause' }, { type: 'media', cmd: 'next' }]);
+  f.run("plugins.Mediadataprovider.asyncResponse.connect((id, v) => log.push(id + ':' + v)); plugins.Mediadataprovider.getArtist(9);");
+  await tick();
+  assert.equal(f.run('log').at(-1), '9:A');
+});
+
+test('bridge: ignores messages that do not come from the host', () => {
+  const f = frame({ plugins: [], widgetCode: '' });
+  f.sendFrom({ postMessage() {} }, { type: 'init', lang: 'en', streams: [], options: {} });
+  assert.equal(f.run('iCUE_initialized'), false);
+  f.send({ type: 'init', lang: 'en', streams: [], options: {} });
+  assert.equal(f.run('iCUE_initialized'), true);
+});
