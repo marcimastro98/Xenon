@@ -184,3 +184,25 @@ test('nothing inside the folders where apps keep their data, but Corsair\'s own'
     assert.equal(r.error, 'not_declared', rel);
   }
 });
+
+test('the temp folder counts by where it really is, even when it is named another way', { skip: process.platform === 'win32' && 'links need rights on Windows' }, async () => {
+  // Windows can name the temp folder with a short 8.3 step while the file's real path has the long one:
+  // here the temp folder, inside the home's app data, is named through a link instead.
+  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'xenon-files-')));
+  const home = path.join(base, 'home');
+  const realTemp = path.join(home, process.platform === 'darwin' ? 'Library' : '.cache', 'temp');
+  fs.mkdirSync(path.join(realTemp, 'notes'), { recursive: true });
+  fs.writeFileSync(path.join(realTemp, 'notes', 'today.txt'), 'hi');
+  const namedTemp = path.join(base, 'TEMPLI~1');
+  fs.symlinkSync(realTemp, namedTemp);
+  const saved = { HOME: process.env.HOME, TMPDIR: process.env.TMPDIR };
+  process.env.HOME = home;
+  process.env.TMPDIR = namedTemp;
+  try {
+    const folder = path.join(realTemp, 'notes');
+    const r = await readDeclared([{ kind: 'folder', path: named(folder) }], named(path.join(folder, 'today.txt')));
+    assert.equal(r.ok, true, JSON.stringify(r));
+  } finally {
+    for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+});

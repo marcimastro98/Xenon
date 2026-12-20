@@ -33,13 +33,13 @@ const stepsOf = (p) => p.split(/[\\/]+/).filter(Boolean).map((s) => s.toLowerCas
 // (on Windows it lies in AppData\Local).
 const APP_DATA_TREES = ['Library', 'AppData', '.config', '.local', '.cache', 'snap', '.var'];
 
-function appDataPlace(abs, home) {
-  if (['AppData', 'Temp'].some((m) => inside(abs, macroDir(m)))) return false;
+function appDataPlace(abs, home, exempt) {
+  if (exempt.some((dir) => inside(abs, dir))) return false;
   return APP_DATA_TREES.some((t) => inside(abs, path.join(home, t)));
 }
 
-function secretPlace(abs, home) {
-  if (appDataPlace(abs, home)) return true;
+function secretPlace(abs, home, exempt) {
+  if (appDataPlace(abs, home, exempt)) return true;
   const steps = stepsOf(abs);
   if (SECRET_NAME_RE.test(steps[steps.length - 1] || '')) return true;
   if (steps.some((s) => SECRET_NAMES.has(s) || SECRET_PREFIXES.some((p) => s === p || s.startsWith(`${p} `) || s.startsWith(`${p}-`) || s.startsWith(`${p}.`)))) return true;
@@ -101,6 +101,14 @@ async function realOrNull(p) {
   try { return await fs.promises.realpath(p); } catch { return null; }
 }
 
+// The <AppData> and <Temp> folders as named and as they really are: Windows may name the temp folder
+// with a short 8.3 step (C:\Users\LONGNA~1\…), while a path reached through realpath has the long one.
+async function exemptDirs() {
+  const named = ['AppData', 'Temp'].map((m) => macroDir(m)).filter(Boolean);
+  const real = await Promise.all(named.map(realOrNull));
+  return [...named, ...real.filter(Boolean)];
+}
+
 // What a widget asked for (`<Documents>/x`, `{Documents}/x` or a full path), checked against the
 // manifest's `files` and read. `{ ok, kind, path, mtimeMs, size, content? | entries? }`;
 // `since` (the mtime the widget has) leaves a file's content out when nothing changed.
@@ -109,14 +117,15 @@ async function readDeclared(files, asked, since) {
   const abs = normalized && resolvePath(normalized);
   if (!abs) return { ok: false, error: 'bad_path' };
   const declared = (files || []).map((f) => ({ kind: f.kind, abs: resolvePath(f.path) })).filter((d) => d.abs);
-  if (!declaredFor(abs, declared) || inside(abs, XENON_DIR) || secretPlace(abs, os.homedir())) return { ok: false, error: 'not_declared' };
+  const exempt = await exemptDirs();
+  if (!declaredFor(abs, declared) || inside(abs, XENON_DIR) || secretPlace(abs, os.homedir(), exempt)) return { ok: false, error: 'not_declared' };
   const real = await realOrNull(abs);
   if (!real) return { ok: false, error: 'missing', path: shown(abs) };
   // A link may lead out of what was declared: the place it reaches has to be declared too.
   const home = await realOrNull(os.homedir()) || os.homedir();
   const realDeclared = (await Promise.all(declared.map(async (d) => ({ kind: d.kind, abs: (await realOrNull(d.abs)) || d.abs }))))
     .filter((d) => d.kind !== 'folder' || !tooBroadReal(d.abs, home));
-  const allowed = async (p) => declaredFor(p, realDeclared) && !inside(p, await realOrNull(XENON_DIR) || XENON_DIR) && !secretPlace(p, home);
+  const allowed = async (p) => declaredFor(p, realDeclared) && !inside(p, await realOrNull(XENON_DIR) || XENON_DIR) && !secretPlace(p, home, exempt);
   if (!await allowed(real)) return { ok: false, error: 'not_declared' };
   const st = await fs.promises.stat(real).catch(() => null);
   if (!st) return { ok: false, error: 'missing', path: shown(abs) };
