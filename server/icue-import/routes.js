@@ -16,7 +16,7 @@ const { findWidgets, describe, readWidget, shippedShared } = require('./sources.
 const BRIDGE = path.join(__dirname, '..', 'sdk-example', 'icue-bridge.js');
 const NET = path.join(__dirname, '..', 'sdk-example', 'icue-net.js');
 const KIT = path.join(__dirname, '..', 'sdk-example', 'icue-kit.js');
-const PLUGIN_FILES = ['media', 'fps', 'notifications', 'link', 'filesystem'];   // sdk-example/icue-<name>.js
+const PLUGIN_FILES = ['media', 'fps', 'notifications', 'link', 'filesystem', 'storage'];   // sdk-example/icue-<name>.js
 
 async function readPlugins() {
   const out = {};

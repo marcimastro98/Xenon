@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const sdkFile = (f) => fs.readFileSync(path.join(here, '..', 'sdk-example', f));
 const BRIDGE = sdkFile('icue-bridge.js');
 const KIT = sdkFile('icue-kit.js');
-const PLUGIN_FILES = Object.fromEntries(['media', 'fps', 'notifications', 'link', 'filesystem'].map((n) => [n, sdkFile(`icue-${n}.js`)]));
+const PLUGIN_FILES = Object.fromEntries(['media', 'fps', 'notifications', 'link', 'filesystem', 'storage'].map((n) => [n, sdkFile(`icue-${n}.js`)]));
 
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
@@ -25,16 +25,16 @@ const SENSORS = [
   { id: '/board/0/fan/2', hw: 'Test Board', hwKind: 'board', type: 'fan', name: 'Pump', value: 2400, unit: 'RPM' },
 ];
 
-function page(metas) {
-  return `<!DOCTYPE html><html><head>${metas}</head><body><script>/* widget */</script></body></html>`;
+function page(metas, pageCode = '/* widget */') {
+  return `<!DOCTYPE html><html><head>${metas}</head><body><script>${pageCode}</script></body></html>`;
 }
 
-function frame({ plugins, metas = '', widgetCode, permissions, parsing = false }) {
+function frame({ plugins, metas = '', widgetCode, permissions, parsing = false, pageCode }) {
   const manifest = { id: 'com.example.t', name: 'T', version: '1.0.0', required_plugins: plugins, ...(permissions ? { permissions } : {}) };
   const res = convertIcueWidget({
     files: [
       { path: 'manifest.json', bytes: Buffer.from(JSON.stringify(manifest)) },
-      { path: 'index.html', bytes: Buffer.from(page(metas)) },
+      { path: 'index.html', bytes: Buffer.from(page(metas, pageCode)) },
       { path: 'translation.json', bytes: Buffer.from(JSON.stringify({ it: { translation: { Hello: 'Ciao' } } })) },
     ],
     bridge: BRIDGE, kit: KIT, plugins: PLUGIN_FILES,
@@ -47,7 +47,7 @@ function frame({ plugins, metas = '', widgetCode, permissions, parsing = false }
   const events = [];
   const parent = { postMessage: (m) => posted.push(m) };
   const sandbox = {
-    console, setTimeout, Promise, Event: class { constructor(type) { this.type = type; } },
+    console, setTimeout, Promise, btoa, atob, Event: class { constructor(type) { this.type = type; } },
     // A beat the test plays by hand (`beats`), so no real interval keeps the run alive.
     setInterval: (fn) => { beats.push(fn); return beats.length; },
     document: {
@@ -459,4 +459,36 @@ test('bridge: a file Xenon answers "later" is still announced, and a capped fold
   assert.ok(last().items.some((i) => i.path === 'C:/U/w/b'), 'asked again');
   answer([folder(['b'], true), { asked: 'C:/U/w/b', ok: true, kind: 'file', path: 'C:/U/w/b', mtimeMs: 1, content: 'x' }]);
   assert.deepEqual(JSON.parse(JSON.stringify(f.run('seen'))), [['added', 'C:/U/w/b']], 'a fell past the cap: not removed');
+});
+
+const plain = (v) => JSON.parse(JSON.stringify(v));   // a value from the frame's realm, compared as data
+
+test('storage: a widget that keeps state in local storage gets it from its Xenon store, read before it starts', async () => {
+  const f = frame({
+    plugins: [], pageCode: 'localStorage.getItem("x")',
+    widgetCode: 'icueEvents = { onICUEInitialized: () => { log.push("init:" + localStorage.getItem("best score")); localStorage.setItem("best score", "42"); } };',
+  });
+  assert.equal(f.manifest.storage, true, 'the manifest asks for the store');
+  const key = `ls.${Buffer.from('best score').toString('base64url')}`;   // the store key a page key becomes
+  const keys = f.posted.find((m) => m.type === 'store');
+  assert.deepEqual(plain(keys.op), { op: 'keys' });
+  f.send({ type: 'init', lang: 'en', streams: [] });
+  await tick();
+  assert.deepEqual(plain(f.run('log')), [], 'the widget waits for its saved state');
+  f.send({ type: 'store_result', id: keys.id, ok: true, keys: [key, 'other'] });
+  await tick();
+  const get = f.posted.filter((m) => m.type === 'store').pop();
+  assert.deepEqual(plain(get.op), { op: 'get', key }, 'keys the widget did not write are not read');
+  f.send({ type: 'store_result', id: get.id, ok: true, value: '7' });
+  await tick();
+  await tick();
+  assert.deepEqual(plain(f.run('log')), ['init:7']);
+  const set = f.posted.filter((m) => m.type === 'store').pop();
+  assert.deepEqual(plain(set.op), { op: 'set', key, value: '42' });
+  assert.equal(f.run('localStorage.length'), 1);
+  assert.equal(f.run('sessionStorage.getItem("a")'), null);
+});
+
+test('storage: a widget that never names it gets no store', () => {
+  assert.equal(frame({ plugins: [], widgetCode: '' }).manifest.storage, undefined);
 });

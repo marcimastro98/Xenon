@@ -82,6 +82,9 @@ function jsonOf(file) {
 
 // A file a Store package can hold, by the installer's own rule (name and type): an iCUE widget folder often
 // carries others (its sources, a README, an icon@2x.png), left out and listed instead of failing the import.
+const STORAGE_RE = /\b(localStorage|sessionStorage)\b/;
+const usesStorage = (files) => files.some((f) => /\.(m?js|html?)$/i.test(f.path) && STORAGE_RE.test(f.bytes.toString('utf8')));
+
 function servable(relPath) {
   return normalizeAssetRelPath(relPath) === relPath;
 }
@@ -226,6 +229,9 @@ function convertIcueWidget(input) {
   const { options, properties, kept } = toOptions(readProperties(html), readGroups(html), translations);
   report.settings = kept;
   const net = hosts.length && input.net ? [NET_FILE] : [];
+  // localStorage lives in the widget's Xenon store, read before the widget starts (icue-storage.js).
+  const storage = usesStorage(input.files) && input.plugins?.storage ? ['storage'] : [];
+  if (storage.length) need.files.push('storage');
   const pluginFiles = need.files.filter((f) => input.plugins?.[f]).map((f) => `xenon-icue/${f}.js`);
   const page = rewriteHtml(html, { headScripts: [ENV_FILE, KIT_FILE, ...pluginFiles, BRIDGE_FILE, ...net] });
   report.handlers = page.handlers;
@@ -244,7 +250,7 @@ function convertIcueWidget(input) {
   if (options.some((o) => o.kind === 'place') && !need.streams.includes('weather')) need.streams.push('weather');
   // Reading files needs both the list and its consent, the `files` stream.
   if (declared.length && !need.streams.includes('files')) need.streams.push('files');
-  const manifest = xenonManifest(icue, id, need, options, hosts, declared);
+  const manifest = { ...xenonManifest(icue, id, need, options, hosts, declared), ...(storage.length ? { storage: true } : {}) };
   files.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'));
   const out = [...files].map(([relPath, bytes]) => ({ path: relPath, data: Buffer.from(bytes).toString('base64') }));
   return { ok: true, id, manifest, files: out, report };

@@ -27,7 +27,8 @@
   let resolveReady;
   const ready = new Promise((r) => { resolveReady = r; });
 
-  const { signal, post, plugins: added } = window.__xenonIcueKit;
+  const kit = window.__xenonIcueKit;
+  const { signal, post, plugins: added } = kit;
 
   // ── Translations, labels and the setting values ────────────────────────────
   function translate(key) {
@@ -256,6 +257,12 @@
       document.addEventListener('DOMContentLoaded', start, { once: true });
       return;
     }
+    if (state.holding) return;
+    state.holding = true;
+    kit.whenFree(begin);
+  }
+
+  function begin() {
     state.started = true;
     applyData(null);
     if (!window.iCUE) window.iCUE = icueGlobal();

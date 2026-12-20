@@ -29,5 +29,18 @@
   // called when the widget gets its plugins, with the SDK streams the person granted.
   const plugins = {};
 
-  window.__xenonIcueKit = { signal, post, action, plugins };
+  // What must finish before the bridge starts the widget (the saved page storage): `hold(promise)`,
+  // and `whenFree(fn)` runs fn once nothing is held.
+  let held = 0;
+  const free = [];
+  const hold = (promise) => {
+    held += 1;
+    Promise.resolve(promise).catch(() => {}).then(() => {
+      held -= 1;
+      if (!held) free.splice(0).forEach((fn) => fn());
+    });
+  };
+  const whenFree = (fn) => { if (held) free.push(fn); else fn(); };
+
+  window.__xenonIcueKit = { signal, post, action, plugins, hold, whenFree };
 })();
