@@ -32,6 +32,7 @@ const FEATURES = Object.freeze([
   require('./audio/routes-sonar.js'),
   require('./screens/routes-monitors.js'),
   require('./widget-media/routes.js'),
+  require('./widget-options/routes-places.js'),
 ]);
 
 const ROUTES = new Map(FEATURES.flatMap((f) => Object.entries(f.routes)));

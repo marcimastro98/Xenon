@@ -1,13 +1,14 @@
 // A Store widget's own choices, shown by Xenon in the menu's panel of that widget
 // (manifest `options`, docs/WIDGET_SDK.md §4e-ter): switches, lists, colors, numbers on a
-// slider, short texts, a sensor, a picture or video of the person's and a time zone, set there and handed to the widget in `init.options`. Read from a manifest and
+// slider, short texts, a sensor, a picture or video of the person's, a time zone and a place, set there and handed to the widget in `init.options`. Read from a manifest and
 // from a stored file, so everything is checked here and nothing is trusted. Shared
 // by the package scan, the store and the menu (one normalizer, one stored shape).
 'use strict';
 
 const { parseName: parseMediaName } = require('../widget-media/store.js');
+const { parsePlace } = require('./places.js');
 
-const KINDS = Object.freeze(['toggle', 'select', 'color', 'number', 'text', 'sensor', 'media', 'timezone', 'group']);
+const KINDS = Object.freeze(['toggle', 'select', 'color', 'number', 'text', 'sensor', 'media', 'timezone', 'place', 'group']);
 const MAX_OPTIONS = 48;
 const MAX_CHOICES = 32;
 const TEXT_MAX = 200;
@@ -85,6 +86,7 @@ function kindFields(base, raw) {
     case 'text': return { ...base, default: cleanTextValue(raw.default) || '' };
     case 'sensor': return { ...base, default: '', ...(SENSOR_OF.includes(raw.of) ? { of: raw.of } : {}) };
     case 'timezone': return { ...base, default: '' };
+    case 'place': return { ...base, default: '' };
     case 'media': {
       const accept = Array.isArray(raw.accept) ? MEDIA_ACCEPT.filter((a) => raw.accept.includes(a)) : [];
       return { ...base, default: '', accept: accept.length ? accept : [...MEDIA_ACCEPT] };
@@ -148,6 +150,7 @@ function validValue(opt, v) {
     case 'sensor': return v === '' || (typeof v === 'string' && SENSOR_ID_RE.test(v));
     case 'media': return v === '' || mediaFits(opt, v);
     case 'timezone': return v === '' || isTimeZone(v);
+    case 'place': return v === '' || !!parsePlace(v);
     default: return opt.choices.some((c) => c.value === v);
   }
 }

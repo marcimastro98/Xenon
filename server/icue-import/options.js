@@ -115,6 +115,10 @@ function optionFor(prop, optionId, translations) {
   }
   // The list of every time zone: Xenon's own zone picker, '' for the PC's (iCUE's default).
   if (prop.type === 'combobox' && prop.values?.fn === 'timeZones') return { option: { ...base, kind: 'timezone', default: '' } };
+  // Corsair's weather widgets search Open-Meteo for a place: Xenon's place option, same ids.
+  if (prop.type === 'search-combobox' && /(^|\.)getWeatherLocations$/.test(String(prop.values?.unsupported || ''))) {
+    return { option: { ...base, kind: 'place', default: '' } };
+  }
   if (prop.type === 'combobox' || prop.type === 'tab-buttons') return listFor(prop, base, translations, valuesOf(prop.values));
   return valueFor(prop, base);
 }

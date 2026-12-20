@@ -10,9 +10,10 @@ const fsp = require('fs').promises;
 const { writeFileAtomic } = require('../files/atomic-write');
 const Options = require('./options.js');
 const WidgetMedia = require('../widget-media/store.js');
+const Places = require('./places.js');
 
-// deps: { dataDir, packages() → Promise<[{ id, name, options }]>, announce(pkgId) }
-function createWidgetOptions({ dataDir, packages, announce }) {
+// deps: { dataDir, packages() → Promise<[{ id, name, options }]>, announce(pkgId), lang() → the app's language }
+function createWidgetOptions({ dataDir, packages, announce, lang = () => 'en' }) {
   const file = path.join(dataDir, 'widget-options.json');
   let stored = {};
   let loaded = null;
@@ -70,8 +71,27 @@ function createWidgetOptions({ dataDir, packages, announce }) {
       .map((p) => ({ id: p.id, name: p.name || p.id, options: Options.describe(p.options, valuesFor(p)) }));
   }
 
+  // What a `place` option left empty stands for: this PC's place, worked out in the background
+  // (places.js). Until it is known the option is empty; once known, the widgets that offer one
+  // are told, as for a change.
+  let here = { lang: null, value: '', asking: false };   // lang null: not asked yet
+  function autoFor(pkg) {
+    const places = (pkg && Array.isArray(pkg.options) ? pkg.options : []).filter((o) => o.kind === 'place');
+    if (!places.length) return {};
+    const want = lang() || 'en';
+    if (here.lang !== want && !here.asking) {
+      here.asking = true;
+      Places.herePlace(want).then((value) => {
+        const changed = value !== here.value;
+        here = { lang: want, value, asking: false };
+        if (changed) packages().then((all) => (all || []).forEach((p) => { if ((p.options || []).some((o) => o.kind === 'place')) announce(p.id); }));
+      }, () => { here.asking = false; });
+    }
+    return Object.fromEntries(places.map((o) => [o.id, here.value]));
+  }
+
   load();
-  return { load, valuesFor, set, list };
+  return { load, valuesFor, autoFor, set, list };
 }
 
 module.exports = { createWidgetOptions };

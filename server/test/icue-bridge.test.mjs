@@ -265,3 +265,13 @@ test("bridge: a time zone left to the PC is iCUE's default zone, a picked one is
   f.send({ type: 'options', values: { timeZone: 'Asia/Tokyo' } });
   assert.equal(f.run('timeZone'), 'Asia/Tokyo');
 });
+
+test('bridge: a place reaches an iCUE weather widget as its Open-Meteo id', () => {
+  const metas = `<meta name="x-icue-property" content="weatherLocation" data-label="'Location'" data-type="search-combobox"
+      data-values="OpenMeteo.getWeatherLocations" data-default="OpenMeteo.getDefaultLocation">`;
+  const f = frame({ plugins: [], metas, widgetCode: 'icueEvents = { onDataUpdated: () => {} };' });
+  f.send({ type: 'init', lang: 'en', streams: [], options: { weatherLocation: { id: 100001, name: 'Milan', lat: 45.46, lon: 9.19 } } });
+  assert.equal(f.run('weatherLocation'), '100001');
+  f.send({ type: 'options', values: { weatherLocation: null } });
+  assert.ok(!f.run('weatherLocation'), 'no place known: the widget asks for one, as in iCUE');
+});

@@ -173,7 +173,7 @@ const MenuStore = require('./store-catalog/menu-store.js');
 const { LAYER_TILE_EXCLUDED } = require('./widget-options/layer-tile-excluded.js');
 async function _layerCatalog() {
   const all = ((await sdkPackagesCached().catch(() => null)) || { packages: [] }).packages
-    .map(p => ({ id: p.id, name: p.name, description: p.description, surface: p.surface, tile: p.tile !== false, category: p.category, fit: p.fit, options: p.options, optionValues: widgetOptionsStore.valuesFor(p) }));
+    .map(p => ({ id: p.id, name: p.name, description: p.description, surface: p.surface, tile: p.tile !== false, category: p.category, fit: p.fit, options: p.options, optionValues: widgetOptionsStore.valuesFor(p), optionAuto: widgetOptionsStore.autoFor(p) }));
   return {
     tiles: DASHBOARD_WIDGET_IDS.filter(id => !LAYER_TILE_EXCLUDED.has(id)),
     // A scene fills a whole screen: it is chosen as the wallpaper, never placed as a widget.
@@ -2318,7 +2318,7 @@ async function findFfplay() {
 
 const { perfSession } = require('./perf-session/engine-session.js');
 const widgetOptionsStore = require('./widget-options/index.js').createWidgetOptions({
-  dataDir: DATA_DIR, packages: async () => (await sdkPackagesCached()).packages, announce: (pkg) => broadcastSSE('sdk_options', { pkg }),
+  dataDir: DATA_DIR, packages: async () => (await sdkPackagesCached()).packages, announce: (pkg) => broadcastSSE('sdk_options', { pkg }), lang: () => hub.settings?.language,
 });
 
 const { perfStats } = require('./performance/perf-stats.js');

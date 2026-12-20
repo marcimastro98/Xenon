@@ -232,3 +232,35 @@ test('options: a media selector is a media option taking the kinds its filters n
   assert.deepEqual(options.map((o) => [o.kind, o.accept]), [['media', ['image', 'video']], ['media', ['image']], ['media', ['image', 'video']]]);
   assert.deepEqual(kept, []);
 });
+
+test('hosts: an iCUE domain grant becomes the exact names the widget calls under it', () => {
+  const { hostsOf } = require('../icue-import/hosts.js');
+  const code = { path: 'index.html', bytes: Buffer.from(`fetch("https://api.example.com/v1/x"); fetch('https://geo.example.com/q?a=1');
+    fetch("https://elsewhere.test/track"); // not granted`) };
+  const report = { network: [] };
+  const grant = [{ type: 'url', domain: 'example.com' }, { type: 'url', domain: 'unused.example.org' }, { type: 'url', domain: '*' }, { type: 'file' }];
+  assert.deepEqual(hostsOf(grant, [code], report), ['api.example.com', 'geo.example.com', 'unused.example.org'],
+    'a granted domain the code never calls under stays as granted');
+  assert.deepEqual(report.network, ['*'], 'an address Xenon cannot grant is reported');
+  assert.deepEqual(hostsOf(undefined, [code], { network: [] }), [], 'no grant, no network');
+});
+
+test('convert: a widget that reaches the network gets its hosts and the fetch over the host', () => {
+  const page = `<!DOCTYPE html><html><head>
+    <meta name="x-icue-property" content="where" data-label="'Location'" data-type="search-combobox"
+      data-values="OpenMeteo.getWeatherLocations" data-default="OpenMeteo.getDefaultLocation">
+  </head><body><script>fetch('https://api.example.com/forecast')</script></body></html>`;
+  const manifest = { id: 'com.example.w', name: 'W', version: '1.0.0', permissions: [{ type: 'url', domain: 'example.com' }] };
+  const files = [{ path: 'manifest.json', bytes: Buffer.from(JSON.stringify(manifest)) }, { path: 'index.html', bytes: Buffer.from(page) }];
+  const res = convertIcueWidget({ files, bridge: Buffer.from('//b'), net: Buffer.from('//n') });
+  assert.ok(res.ok);
+  assert.deepEqual(res.manifest.hosts, ['api.example.com']);
+  assert.deepEqual(res.manifest.options.map((o) => [o.id, o.kind, o.default]), [['where', 'place', '']]);
+  const html = Buffer.from(res.files.find((f) => f.path === 'index.html').data, 'base64').toString('utf8');
+  assert.match(html, /xenon-icue\/bridge\.js"><\/script><script src="xenon-icue\/net\.js">/);
+  assert.equal(validateWidgetPayload({ id: res.id, files: res.files }).ok, true);
+
+  const offline = convertIcueWidget({ files: [files[0], { path: 'index.html', bytes: Buffer.from('<html><head></head><body></body></html>') }].map((f, i) => (i ? f : { ...f, bytes: Buffer.from(JSON.stringify({ ...manifest, permissions: [] })) })), bridge: Buffer.from('//b'), net: Buffer.from('//n') });
+  assert.equal(offline.manifest.hosts, undefined);
+  assert.equal(offline.files.some((f) => f.path === 'xenon-icue/net.js'), false, 'no network, no fetch file');
+});

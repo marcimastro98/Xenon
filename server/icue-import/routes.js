@@ -14,6 +14,7 @@ const { readZip } = require('./zip-read.js');
 const { findWidgets, describe, readWidget, shippedShared } = require('./sources.js');
 
 const BRIDGE = path.join(__dirname, '..', 'sdk-example', 'icue-bridge.js');
+const NET = path.join(__dirname, '..', 'sdk-example', 'icue-net.js');
 const FONTS_DIR = path.join(__dirname, '..', 'assets', 'fonts', 'icue');
 const ZIP_MAX = 8 * 1024 * 1024;
 const BODY_MAX = Math.ceil(ZIP_MAX / 3) * 4 + 4096;   // the zip as base64 in a small JSON
@@ -63,7 +64,7 @@ async function convert(req, _res, { json, err500 }) {
     const src = await widgetFrom(body);
     if (!src.ok) { json(src); return; }
     const out = convertIcueWidget({
-      files: src.files, shared: src.shared, fonts: await readFonts(), bridge: await fs.promises.readFile(BRIDGE),
+      files: src.files, shared: src.shared, fonts: await readFonts(), bridge: await fs.promises.readFile(BRIDGE), net: await fs.promises.readFile(NET),
     });
     if (!out.ok) { json({ ok: false, error: out.reason }); return; }
     const payload = { id: out.id, files: out.files };
@@ -71,7 +72,7 @@ async function convert(req, _res, { json, err500 }) {
     const v = sdkWidgets.validateWidgetPayload(payload);
     if (!v.ok) { json({ ok: false, error: 'not_installable', reason: v.reason }); return; }
     const m = v.manifest;
-    json({ ok: true, id: out.id, name: m.name, author: m.author || '', streams: m.streams, actions: m.actions,
+    json({ ok: true, id: out.id, name: m.name, author: m.author || '', streams: m.streams, actions: m.actions, hosts: m.hosts,
       report: out.report, payload });
   } catch (e) { err500(e.message); }
 }

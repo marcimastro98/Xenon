@@ -71,6 +71,8 @@ const CLASSIFIED = Object.freeze({
   'POST /sdk/icue/convert': { remote: true },
   // A picture or video for a widget's option: a phone may pick one, as it may upload the background.
   'POST /widget-options/media': { remote: true },
+  // Searching a place for a widget's option: read only, from any screen that sets options.
+  'GET /widget-options/places': { remote: true },
   // The personal Bit: the phone is the same dashboard, so it reads, hatches, dresses and names it.
   'GET /api/bit': { remote: true },
   // Bit's pocket: the quick keys this PC can run, read-only; the phone opens the same pocket.

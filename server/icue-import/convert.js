@@ -8,6 +8,7 @@
 // The report lists everything that will not work, for the user to see before installing. Pure.
 
 const path = require('node:path');
+const { hostsOf } = require('./hosts.js');
 const { ASSET_MIME } = require('../widget-sdk/package-names.js');
 const { readProperties, readGroups, rewriteHtml, SHARED_DIR } = require('./html.js');
 const { rewriteFonts, FONT_DIR } = require('./fonts.js');
@@ -15,6 +16,8 @@ const { toOptions } = require('./options.js');
 
 const ENV_FILE = 'xenon-icue/env.js';
 const BRIDGE_FILE = 'xenon-icue/bridge.js';
+// fetch and XMLHttpRequest over the host's fetch proxy, for a widget that reaches the network.
+const NET_FILE = 'xenon-icue/net.js';
 const ENTRY = 'index.html';
 const MAX_TRANSLATION_BYTES = 256 * 1024;
 const ID_MAX = 41;
@@ -117,7 +120,7 @@ function readPlugins(manifest, report) {
   return { globals, streams: [...streams], actions: [...actions] };
 }
 
-function xenonManifest(icue, id, need, options) {
+function xenonManifest(icue, id, need, options, hosts) {
   const device = Array.isArray(icue.supported_devices) && icue.supported_devices[0];
   const size = device && SIZE_BY_DEVICE[device.type];
   const canvas = canvasOf(icue.supported_devices);
@@ -131,6 +134,7 @@ function xenonManifest(icue, id, need, options) {
     entry: ENTRY,
     ...(need.streams.length ? { streams: need.streams } : {}),
     ...(need.actions.length ? { actions: need.actions } : {}),
+    ...(hosts.length ? { hosts } : {}),
     ...(options.length ? { options } : {}),
     ...(size ? { size } : {}),
     ...(canvas.length ? { canvas } : {}),
@@ -176,8 +180,8 @@ function withFonts(files, fonts, report) {
 
 /**
  * @param {{ files: Array<{ path: string, bytes: Buffer }>, shared?: Array<{ path: string, bytes: Buffer }>,
- *   fonts?: Map<string, Buffer>, bridge: Buffer }} input the widget folder, iCUE's `common` folder,
- *   the open fonts (server/assets/fonts/icue), the bridge source
+ *   fonts?: Map<string, Buffer>, bridge: Buffer, net?: Buffer }} input the widget folder, iCUE's `common`
+ *   folder, the open fonts (server/assets/fonts/icue), the bridge source and its network part
  */
 function convertIcueWidget(input) {
   const byPath = new Map(input.files.map((f) => [f.path.replace(/\\/g, '/'), f]));
@@ -185,8 +189,9 @@ function convertIcueWidget(input) {
   if (!icue || typeof icue !== 'object' || !icue.id) return { ok: false, reason: 'bad_manifest' };
   if (!byPath.has(ENTRY)) return { ok: false, reason: 'missing_entry' };
   const id = xenonId(icue.id);
-  const report = { plugins: [], settings: [], handlers: 0, outside: [], skipped: [], fonts: [] };
+  const report = { plugins: [], settings: [], handlers: 0, outside: [], skipped: [], fonts: [], network: [] };
   const need = readPlugins(icue, report);
+  const hosts = hostsOf(icue.permissions, input.files, report);
 
   const html = byPath.get(ENTRY).bytes.toString('utf8');
   const translationFile = byPath.get('translation.json');
@@ -194,7 +199,8 @@ function convertIcueWidget(input) {
     ? jsonOf(translationFile) || {} : {};
   const { options, properties, kept } = toOptions(readProperties(html), readGroups(html), translations);
   report.settings = kept;
-  const page = rewriteHtml(html, { headScripts: [ENV_FILE, BRIDGE_FILE] });
+  const net = hosts.length && input.net ? [NET_FILE] : [];
+  const page = rewriteHtml(html, { headScripts: [ENV_FILE, BRIDGE_FILE, ...net] });
   report.handlers = page.handlers;
   report.outside = page.outside;
 
@@ -204,7 +210,8 @@ function convertIcueWidget(input) {
     plugins: need.globals, properties, translations };
   files.set(ENV_FILE, Buffer.from(envSource(config), 'utf8'));
   files.set(BRIDGE_FILE, input.bridge);
-  const manifest = xenonManifest(icue, id, need, options);
+  if (net.length) files.set(NET_FILE, /** @type {Buffer} */ (input.net));
+  const manifest = xenonManifest(icue, id, need, options, hosts);
   files.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'));
   const out = [...files].map(([relPath, bytes]) => ({ path: relPath, data: Buffer.from(bytes).toString('base64') }));
   return { ok: true, id, manifest, files: out, report };

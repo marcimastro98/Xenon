@@ -38,6 +38,7 @@ const branches = {
       exportable: widgetExportable(p.id),
       catalogVersion: widgetCatalogVersionOf(p.id),
       optionValues: widgetOptionsStore.valuesFor(p),
+      optionAuto: widgetOptionsStore.autoFor(p),
       edition: contentInstalls.editionOf((hub.settings || {}).contentInstalls, p.id),   // init.edition
     }));
     // `skipped` is how many installed packages this scan did not load because

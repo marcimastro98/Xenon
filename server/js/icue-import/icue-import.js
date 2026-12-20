@@ -69,6 +69,7 @@
     if (files) lines.push(t('icue_import_missing_files', '{n} of its files cannot load in Xenon').replace('{n}', String(files)));
     if (report.handlers > 0) lines.push(t('icue_import_missing_handlers', 'Some of its buttons may not respond to a tap'));
     if (report.fonts.length) lines.push(t('icue_import_missing_fonts', 'Some text uses a similar font'));
+    if ((report.network || []).length) lines.push(t('icue_import_missing_network', 'Some addresses it asks for cannot be reached from Xenon'));
     return lines;
   }
 
@@ -76,6 +77,7 @@
     const uses = [];
     if ((res.streams || []).includes('sensors')) uses.push(t('icue_import_uses_sensors', 'your sensors'));
     if ((res.streams || []).includes('media')) uses.push(t('icue_import_uses_media', 'what is playing'));
+    if ((res.hosts || []).length) uses.push(t('icue_import_uses_net', 'data from {hosts}').replace('{hosts}', res.hosts.join(', ')));
     return uses.length ? t('icue_import_uses', 'It shows {what}.').replace('{what}', uses.join(', ')) : '';
   }
 

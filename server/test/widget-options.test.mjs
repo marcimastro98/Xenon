@@ -241,3 +241,24 @@ test('a time zone option takes a zone this engine knows, or "" for the PC\'s own
   assert.deepEqual(set(''), { zone: '' });
   for (const bad of ['Mars/Olympus', '../etc', 'Europe/Rome; x', 'a'.repeat(70)]) assert.equal(set(bad), null, bad);
 });
+
+test('a place option takes a stored Open-Meteo place, or "" for where the PC is', () => {
+  const [opt] = Options.normalizeDeclared([{ id: 'where', kind: 'place', label: 'Place' }]);
+  assert.equal(opt.default, '');
+  const set = (v) => Options.applyChange([opt], {}, 'where', v);
+  assert.deepEqual(set('100001;45.4642;9.1900;Milan, Lombardy, Italy'), { where: '100001;45.4642;9.1900;Milan, Lombardy, Italy' });
+  assert.deepEqual(set(''), { where: '' });
+  for (const bad of ['Milan', '1;91;0;North', '1;0;181;East', '1;0;0;a\u0001b', '1;0;0;' + 'a'.repeat(81), 'x;0;0;A']) {
+    assert.equal(set(bad), null, bad);
+  }
+});
+
+test('places: a geocoding answer becomes one stored text, labelled with its region and country', () => {
+  const Places = require('../widget-options/places.js');
+  const stored = Places.encodePlace({ id: 100001, name: 'Milan', admin1: 'Lombardy', country: 'Italy', latitude: 45.46427, longitude: 9.18951 });
+  assert.equal(stored, '100001;45.4643;9.1895;Milan, Lombardy, Italy');
+  assert.deepEqual(Places.parsePlace(stored), { id: 100001, lat: 45.4643, lon: 9.1895, name: 'Milan, Lombardy, Italy' });
+  assert.equal(Places.encodePlace({ id: 7, name: 'Monaco', admin1: 'Monaco', country: 'Monaco', latitude: 43.7, longitude: 7.4 }), '7;43.7000;7.4000;Monaco, Monaco');
+  assert.equal(Places.encodePlace({ id: 'x', name: 'A', latitude: 1, longitude: 1 }), null);
+  assert.equal(Places.encodePlace({ id: 8, name: 'A;B', latitude: 1, longitude: 1 }), '8;1.0000;1.0000;AB');
+});

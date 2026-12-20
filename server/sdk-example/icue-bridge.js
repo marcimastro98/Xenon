@@ -92,6 +92,7 @@
     if (prop.type === 'switch') return chosen === true;
     if ((prop.type === 'sensors-combobox' || prop.type === 'combobox') && chosen === '') return undefined;   // a sensor or zone left to iCUE's default
     if (prop.type === 'media-selector') return chosen && typeof chosen.url === 'string' ? icueMedia(chosen) : undefined;
+    if (prop.type === 'search-combobox') return chosen && chosen.id ? String(chosen.id) : undefined;   // an Open-Meteo place id
     if ('untouched' in prop && chosen === prop.untouched) return undefined;
     return chosen;
   }
