@@ -101,7 +101,7 @@ test('bridge: hello first, settings in place before the widget runs, then iCUE s
   f.send({ type: 'init', lang: 'it', streams: ['sensors'], options: {} });
   assert.equal(f.run('iCUE_initialized'), false, 'waits for the first sensors before starting');
   f.send({ type: 'data', stream: 'sensors', data: { sensors: SENSORS } });
-  assert.deepEqual(f.run('log').slice(1), ['plugin:true:false', 'icue:/cpu/0/temperature/1']);
+  assert.deepEqual(f.run('log').slice(1), ['plugin:true:false', 'icue:/cpu/0/temperature/1', 'data:true:1'], 'iCUE calls onDataUpdated once after the start');
   assert.equal(f.run('iCUE_initialized'), true);
   assert.equal(f.run('iCUE.iCUELanguage'), 'it');
   assert.deepEqual(f.events, ['icue-channel-ready']);
@@ -163,7 +163,7 @@ test('bridge: with no sensor catalog (a Mac), the system readings stand in, and 
   assert.equal(f.run('iCUE_initialized'), false, 'waits for system too');
   f.send({ type: 'data', stream: 'system', data: { cpuTemp: 48, gpuTemp: null, cpu: 12, memory: { percent: 61 },
     power: { cpu: 20 }, fans: [{ name: 'Pump', kind: 'ctrl', rpm: 2600 }] } });
-  assert.deepEqual(f.run('log').slice(1), ['plugin:true:false', 'icue:xenon/cpu/temperature']);
+  assert.deepEqual(f.run('log').slice(1), ['plugin:true:false', 'icue:xenon/cpu/temperature', 'data:true:1']);
   assert.equal(f.run("plugins.Sensorsdataprovider.getDefaultSensorIdBlock('pump', '')"), 'xenon/fan/0');
   assert.equal(f.run("plugins.Sensorsdataprovider.getDefaultSensorIdBlock('load', '')"), 'xenon/cpu/load');
   f.send({ type: 'data', stream: 'system', data: { cpuTemp: 51 } });
@@ -245,11 +245,17 @@ test("bridge: a clock gets the PC's time zone and hour format, as iCUE gives the
   const metas = `
 <meta name="x-icue-property" content="timeZone" data-label="Zone" data-type="search-combobox"
  data-values="iCUE.allTimeZones()" data-default="iCUE.defaultTimeZone()">
-<meta name="x-icue-property" content="use24" data-label="24h" data-type="switch" data-default="iCUE.default24HourFormat()">`;
-  const f = frame({ plugins: [], metas, widgetCode: "log.push('load:' + timeZone + ':' + typeof use24);" });
+<meta name="x-icue-property" content="timeFormat" data-label="Time Format" data-type="tab-buttons"
+ data-values="[{'key':'12h','value':'12h'},{'key':'24h','value':'24h'}]" data-default="iCUE.default24HourFormat()">`;
+  const f = frame({ plugins: [], metas, widgetCode: "log.push('load:' + timeZone + ':' + timeFormat);" });
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  assert.deepEqual(f.run('log'), [`load:${zone}:boolean`]);
+  // The clocks compare the key ('12h' or '24h'), never a true or false.
+  assert.match(f.run('log')[0], new RegExp(`^load:${zone.replace('+', '\\+')}:(12h|24h)$`));
   f.send({ type: 'init', lang: 'en', streams: [], options: {} });
+  assert.equal(f.run('iCUE.default24HourFormat()'), '12h', 'English counts in 12 hours, like Xenon\'s automatic clock');
+  const it = frame({ plugins: [], metas, widgetCode: '' });
+  it.send({ type: 'init', lang: 'it', streams: [], options: {} });
+  assert.equal(it.run('iCUE.default24HourFormat()'), '24h');
   assert.equal(f.run('iCUE.defaultTimeZone()'), zone);
   assert.ok(f.run('iCUE.allTimeZones()').includes(zone));
   const date = await f.run("iCUE.formatUserLocaleDate('UTC', 'en-GB')");

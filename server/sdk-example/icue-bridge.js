@@ -5,8 +5,8 @@
 //
 // What iCUE does, in the same order: the settings become globals (`window[name]`), then `tr`,
 // `iCUE`, `resourcePath`, the plugins with their `plugin<Name>_initialized` flag and
-// `onInitialized` event, then `iCUE_initialized` and `icueEvents.onICUEInitialized`, then the
-// `icue-channel-ready` event. A later settings change calls `icueEvents.onDataUpdated`.
+// `onInitialized` event, then the `icue-channel-ready` event, then `iCUE_initialized`,
+// `icueEvents.onICUEInitialized` and one `icueEvents.onDataUpdated`; a later settings change calls it again.
 // Plugin getters answer as iCUE does: `method(requestId, ...args)` and the value comes back on
 // the `asyncResponse(requestId, value)` signal; `getDefaultSensorIdBlock` answers at once.
 (function () {
@@ -43,7 +43,7 @@
     if (desc.fn === 'tempUnit') return state.hwUnit === 'f' ? '°F' : '°C';
     if (desc.fn === 'timeZone') return clock.zone();
     if (desc.fn === 'timeZones') return clock.zones();
-    if (desc.fn === 'hour24') return clock.hour24();
+    if (desc.fn === 'hourFormat') return clock.hourFormat();
     if (desc.fn === 'defaultSensor') return sensorsApi.defaultSensor(desc.args[0], desc.args[1]);
     if (desc.arr) return desc.arr.map(evaluate);
     if (desc.obj) {
@@ -210,11 +210,13 @@
   const clock = {
     zone: () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } },
     zones: () => (typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [clock.zone()]),
-    hour24() {
+    // The key of iCUE's Time Format choice ('12h' or '24h'), as the clocks compare it; Xenon's own
+    // automatic clock follows the language the same way.
+    hourFormat() {
       try {
         const cycle = new Intl.DateTimeFormat(state.lang || undefined, { hour: 'numeric' }).resolvedOptions().hourCycle;
-        return cycle === 'h23' || cycle === 'h24';
-      } catch { return true; }
+        return cycle === 'h23' || cycle === 'h24' ? '24h' : '12h';
+      } catch { return '24h'; }
     },
     date(timeZone, locale) {
       const opts = { timeZone: timeZone || clock.zone() };
@@ -236,7 +238,7 @@
       defaultTemperatureUnit: () => (state.hwUnit === 'f' ? '°F' : '°C'),
       defaultTimeZone: clock.zone,
       allTimeZones: clock.zones,
-      default24HourFormat: clock.hour24,
+      default24HourFormat: clock.hourFormat,
       formatUserLocaleDate: (timeZone, locale) => Promise.resolve(clock.date(timeZone, locale)),
     };
   }
@@ -265,9 +267,11 @@
       call((vars[`plugin${name}Events`].get() || {}).onInitialized);
     }
     for (const [name, p] of Object.entries(added)) if (p.start && cfg.plugins.includes(name)) p.start(state.granted);
+    // iCUE's own order (its HtmlDataProvider): the channel-ready event, then the start call, then one data update.
+    document.dispatchEvent(new Event('icue-channel-ready'));
     vars.iCUE_initialized.set(true);
     call((vars.icueEvents.get() || {}).onICUEInitialized);
-    document.dispatchEvent(new Event('icue-channel-ready'));
+    call((vars.icueEvents.get() || {}).onDataUpdated);
   }
 
   function dataArrived(stream) {

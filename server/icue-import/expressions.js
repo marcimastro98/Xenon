@@ -18,7 +18,7 @@ const KNOWN_CALLS = Object.freeze({
   'iCUE.defaultTemperatureUnit': { fn: 'tempUnit', arity: 0 },
   'iCUE.defaultTimeZone': { fn: 'timeZone', arity: 0 },
   'iCUE.allTimeZones': { fn: 'timeZones', arity: 0 },
-  'iCUE.default24HourFormat': { fn: 'hour24', arity: 0 },
+  'iCUE.default24HourFormat': { fn: 'hourFormat', arity: 0 },
   'plugins.Sensorsdataprovider.getDefaultSensorIdBlock': { fn: 'defaultSensor', arity: 2 },
   'window.plugins.Sensorsdataprovider.getDefaultSensorIdBlock': { fn: 'defaultSensor', arity: 2 },
 });
