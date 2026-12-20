@@ -281,3 +281,15 @@
 .cgal-installs:empty { display: none; }
 .cgal-rate { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 2px; }
 .cgal-rate-avg { font-size: 0.8rem; color: var(--text-dim, #8b91a1); }
+
+/* The iCUE line at the top of Installed (js/icue-import/icue-offer.js): only when iCUE is on this PC. */
+.inst-icue {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 14px; padding: 10px 14px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+}
+.inst-icue[hidden] { display: none; }
+/* With nothing installed it sits in the empty block, under its button. */
+.inst-empty .inst-icue { flex-direction: column; text-align: center; max-width: 440px; margin: 28px auto 0; }
+.inst-empty .inst-icue-text { flex: none; text-wrap: balance; }
+.inst-icue-text { margin: 0; flex: 1 1 220px; font-size: 0.82rem; color: var(--text, #e7e9ee); }

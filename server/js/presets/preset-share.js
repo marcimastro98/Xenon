@@ -4775,7 +4775,7 @@
         pageIds: (((HS().dashboardLayout || {}).pages) || []).filter(x => x && x.imported === true && !x.installId).map(x => x.id),
         deckProfiles: (deckInventory.profiles || []).filter(x => !x.installId).map(x => ({ instanceId: x.instanceId, profileId: x.profileId })),
         deckPresetIds: (deckInventory.presets || []).filter(x => !x.installId).map(x => x.presetId),
-        widgetIds: (packages || []).filter(x => x && x.origin === 'import' && !trackedWidgets.has(x.id)).map(x => x.id),
+        widgetIds: (packages || []).filter(x => x && x.origin === 'import' && !trackedWidgets.has(x.id) && !String(x.id).startsWith('icue-')).map(x => x.id),   // an iCUE import (icue-…) has its own row
         ambientSceneIds: (HS().ambientScenes || []).filter(x => x && x.imported === true && !x.installId).map(x => x.id),
         iconPackIds: [], // icon/sound packs postdate receipt tracking — never legacy
         soundPackIds: [],

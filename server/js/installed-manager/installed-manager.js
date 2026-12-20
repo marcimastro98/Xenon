@@ -313,7 +313,7 @@
     // Provenance: only two honest labels — your own work, or a community
     // install. An 'unknown' package gets none; it offers the claim button below.
     if (row.pkg && row.pkg.exportable) head.appendChild(el('span', 'inst-origin is-mine', t('settings_sdk_origin_mine', 'Creato da te')));
-    else if (row.record ? row.record.source === 'catalog' : row.pkg.origin === 'import') head.appendChild(el('span', 'inst-origin', t('settings_sdk_origin_community', 'Dalla community')));
+    else if (row.record ? row.record.source === 'catalog' : row.pkg.origin === 'import') head.appendChild(el('span', 'inst-origin', !row.record && String(row.pkg.id).startsWith('icue-') ? t('installed_origin_icue', 'Da iCUE') : t('settings_sdk_origin_community', 'Dalla community')));
     // Live resource accounting from the host probe (custom-widget.js): a small
     // chip so the user can SEE which installed widget is costing CPU instead of
     // bisecting by uninstall. Only shown once a report exists for this package.
@@ -505,7 +505,7 @@
       const cta = el('button', 'cgal-btn cgal-btn--primary', t('installed_empty_cta', 'Sfoglia lo Store'));
       cta.type = 'button';
       cta.addEventListener('click', () => { if (window.CommunityGallery) window.CommunityGallery.open(); });
-      empty.appendChild(cta);
+      empty.appendChild(cta); if (window.IcueOffer) empty.appendChild(window.IcueOffer.offer());
       frag.appendChild(empty);
       host.replaceChildren(frag);
       return;
@@ -524,7 +524,7 @@
     };
     chips.appendChild(mkChip('', t('gallery_all', 'Tutti')));
     KIND_ORDER.filter((k) => present.has(k)).forEach((k) => chips.appendChild(mkChip(k, t('preset_kind_' + k, k))));
-    frag.appendChild(chips);
+    frag.appendChild(chips); if (window.IcueOffer) frag.appendChild(window.IcueOffer.offer());
 
     // Above the list, not buried under it: a folder that was refused is the
     // reason someone is looking at this tab in the first place.
