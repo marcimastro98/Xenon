@@ -258,6 +258,11 @@ test("bridge: a clock gets the PC's time zone and hour format, as iCUE gives the
   assert.equal(it.run('iCUE.default24HourFormat()'), '24h');
   assert.equal(f.run('iCUE.defaultTimeZone()'), zone);
   assert.ok(f.run('iCUE.allTimeZones()').includes(zone));
+  // A PC set to UTC: the canonical list has no 'UTC', yet the PC's zone is still one of the choices.
+  const utc = frame({ plugins: [], metas, widgetCode: '' });
+  utc.run("const real = Intl; Intl = { ...real, supportedValuesOf: real.supportedValuesOf, DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: 'UTC' }) }) };");
+  utc.send({ type: 'init', lang: 'en', streams: [], options: {} });
+  assert.ok(utc.run('iCUE.allTimeZones()').includes('UTC'));
   const date = await f.run("iCUE.formatUserLocaleDate('UTC', 'en-GB')");
   assert.equal(date, new Date().toLocaleDateString('en-GB', { timeZone: 'UTC' }));
 });

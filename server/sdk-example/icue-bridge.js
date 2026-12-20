@@ -210,7 +210,12 @@
   // What iCUE answers from the PC's own clock: the zone, every zone, 12 or 24 hours, a date.
   const clock = {
     zone: () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } },
-    zones: () => (typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [clock.zone()]),
+    // The PC's own zone is always offered: the canonical list leaves out 'UTC', the zone of a PC set to UTC.
+    zones() {
+      const all = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+      const own = clock.zone();
+      return all.includes(own) ? all : [own, ...all];
+    },
     // The key of iCUE's Time Format choice ('12h' or '24h'), as the clocks compare it; Xenon's own
     // automatic clock follows the language the same way.
     hourFormat() {
