@@ -5,6 +5,8 @@
 // widget's own code, kept only when they fall under a granted domain. A grant of any address, a port
 // or a private address is left out and reported: the proxy cannot offer it.
 
+const { normalizeProxyHost } = require('../widget-sdk/proxy-request.js');
+
 const MAX_HOSTS = 8;   // widget-sdk/manifest-limits.js
 const TEXT_RE = /\.(m?js|html?|json)$/i;
 const URL_HOST_RE = /https?:\/\/([a-z0-9][a-z0-9.-]*[a-z0-9])(?=[/:?#'"`\s)]|$)/gi;
@@ -16,7 +18,7 @@ function grantedDomains(permissions, report) {
   for (const p of Array.isArray(permissions) ? permissions : []) {
     if (p?.type !== 'url') continue;
     const domain = typeof p.domain === 'string' ? p.domain.trim().toLowerCase() : '';
-    if (DOMAIN_RE.test(domain)) out.push(domain);
+    if (DOMAIN_RE.test(domain) && normalizeProxyHost(domain) === domain) out.push(domain);
     else report.network.push(domain || 'any');
   }
   return out;
@@ -38,7 +40,8 @@ function hostsOf(permissions, files, report) {
     if (!TEXT_RE.test(f.path)) continue;
     for (const m of f.bytes.toString('utf8').matchAll(URL_HOST_RE)) {
       const host = m[1].toLowerCase();
-      if (domains.some((d) => under(host, d))) found.add(host);
+      // A name the proxy would refuse is left out, not a reason to refuse the whole widget.
+      if (domains.some((d) => under(host, d)) && normalizeProxyHost(host) === host) found.add(host);
     }
   }
   // A granted domain the code never names is still the one the widget asked for.

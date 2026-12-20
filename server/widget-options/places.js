@@ -18,7 +18,7 @@ const TIMEOUT_MS = 4000;
 const HERE_TTL_MS = 6 * 60 * 60 * 1000;
 const LANG_RE = /^[a-z]{2}$/;
 const NAME_MAX = 80;
-const PLACE_RE = /^(\d{1,12});(-?\d{1,2}(?:\.\d{1,6})?);(-?\d{1,3}(?:\.\d{1,6})?);([^;]{1,80})$/;
+const PLACE_RE = /^([1-9]\d{0,11});(-?\d{1,2}(?:\.\d{1,6})?);(-?\d{1,3}(?:\.\d{1,6})?);([^;]{1,80})$/;
 const FAIL_TTL_MS = 10 * 60 * 1000;   // an unknown place is asked again sooner
 
 /** @param {unknown} v @returns {{ id: number, lat: number, lon: number, name: string } | null} */
@@ -37,7 +37,8 @@ const clean = (s) => [...String(s || '')].filter((ch) => !isControl(ch) && ch !=
 // "Rome, Lazio, Italy": the region only when it says more than the name.
 function labelOf(r) {
   const parts = [r.name, r.admin1 && r.admin1 !== r.name ? r.admin1 : '', r.country].map(clean).filter(Boolean);
-  return parts.join(', ').slice(0, NAME_MAX);
+  // Cut by characters, never inside one, and without a trailing space or comma.
+  return Array.from(parts.join(', ')).slice(0, NAME_MAX).join('').replace(/[\s,]+$/, '');
 }
 
 function encodePlace(r) {
@@ -69,9 +70,7 @@ async function searchPlaces(text, lang) {
 }
 
 // Where the weather is shown for: the person's city, else the PC's own place. Null when unknown.
-async function wherePc(lang) {
-  const settings = await readHubSettings().catch(() => null);
-  const loc = resolveWeatherLocation(settings?.weather);
+async function wherePc(loc, lang) {
   if (loc.mode !== 'auto' && loc.city) {
     const p = await resolveManualWeatherPlace(loc.city, langOf(lang));
     return Number.isFinite(p.lat) ? { lat: p.lat, lon: p.lon, city: p.resolvedCity || loc.city } : null;
@@ -82,23 +81,26 @@ async function wherePc(lang) {
 
 const distance = (a, r) => Math.abs(a.lat - r.latitude) + Math.abs(a.lon - r.longitude);
 
-const here = { byLang: new Map() };
+// One answer per language and weather city: a city changed in Settings is a new question.
+const here = new Map();
 
 /** @returns {Promise<string>} this PC's place as a stored value, '' when it cannot be worked out */
 async function herePlace(lang) {
-  const key = langOf(lang);
-  const cached = here.byLang.get(key);
+  const settings = await readHubSettings().catch(() => null);
+  const loc = resolveWeatherLocation(settings?.weather);
+  const key = `${langOf(lang)}|${loc.mode}|${loc.city}`;
+  const cached = here.get(key);
   if (cached && Date.now() - cached.at < (cached.value ? HERE_TTL_MS : FAIL_TTL_MS)) return cached.value;
   let value = '';
   try {
-    const pc = await wherePc(key);
-    const found = pc?.city ? await geocode(String(pc.city).split(',')[0], key) : [];
+    const pc = await wherePc(loc, langOf(lang));
+    const found = pc?.city ? await geocode(String(pc.city).split(',')[0], langOf(lang)) : [];
     const nearest = found.reduce((best, r) => (!best || distance(pc, r) < distance(pc, best) ? r : best), null);
     value = (nearest && encodePlace(nearest)) || '';
   } catch (e) {
     console.warn('[widget-options] this PC\'s place:', e?.message);
   }
-  here.byLang.set(key, { value, at: Date.now() });
+  here.set(key, { value, at: Date.now() });
   return value;
 }
 

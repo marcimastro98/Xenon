@@ -236,7 +236,7 @@ test('options: a media selector is a media option taking the kinds its filters n
 test('hosts: an iCUE domain grant becomes the exact names the widget calls under it', () => {
   const { hostsOf } = require('../icue-import/hosts.js');
   const code = { path: 'index.html', bytes: Buffer.from(`fetch("https://api.example.com/v1/x"); fetch('https://geo.example.com/q?a=1');
-    fetch("https://elsewhere.test/track"); // not granted`) };
+    fetch("https://elsewhere.test/track"); fetch('https://a..example.com/'); // not granted, not a name`) };
   const report = { network: [] };
   const grant = [{ type: 'url', domain: 'example.com' }, { type: 'url', domain: 'unused.example.org' }, { type: 'url', domain: '*' }, { type: 'file' }];
   assert.deepEqual(hostsOf(grant, [code], report), ['api.example.com', 'geo.example.com', 'unused.example.org'],
@@ -256,6 +256,7 @@ test('convert: a widget that reaches the network gets its hosts and the fetch ov
   assert.ok(res.ok);
   assert.deepEqual(res.manifest.hosts, ['api.example.com']);
   assert.deepEqual(res.manifest.options.map((o) => [o.id, o.kind, o.default]), [['where', 'place', '']]);
+  assert.ok(res.manifest.streams.includes('weather'), 'a place asks for the weather, the consent that says where the PC is');
   const html = Buffer.from(res.files.find((f) => f.path === 'index.html').data, 'base64').toString('utf8');
   assert.match(html, /xenon-icue\/bridge\.js"><\/script><script src="xenon-icue\/net\.js">/);
   assert.equal(validateWidgetPayload({ id: res.id, files: res.files }).ok, true);

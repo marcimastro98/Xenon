@@ -4371,6 +4371,7 @@ module.exports = {
   icue_import_uses: 'Mostra {what}.',
   icue_import_uses_sensors: 'i tuoi sensori',
   icue_import_uses_media: 'cosa stai ascoltando',
+  icue_import_uses_place: 'dove si trova il tuo PC',
   icue_import_uses_net: 'dati da {hosts}',
   icue_import_missing_network: 'Alcuni indirizzi che chiede non si possono raggiungere da Xenon',
   icue_import_missing_title: 'Cosa non funziona ancora',

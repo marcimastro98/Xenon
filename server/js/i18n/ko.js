@@ -4365,6 +4365,7 @@ module.exports = {
   icue_import_uses: '표시 내용: {what}',
   icue_import_uses_sensors: '센서',
   icue_import_uses_media: '재생 중인 미디어',
+  icue_import_uses_place: 'PC가 있는 위치',
   icue_import_uses_net: '{hosts}의 데이터',
   icue_import_missing_network: '요청하는 일부 주소는 Xenon에서 연결할 수 없습니다',
   icue_import_missing_title: '아직 작동하지 않는 것',

@@ -4365,6 +4365,7 @@ module.exports = {
   icue_import_uses: '显示：{what}。',
   icue_import_uses_sensors: '你的传感器',
   icue_import_uses_media: '正在播放的内容',
+  icue_import_uses_place: '你的电脑所在位置',
   icue_import_uses_net: '来自 {hosts} 的数据',
   icue_import_missing_network: '它请求的部分地址无法从 Xenon 访问',
   icue_import_missing_title: '暂时无法使用的部分',

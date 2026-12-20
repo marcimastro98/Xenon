@@ -4339,6 +4339,7 @@ module.exports = {
   icue_import_uses: 'Показывает: {what}.',
   icue_import_uses_sensors: 'ваши датчики',
   icue_import_uses_media: 'что сейчас играет',
+  icue_import_uses_place: 'где находится ваш ПК',
   icue_import_uses_net: 'данные с {hosts}',
   icue_import_missing_network: 'Некоторые адреса, которые он запрашивает, недоступны из Xenon',
   icue_import_missing_title: 'Что пока не работает',

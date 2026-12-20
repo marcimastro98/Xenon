@@ -12,7 +12,10 @@ const Options = require('./options.js');
 const WidgetMedia = require('../widget-media/store.js');
 const Places = require('./places.js');
 
-// deps: { dataDir, packages() → Promise<[{ id, name, options }]>, announce(pkgId), lang() → the app's language }
+// deps: { dataDir, packages() → Promise<[{ id, name, options }]>, announce(pkgId), lang() → the app's
+// language }
+const HERE_RECHECK_MS = 2 * 60 * 1000;   // how often the PC's place is asked again (places.js keeps it)
+
 function createWidgetOptions({ dataDir, packages, announce, lang = () => 'en' }) {
   const file = path.join(dataDir, 'widget-options.json');
   let stored = {};
@@ -72,21 +75,26 @@ function createWidgetOptions({ dataDir, packages, announce, lang = () => 'en' })
   }
 
   // What a `place` option left empty stands for: this PC's place, worked out in the background
-  // (places.js). Until it is known the option is empty; once known, the widgets that offer one
-  // are told, as for a change.
-  let here = { lang: null, value: '', asking: false };   // lang null: not asked yet
+  // (places.js, which keeps the answer and asks again after a failure or a new weather city). Until
+  // it is known the option is empty; once known or changed, the widgets that offer one are told, as
+  // for a change. The list goes to the dashboard only; it hands the place to a widget allowed the
+  // weather, the consent that covers where the PC is (js/custom-widget/option-values.js).
+  let here = { lang: null, value: '', asking: false, at: 0 };   // lang null: not asked yet
+  function refreshHere() {
+    const want = lang() || 'en';
+    if (here.asking || (here.lang === want && Date.now() - here.at < HERE_RECHECK_MS)) return;
+    here.asking = true;
+    Places.herePlace(want).then((value) => {
+      const changed = value !== here.value;
+      here = { lang: want, value, asking: false, at: Date.now() };
+      if (changed) packages().then((all) => (all || []).forEach((p) => { if ((p.options || []).some((o) => o.kind === 'place')) announce(p.id); }));
+    }, () => { here = { ...here, asking: false, at: Date.now() }; });
+  }
+
   function autoFor(pkg) {
     const places = (pkg && Array.isArray(pkg.options) ? pkg.options : []).filter((o) => o.kind === 'place');
     if (!places.length) return {};
-    const want = lang() || 'en';
-    if (here.lang !== want && !here.asking) {
-      here.asking = true;
-      Places.herePlace(want).then((value) => {
-        const changed = value !== here.value;
-        here = { lang: want, value, asking: false };
-        if (changed) packages().then((all) => (all || []).forEach((p) => { if ((p.options || []).some((o) => o.kind === 'place')) announce(p.id); }));
-      }, () => { here.asking = false; });
-    }
+    refreshHere();
     return Object.fromEntries(places.map((o) => [o.id, here.value]));
   }
 

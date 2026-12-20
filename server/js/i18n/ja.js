@@ -4365,6 +4365,7 @@ module.exports = {
   icue_import_uses: '表示内容: {what}',
   icue_import_uses_sensors: 'センサー',
   icue_import_uses_media: '再生中のメディア',
+  icue_import_uses_place: 'PC の場所',
   icue_import_uses_net: '{hosts} のデータ',
   icue_import_missing_network: '要求するアドレスの一部は Xenon から接続できません',
   icue_import_missing_title: 'まだ動かないもの',

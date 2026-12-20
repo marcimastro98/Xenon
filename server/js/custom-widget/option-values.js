@@ -2,12 +2,13 @@
 // - a picked picture or video (`media` option, server/widget-media/) becomes its address under the
 //   widget's own files, so a paired phone loads it too, with its kind and size; null when none;
 // - a place (`place` option, server/widget-options/places.js) becomes { id, name, lat, lon }, the
-//   PC's own place when the person left it empty (`optionAuto`); null when that is not known yet.
+//   PC's own place when the person left it empty (`optionAuto`), only for a widget allowed the
+//   weather (it says where the PC is); null when not allowed or not known yet.
 (() => {
   'use strict';
 
   const MEDIA_RE = /^[a-z][a-zA-Z0-9_-]{0,31}\.[a-f0-9]{8}\.(\d{1,5})x(\d{1,5})\.(jpe?g|png|webp|gif|webm|mp4)$/;
-  const PLACE_RE = /^(\d{1,12});(-?\d{1,2}(?:\.\d{1,6})?);(-?\d{1,3}(?:\.\d{1,6})?);([^;]{1,80})$/;
+  const PLACE_RE = /^([1-9]\d{0,11});(-?\d{1,2}(?:\.\d{1,6})?);(-?\d{1,3}(?:\.\d{1,6})?);([^;]{1,80})$/;
 
   function mediaValue(assetBase, name) {
     const m = typeof name === 'string' ? MEDIA_RE.exec(name) : null;
@@ -21,10 +22,13 @@
     return m ? { id: Number(m[1]), name: m[4], lat: Number(m[2]), lon: Number(m[3]) } : null;
   }
 
-  /** @param {{ options?: unknown, optionValues?: unknown, optionAuto?: unknown } | null} pkg @param {string} assetBase */
-  function valuesOf(pkg, assetBase) {
+  /**
+   * @param {{ options?: unknown, optionValues?: unknown, optionAuto?: unknown } | null} pkg
+   * @param {string} assetBase @param {boolean} mayLocate the widget was allowed the weather
+   */
+  function valuesOf(pkg, assetBase, mayLocate) {
     const v = pkg?.optionValues;
-    const auto = pkg?.optionAuto && typeof pkg.optionAuto === 'object' ? pkg.optionAuto : {};
+    const auto = mayLocate && pkg?.optionAuto && typeof pkg.optionAuto === 'object' ? pkg.optionAuto : {};
     const out = v && typeof v === 'object' && !Array.isArray(v) ? { ...v } : {};
     for (const o of (pkg && Array.isArray(pkg.options) ? pkg.options : [])) {
       if (o?.kind === 'media') out[o.id] = mediaValue(assetBase, out[o.id]);

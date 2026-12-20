@@ -77,6 +77,7 @@
     const uses = [];
     if ((res.streams || []).includes('sensors')) uses.push(t('icue_import_uses_sensors', 'your sensors'));
     if ((res.streams || []).includes('media')) uses.push(t('icue_import_uses_media', 'what is playing'));
+    if ((res.streams || []).includes('weather')) uses.push(t('icue_import_uses_place', 'where your PC is'));
     if ((res.hosts || []).length) uses.push(t('icue_import_uses_net', 'data from {hosts}').replace('{hosts}', res.hosts.join(', ')));
     return uses.length ? t('icue_import_uses', 'It shows {what}.').replace('{what}', uses.join(', ')) : '';
   }

@@ -40,7 +40,6 @@
       const v = input.value.trim();
       if (v && !isZone(v)) { input.classList.add('invalid'); return; }
       input.classList.remove('invalid');
-      input.scrollLeft = 0;   // a long place name shows from its start, the city first
       const before = values[o.id];
       values[o.id] = v;
       input.value = v;
@@ -51,7 +50,12 @@
 
   // ── A place: searched by name (server/widget-options/places.js); empty is where the PC is ──
   const PLACE_NAME = (v) => (typeof v === 'string' && v.split(';').length >= 4 ? v.split(';').slice(3).join(';') : '');
-  const appLang = () => (typeof hubSettings === 'object' && hubSettings && /^[a-z]{2}$/.test(hubSettings.language) ? hubSettings.language : 'en');
+  // The app's language, or the browser's when it follows the browser (an empty setting).
+  const appLang = () => {
+    const set = typeof hubSettings === 'object' && hubSettings ? hubSettings.language : '';
+    const code = String(set || navigator.language || '').slice(0, 2).toLowerCase();
+    return /^[a-z]{2}$/.test(code) ? code : 'en';
+  };
   let placeLists = 0;
 
   function placeField(line, name, o, values, change, pkg) {
@@ -86,6 +90,7 @@
       const v = typed ? found.get(typed) : '';
       if (v === undefined) { if (PLACE_NAME(values[o.id]) !== typed) input.classList.add('invalid'); return; }
       input.classList.remove('invalid');
+      input.scrollLeft = 0;   // a long place name shows from its start, the city first
       input.scrollLeft = 0;   // a long place name shows from its start, the city first
       const before = values[o.id];
       values[o.id] = v;

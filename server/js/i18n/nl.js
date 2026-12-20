@@ -4361,6 +4361,7 @@ module.exports = {
   icue_import_uses: 'Hij toont {what}.',
   icue_import_uses_sensors: 'je sensoren',
   icue_import_uses_media: 'wat er speelt',
+  icue_import_uses_place: 'waar je pc staat',
   icue_import_uses_net: 'gegevens van {hosts}',
   icue_import_missing_network: 'Sommige adressen die het vraagt zijn vanuit Xenon niet bereikbaar',
   icue_import_missing_title: 'Wat nog niet werkt',

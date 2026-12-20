@@ -211,6 +211,8 @@ function convertIcueWidget(input) {
   files.set(ENV_FILE, Buffer.from(envSource(config), 'utf8'));
   files.set(BRIDGE_FILE, input.bridge);
   if (net.length) files.set(NET_FILE, /** @type {Buffer} */ (input.net));
+  // A place left empty is where the PC is: the widget asks for the weather, the consent that covers it.
+  if (options.some((o) => o.kind === 'place') && !need.streams.includes('weather')) need.streams.push('weather');
   const manifest = xenonManifest(icue, id, need, options, hosts);
   files.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'));
   const out = [...files].map(([relPath, bytes]) => ({ path: relPath, data: Buffer.from(bytes).toString('base64') }));

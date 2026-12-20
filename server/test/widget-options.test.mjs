@@ -248,7 +248,7 @@ test('a place option takes a stored Open-Meteo place, or "" for where the PC is'
   const set = (v) => Options.applyChange([opt], {}, 'where', v);
   assert.deepEqual(set('100001;45.4642;9.1900;Milan, Lombardy, Italy'), { where: '100001;45.4642;9.1900;Milan, Lombardy, Italy' });
   assert.deepEqual(set(''), { where: '' });
-  for (const bad of ['Milan', '1;91;0;North', '1;0;181;East', '1;0;0;a\u0001b', '1;0;0;' + 'a'.repeat(81), 'x;0;0;A']) {
+  for (const bad of ['Milan', '0;1;1;Zero', '1;91;0;North', '1;0;181;East', '1;0;0;a\u0001b', '1;0;0;' + 'a'.repeat(81), 'x;0;0;A']) {
     assert.equal(set(bad), null, bad);
   }
 });
@@ -261,4 +261,42 @@ test('places: a geocoding answer becomes one stored text, labelled with its regi
   assert.equal(Places.encodePlace({ id: 7, name: 'Monaco', admin1: 'Monaco', country: 'Monaco', latitude: 43.7, longitude: 7.4 }), '7;43.7000;7.4000;Monaco, Monaco');
   assert.equal(Places.encodePlace({ id: 'x', name: 'A', latitude: 1, longitude: 1 }), null);
   assert.equal(Places.encodePlace({ id: 8, name: 'A;B', latitude: 1, longitude: 1 }), '8;1.0000;1.0000;AB');
+  const long = Places.encodePlace({ id: 9, name: 'A'.repeat(78), country: 'Italy', latitude: 1, longitude: 1 });
+  assert.equal(long, `9;1.0000;1.0000;${'A'.repeat(78)}`, 'cut without a trailing comma');
+});
+
+test("the PC's place is worked out in the background, and a failed lookup is asked again", async (t) => {
+  const Places = require('../widget-options/places.js');
+  const answers = ['', '100001;45.4643;9.1895;Milan, Lombardy, Italy'];
+  let calls = 0;
+  t.mock.method(Places, 'herePlace', async () => answers[Math.min(calls++, answers.length - 1)]);
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+  const pkgs = [{ id: 'w', options: [{ id: 'city', kind: 'place', label: 'City' }] }, { id: 'n', options: [{ id: 'on', kind: 'toggle', label: 'On' }] }];
+  const told = [];
+  const dir = mkdtempSync(path.join(tmpdir(), 'wopt-place-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const s = createWidgetOptions({ dataDir: dir, packages: async () => pkgs, announce: (id) => told.push(id), lang: () => '' });
+  const tick = () => new Promise((r) => setImmediate(r));
+  assert.deepEqual(s.autoFor(pkgs[1]), {}, 'no place option, nothing asked');
+  assert.equal(calls, 0);
+  s.autoFor(pkgs[0]); await tick();
+  assert.deepEqual(s.autoFor(pkgs[0]), { city: '' }, 'the first lookup failed');
+  s.autoFor(pkgs[0]); await tick();
+  assert.equal(calls, 1, 'not asked again at once');
+  t.mock.timers.tick(3 * 60 * 1000);
+  s.autoFor(pkgs[0]); await tick(); await tick();
+  assert.equal(calls, 2, 'asked again after a while');
+  assert.deepEqual(s.autoFor(pkgs[0]), { city: '100001;45.4643;9.1895;Milan, Lombardy, Italy' });
+  assert.ok(told.includes('w') && !told.includes('n'), 'widgets with a place are told it changed');
+});
+
+test("a widget gets the PC's place only when it was allowed the weather", () => {
+  const win = { location: { href: 'http://127.0.0.1:3030/' } };
+  new Function('window', 'URL', src('js/custom-widget/option-values.js'))(win, URL);
+  const { valuesOf } = win.CustomWidgetOptionValues;
+  const pkg = { options: [{ id: 'city', kind: 'place' }], optionValues: { city: '' }, optionAuto: { city: '100001;45.4643;9.1895;Milan' } };
+  assert.equal(valuesOf(pkg, '/sdk/widget/w/', false).city, null);
+  assert.deepEqual(JSON.parse(JSON.stringify(valuesOf(pkg, '/sdk/widget/w/', true).city)), { id: 100001, name: 'Milan', lat: 45.4643, lon: 9.1895 });
+  const chosen = { ...pkg, optionValues: { city: '7;43.7000;7.4000;Monaco' } };
+  assert.equal(valuesOf(chosen, '/sdk/widget/w/', false).city.name, 'Monaco', 'a city the person picked is not the PC\'s place');
 });

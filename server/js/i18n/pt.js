@@ -4310,6 +4310,7 @@ module.exports = {
   icue_import_uses: 'Mostra {what}.',
   icue_import_uses_sensors: 'os teus sensores',
   icue_import_uses_media: 'o que está a tocar',
+  icue_import_uses_place: 'onde o seu PC está',
   icue_import_uses_net: 'dados de {hosts}',
   icue_import_missing_network: 'Alguns endereços que pede não podem ser alcançados a partir do Xenon',
   icue_import_missing_title: 'O que ainda não funciona',
