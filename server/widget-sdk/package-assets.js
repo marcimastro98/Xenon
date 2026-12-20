@@ -3,6 +3,7 @@
 // files read back for sharing within their size limits.
 
 const fs = require('node:fs');
+const { MEDIA_FOLDER } = require('../widget-media/store.js');
 const path = require('node:path');
 const { WIDGET_ID_RE, SEGMENT_RE, ASSET_MIME } = require('./package-names.js');
 const { isReservedAsset } = require('./frame-scripts.js');
@@ -24,6 +25,7 @@ function resolveAsset(rootDir, id, relPath) {
   // The probe filename is reserved: it is served from memory by the route, and
   // a package file by that name must never shadow it from disk.
   if (isReservedAsset(segments[segments.length - 1])) return null;
+  if (segments[0] === MEDIA_FOLDER) return null;   // the person's own pictures (widget-media/)
   const ext = path.extname(segments[segments.length - 1]).toLowerCase();
   if (!ASSET_MIME[ext]) return null;
   const base = path.join(rootDir, id);

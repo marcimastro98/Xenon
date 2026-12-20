@@ -31,6 +31,7 @@ const FEATURES = Object.freeze([
   require('./antigravity/routes.js'),
   require('./audio/routes-sonar.js'),
   require('./screens/routes-monitors.js'),
+  require('./widget-media/routes.js'),
 ]);
 
 const ROUTES = new Map(FEATURES.flatMap((f) => Object.entries(f.routes)));

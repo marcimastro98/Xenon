@@ -68,7 +68,19 @@
     return undefined;
   }
 
-  const FALLBACK = { switch: false, textfield: '', color: '#ffffff', 'media-selector': '' };
+  const FALLBACK = { switch: false, textfield: '', color: '#ffffff' };
+
+  // A picked picture or video as iCUE describes one (MediaViewer in common/tools): here it fills
+  // the widget, centered, measured against the widget's size now (`base*`), so it scales with it.
+  function icueMedia(m) {
+    const bw = Math.max(1, window.innerWidth || 0);
+    const bh = Math.max(1, window.innerHeight || 0);
+    const scale = Math.max(bw / m.width, bh / m.height);
+    return {
+      pathToAsset: m.url, scale, angle: 0, baseWidth: bw, baseHeight: bh,
+      positionX: (bw - m.width * scale) / 2, positionY: (bh - m.height * scale) / 2,
+    };
+  }
 
   // The value the person chose in Xenon, or undefined where iCUE's own default applies: a list on
   // Automatic, a sensor left to the widget, a color, number or text whose default is worked out
@@ -79,6 +91,7 @@
     if (prop.keys) return chosen === 'auto' ? undefined : prop.keys[Number(String(chosen).slice(1))];
     if (prop.type === 'switch') return chosen === true;
     if (prop.type === 'sensors-combobox' && chosen === '') return undefined;
+    if (prop.type === 'media-selector') return chosen && typeof chosen.url === 'string' ? icueMedia(chosen) : undefined;
     if ('untouched' in prop && chosen === prop.untouched) return undefined;
     return chosen;
   }
@@ -86,6 +99,7 @@
   function valueOf(prop) {
     const chosen = chosenOf(prop);
     if (chosen !== undefined) return chosen;
+    if (prop.type === 'media-selector') return undefined;   // none picked: iCUE leaves it undefined
     const v = evaluate(prop.default);
     if (v !== undefined) return v;
     if (prop.type === 'slider') return typeof prop.min === 'number' ? prop.min : 0;
@@ -322,6 +336,18 @@
     applyData(cfg.properties.filter((p) => p.option).map((p) => p.name));
     call((vars.icueEvents.get() || {}).onDataUpdated);
   }
+
+  // A picture fills the widget at its new size too.
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const media = cfg.properties.filter((p) => p.type === 'media-selector' && p.option).map((p) => p.name);
+      if (!state.started || !media.length) return;
+      applyData(media);
+      call((vars.icueEvents.get() || {}).onDataUpdated);
+    }, 150);
+  });
 
   window.addEventListener('message', (e) => {
     if (e.source !== window.parent) return;

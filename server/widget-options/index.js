@@ -9,6 +9,7 @@ const path = require('path');
 const fsp = require('fs').promises;
 const { writeFileAtomic } = require('../files/atomic-write');
 const Options = require('./options.js');
+const WidgetMedia = require('../widget-media/store.js');
 
 // deps: { dataDir, packages() → Promise<[{ id, name, options }]>, announce(pkgId) }
 function createWidgetOptions({ dataDir, packages, announce }) {
@@ -50,6 +51,10 @@ function createWidgetOptions({ dataDir, packages, announce }) {
     await writeFileAtomic(file, JSON.stringify(all));
     stored = all;
     try { announce(pkgId); } catch { /* the value is saved; surfaces read it at their next mount */ }
+    // A picture replaced or cleared is not kept: only the files the values name stay.
+    if ((pkg.options || []).some((o) => o.kind === 'media')) {
+      WidgetMedia.prune(pkgId, Object.values(next).filter((v) => WidgetMedia.parseName(v))).catch((e) => console.warn('[widget-media] prune', e.message));
+    }
     return { ok: true, values: next };
   }
 

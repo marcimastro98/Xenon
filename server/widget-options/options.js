@@ -1,11 +1,13 @@
 // A Store widget's own choices, shown by Xenon in the menu's panel of that widget
 // (manifest `options`, docs/WIDGET_SDK.md §4e-ter): switches, lists, colors, numbers on a
-// slider, short texts and a sensor, set there and handed to the widget in `init.options`. Read from a manifest and
+// slider, short texts, a sensor and a picture or video of the person's, set there and handed to the widget in `init.options`. Read from a manifest and
 // from a stored file, so everything is checked here and nothing is trusted. Shared
 // by the package scan, the store and the menu (one normalizer, one stored shape).
 'use strict';
 
-const KINDS = Object.freeze(['toggle', 'select', 'color', 'number', 'text', 'sensor', 'group']);
+const { parseName: parseMediaName } = require('../widget-media/store.js');
+
+const KINDS = Object.freeze(['toggle', 'select', 'color', 'number', 'text', 'sensor', 'media', 'group']);
 const MAX_OPTIONS = 48;
 const MAX_CHOICES = 32;
 const TEXT_MAX = 200;
@@ -13,6 +15,8 @@ const COLOR_RE = /^#[0-9a-f]{6}$/;
 const SENSOR_ID_RE = /^[A-Za-z0-9][A-Za-z0-9/_.:#-]{0,119}$/;
 // The readings a sensor option can ask for (the `sensors` stream's kinds); any other is dropped.
 const SENSOR_OF = Object.freeze(['temperature', 'load', 'fan', 'pump', 'power', 'voltage', 'clock']);
+// What a media option takes; both when it names neither.
+const MEDIA_ACCEPT = Object.freeze(['image', 'video']);
 const LABEL_MAX = 60;
 const ID_RE = /^[a-z][a-zA-Z0-9_-]{0,31}$/;
 const LANG_RE = /^[a-z]{2}$/;
@@ -80,6 +84,10 @@ function kindFields(base, raw) {
     case 'number': return numberOption(base, raw);
     case 'text': return { ...base, default: cleanTextValue(raw.default) || '' };
     case 'sensor': return { ...base, default: '', ...(SENSOR_OF.includes(raw.of) ? { of: raw.of } : {}) };
+    case 'media': {
+      const accept = Array.isArray(raw.accept) ? MEDIA_ACCEPT.filter((a) => raw.accept.includes(a)) : [];
+      return { ...base, default: '', accept: accept.length ? accept : [...MEDIA_ACCEPT] };
+    }
     default: {
       const choices = cleanChoices(raw.choices);
       if (!choices) return null;
@@ -115,6 +123,14 @@ function normalizeDeclared(raw) {
 
 const settable = (declared) => declared.filter((o) => o.kind !== 'group');
 
+// A file this option keeps (widget-media/store.js), of a kind it takes.
+function mediaFits(opt, v) {
+  const m = parseMediaName(v);
+  if (!m || m.option !== opt.id) return false;
+  const kind = ['.webm', '.mp4'].includes(m.ext) ? 'video' : 'image';
+  return opt.accept.includes(kind);
+}
+
 function validValue(opt, v) {
   switch (opt.kind) {
     case 'toggle': return typeof v === 'boolean';
@@ -122,6 +138,7 @@ function validValue(opt, v) {
     case 'number': return typeof v === 'number' && Number.isFinite(v) && v >= opt.min && v <= opt.max;
     case 'text': return typeof v === 'string' && v.length <= TEXT_MAX && stripControl(v) === v;
     case 'sensor': return v === '' || (typeof v === 'string' && SENSOR_ID_RE.test(v));
+    case 'media': return v === '' || mediaFits(opt, v);
     default: return opt.choices.some((c) => c.value === v);
   }
 }
@@ -164,6 +181,7 @@ function describe(declared, values) {
     ...(o.kind === 'select' ? { choices: o.choices.map((c) => c.value) } : {}),
     ...(o.kind === 'number' ? { min: o.min, max: o.max, step: o.step, ...(o.unit ? { unit: o.unit } : {}) } : {}),
     ...(o.kind === 'sensor' && o.of ? { of: o.of } : {}),
+    ...(o.kind === 'media' ? { accept: o.accept } : {}),
   }));
 }
 

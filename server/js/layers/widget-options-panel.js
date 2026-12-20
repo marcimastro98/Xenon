@@ -92,7 +92,7 @@
   function fieldLine(pkg, o, values) {
     if (o.kind === 'select') return listLine(pkg, o, values);
     const change = (id, value, undo) => window.WidgetOptionsPanel.change(pkg, id, value, undo);
-    return window.WidgetOptionFields ? window.WidgetOptionFields.field(words(o.label), o, values, change) : null;
+    return window.WidgetOptionFields ? window.WidgetOptionFields.field(words(o.label), o, values, change, pkg) : null;
   }
 
   // Each group under its heading, the options that have none first; in a group its controls as

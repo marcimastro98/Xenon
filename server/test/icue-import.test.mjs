@@ -219,3 +219,14 @@ test('xenonId: any iCUE id becomes a valid package folder name', () => {
   assert.equal(xenonId('Com.Example.My_Widget!'), 'icue-com-example-my-widget');
   assert.ok(/^[a-z0-9][a-z0-9-]{1,40}$/.test(xenonId('a.'.repeat(60))));
 });
+
+test('options: a media selector is a media option taking the kinds its filters name', () => {
+  const page = `<!DOCTYPE html><html><head>
+    <meta name="x-icue-property" content="bg" data-label="'Image'" data-type="media-selector" data-filters="['*.webm', '*.mp4', '*.png', '*.jpg']">
+    <meta name="x-icue-property" content="pic" data-label="'Picture'" data-type="media-selector" data-filters="['*.png', '*.jpeg']">
+    <meta name="x-icue-property" content="any" data-label="'Any'" data-type="media-selector">
+  </head><body></body></html>`;
+  const { options, kept } = toOptions(readProperties(page), [], {});
+  assert.deepEqual(options.map((o) => [o.kind, o.accept]), [['media', ['image', 'video']], ['media', ['image']], ['media', ['image', 'video']]]);
+  assert.deepEqual(kept, []);
+});

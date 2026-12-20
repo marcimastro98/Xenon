@@ -1365,6 +1365,7 @@ const { writeFileAtomic } = require('./files/atomic-write');
 // transfer download all answer through it, so seeking cannot work in one place
 // and quietly not in another.
 const { serveFileRange } = require('./http/http-range');
+const WidgetMediaStore = require('./widget-media/store.js'); const { serveWidgetMedia } = require('./widget-media/serve.js');
 
 const BACKGROUND_EXT_BY_MIME = new Map([...BACKGROUND_MIME_BY_EXT.entries()].map(([ext, mime]) => [mime, ext]));
 
@@ -4289,7 +4290,7 @@ const CSRF_MUTATION_PATHS = new Set([
   '/update/auto/postpone',
   // Marks What's New and the fixes of a release as read. A page on another site
   // could otherwise make sure the user never hears about an update. The hints, screens-off, pump screens and Bit the same.
-  '/update/notice-seen', '/hints/seen', '/hints/reset', '/screens-off', '/pump', '/pump/hello', '/pump/here', '/pump/colors', '/pump/picture', '/api/lighting/icue-import', '/api/bit/hatch', '/api/bit/wear', '/api/bit/name', '/api/bit/prefs', '/api/bit/seen', '/api/bit/talk', '/api/bit/publish', '/api/bit/claim', '/api/bit/buy', '/api/bit/perk', '/api/home/cameras/consent', '/api/usage/mark', '/api/checkin/filed', '/api/checkin/answer', '/sdk/icue/convert',
+  '/update/notice-seen', '/hints/seen', '/hints/reset', '/screens-off', '/pump', '/pump/hello', '/pump/here', '/pump/colors', '/pump/picture', '/api/lighting/icue-import', '/api/bit/hatch', '/api/bit/wear', '/api/bit/name', '/api/bit/prefs', '/api/bit/seen', '/api/bit/talk', '/api/bit/publish', '/api/bit/claim', '/api/bit/buy', '/api/bit/perk', '/api/home/cameras/consent', '/api/usage/mark', '/api/checkin/filed', '/api/checkin/answer', '/sdk/icue/convert', '/widget-options/media',
   // Bit's messages: filing one, or spending the day's on a page nobody sees, is
   // not something another site may do for the user.
   '/bit/messages/file',
@@ -6230,13 +6231,10 @@ const handleRequest = async (req, res) => {
     await widgetSdkPackagesBranches['DELETE /sdk/widget/*'](req, res, { json, err500, reqPath, urlObj, isRemote }, { recordWidgetOrigin, refreshSdkScan, trialVault, updateLayersSetting });
 
   } else if (req.method === 'GET' && (reqPath.startsWith('/sdk/widget/') || reqPath.startsWith(remoteAccessLib.WIDGET_ASSET_PREFIX))) {
-    // Sandboxed widget assets. resolveAsset() is the trust boundary (package id
-    // + per-segment validation + extension allowlist + prefix check), and EVERY
-    // response carries WIDGET_CSP: `sandbox allow-scripts` keeps the document
-    // sandboxed even when navigated to directly, and `connect-src 'none'`
-    // blocks all network from widget code — a sandboxed iframe fetches with
-    // Origin:null, which isAllowedRequest() accepts for the iCUE WebView, so
-    // this CSP is the layer that keeps widget code away from the local API.
+    // Sandboxed widget assets. resolveAsset() is the trust boundary (package id + per-segment
+    // checks + extension allowlist + prefix check), and EVERY response carries WIDGET_CSP: the
+    // sandbox holds even when navigated to directly, and `connect-src 'none'` keeps widget code
+    // (Origin:null, accepted for the iCUE WebView) away from the local API.
     //
     // Two spellings, ONE body below. `/sdk/wk/<key>/<pkg>/<file>` is the same
     // tree addressed with the paired device's asset capability in the path,
@@ -6267,10 +6265,11 @@ const handleRequest = async (req, res) => {
     // A trial package is served from the vault's memory, and only while the
     // trial runs; an installed copy of the same id is served from disk instead.
     const reservedAsset = sdkWidgets.isReservedAsset(probePath);
-    const trialPkg = m && !reservedAsset
+    const mediaFile = m ? WidgetMediaStore.fileOf(m[1], probePath) : null;   // a picture picked for its options
+    const trialPkg = m && !reservedAsset && !mediaFile
       && (await sdkPackagesCached()).packages.some((p) => p.id === m[1] && p.trial === true);
     const trialFile = trialPkg ? await trialVault.asset(m[1], m[2]) : null;
-    const abs = (m && !trialPkg && !reservedAsset)
+    const abs = (m && !trialPkg && !reservedAsset && !mediaFile)
       ? sdkWidgets.resolveAsset(SDK_WIDGETS_DIR, m[1], m[2]) : null;
     if (trialFile) {
       res.writeHead(200, {
@@ -6281,6 +6280,7 @@ const handleRequest = async (req, res) => {
       });
       res.end(trialFile.mime.startsWith('text/html')
         ? sdkWidgets.prepareWidgetHtml(trialFile.bytes.toString('utf8'), sdkWidgets.widgetAssetRoot(reqPath)) : trialFile.bytes);
+    } else if (mediaFile) { await serveWidgetMedia(req, res, mediaFile, widgetCsp);
     } else if (m && reservedAsset) {
       res.writeHead(200, {
         'Content-Type': 'text/javascript; charset=utf-8',

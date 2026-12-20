@@ -1,5 +1,5 @@
 // The controls of a Store widget's options beyond a switch and a list (widget-options/options.js):
-// a color, a number on a slider, a short text and a sensor. Each one shows the change at once and
+// a color, a number on a slider, a short text, a sensor and a picture or video of the person's. Each one shows the change at once and
 // hands it to `change(id, value, undo)`, which saves it and puts the control back if it was refused.
 (() => {
   'use strict';
@@ -145,12 +145,110 @@
     return line(name, pick);
   }
 
-  const FIELDS = { color: colorField, number: numberField, text: textField, sensor: sensorField };
+  // ── A picture or video (widget-media/ on the server) ─────────────────────
+  const MEDIA_MAX_BYTES = 200 * 1024 * 1024;
+  const ACCEPT = { image: '.jpg,.jpeg,.png,.webp,.gif', video: '.webm,.mp4' };
+  const isVideoName = (n) => /\.(webm|mp4)$/.test(n);
+
+  // Its size, read here: the widget lays it out with it before the file arrives.
+  function measure(file) {
+    if (file.type.startsWith('video/') || /\.(webm|mp4)$/i.test(file.name)) {
+      return new Promise((resolve, reject) => {
+        const v = document.createElement('video');
+        const url = URL.createObjectURL(file);
+        const done = (fn) => (arg) => { URL.revokeObjectURL(url); fn(arg); };
+        v.preload = 'metadata';
+        v.muted = true;
+        v.addEventListener('loadedmetadata', done(() => resolve({ w: v.videoWidth, h: v.videoHeight })), { once: true });
+        v.addEventListener('error', done(() => reject(new Error('unreadable video'))), { once: true });
+        v.src = url;
+      });
+    }
+    return createImageBitmap(file).then((b) => { const out = { w: b.width, h: b.height }; b.close(); return out; });
+  }
+
+  function mediaThumb(pkgId, name) {
+    const box = el('span', 'inst-opt-thumb');
+    if (!name) return box;
+    const src = '/sdk/widget/' + encodeURIComponent(pkgId) + '/__xenon-media/' + encodeURIComponent(name);
+    const shown = el(isVideoName(name) ? 'video' : 'img');
+    if (shown instanceof HTMLVideoElement) { shown.muted = true; shown.preload = 'metadata'; }
+    shown.src = src;
+    shown.alt = '';
+    box.append(shown);
+    return box;
+  }
+
+  async function upload(pkgId, o, file) {
+    if (file.size > MEDIA_MAX_BYTES) throw new Error('too_large');
+    const size = await measure(file);
+    if (!size.w || !size.h) throw new Error('bad_size');
+    const form = new FormData();
+    form.append('media', file);
+    const q = new URLSearchParams({ widget: pkgId, option: o.id, w: String(size.w), h: String(size.h) });
+    const res = await fetch('/widget-options/media?' + q, { method: 'POST', body: form });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.ok) throw new Error(d.error || res.statusText);
+    return d.value;
+  }
+
+  function mediaField(name, o, values, change, pkg) {
+    const box = el('span', 'inst-opt-media');
+    const input = el('input');
+    input.type = 'file';
+    input.accept = o.accept.map((a) => ACCEPT[a]).join(',');
+    input.hidden = true;
+    const pickBtn = el('button', 'settings-btn');
+    pickBtn.type = 'button';
+    const removeBtn = el('button', 'settings-btn');
+    removeBtn.type = 'button';
+    removeBtn.textContent = t('wopt_media_remove', 'Remove');
+    const note = el('span', 'inst-opt-note');
+    note.setAttribute('role', 'status');
+    let thumb = mediaThumb(pkg.id, values[o.id]);
+    const show = () => {
+      const next = mediaThumb(pkg.id, values[o.id]);
+      thumb.replaceWith(next);
+      thumb = next;
+      pickBtn.textContent = values[o.id] ? t('wopt_media_change', 'Change…') : t('wopt_media_pick', 'Choose…');
+      removeBtn.hidden = !values[o.id];
+    };
+    pickBtn.addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+      const file = input.files?.[0];
+      input.value = '';
+      if (!file) return;
+      pickBtn.disabled = true;
+      note.textContent = t('wopt_media_uploading', 'Uploading…');
+      try {
+        values[o.id] = await upload(pkg.id, o, file);
+        note.textContent = '';
+        show();
+      } catch (e) {
+        console.warn('[widget-options] media upload', e?.message);
+        note.textContent = e?.message === 'too_large' ? t('wopt_media_too_large', 'Too large: up to 200 MB') : t('wopt_media_failed', 'This file could not be used');
+      } finally { pickBtn.disabled = false; }
+    });
+    removeBtn.addEventListener('click', () => {
+      const before = values[o.id];
+      values[o.id] = '';
+      show();
+      change(o.id, '', () => { values[o.id] = before; show(); });
+    });
+    show();
+    box.append(thumb, pickBtn, removeBtn, input);
+    // Not a <label>: a tap on the name must not open the file picker.
+    const row = el('div', 'inst-opt-line');
+    row.append(el('span', 'inst-opt-name', name), box, note);
+    return row;
+  }
+
+  const FIELDS = { color: colorField, number: numberField, text: textField, sensor: sensorField, media: mediaField };
 
   /** The control for one option of these kinds, or null for a switch or a list. */
-  function field(name, o, values, change) {
+  function field(name, o, values, change, pkg) {
     const make = FIELDS[o.kind];
-    return make ? make(name, o, values, change) : null;
+    return make ? make(name, o, values, change, pkg) : null;
   }
 
   window.WidgetOptionFields = { field };

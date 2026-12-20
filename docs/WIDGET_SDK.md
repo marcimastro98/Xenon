@@ -173,7 +173,7 @@ window) does not report errors or pictures yet.
 | `pumpStyle` | no | **Your widget can be a pump screen's style.** With [`pump`](#manifestjson) as well, it is offered beside Xenon and Gauge in Xenon → Screens → the pump → Look, and then draws every line of that screen that shows the readings, the game, the song or the clock (a picture stays the user's own, and a line with a widget of its own keeps it). [`placement.line`](#4c-quater-where-your-widget-is--placement-host--widget-v500) says which line you are drawing, and [`pumpRing`](#4e-quinquies-the-ring-of-lights-around-a-pump--pumpring-widget--host-v53) moves the lights around the screen. Not a permission; any value but `true` is dropped. (v5.3) |
 | `pumpAlerts` | no | **As a pump style, take the pump's alerts your own way.** `"dots"` or `"plain"`: while a notification, a call, a finished timer, a Discord message or a hot PC is on the screen, Xenon draws no card over your widget. It tells you only the kind ([`pumpAlert`](#4e-sexies-the-pumps-alerts-your-way--pumpalert-host--widget-v53)), you show it your way above the band it leaves free at the bottom, and Xenon writes the words there in your line's colours: the title in dots like a lit sign, or in plain type. Kept only with `pumpStyle` and only for a widget that asks for nothing that could take what it learns out of its frame: no `actions`, `hosts`, `userHosts`, `hooks`, `ai`, `storage`/`storageGroup`, `secrets` or `clipboard` (when a message or a call came is news of its own). Otherwise dropped, and Xenon's own card shows. Not a permission. (v5.3) |
 | `icon` | no | **Your widget's own glyph** (v4.11.11), shown on its tab in a tab group and on its result in the "+" panel's search, instead of the generic puzzle. SVG path data in a **24×24 box**, drawn the way every built-in widget icon is drawn: a 2 px round stroke in the text colour. A string, or up to 4 paths as an array; `{ "path": …, "fill": true }` draws a solid glyph instead. Not a permission. A malformed icon is dropped and your package still installs, with the puzzle. See *Widget icon*. |
-| `options` | no | **Your widget's own choices, set from the Store (Installed, Options) and the Xenon menu** (v5.0): what to show, which shape, when. Up to 48 entries; each is `{ id, kind, label }` with `kind` `"toggle"` (`default: true\|false`), `"select"` (2 to 32 `choices` of `{ value, label }`, `default` one of their values; up to 8 before the next version), `"color"` (`default: "#rrggbb"`), `"number"` (a slider: `min`, `max`, `step`, an optional `unit` such as `"%"`, `default` in the range), `"text"` (up to 200 characters, `default` a text), `"sensor"` (one of the PC's sensors, `of` one of `temperature`, `load`, `fan`, `pump`, `power`, `voltage`, `clock`; the value is a sensor id from the `sensors` stream, or `""` for your own pick) or `"group"` (a heading; any other option names it with `group`). The last four come in the next version; an older Xenon leaves them out. `id` and `value` match `^[a-z][a-zA-Z0-9_-]{0,31}$`; `label` is a string or a map by two-letter language (`{ "en": "Memory", "it": "Memoria" }`), cut at 60 characters. The values arrive in `init.options` and again in an `options` message when they change. Not a permission. A wrong entry is left out and the rest are kept. See *Your own options*. |
+| `options` | no | **Your widget's own choices, set from the Store (Installed, Options) and the Xenon menu** (v5.0): what to show, which shape, when. Up to 48 entries; each is `{ id, kind, label }` with `kind` `"toggle"` (`default: true\|false`), `"select"` (2 to 32 `choices` of `{ value, label }`, `default` one of their values; up to 8 before the next version), `"color"` (`default: "#rrggbb"`), `"number"` (a slider: `min`, `max`, `step`, an optional `unit` such as `"%"`, `default` in the range), `"text"` (up to 200 characters, `default` a text), `"sensor"` (one of the PC's sensors, `of` one of `temperature`, `load`, `fan`, `pump`, `power`, `voltage`, `clock`; the value is a sensor id from the `sensors` stream, or `""` for your own pick), `"media"` (a picture or video the person picks from their files, `accept` `["image"]`, `["video"]` or both; the value is `{ url, type, width, height }` or `null`) or `"group"` (a heading; any other option names it with `group`). The last five come in the next version; an older Xenon leaves them out. `id` and `value` match `^[a-z][a-zA-Z0-9_-]{0,31}$`; `label` is a string or a map by two-letter language (`{ "en": "Memory", "it": "Memoria" }`), cut at 60 characters. The values arrive in `init.options` and again in an `options` message when they change. Not a permission. A wrong entry is left out and the rest are kept. See *Your own options*. |
 | `fit` | no | `true` → on the desktop and over everything your **box takes the size you ask for** with a `layer` message, instead of the size the user drew, so a counter is as big as its numbers. The menu then hides the size and the merge-into-tabs rows for your widget. Not a permission; ignored on an `ambient` package. See *Sizing your box*. (v5.0) |
 | `canvas` | no | **The fixed sizes your page is drawn at**, for a design made for exact screens: `[{ "width": 840, "height": 344 }, { "width": 480, "height": 480 }]`, whole pixels from 64 to 4096, up to 12. Xenon lays your page out at the size whose shape is nearest the tile's (the nearest in pixels among sizes of the same shape), and scales it to fit inside the tile, centered: your media queries and `100vw`/`100vh` see that exact size, and nothing is cut. Leave it out for a widget that recomposes at any size, which is better on most screens. Widgets imported from iCUE get the Xeneon Edge, pump and keyboard screen sizes. Not a permission; ignored on an `ambient` package. (next version) |
 | `key` | no | **A key combination you suggest for showing your widget** (v5.0): `{ "combo": "ctrl+shift+k", "mode": "toggle" }`, where `mode` is `"toggle"` (press to show or hide it, the default) or `"hold"` (it shows while the keys are held). Xenon only **offers** it in the widget's card of the Xenon menu; nothing is set until the user picks it, and they can choose any other combination. Not a permission. A combination Xenon cannot use or that the system reserves is dropped and your package still installs. Ignored on an `ambient` package. See *Suggested keys*. |
@@ -2693,22 +2693,28 @@ change them too (`list_widget_options`, `set_widget_option`).
   { "id": "accent", "kind": "color", "label": "Accent", "default": "#00e5ff", "group": "look" },
   { "id": "opacity", "kind": "number", "label": "Opacity", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 80, "group": "look" },
   { "id": "caption", "kind": "text", "label": "Caption", "default": "", "group": "look" },
-  { "id": "probe", "kind": "sensor", "label": "Sensor", "of": "temperature" }
+  { "id": "probe", "kind": "sensor", "label": "Sensor", "of": "temperature" },
+  { "id": "backdrop", "kind": "media", "label": "Background", "accept": ["image", "video"], "group": "look" }
 ]
 ```
 
-The values come in `init.options`, and in an `options` message whenever the user
-(or another copy of your widget) changes one:
 Each kind arrives as you would use it: a toggle `true`/`false`, a select its value, a color
 `"#rrggbb"` (lowercase), a number a number within its range, a text a string (it may be empty),
-a sensor an id from the [`sensors` stream](#3c-bis-every-sensor-and-which-one-the-user-chose--sensors-v500) or `""` when the
+a media option `{ url, type: 'image'|'video', width, height }` or `null` (none picked), a sensor an id from the [`sensors` stream](#3c-bis-every-sensor-and-which-one-the-user-chose--sensors-v500) or `""` when the
 person left it to you: then pick one yourself, and say which in your widget. A sensor option lists
 the PC's sensors in the panel; reading its value still needs the `sensors` stream in `streams`.
-`color`, `number`, `text` and `sensor` come in the next version (a Xenon before it leaves them out
+A picked file is served from your widget's own address, so it loads on every screen your widget
+does, a paired phone included, with no permission and no `hosts` entry: put `url` in an `<img>` or a
+muted `<video autoplay loop playsinline>`, and use `width` and `height` to lay it out before it
+loads. Pictures are PNG, JPEG, WebP or GIF; videos WebM, or MP4 kept as WebM where the PC has
+ffmpeg. A new pick is a new `url`.
+`color`, `number`, `text`, `sensor` and `media` come in the next version (a Xenon before it leaves them out
 of the panel and of `init.options`), as do selects of more than 8 choices and up to 48 options.
 
 
 ```js
+The values come in `init.options`, and in an `options` message whenever the user
+(or another copy of your widget) changes one:
 // host → widget
 { xenonSdk: 1, type: 'options', values: { form: 'min', ping: true } }
 ```
@@ -2716,7 +2722,8 @@ of the panel and of `init.options`), as do selects of more than 8 choices and up
 A choice made inside your widget (a settings page of your own) goes to the same
 place, so the menu shows it too: one change per message, toggles as `'on'` or
 `'off'`, a select as one of its values, a color as `'#rrggbb'`, a number as a number or its
-text, a text as itself (up to 200 characters), a sensor as its id or `''`.
+text, a text as itself (up to 200 characters), a sensor as its id or `''`, a media option only as `''`
+(it clears the pick; a file is picked by the person in Options).
 
 ```js
 parent.postMessage({ xenonSdk: 1, type: 'option', id: 3, option: 'ping', value: 'off' }, '*');

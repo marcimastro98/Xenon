@@ -579,9 +579,7 @@
   // the package list. A change is announced (`sdk_options`): the list is read again,
   // without reloading any frame, and the live frames of that package get the values.
   function optionValuesOf(pkgId) {
-    const pkg = packageById(pkgId);
-    const v = pkg && pkg.optionValues;
-    return v && typeof v === 'object' && !Array.isArray(v) ? { ...v } : {};
+    return window.CustomWidgetOptionMedia.valuesOf(packageById(pkgId), sdkAssetBase(pkgId));
   }
   // The number of the copy bought with Sparks this package came with (v5.0.0), or
   // null: from the package list, else from this page's own receipts (a frame

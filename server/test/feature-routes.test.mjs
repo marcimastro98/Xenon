@@ -69,6 +69,8 @@ const CLASSIFIED = Object.freeze({
   // Import an iCUE widget: a phone may pick one, like it may install a widget (/sdk/install).
   'GET /sdk/icue/widgets': { remote: true },
   'POST /sdk/icue/convert': { remote: true },
+  // A picture or video for a widget's option: a phone may pick one, as it may upload the background.
+  'POST /widget-options/media': { remote: true },
   // The personal Bit: the phone is the same dashboard, so it reads, hatches, dresses and names it.
   'GET /api/bit': { remote: true },
   // Bit's pocket: the quick keys this PC can run, read-only; the phone opens the same pocket.

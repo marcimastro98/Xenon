@@ -2,6 +2,7 @@
 // grants, an install, and a package the user marks as their own.
 
 const { readBody } = require('../http/read-body.js');
+const WidgetMedia = require('../widget-media/store.js');
 const contentInstalls = require('../js/store-catalog/content-installs.js');
 const { hub } = require('../settings/current.js');
 const sdkWidgets = require('../sdk-widgets.js');
@@ -180,6 +181,7 @@ const branches = {
       if (!dir.startsWith(SDK_WIDGETS_DIR + path.sep)) { res.writeHead(400); res.end(); return; }
       await fs.promises.rm(dir, { recursive: true, force: true });
       await recordWidgetOrigin(id, 'forget');   // drop the origin record with the files
+      await WidgetMedia.prune(id, []);   // and the pictures picked for its options
       if (trialVault.has(id)) await trialVault.remove(id);
       refreshSdkScan();
       await updateLayersSetting((cur) => LayersModel.removePackage(cur, id));

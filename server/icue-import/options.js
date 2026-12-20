@@ -93,7 +93,17 @@ function valueFor(prop, base) {
     const of = prop.default?.fn === 'defaultSensor' && SENSOR_TYPES.includes(prop.default.args?.[0]) ? prop.default.args[0] : '';
     return { option: { ...base, kind: 'sensor', ...(of ? { of } : {}) } };
   }
+  if (prop.type === 'media-selector') return { option: { ...base, kind: 'media', accept: acceptOf(prop.filters) } };
   return null;
+}
+
+// data-filters (`['*.mp4', '*.png']`): pictures, videos or both; both when it names none.
+function acceptOf(filters) {
+  const lit = literalOf(filters);
+  const list = Array.isArray(lit) ? lit.filter((f) => typeof f === 'string') : [];
+  const video = list.some((f) => /\.(webm|mp4|mkv|mov|avi|ogg)$/i.test(f));
+  const image = list.some((f) => /\.(png|jpe?g|gif|webp|bmp|ico|svg)$/i.test(f));
+  return video === image ? ['image', 'video'] : [video ? 'video' : 'image'];
 }
 
 function optionFor(prop, optionId, translations) {
@@ -109,7 +119,7 @@ function optionFor(prop, optionId, translations) {
 
 /**
  * @typedef {{ name: string, type: string, label: object|null, default: object|null, values: object|null,
- *   min?: number, max?: number, step?: number, unit?: object|null }} IcueProperty  one `x-icue-property` (html.js)
+ *   min?: number, max?: number, step?: number, unit?: object|null, filters?: object|null }} IcueProperty  one `x-icue-property` (html.js)
  * @typedef {{ name: string, type: string, default: object|null, min?: number, option?: string,
  *   keys?: Array<string|boolean>, untouched?: string|number }} BridgeProperty  what the frame's bridge gets for it
  */

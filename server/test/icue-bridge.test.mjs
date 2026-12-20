@@ -235,3 +235,23 @@ test('bridge: ignores messages that do not come from the host', () => {
   f.send({ type: 'init', lang: 'en', streams: [], options: {} });
   assert.equal(f.run('iCUE_initialized'), true);
 });
+
+test('bridge: a picked picture reaches an iCUE widget as MediaViewer reads it, filling the widget', () => {
+  const metas = `<meta name="x-icue-property" content="bg" data-label="'Image'" data-type="media-selector"
+      data-filters="['*.png', '*.mp4']">`;
+  const f = frame({ plugins: [], metas, widgetCode: 'icueEvents = { onDataUpdated: () => {} };' });
+  f.run('innerWidth = 840; innerHeight = 344;');
+  f.send({ type: 'init', lang: 'en', streams: [], options: { bg: null } });
+  assert.equal(f.run('typeof bg'), 'undefined', 'none picked: undefined, as iCUE leaves it');
+  f.send({ type: 'options', values: { bg: { url: 'http://127.0.0.1:3030/sdk/widget/x/__xenon-media/bg.0a1b2c3d.1920x1080.png', type: 'image', width: 1920, height: 1080 } } });
+  const m = JSON.parse(f.run('JSON.stringify(bg)'));
+  assert.equal(m.pathToAsset, 'http://127.0.0.1:3030/sdk/widget/x/__xenon-media/bg.0a1b2c3d.1920x1080.png');
+  assert.equal(m.baseWidth, 840);
+  assert.equal(m.baseHeight, 344);
+  assert.equal(m.angle, 0);
+  assert.ok(1920 * m.scale >= 840 && 1080 * m.scale >= 344, 'covers the widget');
+  assert.equal(Math.round(m.positionX + (1920 * m.scale) / 2), 420, 'centered across');
+  assert.equal(Math.round(m.positionY + (1080 * m.scale) / 2), 172, 'centered down');
+  f.send({ type: 'options', values: { bg: null } });
+  assert.equal(f.run('typeof bg'), 'undefined', 'removed');
+});

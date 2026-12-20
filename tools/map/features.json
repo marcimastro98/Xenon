@@ -338,6 +338,7 @@
         "server/desktop-glass/**",
         "server/layer-lite.html",
         "server/widget-options/**",
+        "server/widget-media/**",
         "server/js/layer-edit/**",
         "server/js/layers-shell/**",
         "server/components/LayerHost/**",
