@@ -55,7 +55,7 @@ pub use placement::{move_to_named_monitor, push_display_state, set_fullscreen_pr
 pub use reveal::{backend_port, note_startup, open_dashboard, reveal, show_now};
 use screens::PlacementCache;
 pub(crate) use screens::{app_monitors, app_primary, layer_monitor, monitors_with_primary};
-pub use screens::{allow_show_this_session, set_placement_cache};
+pub use screens::{allow_show_this_session, park_for_sign_in, set_placement_cache};
 // Only the Windows show-desktop watch asks these.
 #[cfg(windows)]
 pub(crate) use target::{in_home_mode, owns_its_screen};
@@ -111,6 +111,12 @@ static NO_SCREEN: AtomicBool = AtomicBool::new(false);
 /// about where it lives, so nothing is written to prefs and the next topology
 /// change re-evaluates from scratch.
 static SHOW_OVERRIDE: AtomicBool = AtomicBool::new(false);
+
+/// A login launch the user switched off ("Open at sign-in", or the system's own
+/// switch): on macOS the login item still starts the app, because the app starts
+/// the engine, and nothing may appear. Ends when the user asks to see Xenon (which
+/// sets `SHOW_OVERRIDE`) or picks a screen.
+static SIGN_IN_PARKED: AtomicBool = AtomicBool::new(false);
 
 /// The watchdog has found the Edge in this session. From then on a missing Edge
 /// was lost while Xenon ran (asleep, turned off) and is waited for as long as it

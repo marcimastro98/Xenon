@@ -27,6 +27,10 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
     // window visibility, seeds the watchdog's in-memory mirror, and
     // carries the GPU-pin preference read just below — all of which
     // happen before the backend is necessarily up.
+    // Task Manager or the desktop's startup panel may have switched the login
+    // entry since the last start: taken in first, so a login launch the user
+    // turned off opens hidden (macOS, where the entry also starts the engine).
+    crate::autostart::adopt_system_switch(app.handle());
     let display_prefs = prefs::load(app.handle());
     monitor::set_placement_cache(&display_prefs);
     monitor::resume_after_restart(app.handle());
@@ -75,7 +79,7 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
     // "Automatic" waiting for an Edge that is not up yet (issue #186): hidden
     // at a login start like phone mode, shown when opened by hand.
     let waits_for_edge = monitor::opens_waiting_for_edge(app.handle(), &display_prefs);
-    let start_hidden = (!display_prefs.shows_on_this_pc()
+    let start_hidden = (!display_prefs.opens_at_sign_in()
         || display_prefs.widgets_only
         || waits_for_edge)
         && autostarted;
@@ -86,6 +90,11 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
     // meant to avoid.
     if (!display_prefs.shows_on_this_pc() || waits_for_edge) && !autostarted {
         monitor::allow_show_this_session();
+    }
+    // "Open at sign-in" off and still launched by the login item (macOS, where
+    // the item also starts the engine): the watchdog must not bring it up either.
+    if autostarted && !display_prefs.open_at_sign_in {
+        monitor::park_for_sign_in();
     }
     let (init_script, signal_nonce) = script::build(app, &display_prefs, gpu_flag, &see_through, port);
     let builder = main_window::builder(app, &display_prefs, &see_through, start_hidden, init_script)

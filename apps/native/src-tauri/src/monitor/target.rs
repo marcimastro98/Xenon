@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 use tauri::{Manager, Monitor, WebviewWindow};
 use crate::prefs;
 use crate::prefs::Placement;
-use super::{DRIVER, EDGE_FOUND, EDGE_STARTUP_GRACE, find_edge, hide_window, HOME_MODE, is_edge_panel, is_remote_session, LAUNCHED, NO_SCREEN, place_fullscreen_on, place_on_edge, place_windowed_on, primary_or_first, show_for, SHOW_OVERRIDE, VISIT};
+use super::{DRIVER, EDGE_FOUND, EDGE_STARTUP_GRACE, find_edge, hide_window, HOME_MODE, is_edge_panel, is_remote_session, LAUNCHED, NO_SCREEN, place_fullscreen_on, place_on_edge, place_windowed_on, primary_or_first, show_for, SHOW_OVERRIDE, SIGN_IN_PARKED, VISIT};
 use super::driver::visit_monitor;
 use super::ids::preferred_monitor;
 use super::pick::chosen_monitor;
@@ -83,6 +83,10 @@ pub(super) fn resolve(window: &WebviewWindow, cache: &PlacementCache) -> Target 
     if DRIVER.load(Ordering::SeqCst) {
         return Target::Nothing(NoScreen::Phone);
     }
+    // A sign-in the user switched off: nothing until they ask for the window.
+    if parked(SIGN_IN_PARKED.load(Ordering::SeqCst), SHOW_OVERRIDE.load(Ordering::SeqCst)) {
+        return Target::Nothing(NoScreen::Phone);
+    }
     match cache.mode {
         Placement::Phone => Target::Nothing(NoScreen::Phone),
         Placement::Screen => match chosen_monitor(window, cache) {
@@ -113,6 +117,11 @@ pub(super) fn resolve(window: &WebviewWindow, cache: &PlacementCache) -> Target 
             }
         },
     }
+}
+
+/// Whether a parked login launch still shows nothing: until the user asks to see it.
+pub(super) fn parked(sign_in_parked: bool, show_override: bool) -> bool {
+    sign_in_parked && !show_override
 }
 
 /// The user asked to see the window this session (`SHOW_OVERRIDE`), or is in a
@@ -223,6 +232,13 @@ pub fn place_now(window: &WebviewWindow) {
 mod auto_tests {
     use super::*;
     use std::time::Duration;
+
+    #[test]
+    fn a_sign_in_switched_off_shows_nothing_until_the_user_asks() {
+        assert!(parked(true, false));
+        assert!(!parked(true, true));
+        assert!(!parked(false, false));
+    }
 
     const HOUR: Duration = Duration::from_secs(3600);
 

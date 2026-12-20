@@ -4,7 +4,7 @@ use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Manager, Monitor, WebviewWindow};
 use crate::prefs;
 use crate::prefs::Placement;
-use super::{display_state, is_real_edge, NO_SCREEN, SHOW_OVERRIDE};
+use super::{display_state, is_real_edge, NO_SCREEN, SHOW_OVERRIDE, SIGN_IN_PARKED};
 use super::ids::{fingerprint, id_of, monitor_by_id};
 use super::pick::{note_pick, pick_in};
 use super::screens::{monitors_of, placement_cache, set_placement_cache, PlacementCache};
@@ -64,6 +64,8 @@ pub fn move_to_named_monitor(app: &AppHandle, name: &str, shape: Option<&str>) {
     });
     set_placement_cache(&snapshot);
     SHOW_OVERRIDE.store(false, Ordering::SeqCst);
+    // Picking where Xenon goes is asking to see it.
+    SIGN_IN_PARKED.store(false, Ordering::SeqCst);
     place_now(&window);
     // Picking a screen can be the way OUT of phone mode — most obviously from
     // the tray, where it is the only control that does it. Without this the
@@ -106,6 +108,8 @@ pub fn set_placement(app: &AppHandle, mode: Placement, apply_now: bool) {
     set_placement_cache(&snapshot);
     // A deliberate mode change ends any "show it anyway" the tray granted.
     SHOW_OVERRIDE.store(false, Ordering::SeqCst);
+    // Picking where Xenon goes is asking to see it.
+    SIGN_IN_PARKED.store(false, Ordering::SeqCst);
     if mode == Placement::Phone {
         // Recorded, NOT applied to the window that is open right now — unless the
         // caller says otherwise.

@@ -24,6 +24,7 @@ mod shell_update;
 #[cfg(desktop)]
 mod beta_release;
 mod autostart;
+mod sign_in_switch;
 mod backend_probe;
 #[cfg(target_os = "macos")]
 mod backend_child_macos;

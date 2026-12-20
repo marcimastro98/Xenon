@@ -25,6 +25,7 @@ const SENSOR_SERVICE: &str = "Xenon Sensors";
 /// stay until a reboot unless stopped by name.
 const SENSOR_TRACES: [&str; 2] = ["XenonFpsService", "XenonFpsServiceGame"];
 const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+const APPROVED_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; // Task Manager's switch
 const APP_DATA_DIR: &str = "com.marcimastro98.xenon";
 /// The words server/performance/fps-outcome.js writes (its STATES), and nothing else.
 const FPS_STATES: [&str; 8] = ["service", "own", "nopm", "signin", "rights", "stopping", "behind", "quiet"];
@@ -116,7 +117,7 @@ fn unregister() {
     for task in [BACKEND_TASK, APP_TASK] {
         let _ = quiet("schtasks.exe").args(["/Delete", "/TN", task, "/F"]).status();
     }
-    let _ = quiet("reg.exe").args(["delete", RUN_KEY, "/v", "Xenon", "/f"]).status();
+    for key in [RUN_KEY, APPROVED_KEY] { let _ = quiet("reg.exe").args(["delete", key, "/v", "Xenon", "/f"]).status(); }
     let _ = quiet("reg.exe").args(["delete", UNINSTALL_KEY, "/f"]).status();
 }
 

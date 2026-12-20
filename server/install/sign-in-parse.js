@@ -158,9 +158,14 @@ function hasDisplay(env) {
   return !!(env && (env.DISPLAY || env.WAYLAND_DISPLAY));
 }
 
-/** @returns {boolean} whether a desktop entry is switched off (`Hidden=true`), as desktops do instead of deleting it */
+/**
+ * @returns {boolean} whether a desktop entry is switched off, as desktops do instead of deleting it:
+ * `Hidden=true` (freedesktop) or `X-GNOME-Autostart-enabled=false` (GNOME's startup apps). The app
+ * reads the same two (apps/native sign_in_switch.rs).
+ */
 function desktopEntryOff(text) {
-  return /^\s*Hidden\s*=\s*true\s*$/im.test(String(text || ''));
+  const src = String(text || '');
+  return /^\s*Hidden\s*=\s*true\s*$/im.test(src) || /^\s*X-GNOME-Autostart-enabled\s*=\s*false\s*$/im.test(src);
 }
 
 module.exports = {

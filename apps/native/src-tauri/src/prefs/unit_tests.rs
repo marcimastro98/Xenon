@@ -1,6 +1,6 @@
 // Tests of the saved display choices.
 
-use super::{clean_language, DisplayPrefs};
+use super::{clean_language, DisplayPrefs, Placement};
 
 #[cfg(test)]
 mod tests {
@@ -60,5 +60,31 @@ mod edge_seen_tests {
         let now: DisplayPrefs =
             serde_json::from_str(r#"{"fullscreen":false,"monitor":null,"edge_seen":true}"#).unwrap();
         assert!(now.edge_seen);
+    }
+}
+
+#[cfg(test)]
+mod open_at_sign_in_tests {
+    use super::{DisplayPrefs, Placement};
+
+    #[test]
+    fn files_written_before_the_switch_open_at_sign_in() {
+        let old: DisplayPrefs = serde_json::from_str(r#"{"fullscreen":false,"monitor":null,"placement":"auto"}"#).unwrap();
+        assert!(old.open_at_sign_in);
+        assert!(DisplayPrefs::default().open_at_sign_in);
+        let off: DisplayPrefs =
+            serde_json::from_str(r#"{"fullscreen":false,"monitor":null,"open_at_sign_in":false}"#).unwrap();
+        assert!(!off.open_at_sign_in);
+    }
+
+    #[test]
+    fn a_sign_in_opens_the_window_only_with_a_screen_and_the_switch_on() {
+        let mut p = DisplayPrefs::default();
+        assert!(p.opens_at_sign_in());
+        p.open_at_sign_in = false;
+        assert!(!p.opens_at_sign_in());
+        p.open_at_sign_in = true;
+        p.placement = Placement::Phone;
+        assert!(!p.opens_at_sign_in());
     }
 }

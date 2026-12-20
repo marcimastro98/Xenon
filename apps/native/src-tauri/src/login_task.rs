@@ -15,16 +15,23 @@ const TASK_NAME: &str = "Xenon App";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 /// Match the task to the login choice, off the calling thread: process creation blocks.
-pub(crate) fn sync(want: bool) {
+///
+/// A task the user switched off in Task Scheduler is their choice, like Task
+/// Manager's switch: re-creating it with /F would quietly turn it back on, so it
+/// is taken as "Open at sign-in" off instead (sign_in_switch.rs).
+pub(crate) fn sync(app: tauri::AppHandle, want: bool) {
     std::thread::spawn(move || {
-        if !want {
-            // Fails when there is no task, which is already the wanted state.
-            let _ = schtasks(&["/Delete", "/TN", TASK_NAME, "/F"]);
+        if want && crate::sign_in_switch::task_switched_off(TASK_NAME) {
+            crate::prefs::update(&app, |p| p.open_at_sign_in = false);
+            crate::sign_in_switch::mark_off(&app);
+        } else if want {
+            if let Err(reason) = register() {
+                crate::crash_log::note("autostart", &format!("login task not registered: {reason}"));
+            }
             return;
         }
-        if let Err(reason) = register() {
-            crate::crash_log::note("autostart", &format!("login task not registered: {reason}"));
-        }
+        // Fails when there is no task, which is already the wanted state.
+        let _ = schtasks(&["/Delete", "/TN", TASK_NAME, "/F"]);
     });
 }
 

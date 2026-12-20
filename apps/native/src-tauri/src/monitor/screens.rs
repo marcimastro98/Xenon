@@ -4,7 +4,7 @@ use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Manager, Monitor, WebviewWindow};
 use crate::prefs;
 use crate::prefs::Placement;
-use super::{PLACEMENT, SHOW_OVERRIDE};
+use super::{PLACEMENT, SHOW_OVERRIDE, SIGN_IN_PARKED};
 use super::ids::display_ids;
 
 #[derive(Clone)]
@@ -110,6 +110,11 @@ pub(crate) fn monitors_with_primary(app: &AppHandle) -> Vec<(Monitor, bool)> {
 /// nothing is written, and the next login is hidden again as chosen.
 pub fn allow_show_this_session() {
     SHOW_OVERRIDE.store(true, Ordering::SeqCst);
+}
+
+/// Keep a login launch with "Open at sign-in" off out of sight (`SIGN_IN_PARKED`).
+pub fn park_for_sign_in() {
+    SIGN_IN_PARKED.store(true, Ordering::SeqCst);
 }
 
 /// Refresh the in-memory mirror. Every writer of the placement triple calls this

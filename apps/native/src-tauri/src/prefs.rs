@@ -134,6 +134,18 @@ pub struct DisplayPrefs {
     /// Absent in older files: false, the old behaviour until an Edge is seen.
     #[serde(default)]
     pub edge_seen: bool,
+    /// Open the app when the user signs in (the tray's "Open at sign-in"). On
+    /// Windows and Linux it mirrors the system's own switch for the login entry
+    /// (sign_in_switch.rs); on macOS the entry stays, because it also starts the
+    /// engine, and off only means the login launch opens hidden. Absent in older
+    /// files: on, the behaviour they had.
+    #[serde(default = "default_true")]
+    pub open_at_sign_in: bool,
+    /// The app wrote its login entry and has not removed it since (Windows and
+    /// Linux). An entry that is gone while this is set was removed by the user or
+    /// a cleanup tool (GNOME Tweaks deletes the file), which means "off".
+    #[serde(default)]
+    pub sign_in_entry_written: bool,
 }
 
 /// A language code from the dashboard, or nothing: two lowercase letters.
@@ -183,6 +195,8 @@ impl Default for DisplayPrefs {
             see_through: false,
             language: None,
             edge_seen: false,
+            open_at_sign_in: true,
+            sign_in_entry_written: false,
         }
     }
 }
@@ -192,6 +206,12 @@ impl DisplayPrefs {
     /// helper so the rule is not re-derived at each of its call sites.
     pub fn shows_on_this_pc(&self) -> bool {
         self.placement != Placement::Phone
+    }
+
+    /// Whether a sign-in should bring the window up: a screen on this PC, and the
+    /// user has not switched "Open at sign-in" off.
+    pub fn opens_at_sign_in(&self) -> bool {
+        self.shows_on_this_pc() && self.open_at_sign_in
     }
 }
 

@@ -107,6 +107,8 @@ test('a desktop entry switched off by the desktop is read as off', () => {
   assert.equal(P.desktopEntryOff('[Desktop Entry]\nType=Application\nExec=xenon\n'), false);
   assert.equal(P.desktopEntryOff('[Desktop Entry]\nHidden=false\n'), false);
   assert.equal(P.desktopEntryOff('[Desktop Entry]\nNoDisplay=true\n'), false, 'hidden from menus, still started');
+  assert.equal(P.desktopEntryOff('[Desktop Entry]\nX-GNOME-Autostart-enabled=false\n'), true, "GNOME's startup apps switch");
+  assert.equal(P.desktopEntryOff('[Desktop Entry]\nX-GNOME-Autostart-enabled=true\n'), false);
 });
 
 // ── Windows ──────────────────────────────────────────────────────────────────

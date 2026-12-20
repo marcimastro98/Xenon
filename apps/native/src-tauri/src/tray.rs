@@ -123,6 +123,18 @@ pub fn build(app: &App) -> tauri::Result<()> {
         None::<&str>,
     )?;
 
+    // Whether the app opens when the user signs in. The same switch as Task
+    // Manager's Startup apps on Windows and the desktop's startup apps on Linux
+    // (sign_in_switch.rs). Meaningless in phone mode, where nothing opens.
+    let sign_in = CheckMenuItem::with_id(
+        app,
+        "sign-in",
+        words.sign_in,
+        !phone,
+        saved.open_at_sign_in && !phone,
+        None::<&str>,
+    )?;
+
     let menu = Menu::new(app)?;
     if let Some(item) = &xenon_menu {
         menu.append(item)?;
@@ -144,6 +156,7 @@ pub fn build(app: &App) -> tauri::Result<()> {
     if hybrid_gpu {
         menu.append(&gpu_pin)?;
     }
+    menu.append(&sign_in)?;
     menu.append(&PredefinedMenuItem::separator(app)?)?;
     menu.append(&crash_log)?;
     menu.append(&restart)?;
@@ -161,6 +174,7 @@ pub fn build(app: &App) -> tauri::Result<()> {
     // The preference is the one truth on every platform; the checkmark is then
     // set to what was really saved, so the two can never drift apart.
     let fullscreen_toggle = fullscreen.clone();
+    let sign_in_toggle = sign_in.clone();
     #[cfg(windows)]
     let cursor_guard_toggle = cursor_guard.clone();
     #[cfg(windows)]
@@ -190,6 +204,11 @@ pub fn build(app: &App) -> tauri::Result<()> {
                     monitor::set_fullscreen_pref(app, next);
                     // Refused on the Edge panel and in phone mode: show what stands.
                     let _ = fullscreen_toggle.set_checked(prefs::load(app).fullscreen);
+                }
+                "sign-in" => {
+                    let next = toggled(prefs::load(app).open_at_sign_in);
+                    crate::autostart::set_open_at_sign_in(app, next);
+                    let _ = sign_in_toggle.set_checked(prefs::load(app).open_at_sign_in);
                 }
                 #[cfg(windows)]
                 "cursor-guard" => {
@@ -272,25 +291,4 @@ fn toggled(saved: bool) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::toggled;
-
-    #[test]
-    fn a_click_flips_the_saved_state_whatever_the_item_shows() {
-        // Off and saved off: one click turns it on, a second click turns it off.
-        let mut saved = false;
-        saved = toggled(saved);
-        assert!(saved);
-        saved = toggled(saved);
-        assert!(!saved);
-    }
-
-    #[test]
-    fn no_handler_reads_the_item_to_decide() {
-        // muda flips a check item before the click arrives, so a handler that
-        // reads is_checked() and negates it undoes the click.
-        let src = include_str!("tray.rs");
-        let handler = &src[src.find(".on_menu_event(").unwrap()..src.find("builder.build(app)").unwrap()];
-        assert!(!handler.contains(".is_checked()"), "decide from the saved preference");
-    }
-}
+mod unit_tests;
