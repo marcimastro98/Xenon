@@ -106,6 +106,10 @@ const CLASSIFIED = Object.freeze({
   'GET /api/desktop-glass/picture': { remote: false },
   // Full screen for the installed app (#181) changes every paired device's app: the PC decides it, like the doors.
   'POST /api/remote-access/fullscreen': { remote: false },
+  // A widget reading files the person allowed: a paired phone shows the same widget, like /sdk/fetch.
+  'POST /sdk/files': { remote: true },
+  // How many notifications wait on the PC (the number only), for a widget on any screen.
+  'GET /notifications/windows/count': { remote: true },
 });
 
 const SERVER = engineSource();

@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const sdkFile = (f) => fs.readFileSync(path.join(here, '..', 'sdk-example', f));
 const BRIDGE = sdkFile('icue-bridge.js');
 const KIT = sdkFile('icue-kit.js');
-const PLUGIN_FILES = { 'media.js': sdkFile('icue-media.js'), 'fps.js': sdkFile('icue-fps.js'), 'notifications.js': sdkFile('icue-notifications.js'), 'link.js': sdkFile('icue-link.js'), 'filesystem.js': sdkFile('icue-filesystem.js') };
+const PLUGIN_FILES = Object.fromEntries(['media', 'fps', 'notifications', 'link', 'filesystem'].map((n) => [n, sdkFile(`icue-${n}.js`)]));
 
 const tick = () => new Promise((r) => setTimeout(r, 5));
 

@@ -77,7 +77,7 @@
 
   const absolute = (url) => new URL(String(url), window.location.href).href;
 
-  window.fetch = function fetch(input, init) {
+  window.fetch = function xenonFetch(input, init) {
     const opts = init || {};
     const url = absolute(typeof input === 'string' || input instanceof URL ? input : input.url);
     const call = request(url, opts.method || (input && input.method), headersOf(opts.headers), opts.body);
@@ -88,7 +88,8 @@
     }
     return call.promise.then((m) => {
       if (m.error === 'aborted') throw new DOMException('The operation was aborted.', 'AbortError');
-      if (!m.ok) throw new TypeError(`Failed to fetch (${m.error || 'refused'})`);
+      // The browser's own words, which widgets test for; Xenon's reason rides along as the cause.
+      if (!m.ok) throw new TypeError('Failed to fetch', { cause: m.error || 'refused' });
       const status = m.status >= 200 && m.status <= 599 ? m.status : 200;
       return new Response(NULL_BODY.includes(status) ? null : bytesOf(m), { status, headers: { 'content-type': m.contentType || '' } });
     });

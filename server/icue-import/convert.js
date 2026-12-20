@@ -32,11 +32,11 @@ const PLUGINS = Object.freeze({
   // `system` stands in for the catalog where a machine has none (a Mac): see the bridge.
   sensorsdataprovider: { global: 'Sensorsdataprovider', streams: ['sensors', 'system'], actions: [] },
   // `file`: the plugin's own file in sdk-example/ (icue-<file>), shipped only to a widget that needs it.
-  mediadataprovider: { global: 'Mediadataprovider', streams: ['media'], actions: ['media'], file: 'media.js' },
-  fpsdataprovider: { global: 'Fpsdataprovider', streams: ['perf'], actions: [], file: 'fps.js' },
-  notificationsprovider: { global: 'Notificationsprovider', streams: ['notificationCount'], actions: [], file: 'notifications.js' },
-  linkprovider: { global: 'Linkprovider', streams: [], actions: ['url'], file: 'link.js' },
-  filesystemprovider: { global: 'Filesystemprovider', streams: ['files'], actions: [], file: 'filesystem.js' },
+  mediadataprovider: { global: 'Mediadataprovider', streams: ['media'], actions: ['media'], file: 'media' },
+  fpsdataprovider: { global: 'Fpsdataprovider', streams: ['perf'], actions: [], file: 'fps' },
+  notificationsprovider: { global: 'Notificationsprovider', streams: ['notificationCount'], actions: [], file: 'notifications' },
+  linkprovider: { global: 'Linkprovider', streams: [], actions: ['url'], file: 'link' },
+  filesystemprovider: { global: 'Filesystemprovider', streams: ['files'], actions: [], file: 'filesystem' },
 });
 
 // The tile shape a new tile starts in, from the first device the widget was made for.
@@ -205,7 +205,7 @@ function withFonts(files, fonts, report) {
  * @param {{ files: Array<{ path: string, bytes: Buffer }>, shared?: Array<{ path: string, bytes: Buffer }>,
  *   fonts?: Map<string, Buffer>, bridge: Buffer, kit?: Buffer, plugins?: Record<string, Buffer>, net?: Buffer }}
  *   input the widget folder, iCUE's `common` folder, the open fonts (server/assets/fonts/icue), and from
- *   sdk-example/: the bridge, its kit, the plugin files by name (`media.js`) and its network part
+ *   sdk-example/: the bridge, its kit, the plugin files by name (`media` for icue-media.js) and its network part
  */
 function convertIcueWidget(input) {
   const byPath = new Map(input.files.map((f) => [f.path.replace(/\\/g, '/'), f]));
@@ -225,7 +225,7 @@ function convertIcueWidget(input) {
   const { options, properties, kept } = toOptions(readProperties(html), readGroups(html), translations);
   report.settings = kept;
   const net = hosts.length && input.net ? [NET_FILE] : [];
-  const pluginFiles = need.files.filter((f) => input.plugins?.[f]).map((f) => `xenon-icue/${f}`);
+  const pluginFiles = need.files.filter((f) => input.plugins?.[f]).map((f) => `xenon-icue/${f}.js`);
   const page = rewriteHtml(html, { headScripts: [ENV_FILE, KIT_FILE, ...pluginFiles, BRIDGE_FILE, ...net] });
   report.handlers = page.handlers;
   report.outside = page.outside;
@@ -237,7 +237,7 @@ function convertIcueWidget(input) {
   files.set(ENV_FILE, Buffer.from(envSource(config), 'utf8'));
   files.set(BRIDGE_FILE, input.bridge);
   files.set(KIT_FILE, input.kit || Buffer.from(''));
-  for (const f of need.files) if (input.plugins?.[f]) files.set(`xenon-icue/${f}`, input.plugins[f]);
+  for (const f of need.files) if (input.plugins?.[f]) files.set(`xenon-icue/${f}.js`, input.plugins[f]);
   if (net.length) files.set(NET_FILE, /** @type {Buffer} */ (input.net));
   // A place left empty is where the PC is: the widget asks for the weather, the consent that covers it.
   if (options.some((o) => o.kind === 'place') && !need.streams.includes('weather')) need.streams.push('weather');

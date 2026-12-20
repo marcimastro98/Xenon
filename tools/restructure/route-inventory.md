@@ -11,10 +11,10 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 - Cross-site guard: the list or rule of `handleRequest` that refuses a cross-site request or a navigation.
 - JSONP: may answer `?cb=` (`JSONP_PATHS`).
 
-592 routes.
-- Asked by: 1 before the chain, 56 chain, 65 feature, 4 socket, 466 table.
-- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 438 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
-- Cross-site guard: 373 (none), 210 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
+594 routes.
+- Asked by: 1 before the chain, 56 chain, 67 feature, 4 socket, 466 table.
+- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 440 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
+- Cross-site guard: 374 (none), 211 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
 - JSONP: GET /status.
 
 | Method | Address | Asked by | Body in | Paired device | Cross-site guard | JSONP | Note |
@@ -425,6 +425,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | GET | `/notes/list` | table | server/time/routes.js | yes |  |  |  |
 | POST | `/notes/list` | table | server/time/routes.js | yes |  |  |  |
 | GET | `/notifications/windows` | table | server/notification-open/routes.js | yes |  |  |  |
+| GET | `/notifications/windows/count` | feature | server/notification-open/routes-count.js | yes |  |  |  |
 | GET | `/obs/scenes` | table | server/streaming/routes.js | yes |  |  |  |
 | GET | `/obs/sources` | table | server/streaming/routes.js | yes |  |  |  |
 | POST | `/pages/hotkey-press` | table | server/deck/routes-keys.js | no: REMOTE_DENY |  |  |  |
@@ -471,6 +472,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | POST | `/sdk/deck-states` | table | server/widget-sdk/routes.js | yes | isSdkSensitive |  |  |
 | GET | `/sdk/export/*` | chain | server/widget-sdk/routes-packages.js | yes |  |  |  |
 | POST | `/sdk/fetch` | table | server/widget-sdk/routes-calls.js | yes | isSdkSensitive |  |  |
+| POST | `/sdk/files` | feature | server/widget-sdk/routes-files.js | yes | CSRF_MUTATION_PATHS |  |  |
 | POST | `/sdk/grant` | table | server/widget-sdk/routes-packages.js | no: REMOTE_DENY | CSRF_MUTATION_PATHS |  |  |
 | POST | `/sdk/handler-ack` | table | server/widget-sdk/routes.js | yes | isSdkSensitive |  |  |
 | POST | `/sdk/hook/*` | chain | server/widget-sdk/routes-calls.js | yes | isSdkSensitive |  |  |

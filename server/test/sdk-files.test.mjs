@@ -13,7 +13,7 @@ import vm from 'node:vm';
 const require = createRequire(import.meta.url);
 const { normalizeFilePath, normalizeManifestFiles } = require('../widget-sdk/manifest-files.js');
 const { readDeclared, FILE_MAX, FOLDER_ENTRIES_MAX } = require('../widget-sdk/files.js');
-const { branches } = require('../widget-sdk/routes-files.js');
+const { routes } = require('../widget-sdk/routes-files.js');
 const { hub } = require('../settings/current.js');
 
 const slash = (p) => p.split(path.sep).join('/');
@@ -108,7 +108,7 @@ test('the route reads only for a granted package that declares files', async () 
     hub.settings = { sdkWidgets: { enabled: true, grants } };
     const sent = [];
     const req = Object.assign(Readable.from([Buffer.from(JSON.stringify(body))]), { headers: {} });
-    await branches['POST /sdk/files'](req, null, { json: (v) => sent.push(v) }, { sdkPackagesCached: async () => ({ packages: pkgs }) });
+    await routes['POST /sdk/files'](req, null, { json: (v) => sent.push(v) }, { sdkPackagesCached: async () => ({ packages: pkgs }) });
     return sent[0];
   };
   try {

@@ -309,7 +309,7 @@ test('the number in the notification center follows `present`, and is forgotten 
 });
 
 test('a widget gets the count only while reading notifications is on and Windows allows it', () => {
-  const { notificationCount } = require('../notification-open/routes.js');
+  const { notificationCount } = require('../notification-open/routes-count.js');
   const { hub } = require('../settings/current.js');
   const was = { settings: hub.settings, platform: Object.getOwnPropertyDescriptor(process, 'platform') };
   Object.defineProperty(process, 'platform', { value: 'win32' });

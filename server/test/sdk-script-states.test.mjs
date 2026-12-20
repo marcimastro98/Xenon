@@ -34,7 +34,7 @@ test('a manifest asking for scriptStates keeps it through validation', () => {
   assert.ok(sdk.SDK_STREAMS.includes('scriptStates'));
   // The picker's category map decides where such a package is filed; a stream
   // in no category leaves the package uncategorised in the palette.
-  assert.match(read('js', 'custom-widget/custom-widget.js'), /id: 'system'[^\n]*streams: \[[^\]]*'scriptStates'\]/);
+  assert.match(read('js', 'custom-widget/custom-widget.js'), /id: 'system'[^\n]*streams: \[[^\]]*'scriptStates'[,\]]/);
 });
 
 test('its permission label is translated in every language the app ships', () => {

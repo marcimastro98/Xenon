@@ -33,6 +33,8 @@ const FEATURES = Object.freeze([
   require('./screens/routes-monitors.js'),
   require('./widget-media/routes.js'),
   require('./widget-options/routes-places.js'),
+  require('./widget-sdk/routes-files.js'),
+  require('./notification-open/routes-count.js'),
 ]);
 
 const ROUTES = new Map(FEATURES.flatMap((f) => Object.entries(f.routes)));
@@ -68,7 +70,6 @@ const TABLE_FILES = () => [
   require('./claude-code/routes-session.js'),
   require('./claude-code/routes-run.js'),
   require('./widget-sdk/routes-calls.js'),
-  require('./widget-sdk/routes-files.js'),
   require('./widget-sdk/routes-packages.js'),
   require('./ai/routes-memory.js'),
   require('./ai/routes-voice.js'),

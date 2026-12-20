@@ -16,11 +16,11 @@ const { findWidgets, describe, readWidget, shippedShared } = require('./sources.
 const BRIDGE = path.join(__dirname, '..', 'sdk-example', 'icue-bridge.js');
 const NET = path.join(__dirname, '..', 'sdk-example', 'icue-net.js');
 const KIT = path.join(__dirname, '..', 'sdk-example', 'icue-kit.js');
-const PLUGIN_FILES = ['media.js', 'fps.js', 'notifications.js', 'link.js', 'filesystem.js'];   // sdk-example/icue-<name>
+const PLUGIN_FILES = ['media', 'fps', 'notifications', 'link', 'filesystem'];   // sdk-example/icue-<name>.js
 
 async function readPlugins() {
   const out = {};
-  for (const f of PLUGIN_FILES) out[f] = await fs.promises.readFile(path.join(__dirname, '..', 'sdk-example', `icue-${f}`));
+  for (const f of PLUGIN_FILES) out[f] = await fs.promises.readFile(path.join(__dirname, '..', 'sdk-example', `icue-${f}.js`));
   return out;
 }
 const FONTS_DIR = path.join(__dirname, '..', 'assets', 'fonts', 'icue');

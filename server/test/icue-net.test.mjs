@@ -47,7 +47,7 @@ test('fetch: a refused call fails as a network error; one refused as too soon is
   await until(() => f.posted.length === 2);
   assert.equal(f.posted[1].url, 'https://api.example.com/a');
   f.reply({ id: f.posted[1].id, ok: false, error: 'host_not_allowed' });
-  await assert.rejects(answer, /host_not_allowed/);
+  await assert.rejects(answer, (e) => e instanceof TypeError && e.message === 'Failed to fetch' && e.cause === 'host_not_allowed');
 });
 
 test('fetch: two calls go one after the other, a second apart', async () => {

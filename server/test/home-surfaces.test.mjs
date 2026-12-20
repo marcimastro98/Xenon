@@ -63,7 +63,7 @@ test('the reader keeps the six kinds, a short place and a time; log_off stays re
 
 test('every SDK list names the stream: surface, settings, bridge, words, picker', () => {
   assert.ok(SDK.SDK_STREAMS.includes('homeEvents'));
-  assert.ok(src('../js/settings/allowed-values.js').includes("'bit', 'homeEvents']"));
+  assert.match(src('../js/settings/allowed-values.js'), /'bit', 'homeEvents'[,\]]/);
   assert.ok(src('../js/custom-widget/custom-widget.js').includes("homeEvents: Object.freeze({ ttl: 2000, load: async () => Readers.homeEvents(await api('/api/home/events')) }),"));
   assert.match(src('../js/custom-widget/permission-words.js'), /homeEvents: \['cw_stream_homeevents', '[^']+'\]/);
   assert.match(src('../js/custom-widget/picker-words.js'), /streams: \['homeassistant', 'lighting', 'homeEvents'\]/);
