@@ -190,7 +190,7 @@ test('the temp folder counts by where it really is, even when it is named anothe
   // here the temp folder, inside the home's app data, is named through a link instead.
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'xenon-files-')));
   const home = path.join(base, 'home');
-  const realTemp = path.join(home, process.platform === 'darwin' ? 'Library' : '.cache', 'temp');
+  const realTemp = path.join(home, process.platform === 'darwin' ? 'Library' : 'snap', 'temp');
   fs.mkdirSync(path.join(realTemp, 'notes'), { recursive: true });
   fs.writeFileSync(path.join(realTemp, 'notes', 'today.txt'), 'hi');
   const namedTemp = path.join(base, 'TEMPLI~1');
