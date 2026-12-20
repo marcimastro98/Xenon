@@ -24,8 +24,8 @@
         "pump-screen",
         "supporter"
       ],
-      "version": "1.0.0",
-      "changelog": "1.0.0: the snowy village background, the theme and the Bit's Christmas widget for the dashboard and pump screens.",
+      "version": "1.0.1",
+      "changelog": "1.0.1: it can be your AIO pump screen's style, with your readings, the song or the time under the snow globe; your Bit no longer has a brown edge on one side.",
       "appVersionMin": "5.3.0",
       "preview": {
         "accent": "#F3C25A",
@@ -34,7 +34,8 @@
       },
       "shots": 3,
       "addedAt": "2026-12-20",
-      "codeFile": true
+      "codeFile": true,
+      "updatedAt": "2026-12-20"
     },
     {
       "id": "sonar-dials",
