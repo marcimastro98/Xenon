@@ -106,24 +106,38 @@
   .inst-row:has(> .inst-row-info > .inst-opts:not([hidden])) { align-items: flex-start; }
 }
 .inst-opts[hidden] { display: none; }
-.inst-opt-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0 7px; font-size: 12.5px; font-weight: 850; color: var(--text); }
-.inst-opt-name { min-width: 0; overflow-wrap: anywhere; }
-.inst-opt-line .settings-select { flex: 0 1 auto; max-width: 60%; }
-.inst-opt-color { flex: 0 0 150px; }
-.inst-opt-range { display: flex; align-items: center; gap: 8px; flex: 0 1 240px; min-width: 0; }
+.inst-opts { --inst-ctl: min(260px, 58%); }
+/* One row per option: the name on the left, the control in a column of one width on the right,
+   so every control starts at the same place whatever its kind. */
+.inst-opt-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 8px; font-size: 12.5px; font-weight: 850; color: var(--text); }
+.inst-opt-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.inst-opt-line > .settings-select,
+.inst-opt-line > .inst-opt-text,
+.inst-opt-line > .inst-opt-color,
+.inst-opt-line > .inst-opt-range,
+.inst-opt-line > .inst-opt-media,
+.inst-opt-line > .inst-opt-check { flex: 0 0 var(--inst-ctl); width: var(--inst-ctl); max-width: none; min-width: 0; box-sizing: border-box; }
+.inst-opt-color { display: flex; align-items: center; gap: 8px; }
+.inst-opt-color .settings-hex-input { flex: 1 1 auto; min-width: 0; width: auto; }
+.inst-opt-range { display: flex; align-items: center; gap: 10px; }
 .inst-opt-range .settings-range { flex: 1 1 auto; min-width: 0; width: auto; }
-.inst-opt-value { min-width: 4ch; text-align: end; font-variant-numeric: tabular-nums; color: var(--text-dim); }
-.inst-opt-line .inst-opt-text { flex: 0 1 240px; width: auto; min-width: 0; }
-.inst-opt-media { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.inst-opt-thumb { flex: none; width: 56px; height: 32px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.inst-opt-value { flex: none; min-width: 4.5ch; text-align: end; font-variant-numeric: tabular-nums; color: var(--text-dim); }
+.inst-opt-text::-webkit-calendar-picker-indicator { display: none !important; }
+.inst-opt-media { display: flex; align-items: center; gap: 8px; }
+.inst-opt-media .settings-btn { flex: 1 1 0; min-width: 0; }
+.inst-opt-media .settings-btn[hidden] { display: none; }
+.inst-opt-thumb { flex: none; width: 56px; height: 34px; border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--text) 8%, transparent); }
 .inst-opt-thumb:empty { display: none; }
 .inst-opt-thumb img, .inst-opt-thumb video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .inst-opt-line:has(.inst-opt-media) { flex-wrap: wrap; padding-block: 4px; }
 .inst-opt-note { flex: 1 0 100%; text-align: end; font-weight: 600; color: var(--muted-text, #aab1c0); }
 .inst-opt-note:empty { display: none; }
-.inst-opt-group { margin: 6px 7px 0; font-size: 0.76rem; font-weight: 650; color: var(--text-dim); }
-.inst-opt-switches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-.inst-opt-reset { align-self: flex-start; margin-top: 4px; }
+.inst-opt-check { display: flex; align-items: center; }
+/* A heading per group, with room above it; the first one sits at the top. */
+.inst-opt-group { margin: 14px 8px 2px; padding-top: 12px; border-top: 1px solid var(--glass-border); font-size: 0.72rem; font-weight: 750; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-dim); }
+.inst-opt-group:first-child { margin-top: 2px; padding-top: 0; border-top: 0; }
+.inst-opt-switches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); padding: 0 8px; }
+.inst-opt-reset { align-self: flex-start; margin: 10px 8px 2px; }
 /* What the row waits on from you (installed-manager.js needsYou): full ink and
    weight among the dim lines, so a scan of the list finds it. */
 .inst-row-state { font-size: 0.8rem; line-height: 1.35; font-weight: 600; color: var(--text, #e7e9ee); overflow-wrap: anywhere; }

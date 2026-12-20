@@ -81,6 +81,16 @@
     return line;
   }
 
+  // A switch as a row: its name on the left, the box where the other controls start.
+  function checkLine(pkg, o, values) {
+    const line = el('label', 'inst-opt-line');
+    const spot = el('span', 'inst-opt-check');
+    const box = switchLine(pkg, o, values).querySelector('input');
+    spot.appendChild(box);
+    line.append(el('span', 'inst-opt-name', words(o.label)), spot);
+    return line;
+  }
+
   function panel(pkg) {
     const box = el('div', 'inst-opts');
     box.id = 'inst-opts-' + pkg.id;
@@ -105,12 +115,15 @@
       const here = settable(pkg).filter((o) => (o.group || '') === g.id);
       if (!here.length) continue;
       if (g.label) box.appendChild(el('p', 'inst-opt-group', words(g.label)));
+      const switches = here.filter((o) => o.kind === 'toggle');
+      // Beside other controls a switch is a row like them; a group of switches only (the parts a
+      // widget shows) stays a compact grid.
+      const mixed = switches.length < here.length;
       for (const o of here) {
-        const row = o.kind === 'toggle' ? null : fieldLine(pkg, o, values);
+        const row = o.kind !== 'toggle' ? fieldLine(pkg, o, values) : mixed ? checkLine(pkg, o, values) : null;
         if (row) box.appendChild(row);
       }
-      const switches = here.filter((o) => o.kind === 'toggle');
-      if (!switches.length) continue;
+      if (mixed || !switches.length) continue;
       const grid = el('div', 'inst-opt-switches');
       for (const o of switches) grid.appendChild(switchLine(pkg, o, values));
       box.appendChild(grid);

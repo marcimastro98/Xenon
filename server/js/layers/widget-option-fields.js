@@ -266,7 +266,9 @@
     input.autocomplete = 'off';
     input.setAttribute('list', zoneDatalist());
     input.setAttribute('aria-label', name);
-    input.placeholder = t('wopt_tz_auto', "This PC's time zone") + ' · ' + Intl.DateTimeFormat().resolvedOptions().timeZone;
+    // Empty is the PC's own zone, shown greyed; the full words in the tooltip.
+    input.placeholder = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    input.title = t('wopt_tz_auto', "This PC's time zone");
     input.value = values[o.id];
     input.addEventListener('change', () => {
       const v = input.value.trim();
