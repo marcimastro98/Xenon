@@ -163,5 +163,22 @@
     return { ok: !!(catalog?.ok || roster?.ok), channels: Array.from(byId.values()), guilds };
   }
 
-  window.CustomWidgetStreamReaders = { netPath, airflow, bit, homeEvents, agenda, discordChannels };
+  // Discord's soundboard catalog (GET /stream/discord/sounds).
+  function discordSoundboard(d) {
+    return { ok: !!d?.ok, sounds: Array.isArray(d?.sounds) ? d.sounds : [] };
+  }
+
+  // How many notifications wait in the PC's notification center (GET /notifications/windows/count):
+  // the number only. state: allowed (count is known), off (reading them is off in Settings),
+  // denied (Windows refused), starting, unavailable (no reader here, or it cannot count).
+  const COUNT_STATES = ['allowed', 'off', 'denied', 'starting', 'unavailable'];
+
+  function notificationCount(d) {
+    if (!d || typeof d !== 'object' || d.ok !== true) return { ok: false, state: 'unavailable', count: null };
+    const state = one(d.state, COUNT_STATES) ? d.state : 'unavailable';
+    const count = state === 'allowed' && Number.isInteger(d.count) && d.count >= 0 ? d.count : null;
+    return { ok: true, state, count };
+  }
+
+  window.CustomWidgetStreamReaders = { netPath, airflow, bit, homeEvents, agenda, discordChannels, discordSoundboard, notificationCount };
 })();

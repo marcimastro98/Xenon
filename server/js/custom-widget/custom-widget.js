@@ -318,10 +318,8 @@
       const [catalog, roster] = await Promise.all([api('/stream/discord/channels'), api('/stream/discord/roster')]);
       return Readers.discordChannels(catalog, roster);
     } }),
-    discordSoundboard: Object.freeze({ ttl: 60000, load: async () => {
-      const data = await api('/stream/discord/sounds');
-      return { ok: !!(data && data.ok), sounds: (data && Array.isArray(data.sounds)) ? data.sounds : [] };
-    } }),
+    discordSoundboard: Object.freeze({ ttl: 60000, load: async () => Readers.discordSoundboard(await api('/stream/discord/sounds')) }),
+    notificationCount: Object.freeze({ ttl: 2000, load: async () => Readers.notificationCount(await api('/notifications/windows/count')) }), // the number only (notification-open/routes.js)
     discordNotifications: Object.freeze({ ttl: 5000, load: async () => {
       const data = await api('/stream/discord/notifications');
       return data && typeof data === 'object'

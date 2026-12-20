@@ -292,3 +292,49 @@ test('where there is a reader, reportedState is the raw state', () => {
     assert.equal(wn.reportedState(), wn.getState());
   });
 });
+
+test('the number in the notification center follows `present`, and is forgotten when reading stops', () => {
+  assert.equal(wn.getPending(), null, 'unknown before Windows says');
+  line({ event: 'present', ids: [3, 9, 'x', 12] });
+  assert.equal(wn.getPending(), 3, 'only real ids count');
+  line({ event: 'present', ids: [] });
+  assert.equal(wn.getPending(), 0);
+  wn.stop();
+  assert.equal(wn.getPending(), null);
+});
+
+test('a widget gets the count only while reading notifications is on and Windows allows it', () => {
+  const { notificationCount } = require('../notification-open/routes.js');
+  const { hub } = require('../settings/current.js');
+  const was = { settings: hub.settings, platform: Object.getOwnPropertyDescriptor(process, 'platform') };
+  Object.defineProperty(process, 'platform', { value: 'win32' });
+  try {
+    hub.settings = { windowsNotifications: { enabled: false } };
+    assert.deepEqual(notificationCount(), { ok: true, state: 'off', count: null });
+    hub.settings = { windowsNotifications: { enabled: true } };
+    line({ event: 'status', status: 'allowed' });
+    line({ event: 'present', ids: [1, 2] });
+    assert.deepEqual(notificationCount(), { ok: true, state: 'allowed', count: 2 });
+    line({ event: 'status', status: 'denied' });
+    assert.deepEqual(notificationCount(), { ok: true, state: 'denied', count: null });
+    hub.settings = { notifications: { enabled: false }, windowsNotifications: { enabled: true } };
+    assert.equal(notificationCount().state, 'off', 'the master switch turns it off too');
+    const body = JSON.stringify(notificationCount());
+    assert.ok(!/title|body|app/.test(body), 'never what they say or who sent them');
+  } finally {
+    hub.settings = was.settings;
+    Object.defineProperty(process, 'platform', was.platform);
+  }
+});
+
+test('a widget reads the count rebuilt field by field: a number only when Windows allows it', async () => {
+  const vm = await import('node:vm');
+  const window = {};
+  vm.runInNewContext(readFileSync(new URL('../js/custom-widget/stream-readers.js', import.meta.url), 'utf8'), { window });
+  const read = (d) => JSON.parse(JSON.stringify(window.CustomWidgetStreamReaders.notificationCount(d)));
+  assert.deepEqual(read({ ok: true, state: 'allowed', count: 4, items: [{ title: 'x' }] }), { ok: true, state: 'allowed', count: 4 });
+  assert.deepEqual(read({ ok: true, state: 'off', count: 4 }), { ok: true, state: 'off', count: null });
+  assert.deepEqual(read({ ok: true, state: 'weird', count: 2 }), { ok: true, state: 'unavailable', count: null });
+  assert.deepEqual(read({ ok: true, state: 'allowed', count: -1 }), { ok: true, state: 'allowed', count: null });
+  assert.deepEqual(read(null), { ok: false, state: 'unavailable', count: null });
+});

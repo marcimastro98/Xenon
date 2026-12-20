@@ -18,6 +18,7 @@ const notifWatch = {
   state: 'off',              // 'off'|'starting'|'allowed'|'denied'|'unavailable'
   seq: 0,
   items: [],                 // newest first, capped at FEED_MAX
+  pending: null,             // how many are in the PC's notification center now (Windows' `present`), null until read
 };
 
 module.exports = { notifWatch };

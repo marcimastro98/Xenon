@@ -5397,6 +5397,7 @@ module.exports = {
   cw_stream_discord_soundboard: 'Catalogus van het Discord-soundboard',
   cw_stream_discord_notifications: 'Inhoud van Discord-meldingen (DM’s en vermeldingen)',
   cw_stream_streamerbot: 'Streamer.bot-status & events',
+  cw_stream_notification_count: 'Hoeveel meldingen er op je pc wachten (alleen het aantal)',
   cw_stream_homeassistant: 'Home Assistant-apparaatstatus',
   cw_stream_tasks: 'Je takenlijst',
   cw_stream_notes: 'Je notities',

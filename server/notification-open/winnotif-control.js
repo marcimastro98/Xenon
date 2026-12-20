@@ -19,6 +19,7 @@ function _stopChild() {
   notifWatch.buffer = '';
   // Privacy: drop the buffered notification text the moment nobody watches.
   notifWatch.items = [];
+  notifWatch.pending = null;
   notifWatch.state = 'off';
 }
 
@@ -36,6 +37,7 @@ function setPace(slow) {
 
 function getState() { return notifWatch.state; }
 function getFeed() { return notifWatch.items; }
+function getPending() { return notifWatch.pending; }
 
 // The mirror has one reader per platform: WinRT's UserNotificationListener on
 // Windows, the Notify method on the session bus on Linux. Anywhere else there
@@ -50,5 +52,5 @@ function isSupported() { return process.platform === 'win32' || process.platform
 function reportedState() { return isSupported() ? notifWatch.state : 'unavailable'; }
 
 module.exports = {
-  POLL_MS, POLL_GAME_MS, _stopChild, setPace, getState, getFeed, isSupported, reportedState,
+  POLL_MS, POLL_GAME_MS, _stopChild, setPace, getState, getFeed, getPending, isSupported, reportedState,
 };

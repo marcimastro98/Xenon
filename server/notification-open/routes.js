@@ -3,6 +3,7 @@
 
 const { normalizeWindowsNotifications } = require('../settings/normalize-notifications.js');
 const { hub } = require('../settings/current.js');
+const { winNotifWanted } = require('../settings/notification-switches.js');
 const winNotif = require('./winnotif.js');
 
 /** @type {Record<string, (req: any, res: any, context: any) => Promise<void>>} */
@@ -15,6 +16,20 @@ const branches = {
     const wn = normalizeWindowsNotifications(hub.settings && hub.settings.windowsNotifications);
     json({ ok: true, enabled: wn.enabled, hide: wn.hide, toast: wn.toast, excluded: wn.excluded, supported: winNotif.isSupported(), state: winNotif.reportedState(), items: winNotif.getFeed() });
   },
+  'GET /notifications/windows/count': async (_req, _res, { json }) => {
+    // How many notifications wait in the PC's notification center, for a widget (the
+    // notificationCount stream): the number only, never who sent them or what they say.
+    json(notificationCount());
+  },
 };
 
-module.exports = { branches };
+// `state`: 'off' while reading the PC's notifications is turned off in Settings, else the reader's
+// own state ('allowed' once it reads). `count` is null until the reader knows it (Linux never does).
+function notificationCount() {
+  if (!winNotifWanted()) return { ok: true, state: winNotif.isSupported() ? 'off' : 'unavailable', count: null };
+  const state = winNotif.reportedState();
+  const pending = winNotif.getPending();
+  return { ok: true, state, count: state === 'allowed' && Number.isInteger(pending) ? pending : null };
+}
+
+module.exports = { branches, notificationCount };

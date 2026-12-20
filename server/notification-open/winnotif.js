@@ -40,7 +40,7 @@ let _onPresent = null;
 
 const { notifWatch } = require('./winnotif-state.js');
 const {
-  POLL_MS, _stopChild, setPace, getState, getFeed, isSupported, reportedState,
+  POLL_MS, _stopChild, setPace, getState, getFeed, getPending, isSupported, reportedState,
 } = require('./winnotif-control.js');
 
 const { _project } = require('./winnotif-shape.js');
@@ -81,8 +81,10 @@ function _handleLine(line) {
     // The feed itself is deliberately NOT pruned by this — the Notifications tile
     // is a history of what arrived, not a mirror of what is still pending, and
     // making rows vanish as Windows expires them would be a different feature.
-    if (!_onPresent) return;
+    // Their number is also what a widget may show (the notificationCount stream), never their text.
     const ids = Array.isArray(msg.ids) ? msg.ids.filter(n => Number.isFinite(n)) : [];
+    notifWatch.pending = ids.length;
+    if (!_onPresent) return;
     try { _onPresent(ids); } catch { /* listener errors never kill the watch */ }
   } else if (msg.event === 'notification') {
     const item = _project(msg.item);
@@ -281,7 +283,7 @@ function stop() {
 }
 
 module.exports = {
-  init, sync, setPace, applyExclusions, getState, getFeed, stop,
+  init, sync, setPace, applyExclusions, getState, getFeed, getPending, stop,
   isSupported, reportedState,
   // Test hook: the exact line handler the child reader drives, so the
   // seed/push/filter/cap behaviour is testable without spawning a process.

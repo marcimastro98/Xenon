@@ -5401,6 +5401,7 @@ module.exports = {
   cw_stream_discord_soundboard: 'Discord 사운드보드 카탈로그',
   cw_stream_discord_notifications: 'Discord 알림 내용(DM 및 멘션)',
   cw_stream_streamerbot: 'Streamer.bot 상태 및 이벤트',
+  cw_stream_notification_count: 'PC에서 기다리는 알림 수 (숫자만)',
   cw_stream_homeassistant: 'Home Assistant 기기 상태',
   cw_stream_tasks: '작업 목록',
   cw_stream_notes: '메모',

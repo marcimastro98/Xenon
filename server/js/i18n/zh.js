@@ -5401,6 +5401,7 @@ module.exports = {
   cw_stream_discord_soundboard: 'Discord 音效板目录',
   cw_stream_discord_notifications: 'Discord 通知内容（私信和提及）',
   cw_stream_streamerbot: 'Streamer.bot 状态和事件',
+  cw_stream_notification_count: '电脑上等待查看的通知数量（仅数量）',
   cw_stream_homeassistant: 'Home Assistant 设备状态',
   cw_stream_tasks: '你的任务清单',
   cw_stream_notes: '你的笔记',

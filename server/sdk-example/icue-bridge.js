@@ -276,9 +276,23 @@
     for (const name of cfg.plugins) {
       for (const stream of STREAMS_OF[name] || []) if (granted.includes(stream)) state.waiting.add(stream);
     }
+    pull(granted);
     resolveReady();
     if (!state.waiting.size) start();
     else setTimeout(start, START_WAIT_MS);
+  }
+
+  // Pull streams (a plugin's `every`): asked for now and then on its beat. The host answers only
+  // while the tile is on screen, so a hidden widget costs nothing.
+  function pull(granted) {
+    for (const [name, p] of Object.entries(added)) {
+      if (!p.every || !cfg.plugins.includes(name)) continue;
+      for (const stream of p.streams.filter((s) => granted.includes(s))) {
+        const ask = () => post({ type: 'refresh', id: `icue-${stream}`, stream });
+        ask();
+        setInterval(ask, p.every);
+      }
+    }
   }
 
   function onOptions(values) {

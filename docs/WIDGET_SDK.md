@@ -1586,6 +1586,33 @@ whole grant:
 - On a pump screen it is the reading "Coolant" of the sensor faces; a Deck key
   shows it with the live value `{ source: 'sensor', name: 'liquidTemp' }`.
 
+### 3c-septies. How many notifications wait — `notificationCount` (next version)
+
+The number of notifications waiting in the PC's notification center: a badge
+on a bell. The number only: never who sent them or what they say. It is a
+**pull** stream: send `refresh` when you want it (every few seconds is fine; the
+answer is cached for 2 seconds and only a tile on screen gets one).
+
+```js
+window.parent.postMessage({ xenonSdk: 1, type: 'refresh', id: 1, stream: 'notificationCount' }, '*');
+
+if (m.type === 'data' && m.stream === 'notificationCount') {
+  const d = m.data;
+  // d.count   how many wait now, or null when Xenon cannot tell
+  // d.state   'allowed'      reading works, count is the number
+  //           'off'          the person has not turned on Settings → Notifications →
+  //                          Windows notifications (or turned all notifications off)
+  //           'denied'       Windows refused the access
+  //           'starting'     the reader is starting: ask again in a moment
+  //           'unavailable'  nothing here can count them (macOS; Linux has no count)
+}
+```
+
+- **Say why there is no number** when `count` is null: "turn on Windows
+  notifications in Settings" for `off` reads better than a bell stuck at 0.
+- It counts what Windows still shows, every app included (the apps the person
+  hid from Xenon's Notifications tile too), like the badge on the taskbar.
+
 ### 3d. `lang` — host → widget (v4.11.8)
 
 The `init` payload carries `lang` (the dashboard's language code). It is also
@@ -3628,7 +3655,7 @@ The exact set the SDK exposes today, generated from the code. Request
 these in your manifest `streams` / `actions`; the host only forwards what
 the user granted, and every action is re-validated server-side.
 
-**Data streams** (`streams`): `agenda`, `airflow`, `audio`, `audioLevels`, `battery`, `bit`, `claude`, `codex`, `devStorage`, `discord`, `discordChannels`, `discordNotifications`, `discordSoundboard`, `diskIo`, `energy`, `football`, `gameSessions`, `homeEvents`, `homeassistant`, `lighting`, `media`, `netPath`, `network`, `news`, `notes`, `obs`, `perf`, `processes`, `scriptStates`, `sensors`, `sonar`, `spotify`, `status`, `stocks`, `streamerbot`, `system`, `tasks`, `twitchChat`, `twitchWatch`, `vitals`, `voicemeeter`, `wavelink`, `weather`, `youtube`, `youtubeLive`
+**Data streams** (`streams`): `agenda`, `airflow`, `audio`, `audioLevels`, `battery`, `bit`, `claude`, `codex`, `devStorage`, `discord`, `discordChannels`, `discordNotifications`, `discordSoundboard`, `diskIo`, `energy`, `football`, `gameSessions`, `homeEvents`, `homeassistant`, `lighting`, `media`, `netPath`, `network`, `news`, `notes`, `notificationCount`, `obs`, `perf`, `processes`, `scriptStates`, `sensors`, `sonar`, `spotify`, `status`, `stocks`, `streamerbot`, `system`, `tasks`, `twitchChat`, `twitchWatch`, `vitals`, `voicemeeter`, `wavelink`, `weather`, `youtube`, `youtubeLive`
 
 **Action categories** (`actions`) → the action `type`s each unlocks:
 

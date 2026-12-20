@@ -5408,6 +5408,7 @@ module.exports = {
   cw_stream_discord_soundboard: 'Catalogo Soundboard Discord',
   cw_stream_discord_notifications: 'Contenuto notifiche Discord (DM e menzioni)',
   cw_stream_streamerbot: 'Stato ed eventi Streamer.bot',
+  cw_stream_notification_count: 'Quante notifiche ti aspettano sul PC (solo il numero)',
   cw_stream_homeassistant: 'Stato dei dispositivi Home Assistant',
   cw_stream_tasks: 'La tua lista di attività',
   cw_stream_notes: 'Le tue note',

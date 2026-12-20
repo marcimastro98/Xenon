@@ -24,7 +24,8 @@
   let actionId = 0;
   const action = (a) => { actionId += 1; post({ type: 'action', id: actionId, action: a }); };
 
-  // name → { plugin, streams: [SDK stream], data(stream, payload) }: what a plugin file adds.
+  // name → { plugin, streams: [SDK stream], data(stream, payload, started), every?: ms }: what a plugin
+  // file adds. `every`: its streams are pull streams the bridge asks for that often.
   const plugins = {};
 
   window.__xenonIcueKit = { signal, post, action, plugins };

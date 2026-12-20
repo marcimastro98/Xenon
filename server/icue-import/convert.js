@@ -33,6 +33,7 @@ const PLUGINS = Object.freeze({
   // `file`: the plugin's own file in sdk-example/ (icue-<file>), shipped only to a widget that needs it.
   mediadataprovider: { global: 'Mediadataprovider', streams: ['media'], actions: ['media'], file: 'media.js' },
   fpsdataprovider: { global: 'Fpsdataprovider', streams: ['perf'], actions: [], file: 'fps.js' },
+  notificationsprovider: { global: 'Notificationsprovider', streams: ['notificationCount'], actions: [], file: 'notifications.js' },
 });
 
 // The tile shape a new tile starts in, from the first device the widget was made for.

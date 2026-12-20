@@ -5401,6 +5401,7 @@ module.exports = {
   cw_stream_discord_soundboard: 'Discord サウンドボードのカタログ',
   cw_stream_discord_notifications: 'Discord の通知内容（DM とメンション）',
   cw_stream_streamerbot: 'Streamer.bot の状態とイベント',
+  cw_stream_notification_count: 'PC で待っている通知の数（数だけ）',
   cw_stream_homeassistant: 'Home Assistant デバイスの状態',
   cw_stream_tasks: 'タスクリスト',
   cw_stream_notes: 'メモ',

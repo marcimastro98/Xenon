@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const sdkFile = (f) => fs.readFileSync(path.join(here, '..', 'sdk-example', f));
 const BRIDGE = sdkFile('icue-bridge.js');
 const KIT = sdkFile('icue-kit.js');
-const PLUGIN_FILES = { 'media.js': sdkFile('icue-media.js'), 'fps.js': sdkFile('icue-fps.js') };
+const PLUGIN_FILES = { 'media.js': sdkFile('icue-media.js'), 'fps.js': sdkFile('icue-fps.js'), 'notifications.js': sdkFile('icue-notifications.js') };
 
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
@@ -42,11 +42,14 @@ function frame({ plugins, metas = '', widgetCode }) {
   assert.ok(res.ok);
   const env = Buffer.from(res.files.find((f) => f.path === 'xenon-icue/env.js').data, 'base64').toString('utf8');
   const posted = [];
+  const beats = [];
   const listeners = [];
   const events = [];
   const parent = { postMessage: (m) => posted.push(m) };
   const sandbox = {
     console, setTimeout, Promise, Event: class { constructor(type) { this.type = type; } },
+    // A beat the test plays by hand (`beats`), so no real interval keeps the run alive.
+    setInterval: (fn) => { beats.push(fn); return beats.length; },
     document: { dispatchEvent: (e) => events.push(e.type) },
     addEventListener: (type, fn) => { if (type === 'message') listeners.push(fn); },
     parent, log: [],
@@ -63,7 +66,7 @@ function frame({ plugins, metas = '', widgetCode }) {
   vm.runInContext(widgetCode, ctx);
   const sendFrom = (source, m) => listeners.forEach((fn) => fn({ source, data: { xenonSdk: 1, ...m } }));
   const send = (m) => sendFrom(parent, m);
-  return { ctx, posted, events, send, sendFrom, run: (code) => vm.runInContext(code, ctx), manifest: res.manifest };
+  return { ctx, posted, beats, events, send, sendFrom, run: (code) => vm.runInContext(code, ctx), manifest: res.manifest };
 }
 
 const SENSOR_METAS = `
@@ -316,4 +319,33 @@ test('bridge: FPS follows the perf stream, with the game\'s process, as iCUE\'s 
   f.run('plugins.Fpsdataprovider.getCurrentProcess(7)');
   await tick();
   assert.deepEqual(JSON.parse(JSON.stringify(f.run('seen'))), [['available', true], ['process', 'Game.exe'], ['fps', 144.2], ['answer', 7, 'Game.exe']]);
+});
+
+test('bridge: the notification count is asked for on its beat and reaches iCUE\'s Notifications plugin', async () => {
+  const f = frame({ plugins: ['widgetbuilder.notificationsprovider:Notifications:1.0'], widgetCode: `
+    var seen = [];
+    pluginNotificationsproviderEvents = { onInitialized: () => {
+      plugins.Notificationsprovider.notificationCountChanged.connect(() => plugins.Notificationsprovider.getNotificationCount(seen.length + 1));
+      plugins.Notificationsprovider.asyncResponse.connect((rid, v) => seen.push([rid, v]));
+    } };` });
+  assert.deepEqual(f.manifest.streams, ['notificationCount']);
+  f.send({ type: 'init', lang: 'en', streams: ['notificationCount'], options: {} });
+  const asks = () => f.posted.filter((m) => m.type === 'refresh').map((m) => m.stream);
+  assert.deepEqual(asks(), ['notificationCount'], 'asked at once');
+  f.send({ type: 'data', stream: 'notificationCount', data: { ok: true, state: 'allowed', count: 0 } });
+  await tick();
+  f.send({ type: 'data', stream: 'notificationCount', data: { ok: true, state: 'allowed', count: 4 } });
+  await tick();
+  f.send({ type: 'data', stream: 'notificationCount', data: { ok: true, state: 'off', count: null } });
+  await tick();
+  assert.deepEqual(JSON.parse(JSON.stringify(f.run('seen'))), [[1, 4], [2, 0]], 'unknown reads as none');
+  f.beats.forEach((beat) => beat());
+  assert.deepEqual(asks(), ['notificationCount', 'notificationCount'], 'asked again on the beat');
+});
+
+test('bridge: a pull stream the person did not grant is never asked for', () => {
+  const f = frame({ plugins: ['widgetbuilder.notificationsprovider:Notifications:1.0'] });
+  f.send({ type: 'init', lang: 'en', streams: [], options: {} });
+  assert.equal(f.posted.filter((m) => m.type === 'refresh').length, 0);
+  assert.equal(f.beats.length, 0);
 });
