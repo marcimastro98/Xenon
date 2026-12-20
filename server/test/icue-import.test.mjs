@@ -194,6 +194,18 @@ test('convert: an iCUE widget becomes a package /sdk/install accepts', () => {
   assert.equal(res.report.handlers, 1);
 });
 
+// A widget folder as found online: its sources, a server script, a retina icon the page never loads.
+test('convert: files a package cannot hold are left out and listed, never a failed import', () => {
+  const input = widget();
+  const b = (t) => Buffer.from(t, 'utf8');
+  input.files.push({ path: 'icon@2x.png', bytes: b('png') }, { path: 'src/App.ts', bytes: b('let a: number;') },
+    { path: '.gitignore', bytes: b('node_modules') }, { path: 'server/Start.bat', bytes: b('@echo off') });
+  const res = convertIcueWidget(input);
+  assert.ok(res.ok);
+  assert.ok(validateWidgetPayload({ id: res.id, files: res.files }).ok, 'the installer takes what is left');
+  assert.deepEqual(res.report.skipped.sort(), ['.gitignore', 'icon@2x.png', 'resources/clip.mp4', 'server/Start.bat', 'src/App.ts']);
+});
+
 test('convert: env.js declares the globals iCUE declares, with accessors for the bridge', () => {
   const res = convertIcueWidget(widget());
   const env = Buffer.from(res.files.find((f) => f.path === 'xenon-icue/env.js').data, 'base64').toString('utf8');

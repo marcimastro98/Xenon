@@ -10,7 +10,7 @@
 const path = require('node:path');
 const { hostsOf } = require('./hosts.js');
 const { normalizeManifestFiles } = require('../widget-sdk/manifest-files.js');
-const { ASSET_MIME } = require('../widget-sdk/package-names.js');
+const { normalizeAssetRelPath } = require('../widget-sdk/package-assets.js');
 const { readProperties, readGroups, rewriteHtml, SHARED_DIR } = require('./html.js');
 const { rewriteFonts, FONT_DIR } = require('./fonts.js');
 const { toOptions } = require('./options.js');
@@ -81,8 +81,10 @@ function jsonOf(file) {
   try { return JSON.parse(file.bytes.toString('utf8')); } catch { return null; }
 }
 
+// A file a Store package can hold, by the installer's own rule (name and type): an iCUE widget folder often
+// carries others (its sources, a README, an icon@2x.png), left out and listed instead of failing the import.
 function servable(relPath) {
-  return Object.hasOwn(ASSET_MIME, path.posix.extname(relPath).toLowerCase());
+  return normalizeAssetRelPath(relPath) === relPath;
 }
 
 function envSource(config) {
