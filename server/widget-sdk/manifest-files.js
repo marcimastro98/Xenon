@@ -40,6 +40,9 @@ function normalizeFilePath(raw) {
 function tooBroad(kind, normalized) {
   if (kind !== 'folder') return false;
   if (normalized === '<Home>' || normalized === '<Runtime>') return true;
+  // Where apps keep their data, and dot folders, are never read (files.js): no point asking for them.
+  const first = /^<Home>\/([^/]+)/.exec(normalized)?.[1];
+  if (first && (first.startsWith('.') || ['Library', 'AppData', 'snap'].includes(first))) return true;
   return !normalized.startsWith('<') && normalized.split('/').filter(Boolean).length < (/^[A-Z]:/.test(normalized) ? 4 : 3);
 }
 

@@ -28,13 +28,24 @@ const SECRET_NAME_RE = /^xenon-backup-.*\.json$/i;   // Xenon's settings exports
 
 const stepsOf = (p) => p.split(/[\\/]+/).filter(Boolean).map((s) => s.toLowerCase());
 
-function secretPlace(abs) {
+// Where every app keeps its own data, logins and tokens included (a browser, Discord, a CLI's token):
+// never read, but for the Corsair folder iCUE's <AppData> names.
+const APP_DATA_TREES = ['Library', 'AppData', '.config', '.local', '.cache', 'snap', '.var'];
+
+function appDataPlace(abs, home) {
+  const corsair = macroDir('AppData');
+  if (corsair && inside(abs, corsair)) return false;
+  return APP_DATA_TREES.some((t) => inside(abs, path.join(home, t)));
+}
+
+function secretPlace(abs, home) {
+  if (appDataPlace(abs, home)) return true;
   const steps = stepsOf(abs);
   if (SECRET_NAME_RE.test(steps[steps.length - 1] || '')) return true;
   if (steps.some((s) => SECRET_NAMES.has(s) || SECRET_PREFIXES.some((p) => s === p || s.startsWith(`${p} `) || s.startsWith(`${p}-`) || s.startsWith(`${p}.`)))) return true;
   if (SECRET_RUNS.some((run) => steps.some((_, i) => run.every((step, j) => steps[i + j] === step)))) return true;
-  const base = ['AppData', 'Runtime'].map((m) => macroDir(m)).find((d) => d && inside(abs, d));
-  return stepsOf(base ? path.relative(base, abs) : abs).some((s) => s.startsWith('.'));
+  const base = macroDir('AppData');
+  return stepsOf(base && inside(abs, base) ? path.relative(base, abs) : abs).some((s) => s.startsWith('.'));
 }
 
 // A declared folder that, once its links are followed, is a whole home, holds one, or sits in a disk's
@@ -98,20 +109,25 @@ async function readDeclared(files, asked, since) {
   const abs = normalized && resolvePath(normalized);
   if (!abs) return { ok: false, error: 'bad_path' };
   const declared = (files || []).map((f) => ({ kind: f.kind, abs: resolvePath(f.path) })).filter((d) => d.abs);
-  if (!declaredFor(abs, declared) || inside(abs, XENON_DIR) || secretPlace(abs)) return { ok: false, error: 'not_declared' };
+  if (!declaredFor(abs, declared) || inside(abs, XENON_DIR) || secretPlace(abs, os.homedir())) return { ok: false, error: 'not_declared' };
   const real = await realOrNull(abs);
   if (!real) return { ok: false, error: 'missing', path: shown(abs) };
   // A link may lead out of what was declared: the place it reaches has to be declared too.
   const home = await realOrNull(os.homedir()) || os.homedir();
   const realDeclared = (await Promise.all(declared.map(async (d) => ({ kind: d.kind, abs: (await realOrNull(d.abs)) || d.abs }))))
     .filter((d) => d.kind !== 'folder' || !tooBroadReal(d.abs, home));
-  const allowed = async (p) => declaredFor(p, realDeclared) && !inside(p, await realOrNull(XENON_DIR) || XENON_DIR) && !secretPlace(p);
+  const allowed = async (p) => declaredFor(p, realDeclared) && !inside(p, await realOrNull(XENON_DIR) || XENON_DIR) && !secretPlace(p, home);
   if (!await allowed(real)) return { ok: false, error: 'not_declared' };
   const st = await fs.promises.stat(real).catch(() => null);
   if (!st) return { ok: false, error: 'missing', path: shown(abs) };
   // A folder is listed only when a declared folder covers it: a path declared as a file never lists.
   if (st.isDirectory() && !declaredFor(real, realDeclared.filter((d) => d.kind === 'folder'))) return { ok: false, error: 'not_a_file', path: shown(abs) };
-  if (st.isDirectory()) return { ok: true, kind: 'folder', path: shown(abs), mtimeMs: st.mtimeMs, ...await folderEntries(real) };
+  if (st.isDirectory()) {
+    const listed = await folderEntries(real).catch(() => null);
+    // Looked at again after the listing, as a file is after its open: still the same allowed folder.
+    if (!listed || !await stillThere(abs, st, allowed)) return { ok: false, error: 'not_declared' };
+    return { ok: true, kind: 'folder', path: shown(abs), mtimeMs: st.mtimeMs, ...listed };
+  }
   if (!st.isFile()) return { ok: false, error: 'not_a_file', path: shown(abs) };
   return readFileAt(abs, since, allowed);
 }

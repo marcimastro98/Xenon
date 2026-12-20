@@ -49,7 +49,7 @@ test('the manifest list: up to 8 files or folders, anything else refuses the pac
   assert.equal(normalizeManifestFiles([{ type: 'file', path: '../a' }]).ok, false);
   assert.equal(normalizeManifestFiles(Array.from({ length: 9 }, (_, i) => ({ type: 'file', path: `/a/${i}` }))).ok, false);
   assert.equal(normalizeManifestFiles('x').ok, false);
-  for (const broad of ['<Home>', '<Runtime>', '/Users/someone', '/home', 'C:/Users/someone', 'C:/Users']) {
+  for (const broad of ['<Home>', '<Runtime>', '/Users/someone', '/home', 'C:/Users/someone', 'C:/Users', '<Home>/Library', '<Home>/AppData', '<Home>/.ssh', '<Home>/.config']) {
     assert.equal(normalizeManifestFiles([{ kind: 'folder', path: broad }]).ok, false, `a whole home is never a folder: ${broad}`);
   }
   assert.equal(normalizeManifestFiles([{ kind: 'folder', path: '/Users/someone/notes' }]).ok, true);
@@ -173,4 +173,13 @@ test('a path declared as a file never lists a folder', async () => {
   const { inside } = tree();
   const r = await readDeclared([{ kind: 'file', path: named(inside) }], named(inside));
   assert.equal(r.error, 'not_a_file');
+});
+
+test('nothing inside the folders where apps keep their data, but Corsair\'s own', async () => {
+  const home = os.homedir();
+  for (const rel of ['Library/Application Support/Firefox/Profiles/a/logins.json', 'AppData/Roaming/discord/x.json', '.config/gh/hosts.yml']) {
+    const f = path.join(home, rel);
+    const r = await readDeclared([{ kind: 'folder', path: named(path.join(home, rel.split('/')[0], rel.split('/')[1])) }], named(f));
+    assert.equal(r.error, 'not_declared', rel);
+  }
 });

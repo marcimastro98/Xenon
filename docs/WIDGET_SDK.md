@@ -1665,10 +1665,12 @@ if (m.type === 'file_result') {
 
 - **Nothing outside what you declared**: a link inside a declared folder that
   leads elsewhere is refused, and so is anything inside Xenon's own folder,
-  anything whose name starts with a dot (`.ssh`, `.env`, `.git`…; on Linux
-  below `<AppData>` and `<Runtime>`, which are dot folders themselves),
-  browser profiles, password managers, Windows' key stores and Xenon's
-  settings backups, whatever the manifest says. A declared folder that is a
+  the folders where apps keep their data (`Library` on macOS, `AppData` on
+  Windows, `.config`, `.local`, `.cache` on Linux; `<AppData>`, Corsair's
+  own folder, is the one exception, so `<Runtime>` reads nothing outside
+  Windows), anything whose name starts with a dot (`.ssh`, `.env`, `.git`…),
+  browser profiles, password managers and Xenon's settings backups, whatever
+  the manifest says. A declared folder that is a
   link to a home counts as a whole home.
 - **Text only**, up to 1 MB a file. Render it with `textContent`.
 - **No watching from the PC's side**: ask again on a beat and send `since`;
