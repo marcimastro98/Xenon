@@ -91,6 +91,7 @@
     if (prop.keys) return chosen === 'auto' ? undefined : prop.keys[Number(String(chosen).slice(1))];
     if (prop.type === 'switch') return chosen === true;
     if ((prop.type === 'sensors-combobox' || prop.type === 'combobox') && chosen === '') return undefined;   // a sensor or zone left to iCUE's default
+    if (prop.type === 'sensors-factory') return Array.isArray(chosen) ? chosen.map((s) => ({ sensorId: s.sensor, color: s.color })) : undefined;
     if (prop.type === 'media-selector') return chosen && typeof chosen.url === 'string' ? icueMedia(chosen) : undefined;
     if (prop.type === 'search-combobox') return chosen && chosen.id ? String(chosen.id) : undefined;   // an Open-Meteo place id
     if ('untouched' in prop && chosen === prop.untouched) return undefined;
@@ -102,6 +103,9 @@
     if (chosen !== undefined) return chosen;
     if (prop.type === 'media-selector') return undefined;   // none picked: iCUE leaves it undefined
     const v = evaluate(prop.default);
+    // A sensor list's default is one sensor id: the widget reads a list (`.length`, `[i].sensorId`), so
+    // it gets a list of one, its color left to the widget's own default.
+    if (prop.type === 'sensors-factory' && typeof v === 'string') return v ? [{ sensorId: v }] : [];
     if (v !== undefined) return v;
     if (prop.type === 'slider') return typeof prop.min === 'number' ? prop.min : 0;
     if (prop.keys) return prop.keys[0];

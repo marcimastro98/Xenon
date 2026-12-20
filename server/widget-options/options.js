@@ -8,12 +8,29 @@
 const { parseName: parseMediaName } = require('../widget-media/store.js');
 const { parsePlace } = require('./places.js');
 
-const KINDS = Object.freeze(['toggle', 'select', 'color', 'number', 'text', 'sensor', 'media', 'timezone', 'place', 'group']);
+const KINDS = Object.freeze(['toggle', 'select', 'color', 'number', 'text', 'sensor', 'sensors', 'media', 'timezone', 'place', 'group']);
 const MAX_OPTIONS = 48;
 const MAX_CHOICES = 32;
 const TEXT_MAX = 200;
 const COLOR_RE = /^#[0-9a-f]{6}$/;
 const SENSOR_ID_RE = /^[A-Za-z0-9][A-Za-z0-9/_.:#-]{0,119}$/;
+// A list of sensors, each with its color: `id=#rrggbb` joined by commas, neither of which a sensor id
+// holds. Up to SENSORS_MAX; '' is the widget's own pick.
+const SENSORS_MAX = 16;
+function sensorListOf(v) {
+  if (typeof v !== 'string' || !v) return null;
+  const parts = v.split(',');
+  if (parts.length > SENSORS_MAX) return null;
+  const out = [];
+  for (const p of parts) {
+    const eq = p.lastIndexOf('=');
+    const sensor = p.slice(0, eq);
+    const color = p.slice(eq + 1);
+    if (eq < 1 || !SENSOR_ID_RE.test(sensor) || !COLOR_RE.test(color)) return null;
+    out.push({ sensor, color });
+  }
+  return out;
+}
 // The readings a sensor option can ask for (the `sensors` stream's kinds); any other is dropped.
 const SENSOR_OF = Object.freeze(['temperature', 'load', 'fan', 'pump', 'power', 'voltage', 'clock']);
 // What a media option takes; both when it names neither.
@@ -84,7 +101,8 @@ function kindFields(base, raw) {
     case 'color': return { ...base, default: cleanColor(raw.default) || '#ffffff' };
     case 'number': return numberOption(base, raw);
     case 'text': return { ...base, default: cleanTextValue(raw.default) || '' };
-    case 'sensor': return { ...base, default: '', ...(SENSOR_OF.includes(raw.of) ? { of: raw.of } : {}) };
+    case 'sensor':
+    case 'sensors': return { ...base, default: '', ...(SENSOR_OF.includes(raw.of) ? { of: raw.of } : {}) };
     case 'timezone': return { ...base, default: '' };
     case 'place': return { ...base, default: '' };
     case 'media': {
@@ -148,6 +166,7 @@ function validValue(opt, v) {
     case 'number': return typeof v === 'number' && Number.isFinite(v) && v >= opt.min && v <= opt.max;
     case 'text': return typeof v === 'string' && v.length <= TEXT_MAX && stripControl(v) === v;
     case 'sensor': return v === '' || (typeof v === 'string' && SENSOR_ID_RE.test(v));
+    case 'sensors': return v === '' || !!sensorListOf(v);
     case 'media': return v === '' || mediaFits(opt, v);
     case 'timezone': return v === '' || isTimeZone(v);
     case 'place': return v === '' || !!parsePlace(v);
@@ -174,7 +193,7 @@ function resolve(declared, stored) {
 }
 
 // One change from the menu: 'on'/'off' for a switch, the value for a list, '#rrggbb' for a
-// color, a number as text, the text itself, a sensor id ('' for the widget's own pick). Null
+// color, a number as text, the text itself, a sensor id or a list `id=#rrggbb,…` ('' for the widget's own pick). Null
 // when the option or the value is not one the widget declared.
 function applyChange(declared, stored, id, value) {
   const opt = settable(declared || []).find((o) => o.id === id);
@@ -192,7 +211,7 @@ function describe(declared, values) {
     id: o.id, kind: o.kind, label: labelText(o.label, 'en'), value: now[o.id],
     ...(o.kind === 'select' ? { choices: o.choices.map((c) => c.value) } : {}),
     ...(o.kind === 'number' ? { min: o.min, max: o.max, step: o.step, ...(o.unit ? { unit: o.unit } : {}) } : {}),
-    ...(o.kind === 'sensor' && o.of ? { of: o.of } : {}),
+    ...((o.kind === 'sensor' || o.kind === 'sensors') && o.of ? { of: o.of } : {}),
     ...(o.kind === 'media' ? { accept: o.accept } : {}),
   }));
 }
@@ -214,4 +233,4 @@ function normalizeStored(raw) {
   return out;
 }
 
-module.exports = { KINDS, MAX_OPTIONS, MAX_CHOICES, TEXT_MAX, normalizeDeclared, labelText, resolve, applyChange, normalizeStored, describe };
+module.exports = { KINDS, MAX_OPTIONS, MAX_CHOICES, TEXT_MAX, SENSORS_MAX, sensorListOf, normalizeDeclared, labelText, resolve, applyChange, normalizeStored, describe };

@@ -89,9 +89,10 @@ function valueFor(prop, base) {
       },
     };
   }
-  if (prop.type === 'sensors-combobox') {
+  if (prop.type === 'sensors-combobox' || prop.type === 'sensors-factory') {
     const of = prop.default?.fn === 'defaultSensor' && SENSOR_TYPES.includes(prop.default.args?.[0]) ? prop.default.args[0] : '';
-    return { option: { ...base, kind: 'sensor', ...(of ? { of } : {}) } };
+    const kind = prop.type === 'sensors-factory' ? 'sensors' : 'sensor';   // a factory is a list, a color each
+    return { option: { ...base, kind, ...(of ? { of } : {}) } };
   }
   if (prop.type === 'media-selector') return { option: { ...base, kind: 'media', accept: acceptOf(prop.filters) } };
   return null;

@@ -3,7 +3,8 @@
 //   widget's own files, so a paired phone loads it too, with its kind and size; null when none;
 // - a place (`place` option, server/widget-options/places.js) becomes { id, name, lat, lon }, the
 //   PC's own place when the person left it empty (`optionAuto`), only for a widget allowed the
-//   weather (it says where the PC is); null when not allowed or not known yet.
+//   weather (it says where the PC is); null when not allowed or not known yet;
+// - a sensor list (`sensors` option) becomes [{ sensor, color }], null for the widget's own pick.
 (() => {
   'use strict';
 
@@ -22,6 +23,15 @@
     return m ? { id: Number(m[1]), name: m[4], lat: Number(m[2]), lon: Number(m[3]) } : null;
   }
 
+  // `id=#rrggbb,…` (server/widget-options/options.js) as [{ sensor, color }]; '' (the widget's pick) is null.
+  function sensorsValue(stored) {
+    if (typeof stored !== 'string' || !stored) return null;
+    return stored.split(',').map((p) => {
+      const eq = p.lastIndexOf('=');
+      return { sensor: p.slice(0, eq), color: p.slice(eq + 1) };
+    });
+  }
+
   /**
    * @param {{ options?: unknown, optionValues?: unknown, optionAuto?: unknown } | null} pkg
    * @param {string} assetBase @param {boolean} mayLocate the widget was allowed the weather
@@ -33,6 +43,7 @@
     for (const o of (pkg && Array.isArray(pkg.options) ? pkg.options : [])) {
       if (o?.kind === 'media') out[o.id] = mediaValue(assetBase, out[o.id]);
       if (o?.kind === 'place') out[o.id] = placeValue(out[o.id] || auto[o.id]);
+      if (o?.kind === 'sensors') out[o.id] = sensorsValue(out[o.id]);
     }
     return out;
   }

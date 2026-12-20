@@ -275,3 +275,18 @@ test('bridge: a place reaches an iCUE weather widget as its Open-Meteo id', () =
   f.send({ type: 'options', values: { weatherLocation: null } });
   assert.ok(!f.run('weatherLocation'), 'no place known: the widget asks for one, as in iCUE');
 });
+
+test('bridge: a sensor list is the sensors picked with their colors, else iCUE\'s default as a list of one', () => {
+  const metas = `<meta name="x-icue-property" content="sensorsFactoryValues" data-label="'Add Sensor'" data-type="sensors-factory"
+      data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('temperature', 'package')">`;
+  const f = frame({ plugins: ['widgetbuilder.sensorsdataprovider:Sensors:1.0'], metas, widgetCode: 'icueEvents = { onDataUpdated: () => {} };' });
+  assert.equal(f.manifest.options[0].kind, 'sensors');
+  f.send({ type: 'init', lang: 'en', streams: ['sensors'], options: { sensorsFactoryValues: null } });
+  f.send({ type: 'data', stream: 'sensors', data: { sensors: SENSORS } });
+  const def = JSON.parse(JSON.stringify(f.run('sensorsFactoryValues')));
+  assert.equal(def.length, 1);
+  assert.equal(typeof def[0].sensorId, 'string');
+  assert.equal(def[0].color, undefined, 'the widget\'s own default color');
+  f.send({ type: 'options', values: { sensorsFactoryValues: [{ sensor: '/gpu/0/temperature/0', color: '#ff0000' }] } });
+  assert.deepEqual(JSON.parse(JSON.stringify(f.run('sensorsFactoryValues'))), [{ sensorId: '/gpu/0/temperature/0', color: '#ff0000' }]);
+});

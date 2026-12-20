@@ -300,3 +300,23 @@ test("a widget gets the PC's place only when it was allowed the weather", () => 
   const chosen = { ...pkg, optionValues: { city: '7;43.7000;7.4000;Monaco' } };
   assert.equal(valuesOf(chosen, '/sdk/widget/w/', false).city.name, 'Monaco', 'a city the person picked is not the PC\'s place');
 });
+
+test('a sensor list holds up to 16 sensors, each with its color, or "" for the widget\'s own pick', () => {
+  const [opt] = Options.normalizeDeclared([{ id: 'list', kind: 'sensors', label: 'Add Sensor', of: 'temperature' }]);
+  assert.deepEqual([opt.default, opt.of], ['', 'temperature']);
+  const set = (v) => Options.applyChange([opt], {}, 'list', v);
+  assert.deepEqual(set('cpu/0/temp=#ff0000,xenon/gpu/load=#00ff00'), { list: 'cpu/0/temp=#ff0000,xenon/gpu/load=#00ff00' });
+  assert.deepEqual(set(''), { list: '' });
+  const many = Array.from({ length: 17 }, (_, i) => `s${i}=#ffffff`).join(',');
+  for (const bad of ['cpu', 'cpu=#fff', 'cpu=#FF0000', '=#ff0000', 'a b=#ff0000', 'x=#ff0000,', many]) assert.equal(set(bad), null, bad);
+  assert.deepEqual(Options.sensorListOf('a=#000000,b:1=#ffffff'), [{ sensor: 'a', color: '#000000' }, { sensor: 'b:1', color: '#ffffff' }]);
+});
+
+test('a widget gets a sensor list as [{ sensor, color }], null for its own pick', () => {
+  const win = { location: { href: 'http://127.0.0.1:3030/' } };
+  new Function('window', 'URL', src('js/custom-widget/option-values.js'))(win, URL);
+  const pkg = (v) => ({ options: [{ id: 'list', kind: 'sensors' }], optionValues: { list: v } });
+  assert.deepEqual(JSON.parse(JSON.stringify(win.CustomWidgetOptionValues.valuesOf(pkg('a=#ff0000,b=#00ff00'), '/', false).list)),
+    [{ sensor: 'a', color: '#ff0000' }, { sensor: 'b', color: '#00ff00' }]);
+  assert.equal(win.CustomWidgetOptionValues.valuesOf(pkg(''), '/', false).list, null);
+});

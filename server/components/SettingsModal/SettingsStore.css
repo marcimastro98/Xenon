@@ -133,6 +133,17 @@
 .inst-opt-note { flex: 1 0 100%; text-align: end; font-weight: 600; color: var(--muted-text, #aab1c0); }
 .inst-opt-note:empty { display: none; }
 .inst-opt-check { display: flex; align-items: center; }
+/* A list of sensors: the whole width, one row each (color, sensor, remove), the add button under them. */
+.inst-opt-line-list { padding-block: 6px; }
+.inst-opt-line-list > .inst-opt-sensors { flex: 1 1 100%; width: 100%; }
+.inst-opt-sensors { display: flex; flex-direction: column; gap: 6px; }
+.inst-opt-sensor-row { display: flex; align-items: stretch; gap: 6px; }
+.inst-opt-sensor-row .settings-select { flex: 1 1 auto; min-width: 0; max-width: none; }
+/* Square buttons as tall as the list beside them, whatever height the screen gives it. */
+.inst-opt-sensor-color, .inst-opt-sensor-remove { flex: none; width: 40px; min-width: 40px; min-height: 0; height: auto; padding: 0; }
+.inst-opt-sensor-color { border: 1px solid var(--glass-border); border-radius: 8px; }
+.inst-opt-sensor-remove { font-size: 18px; line-height: 1; }
+.inst-opt-sensors .inst-opt-note { text-align: start; padding: 4px 0; }
 /* A heading per group, with room above it; the first one sits at the top. */
 .inst-opt-group { margin: 14px 8px 2px; padding-top: 12px; border-top: 1px solid var(--glass-border); font-size: 0.72rem; font-weight: 750; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-dim); }
 .inst-opt-group:first-child { margin-top: 2px; padding-top: 0; border-top: 0; }

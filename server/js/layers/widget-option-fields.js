@@ -1,6 +1,6 @@
 // The controls of a Store widget's options beyond a switch and a list (widget-options/options.js):
-// a color, a number on a slider, a short text, a sensor, a picture or video of the person's, a
-// time zone and a place (those two in widget-option-search.js). Each one shows the change at once and
+// a color, a number on a slider, a short text, a sensor or a list of them (widget-option-sensors.js),
+// a picture or video of the person's, a time zone and a place (those two in widget-option-search.js). Each one shows the change at once and
 // hands it to `change(id, value, undo)`, which saves it and puts the control back if it was refused.
 (() => {
   'use strict';
@@ -84,66 +84,6 @@
       change(o.id, input.value, () => { values[o.id] = before; input.value = before; });
     });
     return line(name, input);
-  }
-
-  // The machine's sensors (the same catalog as Settings, Sensor sources), read once per panel.
-  let catalog = null;
-  function sensors() {
-    if (!catalog) {
-      catalog = apiJson('/system/sensors').then((d) => (d && Array.isArray(d.sensors) ? d.sensors : []))
-        .catch((e) => { console.warn('[widget-options] sensors unavailable', e?.message); catalog = null; return []; });
-    }
-    return catalog;
-  }
-
-  // Where there is no catalog (a Mac, or before the sensor service answers), the headline readings,
-  // under the ids the iCUE bridge gives them (sdk-example/icue-bridge.js, headlineSensors).
-  const HEADLINE = [
-    ['xenon/cpu/temperature', 'wopt_sensor_cpu_temp', 'CPU temperature'],
-    ['xenon/gpu/temperature', 'wopt_sensor_gpu_temp', 'GPU temperature'],
-    ['xenon/cooler/temperature', 'wopt_sensor_liquid_temp', 'Liquid temperature'],
-    ['xenon/cpu/load', 'wopt_sensor_cpu_load', 'CPU load'],
-    ['xenon/gpu/load', 'wopt_sensor_gpu_load', 'GPU load'],
-    ['xenon/memory/load', 'wopt_sensor_memory_load', 'Memory in use'],
-  ];
-
-  function sensorChoices(list, of) {
-    const fit = list.filter((s) => s && typeof s.id === 'string' && (!of || s.type === of));
-    if (fit.length) return fit.map((s) => ({ value: s.id, text: s.hw ? `${s.name} (${s.hw})` : String(s.name || s.id) }));
-    return HEADLINE.filter(([id]) => !of || id.endsWith(of === 'temperature' ? '/temperature' : '/load'))
-      .map(([value, key, fb]) => ({ value, text: t(key, fb) }));
-  }
-
-  function sensorField(name, o, values, change) {
-    const pick = el('select', 'settings-select');
-    pick.setAttribute('aria-label', name);
-    const auto = el('option', null, t('wopt_sensor_auto', 'Automatic'));
-    auto.value = '';
-    pick.appendChild(auto);
-    const current = values[o.id];
-    if (current) {
-      const now = el('option', null, current);
-      now.value = current;
-      pick.appendChild(now);
-    }
-    pick.value = current;
-    sensors().then((list) => {
-      const keep = pick.value;
-      pick.replaceChildren(auto);
-      for (const c of sensorChoices(list, o.of)) {
-        const opt = el('option', null, c.text);
-        opt.value = c.value;
-        pick.appendChild(opt);
-      }
-      pick.value = keep;
-      if (pick.value !== keep) pick.value = '';
-    });
-    pick.addEventListener('change', () => {
-      const before = values[o.id];
-      values[o.id] = pick.value;
-      change(o.id, pick.value, () => { values[o.id] = before; pick.value = before; });
-    });
-    return line(name, pick);
   }
 
   // ── A picture or video (widget-media/ on the server) ─────────────────────
@@ -245,7 +185,9 @@
   }
 
   const FIELDS = {
-    color: colorField, number: numberField, text: textField, sensor: sensorField, media: mediaField,
+    color: colorField, number: numberField, text: textField, media: mediaField,
+    sensor: (...a) => window.WidgetOptionSensors.sensorField(line, ...a),
+    sensors: (...a) => window.WidgetOptionSensors.sensorsField(line, ...a),
     timezone: (...a) => window.WidgetOptionSearch.timezoneField(line, ...a),
     place: (...a) => window.WidgetOptionSearch.placeField(line, ...a),
   };
