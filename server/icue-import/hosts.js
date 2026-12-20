@@ -1,9 +1,10 @@
 'use strict';
 // The addresses an iCUE widget may reach, as Xenon's fetch proxy takes them (manifest `hosts`, exact
 // names). iCUE grants a domain (`{ "type": "url", "domain": "open-meteo.com" }`) and the widget then
-// calls its subdomains (api.open-meteo.com, geocoding-api.open-meteo.com), so the names come from the
-// widget's own code, kept only when they fall under a granted domain. A grant of any address, a port
-// or a private address is left out and reported: the proxy cannot offer it.
+// calls its subdomains (api.open-meteo.com, geocoding-api.open-meteo.com); a domain it does not grant,
+// iCUE asks the person about at the first call (permissions.md, "Runtime permission requests"). So the
+// names come from the widget's own scripts, and Xenon asks about all of them before the widget starts.
+// A grant of any address, a port or a private address is left out and reported: the proxy cannot offer it.
 
 const { normalizeProxyHost } = require('../widget-sdk/proxy-request.js');
 
@@ -25,6 +26,14 @@ function grantedDomains(permissions, report) {
 }
 
 const under = (host, domain) => host === domain || host.endsWith(`.${domain}`);
+// Names in code that are never called: the SVG and XHTML namespaces.
+const NOT_NETWORK = new Set(['www.w3.org']);
+// A page's scripts only: its links and markup name sites the widget opens, not ones it calls.
+const SCRIPT_RE = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+const codeOf = (f) => {
+  const text = f.bytes.toString('utf8');
+  return /\.html?$/i.test(f.path) ? [...text.matchAll(SCRIPT_RE)].map((m) => m[1]).join('\n') : text;
+};
 
 /**
  * @param {unknown} permissions
@@ -34,14 +43,13 @@ const under = (host, domain) => host === domain || host.endsWith(`.${domain}`);
  */
 function hostsOf(permissions, files, report) {
   const domains = grantedDomains(permissions, report);
-  if (!domains.length) return [];
   const found = new Set();
   for (const f of files) {
     if (!TEXT_RE.test(f.path)) continue;
-    for (const m of f.bytes.toString('utf8').matchAll(URL_HOST_RE)) {
+    for (const m of codeOf(f).matchAll(URL_HOST_RE)) {
       const host = m[1].toLowerCase();
       // A name the proxy would refuse is left out, not a reason to refuse the whole widget.
-      if (domains.some((d) => under(host, d)) && normalizeProxyHost(host) === host) found.add(host);
+      if (!NOT_NETWORK.has(host) && normalizeProxyHost(host) === host) found.add(host);
     }
   }
   // A granted domain the code never names is still the one the widget asked for.

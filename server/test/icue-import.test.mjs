@@ -245,16 +245,20 @@ test('options: a media selector is a media option taking the kinds its filters n
   assert.deepEqual(kept, []);
 });
 
-test('hosts: an iCUE domain grant becomes the exact names the widget calls under it', () => {
+test('hosts: the names the widget calls, granted domains first or asked about like iCUE asks at the first call', () => {
   const { hostsOf } = require('../icue-import/hosts.js');
-  const code = { path: 'index.html', bytes: Buffer.from(`fetch("https://api.example.com/v1/x"); fetch('https://geo.example.com/q?a=1');
-    fetch("https://elsewhere.test/track"); fetch('https://a..example.com/'); // not granted, not a name`) };
+  const code = { path: 'app.js', bytes: Buffer.from(`fetch("https://api.example.com/v1/x"); fetch('https://geo.example.com/q?a=1');
+    fetch("https://elsewhere.test/track"); fetch('https://a..example.com/'); fetch('http://localhost:8080/');
+    document.createElementNS('http://www.w3.org/2000/svg', 'svg');`) };
+  const page = { path: 'index.html', bytes: Buffer.from(`<a href="https://author.example.net/">me</a><script>fetch('https://inline.example.com/')</script>`) };
   const report = { network: [] };
   const grant = [{ type: 'url', domain: 'example.com' }, { type: 'url', domain: 'unused.example.org' }, { type: 'url', domain: '*' }, { type: 'file' }];
-  assert.deepEqual(hostsOf(grant, [code], report), ['api.example.com', 'geo.example.com', 'unused.example.org'],
-    'a granted domain the code never calls under stays as granted');
+  assert.deepEqual(hostsOf(grant, [code, page], report),
+    ['api.example.com', 'elsewhere.test', 'geo.example.com', 'inline.example.com', 'unused.example.org'],
+    'a granted domain the code never calls under stays; a link in the markup, the SVG namespace and loopback do not count');
   assert.deepEqual(report.network, ['*'], 'an address Xenon cannot grant is reported');
-  assert.deepEqual(hostsOf(undefined, [code], { network: [] }), [], 'no grant, no network');
+  assert.deepEqual(hostsOf(undefined, [code], { network: [] }), ['api.example.com', 'elsewhere.test', 'geo.example.com'],
+    'no grant at all: what the code calls, asked about at install');
 });
 
 test('convert: a widget that reaches the network gets its hosts and the fetch over the host', () => {
