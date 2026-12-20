@@ -38,6 +38,7 @@
     discordSoundboard: ['cw_stream_discord_soundboard', 'Discord soundboard catalog'],
     discordNotifications: ['cw_stream_discord_notifications', 'Discord notification content (DMs and mentions)'],
     notificationCount: ['cw_stream_notification_count', 'How many notifications are waiting on your PC (the number only)'],
+    files: ['cw_stream_files', 'Read the files and folders listed below, on this PC'],
     streamerbot: ['cw_stream_streamerbot', 'Streamer.bot status & events'],
     twitchWatch: ['cw_stream_twitchwatch', 'Which channels you follow are live, and what you are watching'],
     twitchChat: ['cw_stream_twitchchat', 'The chat of the Twitch channel you are watching'],

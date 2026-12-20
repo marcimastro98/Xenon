@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const sdkFile = (f) => fs.readFileSync(path.join(here, '..', 'sdk-example', f));
 const BRIDGE = sdkFile('icue-bridge.js');
 const KIT = sdkFile('icue-kit.js');
-const PLUGIN_FILES = { 'media.js': sdkFile('icue-media.js'), 'fps.js': sdkFile('icue-fps.js'), 'notifications.js': sdkFile('icue-notifications.js'), 'link.js': sdkFile('icue-link.js') };
+const PLUGIN_FILES = { 'media.js': sdkFile('icue-media.js'), 'fps.js': sdkFile('icue-fps.js'), 'notifications.js': sdkFile('icue-notifications.js'), 'link.js': sdkFile('icue-link.js'), 'filesystem.js': sdkFile('icue-filesystem.js') };
 
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
@@ -29,8 +29,8 @@ function page(metas) {
   return `<!DOCTYPE html><html><head>${metas}</head><body><script>/* widget */</script></body></html>`;
 }
 
-function frame({ plugins, metas = '', widgetCode }) {
-  const manifest = { id: 'com.example.t', name: 'T', version: '1.0.0', required_plugins: plugins };
+function frame({ plugins, metas = '', widgetCode, permissions }) {
+  const manifest = { id: 'com.example.t', name: 'T', version: '1.0.0', required_plugins: plugins, ...(permissions ? { permissions } : {}) };
   const res = convertIcueWidget({
     files: [
       { path: 'manifest.json', bytes: Buffer.from(JSON.stringify(manifest)) },
@@ -359,4 +359,57 @@ test('bridge: iCUE\'s Link plugin opens an http(s) address through openUrl, and 
     plugins.Linkprovider.open('file:///C:/x'); plugins.Linkprovider.open(42)`);
   const opened = f.posted.filter((m) => m.type === 'action').map((m) => m.action);
   assert.deepEqual(JSON.parse(JSON.stringify(opened)), [{ type: 'openUrl', url: 'https://www.example.com/a' }]);
+});
+
+test('bridge: iCUE\'s File System plugin reports a watched file, its changes as lines, and a folder\'s files', async () => {
+  const f = frame({
+    plugins: ['widgetbuilder.filesystemprovider:FileSystem:1.0'],
+    permissions: [{ type: 'file', path: '<Documents>/w/a.txt' }, { type: 'folder', path: '<Documents>/w/logs' }, { type: 'file', path: '../x' }],
+    widgetCode: `
+    var seen = [];
+    pluginFilesystemproviderEvents = { onInitialized: () => {
+      const fs = plugins.Filesystemprovider;
+      fs.fileChanged.connect((p, c) => seen.push(['changed', p, c]));
+      fs.fileContentDiff.connect((p, a, r) => seen.push(['diff', p, a, r]));
+      fs.fileAdded.connect((p, c) => seen.push(['added', p, c]));
+      fs.fileRemoved.connect((p) => seen.push(['removed', p]));
+      fs.watchPath('{Documents}/w/a.txt');
+      fs.watchPath('{Documents}/w/logs');
+    } };` });
+  assert.deepEqual(f.manifest.streams, ['files']);
+  assert.deepEqual(f.manifest.files, [{ kind: 'file', path: '<Documents>/w/a.txt' }, { kind: 'folder', path: '<Documents>/w/logs' }]);
+  f.send({ type: 'init', lang: 'en', streams: ['files'], options: {} });
+  const asks = () => f.posted.filter((m) => m.type === 'fileRead');
+  const last = () => asks().at(-1);
+  const answer = (items) => f.send({ type: 'file_result', id: last().id, ok: true, items });
+  assert.deepEqual(JSON.parse(JSON.stringify(last().items)), [{ path: '{Documents}/w/a.txt' }, { path: '{Documents}/w/logs' }]);
+  answer([
+    { asked: '{Documents}/w/a.txt', ok: true, kind: 'file', path: 'C:/U/w/a.txt', mtimeMs: 1, content: 'one\ntwo' },
+    { asked: '{Documents}/w/logs', ok: true, kind: 'folder', path: 'C:/U/w/logs', entries: [{ name: 'x.log', mtimeMs: 1 }] },
+  ]);
+  f.beats.forEach((b) => b());
+  assert.deepEqual(JSON.parse(JSON.stringify(last().items)), [{ path: '{Documents}/w/a.txt', since: 1 }, { path: '{Documents}/w/logs' }, { path: 'C:/U/w/logs/x.log' }]);
+  answer([
+    { asked: '{Documents}/w/a.txt', ok: true, kind: 'file', path: 'C:/U/w/a.txt', mtimeMs: 2, content: 'one\nthree' },
+    { asked: '{Documents}/w/logs', ok: true, kind: 'folder', path: 'C:/U/w/logs', entries: [{ name: 'x.log', mtimeMs: 1 }, { name: 'y.log', mtimeMs: 2 }] },
+    { asked: 'C:/U/w/logs/x.log', ok: true, kind: 'file', path: 'C:/U/w/logs/x.log', mtimeMs: 1, content: 'hello' },
+  ]);
+  f.beats.forEach((b) => b());
+  answer([
+    { asked: '{Documents}/w/a.txt', ok: true, kind: 'file', path: 'C:/U/w/a.txt', mtimeMs: 2 },
+    { asked: '{Documents}/w/logs', ok: true, kind: 'folder', path: 'C:/U/w/logs', entries: [] },
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(f.run('seen'))), [
+    ['changed', 'C:/U/w/a.txt', 'one\ntwo'],
+    ['changed', 'C:/U/w/a.txt', 'one\nthree'], ['diff', 'C:/U/w/a.txt', ['three'], ['two']],
+    ['added', 'C:/U/w/logs/x.log', 'hello'],
+    ['removed', 'C:/U/w/logs/x.log'],
+  ], 'y.log went before it was announced: never announced, never removed');
+});
+
+test('bridge: without the files grant the File System plugin never asks', () => {
+  const f = frame({ plugins: ['widgetbuilder.filesystemprovider:FileSystem:1.0'], permissions: [{ type: 'file', path: '<Documents>/a.txt' }],
+    widgetCode: 'pluginFilesystemproviderEvents = { onInitialized: () => plugins.Filesystemprovider.watchPath("{Documents}/a.txt") };' });
+  f.send({ type: 'init', lang: 'en', streams: [], options: {} });
+  assert.equal(f.posted.filter((m) => m.type === 'fileRead').length, 0);
 });

@@ -9,6 +9,7 @@
 
 const path = require('node:path');
 const { hostsOf } = require('./hosts.js');
+const { normalizeManifestFiles } = require('../widget-sdk/manifest-files.js');
 const { ASSET_MIME } = require('../widget-sdk/package-names.js');
 const { readProperties, readGroups, rewriteHtml, SHARED_DIR } = require('./html.js');
 const { rewriteFonts, FONT_DIR } = require('./fonts.js');
@@ -35,6 +36,7 @@ const PLUGINS = Object.freeze({
   fpsdataprovider: { global: 'Fpsdataprovider', streams: ['perf'], actions: [], file: 'fps.js' },
   notificationsprovider: { global: 'Notificationsprovider', streams: ['notificationCount'], actions: [], file: 'notifications.js' },
   linkprovider: { global: 'Linkprovider', streams: [], actions: ['url'], file: 'link.js' },
+  filesystemprovider: { global: 'Filesystemprovider', streams: ['files'], actions: [], file: 'filesystem.js' },
 });
 
 // The tile shape a new tile starts in, from the first device the widget was made for.
@@ -127,7 +129,20 @@ function readPlugins(manifest, report) {
   return { globals, streams: [...streams], actions: [...actions], files };
 }
 
-function xenonManifest(icue, id, need, options, hosts) {
+// The files and folders the widget's `permissions` name, as Xenon's `files`; one Xenon cannot read
+// (a path it does not understand) is left out and named in the report.
+function filesOf(permissions, report) {
+  const files = [];
+  for (const p of Array.isArray(permissions) ? permissions : []) {
+    if (!p || (p.type !== 'file' && p.type !== 'folder')) continue;
+    const one = normalizeManifestFiles([{ kind: p.type, path: p.path }]);
+    if (one.ok && files.length < 8) files.push(one.files[0]);
+    else report.skipped.push(`${p.type}: ${String(p.path).slice(0, 80)}`);
+  }
+  return files;
+}
+
+function xenonManifest(icue, id, need, options, hosts, files) {
   const device = Array.isArray(icue.supported_devices) && icue.supported_devices[0];
   const size = device && SIZE_BY_DEVICE[device.type];
   const canvas = canvasOf(icue.supported_devices);
@@ -142,6 +157,7 @@ function xenonManifest(icue, id, need, options, hosts) {
     ...(need.streams.length ? { streams: need.streams } : {}),
     ...(need.actions.length ? { actions: need.actions } : {}),
     ...(hosts.length ? { hosts } : {}),
+    ...(files.length ? { files } : {}),
     ...(options.length ? { options } : {}),
     ...(size ? { size } : {}),
     ...(canvas.length ? { canvas } : {}),
@@ -200,6 +216,7 @@ function convertIcueWidget(input) {
   const report = { plugins: [], settings: [], handlers: 0, outside: [], skipped: [], fonts: [], network: [] };
   const need = readPlugins(icue, report);
   const hosts = hostsOf(icue.permissions, input.files, report);
+  const declared = filesOf(icue.permissions, report);
 
   const html = byPath.get(ENTRY).bytes.toString('utf8');
   const translationFile = byPath.get('translation.json');
@@ -224,7 +241,9 @@ function convertIcueWidget(input) {
   if (net.length) files.set(NET_FILE, /** @type {Buffer} */ (input.net));
   // A place left empty is where the PC is: the widget asks for the weather, the consent that covers it.
   if (options.some((o) => o.kind === 'place') && !need.streams.includes('weather')) need.streams.push('weather');
-  const manifest = xenonManifest(icue, id, need, options, hosts);
+  // Reading files needs both the list and its consent, the `files` stream.
+  if (declared.length && !need.streams.includes('files')) need.streams.push('files');
+  const manifest = xenonManifest(icue, id, need, options, hosts, declared);
   files.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'));
   const out = [...files].map(([relPath, bytes]) => ({ path: relPath, data: Buffer.from(bytes).toString('base64') }));
   return { ok: true, id, manifest, files: out, report };

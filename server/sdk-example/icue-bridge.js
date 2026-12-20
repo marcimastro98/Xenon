@@ -21,7 +21,7 @@
   const NO_VALUE = '-1';             // what iCUE answers for a sensor it cannot read
 
   const state = {
-    lang: 'en', hwUnit: 'c', options: {}, started: false,
+    lang: 'en', hwUnit: 'c', options: {}, started: false, granted: [],
     sensors: new Map(), media: null, waiting: new Set(),
   };
   let resolveReady;
@@ -258,6 +258,7 @@
       vars[`plugin${name}_initialized`].set(true);
       call((vars[`plugin${name}Events`].get() || {}).onInitialized);
     }
+    for (const [name, p] of Object.entries(added)) if (p.start && cfg.plugins.includes(name)) p.start(state.granted);
     vars.iCUE_initialized.set(true);
     call((vars.icueEvents.get() || {}).onICUEInitialized);
     document.dispatchEvent(new Event('icue-channel-ready'));
@@ -273,6 +274,7 @@
     state.hwUnit = m.hwTempUnit === 'f' || (!m.hwTempUnit && m.tempUnit === 'f') ? 'f' : 'c';
     state.options = m.options && typeof m.options === 'object' ? m.options : {};
     const granted = Array.isArray(m.streams) ? m.streams : [];
+    state.granted = granted;
     for (const name of cfg.plugins) {
       for (const stream of STREAMS_OF[name] || []) if (granted.includes(stream)) state.waiting.add(stream);
     }

@@ -2069,6 +2069,8 @@
       if (entry.ready) onBridgeAction(entry, grant, d);
     } else if (d.type === 'fetch') {
       if (entry.ready) onBridgeFetch(entry, grant, d);
+    } else if (d.type === 'fileRead') {
+      if (entry.ready) window.CustomWidgetFileRelay.relay(entry, grant, d, post, api);
     } else if (d.type === 'spotifyQuery') {
       if (entry.ready) onBridgeSpotifyQuery(entry, grant, d);
     } else if (d.type === 'youtubeQuery') {
@@ -2856,6 +2858,7 @@
     if (pkg.streams.length) addSection('cw_perm_streams', 'It can see:', pkg.streams, STREAM_LABELS);
     if (pkg.actions.length) addSection('cw_perm_actions', 'It can do:', pkg.actions, ACTION_LABELS);
     if (hosts.length) addSection('cw_perm_hosts', 'It can talk to (via Xenon):', hosts, {});
+    if (pkg.files?.length) addSection('cw_perm_files', 'It can read on this PC:', pkg.files.map(window.CustomWidgetFileRelay.label), {});
     // Addresses the widget needs but cannot know: the author declared a labelled
     // blank, the user fills it in here. Prefilled when re-opened, so this dialog
     // doubles as the editor when a NAS changes address.

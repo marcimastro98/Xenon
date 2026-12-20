@@ -16,7 +16,7 @@ const { findWidgets, describe, readWidget, shippedShared } = require('./sources.
 const BRIDGE = path.join(__dirname, '..', 'sdk-example', 'icue-bridge.js');
 const NET = path.join(__dirname, '..', 'sdk-example', 'icue-net.js');
 const KIT = path.join(__dirname, '..', 'sdk-example', 'icue-kit.js');
-const PLUGIN_FILES = ['media.js', 'fps.js', 'notifications.js', 'link.js'];   // sdk-example/icue-<name>
+const PLUGIN_FILES = ['media.js', 'fps.js', 'notifications.js', 'link.js', 'filesystem.js'];   // sdk-example/icue-<name>
 
 async function readPlugins() {
   const out = {};
@@ -81,7 +81,7 @@ async function convert(req, _res, { json, err500 }) {
     const v = sdkWidgets.validateWidgetPayload(payload);
     if (!v.ok) { json({ ok: false, error: 'not_installable', reason: v.reason }); return; }
     const m = v.manifest;
-    json({ ok: true, id: out.id, name: m.name, author: m.author || '', streams: m.streams, actions: m.actions, hosts: m.hosts,
+    json({ ok: true, id: out.id, name: m.name, author: m.author || '', streams: m.streams, actions: m.actions, hosts: m.hosts, files: m.files,
       report: out.report, payload });
   } catch (e) { err500(e.message); }
 }

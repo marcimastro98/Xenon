@@ -9,6 +9,7 @@ const { validateAction, clampDelay } = require('../js/deck/deck-actions.js');
 // second copy of the rules here — one boundary, two doors.
 const { normalizeTileShape, normalizeWidgetIcon } = require('../js/dashboard-instances.js');
 const WidgetOptions = require('../widget-options/options.js');
+const { normalizeManifestFiles } = require('./manifest-files.js');
 const {
   SDK_API_VERSION, SDK_STREAMS, SDK_ACTION_CATEGORIES, sdkActionWithinLimits,
   SDK_MACRO_ACTION_TYPES, categoryOfActionType,
@@ -107,6 +108,8 @@ function normalizeManifest(raw, folderId) {
   if (!hooks.ok) return { ok: false, reason: 'bad_hooks' };
   const deck = normalizeDeckExtras(raw.deck, actions);
   if (!deck.ok) return { ok: false, reason: 'bad_deck' };
+  const files = normalizeManifestFiles(raw.files);   // files and folders it may read, each shown at install
+  if (!files.ok) return { ok: false, reason: 'bad_files' };
   // Persistent storage + secrets (all opt-in, all shown in the permission
   // dialog). `storageGroup` — a shared namespace id several sibling widgets can
   // share — is validated on the package-id charset and IMPLIES `storage`, so a
@@ -248,6 +251,7 @@ function normalizeManifest(raw, folderId) {
       // own entries, so no grant; a malformed one is dropped and the generic
       // puzzle stays, like every other cosmetic field.
       icon: normalizeWidgetIcon(raw.icon),
+      files: files.files,
       // The key the creator suggests for showing or hiding the placed widget
       // (normalizeKeySuggestion): offered, never set. A scene is never placed.
       key: raw.surface === 'ambient' ? null : normalizeKeySuggestion(raw.key),

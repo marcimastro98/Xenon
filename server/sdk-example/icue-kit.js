@@ -25,7 +25,8 @@
   const action = (a) => { actionId += 1; post({ type: 'action', id: actionId, action: a }); };
 
   // name → { plugin, streams: [SDK stream], data(stream, payload, started), every?: ms }: what a plugin
-  // file adds. `every`: its streams are pull streams the bridge asks for that often.
+  // file adds. `every`: its streams are pull streams the bridge asks for that often. `start(granted)`:
+  // called when the widget gets its plugins, with the SDK streams the person granted.
   const plugins = {};
 
   window.__xenonIcueKit = { signal, post, action, plugins };

@@ -79,6 +79,7 @@
     if ((res.streams || []).includes('media')) uses.push(t('icue_import_uses_media', 'what is playing'));
     if ((res.streams || []).includes('weather')) uses.push(t('icue_import_uses_place', 'where your PC is'));
     if ((res.hosts || []).length) uses.push(t('icue_import_uses_net', 'data from {hosts}').replace('{hosts}', res.hosts.join(', ')));
+    if ((res.files || []).length) uses.push(t('icue_import_uses_files', 'what is in {files} on this PC').replace('{files}', res.files.map(window.CustomWidgetFileRelay.label).join(', ')));
     return uses.length ? t('icue_import_uses', 'It shows {what}.').replace('{what}', uses.join(', ')) : '';
   }
 

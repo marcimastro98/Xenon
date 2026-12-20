@@ -68,6 +68,7 @@ const TABLE_FILES = () => [
   require('./claude-code/routes-session.js'),
   require('./claude-code/routes-run.js'),
   require('./widget-sdk/routes-calls.js'),
+  require('./widget-sdk/routes-files.js'),
   require('./widget-sdk/routes-packages.js'),
   require('./ai/routes-memory.js'),
   require('./ai/routes-voice.js'),

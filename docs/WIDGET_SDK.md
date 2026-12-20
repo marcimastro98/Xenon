@@ -155,6 +155,7 @@ window) does not report errors or pictures yet.
 | `hooks` | no | Up to 8 hook ids (`^[a-z0-9][a-z0-9-]{0,40}$`) the widget may receive local webhook events on (see *Local webhooks*). |
 | `deck` | no | Deck contributions: up to 8 `actions` (macros of ≤ 10 steps, each step restricted to the same low-risk action set as `actions`), up to 8 `states` the widget publishes, and up to 8 `handlers` — Deck keys answered by your own code, with up to 4 declared params each (see *Deck integration* and *Handler actions*). |
 | `background` | no | `true` + declared `deck.handlers`, `badge`, `mini`, `topbarButton`, and/or `island: { "dynamic": true }` or `island: { "full": true }` → the host may run your package in a hidden **service frame** so its Deck keys, badge or Dynamic Island activity keep working with no tile on screen. Ignored without one of those capabilities. At most **8** packages run this way at once (4 before v5.1), ranked by need: granted Deck keys first, then a badge, mini slot or bar button, then Dynamic Island activities; within each, a widget with `"tile": false` first, since it has no tile to fall back on. A package the user switched off in Settings → Top bar → Apps and widgets in the bar keeps a frame only for its Deck keys. One left out works only while its tile is on screen, and Settings → Installed says so. |
+| `files` | no | (next version) Up to 8 files or folders on this PC the widget may **read**, each `{ "kind": "file" \| "folder", "path": "<Documents>/notes/today.txt" }`, with the `files` stream. The person sees every path before allowing it. See *Files on this PC* (§3c-octies). |
 | `storage` | no | `true` → your widget may keep a small persistent key/value store on this PC (its settings, chosen sources, last map view). Survives updates. See *Persistent storage*. |
 | `storageGroup` | no | A shared-store id (`^[a-z0-9][a-z0-9-]{0,40}$`). Every widget declaring the same group reads/writes ONE store, so a set of sibling widgets can share config/cache. Implies `storage`. |
 | `secrets` | no | `true` → your widget may store API keys in a **write-only** vault and use them via `{{secret:NAME}}` in proxied requests, so a published package ships no keys. See *Secrets & API keys*. |
@@ -1614,6 +1615,58 @@ if (m.type === 'data' && m.stream === 'notificationCount') {
   hid from Xenon's Notifications tile too), like the badge on the taskbar.
 
 ### 3d. `lang` — host → widget (v4.11.8)
+
+### 3c-octies. Files on this PC — `files` (next version)
+
+A widget may read files and folders the person keeps on this PC: a to-do list
+in Documents, a log a game writes, the files a tool drops in a folder. Only
+what the manifest names, only after the person allows it, read only.
+
+```json
+{
+  "streams": ["files"],
+  "files": [
+    { "kind": "file",   "path": "<Documents>/notes/today.txt" },
+    { "kind": "folder", "path": "<Documents>/game/logs" }
+  ]
+}
+```
+
+A path starts with one of the person's own folders, `<Home>`, `<Desktop>`,
+`<Documents>`, `<Downloads>`, `<Music>`, `<Pictures>`, `<Movies>` (Videos on
+Windows and Linux), `<Temp>`, `<AppData>` or `<Runtime>` (iCUE's names, so an
+imported iCUE widget keeps its own), or is a full path (`C:/…` on Windows,
+`/…` elsewhere). No `.` or `..` steps. Up to 8 entries; a folder covers every
+file inside it, at any depth.
+
+Ask for them (up to 16 paths at once, about once a second at most):
+
+```js
+window.parent.postMessage({ xenonSdk: 1, type: 'fileRead', id: 1, items: [
+  { path: '<Documents>/notes/today.txt', since: lastMtime },   // since: leave the text out if unchanged
+  { path: '<Documents>/game/logs' },
+] }, '*');
+
+if (m.type === 'file_result') {
+  // m.ok false: error 'not_allowed' (no grant or nothing declared), 'rate_limited', 'offline'
+  for (const r of m.items) {
+    // r.asked     the path you sent
+    // r.ok        false with r.error: 'not_declared', 'bad_path', 'missing', 'not_a_file',
+    //             'not_text', 'too_big' (over 1 MB), 'later' (too much text in one answer: ask again)
+    // r.kind      'file': r.path (the full path, forward slashes), r.mtimeMs, r.size,
+    //                     r.content (UTF-8 text; absent when `since` equals r.mtimeMs)
+    //             'folder': r.path, r.entries [{ name, mtimeMs, size }]: its files, not its
+    //                     sub-folders, newest first, up to 200
+  }
+}
+```
+
+- **Nothing outside what you declared**: a link inside a declared folder that
+  leads elsewhere is refused, and so is anything inside Xenon's own folder,
+  whatever the manifest says.
+- **Text only**, up to 1 MB a file. Render it with `textContent`.
+- **No watching from the PC's side**: ask again on a beat and send `since`;
+  an unchanged file costs one look at its date.
 
 The `init` payload carries `lang` (the dashboard's language code). It is also
 **pushed whenever the user changes the language**, so a widget already on screen
@@ -3655,7 +3708,7 @@ The exact set the SDK exposes today, generated from the code. Request
 these in your manifest `streams` / `actions`; the host only forwards what
 the user granted, and every action is re-validated server-side.
 
-**Data streams** (`streams`): `agenda`, `airflow`, `audio`, `audioLevels`, `battery`, `bit`, `claude`, `codex`, `devStorage`, `discord`, `discordChannels`, `discordNotifications`, `discordSoundboard`, `diskIo`, `energy`, `football`, `gameSessions`, `homeEvents`, `homeassistant`, `lighting`, `media`, `netPath`, `network`, `news`, `notes`, `notificationCount`, `obs`, `perf`, `processes`, `scriptStates`, `sensors`, `sonar`, `spotify`, `status`, `stocks`, `streamerbot`, `system`, `tasks`, `twitchChat`, `twitchWatch`, `vitals`, `voicemeeter`, `wavelink`, `weather`, `youtube`, `youtubeLive`
+**Data streams** (`streams`): `agenda`, `airflow`, `audio`, `audioLevels`, `battery`, `bit`, `claude`, `codex`, `devStorage`, `discord`, `discordChannels`, `discordNotifications`, `discordSoundboard`, `diskIo`, `energy`, `files`, `football`, `gameSessions`, `homeEvents`, `homeassistant`, `lighting`, `media`, `netPath`, `network`, `news`, `notes`, `notificationCount`, `obs`, `perf`, `processes`, `scriptStates`, `sensors`, `sonar`, `spotify`, `status`, `stocks`, `streamerbot`, `system`, `tasks`, `twitchChat`, `twitchWatch`, `vitals`, `voicemeeter`, `wavelink`, `weather`, `youtube`, `youtubeLive`
 
 **Action categories** (`actions`) → the action `type`s each unlocks:
 

@@ -62,6 +62,8 @@ person's own dashboard, so you can see it run and fix it.
   opened, newest first, never a picture. Read sdk_reference section "homeEvents".
 - For a badge with how many notifications wait on the PC (next Xenon version), the `notificationCount` stream: the
   number only, never who or what. Read sdk_reference section "notificationCount".
+- To read a file or folder on the PC (next Xenon version), the manifest `files` list with the `files` stream: text only,
+  read on request (`fileRead`), every path shown to the person at install. Read sdk_reference section "files".
 - For the SteelSeries GG Sonar mixer (Xenon 5.4, Beta, Windows), the `sonar` stream and the `sonar` actions
   (`sonarVolume`, `sonarMute`, `sonarChatMix`, `sonarMode`). Channels have fixed ids (`chatCapture` is the mic), a
   volume already includes the master, `mix` exists only in Streamer mode, and ChatMix works only while
