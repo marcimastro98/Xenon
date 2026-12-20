@@ -294,7 +294,12 @@ test('where there is a reader, reportedState is the raw state', () => {
 });
 
 test('the number in the notification center follows `present`, and is forgotten when reading stops', () => {
+  wn.stop();
   assert.equal(wn.getPending(), null, 'unknown before Windows says');
+  line({ event: 'seed', items: [{ id: 5, app: 'A', title: 't' }] });
+  assert.equal(wn.getPending(), null, 'a seed with items waits for present');
+  line({ event: 'seed', items: [] });
+  assert.equal(wn.getPending(), 0, 'an empty center sends no present: the empty seed says none');
   line({ event: 'present', ids: [3, 9, 'x', 12] });
   assert.equal(wn.getPending(), 3, 'only real ids count');
   line({ event: 'present', ids: [] });
@@ -319,6 +324,11 @@ test('a widget gets the count only while reading notifications is on and Windows
     assert.deepEqual(notificationCount(), { ok: true, state: 'denied', count: null });
     hub.settings = { notifications: { enabled: false }, windowsNotifications: { enabled: true } };
     assert.equal(notificationCount().state, 'off', 'the master switch turns it off too');
+    Object.defineProperty(process, 'platform', { value: 'linux' });
+    hub.settings = { windowsNotifications: { enabled: true } };
+    line({ event: 'status', status: 'allowed' });
+    assert.deepEqual(notificationCount(), { ok: true, state: 'unavailable', count: null }, 'Linux reads them but cannot count them');
+    Object.defineProperty(process, 'platform', { value: 'win32' });
     const body = JSON.stringify(notificationCount());
     assert.ok(!/title|body|app/.test(body), 'never what they say or who sent them');
   } finally {

@@ -40,7 +40,7 @@ let _onPresent = null;
 
 const { notifWatch } = require('./winnotif-state.js');
 const {
-  POLL_MS, _stopChild, setPace, getState, getFeed, getPending, isSupported, reportedState,
+  POLL_MS, _stopChild, setPace, getState, getFeed, getPending, canCount, isSupported, reportedState,
 } = require('./winnotif-control.js');
 
 const { _project } = require('./winnotif-shape.js');
@@ -74,6 +74,9 @@ function _handleLine(line) {
     // for a dashboard-reopen alike — never a duplicate-merge problem.
     const items = Array.isArray(msg.items) ? msg.items : [];
     notifWatch.items = items.map(_project).filter(it => !_excluded(it)).slice(0, FEED_MAX);
+    // An empty center sends no `present` (the readers send one only when the set changes from
+    // empty), so an empty seed is the count: none.
+    if (!items.length) notifWatch.pending = 0;
     _emitFeed();
   } else if (msg.event === 'present') {
     // Which toasts are still in Action Center. Only the incoming-call card cares:
@@ -283,7 +286,7 @@ function stop() {
 }
 
 module.exports = {
-  init, sync, setPace, applyExclusions, getState, getFeed, getPending, stop,
+  init, sync, setPace, applyExclusions, getState, getFeed, getPending, canCount, stop,
   isSupported, reportedState,
   // Test hook: the exact line handler the child reader drives, so the
   // seed/push/filter/cap behaviour is testable without spawning a process.

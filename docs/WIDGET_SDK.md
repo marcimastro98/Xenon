@@ -1600,8 +1600,8 @@ if (m.type === 'data' && m.stream === 'notificationCount') {
   const d = m.data;
   // d.count   how many wait now, or null when Xenon cannot tell
   // d.state   'allowed'      reading works, count is the number
-  //           'off'          the person has not turned on Settings → Notifications →
-  //                          Windows notifications (or turned all notifications off)
+  //           'off'          Xenon is not reading the PC's notifications: Settings →
+  //                          Notifications → Windows notifications (or Calls) is off
   //           'denied'       Windows refused the access
   //           'starting'     the reader is starting: ask again in a moment
   //           'unavailable'  nothing here can count them (macOS; Linux has no count)

@@ -23,10 +23,12 @@ const branches = {
   },
 };
 
-// `state`: 'off' while reading the PC's notifications is turned off in Settings, else the reader's
-// own state ('allowed' once it reads). `count` is null until the reader knows it (Linux never does).
+// `state`: 'unavailable' where no reader can count (Linux, macOS), 'off' while Xenon is not reading
+// the PC's notifications (Windows notifications and Calls both off in Settings), else the reader's own
+// state ('allowed' once it reads). `count` is null until the reader knows it.
 function notificationCount() {
-  if (!winNotifWanted()) return { ok: true, state: winNotif.isSupported() ? 'off' : 'unavailable', count: null };
+  if (!winNotif.canCount()) return { ok: true, state: 'unavailable', count: null };
+  if (!winNotifWanted()) return { ok: true, state: 'off', count: null };
   const state = winNotif.reportedState();
   const pending = winNotif.getPending();
   return { ok: true, state, count: state === 'allowed' && Number.isInteger(pending) ? pending : null };

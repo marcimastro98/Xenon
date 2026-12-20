@@ -43,6 +43,9 @@ function getPending() { return notifWatch.pending; }
 // Windows, the Notify method on the session bus on Linux. Anywhere else there
 // is no reader at all, so no child is ever spawned.
 function isSupported() { return process.platform === 'win32' || process.platform === 'linux'; }
+// Only Windows' reader says which notifications are still there (`present`), so only it can count
+// them: the session bus tells Linux when one arrives, never when it goes.
+function canCount() { return process.platform === 'win32'; }
 
 // What a dashboard should be told the state is. `getState()` stays the raw child
 // state — the reader's own logic and its tests depend on that — but where there
@@ -52,5 +55,5 @@ function isSupported() { return process.platform === 'win32' || process.platform
 function reportedState() { return isSupported() ? notifWatch.state : 'unavailable'; }
 
 module.exports = {
-  POLL_MS, POLL_GAME_MS, _stopChild, setPace, getState, getFeed, getPending, isSupported, reportedState,
+  POLL_MS, POLL_GAME_MS, _stopChild, setPace, getState, getFeed, getPending, canCount, isSupported, reportedState,
 };
