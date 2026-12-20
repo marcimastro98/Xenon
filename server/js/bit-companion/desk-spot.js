@@ -30,13 +30,16 @@
     return typeof id === 'string' && id && S()?.usable(id) && S().away(id) ? id : '';
   }
 
+  /** On the bar it stands only in its clear stretch, never over the tray or the icons; away from it anywhere. */
+  const onGround = (spot) => (spot.y === null && clear ? { x: Math.min(Math.max(spot.x, clear.a), clear.b), y: null } : spot);
+
   /** Where it stands on `here`: x along the bar, y how high (null: on the bar). */
   function place(here, cols, cell) {
     if (same(here, own())) {
-      if (pending) return { x: pending.x, y: pending.y };
-      return { x: num(prefs().deskX) ?? clear?.b ?? HOME, y: num(prefs().deskY) };
+      if (pending) return onGround({ x: pending.x, y: pending.y });
+      return onGround({ x: num(prefs().deskX) ?? clear?.b ?? HOME, y: num(prefs().deskY) });
     }
-    if (visit && same(visit.screen, here)) return { x: visit.x, y: visit.y };
+    if (visit && same(visit.screen, here)) return onGround({ x: visit.x, y: visit.y });
     return { x: clear?.b ?? S()?.home(here, cols, cell) ?? HOME, y: null };
   }
 
@@ -79,6 +82,7 @@
     const found = Number.isFinite(spot.mx) && Number.isFinite(spot.my) ? S()?.at(spot.mx, spot.my) : here;
     if (found == null || (S() && !S().usable(found))) return null;
     const screen = S() ? S().kept(found) : '';
+    if (same(found, here)) spot = onGround(spot); // the clear stretch the shell gave is this screen's bar
     if (travelling && !same(screen, own())) {
       visit = { screen: found, x: spot.x, y: spot.y };
       return { screen: found, saved: null };

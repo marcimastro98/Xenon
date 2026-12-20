@@ -253,6 +253,26 @@ test('a drop is its place: kept in its prefs, or undone when the save fails', as
   assert.equal(r.posts.length, 1, 'not a number: nothing');
 });
 
+test('on the bar it never stands over the tray or the icons: a drop there, or a place kept from before, goes to the empty part', async () => {
+  const kept = rig({ bit: born({ deskX: 0.912 }) });
+  kept.desk.ground(0.56, 0.9);
+  kept.advance(100);
+  assert.equal(kept.last().home, 0.9, 'a place saved over the tray: beside it');
+  const r = rig();
+  r.desk.ground(0.56, 0.9);
+  r.advance(100);
+  await r.desk.dropped(0.95);
+  r.advance(100);
+  assert.equal(r.posts.at(-1).body.deskX, 0.9, 'dropped on the tray: kept beside it');
+  assert.equal(r.last().home, 0.9);
+  await r.desk.dropped(0.3);
+  r.advance(100);
+  assert.equal(r.last().home, 0.56, 'dropped on the icons: beside them');
+  await r.desk.dropped(0.3, 0.4);
+  r.advance(100);
+  assert.equal(r.last().home, 0.3, 'away from the bar it stays where dropped');
+});
+
 test("dropped away from the bar it stays put there, on any screen but the dashboard's; near the bar it walks again", async () => {
   const displays = [{ id: 'main', x: 0, y: 0, width: 3840, primary: true }, { id: 'side', x: -1080, y: 128, width: 1080, primary: false }, { id: 'edge', x: 573, y: 2160, width: 2560, primary: false }];
   const r = rig({ displays, active: 'edge' });
