@@ -19,7 +19,7 @@ const HERE_TTL_MS = 6 * 60 * 60 * 1000;
 const LANG_RE = /^[a-z]{2}$/;
 const NAME_MAX = 80;
 const PLACE_RE = /^([1-9]\d{0,11});(-?\d{1,2}(?:\.\d{1,6})?);(-?\d{1,3}(?:\.\d{1,6})?);([^;]{1,80})$/;
-const FAIL_TTL_MS = 10 * 60 * 1000;   // an unknown place is asked again sooner
+const FAIL_TTL_MS = 2 * 60 * 1000;   // an unknown place (no network yet at startup) is asked again soon
 
 /** @param {unknown} v @returns {{ id: number, lat: number, lon: number, name: string } | null} */
 function parsePlace(v) {
