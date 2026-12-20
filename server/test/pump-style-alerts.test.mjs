@@ -54,13 +54,16 @@ async function hostPage(search, pkg) {
     },
   };
   const settings = { sdkWidgets: { enabled: true, grants: { [pkg.id]: {} } }, language: 'en' };
-  vm.runInNewContext(read('../js/pump/pump-widget-host.js'), {
+  const page = vm.createContext({
     window, document, location: { search, reload() {} }, URLSearchParams, SERVER: '', lang: 'en', i18n: { en: {} },
     normalizeLangCode: (x) => x, ThemeTokens: { derivePalette: () => ({}) },
     WidgetFeed: { listen() {}, weatherQuery: () => '', weatherDelay: () => 1e9 },
     fetch: async () => ({ ok: true, json: async () => ({ settings }) }), fetchWithDeadline: async () => ({ ok: false }),
     EventSource: class { addEventListener() {} }, setTimeout, clearTimeout,
   });
+  // The scripts pump-widget.html loads before the host and that it calls: the canvas fit (canvas-fit.js).
+  vm.runInContext(read('../js/custom-widget/canvas-fit.js'), page);
+  vm.runInContext(read('../js/pump/pump-widget-host.js'), page);
   await settle(20);
   const posted = [];
   const frame = host.querySelector('iframe');
