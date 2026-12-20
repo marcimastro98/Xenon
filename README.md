@@ -96,7 +96,7 @@ Themes, widgets and scenes made by the community, installed from inside the app.
 
 ![Xenon Maker in the browser, building a widget](docs/images/home/maker.webp)
 
-Build widgets and themes with no code, [in the browser](https://xenon-app.com/maker/). Bit makes them with you. If you would rather write code, there is a [Widget SDK](docs/WIDGET_SDK.md), and [xenon-mcp](packages/mcp/README.md) lets Claude Code or Codex install and test a widget for you.
+Build widgets and themes with no code, [in the browser](https://xenon-app.com/maker/). Bit makes them with you. If you would rather write code, there is a [Widget SDK](docs/WIDGET_SDK.md), and [xenon-mcp](packages/mcp/README.md) lets Claude Code or Codex install and test a widget for you. Widgets you already use in iCUE come along too: Settings → Community widgets → Import from iCUE.
 
 ## What's inside
 

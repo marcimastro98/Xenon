@@ -66,6 +66,10 @@
     "ld.q5": "Où télécharger des widgets pour le Xeneon Edge ?",
     "ld.a5": "Les widgets d'iCUE sont fournis avec iCUE. Xenon est un téléchargement gratuit à part : l'installateur, aussi disponible sur GitHub. Une fois lancé, le catalogue intégré à l'app ajoute des thèmes et des packs de widgets créés par d'autres utilisateurs.",
     "ld.q6": "Est-ce que ça marche sur macOS et Linux ?",
-    "ld.a6": "Oui. Le dashboard et ses widgets fonctionnent de la même façon ; seuls le geste tactile réservé, le second écran virtuel et l'éclairage iCUE restent propres à Windows. Voir Xenon sur Mac et Xenon sur Linux."
+    "ld.a6": "Oui. Le dashboard et ses widgets fonctionnent de la même façon ; seuls le geste tactile réservé, le second écran virtuel et l'éclairage iCUE restent propres à Windows. Voir Xenon sur Mac et Xenon sur Linux.",
+    "edge.h.icuewidgets": "Vos widgets iCUE vous suivent",
+    "edge.icuewidgets.p1": "Les widgets faits pour iCUE fonctionnent aussi dans Xenon. Dans Xenon, ouvrez Réglages, Widgets de la communauté, <strong>Importer depuis iCUE</strong> : la fenêtre liste les widgets qu’iCUE a sur ce PC, ceux que vous avez ajoutés et ceux qu’il fournit, ou ouvre un fichier <code>.icuewidget</code>. Avant l’installation, elle indique ce qui ne fonctionnera pas dans chaque widget, puis l’installe comme n’importe quel widget Xenon, en demandant d’abord ce qu’il peut lire.",
+    "edge.icuewidgets.p2": "Les widgets de capteurs, de musique, d’IPS, d’horloge, de météo et de notifications fonctionnent, avec leurs propres réglages, et chacun est dessiné à la taille d’écran iCUE la plus proche de sa tuile, pour qu’il ait le même aspect que dans iCUE. Ce qui ne peut pas suivre : le widget Stream Deck, et les molettes et touches des claviers CORSAIR. Rien ne change dans iCUE, et les widgets y restent aussi.",
+    "edge.jump.icuewidgets": "Vos widgets iCUE"
   }
 }

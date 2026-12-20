@@ -66,6 +66,10 @@
     "ld.q5": "Xeneon Edge 的小组件在哪里下载？",
     "ld.a5": "iCUE 自带的小组件随 iCUE 一起提供。Xenon 是单独的免费下载：安装程序在 GitHub 上也能下载。运行后，可以在应用内的目录里添加其他用户制作的主题和小组件包。",
     "ld.q6": "macOS 和 Linux 上能用吗？",
-    "ld.a6": "能。仪表盘和小组件的用法相同；预留的触控手势、虚拟第二屏幕和 iCUE 灯光仅限 Windows。请参阅在 Mac 上使用 Xenon和在 Linux 上使用 Xenon。"
+    "ld.a6": "能。仪表盘和小组件的用法相同；预留的触控手势、虚拟第二屏幕和 iCUE 灯光仅限 Windows。请参阅在 Mac 上使用 Xenon和在 Linux 上使用 Xenon。",
+    "edge.h.icuewidgets": "你的 iCUE 小组件也能带过来",
+    "edge.icuewidgets.p1": "为 iCUE 制作的小组件在 Xenon 里也能用。在 Xenon 中打开“设置”、“社区小组件”、<strong>“从 iCUE 导入”</strong>：它会列出这台电脑上 iCUE 里的小组件，包括你添加的和 iCUE 自带的，也可以打开一个 <code>.icuewidget</code> 文件。安装前它会告诉你每个小组件有哪些部分用不了，然后像其他 Xenon 小组件一样安装，并先询问它能读取什么。",
+    "edge.icuewidgets.p2": "传感器、音乐、FPS、时钟、天气和通知小组件都能用，设置也一起带过来；每个小组件都按最接近其方块的 iCUE 屏幕尺寸绘制，所以看起来和在 iCUE 里一样。带不过来的是 Stream Deck 小组件，以及 CORSAIR 键盘的旋钮和按键。iCUE 里什么都不会变，小组件也还留在那里。",
+    "edge.jump.icuewidgets": "你的 iCUE 小组件"
   }
 }

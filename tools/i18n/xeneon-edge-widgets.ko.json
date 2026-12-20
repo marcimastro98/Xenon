@@ -66,6 +66,10 @@
     "ld.q5": "Xeneon Edge 위젯은 어디서 다운로드하나요?",
     "ld.a5": "iCUE 위젯은 iCUE에 포함되어 있습니다. Xenon은 별도의 무료 다운로드이며, 설치 프로그램은 GitHub에서도 받을 수 있습니다. 실행한 뒤에는 앱 안의 카탈로그에서 다른 사용자가 만든 테마와 위젯 팩을 추가할 수 있습니다.",
     "ld.q6": "macOS와 Linux에서도 되나요?",
-    "ld.a6": "네, 됩니다. 대시보드와 위젯은 똑같이 작동하지만, 예약된 터치 제스처, 가상 보조 화면, iCUE 조명은 Windows 전용입니다. Mac에서 Xenon 쓰기와 Linux에서 Xenon 쓰기를 참고하세요."
+    "ld.a6": "네, 됩니다. 대시보드와 위젯은 똑같이 작동하지만, 예약된 터치 제스처, 가상 보조 화면, iCUE 조명은 Windows 전용입니다. Mac에서 Xenon 쓰기와 Linux에서 Xenon 쓰기를 참고하세요.",
+    "edge.h.icuewidgets": "iCUE 위젯도 그대로 가져올 수 있습니다",
+    "edge.icuewidgets.p1": "iCUE용으로 만든 위젯은 Xenon에서도 작동합니다. Xenon에서 설정, 커뮤니티 위젯, <strong>iCUE에서 가져오기</strong>를 열면 이 PC의 iCUE에 있는 위젯(직접 추가한 것과 iCUE에 기본으로 있는 것)이 나옵니다. <code>.icuewidget</code> 파일을 열 수도 있습니다. 설치하기 전에 위젯마다 작동하지 않는 부분을 알려 주고, 그다음 다른 Xenon 위젯처럼 읽을 내용을 먼저 물어본 뒤 설치합니다.",
+    "edge.icuewidgets.p2": "센서, 음악, FPS, 시계, 날씨, 알림 위젯이 각자의 설정과 함께 작동하며, 각 위젯은 타일과 가장 가까운 iCUE 화면 크기로 그려지기 때문에 iCUE에서와 똑같이 보입니다. 가져올 수 없는 것은 Stream Deck 위젯과 CORSAIR 키보드의 다이얼과 키입니다. iCUE에서는 아무것도 바뀌지 않으며 위젯도 그대로 남습니다.",
+    "edge.jump.icuewidgets": "iCUE 위젯"
   }
 }
