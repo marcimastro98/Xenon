@@ -2,6 +2,41 @@
   "_note": "Xenon community gallery catalog. Rendered by docs/index.html and served to the app via GET /api/community/catalog. Entries are moderated: submit yours with a PR (see README.md in this folder). Every field is re-validated by the app before display, and installing always goes through the normal import preview. Entries with a 'limited' block are limited-edition drops: reservation-only (via Discord), carry no code, and set total/claimed copies — claimed>=total is sold out.",
   "entries": [
     {
+      "id": "bits-christmas",
+      "kind": "bundle",
+      "name": "Bit's Christmas",
+      "author": "xenon",
+      "authorSupporter": true,
+      "supportersOnly": true,
+      "locked": true,
+      "contents": {
+        "theme": 1,
+        "widgets": 1
+      },
+      "featured": "main",
+      "description": "Christmas with your own Bit. A snowy pixel-art village behind your dashboard: the sky follows your hour, the moon shows its real phase, the tree gets more lights each day of Advent, chimneys smoke, and at night a sleigh crosses the sky. Snow falls over your widgets.\n\nThe widget puts your own Bit, in his colours and clothes, in a winter scene. He builds a snowman through the day, hangs lights on the tree, throws snowballs, sips cocoa, waves at the sleigh, sleeps by the tree at night, dances to your music, opens presents on Christmas morning and cheers at midnight on New Year's Eve.\n\n- Days to Christmas and wishes in 11 languages, or none.\n- On an AIO pump screen: a snow globe whose snow swirls when your PC works hard.",
+      "category": "style",
+      "topic": "looks",
+      "tags": [
+        "christmas",
+        "bit",
+        "pixel",
+        "pump-screen",
+        "supporter"
+      ],
+      "version": "1.0.0",
+      "changelog": "1.0.0: the snowy village background, the theme and the Bit's Christmas widget for the dashboard and pump screens.",
+      "appVersionMin": "5.3.0",
+      "preview": {
+        "accent": "#F3C25A",
+        "bg": "#141C38",
+        "text": "#F4F1E6"
+      },
+      "shots": 3,
+      "addedAt": "2026-12-20",
+      "codeFile": true
+    },
+    {
       "id": "sonar-dials",
       "kind": "widget",
       "name": "Sonar Dials",
@@ -238,7 +273,7 @@
       "supportersOnly": true,
       "locked": true,
       "trial": "now",
-      "featured": "main",
+      "featured": "on",
       "description": "Your daily habits and your days-without counts as number plates on a works sign. Tap a plate to mark today and the number grows; miss a planned day and it goes back to 0. Each habit asks only for the weekdays you pick, and a day off never breaks the run. A second view shows every plate's days as a chain with its 30-day rate, and any of the last 14 days can be corrected. A Deck key per plate and the day's count in the top bar. Everything stays on your PC.",
       "category": "tools",
       "tags": [
