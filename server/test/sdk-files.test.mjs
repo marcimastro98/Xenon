@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { Readable } from 'node:stream';
 import vm from 'node:vm';
 
@@ -87,7 +88,7 @@ test('a link inside a declared folder that leads out of it is refused', { skip: 
 });
 
 test('Xenon\'s own folder is never readable, even when a widget declares it', async () => {
-  const own = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', 'package.json');
+  const own = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'package.json');
   const declared = [{ kind: 'folder', path: named(path.dirname(path.dirname(own))) }];
   const r = await readDeclared(declared, named(own));
   assert.deepEqual(r, { ok: false, error: 'not_declared' });

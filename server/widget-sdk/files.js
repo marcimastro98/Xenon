@@ -29,12 +29,12 @@ const SECRET_NAME_RE = /^xenon-backup-.*\.json$/i;   // Xenon's settings exports
 const stepsOf = (p) => p.split(/[\\/]+/).filter(Boolean).map((s) => s.toLowerCase());
 
 // Where every app keeps its own data, logins and tokens included (a browser, Discord, a CLI's token):
-// never read, but for the Corsair folder iCUE's <AppData> names.
+// never read, but for the Corsair folder iCUE's <AppData> names and the temp folder iCUE's <Temp> names
+// (on Windows it lies in AppData\Local).
 const APP_DATA_TREES = ['Library', 'AppData', '.config', '.local', '.cache', 'snap', '.var'];
 
 function appDataPlace(abs, home) {
-  const corsair = macroDir('AppData');
-  if (corsair && inside(abs, corsair)) return false;
+  if (['AppData', 'Temp'].some((m) => inside(abs, macroDir(m)))) return false;
   return APP_DATA_TREES.some((t) => inside(abs, path.join(home, t)));
 }
 
