@@ -5,7 +5,6 @@
 // pick one too, as it may upload the dashboard's background. In CSRF_MUTATION_PATHS.
 
 const path = require('node:path');
-const fs = require('node:fs');
 const { readBodyBuffer } = require('../http/read-body.js');
 const { BACKGROUND_MAX_BYTES, BACKGROUND_MIME_BY_EXT } = require('../http/upload-limits.js');
 const { parseMultipartBackground } = require('../http/multipart-upload.js');
@@ -53,7 +52,7 @@ async function upload(req, res, { json, urlObj }, { sdkPackagesCached, widgetOpt
     let name = await WidgetMedia.save(target.pkgId, target.optionId, file.data, ext, width, height);
     if (ext === '.mp4') name = await asWebm(target.pkgId, name, transcodeMp4BackgroundToWebm);
     const set = await widgetOptionsStore.set(target.pkgId, target.optionId, name);
-    if (!set.ok) { await fs.promises.rm(path.join(WidgetMedia.MEDIA_DIR, target.pkgId, name), { force: true }); fail(res, 400, set.error); return; }
+    if (!set.ok) { await WidgetMedia.drop(target.pkgId, name); fail(res, 400, set.error); return; }
     json({ ok: true, value: name });
   } catch (e) {
     const tooBig = /too large|exceed/i.test(String(e?.message));

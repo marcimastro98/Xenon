@@ -34,7 +34,6 @@ function parseName(name) {
 }
 
 const mimeOf = (name) => BACKGROUND_MIME_BY_EXT.get(path.extname(name).toLowerCase()) || null;
-const isVideo = (name) => (mimeOf(name) || '').startsWith('video/');
 
 // The file a widget's asset path names, or null: `rest` is the path after the package id.
 function fileOf(pkgId, rest) {
@@ -44,7 +43,6 @@ function fileOf(pkgId, rest) {
   return path.join(MEDIA_DIR, pkgId, name);
 }
 
-const ownsPath = (rest) => typeof rest === 'string' && rest.startsWith(`${MEDIA_FOLDER}/`);
 
 /**
  * Keeps the bytes as this option's file and removes the one it replaces.
@@ -61,15 +59,24 @@ async function save(pkgId, optionId, bytes, ext, width, height) {
   return name;
 }
 
-// Every file of the package the values no longer name: an option replaced or cleared, a
-// widget removed (keep = none).
-async function prune(pkgId, keep) {
-  if (!isPackage(pkgId)) return;
-  const dir = path.join(MEDIA_DIR, pkgId);
-  const kept = new Set(keep);
-  const names = await fs.promises.readdir(dir).catch(() => /** @type {string[]} */ ([]));
-  await Promise.all(names.filter((n) => !kept.has(n)).map((n) => fs.promises.rm(path.join(dir, n), { force: true })));
-  if (!kept.size) await fs.promises.rm(dir, { recursive: true, force: true });
+const pathOf = (pkgId, name) => (isPackage(pkgId) && parseName(name) ? path.join(MEDIA_DIR, pkgId, name) : null);
+
+// Whether the file is kept: a value naming one that is not would give the widget a dead address.
+async function exists(pkgId, name) {
+  const abs = pathOf(pkgId, name);
+  return !!abs && fs.promises.stat(abs).then((s) => s.isFile(), () => false);
 }
 
-module.exports = { MEDIA_DIR, MEDIA_FOLDER, parseName, fileOf, ownsPath, mimeOf, isVideo, save, prune, isPackage, isOption };
+// One file, the one a change replaced or cleared. Only that one: another option's upload may
+// be on its way (saved, not yet set), and must not be swept with it.
+async function drop(pkgId, name) {
+  const abs = pathOf(pkgId, name);
+  if (abs) await fs.promises.rm(abs, { force: true });
+}
+
+// The widget is gone: all of its picked files.
+async function dropPackage(pkgId) {
+  if (isPackage(pkgId)) await fs.promises.rm(path.join(MEDIA_DIR, pkgId), { recursive: true, force: true });
+}
+
+module.exports = { MEDIA_DIR, MEDIA_FOLDER, parseName, fileOf, mimeOf, save, exists, drop, dropPackage, isPackage, isOption };

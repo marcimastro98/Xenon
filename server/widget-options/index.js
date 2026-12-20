@@ -45,15 +45,18 @@ function createWidgetOptions({ dataDir, packages, announce }) {
     await load();
     const pkg = ((await packages()) || []).find((p) => p && p.id === pkgId);
     if (!pkg) return { ok: false, error: 'unknown_widget' };
+    const media = (pkg.options || []).some((o) => o.id === optionId && o.kind === 'media');
+    if (media && value !== '' && !(await WidgetMedia.exists(pkgId, value))) return { ok: false, error: 'bad_option' };
+    const before = stored[pkgId]?.[optionId];
     const next = Options.applyChange(pkg.options || [], stored[pkgId], optionId, value);
     if (!next) return { ok: false, error: 'bad_option' };
     const all = { ...stored, [pkgId]: next };
     await writeFileAtomic(file, JSON.stringify(all));
     stored = all;
     try { announce(pkgId); } catch { /* the value is saved; surfaces read it at their next mount */ }
-    // A picture replaced or cleared is not kept: only the files the values name stay.
-    if ((pkg.options || []).some((o) => o.kind === 'media')) {
-      WidgetMedia.prune(pkgId, Object.values(next).filter((v) => WidgetMedia.parseName(v))).catch((e) => console.warn('[widget-media] prune', e.message));
+    // The picture this change replaced or cleared is not kept.
+    if (media && before !== next[optionId]) {
+      WidgetMedia.drop(pkgId, before).catch((e) => console.warn('[widget-media] drop', e.message));
     }
     return { ok: true, values: next };
   }

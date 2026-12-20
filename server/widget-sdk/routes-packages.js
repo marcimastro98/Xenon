@@ -181,7 +181,7 @@ const branches = {
       if (!dir.startsWith(SDK_WIDGETS_DIR + path.sep)) { res.writeHead(400); res.end(); return; }
       await fs.promises.rm(dir, { recursive: true, force: true });
       await recordWidgetOrigin(id, 'forget');   // drop the origin record with the files
-      await WidgetMedia.prune(id, []);   // and the pictures picked for its options
+      await WidgetMedia.dropPackage(id);   // and the pictures picked for its options
       if (trialVault.has(id)) await trialVault.remove(id);
       refreshSdkScan();
       await updateLayersSetting((cur) => LayersModel.removePackage(cur, id));
