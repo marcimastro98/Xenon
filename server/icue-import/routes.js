@@ -15,6 +15,14 @@ const { findWidgets, describe, readWidget, shippedShared } = require('./sources.
 
 const BRIDGE = path.join(__dirname, '..', 'sdk-example', 'icue-bridge.js');
 const NET = path.join(__dirname, '..', 'sdk-example', 'icue-net.js');
+const KIT = path.join(__dirname, '..', 'sdk-example', 'icue-kit.js');
+const PLUGIN_FILES = ['media.js', 'fps.js'];   // sdk-example/icue-<name>
+
+async function readPlugins() {
+  const out = {};
+  for (const f of PLUGIN_FILES) out[f] = await fs.promises.readFile(path.join(__dirname, '..', 'sdk-example', `icue-${f}`));
+  return out;
+}
 const FONTS_DIR = path.join(__dirname, '..', 'assets', 'fonts', 'icue');
 const ZIP_MAX = 8 * 1024 * 1024;
 const BODY_MAX = Math.ceil(ZIP_MAX / 3) * 4 + 4096;   // the zip as base64 in a small JSON
@@ -65,6 +73,7 @@ async function convert(req, _res, { json, err500 }) {
     if (!src.ok) { json(src); return; }
     const out = convertIcueWidget({
       files: src.files, shared: src.shared, fonts: await readFonts(), bridge: await fs.promises.readFile(BRIDGE), net: await fs.promises.readFile(NET),
+      kit: await fs.promises.readFile(KIT), plugins: await readPlugins(),
     });
     if (!out.ok) { json({ ok: false, error: out.reason }); return; }
     const payload = { id: out.id, files: out.files };

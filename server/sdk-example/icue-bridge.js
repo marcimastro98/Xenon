@@ -1,6 +1,6 @@
 // iCUE in a Xenon widget frame. The Xenon iCUE import copies this file into every widget it
-// converts (as xenon-icue/bridge.js) and loads it right after xenon-icue/env.js, before the
-// widget's own scripts. It plays the part of iCUE's own bootstrap and of its plugins, fed by the
+// converts (as xenon-icue/bridge.js) and loads it after xenon-icue/env.js and the kit with the plugin
+// files the widget needs (icue-kit.js), before the widget's own scripts. It plays the part of iCUE's own bootstrap and of its plugins, fed by the
 // Xenon SDK bridge instead of Qt's WebChannel: the widget's code runs unchanged.
 //
 // What iCUE does, in the same order: the settings become globals (`window[name]`), then `tr`,
@@ -14,34 +14,20 @@
 
   const cfg = window.__xenonIcue;
   const vars = window.__xenonIcueVars;
-  if (!cfg || !vars) return;
+  if (!cfg || !vars || !window.__xenonIcueKit) return;
 
   const LANG_TO_ICUE = { en: 'en', de: 'de', es: 'es', fr: 'fr', it: 'it', ja: 'ja', ko: 'ko', pt: 'pt', ru: 'ru', zh: 'zh_CN' };
   const START_WAIT_MS = 2000;        // the longest the first data may take before the widget starts anyway
   const NO_VALUE = '-1';             // what iCUE answers for a sensor it cannot read
 
   const state = {
-    lang: 'en', hwUnit: 'c', options: {}, started: false, actionId: 0,
+    lang: 'en', hwUnit: 'c', options: {}, started: false,
     sensors: new Map(), media: null, waiting: new Set(),
   };
   let resolveReady;
   const ready = new Promise((r) => { resolveReady = r; });
 
-  const post = (msg) => window.parent.postMessage(Object.assign({ xenonSdk: 1 }, msg), '*');
-
-  function signal() {
-    const fns = [];
-    const sig = {
-      connect(fn) { if (typeof fn === 'function') fns.push(fn); },
-      disconnect(fn) { const i = fns.indexOf(fn); if (i >= 0) fns.splice(i, 1); },
-    };
-    const emit = (...args) => {
-      for (const fn of fns.slice()) {
-        try { fn(...args); } catch (e) { console.error(e); }
-      }
-    };
-    return [sig, emit];
-  }
+  const { signal, post, plugins: added } = window.__xenonIcueKit;
 
   // ── Translations, labels and the setting values ────────────────────────────
   function translate(key) {
@@ -215,49 +201,10 @@
     return out;
   }
 
-  // ── Media plugin ───────────────────────────────────────────────────────────
-  const mediaApi = (function () {
-    const FIELDS = ['songName', 'artist', 'album', 'thumbnail', 'isPlaying'];
-    const [asyncResponse, respond] = signal();
-    const signals = {};
-    const plugin = { asyncResponse, songName: '', artist: '', album: '', thumbnail: '', isPlaying: false };
-    for (const f of FIELDS) {
-      const [sig, emit] = signal();
-      plugin[`${f}Changed`] = sig;
-      signals[f] = emit;
-    }
-    const getter = (f) => (rid) => setTimeout(() => respond(rid, plugin[f]), 0);
-    Object.assign(plugin, {
-      getSongName: getter('songName'), getArtist: getter('artist'), getAlbum: getter('album'),
-      getThumbnail: getter('thumbnail'), getIsPlaying: getter('isPlaying'),
-      triggerPlayPause: () => mediaAction('playpause'),
-      triggerNextTrack: () => mediaAction('next'),
-      triggerPreviousTrack: () => mediaAction('previous'),
-    });
-
-    function mediaAction(cmd) {
-      state.actionId += 1;
-      post({ type: 'action', id: state.actionId, action: { type: 'media', cmd } });
-    }
-
-    function update(m) {
-      const thumb = m && typeof m.thumbnail === 'string' && m.thumbnail.startsWith('data:image/') ? m.thumbnail : '';
-      const next = {
-        songName: (m && m.title) || '', artist: (m && m.artist) || '', album: (m && m.album) || '',
-        thumbnail: thumb, isPlaying: !!m && m.playbackStatus === 'Playing',
-      };
-      for (const f of FIELDS) {
-        if (plugin[f] === next[f]) continue;
-        plugin[f] = next[f];
-        if (state.started) signals[f]();
-      }
-    }
-
-    return { plugin, update };
-  })();
-
-  const PLUGINS = { Sensorsdataprovider: sensorsApi.plugin, Mediadataprovider: mediaApi.plugin };
-  const STREAMS_OF = { Sensorsdataprovider: ['sensors', 'system'], Mediadataprovider: ['media'] };
+  // The Sensors plugin lives here (the settings read it); the others come from their own files (icue-kit.js).
+  const PLUGINS = { Sensorsdataprovider: sensorsApi.plugin };
+  const STREAMS_OF = { Sensorsdataprovider: ['sensors', 'system'] };
+  for (const [name, p] of Object.entries(added)) { PLUGINS[name] = p.plugin; STREAMS_OF[name] = p.streams; }
 
   // What iCUE answers from the PC's own clock: the zone, every zone, 12 or 24 hours, a date.
   const clock = {
@@ -361,7 +308,10 @@
     if (m.type === 'init') onInit(m);
     else if (m.type === 'data' && m.stream === 'sensors') { sensorsApi.fromCatalog(m.data && m.data.sensors); dataArrived('sensors'); }
     else if (m.type === 'data' && m.stream === 'system') { sensorsApi.fromSystem(m.data); dataArrived('system'); }
-    else if (m.type === 'data' && m.stream === 'media') { mediaApi.update(m.data); dataArrived('media'); }
+    else if (m.type === 'data') {
+      for (const p of Object.values(added)) if (p.streams.includes(m.stream)) p.data(m.stream, m.data, state.started);
+      dataArrived(m.stream);
+    }
     else if (m.type === 'options') onOptions(m.values);
     else if (m.type === 'lang' && typeof m.lang === 'string') state.lang = m.lang;
     else if (m.type === 'tempUnit') state.hwUnit = (m.hwTempUnit || m.tempUnit) === 'f' ? 'f' : 'c';

@@ -11,7 +11,10 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { convertIcueWidget } = require('../icue-import/convert.js');
 const here = path.dirname(fileURLToPath(import.meta.url));
-const BRIDGE = fs.readFileSync(path.join(here, '..', 'sdk-example', 'icue-bridge.js'));
+const sdkFile = (f) => fs.readFileSync(path.join(here, '..', 'sdk-example', f));
+const BRIDGE = sdkFile('icue-bridge.js');
+const KIT = sdkFile('icue-kit.js');
+const PLUGIN_FILES = { 'media.js': sdkFile('icue-media.js'), 'fps.js': sdkFile('icue-fps.js') };
 
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
@@ -34,7 +37,7 @@ function frame({ plugins, metas = '', widgetCode }) {
       { path: 'index.html', bytes: Buffer.from(page(metas)) },
       { path: 'translation.json', bytes: Buffer.from(JSON.stringify({ it: { translation: { Hello: 'Ciao' } } })) },
     ],
-    bridge: BRIDGE,
+    bridge: BRIDGE, kit: KIT, plugins: PLUGIN_FILES,
   });
   assert.ok(res.ok);
   const env = Buffer.from(res.files.find((f) => f.path === 'xenon-icue/env.js').data, 'base64').toString('utf8');
@@ -51,7 +54,12 @@ function frame({ plugins, metas = '', widgetCode }) {
   sandbox.window = sandbox;
   const ctx = vm.createContext(sandbox);
   vm.runInContext(env, ctx);
-  vm.runInContext(BRIDGE.toString('utf8'), ctx);
+  // The page's own order: env, the kit, the plugin files it ships, the bridge.
+  const html = Buffer.from(res.files.find((f) => f.path === 'index.html').data, 'base64').toString('utf8');
+  for (const [, src] of html.matchAll(/<script src="(xenon-icue\/[a-z]+\.js)"><\/script>/g)) {
+    if (src === 'xenon-icue/env.js' || src === 'xenon-icue/net.js') continue;
+    vm.runInContext(Buffer.from(res.files.find((f) => f.path === src).data, 'base64').toString('utf8'), ctx);
+  }
   vm.runInContext(widgetCode, ctx);
   const sendFrom = (source, m) => listeners.forEach((fn) => fn({ source, data: { xenonSdk: 1, ...m } }));
   const send = (m) => sendFrom(parent, m);
@@ -289,4 +297,23 @@ test('bridge: a sensor list is the sensors picked with their colors, else iCUE\'
   assert.equal(def[0].color, undefined, 'the widget\'s own default color');
   f.send({ type: 'options', values: { sensorsFactoryValues: [{ sensor: '/gpu/0/temperature/0', color: '#ff0000' }] } });
   assert.deepEqual(JSON.parse(JSON.stringify(f.run('sensorsFactoryValues'))), [{ sensorId: '/gpu/0/temperature/0', color: '#ff0000' }]);
+});
+
+test('bridge: FPS follows the perf stream, with the game\'s process, as iCUE\'s Fps plugin gives them', async () => {
+  const f = frame({ plugins: ['widgetbuilder.fpsdataprovider:Fps:1.0'], widgetCode: `
+    var seen = [];
+    pluginFpsdataproviderEvents = { onInitialized: () => {
+      plugins.Fpsdataprovider.fpsUpdated.connect((v) => seen.push(['fps', v]));
+      plugins.Fpsdataprovider.fpsAvailabilityChanged.connect((v) => seen.push(['available', v]));
+      plugins.Fpsdataprovider.processChanged.connect((v) => seen.push(['process', v]));
+      plugins.Fpsdataprovider.asyncResponse.connect((rid, v) => seen.push(['answer', rid, v]));
+    } };` });
+  assert.deepEqual(f.manifest.streams, ['perf']);
+  f.send({ type: 'init', lang: 'en', streams: ['perf'], options: {} });
+  f.send({ type: 'data', stream: 'perf', data: { active: false } });
+  await tick();
+  f.send({ type: 'data', stream: 'perf', data: { active: true, fps: 144.2, process: 'Game.exe' } });
+  f.run('plugins.Fpsdataprovider.getCurrentProcess(7)');
+  await tick();
+  assert.deepEqual(JSON.parse(JSON.stringify(f.run('seen'))), [['available', true], ['process', 'Game.exe'], ['fps', 144.2], ['answer', 7, 'Game.exe']]);
 });

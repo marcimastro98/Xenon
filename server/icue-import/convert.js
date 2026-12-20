@@ -16,6 +16,7 @@ const { toOptions } = require('./options.js');
 
 const ENV_FILE = 'xenon-icue/env.js';
 const BRIDGE_FILE = 'xenon-icue/bridge.js';
+const KIT_FILE = 'xenon-icue/kit.js';   // what the bridge and the plugin files share; loads first
 // fetch and XMLHttpRequest over the host's fetch proxy, for a widget that reaches the network.
 const NET_FILE = 'xenon-icue/net.js';
 const ENTRY = 'index.html';
@@ -29,7 +30,9 @@ const SHARED_REF_RE = new RegExp(`\\b(?:src|href)\\s*=\\s*["']${SHARED_DIR}/([^"
 const PLUGINS = Object.freeze({
   // `system` stands in for the catalog where a machine has none (a Mac): see the bridge.
   sensorsdataprovider: { global: 'Sensorsdataprovider', streams: ['sensors', 'system'], actions: [] },
-  mediadataprovider: { global: 'Mediadataprovider', streams: ['media'], actions: ['media'] },
+  // `file`: the plugin's own file in sdk-example/ (icue-<file>), shipped only to a widget that needs it.
+  mediadataprovider: { global: 'Mediadataprovider', streams: ['media'], actions: ['media'], file: 'media.js' },
+  fpsdataprovider: { global: 'Fpsdataprovider', streams: ['perf'], actions: [], file: 'fps.js' },
 });
 
 // The tile shape a new tile starts in, from the first device the widget was made for.
@@ -110,14 +113,16 @@ function readPlugins(manifest, report) {
   const globals = [];
   const streams = new Set();
   const actions = new Set();
+  const files = [];
   for (const entry of Array.isArray(manifest.required_plugins) ? manifest.required_plugins : []) {
     const plugin = PLUGINS[parsePlugin(entry)];
     if (!plugin) { report.plugins.push(String(entry)); continue; }
     globals.push(plugin.global);
+    if (plugin.file) files.push(plugin.file);
     for (const s of plugin.streams) streams.add(s);
     for (const a of plugin.actions) actions.add(a);
   }
-  return { globals, streams: [...streams], actions: [...actions] };
+  return { globals, streams: [...streams], actions: [...actions], files };
 }
 
 function xenonManifest(icue, id, need, options, hosts) {
@@ -180,8 +185,9 @@ function withFonts(files, fonts, report) {
 
 /**
  * @param {{ files: Array<{ path: string, bytes: Buffer }>, shared?: Array<{ path: string, bytes: Buffer }>,
- *   fonts?: Map<string, Buffer>, bridge: Buffer, net?: Buffer }} input the widget folder, iCUE's `common`
- *   folder, the open fonts (server/assets/fonts/icue), the bridge source and its network part
+ *   fonts?: Map<string, Buffer>, bridge: Buffer, kit?: Buffer, plugins?: Record<string, Buffer>, net?: Buffer }}
+ *   input the widget folder, iCUE's `common` folder, the open fonts (server/assets/fonts/icue), and from
+ *   sdk-example/: the bridge, its kit, the plugin files by name (`media.js`) and its network part
  */
 function convertIcueWidget(input) {
   const byPath = new Map(input.files.map((f) => [f.path.replace(/\\/g, '/'), f]));
@@ -200,7 +206,8 @@ function convertIcueWidget(input) {
   const { options, properties, kept } = toOptions(readProperties(html), readGroups(html), translations);
   report.settings = kept;
   const net = hosts.length && input.net ? [NET_FILE] : [];
-  const page = rewriteHtml(html, { headScripts: [ENV_FILE, BRIDGE_FILE, ...net] });
+  const pluginFiles = need.files.filter((f) => input.plugins?.[f]).map((f) => `xenon-icue/${f}`);
+  const page = rewriteHtml(html, { headScripts: [ENV_FILE, KIT_FILE, ...pluginFiles, BRIDGE_FILE, ...net] });
   report.handlers = page.handlers;
   report.outside = page.outside;
 
@@ -210,6 +217,8 @@ function convertIcueWidget(input) {
     plugins: need.globals, properties, translations };
   files.set(ENV_FILE, Buffer.from(envSource(config), 'utf8'));
   files.set(BRIDGE_FILE, input.bridge);
+  files.set(KIT_FILE, input.kit || Buffer.from(''));
+  for (const f of need.files) if (input.plugins?.[f]) files.set(`xenon-icue/${f}`, input.plugins[f]);
   if (net.length) files.set(NET_FILE, /** @type {Buffer} */ (input.net));
   // A place left empty is where the PC is: the widget asks for the weather, the consent that covers it.
   if (options.some((o) => o.kind === 'place') && !need.streams.includes('weather')) need.streams.push('weather');

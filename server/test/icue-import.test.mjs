@@ -187,7 +187,7 @@ test('convert: an iCUE widget becomes a package /sdk/install accepts', () => {
   assert.deepEqual(paths, [
     'icue-common/plugins/Wrapper.js', 'icue-common/tools/shared.css', 'icue-inline-1.js', 'icue-inline-2.js',
     'index.html', 'manifest.json', 'resources/icon.svg', 'translation.json', 'xenon-icue/bridge.js',
-    'xenon-icue/env.js', 'xenon-icue/fonts/open-sans-600-latin.woff2',
+    'xenon-icue/env.js', 'xenon-icue/fonts/open-sans-600-latin.woff2', 'xenon-icue/kit.js',
   ]);
   assert.deepEqual(res.report.plugins, ['widgetbuilder.streamdeck:StreamDeck:1.2']);
   assert.deepEqual(res.report.skipped, ['resources/clip.mp4']);
