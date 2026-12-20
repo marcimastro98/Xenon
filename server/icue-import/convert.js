@@ -34,6 +34,7 @@ const PLUGINS = Object.freeze({
   mediadataprovider: { global: 'Mediadataprovider', streams: ['media'], actions: ['media'], file: 'media.js' },
   fpsdataprovider: { global: 'Fpsdataprovider', streams: ['perf'], actions: [], file: 'fps.js' },
   notificationsprovider: { global: 'Notificationsprovider', streams: ['notificationCount'], actions: [], file: 'notifications.js' },
+  linkprovider: { global: 'Linkprovider', streams: [], actions: ['url'], file: 'link.js' },
 });
 
 // The tile shape a new tile starts in, from the first device the widget was made for.

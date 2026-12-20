@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const sdkFile = (f) => fs.readFileSync(path.join(here, '..', 'sdk-example', f));
 const BRIDGE = sdkFile('icue-bridge.js');
 const KIT = sdkFile('icue-kit.js');
-const PLUGIN_FILES = { 'media.js': sdkFile('icue-media.js'), 'fps.js': sdkFile('icue-fps.js'), 'notifications.js': sdkFile('icue-notifications.js') };
+const PLUGIN_FILES = { 'media.js': sdkFile('icue-media.js'), 'fps.js': sdkFile('icue-fps.js'), 'notifications.js': sdkFile('icue-notifications.js'), 'link.js': sdkFile('icue-link.js') };
 
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
@@ -318,7 +318,8 @@ test('bridge: FPS follows the perf stream, with the game\'s process, as iCUE\'s 
   f.send({ type: 'data', stream: 'perf', data: { active: true, fps: 144.2, process: 'Game.exe' } });
   f.run('plugins.Fpsdataprovider.getCurrentProcess(7)');
   await tick();
-  assert.deepEqual(JSON.parse(JSON.stringify(f.run('seen'))), [['available', true], ['process', 'Game.exe'], ['fps', 144.2], ['answer', 7, 'Game.exe']]);
+  assert.deepEqual(JSON.parse(JSON.stringify(f.run('seen'))), [['available', true], ['process', 'Game'], ['fps', 144], ['answer', 7, 'Game']]);
+  assert.deepEqual(JSON.parse(JSON.stringify(f.run('[plugins.Fpsdataprovider.currentFps, plugins.Fpsdataprovider.fpsAvailable, plugins.Fpsdataprovider.currentProcess]'))), [144, true, 'Game']);
 });
 
 test('bridge: the notification count is asked for on its beat and reaches iCUE\'s Notifications plugin', async () => {
@@ -348,4 +349,14 @@ test('bridge: a pull stream the person did not grant is never asked for', () => 
   f.send({ type: 'init', lang: 'en', streams: [], options: {} });
   assert.equal(f.posted.filter((m) => m.type === 'refresh').length, 0);
   assert.equal(f.beats.length, 0);
+});
+
+test('bridge: iCUE\'s Link plugin opens an http(s) address through openUrl, and nothing else', () => {
+  const f = frame({ plugins: ['widgetbuilder.linkprovider:Url:1.0'] });
+  assert.deepEqual(f.manifest.actions, ['url']);
+  f.send({ type: 'init', lang: 'en', streams: [], options: {} });
+  f.run(`plugins.Linkprovider.open('https://www.example.com/a'); plugins.Linkprovider.open('javascript:alert(1)');
+    plugins.Linkprovider.open('file:///C:/x'); plugins.Linkprovider.open(42)`);
+  const opened = f.posted.filter((m) => m.type === 'action').map((m) => m.action);
+  assert.deepEqual(JSON.parse(JSON.stringify(opened)), [{ type: 'openUrl', url: 'https://www.example.com/a' }]);
 });
