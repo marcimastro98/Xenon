@@ -100,7 +100,7 @@ const branches = {
       const decided = sdkWidgets.installOverwrite({ ...facts, replace: false });
       json({
         ok: true, dryRun: true, id: v.id, name: m.name, version: m.version || '', surface: m.surface || 'tile',
-        streams: m.streams, actions: m.actions, hosts: m.hosts, hooks: m.hooks,
+        streams: m.streams, actions: m.actions, hosts: m.hosts, localPorts: m.localPorts, hooks: m.hooks,
         userHosts: Array.isArray(m.userHosts) ? m.userHosts.length : 0,
         storage: m.storage === true, secrets: m.secrets === true, ai: m.ai === true,
         exists, replaces: !decided.ok,

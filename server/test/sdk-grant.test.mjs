@@ -77,7 +77,12 @@ test('a screen page saves through the server and takes the approval back if refu
   // The widget's calls wait for the approval to reach the server, on either path (grantLanding).
   assert.match(src, /else \{ persist\(patch\); if \(typeof flushHubSettingsToServer === 'function'\) grantLanding = flushHubSettingsToServer\(\)/);
   assert.match(src, /grantLanding = api\('\/sdk\/grant'/);
-  for (const route of ['fetch', 'store', 'secret']) assert.match(src, new RegExp(`await grantLanding\\.then\\(\\(\\) => api\\('/sdk/${route}'`), route);
+  // landedApi/landedPost wait for it; every relay of a widget's calls goes through one of them.
+  assert.match(src, /const landedApi = \(path, opts\) => grantLanding\.then\(\(\) => api\(path, opts\)\);/);
+  assert.match(src, /const landedPost = \(path, body\) => landedApi\(path, /);
+  assert.match(src, /await grantLanding\.then\(\(\) => api\('\/sdk\/store'/, 'store');
+  for (const route of ['fetch', 'secret']) assert.match(src, new RegExp(`await landedPost\\('/sdk/${route}'`), route);
+  assert.match(src, /if \(entry\.ready\) relay\.relay\(entry, grant, d, post, landedApi\);/, 'files and sockets');
   const fn = src.slice(src.indexOf('function approveFromScreen('));
   const body = fn.slice(0, fn.indexOf('\n  }'));
   assert.match(body, /api\('\/sdk\/grant'/);

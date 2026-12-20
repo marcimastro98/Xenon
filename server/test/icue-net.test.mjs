@@ -16,6 +16,7 @@ function frame() {
   const parent = { postMessage: (m) => posted.push(m) };
   const sandbox = {
     setTimeout, clearTimeout, Promise, URL, Response, Event, EventTarget, DOMException, atob, TypeError, Date, Math, Object, Array, String, Number, JSON, Uint8Array,
+    MessageEvent, Blob, CloseEvent: class extends Event { constructor(type, init = {}) { super(type); Object.assign(this, { code: init.code, reason: init.reason, wasClean: init.wasClean }); } },
     location: { href: 'http://127.0.0.1:3030/sdk/widget/w/index.html' },
     addEventListener: (type, fn) => { if (type === 'message') listeners.push(fn); },
     parent,
@@ -23,7 +24,8 @@ function frame() {
   sandbox.window = sandbox;
   vm.runInContext(NET, vm.createContext(sandbox));
   const reply = (m) => listeners.forEach((fn) => fn({ source: parent, data: { xenonSdk: 1, type: 'fetch_result', ...m } }));
-  return { win: sandbox, posted, reply };
+  const host = (m) => listeners.forEach((fn) => fn({ source: parent, data: { xenonSdk: 1, ...m } }));
+  return { win: sandbox, posted, reply, host };
 }
 
 const until = async (cond) => { for (let i = 0; i < 300 && !cond(); i++) await new Promise((r) => setTimeout(r, 10)); };
@@ -76,4 +78,49 @@ test('XMLHttpRequest: the ready state, the load event and a JSON answer', async 
   assert.deepEqual(states, [1, 4]);
   assert.equal(xhr.status, 200);
   assert.deepEqual(JSON.parse(JSON.stringify(xhr.response)), { a: 1 });
+});
+
+test('fetch to a program on this PC carries only Accept', async () => {
+  const f = frame();
+  f.win.fetch('http://localhost:8111/state', { headers: { Accept: 'application/json', 'Content-Type': 'text/plain', 'X-Key': 'k' } });
+  await until(() => f.posted.length === 1);
+  assert.deepEqual({ ...f.posted[0].headers }, { accept: 'application/json' });
+});
+
+test('WebSocket to a program on this PC: opened by the host, messages in, text out spaced, closed', async () => {
+  const f = frame();
+  const ws = new f.win.WebSocket('ws://localhost:16329/');
+  const seen = [];
+  ws.onopen = () => seen.push('open');
+  ws.onmessage = (e) => seen.push('msg ' + e.data);
+  ws.onclose = (e) => seen.push('close ' + e.code);
+  const open = f.posted.find((m) => m.type === 'socket');
+  assert.deepEqual([open.op, open.url], ['open', 'ws://localhost:16329/']);
+  assert.throws(() => ws.send('early'), /not open/);
+  f.host({ type: 'socket_result', id: open.id, ok: true, socket: 'ls_1' });
+  assert.equal(ws.readyState, 1);
+  f.host({ type: 'socket_event', socket: 'ls_1', event: 'message', data: '{"bars":[3]}' });
+  f.host({ type: 'socket_event', socket: 'ls_2', event: 'message', data: 'not mine' });
+  ws.send('sub');
+  ws.send('again');
+  await until(() => f.posted.filter((m) => m.op === 'send').length === 1);
+  assert.equal(f.posted.filter((m) => m.op === 'send').length, 1, 'the second waits for the gap');
+  f.host({ type: 'socket_event', socket: 'ls_1', event: 'close', reason: 'closed' });
+  assert.deepEqual(seen, ['open', 'msg {"bars":[3]}', 'close 1000']);
+  assert.equal(ws.readyState, 3);
+});
+
+test('WebSocket anywhere but this PC, or refused by the host, fails like a browser one', async () => {
+  const f = frame();
+  const far = new f.win.WebSocket('wss://example.com/live');
+  const events = [];
+  far.onerror = () => events.push('error');
+  far.onclose = (e) => events.push('close ' + e.code);
+  const near = new f.win.WebSocket('ws://localhost:8111/');
+  near.onclose = (e) => events.push('near ' + e.code + ' ' + e.reason);
+  const open = f.posted.find((m) => m.type === 'socket');
+  assert.equal(open.url, 'ws://localhost:8111/', 'nothing is posted for the far one');
+  f.host({ type: 'socket_result', id: open.id, ok: false, error: 'port_not_granted' });
+  await until(() => events.length === 3);
+  assert.deepEqual(events.sort(), ['close 1006', 'error', 'near 1006 port_not_granted']);
 });

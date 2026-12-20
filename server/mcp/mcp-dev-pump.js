@@ -23,7 +23,7 @@ const STYLE_RULES = 'As a screen style ("pumpStyle": true) it draws every sensor
   + 'placement.line = { face, moment, readings } says which, each line a new frame; post { type: "pumpRing", effect: ' + WIDGET_EFFECTS + ', level?: 0..1 (for "level" and "heat"), colors?: up to 3 #rrggbb } '
   + 'when what you show changes (at most once a second) to move the ring of lights. See sdk_reference sections "placement" and "pumpRing".';
 // A style that takes the pump's alerts its own way (manifest pumpAlerts), and why the app dropped it.
-const KEEPS_TO_ITSELF = 'no actions, hosts, userHosts, hooks, ai, storage, storageGroup, secrets or clipboard';
+const KEEPS_TO_ITSELF = 'no actions, hosts, localPorts, userHosts, hooks, ai, storage, storageGroup, secrets or clipboard';
 const ALERT_RULES = 'With "pumpAlerts": "dots" or "plain" Xenon draws no card over the style when an alert comes: it posts '
   + '{ type: "pumpAlert", kind: ' + Faces.STYLE_ALERTS.map((k) => `"${k}"`).join('|') + '|null, band: 0..1, seconds } (never the words) '
   + 'and writes the words itself in the band at the bottom: keep what you draw above band, go back to the line when kind is null. '

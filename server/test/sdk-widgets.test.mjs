@@ -22,7 +22,7 @@ test('manifest: valid minimal manifest normalizes', () => {
     badgeAction: false, mini: false, topbarButton: false,
     clipboard: false, ai: false, accent: false, expand: false, shape: null, icon: null, files: [], key: null, category: null, size: null, options: [], fit: false, canvas: null, pump: [], pumpStyle: false, pumpAlerts: null, storage: false, storageGroup: '', secrets: false,
     entry: 'index.html', streams: [], actions: [],
-    hosts: [], userHosts: [], hooks: [], deck: { actions: [], states: [], handlers: [] },
+    hosts: [], localPorts: [], userHosts: [], hooks: [], deck: { actions: [], states: [], handlers: [] },
   });
 });
 
@@ -332,9 +332,14 @@ test('hosts: valid hosts normalize (lowercased, deduped); loopback rejects the m
   const r = sdk.normalizeManifest({ api: 1, name: 'X', hosts: ['API.Example.com', 'api.example.com', '192.168.1.5'] }, 'x0');
   assert.equal(r.ok, true);
   assert.deepEqual(r.manifest.hosts, ['api.example.com', '192.168.1.5']);
+  // A host on this PC gets its own reason: the fix is a hook, not another host.
+  const thisPc = [['localhost'], ['sub.localhost'], ['127.0.0.1'], ['127.9.9.9'], ['0.0.0.0'], ['::1'], ['[::1]'],
+    ['http://localhost:8085'], ['127.0.0.1:9000'], ['LOCALHOST.'], ['api.example.com', 'localhost']];
+  for (const hosts of thisPc) {
+    assert.equal(sdk.normalizeManifest({ api: 1, name: 'X', hosts }, 'x0').reason, 'loopback_host', JSON.stringify(hosts));
+  }
   const bad = [
-    ['localhost'], ['sub.localhost'], ['127.0.0.1'], ['127.9.9.9'], ['0.0.0.0'],
-    ['169.254.1.1'], ['::1'], ['[::1]'], ['api.example.com/path'], ['http://x.com'],
+    ['169.254.1.1'], ['api.example.com/path'], ['http://x.com'],
     ['a'.repeat(300)], ['-bad.com'], [''], [42], 'not-an-array',
     ['a.com', 'b.com', 'c.com', 'd.com', 'e.com', 'f.com', 'g.com', 'h.com', 'i.com'],  // > 8
   ];

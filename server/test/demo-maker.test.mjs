@@ -21,6 +21,10 @@ const MANIFESTS = [
     streams: ['system', 'media'], actions: ['media'], author: 'Ada', description: 'Cover and title.',
     category: 'media', hosts: ['api.example.com'], storage: true, size: 'wide',
   },
+  {
+    api: 1, id: 'game-hud-x1', name: 'Game HUD', version: '1.0.0', entry: 'index.html', surface: 'tile',
+    streams: [], actions: [], localPorts: [8111],
+  },
 ];
 
 test('a Maker widget is listed exactly as the app would list it', () => {
@@ -40,6 +44,12 @@ test('every tile size the app keeps, the demo keeps too', () => {
 });
 
 test('a manifest with a bad id or no name is not listed', () => {
+  // The app refuses the whole widget over a port it never opens; so does the demo.
+  for (const localPorts of [[3030], [9222], [80], [1, 2, 3, 4, 5], 'x']) {
+    const m = { ...MANIFESTS[2], localPorts };
+    assert.equal(normalizeManifest(m, m.id).ok, false, String(localPorts));
+    assert.equal(makerPackage(m), null, String(localPorts));
+  }
   assert.equal(makerPackage({ ...MANIFESTS[0], id: '../x' }), null);
   assert.equal(makerPackage({ ...MANIFESTS[0], id: 'A' }), null);
   assert.equal(makerPackage({ ...MANIFESTS[0], name: '  ' }), null);

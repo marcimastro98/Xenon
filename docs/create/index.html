@@ -1063,6 +1063,7 @@ parent.postMessage({ xenonSdk:1, type:'hello' }, '*');</code></pre>
             <tr><td><code>streams</code></td><td>No</td><td>The live data you want to read. Full list in <a href="#sdk-streams">§5</a>.</td></tr>
             <tr><td><code>actions</code></td><td>No</td><td>The categories of things you want to control. Full list in <a href="#sdk-actions">§6</a>.</td></tr>
             <tr><td><code>hosts</code></td><td>No</td><td>Up to 8 hostnames your widget may reach through Xenon's fetch proxy (<a href="#sdk-network">§7</a>). A LAN address is fine; loopback and link-local names are rejected.</td></tr>
+            <tr><td><code>localPorts</code></td><td>No</td><td>Up to 4 ports of <b>a program on this PC</b> your widget reads through Xenon: a game's telemetry, a small server you ship (<a href="#sdk-localports">§7</a>). Read only. Next version.</td></tr>
             <tr><td><code>userHosts</code></td><td>No</td><td>Up to 4 addresses <b>the user types in</b>, for servers you can't know in advance: a NAS, Docker, a printer (<a href="#sdk-network">§7</a>).</td></tr>
             <tr><td><code>hooks</code></td><td>No</td><td>Up to 8 hook ids a local app may push events to (<a href="#sdk-network">§7</a>).</td></tr>
             <tr><td><code>surface</code></td><td>No</td><td><code>"tile"</code> (default) or <code>"ambient"</code> for a fullscreen scene (<a href="#sdk-ambient">§10</a>).</td></tr>
@@ -1071,7 +1072,7 @@ parent.postMessage({ xenonSdk:1, type:'hello' }, '*');</code></pre>
             <tr><td><code>background</code></td><td>No</td><td><code>true</code> lets Deck handlers, persistent badges, mini slots, bar buttons or advanced Dynamic Island activities run headless, with no tile on screen. With a tile too, this is the "both" choice; <code>"tile": false</code> implies it.</td></tr>
             <tr><td><code>pump</code></td><td>No</td><td>The pump screens your widget is drawn for (the small LCD on an AIO cooler): <code>true</code> for round and square, or a list like <code>["round", "square", "wide"]</code>. It is then offered as a face for a pump in Xenon → Screens, and <code>placement</code> says <code>{ where:'pump', shape }</code> plus the colours the user chose for that line (<code>look</code>). One big readout, nothing near the edge of a round screen, no taps. Xenon 5.3 and later.</td></tr>
             <tr><td><code>pumpStyle</code></td><td>No</td><td><code>true</code>, with <code>pump</code>, makes your widget a whole <b>style</b> for a pump screen, offered beside Xenon and Gauge in the pump's Look. It then draws every readings, game, music and clock line; <code>placement.line</code> says which one (<code>{ face, moment, readings }</code>), and <code>{ type:'pumpRing', effect, colors, level }</code> moves the ring of lights around the screen, with any of its effects but the two that follow the sound (the list is in the SDK reference). When the line's colours are Live, <code>placement.look.live</code> gives the four colours from a calm reading to a hot one. Xenon 5.3 and later.</td></tr>
-            <tr><td><code>pumpAlerts</code></td><td>No</td><td><code>"dots"</code> (the title as a lit sign) or <code>"plain"</code>, with <code>pumpStyle</code>: the pump's alerts show in your style. Xenon draws no card over it, writes the words itself in a band at the bottom, in the line's colours, and posts <code>{ type:'pumpAlert', kind, band, seconds }</code> so you can draw above the band and answer; <code>kind</code> is <code>notify</code>, <code>call</code>, <code>timer</code>, <code>discord</code> or <code>hot</code>, <code>null</code> when it is over. Your widget never gets the words. Kept only for a widget with no actions, hosts, userHosts, hooks, ai, storage, secrets or clipboard. Xenon 5.3 and later.</td></tr>
+            <tr><td><code>pumpAlerts</code></td><td>No</td><td><code>"dots"</code> (the title as a lit sign) or <code>"plain"</code>, with <code>pumpStyle</code>: the pump's alerts show in your style. Xenon draws no card over it, writes the words itself in a band at the bottom, in the line's colours, and posts <code>{ type:'pumpAlert', kind, band, seconds }</code> so you can draw above the band and answer; <code>kind</code> is <code>notify</code>, <code>call</code>, <code>timer</code>, <code>discord</code> or <code>hot</code>, <code>null</code> when it is over. Your widget never gets the words. Kept only for a widget with no actions, hosts, localPorts, userHosts, hooks, ai, storage, secrets or clipboard. Xenon 5.3 and later.</td></tr>
             <tr><td><code>storage</code></td><td>No</td><td><code>true</code> gives your widget a small key/value store that <b>survives updates</b> (<a href="#sdk-data">§8</a>).</td></tr>
             <tr><td><code>canvas</code></td><td>No</td><td>Fixed sizes you design for, like <code>[{ "width": 840, "height": 344 }]</code> (up to 16). Xenon draws your page at the one closest to the tile's shape and scales it to fit, so nothing is cut at any tile size. Leave it out to fill the tile as it is.</td></tr>
             <tr><td><code>files</code></td><td>No</td><td>Up to 8 files or folders on the PC your widget may read as text, like <code>{ "kind": "file", "path": "&lt;Documents&gt;/notes.txt" }</code>, after the user allows them. Never a whole home folder, another app's data or Xenon's own folder; 1 MB per file.</td></tr>
@@ -1221,12 +1222,33 @@ addEventListener('message', e =&gt; {
       </div>
       <ul>
         <li><code>https://</code> to any declared host; plain <code>http://</code> only to LAN gear (private IPs, <code>*.local</code>, single-word names).</li>
-        <li>Loopback and link-local are unreachable, even if a hostname resolves to <code>127.0.0.1</code>; they are blocked at connect time.</li>
+        <li>Loopback and link-local are unreachable, even if a hostname resolves to <code>127.0.0.1</code>; they are blocked at connect time. The one exception is a port you declare for a program on this PC (<a href="#sdk-localports">below</a>).</li>
         <li>Redirects are <b>not</b> followed (you get the status and location and decide). Headers are limited to <code>accept</code>, <code>accept-language</code>, <code>content-type</code>, <code>authorization</code> and <code>x-*</code>.</li>
         <li>Responses cap at 4&nbsp;MB (1&nbsp;MB before Xenon 5.0); text arrives as UTF-8, binary as base64. Rate limit: about one request per second.</li>
         <li>From Xenon 5.0, <code>init.limits</code> gives every one of these numbers (and the storage caps), so a widget sizes its requests without a test fetch: <code>init.limits?.fetch?.maxResponseBytes ?? 1048576</code>. An answer refused for size comes back with <code>limit</code>, the bytes that fit.</li>
       </ul>
       <div class="note">Apps like Razer Synapse, Wave Link or SteelSeries GG expose a <code>127.0.0.1</code> endpoint, which the sandbox blocks on purpose. Don't try to reach them directly: use the matching <code>chroma</code> / <code>wavelink</code> / <code>sonar</code> action category instead and let Xenon do the local talking.</div>
+
+      <h3 id="sdk-localports">A program on this PC (<code>localPorts</code>)</h3>
+      <p>Some data comes from a program on the same PC: a game's telemetry on <code>localhost:8111</code>, a small music server your widget ships. Declare its port, and the person approves it on its own line when they install your widget: "It can read a program on this PC: port 8111".</p>
+      <div class="code">
+        <div class="code-bar"><span class="fname">a program on this PC</span></div>
+        <button class="copy-btn" data-copy>Copy</button>
+        <pre tabindex="0"><code><span class="tok-c">// manifest: "localPorts": [8111, 16329]</span>
+parent.postMessage({ xenonSdk:1, type:<span class="tok-s">'fetch'</span>, id:1, url:<span class="tok-s">'http://localhost:8111/state'</span> }, '*');
+
+<span class="tok-c">// a WebSocket: Xenon holds it and passes its messages in</span>
+parent.postMessage({ xenonSdk:1, type:<span class="tok-s">'socket'</span>, op:<span class="tok-s">'open'</span>, id:2, url:<span class="tok-s">'ws://localhost:16329/'</span> }, '*');
+<span class="tok-c">// → { type:'socket_result', id:2, ok:true, socket:'ls_…' }</span>
+<span class="tok-c">// → { type:'socket_event', socket:'ls_…', event:'message', data:'…' }</span>
+parent.postMessage({ xenonSdk:1, type:<span class="tok-s">'socket'</span>, op:<span class="tok-s">'send'</span>, id:3, socket:<span class="tok-s">'ls_…'</span>, data:<span class="tok-s">'{"subscribe":true}'</span> }, '*');</code></pre>
+      </div>
+      <ul>
+        <li>Read only: <code>GET</code> with no body, <code>Accept</code> the one header you may set. A WebSocket takes short text (up to 1&nbsp;KB, one message a second), and up to 30 incoming messages a second reach you.</li>
+        <li>Only ports from 1024 to 65535, up to 4. Xenon's own ports, and ports where one request can take over the PC (Docker, DevTools, adb, WinRM), are refused at install and at every request.</li>
+        <li>Approving <code>hosts</code> never approves a port, and a new port in an update waits for the person's yes. A Store listing that uses <code>localPorts</code> names the program it reads.</li>
+        <li>With <code>xenon-client.js</code>: <code>xenon.fetch('http://localhost:8111/state')</code> and <code>xenon.socket('ws://localhost:16329/')</code>.</li>
+      </ul>
 
       <h3 id="sdk-userhosts">Addresses only the user knows (<code>userHosts</code>)</h3>
       <p><code>hosts</code> works when you know the address as you build the widget. It doesn't when the server lives on <b>the user's</b> network: a NAS, a Docker host, a printer, a self-hosted Plex. You can't know that address, and hard-coding your own would make the widget useless to everyone else.</p>

@@ -160,3 +160,25 @@ test('fit report: known words, whole numbers and class-like names only; an empty
   assert.equal(D.validateFitReport({ w: 10, h: 10 }), null);
   assert.equal('extra' in D.validateFitReport({ w: 10, h: 10, items: [{ ...item, extra: 'x' }] }).items[0], false);
 });
+
+test('a program on this PC is named as such, not as a host to list', () => {
+  const js = `const r = await fetch('http://localhost:8085/stats');
+    const ws = new WebSocket("ws://127.0.0.1:9000/feed");
+    // fetch('http://localhost:1/in-a-comment')
+    const far = await fetch('https://api.example.com/x');`;
+  const out = D.scanWidgetSource([{ path: 'app.js', text: js }]);
+  const local = out.filter((i) => i.kind === 'local_program').map((i) => i.host);
+  assert.deepEqual(local, ['localhost:8085', '127.0.0.1:9000']);
+  assert.ok(kinds(out).includes('network'), 'the fetch itself is still a network issue');
+  assert.ok(kinds(out).indexOf('local_program') < kinds(out).indexOf('network'), 'shown first');
+
+  const report = D.validateBlockedReport({ items: [
+    { directive: 'connect-src', blocked: '127.0.0.1:8085' },
+    { directive: 'connect-src', blocked: 'api.example.com' },
+    { directive: 'img-src', blocked: 'localhost' },
+  ] });
+  assert.deepEqual(report.map((i) => [i.kind, i.host]), [
+    ['local_program', '127.0.0.1:8085'], ['network', 'api.example.com'], ['local_program', 'localhost'],
+  ]);
+  assert.equal(D.scanWidgetSource([{ path: 'a.js', text: "fetch('http://192.168.1.5/x')" }]).some((i) => i.kind === 'local_program'), false, 'a LAN device is not this PC');
+});

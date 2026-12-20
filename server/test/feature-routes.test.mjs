@@ -108,6 +108,8 @@ const CLASSIFIED = Object.freeze({
   'POST /api/remote-access/fullscreen': { remote: false },
   // A widget reading files the person allowed: a paired phone shows the same widget, like /sdk/fetch.
   'POST /sdk/files': { remote: true },
+  // A widget's socket to a program on this PC it was allowed: a paired phone shows the same widget, like /sdk/fetch.
+  'POST /sdk/socket': { remote: true },
   // How many notifications wait on the PC (the number only), for a widget on any screen.
   'GET /notifications/windows/count': { remote: true },
 });

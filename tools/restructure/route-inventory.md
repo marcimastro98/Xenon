@@ -11,10 +11,10 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 - Cross-site guard: the list or rule of `handleRequest` that refuses a cross-site request or a navigation.
 - JSONP: may answer `?cb=` (`JSONP_PATHS`).
 
-594 routes.
-- Asked by: 1 before the chain, 56 chain, 67 feature, 4 socket, 466 table.
-- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 440 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
-- Cross-site guard: 374 (none), 211 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
+595 routes.
+- Asked by: 1 before the chain, 56 chain, 68 feature, 4 socket, 466 table.
+- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 441 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
+- Cross-site guard: 374 (none), 212 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
 - JSONP: GET /status.
 
 | Method | Address | Asked by | Body in | Paired device | Cross-site guard | JSONP | Note |
@@ -480,6 +480,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | GET | `/sdk/icue/widgets` | feature | server/icue-import/routes.js | yes |  |  |  |
 | POST | `/sdk/install` | table | server/widget-sdk/routes-packages.js | yes | CSRF_MUTATION_PATHS |  |  |
 | POST | `/sdk/secret` | table | server/widget-sdk/routes-calls.js | yes | isSdkSensitive |  |  |
+| POST | `/sdk/socket` | feature | server/widget-sdk/routes-sockets.js | yes | CSRF_MUTATION_PATHS |  |  |
 | POST | `/sdk/store` | table | server/widget-sdk/routes-calls.js | yes | isSdkSensitive |  |  |
 | GET | `/sdk/tile/*` | chain | server/widget-sdk/routes-images.js | yes |  |  |  |
 | DELETE | `/sdk/widget/*` | chain | server/widget-sdk/routes-packages.js | yes |  |  |  |

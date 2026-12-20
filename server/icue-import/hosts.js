@@ -5,20 +5,26 @@
 // iCUE asks the person about at the first call (permissions.md, "Runtime permission requests"). So the
 // names come from the widget's own scripts, and Xenon asks about all of them before the widget starts.
 // A grant of any address, a port or a private address is left out and reported: the proxy cannot offer it.
+// A grant of this PC with a port (`{ "type": "url", "domain": "localhost", "port": 8111 }`) is a program
+// on this PC: it becomes `localPorts`, unless the port is one Xenon refuses.
 
 const { normalizeProxyHost } = require('../widget-sdk/proxy-request.js');
+const { localPortRefusal, MAX_LOCAL_PORTS } = require('../widget-sdk/local-ports.js');
 
 const MAX_HOSTS = 8;   // widget-sdk/manifest-limits.js
 const TEXT_RE = /\.(m?js|html?|json)$/i;
 const URL_HOST_RE = /https?:\/\/([a-z0-9][a-z0-9.-]*[a-z0-9])(?=[/:?#'"`\s)]|$)/gi;
 const DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+const THIS_PC = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
+const domainOf = (p) => (typeof p.domain === 'string' ? p.domain.trim().toLowerCase() : '');
 
 /** @param {unknown} permissions iCUE manifest `permissions` */
 function grantedDomains(permissions, report) {
   const out = [];
   for (const p of Array.isArray(permissions) ? permissions : []) {
     if (p?.type !== 'url') continue;
-    const domain = typeof p.domain === 'string' ? p.domain.trim().toLowerCase() : '';
+    const domain = domainOf(p);
+    if (THIS_PC.has(domain)) continue;   // localPortsOf
     if (DOMAIN_RE.test(domain) && normalizeProxyHost(domain) === domain) out.push(domain);
     else report.network.push(domain || 'any');
   }
@@ -59,4 +65,16 @@ function hostsOf(permissions, files, report) {
   return hosts.slice(0, MAX_HOSTS);
 }
 
-module.exports = { hostsOf };
+/** @param {unknown} permissions iCUE manifest `permissions` @returns {number[]} */
+function localPortsOf(permissions, report) {
+  const out = [];
+  for (const p of Array.isArray(permissions) ? permissions : []) {
+    if (p?.type !== 'url' || !THIS_PC.has(domainOf(p))) continue;
+    const port = typeof p.port === 'string' ? Number(p.port) : p.port;
+    if (localPortRefusal(port) === '' && out.length < MAX_LOCAL_PORTS) { if (!out.includes(port)) out.push(port); }
+    else report.network.push(Number.isInteger(port) ? `localhost:${port}` : 'localhost');
+  }
+  return out;
+}
+
+module.exports = { hostsOf, localPortsOf };

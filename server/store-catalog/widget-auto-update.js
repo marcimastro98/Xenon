@@ -64,11 +64,10 @@ function exceedsGrants(manifest, grants, prev) {
   const g = grants && typeof grants === 'object' ? grants : {};
   const list = (o, k) => (Array.isArray(o[k]) ? o[k] : []);
   const handlers = (m.deck && Array.isArray(m.deck.handlers)) ? m.deck.handlers.map((h) => h && h.id) : [];
-  if (list(m, 'streams').some((s) => !list(g, 'streams').includes(s))) return 'streams';
-  if (list(m, 'actions').some((a) => !list(g, 'actions').includes(a))) return 'actions';
-  if (list(m, 'hosts').some((h) => !list(g, 'hosts').includes(h))) return 'hosts';
+  for (const key of ['streams', 'actions', 'hosts', 'localPorts', 'hooks']) {
+    if (list(m, key).some((v) => !list(g, key).includes(v))) return key;
+  }
   if (list(m, 'files').some((f) => !list(g, 'files').includes(`${f.kind}:${f.path}`))) return 'files';
-  if (list(m, 'hooks').some((h) => !list(g, 'hooks').includes(h))) return 'hooks';
   if (handlers.some((h) => !list(g, 'handlers').includes(h))) return 'handlers';
   // A shared store group is part of the approval (whose data the widget reads),
   // so a version that adds or changes one waits for the user like a new host.

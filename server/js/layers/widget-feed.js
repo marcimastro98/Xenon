@@ -27,6 +27,8 @@
     codex: (cw, d) => { if (d && d.sdk) cw.onData('codex', d.sdk); },
     discord_notification: (cw, d) => cw.onDiscordNotification(d),
     sdk_store: (cw, d) => cw.onStoreChanged(d),
+    // A socket to a program on this PC: delivered only by the page that opened it (socket-relay.js).
+    sdk_socket: (cw, d) => cw.onSocket(d),
     sdk_options: (cw, d) => cw.onOptionsChanged(d),
     widget_auto_updated: (cw, d) => cw.onAutoUpdated(d),
   });

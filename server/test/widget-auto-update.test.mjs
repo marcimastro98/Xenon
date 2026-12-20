@@ -31,7 +31,7 @@ function loadClientGrantNeedsReview(grants) {
   const start = CLIENT_SRC.indexOf('  function grantNeedsReview(pkg) {');
   assert.ok(start > 0, 'grantNeedsReview not found in custom-widget.js');
   const end = CLIENT_SRC.indexOf('\n  }', start);
-  const g = { streams: [], actions: [], hosts: [], files: [], hooks: [], handlers: [], ...grants };
+  const g = { streams: [], actions: [], hosts: [], localPorts: [], files: [], hooks: [], handlers: [], ...grants };
   const ctx = vm.createContext({ grantsFor: () => g });
   vm.runInContext(CLIENT_SRC.slice(start, end + 4) + '\nthis.fn = grantNeedsReview;', ctx);
   return ctx.fn;
@@ -40,7 +40,7 @@ function loadClientGrantNeedsReview(grants) {
 test('exceedsGrants says the same as the dashboard on a matrix of manifests', () => {
   const grantSets = [
     {},
-    { streams: ['media'], actions: ['media'], hosts: ['api.example.com'], files: ['folder:<Documents>/notes'], hooks: ['ping'], handlers: ['h1'] },
+    { streams: ['media'], actions: ['media'], hosts: ['api.example.com'], localPorts: [8111], files: ['folder:<Documents>/notes'], hooks: ['ping'], handlers: ['h1'] },
     { storage: true, secrets: true, island: true, badge: true, clipboard: true, accent: true, expand: true },
   ];
   const manifests = [
@@ -53,6 +53,8 @@ test('exceedsGrants says the same as the dashboard on a matrix of manifests', ()
     { files: [{ kind: 'folder', path: '<Documents>/notes' }] },
     { files: [{ kind: 'folder', path: '<Documents>/notes' }, { kind: 'file', path: '<Desktop>/a.txt' }] },
     { files: [{ kind: 'file', path: '<Documents>/notes' }] },
+    { localPorts: [8111] },
+    { localPorts: [8111, 16329] },
     { hooks: ['ping'] },
     { hooks: ['ping', 'pong'] },
     { deck: { handlers: [{ id: 'h1' }] } },

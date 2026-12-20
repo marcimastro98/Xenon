@@ -201,8 +201,8 @@ const DEFAULT_GET_MUTATORS = new Set([
   // deliberately absent: they are reads a paired device is meant to make.
   '/api/phone/dial', '/api/phone/send',
   // The gallery's new copies, the local-model hardware scan, the pump screens, the personal Bit, a widget's background picture
-  // and its reads of allowed files: POST only (each writes a file, runs a program, saves settings or reads the PC; the menu reads pumps).
-  '/captures/trim', '/captures/clips', '/captures/export', '/captures/export-cancel', '/captures/transcribe', '/api/ai-local/scan', '/pump', '/pump/hello', '/pump/here', '/pump/colors', '/pump/picture', '/api/lighting/icue-import', '/api/bit/hatch', '/api/bit/wear', '/api/bit/name', '/api/bit/prefs', '/api/bit/seen', '/api/bit/talk', '/api/bit/publish', '/api/bit/claim', '/api/bit/buy', '/api/bit/perk', '/api/home/cameras/consent', '/api/usage/mark', '/api/checkin/filed', '/api/checkin/answer', '/widget-options/media', '/sdk/files',
+  // and its reads of allowed files and its sockets to programs on this PC: POST only (each writes a file, runs a program, saves settings or reads the PC; the menu reads pumps).
+  '/captures/trim', '/captures/clips', '/captures/export', '/captures/export-cancel', '/captures/transcribe', '/api/ai-local/scan', '/pump', '/pump/hello', '/pump/here', '/pump/colors', '/pump/picture', '/api/lighting/icue-import', '/api/bit/hatch', '/api/bit/wear', '/api/bit/name', '/api/bit/prefs', '/api/bit/seen', '/api/bit/talk', '/api/bit/publish', '/api/bit/claim', '/api/bit/buy', '/api/bit/perk', '/api/home/cameras/consent', '/api/usage/mark', '/api/checkin/filed', '/api/checkin/answer', '/widget-options/media', '/sdk/files', '/sdk/socket',
 ]);
 let _getMutators = DEFAULT_GET_MUTATORS;
 

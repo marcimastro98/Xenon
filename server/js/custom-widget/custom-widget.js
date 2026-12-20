@@ -23,6 +23,8 @@
   const el = makeEl;   // shared DOM factory from utils.js
   const api = apiJson; // shared fetch-JSON helper from utils.js
   let grantLanding = Promise.resolve();   // the save of the last Allow: a widget's calls wait for it, or the server refuses them
+  const landedApi = (path, opts) => grantLanding.then(() => api(path, opts));
+  const landedPost = (path, body) => landedApi(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const Readers = window.CustomWidgetStreamReaders;  // what a widget sees of a pulled reply
 
   const { ensure, showState, showBarOnly } = window.CustomWidgetTileBody({ ICONS, el });
@@ -851,6 +853,7 @@
       streams: (grant && Array.isArray(grant.streams)) ? grant.streams : [],
       actions: (grant && Array.isArray(grant.actions)) ? grant.actions : [],
       hosts: (grant && Array.isArray(grant.hosts)) ? grant.hosts : [], files: (grant && Array.isArray(grant.files)) ? grant.files : [],
+      localPorts: (grant && Array.isArray(grant.localPorts)) ? grant.localPorts : [],
       hooks: (grant && Array.isArray(grant.hooks)) ? grant.hooks : [],
       handlers: (grant && Array.isArray(grant.handlers)) ? grant.handlers : [],
       storage: !!(grant && grant.storage === true),
@@ -1355,17 +1358,16 @@
     const now = Date.now();
     if (now - (entry.lastFetch || 0) < FETCH_MIN_INTERVAL_MS) { reply({ ok: false, error: 'rate_limited' }); return; }
     entry.lastFetch = now;
-    let host = '';
-    try { host = new URL(String(msg.url || '')).hostname.toLowerCase().replace(/\.$/, ''); } catch { /* fall through */ }
-    // Declared hosts the user approved, plus the addresses they typed into the
-    // package's userHosts slots (filling a slot IS the approval).
+    let url = null;
+    try { url = new URL(String(msg.url || '')); } catch { /* refused below */ }
+    const host = url ? url.hostname.toLowerCase().replace(/\.$/, '') : '';
+    // Declared hosts the user approved, plus the addresses they typed into the package's userHosts
+    // slots (filling a slot IS the approval); this PC only on a port the user approved (localPorts).
     const filled = resolvedUserHosts(packageById(entry.pkgId), grant).hosts;
-    if (!host || !(grant.hosts.includes(host) || filled.includes(host))) { reply({ ok: false, error: 'host_not_allowed' }); return; }
-    const d = await grantLanding.then(() => api('/sdk/fetch', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pkg: entry.pkgId, url: msg.url, method: msg.method, headers: msg.headers, body: msg.body }),
-    }));
+    const thisPc = ['localhost', '127.0.0.1', '[::1]'].includes(host);
+    const allowed = thisPc ? grant.localPorts.includes(Number(url.port)) : (grant.hosts.includes(host) || filled.includes(host));
+    if (!host || !allowed) { reply({ ok: false, error: thisPc ? 'port_not_granted' : 'host_not_allowed' }); return; }
+    const d = await landedPost('/sdk/fetch', { pkg: entry.pkgId, url: msg.url, method: msg.method, headers: msg.headers, body: msg.body });
     if (!d) { reply({ ok: false, error: 'offline' }); return; }
     reply({ ok: !!d.ok, status: d.status, contentType: d.contentType, location: d.location, encoding: d.encoding, body: d.body, error: d.error, limit: Number.isFinite(d.limit) ? d.limit : undefined });
   }
@@ -1397,11 +1399,7 @@
     const reqId = (typeof msg.id === 'string' || typeof msg.id === 'number') ? msg.id : null;
     const reply = (extra) => post(entry, Object.assign({ type: 'secret_result', id: reqId }, extra));
     if (!grant.secrets) { reply({ ok: false, error: 'not_granted' }); return; }
-    const d = await grantLanding.then(() => api('/sdk/secret', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pkg: entry.pkgId, op: msg.op }),
-    }));
+    const d = await landedPost('/sdk/secret', { pkg: entry.pkgId, op: msg.op });
     if (!d) { reply({ ok: false, error: 'offline' }); return; }
     reply({ ok: !!d.ok, names: d.names, has: d.has, error: d.error });
   }
@@ -2003,7 +2001,7 @@
         hwTempUnit: hwTempUnit(),
         streams: grant.streams.slice(),
         actions: grant.actions.slice(),
-        hosts: grant.hosts.slice(),
+        hosts: grant.hosts.slice(), localPorts: grant.localPorts.slice(),
         // Addresses the user typed into this package's declared userHosts slots,
         // keyed by slot id, each with a ready-to-use `base` to concatenate a
         // path onto. A slot the user hasn't filled is simply absent.
@@ -2070,8 +2068,9 @@
       if (entry.ready) onBridgeAction(entry, grant, d);
     } else if (d.type === 'fetch') {
       if (entry.ready) onBridgeFetch(entry, grant, d);
-    } else if (d.type === 'fileRead') {
-      if (entry.ready) window.CustomWidgetFileRelay.relay(entry, grant, d, post, (p, o) => grantLanding.then(() => api(p, o)));
+    } else if (d.type === 'socket' || d.type === 'fileRead') {
+      const relay = d.type === 'socket' ? window.CustomWidgetSocketRelay : window.CustomWidgetFileRelay;
+      if (entry.ready) relay.relay(entry, grant, d, post, landedApi);
     } else if (d.type === 'spotifyQuery') {
       if (entry.ready) onBridgeSpotifyQuery(entry, grant, d);
     } else if (d.type === 'youtubeQuery') {
@@ -2890,6 +2889,7 @@
     if (hosts.length || userHostSlots.length) {
       body.push(el('div', 'cw-perm-note', t('cw_perm_net_note', 'Network access is limited to the servers listed above and always goes through Xenon: never directly from the widget.')));
     }
+    if (pkg.localPorts?.length) addSection('cw_perm_local_ports', 'It can read a program on this PC (read only):', pkg.localPorts.map((p) => t('cw_perm_local_port', 'port {port}').replace('{port}', String(p))), {});
     if (hooks.length) addSection('cw_perm_hooks', 'It can receive local events:', hooks, {});
     if (deckNames.length) addSection('cw_perm_deck', 'It adds to the Deck:', deckNames, {});
     // Storage + secrets: local-only capabilities. Storage is the widget's own
@@ -3026,7 +3026,7 @@
       if (!uh.ok) { refresh(); return; }
       const cur = sdk();
       const patch = {
-        grants: { ...(cur.grants || {}), [pkg.id]: { streams: pkg.streams.slice(), actions: pkg.actions.slice(), hosts: hosts.slice(), files: (pkg.files || []).map((f) => f.kind + ':' + f.path), userHosts: uh.values, hooks: hooks.slice(), handlers: deckHandlers.map(h => h.id), storage: wantsStorage, storageGroup: wantsStorage ? storageGroup : '', secrets: wantsSecrets, island: wantsIsland, islandDynamic: wantsIslandDynamic, islandFull: wantsIslandFull, badge: wantsBadge, badgeAction: wantsBadgeAction, mini: wantsMini, topbarButton: wantsTopbarButton, clipboard: wantsClipboard, ai: wantsAi, accent: wantsAccent, expand: wantsExpand } },
+        grants: { ...(cur.grants || {}), [pkg.id]: { streams: pkg.streams.slice(), actions: pkg.actions.slice(), hosts: hosts.slice(), localPorts: (pkg.localPorts || []).slice(), files: (pkg.files || []).map((f) => f.kind + ':' + f.path), userHosts: uh.values, hooks: hooks.slice(), handlers: deckHandlers.map(h => h.id), storage: wantsStorage, storageGroup: wantsStorage ? storageGroup : '', secrets: wantsSecrets, island: wantsIsland, islandDynamic: wantsIslandDynamic, islandFull: wantsIslandFull, badge: wantsBadge, badgeAction: wantsBadgeAction, mini: wantsMini, topbarButton: wantsTopbarButton, clipboard: wantsClipboard, ai: wantsAi, accent: wantsAccent, expand: wantsExpand } },
       };
       if (instId != null) patch.assign = { ...(cur.assign || {}), [assignKeyOf(instId)]: pkg.id };
       if (turnsOn) patch.enabled = true;
@@ -3130,7 +3130,7 @@
     return man('streams').some(s => !g.streams.includes(s))
       || man('actions').some(a => !g.actions.includes(a))
       || man('hosts').some(h => !g.hosts.includes(h)) || man('files').some(f => !g.files.includes(`${f.kind}:${f.path}`))
-      || man('hooks').some(h => !g.hooks.includes(h))
+      || man('localPorts').some(p => !g.localPorts.includes(p)) || man('hooks').some(h => !g.hooks.includes(h))
       || manHandlers.some(h => !g.handlers.includes(h))
       || (pkg.storage === true && !g.storage)
       // A shared store group decides whose data the widget reads, so a group
@@ -3737,7 +3737,7 @@
   }
 
   window.CustomWidget = {
-    renderWidgets, onData, onDiscordNotification, onHook, onHandler, onStoreChanged, onOptionsChanged, onAutoUpdated, onToastState, refreshTheme, refreshLang, refreshTempUnit, refreshPackages: () => fetchPackages(true), clearAssign,
+    renderWidgets, onData, onDiscordNotification, onHook, onHandler, onSocket: (d) => window.CustomWidgetSocketRelay.onEvent(d), onStoreChanged, onOptionsChanged, onAutoUpdated, onToastState, refreshTheme, refreshLang, refreshTempUnit, refreshPackages: () => fetchPackages(true), clearAssign,
     // How a builtin tile feeds a stream it is already reading (Twitch watch,
     // Twitch chat, YouTube Live) instead of every widget paying for its own copy.
     publishStream,

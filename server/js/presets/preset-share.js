@@ -4220,9 +4220,8 @@
     }
     // The catalog version a single-package install stamps (see applyWidget).
     function catalogStampFor(opts) {
-      return (opts && opts.catalogStamp === true
-        && importSource && importSource.source === 'catalog' && importSource.sourceVersion)
-        ? importSource.sourceVersion : '';
+      const fromCatalog = opts?.catalogStamp === true && importSource?.source === 'catalog';
+      return (fromCatalog && importSource.sourceVersion) || '';
     }
     // "2 data feeds, 3 actions, network", from a reviewed package.
     function reviewedBits(r) {
@@ -4230,6 +4229,7 @@
       if (Array.isArray(r.streams) && r.streams.length) bits.push(r.streams.length + ' ' + tr('preset_ambient_streams', 'data feeds'));
       if (Array.isArray(r.actions) && r.actions.length) bits.push(r.actions.length + ' ' + tr('preset_bundle_actions', 'actions'));
       if ((Array.isArray(r.hosts) && r.hosts.length) || Number(r.userHosts) > 0) bits.push(tr('preset_bundle_network', 'network'));
+      if (Array.isArray(r.localPorts) && r.localPorts.length) bits.push(tr('settings_sdk_grant_local', 'a program on this PC'));
       return bits;
     }
     // The line that says an installed widget is about to be replaced, and that

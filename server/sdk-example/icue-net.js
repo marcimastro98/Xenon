@@ -2,7 +2,8 @@
 // `fetch` and `XMLHttpRequest` on the domains its manifest names; in Xenon its frame has no network
 // at all, and the host fetches for it (Widget SDK §6, `fetch` → `fetch_result`) on the hosts the
 // person approved. This file gives the widget the two calls it knows, carried over that message,
-// one at a time with the gap the host asks for, so its own code runs unchanged.
+// one at a time with the gap the host asks for, so its own code runs unchanged. A program on this PC
+// (manifest `localPorts`) is read the same way, and its WebSocket is held by the host (`socket`).
 (() => {
   'use strict';
 
@@ -10,6 +11,7 @@
   const RETRIES = 3;          // a call refused as too soon is sent again, not failed
   const HEADER_RE = /^(accept|accept-language|content-type|authorization|x-[a-z0-9-]+)$/i;
   const NULL_BODY = [101, 204, 205, 304];
+  const THIS_PC = ['localhost', '127.0.0.1', '[::1]'];
   const post = (msg) => window.parent.postMessage(Object.assign({ xenonSdk: 1 }, msg), '*');
 
   const queue = [];
@@ -44,6 +46,8 @@
 
   /** @returns {{ promise: Promise<any>, abort: () => void }} */
   function request(url, method, headers, body) {
+    // A program on this PC is read only: Accept is the one header the host passes there.
+    if (THIS_PC.includes(new URL(url).hostname)) headers = headers.accept ? { accept: headers.accept } : {};
     const job = { url, method: (method || 'GET').toUpperCase(), headers, body: typeof body === 'string' ? body : undefined, tries: 0, aborted: false };
     const promise = new Promise((resolve) => { job.done = resolve; });
     queue.push(job);
@@ -53,7 +57,9 @@
 
   window.addEventListener('message', (e) => {
     const m = e.data;
-    if (e.source !== window.parent || !m || m.xenonSdk !== 1 || m.type !== 'fetch_result') return;
+    if (e.source !== window.parent || !m || m.xenonSdk !== 1) return;
+    if (m.type === 'socket_result' || m.type === 'socket_event') { onSocketMessage(m); return; }
+    if (m.type !== 'fetch_result') return;
     const job = waiting.get(m.id);
     if (!job) return;
     waiting.delete(m.id);
@@ -160,4 +166,93 @@
   XenonXhr.OPENED = 1;
   XenonXhr.DONE = 4;
   window.XMLHttpRequest = XenonXhr;
+
+  // The WebSocket a widget opens to a program on this PC, held by the host: what the program sends
+  // arrives as `message` events; the widget sends short text, spaced to the host's one a second.
+  const sockets = new Map();     // open request id or socket id -> XenonSocket
+  function onSocketMessage(m) {
+    const s = sockets.get(m.type === 'socket_result' ? m.id : m.socket);
+    if (s) s._host(m);
+  }
+
+  class XenonSocket extends EventTarget {
+    constructor(url) {
+      super();
+      this.url = absolute(url);
+      this.readyState = 0;
+      this.binaryType = 'blob';
+      this.protocol = '';
+      this.extensions = '';
+      this.bufferedAmount = 0;
+      this._out = [];
+      this._sentAt = 0;
+      const id = `ws${nextId++}`;
+      const parsed = new URL(this.url);
+      if (parsed.protocol !== 'ws:' || !THIS_PC.includes(parsed.hostname)) { setTimeout(() => this._closed('refused'), 0); return; }
+      sockets.set(id, this);
+      post({ type: 'socket', op: 'open', id, url: this.url });
+    }
+
+    send(data) {
+      if (this.readyState !== 1) throw new DOMException('WebSocket is not open', 'InvalidStateError');
+      if (typeof data !== 'string') return;   // the host passes text only
+      this._out.push(data);
+      this._flush();
+    }
+
+    close() {
+      if (this.readyState >= 2) return;
+      this.readyState = 2;
+      if (this._id) post({ type: 'socket', op: 'close', id: `${this._id}-c`, socket: this._id });
+      this._closed('closed');
+    }
+
+    _flush() {
+      if (this._flushTimer || !this._out.length) return;
+      this._flushTimer = setTimeout(() => {
+        this._flushTimer = 0;
+        if (this.readyState !== 1) return;
+        this._sentAt = Date.now();
+        post({ type: 'socket', op: 'send', id: `${this._id}-s`, socket: this._id, data: this._out.shift() });
+        this._flush();
+      }, Math.max(0, this._sentAt + GAP_MS - Date.now()));
+    }
+
+    _host(m) {
+      if (m.type === 'socket_result') {
+        sockets.delete(m.id);
+        if (!m.ok || this.readyState !== 0) { this._closed(m.error || 'refused'); return; }
+        this._id = m.socket;
+        sockets.set(m.socket, this);
+        this.readyState = 1;
+        this._fire(new Event('open'));
+      } else if (m.event === 'message') {
+        this._fire(new MessageEvent('message', { data: m.binary ? this._bytes(m.data) : m.data }));
+      } else if (m.event === 'close') this._closed(m.reason || 'closed');
+    }
+
+    _bytes(base64) {
+      const bin = atob(base64 || '');
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return this.binaryType === 'arraybuffer' ? out.buffer : new Blob([out]);
+    }
+
+    _closed(reason) {
+      if (this.readyState === 3) return;
+      const failed = this.readyState === 0;
+      this.readyState = 3;
+      if (this._id) sockets.delete(this._id);
+      if (failed) this._fire(new Event('error'));
+      this._fire(new CloseEvent('close', { code: failed ? 1006 : 1000, reason, wasClean: !failed }));
+    }
+
+    _fire(ev) {
+      const handler = this[`on${ev.type}`];
+      if (typeof handler === 'function') handler.call(this, ev);
+      this.dispatchEvent(ev);
+    }
+  }
+  Object.assign(XenonSocket, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 });
+  window.WebSocket = XenonSocket;
 })();

@@ -28,7 +28,7 @@
   // Display order: what stops a widget from running at all comes first.
   const ISSUE_KINDS = Object.freeze([
     'remote_script', 'inline_script', 'inline_handler', 'eval',
-    'network', 'storage', 'remote_style', 'remote_asset', 'frame', 'other',
+    'local_program', 'network', 'storage', 'remote_style', 'remote_asset', 'frame', 'other',
   ]);
   const ISSUES_MAX = 20;
   const REPORT_ITEMS_MAX = 8;
@@ -37,6 +37,13 @@
   const DIRECTIVE_RE = /^[a-z-]{3,24}$/;
   const REMOTE_URL_RE = /^\s*(?:https?:)?\/\//i;
   const FILE_RE = /^[A-Za-z0-9._/-]{1,200}$/;
+
+  // A program on this PC (localhost, 127.x): the frame never reaches it directly, and `hosts` never
+  // names it. It gets a kind of its own because the fix is not "list the host": declare its port in
+  // `localPorts` and ask the host (the fetch or socket message), or have the program send to a hook.
+  const LOCAL_HOST_RE = /^(?:localhost|[a-z0-9.-]+\.localhost|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|0\.0\.0\.0)(?::\d{1,5})?$/i;
+  const LOCAL_URL_RE = /\b(?:https?|wss?):\/\/((?:localhost|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|0\.0\.0\.0)(?::\d{1,5})?)/gi;
+  const isLocalHost = (host) => LOCAL_HOST_RE.test(String(host || ''));
 
   function hostOf(url) {
     try {
@@ -98,6 +105,7 @@
     if (/(^|[^.\w$])fetch\s*\(|\b(?:window|self|globalThis)\.fetch\s*\(|\bnew\s+(?:XMLHttpRequest|WebSocket|EventSource)\b|\bnavigator\.sendBeacon\b/.test(js)) {
       out.push(issue('network', file));
     }
+    for (const m of js.matchAll(LOCAL_URL_RE)) out.push(issue('local_program', file, m[1].toLowerCase()));
     if (/\b(?:localStorage|sessionStorage|indexedDB)\b|\bdocument\.cookie\b/.test(js)) out.push(issue('storage', file));
     if (/(^|[^.\w$])eval\s*\(|\bnew\s+Function\s*\(/.test(js)) out.push(issue('eval', file));
   }
@@ -195,7 +203,8 @@
       if (!DIRECTIVE_RE.test(directive)) return null;
       const special = blocked === '' || blocked === 'inline' || blocked === 'eval' || blocked === 'wasm-eval';
       if (!special && !HOST_RE.test(blocked)) return null;
-      out.push(issue(kindOfBlocked(directive, blocked), '', special ? '' : blocked));
+      const kind = !special && isLocalHost(blocked) ? 'local_program' : kindOfBlocked(directive, blocked);
+      out.push(issue(kind, '', special ? '' : blocked));
     }
     return mergeIssues([], out, REPORT_ITEMS_MAX);
   }

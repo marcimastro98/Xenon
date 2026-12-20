@@ -47,6 +47,31 @@ function normalizeProxyHost(value) {
   return host;
 }
 
+// How a widget names this PC in a request to a program on it (localPorts).
+const LOCAL_HOSTNAMES = Object.freeze(['localhost', '127.0.0.1', '[::1]']);
+
+// A request to a program on this PC, on a port the manifest declares in `localPorts`: read only (GET,
+// no body, Accept the one header), plain http, rebuilt on 127.0.0.1 whatever spelling the widget
+// used. The route checks the grant and the port again, and that Xenon is not the one answering.
+function validateLocalRequest(manifest, url, raw) {
+  const port = Number(url.port);
+  const declared = Array.isArray(manifest.localPorts) ? manifest.localPorts : [];
+  if (url.protocol !== 'http:' || !url.port || !declared.includes(port)) return { ok: false, error: 'host_not_allowed' };
+  const method = typeof raw.method === 'string' ? raw.method.toUpperCase() : 'GET';
+  if (method !== 'GET' || (raw.body != null && raw.body !== '')) return { ok: false, error: 'local_read_only' };
+  /** @type {Record<string, string>} */
+  const headers = {};
+  if (raw.headers != null) {
+    if (typeof raw.headers !== 'object' || Array.isArray(raw.headers)) return { ok: false, error: 'bad_headers' };
+    for (const key of Object.keys(raw.headers)) {
+      const value = String(raw.headers[key] == null ? '' : raw.headers[key]).slice(0, 1024);
+      if (key.toLowerCase().trim() !== 'accept' || /[\r\n\0]/.test(value)) return { ok: false, error: 'bad_headers' };
+      headers.accept = value;
+    }
+  }
+  return { ok: true, url: `http://127.0.0.1:${port}${url.pathname}${url.search}`, method, headers, body: '', localPort: port };
+}
+
 // Validate a widget's proxied fetch against its manifest. Returns the exact
 // request the proxy will make ({ ok:true, url, method, headers, body }) or
 // { ok:false, error }. Rules: http(s) only; hostname must be on the package's
@@ -59,7 +84,7 @@ function normalizeProxyHost(value) {
 // declared. Callers must pass the output of resolveUserHosts and nothing else:
 // it is the function that re-validates those values, so an arbitrary list here
 // would widen the allowlist past what the manifest permits.
-/** @typedef {{ url: string, method: string, headers: Record<string, string>, body: string }} ProxyRequest */
+/** @typedef {{ url: string, method: string, headers: Record<string, string>, body: string, localPort?: number }} ProxyRequest */
 function validateProxyRequest(manifest, raw, extraHosts) {
   if (!manifest || !raw || typeof raw !== 'object') return { ok: false, error: 'bad_request' };
   const urlStr = typeof raw.url === 'string' ? raw.url.trim() : '';
@@ -68,6 +93,7 @@ function validateProxyRequest(manifest, raw, extraHosts) {
   try { url = new URL(urlStr); } catch { return { ok: false, error: 'bad_url' }; }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return { ok: false, error: 'bad_scheme' };
   if (url.username || url.password) return { ok: false, error: 'bad_url' };
+  if (LOCAL_HOSTNAMES.includes(url.hostname)) return validateLocalRequest(manifest, url, raw);
   const host = normalizeProxyHost(url.hostname);
   const declared = Array.isArray(manifest.hosts) ? manifest.hosts : [];
   const filled = Array.isArray(extraHosts) ? extraHosts : [];

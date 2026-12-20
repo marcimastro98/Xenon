@@ -53,6 +53,7 @@
     if (Array.isArray(g.streams) && g.streams.length) bits.push(g.streams.length + ' ' + t('settings_sdk_grant_streams', 'dati'));
     if (Array.isArray(g.actions) && g.actions.length) bits.push(g.actions.length + ' ' + t('settings_sdk_grant_actions', 'azioni'));
     if (Array.isArray(g.hosts) && g.hosts.length) bits.push(t('settings_sdk_grant_net', 'rete'));
+    if (Array.isArray(g.localPorts) && g.localPorts.length) bits.push(t('settings_sdk_grant_local', 'programma su questo PC'));
     if (Array.isArray(g.handlers) && g.handlers.length) bits.push(g.handlers.length + ' ' + t('settings_sdk_grant_handlers', 'tasti Deck'));
     return bits.length ? bits.join(' · ') : null;
   }

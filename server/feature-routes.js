@@ -34,6 +34,7 @@ const FEATURES = Object.freeze([
   require('./widget-media/routes.js'),
   require('./widget-options/routes-places.js'),
   require('./widget-sdk/routes-files.js'),
+  require('./widget-sdk/routes-sockets.js'),
   require('./notification-open/routes-count.js'),
 ]);
 

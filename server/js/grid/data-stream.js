@@ -655,13 +655,13 @@
       try { if (window.StreamerbotWidget && typeof window.StreamerbotWidget.onEvent === 'function') window.StreamerbotWidget.onEvent(JSON.parse(e.data)); } catch {}
     });
     es.addEventListener('sdk_hook', e => {
-      // Local webhook event for an SDK widget (POST /sdk/hook/<pkg>/<id>) — the
-      // custom-widget host forwards it only to granted frames of that package.
+      // An SDK widget's local webhook (POST /sdk/hook/<pkg>/<id>), for its package's granted frames only.
       try { if (window.CustomWidget && typeof window.CustomWidget.onHook === 'function') window.CustomWidget.onHook(JSON.parse(e.data)); } catch {}
     });
+    // A widget's socket to a program on this PC; only the page that opened it delivers.
+    es.addEventListener('sdk_socket', e => { try { window.CustomWidget?.onSocket?.(JSON.parse(e.data)); } catch {} });
     es.addEventListener('sdk_handler', e => {
-      // A deck key bound to a widget handler was pressed — deliver the call to
-      // the package's live frames; the first ack resolves the parked key press.
+      // A Deck key bound to a widget handler: to the package's frames; the first ack resolves the press.
       try { if (window.CustomWidget && typeof window.CustomWidget.onHandler === 'function') window.CustomWidget.onHandler(JSON.parse(e.data)); } catch {}
     });
     es.addEventListener('sdk_store', e => {

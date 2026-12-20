@@ -63,6 +63,8 @@ function normalizeSdkWidgets(value) {
         streams: Array.isArray(g.streams) ? g.streams.filter((s, i, a) => SDK_WIDGET_STREAMS.includes(s) && a.indexOf(s) === i) : [],
         actions: Array.isArray(g.actions) ? g.actions.filter((s, i, a) => SDK_WIDGET_ACTION_CATS.includes(s) && a.indexOf(s) === i) : [],
         hosts: Array.isArray(g.hosts) ? g.hosts.filter((s, i, a) => typeof s === 'string' && SDK_HOST_RE.test(s) && a.indexOf(s) === i).slice(0, 8) : [],
+        // Ports of a program on this PC the person approved (manifest `localPorts`).
+        localPorts: Array.isArray(g.localPorts) ? g.localPorts.filter((p, i, a) => Number.isInteger(p) && p >= 1024 && p <= 65535 && a.indexOf(p) === i).slice(0, 4) : [],
         hooks: Array.isArray(g.hooks) ? g.hooks.filter((s, i, a) => typeof s === 'string' && SDK_SUB_ID_RE.test(s) && a.indexOf(s) === i).slice(0, 8) : [],
         handlers: Array.isArray(g.handlers) ? g.handlers.filter((s, i, a) => typeof s === 'string' && SDK_SUB_ID_RE.test(s) && a.indexOf(s) === i).slice(0, 8) : [],
         // The files and folders the person approved, as `kind:path` (manifest `files`, widget-sdk/files.js).

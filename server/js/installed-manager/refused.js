@@ -29,6 +29,9 @@
     bad_version: ['installed_bad_version', 'Il campo "version" del manifest non è valido.'],
     unsupported_api: ['installed_bad_api', 'Il widget dichiara una versione di API che questa build non supporta.'],
     too_large: ['installed_too_large', 'La cartella supera il limite di dimensione.'],
+    loopback_host: ['installed_loopback_host', 'Il manifest elenca questo PC in hosts (localhost o 127.0.0.1). Per leggere un programma su questo PC, metti la sua porta in "localPorts" invece che in hosts.'],
+    bad_local_ports: ['installed_bad_local_ports', 'Il campo "localPorts" del manifest non è valido: al massimo 4 numeri di porta interi, da 1024 a 65535.'],
+    refused_local_port: ['installed_refused_local_port', 'Il manifest elenca in "localPorts" una porta che Xenon non apre mai ai widget: una di Xenon, o una dove una sola richiesta può prendere il controllo del PC (Docker, DevTools, adb, WinRM).'],
   };
 
   function rejectHint(reason) {

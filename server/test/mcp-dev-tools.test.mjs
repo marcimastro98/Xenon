@@ -126,7 +126,31 @@ test('a Sonar mixer widget: sdk_reference documents it and check_widget keeps it
   files[0] = { path: 'manifest.json', data: Buffer.from(JSON.stringify({ ...m, streams: ['sonar'], actions: ['sonar'] })).toString('base64') };
   const r = await T.runOp('check_widget', { id: 'clock', files }, d);
   assert.equal(r.ok, true, r.error);
-  assert.deepEqual(r.permissions, { streams: ['sonar'], actions: ['sonar'], hosts: [] });
+  assert.deepEqual(r.permissions, { streams: ['sonar'], actions: ['sonar'], hosts: [], localPorts: [] });
+});
+
+// A program on this PC (localPorts): the section is found by the words an assistant asks with, a
+// refused port comes back with a hint, a good one is listed among the permissions.
+test('a widget reading a program on this PC: sdk_reference, the refusal hints, the permission', async () => {
+  const { d } = deps({ getSdkReference: (s) => require('../ai/ai-knowledge.js').getSdkReference(s) });
+  for (const words of ['A program on this PC', 'localPorts']) {
+    const own = (await T.runOp('sdk_reference', { section: words }, d)).section;
+    assert.match(own.title, /A program on this PC/, words);
+    assert.ok(own.text.includes('socket_event'));
+  }
+  const withPorts = (extra) => {
+    const files = starter();
+    const m = JSON.parse(Buffer.from(files[0].data, 'base64').toString('utf8'));
+    files[0] = { path: 'manifest.json', data: Buffer.from(JSON.stringify({ ...m, ...extra })).toString('base64') };
+    return files;
+  };
+  const refused = await T.runOp('check_widget', { id: 'clock', files: withPorts({ localPorts: [9222] }) }, d);
+  assert.equal(refused.error, 'refused_local_port');
+  assert.match(refused.hint, /9222/);
+  const asHost = await T.runOp('check_widget', { id: 'clock', files: withPorts({ hosts: ['localhost'] }) }, d);
+  assert.match(asHost.hint, /localPorts/);
+  const good = await T.runOp('check_widget', { id: 'clock', files: withPorts({ localPorts: [8111] }) }, d);
+  assert.deepEqual(good.permissions.localPorts, [8111]);
 });
 
 // An option the app drops never reaches the Xenon menu: the author learns

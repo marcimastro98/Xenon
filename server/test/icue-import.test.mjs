@@ -302,3 +302,21 @@ test('convert: a widget that reaches the network gets its hosts and the fetch ov
   assert.equal(offline.manifest.hosts, undefined);
   assert.equal(offline.files.some((f) => f.path === 'xenon-icue/net.js'), false, 'no network, no fetch file');
 });
+
+test('convert: a grant of this PC with a port reads that program, a refused port is reported', () => {
+  const manifest = { id: 'com.example.hud', name: 'HUD', version: '1.0.0', permissions: [
+    { type: 'url', domain: 'localhost', port: 8111 },
+    { type: 'url', domain: '127.0.0.1', port: '16329' },
+    { type: 'url', domain: 'localhost', port: 9222 },
+    { type: 'url', domain: 'localhost' },
+  ] };
+  const page = '<!DOCTYPE html><html><head></head><body><script>fetch("http://localhost:8111/state")</script></body></html>';
+  const files = [{ path: 'manifest.json', bytes: Buffer.from(JSON.stringify(manifest)) }, { path: 'index.html', bytes: Buffer.from(page) }];
+  const res = convertIcueWidget({ files, bridge: Buffer.from('//b'), net: Buffer.from('//n') });
+  assert.ok(res.ok);
+  assert.deepEqual(res.manifest.localPorts, [8111, 16329]);
+  assert.equal(res.manifest.hosts, undefined, 'this PC is never a host');
+  assert.deepEqual(res.report.network, ['localhost:9222', 'localhost']);
+  assert.ok(res.files.some((f) => f.path === 'xenon-icue/net.js'), 'the widget gets its fetch and WebSocket over the host');
+  assert.equal(validateWidgetPayload({ id: res.id, files: res.files }).ok, true);
+});

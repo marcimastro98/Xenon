@@ -21,7 +21,7 @@ const {
   PUMP_SHAPES, PUMP_TRUE, PUMP_ALERT_LOOKS,
 } = require('./manifest-limits.js');
 const {
-  cleanStr, cleanProse, cleanList, normalizeHosts, normalizeUserHosts, normalizeHooks, normalizeHandlerParams,
+  cleanStr, cleanProse, cleanList, normalizeNetwork, normalizeUserHosts, normalizeHooks, normalizeHandlerParams,
   normalizeKeySuggestion, normalizeCanvas,
 } = require('./manifest-parts.js');
 
@@ -100,8 +100,8 @@ function normalizeManifest(raw, folderId) {
   const version = cleanStr(raw.version, 20);
   if (version && !/^[0-9A-Za-z._-]+$/.test(version)) return { ok: false, reason: 'bad_version' };
   const actions = cleanList(raw.actions, Object.keys(SDK_ACTION_CATEGORIES), Object.keys(SDK_ACTION_CATEGORIES).length);
-  const hosts = normalizeHosts(raw.hosts);
-  if (!hosts.ok) return { ok: false, reason: 'bad_hosts' };
+  const net = normalizeNetwork(raw.hosts, raw.localPorts);
+  if (!net.ok) return { ok: false, reason: net.reason };
   const userHosts = normalizeUserHosts(raw.userHosts);
   if (!userHosts.ok) return { ok: false, reason: 'bad_user_hosts' };
   const hooks = normalizeHooks(raw.hooks);
@@ -174,7 +174,7 @@ function normalizeManifest(raw, folderId) {
   // only where it has somewhere else to run, so a widget can never end up with no place at all.
   const barOnly = raw.tile === false && raw.surface !== 'ambient' && runsHeadless;
   // Nothing it learns can leave its frame: no network, no AI, no actions or hooks, nothing kept.
-  const keepsToItself = !actions.length && !hosts.hosts.length && !userHosts.userHosts.length && !hooks.hooks.length
+  const keepsToItself = !actions.length && !net.hosts.length && !net.localPorts.length && !userHosts.userHosts.length && !hooks.hooks.length
     && !ai && !storage && !secrets && !clipboard;
   return {
     ok: true,
@@ -285,7 +285,8 @@ function normalizeManifest(raw, folderId) {
       entry,
       streams: cleanList(raw.streams, SDK_STREAMS, SDK_STREAMS.length),
       actions,
-      hosts: hosts.hosts,
+      hosts: net.hosts,
+      localPorts: net.localPorts,
       // Blanks the user fills in at approval time; the values live in the grant,
       // never in the package. resolveUserHosts turns the two into the extra
       // hosts this package may reach.

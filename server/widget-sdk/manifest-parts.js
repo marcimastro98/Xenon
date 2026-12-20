@@ -1,6 +1,6 @@
 'use strict';
 // Cleans the parts of a widget's manifest one by one: text and lists, the hosts it asks for and
-// the ones the user fills in, hooks, and what a key handler takes.
+// the ones the user fills in, the ports on this PC, hooks, and what a key handler takes.
 
 const DeckShortcuts = require('../js/deck/deck-shortcuts.js');
 const { categoryOfActionType } = require('./surface.js');
@@ -10,6 +10,7 @@ const {
   HANDLER_ARG_TEXT_MAX,
 } = require('./manifest-limits.js');
 const { isPrivateNetworkHost, normalizeProxyHost } = require('./proxy-request.js');
+const { normalizeLocalPorts } = require('./local-ports.js');
 
 function cleanStr(value, max) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -41,17 +42,35 @@ function cleanList(value, allowed, max) {
 // hosts: exact hostnames the package may reach through the fetch proxy. A
 // forbidden/invalid entry rejects the whole manifest (loud beats a silently
 // narrower allowlist the author never notices).
+// A host that names this PC (localhost, 127.x, ::1), written as a host or as a URL: no
+// widget may reach it, and saying so beats a generic bad_hosts (the author's fix is a hook).
+function namesThisPc(item) {
+  const bare = String(item).trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '').split('/')[0];
+  if (/^\[?::1\]?(?::\d+)?$/.test(bare)) return true;
+  const host = bare.replace(/:\d+$/, '').replace(/\.$/, '');
+  return host === 'localhost' || host.endsWith('.localhost') || host === '0.0.0.0' || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host);
+}
+
 function normalizeHosts(raw) {
   if (raw == null) return { ok: true, hosts: [] };
   if (!Array.isArray(raw)) return { ok: false };
   const out = [];
   for (const item of raw) {
     const host = typeof item === 'string' ? normalizeProxyHost(item) : '';
-    if (!host) return { ok: false };
+    if (!host) return { ok: false, thisPc: typeof item === 'string' && namesThisPc(item) };
     if (!out.includes(host)) out.push(host);
     if (out.length > MAX_HOSTS) return { ok: false };
   }
   return { ok: true, hosts: out };
+}
+
+// Where a widget may reach: internet hosts by name, and a program on this PC by its port only.
+function normalizeNetwork(rawHosts, rawLocalPorts) {
+  const hosts = normalizeHosts(rawHosts);
+  if (!hosts.ok) return { ok: false, reason: hosts.thisPc ? 'loopback_host' : 'bad_hosts' };
+  const local = normalizeLocalPorts(rawLocalPorts);
+  if (!local.ok) return { ok: false, reason: local.reason };
+  return { ok: true, hosts: hosts.hosts, localPorts: local.ports };
 }
 
 // userHosts: NAMED BLANKS the user fills in at approval time. The author cannot
@@ -238,10 +257,6 @@ function macroCategories(macro) {
   return cats;
 }
 
-module.exports = {
-  cleanStr, cleanProse, cleanList, normalizeHosts, normalizeUserHosts, resolveUserHosts, normalizeHooks,
-  normalizeHandlerParams, normalizeKeySuggestion, validateHandlerArgs, macroCategories, normalizeCanvas,
-};
 // The sizes a widget is drawn at (`canvas`): the host renders its page at the one nearest the tile's
 // shape and scales it to fit, for a design made for fixed screens (an iCUE widget). Whole pixels,
 // at most CANVAS_MAX sizes, duplicates dropped; anything else drops the key.
@@ -259,3 +274,7 @@ function normalizeCanvas(raw) {
   return out.length ? out : null;
 }
 
+module.exports = {
+  cleanStr, cleanProse, cleanList, normalizeHosts, normalizeNetwork, normalizeUserHosts, resolveUserHosts,
+  normalizeHooks, normalizeHandlerParams, normalizeKeySuggestion, validateHandlerArgs, macroCategories, normalizeCanvas,
+};

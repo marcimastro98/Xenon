@@ -14,6 +14,7 @@ const https = require('https');
 const dns = require('dns');
 const net = require('net');
 const { embeddedIPv4 } = require('./http/net-guard');
+const { localPortRefusal, answersAsXenon } = require('./widget-sdk/local-ports.js');
 
 const PROXY_TIMEOUT_MS = 10000;
 const PROXY_DEADLINE_MS = 20000;   // whole request, headers to last byte
@@ -77,12 +78,21 @@ function literalHostBlocked(url) {
   return net.isIP(host) ? isBlockedAddress(host) : false;
 }
 
-function proxyFetch({ url, method, headers, body, maxBytes = PROXY_MAX_RESPONSE_BYTES }) {
+function isLocalPortUrl(url, port) {
+  let parsed;
+  try { parsed = new URL(url); } catch { return false; }
+  return parsed.protocol === 'http:' && ['127.0.0.1', '[::1]'].includes(parsed.hostname) && Number(parsed.port) === port
+    && localPortRefusal(port) === '';
+}
+
+// `localPort` (a program on this PC, widget-sdk/local-ports.js) is the one way past the loopback
+// block, and only to that exact port on 127.0.0.1 or ::1; a Xenon engine answering there is refused.
+function proxyFetch({ url, method, headers, body, maxBytes = PROXY_MAX_RESPONSE_BYTES, localPort = 0 }) {
   return new Promise((resolve, reject) => {
     let done = false;
     let deadline = null;
     const finish = (fn, arg) => { if (!done) { done = true; clearTimeout(deadline); fn(arg); } };
-    if (literalHostBlocked(url)) {
+    if (localPort ? !isLocalPortUrl(url, localPort) : literalHostBlocked(url)) {
       const e = /** @type {NodeJS.ErrnoException} */ (new Error('blocked_address'));
       e.code = 'EBLOCKED';
       return finish(reject, e);
@@ -94,6 +104,7 @@ function proxyFetch({ url, method, headers, body, maxBytes = PROXY_MAX_RESPONSE_
       timeout: PROXY_TIMEOUT_MS,
       lookup: guardedLookup,
     }, res => {
+      if (localPort && answersAsXenon(res.headers)) { req.destroy(new Error('blocked_address')); return; }
       const chunks = [];
       let size = 0;
       res.on('data', chunk => {

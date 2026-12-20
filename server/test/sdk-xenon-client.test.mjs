@@ -167,3 +167,29 @@ test('a reply that never comes resolves as a timeout', async () => {
     mock.timers.reset();
   }
 });
+
+test('a socket to a program on this PC: opened by the host, messages to its own handlers, then closed', async () => {
+  const c = load();
+  const s = c.xenon.socket('ws://localhost:16329/live');
+  const open = c.sent.find((m) => m.type === 'socket');
+  assert.equal(open.op, 'open');
+  assert.equal(open.url, 'ws://localhost:16329/live');
+  c.fromHost({ type: 'socket_result', id: open.id, ok: true, socket: 'ls_1' });
+  assert.equal((await s.opened).ok, true);
+  const got = [];
+  s.on('message', (d) => got.push(d));
+  c.fromHost({ type: 'socket_event', socket: 'ls_other', event: 'message', data: 'not ours' });
+  c.fromHost({ type: 'socket_event', socket: 'ls_1', event: 'message', data: '{"bars":[1]}' });
+  assert.deepEqual(got, ['{"bars":[1]}']);
+  const sending = s.send('{"subscribe":true}');
+  await flush();
+  const out = c.sent.find((m) => m.type === 'socket' && m.op === 'send');
+  assert.deepEqual([out.socket, out.data], ['ls_1', '{"subscribe":true}']);
+  c.fromHost({ type: 'socket_result', id: out.id, ok: true });
+  assert.equal((await sending).ok, true);
+  let closed = false;
+  s.on('close', () => { closed = true; });
+  c.fromHost({ type: 'socket_event', socket: 'ls_1', event: 'close', reason: 'closed' });
+  assert.equal(closed, true);
+  assert.equal((await s.send('x')).error, 'not_open');
+});

@@ -28,7 +28,9 @@ person's own dashboard, so you can see it run and fix it.
 - No inline code: `<script>` blocks and `onclick=` never run. Scripts are files, events use `addEventListener`.
 - No remote scripts, styles or fonts. Ship them in the folder. Network calls go through the SDK `fetch` message to
   hosts listed in the manifest. Size requests from `init.limits` (fetch, store and secret caps, Xenon 5.0+),
-  never by probing or by a Xenon version.
+  never by probing or by a Xenon version. A program on this PC (a game's telemetry, a server the widget ships) is
+  read by port: `"localPorts": [8111]`, then `fetch` to `http://localhost:8111/...` (GET, `Accept` only) or the
+  `socket` message for a WebSocket. Never put localhost in `hosts`. Read sdk_reference section "A program on this PC".
 - Say `hello` first, then wait for `init` before reading data.
 - Where it lives is the author's choice. A page is the default. Only the top bar: a `badge`, `mini`,
   `topbarButton` or island part plus `"tile": false`, for a readout that would be an empty box on a tile (a battery
@@ -50,7 +52,7 @@ person's own dashboard, so you can see it run and fix it.
 - A style can take the pump's alerts its own way with `"pumpAlerts": "dots"` (the title as a lit sign) or `"plain"`:
   Xenon then draws no card over it, posts `{ type: 'pumpAlert', kind, band, seconds }` (`kind` is `notify`, `call`,
   `timer`, `discord` or `hot`, `null` when it is over; never the words) and writes the words itself in the bottom
-  `band`. Keep what you draw above it. Kept only for a widget with no actions, hosts, userHosts, hooks, ai, storage,
+  `band`. Keep what you draw above it. Kept only for a widget with no actions, hosts, localPorts, userHosts, hooks, ai, storage,
   storageGroup, secrets or clipboard; `check_widget` says when it was dropped. Read sdk_reference section "pumpAlert".
 - To draw the person's own Bit (Xenon 5.3), ask for the `bit` stream (pulled: send `{ type: 'refresh', stream: 'bit' }`
   about once a second while on screen) and copy `bit-kit.js` into the package, loaded before your script: `XenonBit.mount(el).set(data, { light })` draws it from each `bit` update, egg included, plays

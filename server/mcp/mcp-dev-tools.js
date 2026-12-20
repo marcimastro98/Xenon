@@ -20,6 +20,7 @@ const { TILE_SIZES: SIZES } = require('../widget-sdk/manifest-limits.js');
 const { ROUND_ROOT_CSS, STYLE_JS, pumpManifest, pumpOf } = require('./mcp-dev-pump.js');
 const { bitFiles, bitOf } = require('./mcp-dev-bit.js');
 const { LOOK_OPS } = require('./mcp-dev-looks.js');
+const { permissionsOf, refusedHint } = require('./mcp-dev-check.js');
 const TEXT_RE = /\.(html?|m?js|css)$/i;
 const b64 = (s) => Buffer.from(String(s), 'utf8').toString('base64');
 const fromB64 = (s) => { try { return Buffer.from(String(s || ''), 'base64').toString('utf8'); } catch { return ''; } };
@@ -137,7 +138,7 @@ async function opTemplate(args) {
 async function opCheck(args, deps) {
   const payload = payloadOf(args);
   const v = deps.validateWidgetPayload(payload);
-  if (!v.ok) return { ok: false, error: v.reason, hint: 'Fix this first: the package cannot install. See sdk_reference section "manifest".' };
+  if (!v.ok) return { ok: false, error: v.reason, hint: refusedHint(v.reason) };
   const checked = deps.critiqueWidget(v.id, payload.files);
   return {
     ok: true,
@@ -177,10 +178,6 @@ function menuOf(files, manifest) {
   const hints = [dropped.length && 'Some options never reach the user (Options in the Store and the Xenon menu): see sdk_reference section "options" (ids, kinds, 2 to 8 choices).',
     rawManifest(files).canvas !== undefined && !manifest.canvas && '"canvas" was dropped: a list of up to 16 { width, height } in whole pixels from 64 to 4096 (sdk_reference section "manifest").'].filter(Boolean);
   return hints.length ? { menu, menuHint: hints.join(' ') } : { menu };
-}
-
-function permissionsOf(m) {
-  return { streams: m.streams || [], actions: m.actions || [], hosts: m.hosts || [] };
 }
 
 async function opInstall(args, deps) {

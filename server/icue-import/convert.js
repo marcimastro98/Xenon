@@ -8,7 +8,7 @@
 // The report lists everything that will not work, for the user to see before installing. Pure.
 
 const crypto = require('node:crypto');
-const { hostsOf } = require('./hosts.js');
+const { hostsOf, localPortsOf } = require('./hosts.js');
 const { normalizeManifestFiles } = require('../widget-sdk/manifest-files.js');
 const { normalizeAssetRelPath } = require('../widget-sdk/package-assets.js');
 const { readProperties, readGroups, rewriteHtml, SHARED_DIR } = require('./html.js');
@@ -50,13 +50,13 @@ const SIZE_BY_DEVICE = Object.freeze({
 // keyboard screen at 248x170. A widget is laid out at the one nearest its tile's shape and scaled
 // (manifest `canvas`), so its own media queries match.
 const EDGE_SLOTS = [[840, 344], [840, 696], [1688, 696], [2536, 696], [696, 416], [696, 840], [696, 1688], [696, 2536]];
-const PUMP_SCREEN = [[480, 480]];
 const CANVAS_BY_DEVICE = Object.freeze({
   dashboard_lcd: EDGE_SLOTS,
   pump_lcd: [[480, 480]],
   pump_dashboard_lcd: [[616, 226], [456, 304], [616, 456], [456, 616]],
   keyboard_lcd: [[248, 170]],
 });
+
 // The pump screens Xenon offers the widget on (manifest `pump`): a pump's own screen is round or
 // square, the 5-inch pump dashboard is wide.
 const PUMP_BY_DEVICE = Object.freeze({ pump_lcd: ['round', 'square'], pump_dashboard_lcd: ['wide'] });
@@ -64,7 +64,6 @@ function pumpOf(devices) {
   const shapes = (Array.isArray(devices) ? devices : []).flatMap((d) => PUMP_BY_DEVICE[d?.type] || []);
   return [...new Set(shapes)];
 }
-
 
 function canvasOf(devices) {
   const sizes = [];
@@ -164,11 +163,11 @@ function filesOf(permissions, report) {
   return files;
 }
 
-function xenonManifest(icue, id, need, options, hosts, files) {
+function xenonManifest(icue, id, need, options, hosts, files, localPorts) {
   const device = Array.isArray(icue.supported_devices) && icue.supported_devices[0];
   const size = device && SIZE_BY_DEVICE[device.type];
-  const pump = pumpOf(icue.supported_devices);
   const canvas = canvasOf(icue.supported_devices);
+  const pump = pumpOf(icue.supported_devices);
   return {
     api: 1,
     id,
@@ -180,6 +179,7 @@ function xenonManifest(icue, id, need, options, hosts, files) {
     ...(need.streams.length ? { streams: need.streams } : {}),
     ...(need.actions.length ? { actions: need.actions } : {}),
     ...(hosts.length ? { hosts } : {}),
+    ...(localPorts.length ? { localPorts } : {}),
     ...(files.length ? { files } : {}),
     ...(options.length ? { options } : {}),
     ...(size ? { size } : {}),
@@ -240,6 +240,7 @@ function convertIcueWidget(input) {
   const report = { plugins: [], settings: [], handlers: 0, outside: [], skipped: [], fonts: [], network: [] };
   const need = readPlugins(icue, report);
   const hosts = hostsOf(icue.permissions, input.files, report);
+  const localPorts = localPortsOf(icue.permissions, report);
   const declared = filesOf(icue.permissions, report);
 
   const html = byPath.get(ENTRY).bytes.toString('utf8');
@@ -248,7 +249,7 @@ function convertIcueWidget(input) {
     ? jsonOf(translationFile) || {} : {};
   const { options, properties, kept } = toOptions(readProperties(html), readGroups(html), translations);
   report.settings = kept;
-  const net = hosts.length && input.net ? [NET_FILE] : [];
+  const net = (hosts.length || localPorts.length) && input.net ? [NET_FILE] : [];
   // localStorage lives in the widget's Xenon store, read before the widget starts (icue-storage.js).
   const storage = usesStorage(input.files) && input.plugins?.storage ? ['storage'] : [];
   if (storage.length) need.files.push('storage');
@@ -270,7 +271,7 @@ function convertIcueWidget(input) {
   if (options.some((o) => o.kind === 'place') && !need.streams.includes('weather')) need.streams.push('weather');
   // Reading files needs both the list and its consent, the `files` stream.
   if (declared.length && !need.streams.includes('files')) need.streams.push('files');
-  const manifest = { ...xenonManifest(icue, id, need, options, hosts, declared), ...(storage.length ? { storage: true } : {}) };
+  const manifest = { ...xenonManifest(icue, id, need, options, hosts, declared, localPorts), ...(storage.length ? { storage: true } : {}) };
   files.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'));
   const out = [...files].map(([relPath, bytes]) => ({ path: relPath, data: Buffer.from(bytes).toString('base64') }));
   return { ok: true, id, manifest, files: out, report };

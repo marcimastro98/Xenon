@@ -19,6 +19,8 @@
   const VERSION_RE = /^[0-9A-Za-z._-]{1,20}$/;
   const CATEGORIES = ['productivity', 'media', 'system', 'streaming'];
   const TILE_SIZES = ['small', 'medium', 'wide', 'tall', 'large'];
+  // Ports the app never opens to a widget (server/widget-sdk/local-ports.js): one refuses the whole widget.
+  const REFUSED_PORTS = [3030, 3443, 2375, 2376, 5037, 5985, 5986, 9222, 9229];
   const HEAD = '<!doctype html><html><head>';
   const HTML_MAX = 4 * 1024 * 1024;
 
@@ -47,22 +49,21 @@
 
   // A Maker manifest as the app's own scan would list it (normalizeManifest in
   // server/widget-sdk/manifest-normalize.js; server/test/demo-maker.test.mjs keeps the two equal).
-  // A Maker widget asks for streams, actions, hosts and storage, nothing else.
+  // A Maker widget asks for streams, actions, hosts, ports on this PC and storage, nothing else.
   function makerPackage(m) {
     if (!m || typeof m !== 'object' || !WIDGET_ID_RE.test(m.id)) return null;
     const name = str(m.name, 60);
     if (!name) return null;
+    const ports = m.localPorts ?? [];
+    if (!Array.isArray(ports) || ports.length > 4 || !ports.every((p) => Number.isInteger(p) && p >= 1024 && p <= 65535 && !REFUSED_PORTS.includes(p))) return null;
     const surface = m.surface === 'ambient' ? 'ambient' : 'tile';
     const DI = appChecks();
     return {
-      id: m.id, api: 1, name,
-      version: VERSION_RE.test(m.version) ? m.version : '0.0.0',
-      author: str(m.author, 60), description: str(m.description, 200),
-      storage: m.storage === true, storageGroup: '', secrets: false,
+      id: m.id, api: 1, name, version: VERSION_RE.test(m.version) ? m.version : '0.0.0',
+      author: str(m.author, 60), description: str(m.description, 200), storage: m.storage === true, storageGroup: '', secrets: false,
       surface, background: false, tile: true,   // no bar capability, so always a tile here
-      island: false, islandDynamic: false, islandFull: false,
-      badge: false, badgeAction: false, mini: false, topbarButton: false, clipboard: false,
-      ai: m.ai === true, accent: false, expand: false,
+      island: false, islandDynamic: false, islandFull: false, badge: false, badgeAction: false, mini: false, topbarButton: false,
+      clipboard: false, ai: m.ai === true, accent: false, expand: false,
       shape: surface === 'tile' && DI ? DI.normalizeTileShape(m.shape) : null,
       icon: DI ? DI.normalizeWidgetIcon(m.icon) : null,
       key: surface === 'tile' ? keySuggestion(m.key) : null,
@@ -70,9 +71,9 @@
       size: surface === 'tile' && TILE_SIZES.includes(m.size) ? m.size : null,
       // No Xenon menu in the preview to set them: the widget runs on its own defaults. Pump screens as the app lists them.
       options: [], fit: false, canvas: null, files: [], pumpStyle: m.pumpStyle === true, pump: m.pump === true ? ['round', 'square'] : list(m.pump, /^(round|square|wide)$/),
-      pumpAlerts: m.pumpStyle === true && !list(m.actions, LIST_ITEM_RE).length && !list(m.hosts, HOST_RE).length
+      pumpAlerts: m.pumpStyle === true && !list(m.actions, LIST_ITEM_RE).length && !list(m.hosts, HOST_RE).length && !ports.length
         && m.storage !== true && m.ai !== true && (m.pumpAlerts === 'dots' || m.pumpAlerts === 'plain') ? m.pumpAlerts : null,
-      entry: 'index.html', streams: list(m.streams, LIST_ITEM_RE), actions: list(m.actions, LIST_ITEM_RE), hosts: list(m.hosts, HOST_RE).slice(0, 8),
+      entry: 'index.html', streams: list(m.streams, LIST_ITEM_RE), actions: list(m.actions, LIST_ITEM_RE), hosts: list(m.hosts, HOST_RE).slice(0, 8), localPorts: [...new Set(ports)],
       userHosts: [], hooks: [], deck: { actions: [], states: [], handlers: [] },
     };
   }
@@ -113,12 +114,11 @@
   // added on its own still goes through the dialog.
   function makerGrant(pkg) {
     return {
-      streams: pkg.streams.slice(), actions: pkg.actions.slice(), hosts: pkg.hosts.slice(), files: [], userHosts: {},
-      hooks: [], handlers: [], storage: pkg.storage === true,
+      streams: pkg.streams.slice(), actions: pkg.actions.slice(), hosts: pkg.hosts.slice(), localPorts: pkg.localPorts.slice(),
+      files: [], userHosts: {}, hooks: [], handlers: [], storage: pkg.storage === true,
       // The shared store group the dialog records with the grant.
       storageGroup: pkg.storage === true && typeof pkg.storageGroup === 'string' ? pkg.storageGroup : '',
-      secrets: false,
-      island: false, islandDynamic: false, islandFull: false, badge: false, badgeAction: false,
+      secrets: false, island: false, islandDynamic: false, islandFull: false, badge: false, badgeAction: false,
       // The demo has no AI of the user to ask: a widget that asks gets not_allowed.
       mini: false, topbarButton: false, clipboard: false, ai: false, accent: false, expand: false,
     };

@@ -19,6 +19,12 @@
 //                                   manifest `hosts`; resolves with
 //                                   { ok, status, contentType, encoding, body,
 //                                   error, json() }
+//   xenon.socket(url)               a WebSocket to a program on this PC
+//                                   (ws://localhost:<port>/..., the port in
+//                                   your manifest `localPorts`): { opened,
+//                                   on('message'|'close', fn), send(text),
+//                                   close() }; send takes short text, one
+//                                   message a second
 //   xenon.store.get/set/delete/keys the persistent store (`"storage": true`)
 //   xenon.assetUrl(url)             an <img> src for a picture on a declared host
 //   xenon.ai(prompt, options)       a question to the AI the user chose for Bit
@@ -37,6 +43,7 @@
   if (window.xenon) return;
 
   const FETCH_GAP_MS = 1100;
+  const SOCKET_SEND_GAP_MS = 1100;
   const STORE_WRITE_GAP_MS = 140;
   const REPLY_TIMEOUT_MS = 30000;
   // An answer can take a while: a local model, or the user's Claude/ChatGPT plan.
@@ -103,6 +110,8 @@
   // The host answers one question per widget at a time ('busy' otherwise).
   const aiQueue = makeQueue(0);
   const writeQueue = makeQueue(STORE_WRITE_GAP_MS);
+  const socketQueue = makeQueue(SOCKET_SEND_GAP_MS);
+  const sockets = new Map();      // socket id -> the object socket() returned
 
   window.addEventListener('message', (e) => {
     if (e.source !== window.parent) return;
@@ -126,6 +135,11 @@
       p.resolve(m);
     }
     if (/_result$/.test(m.type)) return;
+    if (m.type === 'socket_event') {
+      const s = sockets.get(m.socket);
+      if (s) s.deliver(m);
+      return;
+    }
     publish(m);
   });
 
@@ -187,7 +201,41 @@
     return aiQueue(() => ask('ai', { prompt: String(prompt), system: o.system, maxTokens: o.maxTokens, json: o.json === true }, AI_TIMEOUT_MS));
   }
 
-  window.xenon = { ready, on, fetch: request, store, assetUrl, ai, send };
+  // The host holds the socket; what the program sends arrives as 'message' (text, or base64 with
+  // message.binary), and 'close' says it ended.
+  function socket(url) {
+    const handlers = { message: new Set(), close: new Set() };
+    let id = null;
+    const sock = {
+      opened: ask('socket', { op: 'open', url: String(url) }).then((r) => {
+        if (r.ok) { id = r.socket; sockets.set(id, sock); }
+        return r;
+      }),
+      on(type, fn) {
+        if (!handlers[type]) return () => {};
+        handlers[type].add(fn);
+        return () => handlers[type].delete(fn);
+      },
+      send: (text) => sock.opened.then(() => (id
+        ? socketQueue(() => ask('socket', { op: 'send', socket: id, data: String(text) }))
+        : { ok: false, error: 'not_open' })),
+      close: () => sock.opened.then(() => {
+        if (!id) return { ok: true };
+        const was = id;
+        sockets.delete(was);
+        id = null;
+        return ask('socket', { op: 'close', socket: was });
+      }),
+      deliver(m) {
+        if (m.event === 'close') { sockets.delete(id); id = null; }
+        const fns = handlers[m.event];
+        if (fns) fns.forEach((fn) => { try { fn(m.data, m); } catch (err) { console.error(err); } });
+      },
+    };
+    return sock;
+  }
+
+  window.xenon = { ready, on, fetch: request, socket, store, assetUrl, ai, send };
   // Say hello once the page's own scripts (deferred ones too) have run, so
   // their handlers are in place before the host starts talking.
   const hello = () => send({ type: 'hello' });

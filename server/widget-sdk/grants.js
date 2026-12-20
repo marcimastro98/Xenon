@@ -31,7 +31,7 @@ function sdkPkgSuspended(pkgId) {
 // A disabled SDK (or a suspended package) grants nothing, so every server-side
 // consent check fails closed.
 function sdkGrantsFor(pkgId) {
-  if (!sdkFeatureEnabled() || sdkPkgSuspended(pkgId)) return { streams: [], actions: [], hosts: [], files: [], hooks: [], handlers: [], userHosts: {} };
+  if (!sdkFeatureEnabled() || sdkPkgSuspended(pkgId)) return { streams: [], actions: [], hosts: [], localPorts: [], files: [], hooks: [], handlers: [], userHosts: {} };
   const sw = hub.settings && hub.settings.sdkWidgets;
   const g = sw && sw.grants && typeof sw.grants === 'object' ? sw.grants[pkgId] : null;
   return {
@@ -41,6 +41,8 @@ function sdkGrantsFor(pkgId) {
     streams: (g && Array.isArray(g.streams)) ? g.streams : [],
     actions: (g && Array.isArray(g.actions)) ? g.actions : [],
     hosts: (g && Array.isArray(g.hosts)) ? g.hosts : [],
+    // Ports of a program on this PC the person approved (localPorts), whole numbers only.
+    localPorts: (g && Array.isArray(g.localPorts)) ? g.localPorts.filter(Number.isInteger) : [],
     // The files and folders the person approved, `kind:path` (routes-files.js reads only these).
     files: (g && Array.isArray(g.files)) ? g.files : [],
     hooks: (g && Array.isArray(g.hooks)) ? g.hooks : [],

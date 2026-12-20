@@ -151,6 +151,7 @@ window) does not report errors or pictures yet.
 | `tile` | no | `false` → the widget **lives only in the top bar** (or on Deck keys): it is never offered or placed as a dashboard tile or a widget on the screen, and runs in a hidden service frame instead (`background` is implied). Use it when a tile would only be an empty box, such as a badge that shows device batteries. Honoured only with a capability that runs without a tile (`badge`, `mini`, `topbarButton`, `island: { "dynamic" | "full": true }`, `deck.handlers`), otherwise ignored, so a widget always has somewhere to run. Leave it out (or `true`) for a widget that may also sit on a page. Three choices: page only (no bar capability), bar only (`"tile": false`), both (a bar capability + `"background": true`). A tile already on a page from an older version says where the widget went. Older Xenon ignores the key and still lets it be placed. (v5.3) |
 | `actions` | no | Action categories you request: `media`, `volume`, `audioDevice`, `mic`, `lighting`, `chroma`, `wavelink`, `voicemeeter`, `sonar`, `spotify`, `steam`, `obs`, `discord`, `homeassistant`, `twitch`, `youtube`, `youtubePlayer`, `streamerbot`, `url`, `browser`, `watch`, `tasks`, `soundboard`. *Capability reference* below is generated from the code and is the list that cannot go stale. |
 | `hosts` | no | Up to 8 exact hostnames the widget may reach **through the host-mediated fetch proxy** (see *Network*). Loopback/link-local names are rejected at install time. |
+| `localPorts` | no | Up to 4 ports of **a program on this PC** the widget may read through the host (a game's telemetry, a small server your widget ships): whole numbers from 1024 to 65535, no host name. Read only (GET, or a WebSocket you send short text on). Xenon's own ports and ports where one request can take over the PC are refused. Its own line in the install window. See *A program on this PC*. (next version) |
 | `userHosts` | no | Up to 4 addresses **the user types in**, for servers you can't know in advance (a NAS, Docker, a printer). Each is `{ id, label, scope }` — `id` (`^[a-z0-9][a-z0-9-]{0,40}$`) is what you read the value back under, `label` (≤ 60 chars) is the text above the field, `scope` is `"private"` (default — LAN only) or `"any"`. See *User-supplied addresses*. |
 | `hooks` | no | Up to 8 hook ids (`^[a-z0-9][a-z0-9-]{0,40}$`) the widget may receive local webhook events on (see *Local webhooks*). |
 | `deck` | no | Deck contributions: up to 8 `actions` (macros of ≤ 10 steps, each step restricted to the same low-risk action set as `actions`), up to 8 `states` the widget publishes, and up to 8 `handlers` — Deck keys answered by your own code, with up to 4 declared params each (see *Deck integration* and *Handler actions*). |
@@ -172,7 +173,7 @@ window) does not report errors or pictures yet.
 | `size` | no | The shape your widget is drawn for, so a new tile of it starts in that shape instead of the default span: `"small"` (one value at a glance), `"medium"`, `"wide"` (a short strip), `"tall"` (a full-height column) or `"large"` (the main instrument of a page). Xenon turns it into columns and rows from the screen it lands on: on the 2560x720 Xeneon Edge a `wide` tile is about 750x220 px, on a 1920x1080 monitor it takes more columns. The user can still resize it, so the widget must still recompose at every size. Not a permission; any other value is dropped, and Ambient packages ignore it. (v5.0) |
 | `pump` | no | **The pump screens your widget is drawn for** (the small LCD on an AIO cooler's pump): `true` means round and square, or list them, `["round"]`, `["round", "square", "wide"]`. Your widget then appears among the faces the user can give a pump in Xenon → Screens, and Bit can put it there. It runs as on the dashboard, with the permissions the user approved, and `placement` says `{ where: 'pump', shape }`. Draw for a small, often round screen seen from a metre away: one big thing, nothing near the edge of a round one (keep inside the circle), no taps (nobody touches a pump). Not a permission; any other value is dropped. (v5.3) |
 | `pumpStyle` | no | **Your widget can be a pump screen's style.** With [`pump`](#manifestjson) as well, it is offered beside Xenon and Gauge in Xenon → Screens → the pump → Look, and then draws every line of that screen that shows the readings, the game, the song or the clock (a picture stays the user's own, and a line with a widget of its own keeps it). [`placement.line`](#4c-quater-where-your-widget-is--placement-host--widget-v500) says which line you are drawing, and [`pumpRing`](#4e-quinquies-the-ring-of-lights-around-a-pump--pumpring-widget--host-v53) moves the lights around the screen. Not a permission; any value but `true` is dropped. (v5.3) |
-| `pumpAlerts` | no | **As a pump style, take the pump's alerts your own way.** `"dots"` or `"plain"`: while a notification, a call, a finished timer, a Discord message or a hot PC is on the screen, Xenon draws no card over your widget. It tells you only the kind ([`pumpAlert`](#4e-sexies-the-pumps-alerts-your-way--pumpalert-host--widget-v53)), you show it your way above the band it leaves free at the bottom, and Xenon writes the words there in your line's colours: the title in dots like a lit sign, or in plain type. Kept only with `pumpStyle` and only for a widget that asks for nothing that could take what it learns out of its frame: no `actions`, `hosts`, `userHosts`, `hooks`, `ai`, `storage`/`storageGroup`, `secrets` or `clipboard` (when a message or a call came is news of its own). Otherwise dropped, and Xenon's own card shows. Not a permission. (v5.3) |
+| `pumpAlerts` | no | **As a pump style, take the pump's alerts your own way.** `"dots"` or `"plain"`: while a notification, a call, a finished timer, a Discord message or a hot PC is on the screen, Xenon draws no card over your widget. It tells you only the kind ([`pumpAlert`](#4e-sexies-the-pumps-alerts-your-way--pumpalert-host--widget-v53)), you show it your way above the band it leaves free at the bottom, and Xenon writes the words there in your line's colours: the title in dots like a lit sign, or in plain type. Kept only with `pumpStyle` and only for a widget that asks for nothing that could take what it learns out of its frame: no `actions`, `hosts`, `localPorts`, `userHosts`, `hooks`, `ai`, `storage`/`storageGroup`, `secrets` or `clipboard` (when a message or a call came is news of its own). Otherwise dropped, and Xenon's own card shows. Not a permission. (v5.3) |
 | `icon` | no | **Your widget's own glyph** (v4.11.11), shown on its tab in a tab group and on its result in the "+" panel's search, instead of the generic puzzle. SVG path data in a **24×24 box**, drawn the way every built-in widget icon is drawn: a 2 px round stroke in the text colour. A string, or up to 4 paths as an array; `{ "path": …, "fill": true }` draws a solid glyph instead. Not a permission. A malformed icon is dropped and your package still installs, with the puzzle. See *Widget icon*. |
 | `options` | no | **Your widget's own choices, set from the Store (Installed, Options) and the Xenon menu** (v5.0): what to show, which shape, when. Up to 48 entries; each is `{ id, kind, label }` with `kind` `"toggle"` (`default: true\|false`), `"select"` (2 to 32 `choices` of `{ value, label }`, `default` one of their values; up to 8 before the next version), `"color"` (`default: "#rrggbb"`), `"number"` (a slider: `min`, `max`, `step`, an optional `unit` such as `"%"`, `default` in the range), `"text"` (up to 200 characters, `default` a text), `"sensor"` (one of the PC's sensors, `of` one of `temperature`, `load`, `fan`, `pump`, `power`, `voltage`, `clock`; the value is a sensor id from the `sensors` stream, or `""` for your own pick), `"sensors"` (a list of up to 16 of the PC's sensors, each with a color the person picks; `of` as for `"sensor"`; the label is the words on its add button, such as `"Add sensor"`; the value is `[{ sensor, color }]`, or `null` for your own pick), `"media"` (a picture or video the person picks from their files, `accept` `["image"]`, `["video"]` or both; the value is `{ url, type, width, height }` or `null`), `"timezone"` (an IANA zone such as `"Asia/Tokyo"`, picked from a list with search; `""` is the PC's own), `"place"` (a city the person searches by name, from Open-Meteo's places; `""` is where the PC is, given only to a widget the person allowed the `weather` stream, since it says where the PC is; the value is `{ id, name, lat, lon }`, `id` the Open-Meteo id, or `null` while the PC's place is not known or not allowed) or `"group"` (a heading; any other option names it with `group`). The last six come in the next version; an older Xenon leaves them out. `id` and `value` match `^[a-z][a-zA-Z0-9_-]{0,31}$`; `label` is a string or a map by two-letter language (`{ "en": "Memory", "it": "Memoria" }`), cut at 60 characters. The values arrive in `init.options` and again in an `options` message when they change. Not a permission. A wrong entry is left out and the rest are kept. See *Your own options*. |
 | `fit` | no | `true` → on the desktop and over everything your **box takes the size you ask for** with a `layer` message, instead of the size the user drew, so a counter is as big as its numbers. The menu then hides the size and the merge-into-tabs rows for your widget. Not a permission; ignored on an `ambient` package. See *Sizing your box*. (v5.0) |
@@ -181,7 +182,9 @@ window) does not report errors or pictures yet.
 
 An invalid entry in any of these (a loopback host, an out-of-catalog macro step,
 a malformed id) rejects the **whole manifest** — the package shows up as invalid
-with a reason rather than silently losing capabilities.
+with a reason rather than silently losing capabilities. A `hosts` entry that names this PC
+(`localhost`, `127.x`, `::1`) is refused with its own reason, `loopback_host`:
+no widget can reach this PC, so for a program running on it use a hook (section 7).
 
 The user sees exactly what you request in a permission dialog and can decline.
 Request only what you need — an empty `streams`/`actions` widget renders with a
@@ -467,6 +470,9 @@ than the manifest requested):
   // 1 for the first copy sold, 2 for the next. null for any other copy (yours,
   // a supporter's, a shared code, the trial). See "Your copy number".
   edition: 42,
+  // The ports of a program on this PC the person approved (`localPorts`, next
+  // version). See "A program on this PC".
+  localPorts: [8111],
   // Addresses the user typed into your `userHosts` slots, keyed by slot id.
   // Only slots they actually filled appear. See "User-supplied addresses".
   userHosts: {
@@ -1614,8 +1620,6 @@ if (m.type === 'data' && m.stream === 'notificationCount') {
 - It counts what Windows still shows, every app included (the apps the person
   hid from Xenon's Notifications tile too), like the badge on the taskbar.
 
-### 3d. `lang` — host → widget (v4.11.8)
-
 ### 3c-octies. Files on this PC — `files` (next version)
 
 A widget may read files and folders the person keeps on this PC: a to-do list
@@ -1675,6 +1679,8 @@ if (m.type === 'file_result') {
 - **Text only**, up to 1 MB a file. Render it with `textContent`.
 - **No watching from the PC's side**: ask again on a beat and send `since`;
   an unchanged file costs one look at its date.
+
+### 3d. `lang` — host → widget (v4.11.8)
 
 The `init` payload carries `lang` (the dashboard's language code). It is also
 **pushed whenever the user changes the language**, so a widget already on screen
@@ -2803,10 +2809,10 @@ ffmpeg. A new pick is a new `url`.
 `color`, `number`, `text`, `sensor`, `sensors`, `media`, `timezone` and `place` come in the next version (a Xenon before it leaves them out
 of the panel and of `init.options`), as do selects of more than 8 choices and up to 48 options.
 
-
-```js
 The values come in `init.options`, and in an `options` message whenever the user
 (or another copy of your widget) changes one:
+
+```js
 // host → widget
 { xenonSdk: 1, type: 'options', values: { form: 'min', ping: true } }
 ```
@@ -3786,6 +3792,10 @@ Rules (enforced server-side against your **manifest**, not just your grant):
   targets (RFC1918 IPs, `*.local`, single-label names) — LAN gear rarely has TLS.
 - Loopback and link-local are unreachable, even via DNS rebinding — a hostname
   that resolves to `127.0.0.1`/`169.254.*` fails at connect time.
+  A program on the user's own PC (a local server, a game's stats port) is
+  read by its port instead: see *A program on this PC* (6a), or have it push
+  to your widget through a hook (section 7). The sandbox check lists such an
+  address in your code as `local_program`.
 - Redirects are **not** followed (you get `status` + `location` and decide).
 - Request headers are limited to `accept`, `accept-language`, `content-type`,
   `authorization` and custom `x-*` names.
@@ -3810,6 +3820,57 @@ never read `init.limits` can still step down and try again.
 
 To poll an API, simply `setInterval` + `fetch` in your widget — data streams and
 your visibility already gate how often you actually run.
+
+### 6a. A program on this PC — `localPorts` (next version)
+
+Some data comes from a program on the same PC: a game's telemetry
+(`http://localhost:8111`), a small music server your widget ships, a local
+build tool. Declare its port, and the person approves it on its own line in
+the install window ("It can read a program on this PC: port 8111"):
+
+```json
+"localPorts": [8111]
+```
+
+Then ask the host as for any fetch, on `localhost`, `127.0.0.1` or `[::1]`:
+
+```js
+window.parent.postMessage({ xenonSdk: 1, type: 'fetch', id: 1,
+  url: 'http://localhost:8111/state', headers: { Accept: 'application/json' } }, '*');
+```
+
+For a WebSocket, the host holds the connection and passes its messages in:
+
+```js
+window.parent.postMessage({ xenonSdk: 1, type: 'socket', op: 'open', id: 2, url: 'ws://localhost:16329/' }, '*');
+// { type: 'socket_result', id: 2, op: 'open', ok: true, socket: 'ls_…' }
+// { type: 'socket_event', socket: 'ls_…', event: 'message', data: '…' }   // binary: base64, binary: true
+// { type: 'socket_event', socket: 'ls_…', event: 'close', reason: '…' }
+window.parent.postMessage({ xenonSdk: 1, type: 'socket', op: 'send', id: 3, socket: 'ls_…', data: '{"subscribe":true}' }, '*');
+window.parent.postMessage({ xenonSdk: 1, type: 'socket', op: 'close', id: 4, socket: 'ls_…' }, '*');
+```
+
+With `xenon-client.js`: `xenon.fetch('http://localhost:8111/state')` and
+`const s = xenon.socket('ws://localhost:16329/'); s.on('message', fn); s.send(text)`.
+`init.localPorts` lists the ports the person approved.
+
+Rules (enforced by the engine against your manifest and the person's approval):
+
+- Only a declared port the person approved (`port_not_granted` otherwise), on
+  plain `http://` or `ws://`. Approving `hosts` never approves a port.
+- Read only: `GET`, no body, and `Accept` is the one header you may set
+  (`local_read_only`, `bad_headers` otherwise); Xenon adds only its own `User-Agent`. No secrets are added.
+- A WebSocket takes text of at most 1 KB, one message a second
+  (`rate_limited`), at most 4 open per widget; up to 30 incoming messages a
+  second reach you, the rest are dropped. It closes when your widget leaves
+  the page, when the person pauses or removes your widget, and when Xenon stops.
+- Refused at install and at every request: ports below 1024, Xenon's own ports,
+  and ports where one request can take over the PC (Docker 2375/2376, adb 5037,
+  WinRM 5985/5986, DevTools 9222, the Node inspector 9229). A program that
+  answers as Xenon is never sent your request (`blocked_address`).
+- On a paired phone the request still runs on the PC: it is the PC's program.
+- A new port in an update waits for the person's approval, like any new
+  permission. A Store listing that uses `localPorts` must name the program.
 
 ### 6b. User-supplied addresses — `userHosts`
 

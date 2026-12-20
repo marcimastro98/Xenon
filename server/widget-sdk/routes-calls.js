@@ -9,6 +9,8 @@ const sdkStore = require('../store-catalog/sdk-store.js');
 const { sdkSecretsLoad, sdkStoreLoad, sdkStoreSave, sdkSecretsSave } = require('./store-files.js');
 const { sdkFetchGateAcquire, sdkStoreGateOk, sdkHookGateOk } = require('./request-gates.js');
 const sdkProxy = require('../sdk-proxy.js');
+const { localPortRefusal } = require('./local-ports.js');
+const { fetchLocalPort } = require('./local-port-fetch.js');
 const { broadcastSSE, sseClients } = require('../http/sse-clients.js');
 
 /** @type {Record<string, (req: any, res: any, context: any, engine?: any) => Promise<void>>} */
@@ -60,9 +62,14 @@ const branches = {
       // they approved this one. Enforce it here too, not only in the client bridge
       // — the route is reachable without a mounted widget frame. A filled slot IS
       // the user's consent (they typed that address), so it needs no second grant.
-      let host = '';
-      try { host = new URL(v.url).hostname.toLowerCase().replace(/\.$/, ''); } catch { /* v.url already validated */ }
-      if (!grants.hosts.includes(host) && !filled.hosts.includes(host)) { json({ ok: false, error: 'host_not_granted' }); return; }
+      // A program on this PC: its own consent (`localPorts`), and the port checked again now.
+      if (v.localPort) {
+        if (!grants.localPorts.includes(v.localPort) || localPortRefusal(v.localPort)) { json({ ok: false, error: 'port_not_granted' }); return; }
+      } else {
+        let host = '';
+        try { host = new URL(v.url).hostname.toLowerCase().replace(/\.$/, ''); } catch { /* v.url already validated */ }
+        if (!grants.hosts.includes(host) && !filled.hosts.includes(host)) { json({ ok: false, error: 'host_not_granted' }); return; }
+      }
       // Secret injection: replace {{secret:NAME}} placeholders in the (already
       // validated) url/headers/body with the package's stored secrets, so the
       // real API key lives server-side and never rode through the sandboxed
@@ -71,7 +78,7 @@ const branches = {
       // request) and re-checks headers for CRLF.
       // v.ok was checked above: v is the request.
       let outReq = /** @type {import('./proxy-request.js').ProxyRequest} */ (v);
-      if (pkg.secrets === true && grants.secrets) {
+      if (pkg.secrets === true && grants.secrets && !v.localPort) {
         const rs = sdkStore.resolveProxySecrets(v, sdkSecretsLoad(pkgId), pkg.hosts.concat(filled.hosts));
         if (!rs.ok) { json({ ok: false, error: rs.error }); return; }
         outReq = rs.req;
@@ -79,7 +86,9 @@ const branches = {
       const release = sdkFetchGateAcquire(pkgId);
       if (!release) { json({ ok: false, error: 'rate_limited' }); return; }
       try {
-        const r = await sdkProxy.proxyFetch({ ...outReq, maxBytes: sdkProxy.PROXY_MAX_FETCH_BYTES });
+        const r = outReq.localPort
+          ? await fetchLocalPort(outReq, sdkProxy.PROXY_MAX_FETCH_BYTES)
+          : await sdkProxy.proxyFetch({ ...outReq, maxBytes: sdkProxy.PROXY_MAX_FETCH_BYTES });
         const textual = sdkProxy.isTextualContentType(r.contentType);
         json({
           ok: true,
