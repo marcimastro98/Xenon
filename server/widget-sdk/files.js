@@ -21,6 +21,9 @@ const SECRET_NAMES = new Set([
   'com.marcimastro98.xenon',
 ]);
 const SECRET_RUNS = [['google', 'chrome'], ['microsoft', 'edge'], ['microsoft', 'protect'], ['microsoft', 'vault']];
+// Browser folders as each system names them (macOS: "Microsoft Edge", "Google Chrome", "Arc",
+// "com.operasoftware.Opera"; Windows: "Opera Software"; Linux: "google-chrome", "BraveSoftware").
+const SECRET_PREFIXES = ['microsoft edge', 'google chrome', 'google-chrome', 'chrome', 'brave', 'opera', 'com.operasoftware', 'arc'];
 const SECRET_NAME_RE = /^xenon-backup-.*\.json$/i;   // Xenon's settings exports (settings/routes.js, server.js)
 
 const stepsOf = (p) => p.split(/[\\/]+/).filter(Boolean).map((s) => s.toLowerCase());
@@ -28,7 +31,7 @@ const stepsOf = (p) => p.split(/[\\/]+/).filter(Boolean).map((s) => s.toLowerCas
 function secretPlace(abs) {
   const steps = stepsOf(abs);
   if (SECRET_NAME_RE.test(steps[steps.length - 1] || '')) return true;
-  if (steps.some((s) => SECRET_NAMES.has(s))) return true;
+  if (steps.some((s) => SECRET_NAMES.has(s) || SECRET_PREFIXES.some((p) => s === p || s.startsWith(`${p} `) || s.startsWith(`${p}-`) || s.startsWith(`${p}.`)))) return true;
   if (SECRET_RUNS.some((run) => steps.some((_, i) => run.every((step, j) => steps[i + j] === step)))) return true;
   const base = ['AppData', 'Runtime'].map((m) => macroDir(m)).find((d) => d && inside(abs, d));
   return stepsOf(base ? path.relative(base, abs) : abs).some((s) => s.startsWith('.'));
@@ -106,6 +109,8 @@ async function readDeclared(files, asked, since) {
   if (!await allowed(real)) return { ok: false, error: 'not_declared' };
   const st = await fs.promises.stat(real).catch(() => null);
   if (!st) return { ok: false, error: 'missing', path: shown(abs) };
+  // A folder is listed only when a declared folder covers it: a path declared as a file never lists.
+  if (st.isDirectory() && !declaredFor(real, realDeclared.filter((d) => d.kind === 'folder'))) return { ok: false, error: 'not_a_file', path: shown(abs) };
   if (st.isDirectory()) return { ok: true, kind: 'folder', path: shown(abs), mtimeMs: st.mtimeMs, ...await folderEntries(real) };
   if (!st.isFile()) return { ok: false, error: 'not_a_file', path: shown(abs) };
   return readFileAt(abs, since, allowed);

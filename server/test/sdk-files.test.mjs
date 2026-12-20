@@ -142,7 +142,8 @@ test('the settings cleaner keeps the approved paths and drops anything else', ()
 test('keys, browser profiles and Xenon backups are never read, even inside a declared folder', async () => {
   const { inside } = tree();
   for (const rel of ['.ssh/id_ed25519', '.config/gcloud/creds.json', '.env', 'app/.git/config', 'Google/Chrome/Default/Login Data',
-    'BraveSoftware/x.txt', 'Microsoft/Protect/key', 'KeePassXC/db.txt', 'xenon-backup-2026-12-20.json']) {
+    'BraveSoftware/x.txt', 'Microsoft/Protect/key', 'KeePassXC/db.txt', 'xenon-backup-2026-12-20.json',
+    'Microsoft Edge/Default/History', 'Google Chrome/Local State', 'Arc/User Data/x', 'com.operasoftware.Opera/x', 'Opera Software/x']) {
     const f = path.join(inside, rel);
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, 'secret');
@@ -166,4 +167,10 @@ test('a declared folder that is a link to a home reads nothing', { skip: process
   const declared = [{ kind: 'folder', path: named(toHome) }];
   assert.equal(normalizeManifestFiles(declared).ok, true, 'the name alone looks fine');
   assert.equal((await readDeclared(declared, named(toHome))).error, 'not_declared');
+});
+
+test('a path declared as a file never lists a folder', async () => {
+  const { inside } = tree();
+  const r = await readDeclared([{ kind: 'file', path: named(inside) }], named(inside));
+  assert.equal(r.error, 'not_a_file');
 });
