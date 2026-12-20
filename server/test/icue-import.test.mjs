@@ -209,6 +209,7 @@ test('convert: files a package cannot hold are left out and listed, never a fail
 test('convert: env.js declares the globals iCUE declares, with accessors for the bridge', () => {
   const res = convertIcueWidget(widget());
   const env = Buffer.from(res.files.find((f) => f.path === 'xenon-icue/env.js').data, 'base64').toString('utf8');
+  assert.match(env, /window\.device = \{ deviceId: "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}" \};/, "iCUE's device, a UUID without braces");
   for (const decl of ['let iCUE_initialized = false;', 'let icueEvents =', 'let pluginSensorsdataprovider_initialized = false;',
     'let pluginSensorsdataproviderEvents =', 'function tick()', 'pluginSensorsdataprovider_initialized: { get:']) {
     assert.ok(env.includes(decl), decl);

@@ -7,6 +7,7 @@
 // declares the globals iCUE's own bootstrap declares and carries what the import learned.
 // The report lists everything that will not work, for the user to see before installing. Pure.
 
+const crypto = require('node:crypto');
 const { hostsOf } = require('./hosts.js');
 const { normalizeManifestFiles } = require('../widget-sdk/manifest-files.js');
 const { normalizeAssetRelPath } = require('../widget-sdk/package-assets.js');
@@ -89,11 +90,19 @@ function servable(relPath) {
   return normalizeAssetRelPath(relPath) === relPath;
 }
 
+// A UUID without braces, as iCUE gives one, the same for a widget each time it is converted.
+function deviceIdOf(id) {
+  const h = crypto.createHash('sha256').update(`xenon-icue-device:${id}`).digest('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+}
+
 function envSource(config) {
   const lines = [
     '// Written by the Xenon iCUE import. The globals iCUE declares before a widget runs.',
     'let iCUE_initialized = false;',
     `let uniqueId = ${JSON.stringify(config.uniqueId)};`,
+    // iCUE's `device` (device-object.md): the screen showing the widget, known before its scripts run.
+    `window.device = { deviceId: ${JSON.stringify(deviceIdOf(config.uniqueId))} };`,
     'let icueEvents = { onDataUpdated: null, onICUEInitialized: null, onUpdateRequested: null };',
     'let tick_offset = 0;',
     'let tick_start = Date.now();',
