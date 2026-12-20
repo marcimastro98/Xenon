@@ -7,7 +7,6 @@
 // declares the globals iCUE's own bootstrap declares and carries what the import learned.
 // The report lists everything that will not work, for the user to see before installing. Pure.
 
-const path = require('node:path');
 const { hostsOf } = require('./hosts.js');
 const { normalizeManifestFiles } = require('../widget-sdk/manifest-files.js');
 const { normalizeAssetRelPath } = require('../widget-sdk/package-assets.js');
