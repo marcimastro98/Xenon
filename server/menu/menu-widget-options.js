@@ -7,7 +7,10 @@
 //
 // st.packages: [{ id, fit, options, optionValues }] (server.js _layerCatalog)
 
-const { k, run, choiceRow } = require('./menu-rows.js');
+const { k, run, open, choiceRow } = require('./menu-rows.js');
+
+// What the menu draws itself; a color, a number, a text or a sensor is set in the Store's Installed list.
+const DRAWN_HERE = Object.freeze(['toggle', 'select', 'group']);
 
 const packageOf = (w, st) => (w.kind === 'sdk' ? (st.packages || []).find((p) => p.id === w.pkg) || null : null);
 const words = (label) => (typeof label === 'string' ? { text: label } : { langs: label });
@@ -44,6 +47,9 @@ function optionRows(w, st, id) {
     } else if (o === toggles[0]) {
       rows.push(checksRow(id('opt-shows'), toggles, groups, values, set));
     }
+  }
+  if (declared.some((o) => !DRAWN_HERE.includes(o.kind))) {
+    rows.push({ kind: 'button', id: id('opt-more'), label: k('wopt_more'), sub: k('wopt_more_sub'), action: k('xmenu_open'), act: open('store:__installed'), closes: true });
   }
   return rows;
 }

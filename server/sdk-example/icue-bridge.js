@@ -70,15 +70,22 @@
 
   const FALLBACK = { switch: false, textfield: '', color: '#ffffff', 'media-selector': '' };
 
+  // The value the person chose in Xenon, or undefined where iCUE's own default applies: a list on
+  // Automatic, a sensor left to the widget, a color, number or text whose default is worked out
+  // at run time and that was not changed (`untouched`, its option's own default).
+  function chosenOf(prop) {
+    if (!prop.option || !Object.prototype.hasOwnProperty.call(state.options, prop.option)) return undefined;
+    const chosen = state.options[prop.option];
+    if (prop.keys) return chosen === 'auto' ? undefined : prop.keys[Number(String(chosen).slice(1))];
+    if (prop.type === 'switch') return chosen === true;
+    if (prop.type === 'sensors-combobox' && chosen === '') return undefined;
+    if ('untouched' in prop && chosen === prop.untouched) return undefined;
+    return chosen;
+  }
+
   function valueOf(prop) {
-    if (prop.option && Object.prototype.hasOwnProperty.call(state.options, prop.option)) {
-      const chosen = state.options[prop.option];
-      if (prop.type === 'switch') return chosen === true;
-      if (prop.keys) {
-        const i = Number(String(chosen).slice(1));
-        if (prop.keys[i] !== undefined) return prop.keys[i];
-      }
-    }
+    const chosen = chosenOf(prop);
+    if (chosen !== undefined) return chosen;
     const v = evaluate(prop.default);
     if (v !== undefined) return v;
     if (prop.type === 'slider') return typeof prop.min === 'number' ? prop.min : 0;

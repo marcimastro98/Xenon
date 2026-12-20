@@ -12,8 +12,9 @@ async function run(d, action) {
   if (!store || typeof store.set !== 'function') return { ok: false, error: 'unavailable' };
   const widget = String((action && action.widget) || '').trim();
   const option = String((action && action.option) || '').trim();
-  const value = String((action && action.value) || '').trim();
-  if (!widget || !option || !value) return { ok: false, error: 'bad_option' };
+  // Not trimmed and possibly empty: a text option keeps what was typed, a sensor '' is the widget's own pick.
+  const value = typeof action?.value === 'string' ? action.value : '';
+  if (!widget || !option) return { ok: false, error: 'bad_option' };
   return store.set(widget, option, value);
 }
 

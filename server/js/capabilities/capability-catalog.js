@@ -846,17 +846,17 @@ const CAPABILITIES = [
     params: [
       { name: 'widget', kind: 'text', maxLen: 48 },
       { name: 'option', kind: 'text', maxLen: 32 },
-      { name: 'value', kind: 'text', maxLen: 32 },
+      { name: 'value', kind: 'text', maxLen: 200, optional: true },
     ],
     capability: {
       domain: 'layers', risk: 'safe', requires: 'widgetOptions',
       ai: {
         name: 'set_widget_option',
-        description: 'Change one of the choices an installed Store widget offers about itself, the same switches and lists its panel in the Xenon menu and its Options in the Store (Installed) show: which readings a counter shows, its shape, its mode, a part shown or hidden. It works wherever the widget is, a dashboard tile included. list_widget_options gives every widget’s options with their ids, choices and current values. A switch takes "on" or "off", a list one of its choice values. Error "bad_option": that widget has no such option or value; "unknown_widget": no installed widget with that id.',
+        description: 'Change one of the choices an installed Store widget offers about itself, the same switches and lists its panel in the Xenon menu and its Options in the Store (Installed) show: which readings a counter shows, its shape, its mode, a part shown or hidden. It works wherever the widget is, a dashboard tile included. list_widget_options gives every widget’s options with their ids, choices and current values. A switch takes "on" or "off", a list one of its choice values, a color "#rrggbb", a number one between its min and max, a text the text (up to 200 characters), a sensor a sensor id from the readings ("" lets the widget pick). Error "bad_option": that widget has no such option or value; "unknown_widget": no installed widget with that id.',
         params: {
           widget: 'The installed widget package id, e.g. "alibi"',
           option: 'The option id, as list_widget_options gives it',
-          value: '"on" or "off" for a switch, or one of the choice values for a list',
+          value: '"on" or "off" for a switch, a choice value for a list, "#rrggbb" for a color, a number for a number, the text for a text, a sensor id for a sensor',
         },
       },
     },
@@ -869,7 +869,7 @@ const CAPABILITIES = [
       domain: 'layers', risk: 'safe', requires: 'widgetOptions',
       ai: {
         name: 'list_widget_options',
-        description: 'List the installed Store widgets that offer choices about themselves (switches and lists: which parts or readings they show, their shape, their mode), with each option’s id, kind, choices and current value. Call it before set_widget_option, and for "what can I change in my widget" or "hide the title of my widget".',
+        description: 'List the installed Store widgets that offer choices about themselves (switches, lists, colors, numbers, texts and sensors: which parts or readings they show, their shape, their mode, their colors), with each option’s id, kind, choices or range and current value. Call it before set_widget_option, and for "what can I change in my widget" or "hide the title of my widget".',
         params: {},
       },
     },

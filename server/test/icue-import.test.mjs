@@ -94,16 +94,38 @@ test('html: inline scripts move to files, the bridge comes first, shared files a
   assert.deepEqual(rewriteHtml('<img src="../../x.png">', { headScripts: [] }).outside, ['../../x.png']);
 });
 
-test('options: switches and short lists become Xenon options, the rest keep their default', () => {
+test('options: every iCUE setting of a known kind becomes a Xenon option, in its group', () => {
   const { options, properties, kept } = toOptions(readProperties(PAGE), readGroups(PAGE), TRANSLATIONS);
-  assert.deepEqual(options.map((o) => [o.id, o.kind]), [['group0', 'group'], ['showUnits', 'toggle'], ['digits', 'select']]);
+  assert.deepEqual(options.map((o) => [o.id, o.kind]),
+    [['group0', 'group'], ['selectedSensorId', 'sensor'], ['showUnits', 'toggle'], ['digits', 'select'], ['accentColor', 'color']]);
   assert.deepEqual(options[0].label, { en: 'Gauge settings', it: 'Impostazioni' });
-  assert.equal(options[1].group, 'group0');
-  assert.equal(options[1].default, true);
-  assert.deepEqual(options[2].choices.map((c) => c.value), ['c0', 'c1']);
-  assert.equal(options[2].default, 'c1');
+  assert.deepEqual(options.slice(1, 4).map((o) => o.group), ['group0', 'group0', 'group0']);
+  assert.equal(options[1].of, 'temperature', "the sensor list offers the readings of the widget's default");
+  assert.equal(options[2].default, true);
+  assert.deepEqual(options[3].choices.map((c) => c.value), ['c0', 'c1']);
+  assert.equal(options[3].default, 'c1');
+  assert.equal(options[4].default, '#FF8800');
   assert.deepEqual(properties.find((p) => p.name === 'digits').keys, ['0', '1']);
-  assert.deepEqual(kept, [{ name: 'selectedSensorId', type: 'sensors-combobox' }, { name: 'accentColor', type: 'color' }]);
+  assert.deepEqual(kept, []);
+});
+
+test('options: a slider is a number, a text a text, and a default worked out at run time stays automatic', () => {
+  const page = `<!DOCTYPE html><html><head>
+    <meta name="x-icue-property" content="size" data-label="'Size'" data-type="slider" data-default="40" data-min="10" data-max="90" data-step="5" data-unit-label="'%'">
+    <meta name="x-icue-property" content="brand" data-label="'Brand'" data-type="textfield" data-default="tr('Hello')">
+    <meta name="x-icue-property" content="format" data-label="'Format'" data-type="tab-buttons" data-default="iCUE.default24HourFormat()"
+      data-values="[{'key':'12','value':'12h'},{'key':'24','value':'24h'}]">
+    <meta name="x-icue-property" content="zone" data-label="'Zone'" data-type="combobox" data-default="iCUE.defaultTimeZone()" data-values="iCUE.allTimeZones()">
+  </head><body></body></html>`;
+  const { options, properties, kept } = toOptions(readProperties(page), [], {});
+  const [size, brand, format] = options;
+  assert.deepEqual([size.kind, size.min, size.max, size.step, size.unit, size.default], ['number', 10, 90, 5, '%', 40]);
+  assert.deepEqual([brand.kind, brand.default], ['text', '']);
+  assert.equal(properties.find((p) => p.name === 'brand').untouched, '', 'left as it is, the bridge translates it');
+  assert.deepEqual(format.choices.map((c) => c.value), ['auto', 'c0', 'c1']);
+  assert.equal(format.default, 'auto');
+  assert.equal(format.choices[0].label.it, 'Automatico');
+  assert.deepEqual(kept, [{ name: 'zone', type: 'combobox' }], 'a list worked out at run time is not one yet');
 });
 
 test('fonts: an iCUE built-in font becomes the shipped open one, per subset, with a relative URL', () => {

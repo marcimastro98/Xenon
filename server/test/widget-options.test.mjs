@@ -69,6 +69,33 @@ test('applyChange: on/off for a switch, a declared value for a list, null for an
   assert.equal(Options.applyChange(declared, {}, 'nope', 'on'), null);
 });
 
+test('color, number, text and sensor options: defaults kept in range, values checked', () => {
+  const declared = Options.normalizeDeclared([
+    { id: 'tint', kind: 'color', label: 'Tint', default: '#F80' },
+    { id: 'size', kind: 'number', label: 'Size', min: 10, max: 90, step: 5, default: 200, unit: '%' },
+    { id: 'bad', kind: 'number', label: 'Bad', min: 5, max: 5 },
+    { id: 'note', kind: 'text', label: 'Note', default: 'Hi\u0007' },
+    { id: 'probe', kind: 'sensor', label: 'Probe', of: 'temperature' },
+    { id: 'odd', kind: 'sensor', label: 'Odd', of: 'smell' },
+  ]);
+  assert.deepEqual(declared.map((o) => o.id), ['tint', 'size', 'note', 'probe', 'odd']);
+  assert.deepEqual(Options.resolve(declared, {}), { tint: '#ff8800', size: 90, note: 'Hi', probe: '', odd: '' });
+  assert.equal(declared[3].of, 'temperature');
+  assert.equal(declared[4].of, undefined);
+  assert.equal(Options.applyChange(declared, {}, 'tint', '#00FF00').tint, '#00ff00');
+  assert.equal(Options.applyChange(declared, {}, 'tint', 'green'), null);
+  assert.equal(Options.applyChange(declared, {}, 'size', '35').size, 35);
+  assert.equal(Options.applyChange(declared, {}, 'size', '95'), null, 'past its max');
+  assert.equal(Options.applyChange(declared, {}, 'size', ''), null);
+  assert.equal(Options.applyChange(declared, {}, 'note', '').note, '');
+  assert.equal(Options.applyChange(declared, {}, 'note', 'x'.repeat(201)), null);
+  assert.equal(Options.applyChange(declared, {}, 'probe', 'lpc/cpu/temp#0').probe, 'lpc/cpu/temp#0');
+  assert.equal(Options.applyChange(declared, {}, 'probe', '../etc'), null);
+  assert.deepEqual(Options.describe(declared, Options.resolve(declared, {}))[1], { id: 'size', kind: 'number', label: 'Size', value: 90, min: 10, max: 90, step: 5, unit: '%' });
+  assert.deepEqual(Options.normalizeStored({ w1: { size: 35, note: 'two words', tint: '#00ff00', bad: 'a\nb', inf: Infinity } }),
+    { w1: { size: 35, note: 'two words', tint: '#00ff00' } });
+});
+
 test('the stored file is shape-checked: bad package ids, ids and values are dropped', () => {
   assert.deepEqual(Options.normalizeStored({ alibi: { fps: false, form: 'min', bad: { x: 1 }, 'Up': true }, '../x': { a: true }, list: [] }), { alibi: { fps: false, form: 'min' } });
   assert.deepEqual(Options.normalizeStored([1, 2]), {});
@@ -117,8 +144,11 @@ test('the widgetOption capability passes plain strings through and refuses missi
   const calls = [];
   const d = { widgetOptions: { set: async (...a) => { calls.push(a); return { ok: true }; } } };
   assert.deepEqual(await capability.run(d, { widget: 'alibi', option: 'ping', value: 'on' }), { ok: true });
-  assert.deepEqual(calls, [['alibi', 'ping', 'on']]);
-  assert.deepEqual(await capability.run(d, { widget: 'alibi', option: 'ping' }), { ok: false, error: 'bad_option' });
+  assert.deepEqual(await capability.run(d, { widget: 'alibi', option: 'note', value: ' two words ' }), { ok: true });
+  assert.deepEqual(await capability.run(d, { widget: 'alibi', option: 'sensor' }), { ok: true });
+  assert.deepEqual(calls, [['alibi', 'ping', 'on'], ['alibi', 'note', ' two words '], ['alibi', 'sensor', '']],
+    'a text keeps its spaces; no value is an empty one, which the store checks against the option');
+  assert.deepEqual(await capability.run(d, { widget: 'alibi', value: 'on' }), { ok: false, error: 'bad_option' });
   assert.deepEqual(await capability.run({}, { widget: 'alibi', option: 'ping', value: 'on' }), { ok: false, error: 'unavailable' });
 });
 

@@ -54,6 +54,7 @@ function readProperties(html) {
       min: numberOf(a['data-min']),
       max: numberOf(a['data-max']),
       step: numberOf(a['data-step']),
+      unit: labelOf(a['data-unit-label']),
     });
   }
   return props;

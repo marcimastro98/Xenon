@@ -9,8 +9,15 @@
 const { literalOf } = require('./expressions.js');
 
 const OPTION_ID_RE = /^[a-z][a-zA-Z0-9_-]{0,31}$/;
-const MAX_OPTIONS = 32;
-const MAX_CHOICES = 8;
+const MAX_OPTIONS = 48;
+const MAX_CHOICES = 32;
+// The first choice of a list whose iCUE default is worked out when the widget runs (the PC's
+// 24-hour setting): the bridge then works it out the same way. In Xenon's languages.
+const AUTOMATIC = Object.freeze({
+  en: 'Automatic', it: 'Automatico', de: 'Automatisch', es: 'Automático', fr: 'Automatique', ja: '自動',
+  ko: '자동', nl: 'Automatisch', pt: 'Automático', ru: 'Автоматически', zh: '自动',
+});
+const SENSOR_TYPES = Object.freeze(['temperature', 'load', 'fan', 'pump', 'power', 'voltage']);
 // iCUE's translation codes against the two-letter codes of Xenon's languages.
 const LANGS = Object.freeze({
   en: 'en', de: 'de', es: 'es', fr: 'fr', it: 'it', ja: 'ja', ko: 'ko', pt: 'pt', ru: 'ru', zh_CN: 'zh',
@@ -48,27 +55,63 @@ function valuesOf(desc) {
   return out;
 }
 
-function optionFor(prop, optionId, translations) {
-  const label = labelOf(prop.label, translations) || prop.name;
-  if (prop.type === 'switch') {
-    return { option: { id: optionId, kind: 'toggle', label, default: literalOf(prop.default) === true } };
-  }
-  if (prop.type !== 'combobox' && prop.type !== 'tab-buttons') return null;
-  const values = valuesOf(prop.values);
-  if (!values || values.length < 2 || values.length > MAX_CHOICES) return null;
+// A list (combobox, tab-buttons; a switch whose default is worked out at run time): its keys,
+// and an Automatic first choice when the default is not a plain value.
+function listFor(prop, base, translations, values) {
+  const auto = literalOf(prop.default) === undefined && prop.default !== null;
+  if (!values || values.length < (auto ? 1 : 2) || values.length + (auto ? 1 : 0) > MAX_CHOICES) return null;
   const choices = values.map((v, i) => ({ value: `c${i}`, label: labelOf(v.label, translations) || v.key }));
   const def = values.findIndex((v) => v.key === literalOf(prop.default));
   return {
-    option: { id: optionId, kind: 'select', label, choices, default: `c${Math.max(def, 0)}` },
+    option: {
+      ...base, kind: 'select',
+      choices: auto ? [{ value: 'auto', label: AUTOMATIC }, ...choices] : choices,
+      default: auto ? 'auto' : `c${Math.max(def, 0)}`,
+    },
     keys: values.map((v) => v.key),
   };
 }
 
+const unitOf = (prop) => (typeof prop.unit?.v === 'string' ? prop.unit.v.trim().slice(0, 8) : '');
+
+// A color, a number or a text keeps a default worked out at run time (a translated text) by
+// leaving the option's own default as it is: the bridge works it out while it is unchanged.
+function valueFor(prop, base) {
+  const lit = literalOf(prop.default);
+  if (prop.type === 'color') return { option: { ...base, kind: 'color', default: typeof lit === 'string' ? lit : '#ffffff' } };
+  if (prop.type === 'textfield') return { option: { ...base, kind: 'text', default: typeof lit === 'string' ? lit : '' } };
+  if (prop.type === 'slider' && typeof prop.min === 'number' && typeof prop.max === 'number' && prop.min < prop.max) {
+    const unit = unitOf(prop);
+    return {
+      option: {
+        ...base, kind: 'number', min: prop.min, max: prop.max, step: prop.step > 0 ? prop.step : 1,
+        default: typeof lit === 'number' ? lit : prop.min, ...(unit ? { unit } : {}),
+      },
+    };
+  }
+  if (prop.type === 'sensors-combobox') {
+    const of = prop.default?.fn === 'defaultSensor' && SENSOR_TYPES.includes(prop.default.args?.[0]) ? prop.default.args[0] : '';
+    return { option: { ...base, kind: 'sensor', ...(of ? { of } : {}) } };
+  }
+  return null;
+}
+
+function optionFor(prop, optionId, translations) {
+  const base = { id: optionId, label: labelOf(prop.label, translations) || prop.name };
+  if (prop.type === 'switch') {
+    const lit = literalOf(prop.default);
+    if (lit !== undefined || prop.default === null) return { option: { ...base, kind: 'toggle', default: lit === true } };
+    return listFor(prop, base, translations, [{ key: true, label: { v: 'On' } }, { key: false, label: { v: 'Off' } }]);
+  }
+  if (prop.type === 'combobox' || prop.type === 'tab-buttons') return listFor(prop, base, translations, valuesOf(prop.values));
+  return valueFor(prop, base);
+}
+
 /**
  * @typedef {{ name: string, type: string, label: object|null, default: object|null, values: object|null,
- *   min?: number, max?: number, step?: number }} IcueProperty  one `x-icue-property` (html.js)
+ *   min?: number, max?: number, step?: number, unit?: object|null }} IcueProperty  one `x-icue-property` (html.js)
  * @typedef {{ name: string, type: string, default: object|null, min?: number, option?: string,
- *   keys?: string[] }} BridgeProperty  what the frame's bridge gets for it
+ *   keys?: Array<string|boolean>, untouched?: string|number }} BridgeProperty  what the frame's bridge gets for it
  */
 
 /**
@@ -85,12 +128,15 @@ function toOptions(props, groups, translations) {
   props.forEach((prop, i) => {
     /** @type {BridgeProperty} */
     const entry = { name: prop.name, type: prop.type, default: prop.default, ...(prop.min !== undefined ? { min: prop.min } : {}) };
+    // A default worked out at run time stays the bridge's to work out while the option is untouched.
+    const fixed = literalOf(prop.default) !== undefined || prop.default === null;
     const id = OPTION_ID_RE.test(prop.name) && !usedIds.has(prop.name) ? prop.name : `p${i}`;
     const res = options.length < MAX_OPTIONS ? optionFor(prop, id, translations) : null;
     if (res) {
       usedIds.add(id);
       entry.option = id;
       if (res.keys) entry.keys = res.keys;
+      if (!fixed && res.option.kind !== 'select') entry.untouched = res.option.default ?? '';
       made.set(prop.name, res.option);
     } else kept.push({ name: prop.name, type: prop.type });
     properties.push(entry);
@@ -102,7 +148,7 @@ function toOptions(props, groups, translations) {
     options.push({ id: gid, kind: 'group', label: labelOf(g.title, translations) || gid });
     for (const name of names) {
       const opt = made.get(name);
-      options.push(opt.kind === 'toggle' ? { ...opt, group: gid } : opt);
+      options.push({ ...opt, group: gid });
       made.delete(name);
     }
   });

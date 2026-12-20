@@ -1830,14 +1830,14 @@
     const reply = (ok, error) => post(entry, { type: 'option_result', id: reqId, ok, error });
     const pkg = packageById(entry.pkgId);
     if (!pkg || !Array.isArray(pkg.options) || !pkg.options.length) { reply(false, 'not_allowed'); return; }
-    if (typeof msg.option !== 'string' || typeof msg.value !== 'string') { reply(false, 'bad_request'); return; }
+    if (typeof msg.option !== 'string' || !['string', 'number'].includes(typeof msg.value)) { reply(false, 'bad_request'); return; }
     const now = Date.now();
     if (now - lastOptionAt < OPTION_MIN_INTERVAL_MS) { reply(false, 'rate_limited'); return; }
     lastOptionAt = now;
     const d = await api('/actions/run', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'widgetOption', widget: entry.pkgId, option: msg.option.slice(0, 32), value: msg.value.slice(0, 32) }),
+      body: JSON.stringify({ type: 'widgetOption', widget: entry.pkgId, option: msg.option.slice(0, 32), value: String(msg.value).slice(0, 200) }),
     });
     reply(!!(d && d.ok), d && d.ok ? undefined : (d && d.error) || 'failed');
   }

@@ -154,6 +154,27 @@ test('bridge: a change in Xenon\'s options reaches the widget as iCUE data', () 
   assert.equal(f.run('log').at(-1), 'data:false:2');
 });
 
+test('bridge: Automatic, an untouched text and a sensor left to the widget get iCUE\'s own default', () => {
+  const metas = `
+    <meta name="x-icue-property" content="fmt" data-label="'F'" data-type="tab-buttons" data-default="iCUE.default24HourFormat() ? '24' : '12'"
+      data-values="[{'key':'12','value':'12h'},{'key':'24','value':'24h'}]">
+    <meta name="x-icue-property" content="brand" data-label="'B'" data-type="textfield" data-default="tr('Hello')">
+    <meta name="x-icue-property" content="tint" data-label="'T'" data-type="color" data-default="'#FF8800'">
+    <meta name="x-icue-property" content="size" data-label="'S'" data-type="slider" data-default="40" data-min="10" data-max="90">
+    <meta name="x-icue-property" content="probe" data-label="'P'" data-type="sensors-combobox"
+      data-default="plugins.Sensorsdataprovider.getDefaultSensorIdBlock('temperature', 'package')">`;
+  const f = frame({ plugins: ['widgetbuilder.sensorsdataprovider:Sensors:1.0'], metas, widgetCode: 'icueEvents = { onDataUpdated: () => {} };' });
+  f.send({ type: 'init', lang: 'it', streams: ['sensors'], options: { fmt: 'auto', brand: '', tint: '#FF8800', size: 40, probe: '' } });
+  f.send({ type: 'data', stream: 'sensors', data: { sensors: SENSORS } });
+  assert.match(f.run('fmt'), /^(12|24)$/, 'Automatic: worked out from the PC');
+  assert.equal(f.run('brand'), 'Ciao', 'untouched: translated as in iCUE');
+  assert.equal(f.run('tint'), '#FF8800');
+  assert.equal(f.run('size'), 40);
+  assert.equal(f.run('probe'), '/cpu/0/temperature/1', "the widget's own pick");
+  f.send({ type: 'options', values: { fmt: 'c0', brand: 'Mine', tint: '#00ff00', size: 75, probe: '/board/0/fan/1' } });
+  assert.deepEqual(['fmt', 'brand', 'tint', 'size', 'probe'].map((n) => f.run(n)), ['12', 'Mine', '#00ff00', 75, '/board/0/fan/1']);
+});
+
 test('bridge: starts anyway when the sensors grant was not given', async () => {
   const f = frame({ plugins: ['widgetbuilder.sensorsdataprovider:Sensors:1.0'], metas: SENSOR_METAS, widgetCode: SENSOR_WIDGET });
   f.send({ type: 'init', lang: 'en', streams: [], options: {} });

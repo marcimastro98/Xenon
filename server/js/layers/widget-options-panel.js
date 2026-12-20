@@ -88,19 +88,31 @@
     return box;
   }
 
-  // Lists first as the widget ordered them, then its switches under their groups.
+  // One control for a list, a color, a number, a text or a sensor (widget-option-fields.js).
+  function fieldLine(pkg, o, values) {
+    if (o.kind === 'select') return listLine(pkg, o, values);
+    const change = (id, value, undo) => window.WidgetOptionsPanel.change(pkg, id, value, undo);
+    return window.WidgetOptionFields ? window.WidgetOptionFields.field(words(o.label), o, values, change) : null;
+  }
+
+  // Each group under its heading, the options that have none first; in a group its controls as
+  // the widget ordered them, then its switches side by side.
   function fill(box, pkg) {
     box.replaceChildren();
     const values = { ...(pkg.optionValues || {}) };
     const groups = pkg.options.filter((o) => o.kind === 'group');
-    const switches = settable(pkg).filter((o) => o.kind === 'toggle');
-    for (const o of settable(pkg)) if (o.kind === 'select') box.appendChild(listLine(pkg, o, values));
     for (const g of [{ id: '' }, ...groups]) {
-      const here = switches.filter((o) => (o.group || '') === g.id);
+      const here = settable(pkg).filter((o) => (o.group || '') === g.id);
       if (!here.length) continue;
       if (g.label) box.appendChild(el('p', 'inst-opt-group', words(g.label)));
+      for (const o of here) {
+        const row = o.kind === 'toggle' ? null : fieldLine(pkg, o, values);
+        if (row) box.appendChild(row);
+      }
+      const switches = here.filter((o) => o.kind === 'toggle');
+      if (!switches.length) continue;
       const grid = el('div', 'inst-opt-switches');
-      for (const o of here) grid.appendChild(switchLine(pkg, o, values));
+      for (const o of switches) grid.appendChild(switchLine(pkg, o, values));
       box.appendChild(grid);
     }
     box.appendChild(resetKey(pkg, box));
@@ -116,7 +128,7 @@
       try {
         for (const o of settable(pkg)) {
           if (now[o.id] === o.default) continue;
-          await send(pkg, o.id, o.kind === 'toggle' ? (o.default ? 'on' : 'off') : o.default);
+          await send(pkg, o.id, o.kind === 'toggle' ? (o.default ? 'on' : 'off') : String(o.default));
         }
       } catch (e) {
         console.warn('[widget-options] reset stopped', e && e.message);
@@ -145,5 +157,5 @@
     btns.appendChild(key);
   }
 
-  window.WidgetOptionsPanel = { attach, has };
+  window.WidgetOptionsPanel = { attach, has, change };
 })();
