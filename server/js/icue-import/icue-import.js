@@ -16,13 +16,14 @@
   const LOADED_RE = /\.(m?js|css|html?|json|ttf|otf|woff2?|png|jpe?g|gif|webp|svg)$/i;
 
   // What a plugin of iCUE gives a widget, as the person would say it.
+  // The iCUE plugins Xenon has no stand-in for (icue-import/convert.js PLUGINS has the rest).
   const PLUGIN_NAMES = {
-    fpsdataprovider: ['icue_import_plugin_fps', 'The game FPS counter'],
-    notificationsprovider: ['icue_import_plugin_notifications', 'Windows notifications'],
     streamdeck: ['icue_import_plugin_streamdeck', 'Stream Deck keys'],
-    linkprovider: ['icue_import_plugin_link', 'Opening links'],
     deviceaction: ['icue_import_plugin_device', 'The dials and keys of a Corsair device'],
-    filesystem: ['icue_import_plugin_files', 'Reading files on this PC'],
+  };
+  // Why one never will: iCUE pairs with the Stream Deck app privately, with no door for other apps.
+  const NEVER = {
+    streamdeck: ['icue_import_never_streamdeck', 'Stream Deck keys: only iCUE can pair with the Stream Deck app. Xenon\'s Deck, or Elgato\'s Virtual Stream Deck window, gives you keys on this screen.'],
   };
   const ERRORS = {
     bad_zip: ['icue_import_err_zip', 'This file is not an iCUE widget.'],
@@ -58,10 +59,16 @@
     return known ? t(known[0], known[1]) : key;
   }
 
+  const neverOf = (entry) => NEVER[/^widgetbuilder\.([a-z]+)/.exec(String(entry))?.[1]];
+
   // One line each for what will not work, in the order it matters to the person.
   function missingLines(report) {
-    const lines = report.plugins.map((p) => t('icue_import_missing_plugin', '{name}: not in Xenon yet').replace('{name}', pluginName(p)));
-    if (report.settings.length) {
+    const lines = report.plugins.map((p) => {
+      const never = neverOf(p);
+      return never ? t(never[0], never[1]) : t('icue_import_missing_plugin', '{name}: not in Xenon yet').replace('{name}', pluginName(p));
+    });
+    if (report.settings.length === 1) lines.push(t('icue_import_missing_setting_one', 'One setting stays at its default'));
+    else if (report.settings.length) {
       lines.push(t('icue_import_missing_settings', '{n} settings stay at their default')
         .replace('{n}', String(report.settings.length)));
     }
@@ -134,10 +141,14 @@
     const facts = [res.author ? t('icue_import_by', 'By {name}.').replace('{name}', String(res.author)) : '', usesLine(res)].filter(Boolean);
     if (facts.length) body.appendChild(el('p', 'preset-modal-desc', facts.join(' ')));
 
-    const lines = missingLines(res.report);
+    // A widget built around something Xenon can never reach (Stream Deck keys) would install as an
+    // empty frame: say why, and only that, and offer nothing to install.
+    const cannot = res.report.plugins.some(neverOf);
+    const lines = cannot ? res.report.plugins.map(neverOf).filter(Boolean).map((n) => t(n[0], n[1])) : missingLines(res.report);
     if (lines.length) {
       const box = el('div', 'preset-deck-acts');
-      box.appendChild(el('div', 'icue-imp-missing-title', t('icue_import_missing_title', 'What will not work yet')));
+      box.appendChild(el('div', 'icue-imp-missing-title', cannot
+        ? t('icue_import_cannot_title', 'This widget cannot work in Xenon') : t('icue_import_missing_title', 'What will not work yet')));
       for (const line of lines) box.appendChild(el('div', 'preset-deck-act', line));
       body.appendChild(box);
     } else {
@@ -147,13 +158,14 @@
       body.appendChild(el('p', 'preset-modal-desc preset-deck-caution',
         t('icue_import_replaces', 'It replaces {name}, which is already installed.').replace('{name}', String(check.existingName || res.name))));
     }
-    body.appendChild(el('p', 'preset-modal-desc icue-imp-note', t('icue_import_note',
+    if (!cannot) body.appendChild(el('p', 'preset-modal-desc icue-imp-note', t('icue_import_note',
       'The code stays its author\'s: it is installed on this PC only and cannot be shared from Xenon. It runs in the widget sandbox and asks before it sees any data.')));
 
     const row = el('div', 'preset-modal-actions');
-    const cancel = el('button', 'settings-btn', t('preset_cancel', 'Cancel'));
+    const cancel = el('button', cannot ? 'settings-btn primary' : 'settings-btn', cannot ? t('close', 'Close') : t('preset_cancel', 'Cancel'));
     cancel.type = 'button';
     cancel.addEventListener('click', close);
+    if (cannot) { row.append(cancel); body.appendChild(row); cancel.focus(); return; }
     const go = el('button', 'settings-btn primary', t('icue_import_install', 'Install'));
     go.type = 'button';
     go.addEventListener('click', () => install(res, check.replaces === true, go, close));
