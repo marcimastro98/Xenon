@@ -136,7 +136,7 @@ const DEFAULT_GET_MUTATORS = new Set([
   // (/api/community/trial) is deliberately absent, like the supporter boolean.
   '/api/community/trial/check',
   '/api/community/trial/tried', '/api/community/trial/request', '/api/community/trial/poll', '/api/community/trial/forget',
-  '/api/community/rate', '/api/community/rating-close', '/icon-pack', '/sound-pack', '/sdk/install', '/api/lighting/sdk-install',
+  '/api/community/rate', '/api/community/rating-close', '/icon-pack', '/sound-pack', '/sdk/install', '/sdk/icue/convert', '/api/lighting/sdk-install',
   '/api/claude/event', '/api/claude/permission', '/api/claude/question', '/api/claude/turn-end',
   '/api/claude/decide', '/api/claude/answer', '/api/claude/reply', '/api/claude/link',
   '/api/claude/unlink', '/api/claude/run', '/api/claude/run/stop', '/api/claude/attach',

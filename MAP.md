@@ -140,7 +140,7 @@ Tests, tools, the website and the project files.
 | **Tests** | The automatic checks, run by `npm test`. | `server/test/**` `packages/core/test/**` `packages/mcp/test/**` |
 | **Website** | xenon-app.com in 7 languages. Editing it changes the live site. | `docs/**` `site-host/**` |
 | **iCUE widget** | The widget package for CORSAIR iCUE (on hold). | `widget/**` `icue-widget/**` |
-| **iCUE widget import** | Turns a widget made for CORSAIR iCUE into a Xenon widget. | `server/icue-import/**` |
+| **iCUE widget import** | Turns a widget made for CORSAIR iCUE into a Xenon widget. | `server/icue-import/**` `server/js/icue-import/**` |
 | **Quality checks and this map** | Types, lint, file length, and the tool that writes this map. | `tools/quality/**` `tools/map/**` `MAP.md` |
 | **Restructure tools** | Cut long files into short ones and prove that nothing changed: the moves, their ledgers and the gate. | `tools/restructure/**` |
 | **Website tools** | Build the site's pages, their seven languages, the demo and the search data, check them and publish them. | `tools/i18n/**` `tools/demo/**` `tools/site-review/**` `tools/site-shots/**` `tools/build-demo.mjs` `tools/build-i18n.mjs` and 19 more |

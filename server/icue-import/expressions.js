@@ -16,6 +16,9 @@ const MAX_DEPTH = 6;
 const KNOWN_CALLS = Object.freeze({
   'tr': { fn: 'tr', arity: 1 },
   'iCUE.defaultTemperatureUnit': { fn: 'tempUnit', arity: 0 },
+  'iCUE.defaultTimeZone': { fn: 'timeZone', arity: 0 },
+  'iCUE.allTimeZones': { fn: 'timeZones', arity: 0 },
+  'iCUE.default24HourFormat': { fn: 'hour24', arity: 0 },
   'plugins.Sensorsdataprovider.getDefaultSensorIdBlock': { fn: 'defaultSensor', arity: 2 },
   'window.plugins.Sensorsdataprovider.getDefaultSensorIdBlock': { fn: 'defaultSensor', arity: 2 },
 });

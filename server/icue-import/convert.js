@@ -24,7 +24,8 @@ const SHARED_REF_RE = new RegExp(`\\b(?:src|href)\\s*=\\s*["']${SHARED_DIR}/([^"
 
 // iCUE plugin modules Xenon gives a widget, and what each needs from the SDK.
 const PLUGINS = Object.freeze({
-  sensorsdataprovider: { global: 'Sensorsdataprovider', streams: ['sensors'], actions: [] },
+  // `system` stands in for the catalog where a machine has none (a Mac): see the bridge.
+  sensorsdataprovider: { global: 'Sensorsdataprovider', streams: ['sensors', 'system'], actions: [] },
   mediadataprovider: { global: 'Mediadataprovider', streams: ['media'], actions: ['media'] },
 });
 
@@ -124,6 +125,9 @@ function widgetFiles(byPath, page, shared, report) {
   for (const f of shared || []) {
     const rel = f.path.replace(/\\/g, '/');
     if (named.has(rel) && servable(rel)) files.set(`${SHARED_DIR}/${rel}`, f.bytes);
+  }
+  for (const rel of named) {
+    if (!files.has(`${SHARED_DIR}/${rel}`)) report.outside.push(`../common/${rel}`);
   }
   for (const s of page.inline) files.set(s.file, Buffer.from(s.code, 'utf8'));
   files.set(ENTRY, Buffer.from(page.html, 'utf8'));

@@ -55,6 +55,9 @@
     if ('v' in desc) return desc.v;
     if (desc.tr) return translate(desc.tr);
     if (desc.fn === 'tempUnit') return state.hwUnit === 'f' ? '°F' : '°C';
+    if (desc.fn === 'timeZone') return clock.zone();
+    if (desc.fn === 'timeZones') return clock.zones();
+    if (desc.fn === 'hour24') return clock.hour24();
     if (desc.fn === 'defaultSensor') return sensorsApi.defaultSensor(desc.args[0], desc.args[1]);
     if (desc.arr) return desc.arr.map(evaluate);
     if (desc.obj) {
@@ -152,8 +155,39 @@
       for (const id of before.keys()) if (!next.has(id)) removed(id);
     }
 
-    return { plugin, update, defaultSensor };
+    // Xenon's catalog when this machine has one; on a Mac (one reading per chip, no catalog) or
+    // while it is empty, the headline readings of `system` stand in, so a sensor widget still shows.
+    let catalog = [];
+    let headline = [];
+    const current = () => (catalog.length ? catalog : headline);
+    function fromCatalog(list) { catalog = Array.isArray(list) ? list : []; update(current()); }
+    function fromSystem(d) { headline = headlineSensors(d); update(current()); }
+
+    return { plugin, fromCatalog, fromSystem, defaultSensor };
   })();
+
+  // The `system` payload's readings as catalog entries (docs/WIDGET_SDK.md, `system` and §3b).
+  function headlineSensors(d) {
+    if (!d || typeof d !== 'object') return [];
+    const out = [];
+    const add = (id, hwKind, type, name, value, unit) => {
+      if (value == null || !Number.isFinite(Number(value))) return;
+      out.push({ id: `xenon/${id}`, hw: hwKind === 'cpu' ? 'CPU' : hwKind === 'gpu' ? 'GPU' : 'PC', hwKind, type, name, value: Number(value), unit });
+    };
+    add('cpu/temperature', 'cpu', 'temperature', 'CPU Package', d.cpuTemp, '°C');
+    add('gpu/temperature', 'gpu', 'temperature', 'GPU Core', d.gpuTemp, '°C');
+    add('cooler/temperature', 'cooler', 'temperature', 'Liquid', d.liquidTemp, '°C');
+    add('cpu/load', 'cpu', 'load', 'CPU Total', d.cpu, '%');
+    add('gpu/load', 'gpu', 'load', 'GPU Core', d.gpu, '%');
+    add('memory/load', 'memory', 'load', 'Memory', d.memory && d.memory.percent, '%');
+    const power = d.power && typeof d.power === 'object' ? d.power : {};
+    add('cpu/power', 'cpu', 'power', 'CPU Package', power.cpu, 'W');
+    add('gpu/power', 'gpu', 'power', 'GPU Power', power.gpu, 'W');
+    (Array.isArray(d.fans) ? d.fans : []).forEach((f, i) => {
+      if (f && typeof f.name === 'string') add(`fan/${i}`, f.kind === 'gpu' ? 'gpu' : 'board', 'fan', f.name, f.rpm, 'RPM');
+    });
+    return out;
+  }
 
   // ── Media plugin ───────────────────────────────────────────────────────────
   const mediaApi = (function () {
@@ -197,7 +231,24 @@
   })();
 
   const PLUGINS = { Sensorsdataprovider: sensorsApi.plugin, Mediadataprovider: mediaApi.plugin };
-  const STREAM_OF = { Sensorsdataprovider: 'sensors', Mediadataprovider: 'media' };
+  const STREAMS_OF = { Sensorsdataprovider: ['sensors', 'system'], Mediadataprovider: ['media'] };
+
+  // What iCUE answers from the PC's own clock: the zone, every zone, 12 or 24 hours, a date.
+  const clock = {
+    zone: () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } },
+    zones: () => (typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [clock.zone()]),
+    hour24() {
+      try {
+        const cycle = new Intl.DateTimeFormat(state.lang || undefined, { hour: 'numeric' }).resolvedOptions().hourCycle;
+        return cycle === 'h23' || cycle === 'h24';
+      } catch { return true; }
+    },
+    date(timeZone, locale) {
+      const opts = { timeZone: timeZone || clock.zone() };
+      try { return new Date().toLocaleDateString(locale || state.lang || undefined, opts); }
+      catch { return new Date().toLocaleDateString(); }
+    },
+  };
 
   // ── Globals iCUE defines ───────────────────────────────────────────────────
   if (typeof window.tr !== 'function') window.tr = (key) => ready.then(() => translate(String(key)));
@@ -210,6 +261,10 @@
       fpsLimit: 30,
       isPreview: false,
       defaultTemperatureUnit: () => (state.hwUnit === 'f' ? '°F' : '°C'),
+      defaultTimeZone: clock.zone,
+      allTimeZones: clock.zones,
+      default24HourFormat: clock.hour24,
+      formatUserLocaleDate: (timeZone, locale) => Promise.resolve(clock.date(timeZone, locale)),
     };
   }
 
@@ -245,7 +300,9 @@
     state.hwUnit = m.hwTempUnit === 'f' || (!m.hwTempUnit && m.tempUnit === 'f') ? 'f' : 'c';
     state.options = m.options && typeof m.options === 'object' ? m.options : {};
     const granted = Array.isArray(m.streams) ? m.streams : [];
-    for (const name of cfg.plugins) if (STREAM_OF[name] && granted.includes(STREAM_OF[name])) state.waiting.add(STREAM_OF[name]);
+    for (const name of cfg.plugins) {
+      for (const stream of STREAMS_OF[name] || []) if (granted.includes(stream)) state.waiting.add(stream);
+    }
     resolveReady();
     if (!state.waiting.size) start();
     else setTimeout(start, START_WAIT_MS);
@@ -264,7 +321,8 @@
     const m = e.data;
     if (!m || m.xenonSdk !== 1) return;
     if (m.type === 'init') onInit(m);
-    else if (m.type === 'data' && m.stream === 'sensors') { sensorsApi.update(m.data && m.data.sensors); dataArrived('sensors'); }
+    else if (m.type === 'data' && m.stream === 'sensors') { sensorsApi.fromCatalog(m.data && m.data.sensors); dataArrived('sensors'); }
+    else if (m.type === 'data' && m.stream === 'system') { sensorsApi.fromSystem(m.data); dataArrived('system'); }
     else if (m.type === 'data' && m.stream === 'media') { mediaApi.update(m.data); dataArrived('media'); }
     else if (m.type === 'options') onOptions(m.values);
     else if (m.type === 'lang' && typeof m.lang === 'string') state.lang = m.lang;

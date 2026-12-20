@@ -151,7 +151,7 @@ test('convert: an iCUE widget becomes a package /sdk/install accepts', () => {
   assert.equal(res.id, 'icue-com-example-gauge');
   const valid = validateWidgetPayload({ id: res.id, files: res.files });
   assert.ok(valid.ok, valid.reason);
-  assert.deepEqual(valid.manifest.streams, ['sensors']);
+  assert.deepEqual(valid.manifest.streams, ['sensors', 'system']);
   assert.equal(valid.manifest.size, 'wide');
   assert.equal(valid.manifest.version, '1.2.0');
   const paths = valid.files.map((f) => f.relPath).sort();

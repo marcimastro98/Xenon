@@ -998,7 +998,8 @@
       "name": "iCUE widget import",
       "what": "Turns a widget made for CORSAIR iCUE into a Xenon widget.",
       "files": [
-        "server/icue-import/**"
+        "server/icue-import/**",
+        "server/js/icue-import/**"
       ]
     },
     {

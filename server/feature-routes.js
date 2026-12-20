@@ -19,6 +19,7 @@ const FEATURES = Object.freeze([
   require('./pump-screen/routes.js'),
   require('./airflow/routes.js'),
   require('./lights/routes-icue-import.js'),
+  require('./icue-import/routes.js'),
   require('./rtss/routes.js'),
   require('./bit/routes.js'),
   require('./smart-home/routes-home.js'),

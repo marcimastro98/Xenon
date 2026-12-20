@@ -128,6 +128,23 @@ test('bridge: later readings become iCUE signals, in the user\'s temperature uni
   assert.equal(f.run('iCUE.defaultTemperatureUnit()'), '°F');
 });
 
+test('bridge: with no sensor catalog (a Mac), the system readings stand in, and the catalog wins once it comes', () => {
+  const f = frame({ plugins: ['widgetbuilder.sensorsdataprovider:Sensors:1.0'], metas: SENSOR_METAS, widgetCode: SENSOR_WIDGET });
+  f.send({ type: 'init', lang: 'en', streams: ['sensors', 'system'], options: {} });
+  f.send({ type: 'data', stream: 'sensors', data: { sensors: [] } });
+  assert.equal(f.run('iCUE_initialized'), false, 'waits for system too');
+  f.send({ type: 'data', stream: 'system', data: { cpuTemp: 48, gpuTemp: null, cpu: 12, memory: { percent: 61 },
+    power: { cpu: 20 }, fans: [{ name: 'Pump', kind: 'ctrl', rpm: 2600 }] } });
+  assert.deepEqual(f.run('log').slice(1), ['plugin:true:false', 'icue:xenon/cpu/temperature']);
+  assert.equal(f.run("plugins.Sensorsdataprovider.getDefaultSensorIdBlock('pump', '')"), 'xenon/fan/0');
+  assert.equal(f.run("plugins.Sensorsdataprovider.getDefaultSensorIdBlock('load', '')"), 'xenon/cpu/load');
+  f.send({ type: 'data', stream: 'system', data: { cpuTemp: 51 } });
+  assert.ok(f.run('log').includes('value:xenon/cpu/temperature=51'));
+  f.send({ type: 'data', stream: 'sensors', data: { sensors: SENSORS } });
+  assert.ok(f.run('log').includes('removed:xenon/cpu/temperature'), 'the real catalog replaces the stand-ins');
+  assert.equal(f.run("plugins.Sensorsdataprovider.getDefaultSensorIdBlock('temperature', 'package')"), '/cpu/0/temperature/1');
+});
+
 test('bridge: a change in Xenon\'s options reaches the widget as iCUE data', () => {
   const f = frame({ plugins: ['widgetbuilder.sensorsdataprovider:Sensors:1.0'], metas: SENSOR_METAS, widgetCode: SENSOR_WIDGET });
   f.send({ type: 'init', lang: 'en', streams: ['sensors'], options: { showUnits: true, digits: 'c1' } });
@@ -173,6 +190,21 @@ test('bridge: media follows the media stream and its controls are Xenon media ac
   f.run("plugins.Mediadataprovider.asyncResponse.connect((id, v) => log.push(id + ':' + v)); plugins.Mediadataprovider.getArtist(9);");
   await tick();
   assert.equal(f.run('log').at(-1), '9:A');
+});
+
+test("bridge: a clock gets the PC's time zone and hour format, as iCUE gives them", async () => {
+  const metas = `
+<meta name="x-icue-property" content="timeZone" data-label="Zone" data-type="search-combobox"
+ data-values="iCUE.allTimeZones()" data-default="iCUE.defaultTimeZone()">
+<meta name="x-icue-property" content="use24" data-label="24h" data-type="switch" data-default="iCUE.default24HourFormat()">`;
+  const f = frame({ plugins: [], metas, widgetCode: "log.push('load:' + timeZone + ':' + typeof use24);" });
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  assert.deepEqual(f.run('log'), [`load:${zone}:boolean`]);
+  f.send({ type: 'init', lang: 'en', streams: [], options: {} });
+  assert.equal(f.run('iCUE.defaultTimeZone()'), zone);
+  assert.ok(f.run('iCUE.allTimeZones()').includes(zone));
+  const date = await f.run("iCUE.formatUserLocaleDate('UTC', 'en-GB')");
+  assert.equal(date, new Date().toLocaleDateString('en-GB', { timeZone: 'UTC' }));
 });
 
 test('bridge: ignores messages that do not come from the host', () => {
