@@ -31,6 +31,7 @@ function grantFrom(pkg, userHosts) {
     streams: list(pkg.streams),
     actions: list(pkg.actions),
     hosts: list(pkg.hosts),
+    files: list(pkg.files).map((f) => `${f.kind}:${f.path}`),
     hooks: list(pkg.hooks),
     handlers: list(pkg.deck && pkg.deck.handlers).map((h) => h.id),
     userHosts: addressesFor(pkg, userHosts),

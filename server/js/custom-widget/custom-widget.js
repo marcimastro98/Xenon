@@ -849,7 +849,7 @@
     return {
       streams: (grant && Array.isArray(grant.streams)) ? grant.streams : [],
       actions: (grant && Array.isArray(grant.actions)) ? grant.actions : [],
-      hosts: (grant && Array.isArray(grant.hosts)) ? grant.hosts : [],
+      hosts: (grant && Array.isArray(grant.hosts)) ? grant.hosts : [], files: (grant && Array.isArray(grant.files)) ? grant.files : [],
       hooks: (grant && Array.isArray(grant.hooks)) ? grant.hooks : [],
       handlers: (grant && Array.isArray(grant.handlers)) ? grant.handlers : [],
       storage: !!(grant && grant.storage === true),
@@ -3025,7 +3025,7 @@
       if (!uh.ok) { refresh(); return; }
       const cur = sdk();
       const patch = {
-        grants: { ...(cur.grants || {}), [pkg.id]: { streams: pkg.streams.slice(), actions: pkg.actions.slice(), hosts: hosts.slice(), userHosts: uh.values, hooks: hooks.slice(), handlers: deckHandlers.map(h => h.id), storage: wantsStorage, storageGroup: wantsStorage ? storageGroup : '', secrets: wantsSecrets, island: wantsIsland, islandDynamic: wantsIslandDynamic, islandFull: wantsIslandFull, badge: wantsBadge, badgeAction: wantsBadgeAction, mini: wantsMini, topbarButton: wantsTopbarButton, clipboard: wantsClipboard, ai: wantsAi, accent: wantsAccent, expand: wantsExpand } },
+        grants: { ...(cur.grants || {}), [pkg.id]: { streams: pkg.streams.slice(), actions: pkg.actions.slice(), hosts: hosts.slice(), files: (pkg.files || []).map((f) => f.kind + ':' + f.path), userHosts: uh.values, hooks: hooks.slice(), handlers: deckHandlers.map(h => h.id), storage: wantsStorage, storageGroup: wantsStorage ? storageGroup : '', secrets: wantsSecrets, island: wantsIsland, islandDynamic: wantsIslandDynamic, islandFull: wantsIslandFull, badge: wantsBadge, badgeAction: wantsBadgeAction, mini: wantsMini, topbarButton: wantsTopbarButton, clipboard: wantsClipboard, ai: wantsAi, accent: wantsAccent, expand: wantsExpand } },
       };
       if (instId != null) patch.assign = { ...(cur.assign || {}), [assignKeyOf(instId)]: pkg.id };
       if (turnsOn) patch.enabled = true;
@@ -3128,7 +3128,7 @@
     const manHandlers = (pkg.deck && Array.isArray(pkg.deck.handlers)) ? pkg.deck.handlers.map(h => h.id) : [];
     return man('streams').some(s => !g.streams.includes(s))
       || man('actions').some(a => !g.actions.includes(a))
-      || man('hosts').some(h => !g.hosts.includes(h))
+      || man('hosts').some(h => !g.hosts.includes(h)) || man('files').some(f => !g.files.includes(`${f.kind}:${f.path}`))
       || man('hooks').some(h => !g.hooks.includes(h))
       || manHandlers.some(h => !g.handlers.includes(h))
       || (pkg.storage === true && !g.storage)

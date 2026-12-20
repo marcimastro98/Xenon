@@ -22,13 +22,16 @@ const branches = {
       return;
     }
     const pkg = (await sdkPackagesCached()).packages.find((p) => p.id === pkgId);
-    if (!pkg || !Array.isArray(pkg.files) || !pkg.files.length) { json({ ok: false, error: 'not_allowed' }); return; }
+    // Only what the person approved: a later version that adds a path reads nothing new until they allow it.
+    const approved = sdkGrantsFor(pkgId).files;
+    const files = Array.isArray(pkg?.files) ? pkg.files.filter((f) => approved.includes(`${f.kind}:${f.path}`)) : [];
+    if (!files.length) { json({ ok: false, error: 'not_allowed' }); return; }
     let budget = CONTENT_BUDGET;
     const out = [];
     for (const it of items) {
       const asked = it && typeof it.path === 'string' ? it.path : '';
       let r;
-      try { r = await readDeclared(pkg.files, asked, it && Number.isFinite(it.since) ? it.since : null); }
+      try { r = await readDeclared(files, asked, it && Number.isFinite(it.since) ? it.since : null); }
       catch { r = { ok: false, error: 'unreadable' }; }
       if (typeof r.content === 'string') {
         if (r.content.length > budget) r = { ok: false, error: 'later', path: r.path };

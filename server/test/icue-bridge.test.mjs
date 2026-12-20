@@ -413,3 +413,27 @@ test('bridge: without the files grant the File System plugin never asks', () => 
   f.send({ type: 'init', lang: 'en', streams: [], options: {} });
   assert.equal(f.posted.filter((m) => m.type === 'fileRead').length, 0);
 });
+
+test('bridge: a file Xenon answers "later" is still announced, and a capped folder removes nothing', () => {
+  const f = frame({ plugins: ['widgetbuilder.filesystemprovider:FileSystem:1.0'], permissions: [{ type: 'folder', path: '<Documents>/w' }],
+    widgetCode: `var seen = [];
+    pluginFilesystemproviderEvents = { onInitialized: () => {
+      const fs = plugins.Filesystemprovider;
+      fs.fileAdded.connect((p) => seen.push(['added', p]));
+      fs.fileRemoved.connect((p) => seen.push(['removed', p]));
+      fs.watchPath('{Documents}/w');
+    } };` });
+  f.send({ type: 'init', lang: 'en', streams: ['files'], options: {} });
+  const last = () => f.posted.filter((m) => m.type === 'fileRead').at(-1);
+  const answer = (items) => f.send({ type: 'file_result', id: last().id, ok: true, items });
+  const folder = (names, more = false) => ({ asked: '{Documents}/w', ok: true, kind: 'folder', path: 'C:/U/w', more, entries: names.map((name) => ({ name, mtimeMs: 1 })) });
+  answer([folder(['a'])]);
+  f.beats.forEach((b) => b());
+  answer([folder(['a', 'b'])]);
+  f.beats.forEach((b) => b());
+  answer([folder(['a', 'b']), { asked: 'C:/U/w/b', ok: false, error: 'later' }]);
+  f.beats.forEach((b) => b());
+  assert.ok(last().items.some((i) => i.path === 'C:/U/w/b'), 'asked again');
+  answer([folder(['b'], true), { asked: 'C:/U/w/b', ok: true, kind: 'file', path: 'C:/U/w/b', mtimeMs: 1, content: 'x' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(f.run('seen'))), [['added', 'C:/U/w/b']], 'a fell past the cap: not removed');
+});

@@ -11,6 +11,21 @@ const { normalizeFilePath } = require('./manifest-files.js');
 const FILE_MAX = 1024 * 1024;       // a text file a widget may read, as iCUE-compatible hosts cap it
 const FOLDER_ENTRIES_MAX = 200;
 const XENON_DIR = path.resolve(__dirname, '..', '..');
+// Places that hold keys, passwords and browser profiles, or Xenon's own data outside its folder:
+// never read, whatever was declared. Matched on any run of path steps, case aside.
+const SECRET_STEPS = [
+  ['.ssh'], ['.aws'], ['.gnupg'], ['.kube'], ['.docker'], ['.azure'], ['.password-store'], ['.config', 'gcloud'],
+  ['.netrc'], ['.npmrc'], ['.pypirc'], ['.git-credentials'], ['keychains'], ['cookies'],
+  ['google', 'chrome'], ['microsoft', 'edge'], ['bravesoftware'], ['mozilla', 'firefox'], ['.mozilla'], ['vivaldi'],
+  ['com.marcimastro98.xenon'],
+];
+const SECRET_NAME_RE = /^xenon-backup-.*\.json$/i;   // Xenon's settings exports (settings/routes.js, server.js)
+
+function secretPlace(abs) {
+  const steps = abs.split(/[\\/]+/).map((s) => s.toLowerCase());
+  if (SECRET_NAME_RE.test(steps[steps.length - 1] || '')) return true;
+  return SECRET_STEPS.some((run) => steps.some((_, i) => run.every((step, j) => steps[i + j] === step)));
+}
 
 // Where each of iCUE's macros points on this machine (CORSAIR's permissions.md; Linux as macOS's
 // home-folder layout, with XDG's places).
@@ -66,24 +81,58 @@ async function readDeclared(files, asked, since) {
   const abs = normalized && resolvePath(normalized);
   if (!abs) return { ok: false, error: 'bad_path' };
   const declared = (files || []).map((f) => ({ kind: f.kind, abs: resolvePath(f.path) })).filter((d) => d.abs);
-  if (!declaredFor(abs, declared) || inside(abs, XENON_DIR)) return { ok: false, error: 'not_declared' };
+  if (!declaredFor(abs, declared) || inside(abs, XENON_DIR) || secretPlace(abs)) return { ok: false, error: 'not_declared' };
   const real = await realOrNull(abs);
   if (!real) return { ok: false, error: 'missing', path: shown(abs) };
   // A link may lead out of what was declared: the place it reaches has to be declared too.
   const realDeclared = await Promise.all(declared.map(async (d) => ({ kind: d.kind, abs: (await realOrNull(d.abs)) || d.abs })));
-  if (!declaredFor(real, realDeclared) || inside(real, await realOrNull(XENON_DIR) || XENON_DIR)) return { ok: false, error: 'not_declared' };
-  const st = await fs.promises.stat(real);
-  if (st.isDirectory()) return { ok: true, kind: 'folder', path: shown(abs), mtimeMs: st.mtimeMs, entries: await folderEntries(real) };
+  const allowed = async (p) => declaredFor(p, realDeclared) && !inside(p, await realOrNull(XENON_DIR) || XENON_DIR) && !secretPlace(p);
+  if (!await allowed(real)) return { ok: false, error: 'not_declared' };
+  const st = await fs.promises.stat(real).catch(() => null);
+  if (!st) return { ok: false, error: 'missing', path: shown(abs) };
+  if (st.isDirectory()) return { ok: true, kind: 'folder', path: shown(abs), mtimeMs: st.mtimeMs, ...await folderEntries(real) };
   if (!st.isFile()) return { ok: false, error: 'not_a_file', path: shown(abs) };
-  const head = { ok: true, kind: 'file', path: shown(abs), mtimeMs: st.mtimeMs, size: st.size };
-  if (since === st.mtimeMs) return head;
-  if (st.size > FILE_MAX) return { ok: false, error: 'too_big', path: shown(abs) };
-  const content = await fs.promises.readFile(real, 'utf8');
-  if (content.includes('\u0000')) return { ok: false, error: 'not_text', path: shown(abs) };
-  return { ...head, content };
+  return readFileAt(abs, since, allowed);
 }
 
-// The files directly in a folder (not its sub-folders), newest first, capped.
+// After the open: the path, looked at twice around a look at its file, must name the same allowed place
+// both times and that place must be the very file the handle holds. A link put in and taken out between
+// the looks shows as two different answers.
+async function stillThere(abs, held, allowed) {
+  const before = await realOrNull(abs);
+  const now = before && await fs.promises.lstat(before).catch(() => null);
+  const after = await realOrNull(abs);
+  return !!now && before === after && now.ino === held.ino && now.dev === held.dev && await allowed(before);
+}
+
+// The file read from one handle: what was checked is what is read. A step swapped for a link between
+// the check and the open is caught by looking again after it: the path must still be allowed and
+// still be the very file the handle holds. Non-blocking, so a pipe put there never hangs a thread.
+async function readFileAt(abs, since, allowed) {
+  let fh;
+  try {
+    fh = await fs.promises.open(abs, fs.constants.O_RDONLY | (fs.constants.O_NONBLOCK || 0));
+    const held = await fh.stat();
+    if (!await stillThere(abs, held, allowed)) return { ok: false, error: 'not_declared' };
+    if (!held.isFile()) return { ok: false, error: 'not_a_file', path: shown(abs) };
+    const head = { ok: true, kind: 'file', path: shown(abs), mtimeMs: held.mtimeMs, size: held.size };
+    if (since === held.mtimeMs) return head;
+    if (held.size > FILE_MAX) return { ok: false, error: 'too_big', path: shown(abs) };
+    const buf = Buffer.alloc(FILE_MAX + 1);
+    const { bytesRead } = await fh.read(buf, 0, buf.length, 0);
+    if (bytesRead > FILE_MAX) return { ok: false, error: 'too_big', path: shown(abs) };
+    const content = buf.subarray(0, bytesRead).toString('utf8');
+    if (content.includes('\u0000')) return { ok: false, error: 'not_text', path: shown(abs) };
+    return { ...head, content };
+  } catch {
+    return { ok: false, error: 'missing', path: shown(abs) };
+  } finally {
+    await fh?.close();
+  }
+}
+
+// The files directly in a folder (not its sub-folders), newest first, capped; `more` when some were left
+// out, so a file past the cap is never taken for a removed one.
 async function folderEntries(dir) {
   const names = await fs.promises.readdir(dir, { withFileTypes: true });
   const out = [];
@@ -94,7 +143,8 @@ async function folderEntries(dir) {
       out.push({ name: d.name, mtimeMs: st.mtimeMs, size: st.size });
     } catch { /* gone between the list and the look */ }
   }
-  return out.sort((a, b) => b.mtimeMs - a.mtimeMs).slice(0, FOLDER_ENTRIES_MAX);
+  out.sort((a, b) => b.mtimeMs - a.mtimeMs);
+  return { entries: out.slice(0, FOLDER_ENTRIES_MAX), more: out.length > FOLDER_ENTRIES_MAX };
 }
 
 module.exports = { readDeclared, resolvePath, macroDir, FILE_MAX, FOLDER_ENTRIES_MAX };

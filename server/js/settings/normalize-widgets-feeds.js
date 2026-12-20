@@ -65,6 +65,8 @@ function normalizeSdkWidgets(value) {
         hosts: Array.isArray(g.hosts) ? g.hosts.filter((s, i, a) => typeof s === 'string' && SDK_HOST_RE.test(s) && a.indexOf(s) === i).slice(0, 8) : [],
         hooks: Array.isArray(g.hooks) ? g.hooks.filter((s, i, a) => typeof s === 'string' && SDK_SUB_ID_RE.test(s) && a.indexOf(s) === i).slice(0, 8) : [],
         handlers: Array.isArray(g.handlers) ? g.handlers.filter((s, i, a) => typeof s === 'string' && SDK_SUB_ID_RE.test(s) && a.indexOf(s) === i).slice(0, 8) : [],
+        // The files and folders the person approved, as `kind:path` (manifest `files`, widget-sdk/files.js).
+        files: Array.isArray(g.files) ? g.files.filter((s, i, a) => typeof s === 'string' && /^(file|folder):.{1,260}$/.test(s) && a.indexOf(s) === i).slice(0, 8) : [],
         // The all-or-nothing consent flags and the user-filled addresses. These
         // MUST be listed: this rebuild is an allowlist, so a key it omits is
         // stripped from the grant on every save. Omitting `storage`/`secrets`

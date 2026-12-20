@@ -8,10 +8,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { Readable } from 'node:stream';
+import vm from 'node:vm';
 
 const require = createRequire(import.meta.url);
 const { normalizeFilePath, normalizeManifestFiles } = require('../widget-sdk/manifest-files.js');
-const { readDeclared, FILE_MAX } = require('../widget-sdk/files.js');
+const { readDeclared, FILE_MAX, FOLDER_ENTRIES_MAX } = require('../widget-sdk/files.js');
 const { branches } = require('../widget-sdk/routes-files.js');
 const { hub } = require('../settings/current.js');
 
@@ -48,6 +49,12 @@ test('the manifest list: up to 8 files or folders, anything else refuses the pac
   assert.equal(normalizeManifestFiles([{ type: 'file', path: '../a' }]).ok, false);
   assert.equal(normalizeManifestFiles(Array.from({ length: 9 }, (_, i) => ({ type: 'file', path: `/a/${i}` }))).ok, false);
   assert.equal(normalizeManifestFiles('x').ok, false);
+  for (const broad of ['<Home>', '<Runtime>', '/Users/someone', '/home', 'C:/Users/someone', 'C:/Users']) {
+    assert.equal(normalizeManifestFiles([{ kind: 'folder', path: broad }]).ok, false, `a whole home is never a folder: ${broad}`);
+  }
+  assert.equal(normalizeManifestFiles([{ kind: 'folder', path: '/Users/someone/notes' }]).ok, true);
+  assert.equal(normalizeManifestFiles([{ kind: 'folder', path: '<Home>/notes' }]).ok, true);
+  assert.equal(normalizeManifestFiles([{ kind: 'file', path: '<Home>/todo.txt' }]).ok, true);
 });
 
 test('reading: only what is declared, a folder one level, a file only when it changed', async () => {
@@ -108,11 +115,44 @@ test('the route reads only for a granted package that declares files', async () 
     const ask = { pkg: 'notes-reader', items: [{ path: named(path.join(inside, 'today.txt')) }] };
     assert.deepEqual(await call({}, ask), { ok: false, error: 'not_allowed' }, 'no grant');
     assert.deepEqual(await call({ 'notes-reader': { streams: ['files'] } }, ask, [{ id: 'notes-reader' }]), { ok: false, error: 'not_allowed' }, 'nothing declared');
-    const r = await call({ 'notes-reader': { streams: ['files'] } }, ask);
+    assert.deepEqual(await call({ 'notes-reader': { streams: ['files'] } }, ask), { ok: false, error: 'not_allowed' }, 'the stream alone approves no path');
+    const approved = { 'notes-reader': { streams: ['files'], files: [`folder:${named(inside)}`] } };
+    const later = { id: 'notes-reader', files: [{ kind: 'folder', path: named(path.dirname(inside)) }] };
+    assert.deepEqual(await call(approved, ask, [later]), { ok: false, error: 'not_allowed' }, 'a path added by an update reads nothing until approved');
+    const r = await call(approved, ask);
     assert.equal(r.ok, true);
     assert.equal(r.items[0].content, 'one\ntwo\n');
     assert.equal(r.items[0].asked, ask.items[0].path);
   } finally {
     hub.settings = was;
   }
+});
+
+test('the settings cleaner keeps the approved paths and drops anything else', () => {
+  const ctx = vm.createContext({ window: {}, console });
+  for (const f of ['js/settings/allowed-values.js', 'js/settings/normalize-widgets-feeds.js']) {
+    vm.runInContext(fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), ctx);
+  }
+  const out = vm.runInContext('normalizeSdkWidgets', ctx)({ enabled: true, grants: { 'notes-reader': {
+    streams: ['files'], files: ['folder:<Documents>/notes', 'file:/a/b.txt', 'folder:<Documents>/notes', 'disk:/x', 7, 'file:'],
+  } } });
+  assert.deepEqual(JSON.parse(JSON.stringify(out.grants['notes-reader'].files)), ['folder:<Documents>/notes', 'file:/a/b.txt']);
+});
+
+test('keys, browser profiles and Xenon backups are never read, even inside a declared folder', async () => {
+  const { inside } = tree();
+  for (const rel of ['.ssh/id_ed25519', '.config/gcloud/creds.json', 'Google/Chrome/Default/Login Data', 'xenon-backup-2026-12-20.json']) {
+    const f = path.join(inside, rel);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, 'secret');
+    assert.equal((await readDeclared([{ kind: 'folder', path: named(inside) }], named(f))).error, 'not_declared', rel);
+  }
+});
+
+test('a folder past the cap says so', async () => {
+  const { inside } = tree();
+  for (let i = 0; i < FOLDER_ENTRIES_MAX + 1; i++) fs.writeFileSync(path.join(inside, `f${i}.txt`), '');
+  const r = await readDeclared([{ kind: 'folder', path: named(inside) }], named(inside));
+  assert.equal(r.entries.length, FOLDER_ENTRIES_MAX);
+  assert.equal(r.more, true);
 });

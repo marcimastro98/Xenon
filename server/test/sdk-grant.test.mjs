@@ -15,6 +15,7 @@ const PKG = {
   streams: ['system'],
   actions: ['lighting'],
   hosts: ['api.example.com'],
+  files: [{ kind: 'folder', path: '<Documents>/notes' }],
   hooks: ['poke'],
   deck: { handlers: [{ id: 'ping', name: 'Ping' }] },
   storage: true,
@@ -27,6 +28,7 @@ test('the grant comes from the manifest, never from the page', () => {
   assert.deepEqual(out.grant.streams, ['system']);
   assert.deepEqual(out.grant.actions, ['lighting']);
   assert.deepEqual(out.grant.handlers, ['ping']);
+  assert.deepEqual(out.grant.files, ['folder:<Documents>/notes'], 'the paths shown at consent');
   assert.equal(out.grant.clipboard, false);
   assert.equal(out.grant.ai, false);
   assert.equal(out.grant.storage, true);

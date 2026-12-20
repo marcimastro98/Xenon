@@ -35,6 +35,14 @@ function normalizeFilePath(raw) {
   return head + (steps.length ? '/' + steps.join('/') : '');
 }
 
+// A folder that is a whole home or a disk's first levels (`<Home>`, `<Runtime>`, which is the home on
+// Windows, `/Users/x`, `C:/Users`): it would hold every key and profile the person has. Never one.
+function tooBroad(kind, normalized) {
+  if (kind !== 'folder') return false;
+  if (normalized === '<Home>' || normalized === '<Runtime>') return true;
+  return !normalized.startsWith('<') && normalized.split('/').filter(Boolean).length < (/^[A-Z]:/.test(normalized) ? 4 : 3);
+}
+
 // `files` as the manifest gives it: [{ type|kind: 'file'|'folder', path }], up to FILES_MAX.
 // Absent is none; anything malformed refuses the package, as `hosts` does.
 function normalizeManifestFiles(raw) {
@@ -44,7 +52,7 @@ function normalizeManifestFiles(raw) {
   for (const f of raw) {
     const kind = f?.kind || f?.type;
     const path = normalizeFilePath(f?.path);
-    if (!KINDS.includes(kind) || !path) return { ok: false };
+    if (!KINDS.includes(kind) || !path || tooBroad(kind, path)) return { ok: false };
     if (!files.some((x) => x.kind === kind && x.path === path)) files.push({ kind, path });
   }
   return { ok: true, files };

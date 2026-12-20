@@ -55,7 +55,8 @@
     for (const [name] of entries) {
       if (!prev || !prev.entries.has(name)) pendingAdds.set(`${r.path}/${name}`, asked);
     }
-    if (!prev) return;
+    // Past Xenon's cap a folder lists only its newest files: one missing from the list may still be there.
+    if (!prev || r.more) return;
     for (const [name] of prev.entries) {
       if (entries.has(name)) continue;
       const gone = `${r.path}/${name}`;
@@ -70,6 +71,7 @@
     for (const r of Array.isArray(m.items) ? m.items : []) {
       if (!r || typeof r.asked !== 'string') continue;
       if (pendingAdds.has(r.asked)) {
+        if (r.error === 'later') continue;   // the answer was full: asked again on the next beat
         pendingAdds.delete(r.asked);
         if (r.ok && typeof r.content === 'string') addedEmit(r.path, r.content);
         continue;

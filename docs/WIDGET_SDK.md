@@ -1637,7 +1637,9 @@ A path starts with one of the person's own folders, `<Home>`, `<Desktop>`,
 Windows and Linux), `<Temp>`, `<AppData>` or `<Runtime>` (iCUE's names, so an
 imported iCUE widget keeps its own), or is a full path (`C:/…` on Windows,
 `/…` elsewhere). No `.` or `..` steps. Up to 8 entries; a folder covers every
-file inside it, at any depth.
+file inside it, at any depth. A whole home is never a folder (`<Home>`,
+`<Runtime>`, `/Users/name`, `C:/Users/name`): name the folder inside it. The
+person allows exactly these paths: a version that adds one asks again.
 
 Ask for them (up to 16 paths at once, about once a second at most):
 
@@ -1656,14 +1658,15 @@ if (m.type === 'file_result') {
     // r.kind      'file': r.path (the full path, forward slashes), r.mtimeMs, r.size,
     //                     r.content (UTF-8 text; absent when `since` equals r.mtimeMs)
     //             'folder': r.path, r.entries [{ name, mtimeMs, size }]: its files, not its
-    //                     sub-folders, newest first, up to 200
+    //                     sub-folders, newest first, up to 200; r.more when there were more
   }
 }
 ```
 
 - **Nothing outside what you declared**: a link inside a declared folder that
   leads elsewhere is refused, and so is anything inside Xenon's own folder,
-  whatever the manifest says.
+  keys and password stores (`.ssh`, `.aws`, `.gnupg`…), browser profiles and
+  Xenon's settings backups, whatever the manifest says.
 - **Text only**, up to 1 MB a file. Render it with `textContent`.
 - **No watching from the PC's side**: ask again on a beat and send `since`;
   an unchanged file costs one look at its date.

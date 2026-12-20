@@ -53,7 +53,6 @@ const MAX_PER_RUN = 6;
 const MAX_FAILED = 200;
 const MAX_LAST = 20;
 const PKG_ID_RE = /^[a-z0-9][a-z0-9-]{1,40}$/;
-
 // ── pure: would the new manifest ask for more than the user approved? ─────────
 // Mirrors grantNeedsReview() in js/custom-widget/custom-widget.js, which stays the authority on
 // the dashboard: test/widget-auto-update.test.mjs evaluates that function against
@@ -68,6 +67,7 @@ function exceedsGrants(manifest, grants, prev) {
   if (list(m, 'streams').some((s) => !list(g, 'streams').includes(s))) return 'streams';
   if (list(m, 'actions').some((a) => !list(g, 'actions').includes(a))) return 'actions';
   if (list(m, 'hosts').some((h) => !list(g, 'hosts').includes(h))) return 'hosts';
+  if (list(m, 'files').some((f) => !list(g, 'files').includes(`${f.kind}:${f.path}`))) return 'files';
   if (list(m, 'hooks').some((h) => !list(g, 'hooks').includes(h))) return 'hooks';
   if (handlers.some((h) => !list(g, 'handlers').includes(h))) return 'handlers';
   // A shared store group is part of the approval (whose data the widget reads),
