@@ -1,13 +1,13 @@
 // A Store widget's own choices, shown by Xenon in the menu's panel of that widget
 // (manifest `options`, docs/WIDGET_SDK.md §4e-ter): switches, lists, colors, numbers on a
-// slider, short texts, a sensor and a picture or video of the person's, set there and handed to the widget in `init.options`. Read from a manifest and
+// slider, short texts, a sensor, a picture or video of the person's and a time zone, set there and handed to the widget in `init.options`. Read from a manifest and
 // from a stored file, so everything is checked here and nothing is trusted. Shared
 // by the package scan, the store and the menu (one normalizer, one stored shape).
 'use strict';
 
 const { parseName: parseMediaName } = require('../widget-media/store.js');
 
-const KINDS = Object.freeze(['toggle', 'select', 'color', 'number', 'text', 'sensor', 'media', 'group']);
+const KINDS = Object.freeze(['toggle', 'select', 'color', 'number', 'text', 'sensor', 'media', 'timezone', 'group']);
 const MAX_OPTIONS = 48;
 const MAX_CHOICES = 32;
 const TEXT_MAX = 200;
@@ -84,6 +84,7 @@ function kindFields(base, raw) {
     case 'number': return numberOption(base, raw);
     case 'text': return { ...base, default: cleanTextValue(raw.default) || '' };
     case 'sensor': return { ...base, default: '', ...(SENSOR_OF.includes(raw.of) ? { of: raw.of } : {}) };
+    case 'timezone': return { ...base, default: '' };
     case 'media': {
       const accept = Array.isArray(raw.accept) ? MEDIA_ACCEPT.filter((a) => raw.accept.includes(a)) : [];
       return { ...base, default: '', accept: accept.length ? accept : [...MEDIA_ACCEPT] };
@@ -123,6 +124,13 @@ function normalizeDeclared(raw) {
 
 const settable = (declared) => declared.filter((o) => o.kind !== 'group');
 
+// An IANA zone this engine knows ('' is the PC's own).
+const ZONE_RE = /^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z0-9_+-]+){0,2}$/;
+function isTimeZone(v) {
+  if (typeof v !== 'string' || v.length > 64 || !ZONE_RE.test(v)) return false;
+  try { new Intl.DateTimeFormat('en', { timeZone: v }); return true; } catch { return false; }
+}
+
 // A file this option keeps (widget-media/store.js), of a kind it takes.
 function mediaFits(opt, v) {
   const m = parseMediaName(v);
@@ -139,6 +147,7 @@ function validValue(opt, v) {
     case 'text': return typeof v === 'string' && v.length <= TEXT_MAX && stripControl(v) === v;
     case 'sensor': return v === '' || (typeof v === 'string' && SENSOR_ID_RE.test(v));
     case 'media': return v === '' || mediaFits(opt, v);
+    case 'timezone': return v === '' || isTimeZone(v);
     default: return opt.choices.some((c) => c.value === v);
   }
 }

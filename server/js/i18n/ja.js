@@ -1366,6 +1366,7 @@ module.exports = {
   deck_act_widgetOption: 'ウィジェットのオプションを変える',
   deck_act_widgetOptionList: 'インストール済みウィジェットのオプション',
   wopt_btn: 'オプション',
+  wopt_tz_auto: 'この PC のタイムゾーン',
   wopt_media_pick: '選択…',
   wopt_media_change: '変更…',
   wopt_media_remove: '削除',

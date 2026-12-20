@@ -125,7 +125,9 @@ test('options: a slider is a number, a text a text, and a default worked out at 
   assert.deepEqual(format.choices.map((c) => c.value), ['auto', 'c0', 'c1']);
   assert.equal(format.default, 'auto');
   assert.equal(format.choices[0].label.it, 'Automatico');
-  assert.deepEqual(kept, [{ name: 'zone', type: 'combobox' }], 'a list worked out at run time is not one yet');
+  assert.deepEqual(kept, [], 'nothing left over');
+  const zone = options.find((o) => o.id === 'zone');
+  assert.deepEqual([zone.kind, zone.default], ['timezone', ''], "every time zone: Xenon's zone picker, the PC's by default");
 });
 
 test('fonts: an iCUE built-in font becomes the shipped open one, per subset, with a relative URL', () => {

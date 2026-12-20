@@ -255,3 +255,13 @@ test('bridge: a picked picture reaches an iCUE widget as MediaViewer reads it, f
   f.send({ type: 'options', values: { bg: null } });
   assert.equal(f.run('typeof bg'), 'undefined', 'removed');
 });
+
+test("bridge: a time zone left to the PC is iCUE's default zone, a picked one is handed as it is", () => {
+  const metas = `<meta name="x-icue-property" content="timeZone" data-label="'Zone'" data-type="combobox"
+      data-values="iCUE.allTimeZones()" data-default="iCUE.defaultTimeZone()">`;
+  const f = frame({ plugins: [], metas, widgetCode: 'icueEvents = { onDataUpdated: () => {} };' });
+  f.send({ type: 'init', lang: 'en', streams: [], options: { timeZone: '' } });
+  assert.equal(f.run('timeZone'), Intl.DateTimeFormat().resolvedOptions().timeZone);
+  f.send({ type: 'options', values: { timeZone: 'Asia/Tokyo' } });
+  assert.equal(f.run('timeZone'), 'Asia/Tokyo');
+});

@@ -231,3 +231,13 @@ test('a media option is set only to a file kept for it: a made-up name is refuse
   assert.deepEqual(await s.set('media-probe-test', 'bg', 'bg.deadbeef.10x10.png'), { ok: false, error: 'bad_option' });
   assert.equal((await s.set('media-probe-test', 'bg', '')).ok, true, 'clearing needs no file');
 });
+
+test('a time zone option takes a zone this engine knows, or "" for the PC\'s own', () => {
+  const [opt] = Options.normalizeDeclared([{ id: 'zone', kind: 'timezone', label: 'Zone' }]);
+  assert.equal(opt.default, '');
+  const set = (v) => Options.applyChange([opt], {}, 'zone', v);
+  assert.deepEqual(set('Asia/Tokyo'), { zone: 'Asia/Tokyo' });
+  assert.deepEqual(set('America/Argentina/Buenos_Aires'), { zone: 'America/Argentina/Buenos_Aires' });
+  assert.deepEqual(set(''), { zone: '' });
+  for (const bad of ['Mars/Olympus', '../etc', 'Europe/Rome; x', 'a'.repeat(70)]) assert.equal(set(bad), null, bad);
+});

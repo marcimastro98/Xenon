@@ -1366,6 +1366,7 @@ module.exports = {
   deck_act_widgetOption: '更改小组件选项',
   deck_act_widgetOptionList: '已安装小组件的选项',
   wopt_btn: '选项',
+  wopt_tz_auto: '此电脑的时区',
   wopt_media_pick: '选择…',
   wopt_media_change: '更换…',
   wopt_media_remove: '移除',

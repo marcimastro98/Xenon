@@ -1366,6 +1366,7 @@ module.exports = {
   deck_act_widgetOption: 'Change a widget option',
   deck_act_widgetOptionList: 'Installed widget options',
   wopt_btn: 'Options',
+  wopt_tz_auto: 'This PC\'s time zone',
   wopt_media_pick: 'Choose…',
   wopt_media_change: 'Change…',
   wopt_media_remove: 'Remove',

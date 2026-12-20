@@ -1366,6 +1366,7 @@ module.exports = {
   deck_act_widgetOption: '위젯 옵션 바꾸기',
   deck_act_widgetOptionList: '설치된 위젯 옵션',
   wopt_btn: '옵션',
+  wopt_tz_auto: '이 PC의 시간대',
   wopt_media_pick: '선택…',
   wopt_media_change: '변경…',
   wopt_media_remove: '제거',

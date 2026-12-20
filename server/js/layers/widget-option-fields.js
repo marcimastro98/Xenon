@@ -1,5 +1,6 @@
 // The controls of a Store widget's options beyond a switch and a list (widget-options/options.js):
-// a color, a number on a slider, a short text, a sensor and a picture or video of the person's. Each one shows the change at once and
+// a color, a number on a slider, a short text, a sensor, a picture or video of the person's and a
+// time zone. Each one shows the change at once and
 // hands it to `change(id, value, undo)`, which saves it and puts the control back if it was refused.
 (() => {
   'use strict';
@@ -243,7 +244,43 @@
     return row;
   }
 
-  const FIELDS = { color: colorField, number: numberField, text: textField, sensor: sensorField, media: mediaField };
+  // ── A time zone: typed with suggestions; empty is the PC's own ─────────────
+  const ZONES = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+  const isZone = (v) => { try { new Intl.DateTimeFormat('en', { timeZone: v }); return true; } catch { return false; } };
+  let zoneList = null;
+  function zoneDatalist() {
+    if (!zoneList) {
+      zoneList = el('datalist');
+      zoneList.id = 'wopt-zones';
+      for (const z of ZONES) { const o = el('option'); o.value = z; zoneList.append(o); }
+      document.body.append(zoneList);
+    }
+    return zoneList.id;
+  }
+
+  function timezoneField(name, o, values, change) {
+    const input = el('input', 'settings-text-input inst-opt-text');
+    input.type = 'text';
+    input.maxLength = 64;
+    input.spellcheck = false;
+    input.autocomplete = 'off';
+    input.setAttribute('list', zoneDatalist());
+    input.setAttribute('aria-label', name);
+    input.placeholder = t('wopt_tz_auto', "This PC's time zone") + ' · ' + Intl.DateTimeFormat().resolvedOptions().timeZone;
+    input.value = values[o.id];
+    input.addEventListener('change', () => {
+      const v = input.value.trim();
+      if (v && !isZone(v)) { input.classList.add('invalid'); return; }
+      input.classList.remove('invalid');
+      const before = values[o.id];
+      values[o.id] = v;
+      input.value = v;
+      change(o.id, v, () => { values[o.id] = before; input.value = before; });
+    });
+    return line(name, input);
+  }
+
+  const FIELDS = { color: colorField, number: numberField, text: textField, sensor: sensorField, media: mediaField, timezone: timezoneField };
 
   /** The control for one option of these kinds, or null for a switch or a list. */
   function field(name, o, values, change, pkg) {

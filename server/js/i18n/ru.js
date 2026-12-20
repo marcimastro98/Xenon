@@ -1366,6 +1366,7 @@ module.exports = {
   deck_act_widgetOption: 'Изменить параметр виджета',
   deck_act_widgetOptionList: 'Параметры установленных виджетов',
   wopt_btn: 'Параметры',
+  wopt_tz_auto: 'Часовой пояс этого ПК',
   wopt_media_pick: 'Выбрать…',
   wopt_media_change: 'Изменить…',
   wopt_media_remove: 'Удалить',

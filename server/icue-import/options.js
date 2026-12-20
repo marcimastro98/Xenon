@@ -113,6 +113,8 @@ function optionFor(prop, optionId, translations) {
     if (lit !== undefined || prop.default === null) return { option: { ...base, kind: 'toggle', default: lit === true } };
     return listFor(prop, base, translations, [{ key: true, label: { v: 'On' } }, { key: false, label: { v: 'Off' } }]);
   }
+  // The list of every time zone: Xenon's own zone picker, '' for the PC's (iCUE's default).
+  if (prop.type === 'combobox' && prop.values?.fn === 'timeZones') return { option: { ...base, kind: 'timezone', default: '' } };
   if (prop.type === 'combobox' || prop.type === 'tab-buttons') return listFor(prop, base, translations, valuesOf(prop.values));
   return valueFor(prop, base);
 }
