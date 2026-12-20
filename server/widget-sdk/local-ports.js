@@ -24,7 +24,7 @@ const XENON_FRAME_ANCESTORS = "frame-ancestors 'self' file: qrc:";
 // A debugger (Chrome/Edge DevTools, the Node inspector, Firefox's remote agent) on a port of its own
 // choosing would take commands over a socket, so the port list alone cannot keep it out. Its paths
 // are refused, and a listener that answers /json/version the way they do is refused whole.
-const DEBUGGER_PATH_RE = /^\/(?:json|devtools)(?:[/?#]|$)/i;
+const DEBUGGER_PATH_RE = /^\/(?:json|devtools)(?:\/|$)/i;
 const DEBUGGER_VERSION_PATH = '/json/version';
 const DEBUGGER_FIELDS = Object.freeze(['Protocol-Version', 'webSocketDebuggerUrl', 'V8-Version']);
 
@@ -55,9 +55,14 @@ function normalizeLocalPorts(raw) {
   return { ok: true, ports };
 }
 
+// Judged as a listener may read it: percent-decoded, `\` and repeated slashes as one `/`. A path that
+// does not decode, or climbs with `.` or `..`, is refused too: no program needs one.
 /** @param {string} path the request's path and query */
 function debuggerPath(path) {
-  return DEBUGGER_PATH_RE.test(String(path || ''));
+  let plain;
+  try { plain = decodeURIComponent(String(path || '').split(/[?#]/)[0]); } catch { return true; }
+  plain = plain.replace(/[\\/]+/g, '/');
+  return DEBUGGER_PATH_RE.test(plain) || /\/\.{1,2}(?:\/|$)/.test(plain);
 }
 
 /** @param {string} body what the listener answered on DEBUGGER_VERSION_PATH */

@@ -165,7 +165,7 @@ test('a debugger on a port of its own is never connected to, and the socket carr
     grant('vis', [port]);
     assert.equal((await sockets.open({ pkg: 'vis', port, path: '/live' })).ok, true, 'a program that is no debugger');
     assert.deepEqual(origins, ['null']);
-    for (const path of ['/devtools/browser/x', '/json', '/JSON/list?x', '/devtools'])
+    for (const path of ['/devtools/browser/x', '/json', '/JSON/list?x', '/devtools', '//devtools/x', '/%64evtools/x', '/%2Fjson', '/a/%2e%2e/json', '/%E0%A4%A'])
       assert.equal((await sockets.open({ pkg: 'vis', port, path })).error, 'blocked_address', path);
     for (kind of ['devtools', 'inspector'])
       assert.equal((await sockets.open({ pkg: 'vis', port, path: '/live' })).error, 'blocked_address', kind);
