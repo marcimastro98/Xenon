@@ -73,10 +73,13 @@ function rig({ touch = false, packages = [], catalog = [], examples = [] } = {})
     console,
   };
   vm.runInNewContext(read('../js/dialog-focus.js'), { window, document });
-  vm.runInNewContext(read('../js/fuzzy-find.js'), box);
   vm.createContext(box);
+  vm.runInContext(read('../js/fuzzy-find.js'), box);
+  vm.runInContext(read('../js/look/store-suggest.js'), box);
   vm.runInContext(read('../js/grid/palette-empty.js'), box);
   vm.runInContext(read('../js/grid/dashboard-palette.js'), box);
+  const opened = [];
+  window.CommunityGallery = { open: (kind) => opened.push(kind), openEntryById: (id) => opened.push(id) };
   const press = (key) => {
     const ev = { key, prevented: false, preventDefault() { this.prevented = true; }, stopPropagation() {} };
     keys.slice().forEach((fn) => fn(ev));
@@ -84,7 +87,13 @@ function rig({ touch = false, packages = [], catalog = [], examples = [] } = {})
   };
   const items = () => Array.from(document.querySelectorAll('.widget-palette-item'));
   const named = (name) => items().find((b) => b.querySelector('.widget-palette-label').textContent === name);
-  return { document, window, added, press, items, named, panel: window.DashboardPalette };
+  const type = (text) => {
+    const input = document.querySelector('.widget-palette-search');
+    input.value = text;
+    input._handlers.input.forEach((fn) => fn({}));
+    return input;
+  };
+  return { document, window, added, opened, press, type, items, named, panel: window.DashboardPalette };
 }
 
 test('the browser and the server read one list of pictures', () => {
@@ -250,6 +259,38 @@ test('search results are the same cards, and the arrows walk them', () => {
   assert.ok(found[0].classList.contains('is-selected'));
   input._handlers.keydown.forEach((fn) => fn({ key: 'Enter', preventDefault() {} }));
   assert.deepEqual(r.added, ['weather on home']);
+});
+
+const CLOCK = { id: 'tear-off', kind: 'widget', name: 'Tear-Off', author: 'xenon', pkgId: 'tear-off', tags: ['clock'], shots: 1 };
+
+test('a search with nothing here shows the free Store widget, and a tap opens its page', async () => {
+  const r = rig({ catalog: [CLOCK] });
+  r.panel.open('home');
+  const input = r.type('clock');
+  assert.ok(r.document.querySelector('.widget-palette-empty-btn'), 'the way to the Store is there while it is asked');
+  await settle();
+  assert.equal(r.document.querySelector('.widget-palette-empty'), null);
+  assert.deepEqual(r.items().map((b) => b.querySelector('.widget-palette-label').textContent), ['Tear-Off']);
+  input._handlers.keydown.forEach((fn) => fn({ key: 'Enter', preventDefault() {} }));
+  assert.deepEqual(r.opened, ['tear-off']);
+  assert.deepEqual(r.added, []);
+});
+
+test('nothing here and nothing in the Store: the words and the button that opens it', async () => {
+  const r = rig({ catalog: [CLOCK] });
+  r.panel.open('home');
+  r.type('calculator');
+  await settle();
+  r.document.querySelector('.widget-palette-empty-btn')._handlers.click.forEach((fn) => fn({}));
+  assert.deepEqual(r.opened, ['widget']);
+});
+
+test('a good answer here never brings in the Store', async () => {
+  const r = rig({ catalog: [{ ...CLOCK, tags: ['weather'] }] });
+  r.panel.open('home');
+  r.type('weather');
+  await settle();
+  assert.deepEqual(r.items().map((b) => b.querySelector('.widget-palette-label').textContent), ['Weather']);
 });
 
 test('the panel is a glass sheet on Liquid, and nothing lands over it', () => {

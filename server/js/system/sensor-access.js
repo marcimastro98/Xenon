@@ -135,7 +135,7 @@
       if (res.status === 'service') {
         const access = await verifyServiceAccess();
         say('is-ok', access === 'ok'
-          ? t('sensors_enable_service_done', 'Done! Fan speeds, CPU watts and CPU temperature are reading now. The FPS counter in games starts after your next sign-in.')
+          ? t('sensors_enable_done', 'Done! Fan speeds, CPU watts and CPU temperature are reading now.')
           : t('sensors_enable_ok', 'Done! Restart your computer and the sensors will switch on by themselves.'));
         return;
       }

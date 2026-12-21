@@ -19,9 +19,9 @@
   const isOpen = () => !!view && !!overlay() && !overlay().hidden;
 
   function openVerb(verb) {
-    const [what, cat] = String(verb || '').split(':');
+    const [what, cat, id] = String(verb || '').split(':');
     if (what === 'dashboard' || !window.DashboardOpen) return;
-    window.DashboardOpen.run(what === 'macro' ? { open: what, id: cat } : what === 'settings' ? { open: what, cat } : { open: what, kind: cat });
+    window.DashboardOpen.run(cat === 'entry' ? { open: what, entry: id } : what === 'macro' ? { open: what, id: cat } : what === 'settings' ? { open: what, cat } : { open: what, kind: cat });
   }
 
   // A row that closes the menu closes Settings, unless it leads to another of its pages.

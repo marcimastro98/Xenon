@@ -271,6 +271,7 @@
   function renderResults() {
     const S = _search;
     const q = S.input.value;
+    const run = ++S.run;   // the Store answers later: only the last drawing takes it
     if (!q.trim()) { S.results = []; S.render(); return; }
     // Names match in every language: the page holds only some (/layer-i18n.js),
     // so the first search fetches the rest and runs again.
@@ -284,13 +285,6 @@
     const pop = S.pop;
     pop.textContent = '';
     S.results = [];
-    if (!res.length) {
-      const empty = document.createElement('div');
-      empty.className = 'widget-palette-empty';
-      empty.textContent = tr('palette_search_empty', '');
-      pop.appendChild(empty);
-      return;
-    }
     // One heading per group, groups in the order of their best match.
     const groups = new Map();
     for (const r of res) {
@@ -303,6 +297,11 @@
       S.results.push(...list);
     }
     selectResult(0);
+    if (!res.length || res[0].score < window.StoreSuggest.SURE) window.PaletteEmpty.search(pop, q, { closePanel: closePalette, live: () => _search === S && S.run === run, draw: (list) => {
+      renderBlock(pop, 'palette_store_free', list, (e) => e.pick(), { query: q, first: S.results.length });
+      S.results.push(...list);
+      if (S.results.length === list.length) selectResult(0);
+    } });
   }
 
   function attachSearch(modal, before, pop, render, entries) {
@@ -322,7 +321,7 @@
     input.setAttribute('aria-label', input.placeholder);
     row.appendChild(input);
     modal.insertBefore(row, before);
-    _search = { input, pop, render, entries, index: null, results: [], selected: 0 };
+    _search = { input, pop, render, entries, index: null, results: [], selected: 0, run: 0 };
     let raf = 0;
     input.addEventListener('input', () => {
       if (raf) return;
@@ -346,6 +345,7 @@
   function stepBack() {
     if (!_search || !_search.input.value) { closePalette(); return; }
     _search.input.value = '';
+    _search.run += 1;
     _search.results = [];
     _search.render();
   }

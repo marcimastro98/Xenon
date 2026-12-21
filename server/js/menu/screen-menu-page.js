@@ -100,7 +100,7 @@
   // Verbs that lead out of the menu.
   function openVerb(verb) {
     const [what, arg, row] = String(verb || '').split(':');
-    if (toSheet(what === 'macro' ? { open: what, id: arg } : { open: what, cat: arg, kind: arg, id: row }) || what !== 'dashboard') return;
+    if (toSheet(arg === 'entry' ? { open: what, entry: row } : what === 'macro' ? { open: what, id: arg } : { open: what, cat: arg, kind: arg, id: row }) || what !== 'dashboard') return;
     signal('open-dashboard?open=dashboard');
   }
 

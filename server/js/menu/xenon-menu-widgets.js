@@ -279,7 +279,7 @@
         b.addEventListener('click', () => perform(add, onScreen(c.act, view.monitor), placed));
         return b;
       }));
-      if (!items.length) list.appendChild(el('p', 'xm-empty', tt('xmenu_add_none')));
+      if (!items.length) window.XenonMenuStoreFind.draw(list, q, { el, tt, addCard, perform, server, installed: (add.choices || []).map((c) => c.value), live: () => addFilter.trim().toLowerCase() === q && list.isConnected });
     }
 
     // The kinds of widget to narrow the cards to. Only the cards repaint, so the

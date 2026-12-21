@@ -12,6 +12,7 @@ const XenonMenuMap = require('../js/menu/xenon-menu-map.js');
 const LayerSee = require('../js/layers/layer-see.js');
 const PageEdit = require('../js/menu/xenon-menu-page-edit.js');
 globalThis.window = { XenonMenuWidgetView: View, XenonMenuMap, LayerSee, matchMedia: () => ({ matches: false }) };
+require('../js/menu/xenon-menu-store-find.js');
 const { create, onPage } = require('../js/menu/xenon-menu-widgets.js');
 
 function node(tag, cls = '', txt = '') {
@@ -534,4 +535,27 @@ test('a click on a widget of the map gives it the arrows, and its page opens wit
   } finally {
     delete globalThis.document;
   }
+});
+
+test('a search with nothing here shows the Store\'s free widgets, and a tap opens the one tapped', async (t) => {
+  const before = globalThis.window.StoreSuggest;
+  t.after(() => { globalThis.window.StoreSuggest = before; });
+  let asked = null;
+  globalThis.window.StoreSuggest = { offer: (query, ctx) => { asked = { query, ...ctx }; }, shotOf: () => null };
+  const { log, main, paint } = rig();
+  const s = twoPages();
+  paint(s);
+  all(main).find((n) => n.dataset.keep === 'add').on.click();
+  paint(s);
+  const search = all(main).find((n) => n.cls === 'xm-search');
+  search.value = 'Clock';
+  search.on.input();
+  const list = all(main).find((n) => n.cls === 'xm-addlist');
+  assert.equal(asked.query, 'clock');
+  const none = named(list, 'xmenu_add_none');
+  none.replaceWith = (...xs) => { list.kids.splice(list.kids.indexOf(none), 1, ...xs); };
+  asked.show([{ id: 'tear-off', name: 'Tear-Off', author: 'xenon' }]);
+  assert.equal(named(list, 'xmenu_add_none'), undefined);
+  all(list).find((n) => n.cls === 'xm-addchoice').on.click();
+  assert.deepEqual(log.acts.at(-1), { open: 'store:entry:tear-off' });
 });

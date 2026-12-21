@@ -98,6 +98,8 @@
 #xm-root .xm-find:focus { outline: 1.5px solid var(--cst-muted); outline-offset: -1.5px; }
 .xm-addcats { flex-basis: 100%; }
 .xm-addlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: var(--space-2); width: 100%; }
+/* Words of the list itself (nothing found, free in the Store) take a row of their own. */
+.xm-addlist > :is(.xm-empty, .xm-tunehead) { grid-column: 1 / -1; }
 .xm-addthumb {
   display: grid; place-items: center; aspect-ratio: 3 / 2; overflow: hidden;
   color: var(--cst-muted); background: var(--cst-solid); border-radius: 6px;
