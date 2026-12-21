@@ -397,8 +397,8 @@
         "aio",
         "supporter"
       ],
-      "version": "1.2.1",
-      "changelog": "Shows your AIO coolant when you pick it as a reading (Xenon 5.3.2), red from 50 °C.",
+      "version": "1.2.2",
+      "changelog": "Your Bit wears the items you got with Sparks or as a supporter too, like the sled.",
       "pkgId": "pump-bit",
       "appVersionMin": "5.3.0",
       "preview": {
@@ -409,7 +409,7 @@
       "shots": 5,
       "addedAt": "2026-11-24",
       "codeFile": true,
-      "updatedAt": "2026-12-06"
+      "updatedAt": "2026-12-21"
     },
     {
       "id": "tiny-lights",
