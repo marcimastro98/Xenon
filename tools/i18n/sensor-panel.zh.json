@@ -38,7 +38,7 @@
     "sens.system.p3b": "当“系统”视图显示在屏幕上时，“网络与游戏”下的四张卡片每 3 秒更新一次。",
     "sens.system.p4": "温度以 °C 或 °F 显示，跟随“温度单位”设置。这个选择会作用于 CPU 和 GPU 标题栏以及高温提醒，而不只是天气。“历史”图表仍然使用 °C。",
     "sens.h.fps": "游戏内的真实帧率",
-    "sens.fps.p1": "在 Windows 上，FPS 卡片读取的是 PresentMon，你可以在“设置 → 性能 → 游戏模式”中安装它。PresentMon 通过事件跟踪统计游戏交给 Windows 的帧，所以也能测量独占全屏的游戏。启用传感器后，从下次登录起 Windows 允许它读取这些帧，而 Xenon 本身仍以普通权限运行。",
+    "sens.fps.p1": "在 Windows 上，FPS 卡片读取的是 PresentMon，你可以在“设置 → 性能 → 游戏模式”中安装它。PresentMon 通过事件跟踪统计游戏交给 Windows 的帧，所以也能测量独占全屏的游戏。启用传感器后，Windows 允许它读取这些帧，而 Xenon 本身仍以普通权限运行。",
     "sens.fps.p2": "没有 PresentMon 时，Xenon 会改用 Windows 桌面合成器的读数，但这只适用于窗口化和无边框窗口的游戏。有 PresentMon 时，如果没有游戏在运行，卡片会显示 N/A，而不是一个数字。",
     "sens.fps.p3": "开启帧生成时，只要 PresentMon 报告了屏幕上实际显示的帧，卡片就会跟随这些帧，所以它和其他帧率叠加层的数字一致，而不是显示更高的提交帧数。",
     "sens.fps.p4": "在 Linux 上，帧率来自 MangoHud，适用于用它启动的游戏（在 Steam 启动选项中填写 <code>mangohud %command%</code>）。macOS 没有帧率来源，所以卡片在那里保持为空。",
