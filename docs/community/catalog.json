@@ -24,8 +24,8 @@
         "pump-screen",
         "supporter"
       ],
-      "version": "1.0.2",
-      "changelog": "Your own Bit lives in the snowy village of the background too: it walks between the cabins, the tree and the snowman, waves at the sleigh, dances and sleeps at night (Xenon 5.4.1).",
+      "version": "1.0.3",
+      "changelog": "Your own Bit lives in the snowy village of the background too: it walks between the cabins, the tree and the snowman, waves at the sleigh, dances and sleeps at night (Xenon 5.5.0).",
       "appVersionMin": "5.3.0",
       "preview": {
         "accent": "#F3C25A",
