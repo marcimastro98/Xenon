@@ -14,13 +14,16 @@ function classes() {
   return { add: (c) => set.add(c), remove: (c) => set.delete(c), contains: (c) => set.has(c), toggle: (c, on) => (on ? set.add(c) : set.delete(c)) };
 }
 
-function spriteOf(paths, { left = false, box = BOX, inRoom = false } = {}) {
+// Where the sprite stands: the classes of its ancestors, as closest() sees them.
+const PLACES = { sheet: ['bitc-overlay', 'broom'], store: ['cst-overlay', 'broom'], dashboard: ['bit-tile'] };
+
+function spriteOf(paths, { left = false, box = BOX, at = 'dashboard' } = {}) {
   const els = paths.map(({ d, fill = '#fff', opacity, transform = 'translate(0 0) scale(1 1)' }) => {
     const attrs = { d, fill, opacity };
     return { parentNode: { getAttribute: () => transform }, getAttribute: (k) => attrs[k] ?? null };
   });
   const svg = { viewBox: { baseVal: { x: -3, y: -5, width: 18, height: 17 } }, getBoundingClientRect: () => box, querySelectorAll: () => els };
-  return { classList: classes(), querySelector: () => svg, closest: (sel) => ((sel === '.is-left' && left) || (sel === '.bitc-overlay' && inRoom) ? {} : null), getBoundingClientRect: () => box };
+  return { classList: classes(), querySelector: () => svg, closest: (sel) => ((sel === '.is-left' && left) || PLACES[at].some((c) => sel === `.${c}`) ? {} : null), getBoundingClientRect: () => box };
 }
 
 function page({ reduced = false, noContext = false } = {}) {
@@ -98,12 +101,12 @@ test('every effect leaves, moves Bit once and arrives, on a canvas that is gone 
   }
 });
 
-test('an effect played on the room\'s Bit is drawn over the room, any other under it', async () => {
-  for (const inRoom of [true, false]) {
+test('an effect played on the room\'s Bit is drawn over the room, in its sheet and in the Store, any other under it', async () => {
+  for (const [at, top] of [['sheet', true], ['store', true], ['dashboard', false]]) {
     const p = page();
-    const done = p.warp.move(spriteOf([{ d: 'M0 0h4v3h-4z' }], { inRoom }), 'beam', () => {});
+    const done = p.warp.move(spriteOf([{ d: 'M0 0h4v3h-4z' }], { at }), 'beam', () => {});
     await new Promise((resolve) => setImmediate(resolve));
-    assert.equal(p.made[0].classList.contains('is-top'), inRoom);
+    assert.equal(p.made[0].classList.contains('is-top'), top, at);
     await p.run(done);
   }
 });

@@ -276,7 +276,7 @@
 .bitc-choice-title { font-size: 13px; font-weight: 600; color: var(--muted-text); }
 .bitc-spot-back { justify-self: start; min-height: 44px; padding-inline: 16px; }
 .bit-warping { visibility: hidden; } /* warp.js: Bit hidden while an effect draws it; .bit-warp is that effect's own canvas */
-.bit-warp.is-top { z-index: 2001; } /* over .bitc-overlay: an effect played on the room's Bit */
+.bit-warp.is-top { z-index: 2001; } /* over .bitc-overlay and the Store (both z 2000): an effect played on the room's Bit */
 .bit-warp {
   position: fixed; z-index: 51; left: var(--warp-x); top: var(--warp-y); width: var(--warp-w); height: var(--warp-h); pointer-events: none;
   transform: translate(var(--warp-tx, 0px), var(--warp-ty, 0px)); /* a packet travels with this, compositor only */
