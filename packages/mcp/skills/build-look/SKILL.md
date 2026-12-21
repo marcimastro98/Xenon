@@ -40,6 +40,10 @@ and confirms. Nothing changes on their dashboard before that.
   Touches pass through it. It gets the same `t` as `draw`, but each layer runs its own copy of the code, so state
   made with `Math.random()` above them is not shared: derive both from `t` when they must match. The person can
   turn the front off or lower it in Settings, and it pauses with the background.
+- From Xenon 5.5.0 the code can show the person's own Bit: `bit` is in scope like `assets`, `{ ready, own, w, h, clips }`,
+  each clip (`idle`, `walk`, `wave`, `sleep`, `dance`, `celebrate`, `sit`, `hop`, `spin`, `cheer`) a `pal` of `#rrggbb` and
+  `frames` of `{ ms, rows }`, rows of `.` and `A`..`P` letters into `pal`. Guard with `if (typeof bit === 'undefined' || !bit.ready)` (older Xenon has no `bit` at all) and draw each frame
+  once into a cached canvas.
 - It sits behind every tile, so keep it dark and low in contrast where the tiles are, and let colour live at the
   edges. A background that competes with the readouts is a bad background.
 - `w` and `h` are the screen in CSS pixels, and any shape: a 2560x720 bar, 16:9, 16:10, a phone. Place things as

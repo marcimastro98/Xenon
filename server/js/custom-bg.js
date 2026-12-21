@@ -176,7 +176,7 @@
   // assets (data: URIs → loaded Image objects) and only THEN compiles the user
   // snippet (contract: define `function draw(ctx, t, w, h, assets)`, optionally
   // drawFront() alike; assets is a {name → Image} map, also handed to the setup
-  // scope with `layer`) and drives a
+  // scope with `layer` and `bit`, the person's Bit from js/look/bg-bit.js) and drives a
   // self-pausing rAF loop. Every user call is wrapped so one thrown error stops
   // the loop cleanly rather than spamming. Reads the snippet/assets from the
   // string literals the host embedded above.
@@ -205,7 +205,7 @@
     'ctx.setTransform(d,0,0,d,0,0);sw=w;sh=h;sr=window.devicePixelRatio||1;}',
     'function fresh(){if(Math.max(1,innerWidth)!==sw||Math.max(1,innerHeight)!==sh||(window.devicePixelRatio||1)!==sr)size();}',
     'size();addEventListener("resize",size);',
-    'var draw=null,assets={};',
+    'var draw=null,assets={},bit={ready:false,own:false,w:0,h:0,clips:{}};function setBit(b){if(!b||typeof b!=="object")return;bit.own=!!b.own;bit.w=+b.w||0;bit.h=+b.h||0;bit.clips=(b.clips&&typeof b.clips==="object")?b.clips:{};bit.ready=!!b.ready;if(!raf&&!tmo)repaint();}', // the person's Bit (js/look/bg-bit.js): data, never a pause or play
     // Paint at most __fps times per second: ticks arriving early are skipped
     // (cheap no-op callbacks), so the cap holds even where rAF free-runs above
     // the refresh rate. `el` stays on the real clock — skipping frames never
@@ -254,13 +254,13 @@
     // a display change, for the device resets that do not.
     'function repaint(){if(!draw)return;size();try{draw(ctx,lastEl,innerWidth,innerHeight,assets);}catch(e){}}',
     'canvas.addEventListener("contextrestored",repaint);',
-    'window.addEventListener("message",function(e){var d=e&&e.data;if(!d||!d.__xbg)return;if(d.__xbg==="repaint"){repaint();return;}extPause=(d.__xbg==="pause");sync();});',
+    'window.addEventListener("message",function(e){var d=e&&e.data;if(!d||!d.__xbg)return;if(d.__xbg==="bit"){setBit(d.bit);return;}if(d.__xbg==="repaint"){repaint();return;}extPause=(d.__xbg==="pause");sync();});',
     // Compile once every asset is decoded, so the snippet's setup code (and the
     // very first frame) can already drawImage() from the map. A broken data URI
     // is dropped and surfaced as an "asset" status — the rest still render.
     'function boot(){var cErr=null;',
-    'try{var factory=new Function("canvas","ctx","assets","layer",__src+"\\n;"+__tail);',
-    'draw=factory(canvas,ctx,assets,__layer);}catch(e){draw=null;cErr=String(e&&e.message||e);}',
+    'try{var factory=new Function("canvas","ctx","assets","layer","bit",__src+"\\n;"+__tail);',
+    'draw=factory(canvas,ctx,assets,__layer,bit);}catch(e){draw=null;cErr=String(e&&e.message||e);}',
     'report(draw?null:{k:cErr?"compile":"nodraw",m:cErr||""});',
     // Always start playing, bypassing sync()'s pause gate: any host pause
     // reason present from the very first tick still lets the snippet's own
@@ -387,7 +387,7 @@
           return;
         }
         firstWin = win;
-        onLoad(frame);
+        onLoad(frame); window.BgBit?.attach(frame, code); // js/look/bg-bit.js: the person's Bit, for code that reads it
       });
       return frame;
     }

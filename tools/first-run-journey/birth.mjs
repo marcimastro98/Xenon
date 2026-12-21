@@ -37,10 +37,30 @@ export async function handoff(page) {
 const said = (page) => page.$eval('.bbirth-say', (n) => n.textContent).catch(() => '');
 const mainButton = (page) => page.locator('.bbirth-words .bitc-acts .is-main').last();
 
+// Its page on the site (birth-talk.js site): the stand-in hub takes no publish, so the stage asks "Want me up
+// there?" and a person answers Not now. Where the page is up already it keeps it (the main button).
+async function answerSite(page) {
+  const before = await said(page);
+  const shown = await page.evaluate(() => window.BitApp?.state()?.shown === true);
+  const buttons = page.locator('.bbirth-words .bitc-acts .bitc-seg-btn');
+  await (shown ? page.locator('.bbirth-words .bitc-acts .is-main').last() : buttons.first()).click();
+  await page.waitForFunction((was) => !document.querySelector('.bbirth') || document.querySelector('.bbirth-say')?.textContent !== was, before, { timeout: STEP_MS });
+}
+
 // What the stage does next: shows `sel` ('next'), or leaves ('gone'; "widgets only" asks nothing after the name).
+// Between the two it may ask about its page on the site first, which it answers on the way.
 async function nextOf(page, sel) {
-  const seen = await page.waitForFunction((s) => (document.querySelector(s) ? 'next' : document.querySelector('.bbirth') ? '' : 'gone'), sel, { timeout: STEP_MS });
-  return seen.jsonValue();
+  for (;;) {
+    const seen = await page.waitForFunction((s) => {
+      if (document.querySelector(s)) return 'next';
+      if (!document.querySelector('.bbirth')) return 'gone';
+      const line = document.querySelector('.bbirth-say')?.textContent || '';
+      return /xenon-app\.com/.test(line) && document.querySelector('.bbirth-words .bitc-acts .bitc-seg-btn') ? 'site' : '';
+    }, sel, { timeout: STEP_MS });
+    const where = await seen.jsonValue();
+    if (where !== 'site') return where;
+    await answerSite(page);
+  }
 }
 
 /**

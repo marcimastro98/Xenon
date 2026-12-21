@@ -4,6 +4,27 @@
 
 /** js/look/bg-guard.js */
 declare var BgGuard: typeof import('../../../server/js/look/bg-guard.js');
+/** js/look/bg-bit.js: the person's Bit for a code background that reads it. */
+declare var BgBit: Pick<typeof import('../../../server/js/look/bg-bit.js'), 'wants'> & {
+  /** A frame just loaded: it gets the Bit now and whenever the Bit changes. */
+  attach(frame: HTMLIFrameElement, code: string): void;
+};
+/** What js/look/bg-bit.js reads of the Bit engine (window.Xenon). */
+interface BgBitEngine {
+  bit?: {
+    clip(id: string): { id: string; frames: { ms: number }[] } | null;
+    renderFrame(clip: object, i: number, opts: { look?: object }): { layers: object[] };
+  };
+  bitCells?: {
+    cells(layers: object[]): Map<string, string>;
+    grid(maps: Map<string, string>[], box: object): { palette: string[]; frames: string[][] } | null;
+  };
+  bitLook?: { lookOf(genes: object, opts: { worn: object[] }): object };
+  bitGenome?: { decode(seed: string): object };
+  bitWardrobe?: { addItems(items: object[]): void; outfit(worn: string[]): object[] };
+}
+/** What js/look/bg-bit.js reads of the person's Bit (BitApp.state()). */
+interface BgBitState { hatched?: boolean; everywhere?: boolean; seed?: string; worn?: string[]; items?: { id?: string }[] }
 /** js/look/tile-decor-presets.js */
 declare var TileDecorPresets: typeof import('../../../server/js/look/tile-decor-presets.js');
 /** js/look/tile-decor-schema.js */

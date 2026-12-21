@@ -711,6 +711,26 @@
 }</code></pre>
       </div>
       <p>Keep the front sparse and see-through: people still need to read their numbers through it, and they can turn it off or lower it in Settings → Animated background → <em>Effects over the widgets</em>. The two functions run in separate copies of your code, so anything they must share (where a bat is) should come from <em>t</em>, not from <code>Math.random()</code>. In the Maker, a layer's <em>In front of the widgets</em> switch does the same without code. Before 5.3, Xenon only runs <em>draw</em>.</p>
+      <h3 id="backgrounds-bit" data-search-title="Your own Bit in a background: bit">Your Bit in the background</h3>
+      <p>From Xenon 5.5.0 a background can show the person's own Bit, in its colours and the clothes it wears (the classic Bit before theirs hatches). Your code reads it as <em>bit</em>, next to <em>assets</em>. Xenon fills it a moment after the background starts and again when the outfit changes: <code>bit.ready</code>, <code>bit.w</code> and <code>bit.h</code> (the size of its grid), and <code>bit.clips</code> with <em>idle</em>, <em>walk</em>, <em>wave</em>, <em>sleep</em>, <em>dance</em>, <em>celebrate</em>, <em>sit</em>, <em>hop</em>, <em>spin</em> and <em>cheer</em>. Each clip has its colours in <code>pal</code> and its <code>frames</code>, each a time in <code>ms</code> and <code>rows</code> of letters: a dot is empty, <em>A</em> is the first colour of <code>pal</code>, <em>B</em> the second, and so on. The background only gets these pictures, never anything else of the person, and stays without network.</p>
+      <div class="code">
+        <div class="code-bar"><span class="fname">Bit standing in the middle</span></div>
+        <button class="copy-btn" data-copy>Copy</button>
+        <pre tabindex="0"><code><span class="tok-k">function</span> draw(ctx, t, w, h) {
+  ctx.clearRect(<span class="tok-k">0</span>, <span class="tok-k">0</span>, w, h);
+  <span class="tok-c">// before 5.5.0 there is no bit; then it comes a moment after the start</span>
+  <span class="tok-k">if</span> (<span class="tok-k">typeof</span> bit === <span class="tok-s">'undefined'</span> || !bit.ready) <span class="tok-k">return</span>;
+  <span class="tok-k">const</span> clip = bit.clips.idle, rows = clip.frames[<span class="tok-k">0</span>].rows;
+  <span class="tok-k">const</span> s = <span class="tok-k">6</span>, x0 = (w - bit.w * s) / <span class="tok-k">2</span>, y0 = (h - bit.h * s) / <span class="tok-k">2</span>;
+  rows.forEach((row, y) =&gt; [...row].forEach((ch, x) =&gt; {
+    <span class="tok-k">const</span> i = <span class="tok-s">'ABCDEFGHIJKLMNOP'</span>.indexOf(ch);
+    <span class="tok-k">if</span> (i &lt; <span class="tok-k">0</span>) <span class="tok-k">return</span>;
+    ctx.fillStyle = clip.pal[i];
+    ctx.fillRect(x0 + x * s, y0 + y * s, s, s);
+  }));
+}</code></pre>
+      </div>
+      <p>Draw each frame once into an offscreen canvas and reuse it, rather than every cell on every frame. Check that a clip is there before you play it: a very colourful Bit can miss <em>celebrate</em>. Before Xenon 5.5.0 there is no <em>bit</em> at all, so test it with <code>typeof bit</code> first, or the whole background stops on older versions.</p>
       <h3 id="backgrounds-fps">Frames per second</h3>
       <p>Every animated background carries its own frame-rate cap: how many times per second the scene is repainted. <b>30 is the default</b> and the sweet spot for almost any scene: smooth to the eye, light on the machine. Near-static looks (a breathing gradient, a slow starfield) are happy at 10–20; reserve 60 for genuinely fast motion. Animation <em>speed</em> never changes; a lower cap only paints less often.</p>
       <p>Theme authors set it when packaging (<code>bgCustom.fps</code> in a theme, or <code>"backgroundFps"</code> in <code>pack.json</code>). And it's always the user's machine, so the dial stays in their hands too: Settings → Animated background → <em>Frames per second</em> works even on imported backgrounds whose code is locked.</p>
