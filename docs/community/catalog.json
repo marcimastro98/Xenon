@@ -340,8 +340,8 @@
         "aio",
         "supporter"
       ],
-      "version": "1.0.2",
-      "changelog": "Uses about half the CPU on the pump screen: only the lamps that change are drawn again.",
+      "version": "1.0.3",
+      "changelog": "Your Bit wears the items you got with Sparks or as a supporter too, like the sled.",
       "pkgId": "pump-dot-matrix",
       "appVersionMin": "5.3.0",
       "preview": {
@@ -352,7 +352,7 @@
       "shots": 5,
       "addedAt": "2026-11-29",
       "codeFile": true,
-      "updatedAt": "2026-12-09"
+      "updatedAt": "2026-12-21"
     },
     {
       "id": "tgk-golden-sunset",
