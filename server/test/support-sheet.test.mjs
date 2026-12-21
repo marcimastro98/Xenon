@@ -10,6 +10,8 @@
 //  - "Try 7 days free" is offered only when TrialPass says this install may have it;
 //  - every caller reaches the sheet with its own label, and keeps a real link for a
 //    page that has no sheet;
+//  - once the payment page opens, the sheet stays and asks for the code (support-paid.js),
+//    except on a PC that already keeps one;
 //  - its strings exist in all 11 languages, placeholders kept, no dash.
 // The sheet on a real page (390px and desktop) is checked by tools/support-sheet-check.
 import { test } from 'node:test';
@@ -174,9 +176,33 @@ test('the sheet is text only and keeps the page\'s keyboard rules', () => {
   assert.match(src, /'noopener noreferrer'/);
 });
 
+test('after the payment page opens, the sheet asks for the code instead of closing', () => {
+  const src = read('js/store-supporters/support-sheet.js');
+  assert.match(src, /setTimeout\(\(\) => afterLeaving\(leaving\.href\), 0\);/);
+  assert.match(src, /if \(current\.hasCode \|\| !window\.SupportPaid\) \{ close\(\); return; \}/, 'a PC that keeps a code gets no field');
+  assert.ok(read('index.html').includes('<script src="js/store-supporters/support-paid.js"></script>'));
+  assert.doesNotMatch(read('js/store-supporters/support-paid.js'), /innerHTML|insertAdjacentHTML/);
+});
+
+test('each code goes to its own store, and a refusal says why', () => {
+  const Paid = require('../js/store-supporters/support-paid.js');
+  assert.equal(Paid.savePath('XS-AAAA-BBBB-CCCC'), '/api/community/supporter/save');
+  assert.equal(Paid.savePath(' xc-aaaa-bbbb-cccc '), '/api/community/sparks/save');
+  assert.equal(Paid.savePath('hello'), '/api/community/supporter/save', 'the server says it is not a code');
+  assert.equal(Paid.errorKey('bad_code'), 'settings_supporter_bad');
+  assert.equal(Paid.errorKey('refused'), 'preset_redeem_saved_stale');
+  assert.equal(Paid.errorKey('remote_denied'), 'settings_supporter_save_pc_only');
+  for (const other of ['network', undefined, 'x']) assert.equal(Paid.errorKey(other), 'settings_supporter_failed');
+  for (const key of ['settings_supporter_bad', 'preset_redeem_saved_stale', 'settings_supporter_save_pc_only', 'settings_supporter_failed',
+    'settings_supporter_stored', 'settings_supporter_save', 'settings_sparks_code_saved', 'trial_sheet_wait_title', 'trial_sheet_code', 'trial_sheet_done']) {
+    assert.equal(textsOf(key).length, LANGS.length, key);
+  }
+});
+
 test('its strings exist in all 11 languages, placeholders kept, no dash', () => {
   const keys = ['title', 'lead', 'perk_widgets', 'perk_store', 'perk_discord', 'perk_hall', 'plans', 'yearly', 'monthly',
-    'per_year', 'per_month', 'yearly_note', 'yearly_theme', 'monthly_note', 'annual_hint', 'go', 'code_note', 'once'];
+    'per_year', 'per_month', 'yearly_note', 'yearly_theme', 'monthly_note', 'annual_hint', 'go', 'code_note', 'once',
+    'paid_lead', 'saved', 'saved_see'];
   for (const key of keys.map((k) => 'support_sheet_' + k)) {
     const texts = textsOf(key);
     assert.deepEqual(texts.map(([code]) => code).sort(), [...LANGS].sort(), key);

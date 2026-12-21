@@ -49,7 +49,7 @@
   const langCode = () => (typeof lang === 'string' && lang ? lang : 'en');
   const SVG = 'http://www.w3.org/2000/svg';
 
-  let current = null;   // { overlay, letGo, source }
+  let current = null;   // { overlay, sheet, letGo, source, from, hasCode }
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -111,10 +111,14 @@
   // "I have a code": the field under this sheet when the window that opened it has
   // one (the unlock dialog), otherwise the supporter code in Settings, with the
   // Store set aside so Settings is not hidden behind it.
-  function haveCode(from) {
+  function unlockField(from) {
     const field = from?.closest?.('.preset-modal-overlay')?.querySelector('.preset-unlock-field');
+    return field?.offsetParent ? field : null;
+  }
+  function haveCode(from) {
+    const field = unlockField(from);
     close();
-    if (field?.offsetParent) { field.focus(); return; }
+    if (field) { field.focus(); return; }
     if (document.querySelector('.cgal-overlay') && window.CommunityGallery) window.CommunityGallery.close();
     if (window.TrialPass) window.TrialPass.openCodeField();
     else if (typeof window.openSettings === 'function') window.openSettings('sdk');
@@ -198,14 +202,29 @@
       return false;
     }
     if (current) close();
-    const built = build(label, planOf(o.plan), o.from || document.activeElement);
+    const from = o.from || document.activeElement;
+    const built = build(label, planOf(o.plan), from);
     document.body.appendChild(built.overlay);
     const letGo = window.DialogFocus ? window.DialogFocus.hold(built.sheet, { start: built.go, onEsc: close }) : null;
-    current = { overlay: built.overlay, letGo, source: label };
+    current = { overlay: built.overlay, sheet: built.sheet, letGo, source: label, from, hasCode: false };
+    noteSavedCode(current);
     // Anonymous counts (usage-marks): opened here, and went on below. The hub's /go/support
     // counts only the second, so without these the sheet's drop-offs were invisible.
     window.XenonUsageMarks?.mark('support.sheet');
     return true;
+  }
+
+  // A PC that already keeps a code (a renewal) gets no new one to paste.
+  async function noteSavedCode(opened) {
+    try { opened.hasCode = (await (await fetch('/api/community/supporter', { cache: 'no-store' })).json()).saved === true; }
+    catch { /* not known: the field is offered, and it can be closed */ }
+  }
+
+  // The payment page is opening: the sheet stays, with the field for the code.
+  function afterLeaving(href) {
+    if (!current) return;
+    if (current.hasCode || !window.SupportPaid) { close(); return; }
+    window.SupportPaid.open({ sheet: current.sheet, close, field: unlockField(current.from), href });
   }
 
   function close() {
@@ -219,11 +238,14 @@
   // Every link that names its source opens the sheet instead of the page. On the
   // window, in the capture phase: the native shell takes outside links on the
   // document in that same phase and would leave for the page first (and the
-  // sheet's own links would never hear their click: they close it from here).
+  // sheet's own links would never hear their click: they move it on from here).
   window.addEventListener('click', (e) => {
-    if (e.target?.closest?.('.support-sheet-go, .support-sheet-once')) {
+    const leaving = e.target?.closest?.('a.support-sheet-go, a.support-sheet-once');
+    if (leaving) {
+      // The field already there means the page is being opened again: counted once.
+      if (current?.sheet.querySelector('#support-sheet-code')) return;
       window.XenonUsageMarks?.mark('support.go');
-      setTimeout(close, 0);
+      setTimeout(() => afterLeaving(leaving.href), 0);
       return;
     }
     const link = e.target?.closest?.('[data-support-source]');

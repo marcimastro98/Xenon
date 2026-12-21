@@ -93,7 +93,8 @@
 .support-sheet-once:hover { color: var(--text); }
 
 /* The trial sheet (js/store-supporters/trial-sheet.js) sits in this same frame: the email,
-   the three lines of the wait with the code the email shows, then "Trial on". */
+   the three lines of the wait with the code the email shows, then "Trial on". The support
+   sheet takes the same look once the payment page is open (js/store-supporters/support-paid.js). */
 .trial-sheet-body, .trial-sheet-form, .trial-sheet-paste, .trial-sheet-paste-box { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .trial-sheet-paste-box[hidden], .trial-sheet-paste .support-sheet-alt[hidden], .trial-sheet .support-sheet-alt[hidden] { display: none; }
 .trial-sheet-label { margin: 0 0 -6px; font-size: 14px; font-weight: 600; color: var(--muted-text); }

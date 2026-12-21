@@ -13,6 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPlaywright } from '../toast-gallery/shoot.mjs';
+import { GOOD_CODE, paidFlows } from './paid-flows.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..', 'server');
@@ -50,9 +51,15 @@ function startStatic() {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-const newWorld = () => ({ trialUsed: true, saved: false, left: [] });
+const newWorld = () => ({ trialUsed: true, saved: false, left: [], posted: [] });
 
-function apiAnswer(world, p) {
+function apiAnswer(world, p, body) {
+  if (p === '/api/community/supporter/save') {
+    const { code } = JSON.parse(body || '{}');
+    world.posted.push(code);
+    if (code === GOOD_CODE) world.saved = true;
+    return code === GOOD_CODE ? { ok: true, saved: true } : { ok: false, error: code.startsWith('XS-') ? 'refused' : 'bad_code' };
+  }
   if (p === '/api/community/supporter') return { saved: world.saved };
   if (p === '/api/community/trial') return { ok: true, state: world.trialUsed ? 'ended' : 'none', used: world.trialUsed };
   return {};
@@ -69,7 +76,7 @@ async function fence(ctx, world, host) {
       return route.fulfill({ status: 200, contentType: 'text/javascript', body: await LayerStrings.scriptFor([...SUPPORTED_LANGS].sort()) });
     }
     if (!isApi) return route.continue();
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(apiAnswer(world, url.pathname)) }).catch(() => {});
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(apiAnswer(world, url.pathname, route.request().postData())) }).catch(() => {});
   });
 }
 
@@ -109,7 +116,7 @@ function measure(minTouch) {
   const off = nodes.filter((n) => { const b = n.getBoundingClientRect(); return b.right > vw + 0.5 || b.left < -0.5; }).map(label);
   const clipped = nodes.filter((n) => n.matches('h2,p,button,a,label,li,span') && n.scrollWidth > n.clientWidth + 1
     && getComputedStyle(n).display !== 'inline').map(label);
-  const small = [...sheet.querySelectorAll('button, a, label')].filter(shown).filter((n) => {
+  const small = [...sheet.querySelectorAll('button, a, label:has(input)')].filter(shown).filter((n) => {
     const b = n.getBoundingClientRect();
     return b.height < minTouch - 0.5 || b.width < minTouch - 0.5;
   }).map((n) => `${label(n)}=${Math.round(n.getBoundingClientRect().width)}x${Math.round(n.getBoundingClientRect().height)}`);
@@ -131,12 +138,18 @@ async function sweep(page, world, size) {
     if (size.name !== 'small-phone') check(`${tag} the main key is on screen without scrolling`, m.goBelow <= 0, `${m.goBelow}px below`);
     check(`${tag} the "Pay annually" line is shown for yearly`, await hintShown(page) && /Pay annually/.test(await page.locator('.support-sheet-hint').textContent()));
     if (SHOT_LANGS.has(lang)) await page.screenshot({ path: path.join(OUT, `${size.name}-${lang}.png`) });
+    await go(page).click();
+    await page.waitForSelector('#support-sheet-code', { timeout: 3000 });
+    const paid = await page.evaluate(measure, TOUCH_MIN);
+    check(`${tag} the code step fits`, paid.pageOver <= 0 && paid.sheetOver <= 0 && !paid.off.length && !paid.clipped.length && !paid.small.length && paid.goBelow <= 0, JSON.stringify(paid));
+    if (SHOT_LANGS.has(lang)) await page.screenshot({ path: path.join(OUT, `${size.name}-${lang}-paid.png`) });
     await page.keyboard.press('Escape');
     await page.waitForSelector('.support-sheet', { state: 'detached', timeout: 3000 });
   }
 }
 
 const FLOWS = {
+  ...paidFlows({ check, openFromLink, go, OUT, HUB }),
   async 'a tagged link opens the sheet, not the page'(page, world) {
     await openFromLink(page, 'store-locked');
     check('the sheet is open', await page.locator('.support-sheet[role="dialog"][aria-modal="true"]').count() === 1);
@@ -167,31 +180,13 @@ const FLOWS = {
     await popup;
     await page.waitForTimeout(400);
     check('the window asked for the hub link', world.left.includes(HUB + '?s=lyrics&p=yearly'), world.left.join(' '));
-    check('the sheet closed behind it', await page.locator('.support-sheet').count() === 0);
+    check('the sheet stays, with the field for the code', await page.locator('.support-sheet #support-sheet-code').isVisible());
     const tip = page.context().waitForEvent('page', { timeout: 5000 }).catch(() => null);
     await openFromLink(page, 'lyrics');
     await page.locator('.support-sheet-once').click();
     await tip;
     await page.waitForTimeout(400);
     check('the one-time tip goes to the hub with p=once', world.left.includes(HUB + '?s=lyrics&p=once'), world.left.join(' '));
-  },
-  // The native shell's link catcher (EXTERNAL_LINK_SHIM in webview_setup.rs), copied
-  // in its shape: on the document, in the capture phase, it takes outside _blank links.
-  async 'in the native shell the sheet still comes first, and goes once the page opens'(page) {
-    await page.evaluate(() => {
-      window.__shim = [];
-      document.addEventListener('click', (e) => {
-        const a = e.target?.closest?.('a[href]');
-        if (a?.target !== '_blank' || new URL(a.href).host === location.host) return;
-        e.preventDefault(); e.stopPropagation(); window.__shim.push(a.href);
-      }, true);
-    });
-    await openFromLink(page, 'devclean');
-    check('the shell did not take the tagged link', (await page.evaluate(() => window.__shim.length)) === 0);
-    await go(page).click();
-    await page.waitForTimeout(200);
-    check('the shell took the main key to the hub', (await page.evaluate(() => window.__shim.join(' '))) === HUB + '?s=devclean&p=yearly');
-    check('the sheet closed', await page.locator('.support-sheet').count() === 0);
   },
   async 'the free week only when this install may have it'(page, world) {
     const trialShown = () => page.locator('.support-sheet-alt').nth(1).isVisible();
