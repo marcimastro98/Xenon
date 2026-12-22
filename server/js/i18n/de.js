@@ -3939,6 +3939,7 @@ module.exports = {
   ai_screen_analyze: 'Analysiere diesen Bildschirm:',
   ai_http_error: 'HTTP-Fehler',
   ai_no_reply: 'Das Modell hat keine Antwort zurückgegeben. Versuche es erneut oder wähle unter Einstellungen → Bit ein anderes Modell.',
+  ai_refused: 'Die automatische Sicherheitsprüfung von Claude hat diese Antwort gestoppt. Versuche es mit einer anderen Anfrage.',
   ai_tap_stop: ' · zum Stoppen tippen',
   ai_state_listening: 'Hört zu…',
   ai_state_thinking: 'Denkt nach…',

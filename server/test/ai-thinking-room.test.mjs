@@ -59,6 +59,51 @@ test('a chat round on the user\'s Claude key leaves room for a Claude 5 model to
   assert.equal(bodies.at(-1).max_tokens, 2048, 'an older model keeps the plain length');
 });
 
+test('a turn whose tools change drops the stale thinking on a model that refuses it, and only there', async () => {
+  const thought = { type: 'thinking', thinking: '', signature: 'sig' };
+  const turn = async (model) => {
+    const sent = [];
+    const replies = [
+      { stop_reason: 'tool_use', content: [thought, { type: 'tool_use', id: 't1', name: 'use_tools', input: {} }] },
+      claudeReply,
+    ];
+    globalThis.fetch = async (_url, init) => {
+      sent.push({ body: JSON.parse(init.body), beta: init.headers['anthropic-beta'] });
+      return { ok: true, status: 200, text: async () => JSON.stringify(replies.shift()) };
+    };
+    const tool = (name) => ({ name, description: name, parameters: { type: 'OBJECT', properties: {} } });
+    const geminiTools = [tool('use_tools')];
+    await A.chat({
+      apiKey: 'sk-test', model, geminiTools, history: [{ role: 'user', parts: [{ text: 'hi' }] }], systemText: 's',
+      executeTool: async () => { geminiTools.push(tool('run_benchmark')); return { fnResult: {}, clientActions: [] }; },
+    });
+    assert.equal(sent.length, 2, model);
+    assert.notDeepEqual(sent[1].body.tools, sent[0].body.tools, 'the group came in mid-turn');
+    assert.deepEqual(sent[1].body.messages[1].content[0], thought, 'the thinking goes back untouched');
+    return sent;
+  };
+  for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5', 'claude-fable-5-2', 'claude-opus-6']) {
+    for (const { body, beta } of await turn(model)) {
+      assert.deepEqual(body.thinking, { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } }, model);
+      assert.equal(beta, 'thinking-binding-controls-2026-08-01', model);
+    }
+  }
+  for (const model of ['claude-sonnet-5', 'claude-opus-5-20260724', 'claude-fable-5', 'claude-opus-4-8', 'claude-haiku-4-5-20251001']) {
+    for (const { body, beta } of await turn(model)) {
+      assert.equal(body.thinking, undefined, model);
+      assert.equal(beta, undefined, model);
+    }
+  }
+});
+
+test('an answer Claude\'s safety check stopped is an error with a name, never half a sentence', async () => {
+  capture({ content: [{ type: 'text', text: 'Sure, first' }], stop_reason: 'refusal', usage: { input_tokens: 5, output_tokens: 3 } });
+  await assert.rejects(
+    A.chat({ apiKey: 'sk-test', model: 'claude-opus-5-6', geminiTools: [], history: [{ role: 'user', parts: [{ text: 'hi' }] }], systemText: 's', executeTool: async () => ({ fnResult: {}, clientActions: [] }) }),
+    { message: 'ai_refused', code: 'refused' },
+  );
+});
+
 test('an OpenAI helper names its limit the way every model accepts, with room on a reasoning model', async () => {
   const bodies = capture(openaiReply);
   for (const model of ['gpt-5-mini', 'gpt-5.1', 'o4-mini']) {

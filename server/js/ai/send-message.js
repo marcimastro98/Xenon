@@ -264,6 +264,9 @@ async function aiSendMessage(userText, fromVoice, audioParts) {
   } catch (e) {
     if (voiceTurn && voiceGen !== _aiVoiceGen) return;
     const msg = _aiFormatApiError(e);
+    // Left in the conversation, a refused request would get the next message refused too.
+    const refused = /_refused$/.test(e?.message);
+    if (refused && aiConversationHistory.at(-1)?.role === 'user') aiConversationHistory.pop();
     // Close the voice session on error so it doesn't hang waiting for a
     // follow-up, after showing why on the voice screen.
     if (voiceTurn) {
@@ -272,7 +275,7 @@ async function aiSendMessage(userText, fromVoice, audioParts) {
       _aiAppendBubble('assistant', msg, null, 'worry');
       _aiFollowNoCode(e);
       if (_aiOutOfSparks(e)) _aiAppendBuyRow('');
-      else if (text && !hasAudio) _aiAppendRetry(text);
+      else if (text && !hasAudio && !refused) _aiAppendRetry(text);
       setAiStatus('error');
       setTimeout(() => setAiStatus(''), 3500);
     }

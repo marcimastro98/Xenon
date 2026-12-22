@@ -149,6 +149,7 @@ function _aiNoteToolsOff(reason) {
 
 function _aiFormatApiError(err) {
   const msg = (err && err.message) || String(err || '');
+  if (/^(ai|xenon)_refused$/.test(msg)) return t('ai_refused'); // Claude's safety check (ai-anthropic.js)
   if (msg === 'voice_blocked') return t('ai_voice_blocked');
   if (/^localserver_[a-z_]+$/.test(msg)) return _aiFormatLocalServerError(msg.slice(12), err && err.detail);
   if (/^xenon_[a-z_]+$/.test(msg)) return _aiFormatXenonError(msg.slice(6));

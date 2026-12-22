@@ -472,7 +472,7 @@ test('Annulla is underlined text that works from any chat copy and says when it 
 
 test('a failed reply keeps the question and offers to try again now', () => {
   const ai = read('../js/ai/ai.js');
-  assert.match(ai, /else if \(text && !hasAudio\) _aiAppendRetry\(text\);/);
+  assert.match(ai, /else if \(text && !hasAudio && !refused\) _aiAppendRetry\(text\);/, 'except a refused one: asked again it is refused again');
   const retry = ai.slice(ai.indexOf('function _aiRetry('), ai.indexOf('function _aiClearChoices'));
   assert.match(retry, /aiConversationHistory\.pop\(\)/, 'the question is not sent twice');
   assert.match(retry, /!aiTurnRunning\(\)/, 'no second turn while one runs');

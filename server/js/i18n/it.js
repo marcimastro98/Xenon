@@ -4000,6 +4000,7 @@ module.exports = {
   ai_screen_analyze: 'Analizza questo schermo:',
   ai_http_error: 'Errore HTTP',
   ai_no_reply: 'Il modello non ha restituito una risposta. Riprova, oppure scegli un altro modello in Impostazioni → Bit.',
+  ai_refused: 'Il controllo di sicurezza automatico di Claude ha fermato questa risposta. Prova con una richiesta diversa.',
   ai_tap_stop: ' · tocca per fermare',
   ai_state_listening: 'Ti ascolto…',
   ai_state_thinking: 'Sto pensando…',

@@ -3994,6 +3994,7 @@ module.exports = {
   ai_screen_analyze: 'この画面を分析:',
   ai_http_error: 'HTTPエラー',
   ai_no_reply: 'モデルから回答が返りませんでした。もう一度試すか、設定 → Bit で別のモデルを選んでください。',
+  ai_refused: 'Claude の自動安全チェックがこの回答を止めました。別の内容で試してください。',
   ai_tap_stop: ' · タップで停止',
   ai_state_listening: '聞いています…',
   ai_state_thinking: '考えています…',

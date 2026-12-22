@@ -4000,6 +4000,7 @@ module.exports = {
   ai_screen_analyze: 'Analyse this screen:',
   ai_http_error: 'HTTP Error',
   ai_no_reply: 'The model did not return an answer. Try again, or pick a different model in Settings → Bit.',
+  ai_refused: 'Claude\'s automated safety check stopped this answer. Try a different request.',
   ai_tap_stop: ' · tap to stop',
   ai_state_listening: 'Listening…',
   ai_state_thinking: 'Thinking…',

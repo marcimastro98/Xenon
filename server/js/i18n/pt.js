@@ -3947,6 +3947,7 @@ module.exports = {
   ai_screen_analyze: 'Analisa este ecrã:',
   ai_http_error: 'Erro HTTP',
   ai_no_reply: 'O modelo não devolveu uma resposta. Tenta de novo, ou escolhe outro modelo em Definições → Bit.',
+  ai_refused: 'A verificação de segurança automática do Claude parou esta resposta. Tenta um pedido diferente.',
   ai_tap_stop: ' · toca para parar',
   ai_state_listening: 'A ouvir…',
   ai_state_thinking: 'A pensar…',

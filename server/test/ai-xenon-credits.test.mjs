@@ -593,3 +593,42 @@ test('the creation-model tool is credits-only, validated, saved under the settin
   assert.match(handler, /broadcastSSE\('settings', \{ rev: saved\.rev \}\)/);
   assert.match(server, /creation: \(\) => \(\{ model: _serverHubSettings\.xenonModel, effort: _serverHubSettings\.xenonEffort \}\),/);
 });
+
+test('a refused answer reaches the chat by name, with what the turn already made', async () => {
+  const dir = withPass();
+  let round = 0;
+  hub({
+    '/ai/session': session,
+    '/ai/messages': () => (++round === 1 ? reply([{ type: 'tool_use', id: 'a', name: 'get_stats', input: {} }], 'tool_use') : reply([], 'refusal')),
+  });
+  const made = { type: 'place' };
+  await assert.rejects(
+    X.chat({ dataDir: dir, model: 'opus', history, systemText: 's', executeTool: async () => ({ fnResult: {}, clientActions: [made] }) }),
+    (e) => e.code === 'refused' && e.clientActions[0] === made,
+  );
+});
+
+test('the chat explains a refusal in every language and forgets the request that caused it', () => {
+  const errors = read('../js/ai/providers-and-errors.js');
+  const format = errors.slice(errors.indexOf('function _aiFormatApiError'), errors.indexOf('\nfunction _aiLog'));
+  const say = new Function('t', '_aiFormatXenonError', `${format}; return _aiFormatApiError;`)((k) => k, (c) => 'xenon:' + c);
+  for (const m of ['ai_refused', 'xenon_refused']) assert.equal(say(new Error(m)), 'ai_refused');
+  assert.equal(say(new Error('xenon_busy')), 'xenon:busy');
+  assert.equal((appStringsSource().match(/\bai_refused:/g) || []).length, 11, 'every app language');
+
+  // The late answer (turns.js) runs as written: the refused request goes, any other error leaves it.
+  const turns = read('../js/ai/turns.js');
+  const from = turns.indexOf('function _aiApplyLateAnswer');
+  const late = turns.slice(from, turns.indexOf('\n}', from) + 2);
+  const left = (error) => new Function('error', `
+    const window = {}, t = (k) => k, aiConversationHistory = [{ role: 'user' }, { role: 'model' }, { role: 'user' }];
+    const _aiAppendBubble = () => {}, _aiFormatApiError = () => '', _aiFollowNoCode = () => {}, _aiOutOfSparks = () => false;
+    ${late}
+    _aiApplyLateAnswer({ error }, false);
+    return aiConversationHistory.length;
+  `)(error);
+  assert.equal(left('xenon_refused'), 2);
+  assert.equal(left('ai_refused'), 2);
+  assert.equal(left('xenon_busy'), 3);
+  assert.match(read('../js/ai/send-message.js'), /if \(refused && [^\n]*aiConversationHistory\.pop\(\)/);
+});

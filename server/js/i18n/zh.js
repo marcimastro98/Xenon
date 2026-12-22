@@ -3994,6 +3994,7 @@ module.exports = {
   ai_screen_analyze: '分析此屏幕:',
   ai_http_error: 'HTTP错误',
   ai_no_reply: '模型没有返回答案。请重试，或在设置 → Bit 中换一个模型。',
+  ai_refused: 'Claude 的自动安全检查中止了这条回答。请换一个请求试试。',
   ai_tap_stop: ' · 点击停止',
   ai_state_listening: '正在聆听…',
   ai_state_thinking: '正在思考…',

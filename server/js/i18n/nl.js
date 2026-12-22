@@ -3991,6 +3991,7 @@ module.exports = {
   ai_screen_analyze: 'Analyseer dit scherm:',
   ai_http_error: 'HTTP-fout',
   ai_no_reply: 'Het model gaf geen antwoord terug. Probeer het opnieuw, of kies een ander model bij Instellingen → Bit.',
+  ai_refused: 'De automatische veiligheidscontrole van Claude heeft dit antwoord gestopt. Probeer een ander verzoek.',
   ai_tap_stop: ' · tik om te stoppen',
   ai_state_listening: 'Luisteren…',
   ai_state_thinking: 'Nadenken…',

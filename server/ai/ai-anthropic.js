@@ -13,7 +13,7 @@
 
 const { follow } = require('./ai-tool-groups');
 
-const { _post } = require('./anthropic-http.js');
+const { _post, staleThinking } = require('./anthropic-http.js');
 
 const DEFAULT_CHAT_MODEL = 'claude-sonnet-5';
 const MAX_TOKENS = 2048;
@@ -83,6 +83,13 @@ function _appendToLatestUser(messages, text) {
   last.content.push({ type: 'text', text });
 }
 
+// Claude's safety check stopped the answer: a normal response, often with nothing in it or
+// half a sentence, so what was written is not shown and the chat says what happened.
+function _throwIfRefused(resp) {
+  if (resp?.stop_reason !== 'refusal') return;
+  throw Object.assign(new Error('ai_refused'), { code: 'refused' });
+}
+
 // Thinking room for a chat round on a Claude 5 model, and the wait for it: 8192
 // tokens at Sonnet's pace is well past the 90 s a short request gets.
 const CHAT_THINKING_ROOM = 6144;
@@ -113,6 +120,7 @@ async function chat({ apiKey, model, geminiTools, history, systemText, turnNote,
   // (Sonnet at its default effort can think past 2048 alone): room on top, and
   // the time to write it. Xenon credits pass their own length (`maxTokens`).
   const outputTokens = maxTokens || (MAX_TOKENS + (THINKS_BY_DEFAULT.test(chatModel) ? CHAT_THINKING_ROOM : 0));
+  const base = { model: chatModel, max_tokens: outputTokens, system: systemText, ...staleThinking(chatModel) };
   // Read each round: use_tools can add a group mid-turn (ai-tool-groups.js).
   const toolsNow = follow(geminiTools, geminiToolsToAnthropic);
   const messages = geminiHistoryToAnthropic(history);
@@ -124,10 +132,9 @@ async function chat({ apiKey, model, geminiTools, history, systemText, turnNote,
   const MAX_ITERS = 8;
   const rounds = async () => {
     for (let iter = 0; iter < MAX_ITERS; iter++) {
-      const body = { model: chatModel, max_tokens: outputTokens, system: systemText, messages };
       const tools = toolsNow();
-      if (tools.length) body.tools = tools;
-      const resp = await send(body);
+      const resp = await send({ ...base, messages, ...(tools.length ? { tools } : {}) });
+      _throwIfRefused(resp);
       const content = Array.isArray(resp && resp.content) ? resp.content : [];
       const toolUses = content.filter(b => b && b.type === 'tool_use' && b.name);
 
@@ -162,7 +169,8 @@ async function chat({ apiKey, model, geminiTools, history, systemText, turnNote,
 
       if (iter === MAX_ITERS - 1) {
         // Budget exhausted: one more turn without tools for a closing answer.
-        const last = await send({ model: chatModel, max_tokens: outputTokens, system: systemText, messages });
+        const last = await send({ ...base, messages });
+        _throwIfRefused(last);
         finalText = _textFrom(last && last.content);
       }
     }

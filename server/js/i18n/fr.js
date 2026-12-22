@@ -3931,6 +3931,7 @@ module.exports = {
   ai_screen_analyze: 'Analyse cet écran :',
   ai_http_error: 'Erreur HTTP',
   ai_no_reply: 'Le modèle n’a pas renvoyé de réponse. Réessayez, ou choisissez un autre modèle dans Réglages → Bit.',
+  ai_refused: 'Le contrôle de sécurité automatique de Claude a arrêté cette réponse. Essayez une autre demande.',
   ai_tap_stop: ' · touchez pour arrêter',
   ai_state_listening: 'J\'écoute…',
   ai_state_thinking: 'Je réfléchis…',

@@ -128,6 +128,8 @@ function _aiApplyLateAnswer(data, ok) {
     if (made) _aiAppendBubble('assistant', t('ai_partial_done'));
     const err = new Error(data.error || t('ai_http_error'));
     if (data.detail) err.detail = String(data.detail);
+    // As in aiSendMessage: a refused request does not stay in the conversation.
+    if (/_refused$/.test(err.message) && aiConversationHistory.at(-1)?.role === 'user') aiConversationHistory.pop();
     _aiAppendBubble('assistant', _aiFormatApiError(err));
     _aiFollowNoCode(err);
     if (_aiOutOfSparks(err)) _aiAppendBuyRow('');
