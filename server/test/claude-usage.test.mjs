@@ -31,19 +31,24 @@ test('effectiveWeeklyBudget: custom budget wins, else plan preset, else 0', () =
   assert.equal(cu.effectiveWeeklyBudget({ plan: 'max20', weeklyTokenBudget: 12345 }), 12345);
 });
 
-// The published list prices (platform.claude.com, Pricing, 27 Sep 2026):
+// The published list prices (platform.claude.com, Pricing, 22 Dec 2026):
 // [input, output, 5m cache write, 1h cache write, cache read] per MTok.
 test('priceForModel follows the published list prices, per model', () => {
+  assert.deepEqual(cu.priceForModel('claude-opus-5-6'), [4, 20, 5, 8, 0.20]);
   assert.deepEqual(cu.priceForModel('claude-opus-5-5'), [4, 20, 5, 8, 0.20]);
   assert.deepEqual(cu.priceForModel('claude-opus-5'), [5, 25, 6.25, 10, 0.50]);
   assert.deepEqual(cu.priceForModel('claude-opus-4-8'), [5, 25, 6.25, 10, 0.50]);
   assert.deepEqual(cu.priceForModel('claude-opus-4-1'), [15, 75, 18.75, 30, 1.50]);
+  assert.deepEqual(cu.priceForModel('claude-fable-5-2'), [8, 40, 10, 16, 0.20]);
   assert.deepEqual(cu.priceForModel('claude-fable-5-1'), [10, 50, 12.5, 20, 0.25]);
   assert.deepEqual(cu.priceForModel('claude-fable-5'), [10, 50, 12.5, 20, 1]);
+  assert.deepEqual(cu.priceForModel('claude-sonnet-5-6'), [2, 10, 2.5, 4, 0.10]);
+  assert.deepEqual(cu.priceForModel('claude-sonnet-5-5'), [2, 10, 2.5, 4, 0.10]);
   assert.deepEqual(cu.priceForModel('claude-sonnet-5'), [2, 10, 2.5, 4, 0.20]);
   assert.deepEqual(cu.priceForModel('claude-sonnet-4-6'), [3, 15, 3.75, 6, 0.30]);
+  assert.deepEqual(cu.priceForModel('claude-haiku-5-5'), [0.10, 0.50, 0.125, 0.20, 0.01]);
   assert.deepEqual(cu.priceForModel('claude-haiku-4-5-20251001'), [1, 5, 1.25, 2, 0.10]);
-  assert.deepEqual(cu.priceForModel('mystery-model'), [5, 25, 6.25, 10, 0.50]);
+  assert.deepEqual(cu.priceForModel('mystery-model'), [4, 20, 5, 8, 0.20]);
 });
 
 // ── end-to-end aggregation against a fixture transcript tree ──────────────────
