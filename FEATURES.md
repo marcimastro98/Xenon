@@ -133,7 +133,7 @@ Navigation is compositor-driven (CSS scroll-snap), so it stays smooth and inexpe
 
 ### Layout mode
 
-Tap **Layout** in the top bar to edit. In Layout mode you can:
+Tap **Layout** in the top bar to edit. In **Edit dashboard** you can:
 
 - **Drag** a tile from anywhere on its surface to reposition it: the grid is fine-grained (24 columns, half-height rows), so tiles go almost exactly where you drop them, with an accent placeholder previewing the landing slot.
 - **Resize** from the corner chip at the bottom-right (snapped to the same fine grid).
@@ -151,11 +151,11 @@ Tap **Layout** in the top bar to edit. In Layout mode you can:
 
 ### Layout presets
 
-Save arrangements you like and reuse them in one tap. In Layout mode every tile has a **bookmark** button that saves it as a reusable **preset**, for a single widget *or* a whole tab-group (e.g. your Calendar + System tab). A **Save page** action stores an entire page (all its tiles and their arrangement) as a template. Saved presets appear under **My presets** in the layout toolbar: tap one to drop it onto the current page (a saved page creates a brand-new page), or remove it with its **×**. Reinserting never disturbs what's already on screen: existing components are duplicated the same way the "+" duplicates them (live mirrors for most tiles, independent instances for Deck, Browser, Remote, Discord and Custom widgets), so you can rebuild a deleted tab in one tap or reuse a favourite arrangement on another page. Presets are saved on the server, so they survive reloads and restarts.
+Save arrangements you like and reuse them in one tap. In **Edit dashboard** every tile has a **bookmark** button that saves it as a reusable **preset**, for a single widget *or* a whole tab-group (e.g. your Calendar + System tab). A **Save page** action stores an entire page (all its tiles and their arrangement) as a template. Saved presets appear under **My presets** in the layout toolbar: tap one to drop it onto the current page (a saved page creates a brand-new page), or remove it with its **×**. Reinserting never disturbs what's already on screen: existing components are duplicated the same way the "+" duplicates them (live mirrors for most tiles, independent instances for Deck, Browser, Remote, Discord and Custom widgets), so you can rebuild a deleted tab in one tap or reuse a favourite arrangement on another page. Presets are saved on the server, so they survive reloads and restarts.
 
 ### Pages
 
-The page controls sit next to the **page dots** in the top bar and appear the moment you enter Layout mode: **+** adds a page, **✎** renames the one you are on, **×** removes it, and **‹ ›** move it left or right in the order. A dashboard holds 1–8 pages. The dots come back while you edit even if you turned **Page dots** off for the top bar, and with the top bar hidden the same controls are in the layout dock under **Pages**.
+The page controls sit next to the **page dots** in the top bar and appear the moment you press **Edit dashboard**: **+** adds a page, **✎** renames the one you are on, **×** removes it, and **‹ ›** move it left or right in the order. A dashboard holds 1–8 pages. The dots come back while you edit even if you turned **Page dots** off for the top bar, and with the top bar hidden the same controls are in the layout dock under **Pages**.
 
 A widget you install from the Store goes on the page you are looking at. When that page is full, Xenon asks: a new page named after the widget, or this page with its tiles made smaller.
 
@@ -163,7 +163,7 @@ Adding is always safe: the new page starts empty and nothing on your existing pa
 
 Removing is not, quite. Single-instance tiles are only hidden and come straight back from the layout dock, but **tab groups and duplicated tiles on that page are deleted**, and a duplicated Deck takes its keys with it. If a Deck on the page you are about to remove holds work you want, copy its profile into another Deck first (see [Deck](#deck)); once the page is gone, so is it.
 
-**To reuse a page you already like, don't rebuild it.** In Layout mode open **My presets → Save page**, then tap the preset you just saved: a saved *page* always comes back as a brand-new page carrying the same tiles at the same sizes and positions, and takes you straight to it. Your original is untouched. That is the short way to "the same dashboard, then changed a bit": one page for work hours, another for the rest of the day.
+**To reuse a page you already like, don't rebuild it.** In **Edit dashboard** open **My presets → Save page**, then tap the preset you just saved: a saved *page* always comes back as a brand-new page carrying the same tiles at the same sizes and positions, and takes you straight to it. Your original is untouched. That is the short way to "the same dashboard, then changed a bit": one page for work hours, another for the rest of the day.
 
 **Turn the page without touching the dashboard.** A second screen is something you glance at while working in something else, so reaching over to swipe it defeats the point. In **Settings → General → Page shortcuts** you can bind key combinations that work while any other application has focus: one per page, or **next / previous**, or **back to the last page**, which is what "flip between my two pages" actually means, and it keeps meaning it once there are three.
 
@@ -208,7 +208,7 @@ Real-time hardware readouts, from performance counters and LibreHardwareMonitor 
 
 - Live **download / upload** throughput (MB/s) from the active adapter
 - **Ping** and **jitter** to a configurable target
-- **This PC's IP address** on your local network, under the speeds on the Network card, when you turn it on: in Layout mode with the card's network button, on a widget on the screen under **What it shows...**, or by asking Bit. Off by default, and never passed to widgets from the Store or the Widget SDK
+- **This PC's IP address** on your local network, under the speeds on the Network card, when you turn it on: in **Edit dashboard** with the card's network button, on a widget on the screen under **What it shows...**, or by asking Bit. Off by default, and never passed to widgets from the Store or the Widget SDK
 - **Real in-game FPS**: the actual frame rate of the running game, including **exclusive-fullscreen** titles, via **PresentMon**, which setup downloads for you. Falls back to a DWM reading (windowed/borderless only) if PresentMon isn't present.
 
 
@@ -418,7 +418,7 @@ A switch in **Settings → Bit → Advanced AI features** lets your **typed** qu
 
 A dedicated **Settings → Bit → Advanced AI features** group unlocks four extra capabilities. They are **all off by default** behind a master switch, because they use the AI actively (your provider's quota, or compute on a local provider):
 
-- **Genesis: AI-built pages.** Ask Bit to *"build me a streaming page"* and it composes a new dashboard page with the most relevant widgets, arranged in a clean balanced grid, and switches to it. If you just say *"create a new dashboard"*, Genesis first asks what the page is for (gaming, work, music…) so it can pick the right modules. AI-created pages are normal pages: renameable, editable in Layout mode, removable.
+- **Genesis: AI-built pages.** Ask Bit to *"build me a streaming page"* and it composes a new dashboard page with the most relevant widgets, arranged in a clean balanced grid, and switches to it. If you just say *"create a new dashboard"*, Genesis first asks what the page is for (gaming, work, music…) so it can pick the right modules. AI-created pages are normal pages: renameable, editable in **Edit dashboard**, removable.
 - **Game Companion.** An in-game overlay with FPS, session time, and on-demand AI screen insights while you play.
 - **Guardian: PC health.** Keeps a local history of temperatures and loads, and gives you an AI analysis on demand ("how is my PC doing?"). You can also **see the history yourself**: a button on the System tile opens trend charts over the last 24h / 7 days / 30 days (no AI needed).
 - **Ambient presence.** Proactive greetings and contextual alerts, spoken aloud when TTS is on, including an **anomaly heads-up** that speaks up only when a sensor drifts unusually far from its own recent baseline (e.g. your GPU running hotter than it normally does at idle), learned per-metric and rate-limited so it never nags.

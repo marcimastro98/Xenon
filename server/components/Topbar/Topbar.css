@@ -213,6 +213,13 @@ body.ai-voice-mode .topbtn.topbtn-xenon { box-shadow: 0 0 0 2px rgba(var(--accen
 }
 .topbtn.qbtn-layout.active svg { color: var(--on-accent); filter: none; }
 
+/* A new install's guide (js/dashboard-layout/edit-dashboard.js), in the bar and in the rail: until
+   the first edit this button is in colour and says its name, also where the others are icons. */
+body.edit-guide #layout-edit-toggle { width: auto; padding: 0 14px 0 12px; gap: 9px; background: var(--accent); color: var(--on-accent); }
+body.edit-guide #layout-edit-toggle:hover { background: color-mix(in srgb, var(--accent) 86%, var(--on-accent)); }
+body.edit-guide #layout-edit-toggle > span { display: inline; color: inherit; text-shadow: none; }
+body.edit-guide #layout-edit-toggle svg { color: inherit; filter: none; }
+
 /* Not enough room beside the clock for the labels (js/topbar/topbar-fit.js): icons
    only, same targets. The dots keep their place, the settings dot stays. */
 .topbar.topbar-squeezed .topbtn span:not(.topbtn-update-dot):not(.cgal-store-dot) { display: none; }

@@ -18,7 +18,8 @@
   // { icon, key, vars, cost }: what to ask, from what this PC has. A city typed
   // in the weather settings names it; music playing turns the timer starter into
   // one that also lowers it; the widget starter shows its rough price on Sparks.
-  // The first asks what Xenon can do: the question a new install has (topic xenon-place).
+  // The first asks what Xenon can do: the question a new install has (topic xenon-place). Until the
+  // dashboard was edited once it is that instead, and it opens the editor: no message, no AI.
   function starters(ctx = {}) {
     const city = String(ctx.city || '').trim();
     const weather = city
@@ -26,10 +27,12 @@
       : { icon: 'weather', key: 'bit_start_weather' };
     const clock = ctx.playing ? { icon: 'music', key: 'bit_start_music_timer' } : { icon: 'timer', key: 'bit_start_timer' };
     const widget = { icon: 'widget', key: 'bit_start_widget', cost: Number.isFinite(ctx.widgetCost) ? ctx.widgetCost : null };
-    return [{ icon: 'xenon', key: 'bit_start_xenon' }, weather, clock, widget];
+    const first = ctx.editGuide ? { icon: 'edit', key: 'layout_customize', edit: true } : { icon: 'xenon', key: 'bit_start_xenon' };
+    return [first, weather, clock, widget];
   }
 
   const ICONS = {
+    edit: '<path d="M4 4h6v3H4zM4 11h6v9H4zM14 4h6v9h-6zM14 17h6v3h-6z"/>',
     xenon: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
     weather: '<path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4 12.5 3.5 3.5 0 0 0 7.5 19z"/>',
     music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
@@ -55,7 +58,8 @@
     const ask = fillVars(tr(s.key), s.vars);
     const b = el('button', 'bit-starter');
     b.type = 'button';
-    b.dataset.bitAsk = ask;
+    if (s.edit) b.dataset.editDashboard = '';
+    else b.dataset.bitAsk = ask;
     b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[s.icon]}</svg>`);
     const words = el('span', 'bit-starter-words');
     words.append(el('span', '', ask));
@@ -75,6 +79,7 @@
       hour: new Date().getHours(),
       city: w.mode === 'manual' ? w.city : '',
       playing: typeof hasActiveMedia === 'function' && !!hasActiveMedia(),
+      editGuide: !!window.EditDashboard && EditDashboard.guiding(),
       widgetCost: onSparks && XenonCredits.widgetCost ? XenonCredits.widgetCost() : null,
     };
   }
@@ -189,6 +194,7 @@
     document.addEventListener('click', (e) => {
       const b = e.target && e.target.closest && e.target.closest('.bit-starter');
       if (!b) return;
+      if ('editDashboard' in b.dataset) { window.EditDashboard?.open(); return; }
       if (b.dataset.bitAsk && typeof aiSendMessage === 'function') aiSendMessage(b.dataset.bitAsk, false);
     });
   }

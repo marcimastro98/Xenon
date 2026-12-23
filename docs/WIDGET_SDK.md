@@ -10,7 +10,7 @@ permissions before it renders.
 
 ## Quick start
 
-1. In Xenon, enter Layout mode and tap **+** on a page. Choose the **Installed**
+1. In Xenon, press **Edit dashboard** and tap **+** on a page. Choose the **Installed**
    filter and tap **Hello Xenon** under *Examples to install*: that installs
    `hello-xenon`, the reference widget this guide is based on (source in
    `server/sdk-example/hello-xenon/`), and puts it on the page. Adding a widget
@@ -21,7 +21,7 @@ permissions before it renders.
    **Installed** and in its group (see `category`).
 
 After editing a widget's files, use the tile's **Reload** button (↻, shown on the
-tile in Layout mode) to reload the changed files. Each reload cache-busts the
+tile in Edit dashboard) to reload the changed files. Each reload cache-busts the
 widget's assets, so the edit shows up even on a surface you can't hard-refresh
 (e.g. a touchscreen you cannot reach a keyboard on); reload on each surface you want updated.
 
@@ -4424,7 +4424,7 @@ Rules the host enforces:
 ### 9d. Mini slot — `mini` (widget → host) (v4.11.4)
 
 Since v4.11.4 the user can hide the top bar's buttons they never use — Lock,
-Ambient, Xenon, Search, Layout, Apps — reorder them and choose which side they
+Ambient, Xenon, Search, Edit dashboard, Apps — reorder them and choose which side they
 sit on. The room that frees up is not meant to stay empty, and the **mini slot**
 is how a package can occupy it.
 

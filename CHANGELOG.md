@@ -15,6 +15,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **A search with no answer now looks in the Store.** When you add a widget, from the "+" on the dashboard or from Add a widget in the Xenon menu, and the search finds nothing on your PC, Xenon shows up to three free Store widgets that match. A tap opens the widget's page in the Store. It understands your language: "clock", "orologio" or "Uhr" all find Tear-Off, a plain clock. When the Store has nothing either, there is a button to open it.
 
+### ✨ Changed
+- **Edit dashboard is easy to find, and has one name.** The button that lets you add, move and remove tiles was called Layout, Customize or Arrange depending on where you met it. It is now Edit dashboard everywhere. It is also the first row in Settings → Screens and in Settings → General → Dashboard, in place of the hint that showed once for a few seconds. Thanks to AHughes on Discord, who told us how hard it was to find.
+- **A new install shows where to edit the dashboard.** With the Minimal bar, the buttons on the right were hidden behind a thin handle, so a new user saw no way to change anything. Now they stay out, with their names, until you edit the dashboard once or close them; then they slide behind the handle as before. With the full bar, and on a tablet, the button is in colour until then. If you already use Xenon, your bar stays as it is.
+- **Bit says you can edit the dashboard without it.** Its welcome read as if changing Xenon took Bit, and so Sparks. It now says that editing the dashboard yourself is free and does not need Bit, and on a new install its first suggestion opens the editor directly.
+
 ### 🐛 Fixed
 - **Bit on your own Claude key works on the newest Claude models.** On Opus 5.6 and Sonnet 5.6, a request that needed one of Bit's extra groups of tools, such as recording or games, could end with an error halfway through.
 - **Bit says when Claude's safety check stops an answer.** The chat used to say only that no answer came back, or show half a sentence. Now it says what happened, and the next message starts without the request that was stopped.

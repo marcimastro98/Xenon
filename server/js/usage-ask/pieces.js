@@ -7,7 +7,6 @@
   const TITLE = {
     both: 'usage_ask_both_title', widgets: 'usage_ask_widgets_title', dashboard: 'usage_ask_dash_title', phone: 'usage_ask_phone_title',
   };
-  const RAILS_PEEK_MS = 3200;
 
   const plan = () => window.UsageAskPlan;
 
@@ -226,14 +225,6 @@
     });
   }
 
-  // With the tour gone from the first run, this is how the side buttons get seen.
-  function peekRails() {
-    const rails = window.TopbarMinimal;
-    if (!rails || typeof rails.peekRails !== 'function') return;
-    rails.peekRails(true);
-    setTimeout(() => rails.peekRails(false), RAILS_PEEK_MS);
-  }
-
   // "Widgets only" in the app's own window (the splash opens it with shell=main): saving the
   // mode trades this page for the small driver page, which the shell hides (layers-shell.js).
   function leavesForDriver(answer) {
@@ -242,7 +233,7 @@
   }
 
   window.UsageAskPieces = {
-    TITLE, plan, tr, el, current, displays, subLine, keyStep, peekRails, leavesForDriver, placeSwitch,
+    TITLE, plan, tr, el, current, displays, subLine, keyStep, leavesForDriver, placeSwitch,
     screenChoice, stepDots, backButton, stepMark, stepsAfter, keyDue, otherWays, inBrowser, choiceRow,
     paintRows, meetBit,
   };

@@ -202,6 +202,7 @@ function keepStoredOnSave(prev, incoming, isRemote) {
     if (prev.supportAskSeen === true) incoming.supportAskSeen = true;
     if (prev.shareNudgeSeen === true) incoming.shareNudgeSeen = true;
     if (prev.deskOfferSeen === true) incoming.deskOfferSeen = true;
+    if (prev.editGuide === 'done') incoming.editGuide = 'done';
     // Browser-owned too, and just as one-way: the first day stamped stays,
     // and the appeal year only moves forward.
     if (prev.supportAskSeenDay) incoming.supportAskSeenDay = prev.supportAskSeenDay;

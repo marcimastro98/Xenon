@@ -392,9 +392,9 @@
     </div>
 
     <div class="top-actions">
-      <button class="topbtn qbtn-layout" id="layout-edit-toggle" onclick="toggleDashboardLayoutEditor()" data-i18n-title="layout_customize" title="Personalizza">
+      <button class="topbtn qbtn-layout" id="layout-edit-toggle" onclick="toggleDashboardLayoutEditor()" data-i18n-title="layout_customize" title="Modifica dashboard">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v5H3V3Zm0 7h8v11H3V10Zm10-7h8v11h-8V3Zm0 13h8v5h-8v-5Z"/></svg>
-        <span data-i18n="ui_layout">Layout</span>
+        <span data-i18n="ui_layout">Modifica dashboard</span>
       </button>
       <button class="topbtn qbtn-settings" onclick="toggleSettings()" data-i18n-title="tip_settings" title="Apri Xenon">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.5c.1-.5.1-1 .1-1.5s0-1-.1-1.5l2-1.5-2-3.5-2.4 1a8 8 0 0 0-2.6-1.5L14 2h-4l-.4 3a8 8 0 0 0-2.6 1.5l-2.4-1-2 3.5 2 1.5A9 9 0 0 0 4.5 12c0 .5 0 1 .1 1.5l-2 1.5 2 3.5 2.4-1a8 8 0 0 0 2.6 1.5l.4 3h4l.4-3a8 8 0 0 0 2.6-1.5l2.4 1 2-3.5-2-1.5ZM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5Z"/></svg>
@@ -2701,9 +2701,8 @@
         <p class="settings-note" data-i18n="settings_slideshow_note">Tocca l'immagine nel widget per mettere in pausa; usa le frecce per scorrere a mano.</p>
       </div>
 
-      <!-- Under Schermi (#settings-place), what is left of the old Schermo page: the
-           dashboard window's own switch and warnings (js/settings/surface.js). The screen
-           that shows the dashboard is chosen on the screens; "phone or this PC" is on Telefono. -->
+      <!-- Under Schermi (#settings-place): the dashboard window's own switch and warnings (js/settings/surface.js).
+           The screen that shows it is chosen on the screens; "phone or this PC" is on Telefono. -->
       <div class="settings-group settings-span-all" data-settings-cat="screens" data-unavailable="1">
         <div id="settings-surface-body"></div>
       </div>
@@ -5543,6 +5542,7 @@
 <script src="js/look/look-trial.js"></script>
 <script src="js/starter-presets/starter-page.js"></script>
 <script src="js/starter-presets/settings-row.js"></script>
+<script src="js/dashboard-layout/edit-dashboard.js"></script>
 <script src="js/updates/release-notes-card.js"></script>
 <script src="js/update/versions.js"></script>
 <script src="js/update/failure-words.js"></script>

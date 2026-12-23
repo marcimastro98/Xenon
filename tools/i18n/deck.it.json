@@ -74,7 +74,7 @@
     "deck.prof.copy": "Puoi mettere più di un Deck sulla dashboard. Ognuno parte vuoto e tiene i suoi tasti. Per riusare un profilo, apri il menu dei profili del nuovo Deck e sceglilo sotto <strong>Da un altro Deck</strong>.",
     "deck.prof.popup": "Su Windows, <strong>Apri sul PC</strong> nel menu dei profili mostra gli stessi tasti in una piccola finestra sul monitor principale, che resta sopra le altre finestre. Lì premi i tasti; le modifiche si fanno sulla dashboard.",
     "deck.h.make": "Creare un Deck",
-    "deck.make.1": "Tocca <strong>Layout</strong> nella barra in alto.",
+    "deck.make.1": "Tocca <strong>Modifica dashboard</strong> nella barra in alto, o dietro la maniglia sul bordo destro con la barra Minimal.",
     "deck.make.2": "Tocca il <strong>+</strong> sulla pagina, cerca nel gruppo <strong>Streaming</strong> e scegli <strong>Deck</strong>. Trascina e ridimensiona il riquadro, poi tocca <strong>Fine</strong>.",
     "deck.make.3": "Tocca la matita nell'intestazione del Deck. Gli spazi vuoti mostrano un <strong>+</strong>: toccane uno per aprire <strong>Modifica tasto</strong>.",
     "deck.make.4": "Scegli il tipo (<strong>Azione</strong>, <strong>Cartella</strong> o <strong>Slider</strong>), un titolo, un'icona e un colore, poi le azioni per <strong>Tap</strong>, <strong>Doppio</strong> e <strong>Tieni premuto</strong>. Salva.",

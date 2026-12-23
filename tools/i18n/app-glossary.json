@@ -5,6 +5,7 @@
     "capture": { "what": "Capture: the page and the Deck category", "keys": ["xmenu_sec_capture", "deck_cat_capture", "settings_cat_capture"] },
     "dashboard": { "what": "The dashboard, as a choice of what a screen shows and as a page", "keys": ["xmenu_tile_dashboard", "xmenu_mode_dashboard", "xmenu_scr_dashboard", "deck_opt_dashboard", "settings_sec_dashboard", "page_dashboard"] },
     "widgets-only": { "what": "The 'widgets only' way of using Xenon", "keys": ["usage_ask_widgets_title", "xmenu_mode_widgets", "deck_opt_widgets"] },
+    "edit-dashboard": { "what": "The mode that adds, moves and removes the dashboard's tiles: the bar's button, Settings, Bit's first starter", "keys": ["layout_customize", "ui_layout", "topbar_btn_layout"] },
     "edit-widgets-on-screen": { "what": "The action that edits the widgets over the desktop: one key for the menu and the Deck", "keys": ["deck_act_layersEdit"] },
     "settings-word": { "what": "The word for settings on buttons and titles", "keys": ["ui_settings", "settings_title", "topbar_btn_settings", "ph_settings"] },
     "phone": { "what": "The phone, as a page and as a Deck category", "keys": ["settings_cat_phone", "deck_cat_phone"] },

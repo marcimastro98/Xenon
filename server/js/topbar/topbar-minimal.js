@@ -312,9 +312,12 @@
       const state = ui
         ? { left: ui.left.rail.classList.contains('is-collapsed'), right: ui.right.rail.classList.contains('is-collapsed') }
         : readRailState();
+      // Out for the guide, not because the person opened it: that is not a choice to keep.
+      if (guideOn()) state.right = readRailState().right;
       state[side] = !rail.classList.contains('is-collapsed');
       writeRailState(state);
       syncRail(rail, handle, state[side]);
+      if (side === 'right' && guideOn()) window.EditDashboard.endGuide();
     });
     rail.append(body, handle);
     return { rail, body, handle };
@@ -367,7 +370,7 @@
   function armAutoHide() {
     clearAutoHideTimer();
     if (!active || !autoHideEnabled() || railsHeld) return;
-    autoHideTimer = setTimeout(() => { autoHideTimer = null; setRailsHidden(true); }, autoHideMs());
+    autoHideTimer = setTimeout(() => { autoHideTimer = null; setRailsHidden(true, guideOn() ? 'left' : undefined); }, autoHideMs());
   }
 
   // A rail was touched (or summoned): reveal THAT side and restart the countdown.
@@ -864,6 +867,7 @@
     // Pick up an auto-hide setting change even when already active (enable() would
     // have early-returned). Self-guards when inactive.
     configureAutoHide();
+    syncGuide();
     // Cards on the island move to the normal stack if the chrome stopped being minimal.
     if (window.XenonToast && typeof window.XenonToast.refresh === 'function') window.XenonToast.refresh();
     if (window.XenonBitCard) window.XenonBitCard.refit();
@@ -876,21 +880,12 @@
     if (railsHeld) { clearAutoHideTimer(); setRailsHidden(false); } else armAutoHide();
   }
 
-  // The first-run tour points at buttons inside the rails, so it opens collapsed
-  // ones while it runs. Visual only: the stored open/closed choice is never
-  // written, and letting go puts each rail back exactly as it was on screen.
-  let peekedRails = null;
-  function peekRails(peek) {
-    if (!ui) return;
-    const sides = ['left', 'right'];
-    if (peek && !peekedRails) {
-      peekedRails = { left: ui.left.rail.classList.contains('is-collapsed'), right: ui.right.rail.classList.contains('is-collapsed') };
-      sides.forEach((sd) => syncRail(ui[sd].rail, ui[sd].handle, false));
-    } else if (!peek && peekedRails) {
-      sides.forEach((sd) => syncRail(ui[sd].rail, ui[sd].handle, peekedRails[sd]));
-      peekedRails = null;
-    }
-  }
+  // A new install's guide to editing (js/dashboard-layout/edit-dashboard.js).
+  const guideOn = () => window.EditDashboard?.guiding() === true;
+  const syncGuide = () => window.EditDashboard?.guideRail(active && ui ? ui.right.rail : null, {
+    open: () => { syncRail(ui.right.rail, ui.right.handle, false); setRailsHidden(false, 'right'); },
+    letGo: armAutoHide,
+  });
 
-  window.TopbarMinimal = { apply, reflowIsland, followIsland, applyIslandLayout, morphIsland, homeBox, holdRails, peekRails };
+  window.TopbarMinimal = { apply, reflowIsland, followIsland, applyIslandLayout, morphIsland, homeBox, holdRails, syncGuide };
 })();

@@ -11,6 +11,7 @@
 // DOM, with the real timers replaced by a queue, so the 10 seconds cost nothing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { readFileSync } from './browser-source.mjs';
 import { namesOf } from './source-names.mjs';
 
@@ -20,9 +21,9 @@ const SRC = readFileSync(new URL('../js/topbar/topbar-minimal.js', import.meta.u
 // What the rails keep and what they do, read by name: where each stands in the script may change.
 const bar = namesOf(SRC, 'topbar-minimal.js');
 const KEPT = ['active', 'els', 'ui', 'AUTO_HIDE_DEFAULT_S', 'autoHideMs', 'autoHideTimer', 'railsHeld', 'railsHidden', 'autoHideBound', 'suppressHandleToggle',
-  'suppressToggleTimer', 'readRailState', 'writeRailState'];
+  'suppressToggleTimer', 'readRailState', 'writeRailState', 'guideOn'];
 const RAILS = ['buildRail', 'syncRail', 'ensureUi', 'autoHideEnabled', 'clearAutoHideTimer', 'setRailsHidden', 'armAutoHide', 'wakeRail', 'onEdgePointerDown',
-  'bindAutoHide', 'configureAutoHide'];
+  'bindAutoHide', 'configureAutoHide', 'syncGuide'];
 
 function fakeEl() {
   const cls = new Set();
@@ -41,12 +42,12 @@ function fakeEl() {
   };
 }
 
-function rig(rails, extra = {}) {
+function rig(rails, extra = {}, guide = null) {
   const code = `${bar.all(...KEPT)}\n${bar.all(...RAILS)}\n`
     + `
     return {
       ui: () => ui, hub: () => hubSettings, setActive: (v) => { active = v; }, setEls: (v) => { els = v; },
-      ensureUi, bindAutoHide, configureAutoHide, armAutoHide,
+      ensureUi, bindAutoHide, configureAutoHide, armAutoHide, syncGuide,
     };`;
   const timers = [];
   let nextId = 1;
@@ -58,7 +59,8 @@ function rig(rails, extra = {}) {
     saved: 0,
     saveHubSettings() { env.saved++; },
     t: (k) => k,
-    window: { innerWidth: 1280 },
+    window: { innerWidth: 1280, EditDashboard: guide },
+    ResizeObserver: class { observe() {} disconnect() {} },
     document: {
       createElement: () => fakeEl(),
       body: fakeEl(),
@@ -69,8 +71,9 @@ function rig(rails, extra = {}) {
     clearTimeout(id) { const i = timers.findIndex((t) => t.id === id); if (i >= 0) timers.splice(i, 1); },
   };
   const api = new Function('env', `
-    const { normalizeSettings, saveHubSettings, t, window, document, setTimeout, clearTimeout } = env;
+    const { normalizeSettings, saveHubSettings, t, window, document, setTimeout, clearTimeout, ResizeObserver } = env;
     let hubSettings = env.hubSettings;
+    const scheduleReflow = () => {};   // the island measures itself: not the rails' business
     ${code}`)(env);
   api.setEls({ topbar: fakeEl() });
   api.ensureUi();
@@ -78,8 +81,13 @@ function rig(rails, extra = {}) {
   api.bindAutoHide();
   api.configureAutoHide();
   const ui = api.ui();
+  guide?.on(Object.assign(env.document.body, { dataset: {} }));
+  api.syncGuide();
   return {
     ui,
+    syncGuide: api.syncGuide,
+    guided: () => ui.right.rail.classList.contains('is-guide'),
+    room: () => env.document.body.classList.contains('edit-guide'),
     // the code replaces the settings object on every write, so always read the current one
     get hub() { return api.hub(); },
     // let the idle countdown run out: every pending timer at or below its length
@@ -165,4 +173,63 @@ test('with auto-hide off nothing is ever tucked away', () => {
   const r = rig({ left: false, right: true }, { topbarRailsAutoHide: false });
   r.idle();
   assert.deepEqual([r.hidden('left'), r.hidden('right')], [false, false]);
+});
+
+// A new install's guide (js/dashboard-layout/edit-dashboard.js) keeps the right rail out.
+function guide() {
+  const env = {
+    window: {}, document: { body: null, documentElement: fakeEl(), getElementById: () => null },
+    hubSettings: { editGuide: 'on' }, normalizeSettings: (s) => s, saveHubSettings() {}, setDashboardLayoutEditMode() {},
+    ResizeObserver: class { observe() {} disconnect() {} },
+  };
+  vm.runInNewContext(readFileSync(new URL('../js/dashboard-layout/edit-dashboard.js', import.meta.url), 'utf8'), env);
+  const g = {
+    ...env.window.EditDashboard, ended: 0,
+    guideRail: (...a) => env.window.EditDashboard.guideRail(...a),
+    endGuide() { g.ended++; env.window.EditDashboard.endGuide(); },
+    /** @param {any} body the page the rail stands on */
+    on(body) { env.document.body = body; },
+  };
+  return g;
+}
+
+test('the guide: the right rail is out and named, and the idle timer leaves it there', () => {
+  const r = rig({ left: true, right: true }, {}, guide());
+  assert.deepEqual([r.guided(), r.room(), r.collapsed('right'), r.collapsed('left')], [true, true, false, true]);
+  r.idle();
+  assert.deepEqual([r.hidden('right'), r.hidden('left')], [false, true]);
+  assert.deepEqual(r.hub.topbarRails, { left: true, right: true }, 'being shown is not a choice to keep');
+});
+
+test('the guide ends when its handle closes the rail, and with it the room the page made', () => {
+  const g = guide();
+  const r = rig({ left: true, right: true }, {}, g);
+  r.tap('right');
+  assert.equal(g.ended, 1);
+  assert.equal(r.collapsed('right'), true);
+  r.syncGuide();
+  assert.deepEqual([r.guided(), r.room()], [false, false]);
+});
+
+test('opening the left rail during the guide does not store the right one as open', () => {
+  const g = guide();
+  const r = rig({ left: true, right: true }, {}, g);
+  r.tap('left');
+  assert.deepEqual(r.hub.topbarRails, { left: false, right: true });
+  assert.equal(g.ended, 0);
+});
+
+test('when the dashboard is edited the names go, and the rail tucks away on the usual countdown', () => {
+  const g = guide();
+  const r = rig({ left: true, right: true }, {}, g);
+  g.endGuide();
+  r.syncGuide();
+  assert.deepEqual([r.guided(), r.hidden('right')], [false, false], 'still in sight');
+  r.idle();
+  assert.equal(r.hidden('right'), true);
+});
+
+test('no guide, nothing moves', () => {
+  const r = rig({ left: true, right: true });
+  assert.deepEqual([r.guided(), r.room(), r.collapsed('right')], [false, false, true]);
 });

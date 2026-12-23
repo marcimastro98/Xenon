@@ -131,6 +131,8 @@ export function makeDom() {
     };
     // A string is text, as in the DOM; order against the child nodes is not kept.
     node.append = (...kids) => kids.forEach((k) => { if (typeof k === 'string') node._text += k; else node.appendChild(k); });
+    node.before = (kid) => node.parentNode.insertBefore(kid, node);
+    node.after = (kid) => node.parentNode.insertBefore(kid, node.parentNode.children[node.parentNode.children.indexOf(node) + 1]);
     node.insertBefore = (child, ref) => {
       if (!ref) return node.appendChild(child);
       // As in the DOM: the reference must already be a child here.

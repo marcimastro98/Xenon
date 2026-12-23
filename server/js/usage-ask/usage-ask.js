@@ -6,7 +6,7 @@
 // update is not asked ('both' moves nothing). The steps after it, with Back, are js/usage-ask/steps.js.
 (function () {
   const {
-    TITLE, plan, tr, el, current, displays, subLine, keyStep, peekRails, leavesForDriver, placeSwitch,
+    TITLE, plan, tr, el, current, displays, subLine, keyStep, leavesForDriver, placeSwitch,
     screenChoice, stepDots, backButton, stepMark, stepsAfter, keyDue, otherWays, inBrowser, choiceRow,
     paintRows, meetBit,
   } = window.UsageAskPieces;
@@ -205,11 +205,11 @@
     // Before the mode: 'widgets' trades this page for the small driver page.
     await placeStarters(answer, preset);
     if (answer.browser) ({ answer, toDriver } = await inBrowser(answer, close));
+    if (answer.usage !== 'widgets' && !answer.phone) window.EditDashboard?.startGuide();
     const saved = typeof updateUsageMode === 'function' ? updateUsageMode(answer.usage) : null;
     window.XenonUsageMarks?.mark('start.mode.' + answer.usage);   // first week (usage-marks)
     if (preset) window.XenonUsageMarks?.mark('start.preset.' + preset.id);
     if (key === 'other') openMenu('keys');
-    if (answer.usage !== 'widgets' && !answer.phone) peekRails();
     await saved;
     if (toDriver && !melt) setTimeout(close, DRIVER_WAIT_MS);
     leaving = false;

@@ -38,6 +38,24 @@ test('every starter is a question to Bit: the tour is gone', () => {
   assert.doesNotMatch(read('../js/ai/bit-welcome.js'), /Onboarding|bitRun|\btour\b/);
 });
 
+test('until the dashboard was edited once, the first starter opens the editor: no message, no AI', () => {
+  const guided = W.starters({ editGuide: true });
+  assert.deepEqual(guided.map((s) => s.key), ['layout_customize', 'bit_start_weather', 'bit_start_timer', 'bit_start_widget']);
+  assert.equal(guided[0].edit, true);
+  assert.equal(guided[0].cost ?? null, null, 'it has no price');
+  const listeners = {};
+  const did = [];
+  const ctx = {
+    console, document: { addEventListener: (type, fn) => { listeners[type] = fn; } },
+    aiSendMessage: () => did.push('sent'), EditDashboard: { open: () => did.push('edit') },
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(read('../js/ai/bit-welcome.js'), ctx);
+  const key = { dataset: { editDashboard: '' } };
+  listeners.click({ target: { closest: (sel) => (sel === '.bit-starter' ? key : null) } });
+  assert.deepEqual(did, ['edit']);
+});
+
 test('a plain timer shows a timer, the music one the note', () => {
   assert.equal(W.starters({})[2].icon, 'timer');
   assert.equal(W.starters({ playing: true })[2].icon, 'music');

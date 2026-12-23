@@ -45,6 +45,9 @@ const HUB_DEFAULTS_INSTALL = Object.freeze({
   shareNudgeSeen: false,
   // Desktop widgets offered once to a dashboard-only install (js/first-run/desk-offer.js).
   deskOfferSeen: false,
+  // A new install's guide to editing the dashboard (js/dashboard-layout/edit-dashboard.js):
+  // '' never started, 'on' until the dashboard is edited once, then 'done'.
+  editGuide: '',
 });
 
 module.exports = { HUB_DEFAULTS_INSTALL };

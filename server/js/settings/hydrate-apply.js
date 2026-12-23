@@ -257,7 +257,7 @@ async function _hydrateHubSettingsImpl() {
       const asked = !!(window.UsageAsk && typeof window.UsageAsk.maybeStart === 'function'
         && window.UsageAsk.maybeStart({ returning }));
       if (!asked && window.SurfacePicker && typeof window.SurfacePicker.maybeStart === 'function') {
-        window.SurfacePicker.maybeStart();
+        if (window.SurfacePicker.maybeStart() && !returning) window.EditDashboard?.startGuide();
       }
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runFirstRunSurfaces, { once: true });

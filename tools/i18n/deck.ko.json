@@ -74,7 +74,7 @@
     "deck.prof.copy": "대시보드에 Deck을 여러 개 둘 수 있습니다. 각 Deck은 빈 상태로 시작하고 자체 키를 가집니다. 프로필을 다시 쓰려면 새 Deck의 프로필 메뉴를 열고 <strong>다른 덱에서</strong> 아래에서 고르세요.",
     "deck.prof.popup": "Windows에서는 프로필 메뉴의 <strong>PC에서 열기</strong>를 누르면 같은 키가 메인 모니터의 작은 창에 나타나며, 이 창은 다른 창들보다 항상 위에 있습니다. 키는 그 창에서 누르고, 편집은 대시보드에서 합니다.",
     "deck.h.make": "Deck 만들기",
-    "deck.make.1": "상단 바의 <strong>레이아웃</strong>을 탭합니다.",
+    "deck.make.1": "상단 바(미니멀 바에서는 오른쪽 가장자리 손잡이 안)의 <strong>대시보드 편집</strong>을 탭합니다.",
     "deck.make.2": "페이지의 <strong>+</strong>를 탭하고 <strong>스트리밍</strong> 그룹에서 <strong>데크</strong>(Deck)를 고릅니다. 타일을 끌어 옮기고 크기를 조절한 뒤 <strong>완료</strong>를 탭합니다.",
     "deck.make.3": "Deck 상단의 연필 아이콘을 탭합니다. 빈 칸에는 <strong>+</strong>가 표시되며, 하나를 탭하면 <strong>키 편집</strong>이 열립니다.",
     "deck.make.4": "종류(<strong>액션</strong>, <strong>폴더</strong>, <strong>슬라이더</strong>), 제목, 아이콘, 색을 고른 다음 <strong>탭</strong>, <strong>더블</strong>, <strong>길게 누르기</strong>에 실행할 액션을 정합니다. 그리고 저장합니다.",

@@ -198,7 +198,7 @@
 [data-welcome-tall] .bit-welcome { margin-block: auto; flex-direction: column; gap: 22px; padding: 12px 2px; }
 [data-welcome-tall] .bit-welcome-head { display: grid; gap: 8px; justify-items: center; text-align: center; }
 .bit-welcome-head strong { font-size: 26px; font-weight: 800; color: var(--text); }
-.bit-welcome-head span { max-width: 32em; font-size: 15px; line-height: 1.4; color: var(--muted-text); }
+.bit-welcome-head span { max-width: 32em; text-wrap: balance; font-size: 15px; line-height: 1.4; color: var(--muted-text); }
 [data-welcome-tall] .bit-starters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; gap: 10px; }
 [data-welcome-tall] .bit-starter {
   flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px;

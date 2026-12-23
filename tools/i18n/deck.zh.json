@@ -74,7 +74,7 @@
     "deck.prof.copy": "仪表盘上可以放不止一个 Deck。每个 Deck 一开始都是空的，并保留自己的按键。要重复使用某个配置，打开新 Deck 的配置菜单，在<strong>来自其他 Deck</strong> 下选择它。",
     "deck.prof.popup": "在 Windows 上，配置菜单中的<strong>在电脑上打开</strong>会在你的主显示器上用一个小窗口显示同样的按键，这个窗口始终位于其他窗口之上。你可以在那里按按键；编辑仍在仪表盘上进行。",
     "deck.h.make": "制作 Deck",
-    "deck.make.1": "点按顶栏中的<strong>布局</strong>。",
+    "deck.make.1": "点按顶栏中（极简顶栏则在右侧边缘的把手后面）的<strong>编辑仪表板</strong>。",
     "deck.make.2": "点按页面上的 <strong>+</strong>，在<strong>直播</strong>分组中选择<strong>快捷面板</strong>（即 Deck）。拖动磁贴并调整大小，然后点按<strong>完成</strong>。",
     "deck.make.3": "点按 Deck 标题栏中的铅笔图标。空位上显示 <strong>+</strong>：点按一个即可打开<strong>编辑按键</strong>。",
     "deck.make.4": "选择类型（<strong>动作</strong>、<strong>文件夹</strong>或<strong>滑块</strong>）、标题、图标和颜色，然后设置<strong>点按</strong>、<strong>双击</strong>和<strong>长按</strong>的动作。保存。",

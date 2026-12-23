@@ -545,7 +545,7 @@
       <ol class="steps">
         <li><b>Install Xenon</b> if you haven't. <a href="https://xenon-app.com/#install">Download the setup</a>, double-click, done. Open the dashboard (it lives at <em>http://127.0.0.1:3030</em> in any browser, and full-screen in the Xenon app).</li>
         <li><b>Find "Import".</b> Open <b>Xenon</b> (the gear on the top bar, or Alt+Shift+X), choose <b>Create and share</b>, and look for the <b>Share &amp; Import</b> card. The <em>Import (link or file)…</em> button is how you install anything: a code you copied, a link, or a <em>.json</em> file.</li>
-        <li><b>Find "Layout".</b> Back on the dashboard, the <b>Layout</b> button in the top bar turns on edit mode: drag tiles around, resize them, add new ones from the <b>+</b> palette, add pages. This is where pages and widgets come to life.</li>
+        <li><b>Find "Edit dashboard".</b> Back on the dashboard, the <b>Edit dashboard</b> button in the top bar (behind the handle on the right edge with the Minimal bar) turns on edit mode: drag tiles around, resize them, add new ones from the <b>+</b> palette, add pages. This is where pages and widgets come to life.</li>
       </ol>
       <div class="note"><b>Good to know:</b> importing is always safe. Themes and pages carry only values (colours, positions) that Xenon re-checks on the way in. Widgets and scenes ask for permission before they can do anything, and a shared preset can never run code on your machine.</div>
     </section>
@@ -619,7 +619,7 @@
 
       <h3 id="themes-override" data-search-title="Give one widget its own colours">Override just one widget</h3>
       <ol class="steps">
-        <li>Turn on <b>Layout</b> and tap the paint control on the widget.</li>
+        <li>Turn on <b>Edit dashboard</b> and tap the paint control on the widget.</li>
         <li>In <b>Colors</b>, change only the roles that tile needs. A value still taken from the theme reads <b>Theme</b>; the button next to your own value takes it back to the theme.</li>
         <li>In <b>Controls</b>, restyle the widget's own buttons, tabs, the selected button and text fields. SDK widgets receive this as <code>theme.controls</code>.</li>
         <li>The local palette is contrast-checked, saved with the layout, included in backups and page presets, and passed into sandboxed SDK widgets.</li>
@@ -740,7 +740,7 @@
       <h2>Dashboard pages</h2>
       <p>A page is a saved arrangement: which tiles are on screen and where they sit on the grid. You can have several pages and swipe between them: one for gaming, one for work, one for streaming.</p>
       <ol class="steps">
-        <li>On the dashboard, tap <b>Layout</b> in the top bar to enter edit mode.</li>
+        <li>On the dashboard, tap <b>Edit dashboard</b> in the top bar.</li>
         <li><b>Drag</b> tiles to move them, drag a corner to <b>resize</b>. Tap <b>+</b> to add a widget from the palette, or <b>Add page</b> for a fresh one (up to 8).</li>
         <li>Give each tile a personal touch with per-tile <b>Decor</b>: a background picture, an ornamental frame, an overlay.</li>
         <li>Share it: <b>Share &amp; Import → Export page</b> picks which page to hand out. Import re-checks every widget id, so a shared page can never sneak something in.</li>
@@ -752,7 +752,7 @@
       <h2>Deck profiles</h2>
       <p>The Deck widget is a Stream-Deck-style grid of keys. Each key can launch an app or website, control your media, run OBS or Discord, fire a hotkey, and more, and you style every key exactly how you like. Each profile also owns its device appearance: cap material, shape, faceplate, key-well artwork and music-strip styling. An imported profile changes only itself; profiles already on the Deck keep their original look.</p>
       <ol class="steps">
-        <li>Add the <b>Deck</b> widget from the <b>+</b> palette in Layout mode.</li>
+        <li>Add the <b>Deck</b> widget from the <b>+</b> palette in Edit dashboard.</li>
         <li>Tap a key to open <b>Edit key</b>: choose an icon or a picture face, a label, colours or a gradient, and the action it runs on tap / double-tap / hold.</li>
         <li>Open <b>Customize</b> to choose the profile's device theme. <b>Comic</b> makes the chassis, keys, icons and captions look hand-inked on paper; the live preview shows its full background before you apply it.</li>
         <li>Organise keys into folders and pages; group actions into a single key for multi-step macros.</li>

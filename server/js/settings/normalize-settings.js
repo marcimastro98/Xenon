@@ -114,6 +114,7 @@ function normalizeSettings(source) {
     supportAppealYear: Math.min(9999, Math.max(0, Math.floor(Number(value.supportAppealYear) || 0))),
     shareNudgeSeen: value.shareNudgeSeen === true,
     deskOfferSeen: value.deskOfferSeen === true,
+    editGuide: ['on', 'done'].includes(value.editGuide) ? value.editGuide : '',
     discordFavChannels: normalizeSnowflakeList(value.discordFavChannels),
     discordCollapsedGuilds: normalizeSnowflakeList(value.discordCollapsedGuilds),
     discordFavOnly: value.discordFavOnly === true,

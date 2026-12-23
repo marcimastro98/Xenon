@@ -74,7 +74,7 @@
     "deck.prof.copy": "Vous pouvez ajouter plusieurs Deck à votre dashboard. Chacun commence vide et conserve ses propres touches. Pour réutiliser un profil, ouvrez le menu du profil du nouveau Deck et sélectionnez-le sous <strong>Depuis un autre Deck</strong>.",
     "deck.prof.popup": "Sur Windows, l'option <strong>Ouvrir sur le PC</strong> du menu de profil affiche les mêmes touches dans une petite fenêtre sur votre moniteur principal, qui reste au-dessus des autres fenêtres. Vous appuyez sur les touches dans cette fenêtre ; l'édition se fait sur le dashboard.",
     "deck.h.make": "Création d'un Deck",
-    "deck.make.1": "Touchez <strong>Dispostion</strong> dans la barre supérieure.",
+    "deck.make.1": "Touchez <strong>Modifier le tableau de bord</strong> dans la barre supérieure, ou derrière la poignée du bord droit avec la barre Minimale.",
     "deck.make.2": "Appuyez sur <strong>+</strong> sur la page, cherchez dans le groupe <strong>Streaming</strong> et sélectionnez <strong>Deck</strong>. Faites glisser la tuile pour la redimensionner, puis appuyez sur <strong>Terminé</strong>.",
     "deck.make.3": "Touchez le crayon dans l'en-tête du Deck. Les emplacements vides affichent un <strong>+</strong> : touchez-en un pour ouvrir <strong>Modifier la touche</strong>.",
     "deck.make.4": "Choisissez le type (<strong>Action</strong>, <strong>Dossier</strong> ou <strong>Curseur</strong>), un titre, une icône et une couleur, puis les actions pour <strong>Appui</strong>, <strong>Double appui</strong> et <strong>Maintien</strong>. Enregistrez.",

@@ -74,7 +74,7 @@
     "deck.prof.copy": "ダッシュボードには複数の Deck を置けます。それぞれ空の状態から始まり、別々のキーを持ちます。プロファイルを使い回すには、新しい Deck のプロファイルメニューを開き、<strong>別のデッキから</strong> で選びます。",
     "deck.prof.popup": "Windows では、プロファイルメニューの <strong>PCで開く</strong> で、同じキーをメインモニター上の小さなウィンドウに表示できます。このウィンドウはほかのウィンドウより手前に表示され続けます。キーはそこで押せますが、編集はダッシュボードで行います。",
     "deck.h.make": "Deck の作り方",
-    "deck.make.1": "上部バーの <strong>レイアウト</strong> をタップします。",
+    "deck.make.1": "上部バー（ミニマルバーでは右端のハンドルの中）の <strong>ダッシュボードを編集</strong> をタップします。",
     "deck.make.2": "ページの <strong>+</strong> をタップし、<strong>配信</strong> のグループから <strong>デッキ</strong> を選びます。タイルをドラッグしてサイズを変え、<strong>完了</strong> をタップします。",
     "deck.make.3": "Deck のヘッダーにある鉛筆をタップします。空いている枠には <strong>+</strong> が表示されるので、それをタップして <strong>キーを編集</strong> を開きます。",
     "deck.make.4": "種類（<strong>アクション</strong>、<strong>フォルダ</strong>、<strong>スライダー</strong>）、タイトル、アイコン、色を選び、<strong>タップ</strong>、<strong>ダブル</strong>、<strong>長押し</strong> のアクションを設定して保存します。",

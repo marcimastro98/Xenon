@@ -145,7 +145,7 @@ const REF = {
         clock: { align: ISLAND_ALIGNS.join('|'), items: '[{id, hidden}] ids: ' + clock.items.map((i) => i.id).join(', '), actions: '[{id, hidden, side: left|right}] ids: ' + clock.actions.map((a) => a.id).join(', '), pageLabels: 'boolean' },
         rails: '{left: boolean, right: boolean}', railsAutoHide: 'boolean',
       },
-      notes: ['look is required (may be {}). Settings and Layout always stay visible.'],
+      notes: ['look is required (may be {}). Settings and Edit dashboard always stay visible.'],
       example: { look: { surface: 'glass', opacity: 55, blur: 16, shape: 'pill' }, style: 'full', clock: { align: 'center', items: [{ id: 'time' }, { id: 'weather' }, { id: 'media' }] } },
     };
   },

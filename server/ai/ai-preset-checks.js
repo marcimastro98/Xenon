@@ -173,7 +173,7 @@ function diffBarEntries(list, settled, path, ctx, withSide) {
       return;
     }
     if ((entry.hidden === true) !== found.hidden) {
-      note(ctx.report, { path: at + '.hidden', issue: 'changed', was: entry.hidden, now: found.hidden, why: 'Settings and Layout always stay visible' });
+      note(ctx.report, { path: at + '.hidden', issue: 'changed', was: entry.hidden, now: found.hidden, why: 'Settings and Edit dashboard always stay visible' });
     }
     if (withSide && entry.side !== undefined && entry.side !== found.side) {
       note(ctx.report, { path: at + '.side', issue: 'changed', was: entry.side, now: found.side, why: 'side is left or right' });

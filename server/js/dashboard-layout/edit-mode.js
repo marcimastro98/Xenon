@@ -157,6 +157,7 @@ function applyDashboardLayoutWithTransition() {
 function setDashboardLayoutEditMode(enabled) {
   if (document.body.dataset.panel) return;
   dashboardLayoutEditing = !!enabled;
+  if (dashboardLayoutEditing) window.EditDashboard?.endGuide();
   // Leaving edit mode must dismiss the "+" add-widget palette immediately (it used
   // to linger until the next outside click).
   if (!dashboardLayoutEditing && window.DashboardPalette) window.DashboardPalette.close();

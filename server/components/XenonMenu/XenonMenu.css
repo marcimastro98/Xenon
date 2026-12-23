@@ -10,6 +10,7 @@
    the section is one block across its columns, no wider than its own window would draw it
    (on the Edge the screens and their tabs would drift a screen apart). */
 #settings-overlay .settings-place { grid-column: 1 / -1; max-width: 1200px; }
+#settings-overlay .settings-edit-dashboard-card { grid-column: 1 / -1; max-width: 1200px; } /* over it, as wide (js/dashboard-layout/edit-dashboard.js) */
 #settings-overlay .settings-group.settings-place::before { content: none; }
 .settings-place > .xm { display: block; height: auto; }
 .settings-place .xm-main { display: block; padding: 0; overflow: visible; scrollbar-gutter: auto; }

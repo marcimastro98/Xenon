@@ -74,7 +74,7 @@
     "deck.prof.copy": "Puedes poner más de un Deck en tu panel. Cada uno empieza vacío y guarda sus propias teclas. Para reutilizar un perfil, abre el menú de perfiles del nuevo Deck y elígelo en <strong>From another Deck</strong>.",
     "deck.prof.popup": "En Windows, <strong>Abrir en el PC</strong>, en el menú de perfiles, muestra las mismas teclas en una ventana pequeña en tu monitor principal, que se queda por encima de las demás ventanas. Ahí pulsas las teclas; la edición se hace en el panel.",
     "deck.h.make": "Crear un Deck",
-    "deck.make.1": "Toca <strong>Diseño</strong> en la barra superior.",
+    "deck.make.1": "Toca <strong>Editar el panel</strong> en la barra superior, o tras el tirador del borde derecho con la barra Mínima.",
     "deck.make.2": "Toca el <strong>+</strong> de la página, busca en el grupo <strong>Streaming</strong> y elige <strong>Deck</strong>. Arrastra el mosaico y cámbialo de tamaño, y luego toca <strong>Done</strong>.",
     "deck.make.3": "Toca el lápiz de la cabecera del Deck. Los huecos vacíos muestran un <strong>+</strong>: toca uno para abrir <strong>Edit key</strong>.",
     "deck.make.4": "Elige el tipo (<strong>Action</strong>, <strong>Folder</strong> o <strong>Deslizador</strong>), un título, un icono y un color, y luego las acciones para <strong>Tap</strong>, <strong>Double</strong> y <strong>Hold</strong>. Guarda.",

@@ -271,6 +271,14 @@ body.topbar-minimal .edge-rail .topbtn.qbtn-layout.active {
   background: var(--accent);
   box-shadow: 0 2px 12px rgba(var(--accent-rgb), 0.4);
 }
+/* A new install's guide (syncGuide): the buttons say their name, Edit dashboard first in colour */
+body.topbar-minimal .edge-rail.is-guide .top-actions { align-items: stretch; }
+body.topbar-minimal .edge-rail.is-guide .topbtn { width: auto; padding: 0 14px 0 12px; gap: 9px; justify-content: flex-start; }
+body.topbar-minimal .edge-rail.is-guide .topbtn > span[data-i18n] { display: inline; color: var(--text); }
+/* Room beside the tiles (a narrow screen has none: it floats); 16px stand in the page's margin. */
+@media (min-width: 900px) {
+  body.edit-guide.topbar-minimal:not([data-panel]) .pager { margin-right: calc(var(--edit-guide-w, 0px) - 16px); }
+}
 /* Favorites stack under the main actions past a hairline divider */
 body.topbar-minimal .edge-rail .app-favorites {
   flex-direction: column;

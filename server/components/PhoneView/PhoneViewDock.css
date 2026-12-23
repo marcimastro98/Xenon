@@ -245,6 +245,7 @@
    refuses to show. */
 .is-phone .layout-controls,
 .is-phone .layout-fab,
+.is-phone .bit-starter[data-edit-dashboard],
 .is-phone .pager-page-btn { display: none !important; }
 .is-phone .pager-page-tools { display: none !important; }
 .is-phone .layout-dock-section:has(> .layout-dock-page-tools) { display: none; }

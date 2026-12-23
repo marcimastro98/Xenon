@@ -150,7 +150,7 @@ function load({ native = true, caps = { layers: true, menu: true }, usageMode = 
   }
   const filed = [];
   ctx.BitMessages = { file: async (list) => { filed.push(...list); return true; }, firstLine: (line) => line };
-  ctx.TopbarMinimal = { peekRails: (on) => rails.push(on) };
+  ctx.EditDashboard = { startGuide: () => rails.push('guide') };
   ctx.XenonToast = { dismissAll: () => { state.dismissed += 1; }, show: (o) => state.toasts.push(o) };
   ctx.ambientFreeze = (who, on) => freezes.push([who, on]);
   ctx.DeckShortcuts = { formatShortcut: (c) => c.split('+').map((p) => p.toUpperCase()).join(' + '), normalizeShortcut: (c) => c };
@@ -408,20 +408,16 @@ test("dashboard and both in the app's own window still melt into the dashboard",
   }
 });
 
-test('dashboard: nothing placed, no menu, the side rails show themselves and go', async () => {
+test('dashboard: nothing placed, no menu, the guide to editing starts', async () => {
   const d = load();
   d.U.maybeStart();
   pick(d, 'dashboard');
   await go(d);
   assert.deepEqual(d.log, ['usage:dashboard']);
-  assert.deepEqual(d.rails, [true]);
-  const peek = d.timers.find((t) => t.ms === 3200);
-  assert.ok(peek, 'closed again by a timer');
-  peek.fn();
-  assert.deepEqual(d.rails, [true, false]);
+  assert.deepEqual(d.rails, ['guide']);
 });
 
-test('both: two starters and rails; the widgets follow when the dashboard takes the main screen', async () => {
+test('both: two starters and the guide; the widgets follow when the dashboard takes the main screen', async () => {
   const d = load({ displays: [MAIN, SIDE] });
   d.U.maybeStart();
   pick(d, 'both');
@@ -430,7 +426,7 @@ test('both: two starters and rails; the widgets follow when the dashboard takes 
   assert.deepEqual(d.log, ['place:weather', 'place:media', 'usage:both']);
   assert.equal(d.placed[0].monitor, 'B');
   assert.deepEqual(d.chosen, [['A', true]]);
-  assert.deepEqual(d.rails, [true]);
+  assert.deepEqual(d.rails, ['guide']);
 });
 
 test('the dashboard on the main screen is the one case without a monitor on the widgets', async () => {
@@ -535,7 +531,8 @@ test('wired in place of the second question: one or the other, never both in a r
   const picker = src('js/paired/surface-picker.js');
   assert.match(settings, /const asked = !!\(window\.UsageAsk && typeof window\.UsageAsk\.maybeStart === 'function'\n\s+&& window\.UsageAsk\.maybeStart\(\{ returning \}\)\);/);
   assert.match(settings, /if \(!asked && window\.SurfacePicker && typeof window\.SurfacePicker\.maybeStart === 'function'\) \{/);
-  assert.ok(settings.indexOf('returningUser({') < settings.indexOf('SurfacePicker.maybeStart();'), 'read before the screen question answers it');
+  assert.ok(settings.indexOf('returningUser({') < settings.indexOf('SurfacePicker.maybeStart() &&'), 'read before the screen question answers it');
+  assert.match(settings, /if \(window\.SurfacePicker\.maybeStart\(\) && !returning\) window\.EditDashboard\?\.startGuide\(\);/, 'a browser install gets the guide too, an update never');
   assert.match(picker, /window\.UsageAsk\.onDisplays\(\)/, 'the question hears the late list of screens');
   assert.match(picker, /setUpPhone: choosePhone/);
   const js = new URL('../js/', import.meta.url);

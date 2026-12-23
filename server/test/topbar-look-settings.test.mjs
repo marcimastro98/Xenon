@@ -101,7 +101,7 @@ test('the hide delay is kept between 3 and 60 seconds and reaches the countdown'
   assert.equal(L.normalize({ railDelay: 1 }).railDelay, 3);
   assert.equal(L.normalize({ railDelay: 999 }).railDelay, 60);
   assert.equal(L.normalize({ railDelay: 'x' }).railDelay, 10);
-  assert.match(MINIMAL, /setRailsHidden\(true\); \}, autoHideMs\(\)\);/);
+  assert.match(MINIMAL, /setRailsHidden\(true, guideOn\(\) \? 'left' : undefined\); \}, autoHideMs\(\)\);/);
   assert.doesNotMatch(MINIMAL, /AUTO_HIDE_MS\b/);
 });
 
