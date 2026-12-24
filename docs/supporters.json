@@ -1,5 +1,5 @@
 {
-  "_generated": "2026-12-22T06:28:53.262Z",
+  "_generated": "2026-12-24T06:29:01.013Z",
   "_note": "Auto-generated from Buy Me a Coffee + GitHub Sponsors + the supporter hub (plus any manualSupporters) by tools/build-supporters.mjs. Do not edit by hand — change docs/supporters-overrides.json instead. Names are privacy-masked (manual entries show as typed); full names and profile links are never published. Active members / recurring sponsors carry \"tier\":\"member\" and are highlighted on the site.",
   "supporters": [
     {
@@ -25,6 +25,10 @@
     },
     {
       "name": "Lars",
+      "tier": "member"
+    },
+    {
+      "name": "@alexwhughes",
       "tier": "member"
     },
     {
@@ -138,6 +142,10 @@
     },
     {
       "name": "Bjørn",
+      "tier": "member"
+    },
+    {
+      "name": "appkleegg",
       "tier": "member"
     },
     {
