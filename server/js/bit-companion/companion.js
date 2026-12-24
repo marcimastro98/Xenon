@@ -112,14 +112,17 @@
 
   function tellRecaps(M) {
     const R = window.BitRecap;
-    const recaps = R && bit.prefs?.place !== 'off' ? R.recapsOf(bit) : [];
-    const ids = recaps.map(({ rec }) => `bit:recap:${rec.key}`);
+    const wantsBit = bit.prefs?.place !== 'off';
+    // The story of Xenon's 2026 ends with the person's own year, so it is told in place of its recap.
+    const story = wantsBit && window.XenonYear?.due() ? window.XenonYear : null;
+    const recaps = R && wantsBit ? R.recapsOf(bit).filter(({ kind }) => !story || kind !== 'year') : [];
+    const ids = [...(story ? [story.ID] : []), ...recaps.map(({ rec }) => `bit:recap:${rec.key}`)];
     const fresh = Date.now() - Date.parse(bit.born) < WEEK;
     if ((!ids.length && !fresh && filed === null) || filed === ids.join()) return;
     filed = ids.join();
     const body = say('mybit_recap_msg');
-    M.file([...recaps.map(({ kind, rec }, i) => ({
-      id: ids[i], kind: 'bit', surface: 'dashboard', title: R.words(rec, kind, bit, say, num, typeof lang === 'string' ? lang : 'en').title,
+    M.file([...(story ? [story.message(say, M.firstLine)] : []), ...recaps.map(({ kind, rec }) => ({
+      id: `bit:recap:${rec.key}`, kind: 'bit', surface: 'dashboard', title: R.words(rec, kind, bit, say, num, typeof lang === 'string' ? lang : 'en').title,
       line: M.firstLine(body), body, action: { type: 'bit', label: say('mybit_recap_open') },
     }))], { bit: ids });
   }

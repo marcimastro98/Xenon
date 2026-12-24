@@ -135,6 +135,9 @@ const BIRTH = 'js/bit-companion/birth-fx.js';
 // its clips turned into cells for the sandboxed frame. Its look has no outline on purpose: on a painted
 // scene the page's edge reads as a dark smear.
 const BG_BIT = 'js/look/bg-bit.js';
+// The crowd in the story of the year (year-story/year-crowd.js): over a thousand made-up Bits on one canvas,
+// too many for a player each, and among them the person's own, in the look year-story.js gives it.
+const CROWD = 'js/year-story/year-crowd.js';
 
 function jsFiles(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -148,7 +151,7 @@ test('nothing in the app draws Bit around BitApp, beyond the known players', () 
   const found = [];
   for (const file of jsFiles(join(SERVER, 'js'))) {
     const rel = relative(SERVER, file).replace(/\\/g, '/');
-    if (rel === 'js/ai/bit-app.js' || rel === WIDGET_KIT || rel === CARD || rel === WARDROBE || rel === CLIP || rel === DNA || rel === DESK || rel === BIRTH || rel === BG_BIT) continue;
+    if (rel === 'js/ai/bit-app.js' || rel === WIDGET_KIT || rel === CARD || rel === WARDROBE || rel === CLIP || rel === DNA || rel === DESK || rel === BIRTH || rel === BG_BIT || rel === CROWD) continue;
     const text = readFileSync(file, 'utf8');
     if (/\b(renderFrame|frameSvg)\(|bitIcon\.|bitPlayer\.mount\(/.test(text)) found.push(rel);
   }
@@ -160,6 +163,7 @@ test('nothing in the app draws Bit around BitApp, beyond the known players', () 
   assert.ok(src('js/bit-companion/desk-try.js').includes('app()?.dressed?.(['), 'a desktop try-on is the page\'s own look, dressed');
   assert.match(src(WARDROBE), /window\.BitApp\?\.dressed\(\[it\.id\]\)/, 'the thumbnails wear the page\'s look');
   assert.ok(src('js/bit-companion/birth.js').includes('u.fx.morph(window.BitApp?.personal())'), 'the birth draws the person\'s own look');
+  assert.match(src('js/year-story/year-story.js'), /X\.bitLook\.lookOf\(bit\.genes, \{ worn: X\.bitWardrobe\.outfit\(bit\.worn/, 'the one that steps out of the crowd is their own, dressed');
   assert.match(src(BG_BIT), /s\.everywhere === false/, 'a background keeps the classic Bit when the person chose it for the app');
 });
 

@@ -1,0 +1,288 @@
+/* Xenon's 2026 (js/year-story/): a story told one full screen at a time. One thing runs through it: the
+   microphone button of the first version, drawn as it was, until the crowd of Bits takes over. Flat sheets
+   of colour like What's New, the same whatever theme is on. Its type and its lengths follow the stage
+   itself (a size container), so it holds in a window, on a phone and on the Xeneon Edge. */
+.ys {
+  --ys-display: "Sofia Sans Semi Condensed", "Sofia Sans", system-ui, sans-serif;
+  --ys-body: "Sofia Sans", system-ui, sans-serif;
+  --in: 520ms steps(16);
+  --pad: clamp(20px, 6cqw, 104px);
+  --travel: 1100ms cubic-bezier(.5, 0, .15, 1);
+  container: ys / size; position: fixed; inset: 0; z-index: 9700; overflow: hidden;
+  background: #000; color: #fff; font-family: var(--ys-body); user-select: none;
+}
+.ys:focus { outline: none; }
+/* Each screen's sheet, and the keys over it in the same two colours. */
+.ys [data-sheet="black"], .ys[data-now="black"] { --sheet: #0a0a0a; --sheet-ink: #fff; }
+.ys [data-sheet="night"], .ys[data-now="night"] { --sheet: #020407; --sheet-ink: #fff; }
+.ys [data-sheet="yellow"], .ys[data-now="yellow"] { --sheet: #ffd75e; --sheet-ink: #2a2000; }
+.ys [data-sheet="blue"], .ys[data-now="blue"] { --sheet: #8ab4f8; --sheet-ink: #0b1f3a; }
+.ys [data-sheet="orange"], .ys[data-now="orange"] { --sheet: #ffa657; --sheet-ink: #2b1500; }
+.ys [data-sheet="green"], .ys[data-now="green"] { --sheet: #6ee787; --sheet-ink: #0b2412; }
+/* A sideways swipe belongs to the story, a vertical one still scrolls the names. */
+.ys, .ys * { touch-action: pan-y; }
+
+.ys-s {
+  position: absolute; inset: 0; box-sizing: border-box;
+  padding: 76px var(--pad) 104px;
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 6cqw, 112px); align-items: center;
+  background: var(--sheet); color: var(--sheet-ink); --focus: var(--sheet-ink);
+  clip-path: inset(0 0 0 100%); visibility: hidden;
+  transition: clip-path var(--in), visibility 0s 520ms;
+}
+.ys-s.is-shown { clip-path: inset(0); visibility: visible; transition: clip-path var(--in), visibility 0s; }
+/* The dashboard opens around the button, so this sheet does not slide in. */
+.ys-may { transition: visibility 0s, opacity 200ms; clip-path: none; opacity: 0; }
+.ys-may.is-shown { opacity: 1; }
+
+.ys-copy { min-width: 0; }
+.ys h2 {
+  margin: 0; color: inherit; text-wrap: balance;
+  font: 800 clamp(38px, min(calc(5.6cqw * var(--xe-cu, 1)), calc(11cqh * var(--xe-cu, 1))), 96px)/.98 var(--ys-display); letter-spacing: -.012em;
+}
+.ys p { margin: clamp(14px, 2.4cqh, 24px) 0 0; max-width: 44ch; color: inherit; font-size: clamp(17px, min(calc(1.6cqw * var(--xe-cu, 1)), calc(3.4cqh * var(--xe-cu, 1))), 24px); line-height: 1.4; font-weight: 500; text-wrap: pretty; }
+.ys .ys-s :is(ul, ol, li) { margin: 0; color: inherit; }
+.ys-count { white-space: nowrap; } /* WebKit breaks a Chinese line after the comma of a number */
+:lang(ja) .ys :is(p, .ys-steps span) { word-break: auto-phrase; }
+:lang(ja) .ys h2, :lang(zh) .ys :is(h2, .ys-steps span), :lang(ko) .ys :is(h2, p, .ys-steps span) { word-break: keep-all; overflow-wrap: anywhere; }
+:lang(ja) .ys h2, :lang(zh) .ys h2 { font-size: clamp(36px, min(calc(4cqw * var(--xe-cu, 1)), calc(10cqh * var(--xe-cu, 1))), 72px); line-height: 1.08; }
+
+/* A screen with pictures gives them the larger part. */
+.ys-made { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); column-gap: clamp(24px, 3cqw, 64px); }
+
+/* ── The button of 30 April ─────────────────────────────────────── */
+.ys .ys-mic {
+  --size: 200px;
+  position: absolute; left: 0; top: 0; width: var(--size); height: var(--size);
+  padding: 0; border: 0; border-radius: 50%; color: #fff; cursor: pointer;
+  background: radial-gradient(circle at 38% 32%, #26d760, #1db954 55%, #15873b);
+  transform-origin: 0 0; transform: translate(var(--x, 50cqw), var(--y, 50cqh)) scale(var(--k, 0));
+  transition: transform var(--travel), opacity 200ms;
+}
+/* No place for it on this screen: gone before the sheet has settled. */
+.ys .ys-mic.is-away { transition: transform 240ms ease-in, opacity 200ms; }
+.ys .ys-mic.is-placing { transition: none; }
+.ys .ys-mic:disabled { pointer-events: none; }
+.ys .ys-mic[aria-pressed="true"] { background: radial-gradient(circle at 38% 32%, #f05252, #e53935 55%, #a02020); }
+.ys-mic svg { position: absolute; inset: 30%; width: 40%; height: 40%; fill: #fff; }
+.ys-mic .off, .ys-mic[aria-pressed="true"] .on { display: none; }
+.ys-mic[aria-pressed="true"] .off { display: block; }
+.ys-mic::before, .ys-mic::after { content: ''; position: absolute; border-radius: 50%; border: 2px solid #1db954; pointer-events: none; }
+.ys-mic::before { inset: -11%; opacity: .55; }
+.ys-mic::after { inset: -21%; border-width: 1px; opacity: .3; }
+.ys-mic[aria-pressed="true"]::before, .ys-mic[aria-pressed="true"]::after { border-color: #e53935; }
+.ys-mic:not(:disabled):active svg { transform: scale(.9); }
+.ys-mic:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+
+.ys-seat { display: block; aspect-ratio: 1; }
+.ys-first .ys-stand { display: grid; justify-items: center; gap: clamp(44px, 12cqh, 108px); }
+.ys-first .ys-seat { width: clamp(150px, min(24cqw, 36cqh), 300px); }
+.ys-said { min-height: 1.3em; color: #1db954; font: 700 clamp(17px, calc(1.5cqw * var(--xe-cu, 1)), 21px)/1.3 var(--ys-body); }
+.ys-said.is-muted { color: #ff6b67; }
+
+/* ── 11 May ─────────────────────────────────────────────────────── */
+.ys-may { grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: clamp(20px, 4cqh, 44px); }
+.ys-may .ys-copy { max-width: 1100px; }
+.ys-may p { max-width: 62ch; }
+.ys-shot { --h: min((100cqw - 2 * var(--pad)) / 3.5613, 100cqh - 440px); position: relative; height: var(--h); overflow: hidden; border-radius: 10px; }
+.ys-pan { position: absolute; top: 0; left: calc(50% - var(--h) * 3.5613 * .508); height: var(--h); width: calc(var(--h) * 3.5613); transform-origin: 48.95% 40.9%; transform: scale(4.5); opacity: 0; }
+.is-shown .ys-pan { transform: none; opacity: 1; transition: transform var(--travel), opacity 500ms 150ms; }
+.ys-pan img { display: block; width: 100%; height: 100%; }
+/* The button is on its way: its place on the picture is empty until it lands. */
+.ys-pan .ys-seat { border-radius: 50%; background: #1d3a44; box-shadow: 0 0 0 1.5px #1d3a44; position: absolute; width: 3.75%; left: 47.08%; top: 34.2%; }
+
+/* ── The versions ───────────────────────────────────────────────── */
+.ys-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(12px, 3.2cqh, 34px); }
+.ys-steps li { display: grid; grid-template-columns: 2em minmax(0, 1fr); column-gap: .3em; align-items: center; font: 800 clamp(34px, min(calc(5cqw * var(--xe-cu, 1)), calc(9cqh * var(--xe-cu, 1))), 84px)/.9 var(--ys-display); clip-path: inset(0 100% 0 0); }
+.ys-steps div { font: 500 clamp(16px, min(calc(1.5cqw * var(--xe-cu, 1)), calc(3cqh * var(--xe-cu, 1))), 22px)/1.3 var(--ys-body); }
+.ys-steps span { display: block; text-wrap: balance; }
+.ys-steps time { display: block; font-weight: 800; }
+.is-shown .ys-steps li { clip-path: inset(0); transition: clip-path 360ms steps(12) calc(320ms + var(--i) * 200ms); }
+
+/* ── What the community made, put up on the wall one by one ─────── */
+.ys-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(6px, .9cqw, 14px); }
+.ys-tiles li { position: relative; min-width: 0; }
+.ys-tiles img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; border-radius: 6px; }
+.ys-made .ys-tiles { --rows: 3; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); height: min(100cqh - 190px, 41cqw); }
+.ys-made li { display: flex; flex-direction: column; min-height: 0; opacity: 0; transform: translateY(18px) scale(.94); }
+.is-shown.ys-made li { opacity: 1; transform: none; transition: opacity 160ms linear calc(360ms + var(--i) * 110ms), transform 300ms cubic-bezier(.2, 1.4, .4, 1) calc(360ms + var(--i) * 110ms); }
+.ys-made li.tall { grid-row: span 2; }
+.ys-made .ys-tiles img { flex: 1 1 0; min-height: 0; height: auto; }
+.ys-made .ys-tiles .mid img { object-position: 50% 50%; }
+.ys-by { flex: none; display: block; margin-top: 5px; font: 700 clamp(15px, calc(1.2cqw * var(--xe-cu, 1)), 18px)/1.2 var(--ys-display); overflow-wrap: anywhere; }
+
+/* ── The names ──────────────────────────────────────────────────── */
+.ys-thanks { grid-template-rows: minmax(0, 1fr); }
+/* As large as lets every name fit: --fit is set by year-story.js. They light up one after the other. */
+.ys-names { align-self: stretch; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-content: safe center; user-select: text; gap: 0 .55em; font: 700 var(--fit, 16px)/1.24 var(--ys-display); }
+.ys-names li { font: inherit; opacity: .16; }
+.is-shown .ys-names li { opacity: 1; transition: opacity 240ms linear calc(420ms + var(--i) * 26ms); }
+
+/* ── The crowd, and the own Bit in front of it ──────────────────── */
+.ys .ys-crowded { display: block; padding: 0; }
+.ys-crowd { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ys-words, .ys-you { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: calc(100cqw - 2 * var(--pad)); }
+.ys-words { display: grid; justify-items: center; padding: 1cqh 2cqw; text-align: center; }
+.ys-words h2 { font-variant-numeric: tabular-nums; }
+.ys-words p { max-width: 62ch; text-wrap: balance; }
+.ys-you { display: flex; align-items: center; gap: clamp(8px, 2cqw, 40px); }
+.ys-you .ys-copy { width: min(34cqw, 560px); }
+.ys-you h2 { overflow-wrap: anywhere; }
+.ys-you.is-none .ys-copy { width: min(70cqw, 720px); text-align: center; }
+.ys-you.is-none p { margin-inline: auto; }
+.ys-you-bit { flex: none; width: min(34cqw, 58cqh, 560px); aspect-ratio: 18 / 17; padding: 0; border: 0; background: none; cursor: pointer; }
+.ys-you-bit svg { display: block; width: 100%; height: 100%; }
+.ys-you-bit:not(.is-here) { visibility: hidden; }
+/* One step at a time; the words to come wait for the crowd to make room. */
+.ys-crowded[data-step="crowd"] .ys-you, .ys-crowded[data-step="you"] .ys-words { opacity: 0; visibility: hidden; }
+.ys-crowded[data-step="you"] .ys-you .ys-copy { transition: opacity 260ms linear 1150ms; }
+.ys-crowded[data-step="crowd"] .ys-you .ys-copy { opacity: 0; }
+
+/* ── The end ────────────────────────────────────────────────────── */
+.ys-end { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.ys-end.is-plain { grid-template-columns: minmax(0, 1fr); }
+.ys-ask { min-height: 11em; }
+.ys-ask .ys-key { margin-top: clamp(14px, 2.4cqh, 24px); }
+.ys p.ys-kept { font-weight: 700; }
+.ys-goal { max-width: 44ch; }
+.ys .ys-goal p { margin-top: 10px; font-size: 16px; text-wrap: balance; }
+.ys-goal progress { appearance: none; display: block; width: 100%; height: 10px; margin-top: 8px; border: 0; border-radius: 5px; overflow: hidden; background: color-mix(in oklab, var(--sheet-ink) 22%, transparent); }
+.ys-goal progress[hidden] { display: none; }
+.ys-goal progress::-webkit-progress-bar { background: transparent; }
+.ys-goal progress::-webkit-progress-value { border-radius: 5px; background: var(--sheet-ink); }
+.ys-goal progress::-moz-progress-bar { border-radius: 5px; background: var(--sheet-ink); }
+.ys .ys-note { min-height: 1.4em; margin-top: 10px; font-size: 16px; }
+/* The picture to post: a print laid on the sheet, slightly turned until it is pointed at. */
+.ys-card { display: grid; justify-items: center; gap: 18px; min-width: 0; }
+.ys-card img { display: block; width: auto; max-width: 100%; height: min(100cqh - 270px, 46cqw); aspect-ratio: 1080 / 1350; border-radius: 10px; }
+.is-shown .ys-card img { animation: ys-print 620ms cubic-bezier(.2, 1.3, .4, 1) 260ms both; }
+.ys-card .bitc-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.ys-card .bitc-seg-btn { min-height: 48px; padding: 0 18px; border: 1.5px solid var(--sheet-ink); border-radius: 6px; background: none; color: var(--sheet-ink); font: 700 16px/1.2 var(--ys-body); cursor: pointer; }
+.ys-card .bitc-seg-btn.is-main { background: none; color: var(--sheet-ink); }
+.ys-card .bitc-seg-btn:hover { background: color-mix(in oklab, var(--sheet-ink) 13%, transparent); }
+@keyframes ys-print { from { opacity: 0; transform: translateY(40px) rotate(-5deg) scale(.9); } to { opacity: 1; transform: rotate(-1.5deg); } }
+.ys-key {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 48px; padding: 0 20px;
+  border: 1.5px solid currentColor; border-radius: 6px; background: none; color: inherit;
+  font: 700 17px/1.2 var(--ys-body); text-decoration: none; cursor: pointer;
+}
+.ys-key:hover { background: color-mix(in oklab, currentColor 13%, transparent); }
+.ys-key:active { transform: translateY(2px); }
+.ys-key.is-main { background: var(--sheet-ink); border-color: var(--sheet-ink); color: var(--sheet); }
+.ys-key.is-main:hover { background: color-mix(in oklab, var(--sheet-ink) 84%, var(--sheet)); }
+.ys :focus-visible { outline: 3px solid var(--focus, currentColor); outline-offset: 3px; }
+
+/* ── Where you are, and the way on ──────────────────────────────── */
+.ys-bar { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 14px var(--pad) 0; color: var(--sheet-ink); }
+.ys-dots { flex: 1; display: flex; gap: 5px; }
+.ys-dots span { flex: 1; height: 5px; border-radius: 2px; background: currentColor; opacity: .28; }
+.ys-dots .is-done { opacity: 1; }
+.ys-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+.ys-x:hover { background: color-mix(in oklab, currentColor 13%, transparent); }
+.ys-x::before, .ys-x::after { content: ''; grid-area: 1 / 1; width: 21px; height: 3px; background: currentColor; transform: rotate(45deg); }
+.ys-x::after { transform: rotate(-45deg); }
+.ys-nav { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; gap: 12px; padding: 0 var(--pad) max(28px, env(safe-area-inset-bottom)); color: var(--sheet-ink); pointer-events: none; }
+.ys-nav .ys-key { min-width: 104px; pointer-events: auto; }
+.ys-nav .ys-key.is-main { background: var(--sheet-ink); border-color: var(--sheet-ink); color: var(--sheet); }
+.ys-nav .is-main { margin-left: auto; }
+.ys-nav [hidden] { display: none; }
+/* The next sheet is halfway across when the controls take its colours. */
+.ys-bar, .ys-nav, .ys-nav .ys-key { transition: color 0s 240ms, background-color 0s 240ms, border-color 0s 240ms; }
+.ys-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ── Tall screens: the words on top, the picture in what is left ─── */
+@container ys (max-aspect-ratio: 1) {
+  .ys .ys-s { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: clamp(18px, 3.4cqh, 40px); padding: 82px var(--pad) 104px; align-items: center; }
+  .ys h2 { font-size: clamp(36px, min(calc(11cqw * var(--xe-cu, 1)), calc(6.6cqh * var(--xe-cu, 1))), 84px); }
+  .ys p { font-size: clamp(16px, min(calc(4.4cqw * var(--xe-cu, 1)), calc(2.3cqh * var(--xe-cu, 1))), 26px); }
+  .ys-first .ys-seat { width: clamp(130px, min(46cqw, 24cqh), 300px); }
+  .ys-may { align-content: stretch; }
+  .ys-shot { --h: min(46cqh, 100cqh - 400px); }
+  .ys-steps li { font-size: clamp(34px, min(calc(11cqw * var(--xe-cu, 1)), calc(6.4cqh * var(--xe-cu, 1))), 84px); }
+  .ys-steps div { font-size: clamp(16px, min(calc(4.2cqw * var(--xe-cu, 1)), calc(2.2cqh * var(--xe-cu, 1))), 24px); }
+  .ys-made .ys-tiles { --rows: 4; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; height: 100%; }
+  .ys-names { align-content: safe start; }
+  .ys-you { flex-direction: column; text-align: center; }
+  .ys-you .ys-copy { width: min(86cqw, 640px); }
+  .ys-you-bit { width: min(64cqw, 34cqh); }
+  .ys-ask { min-height: 0; }
+  .ys-card { grid-template-columns: auto auto; grid-template-rows: minmax(0, 1fr); justify-content: center; align-items: center; height: 100%; }
+  .ys-card img { height: 100%; max-height: min(100cqw, 720px); }
+  .ys-card .bitc-acts { flex-direction: column; }
+  .ys-by { font-size: clamp(13.5px, calc(3.6cqw * var(--xe-cu, 1)), 18px); }
+}
+@container ys (max-aspect-ratio: 1) and (max-height: 700px) {
+  .ys .ys-s { padding: 66px var(--pad) 84px; row-gap: 14px; }
+  .ys p { font-size: 15px; line-height: 1.32; margin-top: 10px; }
+  .ys h2, :lang(ja) .ys h2, :lang(zh) .ys h2 { font-size: 32px; }
+  .ys-steps { gap: 8px; }
+  .ys-steps li { font-size: 28px; }
+  .ys-steps div { font-size: 14.5px; line-height: 1.24; }
+  .ys-nav { padding-bottom: 18px; }
+  .ys-goal { display: none; }
+  .ys .ys-note { min-height: 0; }
+}
+@container ys (max-aspect-ratio: 1) and (max-height: 600px) {
+  .ys .ys-s { padding: 58px var(--pad) 74px; row-gap: 8px; }
+  .ys h2, :lang(ja) .ys h2, :lang(zh) .ys h2 { font-size: 27px; }
+  .ys p { font-size: 14px; margin-top: 6px; }
+  .ys-steps div { font-size: 13.5px; }
+  .ys-nav { padding-bottom: 12px; }
+}
+/* A low window: the dashboard goes beside its words, larger and cut at the sides. */
+@container ys (min-aspect-ratio: 1) and (max-height: 700px) {
+  .ys .ys-s { padding: 66px var(--pad) 88px; }
+  .ys h2 { font-size: clamp(30px, min(calc(5cqw * var(--xe-cu, 1)), calc(10cqh * var(--xe-cu, 1))), 64px); }
+  :lang(ja) .ys h2, :lang(zh) .ys h2 { font-size: clamp(24px, min(calc(3.5cqw * var(--xe-cu, 1)), calc(10cqh * var(--xe-cu, 1))), 64px); }
+  .ys p { font-size: clamp(15px, min(calc(1.5cqw * var(--xe-cu, 1)), calc(3cqh * var(--xe-cu, 1))), 19px); }
+  .ys-nav { padding-bottom: 20px; }
+  .ys-may { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
+  .ys-shot { --h: min(100cqh - 180px, (100cqw - 2 * var(--pad)) * .3); }
+}
+/* A phone held sideways. */
+@container ys (min-aspect-ratio: 1) and (max-height: 500px) {
+  .ys-goal { display: none; }
+  .ys-ask { min-height: 0; }
+  .ys .ys-note { min-height: 0; }
+  .ys-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .ys-card img { justify-self: end; height: auto; max-height: calc(100cqh - 130px); }
+  .ys-card .bitc-acts { flex-direction: column; }
+  .ys .ys-s { padding: 54px var(--pad) 62px; column-gap: 28px; }
+  .ys h2 { font-size: 27px; line-height: 1.02; }
+  :lang(ja) .ys h2, :lang(zh) .ys h2 { font-size: clamp(22px, calc(3.6cqw * var(--xe-cu, 1)), 27px); }
+  .ys p { font-size: 14px; line-height: 1.32; margin-top: 8px; }
+  .ys-bar { padding-top: 6px; }
+  .ys-nav { padding-bottom: 10px; }
+  .ys-nav .ys-key { min-height: 44px; font-size: 15px; }
+  .ys-first .ys-seat { width: 34cqh; }
+  .ys-first .ys-stand { gap: 9cqh; }
+  .ys-shot { --h: calc(100cqh - 130px); }
+  .ys-steps { gap: 5px; }
+  .ys-steps li { font-size: 25px; }
+  .ys-steps div { font-size: 13.5px; line-height: 1.2; }
+  .ys-made, .ys-thanks { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+}
+@container ys ((min-aspect-ratio: 1) and (max-height: 500px)) or (min-aspect-ratio: 5/2) {
+  .ys-made .ys-tiles { --rows: 2; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ys-made li.tall { grid-row: 1 / span 2; }
+}
+/* A long low bar, such as the Xeneon Edge. */
+@container ys (min-aspect-ratio: 5/2) and (min-height: 501px) {
+  .ys-may { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .ys-shot { --h: min((100cqw - 2 * var(--pad)) * .62 / 3.5613, 100cqh - 200px); }
+  .ys-end { grid-template-columns: minmax(0, 40cqw) auto; justify-content: space-evenly; }
+  .ys-end p { max-width: 60ch; }
+}
+@container ys (min-aspect-ratio: 1) and (max-height: 500px) {
+  .ys-made .ys-tiles { height: 100%; }
+  .ys-by { font-size: 12px; letter-spacing: -.02em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ys, .ys * { transition: none !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+  .ys-mic { border: 2px solid ButtonText; }
+  .ys-dots span { background: GrayText; opacity: 1; }
+  .ys-dots .is-done { background: Highlight; }
+}

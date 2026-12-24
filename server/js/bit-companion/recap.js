@@ -175,6 +175,13 @@
       row.append(b);
     }
     box.append(...(row.children.length ? [row, slot] : [slot]));
+    // The story of Xenon's own 2026 (js/year-story/), for as long as it is told.
+    if (window.XenonYear?.due()) {
+      const story = makeEl('button', 'bitc-seg-btn', h.say('year_again'));
+      story.type = 'button';
+      story.addEventListener('click', () => window.XenonYear.open(), { signal: h.signal });
+      box.append(story);
+    }
     choose(recaps.find((r) => r.kind === open) || recaps[0]);
     return box;
   }

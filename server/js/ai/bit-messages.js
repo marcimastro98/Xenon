@@ -74,6 +74,7 @@
     sparks: () => window.XenonCredits && window.XenonCredits.openShop(),
     share: () => window.ShareCard && window.ShareCard.open({ source: 'setup' }),
     bit: () => window.BitSheet?.open(),
+    year: () => window.XenonYear?.open(),
     url: (msg) => window.open(msg.action.url, '_blank', 'noopener,noreferrer'),
   };
 
