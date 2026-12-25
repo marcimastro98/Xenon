@@ -183,6 +183,19 @@
     document.dispatchEvent(new CustomEvent('xenon:theme-mounted', { detail: box }));
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
-  else mount();
+  /* The holidays' snow (/snow.js), on every page until the end of 6 January 2027 in the
+     visitor's time. After that this block and /snow.js can go. */
+  function snow() {
+    var forced = /[?&]snow=1/.test(location.search);
+    if (!forced && new Date() >= new Date(2027, 0, 7)) return;
+    if (/^\/demo(\/|$)/.test(location.pathname)) return;
+    var s = document.createElement('script');
+    s.src = '/snow.js';
+    document.head.appendChild(s);
+  }
+
+  function start() { mount(); snow(); }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
 })();
