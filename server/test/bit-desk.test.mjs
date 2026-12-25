@@ -745,6 +745,47 @@ test('on a Mac with a notch it lives in the notch: the shell is told so, with no
   assertShellTakes(r.last(), JSON.stringify(r.last()));
 });
 
+test('in the notch a stroll goes to the other wing and back: a shorter one would end where it began', () => {
+  for (const [deskX, other] of [[0.852, 0], [null, 0], [0.1, 1]]) {
+    const r = rig({ displays: [MACBOOK], pace: 'slow', bit: born({ deskX, deskY: 0.958, roam: 'walk' }) });
+    for (let s = 0; s < 301 && !r.last()?.walk; s += 1) r.advance(1000);
+    assert.equal(r.last().walk?.to, other, `from ${deskX}`);
+    r.desk.arrived();
+    r.advance(15000);
+    assert.equal(r.last().walk?.to, deskX ?? 0.7, 'back to its place');
+  }
+});
+
+test('in the notch a teleport goes to the other wing too, and comes home', () => {
+  const r = rig({ warp: true, displays: [MACBOOK], pace: 'slow', bit: born({ deskX: 0.852 }) });
+  const homes = new Set();
+  for (let s = 0; s < 1500; s += 1) {
+    r.advance(1000);
+    if (r.last().walk) r.desk.arrived();
+    homes.add(r.last().home);
+  }
+  assert.deepEqual([...homes].sort(), [0, 0.852]);
+});
+
+test('from its desk it still gets up for a stroll, then sits down to work again; gaming or talking it stays', () => {
+  const walks = (rest, breaks) => {
+    const r = rig({ pace: 'slow' });
+    r.ctx.BitMoments.rest = () => rest;
+    r.ctx.BitMoments.takesBreaks = () => breaks;
+    for (let s = 0; s < 301 && !r.last()?.walk; s += 1) r.advance(1000);
+    return r;
+  };
+  const r = walks('code', true);
+  assert.ok(r.last().walk, 'up within five minutes');
+  r.desk.arrived();
+  r.advance(15000);
+  r.desk.arrived();
+  r.advance(100);
+  assert.equal(r.last().walk, undefined);
+  assert.equal(r.last().loop.length, bit.clip('code').frames.length, 'at its desk again');
+  assert.equal(walks('gamer', false).last().walk, undefined);
+});
+
 test('turned off for the notch, or on a screen without one, it walks over the Dock as before', () => {
   for (const r of [rig({ displays: [MACBOOK], bit: born({ deskNotch: false }) }), rig({ displays: [{ ...MACBOOK, notch: false }] })]) {
     r.advance(100);

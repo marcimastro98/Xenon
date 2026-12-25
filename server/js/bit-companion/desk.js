@@ -42,7 +42,8 @@
   const app = () => window.BitApp;
   const state = () => app()?.state() || null;
   const prefs = () => state()?.prefs || {};
-  const pace = () => window.BitMoments?.pace() || 'live';
+  const pace = () => window.BitMoments?.pace(undefined, true) || 'live'; // a sheet open over the dashboard is nothing to it
+  const resting = () => window.BitMoments?.rest?.() || 'idle';
   const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const between = ([lo, hi]) => lo + Math.random() * (hi - lo);
   const clamp01 = (n) => Math.min(1, Math.max(0, n));
@@ -66,7 +67,7 @@
   const playing = () => (once && Date.now() < once.until ? once : null);
   const lookNow = () => window.BitDeskTry?.look() || app()?.personal(); // desk-try.js: ten minutes in something tried on
   const riding = () => (lookNow()?.worn || []).some((w) => w.slot === 'ride');
-  const loopId = () => (stroller.walk() ? 'walk' : stroller.sitting() ? 'sit' : pace() === 'asleep' ? 'sleep' : window.BitMoments?.rest?.() || 'idle');
+  const loopId = () => (stroller.walk() ? 'walk' : stroller.sitting() ? 'sit' : pace() === 'asleep' ? 'sleep' : resting());
 
   /** What the shell is asked to show now. */
   function message() {
@@ -200,10 +201,11 @@
   // Its strolls (desk-stroll.js): it may start one when out and idle, on the bar, at a calm pace.
   const stroller = window.BitDeskStroll.create({
     free: () => out && !leaving && !still() && !spots().busy() && !reduced() && (pace() === 'live' || pace() === 'slow')
-      && (window.BitMoments?.rest?.() || 'idle') === 'idle', // not at its desk, coding or gaming
+      && (resting() === 'idle' || window.BitMoments.takesBreaks?.(resting()) === true), // from its desk too, never gaming or talking
     roam: () => prefs().roam,
     from: () => spot().x,
-    bounds: () => (inNotch() ? [0, 1] : spots().bounds(spot().x)), // in the notch: from wing to wing
+    bounds: () => spots().bounds(spot().x),
+    wings: inNotch, // in the notch: from wing to wing
     canJump: () => !!engine().bitCellsWarp,
     seq: () => ++seq,
     changed: schedule,

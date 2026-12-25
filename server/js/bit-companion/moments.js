@@ -44,10 +44,10 @@
 
   /** How much the own Bits move now: still under a frosted overlay, game while one runs, asleep
    *  with the person away (not on a phone, which is in someone's hand), slow while the dashboard
-   *  rests or saves the GPU, else live. */
-  function pace(now = new Date()) {
+   *  rests or saves the GPU, else live. `outside`: for the desktop Bit, which no overlay covers. */
+  function pace(now = new Date(), outside = false) {
     const c = document.body.classList;
-    if (c.contains('overlay-frozen')) return 'still';
+    if (!outside && c.contains('overlay-frozen')) return 'still';
     if (c.contains('game-mode')) return 'game';
     const phone = document.documentElement.classList.contains('is-phone');
     if (!phone && seen.idleSec >= (now.getHours() < NIGHT_UNTIL ? ASLEEP_NIGHT_S : ASLEEP_S)) return 'asleep';
@@ -180,6 +180,9 @@
   let resting = 'idle';
   const RESTS = ['idle', 'code', 'gamer', 'tell', 'listen', 'think', 'talk'];
   const TALKS = ['listen', 'think', 'talk'];
+  // An agent may work, or a sign wait, all day: from these rests Bit still gets up now and then, for a
+  // fidget (bit-app.js) or a stroll (desk.js), and sits down again.
+  const takesBreaks = (mood) => mood === 'code' || mood === 'tell';
   // A talk whose end never came (the chat's page closed on a turn) lets go by itself.
   const TALK_MS = 120000;
   let talking = '';
@@ -276,7 +279,7 @@
   // A move asked from the chat, a Deck key or a phone (server/bit/actions.js): played as asked, past the hourly cap.
   const onPlay = (d) => { if (typeof d.clip === 'string') play(d.clip); };
   const api = {
-    listen, react, play, pace, woke, rest, working: () => working, workingWith, gaming: () => seen.gaming === true, lastPlayed: () => played,
+    listen, react, play, pace, woke, rest, takesBreaks, working: () => working, workingWith, gaming: () => seen.gaming === true, lastPlayed: () => played,
     onStatus: guarded(onStatus), onSystem: guarded(onSystem), onMedia: guarded(onMedia), onPlay: guarded(onPlay), onTalk: guarded(onTalk),
   };
   window.BitMoments = api;

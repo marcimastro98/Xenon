@@ -246,6 +246,32 @@ test('the laptop loop is calm: it plays on the slow pace too, every other loop r
   p.destroy();
 });
 
+test('at its desk the own Bit still gets up for a fidget, at the calm pace; without breaks it only types', () => {
+  for (const [breaks, waits] of [[(m) => m === 'code', true], [undefined, false]]) {
+    const { clock, Xenon } = bootPlayer();
+    Xenon.bit.addPack(require('../../packages/core/src/bit-clips-move.js'));
+    const p = Xenon.bitPlayer.mount(new FakeEl('span'), { reducedMotion: false, mood: 'code', breaks, director: { idleGapMs: () => 20000, nextFidget: () => 'wave' } });
+    const fidget = [...clock.pending.entries()].find(([, t]) => t.ms === 50000);
+    assert.equal(!!fidget, waits);
+    if (fidget) {
+      clock.pending.delete(fidget[0]);
+      fidget[1].fn();
+      assert.equal(p.clip, 'wave');
+      for (let i = 0; i < 40 && p.clip === 'wave'; i += 1) clock.runNext();
+      assert.equal(p.clip, 'code', 'back to work');
+    }
+    p.destroy();
+  }
+});
+
+test('it takes breaks from coding and from waiting with a sign, and an overlay on the page is nothing to the desktop Bit', () => {
+  const { M } = bootMoments({ classes: ['overlay-frozen'] });
+  const noon = new Date(2026, 10, 26, 12);
+  assert.deepEqual(['code', 'tell', 'gamer', 'listen', 'think', 'talk', 'idle'].filter((m) => M.takesBreaks(m)), ['code', 'tell']);
+  assert.equal(M.pace(noon), 'still');
+  assert.equal(M.pace(noon, true), 'live');
+});
+
 test('who Bit codes with is named for its pocket: Claude Code, Codex, or both', () => {
   const { M } = bootMoments({ players: [] });
   const handlers = {};

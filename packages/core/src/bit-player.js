@@ -47,15 +47,14 @@
    * @param {string} [opts.label]         accessible name; omit for decorative
    * @param {boolean|string[]} [opts.fidgets] idle surprises (default true), or only these clip ids
    * @param {boolean} [opts.calm]         fewer surprises
+   * @param {(mood: string) => boolean} [opts.breaks] moods besides 'idle' with surprises, at the calm pace
    * @param {boolean} [opts.reducedMotion] force still poses (default: OS setting)
    * @param {() => object} [opts.context] the moment, for bitDirector.fits()
    * @param {(id: string) => void} [opts.onClip] told when a clip starts
    * @param {() => void} [opts.onWake] told when it starts playing again after a stop
-   * @param {() => object|null} [opts.look] a look of its own (bit-look.js), read on every
-   *   frame: a try-on preview. Without it the player draws the page's look (useLook)
+   * @param {() => object|null} [opts.look] a look of its own (a try-on), read every frame; default the page's (useLook)
    * @param {boolean} [opts.home] its home always behind it (its room), not only while it sleeps
-   * @param {object|(() => object|null)} [opts.director] a personal Bit's rhythm
-   *   (bitDirector.createDirector), or a getter for it; default the classic one
+   * @param {object|(() => object|null)} [opts.director] its rhythm (bitDirector.createDirector) or a getter; default the classic
    */
   function mount(host, opts = {}) {
     const id = `bit-floor-${++uid}`;
@@ -133,9 +132,10 @@
       clearTimeout(state.idleTimer);
       const d = director();
       const pace = rhythm();
-      if (!d || !pace || !state.running || reduced() || opts.fidgets === false || state.mood !== 'idle') return;
+      const busy = state.mood !== 'idle';
+      if (!d || !pace || !state.running || reduced() || opts.fidgets === false || (busy && !opts.breaks?.(state.mood))) return;
       const ctx = () => (opts.context ? opts.context() : {});
-      const gap = d.idleGap(pace, state.pace, ctx(), opts.calm);
+      const gap = d.idleGap(pace, state.pace, ctx(), opts.calm || busy);
       if (!gap) return;
       state.idleTimer = setTimeout(() => {
         if (state.current && state.current.kind !== 'mood') return;

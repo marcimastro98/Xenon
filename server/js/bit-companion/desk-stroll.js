@@ -16,7 +16,8 @@
 
   /**
    * The strolls of the desktop Bit. desk.js hands it: free() (may one start now), roam(), from() (its
-   * place along the bar), bounds() (how far along it a stroll may go, [lo, hi]), canJump(), seq() (the next number for a walk), changed() (draw it again) and
+   * place along the bar), bounds() (how far along it a stroll may go, [lo, hi]), wings() (only its two ends can be stood
+   * on: a Mac's notch), canJump(), seq() (the next number for a walk), changed() (draw it again) and
    * teleport(moved) (it goes the person's way, moved() puts it somewhere else or returns false to stay
    * gone no longer, then it comes back together).
    */
@@ -46,6 +47,9 @@
       if (walk || sitting || roam === 'stay' || !desk.free()) return arm();
       const jumps = roam === 'mix' && ++count % 2 === 0 && desk.canJump();
       const from = desk.from();
+      // In a notch the shell takes any place behind the camera back to the nearer wing (island.rs seen()),
+      // so a short way would end where it began: it goes to the other wing.
+      if (desk.wings?.()) { const other = from > 0.5 ? 0 : 1; return jumps ? jump(other) : setWalk(other, true); }
       const [lo, hi] = desk.bounds?.() || [0, 1]; // the empty part of the bar, never over its icons
       const d = between(jumps ? JUMP : REACH) * (hi - lo);
       const to = Math.min(hi, Math.max(lo, from + d <= hi && (from - d < lo || Math.random() < 0.5) ? from + d : from - d));
