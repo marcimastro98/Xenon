@@ -9012,6 +9012,8 @@ module.exports = {
   year_you_tap: '누르면 모두 함께 뛰어오릅니다.',
   year_none_h: '그중 하나가 당신의 Bit가 될 수 있습니다',
   year_none_p: '당신의 Bit는 Xenon 안에서 태어납니다. 시계 옆의 작은 컴퓨터를 누르세요.',
+  year_none_off_p: '당신의 Bit는 원할 때 Xenon 안에서 태어납니다. 설정 → Bit에서 켜세요.',
+  year_heart: '하트를 뛰게 하기',
   year_end_h: '함께해 주셔서 고맙습니다',
   year_end_p: '올해 달라진 것 가운데 많은 부분이 Xenon을 쓰는 누군가의 메시지에서 시작되었습니다. 2027년에 만나요.',
   year_ask: 'Xenon은 한 사람이 여가 시간에 만듭니다. 무료이고 앞으로도 무료입니다. 올해 도움이 되었다면 계속 이어 갈 수 있게 도와주실 수 있습니다.',

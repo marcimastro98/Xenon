@@ -9028,6 +9028,8 @@ module.exports = {
   year_you_tap: 'Press it, and they all jump.',
   year_none_h: 'One of them can be yours',
   year_none_p: 'Your Bit is born inside Xenon: press the little computer next to the clock.',
+  year_none_off_p: 'Your Bit is born inside Xenon, whenever you like: switch it on in Settings → Bit.',
+  year_heart: 'Make the heart beat',
   year_end_h: 'Thank you for being here',
   year_end_p: 'A lot of what changed this year began with a message from someone who uses Xenon. See you in 2027.',
   year_ask: 'One person makes Xenon, in their spare time. It’s free and it will stay free. If it’s been useful to you this year, you can help keep it going.',

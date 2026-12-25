@@ -7,7 +7,8 @@
   const CSS_HREF = 'components/YearStory/YearStory.css';
   const SWIPE_PX = 48;
   const BACK_SHARE = 0.3; // of the width, on the left: a tap there goes back
-  const STEPS = Object.freeze({ crowd: 5, you: 6, end: 7 }); // the crowd's screen holds two steps
+  // Two screens hold two steps each: the heart and the names on it, the crowd and the own Bit.
+  const STEPS = Object.freeze({ heart: 4, names: 5, crowd: 6, you: 7, end: 8 });
   const LAST = STEPS.end;
   const SPRITE = Object.freeze({ x: 2, y: 2, w: 18 }); // the player's stage against the crowd's box, in cells
   const BLACK = '#0a0a0a';
@@ -73,7 +74,7 @@
     root.tabIndex = -1;
     const first = S.first(say);
     const names = S.names(say);
-    const crowd = S.crowd(say, you);
+    const crowd = S.crowd(say, you, typeof hubSettings === 'object' && hubSettings?.bitAi === false);
     const end = window.YearEnd.build({ bit, you, say, signal, leave: close });
     const scenes = [first.node, S.may(say), S.grow(say, date), S.made(say), names.node, crowd.node, end.node];
     const mic = window.YearMic.make(root, { label: say('year_mic'), signal, onPress: first.heard });
@@ -85,11 +86,13 @@
     const heard = el('p', 'ys-sr');
     heard.setAttribute('aria-live', 'polite');
     const u = {
-      root, scenes, mic, dots, heard, crowd, names: names.list, end, you, stop, signal, at: 0, player: null,
+      root, scenes, mic, dots, heard, crowd, thanks: names, names: names.list, end, you, stop, signal, at: 0, player: null,
       back: key('ys-key', say('year_back'), () => go(u.at - 1), signal),
       next: key('ys-key is-main', say('year_next'), () => (u.at === LAST ? close() : go(u.at + 1)), signal),
     };
     root.append(...scenes, mic.node, el('div', 'ys-bar', bar, shut), el('div', 'ys-nav', u.back, u.next), heard);
+    u.heart = window.YearHeart.make(names.canvas, { word: names.word, press: names.press, background: BLACK, still, signal });
+    names.press.addEventListener('click', () => u.heart.thump(), { signal });
     u.flock = window.YearCrowd.make(crowd.canvas, {
       count: window.YearData.BORN, background: BLACK, still, signal, own: bit ? own(bit) : null,
     });
@@ -107,7 +110,7 @@
     };
   }
 
-  const sceneAt = (at) => (at < STEPS.you ? at : at - 1);
+  const sceneAt = (at) => at - (at >= STEPS.names) - (at >= STEPS.you);
 
   // What the crowd stays clear of: the words of its step, the bar and the keys.
   function measure(u) {
@@ -152,8 +155,22 @@
     meet(u);
   }
 
+  // The heart grows for who arrives, and gives way to the names and back.
+  function thank(u, from) {
+    const { at } = u;
+    const { node } = u.thanks;
+    if (at !== STEPS.heart && at !== STEPS.names) { u.heart.stop(); return; }
+    node.dataset.step = at === STEPS.names ? 'names' : 'heart';
+    node.dataset.sheet = at === STEPS.names ? 'heart' : 'black';
+    if (from !== STEPS.heart && from !== STEPS.names) u.heart.fit();
+    if (at === STEPS.heart) { if (from === STEPS.names) u.heart.shrink(); else u.heart.grow(); }
+    else if (from === STEPS.heart) u.heart.swell();
+    else u.heart.full();
+  }
+
   function enter(u, from) {
     const { at } = u;
+    thank(u, from);
     u.crowd.node.dataset.step = at >= STEPS.you ? 'you' : 'crowd';
     if (at === STEPS.crowd) {
       const total = window.YearData.BORN;
@@ -176,12 +193,13 @@
     });
     u.dots.forEach((dot, i) => { dot.classList.toggle('is-done', i <= at); });
     const scene = u.scenes[sceneAt(at)];
-    u.root.dataset.now = scene.dataset.sheet;
     u.back.hidden = at === 0;
     u.next.textContent = say(at === LAST ? 'close' : 'year_next');
     enter(u, from);
+    u.root.dataset.now = scene.dataset.sheet;
     const title = at === STEPS.you ? u.crowd.room.querySelector('h2') : scene.querySelector('h2');
-    u.heard.textContent = at === STEPS.crowd ? say('year_crowd_h', { n: num(window.YearData.BORN) }) : title.textContent;
+    u.heard.textContent = at === STEPS.crowd ? say('year_crowd_h', { n: num(window.YearData.BORN) })
+      : at === STEPS.names ? say('year_names_list') : title.textContent;
     u.mic.place(scene, now);
   }
 
@@ -204,8 +222,8 @@
     const on = (type, fn) => u.root.addEventListener(type, fn, { signal: u.signal });
     on('pointerdown', (e) => {
       const key = e.target.closest('button, a');
-      // The two big ones can start a swipe with a finger; a tap on them stays a press.
-      const big = e.pointerType === 'touch' && key?.matches('.ys-mic, .ys-you-bit');
+      // The big ones can start a swipe with a finger; a tap on them stays a press.
+      const big = e.pointerType === 'touch' && key?.matches('.ys-mic, .ys-you-bit, .ys-heart-press');
       down = key && !big ? null : { x: e.clientX, y: e.clientY, key };
     });
     on('pointercancel', () => { down = null; });
@@ -227,6 +245,7 @@
 
   function resized(u) {
     fitNames(u.names);
+    if (sceneAt(u.at) === STEPS.heart) u.heart.fit();
     u.mic.place(u.scenes[sceneAt(u.at)], true);
     if (u.at === LAST) u.crowd.figure?.classList.remove('is-here'); // measured again on the way back
     if (u.at !== STEPS.crowd && u.at !== STEPS.you) return;

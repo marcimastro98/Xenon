@@ -103,6 +103,7 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
+#settings-overlay .settings-about-whatsnew[hidden] { display: none; }
 #settings-overlay .settings-about-whatsnew:hover { text-decoration-thickness: 2px; }
 #settings-overlay .settings-about-whatsnew:focus-visible { outline: 2px solid var(--cst-key); outline-offset: 2px; border-radius: 4px; }
 @media (pointer: coarse) { #settings-overlay .settings-about-whatsnew { min-height: 44px; } }

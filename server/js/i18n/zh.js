@@ -9012,6 +9012,8 @@ module.exports = {
   year_you_tap: '按一下，它们会一起跳起来。',
   year_none_h: '其中一个可以是你的',
   year_none_p: '你的 Bit 会在 Xenon 里诞生：按一下时钟旁边的小电脑。',
+  year_none_off_p: '你的 Bit 随时可以在 Xenon 里诞生：在“设置 → Bit”中打开它。',
+  year_heart: '让爱心跳动',
   year_end_h: '谢谢有你',
   year_end_p: '今年的许多变化，都始于某位 Xenon 用户发来的一条消息。2027 年再见。',
   year_ask: 'Xenon 由一个人利用业余时间制作。它是免费的，以后也会一直免费。如果今年它对你有帮助，你可以帮它继续走下去。',

@@ -13,6 +13,7 @@ import { railScenes } from './rail-scenes.mjs';
 import { bitWelcomeScenes } from './bit-welcome-scenes.mjs';
 import { bitBirthScenes } from './bit-birth-scenes.mjs';
 import { bitAiScenes } from './bit-ai-scenes.mjs';
+import { yearScenes } from './year-scenes.mjs';
 import { bitBarScenes } from './bit-bar-scenes.mjs';
 import { rtssScenes } from './rtss-scenes.mjs';
 import { storeScenes } from './store-scenes.mjs';
@@ -107,6 +108,7 @@ export const SCENES = {
   ...bitWelcomeScenes,
   ...bitBirthScenes,
   ...bitAiScenes,
+  ...yearScenes,
   ...bitBarScenes,
   ...storeScenes,
   ...storeTopicScenes,

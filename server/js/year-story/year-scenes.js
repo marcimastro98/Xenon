@@ -63,7 +63,14 @@
     return scene('ys-made', 'blue', copy(say('year_made_h'), say('year_made_p')), wall);
   }
 
+  /** The heart, then the names on it: one screen, two steps (data-step). */
   function names(say) {
+    const canvas = el('canvas', 'ys-heart');
+    canvas.setAttribute('aria-hidden', 'true');
+    const press = el('button', 'ys-heart-press');
+    press.type = 'button';
+    press.setAttribute('aria-label', say('year_heart'));
+    const word = el('h2', 'ys-heart-word', say('year_names_h'));
     const list = el('ul', 'ys-names', ...window.YearData.NAMES.map((name, i) => {
       const li = el('li', '', name);
       li.style.setProperty('--i', String(i));
@@ -71,11 +78,11 @@
     }));
     list.setAttribute('aria-label', say('year_names_list'));
     list.translate = false;
-    return { node: scene('ys-thanks', 'orange', copy(say('year_names_h'), say('year_names_p')), list), list };
+    return { node: scene('ys-thanks', 'black', canvas, press, word, copy(say('year_names_h'), say('year_names_p')), list), list, canvas, press, word };
   }
 
   /** The crowd, then the own Bit in front of it: one screen, two steps (data-step). */
-  function crowd(say, you) {
+  function crowd(say, you, off) {
     const canvas = el('canvas', 'ys-crowd');
     canvas.setAttribute('aria-hidden', 'true');
     const number = el('span', 'ys-count');
@@ -86,7 +93,7 @@
     figure.setAttribute('aria-label', say('year_you_tap'));
     const room = you
       ? el('div', 'ys-you', figure, copy(you.title, you.line, say('year_you_tap')))
-      : el('div', 'ys-you is-none', copy(say('year_none_h'), say('year_none_p')));
+      : el('div', 'ys-you is-none', copy(say('year_none_h'), say(off ? 'year_none_off_p' : 'year_none_p')));
     return { node: scene('ys-crowded', 'black', canvas, words, room), canvas, number, words, room, figure: you ? figure : null };
   }
 

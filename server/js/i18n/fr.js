@@ -8857,6 +8857,8 @@ module.exports = {
   year_you_tap: 'Appuyez dessus, et ils sautent tous.',
   year_none_h: 'L’un d’eux peut être le vôtre',
   year_none_p: 'Votre Bit naît dans Xenon : appuyez sur le petit ordinateur à côté de l’horloge.',
+  year_none_off_p: 'Votre Bit naît dans Xenon, quand vous voulez : activez‑le dans Réglages → Bit.',
+  year_heart: 'Faire battre le cœur',
   year_end_h: 'Merci d’être là',
   year_end_p: 'Beaucoup de ce qui a changé cette année a commencé par le message d’une personne qui utilise Xenon. Rendez-vous en 2027.',
   year_ask: 'Une seule personne développe Xenon, sur son temps libre. Il est gratuit et le restera. S’il vous a été utile cette année, vous pouvez l’aider à continuer.',

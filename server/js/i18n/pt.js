@@ -8906,6 +8906,8 @@ module.exports = {
   year_you_tap: 'Carrega nele e saltam todos.',
   year_none_h: 'Um deles pode ser o teu',
   year_none_p: 'O teu Bit nasce dentro do Xenon: carrega no pequeno computador ao lado do relógio.',
+  year_none_off_p: 'O teu Bit nasce dentro do Xenon, quando quiseres: liga-o em Definições → Bit.',
+  year_heart: 'Faz bater o coração',
   year_end_h: 'Obrigado por estares aqui',
   year_end_p: 'Muito do que mudou este ano começou com uma mensagem de alguém que usa o Xenon. Até 2027.',
   year_ask: 'O Xenon é feito por uma só pessoa, nos tempos livres. É gratuito e vai continuar a ser. Se este ano te foi útil, podes ajudá-lo a continuar.',

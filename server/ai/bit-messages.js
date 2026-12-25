@@ -28,7 +28,7 @@ const { ID_RE, cleanTime, cleanMessage, restoreMessage } = require('./bit-messag
 // from anything else; the egg waiting to hatch goes before any ask.
 // The day-3 question first: it is due for a few days only, once in an install's life.
 // Desktop widgets offered to a dashboard-only install (js/first-run/desk-offer.js) go before the asks.
-const PRIORITY = { checkin: 9, hub: 8, drop: 7, sparks: 6, updates: 5, bit: 4, desk: 3, support: 2, share: 1, rate: 0 };
+const PRIORITY = { checkin: 9, hub: 8, drop: 7, sparks: 6, updates: 5, year: 4, bit: 4, desk: 3, support: 2, share: 1, rate: 0 };
 // Bit's own notes and its Sparks, held while Bit and the AI are switched off (settings.bitAi);
 // the notices about Xenon itself (news, drops, updates, the day-3 question) still come.
 const BIT_OWN = Object.freeze(['bit', 'sparks']);
@@ -106,10 +106,10 @@ function createBitMessages({ file, settings = () => ({}), onChange = () => {}, n
     return surface !== 'screen' || msg.surface === 'any';
   }
 
-  // A new install's first day is for its own setup. News and drops wait for the
-  // next day; a low Sparks note follows what the person did, so it does not.
+  // A new install's first day is for its own setup. News, drops and the story of the
+  // year wait for the next day; a low Sparks note follows what the person did, so it does not.
   function heldForTomorrow(msg, t) {
-    if (msg.kind !== 'hub' && msg.kind !== 'drop') return false;
+    if (!['hub', 'drop', 'year'].includes(msg.kind)) return false;
     const s = settings() || {};
     return s.firstRunDay === dayOf(t);
   }

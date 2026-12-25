@@ -9016,6 +9016,8 @@ module.exports = {
   year_you_tap: 'Druk erop en ze springen allemaal.',
   year_none_h: 'Een ervan kan van jou zijn',
   year_none_p: 'Je Bit wordt in Xenon geboren: druk op de kleine computer naast de klok.',
+  year_none_off_p: 'Je Bit wordt in Xenon geboren, wanneer jij wilt: zet hem aan in Instellingen → Bit.',
+  year_heart: 'Laat het hart kloppen',
   year_end_h: 'Bedankt dat je er bent',
   year_end_p: 'Veel van wat er dit jaar veranderde, begon met een bericht van iemand die Xenon gebruikt. Tot in 2027.',
   year_ask: 'Eén persoon maakt Xenon, in de vrije tijd. Het is gratis en dat blijft zo. Heb je er dit jaar iets aan gehad, dan kun je helpen om het voort te zetten.',

@@ -17,7 +17,7 @@
 .ys [data-sheet="night"], .ys[data-now="night"] { --sheet: #020407; --sheet-ink: #fff; }
 .ys [data-sheet="yellow"], .ys[data-now="yellow"] { --sheet: #ffd75e; --sheet-ink: #2a2000; }
 .ys [data-sheet="blue"], .ys[data-now="blue"] { --sheet: #8ab4f8; --sheet-ink: #0b1f3a; }
-.ys [data-sheet="orange"], .ys[data-now="orange"] { --sheet: #ffa657; --sheet-ink: #2b1500; }
+.ys [data-sheet="heart"], .ys[data-now="heart"] { --sheet: #ff5a6e; --sheet-ink: #2b0008; }
 .ys [data-sheet="green"], .ys[data-now="green"] { --sheet: #6ee787; --sheet-ink: #0b2412; }
 /* A sideways swipe belongs to the story, a vertical one still scrolls the names. */
 .ys, .ys * { touch-action: pan-y; }
@@ -111,12 +111,21 @@
 .ys-made .ys-tiles .mid img { object-position: 50% 50%; }
 .ys-by { flex: none; display: block; margin-top: 5px; font: 700 clamp(15px, calc(1.2cqw * var(--xe-cu, 1)), 18px)/1.2 var(--ys-display); overflow-wrap: anywhere; }
 
-/* ── The names ──────────────────────────────────────────────────── */
+/* ── The heart, and the names on it ─────────────────────────────── */
 .ys-thanks { grid-template-rows: minmax(0, 1fr); }
+.ys-heart { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ys-heart-press { position: absolute; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.ys .ys-heart-word { position: absolute; transform: translate(-50%, -50%) scale(.6); color: #2b0008; font-size: 40px; line-height: 1; text-align: center; opacity: 0; pointer-events: none; }
+.ys .ys-heart-word.is-here { opacity: 1; transform: translate(-50%, -50%); transition: opacity 80ms linear, transform 260ms cubic-bezier(.2, 1.6, .4, 1); }
+.ys-thanks > :is(.ys-copy, .ys-names) { position: relative; }
+/* One step at a time: the names come once the heart has covered the screen. */
+.ys-thanks[data-step="heart"] > :is(.ys-copy, .ys-names), .ys-thanks[data-step="names"] > :is(.ys-heart-press, .ys-heart-word) { opacity: 0; visibility: hidden; }
+.ys-thanks[data-step="names"] > :is(.ys-copy, .ys-names) { transition: opacity 160ms linear 820ms; }
+.ys[data-now="heart"] :is(.ys-bar, .ys-nav, .ys-nav .ys-key) { transition-delay: 640ms; }
 /* As large as lets every name fit: --fit is set by year-story.js. They light up one after the other. */
 .ys-names { align-self: stretch; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-content: safe center; user-select: text; gap: 0 .55em; font: 700 var(--fit, 16px)/1.24 var(--ys-display); }
 .ys-names li { font: inherit; opacity: .16; }
-.is-shown .ys-names li { opacity: 1; transition: opacity 240ms linear calc(420ms + var(--i) * 26ms); }
+.is-shown[data-step="names"] .ys-names li { opacity: 1; transition: opacity 240ms linear calc(860ms + var(--i) * 26ms); }
 
 /* ── The crowd, and the own Bit in front of it ──────────────────── */
 .ys .ys-crowded { display: block; padding: 0; }
