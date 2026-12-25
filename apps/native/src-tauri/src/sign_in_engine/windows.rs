@@ -54,18 +54,38 @@ fn set_task(task: &str, on: bool) -> Result<(), String> {
     if status.success() { Ok(()) } else { Err(format!("PowerShell exited with {status}")) }
 }
 
+/// The .NET settings a user can leave in their own environment to have a file of theirs
+/// loaded by any .NET program that starts, PowerShell included.
+const DOTNET_HOOKS: [&str; 8] = [
+    "COR_ENABLE_PROFILING", "COR_PROFILER", "COR_PROFILER_PATH", "COR_PROFILER_PATH_32", "COR_PROFILER_PATH_64",
+    "COMPLUS_Version", "COMPLUS_InstallRoot", "COMPLUS_ApplicationMigrationRuntimeActivationConfigPath",
+];
+
 /// The same change behind one Windows consent prompt. What runs elevated is System32's
-/// PowerShell with a fixed command: it changes the triggers of the registered task and
-/// reads no file. It starts with the user's environment, as the sensors' prompt does.
+/// cmd, which drops `DOTNET_HOOKS` and starts System32's PowerShell with a fixed command:
+/// it changes the triggers of the registered task and reads no file.
 fn set_elevated(task: &str, on: bool) -> Result<(), String> {
-    crate::engine_install::run_elevated(&powershell()?, &change_line(task, on));
+    let line = clean_line(&powershell()?, &change_line(task, on));
+    crate::engine_install::run_elevated(&system_folder()?.join("cmd.exe"), &line);
     // Asked again rather than believed: a declined prompt and a failed command look alike.
     if super::starts_at_sign_in(&task_xml(task)?) == on { Ok(()) } else { Err("not changed as administrator".into()) }
 }
 
-fn powershell() -> Result<std::path::PathBuf, String> {
+/// cmd's own command line: /d skips the AutoRun a user can set, /s takes the outer quotes
+/// off and nothing else.
+fn clean_line(program: &std::path::Path, parameters: &str) -> String {
+    let clear: String = DOTNET_HOOKS.iter().map(|name| format!("set \"{name}=\" & ")).collect();
+    format!("/d /s /c \"{clear}\"{}\" {parameters}\"", program.display())
+}
+
+/// Asked of Windows: `%SystemRoot%` is the user's to change.
+fn system_folder() -> Result<std::path::PathBuf, String> {
     use crate::engine_install::{known_folder, FOLDERID_SYSTEM};
-    Ok(known_folder(&FOLDERID_SYSTEM).ok_or("no system folder")?.join(r"WindowsPowerShell\v1.0\powershell.exe"))
+    known_folder(&FOLDERID_SYSTEM).ok_or("no system folder".into())
+}
+
+fn powershell() -> Result<std::path::PathBuf, String> {
+    Ok(system_folder()?.join(r"WindowsPowerShell\v1.0\powershell.exe"))
 }
 
 /// PSModulePath first: a module in the user's folders must not be the one that answers.
@@ -116,6 +136,33 @@ mod task_tests {
         assert_eq!(crate::engine_install::root_from_task_xml(&off), crate::engine_install::root_from_task_xml(&before));
         set_task(&task.0, true).expect("on");
         assert!(super::super::starts_at_sign_in(&task_xml(&task.0).unwrap()));
+    }
+
+    fn cmd(line: &str) -> Command {
+        let mut cmd = Command::new(crate::system32_exe("cmd.exe"));
+        cmd.raw_arg(line).creation_flags(CREATE_NO_WINDOW);
+        for name in DOTNET_HOOKS {
+            cmd.env(name, "planted");
+        }
+        cmd
+    }
+
+    // The line the consent prompt runs, without the prompt.
+    #[test]
+    fn the_administrators_line_changes_the_task_too() {
+        let task = register("clean", r"C:\Xenon test");
+        for on in [false, true] {
+            let line = clean_line(&powershell().unwrap(), &change_line(&task.0, on));
+            assert!(cmd(&line).status().unwrap().success(), "{line}");
+            assert_eq!(super::super::starts_at_sign_in(&task_xml(&task.0).unwrap()), on);
+        }
+    }
+
+    #[test]
+    fn the_administrators_line_drops_what_the_user_planted_for_dotnet() {
+        let show = "-NoProfile -NonInteractive -Command \"(Get-ChildItem env: | Where-Object { $_.Value -eq 'planted' }).Count\"";
+        let out = cmd(&clean_line(&powershell().unwrap(), show)).output().unwrap();
+        assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "0");
     }
 
     #[test]
