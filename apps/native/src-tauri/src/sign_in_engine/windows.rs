@@ -56,9 +56,10 @@ fn set_task(task: &str, on: bool) -> Result<(), String> {
 
 /// The .NET settings a user can leave in their own environment to have a file of theirs
 /// loaded by any .NET program that starts, PowerShell included.
-const DOTNET_HOOKS: [&str; 8] = [
+const DOTNET_HOOKS: [&str; 10] = [
     "COR_ENABLE_PROFILING", "COR_PROFILER", "COR_PROFILER_PATH", "COR_PROFILER_PATH_32", "COR_PROFILER_PATH_64",
     "COMPLUS_Version", "COMPLUS_InstallRoot", "COMPLUS_ApplicationMigrationRuntimeActivationConfigPath",
+    "APPDOMAIN_MANAGER_ASM", "APPDOMAIN_MANAGER_TYPE",
 ];
 
 /// The same change behind one Windows consent prompt. What runs elevated is System32's
@@ -71,11 +72,12 @@ fn set_elevated(task: &str, on: bool) -> Result<(), String> {
     if super::starts_at_sign_in(&task_xml(task)?) == on { Ok(()) } else { Err("not changed as administrator".into()) }
 }
 
-/// cmd's own command line: /d skips the AutoRun a user can set, /s takes the outer quotes
-/// off and nothing else.
+/// cmd's own command line: /d skips the AutoRun a user can set, /e:on and /v:off win over
+/// the user's registry (with extensions off, `set "NAME="` clears nothing), /s takes the
+/// outer quotes off and nothing else. A name still there stops it before PowerShell.
 fn clean_line(program: &std::path::Path, parameters: &str) -> String {
-    let clear: String = DOTNET_HOOKS.iter().map(|name| format!("set \"{name}=\" & ")).collect();
-    format!("/d /s /c \"{clear}\"{}\" {parameters}\"", program.display())
+    let clear: String = DOTNET_HOOKS.iter().map(|name| format!("set \"{name}=\" & (if defined {name} exit 1) & ")).collect();
+    format!("/e:on /v:off /d /s /c \"{clear}\"{}\" {parameters}\"", program.display())
 }
 
 /// Asked of Windows: `%SystemRoot%` is the user's to change.
