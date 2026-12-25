@@ -25,6 +25,8 @@ mod shell_update;
 mod beta_release;
 mod autostart;
 mod sign_in_switch;
+mod sign_in_engine;
+mod sign_in_choice;
 mod backend_probe;
 #[cfg(target_os = "macos")]
 mod backend_child_macos;

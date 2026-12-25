@@ -78,10 +78,8 @@ fn read_named(name: &str) -> SystemSwitch {
 
 /// Switch the Run value off the way Task Manager does, so it lists Xenon as
 /// "Disabled" and the user can turn it back on from there.
-pub(crate) fn mark_off(app: &tauri::AppHandle) {
-    if let Err(status) = mark_off_named(&app.package_info().name) {
-        crate::crash_log::note("autostart", &format!("could not switch the login entry off (error {status})"));
-    }
+pub(crate) fn mark_off(app: &tauri::AppHandle) -> Result<(), String> {
+    mark_off_named(&app.package_info().name).map_err(|status| format!("could not switch the login entry off (error {status})"))
 }
 
 /// `mark_off` by the value's name; the registry's error code when it fails.

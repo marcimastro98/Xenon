@@ -64,6 +64,33 @@ test('the engine restarts three times in the same session: still one tab', async
   assert.equal(pc.said().at(-1), '[startup] dashboard in the browser at sign-in: not opened (sign_in_seen)');
 });
 
+test('an engine kept from starting at sign-in opens no tab when the app brings it up', async () => {
+  const pc = computer({ backend: { startsAtSignIn: async () => false } });
+  assert.deepEqual(await openDashboardAtSignIn(INSTALLED, pc.deps), { open: false, why: 'nothing_at_sign_in', remember: true });
+  assert.deepEqual(pc.opened(), []);
+  assert.equal(await signInOpenSupported(INSTALLED, pc.deps), false, 'and the switch for the tab has nothing to do');
+  // The app opens for its widgets and starts the engine: the browser is still the dashboard.
+  const widgets = { autoOpenArmed: true, autoOpenBrowser: true, browserDashboard: true, usageMode: 'widgets' };
+  const app = computer({ backend: { startsAtSignIn: async () => false, appAtSignIn: async () => true }, deps: { readSettings: async () => widgets } });
+  assert.equal((await openDashboardAtSignIn(INSTALLED, app.deps)).open, true);
+  assert.equal(await signInOpenSupported(INSTALLED, app.deps), true);
+  const unknown = computer({ backend: { startsAtSignIn: async () => { throw new Error('no answer'); } } });
+  assert.equal((await openDashboardAtSignIn(INSTALLED, unknown.deps)).open, false);
+  assert.equal((await openDashboardAtSignIn(INSTALLED, computer({ backend: { startsAtSignIn: async () => true } }).deps)).open, true);
+});
+
+test('Windows reads the trigger of the engine task, Linux the word systemd says', async () => {
+  const win = require('../install/sign-in-windows.js');
+  const linux = require('../install/sign-in-linux.js');
+  const task = (inside) => async () => `<Task><Triggers><LogonTrigger>${inside}<UserId>PC</UserId></LogonTrigger></Triggers><Settings><Enabled>true</Enabled></Settings></Task>`;
+  assert.equal(await win.startsAtSignIn({ readTask: task('<Enabled>true</Enabled>') }), true);
+  assert.equal(await win.startsAtSignIn({ readTask: task('') }), true, 'left out means on');
+  assert.equal(await win.startsAtSignIn({ readTask: task('<Enabled>false</Enabled>') }), false);
+  for (const [word, on] of [['enabled', true], ['static', true], ['disabled', false]]) {
+    assert.equal(await linux.startsAtSignIn({ state: async () => word }), on, word);
+  }
+});
+
 test('a copy on another port asks the system nothing, opens nothing and says nothing', async () => {
   for (const port of [3031, 3039, 3043, 3050, 8080]) {
     const pc = computer();

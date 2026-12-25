@@ -9018,4 +9018,10 @@ module.exports = {
   year_support: 'Xenon 후원하기',
   year_supporter: '이미 Xenon을 후원하고 계십니다. 모두에게 무료로 남아 있는 것은 당신 덕분이기도 합니다.',
   year_card_h: 'Xenon의 2026년, 저도 함께했어요',
+  settings_sign_in_open: 'PC를 켜면 Xenon 열기',
+  settings_sign_in_open_hint: '끄면 원할 때 직접 Xenon을 엽니다',
+  settings_sign_in_engine: 'Xenon을 백그라운드에서 대기시키기',
+  settings_sign_in_engine_hint: 'PC가 켜지면 휴대폰과 브라우저에서 바로 연결할 수 있습니다. 끄면 직접 열 때만 Xenon이 시작됩니다',
+  settings_sign_in_failed: 'PC에서 변경을 적용하지 못했습니다',
+  settings_sign_in_kw: '자동 시작, 시작 프로그램, windows와 함께 시작, 로그인, 자동 시작 끄기',
 };

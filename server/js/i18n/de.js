@@ -8883,4 +8883,10 @@ module.exports = {
   year_support: 'Xenon unterstützen',
   year_supporter: 'Du unterstützt Xenon schon. Dass es für alle kostenlos bleibt, liegt auch an dir.',
   year_card_h: 'Ich war 2026 bei Xenon dabei',
+  settings_sign_in_open: 'Xenon beim PC-Start öffnen',
+  settings_sign_in_open_hint: 'Wenn aus, öffnest du Xenon selbst',
+  settings_sign_in_engine: 'Xenon im Hintergrund bereithalten',
+  settings_sign_in_engine_hint: 'Handy und Browser können sich verbinden, sobald der PC läuft. Wenn aus, startet Xenon erst, wenn du es öffnest',
+  settings_sign_in_failed: 'Der PC hat die Änderung nicht angenommen',
+  settings_sign_in_kw: 'autostart, autostart-apps, mit windows starten, anmeldung, systemstart, autostart deaktivieren',
 };

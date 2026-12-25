@@ -1149,9 +1149,15 @@ function Register-StartupTask {
   # already turns it back on, because -Force replaces the whole definition, but
   # it does it in silence. This is the one moment we can say what was wrong.
   $wasDisabled = $false
+  # "Keep Xenon ready in the background" switched off in Settings turns off only the
+  # sign-in trigger (sign_in_engine.rs). That one is the user's choice in Xenon itself,
+  # so installing over it keeps it.
+  $keepSignInOff = $false
   try {
     $existing = Get-ScheduledTask -TaskName $appName -ErrorAction Stop
     $wasDisabled = ($existing.State -eq 'Disabled') -or ($existing.Settings.Enabled -eq $false)
+    $signIns = @($existing.Triggers | Where-Object { $_.CimClass.CimClassName -eq 'MSFT_TaskLogonTrigger' })
+    $keepSignInOff = ($signIns.Count -gt 0) -and (@($signIns | Where-Object { $_.Enabled }).Count -eq 0)
   } catch { }
 
   $taskUser = Get-CurrentTaskUserId
@@ -1166,6 +1172,7 @@ function Register-StartupTask {
   }
   $action   = New-ScheduledTaskAction -Execute (Join-Path $env:WINDIR 'System32\wscript.exe') -Argument "`"$runner`"" -WorkingDirectory $filesDir
   $trigger  = New-ScheduledTaskTrigger -AtLogon -User $taskUser
+  if ($keepSignInOff) { $trigger.Enabled = $false }
   $principal = New-ScheduledTaskPrincipal -UserId $taskUser -LogonType Interactive -RunLevel $runLevel
   # The two battery flags are NOT cosmetic and NOT defaults we can leave alone:
   # New-ScheduledTaskSettingsSet turns BOTH on unless told otherwise, so every
@@ -1207,6 +1214,7 @@ function Register-StartupTask {
       $task = Get-ScheduledTask -TaskName $appName -ErrorAction Stop
       $task.Settings.DisallowStartIfOnBatteries = $false
       $task.Settings.StopIfGoingOnBatteries = $false
+      if ($keepSignInOff) { foreach ($t in $task.Triggers) { $t.Enabled = $false } }
       Set-ScheduledTask -InputObject $task -ErrorAction Stop | Out-Null
     } catch {
       Write-Host 'Xenon will not start while this PC runs on battery (Task Scheduler default). Fix it in Task Scheduler > Xenon Edge Widget > Properties > Conditions.' -ForegroundColor Yellow

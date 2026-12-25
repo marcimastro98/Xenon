@@ -253,11 +253,9 @@ const TOPICS = [
     body: 'Frequent fixes: (1) Settings/theme reverting after a refresh usually means TWO backend processes are running and the stale one is holding the settings file, close Xenon fully (or end the duplicate node process) and start it once from its startup task. (2) Fans/watts empty → the hardware-sensors permission flow (see the sensors topic). (3) Now-playing tile empty → the playing app may not report media to Windows (SMTC); most players and browsers do. (4) "Port 3030 in use" → another Xenon instance is already running; the dashboard is at http://127.0.0.1:3030. (5) After an update something looks off → check the What\'s New/CHANGELOG first; the updater restores the previous version automatically if the update itself failed.',
   },
   {
-    // The id and the keywords keep the hardware terms — someone WITH an Edge asks
-    // about it by name, and the card has to be findable. What changed is the answer:
-    // it used to describe the Edge as the place Xenon goes and everything else as an
-    // afterthought, which is what the assistant then repeated back to people who
-    // have never owned one.
+    // The id and the keywords keep the hardware terms: someone WITH an Edge asks about it by
+    // name. The answer does not put the Edge first, or the assistant repeats that to people
+    // who have never owned one.
     id: 'screens',
     title: 'Which screens Xenon can run on',
     keywords: ['xeneon', 'edge', 'corsair', 'display', 'schermo', 'touchscreen', 'touch', 'monitor', 'second screen', 'secondo schermo', 'phone', 'telefono', 'tablet', 'kiosk', 'native app', 'browser'],
@@ -270,6 +268,7 @@ const TOPICS = [
     body: 'The widgets on the desktop or over games are arranged in edit mode: the Deck key or the Screens page in Xenon ("Edit the widgets on screen"), or ask Bit (edit_layer_widgets). Drag a widget to move it: it pulls onto the screen edges and the other widgets with a visible line. Tap one to pick it: its card beside it has When it shows, the sizes, Tabs with, What it shows, Remove and Clicks pass through. The corner of the picked widget resizes it. With a widget picked, the arrow keys move it 1 pixel a press, 10 with Shift, and Shift+Alt with an arrow changes its size by 1 pixel; it stops at the screen edge and saves once the keys rest. Keys typed into a text field stay there; Ctrl+Z undoes the last change. Clicks pass through keeps a widget visible but lets every click land on the window, desktop or game behind it, like a sticker over the screen. Edit mode always makes it clickable again, so it can be picked and switched back off; Screens has the same switch and Bit sets it with move_layer_widget through on or off. A widget grouped as tabs always takes clicks, so the tabs stay pressable. Done ends the mode. With the Liquid Glass look on Windows, a widget on the desktop shows the wallpaper behind it, blurred and tinted like the glass of the dashboard and lined up with the real desktop; it keeps a plain sheet when Transparency effects are off in Windows, when a live wallpaper or the Xenon scene covers the desktop, and on macOS and Linux.',
   },
   require('./knowledge-dashboard.js').EDIT_DASHBOARD,
+  require('./knowledge-sign-in.js').START_WITH_PC,
   {
     // The question new users actually have: what Xenon can do and where things are.
     id: 'xenon-place',

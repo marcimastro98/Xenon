@@ -9018,4 +9018,10 @@ module.exports = {
   year_support: 'Xenon を支援する',
   year_supporter: 'すでに Xenon を支援してくださっています。みんなが無料で使えるのは、あなたのおかげでもあります。',
   year_card_h: 'Xenon\u00a0の\u00a02026\u00a0年に、 私もいました',
+  settings_sign_in_open: 'PC の起動時に Xenon を開く',
+  settings_sign_in_open_hint: 'オフのときは、使いたいときに自分で Xenon を開きます',
+  settings_sign_in_engine: 'Xenon をバックグラウンドで待機',
+  settings_sign_in_engine_hint: 'PC の電源が入ると、スマートフォンやブラウザーからすぐ接続できます。オフのときは、開いたときだけ Xenon が起動します',
+  settings_sign_in_failed: 'PC が変更を受け付けませんでした',
+  settings_sign_in_kw: '自動起動, スタートアップ, windows と同時に起動, サインイン, 自動起動を無効',
 };

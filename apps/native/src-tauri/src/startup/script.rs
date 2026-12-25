@@ -110,6 +110,9 @@ pub(super) fn build(
         "seeThroughWhy": see_through.why,
         "seeThroughWanted": display_prefs.see_through,
         "seeThroughReady": see_through.ready,
+        // What starts with the PC (sign_in_choice.rs, xenon-app:sign-in-*). Not in a
+        // development build, which leaves the login entries alone.
+        "signInSwitch": !cfg!(debug_assertions),
         "splashLang": display_prefs.language.clone().unwrap_or_default(),
     });
     layers::set_menu_caps(&caps);

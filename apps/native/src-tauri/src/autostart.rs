@@ -5,8 +5,8 @@ use crate::prefs;
 #[cfg(windows)]
 #[cfg(desktop)]
 use crate::login_task;
-// Only Windows keeps the engine's own entries in step from here.
-#[cfg(windows)]
+// The engine's own entries: Windows keeps them in step from here, macOS has one that opens the app.
+#[cfg(any(windows, target_os = "macos"))]
 use crate::engine_install;
 
 /// Register or remove the kiosk's own login entry to match the user's choice.
@@ -23,15 +23,25 @@ use crate::engine_install;
 #[cfg(desktop)]
 pub(crate) fn sync_autostart(app: &tauri::AppHandle) {
     adopt_system_switch(app);
-    apply(app);
+    if let Err(reason) = apply(app) {
+        crate::crash_log::note("autostart", &format!("login entry not matched to the choice: {reason}"));
+    }
 }
 
-/// The tray's "Open at sign-in": the user's own click, so it also turns the
-/// system's switch back on when that was off.
+/// "Open at sign-in" in Settings or the tray: the user's own click, so it also turns
+/// the system's switch back on when that was off. A change the system refused leaves
+/// the choice as it was: the switch must not say what will not happen.
 #[cfg(desktop)]
-pub(crate) fn set_open_at_sign_in(app: &tauri::AppHandle, on: bool) {
+pub(crate) fn set_open_at_sign_in(app: &tauri::AppHandle, on: bool) -> Result<(), String> {
+    let before = prefs::load(app).open_at_sign_in;
     prefs::update(app, |p| p.open_at_sign_in = on);
-    apply(app);
+    apply(app).inspect_err(|_| {
+        prefs::update(app, |p| p.open_at_sign_in = before);
+        adopt_system_switch(app);
+        // Its task may have followed the refused choice already.
+        #[cfg(windows)]
+        login_task::sync(app.clone());
+    })
 }
 
 /// Take the system's switch into the prefs, both ways: Task Manager or the
@@ -65,24 +75,20 @@ fn adopted(system: crate::sign_in_switch::SystemSwitch, open: bool, written: boo
 #[cfg(not(desktop))]
 pub(crate) fn adopt_system_switch(_app: &tauri::AppHandle) {}
 
+/// Match the login entries to the prefs; the error is why one still says otherwise.
 #[cfg(desktop)]
-fn apply(app: &tauri::AppHandle) {
+pub(crate) fn apply(app: &tauri::AppHandle) -> Result<(), String> {
     use tauri_plugin_autostart::ManagerExt;
     // A development build leaves the login entries alone: one run from the build
     // folder would point the PC at an unoptimized shell at every sign-in.
     if cfg!(debug_assertions) {
-        return;
+        return Ok(());
     }
     let saved = prefs::load(app);
-    // macOS is the exception and not a compromise: there the login item starts
-    // the APP, and the app is what spawns the backend so it inherits Full Disk
-    // Access (see spawn_backend_nudge). Not launching it would either leave the
-    // backend down or hand it a far smaller view of the disk. With "Open at
-    // sign-in" off it still starts there, hidden (startup.rs).
-    let want = saved.opens_at_sign_in() || cfg!(target_os = "macos");
+    let want = saved.app_starts_at_sign_in();
     let manager = app.autolaunch();
     #[cfg(windows)]
-    login_task::sync(app.clone(), want);
+    login_task::sync(app.clone());
     #[cfg(windows)]
     engine_install::keep_one_entry();
     #[cfg(windows)]
@@ -94,14 +100,13 @@ fn apply(app: &tauri::AppHandle) {
         // existing registration onto the new `--autostart` argument. On Windows
         // it also writes Task Manager's switch on, which is why it only runs
         // after the switch was read into `saved`.
-        if manager.enable().is_ok() {
-            #[cfg(windows)]
-            quote_login_entry(app);
-            #[cfg(target_os = "linux")]
-            start_by_name(app);
-            mark_written(app, true);
-        }
-        return;
+        manager.enable().map_err(|e| e.to_string())?;
+        #[cfg(windows)]
+        quote_login_entry(app);
+        #[cfg(target_os = "linux")]
+        start_by_name(app);
+        mark_written(app, true);
+        return Ok(());
     }
     // Off with a screen on this PC, on Windows: the Run value stays, switched off
     // the way Task Manager does it, so Startup apps lists Xenon as "Disabled" and
@@ -112,20 +117,23 @@ fn apply(app: &tauri::AppHandle) {
             quote_login_entry(app);
             mark_written(app, true);
         }
-        crate::sign_in_switch::mark_off(app);
-        return;
+        return crate::sign_in_switch::mark_off(app);
     }
     // A file the desktop itself switched off stays as the user left it.
     #[cfg(target_os = "linux")]
     if crate::sign_in_switch::user_switched_off(app) {
-        return;
+        return Ok(());
     }
     if manager.is_enabled().unwrap_or(false) {
         // Gated on is_enabled: the underlying crate's Windows `disable()` deletes
         // a registry value and returns an error when it is already absent.
-        let _ = manager.disable();
+        manager.disable().map_err(|e| e.to_string())?;
     }
+    // Its second login entry, which opens the app for the engine.
+    #[cfg(target_os = "macos")]
+    engine_install::remove_login_item()?;
     mark_written(app, false);
+    Ok(())
 }
 
 /// Whether the app's own login entry is there by its hand (see `sign_in_entry_written`).
@@ -146,7 +154,9 @@ fn mark_written(app: &tauri::AppHandle, written: bool) {
 pub(crate) fn sync_autostart(_app: &tauri::AppHandle) {}
 
 #[cfg(not(desktop))]
-pub(crate) fn set_open_at_sign_in(_app: &tauri::AppHandle, _on: bool) {}
+pub(crate) fn set_open_at_sign_in(_app: &tauri::AppHandle, _on: bool) -> Result<(), String> {
+    Ok(())
+}
 
 /// Under a package manager the autostart crate's entry names the bare program
 /// in the store: a path the next upgrade retires, and without the wrapper that

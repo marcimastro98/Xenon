@@ -70,23 +70,19 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need AIDA64 or HWiNFO?","acceptedAnswer":{"@type":"Answer","text":"No. Xenon reads the sensors itself: LibreHardwareMonitor, nvidia-smi and PresentMon on Windows, the kernel's own sensors on Linux, and the Xenon Helper on macOS."}},{"@type":"Question","name":"Why is the CPU temperature missing?","acceptedAnswer":{"@type":"Answer","text":"On Windows it usually means the sensor reader is not set up yet. Press Install sensors, or Enable sensors, in the Fans or Energy widget or in Settings, Performance, Hardware sensors, and accept the Windows prompt."}},{"@type":"Question","name":"Can I show the sensors on a Xeneon Edge?","acceptedAnswer":{"@type":"Answer","text":"Yes. The System tile shares the height between its cards so all of them fit on the Edge's 2560×720 screen. It also runs on any monitor, a tablet or a paired phone, which is in beta."}},{"@type":"Question","name":"Can I design my own sensor panel?","acceptedAnswer":{"@type":"Answer","text":"Yes, with the Widget SDK, which is in beta. Once you approve its access to the system readings, a widget can read load, temperatures, clocks, fan speeds, watts and FPS."}},{"@type":"Question","name":"Does it work on macOS and Linux?","acceptedAnswer":{"@type":"Answer","text":"Yes, both. CPU and GPU temperature and GPU load work on both. Fan speeds, and in-game FPS through MangoHud, work on Linux but not on macOS. CPU and GPU watts are read on Windows only."}},{"@type":"Question","name":"Is it a free alternative to the AIDA64 SensorPanel?","acceptedAnswer":{"@type":"Answer","text":"Yes, it does the same job for free: live PC readings on a second screen. You start from the System tile and the other widgets instead of drawing a panel from scratch, and you can build your own with the Widget SDK, in beta. Xenon does not open AIDA64 panel files."}},{"@type":"Question","name":"Does it work on a small 1920×480 case screen?","acceptedAnswer":{"@type":"Answer","text":"Yes, if the PC sees the screen as a monitor over HDMI or USB-C. At 1920×480 the System tile keeps all eight of its cards in view. A screen that works only through its maker's USB app is not a monitor, so Xenon cannot use it."}}]}</script>
 
 <style>
-  /* Sub-headings and the two source tables. */
+  /* Sub-headings, and what the two source tables add to guide.css. It loads after this
+     block, so what must win over its .tablewrap rules is written as "tbody td". */
   h3 { font-size: 17px; letter-spacing: -0.005em; margin: 34px 0 8px; color: var(--text); }
-  .tablewrap { margin: 20px 0 22px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .tablewrap table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.55; }
-  .tablewrap th, .tablewrap td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); color: var(--muted); }
-  .tablewrap th { color: var(--text); font-weight: 600; font-size: 15px; background: var(--g-1); }
+  .tablewrap tbody td { vertical-align: top; }
   .tablewrap td:first-child { color: var(--text); font-weight: 500; }
-  .tablewrap tbody tr:last-child td { border-bottom: 0; }
   .tablewrap .cl { display: none; }
   /* Narrow screens: each row becomes a small block, the column name shown
      above its value, so nothing needs to scroll sideways. */
   @media (max-width: 640px) {
     .tablewrap thead { display: none; }
     .tablewrap table, .tablewrap tbody, .tablewrap tr, .tablewrap td { display: block; width: 100%; }
-    .tablewrap tr { padding: 12px 14px; border-bottom: 1px solid var(--line); }
-    .tablewrap tbody tr:last-child { border-bottom: 0; }
-    .tablewrap td { padding: 0; border: 0; }
+    .tablewrap tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .tablewrap tbody td { padding: 0; border: 0; }
     .tablewrap td + td { margin-top: 8px; }
     .tablewrap .cl { display: block; font-family: var(--sans); font-size: 14px; color: var(--muted); margin-bottom: 2px; }
   }

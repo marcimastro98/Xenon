@@ -70,23 +70,19 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"AIDA64 や HWiNFO は必要ですか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。Xenon はセンサーを自分で読み取ります。Windows では LibreHardwareMonitor、nvidia-smi、PresentMon、Linux ではカーネル自身のセンサー、macOS では Xenon Helper を使います。"}},{"@type":"Question","name":"CPU の温度が表示されないのはなぜですか？","acceptedAnswer":{"@type":"Answer","text":"Windows では、たいていセンサーの読み取りがまだ準備されていないことが原因です。ファンかエネルギーのウィジェット、または設定、パフォーマンス、ハードウェア センサーで「センサーをインストール」か「センサーを有効にする」を押し、Windows の確認を承認してください。"}},{"@type":"Question","name":"Xeneon Edge にセンサーを表示できますか？","acceptedAnswer":{"@type":"Answer","text":"はい。システムのタイルはカードの間で高さを分け合うので、Edge の 2560×720 の画面にすべて収まります。どのモニターでも、タブレットでも、ペアリングしたスマートフォンでも動きます。スマートフォンからのアクセスはベータです。"}},{"@type":"Question","name":"自分でセンサーパネルをデザインできますか？","acceptedAnswer":{"@type":"Answer","text":"はい。ベータのウィジェット SDK を使います。システムの値へのアクセスを承認すると、ウィジェットは使用率、温度、クロック、ファンの回転数、ワット数、FPS を読み取れます。"}},{"@type":"Question","name":"macOS と Linux でも動きますか？","acceptedAnswer":{"@type":"Answer","text":"はい、どちらでも使えます。CPU と GPU の温度と GPU の使用率は両方で動きます。ファンの回転数と、MangoHud によるゲーム内の FPS は Linux では動きますが、macOS では動きません。CPU と GPU のワット数を読み取るのは Windows だけです。"}},{"@type":"Question","name":"AIDA64 の SensorPanel の無料の代わりになりますか？","acceptedAnswer":{"@type":"Answer","text":"はい。PC のリアルタイムの値をサブモニターに表示する同じ役割を、無料でこなします。パネルを一から描くのではなく、システムのタイルやほかのウィジェットから始めます。ベータのウィジェット SDK で自分で作ることもできます。AIDA64 のパネルファイルは開けません。"}},{"@type":"Question","name":"ケース用の 1920×480 の小さな画面でも使えますか？","acceptedAnswer":{"@type":"Answer","text":"はい。PC が HDMI や USB-C でモニターとして認識すれば使えます。1920×480 では、システムのタイルの 8 枚のカードがすべて表示されます。メーカーの USB アプリでしか動かない画面はモニターではないため、Xenon では使えません。"}}]}</script>
 
 <style>
-  /* Sub-headings and the two source tables. */
+  /* Sub-headings, and what the two source tables add to guide.css. It loads after this
+     block, so what must win over its .tablewrap rules is written as "tbody td". */
   h3 { font-size: 17px; letter-spacing: -0.005em; margin: 34px 0 8px; color: var(--text); }
-  .tablewrap { margin: 20px 0 22px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .tablewrap table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.55; }
-  .tablewrap th, .tablewrap td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); color: var(--muted); }
-  .tablewrap th { color: var(--text); font-weight: 600; font-size: 15px; background: var(--g-1); }
+  .tablewrap tbody td { vertical-align: top; }
   .tablewrap td:first-child { color: var(--text); font-weight: 500; }
-  .tablewrap tbody tr:last-child td { border-bottom: 0; }
   .tablewrap .cl { display: none; }
   /* Narrow screens: each row becomes a small block, the column name shown
      above its value, so nothing needs to scroll sideways. */
   @media (max-width: 640px) {
     .tablewrap thead { display: none; }
     .tablewrap table, .tablewrap tbody, .tablewrap tr, .tablewrap td { display: block; width: 100%; }
-    .tablewrap tr { padding: 12px 14px; border-bottom: 1px solid var(--line); }
-    .tablewrap tbody tr:last-child { border-bottom: 0; }
-    .tablewrap td { padding: 0; border: 0; }
+    .tablewrap tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .tablewrap tbody td { padding: 0; border: 0; }
     .tablewrap td + td { margin-top: 8px; }
     .tablewrap .cl { display: block; font-family: var(--sans); font-size: 14px; color: var(--muted); margin-bottom: 2px; }
   }

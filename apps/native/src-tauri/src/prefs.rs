@@ -33,7 +33,6 @@ use tauri::{AppHandle, Manager};
 #[cfg(test)]
 mod unit_tests;
 
-
 /// Which surface the user chose for Xenon. See the module doc for the rank order.
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[serde(rename_all = "lowercase")]
@@ -146,6 +145,10 @@ pub struct DisplayPrefs {
     /// a cleanup tool (GNOME Tweaks deletes the file), which means "off".
     #[serde(default)]
     pub sign_in_entry_written: bool,
+    /// macOS only: with "Open at sign-in" off, still start hidden so the engine runs
+    /// (sign_in_engine.rs). Absent in older files: on, as they had it.
+    #[serde(default = "default_true")]
+    pub engine_at_sign_in: bool,
 }
 
 /// A language code from the dashboard, or nothing: two lowercase letters.
@@ -197,6 +200,7 @@ impl Default for DisplayPrefs {
             edge_seen: false,
             open_at_sign_in: true,
             sign_in_entry_written: false,
+            engine_at_sign_in: true,
         }
     }
 }
@@ -212,6 +216,12 @@ impl DisplayPrefs {
     /// user has not switched "Open at sign-in" off.
     pub fn opens_at_sign_in(&self) -> bool {
         self.shows_on_this_pc() && self.open_at_sign_in
+    }
+
+    /// Whether the app has a login entry at all. On macOS the app is what starts the engine
+    /// (so it inherits Full Disk Access): it still starts there, hidden, for the engine alone.
+    pub fn app_starts_at_sign_in(&self) -> bool {
+        self.opens_at_sign_in() || (cfg!(target_os = "macos") && self.engine_at_sign_in)
     }
 }
 

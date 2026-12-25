@@ -67,7 +67,7 @@ pub fn dashboard_page(path: &str, open: Option<&str>, cat: Option<&str>, menu: b
 /// the Xenon menu's window (js/ai/sheet-page.js). Facts only: the switches of the
 /// main window (see-through, display, zoom) stay out, because this window takes
 /// none of their signals.
-const MENU_CAPS: [&str; 13] = [
+const MENU_CAPS: [&str; 14] = [
     "shellVersion",
     "shellSelfUpdate",
     "layers",
@@ -83,6 +83,8 @@ const MENU_CAPS: [&str; 13] = [
     // Its room there shows Bit's desktop choices (js/bit-companion/room-desk.js); the
     // desktop Bit itself is drawn from the main window only.
     "bitDesk",
+    // What starts with the PC: this window's Settings may change it (sign_in_choice.rs).
+    "signInSwitch",
 ];
 
 /// The script that gives the menu's window those facts, out of the main window's.

@@ -70,23 +70,19 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Necesito AIDA64 o HWiNFO?","acceptedAnswer":{"@type":"Answer","text":"No. Xenon lee los sensores por su cuenta: LibreHardwareMonitor, nvidia-smi y PresentMon en Windows, los sensores del propio kernel en Linux y Xenon Helper en macOS."}},{"@type":"Question","name":"¿Por qué no aparece la temperatura de la CPU?","acceptedAnswer":{"@type":"Answer","text":"En Windows suele significar que el lector de sensores aún no está activo. Pulsa Instalar sensores, o Activar sensores, en el widget Ventiladores o Energía o en Ajustes, Rendimiento, Sensores de hardware, y acepta el aviso de Windows."}},{"@type":"Question","name":"¿Puedo mostrar los sensores en un Xeneon Edge?","acceptedAnswer":{"@type":"Answer","text":"Sí. El mosaico System reparte la altura entre sus tarjetas para que todas quepan en la pantalla de 2560×720 del Edge. También funciona en cualquier monitor, en una tablet o en un teléfono vinculado, una función que está en beta."}},{"@type":"Question","name":"¿Puedo diseñar mi propio panel de sensores?","acceptedAnswer":{"@type":"Answer","text":"Sí, con el SDK de widgets, que está en beta. Cuando apruebas su acceso a las lecturas del sistema, un widget puede leer carga, temperaturas, frecuencias, velocidad de los ventiladores, vatios y FPS."}},{"@type":"Question","name":"¿Funciona en macOS y Linux?","acceptedAnswer":{"@type":"Answer","text":"Sí, los dos. La temperatura de CPU y GPU y la carga de la GPU funcionan en los dos. La velocidad de los ventiladores, y los FPS en los juegos con MangoHud, funcionan en Linux pero no en macOS. Los vatios de CPU y GPU solo se leen en Windows."}},{"@type":"Question","name":"¿Es una alternativa gratis al SensorPanel de AIDA64?","acceptedAnswer":{"@type":"Answer","text":"Sí, hace el mismo trabajo gratis: las lecturas del PC en vivo en una segunda pantalla. Empiezas con el mosaico System y los demás widgets en vez de dibujar un panel desde cero, y puedes crear el tuyo con el SDK de widgets, en beta. Xenon no abre los archivos de paneles de AIDA64."}},{"@type":"Question","name":"¿Funciona en una pantalla pequeña de caja a 1920×480?","acceptedAnswer":{"@type":"Answer","text":"Sí, si el PC ve la pantalla como un monitor por HDMI o USB-C. A 1920×480 el mosaico System muestra sus ocho tarjetas a la vez. Una pantalla que solo funciona con la app USB de su fabricante no es un monitor, así que Xenon no puede usarla."}}]}</script>
 
 <style>
-  /* Sub-headings and the two source tables. */
+  /* Sub-headings, and what the two source tables add to guide.css. It loads after this
+     block, so what must win over its .tablewrap rules is written as "tbody td". */
   h3 { font-size: 17px; letter-spacing: -0.005em; margin: 34px 0 8px; color: var(--text); }
-  .tablewrap { margin: 20px 0 22px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .tablewrap table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.55; }
-  .tablewrap th, .tablewrap td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); color: var(--muted); }
-  .tablewrap th { color: var(--text); font-weight: 600; font-size: 15px; background: var(--g-1); }
+  .tablewrap tbody td { vertical-align: top; }
   .tablewrap td:first-child { color: var(--text); font-weight: 500; }
-  .tablewrap tbody tr:last-child td { border-bottom: 0; }
   .tablewrap .cl { display: none; }
   /* Narrow screens: each row becomes a small block, the column name shown
      above its value, so nothing needs to scroll sideways. */
   @media (max-width: 640px) {
     .tablewrap thead { display: none; }
     .tablewrap table, .tablewrap tbody, .tablewrap tr, .tablewrap td { display: block; width: 100%; }
-    .tablewrap tr { padding: 12px 14px; border-bottom: 1px solid var(--line); }
-    .tablewrap tbody tr:last-child { border-bottom: 0; }
-    .tablewrap td { padding: 0; border: 0; }
+    .tablewrap tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .tablewrap tbody td { padding: 0; border: 0; }
     .tablewrap td + td { margin-top: 8px; }
     .tablewrap .cl { display: block; font-family: var(--sans); font-size: 14px; color: var(--muted); margin-bottom: 2px; }
   }

@@ -75,7 +75,7 @@ fn unescape(text: &str) -> String {
 }
 
 /// DOMAIN\user, as Get-CurrentTaskUserId builds it.
-fn task_user() -> String {
+pub fn task_user() -> String {
     match (std::env::var("USERDOMAIN"), std::env::var("USERNAME")) {
         (Ok(domain), Ok(user)) if !domain.is_empty() => format!("{domain}\\{user}"),
         (_, Ok(user)) => user,
@@ -126,7 +126,7 @@ pub fn task_xml(root: &Path, user: &str) -> String {
 }
 
 /// schtasks reads /XML as UTF-16LE with a byte-order mark.
-fn utf16_with_bom(text: &str) -> Vec<u8> {
+pub fn utf16_with_bom(text: &str) -> Vec<u8> {
     let mut bytes = vec![0xFF, 0xFE];
     for unit in text.encode_utf16() {
         bytes.extend_from_slice(&unit.to_le_bytes());
@@ -145,7 +145,8 @@ fn run(cmd: &mut Command, what: &str) -> io::Result<()> {
 
 fn register_task(root: &Path) -> io::Result<()> {
     let xml_path = std::env::temp_dir().join(format!("xenon-task-{}.xml", std::process::id()));
-    std::fs::write(&xml_path, utf16_with_bom(&task_xml(root, &task_user())))?;
+    let xml = crate::sign_in_engine::keep_choice(task_xml(root, &task_user()));
+    std::fs::write(&xml_path, utf16_with_bom(&xml))?;
     let result = run(
         quiet("schtasks.exe").args(["/Create", "/TN", BACKEND_TASK, "/F", "/XML"]).arg(&xml_path),
         "schtasks /Create",

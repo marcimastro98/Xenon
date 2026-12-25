@@ -13,7 +13,11 @@ fn home() -> Option<PathBuf> {
 }
 
 fn support_dir() -> Option<PathBuf> {
-    Some(home()?.join("Library/Application Support/Xenon"))
+    Some(support_in(&home()?))
+}
+
+fn support_in(home: &Path) -> PathBuf {
+    home.join("Library/Application Support/Xenon")
 }
 
 pub fn default_root() -> Option<PathBuf> {
@@ -75,8 +79,8 @@ fn plist(app: &Path, logs: &Path) -> String {
     )
 }
 
-fn write_backend_pointer(root: &Path) -> io::Result<()> {
-    let dir = support_dir().ok_or_else(|| io::Error::other("HOME is not set"))?;
+fn write_backend_pointer(home: &Path, root: &Path) -> io::Result<()> {
+    let dir = support_in(home);
     std::fs::create_dir_all(&dir)?;
     let entry = root.join("server/server.js");
     let body = serde_json::json!({ "entry": entry, "root": root });
@@ -134,6 +138,25 @@ pub fn ensure_login_item(root: &Path) {
     }
 }
 
+/// "Nothing at sign-in": the agent goes, the engine stays.
+pub fn remove_login_item() -> Result<(), String> {
+    let Some(home) = home() else { return Ok(()) };
+    remove_agent(&home).map_err(|e| format!("login item not removed: {e}"))
+}
+
+/// An install from before backend.json has only the agent to say where its engine is,
+/// so that is written down first; if it cannot be, the agent stays.
+fn remove_agent(home: &Path) -> io::Result<()> {
+    let path = agent_path(home);
+    if !path.exists() {
+        return Ok(());
+    }
+    if let Some(root) = crate::backend_entry(home).as_deref().and_then(Path::parent).and_then(Path::parent) {
+        write_backend_pointer(home, root)?;
+    }
+    std::fs::remove_file(&path)
+}
+
 fn register_login_agent() -> io::Result<()> {
     let home = home().ok_or_else(|| io::Error::other("HOME is not set"))?;
     let Some(path) = write_login_agent(&home)? else { return Ok(()) };
@@ -146,7 +169,7 @@ fn register_login_agent() -> io::Result<()> {
 }
 
 pub fn register(root: &Path, _version: &str) -> io::Result<()> {
-    write_backend_pointer(root)?;
+    write_backend_pointer(&home().ok_or_else(|| io::Error::other("HOME is not set"))?, root)?;
     register_login_agent()?;
     super::posix::write_mode_marker(root)
 }
@@ -187,6 +210,25 @@ mod tests {
         let args = "<string>/Applications/Xenon.app</string>\n    <string>--args</string>\n    <string>--autostart</string>";
         assert!(text.contains(args), "{text}");
         assert!(!opens_as_by_hand(&text));
+    }
+
+    #[test]
+    fn removing_the_agent_never_loses_where_the_engine_is() {
+        let home = std::env::temp_dir().join(format!("xenon-agent-{}", std::process::id()));
+        let root = home.join("Xenon");
+        let entry = root.join("server/server.js");
+        let agent = agent_path(&home);
+        std::fs::create_dir_all(entry.parent().unwrap()).unwrap();
+        std::fs::create_dir_all(agent.parent().unwrap()).unwrap();
+        std::fs::write(&entry, "").unwrap();
+        // Before backend.json: the agent ran node on server.js itself.
+        std::fs::write(&agent, format!("<array><string>/usr/local/bin/node</string><string>{}</string></array>", entry.display())).unwrap();
+        assert_eq!(crate::backend_entry(&home), Some(entry.clone()));
+        remove_agent(&home).unwrap();
+        assert!(!agent.exists());
+        assert_eq!(crate::backend_entry(&home), Some(entry), "opening Xenon still finds its engine");
+        remove_agent(&home).expect("nothing left to remove is fine");
+        let _ = std::fs::remove_dir_all(&home);
     }
 
     #[test]
