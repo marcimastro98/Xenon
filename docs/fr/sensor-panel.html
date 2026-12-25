@@ -70,23 +70,19 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Ai-je besoin de AIDA64 ou de HWiNFO ?","acceptedAnswer":{"@type":"Answer","text":"No. Xenon lit les capteurs lui-même : LibreHardwareMonitor, nvidia-smi et PresentMon sous Windows, les capteurs du noyau sous Linux, et l'Assistant Xenon sous macOS."}},{"@type":"Question","name":"Pourquoi la température CPU est-elle manquante ?","acceptedAnswer":{"@type":"Answer","text":"Sous Windows, cela signifie généralement que le lecteur de capteurs n'est pas encore en place. Appuyez sur Installer les capteurs, ou Activer les capteurs, dans le widget Ventilateurs ou Énergie ou dans Réglages, Performances, Capteurs matériels, et acceptez la demande de Windows."}},{"@type":"Question","name":"Puis-je afficher les capteurs sur un Xeneon Edge ?","acceptedAnswer":{"@type":"Answer","text":"Oui. La tuile Système partage la hauteur entre ses cartes afin que toutes s’affichent sur l’écran 2560×720 de Xeneon Edge. Elle fonctionne également sur n’importe quel moniteur, une tablette ou un téléphone appairé, ce qui est en beta."}},{"@type":"Question","name":"Puis-je concevoir mon propre panneau de capteurs ?","acceptedAnswer":{"@type":"Answer","text":"Oui, avec le Widget SDK, qui est en beta. Une fois que vous avez approuvé son accès aux lectures système, un widget peut lire la charge, les températures, les horloges, les vitesses des ventilateurs, les watts et FPS."}},{"@type":"Question","name":"Fonctionne-t-il sur macOS et Linux ?","acceptedAnswer":{"@type":"Answer","text":"Oui, les deux. La température CPU et GPU ainsi que la charge GPU fonctionnent sur les deux. Les vitesses des ventilateurs et le FPS en jeu via MangoHud fonctionnent sous Linux, mais pas sous macOS. Les watts CPU et GPU sont lus uniquement sous Windows."}},{"@type":"Question","name":"Est-ce une alternative gratuite au SensorPanel d'AIDA64 ?","acceptedAnswer":{"@type":"Answer","text":"Oui, il fait le même travail gratuitement : les lectures du PC en direct sur un second écran. Vous partez de la tuile Système et des autres widgets au lieu de dessiner un panneau de zéro, et vous pouvez créer le vôtre avec le Widget SDK, en beta. Xenon n'ouvre pas les fichiers de panneau d'AIDA64."}},{"@type":"Question","name":"Est-ce que ça marche sur un petit écran de boîtier en 1920×480 ?","acceptedAnswer":{"@type":"Answer","text":"Oui, si le PC voit l'écran comme un moniteur en HDMI ou en USB-C. En 1920×480, la tuile Système garde ses huit cartes à l'écran. Un écran qui ne marche qu'avec l'app USB de son fabricant n'est pas un moniteur, donc Xenon ne peut pas l'utiliser."}}]}</script>
 
 <style>
-  /* Sub-headings and the two source tables. */
+  /* Sub-headings, and what the two source tables add to guide.css. It loads after this
+     block, so what must win over its .tablewrap rules is written as "tbody td". */
   h3 { font-size: 17px; letter-spacing: -0.005em; margin: 34px 0 8px; color: var(--text); }
-  .tablewrap { margin: 20px 0 22px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .tablewrap table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.55; }
-  .tablewrap th, .tablewrap td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); color: var(--muted); }
-  .tablewrap th { color: var(--text); font-weight: 600; font-size: 15px; background: var(--g-1); }
+  .tablewrap tbody td { vertical-align: top; }
   .tablewrap td:first-child { color: var(--text); font-weight: 500; }
-  .tablewrap tbody tr:last-child td { border-bottom: 0; }
   .tablewrap .cl { display: none; }
   /* Narrow screens: each row becomes a small block, the column name shown
      above its value, so nothing needs to scroll sideways. */
   @media (max-width: 640px) {
     .tablewrap thead { display: none; }
     .tablewrap table, .tablewrap tbody, .tablewrap tr, .tablewrap td { display: block; width: 100%; }
-    .tablewrap tr { padding: 12px 14px; border-bottom: 1px solid var(--line); }
-    .tablewrap tbody tr:last-child { border-bottom: 0; }
-    .tablewrap td { padding: 0; border: 0; }
+    .tablewrap tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .tablewrap tbody td { padding: 0; border: 0; }
     .tablewrap td + td { margin-top: 8px; }
     .tablewrap .cl { display: block; font-family: var(--sans); font-size: 14px; color: var(--muted); margin-bottom: 2px; }
   }

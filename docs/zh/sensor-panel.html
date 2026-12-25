@@ -70,23 +70,19 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"我需要 AIDA64 或 HWiNFO 吗？","acceptedAnswer":{"@type":"Answer","text":"不需要。Xenon 自己读取传感器：在 Windows 上通过 LibreHardwareMonitor、nvidia-smi 和 PresentMon，在 Linux 上通过内核自带的传感器，在 macOS 上通过 Xenon Helper。"}},{"@type":"Question","name":"为什么没有 CPU 温度？","acceptedAnswer":{"@type":"Answer","text":"在 Windows 上，这通常说明传感器读取还没有设置好。在“风扇”或“能耗”小组件中，或在设置、性能、硬件传感器中，按“安装传感器”或“启用传感器”，然后接受 Windows 的提示。"}},{"@type":"Question","name":"可以在 Xeneon Edge 上显示传感器吗？","acceptedAnswer":{"@type":"Answer","text":"可以。“系统”磁贴会在各张卡片之间分配高度，让它们全部放进 Edge 2560×720 的屏幕。它也能在任何显示器、平板或已配对的手机上运行，手机访问目前是测试版。"}},{"@type":"Question","name":"可以自己设计传感器面板吗？","acceptedAnswer":{"@type":"Answer","text":"可以，使用小组件 SDK，它目前是测试版。在你批准它访问系统读数之后，小组件可以读取负载、温度、频率、风扇转速、功耗和帧率。"}},{"@type":"Question","name":"它能在 macOS 和 Linux 上运行吗？","acceptedAnswer":{"@type":"Answer","text":"能，两个系统都可以。CPU 和 GPU 温度以及 GPU 负载在两个系统上都可用。风扇转速，以及通过 MangoHud 获取的游戏内帧率，在 Linux 上可用，在 macOS 上不可用。CPU 和 GPU 功耗只在 Windows 上读取。"}},{"@type":"Question","name":"它能免费替代 AIDA64 的 SensorPanel 吗？","acceptedAnswer":{"@type":"Answer","text":"可以，它免费做同样的事：在副屏上显示电脑的实时读数。你从“系统”磁贴和其他小组件开始，不用从零画面板，也可以用测试版的小组件 SDK 自己做一个。Xenon 不能打开 AIDA64 的面板文件。"}},{"@type":"Question","name":"能用在 1920×480 的机箱小屏上吗？","acceptedAnswer":{"@type":"Answer","text":"可以，只要电脑通过 HDMI 或 USB-C 把它识别为显示器。在 1920×480 下，“系统”磁贴的八张卡片都能完整显示。只能通过厂商 USB 软件驱动的屏幕不是显示器，Xenon 无法使用。"}}]}</script>
 
 <style>
-  /* Sub-headings and the two source tables. */
+  /* Sub-headings, and what the two source tables add to guide.css. It loads after this
+     block, so what must win over its .tablewrap rules is written as "tbody td". */
   h3 { font-size: 17px; letter-spacing: -0.005em; margin: 34px 0 8px; color: var(--text); }
-  .tablewrap { margin: 20px 0 22px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .tablewrap table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.55; }
-  .tablewrap th, .tablewrap td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); color: var(--muted); }
-  .tablewrap th { color: var(--text); font-weight: 600; font-size: 15px; background: var(--g-1); }
+  .tablewrap tbody td { vertical-align: top; }
   .tablewrap td:first-child { color: var(--text); font-weight: 500; }
-  .tablewrap tbody tr:last-child td { border-bottom: 0; }
   .tablewrap .cl { display: none; }
   /* Narrow screens: each row becomes a small block, the column name shown
      above its value, so nothing needs to scroll sideways. */
   @media (max-width: 640px) {
     .tablewrap thead { display: none; }
     .tablewrap table, .tablewrap tbody, .tablewrap tr, .tablewrap td { display: block; width: 100%; }
-    .tablewrap tr { padding: 12px 14px; border-bottom: 1px solid var(--line); }
-    .tablewrap tbody tr:last-child { border-bottom: 0; }
-    .tablewrap td { padding: 0; border: 0; }
+    .tablewrap tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .tablewrap tbody td { padding: 0; border: 0; }
     .tablewrap td + td { margin-top: 8px; }
     .tablewrap .cl { display: block; font-family: var(--sans); font-size: 14px; color: var(--muted); margin-bottom: 2px; }
   }
