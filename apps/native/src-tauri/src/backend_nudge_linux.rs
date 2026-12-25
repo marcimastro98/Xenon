@@ -3,7 +3,7 @@
 #[cfg(target_os = "linux")]
 use crate::engine_install;
 #[cfg(target_os = "linux")]
-use crate::backend_probe::backend_answers;
+use crate::backend_probe::{backend_answers, backend_answers_once};
 
 /// Linux twin. Same two signals, written by `server/install.sh`: the
 /// `systemd --user` unit, or the XDG autostart entry it falls back to where
@@ -26,7 +26,10 @@ pub(crate) fn spawn_backend_nudge(app: &tauri::AppHandle, port: u16) {
     let handle = app.clone();
     std::thread::spawn(move || {
         engine_install::keep_runtime_linked(&handle);
-        if backend_answers(port) {
+        // Kept from starting at sign-in (sign_in_engine.rs): nobody else is bringing it
+        // up, so one look is enough and the user who opened Xenon does not wait.
+        let answers = if crate::sign_in_engine::switched_off() { backend_answers_once(port) } else { backend_answers(port) };
+        if answers {
             return;
         }
         if port != 3030 {

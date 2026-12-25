@@ -8863,4 +8863,10 @@ module.exports = {
   year_support: 'Soutenir Xenon',
   year_supporter: 'Vous soutenez déjà Xenon. S’il reste gratuit pour tout le monde, c’est aussi grâce à vous.',
   year_card_h: 'J’étais là pour l’année 2026 de Xenon',
+  settings_sign_in_open: 'Ouvrir Xenon au démarrage du PC',
+  settings_sign_in_open_hint: 'Si c’est désactivé, vous ouvrez Xenon vous-même',
+  settings_sign_in_engine: 'Garder Xenon prêt en arrière-plan',
+  settings_sign_in_engine_hint: 'Le téléphone et le navigateur se connectent dès que le PC est allumé. Si c’est désactivé, Xenon ne démarre que lorsque vous l’ouvrez',
+  settings_sign_in_failed: 'Le PC n’a pas accepté la modification',
+  settings_sign_in_kw: 'démarrage automatique, applications de démarrage, lancer avec windows, ouverture de session, désactiver',
 };

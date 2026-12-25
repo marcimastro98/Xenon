@@ -70,7 +70,7 @@ test('opening Xenon again places it, and a second login launch changes nothing',
 
 test('the Windows login entry is written with the path in quotes', () => {
   const sync = fnBody(LIB, 'sync_autostart');
-  assert.match(sync, /adopt_system_switch\(app\);\s*apply\(app\);/, 'the system switch is read before anything is written');
+  assert.match(sync, /adopt_system_switch\(app\);\s*if let Err\(reason\) = apply\(app\) \{/, 'the system switch is read before anything is written');
   const from = LIB.indexOf('fn apply(app: &tauri::AppHandle)');
   assert.ok(from >= 0, 'fn apply exists');
   const apply = LIB.slice(from, from + LIB.slice(from).search(/\n}\n/) + 2);

@@ -19,11 +19,19 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 /// A task the user switched off in Task Scheduler is their choice, like Task
 /// Manager's switch: re-creating it with /F would quietly turn it back on, so it
 /// is taken as "Open at sign-in" off instead (sign_in_switch.rs).
-pub(crate) fn sync(app: tauri::AppHandle, want: bool) {
+///
+/// One at a time, each with the choice as it stands when its turn comes: on and off
+/// again in a moment must not leave the task of the click that ran last.
+pub(crate) fn sync(app: tauri::AppHandle) {
+    static TURN: std::sync::Mutex<()> = std::sync::Mutex::new(());
     std::thread::spawn(move || {
+        let _one = TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let want = crate::prefs::load(&app).app_starts_at_sign_in();
         if want && crate::sign_in_switch::task_switched_off(TASK_NAME) {
             crate::prefs::update(&app, |p| p.open_at_sign_in = false);
-            crate::sign_in_switch::mark_off(&app);
+            if let Err(reason) = crate::sign_in_switch::mark_off(&app) {
+                crate::crash_log::note("autostart", &reason);
+            }
         } else if want {
             if let Err(reason) = register() {
                 crate::crash_log::note("autostart", &format!("login task not registered: {reason}"));

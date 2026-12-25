@@ -117,10 +117,12 @@ fn has_user_manager() -> bool {
 pub fn register(root: &Path, _version: &str) -> io::Result<()> {
     let unit = unit_path().ok_or_else(|| io::Error::other("HOME is not set"))?;
     if has_user_manager() {
+        // A repair over a unit the user keeps from starting at sign-in leaves it so.
+        let off = crate::sign_in_engine::switched_off();
         write_file(&unit, &unit_text(root))?;
         let _ = systemctl(&["import-environment", "DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR"]);
         let _ = systemctl(&["daemon-reload"]);
-        if systemctl(&["enable", UNIT_NAME]) {
+        if off || systemctl(&["enable", UNIT_NAME]) {
             return super::posix::write_mode_marker(root);
         }
         let _ = std::fs::remove_file(&unit);

@@ -413,13 +413,17 @@ drop_mac_agent() {
 # 253,519 files / 90.5 GB of the home directory; run under the app's grant it
 # saw 410,413 / 105.4 GB. The Trash and most of ~/Library/Caches were invisible,
 # so the cleanup categories came back empty and the disk map under-reported.
+# The background start switched off in Settings (prefs.rs, sign_in_engine.rs): no login agent then.
+mac_engine_kept_off() {
+  grep -Eq '"engine_at_sign_in"[[:space:]]*:[[:space:]]*false' "$HOME/Library/Application Support/com.marcimastro98.xenon/display.json" 2>/dev/null
+}
+
 register_macos_app_agent() {
   local app="$1"
   MAC_APP_PATH="$app"
   mkdir -p "$HOME/Library/LaunchAgents" "$MAC_LOG_DIR"
-  # `open -a`: LaunchServices gives the bundle identity the permission is tied to.
-  # No KeepAlive: `open` exits at once, so it would spin. `--autostart` marks a
-  # sign-in, so the app stays hidden; a running app ignores the arguments.
+  # `open -a`: LaunchServices gives the bundle identity the permission is tied to. No KeepAlive: `open` exits
+  # at once, so it would spin. `--autostart` marks a sign-in: the app stays hidden (a running one ignores it).
   cat > "$PLIST" <<PLIST_EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -448,7 +452,9 @@ register_macos_app_agent() {
 PLIST_EOF
   local gui="gui/$(id -u)"
   launchctl bootout "$gui/$LABEL" >/dev/null 2>&1
-  if ! launchctl bootstrap "$gui" "$PLIST" >/dev/null 2>&1 \
+  if mac_engine_kept_off; then
+    rm -f "$PLIST"
+  elif ! launchctl bootstrap "$gui" "$PLIST" >/dev/null 2>&1 \
     && ! launchctl load -w "$PLIST" >/dev/null 2>&1; then
     drop_mac_agent
     fail "launchctl refused to load $PLIST."
@@ -462,24 +468,20 @@ MAC_APP_PATH=''
 
 # Make the running app look for the backend again.
 #
-# `open -a` ACTIVATES an app that is already running, and on a first install it
-# always is: this script was launched by Xenon's own first-launch bootstrap, so
-# the app is on screen waiting for the very backend being installed here — and
-# its one check for a backend ran at startup, before any of this existed.
-# Nothing else would ever start it either, because the login agent's command is
-# `open -a Xenon`, which against a running Xenon is the same no-op. So a first
-# install that had actually succeeded ended in a 90-second timeout, an error in
-# this window, and a splash that kept turning until the user thought to quit
-# Xenon and open it again.
+# `open -a` ACTIVATES an app that is already running, and on a first install it always is: this
+# script was launched by Xenon's own first-launch bootstrap, so the app is on screen waiting for
+# the very backend being installed here, and its one check for a backend ran at startup, before
+# any of this existed. Nothing else would ever start it either, because the login agent's command
+# is `open -a Xenon`, which against a running Xenon is the same no-op. So a first install that had
+# actually succeeded ended in a 90-second timeout, an error in this window, and a splash that kept
+# turning until the user thought to quit Xenon and open it again.
 #
-# Quitting and reopening IS the fix: the fresh launch runs that check again,
-# finds the install, and starts the backend as its own CHILD — which is what
-# gives it Xenon's Full Disk Access instead of node's, the whole reason the app
-# holds the backend on this platform.
+# Quitting and reopening IS the fix: the fresh launch runs that check again, finds the install,
+# and starts the backend as its own CHILD, which gives it Xenon's Full Disk Access instead of
+# node's: the whole reason the app holds the backend on this platform.
 #
-# Only ever called while the dashboard is NOT answering, so there is no live
-# backend child to orphan. The executable name comes from the bundle rather
-# than being written here, so a rename cannot silently turn this into a no-op.
+# Only ever called while the dashboard is NOT answering, so there is no live backend child to
+# orphan. The executable name comes from the bundle, so a rename cannot turn this into a no-op.
 restart_mac_app() {
   [ -n "$MAC_APP_PATH" ] || return 0
   local exe
@@ -503,9 +505,8 @@ register_macos() {
     MAC_SERVICE_KIND='launchd-app'
     return 0
   fi
-  # No app: fall back to running node under launchd, which is what this did
-  # before the app existed. It works, and it is honest about what it costs —
-  # the folders macOS protects stay invisible until the app is installed.
+  # No app: fall back to running node under launchd, as before the app existed. It works, and says what
+  # it costs: the folders macOS protects stay invisible until the app is installed.
   warn 'Xenon.app is not installed: starting the backend directly.'
   warn 'The Trash and some caches will not be scanned until you install the app'
   warn 'from the .dmg and grant it Full Disk Access.'
@@ -551,9 +552,8 @@ register_macos() {
 </plist>
 PLIST_EOF
 
-  # bootout before bootstrap so a re-run reloads the plist instead of silently
-  # keeping the old definition. Both are best-effort: bootout fails when nothing
-  # is loaded, which is the normal first-install case.
+  # bootout before bootstrap so a re-run reloads the plist instead of silently keeping the old
+  # definition. Both are best-effort: bootout fails when nothing is loaded (a first install).
   local gui="gui/$(id -u)"
   launchctl bootout "$gui/$LABEL" >/dev/null 2>&1
   if ! launchctl bootstrap "$gui" "$PLIST" >/dev/null 2>&1 \
@@ -576,20 +576,20 @@ drop_linux_unit() {
 }
 
 register_linux_systemd() {
-  # Restart=on-failure is the exact counterpart of macOS's
-  # KeepAlive.SuccessfulExit=false, and load-bearing for the same second reason:
-  # the server's shutdown always exits 0, so update-apply.sh can stop it without
-  # systemd racing to bring it back mid-swap.
+  # Restart=on-failure is the exact counterpart of macOS's KeepAlive.SuccessfulExit=false, and
+  # load-bearing for the same second reason: the server's shutdown always exits 0, so
+  # update-apply.sh can stop it without systemd racing to bring it back mid-swap.
   #
-  # graphical-session.target only in After=, not WantedBy=: some minimal window
-  # managers never reach that target, and a unit wanted by it would then never
-  # autostart at all. WantedBy=default.target always fires; the After= just
-  # orders it behind the session when there IS one.
+  # graphical-session.target only in After=, not WantedBy=: some minimal window managers never
+  # reach that target, and a unit wanted by it would then never autostart at all. WantedBy=default.target
+  # always fires; the After= just orders it behind the session when there IS one.
   #
   # ExecStart is QUOTED. It is a command line, so systemd splits it on
   # whitespace: an install under "/home/u/My Apps/xenon" became `node /home/u/My`
   # and the backend never started again after the first reboot. WorkingDirectory
   # takes the rest of the line as one path and needs no quotes.
+  # A disabled unit is the background start switched off in Settings (sign_in_engine.rs): kept below.
+  local was; was="$(systemctl --user is-enabled "$UNIT_NAME" 2>/dev/null || true)"
   mkdir -p "$UNIT_DIR"
   cat > "$UNIT" <<UNIT_EOF
 [Unit]
@@ -608,10 +608,9 @@ RestartSec=3
 WantedBy=default.target
 UNIT_EOF
 
-  # The window and audio collectors need the session's own variables, and a user
-  # unit does not inherit them unless the desktop exported them into the user
-  # manager. Most desktops do this themselves at login; doing it here as well
-  # covers the ones that do not, and costs nothing when they already have.
+  # The window and audio collectors need the session's own variables, and a user unit does not
+  # inherit them unless the desktop exported them into the user manager. Most desktops do this
+  # themselves at login; doing it here as well covers the ones that do not, at no cost.
   systemctl --user import-environment DISPLAY WAYLAND_DISPLAY XAUTHORITY XDG_RUNTIME_DIR >/dev/null 2>&1
 
   systemctl --user daemon-reload >/dev/null 2>&1
@@ -637,6 +636,7 @@ UNIT_EOF
     drop_linux_unit
     return 1
   fi
+  [ "$was" != 'disabled' ] || systemctl --user disable "$UNIT_NAME" >/dev/null 2>&1
   return 0
 }
 

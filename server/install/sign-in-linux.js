@@ -60,6 +60,22 @@ async function appAtSignIn({ env = process.env, home = os.homedir(), readFile = 
   return text !== null && !P.desktopEntryOff(text);
 }
 
+// `is-enabled` ends with an error for a disabled unit and still prints the word.
+function unitState() {
+  return new Promise((resolve, reject) => {
+    execFile('systemctl', ['--user', 'is-enabled', UNIT], { timeout: SHOW_TIMEOUT_MS },
+      (err, stdout) => (String(stdout || '').trim() ? resolve(String(stdout).trim()) : reject(err || new Error('no answer'))));
+  });
+}
+
+/**
+ * Whether the unit starts with the session: Settings switches it off (sign_in_engine.rs).
+ * Rejects when systemd does not say.
+ * @param {{ state?: () => Promise<string> }} [deps]
+ * @returns {Promise<boolean>}
+ */
+const startsAtSignIn = async ({ state = unitState } = {}) => (await state()) !== 'disabled';
+
 /** xdg-open needs the session's display, which a unit started before the desktop does not have. */
 const canOpen = (env = process.env) => P.hasDisplay(env);
 
@@ -85,4 +101,4 @@ async function display({ env = process.env, show = showEnvironment } = {}) {
   return P.hasDisplay(session) ? session : null;
 }
 
-module.exports = { signIn, appAtSignIn, canOpen, display, UNIT };
+module.exports = { signIn, startsAtSignIn, appAtSignIn, canOpen, display, UNIT };

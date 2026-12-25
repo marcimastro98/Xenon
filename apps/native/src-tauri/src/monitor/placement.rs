@@ -136,6 +136,10 @@ pub fn set_placement(app: &AppHandle, mode: Placement, apply_now: bool) {
         place_now(&window);
     }
     crate::sync_autostart(app);
+    if mode == Placement::Phone {
+        // After it, on its own thread: on a Mac both write the same login entry.
+        crate::sign_in_choice::engine_for_phone(app);
+    }
     push_display_state(app);
 }
 

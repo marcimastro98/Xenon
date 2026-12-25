@@ -82,6 +82,8 @@ pub(super) fn app(nav_handle: &tauri::AppHandle, url: &tauri::Url) {
             let h = nav_handle.clone();
             std::thread::spawn(move || see_through::set_from_dashboard(&h, want));
         }
+        // Settings → General, what starts with the PC (sign_in_choice.rs).
+        "sign-in-ask" | "sign-in-open" | "sign-in-engine" => crate::sign_in_choice::signal(nav_handle, "main", url),
         #[cfg(windows)]
         "twitch-login" => {
             let h = nav_handle.clone();

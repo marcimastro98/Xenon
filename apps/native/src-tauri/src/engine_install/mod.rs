@@ -47,6 +47,10 @@ pub use version::version_newer;
 pub use uninstall::run as uninstall;
 #[cfg(windows)]
 pub use windows::keep_task_for_phone;
+#[cfg(all(windows, test))]
+pub use windows::{root_from_task_xml, task_user, task_xml, utf16_with_bom};
+#[cfg(windows)]
+pub use win_api::{known_folder, run_elevated, FOLDERID_SYSTEM};
 
 #[cfg(target_os = "linux")]
 use linux as platform;
@@ -58,7 +62,7 @@ use windows as platform;
 use std::path::{Path, PathBuf};
 
 #[cfg(target_os = "macos")]
-pub use macos::ensure_login_item;
+pub use macos::{ensure_login_item, remove_login_item};
 
 use progress::Step;
 
@@ -259,10 +263,15 @@ pub fn spawn(app: &tauri::AppHandle, port: u16) {
     progress::reset();
     let handle = app.clone();
     std::thread::spawn(move || progress::push_until_done(&handle));
+    #[cfg(target_os = "macos")]
+    let app = app.clone();
     std::thread::spawn(move || {
         if let Err(step) = install(&bundle, port) {
             progress::set(step, 0);
         }
+        // Registering wrote the login agent again: it goes if the user wants nothing at sign-in.
+        #[cfg(target_os = "macos")]
+        crate::sync_autostart(&app);
         progress::finish();
         RUNNING.store(false, Ordering::SeqCst);
     });

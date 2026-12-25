@@ -172,6 +172,16 @@ async function appAtSignIn({ tasks = listTasks, readTask = startupTask.readTaskX
 }
 
 /**
+ * Whether the engine's own task starts it at sign-in: Settings switches its sign-in trigger
+ * off (sign_in_engine.rs). Rejects when the task cannot be read.
+ * @param {{ readTask?: (name: string, opts?: object) => Promise<string> }} [deps] for tests
+ * @returns {Promise<boolean>}
+ */
+async function startsAtSignIn({ readTask = startupTask.readTaskXml } = {}) {
+  return P.signInTriggerOn(await readTask(startupTask.TASK_NAME, { timeout: TASK_TIMEOUT_MS }));
+}
+
+/**
  * Whether the task older versions registered to open the browser at sign-in is still there
  * (browser-auto-open-task.js removes it, a minute after every start, and may fail to). Where
  * its script is still on disk that task opens the browser, and a tab from the engine would be
@@ -188,5 +198,5 @@ async function oldLauncher({ tasks = listTasks } = {}) {
 const canOpen = () => true;
 
 module.exports = {
-  signIn, appAtSignIn, oldLauncher, canOpen, logonFiletime, regQuery, RUN_KEY, APPROVED_KEY, RUN_NAME, QUERY_PROTOTYPE,
+  signIn, startsAtSignIn, appAtSignIn, oldLauncher, canOpen, logonFiletime, regQuery, RUN_KEY, APPROVED_KEY, RUN_NAME, QUERY_PROTOTYPE,
 };

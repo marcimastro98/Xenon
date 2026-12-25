@@ -9022,4 +9022,10 @@ module.exports = {
   year_support: 'Steun Xenon',
   year_supporter: 'Jij steunt Xenon al. Dat het voor iedereen gratis blijft, is ook aan jou te danken.',
   year_card_h: 'Xenon in 2026: ik was erbij',
+  settings_sign_in_open: 'Xenon openen als de pc start',
+  settings_sign_in_open_hint: 'Staat dit uit, dan open je Xenon zelf',
+  settings_sign_in_engine: 'Xenon op de achtergrond klaarhouden',
+  settings_sign_in_engine_hint: 'Je telefoon en browser kunnen verbinden zodra de pc aan is. Staat dit uit, dan start Xenon pas als je het opent',
+  settings_sign_in_failed: 'De pc heeft de wijziging niet geaccepteerd',
+  settings_sign_in_kw: 'automatisch starten, opstart-apps, met windows starten, aanmelden, opstarten, uitschakelen',
 };

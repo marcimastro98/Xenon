@@ -79,6 +79,11 @@ function dashboardUrl(port) {
   return 'http://127.0.0.1:' + port + '/';
 }
 
+// Whether anything of Xenon starts at sign-in: the engine, or the app, which starts it. With
+// both switched off this start is the user opening Xenon. A system with no such switch says yes.
+const startsAtSignIn = async (backend) => typeof backend.startsAtSignIn !== 'function'
+  || await backend.startsAtSignIn() || backend.appAtSignIn();
+
 async function decide(port, p) {
   if (port !== INSTALLED_PORT) return signInOpenDecision({ sideCopy: true });
   const signIn = p.backend ? await p.backend.signIn({ startedAtMs: p.startedAtMs }) : null;
@@ -102,6 +107,7 @@ async function decide(port, p) {
   if (first.remember) await p.writeSeen(signIn.id);
   if (!first.open) return first;
   // Asked last and only when a tab is about to open: these read tasks and the registry.
+  if (!(await startsAtSignIn(p.backend))) return no('nothing_at_sign_in');
   if (!browserIsTheDashboard(settings) && await p.backend.appAtSignIn()) return signInOpenDecision({ ...facts, appAtSignIn: true });
   // The task older versions opened the browser with may still be there, and still work: two
   // tabs otherwise. It is removed a minute after every start (browser-auto-open-task.js).
@@ -171,6 +177,7 @@ async function signInOpenSupported({ port }, deps) {
     // One look for a display that may come later: the answer is asked again (auto-open-switch.js).
     if (!p.backend.canOpen() && !(typeof p.backend.display === 'function' && await p.backend.display())) return false;
     if (!(await p.backend.signIn({ startedAtMs: p.startedAtMs }))) return false;
+    if (!(await startsAtSignIn(p.backend))) return false;
     if (browserIsTheDashboard(await p.readSettings())) return true;
     return !(await p.backend.appAtSignIn());
   } catch {

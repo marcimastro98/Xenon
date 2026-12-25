@@ -9034,4 +9034,10 @@ module.exports = {
   year_support: 'Support Xenon',
   year_supporter: 'You already support Xenon. It stays free for everyone thanks to you too.',
   year_card_h: 'I was there for Xenon’s 2026',
+  settings_sign_in_open: 'Open Xenon when the PC starts',
+  settings_sign_in_open_hint: 'If it is off, you open Xenon yourself',
+  settings_sign_in_engine: 'Keep Xenon ready in the background',
+  settings_sign_in_engine_hint: 'Your phone and browser can connect as soon as the PC is on. If it is off, Xenon starts only when you open it',
+  settings_sign_in_failed: 'The PC did not accept the change',
+  settings_sign_in_kw: 'autostart, startup apps, start with windows, launch at login, sign in, boot, disable startup',
 };

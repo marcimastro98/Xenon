@@ -26,6 +26,12 @@ function taskListed(csv, name) {
   return String(csv || '').split(/\r?\n/).some((line) => line.toLowerCase().startsWith(first));
 }
 
+/** @returns {boolean} whether a task's definition has a sign-in trigger that is not switched off */
+function signInTriggerOn(xml) {
+  const triggers = String(xml || '').match(/<LogonTrigger\b[^>]*>[\s\S]*?<\/LogonTrigger>/g) || [];
+  return triggers.some((trigger) => !trigger.includes('<Enabled>false</Enabled>'));
+}
+
 // ── Windows: the Run list ────────────────────────────────────────────────────
 
 /**
@@ -169,6 +175,6 @@ function desktopEntryOff(text) {
 }
 
 module.exports = {
-  filetimeToMs, taskListed, subkeyListed, regValue, runEntry, runEntryOff, commandProgram, isProgram, bootSession, inUnit, procStartTicks,
+  filetimeToMs, taskListed, signInTriggerOn, subkeyListed, regValue, runEntry, runEntryOff, commandProgram, isProgram, bootSession, inUnit, procStartTicks,
   ticksBetweenMs, sessionEnv, hasDisplay, desktopEntryOff,
 };

@@ -111,7 +111,8 @@ pub(crate) fn spawn_backend_nudge(app: &tauri::AppHandle, port: u16) {
                     .status();
             }
             if start_backend_child(&entry) {
-                if let Some(root) = entry.parent().and_then(|p| p.parent()) {
+                let root = entry.parent().and_then(|p| p.parent());
+                if let Some(root) = root.filter(|_| crate::prefs::load(&handle).app_starts_at_sign_in()) {
                     engine_install::ensure_login_item(root);
                 }
                 return;

@@ -70,7 +70,14 @@ pub(crate) fn spawn_backend_nudge(app: &tauri::AppHandle, port: u16) {
         // a faster one. So the app's own sign-in launch waits longer first.
         let autostarted = std::env::args().any(|a| a == "--autostart");
         let tries = if autostarted { LOGON_PROBE_TRIES } else { PROBE_TRIES };
-        if backend_answers_within(port, tries) {
+        // Kept from starting at sign-in (sign_in_engine.rs): nobody else is bringing it
+        // up, so one look is enough and the user who opened Xenon does not wait.
+        let answers = if crate::sign_in_engine::starts(&handle) == Some(false) {
+            backend_answers_once(port)
+        } else {
+            backend_answers_within(port, tries)
+        };
+        if answers {
             return; // backend is up — nothing to heal
         }
         let _ = std::process::Command::new(system32_exe("schtasks.exe"))

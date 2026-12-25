@@ -229,6 +229,11 @@ fn navigate(app: &AppHandle, label: &str, alerts: bool, kind: Kind, nonce: &str,
             }
             false
         }
+        // What starts with the PC, in the Settings of the menu's window.
+        "xenon-app" if kind == Kind::Menu && matches!(url.path(), "sign-in-ask" | "sign-in-open" | "sign-in-engine") => {
+            crate::sign_in_choice::signal(app, label, url);
+            false
+        }
         // A one-shot function of the menu: out of the picture it takes, then back
         // with what happened. The server says when (screen-menu.js `aside`).
         "xenon-app" if kind == Kind::Menu && matches!(url.path(), "menu-aside" | "menu-back") => {

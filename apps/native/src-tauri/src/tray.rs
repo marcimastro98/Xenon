@@ -174,7 +174,6 @@ pub fn build(app: &App) -> tauri::Result<()> {
     // The preference is the one truth on every platform; the checkmark is then
     // set to what was really saved, so the two can never drift apart.
     let fullscreen_toggle = fullscreen.clone();
-    let sign_in_toggle = sign_in.clone();
     #[cfg(windows)]
     let cursor_guard_toggle = cursor_guard.clone();
     #[cfg(windows)]
@@ -207,8 +206,8 @@ pub fn build(app: &App) -> tauri::Result<()> {
                 }
                 "sign-in" => {
                     let next = toggled(prefs::load(app).open_at_sign_in);
-                    crate::autostart::set_open_at_sign_in(app, next);
-                    let _ = sign_in_toggle.set_checked(prefs::load(app).open_at_sign_in);
+                    // It ticks the item itself, once the system has taken the change.
+                    crate::sign_in_choice::from_tray(app, next);
                 }
                 #[cfg(windows)]
                 "cursor-guard" => {

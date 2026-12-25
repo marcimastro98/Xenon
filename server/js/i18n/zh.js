@@ -9018,4 +9018,10 @@ module.exports = {
   year_support: '支持 Xenon',
   year_supporter: '你已经在支持 Xenon 了。它能一直对所有人免费，也有你的一份功劳。',
   year_card_h: 'Xenon 的 2026，有我一份',
+  settings_sign_in_open: '电脑启动时打开 Xenon',
+  settings_sign_in_open_hint: '关闭后，由你自己打开 Xenon',
+  settings_sign_in_engine: '让 Xenon 在后台待命',
+  settings_sign_in_engine_hint: '电脑开机后，手机和浏览器即可连接。关闭后，只有在你打开时 Xenon 才会启动',
+  settings_sign_in_failed: '电脑未接受此更改',
+  settings_sign_in_kw: '开机自启, 自动启动, 启动应用, 随 windows 启动, 登录, 禁用自启',
 };

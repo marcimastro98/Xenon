@@ -136,6 +136,13 @@ pub fn relabel(code: &str) {
     }
 }
 
+/// A check item of the tray, set from outside its own click. A plain thread, as above.
+pub fn tick(id: &str, on: bool) {
+    if let Some(MenuItemKind::Check(item)) = MENU.get().and_then(|menu| menu.get(id)) {
+        let _ = item.set_checked(on);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{for_code, Words, ALL, EN, ITEMS};

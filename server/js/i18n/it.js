@@ -9033,4 +9033,10 @@ module.exports = {
   year_support: 'Sostieni Xenon',
   year_supporter: 'Tu Xenon lo sostieni già. Se resta gratis per tutti è anche grazie a te.',
   year_card_h: 'Nel 2026 di Xenon c’ero anch’io',
+  settings_sign_in_open: 'Apri Xenon all\'accensione del PC',
+  settings_sign_in_open_hint: 'Se è spento, Xenon lo apri tu quando vuoi',
+  settings_sign_in_engine: 'Tieni Xenon pronto in background',
+  settings_sign_in_engine_hint: 'Telefono e browser si collegano appena il PC è acceso. Se è spento, Xenon parte solo quando lo apri',
+  settings_sign_in_failed: 'Il PC non ha accettato la modifica',
+  settings_sign_in_kw: 'avvio automatico, app di avvio, avvio con windows, accesso, accensione, disattivare avvio',
 };
