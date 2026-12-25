@@ -7,8 +7,9 @@ window.DiskWidgetCapacityAndAdvice = (wrapper) => {
 
   const { tr, fmtSize, fmtNumber, pathLeaf } = window.DiskWidgetWording;
   const { diskState, capacityParts, treeRefFor } = window.DiskWidgetKnown;
-  const { drivePresentation, kindName } = window.DiskWidgetPresentation;
+  const { rootKeyOf, drivePresentation, kindName } = window.DiskWidgetPresentation;
   const { el, btn, withTransition, actionRow } = window.DiskWidgetPieces;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
 
   // ── Overview ─────────────────────────────────────────────────────────────
 
@@ -131,39 +132,78 @@ window.DiskWidgetCapacityAndAdvice = (wrapper) => {
     return section;
   }
 
-  // No analysis yet (the index is still learning the drives, or none is open): every drive's
-  // free space, which the server reads without the index, under what the tile is doing.
+  // Each drive once, however many of its folders are indexed, with the free space the server
+  // reads without the index. Null when no drive said its size.
+  function renderDrives() {
+    const st = diskState.status || {};
+    const box = el('div', 'diskw-drives');
+    const seen = new Set();
+    for (const drive of [...(st.driveDetails || []), ...(st.roots || [])]) {
+      const key = rootKeyOf(drive.drive || drive.path);
+      const v = drive.volume;
+      if (seen.has(key) || !v || !(v.capacity > 0)) continue;
+      seen.add(key);
+      box.appendChild(driveRow(drivePresentation(drive).primary, v));
+    }
+    return seen.size ? box : null;
+  }
+
+  function driveRow(name, v) {
+    const row = el('div', 'diskw-drive');
+    const words = fmtSize(v.free) + ' ' + tr('disk_free_of', 'liberi su') + ' ' + fmtSize(v.capacity);
+    row.append(usedRing(v), el('span', 'diskw-drive-name', name), el('strong', 'diskw-drive-free', words));
+    const bar = el('div', 'diskw-cap-bar');
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', words);
+    const used = el('span', 'diskw-seg diskw-seg-used');
+    used.style.setProperty('--grow', String(v.used));
+    const free = el('span', 'diskw-seg diskw-seg-free');
+    free.style.setProperty('--grow', String(v.free));
+    bar.append(used, free);
+    row.appendChild(bar);
+    return row;
+  }
+
+  // The bar's shape in a tall tile with one drive (DiskWidgetExplorer.css), with the share used in it.
+  function usedRing(v) {
+    const used = String(Math.round((v.used / v.capacity) * 100));
+    const ring = el('div', 'diskw-drive-ring');
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const part of ['is-track', 'is-used']) {
+      const circle = document.createElementNS(SVG_NS, 'circle');
+      for (const [name, value] of Object.entries({ class: part, cx: 50, cy: 50, r: 46, pathLength: 100 })) circle.setAttribute(name, String(value));
+      if (part === 'is-used') circle.setAttribute('stroke-dasharray', used + ' 100');
+      svg.appendChild(circle);
+    }
+    ring.append(svg, el('span', '', tr('disk_used_pct', '{n}% usato').replace('{n}', used)));
+    return ring;
+  }
+
+  // No analysis yet (the index is still learning the drives, or none is open): what the tile is
+  // doing, over the drives. With one already chosen there is nothing to tap: it is about to start.
   function renderWaiting(idx) {
     const box = el('section', 'diskw-waiting');
     const head = el('div', 'diskw-state-card');
-    head.appendChild(el('strong', '', idx.building
+    const learning = idx.building || (idx.on !== false && diskState.selRoot != null);
+    head.appendChild(el('strong', '', learning
       ? tr('disk_index_building', 'Sto imparando il disco…')
       : tr('disk_pick_root', 'Tocca un disco o una cartella qui sopra.')));
     if (idx.building) head.appendChild(el('p', '', fmtNumber(idx.progress?.files || idx.files) + ' file'));
+    return withDrives(box, head);
+  }
+
+  function withDrives(box, head) {
     box.appendChild(head);
-    const st = diskState.status || {};
-    const roots = st.roots || [];
-    const seen = new Set(roots.map((r) => String(r.path).toLowerCase()));
-    const others = (st.driveDetails || []).filter((d) => !seen.has(String(d.path).toLowerCase()));
-    for (const root of [...roots, ...others]) {
-      const v = root.volume;
-      if (!v || !(v.capacity > 0)) continue;
-      const row = el('div', 'diskw-drive');
-      const words = fmtSize(v.free) + ' ' + tr('disk_free_of', 'liberi su') + ' ' + fmtSize(v.capacity);
-      row.append(el('span', 'diskw-drive-name', drivePresentation(root).primary), el('strong', 'diskw-drive-free', words));
-      const bar = el('div', 'diskw-cap-bar');
-      bar.setAttribute('role', 'img');
-      bar.setAttribute('aria-label', words);
-      const used = el('span', 'diskw-seg diskw-seg-used');
-      used.style.setProperty('--grow', String(v.used));
-      const free = el('span', 'diskw-seg diskw-seg-free');
-      free.style.setProperty('--grow', String(v.free));
-      bar.append(used, free);
-      row.appendChild(bar);
-      box.appendChild(row);
-    }
+    const drives = renderDrives();
+    if (drives) box.appendChild(drives);
     return box;
   }
 
-  return { renderCapacity, renderActions, renderWaiting };
+  // The index is off, Xenon Helper is missing, or macOS keeps Xenon out: the card says what to do,
+  // and the free space, which needs none of them, takes the rest of the tile.
+  const renderBlocked = (hint) => withDrives(el('section', 'diskw-waiting'), hint);
+
+  return { renderCapacity, renderActions, renderWaiting, renderBlocked };
 };

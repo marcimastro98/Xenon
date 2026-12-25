@@ -173,6 +173,36 @@
   margin-top: 12px;
 }
 
+/* No analysis yet, or none possible: what the tile is doing or needs, then every drive's free space
+   filling the tile (capacity-and-advice.js renderWaiting, renderBlocked), instead of one line in an
+   empty box. A drive alone takes all that is left, with larger figures: in a tall tile its bar
+   becomes a ring. */
+.diskw-waiting { display: flex; flex: 1 1 auto; flex-direction: column; gap: 10px; min-height: 0; }
+.diskw-waiting :is(.diskw-state-card, .diskw-hint) { min-height: 0; flex: none; }
+.diskw-drives { --k-free: color-mix(in srgb, var(--text), transparent 84%); display: flex; flex: 1 1 auto; flex-direction: column; gap: 10px; }
+.diskw-drive {
+  display: flex; flex: 1 1 0; flex-direction: column; justify-content: center; gap: 4px;
+  min-height: 84px; max-height: 220px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: var(--radius-tile); background: var(--surface-alt);
+}
+.diskw-drive-name { color: var(--muted-text); font-size: 12px; font-weight: 650; }
+.diskw-drive-free { font-size: clamp(16px, calc(3.4cqh * var(--xe-cu, 1)), 26px); font-weight: 760; }
+.diskw-drive:only-child { max-height: none; gap: clamp(4px, 1cqh, 10px); }
+.diskw-drive:only-child .diskw-drive-name { font-size: clamp(12px, calc(1.7cqh * var(--xe-cu, 1)), 16px); }
+.diskw-drive:only-child .diskw-drive-free { font-size: clamp(16px, min(calc(4.4cqh * var(--xe-cu, 1)), calc(6.4cqw * var(--xe-cu, 1))), 40px); }
+.diskw-drive:only-child .diskw-cap-bar { height: clamp(14px, 2.4cqh, 24px); }
+.diskw-seg-used { background: var(--accent); }
+.diskw-drive-ring { display: none; }
+@container (min-height: 620px) {
+  .diskw-drive:only-child { align-items: center; gap: clamp(4px, 0.8cqh, 10px); text-align: center; }
+  .diskw-drive:only-child .diskw-cap-bar { display: none; }
+  .diskw-drive:only-child .diskw-drive-ring { display: grid; width: min(58cqw, 28cqh); aspect-ratio: 1; margin-bottom: clamp(8px, 2cqh, 24px); place-items: center; }
+  .diskw-drive-ring > * { grid-area: 1 / 1; }
+  .diskw-drive-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke: var(--k-free); stroke-width: 7; }
+  .diskw-drive-ring .is-used { stroke: var(--accent); }
+  .diskw-drive-ring span { max-width: 72%; font-size: min(calc(6.4cqw * var(--xe-cu, 1)), calc(3.1cqh * var(--xe-cu, 1))); font-weight: 700; line-height: 1.2; }
+}
+
 /* Why the helper download did not work: said under the button, in the danger colour. */
 .diskw-hint-result {
   color: var(--color-danger);

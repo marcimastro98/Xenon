@@ -107,7 +107,7 @@
   } = window.DiskWidgetHeader({ closeAdvisorModal, overviewCache, loadOverview, addRoot, renderAll });
 
   const {
-    renderCapacity, renderActions, renderWaiting,
+    renderCapacity, renderActions, renderWaiting, renderBlocked,
   } = window.DiskWidgetCapacityAndAdvice({ renderAll, openAdvisorModal, openTreeNode, ltrPath });
 
   function closeAdvisorModal() {
@@ -495,7 +495,7 @@
       return;
     }
     if (!diskState.status.helper) {
-      mount.appendChild(renderHelperHint());
+      mount.appendChild(renderBlocked(renderHelperHint()));
       return;
     }
 
@@ -514,14 +514,14 @@
       // Documents, one for Downloads, one for Photos and one for Music, on
       // every pass.
       if (diskState.status.fdaBlocked) {
-        mount.appendChild(renderFdaHint());
+        mount.appendChild(renderBlocked(renderFdaHint()));
         return;
       }
       const hint = el('div', 'diskw-hint');
       hint.appendChild(el('div', 'diskw-hint-mark', '✦'));
       hint.appendChild(el('div', 'diskw-hint-title', tr('disk_enable_title', 'Accendi l’indice vivo')));
       hint.appendChild(el('div', 'diskw-hint-text', tr('disk_enable_text', 'Scegli i dischi da tenere indicizzati in tempo reale.')));
-      mount.appendChild(hint);
+      mount.appendChild(renderBlocked(hint));
       return;
     }
     if (diskState.cleaning && diskState.cleanState) {

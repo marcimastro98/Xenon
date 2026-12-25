@@ -79,10 +79,11 @@ test('before its index is ready the disk tile shows every drive\'s free space', 
   assert.match(read('../disk-space/overview.js'), /const volume = await volumeOf\(root\);/, 'one reader for both');
   const widget = read('../js/disk-widget/disk-widget.js');
   assert.match(widget, /if \(!diskState\.overview\) \{\n\s*mount\.appendChild\(renderWaiting\(diskState\.status\.index \|\| \{\}\)\);/);
-  const view = read('../js/disk-widget/capacity-and-advice.js');
-  assert.match(view, /const others = \(st\.driveDetails \|\| \[\]\)\.filter\(\(d\) => !seen\.has\(String\(d\.path\)\.toLowerCase\(\)\)\);/, 'a drive once');
-  assert.match(view, /if \(!v \|\| !\(v\.capacity > 0\)\) continue;/, 'a drive with no size is left out, never drawn as 0');
-  assert.match(read('../components/DiskWidget/DiskWidgetCapacity.css'), /\.diskw-drive \{[^}]*flex: 1 1 0;/);
+  // Which drives, and what is said over them: disk-drives.test.mjs.
+  const css = read('../components/DiskWidget/DiskWidgetExplorer.css');
+  assert.match(css, /\.diskw-drive \{[^}]*flex: 1 1 0;/);
+  assert.match(css, /\.diskw-drive:only-child \{ max-height: none;/, 'a drive alone takes the rest of the tile');
+  assert.match(css, /@container \(min-height: 620px\) \{[^@]*\.diskw-drive:only-child \.diskw-drive-ring \{/, 'its bar is a ring in a tall tile');
 });
 
 test('in a tall tile the fans are one a row, larger, and the tasks\' empty state fills the list', () => {

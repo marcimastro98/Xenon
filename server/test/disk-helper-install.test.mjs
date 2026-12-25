@@ -98,7 +98,7 @@ test('a failure is named under the button and the button comes back', async () =
 });
 
 test('the tile renders that card, and the server says when it can be used', () => {
-  assert.match(WIDGET, /if \(!diskState\.status\.helper\) \{\n\s+mount\.appendChild\(renderHelperHint\(\)\);/);
+  assert.match(WIDGET, /if \(!diskState\.status\.helper\) \{\n\s+mount\.appendChild\(renderBlocked\(renderHelperHint\(\)\)\);/);
   const route = cut(SERVER, "reqPath === '/disk/status' && req.method === 'GET'", '\n  } else if (');
   assert.match(route, /canInstallHelper: process\.platform === 'win32'/);
   // The route the button uses stays closed to paired devices.

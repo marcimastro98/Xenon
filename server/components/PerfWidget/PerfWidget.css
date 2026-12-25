@@ -80,6 +80,18 @@
   .perfw-rig-row { font-size: clamp(12px, calc(6.5cqh * var(--xe-cu, 1)), 18px); }
   .perfw-rig-name { font-size: clamp(12px, calc(6cqh * var(--xe-cu, 1)), 18px); }
 }
+/* As tall as it is wide, or taller: one part over the other, each across the tile with its details
+   beside it, so the numbers fill the height instead of sitting in a strip in the middle. */
+@container (max-aspect-ratio: 3 / 2) and (min-height: 380px) and (min-width: 340px) {
+  .perfw-wrap.is-idle .perfw-rig { grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 6cqh, 72px); }
+  .perfw-rig-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(16px, 5cqw, 40px); align-items: center; }
+  .perfw-rig-name { grid-column: 1 / -1; font-size: clamp(14px, calc(3cqh * var(--xe-cu, 1)), 22px); }
+  .perfw-rig-load, .perfw-rig-bar { grid-column: 1; }
+  .perfw-rig-col.is-bare .perfw-rig-load, .perfw-rig-col.is-bare .perfw-rig-bar { grid-column: 1 / -1; }
+  .perfw-rig-load { font-size: clamp(44px, min(calc(17cqh * var(--xe-cu, 1)), calc(18cqw * var(--xe-cu, 1))), 150px); }
+  .perfw-rig-rows { grid-column: 2; grid-row: 2 / span 2; margin: 0; gap: clamp(3px, 1cqh, 12px); }
+  .perfw-rig-row { font-size: clamp(12px, min(calc(3.4cqh * var(--xe-cu, 1)), calc(2.8cqw * var(--xe-cu, 1))), 20px); }
+}
 @container (max-height: 150px) { .perfw-rig-name, .perfw-rig-bar { display: none; } }
 @container (max-height: 105px) { .perfw-wrap.is-idle .perfw-rig { display: none; } .perfw-wrap.is-idle .perfw-state { flex: 1 1 auto; align-content: center; margin: 0; padding: 0; } }
 /* Nothing of the PC chosen, or not read yet: the line alone, in the middle. */

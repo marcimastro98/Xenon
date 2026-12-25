@@ -500,6 +500,8 @@ test('without a game the PC fills the tile, and steps down with it', () => {
   assert.match(CSS, /@container \(min-aspect-ratio: 11 \/ 5\) and \(min-height: 150px\) and \(min-width: 560px\) \{[^@]*\.perfw-rig-rows \{ display: flex; grid-column: 2;/,
     'a wide flat tile keeps the details, beside the load; not a phone, where half the tile cut the labels to two letters');
   assert.match(CSS, /\.perfw-rig-load \{ font-size: clamp\(/, 'the load grows with the tile');
+  assert.match(CSS, /@container \(max-aspect-ratio: 3 \/ 2\) and \(min-height: 380px\) and \(min-width: 340px\) \{\n\s*\.perfw-wrap\.is-idle \.perfw-rig \{ grid-template-columns: minmax\(0, 1fr\);/,
+    'as tall as wide, one part stands over the other and the numbers fill the height');
   assert.match(CSS, /@container \(max-height: 240px\) \{ \.perfw-rig-rows \{ display: none; \} \}/);
   assert.match(CSS, /@container \(max-height: 150px\) \{ \.perfw-rig-name, \.perfw-rig-bar \{ display: none; \} \}/);
   assert.match(CSS, /@container \(max-height: 105px\) \{ \.perfw-wrap\.is-idle \.perfw-rig \{ display: none; \}/);
