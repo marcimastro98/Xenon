@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [v5.5.0] - 25-12-2026
+
 ### ✨ Added
 - **Xenon's 2026, told inside Xenon.** Until the end of January Bit has a story for you, full screen on your dashboard: the button Xenon started from, which you can still press, what came after it, what the community made and the people who helped. Then every Bit born this year fills the screen, and yours steps out of the crowd from its own place. At the end there is a picture with your Bit to save or share. It takes about a minute and moves at your pace. To see it again, open your Bit's room, make its card and choose Recap.
 

@@ -445,6 +445,237 @@
   "url": "https://github.com/marcimastro98/Xenon/releases/latest",
   "releases": [
     {
+      "version": "5.5.0",
+      "news": [
+        {
+          "title": {
+            "it": "Porta in Xenon i widget di iCUE",
+            "en": "Bring your iCUE widgets into Xenon",
+            "es": "Trae a Xenon tus widgets de iCUE",
+            "fr": "Importez vos widgets iCUE dans Xenon",
+            "de": "Hol deine iCUE-Widgets in Xenon",
+            "pt": "Traga os seus widgets do iCUE para o Xenon",
+            "ru": "Перенесите виджеты iCUE в Xenon",
+            "nl": "Haal je iCUE-widgets naar Xenon",
+            "ko": "iCUE 위젯을 Xenon으로 가져오기",
+            "ja": "iCUE のウィジェットを Xenon に読み込む",
+            "zh": "把 iCUE 小组件导入 Xenon"
+          },
+          "text": {
+            "it": "In Impostazioni → Widget della community, Importa da iCUE mostra i widget che hai in iCUE, o apre un file .icuewidget. Prima di installare vedi cosa in Xenon non funziona ancora.",
+            "en": "In Settings → Community widgets, Import from iCUE lists the widgets you have in iCUE, or opens a .icuewidget file. Before installing you see what does not work in Xenon yet.",
+            "es": "En Ajustes → Widgets de la comunidad, Importar desde iCUE muestra los widgets que tienes en iCUE, o abre un archivo .icuewidget. Antes de instalar ves qué no funciona aún en Xenon.",
+            "fr": "Dans Réglages → Widgets de la communauté, Importer depuis iCUE montre les widgets que vous avez dans iCUE, ou ouvre un fichier .icuewidget. Avant l'installation, vous voyez ce qui ne fonctionne pas encore dans Xenon.",
+            "de": "Unter Einstellungen → Community-Widgets zeigt „Aus iCUE importieren“ deine Widgets aus iCUE oder öffnet eine .icuewidget-Datei. Vor der Installation siehst du, was in Xenon noch nicht funktioniert.",
+            "pt": "Em Definições → Widgets da comunidade, Importar do iCUE mostra os widgets que tem no iCUE, ou abre um ficheiro .icuewidget. Antes de instalar vê o que ainda não funciona no Xenon.",
+            "ru": "В «Настройки → Виджеты сообщества» пункт «Импорт из iCUE» показывает ваши виджеты из iCUE или открывает файл .icuewidget. Перед установкой видно, что в Xenon пока не работает.",
+            "nl": "In Instellingen → Communitywidgets toont Importeren uit iCUE de widgets die je in iCUE hebt, of opent een .icuewidget-bestand. Voor de installatie zie je wat in Xenon nog niet werkt.",
+            "ko": "설정 → 커뮤니티 위젯의 iCUE에서 가져오기에서 iCUE에 있는 위젯을 보거나 .icuewidget 파일을 엽니다. 설치하기 전에 Xenon에서 아직 작동하지 않는 부분을 확인할 수 있습니다.",
+            "ja": "設定 → コミュニティウィジェットの「iCUE から読み込む」で、iCUE にあるウィジェットの一覧を見たり、.icuewidget ファイルを開いたりできます。Xenon でまだ動かない部分はインストール前にわかります。",
+            "zh": "在 设置 → 社区小组件 中,\"从 iCUE 导入\"会列出你在 iCUE 中的小组件,也可以打开 .icuewidget 文件。安装前会告诉你哪些部分在 Xenon 中还不能用。"
+          }
+        },
+        {
+          "title": {
+            "it": "Modifica dashboard, in bella vista",
+            "en": "Edit dashboard, in plain sight",
+            "es": "Editar el panel, a la vista",
+            "fr": "Modifier le tableau de bord, bien en vue",
+            "de": "Dashboard bearbeiten, gut sichtbar",
+            "pt": "Editar o painel, bem à vista",
+            "ru": "«Изменить панель» теперь на виду",
+            "nl": "Dashboard bewerken, goed in zicht",
+            "ko": "눈에 잘 띄는 대시보드 편집",
+            "ja": "見つけやすくなった「ダッシュボードを編集」",
+            "zh": "一眼就能找到的\"编辑仪表板\""
+          },
+          "text": {
+            "it": "Il tasto per aggiungere, spostare e togliere i riquadri ora si chiama così ovunque, ed è anche la prima riga in Impostazioni → Generale → Dashboard. Se cerchi un widget che non hai, Xenon ti mostra quelli gratis dello Store.",
+            "en": "The button to add, move and remove tiles now has this name everywhere, and is also the first row in Settings → General → Dashboard. Search for a widget you don't have and Xenon shows free ones from the Store.",
+            "es": "El botón para añadir, mover y quitar paneles se llama así en todas partes, y es también la primera fila en Ajustes → General → Panel. Si buscas un widget que no tienes, Xenon te muestra los gratuitos de la Tienda.",
+            "fr": "Le bouton pour ajouter, déplacer et retirer des tuiles porte ce nom partout, et c'est aussi la première ligne de Réglages → Général → Tableau de bord. Si vous cherchez un widget que vous n'avez pas, Xenon montre ceux du Store qui sont gratuits.",
+            "de": "Die Schaltfläche zum Hinzufügen, Verschieben und Entfernen von Kacheln heißt jetzt überall so und ist auch die erste Zeile unter Einstellungen → Allgemein → Dashboard. Suchst du ein Widget, das du nicht hast, zeigt Xenon kostenlose aus dem Store.",
+            "pt": "O botão para adicionar, mover e remover painéis tem agora este nome em todo o lado, e é também a primeira linha em Definições → Geral → Painel. Se procurar um widget que não tem, o Xenon mostra os gratuitos da Loja.",
+            "ru": "Кнопка, которой добавляют, двигают и убирают плитки, теперь везде называется так, и это первая строка в «Настройки → Общие → Панель». Если искать виджет, которого у вас нет, Xenon покажет бесплатные из Магазина.",
+            "nl": "De knop om tegels toe te voegen, te verplaatsen en weg te halen heet nu overal zo, en is ook de eerste rij in Instellingen → Algemeen → Dashboard. Zoek je een widget die je niet hebt, dan toont Xenon gratis widgets uit de Store.",
+            "ko": "타일을 추가하고 옮기고 없애는 버튼의 이름이 어디서나 같아졌고, 설정 → 일반 → 대시보드의 첫 줄에도 있습니다. 없는 위젯을 검색하면 Xenon이 스토어의 무료 위젯을 보여 줍니다.",
+            "ja": "タイルを追加、移動、削除するボタンの名前がどこでも同じになり、設定 → 一般 → ダッシュボード の最初の行にもあります。持っていないウィジェットを検索すると、ストアの無料ウィジェットが表示されます。",
+            "zh": "用来添加、移动和移除磁贴的按钮现在处处都叫这个名字,也是 设置 → 通用 → 仪表板 的第一行。搜索你没有的小组件时,Xenon 会显示商店里的免费小组件。"
+          }
+        },
+        {
+          "title": {
+            "it": "Decidi tu cosa parte con il PC",
+            "en": "You decide what starts with your PC",
+            "es": "Tú decides qué arranca con el PC",
+            "fr": "Vous décidez de ce qui démarre avec le PC",
+            "de": "Du entscheidest, was mit dem PC startet",
+            "pt": "Decide o que arranca com o PC",
+            "ru": "Вы решаете, что запускается с ПК",
+            "nl": "Jij bepaalt wat met je pc start",
+            "ko": "PC와 함께 시작할 것을 직접 선택",
+            "ja": "PC と一緒に起動するものを選べます",
+            "zh": "由你决定什么随电脑启动"
+          },
+          "text": {
+            "it": "In Impostazioni → Generale → Questo PC scegli se aprire Xenon all'accensione del PC e, se no, se tenerlo pronto in background per il telefono e il browser. Gli aggiornamenti mantengono la scelta.",
+            "en": "In Settings → General → This PC, choose whether Xenon opens when the PC starts and, if not, whether it stays ready in the background for your phone and browser. Updates keep your choice.",
+            "es": "En Ajustes → General → Este PC eliges si Xenon se abre al encender el PC y, si no, si queda listo en segundo plano para el teléfono y el navegador. Las actualizaciones respetan tu elección.",
+            "fr": "Dans Réglages → Général → Ce PC, choisissez si Xenon s'ouvre au démarrage du PC et, sinon, s'il reste prêt en arrière-plan pour le téléphone et le navigateur. Les mises à jour gardent votre choix.",
+            "de": "Unter Einstellungen → Allgemein → Dieser PC wählst du, ob Xenon beim PC-Start aufgeht und, wenn nicht, ob es im Hintergrund für Handy und Browser bereitbleibt. Updates behalten deine Wahl bei.",
+            "pt": "Em Definições → Geral → Este PC escolhe se o Xenon abre quando o PC arranca e, se não, se fica pronto em segundo plano para o telemóvel e o navegador. As atualizações mantêm a escolha.",
+            "ru": "В «Настройки → Общие → Этот ПК» выберите, открывать ли Xenon при запуске ПК, а если нет, держать ли его наготове в фоне для телефона и браузера. Обновления сохраняют ваш выбор.",
+            "nl": "In Instellingen → Algemeen → Deze pc kies je of Xenon opent als de pc start en, zo niet, of het op de achtergrond klaarblijft voor je telefoon en browser. Updates bewaren je keuze.",
+            "ko": "설정 → 일반 → 이 PC에서 PC를 켜면 Xenon을 열지, 열지 않는다면 휴대폰과 브라우저를 위해 백그라운드에서 대기할지 고르세요. 업데이트해도 선택이 유지됩니다.",
+            "ja": "設定 → 一般 → このPC で、PC の起動時に Xenon を開くか、開かない場合はスマホとブラウザのためにバックグラウンドで待機するかを選べます。更新しても選択はそのままです。",
+            "zh": "在 设置 → 通用 → 此电脑 中,选择电脑启动时是否打开 Xenon;如果不打开,是否让它在后台待命,供手机和浏览器使用。更新后会保留你的选择。"
+          }
+        },
+        {
+          "title": {
+            "it": "Il 2026 di Xenon, raccontato da Bit",
+            "en": "Xenon's 2026, told by Bit",
+            "es": "El 2026 de Xenon, contado por Bit",
+            "fr": "L'année 2026 de Xenon, racontée par Bit",
+            "de": "Xenons 2026, erzählt von Bit",
+            "pt": "O 2026 do Xenon, contado pelo Bit",
+            "ru": "2026 год Xenon в рассказе Bit",
+            "nl": "Xenons 2026, verteld door Bit",
+            "ko": "Bit이 들려주는 Xenon의 2026년",
+            "ja": "Bit が語る Xenon の 2026 年",
+            "zh": "Bit 讲述 Xenon 的 2026"
+          },
+          "text": {
+            "it": "Fino a fine gennaio, un minuto a schermo intero. Alla fine c'è un'immagine con il tuo Bit da salvare o condividere.",
+            "en": "Until the end of January, one minute full screen. At the end there is a picture with your Bit to save or share.",
+            "es": "Hasta finales de enero, un minuto a pantalla completa. Al final hay una imagen con tu Bit para guardar o compartir.",
+            "fr": "Jusqu'à fin janvier, une minute en plein écran. À la fin, une image avec votre Bit à enregistrer ou à partager.",
+            "de": "Bis Ende Januar, eine Minute im Vollbild. Am Ende gibt es ein Bild mit deinem Bit zum Speichern oder Teilen.",
+            "pt": "Até ao fim de janeiro, um minuto em ecrã inteiro. No fim há uma imagem com o seu Bit para guardar ou partilhar.",
+            "ru": "До конца января, одна минута на весь экран. В конце картинка с вашим Bit, которую можно сохранить или отправить.",
+            "nl": "Tot eind januari, één minuut op volledig scherm. Aan het eind is er een afbeelding met jouw Bit om te bewaren of te delen.",
+            "ko": "1월 말까지, 전체 화면으로 1분. 마지막에 내 Bit이 담긴 그림을 저장하거나 공유할 수 있습니다.",
+            "ja": "1 月末まで、全画面で 1 分ほど。最後にあなたの Bit の画像を保存、共有できます。",
+            "zh": "到一月底为止,全屏约一分钟。最后有一张带有你的 Bit 的图片,可以保存或分享。"
+          }
+        }
+      ],
+      "fixes": [
+        {
+          "area": {
+            "it": "Codice sostenitore",
+            "en": "Supporter code",
+            "es": "Código de apoyo",
+            "fr": "Code de soutien",
+            "de": "Supporter-Code",
+            "pt": "Código de apoiante",
+            "ru": "Код поддержки",
+            "nl": "Supportercode",
+            "ko": "후원자 코드",
+            "ja": "サポーターコード",
+            "zh": "支持者代码"
+          },
+          "text": {
+            "it": "Dopo il pagamento la finestra resta aperta con il campo per il codice, che arriva per email: guarda anche nello spam.",
+            "en": "After you pay, the window stays open with the field for your code, which arrives by email: look in spam too.",
+            "es": "Después de pagar, la ventana sigue abierta con el campo para el código, que llega por correo: mira también en spam.",
+            "fr": "Après le paiement, la fenêtre reste ouverte avec le champ pour le code, qui arrive par e-mail : regardez aussi dans les spams.",
+            "de": "Nach dem Bezahlen bleibt das Fenster mit dem Feld für den Code offen. Er kommt per E-Mail: Schau auch im Spam nach.",
+            "pt": "Depois de pagar, a janela fica aberta com o campo para o código, que chega por email: veja também no spam.",
+            "ru": "После оплаты окно остаётся открытым с полем для кода. Он приходит по почте: загляните и в спам.",
+            "nl": "Na het betalen blijft het venster open met het veld voor je code, die per e-mail komt: kijk ook in je spam.",
+            "ko": "결제한 뒤에도 코드 입력란이 있는 창이 열려 있습니다. 코드는 이메일로 오니 스팸함도 확인하세요.",
+            "ja": "支払いのあとも、コードの入力欄があるウィンドウが開いたままになります。コードはメールで届きます。迷惑メールも確認してください。",
+            "zh": "付款后窗口会保持打开,并有填写代码的输入框。代码通过邮件发送,也请查看垃圾邮件。"
+          }
+        },
+        {
+          "area": {
+            "it": "Discord",
+            "en": "Discord",
+            "es": "Discord",
+            "fr": "Discord",
+            "de": "Discord",
+            "pt": "Discord",
+            "ru": "Discord",
+            "nl": "Discord",
+            "ko": "Discord",
+            "ja": "Discord",
+            "zh": "Discord"
+          },
+          "text": {
+            "it": "I suoni della soundboard di Discord si sentono di nuovo in chiamata, e se un suono viene rifiutato Xenon dice perché.",
+            "en": "Discord's own soundboard sounds play in the call again, and when a sound is refused Xenon says why.",
+            "es": "Los sonidos propios de Discord vuelven a oírse en la llamada, y si un sonido se rechaza Xenon dice por qué.",
+            "fr": "Les sons de la soundboard de Discord s'entendent à nouveau dans l'appel, et si un son est refusé, Xenon dit pourquoi.",
+            "de": "Discords eigene Soundboard-Sounds sind im Anruf wieder zu hören, und wird ein Sound abgelehnt, sagt Xenon warum.",
+            "pt": "Os sons do próprio Discord voltam a ouvir-se na chamada, e se um som for recusado o Xenon diz porquê.",
+            "ru": "Звуки самого Discord снова слышны в звонке, а если звук отклонён, Xenon объясняет почему.",
+            "nl": "De eigen soundboardgeluiden van Discord klinken weer in het gesprek, en als een geluid wordt geweigerd zegt Xenon waarom.",
+            "ko": "Discord 기본 사운드보드 소리가 통화에서 다시 들리고, 소리가 거부되면 Xenon이 이유를 알려 줍니다.",
+            "ja": "Discord 標準のサウンドボードの音が通話でまた鳴るようになり、音が拒否されたときは Xenon が理由を表示します。",
+            "zh": "Discord 自带的音效在通话中又能播放了;如果某个音效被拒绝,Xenon 会说明原因。"
+          }
+        },
+        {
+          "area": {
+            "it": "Riquadro Browser",
+            "en": "Browser tile",
+            "es": "Panel Navegador",
+            "fr": "Tuile Navigateur",
+            "de": "Browser-Kachel",
+            "pt": "Painel Navegador",
+            "ru": "Плитка «Браузер»",
+            "nl": "Browser-tegel",
+            "ko": "브라우저 타일",
+            "ja": "ブラウザタイル",
+            "zh": "浏览器磁贴"
+          },
+          "text": {
+            "it": "Le pagine fatte di un altro sito, come una chat di TikFinity, riempiono il riquadro invece di stare in un angolo.",
+            "en": "Pages made of another site's frame, such as a TikFinity chat, fill the tile instead of sitting in a corner.",
+            "es": "Las páginas hechas con el marco de otro sitio, como un chat de TikFinity, llenan el panel en vez de quedarse en una esquina.",
+            "fr": "Les pages faites du cadre d'un autre site, comme un chat TikFinity, remplissent la tuile au lieu de rester dans un coin.",
+            "de": "Seiten, die nur eine andere Website einbetten, etwa ein TikFinity-Chat, füllen die Kachel, statt in einer Ecke zu sitzen.",
+            "pt": "As páginas feitas da moldura de outro site, como um chat do TikFinity, enchem o painel em vez de ficarem num canto.",
+            "ru": "Страницы, в которые встроен другой сайт, например чат TikFinity, заполняют плитку, а не ютятся в углу.",
+            "nl": "Pagina's die uit een frame van een andere site bestaan, zoals een TikFinity-chat, vullen de tegel in plaats van in een hoek te staan.",
+            "ko": "TikFinity 채팅처럼 다른 사이트를 담은 페이지가 구석에 머물지 않고 타일을 가득 채웁니다.",
+            "ja": "TikFinity のチャットのように別のサイトを埋め込んだページが、隅ではなくタイルいっぱいに表示されます。",
+            "zh": "由其他网站框架构成的页面(例如 TikFinity 聊天)会填满磁贴,而不是缩在角落里。"
+          }
+        },
+        {
+          "area": {
+            "it": "Bit",
+            "en": "Bit",
+            "es": "Bit",
+            "fr": "Bit",
+            "de": "Bit",
+            "pt": "Bit",
+            "ru": "Bit",
+            "nl": "Bit",
+            "ko": "Bit",
+            "ja": "Bit",
+            "zh": "Bit"
+          },
+          "text": {
+            "it": "Con la tua chiave Claude funziona sui modelli più nuovi, e sulla barra delle applicazioni non copre più le icone vicino all'orologio.",
+            "en": "With your own Claude key it works on the newest models, and on the taskbar it no longer covers the icons next to the clock.",
+            "es": "Con tu propia clave de Claude funciona en los modelos más nuevos, y en la barra de tareas ya no tapa los iconos junto al reloj.",
+            "fr": "Avec votre propre clé Claude, il fonctionne sur les modèles les plus récents, et dans la barre des tâches il ne couvre plus les icônes près de l'horloge.",
+            "de": "Mit deinem eigenen Claude-Schlüssel läuft Bit auf den neuesten Modellen, und in der Taskleiste verdeckt es die Symbole neben der Uhr nicht mehr.",
+            "pt": "Com a sua chave do Claude funciona nos modelos mais recentes, e na barra de tarefas já não tapa os ícones junto ao relógio.",
+            "ru": "С вашим ключом Claude работает на новейших моделях, а на панели задач больше не закрывает значки у часов.",
+            "nl": "Met je eigen Claude-sleutel werkt Bit op de nieuwste modellen, en op de taakbalk bedekt het de pictogrammen naast de klok niet meer.",
+            "ko": "내 Claude 키로 최신 모델에서 작동하고, 작업 표시줄에서 시계 옆 아이콘을 더 이상 가리지 않습니다.",
+            "ja": "自分の Claude キーで最新モデルでも動き、タスクバーでは時計の横のアイコンを隠さなくなりました。",
+            "zh": "使用你自己的 Claude 密钥时可在最新模型上运行,在任务栏上也不再遮住时钟旁的图标。"
+          }
+        }
+      ]
+    },
+    {
       "version": "5.4.0",
       "news": [
         {
