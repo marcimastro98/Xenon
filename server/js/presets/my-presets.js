@@ -46,7 +46,7 @@
     return first.widget || first.members[0];
   }
 
-  function pickerItems({ tabTarget, pageId, builtins, close }) {
+  function pickerItems({ tabTarget, pageFor, builtins, close }) {
     if (typeof getDashboardPresets !== 'function') return [];
     const offered = new Set(builtins.map((b) => b.id));
     return getDashboardPresets().filter((p) => p?.data && fits(p, tabTarget, offered)).map((preset) => {
@@ -60,7 +60,7 @@
           close();
           if (!chosen) return;
           if (tabTarget) addAsTab(chosen, tabTarget);
-          else insertDashboardPreset(chosen.id, pageId);
+          else insertDashboardPreset(chosen.id, chosen.kind === 'page' ? null : pageFor());   // a page brings its own
         },
       };
     });

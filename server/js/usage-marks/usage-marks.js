@@ -4,6 +4,8 @@
 //                                        decides whether it counts (first 7 days, once each,
 //                                        only with the anonymous counts on), so a caller just
 //                                        says what happened and never waits.
+//   XenonUsageMarks.uses.phone()         one of the things to try below, or null when it is not
+//                                        for this PC (js/first-run/tips.js offers them later).
 //
 // The question: once the server says it is due (installs 2 to 6 days old that have not been
 // asked), it goes into Bit's inbox as a 'checkin' message with five answers, shown on any
@@ -35,7 +37,11 @@
     } catch { return null; }
   }
 
-  function mark(id) { post('/api/usage/mark', { id }); }
+  // Said on the page too: Bit's tips (js/first-run/tips.js) skip what the person already found.
+  function mark(id) {
+    post('/api/usage/mark', { id });
+    window.dispatchEvent(new CustomEvent('xenon-usage-mark', { detail: id }));
+  }
 
   async function due() {
     try {
@@ -213,7 +219,7 @@
     window.BitMessages.kind('checkin', { answer: (_msg, option) => post('/api/checkin/answer', { reason: option.id }), after });
   }
 
-  window.XenonUsageMarks = Object.freeze({ mark });
+  window.XenonUsageMarks = Object.freeze({ mark, uses: Object.freeze({ fps: fpsUse, phone: phoneUse }) });
 
   // `start.open`: the base the hub reads every first step against. Said at every load, the
   // server counts it once, in the first week of an install born on a build that counts it.

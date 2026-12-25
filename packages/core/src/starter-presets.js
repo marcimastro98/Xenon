@@ -16,7 +16,7 @@
    * grid, so it reads at a glance on any screen.
    *
    * page: places left to right. { widget } is one tile, { tabs } a tabbed tile; `or` is what
-   * takes the place when this PC can show none of it. `x`/`w` in grid columns; `y`/`h` default
+   * leads the place when this PC cannot show its first tab (what is left stays a tab behind it). `x`/`w` in grid columns; `y`/`h` default
    * to the full row. desk: the desktop widgets, in the order they are placed. deck: the keys a
    * Deck tile of the page starts with (see DECKS). */
   const ROW = 8;
@@ -162,10 +162,12 @@
   }
 
   // A tile that needs something this PC may not have: a capability the server probes
-  // (capabilities/index.js) or an app it found. Without it the tile is left out.
+  // (capabilities/index.js), or something it found (starter-presets/facts.js): an app, or watts it
+  // really reads. A battery or a power mode (`powerStatus`) gives the Energy tile nothing to show:
+  // it opened empty on a new install's first page (25 Dec 2026). Without it the tile is left out.
   const NEEDS = Object.freeze({
     fans: (facts) => facts.can.fanControl === true,
-    power: (facts) => facts.can.powerStatus === true,
+    power: (facts) => facts.found.includes('watts'),
     discord: (facts) => facts.found.includes('discord'),
   });
 
@@ -205,24 +207,35 @@
   const has = (widget, f) => !NEEDS[widget] || NEEDS[widget](f);
 
   // One place of the page, for this PC: a tabbed tile that lost all but one member is a plain
-  // tile, and a place that lost everything takes its `or`, or goes.
+  // tile, one that lost its first is led by its `or` (the Energy tile alone in a full column is
+  // mostly empty), and a place that lost everything goes.
   function place(spot, f) {
     const box = { x: spot.x, y: spot.y || 0, w: spot.w, h: spot.h || ROW };
-    const members = (spot.tabs || [spot.widget]).filter((widget) => has(widget, f));
-    if (!members.length) return spot.or ? { type: 'widget', widget: spot.or, ...box } : null;
+    const wanted = spot.tabs || [spot.widget];
+    const members = wanted.filter((widget) => has(widget, f));
+    if (spot.or && members[0] !== wanted[0]) members.unshift(spot.or);
+    if (!members.length) return null;
     if (members.length === 1) return { type: 'widget', widget: members[0], ...box };
     return { type: 'group', members, byMedia: spot.byMedia === true, ...box };
   }
 
-  // A preset as this PC gets it: { id, page: [places], desk: [widget ids], hud, deck, tiles }.
-  // `tiles` is every tile of the page, for the line that names them.
+  // A place led by its `or` looks different: the name of the picture of the first run that is this
+  // PC's (tools/first-run-shots/shoot.mjs makes one of each).
+  const PICTURES = Object.freeze({
+    monitoring: (tiles) => (tiles.includes('fans') ? 'monitoring' : 'monitoring-weather'),
+  });
+
+  // A preset as this PC gets it: { id, page: [places], desk: [widget ids], hud, deck, tiles, picture }.
+  // `tiles` is every tile of the page, for the line that names them; `picture` the name of its picture.
   function resolve(id, facts) {
     const preset = PRESETS[id] || PRESETS.essentials;
     const f = cleanFacts(facts);
     const page = preset.page.map((spot) => place(spot, f)).filter(Boolean);
     const tiles = page.flatMap((p) => (p.type === 'group' ? p.members : [p.widget]));
+    const known = PRESETS[id] ? id : 'essentials';
     return {
-      id: PRESETS[id] ? id : 'essentials',
+      id: known,
+      picture: PICTURES[known] ? PICTURES[known](tiles) : known,
       page,
       desk: preset.desk.filter((widget) => has(widget, f)),
       hud: preset.hud === true && f.can.frameStats === true,

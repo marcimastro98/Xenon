@@ -42,6 +42,20 @@ test('a list that fails, or is not a list, is nothing found', async () => {
   assert.deepEqual(await createFacts({ listApps: async () => 'steam' }).found(), []);
 });
 
+test('watts are a sign only when one is really read, a stopped card at 0 W included', async () => {
+  const found = (power) => createFacts({ listApps: async () => [], readPower: async () => power }).found();
+  assert.deepEqual(await found({ cpu: null, gpu: 0, psu: null, total: null }), ['watts']);
+  assert.deepEqual(await found({ cpu: 41.5, gpu: null, psu: null, total: null }), ['watts']);
+  assert.deepEqual(await found({ cpu: null, gpu: null, psu: null, total: null }), []);
+  assert.deepEqual(await found(undefined), []);
+});
+
+test('sensors that fail or come late cost only their own sign', async () => {
+  const apps = async () => APPS;
+  assert.deepEqual(await createFacts({ listApps: apps, readPower: async () => { throw new Error('no'); } }).found(), ['streaming', 'gaming']);
+  assert.deepEqual(await createFacts({ listApps: apps, readPower: () => new Promise(() => {}), deadlineMs: 30 }).found(), ['streaming', 'gaming']);
+});
+
 test('a paired device cannot ask', () => {
   assert.equal(remotePathAllowed('/api/starter/facts', 'GET'), false);
 });

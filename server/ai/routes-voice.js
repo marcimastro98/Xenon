@@ -19,7 +19,8 @@ const wakeWord = require('./wakeword.js');
 const branches = {
   'GET /bit/messages': async (_req, _res, { json, err500, urlObj }, { bitMessages }) => {
     // The inbox behind Bit's card: what has been said, and the one message this
-    // screen may show now. `surface=screen` is the alerts window of "widgets only".
+    // screen may show now. `surface=screen` is the alerts window of "widgets only",
+    // `surface=phone` a paired device.
     try { json(await bitMessages.view(urlObj.searchParams.get('surface'))); } catch (e) { err500(e.message); }
   },
 

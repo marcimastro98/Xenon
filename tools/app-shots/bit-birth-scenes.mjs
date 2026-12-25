@@ -1,7 +1,7 @@
 // A new Bit is born on a stage of its own (js/bit-companion/birth.js, birth-fx.js): its little computer
 // switched off before, then the boot with its lines, the flash, its white shape changing into the Bit's, its first
-// words and its talk (birth-talk.js): its name, the bar it stands in, and in the app the other screens and how it
-// moves there (`talk`: how far the scene answers). Each is shot `at` ms after the tap (shoot.mjs waits 400 ms more before the
+// words and its talk (birth-talk.js): its name, its page on the site and in the app the other screens
+// (`talk`: how far the scene answers). Each is shot `at` ms after the tap (shoot.mjs waits 400 ms more before the
 // picture); `bit-birth-play` is for strip.mjs, its frame 0 the tap. scenes.mjs spreads these in. Run
 // inside the page, so it takes its options as the scene's `arg`. Every value here is made up.
 /* global BitApp, BitBirth */
@@ -20,7 +20,7 @@ async function birth({ at = -1, shell = false, talk = '' } = {}) {
   if (at < 0) return '.bbirth';
   document.querySelector('.bbirth [data-hatch]').click();
   await pause(at);
-  const steps = ['name', 'bar', 'desk', 'how'];
+  const steps = ['name', 'site', 'desk'];
   const upTo = steps.indexOf(talk);
   if (upTo >= 0) { // its hello stays as long as it takes to read: Next under it goes on
     document.querySelector('.bbirth-words .bitc-acts .is-main').click();
@@ -32,12 +32,8 @@ async function birth({ at = -1, shell = false, talk = '' } = {}) {
     await pause(900);
   }
   if (upTo >= 2) {
-    document.querySelector('.bbirth .bitc-bar-card[data-value="full"]').click();
+    document.querySelector('.bbirth-talk .bitc-acts .bitc-seg-btn:not(.is-main)').click(); // Not now: nothing is sent
     await pause(1200);
-  }
-  if (upTo >= 3) {
-    document.querySelector('.bbirth-talk .bitc-acts .is-main').click();
-    await pause(900);
   }
   return '.bbirth';
 }
@@ -61,8 +57,7 @@ export const bitBirthScenes = {
   'bit-birth-change': scene(2750),
   'bit-birth-hello': scene(4600, ['desk', 'phone', 'edge']),
   'bit-birth-name': scene(4600, ['desk', 'phone', 'edge'], {}, false, 'name'),
-  'bit-birth-bar': scene(4600, ['desk', 'phone', 'edge'], {}, false, 'bar'),
+  'bit-birth-site': scene(4600, ['desk', 'phone', 'edge'], {}, false, 'site'),
   'bit-birth-desk': scene(4600, ['desk', 'edge', 'phone'], {}, true, 'desk'),
-  'bit-birth-how': scene(4600, ['desk', 'edge'], {}, true, 'how'),
   'bit-birth-offline': scene(3400, ['desk', 'phone'], OFFLINE),
 };

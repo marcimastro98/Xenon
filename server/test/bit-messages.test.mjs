@@ -365,3 +365,23 @@ test('an ignored card is never lost: with nothing new it goes on showing', async
   clock.now += HOLD_MS + 10 * DAY;
   assert.equal((await inbox.view()).next.id, 'hub:a');
 });
+
+test('a tip goes after the offer of desktop widgets and before the asks, and one takes the place of the other', async () => {
+  const { inbox, clock } = box();
+  const tip = (name) => ({ id: `tip:${name}`, kind: 'tip', title: `Tip ${name}`, line: 'A line', surface: 'dashboard' });
+  await inbox.post({ messages: [{ id: 'support:ask', kind: 'support', title: 'Support' }, tip('phone'), { id: 'desk:offer', kind: 'desk', title: 'Desktop' }] });
+  const seen = [];
+  for (let day = 0; day < 3; day++) {
+    const { next } = await inbox.view();
+    seen.push(next.id);
+    await inbox.shown(next.id);
+    await inbox.read(next.id);
+    clock.now += DAY;
+  }
+  assert.deepEqual(seen, ['desk:offer', 'tip:phone', 'support:ask']);
+  await inbox.post({ messages: [tip('store')], live: { tip: ['tip:phone'] } });
+  await inbox.post({ messages: [tip('fps')], live: { tip: ['tip:phone'] } });
+  assert.equal((await inbox.view()).next.id, 'tip:fps', 'the one still waiting gave way');
+  assert.equal((await inbox.view('screen')).next, null, 'never over the work, in "widgets only"');
+  assert.equal((await inbox.view('phone')).next, null, 'nor on a phone: it is about the PC');
+});

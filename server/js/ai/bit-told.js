@@ -97,7 +97,7 @@
   async function sync() {
     const chat = document.getElementById('ai-chat');
     if (!chat || !window.BitMessages) return;
-    const told = await window.BitMessages.told();
+    const told = (await window.BitMessages.told()) || [];
     const since = clearedAt();
     const fresh = told
       .filter((m) => m.readAt && m.readAt > since && !drawn.has(m.id) && stillTrue(m))

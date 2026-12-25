@@ -112,8 +112,34 @@ test('the guide goes from never to on to done, and never starts twice', () => {
   assert.deepEqual([p.api.guiding(), p.log.length], [false, 0]);
 });
 
-test('entering edit mode ends the guide, from any button', () => {
-  assert.match(src('js/dashboard-layout/edit-mode.js'), /if \(dashboardLayoutEditing\) window\.EditDashboard\?\.endGuide\(\);/);
+test('edit mode during the guide: Bit goes on from there, and coming out ends it', () => {
+  const shown = [];
+  const p = load({ settings: { editGuide: 'on' }, more: { FirstWidget: { show: () => shown.push(true) } } });
+  p.api.editing(true);
+  assert.deepEqual([shown.length, p.api.guiding(), p.log.splice(0)], [1, true, ['rail']], 'the first widget is still to place');
+  p.api.editing(false);
+  assert.deepEqual([p.ctx.hubSettings.editGuide, p.api.guiding()], ['done', false]);
+  p.api.editing(true);
+  assert.equal(shown.length, 1, 'known already: never again');
+  assert.match(src('js/dashboard-layout/edit-mode.js'), /if \(was !== dashboardLayoutEditing\) window\.EditDashboard\?\.editing\(dashboardLayoutEditing\);/);
+});
+
+test('the guide loads its script once, only while it is on, and the rail is let go in edit mode', () => {
+  const rail = () => ({ classList: { on: null, toggle(_c, on) { this.on = on; }, contains() { return this.on; } }, offsetWidth: 0 });
+  const p = load({ settings: { editGuide: '' }, more: { ResizeObserver: class { observe() {} disconnect() {} } } });
+  p.ctx.document.head = p.ctx.document.createElement('head');
+  const scripts = () => p.ctx.document.head.children.map((n) => n.src);
+  p.api.guideRail(null, {});
+  assert.deepEqual(scripts(), []);
+  p.ctx.hubSettings.editGuide = 'on';
+  const right = rail();
+  const calls = { open() {}, letGo() {} };
+  p.api.guideRail(right, calls);
+  p.api.guideRail(right, calls);
+  assert.deepEqual([scripts(), right.classList.on], [['js/first-run/first-widget.js'], true]);
+  p.ctx.document.body.classList.add('layout-editing');
+  p.api.guideRail(right, calls);
+  assert.equal(right.classList.on, false, 'the way in is behind them');
 });
 
 test('a page left open cannot bring a finished guide back', () => {

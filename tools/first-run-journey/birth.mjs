@@ -1,5 +1,5 @@
 // Bit's birth at the end of a first run (server/js/bit-companion/birth.js, birth-talk.js), as a person goes
-// through it: the computer switched on, the hello read, a name, a bar and, where the shell draws Bit on the
+// through it: the computer switched on, the hello read, a name and, where the shell draws Bit on the
 // desktop, the other screens. And what the page shows around it: the first question has to melt into the
 // stage itself, and nothing may come over it (a card of Bit's, a toast).
 
@@ -35,7 +35,6 @@ export async function handoff(page) {
 }
 
 const said = (page) => page.$eval('.bbirth-say', (n) => n.textContent).catch(() => '');
-const mainButton = (page) => page.locator('.bbirth-words .bitc-acts .is-main').last();
 
 // Its page on the site (birth-talk.js site): the stand-in hub takes no publish, so the stage asks "Want me up
 // there?" and a person answers Not now. Where the page is up already it keeps it (the main button).
@@ -64,14 +63,13 @@ async function nextOf(page, sel) {
 }
 
 /**
- * Goes through the stage like a person: `bar` is the picture tapped (full, minimal or off), `desk` whether it
- * goes out onto the other screens when asked. With no hub it reads why it could not boot and closes the stage.
+ * Goes through the stage like a person: `desk` is whether it goes out onto the other screens when asked. With no hub it reads why it could not boot and closes the stage.
  * @param {import('playwright').Page} page
  * @param {(name: string) => Promise<void>} shot
- * @returns {Promise<{ hello: string, lines: string[], rows?: string[], failed?: string }>}
+ * @returns {Promise<{ hello: string, lines: string[], failed?: string }>}
  */
-export async function meet(page, shot, { bar = 'full', desk = 'yes', hubDown = false } = {}) {
-  /** @type {{ hello: string, lines: string[], rows?: string[], failed?: string }} */
+export async function meet(page, shot, { desk = 'yes', hubDown = false } = {}) {
+  /** @type {{ hello: string, lines: string[], failed?: string }} */
   const did = { hello: '', lines: [] };
   await page.click('.bbirth [data-hatch]');
   if (hubDown) {
@@ -93,23 +91,12 @@ export async function meet(page, shot, { bar = 'full', desk = 'yes', hubDown = f
   await page.fill('.bbirth-name-input', NAME);
   await shot('4c-name');
   await page.click('.bbirth-name .is-main');
-  if ((await nextOf(page, `.bbirth [data-value="${bar}"]`)) === 'gone') return did;
-  did.lines.push(await said(page));
-  await shot('4d-bar');
-  await page.click(`.bbirth [data-value="${bar}"]`);
   // The two answers are drawings (birth-talk.js deskPicture): only in the dashboard, then also outside.
   if ((await nextOf(page, '.bbirth-desk .bbirth-desk-card')) === 'gone') return did;
   did.lines.push(await said(page));
-  await shot('4e-desk');
+  await shot('4d-desk');
   const [no, yes] = await page.locator('.bbirth-desk .bbirth-desk-card').all();
   await (desk === 'yes' ? yes : no).click();
-  if (desk === 'yes') {
-    await page.waitForSelector('.bbirth-rows', { timeout: STEP_MS });
-    did.lines.push(await said(page));
-    did.rows = await page.$$eval('.bbirth-rows .bitc-choice', (rows) => rows.map((r) => [...r.querySelectorAll('.bitc-choice-title, button')].map((n) => n.textContent).join(' | ')));
-    await shot('4f-how');
-    await mainButton(page).click();
-  }
   await page.waitForFunction(() => !document.querySelector('.bbirth'), null, { timeout: STEP_MS });
   return did;
 }

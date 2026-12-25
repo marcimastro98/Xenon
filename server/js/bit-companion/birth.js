@@ -5,7 +5,7 @@
 // when it cannot boot (no hub yet) does a Close show, so nobody is held on a stage that cannot finish. Pressed, it boots (the lines it types under it), it shakes,
 // flashes and comes apart into the Bit (birth-fx.js draws all of that), and the Bit says hello with a
 // line of its own on what it is there for, the same for the same Bit (its seed picks it). Then a short talk
-// (birth-talk.js): its name, where it stands, the other screens; and it flies to its place. While the stage
+// (birth-talk.js): its name, its page, the other screens; and it flies to its place. While the stage
 // is up no other Bit of the page shows ('xenon-bit-birth', which companion.js, desk.js and moments.js
 // follow), so the Bit appears once: when it is born.
 // Opened by itself once (companion.js meetRoom), by a tap on the computer in the top bar and from its room.
@@ -148,13 +148,13 @@
     later(u, () => where(u, true), readMs(hello));
   }
 
-  // The talk after its hello (birth-talk.js): its name, where it stands, the other screens. Esc or its last
+  // The talk after its hello (birth-talk.js): its name, its page, the other screens. Esc or its last
   // answer leaves with what is chosen so far. Once: Next or the time after the hello, whichever comes first.
   function where(u, auto = false) {
     if (u.phase !== 'born') return;
     u.phase = 'where';
-    u.talk = window.BitBirthTalk ? window.BitBirthTalk.start(u, { done: () => leave() }, { auto }) : null;
-    if (!u.talk) leave();
+    if (window.BitBirthTalk) window.BitBirthTalk.start(u, { done: () => leave() }, { auto });
+    else leave();
   }
 
   // Where it went: the clock in the top bar; none when it is hidden.
@@ -225,7 +225,7 @@
     const words = makeEl('div', 'bbirth-words');
     for (const node of [bubble, words]) node.setAttribute('aria-live', 'polite');
     const note = makeEl('p', 'bbirth-note');
-    const u = { root, figure, bubble, words, title, note, phase: 'egg', stop, signal: stop.signal, sprite: null, player: null, fx: null, cells: null, free: false, failed: false, talk: null };
+    const u = { root, figure, bubble, words, title, note, phase: 'egg', stop, signal: stop.signal, sprite: null, player: null, fx: null, cells: null, free: false, failed: false };
     u.lead = makeEl('p', 'bbirth-lead', say(bit.founder ? 'mybit_card_text' : 'mybit_birth_line')); // a Founder reads why it has the mark
     u.hint = makeEl('p', 'bbirth-hint', say('mybit_birth_press'));
     u.acts = makeEl('div', 'bitc-acts');
@@ -242,7 +242,6 @@
     document.body.append(root);
     ui = u;
     stand(u, false);
-    addEventListener('xenon-bit', () => u.talk?.heard(), { signal: u.signal });
     u.letGo = window.DialogFocus ? window.DialogFocus.hold(root, { start: u.sprite, onEsc }) : null;
     if (!u.letGo) u.sprite.focus({ preventScroll: true });
     hush(u, true);

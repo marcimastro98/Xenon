@@ -12,8 +12,9 @@
   const STARTERS = Object.freeze(['weather', 'media', 'system']);   // as in js/first-run/usage-ask-plan.js
   const EDGE_RATIO = 2.4;
   // The starter layouts with a picture of their own, and at which shapes (tools/first-run-shots).
-  // Essentials is the default layout, so the dashboard's own pictures are its.
-  const PRESETS = Object.freeze(['gaming', 'work', 'streaming', 'monitoring']);
+  // Essentials is the default layout, so the dashboard's own pictures are its. PC monitoring has a
+  // second one for a PC with no fans to read (starter-presets.js PICTURES): they are not promised.
+  const PRESETS = Object.freeze(['gaming', 'work', 'streaming', 'monitoring', 'monitoring-weather']);
   const PRESET_SHAPES = Object.freeze(['wide', 'edge', 'tall']);
   const WIDGET_PICTURES = Object.freeze(['weather', 'media', 'system', 'tasks', 'calendar']);
 
@@ -132,11 +133,12 @@
     }
 
     // A starter layout is being looked at: each screen shows its dashboard and its widgets.
-    // The picture in place stays until the new one is decoded, so nothing blinks.
-    function preset(id, desk) {
+    // The picture in place stays until the new one is decoded, so nothing blinks. `name`: the
+    // layout's picture on this PC (resolve().picture).
+    function preset(name, desk) {
       screens.forEach((b) => {
         const face = b.querySelector('.ua-face');
-        const src = `${PICTURES}${dashName(id, face.dataset.shape)}.webp`;
+        const src = `${PICTURES}${dashName(name, face.dataset.shape)}.webp`;
         face.querySelectorAll('.ua-dash').forEach((img) => { if (!img.src.endsWith(src)) img.src = src; });
         const layer = face.querySelector('.ua-widgets');
         layer.replaceChildren(...widgetPics(desk));

@@ -29,7 +29,7 @@
    on the chrome's clear glass it melted into the tile under it ("you don't even
    see it"). A near-solid panel, the accent on its edge and a deep shadow lift it. */
 :root[data-style="liquid"] .layout-dock {
-  background: var(--lg-sheen), linear-gradient(rgba(var(--panel-rgb), 0.86) 0 0);
+  background: var(--lg-sheen), linear-gradient(rgba(var(--panel-rgb), 0.94) 0 0);
   -webkit-backdrop-filter: var(--lg-blur);
   backdrop-filter: var(--lg-blur);
   border-color: rgba(var(--accent-rgb), 0.5);

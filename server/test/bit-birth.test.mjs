@@ -2,7 +2,8 @@
 // never in its room. Its little computer waits there switched off and pressing it is the one way on (no
 // "later" unless it cannot boot; a quiet way out for no Bit and no AI at all, bit-ai-switch.js). It boots on a canvas (the lines it types first), comes apart into
 // the Bit, which says one of twelve lines on what it is there for, then talks (birth-talk.js): its name,
-// the bar it stands in (bar-pick.js) and, in the app, the other screens. Then it flies to the clock.
+// its page on the site and, in the app, the other screens. Then it flies to the clock. Which bar, which
+// screens and how it walks are never asked there (25 Dec 2026): its room has them.
 // While the stage is up it is the only Bit on the screen. Every seed and name here is made up.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ const require = createRequire(import.meta.url);
 const BIT_ENGINE = require('./fixtures/bit-engine.json');
 const Tables = require('../app-strings/tables.js');
 const src = (p) => readFileSync(join(SERVER, p), 'utf8');
-const FILES = [...BIT_ENGINE, 'js/dialog-focus.js', 'js/ai/bit-app.js', 'js/bit-companion/room-panels.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/birth-fx.js', 'js/bit-companion/birth-talk.js', 'js/bit-companion/birth.js'];
+const FILES = [...BIT_ENGINE, 'js/dialog-focus.js', 'js/ai/bit-app.js', 'js/bit-companion/room-panels.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/birth-fx.js', 'js/bit-companion/birth-talk.js', 'js/bit-companion/birth.js'];
 const SEED = '0123456789abcdef';
 const PREFS = { place: 'topbar', reactions: 'normal', sounds: false, classic: false };
 const egg = (prefs = {}) => ({ ok: true, hatched: false, stage: 'egg', founder: false, prefs: { ...PREFS, ...prefs }, everywhere: true, reactionsPerHour: 6 });
@@ -47,7 +48,7 @@ function rig({ answers = {}, canvas = true, reduced = false, shell = null } = {}
   const frames = [];
   const winHandlers = {};
   const events = [];
-  const bars = []; // the top bar a picture switched to (bar-pick.js)
+  const bars = []; // the top bar the stage switched to: never one
   const ctx = {
     console, Math, Promise, queueMicrotask, Object, Array, String, Number, Set, Map, JSON, RegExp, Date, AbortController,
     document,
@@ -114,6 +115,7 @@ function rig({ answers = {}, canvas = true, reduced = false, shell = null } = {}
 const hatches = (more = {}) => ({ '/api/bit/hatch': { ok: true, bit: born() }, ...more });
 const said = (r) => r.stage().querySelector('.bbirth-say').textContent;
 const buttonOf = (r, text) => r.stage().querySelectorAll('button').find((b) => b.textContent === text);
+const DONE = { setup: true, met: true }; // what the stage saves as it leaves
 const submit = (form) => (form._handlers.submit || []).forEach((fn) => fn({ preventDefault() {} }));
 // Its page on the site, after its name: kept there, which sends nothing.
 async function pastSite(r) {
@@ -121,7 +123,6 @@ async function pastSite(r) {
   buttonOf(r, 'mybit_talk_site_keep').click();
   await r.settle();
 }
-const barOf = (r, value) => r.stage().querySelectorAll('.bitc-bars [data-value]').find((b) => b.dataset.value === value);
 
 test('the stage opens only for a Bit not yet born, once, and says so to the other Bits', () => {
   const r = rig();
@@ -292,9 +293,10 @@ test('its hello stays long enough to read, in every language, and Next goes on s
   assert.equal(r.stage().querySelector('.bbirth-words .bbirth-say'), null);
   submit(r.stage().querySelector('.bbirth-name'));
   await r.settle();
-  await pastSite(r);
+  const line = said(r);
+  assert.notEqual(line, 'mybit_talk_name');
   r.runTimers();
-  assert.equal(said(r), 'mybit_talk_bar', 'the time after the hello starts nothing again');
+  assert.equal(said(r), line, 'the time after the hello starts nothing again');
 });
 
 // The hello moves on by itself; a tap meant for its Next, landing a moment late on the name's own Next in the
@@ -309,13 +311,11 @@ test('a tap a moment late after the hello moved on by itself does not skip the n
   assert.equal(said(r), 'mybit_talk_name', 'the hello went on by itself');
   submit(r.stage().querySelector('.bbirth-name'));
   await r.settle();
-  await pastSite(r);
   assert.equal(said(r), 'mybit_talk_name', 'that tap was for the hello');
   r.tick(700);
   submit(r.stage().querySelector('.bbirth-name'));
   await r.settle();
-  await pastSite(r);
-  assert.equal(said(r), 'mybit_talk_bar', 'a moment later Next goes on, the name left as it was');
+  assert.equal(said(r), 'mybit_talk_site_on', 'a moment later Next goes on, the name left as it was');
 });
 
 test('no answer from the hub: the canvas goes, its computer stands switched off again with a note, and only now can it be closed', async () => {
@@ -338,14 +338,14 @@ test('no answer from the hub: the canvas goes, its computer stands switched off 
   assert.equal(r.stage(), null, 'Esc too, once it could not boot');
 });
 
-test('its last answer: its place is saved, the other Bits come back, and it flies to the clock', async () => {
-  const kept = { place: 'off' };
+test('its last answer: it is marked done, the other Bits come back, and it flies to the clock', async () => {
+  const kept = {};
   const r = rig({ answers: { '/api/bit/hatch': { ok: true, bit: born(kept) }, '/api/bit/prefs': (body) => ({ ok: true, bit: born(Object.assign(kept, body)) }) } });
   const chip = r.ctx.makeEl('button');
   chip.append(r.ctx.makeEl('svg'));
   r.ctx.document.body.append(chip);
   r.ctx.BitCompanion = { spots: () => ({ chip }) };
-  r.tell(egg({ place: 'off' }));
+  r.tell(egg());
   r.birth.open();
   r.stage().querySelector('[data-hatch]').click();
   await r.settle();
@@ -355,15 +355,11 @@ test('its last answer: its place is saved, the other Bits come back, and it flie
   r.tick(700); // a moment to read it
   submit(r.stage().querySelector('.bbirth-name'));
   await r.settle();
-  await pastSite(r);
-  assert.equal(said(r), 'mybit_talk_bar', 'left empty: the name it has, and on');
-  assert.equal(barOf(r, 'off').getAttribute('aria-pressed'), 'true', 'hidden, as it is now');
-  assert.ok(r.document.activeElement === barOf(r, 'off'), 'the focus on what it has');
+  assert.equal(said(r), 'mybit_talk_site_on', 'left empty: the name it has, and on');
   const before = r.drawn.length;
-  barOf(r, 'full').click();
-  await r.settle();
-  assert.deepEqual(r.posts.map((p) => p.body), [{}, { place: 'topbar' }, { setup: true, met: true }], 'in a browser the bar is the last question');
-  assert.deepEqual(r.bars, ['full'], 'and the dashboard has that bar');
+  await pastSite(r);
+  assert.deepEqual(r.posts.map((p) => p.body), [{}, { setup: true, met: true }], 'in a browser its page is the last question');
+  assert.deepEqual(r.bars, [], 'the bar is left as it is');
   assert.deepEqual(r.events, [true, false, false], 'free before it flies, so its place can draw it');
   assert.ok(r.drawn.length > before, 'it flew');
   assert.equal(chip.classList.contains('bbirth-arriving'), false, 'and stands in its place');
@@ -371,7 +367,7 @@ test('its last answer: its place is saved, the other Bits come back, and it flie
   assert.equal(r.document.querySelector('canvas'), null);
 });
 
-test('in the app it asks about the other screens too: which ones and how it moves, never the dashboard\'s own', async () => {
+test('in the app it asks one thing more: whether it goes onto the other screens', async () => {
   const kept = {};
   const shell = { active: 'edge', displays: [{ id: 'edge', x: 0, y: 0 }, { id: 'left', x: -1920, y: 0, primary: true, name: 'Left' }, { id: 'right', x: 1920, y: 0, name: 'Right' }] };
   let name = '';
@@ -380,7 +376,6 @@ test('in the app it asks about the other screens too: which ones and how it move
     shell,
     answers: { '/api/bit/hatch': () => server(), '/api/bit/prefs': (body) => server(body), '/api/bit/name': (body) => { name = body.name; return server(); } },
   });
-  r.ctx.ScreenName = require('../js/alerts/screen-name.js'); // the names the first question gives them
   r.tell(egg());
   r.birth.open();
   r.stage().querySelector('[data-hatch]').click();
@@ -391,10 +386,6 @@ test('in the app it asks about the other screens too: which ones and how it move
   await r.settle();
   await pastSite(r);
   assert.deepEqual(r.posts.at(-1), { url: '/api/bit/name', body: { name: 'Nova' } });
-  assert.equal(said(r), 'mybit_talk_bar_named', 'by its new name');
-  barOf(r, 'minimal').click();
-  await r.settle();
-  assert.deepEqual(r.bars, [], 'the bar it has already: nothing switches');
   assert.equal(said(r), 'mybit_talk_desk', 'then the other screens');
   // Each answer is a drawing: Bit in the dashboard's bar in both, on the other screen's bottom bar only for yes.
   const onOther = (key) => buttonOf(r, key).querySelectorAll('.bbirth-desk-scr.is-other .bbirth-desk-bit').length;
@@ -403,48 +394,10 @@ test('in the app it asks about the other screens too: which ones and how it move
   assert.ok(r.document.activeElement === buttonOf(r, 'mybit_talk_desk_yes'));
   buttonOf(r, 'mybit_talk_desk_yes').click();
   await r.settle();
-  assert.equal(said(r), 'mybit_talk_how');
-  assert.equal(r.stage().querySelector('.bbirth-tip').textContent, 'mybit_talk_drag', 'it says it can be dragged and sized');
-  const titles = r.stage().querySelectorAll('.bbirth-talk .bitc-choice-title').map((n) => n.textContent);
-  assert.deepEqual(titles, ['mybit_desk_screens', 'mybit_roam'], 'which screens and how it moves, nothing more');
-  const screens = () => r.stage().querySelectorAll('.bbirth-talk .bitc-choice')[0].querySelectorAll('button');
-  assert.deepEqual(screens().map((b) => b.textContent), ['Left, main', 'Right'], 'never the screen of the dashboard itself');
-  assert.ok(screens().every((b) => b.getAttribute('aria-pressed') === 'true'), 'every one to begin with');
-  buttonOf(r, 'Right').click();
-  await r.settle();
-  assert.deepEqual(r.posts.at(-1).body, { deskScreens: ['left'] });
-  assert.equal(buttonOf(r, 'Right').getAttribute('aria-pressed'), 'false', 'the rows follow the answer');
-  buttonOf(r, 'mybit_roam_walk').click();
-  await r.settle();
-  assert.deepEqual(r.posts.at(-1).body, { roam: 'walk' });
-  assert.equal(r.stage().querySelectorAll('.bbirth-talk button').filter((b) => b.classList.contains('is-main')).length, 1, 'Done the only solid button');
-  buttonOf(r, 'mybit_guide_done').click();
-  await r.settle();
   r.runTimers();
   await r.settle();
-  assert.deepEqual(r.posts.at(-1).body, { setup: true, met: true });
+  assert.deepEqual(r.posts.slice(2).map((p) => p.body), [{ setup: true, met: true }], 'yes is the last answer, and the default already');
   assert.equal(r.stage(), null);
-});
-
-test('one other screen only: nothing to pick there, so it asks only how it moves', async () => {
-  const kept = {};
-  const shell = { active: 'edge', displays: [{ id: 'edge', x: 0, y: 0 }, { id: 'left', x: -1920, y: 0, primary: true }] };
-  const r = rig({ shell, answers: hatches({ '/api/bit/prefs': (body) => ({ ok: true, bit: born(Object.assign(kept, { desk: 'all', roam: 'mix' }, kept, body)) }) }) });
-  r.tell(egg());
-  r.birth.open();
-  r.stage().querySelector('[data-hatch]').click();
-  await r.settle();
-  r.runTimers();
-  r.tick(700);
-  submit(r.stage().querySelector('.bbirth-name'));
-  await r.settle();
-  await pastSite(r);
-  barOf(r, 'full').click();
-  await r.settle();
-  buttonOf(r, 'mybit_talk_desk_yes').click();
-  await r.settle();
-  assert.equal(said(r), 'mybit_talk_how_one');
-  assert.deepEqual(r.stage().querySelectorAll('.bbirth-talk .bitc-choice-title').map((n) => n.textContent), ['mybit_roam']);
 });
 
 test('a laptop alone: one screen drawn, the dashboard a window on it, and no word of another screen', async () => {
@@ -460,8 +413,6 @@ test('a laptop alone: one screen drawn, the dashboard a window on it, and no wor
   submit(r.stage().querySelector('.bbirth-name'));
   await r.settle();
   await pastSite(r);
-  barOf(r, 'full').click();
-  await r.settle();
   assert.equal(said(r), 'mybit_talk_desk_one', 'the bottom of your screen, not of your screens');
   for (const key of ['mybit_talk_desk_no', 'mybit_talk_desk_yes']) {
     const card = buttonOf(r, key);
@@ -470,10 +421,6 @@ test('a laptop alone: one screen drawn, the dashboard a window on it, and no wor
   }
   const onBar = (key) => buttonOf(r, key).querySelectorAll('.bbirth-desk-scr.is-one > .bbirth-desk-bit.is-task').length;
   assert.deepEqual([onBar('mybit_talk_desk_no'), onBar('mybit_talk_desk_yes')], [0, 1]);
-  buttonOf(r, 'mybit_talk_desk_yes').click();
-  await r.settle();
-  assert.equal(said(r), 'mybit_talk_how_one');
-  assert.equal(r.stage().querySelector('.bbirth-tip').textContent, 'mybit_talk_drag_one', 'no other screen to drag it onto');
 });
 
 test('only in the dashboard: it stays off the other screens and goes to its place', async () => {
@@ -489,18 +436,16 @@ test('only in the dashboard: it stays off the other screens and goes to its plac
   submit(r.stage().querySelector('.bbirth-name'));
   await r.settle();
   await pastSite(r);
-  barOf(r, 'off').click();
-  await r.settle();
-  assert.equal(said(r), 'mybit_talk_desk', 'hidden in the dashboard, it can still go out');
+  assert.equal(said(r), 'mybit_talk_desk');
   buttonOf(r, 'mybit_talk_desk_no').click();
   await r.settle();
   r.runTimers();
   await r.settle();
-  assert.deepEqual(r.posts.slice(1).map((p) => p.body), [{ place: 'off' }, { desk: 'off' }, { setup: true, met: true }]);
+  assert.deepEqual(r.posts.slice(1).map((p) => p.body), [{ desk: 'off' }, { setup: true, met: true }]);
   assert.equal(r.stage(), null);
 });
 
-// 'Widgets only': no dashboard to stand in, so no bar; the hidden page that stands in for it draws Bit on the
+// 'Widgets only': no dashboard to stand in; the hidden page that stands in for it draws Bit on the
 // desktop (desk-driver.js), so after its name it asks only that, in words with no dashboard in them.
 function widgetsOnly(shell) {
   const kept = {};
@@ -531,14 +476,14 @@ test('widgets only: after its name only the desktop, every screen free; no is Do
   submit(r.stage().querySelector('.bbirth-name'));
   await r.settle();
   await pastSite(r);
-  assert.equal(said(r), 'mybit_talk_desk_free', 'no bar to ask about, no dashboard in its words');
+  assert.equal(said(r), 'mybit_talk_desk_free', 'no dashboard in its words');
   assert.equal(r.stage().querySelectorAll('.bbirth-desk-scr.is-dash, .bbirth-desk-win').length, 0, 'no dashboard drawn');
   assert.ok(buttonOf(r, 'mybit_talk_desk_yes_free'));
   buttonOf(r, 'mybit_talk_desk_no_free').click();
   await r.settle();
   r.runTimers();
   await r.settle();
-  assert.deepEqual(r.posts.slice(1).map((p) => p.body), [{ desk: 'off' }, { setup: true, met: true }], 'no bar');
+  assert.deepEqual(r.posts.slice(1).map((p) => p.body), [{ desk: 'off' }, { setup: true, met: true }]);
   assert.equal(r.birth.showing(), false, 'it lets the page go');
   assert.ok(r.stage(), 'and stays on screen until the page is gone: no dashboard in between');
   assert.equal(r.stage().classList.contains('is-leaving'), false);
@@ -568,9 +513,6 @@ test('on a Mac with a notch the question says the notch, and the picture draws i
   assert.equal(said(r), 'mybit_talk_desk_free_notch');
   assert.ok(r.stage().querySelector('.bbirth-desk-notch.is-island'), 'the yes picture: the black grown around the camera');
   assert.ok(r.stage().querySelector('.bbirth-desk-bit.is-notch'), 'Bit in it');
-  buttonOf(r, 'mybit_talk_desk_yes_free').click();
-  await r.settle();
-  assert.equal(r.stage().querySelector('.bbirth-tip').textContent, 'mybit_talk_notch_tip', 'it stays there, and the Dock is chosen in its room');
 });
 
 test('a name the hub refuses says so and the question stays', async () => {
@@ -666,14 +608,12 @@ test('on the site by default: it says so with its number, Keep me there sends no
   const before = r.posts.length;
   buttonOf(r, 'mybit_talk_site_keep').click();
   await r.settle();
-  assert.equal(r.posts.length, before);
-  assert.equal(said(r), 'mybit_talk_bar');
+  assert.deepEqual(r.posts.slice(before).map((p) => p.body), [DONE], 'nothing sent about the page: the talk is over');
 
   const hid = await atSite(born(), { '/api/bit/publish': { ok: true, bit: { ...born(), shown: false, page: '' } } });
   buttonOf(hid, 'mybit_talk_site_hide').click();
   await hid.settle();
-  assert.deepEqual(hid.posts.at(-1), { url: '/api/bit/publish', body: { public: false } });
-  assert.equal(said(hid), 'mybit_talk_bar');
+  assert.deepEqual(hid.posts.slice(-2).map((p) => p.body), [{ public: false }, DONE]);
 });
 
 test('not up yet: it asks; Put me up shows it, and Not now with no hub keeps the answer here', async () => {
@@ -682,15 +622,13 @@ test('not up yet: it asks; Put me up shows it, and Not now with no hub keeps the
   assert.equal(said(r), 'mybit_talk_site_ask');
   buttonOf(r, 'mybit_talk_site_show').click();
   await r.settle();
-  assert.deepEqual(r.posts.at(-1).body, { public: true });
-  assert.equal(said(r), 'mybit_talk_bar');
+  assert.deepEqual(r.posts.slice(-2).map((p) => p.body), [{ public: true }, DONE]);
 
   const later = await atSite(off, { '/api/bit/prefs': { ok: true, bit: off } });
   buttonOf(later, 'mybit_site_later').click();
   await later.settle();
-  assert.deepEqual(later.posts.slice(-2).map((p) => p.url), ['/api/bit/publish', '/api/bit/prefs']);
-  assert.deepEqual(later.posts.at(-1).body, { siteAsked: true });
-  assert.equal(said(later), 'mybit_talk_bar');
+  assert.deepEqual(later.posts.slice(-3).map((p) => p.url), ['/api/bit/publish', '/api/bit/prefs', '/api/bit/prefs']);
+  assert.deepEqual(later.posts.slice(-2).map((p) => p.body), [{ siteAsked: true }, DONE]);
 
   const stuck = await atSite(off);
   buttonOf(stuck, 'mybit_talk_site_show').click();
@@ -701,5 +639,5 @@ test('not up yet: it asks; Put me up shows it, and Not now with no hub keeps the
 
 test('a Bit born here has no page: from its name straight to its place', async () => {
   const r = await atSite({ ...born(), number: null, local: true, shown: false, page: '' });
-  assert.equal(said(r), 'mybit_talk_bar');
+  assert.deepEqual(r.posts.at(-1).body, DONE);
 });

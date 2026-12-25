@@ -374,7 +374,7 @@
   function openPalette(pageId, anchorEl, opts) {
     closePalette();
     const layout = getDashboardLayout();
-    const tabTarget = opts && opts.tabTargetMember;
+    const { tabTargetMember: tabTarget, pageFor = () => pageId } = opts || {};   // pageFor: where it goes, decided when one is picked (edit-dashboard.js)
     const remoteConfigured = () => !!(window.RemoteControl && window.RemoteControl.isConfigured());
     // The second screen is a Windows Indirect Display Driver and the Bluetooth phone is
     // declared on Windows only (transfer/phone.js); on macOS or Linux either would be a
@@ -515,14 +515,14 @@
     const pickBuiltin = (id) => {
       closePalette(); window.XenonUsageMarks?.mark('start.widget');   // picked by the person: first week (usage-marks)
       if (tabTarget) { if (tg) tg.addAsTab(id, tabTarget); }
-      else if (window.DashboardGrid) window.DashboardGrid.addWidgetToPage(id, pageId);
+      else if (window.DashboardGrid) window.DashboardGrid.addWidgetToPage(id, pageFor());
     };
     const pickPackage = (pkgId) => {
       closePalette(); window.XenonUsageMarks?.mark('start.widget');
       const C = CW();
       if (!C) return;
       if (tabTarget) C.addAsTab(pkgId, tabTarget);
-      else C.addToPage(pkgId, pageId);
+      else C.addToPage(pkgId, pageFor());
     };
     const pickMove = (id) => { closePalette(); if (tg) tg.addAsTab(id, tabTarget, { move: true }); };
     // A bundled example is installed first, then placed like any Store widget.
@@ -532,7 +532,7 @@
       if (!C || typeof C.installExample !== 'function') return;
       try { await C.installExample(id); await C.getPackages(true); } catch { return; }
       if (tabTarget) C.addAsTab(id, tabTarget);
-      else C.addToPage(id, pageId);
+      else C.addToPage(id, pageFor());
     };
     const examples = () => {
       const C = CW();
@@ -598,7 +598,7 @@
     };
     // The saved presets, first under All: a tile someone set up is what they look for.
     const mine = () => (filter === 'all' && window.MyPresets
-      ? window.MyPresets.pickerItems({ tabTarget, pageId, builtins, close: closePalette }) : []);
+      ? window.MyPresets.pickerItems({ tabTarget, pageFor, builtins, close: closePalette }) : []);
     const render = () => {
       paintFilters();
       pop.textContent = '';

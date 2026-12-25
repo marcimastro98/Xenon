@@ -5,12 +5,15 @@
 // row of Settings, Screens and of General, Dashboard, and Bit's first starter (js/ai/bit-welcome.js).
 //
 // It also keeps the guide of a new install: until the person has edited the dashboard once, the
-// Minimal bar's right rail stays out with its buttons named (js/topbar/topbar-minimal.js). Somebody
-// who skipped the first run thought editing took Bit and a subscription (Discord, 23 Dec 2026): the
-// button was behind a handle, and Bit was the biggest thing on the screen. `editGuide` goes
-// '' -> 'on' (the first run's end) -> 'done', never back: an update never opens anybody's rail.
+// Minimal bar's right rail stays out with its buttons named (js/topbar/topbar-minimal.js), and Bit
+// shows how to add the first widget (js/first-run/first-widget.js, loaded only while the guide is
+// on). Somebody who skipped the first run thought editing took Bit and a subscription (Discord,
+// 23 Dec 2026): the button was behind a handle, and Bit was the biggest thing on the screen.
+// `editGuide` goes '' -> 'on' (the first run's end) -> 'done' (they went in and out of edit mode, or
+// closed the rail), never back: an update never opens anybody's rail.
 (() => {
   const ROW_CLASS = 'settings-edit-dashboard-row';
+  const COACH = 'js/first-run/first-widget.js';
 
   const settings = () => (typeof hubSettings === 'object' && hubSettings ? hubSettings : null);
 
@@ -26,6 +29,24 @@
     if (!available()) return;
     if (typeof closeSettings === 'function') closeSettings();
     setDashboardLayoutEditMode(true);
+  }
+
+  // The smallest tile a page can take: with a gap for it, a new widget fits without making the others smaller.
+  const SMALLEST_TILE = Object.freeze({ w: 6, h: 4 });
+
+  /**
+   * "Add widget" in the dock, always there while editing. The "+" of a page is its empty space, and a page
+   * with none, as every starter page is, had no way at all to add one (25 Dec 2026). The widget goes on this
+   * page, on the next one with room, or on a new one: never by squeezing every tile already there.
+   */
+  function addWidget() {
+    const here = window.DashboardPager?.getCurrentPage?.() || dashboardPagesList()[0].id;
+    const pageFor = () => {
+      const pages = dashboardPagesList();
+      const from = Math.max(0, pages.findIndex((page) => page.id === here));
+      return pages.slice(from).find((page) => window.DashboardGrid.fitsOnPage(page.id, SMALLEST_TILE))?.id || addDashboardPage() || here;
+    };
+    window.DashboardPalette?.open(here, null, { pageFor });
   }
 
   // ── The guide ──────────────────────────────────────────────────
@@ -46,13 +67,30 @@
     if (guiding()) saveGuide('done');
   }
 
+  /** Edit mode went on or off (edit-mode.js): Bit goes on from there, and once out the way in is known. */
+  function editing(on) {
+    if (!guiding()) return;
+    if (!on) { endGuide(); return; }
+    window.TopbarMinimal?.syncGuide();
+    window.FirstWidget?.show();
+  }
+
+  let coach = null;
+  function loadCoach() {
+    if (coach) return;
+    coach = document.createElement('script');
+    coach.src = COACH;
+    document.head.append(coach);
+  }
+
   // The right rail of the Minimal bar during the guide. The stored open/closed choice is not
   // written. When it ends the names go and the idle countdown tucks the rail away in plain sight,
   // so the person sees which handle it is behind. Meanwhile the page makes room for it
   // (--edit-guide-w): over a tile it would hide what they are meant to read.
   let guideSize = null;
   function guideRail(rail, { open: bringOut, letGo }) {
-    const on = guiding();
+    if (guiding()) loadCoach();
+    const on = guiding() && !document.body.classList.contains('layout-editing');   // there, the way in is behind them
     document.body.classList.toggle('edit-guide', on);   // the full bar's button too (Topbar.css)
     if (!rail) return;
     const was = rail.classList.contains('is-guide');
@@ -121,5 +159,5 @@
       .observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
   }
 
-  window.EditDashboard = { available, open, guiding, startGuide, endGuide, guideRail };
+  window.EditDashboard = { available, open, addWidget, guiding, startGuide, endGuide, editing, guideRail };
 })();

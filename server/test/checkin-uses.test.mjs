@@ -41,6 +41,7 @@ function rig({
     DashboardPager: { isOnCurrentPage: () => mediaHere, goToPageOf: (el) => { went.push(el); return true; } },
     BitMessages: { kind: (name, parts) => kinds.set(name, parts), firstLine: (s) => s, file: async () => false },
     addEventListener() {},
+    dispatchEvent() {},
     t: (k) => 'T:' + k,
   };
   const fetch = async (url, opts = {}) => {
@@ -58,7 +59,7 @@ function rig({
     throw new Error('unexpected ' + url);
   };
   const ctx = {
-    window, document, console, fetch, SERVER: '',
+    window, document, console, fetch, SERVER: '', CustomEvent: class {},
     hubSettings: { layers: { widgets: placed } },
     mediaData: playing ? { active: true, title: 'Song' } : null,
     setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },

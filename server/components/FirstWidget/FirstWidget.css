@@ -1,0 +1,40 @@
+/* A new install's first widget (js/first-run/first-widget.js): Bit's card (components/BitMessage), small,
+   beside the button it speaks of, with a tip toward it. Under every window, over the dashboard.
+   One colour for its border, its tip and the button's ring: the accent, drawn toward the text's
+   colour so that it stands out on a light page too. */
+.fw-coach, .is-coached { --fw-ring: color-mix(in srgb, var(--accent) 60%, var(--text)); }
+.bm-card.fw-coach {
+  inset: auto; margin: 0; z-index: 1100;
+  width: min(380px, calc(calc(100vw * var(--xe-vp, 1)) - 24px)); max-height: none; overflow: visible;
+  border: 2px solid var(--fw-ring);
+  visibility: hidden; opacity: 0;
+}
+.bm-card.fw-coach.is-up { visibility: visible; opacity: 1; transition: opacity 180ms ease-out; }
+.fw-coach .bm-head { padding: 14px 16px 0 12px; }
+.fw-coach .fw-name { font-weight: 700; white-space: nowrap; }
+.fw-coach .bm-title .fw-name { font-weight: inherit; color: var(--fw-ring); } /* bold already: the ring's colour */
+:root[data-style] .bm-card.fw-coach:not(.is-face) { border-color: var(--fw-ring); } /* liquid-sheets.css has its own */
+.fw-coach .bm-line { margin-top: 4px; font-size: 16px; line-height: 1.35; color: var(--wn-text); text-wrap: pretty; }
+.fw-coach .bm-foot { padding: 6px 8px 8px; }
+
+/* The tip: a square on its corner, half of it out of the side by the button. */
+.fw-coach::after {
+  content: ''; position: absolute; width: 16px; height: 16px; background: var(--fw-ring);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.fw-coach[data-side='over']::after { display: none; }
+.fw-coach:is([data-side='below'], [data-side='above'])::after { left: clamp(12px, calc(var(--tip) - 8px), calc(100% - 28px)); }
+.fw-coach:is([data-side='left'], [data-side='right'])::after { top: clamp(12px, calc(var(--tip) - 8px), calc(100% - 28px)); }
+.fw-coach[data-side='below']::after { top: -10px; }
+.fw-coach[data-side='above']::after { bottom: -10px; }
+.fw-coach[data-side='left']::after { right: -10px; }
+.fw-coach[data-side='right']::after { left: -10px; }
+
+/* The button to press: a ring that blinks three times and stays. It never grows: the rail cuts what
+   leaves it, and in the dock the next button is 6px away. */
+.is-coached { outline: 3px solid var(--fw-ring); outline-offset: 2px; animation: fw-ring 900ms ease-in-out 3; }
+@keyframes fw-ring { 50% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .is-coached { animation: none; }
+  .bm-card.fw-coach.is-up { transition: none; }
+}

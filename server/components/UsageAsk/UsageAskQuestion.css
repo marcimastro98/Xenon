@@ -177,6 +177,14 @@
   .ua-card { padding: 9px 12px; }
   .ua-go { min-height: 44px; }
 }
+/* Half an Edge, or a small bar: Continue stays in the window, in the longest languages too. */
+@media (max-height: 480px) and (min-width: 901px) {
+  .ua-right { padding: 12px 18px; }
+  .ua-head h2 { font-size: 22px; }
+  .ua-sub { margin-top: 6px; line-height: 1.35; }
+  .ua-cards { margin-top: 8px; }
+  .ua-card { padding: 5px 12px; }
+}
 
 @media (max-width: 900px) {
   .ua-box { grid-template-columns: 1fr; }

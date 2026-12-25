@@ -27,8 +27,9 @@ const { ID_RE, cleanTime, cleanMessage, restoreMessage } = require('./bit-messag
 // Highest first, when several wait for the same day. A vote never takes the day
 // from anything else; the egg waiting to hatch goes before any ask.
 // The day-3 question first: it is due for a few days only, once in an install's life.
-// Desktop widgets offered to a dashboard-only install (js/first-run/desk-offer.js) go before the asks.
-const PRIORITY = { checkin: 9, hub: 8, drop: 7, sparks: 6, updates: 5, year: 4, bit: 4, desk: 3, support: 2, share: 1, rate: 0 };
+// Desktop widgets offered to a dashboard-only install (js/first-run/desk-offer.js) and the tips of the first
+// weeks (js/first-run/tips.js) go before the asks.
+const PRIORITY = { checkin: 10, hub: 9, drop: 8, sparks: 7, updates: 6, year: 5, bit: 5, desk: 4, tip: 3, support: 2, share: 1, rate: 0 };
 // Bit's own notes and its Sparks, held while Bit and the AI are switched off (settings.bitAi);
 // the notices about Xenon itself (news, drops, updates, the day-3 question) still come.
 const BIT_OWN = Object.freeze(['bit', 'sparks']);
@@ -103,6 +104,7 @@ function createBitMessages({ file, settings = () => ({}), onChange = () => {}, n
   function waiting(msg, surface, t) {
     if (msg.readAt || muted(msg)) return false;
     if (msg.expires && msg.expires <= t) return false;
+    if (surface === 'phone') return msg.kind !== 'tip';   // about the PC, done on the PC (js/first-run/tips.js)
     return surface !== 'screen' || msg.surface === 'any';
   }
 
@@ -131,7 +133,7 @@ function createBitMessages({ file, settings = () => ({}), onChange = () => {}, n
     await load();
     // A vote asked for is not something Bit told: it stays out of the chat.
     const told = state.messages.filter((m) => m.kind !== 'rate' && (m.shownAt || m.readAt)).sort((a, b) => b.at - a.at);
-    return { messages: told, next: pick(surface === 'screen' ? 'screen' : 'dashboard') };
+    return { messages: told, next: pick(surface === 'screen' || surface === 'phone' ? surface : 'dashboard') };
   }
 
   // A drop and an announcement about the same creation are one message, and the
@@ -154,11 +156,11 @@ function createBitMessages({ file, settings = () => ({}), onChange = () => {}, n
   }
 
   // What the feed or the catalog no longer offers is taken back, unless it was read;
-  // an unread list of updates gives way to the fresher one, and the egg's card
-  // goes once the Bit has hatched.
+  // an unread list of updates gives way to the fresher one, the egg's card
+  // goes once the Bit has hatched, and a tip when another one is due.
   function withdraw(live) {
     let changed = false;
-    for (const kind of ['hub', 'drop', 'updates', 'bit']) {
+    for (const kind of ['hub', 'drop', 'updates', 'bit', 'tip']) {
       const ids = live && live[kind];
       if (!Array.isArray(ids)) continue;
       const still = new Set(ids.slice(0, GONE_CAP));

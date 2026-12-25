@@ -804,7 +804,7 @@
       "id": "first-run",
       "area": "engine",
       "name": "First run",
-      "what": "Loader, welcome, first questions, starter layouts, the dashboard in a browser, the open key, one-time hints, first week.",
+      "what": "Loader, welcome, first questions, starter layouts, the open key, Bit's first-widget guide, hints and first weeks' tips.",
       "files": [
         "server/first-run/**",
         "server/usage-marks/**",
@@ -816,6 +816,7 @@
         "server/components/BootSplash/**",
         "server/components/XenonLoader/**",
         "server/components/GreetingSplash/**",
+        "server/components/FirstWidget/**",
         "server/assets/first-run/**",
         "server/js/first-run/**",
         "tools/first-run-journey/**",

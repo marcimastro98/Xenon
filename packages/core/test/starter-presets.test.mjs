@@ -10,7 +10,7 @@ const presets = require('../src/starter-presets.js');
 const { DASHBOARD_WIDGET_IDS, DEFAULT_DASHBOARD_LAYOUT } = require('../../../server/grid/layout-defaults.js');
 const { normalizeDashboardLayout } = require('../../../server/grid/layout-normalize.js');
 
-const ALL = { can: { fanControl: true, powerStatus: true, frameStats: true }, found: ['discord', 'gaming'] };
+const ALL = { can: { fanControl: true, powerStatus: true, frameStats: true }, found: ['discord', 'gaming', 'watts'] };
 const NONE = { can: {}, found: [] };
 const fresh = () => normalizeDashboardLayout(structuredClone(DEFAULT_DASHBOARD_LAYOUT));
 
@@ -58,7 +58,22 @@ test('a PC that lacks something loses the tile, not the place', () => {
   assert.equal(full.hud, true);
   // Fans and power both missing: the place takes the weather.
   assert.deepEqual(presets.resolve('monitoring', NONE).tiles, ['system', 'weather', 'disk', 'chat']);
-  assert.deepEqual(presets.resolve('monitoring', { can: { powerStatus: true }, found: [] }).tiles, ['system', 'power', 'disk', 'chat']);
+  assert.deepEqual(presets.resolve('monitoring', { can: {}, found: ['watts'] }).tiles, ['system', 'weather', 'power', 'disk', 'chat'], 'Energy alone would leave its column mostly empty');
+});
+
+// 25 Dec 2026, a first run on a Mac: the Energy tile opened on "No power readings available". A battery
+// or a power mode is not a reading of watts.
+test('a battery or a power mode does not bring the Energy tile: only watts really read do', () => {
+  assert.deepEqual(presets.resolve('monitoring', { can: { powerStatus: true }, found: [] }).tiles, ['system', 'weather', 'disk', 'chat']);
+});
+
+test('the picture of a preset is the one of what this PC gets', () => {
+  const picture = (id, facts) => presets.resolve(id, facts).picture;
+  assert.equal(picture('monitoring', ALL), 'monitoring');
+  assert.equal(picture('monitoring', { can: { fanControl: true }, found: [] }), 'monitoring', 'fans without watts');
+  assert.equal(picture('monitoring', { can: {}, found: ['watts'] }), 'monitoring-weather', 'the weather leads, Energy is a tab');
+  assert.equal(picture('monitoring', NONE), 'monitoring-weather');
+  for (const id of presets.IDS.filter((p) => p !== 'monitoring')) assert.equal(picture(id, NONE), id);
 });
 
 test('an unknown id is Essentials, and bad facts are no facts', () => {

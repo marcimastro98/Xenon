@@ -156,13 +156,14 @@ function applyDashboardLayoutWithTransition() {
 
 function setDashboardLayoutEditMode(enabled) {
   if (document.body.dataset.panel) return;
+  const was = dashboardLayoutEditing;
   dashboardLayoutEditing = !!enabled;
-  if (dashboardLayoutEditing) window.EditDashboard?.endGuide();
   // Leaving edit mode must dismiss the "+" add-widget palette immediately (it used
   // to linger until the next outside click).
   if (!dashboardLayoutEditing && window.DashboardPalette) window.DashboardPalette.close();
   if (window.DashboardGrid) window.DashboardGrid.setEditing(dashboardLayoutEditing);
   applyDashboardLayout();
+  if (was !== dashboardLayoutEditing) window.EditDashboard?.editing(dashboardLayoutEditing);
 }
 
 function toggleDashboardLayoutEditor() {

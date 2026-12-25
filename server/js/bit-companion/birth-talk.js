@@ -1,25 +1,25 @@
 'use strict';
 // A new Bit's first talk, on its birth stage (birth.js) right after its hello: its name, its page on
 // xenon-app.com (a Bit born with the hub's number is there by default, server/bit/publish.js showNew: it says so,
-// and a tap hides it), where it stands in the dashboard (the pictures of the two top bars, bar-pick.js) and, where
-// the shell draws it on the desktop (room-desk.js), whether it also goes out onto the other screens, which ones and
-// how it gets around there. With no dashboard ("widgets only") no bar.
+// and a tap hides it) and, where the shell draws it on the desktop (room-desk.js), whether it also goes out onto
+// the other screens. Which top bar, which screens and how it walks are not asked here: nobody can judge them
+// before having seen it about, and five questions in a row lost people (25 Dec 2026). It takes what most keep, and
+// a few days later says where they are (first-run/tips.js); its room's drawer has every choice from the start.
 // One short question at a time in its own words, and a tap answers and moves on. Each answer is saved when it
-// is given, through the same routes as its room, so Esc leaves with what is chosen so far; the room's drawer
-// has every choice afterwards.
+// is given, through the same routes as its room, so Esc leaves with what is chosen so far.
 (() => {
   const NAME_MAX = 24; // server/bit: a longer name is refused
   const SETTLE_MS = 600; // the hello moved on by itself: a tap meant for its Next may land on the name's
 
   const prefsNow = () => window.BitApp?.state()?.prefs || {};
   const outside = () => window.BitRoomDesk?.shown() === true;
-  // 'Widgets only': no dashboard to stand in, so after its name it asks only about the desktop, where the hidden
-  // page that replaces the dashboard draws it (desk-driver.js).
+  // 'Widgets only': no dashboard to stand in; on the desktop the hidden page that replaces the dashboard draws it
+  // (desk-driver.js).
   const noDashboard = () => window.UsageMode?.widgetsOnly(typeof hubSettings !== 'undefined' && hubSettings ? hubSettings.usageMode : '') === true;
   // Only a Bit with the hub's number has a page on the site.
   const hasPage = () => { const b = window.BitApp?.state(); return !!(b?.number && !b.local); };
   // What comes after its page, and after its name; null: the talk ends there.
-  const afterSite = () => (noDashboard() ? (outside() ? ask : null) : bar);
+  const afterSite = () => (outside() ? ask : null);
   const afterName = () => (hasPage() ? site : afterSite());
   const goOn = (t, step) => (step ? go(t, step) : t.end.done());
 
@@ -80,20 +80,6 @@
     const acts = makeEl('div', 'bitc-acts');
     acts.append(away, keep);
     return { line: say(shown ? 'mybit_talk_site_on' : 'mybit_talk_site_ask', { n: num(bit.number) }), parts: [acts], focus: keep };
-  }
-
-  // Where it stands in the dashboard: one tap on a picture, or Hidden, and on.
-  function bar(t) {
-    const { say } = t.u.hands;
-    const P = window.BitPanels?.parts;
-    const named = window.BitApp?.state()?.name;
-    const line = named ? say('mybit_talk_bar_named', { name: named }) : say('mybit_talk_bar');
-    const picked = () => (outside() ? go(t, ask) : t.end.done());
-    const box = window.BitBarPick && P
-      ? window.BitBarPick.build(prefsNow(), t.u.hands, { title: say('mybit_in_dashboard'), setPref: P.setPref, picked })
-      : null;
-    if (!box) return { line, parts: [button('bitc-seg-btn is-main', say('mybit_guide_next'), picked, t.u.hands.signal)] };
-    return { line, parts: [box], focus: box.querySelector('[aria-pressed="true"]') || box.querySelector('button') };
   }
 
   // This Bit, live, in a drawing.
@@ -164,7 +150,7 @@
     };
     const yes = card(true, noDashboard() ? 'mybit_talk_desk_yes_free' : 'mybit_talk_desk_yes', async () => {
       if (prefsNow().desk === 'off') await P?.setPref({ desk: 'all' }, t.u.hands);
-      go(t, how);
+      t.end.done();
     });
     const no = card(false, noDashboard() ? 'mybit_talk_desk_no_free' : 'mybit_talk_desk_no', async () => { await P?.setPref({ desk: 'off' }, t.u.hands); t.end.done(); });
     const row = makeEl('div', 'bbirth-desk');
@@ -172,31 +158,8 @@
     return { line: say(askLine()), parts: [row], focus: yes };
   }
 
-  // Out there: which screens (all of them to begin with, and only when there are two to pick from) and how
-  // it gets around; then Done.
-  function howParts(t) {
-    const P = window.BitPanels?.parts;
-    const p = prefsNow();
-    return { where: window.BitRoomDesk?.screensOf(p, t.u.hands, { setPref: P?.setPref }) || null, moves: P?.roam(p, t.u.hands) || null };
-  }
-  const howRows = (t) => Object.values(howParts(t)).filter(Boolean);
-
-  function how(t) {
-    const { say, signal } = t.u.hands;
-    const { where, moves } = howParts(t);
-    t.rows = makeEl('div', 'bbirth-rows');
-    t.rows.append(...[where, moves].filter(Boolean));
-    const acts = makeEl('div', 'bitc-acts');
-    acts.append(button('bitc-seg-btn is-main', say('mybit_guide_done'), () => t.end.done(), signal));
-    // Nothing else says it can be moved or sized; in the notch, that it stays there and where the Dock is chosen.
-    const tip = makeEl('p', 'bbirth-tip', say(notched() ? 'mybit_talk_notch_tip' : alone() ? 'mybit_talk_drag_one' : 'mybit_talk_drag'));
-    // With no screen to pick, it asks only how it moves: "where do I go" with nothing to choose read wrong.
-    return { line: say(where ? 'mybit_talk_how' : 'mybit_talk_how_one'), parts: [t.rows, tip, acts], focus: t.rows.querySelector('button') };
-  }
-
   // One step on the stage: its line in the balloon over its head, then what answers it; the focus on the first answer.
   function go(t, step) {
-    t.rows = null;
     const view = step(t);
     const box = makeEl('section', 'bbirth-where bbirth-talk');
     box.append(...view.parts);
@@ -206,27 +169,15 @@
     view.focus?.focus({ preventScroll: true });
   }
 
-  // A choice saved (the server's word): the rows again, since the screens follow what is picked, with the
-  // focus back on the same button.
-  function heard(t) {
-    if (!t.rows) return;
-    const at = [...t.rows.querySelectorAll('button')].indexOf(document.activeElement);
-    t.rows.replaceChildren(...howRows(t));
-    if (at >= 0) t.rows.querySelectorAll('button')[at]?.focus({ preventScroll: true });
-  }
-
   /**
    * Starts the talk on the stage, from its name.
    * @param {{ bubble: HTMLElement, words: HTMLElement, title: HTMLElement, note: HTMLElement, player?: { play: Function } | null,
    *   hands: { say: Function, num: Function, post: Function, told: Function, note: Function, signal: AbortSignal } }} u the stage
    * @param {{ done: () => void }} end what Done, or an answer that ends it, calls: the stage leaves
    * @param {{ auto?: boolean }} [opts] auto: the hello moved on by itself, not by its Next
-   * @returns {{ heard: () => void }} to be told when the Bit's state changes
    */
   function start(u, end, opts = {}) {
-    const t = { u, end, rows: null, auto: opts.auto === true };
-    go(t, name);
-    return { heard: () => heard(t) };
+    go({ u, end, auto: opts.auto === true }, name);
   }
 
   window.BitBirthTalk = Object.freeze({ start });

@@ -66,7 +66,7 @@ function makeDashboardDockDraggable(dock, bar) {
 }
 
 // Slim header row that stays visible even when the dock body is collapsed:
-// a drag grip, the expand/collapse toggle, and the Reset/Done actions — so
+// a drag grip, "Add widget", the expand/collapse toggle, and the Reset/Done actions — so
 // ending an edit never needs a re-expand, and the capsule can be dragged clear
 // of whatever you're editing.
 function buildDashboardDockBar(dock, collapsed) {
@@ -106,6 +106,7 @@ function buildDashboardDockBar(dock, collapsed) {
 
   bar.append(
     grip,
+    createDashboardChip('palette_title', 'palette_title', DASHBOARD_LAYOUT_ICONS.add, () => window.EditDashboard.addWidget(), 'layout-dock-add'),
     toggle,
     spacer,
     createDashboardChip('layout_reset', 'layout_reset', DASHBOARD_LAYOUT_ICONS.reset, resetDashboardLayout, 'danger'),

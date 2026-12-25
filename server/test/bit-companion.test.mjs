@@ -236,21 +236,10 @@ test('tapping its computer opens the stage of its birth, never its room; the Bit
   const sent = r.posts.length;
   stage.querySelectorAll('button').find((b) => b.textContent === 'mybit_talk_site_keep').click();
   await settle();
-  assert.equal(r.posts.length, sent);
-  // Then where it stands: the two bars as pictures with this Bit in them, or hidden.
-  assert.equal(stage.querySelector('.bbirth-say').textContent, 'mybit_talk_bar_named', 'by its new name');
-  const bars = stage.querySelectorAll('.bitc-bar-card');
-  assert.deepEqual(bars.map((b) => b.dataset.value), ['full', 'minimal']);
-  assert.deepEqual(bars.map((b) => b.querySelector('img').src), ['assets/bit/bar-full-en.webp', 'assets/bit/bar-minimal-en.webp']);
-  assert.ok(bars.every((b) => b.querySelector('.bitc-bar-bit svg')), 'its own Bit drawn in each');
-  assert.equal(bars[1].getAttribute('aria-pressed'), 'true', 'the bar the dashboard has now');
-  assert.ok(buttonIn(stage, 'mybit_place_off'), 'or hidden');
-  bars[0].click();
-  await settle();
-  assert.deepEqual(r.bars, ['full'], 'a picture is the bar too, and one tap ends the talk in a browser');
+  // Nothing about its page; the talk is over (birth.js `done`), and where it stands is never asked.
+  assert.deepEqual(r.posts.slice(sent).map((p) => p.body), [{ setup: true, met: true }]);
   r.runTimers();
   await settle();
-  assert.deepEqual(r.posts.at(-1).body, { setup: true, met: true }, 'in a browser there is nothing more to ask, and its room asks nothing');
   assert.equal(r.birth(), null, 'the stage goes');
   assert.ok(r.chip(), 'and the Bit is by the clock');
   assert.equal(r.chip().getAttribute('aria-label'), 'mybit_open');
@@ -817,7 +806,8 @@ test('a closed month is told once, as a message of Bit with its card; a new mont
 // ── room-setup.js: where to see it, how it moves on the other screens, what it can do; until it is done ──
 // Loaded on every page with a companion: its signs, the timer it waits on, the microphone, and the pocket's styles (a link, no src).
 const ALWAYS = ['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/timer-now.js', 'js/bit-companion/mic-now.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room-site.js', 'js/bit-companion/settings-room.js', 'shared/src/bit-ai-parked.js', 'shared/src/bit-ai-layout.js', 'js/bit-companion/bit-ai-switch.js', 'js/bit-companion/wardrobe-worn.js', 'shared/src/bit-sets.js', 'js/bit-companion/wardrobe-looks.js', 'js/bit-companion/wardrobe-pass.js'];
-const loaded = (head) => head.children.filter((n) => n.tag === 'script' && !ALWAYS.includes(n.src)).map((n) => n.src);
+const TIPS = 'js/first-run/tips.js'; // on the PC's own dashboard only: tested below
+const loaded = (head) => head.children.filter((n) => n.tag === 'script' && ![...ALWAYS, TIPS].includes(n.src)).map((n) => n.src);
 
 test('the guided setup is fetched only while it is due', () => {
   const tags = (r) => loaded(r.document.head);
@@ -1098,6 +1088,17 @@ test('Bit on the desktop is loaded only in the shell that can draw it, never in 
     const tags = loaded(document.head).filter((t) => t !== OFFER);
     assert.deepEqual(tags, want ? ['shared/src/bit-cells.js', 'shared/src/bit-cells-warp.js', 'js/bit-companion/desk-frames.js', 'js/bit-companion/desk-screens.js', 'js/bit-companion/desk-spot.js', 'js/bit-companion/desk-try.js', 'js/bit-companion/desk-stroll.js', 'js/bit-companion/desk.js'] : []);
     assert.equal(loaded(document.head).includes(OFFER), native, 'the desktop widgets offer: in the app only (first-run/desk-offer.js)');
+  }
+});
+
+test('the tips of the first weeks are loaded on the PC\'s own dashboard, never on a phone or a layer page', () => {
+  for (const [more, want] of [[{}, true], [{ __xenonRemote: true }, false], [{ isLayerPage: () => true }, false]]) {
+    const { document } = makeDom();
+    document.head = document.createElement('head');
+    const ctx = { console, document, window: null, addEventListener() {}, ...more };
+    ctx.window = ctx;
+    vm.runInNewContext(src('js/bit-companion/companion.js'), ctx);
+    assert.equal(document.head.children.some((n) => n.src === TIPS), want, JSON.stringify(Object.keys(more)));
   }
 });
 

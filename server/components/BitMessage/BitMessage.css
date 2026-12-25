@@ -50,7 +50,9 @@
   :is(.topbar-noisland, .topbar-hidden) > .bm-card.is-face .bm-bit { width: 34px; height: 32px; margin: 2px 0 0 8px; }
 }
 .bm-words { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.bm-title { font: 800 21px / 1.15 var(--wn-display); }
+.bm-title { font: 800 21px / 1.15 var(--wn-display); text-wrap: balance; }
+.bm-card:lang(ko) { word-break: keep-all; } /* Korean at spaces, not mid-word */
+.bm-card:lang(ja) { word-break: auto-phrase; line-break: strict; } /* Japanese between phrases where the engine can (Chromium), never before a small kana */
 .bm-line { margin-top: 2px; font: 400 15px / 1.3 var(--wn-body); color: var(--wn-text-2); }
 
 .bm-media { aspect-ratio: 16 / 9; max-height: calc(40vh * var(--xe-vp, 1)); width: 100%; overflow: hidden; border-radius: 9px 9px 0 0; background: var(--wn-paper-3); }

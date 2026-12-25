@@ -15,7 +15,7 @@ export function pointAtHub(text, port) {
 
 // The data-only writes a first run makes. Everything else that is not a GET is refused: a page
 // on a copy has registered this PC's logon task before (POST /startup/auto-open).
-const WRITES = new Set(['/settings', '/api/bit/hatch', '/api/bit/prefs', '/api/bit/name', '/api/usage/mark', '/actions/run']);
+const WRITES = new Set(['/settings', '/api/bit/hatch', '/api/bit/prefs', '/api/bit/name', '/api/usage/mark', '/actions/run', '/hints/seen']);
 
 /** May this request go through to the copy at `base`? */
 export function mayPass({ method, url, body = '' }, base) {
@@ -28,7 +28,7 @@ export function mayPass({ method, url, body = '' }, base) {
 }
 
 const GAP_MS = 250; // longer than this between the question and the stage: the dashboard showed in between
-const PLACE = { full: 'topbar', minimal: 'topbar', off: 'off' };
+const PLACE = 'topbar'; // beside the clock: nothing in the first run asks where it stands
 
 /**
  * What is wrong with a finished journey; empty when it went as a new install should.
@@ -36,7 +36,7 @@ const PLACE = { full: 'topbar', minimal: 'topbar', off: 'off' };
  * computer hatches it, once (with the hub down it cannot: the stage says so and is closed); the talk keeps its
  * name and answers, and nothing opens by itself again (prefs.met, prefs.setup).
  * @param {{ stages: {name: string, open: string, want?: string}[], after: any, reload: any, handoff?: { gapMs: number|null, over: string[] }, posts: string[], hubCalls: string[], errors: string[] }} seen
- * @param {{ preset: string, mode: string, hubDown?: boolean, bar?: string, desk?: string }} asked
+ * @param {{ preset: string, mode: string, hubDown?: boolean, desk?: string }} asked
  */
 export function problems(seen, asked) {
   const out = [];
@@ -79,8 +79,7 @@ function bitProblems(bit, asked) {
   if (bit.setup !== true) out.push('the talk is not marked done (prefs.setup)');
   if (bit.name !== NAME) out.push(`its name is ${JSON.stringify(bit.name)}, not ${NAME}`);
   if (asked.mode === 'widgets') return out; // no dashboard: its name is all it asks
-  const bar = asked.bar || 'full';
-  if (bit.place !== PLACE[bar]) out.push(`its place is ${JSON.stringify(bit.place)} after "${bar}"`);
+  if (bit.place !== PLACE) out.push(`its place is ${JSON.stringify(bit.place)}, not ${PLACE}`);
   const desk = (asked.desk || 'yes') === 'yes' ? 'all' : 'off';
   if (bit.desk !== desk) out.push(`desk is ${JSON.stringify(bit.desk)} after "${asked.desk || 'yes'}"`);
   return out;

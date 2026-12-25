@@ -225,7 +225,7 @@ body.low-power-gpu .grid-stack-item[data-tile-thin][data-tile-glass] { --panel-a
 .grid-stack > .grid-stack-item > .ui-resizable-handle { display: none; }
 .layout-editing .grid-stack > .grid-stack-item > .ui-resizable-se,
 .layout-editing .grid-stack > .grid-stack-item > .ui-resizable-nw {
-  display: block; width: 22px; height: 22px; z-index: 52;
+  display: block; width: 22px; height: 22px; z-index: 52 !important; /* GridStack's inline 100 put it over the dock (56), on Done */
   border: 1px solid rgba(var(--accent-rgb), 0.55); border-radius: 7px;
   background: rgba(6, 10, 10, 0.9); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
   transform: none; touch-action: none;

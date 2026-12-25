@@ -48,7 +48,8 @@
 
   async function view() {
     try {
-      const res = await fetch(`${base()}/bit/messages?surface=${SURFACE}`, { cache: 'no-store' });
+      const surface = window.__xenonRemote ? 'phone' : SURFACE;
+      const res = await fetch(`${base()}/bit/messages?surface=${surface}`, { cache: 'no-store' });
       return res.ok ? await res.json() : null;
     } catch { return null; }
   }
@@ -84,6 +85,8 @@
   }
 
   function offSwitch(msg) {
+    const own = kinds.get(msg.kind)?.off;
+    if (own) return own();
     if (msg.kind !== 'hub' && msg.kind !== 'drop') return null;
     if (SCREEN) return { label: tr('drop_where_off'), run: () => sheet({ open: 'settings', cat: 'general' }) };
     if (msg.kind === 'hub' && window.HubMessages) return { label: tr('hubmsg_optout'), run: window.HubMessages.mute };
@@ -263,14 +266,15 @@
   // The card's one line from a longer text: its first sentence, or its start.
   function firstLine(text) {
     const words = String(text || '').trim();
-    const sentence = /^.{12,}?[.!?](?=\s|$)/.exec(words);
+    const sentence = /^.{12,}?(?:[.!?](?=\s|$)|[。！？])/.exec(words);
     const line = sentence ? sentence[0] : words;
     if (line.length <= LINE_MAX) return line;
     return `${line.slice(0, LINE_MAX).replace(/\s+\S*$/, '')}…`;
   }
 
   const file = async (messages, live) => !!(await post('/bit/messages/file', { messages, live }));
-  const told = async () => { const data = await view(); return data && Array.isArray(data.messages) ? data.messages : []; };
+  // null when the engine did not answer: not the same as nothing told.
+  const told = async () => { const data = await view(); return Array.isArray(data?.messages) ? data.messages : null; };
   const kind = (name, parts) => { kinds.set(name, parts); };
 
   // On screen right now, not through the inbox: HubMessages._preview and app-shots.

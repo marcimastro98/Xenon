@@ -178,7 +178,7 @@ test('with auto-hide off nothing is ever tucked away', () => {
 // A new install's guide (js/dashboard-layout/edit-dashboard.js) keeps the right rail out.
 function guide() {
   const env = {
-    window: {}, document: { body: null, documentElement: fakeEl(), getElementById: () => null },
+    window: {}, document: { body: null, documentElement: fakeEl(), getElementById: () => null, createElement: () => ({}), head: { append() {} } },
     hubSettings: { editGuide: 'on' }, normalizeSettings: (s) => s, saveHubSettings() {}, setDashboardLayoutEditMode() {},
     ResizeObserver: class { observe() {} disconnect() {} },
   };

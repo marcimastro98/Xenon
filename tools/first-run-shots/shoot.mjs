@@ -42,8 +42,9 @@ export const DASHBOARDS = [
 ];
 // The starter layouts as a PC that has everything gets them, on a wide screen, an Edge and a screen stood upright.
 // Essentials is the default layout: the pictures above are its own. Kept smaller than those:
-// there are twelve, and they only have to tell one layout from another.
-export const PRESET_PICTURES = starter.IDS.filter((id) => id !== 'essentials');
+// there are fifteen, and they only have to tell one layout from another. The last is PC
+// monitoring on a PC with no fans to read.
+export const PRESET_PICTURES = [...starter.IDS.filter((id) => id !== 'essentials'), 'monitoring-weather'];
 // The last field is how many large keys the Deck's tile holds at that shape (measured in the app,
 // js/starter-presets/starter-page.js deckRoom): the picture's Deck fills it as a new one would.
 export const PRESET_SHAPES = [
@@ -56,7 +57,8 @@ export const PRESET_WIDGETS = [
   ['tasks', { x: 0, y: 0.1, w: 0.33, h: 0.5 }],
   ['calendar', { x: 0.335, y: 0.1, w: 0.33, h: 0.5 }],
 ];
-const EVERYTHING = { can: { fanControl: true, powerStatus: true, frameStats: true }, found: ['discord'] };
+const EVERYTHING = { can: { fanControl: true, frameStats: true }, found: ['discord', 'watts'] };
+const FACTS = { 'monitoring-weather': { can: {}, found: [] } };
 export const DESK = ['desk', 1280];
 // The same desktop as a Mac shows it (menu bar, Dock): the first question shows it on macOS.
 export const DESK_MAC = ['desk-mac', 1280];
@@ -104,8 +106,9 @@ export async function toWebp(browser, png, width, rect = { x: 0, y: 0, w: 1, h: 
 // The scene of a starter layout: its page on the default layout, and the invented data of its
 // tiles. A tile whose own picture is shot out of the grid (`crop`) keeps the demo's data: its
 // fixture would lift it off the page.
-function presetScene(id, room) {
-  const resolved = starter.resolve(id, EVERYTHING);
+function presetScene(name, room) {
+  const resolved = starter.resolve(name.split('-')[0], FACTS[name] || EVERYTHING);
+  if (resolved.picture !== name) throw new Error(`${name}: these facts give the picture ${resolved.picture}`);
   const layout = normalizeDashboardLayout(structuredClone(DEFAULT_DASHBOARD_LAYOUT));
   starter.firstPage(layout, resolved.page);
   // A layout with a Deck shows the keys it starts with (English titles), not the demo's own.

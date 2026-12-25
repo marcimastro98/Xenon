@@ -14,6 +14,8 @@ test('GridStack builds a top-left and a bottom-right handle', () => {
 
 test('both handles are shown while editing, the top-left one under the edit bar', () => {
   assert.match(CSS, /\.layout-editing \.grid-stack > \.grid-stack-item > \.ui-resizable-se,\s*\.layout-editing \.grid-stack > \.grid-stack-item > \.ui-resizable-nw \{\s*display: block;/);
+  // GridStack's own inline z-index (100) put the corner over the layout dock (56), on Done.
+  assert.match(CSS, /z-index: 52 !important;/);
   assert.match(CSS, /> \.ui-resizable-nw \{ left: 4px; top: 46px; \}/,
     'the corner itself holds the edit bar buttons');
   assert.match(CSS, /\.island-clear > \.ui-resizable-nw \{\s*top: calc\(var\(--island-clear, 0px\) \+ 39px\);/,

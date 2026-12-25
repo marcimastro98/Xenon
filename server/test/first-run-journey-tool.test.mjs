@@ -49,8 +49,8 @@ const ASKED = { preset: 'gaming', mode: 'dashboard' };
 test('a first run that went as it should has no problems', () => {
   assert.deepEqual(problems(good(), ASKED), []);
   const off = good();
-  for (const s of [off.after, off.reload]) Object.assign(s.bit, { place: 'off', desk: 'off' });
-  assert.deepEqual(problems(off, { ...ASKED, bar: 'off', desk: 'no' }), [], 'hidden, and only in the dashboard');
+  for (const s of [off.after, off.reload]) Object.assign(s.bit, { desk: 'off' });
+  assert.deepEqual(problems(off, { ...ASKED, desk: 'no' }), [], 'only in the dashboard');
   const widgets = good();
   for (const s of [widgets.after, widgets.reload]) Object.assign(s, { usageMode: 'widgets' }, { bit: { ...s.bit, desk: 'off' } });
   widgets.posts[0] = '/api/usage/mark {"id":"start.mode.widgets"}';
@@ -78,7 +78,7 @@ test('each thing that can go wrong is named', () => {
   assert.match(said((s) => { s.after.bit.hatched = false; }), /after: the egg did not hatch on its tap/);
   assert.match(said((s) => { s.after.bit.setup = false; }), /after: the talk is not marked done/);
   assert.match(said((s) => { s.reload.bit.name = ''; }), /reload: its name is "", not Nova/);
-  assert.match(said((s) => { s.after.bit.place = 'off'; }), /its place is "off" after "full"/);
+  assert.match(said((s) => { s.after.bit.place = 'off'; }), /its place is "off", not topbar/);
   assert.match(said((s) => { s.after.bit.desk = 'off'; }), /desk is "off" after "yes"/);
   assert.match(said((s) => { s.after.bit = null; }), /after: Bit was not read/);
   assert.match(said((s) => { s.reload = null; }), /reload: nothing was read/);
@@ -98,13 +98,12 @@ test('the stand-in hub hatches, counts and refuses the rest', () => {
 });
 
 test('the arguments are read, and a wrong one starts nothing', () => {
-  assert.deepEqual(readArgs(['copy', '3057']), { folder: 'copy', port: '3057', preset: 'gaming', mode: 'dashboard', hubDown: false, later: '', bar: 'full', desk: 'yes', screens: 'edge', out: path.join('copy', 'shots') });
+  assert.deepEqual(readArgs(['copy', '3057']), { folder: 'copy', port: '3057', preset: 'gaming', mode: 'dashboard', hubDown: false, later: '', desk: 'yes', screens: 'edge', out: path.join('copy', 'shots') });
   assert.deepEqual(readArgs(['--preset', 'work', 'copy', '3057', '--hub-down', '--mode', 'widgets', '--out', 'o']),
-    { folder: 'copy', port: '3057', preset: 'work', mode: 'widgets', hubDown: true, later: '', bar: 'full', desk: 'yes', screens: 'edge', out: 'o' });
-  assert.deepEqual([readArgs(['copy', '3057', '--bar', 'off', '--desk', 'no'])].map((a) => [a.bar, a.desk]), [['off', 'no']]);
+    { folder: 'copy', port: '3057', preset: 'work', mode: 'widgets', hubDown: true, later: '', desk: 'yes', screens: 'edge', out: 'o' });
+  assert.equal(readArgs(['copy', '3057', '--desk', 'no']).desk, 'no');
   assert.equal(readArgs(['copy', '3057', '--screens', 'one']).screens, 'one');
   assert.throws(() => readArgs(['copy', '3057', '--screens', 'three']), /--screens is one of edge, one/);
-  assert.throws(() => readArgs(['copy', '3057', '--bar', 'corner']), /--bar is one of/);
   assert.throws(() => readArgs(['copy', '3057', '--desk', 'maybe']), /--desk is yes or no/);
   assert.equal(readArgs(['copy', '3057', '--later', 'work']).later, 'work');
   assert.throws(() => readArgs(['copy', '3057', '--later', 'work', '--mode', 'widgets']), /needs a dashboard/);

@@ -1,11 +1,12 @@
 // A new install's first run in a headless page, on a side copy of the engine: where, what for,
 // the key, then Bit's birth on its stage (birth.mjs: the question melts into it, a tap on its computer, its
-// name, the bar, the other screens), the dashboard and a reload. The shell is stood in for (two invented
+// name, the other screens), the dashboard, Bit's guide to the first widget (first-widget.mjs) and a reload. The shell is stood in for (two invented
 // screens); every write but the first run's own is refused (rules.mjs).
 import path from 'node:path';
 
 import { launchBrowser } from '../toast-gallery/shoot.mjs';
 import { handoff, meet, watchHandoff } from './birth.mjs';
+import { followGuide } from './first-widget.mjs';
 import { later } from './later.mjs';
 import { mayPass } from './rules.mjs';
 import { readTiles } from './tiles.mjs';
@@ -45,7 +46,7 @@ export function standInForShell(displays) {
   };
 }
 
-/** @typedef {{ stages: any[], after: any, reload: any, tiles?: any[], later?: any, handoff?: any, talk?: any, rows?: string[], posts: string[], refused: string[], errors: string[], failed?: string, stoppedOn?: string[] }} Seen */
+/** @typedef {{ stages: any[], after: any, reload: any, tiles?: any[], later?: any, handoff?: any, talk?: any, guide?: any, rows?: string[], posts: string[], refused: string[], errors: string[], failed?: string, stoppedOn?: string[] }} Seen */
 
 // Where it stopped: a picture, and the words of what covered the page then.
 async function stoppedOn(page, outDir) {
@@ -56,10 +57,10 @@ async function stoppedOn(page, outDir) {
 }
 
 /**
- * `bar` and `desk` are what the person answers on Bit's stage (birth.mjs); with `hubDown` its computer cannot boot.
+ * `desk` is what the person answers on Bit's stage (birth.mjs); with `hubDown` its computer cannot boot.
  * @returns {Promise<Seen>}
  */
-export async function journey({ base, preset, mode, outDir, laterPreset = '', hubDown = false, bar = 'full', desk = 'yes', screens = 'edge' }) {
+export async function journey({ base, preset, mode, outDir, laterPreset = '', hubDown = false, desk = 'yes', screens = 'edge' }) {
   const set = SCREEN_SETS[screens];
   if (!set) throw new Error(`screens is one of ${Object.keys(SCREEN_SETS).join(', ')}`);
   /** @type {Seen} */
@@ -125,11 +126,12 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
     await page.waitForSelector('.bbirth', { timeout: BIRTH_WAIT_MS }).catch(() => {});
     await stage('4-birth', 'birth');
     seen.handoff = await handoff(page);
-    if (seen.stages.at(-1).open === 'birth') seen.talk = await meet(page, shot, { hubDown, bar, desk });
+    if (seen.stages.at(-1).open === 'birth') seen.talk = await meet(page, shot, { hubDown, desk });
     await page.waitForTimeout(ROOM_WAIT_MS); // nothing else opens by itself
     await stage('5-dashboard');
     if (mode !== 'widgets') seen.tiles = await page.evaluate(readTiles); // what the first page shows, tile by tile
     seen.after = await read();
+    if (mode === 'dashboard' || mode === 'both') seen.guide = await followGuide(page, shot);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(ROOM_WAIT_MS + 3000);
     await stage('6-reload');

@@ -11,6 +11,7 @@
 }
 
 .layout-dock-spacer { flex: 1 1 auto; min-width: 12px; }
+@media (any-pointer: coarse) { .layout-dock-bar .layout-chip { min-height: 44px; } } /* a finger's 44 px */
 
 .layout-dock-toggle svg { transition: transform 0.2s ease; }
 .layout-dock.is-collapsed .layout-dock-toggle svg { transform: rotate(180deg); }

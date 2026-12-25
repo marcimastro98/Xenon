@@ -30,8 +30,10 @@
   const native = () => window.__XENON_NATIVE__ === true || !!window.XenonNative?.isNative;
 
   // What the server says was shown. When it cannot say, every hint counts as shown:
-  // one that came back at every start would be worse than one that never comes.
-  function seen() {
+  // one that came back at every start would be worse than one that never comes. Asked once per page;
+  // `fresh` asks again, for a page open for days beside another one (first-run/tips.js).
+  function seen(fresh = false) {
+    if (fresh) seenList = null;
     seenList ||= fetch(SERVER + '/hints', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((d) => (Array.isArray(d?.seen) ? d.seen : null))
@@ -49,7 +51,7 @@
     let shown = false;
     try { shown = (await show()) !== false; } catch { shown = false; }
     if (!shown) { list.splice(list.indexOf(id), 1); return false; }
-    post('/hints/seen', { id }).catch(() => { /* shown on this page; the server may ask again */ });
+    await post('/hints/seen', { id }).catch(() => { /* shown on this page; the server may ask again */ });
     return true;
   }
 
@@ -145,7 +147,7 @@
     if (native() && !remote() && overlay) watchGames();
   }
 
-  window.XenonHints = { once, reset, paired, screen, DASHBOARD_AFTER_MS };
+  window.XenonHints = { once, seen, reset, paired, screen, DASHBOARD_AFTER_MS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();

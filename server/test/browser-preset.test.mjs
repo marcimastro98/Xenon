@@ -136,7 +136,13 @@ test('Add tile lists every preset that can be added; Add as tab only single tile
 
 test('picking a preset adds it where the panel was opened from', () => {
   const { items, calls } = pickerWith([saved()]);
-  items({ pageId: 'page-2' })[0].pick();
+  items({ pageFor: () => 'page-2' })[0].pick();
   items({ tabTarget: 'media' })[0].pick();
   assert.deepEqual(calls, [['page', 'ps_1', 'page-2'], ['tab', 'browser', 'media', 'function']]);
+});
+
+test('a saved page brings its own page: none is made for it', () => {
+  const { items, calls } = pickerWith([{ id: 'ps_2', kind: 'page', name: 'Mine', data: { items: [{ widget: 'media' }] } }]);
+  items({ pageFor: () => { throw new Error('a page was made'); } })[0].pick();
+  assert.deepEqual(calls, [['page', 'ps_2', null]]);
 });

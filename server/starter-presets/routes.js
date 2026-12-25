@@ -5,6 +5,7 @@
 // POST /api/starter/browser: the dashboard in the browser instead of the app (browser.js).
 
 const { getInstalledApps } = require('../search/installed-apps-list.js');
+const { getSystemInfo } = require('../system/system-info.js');
 const { createFacts } = require('./facts.js');
 const { createBrowserChoice } = require('./browser.js');
 
@@ -16,7 +17,10 @@ function createRead(facts) {
 
 module.exports = {
   routes: {
-    'GET /api/starter/facts': createRead(createFacts({ listApps: getInstalledApps })),
+    'GET /api/starter/facts': createRead(createFacts({
+      listApps: getInstalledApps,
+      readPower: async () => (await getSystemInfo()).power,
+    })),
     'POST /api/starter/browser': createBrowserChoice(),
   },
   createRead,
