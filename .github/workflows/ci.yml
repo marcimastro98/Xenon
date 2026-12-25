@@ -165,6 +165,11 @@ jobs:
       - name: Clippy on the app shell
         run: cargo clippy --locked --all-targets --manifest-path apps/native/src-tauri/Cargo.toml
 
+      # On Windows the sign-in tests register throwaway scheduled tasks and switch their
+      # trigger off and on: a compile cannot show what Task Scheduler answers.
+      - name: The app shell's tests
+        run: cargo test --locked --lib --manifest-path apps/native/src-tauri/Cargo.toml
+
       - name: The capture engine compiles
         run: cargo check --locked --all-targets --manifest-path apps/capture/Cargo.toml
 
