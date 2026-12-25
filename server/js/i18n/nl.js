@@ -6121,7 +6121,7 @@ module.exports = {
   settings_kw_appearance: 'thema, kleuren, accentkleur, donkere modus, lichte modus, lettertype, transparantie, vervaging, afgeronde hoeken, stijl',
   settings_kw_island: 'bovenbalk, klok, datum, pil, notch, statusbalk, kopbalk, knoppen bovenaan, badges',
   settings_kw_background: 'achtergrondafbeelding, wallpaper, bewegende achtergrond, afbeelding, aurora, nevel, deeltjes, effecten, canvas, code, gif',
-  settings_kw_display: 'monitor, beeldscherm, display, touchscreen, kiosk, volledig scherm, venster, resolutie',
+  settings_kw_display: 'monitor, beeldscherm, display, touchscreen, kiosk, volledig scherm, venster, resolutie, taakbalk',
   settings_kw_notifications: 'waarschuwingen, pop-ups, niet storen, geluiden, oproepen, berichten, spiegelen',
   settings_kw_bit: 'huisdier, tamagotchi, mascotte, maatje, gezondheid, welzijn, water drinken, pauzes, houding, stretchen',
   settings_kw_lock: 'schermbeveiliging, vergrendelscherm, inactief, stand-by, klok, scène',
@@ -9051,4 +9051,6 @@ module.exports = {
   tip_key_go: 'Nu proberen',
   first_widget_placed_line: 'Hij staat nu op je dashboard. Druk op {done} om af te ronden.',
   tip_fps_go: 'Aanzetten',
+  surface_taskbar: 'Geen knop op de taakbalk',
+  surface_taskbar_hint: 'Het dashboard blijft open. Haal het naar voren met het Xenon-pictogram naast de klok, of open Xenon opnieuw.',
 };

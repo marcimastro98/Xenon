@@ -1,12 +1,12 @@
 // Shows the window for the first time and loads the dashboard into it.
 
 use std::sync::atomic::Ordering;
-use tauri::{AppHandle, Manager, WebviewWindow};
+use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 use crate::prefs::Placement;
 use super::{DRIVER, EDGE_FOUND, EDGE_STARTUP_GRACE, HOME_MODE, NO_SCREEN, place_windowed_on, primary_or_first, SHOW_OVERRIDE, show_window, VISIT, window_is_on};
 use super::ids::fingerprint;
 use super::placement::push_display_state;
-use super::screens::{monitors_of, placement_cache, PlacementCache};
+use super::screens::{current_of, monitors_of, on_main, placement_cache, PlacementCache};
 use super::target::{apply_target, NoScreen, resolve, Target};
 
 /// One crash-log line per launch: how it started, what was asked, which screens
@@ -137,6 +137,9 @@ pub fn show_now(app: &AppHandle) {
     SHOW_OVERRIDE.store(true, Ordering::SeqCst);
     let cache = placement_cache();
     match resolve(&window, &cache) {
+        // An open window only comes forward, as it does for a second launch: placing it
+        // again would undo the size and the place the user gave it.
+        Target::Windowed(_, false) if open_on_a_screen(&window) => {}
         Target::Nothing(_) => {
             // Nowhere legitimate to put it: land on the primary, this session only.
             show_window(&window);
@@ -148,6 +151,28 @@ pub fn show_now(app: &AppHandle) {
     }
     let _ = window.unminimize();
     let _ = window.set_focus();
+}
+
+/// The window is out, minimized or behind others, and its middle is on a screen: a
+/// window left where no screen is any more has to be placed again.
+fn open_on_a_screen(window: &WebviewWindow) -> bool {
+    if HOME_MODE.load(Ordering::SeqCst) || !window.is_visible().unwrap_or(false) {
+        return false;
+    }
+    let _ = window.unminimize();
+    let Some(screen) = current_of(window) else { return false };
+    let w = window.clone();
+    on_main(window.app_handle(), move || Some((w.outer_position().ok()?, w.outer_size().ok()?)))
+        .flatten()
+        .is_some_and(|(at, size)| middle_is_on(at, size, *screen.position(), *screen.size()))
+}
+
+fn middle_is_on(at: PhysicalPosition<i32>, size: PhysicalSize<u32>, origin: PhysicalPosition<i32>, screen: PhysicalSize<u32>) -> bool {
+    let within = |start: i32, len: u32, from: i32, span: u32| {
+        let middle = i64::from(start) + i64::from(len) / 2;
+        middle >= i64::from(from) && middle < i64::from(from) + i64::from(span)
+    };
+    within(at.x, size.width, origin.x, screen.width) && within(at.y, size.height, origin.y, screen.height)
 }
 
 /// Show the dashboard on one of its screens (layers::spec::dashboard_page:
@@ -180,5 +205,22 @@ pub(super) fn load_local(window: &WebviewWindow, path: &str) {
     let port = backend_port();
     if let Ok(url) = tauri::Url::parse(&format!("http://127.0.0.1:{port}{path}")) {
         let _ = window.navigate(url);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_open_window_is_left_alone_only_where_a_screen_still_shows_it() {
+        let size = PhysicalSize::new(800, 600);
+        let (origin, screen) = (PhysicalPosition::new(1920, 0), PhysicalSize::new(1920, 1080));
+        let on = |x, y| middle_is_on(PhysicalPosition::new(x, y), size, origin, screen);
+        assert!(on(2000, 100), "inside its screen");
+        assert!(on(1600, 100), "hanging over the edge, more than half in");
+        assert!(!on(1000, 100), "on the screen next to it");
+        assert!(!on(2000, 1000), "under the bottom edge");
+        assert!(!on(-32000, -32000), "where Windows parks a minimized window");
     }
 }

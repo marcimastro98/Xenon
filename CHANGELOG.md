@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### ✨ Added
+- **The dashboard can stay open without its button on the taskbar.** On Windows, and on Linux with X11, Settings → Screens has a new switch, No button on the taskbar, for a dashboard on an ordinary monitor. The window stays where it is and only its button goes away. The Xenon icon next to the clock, or opening Xenon again, brings it to the front. Off until you turn it on. On a Xeneon Edge there was never a button, and on a Mac Xenon is not in the Dock. Thanks to Anthony on Discord for the idea.
+
+### 🐛 Fixed
+- **Show the dashboard no longer moves a window you placed yourself.** Choosing it from the Xenon icon next to the clock put an open dashboard window back in the middle of the screen, at its first size. Now it only comes to the front, where you left it.
+
 ## [v5.5.0] - 25-12-2026
 
 ### ✨ Added

@@ -6011,7 +6011,7 @@ module.exports = {
   settings_kw_appearance: 'tema, cores, cor de destaque, modo escuro, modo claro, fonte, tipografia, transparência, desfoque, cantos arredondados, estilo',
   settings_kw_island: 'barra superior, relógio, data, pílula, notch, barra de status, cabeçalho, botões superiores, emblemas',
   settings_kw_background: 'papel de parede, wallpaper, fundo animado, imagem de fundo, aurora, nebulosa, partículas, efeitos, canvas, código, gif',
-  settings_kw_display: 'monitor, display, ecrã, tela sensível ao toque, quiosque, tela cheia, janela, resolução',
+  settings_kw_display: 'monitor, display, ecrã, tela sensível ao toque, quiosque, tela cheia, janela, resolução, barra de tarefas',
   settings_kw_notifications: 'alertas, avisos, pop-ups, não perturbe, sons, chamadas, mensagens, espelhar',
   settings_kw_bit: 'mascote, bichinho virtual, tamagotchi, bem-estar, saúde, beber água, pausas, postura, alongamento',
   settings_kw_lock: 'protetor de tela, proteção de ecrã, tela de bloqueio, ecrã de bloqueio, inatividade, espera, relógio, cena',
@@ -8941,4 +8941,6 @@ module.exports = {
   tip_key_go: 'Experimentar agora',
   first_widget_placed_line: 'Já está no teu painel. Prime {done} para terminar.',
   tip_fps_go: 'Ativar',
+  surface_taskbar: 'Sem botão na barra de tarefas',
+  surface_taskbar_hint: 'O painel continua aberto. Para o trazer para a frente, usa o ícone do Xenon junto ao relógio ou abre o Xenon outra vez.',
 };

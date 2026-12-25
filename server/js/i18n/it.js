@@ -6132,7 +6132,7 @@ module.exports = {
   settings_kw_appearance: 'tema, colori, colore accento, modalità scura, tema scuro, tema chiaro, font, carattere, trasparenza, vetro, sfocatura, angoli arrotondati',
   settings_kw_island: 'barra superiore, topbar, orologio, data, pillola, notch, barra di stato, intestazione, pulsanti in alto, badge',
   settings_kw_background: 'sfondo animato, wallpaper, carta da parati, immagine di sfondo, aurora, nebulosa, particelle, effetti, codice, canvas, gif',
-  settings_kw_display: 'monitor, display, quale schermo, kiosk, schermo intero, finestra, touchscreen, risoluzione, uscita video',
+  settings_kw_display: 'monitor, display, quale schermo, kiosk, schermo intero, finestra, touchscreen, risoluzione, uscita video, barra delle applicazioni',
   settings_kw_notifications: 'avvisi, pop-up, toast, non disturbare, suoni, chiamate, messaggi, mirroring, notifiche di windows',
   settings_kw_bit: 'animaletto, mascotte, tamagotchi, compagno, benessere, bere acqua, pause, salute, stretching, schiena',
   settings_kw_lock: 'salvaschermo, blocco schermo, schermata di blocco, inattività, standby, orologio grande, scena, riposo',
@@ -9062,4 +9062,6 @@ module.exports = {
   tip_key_go: 'Provalo ora',
   first_widget_placed_line: 'Ora è sulla tua dashboard. Premi {done} per finire.',
   tip_fps_go: 'Attivalo',
+  surface_taskbar: 'Nessun pulsante sulla barra delle applicazioni',
+  surface_taskbar_hint: 'La dashboard resta aperta. Per riportarla davanti usa l’icona di Xenon accanto all’orologio o apri di nuovo Xenon.',
 };

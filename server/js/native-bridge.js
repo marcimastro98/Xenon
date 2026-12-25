@@ -1036,6 +1036,8 @@
       // since, so it is now drawing on one adapter and presenting on another
       // (see apps/native/src-tauri/src/gpu.rs). Only a restart can change it.
       gpuMismatch: d.gpuMismatch === true,
+      taskbarCanHide: d.taskbarCanHide === true,
+      taskbarHidden: d.taskbarHidden === true,
     };
   }
 
@@ -1093,16 +1095,13 @@
     );
   }
   function chooseAutoScreen() { return sendDisplaySignal('xenon-display:auto'); }
-  // `now` = hide the window in this session too, not only from the next login.
-  // Off by default because the usual caller is reconciling a stored choice, and
-  // taking the screen away while somebody is reading it is the failure this
-  // whole feature is built to avoid. It is true exactly once: the button at the
-  // end of the phone guide, pressed by a user who has a paired device in front
-  // of them. An older shell ignores the parameter and behaves as before.
+  // `now` = hide the window in this session too, not only from the next login. Off by
+  // default: the usual caller reconciles a stored choice, and must not take the screen
+  // away from somebody reading it. True exactly once: the button at the end of the phone
+  // guide, pressed with a paired device at hand. An older shell ignores the parameter.
   function choosePhoneScreen(now) { return sendDisplaySignal('xenon-display:phone' + (now ? '?now=1' : '')); }
-  function setScreenFullscreen(on) {
-    return sendDisplaySignal('xenon-display:fullscreen?on=' + (on ? '1' : '0'));
-  }
+  function setScreenFullscreen(on) { return sendDisplaySignal('xenon-display:fullscreen?on=' + (on ? '1' : '0')); }
+  function setTaskbarHidden(hidden) { return sendDisplaySignal('xenon-display:taskbar?hidden=' + (hidden ? '1' : '0')); }
 
   window.XenonNative = {
     isNative: isNative,
@@ -1115,6 +1114,7 @@
     chooseAutoScreen: chooseAutoScreen,
     choosePhoneScreen: choosePhoneScreen,
     setScreenFullscreen: setScreenFullscreen,
+    setTaskbarHidden: setTaskbarHidden,
     showUpdatePrompt: showUpdatePrompt,
     hideUpdatePrompt: hideUpdatePrompt,
     onShellUpdateEvent: onShellUpdateEvent,

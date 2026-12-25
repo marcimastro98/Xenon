@@ -5962,7 +5962,7 @@ module.exports = {
   settings_kw_appearance: 'thème, couleurs, couleur d\'accent, mode sombre, mode clair, police, typographie, transparence, flou, coins arrondis, style',
   settings_kw_island: 'barre du haut, barre supérieure, horloge, date, pilule, encoche, barre d\'état, en-tête, badges',
   settings_kw_background: 'fond d\'écran, arrière-plan animé, image de fond, aurore, nébuleuse, particules, effets, canvas, code, gif',
-  settings_kw_display: 'moniteur, affichage, écran tactile, kiosque, plein écran, fenêtre, résolution',
+  settings_kw_display: 'moniteur, affichage, écran tactile, kiosque, plein écran, fenêtre, résolution, barre des tâches',
   settings_kw_notifications: 'alertes, pop-up, ne pas déranger, sons, appels, messages, miroir, toast',
   settings_kw_bit: 'animal virtuel, tamagotchi, mascotte, compagnon, bien-être, santé, boire, pauses, posture, étirements',
   settings_kw_lock: 'écran de veille, écran de verrouillage, inactivité, veille, horloge, scène',
@@ -8892,4 +8892,6 @@ module.exports = {
   tip_key_go: 'Essayer maintenant',
   first_widget_placed_line: 'Il est maintenant sur votre tableau de bord. Appuyez sur {done} pour finir.',
   tip_fps_go: 'L’activer',
+  surface_taskbar: 'Pas de bouton dans la barre des tâches',
+  surface_taskbar_hint: 'Le tableau de bord reste ouvert. Pour le remettre au premier plan, passez par l’icône de Xenon près de l’horloge ou rouvrez Xenon.',
 };

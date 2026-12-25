@@ -33,6 +33,16 @@ mod tests {
             serde_json::from_str(r#"{"fullscreen":true,"monitor":null,"see_through":true}"#).unwrap();
         assert!(now.see_through);
     }
+
+    #[test]
+    fn files_written_before_the_taskbar_choice_keep_the_button() {
+        let old: DisplayPrefs = serde_json::from_str(r#"{"fullscreen":true,"monitor":null}"#).unwrap();
+        assert!(!old.taskbar_hidden);
+        assert!(!DisplayPrefs::default().taskbar_hidden);
+        let now: DisplayPrefs =
+            serde_json::from_str(r#"{"fullscreen":true,"monitor":null,"taskbar_hidden":true}"#).unwrap();
+        assert!(now.taskbar_hidden);
+    }
 }
 
 #[cfg(test)]

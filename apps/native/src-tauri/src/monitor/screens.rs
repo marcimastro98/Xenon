@@ -14,6 +14,7 @@ pub(super) struct PlacementCache {
     pub(super) fingerprint: Option<String>,
     pub(super) fullscreen: bool,
     pub(super) edge_seen: bool,
+    pub(super) taskbar_hidden: bool,
 }
 
 pub(super) fn placement_cache() -> PlacementCache {
@@ -127,4 +128,5 @@ pub fn set_placement_cache(prefs: &prefs::DisplayPrefs) {
     guard.fingerprint = prefs.monitor_fingerprint.clone();
     guard.fullscreen = prefs.fullscreen;
     guard.edge_seen = prefs.edge_seen;
+    guard.taskbar_hidden = prefs.taskbar_hidden;
 }

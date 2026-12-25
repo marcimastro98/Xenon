@@ -6125,7 +6125,7 @@ module.exports = {
   settings_kw_appearance: '테마, 색상, 강조색, 다크 모드, 라이트 모드, 글꼴, 폰트, 투명도, 블러, 스킨, 모서리',
   settings_kw_island: '상단 바, 상단바, 시계, 날짜, 노치, 상태 표시줄, 헤더, 상단 버튼, 배지',
   settings_kw_background: '배경화면, 월페이퍼, 움직이는 배경, 배경 이미지, 오로라, 파티클, 효과, 캔버스, gif',
-  settings_kw_display: '모니터, 디스플레이, 키오스크, 전체 화면, 창, 터치스크린, 해상도, 출력 화면',
+  settings_kw_display: '모니터, 디스플레이, 키오스크, 전체 화면, 창, 터치스크린, 해상도, 출력 화면, 작업 표시줄',
   settings_kw_notifications: '알람, 팝업, 토스트, 방해 금지, 소리, 전화, 메시지, 미러링',
   settings_kw_bit: '펫, 다마고치, 마스코트, 캐릭터, 건강, 물 마시기, 휴식, 자세, 스트레칭',
   settings_kw_lock: '화면 보호기, 잠금 화면, 대기 화면, 유휴, 시계, 장면, 절전',
@@ -9047,4 +9047,6 @@ module.exports = {
   tip_key_go: '지금 해 보기',
   first_widget_placed_line: '이제 대시보드에 있어요. {done}를 눌러 마치세요.',
   tip_fps_go: '켜기',
+  surface_taskbar: '작업 표시줄에 버튼 표시 안 함',
+  surface_taskbar_hint: '대시보드는 열린 상태로 유지됩니다. 앞으로 가져오려면 시계 옆의 Xenon 아이콘을 사용하거나 Xenon을 다시 여세요.',
 };

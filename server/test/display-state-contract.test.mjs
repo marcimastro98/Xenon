@@ -31,6 +31,10 @@ const RUST = readFileSync(
   path.join(HERE, '..', '..', 'apps', 'native', 'src-tauri', 'src', 'monitor.rs'),
   'utf8',
 );
+const RUST_SIGNAL = readFileSync(
+  path.join(HERE, '..', '..', 'apps', 'native', 'src-tauri', 'src', 'display_signal.rs'),
+  'utf8',
+);
 const BRIDGE = read('js', 'native-bridge.js');
 const SETTINGS = read('js', 'settings/settings.js');
 
@@ -132,4 +136,14 @@ test('the mismatch notice is translated everywhere surface_missing is', () => {
     count('surface_missing'),
     'surface_gpu_mismatch is missing from at least one language, so those users get the Italian source string',
   );
+});
+
+test('the taskbar switch survives the whole chain, and shows only where the desktop can do it', () => {
+  for (const key of ['taskbarCanHide', 'taskbarHidden']) {
+    assert.ok(rustDisplayKeys().includes(key), `monitor.rs no longer emits ${key}`);
+    assert.ok(bridgeKeys().includes(key), `native-bridge.js no longer forwards ${key}`);
+  }
+  assert.match(SETTINGS, /if \(state\.taskbarCanHide\)/, 'the switch must stay hidden where it would do nothing');
+  assert.match(BRIDGE, /'xenon-display:taskbar\?hidden='/, 'the page no longer sends the choice');
+  assert.match(RUST_SIGNAL, /"taskbar" =>[^}]*param\("hidden"\)/, 'the shell no longer reads the choice');
 });

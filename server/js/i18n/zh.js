@@ -6125,7 +6125,7 @@ module.exports = {
   settings_kw_appearance: '主题, 颜色, 配色, 强调色, 深色模式, 暗黑模式, 浅色模式, 字体, 透明度, 毛玻璃, 皮肤, 圆角',
   settings_kw_island: '顶栏, 顶部栏, 时钟, 日期, 灵动岛, 刘海, 状态栏, 胶囊, 顶部按钮',
   settings_kw_background: '壁纸, 背景图, 动态背景, 动态壁纸, 极光, 星云, 粒子, 特效, 画布, gif',
-  settings_kw_display: '显示器, 显示屏, 选择屏幕, 全屏, 窗口, 触摸屏, 分辨率, 信息亭模式',
+  settings_kw_display: '显示器, 显示屏, 选择屏幕, 全屏, 窗口, 触摸屏, 分辨率, 信息亭模式, 任务栏',
   settings_kw_notifications: '提醒, 弹窗, 勿扰, 免打扰, 提示音, 来电, 消息, 镜像',
   settings_kw_bit: '宠物, 电子宠物, 拓麻歌子, 吉祥物, 健康, 喝水, 休息, 坐姿, 伸展',
   settings_kw_lock: '屏保, 锁屏, 待机, 闲置, 空闲, 时钟, 场景, 休眠',
@@ -9047,4 +9047,6 @@ module.exports = {
   tip_key_go: '现在试试',
   first_widget_placed_line: '它已经在你的仪表板上了。按 {done} 结束。',
   tip_fps_go: '开启',
+  surface_taskbar: '不在任务栏显示按钮',
+  surface_taskbar_hint: '仪表板保持打开。要把它调到最前面，请使用时钟旁的 Xenon 图标，或再次打开 Xenon。',
 };

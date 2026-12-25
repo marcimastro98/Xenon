@@ -6132,7 +6132,7 @@ module.exports = {
   settings_kw_appearance: 'theme, colors, colour, accent, dark mode, light mode, font, typeface, transparency, glass, blur, rounded corners',
   settings_kw_island: 'top bar, topbar, clock, date, pill, notch, status bar, header, top buttons, badges',
   settings_kw_background: 'wallpaper, animated background, backdrop, image, aurora, nebula, particles, effects, canvas, code, gif',
-  settings_kw_display: 'monitor, display, Xeneon Edge, which screen, kiosk, fullscreen, window, touchscreen, resolution, target screen',
+  settings_kw_display: 'monitor, display, Xeneon Edge, which screen, kiosk, fullscreen, window, touchscreen, resolution, target screen, taskbar',
   settings_kw_notifications: 'alerts, pop-ups, toast, do not disturb, dnd, sounds, calls, messages, mirror, Windows notifications, WhatsApp, Teams',
   settings_kw_bit: 'pet, tamagotchi, mascot, companion, vitals, wellbeing, water, drink, breaks, health, stretch',
   settings_kw_lock: 'screen saver, lock screen, lockscreen, idle, standby, afk, big clock, scene, sleep',
@@ -9063,4 +9063,6 @@ module.exports = {
   tip_key_go: 'Try it now',
   first_widget_placed_line: 'It is on your dashboard now. Press {done} to finish.',
   tip_fps_go: 'Turn it on',
+  surface_taskbar: 'No button on the taskbar',
+  surface_taskbar_hint: 'The dashboard stays open. To bring it to the front, use the Xenon icon next to the clock or open Xenon again.',
 };

@@ -62,8 +62,21 @@ function surfaceRows() {
     return warn;
   }
 
-  // The dashboard's window, under the screens. Full screen means nothing on the Edge
-  // panel (always borderless) or with the dashboard on the phone, so it is left out there.
+  function surfaceSwitch(on, labelKey, hintKey, change) {
+    const label = document.createElement('label');
+    label.className = 'settings-toggle-row full';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.className = 'settings-check';
+    input.checked = on;
+    input.addEventListener('change', () => change(input.checked));
+    label.append(input, surfaceLine(labelKey, hintKey));
+    return label;
+  }
+
+  // The dashboard's window, under the screens. Full screen and the taskbar button mean
+  // nothing on the Edge panel (always borderless, never on the taskbar) or with the
+  // dashboard on the phone, so they are left out there.
   function renderSurfaceWindow(state, choice) {
     const host = document.getElementById('settings-surface-body');
     if (!host) return;
@@ -72,17 +85,12 @@ function surfaceRows() {
     const chosen = state.displays.find((d) => d.id && d.id === choice.monitor);
     const onEdgePanel = choice.kind === 'screen' ? !!(chosen && chosen.edge) : state.displays.some((d) => d.edge);
     if (state.supported && state.displays.length && choice.kind !== 'phone' && !onEdgePanel) {
-      const label = document.createElement('label');
-      label.className = 'settings-toggle-row full';
-      const input = document.createElement('input');
-      input.type = 'checkbox';
-      input.className = 'settings-check';
-      input.checked = state.fullscreen;
-      input.addEventListener('change', () => {
-        if (native && typeof native.setScreenFullscreen === 'function') native.setScreenFullscreen(input.checked);
-      });
-      label.append(input, surfaceLine('surface_fullscreen', 'surface_fullscreen_hint'));
-      host.appendChild(label);
+      host.appendChild(surfaceSwitch(state.fullscreen, 'surface_fullscreen', 'surface_fullscreen_hint',
+        (on) => native.setScreenFullscreen(on)));
+      if (state.taskbarCanHide) {
+        host.appendChild(surfaceSwitch(state.taskbarHidden, 'surface_taskbar', 'surface_taskbar_hint',
+          (on) => native.setTaskbarHidden(on)));
+      }
     }
     // The chosen screen is unplugged: the window is hidden on purpose, and saying so is
     // the difference between a deliberate state and a broken one.
@@ -161,7 +169,7 @@ function renderSurfaceSection() {
   const native = window.XenonNative;
   const state = (native && typeof native.displayState === 'function')
     ? native.displayState()
-    : { supported: false, known: false, displays: [], mode: 'auto', monitor: '', fullscreen: false, active: '', missing: false, gpuMismatch: false };
+    : { supported: false, known: false, displays: [], mode: 'auto', monitor: '', fullscreen: false, active: '', missing: false, gpuMismatch: false, taskbarCanHide: false, taskbarHidden: false };
   const choice = getSurfaceChoice();
   const rows = surfaceRows();
   rows.renderSurfaceWindow(state, choice);

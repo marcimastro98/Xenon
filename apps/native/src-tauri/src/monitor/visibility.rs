@@ -67,7 +67,9 @@ pub fn hide_window(window: &WebviewWindow) {
 
 pub(super) fn show_window(window: &WebviewWindow) {
     memory_level::set_low(window, false);
+    super::taskbar::before_show(window);
     let _ = window.show();
+    super::taskbar::after_show(window);
 }
 
 /// Whether this process is running inside a Windows Remote Desktop / Terminal

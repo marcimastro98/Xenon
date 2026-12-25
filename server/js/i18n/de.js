@@ -5982,7 +5982,7 @@ module.exports = {
   settings_kw_appearance: 'thema, farben, akzentfarbe, dunkelmodus, dark mode, heller modus, schriftart, transparenz, unschärfe, abgerundete ecken, stil',
   settings_kw_island: 'obere leiste, kopfleiste, topbar, uhr, datum, pille, notch, statusleiste, badges',
   settings_kw_background: 'hintergrundbild, wallpaper, animierter hintergrund, bild, polarlicht, nebel, partikel, effekte, canvas, code, gif',
-  settings_kw_display: 'monitor, anzeige, display, touchscreen, kiosk, vollbild, fenster, auflösung',
+  settings_kw_display: 'monitor, anzeige, display, touchscreen, kiosk, vollbild, fenster, auflösung, taskleiste',
   settings_kw_notifications: 'hinweise, pop-ups, nicht stören, töne, anrufe, nachrichten, spiegeln, toast',
   settings_kw_bit: 'haustier, tamagotchi, maskottchen, begleiter, gesundheit, wohlbefinden, trinken, pausen, haltung, dehnen',
   settings_kw_lock: 'bildschirmschoner, sperrbildschirm, leerlauf, inaktivität, standby, uhr, szene',
@@ -8912,4 +8912,6 @@ module.exports = {
   tip_key_go: 'Jetzt ausprobieren',
   first_widget_placed_line: 'Es ist jetzt auf deinem Dashboard. Drück {done} zum Abschließen.',
   tip_fps_go: 'Einschalten',
+  surface_taskbar: 'Keine Schaltfläche in der Taskleiste',
+  surface_taskbar_hint: 'Das Dashboard bleibt offen. Nach vorne holst du es über das Xenon-Symbol neben der Uhr, oder indem du Xenon erneut öffnest.',
 };

@@ -45,6 +45,7 @@ mod foreground;
 mod display_info;
 mod notch;
 mod restart;
+mod taskbar;
 
 pub use driver::{end_visit, opened_to_nothing, seed_driver, set_driver, started_by_hand};
 pub(crate) use driver::{pointer, pointer_monitor};
@@ -60,6 +61,7 @@ pub use screens::{allow_show_this_session, park_for_sign_in, set_placement_cache
 #[cfg(windows)]
 pub(crate) use target::{in_home_mode, owns_its_screen};
 pub use target::place_now;
+pub use taskbar::set_taskbar_hidden;
 pub use watchdog::start_watchdog;
 
 pub use display_info::{bit_screens_js, display_list_json, display_state, displays};
@@ -166,6 +168,7 @@ static PLACEMENT: Mutex<PlacementCache> = Mutex::new(PlacementCache {
     fingerprint: None,
     fullscreen: false,
     edge_seen: false,
+    taskbar_hidden: false,
 });
 
 /// How much of the host screen a windowed dashboard fills. Large enough to read

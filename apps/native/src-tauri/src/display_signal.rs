@@ -72,6 +72,10 @@ pub(crate) fn apply_display_signal(app: &tauri::AppHandle, path: &str, query: Op
             let Some(on) = param("on") else { return };
             monitor::set_fullscreen_pref(app, on == "1");
         }
+        "taskbar" => {
+            let Some(hidden) = param("hidden") else { return };
+            monitor::set_taskbar_hidden(app, hidden == "1");
+        }
         _ => {}
     }
 }

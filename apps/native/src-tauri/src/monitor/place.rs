@@ -115,7 +115,7 @@ pub(super) fn place_on_edge(window: &WebviewWindow, edge: &Monitor, focus: bool)
     // kiosk, not just a full-screen window with a title bar.
     let _ = window.set_decorations(false);
     crate::title_bar::set(window, false);
-    let _ = window.set_skip_taskbar(true);
+    super::taskbar::no_button(window);
     let _ = window.set_position(point(rect.x, rect.y));
     #[cfg(target_os = "macos")]
     if !wait_until_on(window, edge) {

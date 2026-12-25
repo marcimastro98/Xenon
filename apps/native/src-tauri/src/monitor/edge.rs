@@ -120,11 +120,16 @@ pub(super) fn fills(window: &WebviewWindow, monitor: &Monitor) -> bool {
     let w = window.clone();
     let want = *monitor.size();
     on_main(window.app_handle(), move || {
-        use gtk::glib::prelude::ObjectExt;
-        let x11 = gtk::gdk::Display::default().is_some_and(|d| d.type_().name() == "GdkX11Display");
-        !x11 || w.outer_size().map(|size| size.width >= want.width && size.height >= want.height).unwrap_or(true)
+        !on_x11() || w.outer_size().map(|size| size.width >= want.width && size.height >= want.height).unwrap_or(true)
     })
     .unwrap_or(true)
+}
+
+/// GTK runs on X11 here: an X session, or XWayland. Main thread: it asks GDK.
+#[cfg(target_os = "linux")]
+pub(super) fn on_x11() -> bool {
+    use gtk::glib::prelude::ObjectExt;
+    gtk::gdk::Display::default().is_some_and(|d| d.type_().name() == "GdkX11Display")
 }
 
 /// On Windows the kiosk is a borderless full-screen window, so its rectangle IS its

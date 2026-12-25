@@ -6,6 +6,7 @@ use super::edge::is_edge_panel;
 use super::ids::{display_ids, id_of};
 use super::pick::chosen_monitor;
 use super::screens::{app_monitors, app_primary, current_of, monitors_of, placement_cache, primary_of};
+use super::taskbar::can_hide;
 
 // This module is shared by every target, but two of the things it consults —
 // the virtual-display list and the game-mode guard — are implemented with Win32
@@ -198,6 +199,10 @@ pub fn display_state(window: &WebviewWindow) -> serde_json::Value {
             // (see gpu.rs). Reported here because Settings → Screen is both where
             // this becomes true and where the user is standing when it does.
             "gpuMismatch": gpu_mismatch(window),
+            // The dashboard's button on the taskbar: whether this desktop lets it go,
+            // and whether the user took it off (see taskbar.rs).
+            "taskbarCanHide": can_hide(window),
+            "taskbarHidden": cache.taskbar_hidden,
         }
     })
 }

@@ -120,13 +120,13 @@ fn initial_target(app: &AppHandle, prefs: &prefs::DisplayPrefs) -> (Option<Monit
 }
 
 /// Ordinary, controllable desktop window on the given monitor: a title bar, a
-/// taskbar entry, sized to fit that screen and centred on it. Used off the Edge —
+/// taskbar entry (unless the user took it off), sized to fit that screen and centred on it. Used off the Edge —
 /// the kiosk chrome would trap the user in a borderless fullscreen with no way out.
 pub(super) fn place_windowed_on(window: &WebviewWindow, monitor: &Monitor, focus: bool) {
     let _ = window.set_fullscreen(false);
     let _ = window.set_decorations(true);
     crate::title_bar::set(window, true);
-    let _ = window.set_skip_taskbar(false);
+    super::taskbar::chosen_button(window);
     let _ = window.set_size(windowed_size_for(monitor));
     // Sit on the target monitor, then centre within it.
     let rect = monitor_rect(monitor);
@@ -139,14 +139,14 @@ pub(super) fn place_windowed_on(window: &WebviewWindow, monitor: &Monitor, focus
 }
 
 /// Full-screen on the given monitor, but still reachable on an ordinary PC: it
-/// stays in the taskbar / Alt-Tab and a title bar returns if the user leaves
+/// stays in the taskbar (unless the user took it off) and a title bar returns if the user leaves
 /// full-screen from the tray. (This is the non-Edge "fullscreen" choice — distinct
 /// from the borderless, taskbar-hidden Edge kiosk in `place_on_edge`.)
 pub(super) fn place_fullscreen_on(window: &WebviewWindow, monitor: &Monitor, focus: bool) {
     let _ = window.set_fullscreen(false);
     let _ = window.set_decorations(true);
     crate::title_bar::set(window, false);
-    let _ = window.set_skip_taskbar(false);
+    super::taskbar::chosen_button(window);
     let rect = monitor_rect(monitor);
     let _ = window.set_position(point(rect.x, rect.y));
     // macOS takes a window full screen on the display it is on NOW, so the same
