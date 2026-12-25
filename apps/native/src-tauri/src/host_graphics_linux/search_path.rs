@@ -16,7 +16,7 @@ pub(super) fn repaired_search_path(
     earlier_mount: Option<&std::path::Path>,
     mount: &std::path::Path,
 ) -> Vec<std::path::PathBuf> {
-    let dead_mount = earlier_mount.filter(|m| m.is_absolute() && m.components().count() > 1 && !mount.starts_with(m) && !m.starts_with(mount));
+    let dead_mount = earlier_mount.filter(|m| m.has_root() && m.components().count() > 1 && !mount.starts_with(m) && !m.starts_with(mount));
     let stale = |dir: &std::path::PathBuf| dir == shim || dead_mount.is_some_and(|m| dir.starts_with(m));
     let mut search = vec![shim.to_path_buf()];
     for dir in inherited.iter().filter(|dir| !stale(dir)) {
