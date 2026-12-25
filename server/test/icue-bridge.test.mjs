@@ -475,10 +475,12 @@ test('storage: a widget that keeps state in local storage gets it from its Xenon
   });
   assert.equal(f.manifest.storage, true, 'the manifest asks for the store');
   const key = `ls.${Buffer.from('best score').toString('base64url')}`;   // the store key a page key becomes
-  const keys = f.posted.find((m) => m.type === 'store');
-  assert.deepEqual(plain(keys.op), { op: 'keys' });
+  await tick();
+  assert.equal(f.posted.find((m) => m.type === 'store'), undefined, 'nothing before init: the host drops a store request that comes before hello');
   f.send({ type: 'init', lang: 'en', streams: [] });
   await tick();
+  const keys = f.posted.find((m) => m.type === 'store');
+  assert.deepEqual(plain(keys.op), { op: 'keys' });
   assert.deepEqual(plain(f.run('log')), [], 'the widget waits for its saved state');
   f.send({ type: 'store_result', id: keys.id, ok: true, keys: [key, 'other'] });
   await tick();
@@ -492,6 +494,26 @@ test('storage: a widget that keeps state in local storage gets it from its Xenon
   assert.deepEqual(plain(set.op), { op: 'set', key, value: '42' });
   assert.equal(f.run('localStorage.length'), 1);
   assert.equal(f.run('sessionStorage.getItem("a")'), null);
+});
+
+test('storage: what the page saves while it loads is written once the host answers, and wins over the saved value', async () => {
+  const f = frame({
+    plugins: [], pageCode: 'localStorage.setItem("n", "2")',
+    widgetCode: 'localStorage.setItem("n", "2"); icueEvents = { onICUEInitialized: () => log.push(localStorage.getItem("n")) };',
+  });
+  const asked = () => f.posted.filter((m) => m.type === 'store');
+  await tick();
+  assert.equal(asked().length, 0);
+  f.send({ type: 'init', lang: 'en', streams: [] });
+  await tick();
+  const key = `ls.${Buffer.from('n').toString('base64url')}`;
+  assert.deepEqual(plain(asked().map((m) => m.op)), [{ op: 'keys' }, { op: 'set', key, value: '2' }]);
+  f.send({ type: 'store_result', id: asked()[0].id, ok: true, keys: [key] });
+  await tick();
+  f.send({ type: 'store_result', id: asked().at(-1).id, ok: true, value: '1' });
+  await tick();
+  await tick();
+  assert.deepEqual(plain(f.run('log')), ['2']);
 });
 
 test('storage: a widget that never names it gets no store', () => {

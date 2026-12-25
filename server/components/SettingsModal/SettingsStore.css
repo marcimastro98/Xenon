@@ -123,8 +123,8 @@
 .inst-opt-range .settings-range { flex: 1 1 auto; min-width: 0; width: auto; }
 .inst-opt-value { flex: none; min-width: 4.5ch; text-align: end; font-variant-numeric: tabular-nums; color: var(--text-dim); }
 .inst-opt-text::-webkit-calendar-picker-indicator { display: none !important; }
-.inst-opt-media { display: flex; align-items: center; gap: 8px; }
-.inst-opt-media .settings-btn { flex: 1 1 0; min-width: 0; }
+.inst-opt-media { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inst-opt-media .settings-btn { flex: 1 1 auto; }
 .inst-opt-media .settings-btn[hidden] { display: none; }
 .inst-opt-thumb { flex: none; width: 56px; height: 34px; border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--text) 8%, transparent); }
 .inst-opt-thumb:empty { display: none; }
@@ -133,6 +133,10 @@
 .inst-opt-note { flex: 1 0 100%; text-align: end; font-weight: 600; color: var(--muted-text, #aab1c0); }
 .inst-opt-note:empty { display: none; }
 .inst-opt-check { display: flex; align-items: center; }
+/* The picture and its two buttons do not fit a phone's column: a row of their own under the name. */
+@media (max-width: 560px) {
+  .inst-opt-line > .inst-opt-media { flex: 1 0 100%; }
+}
 /* A list of sensors: the whole width, one row each (color, sensor, remove), the add button under them. */
 .inst-opt-line-list { padding-block: 6px; }
 .inst-opt-line-list > .inst-opt-sensors { flex: 1 1 100%; width: 100%; }

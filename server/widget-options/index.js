@@ -45,6 +45,19 @@ function createWidgetOptions({ dataDir, packages, announce, lang = () => 'en' })
     return run;
   }
 
+  // The widget was removed, its picked files with it: installed again, it must not be told their names.
+  function forgetMedia(pkgId) {
+    const run = queue.then(async () => {
+      await load();
+      if (!Object.hasOwn(stored, pkgId)) return;
+      const all = { ...stored, [pkgId]: Options.withoutMedia(stored[pkgId]) };
+      await writeFileAtomic(file, JSON.stringify(all));
+      stored = all;
+    });
+    queue = run.catch(() => {});
+    return run;
+  }
+
   async function change(pkgId, optionId, value) {
     await load();
     const pkg = ((await packages()) || []).find((p) => p && p.id === pkgId);
@@ -99,7 +112,7 @@ function createWidgetOptions({ dataDir, packages, announce, lang = () => 'en' })
   }
 
   load();
-  return { load, valuesFor, autoFor, set, list };
+  return { load, valuesFor, autoFor, set, list, forgetMedia };
 }
 
 module.exports = { createWidgetOptions };

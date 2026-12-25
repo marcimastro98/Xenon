@@ -89,8 +89,10 @@ test('color, number, text and sensor options: defaults kept in range, values che
   assert.equal(Options.applyChange(declared, {}, 'size', ''), null);
   assert.equal(Options.applyChange(declared, {}, 'note', '').note, '');
   assert.equal(Options.applyChange(declared, {}, 'note', 'x'.repeat(201)), null);
-  assert.equal(Options.applyChange(declared, {}, 'probe', 'lpc/cpu/temp#0').probe, 'lpc/cpu/temp#0');
-  assert.equal(Options.applyChange(declared, {}, 'probe', '../etc'), null);
+  assert.equal(Options.applyChange(declared, {}, 'probe', '/intelcpu/0/temperature/2').probe, '/intelcpu/0/temperature/2', 'as Windows names one');
+  assert.equal(Options.applyChange(declared, {}, 'probe', 'hwmon/k10temp@0000:00:18.3/temp1').probe, 'hwmon/k10temp@0000:00:18.3/temp1', 'as Linux does');
+  assert.equal(Options.applyChange(declared, {}, 'probe', 'a b'), null);
+  assert.equal(Options.applyChange(declared, {}, 'probe', 'a=b'), null);
   assert.deepEqual(Options.describe(declared, Options.resolve(declared, {}))[1], { id: 'size', kind: 'number', label: 'Size', value: 90, min: 10, max: 90, step: 5, unit: '%' });
   assert.deepEqual(Options.normalizeStored({ w1: { size: 35, note: 'two words', tint: '#00ff00', bad: 'a\nb', inf: Infinity } }),
     { w1: { size: 35, note: 'two words', tint: '#00ff00' } });
@@ -310,6 +312,32 @@ test('a sensor list holds up to 16 sensors, each with its color, or "" for the w
   const many = Array.from({ length: 17 }, (_, i) => `s${i}=#ffffff`).join(',');
   for (const bad of ['cpu', 'cpu=#fff', 'cpu=#FF0000', '=#ff0000', 'a b=#ff0000', 'x=#ff0000,', many]) assert.equal(set(bad), null, bad);
   assert.deepEqual(Options.sensorListOf('a=#000000,b:1=#ffffff'), [{ sensor: 'a', color: '#000000' }, { sensor: 'b:1', color: '#ffffff' }]);
+});
+
+test('a full list of the longest sensor ids passes the action, is saved and survives a restart', async (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'xenon-wopt-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const pkg = { id: 'alibi', options: Options.normalizeDeclared([{ id: 'list', kind: 'sensors', label: 'Sensors' }]) };
+  const make = () => createWidgetOptions({ dataDir: dir, packages: async () => [pkg], announce: () => {} });
+  const full = Array.from({ length: 16 }, (_, i) => `/lpc/${String(i).padStart(155, 'x')}=#00ff00`).join(',');
+  const { validateAction } = require('../js/deck/deck-actions.js');
+  assert.equal(validateAction({ type: 'widgetOption', widget: 'alibi', option: 'list', value: full }).value, full, 'not cut on its way in');
+  assert.equal((await make().set('alibi', 'list', full)).ok, true);
+  const again = make();
+  await again.load();
+  assert.equal(again.valuesFor(pkg).list, full);
+});
+
+test('a widget that is removed forgets the pictures picked for it, and keeps its other choices', async (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'xenon-wopt-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(path.join(dir, 'widget-options.json'), JSON.stringify({ alibi: { bg: 'bg.0a1b2c3d.10x10.png', tint: '#00ff00' } }));
+  const pkg = { id: 'alibi', options: Options.normalizeDeclared([{ id: 'bg', kind: 'media', label: 'Bg' }, { id: 'tint', kind: 'color', label: 'Tint' }]) };
+  const s = createWidgetOptions({ dataDir: dir, packages: async () => [pkg], announce: () => {} });
+  await s.forgetMedia('alibi');
+  await s.forgetMedia('never-installed');
+  assert.deepEqual(s.valuesFor(pkg), { bg: '', tint: '#00ff00' });
+  assert.deepEqual(JSON.parse(readFileSync(path.join(dir, 'widget-options.json'), 'utf8')), { alibi: { tint: '#00ff00' } });
 });
 
 test('a widget gets a sensor list as [{ sensor, color }], null for its own pick', () => {

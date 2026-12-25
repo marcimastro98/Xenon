@@ -7,16 +7,17 @@
 
 const { parseName: parseMediaName } = require('../widget-media/store.js');
 const { parsePlace } = require('./places.js');
+const { isSensorId } = require('../js/system/sensor-sources.js');
 
 const KINDS = Object.freeze(['toggle', 'select', 'color', 'number', 'text', 'sensor', 'sensors', 'media', 'timezone', 'place', 'group']);
 const MAX_OPTIONS = 48;
 const MAX_CHOICES = 32;
 const TEXT_MAX = 200;
 const COLOR_RE = /^#[0-9a-f]{6}$/;
-const SENSOR_ID_RE = /^[A-Za-z0-9][A-Za-z0-9/_.:#-]{0,119}$/;
 // A list of sensors, each with its color: `id=#rrggbb` joined by commas, neither of which a sensor id
 // holds. Up to SENSORS_MAX; '' is the widget's own pick.
 const SENSORS_MAX = 16;
+const VALUE_MAX = SENSORS_MAX * (160 + '=#rrggbb,'.length);   // the longest value there is: a full list of the longest ids
 function sensorListOf(v) {
   if (typeof v !== 'string' || !v) return null;
   const parts = v.split(',');
@@ -26,7 +27,7 @@ function sensorListOf(v) {
     const eq = p.lastIndexOf('=');
     const sensor = p.slice(0, eq);
     const color = p.slice(eq + 1);
-    if (eq < 1 || !SENSOR_ID_RE.test(sensor) || !COLOR_RE.test(color)) return null;
+    if (eq < 1 || !isSensorId(sensor) || !COLOR_RE.test(color)) return null;
     out.push({ sensor, color });
   }
   return out;
@@ -165,7 +166,7 @@ function validValue(opt, v) {
     case 'color': return typeof v === 'string' && COLOR_RE.test(v);
     case 'number': return typeof v === 'number' && Number.isFinite(v) && v >= opt.min && v <= opt.max;
     case 'text': return typeof v === 'string' && v.length <= TEXT_MAX && stripControl(v) === v;
-    case 'sensor': return v === '' || (typeof v === 'string' && SENSOR_ID_RE.test(v));
+    case 'sensor': return v === '' || isSensorId(v);
     case 'sensors': return v === '' || !!sensorListOf(v);
     case 'media': return v === '' || mediaFits(opt, v);
     case 'timezone': return v === '' || isTimeZone(v);
@@ -225,7 +226,7 @@ function normalizeStored(raw) {
     if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(pkg) || !values || typeof values !== 'object' || Array.isArray(values)) continue;
     const clean = {};
     for (const [id, v] of Object.entries(values).slice(0, MAX_OPTIONS)) {
-      const ok = typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && cleanTextValue(v) === v);
+      const ok = typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= VALUE_MAX && stripControl(v) === v);
       if (ID_RE.test(id) && ok) clean[id] = v;
     }
     out[pkg] = clean;
@@ -233,4 +234,9 @@ function normalizeStored(raw) {
   return out;
 }
 
-module.exports = { KINDS, MAX_OPTIONS, MAX_CHOICES, TEXT_MAX, SENSORS_MAX, sensorListOf, normalizeDeclared, labelText, resolve, applyChange, normalizeStored, describe };
+// A widget's stored values without the pictures picked for it: their files go with the widget.
+function withoutMedia(values) {
+  return Object.fromEntries(Object.entries(values || {}).filter(([id, v]) => parseMediaName(v)?.option !== id));
+}
+
+module.exports = { KINDS, MAX_OPTIONS, MAX_CHOICES, TEXT_MAX, SENSORS_MAX, VALUE_MAX, withoutMedia, sensorListOf, normalizeDeclared, labelText, resolve, applyChange, normalizeStored, describe };

@@ -170,7 +170,7 @@ const branches = {
     json({ ok: true, issues: SdkDiagnostics.scanWidgetSource(files) });
   },
 
-  'DELETE /sdk/widget/*': async (_req, res, { json, err500, reqPath }, { recordWidgetOrigin, refreshSdkScan, trialVault, updateLayersSetting }) => {
+  'DELETE /sdk/widget/*': async (_req, res, { json, err500, reqPath }, { recordWidgetOrigin, refreshSdkScan, trialVault, updateLayersSetting, widgetOptionsStore }) => {
     // Remove one installed package (Settings → installed-packages manager).
     // DELETE + JSON → covered by the loopback Origin layer; the id is validated
     // against the package-id charset and the resolved dir prefix-checked before
@@ -183,6 +183,7 @@ const branches = {
       await fs.promises.rm(dir, { recursive: true, force: true });
       await recordWidgetOrigin(id, 'forget');   // drop the origin record with the files
       await WidgetMedia.dropPackage(id);   // and the pictures picked for its options
+      await widgetOptionsStore.forgetMedia(id);
       if (trialVault.has(id)) await trialVault.remove(id);
       refreshSdkScan();
       await updateLayersSetting((cur) => LayersModel.removePackage(cur, id));

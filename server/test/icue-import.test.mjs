@@ -169,6 +169,12 @@ function widget(extra = {}) {
   };
 }
 
+test('a plugin named like a built-in of the language is one Xenon does not have, not a crash', () => {
+  const res = convertIcueWidget(widget({ required_plugins: ['constructor', 'widgetbuilder.constructor:X:1.0', '__proto__'] }));
+  assert.equal(res.ok, true);
+  assert.equal(res.report.plugins.length, 3);
+});
+
 test('convert: a widget iCUE puts on pump screens is offered on Xenon\'s, at their sizes', () => {
   const w = widget();
   const manifest = w.files.find((f) => f.path === 'manifest.json');

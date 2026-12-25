@@ -140,7 +140,8 @@ function readPlugins(manifest, report) {
   const actions = new Set();
   const files = [];
   for (const entry of Array.isArray(manifest.required_plugins) ? manifest.required_plugins : []) {
-    const plugin = PLUGINS[parsePlugin(entry)];
+    const name = parsePlugin(entry);
+    const plugin = Object.hasOwn(PLUGINS, name) ? PLUGINS[name] : null;
     if (!plugin) { report.plugins.push(String(entry)); continue; }
     globals.push(plugin.global);
     if (plugin.file) files.push(plugin.file);

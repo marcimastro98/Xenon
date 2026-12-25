@@ -6228,7 +6228,7 @@ const handleRequest = async (req, res) => {
     await widgetSdkPackagesBranches['GET /sdk/check/*'](req, res, { json, err500, reqPath, urlObj, isRemote });
 
   } else if (req.method === 'DELETE' && reqPath.startsWith('/sdk/widget/')) {
-    await widgetSdkPackagesBranches['DELETE /sdk/widget/*'](req, res, { json, err500, reqPath, urlObj, isRemote }, { recordWidgetOrigin, refreshSdkScan, trialVault, updateLayersSetting });
+    await widgetSdkPackagesBranches['DELETE /sdk/widget/*'](req, res, { json, err500, reqPath, urlObj, isRemote }, { recordWidgetOrigin, refreshSdkScan, trialVault, updateLayersSetting, widgetOptionsStore });
 
   } else if (req.method === 'GET' && (reqPath.startsWith('/sdk/widget/') || reqPath.startsWith(remoteAccessLib.WIDGET_ASSET_PREFIX))) {
     // Sandboxed widget assets. resolveAsset() is the trust boundary (package id + per-segment

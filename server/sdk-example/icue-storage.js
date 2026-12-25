@@ -1,7 +1,9 @@
 // The page storage (local and session) for an iCUE widget converted for Xenon (server/icue-import/). In iCUE a widget keeps its
 // state in the page's local storage; Xenon's frame has none, so this one keeps it in the widget's own
 // store (Widget SDK, "Persistent storage"). The saved keys are read before the bridge starts the widget
-// (icue-kit.js `holds`), as widgets read their state in onICUEInitialized. Writes go out one at a time,
+// (icue-kit.js `hold`), as widgets read their state in onICUEInitialized. The host drops a store request
+// that comes before the widget's hello, so the first one, read or write, waits for its `init`.
+// Writes go out one at a time,
 // the latest value per key, past the store's 100 ms gate. A key or value the store cannot hold
 // (a key past 61 characters once encoded, a value over 16 KB) stays for this run only.
 (function () {
@@ -19,6 +21,7 @@
   const waiting = new Map();
   let nextId = 1;
   let writing = false;
+  let answering = false;   // the host has said `init`: it answers store requests from here on
 
   function storeKey(key) {
     const b64 = btoa(unescape(encodeURIComponent(key))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -37,9 +40,13 @@
       kit.post({ type: 'store', id, op });
     });
   }
+  let hostIsReady = null;
+  const ready = new Promise((resolve) => { hostIsReady = resolve; });
   window.addEventListener('message', (e) => {
     const m = e.data;
-    if (e.source !== window.parent || !m || m.xenonSdk !== 1 || m.type !== 'store_result') return;
+    if (e.source !== window.parent || !m || m.xenonSdk !== 1) return;
+    if (m.type === 'init') { answering = true; hostIsReady(); return; }
+    if (m.type !== 'store_result') return;
     const done = waiting.get(m.id);
     if (!done) return;
     waiting.delete(m.id);
@@ -47,7 +54,7 @@
   });
 
   async function flush() {
-    if (writing) return;
+    if (writing || !answering) return;
     writing = true;
     while (pending.size) {
       const [k, value] = pending.entries().next().value;
@@ -102,5 +109,9 @@
       if (r.ok && typeof r.value === 'string' && !items.has(key)) items.set(key, r.value);
     }
   }
-  kit.hold(Promise.race([load(), new Promise((res) => setTimeout(res, LOAD_GIVE_UP_MS))]));
+  kit.hold(ready.then(() => {
+    const loaded = load();
+    flush();   // what the page's own scripts saved while it was loading
+    return Promise.race([loaded, new Promise((res) => setTimeout(res, LOAD_GIVE_UP_MS))]);
+  }));
 })();

@@ -846,7 +846,7 @@ const CAPABILITIES = [
     params: [
       { name: 'widget', kind: 'text', maxLen: 48 },
       { name: 'option', kind: 'text', maxLen: 32 },
-      { name: 'value', kind: 'text', maxLen: 200, optional: true },
+      { name: 'value', kind: 'text', maxLen: 2704, optional: true },   // a full sensor list: VALUE_MAX, widget-options/options.js
     ],
     capability: {
       domain: 'layers', risk: 'safe', requires: 'widgetOptions',
