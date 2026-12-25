@@ -56,11 +56,13 @@ async function withCopy(asked, hub, body) {
   }
 }
 
-// The older version's own first run: where, then the key "later".
+// The older version's own first run: where, what for (asked since 5.3), then the key "later".
 async function oldFirstRun(page, mode) {
   await page.waitForSelector('.ua-card[data-mode]', { timeout: 60000 });
   await page.click(`.ua-card[data-mode="${mode}"]`);
   await page.click('.ua-go');
+  await page.waitForSelector('.ua-card[data-preset], .uak-later', { timeout: 15000 });
+  if (await page.$('.ua-card[data-preset]')) await page.click('.ua-go');
   await page.waitForSelector('.uak-later', { timeout: 15000 });
   await page.click('.uak-later');
   await page.waitForFunction(() => !document.querySelector('.sp-overlay'), null, { timeout: 30000 });
