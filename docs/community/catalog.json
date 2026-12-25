@@ -11,7 +11,8 @@
       "topic": "everyday",
       "tags": [
         "world",
-        "clock"
+        "clock",
+        "pump-screen"
       ],
       "version": "1.3.2",
       "pkgId": "world-clock",
@@ -23,7 +24,8 @@
       },
       "shots": 2,
       "addedAt": "2026-12-25",
-      "codeFile": true
+      "codeFile": true,
+      "updatedAt": "2026-12-25"
     },
     {
       "id": "bits-christmas",
