@@ -2,6 +2,30 @@
   "_note": "Xenon community gallery catalog. Rendered by docs/index.html and served to the app via GET /api/community/catalog. Entries are moderated: submit yours with a PR (see README.md in this folder). Every field is re-validated by the app before display, and installing always goes through the normal import preview. Entries with a 'limited' block are limited-edition drops: reservation-only (via Discord), carry no code, and set total/claimed copies — claimed>=total is sold out.",
   "entries": [
     {
+      "id": "world-clock",
+      "kind": "widget",
+      "name": "World Clock",
+      "author": "Alex Hughes",
+      "description": "Times around the world. The first tile follows this device's location. Tap a city to change it. Follows 12- or 24-hour time.",
+      "category": "tools",
+      "topic": "everyday",
+      "tags": [
+        "world",
+        "clock"
+      ],
+      "version": "1.3.2",
+      "pkgId": "world-clock",
+      "appVersionMin": "5.3.0",
+      "preview": {
+        "accent": "#1ed760",
+        "bg": "#0b0d12",
+        "text": "#e9edf6"
+      },
+      "shots": 2,
+      "addedAt": "2026-12-25",
+      "codeFile": true
+    },
+    {
       "id": "bits-christmas",
       "kind": "bundle",
       "name": "Bit's Christmas",
