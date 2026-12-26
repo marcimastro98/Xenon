@@ -156,11 +156,12 @@ test('no strip beside an island that covers the whole tile top, or without a str
 // The wiring the browser check (tools/island-tabs-check) exercises on the demo.
 const { readFileSync } = await import('./browser-source.mjs');
 const TOPBAR_JS = readFileSync(new URL('../js/topbar/topbar-minimal.js', import.meta.url), 'utf8');
+const BAR_ROOM_JS = readFileSync(new URL('../js/topbar/topbar-minimal/bar-room.js', import.meta.url), 'utf8');
 const TOPBAR_CSS = readFileSync(new URL('../components/TopbarMinimal/TopbarMinimal.css', import.meta.url), 'utf8');
 
 test('strips are read only on a shown page outside editing, and their place is part of the cutout key', () => {
   assert.match(TOPBAR_JS, /const readable = !editing && !grid\.closest\('\.pager-page\.is-parked'\);/);
-  assert.match(TOPBAR_JS, /if \(!readable\) return barRooms\.get\(item\) \|\| null;/);
+  assert.match(BAR_ROOM_JS, /if \(!readable\) return rooms\.get\(item\) \|\| null;/);
   assert.match(TOPBAR_JS, /const inset = bar \? parseFloat\(cs\.borderLeftWidth\) \|\| 0 : geo\.inset;/);
   assert.match(TOPBAR_JS, /\+ '\|' \+ clearance \+ '\|' \+ beside;/);
 });
@@ -306,4 +307,12 @@ test('a cutout that appears opens on a slower, even clock, and every island tran
 test('performance mode and games skip the island motion', () => {
   assert.ok(TOPBAR_JS.includes("const MOTION_HOLD = ['perf-mode', 'game-mode'];"));
   assert.ok(TOPBAR_CSS.includes('body.topbar-minimal:is(.perf-mode, .game-mode) { --island-notch-ms: 0ms; --island-content-ms: 0ms; }'));
+});
+
+test('a header with nothing in its middle stays put around a cutout that falls there', () => {
+  const g = N.geometry(base); // walls at 192 and 408
+  const free = { from: 120, to: 520 };
+  assert.deepEqual(N.besideBar(g, { ...strip, need: 300, free }), { shift: 0, max: strip.right - strip.left, under: Math.max(0, Math.ceil(g.bottom - strip.under)) });
+  // The name reaches the cutout: the header needs one side of it, and there is none wide enough.
+  assert.equal(N.besideBar(g, { ...strip, need: 300, free: { from: g.left - N.GAP + 1, to: 520 } }), null);
 });

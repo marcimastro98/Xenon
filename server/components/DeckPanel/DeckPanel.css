@@ -200,6 +200,7 @@
    profile is almost out of range" report. The crumb button is allowed to shrink
    and its label truncates; the fixed-width controls keep their place. */
 .deck-bar .deck-crumb-btn { min-width: 0; }
+.deck-bar :is(.deck-back, .deck-index, .deck-edit) { flex-shrink: 0; }
 .deck-bar .deck-crumb-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* The popover is portaled to <body> (so the tile's overflow:hidden can't clip it)

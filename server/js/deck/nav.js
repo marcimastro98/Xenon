@@ -22,8 +22,8 @@
     if (navOf(instanceId).editing) return cfg;
     const well = tile.querySelector('.deck-well');
     if (!well) return cfg;
-    const { w, h } = wellContentSize(well);
-    return computeAutoGrid(cfg, w, h);
+    const { w, h, gap } = wellContentSize(well);
+    return computeAutoGrid(cfg, w, h, gap);
   }
 
   window.DeckNav = { navOf, applyAutoGrid };

@@ -1,0 +1,29 @@
+/* How the Deck gives way to what is around it: a short tile, and the Minimal island over its header. */
+
+/* A short tile gives its height to the keys: with the wide spacing of M and L, choosing a bigger
+   key made every key smaller. */
+.deck-panel > .deck-root { container: deckroot / size; }
+@container deckroot (max-height: 300px) {
+  .deck-panel .deck-device { --deck-gap: 7px; gap: 6px; padding: 10px; }
+}
+
+/* Under the Minimal island the header keeps clear of the cutout, as a group's tabs do
+   (topbar-minimal/bar-room.js). Without room for it the whole tile starts below, as while
+   editing: the frame is bare, so a band above the device showed as a patch of blurred wallpaper. */
+body.topbar-minimal:not(.layout-editing) .island-beside > .grid-stack-item-content > .deck-panel .deck-bar {
+  translate: var(--island-bar-shift, none); max-width: var(--island-bar-max, none); margin-bottom: var(--island-under, 0px);
+}
+body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear:not(.island-beside):has(> .grid-stack-item-content > .deck-panel) {
+  clip-path: none;
+}
+body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear:not(.island-beside):has(> .grid-stack-item-content > .deck-panel) > .grid-stack-item-content {
+  top: var(--island-clear, 0px);
+  transition: top var(--island-content-ms, 360ms) var(--island-ease, cubic-bezier(.32, .72, 0, 1));
+}
+body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear:not(.island-beside):has(> .grid-stack-item-content > .deck-panel) > .grid-stack-item-content
+  > :is(.panel, .tile-decor-bg, .tile-decor-overlays, .tile-decor-above) {
+  clip-path: none !important; /* over the glass tile's own cutout, whose selector is longer */
+}
+body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear:not(.island-beside):has(> .grid-stack-item-content > .deck-panel) > .island-notch-edge {
+  display: none;
+}

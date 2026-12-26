@@ -18,6 +18,26 @@
     return typeof document !== 'undefined' && document.body && document.body.classList.contains('layout-editing');
   }
 
+  const keySide = (w, h, gap, c, r) => Math.min((w - (c - 1) * gap) / c, (h - (r - 1) * gap) / r);
+
+  // More keys than fit at the chosen size: the grid that keeps them biggest in this tile. Growing by
+  // rows alone turned ten keys in a wide, short tile into 3 columns of 18px keys, where 5x2 gives
+  // them more than twice that (Discord, 26 Dec 2026). The fewest slots among equals. Pure.
+  function growForTile(w, h, gap) {
+    const max = window.DeckModel?.DECK_MAX || 8;
+    return (cols, rows, need) => {
+      if (cols * rows >= need) return { cols, rows };
+      let best = { cols: max, rows: max };
+      for (let c = 1; c <= max; c += 1) {
+        const r = Math.ceil(need / c);
+        if (r > max) continue;
+        const gain = keySide(w, h, gap, c, r) - keySide(w, h, gap, best.cols, best.rows);
+        if (gain > 0.01 || (gain > -0.01 && c * r < best.cols * best.rows)) best = { cols: c, rows: r };
+      }
+      return best;
+    };
+  }
+
   // Measure the live key grid and reshape `cfg` to the column/row count that fits
   // at its key size. Returns the (possibly) reshaped config; a no-op when auto-fit
   // is off or the grid isn't measurable yet. Uses { preserve:true } so a user's
@@ -31,13 +51,13 @@
   // edges, like a Stream Deck XL), so S = many small keys, L = fewer larger keys,
   // none oversized. The previous "largest-cap" heuristic produced 3 giant caps on a
   // wide tile with few keys. Pure: no DOM.
-  function computeAutoGrid(cfg, w, h) {
+  function computeAutoGrid(cfg, w, h, gap) {
     const DM = window.DeckModel;
     if (!(w > 20 && h > 20) || !(DM?.gridForSize && DM.fitDeckGrids)) return cfg;
     const { cols, rows } = DM.gridForSize(w, h, cfg.keySize);
     // The tile size fits the same target for every profile, but each profile grows
     // independently to hold its own keys — grids are per-profile now.
-    const grid = DM.fitDeckGrids(cfg, cols, rows);
+    const grid = DM.fitDeckGrids(cfg, cols, rows, growForTile(w, h, gap ?? DM.KEY_GAPS?.[cfg.keySize] ?? 10));
     if (sameGridShape(grid, cfg)) return cfg;   // identity return = "no change" for callers
     return grid;
   }
@@ -51,7 +71,7 @@
     const keys = prof?.flow && prof.root.pages.length === 1 ? prof.root.pages[0].keys : null;
     if (!keys?.length || keys.some((k) => !k) || !(w > 20 && h > 20) || !DM?.reshapeDeckConfig) return cfg;
     const gap = (DM.KEY_GAPS && DM.KEY_GAPS[cfg.keySize]) || 10;
-    const side = (c, r) => Math.min((w - (c - 1) * gap) / c, (h - (r - 1) * gap) / r);
+    const side = (c, r) => keySide(w, h, gap, c, r);
     let best = { cols: prof.cols, rows: prof.rows };
     for (let c = 1; c <= 8; c += 1) {
       const r = keys.length / c;
@@ -86,7 +106,7 @@
     const cs = getComputedStyle(well);
     const w = well.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
     const h = well.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
-    return { w: Math.max(0, w), h: Math.max(0, h) };
+    return { w: Math.max(0, w), h: Math.max(0, h), gap: parseFloat(cs.paddingLeft) || 0 }; // the well's padding is the gap between keys
   }
 
   // Place the portaled popover just under its anchor (the crumb button), clamped

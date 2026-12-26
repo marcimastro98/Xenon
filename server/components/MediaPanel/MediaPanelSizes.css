@@ -144,10 +144,11 @@
   .media-panel .media-title { font-size: 21px; -webkit-line-clamp: 2; }
 }
 
-/* Liquid Glass on a phone: with this much height a small cover still fits beside the text. */
-@container mediatile (min-width: 290px) and (max-width: 330px) and (min-height: 150px) {
-  [data-style="liquid"] .media-panel:not(.lyrics-open) .media-pane-play:not([hidden]) { grid-template-columns: auto minmax(0, 1fr); }
-  [data-style="liquid"] .media-panel:not(.lyrics-open) .media-art { display: block; width: 96px; }
+/* With this much height a small cover still fits beside the text: a phone, and half the height of
+   the Edge with Windows at 150%. */
+@container mediatile (min-width: 290px) and (max-width: 330px) and (min-height: 100px) {
+  .media-panel:not(.lyrics-open) .media-pane-play:not([hidden]) { grid-template-columns: auto minmax(0, 1fr); }
+  .media-panel:not(.lyrics-open) .media-art { display: block; width: 96px; }
 }
 
 @container mediatile (max-width: 240px) {

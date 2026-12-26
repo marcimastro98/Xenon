@@ -1650,10 +1650,10 @@
         if (!st.editing || !cur.autoFit) return;
         const well = tile.querySelector('.deck-well');
         if (!well) return;
-        const { w, h } = wellContentSize(well);
+        const { w, h, gap } = wellContentSize(well);
         if (!(w > 20 && h > 20)) return;
-        editWellSizes.set(instanceId, { w, h });   // sync re-fit source for later edit renders
-        const fitted = computeAutoGrid(cur, w, h);
+        editWellSizes.set(instanceId, { w, h, gap });   // sync re-fit source for later edit renders
+        const fitted = computeAutoGrid(cur, w, h, gap);
         if (!sameGridShape(fitted, cur)) {
           saveConfigDisplay(instanceId, fitted);   // render-only; converges (the well size is stable)
           render(tile, instanceId);
@@ -1725,7 +1725,7 @@
     if (state.editing && cfg.autoFit) {
       const cached = editWellSizes.get(instanceId);
       if (cached) {
-        const fitted = computeAutoGrid(cfg, cached.w, cached.h);
+        const fitted = computeAutoGrid(cfg, cached.w, cached.h, cached.gap);
         if (!sameGridShape(fitted, cfg)) {
           saveConfigDisplay(instanceId, fitted);   // render-only, like every auto-fit
           cfg = fitted;

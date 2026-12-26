@@ -68,7 +68,9 @@ test('every rect the cutouts are built from goes through layoutRect', () => {
   const raw = src.slice(at, at + 4000).split('\n').filter((l) => /getBoundingClientRect\(\)/.test(l) && !/layoutRect\(/.test(l));
   assert.deepEqual(raw, []);
   assert.match(src, /boxOf\(layoutRect\(ui\.pill\.getBoundingClientRect\(\)\)/);
-  assert.match(src, /under: layoutRect\(body\.getBoundingClientRect\(\)\)\.top/);
+  const bars = read('../js/topbar/topbar-minimal/bar-room.js');
+  assert.deepEqual(bars.split('\n').filter((l) => /getBoundingClientRect\(\)/.test(l) && !/layoutRect\(/.test(l)), []);
+  assert.match(bars, /under: layoutRect\(body\.getBoundingClientRect\(\)\)\.top/);
   assert.match(src, /const \{ motionOk, SOFT_PROPS, boxOf, layoutRect \} = window\.TopbarMinimalNotchMotion;/);
 });
 

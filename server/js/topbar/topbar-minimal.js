@@ -498,29 +498,7 @@
     drawNotch, setBar, startSoftOpen, retargetOpening, releaseNotch, clearIslandTags,
   } = window.TopbarMinimalNotchCuts({ notchState, NOTCH_MS });
 
-  // Where a group's tab strip may sit and what it needs, in the item's own px.
-  // Read only on a shown page outside editing: a rect read on a parked page
-  // renders the very subtree the parking skips, and while editing the content
-  // sits lower. A tile that cannot be read keeps what was read last.
-  const barRooms = new WeakMap(); // item -> { left, right, need, under }
-  function tabBarRoom(item, surface, cs, tile, top, readable) {
-    if (!surface.classList.contains('tabgroup')) return null;
-    if (!readable) return barRooms.get(item) || null;
-    const bar = surface.querySelector(':scope > .tabgroup-bar');
-    const body = surface.querySelector(':scope > .tabgroup-body');
-    if (!bar || !body) return null;
-    const px = (v) => parseFloat(v) || 0;
-    const bs = getComputedStyle(bar);
-    const border = px(cs.borderLeftWidth); // the top border's width once the strip stays up
-    const room = {
-      left: tile.margin + border + px(cs.paddingLeft) + px(bs.marginLeft),
-      right: tile.width - tile.margin - px(cs.borderRightWidth) - px(cs.paddingRight) - px(bs.marginRight),
-      need: bar.scrollWidth + 1,
-      under: layoutRect(body.getBoundingClientRect()).top - top - (px(cs.borderTopWidth) - border),
-    };
-    barRooms.set(item, room);
-    return room;
-  }
+  const barRoom = window.TopbarMinimalBarRoom({ layoutRect, onHeader: scheduleReflow });
 
   // The pill changes size on its own (a badge appears, the clock gains a
   // segment, a notification morphs it): follow it, one pass per frame.
@@ -780,7 +758,7 @@
           const local = (b) => ({ left: b.left - g.left - left, right: b.right - g.left - left, bottom: b.bottom - g.top, height: b.height, radius: b.radius });
           const geo = N.geometry({ ...tile, pill: local(pill) });
           if (!geo) return;
-          const bar = N.besideBar(geo, tabBarRoom(item, surface, cs, tile, g.top, readable));
+          const bar = N.besideBar(geo, barRoom(item, surface, cs, tile, g.top, readable));
           const inset = bar ? parseFloat(cs.borderLeftWidth) || 0 : geo.inset;
           want.set(item, { geo, line: N.edgeLine(cs), inset, bar });
         });

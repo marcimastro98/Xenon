@@ -166,6 +166,11 @@
   // A side the cutout runs off has its wall past the tile edge, so no room there.
   function besideBar(g, bar) {
     if (!g || !bar || !(bar.need > 0) || !(bar.right > bar.left)) return null;
+    const under = Math.max(0, Math.ceil(g.bottom - bar.under));
+    // A Deck's header is empty in the middle: a cutout that falls there touches nothing of it.
+    if (bar.free && g.left - GAP >= bar.free.from && g.right + GAP <= bar.free.to) {
+      return { shift: 0, max: Math.floor(bar.right - bar.left), under };
+    }
     const runs = [
       [bar.left, Math.min(bar.right, g.left - GAP)],
       [Math.max(bar.left, g.right + GAP), bar.right],
@@ -175,7 +180,7 @@
     return {
       shift: r1(run[0] - bar.left),
       max: Math.floor(run[1] - run[0]),
-      under: Math.max(0, Math.ceil(g.bottom - bar.under)),
+      under,
     };
   }
 

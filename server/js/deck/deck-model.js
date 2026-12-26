@@ -765,7 +765,7 @@ function reshapeProfileInPlace(prof, cols, rows, opts) {
   const compact = !!(opts && opts.compact);
   const preserve = !!(opts && opts.preserve);
   const need = preserve ? maxOccupiedIndex(prof.root) : maxOccupied(prof.root);
-  const { cols: c, rows: r } = growToFit(
+  const { cols: c, rows: r } = (opts?.grow || growToFit)(
     clampInt(cols, DECK_MIN, DECK_MAX, prof.cols),
     clampInt(rows, DECK_MIN, DECK_MAX, prof.rows),
     need,
@@ -788,8 +788,8 @@ function reshapeProfileInPlace(prof, cols, rows, opts) {
 // is the same whichever profile is shown), each one growing independently to
 // keep its own keys ({ preserve } semantics). ONE clone for the whole pass —
 // configs can carry megabytes of image icons, so a per-profile reshapeDeckConfig
-// loop would clone the config N times on every resize/fit.
-function fitDeckGrids(config, cols, rows) {
+// loop would clone the config N times on every resize/fit. `grow` replaces growToFit.
+function fitDeckGrids(config, cols, rows, grow) {
   const src = config && config.version ? config : normalizeDeckConfig(config);
   // Steady state (every profile already at the clamped target) skips the clone:
   // this runs on the resize hot path, and normalized profiles always hold their
@@ -798,7 +798,7 @@ function fitDeckGrids(config, cols, rows) {
   const r = clampInt(rows, DECK_MIN, DECK_MAX, src.rows);
   if (src.profiles.every(p => p.cols === c && p.rows === r)) return src;
   const cfg = cloneConfig(src);
-  for (const prof of cfg.profiles) reshapeProfileInPlace(prof, c, r, { preserve: true });
+  for (const prof of cfg.profiles) reshapeProfileInPlace(prof, c, r, { preserve: true, grow });
   return normalizeDeckConfig(cfg);
 }
 
