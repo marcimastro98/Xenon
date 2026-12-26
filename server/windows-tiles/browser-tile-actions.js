@@ -6,7 +6,7 @@ const { inputToCdp } = require('./browser-input.js');
 const { clampDim, viewportMetrics } = require('./browser-render-size.js');
 
 function makeTileActions({
-  tiles, bySession, armIdle, activeSession, clearResizeSettle, releaseFrameWaiters, send,
+  tiles, bySession, armIdle, activeSession, clearResizeSettle, stopWaiting, releaseFrameWaiters, send,
   scheduleResizeSettle, startScreencast, scheduleOrphanSweep,
 }) {
   async function setSize(tileId, w, h) {
@@ -105,6 +105,7 @@ function makeTileActions({
     if (!tile) return;
     tiles.delete(tileId);
     clearResizeSettle(tile);
+    stopWaiting(tile);
     releaseFrameWaiters(tile);
     // Close every page in the stack (base + any lingering popups).
     for (const p of tile.pages) {

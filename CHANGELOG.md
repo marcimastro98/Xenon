@@ -9,6 +9,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **The dashboard can stay open without its button on the taskbar.** On Windows, and on Linux with X11, Settings → Screens has a new switch, No button on the taskbar, for a dashboard on an ordinary monitor. The window stays where it is and only its button goes away. The Xenon icon next to the clock, or opening Xenon again, brings it to the front. Off until you turn it on. On a Xeneon Edge there was never a button, and on a Mac Xenon is not in the Dock. Thanks to Anthony on Discord for the idea.
 
 ### 🐛 Fixed
+- **iCUE widgets that show their own app's page now work.** Some iCUE widgets, such as VoiceDeck Touch for Discord calls, only show a page from an app on your PC. Import from iCUE said that everything in them worked, but the tile stayed grey with a blocked sign. Now the import tells you, and one button puts that page in a Browser tile, where you can see and tap it. Keep the widget's app open. If you had already added one, import it again and remove the grey tile. Thanks to Lexath on Discord, who reported it.
+- **The Browser tile waits for an app that starts after Xenon.** A tile showing a page from an app on your PC stayed on "can't reach this page" when Xenon started first, as it often does when you turn the PC on. Now the page appears by itself as soon as the app is open.
 - **Show the dashboard no longer moves a window you placed yourself.** Choosing it from the Xenon icon next to the clock put an open dashboard window back in the middle of the screen, at its first size. Now it only comes to the front, where you left it.
 
 ## [v5.5.0] - 25-12-2026

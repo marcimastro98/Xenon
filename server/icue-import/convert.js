@@ -9,6 +9,7 @@
 
 const crypto = require('node:crypto');
 const { hostsOf, localPortsOf } = require('./hosts.js');
+const { frameOf } = require('./frames.js');
 const { normalizeManifestFiles } = require('../widget-sdk/manifest-files.js');
 const { normalizeAssetRelPath } = require('../widget-sdk/package-assets.js');
 const { readProperties, readGroups, rewriteHtml, SHARED_DIR } = require('./html.js');
@@ -238,10 +239,11 @@ function convertIcueWidget(input) {
   if (!icue || typeof icue !== 'object' || !icue.id) return { ok: false, reason: 'bad_manifest' };
   if (!byPath.has(ENTRY)) return { ok: false, reason: 'missing_entry' };
   const id = xenonId(icue.id);
-  const report = { plugins: [], settings: [], handlers: 0, outside: [], skipped: [], fonts: [], network: [] };
+  const report = { plugins: [], settings: [], handlers: 0, outside: [], skipped: [], fonts: [], network: [], frame: null };
   const need = readPlugins(icue, report);
   const hosts = hostsOf(icue.permissions, input.files, report);
   const localPorts = localPortsOf(icue.permissions, report);
+  report.frame = frameOf(input.files, localPorts);
   const declared = filesOf(icue.permissions, report);
 
   const html = byPath.get(ENTRY).bytes.toString('utf8');

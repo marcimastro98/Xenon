@@ -46,6 +46,8 @@ const { makeTargets } = require('./browser-targets.js');
 
 const { makeTileActions } = require('./browser-tile-actions.js');
 
+const { makeLocalPage } = require('./browser-local-page.js');
+
 // opts: { WebSocketImpl, launch, dataDir, idleMs } — all injectable for tests.
 // `launch(profileDir)` -> Promise<{ proc, wsUrl }>.
 function createEmbeddedBrowser(opts) {
@@ -224,7 +226,7 @@ function createEmbeddedBrowser(opts) {
     // Don't race the Widevine registration: a DRM site (Twitch…) loaded before the
     // CDM is ready brands the tile "unsupported" and stays that way until reloaded.
     await widevineGate();
-    await send('Page.navigate', { url: norm.url }, sessionId);
+    await goTo(tileId, tile, sessionId, norm.url);
     return { url: norm.url };
   }
 
@@ -234,7 +236,7 @@ function createEmbeddedBrowser(opts) {
     const norm = normalizeUrl(url);
     if (!norm.ok) throw new Error(norm.error);
     await widevineGate();
-    await send('Page.navigate', { url: norm.url }, activeSession(tile));
+    await goTo(tileId, tile, activeSession(tile), norm.url);
     return { url: norm.url };
   }
 
@@ -257,6 +259,8 @@ function createEmbeddedBrowser(opts) {
     tile.settleTimer.unref && tile.settleTimer.unref();
   }
 
+  const { goTo, stopWaiting } = makeLocalPage({ tiles, send, retryMs: o.localRetryMs });
+
   const {
     startScreencast, stopScreencast,
   } = makeStream({ frameWaitMs, stallRestartGapMs, edge, tiles, killBrowser, activeSession, screencastParams, nextFrame, releaseFrameWaiters, applyAudio, forceFrame, keepVisible, send });
@@ -267,7 +271,7 @@ function createEmbeddedBrowser(opts) {
 
   const {
     setSize, input, navHistory, reload, clearData, closeTile,
-  } = makeTileActions({ tiles, bySession, armIdle, activeSession, clearResizeSettle, releaseFrameWaiters, send, scheduleResizeSettle, startScreencast, scheduleOrphanSweep });
+  } = makeTileActions({ tiles, bySession, armIdle, activeSession, clearResizeSettle, stopWaiting, releaseFrameWaiters, send, scheduleResizeSettle, startScreencast, scheduleOrphanSweep });
 
   function available() { return !!findEdge(); }
 

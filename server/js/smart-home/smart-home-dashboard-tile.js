@@ -30,24 +30,6 @@
     return u.origin === origin ? u.href : '';
   }
 
-  // Adds a Browser tile on the current page showing `url`, toolbar hidden.
-  // The tile reads its config when it mounts, one animation frame after the
-  // layout change, so writing it straight after the add is in time; the
-  // reconcile covers a tile that mounted anyway.
-  function addTile(url) {
-    const DG = window.DashboardGrid;
-    if (!DG || typeof DG.addWidgetToPage !== 'function' || typeof hubSettings !== 'object') return false;
-    const pager = window.DashboardPager;
-    const page = (pager && typeof pager.getCurrentPage === 'function' && pager.getCurrentPage()) || 'dashboard';
-    const id = DG.addWidgetToPage('browser', page);
-    if (!id) return false;
-    if (!hubSettings.browserTiles || typeof hubSettings.browserTiles !== 'object') hubSettings.browserTiles = {};
-    hubSettings.browserTiles[id] = { tabs: [{ url }], active: 0, chromeHidden: true };
-    if (typeof saveHubSettings === 'function') saveHubSettings({ server: true });
-    if (window.BrowserTile && typeof window.BrowserTile.reconcileFromSettings === 'function') window.BrowserTile.reconcileFromSettings();
-    return true;
-  }
-
   function build(opts) {
     const { el, t, api, haUrl } = opts;
     const node = el('section', 'settings-section sh-set-dash');
@@ -85,7 +67,7 @@
     add.addEventListener('click', () => {
       const url = pageUrl(haUrl, select.value || path.value);
       if (!url) { say('err', t('settings_ha_dash_bad_path', 'Type a page of your Home Assistant, starting with /.')); return; }
-      if (addTile(url)) say('ok', t('settings_ha_dash_added', 'Added to the current page.'));
+      if (window.BrowserTileAdd?.add(url)) say('ok', t('settings_ha_dash_added', 'Added to the current page.'));
       else say('err', t('settings_ha_dash_failed', 'The tile could not be added.'));
     });
 

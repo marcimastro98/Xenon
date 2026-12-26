@@ -11,6 +11,7 @@ const { readProperties, readGroups, rewriteHtml } = require('../icue-import/html
 const { toOptions } = require('../icue-import/options.js');
 const { rewriteFonts } = require('../icue-import/fonts.js');
 const { convertIcueWidget, xenonId } = require('../icue-import/convert.js');
+const { frameOf } = require('../icue-import/frames.js');
 const { validateWidgetPayload } = require('../sdk-widgets.js');
 
 const PAGE = `<!DOCTYPE html>
@@ -325,4 +326,38 @@ test('convert: a grant of this PC with a port reads that program, a refused port
   assert.deepEqual(res.report.network, ['localhost:9222', 'localhost']);
   assert.ok(res.files.some((f) => f.path === 'xenon-icue/net.js'), 'the widget gets its fetch and WebSocket over the host');
   assert.equal(validateWidgetPayload({ id: res.id, files: res.files }).ok, true);
+});
+
+// A widget that is only the frame of its own app's page (VoiceDeck Touch, Discord 26 Dec 2026): it
+// installed, said everything worked and stayed a blank tile.
+const file = (path, text) => ({ path, bytes: Buffer.from(text) });
+const EMPTY_FRAME = file('index.html', '<html><head></head><body><iframe id="deck" hidden="hidden"></iframe><script src="scripts/voice-panel.js"></script></body></html>');
+
+test('frames: a page its code opens is the page of the one program it may reach', () => {
+  assert.deepEqual(frameOf([EMPTY_FRAME, file('scripts/voice-panel.js', "deck.src = 'http://localhost:4790/?via=icue';")], [4790]), { url: 'http://localhost:4790/' });
+  const made = file('scripts/voice-panel.js', "const f = document.createElement('iframe'); f.src = APP;");
+  assert.deepEqual(frameOf([file('index.html', '<html></html>'), made], [4790]), { url: 'http://localhost:4790/' });
+  assert.deepEqual(frameOf([EMPTY_FRAME], [4790, 4800]), { url: '' }, 'with two programs, which one cannot be told');
+  assert.deepEqual(frameOf([EMPTY_FRAME], []), { url: '' });
+});
+
+test('frames: an address in the markup is offered only when it is a granted program on this PC', () => {
+  const at = (src) => frameOf([file('index.html', `<iframe title="x" src="${src}"></iframe>`)], [4790]);
+  assert.deepEqual(at('http://localhost:4790/deck'), { url: 'http://localhost:4790/deck' });
+  assert.deepEqual(at('about:blank'), { url: 'http://localhost:4790/' }, 'its code sets the real one');
+  for (const src of ['http://localhost:3030/', 'https://example.com/', 'panel.html', 'http://localhost.example.com:4790/', 'javascript:alert(1)', 'file:///C:/x.html']) {
+    assert.deepEqual(at(src), { url: '' }, src);
+  }
+});
+
+test('frames: a widget that shows no page has none', () => {
+  assert.equal(frameOf([file('index.html', '<!-- <iframe src="x"></iframe> --><div data-src="x"></div>'), file('scripts/voice-panel.js', "fetch('http://localhost:8111/state')"), file('readme.txt', '<iframe>')], [8111]), null);
+});
+
+test('convert: the report carries the page of the program a widget frames, never one of Xenon\'s own', () => {
+  const manifest = (port) => file('manifest.json', JSON.stringify({ id: 'com.example.deck', name: 'Deck', version: '1.0', permissions: [{ type: 'url', domain: 'localhost', port }] }));
+  const frame = (port) => convertIcueWidget({ files: [manifest(port), EMPTY_FRAME], bridge: Buffer.from('//b'), net: Buffer.from('//n') }).report.frame;
+  assert.deepEqual(frame(4790), { url: 'http://localhost:4790/' });
+  assert.deepEqual(frame(3030), { url: '' }, 'the engine\'s own port is refused');
+  assert.deepEqual(frame(9222), { url: '' }, 'so is a debugger\'s');
 });

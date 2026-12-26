@@ -64,6 +64,8 @@ test('wiring: loaded before smart-home.js, shown in the Smart Home settings once
   assert.match(sh, /showDashboard\(ha\.url\)/);
   assert.match(sh, /showDashboard\(url\.value\.trim\(\)\)/);
   const mod = read('server/js/smart-home/smart-home-dashboard-tile.js');
-  assert.match(mod, /addWidgetToPage\('browser', page\)/);
-  assert.match(mod, /chromeHidden: true/);
+  assert.match(mod, /BrowserTileAdd\?\.add\(url\)/);
+  const add = read('server/js/browser-tile/add-tile.js');
+  assert.match(add, /addWidgetToPage\('browser', /);
+  assert.match(add, /chromeHidden: true/);
 });

@@ -76,6 +76,7 @@
     if (files) lines.push(t('icue_import_missing_files', '{n} of its files cannot load in Xenon').replace('{n}', String(files)));
     if (report.handlers > 0) lines.push(t('icue_import_missing_handlers', 'Some of its buttons may not respond to a tap'));
     if (report.fonts.length) lines.push(t('icue_import_missing_fonts', 'Some text uses a similar font'));
+    if (report.frame) lines.push(t('icue_import_missing_frame', 'It shows another page inside, and that part stays empty: widgets in Xenon cannot do it'));
     if ((report.network || []).length) lines.push(t('icue_import_missing_network', 'Some addresses it asks for cannot be reached from Xenon'));
     return lines;
   }
@@ -138,7 +139,9 @@
     const what = el('div', 'preset-modal-what');
     what.append(el('span', 'preset-modal-kind', t('icue_import_kind', 'iCUE widget')), el('span', 'preset-modal-whatname', String(res.name)));
     body.appendChild(what);
-    const facts = [res.author ? t('icue_import_by', 'By {name}.').replace('{name}', String(res.author)) : '', usesLine(res)].filter(Boolean);
+    const by = res.author ? t('icue_import_by', 'By {name}.').replace('{name}', String(res.author)) : '';
+    if (window.IcuePage.urlOf(res)) { window.IcuePage.review(res, { body, close, by, installed: check.replaces === true }); return; }
+    const facts = [by, usesLine(res)].filter(Boolean);
     if (facts.length) body.appendChild(el('p', 'preset-modal-desc', facts.join(' ')));
 
     // A widget built around something Xenon can never reach (Stream Deck keys) would install as an

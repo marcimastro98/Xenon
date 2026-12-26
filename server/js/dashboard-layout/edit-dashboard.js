@@ -34,19 +34,22 @@
   // The smallest tile a page can take: with a gap for it, a new widget fits without making the others smaller.
   const SMALLEST_TILE = Object.freeze({ w: 6, h: 4 });
 
+  const currentPage = () => window.DashboardPager?.getCurrentPage?.() || dashboardPagesList()[0].id;
+
+  /** Where a new tile goes: this page, the next one with room, or a new one, never by squeezing the tiles already there. */
+  function pageWithRoom(span = SMALLEST_TILE, here = currentPage()) {
+    const pages = dashboardPagesList();
+    const from = Math.max(0, pages.findIndex((page) => page.id === here));
+    return pages.slice(from).find((page) => window.DashboardGrid.fitsOnPage(page.id, span))?.id || addDashboardPage() || here;
+  }
+
   /**
    * "Add widget" in the dock, always there while editing. The "+" of a page is its empty space, and a page
-   * with none, as every starter page is, had no way at all to add one (25 Dec 2026). The widget goes on this
-   * page, on the next one with room, or on a new one: never by squeezing every tile already there.
+   * with none, as every starter page is, had no way at all to add one (25 Dec 2026).
    */
   function addWidget() {
-    const here = window.DashboardPager?.getCurrentPage?.() || dashboardPagesList()[0].id;
-    const pageFor = () => {
-      const pages = dashboardPagesList();
-      const from = Math.max(0, pages.findIndex((page) => page.id === here));
-      return pages.slice(from).find((page) => window.DashboardGrid.fitsOnPage(page.id, SMALLEST_TILE))?.id || addDashboardPage() || here;
-    };
-    window.DashboardPalette?.open(here, null, { pageFor });
+    const here = currentPage();
+    window.DashboardPalette?.open(here, null, { pageFor: () => pageWithRoom(SMALLEST_TILE, here) });
   }
 
   // ── The guide ──────────────────────────────────────────────────
@@ -159,5 +162,5 @@
       .observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
   }
 
-  window.EditDashboard = { available, open, addWidget, guiding, startGuide, endGuide, editing, guideRail };
+  window.EditDashboard = { available, open, addWidget, pageWithRoom, guiding, startGuide, endGuide, editing, guideRail };
 })();
