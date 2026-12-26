@@ -1918,7 +1918,7 @@
     // Now-playing dock (optional). Hidden while editing: it steals vertical
     // space the edit grid needs for touch-sized caps, and it isn't editable —
     // the "Musica" toolbar pill still shows/toggles the setting.
-    if (cfg.showMedia && !state.editing) device.appendChild(buildNowPlaying(look.mediaStyle, look.themeColors));
+    if (cfg.showMedia && !state.editing) { device.appendChild(buildNowPlaying(look.mediaStyle, look.themeColors)); device.classList.add('has-np'); }
 
     root.appendChild(device);
     tile.appendChild(root);

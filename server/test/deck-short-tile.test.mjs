@@ -59,3 +59,12 @@ test('a key after a hole is never dropped', () => {
 test('where the keys already fit at the chosen size, the grid still fills the tile', () => {
   assert.deepEqual(shape(computeAutoGrid(deck(4), 428, 180)), [5, 2]);
 });
+
+test('in a wide, short Deck the music strip sits beside the keys, never under them', () => {
+  // Under them it left two rows of 18px keys at 150% (measured on Lithz's page, 26 Dec 2026).
+  const css = readFileSync(new URL('../components/DeckPanel/DeckPanelFit.css', import.meta.url), 'utf8');
+  const deckJs = readFileSync(new URL('../js/deck/deck.js', import.meta.url), 'utf8');
+  assert.match(deckJs, /buildNowPlaying\(look\.mediaStyle, look\.themeColors\)\); device\.classList\.add\('has-np'\)/);
+  assert.match(css, /\.has-np > \.deck-well \{ grid-area: 2 \/ 1; \}/);
+  assert.match(css, /\.has-np > \.deck-np \{ grid-area: 2 \/ 2;/);
+});

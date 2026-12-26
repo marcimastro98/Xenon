@@ -7,6 +7,35 @@
   .deck-panel .deck-device { --deck-gap: 7px; gap: 6px; padding: 10px; }
 }
 
+/* Wide and short: the music strip moves beside the keys. Under them it took the height the keys
+   live on (two rows of 42px keys instead of 75px, on half the Edge) while the sides stayed empty. */
+@container deckroot (max-height: 345px) and (min-width: 320px) and (min-aspect-ratio: 19/10) {
+  .deck-panel .deck-device.has-np { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(78px, 24cqw, 190px); }
+  .deck-panel .has-np > :is(.deck-bar, .deck-foot) { grid-column: 1 / -1; }
+  .deck-panel .has-np > .deck-well { grid-area: 2 / 1; }
+  .deck-panel .has-np > .deck-foot { grid-row: 3; }
+  .deck-panel .has-np > .deck-np { grid-area: 2 / 2; min-width: 0; flex-direction: column; justify-content: center; gap: 8px; padding: 8px; text-align: center; }
+  .deck-panel .has-np .deck-np-cover { width: clamp(34px, 22cqh, 72px); height: auto; aspect-ratio: 1; }
+  .deck-panel .has-np .deck-np-info { flex: 0 0 auto; width: 100%; }
+}
+@container deckroot (max-height: 215px) and (min-width: 320px) and (min-aspect-ratio: 19/10) {
+  .deck-panel .has-np .deck-np-artist { display: none; }
+}
+/* Too narrow for three buttons and a title: the cover and play. */
+@container deckroot (max-height: 345px) and (min-width: 320px) and (max-width: 459px) and (min-aspect-ratio: 19/10) {
+  .deck-panel .has-np > .deck-np { gap: 6px; padding: 6px; }
+  .deck-panel .has-np .deck-np-btn:not(.primary), .deck-panel .has-np > .deck-np:not(.is-idle) .deck-np-info { display: none; }
+  .deck-panel .has-np .deck-np-vol { width: 100%; }
+}
+@container deckroot (max-height: 125px) and (min-width: 320px) and (min-aspect-ratio: 19/10) {
+  .deck-panel .has-np > .deck-np:not(.is-idle) > :is(.deck-np-cover, .deck-np-info) { display: none; }
+}
+
+/* Keys this small (the well is their container) cut their name in half: the icon alone reads better. */
+@container (max-height: 70px) {
+  .deck-panel .deck-key .deck-ico:not(:empty) ~ .deck-label { display: none; }
+}
+
 /* Under the Minimal island the header keeps clear of the cutout, as a group's tabs do
    (topbar-minimal/bar-room.js). Without room for it the whole tile starts below, as while
    editing: the frame is bare, so a band above the device showed as a patch of blurred wallpaper. */
