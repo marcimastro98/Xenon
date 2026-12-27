@@ -24,6 +24,7 @@
   const TABS = [
     { id: 'controls', labelKey: 'layout_card_controls', fb: 'Controls' },
     { id: 'channels', labelKey: 'layout_card_channels', fb: 'Channels' },
+    { id: 'chat', labelKey: 'discord_w_chat', fb: 'Chat' },
     { id: 'soundboard', labelKey: 'discord_w_soundboard', fb: 'Soundboard' },
     { id: 'notifs', labelKey: 'discord_w_notifs', fb: 'Notifications' },
   ];
@@ -67,9 +68,9 @@
     if (outLbl) outLbl.textContent = t('dc_vol_out', 'Output volume');
     const audLbl = mount.querySelector('.dc-ctl-audio .dc-sec-label');
     if (audLbl) audLbl.textContent = t('layout_card_audio', 'Audio');
-    mount.querySelectorAll('.dc-chip').forEach(chip => {
-      const f = FEATURES.find(x => x.key === chip.dataset.feature);
-      if (f) chip.textContent = t(f.labelKey, f.key);
+    mount.querySelectorAll('.dc-effect').forEach(row => {
+      const f = FEATURES.find(x => x.key === row.dataset.feature);
+      if (f) row.querySelector('.dc-effect-lbl').textContent = t(f.labelKey, f.key);
     });
     const sHint = mount.querySelector('.dc-sound-hint');
     if (sHint) sHint.textContent = t('discord_w_sound_hint', 'Join a voice channel to play a sound');

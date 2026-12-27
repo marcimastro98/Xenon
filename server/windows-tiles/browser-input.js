@@ -2,10 +2,23 @@
 // Turns a touch, click, wheel or key from the browser tile into the command the browser's
 // debugging protocol takes.
 
+const MAX_TEXT = 100000;
+
+// On a Mac the editing shortcuts belong to the system, not to the page: the command goes with the key.
+const MAC_COMMANDS = { a: 'selectAll', c: 'copy', x: 'cut', v: 'paste', z: 'undo' };
+const META = 4;
+const SHIFT = 8;
+
+function macCommands(evt, mods) {
+  const letter = String(evt.key || '').toLowerCase();
+  if (evt.subtype !== 'down' || !(mods & META) || !Object.hasOwn(MAC_COMMANDS, letter)) return null;
+  return [letter === 'z' && (mods & SHIFT) ? 'redo' : MAC_COMMANDS[letter]];
+}
+
 // Translate a normalized client input event into a CDP Input.* command.
 // Coordinates are page CSS pixels (the client maps canvas → page coords).
 // Returns { method, params } or null if the event is unusable.
-function inputToCdp(evt) {
+function inputToCdp(evt, mac = process.platform === 'darwin') {
   if (!evt || typeof evt !== 'object') return null;
   const num = (v, d) => (Number.isFinite(v) ? v : d);
   const mods = num(evt.modifiers, 0) | 0;
@@ -40,6 +53,11 @@ function inputToCdp(evt) {
       : [];
     return { method: 'Input.dispatchTouchEvent', params: { type, touchPoints, modifiers: mods } };
   }
+  // Text pasted from outside the page, whose hidden browser has a clipboard of its own.
+  if (evt.kind === 'text') {
+    if (typeof evt.text !== 'string' || !evt.text) return null;
+    return { method: 'Input.insertText', params: { text: evt.text.slice(0, MAX_TEXT) } };
+  }
   if (evt.kind === 'key') {
     const type = { down: 'keyDown', up: 'keyUp', char: 'char' }[evt.subtype];
     if (!type) return null;
@@ -47,7 +65,14 @@ function inputToCdp(evt) {
     if (typeof evt.key === 'string') params.key = evt.key;
     if (typeof evt.code === 'string') params.code = evt.code;
     if (typeof evt.text === 'string') params.text = evt.text;
-    if (Number.isFinite(evt.keyCode)) { params.windowsVirtualKeyCode = evt.keyCode | 0; params.nativeVirtualKeyCode = evt.keyCode | 0; }
+    // Enter brings its own character with it, or it starts no new line and sends no form. On the key
+    // itself, so a page that handles the key (a chat that sends) gets no stray new line after it.
+    if (type === 'keyDown' && evt.key === 'Enter') params.text = '\r';
+    // Not as the native code too: off Windows that is another key, and each letter then took a detour
+    // through the system, up to half a second late.
+    if (Number.isFinite(evt.keyCode)) params.windowsVirtualKeyCode = evt.keyCode | 0;
+    const commands = mac && macCommands(evt, mods);
+    if (commands) params.commands = commands;
     return { method: 'Input.dispatchKeyEvent', params };
   }
   return null;

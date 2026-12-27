@@ -86,6 +86,8 @@ window.DeckEditorActionIcons = () => {
       discordMute: _ai('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
       discordDeafen: _ai('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="5" height="6" rx="1.5"/><rect x="17" y="14" width="5" height="6" rx="1.5"/>'),
       discordPtt: _ai('<rect x="8" y="2" width="8" height="13" rx="4"/><path d="M12 15v5M8 20h8"/>'),
+      discordCamera: _ai('<rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/>'),
+      discordScreen: _ai('<rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M8 21h8M12 14V7.5M9 10l3-3 3 3"/>'),
       discordJoin: _ai('<path d="M4 14v-2a8 8 0 0 1 12.5-6.6"/><rect x="2" y="14" width="5" height="6" rx="1.5"/><path d="M15 11h7M19 8l3 3-3 3"/>'),
       discordLeave: _ai('<path d="M14 12H4M8 8l-4 4 4 4"/><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/>'),
       discordInputVol: _ai('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M18 6l3-3M21 3v3h-3"/>'),

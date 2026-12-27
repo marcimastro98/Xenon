@@ -16,6 +16,14 @@ const SCOPES = ['rpc', 'rpc.voice.read', 'rpc.voice.write', 'identify'];
 // the user has opted into notification mirroring — users who leave it off never
 // authorize it — so enabling the feature later means a one-time re-link.
 const NOTIF_SCOPE = 'rpc.notifications.read';
+// Extra scope for reading text channels (the Chat tab). Asked for only once the user has
+// switched that on, for the same reasons.
+const CHAT_SCOPE = 'messages.read';
+// The camera and screen share keys. Discord's public list leaves these four out, yet the desktop app
+// grants them to an app's owner (checked on 2.0.101989): asked for only when a key is first pressed.
+const CALL_SCOPES = Object.freeze(['rpc.video.read', 'rpc.video.write', 'rpc.screenshare.read', 'rpc.screenshare.write']);
+/** What a tile may ask for by name, and the permissions behind each name. @type {Record<string, readonly string[]>} */
+const ASKABLE = Object.freeze({ chat: [CHAT_SCOPE], call: CALL_SCOPES });
 
 // Does the stored grant cover the notification feed?
 //
@@ -25,14 +33,30 @@ const NOTIF_SCOPE = 'rpc.notifications.read';
 // user whose notifications work fine. Only a scope list we actually have, that
 // does not contain the notification scope, is a confirmed 'missing'.
 //
-// Worth knowing eagerly because of how Discord behaves: a scope not asked for at
-// link time cannot be added later by reconnecting — AUTHORIZE reuses the existing
-// authorization and returns a code for what was already granted. So this is the
-// difference between telling someone before they wait, and after.
-function notifScopeState(scope) {
+// Worth knowing eagerly: the page can offer to ask for it at once instead of after a refusal. Asking
+// again adds to what was granted (checked on Discord 2.0.101989); older versions gave back a login
+// with only the old permissions until the app was removed under Authorizations.
+function scopeState(scope, wanted) {
   const list = String(scope || '').trim();
   if (!list) return 'unknown';
-  return list.split(/\s+/).includes(NOTIF_SCOPE) ? 'granted' : 'missing';
+  return list.split(/\s+/).includes(wanted) ? 'granted' : 'missing';
+}
+const notifScopeState = (scope) => scopeState(scope, NOTIF_SCOPE);
+const chatScopeState = (scope) => scopeState(scope, CHAT_SCOPE);
+function callScopeState(scope) {
+  const states = CALL_SCOPES.map((s) => scopeState(scope, s));
+  return states.find((s) => s !== 'granted') || 'granted';
+}
+
+// The permissions one sign-in asks for: the ones everybody needs, the switched-on extras, what a tile
+// asked for by name, and the extras already granted, so a new sign-in never loses one.
+/** @param {{ notifications: boolean, chat: boolean, ask?: unknown, granted?: string }} wants */
+function scopesToAsk({ notifications, chat, ask, granted = '' }) {
+  const had = new Set(String(granted).split(/\s+/));
+  const names = Array.isArray(ask) ? ask.filter((k) => typeof k === 'string' && Object.hasOwn(ASKABLE, k)) : [];
+  const extras = [NOTIF_SCOPE, CHAT_SCOPE, ...CALL_SCOPES].filter((s) => had.has(s)
+    || (s === NOTIF_SCOPE && notifications) || (s === CHAT_SCOPE && chat) || names.some((k) => ASKABLE[k].includes(s)));
+  return [...SCOPES, ...extras];
 }
 
 // Cap a Discord-provided error message before it travels to the settings note or
@@ -77,6 +101,6 @@ function authorizeError(payload) {
 }
 
 module.exports = {
-  API, TOKEN_URL, REVOKE_URL, REDIRECT_URI, SCOPES, NOTIF_SCOPE, notifScopeState, errDetail,
+  API, TOKEN_URL, REVOKE_URL, REDIRECT_URI, SCOPES, NOTIF_SCOPE, CHAT_SCOPE, CALL_SCOPES, notifScopeState, chatScopeState, callScopeState, scopesToAsk, errDetail,
   loginCloseError, authorizeError,
 };

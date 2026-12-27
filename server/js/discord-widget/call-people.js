@@ -31,7 +31,7 @@ window.DiscordWidgetCallPeople = (wrapper) => {
   // (applyMemberState): voice pushes arrive several times a second while people
   // talk, and rebuilding the chips on each one re-created every <img>, which is
   // what made the avatars in the notification feed blink before.
-  function memberChip(m, adjustable) {
+  function memberChip(m, adjustable, large) {
     const chip = el(adjustable ? 'button' : 'span', 'dc-member');
     chip.dataset.member = m.id || '';
     if (adjustable) {
@@ -50,31 +50,45 @@ window.DiscordWidgetCallPeople = (wrapper) => {
     const state = el('span', 'dc-member-state');
     state.setAttribute('aria-hidden', 'true');
     state.innerHTML = '<span class="dc-state-mic">' + ICONS.micOff + '</span><span class="dc-state-deaf">' + ICONS.deafOff + '</span>';   // static, trusted SVG
-    chip.append(memberAvatar(m), el('span', 'dc-member-name', m.name || '—'), state);
+    chip.append(memberAvatar(m, large), el('span', 'dc-member-name', m.name || '—'), state);
+    if (adjustable) chip.appendChild(levelMark());
     applyMemberState(chip, m);
     return chip;
+  }
+
+  // How loud you hear them, under the name of a large face (DiscordWidgetMembers.css): the
+  // one sign that tapping a face changes its volume. applyMemberState writes the number.
+  function levelMark() {
+    const level = el('span', 'dc-member-level');
+    level.setAttribute('aria-hidden', 'true');
+    level.innerHTML = '<span class="dc-level-on">' + ICONS.join + '</span><span class="dc-level-off">' + ICONS.spkOff + '</span>';   // static, trusted SVG
+    level.appendChild(el('span', 'dc-level-val'));
+    return level;
   }
 
   // The round avatar: the picture over the person's initial, so a picture that
   // cannot load (offline, a blocked CDN) still leaves a tidy circle, never a
   // broken-image icon.
-  function memberAvatar(m) {
+  // `large`: the call's own faces grow up to 160px, so they ask for the picture at a size that
+  // stays sharp there.
+  function memberAvatar(m, large) {
+    const picture = large ? String(m.avatar || '').replace('?size=64', '?size=256') : m.avatar;
     const av = el('span', 'dc-av');
     // Decoration for sighted users: the name beside it says who it is, and a
     // screen reader reading the initial too would say "G Giulia".
     av.setAttribute('aria-hidden', 'true');
     const first = Array.from(String(m.name || '').trim())[0] || '?';
     av.appendChild(el('span', 'dc-av-initial', first.toLocaleUpperCase()));
-    if (m.avatar && !avatarBad.has(m.avatar)) {
+    if (picture && !avatarBad.has(picture)) {
       const img = document.createElement('img');
       img.className = 'dc-av-img';
       img.alt = '';
       img.decoding = 'async';
       img.referrerPolicy = 'no-referrer';
-      img.src = m.avatar;
+      img.src = picture;
       img.addEventListener('error', () => {
         if (avatarBad.size >= NOTIF_ICON_BAD_MAX) avatarBad.clear();
-        avatarBad.add(m.avatar);
+        avatarBad.add(picture);
         img.remove();
       }, { once: true });
       av.appendChild(img);
@@ -89,14 +103,22 @@ window.DiscordWidgetCallPeople = (wrapper) => {
       + (adjustable ? (discordState.openMember === m.id ? 'o' : 'a') : '');
   }
 
+  // How large the faces are drawn: fewer people, larger faces.
+  function crowdOf(count) {
+    if (count <= 2) return 'pair';
+    if (count <= 4) return 'few';
+    return count <= 8 ? 'group' : 'crowd';
+  }
+
   // Fill a container with member chips for the current call.
   function fillMembers(box) {
     const members = callMembers();
+    box.dataset.crowd = crowdOf(members.length);
     const shape = members.map(m => memberShape(m, canAdjust(m))).join('\u0002') + '#' + (document.documentElement.lang || '');
     if (box.dataset.dcShape !== shape) {
       box.dataset.dcShape = shape;
       const frag = document.createDocumentFragment();
-      members.forEach(m => frag.appendChild(memberChip(m, canAdjust(m))));
+      members.forEach(m => frag.appendChild(memberChip(m, canAdjust(m), true)));
       box.replaceChildren(frag);
       return;
     }

@@ -448,11 +448,11 @@ function createRegistry(deps) {
         }
         case 'discordMute':
         case 'discordDeafen':
-        case 'discordPtt':
+        case 'discordPtt': case 'discordCamera': case 'discordScreen':
         case 'discordJoin':
         case 'discordLeave':
         case 'discordInputVol':
-        case 'discordOutputVol':
+        case 'discordOutputVol': case 'discordDevice':
         case 'discordUserVol':
         case 'discordUserMute':
         case 'discordAudioToggle':

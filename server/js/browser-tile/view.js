@@ -10,13 +10,13 @@ window.BrowserTileView = (wrapper) => {
   const { saveTabs } = window.BrowserTileStore;
 
   // Resize → tell the server to re-render the active tab at the new size (rAF-debounced).
-  function wireResize(group) {
+  function wireResize(group, onResize = () => pushResize(group, false)) {
     let roQueued = false;
     const ro = new ResizeObserver(() => {
       if (roQueued) return; roQueued = true;
       requestAnimationFrame(() => {
         roQueued = false;
-        pushResize(group, false);
+        onResize();
       });
     });
     ro.observe(group.stage);
@@ -28,7 +28,8 @@ window.BrowserTileView = (wrapper) => {
   // very often controlled by an ancestor (a tab group's inactive container is
   // display:none; the pager transforms off-screen pages away) that never mutates the
   // section's own attributes — a MutationObserver on the section alone would miss it.
-  function observeVisibility(group, mount) {
+  // `shown` is what has to be in view: the whole tile, or only the part of it that holds the page.
+  function observeVisibility(group, mount, shown = mount.closest('.dashboard-widget') || mount.parentElement) {
     const section = mount.closest('.dashboard-widget') || mount.parentElement;
     if (!section) return;
     group.section = section;
@@ -36,18 +37,18 @@ window.BrowserTileView = (wrapper) => {
       const hidden = section.getAttribute('data-dashboard-hidden') === 'true';
       const onScreen = group._io
         ? group._intersecting
-        : (section.offsetParent !== null && section.clientWidth > 0);
+        : (shown.offsetParent !== null && shown.clientWidth > 0);
       group.onScreen = !hidden && onScreen;
       applyGroupState(group);
     };
     group._evaluate = evaluate;
     if (typeof IntersectionObserver === 'function') {
-      group._intersecting = section.offsetParent !== null && section.clientWidth > 0;
+      group._intersecting = shown.offsetParent !== null && shown.clientWidth > 0;
       const io = new IntersectionObserver((entries) => {
         for (const e of entries) group._intersecting = e.isIntersecting;
         evaluate();
       }, { threshold: 0.01 });
-      io.observe(section);
+      io.observe(shown);
       group._io = io;
     }
     const mo = new MutationObserver(evaluate);

@@ -1151,7 +1151,7 @@ function applyStyleToPage(config, nav, style) {
 // Live state sources a key can bind to. Booleans (mic/speaker/obsRecording/
 // obsStreaming) read a flag from the snapshot; parameterised ones compare a
 // stored value (obsScene→scene, obsInputMuted→input) against the snapshot.
-const DECK_STATE_SOURCES = ['micMuted', 'speakerMuted', 'obsRecording', 'obsStreaming', 'obsScene', 'obsInputMuted', 'remoteConnected', 'remoteActive', 'sbGlobal', 'sdkState', 'scriptState', 'discordMuted', 'discordDeafened', 'mediaPlaying', 'spotifyPlaying', 'haEntity', 'timerRunning', 'outputDevice', 'lightsOn', 'benchmarkRunning', 'recordingOn', 'timelapseOn', 'stepsOn', 'replayOn'];
+const DECK_STATE_SOURCES = ['micMuted', 'speakerMuted', 'obsRecording', 'obsStreaming', 'obsScene', 'obsInputMuted', 'remoteConnected', 'remoteActive', 'sbGlobal', 'sdkState', 'scriptState', 'discordMuted', 'discordDeafened', 'discordCameraOn', 'discordScreenOn', 'mediaPlaying', 'spotifyPlaying', 'haEntity', 'timerRunning', 'outputDevice', 'lightsOn', 'benchmarkRunning', 'recordingOn', 'timelapseOn', 'stepsOn', 'replayOn'];
 
 // HA state strings that read as "on" for an entity binding without an explicit
 // value to match — covers switches/lights, covers, media, presence, locks,
@@ -1382,7 +1382,7 @@ function evaluateKeyState(state, snapshot) {
     // so a shell/AppleScript can drive a key's second face without an SDK widget.
     case 'scriptState': return matchNamedState(state, snapshot.scriptStates);
     case 'discordMuted':    return !!snapshot.discordMuted;
-    case 'discordDeafened': return !!snapshot.discordDeafened;
+    case 'discordDeafened': case 'discordCameraOn': case 'discordScreenOn': return !!snapshot[state.source];
     case 'mediaPlaying':    return !!snapshot.mediaPlaying;
     // "Spotify is playing": the media stream is playing AND its source is Spotify.
     case 'spotifyPlaying':  return !!snapshot.mediaPlaying && /spotify/i.test(String(snapshot.mediaSource || ''));

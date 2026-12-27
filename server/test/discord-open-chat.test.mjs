@@ -153,9 +153,10 @@ test('the widget offers Reply only where it can act, and says what happened', ()
   assert.match(body, /if \(!n\.channelId\) return null;/);
   assert.match(body, /RemoteSurface\.isRemote\(\)\) return null;/, 'a paired phone answers in its own Discord app');
   assert.match(body, /ev\.stopPropagation\(\)/, 'the row tap still reveals hidden text');
-  assert.match(w, /api\('\/stream\/discord\/open-chat'/);
-  assert.match(w, /discord_w_notif_reply_partial/);
-  assert.match(w, /discord_w_notif_reply_failed/);
+  const app = readFileSync(new URL('../js/discord-widget/chat-writing.js', import.meta.url), 'utf8');
+  assert.match(app, /apiJson\('\/stream\/discord\/open-chat'/);
+  assert.match(app, /discord_w_notif_reply_partial/);
+  assert.match(app, /discord_w_notif_reply_failed/);
 });
 
 test('every string of the button is translated in every language', () => {

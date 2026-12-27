@@ -84,7 +84,7 @@ const branches = {
     json({ ok: true, enabled: dn.enabled, hide: dn.hide, state: discordLink.rpc.notifStatus(), items: discordMirror.notifications });
   },
 
-  'POST /stream/discord/login': async (req, _res, { json }, { refreshDiscordWatch }) => {
+  'POST /stream/discord/login': async (req, _res, { json, isRemote }, { refreshDiscordWatch }) => {
     // Blocks until the user approves the consent dialog in the Discord client (or
     // it times out) — a single round-trip, unlike the device-code providers. The
     // watch is torn down BEFORE login, not after: Discord may serve only one
@@ -92,9 +92,13 @@ const branches = {
     // socket fail with a misleading "Discord isn't running". refreshDiscordWatch
     // re-arms cleanly on the fresh token afterwards.
     try {
-      await readBody(req);
+      const { ask } = JSON.parse(await readBody(req) || '{}') || {};
+      // One more permission (chats, camera) is the choice of whoever sits at the PC.
+      if (isRemote && Array.isArray(ask)) { json({ ok: false, error: 'pc_only' }); return; }
       stopDiscordWatch();
-      const r = await discordLink.rpc.login();
+      // Asked from a tile, maybe on another screen: Discord comes forward, where its question appears.
+      if (Array.isArray(ask)) discordLaunch.launchDiscord().catch(() => {});
+      const r = await discordLink.rpc.login(ask);
       refreshDiscordWatch();
       json(r);
     } catch (e) {

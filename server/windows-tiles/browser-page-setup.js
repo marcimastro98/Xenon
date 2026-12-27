@@ -22,7 +22,7 @@ function makePageSetup({ edge, activeSession, send }) {
   // start/stop and re-asserted after navigation (a fresh document resets the gate).
   function applyAudio(tile) {
     if (!tile) return;
-    setPageMuted(activeSession(tile), !tile.audible);
+    setPageMuted(activeSession(tile), !tile.audible || tile.silent);
   }
 
   // Configure a freshly-attached page session: identity spoof, the audio gate, size,

@@ -9,8 +9,12 @@ const {
 } = require('./rpc-voice-values.js');
 const { isSnowflake, channelMembers } = require('./rpc-shapes.js');
 
+const SHARE_WAIT_MS = 1200;      // Discord says at once that it is sharing; its list of windows needs a person
+const SHARE_LOOK_MS = 60;
+
 function makeVoiceActions({
-  userOverrides, selfUserId, currentChannelId, playSoundboard, bumpIdle, command,
+  userOverrides, selfUserId, currentChannelId, playSoundboard, bumpIdle, command, callAllowed = async () => false, watchState = { screen: null }, showDiscord = () => {},
+  setDevice,
 }) {
   // ── Voice actions (each resolves to { ok } and never throws) ──────────────
   async function setSelf(field, mode, onWord, offWord) {
@@ -28,6 +32,23 @@ function makeVoiceActions({
     else { const cur = await command('GET_VOICE_SETTINGS'); type = nextPttType('toggle', cur && cur.mode && cur.mode.type); }
     await command('SET_VOICE_SETTINGS', { mode: { type } });
     return { ok: true };
+  }
+
+  // Discord only has a switch for these two, with no "on" or "off" to ask for, and answers nothing
+  // useful outside a call: both reasons are named, so the tile can say them.
+  async function toggleInCall(cmd) {
+    if (!await callAllowed()) return { ok: false, error: 'scope_missing' };
+    if (!await currentChannelId()) return { ok: false, error: 'not_in_voice' };
+    await command(cmd);
+    return { ok: true };
+  }
+
+  async function sharingStarted() {
+    for (let waited = 0; waited < SHARE_WAIT_MS; waited += SHARE_LOOK_MS) {
+      if (watchState.screen === true) return true;
+      await new Promise((done) => { setTimeout(done, SHARE_LOOK_MS); });
+    }
+    return watchState.screen === true;
   }
 
   async function selectVoice(channelId) {
@@ -172,10 +193,21 @@ function makeVoiceActions({
         case 'discordMute':   return await setSelf('mute', a.mode, 'mute', 'unmute');
         case 'discordDeafen': return await setSelf('deaf', a.mode, 'deafen', 'undeafen');
         case 'discordPtt':    return await setPtt(a.mode);
+        case 'discordCamera': return await toggleInCall('TOGGLE_VIDEO');
+        case 'discordScreen': {
+          const starting = watchState.screen !== true;
+          const r = await toggleInCall('TOGGLE_SCREENSHARE');
+          if (!r.ok || !starting) return r;
+          // With a game it knows open, Discord shares that at once; else it asks what to share, in its own window.
+          if (await sharingStarted()) return { ok: true, screen: 'game' };
+          showDiscord();
+          return { ok: true, screen: 'choose' };
+        }
         case 'discordJoin':   return await selectVoice(a.channel);
         case 'discordLeave':  return await leaveVoice();
         case 'discordInputVol':  return a.mode === 'set' ? await setVolumeAbs('input', a.value) : await nudgeVolume('input', 100, a.mode);
         case 'discordOutputVol': return a.mode === 'set' ? await setVolumeAbs('output', a.value) : await nudgeVolume('output', 200, a.mode);
+        case 'discordDevice':    return await setDevice(a.side, a.device);
         case 'discordUserVol':  return await setUserVolume(a.user, a.mode, a.value);
         case 'discordUserMute': return await setUserMute(a.user, a.mode);
         case 'discordAudioToggle': return await toggleAudioFeature(a.feature);

@@ -22,7 +22,7 @@ const path = require('path');
 const { makeCredsNormalizer, createTokenStore } = require('../streaming/stream-common');
 
 const {
-  NOTIF_SCOPE, notifScopeState, errDetail, loginCloseError, authorizeError,
+  NOTIF_SCOPE, notifScopeState, chatScopeState, callScopeState, errDetail, loginCloseError, authorizeError,
 } = require('./rpc-sign-in.js');
 
 const {
@@ -52,6 +52,9 @@ const { makeLogin } = require('./rpc-login.js');
 const { makeVoiceReads } = require('./rpc-voice-reads.js');
 
 const { makeVoiceActions } = require('./rpc-voice-actions.js');
+const { makeDevices } = require('./rpc-devices.js');
+
+const { makeChat } = require('./rpc-chat.js');
 
 // ── Provider ────────────────────────────────────────────────────────────────
 // deps (all optional, injectable for tests):
@@ -60,13 +63,16 @@ const { makeVoiceActions } = require('./rpc-voice-actions.js');
 //   fetch                   — fetch implementation (defaults to global fetch)
 //   connect                 — pipe connector (defaults to the real named-pipe one)
 //   wantNotifications       — () => bool, read at authorize/subscribe time; when
-//                             true, login() also requests NOTIF_SCOPE and the live
-//                             watch subscribes to NOTIFICATION_CREATE
+//                             true, NOTIF_SCOPE and NOTIFICATION_CREATE are asked for too
+//   showDiscord             — brings the Discord window forward (its "what to share" list)
+//   wantChat                — () => bool, likewise for CHAT_SCOPE and readChat()
 function createDiscordProvider(deps) {
   const d = deps || {};
   const _fetch = d.fetch || ((/** @type {Parameters<typeof fetch>} */ ...a) => fetch(...a));
   const _connectPipe = d.connect || connectPipe;
   const wantNotifications = typeof d.wantNotifications === 'function' ? d.wantNotifications : () => false;
+  const wantChat = typeof d.wantChat === 'function' ? d.wantChat : () => false;
+  const showDiscord = typeof d.showDiscord === 'function' ? d.showDiscord : () => {};
   const clientId = d.clientId != null ? String(d.clientId) : '';
   const clientSecret = d.clientSecret != null ? String(d.clientSecret) : '';
   const tokensFile = d.tokensFile || path.join(__dirname, '..', 'stream-tokens.json');
@@ -97,21 +103,31 @@ function createDiscordProvider(deps) {
     watchChannelId: null,   // channel we've SUBSCRIBE'd SPEAKING for (or null)
     currentVoiceChannelId: null,  // learned from VOICE_CHANNEL_SELECT — covers DM/group calls
     secretRejected: false,  // Discord answered invalid_client to a token renewal
+    camera: /** @type {boolean | null} */ (null),   // the user's own camera and screen share, null = not told
+    screen: /** @type {boolean | null} */ (null),
   };
   const speaking = new Set();  // user ids currently speaking in the watched channel
 
   const {
+    readChat, chatPath, onChatEvent, onChat, forgetFollowed, learnNames,
+  } = makeChat({ command, rawSend, wantChat, scopeState: async () => chatScopeState((await creds()).scope) });
+
+  const { audioDevices, setDevice, deviceRev } = makeDevices({ command });
+
+  const callAllowed = async () => callScopeState((await creds()).scope) === 'granted';
+
+  const {
     selfUserId, listVoiceChannels, channelCatalog, voiceRoster, currentChannelId, listSoundboardSounds,
     playSoundboard, voiceState,
-  } = makeVoiceReads({ creds, watchState, command });
+  } = makeVoiceReads({ creds, watchState, command, learnNames, deviceRev });
 
   const {
     configured, refresh, login, logout, status,
-  } = makeLogin({ _fetch, _connectPipe, wantNotifications, clientId, clientSecret, creds, patchCreds, clearCreds, persistToken, watchState, close });
+  } = makeLogin({ _fetch, _connectPipe, wantNotifications, wantChat, clientId, clientSecret, creds, patchCreds, clearCreds, persistToken, watchState, close });
 
   const {
     emitOffline, handleDispatch, scheduleReconnect, watchVoice, notifStatus,
-  } = makeWatch({ wantNotifications, watchState, speaking, close, rawSend, connect, voiceState });
+  } = makeWatch({ wantNotifications, watchState, speaking, close, rawSend, connect, voiceState, onChatEvent, callAllowed });
 
   function close() {
     if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
@@ -120,6 +136,7 @@ function createDiscordProvider(deps) {
     // settings we had applied — holding the next socket open for them would
     // guard values that no longer exist.
     userOverrides.clear();
+    forgetFollowed();
     ready = null; onReady = null;
     pending.forEach((p) => p.reject(new Error('discord_closed')));
     pending.clear();
@@ -243,19 +260,16 @@ function createDiscordProvider(deps) {
 
   const getAccessToken = makeGetAccessToken(refresh);
 
-
   const {
     openTextChannel, runAction,
-  } = makeVoiceActions({ userOverrides, selfUserId, currentChannelId, playSoundboard, bumpIdle, command });
+  } = makeVoiceActions({ userOverrides, selfUserId, currentChannelId, playSoundboard, bumpIdle, command, callAllowed, watchState, showDiscord, setDevice });
 
-  // Is the socket currently being held open for a per-user override? Diagnostic
-  // only — nothing in the app branches on it, and the tests use it to pin the
-  // hold/release behaviour that keeps Discord from reverting what the user set.
+  // Is the socket held open for a per-user override? For the tests, which pin the hold and its release.
   function holdingUserOverrides() { return userOverrides.size > 0; }
 
   // NB: getAccessToken stays a private closure — never exposed on the provider, so
   // no consumer (or generic forwarding layer) can pull a live token off it.
-  return { configured, status, login, logout, runAction, openTextChannel, listVoiceChannels, channelCatalog, listSoundboardSounds, voiceRoster, voiceState, watchVoice, notifStatus, holdingUserOverrides, close };
+  return { configured, status, login, logout, runAction, openTextChannel, listVoiceChannels, channelCatalog, listSoundboardSounds, voiceRoster, voiceState, audioDevices, watchVoice, notifStatus, readChat, chatPath, onChat, holdingUserOverrides, close };
 }
 
 module.exports = {

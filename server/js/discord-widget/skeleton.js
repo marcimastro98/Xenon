@@ -12,7 +12,7 @@ window.DiscordWidgetSkeleton = (wrapper) => {
   function ctlBtn(cls, onClick) {
     const b = el('button', 'dc-btn ' + cls);
     b.append(el('span', 'dc-btn-ico'), el('span', 'dc-btn-lbl'));
-    b.addEventListener('click', () => onClick(b));
+    if (onClick) b.addEventListener('click', () => onClick(b));
     return b;
   }
 
@@ -82,7 +82,7 @@ window.DiscordWidgetSkeleton = (wrapper) => {
       ctlBtn('dc-mute', (b) => runAction(b, { type: 'discordMute', mode: 'toggle' })),
       ctlBtn('dc-deaf', (b) => runAction(b, { type: 'discordDeafen', mode: 'toggle' })),
       ctlBtn('dc-ptt', (b) => runAction(b, { type: 'discordPtt', mode: 'toggle' })),
-      ctlBtn('dc-leave', (b) => runAction(b, { type: 'discordLeave' })),
+      ctlBtn('dc-leave'),   // held, not tapped: leave-key.js
     );
     pCtl.appendChild(row);
     // Current call: title + members (with live speaking). Hidden when not in a call.
@@ -104,14 +104,15 @@ window.DiscordWidgetSkeleton = (wrapper) => {
     // Audio processing toggles.
     const audio = el('div', 'dc-ctl-group dc-ctl-audio');
     audio.appendChild(el('div', 'dc-sec-label', t('layout_card_audio', 'Audio')));
-    const chips = el('div', 'dc-chips');
+    const effects = el('div', 'dc-effects');
     FEATURES.forEach(f => {
-      const chip = el('button', 'dc-chip', t(f.labelKey, f.key));
-      chip.dataset.feature = f.key;
-      chip.addEventListener('click', () => runAction(chip, { type: 'discordAudioToggle', feature: f.key }));
-      chips.appendChild(chip);
+      const row = el('button', 'dc-effect'); row.type = 'button'; row.setAttribute('role', 'switch');
+      row.dataset.feature = f.key;
+      row.append(el('span', 'dc-effect-lbl', t(f.labelKey, f.key)), el('span', 'dc-effect-switch'));
+      row.addEventListener('click', () => runAction(row, { type: 'discordAudioToggle', feature: f.key }));
+      effects.appendChild(row);
     });
-    audio.appendChild(chips);
+    audio.appendChild(effects);
     pCtl.appendChild(audio);
     body.appendChild(pCtl);
 
@@ -119,6 +120,19 @@ window.DiscordWidgetSkeleton = (wrapper) => {
     const pCh = el('div', 'dc-panel dc-panel--channels'); pCh.dataset.dtab = 'channels';
     pCh.appendChild(el('div', 'dc-chan-list'));
     body.appendChild(pCh);
+
+    // Chat panel: the list of chats, or one of them (chat-tab.js) -----------
+    const pChat = el('div', 'dc-panel dc-panel--chat'); pChat.dataset.dtab = 'chat';
+    const chatView = el('div', 'dc-chat-view'); chatView.hidden = true;
+    const jump = el('button', 'dc-chat-jump'); jump.type = 'button'; jump.hidden = true;
+    const jumpIco = el('span'); jumpIco.innerHTML = ICONS.down;   // static, trusted SVG
+    jump.append(jumpIco, el('span', 'dc-chat-jump-lbl', t('discord_w_chat_new', 'New messages')));
+    const zoom = el('div', 'dc-chat-zoom'); zoom.hidden = true; zoom.tabIndex = -1; zoom.setAttribute('role', 'dialog');
+    zoom.setAttribute('aria-label', t('discord_w_chat_picture', 'Picture'));
+    const live = el('div', 'dc-chat-live'); live.hidden = true;     // Discord's own page, while writing (web-chat.js)
+    chatView.append(el('div', 'dc-chat-head'), el('div', 'dc-chat-msgs'), jump, el('div', 'dc-chat-say'), live, zoom);
+    pChat.append(el('div', 'dc-chat-list'), chatView);
+    body.appendChild(pChat);
 
     // Soundboard panel: a grid of the user's soundboard sounds. Tapping a tile
     // plays it into the current voice channel (the discordSoundboard Deck action);

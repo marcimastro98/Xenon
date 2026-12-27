@@ -11,10 +11,10 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 - Cross-site guard: the list or rule of `handleRequest` that refuses a cross-site request or a navigation.
 - JSONP: may answer `?cb=` (`JSONP_PATHS`).
 
-595 routes.
-- Asked by: 1 before the chain, 56 chain, 68 feature, 4 socket, 466 table.
-- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 441 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
-- Cross-site guard: 374 (none), 212 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
+598 routes.
+- Asked by: 1 before the chain, 56 chain, 71 feature, 4 socket, 466 table.
+- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 13 no: a GET that changes something, 4 no: sockets take the loopback door only, 444 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
+- Cross-site guard: 377 (none), 212 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
 - JSONP: GET /status.
 
 | Method | Address | Asked by | Body in | Paired device | Cross-site guard | JSONP | Note |
@@ -528,6 +528,9 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | GET | `/status` | chain | server/engine/routes.js | yes |  | yes |  |
 | POST | `/stream/config` | table | server/streaming/routes.js | yes |  |  |  |
 | GET | `/stream/discord/channels` | table | server/discord/routes.js | yes |  |  |  |
+| GET | `/stream/discord/chat` | feature | server/discord/routes-chat.js | yes |  |  |  |
+| GET | `/stream/discord/chat-path` | feature | server/discord/routes-chat.js | yes |  |  |  |
+| GET | `/stream/discord/devices` | feature | server/discord/routes-devices.js | yes |  |  |  |
 | POST | `/stream/discord/launch` | table | server/discord/routes.js | yes |  |  |  |
 | POST | `/stream/discord/login` | table | server/discord/routes.js | yes |  |  |  |
 | POST | `/stream/discord/logout` | table | server/discord/routes.js | yes |  |  |  |

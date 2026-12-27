@@ -3,11 +3,18 @@
 // changed, a window a page opened or closed, and the pages no tile owns, which are closed.
 
 const { FRAME_INTERVAL_MS } = require('./browser-render-size.js');
+const { makeMeasuredFrames } = require('./browser-measured-frames.js');
+
+// A new window says where it goes a moment after it is there.
+const LINK_ASK_MS = 100;
+const LINK_TRIES = 20;
 
 function makeTargets({
   edge, tiles, bySession, orphanSweep, scratchTargets, pendingAdoption, activeSession,
-  releaseFrameWaiters, setPageMuted, applyAudio, setupPage, keepVisible, send, startScreencast,
+  releaseFrameWaiters, setPageMuted, applyAudio, setupPage, keepVisible, send, startScreencast, pageArea,
 }) {
+  const sendMeasured = makeMeasuredFrames({ tiles, pageArea });
+
   function onEvent(method, params, sessionId) {
     if (method === 'Target.targetCreated') { onTargetCreated(params.targetInfo || {}); return; }
     if (method === 'Target.targetDestroyed') { onTargetGone(params.targetId); return; }
@@ -27,11 +34,17 @@ function makeTargets({
       // dead session, which the catch swallows — no handle bookkeeping needed.
       const ack = () => send('Page.screencastFrameAck', { sessionId: params.sessionId }, sessionId).catch(() => {});
       const tile = tileId && tiles.get(tileId);
+      if (tile?.measured) {
+        if (sessionId !== activeSession(tile)) { ack(); return; }
+        releaseFrameWaiters(tile);
+        sendMeasured(tileId, tile, params, ack);
+        return;
+      }
       const now = Date.now();
       const dueAt = tile ? Math.max(now, tile.nextAckAt || 0) : now;
       if (tile) tile.nextAckAt = dueAt + FRAME_INTERVAL_MS;
       if (dueAt <= now) ack();
-      else { const tm = setTimeout(ack, dueAt - now); tm.unref && tm.unref(); }
+      else { const tm = setTimeout(ack, dueAt - now); tm.unref?.(); }
       // Only the tile's active page paints the tile (a backgrounded opener under a
       // popup must not fight the popup for the canvas).
       if (tile && sessionId === activeSession(tile)) {
@@ -44,7 +57,7 @@ function makeTargets({
         method === 'Page.navigatedWithinDocument') {
       const tile = tileId && tiles.get(tileId);
       if (!tile || sessionId !== activeSession(tile)) return;   // ignore a background page's nav
-      const url = (params.frame && params.frame.url) || params.url;
+      const url = params.frame?.url || params.url;
       // A full-document navigation resets the audio gate to its muted default, so
       // re-assert the tile's desired audio state (keeps the active page audible
       // across link clicks / address-bar navigations).
@@ -69,7 +82,7 @@ function makeTargets({
   // popup until it closes. Targets we created ourselves (base pages, the Widevine
   // scratch page) have no opener and are ignored.
   function onTargetCreated(info) {
-    if (!info || info.type !== 'page') return;
+    if (info?.type !== 'page') return;
     const owner = info.openerId ? tileOwningTarget(info.openerId) : null;
     if (!owner) {
       // A page target we can't attribute to any tile (opener lost or never set —
@@ -80,10 +93,24 @@ function makeTargets({
       return;
     }
     if (owner.tile.pages.some((p) => p.targetId === info.targetId)) return;  // already tracked
+    if (owner.tile.onLink) { handOver(owner.tile, info); return; }
     // Shield the popup from the sweep while adoption is in flight (attachToTarget
     // is an await away from the stack push).
     pendingAdoption.add(info.targetId);
     attachPopup(owner.tileId, info.targetId).finally(() => pendingAdoption.delete(info.targetId));
+  }
+
+  // A tile that shows one site only never shows what a link opens: the address is handed to the tile
+  // and the window is closed.
+  async function handOver(tile, { targetId, url = '' }) {
+    pendingAdoption.add(targetId);
+    let to = url;
+    for (let i = 0; i < LINK_TRIES && !/^https?:/i.test(to); i++) {
+      await new Promise((resolve) => { setTimeout(resolve, LINK_ASK_MS); });
+      to = (await send('Target.getTargetInfo', { targetId }).catch(() => null))?.targetInfo?.url || '';
+    }
+    send('Target.closeTarget', { targetId }).catch(() => {}).finally(() => pendingAdoption.delete(targetId));
+    if (/^https?:/i.test(to)) tile.onLink(to);
   }
 
   async function attachPopup(tileId, targetId) {
@@ -135,7 +162,7 @@ function makeTargets({
     const s = activeSession(tile);
     if (s) send('Page.getNavigationHistory', {}, s).then((h) => {
       const e = (h.entries || [])[h.currentIndex];
-      if (e && e.url && tile.onNav) tile.onNav(e.url);
+      if (e?.url && tile.onNav) tile.onNav(e.url);
     }).catch(() => {});
   }
 
@@ -149,7 +176,7 @@ function makeTargets({
   function scheduleOrphanSweep() {
     if (orphanSweep.sweepTimer) return;
     orphanSweep.sweepTimer = setTimeout(() => { orphanSweep.sweepTimer = null; sweepOrphanTargets(); }, 3000);
-    orphanSweep.sweepTimer.unref && orphanSweep.sweepTimer.unref();
+    orphanSweep.sweepTimer.unref?.();
   }
 
   async function sweepOrphanTargets() {
@@ -158,7 +185,7 @@ function makeTargets({
     try { infos = (await send('Target.getTargets', {})).targetInfos; } catch (e) { return; }
     if (!Array.isArray(infos)) return;
     for (const t of infos) {
-      if (!t || t.type !== 'page') continue;
+      if (t?.type !== 'page') continue;
       if (t.targetId === orphanSweep.initialTargetId || scratchTargets.has(t.targetId) || pendingAdoption.has(t.targetId)) continue;
       if (tileOwningTarget(t.targetId)) continue;
       send('Target.closeTarget', { targetId: t.targetId }).catch(() => {});

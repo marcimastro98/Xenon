@@ -9,7 +9,7 @@ const { hub } = require('../settings/current.js');
 // Edge on demand (when a tile opens) and kills it when the last tile closes, so an
 // unused widget costs nothing. Frames/input are relayed over a loopback WebSocket
 // (see the /embedded-browser/ws upgrade handler near the bottom of this file).
-const embeddedBrowser = createEmbeddedBrowser({
+const tilesBrowser = createEmbeddedBrowser({
   dataDir: DATA_DIR,
   // Opt-in ad-blocker: load the unpacked uBOL extension only when the user enabled
   // it AND it is installed. Read fresh at each Edge launch, so toggling the setting
@@ -24,5 +24,22 @@ const embeddedBrowser = createEmbeddedBrowser({
     return [];
   },
 });
+
+// The Discord tile's page has a browser of its own: small and full of words, it is drawn at the very pixels of
+// the screen that shows it, which a Browser tile playing a video could not afford. It keeps its own sign-in too.
+const chatBrowser = createEmbeddedBrowser({ dataDir: DATA_DIR, profile: 'discord-chat-profile', sharpest: 2 });
+const CHAT_TILE = /^c\d+:discord-chat-/;          // named by js/discord-widget/web-chat.js
+
+const hostOf = (tileId) => (CHAT_TILE.test(tileId) ? chatBrowser : tilesBrowser);
+const forTile = (name) => (tileId, ...rest) => hostOf(tileId)[name](tileId, ...rest);
+
+// One door for both: a tile's name says which browser it lives in.
+const embeddedBrowser = {
+  open: forTile('open'), navigate: forTile('navigate'), setSize: forTile('setSize'), input: forTile('input'),
+  startScreencast: forTile('startScreencast'), stopScreencast: forTile('stopScreencast'), pageArea: forTile('pageArea'),
+  navHistory: forTile('navHistory'), reload: forTile('reload'), clearData: forTile('clearData'), closeTile: forTile('closeTile'),
+  available: tilesBrowser.available,
+  shutdown() { tilesBrowser.shutdown(); chatBrowser.shutdown(); },
+};
 
 module.exports = { embeddedBrowser };

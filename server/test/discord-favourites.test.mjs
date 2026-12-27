@@ -97,7 +97,7 @@ test('both sides declare the setting and normalize it the same way', () => {
   for (const src of [SERVER, CLIENT]) {
     assert.match(src, /discordFavChannels: Object\.freeze\(\[\]\)/, 'default');
     assert.match(src, /discordFavChannels: normalizeSnowflakeList\(/, 'normalizer');
-    assert.match(src, /function normalizeSnowflakeList\(value, max = 50\)/, 'the shared shape');
+    assert.match(src, /function normalizeSnowflakeList\(value, max = 50, minDigits = 5\)/, 'the shared shape');
   }
 });
 

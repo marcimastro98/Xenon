@@ -89,7 +89,7 @@
       {
         "statement": "const deckRegistry = createRegistry(deckRegistryDeps);",
         "callees": {
-          "server/actions/registry.js": "4e0dcd86ddab38d3f5d69ac7d698585205c9f5b524790df67a5177ed3362718a",
+          "server/actions/registry.js": "ca2dfdc292b222d5cce7b15a422f81cd82cfb836d94f0e6423c7204b648bbf91",
           "server/actions/registry-app-window.js": "0b737e7e68ad2d8f8ca0da4dc774175c6c6203a6208f6942628dbe142d7f3191",
           "server/actions/registry-app-paths.js": "93cdff77306c38f6fa3995a479d456a7dee7556375eb97000e2f528847b283e2",
           "server/actions/registry-open-paths.js": "f6207de9d38676dcb40defbae243773a85c2cdea1f5a6efbc2461c26ccd0cb0d",
@@ -104,7 +104,7 @@
         "callees": {
           "server/deck/deck-shortcut-runner.js": "cf92a76eb9d65331e4dfa65e75c8c854d3a2d19f5ca7a5699534dd8cb6a007de",
           "server/deck/deck-sound-player.js": "168467083e542fe41c58dd3ee5245a6ebcce08b26f29adaca6b3b10e3ff83499",
-          "server/js/deck/deck-actions.js": "77e18771ea94fa8702c174bf9db0ecda2b7483d320639c976028b0a8f8b13d10"
+          "server/js/deck/deck-actions.js": "29c344850d6d9ca449bfe0054fcc047a6ca854827e4c3dc62af90270f9a6522d"
         },
         "reason": "createDeckShortcutRunner and createDeckSoundPlayer make empty sets and maps and return their functions; readConfigs, steps, run, broadcast, serverFirst, resolveFile, ffplay and spawn are first called by press, pressKey, handOff or play; deck-actions.js is only asked for its triggerSteps function and is handed nothing."
       },

@@ -8,6 +8,8 @@ import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const dc = require('../discord/discord-rpc.js');
 const reg = require('../actions/registry.js');
+const { makeVoiceActions } = require('../discord/rpc-voice-actions.js');
+const { PC_ONLY, FREE } = require('../paired/remote-actions.js');
 const { validateAction, actionSpec } = require('../js/deck/deck-actions.js');
 
 async function waitFor(predicate, timeoutMs = 1000) {
@@ -222,6 +224,54 @@ test('a pipe that sends such a frame is closed, and the command waiting on it fa
   assert.deepEqual(out, [], 'the list degrades to empty, as when Discord is closed');
   assert.ok(destroyed >= 1, 'the pipe was closed');
   p.close();
+});
+
+// ── Camera and screen share ──────────────────────────────────────────────────
+
+function callActions({ allowed = true, channel = '300000000000000001', screen = false, game = false } = {}) {
+  const sent = [];
+  let shown = 0;
+  const watchState = { screen };
+  const actions = makeVoiceActions({
+    userOverrides: new Map(), selfUserId: async () => '', playSoundboard: async () => ({ ok: true }), bumpIdle: () => {},
+    currentChannelId: async () => channel, command: async (cmd) => { sent.push(cmd); if (game) watchState.screen = true; }, callAllowed: async () => allowed,
+    watchState, showDiscord: () => { shown += 1; },
+  });
+  return { run: actions.runAction, sent, shown: () => shown };
+}
+
+test('the camera and screen keys do nothing without the permission or outside a call, and say which', async () => {
+  const noScope = callActions({ allowed: false });
+  assert.deepEqual(await noScope.run({ type: 'discordCamera' }), { ok: false, error: 'scope_missing' });
+  const noCall = callActions({ channel: null });
+  assert.deepEqual(await noCall.run({ type: 'discordScreen' }), { ok: false, error: 'not_in_voice' });
+  assert.deepEqual([noScope.sent, noCall.sent, noCall.shown()], [[], [], 0]);
+});
+
+test('starting a share brings Discord forward, where the choice is made; stopping it does not', async () => {
+  const start = callActions();
+  assert.deepEqual(await start.run({ type: 'discordScreen' }), { ok: true, screen: 'choose' });
+  assert.deepEqual([start.sent, start.shown()], [['TOGGLE_SCREENSHARE'], 1]);
+  const stop = callActions({ screen: true });
+  await stop.run({ type: 'discordScreen' });
+  assert.equal(stop.shown(), 0);
+  const cam = callActions();
+  await cam.run({ type: 'discordCamera' });
+  assert.deepEqual([cam.sent, cam.shown()], [['TOGGLE_VIDEO'], 0]);
+});
+
+test('with a game open Discord shares it at once: its window stays where it is', async () => {
+  const p = callActions({ game: true });
+  assert.deepEqual(await p.run({ type: 'discordScreen' }), { ok: true, screen: 'game' });
+  assert.equal(p.shown(), 0);
+});
+
+test('a paired phone and a widget cannot turn the camera on or share the screen', () => {
+  const surface = require('../widget-sdk/surface.js');
+  for (const type of ['discordCamera', 'discordScreen']) {
+    assert.ok(PC_ONLY.has(type) && !FREE.has(type), type);
+    assert.doesNotMatch(JSON.stringify(surface), new RegExp(type));
+  }
 });
 
 // ── Registry dispatch ────────────────────────────────────────────────────────

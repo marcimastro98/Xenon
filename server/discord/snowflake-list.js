@@ -2,12 +2,13 @@
 
 // A bounded, deduped list of Discord snowflake ids. Shared by the server store
 // and mirrored in js/settings/settings.js — see discordFavChannels.
-function normalizeSnowflakeList(value, max = 50) {
+// Discord's own soundboard sounds are numbered from 1, so their list takes shorter ids.
+function normalizeSnowflakeList(value, max = 50, minDigits = 5) {
   if (!Array.isArray(value)) return [];
   const out = [];
   for (const raw of value) {
     const id = String(raw == null ? '' : raw).trim();
-    if (!/^\d{5,25}$/.test(id) || out.includes(id)) continue;
+    if (!/^\d{1,25}$/.test(id) || id.length < minDigits || out.includes(id)) continue;
     out.push(id);
     if (out.length >= max) break;
   }

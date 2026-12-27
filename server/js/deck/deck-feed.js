@@ -75,7 +75,7 @@
     on('discord', (d) => {
       if (D()) D().refreshStates({
         discordMuted: !!(d && d.voice && d.voice.mute),
-        discordDeafened: !!(d && d.voice && d.voice.deaf),
+        discordDeafened: !!(d && d.voice && d.voice.deaf), discordCameraOn: d?.voice?.camera === true, discordScreenOn: d?.voice?.screen === true,
         discordInputVolume: (d && d.voice && Number.isFinite(d.voice.inputVolume)) ? d.voice.inputVolume : NaN,
         discordOutputVolume: (d && d.voice && Number.isFinite(d.voice.outputVolume)) ? d.voice.outputVolume : NaN,
       });

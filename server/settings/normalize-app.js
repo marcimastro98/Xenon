@@ -61,6 +61,8 @@ function normalizeHubApp(source) {
     discordCollapsedGuilds: normalizeSnowflakeList(source.discordCollapsedGuilds),
     discordFavOnly: source.discordFavOnly === true,
     discordFavGuilds: normalizeSnowflakeList(source.discordFavGuilds),
+    discordFavChats: normalizeSnowflakeList(source.discordFavChats),
+    discordFavSounds: normalizeSnowflakeList(source.discordFavSounds, 200, 1),
     networkShowIp: source.networkShowIp === true,
   };
 }

@@ -24,6 +24,7 @@
     username: '',
     voice: null,          // last voice state (from the mount fetch or an SSE push)
     channels: null,       // cached voice-channel list
+    servers: null,        // the servers with their text channels, read with it
     channelsInflight: null,
     sounds: null,         // cached soundboard list (lazy: fetched when the tab opens)
     soundsInflight: null,
@@ -113,7 +114,9 @@
   }
 
   // ── Favourite voice channels ───────────────────────────────────────────────
-  const { splitFavourites, favIds, collapsedIds, isCollapsed, listStale } = window.DiscordWidgetLists;
+  const {
+    splitFavourites, favIds, collapsedIds, isCollapsed, listStale, fmtNotifTime,
+  } = window.DiscordWidgetLists;
 
   // Appended rather than prepended: a new favourite goes to the BOTTOM of the
   // pinned group, so starring a second channel never moves the first one out
@@ -178,31 +181,21 @@
 
   const {
     paintSoundboard,
-  } = window.DiscordWidgetSoundTiles({ el, discordState, runAction, previewSound });
+  } = window.DiscordWidgetSoundTiles({ el, discordState, runAction, previewSound, paint });
+
+  function replyTo(from, id) { chatTab.replyTo(from, id); }
 
   const {
     paintNotifs,
-  } = window.DiscordWidgetNotificationFeed({ el, discordState, paint, openConversation, openStreamingSettings, notifIconBad, notifRevealed, NOTIF_ICON_BAD_MAX });
+  } = window.DiscordWidgetNotificationFeed({ el, discordState, paint, openStreamingSettings, notifIconBad, notifRevealed, NOTIF_ICON_BAD_MAX, replyTo });
 
-  async function openConversation(btn, channelId) {
-    if (btn.disabled) return;
-    btn.disabled = true; btn.classList.remove('ok', 'err');
-    const r = await api('/stream/discord/open-chat', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channelId }),
-    }).catch(() => null);
-    const ok = !!(r && r.ok);
-    btn.classList.add(ok && r.selected ? 'ok' : 'err');
-    // Said, not left to a red flash: either Discord came up without the chat,
-    // or it could not be started at all, and the user needs to know which.
-    if (window.XenonToast && !(ok && r.selected)) {
-      window.XenonToast.show({
-        type: ok ? 'info' : 'warn',
-        title: t(ok ? 'discord_w_notif_reply_partial' : 'discord_w_notif_reply_failed',
-          ok ? "Discord is open, but the conversation didn't open: find it there" : "Couldn't open Discord on this PC"),
-      });
-    }
-    setTimeout(() => { btn.classList.remove('ok', 'err'); btn.disabled = false; }, 1200);
-  }
+  const { paintTabRow } = window.DiscordWidgetTabRow({ tabOf });
+  const permission = window.DiscordWidgetPermission({ t, api, discordState, paint });
+  const callKeys = window.DiscordWidgetCallKeys({ el, t, ICONS, discordState, paint, runAction, permission });
+  const { paintLeave } = window.DiscordWidgetLeaveKey({ t, ICONS, discordState, runAction, say: callKeys.say });
+  const { paintDevices } = window.DiscordWidgetDevicePicks({ el, t, ICONS, api, discordState, tabOf, paint, runAction });
+  const store = window.DiscordWidgetChatStore({ tiles, tabOf, api, discordState, paint, permission });
+  const chatTab = window.DiscordWidgetChatTab({ el, t, ICONS, fmtNotifTime, discordState, paint, store, permission });
 
   // Seed the feed (flags + recent buffer) — once, lazily, when the tab first
   // opens. Newest first; live items then prepend via onNotification().
@@ -219,7 +212,8 @@
   }
 
   function syncNotifsLoad() {
-    if (anyTabOpen('notifs') && discordState.connected === true && discordState.notifItems === null && !discordState.notifInflight) {
+    // The Chat tab lists who wrote lately from the same feed.
+    if ((anyTabOpen('notifs') || anyTabOpen('chat')) && discordState.connected === true && discordState.notifItems === null && !discordState.notifInflight) {
       loadNotifs().then(paint);
     }
   }
@@ -312,11 +306,8 @@
       ptt.classList.toggle('is-on', isPtt);
       ptt.querySelector('.dc-btn-ico').innerHTML = isPtt ? ICONS.ptt : ICONS.vad;
       ptt.querySelector('.dc-btn-lbl').textContent = isPtt ? t('deck_opt_ptt', 'Push-to-talk') : t('deck_opt_vad', 'Voice activity');
-      // Leave (only meaningful while in a channel)
-      const leave = mount.querySelector('.dc-leave');
-      leave.classList.toggle('is-idle', !inChan);
-      leave.querySelector('.dc-btn-ico').innerHTML = ICONS.leave;
-      leave.querySelector('.dc-btn-lbl').textContent = t('discord_w_leave', 'Leave');
+      paintLeave(mount);
+      paintDevices(mount);
 
       // Volumes
       const inVal = mount.querySelector('.dc-vol-in .dc-vol-val');
@@ -324,10 +315,10 @@
       const outVal = mount.querySelector('.dc-vol-out .dc-vol-val');
       if (outVal) outVal.textContent = (live && discordState.voice.outputVolume != null) ? String(discordState.voice.outputVolume) : '—';
 
-      // Audio chips
-      mount.querySelectorAll('.dc-chip').forEach(chip => {
-        const on = !!(live && discordState.voice.features && discordState.voice.features[chip.dataset.feature]);
-        chip.classList.toggle('is-on', on);
+      // Audio effects
+      mount.querySelectorAll('.dc-effect').forEach(row => {
+        const on = !!(live && discordState.voice.features && discordState.voice.features[row.dataset.feature]);
+        row.setAttribute('aria-checked', String(on));
       });
 
       // Current call (Controls tab): title + members with live speaking. Hidden when
@@ -344,12 +335,16 @@
         }
       }
 
+      paintTabRow(mount);
+      callKeys.paintCallKeys(mount);
       paintChannels(mount);
       paintSoundboard(mount);
       paintNotifs(mount);
+      chatTab.paintChat(mount);
     });
     syncRosterPolling();   // start/stop the Channels-tab roster poll to match the current view
     syncSoundsLoad();      // lazily load the soundboard the first time its tab is opened
+    store.syncChats();     // read the chats on screen, and keep them current
     syncNotifsLoad();      // lazily seed the notification feed the first time its tab is opened
   }
 
@@ -358,7 +353,8 @@
     if (discordState.channelsInflight) return discordState.channelsInflight;
     discordState.channelsInflight = api('/stream/discord/channels').then(d => {
       discordState.channels = (d && d.ok && Array.isArray(d.channels)) ? d.channels : [];
-    }).catch(() => { discordState.channels = []; }).finally(() => { discordState.channelsInflight = null; });
+      discordState.servers = Array.isArray(d?.guilds) ? d.guilds : [];
+    }).catch(() => { discordState.channels = []; discordState.servers = []; }).finally(() => { discordState.channelsInflight = null; });
     return discordState.channelsInflight;
   }
 
@@ -405,7 +401,7 @@
   async function seed() {
     if (!tiles().length) return;
     const s = await api('/stream/discord/status');
-    if (s) { discordState.connected = !!s.connected; discordState.username = s.login || ''; }
+    if (s) { discordState.connected = !!s.connected; discordState.username = s.login || ''; permission.learnScopes(s); }
     if (discordState.connected) {
       await pullVoice();
       // Load the channel list once Discord is actually reachable (voice.ok). If it
@@ -437,7 +433,7 @@
   function renderWidgets() {
     // No tiles placed → park state so a later re-add re-seeds from scratch, and stop
     // the roster poll (syncRosterPolling sees no tiles → clears its timer).
-    if (!tiles().length) { discordState.seeded = false; syncRosterPolling(); return; }
+    if (!tiles().length) { discordState.seeded = false; syncRosterPolling(); store.syncChats(); return; }
     paint();                                       // instant paint from cache
     if (!discordState.seeded) { discordState.seeded = true; seed(); }        // deduped across the multi-pass layout init
   }
@@ -450,5 +446,5 @@
   // js/phone/phone-view.js), so the suite lifts that one pure function out of the
   // source and runs it instead. Reaching the rendered list would need a linked
   // Discord account, which no test has.
-  window.DiscordWidget = { renderWidgets, onSSE, onNotification, splitFavourites };
+  window.DiscordWidget = { renderWidgets, onSSE, onNotification, onChat: store.onChat, splitFavourites };
 })();

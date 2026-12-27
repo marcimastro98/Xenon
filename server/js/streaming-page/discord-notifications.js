@@ -68,8 +68,30 @@
       }));
     hideRow.hidden = !dn.enabled;
     relink.hidden = !relinkNeeded(dn.enabled);
-    box.append(hideRow, relink);
+    box.append(hideRow, relink, ...chatRows(st, toggleRow));
     return box;
+  }
+
+  function saveChat(enabled) {
+    hubSettings = normalizeSettings({ ...hubSettings, discordChat: { enabled } });
+    saveHubSettings();
+    setSettingsStatus('settings_saved', 'ok');
+    window.DiscordWidget?.renderWidgets();
+  }
+
+  // Reading chats in the tile: one more permission, so the same note when the login lacks it.
+  // Not on a paired phone, whose saves keep the PC's choice (settings/keep-stored-on-save.js).
+  function chatRows(st, toggleRow) {
+    if (window.RemoteSurface?.isRemote?.()) return [];
+    const on = typeof hubSettings === 'object' && hubSettings?.discordChat?.enabled === true;
+    const relink = el('p', 'settings-note streaming-warn', t('streaming_discord_chat_relink',
+      'Discord has not allowed this yet. Open the Chat tab of the Discord tile and tap Turn on chats.'));
+    const needed = (enabled) => enabled && st.connected && st.chatScope !== 'granted';
+    relink.hidden = !needed(on);
+    const row = toggleRow('streaming_discord_chat', 'Read chats in the Discord tile',
+      'streaming_discord_chat_hint', 'Text channels of your servers, and the people who write to you. Read from the Discord app on this computer and never saved.',
+      on, (enabled) => { saveChat(enabled); relink.hidden = !needed(enabled); });
+    return [row, relink];
   }
 
   window.StreamingPageDiscordNotifications = { buildDiscordNotifBlock };

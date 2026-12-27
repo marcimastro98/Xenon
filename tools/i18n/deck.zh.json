@@ -27,7 +27,7 @@
     "deck.act.obs": "<strong>OBS。</strong>切换到某个场景或下一个场景，开始或停止录制和推流，静音某个来源或设置它的音量。",
     "deck.act.stream": "<strong>Twitch 和 YouTube。</strong>创建剪辑或标记，插播广告，修改直播标题或分类，发送聊天消息或推荐其他主播（shoutout），更改聊天模式，开始或停止 YouTube 直播。",
     "deck.act.sb": "<strong>Streamer.bot。</strong>运行你的某个动作，在 Twitch、YouTube、Kick 或 Trovo 上发送聊天消息，或者触发一个代码触发器。",
-    "deck.act.discord": "<strong>Discord。</strong>麦克风静音、耳机静音，在按键说话和语音激活之间切换，加入或离开语音频道，设置麦克风或输出音量，开关噪音抑制或回声消除，播放音效板声音。",
+    "deck.act.discord": "<strong>Discord。</strong>麦克风静音、耳机静音，在按键说话和语音激活之间切换，开关摄像头或屏幕共享，加入或离开语音频道，设置麦克风或输出音量，开关噪音抑制或回声消除，播放音效板声音。",
     "deck.act.spotify": "<strong>Spotify。</strong>播放、暂停、切歌、喜欢、保存、随机播放、重复播放、设置音量、跳转进度，播放某个播放列表或 Spotify 链接，或者把播放转到另一台设备。控制播放需要 Spotify Premium。",
     "deck.act.vm": "<strong>Voicemeeter。</strong>静音某个输入条或设置其增益，把它发送到总线（A1、A2、B1 按钮），静音某条总线或设置其增益，按下你的某个宏按钮，或者设置任何具名参数。",
     "deck.act.wl": "<strong>Wave Link。</strong>设置输入、输出或混音的音量，或者将其静音。在 Wave Link 2 上，按键还可以切换监听；在 Wave Link 3 上，按键可以开关效果并选择输出设备。",

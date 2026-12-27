@@ -429,7 +429,7 @@ const DEFAULT_HUB_SETTINGS = Object.freeze({
   // Discord notification mirroring (Settings → Streaming → Discord). OFF by
   // default (privacy); enabling needs a one-time Discord re-link for the extra
   // notifications scope. `hide` masks each notification's text until tapped.
-  discordNotifications: Object.freeze({ enabled: false, hide: false }),
+  discordNotifications: Object.freeze({ enabled: false, hide: false }), discordChat: Object.freeze({ enabled: false }),
   // Windows notification mirroring (the Notifications tile). OFF by default
   // (privacy) — read locally via the native helper / PowerShell fallback,
   // nothing leaves the PC. `hide` masks each notification's text until tapped;

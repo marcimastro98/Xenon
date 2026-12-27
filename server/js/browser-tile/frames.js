@@ -4,7 +4,7 @@
 'use strict';
 
 window.BrowserTileFrames = (wrapper) => {
-  const { verifyFrameSize, activeTab, openTab, renderTabStrip } = wrapper;
+  const { verifyFrameSize, frameMatchesSize, activeTab, openTab, renderTabStrip } = wrapper;
 
   const { showLoading, isLaunchError, showTabError } = window.BrowserTileSays;
 
@@ -27,6 +27,14 @@ window.BrowserTileFrames = (wrapper) => {
   }
 
   function decodeFrame(tab, bytes, meta) {
+    // Of a page inside another tile only a part shows, found by its place: a picture of another size,
+    // as the last one before a resize, would show something else for a moment.
+    if (tab.group?.embedded && !frameMatchesSize(meta, tab.lastW, tab.lastH)) {
+      tab.meta = meta;
+      tab.onArea?.(meta.area, 'skipped');
+      verifyFrameSize(tab.group, tab);
+      return;
+    }
     tab._decoding = true;
     tab.meta = meta || tab.meta;
     const blob = new Blob([bytes], { type: 'image/jpeg' });
@@ -40,6 +48,7 @@ window.BrowserTileFrames = (wrapper) => {
       bmp.close && bmp.close();
       tab.loaded = true;
       tab.launchRetries = 0;             // a live frame means the browser is healthy again
+      tab.onArea?.(meta?.area, 'drawn');  // measured with this very picture
       // Only the active tab's frame clears the group's loading overlay — and only
       // when the overlay is actually shown: re-assigning `hidden = true` on an
       // already-hidden element still schedules a style recalculation, which a
@@ -66,6 +75,8 @@ window.BrowserTileFrames = (wrapper) => {
   // anything. Only a persistent failure shows a short, plain message.
   function handleTabError(tab, code) {
     const group = tab.group;
+    tab.going = false;
+    if (code === 'no_tile' && group?.onLost) { tab.opened = false; tab.streaming = false; group.onLost(); return; }
     if (isLaunchError(code) && group && group.visible && tab.url && activeTab(group) === tab) {
       tab.launchRetries = (tab.launchRetries || 0) + 1;
       if (tab.launchRetries <= MAX_LAUNCH_RETRIES) {
@@ -79,7 +90,9 @@ window.BrowserTileFrames = (wrapper) => {
         return;
       }
     }
-    if (group && activeTab(group) === tab) showTabError(group, code);
+    if (isLaunchError(code)) { tab.opened = false; tab.streaming = false; }      // there is no page: the next address opens one
+    if (group?.onError) group.onError(code);
+    else if (group && activeTab(group) === tab) showTabError(group, code);
   }
 
   function setTabUrl(tab, url) {

@@ -30,6 +30,7 @@ const HUB_DEFAULTS_FEATURES = Object.freeze({
   // rpc.notifications.read scope, which means a one-time Discord re-link.
   // Notifications are read from the local desktop client and never leave the PC.
   discordNotifications: Object.freeze({ enabled: false, hide: false }),
+  discordChat: Object.freeze({ enabled: false }),
   windowsNotifications: Object.freeze({ enabled: false, hide: false, toast: true, excluded: Object.freeze([]) }),
   calls: Object.freeze({ enabled: false, push: true, sound: true, disabledApps: Object.freeze([]), apps: Object.freeze([]) }),
   // The paired phone. OFF by default (privacy) — switching it on reads the

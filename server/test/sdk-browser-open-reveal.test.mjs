@@ -60,7 +60,7 @@ test('no mounted tile means no target — the refusal survives for the real case
 
 test('openFromSdk still prefers a visible tile and only then reveals one', () => {
   const body = namesOf(SRC, 'browser-tile.js').one('openFromSdk');
-  const visibleAt = body.indexOf('if (!target && group.visible) target = group;');
+  const visibleAt = body.indexOf('if (!target && group.visible && !group.embedded) target = group;');
   const revealAt = body.indexOf('target = revealBrowserTile();');
   assert.ok(visibleAt > 0, 'the visible-tile scan is gone');
   assert.ok(revealAt > visibleAt, 'reveal must be the fallback, not the first choice');

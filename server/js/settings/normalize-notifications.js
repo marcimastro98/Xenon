@@ -5,12 +5,12 @@
 // Mirror of normalizeSnowflakeList in server/discord/snowflake-list.js — keep in step. Bounded and
 // deduped: this list is used as a DOM key in the Discord widget, and the server
 // rebuilds the blob from whatever the browser sends.
-function normalizeSnowflakeList(value, max = 50) {
+function normalizeSnowflakeList(value, max = 50, minDigits = 5) {
   if (!Array.isArray(value)) return [];
   const out = [];
   for (const raw of value) {
     const id = String(raw == null ? '' : raw).trim();
-    if (!/^\d{5,25}$/.test(id) || out.includes(id)) continue;
+    if (!/^\d{1,25}$/.test(id) || id.length < minDigits || out.includes(id)) continue;
     out.push(id);
     if (out.length >= max) break;
   }

@@ -14,6 +14,8 @@
     chip.classList.toggle('is-deaf', !!m.deaf);
     chip.classList.toggle('is-muted', !!m.mute && !m.deaf);
     chip.classList.toggle('is-local-muted', !!(chip.classList.contains('is-adjustable') && m.localMute));
+    const level = chip.querySelector('.dc-level-val');
+    if (level) level.textContent = m.volume == null || m.localMute ? '' : String(m.volume);
     const label = m.name || '';
     const state = m.deaf ? t('discord_w_member_deaf', 'deafened') : m.mute ? t('discord_w_member_muted', 'muted') : '';
     chip.title = state ? label + ' (' + state + ')' : label;

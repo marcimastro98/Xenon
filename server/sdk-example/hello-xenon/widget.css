@@ -6,7 +6,7 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { width: 100%; height: 100%; }
 body {
-  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-family: "Segoe UI", system-ui, sans-serif;
   color: var(--text);
   background: transparent;
   display: flex;
@@ -43,7 +43,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.09);
 }
 :root[data-appearance="light"] .stat { background: rgba(0, 0, 0, 0.05); border-color: rgba(0, 0, 0, 0.08); }
-.stat .k { font-size: 0.6rem; font-weight: 800; opacity: 0.55; letter-spacing: 0.06em; }
+.stat .k { font-size: 0.7rem; font-weight: 800; opacity: 0.72; letter-spacing: 0.06em; }
 .stat .v { font-size: 0.95rem; font-weight: 800; }
 
 .media { display: flex; align-items: center; gap: 8px; min-width: 0; }

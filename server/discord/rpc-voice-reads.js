@@ -10,7 +10,7 @@ const {
 const DEFAULT_SOUND_GUILD = '0'; // the guild Discord takes for its own default sounds
 const RPC_INVALID_SOUND = 4018; // Discord's answer to a sound it will not play
 
-function makeVoiceReads({ creds, watchState, command }) {
+function makeVoiceReads({ creds, watchState, command, learnNames = (_channels) => {}, deviceRev = (_vs) => 0 }) {
   // Our own account id, for the self check below. Reads the persisted creds
   // (identify wrote it at link time); '' when unknown, which fails open — the
   // refusal is a UX nicety, not a security boundary.
@@ -63,6 +63,7 @@ function makeVoiceReads({ creds, watchState, command }) {
     try {
       const ch = await command('GET_CHANNELS', { guild_id: guild.id });
       const chans = Array.isArray(ch?.channels) ? ch.channels : [];
+      learnNames(chans);
       const voice = [];
       const text = [];
       for (const c of chans) {
@@ -263,6 +264,8 @@ function makeVoiceReads({ creds, watchState, command }) {
       const vol = (side) => (vs && vs[side] && Number.isFinite(vs[side].volume) ? Math.round(vs[side].volume) : null);
       return {
         ok: true, connected: true,
+        // Your own camera and screen share: null until Discord has said (rpc-watch.js).
+        camera: watchState.camera ?? null, screen: watchState.screen ?? null,
         mute: !!(vs && vs.mute), deaf: !!(vs && vs.deaf),
         mode: (vs && vs.mode && vs.mode.type) || '',
         inputVolume: vol('input'), outputVolume: vol('output'),
@@ -272,7 +275,7 @@ function makeVoiceReads({ creds, watchState, command }) {
           automatic_gain_control: !!(vs && vs.automatic_gain_control),
           qos: !!(vs && vs.qos),
         },
-        channel, members, selfId,
+        channel, members, selfId, deviceRev: deviceRev(vs),
       };
     } catch (e) {
       const msg = (e && e.message) || 'discord_failed';

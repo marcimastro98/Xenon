@@ -27,7 +27,7 @@
     "deck.act.obs": "<strong>OBS.</strong> 특정 장면이나 다음 장면으로 전환하고, 녹화와 방송을 시작하거나 멈추고, 소스를 음소거하거나 볼륨을 설정합니다.",
     "deck.act.stream": "<strong>Twitch와 YouTube.</strong> 클립이나 마커 만들기, 광고 실행, 방송 제목이나 카테고리 변경, 채팅 메시지나 샤우트아웃 보내기, 채팅 모드 변경, YouTube 방송 시작과 종료.",
     "deck.act.sb": "<strong>Streamer.bot.</strong> 내 액션 하나를 실행하고, Twitch, YouTube, Kick, Trovo에 채팅 메시지를 보내거나 코드 트리거를 실행합니다.",
-    "deck.act.discord": "<strong>Discord.</strong> 음소거, 소리 차단, 눌러서 말하기와 음성 감지 사이 전환, 음성 채널 참가나 나가기, 마이크나 출력 볼륨 설정, 소음 억제나 에코 제거 켜고 끄기, 사운드보드 소리 재생.",
+    "deck.act.discord": "<strong>Discord.</strong> 음소거, 소리 차단, 눌러서 말하기와 음성 감지 사이 전환, 카메라나 화면 공유 켜고 끄기, 음성 채널 참가나 나가기, 마이크나 출력 볼륨 설정, 소음 억제나 에코 제거 켜고 끄기, 사운드보드 소리 재생.",
     "deck.act.spotify": "<strong>Spotify.</strong> 재생, 일시정지, 건너뛰기, 좋아요, 저장, 셔플, 반복, 볼륨 설정, 탐색, 플레이리스트나 Spotify 링크 재생, 다른 기기로 재생 옮기기. 재생 제어에는 Spotify Premium이 필요합니다.",
     "deck.act.vm": "<strong>Voicemeeter.</strong> 스트립을 음소거하거나 게인을 설정하고, 버스로 보내고(A1, A2, B1 버튼), 버스를 음소거하거나 게인을 설정하고, 매크로 버튼 하나를 누르거나, 이름이 있는 아무 파라미터나 설정합니다.",
     "deck.act.wl": "<strong>Wave Link.</strong> 입력, 출력, 믹스의 볼륨을 설정하거나 음소거합니다. Wave Link 2에서는 모니터링 전환도 할 수 있고, Wave Link 3에서는 효과 켜고 끄기와 출력 장치 선택도 할 수 있습니다.",

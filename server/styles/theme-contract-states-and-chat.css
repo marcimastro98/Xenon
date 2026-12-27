@@ -22,7 +22,7 @@
 .panel :is(
   .calendar-arrow, .timer-add-btn, .timer-btn, .tasks-add-btn, .notes-foot-btn,
   .vol-mute-btn, .app-mix-mute, .browser-btn, .ss-btn, .ss-tune-opt,
-  .dc-btn, .dc-vol-btn, .dc-chip, .obs-btn, .twitch-act-btn, .twitch-chat-toggle,
+  .dc-btn, .dc-vol-btn, .obs-btn, .twitch-act-btn, .twitch-chat-toggle,
   .yt-btn, .wn-hbtn, .wn-back, .sw-back, .sw-detail-rm, .fw-back, .fw-detail-rm,
   .nw-manage, .cw-budget-back, .wl-monitor, .lgt-auto, .sh-chip, .sh-abtn,
   .sh-icobtn, .sh-step, .sp-ctl, .sp-like, .vt-btn, .remote-btn,
@@ -36,7 +36,7 @@
 .panel :is(
   .calendar-arrow, .timer-add-btn, .timer-btn, .tasks-add-btn, .notes-foot-btn,
   .vol-mute-btn, .app-mix-mute, .browser-btn, .browser-tab, .browser-fav,
-  .ss-btn, .ss-tune-opt, .dc-btn, .dc-vol-btn, .dc-chip, .dc-chan, .dc-sound,
+  .ss-btn, .ss-tune-opt, .dc-btn, .dc-vol-btn, .dc-chan, .dc-sound,
   .obs-btn, .obs-scene, .twitch-act-btn, .twitch-chat-toggle, .yt-btn,
   .wn-hbtn, .wn-back, .wn-item, .sw-back, .sw-detail-rm, .sw-row,
   .fw-back, .fw-detail-rm, .fw-row, .fw-match, .fw-idcard, .fw-news, .fw-tab, .fw-lchip,
@@ -67,7 +67,7 @@
   .audio-unavailable, .app-mix-vol, .mic-context, .mic-vol-label,
   .timer-format-hint, .timer-empty, .timer-label, .timer-done .timer-time, .timer-delete-btn,
   .dc-pill:not(.in-voice), .dc-tab:not(.is-active), .dc-vol-lbl, .dc-sec-label,
-  .dc-member:not(.is-speaking), .dc-chip, .sbw-pill:not(.is-live),
+  .dc-member:not(.is-speaking), .sbw-pill:not(.is-live),
   .yt-pill:not(.live), .twitch-status-pill:not(.live),
   .up-setup-msg, .up-move-btn,
   .remote-hint, .remote-panel-label, .remote-ready-label,
@@ -80,7 +80,7 @@
   .obs-scene.is-active, .ss-tune-opt.is-active,
   .wl-seg-btn.is-active, .sh-seg-btn.is-active, .sh-abtn.is-active,
   .sh-chip.is-active, .sh-chan-go, .lgt-chip.is-active,
-  .dc-tab.is-active, .dc-ptt.is-on, .dc-chan.is-active, .dc-chip.is-on,
+  .dc-tab.is-active, .dc-ptt.is-on, .dc-cam.is-on, .dc-screen.is-on, .dc-chan.is-active,
   .sbw-tab.is-active
 ) {
   color: var(--on-accent);

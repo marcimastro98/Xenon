@@ -48,13 +48,15 @@ const { makeTileActions } = require('./browser-tile-actions.js');
 
 const { makeLocalPage } = require('./browser-local-page.js');
 
+const { makePageArea } = require('./browser-page-area.js');
 // opts: { WebSocketImpl, launch, dataDir, idleMs } — all injectable for tests.
 // `launch(profileDir)` -> Promise<{ proc, wsUrl }>.
 function createEmbeddedBrowser(opts) {
   const o = opts || {};
   const WebSocketImpl = o.WebSocketImpl || DEFAULT_WS;
   const dataDir = o.dataDir || path.join(__dirname, '..', 'data');
-  const profileDir = path.join(dataDir, 'embedded-browser-profile');
+  const profileDir = path.join(dataDir, o.profile || 'embedded-browser-profile');
+  let pixels = 1;                        // drawn for each CSS one, up to `sharpest`: as many as on the screen that starts it
   const idleMs = Number.isFinite(o.idleMs) ? o.idleMs : 15000;
   // How long a DevTools command may go unanswered (issue #144). Before this,
   // send() waited forever: an Edge that stayed alive but stopped answering left
@@ -89,7 +91,7 @@ function createEmbeddedBrowser(opts) {
   // (e.g. the opt-in ad-blocker). Read at launch time so a settings toggle takes
   // effect on the next relaunch without touching this module's state.
   const getExtensionDirs = typeof o.getExtensionDirs === 'function' ? o.getExtensionDirs : () => [];
-  const launch = o.launch || (() => defaultLaunch(profileDir, getExtensionDirs));
+  const launch = o.launch || (() => defaultLaunch(profileDir, getExtensionDirs, o.sharpest > 1 ? (dir) => [`--force-device-scale-factor=${pixels}`, ...edgeArgs(dir)] : undefined));
 
   const pending = new Map();   // cdp message id -> { resolve, reject }
   const tiles = new Map();     // tileId -> { targetId, sessionId, onFrame, onNav, w, h }
@@ -196,10 +198,13 @@ function createEmbeddedBrowser(opts) {
 
   // Open (or re-open) a tile on `url`, sized to w×h CSS px.
   // onFrame(base64Jpeg, metadata) and onNav(url) report back to the relay.
-  async function open(tileId, url, w, h, onFrame, onNav) {
+  // `silent` keeps the page without sound also while it is shown: a chat page would ring beside the app.
+  // With `onLink` the tile keeps to its site: a window the page opens is not shown, its address is handed over.
+  async function open(tileId, url, w, h, onFrame, onNav, { silent = false, onLink = null, sharp = 1, waiting = null, measured = false } = {}) {
     const norm = normalizeUrl(url);
     if (!norm.ok) throw new Error(norm.error);
     if (tiles.has(tileId)) await closeTile(tileId);
+    if (!edge.ready) pixels = Math.max(1, Math.min(o.sharpest || 1, Number(sharp) || 1));
     await ensureBrowser();
     const width = clampDim(w, 800);
     const height = clampDim(h, 600);
@@ -216,7 +221,7 @@ function createEmbeddedBrowser(opts) {
       const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
       // A tile owns a STACK of pages: the base page plus any popups layered on top.
       // The last entry is the active page (streamed + driven); see activeSession().
-      tile = { pages: [{ targetId, sessionId }], onFrame, onNav, w: width, h: height, streaming: false, audible: false, nextAckAt: 0, settleTimer: null, frameWaiters: new Set(), recovering: false };
+      tile = { pages: [{ targetId, sessionId }], onFrame, onNav, w: width, h: height, streaming: false, audible: false, silent, onLink, pixels, sharp: Math.max(1, Math.min(pixels, Number(sharp) || 1)), waiting, measured, nextAckAt: 0, settleTimer: null, frameWaiters: new Set(), recovering: false };
       tiles.set(tileId, tile);
       bySession.set(sessionId, tileId);
     } finally { pendingAdoption.delete(targetId); }
@@ -225,7 +230,7 @@ function createEmbeddedBrowser(opts) {
     await setupPage(sessionId, tile);
     // Don't race the Widevine registration: a DRM site (Twitch…) loaded before the
     // CDM is ready brands the tile "unsupported" and stays that way until reloaded.
-    await widevineGate();
+    if (!silent) await widevineGate();       // a chat plays no protected video: nothing to wait for
     await goTo(tileId, tile, sessionId, norm.url);
     return { url: norm.url };
   }
@@ -235,7 +240,7 @@ function createEmbeddedBrowser(opts) {
     if (!tile) throw new Error('no_tile');
     const norm = normalizeUrl(url);
     if (!norm.ok) throw new Error(norm.error);
-    await widevineGate();
+    if (!tile.silent) await widevineGate();
     await goTo(tileId, tile, activeSession(tile), norm.url);
     return { url: norm.url };
   }
@@ -265,9 +270,11 @@ function createEmbeddedBrowser(opts) {
     startScreencast, stopScreencast,
   } = makeStream({ frameWaitMs, stallRestartGapMs, edge, tiles, killBrowser, activeSession, screencastParams, nextFrame, releaseFrameWaiters, applyAudio, forceFrame, keepVisible, send });
 
+  const pageArea = makePageArea({ tiles, activeSession, send });
+
   const {
     onEvent, scheduleOrphanSweep, sweepOrphanTargets,
-  } = makeTargets({ edge, tiles, bySession, orphanSweep, scratchTargets, pendingAdoption, activeSession, releaseFrameWaiters, setPageMuted, applyAudio, setupPage, keepVisible, send, startScreencast });
+  } = makeTargets({ edge, tiles, bySession, orphanSweep, scratchTargets, pendingAdoption, activeSession, releaseFrameWaiters, setPageMuted, applyAudio, setupPage, keepVisible, send, startScreencast, pageArea });
 
   const {
     setSize, input, navHistory, reload, clearData, closeTile,
@@ -279,7 +286,7 @@ function createEmbeddedBrowser(opts) {
 
   return {
     open, navigate, setSize, startScreencast, stopScreencast, input,
-    navHistory, reload, clearData, closeTile, available, shutdown,
+    navHistory, reload, clearData, closeTile, pageArea, available, shutdown,
     _tiles: tiles, _sweepOrphanTargets: sweepOrphanTargets, // exposed for tests
   };
 }

@@ -16,7 +16,7 @@ const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\
 test('safe actions run, risky ones wait on the card, sounds play in the page', () => {
   assert.equal(run.plan({ type: 'vmBusMute', bus: '0', mode: 'toggle' }).mode, 'run');
   assert.deepEqual(run.plan({ type: 'vmBusMute', bus: '0', mode: 'toggle', extra: 'x' }).action, { type: 'vmBusMute', bus: '0', mode: 'toggle' }, 'only the params the spec allows');
-  for (const type of ['runScript', 'typeText', 'hotkey', 'phoneCall', 'lockWorkstation', 'webhook', 'twitchChat', 'obsStream', 'haLock', 'haCallService', 'sdkHandler']) {
+  for (const type of ['runScript', 'typeText', 'hotkey', 'phoneCall', 'lockWorkstation', 'webhook', 'twitchChat', 'obsStream', 'discordCamera', 'discordScreen', 'haLock', 'haCallService', 'sdkHandler']) {
     assert.equal(run.plan({ type }).mode, 'confirm', type);
   }
   assert.equal(run.plan({ type: 'playSound', file: 'packs/a1/x.mp3' }).mode, 'client');

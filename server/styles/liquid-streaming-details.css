@@ -1,21 +1,20 @@
 
-/* Wide and short, as on the Xeneon Edge: the two volumes share a line and the audio
-   switches follow their name, so the controls fit without scrolling. */
-@container dcw (min-width: 640px) and (max-height: 439px) {
+/* Short, as half the height of a Xeneon Edge: closer rows, so the controls fit without
+   scrolling (the rest of this layout is in DiscordWidgetMembers.css, for every look). */
+@container dcw (min-width: 480px) and (max-height: 439px) {
   :root[data-style="liquid"] .dc-panel--controls { gap: 12px; }
-  :root[data-style="liquid"] .dc-ctl-vols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
-  :root[data-style="liquid"] .dc-ctl-audio { flex-direction: row; align-items: center; gap: 14px; }
-  :root[data-style="liquid"] .dc-ctl-audio > .dc-chips { flex: 1 1 auto; min-width: 0; }
+  :root[data-style="liquid"] .dc-members { gap: 4px 8px; }
 }
-
+@container dcw (min-width: 640px) and (max-height: 439px) {
+  :root[data-style="liquid"] .dc-panel--controls { gap: 9px; }
+}
 /* Volumes: the number between two bare glyphs. */
 :root[data-style="liquid"] .dc-vol-lbl { font-size: 13px; font-weight: 600; color: var(--muted-text); }
 :root[data-style="liquid"] .dc-vol-val { font-weight: 700; }
 :root[data-style="liquid"] .dc-vol-btn { width: 36px; height: 36px; border-radius: 10px; }
 
-:root[data-style="liquid"] .dc-chip { padding: 8px 12px; font-size: 13px; }
 :root[data-style="liquid"] :is(.dc-sec-label, .dc-guild) { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted-text); }
-:root[data-style="liquid"] .dc-guild { border-color: transparent; background: none; }
+:root[data-style="liquid"] .dc-guild, :root[data-style="liquid"] .dc-wrap button.dc-guild:not(:hover) { border-color: transparent; background: none; }
 :root[data-style="liquid"] button.dc-guild:hover { background: var(--lg-key); color: var(--text); }
 :root[data-style="liquid"] .dc-chan:not(.is-active) { border-color: transparent; background: none; }
 :root[data-style="liquid"] .dc-chan:not(.is-active):hover:not(:disabled) { background: var(--lg-key); }

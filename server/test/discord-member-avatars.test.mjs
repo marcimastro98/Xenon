@@ -9,6 +9,7 @@
 // is there, and what they are doing is applied to the chips already on screen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { readFileSync } from './browser-source.mjs';
 import { appStrings } from './i18n-source.mjs';
 
@@ -60,7 +61,7 @@ test('an avatar that cannot load leaves the initial, never a broken image', () =
   assert.match(av, /'dc-av-initial'/);
   assert.match(av, /img\.addEventListener\('error'/);
   assert.match(av, /img\.remove\(\)/);
-  assert.match(av, /avatarBad\.add\(m\.avatar\)/, 'and the CDN is not asked again on every rebuild');
+  assert.match(av, /avatarBad\.add\(picture\)/, 'and the CDN is not asked again on every rebuild');
   assert.match(av, /setAttribute\('aria-hidden', 'true'\)/, 'a screen reader reads the name once, not "G Giulia"');
   assert.match(av, /referrerPolicy = 'no-referrer'/);
 });
@@ -68,10 +69,33 @@ test('an avatar that cannot load leaves the initial, never a broken image', () =
 test('the state glyph sits after the name, at a size that reads', () => {
   // On the 20px avatar an 8px badge could not be made out; Discord's own voice
   // list puts the glyph after the name.
-  assert.match(fn('memberChip'), /chip\.append\(memberAvatar\(m\), el\('span', 'dc-member-name', m\.name \|\| '—'\), state\)/);
+  assert.match(fn('memberChip'), /chip\.append\(memberAvatar\(m, large\), el\('span', 'dc-member-name', m\.name \|\| '—'\), state\)/);
   assert.match(CSS, /\.dc-member-state svg \{ width: 12px; height: 12px;/);
   assert.match(CSS, /\.dc-member\.is-speaking \.dc-av \{ box-shadow: 0 0 0 2px #3bd678; \}/, "Discord's green ring");
   assert.doesNotMatch(CSS, /dc-member-dot/, 'the old dot is gone');
+});
+
+test('the faces of the call ask for a picture that stays sharp when large, the Channels tab does not', () => {
+  assert.match(fn('memberAvatar'), /large \? String\(m\.avatar \|\| ''\)\.replace\('\?size=64', '\?size=256'\) : m\.avatar/);
+  assert.match(fn('fillMembers'), /memberChip\(m, canAdjust\(m\), true\)/);
+  const { avatarUrl } = createRequire(import.meta.url)('../discord/rpc-shapes.js');
+  assert.match(avatarUrl({ id: '199737254929760257', avatar: 'a'.repeat(32) }), /\?size=64$/, 'the size the page replaces');
+});
+
+test('the level under a face follows Discord, and is empty when it is not known or muted for you', () => {
+  assert.match(W, /level\.textContent = m\.volume == null \|\| m\.localMute \? '' : String\(m\.volume\)/);
+  assert.match(fn('memberChip'), /if \(adjustable\) chip\.appendChild\(levelMark\(\)\)/, 'only where a tap changes it');
+});
+
+test('large faces are for every look and fit a third of a Xeneon Edge', () => {
+  const big = /@container dcw \(\(min-height: (\d+)px\) and \(min-width: (\d+)px\)\) or \(min-height: (\d+)px\) \{/.exec(CSS);
+  const short = /@container dcw \(min-width: (\d+)px\) and \(max-height: (\d+)px\) \{/.exec(CSS);
+  assert.ok(big && short);
+  assert.equal(Number(short[2]), Number(big[1]) - 1, 'one height decides between them');
+  assert.ok(Number(big[2]) > 390, 'a phone column keeps the small faces');
+  assert.ok(Number(big[3]) > 600, 'and gets the large ones only in a tile far taller than its usual one (544px)');
+  assert.ok(Number(big[2]) <= 525, 'the narrowest room inside a third of the Edge (Retro, measured)');
+  assert.match(CSS, /\.dc-wrap \{ container: dcw \/ size; \}/);
 });
 
 test('the strip and the Channels tab read on a light theme', () => {

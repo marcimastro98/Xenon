@@ -376,8 +376,7 @@
             ? { peaks: {}, problem: d.problem, minVersion: d.minVersion || '' }
             : ((d && d.peaks) || {}));
         }
-        // ...and the Media tile's waveform, which is the first FIRST-PARTY
-        // consumer of this stream (it used to run only for granted SDK widgets).
+        // ...and the Media tile's waveform, a consumer of our own beside the granted SDK widgets.
         if (window.MediaViz) window.MediaViz.onLevels(d);
       } catch {}
     });
@@ -389,7 +388,7 @@
         if (window.DiscordWidget) window.DiscordWidget.onSSE(d);
         if (window.Deck) window.Deck.refreshStates({
           discordMuted: !!(d && d.voice && d.voice.mute),
-          discordDeafened: !!(d && d.voice && d.voice.deaf),
+          discordDeafened: !!(d && d.voice && d.voice.deaf), discordCameraOn: d?.voice?.camera === true, discordScreenOn: d?.voice?.screen === true,
           discordInputVolume: (d && d.voice && Number.isFinite(d.voice.inputVolume)) ? d.voice.inputVolume : NaN,
           discordOutputVolume: (d && d.voice && Number.isFinite(d.voice.outputVolume)) ? d.voice.outputVolume : NaN,
         });
@@ -404,6 +403,7 @@
         if (window.CustomWidget && typeof window.CustomWidget.onDiscordNotification === 'function') window.CustomWidget.onDiscordNotification(d);
       } catch {}
     });
+    es.addEventListener('discord_chat', e => { try { window.DiscordWidget?.onChat(JSON.parse(e.data)); } catch {} });   // a tile may be showing that chat
     es.addEventListener('homeassistant', e => {
       // Live Home Assistant state (event-driven, not polled) → the Smart Home
       // tile and the Energy widget (its `energy` selection rides the same event).

@@ -38,7 +38,7 @@ const FREE = new Set([
   'vmStripMute', 'vmStripGain', 'vmStripBus', 'vmBusMute', 'vmBusGain', 'vmParam',
   // Discord voice controls (joining a channel or playing to others is not here).
   'discordMute', 'discordDeafen', 'discordPtt', 'discordLeave', 'discordInputVol',
-  'discordOutputVol', 'discordUserVol', 'discordUserMute', 'discordAudioToggle',
+  'discordOutputVol', 'discordUserVol', 'discordUserMute', 'discordAudioToggle', 'discordDevice',
   // OBS scenes and audio (going live or recording is not here).
   'obsScene', 'obsSceneNext', 'obsMute', 'obsInputVolume',
   // Home: lights and comfort. Locks, alarms, covers, scripts and raw service
@@ -69,8 +69,9 @@ const FREE = new Set([
 ]);
 
 // Never from a paired device, even when a Deck key holds them. The fan check runs every
-// fan loud for minutes: it starts where someone hears it and can stop it.
-const PC_ONLY = new Set(['phoneCall', 'phoneMessage', 'airflowCheck']);
+// fan loud for minutes: it starts where someone hears it and can stop it. The Discord camera and
+// screen share would show the room, or the screen, to a call from wherever the phone is.
+const PC_ONLY = new Set(['phoneCall', 'phoneMessage', 'airflowCheck', 'discordCamera', 'discordScreen']);
 
 // Bit's tools that act without a Deck action to compare. Asked from a paired
 // device they stop here: the routes for them are PC-only (/api/phone/dial,

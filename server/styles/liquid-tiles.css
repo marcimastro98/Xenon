@@ -258,7 +258,7 @@
 :root[data-style="liquid"] .wl-badge { margin-right: auto; }
 
 /* Chosen in a list of choices: the same thumb as a tab. */
-:root[data-style="liquid"] :is(.obs-scene.is-active, .lgt-chip.is-active, .sh-chip.is-active, .sh-abtn.is-active, .dc-chip.is-on, .dc-chan.is-active, .wl-fx-pill.is-on, .wl-outdev-pill.is-on, .tww-row.is-current, .yt-row.is-current) {
+:root[data-style="liquid"] :is(.obs-scene.is-active, .lgt-chip.is-active, .sh-chip.is-active, .sh-abtn.is-active, .dc-chan.is-active, .wl-fx-pill.is-on, .wl-outdev-pill.is-on, .tww-row.is-current, .yt-row.is-current) {
   border-color: transparent;
   background: var(--lg-thumb);
   box-shadow: none;

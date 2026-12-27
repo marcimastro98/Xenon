@@ -25,6 +25,10 @@ const CLASSIFIED = Object.freeze({
   'POST /api/antigravity/event': { remote: false },
   'POST /api/antigravity/permission': { remote: false },
   'GET /api/net-path': { remote: true },
+  // A Discord chat, read like the mirrored notifications: off until turned on at the PC or on the phone's own tile.
+  'GET /stream/discord/chat': { remote: true },
+  'GET /stream/discord/chat-path': { remote: true },
+  'GET /stream/discord/devices': { remote: true },
   'GET /api/energy': { remote: true },
   // SteelSeries Sonar's mixer, read-only like /api/wavelink/state: a paired phone shows the same dashboard.
   'GET /api/sonar/state': { remote: true },

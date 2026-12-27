@@ -1,0 +1,173 @@
+/* The Discord tile's smaller controls: the microphone and headphones menus under the volumes, the Leave
+   key held for a moment, and the favourites of the soundboard. */
+
+/* ── Which microphone, which headphones ─────────────────────────── */
+.dc-wrap .dc-panel--controls { margin-inline: -7px; padding-inline: 7px; }   /* room for the focus ring of what starts at the edge */
+.dc-wrap .dc-ctl-vols { gap: 14px; }
+@container dcw (min-width: 480px) and (max-height: 439px) {
+  .dc-wrap .dc-ctl-vols { column-gap: 28px; }
+  .dc-wrap .dc-vol-ctr { gap: 2px; }
+  .dc-dev-list { order: 1; }       /* the two volumes stay side by side, the list below both */
+}
+.dc-vol-side { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.dc-vol-side .dc-vol-lbl { max-width: 100%; }
+.dc-dev {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 0;
+  font: inherit; font-size: 0.8rem; font-weight: 600; line-height: 1.35; text-align: left;
+  color: var(--text, #e7e9ee); background: none; border: 0; cursor: pointer;
+}
+.dc-dev[hidden] { display: none; }
+.dc-dev::after { content: ""; position: absolute; inset: -5px -6px; border-radius: 8px; }   /* the label too is part of the key */
+@media (hover: hover) { .dc-dev:hover::after { background: color-mix(in srgb, var(--text, #e7e9ee) 6%, transparent); } }
+.dc-dev:focus-visible { outline: none; }
+.dc-dev:focus-visible::after { outline: 2px solid var(--text, #fff); outline-offset: -1px; }
+.dc-dev-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-dev-chev { flex: 0 0 auto; display: inline-flex; color: var(--muted-text, #a6b1ad); transition: transform 0.16s ease; }
+.dc-dev-chev svg { width: 13px; height: 13px; }
+.dc-dev[aria-expanded="true"] .dc-dev-chev { transform: rotate(180deg); }
+.dc-dev-list { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dc-dev-list[hidden], .dc-dev-note[hidden] { display: none; }
+.dc-dev-title { padding: 4px 0 2px; font-size: 0.78rem; font-weight: 600; color: var(--muted-text, #a6b1ad); }
+.dc-dev-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 44px; padding: 6px 12px; border: 0; border-radius: 9px; cursor: pointer;
+  font: inherit; font-size: 0.82rem; font-weight: 600; text-align: left; overflow-wrap: anywhere;
+  color: var(--text, #e7e9ee); background: none;
+}
+@media (hover: hover) { .dc-dev-opt:not(.is-on):hover { background: color-mix(in srgb, var(--text, #e7e9ee) 6%, transparent); } }
+.dc-dev-opt:focus-visible { background: color-mix(in srgb, var(--text, #e7e9ee) 8%, transparent); }
+.dc-dev-opt.is-on { font-weight: 700; background: color-mix(in srgb, var(--text, #e7e9ee) 14%, transparent); }
+.dc-dev-tick { flex: 0 0 auto; display: inline-flex; }
+.dc-dev-tick svg { width: 17px; height: 17px; }
+.dc-dev-opt.err { color: var(--color-danger, #f28b8d); }
+.dc-dev-note { font-size: 0.78rem; font-weight: 600; text-wrap: pretty; color: var(--text, #e7e9ee); }
+
+/* ── Audio effects: one row each, its switch at the end, in even columns ── */
+.dc-effects { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 28px; }
+@container dcw (min-width: 480px) { .dc-effects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container dcw (min-width: 1040px) { .dc-effects { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container dcw (min-width: 700px) and (max-height: 439px) { .dc-effects { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dc-ctl-audio > .dc-sec-label { display: none; } }
+.dc-effect {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; min-height: 40px; padding: 4px 0;
+  border: 0; background: none; cursor: pointer; font: inherit; font-size: 0.8rem; font-weight: 600; line-height: 1.3; text-align: start; color: var(--text, #e7e9ee);
+}
+.dc-effect::after { content: ""; position: absolute; inset: 0 -6px; border-radius: 8px; }
+@media (hover: hover) { .dc-effect:hover::after { background: color-mix(in srgb, var(--text, #e7e9ee) 6%, transparent); } }
+.dc-effect:focus-visible { outline: none; }
+.dc-effect:focus-visible::after { outline: 2px solid var(--text, #fff); outline-offset: -1px; }
+.dc-effect-lbl { min-width: 0; overflow-wrap: anywhere; }
+.dc-effect-switch {
+  position: relative; flex: 0 0 auto; box-sizing: border-box; width: 40px; height: 24px; border-radius: 12px;
+  border: 2px solid color-mix(in srgb, var(--text, #e7e9ee) 55%, transparent); transition: background 0.15s ease, border-color 0.15s ease;
+}
+.dc-effect-switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%;
+  background: color-mix(in srgb, var(--text, #e7e9ee) 75%, transparent); transition: transform 0.15s ease, background 0.15s ease;
+}
+.dc-effect[aria-checked="true"] .dc-effect-switch { border-color: #5865f2; background: #5865f2; }
+.dc-effect[aria-checked="true"] .dc-effect-switch::after { background: #fff; transform: translateX(16px); }
+.dc-effect.err .dc-effect-lbl { color: var(--color-danger, #f28b8d); }
+
+/* ── Your own camera, before it is turned on and while it is ── */
+.dc-view { display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--text, #e7e9ee) 8%, transparent); }
+.dc-view[hidden] { display: none; }
+.dc-view-frame { flex: 0 0 auto; width: clamp(128px, 38cqi, 240px); aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #101116; }
+.dc-view-video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }   /* as in a mirror, the way Discord shows you to yourself */
+.dc-view-side { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.dc-view-title { font-size: 0.88rem; font-weight: 800; color: var(--text, #e7e9ee); text-wrap: balance; }
+.dc-view-words { font-size: 0.78rem; line-height: 1.4; color: var(--muted-text, #a6b1ad); overflow-wrap: anywhere; text-wrap: pretty; }
+.dc-view-keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.dc-view-key {
+  min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; cursor: pointer; font: inherit; font-size: 0.82rem; font-weight: 700;
+  color: var(--text, #e7e9ee); background: color-mix(in srgb, var(--text, #e7e9ee) 12%, transparent);
+}
+.dc-view-key.is-go { color: #fff; background: #4752c4; }
+@media (hover: hover) { .dc-view-key:hover { background: color-mix(in srgb, var(--text, #e7e9ee) 20%, transparent); } .dc-view-key.is-go:hover { background: #5865f2; } }
+.dc-view-key:focus-visible { outline: 2px solid var(--text, #fff); outline-offset: 2px; }
+@container dcw (max-height: 439px) { .dc-view-frame { width: clamp(112px, 22cqi, 160px); } }
+/* Narrow: the picture beside the words, the two keys under both; in a tall tile the picture is as wide as the card. */
+@container dcw (max-width: 380px) {
+  .dc-view { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; }
+  .dc-view[hidden] { display: none; }
+  .dc-view-side { display: contents; }
+  .dc-view-frame { grid-row: 1 / 3; width: 112px; }
+  .dc-view-title { align-self: end; grid-column: 2; }
+  .dc-view-words { align-self: start; grid-column: 2; }
+  .dc-view:not(:has(.dc-view-frame)) > .dc-view-side > :is(.dc-view-title, .dc-view-words), .dc-view-keys { grid-column: 1 / -1; }
+  .dc-view-key { flex: 1 1 auto; }
+}
+@container dcw (max-width: 380px) and (min-height: 600px) {
+  .dc-view-frame { grid-row: auto; grid-column: 1 / -1; width: 100%; margin-bottom: 7px; }
+  .dc-view-title, .dc-view-words { grid-column: 1 / -1; }
+}
+
+/* More below: the last lines fade while there is something left to scroll to. */
+@property --dc-fade { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.dc-panel--controls { scroll-padding-bottom: 30px; }       /* what has the focus stops above the fade */
+@supports (animation-timeline: scroll()) {
+  .dc-panel--controls {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--dc-fade)), transparent);
+    animation: dc-fade-end linear both; animation-timeline: scroll(self);
+  }
+}
+@keyframes dc-fade-end { 0%, 70% { --dc-fade: 26px; } 100% { --dc-fade: 0px; } }
+
+/* ── Leave, held for a moment: the key fills up while it is pressed ── */
+.dc-leave { position: relative; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+:root .dc-wrap .dc-btn.dc-leave:not(.is-holding) { color: color-mix(in srgb, var(--color-danger, #ed4245) 62%, #fff); }
+:root[data-appearance="light"] .dc-wrap .dc-btn.dc-leave:not(.is-holding) { color: color-mix(in srgb, var(--color-danger, #ed4245) 78%, #000); }
+.dc-leave > * { position: relative; }
+.dc-leave::before {
+  content: ""; position: absolute; inset: 0; transform: scaleX(0); transform-origin: left;
+  background: color-mix(in srgb, var(--color-danger, #ed4245) 42%, transparent);
+  transition: transform 0.14s ease-out;
+}
+.dc-wrap .dc-btn.dc-leave.is-holding { color: var(--text, #fff); }
+.dc-leave.is-holding::before { transform: scaleX(1); transition: transform 0.6s linear; }
+
+/* ── Favourite sounds ───────────────────────────────────────────── */
+.dc-sound-sec { grid-column: 1 / -1; padding-top: 8px; }
+.dc-sound-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
+.dc-sound-bar[hidden] { display: none; }
+.dc-sound-bar-lbl { flex: 1 1 auto; min-width: 0; }
+.dc-sound-choose {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px;
+  font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--muted-text, #a6b1ad);
+  background: none; border: 0; border-radius: 9px; cursor: pointer;
+}
+.dc-sound-choose.is-on .dc-sound-choose-ico { display: none; }
+.dc-sound-choose:is(:hover, :focus-visible) { color: var(--text, #e7e9ee); background: color-mix(in srgb, var(--text, #e7e9ee) 8%, transparent); }
+.dc-sound-choose.is-on { font-weight: 700; color: var(--text, #e7e9ee); background: color-mix(in srgb, var(--text, #e7e9ee) 14%, transparent); }
+.dc-sound-choose svg { width: 15px; height: 15px; display: block; }
+.dc-sound-pick {
+  align-items: center; justify-content: space-between; gap: 6px; padding: 6px 10px; cursor: pointer;
+  font: inherit; font-size: 0.74rem; font-weight: 700; text-align: left; color: var(--text, #e7e9ee);
+}
+.dc-sound-star { flex: 0 0 auto; display: inline-flex; color: var(--muted-text, #a6b1ad); }
+.dc-sound-star svg { width: 17px; height: 17px; }
+.dc-sound-pick.is-on .dc-sound-star { color: #f5c518; }
+.dc-sound-pick.is-on .dc-sound-star svg { fill: currentColor; }
+:root[data-appearance="light"] .dc-sound-pick.is-on .dc-sound-star { color: #9a7400; }
+
+:root[data-style="liquid"] :is(.dc-dev, .dc-dev-opt, .dc-sound-pick, .dc-effect) { font-size: 14px; }
+:root[data-style="liquid"] :is(.dc-dev-title, .dc-sound-choose) { font-size: 13px; }
+:root[data-style="liquid"] .dc-sound-pick { padding: 6px 12px; font-weight: 600; }
+
+:root[data-appearance="light"] .dc-wrap { --muted-text: color-mix(in srgb, var(--text) 80%, transparent); }   /* small grey words over a light wallpaper */
+:root:lang(ja) .dc-wrap { word-break: auto-phrase; }
+:root:lang(ko) .dc-wrap { word-break: keep-all; }   /* Korean breaks between words, not inside them */
+/* A finger, on a touch screen beside a mouse too: 44px for every key, except in a tile half an Edge high,
+   where the people would not fit any more. */
+@media (any-pointer: coarse) {
+  .dc-wrap .dc-sound-choose, .dc-effect { min-height: 44px; }
+  @container dcw (max-width: 480px) or (min-height: 440px) {
+    :root .dc-wrap.dc-wrap :is(.dc-tab, .dc-member.is-adjustable, .dc-chan, .dc-guild) { min-height: 44px; }
+    :root .dc-wrap.dc-wrap .dc-vol-btn { width: 44px; height: 44px; }
+    :root .dc-wrap.dc-wrap :is(.dc-sound-prev, .dc-chan-fav) { width: 44px; }
+  }
+  :root .dc-wrap.dc-wrap .dc-sound { min-height: 46px; }      /* its two keys stand inside the border */
+  :root .dc-wrap.dc-wrap .dc-notif-reply { min-height: 44px; }
+  .dc-chan-fav { opacity: 0.85; }     /* no hover to light it up */
+}
+@container dcw (max-width: 479px) { :root[data-style="liquid"] .dc-wrap.dc-wrap .dc-panel--controls { gap: 8px; } :root[data-style="liquid"] .dc-ctl-audio { margin-top: 6px; } }
+@media (prefers-reduced-motion: reduce) { .dc-effect-switch, .dc-effect-switch::after, .dc-dev-chev { transition: none; } }

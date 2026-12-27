@@ -177,3 +177,14 @@
   border-radius: 0;
   background: #14161c;
 }
+
+/* The page inside another tile (js/browser-tile/embed.js): a part of its picture, moved and sized to
+   fill the stage, and an unseen text field that takes the typing. */
+.browser-stage.is-embedded { width: 100%; height: 100%; overflow: hidden; background: #313338; }
+.browser-stage.is-embedded .browser-canvas { inset: 0 auto auto 0; max-width: none; transform-origin: 0 0; }
+.browser-piece { position: absolute; inset: 0 auto auto 0; z-index: 2; pointer-events: none; border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / .45); }
+.browser-piece-shade { position: absolute; inset: 0; z-index: 1; background: #111214; }
+.browser-typing {
+  position: absolute; left: 0; bottom: 0; width: 100%; height: 44px; padding: 0; border: 0; resize: none;
+  font-size: 16px; opacity: 0; pointer-events: none;
+}

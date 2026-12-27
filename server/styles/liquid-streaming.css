@@ -78,7 +78,7 @@
 }
 
 /* Keys with a word: a soft fill, the words' colour. */
-:root[data-style="liquid"] :is(.obs-btn, .twitch-act-btn, .ytl-btn, .ytl-mini, .ytl-priv, .dc-btn, .dc-chip, .yt-blocked-btn) {
+:root[data-style="liquid"] :is(.obs-btn, .twitch-act-btn, .ytl-btn, .ytl-mini, .ytl-priv, .dc-btn, .yt-blocked-btn) {
   border-color: transparent;
   border-radius: 10px;
   background: var(--lg-key);
@@ -87,7 +87,7 @@
   font-weight: 600;
   letter-spacing: 0;
 }
-:root[data-style="liquid"] :is(.obs-btn, .twitch-act-btn, .ytl-btn, .ytl-mini, .ytl-priv, .dc-btn, .dc-chip, .yt-blocked-btn):hover:not(:disabled) {
+:root[data-style="liquid"] :is(.obs-btn, .twitch-act-btn, .ytl-btn, .ytl-mini, .ytl-priv, .dc-btn, .yt-blocked-btn):hover:not(:disabled) {
   border-color: transparent;
   background: var(--lg-key-hover);
 }
@@ -252,18 +252,3 @@
 :root[data-style="liquid"] .dc-member.is-open { border-color: transparent; background: var(--lg-key); color: var(--text); }
 :root[data-style="liquid"] .dc-member.is-local-muted { box-shadow: none; }
 :root[data-style="liquid"] .dc-member-state svg { width: 14px; height: 14px; }
-
-/* A tile tall and wide enough gives the faces the room, as Discord's own call view
-   does: large, a name under each, their mute on the corner of the face. A phone's
-   column keeps them small, or the keys and levels would scroll away below them. Only
-   the call's own list: the people under a channel in the Channels tab stay a line. */
-:root[data-style="liquid"] .dc-wrap { container: dcw / size; }
-@container dcw (min-height: 440px) and (min-width: 560px) {
-  :root[data-style="liquid"] .dc-call { --dc-face: clamp(64px, 11cqmin, 104px); --dc-face-f: clamp(64px, calc(11cqmin * var(--xe-cu, 1)), 104px); flex: 1 1 auto; justify-content: center; }
-  :root[data-style="liquid"] .dc-call-members { justify-content: center; gap: 12px 20px; }
-  :root[data-style="liquid"] .dc-call-members .dc-member { position: relative; flex-direction: column; max-width: calc(var(--dc-face) + 44px); padding: 8px 10px 6px; border-radius: 14px; }
-  :root[data-style="liquid"] .dc-call-members .dc-av { width: var(--dc-face); height: var(--dc-face); }
-  :root[data-style="liquid"] .dc-call-members .dc-av-initial { font-size: calc(var(--dc-face-f, var(--dc-face)) * 0.375); }
-  :root[data-style="liquid"] .dc-call-members .dc-member.is-speaking .dc-av { box-shadow: 0 0 0 3px #3bd678; }
-  :root[data-style="liquid"] .dc-call-members .dc-member-state { position: absolute; top: calc(var(--dc-face) - 10px); left: calc(50% + var(--dc-face) * 0.22); padding: 3px; border-radius: 50%; background: rgba(14, 15, 22, 0.92); }
-}

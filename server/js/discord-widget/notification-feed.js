@@ -4,8 +4,8 @@
 
 window.DiscordWidgetNotificationFeed = (wrapper) => {
   const {
-    el, discordState, paint, openConversation, openStreamingSettings, notifIconBad, notifRevealed,
-    NOTIF_ICON_BAD_MAX,
+    el, discordState, paint, openStreamingSettings, notifIconBad, notifRevealed, NOTIF_ICON_BAD_MAX,
+    replyTo,
   } = wrapper;
 
   const { fmtNotifTime } = window.DiscordWidgetLists;
@@ -51,12 +51,11 @@ window.DiscordWidgetNotificationFeed = (wrapper) => {
     return row;
   }
 
-  // "Reply": bring Discord forward on this PC with that conversation open
-  // (server/discord/discord-launch.js). Xenon cannot send the message itself, since
-  // Discord's local connection has no command for it, so this is the shortest
-  // honest path to answering. Only for a row that names its channel, and not on
-  // a paired phone: the button acts on the PC's Discord, and someone holding a
-  // phone answers in the Discord app in their hand.
+  // "Reply": the chat opens in this same tile, ready to be written in (web-chat.js). Where this computer
+  // has no browser for that, Discord comes forward on it (server/discord/discord-launch.js): Xenon cannot
+  // send the message itself, since Discord's local connection has no command for it. Only for a row that
+  // names its channel, and not on a paired phone: someone holding a phone answers in the Discord app in
+  // their hand.
   function replyButton(n) {
     if (!n.channelId) return null;
     if (window.RemoteSurface && typeof window.RemoteSurface.isRemote === 'function' && window.RemoteSurface.isRemote()) return null;
@@ -68,7 +67,7 @@ window.DiscordWidgetNotificationFeed = (wrapper) => {
     b.appendChild(el('span', 'dc-notif-reply-lbl', t('discord_w_notif_reply', 'Reply')));
     b.addEventListener('click', (ev) => {
       ev.stopPropagation();                          // the row's own tap reveals hidden text
-      openConversation(b, n.channelId);
+      replyTo(b, n.channelId);
     });
     return b;
   }

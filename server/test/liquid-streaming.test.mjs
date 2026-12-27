@@ -47,10 +47,9 @@ test('every rule is for the Liquid look only', () => {
 });
 
 test('the rules moved here are no longer in the Liquid tiles sheet', () => {
-  const moved = ['dc-tab', 'dc-pill', 'obs-pill', 'dc-chip', 'dc-member', 'twitch-status-pill', 'ytl-pill',
+  const moved = ['dc-tab', 'dc-pill', 'obs-pill', 'dc-member', 'twitch-status-pill', 'ytl-pill',
     'tww-ib', 'yt-ib', 'ytl-ib', 'ytl-mini', 'ytl-btn', 'twitch-act-btn', 'twitch-act-len',
     'sbw-tab', 'sbw-pill', 'sbw-evt-amt'];
-  // The shared "chosen" rule there still names a chip that is on (`.dc-chip.is-on`).
   for (const cls of moved) assert.doesNotMatch(TILES, new RegExp(`\\.${cls}(?![\\w.-])`), cls);
 });
 
@@ -118,16 +117,6 @@ test('a narrow library keeps the other tabs as icons at the component\'s own wid
   assert.match(SHEET, /@container ytlib not \(max-width: 380px\) \{ :root\[data-style="liquid"\] \.yt-tab-ico \{ display: none; \} \}/);
   assert.match(SHEET, /@container twwlib not \(max-width: 330px\) \{ :root\[data-style="liquid"\] \.tww-tab-ico \{ display: none; \} \}/);
   assert.doesNotMatch(SHEET, /:is\(\.yt-tab-ico, \.tww-tab-ico\) \{ display: none; \}/);
-});
-
-test('Discord: big faces need height and width, the wide short strip starts below that height', () => {
-  const big = /@container dcw \(min-height: (\d+)px\) and \(min-width: (\d+)px\) \{/.exec(SHEET);
-  const strip = /@container dcw \(min-width: (\d+)px\) and \(max-height: (\d+)px\) \{/.exec(SHEET);
-  assert.ok(big && strip);
-  assert.equal(Number(strip[2]), Number(big[1]) - 1, 'one height decides between them');
-  assert.ok(Number(big[2]) > 390, 'a phone column keeps the small faces');
-  assert.match(SHEET, /\.dc-wrap \{ container: dcw \/ size; \}/);
-  assert.match(read('../components/DiscordWidget/DiscordWidget.css'), /\.dc-wrap \{[^}]*width: 100%[^}]*height: 100%/);
 });
 
 test('the library\'s open tab names the tile: no service name before it on Liquid', () => {

@@ -23,8 +23,11 @@ function clampDim(v, fallback) {
 // widget, filled a third of its tile and showed white around it. Emulating a higher
 // scale did not make the stream sharper either: headless Chromium 160 screencasts
 // frames at the viewport's own size whatever the emulated scale.
+//
+// `pixels` is for a browser started at that scale (`--force-device-scale-factor`): there the
+// two agree, nothing is drawn wrong, and the frames really come that much larger.
 function viewportMetrics(tile, width = tile.w) {
-  return { width, height: tile.h, deviceScaleFactor: 1, mobile: false };
+  return { width, height: tile.h, deviceScaleFactor: tile.pixels || 1, mobile: false };
 }
 
 module.exports = { MAX_STREAM_FPS, FRAME_INTERVAL_MS, clampDim, viewportMetrics };

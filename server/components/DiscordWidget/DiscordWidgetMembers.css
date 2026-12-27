@@ -102,7 +102,7 @@
 .dc-member.is-muted .dc-state-mic,
 .dc-member.is-deaf .dc-state-deaf { display: block; }
 .dc-member.is-muted .dc-member-name,
-.dc-member.is-deaf .dc-member-name { opacity: 0.6; }
+.dc-member.is-deaf .dc-member-name { color: var(--muted-text, #a6b1ad); }
 
 /* Speaking = Discord's green ring, on the avatar where Discord draws it. */
 .dc-member.is-speaking { color: #b7f5c8; border-color: rgba(59,214,120,0.5); background: rgba(59,214,120,0.14); }
@@ -162,3 +162,77 @@
    at the default and the row says so — a number here would be a guess. */
 .dc-mctl-row.is-unknown .dc-mctl-val { color: var(--text-dim, #8b91a1); }
 .dc-mctl-row.is-unknown .dc-mctl-range::-webkit-slider-thumb { background: #5b6478; }
+
+/* ── Large faces ────────────────────────────────────────────────────────────
+   A tile tall and wide enough gives the call the room, as Discord's own call view does: a face,
+   the name and how loud you hear them under it, their mute on the corner of the face. In every
+   look, so these selectors outrank the looks' own rules for the small chips. The width is the
+   room inside the tile: a third of a Xeneon Edge leaves 525 to 545px, a phone's column 338px, and
+   there the faces stay small or the keys would scroll away, unless the tile is very tall. Only the call's own list: the people
+   under a channel in the Channels tab stay a line. */
+.dc-wrap { container: dcw / size; }
+.dc-member-level { display: none; }
+@container dcw ((min-height: 440px) and (min-width: 480px)) or (min-height: 620px) {
+  .dc-panel--controls .dc-call { flex: 1 1 auto; justify-content: center; }
+  .dc-panel--controls .dc-call-label { display: none; }   /* the header names the call already */
+  .dc-wrap .dc-panel--controls .dc-call .dc-call-members { justify-content: center; gap: 10px; }
+  .dc-panel--controls .dc-call .dc-call-members {
+    --dc-face: clamp(72px, 17cqmin, 124px);
+    --dc-face-f: clamp(72px, calc(17cqmin * var(--xe-cu, 1)), 124px);
+  }
+  .dc-panel--controls .dc-call .dc-call-members[data-crowd="pair"] {
+    --dc-face: clamp(88px, 24cqmin, 160px); --dc-face-f: clamp(88px, calc(24cqmin * var(--xe-cu, 1)), 160px);
+  }
+  .dc-panel--controls .dc-call .dc-call-members[data-crowd="group"] {
+    --dc-face: clamp(56px, 13cqmin, 104px); --dc-face-f: clamp(56px, calc(13cqmin * var(--xe-cu, 1)), 104px);
+  }
+  .dc-panel--controls .dc-call .dc-call-members[data-crowd="crowd"] {
+    --dc-face: clamp(44px, 9cqmin, 76px); --dc-face-f: clamp(44px, calc(9cqmin * var(--xe-cu, 1)), 76px);
+  }
+  .dc-wrap .dc-panel--controls .dc-call .dc-call-members .dc-member {
+    position: relative; flex-direction: column; justify-content: flex-start; gap: 5px;
+    box-sizing: border-box; width: calc(var(--dc-face) + 28px); max-width: none; padding: 8px 4px 6px;
+    border-color: transparent; border-radius: 14px; background: none; font-size: 0.8rem;
+  }
+  .dc-wrap .dc-panel--controls .dc-call .dc-call-members .dc-member.is-adjustable:hover,
+  .dc-wrap .dc-panel--controls .dc-call .dc-call-members .dc-member.is-open { background: rgba(128, 138, 170, 0.18); }
+  .dc-wrap .dc-panel--controls .dc-call .dc-call-members .dc-member.is-local-muted { box-shadow: none; }
+  .dc-panel--controls .dc-call .dc-call-members .dc-member .dc-av { width: var(--dc-face); height: var(--dc-face); }
+  .dc-panel--controls .dc-call .dc-call-members .dc-member .dc-av-initial { font-size: calc(var(--dc-face-f) * 0.375); }
+  .dc-panel--controls .dc-call .dc-call-members .dc-member.is-speaking .dc-av { box-shadow: 0 0 0 4px #3bd678; }
+  .dc-panel--controls .dc-call .dc-call-members .dc-member-name { max-width: 100%; }
+  .dc-panel--controls .dc-call .dc-call-members .dc-member .dc-member-state {
+    position: absolute; top: calc(var(--dc-face) - 14px); left: calc(50% + var(--dc-face) * 0.2);
+    padding: 4px; border-radius: 50%; background: rgba(14, 15, 22, 0.92); color: #f0565b;
+  }
+  .dc-panel--controls .dc-call .dc-call-members .dc-member .dc-member-state svg { width: 15px; height: 15px; }
+  .dc-call-members .dc-member-level {
+    display: inline-flex; align-items: center; gap: 4px; min-height: 15px;
+    font-size: 0.72rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+    color: var(--muted-text, #8b91a1);
+  }
+  .dc-member-level span { display: inline-flex; }
+  .dc-member-level svg { width: 14px; height: 14px; }
+  .dc-member .dc-level-off, .dc-member.is-local-muted .dc-level-on { display: none; }
+  .dc-member.is-local-muted .dc-level-off { display: inline-flex; color: var(--color-danger, #ed4245); }
+  .dc-panel--controls .dc-mctl { width: min(100%, 460px); margin: 4px auto 0; }
+  .dc-panel--controls .dc-mctl-mute { width: 40px; height: 40px; border-radius: 11px; }
+  .dc-panel--controls .dc-mctl-mute svg { width: 19px; height: 19px; }
+  .dc-panel--controls .dc-mctl-range { height: 32px; }
+  .dc-panel--controls .dc-mctl-val { font-size: 0.86rem; }
+}
+
+/* A short tile, as half the height of a Xeneon Edge: the two volumes share a line, which leaves
+   the people room without scrolling. */
+@container dcw (min-width: 480px) and (max-height: 439px) {
+  .dc-panel--controls .dc-call-label { display: none; }
+  .dc-call-members .dc-member { font-size: 0.78rem; }
+  .dc-call-members .dc-av { width: 30px; height: 30px; }
+  .dc-ctl-vols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Wider still, as half an Edge with the clock over the top of the tile: the keys put their name
+   beside the glyph. */
+@container dcw (min-width: 640px) and (max-height: 439px) {
+  .dc-body .dc-panel--controls .dc-btn-row .dc-btn { flex-direction: row; justify-content: center; gap: 8px; min-height: 44px; }
+  .dc-body .dc-panel--controls { gap: 9px; }
+}

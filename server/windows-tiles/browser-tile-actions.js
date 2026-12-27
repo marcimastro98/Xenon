@@ -30,6 +30,7 @@ function makeTileActions({
     if (!tile) return;
     const cmd = inputToCdp(evt);
     if (!cmd) return;
+    tile.touchedAt = Date.now();
     await send(cmd.method, cmd.params, activeSession(tile)).catch(() => {});
   }
 

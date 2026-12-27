@@ -6,7 +6,7 @@
 const crypto = require('node:crypto');
 const { FORM } = require('../streaming/stream-common.js');
 const {
-  API, TOKEN_URL, REVOKE_URL, REDIRECT_URI, SCOPES, NOTIF_SCOPE, notifScopeState, errDetail,
+  API, TOKEN_URL, REVOKE_URL, REDIRECT_URI, notifScopeState, chatScopeState, callScopeState, scopesToAsk, errDetail,
   loginCloseError, authorizeError,
 } = require('./rpc-sign-in.js');
 const {
@@ -15,7 +15,7 @@ const {
 const { AUTHORIZE_TIMEOUT_MS } = require('./rpc-limits.js');
 
 function makeLogin({
-  _fetch, _connectPipe, wantNotifications, clientId, clientSecret, creds, patchCreds, clearCreds,
+  _fetch, _connectPipe, wantNotifications, wantChat, clientId, clientSecret, creds, patchCreds, clearCreds,
   persistToken, watchState, close,
 }) {
   function configured() { return !!clientId && !!clientSecret; }
@@ -80,15 +80,17 @@ function makeLogin({
   // one consent dialog is pending would open a second throwaway socket and a
   // second dialog — refuse it instead.
   let loginBusy = false;
-  async function login() {
+  /** @param {unknown} [ask] names from rpc-sign-in.js ASKABLE: a permission a tile asks for */
+  async function login(ask) {
     if (!configured()) return { ok: false, error: 'no_client' };
     if (loginBusy) return { ok: false, error: 'login_in_progress' };
     loginBusy = true;
-    try { return await doLogin(); }
+    try { return await doLogin(ask); }
     finally { loginBusy = false; }
   }
 
-  async function doLogin() {
+  async function doLogin(ask) {
+    const scopes = scopesToAsk({ notifications: wantNotifications(), chat: wantChat(), ask, granted: (await creds()).scope });
     // Discord may serve only ONE concurrent RPC client: release our shared
     // socket first or the throwaway login socket gets a busy pipe and the
     // user sees "Discord isn't running" while Discord is clearly up.
@@ -109,9 +111,7 @@ function makeLogin({
           if (op === OP_CLOSE) { clearTimeout(timer); reject(loginCloseError(data)); return; }
           if (op !== OP_FRAME || !data) return;
           if (data.cmd === 'DISPATCH' && data.evt === 'READY') {
-            // NOTIF_SCOPE is requested only when notifications are enabled at link
-            // time — an opted-out user never authorizes notification access.
-            const scopes = wantNotifications() ? SCOPES.concat([NOTIF_SCOPE]) : SCOPES;
+            // The extras are asked for only once somebody wants them (scopesToAsk).
             try { s.write(encodeFrame(OP_FRAME, { cmd: 'AUTHORIZE', args: { client_id: clientId, scopes }, nonce: crypto.randomUUID() })); }
             catch (e) { clearTimeout(timer); reject(e); }
             return;
@@ -198,6 +198,7 @@ function makeLogin({
       // can say a re-link is needed the moment the switch goes on rather than
       // after a subscription has been refused. See notifScopeState.
       notifScope: notifScopeState(c.scope),
+      chatScope: chatScopeState(c.scope), callScope: callScopeState(c.scope),
     };
   }
 

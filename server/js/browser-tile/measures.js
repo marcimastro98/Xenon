@@ -51,6 +51,7 @@
   }
 
   function groupMetrics(group) {
+    if (group.page) return group.page;       // a page inside another tile says its own size (embed.js)
     const rect = group.stage.getBoundingClientRect();
     return { w: Math.max(64, Math.round(rect.width)), h: Math.max(64, Math.round(rect.height)) };
   }

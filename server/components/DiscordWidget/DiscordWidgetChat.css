@@ -1,0 +1,267 @@
+/* The Chat tab of the Discord tile (js/discord-widget/chat-tab.js, chat-messages.js): the list of
+   chats, and one chat with its messages. Rows of the list reuse .dc-chan and .dc-guild, so every
+   look already dresses them; the messages are words on the tile, with no plate each. The camera and
+   screen keys of the Controls tab (call-keys.js) are at the end. */
+/* Five tabs do not fit a phone: the row scrolls, every name stays whole, and the edge fades where
+   there is more (js/discord-widget/tab-row.js). */
+.dc-tabs, :root[data-style="liquid"] .dc-wrap .dc-tabs { grid-auto-columns: minmax(max-content, auto); overflow-x: auto; scrollbar-width: none; }
+.dc-tabs::-webkit-scrollbar { display: none; }
+.dc-tabs.more-after { mask-image: linear-gradient(to left, transparent, #000 44px); }
+.dc-tabs.more-before { mask-image: linear-gradient(to right, transparent, #000 44px); }
+.dc-tabs.more-before.more-after { mask-image: linear-gradient(to right, transparent, #000 44px calc(100% - 44px), transparent); }
+
+.dc-chat-list, .dc-chat-msgs {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain;
+  display: flex; flex-direction: column; padding: 1px 4px 0 0;
+  scrollbar-width: thin; scrollbar-color: rgba(88,101,242,0.55) transparent;
+}
+.dc-chat-list { gap: 4px; }
+.dc-chat-list[hidden], .dc-chat-view[hidden] { display: none; }
+.dc-chat-list > *, .dc-chat-msgs > * { flex: 0 0 auto; }   /* a full list scrolls, its rows never shrink */
+.dc-chat-heading { padding: 10px 0 2px; }
+.dc-chat-heading:first-child { padding-top: 0; }
+.dc-chat-row { min-height: 44px; }
+.dc-chat-row.is-inside { width: auto; margin-left: 32px; }   /* under its server's name */
+.dc-chat-hash { display: inline-flex; flex: 0 0 auto; width: 24px; justify-content: center; opacity: 0.7; }
+.dc-chat-hash svg { width: 16px; height: 16px; }
+.dc-chat-where {
+  flex: 0 1 auto; min-width: 0; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 0.7rem; font-weight: 600; color: var(--muted-text, #a6b1ad);
+}
+button.dc-chat-server { min-height: 44px; margin: 0; gap: 8px; }
+.dc-chat-ico {
+  flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; object-fit: cover;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.68rem; font-weight: 800; letter-spacing: 0; color: #fff; background: #5865f2;
+}
+
+.dc-chat-view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.dc-chat-head { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.dc-chat-names { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+.dc-chat-names .dc-chat-where { margin-left: 0; }
+.dc-chat-name { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.88rem; font-weight: 800; color: var(--text, #e7e9ee); }
+.dc-chat-key {
+  flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 10px; background: transparent; color: var(--muted-text, #a6b1ad); cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.dc-chat-key svg { width: 18px; height: 18px; }
+.dc-chat-key:hover, .dc-chat-key:focus-visible { background: rgba(88,101,242,0.18); color: var(--text, #e7e9ee); }
+.dc-chat-key:focus-visible, .dc-msg-cover:focus-visible { outline-offset: -2px; }
+.dc-chat-star.is-on { color: #f5c518; }
+.dc-chat-star.is-on svg { fill: currentColor; }
+.dc-chat-open { width: auto; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; font: inherit; font-size: 0.8rem; font-weight: 700; }
+@container dcw (max-width: 339px) { .dc-chat-open { width: 44px; padding: 0; justify-content: center; } .dc-chat-open-lbl { display: none; } }
+@container dcw (max-width: 319px) { .dc-chat-names .dc-chat-where { display: none; } }
+.dc-chat-open.ok { color: var(--color-success, #3ba55d); }
+.dc-chat-open.err { color: var(--color-danger, #ed4245); }
+
+.dc-chat-msgs { margin-inline: -6px; padding: 0 6px 6px; }      /* room for the plate of the message under the pointer */
+.dc-chat-msgs > :first-child:not(.dc-chat-note) { margin-top: auto; }   /* a few messages sit at the bottom, as in any chat */
+.dc-msg { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 10px; padding-top: 11px; }
+.dc-msg.is-joined { padding-top: 3px; }
+.dc-msg:has(.dc-reacts, .dc-card, .dc-msg-pic) + .is-joined { padding-top: 9px; }
+.dc-msg.is-joined .dc-msg-main { grid-column: 2; }
+.dc-msg-face { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.dc-msg-initial { display: inline-flex; align-items: center; justify-content: center; font-size: 0.86rem; font-weight: 800; color: #fff; background: #5865f2; }
+.dc-msg-main { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.dc-msg-head { display: flex; align-items: baseline; gap: 8px; max-width: 100%; margin-bottom: -3px; }
+.dc-msg-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.84rem; font-weight: 800; color: var(--text, #e7e9ee); }
+.dc-msg-time { flex: 0 0 auto; font-size: 0.68rem; font-weight: 600; color: var(--muted-text, #a6b1ad); }
+.dc-msg-text { max-width: min(100%, 72ch); font-size: 0.86rem; font-weight: 500; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; color: color-mix(in srgb, var(--text, #e7e9ee) 90%, transparent); }
+.dc-msg-text:empty { display: none; }
+.dc-msg-mention { padding: 0 3px; border-radius: 4px; font-weight: 700; color: var(--text, #e7e9ee); background: rgba(88,101,242,0.32); }
+.dc-msg-link { color: #8ea1ff; text-decoration: underline; text-underline-offset: 2px; }
+.dc-msg-emoji { width: 1.45em; height: 1.45em; object-fit: contain; vertical-align: -0.32em; }
+.dc-msg-quiet, .dc-msg-edited { color: var(--muted-text, #a6b1ad); }
+.dc-msg-edited { margin-left: 6px; font-size: 0.68rem; }
+.dc-msg-cover::after { content: ''; position: absolute; inset: -7px 0; }   /* a finger's room around it */
+.dc-msg-cover { position: relative; min-height: 30px; padding: 3px 10px; border: 0; border-radius: 7px; font: inherit; font-size: 0.78rem; font-weight: 700; color: var(--text, #e7e9ee); background: rgba(128,132,155,0.3); cursor: pointer; }
+.dc-msg-pic {
+  --ratio: 1.5; display: block; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: zoom-in;
+  width: min(100%, 320px, calc(210px * var(--ratio))); aspect-ratio: var(--ratio); background: rgba(128,132,155,0.16);
+}
+.dc-msg-img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s ease; }
+.dc-msg-pic:hover .dc-msg-img { transform: scale(1.02); }
+.dc-msg-file { max-width: 100%; padding: 6px 10px; border-radius: 8px; overflow-wrap: anywhere; font-size: 0.78rem; font-weight: 600; color: var(--text, #e7e9ee); background: rgba(128,132,155,0.18); }
+
+.dc-msg-text.is-emoji .dc-msg-emoji { width: 2.4em; height: 2.4em; }
+.dc-w-bold, .dc-w-head { font-weight: 800; color: var(--text, #e7e9ee); }
+.dc-w-head { font-size: 1.1em; }
+.dc-w-italic { font-style: italic; }
+.dc-w-under { text-decoration: underline; text-underline-offset: 2px; }
+.dc-w-strike { text-decoration: line-through; }
+.dc-w-small { font-size: 0.86em; color: var(--muted-text, #a6b1ad); }
+.dc-w-quote { color: var(--muted-text, #a6b1ad); font-style: italic; }
+.dc-msg-code, .dc-msg-block { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.92em; border-radius: 5px; background: rgba(128,132,155,0.2); }
+.dc-msg-code { padding: 1px 5px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.dc-msg-block { margin: 4px 0; padding: 8px 10px; border-radius: 8px; max-height: 180px; overflow: auto; white-space: pre-wrap; }
+
+/* The line a message answers, above its name: the hook on the left leads to it from the face below. */
+.dc-msg-quote { position: relative; display: flex; gap: 6px; max-width: 100%; font-size: 0.74rem; line-height: 1.3; color: var(--muted-text, #a6b1ad); }
+.dc-msg-quote::before {
+  content: ''; position: absolute; right: calc(100% + 5px); top: 50%; width: 21px; height: 11px;
+  border: solid color-mix(in srgb, var(--muted-text, #a6b1ad) 45%, transparent); border-width: 2px 0 0 2px; border-top-left-radius: 7px;
+}
+.dc-msg:has(.dc-msg-quote) .dc-msg-face { margin-top: 19px; }
+.dc-msg-quote-name { flex: 0 0 auto; max-width: 45%; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc-msg-quote-words { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.dc-msg-system { display: flex; align-items: baseline; gap: 5px; padding: 11px 0 0 44px; font-size: 0.76rem; color: var(--muted-text, #a6b1ad); }
+.dc-msg-system .dc-msg-time { margin-left: 3px; }
+.dc-chat-day { display: flex; align-items: center; gap: 10px; padding-top: 14px; font-size: 0.7rem; font-weight: 700; color: var(--muted-text, #a6b1ad); }
+.dc-chat-day::before, .dc-chat-day::after { content: ''; flex: 1 1 0; height: 1px; background: color-mix(in srgb, var(--muted-text, #a6b1ad) 26%, transparent); }
+
+/* The card of a link. */
+.dc-card { display: flex; flex-direction: column; gap: 8px; max-width: min(100%, 400px); padding: 10px 12px; border-radius: 10px; background: rgba(128,132,155,0.14); }
+.dc-card.is-beside { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dc-card.is-beside .dc-msg-pic { flex: 0 0 auto; width: 64px; aspect-ratio: 1; border-radius: 8px; }
+.dc-card-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dc-card-site { font-size: 0.68rem; font-weight: 600; color: var(--muted-text, #a6b1ad); }
+.dc-card-head { font-size: 0.84rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; text-decoration: none; }
+.dc-card-head:is(a):hover { text-decoration: underline; }
+.dc-card-words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 0.78rem; line-height: 1.4; overflow-wrap: anywhere; color: color-mix(in srgb, var(--text, #e7e9ee) 78%, transparent); }
+
+.dc-reacts { display: flex; flex-wrap: wrap; gap: 4px; }
+.dc-react { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border-radius: 8px; font-size: 0.8rem; background: rgba(128,132,155,0.16); }
+.dc-react .dc-msg-emoji { width: 16px; height: 16px; vertical-align: 0; }
+.dc-react-n { font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted-text, #a6b1ad); }
+.dc-react.is-mine { background: rgba(88,101,242,0.3); }
+.dc-react.is-mine .dc-react-n { color: var(--text, #e7e9ee); }
+
+/* ── Writing ─────────────────────────────────────────────────────
+   A field under the messages; tapped, the same place becomes Discord's own page (web-chat.js). */
+.dc-chat-say { flex: 0 0 auto; }
+.dc-chat-say:empty { display: none; }
+.dc-chat-write {
+  display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 44px; padding: 4px 14px;
+  border: 1px solid color-mix(in srgb, var(--text, #e7e9ee) 42%, transparent); border-radius: 12px;
+  font: inherit; font-size: 0.86rem; font-weight: 500; text-align: start;
+  color: var(--muted-text, #a6b1ad); background: color-mix(in srgb, var(--text, #e7e9ee) 7%, transparent);
+}
+button.dc-chat-write { cursor: text; transition: border-color 0.15s ease, color 0.15s ease; }
+button.dc-chat-write:is(:hover, :focus-visible) { color: var(--text, #e7e9ee); border-color: color-mix(in srgb, var(--text, #e7e9ee) 70%, transparent); }
+button.dc-chat-write:focus-visible { outline: 2px solid var(--text, #fff); outline-offset: -2px; }
+:root[data-appearance="light"] .dc-chat-write { border-color: color-mix(in srgb, var(--text) 62%, transparent); }
+.dc-chat-write-words { flex: 1 1 auto; min-width: 0; }
+.dc-chat-write-ico { flex: 0 0 auto; display: inline-flex; }
+.dc-chat-write-ico svg { width: 20px; height: 20px; }
+.dc-chat-write:is(.is-waiting, .is-failed) { padding-block: 0; padding-inline-end: 2px; color: var(--text, #e7e9ee); }
+.dc-chat-write.is-waiting::before {
+  content: ''; flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--text, #e7e9ee) 28%, transparent); border-top-color: var(--text, #e7e9ee); animation: dc-wait 0.9s linear infinite;
+}
+.dc-chat-write-key {
+  flex: 0 0 auto; min-height: 44px; margin-block: -1px; padding: 0 12px; border: 0; border-radius: 11px; background: none; cursor: pointer;   /* as high as the line, its border included */
+  font: inherit; font-size: 0.82rem; font-weight: 700; color: var(--text, #e7e9ee);
+}
+.dc-chat-write-key:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--text, #e7e9ee) 10%, transparent); }
+.dc-chat-write-key:focus-visible { outline: 2px solid var(--text, #fff); outline-offset: -3px; }
+.dc-chat-write-keys { flex: 0 0 auto; display: flex; flex-wrap: wrap; }
+@container dcw (max-width: 519px) {      /* the words, then the two keys under them */
+  .dc-chat-write.is-failed { flex-direction: column; align-items: stretch; gap: 0; padding-top: 10px; }
+  .is-failed .dc-chat-write-keys { margin-inline-start: -12px; }
+}
+/* It has its full size while Discord loads behind the messages, so the page is laid out for it. */
+.dc-chat-live { position: absolute; inset: 50px 0 0; visibility: hidden; border-radius: 12px; overflow: hidden; }
+.dc-chat-live[hidden] { display: none; }
+.dc-chat-view.is-writing .dc-chat-live { visibility: visible; }
+.dc-chat-view.is-writing > :is(.dc-chat-msgs, .dc-chat-say, .dc-chat-jump) { visibility: hidden; }
+
+.dc-msg-act {
+  position: absolute; top: -9px; inset-inline-end: 2px; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 11px;
+  border: 0; border-radius: 9px; font: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer; opacity: 0; pointer-events: none;
+  color: #fff; background: #4752c4; transition: opacity 0.12s ease;
+}
+.dc-msg.is-joined .dc-msg-act { top: -20px; }
+.dc-msg-act::after { content: ''; position: absolute; inset: -7px 0; }
+.dc-msg-act-ico { display: inline-flex; }
+.dc-msg-act-ico svg { width: 15px; height: 15px; }
+.dc-msg.is-picked .dc-msg-act, .dc-msg-act:focus-visible { opacity: 1; pointer-events: auto; }
+@media (hover: hover) { .dc-msg:hover .dc-msg-act { opacity: 1; pointer-events: auto; } .dc-msg[data-dc-msg]:hover::before { background: color-mix(in srgb, var(--text, #e7e9ee) 5%, transparent); } }
+.dc-msg-act:focus-visible { outline: 2px solid var(--text, #fff); outline-offset: 2px; }
+.dc-msg[data-dc-msg]::before { content: ''; position: absolute; inset: 5px -6px -6px; border-radius: 10px; z-index: -1; }      /* even room around the face and the words */
+.dc-msg[data-dc-msg] { isolation: isolate; }
+.dc-msg.is-joined[data-dc-msg]::before { inset-block: -1px -4px; }
+.dc-msg.is-picked::before { background: color-mix(in srgb, var(--text, #e7e9ee) 7%, transparent); }
+.dc-msg[data-dc-msg] .dc-react { position: relative; cursor: pointer; }
+@media (any-pointer: coarse) {
+  .dc-msg[data-dc-msg] .dc-react { height: 30px; }
+  .dc-msg[data-dc-msg] .dc-react::after { content: ''; position: absolute; inset: -7px -2px; }
+  .dc-msg[data-dc-msg] .dc-reacts { row-gap: 14px; }
+}
+
+/* Discord's sign-in, over the dashboard: its page hides the code to scan when it is narrow. */
+.dc-signin {
+  box-sizing: border-box; width: min(980px, calc(calc(100vw * var(--xe-vp, 1)) - 24px)); height: min(720px, calc(calc(100dvh * var(--xe-vp, 1)) - 24px)); max-width: none; max-height: none; margin: auto; padding: 0;
+  border: 0; border-radius: 18px; overflow: hidden; color: #f2f3f5; background: #2b2d31;
+}
+.dc-signin[open] { display: flex; flex-direction: column; }
+.dc-signin::backdrop { background: rgba(8,9,14,0.72); }
+.dc-signin-head { flex: 0 0 auto; display: flex; align-items: flex-start; gap: 12px; padding: 14px 12px 12px 20px; }
+.dc-signin-words { flex: 1 1 auto; min-width: 0; }
+.dc-signin-words h2 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 800; }
+.dc-signin-words p { margin: 0; max-width: 72ch; font-size: 0.84rem; line-height: 1.45; color: #c7cad1; text-wrap: pretty; }
+.dc-signin-close { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; color: inherit; background: none; cursor: pointer; }
+.dc-signin-close:is(:hover, :focus-visible) { background: rgba(255,255,255,0.1); }
+.dc-signin-close:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.dc-signin-close svg { width: 20px; height: 20px; }
+.dc-signin-page { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+
+/* Back down to what came in while reading above. */
+.dc-chat-view { position: relative; }
+.dc-chat-jump {
+  position: absolute; left: 50%; bottom: 58px; translate: -50% 0; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 18px 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 0.78rem; font-weight: 700;
+  color: #fff; background: #5865f2; box-shadow: 0 4px 16px rgba(0,0,0,0.32); cursor: pointer;
+  transition: opacity 0.18s ease, translate 0.18s ease; opacity: 1;
+}
+@starting-style { .dc-chat-jump { opacity: 0; translate: -50% 8px; } }
+.dc-chat-jump > span:first-child { display: inline-flex; }
+.dc-chat-jump svg { width: 15px; height: 15px; }
+.dc-chat-zoom { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 8px; border-radius: 12px; background: rgba(8,9,14,0.88); cursor: zoom-out; outline: none; }
+.dc-chat-zoom img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 8px; }
+.dc-chat-zoom-close { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #fff; background: rgba(8,9,14,0.6); cursor: pointer; }
+.dc-chat-zoom-close svg { width: 20px; height: 20px; }
+.dc-chat-jump[hidden], .dc-chat-zoom[hidden] { display: none; }
+
+/* The way in, and why a chat is empty. */
+.dc-chat-note { margin: auto; padding: 12px; max-width: 34ch; text-align: center; font-size: 0.84rem; color: var(--muted-text, #a6b1ad); }
+.dc-chat-unread { margin: auto; display: flex; flex-direction: column; align-items: center; }
+.dc-chat-unread .dc-chat-note { margin: 0; }
+.dc-chat-welcome { margin: auto; padding: 8px 12px; max-width: 38ch; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.dc-chat-welcome-ico { display: inline-flex; color: #8ea1ff; }
+.dc-chat-welcome-ico svg { width: 40px; height: 40px; }
+.dc-chat-welcome-title { font-size: 1.05rem; font-weight: 800; color: var(--text, #e7e9ee); text-wrap: balance; }
+.dc-chat-welcome-txt { font-size: 0.82rem; line-height: 1.45; color: var(--muted-text, #a6b1ad); text-wrap: pretty; }
+.dc-chat-go { min-height: 44px; margin-top: 6px; padding: 0 22px; border: 0; border-radius: 12px; font: inherit; font-size: 0.88rem; font-weight: 800; color: #fff; background: #5865f2; cursor: pointer; transition: background 0.15s ease; }
+.dc-chat-go:hover { background: #6d78f5; }
+.dc-chat-go:focus-visible, .dc-chat-jump:focus-visible, .dc-msg-pic:focus-visible { outline: 2px solid var(--text, #fff); outline-offset: 2px; }
+.dc-chat-welcome-say { font-size: 0.82rem; font-weight: 600; color: var(--text, #e7e9ee); text-wrap: balance; }
+.dc-chat-welcome-say.is-waiting::before {
+  content: ''; display: block; width: 18px; height: 18px; margin: 4px auto 10px; border-radius: 50%;
+  border: 2px solid rgba(142,161,255,0.3); border-top-color: #8ea1ff; animation: dc-wait 0.9s linear infinite;
+}
+@keyframes dc-wait { to { transform: rotate(360deg); } }
+@container dcw (max-height: 380px) { .dc-chat-welcome-ico { display: none; } }
+
+/* Camera and screen, while in a call: six keys in one line where they fit, two lines of three where not. */
+.dc-btn[hidden] { display: none; }
+.dc-btn-row.has-call { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dc-call-note { font-size: 0.78rem; font-weight: 600; text-align: center; text-wrap: balance; color: var(--text, #e7e9ee); }
+.dc-call-note[hidden] { display: none; }
+:is(.dc-cam, .dc-screen).is-on { color: #7ee2a0; border-color: rgba(59,165,93,0.55); background: rgba(59,165,93,0.2); }
+@container dcw (min-width: 500px) { .dc-btn-row.has-call { grid-template-columns: repeat(6, 1fr); } }
+
+:root[data-style="liquid"] .dc-chat-list { gap: 1px; }
+:root[data-style="liquid"] .dc-chat-server .dc-guild-name { font-size: 14px; color: var(--text); }
+:root[data-style="liquid"] .dc-chat-key:is(:hover, :focus-visible) { background: var(--lg-key); }
+:root[data-style="liquid"] :is(.dc-card, .dc-react:not(.is-mine), .dc-msg-file) { background: var(--lg-key); }
+:root[data-style="liquid"] :is(.dc-cam, .dc-screen).is-on { background: color-mix(in srgb, var(--color-success) 26%, transparent); color: var(--text); }
+:root[data-appearance="light"] :is(.dc-msg-link, .dc-chat-welcome-ico) { color: #3c45a5; }
+:root[data-appearance="light"] .dc-chat-star.is-on { color: #9a7400; }
+@media (prefers-reduced-motion: reduce) {
+  .dc-chat-key, .dc-chat-jump, .dc-msg-img, .dc-chat-go, .dc-msg-act, button.dc-chat-write { transition: none; }
+  .dc-chat-write.is-waiting::before { animation-duration: 3s; }
+  .dc-chat-welcome-say.is-waiting::before { animation-duration: 3s; }
+}

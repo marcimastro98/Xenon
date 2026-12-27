@@ -1125,9 +1125,9 @@
       if (inp) return { source: 'obsInputMuted', input: inp.params.source };
       // Remote-control state bindings (only meaningful when state.remoteConfigured).
       if (find((s) => s.type === 'remoteBlock') && state.remoteConfigured !== false) return { source: 'remoteActive' };
-      // Discord voice toggles mirror the live mute/deafen flags.
-      if (find((s) => s.type === 'discordMute')) return { source: 'discordMuted' };
-      if (find((s) => s.type === 'discordDeafen')) return { source: 'discordDeafened' };
+      // Discord's switches mirror what is on in the call.
+      const dc = Object.entries({ discordMute: 'discordMuted', discordDeafen: 'discordDeafened', discordCamera: 'discordCameraOn', discordScreen: 'discordScreenOn' }).find(([type]) => find((s) => s.type === type));
+      if (dc) return { source: dc[1] };
       // Spotify / generic media play keys light while playback is live.
       if (find((s) => s.type === 'spotifyPlay')) return { source: 'spotifyPlaying' };
       if (find((s) => s.type === 'media' && s.params && (s.params.cmd === 'playpause' || s.params.cmd === 'play'))) return { source: 'mediaPlaying' };
@@ -1199,7 +1199,7 @@
     const STATE_SOURCE_ACTION = {
       micMuted: 'micMute', speakerMuted: 'volume', outputDevice: 'audioDevice', obsRecording: 'obsRecord',
       obsStreaming: 'obsStream', obsScene: 'obsScene', obsInputMuted: 'obsMute', remoteActive: 'remoteBlock',
-      discordMuted: 'discordMute', discordDeafened: 'discordDeafen', spotifyPlaying: 'spotifyPlay',
+      discordMuted: 'discordMute', discordDeafened: 'discordDeafen', discordCameraOn: 'discordCamera', discordScreenOn: 'discordScreen', spotifyPlaying: 'spotifyPlay',
       mediaPlaying: 'media', haEntity: 'haToggle', timerRunning: 'timerStart', lightsOn: 'lightPower', benchmarkRunning: 'benchmark', recordingOn: 'record', timelapseOn: 'timelapse', stepsOn: 'steps', replayOn: 'replay',
     };
     const STATE_SOURCE_FIELD = { sbGlobal: 'deck_edit_sbglobal', sdkState: 'deck_edit_sdkstate', scriptState: 'deck_edit_scriptstate' };

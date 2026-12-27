@@ -3,7 +3,11 @@
   --bg: #070808;
   --text: #f0f3f1;
   --prompter-scale: 1;
+  color-scheme: dark;
 }
+:root[data-appearance="light"] { color-scheme: light; }
+
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
 
 * { box-sizing: border-box; margin: 0; }
 
@@ -73,7 +77,7 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 .tab-add {
   border-style: dashed;
   background: transparent;
-  color: color-mix(in srgb, var(--text) 42%, transparent);
+  color: color-mix(in srgb, var(--text) 62%, transparent);
   padding: 6px 12px;
 }
 .tab-add:hover {
@@ -98,18 +102,18 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   flex: 1;
   min-height: 0;
   resize: none;
-  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 45%, transparent);
   border-radius: 14px;
   background: color-mix(in srgb, var(--text) 3.5%, transparent);
   color: var(--text);
   font: inherit;
-  font-size: calc(15px * var(--prompter-scale));
+  font-size: max(16px, calc(15px * var(--prompter-scale)));   /* under 16px an iPhone zooms in */
   line-height: 1.6;
   padding: 14px 16px;
   outline: none;
   transition: border-color 0.18s ease, background-color 0.18s ease;
 }
-#script::placeholder { color: color-mix(in srgb, var(--text) 32%, transparent); }
+#script::placeholder { color: color-mix(in srgb, var(--text) 62%, transparent); }
 /* Slim themed scrollbar instead of the stock browser one. */
 #script {
   scrollbar-width: thin;
@@ -122,25 +126,27 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
 
 .edit-bar { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
 .hint {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.2px;
-  color: color-mix(in srgb, var(--text) 38%, transparent);
+  color: color-mix(in srgb, var(--text) 62%, transparent);
   margin-right: auto;
 }
 .saved { font-size: 11.5px; font-weight: 600; color: color-mix(in srgb, var(--accent) 80%, transparent); }
 #start {
+  flex: 0 0 auto;
+  white-space: nowrap;
   border: 0;
   border-radius: 999px;
-  padding: 9px 20px;
+  min-height: 44px;
+  padding: 10px 20px;
   background: var(--accent);
   color: #071007;
   font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.2px;
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 28%, transparent);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease;
 }
-#start:hover { transform: translateY(-1px); box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 36%, transparent); }
+#start:hover { transform: translateY(-1px); }
 #start:active { transform: translateY(0); }
 
 /* ── Play mode ─────────────────────────────────────────────── */
@@ -186,7 +192,7 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   font-size: calc(24px * var(--prompter-scale));
   line-height: 1.45;
   font-weight: 600;
-  color: color-mix(in srgb, var(--text) 48%, transparent);
+  color: color-mix(in srgb, var(--text) 52%, transparent);
   padding: 0.18em 0;
   transition: color 0.3s ease;
 }
@@ -198,7 +204,7 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   font-size: calc(13px * var(--prompter-scale));
   letter-spacing: 0.3em;
   font-weight: 700;
-  color: color-mix(in srgb, var(--text) 28%, transparent);
+  color: color-mix(in srgb, var(--text) 52%, transparent);
 }
 .line.is-pause.is-focus { color: color-mix(in srgb, var(--accent) 85%, transparent); }
 
@@ -259,7 +265,6 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   background: var(--accent);
   color: #071007;
   font-size: 15px;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 .bar .go:hover { background: var(--accent); color: #071007; filter: brightness(1.07); }
 #mirrorbtn.is-on,
@@ -299,9 +304,9 @@ button { font: inherit; cursor: pointer; touch-action: manipulation; }
   font-variant-numeric: tabular-nums;
 }
 .meta span {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
-  color: color-mix(in srgb, var(--text) 52%, transparent);
+  color: color-mix(in srgb, var(--text) 62%, transparent);
   font-variant-numeric: tabular-nums;
 }
 .meta span:empty { display: none; }

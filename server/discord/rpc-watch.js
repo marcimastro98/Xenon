@@ -7,7 +7,7 @@ const { normNotification } = require('./rpc-shapes.js');
 const { RPC_DEBUG, logDispatch } = require('./rpc-debug.js');
 
 function makeWatch({
-  wantNotifications, watchState, speaking, close, rawSend, connect, voiceState,
+  wantNotifications, watchState, speaking, close, rawSend, connect, voiceState, onChatEvent, callAllowed = async () => false,
 }) {
   // ── Live voice watch (event subscription; see watchVoice) ──────────────────
   // When a consumer (the dashboard widget, via the server's SSE) is watching, we
@@ -15,6 +15,7 @@ function makeWatch({
   // instead of being polled. While watching the socket is kept alive (idle-close
   // disabled) and re-established with backoff if Discord drops it.
   const WATCH_EVENTS = ['VOICE_SETTINGS_UPDATE', 'VOICE_CHANNEL_SELECT'];
+  const CALL_EVENTS = Object.freeze({ VIDEO_STATE_UPDATE: 'camera', SCREENSHARE_STATE_UPDATE: 'screen' });
   const RECONNECT_MAX_MS = 30000;
 
   let watchCb = null;          // called with a client-safe voiceState() on any change
@@ -55,6 +56,7 @@ function makeWatch({
   function handleDispatch(evt, payload) {
     if (RPC_DEBUG) logDispatch(evt, payload);
     if (!watchState.watching) return;
+    if (onChatEvent(evt, payload)) return;
     if (evt === 'NOTIFICATION_CREATE') {
       // A Discord notification (DM / mention / watched channel). Project it to the
       // client-safe shape and hand it to the consumer — no voice recompute needed.
@@ -63,6 +65,8 @@ function makeWatch({
       if (n) { try { notifyCb(n); } catch { /* ignore consumer error */ } }
       return;
     }
+    // Discord tells the current state as soon as these two are subscribed to, then every change.
+    if (Object.hasOwn(CALL_EVENTS, evt)) { watchState[CALL_EVENTS[evt]] = payload?.active === true; scheduleRecompute(); return; }
     if (evt === 'SPEAKING_START' || evt === 'SPEAKING_STOP') {
       const uid = payload && payload.user_id ? String(payload.user_id) : '';
       if (!uid) return;
@@ -140,7 +144,7 @@ function makeWatch({
     // Reset up front, not after connect(): a transient connect failure must not
     // leave a STALE 'scope_missing' from a previous token showing "re-link
     // Discord" while the real state is just "reconnecting".
-    watchState.notifState = 'off';
+    watchState.notifState = 'off'; watchState.camera = null; watchState.screen = null;
     try {
       await connect();
       for (const evt of WATCH_EVENTS) await rawSend('SUBSCRIBE', {}, evt);
@@ -161,6 +165,7 @@ function makeWatch({
           }
         }
       }
+      if (await callAllowed()) for (const evt of Object.keys(CALL_EVENTS)) await rawSend('SUBSCRIBE', {}, evt).catch(() => {});   // without them the keys work, unlit
       watchState.watchChannelId = null; speaking.clear();
       reconnectDelay = 0;
       await recompute();

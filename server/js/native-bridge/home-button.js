@@ -22,7 +22,7 @@ window.NativeBridgeHomeButton = (wrapper) => {
       'align-items:center;justify-content:center;gap:8px;box-sizing:border-box;',
       'touch-action:none;cursor:pointer;',
       '-webkit-user-select:none;user-select:none;color:#f3f5f7;',
-      'font:600 12px/1 Inter,system-ui,-apple-system,sans-serif;',
+      'font:600 12px/1 "Sofia Sans",Inter,system-ui,-apple-system,sans-serif;',
       // Clean dark-slate face (not a muddy black orb) so the white/purple/blue
       // brand mark pops; a thin accent ring + top highlight read it as a button.
       'background:radial-gradient(125% 125% at 50% 30%,#1b2431,#0a0e13);',

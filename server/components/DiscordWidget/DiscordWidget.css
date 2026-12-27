@@ -127,7 +127,7 @@ body.overlay-frozen .dc-pill.in-voice .dc-pill-dot::after { animation-play-state
 /* ── Controls: mute / deafen / ptt / leave ──────────────────────── */
 .dc-btn-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .dc-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;      /* from the top: a name on two lines leaves the glyphs in a row */
   min-height: 50px; padding: 8px 4px; border-radius: 10px; cursor: pointer;
   font: inherit; color: var(--text, #e7e9ee);
   border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.04);
@@ -137,7 +137,7 @@ body.overlay-frozen .dc-pill.in-voice .dc-pill-dot::after { animation-play-state
 .dc-btn:active:not(:disabled) { transform: translateY(1px); }
 .dc-btn-ico { display: inline-flex; }
 .dc-btn-ico svg { width: 18px; height: 18px; }
-.dc-btn-lbl { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.dc-btn-lbl { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.01em; line-height: 1.2; text-align: center; text-wrap: balance; overflow-wrap: anywhere; max-width: 100%; }
 /* Active/engaged states */
 .dc-ptt.is-on { color: #b7c0ff; border-color: rgba(88,101,242,0.5); background: rgba(88,101,242,0.16); }
 .dc-mute.is-on, .dc-deaf.is-on { color: #ff9d9d; border-color: rgba(237,66,69,0.5); background: rgba(237,66,69,0.16); }

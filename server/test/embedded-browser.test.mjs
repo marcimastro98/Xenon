@@ -75,6 +75,22 @@ test('normalizeUrl searches free text instead of navigating to a dead host', () 
   assert.equal(eb.normalizeUrl('192.168.1.10').url, 'https://192.168.1.10/');
 });
 
+test('Enter brings its character on the key itself, and pasted text goes in whole', () => {
+  const enter = eb.inputToCdp({ kind: 'key', subtype: 'down', key: 'Enter', code: 'Enter', keyCode: 13, modifiers: 8 });
+  assert.equal(enter.params.text, '\r');
+  assert.equal(eb.inputToCdp({ kind: 'key', subtype: 'up', key: 'Enter', code: 'Enter', keyCode: 13 }).params.text, undefined);
+  assert.deepEqual(eb.inputToCdp({ kind: 'text', text: 'one\ntwo' }), { method: 'Input.insertText', params: { text: 'one\ntwo' } });
+  assert.equal(eb.inputToCdp({ kind: 'text', text: '' }), null);
+  assert.equal(eb.inputToCdp({ kind: 'text', text: 7 }), null);
+});
+
+test('a letter names no native key, and on a Mac an editing shortcut brings its command', () => {
+  const key = (letter, modifiers, mac) => eb.inputToCdp({ kind: 'key', subtype: 'down', key: letter, keyCode: 65, modifiers }, mac).params;
+  assert.equal('nativeVirtualKeyCode' in key('a', 0, true), false);
+  assert.deepEqual([key('a', 4, true).commands, key('Z', 12, true).commands, key('z', 4, true).commands], [['selectAll'], ['redo'], ['undo']]);
+  for (const plain of [key('a', 0, true), key('q', 4, true), key('constructor', 4, true), key('a', 4, false), key('a', 2, false)]) assert.equal(plain.commands, undefined);
+});
+
 test('inputToCdp maps mouse, wheel and key events; rejects unknown', () => {
   assert.deepEqual(eb.inputToCdp({ kind: 'mouse', subtype: 'pressed', x: 10, y: 20, button: 'left', clickCount: 1 }), {
     method: 'Input.dispatchMouseEvent',
@@ -260,6 +276,29 @@ test('a popup auto-attaches as a stacked page and detaches back to the opener', 
   assert.equal(tile.pages.length, 1, 'the tile hands back to the opener');
   assert.equal(tile.pages[0].sessionId, baseSession, 'the opener is active again');
   host.shutdown();
+});
+
+test('a tile that keeps to its site hands a link over: the window is closed, never shown', async () => {
+  let ws = null;
+  const closed = [];
+  class LinkWS extends makeFakeWS(false) {
+    constructor(...a) { super(...a); ws = this; }
+    send(raw) {
+      const m = JSON.parse(raw);
+      if (m.method === 'Target.closeTarget') closed.push(m.params.targetId);
+      if (m.method === 'Target.getTargetInfo') { setTimeout(() => this._emit('message', { data: JSON.stringify({ id: m.id, result: { targetInfo: { url: 'https://example.com/login' } } }) }), 0); return; }
+      super.send(raw);
+    }
+  }
+  const host = eb.createEmbeddedBrowser({ WebSocketImpl: LinkWS, launch: async () => ({ proc: { on() {}, kill() {}, unref() {} }, wsUrl: 'ws://x' }), idleMs: 10000 });
+  try {
+    const links = [];
+    await host.open('chat', 'discord.com', 400, 300, () => {}, () => {}, { silent: true, onLink: (url) => links.push(url) });
+    const { pages } = host._tiles.get('chat');
+    for (const [targetId, url] of [['L1', ''], ['L2', 'https://example.com/b']]) ws._emit('message', { data: JSON.stringify({ method: 'Target.targetCreated', params: { targetInfo: { targetId, type: 'page', url, openerId: pages[0].targetId } } }) });
+    await delay(180);
+    assert.deepEqual([links.sort(), closed.filter((id) => id.startsWith('L')).sort(), pages.length], [['https://example.com/b', 'https://example.com/login'], ['L1', 'L2'], 1]);
+  } finally { host.shutdown(); }
 });
 
 test('a popup whose attach fails is closed, never leaked as a live Edge tab', async () => {

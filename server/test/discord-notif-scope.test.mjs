@@ -22,6 +22,7 @@ import { engineSource } from './engine-source.mjs';
 
 const require = createRequire(import.meta.url);
 const { notifScopeState, NOTIF_SCOPE } = require('../discord/discord-rpc.js');
+const { scopesToAsk } = require('../discord/rpc-sign-in.js');
 const { makeCredsNormalizer } = require('../streaming/stream-common.js');
 
 const PAGE = readFileSync(new URL('../js/streaming-page/streaming-page.js', import.meta.url), 'utf8');
@@ -105,7 +106,10 @@ test('status reports the grant to the page that renders the switch', () => {
 // The scope is requested at link time only, which is the whole reason this state
 // exists. Pinned so the eager warning cannot be quietly made pointless (or
 // wrong) by a change that starts requesting it unconditionally without also
-// revisiting the message.
+// revisiting the message. (Every other case: discord-chat.test.mjs.)
 test('the notification scope is still asked for only when it is wanted', () => {
-  assert.match(RPC, /wantNotifications\(\) \? SCOPES\.concat\(\[NOTIF_SCOPE\]\) : SCOPES/);
+  const asked = (notifications) => scopesToAsk({ notifications, chat: false }).includes(NOTIF_SCOPE);
+  assert.equal(asked(false), false);
+  assert.equal(asked(true), true);
+  assert.match(RPC, /scopesToAsk\(\{ notifications: wantNotifications\(\), chat: wantChat\(\)/);
 });

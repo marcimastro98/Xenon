@@ -39,20 +39,16 @@
      for Comic), added from a script because a stylesheet linked here holds the first paint until
      Google answers. Both fall back to Comic Sans MS / system fonts if offline. -->
 <script src="js/look/skin-fonts.js" async></script>
-
 <!-- Bit's pictures on the splash, ahead of the stylesheets: fetched in turn, Bit is missing until they arrive. -->
 <link rel="preload" as="image" href="public/images/loader/bit-recharge.svg" media="(prefers-reduced-motion: no-preference)">
 <link rel="preload" as="image" href="public/images/loader/bit-hello.svg" media="(prefers-reduced-motion: no-preference)">
-
 <!-- Global styles & design tokens -->
 <link rel="stylesheet" href="styles/global.css">
 <link rel="stylesheet" href="components/XenonLoader/XenonLoader.css">
 <link rel="stylesheet" href="components/BootSplash/BootSplash.css">
-
 <!-- Shared materials & base controls (load before components) -->
 <link rel="stylesheet" href="styles/materials.css">
 <link rel="stylesheet" href="components/Base/components-base.css">
-
 <!-- Component styles -->
 <link rel="stylesheet" href="components/Topbar/Topbar.css">
 <link rel="stylesheet" href="components/Topbar/TopbarFavorites.css">
@@ -177,6 +173,8 @@
 <link rel="stylesheet" href="components/DiscordWidget/DiscordWidget.css">
 <link rel="stylesheet" href="components/DiscordWidget/DiscordWidgetMembers.css">
 <link rel="stylesheet" href="components/DiscordWidget/DiscordWidgetSoundboard.css">
+<link rel="stylesheet" href="components/DiscordWidget/DiscordWidgetChat.css">
+<link rel="stylesheet" href="components/DiscordWidget/DiscordWidgetControls.css">
 <link rel="stylesheet" href="components/StreamerbotWidget/StreamerbotWidget.css">
 <link rel="stylesheet" href="components/NotificationsWidget/NotificationsWidget.css">
 <link rel="stylesheet" href="components/CallModal/CallModal.css">
@@ -349,7 +347,6 @@
            sits and whether it is there at all (Settings → Dynamic Island → Bottoni della barra). -->
       <span class="topbar-mini-slot" id="topbar-mini-slot" hidden></span>
     </div>
-
     <div class="clock">
       <!-- Large digit face: HH : MM  [AM/PM] -->
       <div class="clock-face">
@@ -390,7 +387,6 @@
         <span class="clock-bit" id="clock-bit" hidden></span>
       </div>
     </div>
-
     <div class="top-actions">
       <button class="topbtn qbtn-layout" id="layout-edit-toggle" onclick="toggleDashboardLayoutEditor()" data-i18n-title="layout_customize" title="Modifica dashboard">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v5H3V3Zm0 7h8v11H3V10Zm10-7h8v11h-8V3Zm0 13h8v5h-8v-5Z"/></svg>
@@ -409,7 +405,6 @@
       <span class="pager-dots" id="pager-dots" role="tablist" aria-label="Dashboard pages"></span>
     </div>
   </header>
-
   <div class="pager" id="dashboard-pager">
     <section class="pager-page" id="page-dashboard" data-page="dashboard" aria-label="Dashboard">
   <main class="dashboard" id="dashboard-layout">
@@ -417,7 +412,6 @@
       <div class="media-bg" data-mf="media-bg"></div>
       <div class="media-bg-fallback"></div>
       <div class="media-overlay"></div>
-
       <div class="media-pane media-pane-play" id="media-pane-play">
       <div class="media-art" data-mf="media-art">
         <div class="media-placeholder">
@@ -527,7 +521,6 @@
           </div>
           </div>
         </div>
-
         <div class="cal-task-toggle" role="tablist">
           <button class="cal-task-btn active" id="toggle-cal" data-caltab="calendar" role="tab" aria-selected="true" onclick="switchCalendarTaskView('calendar', { from: this })">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -546,7 +539,6 @@
             <span data-i18n="notes_title">Appunti</span>
           </button>
         </div>
-
         <div class="cal-pane" id="cal-pane-calendar" data-calpane="calendar">
           <div class="calendar-card">
             <div class="calendar-nav">
@@ -565,7 +557,6 @@
             <div class="upcoming-list" id="upcoming-list" data-calf="upcoming-list"></div>
           </div>
         </div>
-
         <div class="cal-pane" id="cal-pane-tasks" data-calpane="tasks" hidden>
           <div class="tasks-add-row">
             <input class="tasks-new-input" id="tasks-new-input" type="text" maxlength="200"
@@ -5282,6 +5273,15 @@
 <script src="js/streaming/twitchwatch-widget/labels.js"></script>
 <script src="js/streaming/twitchwatch-widget/library-card.js"></script>
 <script src="js/streaming/twitchwatch-widget.js"></script>
+<script src="js/discord-widget/tab-row.js"></script>
+<script src="js/discord-widget/permission.js"></script>
+<script src="js/discord-widget/camera-view.js"></script><script src="js/discord-widget/call-keys.js"></script>
+<script src="js/discord-widget/leave-key.js"></script>
+<script src="js/discord-widget/device-picks.js"></script>
+<script src="js/discord-widget/chat-store.js"></script>
+<script src="js/discord-widget/chat-extras.js"></script>
+<script src="js/discord-widget/chat-messages.js"></script>
+<script src="js/discord-widget/chat-writing.js"></script><script src="js/discord-widget/chat-tab.js"></script><script src="js/discord-widget/web-chat.js"></script>
 <script src="js/discord-widget/lists.js"></script>
 <script src="js/discord-widget/tabs.js"></script>
 <script src="js/discord-widget/member-state.js"></script>
@@ -5451,7 +5451,7 @@
 <script src="js/ai/ai-edge-glow.js"></script>
 <script src="js/media/spotify-widget/look.js"></script>
 <script src="js/media/spotify-widget/tiles.js"></script>
-<script src="js/media/spotify-widget.js"></script>
+<script src="js/media/spotify-widget.js"></script><script src="js/browser-tile/glide.js"></script><script src="js/browser-tile/pieces.js"></script><script src="js/browser-tile/embed.js"></script><script src="js/browser-tile/keys.js"></script>
 <script src="js/browser-tile/says.js"></script>
 <script src="js/browser-tile/measures.js"></script>
 <script src="js/browser-tile/store.js"></script>

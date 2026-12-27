@@ -237,6 +237,8 @@ function keepStoredOnSave(prev, incoming, isRemote) {
   // The anonymous feature counts are the PC owner's choice: a paired device
   // can neither switch them on nor off, its save keeps the stored value.
   if (isRemote) incoming.usageStats = !!(prev && prev.usageStats === true);
+  // Reading Discord chats is turned on at the PC, where Discord asks for the permission: a phone keeps what is stored.
+  if (isRemote) incoming.discordChat = prev?.discordChat;
   if (isRemote) incoming.batteryAskDevices = !prev || prev.batteryAskDevices !== false;
   return incoming;
 }

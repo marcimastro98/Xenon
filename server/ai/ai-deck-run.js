@@ -18,7 +18,8 @@ const CONFIRM_TYPES = new Set([
   'runScript', 'typeText', 'hotkey', 'openFile', 'openApp', 'openStoreApp', 'sdkMacro', 'sdkHandler', 'claudeAsk',
   // The PC, the phone and the remote session.
   'lockWorkstation', 'closeApp', 'phoneCall', 'phoneMessage', 'remoteDisconnect', 'remoteBlock',
-  // Sent to other people or to the internet.
+  // Sent to other people or to the internet; in a call, the room and the screen.
+  'discordCamera', 'discordScreen',
   'webhook', 'twitchChat', 'twitchTitle', 'twitchGame', 'twitchAd', 'twitchShoutout', 'twitchChatMode',
   'ytBroadcast', 'obsStream', 'sbDoAction', 'sbSendMessage', 'sbCodeTrigger',
   // The house: doors, the alarm, and anything a script or service call can do.

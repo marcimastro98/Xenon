@@ -8,6 +8,7 @@ const {
   normalizeNotifications, normalizeDiscordNotifications, normalizeWindowsNotifications,
   normalizeCalls, normalizePhone,
 } = require('./normalize-notifications.js');
+const { normalizeDiscordChat } = require('./discord-chat.js');
 const {
   normalizeServerAiFeatures, normalizeProactive, normalizeWakeWord,
 } = require('../ai/settings-normalize.js');
@@ -44,6 +45,7 @@ function normalizeHubFeatures(source) {
     notifications: normalizeNotifications(source.notifications),
     vitals: normalizeVitals(source.vitals),
     discordNotifications: normalizeDiscordNotifications(source.discordNotifications),
+    discordChat: normalizeDiscordChat(source.discordChat),
     windowsNotifications: normalizeWindowsNotifications(source.windowsNotifications),
     calls: normalizeCalls(source.calls),
     phone: normalizePhone(source.phone),

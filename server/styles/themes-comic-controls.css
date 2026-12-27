@@ -44,7 +44,7 @@
   .calendar-card, .cal-task-toggle, .day-cell, .upcoming-block,
   .timer-add-section, .timer-card, .task-item, .notes-area, .tab-card,
   .app-card, .app-search-wrap, .device-row, .volume-wrap, .vol-mute-btn, .app-mix-mute, .mic-vol,
-  .dc-pill, .dc-tabs, .dc-btn, .dc-vol-btn, .dc-chan, .dc-member, .dc-chip, .dc-sound, .dc-notif,
+  .dc-pill, .dc-tabs, .dc-btn, .dc-vol-btn, .dc-chan, .dc-member, .dc-sound, .dc-notif, .dc-view,
   .obs-card, .obs-scene, .obs-btn, .twitch-card, .twitch-status-pill, .twitch-act-btn,
   .twitch-field-input, .twitch-chat-toggle, .yt-card, .yt-pill, .yt-btn,
   .sbw-pill, .sbw-tabs, .sbw-evt, .sbw-global,
@@ -72,7 +72,7 @@
 :root[data-style="comic"] .panel :is(
   .calendar-arrow, .timer-add-btn, .timer-btn, .tasks-add-btn, .notes-foot-btn,
   .vol-mute-btn, .app-mix-mute, .browser-btn, .ss-btn, .ss-tune-opt,
-  .dc-btn, .dc-vol-btn, .dc-chip, .obs-btn, .twitch-act-btn, .twitch-chat-toggle,
+  .dc-btn, .dc-vol-btn, .dc-view-key:not(.is-go), .obs-btn, .twitch-act-btn, .twitch-chat-toggle,
   .yt-btn, .wn-hbtn, .wn-back, .sw-back, .sw-detail-rm, .fw-back, .fw-detail-rm,
   .nw-manage, .cw-budget-back, .wl-monitor, .lgt-auto, .sh-chip, .sh-abtn,
   .sh-icobtn, .sh-step, .sp-ctl, .sp-like, .vt-btn, .remote-btn, .remote-btn-secondary, .up-move-btn
@@ -84,7 +84,7 @@
 :root[data-style="comic"] .panel :is(
   .calendar-arrow, .timer-add-btn, .timer-btn, .tasks-add-btn, .notes-foot-btn,
   .vol-mute-btn, .app-mix-mute, .browser-btn, .ss-btn, .ss-tune-opt,
-  .dc-btn, .dc-vol-btn, .dc-chip, .obs-btn, .twitch-act-btn, .twitch-chat-toggle,
+  .dc-btn, .dc-vol-btn, .dc-view-key:not(.is-go), .obs-btn, .twitch-act-btn, .twitch-chat-toggle,
   .yt-btn, .wn-hbtn, .wn-back, .sw-back, .sw-detail-rm, .fw-back, .fw-detail-rm,
   .nw-manage, .cw-budget-back, .wl-monitor, .lgt-auto, .sh-chip, .sh-abtn,
   .sh-icobtn, .sh-step, .sp-ctl, .sp-like, .vt-btn, .remote-btn, .remote-btn-secondary, .up-move-btn
@@ -177,7 +177,7 @@
 :root[data-style="comic"] .dc-wrap::after { opacity: 0.045; filter: grayscale(1) contrast(1.5); }
 :root[data-style="comic"] :is(.dc-user, .dc-vol-val, .dc-guild, .dc-chan, .dc-notif-body) { color: var(--text); }
 :root[data-style="comic"] :is(.dc-pill, .dc-tab:not(.is-active), .dc-vol-lbl,
-  .dc-sec-label, .dc-member, .dc-chip) { color: var(--comic-muted); }
+  .dc-sec-label, .dc-member) { color: var(--comic-muted); }
 :root[data-style="comic"] .dc-guild {
   background: var(--comic-paper-deep);
   border-color: var(--comic-rule);
@@ -187,6 +187,15 @@
   background: color-mix(in srgb, #5865f2 42%, var(--comic-paper));
   border: 1.5px solid var(--comic-ink);
   box-shadow: 2px 2px 0 var(--comic-pencil);
+}
+/* What is on: the open tab's own ink. The paper of the touch controls above would hide it. */
+:root[data-style="comic"] .panel :is(.dc-ptt, .dc-cam, .dc-screen).is-on {
+  color: var(--text);
+  background-color: color-mix(in srgb, #5865f2 42%, var(--comic-paper));
+}
+:root[data-style="comic"] .panel :is(.dc-mute, .dc-deaf).is-on {
+  color: var(--text);
+  background-color: color-mix(in srgb, var(--color-danger) 34%, var(--comic-paper));
 }
 :root[data-style="comic"] :is(.dc-call-label, .dc-notif-title, .dc-sound-prev) {
   color: color-mix(in srgb, #5865f2 72%, var(--comic-ink));

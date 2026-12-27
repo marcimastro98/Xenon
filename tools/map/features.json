@@ -203,7 +203,7 @@
       "id": "discord",
       "area": "apps",
       "name": "Discord",
-      "what": "Voice channel, who is talking, mute and volume per person.",
+      "what": "Voice calls (people, volumes, camera, screen, audio devices), soundboard and text chats to read.",
       "files": [
         "server/discord/**",
         "server/js/discord-widget/**",

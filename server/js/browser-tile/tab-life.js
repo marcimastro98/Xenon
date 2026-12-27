@@ -3,7 +3,7 @@
 'use strict';
 
 window.BrowserTileTabLife = (wrapper) => {
-  const { CLOSE_DELAY_MS, applyGroupState, relaySend, clearResizeWatchdog } = wrapper;
+  const { CLOSE_DELAY_MS, applyGroupState, relaySend, clearResizeWatchdog, tabsById } = wrapper;
 
   const { t, showLoading, showEmpty } = window.BrowserTileSays;
   const { groupMetrics } = window.BrowserTileMeasures;
@@ -14,8 +14,8 @@ window.BrowserTileTabLife = (wrapper) => {
   function openTab(group, tab) {
     if (!tab || !tab.url) return;
     const mtr = groupMetrics(group);
-    if (relaySend({ type: 'open', tile: tab.tileId, url: tab.url, w: mtr.w, h: mtr.h, binary: true })) {
-      tab.opened = true; tab.streaming = true;
+    if (relaySend({ type: 'open', tile: tab.tileId, url: tab.url, w: mtr.w, h: mtr.h, binary: true, silent: group.silent === true, sharp: group.sharp })) {
+      tab.opened = true; tab.streaming = true; tab.going = true;
       // The size this page was opened at is what its frames are checked against.
       tab.lastW = mtr.w; tab.lastH = mtr.h; tab.resizeTries = 0;
       showLoading(group);   // spinner until the first frame lands (also covers a stale reopened frame)
@@ -71,8 +71,22 @@ window.BrowserTileTabLife = (wrapper) => {
       group.closeTimer = null;
       if (group.visible) return;
       group.tabs.forEach((tab) => { if (tab.opened) { relaySend({ type: 'close', tile: tab.tileId }); tab.opened = false; tab.loaded = false; } });
-    }, CLOSE_DELAY_MS);
+    }, group.closeDelay || CLOSE_DELAY_MS);
   }
 
-  return { activeTab, openTab, openActive, showPaused, showGroup, hideGroup };
+  // The tile is gone: its pages are freed, and so is every observer, whose callbacks would keep the
+  // group alive for good after each layout edit.
+  function releaseGroup(group) {
+    group.onRelease?.();
+    if (group.closeTimer) { clearTimeout(group.closeTimer); group.closeTimer = null; }
+    for (const key of ['_ro', '_io', '_mo']) { group[key]?.disconnect(); group[key] = null; }
+    group.tabs.forEach((tab) => {
+      if (tab.retryTimer) { clearTimeout(tab.retryTimer); tab.retryTimer = null; }
+      clearResizeWatchdog(tab);
+      if (tab.opened) relaySend({ type: 'close', tile: tab.tileId });
+      tabsById.delete(tab.tileId);
+    });
+  }
+
+  return { activeTab, openTab, openActive, showPaused, showGroup, hideGroup, releaseGroup };
 };

@@ -36,6 +36,8 @@ const FEATURES = Object.freeze([
   require('./widget-sdk/routes-files.js'),
   require('./widget-sdk/routes-sockets.js'),
   require('./notification-open/routes-count.js'),
+  require('./discord/routes-chat.js'),
+  require('./discord/routes-devices.js'),
 ]);
 
 const ROUTES = new Map(FEATURES.flatMap((f) => Object.entries(f.routes)));

@@ -53,8 +53,6 @@
   };
   const CLOSE_DELAY_MS = 30000;
 
-  // ── Verified resize ───────────────────────────────────────────────────────────
-
   // A group streams only while it's on screen AND not suspended by game/performance
   // mode. Re-evaluated whenever either input changes.
   // `perfOverride` is the user asking for this tile anyway (typing an address or
@@ -79,7 +77,7 @@
     } catch (e) { pause = false; }
     if (pause === tileState.perfPaused) return;
     tileState.perfPaused = pause;
-    if (!pause) groups.forEach((group) => { group.perfOverride = false; });
+    if (!pause) groups.forEach((group) => { group.perfOverride = !!group.embedded; });
     groups.forEach((group) => applyGroupState(group));
   }
 
@@ -122,11 +120,12 @@
       const tab = tabsById.get(m.tile);
       if (!tab) return;
       if (m.type === 'frame') drawFrame(tab, m.data, m.meta);
-      else if (m.type === 'nav' || m.type === 'opened') { if (m.url) setTabUrl(tab, m.url); }
+      else if (m.type === 'nav' || m.type === 'opened') { tab.going = false; if (m.url) setTabUrl(tab, m.url); }
       else if (m.type === 'error') handleTabError(tab, m.error);
-      else if (m.type === 'cleared') { if (typeof showHubToast === 'function') showHubToast(t('browser_clear', 'Browser'), t('browser_cleared', 'Site data cleared: the page has been reloaded.'), ''); }
+      else if (m.type === 'area') tab.onArea?.(m.area, 'asked'); else if (m.type === 'link') tab.onLink?.(m.url);
+      else if (m.type === 'cleared' && !tab.onArea) { if (typeof showHubToast === 'function') showHubToast(t('browser_clear', 'Browser'), t('browser_cleared', 'Site data cleared: the page has been reloaded.'), ''); }
     });
-    const drop = () => { tabsById.forEach((tab) => { tab.opened = false; tab.streaming = false; }); };
+    const drop = () => { tabsById.forEach((tab) => { tab.opened = false; tab.streaming = false; tab.group?.onLost?.(); }); };
     tileState.relay.addEventListener('close', drop);
     tileState.relay.addEventListener('error', drop);
   }
@@ -137,7 +136,6 @@
     try { tileState.relay.send(JSON.stringify(obj)); return true; } catch (e) { return false; }
   }
 
-  // ── Metrics ───────────────────────────────────────────────────────────────────
   // Push the group's current stage size to its active tab and arm the watchdog.
   // `retry` marks a self-healing re-ask so a fresh user-driven resize (which is
   // always a new intent) restarts the retry budget instead of exhausting it.
@@ -183,8 +181,8 @@
   }
 
   const {
-    activeTab, openTab, openActive, showPaused, showGroup, hideGroup,
-  } = window.BrowserTileTabLife({ CLOSE_DELAY_MS, applyGroupState, relaySend, clearResizeWatchdog });
+    activeTab, openTab, openActive, showPaused, showGroup, hideGroup, releaseGroup,
+  } = window.BrowserTileTabLife({ CLOSE_DELAY_MS, applyGroupState, relaySend, clearResizeWatchdog, tabsById });
 
   function navigateActive(group, rawUrl) {
     const tab = activeTab(group);
@@ -215,9 +213,7 @@
 
   const {
     drawFrame, handleTabError, setTabUrl,
-  } = window.BrowserTileFrames({ verifyFrameSize, activeTab, openTab, renderTabStrip });
-
-  // ── Persistence (per-instance tab list) ────────────────────────────────────────
+  } = window.BrowserTileFrames({ verifyFrameSize, frameMatchesSize, activeTab, openTab, renderTabStrip });
 
   const {
     renderFavorites, openFavEditor, closeFavEditor, commitFavEditor,
@@ -442,13 +438,15 @@
     strip.replaceChildren(frag);
   }
 
+  const { wireKeys } = window.BrowserTileKeys({ relaySend, cdpModifiers });
+
   function wireInput(group, tab) {
     const canvas = tab.canvas;
+    const at = (e) => mapPointerToPage(e.clientX, e.clientY, tab.rectAt?.(e) || canvas.getBoundingClientRect(), tab.meta, tab.lastW, tab.lastH);
     const sendMouse = (subtype, e) => {
       if (!tab.streaming) return;
-      const pt = mapPointerToPage(e.clientX, e.clientY, canvas.getBoundingClientRect(), tab.meta, tab.lastW, tab.lastH);
       const button = e.button === 1 ? 'middle' : e.button === 2 ? 'right' : 'left';
-      relaySend({ type: 'input', tile: tab.tileId, event: { kind: 'mouse', subtype, x: pt.x, y: pt.y, button, buttons: e.buttons, clickCount: subtype === 'released' || subtype === 'pressed' ? (e.detail || 1) : 0, modifiers: cdpModifiers(e) } });
+      relaySend({ type: 'input', tile: tab.tileId, event: { kind: 'mouse', subtype, ...at(e), button, buttons: e.buttons, clickCount: subtype === 'released' || subtype === 'pressed' ? (e.detail || 1) : 0, modifiers: cdpModifiers(e) } });
     };
     // Touch pointers are forwarded as REAL touch events (CDP dispatchTouchEvent),
     // so the page scrolls natively under a finger — drag pans with fling inertia,
@@ -457,11 +455,10 @@
     // than confusing the gesture recognizer with interleaved one-point streams.
     const sendTouch = (subtype, e) => {
       if (!tab.streaming) return;
-      const pt = mapPointerToPage(e.clientX, e.clientY, canvas.getBoundingClientRect(), tab.meta, tab.lastW, tab.lastH);
-      relaySend({ type: 'input', tile: tab.tileId, event: { kind: 'touch', subtype, x: pt.x, y: pt.y, modifiers: cdpModifiers(e) } });
+      relaySend({ type: 'input', tile: tab.tileId, event: { kind: 'touch', subtype, ...at(e), modifiers: cdpModifiers(e) } });
     };
     canvas.addEventListener('pointerdown', (e) => {
-      canvas.focus();
+      (group.typing || canvas).focus();
       canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
       if (e.pointerType === 'touch') {
         if (tab._touchId != null) return;         // secondary finger — ignore
@@ -493,23 +490,11 @@
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('wheel', (e) => {
       if (!tab.streaming) return;
-      const pt = mapPointerToPage(e.clientX, e.clientY, canvas.getBoundingClientRect(), tab.meta, tab.lastW, tab.lastH);
-      relaySend({ type: 'input', tile: tab.tileId, event: { kind: 'wheel', x: pt.x, y: pt.y, deltaX: e.deltaX, deltaY: e.deltaY, modifiers: cdpModifiers(e) } });
+      const send = (deltaX, deltaY) => relaySend({ type: 'input', tile: tab.tileId, event: { kind: 'wheel', ...at(e), deltaX, deltaY, modifiers: cdpModifiers(e) } });
+      if (tab.glide) tab.glide(e, send); else send(e.deltaX, e.deltaY);
       e.preventDefault();
     }, { passive: false });
-    canvas.addEventListener('keydown', (e) => {
-      if (!tab.streaming) return;
-      relaySend({ type: 'input', tile: tab.tileId, event: { kind: 'key', subtype: 'down', key: e.key, code: e.code, keyCode: e.keyCode, modifiers: cdpModifiers(e) } });
-      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
-        relaySend({ type: 'input', tile: tab.tileId, event: { kind: 'key', subtype: 'char', text: e.key, key: e.key, modifiers: cdpModifiers(e) } });
-      }
-      // Keep page-driving keys inside the canvas (don't scroll/redirect the dashboard).
-      if (['Tab', 'Backspace', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key)) e.preventDefault();
-    });
-    canvas.addEventListener('keyup', (e) => {
-      if (!tab.streaming) return;
-      relaySend({ type: 'input', tile: tab.tileId, event: { kind: 'key', subtype: 'up', key: e.key, code: e.code, keyCode: e.keyCode, modifiers: cdpModifiers(e) } });
-    });
+    wireKeys(tab);
   }
 
   const {
@@ -535,19 +520,7 @@
     // pages are freed instead of lingering until reload.
     groups.forEach((group, id) => {
       if (group.section && !document.contains(group.section)) {
-        if (group.closeTimer) { clearTimeout(group.closeTimer); group.closeTimer = null; }
-        // Disconnect every observer bound to the removed section, otherwise each
-        // dashboard rebuild (layout edit, duplication, page churn) orphans three
-        // observers whose callbacks retain this group's closure forever.
-        if (group._ro) { group._ro.disconnect(); group._ro = null; }
-        if (group._io) { group._io.disconnect(); group._io = null; }
-        if (group._mo) { group._mo.disconnect(); group._mo = null; }
-        group.tabs.forEach((tab) => {
-          if (tab.retryTimer) { clearTimeout(tab.retryTimer); tab.retryTimer = null; }
-          clearResizeWatchdog(tab);
-          if (tab.opened) relaySend({ type: 'close', tile: tab.tileId });
-          tabsById.delete(tab.tileId);
-        });
+        releaseGroup(group);
         groups.delete(id);
       }
     });
@@ -651,6 +624,7 @@
   // still left to that surface's own tile.
   function reconcileFromSettings() {
     groups.forEach((group, id) => {
+      if (group.embedded) return;
       const cfg = getTabsConfig(id);
       if (!!cfg.chromeHidden !== !!group.chromeHidden) {
         group.chromeHidden = !!cfg.chromeHidden;
@@ -720,7 +694,7 @@
     const candidates = [];
     groups.forEach((group) => {
       const section = group.section;
-      if (!section || !section.isConnected) return;
+      if (!section || !section.isConnected || group.embedded) return;
       const onPage = (pager && typeof pager.isOnCurrentPage === 'function')
         ? pager.isOnCurrentPage(section) : true;
       candidates.push({ group, onPage });
@@ -762,7 +736,8 @@
     // A tile the user can actually see, first. When there is none, bring one into
     // view instead of refusing — never navigate one that stays out of sight.
     let target = null;
-    groups.forEach((group) => { if (!target && group.visible) target = group; });
+    // Never the page inside another tile: it is signed in to a chat, and no widget may move it.
+    groups.forEach((group) => { if (!target && group.visible && !group.embedded) target = group; });
     // Only a tap moves the dashboard: a widget opening its page as it loads took the
     // user to the Browser tile's page at every start (Discord, Nov 2026).
     if (!target && opts && opts.reveal === false) return { ok: false, error: groups.size ? 'not_visible' : 'no_browser_tile' };
@@ -778,6 +753,9 @@
     return { ok: true };
   }
 
+  const { embed } = window.BrowserTileEmbed({ groups, createTab, relaySend, pushResize, wireResize, observeVisibility, openActive, releaseGroup });
+  const canRun = () => tileState.available === true;
+
   // Expose pure helpers for tests / debugging, plus restart()/reconcile for settings.js.
-  window.BrowserTile = { mapPointerToPage, cdpModifiers, tabLabel, restart, reconcileFromSettings, openFromSdk, sdkBlockedHost, pickRevealTarget, getTabsConfig };
+  window.BrowserTile = { mapPointerToPage, cdpModifiers, tabLabel, restart, reconcileFromSettings, openFromSdk, sdkBlockedHost, pickRevealTarget, getTabsConfig, embed, canRun };
 })();
