@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { readFileSync } from './browser-source.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -146,6 +147,37 @@ test('the demo splash has a line in every language the app speaks', () => {
   assert.deepEqual(splashLangs.sort(), appLangs.sort());
 });
 
+test('every visitor gets the demo in their own language, their pick on the site first', () => {
+  const boot = read('tools', 'demo', 'boot.js');
+  const code = boot.slice(boot.indexOf('  const SPLASH_TEXT = {'), boot.indexOf('  // ── 2b.'));
+  const lang = (stored, languages) => vm.runInNewContext(`(() => { ${code} return visitorLang(); })()`, {
+    localStorage: { getItem: (k) => stored[k] ?? null }, navigator: { languages, language: languages[0] },
+  });
+  assert.equal(lang({}, ['ja-JP', 'en-US']), 'ja');
+  assert.equal(lang({}, ['sv-SE', 'de-DE']), 'de', 'the first one the app speaks');
+  assert.equal(lang({}, ['sv-SE']), 'en');
+  assert.equal(lang({ 'xenon.site.lang': 'zh', uiLang: 'en' }, ['it-IT']), 'zh');
+  assert.equal(lang({ uiLang: 'fr' }, ['it-IT']), 'fr', 'a language picked in the demo stays');
+
+  // It used to be forced to English by the sample settings, after a splash in the visitor's language.
+  assert.match(boot, /seed\.language = visitorLang\(\);\s*localStorage\.setItem\('uiLang', seed\.language\);/);
+  assert.doesNotMatch(read('tools', 'demo', 'data.js'), /^ {6}language:/m);
+});
+
+test("Bit's first words in the demo are in every language the app speaks", () => {
+  const page = { window: {} };
+  vm.runInNewContext(read('tools', 'demo', 'data.js'), page);
+  const { chat } = page.window.__XD__;
+  const langs = Object.keys(chat);
+  const splash = /const SPLASH_TEXT = \{([\s\S]*?)\n {2}\};/.exec(read('tools', 'demo', 'boot.js'))[1];
+  assert.deepEqual(langs.sort(), [...splash.matchAll(/^ {4}([a-z]{2}):/gm)].map((m) => m[1]).sort());
+  for (const lang of langs) {
+    assert.equal(chat[lang].length, 4, `${lang}: a question and an answer, twice`);
+    for (const line of chat[lang]) assert.ok(line.trim() && !line.includes('\u2014'), lang);
+  }
+  assert.equal(new Set(langs.map((l) => chat[l][0])).size, langs.length, 'none left in English');
+});
+
 test('the demo timers have the shape the timer card reads', async () => {
   // timer.js counts from durationSecs/startedAt/status; an older shape
   // (total/remaining/running) left the demo's Focus timer reading NaN:NaN.
@@ -168,6 +200,19 @@ test('the Sparks chip reading its balance on start is answered quietly, not with
   const quiet = boot.slice(boot.indexOf('const QUIET_READS'), boot.indexOf('};', boot.indexOf('const QUIET_READS')));
   assert.ok(read('server', 'js', 'store-supporters/xenon-credits.js').includes("'/api/ai/xenon/balance'"), 'the chip still reads this path');
   assert.ok(quiet.includes("'/api/ai/xenon/balance': () => ok({ ok: false, error: 'no_code' })"));
+});
+
+test('a key that needs the PC says so in the seven languages, and the window that connects a phone closes', () => {
+  const demo = read('tools', 'demo', 'demo.js');
+  const words = vm.runInNewContext(`(${/const S = (\{[\s\S]*?\n {2}\});/.exec(demo)[1]})`);
+  const said = ['en', 'it', 'es', 'fr', 'ja', 'ko', 'zh'].map((lang) => words[lang].naTitle && words[lang].blocked);
+  assert.ok(said.every(Boolean) && new Set(said).size === said.length, JSON.stringify(said));
+
+  // With no PC behind it that window could only ask to try again.
+  const refused = vm.runInNewContext(/const BLOCKED = (\[[\s\S]*?\]);/.exec(read('tools', 'demo', 'boot.js'))[1]);
+  for (const path of ['/api/remote-access/enable', '/api/remote-access/pair']) assert.ok(refused.includes(path), path);
+  assert.match(/function onBlocked\(\) \{([\s\S]*?)\n {2}\}/.exec(demo)[1], /window\.UsageAskPhone\?\.cancel\(\)/);
+  assert.match(read('server', 'js', 'usage-ask', 'phone-step.js'), /window\.UsageAskPhone = Object\.freeze\(\{[^}]*cancel:/);
 });
 
 test('the demo notes carry the field the notes tile reads', async () => {

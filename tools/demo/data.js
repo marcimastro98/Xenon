@@ -34,7 +34,6 @@ window.__XD__ = (function () {
     // well-known top-level keys — anything the app does not recognise is dropped
     // by normalizeSettings() anyway.
     settings: {
-      language: 'en',
       appearance: 'dark',
       // The look a visitor would get from a new install, held still: the accent
       // must not wander with the fake album art.
@@ -81,13 +80,21 @@ window.__XD__ = (function () {
       { title: 'Aurora Drift', artist: 'VECTOR SEVEN', album: 'Dead End Streets', duration: 287, thumbnail: cover('#0d3a6b', '#6ee787', '#1f5a44', '#0d2231') },
     ],
 
-    // What the chat opens on, as [role, text]. Written for this demo's fake machine.
-    chat: [
-      ['user', 'Why are my fans so loud?'],
-      ['assistant', 'Cyberfall is keeping your GPU busy and the fans follow its temperature. Nothing else is using much, so there is nothing to close.'],
-      ['user', 'Turn the desk lights down.'],
-      ['assistant', 'Done. The desk lights are at 30%.'],
-    ],
+    // What the chat opens on, a question and Bit's answer twice, in the app's languages: it is the
+    // first thing a visitor reads here. Written for this demo's fake machine.
+    chat: {
+      en: ['Why are my fans so loud?', 'Cyberfall is keeping your GPU busy and the fans follow its temperature. Nothing else is using much, so there is nothing to close.', 'Turn the desk lights down.', 'Done. The desk lights are at 30%.'],
+      it: ['Perché le ventole fanno così rumore?', 'Cyberfall tiene impegnata la scheda video e le ventole seguono la sua temperatura. Il resto usa poco, quindi non c’è niente da chiudere.', 'Abbassa le luci della scrivania.', 'Fatto. Le luci della scrivania sono al 30%.'],
+      es: ['¿Por qué hacen tanto ruido los ventiladores?', 'Cyberfall tiene ocupada la tarjeta gráfica y los ventiladores siguen su temperatura. Lo demás usa poco, así que no hay nada que cerrar.', 'Baja las luces del escritorio.', 'Hecho. Las luces del escritorio están al 30 %.'],
+      fr: ['Pourquoi mes ventilateurs font-ils autant de bruit ?', 'Cyberfall occupe la carte graphique et les ventilateurs suivent sa température. Le reste consomme peu, il n’y a donc rien à fermer.', 'Baisse les lumières du bureau.', 'C’est fait. Les lumières du bureau sont à 30 %.'],
+      de: ['Warum sind meine Lüfter so laut?', 'Cyberfall lastet die Grafikkarte aus und die Lüfter folgen ihrer Temperatur. Sonst braucht nichts viel, es gibt also nichts zu schließen.', 'Mach das Licht am Schreibtisch dunkler.', 'Erledigt. Das Schreibtischlicht steht auf 30 %.'],
+      pt: ['Porque é que as ventoinhas fazem tanto barulho?', 'O Cyberfall está a ocupar a placa gráfica e as ventoinhas seguem a temperatura dela. O resto usa pouco, por isso não há nada para fechar.', 'Baixa as luzes da secretária.', 'Feito. As luzes da secretária estão a 30%.'],
+      nl: ['Waarom maken mijn ventilatoren zoveel lawaai?', 'Cyberfall houdt de videokaart bezig en de ventilatoren volgen de temperatuur. Verder gebruikt niets veel, dus er valt niets te sluiten.', 'Dim de bureaulampen.', 'Gedaan. De bureaulampen staan op 30%.'],
+      ru: ['Почему вентиляторы так шумят?', 'Cyberfall загружает видеокарту, и вентиляторы следуют за её температурой. Остальное почти ничего не потребляет, закрывать нечего.', 'Приглуши свет на столе.', 'Готово. Свет на столе теперь на 30%.'],
+      ja: ['ファンの音が大きいのはなぜ？', 'Cyberfall が GPU を使っていて、ファンはその温度に合わせて回っています。ほかに負荷の高いものはないので、閉じるものはありません。', 'デスクのライトを暗くして。', 'できました。デスクのライトは 30% です。'],
+      ko: ['팬 소리가 왜 이렇게 커?', 'Cyberfall이 그래픽 카드를 쓰고 있어서 팬이 그 온도에 맞춰 돌고 있어요. 다른 프로그램은 거의 쓰지 않으니 닫을 것은 없어요.', '책상 조명 좀 낮춰 줘.', '됐어요. 책상 조명은 30%예요.'],
+      zh: ['风扇为什么这么响？', 'Cyberfall 正在占用显卡，风扇跟着显卡的温度转。其他程序用得不多，没有什么需要关掉。', '把桌上的灯调暗一点。', '好了。桌上的灯现在是 30%。'],
+    },
 
     audio: {
       speaker: { name: 'Corsair VIRTUOSO MAX', label: 'Headset Earphone', volume: 42, muted: false },

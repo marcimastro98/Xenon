@@ -82,7 +82,7 @@ async function firstVisit(browser, url, viewport, label) {
     let state = await stripState(page);
     check(`${label}: the first visit asks one thing`, !state.drawn && await page.locator('#xc-consent').count() === 1);
     const box = await page.locator('#xc-consent').boundingBox();
-    check(`${label}: the cookie box stays a short sheet`, box.height <= viewport.height * 0.34, `${Math.round(box.height)} px of ${viewport.height}`);
+    check(`${label}: the cookie bar stays low`, box.height <= viewport.height * 0.2, `${Math.round(box.height)} px of ${viewport.height}`);
     const keys = await page.evaluate(() => [...document.querySelectorAll('#xc-consent button')].map((b) => {
       const r = b.getBoundingClientRect();
       const cs = getComputedStyle(b);

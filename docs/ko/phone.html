@@ -70,6 +70,7 @@
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/steps.css">
 <style>
   /* ── The two routes, side by side ─────────────────────────────── */
   .routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 28px 0 8px; }
@@ -123,6 +124,7 @@
   }
 </style>
 <script src="/chrome.js" defer></script>
+<script src="/steps.js" defer></script>
 </head>
 <body data-sheet="violet">
 
@@ -173,6 +175,33 @@
       </div>
       <figure class="pg-pic fit"><img src="/images/home/screen-phone.webp" width="320" height="693" fetchpriority="high" decoding="async" alt="휴대폰의 Xenon 대시보드: 음악, 게임 성능, 시스템 수치, 아래쪽 메뉴" data-i18n-alt="ph.pic.alt"><figcaption data-i18n="ph.cap.phone">휴대폰: 타일이 세로로 쌓이고 아래에 독</figcaption></figure>
     </div>
+  </section>
+  <section class="do-in" id="install" aria-labelledby="do-h">
+    <h2 id="do-h" data-i18n="ph.h.install">세 단계로 준비하기</h2>
+    <ol class="do">
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-get">
+          <div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>
+          <div class="sc-pop"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async"><b data-dl-file>Xenon-Setup-x64.exe</b><span class="sc-load"><i></i></span><span class="sc-open" data-i18n="ph.pic.open">파일 열기</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="ph.do.s1.h">PC에 Xenon을 설치하세요</strong><p data-i18n="ph.do.s1.p">내려받은 파일을 여세요. 2분 정도면 준비가 끝납니다.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-code">
+          <div class="sc-pc"><img class="sc-qr" src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><span class="sc-next" data-i18n="ph.pic.go">코드 보기</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="ph.do.s2.h">PC에 코드를 띄우세요</strong><p data-i18n-html="ph.do.s2.p">Xenon이 어떻게 사용할지 물으면 휴대폰을 고르고 <strong>코드 보기</strong>를 누르세요. 이미 설치했다면 설정의 <strong>휴대폰</strong>에 있습니다.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-in">
+          <div class="sc-dev"><img src="/images/steps/phone.webp" width="300" height="649" alt="" loading="lazy" decoding="async"><div class="sc-cam"><img src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><i></i><u></u></div></div>
+        </div></div>
+        <div><strong data-i18n="ph.do.s3.h">휴대폰으로 찍으세요</strong><p data-i18n-html="ph.do.s3.p">카메라를 열고, 나타나는 링크를 누른 다음 <strong>연결</strong>을 누르세요. 대시보드가 브라우저에서 열립니다.</p></div>
+      </li>
+    </ol>
+    <p class="do-help" data-i18n-html="ph.do.help">둘 다 같은 Wi-Fi에 있어야 합니다. Windows가 Node.js에 대해 물으면 <strong>허용</strong>을 누르세요. Xenon입니다.</p>
   </section>
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
@@ -250,26 +279,16 @@
     <h2 id="at-home" data-i18n="ph.h.home">집에서, 30초 만에</h2>
     <ol class="steps">
       <li>
-        <h3 data-i18n="ph.s1.h">PC에서 설정, 그리고 휴대폰을 엽니다</h3>
-        <p data-i18n-html="ph.s1.p">필요한 건 전부 <strong>휴대폰 접속</strong> 아래 한 패널에 있습니다. 지름길: Xenon을 처음 열면 어느 화면에 둘지 물어봅니다. 거기서 <strong>내 휴대폰이나 태블릿</strong>을 고르면 바로 이 패널로 데려다주고, 여기 있는 단계가 그 안에 열려 있습니다. 패널 위쪽의 <strong>단계별 안내</strong> 버튼으로 언제든 다시 열 수 있습니다.</p>
+        <h3 data-i18n="ph.s1.h">설정의 휴대폰에서 “휴대폰이나 태블릿 연결”을 누릅니다</h3>
+        <p data-i18n="ph.s1.p">Xenon을 처음 열 때 어떻게 사용할지 묻는 화면에서도 고를 수 있습니다.</p>
       </li>
       <li>
-        <h3 data-i18n="ph.s2.h">“다른 기기에서 접속 허용”을 켭니다</h3>
-        <p data-i18n="ph.s2.p">직접 켜기 전까지는 꺼져 있습니다. 꺼져 있는 동안 Xenon은 이 PC 외에는 아무에게도 답하지 않습니다. 누가 네트워크를 훑어봐도 이 기능이 아예 없는 버전과 똑같은 응답을 받기 때문에, 기능이 있는지조차 알 수 없습니다.</p>
-        <div class="ui">
-          <div class="ui-row">
-            <span class="sw on"></span>
-            <span class="ui-txt"><strong data-i18n="ph.s2.sw">다른 기기에서 접속 허용</strong><span data-i18n="ph.s2.swsub">꺼져 있는 동안 Xenon은 이 PC에만 응답합니다.</span></span>
-          </div>
-        </div>
+        <h3 data-i18n="ph.s2.h">“코드 보기”를 누릅니다</h3>
+        <p data-i18n="ph.s2.p">누르기 전까지 Xenon은 이 PC에만 응답합니다. 누르면 QR 코드가 나타나고, 카메라로 읽지 못할 때 직접 입력할 주소와 여덟 자리 코드도 함께 나옵니다. 비밀번호가 아니라 초대장이라서 3분이 지나거나 몇 번 틀리면 더는 쓸 수 없습니다.</p>
       </li>
       <li>
-        <h3 data-i18n="ph.s3.h">“기기 추가”를 누릅니다</h3>
-        <p data-i18n="ph.s3.p">PC에 QR 코드와 그 아래 여덟 자리 코드가 나옵니다. 비밀번호가 아니라 초대장입니다. 3분 동안만 살아 있고, 몇 번 틀리면 바로 폐기됩니다.</p>
-      </li>
-      <li>
-        <h3 data-i18n="ph.s4.h">휴대폰 카메라로 비춥니다</h3>
-        <p data-i18n="ph.s4.p">휴대폰 브라우저에서 대시보드가 열립니다. 설정은 이게 전부입니다. 설치한 것도 없고, 코드가 서버로 간 적도 없습니다. 브라우저가 밖으로 보내지 않는 주소 부분에 담겨 있기 때문입니다.</p>
+        <h3 data-i18n="ph.s3.h">휴대폰 카메라로 비춥니다</h3>
+        <p data-i18n-html="ph.s3.p">나타나는 링크를 누른 다음 <strong>연결</strong>을 누르세요. 휴대폰 브라우저에서 대시보드가 열리고, 설정은 이게 전부입니다. 코드는 서버로 가지 않습니다. 브라우저가 밖으로 보내지 않는 주소 부분에 담겨 있기 때문입니다.</p>
       </li>
     </ol>
     <p class="note" data-i18n="ph.home.note">두 기기가 같은 Wi-Fi에 있어야 합니다. 공유기에 클라이언트 격리가 켜져 있거나 게스트 네트워크를 쓰고 있으면, 같은 Wi-Fi에 있어도 서로 보이지 않습니다.</p>
@@ -280,20 +299,20 @@
 
     <div class="card accent">
       <h3 data-i18n="ph.card.h">버튼 하나만 누르면 나머지는 Xenon이 합니다</h3>
-      <p data-i18n-html="ph.card.1">같은 패널의 <strong>안전한 접속, 집 밖에서도</strong> 아래에 버튼이 하나 있습니다. Tailscale을 설치하고, 로그인 페이지를 열고, 당신이 끝낼 때까지 기다렸다가, 안전한 연결을 알아서 올립니다.</p>
+      <p data-i18n-html="ph.card.1">같은 패널의 <strong>집 밖에서도 쓰는 보안 접속</strong> 아래에 버튼이 하나 있습니다. Tailscale을 설치하고, 로그인 페이지를 열고, 당신이 끝낼 때까지 기다렸다가, 안전한 연결을 알아서 올립니다.</p>
       <div class="ui">
         <div class="ui-row">
           <span class="sw on"></span>
-          <span class="ui-txt"><strong data-i18n="ph.card.sw">안전한 접속, 집 밖에서도</strong><span data-i18n="ph.card.swsub">Tailscale과 HTTPS를 씁니다. 설치형 앱, 마이크, 알림이 켜집니다.</span></span>
+          <span class="ui-txt"><strong data-i18n="ph.card.sw">집 밖에서도 쓰는 보안 접속</strong><span data-i18n="ph.card.swsub">Tailscale과 HTTPS를 씁니다. 설치형 앱, 마이크, 알림이 켜집니다.</span></span>
         </div>
-        <div class="ui-row"><span class="ui-btn" data-i18n="ph.card.btn">대신 설정해 주세요</span></div>
+        <div class="ui-row"><span class="ui-btn" data-i18n="ph.card.btn">알아서 설정해 줘</span></div>
       </div>
       <p data-i18n-html="ph.card.2"><strong>한 번 멈추는데, 일부러 그렇습니다.</strong> 인증서는 사설 네트워크 전체에 걸리는 설정이고 Tailscale 웹사이트에서 바꿉니다. Xenon이 대신 할 수도 있지만 그러려면 당신이 그 사이트에서 키를 따로 만들어야 해서, 일이 줄기는커녕 늘어납니다. 그래서 Xenon은 거기서 멈추고 링크를 주고, 당신이 끝내면 알아서 알아챕니다. 창은 열어 둬도 됩니다.</p>
     </div>
 
     <ol class="steps">
       <li>
-        <h3 data-i18n="ph.t1.h">“대신 설정해 주세요”를 누릅니다</h3>
+        <h3 data-i18n="ph.t1.h">“알아서 설정해 줘”를 누릅니다</h3>
         <p data-i18n="ph.t1.p">시스템이 Tailscale 설치 권한을 물어봅니다. 그다음 로그인용 브라우저 탭이 열립니다. Google, Microsoft, GitHub 계정 아무거나 쓰면 되고, Xenon 계정을 만드는 것이 아닙니다.</p>
       </li>
       <li>
@@ -306,7 +325,7 @@
       </li>
       <li>
         <h3 data-i18n="ph.t4.h">새 주소에서 휴대폰을 다시 연결합니다</h3>
-        <p data-i18n-html="ph.t4.p"><strong>기기 추가</strong>를 누르고 다시 찍으세요. 브라우저는 연결을 그때 쓴 주소에 묶어 두기 때문에, 집 주소에서 연결한 휴대폰은 안전한 주소에서는 연결되어 있지 않습니다. 이후로는 새 주소만 있으면 됩니다. 집에서도 밖에서도 됩니다.</p>
+        <p data-i18n-html="ph.t4.p"><strong>휴대폰이나 태블릿 연결</strong>을 누르고 다시 찍으세요. 브라우저는 연결을 그때 쓴 주소에 묶어 두기 때문에, 집 주소에서 연결한 휴대폰은 안전한 주소에서는 연결되어 있지 않습니다. 이후로는 새 주소만 있으면 됩니다. 집에서도 밖에서도 됩니다.</p>
       </li>
       <li>
         <h3 data-i18n="ph.t5.h">홈 화면에 추가합니다</h3>

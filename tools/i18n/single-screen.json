@@ -62,11 +62,11 @@
     "os.cta.p": "Free, with no account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Download Xenon for Windows</a>, or pick your system on the <a href=\"/download.html\">download page</a>.",
     "os.pic.alt": "A desktop with Xenon widgets on it: weather, music and system graphs beside an open window",
     "os.faq.temp.q": "Can I put a CPU temperature widget on the Windows 11 desktop?",
-    "os.faq.temp.a": "Yes. Ask Bit <strong>“put the System tile on the desktop”</strong>, or add it from <strong>Screens</strong> in Xenon. On Windows the CPU temperature needs the sensors installed once: press <strong>Install sensors</strong> and accept the Windows prompt. The <a href=\"/sensor-panel.html\">sensor panel guide</a> lists every reading.",
+    "os.faq.temp.a": "Yes. Ask Bit <strong>“put the System tile on the desktop”</strong>, or add it from <strong>Screens</strong> in Xenon. On Windows the CPU temperature has to be turned on once: open Settings → Performance, press <strong>Turn on</strong> and choose Yes when Windows asks. The <a href=\"/sensor-panel.html\">sensor panel guide</a> lists every reading.",
     "os.faq.rain.q": "Does Xenon use Rainmeter skins?",
     "os.faq.rain.a": "No. Xenon has its own widgets: the tiles of the dashboard and the widgets in the <a href=\"/catalog/\">catalog</a>. You can make new ones in Xenon Maker or with the Widget SDK, which is in beta, but Rainmeter skins do not load in Xenon.",
     "ld.q5": "Can I put a CPU temperature widget on the Windows 11 desktop?",
-    "ld.a5": "Yes. Ask Bit “put the System tile on the desktop”, or add it from Screens in Xenon. On Windows the CPU temperature needs the sensors installed once: press Install sensors and accept the Windows prompt. The sensor panel guide lists every reading.",
+    "ld.a5": "Yes. Ask Bit “put the System tile on the desktop”, or add it from Screens in Xenon. On Windows the CPU temperature has to be turned on once: open Settings → Performance, press Turn on and choose Yes when Windows asks. The sensor panel guide lists every reading.",
     "ld.q6": "Does Xenon use Rainmeter skins?",
     "ld.a6": "No. Xenon has its own widgets: the tiles of the dashboard and the widgets in the catalog. You can make new ones in Xenon Maker or with the Widget SDK, which is in beta, but Rainmeter skins do not load in Xenon."
   }

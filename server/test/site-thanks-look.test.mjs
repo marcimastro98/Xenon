@@ -1,21 +1,26 @@
-// The thank-you page (docs/thanks.html) on the home's system: Sofia Sans, no
-// tracked monospace caps, prices that name their currency, plain step numbers,
-// no pulsing dot, controls tall enough for a finger, and every site language
-// in the menu.
+// The page after the download (docs/thanks.html) on the home's system: Sofia Sans,
+// no tracked monospace caps, prices that name their currency, plain step numbers,
+// nothing that keeps moving, controls tall enough for a finger, every site language
+// in the menu, and install steps that say what the installer does today.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const page = readFileSync(join(root, 'docs', 'thanks.html'), 'utf8');
-const css = page.slice(page.indexOf('<style>'), page.indexOf('</style>'));
-const rules = (selector) => {
+// Its own rules and the steps' ones, shared with the guides (docs/steps.css).
+const css = page.slice(page.indexOf('<style>'), page.indexOf('</style>')) + readFileSync(join(root, 'docs', 'steps.css'), 'utf8');
+const ticket = readFileSync(join(root, 'docs', 'pass.css'), 'utf8');
+const LANGS = ['en', 'it', 'es', 'fr', 'ja', 'ko', 'zh'];
+const words = runInNewContext(page.slice(page.indexOf('const I18N = {'), page.indexOf('\n};', page.indexOf('const I18N = {')) + 3) + '\nI18N;');
+const rules = (selector, sheet = css) => {
   const out = [];
   const re = new RegExp('(?:^|[\\n}])\\s*' + selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\{([^}]*)\\}', 'g');
   let m;
-  while ((m = re.exec(css))) out.push(m[1]);
+  while ((m = re.exec(sheet))) out.push(m[1]);
   assert.ok(out.length, `no rule ${selector}`);
   return out.join(';');
 };
@@ -27,7 +32,7 @@ test('the page keeps the site fonts', () => {
 test('no tracked monospace caps anywhere on the page', () => {
   assert.doesNotMatch(css, /text-transform: uppercase/);
   assert.doesNotMatch(css, /letter-spacing: \.\d/);
-  for (const sel of ['.next h2', '.opt .price', '.hint', '.away .away-status']) {
+  for (const sel of ['.do div > strong', '.do p', '.sup h2', '.away-status']) {
     assert.doesNotMatch(rules(sel), /var\(--mono\)/, sel);
   }
 });
@@ -38,40 +43,53 @@ test('steps are numbered 1, 2, 3, not 01, 02, 03', () => {
 
 test('every price names its currency', () => {
   assert.doesNotMatch(page, /'\$\d|"\$\d|\$\d|\d \$|\$\?/);
-  assert.match(page, /price: '25 USD'/);
+  for (const price of ['5 USD', '50 USD', '25 USD']) assert.match(page, new RegExp(`<span class="tier-price">${price} `), price);
 });
 
-test('nothing pulses', () => {
-  assert.doesNotMatch(css, /@keyframes|animation:/);
+test('nothing keeps moving, and nothing moves for those who asked for no motion', () => {
+  assert.doesNotMatch(css, /infinite/);
   assert.doesNotMatch(page, /class="dot"/);
+  const moves = css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference)'), css.indexOf('@keyframes'));
+  assert.ok(moves.includes('animation:'));
+  assert.doesNotMatch(css.replace(moves, ''), /animation:/, 'every animation sits in the no-preference block');
 });
 
-test('one card look: flat on a step of the paper, each choice a step back', () => {
-  assert.match(rules('.card'), /background: var\(--g-1\)/);
-  assert.doesNotMatch(rules('.card'), /border:/);
-  assert.match(rules('.opt'), /background: var\(--g-0\)/);
+test('the supporter ticket is the one of the home, not a copy restyled here', () => {
+  assert.match(page, /<link rel="stylesheet" href="\/pass\.css">/);
+  assert.doesNotMatch(css, /\.tier|\.pass-own|\.pass \{/);
 });
 
-test('the payment switch is tall enough to tap', () => {
-  assert.match(rules('.seg button'), /min-height: 44px/);
+test('the plan keys are tall enough to tap', () => {
+  assert.match(rules('.tier-go', ticket), /min-height: 48px/);
 });
 
 test('the language menu lists every site language', () => {
   const menu = page.match(/<div class="lang-menu"[^>]*>([\s\S]*?)<\/div>/)[1];
-  for (const l of ['en', 'it', 'es', 'fr', 'ja', 'ko', 'zh']) assert.match(menu, new RegExp(`data-lang="${l}"`), l);
+  for (const l of LANGS) assert.match(menu, new RegExp(`data-lang="${l}"`), l);
 });
 
 test('no rules left for the old header', () => {
   assert.doesNotMatch(css, /header\.top|\.navbtn|\.logo \{|\.back \{|\.nat \{/);
 });
 
-test('a drop picture that does not load leaves the language menu working', () => {
-  // The caption is rewritten on every language change, so the figure must not go while the
-  // page still thinks it has a drop: the throw would stop the change half way.
-  assert.match(page, /img\.onerror = \(\) => \{ drop = null; fig\.remove\(\); \};/);
+test('every language has every line of the page', () => {
+  const keys = Object.keys(words.en).sort();
+  for (const l of LANGS) assert.deepEqual(Object.keys(words[l]).sort(), keys, l);
+  const asked = [...page.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)].map((m) => m[1]);
+  for (const k of asked) assert.ok(words.en[k], k);
 });
 
-test('the pack on the thanks page shows whole, in its own shape', () => {
-  assert.doesNotMatch(rules('#drop img'), /aspect-ratio|object-fit/);
-  assert.match(page, /id="drop-img" alt="" width="1600" height="900"/);
+test('each installer has its three steps, with their words', () => {
+  const steps = runInNewContext('(' + page.match(/const STEPS = (\{[\s\S]*?\n {4}\});/)[1] + ')');
+  const systems = new Set([...page.match(/const ASSETS = \{([\s\S]*?)\};/)[1].matchAll(/: '([^']+)'/g)].map((m) => m[1]));
+  assert.deepEqual(Object.keys(steps).sort(), [...systems].sort());
+  for (const [os, three] of Object.entries(steps)) {
+    assert.equal(three.length, 3, os);
+    for (const [, step] of three) for (const l of LANGS) for (const part of ['h', 'p']) assert.ok(words[l][`t.s.${step}.${part}`], `${l} t.s.${step}.${part}`);
+  }
+});
+
+test('the steps are those of the installer since 5.1.0: it carries everything and sets itself up', () => {
+  // Before it, a first launch asked to press "Complete setup" and downloaded Node.js in a terminal window.
+  for (const l of LANGS) for (const [k, v] of Object.entries(words[l])) if (k.startsWith('t.s.')) assert.doesNotMatch(v, /Node\.js|Complete setup/, `${l} ${k}`);
 });

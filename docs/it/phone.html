@@ -70,6 +70,7 @@
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/steps.css">
 <style>
   /* ── The two routes, side by side ─────────────────────────────── */
   .routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 28px 0 8px; }
@@ -123,6 +124,7 @@
   }
 </style>
 <script src="/chrome.js" defer></script>
+<script src="/steps.js" defer></script>
 </head>
 <body data-sheet="violet">
 
@@ -173,6 +175,33 @@
       </div>
       <figure class="pg-pic fit"><img src="/images/home/screen-phone.webp" width="320" height="693" fetchpriority="high" decoding="async" alt="La dashboard di Xenon su un telefono: musica, prestazioni in gioco e letture di sistema, con un menu in basso" data-i18n-alt="ph.pic.alt"><figcaption data-i18n="ph.cap.phone">Telefono: tile impilate, dock in basso</figcaption></figure>
     </div>
+  </section>
+  <section class="do-in" id="install" aria-labelledby="do-h">
+    <h2 id="do-h" data-i18n="ph.h.install">Si configura in tre passi</h2>
+    <ol class="do">
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-get">
+          <div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>
+          <div class="sc-pop"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async"><b data-dl-file>Xenon-Setup-x64.exe</b><span class="sc-load"><i></i></span><span class="sc-open" data-i18n="ph.pic.open">Apri file</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="ph.do.s1.h">Installa Xenon sul PC</strong><p data-i18n="ph.do.s1.p">Scaricalo e apri il file. In un paio di minuti è pronto.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-code">
+          <div class="sc-pc"><img class="sc-qr" src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><span class="sc-next" data-i18n="ph.pic.go">Mostra il codice</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="ph.do.s2.h">Mostra il codice sul PC</strong><p data-i18n-html="ph.do.s2.p">Quando Xenon ti chiede come vuoi usarlo, scegli il telefono, poi <strong>Mostra il codice</strong>. È già installato? Lo trovi in Impostazioni, <strong>Telefono</strong>.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-in">
+          <div class="sc-dev"><img src="/images/steps/phone.webp" width="300" height="649" alt="" loading="lazy" decoding="async"><div class="sc-cam"><img src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><i></i><u></u></div></div>
+        </div></div>
+        <div><strong data-i18n="ph.do.s3.h">Inquadralo con il telefono</strong><p data-i18n-html="ph.do.s3.p">Apri la fotocamera, tocca il link che compare, poi <strong>Collega</strong>. La dashboard si apre nel browser.</p></div>
+      </li>
+    </ol>
+    <p class="do-help" data-i18n-html="ph.do.help">Devono stare sullo stesso Wi-Fi. Se Windows ti chiede di Node.js, premi <strong>Consenti</strong>: è Xenon.</p>
   </section>
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
@@ -250,26 +279,16 @@
     <h2 id="at-home" data-i18n="ph.h.home">In casa, in trenta secondi</h2>
     <ol class="steps">
       <li>
-        <h3 data-i18n="ph.s1.h">Apri Impostazioni, poi Telefono, sul PC</h3>
-        <p data-i18n-html="ph.s1.p">Tutto quello che serve sta in un pannello solo, sotto <strong>Accesso dal telefono</strong>. Scorciatoia: la prima volta che apri Xenon ti chiede su quale schermo lo vuoi: scegli <strong>il mio telefono o tablet</strong> e ti porta dritto a questo pannello, con questi stessi passi già aperti dentro. Il bottone <strong>Guida passo passo</strong> in cima al pannello li riapre quando vuoi.</p>
+        <h3 data-i18n="ph.s1.h">In Impostazioni, Telefono, premi “Collega il telefono o il tablet”</h3>
+        <p data-i18n="ph.s1.p">La prima volta che Xenon si apre, è anche una delle risposte a come vuoi usarlo.</p>
       </li>
       <li>
-        <h3 data-i18n="ph.s2.h">Accendi “Consenti l'accesso da altri dispositivi”</h3>
-        <p data-i18n="ph.s2.p">Resta spento finché non lo accendi tu. Finché è spento, Xenon risponde a questo PC e a nient'altro. Se qualcuno scandaglia la rete, riceve la stessa risposta che darebbe una versione di Xenon senza questa funzione, quindi non c'è modo di capire che esiste.</p>
-        <div class="ui">
-          <div class="ui-row">
-            <span class="sw on"></span>
-            <span class="ui-txt"><strong data-i18n="ph.s2.sw">Consenti l'accesso da altri dispositivi</strong><span data-i18n="ph.s2.swsub">Finché è spento, Xenon risponde solo a questo PC.</span></span>
-          </div>
-        </div>
+        <h3 data-i18n="ph.s2.h">Premi “Mostra il codice”</h3>
+        <p data-i18n="ph.s2.p">Finché non lo premi, Xenon risponde solo a questo PC. Poi compare un codice QR, con un indirizzo e un codice di otto caratteri da scrivere a mano se la fotocamera non lo legge. È un invito, non una password: dura tre minuti e smette di funzionare dopo pochi tentativi sbagliati.</p>
       </li>
       <li>
-        <h3 data-i18n="ph.s3.h">Premi “Aggiungi dispositivo”</h3>
-        <p data-i18n="ph.s3.p">Il PC mostra un QR con sotto un codice di otto caratteri. È un invito, non una password. Dura tre minuti e smette di funzionare dopo pochi tentativi sbagliati.</p>
-      </li>
-      <li>
-        <h3 data-i18n="ph.s4.h">Inquadralo con la fotocamera del telefono</h3>
-        <p data-i18n="ph.s4.p">La dashboard si apre nel browser del telefono. La configurazione è tutta qui. Non hai installato niente, e il codice non è mai arrivato a un server, perché viaggia nella parte dell'indirizzo che i browser si tengono per sé.</p>
+        <h3 data-i18n="ph.s3.h">Inquadralo con la fotocamera del telefono</h3>
+        <p data-i18n-html="ph.s3.p">Tocca il link che compare, poi <strong>Collega</strong>. La dashboard si apre nel browser del telefono, ed è tutto qui. Il codice non arriva mai a un server, perché viaggia nella parte dell’indirizzo che i browser si tengono per sé.</p>
       </li>
     </ol>
     <p class="note" data-i18n="ph.home.note">I due dispositivi devono stare sullo stesso Wi-Fi. Se il router ha l'isolamento client attivo, o se sei sulla rete ospiti, possono essere sullo stesso Wi-Fi e comunque non vedersi.</p>
@@ -286,14 +305,14 @@
           <span class="sw on"></span>
           <span class="ui-txt"><strong data-i18n="ph.card.sw">Accesso sicuro, anche fuori casa</strong><span data-i18n="ph.card.swsub">Usa Tailscale con HTTPS. Attiva l'app installabile, il microfono e le notifiche.</span></span>
         </div>
-        <div class="ui-row"><span class="ui-btn" data-i18n="ph.card.btn">Fallo per me</span></div>
+        <div class="ui-row"><span class="ui-btn" data-i18n="ph.card.btn">Configura per me</span></div>
       </div>
       <p data-i18n-html="ph.card.2"><strong>Si ferma una volta sola, ed è voluto.</strong> I certificati sono un'impostazione di tutta la tua rete privata e si cambiano sul sito di Tailscale. Xenon potrebbe farlo al posto tuo, ma solo con una chiave che dovresti creare tu su quello stesso sito, e sarebbe più lavoro invece che meno. Quindi Xenon si ferma lì, ti dà il link, e poi si accorge da solo quando hai finito. Puoi lasciare la finestra aperta.</p>
     </div>
 
     <ol class="steps">
       <li>
-        <h3 data-i18n="ph.t1.h">Premi “Fallo per me”</h3>
+        <h3 data-i18n="ph.t1.h">Premi “Configura per me”</h3>
         <p data-i18n="ph.t1.p">Il sistema ti chiede il permesso di installare Tailscale. Poi si apre una scheda del browser per l'accesso. Va bene un account Google, Microsoft o GitHub, e non stai creando nessun account con Xenon.</p>
       </li>
       <li>
@@ -306,7 +325,7 @@
       </li>
       <li>
         <h3 data-i18n="ph.t4.h">Abbina di nuovo il telefono sul nuovo indirizzo</h3>
-        <p data-i18n-html="ph.t4.p">Premi <strong>Aggiungi dispositivo</strong> e inquadra di nuovo. Il browser lega l'abbinamento all'indirizzo su cui l'hai fatto, quindi un telefono abbinato sull'indirizzo di casa non è abbinato su quello sicuro. Da qui in poi ti serve solo il nuovo indirizzo. Funziona in casa e fuori.</p>
+        <p data-i18n-html="ph.t4.p">Premi <strong>Collega il telefono o il tablet</strong> e inquadra di nuovo. Il browser lega l'abbinamento all'indirizzo su cui l'hai fatto, quindi un telefono abbinato sull'indirizzo di casa non è abbinato su quello sicuro. Da qui in poi ti serve solo il nuovo indirizzo. Funziona in casa e fuori.</p>
       </li>
       <li>
         <h3 data-i18n="ph.t5.h">Aggiungilo alla schermata home</h3>

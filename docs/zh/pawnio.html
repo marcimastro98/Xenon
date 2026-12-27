@@ -141,7 +141,7 @@
     <p data-i18n="pio.winring0.p2">LibreHardwareMonitor、Fan Control、OpenRGB 等都已改用 PawnIO。Xenon 从未附带过 WinRing0。</p>
 
     <h2 id="xenon" data-i18n="pio.h.xenon">Xenon 为何安装 PawnIO</h2>
-    <p data-i18n-html="pio.xenon.p1">在 Windows 上，Xenon 通过 LibreHardwareMonitor 读取 CPU 和磁盘温度，而 LibreHardwareMonitor 需要 PawnIO 才能访问传感器。当你按下<strong>安装传感器</strong>时，Xenon 通过微软的包管理器 winget 获取 PawnIO，包名为 <code>namazso.PawnIO</code>，所以文件来自它的开发者，而不是我们。</p>
+    <p data-i18n-html="pio.xenon.p1">在 Windows 上，Xenon 通过 LibreHardwareMonitor 读取 CPU 和磁盘温度，而 LibreHardwareMonitor 需要 PawnIO 才能访问传感器。当你在“设置 → 性能”中按下<strong>开启</strong>时，Xenon 通过微软的包管理器 winget 获取 PawnIO，包名为 <code>namazso.PawnIO</code>，所以文件来自它的开发者，而不是我们。</p>
     <p data-i18n="pio.xenon.p2">安装驱动需要管理员确认。拒绝的话 Xenon 仍可使用，只是没有温度。Xenon 本身从不以管理员身份运行：由一个小型服务读取传感器并把读数交给它。如果电脑上已有旧版 PawnIO，请用 winget upgrade namazso.PawnIO 更新，因为旧版本会让部分 CPU 读数为空。</p>
     <p data-i18n-html="pio.xenon.p3">macOS 和 Linux 上没有 PawnIO：在 Mac 上 Xenon 通过 <code>macmon</code> 读取温度，在 Linux 上则使用内核自带的传感器。</p>
 

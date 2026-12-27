@@ -198,7 +198,7 @@ test('the design rules hold in the stylesheet: no gradient, no shadow, no blur, 
 });
 
 // ── The page half, through a fake DOM ──────────────────────────────────────────────
-function fakeDom({ feed, catalog, now = NOW, framed = false, search = '', path = '/', htmlLang = 'en', wide = true, consent = 'granted', stored = {}, visit = {}, pageHeight = 3000, reserved = false, hang = false } = {}) {
+function fakeDom({ feed, catalog, now = NOW, framed = false, search = '', path = '/', htmlLang = 'en', wide = true, consent = 'granted', stored = {}, visit = {}, pageHeight = 3000, reserved = false, hang = false, steps = false } = {}) {
   const docListeners = {};
   const winListeners = {};
   const make = (tag) => ({
@@ -225,6 +225,7 @@ function fakeDom({ feed, catalog, now = NOW, framed = false, search = '', path =
   const body = make('body');
   const hd = make('header'); hd.id = 'hd';
   body.appendChild(hd);
+  if (steps) body.appendChild(Object.assign(make('ol'), { className: 'do' }));
   const all = () => { const out = []; const walk = (n) => { for (const c of n.children) { out.push(c); walk(c); } }; walk(head); walk(body); return out; };
   const hasClass = (n, c) => (' ' + n.className + ' ').includes(' ' + c + ' ');
   const byClass = (q) => all().filter((n) => hasClass(n, q.slice(1)));
@@ -339,11 +340,8 @@ test('render: a closing kept forever by the old version is forgotten', async () 
 const panelOf = (dom) => dom.all().find((n) => dom.hasClass(n, 'xp-panel'));
 const scrollTo = (dom, y) => { dom.window.scrollY = y; (dom.docListeners.scroll || []).slice().forEach((fn) => fn()); };
 
-test('render: the panel waits for the cookie choice and for the first screen, and is never a modal', async () => {
-  const dom = await run({ consent: null });
-  scrollTo(dom, 2000);
-  assert.equal(panelOf(dom), undefined, 'nothing before the cookie choice');
-  dom.ctx.document.dispatchEvent(new dom.ctx.CustomEvent('xenon:consent', { detail: { granted: false } }));
+test('render: the panel waits for the first screen, and is never a modal', async () => {
+  const dom = await run();
   scrollTo(dom, 600);
   assert.equal(panelOf(dom), undefined, 'not inside the first screen');
   scrollTo(dom, 1100);
@@ -355,6 +353,27 @@ test('render: the panel waits for the cookie choice and for the first screen, an
   assert.equal(dom.timers.length, 0, 'no timer: it answers the reading, not the clock');
   assert.match(panel.textContent, /Which app is weighing on your PC\./);
   assert.doesNotMatch(src, /showModal|<dialog|'dialog'/);
+});
+
+// A first visit is someone finding out what Xenon is. On the Edge, phone and one screen guides the
+// panel lay over the picture of the product, and offered a widget nobody can unlock without the app.
+test('render: a first visit never gets the panel, on any of its pages; the next visit does', async () => {
+  const first = await run({ consent: null });
+  scrollTo(first, 2000);
+  assert.equal(panelOf(first), undefined, 'nothing before the cookie choice');
+  first.ctx.document.dispatchEvent(new first.ctx.CustomEvent('xenon:consent', { detail: { granted: false } }));
+  scrollTo(first, 2100);
+  assert.equal(panelOf(first), undefined, 'and nothing after it');
+  assert.ok(stripOf(first), 'the strip above the header covers nothing, so it stays');
+
+  const visit = { 'xenon.site.first': first.session.getItem('xenon.site.first') };
+  const secondPage = await run({ visit, path: '/xeneon-edge-widgets.html' });
+  scrollTo(secondPage, 2000);
+  assert.equal(panelOf(secondPage), undefined, 'the choice is made by then, the visit is the same');
+
+  const nextVisit = await run({ path: '/xeneon-edge-widgets.html' });
+  scrollTo(nextVisit, 1100);
+  assert.ok(panelOf(nextVisit));
 });
 
 test('render: the panel shows once per visit, again on the next one, whatever the hub called the place', async () => {
@@ -612,14 +631,14 @@ test('the corner card sits on the site\'s corners and does not claim to cover no
   assert.doesNotMatch(src, /covers nothing|over the margin, not the text|rounded surfaces/);
 });
 
-// The cookie box in the site's own hand: a flat sheet that is simply there, both answers side by
-// side at the same weight, the link on the title's line so a phone gives it two rows less.
+// The cookie bar in the site's own hand: a flat sheet that is simply there, both answers side by
+// side at the same weight, the link at the end of the words so a phone gives it no row of its own.
 test('the cookie box is a flat sheet, with no blur and no entrance', () => {
   const consent = fs.readFileSync(new URL('../../docs/consent.js', import.meta.url), 'utf8');
   assert.doesNotMatch(consent, /backdrop-filter|translateY|transition:opacity|requestAnimationFrame/);
   assert.doesNotMatch(consent, /--bone-|flex-direction:column/);
   assert.match(consent, /#xc-consent \.xc-row\{display:grid;grid-template-columns:1fr 1fr;gap:10px\}/);
-  assert.match(consent, /border-radius:10px/);
+  assert.match(consent, /#xc-consent button\{[^}]*border-radius:6px/);
   assert.match(consent, /seven languages/);
   // The first stop for a keyboard, not the last one after the whole page.
   assert.match(consent, /document\.body\.insertBefore\(box, document\.body\.firstChild\)/);
@@ -641,4 +660,11 @@ test('render: on a phone the drawer waits while a strip is up, and comes once th
 // ends of the lines. From 1600 the wide card fits again (348 px).
 test('the corner card narrows so a 1440 window keeps the ends of the lines', () => {
   assert.match(src, /@media \(max-width:1599px\)\{\.xp-corner\{width:256px;right:16px;bottom:16px\}\.xp-corner \.xp-name\{font-size:30px\}\}/);
+});
+
+test('render: no panel over the install steps, and it is not spent there', async () => {
+  const dom = await run({ path: '/phone.html', steps: true });
+  scrollTo(dom, 2000);
+  assert.equal(panelOf(dom), undefined);
+  assert.doesNotMatch(dom.session.getItem('xenon.site.promo.v2') || '', /"panel:/);
 });

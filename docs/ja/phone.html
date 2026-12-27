@@ -70,6 +70,7 @@
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/steps.css">
 <style>
   /* ── The two routes, side by side ─────────────────────────────── */
   .routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 28px 0 8px; }
@@ -123,6 +124,7 @@
   }
 </style>
 <script src="/chrome.js" defer></script>
+<script src="/steps.js" defer></script>
 </head>
 <body data-sheet="violet">
 
@@ -173,6 +175,33 @@
       </div>
       <figure class="pg-pic fit"><img src="/images/home/screen-phone.webp" width="320" height="693" fetchpriority="high" decoding="async" alt="スマートフォンに表示した Xenon のダッシュボード。音楽、ゲームパフォーマンス、システムの数値、下部にメニュー" data-i18n-alt="ph.pic.alt"><figcaption data-i18n="ph.cap.phone">スマホ: タイルは縦に積まれ、下にドック</figcaption></figure>
     </div>
+  </section>
+  <section class="do-in" id="install" aria-labelledby="do-h">
+    <h2 id="do-h" data-i18n="ph.h.install">3 ステップで準備完了</h2>
+    <ol class="do">
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-get">
+          <div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>
+          <div class="sc-pop"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async"><b data-dl-file>Xenon-Setup-x64.exe</b><span class="sc-load"><i></i></span><span class="sc-open" data-i18n="ph.pic.open">ファイルを開く</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="ph.do.s1.h">PC に Xenon をインストール</strong><p data-i18n="ph.do.s1.p">ダウンロードしたファイルを開きます。2 分ほどで準備が整います。</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-code">
+          <div class="sc-pc"><img class="sc-qr" src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><span class="sc-next" data-i18n="ph.pic.go">コードを表示</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="ph.do.s2.h">PC にコードを表示する</strong><p data-i18n-html="ph.do.s2.p">Xenon に使い方を聞かれたらスマホを選び、<strong>コードを表示</strong> を押します。インストール済みなら、設定の <strong>スマートフォン</strong> にあります。</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-in">
+          <div class="sc-dev"><img src="/images/steps/phone.webp" width="300" height="649" alt="" loading="lazy" decoding="async"><div class="sc-cam"><img src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><i></i><u></u></div></div>
+        </div></div>
+        <div><strong data-i18n="ph.do.s3.h">スマホで読み取る</strong><p data-i18n-html="ph.do.s3.p">カメラを開き、表示されたリンクをタップして <strong>接続</strong> を押します。ダッシュボードがブラウザーで開きます。</p></div>
+      </li>
+    </ol>
+    <p class="do-help" data-i18n-html="ph.do.help">どちらも同じ Wi-Fi につないでおきます。Windows が Node.js について尋ねたら <strong>許可</strong> を押してください。Xenon のことです。</p>
   </section>
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
@@ -250,26 +279,16 @@
     <h2 id="at-home" data-i18n="ph.h.home">家なら30秒</h2>
     <ol class="steps">
       <li>
-        <h3 data-i18n="ph.s1.h">PC で 設定、そしてスマートフォン を開きます</h3>
-        <p data-i18n-html="ph.s1.p">必要なものは <strong>スマホからのアクセス</strong> の下、1つのパネルにまとまっています。近道: Xenon を初めて開くとどの画面に置くか聞かれます。そこで <strong>スマートフォンかタブレット</strong> を選ぶと、このパネルまで直接案内し、同じ手順がその中に開いています。パネル上部の <strong>手順ガイド</strong> ボタンでいつでも開き直せます。</p>
+        <h3 data-i18n="ph.s1.h">設定の「スマートフォン」で「スマホやタブレットを接続」を押す</h3>
+        <p data-i18n="ph.s1.p">Xenon を初めて開いたときは、使い方を聞かれる画面の選択肢にもあります。</p>
       </li>
       <li>
-        <h3 data-i18n="ph.s2.h">「他の端末からのアクセスを許可」をオンにします</h3>
-        <p data-i18n="ph.s2.p">自分でオンにするまではオフです。オフの間、Xenon はこの PC 以外には一切応答しません。ネットワークを調べられても、この機能が無いバージョンとまったく同じ返事をするので、機能があること自体わかりません。</p>
-        <div class="ui">
-          <div class="ui-row">
-            <span class="sw on"></span>
-            <span class="ui-txt"><strong data-i18n="ph.s2.sw">他の端末からのアクセスを許可</strong><span data-i18n="ph.s2.swsub">オフの間、Xenon はこの PC にしか応答しません。</span></span>
-          </div>
-        </div>
+        <h3 data-i18n="ph.s2.h">「コードを表示」を押す</h3>
+        <p data-i18n="ph.s2.p">押すまで、Xenon はこの PC にしか応答しません。押すと QR コードが表示されます。カメラで読み取れないときのために、手で入力するアドレスと 8 文字のコードも出ます。パスワードではなく招待状なので、3 分で期限が切れ、何度か間違えると使えなくなります。</p>
       </li>
       <li>
-        <h3 data-i18n="ph.s3.h">「端末を追加」を押します</h3>
-        <p data-i18n="ph.s3.p">PC に QR コードと、その下に8文字のコードが出ます。パスワードではなく招待状です。3分で切れ、何度か間違えるとその場で無効になります。</p>
-      </li>
-      <li>
-        <h3 data-i18n="ph.s4.h">スマホのカメラで読み取ります</h3>
-        <p data-i18n="ph.s4.p">スマホのブラウザでダッシュボードが開きます。設定はこれで終わりです。何もインストールしていませんし、コードがサーバーに届いたこともありません。ブラウザが外に送らない部分に入っているからです。</p>
+        <h3 data-i18n="ph.s3.h">スマホのカメラで読み取ります</h3>
+        <p data-i18n-html="ph.s3.p">表示されたリンクをタップし、<strong>接続</strong> を押します。スマホのブラウザでダッシュボードが開き、設定はこれで終わりです。コードがサーバーに届くことはありません。ブラウザが外に送らない部分に入っているからです。</p>
       </li>
     </ol>
     <p class="note" data-i18n="ph.home.note">2台が同じ Wi-Fi にいる必要があります。ルーターのクライアント分離が有効だったり、ゲスト用ネットワークにいたりすると、同じ Wi-Fi でもお互いが見えません。</p>
@@ -280,20 +299,20 @@
 
     <div class="card accent">
       <h3 data-i18n="ph.card.h">ボタンを1つ押せば、あとは Xenon がやります</h3>
-      <p data-i18n-html="ph.card.1">同じパネルの <strong>安全なアクセス(外出先でも)</strong> の下にボタンがあります。Tailscale を入れ、サインインの画面を開き、終わるのを待ってから、安全な接続を自分で立ち上げます。</p>
+      <p data-i18n-html="ph.card.1">同じパネルの <strong>外出先でも使える安全な接続</strong> の下にボタンがあります。Tailscale を入れ、サインインの画面を開き、終わるのを待ってから、安全な接続を自分で立ち上げます。</p>
       <div class="ui">
         <div class="ui-row">
           <span class="sw on"></span>
-          <span class="ui-txt"><strong data-i18n="ph.card.sw">安全なアクセス(外出先でも)</strong><span data-i18n="ph.card.swsub">Tailscale と HTTPS を使います。アプリ化、マイク、通知が使えるようになります。</span></span>
+          <span class="ui-txt"><strong data-i18n="ph.card.sw">外出先でも使える安全な接続</strong><span data-i18n="ph.card.swsub">Tailscale と HTTPS を使います。アプリ化、マイク、通知が使えるようになります。</span></span>
         </div>
-        <div class="ui-row"><span class="ui-btn" data-i18n="ph.card.btn">自動で設定する</span></div>
+        <div class="ui-row"><span class="ui-btn" data-i18n="ph.card.btn">おまかせ設定</span></div>
       </div>
       <p data-i18n-html="ph.card.2"><strong>一度だけ止まりますが、わざとです。</strong> 証明書はプライベートネットワーク全体の設定で、Tailscale のサイトで切り替えます。Xenon が代わりにやることもできますが、そのためには同じサイトで鍵を作ってもらう必要があり、手間はむしろ増えます。だから Xenon はそこで止まってリンクを出し、あなたが終えたら自分で気づきます。ウィンドウは開いたままで構いません。</p>
     </div>
 
     <ol class="steps">
       <li>
-        <h3 data-i18n="ph.t1.h">「自動で設定する」を押します</h3>
+        <h3 data-i18n="ph.t1.h">「おまかせ設定」を押します</h3>
         <p data-i18n="ph.t1.p">システムが Tailscale のインストール許可を聞いてきます。そのあとサインイン用のタブが開きます。Google でも Microsoft でも GitHub でも構いませんし、Xenon のアカウントを作るわけではありません。</p>
       </li>
       <li>
@@ -306,7 +325,7 @@
       </li>
       <li>
         <h3 data-i18n="ph.t4.h">新しいアドレスでもう一度ペアリングします</h3>
-        <p data-i18n-html="ph.t4.p"><strong>端末を追加</strong> を押してもう一度読み取ってください。ブラウザはペアリングをその時のアドレスに結び付けるので、家のアドレスでペアリングしたスマホは、安全なアドレスではペアリングされていません。これ以降は新しいアドレスだけで足ります。家でも外でも使えます。</p>
+        <p data-i18n-html="ph.t4.p"><strong>スマホやタブレットを接続</strong> を押してもう一度読み取ってください。ブラウザはペアリングをその時のアドレスに結び付けるので、家のアドレスでペアリングしたスマホは、安全なアドレスではペアリングされていません。これ以降は新しいアドレスだけで足ります。家でも外でも使えます。</p>
       </li>
       <li>
         <h3 data-i18n="ph.t5.h">ホーム画面に追加します</h3>

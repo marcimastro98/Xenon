@@ -4,7 +4,8 @@
 // is what actually gates the tags — it must run before gtag.js, so it cannot
 // live here. This file only owns the UI and the user's choice:
 //
-//   1. render the banner when no choice is stored;
+//   1. render the banner when no choice is stored, a low bar along the bottom edge: as a box it
+//      covered the page's first button or the install steps;
 //   2. push `consent: update` to gtag the moment the user picks;
 //   3. persist the pick so the inline block can replay it on the next page.
 //
@@ -30,49 +31,49 @@
   var STR = {
     en: {
       title: 'Cookies on this site',
-      body: 'This choice is about the website only, not the app on your PC. The site uses Google Analytics to see which pages and downloads people actually reach.',
+      body: 'This site uses Google Analytics cookies to see which pages and downloads people use. This is about the site, not the app.',
       accept: 'Accept',
       reject: 'Reject',
       more: 'Privacy policy',
     },
     fr: {
       title: 'Cookies sur ce site',
-      body: 'Ce choix ne concerne que le site Web, et non l\'application sur votre PC. Le site utilise Google Analytics pour savoir quelles pages et téléchargements les utilisateurs consultent réellement.',
+      body: 'Ce site utilise les cookies de Google Analytics pour voir quelles pages et quels téléchargements servent. Cela concerne le site, pas l’application.',
       accept: 'Accepter',
       reject: 'Rejeter',
       more: 'Politique de confidentialité',
     },
     it: {
       title: 'Cookie su questo sito',
-      body: "Questa scelta riguarda solo il sito, non l'app sul tuo PC. Il sito usa Google Analytics per capire quali pagine e download vengono davvero raggiunti.",
+      body: 'Questo sito usa i cookie di Google Analytics per vedere quali pagine e download si usano. Riguarda il sito, non l’app.',
       accept: 'Accetta',
       reject: 'Rifiuta',
       more: 'Informativa privacy',
     },
     ko: {
       title: '이 사이트의 쿠키',
-      body: '이 선택은 웹사이트에만 해당하며 PC의 앱과는 관계없습니다. 웹사이트는 어떤 페이지와 다운로드가 실제로 사용되는지 확인하기 위해 Google Analytics를 사용합니다.',
+      body: '이 사이트는 어떤 페이지와 다운로드가 쓰이는지 알기 위해 Google Analytics 쿠키를 사용합니다. 앱과는 관계없습니다.',
       accept: '동의',
       reject: '거부',
       more: '개인정보 처리방침',
     },
     ja: {
-      title: 'このサイトのCookie',
-      body: 'この選択はウェブサイトだけに関するもので、PC上のアプリには関係しません。ウェブサイトはどのページとダウンロードが実際に利用されているかを把握するためGoogle Analyticsを使用します。',
+      title: 'このサイトの Cookie',
+      body: 'このサイトは、どのページとダウンロードが使われているかを知るために Google Analytics の Cookie を使います。アプリには関係しません。',
       accept: '同意する',
       reject: '拒否する',
       more: 'プライバシーポリシー',
     },
     zh: {
       title: '本网站的 Cookie',
-      body: '此选择只针对网站，与您电脑上的应用无关。网站使用 Google Analytics 来了解哪些页面和下载真正被访问。',
+      body: '本网站使用 Google Analytics 的 Cookie 了解哪些页面和下载有人使用。这只关系到网站，与应用无关。',
       accept: '接受',
       reject: '拒绝',
       more: '隐私政策',
     },
     es: {
       title: 'Cookies en este sitio',
-      body: 'Esta elección solo afecta al sitio web, no a la app de tu PC. El sitio usa Google Analytics para ver qué páginas y descargas se visitan de verdad.',
+      body: 'Este sitio usa cookies de Google Analytics para ver qué páginas y descargas se usan. Esto afecta al sitio, no a la app.',
       accept: 'Aceptar',
       reject: 'Rechazar',
       more: 'Política de privacidad',
@@ -131,27 +132,38 @@
   }
 
   var STYLE = [
-    '#xc-consent{position:fixed;left:18px;right:18px;bottom:16px;z-index:9000;',
-    'max-width:520px;padding:6px 20px 20px;border-radius:10px;',
-    'background:var(--g-1);border:1px solid var(--rule-2);color:var(--text);',
+    '#xc-consent{position:fixed;inset:auto 0 0;z-index:9000;box-sizing:border-box;display:grid;gap:10px;',
+    'padding:12px 18px calc(12px + env(safe-area-inset-bottom));',
+    'background:var(--g-1);border-top:1px solid var(--rule-2);color:var(--text);',
     "font-family:var(--sans),system-ui,-apple-system,sans-serif}",
-    // The page starts at the header's edge, in a column of 1440, so the box does too. A percentage
-    // and not 100vw: a page with a scrollbar is centred in what the bar leaves.
-    '@media (min-width:701px){#xc-consent{left:32px;bottom:32px;margin-left:max(0px,calc(50% - 720px))}}',
-    '#xc-consent .xc-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:16px}',
-    '#xc-consent h2{margin:0;padding:8px 0 2px;font-size:17px;line-height:1.3;font-weight:700}',
-    '#xc-consent a{padding:12px 0;font-size:14px;line-height:20px;color:var(--muted);',
-    'text-decoration:underline;text-underline-offset:3px}',
-    '#xc-consent a:hover{color:var(--text)}',
-    '#xc-consent p{margin:0 0 14px;font-size:15px;line-height:1.45;color:var(--muted)}',
+    // The words start at the header's edge, in a column of 1440. A percentage and not 100vw: a page
+    // with a scrollbar is centred in what the bar leaves.
+    '@media (min-width:701px){#xc-consent{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:32px;',
+    'padding-left:max(32px,calc(50% - 688px));padding-right:max(32px,calc(50% - 688px))}}',
+    '#xc-consent[hidden]{display:none}',
+    '#xc-consent p{margin:0;font-size:15px;line-height:1.4;color:var(--muted);text-wrap:pretty}',
+    '#xc-consent a{padding:15px 0;color:var(--text);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}',
     '#xc-consent .xc-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}',
-    '#xc-consent button{min-height:48px;padding:0 16px;border-radius:6px;font-family:inherit;',
+    '#xc-consent button{min-height:48px;padding:0 22px;border-radius:6px;font-family:inherit;',
     'font-size:16px;font-weight:600;line-height:1.1;cursor:pointer}',
     '#xc-consent .xc-yes{background:none;border:1.5px solid var(--rule-2);color:var(--text)}',
     '#xc-consent .xc-yes:hover{border-color:var(--text)}',
     '#xc-consent .xc-no{background:none;border:1.5px solid var(--rule-2);color:var(--text)}',
     '#xc-consent .xc-no:hover{border-color:var(--text)}',
+    // While it is there, what the keyboard reaches stops above it and the footer can be read to its end.
+    'html:has(#xc-consent:not([hidden])){scroll-padding-bottom:calc(var(--xc-h,170px) + 24px)}html:has(#xc-consent:not([hidden])) .xf{padding-bottom:calc(var(--xc-h,170px) + 24px)}',
   ].join('');
+
+  // On a short screen the bar would lie over the keys the page is there for (Download, on a phone).
+  // There it comes once a scroll has taken them from under its place. `tall`: how much it covers.
+  function coversKey(tall) {
+    var top = window.innerHeight - tall;
+    if (document.documentElement.scrollHeight <= window.innerHeight) return false;
+    return Array.prototype.some.call(document.querySelectorAll('.pg-key, .pg-alt, [data-track="download_click"]'), function (key) {
+      var r = key.getBoundingClientRect();
+      return r.height > 0 && r.top < window.innerHeight && r.bottom > top;
+    });
+  }
 
   // `from` is what held the keyboard when a visitor asked for the box again: the box is first in
   // the page and they may be far below it, so it takes the focus and gives it back afterwards.
@@ -179,14 +191,9 @@
     box.setAttribute('aria-label', t('title'));
     box.tabIndex = -1;
 
-    var top = document.createElement('div');
-    top.className = 'xc-top';
-
-    var h = document.createElement('h2');
-    h.textContent = t('title');
-
     var p = document.createElement('p');
-    p.textContent = t('body');
+    var words = document.createElement('span');
+    words.textContent = t('body') + ' ';
 
     var row = document.createElement('div');
     row.className = 'xc-row';
@@ -207,9 +214,14 @@
     link.href = '/privacy.html';
     link.textContent = t('more');
 
+    // Its height, for what else stands on the bottom edge: the demo's badge lay over its words.
+    var root = document.documentElement.style;
+    var sized = typeof ResizeObserver === 'function' ? new ResizeObserver(function () { root.setProperty('--xc-h', box.offsetHeight + 'px'); }) : null;
+
     function close(granted) {
       pushConsent(granted);
       remember(granted ? 'granted' : 'denied');
+      if (sized) { sized.disconnect(); root.removeProperty('--xc-h'); }
       box.remove();
       if (from && from.isConnected) from.focus();
       // Anything waiting for the choice (the promo banners in promo.js) can start now, instead of
@@ -222,21 +234,29 @@
 
     row.appendChild(no);
     row.appendChild(yes);
-    top.appendChild(h);
-    top.appendChild(link);
-    box.appendChild(top);
+    p.appendChild(words);
+    p.appendChild(link);
     box.appendChild(p);
     box.appendChild(row);
     // First in the page: the box is fixed, so this only decides the keyboard's order, where it
     // would otherwise be the last stop after the whole page.
     document.body.insertBefore(box, document.body.firstChild);
+    if (sized) sized.observe(box);
+    var tall = box.offsetHeight;
     if (from) box.focus();
+    else if (coversKey(tall)) {
+      box.hidden = true;
+      window.addEventListener('scroll', function free() {
+        if (coversKey(tall)) return;
+        box.hidden = false;
+        window.removeEventListener('scroll', free);
+      }, { passive: true });
+    }
 
     // Re-translate live if the visitor switches language while it is open.
     document.addEventListener('xenon:lang', function () {
       box.setAttribute('aria-label', t('title'));
-      h.textContent = t('title');
-      p.textContent = t('body');
+      words.textContent = t('body') + ' ';
       no.textContent = t('reject');
       yes.textContent = t('accept');
       link.textContent = t('more');

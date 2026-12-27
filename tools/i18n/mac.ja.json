@@ -4,7 +4,7 @@
     "meta.desc": "Xeneon EdgeはMacでも使えます。Xenonは、そこにウィジェットを表示する無料アプリです。設定の手順、タッチに必要なもの、macOSでできないことを紹介します。",
     "mac.h1": "macOS 版 Xenon",
     "mac.lede": "Xenon は、Xeneon Edge、余ったモニター、Mac のデスクトップにウィジェットを表示する無料アプリです。このページでは、Mac で動くもの、動かないもの、インストールと削除の方法を紹介します。",
-    "mac.updated": "最終更新: 2026年12月21日",
+    "mac.updated": "最終更新: 2026年12月27日",
     "mac.jump.who": "こんな方に",
     "mac.jump.get": "ダウンロード",
     "mac.jump.first": "初回起動",
@@ -30,8 +30,6 @@
     "mac.h.first": "初回起動",
     "mac.h.notarized": "Xenon を初めて開く",
     "mac.nz.p1": "バージョン 5.0 から、Xenon は Apple Developer ID で署名され、Apple の公証を受けています。そのため macOS は開く前にアプリを確認できます。",
-    "mac.nz.1": ".dmg を開き、<strong>Xenon</strong> を <strong>アプリケーション</strong> にドラッグしてから開きます。",
-    "mac.nz.2": "インターネットからダウンロードしたアプリを開くかどうか、macOS が一度だけ確認します。<strong>開く</strong> をクリックします。",
     "mac.nz.p2": "macOS が Xenon を確認できないと表示する場合、そのコピーは 5.0 より前のものです。このページから最新の .dmg をダウンロードして、そちらを開いてください。",
     "mac.nz.p3": "4.11.13 までのバージョンは、プロジェクト独自の証明書で署名されており、公証は受けていませんでした。5.0 で署名が変わるため、アップデート後に macOS が、フルディスクアクセス、アクセシビリティ、画面収録など、すでに許可した権限をもう一度求めることがあります。<strong>システム設定</strong> の <strong>プライバシーとセキュリティ</strong> で、もう一度許可してください。",
     "mac.h.setup": "ダッシュボードのエンジンのセットアップ",
@@ -143,6 +141,16 @@
     "ld.a5": "~/Library/Application Support/Xenon にある UNINSTALL.command をダブルクリックし、求められたら REMOVE と入力します。アプリ、ログイン項目、ローカルサーバー、データ、インストールフォルダーが削除されます。",
     "mac.pic.alt": "Xenon のダッシュボード。音楽、カレンダー、システムのグラフを1ページに表示",
     "mac.pic.cap": "ブラウザのデモのダッシュボードです。表示されている値は Windows PC のサンプルデータで、Mac では同じタイルに Mac 自身の値が表示されます。",
-    "mac.who.desk": "<strong>デスクトップ。</strong>今ある画面にウィジェットを置けます。<a href=\"/single-screen.html\">1画面で使う Xenon</a>をご覧ください。"
+    "mac.who.desk": "<strong>デスクトップ。</strong>今ある画面にウィジェットを置けます。<a href=\"/single-screen.html\">1画面で使う Xenon</a>をご覧ください。",
+    "mac.h.install": "3 ステップでインストール",
+    "mac.pic.open": "ファイルを開く",
+    "mac.pic.apps": "アプリケーション",
+    "mac.pic.setup": "Xenon をセットアップしています",
+    "mac.s1.h": "ファイルを開く",
+    "mac.s1.p": "ブラウザー右上のダウンロード一覧にあります。",
+    "mac.s2.h": "Xenon を「アプリケーション」へドラッグ",
+    "mac.s2.p": "次に、そこから開きます。確認が出たら <strong>開く</strong> を押してください。",
+    "mac.s3.h": "設定は自動で進みます",
+    "mac.s3.p": "1 分ほどで準備が終わり、使い方を聞いてきます。"
   }
 }

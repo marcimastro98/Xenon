@@ -86,7 +86,9 @@
 </style>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/steps.css">
 <script src="/chrome.js" defer></script>
+<script src="/steps.js" defer></script>
 </head>
 <body data-sheet="apple">
 
@@ -131,13 +133,41 @@
         <h1 id="pg-h"><span data-i18n="mac.h1">Xenon su macOS</span></h1>
         <p class="lede" data-i18n="mac.lede">Xenon è un'app gratuita che mette i widget su uno Xeneon Edge, su un monitor in più o sulla scrivania del tuo Mac. Questa pagina elenca cosa funziona su un Mac, cosa no, e come installarlo e rimuoverlo.</p>
         <div class="pg-act">
-          <a class="pg-key" data-for="macos" href="#get" data-xl="ctamac">Scarica per macOS</a>
+          <a class="pg-key" data-for="macos" href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-macOS-universal.dmg" data-track="download_click" data-track-location="page_top" data-xl="ctamac">Scarica per macOS</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">Provalo nel browser</a>
         </div>
-        <p class="updated" data-i18n="mac.updated">Ultimo aggiornamento: 21 dicembre 2026</p>
+        <p class="updated" data-i18n="mac.updated">Ultimo aggiornamento: 27 dicembre 2026</p>
       </div>
       <figure class="pg-pic"><img src="/images/home/monitor.webp" width="1600" height="900" fetchpriority="high" decoding="async" alt="La dashboard di Xenon: musica, calendario e grafici di sistema su una sola pagina" data-i18n-alt="mac.pic.alt"><figcaption data-i18n="mac.pic.cap">La dashboard nella demo nel browser. Le letture sono dati di esempio di un PC Windows; su un Mac gli stessi riquadri mostrano le letture del Mac.</figcaption></figure>
     </div>
+  </section>
+  <section class="do-in" id="install" aria-labelledby="do-h">
+    <h2 id="do-h" data-i18n="mac.h.install">Si installa in tre passi</h2>
+    <ol class="do">
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-get">
+          <div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>
+          <div class="sc-pop"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async"><b>Xenon-macOS-universal.dmg</b><span class="sc-load"><i></i></span><span class="sc-open" data-i18n="mac.pic.open">Apri file</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="mac.s1.h">Apri il file</strong><p data-i18n="mac.s1.p">È nei download del browser, in alto a destra.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-mac">
+          <div class="sc-app"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async">Xenon</div>
+          <div><svg class="sc-dir" viewBox="0 0 64 64"><path fill="#2E8FD8" d="M6 12h20l6 7h26v34H6z"/><path fill="#6CC4FA" d="M6 24h52v29H6z"/></svg><span data-i18n="mac.pic.apps">Applicazioni</span></div>
+          <svg class="sc-to" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="mac.s2.h">Trascina Xenon in Applicazioni</strong><p data-i18n-html="mac.s2.p">Poi aprilo da lì. Se il Mac chiede conferma, premi <strong>Apri</strong>.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-bit">
+          <img src="/images/steps/bit-setup.svg" width="80" height="76" alt="" loading="lazy" decoding="async"><b data-i18n="mac.pic.setup">Configurazione di Xenon</b><span class="sc-load is-app"><i></i></span>
+        </div></div>
+        <div><strong data-i18n="mac.s3.h">Si configura da solo</strong><p data-i18n="mac.s3.p">In circa un minuto è pronto e ti chiede come vuoi usarlo.</p></div>
+      </li>
+    </ol>
   </section>
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
@@ -186,10 +216,6 @@
     <h2 id="first" data-i18n="mac.h.first">Primo avvio</h2>
     <h3 data-i18n="mac.h.notarized">Aprire Xenon la prima volta</h3>
     <p data-i18n="mac.nz.p1">Dalla versione 5.0 Xenon è firmata con un Apple Developer ID e notarizzata da Apple, quindi macOS può verificarla prima di aprirla.</p>
-    <ol>
-      <li data-i18n-html="mac.nz.1">Apri il .dmg e trascina <strong>Xenon</strong> in <strong>Applicazioni</strong>, poi aprila.</li>
-      <li data-i18n-html="mac.nz.2">macOS chiede una volta se vuoi aprire un'app scaricata da internet. Clicca <strong>Apri</strong>.</li>
-    </ol>
     <p data-i18n="mac.nz.p2">Se macOS dice che non può verificare Xenon, quella copia è precedente alla 5.0. Scarica l'ultimo .dmg da questa pagina e apri quello.</p>
     <p data-i18n-html="mac.nz.p3">Le versioni fino alla 4.11.13 erano firmate con un certificato del progetto e non erano notarizzate. Poiché con la 5.0 la firma cambia, dopo l'aggiornamento macOS può chiedere di nuovo permessi che avevi già dato, come Accesso completo al disco, Accessibilità e Registrazione schermo. Consentili di nuovo in <strong>Impostazioni di Sistema</strong>, <strong>Privacy e sicurezza</strong>.</p>
 

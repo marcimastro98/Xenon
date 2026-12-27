@@ -18,7 +18,7 @@
     "pio.winring0.p1": "長年、多くのハードウェアモニターは WinRing0 を使ってきました。PC 上のどのプログラムにもハードウェアのポートとレジスタへの直接アクセスを与える古いドライバーです。それが問題で、悪意のあるプログラムも同じ扉を通れます。Microsoft Defender は現在これを <code>HackTool:Win32/Winring0</code> として検出し隔離するため、多くのファンやセンサーのアプリで突然警告が出るようになりました。",
     "pio.winring0.p2": "LibreHardwareMonitor、Fan Control、OpenRGB などは PawnIO に移行しました。Xenon が WinRing0 を同梱したことは一度もありません。",
     "pio.h.xenon": "Xenon が PawnIO を入れる理由",
-    "pio.xenon.p1": "Windows では、Xenon は LibreHardwareMonitor を通して CPU とディスクの温度を読みます。LibreHardwareMonitor がセンサーに届くには PawnIO が必要です。<strong>センサーをインストール</strong> を押すと、Xenon は Microsoft のパッケージマネージャー winget から <code>namazso.PawnIO</code> というパッケージとして PawnIO を入手するので、ファイルは私たちではなく開発者本人から届きます。",
+    "pio.xenon.p1": "Windows では、Xenon は LibreHardwareMonitor を通して CPU とディスクの温度を読みます。LibreHardwareMonitor がセンサーに届くには PawnIO が必要です。「設定 → パフォーマンス」で <strong>オンにする</strong> を押すと、Xenon は Microsoft のパッケージマネージャー winget から <code>namazso.PawnIO</code> というパッケージとして PawnIO を入手するので、ファイルは私たちではなく開発者本人から届きます。",
     "pio.xenon.p2": "ドライバーのインストールには管理者の確認が必要です。拒否しても Xenon は動き、温度が表示されないだけです。Xenon 自体が管理者として動くことはなく、小さなサービスがセンサーを読んでその値を渡します。古い PawnIO がすでに入っている場合は winget upgrade namazso.PawnIO で更新してください。古いバージョンでは CPU の一部の値が空になるためです。",
     "pio.xenon.p3": "macOS と Linux には PawnIO はありません。Mac では <code>macmon</code> から、Linux ではカーネル自身のセンサーから温度を読みます。",
     "pio.h.anticheat": "PawnIO とアンチチート",

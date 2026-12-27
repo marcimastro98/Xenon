@@ -86,7 +86,9 @@
 </style>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/steps.css">
 <script src="/chrome.js" defer></script>
+<script src="/steps.js" defer></script>
 </head>
 <body data-sheet="apple">
 
@@ -131,13 +133,41 @@
         <h1 id="pg-h"><span data-i18n="mac.h1">macOS 上的 Xenon</span></h1>
         <p class="lede" data-i18n="mac.lede">Xenon 是一款免费应用，可以把小组件放到 Xeneon Edge、闲置显示器或 Mac 自己的桌面上。本页列出在 Mac 上哪些功能可用、哪些不可用，以及如何安装和卸载。</p>
         <div class="pg-act">
-          <a class="pg-key" data-for="macos" href="#get" data-xl="ctamac">下载 macOS 版</a>
+          <a class="pg-key" data-for="macos" href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-macOS-universal.dmg" data-track="download_click" data-track-location="page_top" data-xl="ctamac">下载 macOS 版</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">在浏览器中试用</a>
         </div>
-        <p class="updated" data-i18n="mac.updated">最后更新：2026年12月21日</p>
+        <p class="updated" data-i18n="mac.updated">最后更新：2026年12月27日</p>
       </div>
       <figure class="pg-pic"><img src="/images/home/monitor.webp" width="1600" height="900" fetchpriority="high" decoding="async" alt="Xenon 仪表盘：音乐、日历和系统图表都在一个页面上" data-i18n-alt="mac.pic.alt"><figcaption data-i18n="mac.pic.cap">浏览器演示中的仪表盘。其中的读数是一台 Windows 电脑的示例数据；在 Mac 上，同样的磁贴显示 Mac 自己的读数。</figcaption></figure>
     </div>
+  </section>
+  <section class="do-in" id="install" aria-labelledby="do-h">
+    <h2 id="do-h" data-i18n="mac.h.install">三步安装</h2>
+    <ol class="do">
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-get">
+          <div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>
+          <div class="sc-pop"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async"><b>Xenon-macOS-universal.dmg</b><span class="sc-load"><i></i></span><span class="sc-open" data-i18n="mac.pic.open">打开文件</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="mac.s1.h">打开文件</strong><p data-i18n="mac.s1.p">它在浏览器右上角的下载列表里。</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-mac">
+          <div class="sc-app"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async">Xenon</div>
+          <div><svg class="sc-dir" viewBox="0 0 64 64"><path fill="#2E8FD8" d="M6 12h20l6 7h26v34H6z"/><path fill="#6CC4FA" d="M6 24h52v29H6z"/></svg><span data-i18n="mac.pic.apps">应用程序</span></div>
+          <svg class="sc-to" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="mac.s2.h">把 Xenon 拖到“应用程序”</strong><p data-i18n-html="mac.s2.p">然后从那里打开。如果 Mac 要求确认，点<strong>打开</strong>。</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-bit">
+          <img src="/images/steps/bit-setup.svg" width="80" height="76" alt="" loading="lazy" decoding="async"><b data-i18n="mac.pic.setup">正在设置 Xenon</b><span class="sc-load is-app"><i></i></span>
+        </div></div>
+        <div><strong data-i18n="mac.s3.h">它会自动完成设置</strong><p data-i18n="mac.s3.p">大约一分钟就准备好，然后会问你想怎么使用。</p></div>
+      </li>
+    </ol>
   </section>
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
@@ -186,10 +216,6 @@
     <h2 id="first" data-i18n="mac.h.first">首次启动</h2>
     <h3 data-i18n="mac.h.notarized">第一次打开 Xenon</h3>
     <p data-i18n="mac.nz.p1">从 5.0 版起，Xenon 使用 Apple Developer ID 签名，并经过 Apple 公证，所以 macOS 能在打开前检查它。</p>
-    <ol>
-      <li data-i18n-html="mac.nz.1">打开 .dmg，把 <strong>Xenon</strong> 拖到<strong>应用程序</strong>，然后打开它。</li>
-      <li data-i18n-html="mac.nz.2">macOS 会询问一次是否要打开从互联网下载的应用。点击<strong>打开</strong>。</li>
-    </ol>
     <p data-i18n="mac.nz.p2">如果 macOS 提示无法检查 Xenon，说明这份副本早于 5.0。请从本页下载最新的 .dmg，打开那一份。</p>
     <p data-i18n-html="mac.nz.p3">4.11.13 及更早的版本使用项目自己的证书签名，没有经过公证。由于 5.0 的签名发生了变化，更新后 macOS 可能会再次请求你已经授予的权限，例如完全磁盘访问权限、辅助功能和屏幕录制。请在<strong>系统设置</strong>的<strong>隐私与安全性</strong>中重新允许。</p>
 

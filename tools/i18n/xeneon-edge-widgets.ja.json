@@ -12,10 +12,9 @@
     "ld.a4": "はい。個人利用は無料で、ソースは非商用ライセンスで GitHub に公開されています。サポーターは、アプリに入っている「歌詞」と「開発者向けクリーンアップ」の2つのウィジェットと、毎月サポーター向けに出るテーマやウィジェットも使えます。",
     "edge.h1": "Xeneon Edge のウィジェット",
     "edge.lede": "Edge は良い画面ですが、ウィジェットの種類は多くありません。Xenon はその形に合わせて作られた無料のダッシュボードです。自分の手で並べるページ、PC を実際に操作するコントロール、ゲームのフォーカスを奪わないタッチを備え、iCUE があってもなくても動きます。",
-    "edge.updated": "最終更新: 2026年11月8日",
+    "edge.updated": "最終更新: 2026年12月27日",
     "edge.jump.icue": "iCUE でできること",
     "edge.jump.xenon": "Xenon で加わること",
-    "edge.jump.install": "使い方と設定",
     "edge.jump.honest": "試す前に知っておくこと",
     "edge.jump.faq": "質問",
     "edge.h.icue": "Edge が最初からできること",
@@ -32,9 +31,6 @@
     "edge.add.catalog": "<strong>コミュニティのカタログ。</strong> ほかのオーナーが共有したテーマ、ウィジェットパック、ページのレイアウト一式を、コード1つでインストールできます。",
     "edge.xenon.privacy": "ダッシュボードは PC 上で動き、アカウントはありません。設定、ファイル、センサーの値は PC に残ります。アプリはアップデートの確認、カタログの読み込み、1日1回のお知らせファイルの取得を行い、匿名のバージョン集計を送ります（設定のスイッチひとつでオフにできます）。それ以外がオンラインにつながるのは、天気や AI サービスのように自分でオンにした機能のときだけです。",
     "edge.h.install": "Edge での使い方と設定",
-    "edge.install.1": "<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\">Xenon-Setup-x64.exe</a> をダウンロードして実行します。ネイティブアプリがインストールされます。",
-    "edge.install.2": "アプリが開き、ダッシュボードのエンジンがまだないことを確認すると <strong>Complete setup</strong> を表示します。一度押してください。Node.js、センサーの読み取り機能、ログイン時に起動するタスクがインストールされ、その様子はウィンドウで確認できます。",
-    "edge.install.3": "Xenon は初めて開いたとき、どの画面で使うかを確認します。Edge を選んでください。ディスプレイの変更やスリープのあとも、その画面に固定されたままです。",
     "edge.install.4": "iCUE を使いたい場合: iCUE で <code>http://127.0.0.1:3030/</code> を指す Web ウィジェットを追加すると、そのパネルに Xenon が表示されます。",
     "edge.h.honest": "試す前に知っておくこと",
     "edge.honest.p1": "注意点が2つあります。1つ目に、Windows のインストーラーには署名があるので Windows には確認済みの発行元が表示されますが、Microsoft は評価を時間をかけて付与するため、しばらくは SmartScreen が警告することがあります。<strong>詳細情報</strong> をクリックし、<strong>実行</strong> を押してください。<a href=\"faq.html#warnings\">ファイルを自分で確認する方法は FAQ で説明しています</a>。2つ目に、Xenon は Windows を中心に作られています。macOS 版と Linux 版もありますが、Edge 向けの部分（専用のタッチジェスチャー、仮想セカンドスクリーン、iCUE のライティング）は Windows のみです。",
@@ -70,6 +66,14 @@
     "edge.h.icuewidgets": "iCUEのウィジェットもそのまま使えます",
     "edge.icuewidgets.p1": "iCUE用に作られたウィジェットはXenonでも動きます。Xenonで「設定」→「コミュニティウィジェット」→<strong>「iCUEから読み込む」</strong>を開くと、このPCのiCUEにあるウィジェット（自分で追加したものとiCUE付属のもの）が一覧で出ます。<code>.icuewidget</code>ファイルを開くこともできます。インストールの前に、各ウィジェットのどこが動かないかを表示し、そのあとXenonのウィジェットと同じように、読み取る内容を先に確認してからインストールします。",
     "edge.icuewidgets.p2": "センサー、音楽、FPS、時計、天気、通知のウィジェットは設定ごと動きます。どれもタイルに一番近いiCUEの画面サイズで描かれるので、iCUEと同じ見た目になります。持ってこられないのは、Stream DeckウィジェットとCORSAIRキーボードのダイヤルやキーです。iCUE側は何も変わらず、ウィジェットもそのまま残ります。",
-    "edge.jump.icuewidgets": "iCUEのウィジェット"
+    "edge.jump.icuewidgets": "iCUEのウィジェット",
+    "edge.pic.open": "ファイルを開く",
+    "edge.pic.go": "続ける",
+    "edge.s1.h": "PC に Xenon をインストール",
+    "edge.s1.p": "ダウンロードしたファイルを開きます。<span data-dl-win>最後まで「次へ」を押します。Windows に止められたら <strong>詳細情報</strong>、続いて <strong>実行</strong> を押します。</span>",
+    "edge.s2.h": "ダッシュボードを Edge に置く",
+    "edge.s2.p": "Xenon が Edge を見つけて、もう選んでいます。<strong>続ける</strong> を押してください。スリープや画面の変更のあともそのままです。",
+    "edge.s3.h": "何に使うかを選ぶ",
+    "edge.s3.p": "ゲーム、配信、仕事、PC の監視。それぞれに合ったウィジェットで始まり、あとから全部変えられます。"
   }
 }

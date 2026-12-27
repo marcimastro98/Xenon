@@ -70,6 +70,7 @@
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/steps.css">
 <style>
   /* ── The two routes, side by side ─────────────────────────────── */
   .routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 28px 0 8px; }
@@ -123,6 +124,7 @@
   }
 </style>
 <script src="/chrome.js" defer></script>
+<script src="/steps.js" defer></script>
 </head>
 <body data-sheet="violet">
 
@@ -173,6 +175,33 @@
       </div>
       <figure class="pg-pic fit"><img src="/images/home/screen-phone.webp" width="320" height="693" fetchpriority="high" decoding="async" alt="The Xenon dashboard on a phone: music, game performance and system readings, with a menu at the bottom" data-i18n-alt="ph.pic.alt"><figcaption data-i18n="ph.cap.phone">Phone: tiles stacked, dock at the bottom</figcaption></figure>
     </div>
+  </section>
+  <section class="do-in" id="install" aria-labelledby="do-h">
+    <h2 id="do-h" data-i18n="ph.h.install">Set it up in three steps</h2>
+    <ol class="do">
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-get">
+          <div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>
+          <div class="sc-pop"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async"><b data-dl-file>Xenon-Setup-x64.exe</b><span class="sc-load"><i></i></span><span class="sc-open" data-i18n="ph.pic.open">Open file</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="ph.do.s1.h">Install Xenon on the PC</strong><p data-i18n="ph.do.s1.p">Download it and open the file. In a couple of minutes it is ready.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-code">
+          <div class="sc-pc"><img class="sc-qr" src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><span class="sc-next" data-i18n="ph.pic.go">Show the code</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="ph.do.s2.h">Show the code on the PC</strong><p data-i18n-html="ph.do.s2.p">When Xenon asks how you want to use it, choose the phone, then <strong>Show the code</strong>. Already installed? It is in Settings, <strong>Phone</strong>.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-in">
+          <div class="sc-dev"><img src="/images/steps/phone.webp" width="300" height="649" alt="" loading="lazy" decoding="async"><div class="sc-cam"><img src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><i></i><u></u></div></div>
+        </div></div>
+        <div><strong data-i18n="ph.do.s3.h">Scan it with the phone</strong><p data-i18n-html="ph.do.s3.p">Open the camera, tap the link that appears, then <strong>Connect</strong>. The dashboard opens in the browser.</p></div>
+      </li>
+    </ol>
+    <p class="do-help" data-i18n-html="ph.do.help">Both have to be on the same Wi-Fi. If Windows asks about Node.js, press <strong>Allow</strong>: it is Xenon.</p>
   </section>
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
@@ -250,26 +279,16 @@
     <h2 id="at-home" data-i18n="ph.h.home">At home, in thirty seconds</h2>
     <ol class="steps">
       <li>
-        <h3 data-i18n="ph.s1.h">Open Settings, then Phone, on the PC</h3>
-        <p data-i18n-html="ph.s1.p">Everything you need is in one panel, under <strong>Phone access</strong>. Shortcut: the first time Xenon opens it asks which screen you want it on: pick <strong>my phone or tablet</strong> there and it brings you straight to this panel with these same steps open inside it. The <strong>Step-by-step guide</strong> button at the top of the panel opens them again whenever you want.</p>
+        <h3 data-i18n="ph.s1.h">In Settings, Phone, press “Connect your phone or tablet”</h3>
+        <p data-i18n="ph.s1.p">The first time Xenon opens, it is also one of the answers to how you want to use it.</p>
       </li>
       <li>
-        <h3 data-i18n="ph.s2.h">Turn on “Allow access from other devices”</h3>
-        <p data-i18n="ph.s2.p">It is off until you turn it on. While it is off, Xenon replies to this PC and to nothing else. If something scans your network, it gets the same reply a version of Xenon without this feature would give, so there is no way to tell the feature is there.</p>
-        <div class="ui">
-          <div class="ui-row">
-            <span class="sw on"></span>
-            <span class="ui-txt"><strong data-i18n="ph.s2.sw">Allow access from other devices</strong><span data-i18n="ph.s2.swsub">While this is off, Xenon replies only to this PC.</span></span>
-          </div>
-        </div>
+        <h3 data-i18n="ph.s2.h">Press “Show the code”</h3>
+        <p data-i18n="ph.s2.p">Until you press it, Xenon answers only to this PC. Then a QR code appears, with an address and an eight character code to type by hand if the camera does not read it. It is an invitation, not a password: it lasts three minutes and stops working after a few wrong tries.</p>
       </li>
       <li>
-        <h3 data-i18n="ph.s3.h">Press “Add device”</h3>
-        <p data-i18n="ph.s3.p">The PC shows a QR code with an eight character code under it. It is an invitation, not a password. It lasts three minutes, and it stops working after a few wrong tries.</p>
-      </li>
-      <li>
-        <h3 data-i18n="ph.s4.h">Point the phone camera at it</h3>
-        <p data-i18n="ph.s4.p">The dashboard opens in the phone browser. That is the whole setup. Nothing was installed, and the code never reached a server, because it travels in the part of the address that browsers keep to themselves.</p>
+        <h3 data-i18n="ph.s3.h">Point the phone camera at it</h3>
+        <p data-i18n-html="ph.s3.p">Tap the link that appears, then <strong>Connect</strong>. The dashboard opens in the phone’s browser, and that is the whole setup. The code never reaches a server, because it travels in the part of the address that browsers keep to themselves.</p>
       </li>
     </ol>
     <p class="note" data-i18n="ph.home.note">Both devices have to be on the same Wi-Fi. If your router has client isolation turned on, or you are on the guest network, they can be on the same Wi-Fi and still not see each other.</p>
@@ -280,11 +299,11 @@
 
     <div class="card accent">
       <h3 data-i18n="ph.card.h">Press one button and Xenon does the rest</h3>
-      <p data-i18n-html="ph.card.1">In the same panel, under <strong>Secure access, also away from home</strong>, there is a button that installs Tailscale, opens the sign in page, waits for you to finish, and then starts the secure connection on its own.</p>
+      <p data-i18n-html="ph.card.1">In the same panel, under <strong>Secure access, including away from home</strong>, there is a button that installs Tailscale, opens the sign in page, waits for you to finish, and then starts the secure connection on its own.</p>
       <div class="ui">
         <div class="ui-row">
           <span class="sw on"></span>
-          <span class="ui-txt"><strong data-i18n="ph.card.sw">Secure access, also away from home</strong><span data-i18n="ph.card.swsub">Uses Tailscale with HTTPS. Turns on the installable app, the microphone and notifications.</span></span>
+          <span class="ui-txt"><strong data-i18n="ph.card.sw">Secure access, including away from home</strong><span data-i18n="ph.card.swsub">Uses Tailscale with HTTPS. Turns on the installable app, the microphone and notifications.</span></span>
         </div>
         <div class="ui-row"><span class="ui-btn" data-i18n="ph.card.btn">Set it up for me</span></div>
       </div>
@@ -306,7 +325,7 @@
       </li>
       <li>
         <h3 data-i18n="ph.t4.h">Pair the phone again on the new address</h3>
-        <p data-i18n-html="ph.t4.p">Press <strong>Add device</strong> and scan again. The browser ties a pairing to the address it was made on, so a phone paired on the home address is not paired on the secure one. After this you only need the new address. It works at home and away.</p>
+        <p data-i18n-html="ph.t4.p">Press <strong>Connect your phone or tablet</strong> and scan again. The browser ties a pairing to the address it was made on, so a phone paired on the home address is not paired on the secure one. After this you only need the new address. It works at home and away.</p>
       </li>
       <li>
         <h3 data-i18n="ph.t5.h">Add it to the home screen</h3>

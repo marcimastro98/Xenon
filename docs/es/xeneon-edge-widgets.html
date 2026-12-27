@@ -71,7 +71,9 @@
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/steps.css">
 <script src="/chrome.js" defer></script>
+<script src="/steps.js" defer></script>
 </head>
 <body data-sheet="yellow">
 
@@ -119,10 +121,41 @@
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Descargar para Windows</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">Pruébalo en el navegador</a>
         </div>
-        <p class="updated" data-i18n="edge.updated">Última actualización: 8 de noviembre de 2026</p>
+        <p class="updated" data-i18n="edge.updated">Última actualización: 27 de diciembre de 2026</p>
       </div>
       <figure class="pg-pic"><img src="/images/home/edge-liquid-1440.webp" width="1440" height="405" fetchpriority="high" decoding="async" alt="El panel de Xenon en la pantalla ancha de una Xeneon Edge: música, calendario y gráficos del sistema" data-i18n-alt="edge.pic.alt"></figure>
     </div>
+  </section>
+  <section class="do-in" id="install" aria-labelledby="do-h">
+    <h2 id="do-h" data-i18n="edge.h.install">Cómo configurarlo en el Edge</h2>
+    <ol class="do">
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-get">
+          <div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>
+          <div class="sc-pop"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async"><b data-dl-file>Xenon-Setup-x64.exe</b><span class="sc-load"><i></i></span><span class="sc-open" data-i18n="edge.pic.open">Abrir archivo</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="edge.s1.h">Instala Xenon en el PC</strong><p data-i18n-html="edge.s1.p">Descárgalo y abre el archivo. <span data-dl-win>Pulsa Siguiente hasta el final. Si antes Windows lo bloquea, elige <strong>Más información</strong> y luego <strong>Ejecutar de todas formas</strong>.</span></p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-ask">
+          <div class="sc-mon"><img src="/images/steps/desk.webp" width="1280" height="720" alt="" loading="lazy" decoding="async"></div>
+          <div class="sc-strip"><img src="/images/steps/start.webp" width="1600" height="450" alt="" loading="lazy" decoding="async"></div>
+          <span class="sc-next" data-i18n="edge.pic.go">Continuar</span>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="edge.s2.h">Pon el panel en el Edge</strong><p data-i18n-html="edge.s2.p">Xenon ya lo ha encontrado y elegido: pulsa <strong>Continuar</strong>. El panel se queda ahí después de la suspensión y aunque cambien las pantallas.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-uses">
+          <div class="sc-picks"><span>Work<i>Work</i></span><span>Streaming<i>Streaming</i></span><span>Gaming<i>Gaming</i></span></div>
+          <div class="sc-strip"><img src="/images/steps/work.webp" width="1280" height="360" alt="" loading="lazy" decoding="async"><img src="/images/steps/streaming.webp" width="1280" height="360" alt="" loading="lazy" decoding="async"><img src="/images/steps/gaming.webp" width="1280" height="360" alt="" loading="lazy" decoding="async"></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="edge.s3.h">Di para qué lo usas</strong><p data-i18n="edge.s3.p">Juegos, streaming, trabajo o control del PC: cada uno empieza con sus widgets, y luego puedes cambiarlo todo.</p></div>
+      </li>
+    </ol>
+    <p class="do-help" data-i18n-html="edge.install.4">Si prefieres iCUE: añade en iCUE un widget web que apunte a <code>http://127.0.0.1:3030/</code> y Xenon llenará el panel.</p>
   </section>
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
@@ -131,7 +164,6 @@
       <a href="#xenon" data-i18n="edge.jump.xenon">Lo que añade Xenon</a>
       <a href="#widgets" data-i18n="edge.jump.widgets">Los widgets</a>
       <a href="#icue-widgets" data-i18n="edge.jump.icuewidgets">Tus widgets de iCUE</a>
-      <a href="#install" data-i18n="edge.jump.install">Configurarlo</a>
       <a href="#honest" data-i18n="edge.jump.honest">Antes de probarlo</a>
       <a href="#faq" data-i18n="edge.jump.faq">Preguntas</a>
     </nav>
@@ -166,14 +198,6 @@
     <h2 id="icue-widgets" data-i18n="edge.h.icuewidgets">Tus widgets de iCUE vienen contigo</h2>
     <p data-i18n-html="edge.icuewidgets.p1">Los widgets hechos para iCUE también funcionan en Xenon. En Xenon abre Ajustes, Widgets de la comunidad, <strong>Importar de iCUE</strong>: muestra los widgets que iCUE tiene en este PC, los que añadiste y los que trae, o abre un archivo <code>.icuewidget</code>. Antes de instalar te dice qué parte de cada widget no funcionará, y luego lo instala como cualquier widget de Xenon, pidiendo antes lo que puede leer.</p>
     <p data-i18n="edge.icuewidgets.p2">Funcionan los widgets de sensores, música, FPS, relojes, tiempo y notificaciones, con sus propios ajustes, y cada uno se dibuja al tamaño de pantalla de iCUE más parecido a su recuadro, así se ve como en iCUE. No pueden venir el widget de Stream Deck ni las ruedas y teclas de los teclados CORSAIR. En iCUE no cambia nada y los widgets siguen allí.</p>
-
-    <h2 id="install" data-i18n="edge.h.install">Cómo configurarlo en el Edge</h2>
-    <ol>
-      <li data-i18n-html="edge.install.1">Descarga <a href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe">Xenon-Setup-x64.exe</a> y ejecútalo. Instala la app nativa.</li>
-      <li data-i18n-html="edge.install.2">La app se abre, ve que todavía no hay motor del panel y muestra el botón <strong>Complete setup</strong>. Púlsalo una vez. Instala Node.js, los lectores de sensores y la tarea de inicio de sesión, en una ventana que puedes leer.</li>
-      <li data-i18n="edge.install.3">La primera vez que se abre, Xenon te pregunta en qué pantalla debe quedarse. Elige el Edge. Se queda fijado ahí aunque cambien las pantallas o el PC entre en suspensión.</li>
-      <li data-i18n-html="edge.install.4">Si prefieres iCUE: añade en iCUE un widget web que apunte a <code>http://127.0.0.1:3030/</code> y Xenon llenará el panel.</li>
-    </ol>
 
     <h2 id="honest" data-i18n="edge.h.honest">Antes de probarlo</h2>
     <p data-i18n-html="edge.honest.p1">Dos advertencias. Primero, el instalador de Windows está firmado, así que Windows muestra un editor verificado, pero SmartScreen puede seguir avisando durante un tiempo, porque Microsoft va otorgando reputación poco a poco: haz clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todas formas</strong>. <a href="/es/faq.html#warnings">Las preguntas frecuentes explican cómo verificar el archivo por tu cuenta</a>. Segundo, Xenon está pensado primero para Windows. Hay versiones para macOS y Linux, y las partes específicas del Edge (el gesto táctil reservado, la segunda pantalla virtual, la iluminación de iCUE) son solo para Windows.</p>

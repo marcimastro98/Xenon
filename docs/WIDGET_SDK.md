@@ -1456,11 +1456,13 @@ if (m.type === 'data' && m.stream === 'perf') {
     //   low01Fps: 48.9, cpuAvg: 41, gpuAvg: 96, cpuTempMax: 78, gpuTempMax: 71,
     //   deltaAvgFps: 12.3, … }   deltaAvgFps = against the time before, same game
     // A game that runs but draws no readable frames comes as
-    // { active: false, game: 'Game.exe' }, plus reader: false when the frame
-    // reader (PresentMon) is not installed: name it instead of "no game".
-    // On Windows, from Xenon 5.1.1, access: 'signin' means Windows lets Xenon
-    // read frame rates from the next sign-in (sign out and back in), access:
-    // 'rights' that the permission is missing (Settings → Performance → Allow FPS).
+    // { active: false, game: 'Game.exe' }: name it instead of "no game".
+    // reader: false means the frame reader (PresentMon) is not installed. On
+    // Windows, access: 'rights' means Windows does not let Xenon read frame
+    // rates yet, access: 'signin' that it does from the next sign-in (restart
+    // the PC). Both of the first two are put right in Xenon: Settings →
+    // Performance → Turn on. From Xenon 5.5.1 they also come with no game
+    // running, so a tile can say it before the match.
     // From Xenon 5.3.2, past those: stopping: true when the frame reader keeps
     // ending, behind: true when another app is in front of the game, and
     // quiet: true when 20 s went by with none of these and still no frame.

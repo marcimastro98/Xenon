@@ -125,7 +125,7 @@
     "deck.h.phone": "Le Deck sur mobile ou tablette",
     "deck.phone.p1": "Les téléphones et tablettes associés sont en beta. Le dashboard s'ouvre dans le navigateur du téléphone, donc il n'y a aucune app à installer, sur Android comme sur iPhone.",
     "deck.phone.1": "Sur le PC, <a href=\"/download.html\">téléchargez Xenon</a> et terminez la configuration.",
-    "deck.phone.2": "Ouvrez Réglages → <strong>Téléphone</strong> → <strong>Accès au téléphone</strong>, activez <strong>Autoriser l'accès depuis d'autres appareils</strong> et appuyez sur <strong>Ajouter un appareil</strong>. L'ordinateur affiche un code QR.",
+    "deck.phone.2": "Ouvrez Réglages → <strong>Téléphone</strong>, cliquez sur <strong>Connectez votre téléphone ou tablette</strong>, puis sur <strong>Afficher le code</strong>. Le PC affiche un code QR.",
     "deck.phone.3": "Pointez l'appareil photo du téléphone vers le code. Le dashboard s'ouvre dans son navigateur. Ajoutez-le à l'écran d'accueil si vous souhaitez l'afficher en plein écran.",
     "deck.phone.4": "Créez les touches sur le PC et appuyez dessus sur le téléphone. Les touches qui ouvrent des programmes, lancent des scripts, tapent du texte ou envoient des raccourcis ne se créent que sur le PC.",
     "deck.phone.p2": "Chaque profil contient jusqu'à huit colonnes et huit rangées de touches, avec des pages et des dossiers pour en avoir plus. Le <a href=\"/phone.html\">guide du téléphone</a> reprend ces étapes avec des captures d'écran.",

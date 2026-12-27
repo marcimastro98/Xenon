@@ -125,7 +125,7 @@
     "deck.h.phone": "휴대폰이나 태블릿에서 쓰는 Deck",
     "deck.phone.p1": "페어링한 휴대폰과 태블릿은 베타입니다. 대시보드가 휴대폰 브라우저에서 열리므로 Android든 iPhone이든 설치할 앱이 없습니다.",
     "deck.phone.1": "PC에서 <a href=\"/download.html\">Xenon을 내려받고</a> 설정을 마칩니다.",
-    "deck.phone.2": "설정 → <strong>휴대폰</strong> → <strong>휴대폰에서 접속</strong>을 열고, <strong>다른 기기의 접속 허용</strong>을 켠 다음 <strong>기기 추가</strong>를 누르세요. PC에 QR 코드가 나타납니다.",
+    "deck.phone.2": "설정 → <strong>휴대폰</strong>을 열고 <strong>휴대폰이나 태블릿 연결</strong>을 누른 다음 <strong>코드 보기</strong>를 누르세요. PC에 QR 코드가 나타납니다.",
     "deck.phone.3": "휴대폰 카메라로 코드를 비추세요. 휴대폰 브라우저에서 대시보드가 열립니다. 전체 화면으로 쓰고 싶다면 홈 화면에 추가하세요.",
     "deck.phone.4": "키는 PC에서 만들고 휴대폰에서 누릅니다. 프로그램 열기, 스크립트 실행, 텍스트 입력, 단축키 보내기 키는 PC에서만 만들 수 있습니다.",
     "deck.phone.p2": "프로필마다 최대 8열, 8행의 키를 두고, 페이지와 폴더로 더 늘릴 수 있습니다. <a href=\"/phone.html\">휴대폰 가이드</a>에 같은 단계가 스크린샷과 함께 있습니다.",

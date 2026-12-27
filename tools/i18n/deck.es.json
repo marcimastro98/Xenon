@@ -125,7 +125,7 @@
     "deck.h.phone": "El Deck en el móvil o la tablet",
     "deck.phone.p1": "Los móviles y tablets vinculados están en beta. El panel se abre en el navegador del móvil, así que no hay ninguna app que instalar, ni en Android ni en iPhone.",
     "deck.phone.1": "En el PC, <a href=\"/download.html\">descarga Xenon</a> y termina la configuración.",
-    "deck.phone.2": "Abre Ajustes → <strong>Teléfono</strong> → <strong>Acceso desde el móvil</strong>, activa <strong>Permitir el acceso desde otros dispositivos</strong> y haz clic en <strong>Añadir dispositivo</strong>. El PC muestra un código QR.",
+    "deck.phone.2": "Abre Ajustes → <strong>Teléfono</strong>, pulsa <strong>Conecta tu teléfono o tableta</strong> y luego <strong>Mostrar el código</strong>. El PC muestra un código QR.",
     "deck.phone.3": "Apunta la cámara del móvil al código. El panel se abre en su navegador. Si lo quieres a pantalla completa, añádelo a la pantalla de inicio.",
     "deck.phone.4": "Crea las teclas en el PC y púlsalas en el móvil. Las teclas que abren programas, ejecutan scripts, escriben texto o envían atajos solo se pueden crear en el PC.",
     "deck.phone.p2": "Cada perfil admite hasta ocho columnas y ocho filas de teclas, con páginas y carpetas para tener más. La <a href=\"/phone.html\">guía del móvil</a> tiene los mismos pasos con capturas.",

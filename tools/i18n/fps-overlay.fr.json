@@ -73,7 +73,7 @@
     "fo.jump.setup": "FPS sous Windows",
     "fo.h.setup": "Afficher les FPS dans les jeux sous Windows",
     "fo.setup.1": "<a href=\"/download.html\">Téléchargez Xenon</a> pour Windows et terminez la configuration.",
-    "fo.setup.2": "Ouvrez Réglages → <strong>Performances</strong> → <strong>Mode jeu</strong> et appuyez sur <strong>Installer PresentMon</strong>. PresentMon compte les images : sans lui, Xenon reconnaît quand même vos jeux, mais n'affiche pas les FPS.",
+    "fo.setup.2": "Ouvrez Réglages → <strong>Performances</strong>, appuyez sur <strong>Activer</strong> et choisissez Oui quand Windows le demande. Xenon installe ce qu'il lui faut pour compter les images.",
     "fo.setup.3": "Demandez à Bit <strong>« affiche mes FPS sur le jeu »</strong>. Ou ouvrez Xenon avec <strong>Alt+Shift+X</strong>, allez dans <strong>Écrans</strong> et ajoutez le widget <strong>Performances en jeu</strong>.",
     "fo.setup.4": "Lancez un jeu. Les chiffres se mettent à jour quatre fois par seconde, et <strong>Ctrl+Shift+F9</strong> masque ou affiche les widgets sur le jeu."
   }

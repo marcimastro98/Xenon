@@ -155,7 +155,7 @@
         <tr><td><code>node.exe</code></td><td data-i18n-html="exe.row.node">대시보드 엔진입니다. Xenon은 로컬 웹 앱이므로, 이를 제공하는 것은 <code>127.0.0.1:3030</code>에서 대기하는 평범한 Node.js입니다. 이 주소에는 이 PC만 접근할 수 있습니다. 설정에서 휴대폰에서 접속을 켜면 로컬 네트워크에서도 대기하므로, 페어링한 휴대폰과 태블릿이 접속할 수 있습니다.</td></tr>
       </tbody>
     </table></div>
-    <p data-i18n-html="exe.list.where">파일은 Windows 자체가 아니라 사용자 프로필 아래의 두 폴더, <code>%LOCALAPPDATA%\Xenon</code>과 <code>%LOCALAPPDATA%\Programs\Xenon</code>에 있습니다. 로그온할 때 실행되는 예약 작업이 사용자 본인의 계정과 일반 권한으로 엔진을 시작합니다. 온도 센서를 켜도 이는 바뀌지 않습니다. <strong>센서 설치</strong>는 대신 별도의 작은 센서 서비스를 추가합니다. Xenon Sensors라는 예약 작업으로, 관리자만 쓸 수 있는 <code>%ProgramFiles%\Xenon Sensors</code>에서 SYSTEM으로 실행됩니다. 센서를 읽기만 하고, Xenon이 요청하는 동안에만 읽으며, 측정값을 엔진에 넘깁니다. Windows 서비스로 설치되는 것은 없습니다.</p>
+    <p data-i18n-html="exe.list.where">파일은 Windows 자체가 아니라 사용자 프로필 아래의 두 폴더, <code>%LOCALAPPDATA%\Xenon</code>과 <code>%LOCALAPPDATA%\Programs\Xenon</code>에 있습니다. 로그온할 때 실행되는 예약 작업이 사용자 본인의 계정과 일반 권한으로 엔진을 시작합니다. 온도 센서를 켜도 이는 바뀌지 않습니다. 설정 → 성능의 <strong>켜기</strong>는 대신 별도의 작은 센서 서비스를 추가합니다. Xenon Sensors라는 예약 작업으로, 관리자만 쓸 수 있는 <code>%ProgramFiles%\Xenon Sensors</code>에서 SYSTEM으로 실행됩니다. 센서를 읽기만 하고, Xenon이 요청하는 동안에만 읽으며, 측정값을 엔진에 넘깁니다. Windows 서비스로 설치되는 것은 없습니다.</p>
     <p data-i18n="exe.list.tools">그 밖에 Xenon이 특정 기능을 위해 실행하는 도구들이 있습니다. 모두 이 프로젝트가 아니라 각자의 개발자가 만든 것이며, 그 도구가 필요한 기능이 켜져 있을 때만 실행됩니다.</p>
     <ul>
       <li data-i18n-html="exe.tool.lhm"><strong>LibreHardwareMonitor</strong>와 <strong><a href="/ko/pawnio.html">PawnIO</a></strong>는 winget으로 설치되며 CPU와 디스크 온도를 읽습니다. PawnIO는 서명된 커널 드라이버로, 예전 하드웨어 모니터링 도구에서 나온 오탐 대부분의 원인이던 드라이버 WinRing0를 대체합니다. Xenon은 WinRing0를 배포한 적이 없고 앞으로도 배포하지 않습니다.</li>

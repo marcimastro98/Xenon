@@ -70,20 +70,44 @@
     }
   } catch { /* not from the Maker, or no swap: a normal demo visit */ }
 
-  // ── 2. Seed the settings mirror ───────────────────────────────────────────
+  // ── 2. The visitor's language ─────────────────────────────────────────────
+  // i18n.js is not loaded yet, so the splash's line is here, in the app's languages.
+  const SPLASH_TEXT = {
+    en: 'Loading the Xenon demo…',
+    it: 'Caricamento della demo di Xenon…',
+    es: 'Cargando la demo de Xenon…',
+    fr: 'Chargement de la démo Xenon…',
+    de: 'Xenon-Demo wird geladen…',
+    pt: 'A carregar a demo do Xenon…',
+    nl: 'Xenon-demo wordt geladen…',
+    ru: 'Загрузка демо Xenon…',
+    ja: 'Xenon デモを読み込んでいます…',
+    ko: 'Xenon 데모를 불러오는 중…',
+    zh: '正在加载 Xenon 演示…',
+  };
+  /** The visitor's language among the app's: their pick on the site, the one used here before, the browser's. */
+  function visitorLang() {
+    const said = [];
+    try { said.push(localStorage.getItem('xenon.site.lang'), localStorage.getItem('uiLang')); } catch { /* none */ }
+    for (const l of navigator.languages || [navigator.language]) said.push(l);
+    for (const l of said) {
+      const code = String(l || '').slice(0, 2).toLowerCase();
+      if (SPLASH_TEXT[code]) return code;
+    }
+    return 'en';
+  }
+
+  // ── 2b. Seed the settings mirror ───────────────────────────────────────────
   const SETTINGS_KEY = 'xeneonedge.settings.v1';
   const SEED_KEY = 'xenon.demo.seed';
   let settings = null;
   try {
     if (localStorage.getItem(SEED_KEY) !== BUILD) {
       const seed = Object.assign({}, D.settings);
-      // Follow the site's language so a visitor arriving from a Japanese catalog
-      // page gets a Japanese dashboard. i18n.js reads its own `uiLang` key, so
-      // both have to be written or the two disagree on the first paint; with
-      // neither set the app auto-detects from the browser, which is the right
-      // default for a demo whose whole point is global reach.
-      const siteLang = localStorage.getItem('xenon.site.lang');
-      if (siteLang) { seed.language = siteLang; localStorage.setItem('uiLang', siteLang); }
+      // Every visitor gets the dashboard in their own language. i18n.js reads its
+      // own `uiLang` key, so both are written or the two disagree on the first paint.
+      seed.language = visitorLang();
+      localStorage.setItem('uiLang', seed.language);
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(seed));
       localStorage.setItem(SEED_KEY, BUILD);
     }
@@ -226,11 +250,11 @@
   const ok = (body) => ({ status: 200, body: Object.assign({ ok: true }, body) });
 
   // Tier B — anything that would touch a real PC. Answered with a refusal AND a
-  // toast, because a silently dead button is worse than an honest "not here".
+  // toast (demo.js), because a silently dead button is worse than an honest "not here".
   const BLOCKED = [
     '/actions/run', '/actions/perf', '/disk/scan', '/disk/clean', '/disk/scan/cancel',
     '/disk/clean/cancel', '/api/disk/advisor', '/windows/launch', '/windows/focus', '/windows/close',
-    '/system/enable-sensors', '/api/performance/plan', '/api/performance/powerplan',
+    '/system/enable-sensors', '/api/remote-access/enable', '/api/remote-access/pair', '/api/performance/plan', '/api/performance/powerplan',
     '/update/prepare', '/update/apply', '/sdk/install', '/icon-pack', '/sound-pack',
     '/search/open', '/search/reveal', '/spotlight/claimed', '/lock',
     '/api/community/rate', '/api/community/redeem', '/api/screenshot', '/api/screenshot/monitor',
@@ -254,22 +278,10 @@
     '/api/mcp/dev/pairs': () => ok({ ok: true, pairs: [] }),
   };
 
-  let lastToastAt = 0;
   function refuse() {
-    const now = Date.now();
     // The highest-intent moment in the demo: the visitor just tried to do
-    // something real. demo.js turns this into the conversion sheet, once.
+    // something real. demo.js says so, and once shows the way to the download.
     try { window.dispatchEvent(new CustomEvent('xenon:demo-blocked')); } catch { /* ignore */ }
-    if (now - lastToastAt > 4000 && window.XenonToast) {
-      lastToastAt = now;
-      const tr = (k, fb) => (typeof window.t === 'function' && window.t(k) !== k) ? window.t(k) : fb;
-      window.XenonToast.show({
-        type: 'notification', kicker: 'Demo',
-        title: tr('demo_blocked_title', 'This one runs on your PC'),
-        message: tr('demo_blocked_msg', 'Not available in the browser demo. Get Xenon free at xenon-app.com'),
-        duration: 7000,
-      });
-    }
     return { status: 200, body: { ok: false, error: 'demo', demo: true } };
   }
 
@@ -462,7 +474,7 @@
   // starting (it only fires on es.onerror with readyState === CLOSED).
   const streams = new Set();
   function push(type, obj) {
-    streams.forEach((s) => s._emit(type, obj));
+    for (const s of streams) s._emit(type, obj);
   }
   function DemoEventSource(url) {
     this.url = String(url);
@@ -547,31 +559,6 @@
   // ── 8. Splash ─────────────────────────────────────────────────────────────
   // 115 classic scripts execute serially; on a mid laptop that is seconds of
   // blank page. This is the highest-value 30 lines in the whole demo.
-  // i18n.js is not loaded yet, so the line carries its own copy in the app's
-  // languages, picked the way the dashboard will pick its own.
-  const SPLASH_TEXT = {
-    en: 'Loading the Xenon demo…',
-    it: 'Caricamento della demo di Xenon…',
-    es: 'Cargando la demo de Xenon…',
-    fr: 'Chargement de la démo Xenon…',
-    de: 'Xenon-Demo wird geladen…',
-    pt: 'A carregar a demo do Xenon…',
-    nl: 'Xenon-demo wordt geladen…',
-    ru: 'Загрузка демо Xenon…',
-    ja: 'Xenon デモを読み込んでいます…',
-    ko: 'Xenon 데모를 불러오는 중…',
-    zh: '正在加载 Xenon 演示…',
-  };
-  function splashLang() {
-    const said = [];
-    try { said.push(localStorage.getItem('uiLang'), localStorage.getItem('xenon.site.lang')); } catch { /* none */ }
-    for (const l of navigator.languages || [navigator.language]) said.push(l);
-    for (const l of said) {
-      const code = String(l || '').slice(0, 2).toLowerCase();
-      if (SPLASH_TEXT[code]) return code;
-    }
-    return 'en';
-  }
   (function splash() {
     // The Maker covers its preview frame with its own loading state.
     if (window.__XENON_DEMO_MAKER__) return;
@@ -583,7 +570,7 @@
       'background:#14181c', 'color:#f0f3f1', 'font:600 15px/1.5 system-ui,sans-serif',
       'transition:opacity .45s ease',
     ].join(';'));
-    const lang = splashLang();
+    const lang = SPLASH_TEXT[settings.language] ? settings.language : visitorLang();
     s.lang = lang;
     s.innerHTML = '<div style="width:46px;height:46px;border-radius:50%;'
       + 'border:3px solid rgba(110,231,135,.18);border-top-color:#6ee787;'
@@ -607,7 +594,8 @@
   function seedChat() {
     if (typeof _aiAppendBubble !== 'function') return;
     _aiDropWelcome();
-    for (const [role, text] of D.chat) _aiAppendBubble(role, text);
+    const lines = D.chat[settings.language] || D.chat.en;
+    for (const [i, text] of lines.entries()) _aiAppendBubble(i % 2 ? 'assistant' : 'user', text);
     if (typeof mirrorChatCopies === 'function') mirrorChatCopies();
   }
   // Graphs draw what they have seen, so a page just opened would show a flat line.

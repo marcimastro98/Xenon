@@ -238,16 +238,13 @@ at a time, chosen per drop in the hub admin ("Site banners"), which commits this
 way it commits `messages.json`; read by `docs/promo.js`. It is separate from `messages.json` on
 purpose: that file feeds the app, and its ids share the app's "already shown" set.
 
-- **`spotlight`**: on arrival, once per visit (sessionStorage). On a computer a sheet
-  (`<dialog>`) about 1.5 s after load; on a phone a panel along the bottom edge, never modal,
-  about a third of the screen at most, and only after the first scroll or tap, never on the page
-  a search result just opened (Google's intrusive-interstitial rule).
+- **`spotlight`** and **`corner`**: the panel, a card at the bottom right on a computer and along
+  the bottom edge on a phone, never modal, about a third of the screen at most. Once per visit
+  (sessionStorage), **from a visitor's second visit on**, after the first screen has been read; never
+  on the catalog. When both are set, `spotlight` wins.
 - **`strip`**: a band above the header of every page (the home loads `promo.js` itself, every
   page with the shared header gets it from `chrome.js`, and `/get/` loads it directly). The
-  header moves down by its height. Closing it is remembered per banner (localStorage
-  `xenon.site.promo.v1`).
-- **`corner`**: a card at the bottom right of the home (every language copy), on a computer,
-  after most of the first screen has scrolled by. Closing it is remembered like the strip.
+  header moves down by its height. Closing it hides it for the visit (sessionStorage).
 
 ```jsonc
 {

@@ -188,7 +188,7 @@
 
     <details>
       <summary data-i18n="f.q.sensors">能显示温度和游戏帧率吗？</summary>
-      <div class="body" data-i18n-html="f.a.sensors"><p>可以。在 Windows 上，“风扇”或“能耗”小组件中的<strong>安装传感器</strong>会设置温度读取（需要确认一次管理员提示），PresentMon 提供运行中游戏的真实帧率，包括全屏游戏；如果缺少，<strong>设置 &rarr; 性能 &rarr; 游戏模式</strong>可以安装它。<a href='/zh/fps-overlay.html'>FPS 叠加层</a>在无边框全屏或窗口模式的游戏上方显示。macOS 上的温度和 GPU 负载来自 <code>macmon</code>（<code>brew install vladkens/tap/macmon</code>）。Linux 上的游戏内 FPS 需要 MangoHud，并通过它启动游戏。</p></div>
+      <div class="body" data-i18n-html="f.a.sensors"><p>可以。在 Windows 上，打开<strong>设置 &rarr; 性能</strong>，按<strong>开启</strong>，并在 Windows 询问时选择“是”：温度、风扇转速以及运行中游戏的真实帧率（包括全屏游戏）都由这一步开启。<a href='/zh/fps-overlay.html'>FPS 叠加层</a>在无边框全屏或窗口模式的游戏上方显示。macOS 上的温度和 GPU 负载来自 <code>macmon</code>（<code>brew install vladkens/tap/macmon</code>）。Linux 上的游戏内 FPS 需要 MangoHud，并通过它启动游戏。</p></div>
     </details>
 
     <details>
@@ -252,7 +252,7 @@
 
     <details>
       <summary data-i18n="f.q.temp">看不到 CPU 温度</summary>
-      <div class="body" data-i18n-html="f.a.temp"><p>在 Windows 上，在“风扇”或“能耗”小组件中，或在<strong>设置 &rarr; 性能</strong>中，按<strong>安装传感器</strong>并接受管理员提示：读取温度需要 LibreHardwareMonitor 和 PawnIO（包含驱动层组件），以及一个替 Xenon 读取它们的小型服务，这就是提示的用途。Xenon 本身仍以普通权限运行。拒绝的话其他功能都正常，只是没有温度。在 macOS 上，请安装 <code>macmon</code>。有些笔记本和主板完全不提供传感器，这时小组件会直接说明，而不是显示编造的数字。</p></div>
+      <div class="body" data-i18n-html="f.a.temp"><p>在 Windows 上，打开<strong>设置 &rarr; 性能</strong>，按<strong>开启</strong>，并在 Windows 询问时选择“是”。读取温度需要 LibreHardwareMonitor 和 PawnIO（包含驱动层组件），以及一个替 Xenon 读取它们的小型服务，这就是询问的用途。Xenon 本身仍以普通权限运行。选择“否”的话其他功能都正常，只是没有温度。在 macOS 上，请安装 <code>macmon</code>。有些笔记本和主板完全不提供传感器，这时小组件会直接说明，而不是显示编造的数字。</p></div>
     </details>
 
     <details>

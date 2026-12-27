@@ -1,0 +1,219 @@
+/* ============================================================================
+   Install steps: each one under a picture of what comes up on the screen
+   ============================================================================
+   For the page after a download and for the guides that open with the same
+   steps (Xeneon Edge, Mac). Loaded after site.css and guide.css.
+
+   The pictures are drawn here, not shot, so their words follow the page's
+   language. A window of another program keeps that program's own colours,
+   whatever the site's theme; Xenon's screens are its real pictures. Every size
+   inside is a share of the picture's width. They stand finished: the motion
+   further down only tells, once, in which order things happen (steps.js waits
+   for the reader to get there).
+   ========================================================================== */
+
+.do { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.do li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 0 14px; margin: 0; counter-increment: s; }
+.do li::before { content: counter(s); grid-area: 2 / 1; font: 800 56px/.84 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.do .sc { grid-area: 1 / 1 / auto / -1; margin-bottom: 16px; }
+.do div > strong { display: block; font: 800 clamp(23px, 1.9vw, 28px)/1.08 var(--display); letter-spacing: -.012em; text-wrap: balance; }
+.do p { margin: 6px 0 0; max-width: 46ch; font-size: 17px; line-height: 1.42; text-wrap: pretty; }
+.do-help { margin: 28px 0 0; max-width: 62ch; font-size: 17px; line-height: 1.4; text-wrap: pretty; }
+:lang(ko) :is(.do, .do-help) { word-break: keep-all; }
+:lang(ja) :is(.do, .do-help) { word-break: auto-phrase; }
+
+/* In a guide the steps stand right under the sheet, as wide as it is. */
+.do-in { max-width: 1440px; margin: 0 auto; padding: clamp(44px, 5vw, 72px) 32px 0; color: var(--text); }
+@media (max-width: 700px) { .do-in { padding-inline: 18px; } }
+/* The guides' lists number in the muted colour (guide.css); a step's number is part of its title. */
+.do-in .do li::before { color: var(--text); }
+.do-in h2 { margin: 0 0 clamp(20px, 2vw, 28px); }
+
+.sc { position: relative; aspect-ratio: 16 / 10; overflow: hidden; container-type: inline-size; border-radius: var(--r-2); line-height: 1.2; }
+.sc > div { position: absolute; inset: 0; }
+.sc b { font-weight: 650; }
+.cur { position: absolute; width: 5.6cqi; height: auto; image-rendering: pixelated; }
+
+/* The browser's download */
+.sc-get { background: #F2F3F4; color: #0F1214; }
+.sc-bar { display: flex; align-items: center; gap: 3cqi; height: 15cqi; padding-right: 6cqi; background: #DADDE0; }
+.sc-url { flex: 1; height: 8.4cqi; border-radius: 0 4.2cqi 4.2cqi 0; background: #FFFFFF; }
+.sc-dl { display: grid; place-items: center; width: 10cqi; height: 10cqi; border-radius: 1.6cqi; background: #0F1214; color: #FFFFFF; }
+.sc-dl svg { width: 6.4cqi; height: 6.4cqi; }
+.sc-me { width: 8.4cqi; height: 8.4cqi; border-radius: 50%; background: #B5BAC0; }
+.sc-pop { position: absolute; top: 18cqi; right: 6cqi; width: 82cqi; display: grid; grid-template-columns: 12cqi minmax(0, 1fr); align-items: center; gap: 1.2cqi 4cqi; padding: 4.6cqi; border: 1px solid #B5BAC0; border-radius: 2.4cqi; background: #FFFFFF; font-size: 4.5cqi; }
+.sc-pop img { grid-row: 1 / span 2; width: 100%; height: auto; border-radius: 1.6cqi; }
+.sc-pop b { overflow: hidden; font-family: 'Sofia Sans', system-ui, sans-serif; font-size: 3.9cqi; white-space: nowrap; text-overflow: ellipsis; }
+.sc-pop span { grid-area: 2 / 2; }
+.sc-open { justify-self: start; color: #0B5CAD; font-weight: 600; text-decoration: underline; text-underline-offset: .16em; }
+.sc-load { height: 1.4cqi; overflow: hidden; background: #DADDE0; opacity: 0; }
+.sc-load i { display: block; height: 100%; background: #0B5CAD; }
+.sc-get .cur { left: 39cqi; top: 34cqi; }
+
+/* Windows, stopping a file it has rarely seen */
+.sc-blue { padding: 7cqi; background: #0A5FB4; color: #FFFFFF; }
+.sc-blue b { display: block; margin-bottom: 4cqi; font-size: 6.4cqi; }
+.sc-blue i { display: block; width: 78%; height: 2cqi; margin-bottom: 4cqi; background: #FFFFFF; opacity: .4; }
+.sc-more { font-size: 5cqi; font-weight: 600; text-decoration: underline; text-underline-offset: .16em; }
+.sc-keys { position: absolute; inset: auto 7cqi 7cqi; display: flex; justify-content: flex-end; gap: 2.4cqi; font-size: 4.8cqi; font-weight: 700; }
+.sc-keys span { flex: none; padding: 2.6cqi 4.6cqi; white-space: nowrap; background: #FFFFFF; color: #0A5FB4; }
+.sc-keys u { flex: 0 1 18cqi; background: #FFFFFF; opacity: .28; }
+.sc-blue .cur { right: 23.6cqi; bottom: 1.4cqi; }
+
+/* The installer: one key, pressed until it is gone. */
+.sc-wiz { background: #2E8FD8; color: #0F1214; }
+.sc-win { position: absolute; inset: 7cqi 8cqi; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; border-radius: 1.6cqi; background: #FFFFFF; font-size: 4.2cqi; }
+.sc-name { display: flex; align-items: center; gap: 2cqi; padding: 2.2cqi 3cqi; background: #F2F3F4; font-weight: 600; }
+.sc-name img { width: 5cqi; height: 5cqi; border-radius: 1cqi; }
+.sc-page { display: grid; align-content: center; gap: 2.8cqi; padding: 0 6cqi; }
+.sc-page i { height: 2cqi; width: 76%; background: #B5BAC0; }
+.sc-page i:first-child { width: 48%; height: 3.4cqi; margin-bottom: 1cqi; background: #0F1214; }
+.sc-page i:last-child { width: 58%; }
+.sc-foot { display: flex; justify-content: flex-end; gap: 2.4cqi; padding: 2.6cqi 3cqi; background: #F2F3F4; font-weight: 600; }
+.sc-foot span { padding: 1.6cqi 5cqi; border: .5cqi solid #0B5CAD; border-radius: .8cqi; background: #FFFFFF; white-space: nowrap; }
+.sc-foot u { width: 18cqi; border: .5cqi solid #DADDE0; border-radius: .8cqi; background: #FFFFFF; }
+.sc-wiz .cur { right: 34cqi; bottom: 3.4cqi; }
+
+/* Xenon setting itself up */
+.sc-bit { display: grid; align-content: center; justify-items: center; gap: 3cqi; background: #06080A; color: #EDEDED; font-size: 5cqi; }
+.sc-bit img { width: 31cqi; height: auto; image-rendering: pixelated; }
+.sc-load.is-app { width: 62cqi; height: 1.8cqi; background: #2C2C2C; opacity: 1; }
+.sc-load.is-app i { width: 72%; background: #6EE787; }
+
+/* The Mac's disk image */
+.sc-mac { display: grid; grid-template-columns: 1fr 1fr; align-content: center; justify-items: center; background: #E6E8EA; color: #0F1214; font-size: 4.5cqi; font-weight: 600; text-align: center; }
+.sc-mac div { display: grid; justify-items: center; gap: 2.6cqi; }
+.sc-mac :is(img:not(.cur), .sc-dir) { width: 24cqi; height: 24cqi; border-radius: 5cqi; }
+.sc-mac .sc-to { position: absolute; left: 50%; top: 50%; width: 11cqi; margin: -10cqi 0 0 -5.5cqi; color: #5A6167; }
+.sc-mac .sc-app { position: relative; z-index: 1; }
+.sc-mac .cur { left: 27cqi; top: 32cqi; z-index: 1; }
+
+/* Linux. The commands are real text, to select and paste. */
+.sc-term { padding: 14cqi 3cqi 0; background: linear-gradient(#2B2850 0 8cqi, #14122B 0); color: #F2F4F5; }
+/* On one line at every width: on two it read as two commands. */
+.sc-term code { padding: 0; background: none; color: inherit; font-size: 3.8cqi; line-height: 1.6; white-space: nowrap; user-select: all; -webkit-user-select: all; }
+.sc-menu { display: grid; place-content: center; justify-items: center; gap: 3cqi; background: #E6E8EA; color: #0F1214; font-size: 5cqi; font-weight: 600; }
+.sc-menu img:not(.cur) { width: 26cqi; height: 26cqi; border-radius: 5cqi; }
+.sc-menu .cur { left: 56cqi; top: 34cqi; }
+
+/* Xenon's own screens stand on the wallpaper a new install starts with. */
+/* The first question on a desk with an Edge: the monitor runs off the top, the
+   Edge under it already has the dashboard, and one key is left. */
+:is(.sc-ask, .sc-uses, .sc-code, .sc-in) {
+  color: #FFFFFF;
+  background: radial-gradient(circle at 82% 112%, #C87A46 0 13cqi, #C65A41 0 25cqi, #A73C4C 0 38cqi, #7A3257 0 52cqi, #4F2B56 0 67cqi, #33294F 0 84cqi, #20233F 0);
+}
+.sc-ask img:not(.cur), .sc-uses img:not(.cur) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sc-mon, .sc-strip { position: absolute; overflow: hidden; border-radius: 1.4cqi; background: #1B2740; }
+.sc-mon { left: 21cqi; right: 21cqi; top: -11cqi; aspect-ratio: 16 / 9; }
+.sc-strip { left: 10cqi; right: 10cqi; aspect-ratio: 32 / 9; }
+.sc-ask .sc-strip { top: 23.4cqi; box-shadow: 0 0 0 .8cqi #6EE787; }
+.sc-next { position: absolute; left: 50%; bottom: 2.8cqi; min-width: 36cqi; padding: 2.1cqi 5cqi; translate: -50% 0; border-radius: 2cqi; background: #6EE787; color: #0B2412; font-size: 4.4cqi; font-weight: 700; text-align: center; white-space: nowrap; }
+.sc-ask .cur { left: 61cqi; bottom: .2cqi; }
+
+/* The second question: three of its answers, each with the page it starts from. */
+.sc-uses .sc-strip { top: 27cqi; }
+.sc-uses .sc-strip img { position: absolute; inset: 0; }
+.sc-picks { position: absolute; inset: 11cqi 10cqi auto; display: flex; gap: 2.4cqi; font-size: 4.2cqi; font-weight: 700; }
+.sc-picks span { position: relative; flex: 1; padding: 2.4cqi 1cqi; border-radius: 1.8cqi; background: #1A1D33; text-align: center; white-space: nowrap; }
+.sc-picks i { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: #6EE787; color: #0B2412; font-style: normal; opacity: 0; }
+.sc-picks span:last-child i { opacity: 1; }
+.sc-uses .cur { left: 85cqi; top: 17cqi; }
+
+/* A phone or a tablet: the PC shows the code, the device reads it and becomes the dashboard. */
+/* On the screen of a PC, small and with Bit in it: large and bare it asked to be scanned from here. */
+.sc-pc { position: absolute; left: 15cqi; top: 6cqi; width: 70cqi; height: 43cqi; border: 1.1cqi solid #0B0D14; box-shadow: 0 0 0 .3cqi #8088A6; border-radius: 2cqi; background: #1B2740; }
+.sc-pc::after { content: ""; position: absolute; left: 50%; top: calc(100% + 1.4cqi); width: 22cqi; height: 7cqi; translate: -50% 0; background: linear-gradient(#0B0D14 0 0) 50% 0 / 6cqi 100% no-repeat, linear-gradient(#0B0D14 0 0) 0 100% / 100% 1.4cqi no-repeat; }
+.sc-pc .sc-qr { position: absolute; left: 50%; top: 50%; width: 29cqi; height: 29cqi; padding: 2.2cqi; translate: -50% -50%; border-radius: 1.4cqi; background: #FFFFFF; }
+.sc-pc .sc-next { bottom: 15.6cqi; opacity: 0; }
+.sc-code .cur { left: 61cqi; bottom: 25.4cqi; opacity: 0; }
+.sc-dev { position: absolute; left: 50%; top: 5cqi; width: 40cqi; overflow: hidden; translate: -50% 0; border: 1.1cqi solid #0B0D14; box-shadow: 0 0 0 .3cqi #8088A6; border-radius: 4.4cqi; background: #0B0D14; }
+.sc-dev > img { display: block; width: 100%; height: auto; }
+.sc-dev.is-tablet { width: 76cqi; border-radius: 3.4cqi; }
+.sc-cam { position: absolute; inset: 0; background: #0B0D14; opacity: 0; }
+.sc-cam img { position: absolute; left: 50%; top: 7cqi; width: 17cqi; height: 17cqi; padding: 1.4cqi; translate: -50% 0; background: #FFFFFF; }
+.sc-cam::after { content: ""; position: absolute; left: 50%; top: 5cqi; width: 21cqi; height: 21cqi; translate: -50% 0; background: url(/images/steps/aim.svg) center / contain no-repeat; }
+.sc-cam i { position: absolute; left: 50%; top: 30cqi; width: 24cqi; height: 5.6cqi; translate: -50% 0; border-radius: 1.2cqi; background: linear-gradient(#0D1117 0 0) 3cqi 50% / 13cqi 1.2cqi no-repeat #FFD24A; }
+.sc-cam u { position: absolute; left: 50%; top: 32.8cqi; width: 9cqi; height: 9cqi; margin: -4.5cqi 0 0 -4.5cqi; border-radius: 50%; background: #FFFFFF; opacity: 0; }
+
+/* When each picture starts. Side by side they follow one another; stacked, each
+   one starts when it comes into view. */
+.do li { --t: 0s; }
+@media (min-width: 901px) {
+  .do li:nth-child(2) { --t: 2.7s; }
+  .do li:nth-child(3) { --t: 5.1s; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The file comes down, and gets opened. */
+  .sc-get .sc-load { animation: sc-gone .01s calc(var(--t) + 1.55s) both; }
+  .sc-get .sc-load i { animation: sc-fill 1.1s calc(var(--t) + .4s) both cubic-bezier(.3, .1, .3, 1); }
+  .sc-open { animation: sc-come .2s calc(var(--t) + 1.6s) both; }
+  .sc-get .cur { --from: 34cqi 20cqi; animation: sc-move .7s calc(var(--t) + 1.7s) both cubic-bezier(.2, .8, .2, 1), sc-press .24s calc(var(--t) + 2.45s); }
+  /* More info, and only then Run anyway. */
+  .sc-keys { animation: sc-come .2s calc(var(--t) + 1.05s) both; }
+  /* Next, and Next again: the page behind it changes each time. */
+  .sc-page i { animation: sc-turn .5s calc(var(--t) + 1s), sc-turn .5s calc(var(--t) + 1.8s); }
+  .sc-wiz .cur { --from: 20cqi -16cqi; animation: sc-move .7s calc(var(--t) + .1s) both cubic-bezier(.2, .8, .2, 1), sc-press .24s calc(var(--t) + .85s), sc-press .24s calc(var(--t) + 1.65s); }
+  .sc-blue .cur { animation: sc-two 2.1s calc(var(--t) + .1s) both, sc-press .24s calc(var(--t) + .8s), sc-press .24s calc(var(--t) + 2.25s); }
+  /* Xenon sets itself up. */
+  .sc-load.is-app i { animation: sc-fill 2.4s var(--t) both cubic-bezier(.3, .1, .3, 1); }
+  /* The app goes into the folder. */
+  .sc-mac .sc-app img { animation: sc-drop 1.7s calc(var(--t) + .3s) cubic-bezier(.4, 0, .2, 1); }
+  .sc-mac .cur { --from: 20cqi 24cqi; animation: sc-move .6s calc(var(--t) - .3s) backwards cubic-bezier(.2, .8, .2, 1), sc-take .72s calc(var(--t) + .3s) forwards cubic-bezier(.4, 0, .2, 1); }
+  .sc-menu .cur { --from: 26cqi 16cqi; animation: sc-move .7s calc(var(--t) + .1s) both cubic-bezier(.2, .8, .2, 1), sc-press .24s calc(var(--t) + .85s); }
+  /* The Edge lights up by itself; Continue is all there is to press. */
+  .sc-ask .sc-strip { animation: sc-ring .3s calc(var(--t) + .2s) both; }
+  .sc-ask .sc-strip img { animation: sc-come .5s calc(var(--t) + .3s) both; }
+  .sc-ask .cur { --from: 26cqi -18cqi; animation: sc-move .7s calc(var(--t) + 1s) both cubic-bezier(.2, .8, .2, 1), sc-press .24s calc(var(--t) + 1.75s); }
+  /* Three answers, three pages. The last one stays. */
+  .sc-uses .sc-strip img:nth-child(2) { animation: sc-come .3s calc(var(--t) + 1.5s) both; }
+  .sc-uses .sc-strip img:nth-child(3) { animation: sc-come .3s calc(var(--t) + 2.9s) both; }
+  .sc-picks span:nth-child(1) i { animation: sc-on 1.4s calc(var(--t) + .1s) both; }
+  .sc-picks span:nth-child(2) i { animation: sc-on 1.4s calc(var(--t) + 1.5s) both; }
+  .sc-picks span:nth-child(3) i { animation: sc-come .01s calc(var(--t) + 2.9s) both; }
+  .sc-uses .cur { animation: sc-three 2.8s calc(var(--t) + .1s) both; }
+  /* The key turns into the code. */
+  .sc-code .sc-next { animation: sc-gone .01s calc(var(--t) + 1.1s) both; }
+  .sc-code .sc-qr { animation: sc-come .3s calc(var(--t) + 1.15s) both; }
+  .sc-code .cur { --from: 26cqi 14cqi; animation: sc-gone .01s calc(var(--t) + 1.3s) both, sc-move .7s calc(var(--t) + .1s) both cubic-bezier(.2, .8, .2, 1), sc-press .24s calc(var(--t) + .85s); }
+  /* The camera reads it, a tap on the link, and there it is. */
+  .sc-cam { animation: sc-gone .3s calc(var(--t) + 2s) both; }
+  .sc-cam::after { animation: sc-aim .5s calc(var(--t) + .1s) both cubic-bezier(.2, .8, .2, 1); }
+  .sc-cam i { animation: sc-come .2s calc(var(--t) + .7s) both; }
+  .sc-cam u { animation: sc-tap .5s calc(var(--t) + 1.4s) both; }
+}
+.do li.is-wait *, .do li.is-wait *::after { animation-play-state: paused !important; }
+@keyframes sc-fill { from { transform: translateX(-100%); } }
+@keyframes sc-gone { from { opacity: 1; } }
+@keyframes sc-come { from { opacity: 0; } }
+@keyframes sc-ring { from { box-shadow: 0 0 0 0 #6EE787; } }
+@keyframes sc-on { 0%, 100% { opacity: 0; } 1%, 99% { opacity: 1; } }
+@keyframes sc-move { from { translate: var(--from); } }
+@keyframes sc-press { 50% { scale: .82; } }
+@keyframes sc-two {
+  0% { translate: 12cqi 4cqi; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  30%, 60% { translate: -38cqi -16cqi; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+}
+@keyframes sc-three {
+  0%, 32% { translate: -55cqi 0; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  48%, 82% { translate: -27.5cqi 0; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+}
+@keyframes sc-aim { from { scale: 1.5; opacity: 0; } }
+@keyframes sc-tap { 0% { scale: .4; opacity: 0; } 40% { opacity: .5; } 100% { scale: 1.2; opacity: 0; } }
+/* Dropped on the folder it goes in, and the window still shows it where it was: a Mac makes a copy. */
+@keyframes sc-drop { 42% { translate: 46cqi 0; scale: 1; opacity: 1; } 55% { translate: 46cqi 0; scale: .4; opacity: 0; } 56% { translate: 0 0; scale: 1; opacity: 0; } }
+@keyframes sc-take { to { translate: 46cqi 0; } }
+@keyframes sc-turn { 0%, 100% { opacity: 1; } 40% { opacity: 0; } }
+
+@media (max-width: 900px) {
+  .do { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .do li { grid-template-columns: minmax(0, 5fr) auto minmax(0, 6fr); grid-template-rows: auto; align-items: center; gap: 0 16px; }
+  .do li::before { grid-area: 1 / 2; align-self: center; }
+  .do .sc { grid-area: 1 / 1; margin: 0; }
+}
+@media (max-width: 560px) {
+  .do { gap: 32px; }
+  .do li { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 14px; }
+  .do li::before { grid-area: 2 / 1; align-self: start; }
+  .do .sc { grid-area: 1 / 1 / auto / -1; }
+}

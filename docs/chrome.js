@@ -129,6 +129,12 @@
   var BASE = 'https://github.com/marcimastro98/Xenon/releases/latest/download/';
   var target = { none: '/#install', macos: BASE + 'Xenon-macOS-universal.dmg', linux: BASE + 'Xenon-Linux-x86_64.AppImage' }[os];
   if (target) Array.prototype.forEach.call(dls, function (a) { a.href = target; });
+  // The file a guide's first step shows is the one its key downloads, without the words that are
+  // true of the Windows installer alone.
+  if (os === 'macos' || os === 'linux') {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dl-file]'), function (b) { b.textContent = target.slice(BASE.length); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dl-win]'), function (w) { w.hidden = true; });
+  }
 
   // One main action in view: the bar's Download fills only while none of the page's own keys
   // is on screen. A page can hold keys it has not shown yet, so each one is watched.

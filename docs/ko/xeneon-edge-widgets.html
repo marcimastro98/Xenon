@@ -71,7 +71,9 @@
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/steps.css">
 <script src="/chrome.js" defer></script>
+<script src="/steps.js" defer></script>
 </head>
 <body data-sheet="yellow">
 
@@ -119,10 +121,41 @@
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Windows용 다운로드</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">브라우저에서 체험하기</a>
         </div>
-        <p class="updated" data-i18n="edge.updated">마지막 업데이트: 2026년 11월 8일</p>
+        <p class="updated" data-i18n="edge.updated">마지막 업데이트: 2026년 12월 27일</p>
       </div>
       <figure class="pg-pic"><img src="/images/home/edge-liquid-1440.webp" width="1440" height="405" fetchpriority="high" decoding="async" alt="Xeneon Edge의 넓은 화면에 표시한 Xenon 대시보드: 음악, 캘린더, 시스템 그래프" data-i18n-alt="edge.pic.alt"></figure>
     </div>
+  </section>
+  <section class="do-in" id="install" aria-labelledby="do-h">
+    <h2 id="do-h" data-i18n="edge.h.install">Edge에서 설정하는 방법</h2>
+    <ol class="do">
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-get">
+          <div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>
+          <div class="sc-pop"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async"><b data-dl-file>Xenon-Setup-x64.exe</b><span class="sc-load"><i></i></span><span class="sc-open" data-i18n="edge.pic.open">파일 열기</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="edge.s1.h">PC에 Xenon을 설치하세요</strong><p data-i18n-html="edge.s1.p">내려받은 파일을 여세요. <span data-dl-win>끝까지 다음을 누르면 됩니다. 먼저 Windows가 막으면 <strong>추가 정보</strong>를 누르고 이어서 <strong>실행</strong>을 누르세요.</span></p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-ask">
+          <div class="sc-mon"><img src="/images/steps/desk.webp" width="1280" height="720" alt="" loading="lazy" decoding="async"></div>
+          <div class="sc-strip"><img src="/images/steps/start.webp" width="1600" height="450" alt="" loading="lazy" decoding="async"></div>
+          <span class="sc-next" data-i18n="edge.pic.go">계속</span>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="edge.s2.h">대시보드를 Edge에 띄우세요</strong><p data-i18n-html="edge.s2.p">Xenon이 Edge를 찾아 이미 골라 두었습니다. <strong>계속</strong>을 누르세요. 절전 모드나 화면 구성이 바뀐 뒤에도 그대로 있습니다.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-uses">
+          <div class="sc-picks"><span>Work<i>Work</i></span><span>Streaming<i>Streaming</i></span><span>Gaming<i>Gaming</i></span></div>
+          <div class="sc-strip"><img src="/images/steps/work.webp" width="1280" height="360" alt="" loading="lazy" decoding="async"><img src="/images/steps/streaming.webp" width="1280" height="360" alt="" loading="lazy" decoding="async"><img src="/images/steps/gaming.webp" width="1280" height="360" alt="" loading="lazy" decoding="async"></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="edge.s3.h">무엇에 쓸지 고르세요</strong><p data-i18n="edge.s3.p">게임, 방송, 업무, PC 모니터링마다 알맞은 위젯으로 시작하고, 나중에 모두 바꿀 수 있습니다.</p></div>
+      </li>
+    </ol>
+    <p class="do-help" data-i18n-html="edge.install.4">iCUE를 쓰고 싶다면 iCUE에서 <code>http://127.0.0.1:3030/</code>을 가리키는 웹 위젯을 추가하세요. Xenon이 그 패널을 채웁니다.</p>
   </section>
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
@@ -131,7 +164,6 @@
       <a href="#xenon" data-i18n="edge.jump.xenon">Xenon이 더하는 것</a>
       <a href="#widgets" data-i18n="edge.jump.widgets">위젯</a>
       <a href="#icue-widgets" data-i18n="edge.jump.icuewidgets">iCUE 위젯</a>
-      <a href="#install" data-i18n="edge.jump.install">설정 방법</a>
       <a href="#honest" data-i18n="edge.jump.honest">써 보기 전에 알아 둘 것</a>
       <a href="#faq" data-i18n="edge.jump.faq">질문</a>
     </nav>
@@ -166,14 +198,6 @@
     <h2 id="icue-widgets" data-i18n="edge.h.icuewidgets">iCUE 위젯도 그대로 가져올 수 있습니다</h2>
     <p data-i18n-html="edge.icuewidgets.p1">iCUE용으로 만든 위젯은 Xenon에서도 작동합니다. Xenon에서 설정, 커뮤니티 위젯, <strong>iCUE에서 가져오기</strong>를 열면 이 PC의 iCUE에 있는 위젯(직접 추가한 것과 iCUE에 기본으로 있는 것)이 나옵니다. <code>.icuewidget</code> 파일을 열 수도 있습니다. 설치하기 전에 위젯마다 작동하지 않는 부분을 알려 주고, 그다음 다른 Xenon 위젯처럼 읽을 내용을 먼저 물어본 뒤 설치합니다.</p>
     <p data-i18n="edge.icuewidgets.p2">센서, 음악, FPS, 시계, 날씨, 알림 위젯이 각자의 설정과 함께 작동하며, 각 위젯은 타일과 가장 가까운 iCUE 화면 크기로 그려지기 때문에 iCUE에서와 똑같이 보입니다. 가져올 수 없는 것은 Stream Deck 위젯과 CORSAIR 키보드의 다이얼과 키입니다. iCUE에서는 아무것도 바뀌지 않으며 위젯도 그대로 남습니다.</p>
-
-    <h2 id="install" data-i18n="edge.h.install">Edge에서 설정하는 방법</h2>
-    <ol>
-      <li data-i18n-html="edge.install.1"><a href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe">Xenon-Setup-x64.exe</a>를 내려받아 실행하세요. 네이티브 앱이 설치됩니다.</li>
-      <li data-i18n-html="edge.install.2">앱이 열리고, 대시보드 엔진이 아직 없는 것을 확인하면 <strong>Complete setup</strong>(설정 완료) 버튼을 보여 줍니다. 한 번 누르세요. 진행 과정을 읽을 수 있는 창에서 Node.js, 센서 판독기, 로그인 작업이 설치됩니다.</li>
-      <li data-i18n="edge.install.3">처음 열 때 Xenon이 어느 화면에 둘지 묻습니다. Edge를 고르세요. 디스플레이 구성이 바뀌거나 절전 모드에 들어가도 그 화면에 고정되어 있습니다.</li>
-      <li data-i18n-html="edge.install.4">iCUE를 쓰고 싶다면 iCUE에서 <code>http://127.0.0.1:3030/</code>을 가리키는 웹 위젯을 추가하세요. Xenon이 그 패널을 채웁니다.</li>
-    </ol>
 
     <h2 id="honest" data-i18n="edge.h.honest">써 보기 전에 알아 둘 것</h2>
     <p data-i18n-html="edge.honest.p1">두 가지를 알아 두세요. 첫째, Windows 설치 프로그램은 서명되어 있어 Windows에 확인된 게시자가 표시됩니다. 하지만 Microsoft가 평판을 시간을 두고 부여하기 때문에 한동안 SmartScreen이 경고할 수 있습니다. <strong>추가 정보</strong>를 누른 다음 <strong>실행</strong>을 누르세요. <a href="/ko/faq.html#warnings">파일을 직접 확인하는 방법은 FAQ에서 설명합니다</a>. 둘째, Xenon은 Windows를 우선으로 만들어집니다. macOS와 Linux 빌드도 있지만, Edge 전용 기능(예약된 터치 제스처, 가상 두 번째 화면, iCUE 조명)은 Windows에서만 동작합니다.</p>

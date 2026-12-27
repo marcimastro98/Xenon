@@ -86,7 +86,9 @@
 </style>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/steps.css">
 <script src="/chrome.js" defer></script>
+<script src="/steps.js" defer></script>
 </head>
 <body data-sheet="apple">
 
@@ -131,13 +133,41 @@
         <h1 id="pg-h"><span data-i18n="mac.h1">macOS용 Xenon</span></h1>
         <p class="lede" data-i18n="mac.lede">Xenon은 Xeneon Edge, 남는 모니터, Mac의 데스크탑에 위젯을 보여 주는 무료 앱입니다. 이 페이지에는 Mac에서 되는 것과 안 되는 것, 그리고 설치하고 제거하는 방법을 정리했습니다.</p>
         <div class="pg-act">
-          <a class="pg-key" data-for="macos" href="#get" data-xl="ctamac">macOS용 다운로드</a>
+          <a class="pg-key" data-for="macos" href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-macOS-universal.dmg" data-track="download_click" data-track-location="page_top" data-xl="ctamac">macOS용 다운로드</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">브라우저에서 체험하기</a>
         </div>
-        <p class="updated" data-i18n="mac.updated">마지막 업데이트: 2026년 12월 21일</p>
+        <p class="updated" data-i18n="mac.updated">마지막 업데이트: 2026년 12월 27일</p>
       </div>
       <figure class="pg-pic"><img src="/images/home/monitor.webp" width="1600" height="900" fetchpriority="high" decoding="async" alt="Xenon 대시보드: 음악, 캘린더, 시스템 그래프를 한 페이지에 표시" data-i18n-alt="mac.pic.alt"><figcaption data-i18n="mac.pic.cap">브라우저 데모의 대시보드입니다. 표시된 값은 Windows PC의 샘플 데이터이며, Mac에서는 같은 타일에 그 Mac의 값이 표시됩니다.</figcaption></figure>
     </div>
+  </section>
+  <section class="do-in" id="install" aria-labelledby="do-h">
+    <h2 id="do-h" data-i18n="mac.h.install">세 단계로 설치하기</h2>
+    <ol class="do">
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-get">
+          <div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>
+          <div class="sc-pop"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async"><b>Xenon-macOS-universal.dmg</b><span class="sc-load"><i></i></span><span class="sc-open" data-i18n="mac.pic.open">파일 열기</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="mac.s1.h">파일을 여세요</strong><p data-i18n="mac.s1.p">브라우저 오른쪽 위의 다운로드 목록에 있습니다.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-mac">
+          <div class="sc-app"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async">Xenon</div>
+          <div><svg class="sc-dir" viewBox="0 0 64 64"><path fill="#2E8FD8" d="M6 12h20l6 7h26v34H6z"/><path fill="#6CC4FA" d="M6 24h52v29H6z"/></svg><span data-i18n="mac.pic.apps">응용 프로그램</span></div>
+          <svg class="sc-to" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="mac.s2.h">Xenon을 응용 프로그램으로 끌어다 놓으세요</strong><p data-i18n-html="mac.s2.p">그런 다음 그 폴더에서 여세요. Mac이 확인을 요청하면 <strong>열기</strong>를 누르세요.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-bit">
+          <img src="/images/steps/bit-setup.svg" width="80" height="76" alt="" loading="lazy" decoding="async"><b data-i18n="mac.pic.setup">Xenon 설정 중</b><span class="sc-load is-app"><i></i></span>
+        </div></div>
+        <div><strong data-i18n="mac.s3.h">설정은 저절로 끝납니다</strong><p data-i18n="mac.s3.p">1분 정도면 준비가 끝나고, 어떻게 사용할지 물어봅니다.</p></div>
+      </li>
+    </ol>
   </section>
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
@@ -186,10 +216,6 @@
     <h2 id="first" data-i18n="mac.h.first">첫 실행</h2>
     <h3 data-i18n="mac.h.notarized">Xenon 처음 열기</h3>
     <p data-i18n="mac.nz.p1">버전 5.0부터 Xenon은 Apple Developer ID로 서명되고 Apple의 공증을 받았습니다. 그래서 macOS가 열기 전에 앱을 확인할 수 있습니다.</p>
-    <ol>
-      <li data-i18n-html="mac.nz.1">.dmg를 열고 <strong>Xenon</strong>을 <strong>응용 프로그램</strong>으로 끌어다 놓은 다음 여세요.</li>
-      <li data-i18n-html="mac.nz.2">macOS가 인터넷에서 다운로드한 앱을 열지 한 번 묻습니다. <strong>열기</strong>를 클릭하세요.</li>
-    </ol>
     <p data-i18n="mac.nz.p2">macOS가 Xenon을 확인할 수 없다고 하면, 그 사본은 5.0보다 오래된 버전입니다. 이 페이지에서 최신 .dmg를 다운로드해 그 파일을 여세요.</p>
     <p data-i18n-html="mac.nz.p3">4.11.13까지의 버전은 프로젝트 자체 인증서로 서명되었고 공증을 받지 않았습니다. 5.0에서 서명이 바뀌기 때문에, 업데이트 후 macOS가 전체 디스크 접근, 손쉬운 사용, 화면 기록처럼 이미 허용한 권한을 한 번 더 요청할 수 있습니다. <strong>시스템 설정</strong>의 <strong>개인정보 보호 및 보안</strong>에서 다시 허용하세요.</p>
 

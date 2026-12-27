@@ -155,7 +155,7 @@
         <tr><td><code>node.exe</code></td><td data-i18n-html="exe.row.node">仪表盘引擎。Xenon 是一个本地网页应用，所以提供它的就是普通的 Node.js，监听 <code>127.0.0.1:3030</code>，这个地址只有本机能访问。如果你在“设置”中开启了手机访问，它还会在你的局域网中监听，好让你配对的手机和平板能连上它。</td></tr>
       </tbody>
     </table></div>
-    <p data-i18n-html="exe.list.where">它们位于你的用户配置文件下的两个文件夹中，从不放在 Windows 系统目录里：<code>%LOCALAPPDATA%\Xenon</code> 和 <code>%LOCALAPPDATA%\Programs\Xenon</code>。一个按登录触发的计划任务会在你登录时以你自己的账户和普通权限启动引擎。启用温度传感器后也是如此：<strong>安装传感器</strong>会另外添加一个独立的小型传感器服务，即名为 Xenon Sensors 的计划任务，它以 SYSTEM 身份从只有管理员才能写入的 <code>%ProgramFiles%\Xenon Sensors</code> 运行。它只读取传感器，而且只在 Xenon 需要时读取，并把读数交给引擎。没有任何东西作为 Windows 服务安装。</p>
+    <p data-i18n-html="exe.list.where">它们位于你的用户配置文件下的两个文件夹中，从不放在 Windows 系统目录里：<code>%LOCALAPPDATA%\Xenon</code> 和 <code>%LOCALAPPDATA%\Programs\Xenon</code>。一个按登录触发的计划任务会在你登录时以你自己的账户和普通权限启动引擎。启用温度传感器后也是如此：“设置 → 性能”中的<strong>开启</strong>会另外添加一个独立的小型传感器服务，即名为 Xenon Sensors 的计划任务，它以 SYSTEM 身份从只有管理员才能写入的 <code>%ProgramFiles%\Xenon Sensors</code> 运行。它只读取传感器，而且只在 Xenon 需要时读取，并把读数交给引擎。没有任何东西作为 Windows 服务安装。</p>
     <p data-i18n="exe.list.tools">此外还有 Xenon 为特定功能运行的工具，每个都来自各自的开发者，而不是本项目，并且只在需要它的功能开启时才运行：</p>
     <ul>
       <li data-i18n-html="exe.tool.lhm"><strong>LibreHardwareMonitor</strong> 和 <strong><a href="/zh/pawnio.html">PawnIO</a></strong> 通过 winget 安装，用于读取 CPU 和磁盘温度。PawnIO 是一个已签名的内核驱动，用来取代 WinRing0，后者是大多数旧式硬件监控软件被误报的根源。Xenon 从未附带过 WinRing0，将来也不会。</li>

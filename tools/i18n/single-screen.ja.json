@@ -62,11 +62,11 @@
     "os.cta.p": "無料、アカウント不要。<a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Windows 版 Xenon をダウンロード</a>するか、<a href=\"/download.html\">ダウンロードページ</a>でお使いのシステムを選んでください。",
     "os.pic.alt": "Xenon のウィジェットが置かれたデスクトップ。開いたウィンドウの横に天気、音楽、システムのグラフ",
     "os.faq.temp.q": "Windows 11 のデスクトップに CPU 温度のウィジェットを置けますか？",
-    "os.faq.temp.a": "はい。Bit に<strong>「システムのタイルをデスクトップに置いて」</strong>と頼むか、Xenon の<strong>画面</strong>から追加します。Windows では、CPU の温度を読むためにセンサーを一度インストールします。<strong>センサーをインストール</strong> を押し、Windows の確認を承認してください。<a href=\"/sensor-panel.html\">センサーパネルのガイド</a>にすべての値が載っています。",
+    "os.faq.temp.a": "はい。Bit に<strong>「システムのタイルをデスクトップに置いて」</strong>と頼むか、Xenon の<strong>画面</strong>から追加します。Windows では、CPU の温度を一度だけオンにします。「設定 → パフォーマンス」を開いて <strong>オンにする</strong> を押し、Windows の確認で「はい」を選んでください。<a href=\"/sensor-panel.html\">センサーパネルのガイド</a>にすべての値が載っています。",
     "os.faq.rain.q": "Xenon は Rainmeter のスキンを使えますか？",
     "os.faq.rain.a": "いいえ。Xenon には専用のウィジェットがあります。ダッシュボードのタイルと、<a href=\"/catalog/\">カタログ</a>のウィジェットです。Xenon Maker やベータのウィジェット SDK で新しく作れますが、Rainmeter のスキンは読み込めません。",
     "ld.q5": "Windows 11 のデスクトップに CPU 温度のウィジェットを置けますか？",
-    "ld.a5": "はい。Bit に「システムのタイルをデスクトップに置いて」と頼むか、Xenon の画面から追加します。Windows では、CPU の温度を読むためにセンサーを一度インストールします。センサーをインストール を押し、Windows の確認を承認してください。センサーパネルのガイドにすべての値が載っています。",
+    "ld.a5": "はい。Bit に「システムのタイルをデスクトップに置いて」と頼むか、Xenon の画面から追加します。Windows では、CPU の温度を一度だけオンにします。「設定 → パフォーマンス」を開いて オンにする を押し、Windows の確認で「はい」を選んでください。センサーパネルのガイドにすべての値が載っています。",
     "ld.q6": "Xenon は Rainmeter のスキンを使えますか？",
     "ld.a6": "いいえ。Xenon には専用のウィジェットがあります。ダッシュボードのタイルと、カタログのウィジェットです。Xenon Maker やベータのウィジェット SDK で新しく作れますが、Rainmeter のスキンは読み込めません。"
   }

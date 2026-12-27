@@ -4,7 +4,7 @@
     "meta.desc": "Xeneon Edge는 Mac에서도 쓸 수 있습니다. Xenon은 그 화면에 위젯을 보여 주는 무료 앱입니다. 설정 방법, 터치에 필요한 것, macOS에서 안 되는 것.",
     "mac.h1": "macOS용 Xenon",
     "mac.lede": "Xenon은 Xeneon Edge, 남는 모니터, Mac의 데스크탑에 위젯을 보여 주는 무료 앱입니다. 이 페이지에는 Mac에서 되는 것과 안 되는 것, 그리고 설치하고 제거하는 방법을 정리했습니다.",
-    "mac.updated": "마지막 업데이트: 2026년 12월 21일",
+    "mac.updated": "마지막 업데이트: 2026년 12월 27일",
     "mac.jump.who": "누구를 위한 것인가",
     "mac.jump.get": "다운로드",
     "mac.jump.first": "첫 실행",
@@ -30,8 +30,6 @@
     "mac.h.first": "첫 실행",
     "mac.h.notarized": "Xenon 처음 열기",
     "mac.nz.p1": "버전 5.0부터 Xenon은 Apple Developer ID로 서명되고 Apple의 공증을 받았습니다. 그래서 macOS가 열기 전에 앱을 확인할 수 있습니다.",
-    "mac.nz.1": ".dmg를 열고 <strong>Xenon</strong>을 <strong>응용 프로그램</strong>으로 끌어다 놓은 다음 여세요.",
-    "mac.nz.2": "macOS가 인터넷에서 다운로드한 앱을 열지 한 번 묻습니다. <strong>열기</strong>를 클릭하세요.",
     "mac.nz.p2": "macOS가 Xenon을 확인할 수 없다고 하면, 그 사본은 5.0보다 오래된 버전입니다. 이 페이지에서 최신 .dmg를 다운로드해 그 파일을 여세요.",
     "mac.nz.p3": "4.11.13까지의 버전은 프로젝트 자체 인증서로 서명되었고 공증을 받지 않았습니다. 5.0에서 서명이 바뀌기 때문에, 업데이트 후 macOS가 전체 디스크 접근, 손쉬운 사용, 화면 기록처럼 이미 허용한 권한을 한 번 더 요청할 수 있습니다. <strong>시스템 설정</strong>의 <strong>개인정보 보호 및 보안</strong>에서 다시 허용하세요.",
     "mac.h.setup": "대시보드 엔진 설정",
@@ -143,6 +141,16 @@
     "ld.a5": "~/Library/Application Support/Xenon에 있는 UNINSTALL.command를 더블 클릭하고, 확인을 요청하면 REMOVE를 입력하세요. 앱, 로그인 항목, 로컬 서버, 데이터, 설치 폴더를 제거합니다.",
     "mac.pic.alt": "Xenon 대시보드: 음악, 캘린더, 시스템 그래프를 한 페이지에 표시",
     "mac.pic.cap": "브라우저 데모의 대시보드입니다. 표시된 값은 Windows PC의 샘플 데이터이며, Mac에서는 같은 타일에 그 Mac의 값이 표시됩니다.",
-    "mac.who.desk": "<strong>바탕 화면.</strong> 지금 쓰는 화면에 위젯을 둘 수 있습니다. <a href=\"/single-screen.html\">한 화면에서 쓰는 Xenon</a>을 참고하세요."
+    "mac.who.desk": "<strong>바탕 화면.</strong> 지금 쓰는 화면에 위젯을 둘 수 있습니다. <a href=\"/single-screen.html\">한 화면에서 쓰는 Xenon</a>을 참고하세요.",
+    "mac.h.install": "세 단계로 설치하기",
+    "mac.pic.open": "파일 열기",
+    "mac.pic.apps": "응용 프로그램",
+    "mac.pic.setup": "Xenon 설정 중",
+    "mac.s1.h": "파일을 여세요",
+    "mac.s1.p": "브라우저 오른쪽 위의 다운로드 목록에 있습니다.",
+    "mac.s2.h": "Xenon을 응용 프로그램으로 끌어다 놓으세요",
+    "mac.s2.p": "그런 다음 그 폴더에서 여세요. Mac이 확인을 요청하면 <strong>열기</strong>를 누르세요.",
+    "mac.s3.h": "설정은 저절로 끝납니다",
+    "mac.s3.p": "1분 정도면 준비가 끝나고, 어떻게 사용할지 물어봅니다."
   }
 }

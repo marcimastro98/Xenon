@@ -73,7 +73,7 @@
     "fo.jump.setup": "Windows で FPS を表示",
     "fo.h.setup": "Windows のゲームで FPS を表示する",
     "fo.setup.1": "Windows 用の <a href=\"/download.html\">Xenon をダウンロード</a>し、セットアップを済ませます。",
-    "fo.setup.2": "設定 → <strong>パフォーマンス</strong> → <strong>ゲームモード</strong> を開き、<strong>PresentMon をインストール</strong> を押します。フレームを数えるのは PresentMon です。なくてもゲームは検出されますが、FPS は表示されません。",
+    "fo.setup.2": "設定 → <strong>パフォーマンス</strong> を開いて <strong>オンにする</strong> を押し、Windows の確認で「はい」を選びます。フレームを数えるのに必要なものは Xenon がインストールします。",
     "fo.setup.3": "Bit に<strong>「ゲームの上に FPS を出して」</strong>と頼みます。または <strong>Alt+Shift+X</strong> で Xenon を開き、<strong>画面</strong> で <strong>ゲームパフォーマンス</strong> のウィジェットを追加します。",
     "fo.setup.4": "ゲームを起動します。数値は 1 秒に 4 回更新され、<strong>Ctrl+Shift+F9</strong> でゲーム上のウィジェットを隠したり戻したりできます。"
   }

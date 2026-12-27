@@ -4,7 +4,7 @@
     "meta.desc": "Xeneon Edge 可以在 Mac 上使用。Xenon 是一款免费应用，能在上面显示小组件。本页介绍如何设置、触控需要什么，以及 macOS 上哪些功能不可用。",
     "mac.h1": "macOS 上的 Xenon",
     "mac.lede": "Xenon 是一款免费应用，可以把小组件放到 Xeneon Edge、闲置显示器或 Mac 自己的桌面上。本页列出在 Mac 上哪些功能可用、哪些不可用，以及如何安装和卸载。",
-    "mac.updated": "最后更新：2026年12月21日",
+    "mac.updated": "最后更新：2026年12月27日",
     "mac.jump.who": "适合谁",
     "mac.jump.get": "下载",
     "mac.jump.first": "首次启动",
@@ -30,8 +30,6 @@
     "mac.h.first": "首次启动",
     "mac.h.notarized": "第一次打开 Xenon",
     "mac.nz.p1": "从 5.0 版起，Xenon 使用 Apple Developer ID 签名，并经过 Apple 公证，所以 macOS 能在打开前检查它。",
-    "mac.nz.1": "打开 .dmg，把 <strong>Xenon</strong> 拖到<strong>应用程序</strong>，然后打开它。",
-    "mac.nz.2": "macOS 会询问一次是否要打开从互联网下载的应用。点击<strong>打开</strong>。",
     "mac.nz.p2": "如果 macOS 提示无法检查 Xenon，说明这份副本早于 5.0。请从本页下载最新的 .dmg，打开那一份。",
     "mac.nz.p3": "4.11.13 及更早的版本使用项目自己的证书签名，没有经过公证。由于 5.0 的签名发生了变化，更新后 macOS 可能会再次请求你已经授予的权限，例如完全磁盘访问权限、辅助功能和屏幕录制。请在<strong>系统设置</strong>的<strong>隐私与安全性</strong>中重新允许。",
     "mac.h.setup": "设置仪表盘引擎",
@@ -143,6 +141,16 @@
     "ld.a5": "双击 ~/Library/Application Support/Xenon 中的 UNINSTALL.command，并在提示时输入 REMOVE。它会移除应用、登录项、本地服务器、你的数据和安装文件夹。",
     "mac.pic.alt": "Xenon 仪表盘：音乐、日历和系统图表都在一个页面上",
     "mac.pic.cap": "浏览器演示中的仪表盘。其中的读数是一台 Windows 电脑的示例数据；在 Mac 上，同样的磁贴显示 Mac 自己的读数。",
-    "mac.who.desk": "<strong>你的桌面。</strong>小组件就放在你现有的屏幕上。参见<a href=\"/single-screen.html\">一块屏幕上的 Xenon</a>。"
+    "mac.who.desk": "<strong>你的桌面。</strong>小组件就放在你现有的屏幕上。参见<a href=\"/single-screen.html\">一块屏幕上的 Xenon</a>。",
+    "mac.h.install": "三步安装",
+    "mac.pic.open": "打开文件",
+    "mac.pic.apps": "应用程序",
+    "mac.pic.setup": "正在设置 Xenon",
+    "mac.s1.h": "打开文件",
+    "mac.s1.p": "它在浏览器右上角的下载列表里。",
+    "mac.s2.h": "把 Xenon 拖到“应用程序”",
+    "mac.s2.p": "然后从那里打开。如果 Mac 要求确认，点<strong>打开</strong>。",
+    "mac.s3.h": "它会自动完成设置",
+    "mac.s3.p": "大约一分钟就准备好，然后会问你想怎么使用。"
   }
 }

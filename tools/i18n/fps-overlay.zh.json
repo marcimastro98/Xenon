@@ -73,7 +73,7 @@
     "fo.jump.setup": "在 Windows 上显示帧数",
     "fo.h.setup": "在 Windows 游戏中显示帧数",
     "fo.setup.1": "<a href=\"/download.html\">下载 Windows 版 Xenon</a>并完成设置。",
-    "fo.setup.2": "打开“设置”→ <strong>性能</strong> → <strong>游戏模式</strong>，按<strong>安装 PresentMon</strong>。帧数由 PresentMon 统计；没有它，Xenon 仍能识别游戏，但不显示帧数。",
+    "fo.setup.2": "打开“设置”→ <strong>性能</strong>，按<strong>开启</strong>，并在 Windows 询问时选择“是”。统计帧数所需的组件由 Xenon 安装。",
     "fo.setup.3": "对 Bit 说<strong>“在游戏上显示我的 FPS”</strong>。或者按 <strong>Alt+Shift+X</strong> 打开 Xenon，进入<strong>屏幕</strong>，添加<strong>游戏性能</strong>小组件。",
     "fo.setup.4": "启动游戏。数字每秒更新四次，按 <strong>Ctrl+Shift+F9</strong> 可以隐藏或显示游戏上方的小组件。"
   }

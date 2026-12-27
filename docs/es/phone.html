@@ -70,6 +70,7 @@
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/steps.css">
 <style>
   /* ── The two routes, side by side ─────────────────────────────── */
   .routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 28px 0 8px; }
@@ -123,6 +124,7 @@
   }
 </style>
 <script src="/chrome.js" defer></script>
+<script src="/steps.js" defer></script>
 </head>
 <body data-sheet="violet">
 
@@ -173,6 +175,33 @@
       </div>
       <figure class="pg-pic fit"><img src="/images/home/screen-phone.webp" width="320" height="693" fetchpriority="high" decoding="async" alt="El panel de Xenon en un teléfono: música, rendimiento en juego y lecturas del sistema, con un menú abajo" data-i18n-alt="ph.pic.alt"><figcaption data-i18n="ph.cap.phone">Teléfono: mosaicos apilados, dock abajo</figcaption></figure>
     </div>
+  </section>
+  <section class="do-in" id="install" aria-labelledby="do-h">
+    <h2 id="do-h" data-i18n="ph.h.install">Se configura en tres pasos</h2>
+    <ol class="do">
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-get">
+          <div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>
+          <div class="sc-pop"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async"><b data-dl-file>Xenon-Setup-x64.exe</b><span class="sc-load"><i></i></span><span class="sc-open" data-i18n="ph.pic.open">Abrir archivo</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="ph.do.s1.h">Instala Xenon en el PC</strong><p data-i18n="ph.do.s1.p">Descárgalo y abre el archivo. En un par de minutos está listo.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-code">
+          <div class="sc-pc"><img class="sc-qr" src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><span class="sc-next" data-i18n="ph.pic.go">Mostrar el código</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="ph.do.s2.h">Muestra el código en el PC</strong><p data-i18n-html="ph.do.s2.p">Cuando Xenon te pregunte cómo quieres usarlo, elige el teléfono y luego <strong>Mostrar el código</strong>. ¿Ya lo tienes instalado? Está en Ajustes, <strong>Teléfono</strong>.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-in">
+          <div class="sc-dev"><img src="/images/steps/phone.webp" width="300" height="649" alt="" loading="lazy" decoding="async"><div class="sc-cam"><img src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><i></i><u></u></div></div>
+        </div></div>
+        <div><strong data-i18n="ph.do.s3.h">Escanéalo con el teléfono</strong><p data-i18n-html="ph.do.s3.p">Abre la cámara, toca el enlace que aparece y luego <strong>Conectar</strong>. El panel se abre en el navegador.</p></div>
+      </li>
+    </ol>
+    <p class="do-help" data-i18n-html="ph.do.help">Los dos tienen que estar en la misma red Wi-Fi. Si Windows pregunta por Node.js, pulsa <strong>Permitir</strong>: es Xenon.</p>
   </section>
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
@@ -250,26 +279,16 @@
     <h2 id="at-home" data-i18n="ph.h.home">En casa, en treinta segundos</h2>
     <ol class="steps">
       <li>
-        <h3 data-i18n="ph.s1.h">En el PC, abre Ajustes y luego Phone</h3>
-        <p data-i18n-html="ph.s1.p">Todo lo que necesitas está en una sola sección, en <strong>Acceso desde el móvil</strong>. Atajo: la primera vez que se abre, Xenon te pregunta en qué pantalla lo quieres: elige ahí <strong>En mi móvil o tablet</strong> y te lleva directo a esta sección, con estos mismos pasos abiertos dentro. El botón <strong>Guía paso a paso</strong>, arriba de la sección, los vuelve a abrir cuando quieras.</p>
+        <h3 data-i18n="ph.s1.h">En Ajustes, Teléfono, pulsa «Conecta tu teléfono o tableta»</h3>
+        <p data-i18n="ph.s1.p">La primera vez que se abre Xenon, también es una de las respuestas a cómo quieres usarlo.</p>
       </li>
       <li>
-        <h3 data-i18n="ph.s2.h">Activa «Permitir el acceso desde otros dispositivos»</h3>
-        <p data-i18n="ph.s2.p">Está apagado hasta que lo activas. Mientras está apagado, Xenon responde a este PC y a nada más. Si algo escanea tu red, recibe la misma respuesta que daría una versión de Xenon sin esta función, así que no hay forma de saber que la función está ahí.</p>
-        <div class="ui">
-          <div class="ui-row">
-            <span class="sw on"></span>
-            <span class="ui-txt"><strong data-i18n="ph.s2.sw">Permitir el acceso desde otros dispositivos</strong><span data-i18n="ph.s2.swsub">Mientras esté apagado, Xenon solo responde a este PC.</span></span>
-          </div>
-        </div>
+        <h3 data-i18n="ph.s2.h">Pulsa «Mostrar el código»</h3>
+        <p data-i18n="ph.s2.p">Hasta que lo pulses, Xenon solo responde a este PC. Después aparece un código QR, con una dirección y un código de ocho caracteres para escribirlos a mano si la cámara no lo lee. Es una invitación, no una contraseña: dura tres minutos y deja de funcionar tras unos pocos intentos fallidos.</p>
       </li>
       <li>
-        <h3 data-i18n="ph.s3.h">Pulsa «Añadir dispositivo»</h3>
-        <p data-i18n="ph.s3.p">El PC muestra un código QR con un código de ocho caracteres debajo. Es una invitación, no una contraseña. Dura tres minutos y deja de funcionar tras unos pocos intentos fallidos.</p>
-      </li>
-      <li>
-        <h3 data-i18n="ph.s4.h">Apunta la cámara del teléfono al código</h3>
-        <p data-i18n="ph.s4.p">El panel se abre en el navegador del teléfono. Esa es toda la configuración. No se ha instalado nada, y el código nunca ha llegado a un servidor, porque viaja en la parte de la dirección que los navegadores no envían a nadie.</p>
+        <h3 data-i18n="ph.s3.h">Apunta la cámara del teléfono al código</h3>
+        <p data-i18n-html="ph.s3.p">Toca el enlace que aparece y luego <strong>Conectar</strong>. El panel se abre en el navegador del teléfono y ya está todo hecho. El código nunca llega a un servidor, porque viaja en la parte de la dirección que los navegadores no envían a nadie.</p>
       </li>
     </ol>
     <p class="note" data-i18n="ph.home.note">Los dos dispositivos tienen que estar en el mismo Wi-Fi. Si tu router tiene activado el aislamiento de clientes, o estás en la red de invitados, pueden estar en el mismo Wi-Fi y aun así no verse.</p>
@@ -306,7 +325,7 @@
       </li>
       <li>
         <h3 data-i18n="ph.t4.h">Vuelve a vincular el teléfono en la nueva dirección</h3>
-        <p data-i18n-html="ph.t4.p">Pulsa <strong>Añadir dispositivo</strong> y escanea otra vez. El navegador asocia cada vinculación a la dirección en la que se hizo, así que un teléfono vinculado en la dirección de casa no está vinculado en la segura. A partir de aquí solo necesitas la nueva dirección. Funciona en casa y fuera.</p>
+        <p data-i18n-html="ph.t4.p">Pulsa <strong>Conecta tu teléfono o tableta</strong> y escanea otra vez. El navegador asocia cada vinculación a la dirección en la que se hizo, así que un teléfono vinculado en la dirección de casa no está vinculado en la segura. A partir de aquí solo necesitas la nueva dirección. Funciona en casa y fuera.</p>
       </li>
       <li>
         <h3 data-i18n="ph.t5.h">Añádelo a la pantalla de inicio</h3>

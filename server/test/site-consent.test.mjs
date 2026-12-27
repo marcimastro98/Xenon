@@ -10,10 +10,10 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), '
 const SOURCE = read('docs/consent.js');
 const STORE_KEY = 'xenon.site.consent';
 
-function site(choice) {
+function site(choice, lang = 'en', extra = {}, arrange = () => {}) {
   const { document } = makeDom();
   document.readyState = 'complete';
-  document.documentElement.lang = 'en';
+  document.documentElement.lang = lang;
   document.head = document.createElement('head');
   document.documentElement.appendChild(document.head);
   const store = new Map(choice ? [[STORE_KEY, choice]] : []);
@@ -28,9 +28,11 @@ function site(choice) {
     location: { hash: '', search: '', pathname: '/privacy.html' },
     navigator: { language: 'en', languages: ['en'] },
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init && init.detail; } },
+    ...extra,
   };
   box.window = box;
   box.parent = box;
+  arrange(document);
   vm.runInNewContext(SOURCE, box);
   const key = document.createElement('button');
   key.id = 'consent-reset';
@@ -92,9 +94,9 @@ test('a key that left the page in the meantime is not given the focus back', () 
   assert.equal(document.activeElement, was);
 });
 
-// Utz et al., CCS 2019: on one German shop the notice at the bottom left drew the most answers. The
-// box is the only thing on these pages that was centred; everything else starts at the header's edge.
-test('the box starts where the page starts, at every width', () => {
+// A low bar along the bottom edge. As a box at the bottom left it lay over the first button of the
+// phone pages and over the install steps after a download, which start at the same edge.
+test('it is a bar along the bottom, whose words start where the page starts at every width', () => {
   const { document } = site();
   const css = document.getElementById('xc-consent-style').textContent;
   const header = read('docs/site.css');
@@ -106,11 +108,75 @@ test('the box starts where the page starts, at every width', () => {
   const [, phoneEdge] = narrow;
   const breakpoint = [...header.slice(0, narrow.index).matchAll(/@media \(max-width: (\d+)px\)/g)].at(-1)[1];
 
-  assert.match(css, new RegExp(`#xc-consent\\{position:fixed;left:${phoneEdge}px;right:${phoneEdge}px;`));
+  assert.match(css, new RegExp(`#xc-consent\\{position:fixed;inset:auto 0 0;[^}]*padding:12px ${phoneEdge}px `));
   const computers = new RegExp(`@media \\(min-width:${Number(breakpoint) + 1}px\\)\\{#xc-consent\\{([^}]*)\\}\\}`).exec(css);
   assert.ok(computers, 'no rule for computers at the header\'s own breakpoint');
-  assert.match(computers[1], new RegExp(`left:${edge}px`));
   // A percentage, not 100vw: a page with a scrollbar is centred in what the bar leaves.
-  assert.match(computers[1], new RegExp(`margin-left:max\\(0px,calc\\(50% - ${column / 2}px\\)\\)`));
-  assert.doesNotMatch(css, /margin:0 auto/, 'nothing centres it again');
+  const start = `max(${edge}px,calc(50% - ${column / 2 - edge}px))`;
+  for (const side of ['left', 'right']) assert.ok(computers[1].includes(`padding-${side}:${start}`), side);
+});
+
+test('nothing stays under it: the keyboard stops above, and the footer can be read to its end', () => {
+  const css = site().document.getElementById('xc-consent-style').textContent;
+  assert.match(css, /html:has\(#xc-consent:not\(\[hidden\]\)\)\{scroll-padding-bottom:calc\(var\(--xc-h,\d+px\) \+ \d+px\)\}/);
+  assert.match(css, /html:has\(#xc-consent:not\(\[hidden\]\)\) \.xf\{padding-bottom:calc\(var\(--xc-h,\d+px\) \+ \d+px\)\}/);
+});
+
+test('its height is told to the page while it is there, and the demo\'s badge stands on it', () => {
+  const watched = [];
+  class ResizeObserver {
+    constructor(tell) { this.tell = tell; }
+    observe(node) { watched.push(node); node.offsetHeight = 146; this.tell(); }
+    disconnect() { watched.length = 0; }
+  }
+  const { document, cookieBox } = site(null, 'en', { ResizeObserver });
+  const height = () => document.documentElement.style.getPropertyValue('--xc-h');
+  assert.deepEqual(watched, [cookieBox()]);
+  assert.equal(height(), '146px');
+  cookieBox().querySelector('.xc-no').click();
+  assert.deepEqual(watched, []);
+  assert.equal(height(), '');
+
+  const demo = read('tools/demo/demo.css');
+  for (const piece of ['#demo-badge', '#demo-convert']) {
+    const places = [...demo.matchAll(new RegExp(`\\n *${piece} \\{[^}]*?\\n *bottom: ([^;]+);`, 'g'))].map((m) => m[1]);
+    assert.equal(places.length, 2, `${piece}: a computer and a phone`);
+    for (const at of places) assert.match(at, /var\(--xc-h, 0px\)/, piece);
+  }
+});
+
+// A phone's first screen ended with Download under the bar, and the way in was the thing it hid.
+test('over the page\'s own key it waits for a scroll that takes the key from under it', () => {
+  const at = (from, tall = 3000) => {
+    let top = from;
+    const scrolls = new Set();
+    const { cookieBox } = site(null, 'en', { innerHeight: 664, addEventListener: (type, tell) => { if (type === 'scroll') scrolls.add(tell); }, removeEventListener: (_type, tell) => scrolls.delete(tell) }, (document) => {
+      document.documentElement.scrollHeight = tall;
+      document.querySelectorAll = () => [{ getBoundingClientRect: () => ({ top, bottom: top + 56, height: 56 }) }];
+      const create = document.createElement.bind(document);
+      document.createElement = (tag) => Object.assign(create(tag), { offsetHeight: 146 });
+    });
+    return { bar: cookieBox(), scrolls, scroll: (to) => { top = to; [...scrolls].forEach((tell) => tell()); } };
+  };
+  const under = at(500);
+  assert.equal(under.bar.hidden, true);
+  under.scroll(480);
+  assert.equal(under.bar.hidden, true, 'one pixel of scroll and it lay over the key all the same');
+  under.scroll(440);
+  assert.equal(under.bar.hidden, false);
+  assert.equal(under.scrolls.size, 0, 'and it stays from there on');
+  assert.ok(!at(300).bar.hidden, 'a key above it is free already');
+  assert.ok(!at(700).bar.hidden, 'a key below the screen is not what it hides');
+  assert.ok(!at(500, 600).bar.hidden, 'a page that cannot scroll would never show it');
+});
+
+test('every language says it in two short sentences, with the link and both answers', () => {
+  for (const lang of ['en', 'it', 'es', 'fr', 'ja', 'ko', 'zh']) {
+    const open = site(null, lang).cookieBox();
+    const words = open.querySelector('span').textContent.trim();
+    assert.ok(words.length > 20 && words.length <= 150, `${lang}: ${words.length} characters`);
+    assert.match(words, /Google Analytics/, lang);
+    assert.equal(open.querySelector('a').href, '/privacy.html', lang);
+    assert.ok(open.querySelector('.xc-no').textContent && open.querySelector('.xc-yes').textContent, lang);
+  }
 });

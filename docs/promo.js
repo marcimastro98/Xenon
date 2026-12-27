@@ -1,8 +1,8 @@
 // The month's drops on the Xenon site (xenon-app.com), in two places:
 //   strip      a band above the header, on every page, until the visitor closes it for this visit
 //   panel      a card at the bottom right (computer) or along the bottom edge (phone), once per
-//              visit, after the first screen has been read. Never a modal and never on
-//              arrival: see the Panel section for the reasons. The hub's formats "spotlight" and
+//              visit from the second visit on, after the first screen has been read. Never a modal
+//              and never on arrival: see the Panel section for the reasons. The hub's formats "spotlight" and
 //              "corner" both draw this panel; when both are set, spotlight wins.
 //
 // What to show is decided in the supporter hub (admin, "Site banners") and published as
@@ -335,6 +335,7 @@
   const DISMISS_KEY = 'xenon.site.promo.v2';      // { "strip:<promo id>": ts, "panel:<entry id>": ts }
   const OLD_DISMISS_KEY = 'xenon.site.promo.v1';
   const CONSENT_KEY = 'xenon.site.consent';
+  const FIRST_VISIT_KEY = 'xenon.site.first';     // this visit only (sessionStorage)
 
   let PREVIEW = false;
   let PREVIEW_LANG = null;
@@ -366,6 +367,11 @@
     } catch (e) { /* storage off: it may come back on the next page, which is fine */ }
   }
   function consentDecided() { try { return !!localStorage.getItem(CONSENT_KEY); } catch (e) { return true; } }
+  // Someone who arrives with the cookie choice still to make has not been here before. They are
+  // looking at what Xenon is and where it is downloaded, and a widget they cannot unlock yet, over
+  // the picture of the guide a search opened, is in the way: the panel is for the ones who came back.
+  function noteFirstVisit() { try { if (!consentDecided()) sessionStorage.setItem(FIRST_VISIT_KEY, '1'); } catch (e) { /* storage off */ } }
+  function firstVisit() { try { return sessionStorage.getItem(FIRST_VISIT_KEY) === '1'; } catch (e) { return false; } }
   function whenConsented(fn) {
     if (PREVIEW || consentDecided()) { fn(); return; }
     document.addEventListener('xenon:consent', function once() { document.removeEventListener('xenon:consent', once); fn(); });
@@ -584,7 +590,7 @@
   }
 
   // ── Panel ───────────────────────────────────────────────────────────────────────
-  // The month's drop, once per visit and only to someone already reading. It waits until the first
+  // The month's drop, once per visit, never on the first one, and only to someone already reading. It waits until the first
   // screen, or half of a short page, has gone by (NN/g, "Popups: 10 Problematic Trends", 2019: a box on arrival is the one people
   // hate most; Google Search Central treats a box covering the page a search result opened as
   // intrusive), stays small (a corner card on a computer, the bottom edge on a phone, never a modal;
@@ -652,13 +658,17 @@
   // still names it, and the panel keeps its one showing for the next page of the visit.
   const onCatalog = () => /^\/(?:[a-z]{2}\/)?catalog(?:\/|$)/.test(location.pathname || '');
 
+  // Someone following the install steps (steps.css) is halfway through: on a phone the panel lay
+  // over them. It waits for a page without steps, like the catalog's.
+  const onSteps = () => !!document.querySelector('.do');
+
   let panelWatch = null;
   function renderPanel(pick, l, force) {
     document.querySelectorAll('.xp-panel').forEach((n) => n.remove());
     if (panelWatch) { document.removeEventListener('scroll', panelWatch, true); panelWatch = null; }
     if (!pick) return;
     if (force) { showPanel(pick, l); return; }
-    if (onCatalog()) return;
+    if (onCatalog() || onSteps() || firstVisit()) return;
     const drop = pick.entry.id;
     if (dismissed('panel', drop)) return;
     if (!controlWatch) {
@@ -722,7 +732,7 @@
     // Never inside a frame (the home's live demo, the catalog's layout preview), never on the
     // demo, which is the dashboard itself, and never on the goodbye page after an uninstall.
     const live = !preview && !(window.parent !== window || /(?:^|[#&])sf-preview=/.test(location.hash || '') || /^\/([a-z]{2}\/)?(demo\/|bye(\.html)?$)/.test(location.pathname || ''));
-    if (live) drawRemembered();
+    if (live) { noteFirstVisit(); drawRemembered(); }
     document.documentElement.removeAttribute('data-strip');   // the kept room gives way to the strip itself
     if (preview) previewMode();
     else if (live) load().catch(() => {});

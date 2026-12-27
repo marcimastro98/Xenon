@@ -62,11 +62,11 @@
     "os.cta.p": "Gratis, senza account. <a href=\"https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe\" data-track=\"download_click\" data-track-location=\"seo_page_end\">Scarica Xenon per Windows</a>, oppure scegli il tuo sistema nella <a href=\"/download.html\">pagina dei download</a>.",
     "os.pic.alt": "Un desktop con i widget di Xenon: meteo, musica e grafici di sistema accanto a una finestra aperta",
     "os.faq.temp.q": "Posso mettere un widget con la temperatura della CPU sul desktop di Windows 11?",
-    "os.faq.temp.a": "Sì. Chiedi a Bit <strong>“metti il riquadro Sistema sul desktop”</strong>, oppure aggiungilo da <strong>Schermi</strong> in Xenon. Su Windows la temperatura della CPU richiede i sensori, installati una volta: premi <strong>Installa i sensori</strong> e accetta la richiesta di Windows. La <a href=\"/sensor-panel.html\">guida al pannello sensori</a> elenca ogni lettura.",
+    "os.faq.temp.a": "Sì. Chiedi a Bit <strong>“metti il riquadro Sistema sul desktop”</strong>, oppure aggiungilo da <strong>Schermi</strong> in Xenon. Su Windows la temperatura della CPU va attivata una volta: apri Impostazioni → Prestazioni, premi <strong>Attiva</strong> e scegli Sì quando Windows te lo chiede. La <a href=\"/sensor-panel.html\">guida al pannello sensori</a> elenca ogni lettura.",
     "os.faq.rain.q": "Xenon usa le skin di Rainmeter?",
     "os.faq.rain.a": "No. Xenon ha i suoi widget: i riquadri della dashboard e i widget del <a href=\"/catalog/\">catalogo</a>. Puoi crearne di nuovi con Xenon Maker o con l'SDK dei widget, che è in beta, ma le skin di Rainmeter non si caricano in Xenon.",
     "ld.q5": "Posso mettere un widget con la temperatura della CPU sul desktop di Windows 11?",
-    "ld.a5": "Sì. Chiedi a Bit “metti il riquadro Sistema sul desktop”, oppure aggiungilo da Schermi in Xenon. Su Windows la temperatura della CPU richiede i sensori, installati una volta: premi Installa i sensori e accetta la richiesta di Windows. La guida al pannello sensori elenca ogni lettura.",
+    "ld.a5": "Sì. Chiedi a Bit “metti il riquadro Sistema sul desktop”, oppure aggiungilo da Schermi in Xenon. Su Windows la temperatura della CPU va attivata una volta: apri Impostazioni → Prestazioni, premi Attiva e scegli Sì quando Windows te lo chiede. La guida al pannello sensori elenca ogni lettura.",
     "ld.q6": "Xenon usa le skin di Rainmeter?",
     "ld.a6": "No. Xenon ha i suoi widget: i riquadri della dashboard e i widget del catalogo. Puoi crearne di nuovi con Xenon Maker o con l'SDK dei widget, che è in beta, ma le skin di Rainmeter non si caricano in Xenon."
   }

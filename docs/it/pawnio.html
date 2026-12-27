@@ -141,7 +141,7 @@
     <p data-i18n="pio.winring0.p2">LibreHardwareMonitor, Fan Control e OpenRGB, tra gli altri, sono passati a PawnIO. Xenon non ha mai distribuito WinRing0.</p>
 
     <h2 id="xenon" data-i18n="pio.h.xenon">Perché Xenon installa PawnIO</h2>
-    <p data-i18n-html="pio.xenon.p1">Su Windows, Xenon legge le temperature di CPU e dischi tramite LibreHardwareMonitor, e LibreHardwareMonitor ha bisogno di PawnIO per arrivare ai sensori. Quando premi <strong>Installa i sensori</strong>, Xenon prende PawnIO con winget, il gestore di pacchetti di Microsoft, come pacchetto <code>namazso.PawnIO</code>: il file arriva dal suo sviluppatore, non da noi.</p>
+    <p data-i18n-html="pio.xenon.p1">Su Windows, Xenon legge le temperature di CPU e dischi tramite LibreHardwareMonitor, e LibreHardwareMonitor ha bisogno di PawnIO per arrivare ai sensori. Quando premi <strong>Attiva</strong> in Impostazioni → Prestazioni, Xenon prende PawnIO con winget, il gestore di pacchetti di Microsoft, come pacchetto <code>namazso.PawnIO</code>: il file arriva dal suo sviluppatore, non da noi.</p>
     <p data-i18n="pio.xenon.p2">Installare un driver richiede la conferma come amministratore. Se la rifiuti Xenon funziona lo stesso, solo senza temperature. Xenon non gira mai come amministratore: un piccolo servizio legge i sensori e gli passa le letture. Se sul PC c'è già una versione vecchia di PawnIO, aggiornala con winget upgrade namazso.PawnIO, perché le versioni vecchie lasciano vuote alcune letture della CPU.</p>
     <p data-i18n-html="pio.xenon.p3">Su macOS e Linux PawnIO non c'è: lì Xenon legge le temperature da <code>macmon</code> sul Mac e dai sensori del kernel stesso su Linux.</p>
 

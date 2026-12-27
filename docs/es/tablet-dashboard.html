@@ -67,11 +67,13 @@
 <link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/tablet-dashboard.html">
 <link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/tablet-dashboard.html">
 <link rel="alternate" hreflang="x-default" href="https://xenon-app.com/tablet-dashboard.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿La tablet necesita una app?","acceptedAnswer":{"@type":"Answer","text":"No. Basta con cualquier navegador; el panel lo sirve el PC en tu propio Wi-Fi."}},{"@type":"Question","name":"¿Funciona en un iPad o una tablet Android antiguos?","acceptedAnswer":{"@type":"Answer","text":"Sí, siempre que su navegador todavía abra páginas web modernas."}},{"@type":"Question","name":"¿La tablet se conecta a través de internet?","acceptedAnswer":{"@type":"Answer","text":"No en tu propio Wi-Fi: el PC sirve la página directamente a la tablet. Xenon sí se conecta a internet para algunas funciones, como buscar actualizaciones, el catálogo y el tiempo."}},{"@type":"Question","name":"¿Puedo usar un teléfono en lugar de una tablet?","acceptedAnswer":{"@type":"Answer","text":"Sí, de la misma forma. El diseño se reorganiza para la pantalla de un teléfono."}},{"@type":"Question","name":"¿Xenon es gratis?","acceptedAnswer":{"@type":"Answer","text":"Sí. Sin versión de pago, sin cuenta y sin anuncios. El código fuente está en GitHub con una licencia no comercial."}},{"@type":"Question","name":"¿Puedo ver la temperatura del PC desde el móvil?","acceptedAnswer":{"@type":"Answer","text":"Sí, en beta. Vincula el móvil como arriba y el mosaico System muestra en su navegador la temperatura y la carga de CPU y GPU y los FPS en el juego. En Windows, la temperatura de la CPU necesita los sensores, que se instalan una vez: pulsa Instalar sensores en el PC y acepta el aviso de Windows. La guía del panel de sensores lista cada lectura."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿La tablet necesita una app?","acceptedAnswer":{"@type":"Answer","text":"No. Basta con cualquier navegador; el panel lo sirve el PC en tu propio Wi-Fi."}},{"@type":"Question","name":"¿Funciona en un iPad o una tablet Android antiguos?","acceptedAnswer":{"@type":"Answer","text":"Sí, siempre que su navegador todavía abra páginas web modernas."}},{"@type":"Question","name":"¿La tablet se conecta a través de internet?","acceptedAnswer":{"@type":"Answer","text":"No en tu propio Wi-Fi: el PC sirve la página directamente a la tablet. Xenon sí se conecta a internet para algunas funciones, como buscar actualizaciones, el catálogo y el tiempo."}},{"@type":"Question","name":"¿Puedo usar un teléfono en lugar de una tablet?","acceptedAnswer":{"@type":"Answer","text":"Sí, de la misma forma. El diseño se reorganiza para la pantalla de un teléfono."}},{"@type":"Question","name":"¿Xenon es gratis?","acceptedAnswer":{"@type":"Answer","text":"Sí. Sin versión de pago, sin cuenta y sin anuncios. El código fuente está en GitHub con una licencia no comercial."}},{"@type":"Question","name":"¿Puedo ver la temperatura del PC desde el móvil?","acceptedAnswer":{"@type":"Answer","text":"Sí, en beta. Vincula el móvil como arriba y el mosaico System muestra en su navegador la temperatura y la carga de CPU y GPU y los FPS en el juego. En Windows, la temperatura de la CPU se activa una vez: abre Ajustes → Rendimiento en el PC, pulsa Activar y elige Sí cuando Windows lo pregunte. La guía del panel de sensores lista cada lectura."}}]}</script>
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/steps.css">
 <script src="/chrome.js" defer></script>
+<script src="/steps.js" defer></script>
 </head>
 <body data-sheet="mint">
 
@@ -119,17 +121,43 @@
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Descargar para Windows</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">Pruébalo en el navegador</a>
         </div>
-        <p class="updated" data-i18n="tab.updated">Última actualización: 28 de noviembre de 2026</p>
+        <p class="updated" data-i18n="tab.updated">Última actualización: 27 de diciembre de 2026</p>
       </div>
       <figure class="pg-pic"><img src="/images/home/screen-tablet.webp" width="760" height="528" fetchpriority="high" decoding="async" alt="El panel de Xenon en una tableta: música, letras, gráficos del sistema y una cuadrícula de teclas Deck" data-i18n-alt="tab.pic.alt"></figure>
     </div>
+  </section>
+  <section class="do-in" id="install" aria-labelledby="do-h">
+    <h2 id="do-h" data-i18n="tab.h.setup">Configuración</h2>
+    <ol class="do">
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-get">
+          <div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>
+          <div class="sc-pop"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async"><b data-dl-file>Xenon-Setup-x64.exe</b><span class="sc-load"><i></i></span><span class="sc-open" data-i18n="tab.pic.open">Abrir archivo</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="tab.s1.h">Instala Xenon en el PC</strong><p data-i18n="tab.s1.p">Descárgalo y abre el archivo. En un par de minutos está listo.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-code">
+          <div class="sc-pc"><img class="sc-qr" src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><span class="sc-next" data-i18n="tab.pic.go">Mostrar el código</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="tab.s2.h">Muestra el código en el PC</strong><p data-i18n-html="tab.s2.p">Cuando Xenon pregunte cómo quieres usarlo, elige el teléfono (también para una tablet) y luego <strong>Mostrar el código</strong>. ¿Ya instalado? Está en Ajustes, <strong>Teléfono</strong>.</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-in">
+          <div class="sc-dev is-tablet"><img src="/images/home/screen-tablet.webp" width="760" height="528" alt="" loading="lazy" decoding="async"><div class="sc-cam"><img src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><i></i><u></u></div></div>
+        </div></div>
+        <div><strong data-i18n="tab.s3.h">Escanéalo con la tablet</strong><p data-i18n-html="tab.s3.p">Abre la cámara, toca el enlace que aparece y luego <strong>Conectar</strong>. El panel se abre en el navegador.</p></div>
+      </li>
+    </ol>
+    <p class="do-help" data-i18n-html="tab.setup.more">Los dos tienen que estar en la misma red Wi-Fi. Si Windows pregunta por Node.js, pulsa <strong>Permitir</strong>: es Xenon. ¿Algo no funciona? Mira la <a href="/es/phone.html">guía del teléfono</a>.</p>
   </section>
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">En esta página</p>
       <a href="#what" data-i18n="tab.jump.what">Qué obtienes</a>
       <a href="#how" data-i18n="tab.jump.how">Cómo funciona</a>
-      <a href="#setup" data-i18n="tab.jump.setup">Configuración</a>
       <a href="#limits" data-i18n="tab.jump.limits">Límites</a>
       <a href="#faq" data-i18n="tab.jump.faq">Preguntas</a>
     </nav>
@@ -142,15 +170,6 @@
     <p data-i18n="tab.how.p1">Xenon funciona como un pequeño servicio local en el PC y sirve el panel en tu propia red. La tablet o el teléfono lo abre como una página web, así que sirve un iPad, una tablet Android, una tablet Fire antigua, un iPhone o cualquier teléfono con navegador, y no hay ninguna app que mantener actualizada en el dispositivo. La vinculación se hace con un código QR que muestra el PC; cada dispositivo vinculado aparece en una lista y se puede quitar por separado. En tu Wi-Fi, la tablet habla directamente con el PC, sin pasar por ningún servicio en la nube. Xenon sí se conecta a internet para algunas funciones, como buscar actualizaciones, el catálogo y el tiempo.</p>
     <p data-i18n="tab.how.p2">Lo que ves es el panel de verdad, no un control remoto: los mismos mosaicos, el mismo tema y las mismas páginas que en un monitor, reorganizados para la forma de la tablet. Los controles tienen el tamaño justo para tocarlos con el dedo.</p>
 
-    <h2 id="setup" data-i18n="tab.h.setup">Configuración</h2>
-    <ol>
-      <li data-i18n-html="tab.setup.1">En el PC, descarga <a href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe">Xenon-Setup-x64.exe</a>, ejecútalo y haz clic en <strong>Complete setup</strong> cuando la app te lo pida. Solo se hace una vez.</li>
-      <li data-i18n-html="tab.setup.2">Abre Ajustes → <strong>Teléfono</strong> → <strong>Acceso desde el móvil</strong>, activa <strong>Permitir el acceso desde otros dispositivos</strong> y haz clic en <strong>Añadir dispositivo</strong>. El PC muestra un código QR.</li>
-      <li data-i18n="tab.setup.3">Apunta la cámara de la tablet al código. El panel se abre en su navegador. Si lo quieres a pantalla completa, añádelo a la pantalla de inicio.</li>
-      <li data-i18n="tab.setup.4">Si el PC no tiene ningún monitor libre, indícale a Xenon en el primer arranque que no muestre nada en el PC: la tablet pasa a ser la única pantalla.</li>
-    </ol>
-    <p data-i18n-html="tab.setup.more">La <a href="/es/phone.html">guía del teléfono</a> tiene los mismos pasos con capturas de pantalla, además de la opción para llegar al panel desde fuera de casa.</p>
-
     <h2 id="limits" data-i18n="tab.h.limits">Límites</h2>
     <p data-i18n-html="tab.limits.p1">No es un segundo monitor. Tu PC no va a poner una ventana en la tablet; lo que tienes ahí es un panel con controles que actúan sobre el PC. Si lo que buscas es un escritorio extra de verdad en una pantalla pequeña, el mosaico <em>Second screen</em> de Xenon lo hace en un monitor real (solo Windows), que es otra cosa. El acceso desde tablet y teléfono también está marcado como beta en la versión actual: funciona bien en un Wi-Fi doméstico, pero todavía es reciente.</p>
     <p data-i18n-html="tab.limits.p2">Una nota más: el instalador de Windows está firmado, así que Windows muestra un editor comprobado. SmartScreen puede seguir avisando una temporada, porque Microsoft concede la reputación poco a poco: haz clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todas formas</strong>. <a href="/es/faq.html#warnings">Las preguntas frecuentes explican por qué y cómo comprobar el archivo</a>.</p>
@@ -161,7 +180,7 @@
     <details><summary data-i18n="tab.faq.q3">¿La tablet se conecta a través de internet?</summary><div class="body"><p data-i18n="tab.faq.a3">No en tu propio Wi-Fi: el PC sirve la página directamente a la tablet. Llegar al panel desde fuera de casa es una configuración aparte y opcional, descrita en la guía del teléfono. Xenon sí se conecta a internet para algunas funciones, como buscar actualizaciones, el catálogo y el tiempo.</p></div></details>
     <details><summary data-i18n="tab.faq.q4">¿Puedo usar un teléfono en lugar de una tablet?</summary><div class="body"><p data-i18n="tab.faq.a4">Sí, de la misma forma. El diseño se reorganiza para la pantalla vertical de un teléfono.</p></div></details>
     <details><summary data-i18n="tab.faq.q5">¿Es gratis?</summary><div class="body"><p data-i18n="tab.faq.a5">Sí. Sin versión de pago, sin cuenta y sin anuncios. El código fuente está en GitHub con una licencia no comercial.</p></div></details>
-    <details><summary data-i18n="tab.faq.q6">¿Puedo ver la temperatura del PC desde el móvil?</summary><div class="body"><p data-i18n-html="tab.faq.a6">Sí, en beta. Vincula el móvil como arriba y el mosaico System muestra en su navegador la temperatura y la carga de CPU y GPU y los FPS en el juego. En Windows, la temperatura de la CPU necesita los sensores, que se instalan una vez: pulsa <strong>Instalar sensores</strong> en el PC y acepta el aviso de Windows. La <a href="/es/sensor-panel.html">guía del panel de sensores</a> lista cada lectura.</p></div></details>
+    <details><summary data-i18n="tab.faq.q6">¿Puedo ver la temperatura del PC desde el móvil?</summary><div class="body"><p data-i18n-html="tab.faq.a6">Sí, en beta. Vincula el móvil como arriba y el mosaico System muestra en su navegador la temperatura y la carga de CPU y GPU y los FPS en el juego. En Windows, la temperatura de la CPU se activa una vez: abre Ajustes → Rendimiento en el PC, pulsa <strong>Activar</strong> y elige Sí cuando Windows lo pregunte. La <a href="/es/sensor-panel.html">guía del panel de sensores</a> lista cada lectura.</p></div></details>
 
     <div class="card accent">
       <h3 data-i18n="tab.cta.h">Descarga Xenon</h3>

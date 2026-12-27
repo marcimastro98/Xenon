@@ -4,7 +4,7 @@
     "meta.desc": "Puedes usar un Xeneon Edge con un Mac. Xenon es una app gratuita que le pone widgets. Cómo configurarlo, qué necesita el táctil y qué no permite macOS.",
     "mac.h1": "Xenon en macOS",
     "mac.lede": "Xenon es una app gratuita que pone widgets en un Xeneon Edge, en un monitor extra o en el escritorio de tu Mac. Esta página explica qué funciona en un Mac, qué no, y cómo instalarlo y desinstalarlo.",
-    "mac.updated": "Última actualización: 21 de diciembre de 2026",
+    "mac.updated": "Última actualización: 27 de diciembre de 2026",
     "mac.jump.who": "Para quién es",
     "mac.jump.get": "Descarga",
     "mac.jump.first": "Primer inicio",
@@ -30,8 +30,6 @@
     "mac.h.first": "Primer inicio",
     "mac.h.notarized": "Abrir Xenon por primera vez",
     "mac.nz.p1": "Desde la versión 5.0, Xenon está firmado con un Apple Developer ID y notarizado por Apple, así que macOS puede comprobarlo antes de abrirlo.",
-    "mac.nz.1": "Abre el .dmg, arrastra <strong>Xenon</strong> a <strong>Aplicaciones</strong> y luego ábrelo.",
-    "mac.nz.2": "macOS pregunta una vez si quieres abrir una app descargada de internet. Haz clic en <strong>Abrir</strong>.",
     "mac.nz.p2": "Si macOS dice que no puede comprobar Xenon, esa copia es anterior a la 5.0. Descarga el .dmg más reciente desde esta página y abre ese.",
     "mac.nz.p3": "Las versiones hasta la 4.11.13 estaban firmadas con un certificado propio del proyecto y no estaban notarizadas. Como la firma cambia en la 5.0, después de la actualización macOS puede volver a pedir permisos que ya habías dado, como Acceso total al disco, Accesibilidad y Grabación de pantalla. Vuelve a permitirlos en <strong>Ajustes del Sistema</strong>, <strong>Privacidad y seguridad</strong>.",
     "mac.h.setup": "Configurar el motor del panel",
@@ -143,6 +141,16 @@
     "ld.a5": "Haz doble clic en UNINSTALL.command, en ~/Library/Application Support/Xenon, y escribe REMOVE cuando te lo pida. Elimina la app, el ítem de inicio de sesión, el servidor local, tus datos y la carpeta de instalación.",
     "mac.pic.alt": "El panel de Xenon: música, calendario y gráficos del sistema en una sola página",
     "mac.pic.cap": "El panel en la demo del navegador. Sus lecturas son datos de ejemplo de un PC con Windows; en un Mac, los mismos mosaicos muestran las lecturas del Mac.",
-    "mac.who.desk": "<strong>Tu escritorio.</strong> Los widgets se quedan en la pantalla que ya tienes. Consulta <a href=\"/single-screen.html\">Xenon en una sola pantalla</a>."
+    "mac.who.desk": "<strong>Tu escritorio.</strong> Los widgets se quedan en la pantalla que ya tienes. Consulta <a href=\"/single-screen.html\">Xenon en una sola pantalla</a>.",
+    "mac.h.install": "Se instala en tres pasos",
+    "mac.pic.open": "Abrir archivo",
+    "mac.pic.apps": "Aplicaciones",
+    "mac.pic.setup": "Configurando Xenon",
+    "mac.s1.h": "Abre el archivo",
+    "mac.s1.p": "Está en las descargas del navegador, arriba a la derecha.",
+    "mac.s2.h": "Arrastra Xenon a Aplicaciones",
+    "mac.s2.p": "Luego ábrelo desde ahí. Si el Mac pide confirmación, pulsa <strong>Abrir</strong>.",
+    "mac.s3.h": "Se configura solo",
+    "mac.s3.p": "En más o menos un minuto está listo y te pregunta cómo quieres usarlo."
   }
 }

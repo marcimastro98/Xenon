@@ -67,11 +67,13 @@
 <link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/tablet-dashboard.html">
 <link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/tablet-dashboard.html">
 <link rel="alternate" hreflang="x-default" href="https://xenon-app.com/tablet-dashboard.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"平板需要安装应用吗？","acceptedAnswer":{"@type":"Answer","text":"不需要。任何浏览器都可以；仪表盘由电脑通过你自己的 Wi-Fi 提供。"}},{"@type":"Question","name":"旧的 iPad 或 Android 平板能用吗？","acceptedAnswer":{"@type":"Answer","text":"能用，只要它的浏览器还能打开现代网页。"}},{"@type":"Question","name":"平板是通过互联网连接的吗？","acceptedAnswer":{"@type":"Answer","text":"在你自己的 Wi-Fi 下不是：电脑直接把页面提供给平板。不过 Xenon 本身的某些功能仍会联网，比如检查更新、目录和天气。"}},{"@type":"Question","name":"可以用手机代替平板吗？","acceptedAnswer":{"@type":"Answer","text":"可以，方法一样。布局会针对手机屏幕重新排列。"}},{"@type":"Question","name":"Xenon 免费吗？","acceptedAnswer":{"@type":"Answer","text":"免费。没有付费版，无需账号，没有广告。源代码以非商业许可证托管在 GitHub 上。"}},{"@type":"Question","name":"能用手机查看电脑温度吗？","acceptedAnswer":{"@type":"Answer","text":"可以，目前是测试版。按上面的步骤配对手机后，手机浏览器里的“系统”磁贴会显示 CPU 和 GPU 的温度与负载，以及游戏内帧率。在 Windows 上，CPU 温度需要先安装一次传感器：在电脑上按安装传感器，然后接受 Windows 的提示。传感器面板指南列出了所有读数。"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"平板需要安装应用吗？","acceptedAnswer":{"@type":"Answer","text":"不需要。任何浏览器都可以；仪表盘由电脑通过你自己的 Wi-Fi 提供。"}},{"@type":"Question","name":"旧的 iPad 或 Android 平板能用吗？","acceptedAnswer":{"@type":"Answer","text":"能用，只要它的浏览器还能打开现代网页。"}},{"@type":"Question","name":"平板是通过互联网连接的吗？","acceptedAnswer":{"@type":"Answer","text":"在你自己的 Wi-Fi 下不是：电脑直接把页面提供给平板。不过 Xenon 本身的某些功能仍会联网，比如检查更新、目录和天气。"}},{"@type":"Question","name":"可以用手机代替平板吗？","acceptedAnswer":{"@type":"Answer","text":"可以，方法一样。布局会针对手机屏幕重新排列。"}},{"@type":"Question","name":"Xenon 免费吗？","acceptedAnswer":{"@type":"Answer","text":"免费。没有付费版，无需账号，没有广告。源代码以非商业许可证托管在 GitHub 上。"}},{"@type":"Question","name":"能用手机查看电脑温度吗？","acceptedAnswer":{"@type":"Answer","text":"可以，目前是测试版。按上面的步骤配对手机后，手机浏览器里的“系统”磁贴会显示 CPU 和 GPU 的温度与负载，以及游戏内帧率。在 Windows 上，CPU 温度需要开启一次：在电脑上打开“设置 → 性能”，按开启，并在 Windows 询问时选择“是”。传感器面板指南列出了所有读数。"}}]}</script>
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/steps.css">
 <script src="/chrome.js" defer></script>
+<script src="/steps.js" defer></script>
 </head>
 <body data-sheet="mint">
 
@@ -119,17 +121,43 @@
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">下载 Windows 版</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">在浏览器中试用</a>
         </div>
-        <p class="updated" data-i18n="tab.updated">最后更新：2026年11月28日</p>
+        <p class="updated" data-i18n="tab.updated">最后更新：2026年12月27日</p>
       </div>
       <figure class="pg-pic"><img src="/images/home/screen-tablet.webp" width="760" height="528" fetchpriority="high" decoding="async" alt="平板上的 Xenon 仪表盘：音乐、歌词、系统图表和一组 Deck 按键" data-i18n-alt="tab.pic.alt"></figure>
     </div>
+  </section>
+  <section class="do-in" id="install" aria-labelledby="do-h">
+    <h2 id="do-h" data-i18n="tab.h.setup">设置方法</h2>
+    <ol class="do">
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-get">
+          <div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>
+          <div class="sc-pop"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async"><b data-dl-file>Xenon-Setup-x64.exe</b><span class="sc-load"><i></i></span><span class="sc-open" data-i18n="tab.pic.open">打开文件</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="tab.s1.h">在电脑上安装 Xenon</strong><p data-i18n="tab.s1.p">下载后打开文件，大约两分钟就准备好了。</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-code">
+          <div class="sc-pc"><img class="sc-qr" src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><span class="sc-next" data-i18n="tab.pic.go">显示代码</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="tab.s2.h">在电脑上显示代码</strong><p data-i18n-html="tab.s2.p">Xenon 问你想怎样使用它时，选择手机，平板也选它，再点<strong>显示代码</strong>。已经安装过了？它在设置的<strong>手机</strong>里。</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-in">
+          <div class="sc-dev is-tablet"><img src="/images/home/screen-tablet.webp" width="760" height="528" alt="" loading="lazy" decoding="async"><div class="sc-cam"><img src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><i></i><u></u></div></div>
+        </div></div>
+        <div><strong data-i18n="tab.s3.h">用平板扫一扫</strong><p data-i18n-html="tab.s3.p">打开相机，点出现的链接，再点<strong>连接</strong>。仪表盘会在浏览器里打开。</p></div>
+      </li>
+    </ol>
+    <p class="do-help" data-i18n-html="tab.setup.more">两台设备要连同一个 Wi-Fi。如果 Windows 询问 Node.js，请点<strong>允许</strong>，那就是 Xenon。遇到问题，请看<a href="/zh/phone.html">手机指南</a>。</p>
   </section>
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">本页内容</p>
       <a href="#what" data-i18n="tab.jump.what">你能得到什么</a>
       <a href="#how" data-i18n="tab.jump.how">工作原理</a>
-      <a href="#setup" data-i18n="tab.jump.setup">设置方法</a>
       <a href="#limits" data-i18n="tab.jump.limits">局限</a>
       <a href="#faq" data-i18n="tab.jump.faq">常见问题</a>
     </nav>
@@ -142,15 +170,6 @@
     <p data-i18n="tab.how.p1">Xenon 在电脑上作为一个小型本地服务运行，并在你自己的网络中提供仪表盘。平板或手机像打开网页一样打开它，所以 iPad、Android 平板、旧的 Fire 平板、iPhone 或任何带浏览器的手机都可以使用，设备上也没有需要保持更新的应用。配对通过电脑上显示的二维码完成；每台已配对的设备都会列出来，并且可以单独移除。在你的 Wi-Fi 下，平板直接与电脑通信，不经过云服务。不过 Xenon 本身的某些功能仍会联网，比如检查更新、目录和天气。</p>
     <p data-i18n="tab.how.p2">你看到的是真正的仪表盘，不是遥控器：和显示器上一样的磁贴、一样的主题、一样的页面，并按平板的形状重新排列。触控目标的大小适合手指操作。</p>
 
-    <h2 id="setup" data-i18n="tab.h.setup">设置方法</h2>
-    <ol>
-      <li data-i18n-html="tab.setup.1">在电脑上下载 <a href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe">Xenon-Setup-x64.exe</a> 并运行，应用提示时点击 <strong>Complete setup</strong>（完成设置）。这只需要做一次。</li>
-      <li data-i18n-html="tab.setup.2">打开“设置”→ <strong>手机</strong> → <strong>手机访问</strong>，开启<strong>允许其他设备访问</strong>，然后点击<strong>添加设备</strong>。电脑上会显示一个二维码。</li>
-      <li data-i18n="tab.setup.3">用平板的相机对准这个二维码。仪表盘会在它的浏览器中打开。如果想全屏显示，可以把它添加到主屏幕。</li>
-      <li data-i18n="tab.setup.4">如果电脑完全没有闲置的显示器，可以在首次启动时告诉 Xenon 不在电脑上显示任何内容：平板就成了唯一的屏幕。</li>
-    </ol>
-    <p data-i18n-html="tab.setup.more"><a href="/zh/phone.html">手机指南</a>里有同样的步骤和截图，还介绍了从家外访问仪表盘的可选方式。</p>
-
     <h2 id="limits" data-i18n="tab.h.limits">局限</h2>
     <p data-i18n-html="tab.limits.p1">它不是第二台显示器。电脑不会把窗口放到平板上；你在平板上得到的是一个仪表盘，上面的控制会作用于电脑。如果你想要的是在小屏幕上真正多出一块桌面，Xenon 的<em>第二屏幕</em>磁贴可以在真实的显示器上做到（仅限 Windows），那是另一回事。在当前版本中，平板和手机访问也标记为测试版：它在家庭 Wi-Fi 上运行良好，但仍然比较新。</p>
     <p data-i18n-html="tab.limits.p2">还有一点：Windows 安装程序已经签名，所以 Windows 会显示经过验证的发布者。SmartScreen 仍可能在一段时间内发出警告，因为 Microsoft 是随时间逐步给予信誉的：点击<strong>更多信息</strong>，再点<strong>仍要运行</strong>。<a href="/zh/faq.html#warnings">常见问题解释了原因以及如何检查文件</a>。</p>
@@ -161,7 +180,7 @@
     <details><summary data-i18n="tab.faq.q3">平板是通过互联网连接的吗？</summary><div class="body"><p data-i18n="tab.faq.a3">在你自己的 Wi-Fi 下不是：电脑直接把页面提供给平板。从家外访问是另一项需要你主动开启的设置，手机指南中有说明。不过 Xenon 本身的某些功能仍会联网，比如检查更新、目录和天气。</p></div></details>
     <details><summary data-i18n="tab.faq.q4">可以用手机代替平板吗？</summary><div class="body"><p data-i18n="tab.faq.a4">可以，方法一样。布局会针对竖屏手机重新排列。</p></div></details>
     <details><summary data-i18n="tab.faq.q5">它免费吗？</summary><div class="body"><p data-i18n="tab.faq.a5">免费。没有付费版，无需账号，没有广告。源代码以非商业许可证托管在 GitHub 上。</p></div></details>
-    <details><summary data-i18n="tab.faq.q6">能用手机查看电脑温度吗？</summary><div class="body"><p data-i18n-html="tab.faq.a6">可以，目前是测试版。按上面的步骤配对手机后，手机浏览器里的“系统”磁贴会显示 CPU 和 GPU 的温度与负载，以及游戏内帧率。在 Windows 上，CPU 温度需要先安装一次传感器：在电脑上按<strong>安装传感器</strong>，然后接受 Windows 的提示。<a href="/zh/sensor-panel.html">传感器面板指南</a>列出了所有读数。</p></div></details>
+    <details><summary data-i18n="tab.faq.q6">能用手机查看电脑温度吗？</summary><div class="body"><p data-i18n-html="tab.faq.a6">可以，目前是测试版。按上面的步骤配对手机后，手机浏览器里的“系统”磁贴会显示 CPU 和 GPU 的温度与负载，以及游戏内帧率。在 Windows 上，CPU 温度需要开启一次：在电脑上打开“设置 → 性能”，按<strong>开启</strong>，并在 Windows 询问时选择“是”。<a href="/zh/sensor-panel.html">传感器面板指南</a>列出了所有读数。</p></div></details>
 
     <div class="card accent">
       <h3 data-i18n="tab.cta.h">下载 Xenon</h3>

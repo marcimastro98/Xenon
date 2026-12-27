@@ -70,6 +70,7 @@
 
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
+<link rel="stylesheet" href="/steps.css">
 <style>
   /* ── The two routes, side by side ─────────────────────────────── */
   .routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 28px 0 8px; }
@@ -123,6 +124,7 @@
   }
 </style>
 <script src="/chrome.js" defer></script>
+<script src="/steps.js" defer></script>
 </head>
 <body data-sheet="violet">
 
@@ -173,6 +175,33 @@
       </div>
       <figure class="pg-pic fit"><img src="/images/home/screen-phone.webp" width="320" height="693" fetchpriority="high" decoding="async" alt="手机上的 Xenon 仪表盘：音乐、游戏性能和系统读数，底部有菜单" data-i18n-alt="ph.pic.alt"><figcaption data-i18n="ph.cap.phone">手机：磁贴纵向堆叠，底部是快捷栏</figcaption></figure>
     </div>
+  </section>
+  <section class="do-in" id="install" aria-labelledby="do-h">
+    <h2 id="do-h" data-i18n="ph.h.install">三步设置好</h2>
+    <ol class="do">
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-get">
+          <div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>
+          <div class="sc-pop"><img src="/images/brand/icon-256.png" width="256" height="256" alt="" loading="lazy" decoding="async"><b data-dl-file>Xenon-Setup-x64.exe</b><span class="sc-load"><i></i></span><span class="sc-open" data-i18n="ph.pic.open">打开文件</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="ph.do.s1.h">在电脑上安装 Xenon</strong><p data-i18n="ph.do.s1.p">下载后打开文件，大约两分钟就准备好了。</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-code">
+          <div class="sc-pc"><img class="sc-qr" src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><span class="sc-next" data-i18n="ph.pic.go">显示代码</span></div>
+          <img class="cur" src="/images/brand/cursor.svg" width="12" height="19" alt="">
+        </div></div>
+        <div><strong data-i18n="ph.do.s2.h">在电脑上显示代码</strong><p data-i18n-html="ph.do.s2.p">Xenon 问你想怎样使用它时，选择手机，再点<strong>显示代码</strong>。已经安装过了？它在设置的<strong>手机</strong>里。</p></div>
+      </li>
+      <li>
+        <div class="sc" aria-hidden="true"><div class="sc-in">
+          <div class="sc-dev"><img src="/images/steps/phone.webp" width="300" height="649" alt="" loading="lazy" decoding="async"><div class="sc-cam"><img src="/images/steps/code.svg" width="136" height="136" alt="" loading="lazy" decoding="async"><i></i><u></u></div></div>
+        </div></div>
+        <div><strong data-i18n="ph.do.s3.h">用手机扫一扫</strong><p data-i18n-html="ph.do.s3.p">打开相机，点出现的链接，再点<strong>连接</strong>。仪表盘会在浏览器里打开。</p></div>
+      </li>
+    </ol>
+    <p class="do-help" data-i18n-html="ph.do.help">两台设备要连同一个 Wi-Fi。如果 Windows 询问 Node.js，请点<strong>允许</strong>，那就是 Xenon。</p>
   </section>
   <div class="pg-body">
     <nav class="jump" aria-labelledby="jump-h">
@@ -250,26 +279,16 @@
     <h2 id="at-home" data-i18n="ph.h.home">在家，三十秒搞定</h2>
     <ol class="steps">
       <li>
-        <h3 data-i18n="ph.s1.h">在电脑上打开 设置，然后 手机</h3>
-        <p data-i18n-html="ph.s1.p">需要的全部都在 <strong>手机访问</strong> 这一个面板里。捷径：第一次打开 Xenon 时它会问你想把它放在哪块屏幕上，在那里选 <strong>我的手机或平板</strong>，就会直接带你到这个面板，并把这些步骤打开在里面。面板顶部的 <strong>分步指南</strong> 按钮随时可以再打开它们。</p>
+        <h3 data-i18n="ph.s1.h">在设置的“手机”里点“连接手机或平板”</h3>
+        <p data-i18n="ph.s1.p">第一次打开 Xenon 时，它也是“想怎样使用”的选项之一。</p>
       </li>
       <li>
-        <h3 data-i18n="ph.s2.h">打开“允许其他设备访问”</h3>
-        <p data-i18n="ph.s2.p">你不打开它就一直关着。关着的时候，Xenon 只回应这台电脑，别的一概不理。就算有人扫描你的网络，得到的回应和一个根本没有这个功能的版本完全一样，看不出这个功能存在。</p>
-        <div class="ui">
-          <div class="ui-row">
-            <span class="sw on"></span>
-            <span class="ui-txt"><strong data-i18n="ph.s2.sw">允许其他设备访问</strong><span data-i18n="ph.s2.swsub">关着的时候，Xenon 只回应这台电脑。</span></span>
-          </div>
-        </div>
+        <h3 data-i18n="ph.s2.h">点“显示代码”</h3>
+        <p data-i18n="ph.s2.p">在你点它之前，Xenon 只回应这台电脑。点了之后会出现二维码，还有地址和一个八位代码，相机扫不出来时可以手动输入。它是邀请，不是密码：三分钟后失效，输错几次也会失效。</p>
       </li>
       <li>
-        <h3 data-i18n="ph.s3.h">按“添加设备”</h3>
-        <p data-i18n="ph.s3.p">电脑上会出现一个二维码，下面还有八位字符的验证码。它是一张邀请函，不是密码。三分钟就过期，错几次就直接作废。</p>
-      </li>
-      <li>
-        <h3 data-i18n="ph.s4.h">用手机摄像头扫一下</h3>
-        <p data-i18n="ph.s4.p">仪表盘就在手机浏览器里打开了。设置到此结束。你没装任何东西，验证码也从没到过任何服务器，因为它藏在浏览器不会往外发的那一段地址里。</p>
+        <h3 data-i18n="ph.s3.h">用手机摄像头扫一下</h3>
+        <p data-i18n-html="ph.s3.p">点出现的链接，再点<strong>连接</strong>。仪表盘会在手机浏览器里打开，设置到此结束。代码不会到达任何服务器，因为它在浏览器不会往外发的那一段地址里。</p>
       </li>
     </ol>
     <p class="note" data-i18n="ph.home.note">两台设备必须在同一个 Wi-Fi 下。如果路由器开了客户端隔离，或者你连的是访客网络，那么即使在同一个 Wi-Fi 下也互相看不见。</p>
@@ -280,20 +299,20 @@
 
     <div class="card accent">
       <h3 data-i18n="ph.card.h">按一个按钮，剩下的交给 Xenon</h3>
-      <p data-i18n-html="ph.card.1">在同一个面板里，<strong>安全访问，在外也能用</strong> 下面有一个按钮。它会装好 Tailscale，打开登录页面，等你登录完，然后自己把安全连接建起来。</p>
+      <p data-i18n-html="ph.card.1">在同一个面板里，<strong>安全访问，出门在外也能用</strong> 下面有一个按钮。它会装好 Tailscale，打开登录页面，等你登录完，然后自己把安全连接建起来。</p>
       <div class="ui">
         <div class="ui-row">
           <span class="sw on"></span>
-          <span class="ui-txt"><strong data-i18n="ph.card.sw">安全访问，在外也能用</strong><span data-i18n="ph.card.swsub">走 Tailscale 加 HTTPS。可以装成应用，还能用麦克风和通知。</span></span>
+          <span class="ui-txt"><strong data-i18n="ph.card.sw">安全访问，出门在外也能用</strong><span data-i18n="ph.card.swsub">走 Tailscale 加 HTTPS。可以装成应用，还能用麦克风和通知。</span></span>
         </div>
-        <div class="ui-row"><span class="ui-btn" data-i18n="ph.card.btn">帮我设置</span></div>
+        <div class="ui-row"><span class="ui-btn" data-i18n="ph.card.btn">帮我配置好</span></div>
       </div>
       <p data-i18n-html="ph.card.2"><strong>中间会停一次，这是故意的。</strong> 证书是整个专用网络的设置，要在 Tailscale 自己的网站上改。Xenon 也可以替你改，但那需要你先在同一个网站上生成一把密钥，步骤反而更多。所以 Xenon 就停在那里，把链接给你，等你弄完它自己会发现。窗口开着不用管。</p>
     </div>
 
     <ol class="steps">
       <li>
-        <h3 data-i18n="ph.t1.h">按“帮我设置”</h3>
+        <h3 data-i18n="ph.t1.h">按“帮我配置好”</h3>
         <p data-i18n="ph.t1.p">系统会问你要不要允许安装 Tailscale。然后会打开一个浏览器标签让你登录。Google、Microsoft 或 GitHub 账号都行，你并不是在注册 Xenon 账号。</p>
       </li>
       <li>
@@ -306,7 +325,7 @@
       </li>
       <li>
         <h3 data-i18n="ph.t4.h">在新地址上重新配对手机</h3>
-        <p data-i18n-html="ph.t4.p">按 <strong>添加设备</strong> 再扫一次。浏览器会把配对绑在当时那个地址上，所以在家里地址配过的手机，在安全地址上并没有配过。之后你只需要新地址：在家在外都能用。</p>
+        <p data-i18n-html="ph.t4.p">按 <strong>连接手机或平板</strong> 再扫一次。浏览器会把配对绑在当时那个地址上，所以在家里地址配过的手机，在安全地址上并没有配过。之后你只需要新地址：在家在外都能用。</p>
       </li>
       <li>
         <h3 data-i18n="ph.t5.h">把它加到主屏幕</h3>
