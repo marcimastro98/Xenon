@@ -1212,7 +1212,8 @@
         "sunset",
         "supporter"
       ],
-      "version": "1.0.0",
+      "version": "1.0.1",
+      "changelog": "Uses less of the PC while it is on screen. It looks the same.",
       "appVersionMin": "4.11.0",
       "preview": {
         "accent": "#F0134D",
@@ -1222,8 +1223,8 @@
       "shots": 3,
       "active": false,
       "addedAt": "2026-08-05",
-      "updatedAt": "2026-12-02",
-      "codeFile": true
+      "codeFile": true,
+      "updatedAt": "2026-12-27"
     },
     {
       "id": "dgm-telemetry",
