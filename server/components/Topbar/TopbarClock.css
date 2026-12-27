@@ -206,7 +206,7 @@ body.low-power-gpu .status-dot-inline::after { animation: none; opacity: 0.6; }
   border-radius: 50%;
   box-shadow: 0 0 13px rgba(var(--accent-rgb), 1), 0 0 24px rgba(var(--accent-rgb), 0.38);
   opacity: 0;
-  animation: dot-pulse 2.6s ease-in-out infinite;
+  animation: dot-pulse 2.6s steps(13, end) infinite;
   will-change: opacity;
   pointer-events: none;
 }

@@ -84,7 +84,8 @@
 .fanw-blades {
   transform-box: view-box;
   transform-origin: 50px 50px;
-  animation: fanw-spin var(--fanw-dur, 2s) linear infinite;
+  /* In steps of one shared length (fans-widget.js), so every fan turns on the same picture. */
+  animation: fanw-spin var(--fanw-dur, 2s) steps(var(--fanw-steps, 60), end) infinite;
   will-change: transform;
 }
 /* A stopped fan must not spin — and must not keep a compositor layer alive. */

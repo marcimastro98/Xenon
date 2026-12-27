@@ -229,7 +229,7 @@ body.game-mode .cw-breathing, body.low-power-gpu .cw-breathing { animation: none
 .cw-rm-step.is-doing { color: var(--cw-ink); font-weight: 600; }
 .cw-rm-step.is-doing .cw-rm-dot { color: var(--cw-ink); box-shadow: inset 0 0 0 2px var(--cw-go), 0 0 0 4px color-mix(in srgb, var(--cw-go) 22%, transparent); }
 /* The one breathing mark of a live step or agent; frozen with the rest above. */
-.cw-breathing { animation: cw-breathe 1.8s ease-in-out infinite; }
+.cw-breathing { animation: cw-breathe 1.8s steps(9, end) infinite; }
 /* The Agents view: one row per subagent (its square in its own colour, solid
    while it works, hollow once done), then one agent in full. */
 .cw-agents { list-style: none; margin: 0 -4px; padding: 0; display: flex; flex-direction: column; gap: 1px; }

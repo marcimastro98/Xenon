@@ -972,3 +972,75 @@ test('probe: only the widget\'s own long tasks count, never the dashboard\'s', (
   assert.equal(sent[0].longTaskMs, 120);
   assert.equal(sent[0].longTasks, 1);
 });
+
+// Runs the served probe on a clock of its own, on a screen that refreshes `hz` times a second and gives no
+// frame while `away(clock)`.
+function runProbeClock(hz, away = () => false) {
+  let clock = 0;
+  let nextId = 1;
+  const timers = new Map();
+  const frames = new Map();
+  const asked = [];   // when the probe asked for a frame
+  const sent = [];
+  const add = (fn, ms, every) => { timers.set(nextId, { fn, at: clock + ms, every }); return nextId++; };
+  const window = { addEventListener() {} };
+  const document = { documentElement: {}, addEventListener() {}, querySelector: () => null };
+  const parent = { postMessage: (m) => { if (m.type === 'perf') sent.push(m); } };
+  class Observer { observe() {} }
+  new Function('window', 'document', 'parent', 'MutationObserver', 'getComputedStyle', 'setTimeout', 'setInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'PerformanceObserver', 'performance', sdk.PERF_PROBE_SOURCE)(
+    window, document, parent, Observer, () => ({ colorScheme: 'normal' }),
+    (fn, ms) => add(fn, ms, 0), (fn, ms) => add(fn, ms, ms),
+    (fn) => { asked.push(clock); frames.set(nextId, fn); return nextId++; }, (id) => frames.delete(id),
+    Observer, { now: () => clock },
+  );
+  const run = (ms) => {
+    for (const end = clock + ms; clock < end;) {
+      clock++;
+      for (const [id, t] of [...timers]) {
+        if (t.at > clock) continue;
+        if (t.every) t.at += t.every; else timers.delete(id);
+        t.fn();
+      }
+      if (hz && !away(clock) && Math.floor((clock * hz) / 1000) !== Math.floor(((clock - 1) * hz) / 1000)) {
+        const due = [...frames.values()];
+        frames.clear();
+        due.forEach((fn) => fn());
+      }
+    }
+  };
+  return { run, asked, sent, waiting: () => frames.size };
+}
+
+test('probe: the frame rate is read for about a second out of every report, never without end', () => {
+  const page = runProbeClock(60);
+  page.run(36100);
+  assert.equal(page.sent.length, 3);
+  for (const report of page.sent) assert.ok(Math.abs(report.fps - 60) <= 2, `fps ${report.fps}`);
+  assert.ok(page.asked.length <= 3 * 63, `${page.asked.length} frames asked for in 36 s`);
+  assert.ok(page.asked.every((at) => at % 12000 > 9000), 'nothing is asked for while the widget just stands there');
+  assert.equal(page.waiting(), 0);
+});
+
+test('probe: a slow page says so, a fast screen stays inside what the host accepts, a parked one says nothing', () => {
+  const slow = runProbeClock(8);
+  slow.run(12100);
+  assert.ok(slow.sent[0].fps >= 7 && slow.sent[0].fps <= 9, `fps ${slow.sent[0].fps}`);
+  const fast = runProbeClock(500);
+  fast.run(12100);
+  assert.equal(fast.sent[0].fps, 240, 'a report over the cap would be dropped whole');
+  const parked = runProbeClock(0);
+  parked.run(36100);
+  assert.deepEqual(parked.sent, []);
+  assert.ok(parked.waiting() <= 1, 'a frame nobody draws is asked for once, not piled up');
+});
+
+test('probe: a page at one or two frames a second, or that stutters, is seen as slow', () => {
+  for (const hz of [1, 2, 3]) {
+    const page = runProbeClock(hz);
+    page.run(12100);
+    assert.equal(page.sent[0]?.fps, hz);
+  }
+  const stutter = runProbeClock(60, (clock) => clock % 234 >= 34);
+  stutter.run(12100);
+  assert.ok(stutter.sent[0].fps > 0 && stutter.sent[0].fps < 20, `fps ${stutter.sent[0].fps}`);
+});
