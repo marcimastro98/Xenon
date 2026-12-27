@@ -1,11 +1,16 @@
 // The pictures of the Discord chat page (windows-tiles/browser-measured-frames.js): each with its own measures,
 // in order, never too many on their way, and never a stream that stops.
-import { test, mock } from 'node:test';
+import { test, mock, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { makeMeasuredFrames } = require('../windows-tiles/browser-measured-frames.js');
+
+// The module's timers are unref'ed: in Xenon the tile's socket keeps the process up, here this does.
+// Without it Node 22 ends the run while a picture is still on its way.
+const alive = setInterval(() => {}, 1000);
+after(() => clearInterval(alive));
 
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
