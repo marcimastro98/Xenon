@@ -2403,6 +2403,26 @@ size from `window.innerWidth`/`innerHeight` too, but `size` also carries `dpr` a
 fires on tile resize.) Size the tile itself by dragging its corner in layout-edit
 mode — that's the only thing that sets a widget's height.
 
+The user can enlarge or shrink one widget's text and keys (Edit dashboard, **Aa**, 80% to
+200%). Your frame is then laid out in a smaller or larger box and drawn to fill the same
+tile: `width`, `height` and your window's own size follow, and `dpr` includes the
+enlargement. A layout that follows its size needs nothing more.
+
+**Try every size before you publish.** A tile can be as small as 200 × 116 px and as wide as
+the whole screen, and people run the interface at 100, 130 or 150%, which leaves your frame
+fewer pixels. Text that is cut or a key that cannot be reached is the most common complaint
+about widgets. If your layout follows its size instead of scaling:
+
+- let the body scroll when it runs out of height (`overflow: hidden auto`), and keep rows from
+  shrinking under their text (`flex-shrink: 0`);
+- in a low, wide tile put things side by side instead of squeezing a column;
+- drop decoration first, then a chart, never a number, a name or a key;
+- let a row of keys wrap or narrow together (`flex-wrap: wrap`);
+- ask your own box with `@container` or the `size` message, never the screen;
+- test with your longest name, and with German or Russian words if you translate.
+
+A coding assistant can ask `widget_issues` what your tile cuts off, and Bit tells you too.
+
 **What `dpr` is for, and what it is not.** `width` and `height` are already the
 tile's real CSS pixels; `dpr` never multiplies them. It exists for one job:
 sizing a `<canvas>` **backing store** so your drawing isn't blurry on a
@@ -4296,7 +4316,7 @@ Every key below is optional; leave it out and the part looks exactly as before.
   builds the `<svg>` around it and paints it in the part's colour). `name` is an
   icon of Xenon's own library, by id: `battery`, `batteryCharging`, `mouse`,
   `keyboard`, `cpu`, `storage`, `thermometer`, `gauge`, `bluetooth`, `cloud`,
-  `drop` and the rest of the Deck key icons. The glyph (`text` on an `icon`
+  `drop`, `globe` and the rest of the Deck key icons. The glyph (`text` on an `icon`
   block, `icon` elsewhere) is the fallback for a name an older Xenon does not
   know. Lucide and similar sets draw on 24×24 too: copy the icon's path data
   into `path`, joining several paths into one `d` string. Stroke-only icons

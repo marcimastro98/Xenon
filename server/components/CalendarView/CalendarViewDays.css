@@ -176,6 +176,12 @@
    this an extracted Attività/Timer/Note tab stays clickable and opens an empty pane. */
 .cal-task-btn[hidden] { display: none; }
 
+/* No room for every name (fit-row.js): the open tab keeps its own, the others show their icon. */
+.cal-task-toggle[data-fit="1"] .cal-task-btn:not(.active) > span,
+.cal-task-toggle[data-fit="2"] .cal-task-btn > span {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
 .cal-task-btn svg {
   width: 11px;
   height: 11px;

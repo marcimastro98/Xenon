@@ -95,6 +95,15 @@
 
 /* Narrow tile: the two pickers stack rather than becoming two half-words, and
    the hint gives up a point so it stays one or two lines. */
+/* A short tile (the stacked phone page gives a card its own height, so not there): the arrow
+   goes first, then the tile scrolls, instead of the drop panel climbing over the title. */
+:root:not(.is-stacked) .transfer-panel .transfer-widget-mount { container-type: size; overflow: hidden auto; }
+@container (max-height: 260px) {
+  .transfer-panel .xfer-zone { flex: 1 0 auto; }
+  .transfer-panel .xfer-drop-glyph { display: none; }
+}
+/* The words before the drawing: "Photos and vid…" said less than no icon. */
+@container (max-width: 360px) { .xfer-btn-ic { display: none; } }
 @container (max-width: 320px) {
   .xfer-actions { flex-direction: column; }
   .xfer-drop-text { font-size: 11px; }

@@ -255,10 +255,10 @@
     // Body-level, because a full-bar activity is a layout question for the whole
     // top row, not just for the capsule element.
     document.body.classList.toggle('xisland-full', active && !!(current.view && current.view.layout === 'full'));
-    // The tiles' cutouts glide to the capsule's shape and back to the pill's. Only
-    // when the island changes hands: a line that merely updates is a plain resize.
+    // Only when the island changes hands (a line that merely updates is a plain resize): the buttons kept
+    // in the bar step onto their rail or back, and the tiles' cutouts glide to the new shape.
     if (active !== wasLive && window.TopbarMinimal && typeof window.TopbarMinimal.followIsland === 'function') {
-      window.TopbarMinimal.followIsland();
+      window.TopbarMinimal.applyIslandLayout(); window.TopbarMinimal.followIsland();
     }
     if (!active) { clearUi(); return; }
     ensureUi();

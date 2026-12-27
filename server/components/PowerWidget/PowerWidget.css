@@ -62,7 +62,7 @@ body.layout-editing .pw-note--setup { display: block; }
    System tile's History tab; only the layout wrapper lives here). */
 .pw-hist { display: flex; flex-direction: column; gap: 5px; flex: 0 0 auto; }
 .pw-hist-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.5; padding: 2px 2px 0; }
-.pw-hist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px; }
+.pw-hist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 6px; }
 
 /* The Energy-sources sub-head inside Settings → Smart Home. */
 .energy-sources-head { margin-top: 14px; }

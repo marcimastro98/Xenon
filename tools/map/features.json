@@ -1016,6 +1016,7 @@
       "what": "Types, lint, file length, and the tool that writes this map.",
       "files": [
         "tools/quality/**",
+        "tools/fit-check/**",
         "tools/map/**",
         "MAP.md"
       ]

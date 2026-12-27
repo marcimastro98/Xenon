@@ -76,6 +76,8 @@
   overflow: auto;
 }
 
+.day-modal-events > * { flex-shrink: 0; } /* a full day scrolls, its rows never squeeze over each other */
+
 .day-modal-form {
   display: flex;
   flex-direction: column;
@@ -166,4 +168,20 @@
   margin: 0;
   opacity: 0.7;
   cursor: pointer;
+}
+
+/* A low, wide window (the Edge at a larger interface): the day on the left, the form on the
+   right, so both are whole and Add stays in view. */
+@media (max-height: 620px) and (min-width: 760px) {
+  .day-modal-card {
+    width: min(860px, 100%);
+    max-height: calc(100% - 8px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 22px;
+  }
+  .day-modal-header { grid-column: 1 / -1; }
+  .day-modal-events { max-height: none; min-height: 0; align-content: start; }
+  .day-modal-form { padding-top: 0; border-top: 0; }
 }

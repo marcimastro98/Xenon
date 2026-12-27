@@ -23,7 +23,8 @@
     // What the widget reads from its own window (innerWidth, devicePixelRatio): under the
     // interface scale's CSS zoom the rect is in screen px and the frame's content takes the
     // zoom into its pixel ratio (measured in Chromium: a 450 px rect, innerWidth 300, dpr 1.5).
-    const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
+    // A widget with its own text size is drawn larger than its window says: only `dpr` tells it.
+    const z = (window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1) * (window.TileTextSize?.scaleAt(entry.frame) || 1);
     const width = Math.round(r.width / z);
     const height = Math.round(r.height / z);
     if (!width || !height) return;   // not laid out / hidden — skip

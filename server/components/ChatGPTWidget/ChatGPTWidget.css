@@ -93,5 +93,6 @@
 
 @container cg (max-width: 360px) {
   .cg-plan { display: none; }
+  .cg-top { flex-wrap: wrap; }
   .cg-bubble { max-width: 92%; }
 }

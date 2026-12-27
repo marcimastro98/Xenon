@@ -57,9 +57,11 @@ test('the menu offers them, with the count that tells two namesakes apart', () =
   const menu = DECK.slice(DECK.indexOf('const lost = listOrphanProfiles();'));
   const block = menu.slice(0, menu.indexOf('// Clean up leftovers'));
   assert.match(block, /deck_profiles_lost/, 'the section is named');
-  assert.match(block, /copyDeckProfileInto\(instanceId, op\.instanceId, op\.profileId\)/,
+  assert.match(block, /copyList\(/, 'drawn by the same list as the profiles of another Deck');
+  const list = DECK.slice(DECK.indexOf('const copyList = '), DECK.indexOf('// Virtual Deck: open this deck'));
+  assert.match(list, /copyDeckProfileInto\(instanceId, op\.instanceId, op\.profileId\)/,
     'tapping one copies it in — the same act as copying from a live deck');
-  assert.match(block, /deck-pmenu-count/, 'the key count is on the row');
+  assert.match(list, /deck-pmenu-count/, 'the key count is on the row');
   assert.match(CSS, /\.deck-pmenu-count \{/, 'and the count has a style');
 });
 
@@ -70,7 +72,7 @@ test('recovery is not hidden behind edit mode, unlike the delete button', () => 
   const lostAt = DECK.indexOf('const lost = listOrphanProfiles();');
   const purgeAt = DECK.indexOf('const orphans = listOrphanInstances();', lostAt);
   const between = DECK.slice(lostAt, purgeAt);
-  assert.doesNotMatch(between.slice(0, between.indexOf('menu.appendChild(llist);')), /state\.editing/,
+  assert.doesNotMatch(between.slice(0, between.indexOf('copyList(')), /state\.editing/,
     'the recovery list is offered outside edit mode');
   assert.match(DECK.slice(purgeAt - 200, purgeAt), /if \(state\.editing\) \{/,
     'the delete button stays behind edit mode');

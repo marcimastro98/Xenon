@@ -94,7 +94,7 @@ body:not([data-panel]) .system-audio-pane:not([hidden]) {
   }
   .system-audio-pane .speaker-apps:not([hidden]) {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
     align-content: start;
     column-gap: 16px;
     row-gap: 5px;

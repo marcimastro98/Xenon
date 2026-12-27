@@ -55,9 +55,12 @@ function renderTopbarSegmentEditor(opts) {
     handle.title = t('topbar_el_reorder');
     handle.innerHTML = GRIP_SVG; // static, trusted markup
 
-    const label = document.createElement('span');
-    label.className = 'island-edit-label';
-    label.textContent = typeof opts.labelOf === 'function' ? opts.labelOf(it.id) : t(opts.labels[it.id] || it.id);
+    const name = typeof opts.labelOf === 'function' ? opts.labelOf(it.id) : t(opts.labels[it.id] || it.id);
+    const side = typeof opts.buildSide === 'function' ? opts.buildSide(it) : null;
+    const folded = !!side && opts.foldSide === true;
+    const label = folded ? TopbarLayoutPanel.placedName(name, side) : document.createElement('span');
+    label.classList.add('island-edit-label');
+    if (!folded) label.textContent = name;
 
     const hidden = it.hidden === true;
     // A row may refuse to be hidden (Settings). The eye stays, disabled and
@@ -76,15 +79,13 @@ function renderTopbarSegmentEditor(opts) {
     if (!locked) eye.addEventListener('click', () => opts.onToggle(it.id));
 
     row.append(handle, label);
-    if (typeof opts.buildSide === 'function') {
-      const side = opts.buildSide(it);
-      if (side) row.append(side);
-    }
+    if (side && !folded) row.append(side);
     // Segments that carry their own options get a chevron. The open/closed state
     // is view-only (never persisted) but must survive the full re-render every
     // settings change triggers, or toggling the option inside the panel would
     // slam the panel shut.
-    const sub = typeof opts.buildOptions === 'function' ? opts.buildOptions(it.id) : null;
+    let sub = typeof opts.buildOptions === 'function' ? opts.buildOptions(it.id) : null;
+    if (folded) sub = TopbarLayoutPanel.withPlace(sub, side);
     if (sub) {
       const caret = document.createElement('button');
       caret.type = 'button';
@@ -92,13 +93,16 @@ function renderTopbarSegmentEditor(opts) {
       caret.title = t('topbar_el_options');
       caret.setAttribute('aria-expanded', String(_islandOpenRows.has(it.id)));
       caret.innerHTML = CARET_SVG; // static, trusted markup
-      caret.addEventListener('click', () => {
+      const turn = () => {
         const open = !_islandOpenRows.has(it.id);
         if (open) _islandOpenRows.add(it.id); else _islandOpenRows.delete(it.id);
         row.classList.toggle('is-open', open);
         sub.hidden = !open;
         caret.setAttribute('aria-expanded', String(open));
-      });
+        if (open) row.scrollIntoView({ block: 'nearest' });   // the options of a low row would open out of sight
+      };
+      caret.addEventListener('click', turn);
+      if (folded) label.addEventListener('click', turn);
       row.append(caret, eye, sub);
       row.classList.toggle('is-open', _islandOpenRows.has(it.id));
       sub.hidden = !_islandOpenRows.has(it.id);
@@ -111,19 +115,19 @@ function renderTopbarSegmentEditor(opts) {
 }
 
 function renderTopbarIslandEditor() {
-  renderTopbarSegmentEditor({
-    hostId: 'topbar-island-editor',
+  ['topbar-island-editor', 'tbp-island-editor'].forEach((hostId) => { renderTopbarSegmentEditor({
+    hostId,
     items: (hubSettings.topbarClock && Array.isArray(hubSettings.topbarClock.items))
       ? hubSettings.topbarClock.items : [],
     labels: TOPBAR_ISLAND_LABELS,
     onToggle: toggleTopbarIslandItem,
     onReorder: reorderTopbarIslandItem,
     buildOptions: islandItemOptions,
-  });
+  }); });
 }
 
-// The chrome buttons. Same component, plus a left/right control per row: unlike
-// an island segment, a button lives in one of two containers and the user gets to
+// The chrome buttons. Same component, plus a left/bar/right control per row: unlike
+// an island segment, a button lives in one of three containers and the user gets to
 // say which. Ordering is within the side it ends up on.
 // Drawn in Settings → Top bar and, while it is open, in the bar panel of
 // Layout mode (js/topbar/topbar-layout-panel.js): two views of the same list.
@@ -141,6 +145,7 @@ function renderTopbarActionsEditorIn(hostId) {
     onToggle: toggleTopbarActionItem,
     onReorder: reorderTopbarActionItem,
     buildSide: buildTopbarActionSide,
+    foldSide: hostId === 'tbp-actions-editor',
     // Each button's own icon, label and colours (js/topbar/topbar-button-options.js).
     buildOptions: (id) => (window.TopbarButtonOptions ? TopbarButtonOptions.panel(id) : null),
   });
@@ -150,12 +155,17 @@ function renderTopbarActionsEditorIn(hostId) {
 function buildTopbarActionSide(item) {
   const wrap = document.createElement('div');
   wrap.className = 'island-edit-side';
-  [['left', 'topbar_btn_side_left'], ['right', 'topbar_btn_side_right']].forEach(([side, key]) => {
+  const minimal = hubSettings.topbarStyle === 'minimal';
+  const now = window.TopbarMinimalBarButtons.sideOf(item, minimal);
+  const sides = [['left', 'topbar_btn_side_left'], ['right', 'topbar_btn_side_right']];
+  // Inside the Minimal capsule: any button, not the favourites strip nor the widget slot.
+  if (minimal && item.id !== 'favorites' && item.id !== 'mini') sides.splice(1, 0, ['bar', 'topbar_btn_side_bar']);
+  sides.forEach(([side, key]) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'island-edit-side-btn' + (item.side === side ? ' active' : '');
+    btn.className = 'island-edit-side-btn' + (now === side ? ' active' : '');
     btn.textContent = t(key);
-    btn.setAttribute('aria-pressed', String(item.side === side));
+    btn.setAttribute('aria-pressed', String(now === side));
     btn.addEventListener('click', () => setTopbarActionSide(item.id, side));
     wrap.appendChild(btn);
   });

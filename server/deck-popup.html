@@ -34,6 +34,7 @@
   /* The pencil opened an edit mode whose "+" did nothing: the key editor
      (deck-editor.js) is not loaded here. Keys are edited on the dashboard. */
   .deck-edit { display: none !important; }
+  .deck-pmenu-tools, .deck-pmenu-new { display: none; }   /* renaming and new profiles too: this window only presses */
 </style>
 </head>
 <body class="deck-popup">
@@ -70,6 +71,8 @@
 <script src="js/deck/deck-actions.js"></script>
 <script src="js/deck/deck-error-text.js"></script>
 <script src="js/deck/deck-done-text.js"></script>
+<script src="js/grid/wheel-push.js"></script>
+<script src="js/deck/page-swipe.js"></script>
 <script src="js/look/decor-bg.js"></script>
 <script src="js/dialog-focus.js"></script>
 <script src="js/audio/sonar-model.js"></script>

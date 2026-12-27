@@ -1,0 +1,75 @@
+/* A widget with its own text size (js/tile-arrange/text-size.js): laid out in a box smaller by the
+   scale and drawn larger by it, so it fills the same space and its own size rules still hold.
+   `scale`, not `zoom`: engines disagree on container queries under a zoom (js/grid/page-zoom.js). */
+.grid-stack-item[data-tile-scale] > .grid-stack-item-content > :is(.panel, .dashboard-widget) {
+  flex: none; transform-origin: 0 0; scale: var(--tile-scale);
+  width: calc(100% / var(--tile-scale)); height: calc(100% / var(--tile-scale));
+  border-radius: calc(var(--radius-tile, 16px) / var(--tile-scale));
+}
+/* A widget that fills the screen from inside its tile is no longer in it. */
+.grid-stack-item[data-tile-scale]:has(.tww-tile-expanded, .yt-tile-expanded, .cw-expanded, .lyw-staged) > .grid-stack-item-content > :is(.panel, .dashboard-widget) {
+  scale: none; width: 100%; height: 100%;
+}
+/* While editing, its bar takes the first strip of the tile. */
+.layout-editing .grid-stack-item[data-tile-scale] > .grid-stack-item-content > :is(.panel, .dashboard-widget) {
+  height: calc((100% - var(--gs-bar, 40px)) / var(--tile-scale));
+}
+@media (pointer: coarse) { .layout-editing { --gs-bar: 48px; } }
+
+/* The clock's cut-out is measured on the tile: what makes room for it in here is drawn larger too. */
+body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear[data-tile-scale] > .grid-stack-item-content > :is(.panel, .dashboard-widget) {
+  border-top-width: calc(var(--island-inset, 1px) / var(--tile-scale));
+  --island-notch-surface: var(--island-notch-panel);
+}
+body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear[data-tile-scale] > .grid-stack-item-content > .tabgroup > .tabgroup-bar {
+  translate: calc(var(--island-bar-shift, 0px) / var(--tile-scale));
+}
+body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-beside[data-tile-scale] > .grid-stack-item-content > .tabgroup > .tabgroup-bar {
+  max-width: calc(var(--island-bar-max, 100%) / var(--tile-scale));
+}
+body.topbar-minimal:not(.layout-editing) .grid-stack-item.island-clear[data-tile-scale] > .grid-stack-item-content > .tabgroup > .tabgroup-body {
+  padding-top: calc(var(--island-under, 0px) / var(--tile-scale));
+}
+body.topbar-minimal:not(.layout-editing) .island-beside[data-tile-scale] > .grid-stack-item-content > .deck-panel .deck-bar {
+  translate: calc(var(--island-bar-shift, 0px) / var(--tile-scale)); max-width: calc(var(--island-bar-max, 100%) / var(--tile-scale));
+  margin-bottom: calc(var(--island-under, 0px) / var(--tile-scale));
+}
+
+/* In a narrow tile the edit bar's buttons share the row, so the last one never leaves the tile. */
+@container (max-width: 330px) {
+  .gs-edit-bar .layout-controls { display: contents !important; }
+  .gs-edit-bar > .gs-bar-spacer { display: none; }
+  .gs-edit-bar > button, .gs-edit-bar .layout-control-btn { flex: 1 1 0; min-width: 0; padding: 0; }
+  .gs-edit-bar .layout-control-btn { order: 6; }
+}
+
+.gs-text-size { order: 2; }
+.gs-text-size.is-set { color: var(--accent-ink, var(--accent)) !important; }
+.tsz-panel {
+  position: fixed; z-index: 57; box-sizing: border-box; display: grid; grid-template-columns: 48px 76px 48px; gap: 6px; padding: 12px;
+  border-radius: 14px; background: rgb(var(--panel-rgb, 14, 17, 22)); color: var(--text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 16%, transparent), 0 18px 48px rgba(0, 0, 0, .5);
+}
+.tsz-panel > p { grid-column: 1 / -1; margin: 0 2px 4px; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.tsz-panel > small { grid-column: 1 / -1; margin: 2px; font-size: 13px; line-height: 1.35; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.tsz-panel > small[hidden] { display: none; }
+.tsz-panel > button {
+  height: 44px; padding: 0; border: 0; border-radius: 10px; cursor: pointer;
+  background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); font: inherit; font-size: 22px; font-weight: 600; line-height: 1;
+}
+.tsz-panel > .tsz-now { background: none; font-size: 16px; font-variant-numeric: tabular-nums; }
+.tsz-panel > button:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 17%, transparent); }
+.tsz-panel > button:disabled { opacity: .35; cursor: default; }
+.tsz-panel > button:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, var(--text)); outline-offset: 1px; }
+
+/* Two narrow cards side by side: the name sits right at the top, over its keys, and the card
+   keeps the height both need (the tile scrolls when they do not all fit). */
+@container sysblock (max-width: 330px) and (min-height: 230.02px) {
+  body:not(.tile-styling).layout-editing .side-panel .stat-box[data-system-card] { min-height: 50px; padding-top: 4px; }
+  body:not(.tile-styling).layout-editing .side-panel .stat-box[data-system-card] > .stat-head { min-height: 0; line-height: 12px; align-items: flex-start; }
+  /* In a narrow card the keys share its width: Network has five. A wide one has its name beside them. */
+  @container syscard (max-width: 144px) {
+    body:not(.tile-styling).layout-editing .side-panel .stat-box[data-system-card] > .layout-controls[data-layout-kind="card"] { left: 5px; }
+    body:not(.tile-styling).layout-editing .side-panel .stat-box[data-system-card] > .layout-controls .layout-control-btn { flex: 1 1 0; aspect-ratio: auto; padding: 0; }
+  }
+}

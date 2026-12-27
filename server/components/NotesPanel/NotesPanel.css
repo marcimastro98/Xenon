@@ -14,6 +14,8 @@
   gap: 10px;
   min-height: 0;
   flex: 1;
+  overflow: hidden auto; /* a short tile keeps three lines to write in, and scrolls to the keys under them */
+  scrollbar-width: none;
 }
 .notes-panel > .notes-root { padding: 14px 14px 12px; }
 
@@ -150,7 +152,7 @@
 
 /* ── Editor ──────────────────────────────────────────────────── */
 .notes-editor-wrap {
-  flex: 1;
+  flex: 1 0 84px;
   min-height: 0;
   display: flex;
 }

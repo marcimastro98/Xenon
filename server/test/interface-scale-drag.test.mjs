@@ -53,7 +53,7 @@ test('at 150% the time picker opens just under its button, in layout px', () => 
   // A 1000 x 600 page in a 1500 x 900 window; the button at 300, 280-320 layout px.
   btn.getBoundingClientRect = () => ({ left: 450, top: 420, bottom: 480 });
   Object.assign(dd, { offsetWidth: 146, offsetHeight: 218 });
-  const window = { innerWidth: 1500, innerHeight: 900, XenonPageZoom };
+  const window = { innerWidth: 1500, innerHeight: 900, XenonPageZoom, addEventListener() {} };
   vm.runInNewContext(picker, { window, document, $: (id) => document.getElementById(id), t: (k) => k });
   window.toggleTimePicker();
   assert.deepEqual([dd.style.left, dd.style.top], ['300px', '326px']);
@@ -111,20 +111,23 @@ test('at 150% a text label opens where the picture was tapped', () => {
   assert.deepEqual([input.style.left, input.style.top], ['200px', '160px']);
 });
 
-test('at 150% a dragged tab stays under the finger', () => {
+// The second bar is in a widget whose own text is at 200% (text-size.js) on the same page.
+for (const [name, zoom] of [['at 150%', Z], ['at 150% in a widget at 200%', Z * 2]]) test(`${name} a dragged tab stays under the finger`, () => {
   const { document, mkEl } = makeDom();
   const box = { window: { XenonPageZoom }, document };
   vm.runInNewContext(read('../js/dashboard-tabgroups/tab-labels-and-reorder.js'), box);
   document.body.classList.add('layout-editing');
   const bar = mkEl('div');
+  bar.offsetWidth = 400;
+  bar.getBoundingClientRect = () => ({ left: 0, width: 400 * zoom });
   const tabs = [0, 1, 2].map((i) => {
     const tab = mkEl('button');
     tab.className = 'tabgroup-tab';
     // Slots 120 layout px wide from 100; a transform moves the drawn box, zoomed like the rest.
     tab.getBoundingClientRect = () => {
       const shift = Number((/translateX\((-?[\d.]+)px\)/.exec(tab.style.transform || '') || [0, 0])[1]);
-      const left = (100 + bar.children.indexOf(tab) * 124 + shift) * Z;
-      return { left, width: 120 * Z };
+      const left = (100 + bar.children.indexOf(tab) * 124 + shift) * zoom;
+      return { left, width: 120 * zoom };
     };
     Object.defineProperty(tab, 'nextElementSibling', { get: () => bar.children[bar.children.indexOf(tab) + 1] || null });
     bar.appendChild(tab);
@@ -132,8 +135,8 @@ test('at 150% a dragged tab stays under the finger', () => {
   });
   document.body.appendChild(bar);
   box._bindTabReorder(bar);
-  fire(bar, 'pointerdown', { button: 0, pointerId: 1, clientX: 150 + 45, target: tabs[0] });
-  fire(document, 'pointermove', { pointerId: 1, clientX: 195 + 75 });
+  fire(bar, 'pointerdown', { button: 0, pointerId: 1, clientX: 100 * zoom + 45, target: tabs[0] });
+  fire(document, 'pointermove', { pointerId: 1, clientX: 100 * zoom + 45 + 50 * zoom });
   assert.equal(tabs[0].style.transform, 'translateX(50px)');
 });
 

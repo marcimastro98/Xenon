@@ -66,6 +66,7 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-end;
+  container: diskcell / size;
   padding: clamp(4px, 0.75cqw, 8px);
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--text), transparent 89%);
@@ -77,6 +78,11 @@
   cursor: pointer;
   text-align: left;
 }
+
+/* Words show whole or not at all: a low or thin folder keeps its name, then only its colour. */
+@container diskcell (max-height: 26px) { .is-two-line .diskw-cell-value { display: none; } }
+@container diskcell (max-width: 52px) { .diskw-cell .diskw-cell-value { display: none; } }
+@container diskcell (max-height: 13px) or (max-width: 34px) { .diskw-cell .diskw-cell-name { display: none; } }
 
 .diskw-cell:nth-child(3n + 2) {
   background:

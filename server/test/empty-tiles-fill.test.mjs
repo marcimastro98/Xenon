@@ -52,7 +52,7 @@ test('the Volume and Mic tiles stand their faders up at their own size', () => {
   // same size test negated, so the two never apply together.
   const bars = read('../components/AudioSection/LiquidMixer.css');
   assert.ok(bars.includes('@container syspane not ((min-width: 240px) and (min-height: 300px)) {'));
-  assert.match(bars, /\.volume-wrap:not\(:has\(> \.speaker-apps:not\(\[hidden\]\)\)\) \{\s*grid-template-rows: minmax\(44px, 160px\);/);
+  assert.match(bars, /\.volume-wrap:not\(:has\(> \.speaker-apps:not\(\[hidden\]\)\)\) \{\s*grid-template-rows: minmax\(44px, clamp\(44px, 100cqh - 66px, 160px\)\);/);
   assert.match(bars, /\.mic-mixer:not\(:has\(> \.mic-apps:not\(\[hidden\]\)\)\) \{\s*flex: 1 1 auto;/, 'the mic button grows only with no app listed');
 });
 

@@ -12,7 +12,8 @@ window.ClaudeWidgetLinkPanel = (wrapper) => {
   function linkButton() {
     const linked = !!(widgetState.linkState && widgetState.linkState.linked);
     const b = el('button', 'cw-linkbtn' + (linked ? ' is-on' : '')); b.type = 'button';
-    b.textContent = linked ? t('claude_connected', 'Connected') : t('claude_connect', 'Connect Claude Code');
+    b.textContent = linked ? t('claude_connected', 'Connected') : t('claude_connect_go', 'Connect');
+    if (!linked) b.setAttribute('aria-label', t('claude_connect', 'Connect Claude Code'));
     b.addEventListener('click', () => { widgetState.linkPanel = true; paint(); });
     return b;
   }

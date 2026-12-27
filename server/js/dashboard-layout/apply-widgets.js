@@ -1,9 +1,6 @@
 // Puts the widgets, cards and tabs of the layout on the page.
 'use strict';
 
-// Whether the last placement pass used the vertical arrangement.
-let lastPlacedVertical = false;
-
 // Where each landscape tile goes: visible standalone widgets, groups and copies.
 function landscapeTargets(layout, groupOf) {
   const out = {};
@@ -23,13 +20,9 @@ function applyDashboardWidgets(layout) {
   // (js/grid/dashboard-portrait.js); the landscape geometry is not touched.
   const plan = window.DashboardPortrait ? window.DashboardPortrait.activePlan(layout) : null;
   const geometryOf = (id, landscape) => (plan && plan[id]) || landscape;
-  // A vertical arrangement replaces the tiles' positions wholesale, and so does
-  // the first landscape pass after one: park the tiles first so placing them one
-  // by one cannot push the others down the page.
-  if (window.DashboardGrid && (plan || lastPlacedVertical)) {
-    window.DashboardGrid.parkForPlacement(plan || landscapeTargets(layout, groupOf));
-  }
-  lastPlacedVertical = !!plan;
+  // A page whose tiles are not where the layout says parks them first, so placing
+  // them one by one cannot push the others down the page.
+  window.DashboardGrid?.parkForPlacement(plan || landscapeTargets(layout, groupOf), true);
   // 1) standalone widgets (not members of any group)
   DASHBOARD_WIDGET_IDS.forEach(widgetId => {
     const preferences = layout.widgets[widgetId];

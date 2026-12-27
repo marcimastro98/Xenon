@@ -92,6 +92,19 @@ body.layout-editing .tww-card--chat.is-empty { display: flex; flex: 0 0 auto; mi
   }
 }
 
+/* Too short for a picture with its keys under it: they stand beside it, then the list. */
+@container tww (min-width: 620px) and (max-height: 210px) {
+  .tww-wrap:is([data-view="normal"], [data-view="cinema"]) .tww-cards:has(> .tww-card--player:not(.is-vacant)) {
+    --tww-low: min(calc(100cqh * 16 / 9), 30cqw);
+    display: grid; overflow: hidden; gap: 10px 14px;
+    grid-template-columns: calc(var(--tww-low) + 242px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  }
+  .tww-wrap:is([data-view="normal"], [data-view="cinema"]) .tww-cards:has(> .tww-card--player:not(.is-vacant)) > .tww-card--player { flex-direction: row; align-items: center; gap: 12px; min-height: 0; }
+  .tww-wrap:is([data-view="normal"], [data-view="cinema"]) .tww-cards:has(> .tww-card--player:not(.is-vacant)) > .tww-card--player .tww-stage-wrap { flex: 0 0 var(--tww-low); height: calc(var(--tww-low) * 9 / 16); min-height: 0; }
+  .tww-wrap:is([data-view="normal"], [data-view="cinema"]) .tww-cards:has(> .tww-card--player:not(.is-vacant)) > .tww-card--player .tww-bar { flex: 1 1 0; max-height: 100%; overflow: hidden auto; scrollbar-width: none; align-content: flex-start; }
+  .tww-wrap:is([data-view="normal"], [data-view="cinema"]) .tww-cards:has(> .tww-card--player:not(.is-vacant)) > .tww-card--player .tww-now { order: -1; flex: 1 0 100%; padding: 0; }
+}
+
 /* ── A box with the chat on: the twitch.tv arrangement ────────────────────── */
 /* Picture, its info row and the list down the left; the chat the full height on
    the right. Stacked, the chat sat under a short list with a hole between them,
@@ -247,3 +260,5 @@ body.tww-expanded .tww-tile-expanded {
 .tww-emopick-item:hover { background: rgba(145,70,255,0.25); }
 .tww-emopick-item img { max-width: 28px; max-height: 28px; }
 .tww-emopick-note { padding: 6px 4px; font-size: 0.76rem; opacity: 0.7; }
+/* A row in the narrowest tile gives its picture's width to the words. */
+@container tww (max-width: 230px) { .tww-row .tww-row-art { width: 48px; height: 27px; } .tww-row .tww-row-sub { overflow-wrap: anywhere; } }

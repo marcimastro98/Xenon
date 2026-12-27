@@ -218,7 +218,7 @@
 
 .cx-dec-acts { display: flex; gap: 8px; flex: 0 0 auto; }
 .cx-key {
-  position: relative; overflow: hidden; flex: 1 1 0; min-height: 46px; padding: 0 12px;
+  position: relative; overflow: hidden; flex: 1 1 0; min-width: min-content; min-height: 46px; padding: 0 12px;
   appearance: none; border: 0; border-radius: 10px; cursor: pointer;
   font: inherit; font-size: 14.5px; font-weight: 750;
   -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation;
@@ -239,6 +239,7 @@
 /* Three keys do not fit a narrow tile side by side: "Answer in Codex" moves
    under the other two. */
 @container cx (max-width: 420px) {
+  .cx-top, .cx-dec-head, .cx-faces { flex-wrap: wrap; }
   .cx-dec-acts { flex-wrap: wrap; }
   .cx-dec-acts .cx-key.is-quiet { order: 3; flex-basis: 100%; }
 }
@@ -254,19 +255,24 @@
   .cx-decs { flex: 1 1 0; max-height: none; }
   .cx-decs.is-pair { grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; }
   .cx-decs ~ * { display: none; }
-  .cx-dec { flex: 1 1 auto; max-height: none; }
+  .cx-dec { flex: 1 0 auto; max-height: none; }
   .cx-dec-acts { margin-top: auto; }
 }
 /* Room beside it: the keys stand next to what they decide, the main one first. */
 @container cx (min-width: 860px) {
   .cx-decs:not(.is-pair) .cx-dec {
     display: grid; grid-template-columns: minmax(0, 1fr) clamp(180px, 22cqw, 260px);
-    grid-template-rows: auto minmax(0, 1fr); gap: 10px 16px;
+    grid-template-rows: auto minmax(min-content, 1fr); gap: 10px 16px;
   }
   .cx-decs:not(.is-pair) .cx-dec-head { grid-column: 1 / -1; }
   .cx-decs:not(.is-pair) .cx-dec-acts { flex-direction: column; justify-content: flex-end; margin-top: 0; }
   .cx-decs:not(.is-pair) .cx-key { flex: 0 0 auto; }
   .cx-decs:not(.is-pair) .cx-key.is-allow { order: -1; }
+}
+/* Low as well: the two answers side by side, the third under them. */
+@container cx (min-width: 860px) and (max-height: 260px) {
+  .cx-decs:not(.is-pair) .cx-dec-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: end; }
+  .cx-decs:not(.is-pair) .cx-key.is-quiet { grid-column: 1 / -1; }
 }
 
 /* ── the topbar marker ── */
@@ -288,3 +294,5 @@ body.ambient-idle .cx-tb .cx-tb-caret,
 body.game-mode .cx-tb .cx-tb-caret,
 body.low-power-gpu .cx-tb .cx-tb-caret { animation: none; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .cx-tb .cx-tb-caret { animation: none; } }
+/* The smallest tile: header and body scroll as one. */
+@container cx (max-height: 150px) { .codex-widget-mount .cx-wrap { overflow: hidden auto; scrollbar-width: none; } .cx-wrap > * { flex-shrink: 0; } }

@@ -154,9 +154,8 @@ test('the icon picker shows the icons in the panel text colour, by group', () =>
   assert.match(BUTTON, /!seen\.has\(name\)/, 'an icon in two groups is shown once');
 });
 
-test('on the side that must stay, "Off" is greyed out instead of doing nothing', () => {
-  assert.match(PAGE, /b\.disabled = locked && b\.dataset\.tbValue === 'off';/);
-  assert.match(read('../components/Topbar/TopbarLookSettings.css'), /\.tbl-seg \.settings-segment-btn:disabled/);
+test('the side that must stay is a switch that stays on, greyed out, instead of doing nothing', () => {
+  assert.match(PAGE, /const locked = !!row\.note\?\.\(l\);\n\s+input\.disabled = locked;\n\s+input\.checked = locked \|\| l\[row\.key\] === on;/);
 });
 
 test('an empty colour says what it means', () => {

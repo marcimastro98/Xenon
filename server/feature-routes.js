@@ -36,6 +36,7 @@ const FEATURES = Object.freeze([
   require('./widget-sdk/routes-files.js'),
   require('./widget-sdk/routes-sockets.js'),
   require('./notification-open/routes-count.js'),
+  require('./deck/routes-apps.js'),
   require('./discord/routes-chat.js'),
   require('./discord/routes-devices.js'),
 ]);

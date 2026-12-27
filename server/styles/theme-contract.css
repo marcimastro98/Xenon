@@ -62,6 +62,7 @@
 }
 
 :is(input, textarea, select)::placeholder { color: var(--dim-text); opacity: 1; }
+input:placeholder-shown { text-overflow: ellipsis; }
 :is(input, textarea, select):focus { border-color: var(--accent); }
 
 /* Generic commands. Brand-specific controls can still override these rules. */

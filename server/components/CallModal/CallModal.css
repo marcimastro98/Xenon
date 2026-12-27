@@ -34,7 +34,7 @@
   padding: 30px 28px 24px;
   box-sizing: border-box;
   border-radius: 26px;
-  overflow: hidden;
+  overflow: hidden auto; scrollbar-width: none;
   text-align: center;
   color: var(--text);
   background: rgba(18, 21, 24, 0.97);
@@ -216,10 +216,10 @@
 /* Genuinely short windows: a phone held sideways, a small browser window on a
    laptop. NOT the Xeneon Edge — measured, the vertical card is about 440px tall
    and the Edge is 720, so it fits there with room and keeps the bigger avatar.
-   Below ~460px of height it does not, and the card lies down instead. 600px
+   Below ~520px of height (the Edge at 150%) it does not, and the card lies down instead. 600px
    wide takes in the small phones too (667x375): upright there, the card ran
    past the bottom and Close, its last line, was cut off. */
-@media (max-height: 460px) and (min-width: 600px) {
+@media (max-height: 520px) and (min-width: 600px) {
   /* A grid, not a row of flex items. The first version absolutely positioned
      the app chip in the top-right corner, which is exactly where the action
      stack lands in this layout — the chip sat on top of the Decline button.

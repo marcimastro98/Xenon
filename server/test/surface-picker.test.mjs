@@ -10,7 +10,9 @@ import { makeDom } from './mini-dom.mjs';
 
 const src = (p) => readRaw(new URL('../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const SCRIPTS = ['first-run/usage-mode', 'alerts/screen-name', 'layers/layer-drag', 'menu/xenon-menu-map', 'first-run/usage-ask-plan',
-  'first-run/usage-ask-picture', 'usage-ask/usage-ask', 'paired/surface-picker'].map((name) => src('js/' + name + '.js'));
+  'first-run/usage-ask-picture', 'usage-ask/bring-steps', 'usage-ask/usage-ask', 'paired/surface-picker'].map((name) => src('js/' + name + '.js'));
+// The step after the question (js/usage-ask/steps.js), fetched when it opens.
+const STEPS = ['js/usage-ask/steps.js', '../packages/core/src/starter-presets.js', 'js/usage-ask/preset-step.js'].map(src);
 const PICKER = src('js/paired/surface-picker.js');
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
@@ -19,8 +21,17 @@ const MAIN = screen('A', { primary: true });
 const SIDE = screen('B', { x: 2560 });
 
 // `shell`: the screens of a shell that draws no widgets (a list that may change); none is a browser.
-function load({ shell = null, asked = false } = {}) {
+// `steps`: the step after it came too, on a PC whose apps say `found`; without it nothing follows.
+function load({ shell = null, asked = false, steps = false, found = [] } = {}) {
   const { document } = makeDom();
+  document.head = document.createElement('head');
+  const append = document.head.append.bind(document.head);
+  document.head.append = (...nodes) => {
+    append(...nodes);
+    for (const node of nodes) if (node.src === 'js/usage-ask/steps.js') queueMicrotask(() => node.onerror?.());
+  };
+  const tile = () => ({ page: 'page-1', visible: false });
+  const layout = { pages: [{ id: 'page-1' }], widgets: { tasks: tile(), calendar: tile(), media: tile(), system: tile(), chat: tile() } };
   const make = document.createElement;
   document.createElement = (tag) => {
     const el = make(tag);
@@ -40,6 +51,11 @@ function load({ shell = null, asked = false } = {}) {
     ambientFreeze: (who, on) => log.push(`freeze:${who}:${on}`),
     RemoteAccessGuide: { open: () => log.push('guide') },
     openSettings: (where) => log.push('settings:' + where),
+    SERVER: 'http://pc.test',
+    fetch: async (url) => ({ ok: true, json: async () => (url.endsWith('/facts') ? { found } : { capabilities: {} }) }),
+    getDashboardLayout: () => layout,
+    saveDashboardLayout: () => log.push('layout'),
+    applyDashboardLayout: () => log.push('drawn'),
     BitApp: { TILE_HOLD: [], sweep() {}, mount: () => ({ play() {} }) },
   };
   Object.assign(ctx, { window: ctx, self: ctx, top: ctx });
@@ -53,10 +69,13 @@ function load({ shell = null, asked = false } = {}) {
   }
   vm.createContext(ctx);
   SCRIPTS.forEach((code) => vm.runInContext(code, ctx));
+  if (steps) STEPS.forEach((code) => vm.runInContext(code, ctx));
   const press = (key) => keys.slice().forEach((fn) => fn({ key, target: document.activeElement, preventDefault() {} }));
-  return { ctx, document, log, surfaces, press, SP: ctx.SurfacePicker };
+  return { ctx, document, log, surfaces, press, layout, SP: ctx.SurfacePicker };
 }
 
+// Past every wait between Continue and what it does.
+const settle = async () => { for (let i = 0; i < 40; i += 1) await null; };
 const $ = (d, sel) => d.document.querySelector(sel);
 const rows = (d) => d.document.querySelectorAll('.ua-card');
 const onRow = (d) => $(d, '.ua-card.is-on');
@@ -82,17 +101,18 @@ test('in a browser it is the app\'s question: the same title, rows, picture and 
   assert.deepEqual(d.log, ['freeze:surface-picker:true']);
 });
 
-test('Continue keeps the dashboard in this window, and the question is asked once', () => {
+test('Continue keeps the dashboard in this window, and the question is asked once', async () => {
   const d = load();
   d.SP.maybeStart();
   $(d, '.ua-go').click();
+  await settle();
   assert.deepEqual(plain(d.surfaces), [{ kind: 'auto', monitor: '', label: '', shape: '', asked: true }]);
   assert.equal(d.SP.isOpen(), false);
   assert.equal($(d, '.sp-overlay'), null);
   assert.equal(load({ asked: true }).SP.maybeStart(), false, 'answered here or in the app');
 });
 
-test('the phone joins the picture, and Continue opens the guide to pair it', () => {
+test('the phone joins the picture, and Continue opens the guide to pair it', async () => {
   const d = load();
   d.SP.maybeStart();
   pick(d, 'phone');
@@ -102,6 +122,7 @@ test('the phone joins the picture, and Continue opens the guide to pair it', () 
   assert.equal(bodyOf(d, 'phone'), 'The dashboard on your phone or tablet, over your Wi-Fi. Then you choose whether to keep Xenon on this PC too.',
     'the last step of the guide offers the phone alone');
   $(d, '.ua-go').click();
+  await settle();
   assert.deepEqual(plain(d.surfaces), [{ kind: 'both', monitor: '', label: '', asked: true }]);
   assert.ok(d.log.includes('guide') && d.log.includes('settings:phone'));
 });
@@ -120,7 +141,7 @@ test('an answer given in the app closes the question in the browser, so the two 
   assert.deepEqual(d.surfaces, [], 'nothing answered twice');
 });
 
-test('arrows move the choice like a radio group, Enter answers, a double tap answers too', () => {
+test('arrows move the choice like a radio group, Enter answers, a double tap answers too', async () => {
   const d = load();
   d.SP.maybeStart();
   d.press('ArrowDown');
@@ -129,15 +150,17 @@ test('arrows move the choice like a radio group, Enter answers, a double tap ans
   assert.equal(onRow(d).dataset.mode, 'pc');
   assert.ok($(d, '.ua-overlay').classList.contains('is-keyed'), 'the focus ring shows from the first key');
   d.press('Enter');
+  await settle();
   assert.equal(d.surfaces.length, 1);
   const e = load();
   e.SP.maybeStart();
   rows(e)[1].click();   // a double tap is two taps first
   rows(e)[1]._handlers.dblclick.forEach((fn) => fn({}));
+  await settle();
   assert.equal(plain(e.surfaces)[0].kind, 'both');
 });
 
-test('a shell that draws no widgets shows its screens: a tap puts the dashboard there', () => {
+test('a shell that draws no widgets shows its screens: a tap puts the dashboard there', async () => {
   const d = load({ shell: [MAIN, SIDE] });
   d.SP.maybeStart();
   const [a, b] = screens(d);
@@ -151,8 +174,65 @@ test('a shell that draws no widgets shows its screens: a tap puts the dashboard 
   assert.equal(screens(d)[1].disabled, true, 'with the phone there is no screen to choose');
   pick(d, 'pc');
   $(d, '.ua-go').click();
+  await settle();
   assert.ok(d.log.includes('screen:B:true'));
   assert.deepEqual(plain(d.surfaces), [{ kind: 'screen', monitor: 'B', label: 'Display B', shape: '2560x1440', asked: true }]);
+});
+
+// In a browser the first run went from Continue straight to the default page: what Xenon is used
+// for was asked in the app only (27 Dec 2026).
+const titleOf = (d) => $(d, '.ua-head h2').textContent;
+const uses = (d) => rows(d).map((c) => c.dataset.preset);
+
+test('after Continue a browser asks what Xenon is used for too, and the dashboard takes the answer', async () => {
+  const d = load({ steps: true, found: ['gaming'] });
+  d.SP.maybeStart();
+  assert.equal($(d, '.ua-step').getAttribute('aria-label'), 'Step 1 of 2');
+  $(d, '.ua-go').click();
+  await settle();
+  assert.equal(titleOf(d), 'What do you use it for?');
+  assert.equal($(d, '.ua-step').getAttribute('aria-label'), 'Step 2 of 2');
+  assert.deepEqual(d.surfaces, [], 'nothing is stored before the last answer');
+  assert.ok(uses(d).includes('gaming') && uses(d).includes('work') && uses(d).includes('streaming'));
+  rows(d).find((c) => c.dataset.preset === 'work').click();
+  $(d, '.ua-go').click();
+  await settle();
+  assert.equal(d.SP.isOpen(), false);
+  assert.equal(d.surfaces.length, 1);
+  assert.deepEqual(d.log.filter((x) => x === 'layout' || x === 'drawn'), ['layout', 'drawn']);
+  const shown = Object.keys(d.layout.widgets).filter((id) => d.layout.widgets[id].visible);
+  assert.ok(shown.length > 0 && shown.includes('tasks'), shown.join());
+});
+
+test('Back from it returns to the question as it was left, and it can be answered again', async () => {
+  const d = load({ steps: true });
+  d.SP.maybeStart();
+  pick(d, 'phone');
+  $(d, '.ua-go').click();
+  await settle();
+  $(d, '.ua-back').click();
+  await settle();
+  assert.equal(titleOf(d), 'How do you want to use Xenon?');
+  assert.equal(onRow(d).dataset.mode, 'phone');
+  assert.deepEqual(d.surfaces, []);
+  $(d, '.ua-go').click();
+  await settle();
+  assert.equal(titleOf(d), 'What do you use it for?');
+});
+
+test('an answer given elsewhere during the second step closes it, and nothing is written twice', async () => {
+  let asked = false;
+  const d = load({ steps: true });
+  d.ctx.getSurfaceChoice = () => ({ kind: 'auto', asked, monitor: '', label: '' });
+  d.SP.maybeStart();
+  $(d, '.ua-go').click();
+  await settle();
+  asked = true;
+  d.SP.reconcileShell();
+  await settle();
+  assert.equal(d.SP.isOpen(), false);
+  assert.deepEqual(d.surfaces, []);
+  assert.equal(d.log.includes('layout'), false);
 });
 
 test('the screens a shell sends a moment late redraw the picture', () => {

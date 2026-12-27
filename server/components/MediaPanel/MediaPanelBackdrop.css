@@ -57,6 +57,7 @@
 .media-chat-np-actions .control-btn.primary { width: 32px; height: 32px; }
 .media-chat-np-actions .control-btn svg,
 .media-chat-np-actions .control-btn.primary svg { width: 15px; height: 15px; }
+@container bitchat (max-width: 260px) { .media-chat-np .media-chat-np-cover, .media-chat-np-actions .control-btn:first-child { display: none; } }
 
 .media-panel.calendar-mode {
   grid-template-columns: 1fr;

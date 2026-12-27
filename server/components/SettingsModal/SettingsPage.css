@@ -194,7 +194,8 @@ body[data-panel="sheet"] #settings-overlay > .settings-panel { background: var(-
   cursor: pointer;
   transition: none;
 }
-#settings-overlay .settings-nav-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* A long name goes on a second line (German, Russian). */
+#settings-overlay .settings-nav-btn > span { min-width: 0; padding: 3px 0; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
 #settings-overlay .settings-nav-btn svg,
 #settings-overlay .settings-nav-credits [data-xspark],
 #settings-overlay .settings-nav-credits .xspark { flex: none; width: 19px; height: 19px; }

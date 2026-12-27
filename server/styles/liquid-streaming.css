@@ -206,7 +206,7 @@
 /* ── Twitch ───────────────────────────────────────────────────────────────── */
 
 /* The fields share a row as the card's width allows, so the chat keeps the height. */
-:root[data-style="liquid"] .twitch-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+:root[data-style="liquid"] .twitch-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 8px; }
 :root[data-style="liquid"] .twitch-act-grp-lbl { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted-text); }
 
 /* Wide: the chat mode and the ad break follow the keys on their line when they fit. */

@@ -51,7 +51,7 @@
 
     viewport.addEventListener('touchstart', (ev) => {
       const t = ev.touches.length === 1 ? ev.touches[0] : null;
-      touch = t && { x: t.clientX, y: t.clientY, index: pager.startIndex(), wheels: false, own: ownDrag(ev.target, viewport) };
+      touch = t && { x: t.clientX, y: t.clientY, index: pager.startIndex(), wheels: false, own: ownDrag(ev.target, viewport), deck: !!ev.target.closest?.('.deck-well.has-pages') };
     }, { capture: true, passive: true });
 
     const lift = (ev) => {
@@ -60,7 +60,7 @@
       liftedAt = performance.now();
       if (!t?.wheels || !pager.enabled()) return;
       const end = ev.changedTouches?.[0];
-      const swiped = end && !t.own && ev.type === 'touchend';
+      const swiped = end && !t.own && !t.deck && ev.type === 'touchend';
       pager.goFrom(t.index, swiped ? swipeStep(end.clientX - t.x, end.clientY - t.y) : 0);
     };
     viewport.addEventListener('touchend', lift, { capture: true, passive: true });
@@ -69,7 +69,7 @@
     function ownsWheel(ev) {
       if (!touch && performance.now() - liftedAt >= TOUCH_QUIET_MS) return false;
       if (touch) touch.wheels = true;
-      if (isFling(ev)) ev.preventDefault();
+      if (isFling(ev) || (touch?.deck && Math.abs(ev.deltaX) > Math.abs(ev.deltaY))) ev.preventDefault();   // a Deck turns its own pages (js/deck/page-swipe.js)
       return true;
     }
 

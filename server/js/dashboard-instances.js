@@ -303,16 +303,16 @@ function normalizeTileStyle(src) {
   // transparent card impossible to ask for.
   const pa = Number(src.panelAlpha);
   if (Number.isFinite(pa) && pa >= 0 && pa <= 1) out.panelAlpha = Math.round(pa * 100) / 100;
-  const rr = Number(src.radius);
-  if (Number.isFinite(rr) && rr >= 0 && rr <= 2) out.radius = Math.round(rr * 100) / 100;
   const gb = Number(src.glassBlur);
   if (Number.isFinite(gb) && gb >= 0 && gb <= 40) out.glassBlur = Math.round(gb);
   const gs = Number(src.glassSaturate);
   if (Number.isFinite(gs) && gs >= 100 && gs <= 220) out.glassSaturate = Math.round(gs);
-  const bs = Number(src.borderStrength);
-  if (Number.isFinite(bs) && bs >= 0 && bs <= 2) out.borderStrength = Math.round(bs * 100) / 100;
-  const ss = Number(src.shadowStrength);
-  if (Number.isFinite(ss) && ss >= 0 && ss <= 2) out.shadowStrength = Math.round(ss * 100) / 100;
+  // `scale`: the widget's text and keys, larger or smaller in the same space.
+  for (const key of ['radius', 'borderStrength', 'shadowStrength', 'scale']) {
+    const n = Number(src[key]);
+    if (Number.isFinite(n) && n >= (key === 'scale' ? 0.8 : 0) && n <= 2) out[key] = Math.round(n * 100) / 100;
+  }
+  if (out.scale === 1) delete out.scale;
   if (TILE_FONTS.includes(src.font) && src.font !== 'inherit') out.font = src.font;
   // Shape, like decor, is orthogonal to the colour-token override: a tile can be
   // a hexagon while still following the global theme. Added before the "empty"

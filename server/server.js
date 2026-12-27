@@ -4328,9 +4328,9 @@ const CSRF_MUTATION_PATHS = new Set([
   '/api/phone/send',
   '/toggle', '/mic/volume', '/volume/set', '/speaker/mute',
   '/audio/app/volume', '/audio/app/mute',
-  // Runs PowerShell on a path taken from the query string (an icon lookup).
-  // Read-only, but no page on another site may aim it.
-  '/deck/app-icon',
+  // Runs PowerShell on a path taken from the query string (an icon lookup), or on an installed
+  // app's. Read-only, but no page on another site may aim it.
+  '/deck/app-icon', '/deck/app-pick', '/deck/apps',
   // A GET that once saved notes: guarded like the other controls so no page on
   // another site can reach it.
   '/notes',

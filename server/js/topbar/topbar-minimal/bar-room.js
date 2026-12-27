@@ -5,6 +5,8 @@
 (() => {
   const NAME_MIN = 72; // a Deck's profile name shortens to this before its header has no room
 
+  // A widget with its own text size is drawn larger than its own px (tile-arrange/text-size.js).
+  const drawn = (surface) => window.TileTextSize?.scaleAt(surface) || 1;
   const px = (v) => parseFloat(v) || 0;
   const widths = (els, gap) => els.reduce((sum, el) => sum + el.offsetWidth + gap, 0);
 
@@ -20,12 +22,13 @@
       const body = surface.querySelector(':scope > .tabgroup-body');
       if (!bar || !body) return null;
       const bs = getComputedStyle(bar);
+      const k = drawn(surface);
       const border = px(cs.borderLeftWidth); // the top border's width once the strip stays up
       return {
-        left: tile.margin + border + px(cs.paddingLeft) + px(bs.marginLeft),
-        right: tile.width - tile.margin - px(cs.borderRightWidth) - px(cs.paddingRight) - px(bs.marginRight),
-        need: bar.scrollWidth + 1,
-        under: layoutRect(body.getBoundingClientRect()).top - top - (px(cs.borderTopWidth) - border),
+        left: tile.margin + k * (border + px(cs.paddingLeft) + px(bs.marginLeft)),
+        right: tile.width - tile.margin - k * (px(cs.borderRightWidth) + px(cs.paddingRight) + px(bs.marginRight)),
+        need: k * (bar.scrollWidth + 1),
+        under: layoutRect(body.getBoundingClientRect()).top - top - k * (px(cs.borderTopWidth) - border),
       };
     }
 
@@ -47,6 +50,7 @@
       const bar = surface.querySelector('.deck-bar');
       if (!bar) { waitForHeader(surface); return null; }
       const device = getComputedStyle(bar.parentElement);
+      const k = drawn(surface);
       const gap = px(getComputedStyle(bar).columnGap);
       const parts = [...bar.children];
       const middle = parts.findIndex((el) => el.classList.contains('deck-spacer'));
@@ -55,13 +59,13 @@
       const start = widths(parts.slice(0, middle).filter((el) => el.offsetWidth), gap) + cut;
       const end = widths(parts.slice(middle + 1).filter((el) => el.offsetWidth), gap);
       const name = (bar.querySelector('.deck-crumb')?.offsetWidth || 0) + cut;
-      const left = tile.margin + px(device.paddingLeft);
-      const right = tile.width - tile.margin - px(device.paddingRight);
+      const left = tile.margin + k * px(device.paddingLeft);
+      const right = tile.width - tile.margin - k * px(device.paddingRight);
       return {
         left, right,
-        need: start + end - Math.max(0, name - NAME_MIN),
-        under: tile.margin + px(device.paddingTop) + bar.offsetHeight + px(device.rowGap),
-        free: { from: left + start, to: right - end },
+        need: k * (start + end - Math.max(0, name - NAME_MIN)),
+        under: tile.margin + k * (px(device.paddingTop) + bar.offsetHeight + px(device.rowGap)),
+        free: { from: left + k * start, to: right - k * end },
       };
     }
 

@@ -95,9 +95,9 @@ html[data-screen-alerts] .call-overlay {
   html[data-screen-alerts] .call-avatar { width: 80px; height: 80px; font-size: 30px; }
 }
 
-/* Under 460 px of height the card turns into its one-row grid (CallModal.css),
+/* Under 520 px of height the card turns into its one-row grid (CallModal.css),
    which needs the width it was drawn for. */
-@media (max-height: 460px) and (min-width: 600px) {
+@media (max-height: 520px) and (min-width: 600px) {
   html[data-screen-alerts] .call-overlay { width: min(780px, calc(calc(100vw * var(--xe-vp, 1)) - 32px)); }
 }
 

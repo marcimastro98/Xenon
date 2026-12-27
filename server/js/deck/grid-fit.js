@@ -14,8 +14,10 @@
   // height yet, and the user is actively dragging the corner), so measuring it now
   // would compact the deck to a sliver and re-rendering mid-drag fights GridStack's
   // resize. We let it settle once editing ends (the ResizeObserver re-fits then).
+  // Not while its text size is being chosen (tile-arrange/text-size.js): nothing moves then, and
+  // the keys must follow each tap.
   function isLayoutEditing() {
-    return typeof document !== 'undefined' && document.body && document.body.classList.contains('layout-editing');
+    return typeof document !== 'undefined' && document.body && document.body.classList.contains('layout-editing') && !document.body.classList.contains('sizing-text');
   }
 
   const keySide = (w, h, gap, c, r) => Math.min((w - (c - 1) * gap) / c, (h - (r - 1) * gap) / r);

@@ -103,6 +103,8 @@ function normalizeTopbarActions(value) {
     { id: 'favorites', side: 'right', hidden: false },
   ];
   const byId = new Map(canonical.map((entry) => [entry.id, entry]));
+  // 'bar' is inside the Minimal capsule. These two are not buttons but strips of any width.
+  const notInBar = ['mini', 'favorites'];
   const sdkButtonRe = /^sdk:[a-z0-9][a-z0-9-]{1,40}$/;
   const seen = new Set();
   const out = [];
@@ -112,7 +114,7 @@ function normalizeTopbarActions(value) {
     out.push({
       id: def.id,
       hidden: alwaysShown.includes(def.id) ? false : (raw ? raw.hidden === true : def.hidden),
-      side: (raw && (raw.side === 'left' || raw.side === 'right')) ? raw.side : def.side,
+      side: raw && (raw.side === 'left' || raw.side === 'right' || (raw.side === 'bar' && !notInBar.includes(def.id))) ? raw.side : def.side,
     });
   };
   if (Array.isArray(value)) {

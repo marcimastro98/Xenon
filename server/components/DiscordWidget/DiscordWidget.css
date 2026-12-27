@@ -11,7 +11,7 @@
   position: relative; box-sizing: border-box;
   width: 100%; height: 100%; min-height: 0;
   padding: 13px 15px; display: flex; flex-direction: column; gap: 9px;
-  overflow: hidden; border-radius: inherit;
+  overflow: hidden; border-radius: inherit; container: dcw / inline-size;
   /* Discord-blurple ambience (#5865F2) — top-right glow + faint bottom wash */
   background:
     radial-gradient(125% 95% at 100% -12%, rgba(88,101,242,0.20), transparent 55%),
@@ -75,6 +75,7 @@ body.overlay-frozen .dc-pill.in-voice .dc-pill-dot::after { animation-play-state
 .dc-tabs {
   position: relative; z-index: 1; flex: 0 0 auto;
   display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 4px;
+  overflow: auto hidden; scrollbar-width: none;   /* a narrow tile slides them, none is cut to "Chan…" */
   padding: 3px; border-radius: 11px; margin-bottom: 2px;
   background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
 }
@@ -84,10 +85,11 @@ body.overlay-frozen .dc-pill.in-voice .dc-pill-dot::after { animation-play-state
   font: inherit; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.01em;
   color: var(--text-dim, #8b91a1); background: transparent; border: 0;
   transition: background 0.15s ease, color 0.15s ease;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; min-width: max-content;
 }
 .dc-tab:hover:not(.is-active) { color: var(--text, #e7e9ee); background: rgba(255,255,255,0.04); }
 .dc-tab.is-active { color: #fff; background: rgba(88,101,242,0.9); box-shadow: 0 2px 8px rgba(88,101,242,0.35); }
+@container dcw (max-width: 440px) { :root .dc-wrap .dc-tabs .dc-tab { padding-inline: 4px; font-size: 0.7rem; } }
 .dc-tab-lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Unread-notification counter on the Notifications tab (Discord blurple UI uses
    the classic red pill). Inline next to the label — the tab clips overflow, so an

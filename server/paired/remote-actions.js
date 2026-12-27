@@ -121,6 +121,9 @@ function remoteMayRun(raw, store) {
   return guardedIn(store).has(stable(a)) ? { ok: true } : { ok: false, error: 'needs_pc' };
 }
 
+/** The Deck actions a paired device cannot put on a key: its editor leaves them out. */
+const pcOnlyTypes = (catalog) => catalog.map((a) => a.type).filter((type) => !FREE.has(type));
+
 /** Would replacing `before` with `after` add a guarded action from a phone? */
 function introduces(before, after) {
   const had = guardedIn(before);
@@ -175,6 +178,6 @@ function keepGrants(before, incoming) {
 }
 
 module.exports = {
-  remoteMayRun, introduces, remoteMayLaunch, remoteMayCallHa, keepGrants,
+  remoteMayRun, pcOnlyTypes, introduces, remoteMayLaunch, remoteMayCallHa, keepGrants,
   FREE, PC_ONLY, PC_ONLY_TOOLS, guardedIn, canonical,
 };

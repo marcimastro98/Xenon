@@ -151,7 +151,7 @@ const branches = {
     await sendPage(await fs.promises.readFile(path.join(SERVER_DIR, 'deck-popup.html'), 'utf8'));
   },
 
-  'GET /actions/catalog': async (_req, _res, { json, err500 }, { PORT, capabilityRunner, deckVoicemeeter, keySendAvailable, nativeMedia, phoneKeysAvailable, readHubSettings }) => {
+  'GET /actions/catalog': async (_req, _res, { json, err500, isRemote }, { PORT, capabilityRunner, deckVoicemeeter, keySendAvailable, nativeMedia, phoneKeysAvailable, readHubSettings }) => {
     try {
       const { ACTION_CATALOG } = require('../js/deck/deck-actions.js');
       const s = (await readHubSettings().catch(() => null)) || {};
@@ -195,7 +195,7 @@ const branches = {
       // SteelSeries Sonar: switched on in Settings AND GG installed here (its coreProps.json names a
       // loopback address). Windows-only in practice because only there GG writes that file.
       const sonarAvailable = !!(s.sonar && s.sonar.enabled === true) && await ggInstalled();
-      json({ catalog: ACTION_CATALOG, platform: process.platform, capabilities: { powershell: powershellAvailable, keys: keySendAvailable(), media: mediaAvailable, soundVolumeView: audioControlAvailable, appAudio: appAudioAvailable, obsConfigured: !!s.obsHost || streamingLive.obsWanted, streamerbotConfigured: !!s.streamerbotHost, remoteConfigured, twitchConnected: !!tw.connected, youtubeConnected: !!yt.connected, discordConnected: !!dc.connected, spotifyConnected: !!sp.connected, homeAssistantConfigured: !!(haCfg.url && haCfg.token), chromaEnabled: !!(s.chroma && s.chroma.enabled === true), wavelinkEnabled: !!(s.wavelink && s.wavelink.enabled === true), sonar: sonarAvailable, voicemeeterAvailable: deckVoicemeeter.state().available === true, signalrgbEnabled: !!(s.signalrgb && s.signalrgb.enabled === true), lightingConfigured, claudeLinked, phone: phoneKeysAvailable(), appWindows: await appWindows.available(), ...capabilityRunner.probes() } });
+      json({ catalog: ACTION_CATALOG, platform: process.platform, capabilities: { ...(isRemote && { pcOnlyActions: remoteActions.pcOnlyTypes(ACTION_CATALOG) }), powershell: powershellAvailable, keys: keySendAvailable(), media: mediaAvailable, soundVolumeView: audioControlAvailable, appAudio: appAudioAvailable, obsConfigured: !!s.obsHost || streamingLive.obsWanted, streamerbotConfigured: !!s.streamerbotHost, remoteConfigured, twitchConnected: !!tw.connected, youtubeConnected: !!yt.connected, discordConnected: !!dc.connected, spotifyConnected: !!sp.connected, homeAssistantConfigured: !!(haCfg.url && haCfg.token), chromaEnabled: !!(s.chroma && s.chroma.enabled === true), wavelinkEnabled: !!(s.wavelink && s.wavelink.enabled === true), sonar: sonarAvailable, voicemeeterAvailable: deckVoicemeeter.state().available === true, signalrgbEnabled: !!(s.signalrgb && s.signalrgb.enabled === true), lightingConfigured, claudeLinked, phone: phoneKeysAvailable(), appWindows: await appWindows.available(), ...capabilityRunner.probes() } });
     } catch (e) { err500(e.message); }
   },
 

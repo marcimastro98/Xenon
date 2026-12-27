@@ -10,14 +10,11 @@
 //                           remembers it; a browser stays where it is ('auto')
 //   • my phone or tablet  → nothing on this PC changes yet; we land on the pairing panel,
 //                           whose last step asks whether to keep Xenon on this PC too
-// The first row is already chosen, so there is no "later".
+// The first row is already chosen, so there is no "later". After either answer comes
+// the app's own next step, "What do you use it for?" (js/usage-ask/steps.js).
 //
-// The monitor list only exists inside the native shell (see native-bridge.js);
-// in a plain browser the picture is simply this screen, which is honest: a
-// browser cannot move its own window to another display.
-//
-// State derived, no step cursor: the same shape as the Sunshine wizard in
-// remote-control.js. There is nothing to get stuck halfway through.
+// The monitor list only exists inside the native shell (native-bridge.js); a browser
+// cannot move its own window to another display, so its picture is this screen.
 // ─────────────────────────────────────────────────────────────────────────
 
 (function () {
@@ -35,6 +32,8 @@
   let picture = null;
   let picked = '';
   let list = [];
+  let question = [];     // the question's own nodes, put back by Back
+  let leaving = false;   // answered, the next step is up
 
   function surface() {
     return (typeof window.getSurfaceChoice === 'function')
@@ -62,6 +61,7 @@
 
   function close() {
     if (!overlay) return;
+    if (window.UsageAskPreset?.isOn()) window.UsageAskPreset.cancel();
     document.removeEventListener('keydown', onKey, true);
     overlay.remove();
     overlay = null;
@@ -89,31 +89,19 @@
   function choosePhone() {
     // Recorded as 'both', NOT 'phone', and nothing on this PC changes.
     //
-    // "This PC shows nothing" is only safe once the phone can show something,
-    // and at this instant nothing is paired: applying it here hid the very
-    // window carrying the QR code the user is about to scan, and took the app
-    // out of the login entry at the same time — so a restart brought back
-    // nothing either. It is also not what everyone wants: plenty of people want
-    // the dashboard on the phone AND on the PC. So the hiding is not part of
-    // this answer at all — the guide asks for it at the end, once there is a
-    // paired device to hand the dashboard over to, and Settings → Display moves
-    // between the two afterwards.
+    // At this instant nothing is paired: hiding this PC here hid the very window
+    // carrying the QR code to scan, and took the app out of the login entry, so a
+    // restart brought back nothing either. Many also want the dashboard on both. The
+    // guide asks for it at the end, once a device is paired, and Settings → Display
+    // moves between the two afterwards.
     //
-    // The network door also stays SHUT: choosing "my phone" says where the user
-    // wants the dashboard, not that they authorise a LAN listener. That switch
-    // has its own panel, and flipping it as a side effect of a wizard is what
-    // the paired-device rules forbid. So we land them on it, one tap away, with
-    // the step-by-step guide open on the switch itself.
+    // The network door also stays SHUT: "my phone" does not authorise a LAN listener (the
+    // paired-device rules). The guide opens on that switch, one tap away.
     finish({ kind: 'both', monitor: '', label: '' });
     if (window.RemoteAccessGuide && typeof window.RemoteAccessGuide.open === 'function') {
       window.RemoteAccessGuide.open();
     }
-    // 'phone', NOT 'remote'. 'remote' is the Sunshine/Moonlight wizard, which
-    // pairing moved out of when the two were separated — so this landed the user
-    // on a desktop-streaming panel while the highlight below aimed at a node in
-    // a category that was hidden, and therefore did nothing at all. Measured on
-    // the real dashboard. The same fix already lives on the Settings → Display
-    // button (settingsSetCategory('phone')).
+    // 'phone', NOT 'remote', which is the Sunshine/Moonlight wizard.
     if (typeof window.openSettings === 'function') window.openSettings('phone');
     // Let the panel render before pointing at it.
     setTimeout(() => {
@@ -173,7 +161,25 @@
     overlay.querySelector('.ua-card.is-on')?.focus();
   }
 
-  const answer = () => (picked === PHONE ? choosePhone() : chooseScreen());
+  // Continue: what Xenon is used for, then both answers take effect together.
+  async function answer() {
+    if (leaving) return;
+    leaving = true;
+    const asked = overlay;
+    const made = await P().walkUse(overlay, picture);
+    if (overlay !== asked) return;   // answered on another surface meanwhile
+    if (!made) { reopen(); return; }
+    if (picked === PHONE) choosePhone(); else chooseScreen();
+    P().applyUse(made);
+  }
+
+  // Back from the step after: the question again, as the person left it.
+  function reopen() {
+    leaving = false;
+    P().putBack(overlay, question, 2);
+    redraw();
+    overlay.querySelector('.ua-card.is-on')?.focus();
+  }
 
   function rows() {
     const names = { [PC]: tr('surface_pc_title', 'On this PC'), [PHONE]: tr('surface_phone_title', 'On my phone or tablet') };
@@ -185,7 +191,7 @@
   }
 
   function build() {
-    const { el, subLine, meetBit } = P();
+    const { el, subLine, meetBit, stepDots, stepMark } = P();
     overlay = el('div', 'sp-overlay ua-overlay');
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
@@ -201,7 +207,7 @@
     const title = el('h2', '', tr('usage_ask_title', 'How do you want to use Xenon?'));
     title.id = 'sp-title';
     const titles = el('div', 'ua-titles');
-    titles.append(title);
+    titles.append(stepDots(), title);
     const head = el('div', 'ua-head');
     head.append(face, titles);
     const go = el('button', 'ua-go', tr('usage_ask_go', 'Continue'));
@@ -209,10 +215,12 @@
     go.addEventListener('click', answer);
     const right = el('div', 'ua-right');
     right.append(head, subLine(), rows(), go);
+    question = [...right.children];
     const box = el('div', 'ua-box');
     box.append(left, right);
     overlay.append(box);
     document.body.appendChild(overlay);
+    stepMark(overlay, 1, 2);
     bit = meetBit(face);
   }
 
@@ -227,7 +235,7 @@
   // Arrows move the choice like any radio group; Enter answers, unless it is on a screen, which
   // has its own click. No Esc and no "later", as in the app: the first row is already chosen.
   function onKey(e) {
-    if (!overlay) return;
+    if (!overlay || leaving) return;
     overlay.classList.add('is-keyed');
     const on = /** @type {Element | null} */ (e.target);
     if (STEP[e.key]) choose(MODES[(MODES.indexOf(picked) + STEP[e.key] + MODES.length) % MODES.length]);
@@ -242,7 +250,9 @@
     close();
     picked = PC;
     selectedId = '';
+    leaving = false;
     build();
+    P().bringSteps();
     redraw();
     document.addEventListener('keydown', onKey, true);
     document.body.classList.add('first-run-asking');
@@ -266,12 +276,8 @@
 
   // Called after settings hydrate, where js/usage-ask/usage-ask.js has not taken the question.
   //
-  // Opens immediately. It used to wait 600ms for the shell's first
-  // `push_display_state` to land (the caps injected before the page loads carry
-  // `displayPicker` but no monitor list), which on a first run is 600ms of a
-  // finished-looking dashboard with no question on it. The list is not needed to
-  // draw the dialog: until the push arrives the picture is the screen the page is
-  // on, and the display listener below redraws it when it does.
+  // At once, before the shell's first list of screens: until it comes the picture is the screen the
+  // page is on, and the listener below redraws it. Waiting left a finished-looking dashboard alone.
   function maybeStart() {
     return shouldAsk() && start();
   }
@@ -281,8 +287,7 @@
   // the only channel is a custom-scheme navigation inside the shell's own webview. So the
   // dashboard page RUNNING IN THE SHELL relays it, on every settings apply (settings.js, also
   // over SSE) and display push. Idempotent: nothing is sent while the shell agrees.
-  // Has at least one phone or tablet actually been paired? Cached per call site
-  // because phone mode is the only branch that asks, and only until it applies.
+  // Has at least one phone or tablet actually been paired?
   async function hasPairedDevice() {
     try {
       const res = await fetch('/api/remote-access/status', { cache: 'no-store' });
@@ -290,8 +295,7 @@
       const data = await res.json();
       return Array.isArray(data && data.devices) && data.devices.length > 0;
     } catch (e) {
-      // Unreachable status is not "no devices" — it is "we do not know", and
-      // hiding this PC on a guess is the one thing this gate exists to prevent.
+      // Unreachable is "we do not know", not "no devices": never hide this PC on a guess.
       return false;
     }
   }
@@ -330,23 +334,19 @@
       if (native.chooseScreen(want.monitor, state.fullscreen, plan().shapeOf(want))) lastRelayed = key;
       return;
     }
-    // 'both' is 'auto' as far as the shell is concerned: the phone is paired and
-    // this PC keeps its window. The distinction lives in the settings, so the
-    // Screen panel and the phone guide can tell "I chose both" from "I never
-    // said" — the shell has no third placement to be told about.
+    // 'both' is 'auto' for the shell: this PC keeps its window. The settings keep the difference,
+    // so the Screen panel and the phone guide can tell "I chose both" from "I never said".
     if (want.kind === 'auto' || want.kind === 'both') {
       if (state.mode === 'auto') { lastRelayed = key; return; }
       if (native.chooseAutoScreen()) lastRelayed = key;
     }
   }
 
-  // The shell pushes a fresh list when a display is plugged in or out. Repaint
-  // whatever is on screen: a picker showing a monitor that has just been
-  // unplugged is worse than no picker at all.
+  // The shell pushes a fresh list when a display is plugged in or out: repaint what is on screen.
   if (window.XenonNative && typeof window.XenonNative.setDisplayListener === 'function') {
     window.XenonNative.setDisplayListener(() => {
       reconcileShell();
-      if (overlay) redraw();
+      if (overlay && !leaving) redraw();
       if (window.UsageAsk) window.UsageAsk.onDisplays();
       if (typeof window.renderSurfaceSection === 'function') window.renderSurfaceSection();
     });

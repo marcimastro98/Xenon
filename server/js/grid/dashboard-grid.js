@@ -311,8 +311,7 @@ function ensureTileHandles() {
       });
       bar.appendChild(saveBtn);
     }
-    // Per-tile style: open a small editor to give THIS tile its own accent /
-    // colours / opacity / font, or send it back to the global theme.
+    // Per-tile style: a small editor for THIS tile's own look, and its text size next to it.
     const styleItem = content.closest('.grid-stack-item');
     if (!bar.querySelector('.gs-tile-style')) {
       const styleBtn = document.createElement('button');
@@ -329,6 +328,7 @@ function ensureTileHandles() {
       });
       bar.appendChild(styleBtn);
     }
+    if (!bar.querySelector('.gs-text-size')) bar.append(window.TileTextSize?.button(styleItem) || '');
     // Copy tiles get a delete (×) — they have no other remove control. (Primary
     // tiles keep their own hide control; adding a component is done via the "+".)
     const item = content.closest('.grid-stack-item');
@@ -498,19 +498,17 @@ const PARK_ROW = 1000;
 // Move every tile about to be re-placed out of the way, keeping their relative
 // positions. Tiles are placed one at a time, and a tile sent to a spot another
 // tile still holds pushes that one down (GridStack resolves the collision), so
-// swapping a whole arrangement (vertical ↔ landscape, or a vertical layout
-// synced in another order) stacked tiles below the page. Parked by their
-// targets shifted down rigidly, so they never overlap each other either.
-function parkForPlacement(targets) {
+// swapping a whole arrangement (vertical ↔ landscape, a preset, an undo, a layout
+// synced from another screen) left tiles below the page. Parked rigidly, so they never
+// overlap each other either. `whole`: tiles without a target are leaving, and park too.
+function parkForPlacement(targets, whole) {
   _suppress = true;
   try {
     _grids.forEach(grid => {
-      (grid.engine.nodes || []).slice().forEach(node => {
-        const id = node.el && node.el.getAttribute('gs-id');
-        const t = id && targets[id];
-        if (!t) return;
-        grid.update(node.el, { x: t.x, y: PARK_ROW + (Number(t.y) || 0), w: t.w, h: Math.max(Number(t.h) || 1, MIN_TILE_H) });
-      });
+      const rows = (t) => Math.max(Number(t.h) || 1, MIN_TILE_H);
+      const moves = (grid.engine.nodes || []).map(n => [n, targets[n.el?.getAttribute('gs-id')] || (whole && n)]).filter(([, t]) => t);
+      if (moves.every(([n, t]) => n !== t && n.x === t.x && n.y === t.y && n.w === t.w && n.h === rows(t))) return;
+      for (const [n, t] of moves) grid.update(n.el, { x: t.x, y: PARK_ROW * (n === t ? 2 : 1) + (Number(t.y) || 0), w: t.w, h: rows(t) });
     });
   } catch (e) { console.error('grid park failed', e); }
   _suppress = false;

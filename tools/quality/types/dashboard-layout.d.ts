@@ -131,6 +131,15 @@ declare var TileArrange: {
   dockKeys(): HTMLElement[];
   editing(on: boolean): void;
 };
+/** js/tile-arrange/text-size.js: a widget's own text and key size. */
+declare var TileTextSize: {
+  /** The edit bar's "Aa" button, or null for a widget with a zoom of its own. */
+  button(item: Element | null): HTMLButtonElement | null;
+  close(): void;
+  paint(el: HTMLElement, style: DashboardTileStyle): boolean;
+  scaleAt(node: Element | null): number;
+  stepFrom(now: number, by: number): number;
+};
 declare var DashboardGrid: DashboardGridApi;
 
 /** js/grid/dashboard-portrait.js: its exports plus the two that read the screen. */

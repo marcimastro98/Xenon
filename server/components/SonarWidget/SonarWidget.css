@@ -10,7 +10,7 @@
 .snw-wrap {
   box-sizing: border-box; width: 100%; height: 100%; min-height: 0;
   padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
-  border-radius: inherit; overflow: hidden; color: var(--text);
+  border-radius: inherit; overflow: hidden auto; color: var(--text); container: snw / size;
 }
 /* Every part that can be absent sets its own display; `hidden` must still win. */
 .snw-wrap [hidden] { display: none !important; }
@@ -119,6 +119,8 @@
   .snw-wrap { padding: 12px; gap: 8px; }
   .snw-row { grid-template-columns: 40px minmax(0, 1fr) 34px; gap: 8px; }
   .snw-mute { width: 40px; height: 40px; }
+  .snw-head { flex-wrap: wrap; }
+  .snw-seg { flex-wrap: wrap; border-radius: 19px; }
   .snw-seg-btn { padding: 0 10px; font-size: 11px; }
 }
 /* A short tile: rows close up and the list scrolls. */
@@ -142,3 +144,6 @@
   .snw-wrap.is-stream .snw-chat.is-off .snw-chat-line { display: none; }
   .snw-wrap.is-stream .snw-chat.is-off .snw-chat-why { margin: 0; }
 }
+
+/* A short tile: the words and the key close up, so both fit under the name. */
+@container snw (max-height: 240px) { .snw-state { padding: 0; gap: 8px; } }

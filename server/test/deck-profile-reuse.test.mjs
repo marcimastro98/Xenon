@@ -142,6 +142,24 @@ test('the menu shows a key count wherever a name is ambiguous', () => {
   assert.match(block, /nameUses\.get\(String\(p\.name \|\| ''\)\.toLowerCase\(\)\) \|\| 0\) > 1/);
   assert.match(block, /deck-pmenu-count/, 'the count is what separates two namesakes');
   // …and the copy-from list carries one too, like the recovery list already did.
-  const others = DECK.slice(DECK.indexOf('others.forEach((op) => {'));
+  const others = DECK.slice(DECK.indexOf('const copyList = '));
   assert.match(others.slice(0, 600), /deck-pmenu-count/);
+});
+
+test('the pencil of a profile opens its name, share, preset and delete, with no need to edit the keys', () => {
+  const menu = DECK.slice(DECK.indexOf('function buildProfileMenu('), DECK.indexOf('const copyList = '));
+  assert.match(menu, /if \(state\.renamingProfile === p\.id\) \{/);
+  assert.ok(menu.indexOf('...profileActions(') > 0 && menu.indexOf('...profileActions(') < menu.indexOf('if (state.editing) {'));
+  assert.match(menu, /tr\('deck_profiles_saved'/);
+  const actions = DECK.slice(DECK.indexOf('function profileActions('), DECK.indexOf('function buildProfileMenu('));
+  for (const word of ['deck_profile_save', 'deck_profile_share', 'deck_profile_delete']) assert.ok(actions.includes(`tr('${word}'`), word);
+  assert.match(actions, /countProfileKeys\(prof\) && !\(await askDelete\(prof\.name\)\)\) return;/, 'keys are never deleted without asking');
+});
+
+test('a profile nobody named takes the word of the language in use', (t) => {
+  t.after(() => { delete globalThis.window; });
+  globalThis.window = { t: (key) => (key === 'deck_profile_default' ? 'Profilo' : key) };
+  const cfg = dm.addProfile(dm.normalizeDeckConfig({}));
+  assert.deepEqual(cfg.profiles.map((p) => p.name), ['Profilo 1', 'Profilo 2']);
+  assert.equal(dm.normalizeDeckConfig({ profiles: [{ id: 'a', name: 'Giochi' }] }).profiles[0].name, 'Giochi');
 });

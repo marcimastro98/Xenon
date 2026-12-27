@@ -185,7 +185,7 @@ body.game-mode .ai-step-arc, body.low-power-gpu .ai-step-arc { animation: none; 
    The live Bit leads the composer; above it a bubble with what it says and
    the status of the turn, its tail coming down to Bit's head. Empty, the
    bubble is gone. A pane too narrow for Bit and the composer keeps the composer. */
-[data-chatf="pane"] { container: bitchat / inline-size; }
+[data-chatf="pane"] { container: bitchat / inline-size; overflow: hidden auto; scrollbar-width: none; } /* the smallest tile scrolls to the box to write in */
 /* 72px of stage is a 32px Bit; the margins give back the empty stage around it,
    so the composer is no taller than its 44px buttons. */
 .bit-floor-bit {

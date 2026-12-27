@@ -34,8 +34,8 @@
 
 /* ── Tabs ─────────────────────────────────────────────────────────────── */
 
-.phw-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 11px; background: rgba(255,255,255,0.04); }
-.phw-tab { flex: 1 1 0; min-width: 0; padding: 7px 6px; border: 0; border-radius: 8px; background: transparent;
+.phw-tabs { flex: 0 0 auto; overflow-x: auto; scrollbar-width: none; display: flex; gap: 4px; padding: 3px; border-radius: 11px; background: rgba(255,255,255,0.04); }
+.phw-tab { flex: 1 0 auto; padding: 7px 6px; border: 0; border-radius: 8px; background: transparent;
   color: var(--text, #f0f3f1); opacity: 0.6; font-size: 12px; font-weight: 600; cursor: pointer;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background 0.15s ease, opacity 0.15s ease; }
 .phw-tab:hover { opacity: 0.85; }

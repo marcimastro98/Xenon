@@ -5,12 +5,12 @@
    lays out the sheet. */
 .tbp {
   position: fixed;
-  top: 12px;
+  top: var(--tbp-top, 12px);
   right: 12px;
-  bottom: 12px;
   z-index: 200;
   display: flex;
   flex-direction: column;
+  max-height: calc(calc(100vh * var(--xe-vp, 1)) - var(--tbp-top, 12px) - 12px);
   width: min(400px, calc(calc(100vw * var(--xe-vp, 1)) - 24px));
   border: 1px solid var(--floating-ui-border);
   border-radius: 16px;
@@ -23,7 +23,7 @@
 }
 @keyframes tbp-in { from { opacity: 0; transform: translateX(12px); } }
 
-.tbp-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 18px; }
+.tbp-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 14px; }
 .tbp-title { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 900; }
 .tbp-close {
   display: grid;
@@ -48,21 +48,76 @@
   padding: 0 14px 14px;
   scrollbar-width: thin;
 }
-.tbp-sec { display: grid; gap: 10px; padding: 14px 0 6px; border-top: 1px solid rgba(255,255,255,0.075); }
-.tbp-sec:first-child { border-top: 0; padding-top: 4px; }
-.tbp-sec-head { display: grid; gap: 2px; }
-.tbp-sec-title { margin: 0; font-size: 13px; font-weight: 900; }
-.tbp-sec-head > .settings-hint { margin: 0; line-height: 1.35; }
+.tbp-sec + .tbp-sec { border-top: 1px solid rgba(255,255,255,0.075); }
+.tbp-sec-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+  cursor: pointer;
+  list-style: none;
+}
+.tbp-sec-title::-webkit-details-marker { display: none; }
+.tbp-sec-title::after {
+  content: '';
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-right: 2px solid var(--muted-text);
+  border-bottom: 2px solid var(--muted-text);
+  transform: rotate(45deg);
+  transition: transform 0.18s ease;
+}
+.tbp-sec[open] > .tbp-sec-title::after { transform: rotate(-135deg); }
+.tbp-sec-title:hover { color: rgb(var(--accent-rgb)); }
+.tbp-sec-title:focus-visible { border-radius: 8px; outline: 2px solid var(--accent); outline-offset: -2px; }
+.tbp-sec-body { display: grid; gap: 16px; padding: 0 0 18px; }
+.tbp .settings-hint { margin: 0; font-size: 12px; line-height: 1.4; }
 
 .tbp-presets {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
-/* In a 400px sheet the label always sits over its control. */
-.tbp-rows { display: grid; gap: 12px; }
-.tbp-rows > .settings-row { display: grid; gap: 6px; }
-.tbp-list .island-edit-row > .tbo-panel { flex-basis: 100%; margin-left: 0; }
+/* In a 400px sheet a row's name always stands over its control, both as wide as the sheet. */
+.tbp-rows { display: grid; gap: 16px; }
+.tbp .settings-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.tbp .settings-row[hidden] { display: none; }
+.tbp .settings-label-line { flex-wrap: wrap; font-size: 13px; }
+.tbp .settings-toggle-row { margin: 0; padding: 0; min-height: 28px; align-items: flex-start; background: none; }
+.tbp .settings-toggle-row:not(:has(.settings-hint:not([hidden]))) { align-items: center; }
+.tbp .settings-toggle-row:not(:has(.settings-hint:not([hidden]))) > .settings-check { margin-top: 0; }
+.tbp .settings-segmented { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.tbp .settings-segment-btn { height: auto; min-height: 40px; padding: 6px; line-height: 1.2; white-space: normal; }
+
+/* The lists: one line for each, no box inside a box. */
+.tbp-list { gap: 0; margin-top: 0; }
+.tbp-list > .island-edit-row { min-height: 52px; padding: 4px 0; border: 0; border-radius: 0; background: none; }
+.tbp-list > .island-edit-row + .island-edit-row { border-top: 1px solid rgba(255,255,255,0.055); }
+.tbp-list > .island-edit-row.dragging { border-radius: 10px; background: rgba(var(--accent-rgb), 0.12); }
+.tbp .island-edit-name {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  min-height: 44px;
+  align-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.tbp .island-edit-name:focus-visible { border-radius: 8px; outline: 2px solid var(--accent); outline-offset: 2px; }
+.tbp-list .island-edit-row > .tbo-panel { flex-basis: 100%; gap: 14px; margin: 4px 0 8px; padding-top: 12px; }
 
 .tbp-foot { padding: 10px 14px 14px; border-top: 1px solid rgba(255,255,255,0.075); }
 .tbp-foot > .settings-btn { width: 100%; min-height: 40px; }
@@ -77,15 +132,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tbp { animation: none; }
+  .tbp-sec-title::after { transition: none; }
 }
 
-/* The panel is used on the touchscreen while looking at the bar: the list's
-   small side switch and chevron get a finger-sized target here. */
-.tbp .island-edit-side-btn { min-height: 32px; padding: 0 10px; }
-.tbp .island-edit-caret,
-.tbp .island-edit-eye { min-width: 36px; min-height: 36px; }
-@media (max-width: 560px) {
-  .tbp .island-edit-side-btn { min-height: 44px; }
-  .tbp .island-edit-caret,
-  .tbp .island-edit-eye { min-width: 44px; min-height: 44px; }
+/* Used on the touchscreen while looking at the bar: finger-sized targets. */
+.tbp :is(.island-edit-caret, .island-edit-eye) { min-width: 36px; min-height: 36px; }
+@media (any-pointer: coarse), (max-width: 560px) {
+  .tbp :is(.settings-segment-btn, .island-edit-caret, .island-edit-eye, .tbp-close, .settings-toggle-row) { min-height: 44px; }
+  .tbp :is(.island-edit-caret, .island-edit-eye, .tbp-close) { min-width: 44px; }
 }

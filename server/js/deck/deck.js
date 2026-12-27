@@ -64,6 +64,10 @@
   // Bookmark glyph: "save this profile as a reusable preset".
   const SAVE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H5a2 2 0 0 0-2 2v16l9-4 9 4V5a2 2 0 0 0-2-2Z"/></svg>';
   const SHARE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 1 0-3-3c0 .24.04.47.09.7L8.04 9.81A2.99 2.99 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92Z"/></svg>';
+  const PLUS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg>';
+  const BOLT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6l1-8Z"/></svg>';
+  const WINDOW_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2v9h16V6H4Z"/></svg>';
+  const BIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2ZM6 8h12l-1 13H7L6 8Z"/></svg>';
   const {
     keyMinFor, isLayoutEditing, computeAutoGrid, flowFor, sameGridShape, wellContentSize,
     positionProfileMenu,
@@ -820,7 +824,7 @@
     const triggers = key.triggers || {};
     const hasDouble = !!triggers.double;
     const hasHold = !!triggers.hold;
-    let holdTimer = null, tapTimer = null, holdFired = false;
+    let holdTimer = null, tapTimer = null, holdFired = false, pressed = false; // pressed: a finger that came down elsewhere (a page that turned) is no tap here
     const timing = M.keyTiming(key);
     const HOLD_MS = timing.hold, DOUBLE_MS = timing.double, CONFIRM_MS = 3000;
 
@@ -933,7 +937,7 @@
     }
 
     node.addEventListener('pointerdown', (e) => {
-      holdFired = false;
+      holdFired = false; pressed = true;
       // A right click is a hold. On macOS a touchscreen has no touch events: a
       // driver app (Touchscreen Gestures and the like) turns a long press into a
       // right click, so without this the hold trigger could never fire there.
@@ -952,12 +956,12 @@
     });
     node.addEventListener('pointerup', () => {
       clearTimers();
-      if (holdFired) return;                               // hold already handled this press
+      if (!pressed || holdFired) return;                               // hold already handled this press
       if (!hasDouble) { tapOrArm(); return; }
       if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; disarm(); fire('double'); }
       else tapTimer = setTimeout(() => { tapTimer = null; tapOrArm(); }, DOUBLE_MS);
     });
-    node.addEventListener('pointercancel', clearTimers);
+    node.addEventListener('pointercancel', () => { pressed = false; clearTimers(); });
     node.addEventListener('pointerleave', clearTimers);
     // The run pulse is fixed-duration: clear it when the animation ends, not when the
     // action resolves, so even an instant action shows a full confirmation flash.
@@ -1874,40 +1878,43 @@
         bindActionKey(node, key, state);
       } else if (key && key.kind === 'slider') {
         bindSliderKey(node, key);
+      } else if (!key && window.DeckEditor && window.DeckEmptyKey && !isLayoutEditing() && !onScreenLayer()) {
+        window.DeckEmptyKey.bind(node, !view.page.keys.some(Boolean), () => openEditor(tile, instanceId, navCtx, slotIndex, null));
       }
       grid.appendChild(node);
     });
     well.appendChild(grid);
     device.appendChild(well);
+    const goPage = (i) => { state.pageIndex = i; render(tile, instanceId); };
+    if (view.pageCount > 1 && !state.editing) {
+      const keysOf = (pageIndex) => window.DeckModel.resolveView(cfg, { ...navCtx, pageIndex }).page.keys;
+      window.DeckPageSwipe.bind(well, { index: view.pageIndex, count: view.pageCount, keysOf, draw: (key) => renderKey(key, { themeColors: look.themeColors }), go: goPage });
+    }
 
     // Footer: arrows + page dots (only when more than one page, or in edit mode)
     if (view.pageCount > 1 || state.editing) {
       const foot = el('div', 'deck-foot');
-      const prev = el('button', 'deck-arrow deck-prev', '‹'); prev.type = 'button';
-      prev.disabled = view.pageIndex === 0;
-      prev.addEventListener('click', () => { state.pageIndex = Math.max(0, view.pageIndex - 1); render(tile, instanceId); });
+      const prev = el('button', 'deck-arrow deck-prev', '‹'); prev.type = 'button'; prev.disabled = view.pageIndex === 0;
+      prev.addEventListener('click', () => goPage(Math.max(0, view.pageIndex - 1)));
       const dots = el('div', 'deck-dots');
-      for (let i = 0; i < view.pageCount; i++) { const d = el('i'); if (i === view.pageIndex) d.classList.add('active'); dots.appendChild(d); }
-      const next = el('button', 'deck-arrow deck-next', '›'); next.type = 'button';
-      next.disabled = view.pageIndex >= view.pageCount - 1;
-      next.addEventListener('click', () => { state.pageIndex = Math.min(view.pageCount - 1, view.pageIndex + 1); render(tile, instanceId); });
+      for (let i = 0; i < view.pageCount; i++) dots.appendChild(el('i', i === view.pageIndex ? 'active' : ''));
+      const next = el('button', 'deck-arrow deck-next', '›'); next.type = 'button'; next.disabled = view.pageIndex >= view.pageCount - 1;
+      next.addEventListener('click', () => goPage(Math.min(view.pageCount - 1, view.pageIndex + 1)));
       foot.appendChild(prev); foot.appendChild(dots); foot.appendChild(next);
       if (state.editing) {
-        const addPg = el('button', 'deck-arrow', '＋'); addPg.type = 'button'; addPg.title = tr('deck_addpage', 'add page');
+        const addPg = el('button', 'deck-arrow'); addPg.type = 'button'; addPg.innerHTML = PLUS_SVG; addPg.title = tr('deck_addpage', 'add page');
         addPg.addEventListener('click', () => {
           const cfg2 = getConfig(instanceId);
           saveConfig(instanceId, window.DeckModel.addPageAt(cfg2, navCtx));
-          state.pageIndex = view.pageCount;
-          render(tile, instanceId);
+          goPage(view.pageCount);
         });
         foot.appendChild(addPg);
         if (view.pageCount > 1) {
-          const delPg = el('button', 'deck-arrow', '🗑'); delPg.type = 'button'; delPg.title = tr('deck_delpage', 'delete page');
+          const delPg = el('button', 'deck-arrow'); delPg.type = 'button'; delPg.innerHTML = BIN_SVG; delPg.title = tr('deck_delpage', 'delete page');
           delPg.addEventListener('click', () => {
             const cfg2 = getConfig(instanceId);
             saveConfig(instanceId, window.DeckModel.removePageAt(cfg2, navCtx, view.pageIndex));
-            state.pageIndex = Math.max(0, view.pageIndex - 1);
-            render(tile, instanceId);
+            goPage(Math.max(0, view.pageIndex - 1));
           });
           foot.appendChild(delPg);
         }
@@ -1962,7 +1969,7 @@
         // Focus the inline rename field once it's in the DOM so typing is immediate.
         if (state.renamingProfile) {
           const inp = profileMenuEl.querySelector('.deck-pmenu-input');
-          if (inp) { inp.focus(); inp.select(); }
+          if (inp) { inp.focus(); if (!state.typing) inp.select(); }
         }
       }
     }
@@ -2026,7 +2033,9 @@
   // deck can't tear down the menu the user is interacting with.
   let profileMenuEl = null, profileMenuOwner = null;
   function removeProfileMenuDom() {
-    if (profileMenuEl) { profileMenuEl.remove(); profileMenuEl = null; }
+    const old = profileMenuEl;
+    profileMenuEl = null;   // first: removing a focused name field blurs it, and that is not the person leaving it
+    old?.remove();
     profileMenuOwner = null;
   }
 
@@ -2047,6 +2056,7 @@
     const onDown = (e) => {
       const t2 = e.target;
       if (t2.closest && (t2.closest('.deck-pmenu') || t2.closest('.deck-crumb-btn'))) return;
+      state.typing?.save();
       cleanup();
       state.profileMenu = false; state.renamingProfile = null;
       render(tile, instanceId);
@@ -2074,6 +2084,42 @@
     state._pmenuDismiss = cleanup;
   }
 
+  // A button of the menu: its icon and its words.
+  function menuButton(cls, svg, label, onTap) {
+    const b = el('button', cls); b.type = 'button'; b.innerHTML = svg;
+    b.append(el('span', '', label));
+    b.addEventListener('click', onTap);
+    return b;
+  }
+
+  const askDelete = (name) => settingsPrompt({
+    type: 'confirm', danger: true, title: tr('deck_profile_delete_title', 'Eliminare #name?').replace('#name', () => name),
+    message: tr('deck_profile_delete_ask', 'Anche i suoi tasti vengono eliminati, e non si possono recuperare.'), okLabel: tr('dlg_delete', 'Elimina') });
+  // Under the name of the open profile. Each keeps the name as typed (`commit`), then closes the menu.
+  function profileActions(tile, instanceId, p, state, only, commit) {
+    const act = (cls, svg, label, go) => menuButton('deck-pmenu-act' + cls, svg, label, () => {
+      commit();
+      closeProfileMenu(state, instanceId);
+      render(tile, instanceId);
+      go(window.DeckModel.getProfile(durableConfig(instanceId), p.id));   // the authored grid, not the auto-fit one
+    });
+    const out = [act('', SAVE_SVG, tr('deck_profile_save', 'Salva come preset'), async (prof) => {
+      await saveProfileAsPreset(instanceId, p.id, prof.name);
+      state.profileMenu = true;   // back to the menu, where the preset now is
+      render(tile, instanceId);
+    })];
+    if (window.PresetShare?.shareDeckProfile) out.push(act('', SHARE_SVG, tr('deck_profile_share', 'Condividi'), (prof) => window.PresetShare.shareDeckProfile(prof)));
+    const del = act(' danger', BIN_SVG, tr('deck_profile_delete', 'Elimina'), async (prof) => {
+      if (countProfileKeys(prof) && !(await askDelete(prof.name))) return;
+      saveConfig(instanceId, window.DeckModel.removeProfile(getConfig(instanceId), p.id));
+      window.forgetInstalledContentResource?.('deckProfiles', { instanceId, profileId: p.id });
+      state.path = []; state.pageIndex = 0;
+      render(tile, instanceId);
+    });
+    if (only) { del.disabled = true; del.append(el('small', '', tr('deck_profile_only', 'è l’unico'))); }
+    return [...out, del];
+  }
+
   // Build the profile popover for one deck instance. Mutates persisted config via
   // DeckModel helpers and re-renders; transient UI state (open/rename) lives on
   // the per-instance nav object.
@@ -2081,6 +2127,7 @@
     const menu = el('div', 'deck-pmenu');
     menu.addEventListener('pointerdown', (e) => e.stopPropagation());
     menu.appendChild(el('div', 'deck-pmenu-head', tr('deck_profiles', 'Profili')));
+    menu.appendChild(el('p', 'deck-pmenu-note', tr('deck_profiles_saved', 'Si salvano da soli e restano anche se sposti il Deck')));
 
     const list = el('div', 'deck-pmenu-list');
     // How many profiles here share each name. A deck that accumulated copies
@@ -2096,21 +2143,36 @@
     });
     cfg.profiles.forEach((p) => {
       const row = el('div', 'deck-pmenu-row' + (p.id === cfg.activeProfile ? ' active' : ''));
-      if (state.editing && state.renamingProfile === p.id) {
+      if (state.renamingProfile === p.id) {
+        row.className = 'deck-pmenu-open';
+        const name = el('div', 'deck-pmenu-row');
         const inp = el('input', 'deck-pmenu-input');
-        inp.type = 'text'; inp.value = p.name; inp.maxLength = 40;
+        inp.type = 'text'; inp.value = state.typing?.id === p.id ? state.typing.text : p.name; inp.maxLength = 40; inp.setAttribute('aria-label', tr('deck_profile_rename', 'Rinomina'));
         const commit = () => {
           if (state.renamingProfile !== p.id) return;   // already handled (blur after Enter)
-          saveConfig(instanceId, window.DeckModel.renameProfile(getConfig(instanceId), p.id, inp.value));
+          state.typing?.save();
           state.renamingProfile = null;
           render(tile, instanceId);
         };
+        // What was typed outlives a redraw of the Deck, and a tap outside the menu keeps it.
+        inp.addEventListener('input', () => {
+          const text = inp.value;
+          state.typing = { id: p.id, text, save() {
+            state.typing = null;
+            saveConfig(instanceId, window.DeckModel.renameProfile(getConfig(instanceId), p.id, text));
+          } };
+        });
         inp.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') { e.preventDefault(); commit(); }
-          else if (e.key === 'Escape') { e.stopPropagation(); state.renamingProfile = null; render(tile, instanceId); }
+          else if (e.key === 'Escape') { e.stopPropagation(); state.renamingProfile = state.typing = null; render(tile, instanceId); }
         });
-        inp.addEventListener('blur', commit);
-        row.appendChild(inp);
+        // Leaving the row saves the name; going to one of its own buttons does not close it.
+        inp.addEventListener('blur', (e) => { if (profileMenuEl === menu && !row.contains(e.relatedTarget)) commit(); });
+        row.addEventListener('mousedown', (e) => { if (e.target !== inp) e.preventDefault(); });
+        const done = el('button', 'deck-pmenu-tool'); done.type = 'button'; done.innerHTML = DONE_SVG;
+        done.setAttribute('aria-label', tr('dlg_save', 'Salva')); done.addEventListener('click', commit);
+        name.append(inp, done);
+        row.append(name, ...profileActions(tile, instanceId, p, state, cfg.profiles.length <= 1, commit));
         list.appendChild(row);
         return;
       }
@@ -2132,109 +2194,52 @@
         closeProfileMenu(state, instanceId);
         render(tile, instanceId);
       });
-      row.appendChild(pick);
 
-      if (state.editing) {
-        const tools = el('div', 'deck-pmenu-tools');
-        const ren = el('button', 'deck-pmenu-tool'); ren.type = 'button';
-        ren.innerHTML = EDIT_SVG; ren.title = tr('deck_profile_rename', 'Rinomina');
-        ren.addEventListener('click', (e) => { e.stopPropagation(); state.renamingProfile = p.id; render(tile, instanceId); });
-        tools.appendChild(ren);
-        const save = el('button', 'deck-pmenu-tool'); save.type = 'button';
-        save.innerHTML = SAVE_SVG; save.title = tr('deck_profile_save', 'Salva come preset');
-        save.addEventListener('click', async (e) => { e.stopPropagation(); await saveProfileAsPreset(instanceId, p.id, p.name); render(tile, instanceId); });
-        tools.appendChild(save);
-        if (window.PresetShare && window.PresetShare.shareDeckProfile) {
-          const share = el('button', 'deck-pmenu-tool'); share.type = 'button';
-          share.innerHTML = SHARE_SVG; share.title = tr('deck_profile_share', 'Condividi');
-          share.addEventListener('click', (e) => {
-            e.stopPropagation();
-            // Durable config: the share code carries the profile's grid shape,
-            // which must be the authored one, not the auto-fit display reshape.
-            const profile = window.DeckModel.getProfile(durableConfig(instanceId), p.id);
-            closeProfileMenu(state, instanceId);
-            render(tile, instanceId);
-            window.PresetShare.shareDeckProfile(profile);
-          });
-          tools.appendChild(share);
-        }
-        const del = el('button', 'deck-pmenu-tool danger', '🗑'); del.type = 'button';
-        del.title = tr('deck_profile_delete', 'Elimina'); del.disabled = cfg.profiles.length <= 1;
-        del.addEventListener('click', (e) => {
-          e.stopPropagation();
-          saveConfig(instanceId, window.DeckModel.removeProfile(getConfig(instanceId), p.id));
-          if (window.forgetInstalledContentResource) {
-            window.forgetInstalledContentResource('deckProfiles', { instanceId, profileId: p.id });
-          }
-          state.path = []; state.pageIndex = 0; state.renamingProfile = null;
-          render(tile, instanceId);
-        });
-        tools.appendChild(del);
-        row.appendChild(tools);
-      }
+      // The pencil opens the row: its name, and what can be done with it.
+      const tools = el('div', 'deck-pmenu-tools');
+      const ren = el('button', 'deck-pmenu-tool'); ren.type = 'button';
+      ren.innerHTML = EDIT_SVG; ren.title = tr('deck_profile_edit', 'Modifica profilo'); ren.setAttribute('aria-label', ren.title + ': ' + p.name);
+      ren.addEventListener('click', (e) => { e.stopPropagation(); state.renamingProfile = p.id; render(tile, instanceId); });
+      tools.appendChild(ren);
+      row.append(pick, tools);
       list.appendChild(row);
     });
     menu.appendChild(list);
 
+    menu.appendChild(menuButton('deck-pmenu-add deck-pmenu-new', PLUS_SVG, tr('deck_profile_new', 'Nuovo profilo'), () => {
+      // Durable config: the new profile copies the active profile's shape, and
+      // that must be the canonical one — foldDeckGrids can't restore a profile
+      // the durable store has never seen, so a display-fitted shape would stick.
+      const cur = durableConfig(instanceId);
+      const name = tr('deck_profile_default', 'Profilo') + ' ' + (cur.profiles.length + 1);
+      const next = window.DeckModel.addProfile(cur, name);
+      saveConfig(instanceId, next);
+      state.path = []; state.pageIndex = 0;
+      state.renamingProfile = next.activeProfile;   // jump straight into naming the new profile
+      render(tile, instanceId);
+    }));
+    // Smart Profiles: configure app → profile auto-switch rules for this deck.
+    const smart = menuButton('deck-pmenu-add deck-pmenu-new', BOLT_SVG, tr('deck_autoswitch_title', 'Profili smart'), () => {
+      closeProfileMenu(state, instanceId);
+      openAutoSwitchDialog(tile, instanceId);
+    });
+    if (cfg.autoSwitch && cfg.autoSwitch.enabled) smart.classList.add('is-on');
+    menu.appendChild(smart);
     if (state.editing) {
-      const add = el('button', 'deck-pmenu-add'); add.type = 'button';
-      add.textContent = '＋ ' + tr('deck_profile_new', 'Nuovo profilo');
-      add.addEventListener('click', () => {
-        // Durable config: the new profile copies the active profile's shape, and
-        // that must be the canonical one — foldDeckGrids can't restore a profile
-        // the durable store has never seen, so a display-fitted shape would stick.
-        const cur = durableConfig(instanceId);
-        const name = tr('deck_profile_default', 'Profilo') + ' ' + (cur.profiles.length + 1);
-        const next = window.DeckModel.addProfile(cur, name);
-        saveConfig(instanceId, next);
-        state.path = []; state.pageIndex = 0;
-        state.renamingProfile = next.activeProfile;   // jump straight into naming the new profile
-        render(tile, instanceId);
-      });
-      menu.appendChild(add);
-      // Smart Profiles: configure app → profile auto-switch rules for this deck.
-      const smart = el('button', 'deck-pmenu-add'); smart.type = 'button';
-      smart.textContent = '⚡ ' + tr('deck_autoswitch_title', 'Profili smart');
-      if (cfg.autoSwitch && cfg.autoSwitch.enabled) smart.classList.add('is-on');
-      smart.addEventListener('click', () => {
-        closeProfileMenu(state, instanceId);
-        openAutoSwitchDialog(tile, instanceId);
-      });
-      menu.appendChild(smart);
       const maker = el('a', 'deck-pmenu-add deck-pmenu-maker', tr('ambient_create_maker', 'Crea in Xenon Maker'));
       maker.href = MAKER_URL; maker.target = '_blank'; maker.rel = 'noopener noreferrer';
       menu.appendChild(maker);
     }
 
-    // Virtual Deck: open this deck as its own always-on-top window on the PC
-    // (view + press; editing stays here). Available outside edit mode too.
-    const popupBtn = el('button', 'deck-pmenu-add'); popupBtn.type = 'button';
-    popupBtn.textContent = '🖥 ' + tr('deck_popup_open', 'Apri sul PC');
-    popupBtn.addEventListener('click', () => {
-      closeProfileMenu(state, instanceId);
-      fetch(deckBase() + '/deck/popup/open', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ instance: instanceId }),
-      }).catch(() => {});
-      render(tile, instanceId);
-    });
-    menu.appendChild(popupBtn);
-
-    // Profiles that exist on OTHER decks — tap to copy one into this deck. Lets a
-    // freshly added (independent) deck reuse profiles built elsewhere without first
-    // saving them as presets. Shown only when there are any to offer; the copy is
-    // independent, so editing it here never touches the source deck.
-    const others = listOtherDeckProfiles(instanceId);
-    if (others.length) {
-      menu.appendChild(el('div', 'deck-pmenu-head', tr('deck_profiles_other', 'Da un altro Deck')));
-      const olist = el('div', 'deck-pmenu-list');
-      others.forEach((op) => {
+    // Profiles found elsewhere: a tap copies one in. The count of its keys is what tells two
+    // of the same name apart.
+    const copyList = (title, found) => {
+      menu.appendChild(el('div', 'deck-pmenu-head', title));
+      const rows = el('div', 'deck-pmenu-list');
+      found.forEach((op) => {
         const row = el('div', 'deck-pmenu-row');
         const pick = el('button', 'deck-pmenu-pick'); pick.type = 'button';
-        pick.appendChild(el('span', 'deck-pmenu-name', op.name));
-        // Same reason the lost list carries it: without a count, two rows named
-        // "Nocturne Control" are a coin flip.
-        pick.appendChild(el('span', 'deck-pmenu-count', String(op.keys)));
+        pick.append(el('span', 'deck-pmenu-name', op.name), el('span', 'deck-pmenu-count', String(op.keys)));
         pick.addEventListener('click', () => {
           copyDeckProfileInto(instanceId, op.instanceId, op.profileId);
           state.path = []; state.pageIndex = 0;
@@ -2242,14 +2247,30 @@
           render(tile, instanceId);
         });
         row.appendChild(pick);
-        olist.appendChild(row);
+        rows.appendChild(row);
       });
-      menu.appendChild(olist);
-    }
+      menu.appendChild(rows);
+    };
 
-    // Saved profile presets: tap to add as a new profile here; (edit mode) delete
-    // with the ×. Shown when there are presets, or always while editing so the
-    // section is discoverable right after saving the first one.
+    // Virtual Deck: open this deck as its own always-on-top window on the PC
+    // (view + press; editing stays here). Available outside edit mode too.
+    menu.appendChild(menuButton('deck-pmenu-add', WINDOW_SVG, tr('deck_popup_open', 'Apri sul PC'), () => {
+      closeProfileMenu(state, instanceId);
+      fetch(deckBase() + '/deck/popup/open', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ instance: instanceId }),
+      }).catch(() => {});
+      render(tile, instanceId);
+    }));
+
+    // Profiles that exist on OTHER decks — tap to copy one into this deck. Lets a
+    // freshly added (independent) deck reuse profiles built elsewhere without first
+    // saving them as presets. Shown only when there are any to offer; the copy is
+    // independent, so editing it here never touches the source deck.
+    const others = listOtherDeckProfiles(instanceId);
+    if (others.length) copyList(tr('deck_profiles_other', 'Da un altro Deck'), others);
+
+    // Saved profile presets: a tap adds one here as a new profile. Always shown while editing.
     const presets = listProfilePresets();
     if (presets.length || state.editing) {
       menu.appendChild(el('div', 'deck-pmenu-head', tr('deck_presets', 'Preset profili')));
@@ -2267,15 +2288,17 @@
           closeProfileMenu(state, instanceId);
           render(tile, instanceId);
         });
-        row.appendChild(pick);
-        if (state.editing) {
-          const tools = el('div', 'deck-pmenu-tools');
-          const del = el('button', 'deck-pmenu-tool danger', '×'); del.type = 'button';
-          del.title = tr('preset_delete', 'Elimina preset');
-          del.addEventListener('click', (e) => { e.stopPropagation(); deleteProfilePreset(ps.id); render(tile, instanceId); });
-          tools.appendChild(del);
-          row.appendChild(tools);
-        }
+        const tools = el('div', 'deck-pmenu-tools');
+        const del = el('button', 'deck-pmenu-tool danger'); del.type = 'button'; del.innerHTML = BIN_SVG;
+        del.title = tr('preset_delete', 'Elimina preset'); del.setAttribute('aria-label', del.title + ': ' + ps.name);
+        del.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if (!(await askDelete(ps.name))) return;
+          deleteProfilePreset(ps.id);
+          render(tile, instanceId);
+        });
+        tools.appendChild(del);
+        row.append(pick, tools);
         plist.appendChild(row);
       });
       menu.appendChild(plist);
@@ -2288,27 +2311,7 @@
     // person looking for a profile they lost should not have to guess that the
     // pencil icon is what reveals it.
     const lost = listOrphanProfiles();
-    if (lost.length) {
-      menu.appendChild(el('div', 'deck-pmenu-head', tr('deck_profiles_lost', 'Da un Deck non più sulla dashboard')));
-      const llist = el('div', 'deck-pmenu-list');
-      lost.forEach((op) => {
-        const row = el('div', 'deck-pmenu-row');
-        const pick = el('button', 'deck-pmenu-pick'); pick.type = 'button';
-        pick.appendChild(el('span', 'deck-pmenu-name', op.name));
-        // The count is what tells two same-named profiles apart, which is the
-        // state this list is most often reached in.
-        pick.appendChild(el('span', 'deck-pmenu-count', String(op.keys)));
-        pick.addEventListener('click', () => {
-          copyDeckProfileInto(instanceId, op.instanceId, op.profileId);
-          state.path = []; state.pageIndex = 0;
-          closeProfileMenu(state, instanceId);
-          render(tile, instanceId);
-        });
-        row.appendChild(pick);
-        llist.appendChild(row);
-      });
-      menu.appendChild(llist);
-    }
+    if (lost.length) copyList(tr('deck_profiles_lost', 'Da un Deck non più sulla dashboard'), lost);
 
     // Clean up leftovers from removed deck tiles (configs that outlived their tile).
     // Shown only in edit mode and only when such orphans actually exist, so a tidy
@@ -2316,8 +2319,8 @@
     if (state.editing) {
       const orphans = listOrphanInstances();
       if (orphans.length) {
-        const clean = el('button', 'deck-pmenu-clean'); clean.type = 'button';
-        clean.textContent = '🗑 ' + tr('deck_purge_orphans', 'Rimuovi Deck non più presenti') + ' (' + orphans.length + ')';
+        const clean = el('button', 'deck-pmenu-clean'); clean.type = 'button'; clean.innerHTML = BIN_SVG;
+        clean.append(el('span', '', tr('deck_purge_orphans', 'Rimuovi Deck non più presenti') + ' (' + orphans.length + ')'));
         clean.title = tr('deck_purge_orphans_hint', 'Elimina i profili rimasti da Deck rimossi dalla dashboard');
         clean.addEventListener('click', async (e) => {
           e.stopPropagation();
@@ -2343,19 +2346,16 @@
     if (!window.DeckEditor) return;
     const lookCfg = getConfig(instanceId);
     const look = deckLookFor(lookCfg, navCtx.profileId);
+    const put = (rawKey) => {
+      saveConfig(instanceId, window.DeckModel.setKeyAt(getConfig(instanceId), navCtx, slotIndex, rawKey));
+      render(tile, instanceId);
+    };
     window.DeckEditor.open({
       key: key || null,
+      start: !key,
       look: { capStyle: look.capStyle, keyShape: look.keyShape, litRing: look.litRing, dimOff: look.dimOff, themeColors: look.themeColors },
-      onSave: (rawKey) => {
-        const cfg = getConfig(instanceId);
-        saveConfig(instanceId, window.DeckModel.setKeyAt(cfg, navCtx, slotIndex, rawKey));
-        render(tile, instanceId);
-      },
-      onDelete: () => {
-        const cfg = getConfig(instanceId);
-        saveConfig(instanceId, window.DeckModel.setKeyAt(cfg, navCtx, slotIndex, null));
-        render(tile, instanceId);
-      },
+      onSave: put,
+      onDelete: () => put(null),
       // "Apply this style to the whole page": repaint every placed key on the
       // page being edited with the style currently composed in the editor.
       onApplyStyle: (style) => {
@@ -2414,7 +2414,7 @@
     };
     const look = deckLookFor(spot.config, nav.profileId);
     window.DeckEditor.open({
-      key: spot.key,
+      key: spot.key, start: !spot.key,
       look: { capStyle: look.capStyle, keyShape: look.keyShape, litRing: look.litRing, dimOff: look.dimOff, themeColors: look.themeColors },
       onSave: (rawKey) => save((cfg) => M.setKeyAt(cfg, nav, slot, rawKey)),
       onDelete: () => save((cfg) => M.setKeyAt(cfg, nav, slot, null)),

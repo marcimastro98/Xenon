@@ -158,9 +158,10 @@
 
 /* Guided setup / unavailable card */
 .ss-setup {
-  align-items: center;
-  justify-content: center;
+  align-items: safe center;
+  justify-content: safe center;
   padding: 16px;
+  overflow: hidden auto;
 }
 .ss-setup-card {
   display: flex;

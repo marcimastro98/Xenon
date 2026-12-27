@@ -92,7 +92,7 @@ function toggleTopbarActionItem(id) {
 }
 
 function setTopbarActionSide(id, side) {
-  if (side !== 'left' && side !== 'right') return;
+  if (!['left', 'bar', 'right'].includes(side)) return;
   _saveTopbarActions(_topbarActionItems().map(it => (it.id === id ? { ...it, side } : it)));
 }
 

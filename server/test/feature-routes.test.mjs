@@ -116,6 +116,9 @@ const CLASSIFIED = Object.freeze({
   'POST /sdk/socket': { remote: true },
   // How many notifications wait on the PC (the number only), for a widget on any screen.
   'GET /notifications/windows/count': { remote: true },
+  // The PC's own apps, and the path of the one picked: only the PC sets up a key that opens an app.
+  'GET /deck/apps': { remote: false },
+  'GET /deck/app-pick': { remote: false },
 });
 
 const SERVER = engineSource();

@@ -216,7 +216,7 @@ body.layout-editing .tww-card--player.is-vacant { display: flex; }
    channels instead of stretching three rows across empty space. */
 .tww-list {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
   align-content: start; gap: 6px;
 }
 .tww-list::-webkit-scrollbar { width: 6px; }

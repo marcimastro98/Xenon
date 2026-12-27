@@ -102,9 +102,11 @@
 
   let sheet = null;
   let sheetKey = null;
+  let placeAgain = null;   // the window changed size under an open sheet
   function closeSheet() {
     if (!sheet) return;
     sheet.remove();
+    window.removeEventListener('resize', placeAgain);
     sheet = null;
     // The sheet took the keyboard when it opened: the key it came from takes it back.
     sheetKey.focus({ focusVisible: false });
@@ -149,7 +151,9 @@
     box.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
     document.body.appendChild(box);
     if (host() && host().showSheet) host().showSheet(box);
-    placeSheet(box, node);
+    placeAgain = () => placeSheet(box, node);
+    placeAgain();
+    window.addEventListener('resize', placeAgain);
     sheet = box;
     sheetKey = node.querySelector('.layer-key-btn');
     // On the sheet, never on Allow: Esc has to reach it, and a stray Enter must agree to nothing.

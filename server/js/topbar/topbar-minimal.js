@@ -194,14 +194,14 @@
   // rail and .top-actions the right one.
   function applyActionLayout() {
     if (!els) return;
-    const hosts = { left: els.quickbar, right: els.topActions };
-    if (!hosts.left || !hosts.right) return;
+    if (!els.quickbar || !els.topActions) return;
+    const hosts = window.TopbarMinimalBarButtons.hosts(els.quickbar, els.topActions, active && ui ? ui.pill : null);
     const items = readActionItems();
     items.forEach((it, index) => {
       const el = actionEl(it && it.id);
       if (!el) return;   // absent button: skip it, never fail the whole pass
       el.classList.toggle('topbar-item-hidden', it.hidden === true);
-      const host = hosts[it.side === 'right' ? 'right' : 'left'];
+      const host = hosts.of(it);
       if (host && el.parentElement !== host) host.appendChild(el);
       el.style.order = String(index);
     });
@@ -212,7 +212,7 @@
       const id = el.getAttribute('data-tb-id');
       if (items.some((it) => it && it.id === id)) continue;
       el.classList.remove('topbar-item-hidden');
-      if (el.parentElement !== hosts.left) hosts.left.appendChild(el);
+      if (el.parentElement !== els.quickbar) els.quickbar.appendChild(el);
       el.style.order = String(next++);
     }
     // The page dots are the one thing sharing .top-actions that is NOT a button:
@@ -754,7 +754,7 @@
           const left = (n.x || 0) * colWidth + shift;
           const cs = getComputedStyle(surface);
           const height = cell > 0 ? (n.h || 1) * cell : g.height;
-          const tile = { width: (n.w || 0) * colWidth, height, margin, radius: parseFloat(cs.borderTopLeftRadius) || 0 };
+          const scale = window.TileTextSize?.scaleAt(surface) || 1, tile = { width: (n.w || 0) * colWidth, height, margin, scale, radius: (parseFloat(cs.borderTopLeftRadius) || 0) * scale };
           const local = (b) => ({ left: b.left - g.left - left, right: b.right - g.left - left, bottom: b.bottom - g.top, height: b.height, radius: b.radius });
           const geo = N.geometry({ ...tile, pill: local(pill) });
           if (!geo) return;
@@ -780,7 +780,7 @@
         const prev = notchState.get(item);
         const shape = folded ? N.collapsed(geo) : geo;
         const beside = bar ? bar.shift + ',' + bar.max + ',' + bar.under : '';
-        const key = N.clipPath(shape) + '|' + inset + '|' + line.width + '|' + line.color + '|' + clearance + '|' + beside;
+        const key = N.clipPath(shape) + '|' + geo.scale + '|' + inset + '|' + line.width + '|' + line.color + '|' + clearance + '|' + beside;
         if (prev && !prev.leaving && prev.key === key && item.classList.contains('island-clear')) return;
         if (prev && prev.leaving) { clearTimeout(prev.leaving); prev.leaving = 0; }
         item.style.setProperty('--island-clear', clearance + 'px');

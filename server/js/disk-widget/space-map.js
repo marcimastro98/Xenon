@@ -120,7 +120,7 @@ window.DiskWidgetSpaceMap = (wrapper) => {
       const twoLine = cell.w > 13 && cell.h > 15;
       const oneLine = !twoLine && cell.w > 22 && cell.h > 7;
       if (twoLine || oneLine) {
-        node.classList.add(oneLine ? 'is-flat' : 'is-stacked');
+        node.classList.add(oneLine ? 'is-flat' : 'is-two-line');
         const label = ref.grouped
           ? tr('disk_map_other_n', 'Altre {n} voci').replace('{n}', fmtNumber(ref.count))
           : ref.residualTile

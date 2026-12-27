@@ -55,7 +55,7 @@
 <link rel="stylesheet" href="components/Topbar/TopbarClock.css">
 <link rel="stylesheet" href="components/TopbarMinimal/TopbarMinimal.css">
 <link rel="stylesheet" href="components/TopbarMinimal/TopbarMinimalIslands.css">
-<link rel="stylesheet" href="components/TopbarMinimal/TopbarMinimalActivityAndRails.css">
+<link rel="stylesheet" href="components/TopbarMinimal/TopbarMinimalActivityAndRails.css"><link rel="stylesheet" href="components/TopbarMinimal/TopbarMinimalButtons.css">
 <link rel="stylesheet" href="components/Topbar/TopbarLookSettings.css">
 <link rel="stylesheet" href="components/Topbar/TopbarLayoutPanel.css">
 <link rel="stylesheet" href="components/MediaPanel/MediaPanel.css">
@@ -148,7 +148,7 @@
 <link rel="stylesheet" href="components/UsageAsk/UsageAskKey.css">
 <link rel="stylesheet" href="components/GuardianHistory/GuardianHistory.css">
 <link rel="stylesheet" href="vendor/gridstack/gridstack.min.css">
-<link rel="stylesheet" href="components/DashboardGrid/DashboardGrid.css"><link rel="stylesheet" href="components/DashboardGrid/TabSave.css"><link rel="stylesheet" href="components/TileArrange/TileArrange.css">
+<link rel="stylesheet" href="components/DashboardGrid/DashboardGrid.css"><link rel="stylesheet" href="components/DashboardGrid/DashboardGridTextSize.css"><link rel="stylesheet" href="components/DashboardGrid/TabSave.css"><link rel="stylesheet" href="components/TileArrange/TileArrange.css">
 <link rel="stylesheet" href="components/DashboardGrid/TileStyleDecor.css">
 <link rel="stylesheet" href="components/DashboardGrid/TileStyleMaterial.css">
 <link rel="stylesheet" href="components/DeckPanel/DeckPanel.css">
@@ -159,7 +159,7 @@
 <link rel="stylesheet" href="components/DeckPanel/DeckPanelKeyEditor.css">
 <link rel="stylesheet" href="components/DeckPanel/DeckPanelPresetsEffects.css">
 <link rel="stylesheet" href="components/DeckPanel/DeckPanelFaceControls.css">
-<link rel="stylesheet" href="components/DeckPanel/DeckPanelFit.css"><link rel="stylesheet" href="components/PerformancePanel/PerformancePanel.css">
+<link rel="stylesheet" href="components/DeckPanel/DeckPanelFit.css"><link rel="stylesheet" href="components/DeckPanel/DeckPanelNewKey.css"><link rel="stylesheet" href="components/PerformancePanel/PerformancePanel.css">
 <link rel="stylesheet" href="components/TwitchPanel/TwitchPanel.css">
 <link rel="stylesheet" href="components/ObsWidget/ObsWidget.css">
 <link rel="stylesheet" href="components/WaveLinkWidget/WaveLinkWidget.css">
@@ -365,11 +365,9 @@
           <span class="weather-temp" id="weather-temp">--°</span>
           <span class="weather-place" id="weather-place" data-i18n="weather_local">Locale</span>
         </button>
-        <!-- Now playing: cover, track and prev/play-pause/next. Populated by
-             js/topbar-media/topbar-media.js; lives inside .clock so it serves the full bar
-             and the minimal island alike (the clock is reparented, not cloned).
-             Hidden whenever nothing is playing; turned off for good from
-             Settings → Dynamic Island, where it is a normal segment row. -->
+        <!-- Now playing: cover, track and prev/play-pause/next, filled by js/topbar-media/topbar-media.js.
+             Inside .clock it serves the full bar and the minimal island alike (the clock is reparented,
+             not cloned). Hidden while nothing plays; its own switch is a row of "What the bar shows". -->
         <span class="clock-media" id="clock-media" hidden></span>
         <!-- Vitals mini chips (opt-in, Settings → Notifiche → Vitals), filled by js/vitals/vitals.js; inside
              .clock so the minimal-topbar island adopts them when the clock is reparented. -->
@@ -402,7 +400,7 @@
         <span data-i18n="ui_apps">App</span>
       </button>
       <span class="app-favorites" id="app-favorites"></span>
-      <span class="pager-dots" id="pager-dots" role="tablist" aria-label="Dashboard pages"></span>
+      <span class="pager-dots" id="pager-dots" role="tablist" data-i18n-aria-label="layout_pages" aria-label="Dashboard pages"></span>
     </div>
   </header>
   <div class="pager" id="dashboard-pager">
@@ -452,7 +450,7 @@
           <button class="media-vol-mute" id="media-vol-mute" type="button" data-i18n-title="media_app_volume" title="Volume app">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02ZM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77 0-4.28-2.99-7.86-7-8.77Z"/></svg>
           </button>
-          <input class="media-vol-slider" id="media-vol-slider" type="range" min="0" max="100" value="100" aria-label="Volume app">
+          <input class="media-vol-slider" id="media-vol-slider" type="range" min="0" max="100" value="100" data-i18n-aria-label="media_app_volume" aria-label="Volume app">
           <span class="media-vol-val" id="media-vol-val">100%</span>
         </div>
       </div>
@@ -521,7 +519,7 @@
           </div>
           </div>
         </div>
-        <div class="cal-task-toggle" role="tablist">
+        <div class="cal-task-toggle" role="tablist" data-fit-levels="2">
           <button class="cal-task-btn active" id="toggle-cal" data-caltab="calendar" role="tab" aria-selected="true" onclick="switchCalendarTaskView('calendar', { from: this })">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             <span data-i18n="calendar">Calendario</span>
@@ -619,7 +617,7 @@
                 <input class="timer-add-dur-input" id="timer-duration-input" type="text" maxlength="10"
                   placeholder="5:00"
                   onkeydown="onTimerInputKeydown(event)">
-                <button class="timer-add-btn" type="button" onclick="addTimerFromInput()" data-i18n-title="timer_add" title="Aggiungi timer" aria-label="Aggiungi timer">+</button>
+                <button class="timer-add-btn" type="button" onclick="addTimerFromInput()" data-i18n-title="timer_add" title="Aggiungi timer" data-i18n-aria-label="timer_add" aria-label="Aggiungi timer">+</button>
                 <button class="timer-add-collapse" type="button" data-timerf="add-collapse"
                   onclick="setTimerAddCollapsed(true)"
                   data-i18n-title="timer_add_collapse" title="Nascondi il campo"
@@ -1078,7 +1076,7 @@
         </button>
       </div>
     </div>
-    <div class="ai-chat" id="ai-chat" aria-live="polite" aria-label="Conversazione AI"></div>
+    <div class="ai-chat" id="ai-chat" aria-live="polite" aria-label="Bit"></div>
     <!-- Voice mode: Bit listens, thinks and talks, words beside it; tap Bit to listen again, anywhere else to stop. -->
     <div class="ai-voice-view" id="ai-voice-view" aria-hidden="true" onclick="_aiVoiceTapInterrupt()">
       <div class="ai-voice-stage">
@@ -1102,7 +1100,7 @@
       </div>
     </div>
     <div class="ai-status" id="ai-status" aria-live="polite"></div>
-    <div class="ai-attach-preview" id="ai-attach-preview" hidden aria-label="Allegati in attesa"></div>
+    <div class="ai-attach-preview" id="ai-attach-preview" hidden data-i18n-aria-label="ai_attach" aria-label="Allegati in attesa"></div>
     <div class="ai-input-row">
       <button class="ai-attach-btn" id="ai-attach-btn" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-title="bit_attach" data-i18n-aria-label="bit_attach" title="Allega un file o lo schermo" aria-label="Allega un file o lo schermo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
@@ -1148,7 +1146,7 @@
       <div class="native-promo-status" id="native-promo-status" aria-live="polite"></div>
     </div>
     <div class="settings-body">
-      <nav class="settings-nav" id="settings-nav" aria-label="Categorie impostazioni">
+      <nav class="settings-nav" id="settings-nav" data-i18n-aria-label="settings_title" aria-label="Categorie impostazioni">
         <div class="settings-title" id="settings-title">Xenon</div>
         <!-- Settings search (js/settings-search/settings-search.js). Above the category list and
              outside it, so on a phone it stays visible while the list is folded. -->
@@ -1194,10 +1192,10 @@
         <div class="settings-group-head"><span data-i18n="settings_themes">Temi</span></div>
         <!-- Built-in styles (Liquid Glass, Pixel Retro) + saved/imported themes,
              rendered by renderThemeGallery(). -->
-        <div class="theme-gallery" id="settings-theme-gallery" role="group" aria-label="Temi"></div>
+        <div class="theme-gallery" id="settings-theme-gallery" role="group" data-i18n-aria-label="settings_themes" aria-label="Temi"></div>
         <div class="settings-row full settings-theme-group">
           <span class="settings-label-line"><span data-i18n="settings_theme_mode">Modalità</span></span>
-          <div class="settings-segmented settings-appearance-seg" role="group" aria-label="Modalità">
+          <div class="settings-segmented settings-appearance-seg" role="group" data-i18n-aria-label="settings_theme_mode" aria-label="Modalità">
             <button class="settings-appearance-btn settings-segment-btn" type="button" data-appearance="light" onclick="setAppearance('light')" aria-pressed="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
               <span data-i18n="settings_theme_light">Chiaro</span>
@@ -1431,7 +1429,7 @@
                language. Adding a language: register the code in SUPPORTED_LANGS + js/i18n/, then add one
                <option> here. -->
           <select id="settings-lang-select" class="settings-lang-select" data-custom-select data-cs-fixed
-                    aria-label="Language" onchange="setLang(this.value)">
+                    data-i18n-aria-label="settings_lang" aria-label="Language" onchange="setLang(this.value)">
               <option value="it">Italiano</option>
               <option value="en">English</option>
               <option value="es">Español</option>
@@ -1495,7 +1493,7 @@
             <span data-i18n="settings_stack">Disposizione dei riquadri</span>
             <span class="settings-hint" data-i18n="settings_stack_note">Automatica si adatta allo schermo: uno schermo verticale ha una sua disposizione. In colonna impila i riquadri, A griglia tiene la griglia orizzontale.</span>
           </span>
-          <div class="settings-segmented" role="group" aria-label="Disposizione dei riquadri">
+          <div class="settings-segmented" role="group" data-i18n-aria-label="settings_stack" aria-label="Disposizione dei riquadri">
             <button class="settings-stack-mode settings-segment-btn" type="button" data-stack-mode="auto" onclick="updateStackMode('auto')" aria-pressed="true" data-i18n="settings_stack_auto">Automatica</button>
             <button class="settings-stack-mode settings-segment-btn" type="button" data-stack-mode="on" onclick="updateStackMode('on')" aria-pressed="false" data-i18n="settings_stack_on">In colonna</button>
             <button class="settings-stack-mode settings-segment-btn" type="button" data-stack-mode="off" onclick="updateStackMode('off')" aria-pressed="false" data-i18n="settings_stack_off">A griglia</button>
@@ -1652,7 +1650,7 @@
                   </div>
         <div class="settings-row full">
           <span class="settings-label-line"><span data-i18n="settings_media_viz_row">Onda sonora</span><span class="settings-hint" data-i18n="settings_media_viz_note">Disegna il suono che l'app sta davvero producendo, con i colori della copertina. Non cambia nulla del riquadro: si aggiunge sotto, e con Nessuna non viene disegnato niente. Minimal è una riga sottile che respira, Onda è la versione piena. Serve Windows con Xenon Helper installato: senza di lui il livello audio non si può misurare e non esiste un ripiego. La misurazione parte solo quando scegli Minimal o Onda.</span></span>
-          <div class="settings-segmented" role="group" aria-label="Onda sonora">
+          <div class="settings-segmented" role="group" data-i18n-aria-label="settings_media_viz_row" aria-label="Onda sonora">
             <button class="settings-media-viz settings-segment-btn active" type="button" data-media-viz="off" onclick="updateMediaVisualizer('off')" aria-pressed="true" data-i18n="settings_media_viz_off">Nessuna</button>
             <button class="settings-media-viz settings-segment-btn" type="button" data-media-viz="minimal" onclick="updateMediaVisualizer('minimal')" aria-pressed="false" data-i18n="settings_media_viz_minimal">Minimal</button>
             <button class="settings-media-viz settings-segment-btn" type="button" data-media-viz="wave" onclick="updateMediaVisualizer('wave')" aria-pressed="false" data-i18n="settings_media_viz_wave">Onda</button>
@@ -1672,14 +1670,14 @@
       <div class="settings-group settings-behavior-group" data-settings-cat="island">
         <div class="settings-row full">
           <span class="settings-label-line"><span data-i18n="settings_topbar_style">Stile</span><span class="settings-hint" data-i18n="settings_topbar_style_hint">Minimal: azioni in barre laterali richiudibili, orologio e meteo in una capsula</span></span>
-          <div class="settings-segmented" role="group" aria-label="Stile barra superiore">
+          <div class="settings-segmented" role="group" data-i18n-aria-label="settings_topbar_style" aria-label="Stile barra superiore">
             <button class="settings-topbar-style settings-segment-btn" type="button" data-topbar-style="full" onclick="updateTopbarStyle('full')" aria-pressed="true" data-i18n="settings_topbar_full">Completa</button>
             <button class="settings-topbar-style settings-segment-btn" type="button" data-topbar-style="minimal" onclick="updateTopbarStyle('minimal')" aria-pressed="false" data-i18n="settings_topbar_minimal">Minimal</button>            <button class="settings-topbar-style settings-segment-btn" type="button" data-topbar-style="none" onclick="updateTopbarStyle('none')" aria-pressed="false" data-i18n="settings_topbar_none">Nessuna</button>
           </div>
         </div>
         <div class="settings-row full" id="topbar-align-personalize">
           <span class="settings-label-line"><span data-i18n="settings_topbar_align">Posizione isola</span><span class="settings-hint" data-i18n="settings_topbar_align_hint">Ancora la capsula a sinistra, al centro o a destra</span></span>
-          <div class="settings-segmented" role="group" aria-label="Posizione isola">
+          <div class="settings-segmented" role="group" data-i18n-aria-label="settings_topbar_align" aria-label="Posizione isola">
             <button class="settings-topbar-align settings-segment-btn" type="button" data-topbar-align="left" onclick="updateTopbarAlign('left')" aria-pressed="false" data-i18n="settings_topbar_align_left">Sinistra</button>
             <button class="settings-topbar-align settings-segment-btn" type="button" data-topbar-align="center" onclick="updateTopbarAlign('center')" aria-pressed="true" data-i18n="settings_topbar_align_center">Centro</button>
             <button class="settings-topbar-align settings-segment-btn" type="button" data-topbar-align="right" onclick="updateTopbarAlign('right')" aria-pressed="false" data-i18n="settings_topbar_align_right">Destra</button>
@@ -1707,7 +1705,7 @@
         </div>
         <div class="settings-row full">
           <span class="settings-label-line"><span data-i18n="settings_clock_format">Formato ora</span></span>
-          <div class="settings-segmented" role="group" aria-label="Formato ora">
+          <div class="settings-segmented" role="group" data-i18n-aria-label="settings_clock_format" aria-label="Formato ora">
             <button class="settings-clock-format settings-segment-btn" type="button" data-clock-format="auto" onclick="updateClockFormat('auto')" aria-pressed="true" data-i18n="settings_clock_auto">Automatico</button>
             <button class="settings-clock-format settings-segment-btn" type="button" data-clock-format="12" onclick="updateClockFormat('12')" aria-pressed="false" data-i18n="settings_clock_12h">12 ore</button>
             <button class="settings-clock-format settings-segment-btn" type="button" data-clock-format="24" onclick="updateClockFormat('24')" aria-pressed="false" data-i18n="settings_clock_24h">24 ore</button>
@@ -1715,7 +1713,7 @@
         </div>
         <div class="settings-row full">
           <span class="settings-label-line"><span data-i18n="settings_clock_date_format">Formato data</span></span>
-          <div class="settings-segmented" role="group" aria-label="Formato data">
+          <div class="settings-segmented" role="group" data-i18n-aria-label="settings_clock_date_format" aria-label="Formato data">
             <button class="settings-clock-date-format settings-segment-btn active" type="button" data-clock-date-format="full" onclick="updateClockDateFormat('full')" aria-pressed="true" data-i18n="settings_clock_date_full">Completo</button>
             <button class="settings-clock-date-format settings-segment-btn" type="button" data-clock-date-format="medium" onclick="updateClockDateFormat('medium')" aria-pressed="false" data-i18n="settings_clock_date_medium">Medio</button>
             <button class="settings-clock-date-format settings-segment-btn" type="button" data-clock-date-format="short" onclick="updateClockDateFormat('short')" aria-pressed="false" data-i18n="settings_clock_date_short">Corto</button>
@@ -2332,7 +2330,7 @@
           </label>
           <div class="settings-row full" data-search-kw="settings_temp_unit_kw">
             <span class="settings-label-line"><span data-i18n="settings_temp_unit">Unità temperatura</span></span>
-            <div class="settings-segmented" role="group" aria-label="Unità temperatura">
+            <div class="settings-segmented" role="group" data-i18n-aria-label="settings_temp_unit" aria-label="Unità temperatura">
               <button class="settings-temp-unit settings-segment-btn" type="button" data-temp-unit="c" onclick="updateTempUnit('c')" aria-pressed="true">°C</button>
               <button class="settings-temp-unit settings-segment-btn" type="button" data-temp-unit="f" onclick="updateTempUnit('f')" aria-pressed="false">°F</button>
             </div>
@@ -2480,7 +2478,7 @@
           <span data-i18n="settings_bg_static">Sfondo statico</span>
           <span class="settings-hint settings-superseded-note" id="settings-bgstatic-media-off" hidden data-i18n="settings_bg_static_media_off">Nascosto: è attivo uno sfondo personalizzato, rimuovilo per vederlo</span>
         </div>
-        <div class="bgstatic-picker" role="group" aria-label="Sfondo statico">
+        <div class="bgstatic-picker" role="group" data-i18n-aria-label="settings_bg_static" aria-label="Sfondo statico">
           <button class="bgstatic-option" type="button" data-bgstatic="none" onclick="updateBgStatic('style','none')" aria-pressed="true">
             <span class="bgstatic-prev none" aria-hidden="true"></span>
             <span class="bgstatic-name" data-i18n="settings_bg_static_none">Nessuno</span>
@@ -2796,7 +2794,7 @@
                 <span data-i18n="settings_perf_mode">Modalità</span>
                 <span class="settings-hint" id="settings-perf-mode-hint" data-i18n="settings_perf_mode_suggest_hint"></span>
               </span>
-              <div class="settings-seg" id="settings-perf-mode" role="radiogroup" aria-label="Performance mode">
+              <div class="settings-seg" id="settings-perf-mode" role="radiogroup" data-i18n-aria-label="settings_perf_mode" aria-label="Performance mode">
                 <button type="button" class="settings-seg-btn" data-mode="manual" role="radio" aria-checked="false" onclick="updatePerformanceMode('manual')" data-i18n="settings_perf_mode_manual">Manuale</button>
                 <button type="button" class="settings-seg-btn" data-mode="suggest" role="radio" aria-checked="false" onclick="updatePerformanceMode('suggest')" data-i18n="settings_perf_mode_suggest">Suggerisci</button>
                 <button type="button" class="settings-seg-btn" data-mode="auto" role="radio" aria-checked="false" onclick="updatePerformanceMode('auto')" data-i18n="settings_perf_mode_auto">Automatico</button>
@@ -3073,7 +3071,7 @@
               <span data-i18n="settings_sensorrate_title">Frequenza sensori</span>
               <span class="settings-hint" id="settings-sensor-rate-hint" data-i18n="settings_sensorrate_note_5000"></span>
             </span>
-            <div class="settings-seg" id="settings-sensor-rate" role="radiogroup" aria-label="Sensor refresh rate">
+            <div class="settings-seg" id="settings-sensor-rate" role="radiogroup" data-i18n-aria-label="settings_sensorrate_title" aria-label="Sensor refresh rate">
               <button type="button" class="settings-seg-btn" data-rate="5000" role="radio" aria-checked="false" onclick="updateSensorRate(5000)" data-i18n="settings_sensorrate_5s">5 secondi</button>
               <button type="button" class="settings-seg-btn" data-rate="2000" role="radio" aria-checked="false" onclick="updateSensorRate(2000)" data-i18n="settings_sensorrate_2s">2 secondi</button>
               <button type="button" class="settings-seg-btn" data-rate="1000" role="radio" aria-checked="false" onclick="updateSensorRate(1000)" data-i18n="settings_sensorrate_1s">1 secondo</button>
@@ -4477,7 +4475,7 @@
       <div class="settings-group settings-behavior-group" data-settings-cat="calendar" id="settings-calendar-group">
         <div class="settings-row full">
           <span class="settings-label-line"><span data-i18n="settings_week_start">Primo giorno</span></span>
-          <div class="settings-segmented" role="group" aria-label="Primo giorno della settimana">
+          <div class="settings-segmented" role="group" data-i18n-aria-label="settings_week_start" aria-label="Primo giorno della settimana">
             <button class="settings-week-start settings-segment-btn" type="button" data-week-start="mon" onclick="updateWeekStart('mon')" aria-pressed="true" data-i18n="settings_week_mon">Lunedì</button>
             <button class="settings-week-start settings-segment-btn" type="button" data-week-start="sun" onclick="updateWeekStart('sun')" aria-pressed="false" data-i18n="settings_week_sun">Domenica</button>
           </div>
@@ -5100,9 +5098,8 @@
 <script src="js/look/tile-style-tabs-pane.js"></script>
 <script src="js/look/tile-material.js"></script>
 <script src="js/look/tile-style-material-pane.js"></script>
-<script src="js/look/tile-style-editor.js"></script>
-<script src="js/look/tile-dress.js"></script>
-<script src="js/alerts/island-notch.js"></script><script src="js/topbar/topbar-minimal/bar-room.js"></script>
+<script src="js/look/tile-style-editor.js"></script><script src="js/look/tile-dress.js"></script>
+<script src="js/alerts/island-notch.js"></script><script src="js/topbar/topbar-minimal/bar-room.js"></script><script src="js/topbar/topbar-minimal/bar-buttons.js"></script>
 <script src="js/topbar/topbar-minimal/ids.js"></script>
 <script src="js/topbar/topbar-minimal/rail-settings.js"></script>
 <script src="js/topbar/topbar-minimal/notch-motion.js"></script>
@@ -5158,7 +5155,7 @@
 <script src="js/ai/ai-live.js"></script>
 <script src="vendor/gridstack/gridstack-all.js"></script>
 <script src="js/grid/page-target.js"></script>
-<script src="js/grid/pager-gestures.js"></script><script src="js/grid/dashboard-pager.js"></script>
+<script src="js/grid/wheel-push.js"></script><script src="js/grid/pager-gestures.js"></script><script src="js/grid/dashboard-pager.js"></script>
 <script src="js/dashboard-instances.js"></script>
 <script src="js/grid/tile-tab-memory.js"></script>
 <script src="js/look/gif-read.js"></script>
@@ -5172,7 +5169,7 @@
 <script src="js/ambient-canvas-editor-form/controls.js"></script>
 <script src="js/ambient-canvas-editor-form/ambient-canvas-editor-form.js"></script>
 <script src="js/ambient/ambient-canvas-editor.js"></script>
-<script src="js/grid/dashboard-grid.js"></script><script src="js/tile-arrange/arrange-model.js"></script><script src="js/tile-arrange/arrange-templates.js"></script><script src="js/tile-arrange/arrange-apply.js"></script><script src="js/tile-arrange/arrange-gesture.js"></script><script src="js/tile-arrange/arrange-seams.js"></script><script src="js/tile-arrange/arrange-panel.js"></script>
+<script src="js/grid/dashboard-grid.js"></script><script src="js/tile-arrange/arrange-model.js"></script><script src="js/tile-arrange/arrange-templates.js"></script><script src="js/tile-arrange/arrange-apply.js"></script><script src="js/tile-arrange/arrange-gesture.js"></script><script src="js/tile-arrange/arrange-seams.js"></script><script src="js/tile-arrange/arrange-panel.js"></script><script src="js/tile-arrange/text-size.js"></script>
 <script src="js/dashboard-tabgroups/tab-labels-and-reorder.js"></script>
 <script src="js/dashboard-tabgroups/group-tile.js"></script>
 <script src="js/dashboard-tabgroups/dashboard-tabgroups.js"></script>
@@ -5208,8 +5205,7 @@
 <script src="js/capabilities/catalog-airflow.js"></script><script src="js/capabilities/catalog-bit.js"></script><script src="js/capabilities/catalog-home.js"></script>
 <script src="js/capabilities/capability-catalog.js"></script>
 <script src="js/deck/deck-actions.js"></script>
-<script src="js/deck/deck-error-text.js"></script>
-<script src="js/deck/deck-done-text.js"></script>
+<script src="js/deck/deck-error-text.js"></script><script src="js/deck/deck-done-text.js"></script><script src="js/deck/empty-key.js"></script><script src="js/deck/page-swipe.js"></script>
 <script src="js/deck/key-face.js"></script>
 <script src="js/deck/look-stamps.js"></script>
 <script src="js/deck/store-reads.js"></script>
@@ -5224,14 +5220,14 @@
 <script src="js/deck/style-preview.js"></script>
 <script src="js/deck/key-cap.js"></script>
 <script src="js/deck/deck.js"></script>
-<script src="js/deck/deck-editor-shortcut.js"></script>
-<script src="js/deck/deck-editor-place.js"></script>
+<script src="js/deck/deck-editor-shortcut.js"></script><script src="js/deck/deck-editor-place.js"></script><script src="js/deck-editor/new-key-model.js"></script><script src="js/deck-editor/new-key.js"></script>
 <script src="js/deck/deck-editor-behavior.js"></script>
 <script src="js/deck-editor/form-rows.js"></script>
 <script src="js/deck-editor/connected.js"></script>
 <script src="js/deck-editor/menu-lists.js"></script>
 <script src="js/deck-editor/gradients.js"></script>
 <script src="js/deck-editor/action-icons.js"></script>
+<script src="js/deck-editor/action-list.js"></script>
 <script src="js/deck-editor/hotkey-field.js"></script>
 <script src="js/deck-editor/sdk-pick.js"></script>
 <script src="js/deck-editor/stream-pick.js"></script>
@@ -5486,6 +5482,7 @@
 <script src="js/first-run/usage-ask-plan.js"></script>
 <script src="js/first-run/usage-ask-picture.js"></script>
 <script src="js/usage-ask/key-step.js"></script>
+<script src="js/usage-ask/bring-steps.js"></script>
 <script src="js/usage-ask/pieces.js"></script>
 <script src="js/usage-ask/usage-ask.js"></script>
 <script src="js/xenon-hints.js"></script>

@@ -1,6 +1,5 @@
 'use strict';
-// Pure, requireable helpers for the Deck widget. Shared by the client
-// (window.DeckModel) and tests (require). No DOM/browser use.
+// Helpers for the Deck widget, for the client (window.DeckModel) and the tests (require). No DOM.
 
 const DECK_MIN = 1;
 // Up to 8 keys per axis (Stream Deck XL is 8 wide): a wide deck screen needs more
@@ -517,9 +516,10 @@ function normalizeProfile(raw, cols, rows, index) {
   );
   const pCols = declared.cols;
   const pRows = declared.rows;
+  const word = (typeof window === 'object' && window.t?.('deck_profile_default')) || 'Profile';   // the page's language
   const prof = {
     id,
-    name: clampStr(raw && raw.name, 40) || ('Profile ' + (index + 1)),
+    name: clampStr(raw && raw.name, 40) || `${word} ${index + 1}`,
     cols: pCols,
     rows: pRows,
     root: normalizeFolder(raw && raw.root, pCols, pRows),
@@ -871,7 +871,7 @@ function addProfile(config, name) {
   const id = newProfileId();
   cfg.profiles.push({
     id,
-    name: clampStr(name, 40) || ('Profile ' + (cfg.profiles.length + 1)),
+    name: clampStr(name, 40),   // none: normalizeDeckConfig names it
     cols: base.cols,
     rows: base.rows,
     root: { pages: [emptyPage(base.cols * base.rows)] },

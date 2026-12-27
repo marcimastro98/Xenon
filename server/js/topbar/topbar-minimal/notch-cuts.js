@@ -13,6 +13,7 @@ window.TopbarMinimalNotchCuts = (wrapper) => {
     const N = window.IslandNotch;
     item.style.setProperty('--island-notch', N.clipPath(geo));
     item.style.setProperty('--island-notch-surface', N.surfaceClipPath(geo));
+    item.style.setProperty('--island-notch-panel', N.panelClipPath(geo));
     const d = N.edgePath(geo, line.width);
     const path = notchEdge(item);
     // CSS `d` animates together with the clip where supported; the attribute is
@@ -44,7 +45,7 @@ window.TopbarMinimalNotchCuts = (wrapper) => {
     if (st && st.leaving) clearTimeout(st.leaving);
     notchState.delete(item);
     item.classList.remove('island-clear');
-    ['--island-clear', '--island-inset', '--island-notch', '--island-notch-surface', ...SOFT_PROPS].forEach(p => item.style.removeProperty(p));
+    ['--island-clear', '--island-inset', '--island-notch', '--island-notch-surface', '--island-notch-panel', ...SOFT_PROPS].forEach(p => item.style.removeProperty(p));
     setBar(item, null);
     const svg = item.querySelector(':scope > .island-notch-edge');
     if (svg) svg.remove();

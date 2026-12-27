@@ -53,5 +53,5 @@ test('every in-app question names words that every language has', () => {
 test('a list of presets is redrawn after the name is given, not before', () => {
   const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
   assert.match(read('js/deck-editor/deck-editor.js'), /await window\.Deck\.saveKeyPreset\(collectKey\(true\), baseTitle\);\n\s+\}\n\s+fillKeyPresets\(\);/);
-  assert.match(read('js/deck/deck.js'), /await saveProfileAsPreset\(instanceId, p\.id, p\.name\); render\(tile, instanceId\);/);
+  assert.match(read('js/deck/deck.js'), /await saveProfileAsPreset\(instanceId, p\.id, prof\.name\);\n\s+state\.profileMenu = true;[^\n]*\n\s+render\(tile, instanceId\);/);
 });

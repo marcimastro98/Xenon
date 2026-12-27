@@ -207,7 +207,7 @@
 
 /* The number first; the health is a word in its colour. */
 :root[data-style="liquid"] .ytl-viewers-num { font-weight: 800; }
-:root[data-style="liquid"] .ytl-stats { font-weight: 500; }
+:root[data-style="liquid"] .ytl-stats { flex-wrap: wrap; font-weight: 500; }
 :root[data-style="liquid"] .ytl-health { gap: 0; margin-top: 4px; opacity: 1; font-size: 13px; font-weight: 600; color: var(--muted-text); }
 :root[data-style="liquid"] .ytl-health-good { color: var(--color-success); }
 :root[data-style="liquid"] .ytl-health-ok { color: var(--color-warn); }
@@ -218,7 +218,7 @@
 /* Wide: the count fills the column beside the chat as the tile's headline, and the
    keys sit at the bottom, on the line of the chat field. */
 @container ytlw (min-width: 620px) and (max-height: 760px) {
-  :root[data-style="liquid"] .ytl-cards { grid-template-rows: minmax(0, 1fr) auto; }
+  :root[data-style="liquid"] .ytl-cards { grid-template-rows: minmax(max-content, 1fr) max-content; }
   :root[data-style="liquid"] .ytl-card--info { grid-row: 1; display: flex; flex-direction: column; justify-content: center; }
   :root[data-style="liquid"] .ytl-card--actions { grid-row: 2; }
   :root[data-style="liquid"] .ytl-info { gap: 6px; }

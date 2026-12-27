@@ -27,7 +27,7 @@ test('a short tab sets the card beside the device rows, and the apps use the wid
   assert.ok(short.length > 100, 'the short layout exists');
   assert.match(short, /\.system-audio-pane \.audio-block \{\n    flex-direction: row;/);
   assert.match(short, /\.system-audio-pane \.device-section \{\n    flex: 0 0 clamp\(170px, 26%, 300px\);/);
-  assert.match(short, /grid-template-columns: repeat\(auto-fill, minmax\(250px, 1fr\)\);/);
+  assert.match(short, /grid-template-columns: repeat\(auto-fill, minmax\(min\(250px, 100%\), 1fr\)\);/);
   // The grid display must not bring back a list that is hidden because nothing plays.
   assert.match(short, /\.system-audio-pane \.speaker-apps:not\(\[hidden\]\) \{/);
 });

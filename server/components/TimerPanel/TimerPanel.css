@@ -13,6 +13,7 @@
 
 .timer-add-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
 }
@@ -136,6 +137,7 @@
   outline: none;
   transition: border-color .15s;
 }
+.timer-add-label-input { flex-basis: 84px; } /* in a narrow tile the time and the keys go under the name */
 /* Duration input: fixed width wide enough to show "0:00:00" */
 .timer-add-dur-input {
   flex: 0 0 96px;

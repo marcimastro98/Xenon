@@ -27,7 +27,7 @@
     for (const raw of list.slice(0, MAX_ENTRIES)) {
       if (!isObject(raw) || typeof raw.id !== 'string' || !ID_RE.test(raw.id)) continue;
       const entry = { id: raw.id, hidden: raw.hidden === true };
-      if (withSide) entry.side = raw.side === 'right' ? 'right' : 'left';
+      if (withSide) entry.side = ['right', 'bar'].includes(raw.side) ? raw.side : 'left';
       out.push(entry);
     }
     return out;

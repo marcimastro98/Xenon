@@ -16,7 +16,7 @@ const SIZES = { monitor: [1920, 1080], edge: [2560, 720], laptop: [1366, 768], t
 
 // Private openers made reachable for the picture, in the served copy only.
 export const PATCHES = {
-  'disk-widget/disk-widget.js': [['window.DiskWidget = {', 'window.__disk = (o, s) => { overview = o; status = s; openAdvisorModal(); }; window.__diskBox = (o, s, cat) => { overview = o; status = s; confirmCat = cat; selectedIds = new Set(o.categories[cat].items.map((item) => item.i)); return renderConfirm(); }; window.DiskWidget = {']],
+  'disk-widget/disk-widget.js': [['window.DiskWidget = {', 'window.__disk = (o, s) => { diskState.overview = o; diskState.status = s; openAdvisorModal(); }; window.__diskBox = (o, s, cat) => { diskState.overview = o; diskState.status = s; diskState.confirmCat = cat; diskState.selectedIds = new Set(o.categories[cat].items.map((item) => item.i)); return renderConfirm(); }; window.DiskWidget = {']],
   'layers/layer-key.js': [["if (!e.isTrusted || node.classList.contains('is-running')) return;", "if (node.classList.contains('is-running')) return;"], ['if (host() && host().editing()) return;', '']],
   'bit-message-card/bit-message-card.js': [['setTimeout(drawFace, FOLD_MS)', 'setTimeout(drawFace, window.__fold || FOLD_MS)']],
   'store-supporters/discord-invite.js': [['function maybeShowStartup() {', 'function maybeShowStartup() { window.__discordCard = showCard; return;']],
@@ -63,7 +63,7 @@ export const TARGETS = {
   appeal: `window.__appealCard({ active: 34, target: 45 })`,
   shop: `XenonCredits.openShop()`,
   credits: `XenonCredits.openCredits()`,
-  supportercode: `openSupporterCode()`,
+  supportercode: `(openSettings('support'), openSupporterCode())`,
   'trial-try': `TrialPass.openTry()`,
   'trial-support': `TrialPass.openSupport()`,
   'trial-end': `(window.__trial.setStatus({ state: 'ended', endsAt: '2026-11-01', tried: [] }), window.__trial.showEndCard())`,
@@ -273,7 +273,7 @@ function sampleVideo(out) {
   return file;
 }
 
-async function patchScripts(ctx) {
+export async function patchScripts(ctx) {
   for (const [file, swaps] of Object.entries(PATCHES)) {
     await ctx.route(`**/js/${file}*`, async (route) => {
       const res = await route.fetch();
@@ -287,7 +287,7 @@ async function patchScripts(ctx) {
   }
 }
 
-async function answerCaptures(ctx, out) {
+export async function answerCaptures(ctx, out) {
   await ctx.route('**/api/transfer/thumb*', (r) => r.fulfill({ path: DESK_PICTURE, contentType: 'image/webp' }));
   await ctx.route('**/captures/transcript*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(TRANSCRIPT) }));
   await ctx.route('**/captures/thumb*', (r) => {

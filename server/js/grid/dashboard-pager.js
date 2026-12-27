@@ -410,8 +410,8 @@
     });
     viewport.addEventListener('wheel', (ev) => {
       if (!swipeEnabled || gestures?.ownsWheel(ev)) return;
-      const dir = shouldPageOnWheel(ev);
-      if (dir !== 0) { ev.preventDefault(); goByDelta(dir); }
+      const dir = window.WheelPush.shared.once(ev, shouldPageOnWheel(ev));
+      if (dir !== 0) { ev.preventDefault(); if (dir) goByDelta(dir); }
     }, { passive: false });
 
     document.addEventListener('keydown', (ev) => {

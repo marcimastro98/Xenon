@@ -36,14 +36,10 @@
       if (typeof control._csSync === 'function') control._csSync();
       return;
     }
-    // A side that must stay cannot be switched off: its "Off" is greyed out and
-    // the note under the name says why, instead of a choice that does nothing.
-    const locked = row.note ? !!row.note(l) : false;
     for (const b of control.querySelectorAll('[data-tb-value]')) {
-      const on = locked ? b.dataset.tbValue === 'show' : b.dataset.tbValue === l[row.key];
+      const on = b.dataset.tbValue === l[row.key];
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', String(on));
-      b.disabled = locked && b.dataset.tbValue === 'off';
     }
   }
 

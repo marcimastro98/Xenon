@@ -9,7 +9,7 @@
   width: 100%; height: 100%; min-height: 0; box-sizing: border-box;
   padding: 16px 18px;
   display: flex; flex-direction: column; gap: 11px;
-  overflow: hidden; border-radius: inherit;
+  overflow: hidden auto; border-radius: inherit;
   /* Twitch-purple ambience (#9146FF) — top-right glow + faint bottom wash */
   background:
     radial-gradient(125% 95% at 100% -12%, rgba(145,70,255,0.20), transparent 55%),
@@ -27,7 +27,7 @@
 
 /* ── Header ─────────────────────────────────────────────────────── */
 .twitch-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   flex: 0 0 auto; min-width: 0;
 }
 .twitch-brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
@@ -82,7 +82,7 @@ body.overlay-frozen .twitch-status-pill.live .twitch-status-dot::after { animati
 body:not(.layout-editing) .twitch-wrap:has(> .twitch-notice:not([hidden])) .twitch-card--chat { display: none; }
 body:not(.layout-editing) .twitch-wrap:has(> .twitch-notice:not([hidden])) .twitch-cards { flex: 0 0 auto; }
 body:not(.layout-editing) .twitch-wrap > .twitch-notice:not([hidden]) {
-  container: twn / size; order: 1; flex: 1 1 0; min-height: 120px;
+  container: twn / size; box-sizing: border-box; order: 1; flex: 1 0 0; min-height: 120px;
   flex-direction: column; justify-content: center; gap: 10px;
   margin: 0; padding: 16px; border-radius: 14px; text-align: center; font-weight: 600;
 }

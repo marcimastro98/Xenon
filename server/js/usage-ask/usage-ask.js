@@ -8,10 +8,10 @@
   const {
     TITLE, plan, tr, el, current, displays, subLine, keyStep, leavesForDriver, placeSwitch,
     screenChoice, stepDots, backButton, stepMark, stepsAfter, keyDue, otherWays, inBrowser, choiceRow,
-    paintRows, meetBit,
+    paintRows, meetBit, putBack,
   } = window.UsageAskPieces;
+  const { bringSteps, stepsHere, walkUse, applyUse } = window.UsageAskWalk;
   const DRIVER_WAIT_MS = 4000; // a window that should have left for the driver page and did not
-  const STEPS_WAIT_MS = 8000;  // the most Continue waits for steps.js, as that file waits for its own
 
   let overlay = null;
   let picture = null;
@@ -23,7 +23,6 @@
   let touched = false;   // a row was chosen: a late list of screens must not change it
   let leaving = false;
   let question = [];   // the question's own nodes, put back by Back
-  let stepsCame = Promise.resolve();   // steps.js, asked for when the question opens
 
   // Only in the app on this PC, where the widgets can be drawn, and only once.
   function shouldAsk() {
@@ -182,13 +181,8 @@
       key: (back) => keyStep(overlay, answer, back),
       mark: (n) => stepMark(overlay, n, total),
     };
-    // Continue pressed the moment the question shows: steps.js may still be on its way, and without it
-    // the layouts were skipped without a word. Wait for it a moment; still not there: only the key.
-    if (!window.UsageAskSteps) {
-      await Promise.race([stepsCame, new Promise((resolve) => setTimeout(resolve, STEPS_WAIT_MS))]);
-      if (!overlay) return;   // closed while it waited
-    }
-    const steps = window.UsageAskSteps;
+    const steps = await stepsHere();   // did not come: only the key
+    if (!overlay) return;   // closed while it waited
     const made = steps ? await steps.walk(overlay, answer, picture, kit) : { key: await kit.key() };
     if (!overlay) return;   // closed under a step: nothing was answered
     if (!made) { reopen(); return; }   // Back from the first step
@@ -218,10 +212,7 @@
   // Back from the first step: the question again, as the person left it.
   function reopen() {
     leaving = false;
-    overlay.querySelector('.ua-right').replaceChildren(...question);
-    overlay.querySelector('.ua-head h2').textContent = tr('usage_ask_title', 'How do you want to use Xenon?');
-    /** @type {HTMLElement} */ (overlay.querySelector('.ua-left')).inert = false;
-    stepMark(overlay, 1, 1 + stepsAfter({ phone: false }));
+    putBack(overlay, question, 1 + stepsAfter({ phone: false }));
     fill();
     focusChosen();
   }
@@ -253,9 +244,7 @@
     build();
     stepMark(overlay, 1, 1 + stepsAfter({ phone: false }));
     fill();
-    // The steps after the question come with it, not with every page (js/usage-ask/steps.js).
-    if (window.UsageAskSteps) window.UsageAskSteps.prepare();
-    else stepsCame = new Promise((resolve) => document.head.append(Object.assign(el('script'), { src: 'js/usage-ask/steps.js', onload: () => { window.UsageAskSteps?.prepare(); resolve(); }, onerror: resolve })));
+    bringSteps();
     document.addEventListener('keydown', onKey, true);
     document.body.classList.add('first-run-asking');
     if (window.XenonToast) window.XenonToast.dismissAll();
@@ -282,6 +271,7 @@
   }
 
   // The rows and elements it is drawn from, for the browser's own question (js/paired/surface-picker.js).
-  const pieces = Object.freeze({ el, subLine, choiceRow, paintRows, meetBit });
+  const pieces = Object.freeze({ el, subLine, choiceRow, paintRows, meetBit, stepDots, stepMark, putBack, bringSteps,
+    walkUse: (box, shown) => walkUse(box, shown, { tr, el, backButton, stepMark }), applyUse: (made) => applyUse(made, tr) });
   window.UsageAsk = { maybeStart, shouldAsk, onDisplays, isOpen: () => !!overlay, close, pieces };
 })();

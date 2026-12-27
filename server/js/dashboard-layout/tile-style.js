@@ -223,6 +223,7 @@ function applyTileEffects(el, content, style, colorsOnly) {
   el.removeAttribute('data-tile-shadow');
   let any = false;
   if (style) any = applyTileTokens(el, style);
+  if (window.TileTextSize?.paint(el, style)) any = true;
   if (tileTakesStyleGlass(el, style)) el.setAttribute('data-tile-glass', '');
   // The widget's own buttons, tabs and fields (tile-controls.js).
   if (window.TileControls) window.TileControls.applyTileControls(el, style && style.controls);

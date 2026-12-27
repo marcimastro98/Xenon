@@ -29,7 +29,8 @@ test('the chat card keeps its share and floor, and the actions card is the one t
   assert.doesNotMatch(card, /min-height/);
   assert.match(rule('.twitch-card--actions'), /flex: 0 1 auto; min-height: 0; overflow-y: auto;/);
   assert.match(rule('.twitch-cards'), /min-height: 0;/);
-  assert.match(rule('.twitch-wrap'), /overflow: hidden;/);
+  // Never sideways; down, so a tile too short for the floors above shows them all (26 Dec 2026).
+  assert.match(rule('.twitch-wrap'), /overflow: hidden auto;/);
 });
 
 test('the expanded chat on a short tile takes what is left instead of running past the bottom', () => {

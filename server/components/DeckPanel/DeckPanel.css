@@ -207,7 +207,8 @@
    and positioned via JS; fixed + a high z-index keeps it above the dashboard. */
 .deck-pmenu {
   position: fixed; top: 0; left: 0; z-index: 80;
-  min-width: 184px; max-width: min(calc(86vw * var(--xe-vp, 1)), 280px); padding: 8px;
+  width: min(calc(86vw * var(--xe-vp, 1)), 300px); padding: 8px; box-sizing: border-box;
+  max-height: calc(calc(100vh * var(--xe-vp, 1)) - 16px); overflow-y: auto; scrollbar-width: thin;
   border-radius: 14px;
   background: rgba(16, 19, 26, .97); border: 1px solid rgba(255, 255, 255, .1);
   box-shadow: 0 18px 44px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .06);
@@ -216,19 +217,19 @@
 }
 @keyframes deck-pmenu-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 .deck-pmenu-head {
-  font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
-  color: var(--text-dim, #aeb4c2); padding: 2px 8px 7px;
+  font-size: 13px; font-weight: 700; color: var(--text, #e7e9ee); padding: 4px 8px 6px;
 }
+.deck-pmenu-note { margin: -4px 8px 8px; font-size: 12px; line-height: 1.35; color: var(--text-dim, #aeb4c2); }
 /* A second head (the "Profile presets" section) gets a divider above it. */
 .deck-pmenu-head ~ .deck-pmenu-head { margin-top: 6px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, .08); }
 .deck-pmenu-empty { padding: 6px 10px; font-size: 12px; color: var(--text-dim, #aeb4c2); }
-.deck-pmenu-list { display: flex; flex-direction: column; gap: 2px; max-height: 192px; overflow-y: auto; }
+.deck-pmenu-list { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; }
 .deck-pmenu-row { display: flex; align-items: center; gap: 4px; border-radius: 10px; }
 .deck-pmenu-row.active { background: rgba(var(--accent-rgb, 43,108,255), .16); }
 .deck-pmenu-pick {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px;
   padding: 8px 10px; border: 0; border-radius: 10px; background: none; cursor: pointer;
-  color: var(--text, #e7e9ee); font-size: 12.5px; text-align: left;
+  min-height: 40px; color: var(--text, #e7e9ee); font-size: 13.5px; text-align: left;
 }
 .deck-pmenu-pick:hover { background: rgba(255, 255, 255, .05); }
 .deck-pmenu-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -248,32 +249,46 @@
 }
 .deck-pmenu-tools { display: flex; gap: 3px; padding-right: 5px; }
 .deck-pmenu-tool {
-  width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, .1); cursor: pointer;
+  width: 34px; height: 34px; padding: 0; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .1); cursor: pointer;
   background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02)); color: var(--text-dim, #aeb4c2);
   display: flex; align-items: center; justify-content: center; font-size: 12px;
   transition: filter .12s ease, color .12s ease;
 }
-.deck-pmenu-tool svg { width: 12px; height: 12px; fill: currentColor; }
+.deck-pmenu-tool svg { width: 15px; height: 15px; fill: currentColor; }
+:is(.deck-pmenu-add, .deck-pmenu-clean, .deck-arrow) > svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
 .deck-pmenu-tool:hover { filter: brightness(1.2); color: var(--text, #e7e9ee); }
+/* The open profile: its name, then what can be done with it. */
+.deck-pmenu-open { padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, .05); }
+.deck-pmenu-act {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 9px;
+  background: none; color: var(--text, #e7e9ee); font-size: 13px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.deck-pmenu-act svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+.deck-pmenu-act small { margin-left: auto; font-size: 12px; font-weight: 500; }
+.deck-pmenu-act:hover { background: rgba(255, 255, 255, .08); }
+.deck-pmenu-act.danger { color: var(--color-danger); }
+.deck-pmenu-act:disabled { background: none; color: var(--text-dim, #aeb4c2); opacity: .7; cursor: default; }
 .deck-pmenu-tool.danger { color: var(--color-danger); }
 .deck-pmenu-tool.danger:hover { color: var(--color-danger); background: var(--danger-bg); }
 .deck-pmenu-tool:disabled { opacity: .35; cursor: default; filter: none; }
 .deck-pmenu-input {
-  width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 10px;
+  flex: 1; min-width: 0; box-sizing: border-box; padding: 8px 10px; border-radius: 10px;
   border: 1px solid var(--accent, #2b6cff); background: rgba(6, 9, 15, .85);
-  color: var(--text, #e7e9ee); font-size: 12.5px; outline: none;
+  min-height: 40px; color: var(--text, #e7e9ee); font-size: 13.5px; outline: none;
 }
 .deck-pmenu-add {
-  margin-top: 6px; width: 100%; padding: 9px; border-radius: 10px; cursor: pointer;
-  font-size: 12px; font-weight: 600; color: var(--text, #e7e9ee);
-  border: 1px dashed rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .03);
+  display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-height: 40px;
+  margin-top: 6px; width: 100%; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+  font-size: 13px; font-weight: 600; color: var(--text, #e7e9ee);
+  border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .04);
   transition: background .15s ease, border-color .15s ease;
 }
 .deck-pmenu-add:hover { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .3); }
 /* One-tap cleanup of profiles left behind by removed deck tiles (edit mode only). */
 .deck-pmenu-clean {
-  margin-top: 8px; width: 100%; padding: 9px; border-radius: 10px; cursor: pointer;
-  font-size: 12px; font-weight: 600; color: var(--color-danger);
+  display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-height: 40px;
+  margin-top: 8px; width: 100%; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+  font-size: 13px; font-weight: 600; color: var(--color-danger);
   border: 1px solid rgba(255, 107, 107, .35); background: rgba(255, 107, 107, .08);
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }

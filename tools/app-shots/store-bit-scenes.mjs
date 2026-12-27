@@ -21,7 +21,7 @@ const CROWN = {
 wardrobe.addItems([CROWN]);
 const NOW = new Date('2026-12-03T10:00:00Z');
 const owned = wardrobe.ITEMS.filter((it) => it.source === 'shop').slice(0, 3).map((it) => it.id);
-const BIT = model.view(model.normalize({
+export const BIT = model.view(model.normalize({
   eggAt: '2026-11-20T09:00:00.000Z',
   bit: { seed: '5c1e9a07d3b2f468', number: 1284, born: '2026-11-21T09:00:00.000Z' },
   name: 'Pixel', owned, worn: owned.slice(0, 1),

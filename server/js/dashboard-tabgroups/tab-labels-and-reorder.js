@@ -120,7 +120,8 @@ function _bindTabReorder(bar) {
     // Follow the finger inside the bar so the pill reads as picked up, not as a
     // slot that snaps only once a midpoint is crossed. The offset is measured in
     // screen px and written in layout px: under the interface scale they differ.
-    const z = window.XenonPageZoom ? window.XenonPageZoom.screenPerLayoutPx() : 1;
+    const box = drag.tab.parentElement;   // under the page's scale and the widget's own (text-size.js)
+    const z = box.getBoundingClientRect().width / box.offsetWidth || 1;
     const rect = drag.tab.getBoundingClientRect();
     drag.tab.style.transform = 'translateX(' + (e.clientX - rect.left - drag.grabOffsetX) / z + 'px)';
   };

@@ -67,6 +67,7 @@
     chat: 'M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z',
     phone: 'M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.36 11.36 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.57 1 1 0 0 1-.25 1.02z',
     bell: 'M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5a6.03 6.03 0 0 0-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68A6.03 6.03 0 0 0 6 11v5l-2 2v1h16v-1z',
+    globe: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96A14.1 14.1 0 0 1 10.09 16h3.82A14.1 14.1 0 0 1 12 19.96zM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4h-3.38z',
     search: 'M15.5 14h-.79l-.28-.27A6.47 6.47 0 1 0 13.43 14l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z',
 
     // Symbols
@@ -94,7 +95,7 @@
     { key: 'audio', labelKey: 'deck_cat_audio', ids: ['mic', 'micOff', 'volUp', 'volOff', 'headset'] },
     { key: 'stream', labelKey: 'deck_cat_stream', ids: ['record', 'broadcast', 'video', 'camera', 'bolt'] },
     { key: 'system', labelKey: 'deck_cat_system', ids: ['settings', 'power', 'lock', 'computer', 'folder', 'brightness', 'moon', 'wifi', 'battery', 'batteryCharging', 'mouse', 'keyboard', 'thermometer', 'cpu', 'storage', 'gauge', 'bluetooth', 'cloud', 'drop'] },
-    { key: 'comm', labelKey: 'deck_cat_comm', ids: ['mail', 'chat', 'phone', 'bell', 'search'] },
+    { key: 'comm', labelKey: 'deck_cat_comm', ids: ['mail', 'chat', 'phone', 'bell', 'globe', 'search'] },
     { key: 'symbol', labelKey: 'deck_cat_symbol', ids: ['star', 'heart', 'home', 'check', 'close', 'add', 'gamepad'] },
     { key: 'arrow', labelKey: 'deck_cat_arrow', ids: ['arrowUp', 'arrowDown', 'arrowLeft', 'arrowRight', 'refresh'] },
   ];

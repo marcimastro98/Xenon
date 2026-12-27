@@ -59,7 +59,7 @@
       shoulderL: openLeft ? 0 : SHOULDER,
       shoulderR: openRight ? 0 : SHOULDER,
       openLeft, openRight,
-      width, height: Math.ceil(height), margin, radius,
+      width, height: Math.ceil(height), margin, radius, scale: Number(m.scale) || 1,
       inset: Math.ceil(depth),
     };
   }
@@ -117,6 +117,13 @@
   // all; a glass tile clips its surfaces instead (TopbarMinimal.css).
   function surfaceClipPath(g) {
     return g ? clipPath(g, g.margin) : '';
+  }
+
+  // And for a panel drawn larger than its own px (its widget has a text size, js/tile-arrange/
+  // text-size.js): the clip is drawn larger with it, so it is given in those px.
+  function panelClipPath(g) {
+    if (!g || g.scale === 1) return surfaceClipPath(g);
+    return surfaceClipPath(Object.fromEntries(Object.entries(g).map(([k, v]) => [k, typeof v === 'number' ? r1(v / g.scale) : v])));
   }
 
   // The tile's top hairline, redrawn along the cutout (the tile's own top border
@@ -195,7 +202,7 @@
     return { left: pager.left + (grid.left - page.left), top: grid.top, width: grid.width, height: grid.height };
   }
 
-  const api = { geometry, collapsed, flat, between, clipPath, surfaceClipPath, edgePath, edgeLine, besideBar, gridInView, GAP };
+  const api = { geometry, collapsed, flat, between, clipPath, surfaceClipPath, panelClipPath, edgePath, edgeLine, besideBar, gridInView, GAP };
   if (typeof window !== 'undefined') window.IslandNotch = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

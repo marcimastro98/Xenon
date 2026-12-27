@@ -110,6 +110,8 @@
 .system-tabs[data-fit="1"] .sys-tab:not(.active),
 .system-tabs:is([data-fit="2"], [data-fit="3"]) .sys-tab { padding-left: 9px; padding-right: 9px; }
 .system-tabs[data-fit="3"] .sys-uptime { display: none; }
+/* Optimize belongs to the first tab, but its room stays: the tabs keep the same shape whichever is open. */
+.system-tabs-right:not(:has(> .guardian-range:not([hidden]))) > .sys-optimize-btn[hidden] { display: inline-flex; visibility: hidden; }
 .sys-tab svg {
   width: 12px;
   height: 12px;

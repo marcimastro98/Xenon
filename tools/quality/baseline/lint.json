@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5823,
+  "total": 5816,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -622,9 +622,9 @@
     "server/js/deck-editor/connected.js complexity/useOptionalChain": 19,
     "server/js/deck-editor/connected.js suspicious/useIterableCallbackReturn": 3,
     "server/js/deck-editor/deck-editor.js complexity/useArrowFunction": 1,
-    "server/js/deck-editor/deck-editor.js complexity/useOptionalChain": 77,
+    "server/js/deck-editor/deck-editor.js complexity/useOptionalChain": 73,
     "server/js/deck-editor/deck-editor.js style/useConst": 2,
-    "server/js/deck-editor/deck-editor.js suspicious/useIterableCallbackReturn": 19,
+    "server/js/deck-editor/deck-editor.js suspicious/useIterableCallbackReturn": 17,
     "server/js/deck-editor/device-pick.js complexity/useMathMinMax": 1,
     "server/js/deck-editor/device-pick.js complexity/useOptionalChain": 5,
     "server/js/deck-editor/device-pick.js suspicious/useIterableCallbackReturn": 2,
@@ -730,7 +730,7 @@
     "server/js/grid/context-profiles.js complexity/useArrowFunction": 1,
     "server/js/grid/context-profiles.js complexity/useOptionalChain": 5,
     "server/js/grid/dashboard-grid.js complexity/useMathMinMax": 1,
-    "server/js/grid/dashboard-grid.js complexity/useOptionalChain": 29,
+    "server/js/grid/dashboard-grid.js complexity/useOptionalChain": 28,
     "server/js/grid/dashboard-grid.js style/useConst": 1,
     "server/js/grid/dashboard-grid.js suspicious/noAssignInExpressions": 1,
     "server/js/grid/dashboard-grid.js suspicious/useIterableCallbackReturn": 1,

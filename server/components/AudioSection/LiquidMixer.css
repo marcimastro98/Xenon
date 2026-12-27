@@ -167,6 +167,9 @@
 }
 :root[data-style="liquid"] :is(.system-audio-pane, .audio-panel) .volume-wrap .vol-title { justify-self: start; margin-left: 14px; font-weight: 600; }
 :root[data-style="liquid"] :is(.system-audio-pane, .audio-panel) .volume-wrap .vol-value { justify-self: end; margin-right: 14px; font-weight: 700; }
+/* The keys of a block being edited take the slider's width: its number waits. */
+:root[data-style="liquid"] .layout-editing :is(.system-audio-pane, .audio-panel) .volume-wrap .vol-value { visibility: hidden; }
+:is(.system-audio-pane, .audio-panel) .device-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 :root[data-style="liquid"] :is(.system-audio-pane, .audio-panel) .volume-wrap .vol-mute-btn,
 :root[data-style="liquid"] :is(.system-audio-pane, .system-mic-pane, .audio-panel, .mic-panel) .app-mix-row .app-mix-mute {
@@ -247,8 +250,9 @@
    takes the free height, up to a slab no finger misses, instead of a gap under a thin bar.
    Same size as the strips below, so the two never apply together. */
 @container syspane not ((min-width: 240px) and (min-height: 300px)) {
+  /* Up to where the devices' row under it (50px and the gap) stays on the tile. */
   :root[data-style="liquid"] .audio-panel .volume-wrap:not(:has(> .speaker-apps:not([hidden]))) {
-    grid-template-rows: minmax(44px, 160px);
+    grid-template-rows: minmax(44px, clamp(44px, 100cqh - 66px, 160px));
     align-content: center;
   }
   :root[data-style="liquid"] .audio-panel .volume-wrap:not(:has(> .speaker-apps:not([hidden]))) > .mix-fader > input { height: 100%; }

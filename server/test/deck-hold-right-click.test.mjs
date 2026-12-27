@@ -93,3 +93,15 @@ test('a key without a hold trigger keeps its old right click behaviour', async (
   await settle();
   assert.deepEqual(fired, ['tap']);
 });
+
+test('a finger that came down before this key was drawn does not press it', async () => {
+  const { bindActionKey, fired } = loadBinder();
+  const node = fakeNode();
+  bindActionKey(node, keyWith(['tap']), {});
+  node.emit('pointerup', { button: 0, pointerType: 'touch' });          // the page turned under the finger
+  node.emit('pointerdown', { button: 0, pointerType: 'touch' });
+  node.emit('pointercancel', {});
+  node.emit('pointerup', { button: 0, pointerType: 'touch' });          // the press became a swipe
+  await settle();
+  assert.deepEqual(fired, []);
+});

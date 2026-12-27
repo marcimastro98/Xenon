@@ -11,7 +11,7 @@ import { appStringsSource } from './i18n-source.mjs';
 const readFileSync = (p) => readFileSyncRaw(p, 'utf8').replace(/\r\n/g, '\n');
 const src = (p) => readFileSync(new URL('../' + p, import.meta.url));
 const SRC = src('js/usage-ask/usage-ask.js');
-const SCRIPTS = ['look/view-melt', 'first-run/usage-mode', 'alerts/screen-name', 'layers/layer-drag', 'menu/xenon-menu-map', 'first-run/usage-ask-plan', 'first-run/usage-ask-picture', 'usage-ask/usage-ask']
+const SCRIPTS = ['look/view-melt', 'first-run/usage-mode', 'alerts/screen-name', 'layers/layer-drag', 'menu/xenon-menu-map', 'first-run/usage-ask-plan', 'first-run/usage-ask-picture', 'usage-ask/bring-steps', 'usage-ask/usage-ask']
   .map((name) => src('js/' + name + '.js'));
 const KEY_STEP = src('js/usage-ask/key-step.js');
 const require = createRequire(import.meta.url);

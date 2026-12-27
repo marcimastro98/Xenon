@@ -60,7 +60,11 @@ function boot({ overflow }) {
       return el;
     },
   };
-  const window = { innerWidth: 1440, innerHeight: 900, LayerHost: { editing: () => false } };
+  const onResize = new Set();
+  const window = {
+    innerWidth: 1440, innerHeight: 900, LayerHost: { editing: () => false },
+    addEventListener: (_type, fn) => onResize.add(fn), removeEventListener: (_type, fn) => onResize.delete(fn),
+  };
   const posts = [];
   const shown = { ok: true, state: 'confirm', fp: 'a'.repeat(32), title: 'Lights', does: [{ type: 'dnd', label: '' }] };
   const fetch = async (_url, opts) => {
@@ -74,7 +78,7 @@ function boot({ overflow }) {
   });
   const passTime = () => timers.splice(0).forEach((t) => t.fn());
   const settle = () => new Promise((resolve) => setImmediate(resolve));
-  return { window, body, posts, passTime, settle };
+  return { window, body, posts, passTime, settle, onResize };
 }
 
 async function openConfirm(h) {
@@ -163,6 +167,19 @@ test('the keyboard lands on the sheet, never on Allow, and goes back to the key'
   sheet.fire('keydown', { key: 'Escape' });
   assert.equal(sheet.gone, true);
   assert.equal(key.focused, 1);
+});
+
+test('a window made smaller keeps the open sheet on the screen, and a closed one is left alone', async () => {
+  const h = boot({ overflow: false });
+  const { sheet } = await openConfirm(h);
+  const at = {};
+  sheet.style.setProperty = (name, value) => { at[name] = value; };
+  sheet.getBoundingClientRect = () => ({ width: 340, height: 280 });
+  h.window.innerHeight = 300;
+  h.onResize.forEach((fn) => fn());
+  assert.equal(at['--key-sheet-y'], '8px');
+  find(sheet, 'layer-key-sheet-no').fire('click');
+  assert.equal(h.onResize.size, 0);
 });
 
 test('the pause in the test is the pause in the file', () => {

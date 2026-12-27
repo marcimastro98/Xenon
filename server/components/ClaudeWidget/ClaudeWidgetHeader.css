@@ -9,10 +9,16 @@
   .cw-sec-head { display: none; }
 }
 @container cw (max-width: 430px) {
-  .cw-face { padding: 0 10px; }
-  .claude-widget-mount .cw-ask-open { padding: 0 12px; }
+  .cw-top { gap: 6px; }
+  .cw-face { padding: 0 8px; }
+  .claude-widget-mount .cw-ask-open,
+  .claude-widget-mount .cw-top .cw-linkbtn { padding: 0 12px; }
   .cw-ask-open-t { display: none; }
 }
+
+@container cw (max-width: 340px) { .cw-top, .cw-faces { flex-wrap: wrap; } }
+/* The smallest tile: header and body scroll as one. */
+@container cw (max-height: 150px) { .claude-widget-mount .cw-wrap { overflow: hidden auto; scrollbar-width: none; } }
 
 @keyframes cw-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 

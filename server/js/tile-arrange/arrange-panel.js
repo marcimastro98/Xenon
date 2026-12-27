@@ -101,12 +101,12 @@
     const onEscape = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); document.querySelector('.layout-dock-arrange')?.focus(); } };
     document.addEventListener('pointerdown', outside, true);
     window.addEventListener('keydown', onEscape, true);   // before the dashboard's own Escape, which ends editing
-    window.addEventListener('resize', stand);
+    window.addEventListener('resize', fill);   // as many across as the new width takes
     window.addEventListener('xenon:page-change', fill);
     cleanup = () => {
       document.removeEventListener('pointerdown', outside, true);
       window.removeEventListener('keydown', onEscape, true);
-      window.removeEventListener('resize', stand);
+      window.removeEventListener('resize', fill);
       window.removeEventListener('xenon:page-change', fill);
     };
     fill();
@@ -138,5 +138,5 @@
 
   window.addEventListener('xenon:page-change', mark);
   watch(() => { mark(); if (panel) fill(); });
-  Object.assign(window.TileArrange, { dockKeys, changed: mark, editing(on) { if (!on) { window.ArrangeGesture.giveUp(); close(); forget(); } window.TileArrange.refresh(); } });
+  Object.assign(window.TileArrange, { dockKeys, changed: mark, editing(on) { if (!on) { window.ArrangeGesture.giveUp(); close(); window.TileTextSize?.close(); forget(); } window.TileArrange.refresh(); } });
 })();

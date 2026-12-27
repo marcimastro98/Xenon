@@ -221,10 +221,8 @@
 }
 
 .devclean-name {
-  overflow: hidden;
   font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .devclean-disk-side {

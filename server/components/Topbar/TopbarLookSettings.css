@@ -164,7 +164,6 @@
 .tbl-swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tbl-color > .settings-btn[hidden],
 .tbl-color > .tbl-color-state[hidden] { display: none; }
-.tbl-seg .settings-segment-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* ── One button's own options (under its chevron in "Bar buttons") ──────── */
 /* Loaded before SettingsModal.css, so the selector carries the row to win over

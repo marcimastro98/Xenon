@@ -1,0 +1,25 @@
+/* The buttons inside the Minimal capsule (js/topbar/topbar-minimal/bar-buttons.js), after its segments. */
+.mini-chrome { display: none; }
+.topbar-mini > .mini-chrome:has(> .topbtn:not(.topbar-item-hidden)), .layout-editing .topbar-mini > .mini-chrome {
+  display: flex; align-items: center; gap: 2px; order: 99; flex: 0 0 auto;
+  margin: -4px -6px -4px 0; padding-left: 10px; position: relative;
+}
+.mini-chrome::before { content: ''; position: absolute; left: 0; top: 50%; translate: 0 -50%; width: 1px; height: 20px; background: var(--floating-ui-border); }
+.mini-tune { display: none; }
+.layout-editing .mini-tune { display: grid; place-items: center; order: 999; }
+body.topbar-minimal .mini-chrome > :is(.topbtn, .mini-tune) {
+  position: relative; width: 36px; height: 36px; min-width: 0; padding: 0; justify-content: center; border-radius: 999px;
+  background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--text); cursor: pointer;
+}
+/* A finger's reach, over and under the capsule. */
+.mini-chrome > :is(.topbtn, .mini-tune)::after { content: ''; position: absolute; inset: -6px 0; }
+body.topbar-minimal .mini-chrome > :is(.topbtn, .mini-tune):hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+.mini-chrome > :is(.topbtn, .mini-tune):focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, var(--text)); outline-offset: -1px; }
+body.topbar-minimal:not([data-panel]) .mini-chrome > :is(.topbtn, .mini-tune):not(.active, .topbtn-xenon) svg { color: var(--text); }
+.mini-chrome > :is(.topbtn, .mini-tune) svg { width: 18px; height: 18px; }
+/* What is new is a plain dot at the button's corner: a number would cover the icon. */
+body.topbar-minimal .mini-chrome > .topbtn :is(.topbtn-update-dot, .cgal-store-dot) {
+  top: 4px; right: 3px; left: auto; width: 8px; min-width: 0; height: 8px; padding: 0; border: 0; border-radius: 50%; font-size: 0;
+}
+.mini-chrome > .topbtn span:not(.topbtn-update-dot):not(.cgal-store-dot) { display: none; }
+body.topbar-minimal .mini-chrome > .topbtn.qbtn-layout.active { background: var(--accent); color: var(--on-accent); }

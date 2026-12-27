@@ -1,0 +1,106 @@
+/* A new key: what it does, then the one thing that needs (js/deck-editor/new-key.js), over the
+   editor's own form in the same window. And the plus on an empty key (js/deck/empty-key.js). */
+.deck-ed-modal.is-new { width: min(860px, 100%); height: min(600px, 100%); }
+/* The second page holds one or two fields: as tall as they are. */
+.deck-ed-modal.is-new.is-short { width: min(680px, 100%); height: auto; max-height: 100%; }
+.is-short .deck-new-step { flex: 0 1 auto; }
+.deck-ed-modal.is-new > :not(.deck-new) { display: none; }
+.deck-new { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.deck-new-head { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 14px 14px 10px 20px; }
+.deck-new-title { flex: 1; min-width: 0; margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; color: var(--ded-text); }
+.deck-new-back {
+  flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; margin-left: -10px; padding: 0;
+  border: 0; border-radius: 10px; background: none; color: var(--ded-text); cursor: pointer;
+}
+.deck-new-back[hidden] { display: none; }
+.deck-new-back:hover { background: var(--ded-well-hover); }
+.deck-new-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.deck-new-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 0 20px 18px; container: decknew / inline-size; }
+
+.deck-new-search {
+  flex: 0 0 auto; width: 100%; min-height: 44px; padding: 10px 14px; box-sizing: border-box;
+  border: 1px solid var(--ded-line); border-radius: 10px; background: var(--ded-well);
+  color: var(--ded-text); font: inherit; font-size: 15px;
+}
+.deck-new-search:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+.deck-new-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; }
+.deck-new-rail { min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; gap: 2px; scrollbar-width: thin; }
+.deck-new-cat {
+  flex: 0 0 auto; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 9px; background: none;
+  color: var(--ded-text); font: inherit; font-size: 14px; font-weight: 500; line-height: 1.2; text-align: start; cursor: pointer;
+}
+.deck-new-cat:hover { background: var(--ded-well-hover); }
+.deck-new-cat[aria-selected="true"] { background: var(--ded-on); color: var(--ded-on-ink); }
+.deck-new-cat { overflow-wrap: anywhere; hyphens: auto; }
+.deck-new-cat.is-locked:not([aria-selected="true"]) { color: var(--ded-muted); }
+/* More below: the list fades out where it is cut, and only there. */
+.deck-new-rail, .deck-new-grid, .deck-new-step { animation: deck-new-more linear both; animation-timeline: scroll(self); }
+@supports not (animation-timeline: scroll()) { .deck-new-rail, .deck-new-grid, .deck-new-step { animation: none; } }
+@property --deck-new-cut { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.deck-new-rail, .deck-new-grid, .deck-new-step { mask: linear-gradient(#000 calc(100% - var(--deck-new-cut)), transparent) no-repeat; }
+@keyframes deck-new-more { 0%, 90% { --deck-new-cut: 34px; } 100% { --deck-new-cut: 0px; } }
+
+.deck-new-grid {
+  flex: 1; min-height: 0; overflow: hidden auto; display: grid; align-content: start; gap: 8px; scrollbar-width: thin;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.deck-new-card {
+  display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 60px; padding: 8px 12px;
+  border: 1px solid transparent; border-radius: 12px; background: var(--ded-well); color: var(--ded-text);
+  font: inherit; font-size: 14px; font-weight: 500; line-height: 1.25; text-align: start; cursor: pointer;
+}
+.deck-new-card:hover { background: var(--ded-well-hover); }
+.deck-new-card:active, .deck-new-card.is-picked { border-color: var(--accent); }
+:is(.deck-new-card, .deck-new-cat, .deck-new-back, .deck-new-link):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.deck-new-ico { flex: 0 0 auto; display: grid; place-items: center; width: 26px; height: 26px; }
+.deck-new-ico svg { width: 24px; height: 24px; }
+.deck-new-ico svg:not([fill]) { fill: currentColor; }
+.deck-new-ico b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; line-height: 1; background: var(--ded-well-hover); font-size: 14px; font-weight: 700; }
+.deck-new-name { min-width: 0; overflow-wrap: anywhere; }
+.deck-new-grid.is-busy { cursor: progress; }
+.deck-new-grid.is-busy .deck-new-card:not(.is-picked) { opacity: .5; }
+.deck-new-note { grid-column: 1 / -1; margin: 24px 8px; color: var(--ded-muted); font-size: 14px; line-height: 1.45; text-align: center; text-wrap: balance; }
+.deck-new-note.is-start { margin: 10px 2px; text-align: start; text-wrap: pretty; }
+.deck-new-go { grid-column: 1 / -1; justify-self: center; min-height: 44px; margin-top: -12px; padding: 10px 20px; }
+.deck-new-search::-webkit-search-cancel-button { -webkit-appearance: none; width: 18px; height: 18px; cursor: pointer; background: var(--ded-muted); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat; }
+.deck-new-link {
+  flex: 0 0 auto; align-self: flex-start; min-height: 44px; padding: 8px 4px; border: 0; border-radius: 8px; background: none;
+  color: var(--ded-text); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+
+/* Step 2: the key as it will look, beside what it still needs. */
+.deck-new-step { flex: 1; min-height: 0; overflow: hidden auto; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 22px; align-content: start; padding: 4px 2px; }
+.deck-new-cap { display: grid; justify-items: center; align-content: start; }
+.deck-new-form { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.deck-new-form .deck-ed-params { gap: 14px; }
+.deck-new-form .deck-ed-field { margin: 0; }
+.deck-new-info { margin: 0; color: var(--ded-muted); font-size: 14px; line-height: 1.45; }
+.deck-new-missing { margin: 0; color: color-mix(in srgb, var(--color-danger, #ff5c5c) 75%, var(--ded-text)); font-size: 14px; font-weight: 500; line-height: 1.4; scroll-margin: 8px; }
+.deck-new-form :is(input, textarea, .cs-trigger, button):focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.deck-new-foot { flex: 0 0 auto; display: flex; justify-content: flex-end; gap: 8px; }
+.deck-new-foot .deck-ed-btn { flex: 0 1 auto; min-width: 130px; min-height: 44px; }
+
+/* A phone, or a narrow window: the categories slide along the top. */
+@container decknew (max-width: 560px) {
+  .deck-new-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+  .deck-new-rail { flex-direction: row; gap: 6px; overflow: auto hidden; scrollbar-width: none; animation: none; }
+  .deck-new-cat { min-height: 44px; background: var(--ded-well); white-space: nowrap; }
+  .deck-new-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); }
+  .deck-new-card { gap: 8px; padding: 8px 10px; }
+  .deck-new-step { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .deck-new-foot .deck-ed-btn { flex: 1 1 0; min-width: 0; }
+}
+
+/* The plus on an empty key: under a mouse, after a first tap, and always on the first key of an empty Deck. */
+.deck-key.is-empty.can-add { cursor: pointer; }
+.deck-key.can-add::after {
+  content: ''; position: absolute; inset: 0; margin: auto; width: 34%; aspect-ratio: 1; opacity: 0;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  color: #e7e9ee; transition: opacity .15s ease;
+}
+.deck-key.can-add.is-armed::after { opacity: 1; }
+.deck-key.can-add.is-armed { border-color: var(--accent); }
+.deck-grid > .deck-key.can-add.is-first:first-child::after { opacity: .7; }
+@media (hover: hover) { .deck-key.can-add:hover::after { opacity: .85; } }
+@media (prefers-reduced-motion: reduce) { .deck-key.can-add::after { transition: none; } }

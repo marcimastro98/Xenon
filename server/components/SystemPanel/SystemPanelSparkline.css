@@ -237,3 +237,56 @@ body.low-power-gpu .stat-spark-area, body.low-power-gpu .stat-spark-glow, body.l
   text-overflow: ellipsis;
   display: none;
 }
+
+/* ── A short card keeps its number ───────────────────────────
+   The rows share the tile's height, and with a larger interface scale the share is less than the
+   label over the value: the number was cut through the middle. A card with no room for two lines
+   puts them on one, label left and value right, and gives the chart what is left. Under that it
+   stops shrinking and the block scrolls. A stacked page (PhoneViewWidgets.css) gives each card
+   its natural height instead, and a card in Edit shows its keys in place of the number. */
+:root:not(.is-stacked) body:not([data-panel]):not(.layout-editing) .side-panel {
+  .system-block { overflow: hidden auto; }
+  .system-grid { grid-auto-rows: minmax(32px, 1fr); min-height: min-content; }
+  .stat-box { container: stat-box / size; }
+}
+@container stat-box (max-height: 66px) {
+  .stat-detail { display: none; }
+}
+@container stat-box (max-height: 47px) {
+  .stat-head { padding-right: 58px; min-height: 16px; align-items: center; }
+  .stat-head > :first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .stat-head:has(+ .stat-row-bw) { padding-right: 210px; }
+  .stat-row { position: absolute; top: 8px; right: 10px; height: 16px; align-items: center; }
+  .stat-value { margin: 0; line-height: 16px; }
+  .stat-row-bw { flex-direction: row; justify-content: flex-end; gap: 12px; width: auto; }
+}
+@container stat-box (max-height: 47px) and (max-width: 230px) {
+  .stat-head-value, .stat-head-name { display: none; }
+}
+/* Two short cards side by side in a narrow tile: the number gives the name its room. */
+@container stat-box (max-height: 47px) and (max-width: 140px) {
+  .stat-head { padding-right: 44px; letter-spacing: 0; }
+  .stat-row { right: 8px; gap: 2px; }
+  .stat-value { font-size: 16px; letter-spacing: 0; }
+  .stat-unit { font-size: 11px; }
+  /* No room for the name, the number and these: the name says what the number is. */
+  .stat-head-temp, .disk-cycle-btn { display: none !important; }
+  /* Down over up, in the chart's place. */
+  .stat-head:has(+ .stat-row-bw) { padding-right: 80px; }
+  .stat-row-bw { flex-direction: column; top: 50%; translate: 0 -50%; height: auto; gap: 3px; align-items: flex-end; }
+  .stat-row-bw ~ .stat-track { display: none; }
+  .bw-line { gap: 3px; }
+  .bw-icon { width: 10px; height: 10px; }
+  .bw-value { font-size: 13px; }
+  .bw-unit { font-size: 10px; }
+}
+@container stat-box (max-height: 47px) and (max-width: 90px) {
+  .stat-head { margin-left: -3px; padding-right: 37px; }
+  .stat-row { right: 7px; }
+  .stat-value { font-size: 14px; }
+}
+@container stat-box (max-height: 26px) {
+  .stat-track { display: none; }
+  .stat-head { margin-block: auto; }
+  .stat-row { top: calc(50% - 8px); }
+}

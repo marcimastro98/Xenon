@@ -1,0 +1,30 @@
+{
+  "note": "What tools/fit-check finds and is left on purpose: finding, then why.",
+  "known": {
+    "weather: gone .weather-hour-time": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather: gone .weather-hour-temp": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather: gone .weather-hour-rain": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather: gone .weather-fc-day": "The days that do not fit are left out whole, on purpose: the list shows as many as the height takes, never half of one.",
+    "weather: gone .weather-fc-min": "The days that do not fit are left out whole, on purpose: the list shows as many as the height takes, never half of one.",
+    "weather: gone .weather-fc-max": "The days that do not fit are left out whole, on purpose: the list shows as many as the height takes, never half of one.",
+    "weather-stale: gone .weather-hour-time": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather-stale: gone .weather-hour-temp": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather-stale: gone .weather-hour-rain": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather-rain: gone .weather-hour-time": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather-rain: gone .weather-hour-temp": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather-rain: gone .weather-hour-rain": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather-week: gone .weather-hour-time": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather-week: gone .weather-hour-temp": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather-week: gone .weather-hour-rain": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather-night: gone .weather-hour-time": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather-night: gone .weather-hour-temp": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "weather-night: gone .weather-hour-rain": "The hours that do not fit are left out whole, on purpose: the row shows as many as the width takes, never half of one.",
+    "lyrics: gone .lyv-w": "The lines above and below the one being sung move on one track behind a fading mask, by design: half a line there is the movement.",
+    "lyrics: gone key .lyv-line": "The lines above and below the one being sung move on one track behind a fading mask, by design: half a line there is the movement.",
+    "lyrics: below .lyv-w": "The lines above and below the one being sung move on one track behind a fading mask, by design: half a line there is the movement.",
+    "lyrics: below key .lyv-line": "The lines above and below the one being sung move on one track behind a fading mask, by design: half a line there is the movement.",
+    "msg-stage: below .bm-stage-title": "The poster title is set tighter than its own letters (line height 0.92): the box is cut, the letters are whole.",
+    "msg-stage-text: below .bm-stage-title": "The poster title is set tighter than its own letters (line height 0.92): the box is cut, the letters are whole.",
+    "deck-editor-presets: dots .deck-ed-preset-chip": "The name is the one the person gave the preset: past the width of the panel it is shortened, and the tooltip has it whole."
+  }
+}

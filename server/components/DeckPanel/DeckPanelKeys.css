@@ -62,6 +62,14 @@
   }
 }
 
+/* A finger or a mouse drag turns the pages (js/deck/page-swipe.js): up and down still scroll what is around. */
+.deck-well.has-pages { touch-action: pan-y; }
+.deck-well.is-swiping { overflow: hidden; cursor: grabbing; }
+.deck-well.is-swiping > .deck-grid { will-change: transform; }
+.deck-well.is-swiping > .deck-grid > .deck-key:active { transform: none; filter: none; }   /* the mouse holds the page, not the key */
+.deck-well.is-settling > .deck-grid { transition: transform .22s cubic-bezier(.22, .8, .3, 1); }
+.deck-grid.is-beside { position: absolute; box-sizing: border-box; }
+
 /* ── The LCD key cap ──────────────────────────────────────────────── */
 .deck-key {
   position: relative; min-height: 0; min-width: 0;

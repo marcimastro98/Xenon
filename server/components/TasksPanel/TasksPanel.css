@@ -3,7 +3,8 @@
   flex-direction: column;
   padding: 14px 14px 12px;
   gap: 10px;
-  overflow: hidden;
+  overflow: hidden auto; /* a short tile scrolls to its controls */
+  scrollbar-width: none;
 }
 
 /* ── Header ──────────────────────────────────────────────── */

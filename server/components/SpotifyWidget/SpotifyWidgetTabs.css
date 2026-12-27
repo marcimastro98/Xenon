@@ -28,7 +28,7 @@
 /* ── Internal tabs ──────────────────────────────────────────────── */
 .sp-tabs {
   position: relative; z-index: 1; flex: 0 0 auto;
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 4px; overflow-x: auto; scrollbar-width: none;
   padding: 3px; border-radius: 11px;
   background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
 }
@@ -192,3 +192,10 @@
   .sp-vol { display: none; }
   .sp-now-panel { gap: 7px; }
 }
+
+/* Not linked in a short tile: the empty player says nothing the notice above it does not. */
+@container spw (max-height: 300px) { .sp-wrap.sp-off > .sp-now.is-empty { display: none; } }
+/* The smallest tile: the cover makes room for the five keys and the title. */
+@container spw (max-width: 240px) { .sp-now .sp-now-art { display: none; } }
+/* Longer words than the column takes: the tabs go on a second line. */
+@container spw (max-width: 240px) { .sp-tabs { display: flex; flex-wrap: wrap; } .sp-tab { flex: 1 1 auto; } }

@@ -48,6 +48,7 @@
    it pinned the footnotes to the bottom edge with a void between them and the
    fans, which read as two unrelated blocks. It still shrinks-and-scrolls when
    the fans overflow — it is the only child allowed to shrink. */
+@container fanw (max-height: 200px) { .fanw-wrap .fanw-note { display: none; } } /* the footnote goes before the fans */
 .fanw-scroll { flex: 0 1 auto; min-height: 0; overflow: hidden auto;
   display: flex; flex-direction: column; gap: 10px; }
 
@@ -59,7 +60,7 @@
 /* Rows flow into columns on wide tiles (auto-fill keeps every column the same
    width even when one group has a single fan). 230px floor: the name is the
    identification — three cramped columns that truncate every label defeat it. */
-.fanw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.fanw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 6px; }
 
 /* Working-hard scale: calm green → yellow → orange → red → violet at full tilt.
    A stopped fan is deliberately colourless and dimmed — "nothing here" at a glance. */
@@ -175,3 +176,4 @@ button.fanw-air:hover, button.fanw-air:focus-visible { background: rgba(255,255,
   .fanw-scroll:not([data-fans="many"]) .fanw-name-text { font-size: clamp(14.5px, calc(1.6cqh * var(--xe-cu, 1)), 20px); }
   .fanw-scroll:not([data-fans="many"]) .fanw-val b { font-size: clamp(22px, calc(3cqh * var(--xe-cu, 1)), 40px); }
 }
+@container fanw (max-width: 210px) { .fanw-name .fanw-pencil, .fanw-row .fanw-glyph { display: none; } } /* the name before its drawings */

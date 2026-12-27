@@ -151,7 +151,7 @@ const DEFAULT_GET_MUTATORS = new Set([
   '/api/mcp/dev/report', '/api/mcp/dev/revoke', '/api/mcp/dev/connect',
   '/disk/scan', '/disk/scan/cancel', '/disk/clean', '/disk/clean/cancel', '/disk/reveal', '/api/disk/advisor',
   '/api/devclean/run', '/api/devclean/compact', '/api/features/devclean/unlock',
-  '/spotlight/claimed', '/deck/shortcut-claim', '/deck/client-step', '/deck/press', '/tiles/play-claim', '/layers/host', '/layers/desk', '/api/screenshot', '/api/screenshot/monitor',
+  '/spotlight/claimed', '/deck/shortcut-claim', '/deck/client-step', '/deck/press', '/deck/app-pick', '/deck/apps', '/tiles/play-claim', '/layers/host', '/layers/desk', '/api/screenshot', '/api/screenshot/monitor',
   '/api/remote-access/enable', '/api/remote-access/pair', '/api/remote-access/pair/cancel',
   '/api/remote-access/redeem', '/api/remote-access/rename', '/api/remote-access/revoke',
   '/api/remote-access/revoke-all',

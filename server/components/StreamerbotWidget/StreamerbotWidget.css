@@ -11,21 +11,21 @@
   position: relative; box-sizing: border-box;
   width: 100%; height: 100%; min-height: 0;
   padding: 13px 15px; display: flex; flex-direction: column; gap: 9px;
-  overflow: hidden; border-radius: inherit;
+  overflow: hidden auto; scrollbar-width: none; border-radius: inherit;   /* only the smallest tile has anything to scroll */
   background:
     radial-gradient(125% 95% at 100% -12%, rgba(var(--sbw), 0.18), transparent 55%),
     radial-gradient(100% 70% at 0% 112%, rgba(var(--sbw), 0.07), transparent 60%);
 }
 
 /* ── Header ─────────────────────────────────────────────────────── */
-.sbw-head { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; min-width: 0; }
+.sbw-head { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto; min-width: 0; }
 .sbw-brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .sbw-logo { display: inline-flex; flex: 0 0 auto; color: rgb(var(--sbw)); }
 .sbw-logo svg { width: 18px; height: 18px; }
 .sbw-title { font-size: 0.92rem; font-weight: 900; letter-spacing: 0.01em; color: var(--text, #e7e9ee); white-space: nowrap; }
 .sbw-pill {
   display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
-  max-width: 55%; padding: 3px 10px; border-radius: 999px;
+  max-width: 100%; padding: 3px 10px; border-radius: 999px;
   font-size: 0.62rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
   color: #9aa3a0; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
 }
@@ -60,12 +60,12 @@ body.overlay-frozen .sbw-pill.is-live .sbw-pill-dot::after { animation-play-stat
 /* ── Internal tabs ──────────────────────────────────────────────── */
 .sbw-tabs {
   position: relative; z-index: 1; flex: 0 0 auto;
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+  display: flex; flex-wrap: wrap; gap: 4px;
   padding: 3px; border-radius: 11px; margin-bottom: 2px;
   background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
 }
 .sbw-tab {
-  display: inline-flex; align-items: center; justify-content: center;
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center;
   min-height: 30px; padding: 5px 8px; border-radius: 8px; cursor: pointer;
   font: inherit; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.01em;
   color: var(--text-dim, #8b91a1); background: transparent; border: 0;

@@ -164,6 +164,8 @@
   color: rgb(var(--accent-rgb)); background: rgba(var(--accent-rgb), 0.12); border: 1px solid rgba(var(--accent-rgb), 0.32);
 }
 .sh-empty-btn:active { transform: scale(0.97); }
+/* A short tile keeps the words and the key, not the drawing. */
+@container shw (max-height: 240px) { .sh-empty { padding: 0 8px; gap: 8px; } .sh-empty-ico { display: none; } .sh-empty-msg { max-width: none; } }
 
 /* ── Settings → Smart Home (connect card + device picker) ───────── */
 .sh-set-card { display: flex; flex-direction: column; gap: 11px; }

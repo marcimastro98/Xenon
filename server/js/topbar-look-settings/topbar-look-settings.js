@@ -32,13 +32,15 @@
     { key: 'colonBlink', type: 'toggle', label: 'tbl_colon_blink' },
   ];
   const keeperNote = (side) => () => (keeperSides().includes(side) ? 'tbl_rail_keeps' : '');
-  const RAIL_ROWS = [
-    { key: 'railLeft', label: 'tbl_rail_left', note: keeperNote('left'), values: seg('tbl_rail_', L.CHOICES.railLeft) },
-    { key: 'railRight', label: 'tbl_rail_right', note: keeperNote('right'), values: seg('tbl_rail_', L.CHOICES.railRight) },
-    { key: 'railAlign', label: 'tbl_rail_align', values: seg('tbl_rail_align_', L.CHOICES.railAlign) },
+  const RAIL_PLACE_ROWS = [
+    { key: 'railLeft', label: 'tbl_rail_left', type: 'toggle', on: 'show', off: 'off', note: keeperNote('left') },
+    { key: 'railRight', label: 'tbl_rail_right', type: 'toggle', on: 'show', off: 'off', note: keeperNote('right') },
+    { key: 'railAlign', label: 'tbl_rail_align', values: seg('tbl_rail_align_', ['top', 'center', 'bottom']) },
+  ];
+  const RAIL_HIDE_ROWS = [
     { key: 'railMotion', label: 'tbl_rail_motion', values: seg('tbl_rail_motion_', L.CHOICES.railMotion) },
     { key: 'railDelay', type: 'range', label: 'tbl_rail_delay', min: 3, max: 60, step: 1, unit: ' s', when: autoHide },
-    { key: 'railPeek', label: 'tbl_rail_peek', hint: 'tbl_rail_peek_hint', values: seg('tbl_rail_peek_', L.CHOICES.railPeek), when: autoHide },
+    { key: 'railPeek', label: 'tbl_rail_peek', values: seg('tbl_rail_peek_', L.CHOICES.railPeek), when: autoHide },
   ];
   const NOTIFY_ROWS = [
     { key: 'toastPlace', type: 'select', label: 'tbl_toast_place', hint: 'tbl_toast_place_hint', values: seg('tbl_toast_', L.CHOICES.toastPlace) },
@@ -52,7 +54,7 @@
     const actions = typeof hubSettings !== 'undefined' && hubSettings && hubSettings.topbarClock
       ? hubSettings.topbarClock.actions : null;
     if (!Array.isArray(actions)) return ['right'];
-    return actions.filter((a) => a && L.RAIL_KEEPERS.includes(a.id)).map((a) => a.side);
+    return actions.filter((a) => a && L.RAIL_KEEPERS.includes(a.id)).map((a) => window.TopbarMinimalBarButtons.sideOf(a, hubSettings.topbarStyle === 'minimal'));
   }
 
   function text(tag, key, cls) {
@@ -114,15 +116,22 @@
     return box;
   }
 
+  // `on` and `off`: the two values it writes, true and false when the row names none. A row whose
+  // note speaks (a side that must stay) is on and cannot be switched off; the note says why.
   function toggle(row) {
+    const { on = true, off = false } = row;
     const box = document.createElement('label');
     box.className = 'settings-toggle-row full';
     const input = document.createElement('input');
     input.className = 'settings-check';
     input.type = 'checkbox';
-    input.addEventListener('change', () => set({ [row.key]: input.checked }));
+    input.addEventListener('change', () => set({ [row.key]: input.checked ? on : off }));
     box.append(input, labelLine(row));
-    box._tbSync = (l) => { input.checked = l[row.key] === true; };
+    box._tbSync = (l) => {
+      const locked = !!row.note?.(l);
+      input.disabled = locked;
+      input.checked = locked || l[row.key] === on;
+    };
     return box;
   }
 
@@ -224,7 +233,8 @@
   // once their panel is closed they drop out of the list.
   function mountInto(host, kind) {
     if (kind === 'presets') mountPresets(host);
-    else if (kind === 'rails') mountRows(host, RAIL_ROWS);
+    else if (kind === 'rails-place') mountRows(host, RAIL_PLACE_ROWS);
+    else if (kind === 'rails-hide') mountRows(host, RAIL_HIDE_ROWS);
     sync();
   }
 
@@ -233,7 +243,7 @@
     if (!L || !document.getElementById('settings-topbar-look')) return;
     mountPresets(document.getElementById('tbl-presets'));
     mount('tbl-custom-rows', CUSTOM_ROWS);
-    mount('tbl-rail-rows', RAIL_ROWS);
+    mount('tbl-rail-rows', [...RAIL_PLACE_ROWS, ...RAIL_HIDE_ROWS]);
     mount('tbl-clock-rows', CLOCK_ROWS);
     mount('tbl-notify-rows', NOTIFY_ROWS);
     for (let i = mounted.length - 1; i >= 0; i -= 1) if (!mounted[i][0].isConnected) mounted.splice(i, 1);

@@ -198,6 +198,7 @@
 /* Sections are told apart by their name and the room around them: the sheet is the
    only frame, a box per section would be boxes in boxes. */
 .deck-ed-field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.deck-ed-field[hidden] { display: none; }
 .deck-ed-label { font-size: 13px; font-weight: 700; color: var(--ded-muted); }
 .deck-ed-input {
   width: 100%; box-sizing: border-box; min-height: 40px; padding: 9px 11px;

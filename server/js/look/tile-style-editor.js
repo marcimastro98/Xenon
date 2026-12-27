@@ -27,7 +27,7 @@
     successColor: ['success', '--color-success'], warningColor: ['warning', '--color-warn'],
     dangerColor: ['danger', '--color-danger'], infoColor: ['info', '--color-info'],
   };
-  const EFFECTS = ['panelAlpha', 'radius', 'glassBlur', 'glassSaturate', 'borderStrength', 'shadowStrength'];
+  const EFFECTS = ['panelAlpha', 'radius', 'glassBlur', 'glassSaturate', 'borderStrength', 'shadowStrength', 'scale'];
   const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
   const Model = (typeof window !== 'undefined' && window.TileStyleDecorModel)
     || (typeof require === 'function' ? require('./tile-style-decor-model.js') : null);

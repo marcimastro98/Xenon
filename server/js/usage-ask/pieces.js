@@ -232,9 +232,17 @@
     try { return new URLSearchParams(window.location.search).get('shell') === 'main'; } catch { return false; }
   }
 
+  // Back from the first step: the question's own nodes again.
+  function putBack(overlay, question, total) {
+    overlay.querySelector('.ua-right').replaceChildren(...question);
+    overlay.querySelector('.ua-head h2').textContent = tr('usage_ask_title', 'How do you want to use Xenon?');
+    /** @type {HTMLElement} */ (overlay.querySelector('.ua-left')).inert = false;
+    stepMark(overlay, 1, total);
+  }
+
   window.UsageAskPieces = {
     TITLE, plan, tr, el, current, displays, subLine, keyStep, leavesForDriver, placeSwitch,
     screenChoice, stepDots, backButton, stepMark, stepsAfter, keyDue, otherWays, inBrowser, choiceRow,
-    paintRows, meetBit,
+    paintRows, meetBit, putBack,
   };
 })();

@@ -164,6 +164,8 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .bm-scrim, .rn-corner
 .clock-bit[hidden] { display: none; }
 .clock-bit .bm-card.is-face { position: static; width: 34px; height: 32px; }
 .clock-bit .bm-card.is-face .bm-bit { width: 34px; height: 32px; }
+/* A phone's bar has no room for it beside the city: the sun and the degrees stay. */
+.is-phone .topbar .clock-meta:has(> .clock-bit:not([hidden]) > *) .weather-place { display: none; }
 .bm-face:focus-visible { outline: 2px solid var(--wn-main); outline-offset: 1px; border-radius: 8px; }
 .clock-bit .bm-face { animation: bm-face-in 0.34s cubic-bezier(0.22, 1.15, 0.36, 1) backwards; }
 @keyframes bm-face-in { from { opacity: 0; transform: translateY(-6px) scale(0.6); } }

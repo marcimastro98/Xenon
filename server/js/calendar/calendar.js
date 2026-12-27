@@ -78,7 +78,8 @@
     const spaceBelow = vh - r.bottom - gap - m;
     const placeBelow = h <= spaceBelow || spaceBelow >= r.top - gap - m;
     dd.style.left = Math.max(m, Math.min(r.left, vw - m - w)) + 'px';
-    dd.style.top = (placeBelow ? r.bottom + gap : r.top - gap - h) + 'px';
+    // A window too low for both sides keeps the whole list in view.
+    dd.style.top = Math.max(m, Math.min(placeBelow ? r.bottom + gap : r.top - gap - h, vh - m - h)) + 'px';
   }
 
   function _labelTp() {
@@ -146,6 +147,8 @@
     _tpDropdown.addEventListener('keydown', _onTpKey);
     _tpDropdown.addEventListener('focusout', _onTpFocusOut);
   }
+
+  window.addEventListener('resize', () => { if (_tpOpen) _positionTp(); });
 
   // close on outside click
   document.addEventListener('click', function (e) {

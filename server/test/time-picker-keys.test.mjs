@@ -31,7 +31,7 @@ function rig(time = '09:30') {
   const dd = node('div', 'time-picker-dropdown', wrap);
   for (const id of ['tp-hours', 'tp-minutes']) node('div', id, dd);
   const after = node('select', 'event-reminder', document.body);
-  const window = {};
+  const window = { addEventListener() {} };
   const box = {
     window, document,
     $: (id) => document.getElementById(id),

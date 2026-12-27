@@ -108,7 +108,7 @@ body.low-power-gpu .deck-key.anim-shift .deck-key-anim::before { animation: none
 }
 .deck-dots { display: flex; gap: 6px; align-items: center; }
 .deck-dots i {
-  width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.18);
+  width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--text, #e7e9ee) 26%, transparent);
   transition: width .2s ease, background .2s ease, box-shadow .2s ease;
 }
 .deck-dots i.active {

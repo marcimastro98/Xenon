@@ -259,7 +259,7 @@ body.low-power-gpu .deck-key.is-on .deck-key-onfx { animation: none; }
 .deck-asw .deck-ed-addstep { flex: 0 0 auto; align-self: flex-start; }
 .deck-asw .deck-ed-actions { padding: 12px 0 0; }
 .deck-pmenu-add.is-on { color: var(--accent, #2b6cff); }
-.deck-pmenu-maker { display: block; text-align: center; text-decoration: none; }
+.deck-pmenu-maker { text-decoration: none; }
 
 /* Accent preset palette */
 .deck-ed-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 6px; }   /* ≥32px: finger-sized swatches */

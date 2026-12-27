@@ -293,7 +293,7 @@ body.low-power-gpu .grid-stack-item[data-tile-thin][data-tile-glass] { --panel-a
   border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none;
 }
 /* A narrow tile keeps the icons and drops the one label. */
-@container (max-width: 250px) { .gs-bar-label { display: none; } }
+@container (max-width: 390px) { .gs-bar-label { display: none; } }
 /* The grip pill sits just under the bar, on the content it moves. */
 .layout-editing .gs-edit-grip { top: 46px; }
 /* A tile under the Minimal island has its content (and so its edit bar) pushed

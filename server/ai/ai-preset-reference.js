@@ -25,7 +25,7 @@ const THEME_ENUMS = Object.freeze({ appearance: ['dark', 'light', 'auto'], style
 const BG_STATIC_STYLES = Object.freeze(['none', 'nebulosa', 'prisma', 'halo', 'dusk']);
 const ISLAND_ALIGNS = Object.freeze(['center', 'left', 'right']);
 const SCENE_ALIGNS = Object.freeze(['left', 'center', 'right']);
-const TILE_STYLE_RANGES = Object.freeze({ panelAlpha: [0, 1], radius: [0, 2], glassBlur: [0, 40], glassSaturate: [100, 220], borderStrength: [0, 2], shadowStrength: [0, 2] });
+const TILE_STYLE_RANGES = Object.freeze({ panelAlpha: [0, 1], radius: [0, 2], glassBlur: [0, 40], glassSaturate: [100, 220], borderStrength: [0, 2], shadowStrength: [0, 2], scale: [0.8, 2] });
 const TILE_STYLE_COLORS = Object.freeze(['accent', 'panel', 'text', 'mutedText', 'surfaceAlt', 'controlColor', 'lineColor', 'accentText', 'successColor', 'warningColor', 'dangerColor', 'infoColor']);
 const HEX = '#rrggbb';
 const THEME_EXAMPLE = Object.freeze({ appearance: 'dark', autoPalette: false, accent: '#8b6cff', background: '#0b0a12', text: '#ecebf5', panelAlpha: 0.86, uiRoundness: 1.4 });
@@ -142,7 +142,7 @@ const REF = {
       fields: {
         look: barLookFields(Object.keys(TopbarLook.DEFAULTS).filter((k) => k !== 'version')),
         style: TopbarShare.STYLES.join('|'),
-        clock: { align: ISLAND_ALIGNS.join('|'), items: '[{id, hidden}] ids: ' + clock.items.map((i) => i.id).join(', '), actions: '[{id, hidden, side: left|right}] ids: ' + clock.actions.map((a) => a.id).join(', '), pageLabels: 'boolean' },
+        clock: { align: ISLAND_ALIGNS.join('|'), items: '[{id, hidden}] ids: ' + clock.items.map((i) => i.id).join(', '), actions: '[{id, hidden, side: left|right|bar (bar = inside the Minimal capsule)}] ids: ' + clock.actions.map((a) => a.id).join(', '), pageLabels: 'boolean' },
         rails: '{left: boolean, right: boolean}', railsAutoHide: 'boolean',
       },
       notes: ['look is required (may be {}). Settings and Edit dashboard always stay visible.'],

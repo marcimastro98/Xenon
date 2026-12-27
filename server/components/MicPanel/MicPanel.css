@@ -226,3 +226,24 @@ body.low-power-gpu .ring2 { animation-play-state: paused; }
   justify-content: center;
   overflow: visible;
 }
+
+/* A low tile: the state, the key and the level sit side by side; one low and narrow keeps the state over
+   the key, and leaves the level to a larger tile. The Liquid mixer has its own (LiquidMixer.css). */
+@container micpanel (max-height: 215px) {
+  :root:not([data-style="liquid"]) .mic-panel .mic-mixer { grid-area: 1 / 1 / -1 / -1; display: flex; align-items: center; justify-content: center; gap: 18px; min-width: 0; max-width: 100%; }
+  :root:not([data-style="liquid"]) .mic-panel .mic-key { display: flex; align-items: center; gap: 18px; min-width: 0; }
+  :root:not([data-style="liquid"]) .mic-panel .mic-head { width: auto; }
+  :root:not([data-style="liquid"]) .mic-panel .mic-context { width: auto; font-size: 12px; }
+  :root:not([data-style="liquid"]) .mic-panel .btn-wrap { width: 72px; height: 72px; }
+  :root:not([data-style="liquid"]) .mic-panel .mic-btn { width: 54px; height: 54px; }
+  :root:not([data-style="liquid"]) .mic-panel .mic-vol { flex-direction: row; width: auto; padding: 8px 10px; }
+  :root:not([data-style="liquid"]) .mic-panel .mic-vol-track { height: 72px; }
+  :root:not([data-style="liquid"]) .mic-panel .mic-vol-slider { width: 72px; }
+  :root:not([data-style="liquid"]) .mic-panel .mic-vol-label { display: none; }
+}
+@container micpanel (max-height: 215px) and (max-width: 420px) {
+  :root:not([data-style="liquid"]) .mic-panel .mic-key { flex-direction: column; gap: 4px; }
+  :root:not([data-style="liquid"]) .mic-panel :is(.mic-vol, .mic-context) { display: none; }
+}
+@container micpanel (max-height: 112px) { :root:not([data-style="liquid"]) .mic-panel :is(.ring, .ring2, .glow) { display: none; } }
+@container micpanel (max-height: 112px) { :root:not([data-style="liquid"]) .mic-panel .btn-wrap { width: 54px; height: 54px; } }

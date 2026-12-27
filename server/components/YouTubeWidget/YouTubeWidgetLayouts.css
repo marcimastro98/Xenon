@@ -16,7 +16,7 @@
    stretching a few rows across empty space. */
 .yt-list {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   align-content: start; gap: 6px;
 }
 .yt-list::-webkit-scrollbar { width: 6px; }
@@ -88,6 +88,19 @@
   .yt-wrap[data-view="normal"] .yt-cards:has(> .yt-card--player:not(.is-vacant)):has(> .yt-card--library[data-system-card-hidden="true"]) {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Too short for a picture with its keys under it: they stand beside it, then the list. */
+@container ytw (min-width: 620px) and (max-height: 210px) {
+  .yt-wrap:is([data-view="normal"], [data-view="cinema"]) .yt-cards:has(> .yt-card--player:not(.is-vacant)) {
+    --yt-low: min(calc(100cqh * 16 / 9), 30cqw);
+    display: grid; overflow: hidden; gap: 10px 14px;
+    grid-template-columns: calc(var(--yt-low) + 242px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  }
+  .yt-wrap:is([data-view="normal"], [data-view="cinema"]) .yt-cards:has(> .yt-card--player:not(.is-vacant)) > .yt-card--player { flex-direction: row; align-items: center; gap: 12px; min-height: 0; }
+  .yt-wrap:is([data-view="normal"], [data-view="cinema"]) .yt-cards:has(> .yt-card--player:not(.is-vacant)) > .yt-card--player .yt-stage-wrap { flex: 0 0 var(--yt-low); height: calc(var(--yt-low) * 9 / 16); min-height: 0; }
+  .yt-wrap:is([data-view="normal"], [data-view="cinema"]) .yt-cards:has(> .yt-card--player:not(.is-vacant)) > .yt-card--player .yt-bar { flex: 1 1 0; max-height: 100%; overflow: hidden auto; scrollbar-width: none; align-content: flex-start; }
+  .yt-wrap:is([data-view="normal"], [data-view="cinema"]) .yt-cards:has(> .yt-card--player:not(.is-vacant)) > .yt-card--player .yt-now { order: -1; flex: 1 0 100%; padding: 0; }
 }
 
 /* ── Cinema: the video and the list, side by side ─────────────────────────── */
@@ -201,3 +214,5 @@ body.yt-expanded .yt-tile-expanded {
   .yt-wrap.is-overlay .yt-bar,
   .yt-wrap.is-overlay .yt-card--player::after { transition: none; }
 }
+/* A row in the narrowest tile gives its picture's width to the title. */
+@container ytw (max-width: 230px) { .yt-row .yt-row-art { width: 48px; height: 27px; } .yt-row .yt-row-dur { display: none; } .yt-row .yt-row-name { overflow-wrap: anywhere; } }

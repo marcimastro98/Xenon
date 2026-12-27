@@ -28,7 +28,7 @@
 .agy-top { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
 .agy-title { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.agy-faces { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--agy-well); box-shadow: inset 0 0 0 1px var(--agy-line); }
+.agy-faces { display: inline-flex; flex-wrap: wrap; padding: 3px; gap: 2px; border-radius: 10px; background: var(--agy-well); box-shadow: inset 0 0 0 1px var(--agy-line); }
 .agy-face {
   appearance: none; border: 0; background: transparent; cursor: pointer; min-height: 28px; padding: 0 10px;
   border-radius: 7px; font: inherit; font-size: 12px; font-weight: 650; color: var(--agy-2);
@@ -82,7 +82,7 @@
 .agy-dec-timer { font-variant-numeric: tabular-nums; }
 .agy-dec-acts { display: flex; gap: 8px; flex: 0 0 auto; }
 .agy-key {
-  position: relative; overflow: hidden; flex: 1 1 0; min-height: 46px; padding: 0 12px;
+  position: relative; overflow: hidden; flex: 1 1 0; min-width: min-content; min-height: 46px; padding: 0 12px;
   appearance: none; border: 0; border-radius: 10px; cursor: pointer; font: inherit; font-size: 14.5px; font-weight: 750;
   -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation;
 }
@@ -181,7 +181,13 @@
   .agy-stats { grid-template-columns: minmax(0, 1fr); }
   .agy-stat { flex-direction: row; justify-content: space-between; align-items: baseline; }
 }
+@container agy (max-height: 150px) { .agy-wrap { overflow: hidden auto; scrollbar-width: none; } .agy-wrap > * { flex-shrink: 0; } .agy-wrap .agy-body { flex: 0 0 auto; overflow: visible; } }
 @container agy (max-height: 260px) { .agy-pills, .agy-strip { display: none; } }
+/* A short tile with something to approve shows that whole, keys included. */
+@container agy (max-height: 420px) {
+  .agy-body:has(.agy-dec) :is(.agy-pills, .agy-strip) { display: none; }
+  .agy-decs { max-height: none; }
+}
 @media (pointer: coarse) {
   .agy-face, .agy-link-btn, .agy-refresh, .agy-stop, .agy-target, .agy-chip, .agy-pills .cs-trigger, .agy-sel, .agy-send { min-height: 44px; }
   .agy-refresh { width: 44px; }
