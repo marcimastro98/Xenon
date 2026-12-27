@@ -250,7 +250,8 @@
         "supporter",
         "on-screen"
       ],
-      "version": "1.0.0",
+      "version": "1.0.1",
+      "changelog": "Uses less of the PC while it is on screen. It looks the same.",
       "pkgId": "strip-chart",
       "appVersionMin": "5.0.0",
       "preview": {
@@ -261,7 +262,7 @@
       "shots": 4,
       "addedAt": "2026-11-30",
       "codeFile": true,
-      "updatedAt": "2026-12-01"
+      "updatedAt": "2026-12-27"
     },
     {
       "id": "fight-card",
