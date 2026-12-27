@@ -43,6 +43,7 @@ const APP_NAMES = {
   'com.apple.QuickTimePlayerX': 'QuickTime',
   'com.apple.Safari': 'Safari',
   'com.spotify.client': 'Spotify',
+  'com.tidal.desktop': 'TIDAL',
   'com.google.Chrome': 'Chrome',
   'com.microsoft.edgemac': 'Edge',
   'org.mozilla.firefox': 'Firefox',

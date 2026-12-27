@@ -66,6 +66,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **The top bar no longer covers the Deck's pencil.** With the Minimal top bar over a Deck, the button that edits the keys could end up under the bar, out of reach. The Deck's name and pencil now stay beside the bar, or below it when there is no room.
 - **The player shows the cover in small tiles too.** A narrow player tile with room for a small cover beside the title left it out.
 - **Show the dashboard no longer moves a window you placed yourself.** Choosing it from the Xenon icon next to the clock put an open dashboard window back in the middle of the screen, at its first size. Now it only comes to the front, where you left it.
+- **On a Mac the player calls TIDAL by its name.** Music playing in the TIDAL app was labelled "Desktop".
 
 ## [v5.5.0] - 25-12-2026
 
