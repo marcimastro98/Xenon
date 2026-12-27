@@ -38,7 +38,7 @@ body:not([data-panel]) .system-audio-pane:not([hidden]) {
    pane two rows side by side left no room for their names, so they stack. A short pane keeps
    them side by side, names cut, so a finger still reaches both without scrolling. */
 @container syspane (max-width: 359.98px) and (min-height: 300px) {
-  body:not(.tile-styling).layout-editing .system-audio-pane .device-section { grid-template-columns: 1fr; }
+  body:not(.tile-styling, .is-first-edit).layout-editing .system-audio-pane .device-section { grid-template-columns: 1fr; }
 }
 
 /* The app list carries the `hidden` attribute while nothing plays, and its own

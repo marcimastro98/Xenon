@@ -1,7 +1,7 @@
 // The address the engine listens on: this computer alone, or every network once paired devices
 // are let in.
 
-const { hub } = require('../settings/current.js');
+const door = require('./door.js');
 
 // Where to bind. Loopback ONLY by default.
 //
@@ -44,8 +44,7 @@ const BIND_SHARED = '0.0.0.0';
 
 function desiredBindHost() {
   if (BIND_HOST_ENV) return BIND_HOST_ENV;
-  const ra = hub.settings && hub.settings.remoteAccess;
-  return ra && ra.enabled === true ? BIND_SHARED : BIND_LOOPBACK;
+  return door.isOpen() ? BIND_SHARED : BIND_LOOPBACK;
 }
 
 const BIND_HOST = BIND_HOST_ENV || BIND_LOOPBACK;

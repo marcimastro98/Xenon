@@ -13,7 +13,8 @@
 (function () {
   const {
     el, t, GRAPH_W, GRAPH_H, HINT_LOW1, HINT_LOW01, HINT_FRAME, stat, num, graphPath, duration,
-    lastText, benchText, tempText, rig, paintRig, onStutterWhy, onExclusiveHint, onFpsAccess,
+    lastText, benchText, tempText, rig, paintRig, fpsOff, idleText, onStutterWhy, onExclusiveHint,
+    onFpsAccess,
   } = window.PerfWidgetSays;
   const api = apiJson;      // fetch → JSON, null on failure (utils.js)
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -81,6 +82,9 @@
 
     const pc = rig();   // the PC, before a game (says.js)
     wrap.append(head, main, svg, pc.box, state, hw);
+    // The one key that turns the frame rate on, while it is off. Not on a phone (the PC does it)
+    // and not over a game, where nothing can be pressed.
+    if (!overGame() && !window.SensorAccess.away()) state.after(window.SensorAccess.setupKey(t('fps_turn_on', 'Turn on FPS'), 'sa-btn perfw-key'));
     mount.replaceChildren(wrap);
     // Over a game the window is cut to the words, and they have nothing to press, so
     // clicks go through them to whatever lies under (js/layers/layer-host.js).
@@ -96,25 +100,6 @@
 
   const curLang = () => (typeof lang === 'string' ? lang : '');
 
-  function idleText() {
-    const platform = sys && sys.platform;
-    if (platform === 'darwin') return t('perf_mac', 'A Mac cannot measure the frame rate of other apps.');
-    if (platform === 'linux') return t('perf_linux', 'Start the game with MangoHud to see its frame rate.');
-    // A game runs but draws no readable frames: the cause the server named, with
-    // what to do. Nothing is said for its first seconds (a loading screen), until
-    // the stream adds `quiet` (server/performance/perf-stream.js).
-    if (runningGame()) {
-      if (perf.reader === false) return t('perf_no_reader', 'Install PresentMon in Settings to see its frame rate.');
-      if (perf.access === 'signin') return t('perf_fps_signin', 'Sign out of Windows and back in to see its frame rate.');
-      if (perf.access === 'rights') return t('perf_fps_rights', 'Allow FPS in Settings to see its frame rate.');
-      if (perf.stopping === true) return t('perf_fps_stopping', 'The FPS reader keeps stopping. Restart the PC; if it goes on, report a bug in Settings.');
-      if (perf.behind === true) return t('perf_fps_behind', 'Another app is in front, and many games stop drawing behind it: bring the game to the front.');
-      if (perf.quiet === true) return t('perf_fps_quiet', 'No frames from it yet. If it stays blank, report a bug in Settings.');
-      return '';
-    }
-    return t('perf_idle', 'Start a game to see its frame rate.');
-  }
-
   // The game that runs while the reading is idle (server/performance/perf-stream.js `game`).
   function runningGame() {
     const g = perf.active !== true && typeof perf.game === 'string' ? perf.game.trim() : '';
@@ -122,7 +107,7 @@
   }
 
   function lastSession() {
-    const l = !overGame() && perf.active !== true && !runningGame() && perf.last;
+    const l = !overGame() && perf.active !== true && !runningGame() && !fpsOff(perf, sys) && perf.last;
     return l && typeof l === 'object' && Number(l.avgFps) > 0 ? l : null;
   }
 
@@ -164,6 +149,7 @@
     const src = on ? perf : (last || {});
     r.wrap.classList.toggle('is-idle', !on && !last);
     r.wrap.classList.toggle('is-last', !!last);
+    r.wrap.classList.toggle('is-off', fpsOff(perf, sys));
     r.wrap.classList.toggle('is-nofps', sys?.platform === 'darwin');
     const bench = on && perf.bench && typeof perf.bench === 'object' ? perf.bench : null;
     r.wrap.classList.toggle('is-bench', !!bench);
@@ -192,7 +178,7 @@
     // Elsewhere a stutter's cause comes first, then that exclusive full screen hides the overlay.
     const why = on && !overGame() ? (whyText() || (perf.exclusive === true ? t('excl_line', 'Exclusive full screen: no widgets over it') : '')) : '';
     r.wrap.classList.toggle('is-why', !!why);
-    r.state.textContent = overGame() ? '' : (on ? why : (last ? lastText(last) : idleText()));
+    r.state.textContent = overGame() ? '' : (on ? why : (last ? lastText(last) : idleText(perf, sys, runningGame())));
   }
 
   function paintSystem(r) {

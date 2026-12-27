@@ -848,6 +848,22 @@ test('pairing addresses put the home LAN first and APIPA last', () => {
   assert.deepEqual(ra.pairingAddresses(ifaces), ['192.168.1.42', '100.90.1.2', '169.254.10.1']);
 });
 
+// A PC with VirtualBox offered 192.168.56.1 in the QR code: it looks like the home's network, and no phone is on it.
+test('the address of a virtual adapter never comes before a real one', () => {
+  const card = (maker) => `${maker}:00:53:01`;
+  const at = (address, mac = card('00:00:5e')) => [{ address, mac, family: 'IPv4', internal: false }];
+  assert.deepEqual(ra.pairingAddresses({ 'VirtualBox Host-Only Network': at('192.168.56.1'), 'Wi-Fi': at('192.168.1.42') }), ['192.168.1.42', '192.168.56.1']);
+  assert.deepEqual(ra.pairingAddresses({ 'Ethernet 3': at('192.168.56.1', card('0A:00:27')), Ethernet: at('10.0.0.5') }), ['10.0.0.5', '192.168.56.1'], 'an ordinary name: its maker says it');
+  assert.deepEqual(ra.pairingAddresses({
+    'VMware Network Adapter VMnet8': at('192.168.80.1', card('00:50:56')), 'vEthernet (WSL (Hyper-V firewall))': at('172.20.0.1', card('00:15:5d')),
+    'Local Area Connection': at('100.90.1.2'), Ethernet: at('172.16.0.9'),
+  }), ['172.16.0.9', '100.90.1.2', '192.168.80.1', '172.20.0.1']);
+  assert.deepEqual(ra.pairingAddresses({ docker0: at('172.17.0.1'), virbr0: at('192.168.122.1'), bridge100: at('192.168.64.1'), enp3s0: at('10.1.1.4') })[0], '10.1.1.4');
+  assert.deepEqual(ra.pairingAddresses({ 'vEthernet (External)': at('192.168.1.7'), 'vEthernet (Default Switch)': at('172.30.0.1', card('00:15:5d')) }), ['192.168.1.7', '172.30.0.1'],
+    'the switch shared with the real card is the real network');
+  assert.deepEqual(ra.pairingAddresses({ Ethernet0: at('192.168.80.128', card('00:50:56')) }), ['192.168.80.128'], 'the only one there is, inside a virtual machine');
+});
+
 test('address discovery drops loopback and link-local, and node 18+ numeric families', () => {
   const ifaces = {
     a: [{ address: '10.0.0.5', family: 4, internal: false },

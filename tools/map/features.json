@@ -820,6 +820,7 @@
         "server/components/GreetingSplash/**",
         "server/components/FirstWidget/**",
         "server/assets/first-run/**",
+        "server/assets/phone/**",
         "server/js/first-run/**",
         "tools/first-run-journey/**",
         "tools/first-run-shots/**",

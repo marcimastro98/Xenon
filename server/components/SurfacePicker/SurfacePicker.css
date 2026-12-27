@@ -51,20 +51,8 @@ body.low-power-gpu .wn-look {
 .sp-bit { display: block; flex: none; width: 60px; aspect-ratio: 18 / 17; }
 .sp-bit .xbit { display: block; width: 100%; height: 100%; }
 
-/* Where the phone answer lands. A brief ring so the panel the user was sent to
-   is obviously the one they were sent to. */
-.ra-highlight {
-  animation: sp-point 2.4s ease both;
-  border-radius: 14px;
-}
-@keyframes sp-point {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); }
-  12%, 70% { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.55); }
-}
-
 /* Nothing here animates forever, so there is no infinite loop to pause — but the
    entrance still respects a user who asked for less motion. */
 @media (prefers-reduced-motion: reduce) {
   .sp-overlay { animation: none; }
-  .ra-highlight { animation: none; box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.5); }
 }

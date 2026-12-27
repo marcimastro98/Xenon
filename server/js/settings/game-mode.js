@@ -164,69 +164,23 @@ function syncSensorHistoryControls() {
 // via lighting-page.js into #settings-lighting-hub and persists through
 // /api/lighting/*. syncSettingsControls() calls window.LightingPage.init().
 
-// What this row says depends on which FPS reader the platform has.
+// Where the FPS in games come from, on Linux only. On Windows the one key at the top of
+// the page turns them on (js/system/sensor-access.js), and a Mac has no reader at all.
 //
-// Windows: PresentMon is a download Xenon performs itself, so the row offers the
-// button while it is missing. Once installed, the row stays only while Windows
-// still has to let Xenon read frame rates (fps-access.js), and says that step.
-//
-// Linux: MangoHud is a package from the distro AND a per-launch decision
-// (`mangohud %command%`), so there is no button to offer and the row stays
-// visible even when it is installed — because installing it is only half of
-// what the user has to do, and a row that vanishes on install would imply FPS
-// now appear on their own. Saying nothing here is how someone concludes the
-// FPS tile is broken.
+// MangoHud is a package from the distro AND a per-launch decision (`mangohud %command%`),
+// so there is no button to offer and the row stays visible even when it is installed —
+// because installing it is only half of what the user has to do, and a row that vanishes
+// on install would imply FPS now appear on their own. Saying nothing here is how someone
+// concludes the FPS tile is broken.
 async function refreshGameModeStatus() {
   const row = $('settings-gamemode-install-row');
   if (!row) return;
+  const data = await apiJson(SERVER + '/api/gamemode/status');
+  if (data) window.PerfHudRtss?.sync(data.rtss || null);
+  row.hidden = data?.fpsBackend !== 'mangohud';
   const note = $('settings-gamemode-note');
-  const btn = $('settings-gamemode-install');
-  try {
-    const res = await fetch(SERVER + '/api/gamemode/status');
-    if (!res.ok) throw new Error('status unavailable');
-    const data = await res.json();
-    window.PerfHudRtss?.sync(data.rtss || null);
-    // No frame-rate reader exists on this system (macOS): nothing to install, nothing to say.
-    if (data.fpsBackend === null) { row.hidden = true; return; }
-    if (data.fpsBackend === 'mangohud') {
-      const key = data.fpsAvailable ? 'settings_gamemode_mangohud_ready' : 'settings_gamemode_mangohud_missing';
-      if (note) { note.setAttribute('data-i18n', key); note.textContent = t(key); }
-      if (btn) btn.hidden = true;
-      row.hidden = false;
-      return;
-    }
-    // Installed is only half of it on Windows too: until Windows lets Xenon
-    // trace (fps-access.js), the counter stays empty. The row stays and says
-    // what is left, instead of vanishing as if the FPS were now on their way.
-    // 'rights', 'signin' or null (/api/sensor-service, fps-access.js).
-    const access = data.presentMonAvailable ? (await apiJson(SERVER + '/api/sensor-service'))?.fpsAccess : null;
-    const key = !data.presentMonAvailable ? 'settings_gamemode_need_tool'
-      : access === 'rights' ? 'settings_gamemode_need_access'
-        : access === 'signin' ? 'settings_gamemode_need_signin' : null;
-    if (!key) { row.hidden = true; return; }
-    if (note) { note.setAttribute('data-i18n', key); note.textContent = t(key); }
-    if (btn) btn.hidden = !!data.presentMonAvailable;
-    row.hidden = false;
-  } catch {
-    // If we can't tell, hide the button rather than nag — the server may be old.
-    row.hidden = true;
-  }
-}
-
-async function installPresentMon(btn) {
-  if (!btn) return;
-  btn.disabled = true;
-  setSettingsStatus('settings_gamemode_installing', 'ok');
-  try {
-    const res = await fetch(SERVER + '/api/gamemode/install-presentmon', { method: 'POST' });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) throw new Error('install failed');
-    setSettingsStatus('settings_gamemode_installed', 'ok');
-    await refreshGameModeStatus();
-    // The permission card at the top of the page exists only once PresentMon does.
-    window.SensorAccess?.initSettings?.();
-  } catch {
-    setSettingsStatus('settings_gamemode_install_failed', 'error');
-    btn.disabled = false;
-  }
+  if (row.hidden || !note) return;
+  const key = data.fpsAvailable ? 'settings_gamemode_mangohud_ready' : 'settings_gamemode_mangohud_missing';
+  note.setAttribute('data-i18n', key);
+  note.textContent = t(key);
 }

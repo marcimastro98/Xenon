@@ -2,6 +2,7 @@
    takes the question's place in the same column, with the same tokens (UsageAsk.css). */
 .uak { display: flex; flex-direction: column; }
 .uak:focus { outline: none; }
+.uak p { text-wrap: pretty; }
 .uak.is-done .uak-line { color: var(--sp-text); }
 
 .uak-keys {
@@ -60,7 +61,7 @@
 .uak-later:hover { background: var(--sp-well-hover); }
 .uak-later:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 2px; }
 .uak-acts { margin-top: clamp(16px, calc(3vh * var(--xe-vp, 1)), 28px); }
-.uak-acts > .uak-later { margin-top: 0; }
+.uak-acts > .uak-later { flex: 1; align-self: stretch; margin-top: 0; }
 
 @media (max-width: 900px) {
   .uak-key { min-width: 54px; height: 54px; padding: 0 14px; font-size: 19px; }

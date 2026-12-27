@@ -199,20 +199,7 @@ if (typeof window !== 'undefined') (function () {
   const PRIVATE_WIDGETS = ['notes', 'tasks', 'calendar', 'agenda', 'chat', 'claude', 'openaicodex', 'chatgpt', 'antigravity',
     'discord', 'notifications', 'search', 'unifi', 'phone', 'transfer', 'browser', 'slideshow', 'smarthome', 'remote', 'screen'];
 
-  let qrLibPromise = null;
-  function loadQrLib() {
-    if (window.qrcode) return Promise.resolve(window.qrcode);
-    if (!qrLibPromise) {
-      qrLibPromise = new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'js/vendor/qrcode.js';
-        s.onload = () => resolve(window.qrcode || null);
-        s.onerror = () => { qrLibPromise = null; reject(new Error('qr lib failed to load')); };
-        document.head.appendChild(s);
-      });
-    }
-    return qrLibPromise;
-  }
+  const loadQrLib = () => window.QrGrid.load();   // js/paired/qr-grid.js
 
   // ── Palette ──────────────────────────────────────────────────────────────
   // Read the RESOLVED semantic palette (which already accounts for the active

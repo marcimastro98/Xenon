@@ -6,6 +6,8 @@ const { ENABLE_SENSORS_SCRIPT } = require('./script-paths.js');
 const { lockWorkstation } = require('./lock-workstation.js');
 const { execFile } = require('node:child_process');
 
+let enabling = null; // one prompt at a time: a second screen that asks meanwhile gets the same answer
+
 /** @type {Record<string, (req: any, res: any, context: any) => Promise<void>>} */
 const branches = {
   'POST /system/enable-sensors': async (_req, _res, { json }) => {
@@ -14,7 +16,8 @@ const branches = {
     // Fixed argv, no request value reaches a command line; the prompt is the real
     // gate. POST-only, never JSONP, in CSRF_MUTATION_PATHS.
     try {
-      const out = await runPowerShellScript(ENABLE_SENSORS_SCRIPT, [], 600000); // may install LHM + PawnIO first
+      enabling ||= runPowerShellScript(ENABLE_SENSORS_SCRIPT, [], 600000).finally(() => { enabling = null; }); // may install LHM + PawnIO first
+      const out = await enabling;
       json(out && typeof out === 'object' ? out : { ok: false, status: 'failed', message: 'no result' });
     } catch (e) { json({ ok: false, status: 'failed', message: e.message }); }
   },

@@ -15,7 +15,8 @@ export function pointAtHub(text, port) {
 
 // The data-only writes a first run makes. Everything else that is not a GET is refused: a page
 // on a copy has registered this PC's logon task before (POST /startup/auto-open).
-const WRITES = new Set(['/settings', '/api/bit/hatch', '/api/bit/prefs', '/api/bit/name', '/api/usage/mark', '/actions/run', '/hints/seen']);
+const WRITES = new Set(['/settings', '/api/bit/hatch', '/api/bit/prefs', '/api/bit/name', '/api/usage/mark', '/actions/run', '/hints/seen',
+  '/api/remote-access/enable', '/api/remote-access/pair', '/api/remote-access/pair/cancel', '/api/remote-access/redeem']);
 
 /** May this request go through to the copy at `base`? */
 export function mayPass({ method, url, body = '' }, base) {
@@ -40,14 +41,15 @@ const PLACE = 'topbar'; // beside the clock: nothing in the first run asks where
  */
 export function problems(seen, asked) {
   const out = [];
-  // "On a phone" keeps the dashboard on this PC too until a phone is paired (surface-picker.js choosePhone).
+  // "On a phone" keeps the dashboard's window as it was, whatever its last step answers (surface-picker.js choosePhone).
   const mode = asked.mode === 'phone' ? 'both' : asked.mode;
   for (const stage of seen.stages) {
     const want = stage.want || '';
     if (stage.open !== want) out.push(want ? `Bit's ${want} is not on screen at "${stage.name}"` : `Bit's ${stage.open} is open at "${stage.name}"`);
   }
   const gap = seen.handoff?.gapMs;
-  if (gap == null && seen.stages.some((s) => s.want === 'birth')) out.push('the question never gave way to Bit\'s birth');
+  const onPhone = asked.mode === 'phone' && asked.phone !== 'later'; // Bit's birth is on the other page
+  if (gap == null && !onPhone && seen.stages.some((s) => s.want === 'birth')) out.push('the question never gave way to Bit\'s birth');
   else if (gap > GAP_MS) out.push(`the dashboard showed for ${gap} ms between the question and Bit's birth`);
   for (const what of seen.handoff?.over || []) out.push(`over Bit's birth: ${what}`);
   for (const [when, state] of [['after', seen.after], ['reload', seen.reload]]) {
@@ -56,7 +58,7 @@ export function problems(seen, asked) {
     if (state.usageMode !== mode) out.push(`${when}: usageMode is ${JSON.stringify(state.usageMode)}, not ${mode}`);
     out.push(...bitProblems(state.bit, asked).map((line) => `${when}: ${line}`));
   }
-  for (const id of ['start.mode.' + mode, 'start.preset.' + asked.preset]) {
+  for (const id of ['start.ask', 'start.how', 'start.what', 'start.mode.' + mode, 'start.preset.' + asked.preset]) {
     if (!seen.posts.some((p) => p.startsWith('/api/usage/mark') && p.includes(`"${id}"`))) out.push(`not counted: ${id}`);
   }
   const hatches = seen.hubCalls.filter((c) => c === 'POST /bit/hatch').length;

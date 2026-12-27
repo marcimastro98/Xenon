@@ -98,9 +98,11 @@
     });
   }
 
-  // The SSE `remote_paired` toast of the dashboard; the first pairing adds where the device is now.
+  // The SSE `remote_paired`: for the step waiting for the phone when it is up (js/usage-ask/phone-step.js),
+  // else the toast of the dashboard; the first pairing adds where the device is now.
   async function paired(d) {
     if (remote()) return;   // a phone does not need to be told about itself
+    if (window.UsageAskPhone?.isOn()) { window.UsageAskPhone.look(); return; }
     const name = String(d?.name || '').slice(0, 60);
     const show = (first) => toast(tr('ra_paired_toast_title', 'New device paired'),
       [name + '.', first ? tr('hint_phone_line', 'It is now one of your screens in Xenon.') : '',

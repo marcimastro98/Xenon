@@ -62,6 +62,19 @@ test('the top bar turns screen rects into layout px under the interface scale', 
   assert.deepEqual({ ...layoutRectAt(1)(rect) }, rect);
 });
 
+// The preview draws the 2560 x 720 stage at the window's size: the cut under the clock, measured in
+// screen px, took away half of the tile (seen in Chromium and WebKit).
+test('in the Edge preview a rect is read on the stage: its scale and its origin', () => {
+  const document = {
+    documentElement: { offsetWidth: 1280, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1280 }), classList: { contains: (c) => c === 'edge-preview' } },
+    body: { offsetWidth: 2560, getBoundingClientRect: () => ({ left: 0, top: 180, width: 1280 }) },
+  };
+  const ctx = vm.createContext({ window: {}, document });
+  vm.runInContext(read('../js/topbar/topbar-minimal/notch-motion.js'), ctx);
+  const rect = ctx.window.TopbarMinimalNotchMotion.layoutRect({ left: 500, right: 780, top: 186, bottom: 210, width: 280, height: 24 });
+  assert.deepEqual({ ...rect }, { left: 1000, right: 1560, top: 12, bottom: 60, width: 560, height: 48 });
+});
+
 test('every rect the cutouts are built from goes through layoutRect', () => {
   const src = read('../js/topbar/topbar-minimal.js');
   const at = src.indexOf('  function reflowIsland() {');

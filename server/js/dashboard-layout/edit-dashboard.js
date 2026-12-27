@@ -72,6 +72,7 @@
 
   /** Edit mode went on or off (edit-mode.js): Bit goes on from there, and once out the way in is known. */
   function editing(on) {
+    if (on) window.XenonUsageMarks?.mark('start.edit');   // a new install's first week (usage-marks)
     if (!guiding()) return;
     if (!on) { endGuide(); return; }
     window.TopbarMinimal?.syncGuide();

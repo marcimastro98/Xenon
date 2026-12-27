@@ -198,6 +198,18 @@ test('the first paired device adds that it is one of the screens, with a button 
   assert.equal(phone.toasts.length, 0, 'a phone is not told about itself');
 });
 
+test('while the step that brings the phone in is up, the news goes to it and no toast covers it', async () => {
+  const p = page();
+  let on = true;
+  let looks = 0;
+  p.ctx.window.UsageAskPhone = { isOn: () => on, look: () => { looks += 1; } };
+  await p.api.paired({ name: 'Pixel test' });
+  assert.deepEqual([looks, p.toasts.length], [1, 0]);
+  on = false;
+  await p.api.paired({ name: 'Tab test' });
+  assert.deepEqual([looks, p.toasts.length], [1, 1], 'another device, later: the toast');
+});
+
 test('in "widgets only" the alerts window tells where the dashboard went, later, and the key after a game', async () => {
   const p = page();
   const state = { widgetsOnly: true, gaming: false };

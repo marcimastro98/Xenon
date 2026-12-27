@@ -43,13 +43,14 @@ function load({ shell = null, asked = false, steps = false, found = [] } = {}) {
   document.removeEventListener = (_type, fn) => { if (keys.includes(fn)) keys.splice(keys.indexOf(fn), 1); };
   const log = [];
   const surfaces = [];
+  const marks = [];
   const ctx = {
+    XenonUsageMarks: { mark: (id) => marks.push(id) },
     document, console, t: (k) => k, setTimeout: () => 0,
     screen: { width: 1920, height: 1080 },
     getSurfaceChoice: () => ({ kind: 'auto', asked, monitor: '', label: '' }),
     setSurfaceChoice: (patch) => surfaces.push(patch),
     ambientFreeze: (who, on) => log.push(`freeze:${who}:${on}`),
-    RemoteAccessGuide: { open: () => log.push('guide') },
     openSettings: (where) => log.push('settings:' + where),
     SERVER: 'http://pc.test',
     fetch: async (url) => ({ ok: true, json: async () => (url.endsWith('/facts') ? { found } : { capabilities: {} }) }),
@@ -71,7 +72,7 @@ function load({ shell = null, asked = false, steps = false, found = [] } = {}) {
   SCRIPTS.forEach((code) => vm.runInContext(code, ctx));
   if (steps) STEPS.forEach((code) => vm.runInContext(code, ctx));
   const press = (key) => keys.slice().forEach((fn) => fn({ key, target: document.activeElement, preventDefault() {} }));
-  return { ctx, document, log, surfaces, press, layout, SP: ctx.SurfacePicker };
+  return { ctx, document, log, surfaces, marks, press, layout, SP: ctx.SurfacePicker };
 }
 
 // Past every wait between Continue and what it does.
@@ -112,7 +113,7 @@ test('Continue keeps the dashboard in this window, and the question is asked onc
   assert.equal(load({ asked: true }).SP.maybeStart(), false, 'answered here or in the app');
 });
 
-test('the phone joins the picture, and Continue opens the guide to pair it', async () => {
+test('the phone joins the picture; where its step cannot come, Continue opens its page in Settings', async () => {
   const d = load();
   d.SP.maybeStart();
   pick(d, 'phone');
@@ -120,11 +121,40 @@ test('the phone joins the picture, and Continue opens the guide to pair it', asy
   assert.ok($(d, '.ua-phone-shape').classList.contains('is-on'));
   assert.equal(screens(d)[0].dataset.show, 'window', 'this PC keeps its window');
   assert.equal(bodyOf(d, 'phone'), 'The dashboard on your phone or tablet, over your Wi-Fi. Then you choose whether to keep Xenon on this PC too.',
-    'the last step of the guide offers the phone alone');
+    'the last step offers the phone alone');
   $(d, '.ua-go').click();
   await settle();
   assert.deepEqual(plain(d.surfaces), [{ kind: 'both', monitor: '', label: '', asked: true }]);
-  assert.ok(d.log.includes('guide') && d.log.includes('settings:phone'));
+  assert.ok(d.log.includes('settings:phone'));
+});
+
+// The step itself is js/usage-ask/phone-step.js, tested in phone-step.test.mjs.
+test('the phone: what for, then the code, and its answer decides what this PC keeps', async () => {
+  for (const [how, kind] of [['keep', 'both'], ['later', 'both'], ['hide', 'phone']]) {
+    const d = load({ steps: true, shell: [MAIN] });
+    const hidden = [];
+    let answer = null;
+    let given = null;
+    d.ctx.XenonNative.choosePhoneScreen = (paired) => hidden.push(paired);
+    d.ctx.UsageAskPhone = { isOn: () => false, cancel() {}, run: (_host, ctx) => { given = ctx; return new Promise((resolve) => { answer = resolve; }); } };
+    d.SP.maybeStart();
+    pick(d, 'phone');
+    assert.equal($(d, '.ua-step').getAttribute('aria-label'), 'Step 1 of 3');
+    $(d, '.ua-go').click();
+    await settle();
+    $(d, '.ua-go').click();
+    await settle();
+    assert.equal($(d, '.ua-step').getAttribute('aria-label'), 'Step 3 of 3');
+    assert.deepEqual(d.surfaces, [], 'nothing is stored before the last answer');
+    given.onPaired();
+    assert.equal(d.log.includes('settings:phone'), false);
+    answer(how);
+    await settle();
+    assert.equal(plain(d.surfaces)[0].kind, kind, how);
+    assert.deepEqual(hidden, how === 'hide' ? [true] : [], how);
+    assert.equal(d.log.includes('settings:phone'), false, 'nothing left to do in Settings');
+    assert.equal(d.SP.isOpen(), false);
+  }
 });
 
 test('an answer given in the app closes the question in the browser, so the two are never on screen together', () => {
@@ -202,10 +232,25 @@ test('after Continue a browser asks what Xenon is used for too, and the dashboar
   assert.deepEqual(d.log.filter((x) => x === 'layout' || x === 'drawn'), ['layout', 'drawn']);
   const shown = Object.keys(d.layout.widgets).filter((id) => d.layout.widgets[id].visible);
   assert.ok(shown.length > 0 && shown.includes('tasks'), shown.join());
+  // Where a first run stops is counted step by step, in a browser as in the app (usage-marks/marks.js).
+  assert.deepEqual(d.marks.slice().sort(), ['start.ask', 'start.how', 'start.mode.dashboard', 'start.preset.work', 'start.what']);
+});
+
+test('a step is counted when it is answered: leaving at the second one counts the first only', async () => {
+  const d = load({ steps: true });
+  d.SP.maybeStart();
+  assert.deepEqual(d.marks, ['start.ask'], 'the question is on screen');
+  $(d, '.ua-go').click();
+  await settle();
+  assert.deepEqual(d.marks, ['start.ask', 'start.how']);
+  $(d, '.ua-back').click();
+  await settle();
+  assert.ok(!d.marks.includes('start.what'), 'going back is no answer');
 });
 
 test('Back from it returns to the question as it was left, and it can be answered again', async () => {
   const d = load({ steps: true });
+  d.ctx.UsageAskPhone = { isOn: () => false, cancel() {} };   // its file is here too: with the phone picked it is waited for
   d.SP.maybeStart();
   pick(d, 'phone');
   $(d, '.ua-go').click();

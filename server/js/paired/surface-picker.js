@@ -8,10 +8,10 @@
 // the dashboard goes, so there are two answers:
 //   • this PC             → the shell places the window on the screen tapped and
 //                           remembers it; a browser stays where it is ('auto')
-//   • my phone or tablet  → nothing on this PC changes yet; we land on the pairing panel,
-//                           whose last step asks whether to keep Xenon on this PC too
-// The first row is already chosen, so there is no "later". After either answer comes
-// the app's own next step, "What do you use it for?" (js/usage-ask/steps.js).
+//   • my phone or tablet  → the last step shows the code to scan, and once the phone is
+//                           in asks whether to keep Xenon on this PC too
+// The first row is already chosen, so there is no "later". After either answer come
+// the app's own next steps (js/usage-ask/steps.js), "What do you use it for?" first.
 //
 // The monitor list only exists inside the native shell (native-bridge.js); a browser
 // cannot move its own window to another display, so its picture is this screen.
@@ -62,6 +62,7 @@
   function close() {
     if (!overlay) return;
     if (window.UsageAskPreset?.isOn()) window.UsageAskPreset.cancel();
+    if (window.UsageAskPhone?.isOn()) window.UsageAskPhone.cancel();
     document.removeEventListener('keydown', onKey, true);
     overlay.remove();
     overlay = null;
@@ -86,31 +87,17 @@
     finish({ kind: picked ? 'screen' : 'auto', monitor: picked ? picked.id : '', label: picked ? picked.label : '', shape: plan().sizeOf(picked) });
   }
 
-  function choosePhone() {
-    // Recorded as 'both', NOT 'phone', and nothing on this PC changes.
-    //
-    // At this instant nothing is paired: hiding this PC here hid the very window
-    // carrying the QR code to scan, and took the app out of the login entry, so a
-    // restart brought back nothing either. Many also want the dashboard on both. The
-    // guide asks for it at the end, once a device is paired, and Settings → Display
-    // moves between the two afterwards.
-    //
-    // The network door also stays SHUT: "my phone" does not authorise a LAN listener (the
-    // paired-device rules). The guide opens on that switch, one tap away.
-    finish({ kind: 'both', monitor: '', label: '' });
-    if (window.RemoteAccessGuide && typeof window.RemoteAccessGuide.open === 'function') {
-      window.RemoteAccessGuide.open();
-    }
-    // 'phone', NOT 'remote', which is the Sunshine/Moonlight wizard.
+  // What the phone's step answered (js/usage-ask/phone-step.js). 'keep' and 'later' change nothing on
+  // this PC, which is 'both' and NOT 'phone'. 'hide' takes the window away, and is offered only with a
+  // phone already in: any earlier it hid the code to scan, and a restart brought back nothing.
+  function choosePhone(how) {
+    const hide = how === 'hide';
+    finish({ kind: hide ? 'phone' : 'both', monitor: '', label: '' });
+    if (hide) window.XenonNative.choosePhoneScreen(true);
+    if (how) return;
+    // The step did not come (its file never loaded): the same key is in Settings. 'phone', NOT
+    // 'remote', which is the Sunshine/Moonlight wizard.
     if (typeof window.openSettings === 'function') window.openSettings('phone');
-    // Let the panel render before pointing at it.
-    setTimeout(() => {
-      const panel = document.getElementById('settings-remote-access');
-      if (!panel) return;
-      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      panel.classList.add('ra-highlight');
-      setTimeout(() => panel.classList.remove('ra-highlight'), 2600);
-    }, 260);
   }
 
   // The screen already in use — the Edge when there is one, because that is what
@@ -143,7 +130,7 @@
     return tr('usage_ask_dash_body', 'The whole dashboard on {dash}.').replace('{dash}', screen ? plan().nameOf(screen, list) : '');
   }
 
-  // Until the guide's last step this PC keeps its window ('both'), so the phone only joins the picture.
+  // Until the last step this PC keeps its window ('both'), so the phone only joins the picture.
   function paint() {
     const several = plan().several(list);
     const movable = several && picked === PC;
@@ -153,6 +140,7 @@
     hint.classList.toggle('is-on', movable);
     const shows = list.map((d) => (!several ? 'window' : d.id === selectedId ? 'dash' : 'plain'));
     picture.paint({ shows, chosen: selectedId, phoneOn: picked === PHONE, movable });
+    P().stepMark(overlay, 1, picked === PHONE ? 3 : 2);
   }
 
   function choose(mode) {
@@ -166,17 +154,19 @@
     if (leaving) return;
     leaving = true;
     const asked = overlay;
-    const made = await P().walkUse(overlay, picture);
+    const made = await P().walkUse(overlay, picture, picked === PHONE);
     if (overlay !== asked) return;   // answered on another surface meanwhile
     if (!made) { reopen(); return; }
-    if (picked === PHONE) choosePhone(); else chooseScreen();
+    if (picked === PHONE) choosePhone(made.phone); else chooseScreen();
     P().applyUse(made);
+    window.XenonUsageMarks?.mark('start.mode.dashboard');   // all Xenon draws here
+    if (made.preset) window.XenonUsageMarks?.mark('start.preset.' + made.preset.id);
   }
 
   // Back from the step after: the question again, as the person left it.
   function reopen() {
     leaving = false;
-    P().putBack(overlay, question, 2);
+    P().putBack(overlay, question);
     redraw();
     overlay.querySelector('.ua-card.is-on')?.focus();
   }
@@ -191,7 +181,7 @@
   }
 
   function build() {
-    const { el, subLine, meetBit, stepDots, stepMark } = P();
+    const { el, subLine, meetBit, stepDots } = P();
     overlay = el('div', 'sp-overlay ua-overlay');
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
@@ -220,7 +210,6 @@
     box.append(left, right);
     overlay.append(box);
     document.body.appendChild(overlay);
-    stepMark(overlay, 1, 2);
     bit = meetBit(face);
   }
 

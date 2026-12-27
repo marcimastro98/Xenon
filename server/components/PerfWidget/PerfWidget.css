@@ -98,6 +98,12 @@
 .perfw-wrap.is-idle.is-norig .perfw-rig { display: none; }
 .perfw-wrap.is-idle.is-norig .perfw-state { flex: 1 1 auto; align-content: center; margin: 0; padding: 0; }
 @media (prefers-reduced-motion: reduce) { .perfw-rig-bar i { transition: none; } }
+/* The frame rate still to be turned on: one key under the line. In a short tile the PC gives way, then the line. */
+.perfw-key { display: none; align-self: center; }
+.perfw-wrap.is-off .perfw-key { display: block; margin-bottom: auto; }
+.perfw-wrap.is-off .perfw-state { margin-bottom: 0; }
+@container (max-height: 230px) { .perfw-wrap.is-off .perfw-rig { display: none; } .perfw-wrap.is-off .perfw-state { margin-top: auto; padding-top: 0; } }
+@container (max-height: 135px) { .perfw-wrap.is-off .perfw-state { display: none; } .perfw-wrap.is-off .perfw-key { margin-top: auto; } }
 /* Between games: the last one's numbers and one sentence comparing it with the
    time before. No graph and no live CPU/GPU, which would describe now, not it. */
 .perfw-wrap.is-last .perfw-graph,

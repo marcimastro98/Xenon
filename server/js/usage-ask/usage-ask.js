@@ -62,10 +62,14 @@
       : tr('usage_ask_dash_one_body', 'The dashboard in a window, like an app.');
   }
 
+  // As many dots as the picked answer has steps. Once it is given they are counted for good.
+  const answerNow = (mode = picked) => plan().answer({ mode, list, dash: where.dash, desk: where.desk });
+
   function paint() {
     const movable = plan().choosable(picked, list);
     paintRows(overlay, picked, bodyOf);
     where.paint(overlay, picture, picked, list, movable);
+    stepMark(overlay, 1, 1 + stepsAfter(answerNow()));
   }
 
   function focusChosen() {
@@ -129,6 +133,7 @@
     if (!overlay) return;
     if (window.UsageAskKey?.isOn()) window.UsageAskKey.cancel();
     if (window.UsageAskPreset?.isOn()) window.UsageAskPreset.cancel();
+    if (window.UsageAskPhone?.isOn()) window.UsageAskPhone.cancel();
     document.removeEventListener('keydown', onKey, true);
     overlay.remove();
     overlay = null;
@@ -147,14 +152,18 @@
     }).catch((e) => console.warn('[usage-ask] Xenon did not open', e));
   }
 
-  function placeDashboard(answer) {
-    if (answer.phone) { window.SurfacePicker.setUpPhone(); return; }
+  function placeDashboard(answer, phone) {
+    if (answer.phone) { window.SurfacePicker.setUpPhone(phone); return; }
     if (typeof window.setSurfaceChoice === 'function') window.setSurfaceChoice({ ...answer.surface, asked: true });
     const native = window.XenonNative;
     if (answer.dash && native && typeof native.chooseScreen === 'function') {
       native.chooseScreen(answer.dash, native.displayState().fullscreen);
     }
   }
+
+  // The guide to the first widget: where a dashboard stays on this PC, and nothing else opened over it
+  // (the phone's page in Settings does when its step never came: `phone` is then '').
+  const guided = (answer, phone) => (answer.phone ? phone === 'keep' || phone === 'later' : answer.usage !== 'widgets');
 
   // One at a time: each looks at the places the last one took.
   async function placeStarters(answer, preset) {
@@ -174,19 +183,23 @@
   async function confirm(mode = picked) {
     if (leaving) return;
     leaving = true;
-    let answer = plan().answer({ mode, list, dash: where.dash, desk: where.desk });
+    let answer = answerNow(mode);
     const total = 1 + stepsAfter(answer);   // counted once: the dots never change under the person
+    let paged = false;   // the page took the layout already: the phone that came in opens on it
     const kit = {
       tr, el, total, keyDue: keyDue(answer), backButton,
       key: (back) => keyStep(overlay, answer, back),
+      phoneDue: answer.phone,
+      onPaired: (layout) => { paged = true; steps.apply(layout, answer, tr); },
       mark: (n) => stepMark(overlay, n, total),
     };
     const steps = await stepsHere();   // did not come: only the key
     if (!overlay) return;   // closed while it waited
+    if (answer.phone) where.paint(overlay, picture, mode, list, false);   // chosen from the line under the rows, the phone is not in the picture yet
     const made = steps ? await steps.walk(overlay, answer, picture, kit) : { key: await kit.key() };
     if (!overlay) return;   // closed under a step: nothing was answered
     if (!made) { reopen(); return; }   // Back from the first step
-    const { preset = null, key = '' } = made;
+    const { preset = null, key = '', phone = '' } = made;
     let toDriver = leavesForDriver(answer);
     // The dialog melts into what the person just chose, or into Bit's birth where one is due
     // (companion.js). "Widgets only" has no dashboard to melt into: the dialog stays until the
@@ -194,12 +207,12 @@
     // window goes when the stage does (layers-shell.js).
     const melt = !toDriver || window.BitCompanion?.meeting?.() === true;
     if (melt) await window.XenonMelt(() => { close(); window.dispatchEvent(new CustomEvent('xenon-first-run-done')); });
-    placeDashboard(answer);
-    steps?.apply(preset, answer, tr);
+    placeDashboard(answer, phone);
+    if (!paged) steps?.apply(preset, answer, tr);
     // Before the mode: 'widgets' trades this page for the small driver page.
     await placeStarters(answer, preset);
     if (answer.browser) ({ answer, toDriver } = await inBrowser(answer, close));
-    if (answer.usage !== 'widgets' && !answer.phone) window.EditDashboard?.startGuide();
+    if (guided(answer, phone)) window.EditDashboard?.startGuide();
     const saved = typeof updateUsageMode === 'function' ? updateUsageMode(answer.usage) : null;
     window.XenonUsageMarks?.mark('start.mode.' + answer.usage);   // first week (usage-marks)
     if (preset) window.XenonUsageMarks?.mark('start.preset.' + preset.id);
@@ -212,7 +225,7 @@
   // Back from the first step: the question again, as the person left it.
   function reopen() {
     leaving = false;
-    putBack(overlay, question, 1 + stepsAfter({ phone: false }));
+    putBack(overlay, question);
     fill();
     focusChosen();
   }
@@ -242,7 +255,6 @@
     where.reset();
     read();
     build();
-    stepMark(overlay, 1, 1 + stepsAfter({ phone: false }));
     fill();
     bringSteps();
     document.addEventListener('keydown', onKey, true);
@@ -252,9 +264,11 @@
     focusChosen();
   }
 
-  // `returning`: this is an update, not a new install.
+  // `returning`: this is an update, not a new install. Asked at each round of settings from the engine
+  // (js/settings/hydrate-apply.js), one of which may come while an answer is still being kept.
   function maybeStart({ returning = false } = {}) {
-    if (overlay || !shouldAsk()) return !!overlay;
+    if (overlay || leaving) return true;
+    if (!shouldAsk()) return false;
     if (returning) {
       if (typeof updateUsageMode === 'function') updateUsageMode('both');
       return false;
@@ -271,7 +285,7 @@
   }
 
   // The rows and elements it is drawn from, for the browser's own question (js/paired/surface-picker.js).
-  const pieces = Object.freeze({ el, subLine, choiceRow, paintRows, meetBit, stepDots, stepMark, putBack, bringSteps,
-    walkUse: (box, shown) => walkUse(box, shown, { tr, el, backButton, stepMark }), applyUse: (made) => applyUse(made, tr) });
+  const pieces = Object.freeze({ tr, el, subLine, choiceRow, paintRows, meetBit, stepDots, stepMark, putBack, bringSteps,
+    walkUse: (box, shown, phone) => walkUse(box, shown, { tr, el, backButton, stepMark, phone }), applyUse: (made) => applyUse(made, tr) });
   window.UsageAsk = { maybeStart, shouldAsk, onDisplays, isOpen: () => !!overlay, close, pieces };
 })();

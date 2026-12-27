@@ -64,7 +64,7 @@
   backdrop-filter: none;
 }
 /* The keys have no plate here: 4 x 28px, 3px apart, 7px in (DashboardLayoutEditor.css). */
-:root[data-style="liquid"] body:not(.tile-styling).layout-editing .side-panel [data-system-card] { --card-keys-pad: 0px; --card-keys-room: 132px; }
+:root[data-style="liquid"] body:not(.tile-styling, .is-first-edit).layout-editing .side-panel [data-system-card] { --card-keys-pad: 0px; --card-keys-room: 132px; }
 @container syscard (max-width: 144px) {
   :root[data-style="liquid"] .layout-controls[data-layout-kind="card"] { --card-keys-pad: 0px; padding: 0; }
   :root[data-style="liquid"] :is(.vol-header, .device-info) { --card-keys-room: 104px; }
@@ -73,9 +73,9 @@
    right under the keys: they showed through the clear keys and hid the last one (a Steam
    Deck, 10 Dec 2026). The bar steps aside for the keys. As upright strips (a tall tile) the
    strip stands in the middle, clear of the keys, and needs no room. */
-:root[data-style="liquid"]:not(.is-phone) body:not(.tile-styling).layout-editing :is(.system-audio-pane, .audio-panel) .volume-wrap[data-system-card] { padding-right: 134px; }
+:root[data-style="liquid"]:not(.is-phone) body:not(.tile-styling, .is-first-edit).layout-editing :is(.system-audio-pane, .audio-panel) .volume-wrap[data-system-card] { padding-right: 134px; }
 @container syspane (min-width: 240px) and (min-height: 300px) {
-  :root[data-style="liquid"]:not(.is-phone) body:not(.tile-styling).layout-editing :is(.system-audio-pane, .audio-panel) .volume-wrap[data-system-card]:not([data-fit="1"]) { padding-right: 0; }
+  :root[data-style="liquid"]:not(.is-phone) body:not(.tile-styling, .is-first-edit).layout-editing :is(.system-audio-pane, .audio-panel) .volume-wrap[data-system-card]:not([data-fit="1"]) { padding-right: 0; }
 }
 
 /* The tile's keys sit on the tile, not on black plates. Danger is said on hover and by

@@ -132,7 +132,10 @@ function surfaceRows() {
     host.textContent = '';
     const head = document.createElement('div');
     head.className = 'settings-group-head';
-    head.appendChild(surfaceLine('surface_where', ''));
+    const title = document.createElement('span');
+    title.dataset.i18n = 'surface_where';
+    title.textContent = t('surface_where');
+    head.appendChild(title);
     const list = document.createElement('div');
     list.className = 'settings-radio-list';
     const now = choice.kind === 'both' || choice.kind === 'phone' ? choice.kind : 'pc';

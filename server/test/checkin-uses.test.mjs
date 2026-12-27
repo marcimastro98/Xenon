@@ -37,7 +37,7 @@ function rig({
   const window = {
     __xenonRemote: remote,
     __surfaceHasPairedDevice: async () => paired,
-    RemoteAccessGuide: { open: () => opened.push('guide') },
+    UsageAskWalk: { openPhone: async () => { opened.push('phone'); } },
     DashboardPager: { isOnCurrentPage: () => mediaHere, goToPageOf: (el) => { went.push(el); return true; } },
     BitMessages: { kind: (name, parts) => kinds.set(name, parts), firstLine: (s) => s, file: async () => false },
     addEventListener() {},
@@ -133,7 +133,7 @@ test('a double tap sets a use up once, and an Undo that fails says so', async ()
   assert.equal(r.done.length, 0);
 });
 
-test('a place that fails says so and changes nothing; the music goes to its page; the phone opens the guide', async () => {
+test('a place that fails says so and changes nothing; the music goes to its page; the phone opens its step', async () => {
   const bad = rig({ placeOk: false });
   bad.press('.bm-answer', 'Not sure');
   await settle(); await settle();
@@ -155,8 +155,8 @@ test('a place that fails says so and changes nothing; the music goes to its page
   await settle(); await settle();
   phone.press('.bm-answer', 'T:checkin_use_phone');
   await settle();
-  assert.deepEqual(phone.opened, ['guide']);
-  assert.equal(phone.root(), null, 'the guide takes the screen; the card closes');
+  assert.deepEqual(phone.opened, ['phone']);
+  assert.equal(phone.root(), null, 'the step takes the screen; the card closes');
 });
 
 test('only what Xenon can see fits here is offered', async () => {

@@ -209,7 +209,7 @@ Real-time hardware readouts, from performance counters and LibreHardwareMonitor 
 - Live **download / upload** throughput (MB/s) from the active adapter
 - **Ping** and **jitter** to a configurable target
 - **This PC's IP address** on your local network, under the speeds on the Network card, when you turn it on: in **Edit dashboard** with the card's network button, on a widget on the screen under **What it shows...**, or by asking Bit. Off by default, and never passed to widgets from the Store or the Widget SDK
-- **Real in-game FPS**: the actual frame rate of the running game, including **exclusive-fullscreen** titles, via **PresentMon**, which setup downloads for you. Falls back to a DWM reading (windowed/borderless only) if PresentMon isn't present.
+- **Real in-game FPS**: the actual frame rate of the running game, including **exclusive-fullscreen** titles, via **PresentMon**. Press **Turn on** once in Settings → Performance: Xenon installs it and Windows asks for permission one time.
 
 
 The System tile compresses cards to share the available height so everything stays visible on the Edge's short screen, and fills tall desktop windows. Card order, size, visibility, tab order, and the remembered active tab all persist.
@@ -267,7 +267,7 @@ Add it from the **"+"** palette (System category). The charge of your wireless p
 - Colour-coded levels, and devices that go to sleep fade out instead of freezing at a stale percent.
 - Like Fans and Energy, it degrades gracefully: with no LibreHardwareMonitor, no iCUE and no Home Assistant you get a friendly hint, never an error.
 
-> **One tap to switch your hardware sensors on.** LibreHardwareMonitor reads CPU temperature, fan RPM and CPU watts through a driver that only loads with administrator rights. If Xenon was installed by double-clicking the installer (as most people do), those sensors stay empty. The Fans and Energy widgets say exactly that, and their **Set up in Settings** button opens Settings → Performance → Hardware sensors, where **Enable sensors** does it with one Windows prompt. Beside it, **What changes in Windows** lists what the button changes (the sensor service, a task that starts at sign-in and also reads the FPS in games; LibreHardwareMonitor and the PawnIO driver if missing; the Windows group for FPS) and what uninstalling Xenon leaves behind.
+> **One tap to switch your hardware sensors on.** LibreHardwareMonitor reads CPU temperature, fan RPM and CPU watts through a driver that only loads with administrator rights. If Xenon was installed by double-clicking the installer (as most people do), those sensors stay empty. The Fans and Energy widgets say exactly that, and their **Set up in Settings** button opens Settings → Performance → FPS and temperatures, where **Turn on** does it with one Windows prompt, for the FPS in your games too. Beside it, **What changes in Windows** lists what the button changes (the sensor service, a task that starts at sign-in and also reads the FPS in games; LibreHardwareMonitor and the PawnIO driver if missing; the Windows group for FPS) and what uninstalling Xenon leaves behind.
 
 ---
 

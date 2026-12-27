@@ -1,7 +1,8 @@
 // Paired-device access (R1.1) — Settings → Telefono (its own category since
 // v4.11.0: this is not the Sunshine wizard and never was).
-// Renders into #settings-remote-access. The whole feature's UI is here: the
-// opt-in, the QR pairing sheet, the device list and the kill switch.
+// Renders into #settings-remote-access: the key that brings a device in (its
+// window is js/usage-ask/phone-step.js), the opt-in, the device list and the
+// kill switch.
 //
 // Everything this page talks to is loopback-only by construction — none of
 // /api/remote-access/{status,enable,pair,rename,revoke,revoke-all} is on the
@@ -13,44 +14,27 @@
   'use strict';
 
   const MOUNT_ID = 'settings-remote-access';
-  // While a pairing code is live we re-render once a second for the countdown.
-  // Nothing else on this page polls: the device list changes only when the user
-  // acts on it, and a phone that pairs is picked up by the pairing tick.
+  // Nothing on this page polls but the secure door while it is being set up: the device
+  // list changes when the user acts on it, or in the window that pairs one, which
+  // refreshes this page as it closes.
   const TICK_MS = 1000;
 
   let _state = null;
   let _tick = null;
   let _busy = false;
-  let _qrLibPromise = null;
   // Push is per BROWSER, so it is not part of the server state above: it is
   // read from this device (permission + the live subscription) and refreshed
   // asynchronously, because reading it touches the service worker registration.
   let _push = null;
 
   const {
-    api, SETUP_STEP, SETUP_ERR, setupErrCommand, HTTPS_WHY, secsLeft, fmtSeen, NOTIF_ERR,
+    api, SETUP_STEP, SETUP_ERR, setupErrCommand, HTTPS_WHY, fmtSeen, NOTIF_ERR,
   } = window.RemoteAccessPageSetupWords;
 
   const {
     el, section, switchRow, keyRow, addressRow, TAILNET_ADMIN, howToSetUp, appendLimits,
     appendInstalledApp,
   } = window.RemoteAccessPageRows;
-
-  // Same loader the share card uses — the vendored qrcode-generator is already
-  // shipped, so pairing costs no new asset.
-  function loadQrLib() {
-    if (window.qrcode) return Promise.resolve(window.qrcode);
-    if (!_qrLibPromise) {
-      _qrLibPromise = new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'js/vendor/qrcode.js';
-        s.onload = () => resolve(window.qrcode || null);
-        s.onerror = () => { _qrLibPromise = null; reject(new Error('qr lib failed to load')); };
-        document.head.appendChild(s);
-      });
-    }
-    return _qrLibPromise;
-  }
 
   // The base URL to hand a device. When the HTTPS door is up it is the ONLY one
   // offered: it reaches this PC at home and away, it is a secure context (so the
@@ -62,13 +46,6 @@
     if (tls && tls.running && tls.url) return tls.url;
     return 'http://' + st.addresses[0] + ':' + st.port;
   }
-
-  function pairUrl(st, code) {
-    // The code rides in the FRAGMENT: a fragment is never sent to the server,
-    // so the live invitation stays out of logs and out of any proxy in between.
-    return baseUrl(st) + '/pair#' + code;
-  }
-
 
   // The live step. `wait_certs` is the one that needs the user somewhere else,
   // so it is the only step that carries a button — everything else is Xenon
@@ -101,77 +78,6 @@
     stop.type = 'button';
     stop.addEventListener('click', () => act('/api/remote-access/https/setup', { cancel: true }));
     box.appendChild(stop);
-    return box;
-  }
-
-  // Draw the QR as a grid of <div>s rather than a canvas: the code is short
-  // (~40 chars → a low version with big modules), the panel is a fixed size,
-  // and CSS grid stays crisp at any device pixel ratio without us doing the
-  // scaling arithmetic.
-  function renderQr(box, text) {
-    box.textContent = '';
-    loadQrLib().then((lib) => {
-      if (!lib) throw new Error('no qr lib');
-      const qr = lib(0, 'M');            // version 0 = pick the smallest that fits
-      qr.addData(text);
-      qr.make();
-      const n = qr.getModuleCount();
-      const grid = el('div', 'ra-qr-grid');
-      grid.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
-      for (let r = 0; r < n; r++) {
-        for (let c = 0; c < n; c++) {
-          const cell = el('i');
-          if (qr.isDark(r, c)) cell.className = 'on';
-          grid.appendChild(cell);
-        }
-      }
-      box.appendChild(grid);
-    }).catch(() => {
-      // No QR is not a dead end — the code below it is typed in by hand and the
-      // page says so. Never leave an empty square with no explanation.
-      box.appendChild(el('div', 'ra-qr-fail', t('ra_qr_failed')));
-    });
-  }
-
-  // ── Pieces shared with the step-by-step guide ─────────────────────────────
-  // Built here and handed to js/paired/remote-access-guide.js rather than reimplemented
-  // there: the guide walks the user across the same switches this panel owns, so
-  // a second copy of the QR sheet or of the Tailscale error ladder would be two
-  // things to keep in step and one of them would eventually be wrong.
-
-  /** The live invitation, or the button that asks for one, plus the address. */
-  function pairingSheet(st) {
-    if (st.pairing) {
-      const left = secsLeft(st.pairing.expiresAt);
-      const sheet = el('div', 'ra-pair');
-      const qrBox = el('div', 'ra-qr');
-      renderQr(qrBox, pairUrl(st, st.pairing.code));
-      sheet.appendChild(qrBox);
-
-      sheet.appendChild(el('p', 'ra-pair-hint', t('ra_scan_hint')));
-      sheet.appendChild(el('div', 'ra-code', st.pairing.display));
-      sheet.appendChild(el('p', 'ra-pair-url', baseUrl(st) + '/pair'));
-      sheet.appendChild(el('p', 'ra-pair-left', t('ra_expires_in') + ' ' + left + 's'));
-
-      const cancel = el('button', 'settings-btn', t('ra_cancel'));
-      cancel.type = 'button';
-      cancel.addEventListener('click', () => act('/api/remote-access/pair/cancel'));
-      sheet.appendChild(cancel);
-      return sheet;
-    }
-    // The page's main action until a first device is in; after that, one key among others.
-    const add = el('button', 'settings-btn' + ((st.devices || []).length ? '' : ' primary'), t('ra_add_device'));
-    add.type = 'button';
-    add.disabled = (st.devices || []).length >= (st.maxDevices || 16);
-    add.addEventListener('click', () => act('/api/remote-access/pair'));
-    // The address is worth showing even without a live code: it is what the
-    // user types when a camera cannot read the QR.
-    const box = addressRow(t('ra_address'), baseUrl(st), add);
-    // The other LAN addresses are only worth listing while the secure door is
-    // down — with it up, that one name is the answer everywhere.
-    if (!(st.https && st.https.running) && st.addresses.length > 1) {
-      box.appendChild(el('p', 'settings-hint', t('ra_address_alt') + ' ' + st.addresses.slice(1).join(', ')));
-    }
     return box;
   }
 
@@ -217,11 +123,20 @@
     return box;
   }
 
-  /** The paired devices, with rename and revoke, under `lead` when there is one. */
-  function appendDevices(page, st, lead) {
+  // Where a device already in finds Xenon again. The other addresses only count while the secure
+  // door is down: with it up, that one name is the answer everywhere.
+  function whereItIs(st) {
+    const box = addressRow(t('ra_address'), baseUrl(st));
+    if (!(st.https && st.https.running) && st.addresses.length > 1) {
+      box.appendChild(el('p', 'settings-hint', t('ra_address_alt') + ' ' + st.addresses.slice(1).join(', ')));
+    }
+    return box;
+  }
+
+  /** The paired devices, with rename and revoke. */
+  function appendDevices(page, st) {
     const devices = Array.isArray(st.devices) ? st.devices : [];
     const listBox = section(t('ra_devices') + ' (' + devices.length + '/' + (st.maxDevices || 16) + ')');
-    if (lead) listBox.appendChild(lead);
 
     if (!devices.length) {
       listBox.appendChild(el('p', 'settings-note', t('ra_no_devices')));
@@ -252,10 +167,13 @@
 
         listBox.appendChild(item);
       }
-      const killAll = el('button', 'settings-btn danger', t('ra_revoke_all'));
-      killAll.type = 'button';
-      killAll.addEventListener('click', () => act('/api/remote-access/revoke-all'));
-      listBox.appendChild(keyRow(killAll));
+      if (devices.length > 1) {
+        const killAll = el('button', 'settings-btn danger', t('ra_revoke_all'));
+        killAll.type = 'button';
+        killAll.addEventListener('click', () => act('/api/remote-access/revoke-all'));
+        listBox.appendChild(keyRow(killAll));
+      }
+      listBox.appendChild(whereItIs(st));
     }
     page.appendChild(listBox);
   }
@@ -288,14 +206,13 @@
   }
 
   function syncTick() {
-    // Three reasons to tick: a live pairing code (a countdown that has to move),
-    // a running setup job (steps that change on the server, not here) — and a
-    // secure door that is asked for and down, because the server keeps retrying
-    // it on its own. Without that last one the panel prints the reason it was
-    // given when it opened, and goes on printing it after the door came up.
+    // Two reasons to tick: a running setup job (steps that change on the server,
+    // not here), and a secure door that is asked for and down, because the server
+    // keeps retrying it on its own. Without that last one the panel prints the reason
+    // it was given when it opened, and goes on printing it after the door came up.
     const running = () => !!(_state && _state.httpsSetup && _state.httpsSetup.running);
     const httpsDown = () => !!(_state && _state.httpsEnabled && !(_state.https && _state.https.running));
-    const wantTick = !!(_state && (_state.pairing || running() || httpsDown()));
+    const wantTick = running() || httpsDown();
     if (wantTick && !_tick) {
       let n = 0;
       _tick = setInterval(() => {
@@ -305,16 +222,10 @@
         // every third second, because a job parked on the certificate switch
         // waits up to ten minutes and that must not be 600 requests.
         if (running()) { if (n % 3 === 0) refresh(); return; }
-        if (!_state.pairing) {
-          // Every five seconds, not every one: each read probes Tailscale on the
-          // server, and nothing here is a countdown.
-          if (httpsDown()) { if (n % 5 === 0) refresh(); return; }
-          stopTick(); return;
-        }
-        // The code expired on the server too — re-read rather than guess, so a
-        // phone that paired in the last second shows up in the list.
-        if (secsLeft(_state.pairing.expiresAt) <= 0) { refresh(); return; }
-        render();
+        // Every five seconds, not every one: each read probes Tailscale on the
+        // server, and nothing here is a countdown.
+        if (httpsDown()) { if (n % 5 === 0) refresh(); return; }
+        stopTick();
       }, TICK_MS);
     } else if (!wantTick) {
       stopTick();
@@ -419,28 +330,13 @@
     const access = section(title);
     access.appendChild(el('p', 'settings-note', t('ra_sub')));
     page.appendChild(access);
-    // The panel is the switches; the guide is the reason and the walkthrough —
-    // in particular the away-from-home setup, whose one manual step lives on
-    // someone else's website and needs more room than a settings panel has.
-    // Added to the HEAD deliberately, so it is also there in the two states
-    // that return early below: switched off (where the panel says least) and on
-    // a paired phone (where the panel is closed by design and this is the only
-    // thing left to read).
+    // With pictures, and with the setup away from home, whose one manual step lives on someone
+    // else's website. Also there when access is off and on a paired phone, where the panel says least.
     const guide = el('a', 'settings-btn', t('ra_guide_link'));
     guide.href = 'https://xenon-app.com/phone.html';
     guide.target = '_blank';
     guide.rel = 'noopener noreferrer';
     const keys = keyRow(guide);
-
-    // The step-by-step guide, reachable at any time and not only from the
-    // first-run picker. Placed in the head so it is the first thing offered to
-    // somebody who opened this panel and does not know where to start.
-    if (!st.remote && window.RemoteAccessGuide && !window.RemoteAccessGuide.isOpen()) {
-      const openGuide = el('button', 'settings-btn', t('ra_guide_open'));
-      openGuide.type = 'button';
-      openGuide.addEventListener('click', () => window.RemoteAccessGuide.open());
-      keys.prepend(openGuide);
-    }
 
     // On a paired device this whole panel is out of reach, and deliberately so:
     // a phone must not be able to enrol another phone or revoke the device that
@@ -460,41 +356,25 @@
       return;
     }
 
-    // ── The step-by-step guide ──
-    // While it is open it replaces the panel's loose switches and its pairing
-    // sheet, because it contains both: two QR codes on one page, or two copies
-    // of the same toggle, is a page arguing with itself. The device list stays —
-    // it is the answer to "did it work", which the guide asks the user to check.
-    if (window.RemoteAccessGuide && window.RemoteAccessGuide.isOpen()) {
-      access.appendChild(keys);
-      page.appendChild(window.RemoteAccessGuide.render({
-        st,
-        act,
-        switchRow,
-        pairingSheet,
-        httpsFailure,
-        setupProgress,
-        tailnetAdmin: TAILNET_ADMIN,
-      }));
-      appendDevices(page, st);
-      appendNotifications(page);
-      mount.appendChild(page);
-      syncTick();
-      return;
-    }
-
-    // ── The opt-in ──
+    // ── A new device, and the opt-in ──
+    // The page's main action until a first device is in; after that, one key among others.
+    const devices = Array.isArray(st.devices) ? st.devices : [];
+    const add = el('button', 'settings-btn' + (devices.length ? '' : ' primary'), t('usage_phone_title'));
+    add.type = 'button';
+    add.disabled = devices.length >= (st.maxDevices || 16);
+    add.addEventListener('click', () => window.UsageAskWalk.openPhone());
+    keys.prepend(add);
+    access.appendChild(keys);
     access.appendChild(switchRow(t('ra_enable'), t('ra_enable_hint'), st.enabled === true, (toggle) => {
       const value = toggle.checked;
       toggle.disabled = true;
       act('/api/remote-access/enable', { value });
     }));
-    access.appendChild(keys);
 
     if (st.enabled !== true) {
       // Off is the resting state, and the page says what turning it on means
       // rather than hiding the consequence behind the switch.
-      access.appendChild(el('p', 'settings-note', t('ra_off_note')));
+      appendLimits(page, st);
       mount.appendChild(page);
       stopTick();
       return;
@@ -508,8 +388,7 @@
       return;
     }
 
-    // ── The live pairing invitation and the paired devices ──
-    appendDevices(page, st, pairingSheet(st));
+    appendDevices(page, st);
 
     appendAwayFromHome(page, st);
     appendInstalledApp(page, st, act);

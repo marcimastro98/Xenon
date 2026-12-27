@@ -114,11 +114,14 @@
   function paintRig(r, sys, read, parts) {
     const s = sys || {};
     const bars = [];
+    const nameOf = (part) => (typeof shortHwName === 'function' ? shortHwName(s[RIG[part].name]) : '');
+    // One chip for both (a Mac): its name twice would not say which column is which.
+    const oneChip = nameOf('cpu') === nameOf('gpu');
     for (const [part, spec] of Object.entries(RIG)) {
       const c = r.cols[part];
       const load = s[spec.load] == null ? NaN : Number(s[spec.load]);
-      const named = typeof shortHwName === 'function' ? shortHwName(s[spec.name]) : '';
-      c.name.textContent = named || t('perf_' + part, part.toUpperCase());
+      const named = nameOf(part);
+      c.name.textContent = (!oneChip && named) || t('perf_' + part, part.toUpperCase());
       c.load.textContent = Number.isFinite(load) ? Math.round(load) + '%' : '--';
       c.load.hidden = c.bar.hidden = !parts[spec.load];
       bars.push([c.fill, Number.isFinite(load) ? Math.max(0, Math.min(100, load)) : 0]);
@@ -133,6 +136,30 @@
       c.col.hidden = (!Number.isFinite(load) && !named) || (c.load.hidden && !rows);
     }
     return bars;
+  }
+
+  // The frame rate waits for the one key of Settings, Performance (js/system/sensor-access.js):
+  // no reader yet, or Windows does not let it read (server/performance/fps-blocked.js).
+  const fpsOff = (perf, sys) => perf.active !== true && sys?.platform === 'win32' && (perf.reader === false || perf.access === 'rights');
+
+  // Why there is no frame rate, with what to do about it. `game` is the one running, if any.
+  function idleText(perf, sys, game) {
+    const platform = sys?.platform;
+    if (platform === 'darwin') return t('perf_mac', 'A Mac cannot measure the frame rate of other apps.');
+    if (platform === 'linux') return t('perf_linux', 'Start the game with MangoHud to see its frame rate.');
+    if (fpsOff(perf, sys)) {
+      const off = t('perf_fps_off', 'FPS in games are still off.');
+      return window.SensorAccess.away() ? off + ' ' + window.SensorAccess.onPc() : off;
+    }
+    if (perf.access === 'signin') return t('perf_fps_signin', 'Restart the PC once to see the FPS in games.');
+    if (!game) return t('perf_idle', 'Start a game to see its frame rate.');
+    // A game runs but draws no readable frames: the cause the server named, with
+    // what to do. Nothing is said for its first seconds (a loading screen), until
+    // the stream adds `quiet` (server/performance/perf-stream.js).
+    if (perf.stopping === true) return t('perf_fps_stopping', 'The FPS reader keeps stopping. Restart the PC; if it goes on, report a bug in Settings.');
+    if (perf.behind === true) return t('perf_fps_behind', 'Another app is in front, and many games stop drawing behind it: bring the game to the front.');
+    if (perf.quiet === true) return t('perf_fps_quiet', 'No frames from it yet. If it stays blank, report a bug in Settings.');
+    return '';
   }
 
   // "Why does it stutter?" answered (SSE 'stutter_why'): same rule as above.
@@ -161,6 +188,7 @@
 
   window.PerfWidgetSays = {
     el, t, GRAPH_W, GRAPH_H, HINT_LOW1, HINT_LOW01, HINT_FRAME, stat, num, graphPath, duration,
-    lastText, benchText, tempText, rig, paintRig, onStutterWhy, onExclusiveHint, onFpsAccess,
+    lastText, benchText, tempText, rig, paintRig, fpsOff, idleText, onStutterWhy, onExclusiveHint,
+    onFpsAccess,
   };
 })();

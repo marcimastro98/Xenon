@@ -18,108 +18,145 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#141b30">
 <title>Xenon</title>
 <style>
+  /* The dusk of the first run on the PC (assets/wallpapers/dusk.webp), drawn here: nothing of the
+     dashboard loads before the device is let in. The sun sits behind Bit, on the first hill. */
+  :root { --u: 1px; --sun-x: 50%; --horizon: clamp(150px, 31svh, 380px); --go: #6ee787; --go-ink: #0b1a10; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
+  html { background: #0c2131; }
   body {
-    background: #070808;
-    color: #f2f4f3;
-    font: 400 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    display: flex; align-items: center; justify-content: center;
-    padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+    margin: 0; position: relative; overflow-x: hidden;
+    min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(12svh, calc(env(safe-area-inset-top) + 28px)) max(24px, env(safe-area-inset-right)) calc(var(--horizon) + 116px) max(24px, env(safe-area-inset-left));
+    background: radial-gradient(circle at var(--sun-x) calc(100% - var(--horizon)),
+      #ca7b48 calc(68 * var(--u)), #c65a41 calc(69 * var(--u)) calc(122 * var(--u)), #a73c4c calc(123 * var(--u)) calc(186 * var(--u)),
+      #7a3356 calc(187 * var(--u)) calc(258 * var(--u)), #4b2957 calc(259 * var(--u)) calc(340 * var(--u)),
+      #30264d calc(341 * var(--u)) calc(436 * var(--u)), #1a223f calc(437 * var(--u)) calc(545 * var(--u)), #141b30 calc(546 * var(--u)));
+    color: #f5f2ec; text-align: center;
+    font: 400 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-text-size-adjust: 100%;
   }
-  .card { width: 100%; max-width: 380px; text-align: center; }
-  .mark {
-    width: 56px; height: 56px; margin: 0 auto 20px; border-radius: 16px;
-    background: linear-gradient(150deg, #1ed760, #0f8f3d);
-    display: grid; place-items: center;
-    font-weight: 800; font-size: 26px; color: #041007;
-  }
-  h1 { font-size: 1.45rem; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.01em; }
-  p  { margin: 0 0 22px; color: #9aa3a0; font-size: 0.94rem; }
-  label { display: block; text-align: left; font-size: 0.74rem; font-weight: 600;
-          letter-spacing: 0.05em; text-transform: uppercase; color: #7d8683; margin: 0 0 6px; }
+  main { width: 100%; max-width: 360px; position: relative; z-index: 1; }
+  h1 { margin: 0 0 8px; font-size: 27px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+  p { margin: 0; text-wrap: pretty; }
+  #sub, #msg:not(:empty) { margin-bottom: 24px; }
+  #sub { color: #d3d0dc; }
+  label { display: block; margin: 0 0 8px; text-align: left; font-size: 15px; font-weight: 600; }
   input {
-    width: 100%; padding: 14px 16px; border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
-    color: #f2f4f3; font-size: 1rem; font-family: inherit;
+    width: 100%; margin-bottom: 12px; padding: 13px 16px; border-radius: 10px; -webkit-appearance: none; appearance: none;
+    border: 1px solid rgb(255 255 255 / 0.4); background: rgb(12 18 36 / 0.72); color: inherit;
+    font: 700 22px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.12em; text-align: center; text-transform: uppercase;
   }
-  input:focus { outline: none; border-color: #1ed760; }
-  input.code { text-align: center; letter-spacing: 0.18em; font-weight: 700; text-transform: uppercase; }
-  .field { margin-bottom: 16px; }
   button {
-    width: 100%; padding: 15px 18px; border: 0; border-radius: 12px;
-    background: #1ed760; color: #041007; font: 700 1rem/1 inherit;
-    cursor: pointer; margin-top: 6px; font-family: inherit;
+    width: 100%; min-height: 54px; padding: 14px 18px; border: 0; border-radius: 10px;
+    background: var(--go); color: var(--go-ink); font: inherit; font-weight: 700; cursor: pointer;
   }
-  button:disabled { opacity: 0.5; cursor: default; }
-  .msg { margin: 18px 0 0; font-size: 0.9rem; min-height: 1.2em; }
-  .msg.bad { color: #ff6b6b; }
-  .msg.good { color: #1ed760; }
-  .note { margin-top: 26px; font-size: 0.78rem; color: #626b68; line-height: 1.5; }
+  button:disabled { cursor: default; opacity: 0.7; }
+  input:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  #msg:not(:empty) { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: rgb(12 18 36 / 0.82); font-size: 16px; }
+  [hidden] { display: none; }
+
+  .scene { position: absolute; inset: auto 0 0; height: calc(var(--horizon) + 30px); overflow: visible; pointer-events: none; }
+  .hills { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .bit { position: absolute; left: var(--sun-x); bottom: calc(var(--horizon) - 18 * var(--u)); width: calc(84 * var(--u)); height: calc(77 * var(--u)); margin-left: calc(-42 * var(--u)); }
+  .shut { opacity: 0; }
+  .open { animation: blink 4.6s steps(1) infinite; }
+  .shut { animation: blink-shut 4.6s steps(1) infinite; }
+  .is-in .bit { animation: hop 0.5s cubic-bezier(0.3, 0, 0.4, 1) 3; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 95% { opacity: 0; } 98% { opacity: 1; } }
+  @keyframes blink-shut { 0%, 100% { opacity: 0; } 95% { opacity: 1; } 98% { opacity: 0; } }
+  @keyframes hop { 0%, 100% { transform: none; } 45% { transform: translateY(-22px); } }
+  #note {
+    position: absolute; inset: auto 24px max(22px, calc(env(safe-area-inset-bottom) + 12px)); max-width: 360px; margin: 0 auto;
+    font-size: 14px; line-height: 1.4; color: #b4c3cd;
+  }
+
+  /* A tablet: the same picture, larger. */
+  @media (min-width: 700px) and (min-height: 700px) {
+    :root { --u: 1.6px; }
+    main { max-width: 440px; }
+    h1 { font-size: 36px; }
+    body { font-size: 19px; }
+    #note { font-size: 16px; max-width: 440px; }
+  }
+  /* A phone on its side, or a low window: the words on the left, Bit and its sun on the right. */
+  @media (max-height: 560px) and (min-width: 560px) {
+    :root { --sun-x: 78%; --horizon: 34svh; }
+    body { align-items: flex-start; padding-top: max(24px, 8svh); padding-bottom: 96px; padding-left: max(6vw, env(safe-area-inset-left)); }
+    main { max-width: min(48vw, 400px); }
+    #note { inset-inline: max(6vw, env(safe-area-inset-left)) auto; text-align: left; bottom: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .open, .shut, .is-in .bit { animation: none; } }
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="mark">X</div>
+<main>
   <h1 id="title">Connect this device</h1>
-  <p id="sub">Enter the code shown on your PC to link this device to Xenon.</p>
-
+  <p id="sub"></p>
+  <p id="msg" role="status"></p>
   <form id="form" autocomplete="off">
-    <div class="field">
-      <label for="code" id="code-label">Pairing code</label>
-      <input id="code" class="code" name="code" maxlength="9" inputmode="text"
-             autocapitalize="characters" autocorrect="off" spellcheck="false" required>
-    </div>
-    <div class="field">
-      <label for="name" id="name-label">Device name</label>
-      <input id="name" name="name" maxlength="40" autocomplete="off">
+    <div id="typed">
+      <label for="code" id="code-label">Code</label>
+      <input id="code" name="code" maxlength="9" inputmode="text" enterkeyhint="go"
+             autocapitalize="characters" autocorrect="off" spellcheck="false">
     </div>
     <button id="go" type="submit">Connect</button>
   </form>
+</main>
 
-  <p class="msg" id="msg"></p>
-  <p class="note" id="note"></p>
+<div class="scene" aria-hidden="true">
+  <svg class="hills" viewBox="0 0 400 200" preserveAspectRatio="none">
+    <path fill="#224459" d="M0 4C60-6 120 8 178 26S310 34 400 0V200H0Z"/>
+    <path fill="#163349" d="M0 62C70 46 140 56 210 78S340 94 400 66V200H0Z"/>
+    <path fill="#0c2131" d="M0 108C90 90 170 102 240 118S360 122 400 108V200H0Z"/>
+  </svg>
+  <!-- The logo's Bit, cell by cell (docs/images/brand): never redraw it. -->
+  <svg class="bit" viewBox="0 0 12 11" shape-rendering="crispEdges">
+    <path fill="#6ee787" d="M6 0h1v2H6zM3 2h6v1H3zM2 3h8v6H2zM3 9h6v1H3zM3 10h2v1H3zM7 10h2v1H7z"/>
+    <path fill="#0d1117" d="M4 7h1v1H4zM5 8h2v1H5zM7 7h1v1H7z"/>
+    <path class="open" fill="#0d1117" d="M4 4h1v2H4zM7 4h1v2H7z"/>
+    <path class="shut" fill="#0d1117" d="M4 5h1v1H4zM7 5h1v1H7z"/>
+  </svg>
 </div>
+<p id="note"></p>
 
 <script>
 (function () {
   'use strict';
 
-  // The strings this page needs, in the languages the app ships. A device sees
-  // this screen once, for a few seconds — but it is the FIRST screen it sees,
-  // and an English-only first screen contradicts an 11-language product.
-  var T = {
-    en: ['Connect this device', 'Enter the code shown on your PC to link this device to Xenon.', 'Pairing code', 'Device name', 'Connect', 'Connecting…', 'Connected. Opening Xenon…', 'That code is not valid or has expired. Generate a new one on your PC.', 'Too many attempts. Wait a minute and try again.', 'Could not reach Xenon. Check that you are on the same network.', 'This device stays connected until you remove it from Settings on your PC.'],
-    it: ['Collega questo dispositivo', 'Inserisci il codice che vedi sul PC per collegare questo dispositivo a Xenon.', 'Codice di abbinamento', 'Nome del dispositivo', 'Collega', 'Collegamento…', 'Collegato. Apro Xenon…', 'Il codice non è valido o è scaduto. Generane uno nuovo dal PC.', 'Troppi tentativi. Aspetta un minuto e riprova.', 'Non riesco a raggiungere Xenon. Controlla di essere sulla stessa rete.', 'Questo dispositivo resta collegato finché non lo rimuovi dalle Impostazioni sul PC.'],
-    de: ['Dieses Gerät verbinden', 'Gib den Code ein, der auf deinem PC angezeigt wird, um dieses Gerät mit Xenon zu verbinden.', 'Kopplungscode', 'Gerätename', 'Verbinden', 'Verbinde…', 'Verbunden. Xenon wird geöffnet…', 'Der Code ist ungültig oder abgelaufen. Erzeuge am PC einen neuen.', 'Zu viele Versuche. Warte eine Minute und versuche es erneut.', 'Xenon ist nicht erreichbar. Prüfe, ob du im selben Netzwerk bist.', 'Dieses Gerät bleibt verbunden, bis du es in den Einstellungen am PC entfernst.'],
-    fr: ['Connecter cet appareil', 'Saisis le code affiché sur ton PC pour relier cet appareil à Xenon.', 'Code d’association', 'Nom de l’appareil', 'Connecter', 'Connexion…', 'Connecté. Ouverture de Xenon…', 'Ce code est invalide ou expiré. Génères-en un nouveau sur le PC.', 'Trop de tentatives. Attends une minute et réessaie.', 'Xenon est injoignable. Vérifie que tu es sur le même réseau.', 'Cet appareil reste connecté jusqu’à ce que tu le retires des Réglages sur le PC.'],
-    es: ['Conectar este dispositivo', 'Introduce el código que ves en tu PC para vincular este dispositivo a Xenon.', 'Código de vinculación', 'Nombre del dispositivo', 'Conectar', 'Conectando…', 'Conectado. Abriendo Xenon…', 'Ese código no es válido o ha caducado. Genera uno nuevo en el PC.', 'Demasiados intentos. Espera un minuto e inténtalo de nuevo.', 'No se puede conectar con Xenon. Comprueba que estás en la misma red.', 'Este dispositivo seguirá conectado hasta que lo elimines desde Ajustes en el PC.'],
-    pt: ['Ligar este dispositivo', 'Introduz o código apresentado no PC para ligar este dispositivo ao Xenon.', 'Código de emparelhamento', 'Nome do dispositivo', 'Ligar', 'A ligar…', 'Ligado. A abrir o Xenon…', 'Esse código não é válido ou expirou. Gera um novo no PC.', 'Demasiadas tentativas. Espera um minuto e tenta de novo.', 'Não foi possível contactar o Xenon. Verifica se estás na mesma rede.', 'Este dispositivo fica ligado até o removeres nas Definições do PC.'],
-    ru: ['Подключить это устройство', 'Введите код с экрана компьютера, чтобы подключить это устройство к Xenon.', 'Код сопряжения', 'Имя устройства', 'Подключить', 'Подключение…', 'Подключено. Открываю Xenon…', 'Код неверен или истёк. Создайте новый на компьютере.', 'Слишком много попыток. Подождите минуту и повторите.', 'Не удалось связаться с Xenon. Проверьте, что вы в той же сети.', 'Устройство останется подключённым, пока вы не удалите его в настройках на компьютере.'],
-    ko: ['이 기기 연결', 'PC에 표시된 코드를 입력해 이 기기를 Xenon에 연결하세요.', '페어링 코드', '기기 이름', '연결', '연결 중…', '연결됨. Xenon을 여는 중…', '코드가 올바르지 않거나 만료되었습니다. PC에서 새로 만드세요.', '시도가 너무 많습니다. 잠시 후 다시 시도하세요.', 'Xenon에 연결할 수 없습니다. 같은 네트워크인지 확인하세요.', 'PC 설정에서 삭제할 때까지 이 기기는 연결된 상태로 유지됩니다.'],
-    ja: ['このデバイスを接続', 'PC に表示されているコードを入力して、このデバイスを Xenon に接続します。', 'ペアリングコード', 'デバイス名', '接続', '接続中…', '接続しました。Xenon を開きます…', 'コードが正しくないか、有効期限が切れています。PC で新しく発行してください。', '試行回数が多すぎます。1 分ほど待って再試行してください。', 'Xenon に接続できません。同じネットワークにいるか確認してください。', 'PC の設定から削除するまで、このデバイスは接続されたままになります。'],
-    zh: ['连接此设备', '输入电脑上显示的代码，把这台设备连接到 Xenon。', '配对码', '设备名称', '连接', '连接中…', '已连接，正在打开 Xenon…', '代码无效或已过期，请在电脑上重新生成。', '尝试次数过多，请等待一分钟后重试。', '无法连接到 Xenon，请确认处于同一网络。', '此设备将保持连接，直到你在电脑的设置中移除它。'],
-    nl: ['Dit apparaat koppelen', 'Voer de code in die op je pc staat om dit apparaat aan Xenon te koppelen.', 'Koppelcode', 'Apparaatnaam', 'Koppelen', 'Verbinden…', 'Verbonden. Xenon wordt geopend…', 'Deze code is ongeldig of verlopen. Maak een nieuwe aan op de pc.', 'Te veel pogingen. Wacht een minuut en probeer opnieuw.', 'Kan Xenon niet bereiken. Controleer of je op hetzelfde netwerk zit.', 'Dit apparaat blijft gekoppeld totdat je het verwijdert bij Instellingen op de pc.'],
+  // The words of this page, in the languages the app ships: it is the first thing the device shows.
+  var KEYS = ['title', 'typed', 'scanned', 'code', 'go', 'going', 'done', 'bad', 'many', 'lost', 'note'];
+  var WORDS = {
+    en: ['Connect this device', 'Type the code you see on your PC.', 'Xenon opens right here, in the browser.', 'Code', 'Connect', 'Connecting…', 'Connected. Opening Xenon…', 'That code is not valid or has expired. Get a new one on your PC, then scan it or type it here.', 'Too many attempts. Wait a minute and try again.', 'Could not reach Xenon. Check that you are on the same network.', 'This device stays connected until you remove it from Settings on your PC.'],
+    it: ['Collega questo dispositivo', 'Scrivi il codice che vedi sul PC.', 'Xenon si apre qui, nel browser.', 'Codice', 'Collega', 'Collegamento…', 'Collegato. Apro Xenon…', 'Il codice non è valido o è scaduto. Prendine uno nuovo sul PC, poi inquadralo o scrivilo qui.', 'Troppi tentativi. Aspetta un minuto e riprova.', 'Non riesco a raggiungere Xenon. Controlla di essere sulla stessa rete.', 'Questo dispositivo resta collegato finché non lo rimuovi dalle Impostazioni sul PC.'],
+    de: ['Dieses Gerät verbinden', 'Gib den Code ein, den du auf deinem PC siehst.', 'Xenon öffnet sich gleich hier im Browser.', 'Code', 'Verbinden', 'Verbinde…', 'Verbunden. Xenon wird geöffnet…', 'Der Code ist ungültig oder abgelaufen. Hol dir am PC einen neuen und scanne ihn oder gib ihn hier ein.', 'Zu viele Versuche. Warte eine Minute und versuche es erneut.', 'Xenon ist nicht erreichbar. Prüfe, ob du im selben Netzwerk bist.', 'Dieses Gerät bleibt verbunden, bis du es in den Einstellungen am PC entfernst.'],
+    fr: ['Connecter cet appareil', 'Saisissez le code affiché sur votre PC.', 'Xenon s’ouvre ici, dans le navigateur.', 'Code', 'Connecter', 'Connexion…', 'Connecté. Ouverture de Xenon…', 'Ce code est invalide ou expiré. Prenez-en un nouveau sur le PC, puis scannez-le ou saisissez-le ici.', 'Trop de tentatives. Attendez une minute et réessayez.', 'Xenon est injoignable. Vérifiez que vous êtes sur le même réseau.', 'Cet appareil reste connecté jusqu’à ce que vous le retiriez des Réglages sur le PC.'],
+    es: ['Conectar este dispositivo', 'Escribe el código que ves en tu PC.', 'Xenon se abre aquí mismo, en el navegador.', 'Código', 'Conectar', 'Conectando…', 'Conectado. Abriendo Xenon…', 'Ese código no es válido o ha caducado. Saca uno nuevo en el PC y escanéalo o escríbelo aquí.', 'Demasiados intentos. Espera un minuto e inténtalo de nuevo.', 'No se puede conectar con Xenon. Comprueba que estás en la misma red.', 'Este dispositivo seguirá conectado hasta que lo elimines desde Ajustes en el PC.'],
+    pt: ['Ligar este dispositivo', 'Escreve o código que vês no PC.', 'O Xenon abre aqui mesmo, no navegador.', 'Código', 'Ligar', 'A ligar…', 'Ligado. A abrir o Xenon…', 'Esse código não é válido ou expirou. Obtém um novo no PC e lê-o com a câmara ou escreve-o aqui.', 'Demasiadas tentativas. Espera um minuto e tenta de novo.', 'Não foi possível contactar o Xenon. Verifica se estás na mesma rede.', 'Este dispositivo fica ligado até o removeres nas Definições do PC.'],
+    ru: ['Подключить это устройство', 'Введите код с экрана компьютера.', 'Xenon откроется прямо здесь, в браузере.', 'Код', 'Подключить', 'Подключение…', 'Подключено. Открываю Xenon…', 'Код неверен или истёк. Получите новый на компьютере и отсканируйте его или введите здесь.', 'Слишком много попыток. Подождите минуту и повторите.', 'Не удалось связаться с Xenon. Проверьте, что вы в той же сети.', 'Устройство останется подключённым, пока вы не удалите его в настройках на компьютере.'],
+    ko: ['이 기기 연결', 'PC에 표시된 코드를 입력하세요.', 'Xenon이 이 브라우저에서 바로 열립니다.', '코드', '연결', '연결 중…', '연결됨. Xenon을 여는 중…', '코드가 올바르지 않거나 만료되었습니다. PC에서 새 코드를 받아 스캔하거나 여기에 입력하세요.', '시도가 너무 많습니다. 잠시 후 다시 시도하세요.', 'Xenon에 연결할 수 없습니다. 같은 네트워크인지 확인하세요.', 'PC 설정에서 삭제할 때까지 이 기기는 연결된 상태로 유지됩니다.'],
+    ja: ['このデバイスを接続', 'PC に表示されているコードを入力してください。', 'Xenon はこのままブラウザで開きます。', 'コード', '接続', '接続中…', '接続しました。Xenon を開きます…', 'コードが正しくないか、有効期限が切れています。PC で新しいコードを出して、読み取るかここに入力してください。', '試行回数が多すぎます。1 分ほど待って再試行してください。', 'Xenon に接続できません。同じネットワークにいるか確認してください。', 'PC の設定から削除するまで、このデバイスは接続されたままになります。'],
+    zh: ['连接此设备', '输入电脑上显示的代码。', 'Xenon 会直接在这个浏览器里打开。', '代码', '连接', '连接中…', '已连接，正在打开 Xenon…', '代码无效或已过期。请在电脑上获取新代码，然后扫码或在这里输入。', '尝试次数过多，请等待一分钟后重试。', '无法连接到 Xenon，请确认处于同一网络。', '此设备将保持连接，直到你在电脑的设置中移除它。'],
+    nl: ['Dit apparaat koppelen', 'Typ de code die je op je pc ziet.', 'Xenon opent gewoon hier, in de browser.', 'Code', 'Koppelen', 'Verbinden…', 'Verbonden. Xenon wordt geopend…', 'Deze code is ongeldig of verlopen. Haal een nieuwe op je pc en scan die of typ hem hier.', 'Te veel pogingen. Wacht een minuut en probeer opnieuw.', 'Kan Xenon niet bereiken. Controleer of je op hetzelfde netwerk zit.', 'Dit apparaat blijft gekoppeld totdat je het verwijdert bij Instellingen op de pc.']
   };
 
   var lang = String(navigator.language || 'en').slice(0, 2).toLowerCase();
-  var t = T[lang] || T.en;
-  document.documentElement.lang = T[lang] ? lang : 'en';
+  if (!Object.prototype.hasOwnProperty.call(WORDS, lang)) lang = 'en';
+  document.documentElement.lang = lang;
+  var t = {};
+  KEYS.forEach(function (key, i) { t[key] = WORDS[lang][i]; });
 
   var $ = function (id) { return document.getElementById(id); };
-  $('title').textContent = t[0];
-  $('sub').textContent = t[1];
-  $('code-label').textContent = t[2];
-  $('name-label').textContent = t[3];
-  $('go').textContent = t[4];
-  $('note').textContent = t[10];
+  $('title').textContent = t.title;
+  $('code-label').textContent = t.code;
+  $('go').textContent = t.go;
+  $('note').textContent = t.note;
 
-  // A first guess at what this device is called, so the list on the PC reads
-  // "iPhone" and not "Device 3". Purely cosmetic and fully editable — no
-  // fingerprinting, and the guess never leaves this field unless the user sends it.
+  // What this device is called in the list on the PC, where it can be renamed: "iPhone" and not
+  // "Device 3". No fingerprinting: only the kind, or the model an Android browser already says.
   function guessName() {
     var ua = navigator.userAgent || '';
     if (/iPad/i.test(ua)) return 'iPad';
@@ -127,58 +164,77 @@
     if (/Android/i.test(ua)) {
       var m = ua.match(/Android [\d.]+; ([^;)]+)/);
       var model = m && m[1] ? m[1].replace(/\bBuild\b.*$/, '').trim() : '';
-      return model || 'Android';
+      return model.length > 1 ? model : 'Android';   // Chrome says "K" for every model
     }
-    if (/Macintosh/i.test(ua)) return 'Mac';
+    if (/Macintosh/i.test(ua)) return navigator.maxTouchPoints > 1 ? 'iPad' : 'Mac';   // an iPad asks for desktop pages
     if (/Windows/i.test(ua)) return 'Windows PC';
     if (/Linux/i.test(ua)) return 'Linux';
     return 'Device';
   }
-  $('name').value = guessName();
 
-  // The code comes in the fragment. Take it, then strip it from the address bar
-  // so a screenshot or a shared link cannot carry a live invitation.
-  var fromHash = (location.hash || '').replace(/^#/, '').trim();
-  if (fromHash) {
-    $('code').value = fromHash.toUpperCase();
-    try { history.replaceState(null, '', location.pathname); } catch (e) { /* older browsers */ }
-    $('name').focus();
-  } else {
-    $('code').focus();
+  // What went wrong takes the place of the line under the title: below the button the keyboard covers it.
+  function say(text) {
+    $('msg').textContent = text;
+    $('sub').hidden = !!text;
   }
 
-  function say(text, kind) {
-    var el = $('msg');
-    el.textContent = text;
-    el.className = 'msg' + (kind ? ' ' + kind : '');
+  // With the code from the camera there is one button to press; without it, the code to type.
+  function ready(code) {
+    $('code').value = code;
+    $('typed').hidden = !!code;
+    $('sub').textContent = code ? t.scanned : t.typed;
+    if (!code) $('code').focus();
+  }
+
+  // The code comes in the fragment. Take it, then strip it from the address bar so a screenshot or
+  // a shared link cannot carry a live invitation.
+  function takeCode() {
+    var code = location.hash.replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+    if (code) try { history.replaceState(null, '', location.pathname); } catch (e) { /* older browsers */ }
+    return code;
+  }
+  ready(takeCode());
+  // A new code scanned with this page still open only changes the fragment: nothing loads again.
+  addEventListener('hashchange', function () {
+    var code = takeCode();
+    if (code) { say(''); ready(code); }
+  });
+
+  function busy(on) {
+    $('go').disabled = on;
+    $('go').textContent = on ? t.going : t.go;
   }
 
   $('form').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var code = $('code').value.replace(/[^0-9A-Za-z]/g, '').toUpperCase();
-    if (!code) return;
-    $('go').disabled = true;
-    say(t[5]);
+    if (!code) { $('code').focus(); return; }
+    busy(true);
+    say('');
 
     fetch('/api/remote-access/redeem', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: code, name: $('name').value }),
+      body: JSON.stringify({ code: code, name: guessName() }),
     }).then(function (res) {
       return res.json().catch(function () { return { ok: false, error: 'http_' + res.status }; });
     }).then(function (out) {
       if (out && out.ok) {
-        say(t[6], 'good');
+        $('go').textContent = t.done;
+        document.body.classList.add('is-in');
         // Full navigation, not a router push: the dashboard is a different
         // document and the cookie has to be presented on its request.
         location.replace('/');
         return;
       }
-      $('go').disabled = false;
-      say(out && out.error === 'rate_limited' ? t[8] : t[7], 'bad');
+      busy(false);
+      if (out && out.error === 'rate_limited') { say(t.many); return; }
+      // The same dead code again would count as one more wrong try: it is typed, or scanned, anew.
+      say(t.bad);
+      ready('');
     }).catch(function () {
-      $('go').disabled = false;
-      say(t[9], 'bad');
+      busy(false);
+      say(t.lost);
     });
   });
 })();

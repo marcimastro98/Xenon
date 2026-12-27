@@ -48,12 +48,12 @@ async function markPending(dataDir) {
   catch { return false; }
 }
 
-async function pending(dataDir) {
-  try {
-    const parsed = JSON.parse(await fsp.readFile(path.join(dataDir, MARKER_FILE), 'utf8'));
-    return !!parsed && parsed.pending === true;
-  } catch { return false; }
+/** What the marker says, or null when there is none. */
+async function marker(dataDir) {
+  try { return JSON.parse(await fsp.readFile(path.join(dataDir, MARKER_FILE), 'utf8')); } catch { return null; }
 }
+
+const pending = async (dataDir) => (await marker(dataDir))?.pending === true;
 
 // Will the next message bring the Sparks? Not while the hub just said no, so the
 // chat offers Sparks or a key instead of failing on every message.
@@ -95,8 +95,10 @@ function claim(dataDir) {
 }
 
 module.exports = {
+  MARKER_FILE,
   isFreshDataDir,
   markPending,
+  marker,
   pending,
   available,
   claim,

@@ -5,9 +5,11 @@
 // Why: about four in five new installs are gone within a week, and nothing said why.
 // Two anonymous signals, both through what exists already:
 //
-//   * First steps (`start.*`): the first time a new install chose how to use Xenon, placed
-//     a widget, opened Settings, opened the Store or paired a phone. Each is counted ONCE per
-//     install and only in its first 7 days, through the anonymous feature counts
+//   * First steps (`start.*`): the first time a new install saw the first question (`ask`),
+//     answered it (`how`) and the one after (`what`), finished (`mode.*`: 3 in 10 never did,
+//     and nothing said where they stopped), edited the dashboard, placed a widget, opened
+//     Settings, opened the Store or paired a phone. Each is counted ONCE per install and only
+//     in its first 7 days, through the anonymous feature counts
 //     (engine/usage-stats.js, so nothing while that setting is off), and the hub reads them
 //     against `start.open`: the new installs that opened Xenon. The open goes in before any
 //     other step, and only an install BORN on a build that counts all of this (version-ping
@@ -35,7 +37,8 @@ const STATE_BASENAME = 'usage-marks.json';
 const START = Object.freeze([
   // The base the hub divides by, not a step: the page says it at every load, it counts once.
   'open',
-  'mode.dashboard', 'mode.widgets', 'mode.both', 'widget', 'settings', 'store', 'phone',
+  'ask', 'how', 'what',
+  'mode.dashboard', 'mode.widgets', 'mode.both', 'edit', 'widget', 'settings', 'store', 'phone',
   // The starter layout picked at the first run (packages/core/src/starter-presets.js IDS).
   'preset.essentials', 'preset.gaming', 'preset.work', 'preset.streaming', 'preset.monitoring',
 ]);

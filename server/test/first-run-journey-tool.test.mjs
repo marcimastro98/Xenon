@@ -9,6 +9,7 @@ import { HUB_FILE, pointAtHub, mayPass, problems } from '../../tools/first-run-j
 import { answer } from '../../tools/first-run-journey/hub.mjs';
 import { readArgs } from '../../tools/first-run-journey/run.mjs';
 import { laterProblems } from '../../tools/first-run-journey/later.mjs';
+import { phoneProblems } from '../../tools/first-run-journey/phone.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BASE = 'http://127.0.0.1:3057';
@@ -40,7 +41,7 @@ const good = () => ({
   handoff: { gapMs: 16, over: [] },
   after: { usageMode: 'dashboard', firstRun: false, bit: bitAfter() },
   reload: { usageMode: 'dashboard', firstRun: false, bit: bitAfter() },
-  posts: ['/api/usage/mark {"id":"start.mode.dashboard"}', '/api/usage/mark {"id":"start.preset.gaming"}'],
+  posts: ['mode.dashboard', 'preset.gaming', 'ask', 'how', 'what'].map((id) => `/api/usage/mark {"id":"start.${id}"}`),
   hubCalls: ['GET /bit/items', 'POST /bit/hatch'],
   errors: [],
 });
@@ -58,7 +59,8 @@ test('a first run that went as it should has no problems', () => {
   const phone = good();
   for (const s of [phone.after, phone.reload]) s.usageMode = 'both';
   phone.posts[0] = '/api/usage/mark {"id":"start.mode.both"}';
-  assert.deepEqual(problems(phone, { ...ASKED, mode: 'phone' }), [], 'on a phone: kept on this PC too until one is paired');
+  phone.handoff = null;
+  assert.deepEqual(problems(phone, { ...ASKED, mode: 'phone', phone: 'keep' }), [], 'on a phone: Bit is born there, and the PC has no hand-over to time');
   const down = good();
   for (const s of [down.after, down.reload]) s.bit = { hatched: false, setup: false, met: true, name: '' };
   down.hubCalls = [];
@@ -82,7 +84,8 @@ test('each thing that can go wrong is named', () => {
   assert.match(said((s) => { s.after.bit.desk = 'off'; }), /desk is "off" after "yes"/);
   assert.match(said((s) => { s.after.bit = null; }), /after: Bit was not read/);
   assert.match(said((s) => { s.reload = null; }), /reload: nothing was read/);
-  assert.match(said((s) => { s.posts.pop(); }), /not counted: start\.preset\.gaming/);
+  assert.match(said((s) => { s.posts.splice(1, 1); }), /not counted: start\.preset\.gaming/);
+  assert.match(said((s) => { s.posts.pop(); }), /not counted: start\.what/);
   assert.match(said((s) => { s.hubCalls.push('POST /bit/hatch'); }), /hatch 2 times, for 1 tap/);
   assert.match(said((s) => { s.after.bit.hatched = true; }, { ...ASKED, hubDown: true }), /the egg hatched with no hub/);
   assert.match(said((s) => { s.errors.push('x is not defined'); }), /page error: x is not defined/);
@@ -98,12 +101,14 @@ test('the stand-in hub hatches, counts and refuses the rest', () => {
 });
 
 test('the arguments are read, and a wrong one starts nothing', () => {
-  assert.deepEqual(readArgs(['copy', '3057']), { folder: 'copy', port: '3057', preset: 'gaming', mode: 'dashboard', hubDown: false, later: '', desk: 'yes', screens: 'edge', out: path.join('copy', 'shots') });
+  assert.deepEqual(readArgs(['copy', '3057']), { folder: 'copy', port: '3057', preset: 'gaming', mode: 'dashboard', hubDown: false, later: '', desk: 'yes', screens: 'edge', phone: 'keep', out: path.join('copy', 'shots') });
   assert.deepEqual(readArgs(['--preset', 'work', 'copy', '3057', '--hub-down', '--mode', 'widgets', '--out', 'o']),
-    { folder: 'copy', port: '3057', preset: 'work', mode: 'widgets', hubDown: true, later: '', desk: 'yes', screens: 'edge', out: 'o' });
+    { folder: 'copy', port: '3057', preset: 'work', mode: 'widgets', hubDown: true, later: '', desk: 'yes', screens: 'edge', phone: 'keep', out: 'o' });
   assert.equal(readArgs(['copy', '3057', '--desk', 'no']).desk, 'no');
   assert.equal(readArgs(['copy', '3057', '--screens', 'one']).screens, 'one');
   assert.throws(() => readArgs(['copy', '3057', '--screens', 'three']), /--screens is one of edge, one/);
+  assert.equal(readArgs(['copy', '3057', '--mode', 'phone', '--phone', 'hide']).phone, 'hide');
+  assert.throws(() => readArgs(['copy', '3057', '--phone', 'maybe']), /--phone is one of keep, hide, later/);
   assert.throws(() => readArgs(['copy', '3057', '--desk', 'maybe']), /--desk is yes or no/);
   assert.equal(readArgs(['copy', '3057', '--later', 'work']).later, 'work');
   assert.throws(() => readArgs(['copy', '3057', '--later', 'work', '--mode', 'widgets']), /needs a dashboard/);
@@ -111,6 +116,20 @@ test('the arguments are read, and a wrong one starts nothing', () => {
   assert.throws(() => readArgs(['copy']), /usage:/);
   assert.throws(() => readArgs(['copy', '3057', '--mode', 'tv']), /is not one of/);
   assert.throws(() => readArgs(['copy', '3057', '--preset', '../x']), /not a preset id/);
+});
+
+// ── --mode phone: the door and the device, once the first run is over (phone.mjs) ──
+
+test('a phone that came in leaves its door open and one device; nobody leaves everything shut', () => {
+  const open = { enabled: true, devices: 1, pairing: false };
+  const shut = { enabled: false, devices: 0, pairing: false };
+  assert.deepEqual(phoneProblems(open, 'keep'), []);
+  assert.deepEqual(phoneProblems(open, 'hide'), []);
+  assert.deepEqual(phoneProblems(shut, 'later'), []);
+  assert.match(phoneProblems(shut, 'keep').join('\n'), /the door is shut on the phone that came in[\s\S]*0 paired devices, 1 expected/);
+  assert.match(phoneProblems({ ...shut, enabled: true }, 'later').join('\n'), /nobody came in, and the door stayed open/);
+  assert.match(phoneProblems({ ...open, pairing: true }, 'keep').join('\n'), /a pairing code is still good/);
+  assert.deepEqual(phoneProblems(null, 'keep'), ['the paired-device door was not read']);
 });
 
 // ── --later: a starter layout from Settings, past the first run (later.mjs) ──

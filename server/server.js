@@ -4230,6 +4230,7 @@ const { STARTUP_TASK_CHECK_MS, LEFTOVER_TASKS_DELAY_MS, tidyLeftoverTasks } = re
 const { batteryWanted } = require('./device-battery/wanted.js');
 
 const { desiredBindHost, BIND_HOST } = require('./paired/bind-host.js');
+const pairedDoor = require('./paired/door.js');
 
 const { helperArrived, ensureHelperUpToDate } = require('./updates/helper-up-to-date.js');
 
@@ -4917,13 +4918,12 @@ const remoteHttpsSetup = remoteHttpsSetupLib.createHttpsSetup({
  * Bring the HTTPS door up or down to match the settings. Idempotent, never
  * throws, and safe to call from a settings save or at boot.
  *
- * It is gated on `remoteAccess.enabled` as well as its own flag on purpose: the
- * HTTPS listener serves the paired-device door and nothing else, so with pairing
- * switched off it would be a port answering to nobody.
+ * It is gated on the door being open (paired/door.js) as well as its own flag on purpose: the HTTPS
+ * listener serves that door and nothing else, so with it shut it would be a port answering to nobody.
  */
 async function _syncRemoteHttps() {
   const ra = (hub.settings && hub.settings.remoteAccess) || {};
-  const want = ra.enabled === true && ra.https === true;
+  const want = pairedDoor.isOpen() && ra.https === true;
   try {
     if (want) {
       const r = await remoteHttps.start();
@@ -4944,7 +4944,7 @@ async function _syncRemoteHttps() {
 async function _remoteHttpsState() {
   const ra = (hub.settings && hub.settings.remoteAccess) || {};
   const st = remoteHttps.status();
-  if (st.running || ra.enabled !== true || ra.https !== true) return st;
+  if (st.running || !pairedDoor.isOpen() || ra.https !== true) return st;
   return await remoteHttps.refreshReason().catch(() => st);
 }
 
@@ -4965,12 +4965,11 @@ function _ownAddresses() {
 }
 
 function remoteAccessEnabled() {
-  const ra = hub.settings && hub.settings.remoteAccess;
   // The store must be read before a token can resolve. Until it is, report the
   // feature as OFF rather than let the gate decide "this device is not paired":
   // in the few ms after boot that would send a perfectly good phone to the
   // pairing page, which reads as having been silently unpaired.
-  return !!(ra && ra.enabled === true) && remoteAccess.isLoaded();
+  return pairedDoor.isOpen() && remoteAccess.isLoaded();
 }
 
 // The response a non-loopback request has always received. Kept byte-identical
@@ -6579,7 +6578,7 @@ const { EADDRINUSE_MAX_RETRIES, EADDRINUSE_RETRY_MS } = require('./paired/listen
 // message (welcome-sparks.js), on the model they can pay for (a widget on the default one
 // would stop halfway), with no release notes to read. Only here: an update keeps its AI.
 async function seedFreshInstall() {
-  if (!FRESH_INSTALL) return;
+  if (!FRESH_INSTALL) return require('./store-supporters/welcome-lost.js').giveBack(DATA_DIR, { lock: withHubSettingsLock, read: readHubSettings, write: writeHubSettings });
   await withHubSettingsLock(async () => {
     if (await readHubSettings()) return;
     await writeHubSettings({ ...DEFAULT_HUB_SETTINGS, aiProvider: 'xenon', xenonModel: 'haiku', ...(await require('./updates/notices-at-birth.js').noticesReadAtBirth()) });
@@ -6848,6 +6847,7 @@ function applyBindHost() {
       _eaddrinuseRetries = 0;
       try { _startListen(want); } catch { /* the 'error' handler above owns retries */ }
       _rebinding = false;
+      applyBindHost(); // it may have changed again while this listener was closing
     });
     listenerSockets.dropAll();
   } catch {
@@ -7311,12 +7311,12 @@ const _perfStream = createPerfStream({
   wanted: perfWanted,
   hasClients: () => sseClients.size > 0,
   broadcast: (payload) => broadcastSSE('perf', payload),
-  last: () => _gameSessions.last(),
-  bench: () => _benchmark.status(),
-  // What the tile says while a game runs unread (perf-stream.js `unreadable`).
+  last: () => _gameSessions.last(), bench: () => _benchmark.status(),
+  // What the tile says while no frame is read (perf-stream.js `unreadable`, fps-blocked.js).
   game: () => (gameDetect.isGameRunning() ? gameDetect.getGameProcess() : ''), access: () => require('./sensor-service/fps-access.js').instance().current(),
   front: () => gameDetect.getForegroundProcess(), seen: require('./performance/fps-outcome.js').instance().seen,
 });
+require('./sensor-service/fps-access.js').instance().onChange(_perfStream.setupChanged);
 
 function syncBackgroundHold() {
   const on = backgroundHeld();

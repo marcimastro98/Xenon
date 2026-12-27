@@ -3,6 +3,8 @@
 
 const { nativeCollectors } = require('./native-collectors.js');
 const fpsMonitor = require('../performance/fps-monitor.js');
+const { canTurnOn } = require('../performance/fps-blocked.js');
+const fpsAccess = require('../sensor-service/fps-access.js');
 const { NETWORK_FRESH_MS } = require('./timings.js');
 const { NETWORK_SCRIPT } = require('./script-paths.js');
 const { runCollector } = require('./pwsh-worker.js');
@@ -111,6 +113,8 @@ async function _getNetworkInfoRaw() {
     // Who reads frame rates here: 'presentmon' on Windows (DWM stands in without it),
     // 'mangohud' on Linux (only games started under it), null where nothing can (macOS).
     fpsSource: fpsMonitor.backend || null,
+    // The FPS still wait for the one key of Settings, Performance (fps-blocked.js): the card offers it.
+    fpsSetup: canTurnOn(fpsMonitor, fpsAccess.instance().current),
     gpuLatency: data.gpuLatency ?? null,
     downloadBps: downBps,
     uploadBps: upBps,

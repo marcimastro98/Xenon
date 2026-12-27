@@ -6,7 +6,9 @@
 // status tick and nothing else. Leaving the game sends one `{ active: false }`
 // so a tile drops its numbers at once instead of freezing on the last frame.
 // With a game-sessions store (deps.last), an idle reading also carries the last
-// session played, which is what the tile shows between games. With a benchmark
+// session played, which is what the tile shows between games, and what still
+// keeps the frame rate from being read (fps-blocked.js), so the tile offers the
+// setup before a game and not in the middle of one. With a benchmark
 // runner (deps.bench), a live reading says when a run is going and for how long.
 // With deps.game, an idle reading names a game that runs but whose frames
 // cannot be read, so the tile names it instead of saying "start a game"; `reader:
@@ -18,6 +20,8 @@
 // none of these and still no frame: a "fps was not reading" that said nothing
 // was the uninstall note of 6 Dec 2026.
 
+const { fpsBlocked } = require('./fps-blocked.js');
+
 const INTERVAL_MS = 250;
 const GRAPH_FRAMES = 120;
 const QUIET_MS = 20000;
@@ -28,11 +32,12 @@ const round1 = (v) => (Number.isFinite(v) ? Math.round(v * 10) / 10 : null);
 // on Linux, a stub on macOS); every call is guarded so a backend that lacks one
 // reports null for that part instead of failing the whole reading. `last`
 // (optional) returns the latest game session for an idle reading.
-function idle(last) {
-  if (typeof last !== 'function') return { active: false };
+function idle(last, fps, access) {
+  const blocked = fpsBlocked(fps, access);
+  if (typeof last !== 'function') return { active: false, ...blocked };
   let s = null;
   try { s = last() || null; } catch { s = null; }
-  return { active: false, last: s };
+  return { active: false, last: s, ...blocked };
 }
 
 const bare = (name) => String(name || '').trim().toLowerCase().replace(/\.exe$/, '');
@@ -41,12 +46,8 @@ function unreadable(fps, game, access, front) {
   let g = '';
   try { g = typeof game === 'function' ? String(game() || '') : ''; } catch { g = ''; }
   if (!g) return null;
-  let reader = true;
-  try { reader = !(fps && typeof fps.isAvailable === 'function' && fps.isAvailable() === false); } catch { reader = true; }
-  if (!reader) return { game: g, reader: false };
-  let a = null;
-  try { a = typeof access === 'function' ? access() : null; } catch { a = null; }
-  if (a === 'signin' || a === 'rights') return { game: g, access: a };
+  const blocked = fpsBlocked(fps, access);
+  if (blocked) return { game: g, ...blocked };
   let stopping = false;
   try { stopping = !!(fps && typeof fps.readerFailing === 'function' && fps.readerFailing() === true); } catch { stopping = false; }
   if (stopping) return { game: g, stopping: true };
@@ -73,6 +74,7 @@ function appOf(a) {
   return null;
 }
 
+/** @returns {Record<string, any>} what the tile gets: the `perf` stream in docs/WIDGET_SDK.md */
 function snapshot(fps, last, bench, why, game, access, front) {
   const call = (name, ...args) => {
     try { return fps && typeof fps[name] === 'function' ? fps[name](...args) : null; } catch { return null; }
@@ -80,7 +82,7 @@ function snapshot(fps, last, bench, why, game, access, front) {
   const detail = call('getFpsDetail') || {};
   if (detail.fps == null) {
     const u = unreadable(fps, game, access, front);
-    return u ? { active: false, ...u } : idle(last);
+    return u ? { active: false, ...u } : idle(last, fps, access);
   }
   const stats = call('getFrameStats') || {};
   const win = call('getFrameWindow', GRAPH_FRAMES);
@@ -159,7 +161,7 @@ function createPerfStream(deps) {
     } else if (!on) {
       stopTimer();
       if (!sent) return;
-      const p = stillBehind() || idle(deps.last);
+      const p = stillBehind() || idle(deps.last, deps.fps, deps.access);
       const kind = kindOf(p);
       if (kind === sent) return;
       sent = kind;
@@ -173,10 +175,17 @@ function createPerfStream(deps) {
     if (timer && sent === 'active') return;
     if (!deps.hasClients() || !deps.wanted()) return;
     if (!timer) sent = '';
-    deps.broadcast(idle(deps.last));
+    deps.broadcast(idle(deps.last, deps.fps, deps.access));
   }
 
-  return { setGaming, sessionEnded, stop: stopTimer, running: () => !!timer, snapshot: read };
+  // The FPS setup moved on (the reader arrived, Windows answered): an idle tile
+  // hears it now. While a game runs the next tick says it.
+  function setupChanged() {
+    if (timer || !deps.hasClients() || !deps.wanted()) return;
+    deps.broadcast(idle(deps.last, deps.fps, deps.access));
+  }
+
+  return { setGaming, sessionEnded, setupChanged, stop: stopTimer, running: () => !!timer, snapshot: read };
 }
 
 module.exports = { createPerfStream, snapshot, INTERVAL_MS, GRAPH_FRAMES, QUIET_MS };

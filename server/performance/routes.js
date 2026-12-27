@@ -66,7 +66,7 @@ const branches = {
     json(widgetGameSessions(_gameSessions, { enabled: gameSessionsEnabled(), limit }));
   },
 
-  'POST /api/gamemode/install-presentmon': async (_req, _res, { json, err500 }) => {
+  'POST /api/gamemode/install-presentmon': async (_req, _res, { json, err500 }, { _perfStream }) => {
     // One-click download of the classic single-binary PresentMon CLI (the same
     // pinned v1.10.0 asset install.ps1 fetches), placed in server/presentmon/.
     // The server runs this exe elevated for an ETW session, so the bytes are held
@@ -98,6 +98,7 @@ const branches = {
           )
         ));
         try { fpsMonitor.reload(); } catch { /* monitor will retry on its own */ }
+        _perfStream.setupChanged();
         json({ ok: true, installed: true });
       }
     } catch (e) {

@@ -79,6 +79,14 @@
   text-overflow: ellipsis;
 }
 
+/* FPS still to be turned on: the key stands in for the "N/A", and the whole card takes the press. */
+.stat-box:has(.stat-key) { position: relative; }
+.stat-key { border-color: rgba(var(--accent-rgb, 30, 215, 96), 0.5); background: rgba(var(--accent-rgb, 30, 215, 96), 0.18); color: var(--text); font-family: inherit; cursor: pointer; }
+.stat-key::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.stat-key:focus-visible { outline: none; }
+.stat-key:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -3px; }
+.stat-key[hidden], body.layout-editing .stat-key { display: none; }
+
 /* The PC's LAN address on the Network card (networkShowIp, js/system/network.js). Not a
    .stat-sub, which a narrow side panel hides: the user asked for this line. One line,
    cut with an ellipsis on a phone-width card instead of widening it. */

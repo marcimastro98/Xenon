@@ -65,11 +65,11 @@ body.topbar-minimal:not(.layout-editing) .island-beside[data-tile-scale] > .grid
 /* Two narrow cards side by side: the name sits right at the top, over its keys, and the card
    keeps the height both need (the tile scrolls when they do not all fit). */
 @container sysblock (max-width: 330px) and (min-height: 230.02px) {
-  body:not(.tile-styling).layout-editing .side-panel .stat-box[data-system-card] { min-height: 50px; padding-top: 4px; }
-  body:not(.tile-styling).layout-editing .side-panel .stat-box[data-system-card] > .stat-head { min-height: 0; line-height: 12px; align-items: flex-start; }
+  body:not(.tile-styling, .is-first-edit).layout-editing .side-panel .stat-box[data-system-card] { min-height: 50px; padding-top: 4px; }
+  body:not(.tile-styling, .is-first-edit).layout-editing .side-panel .stat-box[data-system-card] > .stat-head { min-height: 0; line-height: 12px; align-items: flex-start; }
   /* In a narrow card the keys share its width: Network has five. A wide one has its name beside them. */
   @container syscard (max-width: 144px) {
-    body:not(.tile-styling).layout-editing .side-panel .stat-box[data-system-card] > .layout-controls[data-layout-kind="card"] { left: 5px; }
-    body:not(.tile-styling).layout-editing .side-panel .stat-box[data-system-card] > .layout-controls .layout-control-btn { flex: 1 1 0; aspect-ratio: auto; padding: 0; }
+    body:not(.tile-styling, .is-first-edit).layout-editing .side-panel .stat-box[data-system-card] > .layout-controls[data-layout-kind="card"] { left: 5px; }
+    body:not(.tile-styling, .is-first-edit).layout-editing .side-panel .stat-box[data-system-card] > .layout-controls .layout-control-btn { flex: 1 1 0; aspect-ratio: auto; padding: 0; }
   }
 }

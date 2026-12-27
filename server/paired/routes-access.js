@@ -8,6 +8,34 @@ const { hub } = require('../settings/current.js');
 const { broadcastSSE } = require('../http/sse-clients.js');
 const remoteAccessLib = require('./remote-access.js');
 const usageMarks = require('../usage-marks/index.js');
+const door = require('./door.js');
+
+/** Writes the switch down. */
+async function setSwitch(value, rev, { readHubSettingsForUpdate, writeHubSettings }) {
+  await withHubSettingsLock(async () => {
+    const cur = await readHubSettingsForUpdate();
+    // Spread the stored block rather than replacing it: this endpoint owns
+    // ONE field of it. Writing `{ enabled: value }` wholesale is how the
+    // sibling flag gets silently reset by an unrelated toggle — the same
+    // shape as the bug that switched paired access off on every save.
+    const saved = await writeHubSettings({
+      ...cur,
+      remoteAccess: { ...(cur.remoteAccess || {}), enabled: value },
+      rev: nextSettingsRev(cur.rev, rev),
+    });
+    hub.settings = saved;
+    broadcastSSE('settings', { rev: saved.rev });
+  });
+}
+
+/**
+ * Open the listener to the LAN, or close it back to loopback, as the door says. After the answer is
+ * out: moving the listener closes every open connection, this request's included, so doing it first
+ * left the caller with an empty reply.
+ */
+function moveAfter(res, applyBindHost) {
+  res.once('finish', () => { setImmediate(() => { try { applyBindHost(); } catch { /* stays where it is */ } }); });
+}
 
 /** @type {Record<string, (req: any, res: any, context: any, engine?: any) => Promise<void>>} */
 const branches = {
@@ -17,49 +45,42 @@ const branches = {
     try {
       const body = JSON.parse(await readBody(req) || '{}');
       const value = body.value === true;
-      await withHubSettingsLock(async () => {
-        const cur = await readHubSettingsForUpdate();
-        // Spread the stored block rather than replacing it: this endpoint owns
-        // ONE field of it. Writing `{ enabled: value }` wholesale is how the
-        // sibling flag gets silently reset by an unrelated toggle — the same
-        // shape as the bug that switched paired access off on every save.
-        const saved = await writeHubSettings({
-          ...cur,
-          remoteAccess: { ...(cur.remoteAccess || {}), enabled: value },
-          rev: nextSettingsRev(cur.rev, body.rev),
-        });
-        hub.settings = saved;
-        broadcastSSE('settings', { rev: saved.rev });
+      await door.inTurn(async () => {
+        await setSwitch(value, body.rev, { readHubSettingsForUpdate, writeHubSettings });
+        door.takeBack(); // from here on it is the person's own choice
+        if (!value) { remoteAccess.cancelPairing(); _dropRemoteSockets(null); }
       });
-      if (!value) { remoteAccess.cancelPairing(); _dropRemoteSockets(null); }
-      // Open the listener to the LAN, or close it back to loopback. Without
-      // this the switch changed a flag and nothing else: the QR advertised
-      // http://<lan-ip>:PORT/pair while the socket stayed on 127.0.0.1, and the
-      // phone got a connection error with no explanation anywhere.
       // The HTTPS door serves the paired-device door and nothing else, so it
       // follows it down — and back up, if it was on before.
       _syncRemoteHttps();
       json({ ok: true, enabled: value });
-      // After the answer is out: moving the listener closes every open
-      // connection, this request's included, so doing it first left the
-      // caller with an empty reply.
-      res.once('finish', () => { setImmediate(() => { try { applyBindHost(); } catch { /* stays where it is */ } }); });
+      moveAfter(res, applyBindHost);
     } catch (e) { err500(e.message); }
   },
 
-  'POST /api/remote-access/pair/cancel': async (req, _res, { json, err500 }, { remoteAccess }) => {
-    try { await readBody(req); remoteAccess.cancelPairing(); json({ ok: true }); }
-    catch (e) { err500(e.message); }
+  'POST /api/remote-access/pair/cancel': async (req, res, { json, err500 }, { _dropRemoteSockets, _syncRemoteHttps, applyBindHost, remoteAccess }) => {
+    try {
+      await readBody(req);
+      const shut = await door.inTurn(async () => { remoteAccess.cancelPairing(); return door.takeBack(); });
+      if (shut) { _dropRemoteSockets(null); _syncRemoteHttps(); }
+      json({ ok: true });
+      if (shut) moveAfter(res, applyBindHost);
+    } catch (e) { err500(e.message); }
   },
 
-  'POST /api/remote-access/redeem': async (req, res, { err500 }, { _peerIp, remoteAccess }) => {
+  'POST /api/remote-access/redeem': async (req, res, { err500 }, { _peerIp, readHubSettingsForUpdate, remoteAccess, writeHubSettings }) => {
     // The one pre-auth write on the paired-device door. Reached ONLY through
     // _remoteGate, which has already checked Host/Origin/Sec-Fetch-Site and
     // rate-limited the source address; redeem() rate-limits again per address
     // and burns the code after a handful of wrong guesses.
     try {
       const body = JSON.parse(await readBody(req) || '{}');
-      const r = await remoteAccess.redeem(body.code, { name: body.name, ip: _peerIp(req) });
+      const r = await door.inTurn(async () => {
+        const got = await remoteAccess.redeem(body.code, { name: body.name, ip: _peerIp(req) });
+        // Somebody is in: a door lent for this pairing is kept, before the device is told so.
+        if (got.ok && door.isLent()) { await setSwitch(true, undefined, { readHubSettingsForUpdate, writeHubSettings }); door.takeBack(); }
+        return got;
+      });
       if (!r.ok) {
         // A refusal never says which part was wrong.
         res.writeHead(r.error === 'rate_limited' ? 429 : 403, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -130,7 +151,8 @@ const branches = {
     // Everything the Settings panel needs to render itself, in one read.
     const addresses = remoteAccessLib.pairingAddresses();
     json({
-      enabled: remoteAccessEnabled(),
+      // The person's switch: a door lent to the code on screen is not theirs yet.
+      enabled: remoteAccessEnabled() && !door.isLent(),
       port: PORT,
       addresses,
       devices: remoteAccess.list(),
@@ -202,15 +224,23 @@ const branches = {
     } catch (e) { err500(e.message); }
   },
 
-  'POST /api/remote-access/pair': async (req, _res, { json, err500 }, { PORT, remoteAccess, remoteAccessEnabled, remoteHttps }) => {
+  'POST /api/remote-access/pair': async (req, res, { json, err500 }, { PORT, _dropRemoteSockets, _syncRemoteHttps, applyBindHost, remoteAccess, remoteAccessEnabled, remoteHttps }) => {
     // Open a pairing window. The code is returned to the LOCAL dashboard only,
-    // which renders it as a QR; it never travels anywhere else.
+    // which renders it as a QR; it never travels anywhere else. `open: true`, only from a press
+    // of "Show the code", also lends the door to this pairing when it is shut (door.js); the
+    // codes that follow by themselves renew that loan and never open a door shut meanwhile.
     try {
-      await readBody(req);
-      if (!remoteAccessEnabled()) { json({ ok: false, error: 'disabled' }); return; }
+      const { open } = JSON.parse(await readBody(req) || '{}');
       const addresses = remoteAccessLib.pairingAddresses();
       if (!addresses.length) { json({ ok: false, error: 'no_network' }); return; }
-      const p = remoteAccess.startPairing();
+      const ranOut = () => { remoteAccess.cancelPairing(); _dropRemoteSockets(null); _syncRemoteHttps(); applyBindHost(); };
+      const p = await door.inTurn(async () => {
+        if (open !== true && !remoteAccessEnabled()) return null;
+        const made = remoteAccess.startPairing();
+        if (door.lend(made.expiresAt, ranOut)) { _syncRemoteHttps(); moveAfter(res, applyBindHost); }
+        return made;
+      });
+      if (!p) { json({ ok: false, error: 'disabled' }); return; }
       // When the HTTPS door is up, its URL is the one to hand out — and the only
       // one. It reaches the PC both at home and away, it is a secure context (so
       // the phone can install it as an app and use its microphone), and its name

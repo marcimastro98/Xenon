@@ -291,7 +291,7 @@
   }
 
   // A game whose frames Windows does not let Xenon read (server/sensor-service/
-  // fps-notice.js, SSE `fps_access`): sign out and back in, or Allow FPS.
+  // fps-notice.js, SSE `fps_access`): restart the PC, or the key in Settings, Performance.
   function fpsAccess(d, ctx) {
     if (!d || (d.access !== 'signin' && d.access !== 'rights')) return null;
     const signin = d.access === 'signin';
@@ -300,8 +300,8 @@
       kicker: String(d.game || '').replace(/\.exe$/i, '').slice(0, 40) || tr(ctx, 'layout_widget_perf', 'Game performance'),
       title: tr(ctx, 'fps_access_title', 'FPS in games'),
       message: signin
-        ? tr(ctx, 'perf_fps_signin', 'Sign out of Windows and back in to see its frame rate.')
-        : tr(ctx, 'perf_fps_rights', 'Allow FPS in Settings to see its frame rate.'),
+        ? tr(ctx, 'perf_fps_signin', 'Restart the PC once to see the FPS in games.')
+        : tr(ctx, 'perf_fps_rights', 'Turn on FPS in Settings, Performance, to see its frame rate.'),
       duration: 15000,
     };
   }

@@ -1,6 +1,7 @@
-// A new install's first run in a headless page, on a side copy of the engine: where, what for,
-// the key, then Bit's birth on its stage (birth.mjs: the question melts into it, a tap on its computer, its
-// name, the other screens), the dashboard, Bit's guide to the first widget (first-widget.mjs) and a reload. The shell is stood in for (two invented
+// A new install's first run in a headless page, on a side copy of the engine: where, what for, the key to
+// learn or the phone to bring in (phone.mjs), then Bit's birth on its stage (birth.mjs: the question melts
+// into it, a tap on its computer, its name, the other screens; on the phone when one came in), the dashboard,
+// Bit's guide to the first widget (first-widget.mjs) and a reload. The shell is stood in for (two invented
 // screens); every write but the first run's own is refused (rules.mjs).
 import path from 'node:path';
 
@@ -8,6 +9,7 @@ import { launchBrowser } from '../toast-gallery/shoot.mjs';
 import { handoff, meet, watchHandoff } from './birth.mjs';
 import { followGuide } from './first-widget.mjs';
 import { later } from './later.mjs';
+import { bringPhone } from './phone.mjs';
 import { mayPass } from './rules.mjs';
 import { readTiles } from './tiles.mjs';
 
@@ -46,7 +48,7 @@ export function standInForShell(displays) {
   };
 }
 
-/** @typedef {{ stages: any[], after: any, reload: any, tiles?: any[], later?: any, handoff?: any, talk?: any, guide?: any, rows?: string[], posts: string[], refused: string[], errors: string[], failed?: string, stoppedOn?: string[] }} Seen */
+/** @typedef {{ stages: any[], after: any, reload: any, tiles?: any[], later?: any, handoff?: any, talk?: any, guide?: any, door?: any, rows?: string[], posts: string[], refused: string[], errors: string[], failed?: string, stoppedOn?: string[] }} Seen */
 
 // Where it stopped: a picture, and the words of what covered the page then.
 async function stoppedOn(page, outDir) {
@@ -58,40 +60,45 @@ async function stoppedOn(page, outDir) {
 
 /**
  * `desk` is what the person answers on Bit's stage (birth.mjs); with `hubDown` its computer cannot boot.
+ * `phone` is how the phone's step ends (phone.mjs PHONE_ENDS).
  * @returns {Promise<Seen>}
  */
-export async function journey({ base, preset, mode, outDir, laterPreset = '', hubDown = false, desk = 'yes', screens = 'edge' }) {
+export async function journey({ base, preset, mode, outDir, laterPreset = '', hubDown = false, desk = 'yes', screens = 'edge', phone = 'keep' }) {
   const set = SCREEN_SETS[screens];
   if (!set) throw new Error(`screens is one of ${Object.keys(SCREEN_SETS).join(', ')}`);
   /** @type {Seen} */
   const seen = { stages: [], after: null, reload: null, posts: [], refused: [], errors: [] };
   const browser = await launchBrowser();
-  const context = await browser.newContext({ viewport: set.viewport, locale: 'en-US' });
   /** @type {import('playwright').Page | null} */
   let page = null;
-  try {
+  // A page of its own that may only write to `at`, and only what a first run writes.
+  const open = async (options, at, ...scripts) => {
+    const context = await browser.newContext(options);
     await context.route('**/*', (route) => {
       const req = route.request();
       const ask = { method: req.method(), url: req.url(), body: req.postData() || '' };
-      if (mayPass(ask, base)) {
+      if (mayPass(ask, at)) {
         if (ask.method !== 'GET') seen.posts.push(new URL(ask.url).pathname + ' ' + ask.body.slice(0, 160));
         return route.continue();
       }
       seen.refused.push(ask.method + ' ' + new URL(ask.url).pathname);
       return route.fulfill({ status: 403, contentType: 'application/json', body: '{"ok":false}' });
     });
+    for (const [script, arg] of scripts) await context.addInitScript(script, arg);
+    const made = await context.newPage();
+    made.on('pageerror', (e) => seen.errors.push(String(e.message).slice(0, 200)));
+    return made;
+  };
+  try {
     // With one screen the phone is a row of the question; with more it is a link under it.
-    await context.addInitScript(standInForShell, mode === 'phone' ? set.displays.slice(0, 1) : set.displays);
-    await context.addInitScript(watchHandoff);
-    page = await context.newPage();
-    page.on('pageerror', (e) => seen.errors.push(String(e.message).slice(0, 200)));
+    page = await open({ viewport: set.viewport, locale: 'en-US' }, base, [standInForShell, mode === 'phone' ? set.displays.slice(0, 1) : set.displays], [watchHandoff]);
     const api = (p) => page.evaluate((u) => fetch(u, { cache: 'no-store' }).then((r) => r.json()).catch(() => null), p);
-    const shot = (name) => page.screenshot({ path: path.join(outDir, name + '.png') });
+    const shot = (name, on = page) => on.screenshot({ path: path.join(outDir, name + '.png') });
     // `want`: what should cover the dashboard at this point: 'birth' (its stage), 'room', or nothing.
-    const stage = async (name, want = '') => {
-      const open = await page.evaluate(() => (document.querySelector('.bbirth') ? 'birth' : document.querySelector('.bitc-overlay') ? 'room' : ''));
-      seen.stages.push({ name, want, open });
-      await shot(name);
+    const stage = async (name, want = '', on = page) => {
+      const cover = await on.evaluate(() => (document.querySelector('.bbirth') ? 'birth' : document.querySelector('.bitc-overlay') ? 'room' : ''));
+      seen.stages.push({ name, want, open: cover });
+      await shot(name, on);
     };
     const read = async () => {
       const settings = (await api('/settings'))?.settings;
@@ -108,6 +115,7 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
 
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.ua-card[data-mode]', { timeout: 60000 });
+    await page.waitForSelector('#boot-splash', { state: 'detached', timeout: 15000 }); // Bit waves over the question while the page loads
     await stage('1-where');
     await page.click(`.ua-card[data-mode="${mode}"]`);
     await page.click('.ua-go');
@@ -117,18 +125,25 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
     await page.waitForTimeout(500);
     await stage('2-what-for');
     await page.click('.ua-go');
-    if (mode !== 'phone') { // a phone answer has no key to learn: its guide opens instead
+    if (mode === 'widgets' || mode === 'both') { // with a dashboard on screen there is no key to learn yet
       await page.waitForSelector('.uak-later', { timeout: 15000 });
       await stage('3-key');
       await page.click('.uak-later');
     }
+    const device = mode === 'phone' ? await bringPhone({ page, shot, open, end: phone }) : null;
     await page.waitForFunction(() => !document.querySelector('.sp-overlay'), null, { timeout: 30000 });
-    await page.waitForSelector('.bbirth', { timeout: BIRTH_WAIT_MS }).catch(() => {});
-    await stage('4-birth', 'birth');
-    seen.handoff = await handoff(page);
-    if (seen.stages.at(-1).open === 'birth') seen.talk = await meet(page, shot, { hubDown, desk });
+    const stageOn = device || page; // Bit is born where the dashboard shows first
+    await stageOn.waitForSelector('.bbirth', { timeout: BIRTH_WAIT_MS }).catch(() => {});
+    await stage('4-birth', 'birth', stageOn);
+    seen.handoff = device ? null : await handoff(page);
+    if (seen.stages.at(-1).open === 'birth') seen.talk = await meet(stageOn, (name) => shot(name, stageOn), { hubDown, desk });
     await page.waitForTimeout(ROOM_WAIT_MS); // nothing else opens by itself
     await stage('5-dashboard');
+    if (device) await stage('5b-on-the-phone', '', device);
+    if (mode === 'phone') {
+      const door = await api('/api/remote-access/status');
+      seen.door = door && { enabled: door.enabled === true, devices: (door.devices || []).length, pairing: !!door.pairing };
+    }
     if (mode !== 'widgets') seen.tiles = await page.evaluate(readTiles); // what the first page shows, tile by tile
     seen.after = await read();
     if (mode === 'dashboard' || mode === 'both') seen.guide = await followGuide(page, shot);
@@ -141,7 +156,6 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
     seen.failed = String(e.message).slice(0, 400);
     seen.stoppedOn = await stoppedOn(page, outDir);
   } finally {
-    await context.close();
     await browser.close();
   }
   return seen;

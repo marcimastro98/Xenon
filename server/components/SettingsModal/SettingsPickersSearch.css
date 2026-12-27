@@ -191,8 +191,7 @@
 .settings-search-hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .settings-search-empty { margin: 18px 4px; }
 
-/* The row a search result pointed at: one accent ring that fades, the same
-   gesture the screen picker uses (SurfacePicker.css .ra-highlight). */
+/* The row a search result pointed at: one accent ring that fades. */
 .settings-search-flash {
   animation: settings-search-flash 2.4s ease both;
   border-radius: 12px;

@@ -98,6 +98,15 @@ test('turning "widgets only" on takes the rows away at the next opening', async 
   assert.equal(p.content.children[0], p.place, 'no empty card stays');
 });
 
+test('the first time the dashboard is edited is counted, with or without the guide', () => {
+  const marks = [];
+  const p = load({ more: { XenonUsageMarks: { mark: (id) => marks.push(id) } } });
+  p.api.editing(false);
+  assert.deepEqual(marks, []);
+  p.api.editing(true);
+  assert.deepEqual(marks, ['start.edit']);
+});
+
 test('the guide goes from never to on to done, and never starts twice', () => {
   const p = load();
   p.api.endGuide();

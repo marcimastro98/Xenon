@@ -33,7 +33,7 @@
       'components/AudioSection/AudioSection.css', 'components/AudioSection/AudioSectionAppMixer.css', 'components/MicPanel/MicPanel.css', 'components/MicPanel/MicPanelAppMixer.css',
       'components/DevicePicker/DevicePicker.css', 'components/GuardianHistory/GuardianHistory.css', 'styles/liquid-sheets.css', 'styles/liquid-sheets-windows.css',
       'components/AudioSection/LiquidMixer.css', 'components/AudioSection/LiquidMixerMicrophone.css'],
-    js: ['js/grid/fit-row.js', 'js/store-supporters/spark-path.js', 'js/dialog-focus.js', 'js/system/readings.js', 'js/system/weather.js', 'js/system/weather-state.js', 'js/system/system.js', 'js/system/network.js', 'js/topbar/status.js', 'js/ai/audio-feedback.js',
+    js: ['js/grid/fit-row.js', 'js/store-supporters/spark-path.js', 'js/dialog-focus.js', 'js/system/readings.js', 'js/system/weather.js', 'js/system/weather-state.js', 'js/system/system.js', 'js/system/sensor-access.js', 'js/system/network.js', 'js/topbar/status.js', 'js/ai/audio-feedback.js',
       'js/volume/speaker-and-apps.js', 'js/volume/mic-and-watch.js', 'js/volume/volume.js', 'js/audio/mic.js', 'js/audio/picker.js', 'js/history-chart/numbers.js', 'js/history-chart/words.js', 'js/history-chart/history-chart.js', 'js/guardian-history/charts.js', 'js/guardian-history/guardian-history.js'],
   };
   const AGENDA = {
@@ -62,10 +62,11 @@
       markup: ['media'],
     },
     // The Game performance tile; system.js for the GPU temperature in the user's unit,
+    // sensor-access.js for the key that turns the frame rate on,
     // alert-toasts.js for the "why does it stutter?" line's words, perf-hud.js for the parts shown.
     perf: {
       css: ['components/PerfWidget/PerfWidget.css'],
-      js: ['js/system/readings.js', 'js/system/weather.js', 'js/system/weather-state.js', 'js/system/system.js', 'js/alerts/alert-toasts.js', 'js/performance/perf-hud.js', 'js/perf-widget/says.js', 'js/perf-widget/perf-widget.js'],
+      js: ['js/system/readings.js', 'js/system/weather.js', 'js/system/weather-state.js', 'js/system/system.js', 'js/system/sensor-access.js', 'js/alerts/alert-toasts.js', 'js/performance/perf-hud.js', 'js/perf-widget/says.js', 'js/perf-widget/perf-widget.js'],
       markup: ['perf'],
       global: 'PerfWidget',
       streams: { perf: 'onPerf', system: 'onSystem', perf_net: 'onNet' },

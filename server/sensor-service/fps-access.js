@@ -60,6 +60,7 @@ function createFpsAccess({ env = process.env, platform = process.platform, run =
   let refused = false; // the setup tried and Windows said no (not "never set up")
   let checkedAt = -Infinity;
   let pending = null;
+  let changed = () => {};
 
   function readToken() {
     const whoami = winPath.join(env.SystemRoot || env.windir || 'C:\\Windows', 'System32', 'whoami.exe');
@@ -82,13 +83,24 @@ function createFpsAccess({ env = process.env, platform = process.platform, run =
   async function refresh() {
     if (!enabled) return null;
     checkedAt = now();
-    if (serving()) { state = null; refused = false; return null; }
+    if (serving()) return settle(null, false);
     if (token === undefined) token = await readToken();
     const record = token && token.user && !token.canTrace ? await readRecord(token.user) : null;
-    state = stateOf(token, record);
-    refused = state === 'rights' && !!record && record.v === 1 && record.sid === token.user && record.member === false;
+    const next = stateOf(token, record);
+    return settle(next, next === 'rights' && !!record && record.v === 1 && record.sid === token.user && record.member === false);
+  }
+
+  function settle(next, no) {
+    const moved = next !== state;
+    state = next;
+    refused = no;
+    if (moved) changed();
     return state;
   }
+
+  // Who shows this answer with nothing else to wake it: the tile that waits for a
+  // game asked before the first answer was in, or while the setup was still running.
+  function onChange(fn) { changed = fn; }
 
   // Worth a pop-up, not just a line in the tile: 'signin', or 'refused' when the
   // setup ran and the group said no. Someone who never set up the sensors is
@@ -106,7 +118,7 @@ function createFpsAccess({ env = process.env, platform = process.platform, run =
     return enabled && serving() ? null : state;
   }
 
-  return { refresh, current, worthTelling };
+  return { refresh, current, worthTelling, onChange };
 }
 
 let shared = null;

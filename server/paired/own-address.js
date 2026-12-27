@@ -95,31 +95,42 @@ function originAllowed(origin, hostHeader, secure) {
   return o === (secure === true ? 'https://' : 'http://') + host;
 }
 
-/** This machine's non-internal addresses, as strings, IPv4 first. */
-function ownAddresses(interfaces) {
-  const ifaces = interfaces || os.networkInterfaces();
+/** This machine's non-internal addresses, IPv4 first, each with the adapter that holds it. */
+function heldAddresses(interfaces) {
   const v4 = [];
   const v6 = [];
-  for (const list of Object.values(ifaces || {})) {
+  for (const [name, list] of Object.entries(interfaces || os.networkInterfaces())) {
     for (const ni of (list || [])) {
       if (!ni || ni.internal) continue;
       const fam = typeof ni.family === 'number' ? (ni.family === 4 ? 'IPv4' : 'IPv6') : ni.family;
-      const addr = String(ni.address || '').replace(/%.*$/, '');   // drop the zone id
-      if (!addr) continue;
-      if (fam === 'IPv4') v4.push(addr);
-      else if (!addr.toLowerCase().startsWith('fe80')) v6.push(addr);  // link-local is not reachable by URL
+      const address = String(ni.address || '').replace(/%.*$/, '');   // drop the zone id
+      if (!address) continue;
+      if (fam === 'IPv4') v4.push({ address, name, mac: ni.mac });
+      else if (!address.toLowerCase().startsWith('fe80')) v6.push({ address, name, mac: ni.mac });  // link-local is not reachable by URL
     }
   }
   return v4.concat(v6);
 }
 
+/** The same addresses, as strings. */
+const ownAddresses = (interfaces) => heldAddresses(interfaces).map((held) => held.address);
+
+// An adapter that leads to a virtual machine or a container on this PC, where no phone ever is: known by
+// the name the system gives it, or by the maker's part of its hardware address (VirtualBox, VMware, and
+// Hyper-V, which WSL and Docker use). Their addresses look like the home's own: 192.168.56.1. A Hyper-V
+// switch shared with the real card carries that card's address, so it is not taken for one.
+const VIRTUAL_NAME = /virtualbox|vboxnet|vmware|vmnet|docker|podman|default switch|\bwsl\b|^(br-|virbr|veth|lxc|bridge\d{3}$)/i;
+const VIRTUAL_MAC = /^(0a:00:27|00:50:56|00:15:5d)/i;
+const isVirtual = ({ name, mac }) => VIRTUAL_NAME.test(name) || VIRTUAL_MAC.test(String(mac || ''));
+
 /**
  * The addresses worth showing the user, best first: a normal private LAN
- * address, then Tailscale's CGNAT range, then anything else routable.
- * A phone on the same Wi-Fi wants the first one.
+ * address, then Tailscale's CGNAT range, then anything else routable, and
+ * last the ones of virtual adapters. A phone on the same Wi-Fi wants the first
+ * one, and it is the only one in the QR code.
  */
 function pairingAddresses(interfaces) {
-  const all = ownAddresses(interfaces).filter((a) => net.isIP(a) === 4);
+  const all = heldAddresses(interfaces).filter(({ address }) => net.isIP(address) === 4);
   const rank = (a) => {
     if (/^192\.168\./.test(a)) return 0;
     if (/^10\./.test(a)) return 1;
@@ -128,7 +139,9 @@ function pairingAddresses(interfaces) {
     if (/^169\.254\./.test(a)) return 4;                                // APIPA: no DHCP, rarely useful
     return 3;
   };
-  return all.slice().sort((a, b) => rank(a) - rank(b));
+  const VIRTUAL_LAST = 10;
+  const place = (held) => rank(held.address) + (isVirtual(held) ? VIRTUAL_LAST : 0);
+  return all.sort((a, b) => place(a) - place(b)).map((held) => held.address);
 }
 
 module.exports = {

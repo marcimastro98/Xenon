@@ -164,7 +164,7 @@
       if (!booted()) { if (++tries < BOOT_TRIES) setTimeout(go, 1000); return; }
       if (!I) { show(); return; }
       const cancel = I.whenIdle(() => { meetNow = null; show(); }, { priority: I.PRIORITY.message });
-      meetNow = () => { meetNow = null; cancel(); show(); };
+      meetNow = (here = true) => { meetNow = null; cancel(); if (here) show(); };
     };
     // Not before the file that draws it is in (loadSetup): its setup, or its birth.
     if (!(bit.hatched ? window.BitSetup : window.BitBirth) && setupReady) setupReady.then(go); else go();
@@ -275,5 +275,7 @@
 
   // Its birth on the stage, or waiting for the first run to end: a 'widgets only' page leaves after it (layers-shell.js).
   const meeting = () => meetNow !== null || window.BitBirth?.showing() === true;
-  window.BitCompanion = { listen, sync, tap, pocket, room, meeting, state: () => bit, spots: () => ({ chip: chip?.btn }) };
+  /** A phone just came in and shows the dashboard first (usage-ask/phone-step.js): Bit is born there, not on this page. */
+  function bornElsewhere() { met = true; meetNow?.(false); }
+  window.BitCompanion = { listen, sync, tap, pocket, room, meeting, bornElsewhere, state: () => bit, spots: () => ({ chip: chip?.btn }) };
 })();

@@ -98,8 +98,18 @@
     return chip;
   }
 
+  // On Windows an empty list with no word on the access is a reader still on its way. Said for a
+  // minute, not for good: one that never answers has no fan to show either. `again` redraws then.
+  const WAKE_MS = 60000;
+  const wait = { timer: 0, over: false };
+  function onItsWay({ fans, access, platform }, again) {
+    if (wait.over || fans.length || access || platform !== 'win32') return false;
+    wait.timer ||= setTimeout(() => { wait.over = true; again(); }, WAKE_MS);
+    return true;
+  }
+
   window.FansWidgetReadings = {
     t, SOFT_MAX_RPM, SOFT_MAX_PUMP_RPM, PUMP_RE, SPIN_SLOWEST_S, SPIN_FASTEST_S, SVG_NS, BLADE_COUNT,
-    BLADE_PATH, tiles, bandClass, fanKey, labelFor, isDeadHeader, liquidChip, setLiquid,
+    BLADE_PATH, tiles, bandClass, fanKey, labelFor, isDeadHeader, liquidChip, setLiquid, onItsWay,
   };
 })();

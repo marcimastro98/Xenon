@@ -20,7 +20,7 @@
   const api = apiJson;      // fetch → JSON, null on failure (utils.js)
   const {
     t, SOFT_MAX_RPM, SOFT_MAX_PUMP_RPM, PUMP_RE, SPIN_SLOWEST_S, SPIN_FASTEST_S, SVG_NS, BLADE_COUNT,
-    BLADE_PATH, tiles, bandClass, fanKey, labelFor, isDeadHeader, liquidChip, setLiquid,
+    BLADE_PATH, tiles, bandClass, fanKey, labelFor, isDeadHeader, liquidChip, setLiquid, onItsWay,
   } = window.FansWidgetReadings;
 
   let fans = null;          // null = not seeded yet; [] = seeded, nothing reported
@@ -31,16 +31,11 @@
   let platform = null;      // the host OS, from /system — decides which absence to explain
   let liquid = null;        // the AIO's liquid in °C (system.liquidTemp), null without one
 
-  // The one hint that matches reality. LHM is installed by the Xenon installer,
-  // so "install it" is the wrong advice for the common case: unelevated, its
-  // kernel driver never loads and the fan headers stay invisible.
-  // 'needs_admin' is repairable, so the hint carries the key to the repair in
-  // Settings → Performance (SensorAccess). 'missing' (LHM genuinely isn't there,
-  // as on every 5.1 install) gets the same key: the repair there installs it first.
+  // The one hint that matches reality. 'needs_admin' (the reader is here, Windows
+  // does not let it work) and 'missing' (as on every new PC) are put right by the
+  // same key in Settings → Performance (SensorAccess), so they read the same. Null where the
+  // sensors read ('ok') and simply have no fan to tell: no permission would add one.
   function hintNode(cls) {
-    if (access === 'needs_admin') {
-      return SensorAccess.hintNode(t('fans_hint_admin', 'Fan speeds can’t be read: Windows protects your PC’s sensors, and Xenon needs your permission.'), cls);
-    }
     // Off Windows there is nothing to install and no installer to re-run: the
     // kernel publishes every tachometer it can see, so an empty list means the
     // hardware exposes none. Prescribing LibreHardwareMonitor there sent the
@@ -50,7 +45,8 @@
       return el('div', cls, t('fans_hint_none_posix',
         'This machine exposes no fan sensors that can be read without special privileges.'));
     }
-    return SensorAccess.hintNode(t('fans_hint_lhm', 'Reading fan speeds needs LibreHardwareMonitor, a small free sensor reader. Xenon can install it for you.'), cls);
+    if (access !== 'needs_admin' && access !== 'missing') return null;
+    return SensorAccess.hintNode(t('fans_hint_admin', 'Fan speeds can’t be read: Windows protects your PC’s sensors, and Xenon needs your permission.'), cls);
   }
 
   function svgEl(tag, attrs) {
@@ -172,14 +168,14 @@
     if (window.FansAirflowLine) window.FansAirflowLine.fill(airSlot);
     wrap.appendChild(airSlot);
 
-    if (fans === null) {
+    if (fans === null || onItsWay({ fans, access, platform }, paint)) {
       countSlot.remove();
       wrap.appendChild(el('div', 'fanw-state', t('fans_loading', 'Reading sensors…')));
     } else if (!fans.length) {
       countSlot.remove();
       const empty = el('div', 'fanw-state');
       empty.append(el('div', null, t('fans_empty', 'No fan sensors detected')));
-      empty.appendChild(hintNode('fanw-state-hint'));
+      empty.append(...[hintNode('fanw-state-hint')].filter(Boolean));
       wrap.appendChild(empty);
     } else {
       const labels = (typeof window.getFanLabels === 'function') ? window.getFanLabels() : {};
@@ -242,7 +238,7 @@
       if (mbAll.length) wrap.appendChild(el('div', 'fanw-note', t('fans_note_headers', 'Fans on an unsupported hub or sharing a splitter don’t report a speed of their own, so they can’t be shown.')));
       // Only the GPU reports its own fan: the CPU/chassis headers need LHM. Say
       // why they're missing instead of leaving a near-empty tile unexplained.
-      if (!mbAll.length) wrap.appendChild(hintNode('fanw-foot-hint'));
+      if (!mbAll.length) wrap.append(...[hintNode('fanw-foot-hint')].filter(Boolean));
     }
     mount.replaceChildren(wrap);
   }

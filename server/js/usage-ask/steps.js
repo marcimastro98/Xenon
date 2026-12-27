@@ -1,5 +1,6 @@
-// The step between the first question and its key: "What do you use it for?"
-// (js/usage-ask/preset-step.js). Bit is met afterwards, in its own room (js/bit-companion/companion.js).
+// The steps between the first question and what it opens: "What do you use it for?"
+// (js/usage-ask/preset-step.js), then the key or, for the phone, the code to scan
+// (js/usage-ask/phone-step.js). Bit is met afterwards, in its own room (js/bit-companion/companion.js).
 // It comes with the question, not with every page: js/usage-ask/usage-ask.js asks for this file
 // when the question opens, and `prepare` then fetches its table, code and styles with what this
 // PC can do (/actions/catalog) and what its apps say (/api/starter/facts, signs only).
@@ -8,8 +9,8 @@
 'use strict';
 
 (() => {
-  const STYLES = ['components/UsageAsk/UsageAskPreset.css'];
-  const SCRIPTS = ['shared/src/starter-presets.js', 'js/usage-ask/preset-step.js'];
+  const STYLES = ['components/UsageAsk/UsageAskPreset.css', 'components/UsageAsk/UsageAskPhone.css'];
+  const SCRIPTS = ['shared/src/starter-presets.js', 'js/usage-ask/preset-step.js', 'js/usage-ask/phone-step.js'];
   const BACK = 'back';
   // The most a quick Continue waits for the layouts' own scripts. Long on purpose: the wait ends the
   // moment they load (or fail), and on a slow first start (the antivirus reading every new file) 2 s
@@ -66,19 +67,25 @@
 
   // The steps after the question, with Back: it returns to the step before, and from the first
   // to the question, which is `null`. The dots count the steps planned when the question was
-  // answered, so they never shrink. kit: { tr, el, total, keyDue, key(back), backButton(), mark(n) }.
+  // answered, so they never shrink. kit: { tr, el, total, keyDue, key(back), phoneDue, onPaired(preset),
+  // backButton(), mark(n) }.
   async function walk(overlay, answer, picture, kit) {
+    window.XenonUsageMarks?.mark('start.how');   // answered: where a first run stops (server/usage-marks/marks.js)
     const back = kit.backButton();
-    const can = { preset: presetReady, key: () => kit.keyDue };
-    const stop = { preset: () => window.UsageAskPreset?.cancel(), key: () => window.UsageAskKey?.cancel() };
+    const can = { preset: presetReady, key: () => kit.keyDue, phone: () => kit.phoneDue === true && !!window.UsageAskPhone };
+    const stop = { preset: () => window.UsageAskPreset?.cancel(), key: () => window.UsageAskKey?.cancel(), phone: () => window.UsageAskPhone?.cancel() };
     const made = {};
     const run = {
       preset: () => preset(overlay, answer, picture, { ...kit, back }),
       key: () => kit.key(back),
+      phone: () => window.UsageAskPhone.run(overlay.querySelector('.ua-right'), {
+        tr: kit.tr, el: kit.el, back, keep: true, onPaired: () => kit.onPaired?.(made.preset || null),
+      }),
     };
     // Asked for with the question: a person who answers at once on a slow first start waits for them a
     // moment, never longer; when they do not come, the step is skipped, as it always was.
-    if (facts && !presetReady()) {
+    const late = () => !presetReady() || (kit.phoneDue === true && !window.UsageAskPhone);
+    if (facts && late()) {
       const go = overlay.querySelector('.ua-go');
       go?.setAttribute('aria-busy', 'true');   // pressed, and working on it
       await Promise.race([arrived, new Promise((resolve) => setTimeout(resolve, ARRIVE_MS))]);
@@ -89,17 +96,20 @@
     while (i >= 0 && i < planned.length) {
       const name = planned[i];
       kit.mark(2 + i);
+      overlay.dataset.step = name;   // the picture beside it may show the step (UsageAskPhone.css)
       let onBack = () => {};
       const pressed = new Promise((resolve) => { onBack = () => resolve(BACK); });
       back.addEventListener('click', onBack);
       const out = await Promise.race([run[name](), pressed]);
       back.removeEventListener('click', onBack);
       if (!overlay.isConnected) return null;
-      if (out === BACK) stop[name]();
+      if (out === BACK) await stop[name]();   // the phone's door shuts before anything else is asked of the engine
       else made[name] = out;
+      if (name === 'preset' && out !== BACK) window.XenonUsageMarks?.mark('start.what');
       i += out === BACK ? -1 : 1;
     }
     back.remove();
+    delete overlay.dataset.step;
     return i < 0 ? null : made;
   }
 

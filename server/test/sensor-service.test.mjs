@@ -93,7 +93,7 @@ test('while the service wakes, the last reading bridges the gap, then a waking a
     // Nothing read yet: no temperature, but no reason to offer "Enable sensors".
     const waking = await r.svc.cpu(5000);
     assert.equal(waking.cpuTemp, null);
-    assert.equal(waking.sensorAccess, 'ok');
+    assert.equal(waking.sensorAccess, null, 'nothing was read: neither "it works" nor "ask Windows"');
     r.put('cpu.json', { at: r.clock.t, data: { cpuTemp: 44, sensorAccess: 'ok' } });
     assert.equal((await r.svc.cpu(5000)).cpuTemp, 44);
     // The reading goes stale (service busy): kept for up to a minute.

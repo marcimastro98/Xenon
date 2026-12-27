@@ -114,6 +114,7 @@ function createRemoteHttps({
     }
   }
 
+  const STOPPED = Object.freeze({ ok: false, reason: 'stopped' }); // stop() came during an attempt: it touches nothing more
   /** One try. Never schedules anything; `start()` owns the retrying. */
   async function attempt() {
     if (starting) return starting;
@@ -124,6 +125,7 @@ function createRemoteHttps({
   async function _attempt() {
     if (server) return { ok: true, ...state };
     const status = await tailscale.getStatus().catch(() => /** @type {Partial<TailscaleStatus>} */ ({}));
+    if (!wanted) return STOPPED;
     const reason = readiness(status);
     if (reason !== 'ready') {
       state = { ...state, running: false, reason };
@@ -131,6 +133,7 @@ function createRemoteHttps({
     }
     const host = status.dnsName;
     const got = await ensureCert(host);
+    if (!wanted) return STOPPED;
     if (!got.ok) {
       state = { ...state, running: false, reason: got.reason };
       return { ok: false, reason: got.reason, error: got.error };
@@ -153,14 +156,17 @@ function createRemoteHttps({
     server.headersTimeout = 20000;
     server.requestTimeout = 0;         // long-lived SSE streams live here too
 
+    const made = server;
     const listened = await new Promise((resolve) => {
-      const onErr = (e) => { server.removeListener('listening', onOk); resolve({ ok: false, error: e.message, code: e.code }); };
-      const onOk = () => { server.removeListener('error', onErr); resolve({ ok: true }); };
-      server.once('error', onErr);
-      server.once('listening', onOk);
+      const onErr = (e) => { made.removeListener('listening', onOk); resolve({ ok: false, error: e.message, code: e.code }); };
+      const onOk = () => { made.removeListener('error', onErr); resolve({ ok: true }); };
+      made.once('error', onErr);
+      made.once('listening', onOk);
+      made.once('close', () => resolve({ ok: false })); // stop() can close it before it ever listened
       // The Tailscale address only — see decision 3 at the top.
-      try { server.listen(port, status.ip); } catch (e) { onErr(e); }
+      try { made.listen(port, status.ip); } catch (e) { onErr(e); }
     });
+    if (server !== made) return STOPPED;
     if (!listened.ok) {
       try { server.close(); } catch { /* never listened */ }
       server = null;

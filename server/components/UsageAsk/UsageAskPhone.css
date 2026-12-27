@@ -1,0 +1,93 @@
+/* The step that brings a phone or tablet in (js/usage-ask/phone-step.js). It takes the question's
+   place in the same column, with the same tokens (UsageAskQuestion.css, SurfacePicker.css). */
+.uaf { display: flex; flex-direction: column; }
+.uaf:focus { outline: none; }
+.uaf > p { text-wrap: pretty; }
+
+/* The code, and beside it what to do with it. */
+.uaf-scan {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, calc(2vw * var(--xe-vp, 1)), 28px);
+  margin-top: clamp(14px, calc(2.4vh * var(--xe-vp, 1)), 24px);
+}
+.uaf-scan[hidden] { display: none; }
+.uaf-qr { padding: 12px; border-radius: 10px; background: #fff; }
+.uaf-qr .ra-qr-grid { width: 192px; height: 192px; }
+.uaf-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0 0 0 1.4em;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--sp-text);
+}
+.uaf-list li { padding-left: 4px; }
+.uaf-list li::marker { color: var(--sp-muted); font-weight: 700; }
+
+/* What Windows may ask meanwhile, said before it does. */
+.uaf-ask { margin: 16px 0 0; font-size: 14.5px; font-weight: 600; line-height: 1.45; color: var(--sp-text); }
+.uaf-stuck, .uaf-note { margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: var(--sp-muted); }
+.uaf-problem { margin: 14px 0 0; font-size: 14.5px; font-weight: 600; line-height: 1.45; color: var(--sp-text); }
+.uaf-stuck a { display: inline; padding: 0; }
+
+/* The way without a camera, folded: most people never need it. */
+.uaf-typed { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--sp-muted); }
+.uaf-typed summary { width: fit-content; cursor: pointer; }
+.uaf-typed summary:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 2px; border-radius: 4px; }
+.uaf-typed p { margin: 6px 0 0; }
+.uaf-typed code { font: inherit; font-weight: 600; color: var(--sp-text); overflow-wrap: anywhere; }
+.uaf-typed b { font-size: 20px; letter-spacing: 0.06em; color: var(--sp-text); }
+.uaf-others { display: block; }
+
+/* The phone is in: what is left to say is about this PC. */
+.uaf-question { margin: 20px 0 -4px; font-size: 16.5px; font-weight: 700; color: var(--sp-text); }
+
+.uaf .ua-acts > .uak-later { flex: 1; align-self: stretch; margin-top: 0; font-size: 16px; }
+
+/* The picture: the phone comes to the front with its camera on a code, and shows the dashboard
+   the moment the real one is in. */
+.ua-overlay[data-step="phone"] .ua-phone-shape {
+  left: 50%;
+  width: min(26%, calc(var(--stage-h) * var(--phone-share, 0.42)));
+  transform: translateX(-50%);
+  transition: opacity 0.26s ease;
+  animation: uaf-come 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* From where the question draws it, small at the side of the screen (UsageAsk.css). */
+@keyframes uaf-come { from { transform: translate(-202%, 0) scale(0.58); } }
+.ua-overlay[data-step="phone"] .ua-phone-shape::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 11px;
+  background: url("../../assets/phone/phone-scan.svg") center / cover no-repeat;
+  transition: opacity 0.4s ease;
+}
+.ua-overlay.is-phone-in .ua-phone-shape::after { opacity: 0; }
+/* It stands in front of the screen's own name: half a name is worse than none. */
+.ua-overlay[data-step="phone"] .ua-chin { visibility: hidden; }
+
+/* The step by itself: one sheet of glass in the middle of the screen. */
+.uaf-alone > .ua-right { width: min(560px, 100%); box-sizing: border-box; }
+
+@media (max-width: 480px) {
+  .uaf-scan { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .uaf-list { justify-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ua-overlay[data-step="phone"] .ua-phone-shape { animation: none; }
+  .ua-overlay[data-step="phone"] .ua-phone-shape::after { transition: none; }
+}
+/* The picture above the words: there it may stand taller than the screen behind it, and in a small
+   window it gives its room to the code. */
+@media (max-width: 900px) { .ua-stage { --phone-share: 0.75; } }
+@media (max-width: 900px) and (max-height: 900px) { .ua-overlay[data-step="phone"] .ua-left { display: none; } }
+/* An Edge, or a window as short: the code a little smaller, so everything stays in sight. */
+@media (max-height: 760px) and (min-width: 901px) {
+  .uaf-qr .ra-qr-grid { width: 164px; height: 164px; }
+  .uaf-list { gap: 10px; font-size: 15px; }
+}

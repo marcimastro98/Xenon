@@ -725,6 +725,24 @@ test('the first question melts into the stage of its birth, never into the dashb
   assert.equal(r.ctx.BitCompanion.meeting(), false, 'gone: the page may leave');
 });
 
+// "Only on the phone" hides this PC's page: the birth opened on it was lost there (27 Dec 2026).
+test('with a phone in, Bit is born on the phone: the page of the PC no longer waits for its stage', () => {
+  const waiting = [];
+  const r = rig();
+  r.ctx.XenonInterrupts = { PRIORITY: { message: 10 }, whenIdle: (fn) => { waiting.push(fn); return () => waiting.splice(waiting.indexOf(fn), 1); }, registerOverlay() {} };
+  r.ctx.UsageAsk = { shouldAsk: () => true, isOpen: () => true };
+  r.tell(egg());
+  assert.equal(r.ctx.BitCompanion.meeting(), true);
+  r.ctx.BitCompanion.bornElsewhere();
+  assert.equal(waiting.length, 0, 'it leaves the queue');
+  assert.equal(r.ctx.BitCompanion.meeting(), false, 'and the first question melts into the dashboard');
+  r.ctx.dispatchEvent({ type: 'xenon-first-run-done' });
+  r.tell(egg());
+  assert.equal(r.birth(), null, 'not here, not later');
+  assert.deepEqual(r.posts.filter((p) => p.body?.met === true), [], 'the phone says when it opened');
+  assert.ok(r.chip(), 'its computer waits by the clock all the same');
+});
+
 test('until its setup is done, the room opens by itself once, on one page, and is remembered', async () => {
   const waiting = [];
   const cards = [];

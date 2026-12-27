@@ -318,114 +318,138 @@ test('hiding during Remote Desktop is offered on Windows only', () => {
   assert.match(HTML.slice(at, HTML.indexOf('>', at)), /data-settings-win-only/);
 });
 
-test('the sensors repair is a row with the page key, and only when there is something to repair', async () => {
-  const run = async (sensorAccess) => {
-    const { document } = makeDom();
-    const host = document.createElement('div');
-    host.id = 'settings-sensors-hub';
-    document.body.appendChild(host);
-    const window = {};
-    const makeEl = (tag, cls, text) => {
-      const el = document.createElement(tag);
-      if (cls) el.className = cls;
-      if (text != null) el.textContent = text;
-      return el;
-    };
-    const sandbox = { window, document, makeEl, apiJson: async () => ({ sensorAccess }), setTimeout };
-    vm.createContext(sandbox);
-    vm.runInContext(read('../js/system/sensor-access.js'), sandbox);
-    await window.SensorAccess.initSettings();
-    return host;
-  };
-  assert.equal((await run('ok')).children.length, 0);
-  // Missing parts get the same row, with the key that installs them.
-  assert.ok((await run('missing')).querySelector('button'));
-  const host = await run('needs_admin');
-  assert.ok(host.querySelector('.settings-group-head'));
-  assert.equal(host.querySelector('button').className, 'settings-btn primary');
-  // The tiles keep their own key: only this page swaps it.
-  assert.match(read('../js/system/sensor-access.js'), /el\('button', 'sa-btn'\)/);
-  assert.match(CSS, /#settings-overlay \.sa-hint \{\s+display: grid;/);
-});
-
-// 5.1.0: the sensors read through the "Xenon Sensors" service. An update that
-// changes its scripts cannot reach Program Files, so the page offers the same
-// prompt as "Update sensors"; a 'service' answer waits for real readings.
-function loadSensorAccess(answers, fetchAnswer, globals = {}) {
+// FPS in games, CPU temperature, fan speeds and watts wait for one Windows prompt: Settings,
+// Performance has one card with one key for all of them (js/system/sensor-access.js draws it,
+// js/system/sensor-setup.js does it, tested in sensor-setup.test.mjs).
+async function sensorsCard(system, service, globals = {}) {
   const { document } = makeDom();
   const host = document.createElement('div');
   host.id = 'settings-sensors-hub';
   document.body.appendChild(host);
-  const window = {};
+  const window = { ...globals.window };
   const makeEl = (tag, cls, text) => {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
     if (text != null) el.textContent = text;
     return el;
   };
-  const asked = [];
-  const apiJson = async (url) => { asked.push(url); return typeof answers[url] === 'function' ? answers[url]() : answers[url]; };
-  const fetch = async () => ({ json: async () => fetchAnswer });
-  const fastTimeout = (fn) => setTimeout(fn, 0);
-  const sandbox = { window, document, makeEl, apiJson, fetch, setTimeout: fastTimeout, ...globals };
+  const apiJson = async (url) => (url === '/system' ? system : service);
+  const sandbox = { document, makeEl, apiJson, setTimeout, ...globals, window };
   vm.createContext(sandbox);
+  vm.runInContext(read('../js/system/sensor-setup.js'), sandbox);
   vm.runInContext(read('../js/system/sensor-access.js'), sandbox);
-  return { window, host, asked };
+  await window.SensorAccess.initSettings();
+  const title = host.querySelector('.settings-group-head span');
+  return { host, window, title: title && title.textContent, keys: host.querySelectorAll('button').map((b) => b.textContent) };
 }
 
+test('one card, one key, named after what is missing on this PC', async () => {
+  const service = (more) => ({ ok: true, service: null, fpsReader: true, fpsAccess: null, ...more });
+  const said = async (sensorAccess, more) => { const c = await sensorsCard({ sensorAccess }, service(more)); return [c.title, c.keys]; };
+  // A new PC: nothing is there yet.
+  assert.deepEqual(await said('missing', { fpsReader: false, fpsAccess: 'rights' }), ['FPS and temperatures', ['Turn on']]);
+  assert.deepEqual(await said('needs_admin', { fpsAccess: 'rights' }), ['FPS and temperatures', ['Turn on']]);
+  // Only one of the two.
+  assert.deepEqual(await said('ok', { fpsReader: false }), ['FPS in games', ['Turn on']]);
+  assert.deepEqual(await said('ok', { fpsAccess: 'rights' }), ['FPS in games', ['Turn on']]);
+  assert.deepEqual(await said('missing', {}), ['Hardware sensors', ['Turn on']]);
+  assert.deepEqual(await said('needs_admin', {}), ['Hardware sensors', ['Turn on']]);
+  // Allowed, from the next Windows sign-in: no key can do that.
+  assert.deepEqual(await said('ok', { fpsAccess: 'signin' }), ['FPS in games', []]);
+  // Everything reads, or the engine did not answer: no card at all.
+  assert.equal((await sensorsCard({ sensorAccess: 'ok' }, service())).host.children.length, 0);
+  assert.equal((await sensorsCard({ sensorAccess: 'ok' }, null)).host.children.length, 0);
+  assert.equal((await sensorsCard(null, null)).host.children.length, 0);
+});
+
+test('the card is a row of the page, with the page key', async () => {
+  const { host } = await sensorsCard({ sensorAccess: 'needs_admin' }, null);
+  assert.ok(host.querySelector('.settings-group-head'));
+  assert.equal(host.querySelector('button').className, 'settings-btn primary');
+  assert.match(CSS, /#settings-overlay \.sa-hint \{\s+display: grid;/);
+});
+
+// 5.1.0: the sensors read through the "Xenon Sensors" service. An update that
+// changes its scripts cannot reach Program Files, so the page offers the same
+// prompt as "Update sensors".
 test('sensors that read through an outdated service get an Update sensors key', async () => {
-  const outdated = loadSensorAccess({ '/system': { sensorAccess: 'ok' }, '/api/sensor-service': { ok: true, service: { running: true, outdated: true } } });
-  await outdated.window.SensorAccess.initSettings();
-  const btn = outdated.host.querySelector('button');
-  assert.ok(btn);
-  assert.equal(btn.textContent, 'Update sensors');
-  assert.equal(btn.className, 'settings-btn primary');
-
-  for (const service of [{ running: true, outdated: false }, null]) {
-    const current = loadSensorAccess({ '/system': { sensorAccess: 'ok' }, '/api/sensor-service': { ok: true, service } });
-    await current.window.SensorAccess.initSettings();
-    assert.equal(current.host.children.length, 0);
-  }
-  // A paired phone may be refused the read: no answer, no card.
-  const refused = loadSensorAccess({ '/system': { sensorAccess: 'ok' }, '/api/sensor-service': null });
-  await refused.window.SensorAccess.initSettings();
-  assert.equal(refused.host.children.length, 0);
+  const outdated = await sensorsCard({ sensorAccess: 'ok' }, { ok: true, service: { running: true, outdated: true } });
+  assert.deepEqual(outdated.keys, ['Update sensors']);
+  const current = await sensorsCard({ sensorAccess: 'ok' }, { ok: true, service: { running: true, outdated: false } });
+  assert.equal(current.host.children.length, 0);
 });
 
-test('a service answer is done only once the sensors really read', async () => {
-  let polls = 0;
-  const access = () => ({ sensorAccess: ++polls < 3 ? 'needs_admin' : 'ok' });
-  const s = loadSensorAccess({ '/system': access }, { ok: true, status: 'service' });
-  await s.window.SensorAccess.initSettings();
-  const node = s.host.querySelector('.sa-hint');
-  node.querySelector('button').click();
-  for (let i = 0; i < 50 && !/is-ok/.test(node.querySelector('.sa-status').className); i++) await new Promise((r) => setTimeout(r, 5));
-  assert.match(node.querySelector('.sa-status').textContent, /^Done! Fan speeds/);
-  assert.ok(polls >= 3, 'the stale needs_admin was not taken as the answer');
+test('a paired phone gets no card: Windows asks on the PC', async () => {
+  const { host } = await sensorsCard({ sensorAccess: 'missing' }, { ok: true, fpsReader: false }, { window: { __xenonRemote: true } });
+  assert.equal(host.children.length, 0);
 });
 
-// "Enable sensors" changes Windows for good, so only Settings runs it, with what
-// changes in a closed expander beside the key. A tile says why its
-// reading is missing and opens that page; it never runs the repair.
-test('the sensors repair runs from Settings, which says what it changes; a tile only opens it', async () => {
-  const s = loadSensorAccess({ '/system': { sensorAccess: 'needs_admin' } });
-  await s.window.SensorAccess.initSettings();
-  assert.equal(s.host.querySelectorAll('.sa-hint .sa-hint-text').length, 1, 'only the reason: the expander holds the rest');
-  const more = s.host.querySelector('details.settings-expander');
+// Every settings save, from any screen, draws the open page again (js/settings/hydrate-apply.js).
+test('a page drawn again while Windows asks keeps the card, its words and its pressed key', async () => {
+  let clock = 1000;
+  const system = { sensorAccess: 'needs_admin' };
+  const { host, window } = await sensorsCard(system, null, { Date: { now: () => clock } });
+  const turn = () => new Promise((r) => setTimeout(r, 0));
+  let answer;
+  window.SensorSetup.turnOn = (_need, say) => { say('Windows is asking'); return new Promise((resolve) => { answer = resolve; }); };
+  const card = host.children[0];
+  const late = window.SensorAccess.initSettings();   // on its way when the key is pressed
+  host.querySelector('button').click();
+  await late;
+  await window.SensorAccess.initSettings();
+  assert.equal(host.children[0], card);
+  assert.deepEqual([host.querySelector('.sa-status').textContent, host.querySelector('button').disabled], ['Windows is asking', true]);
+  system.sensorAccess = 'ok';
+  answer({ ok: true, text: 'done' });
+  await turn();
+  await window.SensorAccess.initSettings();
+  assert.equal(host.querySelector('.sa-status').textContent, 'done', 'long enough to be read');
+  clock += 61000;
+  await window.SensorAccess.initSettings();
+  assert.equal(host.children.length, 0, 'then there is nothing left to turn on');
+});
+
+test('the key says how it goes, stays pressed only when it worked, and can be tried again', async () => {
+  const { host, window } = await sensorsCard({ sensorAccess: 'needs_admin' }, null);
+  const key = host.querySelector('button');
+  const status = host.querySelector('.sa-status');
+  assert.equal(status.getAttribute('role'), 'status');
+  const outcomes = [{ ok: false, text: 'no' }, { ok: true, text: 'done' }];
+  let seen;
+  window.SensorSetup.turnOn = async (need, say) => { say('asking'); seen = [need.sensors, status.textContent, key.disabled]; return outcomes.shift(); };
+  const press = async () => { key.click(); await new Promise((r) => setTimeout(r, 0)); };
+  await press();
+  assert.deepEqual(seen, [true, 'asking', true]);
+  assert.deepEqual([status.textContent, status.className, key.disabled], ['no', 'sa-status is-warn', false]);
+  await press();
+  assert.deepEqual([status.textContent, status.className, key.disabled], ['done', 'sa-status is-ok', true]);
+});
+
+// The key changes Windows for good, so only Settings runs it, with what changes in a closed
+// expander beside it. A tile says why its reading is missing and opens that page.
+test('the setup runs from Settings, which says what it changes; a tile only opens it', async () => {
+  const opened = [];
+  const { host, window } = await sensorsCard({ sensorAccess: 'needs_admin' }, null, { openSettingsCategory: (cat) => opened.push(cat) });
+  assert.equal(host.querySelectorAll('.sa-hint .sa-hint-text').length, 1, 'only the reason: the expander holds the rest');
+  const more = host.querySelector('details.settings-expander');
   assert.ok(more, 'the detail waits in an expander');
   assert.ok(!more.open, 'closed until asked for');
   assert.equal(more.querySelector('summary .settings-label-line').textContent, 'What changes in Windows');
   const facts = more.querySelectorAll('.settings-expander-list > li').map((n) => n.textContent);
   assert.equal(facts.length, 4);
   assert.match(facts[2], /Performance Log Users/);
-  assert.match(facts[3], /^Uninstalling Xenon removes the sensor service\./);
+  assert.match(facts[3], /^Uninstalling Xenon removes the sensor service/);
 
-  const opened = [];
-  const tile = loadSensorAccess({}, null, { openSettingsCategory: (cat) => opened.push(cat) }).window.SensorAccess.hintNode('reason', 'pw-foot-hint');
+  const tile = window.SensorAccess.hintNode('reason', 'pw-foot-hint');
   assert.deepEqual(tile.querySelectorAll('.sa-hint-text').map((n) => n.textContent), ['reason']);
   const key = tile.querySelector('button');
   assert.equal(key.textContent, 'Set up in Settings');
   key.click();
   assert.deepEqual(opened, ['performance']);
-  assert.doesNotMatch(read('../js/fans-widget/fans-widget.js') + read('../js/system/power-widget.js'), /One click installs it/);
+
+  // On a phone the tile says where to go instead.
+  window.__xenonRemote = true;
+  const away = window.SensorAccess.hintNode('reason');
+  assert.equal(away.querySelector('button'), null);
+  assert.deepEqual(away.querySelectorAll('.sa-hint-text').map((n) => n.textContent), ['reason', 'You turn this on from the PC: Settings, Performance.']);
 });

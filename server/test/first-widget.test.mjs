@@ -96,6 +96,20 @@ test('it follows what the person does: Edit dashboard, Add widget, Done, and a w
   assert.deepEqual([p.root(), p.lit().length, p.timers.size], [null, 0, 0], 'gone, with its light and its clock');
 });
 
+test('the first time the editor shows only what the guide speaks of, and all of it once Bit is gone', () => {
+  const p = started();
+  const calm = () => p.document.body.classList.contains('is-first-edit');
+  assert.equal(calm(), false, 'nothing to quieten before the editor is open');
+  p.edits(true);
+  assert.equal(calm(), true);
+  p.root().querySelector('.bm-quiet').click();
+  assert.equal(calm(), false, 'closed by hand: every tool is back');
+  const q = started();
+  q.edits(true);
+  q.edits(false);
+  assert.equal(calm() || q.document.body.classList.contains('is-first-edit'), false, 'out of the editor');
+});
+
 test('a page that was full: the widget is on a new one, and it says so', () => {
   const p = started();
   p.edits(true);

@@ -437,7 +437,7 @@ test('the dashboard on the main screen is the one case without a monitor on the 
   assert.equal('monitor' in d.placed[0], false);
 });
 
-test('the phone row and the phone line both lead to pairing, with widgets here', async () => {
+test('the phone row and the phone line both lead to pairing, with widgets here; nothing else opens over it', async () => {
   const row = load();
   row.U.maybeStart();
   pick(row, 'phone');
@@ -693,8 +693,8 @@ test('the question fetches the step, its styles and what this PC has as it opens
   const d = load({ presets: true });
   d.U.maybeStart();
   const head = d.document.head.children;
-  assert.deepEqual(head.filter((n) => n.tagName === 'SCRIPT').map((n) => n.src), ['shared/src/starter-presets.js', 'js/usage-ask/preset-step.js']);
-  assert.deepEqual(head.filter((n) => n.tagName === 'LINK').map((n) => n.href), ['components/UsageAsk/UsageAskPreset.css']);
+  assert.deepEqual(head.filter((n) => n.tagName === 'SCRIPT').map((n) => n.src), ['shared/src/starter-presets.js', 'js/usage-ask/preset-step.js', 'js/usage-ask/phone-step.js']);
+  assert.deepEqual(head.filter((n) => n.tagName === 'LINK').map((n) => n.href), ['components/UsageAsk/UsageAskPreset.css', 'components/UsageAsk/UsageAskPhone.css']);
   assert.deepEqual(d.asked, ['/actions/catalog', '/api/starter/facts']);
 });
 
@@ -704,6 +704,7 @@ const lateScript = (d) => d.document.head.children.filter((n) => n.tagName === '
 test('a quick Continue waits a moment for the layouts still on their way, then shows them', async () => {
   const d = load({ bit: EGG, key: true, displays: [MAIN, SIDE] });   // the steps are there, not yet the layouts
   d.U.maybeStart();
+  pick(d, 'both');
   await go(d);
   assert.equal(title(d), 'How do you want to use Xenon?', 'nothing moves while they come');
   PRESET_STEP.forEach((code) => vm.runInContext(code, d.ctx));
@@ -717,6 +718,7 @@ test('a quick Continue waits a moment for the layouts still on their way, then s
 test('layouts that never come: after the moment, the key, and the first run goes on', async () => {
   const d = load({ bit: EGG, key: true, displays: [MAIN, SIDE] });
   d.U.maybeStart();
+  pick(d, 'both');
   await go(d);
   assert.equal(!!d.document.querySelector('.uak'), false, 'not straight to the key');
   const wait = d.timers.find((x) => x.ms === 8000);
@@ -777,7 +779,7 @@ test('both, Gaming: its page replaces the first one, its widgets go on the deskt
   assert.deepEqual(shown(d.layouts[0]), ['chat', 'deck', 'media', 'perf']);
   assert.deepEqual(seeded, [`gaming:${d.layouts[0].pages[0].id}`], 'the Deck under the frame rate gets its game keys');
   assert.deepEqual({ ...d.placed[1] }, { type: 'layerPlace', widget: 'perf', surface: 'overlay', position: 'top-left', size: 'hud', show: 'gaming' });
-  assert.deepEqual(d.marks, ['start.mode.both', 'start.preset.gaming']);
+  assert.deepEqual(d.marks, ['start.ask', 'start.how', 'start.what', 'start.mode.both', 'start.preset.gaming'], 'each step as it is passed: where a first run stops');
   assert.equal(d.U.isOpen(), false);
 });
 
@@ -788,7 +790,7 @@ test('Essentials leaves the page a new install already has, and places the three
   await go(d);
   assert.deepEqual(d.log, ['place:weather', 'place:media', 'place:system', 'usage:widgets']);
   assert.deepEqual(d.layouts, []);
-  assert.deepEqual(d.marks, ['start.mode.widgets', 'start.preset.essentials']);
+  assert.deepEqual(d.marks.slice(-2), ['start.mode.widgets', 'start.preset.essentials']);
 });
 
 test('dashboard only: the page takes the layout and no widget is placed', async () => {
@@ -819,7 +821,7 @@ test('the layouts: arrows move and wrap, Enter confirms, a held Enter does not',
   assert.deepEqual(d.log, [], 'the first question no longer hears the keys');
   d.key('Enter');
   await settle(60);
-  assert.deepEqual(d.marks, ['start.mode.widgets', 'start.preset.gaming']);
+  assert.deepEqual(d.marks.slice(-2), ['start.mode.widgets', 'start.preset.gaming']);
 });
 
 test('the picture follows the row: the layout on the dashboard, its widgets on the desktop', async () => {
@@ -877,7 +879,7 @@ test('the whole first run: where, what for, the key, and only then anything move
   d.timers.find((t) => t.ms === 1800).fn();
   await settle(60);
   assert.deepEqual(d.log, ['place:weather', 'usage:both'], 'none the Essentials page shows');
-  assert.deepEqual(d.marks, ['start.mode.both', 'start.preset.essentials']);
+  assert.deepEqual(d.marks, ['start.ask', 'start.how', 'start.what', 'start.mode.both', 'start.preset.essentials']);
 });
 
 test('widgets only: a tap puts the widgets on that screen, and the first ones land there', async () => {
@@ -946,6 +948,7 @@ test('a browser that did not open: the dashboard stays in the app, and a toast s
 test('the step count: the question is the first of three, and each step says where it is', async () => {
   const d = load({ displays: [MAIN, SIDE], key: true, presets: true });
   d.U.maybeStart();
+  pick(d, 'both');
   const step = () => d.document.querySelector('.ua-step').getAttribute('aria-label');
   assert.equal(step(), 'Step 1 of 3');
   assert.equal(d.document.querySelector('.ua-step').children.length, 3, 'one dot a step');
@@ -956,6 +959,24 @@ test('the step count: the question is the first of three, and each step says whe
   assert.ok(d.document.querySelector('.uak'), 'on the key');
 });
 
+// A window with everything in it needs no key to be opened: the key is told later, by a tip
+// (js/first-run/tips.js), and the dashboard comes one step sooner (27 Dec 2026).
+test('dashboard only has no key step: two steps, and the dots follow the row picked', async () => {
+  const d = load({ displays: [MAIN, SIDE], key: true, presets: true });
+  d.U.maybeStart();
+  const step = () => d.document.querySelector('.ua-step').getAttribute('aria-label');
+  assert.equal(onRow(d).dataset.mode, 'dashboard');
+  assert.equal(step(), 'Step 1 of 2');
+  pick(d, 'widgets');
+  assert.equal(step(), 'Step 1 of 3', 'the widgets have the key');
+  pick(d, 'dashboard');
+  await go(d);
+  assert.equal(step(), 'Step 2 of 2');
+  await go(d);
+  assert.equal(d.log.at(-1), 'usage:dashboard');
+  assert.deepEqual(d.rails, ['guide']);
+});
+
 // ── Back, on every step after the question (js/usage-ask/steps.js) ─────────────────────
 const back = (d) => d.document.querySelector('.ua-back');
 
@@ -963,8 +984,8 @@ test('Back from the layouts: the question again, as it was left, and the layout 
   const d = load({ presets: true, displays: [MAIN, SIDE] });
   d.U.maybeStart();
   assert.equal(back(d), null, 'nothing before the question');
-  const first = d.document.querySelector('.ua-step').getAttribute('aria-label');
   pick(d, 'widgets');
+  const first = d.document.querySelector('.ua-step').getAttribute('aria-label');
   await go(d);
   assert.equal(back(d).hidden, false);
   assert.equal(back(d).getAttribute('aria-label'), 'Back');
@@ -987,6 +1008,7 @@ test('Back from the layouts: the question again, as it was left, and the layout 
 test('Back from the key: the layouts again, then forward to the key', async () => {
   const d = load({ presets: true, key: true, displays: [MAIN, SIDE] });
   d.U.maybeStart();
+  pick(d, 'both');
   await go(d);
   await go(d);
   assert.ok(d.document.querySelector('.uak'));
@@ -1038,10 +1060,139 @@ test('Continue before the steps have come waits for them, and the layouts still 
 test('steps that never come: after the moment, the key, and the first run goes on', async () => {
   const d = load({ key: true, stepsLate: true, displays: [MAIN, SIDE] });
   d.U.maybeStart();
+  pick(d, 'both');
   d.document.querySelector('.ua-go').click();
   await settle(60);
   assert.equal(!!d.document.querySelector('.uak'), false);
   d.timers.find((x) => x.ms === 8000).fn();
   await settle(60);
   assert.ok(d.document.querySelector('.uak'), 'on to the key');
+});
+
+// ── The phone: its code is the last step (js/usage-ask/phone-step.js, tested in phone-step.test.mjs) ──
+
+// The step itself, replaced: it hands over what steps.js gave it and waits for the test's answer.
+function withPhone(d, { slow = null } = {}) {
+  const seen = { runs: 0, ctx: null, answer: null, cancelled: 0 };
+  d.ctx.SurfacePicker.setUpPhone = (how) => d.log.push('phone:' + how);
+  d.ctx.UsageAskPhone = {
+    isOn: () => !!seen.answer,
+    run: (_host, ctx) => { seen.runs += 1; seen.ctx = ctx; return new Promise((resolve) => { seen.answer = (how) => { seen.answer = null; resolve(how); }; }); },
+    cancel: async () => { seen.cancelled += 1; if (slow) await slow(); seen.answer?.('later'); },
+  };
+  return seen;
+}
+const stepOf = (d) => d.document.querySelector('.ua-step').getAttribute('aria-label');
+
+async function toThePhone(opts = {}) {
+  const d = load({ presets: true, key: true, ...opts });
+  const phone = withPhone(d);
+  d.U.maybeStart();
+  pick(d, 'phone');
+  assert.equal(stepOf(d), 'Step 1 of 3');
+  await go(d);
+  await go(d);
+  assert.equal(stepOf(d), 'Step 3 of 3');
+  assert.equal(d.document.querySelector('.uak'), null, 'no key to press on a phone');
+  assert.equal(d.document.querySelector('.ua-overlay').dataset.step, 'phone', 'the picture beside it can follow');
+  return { d, phone };
+}
+
+test('on my phone: what for, then the code; what the phone answers decides what stays on this PC', async () => {
+  for (const [how, guide] of [['keep', ['guide']], ['later', ['guide']], ['hide', []]]) {
+    const { d, phone } = await toThePhone();
+    assert.deepEqual(d.log, [], 'nothing moves before the phone has answered');
+    assert.equal(phone.ctx.keep, true, 'the first run asks whether Xenon stays here too');
+    phone.answer(how);
+    await settle(60);
+    assert.equal(d.log[0], 'phone:' + how);
+    assert.equal(d.log.at(-1), 'usage:both');
+    assert.deepEqual(d.rails, guide, how + ': the guide runs only where a dashboard is left to look at');
+    assert.equal(d.U.isOpen(), false);
+    assert.equal(phone.runs, 1);
+  }
+});
+
+test('the phone opens on the layout chosen: the page takes it as the phone comes in, once', async () => {
+  const d = load({ presets: true, key: true });
+  const phone = withPhone(d);
+  d.U.maybeStart();
+  pick(d, 'phone');
+  await go(d);
+  presetRows(d).find((r) => r.dataset.preset === 'gaming').click();
+  await go(d);
+  assert.deepEqual(d.layouts, []);
+  phone.ctx.onPaired();
+  assert.equal(d.layouts.length, 1, 'before the question is over: the phone is already looking');
+  phone.answer('keep');
+  await settle(60);
+  assert.equal(d.layouts.length, 1, 'not written again at the end');
+  assert.ok(d.marks.includes('start.preset.gaming'));
+});
+
+test('Back from the code waits for the door to shut, then shows the layouts', async () => {
+  let shut = null;
+  const d = load({ presets: true, key: true });
+  const phone = withPhone(d, { slow: () => new Promise((resolve) => { shut = resolve; }) });
+  d.U.maybeStart();
+  pick(d, 'phone');
+  await go(d);
+  await go(d);
+  // The step puts Back beside its own buttons; here there are none.
+  phone.ctx.back.click();
+  await settle(60);
+  assert.equal(phone.cancelled, 1);
+  assert.equal(stepOf(d), 'Step 3 of 3', 'still there while the door shuts');
+  shut();
+  await settle(60);
+  assert.equal(title(d), 'What do you use it for?');
+  assert.deepEqual(d.log, []);
+});
+
+// Found 27 Dec 2026 by tools/first-run-journey: shutting the phone's door reconnects the page, the
+// settings come round again, and the first question came back over Bit's birth, already answered.
+test('the settings coming round while an answer is being kept do not ask the question again', async () => {
+  const { d, phone } = await toThePhone();
+  let kept = null;
+  const real = d.ctx.updateUsageMode;
+  d.ctx.updateUsageMode = async (v) => { await new Promise((resolve) => { kept = resolve; }); return real(v); };
+  phone.answer('later');
+  await settle(60);
+  assert.equal(d.U.isOpen(), false, 'the question has gone');
+  assert.equal(d.ctx.hubSettings.usageMode, '', 'and its answer is not stored yet');
+  assert.equal(d.U.maybeStart(), true, 'asked and answered: nobody else asks either');
+  assert.equal(d.U.isOpen(), false, 'and it does not come back');
+  kept();
+  await settle(60);
+  assert.equal(d.log.at(-1), 'usage:both');
+});
+
+// Only the phone's own file is late (an antivirus reads every new file on a first start): its step
+// was skipped, and the person who chose the phone found Settings open instead of the code.
+test('the phone step is waited for by itself, and skipped only when its file never comes', async () => {
+  for (const comes of [true, false]) {
+    const { document } = makeDom();
+    document.head = document.createElement('head');
+    const overlay = document.createElement('div');
+    for (const cls of ['ua-left', 'ua-right']) overlay.append(Object.assign(document.createElement('div'), { className: cls }));
+    overlay.querySelector('.ua-left').append(...['ua-hint', 'ua-place'].map((cls) => Object.assign(document.createElement('div'), { className: cls })));
+    document.body.append(overlay);
+    const ran = [];
+    const ctx = { document, console, setTimeout, SERVER: '', fetch: async () => ({ ok: true, json: async () => ({}) }),
+      UsageAskPreset: { run: async () => { ran.push('preset'); return { id: 'x' }; }, cancel() {} }, UsageAskPlan: {}, Xenon: { starterPresets: {} } };
+    ctx.window = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(src('js/usage-ask/steps.js'), ctx);
+    ctx.UsageAskSteps.prepare();
+    const el = (tag) => document.createElement(tag);
+    const done = ctx.UsageAskSteps.walk(overlay, { usage: 'phone' }, {}, { tr: (_k, w) => w, el, phoneDue: true, keyDue: false, backButton: () => el('button'), mark() {} });
+    await settle();
+    assert.deepEqual(ran, [], 'nothing starts before the phone step is here');
+    if (comes) ctx.UsageAskPhone = { run: async () => { ran.push('phone'); return 'keep'; }, cancel() {} };
+    const file = document.head.querySelectorAll('script').at(-1);
+    assert.match(file.src, /phone-step\.js$/);
+    file[comes ? 'onload' : 'onerror']();
+    await done;
+    assert.deepEqual(ran, comes ? ['preset', 'phone'] : ['preset']);
+  }
 });

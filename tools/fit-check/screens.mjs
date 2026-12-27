@@ -54,8 +54,8 @@ const CLOSED_BY_RESIZE = ['edit-text'];
 const barPanel = (style, part) => `(updateTopbarStyle('${style}'), ${EDITING}, TopbarLayoutPanel.open()${part ? `, ${press(`.tbp-sec:nth-of-type(${part}) > summary`)}` : ''})`;
 const BAR_PANELS = Object.fromEntries([['minimal', 5], ['full', 4]].flatMap(([style, parts]) => Array.from({ length: parts + 1 }, (_, part) => [`bar-panel-${style}${part ? `-${part}` : ''}`, barPanel(style, part)])));
 
-/** The first run's second question, after Continue. */
-const FIRST_RUN = { 'surface-use': `(SurfacePicker.start(), ${press('.ua-go')})` };
+/** The first run's second question, after Continue, and the step that brings a phone in, as Settings opens it. */
+const FIRST_RUN = { 'surface-use': `(SurfacePicker.start(), ${press('.ua-go')})`, 'phone-connect': 'void UsageAskWalk.openPhone()' };
 
 /** The editor is out of reach on a phone (PhoneViewDock.css). */
 const NOT_ON_A_PHONE = ['home-edit', 'home-edit-minimal', ...Object.keys(EDIT_PANELS), ...Object.keys(BAR_PANELS)];

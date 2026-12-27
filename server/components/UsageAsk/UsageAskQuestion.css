@@ -31,6 +31,7 @@
   font-size: clamp(27px, calc(2.5vw * var(--xe-vu, 1)), 36px);
   font-weight: 700;
   line-height: 1.08;
+  text-wrap: balance;
   color: var(--sp-text);
 }
 .ua-sub {
@@ -173,7 +174,7 @@
 
 /* A window as short as an Edge: everything a little closer. */
 @media (max-height: 760px) and (min-width: 901px) {
-  .ua-map { --stage-h: min(560px, calc(78dvh * var(--xe-vp, 1))); }
+  .ua-stage { --stage-h: min(560px, calc(78dvh * var(--xe-vp, 1))); }
   .ua-card { padding: 9px 12px; }
   .ua-go { min-height: 44px; }
 }
@@ -188,13 +189,13 @@
 
 @media (max-width: 900px) {
   .ua-box { grid-template-columns: 1fr; }
-  .ua-map { --stage-h: 230px; }
+  .ua-stage { --stage-h: 230px; }
 }
 
 /* A monitor on its side: the picture above, where it has the room. */
 @media (orientation: portrait) and (min-width: 901px) {
   .ua-box { grid-template-columns: minmax(0, 860px); justify-content: center; }
-  .ua-map { --stage-h: calc(40dvh * var(--xe-vp, 1)); }
+  .ua-stage { --stage-h: calc(40dvh * var(--xe-vp, 1)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

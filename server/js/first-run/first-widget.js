@@ -20,6 +20,7 @@
   const BUTTON = '#layout-edit-toggle';
   const DONE = '.layout-dock-bar .layout-chip.primary';
   const BARS = '.layout-dock, .edge-rail, .topbar';   // what those buttons are on
+  const CALM = 'is-first-edit';   // on the body: the editor's other tools wait until it is gone (FirstWidget.css)
 
   // Each step: the button it stands by, its two lines, and the word that closes it.
   const STEPS = Object.freeze({
@@ -143,6 +144,7 @@
     // The way in was found, or put away with the rail it is on: nothing left to say.
     if (step === 'start' && !window.EditDashboard.guiding()) { close(); return; }
     if (step !== ui.step || document.documentElement.lang !== ui.lang) say(step);
+    document.body.classList.toggle(CALM, editing());
     const over = covered();
     const anchor = over ? null : anchorOf(step);
     ui.root.classList.toggle('is-up', !!anchor);
@@ -159,6 +161,7 @@
     ui.stop.abort();
     ui.root.remove();
     ui = null;
+    document.body.classList.remove(CALM);
     ring(null);
     window.BitApp?.sweep();
   }

@@ -108,6 +108,19 @@ test('current() never waits: it answers the last state and asks again at most on
   assert.equal(r.calls.read.length, reads + 1);
 });
 
+test('onChange() hears a new state once, so the tile follows the setup by itself', async () => {
+  const r = rig({ record: { v: 1, sid: USER, member: true } });
+  let heard = 0;
+  r.access.onChange(() => heard++);
+  await r.access.refresh();
+  assert.equal(heard, 1);
+  await r.access.refresh();
+  assert.equal(heard, 1, 'not at every look');
+  r.setRecord({ v: 1, sid: USER, member: false });
+  await r.access.refresh();
+  assert.equal(heard, 2);
+});
+
 test('the record is bounded and must be a file', async () => {
   const r = rig();
   const big = createFpsAccess({
@@ -121,8 +134,7 @@ test('the record is bounded and must be a file', async () => {
 
 test('Settings and the Game performance tile say it, in every language', () => {
   const settings = readFileSync(new URL('../js/system/sensor-access.js', import.meta.url), 'utf8');
-  assert.match(settings, /function fpsAccessCard\(r\)/);
-  assert.match(settings, /outdatedServiceCard\(r\) \|\| fpsAccessCard\(r\)/);
+  assert.match(settings, /r\.fpsAccess === 'signin' \? signinCard\(\)/);
   const tile = readFileSync(new URL('../js/perf-widget/perf-widget.js', import.meta.url), 'utf8');
   assert.match(tile, /perf\.access === 'signin'/);
   assert.match(tile, /perf\.access === 'rights'/);
@@ -130,10 +142,10 @@ test('Settings and the Game performance tile say it, in every language', () => {
   assert.match(route, /fpsMonitor\.backend === 'presentmon' && fpsMonitor\.isAvailable\(\)/, 'only where PresentMon is installed');
   // One value per language, each its own translation (a title may match by chance).
   const src = appStringsSource();
-  for (const k of ['perf_fps_signin', 'perf_fps_rights', 'fps_access_title', 'fps_access_signin_desc', 'fps_access_rights_desc', 'fps_access_btn']) {
+  for (const k of ['perf_fps_signin', 'perf_fps_rights', 'fps_access_title', 'fps_access_signin_desc', 'fps_access_rights_desc', 'perf_fps_off', 'fps_turn_on', 'fps_sensors_title', 'fps_sensors_desc', 'sensors_turn_on', 'setup_on_pc', 'fps_reader_busy', 'fps_reader_failed', 'fps_sensors_done', 'fps_done']) {
     const values = [...src.matchAll(new RegExp(`^\\s+${k}: '((?:[^'\\\\]|\\\\.)+)',$`, 'gm'))].map((m) => m[1]);
     assert.equal(values.length, 11, `${k} in all 11 languages`);
-    assert.ok(new Set(values).size >= (k === 'fps_access_title' || k === 'fps_access_btn' ? 9 : 11), `${k} translated`);
+    assert.ok(new Set(values).size >= (['fps_access_title', 'sensors_turn_on', 'fps_turn_on'].includes(k) ? 9 : 11), `${k} translated`);
   }
 });
 
@@ -188,8 +200,8 @@ test('the pop-up reads the same on the dashboard and in "widgets only"', () => {
   const s = AlertToasts.fpsAccess({ game: 'Game.exe', access: 'signin' }, ctx);
   assert.equal(s.type, 'warning', 'an info card is silenced in a game');
   assert.equal(s.kicker, 'Game');
-  assert.match(s.message, /Sign out of Windows/);
-  assert.match(AlertToasts.fpsAccess({ game: 'Game.exe', access: 'rights' }, ctx).message, /Allow FPS/);
+  assert.match(s.message, /Restart the PC/);
+  assert.match(AlertToasts.fpsAccess({ game: 'Game.exe', access: 'rights' }, ctx).message, /Turn on FPS in Settings/);
   assert.equal(AlertToasts.fpsAccess({ game: 'Game.exe', access: 'nope' }, ctx), null);
   assert.equal(AlertToasts.fpsAccess(null, ctx), null);
   const main = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');

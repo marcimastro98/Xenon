@@ -16,7 +16,7 @@
 #settings-overlay .settings-step-body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; min-width: 0; padding-left: 26px; }
 #settings-overlay .settings-step-body > * { max-width: 100%; }
 #settings-overlay .settings-step-body > .settings-note { margin: 0; padding: 0; }
-#settings-overlay .settings-step-body > :is(.settings-toggle-row, .settings-row, .ra-pair, .ra-setup, .ra-https-down) { justify-self: stretch; padding-left: 0; padding-right: 0; background-position: 0 0; background-size: 100% 1px; }
+#settings-overlay .settings-step-body > :is(.settings-toggle-row, .settings-row) { justify-self: stretch; padding-left: 0; padding-right: 0; background-position: 0 0; background-size: 100% 1px; }
 @container settings-page (max-width: 640px) {
   #settings-overlay .settings-step-body { padding-left: 0; }
 }

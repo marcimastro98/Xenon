@@ -125,13 +125,12 @@
   }
 
   async function phoneUse() {
-    const guide = window.RemoteAccessGuide;
-    if (typeof window.__surfaceHasPairedDevice !== 'function' || !guide) return null;
+    if (typeof window.__surfaceHasPairedDevice !== 'function' || !window.UsageAskWalk) return null;
     let paired = true;
     try { paired = await window.__surfaceHasPairedDevice(); } catch { paired = true; }
     if (paired) return null;
-    // The guide takes over the screen: the card has nothing more to say.
-    return { label: t('checkin_use_phone', 'Put the dashboard on my phone'), run: async () => { guide.open(); return null; } };
+    // Its own window takes over the screen: the card has nothing more to say.
+    return { label: t('checkin_use_phone', 'Put the dashboard on my phone'), run: async () => { window.UsageAskWalk.openPhone(); return null; } };
   }
 
   // Bit's face and two lines at the top of the card, as the card draws its own.

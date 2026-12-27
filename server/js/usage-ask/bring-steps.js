@@ -1,17 +1,22 @@
 // The steps after "How do you want to use Xenon?" (js/usage-ask/steps.js) are fetched when a question
 // opens, not with every page. This brings them, for the app's question (usage-ask.js) and for the
-// browser's (js/paired/surface-picker.js), which hand it the pieces the question is drawn from.
+// browser's (js/paired/surface-picker.js), which hand it the pieces the question is drawn from. It also
+// opens the phone's step by itself, long after the first run.
 (function usageAskBringSteps() {
   'use strict';
 
   const STEPS_WAIT_MS = 8000;  // the most Continue waits for it, as that file waits for its own
   let stepsCame = Promise.resolve();
 
+  /** Adds a script or a stylesheet to the page. Settles when it is in, or could not come. */
+  const bring = (tag, from) => new Promise((resolve) => {
+    document.head.append(Object.assign(document.createElement(tag), from, { onload: resolve, onerror: resolve }));
+  });
+
   function bringSteps() {
+    window.XenonUsageMarks?.mark('start.ask');   // the question is on screen (server/usage-marks/marks.js)
     if (window.UsageAskSteps) { window.UsageAskSteps.prepare(); return; }
-    stepsCame = new Promise((resolve) => document.head.append(Object.assign(document.createElement('script'), {
-      src: 'js/usage-ask/steps.js', onload: () => { window.UsageAskSteps?.prepare(); resolve(); }, onerror: resolve,
-    })));
+    stepsCame = bring('script', { src: 'js/usage-ask/steps.js' }).then(() => window.UsageAskSteps?.prepare());
   }
 
   // Continue pressed the moment the question shows: steps.js may still be on its way, and without
@@ -22,15 +27,55 @@
   }
 
   // "What do you use it for?" where the dashboard is all Xenon draws (js/paired/surface-picker.js):
-  // no widgets on the desktop, no key to press. Null: Back, or the question closed meanwhile.
+  // no widgets on the desktop, no key to press; `phone`: then the code to scan. The answer says `paged`
+  // when the page took the layout already, as the phone came in. Null: Back, or the question closed meanwhile.
   const DASH_ALONE = Object.freeze({ usage: 'dashboard' });
-  async function walkUse(overlay, picture, { tr, el, backButton, stepMark }) {
+  async function walkUse(overlay, picture, { tr, el, backButton, stepMark, phone = false }) {
     const steps = await stepsHere();
     if (!steps) return {};
-    const total = 2;
-    return steps.walk(overlay, DASH_ALONE, picture, { tr, el, total, keyDue: false, backButton, mark: (n) => stepMark(overlay, n, total) });
+    const total = phone ? 3 : 2;
+    let paged = false;
+    const made = await steps.walk(overlay, DASH_ALONE, picture, {
+      tr, el, total, keyDue: false, phoneDue: phone, backButton, mark: (n) => stepMark(overlay, n, total),
+      onPaired: (layout) => { paged = true; steps.apply(layout, DASH_ALONE, tr); },
+    });
+    return made && { ...made, paged };
   }
-  const applyUse = (made, tr) => window.UsageAskSteps?.apply(made.preset || null, DASH_ALONE, tr);
+  const applyUse = (made, tr) => (made.paged ? undefined : window.UsageAskSteps?.apply(made.preset || null, DASH_ALONE, tr));
 
-  window.UsageAskWalk = { bringSteps, stepsHere, walkUse, applyUse };
+  // The phone's step (js/usage-ask/phone-step.js) in a window of its own, over whatever is on screen, any
+  // time later: from Bit's card (js/usage-marks/usage-marks.js) and from Settings, Phone.
+  async function phoneWindow() {
+    if (!window.UsageAskPhone) {
+      await Promise.all([bring('link', { rel: 'stylesheet', href: 'components/UsageAsk/UsageAskPhone.css' }), bring('script', { src: 'js/usage-ask/phone-step.js' })]);
+    }
+    const step = window.UsageAskPhone;
+    if (!step || step.isOn()) return;
+    const { tr, el, meetBit } = window.UsageAsk.pieces;
+    const overlay = el('div', 'sp-overlay ua-overlay uaf-alone');
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'uaf-title');
+    const face = el('span', 'sp-bit');
+    const title = el('h2');
+    title.id = 'uaf-title';
+    const head = el('div', 'ua-head');
+    head.append(face, title);
+    const box = el('div', 'ua-right');
+    box.append(head);
+    overlay.append(box);
+    document.body.append(overlay);
+    meetBit(face);
+    const letGo = window.DialogFocus.hold(overlay, { onEsc: () => step.cancel() });
+    await step.run(box, { tr, el, later: tr('close', 'Close') });
+    letGo();
+    overlay.remove();
+    window.BitApp?.sweep();
+    window.RemoteAccessPage?.refresh();
+  }
+
+  let phoneUp = null;   // one at a time: a second press while the first is on its way opens nothing
+  const openPhone = () => { phoneUp ||= phoneWindow().finally(() => { phoneUp = null; }); return phoneUp; };
+
+  window.UsageAskWalk = { bringSteps, stepsHere, walkUse, applyUse, openPhone };
 })();

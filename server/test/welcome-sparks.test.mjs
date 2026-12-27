@@ -273,7 +273,8 @@ test('the layout version stays: a bump would replace every saved dashboard', () 
 test('only the first start moves a PC to Bit: the plain default stays Gemini', () => {
   const src = engineSource();
   assert.match(src, /aiProvider: 'gemini', \/\/ 'gemini'/);
-  assert.match(src, /if \(!FRESH_INSTALL\) return;/);
+  // An update only ever gets back the Bit its first start lost, by welcome-lost.js's own narrow rule (welcome-lost.test.mjs).
+  assert.match(src, /if \(!FRESH_INSTALL\) return require\('\.\/store-supporters\/welcome-lost\.js'\)\.giveBack\(/);
   assert.equal(src.split("aiProvider: 'xenon'").length - 1, 1);
 });
 

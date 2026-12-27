@@ -30,6 +30,13 @@
 .fw-coach[data-side='left']::after { right: -10px; }
 .fw-coach[data-side='right']::after { left: -10px; }
 
+/* The first time in the editor only what adds a widget, takes one away and ends. The rest (tabs, style, text
+   size, presets, pages) comes as soon as Bit is gone, and is there from the start the next time. */
+.is-first-edit.layout-editing .gs-edit-bar > :is(.gs-add-tab, .gs-tile-style, .gs-text-size, .gs-save-preset, .gs-size-cycle),
+.is-first-edit.layout-editing .gs-edit-bar .layout-control-btn ~ .layout-control-btn,
+.is-first-edit.layout-editing :is(.pager-page-tools, .topbar-mini > .mini-chrome, [data-system-card] > .layout-controls),
+.is-first-edit .layout-dock-bar > :is(.layout-dock-arrange, .layout-dock-undo[aria-disabled='true'], .layout-dock-toggle, .danger) { display: none; }
+
 /* The button to press: a ring that blinks three times and stays. It never grows: the rail cuts what
    leaves it, and in the dock the next button is 6px away. */
 .is-coached { outline: 3px solid var(--fw-ring); outline-offset: 2px; animation: fw-ring 900ms ease-in-out 3; }

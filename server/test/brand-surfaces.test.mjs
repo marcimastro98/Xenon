@@ -119,9 +119,10 @@ test('the main action wears Bit green on the brand surfaces, never inside the da
 });
 
 // Corners are a scale with a role each: 4 a tag, 6 a control, 10 a panel or a
-// picture. The drawings of real devices (monitor, Edge, tablet, phone, the switch)
-// keep the corners of the object they show.
-const DEVICE_DRAWINGS = /\.(dev|scr|dv|foot-base|bars|xh-bars|dev-phone|dev-tab|screen|stack|dock|sw)\b|\.bar i\b/;
+// picture. The drawings of real devices (monitor, Edge, tablet, phone, the switch) and
+// of other programs' windows (.sc-*, the install steps of docs/thanks.html) keep the
+// corners of the object they show.
+const DEVICE_DRAWINGS = /\.(dev|scr|dv|foot-base|bars|xh-bars|dev-phone|dev-tab|screen|stack|dock|sw|sc-[a-z]+)\b|\.bar i\b/;
 const RADIUS_OK = /^(0|4px|6px|10px|50%|var\(--r(adius|-[0-9])\))$/;
 
 test('site corners are 4, 6 or 10 outside the device drawings', () => {

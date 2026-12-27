@@ -25,9 +25,8 @@
   gap: 12px;
   min-width: 0;
 }
-.ua-stage { position: relative; display: flex; justify-content: center; }
+.ua-stage { --stage-h: min(760px, calc(66dvh * var(--xe-vp, 1))); position: relative; display: flex; justify-content: center; }
 .ua-map {
-  --stage-h: min(760px, calc(66dvh * var(--xe-vp, 1)));
   position: relative;
   width: min(100%, calc(var(--stage-h) * var(--ratio, 1.78)));
   aspect-ratio: var(--ratio, 1.78);

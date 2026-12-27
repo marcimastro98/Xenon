@@ -181,13 +181,37 @@ test('a game that runs but whose frames cannot be read is named once, with wheth
   assert.deepEqual(sent.at(-1), { active: false, game: 'Game.exe', reader: false });
   g.name = '';
   t.mock.timers.tick(INTERVAL_MS);
-  assert.deepEqual(sent.at(-1), { active: false }, 'the game closed: the plain idle reading');
+  assert.deepEqual(sent.at(-1), { active: false, reader: false }, 'the game closed: still no reader, so the tile keeps its key');
   const n = sent.length;
   s.setGaming(false);
   assert.equal(sent.length, n, 'already idle: nothing more on stop');
   // With the reader installed, `reader` is left out.
   const ok = createPerfStream({ fps: { ...fps, isAvailable: () => true }, wanted: () => true, hasClients: () => true, broadcast: () => {}, game: () => 'Game.exe' });
   assert.deepEqual(ok.snapshot(), { active: false, game: 'Game.exe' });
+});
+
+test('before any game the idle reading says what stands in the way, and a change of it goes out at once', (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const sent = [];
+  const st = { reader: false, access: 'rights', game: '' };
+  const fps = { ...fakeFps({ fps: null }), isAvailable: () => st.reader };
+  const s = createPerfStream({ fps, wanted: () => true, hasClients: () => true, broadcast: (p) => sent.push(p), game: () => st.game, access: () => st.access });
+  assert.deepEqual(s.snapshot(), { active: false, reader: false });
+  st.reader = true;
+  s.setupChanged();
+  assert.deepEqual(sent, [{ active: false, access: 'rights' }]);
+  st.access = 'signin';
+  s.setupChanged();
+  assert.deepEqual(sent.at(-1), { active: false, access: 'signin' });
+  st.access = null;
+  s.setupChanged();
+  assert.deepEqual(sent.at(-1), { active: false });
+  // With a game running the 4 Hz reading says it already.
+  s.setGaming(true);
+  const n = sent.length;
+  s.setupChanged();
+  assert.equal(sent.length, n);
+  s.setGaming(false);
 });
 
 test('a game whose frames Windows does not let Xenon read says what fixes it, once per change', (t) => {

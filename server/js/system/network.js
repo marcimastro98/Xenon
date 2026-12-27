@@ -97,13 +97,14 @@ function applyNetworkInto(root, data) {
   const fpsFill = sf(root, 'net-fps-fill');
   if (fpsVal) fpsVal.textContent = (fps == null ? '--' : Math.round(fps));
   if (fpsFill) setFill(fpsFill, fps == null ? 0 : fps / 2.4);
-  // Hide the "N/D" badge + the "requires PresentMon" hint once a real FPS reading
-  // is available; show them again when no game/FPS source is detected.
+  // The "N/A" badge and the line about window modes leave once a game's FPS are read. On a PC
+  // where they are still to be turned on, the badge gives its place to the key that does it.
   const fpsTag = sf(root, 'net-fps-tag');
-  if (fpsTag) fpsTag.hidden = fps != null;
+  const waits = !!(fpsTag && window.SensorAccess?.offerFps(fpsTag, fps == null && data.fpsSetup === true));
+  if (fpsTag) fpsTag.hidden = fps != null || waits;
   const fpsBox = fpsVal ? fpsVal.closest('[data-system-card="fps"]') : null;
   const fpsSub = fpsBox ? fpsBox.querySelector('.stat-sub') : null;
-  if (fpsSub) fpsSub.hidden = fps != null;
+  if (fpsSub) fpsSub.hidden = fps != null || waits;
   // A Mac has no frame-rate reader at all, so the card would say N/D forever. On Linux
   // MangoHud sees only the games started under it: the line says that, not Windows' modes.
   if (fpsBox) fpsBox.toggleAttribute('data-system-card-absent', data.fpsSource === null);

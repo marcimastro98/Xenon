@@ -1,9 +1,11 @@
-/* Paired-device access, its step-by-step guide and file transfer: Settings → Phone.
+/* Paired-device access and file transfer: Settings → Phone.
    Rows, switches, keys and sections come from SettingsPage.css; only what those
    blocks alone have is here. Tokens --cst-* belong to the Settings overlay. */
 
 .ra-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; min-width: 0; }
 #settings-remote-access, #settings-transfer { min-width: 0; }
+/* Empty until a device is in: it still took a gap of its own. */
+#settings-transfer:empty { display: none; }
 
 .ra-beta { margin-left: 10px; color: var(--cst-muted); font-size: 14px; font-weight: 600; }
 
@@ -12,25 +14,11 @@
 
 .ra-address code { overflow-wrap: anywhere; }
 
-/* The live invitation: the QR next to the code that says the same thing. */
-.ra-pair {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto auto auto 1fr;
-  column-gap: 20px;
-  row-gap: 6px;
-  align-items: start;
-  justify-items: start;
-  padding: 14px 16px;
-}
-.ra-qr { grid-row: 1 / -1; padding: 10px; border-radius: 10px; background: #fff; }
+/* The code a phone scans, drawn by js/paired/qr-grid.js wherever one is shown. */
 .ra-qr-grid { display: grid; width: 168px; height: 168px; }
 .ra-qr-grid i { background: #fff; }
 .ra-qr-grid i.on { background: #000; }
 .ra-qr-fail { max-width: 168px; color: #15181c; font-size: 13.5px; line-height: 1.4; }
-.ra-pair-hint { margin: 0; color: var(--cst-text); font-size: 14.5px; font-weight: 600; line-height: 1.4; }
-.ra-code { color: var(--cst-text); font-size: 26px; font-weight: 700; letter-spacing: 0.06em; line-height: 1.2; }
-.ra-pair-url, .ra-pair-left { margin: 0; color: var(--cst-muted); font-size: 13.5px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
 
 /* The guided setup of the secure door. */
 .ra-setup, .ra-https-down { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; padding: 0 16px 14px; }
@@ -80,17 +68,3 @@
 .ra-device-name:focus { outline: 2px solid var(--cst-key); outline-offset: -2px; background: var(--cst-well); }
 .ra-device-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 0 12px; color: var(--cst-muted); font-size: 13.5px; font-weight: 500; line-height: 1.4; }
 .ra-device .settings-btn { grid-area: key; }
-
-/* The step-by-step guide. */
-.ra-guide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
-.ra-guide-sub { margin: 0; padding: 0 2px; color: var(--cst-muted); font-size: 13.5px; font-weight: 500; line-height: 1.45; }
-.ra-guide-group { margin: 18px 0 0; padding: 0 2px; color: var(--cst-text); font-size: 15px; font-weight: 700; line-height: 1.3; }
-.ra-guide-done { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 18px; padding: 14px 16px; border-radius: 10px; background: var(--cst-well); }
-#settings-overlay .ra-guide-done > .settings-note { padding: 0; }
-.ra-guide-done-title { margin: 0; color: var(--cst-text); font-size: 15px; font-weight: 700; }
-.ra-guide-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; }
-
-@container settings-page (max-width: 640px) {
-  .ra-pair { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  .ra-qr { grid-row: auto; justify-self: center; }
-}

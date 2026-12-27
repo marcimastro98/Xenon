@@ -109,19 +109,18 @@
     needs_operator: 'ra_https_why_operator',
   };
 
-  function secsLeft(expiresAt) {
-    return Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
-  }
+  // "5 min. ago", in the app's language.
+  const ago = (n, unit) => new Intl.RelativeTimeFormat(document.documentElement.lang || 'en', { style: 'short' }).format(-n, unit);
 
   function fmtSeen(ts) {
     if (!ts) return t('ra_never');
     const diff = Date.now() - ts;
     if (diff < 60000) return t('ra_now');
     const mins = Math.floor(diff / 60000);
-    if (mins < 60) return mins + ' min';
+    if (mins < 60) return ago(mins, 'minute');
     const hours = Math.floor(mins / 60);
-    if (hours < 24) return hours + ' h';
-    return Math.floor(hours / 24) + ' g';
+    if (hours < 24) return ago(hours, 'hour');
+    return ago(Math.floor(hours / 24), 'day');
   }
 
   const NOTIF_ERR = {
@@ -133,6 +132,6 @@
   };
 
   window.RemoteAccessPageSetupWords = {
-    api, SETUP_STEP, SETUP_ERR, setupErrCommand, HTTPS_WHY, secsLeft, fmtSeen, NOTIF_ERR,
+    api, SETUP_STEP, SETUP_ERR, setupErrCommand, HTTPS_WHY, fmtSeen, NOTIF_ERR,
   };
 })();

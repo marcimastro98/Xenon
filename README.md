@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/b6d5b7c2-d481-4197-ac40-4fce8d358178
 
 ![Xenon widgets on a Windows desktop: clock, weather, calendar, music and system readings over the wallpaper](docs/images/home/desktop-widgets.webp)
 
-Download the installer, run it, and press **Complete setup** when the app asks. If Windows warns you about the file, [this explains why and how to check it yourself](#if-windows-blocks-the-download-or-flags-xenon-as-a-virus).
+Download the installer and run it. Xenon opens, finishes setting itself up in a minute or two and asks how you want to use it. If Windows warns you about the file, [this explains why and how to check it yourself](#if-windows-blocks-the-download-or-flags-xenon-as-a-virus).
 
 ## Every screen you have
 
@@ -133,35 +133,35 @@ Xenon runs as a small local Node.js server on `http://127.0.0.1:3030/`. The **na
 **Option A: one-click setup (recommended)**
 
 1. Download **[Xenon-Setup-x64.exe](https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe)**. That link always serves the newest version.
-2. Double-click it. It installs the native Xenon app, which opens by itself.
-3. The app needs the dashboard engine behind it, so on first launch it waits a few seconds, finds nothing there, and offers a **Complete setup** button. Press it: a window opens and installs the rest, showing you what it's doing (the download is verified against the project's signing key before anything runs). It takes a few minutes and only happens once.
-4. If Windows asks permission, click **Yes** (admin rights unlock the hardware temperature sensors and the reserved touchscreen gesture).
+2. Double-click it and press **Next** until it ends. Xenon opens by itself.
+3. Wait a minute or two while it finishes, with a progress bar on its own screen. No other window opens, nothing more is downloaded and Windows asks for no administrator permission.
+4. Xenon asks how you want to use it. Pick an answer and you are in.
+
+Want the FPS in your games, the CPU temperature and the fan speeds too? Open **Settings → Performance**, press **Turn on** and choose **Yes** when Windows asks. It is one permission, once.
 
 > Xenon is also on the [Microsoft Store](https://apps.microsoft.com/detail/XPFCJFFQ3DQSK0), for Windows 10 and 11. It installs the same signed Windows installer, and after that Xenon updates itself to the newest release like any other install.
-
-> The setup deliberately installs nothing behind your back: it never starts a hidden install of its own. See [If Windows blocks the download, or flags Xenon as a virus](#if-windows-blocks-the-download-or-flags-xenon-as-a-virus) for why that matters.
 
 **Option B: classic install (advanced, or if you prefer iCUE or a browser only)**
 
 1. Download the **Source code (zip)** from **[Releases](https://github.com/marcimastro98/Xenon/releases/latest)** and **extract it** (right-click → **Extract All**) into a folder you keep, such as `C:\Xenon`. Double-clicking the zip only shows you the contents; running the installer from that window installs into a Windows temporary folder that gets deleted later. The installer detects this and moves itself to a permanent folder, but extracting first is the clean way.
 2. Open the extracted folder and double-click **`INSTALL.bat`**.
-3. If Windows asks permission, click **Yes**.
+3. If Windows asks permission, choose **Yes**.
 
 > The extracted folder carries one installer per platform, so there is nothing to go hunting for: **`INSTALL.bat`** (Windows), **`INSTALL.command`** (macOS: double-click it in Finder), **`INSTALL.sh`** (Linux: `./INSTALL.sh`). Each has its `UNINSTALL` twin beside it. They all end up in the same place; only the way your system prefers to launch a script differs.
 
-The **Complete setup** button in Option A and `INSTALL.bat` in Option B run the same installer. It automatically:
+Option A carries everything Xenon needs to run. `INSTALL.bat` downloads it instead, and adds the extras in the same go. It:
 
 - installs **Node.js LTS** if missing;
 - installs **FFmpeg** if missing (so MP4 backgrounds can be converted for iCUE);
 - installs **LibreHardwareMonitor** and **PawnIO** (CPU/disk temperature sensors);
-- downloads **PresentMon** into `server/presentmon/` (real in-game FPS counter);
+- downloads **PresentMon** into `server/presentmon/` (the FPS in your games);
 - registers a silent **per-logon startup task** so the engine starts every time you sign in (and retries anything that failed to download, with a clear component checklist at the end);
 - installs the **native app** if it isn't already on the PC (ensuring the WebView2 runtime), and sets it to open at login;
 - starts the engine and opens `http://127.0.0.1:3030/` so you can confirm it works.
 
-> **Gray or empty screen in the app?** That means the dashboard engine isn't installed or running. Leave the app open: after a few seconds it offers the **Complete setup** button, which installs or repairs it. If the button says Xenon is already installed and the screen still doesn't come up, restart your PC: the engine starts on sign-in. Running `INSTALL.bat` again repairs it too. (Re-running `Xenon-Setup-x64.exe` only reinstalls the app itself, not the engine.)
+> **Xenon does not come up?** Leave its window open. When something stops it, the window says what happened and shows one button: **Try again**, **Start Xenon** or **Repair Xenon**. Your settings, layouts and notes stay as they are. If it still does not start, restart the PC: Xenon starts by itself when you sign in.
 
-> **Where the setup writes down what it did:** `%LOCALAPPDATA%\Xenon\setup.log` (the run before it is kept as `setup.log.1`). Both the **Complete setup** button and `INSTALL.bat` append to it, including the elevated part that runs in its own window and closes as soon as it finishes. If setup fails, or the app folder ends up holding only `xenon-native.exe`, `uninstall.exe` and `windows\`, that file says which step never ran. Attach it to a bug report. It goes away with the uninstaller.
+> **Asking for help?** Attach the file that says what happened. With the setup it is `%APPDATA%\com.marcimastro98.xenon\crash.log`. With `INSTALL.bat`, or after **Repair Xenon**, it is `%LOCALAPPDATA%\Xenon\setup.log` (the run before it is kept as `setup.log.1`).
 
 > The installer **does not** download the free local-AI components (Ollama / Whisper), so first-time setup stays fast. You set those up on demand from **Settings → Bit** only if you switch to the local provider. See [FEATURES.md](FEATURES.md#bit-the-assistant).
 
@@ -171,9 +171,9 @@ You may see SmartScreen refuse to run the setup, your browser cancel the downloa
 
 **A name ending in `!cl`, such as `Trojan:Win32/Sonbokli.A!cl`.** The suffix means the verdict came from Defender's cloud *machine-learning* model rather than from a signature matching known malware. What that model weighs most is reputation. Since version 4.11.9 the Windows downloads are **signed**, so Windows shows a verified publisher, but Microsoft grants reputation over time, and a file few people have downloaded yet starts low.
 
-**A plain name with no suffix, such as `Trojan:Win32/Vigorf.A`.** This is a generic behavioural signature, so the reasoning above does not apply to it, and it is worth being straight about what Defender is reacting to. The setup carries a PowerShell script inside it: the backend installer. When you choose **Complete setup** in the app, that script downloads an archive from GitHub, verifies its signature before unpacking anything, and registers the task that starts the dashboard when you sign in. It also installs LibreHardwareMonitor and the PawnIO driver, which are what read CPU and disk temperatures. None of it happens behind your back: the setup itself only installs the app, and the script runs in a console window you can read and stop. But compressed into one sentence, "an installer carrying a script that downloads code and installs a kernel driver" is also an accurate description of a dropper, and a generic signature has no way to tell the two apart.
+**A plain name with no suffix, such as `Trojan:Win32/Vigorf.A`.** This is a generic behavioural signature, so the reasoning above does not apply to it, and it is worth being straight about what Defender is reacting to. The setup carries a whole program inside it: the app, the Node.js that runs it, and its scripts. On first launch it copies them into your user folder and registers the task that starts Xenon when you sign in. One of those scripts is the older installer, which **Repair Xenon** runs in a window you can read and stop: it downloads an archive from GitHub and verifies its signature before unpacking anything. "An installer that drops scripts and starts itself at sign-in" is also an accurate description of malware, and a generic signature has no way to tell the two apart.
 
-Two things are worth knowing about that last part. Those temperature components are installed through **winget**, so their binaries come from their own developers through Microsoft's package manager, not from this project. And PawnIO is the *signed* replacement for WinRing0, the driver behind most of the older hardware-monitoring false positives. Xenon has never shipped WinRing0 and never will.
+The temperature sensors are not part of the setup. They arrive when you press **Turn on** in Settings → Performance, or when you run `INSTALL.bat`, which install LibreHardwareMonitor and the PawnIO driver through **winget**: their binaries come from their own developers through Microsoft's package manager, not from this project. PawnIO is the *signed* replacement for WinRing0, the driver behind most of the older hardware-monitoring false positives. Xenon has never shipped WinRing0 and never will.
 
 **Neither explanation is proof, so check the file yourself.** Every release ships a `SHA256SUMS` file signed with the project's Ed25519 key. Compare the hash of what you downloaded:
 
@@ -232,8 +232,10 @@ Open the **tray menu → Open crash log**. It is a plain text file with one line
 Universal build: one download for both Apple Silicon and Intel.
 
 1. Download **[Xenon-macOS-universal.dmg](https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-macOS-universal.dmg)** and drag **Xenon** to Applications.
-2. Open it. The first launch has no dashboard behind it yet, so it offers to set one up in a Terminal window you can read and stop. The download is checked against the project's signing key **before** anything is extracted.
-3. Let it finish. Xenon installs itself under `~/Library/Application Support/Xenon`, registers a login agent so it starts with you, and the app window comes alive.
+2. Open it and wait a minute or two while it finishes, with a progress bar on its own screen. No Terminal window opens and nothing more is downloaded.
+3. Xenon asks how you want to use it. Pick an answer and you are in.
+
+It lives in `~/Library/Application Support/Xenon` and opens again by itself when you log in.
 
 > **Notarized since 5.0.** The app is signed with an Apple Developer ID and notarized by Apple, so macOS only asks once whether to open an app downloaded from the internet. If it says instead that it **cannot check** Xenon, that copy is older than 5.0: download the latest .dmg.
 
@@ -254,16 +256,15 @@ You give it to **Xenon**, not to Node: the app starts the dashboard itself preci
 >
 > **The 5.0 update resets it once more.** 5.0 is signed with an Apple Developer ID instead of the project's own certificate, so macOS may ask again for Full Disk Access, Accessibility, Screen Recording and the other permissions you had given. Grant them again once and they hold from then on.
 
-macOS needs **Node.js** and will say so if it is missing. The optional tools below each light up one thing, and Xenon tells you which are absent instead of failing later:
+The app needs nothing else. The optional tools below each light up one thing, and Xenon tells you which are absent instead of failing later:
 
 ```bash
-brew install node                      # required
 brew install vladkens/tap/macmon       # fallback for temperature and GPU load (the companion reads them without it)
 brew install switchaudio-osx           # switching the output device
 brew install ffmpeg                    # voice input and spoken replies
 ```
 
-Prefer no app? Download the **Source code (zip)** from [Releases](https://github.com/marcimastro98/Xenon/releases/latest), extract it, and double-click **`INSTALL.command`** in the folder. You get the same dashboard with no kiosk window. From a terminal, `./INSTALL.sh` is the same thing.
+Prefer no app? Download the **Source code (zip)** from [Releases](https://github.com/marcimastro98/Xenon/releases/latest), extract it, and double-click **`INSTALL.command`** in the folder. You get the same dashboard with no kiosk window. This way needs **Node.js** (`brew install node`) and says so if it is missing. From a terminal, `./INSTALL.sh` is the same thing.
 
 #### Linux
 
@@ -275,16 +276,14 @@ Three ways, same result.
 - **Nix or NixOS:** `nix run github:marcimastro98/Xenon` tries it; to keep it, add `inputs.xenon.url = "github:marcimastro98/Xenon";` to your flake and `xenon.packages.x86_64-linux.default` to your packages. Its license is not a free one, and the flake allows it for this one package only. Nix owns the app: it updates when you update the flake input, while the dashboard inside keeps updating itself as everywhere else. On NixOS, the screen capture helper Xenon downloads when you first use capture needs `programs.nix-ld.enable = true;`.
 - **Browser only:** download the **Source code (zip)** from [Releases](https://github.com/marcimastro98/Xenon/releases/latest), extract it, and run `./INSTALL.sh` in the folder.
 
-The installer registers a `systemd --user` service so Xenon starts when you log in, and falls back to an XDG autostart entry where there is no user manager (saying so, including that the fallback has no crash-restart). It also lists the optional tools you do not have:
+Xenon registers a `systemd --user` service so Xenon starts when you log in, and falls back to an XDG autostart entry where there is no user manager (saying so, including that the fallback has no crash-restart). `INSTALL.sh` also lists the optional tools you do not have:
 
 ```bash
-sudo apt install nodejs npm unzip      # required
+sudo apt install nodejs npm unzip      # required by INSTALL.sh only
 sudo apt install wireplumber           # volume, microphone and the per-app mixer
 sudo apt install wmctrl xdotool x11-utils   # the open-applications widget (X11 sessions)
 sudo apt install ffmpeg                # voice input and spoken replies
 ```
-
-> If your desktop has no terminal emulator at all, the app cannot show you the installer. Run `./INSTALL.sh` from an extracted source zip instead.
 
 ### Step 2: Use it
 
@@ -333,12 +332,12 @@ To go back, turn off **Settings → General → Get beta versions**. Xenon keeps
 ## Requirements
 
 - **Windows 10 or 11 (x64)**, **macOS 11+** (Apple Silicon or Intel) or **Linux (x64)**
-- **[Node.js LTS](https://nodejs.org/)**: installed automatically by the setup
+- **[Node.js LTS](https://nodejs.org/)**: carried by the app; `INSTALL.bat` installs it when missing
 
-Everything below is the **Windows** list. On macOS and Linux the equivalents are installed with `brew` / your package manager and are all optional except Node.js; the installer names the ones you are missing and what each would light up (see [Installation](#step-1-run-the-installer-once)).
-- **[FFmpeg](https://ffmpeg.org/)**: installed automatically; used for MP4 → WebM background conversion
-- **[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)** + **[PawnIO](https://github.com/namazso/PawnIO)**: installed automatically; CPU/disk temperatures (degrades gracefully if absent)
-- **[PresentMon](https://github.com/GameTechDev/PresentMon)**: downloaded automatically; real in-game FPS (falls back to a DWM reading if unavailable)
+Everything below is the **Windows** list. On macOS and Linux the equivalents are installed with `brew` / your package manager and are all optional; Xenon names the ones you are missing and what each would light up (see [Installation](#step-1-run-the-installer-once)).
+- **[FFmpeg](https://ffmpeg.org/)**: optional, from **Settings → Performance** (`INSTALL.bat` adds it by itself); MP4 backgrounds, voice chat and screenshots
+- **[LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)** + **[PawnIO](https://github.com/namazso/PawnIO)**: optional, with **Turn on** in **Settings → Performance**; CPU temperature, fan speeds and watts
+- **[PresentMon](https://github.com/GameTechDev/PresentMon)**: optional, with the same **Turn on**; the FPS in your games
 - **[NirCmd](https://www.nirsoft.net/utils/nircmd.html)**: bundled; used for screen capture (what Bit sees)
 - **[SoundVolumeView](https://www.nirsoft.net/utils/sound_volume_view.html)**: bundled (NirSoft freeware, unmodified); audio device control
 
@@ -475,7 +474,7 @@ iCUE's embedded WebView can reject some MP4 files even when they play fine in Ch
 
 - **`node` not recognised**: install [Node.js LTS](https://nodejs.org/) and reopen your terminal.
 - **Port 3030 already in use**: close any other instance, or change the port in `server/server.js`.
-- **No CPU temperature**: rerun `INSTALL.bat` and accept the admin prompt so it can install LibreHardwareMonitor/PawnIO and register the elevated startup task.
+- **No CPU temperature, fan speeds or FPS**: open **Settings → Performance**, press **Turn on** and choose **Yes** when Windows asks. No question on screen? Click the blinking shield on the taskbar.
 - **Mic mute does nothing on first launch**: wait a second or two; the device cache populates right after startup.
 - **Defender quarantined Xenon, or the download was blocked**: a false positive, either a signed build whose reputation is still building (since 4.11.9 the Windows downloads are signed, and SmartScreen grants reputation over time), or a generic signature reacting to an installer that downloads what it installs. See [If Windows blocks the download, or flags Xenon as a virus](#if-windows-blocks-the-download-or-flags-xenon-as-a-virus) for how to tell which, verify the file, and restore it.
 - **Nothing happens when you launch Xenon, and Defender never said anything**: on Windows 11 this is usually Smart App Control, which is separate from your antivirus and is not affected by an exclusion. See [If Xenon simply will not start: Smart App Control](#if-xenon-simply-will-not-start-smart-app-control).

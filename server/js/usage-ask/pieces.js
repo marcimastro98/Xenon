@@ -107,16 +107,17 @@
     mark.replaceChildren(...Array.from({ length: total }, (_, i) => el('span', i < n - 1 ? 'is-done' : i === n - 1 ? 'is-on' : '')));
   }
 
-  // The steps after the question: what it is used for, and the key. Bit is met afterwards, in its
-  // own room at full screen (js/bit-companion/companion.js), where the egg hatches.
-  const stepsAfter = (answer) => 1 + (keyDue(answer) ? 1 : 0);
+  // The steps after the question: what it is used for, then the key or the code for the phone. Bit is
+  // met afterwards, in its own room at full screen (js/bit-companion/companion.js), where the egg hatches.
+  const stepsAfter = (answer) => 1 + (keyDue(answer) || answer.phone ? 1 : 0);
 
-  // The last step where this app draws Xenon over the screen: the person presses its key.
+  // The last step where Xenon lives over the desktop: the person presses the key that opens it.
   // Before anything moves: the dialog is still on the screen they answered on, and "Widgets
-  // only" would trade this page for the driver page.
+  // only" would trade this page for the driver page. "Dashboard only" has a window with
+  // everything in it, so there the key is one step more before the first look (tips.js tells it later).
   function keyDue(answer) {
     const caps = window.__XENON_NATIVE_CAPS__ || {};
-    return !answer.phone && caps.menu === true && menuCombo() !== 'off';
+    return !answer.phone && answer.usage !== 'dashboard' && caps.menu === true && menuCombo() !== 'off';
   }
 
   function keyStep(overlay, answer, back) {
@@ -233,11 +234,10 @@
   }
 
   // Back from the first step: the question's own nodes again.
-  function putBack(overlay, question, total) {
+  function putBack(overlay, question) {
     overlay.querySelector('.ua-right').replaceChildren(...question);
     overlay.querySelector('.ua-head h2').textContent = tr('usage_ask_title', 'How do you want to use Xenon?');
     /** @type {HTMLElement} */ (overlay.querySelector('.ua-left')).inert = false;
-    stepMark(overlay, 1, total);
   }
 
   window.UsageAskPieces = {

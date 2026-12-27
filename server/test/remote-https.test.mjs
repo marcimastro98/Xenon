@@ -121,6 +121,29 @@ test('a failed RENEWAL keeps the door open on the certificate already on disk', 
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+// A door lent to one pairing can be shut a moment after it opened, with the certificate still on its
+// way: the attempt went on by itself and left it listening.
+test('stop() while the certificate is on its way: the attempt ends there', async () => {
+  const dir = tmpDir();
+  const status = { installed: true, running: true, connected: true, dnsName: 'a.b.ts.net', certsEnabled: true, ip: '127.0.0.1' };
+  let arrive = () => {};
+  let asked = () => {};
+  const waiting = new Promise((resolve) => { asked = resolve; });
+  const h = rh.createRemoteHttps({
+    tailscale: fakeTailscale(status, () => { asked(); return new Promise((resolve) => { arrive = resolve; }); }),
+    dataDir: dir, handler: () => {},
+  });
+  const starting = h.start();
+  await waiting;
+  await h.stop();
+  arrive({ ok: true, reason: '', error: '' });
+  fs.mkdirSync(dir, { recursive: true });
+  const r = await starting;
+  assert.equal(r.ok, false);
+  assert.equal(h.status().running, false);
+  assert.equal(h.status().reason, 'stopped', 'and its own word is the last');
+});
+
 test('stop() and renew() are safe on a door that never came up', async () => {
   const dir = tmpDir();
   try {

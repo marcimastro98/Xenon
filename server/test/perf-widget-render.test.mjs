@@ -13,8 +13,9 @@ import { makeDom, settle } from './mini-dom.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = readFileSync(join(HERE, '..', 'js', 'perf-widget/perf-widget.js'), 'utf8');
+const ACCESS = readFileSync(join(HERE, '..', 'js', 'system/sensor-access.js'), 'utf8');
 const LABELS = {
-  perf_idle: 'Start a game', perf_no_reader: 'Install PresentMon', perf_fps_stopping: 'Reader stops', perf_fps_behind: 'Bring it front', perf_fps_quiet: 'No frames yet', perf_mac: 'Mac cannot', perf_linux: 'Use MangoHud', layout_widget_perf: 'Game performance',
+  perf_idle: 'Start a game', perf_fps_off: 'FPS are off.', perf_fps_signin: 'Restart the PC', fps_turn_on: 'Turn on FPS', setup_on_pc: 'From the PC.', perf_fps_stopping: 'Reader stops', perf_fps_behind: 'Bring it front', perf_fps_quiet: 'No frames yet', perf_mac: 'Mac cannot', perf_linux: 'Use MangoHud', layout_widget_perf: 'Game performance',
   perf_last_more: 'Last game, {n} FPS more', perf_last_less: 'Last game, {n} FPS less',
   perf_last_same: 'Last game, same', perf_last: 'Last game', perf_duration: 'Duration',
   perf_dur_hm: '{h} h {m} min', perf_dur_m: '{m} min', perf_frametime: 'Frame time', perf_frame_short: 'Frame',
@@ -29,7 +30,7 @@ test('in a row the readings keep their size and grow from the corner the box lea
 
 const LIVE = { active: true, process: 'Cyberpunk2077.exe', fps: 143.6, avgFps: 125, low1Fps: 88.2, low01Fps: null, frames: [7, 8, 30, 7] };
 
-function mount({ seed = { active: false }, where = 'pager-page', layer = false } = {}) {
+function mount({ seed = { active: false }, where = 'pager-page', layer = false, remote = false } = {}) {
   const dom = makeDom();
   const { document, mkEl } = dom;
   const page = mkEl('div');
@@ -46,8 +47,11 @@ function mount({ seed = { active: false }, where = 'pager-page', layer = false }
   const toasts = [];
   const timers = new Map();
   let timerId = 0;
+  const opened = [];
   const sandbox = {
     document,
+    __xenonRemote: remote,
+    openSettingsCategory: (cat) => opened.push(cat),
     setTimeout: (fn, ms) => { timers.set(++timerId, { fn, ms }); return timerId; },
     clearTimeout: (id) => timers.delete(id),
     isLayerPage: () => layer,
@@ -72,9 +76,10 @@ function mount({ seed = { active: false }, where = 'pager-page', layer = false }
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
+  vm.runInContext(ACCESS, sandbox, { filename: 'sensor-access.js' });
   vm.runInContext(SRC, sandbox, { filename: 'perf-widget.js' });
   const q = (sel) => host.querySelector(sel);
-  return { ...dom, sandbox, tile, host, calls, posts, toasts, timers, q, seed: (v) => { seed = v; }, W: sandbox.PerfWidget };
+  return { ...dom, sandbox, tile, host, calls, posts, toasts, timers, opened, q, seed: (v) => { seed = v; }, W: sandbox.PerfWidget };
 }
 
 test('without a game it dims and says why, in this platform\'s words', async () => {
@@ -364,8 +369,9 @@ test('a game that runs but cannot be read is named, never "start a game"', () =>
   assert.equal(m.q('.perfw-game').textContent, 'Tabletop Simulator');
   assert.equal(m.q('.perfw-state').textContent, '', 'its first seconds: nothing is said yet');
   assert.equal(m.q('.perfw-fps b').textContent, '--');
+  m.W.onSystem({ platform: 'win32' });
   m.W.onPerf({ active: false, game: 'Tabletop Simulator.exe', reader: false });
-  assert.equal(m.q('.perfw-state').textContent, 'Install PresentMon');
+  assert.equal(m.q('.perfw-state').textContent, 'FPS are off.');
   // Each cause the server names comes with what to do.
   for (const [k, text] of [['stopping', 'Reader stops'], ['behind', 'Bring it front'], ['quiet', 'No frames yet']]) {
     m.W.onPerf({ active: false, game: 'Tabletop Simulator.exe', [k]: true });
@@ -386,6 +392,58 @@ test('a game that runs but cannot be read is named, never "start a game"', () =>
   assert.equal(m.q('.perfw-game').textContent, '');
   m.W.onPerf({ active: false });
   assert.equal(m.q('.perfw-state').textContent, 'Start a game');
+});
+
+// On Windows a new PC reads no frame rate until one key in Settings, Performance: the tile
+// says so before any game, so nobody finds out in the middle of one.
+test('while the FPS are off the tile has the key that turns them on, and one line', () => {
+  const m = mount();
+  m.W.renderWidgets();
+  m.W.onSystem({ platform: 'win32', cpu: 12 });
+  const wrap = m.q('.perfw-wrap');
+  const off = () => wrap.classList.contains('is-off');
+  assert.equal(off(), false, 'not known yet: nothing to offer');
+  for (const blocked of [{ reader: false }, { access: 'rights' }]) {
+    m.W.onPerf({ active: false, ...blocked });
+    assert.equal(off(), true, JSON.stringify(blocked));
+    assert.equal(m.q('.perfw-state').textContent, 'FPS are off.');
+  }
+  const key = m.q('.perfw-key');
+  assert.equal(key.textContent, 'Turn on FPS');
+  key.click();
+  assert.deepEqual(m.opened, ['performance'], 'the tile opens the page: it never runs the setup');
+  // The last game steps aside: its numbers would hide that the next one shows none.
+  m.W.onPerf({ active: false, reader: false, last: { game: 'old', avgFps: 90 } });
+  assert.equal(wrap.classList.contains('is-last'), false);
+  // Allowed from the next sign-in: only a restart does it, so no key.
+  m.W.onPerf({ active: false, access: 'signin' });
+  assert.equal(off(), false);
+  assert.equal(m.q('.perfw-state').textContent, 'Restart the PC');
+  // It reads: back to the plain line, and never a key under live numbers.
+  m.W.onPerf({ active: false });
+  assert.equal(off(), false);
+  assert.equal(m.q('.perfw-state').textContent, 'Start a game');
+  m.W.onPerf({ ...LIVE, reader: false });
+  assert.equal(off(), false);
+  // Elsewhere than Windows that key does nothing.
+  m.W.onSystem({ platform: 'linux' });
+  m.W.onPerf({ active: false, reader: false });
+  assert.equal(off(), false);
+});
+
+test('a phone is told to do it from the PC; over a game there is no key', () => {
+  const phone = mount({ remote: true });
+  phone.W.renderWidgets();
+  phone.W.onSystem({ platform: 'win32' });
+  phone.W.onPerf({ active: false, reader: false });
+  assert.equal(phone.q('.perfw-key'), null);
+  assert.equal(phone.q('.perfw-state').textContent, 'FPS are off. From the PC.');
+  const over = mount({ layer: true });
+  over.document.documentElement.dataset = { layer: 'overlay' };
+  over.W.renderWidgets();
+  over.W.onSystem({ platform: 'win32' });
+  over.W.onPerf({ active: false, reader: false });
+  assert.equal(over.q('.perfw-key'), null);
 });
 
 test('exclusive full screen says why widgets cannot show over it, unless a stutter cause needs the line', () => {
@@ -508,4 +566,16 @@ test('without a game the PC fills the tile, and steps down with it', () => {
   assert.match(CSS, /html\[data-layer="overlay"\] \.perfw-wrap\.is-idle \.perfw-rig \{ display: none; \}/);
   assert.match(CSS, /html\[data-layer="overlay"\] \.perfw-wrap\.is-idle:not\(\.hud-no-hw\) \.perfw-hw \{ display: flex; \}/);
   assert.match(CSS, /prefers-reduced-motion: reduce\) \{ \.perfw-rig-bar i \{ transition: none; \}/);
+  // With the FPS to turn on, the key is the last to go: first the PC, then the line.
+  assert.match(CSS, /@container \(max-height: 230px\) \{ \.perfw-wrap\.is-off \.perfw-rig \{ display: none; \}/);
+  assert.match(CSS, /@container \(max-height: 135px\) \{ \.perfw-wrap\.is-off \.perfw-state \{ display: none; \}/);
+});
+
+test('one chip for both (a Mac): the columns say CPU and GPU, not its name twice', () => {
+  const m = mount();
+  m.sandbox.shortHwName = (raw) => String(raw || '');
+  m.W.renderWidgets();
+  m.W.onSystem({ cpu: 12, gpu: 3, cpuName: 'Apple M6', gpuName: 'Apple M6' });
+  assert.equal(m.q('.perfw-rig-cpu .perfw-rig-name').textContent, 'perf_cpu');
+  assert.equal(m.q('.perfw-rig-gpu .perfw-rig-name').textContent, 'perf_gpu');
 });

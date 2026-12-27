@@ -52,6 +52,8 @@
   font-size: clamp(17px, calc(0.6vw * var(--xe-vu, 1)) + 13px, 21px); font-weight: 600; line-height: 1.35; text-align: center; text-wrap: pretty;
   transform-origin: 42% 100%; animation: bbirth-pop 180ms ease-out both;
 }
+/* Its hello is said jumping, with a spark on its antenna: higher than its stage. */
+.bbirth-say.is-hello { margin-bottom: calc(20px + 0.08 * var(--bbirth-fig)); }
 /* The tail: a triangle of ink with one of fill inside it, over the balloon's own edge where they meet. */
 .bbirth-say::before, .bbirth-say::after { content: ''; position: absolute; width: 0; height: 0; border-style: solid; border-color: transparent; }
 .bbirth-say::before { left: 42%; top: 100%; border-width: 20px 16px 0 0; border-top-color: var(--bbirth-ink); }

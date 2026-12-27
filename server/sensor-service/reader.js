@@ -30,9 +30,9 @@ const STALE_OK_MS = 60000;   // ...but bridges the seconds the service takes to 
 const WANT_EVERY_MS = 5000;
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
-// What cpu-temp.ps1 answers while the service is waking: nothing read yet, and
-// no reason to offer the "Enable sensors" button.
-const WAKING = Object.freeze({ cpuTemp: null, cpuTempSource: null, fans: [], cpuWatts: null, psuWatts: null, cpuClockMHz: null, sensorAccess: 'ok' });
+// What cpu-temp.ps1 answers while the service is waking: nothing read yet, so nothing to say
+// about the access either (no "Turn on" key, and no "Done!" from the one just pressed).
+const WAKING = Object.freeze({ cpuTemp: null, cpuTempSource: null, fans: [], cpuWatts: null, psuWatts: null, cpuClockMHz: null, sensorAccess: null });
 
 /** A reading the service wrote ({ at, data }), as long as it is recent: its data, or null. */
 function freshData(o, maxAgeMs, nowMs) {

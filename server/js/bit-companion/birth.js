@@ -142,7 +142,7 @@
     acts.append(next);
     const box = makeEl('section', 'bbirth-where');
     box.append(acts);
-    u.bubble.replaceChildren(makeEl('p', 'bbirth-say', hello));
+    u.bubble.replaceChildren(makeEl('p', 'bbirth-say is-hello', hello));
     u.words.replaceChildren(u.title, number, box);
     next.focus({ preventScroll: true });
     later(u, () => where(u, true), readMs(hello));

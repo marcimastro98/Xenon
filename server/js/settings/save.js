@@ -148,7 +148,10 @@ function saveHubSettings(options = {}) {
   // the local copy look spuriously newer than the server's and re-push needlessly.
   if (toServer) {
     const cur = Number.isFinite(hubSettings && hubSettings.rev) ? hubSettings.rev : 0;
-    hubSettings = normalizeSettings({ ...hubSettings, rev: cur + 1 });
+    // A page that opened empty and has not read the server yet holds factory values: counted as a
+    // revision they would look newer than a new install's own settings, and replace them.
+    const blind = !_hubHydratedFromServer && cur === 0;
+    hubSettings = normalizeSettings({ ...hubSettings, rev: blind ? 0 : cur + 1 });
   } else {
     hubSettings = normalizeSettings(hubSettings);
   }
