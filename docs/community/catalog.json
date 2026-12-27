@@ -1328,7 +1328,8 @@
         "collection",
         "supporter"
       ],
-      "version": "1.0.1",
+      "version": "1.0.2",
+      "changelog": "Uses less of the PC while it is on screen. It looks the same.",
       "appVersionMin": "4.10.1",
       "preview": {
         "accent": "#B03A2E",
@@ -1338,8 +1339,8 @@
       "shots": 3,
       "active": false,
       "addedAt": "2026-07-27",
-      "updatedAt": "2026-12-02",
-      "codeFile": true
+      "codeFile": true,
+      "updatedAt": "2026-12-27"
     },
     {
       "id": "abisso",
