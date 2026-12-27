@@ -1470,7 +1470,8 @@
         "zen",
         "elegant"
       ],
-      "version": "1.0.0",
+      "version": "1.0.1",
+      "changelog": "Uses less of the PC while it is on screen. It looks the same.",
       "appVersionMin": "4.6.0",
       "preview": {
         "accent": "#d8a94e",
@@ -1479,8 +1480,8 @@
       },
       "shots": 2,
       "addedAt": "2026-07-23",
-      "codeFile": true,
-      "updatedAt": "2026-12-02"
+      "updatedAt": "2026-12-27",
+      "codeFile": true
     },
     {
       "id": "limnograph",
