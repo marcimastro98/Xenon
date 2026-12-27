@@ -119,11 +119,11 @@
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Windows용 다운로드</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">브라우저에서 체험하기</a>
         </div>
-        <p class="updated" data-i18n="deck.updated">최종 업데이트: 2026년 11월 28일</p>
+        <p class="updated" data-i18n="deck.updated">최종 업데이트: 2026년 12월 27일</p>
       </div>
       <figure class="pg-pic">
-      <img fetchpriority="high" src="/images/home/w-deck.webp" width="1400" height="1048" decoding="async" alt="게임 프로필의 키 12개가 있는 Deck 위젯: 리플레이 저장, 스크린샷, 마이크 음소거, Spotify, 오버레이, 표시, Discord, 조명, Bit에게 묻기, 녹화, 볼륨, PC 잠금" data-i18n-alt="deck.shot.alt">
-      <figcaption data-i18n="deck.shot.cap">리플레이, 스크린샷, 마이크, 오버레이용 키 12개로 된 게임 프로필.</figcaption>
+      <img fetchpriority="high" src="/images/home/w-deck.webp" width="1400" height="1052" decoding="async" alt="게임 프로필의 Deck 위젯: 음악 플레이어, 방송 중인 OBS 장면, Discord 통화, PC 수치를 보여 주는 큰 키와 볼륨 페이더, 마이크, 리플레이, 스크린샷, 녹화용 작은 키" data-i18n-alt="deck.shot.alt">
+      <figcaption data-i18n="deck.shot.cap">게임 프로필: 음악, 방송, 통화, PC는 큰 키에, 나머지는 모두 작은 키에.</figcaption>
     </figure>
     </div>
   </section>
@@ -131,6 +131,7 @@
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">이 페이지 내용</p>
       <a href="#phone" data-i18n="deck.jump.phone">휴대폰과 태블릿</a>
+      <a href="#live" data-i18n="deck.jump.live">큰 키</a>
       <a href="#actions" data-i18n="deck.jump.actions">액션</a>
       <a href="#steps" data-i18n="deck.jump.steps">여러 단계를 실행하는 키</a>
       <a href="#behave" data-i18n="deck.jump.behave">키가 반응하는 방식</a>
@@ -154,6 +155,13 @@
       <li data-i18n="deck.phone.4">키는 PC에서 만들고 휴대폰에서 누릅니다. 프로그램 열기, 스크립트 실행, 텍스트 입력, 단축키 보내기 키는 PC에서만 만들 수 있습니다.</li>
     </ol>
     <p data-i18n-html="deck.phone.p2">프로필마다 최대 8열, 8행의 키를 두고, 페이지와 폴더로 더 늘릴 수 있습니다. <a href="/ko/phone.html">휴대폰 가이드</a>에 같은 단계가 스크린샷과 함께 있습니다.</p>
+
+    <h2 id="live" data-i18n="deck.h.live">지금 상황을 보여 주는 큰 키</h2>
+    <p data-i18n="deck.live.p1">편집 모드에서 키의 모서리를 드래그하면 덮은 칸만큼 커집니다. 최대 가로세로 네 칸입니다. 주변 키는 자리를 비켜 주며, 사라지는 키는 없습니다.</p>
+    <p data-i18n-html="deck.live.what">큰 키는 하는 일에 맞춰 실시간 내용을 보여 줍니다. 버튼이 있는 플레이어, 방송 중인 OBS 장면, Discord에서 말하는 사람, 조명의 밝기 등입니다.</p>
+    <p data-i18n-html="deck.live.pick">다른 것을 고르려면 키를 열고 <strong>표시할 내용</strong>을 사용하세요. PC 수치, 날씨, 시계, 다음 일정, 타이머, Claude Code 중에서 고를 수 있습니다.</p>
+    <figure class="shot wide"><img src="/images/home/w-deck-wide.webp" width="1400" height="805" loading="lazy" decoding="async" alt="음악, OBS, PC 수치, 날씨, Discord 통화용 큰 키와 그 아래 지금 표시줄이 있는 넓은 Deck" data-i18n-alt="deck.live.alt"><figcaption data-i18n="deck.live.cap">넓은 화면에서 본 같은 키. 아래에 지금 표시줄이 있습니다.</figcaption></figure>
+    <p data-i18n-html="deck.live.now">키 아래의 <strong>지금 표시줄</strong>에는 음악, 볼륨, 그리고 방송, 녹화, 통화, 타이머처럼 지금 일어나는 일이 나옵니다. 편집 모드에서 끌 수 있습니다.</p>
 
     <h2 id="actions" data-i18n="deck.h.actions">액션</h2>
     <p data-i18n="deck.actions.p1">키 편집기는 액션을 카테고리별로 나눠 보여 줍니다. PC에서 실행되는 액션은 실행되기 전에 Xenon 서버가 허용된 액션 목록과 대조해 확인합니다. 실패한 키는 빨간색으로 깜박이고, PC가 오류를 보고하면 짧은 메시지로 그 내용을 알려 줍니다.</p>
@@ -183,6 +191,7 @@
     <h2 id="steps" data-i18n="deck.h.steps">여러 단계를 실행하는 키</h2>
     <p data-i18n="deck.steps.p1">키마다 제스처가 세 가지 있습니다. 탭, 더블 탭, 길게 누르기입니다. 제스처마다 액션을 따로 정할 수 있습니다.</p>
     <p data-i18n="deck.steps.p2">제스처 하나로 여러 액션을 차례로 실행할 수도 있고, 각 액션 앞에 최대 10초까지 멈출 수 있습니다. 예를 들어 마이크를 음소거하고, 잠시 기다린 다음, 앱을 여는 식입니다.</p>
+    <p data-i18n-html="deck.steps.when">단계에 조건을 붙일 수도 있습니다. <strong>실행 조건</strong>에서 게임, 마이크, 음악, OBS 방송이나 녹화, 즉시 리플레이, Discord, 타이머가 켜져 있거나 꺼져 있을 때만 실행되도록 고르세요. 그러면 키 하나로 방송이 꺼져 있으면 시작하고, 방송 중이면 끝낼 수 있습니다. Xenon이 그 상태를 읽지 못하면 키는 아무것도 하지 않고 그 사실을 알려 줍니다.</p>
     <p data-i18n="deck.steps.p3">앞 단계가 실패해도 모든 단계가 실행됩니다. 어느 단계든 실패하면 마지막 단계가 실행된 뒤 키가 빨간색으로 깜박입니다.</p>
 
     <h2 id="behave" data-i18n="deck.h.behave">키가 반응하는 방식</h2>
@@ -228,11 +237,12 @@
     <ol>
       <li data-i18n-html="deck.make.1">상단 바(미니멀 바에서는 오른쪽 가장자리 손잡이 안)의 <strong>대시보드 편집</strong>을 탭합니다.</li>
       <li data-i18n-html="deck.make.2">페이지의 <strong>+</strong>를 탭하고 <strong>스트리밍</strong> 그룹에서 <strong>데크</strong>(Deck)를 고릅니다. 타일을 끌어 옮기고 크기를 조절한 뒤 <strong>완료</strong>를 탭합니다.</li>
-      <li data-i18n-html="deck.make.3">Deck 상단의 연필 아이콘을 탭합니다. 빈 칸에는 <strong>+</strong>가 표시되며, 하나를 탭하면 <strong>키 편집</strong>이 열립니다.</li>
-      <li data-i18n-html="deck.make.4">종류(<strong>액션</strong>, <strong>폴더</strong>, <strong>슬라이더</strong>), 제목, 아이콘, 색을 고른 다음 <strong>탭</strong>, <strong>더블</strong>, <strong>길게 누르기</strong>에 실행할 액션을 정합니다. 그리고 저장합니다.</li>
+      <li data-i18n-html="deck.make.3">Deck 상단의 연필 아이콘을 탭합니다. 빈 칸에는 <strong>+</strong>가 표시됩니다. 하나를 탭하고 키가 할 일을 고른 다음 <strong>키 추가</strong>를 탭하세요. 이름, 아이콘, 색은 이미 채워져 있습니다.</li>
+      <li data-i18n-html="deck.make.4">키를 바꾸려면 그 키를 탭하세요. <strong>탭</strong>, <strong>더블</strong>, <strong>길게 누르기</strong> 액션, 모양, 크기가 모두 거기에 있습니다.</li>
       <li data-i18n="deck.make.5">상단의 체크 표시를 탭해 편집 모드를 나가면 키를 쓸 수 있습니다.</li>
     </ol>
     <p data-i18n="deck.make.size">자동을 켜 두면 Deck은 타일에 들어가는 만큼 정사각형 키를 보여 줍니다. 편집 모드에서 작은 키, 중간 키, 큰 키를 고르거나, 자동을 끄고 열과 행 수를 직접 정할 수 있습니다. 그리드가 바뀌어도 키가 사라지지는 않습니다.</p>
+    <p data-i18n-html="deck.make.ready">빨리 시작하고 싶다면 빈 Deck에 나오는 <strong>준비된 Deck으로 시작</strong>을 누르세요. 게임, 방송, 책상, 음악이 있습니다. 한 번 탭하면 타일 크기에 맞는 키가 채워지고, 모든 키를 바꿀 수 있습니다. 같은 목록이 프로필 메뉴에도 있습니다.</p>
     <p data-i18n="deck.make.ai">Bit에게 Deck 구성을 부탁할 수도 있습니다. 예를 들어 스트리밍 페이지와 그에 맞는 키를 함께 만들어 달라고 하면 됩니다.</p>
 
     <h2 id="platforms" data-i18n="deck.h.platforms">macOS와 Linux</h2>

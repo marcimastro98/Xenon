@@ -119,11 +119,11 @@
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Windows版をダウンロード</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">ブラウザで試す</a>
         </div>
-        <p class="updated" data-i18n="deck.updated">最終更新：2026年11月28日</p>
+        <p class="updated" data-i18n="deck.updated">最終更新：2026年12月27日</p>
       </div>
       <figure class="pg-pic">
-      <img fetchpriority="high" src="/images/home/w-deck.webp" width="1400" height="1048" decoding="async" alt="ゲーム用プロファイルの12個のキーがある Deck ウィジェット。リプレイ保存、スクリーンショット、マイクのミュート、Spotify、オーバーレイ、マーク、Discord、ライト、Bit に質問、録画、音量、PC のロックのキーが並んでいる" data-i18n-alt="deck.shot.alt">
-      <figcaption data-i18n="deck.shot.cap">リプレイ、スクリーンショット、マイク、オーバーレイ用の12個のキーを並べたゲーム用プロファイル。</figcaption>
+      <img fetchpriority="high" src="/images/home/w-deck.webp" width="1400" height="1052" decoding="async" alt="ゲーム用プロファイルの Deck ウィジェット。音楽プレーヤー、配信中の OBS シーン、Discord の通話、PC の数値を表示する大きなキー、音量フェーダー、マイク、リプレイ、スクリーンショット、録画の小さなキーが並んでいる" data-i18n-alt="deck.shot.alt">
+      <figcaption data-i18n="deck.shot.cap">ゲーム用プロファイル。音楽、配信、通話、PC は大きなキーに、そのほかは小さなキーに。</figcaption>
     </figure>
     </div>
   </section>
@@ -131,6 +131,7 @@
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">このページの内容</p>
       <a href="#phone" data-i18n="deck.jump.phone">スマホとタブレット</a>
+      <a href="#live" data-i18n="deck.jump.live">大きなキー</a>
       <a href="#actions" data-i18n="deck.jump.actions">アクション</a>
       <a href="#steps" data-i18n="deck.jump.steps">複数の手順のキー</a>
       <a href="#behave" data-i18n="deck.jump.behave">キーの反応のしかた</a>
@@ -154,6 +155,13 @@
       <li data-i18n="deck.phone.4">キーは PC で作り、スマホで押します。プログラムを開く、スクリプトを実行する、文字を入力する、ショートカットを送るキーは PC でしか作れません。</li>
     </ol>
     <p data-i18n-html="deck.phone.p2">プロファイルごとに最大 8 列、8 行のキーを置け、ページとフォルダーでさらに増やせます。<a href="/ja/phone.html">スマホのガイド</a>に、同じ手順がスクリーンショット付きで載っています。</p>
+
+    <h2 id="live" data-i18n="deck.h.live">今の様子を映す大きなキー</h2>
+    <p data-i18n="deck.live.p1">編集モードでキーの角をドラッグすると、覆ったマスの分だけ大きくなります。最大で縦横4マスです。周りのキーは場所を空け、なくなるキーはありません。</p>
+    <p data-i18n-html="deck.live.what">大きなキーは、その役割に合わせて今の様子を表示します。ボタン付きのプレーヤー、配信中の OBS シーン、Discord で話している人、照明の明るさなどです。</p>
+    <p data-i18n-html="deck.live.pick">別のものにする時は、キーを開いて <strong>表示する内容</strong> を使います。PC の数値、天気、時計、次の予定、タイマー、Claude Code から選べます。</p>
+    <figure class="shot wide"><img src="/images/home/w-deck-wide.webp" width="1400" height="805" loading="lazy" decoding="async" alt="音楽、OBS、PC の数値、天気、Discord の通話の大きなキーと、その下に「今」の帯がある横長の Deck" data-i18n-alt="deck.live.alt"><figcaption data-i18n="deck.live.cap">横長の画面での同じキー。下に「今」の帯があります。</figcaption></figure>
+    <p data-i18n-html="deck.live.now">キーの下の<strong>「今」の帯</strong>には、音楽、音量、そして配信、録画、通話、タイマーなど今起きていることが並びます。編集モードでオフにできます。</p>
 
     <h2 id="actions" data-i18n="deck.h.actions">アクション</h2>
     <p data-i18n="deck.actions.p1">キーエディターでは、アクションがカテゴリー別に並んでいます。PC に対して何かを行うアクションは、実行の前に Xenon のサーバーが、許可されたアクションの一覧と照合します。失敗したキーは赤く点滅し、PC がエラーを返した場合は短いメッセージでその内容を示します。</p>
@@ -183,6 +191,7 @@
     <h2 id="steps" data-i18n="deck.h.steps">複数の手順のキー</h2>
     <p data-i18n="deck.steps.p1">各キーには3つの操作があります。タップ、ダブルタップ、長押しです。操作ごとに別のアクションを設定できます。</p>
     <p data-i18n="deck.steps.p2">1つの操作で複数のアクションを順に実行することもでき、各アクションの前に最大10秒の待ち時間を入れられます。たとえば、マイクをミュートし、少し待ってからアプリを開く、といった使い方です。</p>
+    <p data-i18n-html="deck.steps.when">手順には条件も付けられます。<strong>実行する時</strong>で、ゲーム、マイク、音楽、OBS の配信や録画、インスタントリプレイ、Discord、タイマーなどがオンまたはオフの間だけ実行するように選べます。1つのキーで、配信が止まっていれば開始し、配信中なら終了する、といった使い方ができます。Xenon がその状態を読み取れない時は、キーは何もせず、そのことを知らせます。</p>
     <p data-i18n="deck.steps.p3">前の手順が失敗しても、すべての手順が実行されます。どれかが失敗した場合は、最後の手順が終わったあとでキーが赤く点滅します。</p>
 
     <h2 id="behave" data-i18n="deck.h.behave">キーの反応のしかた</h2>
@@ -228,11 +237,12 @@
     <ol>
       <li data-i18n-html="deck.make.1">上部バー（ミニマルバーでは右端のハンドルの中）の <strong>ダッシュボードを編集</strong> をタップします。</li>
       <li data-i18n-html="deck.make.2">ページの <strong>+</strong> をタップし、<strong>配信</strong> のグループから <strong>デッキ</strong> を選びます。タイルをドラッグしてサイズを変え、<strong>完了</strong> をタップします。</li>
-      <li data-i18n-html="deck.make.3">Deck のヘッダーにある鉛筆をタップします。空いている枠には <strong>+</strong> が表示されるので、それをタップして <strong>キーを編集</strong> を開きます。</li>
-      <li data-i18n-html="deck.make.4">種類（<strong>アクション</strong>、<strong>フォルダ</strong>、<strong>スライダー</strong>）、タイトル、アイコン、色を選び、<strong>タップ</strong>、<strong>ダブル</strong>、<strong>長押し</strong> のアクションを設定して保存します。</li>
+      <li data-i18n-html="deck.make.3">Deck のヘッダーにある鉛筆をタップします。空いている枠には <strong>+</strong> が表示されるので、それをタップし、キーの役割を選んで <strong>キーを追加</strong> をタップします。名前、アイコン、色はあらかじめ入っています。</li>
+      <li data-i18n-html="deck.make.4">キーを変える時は、そのキーをタップします。<strong>タップ</strong>、<strong>ダブル</strong>、<strong>長押し</strong> のアクション、見た目、大きさをそこで変えられます。</li>
       <li data-i18n="deck.make.5">ヘッダーのチェックマークをタップすると編集モードが終わり、キーを使えるようになります。</li>
     </ol>
     <p data-i18n="deck.make.size">「自動」がオンのとき、Deck はタイルに収まるだけの正方形のキーを表示します。編集モードでは、キーの大きさを小、中、大から選ぶか、「自動」をオフにして列と行を自分で設定できます。グリッドが変わっても、キーが消えることはありません。</p>
+    <p data-i18n-html="deck.make.ready">急ぐ時は、空の Deck に表示される <strong>すぐ使えるDeckから始める</strong> を使います。ゲーム、配信、デスク、音楽の4種類です。ワンタップでタイルに合った大きさのキーが並び、どのキーも後から変えられます。同じ一覧はプロファイルのメニューにもあります。</p>
     <p data-i18n="deck.make.ai">Bit に Deck の設定を頼むこともできます。たとえば、配信用のページと、それに合うキーです。</p>
 
     <h2 id="platforms" data-i18n="deck.h.platforms">macOS と Linux</h2>

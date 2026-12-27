@@ -39,6 +39,7 @@ const FEATURES = Object.freeze([
   require('./deck/routes-apps.js'),
   require('./discord/routes-chat.js'),
   require('./discord/routes-devices.js'),
+  require('./deck/routes-states.js'),
 ]);
 
 const ROUTES = new Map(FEATURES.flatMap((f) => Object.entries(f.routes)));

@@ -33,7 +33,7 @@
     if (on) window.DashboardPager?.goByDelta(step);
   }
 
-  /** deck: { index, count, keysOf(index), draw(key) → its cap, go(index) } */
+  /** deck: { index, count, keyOf(node), fill(grid, index): draws that page, go(index) } */
   function bind(well, deck) {
     const grid = well.querySelector(':scope > .deck-grid');
     let press = null;   // the finger down: { id, x, y, at, node }
@@ -75,7 +75,7 @@
       const beside = index >= 0 && index < deck.count ? document.createElement('div') : null;
       if (beside) {
         beside.className = 'deck-grid is-beside';
-        beside.append(...deck.keysOf(index).map(deck.draw));
+        deck.fill(beside, index);
         beside.inert = true;
         for (const [at, from] of [['left', 'offsetLeft'], ['top', 'offsetTop'], ['width', 'offsetWidth'], ['height', 'offsetHeight']]) beside.style[at] = grid[from] + 'px';
         well.appendChild(beside);
@@ -120,7 +120,7 @@
         }
       }
       const node = e.target.closest('.deck-key');
-      const key = node && deck.keysOf(deck.index)[[...grid.children].indexOf(node)];
+      const key = node && deck.keyOf(node);
       if (key && (key.kind === 'slider' || HELD_MODES.has(key.mode))) return;
       press = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, node };
     });

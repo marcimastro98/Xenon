@@ -1,0 +1,57 @@
+/* Live cards with little room: a small tile, or the interface at 130 and 150%. Each step leaves out what
+   matters least, so what stays is whole. The card is the container (DeckPanelLiveCards.css). */
+
+/* The second line goes first. */
+@container (max-height: 100px) and (max-aspect-ratio: 17/10) { :is(.is-music, .is-obs, .is-discord) .deck-card-sub { display: none; } }
+@container (max-height: 50px) { :is(.is-music, .is-discord, .is-clock, .is-weather, .is-timer) .deck-card-sub { display: none; } }
+@container (max-height: 30px) { .is-agenda .deck-card-sub { display: none; } }
+
+/* ── Music and OBS: then the title, and the picture says it ── */
+@container (max-width: 80px) or ((max-height: 60px) and (max-aspect-ratio: 17/10)) { :is(.is-music, .is-obs, .is-discord) .deck-card-words, .is-obs .deck-card-title { display: none; } }
+@container (max-width: 130px) or (max-height: 100px) {
+  .deck-card-pill.is-rec { width: 17px; height: 17px; padding: 0; display: grid; place-items: center; font-size: 0; }
+  .deck-card-pill.is-rec::before { width: 7px; height: 7px; margin: 0; }
+  .deck-card-pill.is-rec[hidden] { display: none; }
+}
+@container (max-width: 80px) { .deck-card-pills { gap: 3px; left: 4px; top: 4px; } .deck-card-pill:not(.is-rec) { font-size: 9.5px; padding: .2em .4em; } }
+
+@container (max-width: 56px) { .deck-card-pill.is-live:not([hidden]) + .is-rec { display: none; } }
+
+/* ── Discord: the people alone, in all the room there is ── */
+@container (max-width: 80px) or ((max-height: 80px) and (max-aspect-ratio: 17/10)) {
+  .is-discord .deck-card-words { display: none; }
+  .is-discord .deck-card-people { padding: 0; --gap: 4px; }
+  .is-discord .deck-card-person { width: clamp(7px, min(var(--across), calc((100cqh - 2 * var(--deck-pad)) / var(--rows, 1) - var(--gap))), 60px); font-size: 7px; line-height: 1; min-height: 0; }
+  .is-discord .deck-card-person.is-speaking { box-shadow: 0 0 0 2px #3ddc84; }
+}
+
+@container (max-height: 26px) { .is-discord .deck-card-person:nth-child(n + 3) { display: none; } }
+
+/* ── The PC: a reading on one line, then the processor alone ── */
+@container (max-width: 150px) { .deck-card-meterhead .deck-card-sub { display: none; } }
+@container (max-height: 60px) {
+  .is-pc .deck-card-meter { flex-direction: row; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; }
+  .is-pc .deck-card-meterhead { flex: none; }
+  .is-pc .deck-card-meterhead .deck-card-sub, .is-pc .deck-card-graph { display: none; }
+}
+@container (max-width: 120px) or ((max-width: 175px) and (max-height: 60px)) { .is-pc .deck-card-meter:not(:first-child) { display: none; } }
+@container (max-width: 74px) { .is-pc .deck-card-meterhead { display: none; } }
+
+@container (max-height: 60px) { .is-pc .deck-card-meter > .deck-card-big { font-size: clamp(13px, calc(42cqh * var(--xe-cu, 1)), 20px); } }
+
+/* ── A device of the home: its name stays, the key itself shows the level ── */
+@container (max-width: 130px) and (max-height: 60px) { .is-home .deck-card-sub { display: none; } }
+@container (max-width: 80px) and (min-height: 61px) { .is-home .deck-card-sub { display: none; } }
+@container (max-width: 80px) and (max-height: 60px) {
+  .is-home .deck-card-words { display: none; }
+  .is-home .deck-card-glyph { position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; font-size: 14px; }
+}
+
+@container (max-height: 26px) { .is-home .deck-card-glyph { font-size: 10px; } }
+
+/* ── The timer and Claude Code: the figure alone ── */
+@container (max-height: 60px) { .is-timer .deck-card-title, .is-claude .deck-card-limit { display: none; } }
+
+/* A wide fader keeps its figure whole: the name gives way. */
+.deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large[data-orient="h"] .deck-key-live { flex: none; }
+.deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large[data-orient="h"] .deck-label { min-width: 0; flex: 0 1 auto; }

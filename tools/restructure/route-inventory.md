@@ -11,10 +11,10 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 - Cross-site guard: the list or rule of `handleRequest` that refuses a cross-site request or a navigation.
 - JSONP: may answer `?cb=` (`JSONP_PATHS`).
 
-600 routes.
-- Asked by: 1 before the chain, 56 chain, 73 feature, 4 socket, 466 table.
-- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 15 no: a GET that changes something, 4 no: sockets take the loopback door only, 444 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
-- Cross-site guard: 377 (none), 214 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
+601 routes.
+- Asked by: 1 before the chain, 56 chain, 74 feature, 4 socket, 466 table.
+- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 15 no: a GET that changes something, 4 no: sockets take the loopback door only, 445 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
+- Cross-site guard: 378 (none), 214 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
 - JSONP: GET /status.
 
 | Method | Address | Asked by | Body in | Paired device | Cross-site guard | JSONP | Note |
@@ -370,6 +370,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | POST | `/deck/sound-upload` | table | server/deck/routes.js | yes |  |  |  |
 | GET | `/deck/sounds` | table | server/deck/routes.js | yes |  |  |  |
 | DELETE | `/deck/sounds/*` | chain | server/deck/routes.js | yes |  |  |  |
+| GET | `/deck/states-now` | feature | server/deck/routes-states.js | yes |  |  |  |
 | GET | `/disk/browse` | chain | server/disk/routes.js | yes |  |  |  |
 | POST | `/disk/clean` | chain | server/disk/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
 | POST | `/disk/clean/cancel` | chain | server/disk/routes.js | yes | CSRF_MUTATION_PATHS |  |  |

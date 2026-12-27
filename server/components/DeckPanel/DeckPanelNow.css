@@ -1,0 +1,73 @@
+/* What is going on now, on the strip under a Deck's keys (js/deck/now-strip.js). The first matters
+   most: a chip that does not fit wraps under the strip's one line, so it leaves whole. */
+.deck-now {
+  --chip: 32px; position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 6px;
+  height: var(--chip); min-width: 0; flex: 0 1 auto; overflow: clip;
+}
+.deck-now:empty { display: none; }
+.deck-now-chip {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; height: var(--chip); padding: 0 11px 0 9px; border: 0; border-radius: 9px;
+  background: rgba(8, 10, 16, .56); color: #fff; font: inherit; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums;
+}
+.deck-now-chip > svg { flex: none; width: 16px; height: 16px; fill: var(--now, #aebad6); }
+.deck-now-chip > b { flex: none; font-weight: 650; }
+.deck-now-chip > b:empty { display: none; }
+.deck-now-chip[data-now="event"] > b { order: 1; }
+.deck-now-chip[data-now="event"] > span { order: 2; }
+.deck-now-chip > span { min-width: 0; max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deck-now-chip[data-now="live"] { background: #d81f3f; --now: #fff; }
+.deck-now-chip[data-now="rec"] { --now: #ff4d5e; }
+.deck-now-chip[data-now="call"] { --now: #3ddc84; }
+.deck-now-chip[data-now="muted"] { --now: #ff8b7a; }
+.deck-now-chip[data-now="timer"] { --now: #ffb547; }
+.deck-now-chip[data-now="event"] { --now: #6ea8ff; }
+.deck-now-chip[data-now="claude"] { background: #c8623c; --now: #fff; }
+button.deck-now-chip { cursor: pointer; }
+button.deck-now-chip:hover { background: rgba(8, 10, 16, .78); }
+button.deck-now-chip:focus-visible { outline: 2px solid var(--accent, #7aa2ff); outline-offset: -2px; }
+@media (any-pointer: coarse) { .deck-now { --chip: 40px; } }
+
+/* Read from a step away: the words of the strip are as large as its height allows. */
+.deck-panel .deck-np-title { font-size: 15px; }
+.deck-panel .deck-np-artist { font-size: 12.5px; }
+
+/* Something is going on: the strip is awake, and with no music it is the whole of it. */
+.deck-np.is-idle.has-now { filter: none; }
+.deck-np.is-idle .deck-np-vol { order: -1; width: clamp(74px, 16cqw, 220px); }
+.deck-np.is-idle .deck-np-cover { order: -2; }
+.deck-np.is-idle .deck-np-info { flex: 0 1 auto; }
+.deck-np.is-idle .deck-now { flex: 0 1 auto; max-width: 66%; margin-left: auto; justify-content: flex-end; }
+.deck-np.has-now:not(.is-idle) .deck-np-info { flex: 1 0 min(38%, 190px); }
+@container deckroot (max-width: 560px) {
+  .deck-np.is-idle.has-now .deck-np-vol { flex: 1 1 74px; width: auto; }
+  .deck-np.is-idle.has-now .deck-now { max-width: none; }
+  .deck-np.is-idle.has-now .deck-np-info { display: none; }
+  .deck-np.has-now .deck-np-btn:not(.primary) { display: none; }
+  .deck-np.has-now:not(.is-idle) .deck-now { max-width: 45%; }
+}
+/* On a phone the song keeps its room: beside it, only the figure of what goes on. */
+@container deckroot (max-width: 430px) { .deck-np.has-now:not(.is-idle) .deck-now-chip:has(> b:not(:empty)) > span { display: none; } }
+/* The strip beside the keys of a wide, short tile. */
+@container deckroot (max-height: 345px) and (min-width: 320px) and (min-aspect-ratio: 19/10) {
+  .deck-np .deck-now, .deck-np.is-idle .deck-now { --chip: 28px; flex: 0 1 auto; height: auto; max-width: 100%; margin: 0; justify-content: center; }
+  .deck-np.has-now:not(.is-idle) .deck-now-chip:nth-child(n + 2) { display: none; }
+  .deck-np.is-idle.has-now .deck-np-cover { display: none; }
+  .deck-panel .deck-np.is-idle .deck-np-vol { flex: none; width: min(100%, 160px); }
+}
+
+/* With the Studio keys the strip is as quiet as they are: the cover gives it its colour. */
+.deck-root[data-capstyle="studio"] .deck-np:not(.has-userbg) { border-color: transparent; background: #171b25; box-shadow: none; }
+.deck-root[data-capstyle="studio"] .deck-np:not(.has-userbg, .has-accent)::before { background: linear-gradient(90deg, rgba(8, 10, 16, .5), rgba(8, 10, 16, .2)); }
+.deck-root[data-capstyle="studio"] .deck-np-cover { border-color: transparent; box-shadow: none; }
+
+@container deckroot (max-width: 330px) { .deck-np.is-idle.has-now .deck-np-vol { display: none; } }
+/* Narrower still, what goes on is its mark, or its figure where it has one. */
+@container deckroot (max-width: 330px) { .deck-np .deck-now-chip:not([data-now="timer"], [data-now="event"]) > span { display: none; } }
+.deck-style-preview-root .deck-now { display: none; }
+/* The picture of the look is too small for the names of the small keys, on a phone for all of them. */
+.deck-style-preview-root .has-large .deck-key:not(.is-large) .deck-label { display: none; }
+@media (max-width: 600px) { .deck-style-preview-root .has-large .deck-label { display: none; } }
+
+/* While the Deck is edited the strip is only looked at, and leaves first where the keys need the height. */
+.deck-root.is-editing .deck-np { pointer-events: none; }
+@container deckroot (max-height: 460px) { .is-editing .deck-np { display: none; } }

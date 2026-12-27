@@ -150,7 +150,8 @@ test('Deck faders show the volume Sonar has, and stay put while Sonar is not con
   assert.equal(sliderLiveValue({ target: 'appVolume' }), null, 'other faders unchanged');
   // The stream reaches the Deck on the dashboard and in the Deck window, which load the model too.
   assert.ok(read('../deck-popup.html').includes('<script src="js/audio/sonar-model.js"></script>\n<script src="js/deck/key-face.js"></script>'));
-  assert.ok(read('../js/layers/layer-tiles.js').includes("'js/audio/sonar-model.js', 'js/deck/key-face.js',"));
+  const layerDeck = read('../js/layers/layer-tiles.js').split('\n').find((line) => line.includes("'js/deck/key-face.js'"));
+  assert.ok(layerDeck.indexOf("'js/audio/sonar-model.js'") >= 0 && layerDeck.indexOf("'js/audio/sonar-model.js'") < layerDeck.indexOf("'js/deck/key-face.js'"));
   assert.ok(read('../js/grid/data-stream.js').includes("if (window.Deck) window.Deck.refreshStates({ sonarState: d });"));
   assert.ok(read('../js/deck/deck-feed.js').includes("on('sonar', (d) => { if (D()) D().refreshStates({ sonarState: d }); });"));
 });

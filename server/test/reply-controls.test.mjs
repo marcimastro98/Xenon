@@ -262,7 +262,7 @@ test('the light watch is dropped once no light control is in sight, and only onc
 test('the controls are wired where the turn, the reply and the stream are', () => {
   assert.match(read('../js/ai/client-actions.js'), /case 'reply_control':[^]*?BitControls\.queue\(args\)/);
   assert.match(read('../js/ai/bubbles.js'), /role === 'assistant' && window\.BitControls\) BitControls\.take\(bubble\)/);
-  assert.match(read('../js/grid/data-stream.js'), /window\.BitControls\]\) if \(host\) host\.listen\(es\)/);
+  assert.match(read('../js/grid/data-stream.js'), /of \[[^\]]*window\.BitControls\b[^\]]*\]\) if \(host\) host\.listen\(es\)/);
   const html = read('../index.html');
   assert.ok(html.indexOf('js/ai/reply-controls.js') > html.indexOf('js/ai/ai-reply-choices.js'));
   assert.match(read('../js/ai/screen-bit.js'), /'js\/ai\/reply-controls\.js'/, 'the search window has them too');

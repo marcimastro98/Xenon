@@ -44,7 +44,7 @@ function storeScene() {
     viewport: { ...SIZE, scale: 1 },
     fixtures: monitor.fixtures.filter((id) => id !== 'stocks'),
     layout: { ...monitor.layout, widgets: { ...widgets, deck } },
-    deck: { cols: 3, rows: 4 },
+    deck: 'square',
     crops: {},
   };
 }
@@ -249,5 +249,5 @@ async function main() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch((e) => { console.error(e.message); process.exitCode = 1; });
+  main().catch((e) => { console.error(e.stack); process.exitCode = 1; });
 }

@@ -6,6 +6,14 @@
 /** js/deck/deck-model.js */
 declare var DeckModel: typeof import('../../../server/js/deck/deck-model.js');
 /** js/deck/deck-actions.js */
+declare var DeckKeySize: typeof import('../../../server/js/deck/key-size.js');
+
+declare var DeckLiveCardsModel: typeof import('../../../server/js/deck/live-cards-model.js');
+
+declare var DeckPageEdits: typeof import('../../../server/js/deck/page-edits.js');
+
+declare var DeckTriggerSteps: typeof import('../../../server/js/deck/trigger-steps.js');
+
 declare var DeckActions: typeof import('../../../server/js/deck/deck-actions.js');
 /** js/deck/deck-shortcuts.js */
 declare var DeckShortcuts: typeof import('../../../server/js/deck/deck-shortcuts.js');

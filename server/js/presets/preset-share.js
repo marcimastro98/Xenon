@@ -497,8 +497,8 @@
 
   // Rebuild an untrusted deck profile into a clean { name, root } (no id — the
   // importer assigns a fresh one), or null. Everything is rebuilt, never
-  // spread: the profile through DeckModel's normalizer (full 8×8 grid so no key
-  // is truncated), then each key's triggers from scratch through the action
+  // spread: the profile through DeckModel's normalizer (on its own grid, grown to
+  // hold every key), then each key's triggers from scratch through the action
   // validator (unknown types dropped, params coerced onto the catalog), state
   // bindings restricted to the known read-only sources, and blob: images
   // cleared (they are session-local object URLs — dead on any other machine).
@@ -509,7 +509,7 @@
       const src = { name: raw.name, root: raw.root && typeof raw.root === 'object' ? raw.root : null };
       if (!src.root) return null;
       capFolderDepth(src.root, DECK_MAX_FOLDER_DEPTH);
-      const probe = M.normalizeDeckConfig({ cols: 8, rows: 8, profiles: [src], activeProfile: 'p' });
+      const probe = M.normalizeDeckConfig({ cols: raw.cols || 8, rows: raw.rows || 8, profiles: [src], activeProfile: 'p' });
       const prof = probe.profiles[0];
       eachProfileKey(prof, (key) => {
         if (key.kind === 'action') {
@@ -557,13 +557,13 @@
       });
       const out = { name: prof.name, root: prof.root };
       // The author's grid shape travels with the profile (per-profile grids), so
-      // an import reproduces the intended composition instead of guessing from
-      // the key count. Shapeless/legacy codes stay valid — the importer falls
-      // back to the receiving deck's shape and grows to fit.
+      // an import reproduces the intended composition. Shapeless/legacy codes stay
+      // valid — the importer falls back to the receiving deck's shape and grows to fit.
       const minDim = M.DECK_MIN || 1, maxDim = M.DECK_MAX || 8;
       const shapeCols = Math.round(Number(raw.cols)), shapeRows = Math.round(Number(raw.rows));
       if (shapeCols >= minDim && shapeCols <= maxDim) out.cols = shapeCols;
       if (shapeRows >= minDim && shapeRows <= maxDim) out.rows = shapeRows;
+      if (M.isArranged(prof)) { out.cols = prof.cols; out.rows = prof.rows; }   // large keys mean nothing on another grid
       // Per-profile presentation travels with the profile. Rebuild it through
       // DeckModel so enum values and decoration URLs are validated on BOTH
       // export and import; provenance flags are assigned locally on import.

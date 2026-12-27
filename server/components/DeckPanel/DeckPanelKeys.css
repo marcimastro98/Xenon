@@ -84,7 +84,7 @@
     radial-gradient(135% 90% at 50% -16%, rgba(255,255,255,.14), transparent 52%),
     linear-gradient(180deg, #1d212a, #14171f 58%, #0c0e14);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 5px; padding: 6px; cursor: pointer;
+  gap: 5px; padding: 6px clamp(2px, calc(var(--deck-cell, 76px) * .13 - 4px), 6px); cursor: pointer;
   color: var(--text, #e7e9ee); text-align: center;
   font-size: max(8px, calc(var(--deck-cell-f, var(--deck-cell, var(--deck-key-min-f, var(--deck-key-min, 76px)))) * .135));
   overflow: hidden;
@@ -169,13 +169,10 @@ body.perf-mode .deck-key.is-glint::after { display: none; }
 }
 .deck-key[data-icosize="sm"] { --ico-scale: .72; }
 .deck-key[data-icosize="lg"] { --ico-scale: 1.35; }
-/* The title is the fixed part of the cap and the icon is what yields. It is one
-   nowrap line, so it never needs more than that line; flex-shrink would hand it
-   a box shorter than the line and `overflow: hidden` would then slice the text
-   in half — a key captioned "Work" reading "ork", or nothing at all.
-   A long title shrinks to fit the key, to about two thirds at most, then ends in "…": --label-em is
-   its width in ems, from the half-em step key-face.js writes, and 6.2em is what a key holds across
-   its padding. */
+/* The title is the fixed part of the cap and the icon is what yields: flex-shrink would hand it a box
+   shorter than its line and slice the text in half. A long title shrinks to about two thirds at most,
+   never under what can be read, then goes on a second line. --label-em is its width in ems, from the
+   half-em step key-face.js writes, and 6.2em is what a key holds across its padding. */
 .deck-label[data-fit="5.5"] { --label-em: 5.5; } .deck-label[data-fit="6"] { --label-em: 6; }
 .deck-label[data-fit="6.5"] { --label-em: 6.5; } .deck-label[data-fit="7"] { --label-em: 7; }
 .deck-label[data-fit="7.5"] { --label-em: 7.5; } .deck-label[data-fit="8"] { --label-em: 8; }
@@ -184,8 +181,9 @@ body.perf-mode .deck-key.is-glint::after { display: none; }
 .deck-label[data-fit="10.5"] { --label-em: 10.5; }
 .deck-key .deck-label {
   flex: 0 0 auto;
-  font-size: clamp(.68em, calc(6.2em / var(--label-em, 1)), 1em);
-  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: max(var(--label-min, 8.5px), clamp(.68em, calc(6.2em / var(--label-em, 1)), 1em));
+  max-width: 100%; overflow: hidden; hyphens: auto; overflow-wrap: break-word; line-height: 1.15;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; text-wrap: balance;
   font-weight: 600; letter-spacing: .01em; text-shadow: 0 1px 2px rgba(0,0,0,.7);
 }
 /* Per-key label styling: weight, size preset, position (top / hidden). */

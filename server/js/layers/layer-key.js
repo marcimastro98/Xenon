@@ -167,6 +167,7 @@
     list.className = 'layer-key-steps';
     for (const step of does) {
       const item = textRow('li', 'layer-key-step', stepName(step));
+      if (step.when) item.appendChild(textRow('span', 'layer-key-step-detail', `${tr('deck_when', 'Only if')} ${tr(step.when, '')}`));
       if (step.detail) item.appendChild(textRow('span', 'layer-key-step-detail', step.detail));
       list.appendChild(item);
     }

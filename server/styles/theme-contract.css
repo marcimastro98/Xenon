@@ -118,7 +118,8 @@ input:placeholder-shown { text-overflow: ellipsis; }
 /* Deck's device stays a dark physical chassis; its portaled tools do not. */
 :is(.deck-pmenu-head, .deck-pmenu-empty, .deck-ed-label, .deck-ed-sub,
   .deck-mix-sub, .deck-toast-sub) { color: var(--muted-text); }
-:is(.deck-pmenu-pick, .deck-pmenu-tool, .deck-pmenu-add, .deck-pmenu-clean,
+:is(.deck-pmenu-pick, .deck-pmenu-add) { color: var(--text); }
+:is(.deck-pmenu-tool, .deck-pmenu-clean,
   .deck-ed-btn, .deck-ed-stepbtn, .deck-ed-addstep) {
   color: var(--text);
   background-color: var(--control-bg);

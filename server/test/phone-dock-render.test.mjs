@@ -340,7 +340,7 @@ test('everything the dashboard pins to the bottom of the screen clears the dock'
   }
 
   const floaters = bottomFixedSelectors();
-  assert.ok(floaters.size >= 5, 'the CSS scan found almost nothing — did the component layout move?');
+  assert.ok(floaters.size >= 4, 'the CSS scan found almost nothing — did the component layout move?');
   // The ones that made the report: a game pill and an invite card, in the corner.
   assert.ok(floaters.has('.gc-pill'), 'the Game Companion pill should have been found by the scan');
   assert.ok(floaters.has('.discord-invite'), 'the Discord invite should have been found by the scan');

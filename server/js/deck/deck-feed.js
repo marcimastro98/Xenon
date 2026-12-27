@@ -58,7 +58,7 @@
     });
     const D = () => window.Deck;
     on('status', (d) => {
-      if (D()) D().refreshStates({ micMuted: !!d.muted });
+      if (D()) D().refreshStates({ micMuted: !!d.muted, ...(d.gameRunning != null && { gameRunning: d.gameRunning === true }) });
       if (D() && d.process !== undefined && typeof D().onForegroundProcess === 'function') D().onForegroundProcess(d.process);
     });
     on('audio', (d) => {
@@ -113,6 +113,7 @@
     on('replay', (d) => { if (D()) D().refreshStates({ replayOn: !!(d && d.on) }); });
     on('deck', (d) => { if (D() && typeof D().onServerDeckRev === 'function') D().onServerDeckRev(d.rev); });
     watchVitals(on);
+    window.DeckLiveData?.listen(es);
   }
   window.DeckFeed = Object.freeze({ attach });
 })();

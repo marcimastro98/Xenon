@@ -133,10 +133,10 @@
     wrap.appendChild(lbl);
 
     const seg = document.createElement('div'); seg.className = 'deck-ed-seg';
-    const bEmoji = document.createElement('button'); bEmoji.type = 'button'; bEmoji.className = 'deck-ed-segbtn'; bEmoji.textContent = '😀'; bEmoji.title = t('deck_icontab_emoji');
+    const bEmoji = document.createElement('button'); bEmoji.type = 'button'; bEmoji.className = 'deck-ed-segbtn deck-ed-segbtn-icon'; bEmoji.innerHTML = window.DeckEditorSize.SMILE; bEmoji.title = t('deck_icontab_emoji');
     const bIcons = document.createElement('button'); bIcons.type = 'button'; bIcons.className = 'deck-ed-segbtn deck-ed-segbtn-icon'; bIcons.title = t('deck_icontab_icons');
     if (window.DeckIcons) { const s = window.DeckIcons.el('star'); if (s) bIcons.appendChild(s); } else { bIcons.textContent = '◆'; }
-    const bImage = document.createElement('button'); bImage.type = 'button'; bImage.className = 'deck-ed-segbtn'; bImage.textContent = '🖼️'; bImage.title = t('deck_icontab_image');
+    const bImage = document.createElement('button'); bImage.type = 'button'; bImage.className = 'deck-ed-segbtn deck-ed-segbtn-icon'; bImage.append(window.DeckIcons.el('image')); bImage.title = t('deck_icontab_image');
     seg.appendChild(bEmoji); seg.appendChild(bIcons); seg.appendChild(bImage); wrap.appendChild(seg);
 
     // "Use the app's own icon" — only shown for launch keys (open app / open Store
@@ -506,12 +506,8 @@
     const titleCaption = fTitle.querySelector('.deck-ed-label');
     titleCaption.removeAttribute('data-i18n');
     fTitle.appendChild(inTitle);
-    edMain.appendChild(fTitle);
-    edMain.appendChild(tabBar);
-    edMain.appendChild(paneAction);
-    edMain.appendChild(paneState);
-    edMain.appendChild(paneLook);
-    edMain.appendChild(paneFx);
+    const sizeShow = window.DeckEditorSize.build(existing);
+    edMain.append(fTitle, tabBar, paneAction, paneState, paneLook, paneFx);
     modal.appendChild(edBody);
 
     // The picker pings back on any change so the auto-tint button below can
@@ -560,7 +556,7 @@
       });
       setFace(faceBtns[lookFace] ? lookFace : 'off');
     }
-    paneLook.appendChild(faceSeg);
+    paneLook.append(sizeShow.el, faceSeg);
     // An On face nobody will ever see: say so, and point at where that is set.
     const faceNever = document.createElement('div'); faceNever.className = 'deck-ed-statesum is-idle deck-ed-on-face';
     const faceNeverTxt = document.createElement('div');
@@ -1072,7 +1068,7 @@
     // Each trigger is a list of step descriptors {type, params, delayMs}.
     const stepsOf = (name) => DA.triggerSteps(rawTriggers[name]).map((s) => {
       const params = Object.assign({}, s.action); delete params.type;
-      return { type: s.action.type, params, delayMs: s.delayMs };
+      return { type: s.action.type, params, delayMs: s.delayMs, when: s.when };
     });
     const trig = {};
     TRIGGERS.forEach((tr) => { trig[tr] = stepsOf(tr); });
@@ -1755,7 +1751,7 @@
           row.appendChild(hint);
         }
         const ph = document.createElement('div'); ph.className = 'deck-ed-params';
-        stepParams(ph, step); row.appendChild(ph);
+        stepParams(ph, step); row.append(ph, window.DeckEditorStepWhen(step));
         stepsHost.appendChild(row);
       });
       const add = document.createElement('button'); add.type = 'button'; add.className = 'deck-ed-addstep';
@@ -1793,6 +1789,7 @@
     function syncKind() {
       const isAction = selKind.value === 'action';
       const isSlider = selKind.value === 'slider';
+      sizeShow.kind(selKind.value);
       fSlider.style.display = isSlider ? '' : 'none';
       fTrig.style.display = isAction ? '' : 'none';
       fAction.style.display = isAction ? '' : 'none';
@@ -1864,6 +1861,7 @@
         press: selPress.value,   // tap feedback effect
       };
       if (key.id === undefined) delete key.id;
+      sizeShow.read(key);
       // Cap background: gradient mode stores both stops (+ non-default direction),
       // but only once the user actually committed to a gradient — a bare preview
       // must not overwrite the solid/none choice.
@@ -1888,7 +1886,7 @@
         const shownTriggers = behavior.triggers();
         TRIGGERS.forEach((tr) => {
           if (!shownTriggers.includes(tr)) return;   // only the gestures this behaviour runs
-          const steps = trig[tr].map((s) => ({ action: Object.assign({ type: s.type }, s.params), delayMs: s.delayMs }));
+          const steps = trig[tr].map((s) => ({ action: Object.assign({ type: s.type }, s.params), delayMs: s.delayMs, when: s.when }));
           const v = DA.compactTrigger(steps);
           if (v) key.triggers[tr] = v;
         });
@@ -1998,13 +1996,14 @@
         const raw = collectKey(true);
         updateStateSummary();
         syncSsIconColor();
+        sizeShow.follow(raw);
         if (raw.kind === 'action' && raw.mode === 'cycle') {
           // The first state and the one being edited (else the second).
           const at = /^c\d$/.test(lookFace) ? Number(lookFace.slice(1)) : 1;
           node = document.createElement('div'); node.className = 'deck-ed-preview-pair';
           node.appendChild(previewFig(raw, look, 'off', cycleStateName(0), '', { cycle: 0 }));
           node.appendChild(previewFig(raw, look, 'c' + at, cycleStateName(at), '', { cycle: at }));
-        } else if (raw.kind === 'action' && (raw.toggle || raw.mode === 'momentary' || raw.state || raw.stateStyle)) {
+        } else if (raw.kind === 'action' && !window.DeckLiveCardsModel.cardOf(raw) && (raw.toggle || raw.mode === 'momentary' || raw.state || raw.stateStyle)) {
           node = document.createElement('div'); node.className = 'deck-ed-preview-pair';
           node.appendChild(previewFig(raw, look, 'off', t('deck_preview_off'), 'deck_preview_off', { on: false }));
           node.appendChild(previewFig(raw, look, 'on', t('deck_preview_on'), 'deck_preview_on', { on: true }));

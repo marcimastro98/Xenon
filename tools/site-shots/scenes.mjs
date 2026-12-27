@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { deckData } from '../deck-shots/decks.mjs';
 
 // The home page's dashboard shots: one scene per screen size, each a viewport
 // and a dashboard layout. initScript() turns a scene into window.__SHOT__
@@ -6,11 +7,10 @@ import { readFileSync } from 'node:fs';
 // footage, no real names, nothing from this PC.
 
 // Live data the public demo does not carry: a game running with its frame
-// times, a Discord call, a Deck with real keys, synced lyrics for the demo's
-// first track. Serialized into the page, so it must stay self-contained.
-// `deckShape`: the grid the Deck's keys are laid out on, as many keys as it holds; with `keys`
-// (and `name`) the Deck holds those instead, as a starter layout fills it.
-export function richData(deckShape) {
+// times, a Discord call, synced lyrics for the demo's first track. Serialized into the
+// page, so it must stay self-contained. The Deck and what its keys show come from
+// tools/deck-shots/decks.mjs (`deck` of a scene: one of its names, or a saved Deck).
+export function richData() {
   const frames = () => Array.from({ length: 120 }, (_, i) => {
     const wave = 6.9 + Math.sin(i / 7) * 0.5 + Math.sin(i / 2.3) * 0.35 + (i === 84 ? 3.4 : 0) + (i === 41 ? 1.8 : 0);
     return Math.round((wave + Math.random() * 0.5) * 100) / 100;
@@ -35,37 +35,6 @@ export function richData(deckShape) {
     { id: 'c2', name: 'Ranked', guild: 'Night Shift', guildId: 'g1' },
     { id: 'c3', name: 'Chill', guild: 'Night Shift', guildId: 'g1' },
   ];
-  const key = (id, title, icon, bg, type, extra) => ({
-    id, kind: 'action', title, icon: { type: 'builtin', value: icon }, bg, labelPos: 'bottom',
-    triggers: { tap: Object.assign({ type }, extra || {}) },
-  });
-  const deckKeys = [
-    key('k1', 'Save replay', 'record', '#c0392b', 'replay'),
-    key('k2', 'Snapshot', 'camera', '#2d6cdf', 'screenshot'),
-    key('k3', 'Mute mic', 'micOff', '#3a3a3a', 'micMute', { mode: 'toggle' }),
-    key('k4', 'Spotify', 'music', '#1f8040', 'mediaPlayPause'),
-    key('k5', 'Overlay', 'gamepad', '#6b4bd8', 'layersToggle'),
-    key('k6', 'Mark', 'star', '#d98e04', 'captureMarker'),
-    key('k7', 'Discord', 'headset', '#5865f2', 'discordMute'),
-    key('k8', 'Lights', 'brightness', '#0f8b8d', 'lightingEffect'),
-    key('k9', 'Ask Bit', 'chat', '#1f8040', 'ai'),
-    key('k10', 'Record', 'video', '#8e2b2b', 'record'),
-    key('k11', 'Volume', 'volUp', '#3a3a3a', 'volume', { mode: 'up' }),
-    key('k12', 'Lock PC', 'lock', '#3a3a3a', 'lockPc'),
-    key('k13', 'Next track', 'next', '#1f8040', 'mediaNext'),
-    key('k14', 'Night mode', 'moon', '#2d3f7c', 'lightingEffect'),
-    key('k15', 'Captures', 'folder', '#8a6a1f', 'captureGallery'),
-    key('k16', 'Favourites', 'heart', '#a33a6b', 'layersToggle'),
-    key('k17', 'Wi-Fi', 'wifi', '#2d6cdf', 'lockPc'),
-    key('k18', 'Settings', 'settings', '#3a3a3a', 'lockPc'),
-  ];
-  const { cols, rows, name = 'Game', keys = deckKeys, look } = Object.assign({ cols: 3, rows: 5 }, deckShape);
-  const deck = {
-    version: 1, cols, rows, keySize: 'md', autoFit: false, showMedia: false, capStyle: 'lcd',
-    keyShape: 'rounded', plate: 'theme', transparency: 0, wellImage: null, mediaStyle: null,
-    activeProfile: 'p1', autoSwitch: { enabled: false, revert: 'default', rules: [] },
-    profiles: [{ id: 'p1', name, cols, rows, ...(look ? { look } : {}), root: { pages: [{ keys: keys.slice(0, cols * rows) }] } }],
-  };
   const words = ['City lights are humming low', 'Every signal starts to glow', 'Run the line until it breaks',
     'Hold the beat for both our sakes', 'Static rain on window glass', 'Let the slow hours pass',
     'Midnight running through the wire', 'Keep it close and keep it higher'];
@@ -80,14 +49,14 @@ export function richData(deckShape) {
     ],
   };
   return {
-    perf, voice, channels, deck, notes,
+    perf, voice, channels, notes,
     lyrics: { ok: true, state: 'synced', key: 'demo-midnight', title: 'Midnight Protocol', source: 'LRCLIB', lines },
   };
 }
 
 // Answers and events shared by every scene: the tiles get their data the same
 // way on every screen size.
-function feeds(rich) {
+function feeds(rich, deck) {
   return {
     answers: {
       '/perf': rich.perf(),
@@ -95,15 +64,16 @@ function feeds(rich) {
       '/stream/discord/voice': rich.voice,
       '/stream/discord/channels': { ok: true, channels: rich.channels },
       '/stream/discord/roster': { ok: true, channels: [] },
-      '/deck-config': { configs: { deck: rich.deck }, rev: 2, savedAt: null, instanceRevs: {}, presets: [], keyPresets: [] },
       '/api/lyrics': rich.lyrics,
       '/api/features/lyrics': { ok: true, unlocked: true },
       '/notes/list': rich.notes,
+      ...deck.answers,
     },
     events: {
       perf: rich.perf,
       discord: { connected: true, login: 'you', voice: rich.voice },
       notes: rich.notes,
+      ...deck.events,
     },
   };
 }
@@ -179,7 +149,7 @@ export const SCENES = {
     viewport: { width: 2560, height: 720, scale: 2 }, layout: GAME, fixtures: GAME_FIXTURES, open: GAME_OPEN,
     crops: { perf: 'perf', system: 'system', deck: 'deck', discord: 'discord', media: 'media' },
   },
-  'edge-vertical': { viewport: { width: 720, height: 2560, scale: 2 }, layout: VERTICAL, deck: { cols: 3, rows: 6 } },
+  'edge-vertical': { viewport: { width: 720, height: 2560, scale: 2 }, layout: VERTICAL, deck: 'vertical' },
   monitor: {
     viewport: { width: 1920, height: 1080, scale: 2 }, fixtures: ['weather', 'calendar', 'news', 'stocks'],
     layout: layout({
@@ -190,13 +160,13 @@ export const SCENES = {
     crops: { agenda: 'agenda' },
   },
   tablet: {
-    viewport: { width: 1180, height: 820, mobile: true, scale: 2 }, deck: { cols: 4, rows: 3 }, open: NO_AUDIO_ROW,
+    viewport: { width: 1180, height: 820, mobile: true, scale: 2 }, deck: 'tablet', open: NO_AUDIO_ROW,
     layout: layout({
       media: tile(0, 0, 8, 4), chat: tile(0, 0, 8, 4), lyrics: tile(0, 4, 8, 4),
       system: tile(8, 0, 8, 8), deck: tile(16, 0, 8, 4), discord: tile(16, 4, 8, 4),
     }, { x: 0, y: 0, w: 8, h: 4 }),
   },
-  phone: { viewport: { width: 390, height: 844, mobile: true, scale: 2 }, layout: PHONE, deck: { cols: 4, rows: 2 } },
+  phone: { viewport: { width: 390, height: 844, mobile: true, scale: 2 }, layout: PHONE, deck: 'phone' },
 };
 
 // The app resets a layout saved under an older schema version, so the seed
@@ -212,7 +182,7 @@ function layoutVersion() {
 // functions, re-run each second) and the scene's layout as plain JSON.
 export function initScript(scene) {
   return `window.__SHOT__ = (function () {
-  const shot = (${feeds.toString()})((${richData.toString()})(${JSON.stringify(scene.deck || null)}));
+  const shot = (${feeds.toString()})((${richData.toString()})(), ${JSON.stringify(deckData(scene.deck || 'edge'))});
   shot.settings = { dashboardLayout: ${JSON.stringify(scene.layout)}, dashboardLayoutVersion: ${layoutVersion()}, ...${JSON.stringify(scene.settings || {})} };
   return shot;
 })();`;

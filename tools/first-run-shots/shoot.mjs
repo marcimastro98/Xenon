@@ -18,6 +18,7 @@ import { WALL, backdropHtml, macBackdropHtml } from '../site-shots/desktop-scene
 import { VIEWPORT, shot } from '../site-shots/desktop.mjs';
 import { DOCS_DIR, startSite } from '../site-shots/serve.mjs';
 import { withScene } from '../site-shots/shoot.mjs';
+import { deckOf } from '../deck-shots/decks.mjs';
 import { moreDataFor } from '../site-shots/widgets.mjs';
 import { dataUri, landscape } from '../tile-previews/art.mjs';
 import { fixtureFor, fixtureScript } from '../tile-previews/fixtures.mjs';
@@ -26,6 +27,8 @@ import { loadPlaywright } from '../toast-gallery/shoot.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const require = createRequire(import.meta.url);
 const starter = require('../../packages/core/src/starter-presets.js');
+const readyDecks = require('../../packages/core/src/ready-decks.js');
+const { lay } = require('../../server/js/deck/key-size.js');
 const { DEFAULT_DASHBOARD_LAYOUT } = require('../../server/grid/layout-defaults.js');
 const { normalizeDashboardLayout } = require('../../server/grid/layout-normalize.js');
 const SHOT_CSS = '#demo-badge,#demo-convert,.demo-na,.xtoast-stack{display:none!important}';
@@ -112,9 +115,8 @@ function presetScene(name, room) {
   const layout = normalizeDashboardLayout(structuredClone(DEFAULT_DASHBOARD_LAYOUT));
   starter.firstPage(layout, resolved.page);
   // A layout with a Deck shows the keys it starts with (English titles), not the demo's own.
-  const spec = resolved.deck ? starter.deckKeys(resolved.deck, (_key, en) => en, EVERYTHING) : null;
-  const grid = spec && starter.deckGrid(room || spec, spec.keys.length);
-  const deck = spec && { ...grid, name: spec.profile, look: spec.look, keys: spec.keys };
+  const spec = resolved.deck ? readyDecks.fill(resolved.deck, { room, lay }) : null;
+  const deck = spec && deckOf(spec.profile, spec.cols, spec.rows, lay(spec.keys, spec.cols, spec.rows)[0], spec.look);
   // (The Deck's own extra data would lay the demo's keys over them.)
   const fed = resolved.tiles.filter((tile) => !fixtureFor(tile)?.crop && !(deck && tile === 'deck'));
   return { layout, deck, fixtures: [...FIXTURES, ...fed] };

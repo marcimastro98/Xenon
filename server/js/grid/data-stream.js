@@ -64,7 +64,7 @@
     if (es) { try { es.close(); } catch {} }
     es = new EventSource('/sse');
     // Layer windows follow the widget layers' edit mode; MCP pairings and questions; the person's own Bit, its moves and the controls in its replies.
-    for (const host of [window.LayerHost, window.McpDev, window.BitApp, window.BitCompanion, window.BitMoments, window.BitControls]) if (host) host.listen(es);
+    for (const host of [window.LayerHost, window.McpDev, window.BitApp, window.BitCompanion, window.BitMoments, window.BitControls, window.DeckLiveData]) if (host) host.listen(es);
 
     let lastFgProcess = null;
     es.addEventListener('status', e => {
@@ -86,7 +86,7 @@
       // Performance Mode. Only feed the game-driven consumers from full payloads.
       const hasGameInfo = (data.gaming != null) || (data.gameRunning != null);
       // Pause ambient FX while a game / intensive app is presenting frames.
-      step(() => { if (hasGameInfo && typeof applyGameMode === 'function') applyGameMode(!!data.gaming); });
+      step(() => { if (hasGameInfo) window.Deck?.refreshStates?.({ gameRunning: data.gameRunning === true }); if (hasGameInfo && typeof applyGameMode === 'function') applyGameMode(!!data.gaming); });
       // Performance Mode: suggest optimizing on a foreground-activity change.
       step(() => {
         if (!hasGameInfo || !window.PerfMode) return;

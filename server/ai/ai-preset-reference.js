@@ -12,6 +12,9 @@ const TopbarLook = require('../js/topbar/topbar-look.js');
 const TopbarShare = require('../js/presets/topbar-share.js');
 const themePalette = require('../js/look/theme-palette.js');
 const DeckModel = require('../js/deck/deck-model.js');
+const DeckKeySize = require('../js/deck/key-size.js');
+const DeckLiveCards = require('../js/deck/live-cards-model.js');
+const { WHEN_SOURCES } = require('../js/deck/trigger-steps.js');
 const DashboardInstances = require('../js/dashboard-instances.js');
 const DashboardPresets = require('../js/presets/dashboard-presets.js');
 const AmbientScene = require('../js/ambient-scene.js');
@@ -118,17 +121,20 @@ const REF = {
   deck() {
     const M = DeckModel;
     return {
-      what: 'One Deck profile (stream-deck keys). keys = a flat list in reading order, null = empty slot; the grid grows to fit.',
+      what: 'One Deck profile (stream-deck keys). keys = a flat list in reading order, null = empty slot; the grid grows to fit. Keys can take more than one cell and show something live.',
       profile: { name: 'string, 40 chars', cols: M.DECK_MIN + '-' + M.DECK_MAX, rows: M.DECK_MIN + '-' + M.DECK_MAX, root: '{pages:[{keys:[...]}]} at most ' + M.DECK_MAX * M.DECK_MAX + ' keys per page', look: '{capStyle, keyShape, plate, transparency 0-100, litRing, dimOff, themeColors}', widgets: 'optional, at most ' + PresetShare.DECK_EMBED_MAX_WIDGETS + ' SDK packages the keys use (widget entries)' },
       key: Object.assign({
         kind: 'action|folder|slider', title: 'string, 40 chars', icon: 'emoji string, {type:"builtin", value: ' + require('../js/deck/deck-icons.js').ids().join('|') + '}, {type:"image", value:"data:image/..."|"https://..."} or {type:"svg", value:"<svg...>"}',
-        triggers: '{<slot>: action | {steps:[{action, delayMs}]}}, slots: ' + M.KEY_TRIGGERS.join(', '),
+        w: 'cells wide, 1-' + DeckKeySize.SPAN_MAX + ' (default 1)', h: 'cells tall, 1-' + DeckKeySize.SPAN_MAX + ' (default 1)',
+        show: DeckLiveCards.IDS.join('|') + '|none: what the key shows, live. A large key picks the card that suits its action by itself; a key with "show" needs no action',
+        triggers: '{<slot>: action | {steps:[{action, delayMs, when?}]}}, slots: ' + M.KEY_TRIGGERS.join(', ') + '. when: {source, not?: true} = the step runs only while that is on (not: off), source: ' + WHEN_SOURCES.join('|'),
         mode: M.KEY_MODES.join('|'), state: '{source}', unlit: 'true = one face: never lights from its action (a save-replay key)', live: '{source}', stateStyle: '{icon, label, color}',
         slider: '{target: ' + M.SLIDER_TARGETS.join('|') + '}', folder: '{pages:[{keys:[...]}]}, nested at most ' + PresetShare.DECK_MAX_FOLDER_DEPTH + ' levels',
       }, styleFields(M)),
       look: { capStyle: M.CAP_STYLES.join('|'), keyShape: M.KEY_SHAPES.join('|'), plate: M.PLATE_STYLES.join('|') },
-      notes: ['Action types and params: call deck_action_catalog.', 'runScript and typeText are local-only and never travel in a shared code.', 'Personal params travel empty (openApp/openFile path, phone number, webhook url and body, alarm code, audio/Spotify/Wave Link/lighting device ids, Discord user, Claude project); the receiver sets them after import.'],
-      example: { name: 'Stream', cols: 4, rows: 2, root: { pages: [{ keys: [
+      notes: ['Action types and params: call deck_action_catalog.', 'With large keys give cols and rows. Leave null in every slot a large key covers (a 2x2 key at slot 0 of 4 columns covers 1, 4 and 5); a page that does not is laid out again in the order of its keys, nulls ignored.', 'A profile that looks made by hand has two to four large live keys and small ones around them, capStyle studio.', 'runScript and typeText are local-only and never travel in a shared code.', 'Personal params travel empty (openApp/openFile path, phone number, webhook url and body, alarm code, audio/Spotify/Wave Link/lighting device ids, Discord user, Claude project); the receiver sets them after import.'],
+      example: { name: 'Stream', cols: 4, rows: 2, look: { capStyle: 'studio' }, root: { pages: [{ keys: [
+        { kind: 'action', title: 'On air', icon: { type: 'builtin', value: 'broadcast' }, w: 2, h: 2, triggers: { tap: { steps: [{ action: { type: 'obsStream', mode: 'start' }, when: { source: 'obsStreaming', not: true } }, { action: { type: 'obsStream', mode: 'stop' }, when: { source: 'obsStreaming' } }] } }, state: { source: 'obsStreaming' } },
         { kind: 'action', title: 'Mic', icon: '🎙️', triggers: { tap: { type: 'micMute' } }, state: { source: 'micMuted' } },
         { kind: 'action', title: 'Next', icon: '⏭️', triggers: { tap: { type: 'media', cmd: 'next' } } },
         { kind: 'folder', title: 'Links', icon: '📁', folder: { pages: [{ keys: [{ kind: 'action', title: 'Docs', icon: '📘', triggers: { tap: { type: 'openUrl', url: 'https://example.com' } } }] }] } },

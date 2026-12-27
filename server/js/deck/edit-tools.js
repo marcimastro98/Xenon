@@ -1,5 +1,5 @@
-// The toolbar of a Deck being edited: the key that opens its look, the size of the keys, the grid
-// by hand or fitted, and the music strip.
+// The toolbar of a Deck being edited: the size of the keys, the strip under them, the button that opens
+// its look, and the grid by hand or fitted.
 'use strict';
 
 window.DeckEditTools = (wrapper) => {
@@ -9,36 +9,58 @@ window.DeckEditTools = (wrapper) => {
   const { tr, el } = window.DeckParts;
   const { applyAutoGrid } = window.DeckNav;
 
-  // Edit-mode toolbar: key-size segmented control, auto-fit toggle, manual grid
-  // steppers (only when auto-fit is off), and a now-playing dock toggle. Each
-  // control mutates the persisted config and re-renders.
+  // What anyone changes is on the bar: the size of the keys, the strip, the look. The grid by hand
+  // waits behind its own button. Each control saves the config and draws the Deck again.
+  const gridOpen = new Set();              // the instances whose grid controls are open
+
+  const ICONS = {
+    strip: 'M4 4h16a1 1 0 0 1 1 1v7H3V5a1 1 0 0 1 1-1Zm-1 11h18v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4Z',
+    look: 'M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8Zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z',
+    grid: 'M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z',
+  };
+  /** A button of the bar. pressed: true or false makes it a switch. */
+  function tool(cls, icon, words, pressed) {
+    const b = el('button', ('deck-tool ' + cls).trim()); b.type = 'button';
+    if (icon) b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[icon] + '"/></svg>';
+    b.append(el('span', '', words));
+    b.title = words;                          // on a small tile the drawing is all there is
+    b.setAttribute('aria-label', words);
+    if (pressed !== undefined) {
+      b.setAttribute('aria-pressed', String(pressed));
+      b.append(el('i', 'deck-switch'));
+    }
+    return b;
+  }
 
   function buildTools(tile, instanceId, cfg, profileId) {
     const tools = el('div', 'deck-tools');
-    // The inline toolbar keeps only the structural grid controls (size, fit,
-    // cols/rows, media). The whole-device LOOK (theme/shape/plate) and the
-    // background/music styling live in a dedicated modal with a live preview —
-    // opened by the "Customize" button below — so this bar stays uncluttered.
     const rowLayout = el('div', 'deck-tools-row');
     tools.appendChild(rowLayout);
 
-    const sizeGrp = el('div', 'deck-tools-grp');
-    sizeGrp.appendChild(el('span', 'deck-tools-cap', tr('deck_keysize', 'Tasti')));
-    const seg = el('div', 'deck-seg');
-    [['sm', tr('deck_keysize_sm', 'S')], ['md', tr('deck_keysize_md', 'M')], ['lg', tr('deck_keysize_lg', 'L')]].forEach(([val, label]) => {
-      const b = el('button', cfg.keySize === val ? 'active' : '', label); b.type = 'button';
+    const sizes = el('div', 'deck-sizes');
+    sizes.setAttribute('role', 'group');
+    sizes.setAttribute('aria-label', tr('deck_keysize', 'Tasti'));
+    for (const [val, label, side] of [['sm', tr('deck_keysize_sm', 'S'), 8], ['md', tr('deck_keysize_md', 'M'), 12], ['lg', tr('deck_keysize_lg', 'L'), 16]]) {
+      const b = el('button'); b.type = 'button';
+      b.append(el('span', '', label));
+      b.style.setProperty('--side', side + 'px');
+      b.title = tr('deck_keysize', 'Tasti') + ': ' + label;
+      b.setAttribute('aria-label', b.title);
+      b.setAttribute('aria-pressed', String(cfg.keySize === val));
       b.addEventListener('click', () => {
         if (cfg.keySize === val) return;
         const next = applyAutoGrid(tile, instanceId, Object.assign({}, getConfig(instanceId), { keySize: val }));
         saveConfig(instanceId, next);
         render(tile, instanceId);
       });
-      seg.appendChild(b);
-    });
-    sizeGrp.appendChild(seg);
-    rowLayout.appendChild(sizeGrp);
+      sizes.appendChild(b);
+    }
+    // Keys of several sizes stand where they were put: there each key has its own corner to drag.
+    const arranged = window.DeckModel.isArranged(window.DeckModel.getProfile(cfg, profileId));
+    if (!arranged) rowLayout.appendChild(sizes);
+    const rowGrid = el('div', 'deck-tools-row');
 
-    const fit = el('button', 'deck-pill' + (cfg.autoFit ? ' on' : ''), tr('deck_autofit', 'Auto')); fit.type = 'button';
+    const fit = tool('', '', tr('deck_autofit', 'Auto'), !!cfg.autoFit);
     fit.addEventListener('click', () => {
       // Toggle the per-instance flag only; do NOT bake the current tile fit into the
       // durable grid. Turning auto-fit ON lets render() fit the DISPLAY next frame
@@ -48,19 +70,19 @@ window.DeckEditTools = (wrapper) => {
       saveConfig(instanceId, next);
       render(tile, instanceId);
     });
-    rowLayout.appendChild(fit);
+    if (!arranged) rowGrid.appendChild(fit);
 
-    if (!cfg.autoFit) {
+    if (arranged || !cfg.autoFit) {
       const min = window.DeckModel.DECK_MIN, max = window.DeckModel.DECK_MAX;
       // The steppers act on the SHOWN profile's own grid — each profile keeps its
       // own cols/rows, so resizing this one never reflows the others.
       const grid = window.DeckModel.gridOf(cfg, profileId);
       const mkStepper = (dim, label) => {
-        const grp = el('div', 'deck-tools-grp');
-        grp.appendChild(el('span', 'deck-tools-cap', label));
-        const dec = el('button', 'deck-step', '−'); dec.type = 'button'; dec.disabled = grid[dim] <= min;
-        const val = el('span', 'deck-step-val', String(grid[dim]));
-        const inc = el('button', 'deck-step', '+'); inc.type = 'button'; inc.disabled = grid[dim] >= max;
+        const grp = el('div', 'deck-count');
+        grp.appendChild(el('span', '', label));
+        const dec = el('button', '', '−'); dec.type = 'button'; dec.disabled = grid[dim] <= min;
+        const val = el('b', '', String(grid[dim]));
+        const inc = el('button', '', '+'); inc.type = 'button'; inc.disabled = grid[dim] >= max;
         const setDim = (n) => {
           const cur = getConfig(instanceId);
           const g = window.DeckModel.gridOf(cur, profileId);
@@ -76,11 +98,13 @@ window.DeckEditTools = (wrapper) => {
         grp.append(dec, val, inc);
         return grp;
       };
-      rowLayout.appendChild(mkStepper('cols', tr('deck_cols', 'Col')));
-      rowLayout.appendChild(mkStepper('rows', tr('deck_rows', 'Righe')));
+      rowGrid.appendChild(mkStepper('cols', tr('deck_cols', 'Col')));
+      rowGrid.appendChild(mkStepper('rows', tr('deck_rows', 'Righe')));
+      if (!window.DeckPageGrid.isAsSaved(instanceId)) rowGrid.appendChild(el('p', 'deck-tools-note', tr('deck_grid_drawn', '')));
     }
 
-    const media = el('button', 'deck-pill' + (cfg.showMedia ? ' on' : ''), tr('deck_media_preview', 'Musica')); media.type = 'button';
+    const media = tool('is-strip', 'strip', tr('deck_now_strip', 'Striscia Adesso'), !!cfg.showMedia);
+    media.title += '. ' + tr('deck_now_strip_is', '');
     media.addEventListener('click', () => {
       saveConfig(instanceId, Object.assign({}, getConfig(instanceId), { showMedia: !cfg.showMedia }));
       render(tile, instanceId);
@@ -89,9 +113,23 @@ window.DeckEditTools = (wrapper) => {
 
     // Open the appearance modal (theme/shape/plate + background + music, with a
     // live preview of the deck and its music bar).
-    const custom = el('button', 'deck-pill deck-customize', tr('deck_style_open', 'Personalizza')); custom.type = 'button';
+    const custom = tool('deck-customize', 'look', tr('deck_style_open', 'Personalizza'));
     custom.addEventListener('click', () => openDeckStyleModal(tile, instanceId, profileId));
     rowLayout.appendChild(custom);
+
+    const grid = tool('is-grid', 'grid', tr('deck_grid', 'Griglia'));
+    const showGrid = () => {
+      const open = gridOpen.has(instanceId);
+      grid.setAttribute('aria-expanded', String(open));
+      rowGrid.hidden = !open;
+    };
+    grid.addEventListener('click', () => {
+      if (!gridOpen.delete(instanceId)) gridOpen.add(instanceId);
+      showGrid();
+    });
+    showGrid();
+    rowLayout.appendChild(grid);
+    tools.appendChild(rowGrid);
 
     return tools;
   }

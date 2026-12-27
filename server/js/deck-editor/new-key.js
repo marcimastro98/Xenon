@@ -4,7 +4,7 @@
 'use strict';
 
 (() => {
-  const { FIRST, SETUP_IN, SLIDER_ASKS, autoTitle, autoIcon, missingParam } = window.DeckNewKeyModel;
+  const { FIRST, LIVE, LIVE_FIRST, liveKey, SETUP_IN, SLIDER_ASKS, autoTitle, autoIcon, missingParam } = window.DeckNewKeyModel;
   const node = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -64,8 +64,10 @@
         const a = byType(f.type);
         return a && list.actionGateOk(a) ? actionCard(a, f.labelKey && t(f.labelKey), f.params) : null;
       }).filter(Boolean);
+      const live = (id) => card(window.DeckIcons.el(window.DeckLiveCardsModel.CARDS[id].icon), t('deck_show_' + id), () => ctx.save(liveKey(id, t)));
+      first.push(...LIVE_FIRST.map(live));
       if (list.pcOnlyActions().length) first.push(node('p', 'deck-new-note is-start', t('deck_needs_pc')));
-      const out = [{ id: 'first', name: t('deck_new_first'), cards: first }];
+      const out = [{ id: 'first', name: t('deck_new_first'), cards: first }, { id: 'live', name: t('deck_new_live'), cards: LIVE.map(live) }];
       const recent = list.recentActions().map(byType).filter((a) => a && list.actionGateOk(a));
       if (recent.length) out.push({ id: 'recent', name: t('deck_cat_recent'), cards: recent.map((a) => actionCard(a)) });
       const presets = window.Deck?.listKeyPresets?.() || [];
@@ -111,11 +113,13 @@
         grid.scrollTop = 0;
       };
       for (const g of all) {
-        const b = button('deck-new-cat' + (g.hint ? ' is-locked' : ''), g.name);
+        const b = button('deck-new-cat' + (g.hint ? ' is-locked' : ''), g.name.replace('/', '/\u200b'));   // a long pair of words breaks at its slash
         b.setAttribute('role', 'tab'); b.dataset.group = g.id;
         b.addEventListener('click', () => show(g));
         rail.appendChild(b);
       }
+      // The live keys answer the search too, by the name on their card.
+      const lives = LIVE.map((id) => ({ card: () => all.find((g) => g.id === 'live').cards[LIVE.indexOf(id)], text: fold([t('deck_show_' + id), list.englishLabel('deck_show_' + id), t('deck_new_live')].join(' ')) }));
       const found = all.flatMap((g) => (g.actions || []).map((a) => ({
         a, text: fold([t(a.labelKey), list.englishLabel(a.labelKey), a.type, g.name, list.actionInfo(a.type)].join(' ')), name: fold(t(a.labelKey)),
       })));
@@ -125,7 +129,8 @@
         const words = q.split(/\s+/);
         const hits = found.filter((f) => words.every((w) => f.text.includes(w)))
           .sort((m, n) => Number(n.name.includes(q)) - Number(m.name.includes(q)));
-        grid.replaceChildren(...(hits.length ? hits.map((f) => actionCard(f.a)) : [node('p', 'deck-new-note', t('deck_action_none_found'))]));
+        const shown = lives.filter((l) => words.every((w) => l.text.includes(w))).map((l) => l.card());
+        grid.replaceChildren(...(shown.length + hits.length ? shown.concat(hits.map((f) => actionCard(f.a))) : [node('p', 'deck-new-note', t('deck_action_none_found'))]));
       });
       const main = node('div', 'deck-new-main'); main.append(rail, grid);
       page(t('deck_new_title'), null, box, main);

@@ -12,6 +12,9 @@
 
 const DeckModel = require('../js/deck/deck-model.js');
 const DeckActions = require('../js/deck/deck-actions.js');
+const KeySize = require('../js/deck/key-size.js');
+const { WHEN_SOURCES, cleanWhen } = require('../js/deck/trigger-steps.js');
+const WHEN_WHY = 'when is {source, not?: true}, source one of ' + WHEN_SOURCES.join(', ');
 const PresetShare = require('../js/presets/preset-share.js');
 const IconPacks = require('../store-catalog/icon-packs.js');
 const { note, fail, diffValue, isObject } = require('./ai-preset-diff.js');
@@ -45,6 +48,24 @@ function convertFolder(folder, path, ctx) {
   });
 }
 
+const GRID_WITH_LARGE_KEYS = Object.freeze({ cols: 6, rows: 3 });
+
+// Every page whose large keys cover another key, or leave the grid, laid out again in the order the
+// keys were written: what the model means is a list, not a sum of slots.
+function layOut(folder, cols, rows) {
+  if (!isObject(folder) || !Array.isArray(folder.pages)) return;
+  folder.pages = folder.pages.flatMap((page) => {
+    if (!isObject(page) || !Array.isArray(page.keys)) return [page];
+    const keys = page.keys.map((key) => (isObject(key) ? key : null));
+    for (const key of keys) if (key?.kind === 'folder') layOut(key.folder, cols, rows);
+    if (!keys.some(KeySize.isLarge) || KeySize.isSettled(keys, cols, rows)) return [page];
+    return KeySize.lay(keys, cols, rows).map((laid) => ({ ...page, keys: laid }));
+  });
+}
+
+const hasLargeKey = (folder) => isObject(folder) && Array.isArray(folder.pages) && folder.pages.some((page) => isObject(page)
+  && Array.isArray(page.keys) && page.keys.some((key) => isObject(key) && (KeySize.isLarge(key) || hasLargeKey(key.folder))));
+
 // ── report ─────────────────────────────────────────────────────────────────
 
 function keyWhy(raw, index) {
@@ -56,6 +77,8 @@ function keyWhy(raw, index) {
 
 function fieldWhy(path) {
   const field = path.split('.').pop();
+  if (field === 'show') return 'show is one of the cards of preset_reference deck';
+  if (field === 'w' || field === 'h') return 'a key is 1-' + KeySize.SPAN_MAX + ' cells wide and tall, inside the grid and over no other key';
   if (field === 'label') return 'the key text is "title" (40 characters)';
   if (/\.state\b/.test(path)) return 'state.source is one of the stateSources of deck_action_catalog';
   if (/\.live\b/.test(path)) return 'live.source is one of the liveSources of deck_action_catalog';
@@ -84,7 +107,7 @@ function personalWhy(type, path) {
 // so a dropped step is named instead of shifting the ones after it.
 function diffTrigger(raw, out, path, ctx) {
   const steps = isObject(raw) && Array.isArray(raw.steps)
-    ? raw.steps.map((s, i) => ({ action: s && s.action, at: path + '.steps[' + i + '].action' }))
+    ? raw.steps.map((s, i) => ({ action: s?.action, when: s?.when, at: path + '.steps[' + i + '].action' }))
     : [{ action: raw, at: path }];
   const kept = DeckActions.triggerSteps(out);
   let next = 0;
@@ -94,8 +117,13 @@ function diffTrigger(raw, out, path, ctx) {
       note(ctx.report, { path: step.at, issue: 'dropped', was: step.action, why: actionWhy(type) });
       continue;
     }
+    if (step.when && !cleanWhen(step.when)) {
+      note(ctx.report, { path: step.at.replace(/action$/, 'when'), issue: 'dropped', was: step.when, why: WHEN_WHY + '; the step goes with it' });
+      continue;
+    }
     const outStep = kept[next++];
-    diffValue(step.action, outStep && outStep.action, step.at, ctx.report, (p) => personalWhy(type, p));
+    diffValue(step.action, outStep?.action, step.at, ctx.report, (p) => personalWhy(type, p));
+    diffValue(step.when, outStep?.when, step.at.replace(/action$/, 'when'), ctx.report, () => WHEN_WHY);
   }
 }
 
@@ -128,7 +156,7 @@ function diffFolder(raw, out, path, ctx) {
   raw.pages.forEach((page, i) => {
     const outPage = out && Array.isArray(out.pages) ? out.pages[i] : null;
     const keys = isObject(page) && Array.isArray(page.keys) ? page.keys : [];
-    keys.forEach((key, j) => diffKey(key, outPage && outPage.keys[j], path + '.pages[' + i + '].keys[' + j + ']', j, ctx));
+    keys.forEach((key, j) => diffKey(key, outPage?.keys[j], path + '.pages[' + i + '].keys[' + j + ']', j, ctx));
   });
 }
 
@@ -137,6 +165,13 @@ function checkDeck(data, ctx) {
   if (!input.root && Array.isArray(input.pages)) input.root = { pages: input.pages };
   delete input.pages;
   convertFolder(input.root, join(ctx.path, 'root'), ctx);
+  if (hasLargeKey(input.root)) {
+    for (const [dim, usual] of Object.entries(GRID_WITH_LARGE_KEYS)) {
+      const n = Math.round(Number(input[dim]));
+      input[dim] = n >= DeckModel.DECK_MIN ? Math.min(n, DeckModel.DECK_MAX) : usual;
+    }
+    layOut(input.root, input.cols, input.rows);
+  }
   // sanitizeDeckProfile caps folder depth IN PLACE: give it its own copy so the
   // report still sees what the model wrote.
   const out = PresetShare.sanitizeDeckProfile(JSON.parse(JSON.stringify(input)), DECK_DEPS);

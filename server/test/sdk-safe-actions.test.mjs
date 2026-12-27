@@ -86,6 +86,15 @@ test('manifest macros: a step installs with the category, a refused field or no 
   }
 });
 
+test('manifest macros: a condition belongs to the user\'s keys, a step keeps none', () => {
+  const { ok, manifest } = sdk.normalizeManifest({
+    api: 1, name: 'Mic kit', actions: ['mic'],
+    deck: { actions: [{ id: 'go', name: 'Go', steps: [{ action: { type: 'micMute', mode: 'toggle' }, when: { source: 'streaming' } }] }] },
+  }, 'mic-kit');
+  assert.equal(ok, true);
+  assert.deepEqual(Object.keys(manifest.deck.actions[0].steps[0]), ['action', 'delayMs']);
+});
+
 // The gallery branch of the bridge, run as written.
 function galleryBranch({ layerPage, hasGallery }) {
   const at = CW.indexOf("    if (msg.action.type === 'gallery'");

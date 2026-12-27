@@ -84,7 +84,7 @@ export function menuState(now) {
         { id: 'lw_pf01', kind: 'tile', widget: 'perf', surface: 'overlay', monitor: 'main', rect: rect(0.02, 0.05) },
       ],
     },
-    monitors: [{ id: 'main', name: 'Main screen', primary: true }],
+    monitors: [{ key: 'main', id: 'main', name: 'Main screen', primary: true }],
     tiles: ['weather', 'media', 'perf', 'calendar', 'notes', 'tasks'],
     packages: [], shots: {}, deckKeys: [], scenes: [],
     capture: {}, replay: { on: true, seconds: 60 }, recording: false,

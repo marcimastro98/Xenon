@@ -74,7 +74,8 @@ test('the cap chrome goes, but the lit "Done" pencil of edit mode stays lit', ()
   assert.match(body, /background:\s*none/);
   assert.match(body, /box-shadow:\s*none/);
   // The edit-mode fill is declared once, for every finish, and is not overridden.
-  assert.match(CSS, /\.deck-root\.is-editing \.deck-bar \.deck-edit \{\s*\n\s*background: linear-gradient/);
+  const edit = readFileSync(new URL('../components/DeckPanel/DeckPanelEdit.css', import.meta.url), 'utf8');
+  assert.match(edit, /\.deck-root\.is-editing \.deck-bar \.deck-edit \{[^}]*background: var\(--accent/);
 });
 
 test('it comes to full strength when it is touched, focused or in use', () => {

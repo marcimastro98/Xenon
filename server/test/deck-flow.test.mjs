@@ -58,7 +58,7 @@ test('a Deck somebody arranged, with gaps or pages, keeps its grid', () => {
 
 test('a starter Deck carries the marker, and a grid chosen by hand drops it', () => {
   const deckSrc = readFileSync(new URL('../js/deck/deck.js', import.meta.url), 'utf8');
-  assert.match(deckSrc, /prof\.rows = wantRows; if \(spec\.fit === false\) prof\.flow = true;/);
+  assert.match(readFileSync(new URL('../js/deck/made-decks.js', import.meta.url), 'utf8'), /if \(spec\.fit === false\) prof\.flow = true;/);
   assert.match(deckSrc, /cur\.autoFit \? applyAutoGrid\(tile, instanceId, cur\) : flowFor\(cur, tile\.querySelector\('\.deck-well'\)\)/);
   const tools = readFileSync(new URL('../js/deck/edit-tools.js', import.meta.url), 'utf8');
   assert.match(tools, /delete p\.flow;/);

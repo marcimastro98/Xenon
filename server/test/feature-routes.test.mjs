@@ -119,6 +119,8 @@ const CLASSIFIED = Object.freeze({
   // The PC's own apps, and the path of the one picked: only the PC sets up a key that opens an app.
   'GET /deck/apps': { remote: false },
   'GET /deck/app-pick': { remote: false },
+  // Whether the mic is muted or a stream is live: what a phone's own Deck keys already show.
+  'GET /deck/states-now': { remote: true },
 });
 
 const SERVER = engineSource();

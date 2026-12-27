@@ -45,6 +45,7 @@ test('theme colours reach keys without a colour, the music bar and the key well'
   assert.match(js, /const themeAccent = !key\.bg && !!\(opts && opts\.themeColors\)/);
   assert.match(js, /accent: key\.bg \|\| \(themeAccent \? THEME_ACCENT : ''\)/, 'a lit face restores the theme accent when it turns off');
   assert.match(js, /function buildNowPlaying\(mediaStyle, themeColors\)/);
+  assert.match(read('../js/deck/now-strip.js'), /if \(themeColors && !mediaStyle\?\.accent\)/);
   assert.equal((js.match(/buildNowPlaying\(look\.mediaStyle, look\.themeColors\)/g) || []).length, 2);
   assert.equal((js.match(/renderKey\(key, \{ themeColors: look\.themeColors \}\)/g) || []).length, 3, 'the page, the one a swipe brings in and the editor preview');
   const css = read('../components/DeckPanel/DeckPanel.css');

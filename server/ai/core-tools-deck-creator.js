@@ -1,10 +1,15 @@
 // The tools the assistant always has to compose Deck keys and to work with what creators make
 // and share.
 
+const { DECK_KEY_SIZE_FIELDS } = require('./deck-key-size-fields.js');
+const { WHEN_SOURCES } = require('../js/deck/trigger-steps.js');
+
+const WHEN = 'Each may carry delayMs, and when: {"source":"obsStreaming"} to run only while that is on, or {"source":"obsStreaming","not":true} only while it is off (sources: ' + WHEN_SOURCES.join(', ') + '). One key can so do the right thing by itself: go live if off air, end the stream if live. Every condition is read once, at the press.';
+
 function deckCreatorAiFunctions() {
   return [
         // ── Deck composer + creator ecosystem (v4.4) ──
-        { name: 'deck_action_catalog', description: 'Read-only: the FULL Deck action catalog (every action type + its params/options), the live-state sources, live-value sources and slider targets. Call this BEFORE configure_deck when you are unsure of an exact action type or its parameters.', parameters: { type: 'OBJECT', properties: {} } },
+        { name: 'deck_action_catalog', description: 'Read-only: the FULL Deck action catalog (every action type + its params/options), the live-state sources, live-value sources, slider targets, the live cards a key can show (with the size that suits each) and what a step can wait on. Call this BEFORE configure_deck when you are unsure of an exact action type or its parameters.', parameters: { type: 'OBJECT', properties: {} } },
         { name: 'rate_store_item', description: 'Vote on something the user installed from the Store, when they say how many stars they give it. Never guess the stars and never vote on your own. It does not vote yet: the user sees a confirmation card, because a vote is final and cannot be changed. It can be voted three days after install. If the name is not found the answer lists what is installed.', parameters: { type: 'OBJECT', properties: {
           name: { type: 'STRING', description: 'The name of the widget, theme or pack as the user said it.' },
           stars: { type: 'NUMBER', description: 'Whole stars from 1 to 5, as the user said.' },
@@ -15,16 +20,17 @@ function deckCreatorAiFunctions() {
           action: { type: 'OBJECT', description: 'The typed action, e.g. {"type":"vmBusMute","bus":"0","mode":"toggle"}', properties: { type: { type: 'STRING' } } },
           description: { type: 'STRING', description: 'Short plain-language line in the user\'s language saying what it does, shown on the confirmation card when one is needed.' },
         }, required: ['action'] } },
-        { name: 'configure_deck', description: 'Create a Deck profile, or add keys to the one in use (addTo "current"), with FULL power: any action type from deck_action_catalog (typed actions with their exact params, e.g. {type:"obsScene",scene:"Live"} or {type:"hotkey",keys:"ctrl+shift+m"}; scripts, typed text and webhooks are refused, the user adds those in the Deck editor), per-key tap/double/hold, live state bindings, live value badges, touch sliders and Smart-Profiles auto-switch rules. Prefer this over genesis_setup_deck when the user asks for anything beyond its basic action list. Every action is re-validated by the app before it is stored or runs. Prefer create_preset kind "deck" for a bigger profile with folders, a styled look, or a code to share.', parameters: { type: 'OBJECT', properties: {
+        { name: 'configure_deck', description: 'Create a Deck profile, or add keys to the one in use (addTo "current"), with FULL power: any action type from deck_action_catalog (typed actions with their exact params, e.g. {type:"obsScene",scene:"Live"} or {type:"hotkey",keys:"ctrl+shift+m"}; scripts, typed text and webhooks are refused, the user adds those in the Deck editor), keys of any size up to 4x4, large keys that show something live (the player, who is in the call, the weather...), steps that run only while something is on or off, per-key tap/double/hold, live state bindings, live value badges, touch sliders and Smart-Profiles auto-switch rules. For a profile that looks made by hand: two to four large live keys that matter most to the user first, then the small ones; list them in order of importance, the app places them. Prefer this over genesis_setup_deck when the user asks for anything beyond its basic action list. Every action is re-validated by the app before it is stored or runs. Prefer create_preset kind "deck" for a bigger profile with folders, a styled look, or a code to share.', parameters: { type: 'OBJECT', properties: {
           profileName: { type: 'STRING', description: 'Short profile name in the user\'s language, e.g. "Streaming Pro"' },
           cols: { type: 'NUMBER', description: 'Grid columns (1-8)' },
           rows: { type: 'NUMBER', description: 'Grid rows (1-8)' },
           keys: { type: 'ARRAY', description: 'The keys (max 32). Each: title, one emoji icon, optional hex color; then EITHER actions (array of typed action objects, run in order on tap; optional double/hold arrays for those gestures) OR kind:"slider" + slider target.', items: { type: 'OBJECT', properties: {
             title: { type: 'STRING' }, icon: { type: 'STRING', description: 'An icon from the Deck\'s own library, drawn in the Deck\'s look (use one whenever it fits): ' + require('../js/deck/deck-icons.js').ids().join(', ') + '. Only when none fits: one emoji' },
+            ...DECK_KEY_SIZE_FIELDS,
             color: { type: 'STRING', description: 'Hex accent, e.g. #ff3b30' }, kind: { type: 'STRING', description: '"action" (default) or "slider" (a touch fader)' },
             unlit: { type: 'BOOLEAN', description: 'Optional: one face, the key never lights from its action (a key that only saves a replay or a screenshot)' },
             onScreen: { type: 'STRING', enum: ['desktop', 'overlay'], description: 'Only when the user also wants THIS key on the screen as a small button that stays there: desktop, or overlay (over everything). Needs a tap action. It goes there a moment after the Deck is saved, and its first tap shows what it does and asks the user to agree: say so. Use this, not place_deck_key, for a key made in this same reply.' },
-            actions: { type: 'ARRAY', description: 'Tap: typed action objects, e.g. [{"type":"micMute","mode":"toggle"}]. Each may carry delayMs.', items: { type: 'OBJECT', properties: { type: { type: 'STRING' } } } },
+            actions: { type: 'ARRAY', description: 'Tap: typed action objects, e.g. [{"type":"micMute","mode":"toggle"}]. ' + WHEN, items: { type: 'OBJECT', properties: { type: { type: 'STRING' } } } },
             double: { type: 'ARRAY', description: 'Optional double-tap actions (same shape)', items: { type: 'OBJECT', properties: { type: { type: 'STRING' } } } },
             hold: { type: 'ARRAY', description: 'Optional press-and-hold actions (same shape)', items: { type: 'OBJECT', properties: { type: { type: 'STRING' } } } },
             toggle: { type: 'BOOLEAN', description: 'Optional: a switch. The first tap runs actions and the key stays lit, the next runs "off"' },

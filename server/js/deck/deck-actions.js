@@ -359,46 +359,11 @@ function validateGesture(raw) {
   return { type: 'cycle', state: Number.isFinite(state) ? Math.max(1, Math.min(8, state)) : 1 };
 }
 
-function clampDelay(value) {
-  const n = Math.round(Number(value));
-  if (!Number.isFinite(n)) return 0;
-  return Math.max(0, Math.min(10000, n));
-}
-
-// Canonicalise a trigger (a single Action, or a Multi-Action {steps:[...]}) into
-// an ordered list of validated [{action, delayMs}]. Invalid steps are dropped.
-function triggerSteps(trigger) {
-  if (!trigger || typeof trigger !== 'object') return [];
-  if (Array.isArray(trigger.steps)) {
-    const out = [];
-    for (const s of trigger.steps) {
-      const action = validateAction(s && s.action);
-      if (action) out.push({ action, delayMs: clampDelay(s && s.delayMs) });
-    }
-    return out;
-  }
-  const action = validateAction(trigger);
-  return action ? [{ action, delayMs: 0 }] : [];
-}
-
-// Inverse of triggerSteps: turn a list of {action, delayMs} into the smallest
-// valid trigger value — null if empty, a bare Action for one zero-delay step,
-// else { steps:[...] }. Invalid steps are dropped (validated).
-function compactTrigger(steps) {
-  const list = Array.isArray(steps) ? steps : [];
-  const out = [];
-  for (const s of list) {
-    const action = validateAction(s && s.action);
-    if (action) out.push({ action, delayMs: clampDelay(s && s.delayMs) });
-  }
-  if (!out.length) return null;
-  if (out.length === 1 && !out[0].delayMs) return out[0].action;
-  return { steps: out };
-}
+const TRIGGER_STEPS = ((typeof window !== 'undefined' && window.DeckTriggerSteps) || require('./trigger-steps.js')).make({ validateAction });
 
 if (typeof window !== 'undefined') {
-  window.DeckActions = { ACTION_CATALOG, actionSpec, validateAction, validateGesture, KEY_GESTURES, triggerSteps, clampDelay, compactTrigger, unquotePath, PERSONAL_PARAMS, needsSetup };
+  window.DeckActions = { ACTION_CATALOG, actionSpec, validateAction, validateGesture, KEY_GESTURES, ...TRIGGER_STEPS, unquotePath, PERSONAL_PARAMS, needsSetup };
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ACTION_CATALOG, actionSpec, validateAction, validateGesture, KEY_GESTURES, triggerSteps, clampDelay, compactTrigger, unquotePath, PERSONAL_PARAMS, needsSetup };
+  module.exports = { ACTION_CATALOG, actionSpec, validateAction, validateGesture, KEY_GESTURES, ...TRIGGER_STEPS, unquotePath, PERSONAL_PARAMS, needsSetup };
 }

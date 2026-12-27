@@ -17,8 +17,8 @@
    *
    * page: places left to right. { widget } is one tile, { tabs } a tabbed tile; `or` is what
    * leads the place when this PC cannot show its first tab (what is left stays a tab behind it). `x`/`w` in grid columns; `y`/`h` default
-   * to the full row. desk: the desktop widgets, in the order they are placed. deck: the keys a
-   * Deck tile of the page starts with (see DECKS). */
+   * to the full row. desk: the desktop widgets, in the order they are placed. deck: the Deck a
+   * Deck tile of the page starts with (ready-decks.js). */
   const ROW = 8;
   const IDS = Object.freeze(['essentials', 'gaming', 'work', 'streaming', 'monitoring']);
   // Product names: the same in every language.
@@ -58,108 +58,6 @@
       desk: ['system', 'weather'],
     },
   });
-
-  // The keys a preset's Deck starts with: what is pressed in the middle of a game, one tap each.
-  // Every action is a real Deck action that DeckActions re-checks before it is saved, and a key
-  // this PC cannot run is left out when the Deck is filled (its `requires`). Titles are i18n keys,
-  // `en` what a language without them shows.
-  // Each family has its colours, so a key is found by colour before its word is read: voice
-  // green, Discord's own blue, captures violet, recording red, music blue, the PC amber. `state`
-  // is read from the PC, not from the last tap, and `on` is the face while it holds: a muted mic
-  // turns red and breathes (and, with Xenon's lighting on, so do the PC's lights), a recording
-  // pulses, Play becomes Pause.
-  const HUE = Object.freeze({
-    voice: ['#22c55e', '#15803d'], discord: ['#5865f2', '#3b44b5'], capture: ['#a855f7', '#6d28d9'],
-    rec: ['#f43f5e', '#9f1239'], music: ['#3b82f6', '#1e40af'], pc: ['#f59e0b', '#b45309'], lock: ['#64748b', '#334155'],
-  });
-  const MUTED = Object.freeze(['#ef4444', '#991b1b']);
-  const MUTED_LIGHT = Object.freeze({ when: 'state', color: '#ff2020', style: 'breathing' });
-  const DECKS = Object.freeze({
-    gaming: Object.freeze({
-      profile: 'Gaming', cols: 4, rows: 2, look: Object.freeze({ capStyle: 'lcd', plate: 'glass', litRing: true }),
-      keys: Object.freeze([
-        { title: 'starter_deck_mic', en: 'Mute mic', icon: 'mic', hue: 'voice', action: { type: 'micMute', mode: 'toggle' },
-          state: 'micMuted', on: { icon: 'micOff', label: ['starter_deck_mic_off', 'Mic off'], hue: MUTED, anim: 'breathe' }, light: MUTED_LIGHT },
-        { title: 'starter_deck_dc_mute', en: 'Discord mic', icon: 'mic', hue: 'discord', app: 'discord', action: { type: 'discordMute', mode: 'toggle' },
-          state: 'discordMuted', on: { icon: 'micOff', label: ['starter_deck_mic_off', 'Mic off'], hue: MUTED } },
-        { title: 'starter_deck_dc_deafen', en: 'Deafen', icon: 'headset', hue: 'discord', app: 'discord', action: { type: 'discordDeafen', mode: 'toggle' },
-          state: 'discordDeafened', on: { label: ['starter_deck_deafened', 'Deafened'], hue: MUTED } },
-        { title: 'starter_deck_clip', en: 'Save clip', icon: 'replay', hue: 'capture', action: { type: 'replay', mode: 'save' }, press: 'flash', state: 'replayOn', on: {} },
-        { title: 'starter_deck_record', en: 'Record', icon: 'record', hue: 'rec', action: { type: 'record', target: 'screen', mode: 'toggle' },
-          state: 'recordingOn', on: { icon: 'stop', label: ['starter_deck_recording', 'Recording'], anim: 'pulse' } },
-        { title: 'starter_deck_shot', en: 'Screenshot', icon: 'screenshot', hue: 'capture', action: { type: 'screenshot', target: 'screen', mode: 'take' }, press: 'flash' },
-        { title: 'starter_deck_perf', en: 'Performance', icon: 'bolt', hue: 'pc', action: { type: 'perfMode', mode: 'toggle' } },
-        { title: 'starter_deck_stutter', en: 'Find stutter', icon: 'search', hue: 'pc', action: { type: 'stutterWhy' } },
-        { title: 'starter_deck_play', en: 'Play/Pause', icon: 'play', hue: 'music', action: { type: 'media', cmd: 'playpause' },
-          state: 'mediaPlaying', on: { icon: 'pause', label: ['starter_deck_pause', 'Pause'] } },
-        { title: 'starter_deck_next', en: 'Next track', icon: 'next', hue: 'music', action: { type: 'media', cmd: 'next' } },
-        { title: 'starter_deck_mute', en: 'Mute sound', icon: 'volOff', hue: 'music', action: { type: 'volume', mode: 'mute' },
-          state: 'speakerMuted', on: { label: ['starter_deck_muted', 'Muted'], hue: MUTED } },
-        { title: 'starter_deck_mixer', en: 'Mixer', icon: 'music', hue: 'music', action: { type: 'appMixer' } },
-        { title: 'starter_deck_bench', en: 'Benchmark', icon: 'gauge', hue: 'pc', action: { type: 'benchmark', mode: 'toggle' },
-          state: 'benchmarkRunning', on: { icon: 'stop', label: ['starter_deck_measuring', 'Measuring'], anim: 'pulse' } },
-        { title: 'starter_deck_mark', en: 'Mark moment', icon: 'star', hue: 'capture', action: { type: 'captureMarker' }, press: 'flash' },
-        { title: 'starter_deck_prev', en: 'Previous track', icon: 'prev', hue: 'music', action: { type: 'media', cmd: 'previous' } },
-        { title: 'starter_deck_volup', en: 'Volume up', icon: 'volUp', hue: 'music', action: { type: 'volume', mode: 'up' } },
-        { title: 'starter_deck_lock', en: 'Lock PC', icon: 'lock', hue: 'lock', action: { type: 'lockWorkstation' } },
-      ]),
-    }),
-  });
-
-  // The Deck keys as raw Deck keys, in the order they are worth a place, titled in the person's
-  // language by `tr(key, english)`. A key for an app this PC has not got (`app`, a sign of
-  // `facts.found`) is left out. Actions are copies: the caller validates them and may change them.
-  function deckKeys(id, tr, facts) {
-    const deck = DECKS[id];
-    if (!deck) return null;
-    const say = typeof tr === 'function' ? tr : (k) => k;
-    const found = cleanFacts(facts).found;
-    const word = (key, en) => String(say(key, en) || en).slice(0, 40);
-    const keys = deck.keys.filter((k) => !k.app || found.includes(k.app)).map((k) => ({
-      kind: 'action', title: word(k.title, k.en), icon: { type: 'builtin', value: k.icon },
-      ...keyColours(HUE[k.hue]), press: k.press || 'glow', triggers: { tap: { ...k.action } },
-      ...(k.state ? { state: { source: k.state }, stateStyle: litFace(k.on, word) } : {}),
-      ...(k.light ? { light: { ...k.light } } : {}),
-    }));
-    return { profile: deck.profile, cols: deck.cols, rows: deck.rows, look: { ...deck.look }, keys };
-  }
-
-  // A key's face in its family's two colours, white on them, its press lit in the lighter one.
-  function keyColours(hue) {
-    return hue ? { bg: hue[0], bg2: hue[1], iconColor: '#ffffff', labelColor: '#ffffff', pressColor: hue[0] } : {};
-  }
-
-  // The face while the key's state is on: its own icon, word and colours if it has them, a lit
-  // ring always, and a motion when it says one.
-  function litFace(on, word) {
-    const face = { ring: true };
-    if (on.icon) face.icon = { type: 'builtin', value: on.icon };
-    if (on.label) face.label = word(on.label[0], on.label[1]);
-    if (on.hue) { face.color = on.hue[0]; face.color2 = on.hue[1]; }
-    if (on.anim) face.anim = on.anim;
-    return face;
-  }
-
-  // The grid for `n` keys in a tile that holds `room` ({cols, rows} at a large key): every slot
-  // filled, never an empty one. With fewer keys than room, the grid whose keys (now larger, and
-  // square) cover the most of the tile, weighed by how many they are.
-  function deckGrid(room, n) {
-    const most = Math.max(1, Math.floor(Number(n) || 0));
-    const cols = Math.max(1, Math.min(8, Math.floor(Number(room?.cols) || 1)));
-    const rows = Math.max(1, Math.min(8, Math.floor(Number(room?.rows) || 1)));
-    if (cols * rows <= most) return { cols, rows };
-    // How much of the tile the keys cover, times how many there are; then more keys; then shape.
-    const rank = (c, r) => [((c * r) ** 2 * Math.min(cols / c, rows / r) ** 2) / (cols * rows), c * r, -Math.abs(Math.log((c / r) / (cols / rows)))];
-    const beats = (a, b) => {
-      for (let i = 0; i < a.length; i += 1) if (Math.abs(a[i] - b[i]) > 1e-9) return a[i] > b[i];
-      return false;
-    };
-    let best = { cols: 1, rows: 1 };
-    for (let r = 1; r <= rows; r += 1) {
-      for (let c = 1; c <= cols && c * r <= most; c += 1) if (beats(rank(c, r), rank(best.cols, best.rows))) best = { cols: c, rows: r };
-    }
-    return best;
-  }
 
   // A tile that needs something this PC may not have: a capability the server probes
   // (capabilities/index.js), or something it found (starter-presets/facts.js): an app, or watts it
@@ -280,5 +178,5 @@
     return true;
   }
 
-  return Object.freeze({ IDS, NAMES, PRESETS, SIGNS, ROW, DECKS, signsOf, advise, resolve, deskActions, deckKeys, deckGrid, firstPage });
+  return Object.freeze({ IDS, NAMES, PRESETS, SIGNS, ROW, signsOf, advise, resolve, deskActions, firstPage });
 });

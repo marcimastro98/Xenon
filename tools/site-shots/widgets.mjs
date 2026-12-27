@@ -11,7 +11,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOCS_DIR, startSite } from './serve.mjs';
-import { initScript, richData } from './scenes.mjs';
+import { initScript } from './scenes.mjs';
+import { deckData } from '../deck-shots/decks.mjs';
 import { bitChat } from './bit-chat.mjs';
 import { steamWidget } from './steam-widget.mjs';
 import { crest, landscape, portrait, skyline } from '../tile-previews/art.mjs';
@@ -83,11 +84,8 @@ const MORE_DATA = {
     demo: footballWithCrests.toString(),
     files: Object.fromEntries(Object.entries(CLUBS).map(([club, [field, band]]) => [`${CREST_HOST}${club}.svg`, { type: 'image/svg+xml', body: crest({ field, band }) }])),
   }),
-  // The Edge's keys laid wide, to fill a landscape tile.
-  deck: () => {
-    const { deck } = richData({ cols: 4, rows: 3 });
-    return { answers: { '/deck-config': { configs: { deck }, rev: 2, savedAt: null, instanceRevs: {}, presets: [], keyPresets: [] } } };
-  },
+  // Laid wide, to fill a landscape tile.
+  deck: () => deckData('tile'),
   // A lived-in month: the grid and the upcoming list both have something on them.
   calendar: (now) => {
     const plan = [[-9, 18, 'Gym'], [-7, 10, 'Dentist'], [-5, 21, 'Stream night'], [-3, 9, 'Stand-up'], [-2, 15, 'Design review'], [0, 9, 'Stand-up'], [0, 15, 'Design review'], [1, 21, 'Stream night'], [2, 10, 'Parts delivery'], [3, 18, 'Gym'], [5, 12, 'Lunch with the team'], [6, 21, 'Stream night'], [8, 9, 'Stand-up'], [9, 16, 'Car service'], [11, 18, 'Gym'], [13, 21, 'Stream night'], [15, 11, 'Quarterly review'], [18, 20, 'Football night'], [20, 21, 'Stream night'], [22, 10, 'Dentist']];

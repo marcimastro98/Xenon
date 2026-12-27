@@ -205,7 +205,6 @@
 .is-phone .bm-card,
 .is-phone .discord-invite,
 .is-phone .gc-pill,
-.is-phone .deck-toast,
 .is-phone .wn-look {
   bottom: calc(var(--ph-dock-h, 64px) + var(--ph-bottom-lift, 0px) + 12px);
 }

@@ -236,9 +236,9 @@
 
 /* Deck's portaled profile/editor controls are authored as dark glass one by
    one. On the Comic paper tools they need the same ink edge as every other
-   command, including the dashed "Open on the PC" row from the report. */
+   command. */
 :root[data-style="comic"] :is(
-  .deck-pmenu-tool, .deck-pmenu-add, .deck-pmenu-clean,
+  .deck-pmenu-tool, .deck-pmenu-clean,
   .upd-close, .upd-btn,
   .deck-ed-close, .deck-ed-tab, .deck-ed-segbtn, .deck-ed-colorclear,
   .deck-ed-emoji, .deck-ed-appicon-btn, .deck-ed-btn, .deck-ed-preset-chip,
@@ -250,7 +250,6 @@
   border-color: var(--comic-rule);
   box-shadow: 1px 1px 0 var(--comic-pencil);
 }
-:root[data-style="comic"] .deck-pmenu-dot { background: var(--comic-pencil); }
 :root[data-style="comic"] .deck-pmenu-head ~ .deck-pmenu-head { border-color: var(--comic-rule); }
 :root[data-style="comic"] .upd-actions { border-color: var(--comic-rule); }
 :root[data-style="comic"] .upd-notes::-webkit-scrollbar-thumb { background: var(--comic-pencil); }

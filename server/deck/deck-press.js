@@ -27,9 +27,10 @@ const COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
 
 const stepsOf = (key) => triggerSteps(S.shortcutTrigger(key)).slice(0, MAX_STEPS);
 
-// Delays count: a key is what it does and when.
+// Delays and conditions count: a key is what it does and when. A step with no condition is written as
+// it always was, so a key agreed to before they existed stays agreed to.
 function fingerprint(list) {
-  const flat = list.map((s) => [Number(s.delayMs) || 0, canonical(s.action)]);
+  const flat = list.map((s) => [Number(s.delayMs) || 0, canonical(s.action), ...(s.when ? [s.when.source, !!s.when.not] : [])]);
   return crypto.createHash('sha256').update(JSON.stringify(flat)).digest('hex').slice(0, 32);
 }
 
@@ -46,11 +47,11 @@ function detailOf(action) {
   return text.length > DETAIL_MAX ? text.slice(0, DETAIL_MAX) + '...' : text;
 }
 
-// Every step, none left out: [{ type, label, detail }], label being an i18n key.
+// Every step, none left out: [{ type, label, detail, when? }], label and when being i18n keys.
 function describeSteps(list) {
   return list.map((s) => {
     const spec = actionSpec(s.action.type);
-    return { type: s.action.type, label: (spec && spec.labelKey) || '', detail: detailOf(s.action) };
+    return { type: s.action.type, label: (spec && spec.labelKey) || '', detail: detailOf(s.action), ...(s.when && { when: 'deck_when_' + (s.when.not ? 'not_' : '') + s.when.source }) };
   });
 }
 

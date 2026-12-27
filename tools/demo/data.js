@@ -239,7 +239,25 @@ window.__XD__ = (function () {
       ],
     },
 
-    discord: { connected: true, voice: { channel: 'General', mute: false, deaf: false, inputVolume: 88, outputVolume: 100 } },
+    discord: {
+      connected: true, login: 'you',
+      voice: {
+        ok: true, channel: { id: 'c1', name: 'General' }, selfId: 'me',
+        members: [
+          { id: 'u1', name: 'nova', speaking: true, mute: false, deaf: false },
+          { id: 'u2', name: 'kite', speaking: false, mute: false, deaf: false },
+          { id: 'u3', name: 'ember', speaking: false, mute: true, deaf: false },
+          { id: 'me', name: 'you', speaking: false, mute: false, deaf: false },
+        ],
+        mute: false, deaf: false, inputVolume: 88, outputVolume: 100, features: {},
+      },
+    },
+
+    // A scene on air, for the Deck's large OBS key.
+    obs: { connected: true, obsScene: 'Gameplay', obsStreaming: true, obsRecording: false, obsMutes: {} },
+    // What the steps of a Deck key wait on (GET /deck/states-now), as the rest of the demo shows it.
+    deckStates: { gameRunning: false, micMuted: false, speakerMuted: false, mediaPlaying: true, obsStreaming: true, obsRecording: false, recordingOn: false, replayOn: false, discordMuted: false, timerRunning: true },
+    obsPreview: { scene: 'Gameplay', image: cover('#23324f', '#f0b35a', '#1c5560', '#0f2e3a') },
 
     wavelink: { connected: false },
 

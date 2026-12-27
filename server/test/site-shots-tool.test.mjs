@@ -4,13 +4,16 @@
 // every scene asks only for tiles that exist and are on screen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { readFileSync } from './browser-source.mjs';
 import { runInNewContext } from 'node:vm';
 import { docsFile, injectShotScripts, startSite, DOCS_DIR } from '../../tools/site-shots/serve.mjs';
 import { SCENES, initScript, richData } from '../../tools/site-shots/scenes.mjs';
+import { DECKS } from '../../tools/deck-shots/decks.mjs';
 import { pickScenes, cropSelector } from '../../tools/site-shots/shoot.mjs';
 
+const { isSettled } = createRequire(import.meta.url)('../js/deck/key-size.js');
 const indexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const layoutVersion = Number(/const DASHBOARD_LAYOUT_VERSION = (\d+);/.exec(
   readFileSync(new URL('../js/settings/settings.js', import.meta.url), 'utf8'))[1]);
@@ -83,7 +86,12 @@ test('the invented data stays invented and in shape', () => {
   const perf = rich.perf();
   assert.equal(perf.frames.length, 120);
   assert.ok(perf.low1Fps < perf.avgFps && perf.low01Fps < perf.low1Fps);
-  assert.equal(rich.deck.profiles[0].root.pages[0].keys.length, rich.deck.cols * rich.deck.rows);
   for (const n of rich.notes.notes) assert.equal(typeof n.body, 'string');
+  for (const [name, make] of Object.entries(DECKS)) {
+    const deck = make();
+    const { keys } = deck.profiles[0].root.pages[0];
+    assert.equal(keys.length, deck.cols * deck.rows, name);
+    assert.ok(isSettled(keys, deck.cols, deck.rows), `${name}: a large key that does not fit where it is`);
+  }
   assert.ok(!JSON.stringify(rich).includes('—'), 'no em-dash in what the pictures show');
 });

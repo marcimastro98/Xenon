@@ -150,37 +150,4 @@ test('the Gaming page starts with a Deck of game keys, under the frame rate', ()
   assert.deepEqual([perf.x, perf.y, perf.w, perf.h], [0, 0, 8, 4]);
   assert.deepEqual([deck.x, deck.y, deck.w, deck.h], [0, 4, 8, 4], 'the Deck fills the column under it');
   assert.equal(presets.resolve('work', ALL).deck, null, 'no Deck, no keys');
-  const spec = presets.deckKeys('gaming', (k) => 'T:' + k);
-  assert.ok(spec.keys.length >= spec.cols * spec.rows, 'enough keys for the grid of the table: no gap');
-  assert.deepEqual(spec.keys.map((k) => k.triggers.tap.type).slice(0, 8), ['micMute', 'replay', 'record', 'screenshot', 'perfMode', 'stutterWhy', 'media', 'media'],
-    'what is pressed mid-game comes first');
-  assert.equal(new Set(spec.keys.map((k) => k.title)).size, spec.keys.length, 'every key its own');
-  assert.ok(!spec.keys.some((k) => k.triggers.tap.type.startsWith('discord')), 'no Discord keys on a PC without Discord');
-  const withDiscord = presets.deckKeys('gaming', null, { found: ['gaming', 'discord'] });
-  assert.deepEqual(withDiscord.keys.filter((k) => k.triggers.tap.type.startsWith('discord')).map((k) => k.triggers.tap.type), ['discordMute', 'discordDeafen']);
-  assert.ok(withDiscord.keys.every((k) => !('app' in k)), 'the sign stays in the table');
-  assert.ok(spec.keys.every((k) => k.kind === 'action' && k.title.startsWith('T:starter_deck_') && k.icon.type === 'builtin'));
-  spec.keys[0].triggers.tap.mode = 'mute';
-  assert.equal(presets.deckKeys('gaming').keys[0].triggers.tap.mode, 'toggle', 'a copy each time: the table never changes');
-  assert.equal(presets.deckKeys('nope'), null);
-});
-
-// The Deck's tile is never a grid of empty slots: the grid takes the keys there are, shaped like
-// the tile, and with fewer keys than room the keys get bigger instead.
-test('the Gaming Deck grid fills every slot it has', () => {
-  assert.deepEqual(presets.deckGrid({ cols: 4, rows: 3 }, 13), { cols: 4, rows: 3 }, 'room for 12 of 13: the tile as it is');
-  assert.deepEqual(presets.deckGrid({ cols: 6, rows: 2 }, 13), { cols: 6, rows: 2 }, 'a wide flat tile, a wide flat grid');
-  assert.deepEqual(presets.deckGrid({ cols: 5, rows: 4 }, 13), { cols: 4, rows: 3 }, 'room for 20, 13 keys: 12, shaped like the tile');
-  assert.deepEqual(presets.deckGrid({ cols: 5, rows: 4 }, 10), { cols: 3, rows: 3 }, '9 larger keys over 10 in half the tile');
-  assert.deepEqual(presets.deckGrid({ cols: 3, rows: 5 }, 13), { cols: 3, rows: 4 }, 'a tall tile, a tall grid');
-  assert.deepEqual(presets.deckGrid({ cols: 2, rows: 4 }, 2), { cols: 1, rows: 2 }, 'two keys in a tall tile stand one over the other');
-  assert.deepEqual(presets.deckGrid({ cols: 2, rows: 2 }, 2), { cols: 2, rows: 1 }, 'a tie goes to more keys, then the first found');
-  assert.deepEqual(presets.deckGrid({ cols: 8, rows: 1 }, 3), { cols: 3, rows: 1 });
-  assert.deepEqual(presets.deckGrid({ cols: 0, rows: NaN }, 0), { cols: 1, rows: 1 }, 'nonsense in, one key out');
-  for (const room of [{ cols: 2, rows: 2 }, { cols: 7, rows: 3 }, { cols: 3, rows: 6 }, { cols: 8, rows: 8 }]) {
-    for (let n = 1; n <= 15; n += 1) {
-      const g = presets.deckGrid(room, n);
-      assert.ok(g.cols * g.rows <= n && g.cols <= room.cols && g.rows <= room.rows, JSON.stringify({ room, n, g }));
-    }
-  }
 });

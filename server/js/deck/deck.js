@@ -27,7 +27,7 @@
   let deckDirtySeq = 0;                       // monotonic seq for outbox entries (ack matching)
   let lastServerRev = 0;                      // newest server-assigned store rev we've seen (GET ack / POST ack / SSE)
 
-  const { stateSnapshot, usesState, sliderLiveValue } = window.DeckLiveState;
+  const { stateSnapshot, usesState, sliderLiveValue, heldSteps } = window.DeckLiveState;
   // Every state-bound key drawn as on, whatever the state: only the Xenon
   // Maker's preview sets it (showView), to show the lit faces being designed.
   let previewLit = false;
@@ -44,19 +44,6 @@
   const editFits = new Map();          // instanceId -> pending rAF id
 
   const { tr, el, switchRow } = window.DeckParts;
-  // Inline SVGs for the docked now-playing transport (mirrors the chat mini-player).
-  const NP_SVG = {
-    prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6V6Zm3.5 6 8.5 6V6l-8.5 6Z"/></svg>',
-    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2V6ZM6 18l8.5-6L6 6v12Z"/></svg>',
-    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z"/></svg>',
-    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7V5Zm6 0h4v14h-4V5Z"/></svg>',
-  };
-  // Speaker glyphs for the Standby screen (mirrors the Volume panel icons): the
-  // idle screen shows the active output device + its volume instead of going blank.
-  const SPK_SVG = {
-    on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02ZM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77 0-4.28-2.99-7.86-7-8.77Z"/></svg>',
-    off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63Zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71ZM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3ZM12 4 9.91 6.09 12 8.18V4Z"/></svg>',
-  };
   // Faceplate icons: pencil (edit) and check (done).
   const MAKER_URL = 'https://xenon-app.com/maker/';
   const EDIT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/></svg>';
@@ -64,6 +51,7 @@
   // Bookmark glyph: "save this profile as a reusable preset".
   const SAVE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H5a2 2 0 0 0-2 2v16l9-4 9 4V5a2 2 0 0 0-2-2Z"/></svg>';
   const SHARE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 1 0-3-3c0 .24.04.47.09.7L8.04 9.81A2.99 2.99 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92Z"/></svg>';
+  const GRID_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h9v9H4zM15 4h5v5h-5zM15 11h5v9h-5zM4 15h9v5H4z"/></svg>';
   const PLUS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg>';
   const BOLT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6l1-8Z"/></svg>';
   const WINDOW_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2v9h16V6H4Z"/></svg>';
@@ -74,13 +62,13 @@
   } = window.DeckGridFit;
   const { deckLookFor, stampDeckLitCues, stampDeckAlpha, stampDeckMount } = window.DeckLookStamps;
 
-  const { THEME_ACCENT, renderKey } = window.DeckKeyCap({ paintLiveFace });
+  const { THEME_ACCENT, renderKey } = window.DeckKeyCap({ paintLiveFace, mountCard });
 
   const { buildTools } = window.DeckEditTools({ saveConfig, render, openDeckStyleModal });
 
   const {
     buildDeckStylePreview,
-  } = window.DeckStylePreview({ buildWellBg, renderKey, buildNowPlaying });
+  } = window.DeckStylePreview({ buildWellBg, renderKey, buildNowPlaying, fillStrip });
 
   // ── Outbox (linear persistence) ───────────────────────────────────
   // The SERVER owns the deck store and assigns every revision. The client never
@@ -174,6 +162,7 @@
     closeDeckStyleModal();                  // don't leave a portaled modal for a gone deck
     displayConfigs.delete(id);
     editWellSizes.delete(id);
+    window.DeckPageGrid.forget(id);
     const all = readStore();
     if (!(id in all)) return;
     delete all[id];
@@ -573,7 +562,7 @@
   // SDK widget's granted soundboard actions here (pack-relative clips only —
   // the caller gates the file shape). Same element cache, same panic stop.
   window.DeckSoundPlayer = { play: playDeckSound, stopAll: stopAllDeckSounds };
-  const { applyStateStyle, applyCycleFace } = window.DeckKeyFace;
+  const { safeIconSrc, fillGlyphIcon, applyStateStyle, applyCycleFace } = window.DeckKeyFace;
 
   const {
     tellDone, tt, flashError, lightingAction, sliderAction, onPointerRelease,
@@ -674,14 +663,14 @@
     if (!window.XenonToast || !info) return;
     window.XenonToast.show(window.DeckErrorText.menuFailed(info, tt));
   };
-  // Run a trigger's steps in order, pausing delayMs before each. A single action
-  // is one zero-delay step. Sequencing/delays are client-side; each step POSTs.
+  // Run a trigger's steps in order, pausing delayMs before each (one action = one step, no pause).
   // `gesture` ({type, state?}) tells a widget's handler how the key was pressed;
   // only a handler step carries it, and the server checks it again.
   // `tally.ran` turns true once any step worked, so a switch can tell a key that
   // did nothing from one where only a later step failed.
   async function runTrigger(trigger, gesture, tally) {
-    const steps = window.DeckActions.triggerSteps(trigger);
+    const steps = await heldSteps(window.DeckActions.triggerSteps(trigger));
+    if (!steps) { reportActionError('state_unknown'); return false; }
     let ok = true;
     for (const step of steps) {
       if (step.delayMs) await new Promise((r) => setTimeout(r, step.delayMs));
@@ -760,10 +749,6 @@
     };
     node.addEventListener('pointerup', end);
     node.addEventListener('pointercancel', end);
-    // Seed from the current snapshot so the fader doesn't paint at 0; targets
-    // with no live feed start centred (the first drag takes over from there).
-    const seed = sliderLiveValue(slider);
-    paintSlider(node, seed !== null ? seed : 50);
   }
 
   // Reposition idle sliders when live values arrive (never mid-drag, and never
@@ -970,139 +955,6 @@
     });
   }
 
-  // Edit-mode interactions for a PLACED key: a quick-delete badge, drag-to-reorder
-  // (drop on another slot to swap; drop on an empty slot to move there), and a plain
-  // tap to open the editor. A small movement threshold separates a tap from a drag.
-  function bindEditKey(tile, instanceId, navCtx, slotIndex, key, node) {
-    bindPressFeedback(node);
-    // A key's icon and background are <img>, and an image is natively draggable: the
-    // browser's own drag starts, swallows the pointer stream and the cap never moves.
-    // The images opt out individually; this catches anything draggable added later.
-    node.addEventListener('dragstart', (e) => e.preventDefault());
-
-    // Quick-delete badge (top-left). Its own pointerdown is swallowed so it never
-    // starts a drag or the cap's press depression.
-    const del = el('button', 'deck-key-del');
-    del.type = 'button';
-    del.title = tr('deck_edit_delete', 'Elimina');
-    del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>';
-    del.addEventListener('pointerdown', (e) => e.stopPropagation());
-    del.addEventListener('click', (e) => {
-      e.stopPropagation();
-      saveConfig(instanceId, window.DeckModel.setKeyAt(getConfig(instanceId), navCtx, slotIndex, null));
-      render(tile, instanceId);
-    });
-    node.appendChild(del);
-
-    const THRESH = 7;
-    let pid = null, downX = 0, downY = 0, dragging = false, moved = false, clone = null, ox = 0, oy = 0;
-    // Which neighbouring pages can actually take this key, answered ONCE when the drag
-    // starts (the config cannot change mid-drag) instead of on every pointermove — the
-    // check normalizes the whole config, which is far too much for the move path.
-    let canDropPage = { '-1': false, '1': false };
-
-    // ONE hit test per pointermove for both drop targets: a slot in THIS deck, or a
-    // pager arrow (drop there to carry the key onto the neighbouring page). Elements
-    // outside the tile are skipped, which also discards the drag clone — it lives in
-    // <body> and sits under the finger on every single move.
-    const dropUnder = (x, y) => {
-      for (const elx of document.elementsFromPoint(x, y)) {
-        if (!elx.closest || !tile.contains(elx)) continue;
-        const k = elx.closest('.deck-key');
-        if (k && k.dataset.slot != null) return { slot: k };
-        const arrow = elx.closest('.deck-arrow');
-        if (arrow && !arrow.disabled) return { arrow, dir: arrow.classList.contains('deck-prev') ? -1 : 1 };
-      }
-      return {};
-    };
-    const clearDrop = () => tile.querySelectorAll('.is-drop').forEach((n) => n.classList.remove('is-drop'));
-    // The drag clone is appended to <body>, which on the Xeneon Edge sits inside an
-    // <html> with CSS `zoom` applied (fractional-DPR compensation). `zoom` magnifies
-    // a descendant's inline px, so client-space coordinates (clientX/Y, getBoundingClientRect)
-    // must be divided by the zoom factor when written to the clone, or it drifts away
-    // from the finger. On desktop (zoom = 1) this is a no-op.
-    const zoom = () => (window.__pageZoom && window.__pageZoom > 0) ? window.__pageZoom : 1;
-    const startDrag = (e) => {
-      dragging = true;
-      node.classList.add('is-dragging');
-      const cfg = getConfig(instanceId);
-      canDropPage = {
-        '-1': window.DeckModel.canMoveKeyToPage(cfg, navCtx, slotIndex, navCtx.pageIndex - 1),
-        '1': window.DeckModel.canMoveKeyToPage(cfg, navCtx, slotIndex, navCtx.pageIndex + 1),
-      };
-      const r = node.getBoundingClientRect();
-      const z = zoom();
-      ox = e.clientX - r.left; oy = e.clientY - r.top;          // offset stays in client space
-      clone = node.cloneNode(true);
-      clone.classList.add('deck-drag-clone');
-      clone.classList.remove('is-editing', 'is-dragging');
-      const cdel = clone.querySelector('.deck-key-del'); if (cdel) cdel.remove();
-      // Body-level clone: re-supply the deck-scoped sizing vars (the cell edge = the
-      // node's width) and the resolved radius so it matches outside the deck subtree.
-      // Sizes/positions are divided by the zoom so the magnified inline px land right.
-      clone.style.setProperty('--deck-cell', (r.width / z) + 'px');
-      clone.style.setProperty('--deck-key-min', (r.width / z) + 'px');
-      clone.style.borderRadius = getComputedStyle(node).borderRadius;
-      Object.assign(clone.style, { position: 'fixed', left: (r.left / z) + 'px', top: (r.top / z) + 'px', width: (r.width / z) + 'px', height: (r.height / z) + 'px', margin: '0' });
-      document.body.appendChild(clone);
-    };
-    const moveClone = (e) => {
-      const z = zoom();
-      clone.style.left = ((e.clientX - ox) / z) + 'px';
-      clone.style.top = ((e.clientY - oy) / z) + 'px';
-      clearDrop();
-      const hit = dropUnder(e.clientX, e.clientY);
-      if (hit.slot && hit.slot !== node) hit.slot.classList.add('is-drop');
-      else if (hit.arrow && canDropPage[hit.dir]) hit.arrow.classList.add('is-drop');
-    };
-    const endDrag = (e) => {
-      if (clone) { clone.remove(); clone = null; }
-      clearDrop();
-      node.classList.remove('is-dragging');
-      if (!dragging) return;
-      dragging = false;
-      const hit = dropUnder(e.clientX, e.clientY);
-      if (hit.arrow && canDropPage[hit.dir]) {
-        // Dropped on a pager arrow: the key moves to the neighbouring page and the
-        // deck follows it there, so the drop stays visible instead of vanishing.
-        const to = navCtx.pageIndex + hit.dir;
-        saveConfig(instanceId, window.DeckModel.moveKeyToPage(getConfig(instanceId), navCtx, slotIndex, to));
-        navOf(instanceId).pageIndex = to;
-      } else {
-        const to = hit.slot ? parseInt(hit.slot.dataset.slot, 10) : NaN;
-        if (Number.isInteger(to) && to !== slotIndex) {
-          saveConfig(instanceId, window.DeckModel.swapKeysAt(getConfig(instanceId), navCtx, slotIndex, to));
-        }
-      }
-      render(tile, instanceId);   // rebuild (also clears any transient drag state)
-    };
-
-    node.addEventListener('pointerdown', (e) => {
-      if (e.button != null && e.button > 0) return;
-      pid = e.pointerId; downX = e.clientX; downY = e.clientY; moved = false;
-      // Capture on the way DOWN, not once the drag starts: the drag only starts on the
-      // first pointermove past the threshold, and a fast flick can leave the cap before
-      // that move is delivered — no move on the node, no drag, the key stays put. The
-      // badge stops propagation, so its own press never reaches here and never captures.
-      try { node.setPointerCapture(e.pointerId); } catch { /* capture unsupported */ }
-    });
-    node.addEventListener('pointermove', (e) => {
-      if (pid == null || e.pointerId !== pid) return;
-      if (!dragging && (Math.abs(e.clientX - downX) > THRESH || Math.abs(e.clientY - downY) > THRESH)) {
-        moved = true; startDrag(e);
-      }
-      if (dragging) { e.preventDefault(); e.stopPropagation(); moveClone(e); }   // also blocks the pager swipe
-    });
-    const up = (e) => { if (pid != null && e.pointerId === pid) { endDrag(e); pid = null; } };
-    node.addEventListener('pointerup', up);
-    node.addEventListener('pointercancel', up);
-
-    node.addEventListener('click', (e) => {
-      if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; return; }
-      openEditor(tile, instanceId, navCtx, slotIndex, key);
-    });
-  }
-
   // Build a single, non-interactive key cap for the editor's live preview. The raw
   // key is run through the SAME normalization as persistence (so the preview shows
   // exactly what will be saved), then rendered with renderKey. `look` carries the
@@ -1112,18 +964,31 @@
     const M = window.DeckModel;
     let key = null;
     try {
-      const c = M.normalizeDeckConfig({ cols: 1, rows: 1, profiles: [{ id: 'p', name: 'P', root: { pages: [{ keys: [rawKey] }] } }], activeProfile: 'p' });
+      const c = M.normalizeDeckConfig({ cols: 4, rows: 4, profiles: [{ id: 'p', name: 'P', root: { pages: [{ keys: [rawKey] }] } }], activeProfile: 'p' });
       key = c.profiles[0].root.pages[0].keys[0];
     } catch { key = null; }
     const root = el('div', 'deck-root deck-ed-preview-root');
     root.dataset.capstyle = (look && look.capStyle) || 'lcd';
     root.dataset.shape = (look && look.keyShape) || 'rounded';
     stampDeckLitCues(root, look);
-    root.appendChild(renderKey(key, Object.assign({ themeColors: !!(look && look.themeColors) }, opts)));   // pure visual node (no interaction bound)
+    const node = renderKey(key, Object.assign({ themeColors: !!(look && look.themeColors) }, opts));
+    window.DeckPageGrid.place(node, { x: 0, y: 0, ...window.DeckKeySize.spanOf(key) });
+    root.appendChild(node);   // pure visual node (no interaction bound)
     return root;
   }
 
   const { crumbLabel, listProfiles } = window.DeckProfileNames;
+
+  // The cards of the large keys and the strip under the keys (js/deck/live-cards.js, now-strip.js).
+  const live = window.DeckLiveCards({ el, tr, safeIconSrc, fillGlyphIcon, stateSnapshot });
+  function mountCard(node, key) { live.mount(node, key); }
+  function buildNowPlaying(mediaStyle, themeColors) { return live.strip.build(mediaStyle, themeColors); }
+  function fillStrip(root) { live.strip.fill(root); }
+  const { fill: applyDeckMediaInto, fillAll: applyDeckMedia } = live.strip;
+  const { bindEditKey } = window.DeckEditKey({ saveConfig, render, openEditor, getConfig, navOf, tr, el, bindPressFeedback, wellContentSize });
+  const { applyGenesisDeck, applyAiDeck } = window.DeckMadeDecks({ durableConfig, getConfig, saveConfig, navOf, renderAll, showDeckToast, forgetForeground, tr });
+  const readyMade = window.DeckReadyMade({ el, tr });
+  const profileTabs = window.DeckProfileTabs({ el, tr });
 
   // Downscale a picked decoration image (shared rasterToCanvas core, utils/time-and-format.js)
   // to a data: URL for the deck config. A moving picture keeps moving, as in
@@ -1420,8 +1285,6 @@
     deckStyleCtx = { tile, instanceId, flush: () => { if (livePending) { const f = livePending; livePending = null; f(); } } };
   }
 
-  // The docked now-playing transport — mirrors the chat mini-player. Buttons drive
-  // the shared media session via mediaAction(); content filled by applyDeckMediaInto.
   // A normalized {c1,c2,angle} gradient → a CSS linear-gradient(). Delegates to
   // the tile serializer (js/look/decor-bg.js, loaded wherever deck.js is) — one CSS
   // form for tiles and Deck, so they can't drift.
@@ -1513,105 +1376,6 @@
     }
     return wl;
   }
-  function buildNowPlaying(mediaStyle, themeColors) {
-    const np = el('div', 'deck-np is-idle');   // always mounted; idle until media plays
-    // Theme colours tint the strip with the accent unless it has a colour of its own.
-    if (themeColors && !(mediaStyle && mediaStyle.accent)) {
-      np.style.setProperty('--deck-np-accent', THEME_ACCENT);
-      np.classList.add('has-accent');
-    }
-    // Optional user styling of the strip: an accent tint and/or a custom backdrop
-    // picture (an underlay behind the album backdrop, so it shows in standby too).
-    if (mediaStyle) {
-      if (mediaStyle.accent) { np.style.setProperty('--deck-np-accent', mediaStyle.accent); np.classList.add('has-accent'); }
-      const g = deckGradCss(mediaStyle.grad);
-      if (mediaStyle.src || g) {
-        np.classList.add('has-userbg');
-        const ub = el('div', 'deck-np-userbg');
-        const img = cssUrl(mediaStyle.src);
-        ub.style.backgroundImage = [g, img].filter(Boolean).join(', ');   // gradient over image
-        if (g && img) { ub.style.backgroundSize = 'cover, cover'; ub.style.backgroundPosition = 'center'; }
-        const dim = (mediaStyle.dim != null) ? mediaStyle.dim : (mediaStyle.src ? 40 : 0);
-        ub.style.setProperty('--deck-np-userdim', String(dim / 100));
-        np.appendChild(ub);
-      }
-    }
-    np.appendChild(el('div', 'deck-np-bg'));   // blurred album backdrop = the "screen" colour
-    const cover = el('div', 'deck-np-cover');
-    const spk = el('div', 'deck-np-spk');      // speaker glyph shown in the idle/standby face
-    spk.innerHTML = SPK_SVG.on;
-    cover.appendChild(spk);
-    np.appendChild(cover);
-    const info = el('div', 'deck-np-info');
-    info.appendChild(el('div', 'deck-np-title', tr('deck_np_standby', 'Standby')));
-    info.appendChild(el('div', 'deck-np-artist', ''));
-    np.appendChild(info);
-    const actions = el('div', 'deck-np-actions');
-    const mk = (cls, svg, action, title) => {
-      const b = el('button', 'deck-np-btn' + cls); b.type = 'button'; b.title = title; b.innerHTML = svg;
-      b.addEventListener('click', (e) => { e.stopPropagation(); if (typeof mediaAction === 'function') mediaAction(action); });
-      return b;
-    };
-    actions.appendChild(mk('', NP_SVG.prev, 'previous', tr('tip_prev', 'Precedente')));
-    const playBtn = mk(' primary', NP_SVG.play, 'playpause', tr('tip_play', 'Play/Pausa'));
-    playBtn.dataset.npPlay = '1';
-    actions.appendChild(playBtn);
-    actions.appendChild(mk('', NP_SVG.next, 'next', tr('tip_next', 'Successivo')));
-    np.appendChild(actions);
-    // Standby-only volume meter (the output device's master level).
-    const vol = el('div', 'deck-np-vol');
-    vol.appendChild(el('div', 'deck-np-vol-fill'));
-    np.appendChild(vol);
-    return np;
-  }
-
-  // Fill one deck instance's now-playing screen from the global media + audio state.
-  // The screen is always mounted (so the cap grid never reflows); it shows the track
-  // when playing and a Standby face (output device + volume) when nothing plays.
-  function applyDeckMediaInto(tile) {
-    const np = tile.querySelector('.deck-np');
-    if (!np) return;
-    const playing = typeof hasActiveMedia === 'function' && hasActiveMedia();
-    const cover = np.querySelector('.deck-np-cover');
-    const bg = np.querySelector('.deck-np-bg');
-    const title = np.querySelector('.deck-np-title');
-    const artist = np.querySelector('.deck-np-artist');
-    const playBtn = np.querySelector('[data-np-play]');
-    // The screen stays mounted (so the cap grid never reflows); when nothing plays it
-    // drops to a useful "standby" face showing the active output device + its volume.
-    np.classList.toggle('is-idle', !playing);
-    if (!playing) {
-      np.classList.remove('has-cover');
-      if (cover) { cover.classList.remove('has-image'); cover.style.backgroundImage = ''; }
-      if (bg) bg.style.backgroundImage = '';
-      const ad = (typeof audioData !== 'undefined' && audioData && audioData.speaker) ? audioData.speaker : null;
-      const muted = ad ? !!ad.muted : false;
-      const v = ad && Number.isFinite(Number(ad.volume)) ? Math.max(0, Math.min(100, Math.round(Number(ad.volume)))) : null;
-      const devName = (ad && (ad.name || ad.label)) || tr('deck_np_standby', 'Standby');
-      np.classList.toggle('is-muted', muted);
-      const spk = np.querySelector('.deck-np-spk');
-      if (spk) spk.innerHTML = muted ? SPK_SVG.off : SPK_SVG.on;
-      if (title) title.textContent = devName;
-      if (artist) artist.textContent = muted ? tr('deck_np_muted', 'Muto') : (v != null ? v + '%' : tr('deck_np_standby', 'Standby'));
-      const fill = np.querySelector('.deck-np-vol-fill');
-      if (fill) fill.style.width = (muted || v == null ? 0 : v) + '%';
-      if (playBtn) playBtn.innerHTML = NP_SVG.play;
-      return;
-    }
-    np.classList.remove('is-muted');
-    const md = (typeof mediaData !== 'undefined' && mediaData) || {};
-    const thumb = md.thumbnail || '';
-    np.classList.toggle('has-cover', !!thumb);
-    if (cover) { cover.classList.toggle('has-image', !!thumb); cover.style.backgroundImage = thumb ? 'url("' + thumb + '")' : ''; }
-    if (bg) bg.style.backgroundImage = thumb ? 'url("' + thumb + '")' : '';
-    if (title) title.textContent = (typeof cleanTitle === 'function' ? cleanTitle(md.title) : md.title) || tr('media_unknown_title', '');
-    if (artist) artist.textContent = md.artist || md.album || '';
-    if (playBtn) playBtn.innerHTML = md.playbackStatus === 'Playing' ? NP_SVG.pause : NP_SVG.play;
-  }
-  function applyDeckMedia() {
-    document.querySelectorAll('[data-dashboard-widget="deck"]').forEach(applyDeckMediaInto);
-  }
-
   // Defer the first-paint auto-fit to the next frames, so the deck measures the
   // tile at its SETTLED size (after the dashboard layout pass runs fitGridHeights).
   // Double rAF lands after GridStack has applied the cell height; measuring then
@@ -1626,10 +1390,10 @@
         const cur = getConfig(instanceId);
         if (navOf(instanceId).editing || isLayoutEditing()) return;
         const fitted = cur.autoFit ? applyAutoGrid(tile, instanceId, cur) : flowFor(cur, tile.querySelector('.deck-well'));   // a starter Deck's keys take the tile's shape
-        if (!sameGridShape(fitted, cur)) {
-          saveConfigDisplay(instanceId, fitted);   // render-only; never drifts the durable grid
-          render(tile, instanceId);
-        }
+        const other = window.DeckPageGrid.measure(instanceId, tile.querySelector('.deck-well'), wellContentSize);
+        if (!sameGridShape(fitted, cur)) saveConfigDisplay(instanceId, fitted);   // render-only; never drifts the durable grid
+        else if (!other) return;
+        render(tile, instanceId);
       });
       firstPaintFits.set(instanceId, raf2);
     });
@@ -1677,7 +1441,7 @@
     if (old) { old.cancel(); resizeObservers.delete(instanceId); }
     if (state.editing || isLayoutEditing() || typeof ResizeObserver === 'undefined') return;
     const cfg = getConfig(instanceId);
-    if (!cfg.autoFit) return;
+    if (!cfg.autoFit && !window.DeckModel.isArranged(window.DeckModel.resolveView(cfg, { profileId: state.volatileProfile || cfg.activeProfile, path: state.path }).profile)) return;
     const well = tile.querySelector('.deck-well');
     if (!well) return;
     let raf = 0, disposed = false, lastW = well.clientWidth, lastH = well.clientHeight;
@@ -1699,6 +1463,7 @@
         if (Math.abs(w - lastW) < 4 && Math.abs(h - lastH) < 4) return;
         lastW = w; lastH = h;
         const cur = getConfig(instanceId);
+        if (window.DeckPageGrid.measure(instanceId, g, wellContentSize)) { render(tile, instanceId); return; }
         if (!cur.autoFit) return;
         const next = applyAutoGrid(tile, instanceId, cur);   // same fill algorithm as first-paint
         if (sameGridShape(next, cur)) return;  // no change after fill
@@ -1772,8 +1537,9 @@
     stampDeckAlpha(root, look);
     stampDeckLitCues(root, look);
     const shownGrid = window.DeckModel.gridOf(cfg, shownProfile);
-    root.style.setProperty('--deck-cols', shownGrid.cols);
-    [root, tile.closest('.grid-stack-item')].forEach((n) => { n?.style.setProperty('--deck-rows', String(shownGrid.rows)); });   // the item's: the phone's tile floor (PhoneView.css)
+    const plan = window.DeckPageGrid.plan(instanceId, view.page, shownGrid, window.DeckModel.isArranged(view.profile), state.asSaved ? 'saved' : state.editing ? 'edit' : 'view');
+    root.style.setProperty('--deck-cols', plan.cols);
+    [root, tile.closest('.grid-stack-item')].forEach((n) => { n?.style.setProperty('--deck-rows', String(plan.rows)); });   // the item's: the phone's tile floor (PhoneView.css)
     root.style.setProperty('--deck-key-min', keyMinFor(cfg) + 'px');
     // Suppress the browser's long-press / right-click context menu on the deck so
     // a press-and-hold triggers OUR hold gesture instead of the native menu.
@@ -1790,18 +1556,14 @@
     // At the profile root the crumb is a switcher: tap to open the profile menu.
     // Inside a folder it stays a plain breadcrumb (the back button handles nav).
     if (state.path.length === 0) {
-      const crumbBtn = el('button', 'deck-crumb deck-crumb-btn' + (state.profileMenu ? ' is-open' : ''));
-      crumbBtn.type = 'button';
-      crumbBtn.appendChild(el('span', 'deck-crumb-text', crumbLabel(cfg, state)));
-      crumbBtn.appendChild(el('span', 'deck-crumb-caret', '▾'));
-      crumbBtn.title = tr('deck_profiles', 'Profili');
-      crumbBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        state.profileMenu = !state.profileMenu;
-        if (!state.profileMenu) state.renamingProfile = null;
-        render(tile, instanceId);
-      });
-      bar.appendChild(crumbBtn);
+      bar.appendChild(profileTabs.build(cfg.profiles, shownProfile, !!state.profileMenu, {
+        onMenu: () => {
+          state.profileMenu = !state.profileMenu;
+          if (!state.profileMenu) state.renamingProfile = null;
+          render(tile, instanceId);
+        },
+        onPick: (id) => pickProfile(tile, instanceId, id),
+      }));
     } else {
       bar.appendChild(el('span', 'deck-crumb', crumbLabel(cfg, state)));
     }
@@ -1818,7 +1580,8 @@
     edit.type = 'button';
     if (state.editing) edit.classList.add('is-on');
     edit.innerHTML = state.editing ? DONE_SVG : EDIT_SVG;
-    edit.title = state.editing ? 'done' : 'edit';
+    edit.title = state.editing ? tr('deck_style_done', 'Fatto') : tr('deck_edit_keys', 'Modifica i tasti');
+    edit.setAttribute('aria-label', edit.title); if (state.editing) edit.append(edit.title);
     edit.addEventListener('click', () => { state.editing = !state.editing; render(tile, instanceId); });
     bar.appendChild(edit);
 
@@ -1852,12 +1615,15 @@
     // classic look when unset).
     const wl = buildWellBg(look.wellImage);
     if (wl) { well.classList.add('has-bgimg'); well.appendChild(wl); }
-    const grid = el('div', 'deck-grid');
-    view.page.keys.forEach((key, slotIndex) => {
+    const grid = el('div', 'deck-grid' + (plan.large ? ' has-large' : ''));
+    plan.cells.forEach((cell) => {
+      const { key, slot: slotIndex } = cell;
       const node = renderKey(key, { themeColors: look.themeColors });
+      window.DeckPageGrid.place(node, cell);
+      if (key?.kind === 'slider') paintSlider(node, sliderLiveValue(key.slider) ?? 50);   // a target with no live feed starts centred
+      node.dataset.slot = slotIndex;             // drop target for drag-to-reorder; the Maker's preview reads it too
       if (state.editing) {
         node.classList.add('is-editing');
-        node.dataset.slot = slotIndex;           // drop target for drag-to-reorder
         if (!key) {
           node.classList.add('is-add'); node.textContent = '+';
           node.addEventListener('click', () => openEditor(tile, instanceId, navCtx, slotIndex, key));
@@ -1884,11 +1650,16 @@
       grid.appendChild(node);
     });
     well.appendChild(grid);
+    if (!state.editing && readyMade.canOffer() && !isLayoutEditing() && !onScreenLayer() && !countConfigKeys(cfg)) well.appendChild(readyMade.invite(instanceId));
     device.appendChild(well);
     const goPage = (i) => { state.pageIndex = i; render(tile, instanceId); };
     if (view.pageCount > 1 && !state.editing) {
-      const keysOf = (pageIndex) => window.DeckModel.resolveView(cfg, { ...navCtx, pageIndex }).page.keys;
-      window.DeckPageSwipe.bind(well, { index: view.pageIndex, count: view.pageCount, keysOf, draw: (key) => renderKey(key, { themeColors: look.themeColors }), go: goPage });
+      const pageAt = (pageIndex) => window.DeckModel.resolveView(cfg, { ...navCtx, pageIndex }).page;
+      window.DeckPageSwipe.bind(well, {
+        index: view.pageIndex, count: view.pageCount, go: goPage,
+        keyOf: (node) => view.page.keys.find((key) => key && key.id === node.dataset.keyId),
+        fill: (beside, pageIndex) => window.DeckPageGrid.fill(beside, instanceId, pageAt(pageIndex), shownGrid, plan.large, (key) => renderKey(key, { themeColors: look.themeColors })),
+      });
     }
 
     // Footer: arrows + page dots (only when more than one page, or in edit mode)
@@ -1902,7 +1673,7 @@
       next.addEventListener('click', () => goPage(Math.min(view.pageCount - 1, view.pageIndex + 1)));
       foot.appendChild(prev); foot.appendChild(dots); foot.appendChild(next);
       if (state.editing) {
-        const addPg = el('button', 'deck-arrow'); addPg.type = 'button'; addPg.innerHTML = PLUS_SVG; addPg.title = tr('deck_addpage', 'add page');
+        const addPg = el('button', 'deck-arrow deck-addpage'); addPg.type = 'button'; addPg.innerHTML = PLUS_SVG; addPg.append(tr('deck_addpage', 'add page'));
         addPg.addEventListener('click', () => {
           const cfg2 = getConfig(instanceId);
           saveConfig(instanceId, window.DeckModel.addPageAt(cfg2, navCtx));
@@ -1922,10 +1693,9 @@
       device.appendChild(foot);
     }
 
-    // Now-playing dock (optional). Hidden while editing: it steals vertical
-    // space the edit grid needs for touch-sized caps, and it isn't editable —
-    // the "Musica" toolbar pill still shows/toggles the setting.
-    if (cfg.showMedia && !state.editing) { device.appendChild(buildNowPlaying(look.mediaStyle, look.themeColors)); device.classList.add('has-np'); }
+    // The Now strip (optional). While editing it is only looked at, and a tile too short for it
+    // and the keys leaves it out (DeckPanelNow.css).
+    if (cfg.showMedia) { device.appendChild(buildNowPlaying(look.mediaStyle, look.themeColors)); device.classList.toggle('has-np', !state.editing); }
 
     root.appendChild(device);
     tile.appendChild(root);
@@ -2037,6 +1807,17 @@
     profileMenuEl = null;   // first: removing a focused name field blurs it, and that is not the person leaving it
     old?.remove();
     profileMenuOwner = null;
+  }
+
+  // A profile chosen by hand, from the header or its list: it wins over the automatic switch.
+  function pickProfile(tile, instanceId, profileId) {
+    const state = navOf(instanceId);
+    const cur = getConfig(instanceId);
+    state.volatileProfile = undefined;
+    if (profileId !== cur.activeProfile) saveConfig(instanceId, window.DeckModel.setActiveProfile(cur, profileId));
+    state.path = []; state.pageIndex = 0;
+    closeProfileMenu(state, instanceId);
+    render(tile, instanceId);
   }
 
   // Tear down the outside-click / Escape dismiss handlers (if armed) and drop the
@@ -2177,23 +1958,12 @@
         return;
       }
       const pick = el('button', 'deck-pmenu-pick'); pick.type = 'button';
-      pick.appendChild(el('span', 'deck-pmenu-dot'));
       pick.appendChild(el('span', 'deck-pmenu-name', p.name));
       if ((nameUses.get(String(p.name || '').toLowerCase()) || 0) > 1) {
         pick.appendChild(el('span', 'deck-pmenu-count', String(countProfileKeys(p))));
       }
-      pick.addEventListener('click', () => {
-        // Read the store once: checking the captured cfg but mutating a fresh
-        // read could act on two different versions of the config.
-        const cur = getConfig(instanceId);
-        state.volatileProfile = undefined;   // a manual pick always wins over auto-switch
-        if (p.id !== cur.activeProfile) {
-          saveConfig(instanceId, window.DeckModel.setActiveProfile(cur, p.id));
-          state.path = []; state.pageIndex = 0;
-        }
-        closeProfileMenu(state, instanceId);
-        render(tile, instanceId);
-      });
+      if (row.classList.contains('active')) pick.insertAdjacentHTML('beforeend', DONE_SVG);
+      pick.addEventListener('click', () => pickProfile(tile, instanceId, p.id));
 
       // The pencil opens the row: its name, and what can be done with it.
       const tools = el('div', 'deck-pmenu-tools');
@@ -2218,6 +1988,12 @@
       state.renamingProfile = next.activeProfile;   // jump straight into naming the new profile
       render(tile, instanceId);
     }));
+    if (readyMade.canOffer()) {
+      menu.appendChild(menuButton('deck-pmenu-add deck-pmenu-new', GRID_SVG, tr('deck_ready_title', 'Deck pronti'), () => {
+        closeProfileMenu(state, instanceId);
+        readyMade.open(instanceId);
+      }));
+    }
     // Smart Profiles: configure app → profile auto-switch rules for this deck.
     const smart = menuButton('deck-pmenu-add deck-pmenu-new', BOLT_SVG, tr('deck_autoswitch_title', 'Profili smart'), () => {
       closeProfileMenu(state, instanceId);
@@ -2347,7 +2123,7 @@
     const lookCfg = getConfig(instanceId);
     const look = deckLookFor(lookCfg, navCtx.profileId);
     const put = (rawKey) => {
-      saveConfig(instanceId, window.DeckModel.setKeyAt(getConfig(instanceId), navCtx, slotIndex, rawKey));
+      saveConfig(instanceId, window.DeckModel.putKeyAt(getConfig(instanceId), navCtx, slotIndex, rawKey));
       render(tile, instanceId);
     };
     window.DeckEditor.open({
@@ -2778,6 +2554,7 @@
   // rendered via a per-instance volatile flag; the durable activeProfile (and
   // the ops outbox) is never touched. A manual profile pick clears the flag.
   let lastForegroundProc = null;
+  function forgetForeground() { lastForegroundProc = null; }   // the next push is read against the new rules
   function onForegroundProcess(proc) {
     const p = String(proc == null ? '' : proc).toLowerCase().replace(/\.exe$/, '');
     if (p === lastForegroundProc) return;   // status pushes every 3s — only act on change
@@ -2831,196 +2608,8 @@
       switched++;
     }
     if (!matchedName) return { ok: false, error: 'not_found', name };
-    if (switched > 0) showDeckToast('✦ ' + matchedName);
+    if (switched > 0) showDeckToast(tr('deck_profile_now', '{name}').replace('{name}', matchedName));
     return { ok: true, switched, name: matchedName };
-  }
-
-  // Genesis: create an AI-composed profile (new keys, grid sized to fit) on the
-  // requested deck instance and switch to it. `spec.instanceId` targets the deck
-  // tile on the page Genesis just composed (a duplicated copy gets its own id),
-  // so the user's already-configured deck on another page is never touched.
-  // `spec.keys` are raw key objects already mapped and action-validated by
-  // genesis.js; normalizeDeckConfig re-validates everything before persisting.
-  function applyGenesisDeck(spec) {
-    const M = window.DeckModel;
-    if (!M || !spec || !Array.isArray(spec.keys) || !spec.keys.length) return false;
-    const instanceId = (typeof spec.instanceId === 'string' && spec.instanceId) ? spec.instanceId : 'deck';
-    const rawKeys = spec.keys.slice(0, 32);
-    // Grid shape: honour the model's cols×rows when sane, else derive a balanced
-    // grid from the key count (4 → 2x2, 6 → 3x2, 8 → 4x2, …).
-    const n = rawKeys.length;
-    const autoRows = n <= 3 ? 1 : n <= 8 ? 2 : 3;
-    const autoCols = Math.ceil(n / autoRows);
-    const clampDim = (v, fb) => { const x = Math.round(Number(v)); return Number.isFinite(x) && x >= 1 ? Math.min(8, x) : fb; };
-    let wantCols = clampDim(spec.cols, autoCols);
-    let wantRows = clampDim(spec.rows, autoRows);
-    // An absurd shape for the key count (e.g. 1×1 with 24 keys → 24 one-key
-    // pages) falls back to the derived balanced grid; at most ~3 pages.
-    if (wantCols * wantRows * 3 < n) { wantCols = autoCols; wantRows = autoRows; }
-    // Work on this instance's own durable config (never the render-only auto-fit
-    // override). Grids are per-profile: only the NEW profile gets the AI's shape,
-    // so existing profiles keep their exact layout untouched.
-    const cfg = durableConfig(instanceId);
-    // A pristine deck (no key placed in any profile — e.g. the fresh copy on a
-    // Genesis page) gets the AI profile as its ONLY one, instead of keeping an
-    // empty "Profile 1" alongside. A configured deck keeps all its profiles.
-    const hasAnyKey = cfg.profiles.some(p =>
-      (p.root && Array.isArray(p.root.pages) ? p.root.pages : []).some(pg =>
-        (Array.isArray(pg.keys) ? pg.keys : []).some(Boolean)));
-    let next = M.addProfile(cfg, spec.profile);
-    if (!hasAnyKey) {
-      const keepId = next.activeProfile;
-      next.profiles = next.profiles.filter(p => p.id === keepId);
-      next = M.normalizeDeckConfig(next);
-      next.activeProfile = keepId;
-    }
-    const prof = next.profiles.find(p => p.id === next.activeProfile);
-    if (!prof) return false;
-    prof.cols = wantCols;
-    prof.rows = wantRows; if (spec.fit === false) prof.flow = true;   // a starter Deck: its keys take each screen's shape
-    const slots = wantCols * wantRows;
-    const pages = [];
-    for (let i = 0; i < rawKeys.length; i += slots) pages.push({ keys: rawKeys.slice(i, i + slots) });
-    prof.root = { pages }; if (spec.look && typeof spec.look === 'object') prof.look = spec.look; // a preset brings its own look; the save below normalizes it
-    saveConfig(instanceId, M.normalizeDeckConfig(spec.fit === false && !hasAnyKey ? { ...next, autoFit: false } : next)); // fit:false = a pristine deck keeps the shape, keys fill the tile
-    const state = navOf(instanceId);
-    state.path = []; state.pageIndex = 0;
-    renderAll();
-    showDeckToast('✦ ' + prof.name);
-    return true;
-  }
-
-  // Action types the assistant may not put on a key (see applyAiDeck).
-  const AI_DECK_REFUSED = new Set(['runScript', 'typeText', 'webhook']);
-
-  // AI-composed deck (the configure_deck tool): unlike Genesis' curated enum,
-  // this accepts the FULL action catalog — every action re-validated through
-  // DeckActions.validateAction, every key through normalizeDeckConfig, states/
-  // live/slider/stateStyle through their normalizers. Returns {ok,...} so the
-  // AI can relay an honest outcome.
-  // How an AI key answers a press: a switch (tap on, `off` on the second tap),
-  // a key that acts while held (press/release, or tap repeating), or one that
-  // asks for a second tap first. normalizeKeyBehavior keeps only what fits.
-  const AI_KEY_MODES = ['momentary', 'repeat'];
-  function aiKeyBehavior(k, key, trig, toSteps) {
-    if (AI_KEY_MODES.includes(k.mode)) key.mode = k.mode;
-    else if (k.toggle === true) key.toggle = true;
-    if (k.confirm === true) key.confirm = true;
-    const extra = { tapOff: k.off, press: k.press, release: k.release };
-    for (const [slot, list] of Object.entries(extra)) {
-      const steps = toSteps(list);
-      if (steps.length) trig[slot] = window.DeckActions.compactTrigger(steps);
-    }
-  }
-  // The whole profile's on/off cues (Deck style → Lit keys).
-  const AI_LOOK_FIELDS = ['litRing', 'dimOff'];
-  function aiLookPatch(look) {
-    const patch = {};
-    for (const f of AI_LOOK_FIELDS) if (look && typeof look[f] === 'boolean') patch[f] = look[f];
-    return Object.keys(patch).length ? patch : null;
-  }
-  // "Add a key to my Deck": each key takes the next free slot of the profile in use
-  // (a new page when it is full); its grid, its look and its other keys stay as they are.
-  // A name from the Deck's own icon library draws in the Deck's look; anything
-  // else is taken as an emoji.
-  function aiIcon(raw) {
-    const v = String(raw || '').trim();
-    if (!v) return null;
-    if (window.DeckIcons && window.DeckIcons.has(v)) return { type: 'builtin', value: v };
-    return { type: 'emoji', value: v.slice(0, 8) };
-  }
-
-  function addAiKeysToCurrent(instanceId, keys) {
-    const M = window.DeckModel;
-    let cfg = durableConfig(instanceId);
-    let spot = null;
-    for (const key of keys) {
-      spot = M.firstFreeSlot(cfg);
-      cfg = M.setKeyAt(spot.config, spot.nav, spot.slot, key);
-    }
-    saveConfig(instanceId, cfg);
-    const state = navOf(instanceId);
-    state.path = []; state.pageIndex = spot.nav.pageIndex;
-    renderAll();
-    const prof = cfg.profiles.find((p) => p.id === spot.nav.profileId);
-    if (prof) showDeckToast('✦ ' + prof.name);
-    return true;
-  }
-  function applyAiDeck(spec) {
-    const refusedTypes = new Set();
-    const A = window.DeckActions;
-    const M = window.DeckModel;
-    if (!A || !M || !spec || typeof spec !== 'object') return { ok: false, error: 'bad_spec' };
-    const keys = [];
-    for (const k of (Array.isArray(spec.keys) ? spec.keys.slice(0, 32) : [])) {
-      if (!k || typeof k !== 'object') continue;
-      const key = { kind: k.kind === 'slider' ? 'slider' : 'action', title: String(k.title || '').slice(0, 40) };
-      const icon = aiIcon(k.icon);
-      if (icon) key.icon = icon;
-      if (k.color) key.bg = String(k.color).slice(0, 9);
-      if (key.kind === 'slider') {
-        if (!k.slider || typeof k.slider !== 'object') continue;
-        key.slider = k.slider;   // normalizeSlider re-validates (invalid → key drops)
-      } else {
-        const toSteps = (list) => (Array.isArray(list) ? list : (list ? [list] : []))
-          .map((a) => ({ action: A.validateAction(a), delayMs: Math.max(0, Math.round(Number(a && a.delayMs) || 0)) }))
-          .filter((s) => {
-            if (!s.action) return false;
-            // The assistant can be talked into things by what it reads, and a
-            // key it builds is pressed later by a user who trusts its title
-            // ("Mute" that runs a script). Scripts, typed text and webhooks are
-            // keys the user builds in the Deck editor.
-            if (AI_DECK_REFUSED.has(s.action.type)) { refusedTypes.add(s.action.type); return false; }
-            return true;
-          });
-        const trig = {};
-        const tap = toSteps(k.actions || k.action);
-        const dbl = toSteps(k.double);
-        const hold = toSteps(k.hold);
-        if (tap.length) trig.tap = A.compactTrigger(tap);
-        if (dbl.length) trig.double = A.compactTrigger(dbl);
-        if (hold.length) trig.hold = A.compactTrigger(hold);
-        aiKeyBehavior(k, key, trig, toSteps);
-        if (!Object.keys(trig).length) continue;   // an action key with no valid action is noise
-        key.triggers = trig;
-        if (k.state && typeof k.state === 'object') key.state = k.state;
-        if (k.live && typeof k.live === 'object') key.live = k.live;
-        if (k.stateStyle && typeof k.stateStyle === 'object') key.stateStyle = Object.assign({}, k.stateStyle, { icon: aiIcon(k.stateStyle.icon) || undefined });
-        if (k.unlit === true) key.unlit = true;
-      }
-      keys.push(key);
-    }
-    let applied = false;
-    if (keys.length && spec.addTo === 'current') {
-      applied = addAiKeysToCurrent((typeof spec.instance === 'string' && spec.instance) || 'deck', keys);
-    } else if (keys.length) {
-      applied = applyGenesisDeck({
-        instanceId: (typeof spec.instance === 'string' && spec.instance) || 'deck',
-        profile: String(spec.profileName || 'AI Deck').slice(0, 40),
-        cols: spec.cols, rows: spec.rows,
-        keys,
-      });
-      const look = applied ? aiLookPatch(spec.look) : null;
-      if (look) {
-        const instanceId = (typeof spec.instance === 'string' && spec.instance) || 'deck';
-        const cfg = getConfig(instanceId);
-        saveConfig(instanceId, M.setProfileLook(cfg, cfg.activeProfile, look));
-        renderAll();
-      }
-    }
-    // Optional Smart-Profiles rules ride the same call ("switch to it when OBS
-    // is focused"). normalizeAutoSwitch re-validates; display-only at runtime.
-    if (spec.autoSwitch && typeof spec.autoSwitch === 'object') {
-      const instanceId = (typeof spec.instance === 'string' && spec.instance) || 'deck';
-      const next = window.DeckModel.cloneConfig(getConfig(instanceId));
-      next.autoSwitch = spec.autoSwitch;
-      saveConfig(instanceId, window.DeckModel.normalizeDeckConfig(next));
-      lastForegroundProc = null;   // re-evaluate against the current app
-      renderAll();
-      applied = true;
-    }
-    const refused = refusedTypes.size ? { refused: [...refusedTypes], note: 'scripts, typed text and webhooks are added by the user in the Deck editor' } : {};
-    return applied ? { ok: true, keys: keys.length, ...refused } : { ok: false, error: keys.length ? 'apply_failed' : 'no_valid_keys', ...refused };
   }
 
   // Live per-app volume mixer in a touch overlay, opened by an `appMixer` Deck key
@@ -3109,19 +2698,19 @@
   }
 
   // Put an instance on a folder (key ids from the root) and a page, its
-  // state-bound keys lit or not. The Xenon Maker's preview follows the key
-  // being edited this way (tools/demo/maker.js).
+  // state-bound keys lit or not, in the saved arrangement with its empty places: the
+  // Xenon Maker's preview follows the key being edited (tools/demo/maker.js).
   function showView(instanceId, path, pageIndex, lit) {
     const state = navOf(instanceId);
     state.path = Array.isArray(path) ? path.filter((id) => typeof id === 'string').slice(0, 8) : [];
     state.pageIndex = Number.isFinite(pageIndex) ? Math.max(0, Math.round(pageIndex)) : 0;
-    previewLit = lit === true;
+    state.asSaved = true; previewLit = lit === true;
     renderAll();
     applyKeyStates();
   }
 
   if (typeof window !== 'undefined') {
-    window.Deck = { openMacro, openSlot, render, renderAll, refreshStates, usesState, setScenePreview, setObsLaunching, updateMedia: applyDeckMedia, listProfiles, switchProfileByName, applyGenesisDeck, forgetInstance, listKeyPresets, saveKeyPreset, deleteKeyPreset, renderKeyPreview, onServerDeckRev, listDeckTargets, listAllDeckProfiles, getProfileTemplate, importSharedProfile, listImportedResources, removeImportedResources, onForegroundProcess, applyAiDeck, showView, hasKeys: (instanceId) => countConfigKeys(durableConfig(instanceId)) > 0, wellSize: wellContentSize, independentDecks: true };
+    window.Deck = { runAction, openMacro, openSlot, render, renderAll, refreshStates, usesState, setScenePreview, setObsLaunching, updateMedia: applyDeckMedia, listProfiles, switchProfileByName, applyGenesisDeck, forgetInstance, listKeyPresets, saveKeyPreset, deleteKeyPreset, renderKeyPreview, onServerDeckRev, listDeckTargets, listAllDeckProfiles, getProfileTemplate, importSharedProfile, listImportedResources, removeImportedResources, onForegroundProcess, applyAiDeck, showView, hasKeys: (instanceId) => countConfigKeys(durableConfig(instanceId)) > 0, wellSize: wellContentSize, independentDecks: true };
     // First paint from the fast local copy, then adopt the server copy (the source
     // of truth — restores keys after a WebView storage wipe). Any outbox entries
     // left from a previous session are flushed right away. Once the layout is up,

@@ -376,7 +376,8 @@ test('normalizeDeckConfig defaults + clamps the presentation prefs', () => {
   const def = dm.normalizeDeckConfig(null);
   assert.equal(def.keySize, 'md');
   assert.equal(def.autoFit, true);
-  assert.equal(def.showMedia, false);
+  assert.equal(def.showMedia, true, 'a new Deck has the strip');
+  assert.equal(dm.normalizeDeckConfig({ profiles: [] }).showMedia, false, 'a saved Deck keeps its choice, off when it never made one');
   const set = dm.normalizeDeckConfig({ keySize: 'lg', autoFit: false, showMedia: true });
   assert.equal(set.keySize, 'lg');
   assert.equal(set.autoFit, false);
@@ -767,9 +768,10 @@ test('normalizeDeckConfig validates the whole-device look enums', () => {
   assert.equal(c.keyShape, 'circle');
   assert.equal(c.plate, 'carbon');
   const d = dm.normalizeDeckConfig({ capStyle: 'chrome', keyShape: 'hex', plate: 'wood' });
-  assert.equal(d.capStyle, 'lcd');
+  assert.equal(d.capStyle, 'studio', 'a new Deck starts with the Studio keys');
   assert.equal(d.keyShape, 'rounded');
   assert.equal(d.plate, 'theme');
+  assert.equal(dm.normalizeDeckConfig({ capStyle: 'chrome', profiles: [] }).capStyle, 'lcd', 'a saved Deck keeps the keys it had');
   // A saved Deck from before faceplates keeps the graphite it has always shown.
   assert.equal(dm.normalizeDeckConfig({ plate: 'wood', profiles: [] }).plate, 'graphite');
 });

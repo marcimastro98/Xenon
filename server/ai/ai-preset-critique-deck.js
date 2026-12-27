@@ -6,6 +6,7 @@
 // read on their cap. Findings use the same paths as the create_preset report.
 
 const DeckActions = require('../js/deck/deck-actions.js');
+const { cardOf } = require('../js/deck/live-cards-model.js');
 const themePalette = require('../js/look/theme-palette.js');
 const { BODY_TEXT, LARGE_TEXT, finding, contrastFinding, worstContrast } = require('./ai-preset-critique-core.js');
 
@@ -22,7 +23,7 @@ const hasIcon = (key) => !!(key.icon && String(key.icon.value || '').trim());
 const hasTitle = (key) => !!String(key.title || '').trim();
 
 function keyDoesSomething(key) {
-  if (key.state || key.live) return true;   // a status or live-value key is read, not pressed
+  if (key.state || key.live || cardOf(key)) return true;   // a status, a live value or a live card is read, not pressed
   return Object.values(key.triggers || {}).some((t) => DeckActions.triggerSteps(t).length > 0);
 }
 
@@ -34,7 +35,7 @@ function folderKeys(folder) {
 
 function critiqueKey(key, path) {
   const out = [];
-  if (key.kind !== 'slider' && !hasIcon(key) && !hasTitle(key) && !key.live) {
+  if (key.kind !== 'slider' && !hasIcon(key) && !hasTitle(key) && !key.live && !cardOf(key)) {
     out.push(finding('fix', path, 'the key shows nothing: no icon and no title', 'give it an icon or a title'));
   }
   if (key.kind === 'action' && !keyDoesSomething(key)) {

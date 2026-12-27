@@ -1,0 +1,34 @@
+/* A key's size and what it shows, in its editor (js/deck-editor/size-and-show.js), and a large key in
+   the editor's preview. */
+.deck-ed-size { display: grid; gap: 8px; margin-bottom: 18px; }
+.deck-ed-sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.deck-ed-sizebtn {
+  display: grid; justify-items: center; gap: 6px; min-height: 58px; padding: 9px 6px 7px;
+  border: 1px solid transparent; border-radius: 12px; background: var(--ded-well); color: var(--ded-text);
+  font: inherit; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.deck-ed-sizebtn svg { width: 36px; height: 36px; }
+.deck-ed-sizebtn .is-free { fill: currentColor; opacity: .16; }
+.deck-ed-sizebtn .is-key { fill: currentColor; opacity: .8; }
+.deck-ed-sizebtn:hover { background: var(--ded-well-hover); }
+.deck-ed-sizebtn[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--ded-well)); }
+.deck-ed-sizebtn[aria-pressed="true"] .is-key { fill: var(--accent); opacity: 1; }
+.deck-ed-sizebtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.deck-ed-show { display: grid; gap: 6px; margin-top: 6px; }
+.deck-ed-show[hidden] { display: none; }
+.deck-ed-size > .deck-ed-hint { margin: 0; }
+/* A live key has one face. */
+.deck-ed-size[data-card] + .deck-ed-faceseg, .deck-ed-modal:has(.deck-ed-size[data-card]) .deck-ed-facecount { display: none; }
+
+.deck-ed-preview-root .deck-key.is-large {
+  --big: calc(var(--ed-cap) * 1.55); --deck-cell: calc(var(--big) / max(var(--key-w), var(--key-h)));
+  --deck-cell-f: calc(var(--ed-cap-f, var(--ed-cap)) * 1.55 / max(var(--key-w), var(--key-h)));
+  width: calc(var(--deck-cell) * var(--key-w)); height: calc(var(--deck-cell) * var(--key-h));
+}
+
+/* Its two faces, one over the other: side by side a large key left the window. */
+.deck-ed-preview-pair:has(.is-large) { flex-direction: column; align-items: center; }
+.deck-ed-preview-pair .deck-key.is-large { --big: 132px; --deck-cell-f: calc(132px / max(var(--key-w), var(--key-h))); }
+
+/* When a step runs (js/deck-editor/step-when.js). */
+.deck-ed-when { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 10px; }

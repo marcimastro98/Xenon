@@ -3,7 +3,7 @@
 'use strict';
 
 window.DeckStylePreview = (wrapper) => {
-  const { buildWellBg, renderKey, buildNowPlaying } = wrapper;
+  const { buildWellBg, renderKey, buildNowPlaying, fillStrip } = wrapper;
 
   const { deckLookFor, stampDeckLitCues, stampDeckAlpha } = window.DeckLookStamps;
   const { keyMinFor } = window.DeckGridFit;
@@ -51,13 +51,20 @@ window.DeckStylePreview = (wrapper) => {
     const well = el('div', 'deck-well');
     const wl = buildWellBg(look.wellImage);
     if (wl) { well.classList.add('has-bgimg'); well.appendChild(wl); }
-    const grid = el('div', 'deck-grid');
-    (view.page.keys || []).forEach((key) => grid.appendChild(renderKey(key, { themeColors: look.themeColors })));
+    const drawing = window.DeckPageGrid.saved(view.page, shape, window.DeckModel.isArranged(view.profile));
+    const grid = el('div', 'deck-grid' + (drawing.large ? ' has-large' : ''));
+    for (const cell of drawing.cells) {
+      const { key } = cell;
+      const node = renderKey(key, { themeColors: look.themeColors });
+      window.DeckPageGrid.place(node, cell);
+      grid.appendChild(node);
+    }
     showLitCues(grid, look);
     well.appendChild(grid);
     device.appendChild(well);
     device.appendChild(buildNowPlaying(look.mediaStyle, look.themeColors));   // always shown so music styling is visible
     root.appendChild(device);
+    fillStrip(root);
     return root;
   }
 

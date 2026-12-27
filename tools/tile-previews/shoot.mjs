@@ -92,7 +92,7 @@ async function shootBatch(browser, base, tiles, outDir, { width, light }) {
     const origin = new URL(base).origin;
     const fixture = tiles.length === 1 ? fixtureFor(tiles[0]) : null;
     await ctx.route('**/*', (r) => answerRequest(r, origin, fixture || {}));
-    await ctx.addInitScript({ content: initScript({ layout: shotLayout(tiles, fixture) }) });
+    await ctx.addInitScript({ content: initScript({ layout: shotLayout(tiles, fixture), deck: 'tile' }) });
     if (fixture) await ctx.addInitScript({ content: fixtureScript(fixture) });
     const page = await ctx.newPage();
     const errors = [];

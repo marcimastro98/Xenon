@@ -1,6 +1,10 @@
 'use strict';
 // Helpers for the Deck widget, for the client (window.DeckModel) and the tests (require). No DOM.
 
+const onPage = typeof window !== 'undefined';
+const KeySize = (onPage && window.DeckKeySize) || require('./key-size.js');
+const LiveCards = (onPage && window.DeckLiveCardsModel) || require('./live-cards-model.js');
+
 const DECK_MIN = 1;
 // Up to 8 keys per axis (Stream Deck XL is 8 wide): a wide deck screen needs more
 // than 6 columns to fill edge-to-edge with square caps instead of letterboxing.
@@ -45,11 +49,11 @@ const KEY_TRIGGERS = ['tap', 'tapOff', 'double', 'hold', 'press', 'release']
 const KEY_TIMING = { hold: [300, 2000, 500], double: [150, 600, 260] };
 const KEY_REPEAT = { delay: [100, 2000, 400], every: [50, 2000, 150] };
 // Deck-level presentation enums (whole-device look).
-const CAP_STYLES = ['lcd', 'flat', 'neon', 'glass', 'vivid'];  // key-cap material
+const CAP_STYLES = ['studio', 'lcd', 'flat', 'neon', 'glass', 'vivid'];  // key-cap material
 const KEY_SHAPES = ['rounded', 'square', 'circle'];   // cap corner shape
 // 'theme' paints the body with the dashboard's own tile surface, so it follows theme changes.
 // 'glass': a clear body, light through it, no blur (a backdrop-filter is a per-frame GPU cost).
-const PLATE_STYLES = ['graphite', 'carbon', 'steel', 'midnight', 'glass', 'theme', 'none']; // chassis faceplate
+const PLATE_STYLES = ['graphite', 'studio', 'theme', 'carbon', 'steel', 'midnight', 'glass', 'none']; // chassis faceplate
 
 function clampInt(value, min, max, fallback) {
   const n = Math.round(Number(value));
@@ -272,6 +276,10 @@ function normalizeKey(raw, cols, rows) {
     // Tap feedback animation played when the key fires (glow ring by default).
     press: PRESS_FX.includes(raw.press) ? raw.press : 'glow',
   };
+  // How many cells it takes, and what it shows when large (js/deck/key-size.js, js/deck/live-cards-model.js).
+  const span = KeySize.spanOf(raw);
+  KeySize.setSpan(key, span.w, span.h);
+  if (kind === 'action' && LiveCards.isShow(raw.show)) key.show = raw.show;
   // Accent must be a clean hex colour (it is interpolated into a CSS color-mix()
   // at render time); anything else is dropped so the key simply has no tint.
   const bg = cleanHex(raw.bg);
@@ -456,7 +464,7 @@ function normalizePage(raw, cols, rows) {
   const src = (raw && Array.isArray(raw.keys)) ? raw.keys : [];
   const keys = new Array(slots).fill(null);
   for (let i = 0; i < slots; i++) keys[i] = normalizeKey(src[i], cols, rows);
-  return { keys };
+  return { keys: KeySize.settle(keys, cols, rows) };
 }
 
 function normalizeFolder(raw, cols, rows) {
@@ -487,15 +495,13 @@ function growToFit(cols, rows, need) {
 // folder tree. Used at the load boundary: a profile whose declared shape
 // undercounts its content must grow before normalizePage sizes (and would
 // otherwise truncate) its pages. Depth-capped against crafted payloads.
-function rawMaxOccupiedIndex(rawRoot) {
+function rawMaxOccupiedIndex(rawRoot, cols) {
   let m = 0;
   const walk = (folder, depth) => {
     if (!folder || typeof folder !== 'object' || !Array.isArray(folder.pages) || depth > 8) return;
     for (const page of folder.pages) {
       const keys = (page && Array.isArray(page.keys)) ? page.keys : [];
-      for (let i = keys.length - 1; i >= 0; i--) {
-        if (keys[i]) { if (i + 1 > m) m = i + 1; break; }
-      }
+      m = Math.max(m, KeySize.slotsNeeded(keys, cols));
       for (const k of keys) if (k && k.kind === 'folder') walk(k.folder, depth + 1);
     }
   };
@@ -509,11 +515,8 @@ function normalizeProfile(raw, cols, rows, index) {
   // cols/rows) inherit the config-level shape, so nothing moves on upgrade.
   // The declared shape is then GROWN to hold the profile's actual content: a
   // stale/corrupt shape must never make normalizeFolder truncate placed keys.
-  const declared = growToFit(
-    profileDim(raw && raw.cols, cols),
-    profileDim(raw && raw.rows, rows),
-    rawMaxOccupiedIndex(raw && raw.root),
-  );
+  const wantCols = profileDim(raw && raw.cols, cols);
+  const declared = growToFit(wantCols, profileDim(raw && raw.rows, rows), rawMaxOccupiedIndex(raw && raw.root, wantCols));
   const pCols = declared.cols;
   const pRows = declared.rows;
   const word = (typeof window === 'object' && window.t?.('deck_profile_default')) || 'Profile';   // the page's language
@@ -552,13 +555,13 @@ function normalizeDeckConfig(raw) {
   //  showMedia— dock the now-playing mini player under the key grid
   const keySize = ['sm', 'md', 'lg'].includes(src.keySize) ? src.keySize : 'md';
   const autoFit = src.autoFit !== false;
-  const showMedia = src.showMedia === true;
+  const showMedia = src.showMedia === undefined ? !src.profiles : src.showMedia === true;   // a new Deck has it
   // Instance-level presentation defaults retained for old configs. Profiles can
   // override these fields independently through profile.look.
   //  capStyle — key-cap material (lcd / flat / neon / glass)
   //  keyShape — cap corner shape (rounded / square / circle)
   //  plate    — chassis faceplate finish (graphite / carbon / steel / midnight / none)
-  const capStyle = CAP_STYLES.includes(src.capStyle) ? src.capStyle : 'lcd';
+  const capStyle = CAP_STYLES.includes(src.capStyle) ? src.capStyle : (src.profiles ? 'lcd' : 'studio');
   const keyShape = KEY_SHAPES.includes(src.keyShape) ? src.keyShape : 'rounded';
   //  A Deck nothing was saved for is a new one and wears the dashboard's own tile; a saved
   //  config from before faceplates existed keeps the graphite it has always shown.
@@ -712,14 +715,18 @@ function maxOccupied(folder) {
 // minimum number of slots needed to keep every key exactly where the user put it
 // (gaps included). Used by { preserve } reshapes so the grid grows to hold a key
 // at, say, slot 7 instead of repacking it forward.
-function maxOccupiedIndex(folder) {
+function maxOccupiedIndex(folder, cols) {
   let m = 0;
-  eachFolderPage(folder, (page) => {
-    for (let i = page.keys.length - 1; i >= 0; i--) {
-      if (page.keys[i]) { if (i + 1 > m) m = i + 1; break; }
-    }
-  });
+  eachFolderPage(folder, (page) => { m = Math.max(m, KeySize.slotsNeeded(page.keys, cols)); });
   return m;
+}
+
+// Whether a profile holds a key larger than one cell. Its grid is an arrangement the person made:
+// auto-fit leaves it alone, and a tile of another shape re-flows it only for drawing (KeySize.drawn).
+function isArranged(profile) {
+  let large = false;
+  eachFolderPage(profile.root, (page) => { large = large || page.keys.some(KeySize.isLarge); });
+  return large;
 }
 
 // The ONE profile resolver: requested id → active profile → first. Every
@@ -762,9 +769,10 @@ function reshapeDeckConfig(config, cols, rows, opts) {
 
 // The per-profile reshape core (mutates `prof` — callers own the clone).
 function reshapeProfileInPlace(prof, cols, rows, opts) {
+  if (isArranged(prof)) { regridArranged(prof, clampInt(cols, DECK_MIN, DECK_MAX, prof.cols), clampInt(rows, DECK_MIN, DECK_MAX, prof.rows)); return; }
   const compact = !!(opts && opts.compact);
   const preserve = !!(opts && opts.preserve);
-  const need = preserve ? maxOccupiedIndex(prof.root) : maxOccupied(prof.root);
+  const need = preserve ? maxOccupiedIndex(prof.root, prof.cols) : maxOccupied(prof.root);
   const { cols: c, rows: r } = (opts?.grow || growToFit)(
     clampInt(cols, DECK_MIN, DECK_MAX, prof.cols),
     clampInt(rows, DECK_MIN, DECK_MAX, prof.rows),
@@ -784,6 +792,16 @@ function reshapeProfileInPlace(prof, cols, rows, opts) {
   prof.rows = r;
 }
 
+// Keys of several sizes keep their places on the new grid while those exist (KeySize.regridAll).
+function regridArranged(prof, cols, rows) {
+  const pages = [];
+  eachFolderPage(prof.root, (page) => { pages.push(page); });
+  const out = KeySize.regridAll(pages.map((page) => page.keys), prof, cols, rows);
+  pages.forEach((page, i) => { page.keys = out.pages[i]; });
+  prof.cols = out.cols;
+  prof.rows = out.rows;
+}
+
 // Auto-fit: steer EVERY profile toward the same cols×rows target (the tile size
 // is the same whichever profile is shown), each one growing independently to
 // keep its own keys ({ preserve } semantics). ONE clone for the whole pass —
@@ -796,9 +814,9 @@ function fitDeckGrids(config, cols, rows, grow) {
   // own occupancy, so an at-target shape has nothing left to grow.
   const c = clampInt(cols, DECK_MIN, DECK_MAX, src.cols);
   const r = clampInt(rows, DECK_MIN, DECK_MAX, src.rows);
-  if (src.profiles.every(p => p.cols === c && p.rows === r)) return src;
+  if (src.profiles.every(p => (p.cols === c && p.rows === r) || isArranged(p))) return src;
   const cfg = cloneConfig(src);
-  for (const prof of cfg.profiles) reshapeProfileInPlace(prof, c, r, { preserve: true, grow });
+  for (const prof of cfg.profiles) if (!isArranged(prof)) reshapeProfileInPlace(prof, c, r, { preserve: true, grow });
   return normalizeDeckConfig(cfg);
 }
 
@@ -813,7 +831,7 @@ function foldDeckGrids(config, prev) {
   // display override whose shape actually differs), and this runs on every save.
   const stale = prevProfiles.filter(p => {
     const shown = src.profiles.find(x => x.id === p.id);
-    return shown && (shown.cols !== p.cols || shown.rows !== p.rows);
+    return shown && !isArranged(shown) && (shown.cols !== p.cols || shown.rows !== p.rows);
   });
   if (!stale.length) return src;
   const cfg = cloneConfig(src);
@@ -825,7 +843,7 @@ function foldDeckGrids(config, prev) {
 }
 
 // Walk `path` (array of folder key ids) from the active profile root, then pick
-// `pageIndex` (clamped). Returns { folder, page, pageIndex, pageCount }.
+// `pageIndex` (clamped). Returns { profile, folder, page, pageIndex, pageCount }.
 function resolveView(config, nav) {
   const cfg = config && config.version ? config : normalizeDeckConfig(config);
   const profId = (nav && nav.profileId) || cfg.activeProfile;
@@ -842,9 +860,9 @@ function resolveView(config, nav) {
     folder = next;
   }
   const pageCount = folder.pages.length;
-  if (pageCount === 0) return { folder, page: { keys: [] }, pageIndex: 0, pageCount: 0 };
+  if (pageCount === 0) return { profile, folder, page: { keys: [] }, pageIndex: 0, pageCount: 0 };
   const pageIndex = clampInt(nav && nav.pageIndex, 0, pageCount - 1, 0);
-  return { folder, page: folder.pages[pageIndex], pageIndex, pageCount };
+  return { profile, folder, page: folder.pages[pageIndex], pageIndex, pageCount };
 }
 
 function newKeyId() {
@@ -925,11 +943,10 @@ function addProfileFromTemplate(config, profileTemplate) {
   const active = profileOf(cfg, cfg.activeProfile);
   const tpl = (profileTemplate && typeof profileTemplate === 'object') ? profileTemplate : {};
   const id = newProfileId();
-  // Normalize the template at FULL size first so its own declared (or stale)
-  // shape can't truncate keys, then reshape down to the wanted shape through the
-  // shared { preserve } core — it grows back as needed to hold every key.
-  const prof = normalizeProfile(Object.assign({}, tpl, { id, cols: DECK_MAX, rows: DECK_MAX }), DECK_MAX, DECK_MAX, cfg.profiles.length);
-  reshapeProfileInPlace(prof, profileDim(tpl.cols, active.cols), profileDim(tpl.rows, active.rows), { preserve: true });
+  // Read on its own grid, where its large keys mean what they say: normalizeProfile grows it to hold every key.
+  const cols = profileDim(tpl.cols, active.cols);
+  const rows = profileDim(tpl.rows, active.rows);
+  const prof = normalizeProfile({ ...tpl, id, cols, rows }, cols, rows, cfg.profiles.length);
   prof.name = uniqueProfileName(cfg.profiles, prof.name);
   cfg.profiles.push(prof);
   cfg.activeProfile = prof.id;
@@ -982,143 +999,6 @@ function folderAtPath(cfg, profileId, path) {
   return folder;
 }
 
-// Set (rawKey) or clear (rawKey=null) the slot at the resolved folder+page.
-// Returns a NEW normalized config; the input is not mutated.
-function setKeyAt(config, nav, slotIndex, rawKey) {
-  const cfg = cloneConfig(normalizeDeckConfig(config));
-  const folder = folderAtPath(cfg, (nav && nav.profileId) || cfg.activeProfile, nav && nav.path);
-  const pageIndex = clampInt(nav && nav.pageIndex, 0, folder.pages.length - 1, 0);
-  const keys = folder.pages[pageIndex].keys;
-  if (slotIndex >= 0 && slotIndex < keys.length) keys[slotIndex] = rawKey || null;
-  return normalizeDeckConfig(cfg);
-}
-
-// A slot named by another page (the Xenon menu's window edits a key of a Deck placed
-// on the screen) → { config, key }, or null when its profile, a folder on the way or
-// its page is gone: setKeyAt would fall back to another page and change the wrong
-// key. An auto-fitted tile can show more slots than the stored grid, where setKeyAt
-// would drop the edit: the rows grow and every key keeps its index. Never mutates.
-function slotSpot(config, nav, slotIndex) {
-  let cfg = normalizeDeckConfig(config);
-  const profile = cfg.profiles.find((p) => p.id === nav?.profileId);
-  if (!profile || !Number.isInteger(slotIndex) || slotIndex < 0) return null;
-  if (slotIndex >= profile.cols * profile.rows) {
-    cfg = reshapeDeckConfig(cfg, profile.cols, Math.ceil((slotIndex + 1) / profile.cols), { preserve: true, profileId: profile.id });
-  }
-  let folder = profileOf(cfg, profile.id).root;
-  for (const id of (Array.isArray(nav.path) ? nav.path : [])) {
-    const holder = folder.pages.flatMap((page) => page.keys).find((key) => key && key.kind === 'folder' && key.id === id);
-    if (!holder) return null;
-    folder = holder.folder;
-  }
-  const page = folder.pages[nav.pageIndex];
-  if (!page || slotIndex >= page.keys.length) return null;
-  return { config: cfg, key: page.keys[slotIndex] || null };
-}
-
-// Swap the contents of two slots on the resolved folder+page (used by edit-mode
-// drag-to-reorder). Swapping with an empty slot moves the key there. No-op if either
-// index is out of range or they're equal. Returns a NEW normalized config.
-function swapKeysAt(config, nav, indexA, indexB) {
-  const cfg = cloneConfig(normalizeDeckConfig(config));
-  const folder = folderAtPath(cfg, (nav && nav.profileId) || cfg.activeProfile, nav && nav.path);
-  const pageIndex = clampInt(nav && nav.pageIndex, 0, folder.pages.length - 1, 0);
-  const keys = folder.pages[pageIndex].keys;
-  if (indexA >= 0 && indexA < keys.length && indexB >= 0 && indexB < keys.length && indexA !== indexB) {
-    const tmp = keys[indexA]; keys[indexA] = keys[indexB]; keys[indexB] = tmp;
-  }
-  return normalizeDeckConfig(cfg);
-}
-
-// Resolve a cross-page move to { folder, sourcePage, targetSlot }, or null when it
-// cannot happen: no key in the source slot, target page missing or the same one, or
-// the target page already full. Shared by canMoveKeyToPage and moveKeyToPage so the
-// answer the view offers and the mutation it triggers can never disagree.
-// A full target page is REFUSED rather than grown: appending past the page's slots
-// would make normalizeProfile grow the shape to fit, silently reshaping every page
-// of the profile (a 3x2 deck becomes 3x3) to accommodate one dropped key.
-function planPageMove(cfg, nav, slotIndex, targetPageIndex) {
-  const folder = folderAtPath(cfg, (nav && nav.profileId) || cfg.activeProfile, nav && nav.path);
-  const sourcePage = clampInt(nav && nav.pageIndex, 0, folder.pages.length - 1, 0);
-  if (!Number.isInteger(targetPageIndex) || targetPageIndex < 0 || targetPageIndex >= folder.pages.length) return null;
-  if (targetPageIndex === sourcePage) return null;
-  const keys = folder.pages[sourcePage].keys;
-  if (!(slotIndex >= 0 && slotIndex < keys.length) || !keys[slotIndex]) return null;
-  const targetSlot = folder.pages[targetPageIndex].keys.indexOf(null);
-  if (targetSlot < 0) return null;
-  return { folder, sourcePage, targetSlot };
-}
-
-// Whether dragging the key at slotIndex onto targetPageIndex would move it. The
-// view asks BEFORE offering the drop, so a page with no room never lights up as a
-// target and the drag falls back to a plain in-page reorder.
-function canMoveKeyToPage(config, nav, slotIndex, targetPageIndex) {
-  return planPageMove(normalizeDeckConfig(config), nav, slotIndex, targetPageIndex) != null;
-}
-
-// Move the key at slotIndex to the first free slot of another page in the same
-// folder (edit-mode drag onto a pager arrow). No-op when the move is refused —
-// see planPageMove. Returns a NEW normalized config; the input is not mutated.
-function moveKeyToPage(config, nav, slotIndex, targetPageIndex) {
-  const cfg = cloneConfig(normalizeDeckConfig(config));
-  const plan = planPageMove(cfg, nav, slotIndex, targetPageIndex);
-  if (plan) {
-    const source = plan.folder.pages[plan.sourcePage].keys;
-    plan.folder.pages[targetPageIndex].keys[plan.targetSlot] = source[slotIndex];
-    source[slotIndex] = null;
-  }
-  return normalizeDeckConfig(cfg);
-}
-
-// Append an empty page to the resolved folder, sized to the OWNING profile's
-// grid. Returns a NEW normalized config.
-function addPageAt(config, nav) {
-  const cfg = cloneConfig(normalizeDeckConfig(config));
-  const profile = profileOf(cfg, nav && nav.profileId);
-  const folder = folderAtPath(cfg, profile.id, nav && nav.path);
-  folder.pages.push(emptyPage(profile.cols * profile.rows));
-  return normalizeDeckConfig(cfg);
-}
-
-// The first empty slot of the active profile's top pages, for a key made outside
-// a grid (the Xenon menu's keys): a full grid gets a new page, so a key always
-// has a place. → { config, nav, slot }; `config` is new only when it grew.
-function firstFreeSlot(config) {
-  const cfg = normalizeDeckConfig(config);
-  const profileId = cfg.activeProfile;
-  const nav = (pageIndex) => ({ profileId, path: [], pageIndex });
-  const pages = folderAtPath(cfg, profileId, []).pages;
-  for (let i = 0; i < pages.length; i++) {
-    const slot = pages[i].keys.findIndex((key) => !key);
-    if (slot >= 0) return { config: cfg, nav: nav(i), slot };
-  }
-  return { config: addPageAt(cfg, nav(0)), nav: nav(pages.length), slot: 0 };
-}
-
-// Where a key sits among the top pages of a profile. → { nav, slot } or null.
-function findTopKey(config, keyId) {
-  const cfg = normalizeDeckConfig(config);
-  for (const profile of cfg.profiles) {
-    const pages = profile.root.pages;
-    for (let i = 0; i < pages.length; i++) {
-      const slot = pages[i].keys.findIndex((key) => key && key.id === keyId);
-      if (slot >= 0) return { nav: { profileId: profile.id, path: [], pageIndex: i }, slot };
-    }
-  }
-  return null;
-}
-
-// Remove the page at pageIndex from the resolved folder, keeping at least one.
-// Returns a NEW normalized config.
-function removePageAt(config, nav, pageIndex) {
-  const cfg = cloneConfig(normalizeDeckConfig(config));
-  const folder = folderAtPath(cfg, (nav && nav.profileId) || cfg.activeProfile, nav && nav.path);
-  if (folder.pages.length > 1 && pageIndex >= 0 && pageIndex < folder.pages.length) {
-    folder.pages.splice(pageIndex, 1);
-  }
-  return normalizeDeckConfig(cfg);
-}
-
 // The per-key visual styling fields, treated as one unit by "copy style" /
 // "apply style to page": everything about the LOOK of a cap — never its icon,
 // title, actions or bindings.
@@ -1151,7 +1031,7 @@ function applyStyleToPage(config, nav, style) {
 // Live state sources a key can bind to. Booleans (mic/speaker/obsRecording/
 // obsStreaming) read a flag from the snapshot; parameterised ones compare a
 // stored value (obsScene→scene, obsInputMuted→input) against the snapshot.
-const DECK_STATE_SOURCES = ['micMuted', 'speakerMuted', 'obsRecording', 'obsStreaming', 'obsScene', 'obsInputMuted', 'remoteConnected', 'remoteActive', 'sbGlobal', 'sdkState', 'scriptState', 'discordMuted', 'discordDeafened', 'discordCameraOn', 'discordScreenOn', 'mediaPlaying', 'spotifyPlaying', 'haEntity', 'timerRunning', 'outputDevice', 'lightsOn', 'benchmarkRunning', 'recordingOn', 'timelapseOn', 'stepsOn', 'replayOn'];
+const DECK_STATE_SOURCES = ['micMuted', 'speakerMuted', 'obsRecording', 'obsStreaming', 'obsScene', 'obsInputMuted', 'remoteConnected', 'remoteActive', 'sbGlobal', 'sdkState', 'scriptState', 'discordMuted', 'discordDeafened', 'discordCameraOn', 'discordScreenOn', 'mediaPlaying', 'spotifyPlaying', 'haEntity', 'timerRunning', 'outputDevice', 'lightsOn', 'benchmarkRunning', 'recordingOn', 'timelapseOn', 'stepsOn', 'replayOn', 'gameRunning'];
 
 // HA state strings that read as "on" for an entity binding without an explicit
 // value to match — covers switches/lights, covers, media, presence, locks,
@@ -1296,8 +1176,8 @@ function timersByLabel(timers) {
     if (!tm || !tm.label) continue;
     const left = Math.max(0, (Number(tm.durationSecs) || 0) - (Number(tm.pausedElapsed) || 0));
     byLabel[String(tm.label).toLowerCase()] = tm.status === 'running'
-      ? { status: 'running', endsAt: (Number(tm.startedAt) || Date.now()) + left * 1000 }
-      : { status: tm.status, remainingSecs: tm.status === 'done' ? 0 : left };
+      ? { status: 'running', endsAt: (Number(tm.startedAt) || Date.now()) + left * 1000, total: Number(tm.durationSecs) || 0 }
+      : { status: tm.status, remainingSecs: tm.status === 'done' ? 0 : left, total: Number(tm.durationSecs) || 0 };
   }
   return byLabel;
 }
@@ -1359,6 +1239,7 @@ function evaluateKeyState(state, snapshot) {
     case 'lightsOn':      return !!snapshot.lightsOn;
     // A benchmark recording the game's frame times (server/performance/benchmark.js).
     case 'benchmarkRunning': return !!snapshot.benchmarkRunning;
+    case 'gameRunning': return !!snapshot.gameRunning;
     // A screen or window recording in progress (server/screens/recorder.js).
     case 'recordingOn': return ((typeof window !== 'undefined' && window.DeckRecordScope) || require('./record-scope.js')).lit(state, snapshot);
     // The same recorder taking a timelapse (`every` on SSE `recording`).
@@ -1467,7 +1348,10 @@ function cycleTriggerName(index) {
   return index > 0 ? 'cycle' + index : 'tap';
 }
 
-const DECK_MODEL_API = { recordingStates, toggleStateName, keyStateBinding, deckUsesState, keyTiming, keyRepeat, cycleIndexOf, cycleTriggerName, KEY_MODES, KEY_TRIGGERS, CYCLE_MAX, KEY_TIMING, KEY_REPEAT, AUTO_OFF_MAX_S, STATE_ANIMS, uniqueProfileName, normalizeStateIcon, normalizeDeckConfig, normalizeDeckWellImage, normalizeDeckMediaStyle, normalizeDeckLook, effectiveDeckLook, setProfileLook, resolveView, setKeyAt, slotSpot, firstFreeSlot, findTopKey, addPageAt, removePageAt, newKeyId, newProfileId, setActiveProfile, addProfile, renameProfile, removeProfile, getProfile, addProfileFromTemplate, cloneConfig, evaluateKeyState, gridForSize, gridOf, reshapeDeckConfig, fitDeckGrids, foldDeckGrids, swapKeysAt, canMoveKeyToPage, moveKeyToPage, keyStyleOf, applyStyleToPage, KEY_STYLE_FIELDS, KEY_SIZES, KEY_GAPS, DECK_STATE_SOURCES, DECK_LIVE_SOURCES, DECK_VITALS_METERS, DECK_SENSOR_METRICS, SLIDER_TARGETS, formatLiveValue, timersByLabel, sensorsFromSystem, batteriesByName, DECK_MIN, DECK_MAX, PRESS_FX, ICON_FITS, GRAD_DIRS, LABEL_POSITIONS, STYLE_SIZES, KEY_ANIMS, CAP_STYLES, KEY_SHAPES, PLATE_STYLES };
+const PAGE_EDITS =
+  ((onPage && window.DeckPageEdits) || require('./page-edits.js'))({ KeySize, clampInt, cloneConfig, normalizeDeckConfig, reshapeDeckConfig, profileOf, folderAtPath, emptyPage });
+
+const DECK_MODEL_API = { ...PAGE_EDITS, isArranged, recordingStates, toggleStateName, keyStateBinding, deckUsesState, keyTiming, keyRepeat, cycleIndexOf, cycleTriggerName, KEY_MODES, KEY_TRIGGERS, CYCLE_MAX, KEY_TIMING, KEY_REPEAT, AUTO_OFF_MAX_S, STATE_ANIMS, uniqueProfileName, normalizeStateIcon, normalizeDeckConfig, normalizeDeckWellImage, normalizeDeckMediaStyle, normalizeDeckLook, effectiveDeckLook, setProfileLook, resolveView, newKeyId, newProfileId, setActiveProfile, addProfile, renameProfile, removeProfile, getProfile, addProfileFromTemplate, cloneConfig, evaluateKeyState, gridForSize, gridOf, reshapeDeckConfig, fitDeckGrids, foldDeckGrids, keyStyleOf, applyStyleToPage, KEY_STYLE_FIELDS, KEY_SIZES, KEY_GAPS, DECK_STATE_SOURCES, DECK_LIVE_SOURCES, DECK_VITALS_METERS, DECK_SENSOR_METRICS, SLIDER_TARGETS, formatLiveValue, timersByLabel, sensorsFromSystem, batteriesByName, DECK_MIN, DECK_MAX, PRESS_FX, ICON_FITS, GRAD_DIRS, LABEL_POSITIONS, STYLE_SIZES, KEY_ANIMS, CAP_STYLES, KEY_SHAPES, PLATE_STYLES };
 if (typeof window !== 'undefined') {
   window.DeckModel = DECK_MODEL_API;
 }

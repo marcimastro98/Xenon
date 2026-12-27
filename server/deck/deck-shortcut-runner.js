@@ -14,7 +14,7 @@
 //
 // deps (injected):
 //   readConfigs()            the stored Deck configs (deck.json `configs`)
-//   steps(trigger)           DeckActions.triggerSteps — validated {action, delayMs}
+//   stateNow(sources)        state-now.js, for the steps that run only while something is on or off
 //   run(action)              actions/registry.js run → {ok, error?}
 //   broadcast(event, data)   SSE to every dashboard
 //   claimMs                  how long a dashboard has to claim a step
@@ -22,6 +22,8 @@
 //   serverFirst()            true when this PC shows no dashboard: sounds skip the offer
 const crypto = require('crypto');
 const S = require('../js/deck/deck-shortcuts.js');
+const { stepsNow, whenSources } = require('../js/deck/trigger-steps.js');
+const { triggerSteps } = require('../js/deck/deck-actions.js');
 
 const MAX_STEPS = 16;
 const CLAIM_MS = 1500;
@@ -102,6 +104,16 @@ function createDeckShortcutRunner(deps) {
     catch { return { ok: false, error: 'failed' }; }
   }
 
+  /**
+   * The steps whose condition holds at this press, or why the key does nothing.
+   * @param {Array<{ action: any, delayMs: number, when?: { source: string, not?: boolean } }>} list
+   */
+  async function heldSteps(list) {
+    const sources = whenSources(list);
+    const steps = stepsNow(list, sources.length && d.stateNow ? await d.stateNow(sources) : {});
+    return steps ? { steps, error: '' } : { steps: [], error: 'state_unknown' };
+  }
+
   // Plays key `keyId` from a fresh read of the store. `refuse(key, steps)` sees
   // that same read, so what it checked is what runs; it answers what to return
   // instead, or nothing. `via` says where the press came from.
@@ -112,15 +124,16 @@ function createDeckShortcutRunner(deps) {
       const found = S.findKey(await d.readConfigs(), keyId);
       if (!found) return { ok: false, error: 'gone' };
       const title = String(found.key.title || '');
-      const list = d.steps(S.shortcutTrigger(found.key)).slice(0, MAX_STEPS);
+      const list = triggerSteps(S.shortcutTrigger(found.key)).slice(0, MAX_STEPS);
       const refused = refuse(found.key, list);
       if (refused) return refused;
       if (!list.length) {
         d.broadcast('deck_shortcut_failed', { title, error: 'no_action', ...via });
         return { ok: false, error: 'no_action' };
       }
-      let error = '';
-      for (const step of list) {
+      const now = await heldSteps(list);
+      let error = now.error;
+      for (const step of now.steps) {
         if (step.delayMs) await sleep(step.delayMs);
         const r = await runStep(step.action);
         if (r && r.ok === false && !error) error = r.error || 'failed';   // run every step, report the first failure
@@ -153,7 +166,7 @@ function createDeckShortcutRunner(deps) {
     if (d.soundPlayer) d.soundPlayer.stop();
   }
 
-  return { press, pressKey, claim, handOff, handToDashboard, stop };
+  return { press, pressKey, claim, handOff, handToDashboard, stop, stateNow: d.stateNow };
 }
 
 module.exports = { createDeckShortcutRunner, MAX_STEPS, CLAIM_MS };

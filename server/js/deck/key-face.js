@@ -135,5 +135,5 @@
     if (c) label.style.setProperty('--key-label-color', c); else label.style.removeProperty('--key-label-color');
   }
 
-  window.DeckKeyFace = { safeIconSrc, applyStateStyle, applyCycleFace, setLabelColor };
+  window.DeckKeyFace = { safeIconSrc, fillGlyphIcon, applyStateStyle, applyCycleFace, setLabelColor };
 })();

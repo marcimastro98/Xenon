@@ -25,6 +25,16 @@ const PAGE_BUDGET_MB = 55;
 // The dashboard's tiles: every primary tile index.html carries.
 const DASHBOARD_TILES = [...new Set([...INDEX.matchAll(/data-dashboard-widget="([a-z]+)"/g)].map((m) => m[1]))].sort();
 
+// A part of the Deck left out of this list is a Deck that dies on a screen layer and nowhere else.
+test('the Deck of a layer page has every part the Deck has in its own window', () => {
+  const ITS_OWN = ['js/deck/deck-popup.js', 'js/deck/deck-done-text.js'];   // the window's start-up, and a toast a layer never shows
+  const parts = [...read('deck-popup.html').matchAll(/src="(js\/(?:deck|grid)\/[^"?]+)/g)].map((m) => m[1]);
+  const here = LayerTiles.TILES.deck.js;
+  assert.ok(parts.length > 20);
+  assert.deepEqual(parts.filter((file) => !here.includes(file) && !ITS_OWN.includes(file)), []);
+  assert.ok(here.indexOf('js/deck/profile-tabs.js') < here.indexOf('js/deck/deck.js'), 'before deck.js, which asks for them as it loads');
+});
+
 test('every dashboard tile has a row, and no row is for a tile that does not exist', () => {
   assert.deepEqual(Object.keys(LayerTiles.TILES).sort(), DASHBOARD_TILES);
   const server = engineSource();

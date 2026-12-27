@@ -4,9 +4,10 @@
 
 (() => {
   const { readStore } = window.DeckStoreReads;
+  const HELD_DEADLINE_MS = 5000;   // the PC itself gives up on a reader after 3 s (server/deck/state-now.js)
 
   // Latest known live state; key nodes bound via data-state-bound reflect it.
-  const stateSnapshot = { benchmarkRunning: false, recordingOn: false, recordingTarget: '', recordingScreen: '', recordingPrimary: false, timelapseOn: false, stepsOn: false, replayOn: false, micMuted: false, speakerMuted: false, obsRecording: false, obsStreaming: false, obsScene: '', obsMutes: {}, remoteConnected: false, remoteActive: false, sbGlobals: {}, sdkStates: {}, sdkStateMeta: {}, scriptStates: {}, discordMuted: false, discordDeafened: false, discordCameraOn: false, discordScreenOn: false, mediaPlaying: false, mediaSource: '', haStates: {}, timers: {}, masterVolume: NaN, discordInputVolume: NaN, discordOutputVolume: NaN, sonarState: null, lightsOn: false, outputDevice: '' };
+  const stateSnapshot = { benchmarkRunning: false, recordingOn: false, recordingTarget: '', recordingScreen: '', recordingPrimary: false, timelapseOn: false, stepsOn: false, replayOn: false, gameRunning: false, micMuted: false, speakerMuted: false, obsRecording: false, obsStreaming: false, obsScene: '', obsMutes: {}, remoteConnected: false, remoteActive: false, sbGlobals: {}, sdkStates: {}, sdkStateMeta: {}, scriptStates: {}, discordMuted: false, discordDeafened: false, discordCameraOn: false, discordScreenOn: false, mediaPlaying: false, mediaSource: '', haStates: {}, timers: {}, masterVolume: NaN, discordInputVolume: NaN, discordOutputVolume: NaN, sonarState: null, lightsOn: false, outputDevice: '' };
 
   // Whether a key on any Deck shows one of these live states, in view or not.
   function usesState(sources) {
@@ -35,5 +36,19 @@
     }
   }
 
-  window.DeckLiveState = { stateSnapshot, usesState, sliderLiveValue };
+  /** The steps of a key that run at this press, or null when the PC cannot tell what one of them waits on. */
+  async function heldSteps(steps) {
+    const { whenSources, stepsNow } = window.DeckTriggerSteps;
+    const sources = whenSources(steps);
+    if (!sources.length) return steps;
+    try {
+      const res = await fetch((typeof SERVER === 'string' ? SERVER : '') + '/deck/states-now?of=' + sources.join(','), { cache: 'no-store', signal: AbortSignal.timeout(HELD_DEADLINE_MS) });
+      return stepsNow(steps, (await res.json()).states || {});
+    } catch (err) {
+      console.warn('[deck] what the key waits on was not read:', err?.message);
+      return null;
+    }
+  }
+
+  window.DeckLiveState = { stateSnapshot, usesState, sliderLiveValue, heldSteps };
 })();

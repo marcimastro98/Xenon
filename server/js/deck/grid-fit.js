@@ -71,7 +71,7 @@
     const DM = window.DeckModel;
     const prof = cfg.profiles.find((p) => p.id === cfg.activeProfile) || cfg.profiles[0];
     const keys = prof?.flow && prof.root.pages.length === 1 ? prof.root.pages[0].keys : null;
-    if (!keys?.length || keys.some((k) => !k) || !(w > 20 && h > 20) || !DM?.reshapeDeckConfig) return cfg;
+    if (!keys?.length || keys.some((k) => !k) || DM.isArranged(prof) || !(w > 20 && h > 20) || !DM?.reshapeDeckConfig) return cfg;
     const gap = (DM.KEY_GAPS && DM.KEY_GAPS[cfg.keySize]) || 10;
     const side = (c, r) => keySide(w, h, gap, c, r);
     let best = { cols: prof.cols, rows: prof.rows };

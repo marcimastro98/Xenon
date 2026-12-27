@@ -111,7 +111,7 @@
 .deck-root[data-plate="none"] .deck-device { padding: 2px; }
 .deck-root[data-plate="none"] .deck-device::after { display: none; }
 .deck-root[data-plate="none"] .deck-device::before { display: none; }
-.deck-root[data-plate="none"] .deck-well { background: transparent; box-shadow: none; }
+.deck-root[data-plate="none"] .deck-well { padding-inline: 0; background: transparent; box-shadow: none; }
 /* The dashboard tile around it casts a drop shadow of its own, painted just outside
    its edge (DashboardGrid.css). With the chassis gone it is the only thing left of
    the tile: a dark strip along the bottom edge of bare keys, "a shadow behind the
@@ -146,6 +146,8 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, .65);
   transition: opacity .18s ease;
 }
+.deck-root[data-plate="none"] .deck-bar :is(.deck-tab, .deck-crumb-btn) { height: 20px; }
+.deck-root[data-plate="none"] .deck-bar .deck-tab { color: inherit; }
 /* The cap chrome (gradient, hairline, drop shadow) belongs to a faceplate too. Not
    while editing: the filled pencil there is the "Done" state and must stay lit. */
 .deck-root[data-plate="none"]:not(.is-editing) .deck-bar :is(.deck-edit, .deck-back) {
@@ -203,21 +205,6 @@
    starts). `touch-action: none` keeps the touch on the key and lets our pointer
    drag run. (Outside edit mode the keys keep `manipulation` so a swipe still pans.) */
 .deck-key.is-editing { touch-action: none; }
-/* iOS-style delete badge in the top-left corner of every placed key. */
-.deck-key-del {
-  position: absolute; top: 5px; left: 5px; z-index: 6; padding: 0;
-  width: 20px; height: 20px; border-radius: 50%; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  color: #fff; background: linear-gradient(180deg, #ff5b52, #e0352b);
-  border: 1.5px solid rgba(255, 255, 255, .9);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .55);
-  animation: deck-del-in .16s ease both;
-}
-.deck-key-del svg { width: 11px; height: 11px; }
-.deck-key-del:hover { filter: brightness(1.1); }
-.deck-key-del:active { transform: scale(.86); }
-@keyframes deck-del-in { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
-
 /* The picked-up cap fades in place (its clone follows the finger); no jiggle. */
 .deck-key.is-dragging { opacity: .26; animation: none !important; }
 .deck-key.is-dragging .deck-key-del { display: none; }

@@ -12,6 +12,16 @@
     { kind: 'folder', labelKey: 'deck_edit_kind_folder', icon: 'folder' },
     { kind: 'slider', labelKey: 'deck_edit_kind_slider', icon: 'volUp' },
   ];
+  // Keys that show something live, ready to place. The home is not here: it starts from the device.
+  const LIVE = ['music', 'pc', 'clock', 'weather', 'agenda', 'timer', 'discord', 'obs', 'claude'];
+  const LIVE_FIRST = ['music', 'pc', 'weather'];
+
+  /** The key for a live card: its size, its icon, and what a tap does when it has a natural one. */
+  function liveKey(id, t) {
+    const { icon, size: [w, h], does } = window.DeckLiveCardsModel.CARDS[id];
+    return { kind: 'action', title: t('deck_show_' + id).slice(0, 40), icon: { type: 'builtin', value: icon }, show: id, w, h, triggers: does ? { tap: { ...does } } : {} };
+  }
+
   // The icon a new key starts with: its action's, or its category's.
   const ICONS = {
     openApp: 'computer', openStoreApp: 'computer', openFile: 'folder', openUrl: 'globe', launchSteamGame: 'gamepad',
@@ -66,5 +76,5 @@
     return level && params.mode === 'set' && !String(params.value || '').trim() ? 'value' : '';
   }
 
-  window.DeckNewKeyModel = { FIRST, SETUP_IN, SLIDER_ASKS, autoTitle, autoIcon, missingParam };
+  window.DeckNewKeyModel = { FIRST, LIVE, LIVE_FIRST, liveKey, SETUP_IN, SLIDER_ASKS, autoTitle, autoIcon, missingParam };
 })();

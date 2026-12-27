@@ -3005,6 +3005,8 @@ An `action_result` error is always a short code (lower case, digits, underscores
 
 **Deck keys on the screen are not a widget's.** A person can put a Deck key on the screen as a small button (5.0.0). A widget cannot place one, press one or read one, and no permission changes that.
 
+**Key sizes, live keys and conditions belong to the user's Deck.** A person can make any key larger, your widget's keys included, and give a step a condition ("only if the stream is off"). A manifest declares none of this: there is no field for a key's size, and a `when` on a macro step is dropped. For a key that acts differently by state, use a `deck.handlers` entry and decide in your widget.
+
 #### `openUrl` and the destination prompt (v4.8)
 
 `hosts` governs **fetch**, not links. A widget that opens articles, maps or

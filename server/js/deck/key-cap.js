@@ -3,7 +3,7 @@
 'use strict';
 
 window.DeckKeyCap = (wrapper) => {
-  const { paintLiveFace } = wrapper;
+  const { paintLiveFace, mountCard } = wrapper;
 
   const { safeIconSrc, applyStateStyle, applyCycleFace, setLabelColor } = window.DeckKeyFace;
   const { obsRoleOf } = window.DeckKeyActions;
@@ -189,6 +189,7 @@ window.DeckKeyCap = (wrapper) => {
       if (trg.hold) ind.appendChild(el('i', 'tind tind-hold'));
       btn.appendChild(ind);
     }
+    mountCard(btn, key);
     return btn;
   }
 

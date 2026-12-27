@@ -66,7 +66,7 @@
 
 /* Auto-launch toast ("Avvio OBS…" / "OBS pronto"). Bottom-centre, glassy. */
 .deck-toast {
-  position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 12px);
+  position: fixed; left: 50%; top: 22px; transform: translate(-50%, -12px);
   z-index: 70; padding: 10px 16px; border-radius: 12px;
   /* left:50% alone caps a shrink-to-fit width at half the screen. */
   width: max-content; max-width: calc(calc(100vw * var(--xe-vp, 1)) - 32px); text-align: center;
@@ -130,79 +130,7 @@
   background: radial-gradient(130% 70% at 50% -12%, rgba(255, 255, 255, .07), transparent 50%);
 }
 
-/* ── Faceplate header: profile name · page readout · edit ──────────── */
-.deck-bar {
-  position: relative; z-index: 1;
-  display: flex; align-items: center; gap: 8px; min-height: 22px;
-  font-size: 12px; color: var(--text-dim, #aeb4c2);
-}
-.deck-bar .deck-back {
-  width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1);
-  background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.02));
-  color: inherit; cursor: pointer; font-size: 15px;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(0,0,0,.4);
-  transition: transform .12s ease, filter .12s ease;
-}
-.deck-bar .deck-back:hover { filter: brightness(1.18); }
-.deck-bar .deck-back:active { transform: translateY(1px); }
-.deck-bar .deck-back[hidden] { display: none; }
-/* Profile name styled as a device label, prefixed by a small power LED. */
-.deck-bar .deck-crumb {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-weight: 600; font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase;
-  color: var(--text, #e7e9ee);
-}
-.deck-bar .deck-crumb::before {
-  content: ''; width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto;
-  background: var(--accent, #7aa2ff);
-  box-shadow: 0 0 8px rgba(var(--accent-rgb, 43,108,255), .9), inset 0 0 2px rgba(255,255,255,.6);
-}
-.deck-bar .deck-spacer { flex: 1; }
-.deck-bar .deck-index {
-  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  font-size: 10.5px; font-variant-numeric: tabular-nums; letter-spacing: .06em;
-  color: color-mix(in srgb, var(--accent, #7aa2ff) 82%, #cfe0ff);
-  padding: 3px 8px; border-radius: 6px;
-  background: rgba(6, 9, 15, .8); border: 1px solid rgba(255,255,255,.06);
-  box-shadow: inset 0 0 8px rgba(var(--accent-rgb, 43,108,255), .25);
-  text-shadow: 0 0 6px rgba(var(--accent-rgb, 43,108,255), .55);
-}
-.deck-bar .deck-edit {
-  width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); cursor: pointer;
-  background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.02)); color: var(--text-dim, #aeb4c2);
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(0,0,0,.4);
-  transition: transform .12s ease, filter .12s ease, background .15s ease, color .15s ease;
-}
-.deck-bar .deck-edit svg { width: 14px; height: 14px; fill: currentColor; }
-.deck-bar .deck-edit:hover { filter: brightness(1.18); color: var(--text, #e7e9ee); }
-.deck-bar .deck-edit:active { transform: translateY(1px); }
-.deck-root.is-editing .deck-bar .deck-edit {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent,#2b6cff) 70%, #fff 0%), var(--accent,#2b6cff));
-  border-color: transparent; color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 2px 10px rgba(var(--accent-rgb,43,108,255),.5);
-}
-
-/* ── Profile switcher: crumb-as-button + anchored popover ──────────── */
-.deck-bar .deck-crumb-btn {
-  gap: 7px; margin: -3px 0 -3px -4px; padding: 3px 7px 3px 4px;
-  background: none; border: 0; border-radius: 9px; cursor: pointer;
-  -webkit-user-select: none; user-select: none;
-  transition: background .15s ease;
-}
-.deck-bar .deck-crumb-btn:hover { background: rgba(255,255,255,.06); }
-.deck-bar .deck-crumb-btn.is-open { background: rgba(255,255,255,.09); }
-.deck-crumb-caret { font-size: 8px; opacity: .55; transition: transform .15s ease; flex: 0 0 auto; }
-.deck-crumb-btn.is-open .deck-crumb-caret { transform: rotate(180deg); }
-/* A long profile name must ELLIPSIZE, not shove the page counter and the edit
-   button off the right edge of a narrow deck — the "button on the right of the
-   profile is almost out of range" report. The crumb button is allowed to shrink
-   and its label truncates; the fixed-width controls keep their place. */
-.deck-bar .deck-crumb-btn { min-width: 0; }
-.deck-bar :is(.deck-back, .deck-index, .deck-edit) { flex-shrink: 0; }
-.deck-bar .deck-crumb-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
+/* The pencil while it says Done (the header: DeckPanelBar.css). */
 /* The popover is portaled to <body> (so the tile's overflow:hidden can't clip it)
    and positioned via JS; fixed + a high z-index keeps it above the dashboard. */
 .deck-pmenu {
@@ -242,11 +170,8 @@
   background: rgba(255, 255, 255, .07); color: var(--text-dim, #aeb4c2);
   font-size: 11px; font-variant-numeric: tabular-nums;
 }
-.deck-pmenu-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; background: rgba(255, 255, 255, .2); }
-.deck-pmenu-row.active .deck-pmenu-dot {
-  background: var(--accent, #7aa2ff);
-  box-shadow: 0 0 7px rgba(var(--accent-rgb, 43,108,255), .9), inset 0 0 2px rgba(255, 255, 255, .6);
-}
+.deck-pmenu-pick > svg { flex: none; width: 17px; height: 17px; margin-left: auto; fill: currentColor; }
+.deck-pmenu-row.active .deck-pmenu-name { font-weight: 650; }
 .deck-pmenu-tools { display: flex; gap: 3px; padding-right: 5px; }
 .deck-pmenu-tool {
   width: 34px; height: 34px; padding: 0; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .1); cursor: pointer;
@@ -277,13 +202,14 @@
   min-height: 40px; color: var(--text, #e7e9ee); font-size: 13.5px; outline: none;
 }
 .deck-pmenu-add {
-  display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-height: 40px;
-  margin-top: 6px; width: 100%; padding: 8px 10px; border-radius: 10px; cursor: pointer;
-  font-size: 13px; font-weight: 600; color: var(--text, #e7e9ee);
-  border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .04);
-  transition: background .15s ease, border-color .15s ease;
+  display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 40px;
+  width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; cursor: pointer;
+  font-size: 13px; font-weight: 550; text-align: left; color: var(--text, #e7e9ee); background: none;
+  transition: background-color .15s ease;
 }
-.deck-pmenu-add:hover { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .3); }
+.deck-pmenu-add:hover { background: rgba(255, 255, 255, .07); }
+.deck-pmenu-list + .deck-pmenu-add { position: relative; margin-top: 13px; }
+.deck-pmenu-list + .deck-pmenu-add::before { content: ''; position: absolute; inset: -7px 6px auto; height: 1px; background: rgba(255, 255, 255, .1); }
 /* One-tap cleanup of profiles left behind by removed deck tiles (edit mode only). */
 .deck-pmenu-clean {
   display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-height: 40px;

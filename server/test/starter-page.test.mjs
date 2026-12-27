@@ -12,7 +12,7 @@ import { engineSource } from './engine-source.mjs';
 
 const require = createRequire(import.meta.url);
 const src = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const TABLE = src('shared/src/starter-presets.js');
+const TABLE = src('shared/src/starter-presets.js') + src('shared/src/ready-decks.js');
 const INSTANCES = src('js/dashboard-instances.js');
 const TILE_DATA = src('js/presets/preset-tile-data.js');
 const PRESETS = src('js/presets/dashboard-presets.js');
@@ -43,6 +43,7 @@ function load({ placed = [], pages = 1, can = {}, found = [], table = true, copi
   ctx.window = ctx;
   ctx.globalThis = ctx;
   ctx.t = (key) => key;
+  ctx.DeckKeySize = require('../js/deck/key-size.js');
   ctx.fetch = async (url) => {
     log.push('ask:' + url);
     return { ok: true, json: async () => (url === '/actions/catalog' ? { capabilities: can } : { ok: true, found }) };
@@ -344,9 +345,9 @@ test('a Gaming page fills its own Deck tile with the game keys', async () => {
   assert.deepEqual(Array.from(seeded[0].keys, (k) => k.triggers.tap.type), ['micMute', 'record', 'screenshot', 'stutterWhy', 'media', 'media', 'volume', 'benchmark'],
     'a key DeckActions refuses, or one this PC cannot run, is left out, and the next ones take the room');
   assert.equal(seeded[0].cols * seeded[0].rows, seeded[0].keys.length, "not drawn yet: the table's grid, every slot taken");
-  assert.ok(seeded[0].keys.every((k) => k.triggers.tap.checked));
+  assert.ok(!seeded[0].keys.some((k) => k.triggers.tap.type === 'perfMode'), 'an action DeckActions refuses never reaches the Deck');
   assert.equal(seeded[0].keys[0].title, 'Mute mic', 'a language without the words says them in English');
-  assert.deepEqual({ ...seeded[0].look }, { capStyle: 'lcd', plate: 'glass', litRing: true }, 'the Deck comes with its look');
+  assert.deepEqual({ ...seeded[0].look }, { capStyle: 'studio', plate: 'studio', litRing: false }, 'the Deck comes with its look');
   assert.equal(seeded[0].keys[0].stateStyle.label, 'Mic off', 'the lit face is worded too');
 });
 
@@ -425,11 +426,21 @@ test("the Deck's grid is measured from its tile, with no empty slot", async () =
   assert.ok(seeded.asked.includes('lg'), 'fitted at the large key');
   assert.equal(seeded[0].instanceId, 'deck');
   assert.ok(seeded.asked.filter((a) => a !== 'lg').every((a) => a === null), 'its own tile, not another Deck on the screen');
-  assert.deepEqual([seeded[0].cols, seeded[0].rows], [5, 3], "room for 15 and 15 keys on this PC: every one in the tile's shape");
-  assert.equal(seeded[0].keys.length, 15);
-  assert.equal(seeded[0].keys.at(-1).triggers.tap.type, 'lockWorkstation', "the last key worth a place, in the table's order");
+  assert.deepEqual([seeded[0].cols, seeded[0].rows], [5, 3], "room for 15: the tile's shape");
+  assert.deepEqual(Array.from(seeded[0].keys.filter((k) => k.show), (k) => [k.show, k.w, k.h]), [['music', 2, 2], ['pc', 2, undefined]], 'live keys in front');
+  assert.equal(seeded[0].keys.reduce((n, k) => n + (k.w || 1) * (k.h || 1), 0), 15, 'every slot taken');
 });
 
+
+// On a phone the Deck's tile is as tall as its rows: an empty one measured two keys, and a Deck picked
+// there reached the PC with two keys.
+test('a Deck picked on a phone is a whole one', async () => {
+  const d = load();
+  const seeded = deckWorld(d);
+  d.document.querySelectorAll = () => [{ getAttribute: () => null, querySelector: () => ({ closest: (sel) => (sel === '.is-stacked' ? {} : null) }) }];
+  assert.equal(await d.page.fillDeck('gaming', 'deck'), true);
+  assert.deepEqual([seeded[0].cols, seeded[0].rows, seeded[0].keys[0].show], [4, 4, 'music']);
+});
 
 // A new device: the page was still settling when the layout came, and the one early read of a
 // tile still growing saved the whole Gaming Deck as one key (28 Nov 2026).

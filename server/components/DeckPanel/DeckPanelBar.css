@@ -1,0 +1,51 @@
+/* The Deck's header: the profiles as tabs, the page readout, back and the pencil. Everything in it is the
+   colour of the text at some strength, so it suits every faceplate and theme, light ones included. */
+
+.deck-bar {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 8px; min-height: 26px;
+  font-size: 13px; color: var(--text, #e7e9ee);
+}
+.deck-bar .deck-spacer { flex: 1; }
+.deck-bar :is(.deck-back, .deck-index, .deck-edit) { flex-shrink: 0; }
+
+/* The row is taller than its tabs, for the finger; the margin gives the height back. */
+.deck-tabs {
+  position: relative; display: flex; align-items: center; gap: 2px; min-width: 0;
+  margin: -8px 0; padding: 8px 0; overflow-x: auto; scrollbar-width: none;
+}
+.deck-tabs::-webkit-scrollbar { display: none; }
+.deck-tabs[data-more="end"] { mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.deck-tabs[data-more="start"] { mask-image: linear-gradient(270deg, #000 calc(100% - 28px), transparent); }
+.deck-tabs[data-more="both"] { mask-image: linear-gradient(90deg, transparent, #000 28px calc(100% - 28px), transparent); }
+
+.deck-bar .deck-crumb { font-weight: 650; font-size: 13px; line-height: 1; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.deck-bar :is(.deck-tab, .deck-crumb-btn) {
+  position: relative; flex: none; display: inline-flex; align-items: center; gap: 3px; height: 26px; max-width: 220px; padding: 0 11px;
+  border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; font-size: 13px; line-height: 1; cursor: pointer; overflow: visible;
+  -webkit-user-select: none; user-select: none; touch-action: pan-x; transition: background-color .15s ease, color .15s ease;
+}
+.deck-bar :is(.deck-tab, .deck-crumb-btn)::after { content: ''; position: absolute; inset: -8px 0; }
+.deck-bar .deck-tab { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; color: color-mix(in srgb, currentColor 68%, transparent); }
+.deck-bar .deck-crumb-btn { padding-right: 5px; font-weight: 650; background: color-mix(in srgb, currentColor 13%, transparent); }
+.deck-bar .deck-tab:hover { color: inherit; background: color-mix(in srgb, currentColor 8%, transparent); }
+.deck-bar .deck-crumb-btn:is(:hover, .is-open) { background: color-mix(in srgb, currentColor 20%, transparent); }
+.deck-bar :is(.deck-tab, .deck-crumb-btn, .deck-back, .deck-edit):focus-visible { outline: 2px solid var(--accent, #7aa2ff); outline-offset: 1px; }
+.deck-bar .deck-crumb-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.deck-crumb-btn > svg { flex: none; width: 17px; height: 17px; opacity: .72; transition: rotate .15s ease; }
+.deck-crumb-btn.is-open > svg { rotate: 180deg; }
+
+.deck-bar .deck-index { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: color-mix(in srgb, currentColor 68%, transparent); }
+.deck-bar :is(.deck-back, .deck-edit) {
+  position: relative; width: 30px; height: 26px; padding: 0; border: 0; border-radius: 9px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 17px; color: inherit;
+  background: color-mix(in srgb, currentColor 9%, transparent); transition: background-color .15s ease, scale .12s ease;
+}
+.deck-bar :is(.deck-back, .deck-edit)::after { content: ''; position: absolute; inset: -8px -6px; }
+.deck-bar .deck-back[hidden] { display: none; }
+.deck-bar :is(.deck-back, .deck-edit):hover { background: color-mix(in srgb, currentColor 18%, transparent); }
+.deck-bar :is(.deck-back, .deck-edit):active { scale: .94; }
+.deck-bar .deck-edit svg { width: 15px; height: 15px; fill: currentColor; }
+@media (prefers-reduced-motion: reduce) {
+  .deck-bar *, .deck-crumb-btn > svg { transition: none; }
+}

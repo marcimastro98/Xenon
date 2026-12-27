@@ -112,22 +112,15 @@
   border-radius: 11px 17px 10px 15px / 15px 10px 17px 11px;
 }
 .deck-root[data-capstyle="vivid"] .deck-bar {
-  color: var(--comic-muted);
+  color: var(--comic-ink);
   font-family: var(--comic-body, "Comic Neue"), "Segoe UI", sans-serif;
 }
-.deck-root[data-capstyle="vivid"] .deck-bar .deck-crumb {
-  color: var(--comic-ink);
+.deck-root[data-capstyle="vivid"] .deck-bar :is(.deck-crumb, .deck-tab) {
   font-family: var(--comic-display, "Bangers"), "Comic Sans MS", sans-serif;
   font-size: 13px;
   letter-spacing: 0;
 }
-.deck-root[data-capstyle="vivid"] .deck-bar .deck-crumb::before {
-  width: 8px;
-  height: 8px;
-  background: var(--comic-red);
-  border: 1px solid var(--comic-ink);
-  box-shadow: 1px 1px 0 var(--comic-pencil);
-}
+.deck-root[data-capstyle="vivid"] .deck-bar .deck-tab { color: color-mix(in srgb, currentColor 78%, transparent); }
 .deck-root[data-capstyle="vivid"] .deck-bar :is(.deck-back, .deck-edit),
 .deck-root[data-capstyle="vivid"] .deck-arrow {
   color: var(--comic-ink);

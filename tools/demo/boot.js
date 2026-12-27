@@ -355,6 +355,7 @@
       case '/notes/list': return ok(D.notes);
       case '/notes/save': return ok({ rev: ++D.notes.rev });
       case '/tasks': return ok({ tasks: D.tasks });
+      case '/deck/states-now': return ok({ states: D.deckStates });
       case '/events': return ok({ events: D.events });
       case '/external-events': return ok({ events: [] });
       case '/api/timers': return ok({ timers: D.timers });
@@ -506,10 +507,8 @@
     s._emit('news', { items: D.news });
     s._emit('football', { teams: D.football.teams, info: D.football.info, live: D.football.live, refreshedAt: Date.now() });
     s._emit('discord', D.discord);
-    s._emit('homeassistant', D.homeassistant);
-    s._emit('wavelink', D.wavelink);
-    s._emit('claude', D.claude);
-    s._emit('obs', { connected: false });
+    for (const name of ['homeassistant', 'wavelink', 'claude', 'obs']) s._emit(name, D[name]);
+    s._emit('obs_preview', D.obsPreview);
     s._emit('timer_update', { timers: D.timers });
   }
 

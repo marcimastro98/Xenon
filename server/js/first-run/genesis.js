@@ -324,13 +324,13 @@
       const value = String(k.value || '').trim().slice(0, 300);
       const action = make ? make(value) : null;
       const valid = action && window.DeckActions ? window.DeckActions.validateAction(action) : null;
-      if (!valid) return;
+      if (!valid && !window.DeckLiveCardsModel?.cardOf({ kind: 'action', show: k.show })) return;   // a key can also only show something
       const key = {
         kind: 'action',
         title: String(k.title || '').trim().slice(0, 40),
         icon: genesisIcon(String(k.icon || '').trim()),
         press: 'glow',
-        triggers: { tap: valid },
+        triggers: valid ? { tap: valid } : {}, w: k.w, h: k.h, show: k.show,   // normalizeKey keeps what is a size and a card
       };
       const bg = String(k.color || '').trim();
       if (DECK_HEX_RE.test(bg)) { key.bg = bg; key.pressColor = bg; }

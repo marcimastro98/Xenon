@@ -67,6 +67,8 @@ export function readBox({ tile: tileId, layers, page }) {
   const coveredBy = (el, t) => {
     const top = document.elementFromPoint(t.left + t.width / 2, t.top + t.height / 2);
     if (!top || top === el || top.contains(el) || el.contains(top)) return null;
+    // The initial that stands in for a face until its picture is there: decoration, under the picture on purpose.
+    if (top.tagName === 'IMG' && top.parentElement === el.parentElement && el.closest('[aria-hidden="true"]')) return null;
     const key = el.closest(KEYS);
     if (key && (key === top || key.contains(top))) return null;
     if (tileId ? !el.closest('.grid-stack-item').contains(top) : layerOf(top) !== layerOf(el) || standsOver(top, el)) return null;

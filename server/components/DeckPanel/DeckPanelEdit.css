@@ -1,0 +1,135 @@
+/* A Deck being edited: the bar of what anyone changes (js/deck/edit-tools.js) and the two marks on each
+   key, take it away and size it (edit-key.js, size-handle.js). Like the header, the bar is the colour of
+   the text at some strength, so it suits every faceplate and theme. */
+
+.deck-tools { position: relative; z-index: 1; display: grid; gap: 8px; color: var(--text, #e7e9ee); }
+.deck-tools-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.deck-tools-row[hidden] { display: none; }
+
+.deck-tool, .deck-sizes, .deck-count {
+  position: relative; display: inline-flex; align-items: center; height: 36px; border: 0; border-radius: 11px;
+  background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; font: inherit; font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap;
+}
+.deck-tool { gap: 8px; padding: 0 13px 0 11px; cursor: pointer; transition: background-color .15s ease, scale .12s ease; }
+.deck-tool > svg { flex: none; width: 17px; height: 17px; fill: currentColor; opacity: .8; }
+.deck-tool:hover { background: color-mix(in srgb, currentColor 17%, transparent); }
+.deck-tool:active { scale: .97; }
+.deck-tool[aria-expanded="true"] { background: color-mix(in srgb, currentColor 22%, transparent); }
+:is(.deck-tool, .deck-sizes > button, .deck-count > button, .deck-key-del, .deck-key-size):focus-visible { outline: 2px solid var(--accent, #7aa2ff); outline-offset: 1px; }
+
+/* On and off, as a switch. */
+.deck-tool > .deck-switch { flex: none; width: 30px; height: 18px; margin-left: 2px; padding: 2px; border-radius: 99px; background: color-mix(in srgb, currentColor 24%, transparent); transition: background-color .18s ease; }
+.deck-switch::before { content: ''; display: block; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); transition: translate .18s cubic-bezier(.2, .8, .2, 1); }
+.deck-tool[aria-pressed="true"] > .deck-switch { background: var(--accent, #2b6cff); }
+.deck-tool[aria-pressed="true"] > .deck-switch::before { translate: 12px 0; }
+
+/* The size of the keys: three keys, each as large as it says. */
+.deck-sizes { gap: 2px; padding: 3px; }
+.deck-sizes > button {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: none;
+  color: color-mix(in srgb, currentColor 72%, transparent); font: inherit; font-size: 12.5px; cursor: pointer; transition: background-color .15s ease, color .15s ease;
+}
+.deck-sizes > button::before { content: ''; width: var(--side); aspect-ratio: 1; border-radius: 28%; background: currentColor; opacity: .85; }
+.deck-sizes > button:hover { color: inherit; }
+.deck-sizes > button[aria-pressed="true"] { background: color-mix(in srgb, var(--text, #e7e9ee) 94%, transparent); color: var(--bg, #11141b); }
+
+/* Columns and rows, one at a time. */
+.deck-count { gap: 2px; padding: 3px 3px 3px 12px; font-variant-numeric: tabular-nums; }
+.deck-count > span { margin-right: 6px; color: color-mix(in srgb, currentColor 72%, transparent); }
+.deck-count > b { min-width: 1.6em; text-align: center; font-weight: 700; }
+.deck-count > button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; font: inherit; font-size: 17px; line-height: 1; cursor: pointer; }
+.deck-count > button:hover:not([disabled]) { background: color-mix(in srgb, currentColor 22%, transparent); }
+.deck-count > button[disabled] { opacity: .32; cursor: default; }
+.deck-tools-note { flex: 1 1 220px; max-width: 46ch; margin: 0; font-size: 12.5px; line-height: 1.35; color: color-mix(in srgb, currentColor 76%, transparent); }
+
+/* The way out, where the pencil was: the one thing here in the accent colour. */
+.deck-root.is-editing .deck-bar .deck-edit { width: auto; gap: 6px; padding: 0 12px 0 9px; font-size: 13px; font-weight: 700; background: var(--accent, #2b6cff); color: var(--on-accent, #fff); }
+.deck-root.is-editing .deck-bar .deck-edit:hover { background: color-mix(in srgb, var(--accent, #2b6cff) 86%, #fff); }
+
+@media (any-pointer: coarse) {
+  .deck-tool, .deck-sizes, .deck-count { height: 42px; }
+  .deck-sizes > button, .deck-count > button { height: 36px; min-width: 36px; }
+}
+@container deckroot (max-width: 620px) {
+  .deck-tools-row { gap: 6px; }
+  .deck-tool { gap: 7px; padding: 0 9px 0 8px; }
+  .deck-sizes > button { padding: 0 7px; }
+}
+/* On a narrow tile the bar goes from edge to edge: one row, or two of two. */
+@container deckroot (max-width: 460px) {
+  .deck-tools-row { gap: 6px; }
+  .deck-tools-row:has(> .deck-sizes) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deck-tool { flex: 1 1 auto; justify-content: center; min-width: 0; padding: 0 8px; font-size: 12.5px; }
+  .deck-tool > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .deck-tools-row:not(:has(> .deck-sizes)) > .deck-tool:not([aria-expanded="true"]) > svg { display: none; }
+  .deck-sizes > button { flex: 1; justify-content: center; padding: 0 4px; }
+  /* The grid by hand takes the place of the rest while it is open, so the keys keep their height. */
+  .deck-tools:has(.is-grid[aria-expanded="true"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .deck-tools:has(.is-grid[aria-expanded="true"]) > .deck-tools-row { display: contents; }
+  .deck-tools:has(.is-grid[aria-expanded="true"]) :is(.deck-sizes, .is-strip, .deck-customize) { display: none; }
+  .deck-tools:has(.is-grid[aria-expanded="true"]) > .deck-tools-row:not(:has(> .deck-sizes)) > .is-grid, .deck-tools-note { grid-column: 1 / -1; }
+  .deck-count > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+/* On a small tile they are drawings alone, on one row: the height is for the keys. */
+@container deckroot (max-width: 460px) and (max-height: 420px) {
+  .deck-tools-row:has(> .deck-sizes) { display: flex; flex-wrap: nowrap; }
+  .deck-tools-row > .deck-sizes { flex: 1; }
+  .deck-tools-row > :is(.is-strip, .deck-customize, .is-grid):not([aria-expanded="true"]) { flex: 0 0 38px; padding: 0; }
+  .deck-tools-row > :is(.is-strip, .deck-customize, .is-grid) > svg { display: block; }
+  .deck-tools-row > :is(.is-strip, .deck-customize, .is-grid):not([aria-expanded="true"]) > :is(span, .deck-switch) { display: none; }
+  .deck-tools-row > .is-strip[aria-pressed="true"] { background: var(--accent, #2b6cff); color: var(--on-accent, #fff); }
+}
+@container deckroot (max-width: 370px) and (min-height: 420.1px) { .deck-tools-row > .is-strip > svg { display: none; } }
+
+/* With one page there is nowhere to turn to: only the way to add another. */
+.deck-foot:not(:has(.deck-dots > i + i)) > :is(.deck-prev, .deck-next, .deck-dots) { display: none; }
+.deck-foot > .deck-addpage { gap: 6px; padding: 0 12px 0 8px; font: inherit; font-size: 12.5px; font-weight: 600; }
+
+/* ── On each key ── */
+/* The mark's size as a length: a live card is a container of its own, and there cqw would be another. */
+@property --deck-mark { syntax: '<length>'; inherits: true; initial-value: 20px; }
+@property --deck-mark-in { syntax: '<length>'; inherits: true; initial-value: 4px; }
+.deck-key.is-editing {
+  --deck-mark: clamp(16px, calc(var(--deck-cell, 76px) * .22), 26px);
+  --deck-mark-in: clamp(2px, calc(var(--deck-cell, 76px) * .05), 8px);
+}
+/* Take it away: quiet while it waits, red under the finger. */
+.deck-key-del {
+  position: absolute; top: var(--deck-mark-in); left: var(--deck-mark-in); z-index: 6;
+  width: var(--deck-mark); height: var(--deck-mark); padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; color: #fff; background: rgba(9, 11, 17, .74);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 2px 6px rgba(0, 0, 0, .3);
+  transition: background-color .15s ease, scale .15s cubic-bezier(.2, .8, .2, 1); animation: deck-del-in .18s ease both;
+}
+.deck-key-del::after { content: ''; position: absolute; inset: -10px; border-radius: 50%; }
+.deck-key-del svg { width: 56%; height: 56%; }
+.deck-key-del:is(:hover, :focus-visible) { background: #e5383b; }
+.deck-key-del:active { background: #c9282c; scale: .88; }
+@keyframes deck-del-in { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+/* What a live key says in that corner moves beside it, and what the other mark would cover makes room. */
+.deck-key.is-editing .deck-card-pills { left: calc(var(--deck-mark) + var(--deck-mark-in) * 2 + 4px); }
+.deck-key.is-editing .deck-card-meter:first-child > .deck-card-meterhead { padding-left: max(0px, calc(var(--deck-mark) + var(--deck-mark-in) + 5px - var(--deck-pad))); }
+.deck-key.is-editing .deck-card-meter:first-child > .deck-card-meterhead > .deck-card-sub { display: none; }
+.deck-key.is-editing .is-music .deck-card-track { margin-right: 18px; }
+
+/* A small key keeps its name on one line, clear of the arc under it. */
+.deck-key.is-editing:not(.is-large) .deck-label { -webkit-line-clamp: 1; line-clamp: 1; }
+
+/* Size it: an arc that follows the corner of the key, with a press area larger than what is drawn. */
+.deck-key-size {
+  position: absolute; right: 0; bottom: 0; z-index: 6; width: clamp(20px, calc(var(--deck-cell, 76px) * .36), 44px); aspect-ratio: 1; padding: 0;
+  display: grid; place-items: end; border: 0; border-bottom-right-radius: inherit; background: none; color: #fff; opacity: .82; cursor: nwse-resize; touch-action: none;
+  transition: opacity .15s ease, scale .15s ease; transform-origin: 100% 100%;
+}
+.deck-key-size svg { width: clamp(10px, min(calc((var(--deck-radius) - 5px) * 1.6), calc(var(--deck-cell, 76px) * .21)), 30px); height: auto; aspect-ratio: 1; margin: 0 var(--deck-mark-in) var(--deck-mark-in) 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+.deck-key-size:is(:hover, :active) { opacity: 1; scale: 1.12; }
+.deck-key > .deck-key-size:focus-visible { opacity: 1; outline-offset: -3px; }
+.deck-root[data-shape="circle"] .deck-key-size { right: 8%; bottom: 8%; }
+.deck-key.is-dragging .deck-key-size { display: none; }
+.deck-grid > .deck-key[hidden] { display: none; }
+@media (any-pointer: coarse) {
+  .deck-key-size { width: clamp(22px, calc(var(--deck-cell, 76px) * .46), 44px); }
+  .deck-foot > .deck-addpage { height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .deck-key.is-editing, .deck-tool, .deck-switch, .deck-switch::before, .deck-key-del, .deck-key-size { transition: none; animation: none; } }

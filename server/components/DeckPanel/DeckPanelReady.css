@@ -1,0 +1,29 @@
+/* The ready-made Decks window (js/deck/ready-made.js) and its way in from an empty Deck. */
+.deck-asw.deck-ready { width: min(820px, 100%); max-height: 100%; }
+.deck-ready-list { min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; scrollbar-width: thin; }
+.deck-ready-card {
+  display: grid; grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; gap: 3px; padding: 10px 10px 12px; border: 1px solid var(--ded-line); border-radius: 16px;
+  background: var(--ded-well); color: var(--ded-text); font: inherit; text-align: start; cursor: pointer;
+}
+.deck-ready-card:hover { background: var(--ded-well-hover); }
+.deck-ready-card:focus-visible { outline: 2px solid var(--accent, #2b6cff); outline-offset: 2px; }
+.deck-ready-card > b { margin-top: 8px; padding: 0 4px; font-size: 17px; font-weight: 700; }
+.deck-ready-card > b + span { padding: 0 4px; font-size: 14px; line-height: 1.35; min-height: 2.7em; color: var(--ded-muted); }   /* two lines, so the names stand in line */
+.deck-ready-list[inert] { opacity: .6; }
+
+.deck-ready-pic {
+  display: grid; grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr)); gap: 4px;
+  aspect-ratio: var(--cols) / var(--rows); width: min(100%, calc(190px * var(--cols) / var(--rows))); place-self: center; padding: 6px; border-radius: 11px; background: #0b0d13;
+}
+.deck-ready-pic > i { display: grid; place-items: center; min-width: 0; min-height: 0; border-radius: 6px; background: color-mix(in oklab, var(--key-accent, #7c8699) 34%, #14171f); }
+.deck-ready-pic > i.is-plain { background: #1c2029; }
+.deck-ready-pic svg { width: min(22px, 60%); height: auto; fill: color-mix(in oklab, var(--key-accent, #aab3c5) 62%, #fff); }
+
+/* Under the empty places, which make room for it. */
+.deck-well:has(> .deck-ready-invite) { padding-bottom: 68px; }
+.deck-well > .deck-ready-invite {
+  position: absolute; inset: auto 12px 12px; z-index: 3; justify-self: center; margin-inline: auto; width: fit-content; max-width: calc(100% - 24px);
+  min-height: 44px; padding: 10px 20px; border: 0; border-radius: 999px;
+  background: var(--accent, #2b6cff); color: var(--on-accent, #fff); font: inherit; font-size: 15px; font-weight: 650; cursor: pointer;
+}
+.deck-well > .deck-ready-invite:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

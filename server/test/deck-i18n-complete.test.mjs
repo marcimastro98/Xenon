@@ -35,7 +35,7 @@ const SAME_EVERYWHERE = new Set([
   'Alarm', 'Area', 'Desktop', 'Downloads', 'Documents', 'GIF', 'Vertical 9:16', 'Timelapse', 'Webcam', 'Screenshots', 'Videos', 'Volume','Volume −', 'Volume +', 'Auto', 'Cycle', 'Color', 'Color 1', 'Color 2', 'Neon', 'Comic', 'Audio',
   'Communication', 'Media', 'Widgets', 'Soundboard', 'Streaming', 'Stream', 'System', 'Timers', 'Col', 'Label',
   'Action', 'Animation', 'Type', 'Direction', 'Diagonal', 'Radial', 'Vertical', 'Horizontal', 'Image', 'Standby',
-  'Aurora', 'Headset', 'Keypad', 'Local', 'Mouse', 'Palette', 'Pause', 'Shuffle (on/off)', 'App', 'Body', 'Project',
+  'Aurora', 'Studio', 'Gaming', 'Headset', 'Keypad', 'Local', 'Mouse', 'Palette', 'Pause', 'Shuffle (on/off)', 'App', 'Body', 'Project',
   'Description', 'Effect', 'effect', 'Message', 'Minutes', 'Mix', 'Mode', 'Page', 'Platform', 'Prompt', 'Sound',
   'Notifications', 'Source', 'Style', 'Text', 'Carbon', 'Graphite', 'Flash', 'Benchmark', 'Screenshot', 'Capture', 'Dashboard',
   // NVIDIA's name for the feature, kept by its German, Dutch and Italian users.

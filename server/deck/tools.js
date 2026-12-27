@@ -54,7 +54,7 @@ const branches = {
         .filter(a => !a.hidden)
         .map(a => ({ type: a.type, group: a.group, ...(info[a.type] ? { info: info[a.type] } : {}), params: a.params.map(p => Array.isArray(p.options) ? { name: p.name, options: p.options } : { name: p.name }) }));
       const dm = require('../js/deck/deck-model.js');
-      fnResult = { ok: true, actions: catalog, stateSources: dm.DECK_STATE_SOURCES, liveSources: dm.DECK_LIVE_SOURCES, sensorMetrics: dm.DECK_SENSOR_METRICS, vitalsMeters: dm.DECK_VITALS_METERS, sliderTargets: dm.SLIDER_TARGETS };
+      fnResult = { ok: true, actions: catalog, stateSources: dm.DECK_STATE_SOURCES, liveSources: dm.DECK_LIVE_SOURCES, sensorMetrics: dm.DECK_SENSOR_METRICS, vitalsMeters: dm.DECK_VITALS_METERS, sliderTargets: dm.SLIDER_TARGETS, liveCards: Object.fromEntries(Object.entries(require('../js/deck/live-cards-model.js').CARDS).map(([id, card]) => [id, card.size.join('x')])), stepConditions: require('../js/deck/trigger-steps.js').WHEN_SOURCES };
       return fnResult;
   },
 };

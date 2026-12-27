@@ -119,11 +119,11 @@
           <a class="pg-key" data-dl href="https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe" data-track="download_click" data-track-location="page_top" data-xl="cta">Download for Windows</a>
           <a class="pg-alt" href="/demo/" data-track="demo_click" data-track-location="page_top" data-xl="try">Try it in your browser</a>
         </div>
-        <p class="updated" data-i18n="deck.updated">Last updated: 28 November 2026</p>
+        <p class="updated" data-i18n="deck.updated">Last updated: 27 December 2026</p>
       </div>
       <figure class="pg-pic">
-      <img fetchpriority="high" src="/images/home/w-deck.webp" width="1400" height="1048" decoding="async" alt="The Deck widget with twelve keys in a game profile: save replay, screenshot, mute microphone, Spotify, overlay, mark, Discord, lights, Ask Bit, record, volume and lock the PC" data-i18n-alt="deck.shot.alt">
-      <figcaption data-i18n="deck.shot.cap">A game profile with twelve keys for replays, screenshots, the microphone and the overlay.</figcaption>
+      <img fetchpriority="high" src="/images/home/w-deck.webp" width="1400" height="1052" decoding="async" alt="The Deck widget in a game profile: large keys with the music player, the OBS scene on air, the Discord call and the PC readings, a volume fader, and smaller keys for the microphone, replays, screenshots and recording" data-i18n-alt="deck.shot.alt">
+      <figcaption data-i18n="deck.shot.cap">A game profile: the music, the stream, the call and the PC on large keys, everything else on small ones.</figcaption>
     </figure>
     </div>
   </section>
@@ -131,6 +131,7 @@
     <nav class="jump" aria-labelledby="jump-h">
       <p id="jump-h" data-xl="onpage">On this page</p>
       <a href="#phone" data-i18n="deck.jump.phone">Phone or tablet</a>
+      <a href="#live" data-i18n="deck.jump.live">Large keys</a>
       <a href="#actions" data-i18n="deck.jump.actions">Actions</a>
       <a href="#steps" data-i18n="deck.jump.steps">Multi-step keys</a>
       <a href="#behave" data-i18n="deck.jump.behave">How a key responds</a>
@@ -154,6 +155,13 @@
       <li data-i18n="deck.phone.4">Make the keys at the PC, and press them on the phone. Keys that open programs, run scripts, type text or send shortcuts can only be made on the PC.</li>
     </ol>
     <p data-i18n-html="deck.phone.p2">Each profile holds up to eight columns and eight rows of keys, with pages and folders for more. The <a href="/phone.html">phone guide</a> has the same steps with screenshots.</p>
+
+    <h2 id="live" data-i18n="deck.h.live">Large keys that show what is happening</h2>
+    <p data-i18n="deck.live.p1">In edit mode, drag the corner of a key and it takes as many cells as you cover, up to four by four. The keys around it make room, and none is lost.</p>
+    <p data-i18n-html="deck.live.what">A large key shows something live, chosen from what it does: the player with its buttons, the OBS scene on air, who is talking on Discord, the level of a light.</p>
+    <p data-i18n-html="deck.live.pick">Open the key and use <strong>What it shows</strong> to pick another one: the PC readings, the weather, the clock, your next events, a timer or Claude Code.</p>
+    <figure class="shot wide"><img src="/images/home/w-deck-wide.webp" width="1400" height="805" loading="lazy" decoding="async" alt="A wide Deck with large keys for music, OBS, PC readings, weather and a Discord call, and the Now strip under them" data-i18n-alt="deck.live.alt"><figcaption data-i18n="deck.live.cap">The same keys on a wide screen, with the Now strip under them.</figcaption></figure>
+    <p data-i18n-html="deck.live.now">Under the keys, the <strong>Now strip</strong> has the music, the volume and what is going on: live, recording, a call, a timer. You can turn it off in edit mode.</p>
 
     <h2 id="actions" data-i18n="deck.h.actions">Actions</h2>
     <p data-i18n="deck.actions.p1">The key editor sorts actions into categories. An action that acts on the PC is checked by the Xenon server against the list of actions it allows before it runs. A key that fails flashes red, and when the PC reports an error, a short message names it.</p>
@@ -183,6 +191,7 @@
     <h2 id="steps" data-i18n="deck.h.steps">Multi-step keys</h2>
     <p data-i18n="deck.steps.p1">Each key has three gestures: tap, double tap, and press and hold. Each gesture can have its own actions.</p>
     <p data-i18n="deck.steps.p2">A gesture can also run several actions in a row, with a pause of up to 10 seconds before each one. For example: mute the mic, wait a moment, then open an app.</p>
+    <p data-i18n-html="deck.steps.when">A step can also have a condition. Under <strong>When</strong>, choose that it runs only while something is on or off: a game, the mic, music, the OBS stream or recording, Instant Replay, Discord, a timer. So one key can start the stream if it is off and end it if it is live. If Xenon cannot read that state, the key does nothing and says so.</p>
     <p data-i18n="deck.steps.p3">Every step runs even if an earlier one fails. If any step fails, the key flashes red once the last step has run.</p>
 
     <h2 id="behave" data-i18n="deck.h.behave">How a key responds</h2>
@@ -228,11 +237,12 @@
     <ol>
       <li data-i18n-html="deck.make.1">Tap <strong>Edit dashboard</strong> in the top bar, or behind the handle on the right edge with the Minimal bar.</li>
       <li data-i18n-html="deck.make.2">Tap the <strong>+</strong> on the page, look in the <strong>Streaming</strong> group and pick <strong>Deck</strong>. Drag and resize the tile, then tap <strong>Done</strong>.</li>
-      <li data-i18n-html="deck.make.3">Tap the pencil in the Deck's header. Empty slots show a <strong>+</strong>: tap one to open <strong>Edit key</strong>.</li>
-      <li data-i18n-html="deck.make.4">Choose the type (<strong>Action</strong>, <strong>Folder</strong> or <strong>Slider</strong>), a title, an icon and a colour, then the actions for <strong>Tap</strong>, <strong>Double</strong> and <strong>Hold</strong>. Save.</li>
+      <li data-i18n-html="deck.make.3">Tap the pencil in the Deck's header. Empty slots show a <strong>+</strong>: tap one, pick what the key should do, and tap <strong>Add key</strong>. Name, icon and colour are already filled in.</li>
+      <li data-i18n-html="deck.make.4">To change a key, tap it: its actions for <strong>Tap</strong>, <strong>Double</strong> and <strong>Hold</strong>, its look and its size are all there.</li>
       <li data-i18n="deck.make.5">Tap the tick in the header to leave edit mode and use the keys.</li>
     </ol>
     <p data-i18n="deck.make.size">With Auto on, the Deck shows as many square keys as fit the tile. In edit mode you can pick small, medium or large keys, or turn Auto off and set the columns and rows yourself. Your keys are never dropped when the grid changes.</p>
+    <p data-i18n-html="deck.make.ready">In a hurry? An empty Deck offers <strong>Start from a ready-made Deck</strong>: Gaming, Streaming, Desk or Music. One tap fills the tile with keys sized to it, and you can change every one. The same list is in the profile menu.</p>
     <p data-i18n="deck.make.ai">You can also ask Bit to set up a Deck for you, for example a streaming page with the keys to go with it.</p>
 
     <h2 id="platforms" data-i18n="deck.h.platforms">macOS and Linux</h2>

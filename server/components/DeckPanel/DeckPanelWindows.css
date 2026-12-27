@@ -1,28 +1,5 @@
 
-/* ── Edit toolbar: two tidy rows (grid controls · device look) instead of one
-   wrapping soup. Each row scrolls horizontally on narrow tiles so controls keep
-   their size and never cram or overlap. ── */
-.deck-tools {
-  position: relative; z-index: 1;
-  display: flex; flex-direction: column; gap: 6px;
-  padding: 8px; border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
-  border: 1px solid rgba(255,255,255,.08);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
-}
-.deck-tools-row {
-  display: flex; align-items: center; gap: 8px;
-  /* Wrap onto more lines rather than scrolling — controls (like the PLATE choices)
-     must never be clipped off the right edge of the toolbar. */
-  flex-wrap: wrap; row-gap: 6px;
-}
-.deck-tools-row::-webkit-scrollbar { display: none; }
-.deck-tools-row > * { flex: 0 0 auto; }
-.deck-tools-grp { display: flex; align-items: center; gap: 6px; }
-.deck-tools-cap {
-  font-size: 9px; text-transform: uppercase; letter-spacing: .08em;
-  color: var(--text-dim, #8b91a1); margin-right: 1px;
-}
+/* ── The small controls of the Deck's windows ── */
 .deck-seg { display: inline-flex; padding: 2px; border-radius: 9px; gap: 2px;
   background: rgba(8,11,18,.6); border: 1px solid rgba(255,255,255,.07); }
 .deck-seg button {
@@ -44,15 +21,10 @@
   background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.015));
   transition: color .15s ease, border-color .15s ease, background .15s ease;
 }
-.deck-pill::before {
-  content: ''; width: 8px; height: 8px; border-radius: 50%;
-  background: rgba(255,255,255,.2); box-shadow: none; transition: all .2s ease;
-}
 .deck-pill.on {
-  color: var(--text, #e7e9ee); border-color: rgba(var(--accent-rgb,43,108,255),.5);
-  background: rgba(var(--accent-rgb,43,108,255),.14);
+  color: var(--on-accent, #fff); border-color: transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent,#2b6cff) 78%, #fff 0%), var(--accent,#2b6cff));
 }
-.deck-pill.on::before { background: var(--accent, #7aa2ff); box-shadow: 0 0 8px rgba(var(--accent-rgb,43,108,255),.9); }
 .deck-step {
   width: 24px; height: 24px; border-radius: 7px; cursor: pointer; font-size: 14px; line-height: 1;
   border: 1px solid rgba(255,255,255,.1); color: var(--text, #e7e9ee);
@@ -68,11 +40,6 @@
   border: 1px solid rgba(255, 255, 255, .16); border-radius: 7px; background: transparent;
 }
 .deck-decor-swatch[disabled] { opacity: .35; cursor: default; }
-/* "Customize" button in the toolbar → opens the appearance modal. */
-.deck-customize { font-weight: 700; }
-.deck-customize.deck-pill { background: rgba(var(--accent-rgb), .16); border-color: rgba(var(--accent-rgb), .4); color: var(--accent); }
-.deck-customize.deck-pill:hover { background: rgba(var(--accent-rgb), .24); }
-
 /* ── The four Deck windows: key editor, mixer, Deck look, Smart Profiles ──────
    One plate and one set of colours. A skin changes these tokens and nothing else;
    --ded-on is a selected tab or segment, with its text in --ded-on-ink. */
@@ -124,7 +91,7 @@
 .deck-style-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .deck-style-title { font-size: 20px; font-weight: 800; }
 .deck-style-preview {
-  grid-area: preview; min-height: 0; overflow: auto;
+  grid-area: preview; min-height: 0; overflow: hidden; container-type: size;
   display: flex; justify-content: center; align-items: center;
   padding: 16px; border-radius: var(--radius-control, 10px);
   background: var(--ded-well);
@@ -135,8 +102,8 @@
    concrete one (rows × cap) — then the native sizing resolves, the caps are square,
    and the well contains its grid so the music bar stacks cleanly below it. */
 .deck-style-preview-root .deck-well {
-  flex: 0 0 auto !important;
-  height: calc(var(--deck-rows, 2) * 84px) !important;
+  flex: 0 0 auto !important; --label-min: 6.5px;
+  height: min(calc(var(--deck-rows, 2) * 84px), calc(130cqw / var(--deck-cols, 3) * var(--deck-rows, 2)), calc(100cqh - 112px)) !important;   /* near square, and all in the pane with the strip */
 }
 .deck-style-preview-root .deck-device { flex: none; width: 100%; gap: 8px; }
 .deck-style-body {
@@ -162,7 +129,6 @@
 .deck-style-dialog .deck-seg button.active { color: var(--ded-on-ink); background: var(--ded-on); box-shadow: none; }
 .deck-style-dialog .deck-seg button svg { width: 18px; height: 18px; }
 .deck-style-dialog .deck-pill { min-height: 36px; padding: 6px 14px; font-size: 13px; color: var(--ded-text); border-color: var(--ded-line); background: var(--ded-well); }
-.deck-style-dialog .deck-pill::before { display: none; }
 .deck-style-dialog .deck-step { width: 36px; height: 36px; border-radius: 8px; border-color: var(--ded-line); color: var(--ded-text); background: var(--ded-well); }
 .deck-style-dialog .deck-step svg { width: 16px; height: 16px; }
 .deck-style-dialog .deck-decor-swatch { width: 44px; height: 36px; border-radius: 8px; border-color: var(--ded-line); }
@@ -181,7 +147,7 @@
   .deck-style-modal { padding: 12px; }
   .deck-style-dialog {
     width: 100%; height: 100%; gap: 12px; padding: 12px 10px 14px 16px;
-    grid-template: "head" auto "preview" minmax(0, calc(34vh * var(--xe-vp, 1))) "body" minmax(0, 1fr) / minmax(0, 1fr);
+    grid-template: "head" auto "preview" minmax(0, calc(38vh * var(--xe-vp, 1))) "body" minmax(0, 1fr) / minmax(0, 1fr);
   }
 }
 .deck-step-val {

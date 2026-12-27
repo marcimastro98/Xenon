@@ -1,0 +1,45 @@
+/* Keys of several sizes: where they sit, and the corner that sizes one while the Deck is edited
+   (js/deck/page-grid.js, js/deck/size-handle.js). */
+
+/* The cells may be wider or taller than square, so an arranged page fills its tile. */
+.deck-grid.has-large {
+  --deck-cell-w: min((100cqw - (var(--deck-cols, 3) - 1) * var(--deck-gap)) / var(--deck-cols, 3), var(--deck-cell) * 1.7);
+  --deck-cell-h: min((100cqh - (var(--deck-rows, 2) - 1) * var(--deck-gap)) / var(--deck-rows, 2), var(--deck-cell) * 1.7);
+  grid-template-columns: repeat(var(--deck-cols, 3), var(--deck-cell-w));
+  grid-template-rows: repeat(var(--deck-rows, 2), var(--deck-cell-h));
+}
+.deck-grid.has-large > .deck-key,
+.deck-size-ghost {
+  grid-area: var(--key-y) / var(--key-x) / span var(--key-h, 1) / span var(--key-w, 1);
+}
+.deck-root[data-shape="circle"] .deck-grid.has-large { --deck-cell-w: var(--deck-cell); --deck-cell-h: var(--deck-cell); }
+.deck-root[data-shape="circle"] .deck-key.is-large { border-radius: calc(var(--deck-cell) / 2); }
+.deck-key.is-large { --ico-scale: 1.45; font-size: max(10px, calc(var(--deck-cell-f, var(--deck-cell, 76px)) * .17)); }
+.deck-key.is-large[data-icosize="sm"] { --ico-scale: 1; }
+.deck-key.is-large[data-icosize="lg"] { --ico-scale: 2; }
+
+/* The size being chosen, over the keys it will take. A page of small keys has no fixed places: the
+   ghost names its cell there too. */
+.deck-size-ghost {
+  z-index: 8; pointer-events: none; display: grid; place-items: center;
+  border: 2px solid var(--accent, #7aa2ff); border-radius: var(--deck-radius);
+  background: color-mix(in srgb, var(--accent, #7aa2ff) 26%, transparent);
+}
+.deck-size-num {
+  padding: 5px 11px; border-radius: 99px; background: rgba(8, 10, 15, .9); color: #fff;
+  font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+.deck-grid:not(.has-large):has(> .deck-size-ghost) > .deck-key { grid-area: var(--key-y) / var(--key-x); }
+
+/* A tall fader: its name on top, the track under it, so the two never cross. Studio fills the whole key. */
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="v"] { justify-content: flex-start; padding-top: 7%; }
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="v"] .deck-slider { inset: 22% 26% 7%; }
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="v"] .deck-key-live { bottom: 12%; }
+/* A wide one the same way: name, track, figure. */
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="h"] { justify-content: flex-start; padding-top: 7%; }
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="h"] .deck-slider { inset: 42% 9% 34%; }
+
+/* On a phone the tile grows with its rows (PhoneView.css): while it is edited, by the toolbar and the pages
+   under the keys too, so they keep the size a finger needs. */
+.is-stacked .dashboard.grid-stack > .grid-stack-item:has(> .grid-stack-item-content > .deck-panel > .deck-root.is-editing) { --ph-min: calc(var(--deck-rows, 2) * 86px + 200px); }

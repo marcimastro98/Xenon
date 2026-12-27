@@ -35,6 +35,7 @@
     no_widgets: ['deck_err_no_widgets', 'There are no widgets yet: add one in the Xenon menu, Widgets'],
     no_dashboard: ['deck_err_no_dashboard', 'this step needs the Xenon dashboard open on this PC'],
     no_action: ['deck_err_no_action', 'this key has nothing to do on a tap'],
+    state_unknown: ['deck_err_state_unknown', 'this key waits on something Xenon cannot read now: open that app and try again'],
     no_key: ['deck_err_no_key', 'that key is not in the Deck'],
     not_set_up: ['deck_err_not_set_up', 'this key is not set up yet: pick its app, file or device in the Deck editor'],
     unknown_device: ['deck_err_unknown_device', 'that output device is not connected right now'],

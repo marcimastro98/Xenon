@@ -9,6 +9,7 @@
 // takes the layout (js/usage-ask/steps.js).
 (() => {
   const TABLE = 'shared/src/starter-presets.js';
+  const DECKS = 'shared/src/ready-decks.js';
   const DECK_SETTLE_FRAMES = 30;   // at most about half a second of frames waiting for the Deck's tile to settle
   // Why a page was not added, as the words that say it.
   const WORDS = Object.freeze({
@@ -17,6 +18,8 @@
     busy: ['starter_page_busy', 'Answer the card on the screen first.'],
     failed: ['starter_page_failed', 'The page could not be added. Try again.'],
   });
+  // A Deck in a phone's column grows with its rows: it has room for a whole one, whatever it measures.
+  const COLUMN_ROOM = Object.freeze({ cols: 4, rows: 4 });
   let asked = null;
 
   const tr = (key, fallback) => {
@@ -25,21 +28,22 @@
   };
   const read = (path) => fetch(SERVER + path, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
-  function table() {
-    if (window.Xenon?.starterPresets) return Promise.resolve();
+  function script(src, here) {
+    if (here()) return Promise.resolve();
     return new Promise((resolve) => {
       const tag = document.createElement('script');
-      tag.src = TABLE;
+      tag.src = src;
       tag.addEventListener('load', resolve);
       tag.addEventListener('error', resolve);   // no table: `add` says it failed
       document.head.append(tag);
     });
   }
+  const table = () => Promise.all([script(TABLE, () => window.Xenon?.starterPresets), script(DECKS, () => window.Xenon?.readyDecks)]);
 
   // The table, what this PC can do and what its apps say (signs only), asked once per page.
   function ready() {
     asked ||= Promise.all([read('/actions/catalog'), read('/api/starter/facts'), table()])
-      .then(([catalog, apps]) => ({ can: catalog?.capabilities || {}, found: apps?.found || [] }));
+      .then(([catalog, apps]) => ({ can: catalog?.capabilities || {}, found: apps?.found }));   // undefined = not known (a phone is not told)
     return asked;
   }
 
@@ -104,42 +108,61 @@
     return (layout.copies || []).find((c) => c.widget === 'deck' && c.page === pageId)?.id || null;
   }
 
-  // A key worth placing: a valid Deck action this PC can run (its `requires`, as the Deck
-  // editor reads it, against /actions/catalog). Returns the key with its checked action, or null.
-  function runnable(key, can) {
+  // A key worth placing: every action of it a valid Deck action this PC can run (its `requires`, as
+  // the Deck editor reads it, against /actions/catalog). A key that only shows has none.
+  function runs(key, can) {
     const A = window.DeckActions;
-    const tap = A.validateAction(key.triggers.tap);
-    const spec = tap && A.actionSpec(tap.type);
-    const needs = spec && (spec.requires || spec.capability?.requires);
-    return tap && !(needs && can[needs] === false) ? { ...key, triggers: { tap } } : null;
+    const tap = key.triggers?.tap;
+    const steps = tap?.steps ? tap.steps.map((s) => s.action) : [tap].filter(Boolean);
+    return steps.every((action) => {
+      const spec = A.validateAction(action) && A.actionSpec(action.type);
+      const needs = spec && (spec.requires || spec.capability?.requires);
+      return spec && !(needs && can[needs] === false);
+    });
   }
 
-  // A preset that has a Deck (Gaming) fills its tile with keys, every slot taken: as many large
-  // keys as the tile holds, from the table's in its order, fewer and larger when this PC runs
-  // fewer. The Deck checks the whole profile again on saving; `fit: false` keeps that grid
-  // instead of filling the tile with empty slots. A Deck that already has keys is left alone.
-  // Resolves true when the keys landed.
+  // One Deck of the table (packages/core/src/ready-decks.js) in a tile of `room`, every slot taken: the
+  // large live keys where they fit and the one-tap keys around them, fewer when this PC runs fewer.
+  const filled = (decks, id, facts, room) => decks.fill(id, { tr, found: facts.found, runs: (key) => runs(key, facts.can), room, lay: window.DeckKeySize.lay });
+
+  // Every ready-made Deck as this PC gets it, for the window that offers them; [] without the table.
+  // Each is laid out for the tile of `instanceId`, so its picture is what a tap puts there.
+  async function readyDecks(instanceId) {
+    const { facts } = await tableNow();
+    const room = await deckRoom(instanceId);
+    const decks = window.Xenon?.readyDecks;
+    return decks ? decks.IDS.map((id) => ({ id, ...filled(decks, id, facts, room) })).filter((deck) => deck.keys) : [];
+  }
+
+  // One of them on a Deck, as a new profile sized to its tile. The Deck checks it all again on
+  // saving; `fit: false` keeps that grid instead of filling the tile with empty slots. Resolves true
+  // when the keys landed.
+  async function fillDeck(id, instanceId) {
+    const { facts } = await tableNow();
+    const decks = window.Xenon?.readyDecks;
+    if (!decks || !window.Deck?.applyGenesisDeck || !window.DeckActions) return false;
+    const spec = filled(decks, id, facts, await deckRoom(instanceId));
+    return !!spec && window.Deck.applyGenesisDeck({ ...spec, instanceId, fit: false });
+  }
+
+  // A preset that has a Deck (Gaming) fills its tile. A Deck that already has keys is left alone.
   async function seedDeck(id, pageId) {
-    const { T, facts } = await tableNow();
-    const spec = T?.deckKeys(T.PRESETS[id]?.deck, tr, facts);
-    const instanceId = spec && pageId ? deckOn(getDashboardLayout(), pageId) : null;
-    if (!instanceId || !window.Deck?.applyGenesisDeck || !window.DeckActions || deckHasKeys(instanceId)) return false;
-    const fit = spec.keys.map((k) => runnable(k, facts.can)).filter(Boolean);
-    const grid = T.deckGrid(await deckRoom(instanceId, spec), fit.length);
-    const keys = fit.slice(0, grid.cols * grid.rows);
-    return keys.length > 0 && window.Deck.applyGenesisDeck({ ...spec, ...grid, keys, instanceId, fit: false });
+    const { T } = await tableNow();
+    const deck = T?.PRESETS[id]?.deck;
+    const instanceId = deck && pageId ? deckOn(getDashboardLayout(), pageId) : null;
+    return !!instanceId && !deckHasKeys(instanceId) && fillDeck(deck, instanceId);
   }
 
-  // How many large keys the Deck's tile holds, measured once it is drawn; the table's own grid
-  // while it is not.
+  // How many large keys the Deck's tile holds, measured once it is drawn; undefined while it is not.
   // The tile is measured once it stops changing size: the page is still settling when the layout
   // is applied, and one early read saved a whole Gaming Deck as one key (28 Nov 2026).
-  async function deckRoom(instanceId, spec) {
+  async function deckRoom(instanceId) {
     const frame = () => new Promise((done) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => done()) : done()));
     const measure = () => {
       const tile = [...document.querySelectorAll('[data-dashboard-widget="deck"]')]
         .find((el) => (el.getAttribute('data-dashboard-instance') || 'deck') === instanceId);
       const well = tile?.querySelector('.deck-well');
+      if (well?.closest?.('.is-stacked')) return COLUMN_ROOM;
       return (well && window.Deck?.wellSize?.(well)) || null;
     };
     let size = null;
@@ -147,10 +170,11 @@
       await frame();
       const now = measure();
       if (!now) break;   // not drawn: the table's grid
+      if (now === COLUMN_ROOM) return now;
       if (size && Math.abs(now.w - size.w) < 1 && Math.abs(now.h - size.h) < 1) break;
       size = now;
     }
-    if (!(size?.w > 20 && size.h > 20) || !window.DeckModel?.gridForSize) return { cols: spec.cols, rows: spec.rows };
+    if (!(size?.w > 20 && size.h > 20) || !window.DeckModel?.gridForSize) return undefined;
     return window.DeckModel.gridForSize(size.w, size.h, 'lg');
   }
 
@@ -207,5 +231,5 @@
     return res;
   }
 
-  window.StarterPage = { names, add, addForBit, seedDeck };
+  window.StarterPage = { names, add, addForBit, seedDeck, readyDecks, fillDeck };
 })();
