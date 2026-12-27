@@ -3,8 +3,9 @@
    big Bit a size up while it stands out of its home (room.js .is-home), so what it wears reads from afar. */
 /* The Bit never stands under its name. Above it is a band (the name, its number, how rare it is and its page: about
    132px; on a small stage the name and number only, the rest is in its drawer); under that it is as big as the stage
-   lets it, its top two rows of cells being air. On a stage much wider than tall the name sits clear at its side. */
-.broom-theatre > * { --broom-band: calc(9 * var(--c) + 132px); --broom-fit: calc((100cqh - 14 * var(--c) - var(--broom-band)) * 18 / 15); }
+   lets it, its top row of cells being air (a tall hat lifts the antenna's light into the next one, bit.js). On a
+   stage much wider than tall the name sits clear at its side. */
+.broom-theatre > * { --broom-band: calc(9 * var(--c) + 132px); --broom-fit: calc((100cqh - 14 * var(--c) - var(--broom-band)) * 18 / 16); }
 .broom-bit { width: min(calc(54 * var(--c)), var(--broom-fit)); }
 .broom:not(.is-home) .broom-bit { width: min(calc(62 * var(--c)), var(--broom-fit)); }
 @container broom-stage (max-width: 620px) or (max-height: 420px) {
@@ -75,7 +76,6 @@
 /* The Supporters tab (wardrobe-pass.js): what the pass gives, a line each, then its price or that this PC has it;
    this month's item big across the row, the whole Bit wearing it on the left, its name and month on the right. */
 .broom-pass-fact { color: var(--muted-text); }
-.broom-pass-price { font-weight: 700; }
 .broom-pass-mine { font-weight: 700; color: var(--broom-worn); }
 .broom-pass-month { padding: 0 10px; font-size: 12px; font-weight: 600; }
 .broom-card.is-feature {
@@ -90,9 +90,10 @@
 .broom-card.is-feature .broom-tag { grid-row: 4; }
 
 /* Its page on the site, offered (room-site.js): in the stage's text colour, and kept on a small stage, where the
-   band over the Bit grows a line for it. */
+   band over the Bit grows a line for it. That line goes to the Bit while something is tried on, and on a stage
+   too low for both, where the Bit would be a speck (its drawer has the switch). */
 .broom-site.is-offer { color: var(--broom-text); text-align: start; text-wrap: balance; }
-@container broom-stage ((max-width: 620px) or (max-height: 420px)) and (aspect-ratio < 12 / 5) {
-  .broom-site.is-offer { display: inline-flex; }
-  .broom-theatre:has(.broom-site.is-offer) > * { --broom-band: calc(9 * var(--c) + 96px); }
+@container broom-stage ((max-width: 620px) or (max-height: 420px)) and (aspect-ratio < 12 / 5) and (min-height: 260px) {
+  .broom:not(:has(.is-trying)) .broom-site.is-offer { display: inline-flex; }
+  .broom:not(:has(.is-trying)) .broom-theatre:has(.broom-site.is-offer) > * { --broom-band: calc(9 * var(--c) + 96px); }
 }

@@ -118,6 +118,7 @@ test('artworkUri: a data: URI is assembled only from validated parts', () => {
 test('appNameFor: known bundles get their real name, unknown ones a readable one', () => {
   assert.equal(dm.appNameFor('com.spotify.client'), 'Spotify');
   assert.equal(dm.appNameFor('com.apple.Music'), 'Music');
+  assert.equal(dm.appNameFor('com.tidal.desktop'), 'TIDAL');   // not "Desktop"
   assert.equal(dm.appNameFor('com.acme.SomePlayer'), 'SomePlayer');
   assert.equal(dm.appNameFor('weirdname'), 'Weirdname');
   assert.equal(dm.appNameFor(''), 'Media');

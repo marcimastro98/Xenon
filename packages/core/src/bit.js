@@ -2,15 +2,15 @@
   'use strict';
   const node = typeof module === 'object' && module.exports;
   const clips = node ? require('./bit-clips.js') : root.Xenon.bitClips;
-  // Extra clip packs (the hatch, life moments). In a page a pack loaded before this file
-  // waits in Xenon.bitPacks, one loaded after calls addPack(); a page that skips one just
-  // lacks those clips.
-  const packs = node ? [require('./bit-clips-life.js'), require('./bit-clips-move.js')] : (root.Xenon?.bitPacks) || [];
-  const mod = factory(clips, packs);
+  const wardrobe = node ? require('./bit-wardrobe.js') : root.Xenon.bitWardrobe;
+  // Extra packs (the clips' things, the hatch, life moments). In a page one loaded before this file waits
+  // in Xenon.bitPacks, one loaded after calls addPack(); a page that skips one just lacks it.
+  const packs = node ? [require('./bit-props.js'), require('./bit-clips-life.js'), require('./bit-clips-move.js')] : (root.Xenon?.bitPacks) || [];
+  const mod = factory(clips, packs, wardrobe);
   if (node) module.exports = mod;
   root.Xenon = root.Xenon || {};
   root.Xenon.bit = mod;
-})(typeof globalThis !== 'undefined' ? globalThis : this, (data, packs) => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (data, packs, wardrobe) => {
   'use strict';
 
   /* Bit's renderer: a clip frame in, plain rectangles out. Pure, so the same
@@ -29,10 +29,7 @@
   const GLITCH = ['255,90,95', '94,234,212'];
 
   const BY_ID = new Map(CLIPS.map((c) => [c.id, c]));
-
-  function clip(id) {
-    return BY_ID.get(id) || null;
-  }
+  const clip = (id) => BY_ID.get(id) || null;
 
   /** Adds a clip pack's parts and clips; an id already known keeps its first definition. */
   function addPack(pack) {
@@ -45,10 +42,7 @@
   }
   packs.forEach(addPack);
 
-  function rgb(tint) {
-    if (!tint) return MOOD_RGB.idle;
-    return MOOD_RGB[tint] || (/^\d{1,3},\d{1,3},\d{1,3}$/.test(tint) ? tint : MOOD_RGB.idle);
-  }
+  const rgb = (tint) => MOOD_RGB[tint] || (/^\d{1,3},\d{1,3},\d{1,3}$/.test(tint) ? tint : MOOD_RGB.idle);
 
   function shapeCells(shape) {
     if (!shape) return { fill: INK, cells: [] };
@@ -59,14 +53,17 @@
     return cells.map(([x, y, w = 1, h = 1]) => ({ x: x + dx, y: y + dy, w, h, fill, o }));
   }
 
-  // An extra is 'name' or ['name', dx, dy, opacity]; unknown names are skipped.
-  function extra(entry, bodyFill, accent) {
+  // An extra is 'name' or ['name', dx, dy, opacity]; unknown names are skipped. A part is cells of one
+  // colour, or a drawing of several (`layers`, bit-props.js). On a ground that needs Bit's outline an arm, a
+  // drawing and a `line` part have it too.
+  function extra(entry, bodyFill, accent, look) {
     const [name, dx = 0, dy = 0, op = 1] = Array.isArray(entry) ? entry : [entry];
     const part = PARTS[name];
     if (!part || op <= 0) return null;
-    const fill = part.fill === 'body' ? bodyFill : part.fill === 'accent' ? accent : part.fill;
     const o = op * (part.opacity == null ? 1 : part.opacity);
-    return { part, rects: rects(part.cells, fill, dx, dy, o) };
+    const colour = (fill) => (fill === 'body' ? bodyFill : fill === 'accent' ? accent : fill);
+    const drawn = (part.layers || [part]).flatMap((l) => rects(l.cells, colour(l.fill), dx, dy, o));
+    return { part, rects: look?.outline && (part.line ?? (part.layers || part.fill === 'body')) ? look.ringed(drawn) : drawn };
   }
 
   // A personal look (bit-look.js) recolours the ink eyes and brings its own cheeks.
@@ -81,11 +78,12 @@
     return out;
   }
 
-  // The look's markings, antenna tip (its light shows the mood) and worn items. The colour of what Bit has
-  // to tell lights the tip over anything worn there, so a hat never hides it.
-  function personal(look, mood, over, lit) {
-    if (lit) return [...look.marks, ...look.tip.stem, ...over, ...rects(look.tip.light, lit.fill, 0, 0, lit.o)];
-    return [...look.marks, ...look.tip.stem, ...rects(look.tip.light, mood), ...over];
+  // The look's markings, worn items and antenna tip, whose light shows the mood or, over it, the colour of
+  // what Bit has to tell. The tip comes last, standing on the hat if it wears one, so nothing ever hides it.
+  function personal(look, mood, worn, lit) {
+    const up = -worn.raise;
+    const light = lit || { fill: mood, o: 1 };
+    return [...look.marks, ...worn.over, ...look.tip.stem.map((r) => ({ ...r, y: r.y + up })), ...rects(look.tip.light, light.fill, 0, up, light.o)];
   }
   // The classic Bit has no light of its own: a sign lights a bulb on top of its antenna.
   const BULB = [[6, -1]];
@@ -127,18 +125,30 @@
     }
     return cache.get(key);
   }
+  // What it has on in a clip: its own things, less what it sets down meanwhile (`takes`), and what the clip
+  // puts on it (`wears`) in the place of its own.
+  function outfit(look, c) {
+    const on = c.wears ? look.wear(wardrobe.item(c.wears)) : null;
+    const kept = look.worn.filter((w) => w.slot !== on?.slot && !c.takes?.includes(w.slot) && !c.takes?.includes(w.id));
+    return on ? [...kept, on] : kept;
+  }
   function wornFor(look, c) {
-    const out = { behind: [], over: [], face: [], home: [], ride: [], prop: [], lift: 0 };
+    const out = { behind: [], over: [], face: [], home: [], ride: [], prop: [], lift: 0, raise: 0 };
     const ride = look.worn.find((w) => w.slot === 'ride');
     if (ride && fits(c, ride, 0)) out.lift = ride.lift;
-    for (const w of look.worn) if (fits(c, w, out.lift)) for (const k of LAYERS) out[k].push(...w[k]);
+    for (const w of outfit(look, c)) {
+      if (!fits(c, w, out.lift)) continue;
+      for (const k of LAYERS) out[k].push(...w[k]);
+      // The antenna's tip on top of its hat; where that would take it off the stage, it stays where it is.
+      if (w.raise && fits(c, w.tip, out.lift)) out.raise = w.raise;
+    }
     return out;
   }
 
   // A sign (bit-signs.js signal()) on its computer's screen, in a clip with one (`screen`, the screen's
   // cells): what the clip shows there (code, its game) gives way to it.
   const onScreen = (s, e) => Array.isArray(e) && e[1] >= s.x && e[1] < s.x + s.w && e[2] >= s.y && e[2] < s.y + s.h;
-  const screenRects = (sign) => sign.screen.map((h) => ({ x: h.x, y: h.y, w: 1, h: 1, fill: '#' + h.hex, o: 1 }));
+  const screenRects = ({ screen, dot }) => screen.map((h) => ({ x: h.x, y: h.y, w: dot, h: dot, fill: '#' + h.hex, o: 1 }));
   // On a ride, a step is a glide: no bob, no squash, no dust.
   const glide = (frame) => ({ ...frame, dy: 0, sx: 1, sy: 1, ex: (frame.ex || []).filter((e) => e[0] !== 'dust') });
 
@@ -146,7 +156,7 @@
    * Render one frame of a clip to layers of rectangles.
    * @param {object|string} clipOrId  a clip from bit-clips.js or its id
    * @param {number} index            frame index (wraps)
-   * @param {{tint?: string, home?: boolean, signal?: {tip: string, screen: Array<{x: number, y: number, hex: string}>}|null, look?: { body: string, accent: string, outline?: string } & Record<string, any>}} [opts]  tint overrides the clip's color;
+   * @param {{tint?: string, home?: boolean, signal?: {tip: string, dot: number, screen: Array<{x: number, y: number, hex: string}>}|null, look?: { body: string, accent: string, outline?: string } & Record<string, any>}} [opts]  tint overrides the clip's color;
    *   look (bit-look.js) draws a personal Bit, whose mood then lights the antenna tip; its home shows
    *   behind it with `home` or in a clip that rests there (`home: true`, sleep), its prop beside it
    *   unless it is on its way somewhere (`travel: true`); signal is what it has to tell (bit-signs.js
@@ -166,17 +176,16 @@
 
     const back = [];
     const front = [];
-    const attached = [];
+    const attached = c.wears && !look ? wardrobe.item(c.wears).layers.flatMap((l) => rects(l.cells, l.fill)) : [];
+    const arms = []; // under what it wears, so a thing in its hand stays whole; over what the clip gives it to hold
     const sign = opts.signal?.tip ? opts.signal : null;
     const screen = sign && c.screen ? c.screen : null;
     const lit = sign ? { fill: '#' + sign.tip, o: frame.tip == null ? 1 : frame.tip } : null;
     for (const entry of frame.ex || []) {
       if (screen && onScreen(screen, entry)) continue;
-      const e = extra(entry, fill, look ? look.accent : fill);
+      const e = extra(entry, fill, look ? look.accent : fill, look);
       if (!e) continue;
-      if (e.part.back) back.push(...e.rects);
-      else if (e.part.attach) attached.push(...e.rects);
-      else front.push(...e.rects);
+      (e.part.back ? back : !e.part.attach ? front : e.part.fill === 'body' && !c.takes ? arms : attached).push(...e.rects);
     }
 
     const layers = [];
@@ -198,16 +207,14 @@
     if (look?.outline) layers.push({ transform: t, clipFloor: true, rects: outline(look.outline) });
     if (worn?.behind.length) layers.push({ transform: t, clipFloor: true, rects: worn.behind });
     if (worn?.ride.length) layers.push({ transform: transform({ dx: frame.dx, dy: frame.dy }), clipFloor: true, rects: worn.ride });
-    const own = look ? personal(look, mood, worn.over, lit) : lit ? rects(BULB, lit.fill, 0, 0, lit.o) : [];
-    layers.push({ transform: t, clipFloor: true, rects: [...rects(BODY, fill), ...own, ...attached, ...(worn ? worn.face : []), ...face(frame, look)] });
+    const own = look ? personal(look, mood, worn, lit) : lit ? rects(BULB, lit.fill, 0, 0, lit.o) : [];
+    layers.push({ transform: t, clipFloor: true, rects: [...rects(BODY, fill), ...arms, ...own, ...attached, ...(worn ? worn.face : []), ...face(frame, look)] });
     if (front.length) layers.push({ transform: null, clipFloor: false, rects: front });
     if (screen && sign.screen.length) layers.push({ transform: null, clipFloor: false, rects: screenRects(sign) });
     return { layers };
   }
 
-  function round(n) {
-    return Math.round(n * 1000) / 1000;
-  }
+  const round = (n) => Math.round(n * 1000) / 1000;
 
   function transformAttr(t) {
     if (!t) return '';
@@ -269,10 +276,7 @@
     return best;
   }
 
-  function duration(clipOrId) {
-    const c = typeof clipOrId === 'string' ? clip(clipOrId) : clipOrId;
-    return c ? c.frames.reduce((s, f) => s + f.ms, 0) : 0;
-  }
+  const duration = (clipOrId) => ((typeof clipOrId === 'string' ? clip(clipOrId) : clipOrId)?.frames || []).reduce((s, f) => s + f.ms, 0);
 
   return {
     STAGE,

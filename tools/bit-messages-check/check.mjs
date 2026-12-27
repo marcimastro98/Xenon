@@ -14,7 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPlaywright } from '../toast-gallery/shoot.mjs';
-import { deskFlows } from './desk-flows.mjs'; import { newsFlows } from './news-flows.mjs';
+import { askFlows } from './ask-flows.mjs'; import { deskFlows } from './desk-flows.mjs'; import { newsFlows } from './news-flows.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..', 'server');
@@ -109,7 +109,7 @@ async function apiAnswer(world, url, request) {
   if (p === '/settings') {
     return { settings: { usageMode: world.usageMode, language: world.language, panelAlpha: 0.8, notifications: { onScreen: true }, whatsNewSeen: '5.0.0', releaseNotesSeen: '5.0.0', surfaceChoice: { asked: true, kind: 'auto' }, onboarding: { seenVersion: 99 }, aiProvider: 'xenon', rev: 1, ...world.settings } };
   }
-  return {};
+  return world.answers?.[p] || {};   // what a flow says the engine answers
 }
 
 const isApi = (p) => /^\/(api|sdk|events|bit|whatsnew|update|xenon-menu|screen-menu|settings|actions)/.test(p);
@@ -509,7 +509,7 @@ async function run() {
   try {
     const news = newsFlows({ newWorld, bootPage, look, card, stage, check, judge, paint, ALERTS, OUT });
     if (!only || only === 'flows') {
-      await runList(browser, base, [SIZES[0], SIZES[3]], { ...FLOWS, ...news.flows, ...deskFlows({ newWorld, bootPage, look, card, check, judge }) });
+      await runList(browser, base, [SIZES[0], SIZES[3]], { ...FLOWS, ...news.flows, ...deskFlows({ newWorld, bootPage, look, card, check, judge }), ...askFlows({ newWorld, bootPage, look, card, check, judge }) });
       await runList(browser, base, [SIZES[4]], { ...SCREEN_FLOWS, ...news.screenFlows });
     }
     if (!only || only === 'sizes') await runSizes(browser, base);

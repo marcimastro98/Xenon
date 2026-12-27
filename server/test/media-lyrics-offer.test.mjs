@@ -10,8 +10,11 @@ const SRC = readFileSync(new URL('../js/media/media-lyrics.js', import.meta.url)
 function load({ feature = { ok: true, unlocked: false, passTrialAvailable: true }, saved = false, remote = false } = {}) {
   const store = new Map();
   const toasts = [];
+  const opened = [];
   const window = {
     __xenonRemote: remote,
+    SupporterPass: { monthly: () => '5 USD a month' },
+    SupportSheet: { open: (source, opts) => opened.push([source, opts.plan]) },
     XenonToast: { show: (x) => toasts.push(x) },
     t: (k) => k,
   };
@@ -21,7 +24,7 @@ function load({ feature = { ok: true, unlocked: false, passTrialAvailable: true 
     apiJson: async (url) => (url.endsWith('/api/features/lyrics') ? feature : { saved }),
   };
   vm.runInNewContext(SRC, ctx);
-  return { offer: window.MediaLyrics.maybeOffer, toasts, store };
+  return { offer: window.MediaLyrics.maybeOffer, toasts, store, opened };
 }
 
 test('the third open offers the free week, once', async () => {
@@ -30,16 +33,19 @@ test('the third open offers the free week, once', async () => {
   assert.equal(toasts.length, 0, 'not on the first two');
   await offer();
   assert.equal(toasts.length, 1);
-  assert.equal(toasts[0].title, 'lyrics_offer_title');
-  assert.equal(toasts[0].actions[0].label, 'lyrics_trial_start');
+  assert.equal(toasts[0].title, 'layout_widget_lyrics', 'the widget by its name');
+  assert.equal(toasts[0].image, '/assets/tile-previews/lyrics.webp', 'and its picture');
+  assert.deepEqual([toasts[0].actions[0].label, toasts[0].actions[0].terms], ['trial_try_btn', 'trial_try_terms'], 'the words every free-week key has');
   await offer(); await offer();
   assert.equal(toasts.length, 1, 'never again');
 });
 
-test('once the week is used, the key is joining', async () => {
-  const { offer, toasts } = load({ feature: { ok: true, unlocked: false, passTrialAvailable: false } });
+test('once the week is used, the key is joining, with its price', async () => {
+  const { offer, toasts, opened } = load({ feature: { ok: true, unlocked: false, passTrialAvailable: false } });
   for (let i = 0; i < 3; i++) await offer();
-  assert.equal(toasts[0].actions[0].label, 'trial_support');
+  assert.deepEqual([toasts[0].actions[0].label, toasts[0].actions[0].terms], ['trial_support', '5 USD a month']);
+  toasts[0].actions[0].onClick();
+  assert.deepEqual(opened, [['lyrics-offer', 'monthly']], 'the sheet opens on the plan the key names');
 });
 
 test('no offer to a supporter, a saved code, a paired device or an answer that failed', async () => {

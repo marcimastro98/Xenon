@@ -22,6 +22,12 @@
   // perceptible at a glance across the whole scale.
   const SPIN_SLOWEST_S = 2.6;
   const SPIN_FASTEST_S = 0.32;
+  // The blades turn in steps of one length on every fan, so they all move on the same picture: turning
+  // smoothly, each asked for a new one at the screen's own rate, 240 a second on a 240 Hz panel.
+  const SPIN_STEPS_PER_S = 30;
+  // Under this a step is over a third of the gap between two blades, and the fan starts to look like it
+  // turns backwards: twice the steps.
+  const SPIN_FINE_BELOW_S = 0.7;
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const BLADE_COUNT = 7;
@@ -30,6 +36,14 @@
   // impeller. Seven broad petals keep real gaps between them, which is what
   // makes the spin legible at the ~24px this glyph renders at in a row.
   const BLADE_PATH = 'M50 50 C 47 34, 48 20, 55 12 A38 38 0 0 1 71 18.5 C 66 32, 58 43, 50 50 Z';
+
+  // How the blades turn for a fan working at `ratio` (0 to 1) of its range.
+  function spinFor(ratio) {
+    const secs = SPIN_SLOWEST_S - (SPIN_SLOWEST_S - SPIN_FASTEST_S) * ratio;
+    const perSecond = secs < SPIN_FINE_BELOW_S ? SPIN_STEPS_PER_S * 2 : SPIN_STEPS_PER_S;
+    const steps = Math.round(secs * perSecond);
+    return { steps, duration: `${Math.round((steps / perSecond) * 10000) / 10000}s` };
+  }
 
   function tiles() {
     return Array.from(document.querySelectorAll('[data-dashboard-widget="fans"]')).filter(n => n.closest('.pager-page, .layer-slot'));
@@ -109,7 +123,7 @@
   }
 
   window.FansWidgetReadings = {
-    t, SOFT_MAX_RPM, SOFT_MAX_PUMP_RPM, PUMP_RE, SPIN_SLOWEST_S, SPIN_FASTEST_S, SVG_NS, BLADE_COUNT,
-    BLADE_PATH, tiles, bandClass, fanKey, labelFor, isDeadHeader, liquidChip, setLiquid, onItsWay,
+    t, SOFT_MAX_RPM, SOFT_MAX_PUMP_RPM, PUMP_RE, spinFor, SVG_NS, BLADE_COUNT, BLADE_PATH, tiles,
+    bandClass, fanKey, labelFor, isDeadHeader, liquidChip, setLiquid, onItsWay,
   };
 })();

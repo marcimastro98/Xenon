@@ -7,16 +7,21 @@
 // never asking at all.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { readFileSync } from './browser-source.mjs';
 import { appStringsSource, appStrings, textsOf } from './i18n-source.mjs';
 import { engineSource, settingsSaveSource } from './engine-source.mjs';
+import { makeDom } from './mini-dom.mjs';
 
 const CARD = readFileSync(new URL('../js/store-supporters/support-card.js', import.meta.url), 'utf8');
+const PASS = readFileSync(new URL('../js/store-supporters/supporter-pass.js', import.meta.url), 'utf8');
 const SETTINGS = readFileSync(new URL('../js/settings/settings.js', import.meta.url), 'utf8');
 const SERVER = engineSource();
 const HTML = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const I18N = appStringsSource();
 const LANGS = ['it', 'en', 'es', 'fr', 'de', 'pt', 'nl', 'ru', 'ko', 'ja', 'zh'];
+const core = createRequire(import.meta.url);
+const CORE = { constants: core('../../packages/core/src/constants.js'), format: core('../../packages/core/src/format.js') };
 
 // The answer to "I already support Xenon" is shared with the December appeal,
 // so it lives in its own function rather than inside the button handler.
@@ -120,18 +125,6 @@ test('it never interrupts a voice session, the lock screen, a game or a scene', 
   assert.match(CARD, /window\.XenonSupportAsk = \{[^}]*busyRightNow/, 'kept for the December appeal');
 });
 
-// Three objects you get, each with its own glyph. The same three facts in one
-// sentence were skimmed past, which is what made the card read as small print.
-test('the perks are a list of things, not a sentence about them', () => {
-  const fn = CARD.slice(CARD.indexOf("perks.className = 'bm-perks'"));
-  const body = fn.slice(0, fn.indexOf('\n    });'));
-  for (const key of ['support_perk_themes', 'support_perk_discord', 'support_perk_name']) {
-    assert.match(body, new RegExp(key), key + ' is its own row');
-  }
-  assert.match(body, /createElement\('li'\)/, 'rendered as list items');
-  assert.match(body, /bm-perk-icon/, 'each with its own glyph');
-});
-
 // Pressing it used to close the card and silently open a settings page, which
 // from the outside looks like nothing happened -- the first question asked about
 // this card was "what does that button even do?".
@@ -146,7 +139,7 @@ test('"I already support Xenon" says what it just did', () => {
 // rather than to be read, and it was the first thing called out on the draft.
 test('the card speaks plainly, with no em dashes', () => {
   let checked = 0;
-  for (const key of Object.keys(appStrings().en).filter((k) => /support_(?:ask|perk|thanks)_[a-z]+$/.test(k))) {
+  for (const key of Object.keys(appStrings().en).filter((k) => /support_(?:ask|letter|perk|sheet|thanks)_[a-z_]+$/.test(k))) {
     for (const [lang, text] of textsOf(key)) {
       checked++;
       assert.ok(!text.includes('—'), 'em dash in ' + lang + '.' + key);
@@ -156,7 +149,7 @@ test('the card speaks plainly, with no em dashes', () => {
 });
 
 test('monthly is the offer, one-off is the alternative', () => {
-  assert.ok(CARD.indexOf('support_letter_monthly') > 0 && CARD.indexOf('support_letter_monthly') < CARD.indexOf('support_letter_once'),
+  assert.ok(CARD.indexOf("t('trial_support'") > 0 && CARD.indexOf("t('trial_support'") < CARD.indexOf("t('support_plan_once_cta'"),
     'the monthly button comes first');
   assert.match(CARD, /open\(supportLink\('monthly'\)\)/, 'and it opens the membership page');
   assert.match(CARD, /plan === 'once' \? BMC : BMC \+ '\/membership'/,
@@ -168,8 +161,7 @@ test('the card is loaded, styled, and every string exists in all eleven language
   assert.match(HTML, /<script src="js\/store-supporters\/support-card\.js"><\/script>/);
   assert.match(HTML, /components\/SupportAsk\/SupportAsk\.css/);
   for (const key of ['support_ask_title', 'support_letter_text',
-    'support_perk_themes', 'support_perk_discord', 'support_perk_name',
-    'support_ask_monthly', 'support_ask_once', 'support_ask_already',
+    'trial_support', 'support_sheet_per_month', 'support_plan_once_cta', 'support_plan_once_price', 'support_ask_already',
     'support_thanks_title', 'support_thanks_msg']) {
     const found = new Set();
     let current = null;
@@ -186,19 +178,17 @@ test('the card is loaded, styled, and every string exists in all eleven language
 
 // ── The message, run ───────────────────────────────────────────────────────
 // The gate passing files ONE of Bit's messages and remembers the ask; opening
-// the card draws the offer. Run against DOM stubs.
-async function runAsk({ credits = true, dismissed = false, supporter = false, unreachable = false, use = { firstRunDay: '2000-01-01', usageDays: 40 } } = {}) {
-  const el = (tag) => ({
-    tag, className: '', type: '', textContent: '', innerHTML: '', children: [], on: {},
-    append(...c) { this.children.push(...c); }, appendChild(c) { this.children.push(c); return c; },
-    addEventListener(t, fn) { this.on[t] = fn; }, setAttribute() {},
-  });
+// the card draws the pass and the offer. Run on the small DOM, with the real pass.
+async function runAsk({ dismissed = false, supporter = false, unreachable = false, use = { firstRunDay: '2000-01-01', usageDays: 40 } } = {}) {
+  const { document } = makeDom();
   const posted = [];
   const kinds = {};
   const opened = [];
   let remembered = 0;
   let silenced = 0;
   const window = {
+    t: (key) => key,
+    Xenon: CORE,
     BitMessages: {
       file: async (list) => { posted.push(...list); return !unreachable; },
       kind: (k, parts) => { kinds[k] = parts; },
@@ -210,14 +200,23 @@ async function runAsk({ credits = true, dismissed = false, supporter = false, un
     },
     open: (u) => opened.push(u),
   };
-  if (credits) window.XenonCredits = { offerMark: () => ({ ...el('span'), sprite: true }) };
-  const document = { readyState: 'complete', createElement: el, body: { appendChild() { throw new Error('no card on screen'); } } };
   const fetch = async () => ({ json: async () => ({ ok: true, saved: supporter }) });
-  new Function('window', 'document', 'fetch', 'requestAnimationFrame', CARD)(window, document, fetch, () => {});
+  for (const source of [PASS, CARD]) new Function('window', 'document', 'fetch', 'module', source)(window, document, fetch, undefined);
   await new Promise((r) => setTimeout(r, 5));
-  return { posted, kinds, opened, el, get remembered() { return remembered; }, get silenced() { return silenced; } };
+  assert.equal(document.body.children.length, 0, 'no card of its own on the screen');
+  // The open card, as js/bit-message-card/ hands it over.
+  const drawn = () => {
+    const card = document.createElement('section');
+    const body = document.createElement('div');
+    const foot = document.createElement('div');
+    card.append(body, foot);
+    document.body.append(card);
+    let closed = 0;
+    kinds.support.extra(body, foot, () => { closed++; });
+    return { card, foot, quiet: kinds.support.card.quiet, keys: card.querySelectorAll('.bm-answer'), get closed() { return closed; } };
+  };
+  return { posted, opened, drawn, get remembered() { return remembered; }, get silenced() { return silenced; } };
 }
-const all = (n) => (n ? [n, ...(n.children || []).flatMap(all)] : []);
 
 test('the ask is filed once as a message, and remembered once it is filed', async () => {
   const d = await runAsk();
@@ -232,28 +231,28 @@ test('the ask is filed once as a message, and remembered once it is filed', asyn
   assert.equal((await runAsk({ use: { firstRunDay: '2000-01-01', usageDays: 3 } })).posted.length, 0, 'not before ten days of use');
 });
 
-test('the opened card carries the offer, monthly as the main button, and the way out', async () => {
+test('the opened card carries the pass, what it gives, two keys and the way out', async () => {
   const d = await runAsk();
-  const body = d.el('div');
-  const foot = d.el('div');
-  let closed = 0;
-  const monthly = d.kinds.support.extra(body, foot, () => { closed++; });
-  assert.equal(monthly.className, 'bm-go', 'returned, so the card puts it last');
-  assert.deepEqual(foot.children.map((b) => b.className), ['bm-off', 'bm-quiet']);
-  const perks = all(body).filter((n) => n.tag === 'li');
-  assert.equal(perks.length, 4, 'four perks');
-  assert.ok(all(perks[1]).some((n) => n.sprite), 'the Scintille perk wears the spark sprite, not a stand-in glyph');
-  monthly.on.click();
-  assert.match(d.opened[0], /membership/);
-  assert.equal(closed, 1);
-  foot.children[0].on.click();
-  assert.equal(d.silenced, 1, 'the December appeal goes quiet too');
-  assert.equal(closed, 2, 'and the card is gone: it was answered');
+  const { card, foot, keys, quiet } = d.drawn();
+  assert.equal(card.querySelectorAll('.spass.is-offer').length, 1, 'the pass every invitation shows');
+  assert.deepEqual(card.querySelectorAll('.spass-gets li').map((li) => li.textContent),
+    ['support_sheet_perk_widgets', 'support_sheet_perk_store', 'support_perk_sparks'], 'three things, not a sentence about them');
+  assert.deepEqual(keys.map((b) => b.textContent), ['trial_supportsupport_sheet_per_month', 'support_plan_once_ctasupport_plan_once_price'], 'each with its price in it');
+  assert.deepEqual(keys.map((b) => b.classList.contains('is-main')), [true, false], 'every month is the main one');
+  assert.deepEqual(foot.children.map((b) => b.className), ['bm-off']);
+  assert.equal(quiet, 'bm_not_now', 'an offer is closed with "Not now", never with "OK"');
 });
 
-test('without the credits module the Scintille perk still reads, just without its sprite', async () => {
-  const d = await runAsk({ credits: false });
-  const body = d.el('div');
-  d.kinds.support.extra(body, d.el('div'), () => {});
-  assert.equal(all(body).filter((n) => n.tag === 'li').length, 4);
+test('each key of the opened card does its own thing and closes it', async () => {
+  const d = await runAsk();
+  const card = d.drawn();
+  card.keys[0].click();
+  assert.match(d.opened[0], /\?s=app-ask$/);
+  assert.equal(card.closed, 1);
+  card.keys[1].click();
+  assert.match(d.opened[1], /\?s=app-ask&p=once$/, 'once only is a plain gift');
+  assert.equal(card.closed, 2);
+  card.foot.children[0].click();
+  assert.equal(d.silenced, 1, 'the December appeal goes quiet too');
+  assert.equal(card.closed, 3, 'and the card is gone: it was answered');
 });

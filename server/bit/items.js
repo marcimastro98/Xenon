@@ -2,18 +2,18 @@
 // The Bit items the author makes on the hub (its console, src/bit-items-admin.js there): each
 // month's supporters' item and any newer shop item, so a new one reaches every Bit with no app
 // release. The hub's list (POST /bit/items) is untrusted until it passes here: every item is
-// rebuilt key by key, bounded, and checked against every wardrobe rule and every antenna tip;
-// what fails is dropped and counted. The list is kept in DATA_DIR/bit-items.json (written
-// atomically) so the items draw offline, and an item once seen is never forgotten: a Bit that
-// owns one keeps wearing it when the hub stops offering it. The hub is asked again at most
-// every REFRESH_MS, when something reads the Bit: no timer. The same answer says which of the
-// Bit's extras the hub keeps for supporters (perks.js), kept in the same file.
+// rebuilt key by key, bounded, and checked against every wardrobe rule; what fails is dropped and
+// counted. An item comes drawn twice: `fine` in half cells, as the code's own are, and `layers` in
+// whole ones, for a widget whose Bit kit is from before them (and an older app). The list is kept
+// in DATA_DIR/bit-items.json (written atomically) so the items draw offline, and an item once seen
+// is never forgotten: a Bit that owns one keeps wearing it when the hub stops offering it. The hub
+// is asked again at most every REFRESH_MS, when something reads the Bit: no timer. The same answer
+// says which of the Bit's extras the hub keeps for supporters (perks.js), kept in the same file.
 
 const path = require('path');
 const fsp = require('fs').promises;
 const { writeFileAtomic } = require('../files/atomic-write.js');
 const wardrobe = require('../shared/src/bit-wardrobe.js');
-const genes = require('../shared/src/bit-genes.js');
 const Perks = require('./perks.js');
 
 const FILE = 'bit-items.json';
@@ -24,7 +24,9 @@ const REFRESH_MS = 6 * 60 * 60 * 1000;
 const RETRY_MS = 30 * 60 * 1000;
 const MAX_ITEMS = 200;
 const MAX_LAYERS = 8;
+const MAX_FINE_LAYERS = 16;
 const MAX_RECTS = 64;
+const MAX_FINE_RECTS = 256;
 const NAME_MAX = 40;
 const LANGS = Object.freeze(['en', 'it', 'de', 'es', 'fr', 'ja', 'ko', 'nl', 'pt', 'ru', 'zh']);
 const ID = /^[a-z][a-zA-Z0-9]{1,31}$/;
@@ -34,20 +36,17 @@ function unsafeChar(ch) {
   const c = ch.codePointAt(0) || 0;
   return c <= 0x1f || (c >= 0x7f && c <= 0x9f) || (c >= 0x2028 && c <= 0x202e) || (c >= 0x2066 && c <= 0x2069);
 }
-// Every antenna tip's cells: an item covers none of them, on any Bit (the tip shows mood).
-const TIPS = wardrobe.cellsOf({ layers: [{ cells: genes.TIPS.flatMap((t) => [...t.stem, ...t.light]) }] });
-
-const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+const half = (v, lo, hi) => typeof v === 'number' && Number.isInteger(v * 2) && v >= lo && v <= hi;
 
 function cellOf(c) {
   if (!Array.isArray(c) || c.length < 2 || c.length > 4) return null;
   const [x, y, w = 1, h = 1] = c;
-  return int(x, -3, 14) && int(y, -5, 12) && int(w, 1, 18) && int(h, 1, 18) ? c.slice() : null;
+  return half(x, -3, 14.5) && half(y, -5, 12) && half(w, 0.5, 18) && half(h, 0.5, 18) ? c.slice() : null;
 }
 
-function partOf(p) {
+function partOf(p, most) {
   if (!p || typeof p !== 'object' || typeof p.fill !== 'string' || p.fill.length > 7) return null;
-  if (!Array.isArray(p.cells) || !p.cells.length || p.cells.length > MAX_RECTS) return null;
+  if (!Array.isArray(p.cells) || !p.cells.length || p.cells.length > most) return null;
   const cells = p.cells.map(cellOf);
   if (cells.includes(null)) return null;
   const part = { fill: p.fill.toLowerCase(), cells };
@@ -60,6 +59,13 @@ function partOf(p) {
     part.o = p.o;
   }
   return part;
+}
+
+// A drawing's parts, or null when one of them is not right.
+function partsOf(raw, layers, rects) {
+  if (!Array.isArray(raw) || !raw.length || raw.length > layers) return null;
+  const parts = raw.map((p) => partOf(p, rects));
+  return parts.includes(null) ? null : parts;
 }
 
 // The item's name in the app's languages; English is the one every other falls back to.
@@ -79,10 +85,9 @@ function itemOf(raw) {
   const known = wardrobe.item(raw.id);
   if (known && !known.names) return null; // an id of the code
   if (!wardrobe.PLACES.includes(raw.slot) || (raw.source !== 'supporter' && raw.source !== 'shop')) return null;
-  if (!Array.isArray(raw.layers) || !raw.layers.length || raw.layers.length > MAX_LAYERS) return null;
-  const layers = raw.layers.map(partOf);
+  const layers = partsOf(raw.layers, MAX_LAYERS, MAX_RECTS);
   const names = namesOf(raw.names);
-  if (layers.includes(null) || !names) return null;
+  if (!layers || !names) return null;
   const it = {
     id: raw.id, slot: raw.slot, source: raw.source,
     ...(raw.source === 'supporter' ? { month: raw.month } : { price: raw.price }),
@@ -90,7 +95,11 @@ function itemOf(raw) {
     // A move's teleport: only the two numbers warp.js reads, rebuilt (validate() checks them).
     ...(raw.slot === 'move' ? { params: { base: raw.params?.base, ms: raw.params?.ms } } : {}),
   };
-  return wardrobe.cellsOf(it).length <= wardrobe.maxCells(it.slot) && !wardrobe.validate(it, TIPS).length ? it : null;
+  const fine = partsOf(raw.fine, MAX_FINE_LAYERS, MAX_FINE_RECTS);
+  const keeps = (one, times) => wardrobe.areaOf(one) <= times * wardrobe.maxCells(one.slot) && !wardrobe.validate(one).length;
+  // In the finer one a colour goes on under the ones over it (bit-wardrobe.js drawn()): up to twice what it covers.
+  if (fine && keeps({ ...it, fine }, 2)) return { ...it, fine };
+  return keeps(it, 1) ? it : null;
 }
 
 /**

@@ -1,12 +1,13 @@
 'use strict';
-// What a new Bit's birth (birth.js) draws on one canvas over its stage, in the engine's cells (shared/src/
-// bit.js): its computer booting (light flickering, bar filling, three shakes, each harder), the screen
+// What a new Bit's birth (birth.js) draws on one canvas over its stage, in half the engine's cells (shared/src/
+// bit.js), as fine as what a Bit wears: its computer booting (light flickering, bar filling, three shakes, each harder), the screen
 // flashing, the computer lit, its white shape changing row by row into the Bit's, its colours coming in
 // with three twinkles, a small landing, and later its flight to its place. No player runs
 // meanwhile: a player paused by a change around it starts its clip again from the top (27 Nov 2026).
 (() => {
-  const FLOOR = 11; // bit.js FLOOR_Y: what stands on the floor is cut there
-  const PIVOT = { x: 6, y: 11 }; // bit.js PIVOT_X, FLOOR_Y: a squash keeps the feet down
+  const FINE = 2; // cells of a shape to one of Bit's, on a side
+  const FLOOR = 11 * FINE; // bit.js FLOOR_Y: what stands on the floor is cut there
+  const PIVOT = { x: 6 * FINE, y: FLOOR }; // bit.js PIVOT_X: a squash keeps the feet down
   const BAR = 6; // cells of the loading bar, as the clips' pcBar6
   const SHAKES = [[0.55, 0.25, 4], [0.72, 0.5, 5], [0.86, 0.75, 6]]; // share of the boot, how far (cells), steps
   const STEP_MS = 50; // one step of a shake
@@ -41,22 +42,22 @@
     }
   }
 
-  // As whole cells, the last one painted on top; what stands on the floor is cut there. A shadow or a
-  // sliver thinner than a cell is not one.
+  // As half cells, the last one painted on top, cut at the floor. Its shadow, not a number of them tall, is none.
+  const isCells = (r) => Number.isInteger(r.w * FINE) && Number.isInteger(r.h * FINE);
   function cellsOf(frame) {
     const at = new Map();
     for (const { layer, r, x, y, w, h } of placed(frame)) {
-      if (r.w < 1 || r.h < 1) continue;
-      for (let cy = Math.round(y); cy < Math.round(y + h); cy++) {
+      if (!isCells(r)) continue;
+      for (let cy = Math.round(y * FINE); cy < Math.round((y + h) * FINE); cy++) {
         if (layer.clipFloor && cy >= FLOOR) continue;
-        for (let cx = Math.round(x); cx < Math.round(x + w); cx++) at.set(`${cx},${cy}`, { x: cx, y: cy, c: r.fill, o: r.o ?? 1 });
+        for (let cx = Math.round(x * FINE); cx < Math.round((x + w) * FINE); cx++) at.set(`${cx},${cy}`, { x: cx, y: cy, c: r.fill, o: r.o ?? 1 });
       }
     }
     return [...at.values()];
   }
 
-  // Its shadow on the floor (thinner than a cell), drawn as it is so nothing jumps when a player takes over.
-  const flatsOf = (frame) => [...placed(frame)].filter((p) => p.r.w < 1 || p.r.h < 1).map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h, c: p.r.fill, o: p.r.o ?? 1 }));
+  // Its shadow on the floor, in Bit's cells, drawn as it is so nothing jumps when a player takes over.
+  const flatsOf = (frame) => [...placed(frame)].filter((p) => !isCells(p.r)).map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h, c: p.r.fill, o: p.r.o ?? 1 }));
   const shapeOf = (frame) => ({ cells: cellsOf(frame), flats: flatsOf(frame) });
 
   // The computer as a frame of the unborn Bit's own clip: its case, its light when on, its screen's parts.
@@ -144,15 +145,14 @@
 
     // A cell at (x, y) of a view, `sx`×`sy` cells big around its middle, snapped to whole pixels.
     function cell(v, x, y, c, o, sx = 1, sy = sx) {
-      const cx = v.x + (x + 0.5) * v.k;
-      const cy = v.y + (y + 0.5) * v.k;
-      const x0 = Math.round(cx - (sx * v.k) / 2);
-      const y0 = Math.round(cy - (sy * v.k) / 2);
+      const k = v.k / FINE;
+      const [cx, cy] = [v.x + (x + 0.5) * k, v.y + (y + 0.5) * k];
+      const [x0, y0] = [Math.round(cx - (sx * k) / 2), Math.round(cy - (sy * k) / 2)];
       ctx.globalAlpha = o;
       ctx.fillStyle = c;
-      ctx.fillRect(x0, y0, Math.max(1, Math.round(cx + (sx * v.k) / 2) - x0), Math.max(1, Math.round(cy + (sy * v.k) / 2) - y0));
+      ctx.fillRect(x0, y0, Math.max(1, Math.round(cx + (sx * k) / 2) - x0), Math.max(1, Math.round(cy + (sy * k) / 2) - y0));
     }
-    const paint = (v, cells, dx = 0) => { for (const c of cells) cell(v, c.x + dx, c.y, c.c, c.o); };
+    const paint = (v, cells, dx = 0) => { for (const c of cells) cell(v, c.x + dx * FINE, c.y, c.c, c.o); };
     // A shadow as it is, at `o` of its own strength.
     function flats(v, list, o = 1, dx = 0) {
       for (const f of list) {
@@ -164,9 +164,9 @@
       }
     }
     const draw = (v, shape, dx = 0) => { flats(v, shape.flats, 1, dx); paint(v, shape.cells, dx); };
-    // Light around a point of the stage, fading out at `r` cells.
+    // Light around a point of the stage, fading out at `r` of Bit's cells.
     function bloom(v, at, r, o) {
-      const [cx, cy, R] = [v.x + at.x * v.k, v.y + at.y * v.k, r * v.k];
+      const [cx, cy, R] = [v.x + (at.x * v.k) / FINE, v.y + (at.y * v.k) / FINE, r * v.k];
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
       g.addColorStop(0, WHITE);
       g.addColorStop(1, 'rgba(244, 251, 255, 0)');
@@ -175,7 +175,7 @@
       ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
     }
 
-    // The boot at `t` ms: the prompt, the lines it types, then the bar, one cell at a time.
+    // The boot at `t` ms: the prompt, the lines it types, then the bar, one of Bit's cells at a time.
     function bootFrame(v, t, ms, dx) {
       const typing = t < ms * 0.2;
       const screen = typing ? ['pcPrompt', ...(Math.floor(t / 250) % 2 ? [] : ['pcCursor'])]
@@ -185,7 +185,7 @@
       draw(v, computer(screen, on), dx);
       const bar = Math.min(BAR, Math.floor(clamp01((t - ms * 0.45) / (ms * 0.42)) * (BAR + 1)));
       const accent = `rgb(${X().rgb(X().clip('egg').tint)})`;
-      for (let i = 0; i < bar; i++) cell(v, 3 + i + dx, 3, accent, 1);
+      for (let i = 0; i < bar; i++) cell(v, (3 + i + dx) * FINE + 0.5, 3 * FINE + 0.5, accent, 1, FINE);
     }
 
     // How far it is shaken at `t`: three shakes, each harder, then still before the flash.
@@ -225,9 +225,9 @@
     // A twinkle: a dot, then a small cross, then a dot again, as `u` goes from 0 to 1.
     function twinkle(v, x, y, u) {
       if (u <= 0 || u >= 1) return;
-      cell(v, x, y, WHITE, 1, 0.5);
+      cell(v, x, y, WHITE, 1);
       if (u < 0.25 || u > 0.75) return;
-      for (const [dx, dy] of [[-0.5, 0], [0.5, 0], [0, -0.5], [0, 0.5]]) cell(v, x + dx, y + dy, WHITE, 1, 0.5);
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) cell(v, x + dx, y + dy, WHITE, 1);
     }
 
     /** The computer, lit, changes shape into the Bit and takes its colours; resolves with the Bit's shape. */
@@ -258,7 +258,7 @@
         const s = (e - CHARGE_MS - RESHAPE_MS) / SETTLE_MS;
         draw(v, to);
         for (const c of to.cells) cell(v, c.x, c.y, WHITE, 1 - easeOut(s)); // its colours under the white
-        for (const [dx, dy, at] of TWINKLES) twinkle(v, m.x - 0.5 + dx, m.y - 0.5 + dy, (s - at) / 0.5);
+        for (const [dx, dy, at] of TWINKLES) twinkle(v, m.x - 0.5 + dx * FINE, m.y - 0.5 + dy * FINE, (s - at) / 0.5);
       }, signal);
       return to;
     }

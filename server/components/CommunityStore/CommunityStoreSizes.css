@@ -20,6 +20,19 @@
 @container cst-main (max-width: 900px) {
   .cst-side { display: none; } /* the spotlight keeps its room for the close key, or the hero ran under it */
   .cst-detail-grid { grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; padding-right: 0; }
+  .cst-offer-words .cst-band-keys { grid-auto-flow: row; }
+}
+
+/* Under two columns' worth of room: an entry's picture and its words, and an offer's ticket and its words, go one under the other. */
+@container cst-main (max-width: 680px) {
+  .cst-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .cst-offer { flex-direction: column; align-items: stretch; gap: 12px; }
+  .cst-offer.has-pass { gap: 16px; padding: 16px; }
+  .cst-offer.has-pass > .spass { flex: none; min-width: 0; }
+  .cst-offer-words .cst-band-keys { grid: auto / repeat(auto-fit, minmax(min(100%, 200px), 1fr)); justify-self: stretch; }
+  .cst-bit-band { grid-template-columns: auto minmax(0, 1fr); gap: 12px 16px; padding: 12px; }
+  .cst-bit-art { width: 76px; }
+  .cst-bit-go { grid-column: 1 / -1; }
 }
 
 /* The Edge: a wide, low screen. One band of picture, more cards across. */
@@ -69,26 +82,8 @@
   .cst-shelf-head { padding-right: 0; }
   .cst-stage .cst-row { --cols: 1.15; }
   .cst-overlay .cst-view.is-own .settings-btn { min-height: 44px; }
-  .cst-offer { flex-direction: column; align-items: stretch; gap: 12px; }
-  .cst-band-keys { justify-content: space-between; }
-  .cst-sparks-band { grid-template-columns: auto minmax(0, 1fr); padding: 16px; }
-  .cst-sparks-packs, .cst-sparks-go { grid-column: 1 / -1; }
-  .cst-bit-band { grid-template-columns: auto minmax(0, 1fr); gap: 12px 16px; padding: 12px; }
-  .cst-bit-art { width: 76px; }
-  .cst-bit-go { grid-column: 1 / -1; }
-  .cst-sparks-packs { justify-content: space-between; gap: 12px; }
-  .cst-info-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cst-info-shots .cgal-media:nth-child(3) { display: none; }
-  .cst-info-body { padding: 18px 16px; }
-  .cst-info-name { font-size: 28px; }
-  .cst-info-perks { grid-template-columns: minmax(0, 1fr); }
-  .cst-info-keys { align-items: stretch; flex-direction: column; }
-  .cst-detail-grid { grid-template-columns: minmax(0, 1fr); }
   .cst-view.is-own { padding-right: 0; }
-  /* The key stays in reach while the page scrolls under it. */
-  .cst-detail .cgal-detail-cta:not(:empty) {
-    position: sticky; bottom: -24px; z-index: 2;
-    margin: 0 -16px; padding: 10px 16px;
-    background: var(--cst-page);
-  }
+  /* The main key stays in reach while the page scrolls under it; the others keep their place in it. */
+  .cst-detail .cgal-detail-cta:not(:empty) { display: contents; }
+  .cst-detail .cgal-detail-cta > .cst-key { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 0 0 1px var(--cst-solid), 0 6px 20px rgb(0 0 0 / 0.4); }
 }

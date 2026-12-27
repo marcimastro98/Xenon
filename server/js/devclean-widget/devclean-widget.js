@@ -228,30 +228,24 @@
       preview, codeSaved, codeFormOpen, unlocking, unlockError,
       supportUrl: SUPPORT_URL,
       onUnlock: unlock,
-      onOpenForm: () => { codeFormOpen = true; renderAll(); },
+      onOpenForm: () => showCodeForm(true),
       codeForm: renderCodeForm,
     });
   }
 
+  // The field takes the place of the keys, ready to paste in; Cancel brings the keys back.
+  function showCodeForm(open) {
+    codeFormOpen = open;
+    unlockError = '';
+    renderAll();
+    document.querySelector(open ? '.devclean-pitch .spass-field' : '.devclean-actions > .devclean-btn')?.focus();
+  }
+
   function renderCodeForm() {
-    const form = el('form', 'devclean-code');
-    const input = el('input', 'devclean-code-input');
-    input.type = 'text';
-    input.autocomplete = 'off';
-    input.spellcheck = false;
-    input.placeholder = 'XS-XXXX-XXXX-XXXX';
-    input.setAttribute('aria-label', tr('devclean_enter_code', 'Inserisci il pass'));
-    input.value = codeDraft;
-    input.disabled = unlocking;
-    input.addEventListener('input', () => { codeDraft = input.value; });
-    form.appendChild(input);
-    const submit = el('button', 'devclean-btn devclean-btn-accent', unlocking
-      ? tr('devclean_unlocking', 'Sblocco…') : tr('devclean_code_unlock', 'Salva e sblocca'));
-    submit.type = 'submit';
-    submit.disabled = unlocking;
-    form.appendChild(submit);
-    form.addEventListener('submit', (e) => { e.preventDefault(); saveCodeAndUnlock(); });
-    return form;
+    return window.SupporterPass.codeForm({ main: 'devclean-btn devclean-btn-big', quiet: 'devclean-btn devclean-btn-ghost' }, {
+      draft: codeDraft, busy: unlocking,
+      onType: (text) => { codeDraft = text; }, onSave: saveCodeAndUnlock, onCancel: () => showCodeForm(false),
+    });
   }
 
   function pickList(key, items) {

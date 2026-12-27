@@ -30,7 +30,7 @@ const bitLook = require('../../packages/core/src/bit-look.js');
 
 const SEED = '0123456789abcdef';
 const LOOK = bitLook.lookOf(genome.decode(SEED), { background: '#0d1117' });
-const MAX_PAYLOAD = 64 * 1024;
+const MAX_PAYLOAD = 64 * 1024; // of a shell from before the half cells; one that takes them, four times it
 const born = (prefs = {}) => ({ ok: true, hatched: true, seed: SEED, prefs: { roam: 'mix', warp: 'crumble', desk: 'main', deskX: null, deskSize: 'medium', ...prefs } });
 
 function rig({ native = true, caps = { bitDesk: true }, bit: state = born(), reduced = false, pace = 'live', save = { ok: true }, warp = false, displays = [], active = '', sign = '', menu = 'screen', driver = false, keys = [] } = {}) {
@@ -113,14 +113,14 @@ function rig({ native = true, caps = { bitDesk: true }, bit: state = born(), red
 
 // The rule bit_desk.rs parse() enforces, so a message the page sends is never dropped.
 function assertShellTakes(msg, json) {
-  assert.ok(json.length <= MAX_PAYLOAD, `${json.length} bytes`);
+  assert.ok(json.length <= MAX_PAYLOAD * msg.per ** 2, `${json.length} bytes`);
   assert.ok(msg.pal.length >= 1 && msg.pal.length <= 16);
   assert.ok(msg.pal.every((c) => /^[0-9a-f]{6}$/.test(c)));
   const all = [...msg.loop, ...(msg.once?.frames || [])];
   assert.ok(msg.loop.length >= 1 && msg.loop.length <= 24);
   const h = all[0].rows.length;
   const w = all[0].rows[0].length;
-  assert.ok(h <= 24 && w <= 24 && msg.body <= h);
+  assert.ok(h <= 24 * msg.per && w <= 24 * msg.per && h % msg.per === 0 && w % msg.per === 0 && msg.body <= h / msg.per);
   for (const f of all) {
     assert.equal(f.rows.length, h);
     assert.ok(f.ms >= 40);
@@ -164,6 +164,28 @@ test('a hatched Bit goes on the main screen in a message the shell takes, and is
   r.advance(20000);
   assert.equal(r.signals.length, sent + 1, 'the keepalive');
   assert.deepEqual(r.last(), msg);
+});
+
+test('a shell that takes half cells is sent them: the same window, what it wears as fine as it is drawn', () => {
+  const worn = bitLook.lookOf(genome.decode(SEED), { background: '#0d1117', worn: wardrobe.outfit(['topHat', 'glasses', 'scarf', 'backpack', 'sneakers', 'mug']) });
+  const sent = (caps) => {
+    const r = rig({ pace: 'game', caps, warp: true });
+    r.ctx.BitApp.personal = () => worn;
+    r.advance(100); // still coming in, in its beam
+    const coming = r.last();
+    assertShellTakes(coming, JSON.stringify(coming));
+    r.advance(5000);
+    assertShellTakes(r.last(), JSON.stringify(r.last()));
+    return { coming, now: r.last() };
+  };
+  const [older, newer] = [sent({ bitDesk: true }), sent({ bitDesk: true, bitDeskFine: true })];
+  assert.deepEqual([older.now.per, newer.now.per], [1, 2]);
+  const side = ({ loop: [{ rows }], per }) => [rows.length / per, rows[0].length / per];
+  assert.deepEqual(side(newer.now), side(older.now), 'as big on the desktop');
+  assert.equal(newer.now.body, older.now.body);
+  assert.equal(newer.coming.once.frames.length, older.coming.once.frames.length, 'and comes in the same way');
+  const pairs = newer.now.loop[0].rows.filter((_, i) => i % 2 === 0).filter((row, i) => row !== newer.now.loop[0].rows[2 * i + 1]);
+  assert.ok(pairs.length > 5, 'rows that no whole cell could show');
 });
 
 test('asleep it sleeps; reduced motion keeps one still frame', () => {
@@ -589,7 +611,7 @@ test('every sign fits the screen of its computer, with few colours, and lights i
     assert.ok(new Set(cells.map((c) => c.hex)).size <= 3, kind + ': few colours, so the Bit keeps its own');
     const sig = S.signal(kind);
     assert.match(sig.tip, /^[0-9a-f]{6}$/, kind + ': an antenna colour');
-    assert.ok(sig.screen.every((c) => c.x >= 11 && c.x <= 13 && c.y >= 2 && c.y <= 5), kind + ': on the screen');
+    assert.ok(sig.screen.every((c) => c.x >= 11 && c.x + sig.dot <= 14 && c.y >= 2 && c.y + sig.dot <= 6), kind + ': on the screen');
   }
   assert.equal(S.signal('nope'), null);
   assert.equal(S.signal(''), null);

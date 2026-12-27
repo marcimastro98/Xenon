@@ -27,11 +27,13 @@ export const battery = () => {
   return { answers: { '/api/battery': feed }, events: { battery: feed } };
 };
 
-// A Bit hatched three weeks ago from an invented seed, wearing a scarf: what GET /api/bit answers.
+// A Bit hatched three weeks ago from an invented seed, wearing a scarf: what GET /api/bit answers. Its setup
+// is done, or its room opens by itself over the tile (js/bit-companion/companion.js meetRoom).
 export const bit = (now) => {
   const egg = BitModel.normalize({ eggAt: new Date(now - 22 * DAY).toISOString() });
   const born = BitModel.hatched(egg, { seed: '5eed0b17c0ffee42', number: 1284, born: new Date(now - 21 * DAY).toISOString(), sig: 'made-up' }, new Date(now - 21 * DAY)).model;
-  const view = BitModel.view({ ...born, name: 'Pixel', worn: ['scarf'] }, new Date(now));
+  const prefs = { ...born.prefs, setup: true, met: true };
+  const view = BitModel.view({ ...born, name: 'Pixel', worn: ['scarf'], prefs }, new Date(now));
   return { answers: { '/api/bit': { ok: true, bit: view } }, events: { bit: view } };
 };
 

@@ -8,7 +8,7 @@
   'use strict';
 
   /* Looks of the shop that go together (bit-wardrobe.js items, all of source 'shop'): one item a place on
-   * the body, none drawn over another but for what hangs behind it (the back's), each item in one look only,
+   * the body, every one well in sight beside the others (bit-sets.test.mjs measures it), each in one look only,
    * so a look is tried on whole and kept in one step for its fixed prices. No timers, no surprises: a look is
    * just its items. Ids are permanent like the items'; a look's name is the app string mybit_set_<id>. The
    * room shows them (js/bit-companion/wardrobe-looks.js). */

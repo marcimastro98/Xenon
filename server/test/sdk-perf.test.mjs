@@ -93,3 +93,18 @@ test('normalizeSuspended: dedupes, drops bad ids, caps at 32, tolerates non-arra
   const many = Array.from({ length: 50 }, (_, i) => 'pkg-' + i);
   assert.equal(SdkPerf.normalizeSuspended(many, re).length, 32);
 });
+
+test('a tile out of sight during the read is not judged on its frames', () => {
+  const entry = {};
+  SdkPerf.noteScreen(entry, true, 0);
+  assert.equal(SdkPerf.seenThroughout(entry, 12000), true, 'always in view');
+  SdkPerf.noteScreen(entry, false, 22000);
+  SdkPerf.noteScreen(entry, true, 23000);
+  SdkPerf.noteScreen(entry, true, 23500);
+  assert.equal(SdkPerf.seenThroughout(entry, 24000), false, 'back for a second only');
+  assert.equal(SdkPerf.seenThroughout(entry, 36000), true, 'the next report counts again');
+  const parked = {};   // on another page since it was made: the first thing noted is its arrival
+  SdkPerf.noteScreen(parked, true, 11000);
+  assert.equal(SdkPerf.seenThroughout(parked, 12000), false);
+  assert.equal(SdkPerf.seenThroughout({}, 5), true, 'a tile nothing was ever noted for');
+});

@@ -23,17 +23,28 @@ test('every look gives a picture with at least idle, each clip on its own palett
     const p = pictureOf(X, looks.lookOf(genome.decode(seed), { worn: wardrobe.outfit(worn) }), true);
     assert.ok(p && p.clips.idle, `${seed} ${worn}`);
     assert.equal(p.own, true);
-    for (const [id, clip] of Object.entries(p.clips)) {
+    assert.deepEqual([p.fine.w, p.fine.h], [p.w * 2, p.h * 2]);
+    assert.deepEqual(Object.keys(p.fine.clips), Object.keys(p.clips));
+    for (const [sheet, id, clip] of [p, p.fine].flatMap((s) => Object.entries(s.clips).map(([k, c]) => [s, k, c]))) {
       assert.ok(CLIPS.includes(id));
       assert.ok(clip.pal.length >= 1 && clip.pal.length <= 16);
       assert.ok(clip.pal.every((c) => /^#[0-9a-f]{6}$/.test(c)));
       for (const f of clip.frames) {
         assert.ok(f.ms >= 16);
-        assert.equal(f.rows.length, p.h);
-        assert.ok(f.rows.every((r) => r.length === p.w && /^[.A-P]+$/.test(r)));
+        assert.equal(f.rows.length, sheet.h);
+        assert.ok(f.rows.every((r) => r.length === sheet.w && /^[.A-P]+$/.test(r)));
       }
     }
   }
+});
+
+test('what Bit wears keeps its half cells in `fine`, and its place', () => {
+  const p = pictureOf(X, looks.lookOf(genome.decode(SEEDS[0]), { worn: wardrobe.outfit(['gamepad']) }), true);
+  const [whole, fine] = [p.clips.idle.frames[0].rows, p.fine.clips.idle.frames[0].rows];
+  const feet = (rows) => rows.findLastIndex((r) => /[A-P]/.test(r)) + 1;
+  assert.equal(feet(fine), feet(whole) * 2);
+  const halves = fine.some((row, y) => y % 2 === 0 && [...row].some((c, x) => x % 2 === 0 && (c !== row[x + 1] || c !== fine[y + 1][x])));
+  assert.ok(halves, 'the gamepad has details smaller than a cell');
 });
 
 test('the classic Bit when there is no look, and nothing without the engine', () => {
@@ -93,6 +104,7 @@ test('the snippet reads the Bit the host posts, and a Bit never pauses or plays 
   assert.equal(got.ready, true);
   assert.equal(got.w, pic.w);
   assert.deepEqual(got.clips.idle, pic.clips.idle);
+  assert.deepEqual(got.fine, pic.fine);
   f.send({ __xbg: 'pause' });
   assert.equal(f.rafs(), 0);
   f.send({ __xbg: 'bit', bit: pic });
@@ -107,6 +119,7 @@ test('a malformed Bit message leaves the snippet a safe empty Bit', () => {
   const got = f.seen.at(-1);
   assert.equal(got.w, 0);
   assert.deepEqual(got.clips, {});
+  assert.deepEqual(got.fine, { w: 0, h: 0, clips: {} });
 });
 
 test('every page has the engine the background Bit is drawn with, not only the desktop shell', async () => {

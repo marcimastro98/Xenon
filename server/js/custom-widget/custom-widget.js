@@ -942,7 +942,7 @@
   }
 
   function syncVisibility() {
-    for (const [, entry] of frames) postVisibility(entry);
+    for (const [, entry] of frames) { postVisibility(entry); window.SdkPerf?.noteScreen(entry, entryOnScreen(entry), Date.now()); }
     reconcileSdkPlayer();
   }
 
@@ -1900,7 +1900,7 @@
     if (!report) return;
     // FPS strikes only count while a tile of this package is actually on the
     // current page — parked/service frames are rAF-throttled by design.
-    const visible = !entry.service && !entry.ambient && entryOnScreen(entry);
+    const visible = !entry.service && !entry.ambient && entryOnScreen(entry) && SdkPerf.seenThroughout(entry, now);
     const agg = SdkPerf.foldPerfReport(perfByPkg.get(entry.pkgId), report, visible, now);
     perfByPkg.set(entry.pkgId, agg);
     if (SdkPerf.classifyPerf(agg) === 'heavy' && !agg.notified) {
@@ -3313,8 +3313,8 @@
             message: t('trial_tile_ended', 'Your trial of {name} has ended').replace('{name}', name),
             hint: ['trial_tile_hint', 'Supporters keep it, and it comes back right here.'],
             buttons: [
-              { key: 'trial_support', fb: 'Become a supporter', primary: true, onClick: () => window.TrialPass.openSupport('trial-tile') },
-              { key: 'trial_have_code', fb: 'I have a code', onClick: () => window.TrialPass.openCodeField() },
+              { key: 'trial_support', fb: 'Become a supporter', terms: window.SupporterPass.monthly(), primary: true, onClick: () => window.TrialPass.openSupport('trial-tile') },
+              { key: 'gallery_have_code', fb: 'I have a code', onClick: () => window.TrialPass.openCodeField() },
               chooseOther,
             ],
           });

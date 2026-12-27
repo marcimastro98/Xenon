@@ -24,7 +24,7 @@ function load({ file, mount: mountClass, api }) {
 
   const asked = [];
   const waiting = [];
-  const window = { addEventListener() {}, DevCleanPitch: { render: () => dom.mkEl('div') } };
+  const window = { addEventListener() {}, DevCleanPitch: { render: () => dom.mkEl('div') }, LyricsPitch: { render: () => dom.mkEl('div'), COVER: '' } };
   const fetch = (url) => {
     asked.push(url);
     return new Promise((resolve) => { waiting.push(resolve); });

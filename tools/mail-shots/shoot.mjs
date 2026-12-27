@@ -27,12 +27,14 @@ const argOf = (name) => {
 };
 
 const env = { PUBLIC_BASE_URL: HUB_URL, BMC_URL: 'https://buymeacoffee.com/sample', CATALOG_SITE_BASE: 'https://xenon-app.com/community/' };
+// The pictures the hub serves for them, by address, from this repo's docs/images/brand.
+const PICTURES = { '/email/bit-sheet.png': 'bit-sheet-4x.png', '/email/bit.png': 'bit-4x.png', '/email/pass.png': 'pass-mail.png', '/email/pass-stage.png': 'pass-stage.png' };
 const LONG_NAME = 'Haunted House and the Very Long Name of a Pack';
 
 // The mails that only show their problems with real content, beside the plain previews.
 async function extraMails(hubSrc) {
   const { emailPreview } = await import(hubSrc + 'email.js');
-  const { buildTrialCodeEmail, buildTrialReminderEmail } = await import(hubSrc + 'trial-mail.js');
+  const { buildTrialCodeEmail, buildTrialEndedEmail, buildTrialReminderEmail } = await import(hubSrc + 'trial-mail.js');
   const entry = (id, name) => ({ id, name, description: 'A theme, a background and two widgets that belong together.' });
   const drop = (entries, audience) => {
     const shots = Object.fromEntries(entries.map((e) => [e.id, `${HUB_URL}/picture.webp`]));
@@ -42,8 +44,10 @@ async function extraMails(hubSrc) {
   return {
     drop_one: drop([entry('one', 'Haunted House')], 'active'),
     drop_two: drop([entry('one', 'Haunted House'), entry('two', LONG_NAME)], 'lapsed'),
+    drop_trial: drop([entry('one', 'Haunted House')], 'trial'),
     trial_code_ja: mail(buildTrialCodeEmail('XT-SAMPLE-CODE', `${HUB_URL}/email/unsubscribe?t=sample`, 'ja')),
     trial_reminder_fr: mail(buildTrialReminderEmail(env, 2, 'fr')),
+    trial_ended_it: mail(buildTrialEndedEmail(env, 'it', ['Lyrics'])),
   };
 }
 
@@ -59,11 +63,13 @@ async function publicPages(hubSrc) {
   // setContent has no origin: Bit needs the hub's address written out.
   const html = async (response) => (await response.text()).replaceAll('src="/email/', `src="${HUB_URL}/email/`);
   const trialEnv = { ...env, DB: fakeDb({ value: 'false' }), TRIAL_PEPPER: 'sample', CLAIM_TURNSTILE_SITE_KEY: 'sample', CLAIM_TURNSTILE_SECRET: 'sample' };
-  const trial = await html(await handleTrialPage(new Request(`${HUB_URL}/trial`, { headers: { 'accept-language': 'en' } }), trialEnv));
   // The page's three pictures come from the live catalog: the same list, with a local picture.
   const gets = `<ul class="gets">${['Deep Ocean', 'Lakeside', 'Aracne'].map((name) => `<li><img src="${HUB_URL}/picture.webp" alt="">${name}</li>`).join('')}</ul>`;
+  const trial = async (lang) => (await html(await handleTrialPage(new Request(`${HUB_URL}/trial?lang=${lang}`), trialEnv))).replace('<form', `${gets}<form`);
   return {
-    page_trial: trial.replace('<form', `${gets}<form`),
+    page_trial: await trial('en'),
+    page_trial_fr: await trial('fr'),
+    page_trial_ja: await trial('ja'),
     page_unsubscribe: await html(hubPage('Unsubscribe', '<h1>Stop emails about new drops?</h1><p>These are the emails that say a new supporter drop is in the Store. You keep your supporter code and everything you unlocked.</p><form><button>Unsubscribe</button></form><p><button class="quiet" type="button">Keep them</button></p>')),
     page_done: await html(hubPage('Unsubscribed', '<h1>You are unsubscribed</h1><p>No more emails about new drops.</p>')),
   };
@@ -76,8 +82,8 @@ async function shootAll(browser, items, outDir, fonts) {
     try {
       await context.route(/^https?:\/\//, (route) => {
         const url = route.request().url();
-        if (url.includes('/email/bit-sheet')) return route.fulfill({ path: path.join(ROOT, 'docs/images/brand/bit-sheet-4x.png') });
-        if (url.includes('/email/bit')) return route.fulfill({ path: path.join(ROOT, 'docs/images/brand/bit-4x.png') });
+        const own = PICTURES[new URL(url).pathname];
+        if (own) return route.fulfill({ path: path.join(ROOT, 'docs/images/brand', own) });
         if (url.includes('/picture.webp')) return route.fulfill({ path: PICTURE });
         if (fonts && url.includes('/fonts/')) return route.fulfill({ path: path.join(ROOT, 'docs/fonts', url.split('/fonts/')[1]) });
         return route.abort();

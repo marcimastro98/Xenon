@@ -12,6 +12,7 @@ const { steamWidget } = await import('../../tools/site-shots/steam-widget.mjs');
 const { bitChat } = await import('../../tools/site-shots/bit-chat.mjs');
 const { CLIP, lyricsFixture } = await import('../../tools/site-shots/lyrics-clip.mjs');
 const { CARD, CARDS, PICTURE, pickCards } = await import('../../tools/site-shots/og-card.mjs');
+const { PICTURES, pickPictures, readmeWords } = await import('../../tools/site-shots/pass-pictures.mjs');
 
 const docs = (file) => new URL(`../../docs/${file}`, import.meta.url);
 const INVENTED_GAMES = ['Cyberfall', 'Skyharbor', 'Tidewarden', 'Emberline'];
@@ -94,4 +95,25 @@ test('the cards come from the command line, and --out writes one only', () => {
   assert.deepEqual(pickCards(['v5', '--out', 'card.png']), ['v5']);
   assert.throws(() => pickCards(['--out', 'card.png']), /--out takes one card/);
   assert.throws(() => pickCards(['v6']), /unknown card: v6/);
+});
+
+test('the supporter ticket is taken as pictures at twice their size, and each one is there', () => {
+  assert.deepEqual(pickPictures([]), ['readme', 'mail', 'stage']);
+  assert.deepEqual(pickPictures(['mail']), ['mail']);
+  assert.throws(() => pickPictures(['post']), /unknown picture: post/);
+  for (const [name, { file, width }] of Object.entries(PICTURES)) {
+    const png = readFileSync(docs(file));
+    assert.equal(png.readUInt32BE(16), width * 2, `${name}: ${file} is not ${width * 2}px wide`);
+  }
+});
+
+// A picture's words cannot be selected or translated: who does not see it reads them in the alt.
+test('the README says in words what is written on its ticket', () => {
+  const { price, unit, facts, go } = readmeWords();
+  const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
+  const alt = readme.match(/<img src="docs\/images\/readme\/supporter-pass\.png"[^>]* alt="([^"]*)"/)?.[1];
+  assert.ok(alt, 'the ticket is in the README');
+  for (const words of [`${price} ${unit}`, ...facts, go]) {
+    assert.ok(alt.toLowerCase().includes(words.toLowerCase()), `the alt does not say "${words}"`);
+  }
 });

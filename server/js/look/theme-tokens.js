@@ -73,8 +73,10 @@
 
   function applyPalette(root, palette) {
     Object.entries(ThemePalette.cssTokens(palette)).forEach(([key, value]) => root.style.setProperty(key, value));
+    const turned = root.dataset.appearance !== palette.tone;
     root.dataset.appearance = palette.tone;
     root.style.colorScheme = palette.tone;
+    if (turned && typeof dispatchEvent === 'function') dispatchEvent(new CustomEvent('xenon-tone')); // light or dark now: Bit's outline follows (js/ai/bit-app.js)
 
     // Component-facing semantic material tokens. They are intentionally defined
     // in terms of the palette roles, so every future theme and per-tile override

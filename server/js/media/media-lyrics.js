@@ -141,10 +141,13 @@
     if (s?.ok !== true || s.unlocked || sup?.saved) return;
     const trial = s.passTrialAvailable === true;
     window.XenonToast.show({
-      type: 'info', duration: 12000,
-      title: t('lyrics_offer_title'),
+      type: 'info', duration: 12000, image: '/assets/tile-previews/lyrics.webp',
+      title: t('layout_widget_lyrics'),
       message: t('lyrics_offer_line'),
-      actions: [{ label: t(trial ? 'lyrics_trial_start' : 'trial_support'), primary: true, onClick: () => (trial ? openTrial() : openSupport()) }],
+      actions: [{
+        label: t(trial ? 'trial_try_btn' : 'trial_support'), terms: trial ? t('trial_try_terms') : window.SupporterPass.monthly(),
+        primary: true, onClick: () => (trial ? openTrial() : openSupport()),
+      }],
     });
   }
   function openTrial() {
@@ -152,7 +155,7 @@
     else window.open(window.Xenon.constants.trialUrl(typeof uiLangCode === 'function' ? uiLangCode() : ''), '_blank', 'noopener,noreferrer');
   }
   function openSupport() {
-    if (window.SupportSheet) window.SupportSheet.open('lyrics-offer', {});
+    if (window.SupportSheet) window.SupportSheet.open('lyrics-offer', { plan: 'monthly' });
     else window.open(window.Xenon.constants.supportUrl('lyrics-offer'), '_blank', 'noopener,noreferrer');
   }
 

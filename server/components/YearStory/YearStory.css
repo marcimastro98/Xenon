@@ -6,6 +6,7 @@
   --ys-display: "Sofia Sans Semi Condensed", "Sofia Sans", system-ui, sans-serif;
   --ys-body: "Sofia Sans", system-ui, sans-serif;
   --in: 520ms steps(16);
+  --radius-control: 6px;
   --pad: clamp(20px, 6cqw, 104px);
   --travel: 1100ms cubic-bezier(.5, 0, .15, 1);
   container: ys / size; position: fixed; inset: 0; z-index: 9700; overflow: hidden;
@@ -194,6 +195,8 @@
 .ys-nav .ys-key { min-width: 104px; pointer-events: auto; }
 .ys-nav .ys-key.is-main { background: var(--sheet-ink); border-color: var(--sheet-ink); color: var(--sheet); }
 .ys-nav .is-main { margin-left: auto; }
+/* On the last sheet the filled key is the one that supports: closing steps back. */
+.ys:has(.ys-end.is-shown .ys-ask .ys-key) .ys-nav .ys-key.is-main { background: none; border-color: currentColor; color: inherit; }
 .ys-nav [hidden] { display: none; }
 /* The next sheet is halfway across when the controls take its colours. */
 .ys-bar, .ys-nav, .ys-nav .ys-key { transition: color 0s 240ms, background-color 0s 240ms, border-color 0s 240ms; }

@@ -54,6 +54,7 @@
   function outLink(node, href) {
     node.href = href; node.target = '_blank'; node.rel = 'noopener noreferrer';
     node.dataset.supportSource = 'store-unlock';
+    node.dataset.supportPlan = 'monthly';   // the price its words name
     return node;
   }
 
@@ -80,7 +81,6 @@
     };
     img.addEventListener('error', next);
     img.addEventListener('load', () => {
-      art.style.setProperty('--buy-zoom', String(M.artZoom(img.naturalWidth, img.naturalHeight)));
       art.style.setProperty('--buy-fit', M.artFit(img.naturalWidth, img.naturalHeight));
     });
     next();
@@ -143,24 +143,26 @@
     need.setAttribute('role', 'status');
     o.buy.className = 'buy-main';
     o.more.className = 'buy-main';
+    const moreTerms = window.SupporterPass.key(o.more, ' ').lastChild;
     const joinNote = fill(t('sparks_sheet_join_note', '{n} Sparks every month, {usd} USD a month'), plan);
     const joinAlt = outLink(altRow('a', joinWord(), joinNote), o.joinHref);
     const block = el('div', 'buy-block');
     block.append(price.row, left, gets, tick, need, o.buy, o.more, joinAlt);
-    return { block, price, left, gets, tick, need, joinAlt };
+    return { block, price, left, gets, tick, need, moreTerms, joinAlt };
   }
 
   // Included in the pass too: the pass leads, the single purchase follows.
   function pass(o, plan, price, on) {
-    const trial = button('buy-main', t('trial_try_btn', 'Try 7 days free'));
-    trial.appendChild(el('small', 'buy-trial-terms', t('trial_try_terms', 'No card, it ends by itself')));
+    const P = window.SupporterPass;
+    const trial = P.key(button('buy-main', t('trial_try_btn', 'Try 7 days free')), t('trial_try_terms', 'No card, it ends by itself'));
     on(trial, 'click', () => { if (window.TrialPass) window.TrialPass.openTry(); });
-    const join = outLink(el('a', 'buy-main', joinWord()), o.joinHref);
+    const join = outLink(P.key(el('a', 'buy-main', joinWord()), P.monthly()), o.joinHref);
     const only = altRow('button', t('sparks_sheet_only', 'Buy just this one'), price.text + ' (' + M.usd(o.price) + ')', spark('buy-alt-spark', { still: true }));
     const block = el('div', 'buy-block');
     block.append(
+      P.pass('offer'),
       el('h3', 'buy-pass-head', t('sparks_sheet_pass_head', 'Included for supporters')),
-      el('p', 'buy-pass-line', fill(t('sparks_sheet_pass_line', 'Opens the supporter drops, not the limited ones, with {n} Sparks every month. {usd} USD a month.'), plan)),
+      el('p', 'buy-pass-line', fill(t('sparks_sheet_pass_line', 'Opens the supporter drops, not the limited ones, with {n} Sparks every month.'), plan)),
       trial, join, only,
     );
     return { block, trial, join, only };
@@ -192,7 +194,7 @@
   function foot(o) {
     const seller = el('span', null, t('sparks_buy_seller', 'Sold by Xenon.'));
     o.other.className = 'buy-quiet';
-    const have = button('buy-quiet', t('sparks_sheet_have_code', 'I already have a code'));
+    const have = button('buy-quiet', t('gallery_have_code', 'I have a code'));
     const back = button('buy-quiet', t('sparks_sheet_back', 'Go back'));
     const block = el('div', 'buy-foot');
     block.append(seller, o.other, have, back);

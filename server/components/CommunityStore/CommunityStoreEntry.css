@@ -51,6 +51,8 @@
 .cst-fact:has(.cst-fact-inside) { grid-column: 1 / -1; }
 .cst-detail-more:not(:empty) { margin-top: 24px; }
 .cst-detail .cgal-gal { min-width: 0; }
+/* Beside its words, which are often longer, the picture follows the scroll. */
+@container cst-main (min-width: 680.02px) { .cst-detail .cgal-gal { position: sticky; top: 0; } }
 .cst-detail .cgal-gal-stage { border: 0; border-radius: 10px; aspect-ratio: 16 / 9; background: var(--cst-paper, var(--cst-sheet)); }
 .cst-detail .cgal-gal-thumb { flex: 0 0 calc((100% - 50px) / 6); width: auto; height: auto; aspect-ratio: 16 / 10; border: 0; border-radius: 6px; opacity: 0.62; }
 .cst-detail .cgal-gal-thumb:not(.on) { opacity: 0.78; }
@@ -132,41 +134,7 @@
 
 /* Sparks in the Store: the same wells, no tinted frames. Green stays on the key. */
 .cst-view .sparks-shop { max-width: none; }
-.cst-view :is(.sparks-hero, .sparks-pack, .sparks-plan, .sparks-use) {
+.cst-view :is(.sparks-hero, .sparks-use) {
   border: 0; border-radius: 10px;
   background: var(--cst-well);
 }
-.cst-view .sparks-shop .sparks-pack:hover { border: 0; background: var(--cst-on); }
-.cst-view .sparks-shop .sparks-pack.is-best { border: 0; background: var(--cst-on); }
-.cst-view .sparks-plan-btn { border: 0; border-radius: 10px; color: var(--cst-key-ink); background: var(--cst-key); }
-/* Hover keeps the green key and lifts it a little: the grey hover of the other Store buttons made dark text on grey, with the glow. */
-.cst-view .sparks-plan-btn:hover:not(:disabled) { background: var(--cst-key); filter: brightness(1.1); box-shadow: none; }
-
-/* Supporters: the sheet for a PC with no code. Real packs on top, the price under
-   them, what a month buys in two columns, the one green key. */
-.cst-overlay .cgal-detail-scrim { background: rgba(4, 6, 9, 0.5); backdrop-filter: none; }
-.cst-info {
-  position: relative;
-  display: flex; flex-direction: column;
-  width: min(860px, 100%); max-height: 100%;
-  border-radius: 10px; overflow: hidden;
-  color: var(--cst-text); background: var(--cst-solid);
-}
-.cst-info .cst-close { top: 12px; right: 12px; background: var(--cst-solid); }
-.cst-info .cst-close:hover { background: var(--cst-on); }
-.cst-info-shots { display: grid; flex: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cst-info-shots .cgal-media { aspect-ratio: 16 / 9; border-radius: 0; }
-.cst-info-body { display: flex; flex-direction: column; gap: 18px; min-height: 0; overflow-y: auto; padding: 24px 28px; }
-.cst-info-name { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 700; }
-.cst-info-line { margin: -12px 0 0; font-size: 17px; line-height: 1.35; color: var(--cst-text); }
-.cst-info-perks {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px;
-  margin: 0; padding: 0; list-style: none;
-}
-.cst-info-perks li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; font-size: 14.5px; line-height: 1.4; color: var(--cst-muted); }
-.cst-info-perks .cgal-ic, .cst-info-perks [data-xspark] { flex: none; width: 18px; height: 18px; margin-top: 1px; font-size: 18px; }
-.cst-info-tick { color: var(--cst-text); }
-.cst-info-keys { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; }
-.cst-info-keys .cst-key { min-width: 200px; }
-.cst-info-note { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--cst-muted); }
-.cst-info-note a { color: var(--cst-text); }

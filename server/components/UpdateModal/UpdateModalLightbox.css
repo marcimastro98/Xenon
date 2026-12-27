@@ -127,7 +127,7 @@
   border-radius: 50%;
   background: #ff4d4d;
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), 0 0 9px rgba(255, 77, 77, 0.85);
-  animation: upd-dot-pulse 2s ease-in-out infinite;
+  animation: upd-dot-pulse 2s steps(10, end) infinite;
 }
 .topbtn-update-dot[hidden] { display: none; }
 
@@ -141,7 +141,7 @@
   background: #ff4d4d;
   box-shadow: 0 0 8px rgba(255, 77, 77, 0.85);
   vertical-align: middle;
-  animation: upd-dot-pulse 2s ease-in-out infinite;
+  animation: upd-dot-pulse 2s steps(10, end) infinite;
 }
 
 @keyframes upd-dot-pulse {

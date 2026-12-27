@@ -14,7 +14,8 @@
   // In the order index.html loads them (the engine first, then BitApp, then what reads it).
   const SCRIPTS = Object.freeze([
     'shared/src/bit-clips.js', 'shared/src/bit-color.js', 'shared/src/bit-genes.js', 'shared/src/bit-genome.js',
-    'shared/src/bit-look.js', 'shared/src/bit-wardrobe.js', 'shared/src/bit.js', 'shared/src/bit-clips-life.js',
+    'shared/src/bit-look.js', 'shared/src/bit-art-head.js', 'shared/src/bit-art-body.js', 'shared/src/bit-art-hand.js',
+    'shared/src/bit-wardrobe.js', 'shared/src/bit-props.js', 'shared/src/bit.js', 'shared/src/bit-clips-life.js',
     'shared/src/bit-clips-move.js', 'shared/src/bit-director.js', 'shared/src/bit-player.js', 'shared/src/bit-icon.js',
     'shared/src/bit-phrases.js',
     'js/ai/bit-app.js', 'shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/timer-now.js', 'js/bit-companion/mic-now.js',

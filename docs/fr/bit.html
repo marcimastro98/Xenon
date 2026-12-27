@@ -104,7 +104,7 @@
 .bitf-sw { display: block; width: 60px; height: 60px; padding: 4px; background: var(--bit-line, var(--g-2)); }
 .bitf-sw svg { display: block; width: 100%; height: 100%; }
 .bitf-gl { color: var(--bit-muted, var(--bone-1)); font-size: 14px; line-height: 1.3; }
-.bitf-genes b { font: 700 17px/1.2 var(--display); overflow-wrap: anywhere; }
+.bitf-genes b { color: var(--bit-text, var(--bone-0)); font: 700 17px/1.2 var(--display); overflow-wrap: anywhere; }
 .bitf-genes .is-c b { color: var(--bit-muted, var(--bone-1)); font-weight: 600; }
 .bitf-odds { color: var(--bit-muted, var(--bone-1)); font-size: 13px; line-height: 1.2; }
 .bitf-side { display: grid; align-content: start; gap: 32px; }
@@ -218,9 +218,10 @@
   .bitw-sub { font-size: 12px; }
   .bitp-stage.is-crowd { width: 100%; max-width: 400px; }
   .bitf-grid { grid-template-columns: minmax(0, 1fr); }
-  .bitf-genes { gap: 12px 6px; }
+  /* Three to a row: five would break the longest rarity word in the middle. */
+  .bitf-genes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 8px; }
   .bitf-genes b { font-size: 15px; }
-  .bitf-genes li { flex: 1 1 52px; min-width: 0; }
+  .bitf-genes li { min-width: 0; }
   .bitf-sw { width: 52px; height: 52px; }
   .bitf-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .bitf-dl dd { margin-bottom: 10px; }
@@ -237,16 +238,17 @@
 .bitp-fit-pic, .bitp-item-pic { aspect-ratio: 1; border-radius: 6px; background: #15191c; }
 .bitp-fit-pic img, .bitp-item-pic img { display: block; width: 100%; height: 100%; }
 .bitp-fit-words { display: grid; justify-items: start; gap: 4px; min-width: 0; }
-.bitp-fit-words b { max-width: 100%; overflow: hidden; font: 700 20px/1.2 var(--display); text-overflow: ellipsis; white-space: nowrap; }
+.bitp-fit-words b { max-width: 100%; font: 700 20px/1.2 var(--display); overflow-wrap: anywhere; }
 .bitp-fit-other { min-height: 40px; margin-top: 6px; padding: 0 14px; border: 1px solid color-mix(in oklab, var(--bone-0) 24%, transparent); border-radius: 8px; background: transparent; color: inherit; font: 600 15px/1 var(--sans); cursor: pointer; }
 .bitp-fit-other:hover { background: color-mix(in oklab, var(--bone-0) 8%, transparent); }
 .bitp-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.bitp-item { display: grid; gap: 4px; width: 100%; padding: 8px 8px 10px; border: 0; border-radius: var(--r-2); background: var(--g-1); color: var(--bone-0); text-align: start; font: inherit; cursor: pointer; }
+/* The rows share the height left over in the name, so prices line up beside a name on two lines. */
+.bitp-item { display: grid; grid-template-rows: auto 1fr auto; gap: 4px; width: 100%; height: 100%; padding: 8px 8px 10px; border: 0; border-radius: var(--r-2); background: var(--g-1); color: var(--bone-0); text-align: start; font: inherit; cursor: pointer; }
 .bitp-item:hover { background: color-mix(in oklab, var(--g-1) 86%, var(--bone-0)); }
 .bitp-item[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--main); }
 .bitp-item:focus-visible, .bitp-fit-other:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
 .bitp-item-pic { margin-bottom: 4px; }
-.bitp-item b { overflow: hidden; font-size: 15px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.bitp-item b { min-width: 0; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
 .bitp-price { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--bone-1); }
 .bitp-price img { flex: none; width: 14px; height: 14px; }
 @media (max-width: 640px) {

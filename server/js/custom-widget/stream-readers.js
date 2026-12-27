@@ -77,7 +77,7 @@
   const BIT_DOING = ['idle', 'code', 'gamer', 'tell', 'listen', 'think', 'talk'];
 
   // A hub item it wears (server/bit/items.js, already checked there), as the kit draws it: no names, no price.
-  const drawn = (it) => ({ id: it.id, slot: it.slot, source: it.source, month: it.month, price: it.price, layers: it.layers });
+  const drawn = (it) => ({ id: it.id, slot: it.slot, source: it.source, month: it.month, price: it.price, layers: it.layers, ...(it.fine && { fine: it.fine }) });
 
   function bit(answer, played, signal, doing) {
     const d = answer?.bit; // the route answers { ok, bit }

@@ -219,8 +219,9 @@ test('before the email, the sheet says what the week holds, that Sparks are not 
   const src = readFileSync(FILE, 'utf8');
   assert.match(src, /\[el\('p', 'support-sheet-lead', t\('trial_sheet_lead'\)\), terms, form,/);
   const en = textsOf('trial_sheet_terms').find(([code]) => code === 'en')[1];
-  assert.match(en, /no card/);
+  assert.match(en, /No card/);
   assert.match(en, /Sparks are not included/);
   assert.match(en, /comes off this PC/);
-  for (const [code, text] of textsOf('trial_sheet_terms')) assert.match(text, /Lyrics/, code);
+  // What it holds is drawn, one thing beside its picture (supporter-pass.js).
+  assert.match(src, /SupporterPass\.gets\(source, \{ week: true \}\)/);
 });

@@ -117,9 +117,12 @@ test('a key is one size on every page', () => {
   }
   const guide = read('docs/guide.css');
   assert.doesNotMatch(rule(guide, '.os-col .pg-key'), /min-height|font-size/, 'the Download page keeps the same key');
-  const join_ = between(read('docs/catalog/index.html'), '.plan-join {', '}');
-  assert.match(join_, size);
-  assert.match(join_, /font: 700 19px/);
+  // The supporter ticket's keys are one rule too, in the one file every page of it loads.
+  assert.match(rule(read('docs/pass.css'), '.tier-go'), /min-height: 48px/);
+  for (const page of ['docs/index.html', 'docs/catalog/index.html', 'tools/build-seo.mjs']) {
+    assert.doesNotMatch(read(page), /\.tier-go\b[^{}\n]*\{/, `${page} draws its own`);
+    assert.ok(read(page).includes('href="/pass.css"'), `${page} loads the ticket`);
+  }
 });
 
 test('a sheet holds one key and one outlined key at most', () => {

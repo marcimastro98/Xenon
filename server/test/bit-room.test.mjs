@@ -15,9 +15,11 @@ import { makeDom, settle } from './mini-dom.mjs';
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const BIT_ENGINE = require('./fixtures/bit-engine.json');
+const CONSTANTS = require('../../packages/core/src/constants.js');
+const FORMAT = require('../../packages/core/src/format.js');
 const src = (p) => readFileSync(join(SERVER, p), 'utf8');
 const ROOM = ['wardrobe-keep', 'wardrobe-tabs', 'wardrobe-worn', 'wardrobe-looks', 'wardrobe-pass', 'wardrobe', 'card-dna', 'card', 'recap', 'clip', 'room-scenery', 'room-panels', 'room-site', 'room', 'store-band'];
-const FILES = [...BIT_ENGINE, 'shared/src/bit-sets.js', 'js/ai/bit-app.js', ...ROOM.map((f) => `js/bit-companion/${f}.js`)];
+const FILES = [...BIT_ENGINE, 'shared/src/bit-sets.js', 'js/ai/bit-app.js', 'js/store-supporters/supporter-pass.js', ...ROOM.map((f) => `js/bit-companion/${f}.js`)];
 // The supporters' items come with the view, as the hub made them (server/bit/items.js).
 const HUB_ITEMS = require('./fixtures/bit-hub-items.json').map((it) => ({ ...it, offered: true }));
 const SEED = '0123456789abcdef';
@@ -69,6 +71,7 @@ function rig({ answers = {} } = {}) {
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   for (const f of FILES) vm.runInContext(src(f), ctx, { filename: f });
+  ctx.Xenon.format = FORMAT;
   const view = document.createElement('div');
   document.body.append(view);
   const open = () => ctx.BitRoom.store(view);
@@ -334,7 +337,7 @@ test('the room keeps its Bit whole and clear of its name at every size', () => {
   const own = src('components/BitCompanion/BitWardrobe.css');
   assert.match(room, /\.broom-in \{[^}]*grid-template-rows: minmax\(min-content, 1fr\) minmax\(0, auto\);/, 'the rail under it never squeezes the stage away');
   assert.match(room, /\.broom-stage \{[^}]*grid-template-rows: minmax\(max\(150px, 30cqh\), 1fr\) auto;/, 'the stage has a floor');
-  assert.match(own, /--broom-fit: calc\(\(100cqh - 14 \* var\(--c\) - var\(--broom-band\)\) \* 18 \/ 15\)/, 'the Bit fits under the band');
+  assert.match(own, /--broom-fit: calc\(\(100cqh - 14 \* var\(--c\) - var\(--broom-band\)\) \* 18 \/ 16\)/, 'the Bit fits under the band, the light over its hat too');
   const small = own.match(/@container broom-stage \(max-width: 620px\) or \(max-height: 420px\) \{([\s\S]*?)\n\}/);
   assert.ok(small, 'a rule for a small stage');
   assert.match(small[1], /\.broom-rare, \.broom-site \{ display: none; \}/, 'how rare it is and its page stay in its drawer');
@@ -350,14 +353,14 @@ test('a shop price says its money too, at the dearest Spark; the keep line says 
   r.open();
   const beanie = r.card('beanie');
   assert.equal(beanie.querySelector('.broom-cost .broom-price').textContent, '50');
-  assert.equal(beanie.querySelector('.broom-money').textContent, '$0.50', '500 for $5: a cent a Spark');
-  assert.equal(beanie.getAttribute('aria-label'), 'mybit_item_beanie, gallery_sparks_price, $0.50');
+  assert.equal(beanie.querySelector('.broom-money').textContent, '0.50\u00a0USD', '500 for 5 USD: a cent a Spark');
+  assert.equal(beanie.getAttribute('aria-label'), 'mybit_item_beanie, gallery_sparks_price, 0.50\u00a0USD');
   beanie.click();
   assert.deepEqual(r.lines(), ['mybit_shop_line_paid mybit_you_have']);
   const T = r.ctx.BitTabs;
   assert.equal(T.moneyOf(50, [], 'en'), '', 'no packs known: no money said');
   assert.equal(T.moneyOf(0, [{ credits: 500, usd: 5 }], 'en'), '');
-  assert.equal(T.moneyOf(1050, [{ credits: 500, usd: 5 }, { credits: 1050, usd: 10 }], 'en'), '$10.50', 'never cheaper than the smallest pack');
+  assert.equal(T.moneyOf(1050, [{ credits: 500, usd: 5 }, { credits: 1050, usd: 10 }], 'en'), '10.50\u00a0USD', 'never cheaper than the smallest pack');
 });
 
 test('the wardrobe is counted step by step, anonymously, once each a room', () => {
@@ -402,7 +405,7 @@ test('the ways in: supporters, shop and free each have a tab, a mark and a colou
   mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-10T12:00:00Z') });
   const r = rig();
   r.tell(born({ owned: ['cap'], seasons: ['winter'] }));
-  r.ctx.Xenon.constants = { supportUrl: (source) => `https://example.com/support?src=${source}` };
+  r.ctx.Xenon.constants = { ...CONSTANTS, supportUrl: (source) => `https://example.com/support?src=${source}` };
   let saved = false;
   r.ctx.XenonCredits = { supporterSaved: async () => saved };
   r.open();
@@ -426,6 +429,8 @@ test('the ways in: supporters, shop and free each have a tab, a mark and a colou
   const join = r.view.querySelector('.broom-intro.is-supporter a.broom-btn');
   assert.ok(join, 'no pass on this PC: the way to get one');
   assert.equal(join.dataset.supportSource, 'bit-wardrobe');
+  assert.equal(join.querySelector('small').textContent, 'support_sheet_per_month', 'its price in the key');
+  assert.equal(join.dataset.supportPlan, 'monthly', 'the sheet opens on the plan the key names');
   saved = true;
   r.tab('all').click();
   r.tab('supporter').click();
@@ -451,9 +456,8 @@ test("a paired phone is never offered the pass, and the Store's band opens the r
   const views = [];
   const band = r.ctx.BitStoreBand.band({ goView: (id) => { views.push(id); r.open(); } });
   assert.ok(band.querySelector('.cst-bit-art svg rect'), 'its own Bit wearing it');
-  assert.equal(band.querySelector('.cst-bit-words b').textContent, 'mybit_band_title');
-  assert.ok(band.querySelector('.broom-tag.is-supporter svg path'), 'the heart, as on the card');
-  assert.ok(band.querySelector('.cst-key.cst-bit-go'), 'one key, as the Store draws them');
+  assert.deepEqual(band.querySelector('.cst-bit-words').children.map((n) => n.textContent), ['mybit_pass_month', 'Crown', 'mybit_group_supporter_line'], "the month's item, by name");
+  assert.ok(band.querySelector('.cst-plain.spass-key.cst-bit-go'), 'a quiet key: the green one of this view is the membership, right above');
   band.click();
   assert.deepEqual(views, ['__bit']);
   assert.equal(r.tab('supporter').getAttribute('aria-pressed'), 'true', 'the room opens on that tab');
@@ -529,7 +533,7 @@ test("the Store's Bit shelf: this month's supporters' item first, then the shop'
   assert.ok(cards[0].classList.contains('is-supporter') && cards[0].querySelector('.broom-tag.is-supporter svg'), "the supporters' card, with the heart");
   const shop = cards.find((c) => c.classList.contains('is-shop'));
   assert.ok(shop.querySelector('.cst-bit-art svg rect') && shop.querySelector('.cst-bit-cost .broom-price'), 'the Bit wearing it, and its price');
-  assert.equal(shop.querySelector('.broom-money').textContent, `$${(r.ctx.Xenon.bitWardrobe.item(shop.dataset.item).price / 100).toFixed(2)}`, 'and its money, a cent a Spark');
+  assert.equal(shop.querySelector('.broom-money').textContent, FORMAT.formatMoney(r.ctx.Xenon.bitWardrobe.item(shop.dataset.item).price / 100, 'USD', 'en'), 'and its money, a cent a Spark');
   assert.ok(dressings.length && dressings.every((ids) => ids.length === 1), 'each card the Bit wearing that one thing, nothing it wears already');
   assert.ok(shop.style.getPropertyValue('--bit-wall'), "the card takes the Bit's stage colours");
   shop.click();
@@ -619,6 +623,8 @@ test('a Bit from before is offered its page on the line under its number, never 
   const css = src('components/BitCompanion/BitWardrobe.css');
   assert.match(css, /\.broom-site\.is-offer \{ display: inline-flex; \}/, 'kept on a small stage, where the rest of the line hides');
   assert.match(css, /\.broom-theatre:has\(\.broom-site\.is-offer\) > \* \{ --broom-band:/, 'the band over the Bit grows for it');
+  assert.equal(css.match(/\.broom:not\(:has\(\.is-trying\)\) \.broom-(?:site\.is-offer \{|theatre:has\(\.broom-site\.is-offer\))/g)?.length, 2, 'both step aside while something is tried on, so what it wears is seen big');
+  assert.match(css, /and \(min-height: 260px\) \{\s*\.broom:not\(:has\(\.is-trying\)\) \.broom-site\.is-offer/, 'and on a stage too low for both the Bit has the room');
 });
 
 // Whole looks over the cards (wardrobe-looks.js, the sets in shared/src/bit-sets.js) and what the pass gives (wardrobe-pass.js).
@@ -659,8 +665,8 @@ test("the shop's sets: the whole Bit in each, how many pieces it has, what the r
   assert.equal(gamer.querySelector('.broom-card-name').textContent, 'mybit_set_gamer');
   assert.equal(gamer.querySelectorAll('.broom-tag')[0].textContent, '1 of 3', 'it has the cap');
   assert.equal(gamer.querySelector('.broom-price').textContent, '150', 'the gamepad and the sneakers');
-  assert.equal(gamer.querySelector('.broom-money').textContent, '$1.50');
-  assert.equal(gamer.getAttribute('aria-label'), 'mybit_set_gamer, 1 of 3, gallery_sparks_price, $1.50');
+  assert.equal(gamer.querySelector('.broom-money').textContent, '1.50\u00a0USD');
+  assert.equal(gamer.getAttribute('aria-label'), 'mybit_set_gamer, 1 of 3, gallery_sparks_price, 1.50\u00a0USD');
   gamer.click();
   assert.deepEqual(Array.from(r.ctx.BitWardrobe.tried(), (it) => it.id), ['gamepad', 'sneakers'], 'only what it lacks, for free');
   assert.equal(gamer.getAttribute('aria-pressed'), 'true');
@@ -698,16 +704,15 @@ test("the Supporters tab says what the pass gives, then this month's item big, t
   r.tell(born());
   words(r);
   r.ctx.SparksStore = { MONTHLY: 300, MEMBER_USD: 5 };
-  r.ctx.Xenon.constants = { supportUrl: (source) => `https://example.com/support?src=${source}` };
+  r.ctx.Xenon.constants = { ...CONSTANTS, supportUrl: (source) => `https://example.com/support?src=${source}` };
   let saved = false;
   r.ctx.XenonCredits = { supporterSaved: async () => saved };
   r.open();
   r.tab('supporter').click();
   await settle();
   const intro = r.view.querySelector('.broom-intro.is-supporter');
-  assert.deepEqual(intro.querySelectorAll('.broom-pass-fact').map((n) => n.textContent), ['mybit_pass_earlier', 'sparks_plan_sparks', 'sparks_plan_packs']);
-  assert.equal(intro.querySelector('.broom-pass-price').textContent, 'sparks_plan_price');
-  assert.ok(intro.querySelector('a.broom-btn[data-support-source]'), 'its price, then the way to it');
+  assert.deepEqual(intro.querySelectorAll('.broom-pass-fact').map((n) => n.textContent), ['mybit_pass_earlier', 'sparks_plan_sparks']);
+  assert.equal(intro.querySelector('a.broom-btn[data-support-source]').textContent, 'trial_supportsupport_sheet_per_month', 'one key to it, its price inside');
   const cards = r.view.querySelectorAll('.broom-card[data-item]');
   assert.deepEqual(cards.map((c) => c.dataset.item), ['cape', 'crown', 'wings'], "January's first, then December's, then February's to come");
   assert.ok(cards[0].classList.contains('is-feature') && !cards[1].classList.contains('is-feature'));
@@ -721,7 +726,6 @@ test("the Supporters tab says what the pass gives, then this month's item big, t
   await settle();
   const mine = r.view.querySelector('.broom-intro.is-supporter');
   assert.equal(mine.querySelector('.broom-pass-mine').textContent, 'sparks_plan_mine', 'a supporter is told it is included');
-  assert.equal(mine.querySelector('.broom-pass-price'), null);
   assert.equal(mine.querySelector('a'), null);
   const order = r.ctx.BitPass.order([{ month: '2026-12' }, { month: '2027-02', s: 1 }, { month: '2027-01' }], (it) => !!it.s);
   assert.deepEqual(Array.from(order, (it) => it.month), ['2027-01', '2026-12', '2027-02']);

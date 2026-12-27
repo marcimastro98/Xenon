@@ -216,7 +216,8 @@
     // The update, as the native app's own update card starts it (native-bridge.js).
     const upd = window.XenonUpdate;
     if (!upd || typeof upd.check !== 'function' || typeof upd.nativeOrchestrate !== 'function') return false;
-    upd.check(true).then((info) => { if (info && info.updateAvailable) upd.nativeOrchestrate(info); }).catch(() => {});
+    // Not `updateAvailable`: that is the dashboard's half alone, and on a Mac the app is often the half left.
+    upd.check(true).then((info) => { if (upd.hasUpdate(info)) upd.nativeOrchestrate(info); }).catch(() => {});
     return true;
   }
 

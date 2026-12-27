@@ -21,11 +21,6 @@
   const CASE = '#e6dfcd';
   const SHADE = '#c4b99f';
   const P = (fill, cells, opts) => Object.freeze({ fill, cells, attach: false, back: false, ...opts });
-  const A = (fill, cells, opts) => P(fill, cells, { attach: true, ...opts });
-  const INK = '#3b4250';
-  const STEEL = '#a6b1ad';
-  const PAPER = '#f0f3f1';
-  const CARD = '#c08a5b';
 
   const PARTS = Object.freeze({
     // The little computer an unborn Bit lives in ('hatch', 'egg').
@@ -38,35 +33,8 @@
     pcTrack: P('accent', [[3, 3, 6]], { opacity: 0.25 }), pcBar2: P('accent', [[3, 3, 2]]),
     pcBar4: P('accent', [[3, 3, 4]]), pcBar6: P('accent', [[3, 3, 6]]),
     pcChip: P(CASE, [[0, 0, 2, 2]]), pcBit: P('accent', [[0, 0]]),
-    // Held things move with Bit (A); things in the world stay put (P).
-    fanA: A(STEEL, [[10, 6], [11, 4, 1, 2], [12, 3, 1, 2]]),
-    fanB: A(STEEL, [[10, 6], [11, 6, 1, 2], [12, 6, 1, 2]]),
-    guitar: A('#ff5a6e', [[1, 7, 3, 2], [2, 9]]),
-    neck: A(CARD, [[4, 7], [5, 6], [6, 5], [7, 4], [8, 3]]),
-    lid: A(INK, [[3, 7, 6, 2]]),
-    lidMark: A('accent', [[5, 7, 2, 1]], { opacity: 0.9 }),
-    keys: A(STEEL, [[2, 9, 8, 1]]),
     check: P('#7be38f', [[10, 0], [11, 1], [12, 0], [13, -1], [14, -2]]),
-    signPost: A(CARD, [[11, 0, 1, 5]]),
-    signBoard: A(PAPER, [[9, -3, 5, 3]]),
-    signLines: A(STEEL, [[10, -2, 3, 1]]),
-    watch: A('#ffd75e', [[0, 6]]),
-    box: P(CARD, [[0, 0, 3, 3]]),
-    tape: P(PAPER, [[1, 0, 1, 3]]),
-    wrenchA: A(STEEL, [[10, 5], [11, 4], [12, 3], [12, 2], [13, 3]]),
-    wrenchB: A(STEEL, [[10, 5], [11, 5], [12, 5], [13, 4], [13, 6]]),
-    gift: P('accent', [[3, 8, 6, 3]]),
-    ribbon: P('#ffd75e', [[5, 8, 2, 3], [3, 9, 6, 1]]),
-    giftLid: P('accent', [[2, 7, 8, 1]]),
     spk: P('#ffe58a', [[1, 0], [0, 1, 3], [1, 2]]),
-    glass: A('#7dd3fc', [[10, 5, 2, 3]], { opacity: 0.85 }),
-    glassUp: A('#7dd3fc', [[8, 6, 2, 2]], { opacity: 0.85 }),
-    cone: A(CARD, [[10, 6, 1, 2]]),
-    scoop: A('#ff8fa3', [[10, 4, 2, 2]]),
-    snowBase: P(PAPER, [[11, 8, 3, 3]]),
-    snowHead: P(PAPER, [[11.5, 6, 2, 2]]),
-    snowFace: P(INK, [[12, 6.5, 0.5, 0.5], [13, 6.5, 0.5, 0.5]]),
-    snowNose: P('#ff9f43', [[13.5, 7, 0.8, 0.5]]),
   });
 
   const F = (ms, props) => Object.freeze({ ms, ...props });
@@ -122,15 +90,12 @@
 
   // What the director reacts with (bit-director.js EVENTS names them).
   const held = (n, ms, fn) => times(n, (i) => F(ms, fn(i)));
-  const lap = ['lid', 'lidMark', 'keys'];
-  const sign = ['signPost', 'signBoard', 'signLines', 'armR'];
-  const pad = ['controller', 'pad', 'btnA', 'btnB'];
-  const gift = (lidDy, o = 1) => [['gift', 0, 0, 1], ['ribbon', 0, 0, 1], ['giftLid', 0, lidDy, o]];
+  const gift = (lidDy, o = 1) => ['gift', ['giftLid', 0, lidDy, o]];
   const sparks = (n) => [[1, -4], [5, -5], [9, -4]].slice(0, n).map(([x, y]) => ['spk', x, y, 1]);
-  const box = (y) => [['box', 4.5, y, 1], ['tape', 4.5, y, 1]];
+  const wrench = ['wrench', ['wrench', 0.5, 0.5]];
 
   const REACT = [
-    { id: 'fanSelf', frames: held(8, 180, (i) => ({ tint: 'hot', eyes: 'squint', mouth: 'open', ex: [i % 2 ? 'fanB' : 'fanA', ['sweat', -9, i % 2, 1]] })) },
+    { id: 'fanSelf', takes: ['hand'], frames: held(8, 180, (i) => ({ tint: 'hot', eyes: 'squint', mouth: 'open', ex: [i % 2 ? 'fanB' : 'fanA', ['sweat', -9, i % 2, 1]] })) },
     {
       id: 'panic',
       frames: [
@@ -148,11 +113,12 @@
     },
     {
       id: 'padReady',
+      takes: ['hand'],
       frames: [
-        F(300, { eyes: 'down', ex: pad }),
-        F(200, { dy: 1, eyes: 'squint', brows: 'angry', ex: pad }),
-        F(700, { eyes: 'squint', brows: 'angry', mouth: 'flat', ex: pad }),
-        F(300, { eyes: 'wink', mouth: 'grin', ex: pad }),
+        F(300, { eyes: 'down', ex: ['gamepad'] }),
+        F(200, { dy: 1, eyes: 'squint', brows: 'angry', ex: ['gamepad'] }),
+        F(700, { eyes: 'squint', brows: 'angry', mouth: 'flat', ex: ['gamepad'] }),
+        F(300, { eyes: 'wink', mouth: 'grin', ex: ['gamepad'] }),
       ],
     },
     {
@@ -164,45 +130,48 @@
     },
     {
       id: 'airGuitar',
+      takes: ['hand', 'guitar'], // the one on its back comes to the front
       frames: held(8, 200, (i) => ({
         dy: i % 2,
         eyes: i % 4 < 2 ? 'happy' : 'squint',
         mouth: i % 4 < 2 ? 'grin' : 'open',
-        ex: ['guitar', 'neck', i % 2 ? 'armROut' : 'armR', ['note', i % 2 ? 12 : 11, -3 - (i % 3), 1]],
+        ex: [['guitar', 12, 0], 'armROut', ['note', i % 2 ? -3 : -2, -3 - (i % 3), 1]],
       })),
     },
     {
       id: 'laptop',
+      takes: ['hand'],
       frames: [
-        F(300, { eyes: 'down', ex: lap }),
-        ...held(6, 160, (i) => ({ eyes: 'down', dy: i % 2 ? 0.3 : 0, ex: [...lap.slice(0, i % 3 ? 1 : 2), 'keys'] })),
-        F(500, { eyes: 'up', mouth: 'flat', ex: lap }),
+        F(300, { eyes: 'down', ex: ['laptop'] }),
+        ...held(6, 160, (i) => ({ eyes: 'down', dy: i % 2 ? 0.3 : 0, ex: i % 3 ? ['laptop', 'laptopMark'] : ['laptop'] })),
+        F(500, { eyes: 'up', mouth: 'flat', ex: ['laptop', 'laptopMark'] }),
       ],
     },
     { id: 'allDone', frames: [F(200, { dy: 1, eyes: 'happy' }), F(800, { eyes: 'wink', mouth: 'grin', ex: ['armR', 'check'] }), F(300, { mouth: 'smile', ex: [['check', 0, 0, 0.6]] })] },
     {
       id: 'sign',
-      frames: [F(160, { eyes: 'up', ex: [['signBoard', 0, 3, 0.4], 'signPost', 'armR'] }), F(900, { eyes: 'right', mouth: 'open', ex: sign }), F(400, { eyes: 'open', mouth: 'smile', ex: sign })],
+      takes: ['hand'],
+      frames: [F(160, { eyes: 'up', ex: [['sign', 0, 3, 0.4], 'armR'] }), F(900, { eyes: 'right', mouth: 'open', ex: ['sign', 'armR'] }), F(400, { eyes: 'open', mouth: 'smile', ex: ['sign', 'armR'] })],
     },
     {
       id: 'watch',
       frames: [
-        F(400, { eyes: 'left', ex: ['armLOut', 'watch'] }),
-        F(300, { eyes: 'down', ex: ['armLOut', 'watch'] }),
-        F(500, { eyes: 'wide', mouth: 'open', ex: ['armLOut', 'watch', ['exclaim', -2, -3, 1]] }),
+        F(400, { eyes: 'left', ex: ['clock'] }),
+        F(300, { eyes: 'left', mouth: 'low', ex: ['clock'] }),
+        F(500, { eyes: 'wide', mouth: 'open', ex: ['clock', ['exclaim', -1.5, -3, 1]] }),
         F(300, { eyes: 'open', mouth: 'flat' }),
       ],
     },
     {
       id: 'catchBox',
       frames: [
-        F(200, { eyes: 'up', ex: box(-5) }),
-        F(140, { eyes: 'up', mouth: 'open', ex: ['armsUp', ...box(-3)] }),
-        F(160, { sy: 0.92, eyes: 'squint', ex: ['armsUp', ...box(-1.5)] }),
-        F(600, { eyes: 'happy', mouth: 'smile', ex: ['armsUp', ...box(-1)] }),
+        F(200, { eyes: 'up', ex: [['parcel', 4, -5]] }),
+        F(140, { eyes: 'up', mouth: 'open', ex: ['armsUp', ['parcel', 4, -3]] }),
+        F(160, { sy: 0.92, eyes: 'squint', ex: ['armsUp', ['parcel', 4, -1.5]] }),
+        F(600, { eyes: 'happy', mouth: 'smile', ex: ['armsUp', ['parcel', 4, -1]] }),
       ],
     },
-    { id: 'wrench', frames: [...held(6, 180, (i) => ({ eyes: 'squint', mouth: 'flat', ex: [i % 2 ? 'wrenchB' : 'wrenchA'] })), F(500, { eyes: 'happy', mouth: 'smile', ex: ['wrenchA', 'spark'] })] },
+    { id: 'wrench', takes: ['hand'], frames: [...held(6, 180, (i) => ({ eyes: 'squint', mouth: 'flat', ex: [wrench[i % 2]] })), F(500, { eyes: 'happy', mouth: 'smile', ex: ['wrench', 'spark'] })] },
     {
       id: 'unbox',
       frames: [
@@ -230,10 +199,10 @@
     },
     {
       id: 'sip',
+      takes: ['hand'],
       frames: [
         F(300, { eyes: 'right', ex: ['glass'] }),
-        F(200, { eyes: 'open', ex: ['armR', 'glassUp'] }),
-        ...held(3, 260, (i) => ({ eyes: 'blink', mouth: 'none', dy: i === 1 ? 0.3 : 0, ex: ['armR', 'glassUp'] })),
+        ...held(4, 260, (i) => ({ eyes: i ? 'blink' : 'open', mouth: 'none', dy: i === 2 ? 0.3 : 0, ex: [['glass', -4.5, 2.5]] })),
         F(600, { eyes: 'happy', mouth: 'smile', ex: ['glass'] }),
       ],
     },
@@ -268,20 +237,20 @@
   // Idle fidgets for a hot day, snow and music.
   const FIDGETS = [
     {
-      id: 'icecream', when: { hot: true },
+      id: 'icecream', when: { hot: true }, takes: ['hand'],
       frames: [
-        F(400, { eyes: 'right', ex: ['cone', 'scoop'] }),
-        ...held(4, 220, (i) => ({ eyes: 'happy', mouth: i % 2 ? 'open' : 'smile', ex: ['cone', 'scoop', ...(i % 2 ? ['tongue'] : [])] })),
-        F(600, { eyes: 'happy', mouth: 'smile', ex: ['cone', ['scoop', 0, 0.5, 1]] }),
+        F(400, { eyes: 'right', ex: ['iceCream'] }),
+        ...held(4, 220, (i) => ({ eyes: 'happy', mouth: i % 2 ? 'open' : 'smile', ex: ['iceCream', ...(i % 2 ? ['tongue'] : [])] })),
+        F(600, { eyes: 'happy', mouth: 'smile', ex: ['iceCream'] }),
       ],
     },
     {
-      id: 'snowman', when: { weather: ['snow'] },
+      id: 'snowman', when: { weather: ['snow'] }, wears: 'scarf', takes: ['hand', 'prop'],
       frames: [
-        F(400, { eyes: 'right', ex: ['scarf', 'snowBase'] }),
-        F(400, { eyes: 'right', ex: ['scarf', 'snowBase', 'snowHead'] }),
-        F(300, { eyes: 'right', mouth: 'open', ex: ['scarf', 'snowBase', 'snowHead', 'snowFace'] }),
-        F(1000, { eyes: 'happy', mouth: 'grin', ex: ['scarf', 'snowBase', 'snowHead', 'snowFace', 'snowNose'] }),
+        F(400, { eyes: 'right', ex: ['snowBase'] }),
+        F(400, { eyes: 'right', ex: ['snowBase', 'snowHead'] }),
+        F(300, { eyes: 'right', mouth: 'open', ex: ['snowBase', 'snowHead', 'snowFace'] }),
+        F(1000, { eyes: 'happy', mouth: 'grin', ex: ['snowBase', 'snowHead', 'snowFace', 'snowHat'] }),
       ],
     },
     {

@@ -9,9 +9,10 @@
 #   -AllScreens  popup on every monitor ("invasion") instead of primary only
 #   -Duration    seconds before auto-close (click always dismisses)
 #   -Minimize    minimize every window first, then show the popup as receipt
-#   -Palette     the person's own Bit (server/bit/sprite.js): up to 16 hex colours, comma
-#   -Cells       separated, and up to 20 rows of '.' or a letter A-P (a colour), '|' between
-#                rows; anything else and the popup draws its classic Bit
+#   -Palette     the person's own Bit (server/bit/sprite.js), two rows to a cell of Bit's so what
+#   -Cells       it wears reads: up to 16 hex colours, comma separated, and up to 40 rows of '.'
+#                or a letter A-P (a colour), '|' between rows; anything else and the popup draws
+#                its classic Bit
 #
 # The window is WS_EX_NOACTIVATE + non-focusable TopMost: it must NEVER steal
 # focus from what the user is doing - it appears, it judges, it leaves.
@@ -108,7 +109,7 @@ $white = [System.Drawing.Color]::FromArgb(232, 244, 255)
 
 # The person's own Bit, when the server sent one that reads right; the classic one otherwise.
 $own = $null
-if ($Mood -ne 'ghost' -and $Palette -cmatch '^[0-9a-f]{6}(,[0-9a-f]{6}){0,15}$' -and $Cells -cmatch '^[.A-P]{1,20}(\|[.A-P]{1,20}){0,19}$') {
+if ($Mood -ne 'ghost' -and $Palette -cmatch '^[0-9a-f]{6}(,[0-9a-f]{6}){0,15}$' -and $Cells -cmatch '^[.A-P]{1,40}(\|[.A-P]{1,40}){0,39}$') {
   $ownRows = $Cells.Split('|')
   $ownColours = @($Palette.Split(',') | ForEach-Object {
     [System.Drawing.Color]::FromArgb([Convert]::ToInt32($_.Substring(0, 2), 16), [Convert]::ToInt32($_.Substring(2, 2), 16), [Convert]::ToInt32($_.Substring(4, 2), 16))

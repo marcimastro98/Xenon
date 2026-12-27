@@ -15,6 +15,9 @@
 //   * Only after 30 days AND 10 separate days of use. Someone who has opened
 //     Xenon on ten different days over a month has decided it is useful; anyone
 //     earlier is still deciding, and asking them is asking a stranger for money.
+//     Unless they say so themselves: whoever answers Bit's day-3 question with
+//     "Yes, I use it" gets this ask there, in the same card
+//     (js/usage-marks/usage-marks.js), and then never here.
 //   * Never to somebody who already supports the project. If a supporter pass is
 //     saved on this machine, this never appears at all.
 //   * Never over a voice session, the lock screen, a game or an Ambient scene.
@@ -49,14 +52,6 @@
   const CARDS = () => (window.XenonStartupCards || null);
   const t = (k, fb) => (typeof window.t === 'function' ? window.t(k) : (fb != null ? fb : k));
 
-  // One glyph per perk. Drawn rather than written because three small objects
-  // read as things you get; the same three facts in a grey sentence read as
-  // small print, and this card has one job.
-  const PERK_ICONS = {
-    themes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="9.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="9.5" cy="15" r="1.2" fill="currentColor" stroke="none"/><path d="M14.5 14.5h2a2 2 0 0 1 0 4h-2z"/></svg>',
-    discord: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 16.9 3.1l-.2.4c1.2.4 2.3.9 3.3 1.5a13 13 0 0 0-10.4 0c1-.6 2.1-1.1 3.3-1.5l-.2-.4A19.7 19.7 0 0 0 3.7 4.4C.5 9 .1 13.6.1 18a19.9 19.9 0 0 0 6 3l1.2-1.7c-.7-.2-1.3-.5-1.9-.9l.4-.3a13 13 0 0 0 12.4 0l.4.3c-.6.4-1.2.7-1.9.9l1.2 1.7a19.8 19.8 0 0 0 6-3c.1-4.4-.4-9-3.6-13.6zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4S9.2 15.3 8 15.3zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>',
-    name: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>',
-  };
   const CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 
   function open(url) { try { window.open(url, '_blank', 'noopener'); } catch { /* ignore */ } }
@@ -96,35 +91,40 @@
     } catch { return true; }
   }
 
+  // Whether this install may still be asked: the stored answer is known, it was
+  // never asked, and no supporter code is kept here. When it cannot tell, no.
+  async function mayAsk() {
+    const c = CARDS();
+    if (!c?.usageHistory?.() || c.supportAskDismissed()) return false;
+    return !(await alreadySupporter());
+  }
+
+  // The ways on, one under the other, each with its price or its terms in small: [label, terms, run].
+  // The first is the main one. Bit's day-3 card (js/usage-marks/usage-marks.js) draws the same.
+  function waysOn(ways) {
+    const box = el('div', 'bm-answers is-fresh');   // none lights up under a pointer that was already there
+    box.addEventListener('pointermove', () => box.classList.remove('is-fresh'), { once: true });
+    ways.forEach(([label, terms, run], i) => {
+      const key = window.SupporterPass.key(el('button', i ? 'bm-answer' : 'bm-answer is-main', label), terms);
+      key.type = 'button';
+      key.addEventListener('click', run);
+      box.appendChild(key);
+    });
+    return box;
+  }
+
   const askText = () => t('support_letter_text', 'One person writes it, in their spare time. If it is useful to you, you can support it and get:');
 
-  // What the opened card adds to the words: the perks, the two ways to give and
-  // the way out for a supporter. Returns the main button, which goes last.
+  // What the opened card adds to the words: the pass and what it opens (supporter-pass.js), the
+  // two ways to give and the way out for a supporter.
   function drawAsk(body, foot, close) {
-    const perks = document.createElement('ul');
-    perks.className = 'bm-perks';
-    [
-      ['themes', 'support_perk_themes', 'Exclusive themes and widgets'],
-      ['sparks', 'support_perk_sparks', '300 Sparks a month, Xenon\'s credits'],
-      ['discord', 'support_perk_discord', 'A supporter role on Discord'],
-      ['name', 'support_perk_name', 'Your name on the site'],
-    ].forEach(([icon, key, fb]) => {
-      const li = document.createElement('li');
-      const ic = el('span', 'bm-perk-icon');
-      // The Scintilla is Bit's own sprite (js/store-supporters/xenon-credits.js), never a stand-in glyph.
-      if (icon === 'sparks' && window.XenonCredits) ic.appendChild(window.XenonCredits.offerMark());
-      else ic.innerHTML = PERK_ICONS[icon] || '';   // static, trusted markup
-      li.append(ic, el('span', '', t(key, fb)));
-      perks.appendChild(li);
-    });
-
-    const monthly = el('button', 'bm-go', t('support_letter_monthly', 'Support with 5 USD a month'));
-    monthly.type = 'button';
-    // The support sheet (support-sheet.js) says what joining gets first; the page itself without it.
-    monthly.addEventListener('click', () => { close(); if (window.SupportSheet) window.SupportSheet.open('app-ask', { plan: 'monthly' }); else open(supportLink('monthly')); });
-    const once = el('button', 'bm-quiet', t('support_letter_once', 'Just once: 5 or 25 USD'));
-    once.type = 'button';
-    once.addEventListener('click', () => { open(supportLink('once')); close(); });
+    const P = window.SupporterPass;
+    body.append(P.pass('offer'), P.gets('app-ask'));
+    body.after(waysOn([
+      // The support sheet (support-sheet.js) says what joining gets first; the page itself without it.
+      [t('trial_support', 'Become a supporter'), P.monthly(), () => { close(); if (window.SupportSheet) window.SupportSheet.open('app-ask', { plan: 'monthly' }); else open(supportLink('monthly')); }],
+      [t('support_plan_once_cta', 'Give once'), t('support_plan_once_price', '5 or 25\u00a0USD'), () => { open(supportLink('once')); close(); }],
+    ]));
 
     // Quieter: for the supporter this message should never have reached.
     const already = el('button', 'bm-off', t('support_ask_already', 'I already support Xenon'));
@@ -137,10 +137,7 @@
       close();
       thankSupporter();
     });
-
-    body.append(perks);
-    foot.append(already, once);
-    return monthly;
+    foot.append(already);
   }
 
   function el(tag, className, text) {
@@ -187,10 +184,10 @@
     } catch { /* a missing toast never breaks the button */ }
   }
 
-  // The December appeal is this card's yearly sibling and borrows its parts
-  // rather than keeping a second copy of each.
-  window.XenonSupportAsk = { CLOSE, daysSince, busyRightNow, alreadySupporter, thankSupporter };
-  if (window.BitMessages) window.BitMessages.kind('support', { extra: drawAsk });
+  // The December appeal is this card's yearly sibling, and Bit's day-3 card makes this
+  // same ask: both borrow its parts rather than keeping a second copy of each.
+  window.XenonSupportAsk = { CLOSE, daysSince, busyRightNow, alreadySupporter, thankSupporter, waysOn, mayAsk, remember };
+  if (window.BitMessages) window.BitMessages.kind('support', { extra: drawAsk, card: { quiet: 'bm_not_now' } });
 
   async function maybeShow() {
     const c = CARDS();

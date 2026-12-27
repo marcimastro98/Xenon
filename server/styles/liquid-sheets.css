@@ -110,12 +110,10 @@
 :root[data-style="liquid"] .bm-media { border-radius: 15px 15px 0 0; }
 
 :root[data-style="liquid"] .discord-invite { color: var(--sheet-text); }
-:root[data-style="liquid"] :is(.discord-invite-text, .discord-invite-close, .discord-invite-dismiss, .support-ask-already) { color: var(--sheet-muted); }
+:root[data-style="liquid"] :is(.discord-invite-text, .discord-invite-close, .discord-invite-dismiss) { color: var(--sheet-muted); }
 :root[data-style="liquid"] .support-ask .discord-invite-text { color: var(--sheet-text); }
 :root[data-style="liquid"] :is(.discord-invite-close, .discord-invite-dismiss):hover { background: var(--sheet-well-hover); color: var(--sheet-text); }
 :root[data-style="liquid"] .discord-invite-join { background: var(--sheet-main); color: var(--sheet-main-ink); }
-:root[data-style="liquid"] .support-ask-already { border-top-color: var(--sheet-line); }
-:root[data-style="liquid"] .support-ask-already:hover { color: var(--sheet-text); }
 
 /* ── Sheets ────────────────────────────────────────────────────── */
 :root[data-style="liquid"] :is(.upd-overlay, .rn-overlay, .perf-sheet-overlay, .weather-overlay, .day-modal-backdrop, .ai-pc-confirm, .picker-overlay, .call-overlay, .gc-overlay, .diskw-advisor-modal, .ask-overlay, .widget-palette-overlay, .deck-ed-backdrop, .deck-mix-backdrop, .deck-style-modal, .xfer-sheet-backdrop, .support-sheet-overlay, .preset-modal-overlay:not(.cst-overlay, .capg-overlay)) {
@@ -142,6 +140,10 @@
 /* The support sheet reads the theme roles: on glass they are the sheet's own. */
 :root[data-style="liquid"] .support-sheet {
   --text: var(--sheet-text); --muted-text: var(--sheet-muted); --control-bg: var(--sheet-well); --hover-bg: var(--sheet-well-hover); --line: var(--sheet-line);
+}
+/* In one column it goes by under its own key: the two share one solid fill. */
+@media (max-width: 899.98px) {
+  :root[data-style="liquid"] .support-sheet.support-sheet { --support-foot: rgb(var(--panel-rgb)); background: var(--support-foot); }
 }
 /* Send to PC stands on the bottom edge of a phone, so it keeps square feet there. */
 :root[data-style="liquid"] .xfer-sheet {

@@ -13,6 +13,7 @@ import { encodePng } from '../bit-export/png.mjs';
 import { encodeIco } from './ico.mjs';
 import { loaderFiles } from './loader.mjs';
 import { MARK_H, MARK_W, PALETTE, iconRgba, iconSvg, lockupSvg, markRgba, markSvg } from './mark.mjs';
+import { stageSvg } from './pass.mjs';
 import { createRequire } from 'node:module';
 
 const sparkEngine = createRequire(import.meta.url)('../../packages/core/src/bit-spark.js');
@@ -38,6 +39,7 @@ export function brandFiles() {
   add('favicon.svg', iconSvg());
   // The Scintilla, still, for pages that name Scintille (the site's plans).
   add('spark.svg', sparkEngine.svg({ still: true }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+  add('pass-stage.svg', stageSvg());
   for (const size of APP_ICON_SIZES) add(`icon-${size}.png`, encodePng(iconRgba(size)));
   for (const size of BARE_SIZES) {
     add(`bit-${size}.png`, encodePng(iconRgba(size)));

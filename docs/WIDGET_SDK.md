@@ -43,9 +43,9 @@ widget has no network of its own. `RTCPeerConnection` and the other `RTC*` names
 do not exist in a widget, and the same goes for animated backgrounds.
 
 The other is `__xenon-perf.js`. The host serves its own small
-performance probe under that name inside every package (it measures long tasks
-and frame rate and reports them to the dashboard, so users can see which widget
-is using resources, it tells the dashboard what the sandbox refused, see
+performance probe under that name inside every package (it measures long tasks,
+and the frame rate for one second out of every twelve, and reports them to the
+dashboard, so users can see which widget is using resources, it tells the dashboard what the sandbox refused, see
 *From a web page to a widget*, and whether your page settled on a dark
 `color-scheme`, see *Transparency and `color-scheme`*). A file with either name inside your package is ignored. The
 probe never touches your DOM or globals beyond `window.__xenonPerf`, apart from
@@ -306,6 +306,15 @@ exactly what GitHub issue #99 was about). Rules of thumb:
   a pseudo-element whose opacity blinks.
 - **Let `requestAnimationFrame` loops stop.** Run rAF only while something is
   actually moving; when the animation settles, don't schedule the next frame.
+  From v5.5.1 Xenon also gives a widget frames at the pace of an ordinary screen:
+  between 48 and 95 a second, also on a 144 or 240 Hz monitor, and once for each
+  picture however many widgets are on the dashboard. So move things by the time
+  the callback receives, never by a fixed amount per frame.
+- **Step a small loop that never ends.** A smooth CSS animation, however small,
+  has the whole window drawn again at every refresh of the monitor. For a blinking
+  dot, a slow glow or a drifting light write `steps(n, end)` with about ten steps a
+  second in place of `ease` or `linear`: it looks the same and costs a fraction.
+  And stop it when `visibility` says you are not seen.
 - **Don't poll with tight timers.** Data arrives as `data` pushes — re-render
   when a message arrives, not on an interval. If you must tick (a clock), tick
   once per second.
@@ -1216,7 +1225,8 @@ it made on the dashboard, so a widget's Bit moves with the others.
   },
   worn: ['scarf', 'hut'], // what it has on, item ids: one per place (see below)
   items: [],           // the items it wears that Xenon's hub made (a month's supporters' item, a newer
-                       // shop item): their drawing, which the Bit kit takes in by itself
+                       // shop item): their drawing, which the Bit kit takes in by itself (`layers` in
+                       // Bit's own cells and, when there is one, the finer `fine` in half cells)
   played: { clip: 'wave', at: 1764000000000 },  // the last move on the dashboard, or null
   signal: 'done',      // what it has to tell, or null: 'done' | 'ask' | 'soon' | 'bell' | 'disk'
   doing: 'code',       // what it does between moves, or null: 'idle' | 'code' | 'gamer' | 'tell'
@@ -1248,6 +1258,9 @@ bit.set(m.data, { light: theme.appearance === 'light' });
 - **The kit is the app's own engine**: the same shape, clips and clothes as the
   dashboard, the egg before it hatches, idle moves in its own character, still
   poses with reduced motion, and it stops while the frame is hidden.
+- **Your copy draws the clothes it knows.** When a Xenon update adds or redraws
+  something Bit wears, copy the kit again to get it: an older copy keeps the
+  drawings it came with.
 - **Places.** An item's place is where it goes: on the body (`head`, `face`,
   `neck`, `back`, `feet`, `hand`), a `ride` under its feet that lifts it,
   a `prop` on the floor beside it, its `home` behind everything, and a
@@ -1263,8 +1276,8 @@ bit.set(m.data, { light: theme.appearance === 'light' });
   `soon` (an event is near), `bell` (a timer rang), `disk` (a disk is almost
   full). Only the kind, never what it is about. Bit never holds anything up:
   the light on its antenna takes the sign's colour, and at its computer the
-  screen shows a small picture of it (a check, a "!", a clock, an hourglass, a
-  full box). The kit draws both with the body; mount with `{ signs: false }` to
+  screen shows a small picture of it (a check, a "!", a clock, a bell, a floppy
+  disk). The kit draws both with the body; mount with `{ signs: false }` to
   draw your own from `signal`. It is `null` with nothing to tell, and on a
   desktop layer.
 - **`doing`** is what Bit does on the dashboard between moves: `code` at its own

@@ -183,8 +183,7 @@
     const X = window.Xenon;
     if (!o || !X?.bitGenome || !X.bitLook || !X.bitWardrobe) return null;
     X.bitWardrobe.addItems(o.items);
-    const root = document.documentElement;
-    const light = !!(root?.style && root.style.colorScheme === 'light');
+    const light = document.documentElement?.style?.colorScheme === 'light';
     return X.bitLook.lookOf(X.bitGenome.decode(o.seed), { worn: X.bitWardrobe.outfit(o.worn), background: light ? BACKGROUND.light : BACKGROUND.dark });
   }
 
@@ -268,6 +267,7 @@
     setOwn(recalled(), { keep: false });
     if (typeof addEventListener === 'function') {
       addEventListener('storage', (e) => { if (e.key === OWN_KEY) setOwn(recalled(), { keep: false }); });
+      addEventListener('xenon-tone', () => { setOwn(own, { keep: false }); if (state) heard(state); }); // the page is light or dark now (look/theme-tokens.js)
     }
     askServer();
   }

@@ -4,9 +4,17 @@
 .cst-stage .cst-shelf-head h2 { font-size: clamp(26px, calc(2.2vw * var(--xe-vu, 1)), 34px); }
 .cst-stage .cst-row, .cst-stage .cst-grid { --cols: var(--cst-poster-cols, 3); }
 .cst-offer { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: -6px 0 16px; }
-.cst-host > .cst-offer { margin-top: 0; }
 .cst-offer p { margin: 0; min-width: 0; font-size: 16px; color: var(--cst-muted); }
+.cst-host > .cst-offer, .cst-stage > .cst-offer { margin: 0; }
 .cst-band-keys { display: flex; align-items: center; flex: none; gap: 18px; }
+/* An offer (community-gallery.js offerBand): its picture, and beside it what it brings and the ways in. */
+.cst-offer.has-pass { justify-content: start; gap: 16px 32px; padding: 18px 20px; border-radius: 10px; background: var(--cst-well); }
+.cst-offer.has-pass > .spass { flex: 0 1 400px; min-width: 300px; }
+.cst-offer-words { display: grid; gap: 14px; min-width: 0; }
+.cst-offer.has-pass p { font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--cst-text); text-wrap: balance; }
+.cst-offer-words b { font-size: 24px; line-height: 1.1; font-weight: 700; }
+.cst-offer.has-pass b + p { margin-top: -8px; font-size: 15.5px; font-weight: 500; color: var(--cst-muted); }
+.cst-offer-words .cst-band-keys { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: stretch; justify-self: start; gap: 10px; }   /* two keys, one size, beside or under each other */
 .cst-poster {
   display: flex; flex-direction: column; min-width: 0;
   border-radius: 10px; overflow: hidden;
@@ -26,47 +34,24 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   margin: 2px 0 0; font-size: 15px; line-height: 1.35; opacity: 0.86;
 }
-.cst-sparks-band {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 16px 28px;
-  width: 100%; padding: 18px 24px;
-  border: 0; border-radius: 10px;
-  text-align: left; color: var(--cst-text);
-  background: color-mix(in srgb, var(--cst-key) 12%, var(--cst-solid));
-  cursor: pointer;
-}
-.cst-stage + .cst-sparks-band { margin-top: 16px; }
-.cst-sparks-band:hover { background: color-mix(in srgb, var(--cst-key) 18%, var(--cst-solid)); }
-.cst-sparks-band:focus-visible { outline: 2px solid var(--cst-key); outline-offset: 3px; }
-.cst-sparks-band > [data-xspark] { flex: none; width: 52px; height: 52px; }
-.cst-sparks-band > [data-xspark] svg { display: block; width: 100%; height: 100%; }
-.cst-sparks-words { display: flex; flex-direction: column; flex: 1; gap: 2px; min-width: 0; }
-.cst-sparks-words b { font-size: clamp(24px, calc(1.9vw * var(--xe-vu, 1)), 30px); line-height: 1.1; font-weight: 700; }
-.cst-sparks-words span { font-size: 15px; line-height: 1.35; color: var(--cst-muted); }
-.cst-sparks-packs { display: flex; flex: none; gap: 28px; }
-.cst-sparks-pack { display: flex; flex-direction: column; gap: 2px; font-size: 14.5px; color: var(--cst-muted); }
-.cst-sparks-pack b { display: flex; align-items: center; gap: 5px; font-size: 19px; font-weight: 700; color: var(--cst-text); }
-.cst-sparks-pack svg { flex: none; width: 17px; height: 17px; }
-.cst-sparks-go { flex: none; font-size: 15px; font-weight: 700; }
 /* This month's supporters' item on the person's own Bit (js/bit-companion/store-band.js): the Bit on its
    stage colour, then the words, then the way in. */
 .cst-bit-band {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px 24px;
   width: 100%; padding: 14px 24px 14px 14px; border: 0; border-radius: 10px;
-  text-align: left; color: var(--cst-text); background: color-mix(in srgb, var(--cst-key) 12%, var(--cst-solid)); cursor: pointer;
+  text-align: left; color: var(--cst-text); background: var(--cst-well); cursor: pointer;
 }
-.cst-bit-band:hover { background: color-mix(in srgb, var(--cst-key) 18%, var(--cst-solid)); }
+.cst-bit-band:hover { background: var(--cst-on); }
 .cst-bit-band:focus-visible { outline: 2px solid var(--cst-key); outline-offset: 3px; }
 .cst-bit-art {
   display: grid; place-items: center; width: 104px; aspect-ratio: 1; border-radius: 8px;
   background: var(--bit-wall, var(--cst-well)); box-shadow: inset 0 -6px 0 var(--bit-brass, transparent);
 }
 .cst-bit-art svg { width: 100%; height: 100%; }
-.cst-bit-band:hover .cst-bit-go { filter: brightness(1.06); }
+.cst-bit-band:hover .cst-bit-go { background: color-mix(in srgb, var(--cst-text) 12%, var(--cst-on)); }
 .cst-bit-words { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.cst-bit-words b { font-size: clamp(20px, calc(1.6vw * var(--xe-vu, 1)), 26px); line-height: 1.15; font-weight: 700; overflow-wrap: anywhere; }
-.cst-bit-words > span:last-child { font-size: 15px; line-height: 1.35; color: var(--cst-muted); }
-.cst-bit-words .broom-tag { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--cst-key); }
-.cst-bit-words .broom-tag svg { width: 14px; height: 14px; fill: currentColor; }
+.cst-bit-words b { font-size: 24px; line-height: 1.1; font-weight: 700; overflow-wrap: anywhere; }
+.cst-bit-words > span { font-size: 15.5px; font-weight: 500; line-height: 1.35; color: var(--cst-muted); }
 .cst-key {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   flex: none; height: 44px; padding: 0 22px;
@@ -78,10 +63,6 @@
 .cst-key:hover:not(:disabled) { filter: brightness(1.06); }
 .cst-key:disabled { opacity: 0.5; cursor: default; }
 .cst-key.is-wide { width: 100%; height: 48px; }
-/* The trial key says its terms under its name: no card, it ends by itself. People held back
-   from "Try free" when they could not tell whether a payment would follow. */
-.cst-key.has-terms { flex-direction: column; gap: 1px; height: auto; min-height: 52px; padding: 6px 22px; line-height: 1.15; }
-.cst-trial-terms { font-size: 12px; font-weight: 600; opacity: 0.78; }
 .cst-key .cgal-ic { font-size: 18px; }
 .cst-key.cgal-installed { color: var(--cst-text); background: var(--cst-well); cursor: default; }
 .cst-plain {
@@ -95,6 +76,12 @@
 .cst-plain:hover:not(:disabled) { color: var(--cst-text); }
 @media (pointer: coarse) { .cst-plain, .cst-more { min-height: 44px; } }
 .cst-plain .cgal-ic { font-size: 16px; }
+/* The second way in beside the green key: as tall, on a well. */
+.cst-plain.spass-key { color: var(--cst-text); background: var(--cst-on); }
+.cst-plain.spass-key:hover { background: color-mix(in srgb, var(--cst-text) 12%, var(--cst-on)); }
+/* On an entry's page there is no well under it, and white on a white page would not be seen. */
+.cst-detail .cst-plain.spass-key { background: color-mix(in srgb, var(--cst-text) 13%, transparent); }
+.cst-detail .cst-plain.spass-key:hover { background: color-mix(in srgb, var(--cst-text) 20%, transparent); }
 
 /* Limited stock. */
 .cst-meter { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 320px; }

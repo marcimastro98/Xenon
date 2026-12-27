@@ -49,6 +49,9 @@ test('the hub sends them like any item; a move keeps only its two numbers', () =
   assert.equal(itemOf({ ...LAMP, layers: [{ fill: '#ffd77a', cells: Array.from({ length: 161 }, () => [0, 0]) }] }), null);
 });
 
+const areaOf = (layer) => layer.rects.reduce((sum, r) => sum + r.w * r.h, 0);
+const drawsOf = (item) => wardrobe.drawingOf(item).reduce((n, part) => n + part.cells.length, 0);
+
 function frameOf(clipId, worn, opts = {}, index = 0) {
   wardrobe.addItems([BOARD, LAMP, SNOW]);
   const own = look.lookOf(genome.decode(SEED), { worn: wardrobe.outfit(worn) });
@@ -61,7 +64,7 @@ test('a ride lifts Bit onto it, and on its way a step is a glide', () => {
   assert.equal(riding.length, plain.length + 1, 'the ride is one layer');
   const body = riding[riding.length - 1];
   assert.equal(body.transform.dy, -2, 'a ride whose top row is 9 lifts Bit two rows');
-  assert.equal(riding[riding.length - 2].rects.length, 12);
+  assert.equal(areaOf(riding[riding.length - 2]), 12);
   const walk = bit.clip('walk');
   const lifts = walk.frames.map((_, i) => frameOf('walk', ['testBoard'], {}, i).at(-1).transform);
   assert.ok(lifts.every((t) => t.dy === -2 && t.sx === 1 && t.sy === 1), 'no bob, no squash');
@@ -70,13 +73,13 @@ test('a ride lifts Bit onto it, and on its way a step is a glide', () => {
 
 test('a prop stands beside Bit, and stays behind while it travels', () => {
   const still = frameOf('idle', ['testLamp']);
-  assert.ok(still.some((l) => !l.transform && l.rects.length === 12), 'the lamp, not moved by the body');
+  assert.ok(still.some((l) => !l.transform && areaOf(l) === 12), 'the lamp, not moved by the body');
   const walking = frameOf('walk', ['testLamp']);
-  assert.ok(!walking.some((l) => l.rects.length === 12));
+  assert.ok(!walking.some((l) => areaOf(l) === 12));
 });
 
 test('its home shows where it sleeps, and always in its room; a move draws nothing on Bit', () => {
-  const hut = wardrobe.cellsOf(wardrobe.item('hut')).length;
+  const hut = drawsOf(wardrobe.item('hut'));
   assert.ok(frameOf('idle', ['hut']).every((l) => l.rects.length !== hut), 'not while it is about');
   assert.equal(frameOf('sleep', ['hut'])[0].rects.length, hut, 'asleep in its home, behind everything');
   assert.equal(frameOf('idle', ['hut'], { home: true })[0].rects.length, hut);

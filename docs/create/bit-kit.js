@@ -28,7 +28,9 @@
    *   ex lists extras: 'name' or ['name', dx, dy, opacity];
    *   dx/dy move the body, sx/sy squash it from the feet (sx < 0 mirrors);
    *   tint names a mood color or 'r,g,b'; glitch splits the body in color.
-   * A clip: { id, kind: mood|fidget|react, frames, loop, when, weight, rare }.
+   * A clip: { id, kind: mood|fidget|react, frames, loop, when, weight, rare, wears, takes }:
+   *   wears: a thing of the wardrobe Bit puts on for the clip; takes: what it sets down meanwhile,
+   *   a place ('hand') or a thing. The things in a clip are drawn in bit-props.js.
    */
 
   const INK = '#0d1117';
@@ -118,40 +120,14 @@
     waveOut: P('body', [[-2, 4, 1, 4], [13, 4, 1, 4]], { opacity: 0.6 }),
     note: P('#b4a0ff', [[0, 2, 2, 2], [1, -1, 1, 3], [2, -1]], { attach: false }),
     heart: P('#ff5a6e', [[0, 0], [2, 0], [0, 1, 3], [1, 2]], { attach: false }),
-    star: P('#ffffff', [[1, 0], [0, 1, 3], [1, 2]], { attach: false }),
-    dot: P('#ffffff', [[0, 0]], { attach: false }),
-    exclaim: P('#ffd75e', [[0, 0, 1, 3], [0, 4]], { attach: false }),
-    question: P('#ffd75e', [[0, 0, 2], [2, 1], [1, 2], [1, 4]], { attach: false }),
-    bulb: P('#ffe58a', [[1, 0, 2], [0, 1, 4, 2], [1, 3, 2]], { attach: false }),
-    bulbBase: P('#a6b1ad', [[1, 4, 2]], { attach: false }),
-    headphones: P('#3b4250', [[2, 2], [3, 1, 6], [9, 2]]),
-    cups: P('#ff5a6e', [[1, 3, 1, 3], [10, 3, 1, 3]]),
-    controller: P('#3b4250', [[2, 7, 8, 2]]),
-    pad: P('#a6b1ad', [[3, 7], [3, 8]]),
-    btnA: P('#ff5a6e', [[8, 7]]),
-    btnB: P('#6ee787', [[7, 8]]),
-    cup: P('#c08a5b', [[11, 5, 2, 2], [10, 6]]),
-    cupUp: P('#c08a5b', [[8, 6, 2, 2]]),
+    star: P('#ffffff', [[1, 0], [0, 1, 3], [1, 2]], { attach: false, line: true }),
+    dot: P('#ffffff', [[0, 0]], { attach: false, line: true }),
+    exclaim: P('#ffd75e', [[0, 0, 1, 3], [0, 4]], { attach: false, line: true }),
+    question: P('#ffd75e', [[0, 0, 2], [2, 1], [1, 2], [1, 4]], { attach: false, line: true }),
     steam: P('#a6b1ad', [[0, 0], [1, -1]], { attach: false, opacity: 0.8 }),
-    umbrella: P('#5eead4', [[8, -2, 7], [9, -3, 5], [10, -4, 3]]),
-    handle: P('#a6b1ad', [[11, -1, 1, 7], [10, 6]]),
     drop: P('#7dd3fc', [[0, 0, 1, 2]], { attach: false, opacity: 0.85 }),
-    snow: P('#ffffff', [[0, 0]], { attach: false, opacity: 0.9 }),
-    scarf: P('#ff5a6e', [[2, 8, 8], [8, 9, 1, 2]]),
     shadesGlint: P('#ffffff', [[3, 4], [7, 4]], { opacity: 0.7 }),
-    partyHat: P('#ff5a6e', [[3, 1, 3], [4, 0]]),
-    partyPom: P('#5eead4', [[4, -1]]),
-    santaHat: P('#e5484d', [[3, 1, 6], [4, 0, 4], [5, -1, 3], [7, -2, 2]]),
-    santaTrim: P('#f0f3f1', [[2, 2, 8], [9, -2]]),
-    pumpkin: P('#ff9f43', [[11, 6, 3], [10, 7, 5, 2], [11, 9, 3]]),
-    pumpkinStem: P('#6ee787', [[12, 5]]),
-    pumpkinFace: P(INK, [[11, 7], [13, 7], [11, 8, 3]]),
-    book: P('#f0f3f1', [[3, 7, 6, 2]]),
-    bookSpine: P('#5eead4', [[6, 7, 1, 2]]),
     ball: P('#ff5a6e', [[0, 0]], { attach: false }),
-    ufo: P('#a6b1ad', [[2, -4, 8]], { attach: false }),
-    ufoDome: P('#7dd3fc', [[4, -5, 4]], { attach: false }),
-    ufoLights: P('#ffd75e', [[2, -4], [6, -4], [9, -4]], { attach: false }),
     beam: P('#ffe58a', [[3, -3, 6, 15]], { attach: false, back: true, opacity: 0.18 }),
     confetti: P('#ff5a6e', [[0, 0]], { attach: false }),
     confettiB: P('#5eead4', [[0, 0]], { attach: false }),
@@ -364,8 +340,8 @@
       id: 'idea',
       frames: [
         F(300, { eyes: 'up' }),
-        F(140, { eyes: 'wide', ex: [['bulb', 10, -6, 0.5], ['bulbBase', 10, -6, 0.5]] }),
-        F(700, { eyes: 'wide', mouth: 'grin', dy: -1, ex: [['bulb', 10, -6, 1], ['bulbBase', 10, -6, 1]] }),
+        F(140, { eyes: 'wide', ex: [['bulb', 0, 1, 0.5]] }),
+        F(700, { eyes: 'wide', mouth: 'grin', dy: -1, ex: ['bulb'] }),
         F(300, { mouth: 'smile' }),
       ],
     },
@@ -392,9 +368,10 @@
     },
     {
       id: 'reading',
+      takes: ['hand'],
       frames: flat([
-        times(3, () => [F(700, { eyes: 'down', ex: ['book', 'bookSpine'] }), F(200, { eyes: 'blink', ex: ['book', 'bookSpine'] })]),
-        [F(400, { eyes: 'up', mouth: 'smile', ex: ['book', 'bookSpine'] })],
+        times(3, () => [F(700, { eyes: 'down', ex: ['openBook'] }), F(200, { eyes: 'blink', ex: ['openBook'] })]),
+        [F(400, { eyes: 'happy', ex: ['openBook'] })],
       ]),
     },
   ].map((c) => ({ kind: 'fidget', weight: 3, ...c }));
@@ -404,9 +381,9 @@
     {
       id: 'ufo',
       frames: flat([
-        times(3, (i) => F(180, { eyes: 'up', ex: [['ufo', 0, i - 2, 1], ['ufoDome', 0, i - 2, 1], ['ufoLights', 0, i - 2, i % 2]] })),
-        times(4, (i) => F(200, { eyes: 'wide', mouth: 'open', dy: -i, ex: ['beam', 'ufo', 'ufoDome', ['ufoLights', 0, 0, i % 2]] })),
-        [F(140, { eyes: 'dizzy', dy: 0, sy: 0.85, sx: 1.08, ex: [['ufo', 0, -3, 0.6], ['ufoDome', 0, -3, 0.6]] })],
+        times(3, (i) => F(180, { eyes: 'up', ex: [['ufo', 0, i - 2, 1], ['ufoLights', 0, i - 2, i % 2]] })),
+        times(4, (i) => F(200, { eyes: 'wide', mouth: 'open', dy: -i, ex: ['beam', 'ufo', ['ufoLights', 0, 0, i % 2]] })),
+        [F(140, { eyes: 'dizzy', dy: 0, sy: 0.85, sx: 1.08, ex: [['ufo', 0, -3, 0.6]] })],
         [F(500, { eyes: 'dizzy', mouth: 'wavy' })],
       ]),
     },
@@ -438,16 +415,17 @@
 
   // Fidgets that only fit a moment: the hour, the weather, what the PC does.
   const rainAt = (i) => [[-2, -3], [1, -5], [13, -4], [4, -2], [14, 1], [-1, 2]].map(([x, y], k) => ['drop', x, y + ((i * 3 + k * 2) % 9), 0.85]);
-  const snowAt = (i) => [[-2, -3], [1, -5], [13, -4], [4, -2], [14, 1], [-1, 2], [10, -5]].map(([x, y], k) => ['snow', x + ((i + k) % 2), y + ((i * 2 + k * 3) % 12), 0.9]);
+  const snowAt = (i) => [[-2, -3], [1, -5], [12, -4], [4, -2], [12, -3], [-1, 2], [10, -5]].map(([x, y], k) => ['snow', x + ((i + k) % 2), y + ((i * 2 + k * 3) % 12), 0.9]);
   const CONTEXT = [
     {
       id: 'coffee',
       when: { hours: [6, 11] },
+      takes: ['hand'],
       frames: [
-        F(500, { ex: ['cup', ['steam', 12, 3, 0.8]] }),
-        F(500, { ex: ['cup', ['steam', 11, 2, 0.6]] }),
-        F(700, { eyes: 'happy', mouth: 'none', ex: ['cupUp', ['steam', 9, 4, 0.6]] }),
-        F(500, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: ['cup'] }),
+        F(500, { ex: ['mug', ['steam', 12, 3, 0.8]] }),
+        F(500, { ex: ['mug', ['steam', 11, 2, 0.6]] }),
+        F(700, { eyes: 'happy', mouth: 'none', ex: [['mug', -4, 2], ['steam', 11, 5, 0.6]] }),
+        F(500, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: ['mug'] }),
       ],
     },
     {
@@ -464,12 +442,14 @@
     {
       id: 'umbrella',
       when: { weather: ['rain', 'storm', 'drizzle'] },
-      frames: times(8, (i) => F(150, { eyes: i % 4 === 3 ? 'up' : 'open', ex: ['handle', 'umbrella', ...rainAt(i)] })),
+      takes: ['hand'],
+      frames: times(8, (i) => F(150, { eyes: i % 4 === 3 ? 'up' : 'open', ex: [...rainAt(i), 'umbrella'] })),
     },
     {
       id: 'snow',
       when: { weather: ['snow'] },
-      frames: times(8, (i) => F(200, { eyes: 'up', mouth: i > 4 ? 'smile' : 'flat', ex: ['scarf', ...snowAt(i)] })),
+      wears: 'scarf',
+      frames: times(8, (i) => F(200, { eyes: 'up', mouth: i > 4 ? 'smile' : 'flat', ex: snowAt(i) })),
     },
     {
       id: 'sunny',
@@ -483,24 +463,27 @@
     {
       id: 'shiver',
       when: { cold: true },
-      frames: times(8, (i) => F(90, { tint: 'cold', mouth: 'wavy', dx: i % 2 ? 0.5 : -0.5, ex: ['scarf'] })),
+      wears: 'scarf',
+      frames: times(8, (i) => F(90, { tint: 'cold', eyes: 'squint', mouth: 'none', dx: i % 2 ? 0.5 : -0.5 })),
     },
     {
       id: 'headbang',
       when: { music: true },
+      wears: 'headset',
       frames: times(8, (i) =>
-        F(220, { dy: i % 2, eyes: 'happy', mouth: 'smile', ex: ['headphones', 'cups', ['note', i % 4 < 2 ? 12 : -3, -2 - (i % 4), 1]] }),
+        F(220, { dy: i % 2, eyes: 'happy', mouth: 'smile', ex: [['note', i % 4 < 2 ? 12 : -3, -2 - (i % 4), 1]] }),
       ),
     },
     {
       id: 'gaming',
       when: { gaming: true },
+      takes: ['hand'],
       frames: [
-        F(300, { eyes: 'left', ex: ['controller', 'pad', 'btnA', 'btnB'] }),
-        F(200, { eyes: 'right', ex: ['controller', 'pad', 'btnA', 'btnB'], dx: 0.5 }),
-        F(200, { eyes: 'left', ex: ['controller', 'pad', 'btnA', 'btnB'], dx: -0.5 }),
-        F(500, { eyes: 'wide', mouth: 'open', ex: ['controller', 'pad', 'btnA', 'btnB', ['exclaim', 12, -3, 1]] }),
-        F(400, { eyes: 'happy', mouth: 'grin', ex: ['controller', 'pad', 'btnA', 'btnB'] }),
+        F(300, { eyes: 'left', ex: ['gamepad'] }),
+        F(200, { eyes: 'right', ex: ['gamepad'], dx: 0.5 }),
+        F(200, { eyes: 'left', ex: ['gamepad'], dx: -0.5 }),
+        F(500, { eyes: 'wide', mouth: 'open', ex: ['gamepad', ['exclaim', 12, -3, 1]] }),
+        F(400, { eyes: 'happy', mouth: 'grin', ex: ['gamepad'] }),
       ],
     },
     {
@@ -513,22 +496,25 @@
     {
       id: 'pumpkin',
       when: { season: 'halloween' },
+      takes: ['hand', 'prop'],
       frames: [
-        F(400, { ex: ['pumpkin', 'pumpkinStem', 'pumpkinFace'] }),
-        F(140, { dy: -2, eyes: 'wide', mouth: 'open', ex: ['pumpkin', 'pumpkinStem', 'pumpkinFace', 'armL'] }),
-        F(600, { eyes: 'wide', mouth: 'grin', ex: ['pumpkin', 'pumpkinStem', 'pumpkinFace', 'armL'] }),
-        F(400, { eyes: 'happy', mouth: 'smile', ex: ['pumpkin', 'pumpkinStem', 'pumpkinFace'] }),
+        F(400, { ex: [['pumpkin', 0.5, 2.5]] }),
+        F(140, { dy: -2, eyes: 'wide', mouth: 'open', ex: [['pumpkin', 0.5, 2.5], 'armL'] }),
+        F(600, { eyes: 'wide', mouth: 'grin', ex: [['pumpkin', 0.5, 2.5], 'armL'] }),
+        F(400, { eyes: 'happy', mouth: 'smile', ex: [['pumpkin', 0.5, 2.5]] }),
       ],
     },
     {
       id: 'santa',
       when: { season: 'christmas' },
-      frames: times(8, (i) => F(200, { eyes: i > 5 ? 'happy' : 'open', mouth: 'smile', ex: ['santaHat', 'santaTrim', ...snowAt(i)] })),
+      wears: 'santaHat',
+      frames: times(8, (i) => F(200, { eyes: i > 5 ? 'happy' : 'open', mouth: 'smile', ex: snowAt(i) })),
     },
     {
       id: 'party',
       when: { season: ['birthday', 'newyear'] },
-      frames: times(6, (i) => F(180, { eyes: 'happy', mouth: 'grin', dy: i % 2 ? -1 : 0, ex: ['partyHat', 'partyPom', 'armsUp', ...confettiAt(i)] })),
+      wears: 'partyHat',
+      frames: times(6, (i) => F(180, { eyes: 'happy', mouth: 'grin', dy: i % 2 ? -1 : 0, ex: ['armsUp', ...confettiAt(i)] })),
     },
   ].map((c) => ({ kind: 'fidget', weight: 6, ...c }));
 
@@ -1137,6 +1123,28 @@
   const inFace = ([x, y]) => x >= 3 && x <= 8 && y >= 3 && y <= 8;
 
   const byId = (list, id) => list.find((v) => v.id === id);
+
+  // The half-cell ring around rectangles, and under them unless they let it show through, where it falls off the
+  // body: on a ground that needs Bit's outline (outlineFor) what it wears or holds gets the same one, or a white
+  // shoe is lost on a white page.
+  function ring(rects, fill) {
+    if (!fill || !rects.length) return [];
+    const on = new Set();
+    for (const r of rects) {
+      for (let y = Math.round(r.y * 2); y < Math.round((r.y + r.h) * 2); y++) {
+        for (let x = Math.round(r.x * 2); x < Math.round((r.x + r.w) * 2); x++) on.add(`${x},${y}`);
+      }
+    }
+    const around = new Set();
+    for (const at of on) {
+      const [x, y] = at.split(',').map(Number);
+      for (const [i, j] of [[x, y], [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
+        if (!inBody([Math.floor(i / 2), Math.floor(j / 2)]) && j < FLOOR_ROW * 2) around.add(`${i},${j}`);
+      }
+    }
+    const { o } = rects[0];
+    return [...around].filter((at) => o === 1 || !on.has(at)).map((at) => { const [x, y] = at.split(',').map(Number); return { x: x / 2, y: y / 2, w: 0.5, h: 0.5, fill, o }; });
+  }
   const cellRects = (cells, fill, o = 1) => cells.map(([x, y]) => ({ x, y, w: 1, h: 1, fill, o }));
 
   function markings(pattern, roleColor, pal) {
@@ -1173,31 +1181,54 @@
    * the body, `face` over the face (glasses), the rest over the body. Off the
    * body, a home goes behind everything, a ride under the feet (`lift`: the rows
    * Bit stands on it) and a prop on the floor beside it; a move draws nothing on
-   * Bit (its cells are the bits that fly, bit-companion/warp.js). `box` (cell
-   * edges) lets bit.js set an item down in a clip it would not fit. */
+   * Bit (its cells are the bits that fly, bit-companion/warp.js). Its shoes come
+   * first: what hangs at its neck falls over them. `box` (cell edges) lets bit.js set an item down in a clip it would not fit; `raise` is
+   * how far a hat lifts the antenna's tip, so it stands on top of it, and `tip`
+   * the tip up there, boxed like an item. With an `outline` each has its ring,
+   * but the home, which is a ground itself. */
   const OFF_BODY = { home: 'home', ride: 'ride', prop: 'prop' };
   const MAX_LIFT = 2;
-  function wornItems(items, pal) {
-    return (items || []).filter((item) => item.slot !== 'move').map((item) => {
-      const out = { id: item.id, slot: item.slot, behind: [], over: [], face: [], home: [], ride: [], prop: [], lift: 0 };
+  const ANTENNA = { x: 6, top: 0 };
+  const onHat = ({ x0, x1, y0 }, raise) => ({ id: `tip ${x0} ${x1} ${y0 - raise}`, slot: 'head', box: { x0, x1, y0: y0 - raise } });
+  const shoesFirst = (a, b) => Number(b.slot === 'feet') - Number(a.slot === 'feet');
+  function wornItems(items, pal, outline, tip) {
+    return (items || []).filter((item) => item.slot !== 'move').sort(shoesFirst).map((item) => {
+      const out = { id: item.id, slot: item.slot, behind: [], over: [], face: [], home: [], ride: [], prop: [], lift: 0, raise: 0 };
       const slotLayer = OFF_BODY[item.slot] || (item.slot === 'back' ? 'behind' : item.slot === 'face' ? 'face' : 'over');
-      const cells = [];
-      for (const part of item.layers) {
-        const unit = unitCells(part.cells);
-        cells.push(...unit);
-        out[(!OFF_BODY[item.slot] && part.layer) || slotLayer].push(...cellRects(unit, resolveFill(part.fill, pal), part.o == null ? 1 : part.o));
+      const all = [];
+      for (const part of item.fine || item.layers) {
+        const fill = resolveFill(part.fill, pal);
+        const rects = part.cells.map(([x, y, w = 1, h = 1]) => ({ x, y, w, h, fill, o: part.o == null ? 1 : part.o }));
+        all.push(...rects);
+        out[(!OFF_BODY[item.slot] && part.layer) || slotLayer].push(...rects);
       }
-      const xs = cells.map((c) => c[0]);
-      out.box = { x0: Math.min(...xs), x1: Math.max(...xs) + 1, y0: Math.min(...cells.map((c) => c[1])) };
+      for (const layer of ['behind', 'over', 'face', 'ride', 'prop']) if (out[layer].length) out[layer].unshift(...ring(out[layer], outline));
+      const top = (rects) => Math.min(...rects.map((r) => r.y));
+      out.box = { x0: Math.min(...all.map((r) => r.x)), x1: Math.max(...all.map((r) => r.x + r.w)), y0: top(all) };
       if (item.slot === 'ride') out.lift = Math.min(MAX_LIFT, Math.max(0, FLOOR_ROW - out.box.y0));
+      if (item.slot === 'head') out.raise = Math.max(0, ANTENNA.top - top(all.filter((r) => r.x < ANTENNA.x + 1 && r.x + r.w > ANTENNA.x)));
+      if (out.raise) out.tip = onHat(tip.box, out.raise);
       return out;
     });
   }
 
-  function outlineFor(pal, background) {
+  // The antenna's tip: `stem` with its ring under it, the cells that light up, and its box for bit.js.
+  function tipOf(tip, pal, outline) {
+    const cells = unitCells([...tip.stem, ...tip.light]);
+    const xs = cells.map((c) => c[0]);
+    return {
+      stem: [...ring(cellRects(cells, pal.body), outline), ...cellRects(unitCells(tip.stem), pal.body)],
+      light: unitCells(tip.light),
+      box: { x0: Math.min(...xs), x1: Math.max(...xs) + 1, y0: Math.min(...cells.map((c) => c[1])) },
+    };
+  }
+
+  // On a light ground a dressed Bit always has its outline: what it wears may be white.
+  function outlineFor(pal, background, dressed) {
     if (!/^#[0-9a-f]{6}$/i.test(background || '')) return null;
-    if (color.contrast(pal.body, background) >= OUTLINE_BELOW) return null;
-    return color.luminance(background) > 0.4 ? pal.line : pal.cream;
+    const light = color.luminance(background) > 0.4;
+    if (!(light && dressed) && color.contrast(pal.body, background) >= OUTLINE_BELOW) return null;
+    return light ? pal.line : pal.cream;
   }
 
   /**
@@ -1209,44 +1240,628 @@
   function lookOf(g, opts = {}) {
     const pal = genome.palette(g.palette);
     if (!pal) throw new Error(`Unknown Bit palette: ${g.palette}`);
-    const tip = byId(G.TIPS, g.tip) || G.TIPS[0];
+    const outline = outlineFor(pal, opts.background, !!opts.worn?.length);
+    const tip = tipOf(byId(G.TIPS, g.tip) || G.TIPS[0], pal, outline);
+    const dress = (items) => wornItems(items, pal, outline, tip);
+    const puts = new Map(); // what a clip puts on it, got ready once
     return Object.freeze({
       body: pal.body,
       accent: pal.accent,
       marks: [...markings(byId(G.PATTERNS, g.pattern), g.patternColor, pal), ...shine(g.shiny)],
-      tip: { stem: cellRects(unitCells(tip.stem), pal.body), light: unitCells(tip.light) },
+      tip,
       eyes: eyeColor(g.eyes),
       cheeks: cheeks(g.cheeks, pal),
-      worn: wornItems(opts.worn, pal),
-      outline: outlineFor(pal, opts.background),
+      worn: dress(opts.worn),
+      wear: (item) => puts.get(item) || puts.set(item, dress([item])[0]).get(item),
+      ringed: (rects) => [...ring(rects, outline), ...rects],
+      outline,
     });
   }
 
-  return { lookOf, unitCells, inBody, inFace };
+  return { lookOf, ring, unitCells, inBody, inFace };
 });
 
-// ---- bit-wardrobe.js
+// ---- bit-art-head.js
 ;((root, factory) => {
   'use strict';
   const mod = factory();
   if (typeof module === 'object' && module.exports) module.exports = mod;
   root.Xenon = root.Xenon || {};
-  root.Xenon.bitWardrobe = mod;
+  root.Xenon.bitArtHead = mod;
 })(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   'use strict';
 
-  /* What a personal Bit can wear, as plain data on Bit's 12x12 grid. A fill is '#rrggbb' or a
-   * role of the Bit's own palette ('body', 'accent', 'shadow', 'cream', 'line', 'ink'), so the
-   * same beanie looks different on every Bit. One item per slot; `back` is drawn behind the
-   * body, the rest over it, face items under the eyes so Bit always looks out (a part may set
-   * `layer` itself). Every item keeps the antenna (x 6, y <= 1) and its tip visible (the tip
-   * shows mood), stays above the floor and fits every mood pose (where a big move such as
-   * moonwalk would take it off the stage, x -3..14 y -5..12, bit.js sets it down for that
-   * clip), and has no hearts, confetti or glows: validate() and the Bit Lab check it. Ids are
+  /* What Bit wears on its head, drawn by hand: a letter is a colour (bit-wardrobe.js INKS) and two letters
+   * make a cell, so a thing has twice the detail of the body and is known by its outline. `at` is where the
+   * first letter sits, in cells. The head's top row is y 2, its antenna x 6; a hat ends by y 3, above the
+   * brows, and may cover the antenna: its tip then sits on top of the hat (bit.js). */
+  return {
+    // Knitted, with a ribbed cuff: the antenna's light is its pompom.
+    beanie: { at: [1.5, -1], rows: [
+      '......oOOOOo......',
+      '....oOOOOOOOOo....',
+      '...oOOOOOOOOOOo...',
+      '..oEEEEEEEEEEEEo..',
+      '..oOOOOOOOOOOOOo..',
+      '.oOoOoOoOoOoOoOoO.',
+      '.oOoOoOoOoOoOoOoO.',
+      '.oOoOoOoOoOoOoOoO.',
+    ] },
+    // Its peak points to the side.
+    cap: { at: [2, -0.5], rows: [
+      '......rRRRRr..........',
+      '...rRRRRRRRRRRr.......',
+      '..rRRRWWWWRRRRRr......',
+      '..RRRWWRRWWRRRRR......',
+      '.rRRRRWWWWRRRRRRr.....',
+      '.rRRRRRRRRRRRRRRRRRRR.',
+      '.rrrrrrrrrrrrrRRRRRRRR',
+    ] },
+    nightcap: { at: [1.5, -1], rows: [
+      '......bbBBBBbb........',
+      '....bBBBBBBYBBBBb.....',
+      '...bBYBBBBBBBBBBBb....',
+      '..bBBBBBYBBBBYbbBBb...',
+      '..bBBBBBBBBBBBb.bBBb..',
+      '.WWWWWWWWWWWWWWW.bWWW.',
+      'WWwWWWwWWWwWWWwWWWWWWW',
+      '.wwwwwwwwwwwwwww..WWW.',
+    ] },
+    // A band round its head for who gives it all, its tails flying from the knot.
+    headband: { at: [1.5, 1.5], rows: [
+      '......................RRR',
+      '.RRRRRRRRRRRRRRRRR.rRRRRr',
+      '.RRRRRRRRRRRRRRRRRrRRRr..',
+      '.rrrrrrrrrrrrrrrrrrRRRR..',
+      '..................rr.rRRr',
+      '.......................rR',
+    ] },
+    flower: { at: [7, -1], rows: [
+      '..PPP.PPP.',
+      '.PPPPPPPPP',
+      '.PPPpYYpPP',
+      '..PpYOOYp.',
+      '.PPpYOOYpP',
+      'PPPPpYYpPP',
+      'PPPPPpPPPP',
+      '.PP.PPP.P.',
+    ] },
+    headset: { at: [0.5, 0], rows: [
+      '......sSSSSSSSSs......',
+      '....sSSSSSSSSSSSSs....',
+      '...sSSs........sSSs...',
+      '..sSs............sSs..',
+      '..sS..............Ss..',
+      '..sS..............Ss..',
+      '.sSSs............sSSs.',
+      'sSCCs............sCCSs',
+      'sSCCs............sCCSs',
+      'sSCCs............sCCSs',
+      'sSCCs............sCCSs',
+      'sSCCs............sCCSs',
+      '.sSSs............sSSs.',
+      '..s...................',
+      '..ss..................',
+      '...ssss...............',
+      '......RR..............',
+    ] },
+    // Wired: the white wires meet on its chest.
+    earbuds: { at: [1.5, -1], rows: [
+      '..................VVVV',
+      '..................V..V',
+      '..................V..V',
+      '.................VV.VV',
+      '.................VV.VV',
+      '......................',
+      '......................',
+      '......................',
+      '.WW............WW.....',
+      'WWW............WWW....',
+      'WWw............wWW....',
+      '.WW............WW.....',
+      '..W............W......',
+      '..W............W......',
+      '..W............W......',
+      '..W...........WWWWWW..',
+      '..W...........WccccW..',
+      '..W...........WcCCcW..',
+      '...W..........WWWWWW..',
+      '....WWWWWWWWWWWWwwWW..',
+      '..............WWwwWW..',
+      '..............wWWWWw..',
+    ] },
+    bandana: { at: [1.5, -0.5], rows: [
+      '......bBBBBb............',
+      '...bBBBWBBBBWBBb........',
+      '..bBBBWBWBBWBWBBb.......',
+      '..BBBBBWBBBBWBBBB.......',
+      '.bBBBBBBBBBBBBBBBb.bBBb.',
+      '.WBWBWBWBWBWBWBWBWbBBBBb',
+      '.bbbbbbbbbbbbbbbbbBBbb..',
+      '..................bBBBb.',
+      '...................bBBb.',
+    ] },
+    bucketHat: { at: [1, -1], rows: [
+      '.....GGGGGGGGGG.....',
+      '....GGGGGGGGGGGG....',
+      '....GGgGGGGGGGGG....',
+      '....GGGGGGGGGGGG....',
+      '....gggggggggggg....',
+      '...GGGGGGGGGGGGGG...',
+      '.GGgGgGgGgGgGgGgGGG.',
+      'GGGGGGGGGGGGGGGGGGGG',
+      'gggg............gggg',
+    ] },
+    bow: { at: [0.5, -0.5], rows: [
+      'PPP.....PPP',
+      'PPPPP.PPPPP',
+      'PHHPPpPPHHP',
+      'PHPPpPpPPHP',
+      'PPPPpPpPPPP',
+      'PPPPPpPPPPP',
+      'pPPPp.pPPPp',
+      'ppp.....ppp',
+    ] },
+    beret: { at: [0.5, -0.5], rows: [
+      '........rr..........',
+      '....rrrRRRRRRrrr....',
+      '..rRRRRRRRRRRRRRr...',
+      '.rRPRRRRRRRRRRRRRr..',
+      'rRPRRRRRRRRRRRRRRr..',
+      'rRRRRRRRRRRRRRRRr...',
+      '.rrrrrrrrrrrrrrr....',
+    ] },
+    seedling: { at: [1, -1], rows: [
+      '.ggg......',
+      'gGGGg..gg.',
+      'gGGGGggGGg',
+      '.gGGggGGGg',
+      '..gggGGGg.',
+      '.....Ggg..',
+      '....nGNn..',
+      '....NNNNn.',
+    ] },
+    goggles: { at: [1.5, 0], rows: [
+      '...yYYYYy..yYYYYy...',
+      '..yYcccCYyyYcccCYy..',
+      'nnYcWWCCCYYcWWCCCYnn',
+      'NNYcWCCCCYYcWCCCCYNN',
+      'nnYCCCCcCYYCCCCcCYnn',
+      '..yYCCCCYyyYCCCCYy..',
+      '...yyyyyy..yyyyyy...',
+    ] },
+    topHat: { at: [1, -1], rows: [
+      '....sSSSSSSSSSSs....',
+      '....sSLSSSSSSSSs....',
+      '....sSLSSSSSSSSs....',
+      '....sSLSSSSSSSSs....',
+      '....rRRRRRRRRRRr....',
+      '....rRRRRRRRRRRr....',
+      'sSSSSSSSSSSSSSSSSSSs',
+      '.ssssssssssssssssss.',
+    ] },
+    santaHat: { at: [1.5, -1], rows: [
+      '......rrRRRRRrr.........',
+      '....rRRRRRRRRRRRr.......',
+      '...rRRRRRRRRRRRRRRr.....',
+      '..rRRRRRRRRRRRrrRRRr....',
+      '..rRRRRRRRRRRRRr.rRRWW..',
+      '.WWWWWWWWWWWWWWWW.WWWWW.',
+      'WWWwWWWwWWWwWWWwWWWWWWW.',
+      '.wwwwwwwwwwwwwwww..WWW..',
+    ] },
+    antlers: { at: [-0.5, -2], rows: [
+      '.TT...TT..........TT...TT.',
+      '.NN...NN..........NN...NN.',
+      '.NNN..NN..........NN..NNN.',
+      '..NNN.NNNN......NNNN.NNN..',
+      '...NNNNNN........NNNNNN...',
+      '.....nNNN........NNNn.....',
+      '......nNNN......NNNn......',
+      '.......nNN......NNn.......',
+      '.......nNN......NNn.......',
+    ] },
+    witchHat: { at: [0, -2], rows: [
+      '...vvvv.................',
+      '..vVVVVvv...............',
+      '..vvvVVVVv..............',
+      '.....vVVVVVv............',
+      '......vVVVVVVVv.........',
+      '......vVVVVVVVVv........',
+      '.....oOOOYYYYOOOo.......',
+      '.....oOOOYvvYOOOOo......',
+      '.vvVVVVVVYYYYVVVVVVVvvv.',
+      'vvvvvvvvvvvvvvvvvvvvvvvv',
+    ] },
+    // A paper cone in stripes: the antenna's light is its tuft.
+    partyHat: { at: [3, -1.5], rows: [
+      '......PP......',
+      '.....pPPB.....',
+      '....pPPBBB....',
+      '....PPBBBP....',
+      '...PPBBBPPP...',
+      '..pPBBBPPPBB..',
+      '..PBBBPPPBBB..',
+      '.WWPWWPWWPWWP.',
+      '.ww.ww.ww.ww..',
+    ] },
+  };
+});
+
+// ---- bit-art-body.js
+;((root, factory) => {
+  'use strict';
+  const mod = factory();
+  if (typeof module === 'object' && module.exports) module.exports = mod;
+  root.Xenon = root.Xenon || {};
+  root.Xenon.bitArtBody = mod;
+})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+  'use strict';
+
+  /* What Bit wears over its eyes, at its neck, on its back and on its feet (bit-art-head.js says how a
+   * drawing reads). The eyes move in x 3..9, y 4..6, the mouth in y 7..9, the feet are x 3..5 and 7..9.
+   * What hangs at its neck starts at its sides and meets under the mouth, from y 9: closer, a scarf reads as
+   * lips and a tie as a tongue. It falls over the shoes, so those keep to the sides of the middle. */
+  return {
+    glasses: { at: [1.5, 3], rows: [
+      '...KKKKK..KKKKK...',
+      '..KWWWWWKKWWWWWK..',
+      '.KKWWWWWKKWWWWWKK.',
+      '.K.KWWWWKKWWWWK.K.',
+      '..KWWWWWKKWWWWWK..',
+      '..KWWWWWKKWWWWWK..',
+      '..KWWWWWKKWWWWWK..',
+      '...KKKKK..KKKKK...',
+    ] },
+    monocle: { at: [5.5, 3], rows: [
+      '..yYYYYy..',
+      '.YYWWWWYY.',
+      'yYWWWWWWYy',
+      'YYWWWWWWYY',
+      'YYWWWWWWYY',
+      'yYWWWWWWYy',
+      '.YYWWWWYY.',
+      '..yYYYYyY.',
+      '........y.',
+      '........Y.',
+      '........y.',
+      '........Y.',
+      '........y.',
+    ] },
+    scarf: { at: [-1.5, 7.5], rows: [
+      '......RRW............WRR',
+      '......RRWW..........WWRR',
+      '......RRWWR........RWWRR',
+      '..RRRRRRWWRRRRWWRRRRWWRR',
+      'RWWRRRRrwwrrrrwwrrrrwwrr',
+      'RWWRRRr.................',
+      'W.WRr...................',
+    ] },
+    bowtie: { at: [2.5, 8.5], rows: [
+      'RRR........RRR',
+      'RPRRR.HH.RRRPR',
+      'RPRRRRHHRRRRPR',
+      'RRR........RRR',
+    ] },
+    // Gold, on a ribbon that comes down the sides.
+    medal: { at: [2, 7], rows: [
+      'BW............WB',
+      'BW............WB',
+      'bBW..........WBb',
+      '.BBW........WBB.',
+      '..bBWyYYYYyWBb..',
+      '....yYYOOYYy....',
+      '....YYOOOOYY....',
+      '....yYYYYYYy....',
+    ] },
+    kerchief: { at: [2, 8.5], rows: [
+      'RRWR........RWRR',
+      'RRRRWRRRRRRWRRRR',
+      '....rRRRRRRr....',
+      '.....rWRRWr.....',
+      '......rRRr......',
+    ] },
+    collar: { at: [2, 8.5], rows: [
+      'RRRR........RRRR',
+      'RRRRRRRRRRRRRRRR',
+      '.rrrrryYYyrrrrr.',
+      '.....yYYYYy.....',
+      '.....yYnnYy.....',
+    ] },
+    tie: { at: [2, 8], rows: [
+      'WW............WW',
+      'WWWW........WWWW',
+      '.WWWWWBBBBWWWWW.',
+      '.wwwWWbBBbWWwww.',
+      '......BBWB......',
+      '......BWBb......',
+    ] },
+    lei: { at: [1, 7], rows: [
+      '.PP..............PP.',
+      'PYYP............PYYP',
+      'PYYP............PYYP',
+      '.PPWW..........WWPP.',
+      '..WYYW..gPPg..WYYW..',
+      '..WYYWggPYYPggWYYW..',
+      '...WW...PYYP...WW...',
+      '.........PP.........',
+    ] },
+    backpack: [
+      { at: [0, 2.5], layer: 'behind', rows: [
+        '..oooooooooooooooooooo..',
+        '.oOOOOOOOOOOOOOOOOOOOOo.',
+        '.oOOOOOOOOOOOOOOOOOOOOo.',
+        '.oOOOOOOOOOOOOOOOOOOOOo.',
+        '.oOOOOOOOOOOOOOOOOOOOOo.',
+        '.oOOOOOOOOOOOOOOOOOOOOo.',
+        '.ooooOOOOOOOOOOOOOOoooo.',
+        'oYYYoOOOOOOOOOOOOOOoYYYo',
+        'oYYYoOOOOOOOOOOOOOOoYYYo',
+        'ooooOOOOOOOOOOOOOOOOoooo',
+        'oOOOoOOOOOOOOOOOOOOoOOOo',
+        'oOOOoOOOOOOOOOOOOOOoOOOo',
+        'oOOOoOOOOOOOOOOOOOOoOOOo',
+        '.oooooooooooooooooooooo.',
+      ] },
+      { at: [2.5, 2], layer: 'over', rows: [
+        '.nN........Nn.',
+        'nN..........Nn',
+        'nN..........Nn',
+        'nN..........Nn',
+        'nN..........Nn',
+        'nN..........Nn',
+        'nN..........Nn',
+        'YY..........YY',
+        'YY..........YY',
+        'nN..........Nn',
+        'nN..........Nn',
+        'nN..........Nn',
+        '.nN........Nn.',
+      ] },
+    ],
+    guitar: { at: [-2.5, -1], rows: [
+      '...NNN......',
+      '..LNNNL.....',
+      '..LNNNL.....',
+      '...NNN......',
+      '....Nn......',
+      '....Nn......',
+      '....LL......',
+      '....Nn......',
+      '....Nn......',
+      '....LL......',
+      '....Nn......',
+      '....Nn......',
+      '.rr.Nn.rr...',
+      '.rRrNnrRRr..',
+      '.rRRNnRRRr..',
+      '..rRNnRRr...',
+      '..rRKKWRr...',
+      '.rRWKKWWRr..',
+      '.rRWLLWWRr..',
+      '.rRRLLWRRr..',
+      '.rRRRRRRRr..',
+      '..rrrrrrr...',
+    ] },
+    // Blue: what goes at the neck, right above them, is mostly red.
+    sneakers: { at: [1.5, 9], rows: [
+      '...BBBBB..BBBBB...',
+      '..BBWBWB..BWBWBB..',
+      '.WWBBBBB..BBBBBWW.',
+      '.WWWWWWW..WWWWWWW.',
+    ] },
+    boots: { at: [1.5, 8.5], rows: [
+      '...TTTTT..TTTTT...',
+      '...nNYYN..NYYNn...',
+      '...nNNNN..NNNNn...',
+      '..nNNYYN..NYYNNn..',
+      '.KKKKKKK..KKKKKKK.',
+    ] },
+    // Two bunnies.
+    slippers: { at: [1, 7.5], rows: [
+      '.PP..PP......PP..PP.',
+      '.PH..HP......PH..HP.',
+      '.PH..HP......PH..HP.',
+      'PHHHHHHP....PHHHHHHP',
+      'HHKHHKHH....HHKHHKHH',
+      'HHHPPHHH....HHHPPHHH',
+      'PPPPPPPP....PPPPPPPP',
+    ] },
+    rainBoots: { at: [1.5, 8.5], rows: [
+      '..YYYY......YYYY..',
+      '..yyyy......yyyy..',
+      '..YHYYY....YYYHY..',
+      '.YYYYYY....YYYYYY.',
+      '.yyyyyy....yyyyyy.',
+    ] },
+  };
+});
+
+// ---- bit-art-hand.js
+;((root, factory) => {
+  'use strict';
+  const mod = factory();
+  if (typeof module === 'object' && module.exports) module.exports = mod;
+  root.Xenon = root.Xenon || {};
+  root.Xenon.bitArtHand = mod;
+})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+  'use strict';
+
+  /* What Bit holds, and its house (bit-art-head.js says how a drawing reads). A thing is held on Bit's right by
+   * a little arm of its own colour ('@') at x 10, y 6; the house fills the stage behind it, in quieter colours
+   * of its own, so Bit stands out in its doorway. */
+  const HUT = {
+    M: '#b4573f', m: '#97432f', d: '#7a3425', Q: '#8d5a48', q: '#74463a', // roof, chimney
+    A: '#7d583f', a: '#694732', F: '#a37a54', D: '#2b211c', t: '#8a5f3d', l: '#8b8178', // walls, frames, the dark inside
+    Y: '#ffd77a', g: '#4f9a55', P: '#ff9cc0', W: '#fff3dc', // lit windows, flowers
+  };
+  return {
+    mug: { at: [10, 4], rows: [
+      '.WWWWW..',
+      '.nnnnn..',
+      '.WwWWWWW',
+      '@WwWWW.W',
+      '@WwWWW.W',
+      '.WwWWWWW',
+      '.WWWWW..',
+      '.wwwww..',
+    ] },
+    camera: { at: [10, 4], rows: [
+      '.SSS.RR.',
+      'LLLLLLLL',
+      'KKKwwKKK',
+      '@KwccwKK',
+      '@KwcCwKK',
+      'KKKwwKKK',
+      'KKKKKKKK',
+      'LLLLLLLL',
+    ] },
+    lollipop: { at: [10, 1], rows: [
+      '..RRRR..',
+      '.RWWWWR.',
+      'RWRRRRWR',
+      'RWRWWRWR',
+      'RWRWRRWR',
+      'RWRRWWRR',
+      '.RWRRRR.',
+      '..RRRR..',
+      '...WW...',
+      '...WW...',
+      '@@@WW...',
+      '@@@WW...',
+      '...WW...',
+      '...ww...',
+    ] },
+    book: { at: [10, 4], rows: [
+      '.bBBBBBB',
+      '.bBBBBBB',
+      '.bBYYYYB',
+      '.bBYBBYB',
+      '@bBYYYYB',
+      '@bBBBBBB',
+      '.bBBBBBB',
+      '.bBBBBBB',
+      '.bWWWWWW',
+      '.bbbbRbb',
+      '.....R..',
+    ] },
+    gamepad: { at: [10, 5], rows: [
+      '..SSSSS.',
+      '.SWSSSRS',
+      '@WWWSYSG',
+      '@SWSSSBS',
+      '.SSSSSSS',
+      '.SSs.sSS',
+      '.Ss...sS',
+    ] },
+    balloon: { at: [10, -2], rows: [
+      '.rRRRr..',
+      'rRWRRRr.',
+      'RWRRRRR.',
+      'RRRRRRR.',
+      'RRRRRRR.',
+      'rRRRRRr.',
+      '.rRRRr..',
+      '..rRr...',
+      '...r....',
+      '...L....',
+      '..L.....',
+      '..L.....',
+      '...L....',
+      '...L....',
+      '..L.....',
+      '..L.....',
+      '@@@.....',
+      '@@@.....',
+    ] },
+    pumpkin: { at: [10, 3.5], rows: [
+      '....gg..',
+      '...gG...',
+      '.oOooOo.',
+      'oOoOOoOo',
+      'OKOOOOKO',
+      'OKKOOKKO',
+      'OOOOOOOO',
+      'OKOKKOKO',
+      'oOKKKKOo',
+      '.oOooOo.',
+    ] },
+    iceCream: { at: [10, 1.5], rows: [
+      '...RR...',
+      '...RR...',
+      '..PPPP..',
+      '.PPHPPP.',
+      '.PPPPPP.',
+      '.EEEEEE.',
+      '.EEEEEE.',
+      '.tTtTtT.',
+      '@@TtTt..',
+      '@@tTtT..',
+      '...Tt...',
+      '...tT...',
+      '...t....',
+    ] },
+    hut: { at: [-3, -4], inks: HUT, rows: [
+      '................dMmd....QQQQQQQ.....',
+      '..............dMMmmMMd...qqqqq......',
+      '............dMMmMMMMMmMd.qqqqq......',
+      '..........dMMMmmMMMMmmMMMdQQQQ......',
+      '........dMMMmMMMMMmMMMMMmMMdqq......',
+      '......dMMMMmmMMMMmmMMMMmmMMMMd......',
+      '....dMMMMmMMMMMmMMMMMmMMMMMmMMMd....',
+      '..dmMMMMmmMMMMmmMMMMmmMMMMmmMMMMmd..',
+      'dMMMMMmMMMMMmMMMMMmMMMMMmMMMMMmMMMMd',
+      'dMMMMmmMMMMmmMMMMmmMMMMmmMMMMmmMMMMd',
+      'dddddddddddddddddddddddddddddddddddd',
+      '..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..',
+      '..AAAAAAAAFFFFFFFFFFFFFFFFAAAAAAAA..',
+      '..aaaaaaaFFFFFFFFFFFFFFFFFFaaaaaaa..',
+      '..AAAAAAAFFDDDDDDDDDDDDDDFFAAAAAAA..',
+      '..AFFFFFAFDDDDDDDDDDDDDDDDFAFFFFFA..',
+      '..AFYFYFAFDDDDDDDDDDDDDDDDFAFYFYFA..',
+      '..aFYFYFaFDDDDDDDDDDDDDDDDFaFYFYFa..',
+      '..AFFFFFAFDDDDDDDDDDDDDDDDFAFFFFFA..',
+      '..AFYFYFAFDDDDDDDDDDDDDDDDFAFYFYFA..',
+      '..AFFFFFAFDDDDDDDDDDDDDDDDFAFFFFFA..',
+      '..PgWgPgaFDDDDDDDDDDDDDDDDFaPgWgPg..',
+      '..ttttttAFDDDDDDDDDDDDDDDDFAtttttt..',
+      '..ttttttAFDDDDDDDDDDDDDDDDFAtttttt..',
+      '..AAAAAAAFDDDDDDDDDDDDDDDDFAAAAAAA..',
+      '..aaaaaaaFDDDDDDDDDDDDDDDDFaaaaaaa..',
+      '..AAAAAAAFDDDDDDDDDDDDDDDDFAAAAAAA..',
+      '..AAAAAAAFDDDDDDDDDDDDDDDDFAAAAAAA..',
+      '..AAAAAAAFDDDDDDDDDDDDDDDDFAAAAAAA..',
+      '..aaaaaallllllllllllllllllllaaaaaa..',
+    ] },
+  };
+});
+
+// ---- bit-wardrobe.js
+;((root, factory) => {
+  'use strict';
+  const node = typeof module === 'object' && module.exports;
+  const art = node
+    ? { ...require('./bit-art-head.js'), ...require('./bit-art-body.js'), ...require('./bit-art-hand.js') }
+    : { ...root.Xenon.bitArtHead, ...root.Xenon.bitArtBody, ...root.Xenon.bitArtHand };
+  const mod = factory(art);
+  if (node) module.exports = mod;
+  root.Xenon = root.Xenon || {};
+  root.Xenon.bitWardrobe = mod;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (ART) => {
+  'use strict';
+
+  /* What a personal Bit can wear, as plain data on Bit's 12x12 grid, in half cells: drawn twice as fine as
+   * the body and in a thing's own colours, so it is known at a glance on any Bit (bit-art-*.js). A fill is
+   * '#rrggbb' or a role of the Bit's own palette ('body', 'accent', 'shadow', 'cream', 'line', 'ink').
+   * One item per slot; `back` is drawn behind the body, the rest over it, face items under the eyes so
+   * Bit always looks out (a part may set `layer` itself). A hat may cover the antenna: its tip, which
+   * shows the mood, is always drawn on top (bit.js). Every item stays above the floor and fits every mood
+   * pose (where a big move such as moonwalk would take it off the stage, x -3..15 y -5..12, bit.js sets it
+   * down for that clip), and has no hearts, confetti or glows: validate() and the Bit Lab check it. Ids are
    * permanent (owned items are stored by id). A season item has its season (SEASONS) and a shop
    * item its fixed price in Sparks. A supporters' item (its month 'YYYY-MM', one a month) and any
-   * newer shop item come from the hub (addItems); both are kept through the hub's key
-   * entryOf(item) (server/bit/keep.js).
+   * newer shop item come from the hub (addItems), in half cells as `fine` beside the whole cells an
+   * older version draws (`layers`); both are kept through the hub's key entryOf(item) (server/bit/keep.js).
    * Beyond the body, four more places (PLACES), one thing each: a ride under its feet (Bit stands
    * on it), a prop on the floor beside it, its home behind everything, and a move: how it
    * teleports, whose cells are the bits that fly (MOVE_BASES, params). */
@@ -1254,27 +1869,71 @@
   const SLOTS = Object.freeze(['head', 'face', 'neck', 'back', 'feet', 'hand']);
   const PLACES = Object.freeze([...SLOTS, 'ride', 'prop', 'home', 'move']);
   const MOVE_BASES = Object.freeze(['crumble', 'beam', 'packet', 'glitch']); // the teleports of warp.js a move builds on
-  // Where each place's cells may go, [x0, x1, y0, y1]: the stage for the body, the two rows a ride
+  // Where each place may draw, as edges [x0, x1, y0, y1]: the stage for the body, the two rows a ride
   // lifts Bit by, a move's bits in a 5x5 box. A prop also stays off the body's columns.
-  const BOUNDS = Object.freeze({ ride: [-3, 14, 9, 10], move: [0, 4, 0, 4] });
-  const STAGE = [-3, 14, -5, 10];
+  const BOUNDS = Object.freeze({ ride: [-3, 15, 9, 11], move: [0, 5, 0, 5] });
+  const STAGE = [-3, 15, -5, 11];
+  const BESIDE = [2, 10];
   const CELLS_MAX = Object.freeze({ home: 288, move: 25 }); // a hub item's cells; a home fills the stage
   const maxCells = (slot) => CELLS_MAX[slot] || 160;
+  const HALF = 0.5; // what Bit wears is drawn twice as fine as Bit
+  const ANTENNA = 6; // its column
+  const EYES = [4, 7]; // the column of each, open: a cell wide, from y 4
   const SOURCES = Object.freeze(['trait', 'season', 'supporter', 'shop', 'founder']);
-  const SLATE = '#3b4250';
-  const WHITE = '#f0f3f1';
-  const GOLD = '#ffd75e';
-  const PINK = '#ff8fa3';
-  const RED = '#ff5a6e';
-  const BROWN = '#8a5a3b';
-  const LEAF = '#6fcf73';
-  const ORANGE = '#ff8c2e';
-  /** @typedef {{ id: string, slot: string, source: string, season?: string, month?: string, price?: number, layers: readonly object[], names?: Record<string, string>, offered?: boolean }} WardrobeItem */
-  /** @type {(id: string, slot: string, source: string, layers: object[], extra?: { season?: string, month?: string, price?: number }) => Readonly<WardrobeItem>} */
-  const I = (id, slot, source, layers, extra = {}) => Object.freeze({ id, slot, source, ...extra, layers: Object.freeze(layers) });
+  // The letters of a drawing (bit-art-*.js): a capital is the colour, its small letter the same in the shade.
+  const INKS = Object.freeze({
+    K: '#20242f', S: '#566178', s: '#363e50', L: '#a9b4c6', W: '#ffffff', w: '#c3ccd8', // black, slate, steel, white
+    R: '#ee4b52', r: '#a3263c', P: '#ff9cc0', p: '#d8608f', H: '#ffd9e6', // red, pink, the light on them
+    O: '#ff9433', o: '#c4571a', Y: '#ffd44f', y: '#c98a1c', // orange, gold
+    G: '#62c96b', g: '#2c8449', C: '#5fd6e0', c: '#2588a6', // green, glass and teal
+    B: '#4f8ff0', b: '#2a56ab', V: '#9268e0', v: '#5836a0', I: '#9ccfff', // blue, violet, ice
+    N: '#a4673a', n: '#6b3e23', T: '#eab676', t: '#b9803f', E: '#f7e8c6', e: '#cdb387', // brown, tan, cream
+    '@': 'body',
+  });
+
+  // The rectangles that cover the '#' of `rows`, two letters to a cell: runs along a row, the same run on the
+  // next one joined to it.
+  function covering(rows, [x, y]) {
+    const cells = [];
+    let above = [];
+    rows.forEach((row, j) => {
+      above = [...row.matchAll(/#+/g)].map(({ 0: run, index }) => {
+        const same = above.find((r) => r.index === index && r.length === run.length);
+        if (same) { same.cell[3] += HALF; return same; }
+        const cell = [x + index * HALF, y + j * HALF, run.length * HALF, HALF];
+        cells.push(cell);
+        return { index, length: run.length, cell };
+      });
+    });
+    return cells;
+  }
+
+  // The letters of `ink`, as '#', and those next to one that a later colour (`above`) paints over.
+  const spread = (rows, ink, above) => rows.map((row, j) => [...row].map((c, i) => {
+    const under = above.includes(c) && [row[i - 1], row[i + 1], rows[j - 1]?.[i], rows[j + 1]?.[i]].includes(ink);
+    return c === ink || under ? '#' : '.';
+  }).join(''));
+
+  /**
+   * A drawing as layers: a colour each, the one it has most of first and every other on top. A colour goes on
+   * under the ones over it where they meet: cut edge to edge, the two would show a hairline of what is behind
+   * them where a cell ends inside a pixel.
+   * @param {object|object[]} art `{ at: [x, y], rows, layer?, inks? }` with `at` in cells, or a list of them
+   */
+  function drawn(art) {
+    return [].concat(art).flatMap(({ at, rows, layer, inks = INKS }) => {
+      const count = {};
+      for (const ink of rows.join('').replaceAll('.', '')) count[ink] = (count[ink] || 0) + 1;
+      const order = Object.keys(count).sort((a, b) => count[b] - count[a]);
+      return order.map((ink, i) => ({ fill: inks[ink], ...(layer && { layer }), cells: covering(spread(rows, ink, order.slice(i + 1)), at) }));
+    });
+  }
+
+  /** @typedef {{ id: string, slot: string, source: string, season?: string, month?: string, price?: number, layers: readonly object[], fine?: readonly object[], names?: Record<string, string>, offered?: boolean }} WardrobeItem */
+  /** @type {(id: string, slot: string, source: string, extra?: { season?: string, month?: string, price?: number }) => Readonly<WardrobeItem>} */
+  const I = (id, slot, source, extra = {}) => Object.freeze({ id, slot, source, ...extra, layers: Object.freeze(drawn(ART[id])) });
   const S = (season) => ({ season });
   const P = (price) => ({ price });
-  const ARM = { fill: 'body', cells: [[10, 6]] };
 
   // When each season's items are given: [month, day] to [month, day], both kept.
   // 'birthday' is the Bit's own week, from the day it hatched (server/bit/seasons.js).
@@ -1287,162 +1946,53 @@
     birthday: null,
   });
 
+  // In this order for good: a newborn's gift is picked by its place in it (birthItem).
   const ITEMS = Object.freeze([
-    // head: around the antenna, never over it
-    I('beanie', 'head', 'shop', [
-      { fill: 'accent', cells: [[3, 1, 3], [7, 1, 2]] },
-      { fill: 'cream', cells: [[2, 2, 8]] },
-    ], P(50)),
-    I('cap', 'head', 'shop', [
-      { fill: 'accent', cells: [[3, 1, 3], [7, 1, 2], [3, 2, 6]] },
-      { fill: SLATE, cells: [[9, 2, 2]] },
-    ], P(50)),
-    I('nightcap', 'head', 'trait', [
-      { fill: '#8ab4f8', cells: [[3, 1, 3], [7, 1, 2], [2, 2, 8], [9, 1], [10, 2, 1, 2]] },
-      { fill: WHITE, cells: [[10, 4]] },
-    ]),
-    I('headband', 'head', 'trait', [{ fill: '#ff5a6e', cells: [[3, 2, 6], [9, 2], [10, 3]] }]),
-    I('flower', 'head', 'season', [
-      { fill: '#ff8fa3', cells: [[8, 0], [7, 1], [9, 1], [8, 2]] },
-      { fill: GOLD, cells: [[8, 1]] },
-    ], S('spring')),
-    I('headset', 'head', 'trait', [
-      { fill: SLATE, cells: [[3, 1, 3], [7, 1, 2], [2, 2], [9, 2], [2, 8], [3, 9]] },
-      { fill: 'accent', cells: [[1, 3, 1, 4], [10, 3, 1, 4]] },
-    ]),
-    I('earbuds', 'head', 'trait', [{ fill: WHITE, cells: [[1, 4, 1, 2], [10, 4, 1, 2]] }]),
-    // face: under the eyes
-    // round rims around each eye, open at the inner corners so they read as glasses, not a visor
-    I('glasses', 'face', 'trait', [{ fill: 'line', cells: [[4, 3], [7, 3], [3, 4, 1, 2], [8, 4, 1, 2], [5, 4, 2], [4, 6], [7, 6]] }]),
-    I('monocle', 'face', 'shop', [
-      { fill: GOLD, cells: [[6, 3, 3], [6, 6, 3], [6, 4, 1, 2], [8, 4, 1, 2]] },
-      { fill: GOLD, o: 0.7, cells: [[9, 7], [9, 8]] },
-    ], P(150)),
-    // neck
-    I('scarf', 'neck', 'season', [{ fill: 'accent', cells: [[2, 8, 8], [8, 9, 1, 2]] }], S('winter')),
-    // Two wings that flare at the tips, round a darker knot: upright bars by the mouth read as fangs.
-    I('bowtie', 'neck', 'shop', [
-      { fill: 'accent', cells: [[3, 8], [8, 8], [3, 9, 2], [7, 9, 2]] },
-      { fill: 'shadow', cells: [[5, 9, 2]] },
-    ], P(50)),
-    I('medal', 'neck', 'founder', [
-      { fill: 'accent', cells: [[4, 8], [7, 8], [5, 9, 2]] },
-      { fill: GOLD, cells: [[5, 10, 2]] },
-    ]),
-    // back: behind the body, with front straps where needed
-    I('backpack', 'back', 'trait', [
-      { fill: 'accent', cells: [[1, 4, 1, 5], [10, 4, 1, 5]] },
-      { fill: SLATE, layer: 'over', cells: [[2, 3, 1, 6], [9, 3, 1, 6]] },
-    ]),
-    // feet
-    I('sneakers', 'feet', 'shop', [
-      { fill: WHITE, cells: [[3, 10, 2], [7, 10, 2]] },
-      { fill: 'accent', cells: [[4, 10], [8, 10]] },
-    ], P(50)),
-    I('boots', 'feet', 'shop', [{ fill: '#8a5a3b', cells: [[3, 9, 2, 2], [7, 9, 2, 2]] }], P(100)),
-    // hand: held on Bit's right, with a little arm in its own colour
-    I('mug', 'hand', 'trait', [
-      { fill: 'body', cells: [[10, 6]] },
-      { fill: WHITE, cells: [[11, 5, 2, 3], [13, 6]] },
-      { fill: 'accent', cells: [[11, 6, 2]] },
-    ]),
-    I('camera', 'hand', 'trait', [
-      { fill: 'body', cells: [[10, 6]] },
-      { fill: SLATE, cells: [[11, 5, 3, 2]] },
-      { fill: 'cream', cells: [[12, 5]] },
-    ]),
-
-    // ── more of the shop ──
-    I('bandana', 'head', 'shop', [
-      { fill: 'accent', cells: [[3, 1, 3], [7, 1, 2], [2, 2, 8], [10, 2], [11, 3]] },
-      { fill: 'cream', cells: [[4, 1], [8, 1], [3, 2], [6, 2], [9, 2]] },
-    ], P(50)),
-    I('bucketHat', 'head', 'shop', [
-      { fill: '#d9c9a3', cells: [[3, 0, 3], [7, 0, 2], [1, 2, 10]] },
-      { fill: 'shadow', cells: [[3, 1, 3], [7, 1, 2]] },
-    ], P(50)),
-    I('bow', 'head', 'shop', [{ fill: PINK, cells: [[8, 0, 1, 3], [10, 0, 1, 3]] }, { fill: '#e0607a', cells: [[9, 1]] }], P(50)),
-    I('beret', 'head', 'shop', [{ fill: 'accent', cells: [[2, 1, 4], [7, 1, 3], [1, 2, 9]] }, { fill: 'shadow', cells: [[4, 0]] }], P(100)),
-    I('seedling', 'head', 'shop', [{ fill: '#3f9a4a', cells: [[8, 0, 1, 2]] }, { fill: LEAF, cells: [[7, 0], [9, -1, 2]] }], P(100)),
-    I('goggles', 'head', 'shop', [{ fill: SLATE, cells: [[2, 2, 8]] }, { fill: '#5eead4', cells: [[3, 1, 2], [7, 1, 2]] }], P(100)),
-    I('topHat', 'head', 'shop', [{ fill: SLATE, cells: [[3, 0, 3], [7, 0, 3], [1, 2, 10]] }, { fill: 'accent', cells: [[3, 1, 3], [7, 1, 3]] }], P(200)),
-    I('kerchief', 'neck', 'shop', [
-      { fill: 'accent', cells: [[3, 8, 6], [4, 9, 4], [5, 10, 2]] },
-      { fill: 'cream', cells: [[4, 8], [7, 8], [6, 9]] },
-    ], P(50)),
-    I('collar', 'neck', 'shop', [{ fill: RED, cells: [[2, 8, 8]] }, { fill: GOLD, cells: [[5, 9, 2]] }], P(50)),
-    I('tie', 'neck', 'shop', [{ fill: 'shadow', cells: [[5, 8, 2]] }, { fill: 'accent', cells: [[5, 9, 2, 2]] }], P(100)),
-    I('slippers', 'feet', 'shop', [{ fill: PINK, cells: [[2, 10, 3], [7, 10, 3]] }, { fill: WHITE, cells: [[2, 10], [9, 10]] }], P(50)),
-    I('rainBoots', 'feet', 'shop', [{ fill: GOLD, cells: [[3, 9, 2, 2], [7, 9, 2, 2]] }], P(100)),
-    I('lollipop', 'hand', 'shop', [
-      ARM,
-      { fill: WHITE, cells: [[11, 4, 1, 3]] },
-      { fill: PINK, cells: [[11, 2, 2, 2]] },
-      { fill: WHITE, cells: [[12, 2]] },
-    ], P(50)),
-    I('book', 'hand', 'shop', [
-      ARM,
-      { fill: '#4a7bd0', cells: [[11, 5, 2, 3]] },
-      { fill: WHITE, cells: [[13, 5, 1, 3]] },
-    ], P(100)),
-    I('gamepad', 'hand', 'shop', [
-      ARM,
-      { fill: SLATE, cells: [[11, 6, 3, 2]] },
-      { fill: WHITE, cells: [[11, 6]] },
-      { fill: RED, cells: [[13, 6]] },
-    ], P(100)),
-    I('balloon', 'hand', 'shop', [
-      ARM,
-      { fill: 'line', cells: [[11, 2, 1, 5]] },
-      { fill: RED, cells: [[10, -1, 3, 3]] },
-      { fill: WHITE, cells: [[10, -1]] },
-    ], P(200)),
-    I('guitar', 'back', 'shop', [
-      { fill: '#c47a3d', cells: [[10, 6, 2, 3]] },
-      { fill: SLATE, cells: [[11, 7], [10, 1, 2]] },
-      { fill: BROWN, cells: [[10, 2, 1, 4]] },
-    ], P(200)),
-
-    // ── seasons: given to every Bit while the season lasts, kept for good ──
-    I('santaHat', 'head', 'season', [
-      { fill: '#e5484d', cells: [[3, 1, 3], [7, 1, 2], [8, 0, 2], [10, 1]] },
-      { fill: WHITE, cells: [[2, 2, 8], [11, 2]] },
-    ], S('christmas')),
-    I('antlers', 'head', 'season', [{ fill: BROWN, cells: [[3, 0, 1, 2], [2, -1], [1, -2, 2], [8, 0, 1, 2], [9, -1], [9, -2, 2]] }], S('winter')),
-    I('witchHat', 'head', 'season', [
-      { fill: '#5b3f8c', cells: [[1, 2, 10], [4, 0, 2], [7, 0, 3], [10, -1]] },
-      { fill: ORANGE, cells: [[3, 1, 3], [7, 1, 3]] },
-    ], S('halloween')),
-    I('pumpkin', 'hand', 'season', [
-      ARM,
-      { fill: ORANGE, cells: [[11, 5, 3, 3]] },
-      { fill: '#3f9a4a', cells: [[12, 4]] },
-      { fill: SLATE, cells: [[11, 6], [13, 6]] },
-    ], S('halloween')),
-    I('partyHat', 'head', 'season', [
-      { fill: 'accent', cells: [[8, 1, 3], [9, 0]] },
-      { fill: WHITE, cells: [[9, 1]] },
-      { fill: GOLD, cells: [[9, -1]] },
-    ], S('birthday')),
-    I('lei', 'neck', 'season', [
-      { fill: PINK, cells: [[2, 8], [4, 8], [6, 8], [8, 8]] },
-      { fill: GOLD, cells: [[3, 8], [5, 8], [7, 8], [9, 8]] },
-    ], S('summer')),
-    I('iceCream', 'hand', 'season', [
-      ARM,
-      { fill: PINK, cells: [[11, 4, 2, 2]] },
-      { fill: '#d9a066', cells: [[11, 6, 2], [11, 7]] },
-    ], S('summer')),
-    // home: every Bit has this one (server/bit/model.js) and stands in its doorway
-    I('hut', 'home', 'trait', [
-      { fill: '#6e4b35', cells: [[-2, 1, 4, 10], [10, 1, 4, 10], [2, 1, 8, 2]] },
-      { fill: '#2b211c', cells: [[2, 3, 8, 8]] },
-      { fill: '#86603f', cells: [[-2, 7, 4], [10, 7, 4]] },
-      { fill: '#ffd77a', cells: [[-1, 3, 2, 2], [11, 3, 2, 2]] },
-      { fill: '#7a4b3a', cells: [[9, -4, 1, 2]] },
-      { fill: '#b4533c', cells: [[5, -4, 2], [3, -3, 6], [1, -2, 10], [-1, -1, 14]] },
-      { fill: '#8e3c2c', cells: [[-3, 0, 18]] },
-    ]),
+    I('beanie', 'head', 'shop', P(50)),
+    I('cap', 'head', 'shop', P(50)),
+    I('nightcap', 'head', 'trait'),
+    I('headband', 'head', 'trait'),
+    I('flower', 'head', 'season', S('spring')),
+    I('headset', 'head', 'trait'),
+    I('earbuds', 'head', 'trait'),
+    I('glasses', 'face', 'trait'),
+    I('monocle', 'face', 'shop', P(150)),
+    I('scarf', 'neck', 'season', S('winter')),
+    I('bowtie', 'neck', 'shop', P(50)),
+    I('medal', 'neck', 'founder'),
+    I('backpack', 'back', 'trait'),
+    I('sneakers', 'feet', 'shop', P(50)),
+    I('boots', 'feet', 'shop', P(100)),
+    I('mug', 'hand', 'trait'),
+    I('camera', 'hand', 'trait'),
+    // more of the shop
+    I('bandana', 'head', 'shop', P(50)),
+    I('bucketHat', 'head', 'shop', P(50)),
+    I('bow', 'head', 'shop', P(50)),
+    I('beret', 'head', 'shop', P(100)),
+    I('seedling', 'head', 'shop', P(100)),
+    I('goggles', 'head', 'shop', P(100)),
+    I('topHat', 'head', 'shop', P(200)),
+    I('kerchief', 'neck', 'shop', P(50)),
+    I('collar', 'neck', 'shop', P(50)),
+    I('tie', 'neck', 'shop', P(100)),
+    I('slippers', 'feet', 'shop', P(50)),
+    I('rainBoots', 'feet', 'shop', P(100)),
+    I('lollipop', 'hand', 'shop', P(50)),
+    I('book', 'hand', 'shop', P(100)),
+    I('gamepad', 'hand', 'shop', P(100)),
+    I('balloon', 'hand', 'shop', P(200)),
+    I('guitar', 'back', 'shop', P(200)),
+    // seasons: given to every Bit while the season lasts, kept for good
+    I('santaHat', 'head', 'season', S('christmas')),
+    I('antlers', 'head', 'season', S('winter')),
+    I('witchHat', 'head', 'season', S('halloween')),
+    I('pumpkin', 'hand', 'season', S('halloween')),
+    I('partyHat', 'head', 'season', S('birthday')),
+    I('lei', 'neck', 'season', S('summer')),
+    I('iceCream', 'hand', 'season', S('summer')),
+    // every Bit has this one (server/bit/model.js) and stands in its doorway
+    I('hut', 'home', 'trait'),
   ]);
 
   const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
@@ -1462,23 +2012,34 @@
 
   const item = (id) => BY_ID.get(id) || extra.get(id) || null;
 
-  function cellsOf(it) {
-    const out = [];
-    for (const part of it.layers) {
-      for (const [x, y, w = 1, h = 1] of part.cells) {
-        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) out.push([x + i, y + j]);
-      }
-    }
-    return out;
+  /** The parts an item is drawn with. */
+  const drawingOf = (it) => it.fine || it.layers;
+  /** How much an item draws, in cells: what maxCells() bounds. */
+  const areaOf = (it) => drawingOf(it).reduce((sum, part) => sum + part.cells.reduce((n, [, , w = 1, h = 1]) => n + w * h, 0), 0);
+  const onGrid = (v) => typeof v === 'number' && Number.isInteger(v / HALF);
+
+  /**
+   * The square that shows an item from close by on its Bit, for a card: the item (a hat with the eyes under
+   * it) with a cell around it, `least` cells wide at least, moved over the Bit rather than past the stage or
+   * under the floor, and never cutting an eye in two.
+   * @returns {number[]} [x, y, w, h] in cells
+   */
+  function closeUp(it, least) {
+    const cells = drawingOf(it).flatMap((part) => part.cells);
+    if (it.slot === 'head') cells.push(...EYES.map((x) => [x, 4]));
+    const span = (at) => [Math.min(...cells.map((c) => c[at])), Math.max(...cells.map((c) => c[at] + (c[at + 2] ?? 1)))];
+    const [[x0, x1], [y0, y1]] = [span(0), span(1)];
+    const side = Math.max(x1 - x0, y1 - y0, least) + 2;
+    const left = Math.min(Math.max((x0 + x1 - side) / 2, STAGE[0] - HALF), STAGE[1] + 1 - side);
+    const cut = EYES.find((x) => left > x - HALF && left < x + 1); // an eye its side would go through
+    return [cut ? cut - HALF : left, Math.min((y0 + y1 - side) / 2, STAGE[3] + 1 - side), side, side];
   }
 
   /**
-   * The problems with one item, empty when it keeps every rule. `tipCells`
-   * are the antenna-tip cells of the Bit (or of every tip), which must stay
-   * visible.
+   * The problems with one item, empty when it keeps every rule.
    * @returns {string[]}
    */
-  function validate(it, tipCells = []) {
+  function validate(it) {
     const errors = [];
     if (!/^[a-z][a-zA-Z0-9]{1,31}$/.test(it.id || '')) errors.push('id');
     if (!PLACES.includes(it.slot)) errors.push('slot');
@@ -1487,17 +2048,18 @@
     if (it.source === 'supporter' && !MONTH.test(it.month || '')) errors.push('month');
     if (it.source === 'shop' && !(Number.isInteger(it.price) && it.price >= 50 && it.price <= 300)) errors.push('price');
     if (it.slot === 'move' && !(MOVE_BASES.includes(it.params?.base) && Number.isInteger(it.params.ms) && it.params.ms >= 300 && it.params.ms <= 1500)) errors.push('params');
-    // Home and ride sit behind and under the body: only what is drawn over it must leave the antenna be.
-    const keep = new Set(SLOTS.includes(it.slot) || it.slot === 'prop' ? [[6, 0], [6, 1], ...tipCells].map(([x, y]) => `${x},${y}`) : []);
     const [x0, x1, y0, y1] = BOUNDS[it.slot] || STAGE;
-    for (const [x, y] of cellsOf(it)) {
-      if (x < x0 || x > x1 || y < y0 || y > y1 || (it.slot === 'prop' && x > 1 && x < 10)) errors.push(`outside ${x},${y}`);
-      if (keep.has(`${x},${y}`)) errors.push(`covers antenna ${x},${y}`);
-    }
-    for (const part of it.layers) {
+    for (const part of [...it.layers, ...(it.fine || [])]) {
       if (!/^(#[0-9a-f]{6}|body|accent|shadow|cream|line|ink)$/i.test(part.fill)) errors.push(`fill ${part.fill}`);
       if (part.layer && !['behind', 'over', 'face'].includes(part.layer)) errors.push(`layer ${part.layer}`);
+      for (const [x, y, w = 1, h = 1] of part.cells) {
+        if (![x, y, w, h].every(onGrid) || w < HALF || h < HALF) errors.push(`off the grid ${x},${y}`);
+        if (x < x0 || x + w > x1 || y < y0 || y + h > y1 || (it.slot === 'prop' && x + w > BESIDE[0] && x < BESIDE[1])) errors.push(`outside ${x},${y}`);
+      }
     }
+    // The antenna's tip stands on a hat that covers it (bit.js), so a hat covers both its halves or none.
+    const top = (at) => Math.min(...drawingOf(it).flatMap((part) => part.cells).filter(([x, , w = 1]) => x <= at && x + w > at).map(([, y]) => y));
+    if (it.slot === 'head' && top(ANTENNA) !== top(ANTENNA + HALF)) errors.push('half the antenna');
     return errors;
   }
 
@@ -1521,7 +2083,240 @@
     return PLACES.map((s) => bySlot.get(s)).filter(Boolean);
   }
 
-  return { SLOTS, PLACES, MOVE_BASES, maxCells, SOURCES, SEASONS, get ITEMS() { return all; }, item, addItems, cellsOf, validate, outfit, monthOf, supporterOut, entryOf, birthItem };
+  return { drawn, SLOTS, PLACES, MOVE_BASES, maxCells, SOURCES, SEASONS, get ITEMS() { return all; }, item, addItems, drawingOf, areaOf, closeUp, validate, outfit, monthOf, supporterOut, entryOf, birthItem };
+});
+
+// ---- bit-props.js
+;((root, factory) => {
+  'use strict';
+  const node = typeof module === 'object' && module.exports;
+  const mod = factory(node ? require('./bit-wardrobe.js') : root.Xenon.bitWardrobe);
+  if (node) module.exports = mod;
+  else if (root.Xenon.bit?.addPack) root.Xenon.bit.addPack(mod);
+  else {
+    root.Xenon.bitPacks = root.Xenon.bitPacks || [];
+    root.Xenon.bitPacks.push(mod);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, (wardrobe) => {
+  'use strict';
+
+  /* The things in Bit's clips (bit-clips*.js name them): what it holds, plays with or finds beside it,
+   * drawn like what it wears, twice as fine as Bit and in their own colours, so each is known at a
+   * glance (bit-art-head.js says how a drawing reads). The eyes and the mouth are painted over a
+   * held thing, so one in front of Bit stays under its mouth, by y 8.5; each leaves half a cell free
+   * at the sides of the stage for the outline it has on a light ground. A thing of the wardrobe is the
+   * very same drawing; one a clip puts on Bit for its whole length is the clip's `wears` (bit.js). */
+
+  const thing = (layers, attach, more) => Object.freeze({ layers: Object.freeze(layers), attach, back: false, ...more });
+  const held = (at, rows) => thing(wardrobe.drawn({ at, rows }), true); // moves with Bit
+  const placed = (at, rows, more) => thing(wardrobe.drawn({ at, rows }), false, more); // stays where it is
+  const ON_IT = { line: false }; // a detail on another thing, which has the outline
+  const own = (id, attach = true) => thing(wardrobe.item(id).layers, attach);
+
+  const PARTS = Object.freeze({
+    mug: own('mug'),
+    iceCream: own('iceCream'),
+    guitar: own('guitar'),
+    pumpkin: own('pumpkin', false),
+    // Its pad, held low with both hands.
+    gamepad: held([2.5, 9], [
+      '.SSWSSSSSSYSS.',
+      'SSWWWSLLSRSGSS',
+      'SSSWSSSSSSBSSS',
+      'SSSs......sSSS',
+    ]),
+    openBook: held([1.5, 8], [
+      '.WWWWWWWWWWWWWWWW.',
+      'BWLLLLLWwwWLLLLLWB',
+      'BWWWWWWWwwWWWWWWWB',
+      'BWLLLLWWwwWLLLWWWB',
+      'BWWWWWWWwwWWWWWWWB',
+      'BBBBBBBBbbBBBBBBBB',
+    ]),
+    // Seen from behind, as somebody across the table sees it; its mark lights up as Bit types.
+    laptop: held([2, 8], [
+      '.LLLLLLLLLLLLLL.',
+      '.LLLLLLLLLLLLLL.',
+      '.LLLLLLSSLLLLLL.',
+      '.LLLLLLSSLLLLLL.',
+      '.LLLLLLLLLLLLLL.',
+      'SSSSSSSSSSSSSSSS',
+    ]),
+    laptopMark: Object.freeze({ fill: 'accent', cells: [[5.5, 9]], attach: true, back: false }),
+    umbrella: held([6.5, -4.5], [
+      '.......LL.......',
+      '....RRRWWRRR....',
+      '..RRRRWWWWRRRR..',
+      '.RRRRWWWWWWRRRR.',
+      'RRRRRWWWWWWRRRRR',
+      'RRRRRWWWWWWRRRRR',
+      'r.rr.ww..ww.rr.r',
+      ...Array(14).fill('.......LS.......'),
+      '......@@@.......',
+      '......@@@.......',
+      '.......LS.......',
+      '.......LS.LS....',
+      '........LLL.....',
+    ]),
+    glass: held([10, 3.5], [
+      '......RR',
+      '.....R..',
+      '.W..R..W',
+      '.WCCRCCW',
+      '.WCCRCCW',
+      '@WCCCCCW',
+      '@WCCCCCW',
+      '.WcccccW',
+      '..WWWWW.',
+    ]),
+    wrench: held([10, 1], [
+      '..LL..LL',
+      '..LL..LL',
+      '..LLLLLL',
+      '...LLLL.',
+      '....LS..',
+      '....LS..',
+      '....LS..',
+      '....LS..',
+      '....LS..',
+      '....LS..',
+      '@@@@@S..',
+      '@@@@@S..',
+      '....LS..',
+      '...LLLL.',
+      '...L..L.',
+      '...LLLL.',
+    ]),
+    // A little fan with a handle, its blades in two places: they turn.
+    fanA: held([9.5, 1], [
+      '..LLLLLL..',
+      '.LCC..CCL.',
+      'LCCCC.CCCL',
+      'LCCCccCC.L',
+      'L..cWWc..L',
+      'L.CCccCCCL',
+      'LCCC.CCCCL',
+      '.LCC..CCL.',
+      '..LLLLLL..',
+      '....SS....',
+      '@@@@SS....',
+      '@@@@SS....',
+      '....SS....',
+      '...SSSS...',
+    ]),
+    fanB: held([9.5, 1], [
+      '..LLLLLL..',
+      '.L.CCCC.L.',
+      'L..CCCC..L',
+      'LCC.cc.CCL',
+      'LCCcWWcCCL',
+      'LCC.cc.CCL',
+      'L..CCCC..L',
+      '.L.CCCC.L.',
+      '..LLLLLL..',
+      '....SS....',
+      '@@@@SS....',
+      '@@@@SS....',
+      '....SS....',
+      '...SSSS...',
+    ]),
+    clock: held([-2.5, 3.5], [
+      '...yy.....',
+      '..YYYY....',
+      '.YWWKWY...',
+      'YWWWKWWY..',
+      'YWWWKWWY..',
+      'YWWWKKKY@@',
+      'YWWWWWWY@@',
+      '.YWWWWY...',
+      '..YYYY....',
+    ]),
+    sign: held([9, -3], [
+      'NNNNNNNNNN',
+      'NWWWWWWWWN',
+      'NWSSSSSSWN',
+      'NWWWWWWWWN',
+      'NWSSSSWWWN',
+      'NWWWWWWWWN',
+      'NNNNNNNNNN',
+      ...Array(9).fill('....Nn....'),
+    ]),
+    bulb: placed([10.5, -4.5], [
+      '..YYYY..',
+      '.YWYYYY.',
+      'YWYYYYYY',
+      'YWYYYYYY',
+      'YYYoYoYY',
+      '.YYooYY.',
+      '..YYYY..',
+      '..LLLL..',
+      '..SSSS..',
+      '...LL...',
+    ]),
+    parcel: placed([0, 0], [
+      'TTTWWTTT',
+      'NNNWWNNN',
+      'NNNWWNNN',
+      'NNNNNNNN',
+      'NWWWNNNN',
+      'nnnnnnnn',
+    ]),
+    gift: placed([3, 8.5], [
+      'RRRRRYYRRRRR',
+      'RRRRRYYRRRRR',
+      'RRRRRYYRRRRR',
+      'RRRRRYYRRRRR',
+      'rrrrryyrrrrr',
+    ]),
+    giftLid: placed([2.5, 6.5], [
+      '..YYY....YYY..',
+      '..YyYYYYYYyY..',
+      'RRRRRRYYRRRRRR',
+      'rrrrrryyrrrrrr',
+    ]),
+    ufo: placed([2, -5], [
+      '.....CCCCCC.....',
+      '....CWWCCCCC....',
+      '...CWCCCCCCCC...',
+      '..SSSSSSSSSSSS..',
+      'LLLLLLLLLLLLLLLL',
+      '.SSLLSSLLSSLLSS.',
+      '....ssssssss....',
+    ]),
+    ufoLights: placed([2, -2.5], ['...YY..YY..YY...'], ON_IT),
+    // A flake: ice blue, so it is snow on a white page too, with no outline.
+    snow: placed([0, 0], ['.I.', 'III', '.I.'], ON_IT),
+    // A snowman, built one piece at a time.
+    snowBase: placed([10.5, 7.5], [
+      '..WWWW..',
+      '.WWWWWW.',
+      'WWWWKWWW',
+      'WWWWWWWw',
+      'WWWWKWWw',
+      '.WWWWWw.',
+      '..wwww..',
+    ]),
+    snowHead: placed([11, 4.5], [
+      '..WWW..',
+      '.WWWWW.',
+      'WWWWWWW',
+      'WWWWWWw',
+      '.WWWWw.',
+      '..www..',
+    ]),
+    snowFace: placed([11.5, 5.5], [
+      'K..K.',
+      '..OOO',
+    ], ON_IT),
+    snowHat: placed([11, 2.5], [
+      '.SSSSS.',
+      '.SSSSS.',
+      '.RRRRR.',
+      'SSSSSSS',
+    ]),
+  });
+
+  return { PARTS, CLIPS: Object.freeze([]) };
 });
 
 // ---- bit.js
@@ -1529,15 +2324,15 @@
   'use strict';
   const node = typeof module === 'object' && module.exports;
   const clips = node ? require('./bit-clips.js') : root.Xenon.bitClips;
-  // Extra clip packs (the hatch, life moments). In a page a pack loaded before this file
-  // waits in Xenon.bitPacks, one loaded after calls addPack(); a page that skips one just
-  // lacks those clips.
-  const packs = node ? [require('./bit-clips-life.js'), require('./bit-clips-move.js')] : (root.Xenon?.bitPacks) || [];
-  const mod = factory(clips, packs);
+  const wardrobe = node ? require('./bit-wardrobe.js') : root.Xenon.bitWardrobe;
+  // Extra packs (the clips' things, the hatch, life moments). In a page one loaded before this file waits
+  // in Xenon.bitPacks, one loaded after calls addPack(); a page that skips one just lacks it.
+  const packs = node ? [require('./bit-props.js'), require('./bit-clips-life.js'), require('./bit-clips-move.js')] : (root.Xenon?.bitPacks) || [];
+  const mod = factory(clips, packs, wardrobe);
   if (node) module.exports = mod;
   root.Xenon = root.Xenon || {};
   root.Xenon.bit = mod;
-})(typeof globalThis !== 'undefined' ? globalThis : this, (data, packs) => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (data, packs, wardrobe) => {
   'use strict';
 
   /* Bit's renderer: a clip frame in, plain rectangles out. Pure, so the same
@@ -1556,10 +2351,7 @@
   const GLITCH = ['255,90,95', '94,234,212'];
 
   const BY_ID = new Map(CLIPS.map((c) => [c.id, c]));
-
-  function clip(id) {
-    return BY_ID.get(id) || null;
-  }
+  const clip = (id) => BY_ID.get(id) || null;
 
   /** Adds a clip pack's parts and clips; an id already known keeps its first definition. */
   function addPack(pack) {
@@ -1572,10 +2364,7 @@
   }
   packs.forEach(addPack);
 
-  function rgb(tint) {
-    if (!tint) return MOOD_RGB.idle;
-    return MOOD_RGB[tint] || (/^\d{1,3},\d{1,3},\d{1,3}$/.test(tint) ? tint : MOOD_RGB.idle);
-  }
+  const rgb = (tint) => MOOD_RGB[tint] || (/^\d{1,3},\d{1,3},\d{1,3}$/.test(tint) ? tint : MOOD_RGB.idle);
 
   function shapeCells(shape) {
     if (!shape) return { fill: INK, cells: [] };
@@ -1586,14 +2375,17 @@
     return cells.map(([x, y, w = 1, h = 1]) => ({ x: x + dx, y: y + dy, w, h, fill, o }));
   }
 
-  // An extra is 'name' or ['name', dx, dy, opacity]; unknown names are skipped.
-  function extra(entry, bodyFill, accent) {
+  // An extra is 'name' or ['name', dx, dy, opacity]; unknown names are skipped. A part is cells of one
+  // colour, or a drawing of several (`layers`, bit-props.js). On a ground that needs Bit's outline an arm, a
+  // drawing and a `line` part have it too.
+  function extra(entry, bodyFill, accent, look) {
     const [name, dx = 0, dy = 0, op = 1] = Array.isArray(entry) ? entry : [entry];
     const part = PARTS[name];
     if (!part || op <= 0) return null;
-    const fill = part.fill === 'body' ? bodyFill : part.fill === 'accent' ? accent : part.fill;
     const o = op * (part.opacity == null ? 1 : part.opacity);
-    return { part, rects: rects(part.cells, fill, dx, dy, o) };
+    const colour = (fill) => (fill === 'body' ? bodyFill : fill === 'accent' ? accent : fill);
+    const drawn = (part.layers || [part]).flatMap((l) => rects(l.cells, colour(l.fill), dx, dy, o));
+    return { part, rects: look?.outline && (part.line ?? (part.layers || part.fill === 'body')) ? look.ringed(drawn) : drawn };
   }
 
   // A personal look (bit-look.js) recolours the ink eyes and brings its own cheeks.
@@ -1608,11 +2400,12 @@
     return out;
   }
 
-  // The look's markings, antenna tip (its light shows the mood) and worn items. The colour of what Bit has
-  // to tell lights the tip over anything worn there, so a hat never hides it.
-  function personal(look, mood, over, lit) {
-    if (lit) return [...look.marks, ...look.tip.stem, ...over, ...rects(look.tip.light, lit.fill, 0, 0, lit.o)];
-    return [...look.marks, ...look.tip.stem, ...rects(look.tip.light, mood), ...over];
+  // The look's markings, worn items and antenna tip, whose light shows the mood or, over it, the colour of
+  // what Bit has to tell. The tip comes last, standing on the hat if it wears one, so nothing ever hides it.
+  function personal(look, mood, worn, lit) {
+    const up = -worn.raise;
+    const light = lit || { fill: mood, o: 1 };
+    return [...look.marks, ...worn.over, ...look.tip.stem.map((r) => ({ ...r, y: r.y + up })), ...rects(look.tip.light, light.fill, 0, up, light.o)];
   }
   // The classic Bit has no light of its own: a sign lights a bulb on top of its antenna.
   const BULB = [[6, -1]];
@@ -1654,18 +2447,30 @@
     }
     return cache.get(key);
   }
+  // What it has on in a clip: its own things, less what it sets down meanwhile (`takes`), and what the clip
+  // puts on it (`wears`) in the place of its own.
+  function outfit(look, c) {
+    const on = c.wears ? look.wear(wardrobe.item(c.wears)) : null;
+    const kept = look.worn.filter((w) => w.slot !== on?.slot && !c.takes?.includes(w.slot) && !c.takes?.includes(w.id));
+    return on ? [...kept, on] : kept;
+  }
   function wornFor(look, c) {
-    const out = { behind: [], over: [], face: [], home: [], ride: [], prop: [], lift: 0 };
+    const out = { behind: [], over: [], face: [], home: [], ride: [], prop: [], lift: 0, raise: 0 };
     const ride = look.worn.find((w) => w.slot === 'ride');
     if (ride && fits(c, ride, 0)) out.lift = ride.lift;
-    for (const w of look.worn) if (fits(c, w, out.lift)) for (const k of LAYERS) out[k].push(...w[k]);
+    for (const w of outfit(look, c)) {
+      if (!fits(c, w, out.lift)) continue;
+      for (const k of LAYERS) out[k].push(...w[k]);
+      // The antenna's tip on top of its hat; where that would take it off the stage, it stays where it is.
+      if (w.raise && fits(c, w.tip, out.lift)) out.raise = w.raise;
+    }
     return out;
   }
 
   // A sign (bit-signs.js signal()) on its computer's screen, in a clip with one (`screen`, the screen's
   // cells): what the clip shows there (code, its game) gives way to it.
   const onScreen = (s, e) => Array.isArray(e) && e[1] >= s.x && e[1] < s.x + s.w && e[2] >= s.y && e[2] < s.y + s.h;
-  const screenRects = (sign) => sign.screen.map((h) => ({ x: h.x, y: h.y, w: 1, h: 1, fill: '#' + h.hex, o: 1 }));
+  const screenRects = ({ screen, dot }) => screen.map((h) => ({ x: h.x, y: h.y, w: dot, h: dot, fill: '#' + h.hex, o: 1 }));
   // On a ride, a step is a glide: no bob, no squash, no dust.
   const glide = (frame) => ({ ...frame, dy: 0, sx: 1, sy: 1, ex: (frame.ex || []).filter((e) => e[0] !== 'dust') });
 
@@ -1673,7 +2478,7 @@
    * Render one frame of a clip to layers of rectangles.
    * @param {object|string} clipOrId  a clip from bit-clips.js or its id
    * @param {number} index            frame index (wraps)
-   * @param {{tint?: string, home?: boolean, signal?: {tip: string, screen: Array<{x: number, y: number, hex: string}>}|null, look?: { body: string, accent: string, outline?: string } & Record<string, any>}} [opts]  tint overrides the clip's color;
+   * @param {{tint?: string, home?: boolean, signal?: {tip: string, dot: number, screen: Array<{x: number, y: number, hex: string}>}|null, look?: { body: string, accent: string, outline?: string } & Record<string, any>}} [opts]  tint overrides the clip's color;
    *   look (bit-look.js) draws a personal Bit, whose mood then lights the antenna tip; its home shows
    *   behind it with `home` or in a clip that rests there (`home: true`, sleep), its prop beside it
    *   unless it is on its way somewhere (`travel: true`); signal is what it has to tell (bit-signs.js
@@ -1693,17 +2498,16 @@
 
     const back = [];
     const front = [];
-    const attached = [];
+    const attached = c.wears && !look ? wardrobe.item(c.wears).layers.flatMap((l) => rects(l.cells, l.fill)) : [];
+    const arms = []; // under what it wears, so a thing in its hand stays whole; over what the clip gives it to hold
     const sign = opts.signal?.tip ? opts.signal : null;
     const screen = sign && c.screen ? c.screen : null;
     const lit = sign ? { fill: '#' + sign.tip, o: frame.tip == null ? 1 : frame.tip } : null;
     for (const entry of frame.ex || []) {
       if (screen && onScreen(screen, entry)) continue;
-      const e = extra(entry, fill, look ? look.accent : fill);
+      const e = extra(entry, fill, look ? look.accent : fill, look);
       if (!e) continue;
-      if (e.part.back) back.push(...e.rects);
-      else if (e.part.attach) attached.push(...e.rects);
-      else front.push(...e.rects);
+      (e.part.back ? back : !e.part.attach ? front : e.part.fill === 'body' && !c.takes ? arms : attached).push(...e.rects);
     }
 
     const layers = [];
@@ -1725,16 +2529,14 @@
     if (look?.outline) layers.push({ transform: t, clipFloor: true, rects: outline(look.outline) });
     if (worn?.behind.length) layers.push({ transform: t, clipFloor: true, rects: worn.behind });
     if (worn?.ride.length) layers.push({ transform: transform({ dx: frame.dx, dy: frame.dy }), clipFloor: true, rects: worn.ride });
-    const own = look ? personal(look, mood, worn.over, lit) : lit ? rects(BULB, lit.fill, 0, 0, lit.o) : [];
-    layers.push({ transform: t, clipFloor: true, rects: [...rects(BODY, fill), ...own, ...attached, ...(worn ? worn.face : []), ...face(frame, look)] });
+    const own = look ? personal(look, mood, worn, lit) : lit ? rects(BULB, lit.fill, 0, 0, lit.o) : [];
+    layers.push({ transform: t, clipFloor: true, rects: [...rects(BODY, fill), ...arms, ...own, ...attached, ...(worn ? worn.face : []), ...face(frame, look)] });
     if (front.length) layers.push({ transform: null, clipFloor: false, rects: front });
     if (screen && sign.screen.length) layers.push({ transform: null, clipFloor: false, rects: screenRects(sign) });
     return { layers };
   }
 
-  function round(n) {
-    return Math.round(n * 1000) / 1000;
-  }
+  const round = (n) => Math.round(n * 1000) / 1000;
 
   function transformAttr(t) {
     if (!t) return '';
@@ -1796,10 +2598,7 @@
     return best;
   }
 
-  function duration(clipOrId) {
-    const c = typeof clipOrId === 'string' ? clip(clipOrId) : clipOrId;
-    return c ? c.frames.reduce((s, f) => s + f.ms, 0) : 0;
-  }
+  const duration = (clipOrId) => ((typeof clipOrId === 'string' ? clip(clipOrId) : clipOrId)?.frames || []).reduce((s, f) => s + f.ms, 0);
 
   return {
     STAGE,
@@ -1844,11 +2643,6 @@
   const CASE = '#e6dfcd';
   const SHADE = '#c4b99f';
   const P = (fill, cells, opts) => Object.freeze({ fill, cells, attach: false, back: false, ...opts });
-  const A = (fill, cells, opts) => P(fill, cells, { attach: true, ...opts });
-  const INK = '#3b4250';
-  const STEEL = '#a6b1ad';
-  const PAPER = '#f0f3f1';
-  const CARD = '#c08a5b';
 
   const PARTS = Object.freeze({
     // The little computer an unborn Bit lives in ('hatch', 'egg').
@@ -1861,35 +2655,8 @@
     pcTrack: P('accent', [[3, 3, 6]], { opacity: 0.25 }), pcBar2: P('accent', [[3, 3, 2]]),
     pcBar4: P('accent', [[3, 3, 4]]), pcBar6: P('accent', [[3, 3, 6]]),
     pcChip: P(CASE, [[0, 0, 2, 2]]), pcBit: P('accent', [[0, 0]]),
-    // Held things move with Bit (A); things in the world stay put (P).
-    fanA: A(STEEL, [[10, 6], [11, 4, 1, 2], [12, 3, 1, 2]]),
-    fanB: A(STEEL, [[10, 6], [11, 6, 1, 2], [12, 6, 1, 2]]),
-    guitar: A('#ff5a6e', [[1, 7, 3, 2], [2, 9]]),
-    neck: A(CARD, [[4, 7], [5, 6], [6, 5], [7, 4], [8, 3]]),
-    lid: A(INK, [[3, 7, 6, 2]]),
-    lidMark: A('accent', [[5, 7, 2, 1]], { opacity: 0.9 }),
-    keys: A(STEEL, [[2, 9, 8, 1]]),
     check: P('#7be38f', [[10, 0], [11, 1], [12, 0], [13, -1], [14, -2]]),
-    signPost: A(CARD, [[11, 0, 1, 5]]),
-    signBoard: A(PAPER, [[9, -3, 5, 3]]),
-    signLines: A(STEEL, [[10, -2, 3, 1]]),
-    watch: A('#ffd75e', [[0, 6]]),
-    box: P(CARD, [[0, 0, 3, 3]]),
-    tape: P(PAPER, [[1, 0, 1, 3]]),
-    wrenchA: A(STEEL, [[10, 5], [11, 4], [12, 3], [12, 2], [13, 3]]),
-    wrenchB: A(STEEL, [[10, 5], [11, 5], [12, 5], [13, 4], [13, 6]]),
-    gift: P('accent', [[3, 8, 6, 3]]),
-    ribbon: P('#ffd75e', [[5, 8, 2, 3], [3, 9, 6, 1]]),
-    giftLid: P('accent', [[2, 7, 8, 1]]),
     spk: P('#ffe58a', [[1, 0], [0, 1, 3], [1, 2]]),
-    glass: A('#7dd3fc', [[10, 5, 2, 3]], { opacity: 0.85 }),
-    glassUp: A('#7dd3fc', [[8, 6, 2, 2]], { opacity: 0.85 }),
-    cone: A(CARD, [[10, 6, 1, 2]]),
-    scoop: A('#ff8fa3', [[10, 4, 2, 2]]),
-    snowBase: P(PAPER, [[11, 8, 3, 3]]),
-    snowHead: P(PAPER, [[11.5, 6, 2, 2]]),
-    snowFace: P(INK, [[12, 6.5, 0.5, 0.5], [13, 6.5, 0.5, 0.5]]),
-    snowNose: P('#ff9f43', [[13.5, 7, 0.8, 0.5]]),
   });
 
   const F = (ms, props) => Object.freeze({ ms, ...props });
@@ -1945,15 +2712,12 @@
 
   // What the director reacts with (bit-director.js EVENTS names them).
   const held = (n, ms, fn) => times(n, (i) => F(ms, fn(i)));
-  const lap = ['lid', 'lidMark', 'keys'];
-  const sign = ['signPost', 'signBoard', 'signLines', 'armR'];
-  const pad = ['controller', 'pad', 'btnA', 'btnB'];
-  const gift = (lidDy, o = 1) => [['gift', 0, 0, 1], ['ribbon', 0, 0, 1], ['giftLid', 0, lidDy, o]];
+  const gift = (lidDy, o = 1) => ['gift', ['giftLid', 0, lidDy, o]];
   const sparks = (n) => [[1, -4], [5, -5], [9, -4]].slice(0, n).map(([x, y]) => ['spk', x, y, 1]);
-  const box = (y) => [['box', 4.5, y, 1], ['tape', 4.5, y, 1]];
+  const wrench = ['wrench', ['wrench', 0.5, 0.5]];
 
   const REACT = [
-    { id: 'fanSelf', frames: held(8, 180, (i) => ({ tint: 'hot', eyes: 'squint', mouth: 'open', ex: [i % 2 ? 'fanB' : 'fanA', ['sweat', -9, i % 2, 1]] })) },
+    { id: 'fanSelf', takes: ['hand'], frames: held(8, 180, (i) => ({ tint: 'hot', eyes: 'squint', mouth: 'open', ex: [i % 2 ? 'fanB' : 'fanA', ['sweat', -9, i % 2, 1]] })) },
     {
       id: 'panic',
       frames: [
@@ -1971,11 +2735,12 @@
     },
     {
       id: 'padReady',
+      takes: ['hand'],
       frames: [
-        F(300, { eyes: 'down', ex: pad }),
-        F(200, { dy: 1, eyes: 'squint', brows: 'angry', ex: pad }),
-        F(700, { eyes: 'squint', brows: 'angry', mouth: 'flat', ex: pad }),
-        F(300, { eyes: 'wink', mouth: 'grin', ex: pad }),
+        F(300, { eyes: 'down', ex: ['gamepad'] }),
+        F(200, { dy: 1, eyes: 'squint', brows: 'angry', ex: ['gamepad'] }),
+        F(700, { eyes: 'squint', brows: 'angry', mouth: 'flat', ex: ['gamepad'] }),
+        F(300, { eyes: 'wink', mouth: 'grin', ex: ['gamepad'] }),
       ],
     },
     {
@@ -1987,45 +2752,48 @@
     },
     {
       id: 'airGuitar',
+      takes: ['hand', 'guitar'], // the one on its back comes to the front
       frames: held(8, 200, (i) => ({
         dy: i % 2,
         eyes: i % 4 < 2 ? 'happy' : 'squint',
         mouth: i % 4 < 2 ? 'grin' : 'open',
-        ex: ['guitar', 'neck', i % 2 ? 'armROut' : 'armR', ['note', i % 2 ? 12 : 11, -3 - (i % 3), 1]],
+        ex: [['guitar', 12, 0], 'armROut', ['note', i % 2 ? -3 : -2, -3 - (i % 3), 1]],
       })),
     },
     {
       id: 'laptop',
+      takes: ['hand'],
       frames: [
-        F(300, { eyes: 'down', ex: lap }),
-        ...held(6, 160, (i) => ({ eyes: 'down', dy: i % 2 ? 0.3 : 0, ex: [...lap.slice(0, i % 3 ? 1 : 2), 'keys'] })),
-        F(500, { eyes: 'up', mouth: 'flat', ex: lap }),
+        F(300, { eyes: 'down', ex: ['laptop'] }),
+        ...held(6, 160, (i) => ({ eyes: 'down', dy: i % 2 ? 0.3 : 0, ex: i % 3 ? ['laptop', 'laptopMark'] : ['laptop'] })),
+        F(500, { eyes: 'up', mouth: 'flat', ex: ['laptop', 'laptopMark'] }),
       ],
     },
     { id: 'allDone', frames: [F(200, { dy: 1, eyes: 'happy' }), F(800, { eyes: 'wink', mouth: 'grin', ex: ['armR', 'check'] }), F(300, { mouth: 'smile', ex: [['check', 0, 0, 0.6]] })] },
     {
       id: 'sign',
-      frames: [F(160, { eyes: 'up', ex: [['signBoard', 0, 3, 0.4], 'signPost', 'armR'] }), F(900, { eyes: 'right', mouth: 'open', ex: sign }), F(400, { eyes: 'open', mouth: 'smile', ex: sign })],
+      takes: ['hand'],
+      frames: [F(160, { eyes: 'up', ex: [['sign', 0, 3, 0.4], 'armR'] }), F(900, { eyes: 'right', mouth: 'open', ex: ['sign', 'armR'] }), F(400, { eyes: 'open', mouth: 'smile', ex: ['sign', 'armR'] })],
     },
     {
       id: 'watch',
       frames: [
-        F(400, { eyes: 'left', ex: ['armLOut', 'watch'] }),
-        F(300, { eyes: 'down', ex: ['armLOut', 'watch'] }),
-        F(500, { eyes: 'wide', mouth: 'open', ex: ['armLOut', 'watch', ['exclaim', -2, -3, 1]] }),
+        F(400, { eyes: 'left', ex: ['clock'] }),
+        F(300, { eyes: 'left', mouth: 'low', ex: ['clock'] }),
+        F(500, { eyes: 'wide', mouth: 'open', ex: ['clock', ['exclaim', -1.5, -3, 1]] }),
         F(300, { eyes: 'open', mouth: 'flat' }),
       ],
     },
     {
       id: 'catchBox',
       frames: [
-        F(200, { eyes: 'up', ex: box(-5) }),
-        F(140, { eyes: 'up', mouth: 'open', ex: ['armsUp', ...box(-3)] }),
-        F(160, { sy: 0.92, eyes: 'squint', ex: ['armsUp', ...box(-1.5)] }),
-        F(600, { eyes: 'happy', mouth: 'smile', ex: ['armsUp', ...box(-1)] }),
+        F(200, { eyes: 'up', ex: [['parcel', 4, -5]] }),
+        F(140, { eyes: 'up', mouth: 'open', ex: ['armsUp', ['parcel', 4, -3]] }),
+        F(160, { sy: 0.92, eyes: 'squint', ex: ['armsUp', ['parcel', 4, -1.5]] }),
+        F(600, { eyes: 'happy', mouth: 'smile', ex: ['armsUp', ['parcel', 4, -1]] }),
       ],
     },
-    { id: 'wrench', frames: [...held(6, 180, (i) => ({ eyes: 'squint', mouth: 'flat', ex: [i % 2 ? 'wrenchB' : 'wrenchA'] })), F(500, { eyes: 'happy', mouth: 'smile', ex: ['wrenchA', 'spark'] })] },
+    { id: 'wrench', takes: ['hand'], frames: [...held(6, 180, (i) => ({ eyes: 'squint', mouth: 'flat', ex: [wrench[i % 2]] })), F(500, { eyes: 'happy', mouth: 'smile', ex: ['wrench', 'spark'] })] },
     {
       id: 'unbox',
       frames: [
@@ -2053,10 +2821,10 @@
     },
     {
       id: 'sip',
+      takes: ['hand'],
       frames: [
         F(300, { eyes: 'right', ex: ['glass'] }),
-        F(200, { eyes: 'open', ex: ['armR', 'glassUp'] }),
-        ...held(3, 260, (i) => ({ eyes: 'blink', mouth: 'none', dy: i === 1 ? 0.3 : 0, ex: ['armR', 'glassUp'] })),
+        ...held(4, 260, (i) => ({ eyes: i ? 'blink' : 'open', mouth: 'none', dy: i === 2 ? 0.3 : 0, ex: [['glass', -4.5, 2.5]] })),
         F(600, { eyes: 'happy', mouth: 'smile', ex: ['glass'] }),
       ],
     },
@@ -2091,20 +2859,20 @@
   // Idle fidgets for a hot day, snow and music.
   const FIDGETS = [
     {
-      id: 'icecream', when: { hot: true },
+      id: 'icecream', when: { hot: true }, takes: ['hand'],
       frames: [
-        F(400, { eyes: 'right', ex: ['cone', 'scoop'] }),
-        ...held(4, 220, (i) => ({ eyes: 'happy', mouth: i % 2 ? 'open' : 'smile', ex: ['cone', 'scoop', ...(i % 2 ? ['tongue'] : [])] })),
-        F(600, { eyes: 'happy', mouth: 'smile', ex: ['cone', ['scoop', 0, 0.5, 1]] }),
+        F(400, { eyes: 'right', ex: ['iceCream'] }),
+        ...held(4, 220, (i) => ({ eyes: 'happy', mouth: i % 2 ? 'open' : 'smile', ex: ['iceCream', ...(i % 2 ? ['tongue'] : [])] })),
+        F(600, { eyes: 'happy', mouth: 'smile', ex: ['iceCream'] }),
       ],
     },
     {
-      id: 'snowman', when: { weather: ['snow'] },
+      id: 'snowman', when: { weather: ['snow'] }, wears: 'scarf', takes: ['hand', 'prop'],
       frames: [
-        F(400, { eyes: 'right', ex: ['scarf', 'snowBase'] }),
-        F(400, { eyes: 'right', ex: ['scarf', 'snowBase', 'snowHead'] }),
-        F(300, { eyes: 'right', mouth: 'open', ex: ['scarf', 'snowBase', 'snowHead', 'snowFace'] }),
-        F(1000, { eyes: 'happy', mouth: 'grin', ex: ['scarf', 'snowBase', 'snowHead', 'snowFace', 'snowNose'] }),
+        F(400, { eyes: 'right', ex: ['snowBase'] }),
+        F(400, { eyes: 'right', ex: ['snowBase', 'snowHead'] }),
+        F(300, { eyes: 'right', mouth: 'open', ex: ['snowBase', 'snowHead', 'snowFace'] }),
+        F(1000, { eyes: 'happy', mouth: 'grin', ex: ['snowBase', 'snowHead', 'snowFace', 'snowHat'] }),
       ],
     },
     {
@@ -2693,15 +3461,10 @@
     gameShip: P('#6ee787', [[0, 0]], { attach: false }),
     gameFoe: P('#ff5a6e', [[0, 0]], { attach: false }),
     gameShot: P('#ffe58a', [[0, 0]], { attach: false }),
-    // Its pad held low, under its smile (bit-clips.js 'controller' covers the mouth).
-    padLow: P('#3b4250', [[3, 9, 6, 1]], { attach: true, back: false }),
-    padKeys: P('#a6b1ad', [[4, 9]], { attach: true, back: false }),
-    padA: P('#ff5a6e', [[7, 9]], { attach: true, back: false }),
-    padB: P('#6ee787', [[6, 9]], { attach: true, back: false }),
   });
 
   const F = (ms, props) => Object.freeze({ ms, ...props });
-  const SIGN = ['signPost', 'signBoard', 'signLines', 'armR'];
+  const SIGN = ['sign', 'armR'];
   // At its computer: the screen fills with code one cell at a time, a cursor blinking where the next goes.
   const PC = ['deskMonitor', 'deskScreen', 'deskStand', 'desk'];
   const CODE = [['codeA', 11, 2], ['codeA', 12, 2], ['codeB', 12, 3], ['codeB', 13, 3], ['codeC', 12, 4], ['codeB', 13, 4], ['codeC', 11, 5], ['codeC', 12, 5]];
@@ -2715,14 +3478,14 @@
   });
   // The game: its ship along the bottom of the screen, the foe along the top, a shot between them; a hit
   // sends a star out of the screen.
-  const PAD = ['padLow', 'padKeys', 'padA', 'padB'];
   const SHIP = [12, 11, 11, 12, 13, 13, 12, 12];
   const FOE = [11, 12, 13, 13, 12, 12, 0, 0];
-  const game = (i) => [...PC, ...PAD, ['gameShip', SHIP[i], 5],
+  const game = (i) => [...PC, 'gamepad', ['gameShip', SHIP[i], 5],
     ...(FOE[i] ? [['gameFoe', FOE[i], 2]] : []), ...(i % 3 === 1 ? [['gameShot', SHIP[i], 4]] : i % 3 === 2 ? [['gameShot', SHIP[i - 1], 3]] : []),
     ...(i === 6 ? [['star', 10, -3, 1]] : i === 7 ? [['star', 10, -4, 0.5]] : [])];
   // The screen's cells, where a sign shows while it sits here (bit-signs.js SCREEN, bit.js).
   const SCREEN = Object.freeze({ x: 11, y: 2, w: 3, h: 4 });
+  const DESK = ['hand', 'prop']; // the desk stands where Bit holds things, and where a lantern would
   const step = (ms, lift, extra = {}) => [
     F(ms, { eyes: 'right', sx: 1.03, sy: 0.97, ...extra }),
     F(ms, { eyes: 'right', dy: -lift, ...extra, ex: [...(extra.ex || []), ['dust', -3, 10, 0.5]] }),
@@ -2731,8 +3494,8 @@
   const MOVES = [
     { id: 'walk', travel: true, frames: [...step(170, 0.5), ...step(170, 0.5, { mouth: 'smile' })] },
     { id: 'run', travel: true, frames: [...step(110, 1, { mouth: 'open' }), ...step(110, 1, { mouth: 'open', brows: 'up' })] },
-    // Carrying news: the sign of bit-clips-life.js held up while it walks.
-    { id: 'walkSign', travel: true, frames: [...step(190, 0.5, { ex: SIGN }), ...step(190, 0.5, { mouth: 'smile', ex: SIGN })] },
+    // Carrying news: the sign held up while it walks.
+    { id: 'walkSign', travel: true, takes: ['hand'], frames: [...step(190, 0.5, { ex: SIGN }), ...step(190, 0.5, { mouth: 'smile', ex: SIGN })] },
     {
       id: 'sit',
       frames: [
@@ -2748,6 +3511,7 @@
       id: 'code',
       calm: true,
       screen: SCREEN,
+      takes: DESK,
       frames: [
         ...CODE.map((_, i) => F(260, { eyes: 'right', ex: [...typed(i, i % 2 === 0, i % 2 ? 'handOut' : 'handIn'), ...popped(i)] })),
         F(900, { eyes: 'right', mouth: 'smile', ex: [...typed(CODE.length), ...popped(8)] }),
@@ -2761,6 +3525,7 @@
       id: 'gamer',
       calm: true,
       screen: SCREEN,
+      takes: DESK,
       frames: [
         ...SHIP.map((_, i) => F(i >= 6 ? 420 : 260, { eyes: 'right', mouth: i >= 6 ? 'smile' : 'flat', dy: i % 2 ? 0.3 : 0, ex: game(i) })),
         F(110, { eyes: 'blink', ex: game(0) }),
@@ -2773,6 +3538,7 @@
       id: 'tell',
       calm: true,
       screen: SCREEN,
+      takes: DESK,
       frames: [
         F(800, { mouth: 'smile', tip: 1, ex: [...PC, 'handIn'] }),
         F(800, { mouth: 'smile', tip: 0.4, ex: [...PC, 'handIn'] }),
@@ -2804,46 +3570,46 @@
   'use strict';
   // What the person's own Bit has to tell, never held up in its hand: the light on its antenna takes the
   // sign's colour, and on the screen of its little computer a picture says what it is (a check when
-  // Claude Code or Codex finished, a "!" while one asks, a clock before an event, an hourglass when a
-  // timer ended, a full box for a disk). Bit sits at that computer while it has something to tell
+  // Claude Code or Codex finished, a "!" while one asks, a clock before an event, a bell when a timer
+  // rang, a floppy disk for a full disk). Bit sits at that computer while it has something to tell
   // (moments.js rest() 'tell'); away from it only the antenna says it. Drawn by the engine with the body
   // (bit.js renderFrame `signal`): the same on the dashboard (js/bit-companion/signs.js), the desktop Bit
   // (desk-frames.js) and a widget's Bit (the Bit kit, from the SDK `bit` stream's `signal`).
 
-  // The computer's screen on the stage (bit-clips-move.js deskScreen): three cells wide, four tall.
+  // The computer's screen on the stage (bit-clips-move.js deskScreen): three cells wide, four tall. Its
+  // pictures are twice as fine as Bit, like what it wears: two letters to a cell.
   const SCREEN = Object.freeze({ x: 11, y: 2, w: 3, h: 4 });
+  const DOT = 0.5;
   const INK = Object.freeze({ G: '3fd16b', Y: 'ffd23f', W: 'f2f4f7', B: '4a90e2', O: 'f5b83d', R: 'ff5a4d' });
   const SIGNS = Object.freeze({
-    done: { tip: INK.G, screen: ['...', '..G', 'G.G', '.G.'] },
-    ask: { tip: INK.Y, screen: ['.Y.', '.Y.', '...', '.Y.'] },
-    soon: { tip: INK.B, screen: ['WWW', 'WBW', 'WBB', 'WWW'] },
-    bell: { tip: INK.O, screen: ['OOO', '.O.', '.O.', 'OOO'] },
-    disk: { tip: INK.R, screen: ['WWW', 'RRR', 'RRR', 'RRR'] },
+    done: { tip: INK.G, screen: ['......', '.....G', '....GG', 'G..GG.', 'GGGG..', '.GG...', '......', '......'] },
+    ask: { tip: INK.Y, screen: ['..YY..', '..YY..', '..YY..', '..YY..', '..YY..', '......', '..YY..', '..YY..'] },
+    soon: { tip: INK.B, screen: ['......', '.WWWW.', 'WWBWWW', 'WWBWWW', 'WWBBBW', 'WWWWWW', '.WWWW.', '......'] },
+    bell: { tip: INK.O, screen: ['..OO..', '.OOOO.', '.OOOO.', '.OOOO.', '.OOOO.', 'OOOOOO', '..OO..', '......'] },
+    disk: { tip: INK.R, screen: ['......', 'RRWWR.', 'RRWWRR', 'RRRRRR', 'RWWWWR', 'RWRRWR', 'RWWWWR', '......'] },
   });
   const KINDS = Object.freeze(Object.keys(SIGNS));
 
-  /** The screen's picture, { x, y, hex } from its top-left; [] for none or an unknown kind. */
+  /** The screen's picture, squares of DOT cells { x, y, hex } from its top-left; [] for none or an unknown
+   *  kind. The whole shape in its first colour, then the others over it, so no hairline shows between two. */
   function cells(kind) {
-    const rows = Object.hasOwn(SIGNS, kind) ? SIGNS[kind].screen : null;
-    if (!rows) return [];
-    const out = [];
-    rows.forEach((row, y) => {
-      [...row].forEach((ch, x) => { if (INK[ch]) out.push({ x, y, hex: INK[ch] }); });
-    });
-    return out;
+    const rows = Object.hasOwn(SIGNS, kind) ? SIGNS[kind].screen : [];
+    const dots = rows.flatMap((row, y) => [...row].flatMap((ch, x) => (INK[ch] ? [{ x: x * DOT, y: y * DOT, hex: INK[ch] }] : [])));
+    const first = dots[0]?.hex;
+    return [...dots.map((d) => ({ ...d, hex: first })), ...dots.filter((d) => d.hex !== first)];
   }
 
   /** The antenna's colour for a sign ('rrggbb'), '' for none. */
   const tip = (kind) => (Object.hasOwn(SIGNS, kind) ? SIGNS[kind].tip : '');
 
-  /** What bit.js renderFrame draws for a sign: { kind, tip, screen } in stage cells; null for none. */
+  /** What bit.js renderFrame draws for a sign: { kind, tip, dot, screen } in stage cells; null for none. */
   function signal(kind) {
     if (!Object.hasOwn(SIGNS, kind)) return null;
     const screen = cells(kind).map((c) => ({ x: SCREEN.x + c.x, y: SCREEN.y + c.y, hex: c.hex }));
-    return Object.freeze({ kind, tip: tip(kind), screen });
+    return Object.freeze({ kind, tip: tip(kind), dot: DOT, screen });
   }
 
-  return Object.freeze({ SCREEN, KINDS, cells, tip, signal });
+  return Object.freeze({ SCREEN, DOT, KINDS, cells, tip, signal });
 });
 
 // ---- kit-api.js

@@ -55,9 +55,10 @@ test('an item from the hub keeps only what the wardrobe knows, and every rule ho
     'a slot that is not one': shopHat({ slot: 'tail' }),
     'a price out of range': shopHat({ price: 5 }),
     'a supporter item with no month': { ...CROWN, month: 'December' },
-    'over the antenna stem': shopHat({ layers: [{ fill: '#ffffff', cells: [[6, 0]] }] }),
-    'over an antenna tip': shopHat({ layers: [{ fill: '#ffffff', cells: [[5, -3, 3, 2]] }] }),
+    'off the half cells': shopHat({ layers: [{ fill: '#ffffff', cells: [[3.25, 1]] }] }),
+    'no whole cells for an older kit': shopHat({ layers: undefined, fine: [{ fill: '#ffffff', cells: [[3, 1]] }] }),
     'outside the scene': shopHat({ layers: [{ fill: '#ffffff', cells: [[20, 1]] }] }),
+    'a cell that is not numbers': shopHat({ layers: [{ fill: '#ffffff', cells: [['3', 1]] }] }),
     'a fill that is not a colour': shopHat({ layers: [{ fill: 'url(x)', cells: [[3, 1]] }] }),
     'too many cells': shopHat({ layers: [{ fill: '#ffffff', cells: [[-3, 2, 18, 9]] }] }),
     'no English name': shopHat({ names: { it: 'Cilindro' } }),
@@ -68,6 +69,22 @@ test('an item from the hub keeps only what the wardrobe knows, and every rule ho
   for (const [why, raw] of Object.entries(refused)) assert.equal(itemOf(raw), null, why);
   assert.equal(itemOf(null), null);
   assert.equal(itemOf('crown'), null);
+});
+
+test('the finer drawing comes beside the whole cells, and a broken one never costs the item', () => {
+  const fine = [{ fill: '#3A3F4A', cells: [[2.5, 1.5, 7, 0.5], [3.5, -2, 5, 3.5]], extra: 1 }];
+  const it = itemOf(shopHat({ fine }));
+  assert.deepEqual(it.fine, [{ fill: '#3a3f4a', cells: fine[0].cells }], 'over the antenna, as a hat is');
+  assert.deepEqual(it.layers, shopHat().layers, 'what a widget with an older Bit kit draws');
+  assert.equal(wardrobe.areaOf(it), 21, 'half cells count for what they cover');
+  const many = Array.from({ length: 257 }, () => [3, 1, 0.5, 0.5]);
+  for (const [why, bad] of Object.entries({
+    'off the grid': [{ fill: '#ffffff', cells: [[3.1, 1]] }], 'outside': [{ fill: '#ffffff', cells: [[14.5, 1]] }],
+    'too many pieces': [{ fill: '#ffffff', cells: many }], 'not a drawing': 'x', 'too big': [{ fill: '#ffffff', cells: [[-3, -5, 18, 16]] }, { fill: '#000000', cells: [[-3, -5, 18, 16]] }],
+  })) {
+    const kept = itemOf(shopHat({ fine: bad }));
+    assert.ok(kept && !kept.fine, why);
+  }
 });
 
 test('the hub list joins the wardrobe, is kept on disk, and draws again offline after a restart', async (t) => {

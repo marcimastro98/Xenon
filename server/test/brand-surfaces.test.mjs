@@ -108,7 +108,7 @@ test('the main action wears Bit green on the brand surfaces, never inside the da
     assert.match(rule, /color:\s*var\(--main-ink\)/, key);
   }
   const home = read('docs/index.html');
-  const key = /\.key, \.hd-dl\.lit, \.mkey, \.tier\.pick \.tier-go \{([^}]*)\}/.exec(home)?.[1] ?? '';
+  const key = /\.key, \.hd-dl\.lit, \.mkey \{([^}]*)\}/.exec(home)?.[1] ?? '';
   assert.match(key, /background:\s*var\(--main\)/);
   assert.match(key, /color:\s*var\(--main-ink\)/);
 

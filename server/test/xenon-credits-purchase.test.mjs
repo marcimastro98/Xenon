@@ -263,9 +263,9 @@ test('Settings shows the state of the last purchase', () => {
   let onChange = null;
   ctx.window = ctx;
   ctx.XenonCredits = {
-    PACKS: [], TOPUP_URL: 'https://x', active: () => true, level: () => 'ok', format: (n) => String(n),
+    active: () => true, level: () => 'ok', format: (n) => String(n),
     state: { status: 'ok', balance: 900, included: 300, monthly: 300, topup: 600, email: 'm•••@gmail.com' },
-    purchase: () => purchase, spark: () => el(), packBonus: () => 0, packList: () => ({ children: [] }),
+    purchase: () => purchase, spark: () => el(),
     widgetsFor: (c) => Math.floor(c / 80), widgetCost: () => 80,
     onChange: (fn) => { onChange = fn; }, refresh: async () => {},
   };

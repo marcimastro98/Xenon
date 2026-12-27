@@ -1,5 +1,6 @@
 'use strict';
 const { FIT_PROBE_SOURCE } = require('./fit-scan.js');
+const { FRAME_PACE_SOURCE } = require('./frame-pace.js');
 // The two scripts Xenon puts into every widget's page under reserved names: the performance
 // probe and the guard that turns WebRTC off.
 
@@ -23,9 +24,10 @@ const PERF_PROBE_FILENAME = '__xenon-perf.js';
 // runs. This one IS security, unlike the probe: it has to be the first thing in
 // the document, blocking, with an absolute src so a page in a subfolder gets it.
 // Nothing can bring the constructors back: a widget cannot reach another realm,
-// because frame-src 'none' refuses it a child frame.
+// because frame-src 'none' refuses it a child frame. The frame pace rides along: it
+// too has to be there before the widget's first line.
 const FRAME_GUARD_FILENAME = '__xenon-guard.js';
-const FRAME_GUARD_SOURCE = "Object.getOwnPropertyNames(window).forEach(function(n){if(/^(webkit)?RTC/.test(n)){try{delete window[n];}catch(e){}}});";
+const FRAME_GUARD_SOURCE = "Object.getOwnPropertyNames(window).forEach(function(n){if(/^(webkit)?RTC/.test(n)){try{delete window[n];}catch(e){}}});\n" + FRAME_PACE_SOURCE;
 
 function isReservedAsset(name) {
   return name === PERF_PROBE_FILENAME || name === FRAME_GUARD_FILENAME;
@@ -69,7 +71,7 @@ const PERF_PROBE_SOURCE = [
   "  'use strict';",
   '  try {',
   '    if (window.__xenonPerf) return;',
-  '    const S = window.__xenonPerf = { lt: 0, ltN: 0, cls: 0, frames: 0, t0: performance.now() };',
+  '    const S = window.__xenonPerf = { lt: 0, ltN: 0, cls: 0, t0: performance.now() };',
   '    const seen = new Set();',
   '    let held = [];',
   '    let flushT = 0;',
@@ -162,8 +164,28 @@ const PERF_PROBE_SOURCE = [
   '      new PerformanceObserver((l) => { for (const e of l.getEntries()) { if (!e.hadRecentInput) S.cls++; } })',
   "        .observe({ type: 'layout-shift', buffered: true });",
   '    } catch (e) { /* observer type unsupported */ }',
-  '    const tick = () => { S.frames++; try { requestAnimationFrame(tick); } catch (e) { /* stop */ } };',
-  '    try { requestAnimationFrame(tick); } catch (e) { /* no rAF */ }',
+  '    // The frame rate is read for a second towards the end of each report. Asking for a frame',
+  "    // without end made every widget, a still one too, draw at the screen's own rate.",
+  '    let read = null;',
+  '    const readFrames = () => {',
+  '      const mine = read = { id: 0, n: 0, from: null, last: null };',
+  '      const tick = () => {',
+  '        mine.last = performance.now();',
+  '        if (mine.from === null) mine.from = mine.last; else mine.n++;',
+  '        mine.id = mine.last - mine.from < 1000 ? requestAnimationFrame(tick) : 0;',
+  '      };',
+  '      mine.id = requestAnimationFrame(tick);',
+  '    };',
+  '    // A tile out of sight for part of the read looks slow here: the host knows, and does not count it',
+  '    // (seenThroughout in sdk-perf.js). 240 is the most it accepts: past it the whole report is dropped.',
+  '    const rateRead = () => {',
+  '      if (!read) return 0;',
+  '      if (read.id) cancelAnimationFrame(read.id);',
+  '      const { n, from, last } = read;',
+  '      read = null;',
+  '      return n ? Math.min(240, Math.round((n * 1000) / (last - from))) : 0;',
+  '    };',
+  '    setTimeout(readFrames, 9500);',
   '    setInterval(() => {',
   '      try {',
   '        const now = performance.now();',
@@ -171,10 +193,11 @@ const PERF_PROBE_SOURCE = [
   '        const r = {',
   '          xenonSdk: 1, type: \'perf\', windowMs: Math.round(win),',
   '          longTaskMs: Math.round(S.lt), longTasks: S.ltN,',
-  '          fps: win > 0 ? Math.round((S.frames * 1000) / win) : 0,',
+  '          fps: rateRead(),',
   '          layoutShifts: S.cls,',
   '        };',
-  '        S.lt = 0; S.ltN = 0; S.cls = 0; S.frames = 0; S.t0 = now;',
+  '        S.lt = 0; S.ltN = 0; S.cls = 0; S.t0 = now;',
+  '        setTimeout(readFrames, 9500);',
   '        if (!r.longTasks && !r.layoutShifts && !r.fps) return;',
   "        parent.postMessage(r, '*');",
   '      } catch (e) { /* never disturb the widget */ }',

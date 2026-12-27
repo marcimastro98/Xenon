@@ -138,8 +138,7 @@
 .bit-model-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .bit-model-note { margin: 0; font-size: 12px; line-height: 1.4; color: var(--muted-text); }
 
-/* Bit's one main action (Ricarica, Prendi le Scintille) is Bit green on every
-   theme; the way around it is plain text. */
+/* Bit's one main action (Ricarica) is Bit green on every theme; the way around it is plain text. */
 .bit-main-btn,
 .bit-model-topup {
   min-height: 36px;
@@ -172,40 +171,54 @@
 @media (prefers-reduced-motion: reduce) { .bit-chat-model > svg { transition: none; } }
 
 /* Nothing can answer yet: Bit says what it needs and what it does with it, then
-   the two ways to get it, each with its price under it: Sparks (Bit green) and
-   the supporter month (js/store-supporters/bit-trial-end.js fills its line). */
+   the two ways to get it, each with its price in its key: the supporter month
+   (js/store-supporters/bit-trial-end.js fills its line) and Sparks alone. */
 .media-chat-nokey:not([hidden]) {
+  container: bit-nokey / size;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 14px;
+  min-height: 0;
   text-align: center;
-  padding: 20px;
+  padding: 12px;
 }
-.bit-nokey-face { display: grid; place-items: end center; }
-.bit-nokey-face svg { height: auto; display: block; }
-.bit-nokey-face { width: 72px; height: 66px; }
-.bit-nokey-face svg { width: 72px; }
-.bit-nokey-words { display: flex; flex-direction: column; align-items: center; gap: 20px; width: min(100%, 340px); }
+.bit-nokey-face { display: grid; place-items: end center; width: 72px; height: 66px; }
+.bit-nokey-face svg { display: block; width: 72px; height: auto; }
+.bit-nokey-words { display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(100%, 340px); }
 .bit-nokey-words[hidden] { display: none; }
-.bit-nokey-words p { font-size: 14px; line-height: 1.5; color: var(--muted-text); margin: 0; text-wrap: pretty; }
-.bit-nokey-words strong { display: block; margin-bottom: 6px; font-size: 17px; color: var(--text); text-wrap: balance; }
-.bit-nokey-actions { display: flex; flex-direction: column; align-items: stretch; width: 100%; }
-.bit-nokey-actions > button { width: 100%; }
-.bit-nokey-note { margin: 6px 0 16px; font-size: 12.5px; line-height: 1.4; color: var(--muted-text); }
-.bit-nokey-note:last-child { margin-bottom: 0; }
-.bit-nokey-note:empty { display: none; }
+.bit-nokey-words p { font-size: 14px; line-height: 1.45; color: var(--muted-text); margin: 0; text-wrap: pretty; }
+.bit-nokey-words strong { display: block; font-size: 17px; line-height: 1.3; color: var(--text); text-wrap: balance; }
+.bit-nokey-words strong + span { display: block; margin-top: 6px; }
+.bit-nokey-words > .spass { width: 100%; text-align: start; }
+.media-chat-nokey:has(.bit-nokey-words:not([hidden]) > .spass) .bit-nokey-face { display: none; }   /* the Bit is on the pass */
+.bit-nokey-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
 .bit-second-btn {
-  min-height: 44px; padding: 0 18px;
-  border: 0; border-radius: 8px;
+  border: 0;
   background: var(--control-bg, rgb(255 255 255 / 0.08)); color: var(--text);
-  font: inherit; font-size: 14px; font-weight: 600;
+  font-family: inherit;
   cursor: pointer;
 }
 .bit-second-btn:hover { filter: brightness(1.15); }
 .bit-second-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The room the chat has, not the screen's: a wide one puts the pass beside its words, a low one gives
+   up the picture first, then the explanation, and never a key. */
+@container bit-nokey (min-width: 620px) {
+  .bit-nokey-words:not([hidden]):has(> .spass) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 12px 24px; width: min(100%, 720px); text-align: start; }
+  .bit-nokey-words > .spass { grid-row: 1 / span 2; }
+}
+@container bit-nokey (max-height: 345px) and (max-width: 619.98px) {
+  .bit-nokey-face, .bit-nokey-words > .spass { display: none; }
+}
+@container bit-nokey (max-height: 250px) {
+  .bit-nokey-face, .bit-nokey-words strong + span { display: none; }
+}
+@container bit-nokey (max-height: 185px) {
+  .bit-nokey-actions { flex-direction: row; }
+  .bit-nokey-actions > .spass-key { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
+}
 
 /* The phone's full-screen chat (js/ai/bit-chat-full.js): under Settings and the
    Store (220), so Ricarica and the Sparks shop open on top of it. */

@@ -72,6 +72,7 @@ class El {
   all(sel, out = []) { this.children.forEach((c) => { if (c.matches(sel)) out.push(c); c.all(sel, out); }); return out; }
   querySelectorAll(sel) { return this.all(sel); }
   querySelector(sel) { return this.all(sel)[0] || null; }
+  get lastChild() { return this.children.at(-1) || null; }
   text() { return this.textContent + this.children.map((c) => c.text()).join(''); }
 }
 
@@ -102,10 +103,18 @@ function load({ state, now = Date.now(), stored = '', withStore = true }) {
   ctx.window.Xenon = { constants: { supportUrl: (s) => 'https://hub.example/go/support?s=' + s } };
   ctx.window.XenonToast = { show: (o) => toasts.push(o) };
   ctx.window.open = (url) => opened.push(url);
+  const heard = {};
+  ctx.window.addEventListener = (type, fn) => { heard[type] = fn; };
+  ctx.window.SupporterPass = {
+    icon: () => 'data:image/svg+xml,pass',
+    pass: (kind) => Object.assign(new El('div'), { className: 'spass is-' + kind, textContent: ctx.bit || '' }),
+    monthly: () => '5 USD a month',
+    key: (node, terms) => { if (terms) node.append(Object.assign(new El('small'), { textContent: terms })); return node; },
+  };
   if (withStore) ctx.window.SparksStore = { MEMBER_USD: 5, MONTHLY: 300 };
   vm.createContext(ctx);
   vm.runInContext(read('../js/store-supporters/bit-trial-end.js'), ctx);
-  return { api: ctx.window.BitTrialEnd, card, words, opened, toasts, storage, ctx, fire: () => onChange(state) };
+  return { api: ctx.window.BitTrialEnd, card, words, opened, toasts, storage, ctx, fire: () => onChange(state), hatch: (name) => { ctx.bit = name; heard['xenon-bit'](); } };
 }
 
 test('a reminder is due only in the last two days, once a day', () => {
@@ -127,8 +136,23 @@ test('in the last days one toast says when it ends and links the offer', () => {
   s.fire();
   assert.equal(s.toasts.length, 1, 'once a day');
   assert.equal(s.toasts[0].title, '[bit_trial_remind_title]');
+  assert.equal(s.toasts[0].iconUrl, 'data:image/svg+xml,pass', 'with the pass as its picture');
+  assert.equal(s.toasts[0].actions[0].terms, '5 USD a month', 'the key says its price');
   s.toasts[0].actions[0].onClick();
   assert.deepEqual(s.opened, ['https://hub.example/go/support?s=welcome-remind']);
+});
+
+test('nobody asked for support in the last month gets that toast too', () => {
+  const now = Date.UTC(2026, 10, 17, 12);
+  const ending = { status: 'ok', welcomeUntil: Math.floor(now / 1000) + 3600 };
+  for (const [day, since, toasts] of [['2026-11-15', 2, 0], ['2026-10-18', 30, 1], ['', -1, 1]]) {
+    const s = load({ state: ending, now });
+    s.ctx.window.XenonStartupCards = { supportAskSeenDay: () => day };
+    s.ctx.window.XenonSupportAsk = { daysSince: () => since };
+    s.fire();
+    assert.equal(s.toasts.length, toasts, `asked: ${day || 'never'}`);
+    assert.equal(s.storage.v !== '', toasts === 1, 'a toast not shown does not use up the day');
+  }
 });
 
 test('an ended trial turns the card into the supporter offer', () => {
@@ -137,14 +161,24 @@ test('an ended trial turns the card into the supporter offer', () => {
   const block = s.card.querySelector('[data-bit-trial-end]');
   assert.ok(block && !block.hidden);
   assert.equal(s.words.hidden, true, 'the buy-Sparks words step aside');
-  assert.match(block.text(), /\[bit_trial_end_title\]\[bit_trial_end_line\]/);
+  assert.ok(block.children[0].matches('.is-offer'), 'the pass every invitation shows, first');
+  assert.equal(block.text().trim(), '[bit_trial_end_title][trial_support][bit_trial_end_line][bit_nokey_cta]', 'one line, and each price inside its key');
   const [join, sparks] = block.querySelectorAll('.bit-main-btn').concat(block.querySelectorAll('.bit-second-btn'));
   join.click();
   sparks.click();
   assert.deepEqual(s.opened, ['https://hub.example/go/support?s=welcome-end', 'shop'], 'the month first, then Sparks; no way around them');
-  assert.ok(block.querySelector('[data-bit-nokey-line]'), 'with the price of Sparks under them');
+  assert.ok(sparks.querySelector('[data-bit-nokey-line]'), 'the price of Sparks is written in their key');
   s.api.paint();
   assert.equal(s.card.querySelectorAll('[data-bit-trial-end]').length, 1, 'built once');
+});
+
+test('the pass is drawn again once the person\'s Bit is read', () => {
+  const s = load({ state: { status: 'no_code', trialEnded: true } });
+  s.api.paint();
+  s.hatch('Pixel');
+  const blocks = s.card.querySelectorAll('[data-bit-trial-end]');
+  assert.equal(blocks.length, 1);
+  assert.equal(blocks[0].querySelector('.spass').textContent, 'Pixel');
 });
 
 test('any other PC keeps the usual card', () => {

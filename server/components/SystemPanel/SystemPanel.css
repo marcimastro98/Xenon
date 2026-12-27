@@ -263,6 +263,7 @@
 }
 
 .stat-box {
+  position: relative;     /* a key inside can take the whole card (.stat-key) */
   min-width: 0;
   min-height: 0;          /* allow vertical compression on short screens */
   padding: 9px 13px 9px;

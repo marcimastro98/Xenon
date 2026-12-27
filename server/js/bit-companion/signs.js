@@ -33,7 +33,7 @@
     svg.setAttribute('class', 'bit-sign bit-sign-' + kind);
     rect(svg, 0, 0, SCREEN.w + 2, SCREEN.h + 2, FRAME);
     rect(svg, 1, 1, SCREEN.w, SCREEN.h, GLASS);
-    for (const c of cells(kind)) rect(svg, 1 + c.x, 1 + c.y, 1, 1, '#' + c.hex);
+    for (const c of cells(kind)) rect(svg, 1 + c.x, 1 + c.y, S.DOT, S.DOT, '#' + c.hex);
     return svg;
   }
 

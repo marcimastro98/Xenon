@@ -10,8 +10,9 @@
 // The question: once the server says it is due (installs 2 to 6 days old that have not been
 // asked), it goes into Bit's inbox as a 'checkin' message with five answers, shown on any
 // screen, the alerts window of a widgets-only install included. Pressing one sends that
-// answer, with the OS, to the hub; closing the card sends nothing. "Not sure what to do with
-// it" is followed, on the PC's dashboard, by things to try on this PC (below).
+// answer, with the OS, to the hub; closing the card sends nothing. On the PC's dashboard two
+// answers go on in the same card (below): "Not sure what to do with it" with things to try on
+// this PC, "Yes, I use it" with what supporting Xenon brings.
 (() => {
   const REASONS = {
     useful: ['checkin_useful', 'Yes, I use it'],
@@ -142,6 +143,7 @@
     words.append(el('div', 'bm-title', title), el('div', 'bm-line', line));
     row.append(words);
     card.root.append(row);
+    card.root.setAttribute('aria-label', title);
   }
 
   const closeCard = (card) => { card.remove(); card.done(); };
@@ -204,8 +206,54 @@
     focusIn(card, list.firstChild);
   }
 
-  async function after(_msg, option, card) {
-    if (option.id !== 'purpose' || !onThisPc()) return;
+  // ── "Yes, I use it": what supporting Xenon brings, in the same card ─────────────────
+  // The one ask of an install's life (js/store-supporters/support-card.js), made to somebody
+  // who has just said that Xenon is useful to them: what a supporter gets, the free week and
+  // the price. Shown here it is remembered as that ask, so the one after a month never comes.
+  // Never to a supporter, nor to who already had the free week: its end says the same.
+  const OFFER = 'checkin';         // the label the support sheet is counted under
+  const OFFER_STAYS_MS = 60000;
+  // Left alone it goes by itself, never under a pointer or the keyboard.
+  function leaveLater(card, foot) {
+    setTimeout(() => {
+      if (!foot.isConnected) return;
+      if (card.root.matches(':hover, :has(:focus-visible)')) leaveLater(card, foot);
+      else closeCard(card);
+    }, OFFER_STAYS_MS);
+  }
+
+  function drawOffer(card, prices) {
+    const { el, button } = card;
+    card.reset(LOOK);
+    card.root.setAttribute('role', 'dialog');
+    headOf(card, card.tr('bm_thanks'), t('support_sheet_lead', 'Xenon stays free. Supporters get:'));
+    const body = el('div', 'bm-body');
+    body.append(window.SupporterPass.pass('offer'), window.SupporterPass.gets(OFFER));
+    const price = t('checkin_offer_price', '{month} a month or {year} a year').replace(/\{(month|year)\}/g, (_m, k) => prices[k]);
+    const go = (open) => () => { closeCard(card); open(); };
+    const ways = window.XenonSupportAsk.waysOn([
+      [t('trial_try_btn', 'Try 7 days free'), t('trial_try_terms', 'No card, it ends by itself'), go(() => window.TrialPass.openTry(OFFER))],
+      [t('trial_support', 'Become a supporter'), price, go(() => window.SupportSheet.open(OFFER))],
+    ]);
+    const foot = el('div', 'bm-foot');
+    foot.append(button('bm-quiet', card.tr('bm_not_now'), () => closeCard(card)));
+    card.root.append(body, ways, foot);
+    focusIn(card, ways.firstChild);
+    leaveLater(card, foot);
+  }
+
+  async function offerSupport(card) {
+    const ask = window.XenonSupportAsk;
+    const prices = window.SupportSheet?.prices();
+    if (!ask || !prices || !window.TrialPass || !window.SupporterPass) return;
+    const [may, week] = await Promise.all([ask.mayAsk(), window.TrialPass.available()]);
+    if (!may || !week || !card.root.isConnected) return;
+    card.hold();
+    ask.remember();
+    drawOffer(card, prices);
+  }
+
+  async function offerUses(card) {
     const uses = (await Promise.all([fpsUse(), musicUse(), phoneUse()])).filter(Boolean);
     // The thank-you may have left meanwhile (its own timer): then nothing is offered.
     if (!uses.length || !card.root.isConnected) return;
@@ -213,6 +261,9 @@
     mark('checkin.uses');
     drawUses(card, uses);
   }
+
+  const FOLLOWED = { purpose: offerUses, useful: offerSupport };
+  const after = (_msg, option, card) => (onThisPc() ? FOLLOWED[option.id]?.(card) : undefined);
 
   if (window.BitMessages) {
     window.BitMessages.kind('checkin', { answer: (_msg, option) => post('/api/checkin/answer', { reason: option.id }), after });

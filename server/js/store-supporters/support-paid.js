@@ -4,6 +4,9 @@
 // close there, so whoever came back after paying found nothing that asked for the code.
 // Everything shown is built with textContent.
 (() => {
+  const DISCORD = 'https://discord.gg/MBVrw9kZyg';
+  const MAIL = 'support@xenon-app.com';
+
   // Pure: a Sparks code (XC) has its own store, anything else is a supporter code.
   const isSparks = (code) => String(code).toUpperCase().replace(/[^A-Z0-9]/g, '').startsWith('XC');
   const savePath = (code) => (isSparks(code) ? '/api/community/sparks/save' : '/api/community/supporter/save');
@@ -24,8 +27,8 @@
     if (text != null) node.textContent = text;
     return node;
   }
-  function key(cls, label, onClick) {
-    const b = el('button', cls, label);
+  function go(label, onClick) {
+    const b = window.SupporterPass.key(el('button', 'support-sheet-go', label));
     b.type = 'button';
     b.addEventListener('click', onClick);
     return b;
@@ -40,12 +43,13 @@
     } catch (e) { console.warn('support sheet: code not saved', e); return null; }
   }
 
-  // The head (title and close key) stays, the rest of the sheet is replaced.
+  // The head (title and close key) and the pass stay where they are, the rest of the sheet is replaced.
   function show(sheet, title, nodes, focus) {
-    const head = sheet.querySelector('.support-sheet-head');
-    head.querySelector('.support-sheet-title').textContent = title;
-    sheet.classList.add('trial-sheet');   // the field and the keys look as in the trial sheet
-    sheet.replaceChildren(head, ...nodes);
+    sheet.querySelector('.support-sheet-title').textContent = title;
+    sheet.classList.add('trial-sheet', 'is-step');   // the field and the keys look as in the trial sheet
+    const body = el('div', 'support-sheet-pay');
+    body.append(...nodes);
+    sheet.querySelector('.support-sheet-pay').replaceWith(body);
     sheet.scrollTop = 0;
     focus.focus();
   }
@@ -59,25 +63,39 @@
       ctx.field.value = code;
       ctx.field.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    const go = store
-      ? key('support-sheet-go', t('support_sheet_saved_see'), () => { ctx.close(); store.openSupporters(); })
-      : key('support-sheet-go', t('trial_sheet_done'), ctx.close);
+    const next = store
+      ? go(t('support_sheet_saved_see'), () => { ctx.close(); store.openSupporters(); })
+      : go(t('trial_sheet_done'), ctx.close);
     show(ctx.sheet, t('settings_supporter_stored'),
-      [el('p', 'support-sheet-lead', t(sparks ? 'settings_sparks_code_saved' : 'support_sheet_saved')), go], go);
+      [el('p', 'support-sheet-lead', t(sparks ? 'settings_sparks_code_saved' : 'support_sheet_saved')), next], next);
     if (window.TrialPass) window.TrialPass.refresh();
+  }
+
+  function link(href, text) {
+    const a = el('a', '', text);
+    a.href = href;
+    if (href.startsWith('https:')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    return a;
+  }
+  // "Didn't get it? Reach us on Discord or at <mail>": the name of Discord in the sentence is its link.
+  function help() {
+    const line = el('p', 'support-sheet-note');
+    const [before, after] = t('gallery_sup_register').split('Discord');
+    line.append(before, link(DISCORD, 'Discord'), `${after || ''} `, link(`mailto:${MAIL}`, MAIL));
+    return line;
   }
 
   function codeForm(ctx) {
     const form = el('form', 'trial-sheet-form');
     form.noValidate = true;
     const label = el('label', 'trial-sheet-label', t('trial_sheet_code'));
-    const input = el('input', 'trial-sheet-input');
+    const input = el('input', 'trial-sheet-input spass-field');
     input.type = 'text'; input.autocomplete = 'off'; input.spellcheck = false; input.setAttribute('autocapitalize', 'characters');
     input.placeholder = 'XS-XXXX-XXXX-XXXX';
     input.id = 'support-sheet-code'; label.htmlFor = input.id;
     const error = el('p', 'trial-sheet-error');
     error.setAttribute('aria-live', 'polite');
-    const send = el('button', 'support-sheet-go', t('settings_supporter_save'));
+    const send = window.SupporterPass.key(el('button', 'support-sheet-go', t('settings_supporter_save')));
     send.type = 'submit';
     form.append(label, input, error, send);
     form.addEventListener('submit', async (e) => {
@@ -104,12 +122,12 @@
     const lead = el('p', 'support-sheet-lead', t('support_sheet_paid_lead'));
     // A paired phone cannot save a code (the server refuses it): it says where to.
     if (window.__xenonRemote) {
-      const done = key('support-sheet-go', t('trial_sheet_done'), ctx.close);
+      const done = go(t('trial_sheet_done'), ctx.close);
       show(ctx.sheet, t('trial_sheet_wait_title'), [lead, el('p', 'support-sheet-note', t('settings_supporter_save_pc_only')), done, again], done);
       return;
     }
     const { form, input } = codeForm(ctx);
-    show(ctx.sheet, t('trial_sheet_wait_title'), [lead, form, again], input);
+    show(ctx.sheet, t('trial_sheet_wait_title'), [lead, form, help(), again], input);
   }
 
   window.SupportPaid = Object.freeze({ open });

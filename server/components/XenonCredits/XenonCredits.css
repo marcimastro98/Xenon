@@ -50,30 +50,5 @@ body:is(.overlay-frozen, .ambient-idle, .game-mode, .low-power-gpu, .perf-mode) 
 @media (prefers-reduced-motion: reduce) { .xspark g { animation: none; } }
 
 .xc-chip .xspark { width: 16px; height: 16px; flex: none; }
-/* A line naming Scintille someone would get (XenonCredits.offerLine). */
-/* Spacing and size come from the surface's own text class next to it. */
-.xc-offer { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); }
 .xai-balance { display: inline-flex; align-items: center; gap: 6px; }
-/* The packs (XenonCredits.packList), in Settings, the Store and the chat. The
-   surface's own button class gives the look; this only lays them out, as many
-   in a row as fit, so a narrow chat tile stacks them by itself. */
-.xai-pack-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 8px; }
-.xai-pack {
-  display: flex; align-items: center; gap: 10px;
-  min-height: 44px; padding: 8px 12px;
-  text-align: start; text-decoration: none;
-}
-.xai-pack-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.xai-pack-line { display: flex; flex-wrap: wrap; gap: 0 8px; font-weight: 500; }
-.xai-pack b { font-variant-numeric: tabular-nums; }
-.xai-pack-price { color: var(--muted-text); }
-.xai-pack-bonus { color: rgb(var(--accent-rgb)); }
-/* What the pack buys, in widgets: the value, so it reads in the text colour. */
-.xai-pack-reach { color: var(--text); }
-/* A pack's heap of Scintille: one, two or three, the first the biggest. */
-.xai-pack-sparks { position: relative; flex: none; width: 34px; height: 30px; }
-.xai-pack-sparks .xspark { position: absolute; }
-.xai-pack-sparks .xspark:nth-child(1) { left: 0; top: 5px; width: 24px; height: 24px; }
-.xai-pack-sparks .xspark:nth-child(2) { left: 19px; top: 0; width: 15px; height: 15px; }
-.xai-pack-sparks .xspark:nth-child(3) { left: 21px; top: 16px; width: 13px; height: 13px; }
 .ai-prov-ic[data-bit-icon] { width: 20px; height: 20px; }

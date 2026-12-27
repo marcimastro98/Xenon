@@ -95,6 +95,17 @@ test('a light palette uses the light material and the light drop shadow', () => 
   assert.equal(root.props.get('--panel-drop'), ThemeTokens.PANEL_DROP_CSS.light);
 });
 
+test('the page is told when it turns light or dark, and not on every other paint', (t) => {
+  const told = [];
+  globalThis.dispatchEvent = (e) => { told.push(`${e.type} ${root.style.colorScheme}`); return true; };
+  t.after(() => { delete globalThis.dispatchEvent; });
+  const root = fakeRoot();
+  for (const tone of ['dark', 'dark', 'light', 'light', 'dark']) {
+    ThemeTokens.applyPalette(root, ThemeTokens.derivePalette({ ...BASE, appearance: tone }, { resolve: fixed(tone) }));
+  }
+  assert.deepEqual(told, ['xenon-tone dark', 'xenon-tone light', 'xenon-tone dark']);
+});
+
 test('out-of-range sliders are clamped, never written raw', () => {
   const { root } = paint({ ...BASE, uiRoundness: 9, glassBlur: -5, glassSaturate: 999, panelBorderStrength: 'x' });
   assert.equal(root.props.get('--radius-tile'), '32px');

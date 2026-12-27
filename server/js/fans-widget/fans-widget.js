@@ -19,8 +19,8 @@
   const el = makeEl;        // shared DOM factory (utils.js)
   const api = apiJson;      // fetch → JSON, null on failure (utils.js)
   const {
-    t, SOFT_MAX_RPM, SOFT_MAX_PUMP_RPM, PUMP_RE, SPIN_SLOWEST_S, SPIN_FASTEST_S, SVG_NS, BLADE_COUNT,
-    BLADE_PATH, tiles, bandClass, fanKey, labelFor, isDeadHeader, liquidChip, setLiquid, onItsWay,
+    t, SOFT_MAX_RPM, SOFT_MAX_PUMP_RPM, PUMP_RE, spinFor, SVG_NS, BLADE_COUNT, BLADE_PATH, tiles,
+    bandClass, fanKey, labelFor, isDeadHeader, liquidChip, setLiquid, onItsWay,
   } = window.FansWidgetReadings;
 
   let fans = null;          // null = not seeded yet; [] = seeded, nothing reported
@@ -123,8 +123,8 @@
 
     const row = el('div', 'fanw-row ' + bandClass(clamped, stopped));
     if (!stopped) {
-      const secs = SPIN_SLOWEST_S - (SPIN_SLOWEST_S - SPIN_FASTEST_S) * clamped;
-      row.style.setProperty('--fanw-dur', (Math.round(secs * 100) / 100) + 's');
+      const { duration, steps } = spinFor(clamped);
+      row.style.cssText = `--fanw-dur: ${duration}; --fanw-steps: ${steps}`;
     }
 
     row.appendChild(fanGlyph());

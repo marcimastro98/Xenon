@@ -30,6 +30,14 @@ test('cells: painted in order, soft marks left out, the transform and the floor 
   assert.deepEqual([...clipped.keys()], ['0,9', '0,10'], 'nothing under the floor');
 });
 
+test('half cells keep a drawing as it is; whole ones take the colour most of the cell has', () => {
+  const drawing = [layer([rect(0, 0, 1.5, 0.5), rect(0, 0.5, 1, 0.5, '#112233'), rect(0, 0.5, 0.5, 0.5), rect(3, 0, 0.5, 0.5), rect(5, 0, 0.5, 1)])];
+  const fine = C.cells(drawing, C.FINE);
+  assert.deepEqual([...fine.keys()].sort(), ['0,0', '0,1', '1,0', '1,1', '10,0', '10,1', '2,0', '6,0']);
+  assert.equal(fine.get('1,1'), '112233');
+  assert.deepEqual([...C.cells(drawing)], [['0,0', 'aabbcc'], ['5,0', 'aabbcc']], 'half a cell is one, a quarter of it is none');
+});
+
 test('grid: one box for every frame, letters on one palette, cut to the sides given', () => {
   const a = new Map([['0,0', 'ff0000'], ['1,1', '00ff00']]);
   const b = new Map([['2,1', 'ff0000']]);
@@ -40,9 +48,16 @@ test('grid: one box for every frame, letters on one palette, cut to the sides gi
   assert.deepEqual(box.frames[0], ['...', '.A.', '..B'], 'a fixed box, empty where nothing is');
   assert.deepEqual(box.frames[1], ['...', '...', '...'], 'and cut where it ends');
   assert.equal(C.grid([new Map([['0,0', 'ff0000'], ['30,0', 'ff0000']])]), null, 'too wide');
-  const many = new Map(Array.from({ length: 17 }, (_, i) => [`${i},0`, i.toString(16).padStart(6, '0')]));
-  assert.equal(C.grid([many], { max: 24 }), null, 'more than 16 colours');
   assert.equal(C.grid([new Map()]), null);
+});
+
+test('past 16 colours the two closest become the one used more, the others stay as they are', () => {
+  const steps = ['00', '80', 'ff'];
+  const far = steps.flatMap((r) => steps.flatMap((g) => steps.map((b) => r + g + b))).slice(0, 15);
+  const cells = [...far, '40c040', '40c040', '41c141'].map((c, i) => [`${i},0`, c]);
+  const { palette, frames: [[row]] } = C.grid([new Map(cells)]);
+  assert.deepEqual(palette, [...far, '40c040']);
+  assert.equal(row, 'ABCDEFGHIJKLMNOPPP');
 });
 
 test('every clip of the engine fits the desktop box', () => {

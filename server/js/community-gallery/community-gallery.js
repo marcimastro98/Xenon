@@ -33,9 +33,6 @@
   // via limited.reserveUrl, but only a Discord https URL survives — re-checked here even though the server
   // already allowlisted it, so a bad value can never reach an href.
   const DISCORD_URL = 'https://discord.gg/MBVrw9kZyg';
-  // Where supporters send their email/donation screenshot to be registered and
-  // receive their personal access code (rendered only as a mailto: link).
-  const SUPPORT_EMAIL = 'support@xenon-app.com';
   // The drop's OWN Discord destination, '' when the entry sets none. The generic server invite is only an
   // acceptable last resort for a Discord-only drop: put next to a working "Claim your copy" it lands you on
   // the welcome channel with nothing about the drop in sight, which reads as a broken button.
@@ -181,7 +178,6 @@
   const api = apiJson; // shared fetch-JSON helper from utils.js
 
   let overlayEl = null;
-  let infoEl = null;            // the "how it works" sheet over the Store
   let mainEl = null;            // the scrolling side of the Store
   let viewEl = null;            // what the rail chose: home, a list, Installed, Sparks, the Bit's shop
   let pageEl = null;            // one entry's page, shown in place of the view
@@ -322,7 +318,6 @@
     window.removeEventListener('resize', onResize);
     document.removeEventListener('keydown', onStoreKey, true);
     closeZoom();
-    closeInfo();
     if (stopCredits) { stopCredits(); stopCredits = null; }
     if (overlayEl) { overlayEl.remove(); overlayEl = null; }
     mainEl = null; viewEl = null; pageEl = null; rail = null;
@@ -344,8 +339,7 @@
     if (document.querySelectorAll('.preset-modal-overlay').length > 1) return;
     e.preventDefault(); e.stopPropagation();
     if (window.BitRoom?.escape()) return; // the Bit room's drawer first
-    if (infoEl) closeInfo();
-    else if (detailEntry) closeDetail();
+    if (detailEntry) closeDetail();
     else close();
   }
 
@@ -516,7 +510,8 @@
   // you already have only risks clobbering your tweaks); an older install turns
   // the CTA into "Update…", which is a normal re-import (full preview + permission
   // re-approval, and for a locked drop, re-unlock with the code).
-  function importButton(entry, cls, label, iconName) {
+  // `start`: where the buying window opens, 'only' on this piece alone or 'code' on the field for a code.
+  function importButton(entry, cls, label, iconName, start) {
     const state = entryInstallState(entry);
     if (state === 'current') {
       const chip = el('span', (cls ? cls + ' ' : '') + 'cgal-installed');
@@ -532,14 +527,14 @@
     if (blockedText(entry)) b.disabled = true;
     b.addEventListener('click', async () => {
       b.disabled = true;
-      await startImport(entry, isUpdate);
+      await startImport(entry, isUpdate, start);
       b.disabled = false;
     });
     return b;
   }
 
   // The one import path behind every Import / Unlock / Update control.
-  async function startImport(entry, isUpdate) {
+  async function startImport(entry, isUpdate, start) {
     const code = await resolveCode(entry);
     if (!code) {
       if (window.XenonToast) XenonToast.show({ type: 'error', title: t('gallery_error', 'Could not load this entry.') });
@@ -557,20 +552,25 @@
       PresetShare.updateOwned(code, { source: 'catalog', sourceId: owner.entryId, sourceVersion: entry.version || '', perfWarning: entry.perfWarning === true, official: isOfficial(entry), owner });
       return;
     }
-    if (window.PresetShare) PresetShare.openImport(code, { source: 'catalog', sourceId: entry.id, sourceVersion: entry.version || '', perfWarning: entry.perfWarning === true, official: isOfficial(entry), trialEligible: trialCovers(entry), supporterDrop: !entry.limited && !sparksOnly(entry) && (entry.locked === true || entry.supportersOnly === true), sparks: entry.limited ? 0 : (entry.sparks || 0), sparksOnly: sparksOnly(entry), sale: saleCard(entry), name: entry.name || '' });
+    if (window.PresetShare) PresetShare.openImport(code, { source: 'catalog', sourceId: entry.id, sourceVersion: entry.version || '', perfWarning: entry.perfWarning === true, official: isOfficial(entry), trialEligible: trialCovers(entry), supporterDrop: !entry.limited && !sparksOnly(entry) && (entry.locked === true || entry.supportersOnly === true), sparks: entry.limited ? 0 : (entry.sparks || 0), sparksOnly: sparksOnly(entry), start, sale: saleCard(entry), name: entry.name || '' });
   }
 
   // "Become a supporter": the way to the membership page for someone without a code.
   function becomeSupporterButton(cls, source) {
     const a = el('a', cls, t('gallery_supporters_join', 'Become a supporter'));
-    a.href = supportHref(source || 'store-locked'); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.dataset.supportSource = source || 'store-locked';
-    return a;
+    a.href = supportHref(source || 'store-locked'); a.target = '_blank'; a.rel = 'noopener noreferrer';
+    Object.assign(a.dataset, { supportSource: source || 'store-locked', supportPlan: 'monthly' });
+    return window.SupporterPass.key(a, window.SupporterPass.monthly());
   }
+
+  // This piece alone, for Sparks: the key names the price.
+  const buyKey = (entry, cls, label) => window.SupporterPass.key(importButton(entry, cls, label, '', 'only'), sparksPriceText(entry.sparks, true));
 
   // The keys of a locked entry on its page: one green key, the rest quiet. For
   // someone who has not installed it the free week leads when the entry is in it,
-  // then the membership, then the way in for people who already hold a code. Once
-  // it IS installed the pitch steps back: nobody sells a membership to an owner.
+  // then the membership, then in one row this piece alone and the way in for people who
+  // already hold a code. Once it IS installed the pitch steps back: nobody sells a
+  // membership to an owner.
   function appendLockedButtons(cta, entry) {
     cta.appendChild(lockedKey(entry, 'cst-key is-wide'));
     // Sold only for Sparks (a membership does not open it), or opened by a saved code: nothing to join.
@@ -581,13 +581,19 @@
     }
     const trial = !trialUsed && trialCovers(entry);
     if (trial) cta.appendChild(becomeSupporterButton('cst-plain'));
-    cta.appendChild(importButton(entry, 'cst-plain', unlockLabel(entry, true)));
+    const code = importButton(entry, 'cst-plain', t('gallery_have_code', 'I have a code'), '', 'code');
+    if (entry.sparks > 0 && !entry.limited) {
+      const pair = el('div', 'spass-pair');
+      pair.append(buyKey(entry, 'cst-plain', t('sparks_sheet_only', 'Buy just this one')), window.SupporterPass.key(code));
+      cta.appendChild(pair);
+    } else cta.appendChild(code);
   }
-  // The green key of a locked entry, on its page and on the hero: the unlock itself for a
-  // Sparks price, a saved code or an entry already installed; else the free week, then the membership.
+  // The green key of a locked entry, on its page and on the hero: the purchase for one sold only for
+  // Sparks; the unlock itself for a saved code or one already installed; else the free week, then the membership.
   function lockedKey(entry, cls) {
-    if (sparksOnly(entry)) return importButton(entry, cls, unlockLabel(entry), 'lock');
-    if (supporterSaved || entryInstallState(entry) !== 'none') return importButton(entry, cls, unlockLabel(entry, true), 'lock');
+    const fresh = entryInstallState(entry) === 'none';
+    if (fresh && sparksOnly(entry)) return buyKey(entry, cls, t('sparks_pack_buy', 'Buy'));
+    if (supporterSaved || !fresh) return importButton(entry, cls, t('gallery_unlock_saved', 'Unlock'), 'lock');
     return !trialUsed && trialCovers(entry) ? tryTrialButton(cls) : becomeSupporterButton(cls);
   }
 
@@ -701,7 +707,6 @@
   // through PresetShare.openImport.
   function openDetail(entry) {
     if (!overlayEl) return;
-    closeInfo();
     if (!detailEntry) viewScroll = mainEl.scrollTop;
     detailEntry = entry;
     drawDetail(entry);
@@ -744,12 +749,16 @@
       tier.appendChild(icon('limited')); tier.appendChild(el('span', null, t('gallery_limited_badge', 'Limited')));
       words.appendChild(tier);
     } else if (entry.locked || entry.supportersOnly) {
-      const tier = el('div', 'cst-tier');
-      lockedTierInto(tier, entry, t('gallery_locked_badge', 'Supporters'), true);
-      words.appendChild(tier);
-      // The price where the decision is made: next to the key, for whoever would pay it.
-      const price = !supporterSaved && !sparksOnly(entry) && entryInstallState(entry) === 'none' ? memberLine() : '';
-      if (price) words.appendChild(el('p', 'cst-offer-line', price));
+      // For whoever would join, the supporter pass over the keys and what it brings; for the others only
+      // where it stands, unless the key says it: one sold only for Sparks names its price there.
+      const fresh = entryInstallState(entry) === 'none';
+      if (!supporterSaved && !sparksOnly(entry) && fresh) {
+        words.append(window.SupporterPass.pass('offer'), el('p', 'cst-offer-line', memberLine()));
+      } else if (!sparksOnly(entry) || !fresh) {
+        const tier = el('div', 'cst-tier');
+        lockedTierInto(tier, entry, t('gallery_locked_badge', 'Supporters'), true);
+        words.appendChild(tier);
+      }
     }
     const until = untilLabel(entry); if (until) words.appendChild(until);
     detailCta = el('div', 'cgal-detail-cta');
@@ -796,86 +805,6 @@
       const like = Topics.related(entry, all, SHELF_MAX), topic = Topics.topicOf(entry);
       if (like.length) more.appendChild(shelf(t('gallery_more_like', 'More like this'), like, { more: topic ? Topics.viewId(topic) : entry.kind }));
     }).catch(() => { /* offline: the page stands on its own */ });
-  }
-
-  // Supporters, for a PC with no code: real packs on top, what a month costs, what
-  // it buys, one green key. A PC that keeps a code never sees it: it has the
-  // membership, and the Supporters list is where it goes.
-  function closeInfo() { if (infoEl) { infoEl.remove(); infoEl = null; } }
-  function infoPictures() {
-    const packs = catalogAll
-      .filter((e) => !e.limited && !sparksOnly(e) && (e.locked || e.supportersOnly) && (e.shots || e.screenshot))
-      .sort((a, b) => String(b.addedAt || '').localeCompare(String(a.addedAt || '')))
-      .slice(0, 3);
-    if (!packs.length) return null;
-    const strip = el('div', 'cst-info-shots');
-    packs.forEach((e) => strip.appendChild(buildMedia(e)));
-    return strip;
-  }
-  function openSupporterInfo() {
-    if (!overlayEl || supporterSaved) return;
-    closeInfo();
-    const scrim = el('div', 'cgal-detail-scrim');
-    const modal = el('div', 'cst-info');
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-labelledby', 'cst-info-name');
-    const shots = infoPictures();
-    if (shots) modal.appendChild(shots);
-    const body = el('div', 'cst-info-body');
-    const name = el('h2', 'cst-info-name', t('gallery_supporters_section', 'Supporters'));
-    name.id = 'cst-info-name';
-    body.appendChild(name);
-    const line = memberLine();
-    if (line) body.appendChild(el('p', 'cst-info-line', line));
-    const ul = el('ul', 'cst-info-perks');
-    // perk4 is the yearly tier's commissioned theme: it sits after perk3,
-    // which sets up "more money buys more time", because the theme is the one
-    // thing money buys that is not time. The code note stays last: it is
-    // housekeeping, not a reason to support.
-    // The Scintille come right after the drops: both are what a month buys.
-    ['gallery_sup_perk1', 'support_perk_sparks', 'gallery_sup_perk2', 'gallery_sup_perk3', 'gallery_sup_perk4', 'gallery_sup_code_note'].forEach((k) => {
-      const li = document.createElement('li');
-      const sparks = k === 'support_perk_sparks' && window.XenonCredits;
-      li.appendChild(sparks ? window.XenonCredits.offerMark() : icon('check', 'cst-info-tick'));
-      li.appendChild(el('span', null, t(k, '')));
-      ul.appendChild(li);
-    });
-    body.appendChild(ul);
-    const keys = el('div', 'cst-info-keys');
-    if (!trialUsed && window.TrialPass) {
-      keys.appendChild(tryTrialButton('cst-key'));
-      keys.appendChild(becomeSupporterButton('cst-plain', 'store-info'));
-    } else keys.appendChild(becomeSupporterButton('cst-key', 'store-info'));
-    keys.appendChild(haveCodeButton('cst-plain'));
-    body.appendChild(keys);
-    // Codes arrive by email (supporter hub); Discord and the mail stay as the
-    // didn't-get-it fallback, with the address right there.
-    const note = el('p', 'cst-info-note');
-    const [before, ...after] = t('gallery_sup_register', 'Your personal code arrives by email right after you support. Didn’t get it? Reach us on Discord or at').split('Discord');
-    note.appendChild(document.createTextNode(before));
-    if (after.length) {
-      const disc = el('a', null, 'Discord');
-      disc.href = DISCORD_URL; disc.target = '_blank'; disc.rel = 'noopener noreferrer';
-      note.appendChild(disc);
-      note.appendChild(document.createTextNode(after.join('Discord')));
-    }
-    note.appendChild(document.createTextNode(' '));
-    const mail = el('a', null, SUPPORT_EMAIL);
-    mail.href = 'mailto:' + SUPPORT_EMAIL;
-    note.appendChild(mail);
-    body.appendChild(note);
-    modal.appendChild(body);
-    const x = el('button', 'cst-close');
-    x.type = 'button'; x.title = t('gallery_close', 'Close'); x.setAttribute('aria-label', x.title);
-    x.appendChild(icon('close'));
-    x.addEventListener('click', closeInfo);
-    modal.appendChild(x);
-    scrim.appendChild(modal);
-    scrim.addEventListener('click', (ev) => { if (ev.target === scrim) closeInfo(); });
-    overlayEl.appendChild(scrim);
-    infoEl = scrim;
-    x.focus({ preventScroll: true });
   }
 
   // Open the entry's page from a card or the hero, unless the tap landed on an
@@ -1032,20 +961,10 @@
   } = window.CommunityGalleryShelves({ heroBanner, renderCard, icon, goView });
 
   function tryTrialButton(cls) {
-    const b = el('button', cls + ' has-terms');
+    const b = el('button', cls, t('trial_try_btn', 'Try 7 days free'));
     b.type = 'button';
-    b.append(el('span', null, t('trial_try_btn', 'Try 7 days free')), el('small', 'cst-trial-terms', t('trial_try_terms', 'No card, it ends by itself')));
     b.addEventListener('click', () => { if (window.TrialPass) window.TrialPass.openTry(); });
-    return b;
-  }
-  // `wide` is the detail view's button, which has room to name the Sparks price.
-  function unlockLabel(entry, wide) {
-    if (entry && sparksOnly(entry)) return t('gallery_unlock_sparks', 'Unlock for {n} Sparks').replace('{n}', String(entry.sparks));
-    if (supporterSaved) return t('gallery_unlock_saved', 'Unlock');
-    if (wide && entry && !entry.limited && entry.sparks > 0) {
-      return t('gallery_unlock_code_or_sparks', 'Unlock with a code or {price}').replace('{price}', sparksPriceText(entry.sparks));
-    }
-    return t('gallery_unlock', 'Unlock with a code');
+    return window.SupporterPass.key(b, t('trial_try_terms', 'No card, it ends by itself'));
   }
   async function refreshInstallIndex() {
     let packages = [];
@@ -1115,52 +1034,43 @@
     if (overlayEl) overlayEl.querySelectorAll('.cst-row').forEach((r) => { if (r._cstSync) r._cstSync(); });
   }
 
-  // The offer over the posters. A PC that keeps a code has the membership: it is told
-  // so in one line, with nothing to buy.
-  function supporterBand() {
-    const band = el('div', 'cst-offer');
-    if (supporterSaved) {
-      band.appendChild(el('p', null, t('gallery_supporters_lead_saved', 'Themes and packs reserved for Xenon supporters. Your saved code unlocks them.')));
-      return band;
-    }
-    const line = memberLine();
-    if (line) band.appendChild(el('p', null, line));
-    const keys = el('div', 'cst-band-keys');
-    const how = el('button', 'cst-plain', t('gallery_sup_how', 'How it works'));
-    how.type = 'button';
-    how.addEventListener('click', openSupporterInfo);
-    keys.appendChild(how);
-    keys.appendChild(!trialUsed && window.TrialPass ? tryTrialButton('cst-key') : becomeSupporterButton('cst-key', 'store-section'));
-    band.appendChild(keys);
+  // An offer among the posters: its picture, what it brings in one line, its keys.
+  function offerBand(picture, title, line, keys) {
+    const band = el('div', 'cst-offer has-pass');
+    const words = el('div', 'cst-offer-words');
+    const row = el('div', 'cst-band-keys');
+    row.append(...keys);
+    if (title) words.append(el('b', null, title));
+    words.append(el('p', null, line), row);
+    band.append(picture, words);
     return band;
   }
 
-  // Sparks beside the membership, a sheet of their own: the spark large, what they
-  // do, what they cost. It leads to the Sparks view, the one place they are sold.
+  // The offer over the posters: the free week leads where it can still be had. A PC that keeps
+  // a code has the membership: it is told so in one line, with nothing to buy.
+  function supporterBand() {
+    if (supporterSaved) {
+      const band = el('div', 'cst-offer');
+      band.appendChild(el('p', null, t('gallery_supporters_lead_saved', 'Themes and packs reserved for Xenon supporters. Your saved code unlocks them.')));
+      return band;
+    }
+    const week = !trialUsed && !!window.TrialPass;
+    const join = becomeSupporterButton(week ? 'cst-plain' : 'cst-key', 'store-section');
+    return offerBand(window.SupporterPass.pass('offer'), '', memberLine(), week ? [tryTrialButton('cst-key'), join] : [join]);
+  }
+
+  // Sparks beside the membership: a heap of them, what Bit makes with them, and the way to the
+  // Sparks view, the one place they are sold.
   function sparksBand() {
     const C = window.XenonCredits;
-    if (!window.SparksStore || !C) return null;
-    const band = el('button', 'cst-sparks-band');
-    band.type = 'button';
-    band.appendChild(C.offerMark());
-    const words = el('span', 'cst-sparks-words');
-    words.appendChild(el('b', null, t('xai_balance_unit', 'Sparks')));
-    words.appendChild(el('span', null, t('sparks_shop_sub_bit', "Xenon's credits. With Sparks Bit makes widgets, themes and pages for you: you ask in words, Bit builds it.")));
-    band.appendChild(words);
-    const packs = el('span', 'cst-sparks-packs');
-    C.PACKS.forEach((p) => {
-      const pack = el('span', 'cst-sparks-pack');
-      const amount = el('b');
-      amount.appendChild(C.spark({ still: true }));
-      amount.appendChild(document.createTextNode(C.format(p.credits)));
-      pack.appendChild(amount);
-      pack.appendChild(el('span', null, t('xai_pack_price', '{n} USD').replace('{n}', String(p.usd))));
-      packs.appendChild(pack);
-    });
-    band.appendChild(packs);
-    band.appendChild(el('span', 'cst-sparks-go', t('sparks_shop_open', 'See the packs')));
-    band.addEventListener('click', () => goView('__sparks'));
-    return band;
+    if (!window.SparksStore || !window.SparksPacks || !C) return null;
+    const go = el('button', 'cst-plain', t('sparks_shop_open', 'See the packs'));
+    go.type = 'button';
+    go.addEventListener('click', () => goView('__sparks'));
+    const least = window.Xenon.format.formatMoney(Math.min(...C.PACKS.map((p) => p.usd)), 'USD', typeof lang === 'string' ? lang : 'en');
+    window.SupporterPass.key(go, t('sparks_shop_from', 'from {price}').replace('{price}', least));
+    return offerBand(window.SparksPacks.pile(), t('xai_balance_unit', 'Sparks'),
+      t('sparks_shop_sub_bit', "Xenon's credits. With Sparks Bit makes widgets, themes and pages for you: you ask in words, Bit builds it."), [go]);
   }
 
   // A search that found nothing: what was typed can still become something. The words go into Bit's box
@@ -1474,7 +1384,7 @@
   }
   function goView(id) {
     if (!overlayEl) return;
-    closeInfo(); closeDetail();
+    closeDetail();
     const tab = ownTab(id);
     const inPlace = tab === 'browse' && activeTab === 'browse' && !!regrid;
     activeTab = tab;
@@ -1509,7 +1419,7 @@
     if (searchTimer) clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
       searchTimer = null;
-      closeInfo(); closeDetail();
+      closeDetail();
       const inPlace = activeTab === 'browse' && !!regrid;
       activeTab = 'browse';
       syncRail();
@@ -1602,7 +1512,7 @@
     // While open, an install committed elsewhere repaints the Store and flips the
     // keys of the entry on screen, without moving the view under them.
     repaintStore = async () => {
-      if (!overlayEl || zoomEl || infoEl) return;
+      if (!overlayEl || zoomEl) return;
       await paintTab(false, true);
       if (detailEntry) { await refreshInstallIndex(); drawDetailCta(); }
     };
@@ -1638,18 +1548,14 @@
     } catch { /* the plain Store below */ }
     await openEntry(entry);
   }
-  // Open the Store on the membership: the Supporters sheet for a PC with no code, the
+  // Open the Store on the membership: the support sheet over it for a PC with no code, the
   // Supporters list for one that keeps a code.
   async function openSupporters() {
     open();
     await refreshSupporterSaved();
     if (!overlayEl) return;
-    if (supporterSaved) { goView('__supporters'); return; }
-    if (!catalogAll.length) { // the pictures on the sheet are the catalog's
-      const all = await catalogEntries().catch(() => []);
-      if (!catalogAll.length) catalogAll = all;
-    }
-    if (overlayEl) openSupporterInfo();
+    if (supporterSaved) goView('__supporters');
+    else window.SupportSheet?.open('store-info');
   }
   // "Unlock" from outside the Store (the new-drop card) for a PC that keeps a
   // supporter code: the entry's detail opens with the unlock dialog straight on

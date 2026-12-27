@@ -31,6 +31,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(path.join(here, '..', rel), 'utf8');
 const Sheet = require('../js/store-supporters/support-sheet.js');
 const consts = require('../../packages/core/src/constants.js');
+globalThis.Xenon = { format: require('../../packages/core/src/format.js') };   // as the page has it
 const HUB = 'https://xenon-supporter-hub.xenonedge.workers.dev/go/support';
 const BMC = 'https://www.buymeacoffee.com/marcimastro98';
 const LANGS = ['it', 'en', 'ko', 'ja', 'zh', 'es', 'fr', 'de', 'pt', 'ru', 'nl'];
@@ -56,13 +57,10 @@ test('without the shared constants the links still reach Buy Me a Coffee', () =>
 
 test('the prices come from the one constant, in the viewer\'s language', () => {
   const en = Sheet.priceTexts(consts.SUPPORT_PRICES, 'en');
-  assert.deepEqual(en, { year: '$50', month: '$5', yearMonth: '$4.17', less: '$0.83' });
-  const it = Sheet.priceTexts(consts.SUPPORT_PRICES, 'it');
-  assert.match(it.year, /^50\s(USD|\$)$/);
-  assert.match(it.yearMonth, /^4,17\s(USD|\$)$/);
+  assert.deepEqual(en, { year: '50\u00a0USD', month: '5\u00a0USD', yearMonth: '4.17\u00a0USD' }, 'written like every other price of the app');
+  assert.deepEqual(Sheet.priceTexts(consts.SUPPORT_PRICES, 'it'), { year: '50\u00a0USD', month: '5\u00a0USD', yearMonth: '4,17\u00a0USD' });
   const other = Sheet.priceTexts({ currency: 'EUR', monthly: 6, yearly: 60 }, 'en');
-  assert.deepEqual(other, { year: '€60', month: '€6', yearMonth: '€5', less: '€1' }, 'nothing else holds a price');
-  assert.equal(Sheet.money(5, 'EUR', 'not a language'), '5 EUR');
+  assert.deepEqual(other, { year: '60\u00a0EUR', month: '6\u00a0EUR', yearMonth: '5\u00a0EUR' }, 'nothing else holds a price');
 });
 
 test('no other file of the app writes the membership\'s price by hand', () => {
@@ -101,20 +99,21 @@ test('"Try 7 days free" is offered only when TrialPass says this install may hav
 
 test('every link to the membership carries its label for the sheet and keeps its own href', () => {
   const links = [
-    ['js/community-gallery/community-gallery.js', /a\.href = supportHref\(source \|\| 'store-locked'\);[^\n]*a\.dataset\.supportSource = source \|\| 'store-locked';/],
-    ['js/presets/preset-share.js', /joinLink\.href = consts[\s\S]{0,300}joinLink\.dataset\.supportSource = 'store-unlock';/],
-    ['js/store-catalog/buy-sheet-parts.js', /node\.href = href;[^\n]*\n\s*node\.dataset\.supportSource = 'store-unlock';/],
-    ['js/media/lyrics-widget.js', /join\.href = supportHref\('lyrics'\); join\.dataset\.supportSource = 'lyrics';/],
+    ['js/community-gallery/community-gallery.js', /a\.href = supportHref\(source \|\| 'store-locked'\);[^\n]*\n\s*Object\.assign\(a\.dataset, \{ supportSource: source \|\| 'store-locked', supportPlan: 'monthly' \}\);/],
+    ['js/presets/preset-share.js', /joinLink\.href = consts[\s\S]{0,300}Object\.assign\(joinLink\.dataset, \{ supportSource: 'store-unlock', supportPlan: 'monthly' \}\);/],
+    ['js/store-catalog/buy-sheet-parts.js', /node\.href = href;[^\n]*\n\s*node\.dataset\.supportSource = 'store-unlock';\s*node\.dataset\.supportPlan = 'monthly';/],
+    ['js/store-supporters/lyrics-pitch.js', /join\.href = s\.supportUrl;\s*join\.dataset\.supportSource = 'lyrics';\s*join\.dataset\.supportPlan = 'monthly';/],
+    ['js/media/lyrics-widget.js', /supportUrl: supportHref\('lyrics'\),/],
     ['js/media/lyrics-widget.js', /keep\.href = supportHref\('lyrics-trial'\); keep\.dataset\.supportSource = 'lyrics-trial';/],
-    ['js/store-supporters/devclean-pitch.js', /join\.href = s\.supportUrl;\s*join\.dataset\.supportSource = 'devclean';/],
-    ['js/store-supporters/sparks-store.js', /go\.href = opts\.href;\s*go\.dataset\.supportSource = opts\.source;/],
-    ['js/store-supporters/sparks-store.js', /href: ctx\.supportHref\('sparks-shop'\), source: 'sparks-shop'/],
+    ['js/store-supporters/devclean-pitch.js', /join\.href = s\.supportUrl;\s*join\.dataset\.supportSource = 'devclean';\s*join\.dataset\.supportPlan = 'monthly';/],
+    ['js/store-supporters/sparks-store.js', /go\.href = ctx\.supportHref\('sparks-shop'\);[\s\S]{0,120}Object\.assign\(go\.dataset, \{ supportSource: 'sparks-shop', supportPlan: 'monthly' \}\);/],
+    ['js/bit-companion/wardrobe-keep.js', /a\.href = c\.supportUrl\(source\);[\s\S]{0,120}Object\.assign\(a\.dataset, \{ supportSource: source, supportPlan: 'monthly' \}\);/],
   ];
   for (const [file, re] of links) assert.match(read(file), re, file);
   const html = read('index.html');
   assert.match(html, /href="https:\/\/xenon-supporter-hub\.xenonedge\.workers\.dev\/go\/support\?s=settings" data-support-source="settings" data-support-plan="monthly"/);
   assert.match(html, /\?s=settings-year&amp;p=yearly" data-support-source="settings-year" data-support-plan="yearly"/);
-  assert.match(html, /id="xai-support" href="[^"]*\?s=ai" data-support-source="ai"/);
+  assert.match(html, /id="xai-support" href="[^"]*\?s=ai" data-support-source="ai" data-support-plan="monthly"/);
   assert.match(html, /<a class="support-plan" href="[^"]*\?s=settings&amp;p=once" target/, 'the one-time tile stays a direct link');
 });
 
@@ -122,13 +121,13 @@ test('every button that asked to join opens the sheet first, the page without it
   const buttons = [
     ['js/store-supporters/support-card.js', /if \(window\.SupportSheet\) window\.SupportSheet\.open\('app-ask', \{ plan: 'monthly' \}\); else open\(supportLink\('monthly'\)\);/],
     ['js/store-supporters/support-appeal.js', /if \(window\.SupportSheet\) window\.SupportSheet\.open\('app-appeal', \{ plan: 'monthly' \}\); else open\(supportLink\('monthly'\)\);/],
-    ['js/store-supporters/bit-trial-end.js', /if \(window\.SupportSheet\) \{ window\.SupportSheet\.open\(source\); return; \}/],
-    ['js/store-supporters/trial-pass-ui.js', /window\.SupportSheet \? window\.SupportSheet\.open\(source \|\| 'trial-end', \{ plan \}\) : openLink\(supportUrl\(source \|\| 'trial-end'\)\)/],
+    ['js/store-supporters/bit-trial-end.js', /if \(window\.SupportSheet\) \{ window\.SupportSheet\.open\(source, \{ plan: 'monthly' \}\); return; \}/],
+    ['js/store-supporters/trial-pass-ui.js', /window\.SupportSheet \? window\.SupportSheet\.open\(source, \{ plan: 'monthly' \}\) : openLink\(supportUrl\(source\)\)/],
     ['js/ai/client-actions.js', /case 'open_support_sheet':\s*if \(window\.SupportSheet\) SupportSheet\.open\('bit'\);/],
   ];
   for (const [file, re] of buttons) assert.match(read(file), re, file);
   // The one-time tips stay direct: they are not the membership the sheet sells.
-  assert.match(read('js/store-supporters/support-card.js'), /once\.addEventListener\('click', \(\) => \{ open\(supportLink\('once'\)\); close\(\); \}\);/);
+  assert.match(read('js/store-supporters/support-card.js'), /\[t\('support_plan_once_cta', [^)]*\), t\('support_plan_once_price', [^)]*\), \(\) => \{ open\(supportLink\('once'\)\); close\(\); \}\],/);
 });
 
 test('no file opens the membership on its own any more', () => {
@@ -158,7 +157,7 @@ test('the page loads the sheet after the constants and the focus keeper, and its
   assert.ok(at('<script src="js/store-supporters/support-sheet.js"></script>') > at('<script src="shared/src/constants.js"></script>'));
   assert.ok(at('<script src="js/store-supporters/support-sheet.js"></script>') > at('js/dialog-focus.js'));
   assert.ok(at('<link rel="stylesheet" href="components/SupportSheet/SupportSheet.css">') > 0);
-  assert.match(read('js/settings/modal.js'), /if \(cat === 'support' && window\.SupportSheet\) SupportSheet\.paintPrices\(\);/);
+  assert.match(read('js/settings/modal.js'), /if \(cat === 'support' && window\.SupportSheet\) SupportSheet\.paintSettings\(\);/);
 });
 
 test('Bit can open the sheet, on the dashboard and in the menu\'s window', () => {
@@ -200,7 +199,7 @@ test('each code goes to its own store, and a refusal says why', () => {
 });
 
 test('its strings exist in all 11 languages, placeholders kept, no dash', () => {
-  const keys = ['title', 'lead', 'perk_widgets', 'perk_store', 'perk_discord', 'perk_hall', 'plans', 'yearly', 'monthly',
+  const keys = ['title', 'lead', 'perk_widgets', 'perk_store', 'also', 'plans', 'yearly', 'monthly',
     'per_year', 'per_month', 'yearly_note', 'yearly_theme', 'monthly_note', 'annual_hint', 'go', 'code_note', 'once',
     'paid_lead', 'saved', 'saved_see'];
   for (const key of keys.map((k) => 'support_sheet_' + k)) {

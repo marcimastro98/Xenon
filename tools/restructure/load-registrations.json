@@ -63,7 +63,7 @@
         "statement": "const nativeMedia =",
         "callees": {
           "server/media/darwin-media.js": "1d5f1f452e7021696c3d4da916a566f12175b5cad6277a7ea72cd4c5dcba8e77",
-          "server/media/darwin-media-shape.js": "5cd746ece4c51cd5190564ae82d87ce543f266cd14a849e398efdb167e37b91d",
+          "server/media/darwin-media-shape.js": "235427811368e7363e352fb5e69ce311c016731307925043594a23055f1badc3",
           "server/media/linux-media.js": "200ff5bc6aa6819f6e075f7e819f740df44f0c681d7ace640cc705f469619bb1",
           "server/media/linux-media-shape.js": "b1778bbf476955871c0c808e9789154507994f61b26e1586439db2c9a17b3c7f",
           "server/media/linux-mpris.js": "5235579ca4e2f1b5cbdfd085884825c7f865ceda63ddb5ffd02c10fa3982b737",

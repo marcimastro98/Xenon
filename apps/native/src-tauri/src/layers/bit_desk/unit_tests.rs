@@ -88,15 +88,15 @@ fn a_walk_moves_at_its_speed_and_stops_where_it_goes() {
 }
 
 #[test]
-fn paint_fills_cells_and_mirrors() {
-    let f = Frame { ms: 100, cells: vec![1, 0] };
-    let px = paint(&f, 2, 1, &[[10, 20, 30]], 2, false);
-    assert_eq!(px.len(), 4 * 2 * 4);
-    assert_eq!(&px[0..4], &[30, 20, 10, 255], "BGRA, opaque");
-    assert_eq!(&px[8..12], &[0, 0, 0, 0], "an empty cell lets clicks through");
-    let m = paint(&f, 2, 1, &[[10, 20, 30]], 2, true);
-    assert_eq!(&m[0..4], &[0, 0, 0, 0]);
-    assert_eq!(&m[8..12], &[30, 20, 10, 255], "facing left");
+fn a_grid_of_half_cells_is_bounded_like_one_of_whole_cells() {
+    let grid = |per: usize, side: usize| {
+        let rows = vec![format!("\"{}\"", "A".repeat(side)); side].join(",");
+        parse(&format!(r#"{{"on":true,"per":{per},"pal":["ff0000"],"loop":[{{"ms":200,"rows":[{rows}]}}]}}"#)).map(|s| (s.w, s.h, s.per))
+    };
+    assert_eq!(grid(2, 2 * MAX_SIDE), Some((MAX_SIDE, MAX_SIDE, 2)));
+    assert_eq!((grid(2, 2 * MAX_SIDE + 2), grid(2, 5)), (None, None), "too wide, or half a cell of Bit's left over");
+    assert_eq!(grid(9, 8), Some((4, 4, 2)), "never finer than half cells");
+    assert_eq!(grid(0, 8), Some((8, 8, 1)), "whole cells unless told");
 }
 
 #[test]

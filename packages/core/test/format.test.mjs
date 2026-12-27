@@ -68,3 +68,10 @@ test('toDateInputValue produces a local YYYY-MM-DD', () => {
   const d = new Date(2026, 0, 5); // 5 Jan 2026, local
   assert.equal(fmt.toDateInputValue(d), '2026-01-05');
 });
+
+test('formatMoney writes one amount one way, in the reader\'s language', () => {
+  assert.equal(fmt.formatMoney(5, 'USD', 'en'), '5\u00a0USD');
+  assert.equal(fmt.formatMoney(50 / 12, 'USD', 'it'), '4,17\u00a0USD');
+  assert.equal(fmt.formatMoney(1.5, 'USD', 'en'), '1.50\u00a0USD');
+  assert.equal(fmt.formatMoney(3, 'USD', 'not a language'), '3\u00a0USD', 'the amount is said all the same');
+});

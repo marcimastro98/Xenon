@@ -45,12 +45,15 @@
     const svg = glyph(['']);
     svg.setAttribute('viewBox', '0 0 17 16');
     [[1, 9, 1], [6, 5, 0.75], [11, 1, 0.5]].forEach(([ox, oy, o]) => {
-      for (const part of it.layers) for (const [x, y, w = 1, h = 1] of part.cells) {
+      const bit = document.createElementNS(SVG_NS, 'g');
+      bit.setAttribute('opacity', String(o)); // of the bit as a whole: its colours lie on its shape
+      for (const part of it.fine || it.layers) for (const [x, y, w = 1, h = 1] of part.cells) {
         const r = document.createElementNS(SVG_NS, 'rect');
         const fill = /^#[0-9a-f]{6}$/i.test(part.fill) ? part.fill : 'currentColor';
-        for (const [k, v] of [['x', ox + x], ['y', oy + y], ['width', w], ['height', h], ['fill', fill], ['fill-opacity', o]]) r.setAttribute(k, String(v));
-        svg.append(r);
+        for (const [k, v] of [['x', ox + x], ['y', oy + y], ['width', w], ['height', h], ['fill', fill]]) r.setAttribute(k, String(v));
+        bit.append(r);
       }
+      svg.append(bit);
     });
     return svg;
   }
@@ -78,7 +81,7 @@
   function moneyOf(n, packs, locale) {
     const each = (Array.isArray(packs) ? packs : []).filter((p) => p.usd > 0 && p.credits > 0).map((p) => p.usd / p.credits);
     if (!each.length || !(n > 0)) return '';
-    try { return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(n * Math.max(...each)); } catch { return ''; }
+    return globalThis.Xenon.format.formatMoney(n * Math.max(...each), 'USD', locale);
   }
 
   /** A shop item's price, the Sparks mark beside the number. */

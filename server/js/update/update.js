@@ -949,7 +949,7 @@
     showNotices: showUpdateNotices,
     // Shared with the native shell's own update toast (native-bridge.js) so both
     // surfaces read and write ONE skipped version, normalized the same way.
-    isVersionSkipped,
+    isVersionSkipped, hasUpdate,
     skipVersion: rememberDismissed,
     // True once the week-old card is up for this version: the toast stays away.
     overdueCardShown,

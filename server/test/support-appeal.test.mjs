@@ -79,7 +79,7 @@ test('the moment is re-checked just before it shows, and never over another card
 });
 
 test('every exit is final for the year, and "I already support Xenon" for good', () => {
-  for (const anchor of ['close.addEventListener', 'monthly.addEventListener', 'once.addEventListener']) {
+  for (const anchor of ['close.addEventListener', 'monthly.addEventListener', 'once.addEventListener', 'later.addEventListener']) {
     const fn = body(APPEAL, anchor, '});');
     assert.match(fn, /remember\(\);/, anchor + ' remembers');
   }
@@ -203,7 +203,7 @@ test('it is loaded, styled like every other card, and every string exists in all
   assert.match(ASK_CSS, /\.support-appeal \.support-goal \{ --goal-fill: var\(--accent-rgb\);/);
   assert.doesNotMatch(ASK_CSS.replace(/\/\*[\s\S]*?\*\//g, ''), /gradient|--sup-|box-shadow|@keyframes/, 'an ask that looks like an advert is read as one');
   assert.doesNotMatch(APPEAL, /HEART|heart/, 'no heart on the keys');
-  assert.match(body(APPEAL, 'function buildActions()'), /actions\.append\(once, monthly\);/, 'the quiet key on the left, the main one closing the row');
+  assert.match(body(APPEAL, 'function buildActions(a)'), /actions\.append\(monthly, once, later, already\);/, 'the main key first, the quiet ones under it, "Not now" among them');
   assert.doesNotMatch(GOAL_CSS, /--accent/, 'the bar follows its holder, never the theme accent');
   for (const key of KEYS) {
     const missing = LANGS.filter((l) => !stringsOf(key).has(l));
@@ -227,21 +227,21 @@ test('the note speaks plainly, and every number has its place in every language'
   for (const key of ['support_goal_count', 'support_goal_met']) {
     for (const [lang, s] of stringsOf(key)) assert.match(s, /\{n\}/, `${lang}.${key} has the count`);
   }
-  // "from 5 up": the note names the monthly floor the site and the hub use.
-  for (const key of ['support_appeal_text', 'support_appeal_text_plain']) {
-    for (const [lang, s] of stringsOf(key)) assert.match(s, /5/, `${lang}.${key} names the 5`);
-  }
 });
 
-// "5 a month" with no currency read as "5 of what?". Every amount on both cards
-// names its dollar, in the way each language writes one.
-test('every amount on both cards says what currency it is in', () => {
-  const WITH_CURRENCY = /^(?:\$\d+|\d+[  ]?(?:\$|ドル|달러|美元))$/;
-  for (const key of ['support_ask_text', 'support_ask_once', 'support_appeal_text', 'support_appeal_text_plain']) {
-    for (const [lang, s] of stringsOf(key)) {
-      const amounts = s.match(/\$?\d+(?:[  ]?(?:\$|ドル|달러|美元))?/g) || [];
-      assert.ok(amounts.length > 0, `${lang}.${key} names an amount`);
-      for (const a of amounts) assert.match(a, WITH_CURRENCY, `${lang}.${key}: "${a}" has no currency`);
-    }
+// "5 a month" with no currency read as "5 of what?", and "$5" beside "5 USD" as two prices.
+// The amounts are in the keys, the letter has none.
+test('the keys of both cards and the plans in Settings write every amount as "5 USD"', () => {
+  for (const key of ['support_plan_once_price', 'support_plan_once_note']) {
+    for (const [lang, s] of stringsOf(key)) assert.match(s, /\d+\sUSD/, `${lang}.${key} names its currency: ${s}`);
   }
+  for (const [key, texts] of ['support_plan_once_price', 'support_plan_once_note',
+    'support_appeal_text', 'support_appeal_text_plain'].map((k) => [k, stringsOf(k)])) {
+    for (const [lang, s] of texts) assert.doesNotMatch(s, /\$|ドル|달러|美元/, `${lang}.${key}: ${s}`);
+  }
+  for (const key of ['support_appeal_text', 'support_appeal_text_plain']) {
+    for (const [lang, s] of stringsOf(key)) assert.doesNotMatch(s, /\d/, `${lang}.${key} asks without an amount`);
+  }
+  assert.match(APPEAL, /P\.key\(el\('button', 'discord-invite-join', t\('trial_support', [^)]*\)\), P\.monthly\(\)\)/, 'the month, from the one constant');
+  assert.match(APPEAL, /P\.key\(el\('button', 'discord-invite-dismiss', t\('support_plan_once_cta', [^)]*\)\), t\('support_plan_once_price'/);
 });

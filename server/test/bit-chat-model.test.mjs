@@ -61,7 +61,7 @@ function pane(root) {
 }
 
 // Templates for the words whose placeholders the code fills; the rest echo the key.
-const WORDS = { bit_balance_title: 'left {n}', xai_pack_credits: '{n} S', bit_model_cost: '~{n}', bit_nokey_line: '{credits} for {usd} USD' };
+const WORDS = { bit_balance_title: 'left {n}', xai_pack_credits: '{n} S', bit_model_cost: '~{n}', bit_nokey_price: '{credits} for {usd} USD' };
 
 function boot({ provider = 'xenon', model = 'sonnet', balance = 377 } = {}) {
   const root = new El('body');
@@ -214,7 +214,7 @@ test('the head carries the back arrow, the button and the panel, in every chat c
 test('every word of the head, the panel and the card is in all 11 languages', () => {
   const i18n = vm.runInNewContext(`${appStringsSource()}\ni18n;`, { window: {}, navigator: { language: 'en' }, localStorage: { getItem: () => null }, document: { documentElement: {} }, console });
   const keys = ['bit_back', 'bit_balance_title', 'bit_balance_title_none', 'bit_model_topup', 'bit_model_who', 'bit_model_cost', 'bit_model_ask_cost',
-    'bit_nokey_title', 'bit_nokey_what', 'bit_nokey_line', 'bit_nokey_cta', 'xai_model_haiku', 'xai_model_sonnet', 'xai_model_opus', 'xai_pack_credits'];
+    'bit_nokey_title', 'bit_nokey_what', 'bit_nokey_line', 'bit_nokey_price', 'bit_nokey_cta', 'xai_model_haiku', 'xai_model_sonnet', 'xai_model_opus', 'xai_pack_credits'];
   for (const l of LANGS) {
     for (const k of keys) {
       const v = i18n[l][k];
@@ -223,7 +223,7 @@ test('every word of the head, the panel and the card is in all 11 languages', ()
     }
     assert.match(i18n[l].bit_balance_title, /\{n\}/, `${l}.bit_balance_title keeps {n}`);
     assert.match(i18n[l].bit_model_cost, /\{n\}/, `${l}.bit_model_cost keeps {n}`);
-    assert.match(i18n[l].bit_nokey_line, /\{credits\}.*\{usd\} USD/s, `${l}.bit_nokey_line names the currency`);
+    for (const k of ['bit_nokey_line', 'bit_nokey_price']) assert.match(i18n[l][k], /\{credits\}.*\{usd\}\u00a0USD/s, `${l}.${k} names the currency`);
     // The Settings line starts with the same plain model name the chat shows.
     for (const m of ['haiku', 'sonnet', 'opus']) {
       assert.ok(i18n[l]['settings_xenon_model_' + m].startsWith(i18n[l]['xai_model_' + m]), `${l}.settings_xenon_model_${m} matches the chat`);

@@ -90,6 +90,12 @@ test('every fixture is for a listed tile, plain data, and invented text without 
   assert.equal(fixtureFor('toString'), null);
 });
 
+test('the Bit of the picture has its setup done, so its room never opens over the tile being shot', () => {
+  const { prefs } = fixtureFor('bit').answers['/api/bit'].bit;
+  assert.equal(prefs.setup, true);
+  assert.equal(prefs.met, true);
+});
+
 test('a fixture is the same for the same moment, so a re-shoot changes nothing by itself', () => {
   const now = 1_800_000_000_000;
   for (const id of FIXTURE_TILES) assert.deepEqual(fixtureFor(id, now), fixtureFor(id, now), id);

@@ -814,6 +814,8 @@
   .drop-by a { color: var(--plasma-2); }
   .drop-by a:hover { text-decoration: underline; }
   .drop-desc { font-size: 16px; line-height: 1.6; color: var(--muted); max-width: 48ch; }
+  /* The featured card opens on its picture: the whole text is one press away, in its window. */
+  .spot > .drop-card .drop-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
   .drop-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
   .drop-foot .cat-soldout, .drop-foot .cat-unlock, .drop-foot .cat-copy { flex: 0 0 auto; padding-inline: 20px; min-height: 48px; }
   .drop-foot .cat-hint { padding: 0; flex-basis: 100%; }
@@ -863,7 +865,7 @@
   .cat-until { margin-top: 2px; }
 
   /* The join button when it leads a featured locked card's foot. */
-  .drop-foot .sjoin { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 6px;
+  .drop-foot .sjoin { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 9px 20px; border: 0; border-radius: 6px;
     background: var(--main); color: var(--main-ink); font: 700 16px/1.1 var(--sans); white-space: nowrap; cursor: pointer; transition: background-color .15s; }
   .drop-foot .sjoin:hover { background: var(--main-hover); }
 
@@ -900,12 +902,13 @@
   .sup-mail { display: inline-flex; align-items: center; min-height: 24px; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
   /* On the sheet the card buttons are outlines: the plan above holds the one fill. */
   .sup-strip :is(.cat-copy, .drop-foot .sjoin) { background: none; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .sup-strip .sjoin small { display: none; }   /* the ticket above these cards says it once */
   .sup-strip :is(.cat-copy, .drop-foot .sjoin):hover { background: color-mix(in oklab, currentColor 13%, transparent); }
   /* One key per card: the code speaks only to those who already hold one, so it is words. */
   .drop-foot .cat-unlock, .spot-foot .cat-unlock { flex: 0 0 auto; min-height: 44px; padding-inline: 2px; background: none; box-shadow: none; color: inherit; font-weight: 600;
     text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
   .drop-foot .cat-unlock:hover, .spot-foot .cat-unlock:hover { background: none; box-shadow: none; text-decoration-thickness: 2px; }
-  .spot-foot .sjoin { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 6px;
+  .spot-foot .sjoin { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 6px;
     box-shadow: inset 0 0 0 1.5px currentColor; font: 700 15px/1.1 var(--sans); white-space: nowrap; }
   .spot-foot .sjoin:hover { background: color-mix(in oklab, currentColor 13%, transparent); }
   .sup-strip .cat-link:hover { background: color-mix(in oklab, currentColor 13%, transparent); }
@@ -913,57 +916,40 @@
   /* ── Sparks: Xenon's credits, the three packs and the monthly ones ── */
   .sp-strip { margin-top: clamp(56px, 6vw, 88px); padding: clamp(20px, 2.4vw, 32px); border-radius: var(--r-2); background: var(--g-1); }
   .sup-strip + .sp-strip { margin-top: clamp(40px, 4vw, 64px); }
-  .sp-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
-  .sp-mark { flex: none; width: 40px; height: 40px; image-rendering: pixelated; }
-  .sp-head p { margin-top: 6px; color: var(--muted); font-size: 16px; line-height: 1.5; max-width: 66ch; }
-  .sp-packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
-  .sp-pack { display: flex; flex-direction: column; gap: 6px; min-height: 44px; padding: 16px; border-radius: 6px; background: var(--g-0); color: var(--text); text-decoration: none; transition: box-shadow .15s, transform .11s var(--ease); }
-  .sp-pack:hover { box-shadow: inset 0 0 0 1.5px var(--text); }
-  .sp-pack:active { transform: translateY(1px); }
+  .sp-head { margin-bottom: 20px; }
+  .sp-head p { margin-top: 6px; color: var(--muted); font-size: 16px; line-height: 1.5; max-width: 66ch; text-wrap: pretty; }
+  /* A pack is its heap of Sparks on the stage of the supporters' ticket (pass.css), what it makes and its price, as
+     in the app's Store; the best value stands on the ticket's gold. From the caption down each card keeps to its
+     foot, so the three line up whatever wraps above. */
+  .sp-packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .sp-pack { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 16px; border-radius: 6px; background: var(--g-0); color: var(--text); text-decoration: none; }
   .sp-pack:focus-visible { outline: 2px solid var(--plasma); outline-offset: 3px; }
-  .sp-pack.is-best { box-shadow: inset 0 0 0 2px var(--main); }
-  .sp-pack { position: relative; }
-  /* Top right, out of the flow, so the three cards keep their rows level. */
-  .sp-best { position: absolute; top: 14px; right: 16px; font: 700 14px/1.2 var(--sans); color: var(--main-text); }
-  .sp-amount { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 26px; font-weight: 700; line-height: 1.1; }
-  .sp-amount img { width: 20px; height: 20px; image-rendering: pixelated; }
-  .sp-amount span { font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--muted); }
-  .sp-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 15px; }
-  .sp-price { font-weight: 700; }
-  .sp-bonus { color: var(--muted); }
-  .sp-models { list-style: none; display: grid; gap: 3px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
-  .sp-models li { display: flex; justify-content: space-between; gap: 8px; }
-  .sp-models b { color: var(--text); font-weight: 600; }
-  .sp-note { margin-top: 12px; font-size: 15px; line-height: 1.5; color: var(--muted); }
-  /* The supporter plan: price, what a month brings, one action. On the Supporters
-     sheet it takes the ink, as the chosen plan does on the home; in the Sparks
-     block it is a tile with the main green. */
-  .plan { display: grid; grid-template-columns: minmax(170px, auto) minmax(0, 1fr) auto; align-items: center; gap: 14px 32px; padding: 20px 24px; border-radius: 6px; background: var(--g-0); }
-  .sp-strip .plan { margin: 18px 0 0; }
-  .plan-try { margin-top: 10px; font-size: 15px; line-height: 1.45; }
-  .plan-try a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
-  .plan-try a:hover { text-decoration-thickness: 2px; }
-  .plan-name { font: 600 16px/1.3 var(--sans); }
-  .plan-price { margin-top: 2px; font: 800 34px/1.1 var(--display); letter-spacing: -.012em; }
-  .plan-facts { list-style: none; display: grid; gap: 7px; font-size: 16px; line-height: 1.4; }
-  .plan-facts li { display: flex; align-items: center; gap: 10px; }
-  .plan-facts img, .plan-facts .cico { flex: none; width: 16px; height: 16px; }
-  .plan-facts img { image-rendering: pixelated; }
-  .plan-join { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 26px; border-radius: 6px;
-    background: var(--main); color: var(--main-ink); font: 700 19px/1.1 var(--display); text-decoration: none; white-space: nowrap;
-    transition: background-color .15s, transform .11s var(--ease); }
-  .plan-join:hover { background: var(--main-hover); }
-  .plan-join:active { transform: translateY(2px) scale(.985); }
-  .plan-join:focus-visible { outline: 2px solid var(--plasma); outline-offset: 3px; }
-  .sup-strip .plan { --plasma: var(--sheet); background: var(--sheet-ink); color: var(--sheet); }
-  .sup-strip .plan-join { background: var(--sheet); color: var(--sheet-ink); }
-  .sup-strip .plan-join:hover { background: var(--field); }
-  @media (max-width: 860px) {
-    .plan { grid-template-columns: 1fr; gap: 12px; }
-    .plan-join { width: 100%; white-space: normal; }
+  .sp-pack > :not(.sp-stage) { margin-inline: 16px; }
+  .sp-scene { position: relative; display: block; height: 118px; background: #1f1b14; }
+  .sp-scene::before { content: ''; position: absolute; inset: 0; width: 192px; margin-inline: auto; background: #2f2818;
+    clip-path: polygon(36px 0, 156px 0, 156px 25%, 168px 25%, 168px 50%, 180px 50%, 180px 75%, 192px 75%, 192px 100%, 0 100%, 0 75%, 12px 75%, 12px 50%, 24px 50%, 24px 25%, 36px 25%); }
+  .sp-scene img { position: absolute; left: calc(50% + var(--x) - 7.5 * var(--cell)); bottom: calc(var(--up) - var(--cell)); width: calc(15 * var(--cell)); height: calc(15 * var(--cell)); max-width: none; image-rendering: pixelated; }
+  .sp-floor { display: block; box-sizing: border-box; min-height: 30px; padding: 3px 10px; border-top: 4px solid #a08a52; background: #5a4a26; font: 700 15px/1.3 var(--sans); text-align: center; }
+  .is-best .sp-floor { border-color: #ffe9a6; background: #ffd75e; color: #1f1b14; }
+  .sp-amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; margin-top: 14px; font-size: 16px; font-weight: 600; }
+  .sp-amount b { font: 800 30px/1.2 var(--display); font-variant-numeric: tabular-nums; }
+  .sp-gift { font-size: 15px; font-weight: 500; color: var(--muted); }
+  .sp-makes { margin-top: auto; padding-top: 12px; font-size: 15px; line-height: 1.35; color: var(--muted); }
+  .sp-levels { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; margin-block: 6px 16px; padding: 0; list-style: none; font-size: 15px; line-height: 1.25; color: var(--muted); }
+  .sp-levels li { display: grid; align-content: start; }
+  .sp-pack:lang(ja) { word-break: auto-phrase; }
+  .sp-levels b { font-size: 20px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .sp-buy { display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 52px; padding: 6px 16px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px currentColor; font: 700 16px/1.15 var(--sans); }
+  .sp-pack:hover .sp-buy { background: color-mix(in oklab, currentColor 13%, transparent); }
+  /* Pointed at, its Sparks hop by one of their own cells. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp-scene img { transition: transform .16s steps(2, end); }
+    .sp-pack:is(:hover, :focus-visible) .sp-scene img { transform: translateY(calc(-1 * var(--cell))); }
   }
+  .sp-note { margin-top: 12px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+  .sp-strip .pass { margin: 18px 0 0; }
+  @media (max-width: 680px) { .sp-packs { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 600px) { .sp-strip { padding: 16px; } }
-  @media (prefers-reduced-motion: reduce) { .sp-pack, .plan-join { transition: none; } }
   /* Inline SVG icons replace every emoji/dingbat in the UI. */
   .cico { display: inline-flex; line-height: 0; vertical-align: -0.12em; }
   .cico svg { width: 1em; height: 1em; display: block; }
@@ -1078,10 +1064,6 @@
   .dt-note a:hover { text-decoration-thickness: 2px; }
   .dt-note img { display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 4px; image-rendering: pixelated; }
   .dt-plan-h { font-weight: 700; }
-  .dt-perks { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
-  .dt-perks li { position: relative; padding-left: 20px; }
-  /* A tick in the key's green: these are what the green key buys. */
-  .dt-perks li::before { content: ''; position: absolute; left: 2px; top: .38em; width: 9px; height: 5px; border: solid var(--main-text); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
   .dt-say > .dt-note + .dt-note { margin-top: 8px; }
   .dt-keys { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; min-width: 0; }
   .dt-keys > * { flex: 0 1 auto; min-height: 48px; padding: 0 20px; }
@@ -1095,6 +1077,28 @@
   .dt-keys .cat-claim, .dt-keys .cat-discord { flex: 1 1 auto; min-height: 48px; padding: 0 20px; }
   .dt-keys .cat-discord { background: none; box-shadow: inset 0 0 0 1.5px var(--rule-2); }
   .dt-keys .cat-soldout { padding: 0; }
+  /* A supporters' entry is offered on the ticket (pass.css): it runs along the foot of the window,
+     what the pass brings on Bit's half, the keys on the stub. */
+  .dt-foot:has(> .pass-bar) { display: block; padding: 0; background: none; }
+  .pass-bar { --px: 7px; --two: calc(2 * var(--px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); }
+  .pass-bar .pass-own, .pass-bar .tier { clip-path: none; }
+  .pass-bar .pass-words { padding: 12px 20px calc(10px + 3 * var(--px)); }
+  .pass-bar .pass-words h3 { font-size: 24px; }
+  .pass-bar .pass-facts { gap: 2px; margin-top: 6px; }
+  .pass-bar .tier { justify-content: center; gap: 8px; margin-left: var(--px); padding: 14px 20px; }
+  .pass-bar .cat-hint, .pass-bar .dt-note { padding: 0; font-size: 16px; line-height: 1.4; color: inherit; }
+  .pass-bar .cat-hint:empty, .pass-bar .cat-hint:not(:empty) ~ .dt-note { display: none; }
+  .pass-bar .dt-keys { align-self: stretch; justify-content: stretch; --main: var(--pass-ink); --main-hover: color-mix(in oklab, var(--pass-ink) 84%, var(--pass-gold)); --main-ink: var(--pass-gold); --text: var(--pass-ink); --rule-2: var(--pass-ink); --plasma: var(--pass-ink); }
+  .pass-bar .dt-keys > * { flex: 1 1 150px; padding-block: 8px; }
+  .pass-bar .dt-keys .dt-support { flex-basis: 100%; min-height: 56px; }
+  @media (max-width: 860px) {
+    .pass-bar { --px: 5px; grid-template-columns: minmax(0, 1fr); }
+    .pass-bar .pass-words { padding: 10px 16px calc(8px + 3 * var(--px)); }
+    .pass-bar .pass-words h3 { font-size: 21px; }
+    .pass-bar .pass-facts { font-size: 15.5px; }
+    .pass-bar .tier { margin: var(--px) 0 0; padding: 12px 16px; }
+    .pass-bar .tier::before { inset: calc(-1 * var(--px)) 0 auto; width: auto; height: var(--px); background: repeating-linear-gradient(to right, var(--pass-paper) 0 var(--px), transparent var(--px) var(--two)); }
+  }
   @media (max-width: 860px) { .dt-foot { grid-template-columns: minmax(0, 1fr); } .dt-keys { justify-content: stretch; } .dt-keys > * { flex: 1 1 150px; } }
   @media (max-width: 720px) {
     .dt { padding: 0; }
@@ -1138,6 +1142,7 @@
      site, and each page kept its own drifted copy of those tokens. Later wins,
      so one file re-skins all nine. Page-specific rules above are untouched. -->
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/pass.css">
 <script src="/chrome.js" defer></script>
 </head>
 <body data-sheet="violet" data-own-key>
@@ -1345,18 +1350,16 @@ const I18N = {
     'rail.prev': 'Previous', 'rail.next': 'Next',
     'sec.freehead': 'Free, from the community', 'sec.newhead': 'Just added', 'sec.archive': 'Archive', 'sec.archive_sub': 'Drops whose copies are all gone. They stay here so the work remains visible, and searchable.', 'preview.banner': 'Layout preview. This is not the live catalog. Nothing here is published.',
     'sec.supporters': 'Supporters', 'sec.supporters_join': 'Become a supporter',
-    'sup.how': 'What being a supporter gets you',
-    'sup.perk1': 'Exclusive themes and packs: a fresh supporter drop every month, and whatever you unlock stays yours to keep for good.',
-    'sup.perk2': 'A Supporter role on Discord, with priority on your bug reports and support tickets.',
-    'sup.perk3': 'How long you stay a supporter scales with your contribution: the more you give, the longer you keep receiving the new drops.',
+    'sup.how': 'Your code and Discord',
+    'sup.perk2': 'On Discord you get the Supporter role, and your bug reports and tickets go first.',
     'sup.discord': 'Join the Discord',
-    'sup.register': 'Your personal code arrives by email right after you support. Didn’t get it? Reach us on Discord or at:',
-    'sup.codeinfo': 'Your personal code is one-time, works on up to 3 of your devices, and whatever you unlock stays yours forever.',
-    'sp.h': 'Sparks', 'sp.sub': 'Xenon\'s credits. Ask Bit in words for a widget, a theme or a page, and Bit builds it with Sparks.', 'sp.store': 'Some widgets, themes and packs here are bought with Sparks too.', 'sp.cost': 'A widget costs about {haiku} Sparks with Haiku, {sonnet} with Sonnet, {opus} with Opus.', 'sp.n': 'Sparks', 'sp.bonus': '+{n} free', 'sp.best': 'Best value', 'sp.widgets': '{n} widgets', 'sp.never': 'Sparks you buy never expire. Pay on Buy Me a Coffee: your code arrives by email.', 'plan.name': 'Supporter membership', 'plan.price': '{usd} USD a month', 'plan.sparks': '{n} Sparks every month', 'plan.packs': 'A new supporter pack every month', 'plan.keep': 'What you unlock stays yours',
-    'dt.plan': 'As a supporter, {usd} USD a month:', 'dt.perk.sparks': '{spark}{n} Sparks every month', 'dt.perk.pack': 'A new pack every month', 'dt.perk.keep': 'What you unlock stays yours',
-    'dt.trial': 'Or {a}try it free for 7 days{/a}, once per PC, with no card.', 'plan.trial': '{a}Try the supporter drops free for 7 days{/a}, once per PC, with no card.',
+    'sup.register': 'No email? Write on Discord or to:',
+    'sup.codeinfo': 'Your code arrives by email and works on up to 3 of your devices.',
+    'sp.h': 'Sparks', 'sp.sub': 'Xenon\'s credits. Ask Bit in words for a widget, a theme or a page, and Bit builds it with Sparks.', 'sp.store': 'Some widgets, themes and packs here are bought with Sparks too.', 'sp.amount': '{n} Sparks', 'sp.gift': '{n} of them free', 'sp.best': 'Best value', 'sp.makes': 'About how many widgets Bit makes, by level', 'sp.haiku': 'Fast', 'sp.sonnet': 'Smart', 'sp.opus': 'Smartest', 'sp.buy': 'Buy', 'sp.never': 'Sparks you buy never expire. Pay on Buy Me a Coffee: your code arrives by email.', 'plan.name': 'Supporter pass', 'plan.price': '{usd} USD a month', 'plan.sparks': '{n} Sparks every month', 'plan.packs': 'A new pack every month', 'plan.keep': 'What you unlock stays yours',
+    'plan.unit': 'a month', 'plan.renews': 'Renews every month. Cancel any time.',
+    'trial.days': '7 days', 'trial.free': 'free', 'trial.what': 'The supporter drops, once per PC. No card, and it ends by itself.', 'trial.go': 'Try it free', 'trial.try': 'Try 7 days free', 'trial.terms': 'No card, it ends by itself',
     'dt.free': 'Free. Copy the code, then paste it in Xenon: Create and share → Import.', 'dt.get': 'Download Xenon', 'dt.close': 'Close', 'dt.more': 'More like this', 'dt.pics': 'Pictures', 'dt.pic': 'Picture {n}', 'dt.zoom': 'See picture {n} large', 'dt.prev': 'Previous picture', 'dt.next': 'Next picture',
-    'card.unlock': 'Unlock with a code', 'card.sparks': '{n} Sparks', 'card.or_sparks': '{tier} or {sparks}', 'dt.or_sparks': 'Or buy it alone for {sparks} in the Xenon Store.', 'card.inxenon': 'Get it in Xenon', 'dt.sparks': 'Bought with Sparks in Xenon\'s Store: open the Store in Xenon to unlock it.', 'dt.sparks.pass': 'Supporters get {spark}{n} Sparks every month, and can spend them here.', 'card.loadmore': 'Show more ({n})',
+    'card.unlock': 'I have a code', 'card.sparks': '{n} Sparks', 'card.or_sparks': '{tier} or {sparks}', 'dt.or_sparks': 'Or {sparks} in the Xenon Store.', 'card.inxenon': 'Get it in Xenon', 'dt.sparks': 'Bought with Sparks in Xenon\'s Store: open the Store in Xenon to unlock it.', 'dt.sparks.pass': 'Supporters get {spark}{n} Sparks every month, and can spend them here.', 'card.loadmore': 'Show more ({n})',
     'state.loading': 'Loading the catalog…',
     'state.empty': 'Nothing matches your filters.',
     'state.none': 'Nothing published yet. Check back soon, or be the first to submit.',
@@ -1431,19 +1434,17 @@ const I18N = {
     'sec.archive_sub': 'Les drops dont toutes les copies ont disparu. Ils restent ici afin que le travail demeure visible et consultable.',
     'preview.banner': 'Aperçu de la mise en page. Ce n\'est pas le catalogue en ligne. Rien ici n\'est publié.',
     'sec.supporters': 'Supporters',
-    'sec.supporters_join': 'Devenir un supporter',
-    'sup.how': 'Les avantages de devenir un supporter',
-    'sup.perk1': 'Thèmes et packs exclusifs : une nouvelle sélection pour les supporters chaque mois, et tout ce que vous débloquez reste à vous pour toujours.',
-    'sup.perk2': 'Rôle Supporter sur Discord, avec priorité pour vos signalements de bugs et vos demandes d\'assistance.',
-    'sup.perk3': 'La durée de votre statut de supporter est proportionnelle à votre contribution : plus vous donnez, plus longtemps vous continuez à recevoir les nouveaux contenus.',
+    'sec.supporters_join': 'Devenir supporter',
+    'sup.how': 'Votre code et Discord',
+    'sup.perk2': 'Sur Discord, vous avez le rôle Supporter, et vos bugs et demandes passent en premier.',
     'sup.discord': 'Rejoindre le Discord',
-    'sup.register': 'Votre code personnel vous sera envoyé par e-mail juste après votre soutien. Vous ne l’avez pas reçu ? Contactez-nous sur Discord ou à l’adresse suivante :',
-    'sup.codeinfo': 'Votre code personnel est à usage unique, fonctionne sur jusqu\'à 3 de vos appareils et tout ce que vous débloquez vous appartient pour toujours.',
-    'sp.h': 'Étincelles', 'sp.sub': 'Les crédits de Xenon. Demandez à Bit, en mots, un widget, un thème ou une page, et Bit le construit avec des Étincelles.', 'sp.store': 'Certains widgets, thèmes et packs ici s’achètent aussi avec des Étincelles.', 'sp.cost': 'Un widget coûte environ {haiku} Étincelles avec Haiku, {sonnet} avec Sonnet, {opus} avec Opus.', 'sp.n': 'Étincelles', 'sp.bonus': '+{n} offertes', 'sp.best': 'Le meilleur rapport qualité-prix', 'sp.widgets': '{n} widgets', 'sp.never': 'Les Étincelles que vous achetez n’expirent jamais. Réglez sur Buy Me a Coffee : votre code vous est envoyé par e-mail.', 'plan.name': 'Abonnement Supporter', 'plan.price': '{usd} USD par mois', 'plan.sparks': '{n} Étincelles chaque mois', 'plan.packs': 'Un nouveau pack supporter chaque mois', 'plan.keep': 'Ce que vous débloquez reste à vous',
-    'dt.plan': 'En tant que supporter, {usd} USD par mois :', 'dt.perk.sparks': '{spark}{n} Étincelles chaque mois', 'dt.perk.pack': 'Un nouveau pack chaque mois', 'dt.perk.keep': 'Ce que vous débloquez reste à vous',
-    'dt.trial': 'Ou {a}essayez-le gratuitement pendant 7 jours{/a}, une fois par PC, sans carte bancaire.', 'plan.trial': '{a}Essayez les sorties des supporters gratuitement pendant 7 jours{/a}, une fois par PC, sans carte bancaire.',
+    'sup.register': 'Pas d’e-mail ? Écrivez sur Discord ou à :',
+    'sup.codeinfo': 'Votre code arrive par e-mail et fonctionne sur 3 de vos appareils au maximum.',
+    'sp.h': 'Étincelles', 'sp.sub': 'Les crédits de Xenon. Demandez à Bit, en mots, un widget, un thème ou une page, et Bit le construit avec des Étincelles.', 'sp.store': 'Certains widgets, thèmes et packs ici s’achètent aussi avec des Étincelles.', 'sp.amount': '{n} Étincelles', 'sp.gift': 'dont {n} offertes', 'sp.best': 'Le plus avantageux', 'sp.makes': 'Widgets créés par Bit, environ, par niveau', 'sp.haiku': 'Rapide', 'sp.sonnet': 'Doué', 'sp.opus': 'Le plus doué', 'sp.buy': 'Acheter', 'sp.never': 'Les Étincelles que vous achetez n’expirent jamais. Réglez sur Buy Me a Coffee : votre code vous est envoyé par e-mail.', 'plan.name': 'Pass supporter', 'plan.price': '{usd} USD par mois', 'plan.sparks': '{n} Étincelles chaque mois', 'plan.packs': 'Un nouveau pack chaque mois', 'plan.keep': 'Ce que vous débloquez reste à vous',
+    'plan.unit': 'par mois', 'plan.renews': 'Se renouvelle chaque mois. Résiliable à tout moment.',
+    'trial.days': '7 jours', 'trial.free': 'gratuits', 'trial.what': 'Les sorties des supporters, une fois par PC. Sans carte, et l’essai se termine tout seul.', 'trial.go': 'Essayer gratuitement', 'trial.try': '7 jours gratuits', 'trial.terms': 'Sans carte, se termine tout seul',
     'dt.free': 'Gratuit. Copiez le code, puis collez-le dans Xenon : Créer et partager → Importer.', 'dt.get': 'Télécharger Xenon', 'dt.close': 'Fermer', 'dt.more': 'Dans le même style', 'dt.pics': 'Images', 'dt.pic': 'Image {n}', 'dt.zoom': 'Voir l’image {n} en grand', 'dt.prev': 'Image précédente', 'dt.next': 'Image suivante',
-    'card.unlock': 'Déverrouiller avec un code', 'card.sparks': '{n} Étincelles', 'card.or_sparks': '{tier} ou {sparks}', 'dt.or_sparks': 'Ou achetez-le seul pour {sparks} dans le store de Xenon.', 'card.inxenon': 'L\'obtenir dans Xenon', 'dt.sparks': 'Acheté avec des Étincelles dans le store de Xenon : ouvrez le store dans Xenon pour le déverrouiller.', 'dt.sparks.pass': 'Les Supporters reçoivent {spark}{n} Étincelles chaque mois et peuvent les dépenser ici.',
+    'card.unlock': 'J’ai déjà un code', 'card.sparks': '{n} Étincelles', 'card.or_sparks': '{tier} ou {sparks}', 'dt.or_sparks': 'Ou {sparks} dans le store de Xenon.', 'card.inxenon': 'L\'obtenir dans Xenon', 'dt.sparks': 'Acheté avec des Étincelles dans le store de Xenon : ouvrez le store dans Xenon pour le déverrouiller.', 'dt.sparks.pass': 'Les Supporters reçoivent {spark}{n} Étincelles chaque mois et peuvent les dépenser ici.',
     'card.loadmore': 'Afficher plus ({n})',
     'state.loading': 'Chargement du catalogue…',
     'state.empty': 'Aucun résultat ne correspond à vos filtres.',
@@ -1479,18 +1480,16 @@ const I18N = {
     'rail.prev': 'Precedente', 'rail.next': 'Successivo',
     'sec.freehead': 'Gratis, dalla community', 'sec.newhead': 'Appena aggiunti', 'sec.archive': 'Archivio', 'sec.archive_sub': 'Drop con tutte le copie esaurite. Restano qui, visibili e cercabili, ma fuori dalla vetrina.', 'preview.banner': 'Anteprima della disposizione. Questa non è la vetrina pubblica. Niente di qui è pubblicato.',
     'sec.supporters': 'Sostenitori', 'sec.supporters_join': 'Diventa sostenitore',
-    'sup.how': 'Cosa ottieni diventando sostenitore',
-    'sup.perk1': 'Temi e pacchetti esclusivi: un nuovo pacchetto per i sostenitori ogni mese, e ciò che sblocchi resta tuo per sempre.',
-    'sup.perk2': 'Ruolo Supporter su Discord, con priorità sulle tue segnalazioni di bug e sui ticket di supporto.',
-    'sup.perk3': 'Per quanto resti sostenitore dipende da quanto doni: più contribuisci, più a lungo continui a ricevere i nuovi pacchetti.',
+    'sup.how': 'Il tuo codice e Discord',
+    'sup.perk2': 'Su Discord hai il ruolo Supporter, e le tue segnalazioni e i tuoi ticket passano avanti.',
     'sup.discord': 'Entra nel Discord',
-    'sup.register': 'Il tuo codice personale arriva via email subito dopo la donazione. Non è arrivato? Scrivici su Discord o a:',
-    'sup.codeinfo': 'Il tuo codice personale è monouso, vale su un massimo di 3 tuoi dispositivi e ciò che sblocchi resta tuo per sempre.',
-    'sp.h': 'Scintille', 'sp.sub': 'I crediti di Xenon. Chiedi a Bit a parole un widget, un tema o una pagina: Bit lo costruisce con le Scintille.', 'sp.store': 'Alcuni widget, temi e pacchetti qui si comprano anche con le Scintille.', 'sp.cost': 'Un widget costa circa {haiku} Scintille con Haiku, {sonnet} con Sonnet, {opus} con Opus.', 'sp.n': 'Scintille', 'sp.bonus': '+{n} in omaggio', 'sp.best': 'Il più conveniente', 'sp.widgets': '{n} widget', 'sp.never': 'Le Scintille comprate non scadono mai. Paghi su Buy Me a Coffee: il tuo codice arriva via email.', 'plan.name': 'Abbonamento sostenitore', 'plan.price': '{usd} USD al mese', 'plan.sparks': '{n} Scintille ogni mese', 'plan.packs': 'Un pacchetto nuovo per i sostenitori ogni mese', 'plan.keep': 'Quello che sblocchi resta tuo',
-    'dt.plan': 'Da sostenitore, {usd} USD al mese:', 'dt.perk.sparks': '{spark}{n} Scintille ogni mese', 'dt.perk.pack': 'Un pacchetto nuovo ogni mese', 'dt.perk.keep': 'Quello che sblocchi resta tuo',
-    'dt.trial': 'Oppure {a}prova gratis per 7 giorni{/a}, una volta per PC, senza carta.', 'plan.trial': '{a}Prova le uscite dei sostenitori gratis per 7 giorni{/a}, una volta per PC, senza carta.',
+    'sup.register': 'L’email non arriva? Scrivici su Discord o a:',
+    'sup.codeinfo': 'Il tuo codice arriva via email e vale su 3 tuoi dispositivi.',
+    'sp.h': 'Scintille', 'sp.sub': 'I crediti di Xenon. Chiedi a Bit a parole un widget, un tema o una pagina: Bit lo costruisce con le Scintille.', 'sp.store': 'Alcuni widget, temi e pacchetti qui si comprano anche con le Scintille.', 'sp.amount': '{n} Scintille', 'sp.gift': 'di cui {n} in regalo', 'sp.best': 'Il più conveniente', 'sp.makes': 'Circa quanti widget crea Bit, per livello', 'sp.haiku': 'Veloce', 'sp.sonnet': 'Bravo', 'sp.opus': 'Il più bravo', 'sp.buy': 'Compra', 'sp.never': 'Le Scintille comprate non scadono mai. Paghi su Buy Me a Coffee: il tuo codice arriva via email.', 'plan.name': 'Pass sostenitore', 'plan.price': '{usd} USD al mese', 'plan.sparks': '{n} Scintille ogni mese', 'plan.packs': 'Un pacchetto nuovo ogni mese', 'plan.keep': 'Quello che sblocchi resta tuo',
+    'plan.unit': 'al mese', 'plan.renews': 'Si rinnova ogni mese. Disdici quando vuoi.',
+    'trial.days': '7 giorni', 'trial.free': 'gratis', 'trial.what': 'Le uscite dei sostenitori, una volta per PC. Senza carta, e finisce da sola.', 'trial.go': 'Prova gratis', 'trial.try': 'Prova 7 giorni gratis', 'trial.terms': 'Senza carta, finisce da sola',
     'dt.free': 'Gratis. Copia il codice e incollalo in Xenon: Crea e condividi → Importa.', 'dt.get': 'Scarica Xenon', 'dt.close': 'Chiudi', 'dt.more': 'Altri simili', 'dt.pics': 'Immagini', 'dt.pic': 'Immagine {n}', 'dt.zoom': 'Ingrandisci l’immagine {n}', 'dt.prev': 'Immagine precedente', 'dt.next': 'Immagine successiva',
-    'card.unlock': 'Sblocca con un codice', 'card.sparks': '{n} Scintille', 'card.or_sparks': '{tier} o {sparks}', 'dt.or_sparks': 'Oppure compralo da solo con {sparks} nello Store di Xenon.', 'card.inxenon': 'Prendilo in Xenon', 'dt.sparks': 'Si compra con le Scintille nello Store di Xenon: apri lo Store in Xenon per sbloccarlo.', 'dt.sparks.pass': 'I sostenitori ricevono {spark}{n} Scintille ogni mese e possono spenderle qui.', 'card.loadmore': 'Mostra altri ({n})',
+    'card.unlock': 'Ho già un codice', 'card.sparks': '{n} Scintille', 'card.or_sparks': '{tier} o {sparks}', 'dt.or_sparks': 'Oppure {sparks} nello Store di Xenon.', 'card.inxenon': 'Prendilo in Xenon', 'dt.sparks': 'Si compra con le Scintille nello Store di Xenon: apri lo Store in Xenon per sbloccarlo.', 'dt.sparks.pass': 'I sostenitori ricevono {spark}{n} Scintille ogni mese e possono spenderle qui.', 'card.loadmore': 'Mostra altri ({n})',
     'state.loading': 'Carico il catalogo…',
     'state.empty': 'Nessun risultato per i filtri scelti.',
     'state.none': 'Ancora niente di pubblicato. Torna presto, o sii il primo a condividere.',
@@ -1524,18 +1523,16 @@ const I18N = {
     'rail.prev': 'Anterior', 'rail.next': 'Siguiente',
     'sec.freehead': 'Gratis, de la comunidad', 'sec.newhead': 'Recién añadidos', 'sec.archive': 'Archivo', 'sec.archive_sub': 'Drops con todas las copias agotadas. Se quedan aquí para que el trabajo siga a la vista y se pueda buscar.', 'preview.banner': 'Vista previa del diseño. No es el catálogo publicado. Nada de lo que hay aquí está publicado.',
     'sec.supporters': 'Mecenas', 'sec.supporters_join': 'Hazte mecenas',
-    'sup.how': 'Qué recibes como mecenas',
-    'sup.perk1': 'Temas y packs exclusivos: un drop nuevo para mecenas cada mes, y lo que desbloquees es tuyo para siempre.',
-    'sup.perk2': 'Un rol de mecenas en Discord, con prioridad para tus informes de errores y tus tickets de soporte.',
-    'sup.perk3': 'El tiempo que sigues siendo mecenas depende de tu aportación: cuanto más aportas, más tiempo sigues recibiendo los drops nuevos.',
+    'sup.how': 'Tu código y Discord',
+    'sup.perk2': 'En Discord tienes el rol de mecenas, y tus errores y tickets van primero.',
     'sup.discord': 'Únete al Discord',
-    'sup.register': 'Tu código personal llega por email justo después de tu aportación. ¿No te ha llegado? Escríbenos en Discord o a:',
-    'sup.codeinfo': 'Tu código personal es de un solo uso, funciona en hasta 3 de tus dispositivos y lo que desbloquees es tuyo para siempre.',
-    'sp.h': 'Chispas', 'sp.sub': 'Los créditos de Xenon. Pide a Bit con palabras un widget, un tema o una página: Bit lo construye con Chispas.', 'sp.store': 'Algunos widgets, temas y packs de aquí también se compran con Chispas.', 'sp.cost': 'Un widget cuesta unas {haiku} Chispas con Haiku, {sonnet} con Sonnet y {opus} con Opus.', 'sp.n': 'Chispas', 'sp.bonus': '+{n} de regalo', 'sp.best': 'El más conveniente', 'sp.widgets': '{n} widgets', 'sp.never': 'Las Chispas compradas no caducan nunca. Paga en Buy Me a Coffee: tu código llega por email.', 'plan.name': 'Membresía de mecenas', 'plan.price': '{usd} USD al mes', 'plan.sparks': '{n} Chispas cada mes', 'plan.packs': 'Un paquete nuevo para mecenas cada mes', 'plan.keep': 'Lo que desbloqueas sigue siendo tuyo',
-    'dt.plan': 'Como mecenas, {usd} USD al mes:', 'dt.perk.sparks': '{spark}{n} Chispas cada mes', 'dt.perk.pack': 'Un paquete nuevo cada mes', 'dt.perk.keep': 'Lo que desbloqueas sigue siendo tuyo',
-    'dt.trial': 'O {a}prueba gratis durante 7 días{/a}, una vez por PC, sin tarjeta.', 'plan.trial': '{a}Prueba las novedades para quienes apoyan gratis durante 7 días{/a}, una vez por PC, sin tarjeta.',
+    'sup.register': '¿No llega el email? Escríbenos en Discord o a:',
+    'sup.codeinfo': 'Tu código llega por email y funciona en hasta 3 de tus dispositivos.',
+    'sp.h': 'Chispas', 'sp.sub': 'Los créditos de Xenon. Pide a Bit con palabras un widget, un tema o una página: Bit lo construye con Chispas.', 'sp.store': 'Algunos widgets, temas y packs de aquí también se compran con Chispas.', 'sp.amount': '{n} Chispas', 'sp.gift': '{n} de regalo', 'sp.best': 'El más conveniente', 'sp.makes': 'Widgets que crea Bit, más o menos, por nivel', 'sp.haiku': 'Rápido', 'sp.sonnet': 'Hábil', 'sp.opus': 'El más hábil', 'sp.buy': 'Comprar', 'sp.never': 'Las Chispas compradas no caducan nunca. Paga en Buy Me a Coffee: tu código llega por email.', 'plan.name': 'Pase de mecenas', 'plan.price': '{usd} USD al mes', 'plan.sparks': '{n} Chispas cada mes', 'plan.packs': 'Un paquete nuevo cada mes', 'plan.keep': 'Lo que desbloqueas sigue siendo tuyo',
+    'plan.unit': 'al mes', 'plan.renews': 'Se renueva cada mes. Cancela cuando quieras.',
+    'trial.days': '7 días', 'trial.free': 'gratis', 'trial.what': 'Las novedades para mecenas, una vez por PC. Sin tarjeta, y termina sola.', 'trial.go': 'Prueba gratis', 'trial.try': 'Prueba 7 días gratis', 'trial.terms': 'Sin tarjeta, termina sola',
     'dt.free': 'Gratis. Copia el código y pégalo en Xenon: Crear y compartir → Importar.', 'dt.get': 'Descargar Xenon', 'dt.close': 'Cerrar', 'dt.more': 'Más como este', 'dt.pics': 'Imágenes', 'dt.pic': 'Imagen {n}', 'dt.zoom': 'Ampliar la imagen {n}', 'dt.prev': 'Imagen anterior', 'dt.next': 'Imagen siguiente',
-    'card.unlock': 'Desbloquear con un código', 'card.sparks': '{n} Chispas', 'card.or_sparks': '{tier} o {sparks}', 'dt.or_sparks': 'O cómpralo solo por {sparks} en la Store de Xenon.', 'card.inxenon': 'Consíguelo en Xenon', 'dt.sparks': 'Se compra con Chispas en la Store de Xenon: abre la Store en Xenon para desbloquearlo.', 'dt.sparks.pass': 'Los mecenas reciben {spark}{n} Chispas cada mes y pueden gastarlas aquí.', 'card.loadmore': 'Ver más ({n})',
+    'card.unlock': 'Ya tengo un código', 'card.sparks': '{n} Chispas', 'card.or_sparks': '{tier} o {sparks}', 'dt.or_sparks': 'O {sparks} en la Store de Xenon.', 'card.inxenon': 'Consíguelo en Xenon', 'dt.sparks': 'Se compra con Chispas en la Store de Xenon: abre la Store en Xenon para desbloquearlo.', 'dt.sparks.pass': 'Los mecenas reciben {spark}{n} Chispas cada mes y pueden gastarlas aquí.', 'card.loadmore': 'Ver más ({n})',
     'state.loading': 'Cargando el catálogo…',
     'state.empty': 'Nada coincide con tus filtros.',
     'state.none': 'Todavía no hay nada publicado. Vuelve pronto, o sé el primero en enviar algo.',
@@ -1569,18 +1566,16 @@ const I18N = {
     'rail.prev': '이전', 'rail.next': '다음',
     'sec.freehead': '커뮤니티의 무료 작품', 'sec.newhead': '방금 추가됨', 'sec.archive': '보관함', 'sec.archive_sub': '모든 사본이 소진된 드롭입니다. 기록으로 남아 검색할 수 있습니다.', 'preview.banner': '레이아웃 미리보기. 실제 카탈로그가 아닙니다. 여기의 내용은 공개되지 않습니다.',
     'sec.supporters': '후원자', 'sec.supporters_join': '후원자 되기',
-    'sup.how': '후원자가 되면 받는 혜택',
-    'sup.perk1': '독점 테마와 패키지: 매달 새로운 후원자 드롭, 한 번 잠금 해제한 것은 영원히 당신의 것.',
-    'sup.perk2': 'Discord 후원자 역할, 버그 신고와 지원 티켓 우선 처리.',
-    'sup.perk3': '후원자 유지 기간은 후원 금액에 따라 달라집니다. 많이 후원할수록 새 드롭을 더 오래 받습니다.',
+    'sup.how': '코드와 Discord',
+    'sup.perk2': 'Discord에서 후원자 역할을 받고, 버그 신고와 티켓을 먼저 처리합니다.',
     'sup.discord': 'Discord 참여',
-    'sup.register': '후원 직후 개인 코드가 이메일로 전송됩니다. 받지 못하셨나요? Discord 또는 다음 주소로 연락하세요:',
-    'sup.codeinfo': '개인 코드는 1인 전용이며 최대 3대의 기기에서 사용할 수 있고, 잠금 해제한 항목은 영원히 당신의 것입니다.',
-    'sp.h': '스파크', 'sp.sub': 'Xenon의 크레딧입니다. Bit에게 위젯, 테마, 페이지를 말로 요청하면 Bit가 스파크로 만들어 줍니다.', 'sp.store': '여기 있는 일부 위젯, 테마, 팩도 스파크로 살 수 있습니다.', 'sp.cost': '위젯 하나에 Haiku는 약 {haiku}, Sonnet은 {sonnet}, Opus는 {opus} 스파크가 듭니다.', 'sp.n': '스파크', 'sp.bonus': '+{n} 무료', 'sp.best': '가장 알뜰한 선택', 'sp.widgets': '위젯 {n}개', 'sp.never': '구매한 스파크는 만료되지 않습니다. Buy Me a Coffee에서 결제하면 코드가 이메일로 옵니다.', 'plan.name': '후원자 멤버십', 'plan.price': '월 {usd} USD', 'plan.sparks': '매달 스파크 {n}개', 'plan.packs': '매달 새로운 후원자 팩', 'plan.keep': '잠금 해제한 것은 계속 당신의 것입니다',
-    'dt.plan': '후원자는 월 {usd} USD:', 'dt.perk.sparks': '매달 {spark}스파크 {n}개', 'dt.perk.pack': '매달 새 팩', 'dt.perk.keep': '잠금 해제한 것은 계속 당신의 것',
-    'dt.trial': '{a}7일 동안 무료로 써 볼{/a} 수도 있습니다. PC당 한 번, 카드는 필요 없습니다.', 'plan.trial': '{a}후원자 팩을 7일 동안 무료로 써 보세요{/a}. PC당 한 번, 카드는 필요 없습니다.',
+    'sup.register': '이메일이 오지 않나요? Discord나 다음 주소로 연락하세요:',
+    'sup.codeinfo': '코드는 이메일로 오고 최대 3대의 기기에서 쓸 수 있습니다.',
+    'sp.h': '스파크', 'sp.sub': 'Xenon의 크레딧입니다. Bit에게 위젯, 테마, 페이지를 말로 요청하면 Bit가 스파크로 만들어 줍니다.', 'sp.store': '여기 있는 일부 위젯, 테마, 팩도 스파크로 살 수 있습니다.', 'sp.amount': '스파크 {n}개', 'sp.gift': '그중 {n}개는 보너스', 'sp.best': '가장 알뜰한 선택', 'sp.makes': 'Bit가 만드는 위젯 수(대략), 단계별', 'sp.haiku': '빠름', 'sp.sonnet': '똑똑함', 'sp.opus': '가장 똑똑함', 'sp.buy': '구매', 'sp.never': '구매한 스파크는 만료되지 않습니다. Buy Me a Coffee에서 결제하면 코드가 이메일로 옵니다.', 'plan.name': '후원자 패스', 'plan.price': '월 {usd} USD', 'plan.sparks': '매달 스파크 {n}개', 'plan.packs': '매달 새 팩', 'plan.keep': '잠금 해제한 것은 계속 당신의 것입니다',
+    'plan.unit': '월간', 'plan.renews': '매달 갱신됩니다. 언제든 해지할 수 있습니다.',
+    'trial.days': '7일', 'trial.free': '무료', 'trial.what': '후원자 팩을 PC당 한 번. 카드 없이, 저절로 끝납니다.', 'trial.go': '무료로 써 보기', 'trial.try': '7일 무료 체험', 'trial.terms': '카드 없이, 저절로 끝나요',
     'dt.free': '무료. 코드를 복사해 Xenon에 붙여넣으세요: 만들기와 공유 → 가져오기.', 'dt.get': 'Xenon 다운로드', 'dt.close': '닫기', 'dt.more': '비슷한 항목', 'dt.pics': '이미지', 'dt.pic': '이미지 {n}', 'dt.zoom': '이미지 {n} 크게 보기', 'dt.prev': '이전 이미지', 'dt.next': '다음 이미지',
-    'card.unlock': '코드로 잠금 해제', 'card.sparks': '스파크 {n}개', 'card.or_sparks': '{tier} 또는 {sparks}', 'dt.or_sparks': '또는 Xenon 스토어에서 {sparks}로 이것만 살 수 있습니다.', 'card.inxenon': 'Xenon에서 받기', 'dt.sparks': 'Xenon 스토어에서 스파크로 구매합니다. Xenon에서 스토어를 열어 잠금 해제하세요.', 'dt.sparks.pass': '후원자는 매달 {spark}스파크 {n}개를 받아 여기에 쓸 수 있습니다.', 'card.loadmore': '더 보기 ({n})',
+    'card.unlock': '코드가 있어요', 'card.sparks': '스파크 {n}개', 'card.or_sparks': '{tier} 또는 {sparks}', 'dt.or_sparks': '또는 Xenon 스토어에서 {sparks}.', 'card.inxenon': 'Xenon에서 받기', 'dt.sparks': 'Xenon 스토어에서 스파크로 구매합니다. Xenon에서 스토어를 열어 잠금 해제하세요.', 'dt.sparks.pass': '후원자는 매달 {spark}스파크 {n}개를 받아 여기에 쓸 수 있습니다.', 'card.loadmore': '더 보기 ({n})',
     'state.loading': '카탈로그 불러오는 중…',
     'state.empty': '필터에 맞는 항목이 없습니다.',
     'state.none': '아직 게시된 항목이 없습니다. 곧 다시 확인하거나 첫 번째로 공유해 보세요.',
@@ -1614,18 +1609,16 @@ const I18N = {
     'rail.prev': '前へ', 'rail.next': '次へ',
     'sec.freehead': 'コミュニティの無料作品', 'sec.newhead': '新着', 'sec.archive': 'アーカイブ', 'sec.archive_sub': 'すべての配布が終了したドロップ。記録として残り、検索できます。', 'preview.banner': 'レイアウトのプレビュー。公開中のカタログではありません。ここの内容は公開されません。',
     'sec.supporters': 'サポーター', 'sec.supporters_join': 'サポーターになる',
-    'sup.how': 'サポーターになると得られるもの',
-    'sup.perk1': '限定テーマとパッケージ: 毎月新しいサポータードロップが届き、アンロックしたものはずっとあなたのもの。',
-    'sup.perk2': 'Discordのサポーターロール、バグ報告とサポートチケットを優先対応。',
-    'sup.perk3': 'サポーターでいられる期間は支援額に応じて変わります。多く支援するほど、新しいドロップを長く受け取れます。',
+    'sup.how': 'コードと Discord について',
+    'sup.perk2': 'Discord ではサポーターロールが付き、バグ報告とチケットを優先して対応します。',
     'sup.discord': 'Discordに参加',
-    'sup.register': '支援後すぐに個人コードがメールで届きます。届かない場合は、Discordまたは次のアドレスまでご連絡ください:',
-    'sup.codeinfo': '個人コードは一人専用で、最大3台のデバイスで利用でき、解除したものは永久にあなたのものです。',
-    'sp.h': 'スパーク', 'sp.sub': 'Xenon のクレジットです。ウィジェット、テーマ、ページを Bit に言葉で頼めば、Bit がスパークで作ります。', 'sp.store': 'ここにある一部のウィジェット、テーマ、パックもスパークで買えます。', 'sp.cost': 'ウィジェット 1 個は Haiku で約 {haiku}、Sonnet で {sonnet}、Opus で {opus} スパークです。', 'sp.n': 'スパーク', 'sp.bonus': '+{n} おまけ', 'sp.best': 'いちばんお得', 'sp.widgets': 'ウィジェット {n} 個', 'sp.never': '買ったスパークに期限はありません。Buy Me a Coffee で支払うと、コードがメールで届きます。', 'plan.name': 'サポーター メンバーシップ', 'plan.price': '月 {usd} USD', 'plan.sparks': '毎月 {n} スパーク', 'plan.packs': '毎月新しいサポーター パック', 'plan.keep': 'アンロックしたものはずっとあなたのもの',
-    'dt.plan': 'サポーターは月 {usd} USD：', 'dt.perk.sparks': '毎月 {spark}{n} スパーク', 'dt.perk.pack': '毎月新しいパック', 'dt.perk.keep': 'アンロックしたものはずっとあなたのもの',
-    'dt.trial': '{a}7 日間無料で試す{/a}こともできます。PC ごとに 1 回、カードは不要です。', 'plan.trial': '{a}サポーターの配布を 7 日間無料で試す{/a}。PC ごとに 1 回、カードは不要です。',
+    'sup.register': 'メールが届かないときは、Discord か次のアドレスへ:',
+    'sup.codeinfo': 'コードはメールで届き、最大 3 台のデバイスで使えます。',
+    'sp.h': 'スパーク', 'sp.sub': 'Xenon のクレジットです。ウィジェット、テーマ、ページを Bit に言葉で頼めば、Bit がスパークで作ります。', 'sp.store': 'ここにある一部のウィジェット、テーマ、パックもスパークで買えます。', 'sp.amount': 'スパーク {n}', 'sp.gift': 'うち {n} はおまけ', 'sp.best': 'いちばんお得', 'sp.makes': 'Bit が作れるウィジェット数の目安（レベル別）', 'sp.haiku': '速い', 'sp.sonnet': '賢い', 'sp.opus': 'いちばん賢い', 'sp.buy': '購入', 'sp.never': '買ったスパークに期限はありません。Buy Me a Coffee で支払うと、コードがメールで届きます。', 'plan.name': 'サポーターパス', 'plan.price': '月 {usd} USD', 'plan.sparks': '毎月 {n} スパーク', 'plan.packs': '毎月新しいパック', 'plan.keep': 'アンロックしたものはずっとあなたのもの',
+    'plan.unit': '月額', 'plan.renews': '毎月更新。いつでも解約できます。',
+    'trial.days': '7 日間', 'trial.free': '無料', 'trial.what': 'サポーター向けの配布を PC ごとに 1 回。カード不要で、自動で終了します。', 'trial.go': '無料で試す', 'trial.try': '7日間無料で試す', 'trial.terms': 'カード不要、自動で終了します',
     'dt.free': '無料。コードをコピーして Xenon に貼り付けます: 作成と共有 → インポート。', 'dt.get': 'Xenon をダウンロード', 'dt.close': '閉じる', 'dt.more': '似たもの', 'dt.pics': '画像', 'dt.pic': '画像 {n}', 'dt.zoom': '画像 {n} を拡大', 'dt.prev': '前の画像', 'dt.next': '次の画像',
-    'card.unlock': 'コードでアンロック', 'card.sparks': '{n} スパーク', 'card.or_sparks': '{tier} または {sparks}', 'dt.or_sparks': 'または Xenon のストアで {sparks} で単品購入できます。', 'card.inxenon': 'Xenon で入手', 'dt.sparks': 'Xenon のストアでスパークを使って購入します。Xenon でストアを開いてアンロックしてください。', 'dt.sparks.pass': 'サポーターは毎月 {spark}{n} スパークを受け取り、ここで使えます。', 'card.loadmore': 'もっと見る ({n})',
+    'card.unlock': 'コードを持っています', 'card.sparks': '{n} スパーク', 'card.or_sparks': '{tier} または {sparks}', 'dt.or_sparks': 'または Xenon のストアで {sparks}。', 'card.inxenon': 'Xenon で入手', 'dt.sparks': 'Xenon のストアでスパークを使って購入します。Xenon でストアを開いてアンロックしてください。', 'dt.sparks.pass': 'サポーターは毎月 {spark}{n} スパークを受け取り、ここで使えます。', 'card.loadmore': 'もっと見る ({n})',
     'state.loading': 'カタログを読み込み中…',
     'state.empty': 'フィルターに一致する項目がありません。',
     'state.none': 'まだ公開された項目はありません。また後で確認するか、最初に共有してみてください。',
@@ -1659,18 +1652,16 @@ const I18N = {
     'rail.prev': '上一个', 'rail.next': '下一个',
     'sec.freehead': '社区免费作品', 'sec.newhead': '最新添加', 'sec.archive': '归档', 'sec.archive_sub': '所有份数均已发完的发行。保留在此，仍可搜索。', 'preview.banner': '布局预览。这不是正式目录。此处的内容不会发布。',
     'sec.supporters': '支持者', 'sec.supporters_join': '成为支持者',
-    'sup.how': '成为支持者可获得',
-    'sup.perk1': '专属主题与套件：每月都有新的支持者内容，解锁后永久归你所有。',
-    'sup.perk2': 'Discord 支持者身份组，并优先处理你的错误报告和支持工单。',
-    'sup.perk3': '你保持支持者身份的时长取决于捐赠金额。捐得越多，获得新内容的时间越长。',
+    'sup.how': '兑换码与 Discord',
+    'sup.perk2': '在 Discord 获得支持者身份组，你的错误报告和工单优先处理。',
     'sup.discord': '加入 Discord',
-    'sup.register': '支持后你的专属代码会立即通过电子邮件发送。没有收到？请在 Discord 或以下邮箱联系我们：',
-    'sup.codeinfo': '专属代码一人一码，最多可在 3 台设备上使用，解锁的内容永久属于你。',
-    'sp.h': '火花', 'sp.sub': 'Xenon 的积分。用文字向 Bit 要一个小组件、主题或页面，Bit 用火花把它做出来。', 'sp.store': '这里的部分小组件、主题和资源包也可用火花购买。', 'sp.cost': '一个小组件：Haiku 约 {haiku} 火花，Sonnet {sonnet}，Opus {opus}。', 'sp.n': '火花', 'sp.bonus': '赠送 {n}', 'sp.best': '最划算', 'sp.widgets': '{n} 个小组件', 'sp.never': '购买的火花永不过期。在 Buy Me a Coffee 付款，代码会通过邮件发给你。', 'plan.name': '支持者会员', 'plan.price': '每月 {usd} USD', 'plan.sparks': '每月 {n} 火花', 'plan.packs': '每月一个新的支持者资源包', 'plan.keep': '你解锁的内容永久归你',
-    'dt.plan': '支持者每月 {usd} USD：', 'dt.perk.sparks': '每月 {spark}{n} 火花', 'dt.perk.pack': '每月一个新资源包', 'dt.perk.keep': '你解锁的内容永久归你',
-    'dt.trial': '也可以{a}免费试用 7 天{/a}，每台电脑一次，无需银行卡。', 'plan.trial': '{a}免费试用支持者内容 7 天{/a}，每台电脑一次，无需银行卡。',
+    'sup.register': '没有收到邮件？请在 Discord 或以下邮箱联系我们：',
+    'sup.codeinfo': '兑换码通过邮件发送，最多可在 3 台设备上使用。',
+    'sp.h': '火花', 'sp.sub': 'Xenon 的积分。用文字向 Bit 要一个小组件、主题或页面，Bit 用火花把它做出来。', 'sp.store': '这里的部分小组件、主题和资源包也可用火花购买。', 'sp.amount': '{n} 火花', 'sp.gift': '其中赠送 {n}', 'sp.best': '最划算', 'sp.makes': 'Bit 大约能做多少个小组件，按等级', 'sp.haiku': '快速', 'sp.sonnet': '聪明', 'sp.opus': '最聪明', 'sp.buy': '购买', 'sp.never': '购买的火花永不过期。在 Buy Me a Coffee 付款，代码会通过邮件发给你。', 'plan.name': '支持者通行证', 'plan.price': '每月 {usd} USD', 'plan.sparks': '每月 {n} 火花', 'plan.packs': '每月一个新资源包', 'plan.keep': '你解锁的内容永久归你',
+    'plan.unit': '每月', 'plan.renews': '每月自动续费，随时可以取消。',
+    'trial.days': '7 天', 'trial.free': '免费', 'trial.what': '支持者内容，每台电脑一次。无需银行卡，到期自动结束。', 'trial.go': '免费试用', 'trial.try': '免费试用 7 天', 'trial.terms': '无需银行卡，到期自动结束',
     'dt.free': '免费。复制代码并粘贴到 Xenon：设置 → 组件与分享 → 导入。', 'dt.get': '下载 Xenon', 'dt.close': '关闭', 'dt.more': '更多类似内容', 'dt.pics': '图片', 'dt.pic': '图片 {n}', 'dt.zoom': '放大图片 {n}', 'dt.prev': '上一张图片', 'dt.next': '下一张图片',
-    'card.unlock': '用代码解锁', 'card.sparks': '{n} 火花', 'card.or_sparks': '{tier}或 {sparks}', 'dt.or_sparks': '也可以在 Xenon 商店用 {sparks} 单独购买。', 'card.inxenon': '在 Xenon 中获取', 'dt.sparks': '在 Xenon 商店中用火花购买：在 Xenon 中打开商店即可解锁。', 'dt.sparks.pass': '支持者每月获得 {spark}{n} 火花，可以在这里使用。', 'card.loadmore': '显示更多 ({n})',
+    'card.unlock': '我已有解锁码', 'card.sparks': '{n} 火花', 'card.or_sparks': '{tier}或 {sparks}', 'dt.or_sparks': '也可以在 Xenon 商店用 {sparks} 购买。', 'card.inxenon': '在 Xenon 中获取', 'dt.sparks': '在 Xenon 商店中用火花购买：在 Xenon 中打开商店即可解锁。', 'dt.sparks.pass': '支持者每月获得 {spark}{n} 火花，可以在这里使用。', 'card.loadmore': '显示更多 ({n})',
     'state.loading': '正在加载目录…',
     'state.empty': '没有符合筛选条件的内容。',
     'state.none': '暂无已发布的内容。稍后再来看看，或成为第一个分享的人。',
@@ -1781,6 +1772,13 @@ function applyLang(lang) {
   const TRIAL_URL = 'https://xenon-supporter-hub.xenonedge.workers.dev/trial';
   const SPARK_PACKS = [{ credits: 500, usd: 5 }, { credits: 1050, usd: 10 }, { credits: 2200, usd: 20 }];
   const SPARK_COST = { haiku: 3, sonnet: 80, opus: 150 };
+  // The heap of each pack, as the app draws it (js/store-supporters/sparks-packs.js HEAPS):
+  // [px from the middle, px up from the floor, px of one of its cells].
+  const SPARK_HEAPS = [
+    [[0, 0, 5]],
+    [[-32, 0, 5], [34, 0, 4], [3, 50, 2]],
+    [[-56, 0, 4], [56, 0, 4], [-30, 44, 3], [30, 44, 3], [0, 66, 2], [0, 0, 5]],
+  ];
   const SPARKS_MONTHLY = 300;
   // The monthly membership on Buy Me a Coffee, in US dollars (the app's MEMBER_USD).
   const MEMBER_USD = 5;
@@ -2490,21 +2488,6 @@ function applyLang(lang) {
   // What getting it takes, beside the keys: people hesitate over a cost they cannot
   // see, and the join key leaves the site. The price heads what it buys, as a list,
   // so it reads as perks and not as one long sentence.
-  function planNote() {
-    const note = el('div', 'dt-note dt-plan');
-    note.appendChild(el('p', 'dt-plan-h', String(T('dt.plan')).replace('{usd}', MEMBER_USD)));
-    const perks = el('ul', 'dt-perks');
-    ['dt.perk.sparks', 'dt.perk.pack', 'dt.perk.keep'].forEach((key) => {
-      const li = el('li');
-      String(T(key)).replace('{n}', SPARKS_MONTHLY).split('{spark}').forEach((part, i) => {
-        if (i) li.appendChild(sparkImg());
-        li.appendChild(document.createTextNode(part));
-      });
-      perks.appendChild(li);
-    });
-    note.appendChild(perks);
-    return note;
-  }
   // May the 7-day trial open this entry? Mirror of the app's trial-pass-ui.js covers();
   // the hub decides. server/test/site-trial-rule.test.mjs keeps the copies in step.
   const TRIAL_FRESH_MS = 30 * 24 * 3600 * 1000;
@@ -2518,18 +2501,27 @@ function applyLang(lang) {
     return Number.isFinite(added) && now - added >= TRIAL_FRESH_MS;
   }
   // A line with one link in it. The words come from the page's own tables, as {a}link{/a}.
-  function trialNote(key, cls, where, entry) {
-    const note = el('p', cls);
-    const [before, rest] = String(T(key)).split('{a}');
-    const [words, after] = String(rest || '').split('{/a}');
-    const link = el('a', null, words);
+  function trialLink(where, entry) {
+    const link = el('a');
     link.href = cur === 'en' ? TRIAL_URL : TRIAL_URL + '?lang=' + cur;
     link.target = '_blank'; link.rel = 'noopener';
     link.setAttribute('data-track', 'trial_click'); link.setAttribute('data-track-location', where);
     if (entry) link.setAttribute('data-track-item-id', entry.id);
-    note.append(before || '', link, after || '');
-    return note;
+    return link;
   }
+  function joinLink(where) {
+    const join = el('a');
+    join.href = MEMBERSHIP; join.target = '_blank'; join.rel = 'noopener';
+    join.setAttribute('data-track', 'coffee_click'); join.setAttribute('data-track-location', where);
+    return join;
+  }
+  // A key that says what it costs, or how it ends, under its name, as the app's do.
+  function twoLine(link, cls, name, terms) {
+    link.className = cls + ' two-line';
+    link.append(el('span', null, name), el('small', null, terms));
+    return link;
+  }
+  const planPrice = () => T('plan.price').replace('{usd}', MEMBER_USD);
   // Where a Sparks drop is bought, and that the pass's monthly Sparks pay for it.
   function sparksNote() {
     const note = el('div', 'dt-note dt-plan');
@@ -2549,7 +2541,26 @@ function applyLang(lang) {
     return note;
   }
 
+  // A supporters' entry: the foot is the ticket. Joining first, then the trial where it opens
+  // this entry, then the code of those who hold one.
+  function passFoot(entry) {
+    const { btn, hint } = codeButton(entry);
+    const keys = el('div', 'dt-keys');
+    keys.append(twoLine(joinLink('catalog_detail'), 'dt-support', T('sec.supporters_join'), planPrice()));
+    if (trialCovers(entry, Date.now())) keys.append(twoLine(trialLink('catalog_detail', entry), 'cat-try', T('trial.try'), T('trial.terms')));
+    keys.append(btn);
+    const stub = el('div', 'tier');
+    stub.append(keys, hint);
+    if (orSparks(entry)) stub.append(orSparksNote(entry));
+    const bar = el('div', 'pass-bar');
+    bar.append(passHalf(), stub);
+    const foot = el('div', 'dt-foot');
+    foot.append(bar);
+    return foot;
+  }
+
   function detailFoot(entry) {
+    if (entry.locked && !entry.limited && !sparksOnly(entry)) return passFoot(entry);
     const foot = el('div', 'dt-foot');
     const say = el('div', 'dt-say');
     const keys = el('div', 'dt-keys');
@@ -2562,20 +2573,11 @@ function applyLang(lang) {
     } else {
       const sparksDrop = sparksOnly(entry);
       const { btn, hint } = codeButton(entry);
-      say.append(sparksDrop ? sparksNote() : entry.locked ? planNote() : freeNote());
-      if (orSparks(entry)) say.appendChild(orSparksNote(entry));
-      if (trialCovers(entry, Date.now())) say.appendChild(trialNote('dt.trial', 'dt-note', 'catalog_detail', entry));
-      say.appendChild(hint);
+      say.append(sparksDrop ? sparksNote() : freeNote(), hint);
       if (sparksDrop) {
         const get = el('a', 'dt-support', T('dt.get')); get.href = '/download.html';
         keys.appendChild(get);
-      } else if (entry.locked) {
-        const join = el('a', 'dt-support', T('sec.supporters_join'));
-        join.href = MEMBERSHIP; join.target = '_blank'; join.rel = 'noopener';
-        join.setAttribute('data-track', 'coffee_click'); join.setAttribute('data-track-location', 'catalog_detail');
-        keys.appendChild(join);
-      }
-      if (!sparksDrop) keys.appendChild(btn);
+      } else keys.appendChild(btn);
       // "Try in the browser" — opens the static demo with this entry already
       // loaded into the app's own import dialog. Only the kinds the demo can
       // apply WITHOUT a PC: theme/bg/page go through preset-share.js entirely
@@ -2824,12 +2826,7 @@ function applyLang(lang) {
   }
 
   // The way in for someone without a code, on every locked card.
-  function joinKey() {
-    const join = el('a', 'sjoin drop-join', T('sec.supporters_join'));
-    join.href = MEMBERSHIP; join.target = '_blank'; join.rel = 'noopener';
-    join.setAttribute('data-track', 'coffee_click'); join.setAttribute('data-track-location', 'catalog_card');
-    return join;
-  }
+  function joinKey() { return twoLine(joinLink('catalog_card'), 'sjoin drop-join', T('sec.supporters_join'), planPrice()); }
 
   // What a paid pack says, in the reader's language. The hub keeps one English text; the
   // translations sit beside this page in text.json, each with the English it was made from,
@@ -3141,7 +3138,7 @@ function applyLang(lang) {
     perks.className = 'sup-perks';
     perks.appendChild(el('summary', null, T('sup.how')));
     const list = el('ul', 'sup-perks-list');
-    ['sup.perk1', 'sup.perk2', 'sup.perk3', 'sup.codeinfo'].forEach((k) => { const li = el('li'); li.appendChild(el('span', null, T(k))); list.appendChild(li); });
+    ['sup.codeinfo', 'sup.perk2'].forEach((k) => { const li = el('li'); li.appendChild(el('span', null, T(k))); list.appendChild(li); });
     perks.appendChild(list);
     // Codes arrive automatically by email; Discord/email is the fallback.
     const reg = el('div', 'sup-register');
@@ -3153,77 +3150,95 @@ function applyLang(lang) {
     if (items.length) s.appendChild(compact ? gridOf(sortList(items)) : dropsOf(items, true));
     return s;
   }
-  /* Sparks, the way the app's Store says them: what they are for in one line,
-     the three packs with what each makes with every model (a buyer may switch,
-     and the counts differ fifty times), the one that gives the most per dollar
-     named, and, when no Supporters strip showed it, the supporter plan. Prices
-     come from the constants above, never from catalog text. */
+  /* Sparks, as the app's Store sells them: what they are for in one line, then each pack as its heap on the
+     ticket's stage, the amount with its gift, what Bit makes with it at every level (a buyer may switch, and
+     the counts differ fifty times) and the key with the price; the one that gives the most per dollar stands
+     on gold. When no Supporters strip showed it, the ticket too. Prices and counts come from the constants
+     above, never from catalog text. */
   function sparkImg(cls) { const i = el('img', cls); i.src = '/images/brand/spark.svg'; i.alt = ''; i.width = 16; i.height = 16; return i; }
+  const count = (n) => n.toLocaleString(cur);
+  function sparksStage(heap, best) {
+    const stage = el('span', 'sp-stage');
+    const scene = el('span', 'sp-scene');
+    heap.forEach(([x, up, cell]) => {
+      const spark = sparkImg();
+      [['--x', x], ['--up', up], ['--cell', cell]].forEach(([name, px]) => spark.style.setProperty(name, px + 'px'));
+      scene.appendChild(spark);
+    });
+    stage.append(scene, el('span', 'sp-floor', best ? T('sp.best') : null));
+    return stage;
+  }
+  // "2200 Sparks": the number large and its word beside it, in the order of the language, then the part that is a gift.
+  function sparksAmount(p) {
+    const amount = el('span', 'sp-amount');
+    const [before, after] = T('sp.amount').split('{n}');
+    if (before.trim()) amount.appendChild(el('span', null, before.trim()));
+    amount.appendChild(el('b', null, count(p.credits)));
+    if (after.trim()) amount.appendChild(el('span', null, after.trim()));
+    const gift = p.credits - p.usd * 100;
+    if (gift > 0) amount.appendChild(el('span', 'sp-gift', T('sp.gift').replace('{n}', count(gift))));
+    return amount;
+  }
+  function sparksPack(p, i, best) {
+    const a = el('a', 'sp-pack' + (best ? ' is-best' : ''));
+    a.href = SPARKS_URL; a.target = '_blank'; a.rel = 'noopener';
+    a.setAttribute('data-track', 'coffee_click'); a.setAttribute('data-track-location', 'catalog_sparks');
+    const levels = el('ul', 'sp-levels');
+    Object.keys(SPARK_COST).forEach((m) => {
+      const li = el('li');
+      li.append(el('b', null, count(Math.floor(p.credits / SPARK_COST[m]))), el('span', null, T('sp.' + m)));
+      levels.appendChild(li);
+    });
+    a.append(sparksStage(SPARK_HEAPS[i], best), sparksAmount(p), el('span', 'sp-makes', T('sp.makes')), levels,
+      twoLine(el('span'), 'sp-buy', T('sp.buy'), p.usd + '\u00a0USD'));
+    return a;
+  }
   function sparksBlock(sellsForSparks, withPlan) {
     const s = el('section', 'sp-strip');
     s.id = 'sparks';
     const head = el('div', 'sp-head');
-    head.appendChild(sparkImg('sp-mark'));
-    const words = el('div');
-    words.appendChild(el('h2', null, T('sp.h')));
-    words.appendChild(el('p', null, T('sp.sub') + (sellsForSparks ? ' ' + T('sp.store') : '')));
-    words.appendChild(el('p', null, T('sp.cost').replace('{haiku}', SPARK_COST.haiku).replace('{sonnet}', SPARK_COST.sonnet).replace('{opus}', SPARK_COST.opus)));
-    head.appendChild(words);
-    s.appendChild(head);
+    head.append(el('h2', null, T('sp.h')), el('p', null, [T('sp.sub'), sellsForSparks && T('sp.store')].filter(Boolean).join(/^(ja|zh)$/.test(cur) ? '' : ' ')));
     const best = SPARK_PACKS.reduce((b, p) => (!b || p.credits / p.usd > b.credits / b.usd ? p : b), null);
-    const grid = el('div', 'sp-packs');
-    SPARK_PACKS.forEach((p) => {
-      const a = el('a', 'sp-pack' + (p === best ? ' is-best' : ''));
-      a.href = SPARKS_URL; a.target = '_blank'; a.rel = 'noopener';
-      a.setAttribute('data-track', 'coffee_click'); a.setAttribute('data-track-location', 'catalog_sparks');
-      if (p === best) a.appendChild(el('span', 'sp-best', T('sp.best')));
-      const amount = el('span', 'sp-amount');
-      amount.appendChild(sparkImg());
-      amount.appendChild(document.createTextNode(String(p.credits)));
-      amount.appendChild(el('span', null, T('sp.n')));
-      a.appendChild(amount);
-      const line = el('span', 'sp-line');
-      line.appendChild(el('span', 'sp-price', p.usd + ' USD'));
-      const bonus = p.credits - p.usd * 100;
-      if (bonus > 0) line.appendChild(el('span', 'sp-bonus', T('sp.bonus').replace('{n}', bonus)));
-      a.appendChild(line);
-      const models = el('ul', 'sp-models');
-      Object.keys(SPARK_COST).forEach((m) => {
-        const li = el('li');
-        li.appendChild(el('span', null, m.charAt(0).toUpperCase() + m.slice(1)));
-        li.appendChild(el('b', null, T('sp.widgets').replace('{n}', Math.floor(p.credits / SPARK_COST[m]))));
-        models.appendChild(li);
-      });
-      a.appendChild(models);
-      grid.appendChild(a);
-    });
-    s.appendChild(grid);
-    s.appendChild(el('p', 'sp-note', T('sp.never')));
+    const packs = el('div', 'sp-packs');
+    SPARK_PACKS.forEach((p, i) => { packs.appendChild(sparksPack(p, i, p === best)); });
+    s.append(head, packs, el('p', 'sp-note', T('sp.never')));
     if (withPlan) s.appendChild(planCard('catalog_sparks_join'));
     return s;
   }
-  /* The supporter plan, the same card the app's Store and Sparks tab draw:
-     what it costs, what a month brings (the Sparks with what they cost bought
-     as a pack, 1 Spark = 1 US cent), one action. A page shows it once. */
-  function planCard(location) {
-    const c = el('div', 'plan');
-    const lead = el('div', 'plan-lead');
-    lead.appendChild(el('h3', 'plan-name', T('plan.name')));
-    lead.appendChild(el('p', 'plan-price', T('plan.price').replace('{usd}', MEMBER_USD)));
-    c.appendChild(lead);
-    const facts = el('ul', 'plan-facts');
+  /* The supporter ticket, as the home and the app draw it (pass.css): Bit on his stage beside what the
+     pass brings, one short line each, and the ways in on its stubs. */
+  function passHalf() {
+    const own = el('div', 'pass-own');
+    const stage = el('img', 'pass-stage'); stage.src = '/images/brand/pass-stage.svg'; stage.alt = ''; stage.width = 240; stage.height = 240;
+    const words = el('div', 'pass-words');
+    const facts = el('ul', 'pass-facts');
     [
       [sparkImg(), T('plan.sparks').replace('{n}', SPARKS_MONTHLY)],
       [cico('star'), T('plan.packs')],
       [cico('check'), T('plan.keep')],
-    ].forEach(([mark, words]) => { const li = el('li'); li.appendChild(mark); li.appendChild(el('span', null, words)); facts.appendChild(li); });
-    c.appendChild(facts);
-    const join = el('a', 'plan-join', T('sec.supporters_join'));
-    join.href = MEMBERSHIP; join.target = '_blank'; join.rel = 'noopener';
-    join.setAttribute('data-track', 'coffee_click'); join.setAttribute('data-track-location', location);
-    c.appendChild(join);
-    c.appendChild(trialNote('plan.trial', 'plan-try', 'catalog_plan'));
-    return c;
+    ].forEach(([mark, line]) => { const li = el('li'); li.append(mark, el('span', null, line)); facts.appendChild(li); });
+    words.append(el('h3', null, T('plan.name')), facts);
+    own.append(stage, words);
+    return own;
+  }
+  function passStub(link, price, unit, what, go) {
+    link.classList.add('tier');
+    const amount = el('span', 'tier-price', price + ' ');
+    amount.appendChild(el('small', null, unit));
+    link.append(amount, el('span', 'tier-what', what), el('span', 'tier-go', go));
+    return link;
+  }
+  function planCard(location) {
+    const join = passStub(joinLink(location), MEMBER_USD + ' USD', T('plan.unit'), T('plan.renews'), T('sec.supporters_join'));
+    join.classList.add('pick');
+    const week = passStub(trialLink('catalog_plan'), T('trial.days'), T('trial.free'), T('trial.what'), T('trial.go'));
+    const tiers = el('div', 'tiers');
+    tiers.append(join, week);
+    const pass = el('div', 'pass is-two');
+    pass.append(passHalf(), tiers);
+    const box = el('div', 'pass-box');
+    box.appendChild(pass);
+    return box;
   }
   /* Sold-out drops. They used to sit in the Limited strip whenever nothing was
      live, which put a dead end next to things you can still claim. Here they

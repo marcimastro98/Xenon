@@ -112,7 +112,7 @@
   function paintNokey() {
     const pack = credits() && credits().PACKS && credits().PACKS[0];
     if (!pack) return;
-    const line = t('bit_nokey_line').replace('{credits}', credits().format(pack.credits)).replace('{usd}', String(pack.usd));
+    const line = t('bit_nokey_price').replace('{credits}', credits().format(pack.credits)).replace('{usd}', String(pack.usd));
     document.querySelectorAll('[data-bit-nokey-line]').forEach((n) => { n.textContent = line; });
   }
 

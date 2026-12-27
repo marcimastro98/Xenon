@@ -170,6 +170,8 @@
   cursor: pointer;
   transition: background 0.15s ease, transform 0.32s var(--xt-spring);
 }
+.xtoast-action > small { display: block; font-size: 12px; font-weight: 500; line-height: 1.25; }
+.xtoast-action:has(> small) { padding-block: 5px; }
 .xtoast-action:hover { background: var(--xt-veil-strong); }
 /* A finger needs 44px; a mouse keeps the slimmer row. */
 @media (pointer: coarse) { .xtoast-action { min-height: 44px; } }

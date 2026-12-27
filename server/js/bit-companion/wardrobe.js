@@ -12,6 +12,7 @@
 // decides what the Bit owns and wears (server/bit/); this file only asks and draws.
 (() => {
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const CARD_CELLS = 6; // a card shows at least this much of the Bit, in cells, with a cell around it
 
   let tried = []; // ids tried on the big Bit, one per place on the body, until kept or taken off
   let look = null; // the look of the big Bit: what it wears and tries on, its home only when asked for
@@ -33,21 +34,6 @@
     return rect;
   }
 
-  // The cells around the item, one deep: a sticker's edge, so a black hat reads on the dark ground.
-  function edgeCells(rects) {
-    const taken = new Set();
-    for (const r of rects) for (let x = r.x; x < r.x + r.w; x++) for (let y = r.y; y < r.y + r.h; y++) taken.add(`${x},${y}`);
-    const edge = new Set();
-    for (const key of taken) {
-      const [x, y] = key.split(',').map(Number);
-      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
-        const k = `${x + dx},${y + dy}`;
-        if (!taken.has(k)) edge.add(k);
-      }
-    }
-    return [...edge].map((k) => k.split(',').map(Number));
-  }
-
   // The Bit standing still, without its shadow: the ground every thumbnail is drawn on.
   function stillClip(X) {
     const c = X.bit.clip('idle');
@@ -56,7 +42,7 @@
   }
 
   // This Bit standing still in `look`, built cell by cell (no markup), framed on `box`
-  // ([x, y, w, h]; the whole stage by default), with a sticker's edge around `edge` cells and,
+  // ([x, y, w, h]; the whole stage by default), with a sticker's edge (`edge`, rectangles) under it and,
   // with `home`, its home behind it.
   function figure(lookOf, box, edge = [], home = false) {
     const X = engine();
@@ -70,7 +56,7 @@
     if (edge.length) {
       const g = document.createElementNS(SVG_NS, 'g');
       g.setAttribute('class', 'broom-edge');
-      for (const [ex, ey] of edge) g.append(cell(ex, ey, 1, 1, ''));
+      for (const r of edge) g.append(cell(r.x, r.y, r.w, r.h, ''));
       svg.append(g);
     }
     for (const layer of layers) {
@@ -97,11 +83,9 @@
       const mine = dressed.worn[0];
       const own = mine ? [...mine.behind, ...mine.over, ...mine.face, ...mine.home, ...mine.ride, ...mine.prop] : [];
       if (!own.length) return it.slot === 'move' ? window.BitTabs.moveArt(it) : figure(null, [0, 0, 1, 1]);
-      const xs = own.flatMap((r) => [r.x, r.x + r.w]);
-      const ys = own.flatMap((r) => [r.y, r.y + r.h]);
-      const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-      const side = Math.max(x1 - x0, y1 - y0, 6) + 2;
-      thumbs.set(key, figure(dressed, [(x0 + x1 - side) / 2, (y0 + y1 - side) / 2, side, side], edgeCells(own), it.slot === 'home'));
+      // So a black hat reads on the dark ground; on a light one the item has its own outline.
+      const edge = dressed.outline ? [] : engine().bitLook.ring(own, 'edge');
+      thumbs.set(key, figure(dressed, engine().bitWardrobe.closeUp(it, CARD_CELLS), edge, it.slot === 'home'));
     }
     return thumbs.get(key).cloneNode(true);
   }

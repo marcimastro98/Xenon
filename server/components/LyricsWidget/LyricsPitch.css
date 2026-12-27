@@ -1,0 +1,162 @@
+/* The Lyrics tile before it is unlocked (js/store-supporters/lyrics-pitch.js): the widget at work,
+   with its keys under it, or beside it on a wide tile. */
+
+.lyw-pitch {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  min-height: calc(100% + 10px);
+  margin: -5px;
+  padding: 5px;   /* room for the focus ring, which the scrolling box would cut */
+  overflow: auto;
+  overscroll-behavior-y: contain;
+}
+
+.lyw-words { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin-block: auto; }
+
+/* The supporter pass in small: its gold and its stepped corners (components/SupporterPass). */
+.lyw-badge {
+  --step: 3px;
+  align-self: flex-start;
+  padding: 4px 12px;
+  background: #ecbf5a;
+  color: #1f1b14;
+  font-size: 12px;
+  font-weight: 700;
+  clip-path: polygon(var(--step) 0, calc(100% - var(--step)) 0, calc(100% - var(--step)) var(--step), 100% var(--step), 100% calc(100% - var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--step)) 100%, var(--step) 100%, var(--step) calc(100% - var(--step)), 0 calc(100% - var(--step)), 0 var(--step), var(--step) var(--step));
+}
+
+.lyw-pitch-lead {
+  font-size: clamp(18px, calc(5cqi * var(--xe-cu, 1)), 24px);
+  font-weight: 780;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.lyw-pitch-desc,
+.lyw-note {
+  color: var(--muted-text);
+  font-size: 13px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.lyw-note:not(.is-state) { display: none; }
+
+/* The song: one line lit at a time, the others as dim as in the real view (LyricsView.css). It goes
+   round three times and rests on the second line, so nothing moves for long on a tile nobody opens.
+   Its lines are measured on the box itself, so the four fit whatever the keys below leave them. */
+.lyw-demo { display: none; }
+.lyw-demo-line {
+  padding: 0.24em 0;
+  font-size: clamp(14px, max(min(calc(5.6cqi * var(--xe-cu, 1)), calc(9.6cqb * var(--xe-cu, 1))), min(calc(8.5cqi * var(--xe-cu, 1)), calc(5.5cqb * var(--xe-cu, 1)))), 36px);   /* a tall narrow box: larger, on two rows each */
+  font-weight: 750;
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+  opacity: 0.32;
+  transform: scale(0.96);
+  transform-origin: left center;
+}
+.lyw-demo-line:nth-child(2) { opacity: 1; transform: none; }
+.lyw-demo-sub { display: block; margin-top: 0.14em; font-size: max(12px, 0.6em); font-weight: 560; letter-spacing: 0; opacity: 0.74; }
+
+@keyframes lyw-sung {
+  0%, 23% { opacity: 1; transform: none; }
+  28%, 94% { opacity: 0.32; transform: scale(0.96); }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lyw-demo-line { animation: lyw-sung 12s 3; }
+  .lyw-demo-line:nth-child(2) { animation-delay: -9s; }
+  .lyw-demo-line:nth-child(3) { animation-delay: -6s; }
+  .lyw-demo-line:nth-child(4) { animation-delay: -3s; }
+}
+:is(body.overlay-frozen, body.game-mode, body.perf-mode, body.low-power-gpu) .lyw-demo-line { animation-play-state: paused; }
+
+@container (min-height: 420px) {
+  .lyw-demo { display: flex; flex: 1 1 0; flex-direction: column; justify-content: center; min-height: 0; container: lyw-demo / size; }
+  .lyw-words { margin-block: 0; }
+  .lyw-pitch-desc { display: none; }   /* the song above says it */
+  .lyw-pitch .lyw-note { display: block; }
+}
+@container (min-width: 600px) and (min-aspect-ratio: 3 / 2) {
+  .lyw-pitch { flex-direction: row-reverse; align-items: safe center; gap: 28px; }
+  .lyw-demo {
+    display: flex; flex: 1.1 1 0; flex-direction: column; justify-content: center; align-self: stretch; min-width: 0; container: lyw-demo / size;
+  }
+  .lyw-words { flex: 1 1 0; }
+  .lyw-pitch-desc { display: none; }
+  .lyw-pitch .lyw-note { display: block; }
+}
+
+/* The main key takes the whole row and the quiet ones share the next, in line with it on both sides. */
+.lyw-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; max-width: 340px; margin-top: 4px; }
+.lyw-actions > .lyw-btn { flex: 1 1 auto; }
+.lyw-actions > .is-big { flex-basis: 100%; }
+.lyw-actions > .is-ghost { flex-grow: 0; }
+
+.lyw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 4px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--control-bg);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lyrics-widget-mount .lyw-btn:is(.is-big, .is-accent) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.lyw-btn.is-ghost {
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lyw-btn:active { transform: scale(0.97); }
+.lyw-btn:disabled { opacity: 0.42; cursor: default; transform: none; }
+
+.lyw-error { color: var(--color-danger); font-size: 12px; }
+
+/* A low tile gives up the words, then the pass's gold, never a key: one row where it is wide. */
+@container (max-height: 260px) {
+  .lyw-pitch-desc, .lyw-pitch .lyw-note { display: none; }
+}
+@container (max-height: 210px) {
+  .lyw-pitch-lead { font-size: 16px; }
+  .lyw-pitch > .lyw-demo { display: none; }
+}
+@container (max-height: 210px) and (min-width: 520px) {
+  .lyw-words { flex-flow: row wrap; align-items: center; gap: 8px 24px; }
+  .lyw-pitch-lead { flex: 1 1 200px; }
+  .lyw-actions { flex: 2 1 320px; flex-wrap: nowrap; max-width: none; }
+  .lyw-actions > .is-big { flex-basis: auto; }
+}
+/* Low and narrow, as on a phone: the keys over the whole width, the code beside the second one. */
+@container (max-height: 210px) and (max-width: 519.98px) {
+  .lyw-badge { display: none; }
+  .lyw-words { gap: 8px; }
+  .lyw-actions { gap: 6px 16px; max-width: none; margin-top: 0; }
+  .lyw-actions > .spass-key:not(.is-big) { flex-basis: 60%; }
+  .lyw-actions > .is-ghost { max-width: 96px; }   /* its words on two lines rather than a row of its own */
+}
+/* Typing the pass, a low tile keeps only the field and its keys. */
+@container (max-height: 300px) {
+  .lyw-pitch:has(.spass-code) > .lyw-demo,
+  .lyw-words:has(> .spass-code) > :not(.spass-code, .lyw-error) { display: none; }
+}

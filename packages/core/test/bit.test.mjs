@@ -175,7 +175,7 @@ test('at its computer a sign shows on the screen, in place of what the clip show
   bit.addPack(require('../src/bit-clips-move.js'));
   const signal = signs.signal('done');
   const S = signs.SCREEN;
-  const inside = (r) => r.x >= S.x && r.x < S.x + S.w && r.y >= S.y && r.y < S.y + S.h && r.w === 1 && r.h === 1;
+  const inside = (r) => r.x >= S.x && r.x < S.x + S.w && r.y >= S.y && r.y < S.y + S.h && r.w <= 1 && r.h <= 1;
   for (const id of ['code', 'gamer', 'tell']) {
     const c = bit.clip(id);
     assert.deepEqual({ ...c.screen }, { ...S }, `${id}: its screen is the table's`);

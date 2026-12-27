@@ -2,10 +2,13 @@
 // Bit on the desktop, its pictures: the clips in the person's own look as cells on one fixed grid
 // (shared/src/bit-cells.js), and its ways of going and coming (shared/src/bit-cells-warp.js), as the
 // frames of one `xenon-app:bit-desk` message. desk.js decides what it does and when; this only
-// draws. Loaded by companion.js with desk.js, only in the shell that can draw it.
+// draws. What it wears is drawn in half cells: a shell that takes them (caps.bitDeskFine) gets them,
+// an older one the same picture in whole cells. Loaded by companion.js with desk.js, only in the shell
+// that can draw it.
 (() => {
   // One grid for every clip, so a clip never resizes the window: room for what Bit holds up and
   // out, its feet on the bottom rows. BODY rows (from just over its head down) must fit the bar.
+  // In Bit's own cells, as is everything below: boxOf() and fine() turn them into the message's.
   const BOX = { x0: -4, x1: 15, y0: -8, y1: 12, max: 24 };
   const BODY = BOX.y1 + 2;
   const MAX_FRAMES = 24;
@@ -13,6 +16,19 @@
   const cache = new WeakMap(); // look -> Map(clip id and sign -> cells of each frame)
 
   const engine = () => window.Xenon || {};
+  /** Cells of a frame to one of Bit's, on a side. */
+  const per = () => (window.__XENON_NATIVE_CAPS__?.bitDeskFine === true ? engine().bitCells?.FINE : 0) || 1;
+  const boxOf = (n) => ({ x0: BOX.x0 * n, x1: (BOX.x1 + 1) * n - 1, y0: BOX.y0 * n, y1: (BOX.y1 + 1) * n - 1, max: BOX.max * n });
+
+  // A sign drawn in Bit's cells (the time, the microphone), as fine as the frames around it.
+  function fine(map) {
+    const n = per();
+    const steps = Array.from({ length: n }, (_, i) => i);
+    return new Map([...map].flatMap(([key, fill]) => {
+      const [x, y] = key.split(',').map(Number);
+      return steps.flatMap((j) => steps.map((i) => [`${x * n + i},${y * n + j}`, fill]));
+    }));
+  }
 
   /** The cells of every frame of a clip in this look, with the sign `sign` on its antenna and screen
    *  (signs.js), or null for a clip the shell can't take. */
@@ -24,14 +40,14 @@
     const byClip = cache.get(look);
     const key = id + ':' + sign;
     const signal = (sign && window.BitSigns?.signal(sign)) || null;
-    if (!byClip.has(key)) byClip.set(key, clip.frames.map((_, i) => bitCells.cells(bit.renderFrame(clip, i, { look, signal }).layers)));
+    if (!byClip.has(key)) byClip.set(key, clip.frames.map((_, i) => bitCells.cells(bit.renderFrame(clip, i, { look, signal }).layers, per())));
     return { clip, maps: byClip.get(key) };
   }
 
   // A way of going or coming, made once (kept on the `once` desk.js holds) from the frame it stands in.
   function warpCells(w, stand) {
     if (!w.cells) {
-      const made = engine().bitCellsWarp?.frames(w.kind, stand.maps[0], w.seq);
+      const made = engine().bitCellsWarp?.frames(w.kind, stand.maps[0], w.seq, per());
       w.cells = made ? { clip: { frames: made.maps.map(() => ({ ms: made.ms })) }, maps: made.maps } : null;
     }
     return w.cells;
@@ -40,7 +56,7 @@
   // Frames on the common grid: the loop, then the clip played once when one is on.
   function framesOn(loop, extra, reduced) {
     const maps = loop.maps.concat(extra ? extra.maps : []);
-    const g = engine().bitCells.grid(maps, BOX);
+    const g = engine().bitCells.grid(maps, boxOf(per()));
     if (!g) return null;
     const rows = (clip, from) => clip.frames.map((f, i) => ({ ms: Math.round(f.ms), rows: g.frames[from + i] }));
     const still = reduced ? 1 : loop.clip.frames.length;
@@ -52,13 +68,9 @@
    * of going or coming played once. Null when the look gives nothing the shell can take.
    * @param {{ look: object, loopId: string, once: object|null, gone: boolean, reduced: boolean, sign?: string }} now
    */
-  function picture({ look, loopId, once, gone, reduced, sign }) {
-    // A sign whose colours do not fit the grid's palette is left out, never the Bit.
-    return (!gone && sign && framesOf(look, loopId, once, gone, reduced, sign)) || framesOf(look, loopId, once, gone, reduced, '');
-  }
-
-  // Its sign lights its antenna on every frame of Bit itself (and of a way of going, made from the frame it stands in).
-  function framesOf(look, loopId, once, gone, reduced, sign) {
+  function picture({ look, loopId, once, gone, reduced, sign: told }) {
+    // Its sign lights its antenna on every frame of Bit itself (and of a way of going, made from the frame it stands in).
+    const sign = gone ? '' : told;
     const stand = cellsOf(loopId, look, sign) || cellsOf('idle', look, sign);
     if (!stand) return null;
     const extra = once && (once.kind ? warpCells(once, stand) : cellsOf(once.id, look, sign));
@@ -102,7 +114,7 @@
     const first = Math.round((left % 1) * 1000) || 1000;
     const count = reduced ? 1 : Math.max(1, Math.min(MAX_FRAMES, Math.ceil((until - Date.now() - first) / 1000) + 2));
     const maps = Array.from({ length: count }, (_, i) => clockCells(clock(Math.ceil(left) - i)));
-    const g = engine().bitCells?.grid(maps, BOX);
+    const g = engine().bitCells?.grid(maps.map(fine), boxOf(per()));
     if (!g) return null;
     return { pal: g.palette, loop: g.frames.map((rows, i) => ({ ms: i === 0 ? first : 1000, rows })), once: null };
   }
@@ -120,10 +132,10 @@
       for (let dx = 0; dx < row.length; dx++) if (row[dx] === 'W') map.set(`${x0 + dx},${TEXT_Y + dy}`, muted ? INK.figure : MIC_INK.live);
     });
     if (muted) for (let i = 0; i < MIC.length; i++) map.set(`${x0 + i},${TEXT_Y + i}`, MIC_INK.cut);
-    const g = engine().bitCells?.grid([map], BOX);
+    const g = engine().bitCells?.grid([fine(map)], boxOf(per()));
     if (!g) return null;
     return { pal: g.palette, loop: [{ ms: 1000, rows: g.frames[0] }], once: null };
   }
 
-  window.BitDeskFrames = Object.freeze({ BODY, COLS: BOX.x1 - BOX.x0 + 1, cellsOf, picture, countdown, micSign });
+  window.BitDeskFrames = Object.freeze({ BODY, COLS: BOX.x1 - BOX.x0 + 1, per, cellsOf, picture, countdown, micSign });
 })();

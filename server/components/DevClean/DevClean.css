@@ -131,49 +131,9 @@
   font-weight: 730;
 }
 
-.devclean-badge {
-  align-self: flex-start;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent), transparent 84%);
-  color: var(--accent);
-  font-size: 10.5px;
-  font-weight: 760;
-}
-
 .devclean-confirm p {
   font-size: 12.5px;
   line-height: 1.45;
-}
-
-.devclean-link {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-
-.devclean-code {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.devclean-code-input {
-  flex: 1 1 180px;
-  min-width: 0;
-  min-height: 37px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--control-bg);
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  letter-spacing: 0.04em;
-}
-
-.devclean-code-input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 .devclean-actions {

@@ -95,22 +95,24 @@ test('the end card shows a picture of each thing used, from the Store catalog, w
   assert.deepEqual(endCardItems(tried, entries), [
     { entryId: 'wall-plate', name: 'Wall Plate', kind: 'widget', shots: 2, picture: '' },
     { entryId: 'gone', name: 'Gone from the Store', kind: 'theme', shots: 0, picture: '' },
-    // Not a Store entry: the website's picture of it.
-    { entryId: 'feature-lyrics', name: 'Lyrics', kind: 'feature', shots: 0, picture: 'https://xenon-app.com/images/home/lyrics-widget.webp' },
+    // Not a Store entry: the app's own picture of it.
+    { entryId: 'feature-lyrics', name: 'Lyrics', kind: 'feature', shots: 0, picture: 'assets/tile-previews/lyrics.webp' },
   ]);
   assert.deepEqual(endCardItems(null, null), []);
   assert.equal(endCardItems(tried, 'not a list')[0].shots, 0, 'no catalog: names only');
 });
 
-test('the end card has one main action, "Keep them", last, and the other two as quiet keys', async () => {
+test('the end card has one main action, joining, first, and the other two as quiet keys under it', async () => {
   const { readFileSync } = await import('./browser-source.mjs');
   const src = readFileSync(new URL('../js/store-supporters/trial-pass-ui.js', import.meta.url), 'utf8');
   const card = src.slice(src.indexOf('function showEndCard('), src.indexOf('// ── After a conversion'));
   assert.equal((card.match(/settings-btn primary/g) || []).length, 1);
-  assert.match(card, /t\('trial_keep', 'Keep them, 5 USD a month'\)/);
-  const order = ["t('trial_have_code'", "t('trial_not_now'", "t('trial_keep'"].map((call) => card.indexOf(call));
-  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'the main key closes the row');
-  assert.ok(order[0] > card.indexOf('trial-end-price'), 'the price is read before the keys');
+  assert.match(card, /'settings-btn primary', t\('trial_support', 'Become a supporter'\), P\.monthly\(\)/, 'with the price of a month in it');
+  assert.doesNotMatch(card, /trial_keep/, 'what was tried is already off this PC: nothing to keep');
+  const order = ["t('trial_support'", "t('gallery_have_code'", "t('trial_not_now'"].map((call) => card.indexOf(call));
+  assert.ok(order[0] > 0);
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'the main key leads');
+  assert.ok(card.indexOf("pass('over')") > 0 && card.indexOf("pass('over')") < order[0], 'under the pass with its stub torn off');
 });
 
 test('one thing to put back gets the main key, a list of them does not', async () => {

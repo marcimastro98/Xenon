@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from './browser-source.mjs';
 import { makeDom } from './mini-dom.mjs';
+import format from '../../packages/core/src/format.js';
 
 const src = (file) => readFileSync(new URL(`../js/community-gallery/${file}`, import.meta.url), 'utf8');
 const SCRIPTS = ['words.js', 'look.js', 'paper.js', 'price.js', 'hero.js'].map(src);
@@ -16,7 +17,7 @@ function rig({ installed = 'none', left = 4 } = {}) {
   const { document } = makeDom();
   const makeEl = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   // window.t hands keys back, so every string is the script's own English fallback.
-  const window = { t: (k) => k };
+  const window = { t: (k) => k, Xenon: { format } };
   const ctx = vm.createContext({ window, document, makeEl, limitedStock: () => ({ total: 10, left, soldOut: left === 0 }) });
   SCRIPTS.forEach((code) => vm.runInContext(code, ctx));
   const unavailable = (entry) => !!entry.limited && left === 0;
@@ -70,7 +71,7 @@ test('a supporter pack leads with the same key as its page and says what the mem
   const { heroBanner } = rig();
   const { offer, keys } = parts(heroBanner({ id: 'pack', kind: 'pack', name: 'Pack', locked: true, supportersOnly: true, sparks: 300 }));
   assert.match(offer.textContent, /^Included for supporters/);
-  assert.match(offer.textContent, /or 300 Sparks \(3\.00 USD\)$/, 'the second way in, with its price');
+  assert.match(offer.textContent, /or 300 Sparks \(3\u00a0USD\)$/, 'the second way in, with its price');
   assert.deepEqual(keys.map((k) => k.className), ['cst-key does-locked', 'cst-plain']);
 });
 

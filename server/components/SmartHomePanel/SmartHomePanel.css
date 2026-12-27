@@ -149,7 +149,7 @@ button.sh-item:active { transform: scale(0.97); }
 .sh-item--media.is-playing .sh-media-art::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit;
   box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.28);
-  animation: sh-pulse 2.4s ease-in-out infinite;
+  animation: sh-pulse 2.4s steps(12, end) infinite;
   will-change: opacity; pointer-events: none;
 }
 @keyframes sh-pulse { 0%, 100% { opacity: 1; } 55% { opacity: 0; } }
