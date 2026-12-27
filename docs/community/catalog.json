@@ -2347,19 +2347,20 @@
       "perfWarning": true,
       "description": "A now-playing player: the album cover fills the tile behind the track, artist, a progress bar and play/pause, previous and next controls. Follows your theme accent. Needs media access and control.",
       "category": "media",
+      "topic": "music-video",
       "tags": [
         "media",
         "now-playing",
         "player",
         "on-screen"
       ],
-      "version": "1.2.0",
+      "version": "1.2.1",
+      "changelog": "Uses less of the PC while it is on screen. It looks the same.",
       "pkgId": "nocturne-now",
       "shots": 1,
       "addedAt": "2026-07-10",
-      "codeFile": true,
-      "updatedAt": "2026-11-04",
-      "topic": "music-video"
+      "updatedAt": "2026-12-27",
+      "codeFile": true
     },
     {
       "id": "nocturne-hours",
