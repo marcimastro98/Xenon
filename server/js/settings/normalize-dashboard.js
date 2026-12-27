@@ -108,6 +108,8 @@ function normalizeDashboardPages(value) {
     seen.add(id);
     const page = { id, name: String(p.name == null ? '' : p.name).trim().slice(0, 40) };
     if (p.nameKey) page.nameKey = String(p.nameKey).slice(0, 64);
+    // The rows it was arranged on, and those it had before (js/tile-arrange/).
+    for (const key of ['rows', 'baseRows']) if (Number.isInteger(p[key]) && p[key] >= 4 && p[key] <= 96) page[key] = p[key];
     out.push(page);
   });
   return out.length ? out.slice(0, 8) : seed;

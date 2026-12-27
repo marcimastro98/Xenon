@@ -71,7 +71,12 @@
     catch { return ''; }
   }
 
-  const api = { style, rekeyTabs, keepBrowser, seedBrowser, browserHost };
+  // A page's rows once it was arranged by hand (js/tile-arrange/): those it is on, or those it had before.
+  function pageRows(o, key = 'rows') {
+    return Number.isInteger(o?.[key]) && o[key] >= 4 && o[key] <= 96 ? o[key] : undefined;
+  }
+
+  const api = { pageRows, style, rekeyTabs, keepBrowser, seedBrowser, browserHost };
   if (typeof window !== 'undefined') window.PresetTileData = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

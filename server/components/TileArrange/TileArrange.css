@@ -1,0 +1,103 @@
+/* Arranging tiles while the dashboard is edited (js/tile-arrange/): what a drag shows, the bars
+   between tiles, and the ready arrangements. */
+
+/* A finger on a tile moves the tile, not the page under it. */
+.layout-editing .grid-stack:not(.grid-stack-static) > .grid-stack-item,
+.layout-editing .grid-stack:not(.grid-stack-static) > .grid-stack-item > .grid-stack-item-content > .gs-edit-bar { touch-action: none; }
+
+/* The edit bar and the clock lie over the page: they leave it whole while a tile is handled. */
+.layout-dock, .topbar-mini { transition: opacity .15s ease; }
+body.gs-manipulating :is(.layout-dock, .topbar-mini) { opacity: 0; pointer-events: none; }
+
+/* The accent as a line: mixed with the text colour it holds on a light panel too. */
+.ta-stage, .ta-seams, .ta-panel { --ta-mark: color-mix(in srgb, var(--accent) 60%, var(--text)); }
+
+/* ── A drag ── the page stays as it is; one layer over it shows what letting go would do. */
+.ta-stage { position: absolute; inset: 0 0 auto; z-index: 54; pointer-events: none; }
+.ta-stage > [hidden] { display: none; }
+.ta-land, .ta-rest, .ta-veil {
+  position: absolute; box-sizing: border-box; background-clip: padding-box;
+  /* The gap between tiles (GridStack's margin). */
+  border: 7px solid transparent; border-radius: calc(var(--radius-tile, 16px) + 7px);
+  transition: left .14s ease-out, top .14s ease-out, width .14s ease-out, height .14s ease-out;
+}
+.ta-land { background-color: color-mix(in srgb, var(--accent) 34%, rgba(var(--panel-rgb, 14, 17, 22), .78)); }
+/* The tile that makes room, put out first: what it shows now is not what it will. */
+.ta-veil { background-color: rgba(var(--panel-rgb, 14, 17, 22), .82); transition: none; }
+.ta-rest { background-color: color-mix(in srgb, var(--text) 9%, transparent); }
+.ta-land::after, .ta-rest::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-tile, 16px); }
+.ta-land::after { box-shadow: inset 0 0 0 2px var(--ta-mark); }
+.ta-rest::after { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent); }
+.grid-stack-item.is-lifted { opacity: .4; }
+
+/* The two keys in the middle of the tile under the pointer. */
+.ta-core { position: absolute; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; container-type: size; }
+.ta-key {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0;
+  border-radius: 12px; background: rgb(var(--panel-rgb, 14, 17, 22)); color: var(--text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent);
+  font-size: 13px; font-weight: 600; line-height: 1;
+}
+.ta-key svg { width: 24px; height: 24px; flex: 0 0 auto; }
+.ta-key span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ta-key.is-on { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+@container (max-width: 150px) { .ta-key { gap: 4px; font-size: 12px; } }
+@container (max-height: 52px) or (max-width: 110px) { .ta-key span { display: none; } }
+
+/* What is being carried: small, so the places under it stay in sight. */
+.ta-chip {
+  position: absolute; display: flex; align-items: center; gap: 8px;
+  max-width: 240px; padding: 10px 14px; border-radius: 12px; white-space: nowrap;
+  background: rgb(var(--panel-rgb, 14, 17, 22)); color: var(--text); font-size: 14px; font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent), 0 14px 34px rgba(0, 0, 0, .45);
+}
+.ta-chip > span:last-of-type { overflow: hidden; text-overflow: ellipsis; }
+.ta-chip svg { width: 18px; height: 18px; display: block; }
+
+/* Tiles that are not at their places (a stacked page) have no corners to pull. */
+.layout-editing .grid-stack.grid-stack-static > .grid-stack-item > .ui-resizable-handle { display: none; }
+
+/* ── The bars between tiles ── above a tile's edit bar (50) and corners (52), under the dock (56). */
+.ta-seams { position: absolute; inset: 0 0 auto; z-index: 53; pointer-events: none; }
+.ta-seam {
+  position: absolute; translate: -50% -50%; display: grid; place-items: center;
+  pointer-events: auto; touch-action: none; border-radius: 8px;
+}
+.ta-seam.is-x { width: 22px; cursor: col-resize; }
+.ta-seam.is-y { height: 22px; cursor: row-resize; }
+.ta-seam::after {
+  content: ''; border-radius: 99px; background: color-mix(in srgb, var(--text) 72%, transparent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); transition: background .15s ease, scale .15s ease;
+}
+.ta-seam.is-x::after { width: 5px; height: min(48px, 80%); }
+.ta-seam.is-y::after { width: min(48px, 80%); height: 5px; }
+.ta-seam:is(:hover, :active, :focus-visible)::after { background: var(--ta-mark); scale: 1.15; }
+.ta-seam:focus-visible { outline: 2px solid var(--ta-mark); }
+@media (any-pointer: coarse) {
+  .ta-seam.is-x { width: 36px; }
+  .ta-seam.is-y { height: 36px; }
+  /* A corner takes a finger too. */
+  .layout-editing .grid-stack > .grid-stack-item > .ui-resizable-handle::before { content: ''; position: absolute; inset: -11px; }
+}
+body:is(.tile-styling, .gs-manipulating) .ta-seam:not(:active) { visibility: hidden; }
+
+/* ── The ready arrangements ── */
+.ta-panel {
+  position: fixed; z-index: 57; box-sizing: border-box; display: grid; gap: 8px; width: max-content; padding: 12px;
+  border-radius: 16px; background: rgb(var(--panel-rgb, 14, 17, 22));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 16%, transparent), 0 18px 48px rgba(0, 0, 0, .5);
+}
+.ta-pick {
+  position: relative; padding: 0; border: 0; border-radius: 9px; cursor: pointer;
+  background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text);
+}
+.ta-pick > span {
+  position: absolute; display: grid; place-items: center; container-type: size; border: 1.5px solid transparent; background-clip: padding-box;
+  background-color: color-mix(in srgb, var(--text) 24%, transparent); border-radius: 6px; transition: background-color .15s ease;
+}
+.ta-pick .tabgroup-tab-ico { display: grid; }
+.ta-pick svg { width: min(18px, 72cqh); height: min(18px, 72cqh); display: block; opacity: .85; }
+.ta-pick:hover > span { background-color: color-mix(in srgb, var(--text) 36%, transparent); }
+.ta-pick[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ta-mark); }
+.ta-pick:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.layout-chip[aria-disabled="true"] { opacity: .4; pointer-events: none; }

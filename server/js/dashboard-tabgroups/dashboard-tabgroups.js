@@ -2,14 +2,6 @@
 // Generic tab-groups: a group is one grid tile holding several widget "atoms"
 // as tabs. Pure model helpers (top) are unit-tested; runtime DOM is added below.
 
-function rectsOverlapRatio(a, b) {
-  const ix = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
-  const iy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-  const inter = ix * iy;
-  const minArea = Math.min(a.w * a.h, b.w * b.h) || 1;
-  return inter / minArea;
-}
-
 function widgetGroupOf(groups, widgetId) {
   for (const gid of Object.keys(groups || {})) {
     if (((groups[gid] || {}).members || []).includes(widgetId)) return gid;
@@ -42,31 +34,31 @@ function tabColorVars(tabs, mid) {
 
 function _makeGroupId() { return 'g-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
+// A tile by its id: a widget, or a copy of one.
+function _tileById(layout, id) {
+  return layout.widgets[id] || (Array.isArray(layout.copies) ? layout.copies.find(c => c.id === id) : undefined);
+}
+
 // Merge the dragged widget (aId) onto the target widget (bId). If bId is already
 // in a group, aId joins it; otherwise a new group is created at bId's geometry,
 // active = bId. Returns the resulting group id (or null on bad input).
 function mergeWidgets(layout, aId, bId) {
-  if (!layout || aId === bId || !layout.widgets[aId] || !layout.widgets[bId]) return null;
+  if (!layout || aId === bId || !_tileById(layout, aId) || !_tileById(layout, bId)) return null;
   const groups = layout.groups || (layout.groups = {});
   let gid = widgetGroupOf(groups, bId);
   if (!gid) {
-    const b = layout.widgets[bId];
+    const b = _tileById(layout, bId);
     gid = _makeGroupId();
     groups[gid] = { id: gid, members: [bId], active: bId, x: b.x, y: b.y, w: b.w, h: b.h, page: b.page };
   }
   const prev = widgetGroupOf(groups, aId);
-  if (prev && prev !== gid) {
-    groups[prev].members = groups[prev].members.filter(m => m !== aId);
-    if (groups[prev].members.length <= 1) extractMember(layout, prev, groups[prev].members[0]);
-  }
+  if (prev && prev !== gid) extractMember(layout, prev, aId);
   if (!groups[gid].members.includes(aId)) groups[gid].members.push(aId);
   // Keep the joining primary's own page truthful (= the group's page): while
   // grouped its page field is otherwise never updated, and stale pages are how
   // widgets "teleport" to another page when their group is later removed.
-  if (layout.widgets[aId]) {
-    layout.widgets[aId].visible = true;
-    layout.widgets[aId].page = groups[gid].page;
-  }
+  if (layout.widgets[aId]) layout.widgets[aId].visible = true;
+  _tileById(layout, aId).page = groups[gid].page;
   return gid;
 }
 
@@ -78,19 +70,16 @@ function extractMember(layout, gid, memberId) {
   const g = groups[gid];
   if (!g) return { extracted: false, dissolved: false };
   g.members = g.members.filter(m => m !== memberId);
-  if (memberId && layout.widgets[memberId]) {
-    layout.widgets[memberId].visible = true;
-    layout.widgets[memberId].page = g.page;
-  }
+  const member = memberId && _tileById(layout, memberId);
+  if (member) member.page = g.page;
+  if (layout.widgets[memberId]) layout.widgets[memberId].visible = true;
   if (g.active === memberId) g.active = g.members[0];
   let dissolved = false;
   if (g.members.length <= 1) {
     const last = g.members[0];
-    if (last && layout.widgets[last]) {
-      layout.widgets[last].visible = true;
-      layout.widgets[last].x = g.x; layout.widgets[last].y = g.y;
-      layout.widgets[last].w = g.w; layout.widgets[last].h = g.h; layout.widgets[last].page = g.page;
-    }
+    const tile = last && _tileById(layout, last);
+    if (tile) Object.assign(tile, { x: g.x, y: g.y, w: g.w, h: g.h, page: g.page });
+    if (layout.widgets[last]) layout.widgets[last].visible = true;
     delete groups[gid];
     dissolved = true;
   }
@@ -136,8 +125,7 @@ function addAsTab(widgetId, targetMember, opts = {}) {
   const alwaysCopy = !move && (widgetId === 'custom' || !!opts.seed);
   if (!targetMember || (!alwaysCopy && widgetId === targetMember)) return null;
   const groups = layout.groups || (layout.groups = {});
-  const targetGeo = layout.widgets[targetMember]
-    || (Array.isArray(layout.copies) ? layout.copies.find(c => c.id === targetMember) : null);
+  const targetGeo = _tileById(layout, targetMember);
   let gid = widgetGroupOf(groups, targetMember);
   if (!gid) {
     const firstPage = (layout.pages && layout.pages[0] && layout.pages[0].id) || 'dashboard';
@@ -174,10 +162,7 @@ function addAsTab(widgetId, targetMember, opts = {}) {
     // Move path: take the EXISTING instance into the group. Detach it from any
     // previous group first (so a move never leaves a duplicate membership).
     const prev = widgetGroupOf(groups, widgetId);
-    if (prev && prev !== gid) {
-      groups[prev].members = groups[prev].members.filter(m => m !== widgetId);
-      if (groups[prev].members.length <= 1) extractMember(layout, prev, groups[prev].members[0]);
-    }
+    if (prev && prev !== gid) extractMember(layout, prev, widgetId);
     if (layout.widgets[widgetId]) {
       layout.widgets[widgetId].visible = true;
       layout.widgets[widgetId].page = g.page;   // stale pages "teleport" widgets later
@@ -197,7 +182,7 @@ if (typeof window !== 'undefined') {
   // only half of what a custom tab's label depends on — the other half is which
   // package that tile is ASSIGNED, and assigning one repaints the tile without
   // rebuilding the bar, so the tab kept the generic type name until a reload.
-  window.DashboardTabGroups = { renderGroupTile, paintGroupTabs, tabColorVars, setGroupActive, extractToStandalone, extractMember, removeMemberFromGroup, mergeOnDrop, addAsTab, reorderMembers, rectsOverlapRatio, widgetGroupOf, refreshLabels: _refreshGroupLabels };
+  window.DashboardTabGroups = { renderGroupTile, paintGroupTabs, tabColorVars, setGroupActive, extractToStandalone, extractMember, removeMemberFromGroup, mergeOnDrop, addAsTab, reorderMembers, widgetGroupOf, refreshLabels: _refreshGroupLabels };
   // The SDK package list arrives after the first layout pass on a cold reload, so
   // a custom tab first paints with the generic type name — refresh it once names
   // are known (also covers a Rescan swapping which widget a tile hosts).
@@ -205,5 +190,5 @@ if (typeof window !== 'undefined') {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { rectsOverlapRatio, widgetGroupOf, mergeWidgets, extractMember, addAsTab, reorderMembers, tabColorVars };
+  module.exports = { widgetGroupOf, mergeWidgets, extractMember, addAsTab, reorderMembers, tabColorVars };
 }

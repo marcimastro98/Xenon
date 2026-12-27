@@ -107,6 +107,7 @@ function buildDashboardDockBar(dock, collapsed) {
   bar.append(
     grip,
     createDashboardChip('palette_title', 'palette_title', DASHBOARD_LAYOUT_ICONS.add, () => window.EditDashboard.addWidget(), 'layout-dock-add'),
+    ...(window.TileArrange?.dockKeys() || []),
     toggle,
     spacer,
     createDashboardChip('layout_reset', 'layout_reset', DASHBOARD_LAYOUT_ICONS.reset, resetDashboardLayout, 'danger'),

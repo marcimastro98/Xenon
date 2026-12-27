@@ -34,6 +34,7 @@ function resetDashboardLayout() {
     Object.keys(layout.groups || {}).forEach(gid => {
       if (layout.groups[gid] && layout.groups[gid].page === pageId) delete layout.groups[gid];
     });
+    Object.assign(layout.pages.find(p => p.id === pageId), { rows: undefined, baseRows: undefined });
     DASHBOARD_WIDGET_IDS.forEach(id => {
       if (layout.widgets[id] && layout.widgets[id].page === pageId) {
         layout.widgets[id] = Object.assign({}, DEFAULT_DASHBOARD_LAYOUT.widgets[id]);

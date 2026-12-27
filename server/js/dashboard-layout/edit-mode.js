@@ -164,6 +164,7 @@ function setDashboardLayoutEditMode(enabled) {
   if (window.DashboardGrid) window.DashboardGrid.setEditing(dashboardLayoutEditing);
   applyDashboardLayout();
   if (was !== dashboardLayoutEditing) window.EditDashboard?.editing(dashboardLayoutEditing);
+  window.TileArrange?.editing(dashboardLayoutEditing);
 }
 
 function toggleDashboardLayoutEditor() {

@@ -6,8 +6,10 @@
 
 /* ── Responsive dashboard ────────────────────────────────── */
 @media (max-width: 1120px) {
-  body { overflow: auto; }
-  .shell { height: auto; min-height: calc(100vh * var(--xe-vp, 1)); }
+  /* One panel alone scrolls as a document. The dashboard's page keeps the screen's height on a narrow
+     (vertical) screen too: with no fixed height, rows drawn too tall once made the page taller for good. */
+  body[data-panel] { overflow: auto; }
+  body[data-panel] .shell { height: auto; min-height: calc(100vh * var(--xe-vp, 1)); }
   .dashboard { grid-template-columns: 1fr 1fr; }
   .media-panel:not([data-dashboard-size="full"]) { grid-column: 1 / -1; grid-row: span 1; }
 }

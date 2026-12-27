@@ -17,6 +17,8 @@ function normalizeDashboardPages(value) {
     seen.add(id);
     const page = { id, name: String(p.name == null ? '' : p.name).trim().slice(0, 40) };
     if (p.nameKey) page.nameKey = String(p.nameKey).slice(0, 64);
+    // The rows it was arranged on, and those it had before (js/tile-arrange/).
+    for (const key of ['rows', 'baseRows']) if (Number.isInteger(p[key]) && p[key] >= 4 && p[key] <= 96) page[key] = p[key];
     if (p.imported === true) page.imported = true;   // arrived via a shared preset → not re-exportable
     if (page.imported && contentInstalls.INSTALL_ID_RE.test(String(p.installId || ''))) page.installId = String(p.installId);
     out.push(page);

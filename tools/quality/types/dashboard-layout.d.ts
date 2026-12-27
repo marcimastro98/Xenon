@@ -40,6 +40,10 @@ interface DashboardPage {
   nameKey?: string;
   imported?: boolean;
   installId?: string;
+  /** The rows it was arranged on by hand (js/tile-arrange/); absent, its lowest tile decides. */
+  rows?: number;
+  /** The rows it had before that: a phone sizes its tiles by them. */
+  baseRows?: number;
 }
 
 /** The normalized layout (js/settings/normalize-dashboard.js normalizeDashboardLayout). */
@@ -97,7 +101,35 @@ type DashboardGridApi = Pick<typeof import('../../../server/js/grid/dashboard-gr
   ensureTileHandles(): void;
   forEachInstance(widgetId: string, fn: (root: Element) => void): void;
   removePlacement(gsId: string): void;
-  cycleTileSize(gsId: string): void;
+  /** The page a grid element draws. */
+  pageOfGrid(gridEl: Element): string | null;
+  /** Draws a page's tiles, saving nothing. */
+  placeTiles(pageId: string, rects: TileRects, rows?: number, before?: number): void;
+  /** Draws a page as it is saved. */
+  drawPage(pageId: string): void;
+  /** Saves and draws a page arranged by hand; without `rows` it keeps its own. */
+  arrangePage(pageId: string, rects: TileRects, rows?: number, baseRows?: number): void;
+};
+type TileRects = Record<string, { x: number; y: number; w: number; h: number }>;
+
+/** js/tile-arrange/arrange-model.js and arrange-templates.js: pure, node requires them too. */
+declare var ArrangeModel: typeof import('../../../server/js/tile-arrange/arrange-model.js');
+declare var ArrangeTemplates: typeof import('../../../server/js/tile-arrange/arrange-templates.js');
+/** js/tile-arrange/arrange-seams.js, and arrange-panel.js for the edit bar. */
+/** The arranging of a page by hand (js/tile-arrange/arrange-apply.js), as the other scripts use it. */
+declare var ArrangeApply: {
+  /** How much of one of its rows of before a row of this page is. */
+  rowShare(gridEl: Element): number;
+};
+declare var TileArrange: {
+  /** Draws the bars between tiles again where the tiles moved. */
+  refresh(options?: { anew?: boolean }): void;
+  nextSize(item: Element): void;
+  undo(): void;
+  canUndo(): boolean;
+  forget(): void;
+  dockKeys(): HTMLElement[];
+  editing(on: boolean): void;
 };
 declare var DashboardGrid: DashboardGridApi;
 

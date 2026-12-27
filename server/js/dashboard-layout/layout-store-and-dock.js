@@ -31,6 +31,8 @@ const DASHBOARD_LAYOUT_ICONS = Object.freeze({
   hide: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.3 3.7 3.7 2.3l18 18-1.4 1.4-3.2-3.2A11.5 11.5 0 0 1 12 20C5.5 20 2 12 2 12a18.4 18.4 0 0 1 4.1-5.6L2.3 3.7ZM12 6c6.5 0 10 6 10 6a17.3 17.3 0 0 1-2.8 4.1l-2.4-2.4A5 5 0 0 0 10.3 7.2L8.4 5.3A11.7 11.7 0 0 1 12 6Zm0 12a9.1 9.1 0 0 0 3.6-.8l-2-2A3.4 3.4 0 0 1 12 15.5 3.5 3.5 0 0 1 8.5 12c0-.6.1-1.1.4-1.6L7.5 9A14.9 14.9 0 0 0 4.3 12C5.2 13.6 7.8 18 12 18Z"/></svg>',
   restore: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c6.5 0 10 7 10 7s-3.5 7-10 7S2 12 2 12s3.5-7 10-7Zm0 2c-4.4 0-7.1 3.8-7.8 5 .7 1.2 3.4 5 7.8 5s7.1-3.8 7.8-5c-.7-1.2-3.4-5-7.8-5Zm0 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/></svg>',
   reset: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.3 4H3l4-4 4 4H7.8A5 5 0 1 0 12 7V5Z"/></svg>',
+  arrange: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v16H4V4Zm2 2v12h3V6H6Zm7-2h7v7h-7V4Zm2 2v3h3V6h-3Zm-2 7h7v7h-7v-7Zm2 2v3h3v-3h-3Z"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5 11 6 8.9 8H14a6 6 0 0 1 0 12H8v-2h6a4 4 0 0 0 0-8H8.9L11 12l-1.5 1.5L5 9l4.5-4.5Z"/></svg>',
   done: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 16.2-3.5-3.5L4.1 14.1 9 19 20.3 7.7l-1.4-1.4L9 16.2Z"/></svg>',
   savePreset: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H5a2 2 0 0 0-2 2v16l9-4 9 4V5a2 2 0 0 0-2-2Z"/></svg>',
   collapse: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 8.6 6 6-1.4 1.4-4.6-4.6-4.6 4.6L6 14.6l6-6Z"/></svg>',
@@ -149,7 +151,7 @@ function createDashboardChip(labelKey, titleKey, iconMarkup, handler, extraClass
   chip.className = extraClassName ? `layout-chip ${extraClassName}` : 'layout-chip';
   chip.type = 'button';
   chip.title = t(titleKey);
-  chip.setAttribute('aria-label', `${t(titleKey)} ${t(labelKey)}`);
+  chip.setAttribute('aria-label', titleKey === labelKey ? t(labelKey) : `${t(titleKey)} ${t(labelKey)}`);
   if (iconMarkup) chip.innerHTML = iconMarkup;
   const label = document.createElement('span');
   label.textContent = t(labelKey);

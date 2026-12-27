@@ -80,8 +80,7 @@ function captureGroup(layout, gid) {
   if (!grp) return null;
   const members = (grp.members || []).map(m => _baseOf(layout, m));
   if (members.length < 2) return null;
-  let active = members.indexOf(_baseOf(layout, grp.active));
-  if (active < 0) active = 0;
+  const active = Math.max(0, members.indexOf(_baseOf(layout, grp.active)));
   const data = { members, active, w: grp.w || 8, h: grp.h || 8 };
   if (grp.autoTabByMedia) data.autoTabByMedia = true;
   if (grp.style) data.style = _tileData.rekeyTabs(grp.style, grp.members || [], members);
@@ -105,8 +104,7 @@ function capturePage(layout, pageId, widgetIds) {
     if (!grp || grp.page !== pageId) return;
     const members = (grp.members || []).map(m => _baseOf(layout, m));
     if (members.length < 2) return;
-    let active = members.indexOf(_baseOf(layout, grp.active));
-    if (active < 0) active = 0;
+    const active = Math.max(0, members.indexOf(_baseOf(layout, grp.active)));
     const item = { type: 'group', x: grp.x || 0, y: grp.y || 0, w: grp.w || 8, h: grp.h || 8, members, active };
     if (grp.autoTabByMedia) item.autoTabByMedia = true;
     if (grp.style) item.style = _tileData.rekeyTabs(grp.style, grp.members || [], members);
@@ -119,7 +117,8 @@ function capturePage(layout, pageId, widgetIds) {
       items.push(item);
     }
   });
-  return { items };
+  const page = layout.pages?.find((p) => p.id === pageId);
+  return { items, rows: _tileData.pageRows(page), baseRows: _tileData.pageRows(page, 'baseRows') };
 }
 
 // Generic capture entry point used by the UI. Returns the kind-specific `data`
@@ -199,7 +198,7 @@ function _normPayload(kind, d, known) {
         items.push(item);
       }
     });
-    return items.length ? { items } : null;
+    return items.length ? { items, rows: _tileData.pageRows(d), baseRows: _tileData.pageRows(d, 'baseRows') } : null;
   }
   return null;
 }
@@ -369,6 +368,7 @@ function insertPreset(layout, preset, pageId) {
   // page: create a new page and reproduce its tiles at their saved geometry.
   const newPageId = _addPage(layout, preset.name, preset.imported === true, preset.installId);
   if (!newPageId) return { ok: false, full: true };
+  if (data.rows) Object.assign(layout.pages.find((p) => p.id === newPageId), { rows: data.rows, baseRows: data.baseRows });
   const bind = [];   // custom tiles that name their package: [{ instance, pkg }]
   (data.items || []).forEach(item => {
     const geom = { x: item.x || 0, y: item.y || 0, w: item.w || 8, h: item.h || 6 };

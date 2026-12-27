@@ -8,8 +8,9 @@ import { readFileSync } from 'node:fs';
 const GRID = readFileSync(new URL('../js/grid/dashboard-grid.js', import.meta.url), 'utf8');
 const CSS = readFileSync(new URL('../components/DashboardGrid/DashboardGrid.css', import.meta.url), 'utf8');
 
-test('GridStack builds a top-left and a bottom-right handle', () => {
-  assert.match(GRID, /resizable: \{ handles: 'se, nw' \}/);
+test('every tile gets a top-left and a bottom-right handle, and GridStack binds none of its own', () => {
+  assert.match(GRID, /for \(const corner of \['nw', 'se'\]\)/);
+  assert.match(GRID, /disableDrag: true, disableResize: true/);
 });
 
 test('both handles are shown while editing, the top-left one under the edit bar', () => {

@@ -23,8 +23,9 @@ interface GridStackOptions {
   margin?: number;
   float?: boolean;
   staticGrid?: boolean;
-  draggable?: { handle?: string };
-  resizable?: { handles?: string };
+  disableDrag?: boolean;
+  disableResize?: boolean;
+  animate?: boolean;
   disableOneColumnMode?: boolean;
 }
 

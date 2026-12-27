@@ -749,11 +749,13 @@
         "server/js/dashboard-layout/**",
         "server/js/dashboard-tabgroups/**",
         "server/js/dashboard-pages/**",
+        "server/js/tile-arrange/**",
         "server/vendor/**",
         "server/components/DashboardGrid/**",
         "server/components/DashboardLayout/**",
         "server/components/DashboardPager/**",
         "server/components/TabSwitcher/**",
+        "server/components/TileArrange/**",
         "server/assets/tile-previews/**",
         "server/js/grid/**"
       ]

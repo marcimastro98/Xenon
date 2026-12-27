@@ -252,7 +252,7 @@
   }
   function sortGrid(grid) {
     const items = [...grid.children].filter((n) => n.classList && n.classList.contains('grid-stack-item'));
-    grid.style.setProperty('--ph-page-rows', String(pageRows(items)));
+    for (const [k, v] of [['--ph-page-rows', pageRows(items)], ['--ph-row', 34 * (window.ArrangeApply?.rowShare(grid) || 1) + 'px']]) grid.style.setProperty(k, String(v));
     if (items.length < 2) { items.forEach(stampRows); return; }
     const order = readingOrder(items.map(tileCoords));
     // Already correct → touch nothing, or the observer below sees its own reorder and loops.
@@ -273,7 +273,7 @@
 
   function clearStamps() {
     document.querySelectorAll('.grid-stack-item').forEach((/** @type {HTMLElement} */ el) => { for (const k of ['--ph-rows', '--ph-x', '--ph-y', '--ph-w']) el.style.removeProperty(k); });
-    document.querySelectorAll('.dashboard.grid-stack').forEach((/** @type {HTMLElement} */ el) => { el.style.removeProperty('--ph-page-rows'); });
+    document.querySelectorAll('.dashboard.grid-stack').forEach((/** @type {HTMLElement} */ el) => { el.style.removeProperty('--ph-page-rows'); el.style.removeProperty('--ph-row'); });
   }
 
   function sortAll() {

@@ -177,7 +177,7 @@ function extractToStandalone(gid, memberId) {
   if (typeof applyDashboardLayout === 'function') applyDashboardLayout();
 }
 
-// Called by dashboard-grid on dragstop: merge dragged widget onto target.
+// Dropped on the Tab key of another tile (js/tile-arrange/arrange-gesture.js).
 function mergeOnDrop(draggedWidgetId, targetWidgetId) {
   const layout = getDashboardLayout();
   const gid = mergeWidgets(layout, draggedWidgetId, targetWidgetId);

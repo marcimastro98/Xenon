@@ -137,8 +137,6 @@ function watchGridPageBox(box, on) {
 }
 let _editing = false;
 let _suppress = false;      // guard so programmatic placement doesn't trigger persistence
-const _lastPointer = { x: 0, y: 0 };  // last pointer position (for drop-target hit-testing)
-let _dragHover = null;                // tile currently flagged as a merge target
 let _affRAF = 0;                      // rAF handle: throttle "+" refresh to one/frame
 
 // Mount (or re-mount) a GridStack on a page's grid element.
@@ -153,99 +151,16 @@ function mountPageGrid(pageId, gridEl) {
   const grid = GridStack.init({
     column: GRID_COLUMNS, cellHeight: 35, margin: 7, float: true,
     staticGrid: shouldGridBeStatic(),
-    // The drag handle is the CONTENT NODE itself. GridStack resolves the handle
-    // elements ONCE, when it constructs a widget's draggable — so the handle must
-    // be a node that always exists and is never replaced by re-renders. The old
-    // injected `.gs-move-handle` grip broke that contract (injected after
-    // makeWidget, recreated by group re-renders → listeners left on detached
-    // nodes → tiles that randomly refused to drag). In edit mode a transparent
-    // `.gs-edit-overlay` covers the content, so the drag starts from anywhere on
-    // the tile and inner controls can't swallow the gesture.
-    draggable: { handle: '.grid-stack-item-content' },
-    // Two resize paths coexist: drag a corner handle (precise, preferred), OR tap
-    // the size-cycle button (reliable on touch). Two corners, top-left and
-    // bottom-right, so a tile grows into free space on either side without being
-    // moved first (Discord request). The top-left one sits under the edit bar:
-    // the corner itself holds the bar's buttons. The per-tick
-    // 'resize' listener is intentionally NOT subscribed (see below) — calling grid
-    // getters inside the active resize loop was what left the drag-resize "stuck".
-    resizable: { handles: 'se, nw' },
+    // GridStack only draws the tiles: moving and resizing them is js/tile-arrange/. Its own drag pushes
+    // whatever is in the way downwards, with no floor, and sent tiles below the screen (26 Dec 2026).
+    disableDrag: true, disableResize: true,
+    animate: false,   // tiles slide by transform (arrange-apply.js), not by laying the page out every frame
     disableOneColumnMode: true,
   }, gridEl);
   grid.on('change', () => { if (!_suppress) serialize(); scheduleAffordances(); });
-  // The "+" drop-zone is sized to cover the page's whole free area (see
-  // refreshPageAddAffordances), and it is a real button on top of the grid —
-  // measured at 614x794 with pointer-events:auto, the topmost element over every
-  // empty cell. So while a tile is being MOVED or RESIZED it is competing for the
-  // pointer with the thing the user is actually doing: the gesture ends over the
-  // "+", and the click that follows a release lands on it and opens the palette.
-  // Reported as "the + panel gets in the way" of resizing and rearranging.
-  //
-  // It only has to stand down for the length of the gesture, so a body class is
-  // enough — nothing about the "+" itself changes, it just stops taking the
-  // pointer while the pointer belongs to a tile. See DashboardGrid.css.
-  //
-  // start/stop only, never the per-tick 'resize': that one is deliberately not
-  // subscribed (see the note at resizable below), and a class toggle has no
-  // business running on every frame of a drag anyway.
-  const manipulating = (on) => {
-    try { document.body.classList.toggle('gs-manipulating', !!on); } catch (e) { /* ignore */ }
-  };
-  grid.on('dragstart', () => manipulating(true));
-  grid.on('resizestart', () => manipulating(true));
-  // Cleared on stop AND on 'change' — a gesture that ends in a way GridStack
-  // resolves without a stop event must not leave the "+" inert for good.
-  grid.on('resizestop', () => manipulating(false));
-  // While dragging, track the tile whose CENTRE the pointer is over (excluding
-  // the dragged one). With float:true GridStack shoves the target out of the way
-  // as you hover, so we can't rely on what's under the pointer at release — we
-  // capture the hovered target live instead. Dropping over a tile's centre = merge
-  // (create a tab); dropping on empty space (or a tile's edge) = plain move.
-  grid.on('drag', (ev, el) => {
-    // Only DOM hit-testing here (no grid-engine getters) to avoid re-entering
-    // GridStack's active drag loop.
-    const t = _findHoverTarget(grid, el);
-    if (_dragHover && _dragHover !== t) _dragHover.classList.remove('gs-merge-target');
-    _dragHover = t;
-    if (t) t.classList.add('gs-merge-target');
-  });
-  grid.on('dragstop', (ev, el) => {
-    manipulating(false);
-    const target = _dragHover;
-    if (target) target.classList.remove('gs-merge-target');
-    _dragHover = null;
-    refreshPageAddAffordances();
-    if (_suppress || typeof getDashboardLayout !== 'function' || !window.DashboardTabGroups || !target || target === el) return;
-    const layout = getDashboardLayout();
-    const movedId = el.getAttribute('gs-id');
-    const targetId = target.getAttribute('gs-id');
-    // member-level merge (2A): a group resolves to its first member.
-    const targetMember = (layout.groups && layout.groups[targetId]) ? layout.groups[targetId].members[0] : targetId;
-    const movedMember = (layout.groups && layout.groups[movedId]) ? layout.groups[movedId].members[0] : movedId;
-    if (movedMember && targetMember && movedMember !== targetMember) {
-      // Defer: let GridStack finish its own drag-end cleanup before we rebuild
-      // the layout, otherwise re-entrancy can corrupt its drag state (→ crash).
-      setTimeout(() => window.DashboardTabGroups.mergeOnDrop(movedMember, targetMember), 0);
-    }
-  });
   _grids.set(pageId, grid);
   watchGridPageBox(gridEl.parentElement, true);
   return grid;
-}
-
-// The grid item whose central 60% the pointer is over (not the dragged one).
-function _findHoverTarget(grid, draggedEl) {
-  const stack = document.elementsFromPoint(_lastPointer.x, _lastPointer.y);
-  for (const node of stack) {
-    const gi = node.closest && node.closest('.grid-stack-item');
-    if (!gi || gi === draggedEl || !grid.el.contains(gi)) continue;
-    const r = gi.getBoundingClientRect();
-    const ix = r.width * 0.2, iy = r.height * 0.2;
-    const inCentre = _lastPointer.x >= r.left + ix && _lastPointer.x <= r.right - ix &&
-                     _lastPointer.y >= r.top + iy && _lastPointer.y <= r.bottom - iy;
-    return inCentre ? gi : null;
-  }
-  return null;
 }
 
 // Grip icon (two columns of dots) — the universal "drag me" affordance.
@@ -256,32 +171,6 @@ const _MOVE_GRIP_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden
 
 const _SIZE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
   '<path d="M15 3h6v6M21 3l-7 7M9 21H3v-6M3 21l7-7"/></svg>';
-
-// Tap-to-cycle tile sizes (reliable on touch + mouse, unlike drag-resize).
-const _SIZE_PRESETS = [{ w: 6, h: 6 }, { w: 8, h: 8 }, { w: 12, h: 8 }, { w: 16, h: 10 }, { w: 24, h: 8 }];
-function cycleTileSize(gsId) {
-  if (typeof getDashboardLayout !== 'function') return;
-  const layout = getDashboardLayout();
-  const plan = portraitPlan(layout);
-  if (plan) {
-    if (!plan[gsId]) return;
-    const items = window.DashboardPortrait.materialize(layout, plan).items;
-    items[gsId] = window.DashboardPortrait.nextSize(items[gsId]);
-    saveDashboardLayout(layout);
-    if (typeof applyDashboardLayout === 'function') applyDashboardLayout();
-    return;
-  }
-  const obj = (layout.groups && layout.groups[gsId]) ? layout.groups[gsId] : (layout.widgets && layout.widgets[gsId]);
-  if (!obj) return;
-  const curArea = (obj.w || 1) * (obj.h || 1);
-  let idx = 0, best = Infinity;
-  _SIZE_PRESETS.forEach((p, i) => { const d = Math.abs(p.w * p.h - curArea); if (d < best) { best = d; idx = i; } });
-  const next = _SIZE_PRESETS[(idx + 1) % _SIZE_PRESETS.length];
-  obj.w = next.w; obj.h = next.h;
-  if ((obj.x || 0) + obj.w > GRID_COLUMNS) obj.x = Math.max(0, GRID_COLUMNS - obj.w);
-  saveDashboardLayout(layout);
-  if (typeof applyDashboardLayout === 'function') applyDashboardLayout();
-}
 
 // Every live root of a base widget: the primary atom + every clone. They all
 // carry data-dashboard-widget="<id>", so one selector returns them all.
@@ -330,6 +219,17 @@ function ensureTileHandles() {
       ov.appendChild(grip);
       content.appendChild(ov);
     }
+    // The two corners that resize it (js/tile-arrange/arrange-gesture.js), the grid item's own children
+    // as GridStack's were, so every theme's rules for them hold.
+    const tile = content.parentElement;
+    if (!tile.querySelector(':scope > .ui-resizable-handle')) {
+      for (const corner of ['nw', 'se']) {
+        const handle = document.createElement('div');
+        handle.className = `ui-resizable-handle ui-resizable-${corner}`;
+        handle.dataset.corner = corner;
+        tile.appendChild(handle);
+      }
+    }
     // One bar for every edit control of this tile, in a strip the tile gives up
     // at its top while editing (CSS), so no control ever sits on the tile's own
     // content: the "+ Tab" pill used to cover the bottom row of every widget,
@@ -357,7 +257,7 @@ function ensureTileHandles() {
       btn.addEventListener('click', (e) => {
         e.preventDefault(); e.stopPropagation();
         const id = item && item.getAttribute('gs-id');
-        if (id) cycleTileSize(id);
+        if (item) window.TileArrange?.nextSize(item);
       });
       bar.appendChild(btn);
     }
@@ -616,6 +516,56 @@ function parkForPlacement(targets) {
   _suppress = false;
 }
 
+/** The page a grid element draws. */
+function pageOfGrid(gridEl) {
+  for (const [pageId, grid] of _grids) if (grid.el === gridEl) return pageId;
+  return null;
+}
+
+/** Draw a page's tiles at `rects` over `rows` rows, saving nothing: what a resize shows as it goes. */
+function placeTiles(pageId, rects, rows, before) {
+  const grid = _grids.get(pageId);
+  if (!grid) return;
+  parkForPlacement(rects);
+  _suppress = true;
+  try {
+    for (const node of grid.engine.nodes.slice()) {
+      const rect = rects[node.el?.getAttribute('gs-id')];
+      if (rect) grid.update(node.el, { ...rect, minH: MIN_TILE_H });
+    }
+    if (rows) grid.cellHeight(Math.max(leastRow(rows, before), Math.floor((grid.el.parentElement.clientHeight / rows) * 100) / 100));
+  } finally { _suppress = false; }
+}
+
+/** Draw a page as it is saved. */
+function drawPage(pageId) {
+  const layout = getDashboardLayout();
+  const plan = portraitPlan(layout);
+  const rects = {};
+  for (const node of _grids.get(pageId)?.engine.nodes || []) {
+    const id = node.el?.getAttribute('gs-id');
+    const at = plan ? plan[id] : placementOf(layout, id)?.ref;
+    if (at) rects[id] = { x: at.x, y: at.y, w: at.w, h: at.h };
+  }
+  placeTiles(pageId, rects);
+  fitGridHeights();
+}
+
+/** Save a page arranged as `rects`, and draw it. `rows` are the page's from now on; without, it keeps its own. */
+function arrangePage(pageId, rects, rows, baseRows) {
+  const layout = getDashboardLayout();
+  const plan = portraitPlan(layout);
+  const items = plan ? window.DashboardPortrait.materialize(layout, plan).items : null;
+  for (const [id, rect] of Object.entries(rects)) {
+    if (items) items[id] = { ...rect, page: pageId };
+    else Object.assign(placementOf(layout, id)?.ref || {}, rect);
+  }
+  const page = layout.pages.find((p) => p.id === pageId);
+  if (!items && page && rows) Object.assign(page, { rows, baseRows });
+  saveDashboardLayout(layout, { status: false });
+  drawPage(pageId);
+}
+
 // Occupied rects on a page: standalone visible widgets + every group. Groups
 // MUST be included or a newly-added widget lands at 0,0 on top of a group and
 // GridStack's collision resolver shoves tiles around unpredictably.
@@ -798,6 +748,7 @@ function packPageItems(layout, pageId, weights) {
   });
   const n = items.length;
   if (!n) return;
+  Object.assign(layout.pages?.find((p) => p.id === pageId) || {}, { rows: undefined, baseRows: undefined });   // its rows are the bands below
   // 1-3 tiles → one row; 4-8 → two rows; 9+ → three rows (max 4 per row).
   const perRow = n <= 3 ? n : (n <= 8 ? Math.ceil(n / 2) : Math.ceil(n / 3));
   const ROW_H = 8;   // grid-rows per band (24-col grid: rows are half-height)
@@ -825,8 +776,10 @@ function packPageItems(layout, pageId, weights) {
 function placeNewWidget(occupied, defW, defH, pageId, keepShape) {
   const rows = Math.min(Math.max(pageRowSpan(pageId), defH), 32);
   const rect = largestFreeRect(occupied, GRID_COLUMNS, rows);
+  const fill = (typeof window !== 'undefined' && !keepShape && window.ArrangeModel)?.fillRoom;
+  const page = { rows, minW: 3, minH: MIN_TILE_H };
   if (rect && rect.w >= Math.min(defW, GRID_COLUMNS) && rect.h >= defH) {
-    return { x: rect.x, y: rect.y, w: Math.min(defW, rect.w), h: defH };
+    return fill ? fill(rect, { w: defW, h: defH }, page) : { x: rect.x, y: rect.y, w: Math.min(defW, rect.w), h: defH };
   }
   // A widget drawn for a shape shrinks as a whole into the hole, so a wide strip
   // never turns into a square that crops it.
@@ -840,6 +793,7 @@ function placeNewWidget(occupied, defW, defH, pageId, keepShape) {
   // gap, added a widget, and the whole page shrank and shuffled" bug. 6×4 is
   // the floor (the smallest size preset's width × the tile min-height).
   if (rect && rect.w >= 6 && rect.h >= MIN_TILE_H) {
+    if (fill) return fill(rect, { w: defW, h: defH }, page);
     return { x: rect.x, y: rect.y, w: Math.min(defW, rect.w), h: Math.min(defH, rect.h) };
   }
   const slot = gridFirstFreeSlot(occupied, defW, defH, GRID_COLUMNS);
@@ -979,6 +933,7 @@ function refreshPageAddAffordances() {
       add.style.height = Math.max(44, rect.h * ch - 2 * margin) + 'px';
     } catch (e) { /* ignore */ }
   });
+  if (typeof window !== 'undefined') window.TileArrange?.refresh();
 }
 
 // Throttle the "+" refresh to one run per animation frame — drag/resize fire it
@@ -1022,7 +977,8 @@ function pageRowSpan(pageId, plan) {
     if (!c || c.page !== pageId || groupOf(c.id)) return;
     rows = Math.max(rows, (c.y || 0) + (c.h || 1));
   });
-  return rows;
+  // An arranged page keeps its rows: without them, room left free at the bottom stretched every tile.
+  return Math.max(rows, layout.pages?.find((p) => p.id === pageId)?.rows || 0);
 }
 
 // Number of visible tiles on a page (standalone widgets + tab-groups + copies),
@@ -1071,7 +1027,10 @@ function pageTileCount(pageId) {
 //
 // More rows only lower the row height, so neither can overflow the page. A row keeps
 // hundredths of a pixel: whole pixels left up to 31px empty under the last tile (#162).
-function fitPageRows({ avail, width, rows, tiles, fixedRows }) {
+// The least a row is. A page arranged in finer rows (`before` is how many it had) stays as tall as it was.
+function leastRow(rows, before) { return before ? Math.min(18, (18 * Math.max(16, before)) / rows) : 18; }
+
+function fitPageRows({ avail, width, rows, tiles, fixedRows, before }) {
   const h = Number(avail) || 0;
   const w = Number(width) || 0;
   const baseRows = Math.max(1, Number(rows) || 1);
@@ -1085,7 +1044,7 @@ function fitPageRows({ avail, width, rows, tiles, fixedRows }) {
   // resized browser window as well as for a rotated monitor.
   const portrait = w > 0 && h > w;
   if (portrait) effRows = Math.max(effRows, Math.ceil(h / MAX_PORTRAIT_CELL));
-  return { rows: effRows, cellHeight: Math.max(18, Math.floor((h / effRows) * 100) / 100), portrait };
+  return { rows: effRows, cellHeight: Math.max(leastRow(effRows, before), Math.floor((h / effRows) * 100) / 100), portrait };
 }
 
 function fitGridHeights() {
@@ -1093,7 +1052,8 @@ function fitGridHeights() {
   // few pixels tall: fitting the rows to it would only shrink every tile for the
   // way back. The resize of the return fits them to the real screen.
   if (typeof document !== 'undefined' && document.body && document.body.classList.contains('xenon-home-mode')) return;
-  const plan = typeof getDashboardLayout === 'function' ? portraitPlan(getDashboardLayout()) : null;
+  const layout = typeof getDashboardLayout === 'function' ? getDashboardLayout() : null;
+  const plan = layout && portraitPlan(layout);
   _grids.forEach((grid, pageId) => {
     try {
       const el = grid.el;
@@ -1113,6 +1073,7 @@ function fitGridHeights() {
         rows,
         tiles: pageTileCount(pageId),
         fixedRows: plan ? window.DashboardPortrait.PORTRAIT_ROWS : 0,
+        before: plan ? 0 : layout?.pages?.find((p) => p.id === pageId)?.baseRows,
       });
       const ch = fit.cellHeight;
       // The grid element is sized to its CONTENT, so on a portrait screen the
@@ -1136,18 +1097,13 @@ function fitGridHeights() {
 }
 
 if (typeof window !== 'undefined') {
-  window.DashboardGrid = { mountPageGrid, pruneGrids, setEditing, syncStatic, serialize, applyWidgetGeometry, parkForPlacement, addWidgetToPage, sizeForHint, fitsOnPage, packPageItems, availableWidgets, addableWidgetIds, firstFreeSlot: gridFirstFreeSlot, largestFreeRect, resolveLayoutOverlaps, fitGridHeights, refreshPageAddAffordances, ensureTileHandles, forEachInstance, GRID_COLUMNS, removePlacement, cycleTileSize };
+  window.DashboardGrid = { mountPageGrid, pruneGrids, setEditing, syncStatic, serialize, applyWidgetGeometry, parkForPlacement, addWidgetToPage, sizeForHint, fitsOnPage, packPageItems, availableWidgets, addableWidgetIds, firstFreeSlot: gridFirstFreeSlot, largestFreeRect, resolveLayoutOverlaps, fitGridHeights, refreshPageAddAffordances, ensureTileHandles, forEachInstance, GRID_COLUMNS, removePlacement, arrangePage, drawPage, placeTiles, pageOfGrid };
   window.addEventListener('resize', scheduleGridFit);
   // A render-parked page (content-visibility, dashboard-pager .is-parked) reports
   // clientHeight 0 and gets skipped above — a window resize while it was parked
   // never reached its grid. Re-fit when the user lands on a page; shares the
   // resize debounce so a resize + page change coalesce into one pass.
   window.addEventListener('xenon:page-change', scheduleGridFit);
-  // Track the pointer so dragstop can hit-test the drop target (merge → tab).
-  const _trackPointer = (e) => { const p = e.touches ? e.touches[0] : e; if (p) { _lastPointer.x = p.clientX; _lastPointer.y = p.clientY; } };
-  window.addEventListener('pointermove', _trackPointer, true);
-  window.addEventListener('pointerdown', _trackPointer, true);
-  window.addEventListener('touchmove', _trackPointer, { capture: true, passive: true });
 }
 
 if (typeof module !== 'undefined' && module.exports) {

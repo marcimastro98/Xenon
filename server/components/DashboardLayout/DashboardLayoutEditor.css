@@ -289,7 +289,7 @@ body:not(.tile-styling).layout-editing .side-panel .stat-box[data-system-card] {
 
 .layout-editing .layout-dock {
   display: flex;
-  animation: layout-dock-in 0.2s ease both;
+  animation: layout-dock-in 0.2s ease backwards;
 }
 
 @keyframes layout-dock-in {

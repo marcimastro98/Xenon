@@ -4,12 +4,6 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const tg = require('../js/dashboard-tabgroups/dashboard-tabgroups.js');
 
-test('rectsOverlapRatio: full overlap = 1, none = 0, half ≈ 0.5', () => {
-  assert.equal(tg.rectsOverlapRatio({ x: 0, y: 0, w: 4, h: 4 }, { x: 0, y: 0, w: 4, h: 4 }), 1);
-  assert.equal(tg.rectsOverlapRatio({ x: 0, y: 0, w: 2, h: 2 }, { x: 5, y: 5, w: 2, h: 2 }), 0);
-  assert.equal(tg.rectsOverlapRatio({ x: 0, y: 0, w: 4, h: 2 }, { x: 2, y: 0, w: 4, h: 2 }), 0.5);
-});
-
 test('widgetGroupOf finds the group containing a widget', () => {
   const groups = { g1: { members: ['media', 'chat'] } };
   assert.equal(tg.widgetGroupOf(groups, 'chat'), 'g1');
@@ -173,4 +167,28 @@ test('addAsTab returns the member it put in the tab (the "+" panel hands a Store
   assert.ok(layout.copies.some(c => c.id === copyId));
   assert.equal(moved, 'notes', 'a moved tile is returned by its own id');
   assert.equal(none, null, 'a refused self-add returns null');
+});
+
+// A copy (`base~xxxx`) is a tile like any other: it joins a tab group and leaves it with its own place.
+const withCopy = (groups = {}) => ({
+  widgets: { media: { visible: true, page: 'p', x: 0, y: 0, w: 8, h: 8 }, system: { visible: true, page: 'p', x: 8, y: 0, w: 8, h: 8 } },
+  copies: [{ id: 'deck~abcd', widget: 'deck', page: 'p', x: 16, y: 0, w: 8, h: 8 }],
+  groups,
+});
+
+test('mergeWidgets: a copy becomes a tab, dropped on a tile or with a tile dropped on it', () => {
+  const onto = withCopy();
+  assert.deepEqual(onto.groups[tg.mergeWidgets(onto, 'deck~abcd', 'media')].members, ['media', 'deck~abcd']);
+  const under = withCopy();
+  const group = under.groups[tg.mergeWidgets(under, 'media', 'deck~abcd')];
+  assert.deepEqual(group.members, ['deck~abcd', 'media']);
+  assert.deepEqual([group.x, group.y, group.w, group.h], [16, 0, 8, 8], 'the group stands where the copy stood');
+});
+
+test('mergeWidgets: a group that dissolves leaves its last tab, a copy, in the group\'s place', () => {
+  const layout = withCopy({ ga: { id: 'ga', members: ['system', 'deck~abcd'], active: 'system', page: 'p', x: 8, y: 8, w: 8, h: 8 } });
+  tg.mergeWidgets(layout, 'system', 'media');
+  assert.equal(layout.groups.ga, undefined);
+  const { x, y, w, h } = layout.copies[0];
+  assert.deepEqual([x, y, w, h], [8, 8, 8, 8]);
 });
