@@ -55,10 +55,6 @@ declare var XenonUpdate: {
   check(force?: boolean): Promise<{ updateAvailable?: boolean; [key: string]: unknown } | null>;
   /** The native app's update flow for a found update. */
   nativeOrchestrate(info: { updateAvailable?: boolean; [key: string]: unknown }): Promise<void>;
-};
-
-/** js/update/versions.js */
-declare var UpdateVersions: {
   /** An update for the dashboard, or for the native app left behind it. */
   hasUpdate(info: { updateAvailable?: boolean; [key: string]: unknown } | null): boolean;
 };

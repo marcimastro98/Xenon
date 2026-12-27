@@ -217,8 +217,7 @@
     const upd = window.XenonUpdate;
     if (!upd || typeof upd.check !== 'function' || typeof upd.nativeOrchestrate !== 'function') return false;
     // Not `updateAvailable`: that is the dashboard's half alone, and on a Mac the app is often the half left.
-    const { hasUpdate } = window.UpdateVersions;
-    upd.check(true).then((info) => { if (hasUpdate(info)) upd.nativeOrchestrate(info); }).catch(() => {});
+    upd.check(true).then((info) => { if (upd.hasUpdate(info)) upd.nativeOrchestrate(info); }).catch(() => {});
     return true;
   }
 

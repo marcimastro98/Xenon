@@ -169,8 +169,7 @@ test('run(): the gallery opens where asked, the update starts the native flow on
   let info = { updateAvailable: true, latest: '4.12.0' };
   const win = {
     CaptureGallery: { open: (o) => opened.push(o) },
-    XenonUpdate: { check: async () => info, nativeOrchestrate: (i) => flows.push(i.latest) },
-    UpdateVersions: { hasUpdate: (i) => !!i && (i.updateAvailable || i.appBehind === true) },
+    XenonUpdate: { check: async () => info, nativeOrchestrate: (i) => flows.push(i.latest), hasUpdate: (i) => !!i && (i.updateAvailable || i.appBehind === true) },
   };
   withWindow(win, () => {
     assert.equal(DashboardOpen.run({ open: 'gallery', filter: 'video', id: ID }), true);
