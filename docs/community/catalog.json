@@ -1363,7 +1363,8 @@
         "calm",
         "jellyfish"
       ],
-      "version": "1.0.0",
+      "version": "1.0.1",
+      "changelog": "Uses less of the PC while it is on screen. It looks the same.",
       "appVersionMin": "4.6.0",
       "preview": {
         "accent": "#3ee6d2",
@@ -1374,8 +1375,8 @@
       "active": false,
       "activeUntil": "2026-08-24T23:59:59+02:00",
       "addedAt": "2026-07-23",
-      "updatedAt": "2026-12-02",
-      "codeFile": true
+      "codeFile": true,
+      "updatedAt": "2026-12-27"
     },
     {
       "id": "lakeside",
