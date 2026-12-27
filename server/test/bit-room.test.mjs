@@ -334,7 +334,7 @@ test('the room keeps its Bit whole and clear of its name at every size', () => {
   const own = src('components/BitCompanion/BitWardrobe.css');
   assert.match(room, /\.broom-in \{[^}]*grid-template-rows: minmax\(min-content, 1fr\) minmax\(0, auto\);/, 'the rail under it never squeezes the stage away');
   assert.match(room, /\.broom-stage \{[^}]*grid-template-rows: minmax\(max\(150px, 30cqh\), 1fr\) auto;/, 'the stage has a floor');
-  assert.match(own, /--broom-fit: calc\(\(100cqh - 14 \* var\(--c\) - var\(--broom-band\)\) \* 18 \/ 15\)/, 'the Bit fits under the band');
+  assert.match(own, /--broom-fit: calc\(\(100cqh - 14 \* var\(--c\) - var\(--broom-band\)\) \* 18 \/ 16\)/, 'the Bit fits under the band, the light over its hat too');
   const small = own.match(/@container broom-stage \(max-width: 620px\) or \(max-height: 420px\) \{([\s\S]*?)\n\}/);
   assert.ok(small, 'a rule for a small stage');
   assert.match(small[1], /\.broom-rare, \.broom-site \{ display: none; \}/, 'how rare it is and its page stay in its drawer');
@@ -619,6 +619,8 @@ test('a Bit from before is offered its page on the line under its number, never 
   const css = src('components/BitCompanion/BitWardrobe.css');
   assert.match(css, /\.broom-site\.is-offer \{ display: inline-flex; \}/, 'kept on a small stage, where the rest of the line hides');
   assert.match(css, /\.broom-theatre:has\(\.broom-site\.is-offer\) > \* \{ --broom-band:/, 'the band over the Bit grows for it');
+  assert.equal(css.match(/\.broom:not\(:has\(\.is-trying\)\) \.broom-(?:site\.is-offer \{|theatre:has\(\.broom-site\.is-offer\))/g)?.length, 2, 'both step aside while something is tried on, so what it wears is seen big');
+  assert.match(css, /and \(min-height: 260px\) \{\s*\.broom:not\(:has\(\.is-trying\)\) \.broom-site\.is-offer/, 'and on a stage too low for both the Bit has the room');
 });
 
 // Whole looks over the cards (wardrobe-looks.js, the sets in shared/src/bit-sets.js) and what the pass gives (wardrobe-pass.js).

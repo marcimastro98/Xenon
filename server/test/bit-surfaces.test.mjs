@@ -220,8 +220,13 @@ test('SDK and kit: a hub item the Bit wears reaches the widget as a drawing and 
   assert.deepEqual(drawn(), [], 'an item the kit was never handed is not drawn');
   b.set(out);
   assert.deepEqual(drawn(), ['crown']);
-  b.set({ ...out, worn: ['crown2'], items: [{ ...out.items[0], id: 'crown2', layers: [{ fill: '#ffd75e', cells: [[6, 0]] }] }] });
-  assert.deepEqual(drawn(), [], 'the wardrobe checks it again: over the antenna, never drawn');
+  b.set({ ...out, worn: ['crown2'], items: [{ ...out.items[0], id: 'crown2', layers: [{ fill: '#ffd75e', cells: [[6, 11]] }] }] });
+  assert.deepEqual(drawn(), [], 'the wardrobe checks it again: under the floor, never drawn');
+  const fine = [{ fill: '#ffd44f', cells: [[3, 0.5, 6, 1.5]] }];
+  const finer = reader()(reply({ ...view, items: [{ ...crown, fine, offered: true }] }));
+  assert.deepEqual([finer.items[0].layers, finer.items[0].fine], [crown.layers, fine], 'both drawings go: an older copy of the kit reads the whole cells');
+  b.set(finer);
+  assert.deepEqual(JSON.parse(JSON.stringify(lookNow().worn[0].over)), [{ x: 3, y: 0.5, w: 6, h: 1.5, fill: '#ffd44f', o: 1 }], 'and this one the half cells');
 });
 
 test('MCP: the Bit starter carries the kit, installs, and check_widget asks for the kit when it is missing', async () => {

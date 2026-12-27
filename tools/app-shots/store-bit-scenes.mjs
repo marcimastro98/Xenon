@@ -16,6 +16,16 @@ const CATALOG = JSON.parse(readFileSync(new URL('./store-catalog.json', import.m
 const CROWN = {
   id: 'crown', slot: 'head', source: 'supporter', month: '2026-12', offered: true,
   layers: [{ fill: '#ffd75e', cells: [[3, 1], [5, 1], [7, 1], [8, 1], [3, 2, 6]] }, { fill: '#ff5a6e', cells: [[4, 2]] }, { fill: '#5eead4', cells: [[7, 2]] }],
+  fine: [
+    { fill: '#ffd44f', cells: [[2, -0.5, 0.5, 0.5], [5, -0.5, 2], [9.5, -0.5, 0.5, 0.5], [2, 0, 1, 0.5], [9, 0, 1, 0.5], [2, 0.5, 1.5, 0.5], [4.5, 0.5, 3, 0.5], [8.5, 0.5, 1.5, 0.5], [2, 1, 8, 2]] },
+    { fill: '#c98a1c', cells: [[5, -0.5, 2, 0.5], [2, 2.5, 8, 0.5]] },
+    { fill: '#ee4b52', cells: [[3, 1.5, 1, 0.5], [8, 1.5, 1, 0.5], [3.5, 2, 0.5, 0.5], [8.5, 2, 0.5, 0.5]] },
+    { fill: '#5fd6e0', cells: [[5.5, 1.5, 1, 0.5], [6, 2, 0.5, 0.5]] },
+    { fill: '#ffffff', cells: [[2, -0.5, 0.5, 0.5], [9.5, -0.5, 0.5, 0.5]] },
+    { fill: '#ffd9e6', cells: [[5.5, 0.5, 1, 0.5]] },
+    { fill: '#a3263c', cells: [[3, 2, 0.5, 0.5], [8, 2, 0.5, 0.5]] },
+    { fill: '#2588a6', cells: [[5.5, 2, 0.5, 0.5]] },
+  ],
   names: { en: 'Crown', it: 'Corona' },
 };
 wardrobe.addItems([CROWN]);

@@ -11,8 +11,9 @@
   const STEP_MS = 2600;
   const SIZE = 240;
   const GROUND = '#15191c'; // the pictures' own ground (.bitp-way-pic)
-  // Invented seeds, so the three look nothing alike and are nobody's Bit.
-  const SEEDS = { supporter: 'a7d2096be15c3f40', shop: '3f9a1c07e2b45d68', free: 'd8e3f1726a0c95b4' };
+  // Invented seeds, so the three look nothing alike and are nobody's Bit. Their antennas are plain:
+  // a shaped tip on a hat reads as part of the hat.
+  const SEEDS = { supporter: 'a7d2096be15c3f40', shop: '4344a573cd827fb8', free: '8086231b1dae2f0b' };
 
   const pics = [...document.querySelectorAll('.bitp-way-pic[data-way]')].filter((el) => SEEDS[el.dataset.way]);
   if (!pics.length || !X || !X.bit || !X.bitGenome || !X.bitLook || !X.bitWardrobe || !X.bitPlayer) return;
@@ -35,7 +36,7 @@
     const key = way + ':' + (it ? it.id : '');
     if (!shots.has(key)) {
       const look = X.bitLook.lookOf(X.bitGenome.decode(SEEDS[way]), { worn: it ? W.outfit([it.id]) : [], background: GROUND });
-      const clip = X.bit.clip('pose') || X.bit.clip('idle');
+      const clip = X.bit.clip('idle'); // at rest: a wide smile would hide what it has at the neck
       // home: a house shows behind Bit, as in its room (it is drawn only while Bit sleeps elsewhere).
       const svg = X.bit.frameSvg(clip, X.bitPlayer.stillIndex(clip), { size: SIZE, look, home: true, clipId: 'bitw' + shots.size });
       shots.set(key, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));

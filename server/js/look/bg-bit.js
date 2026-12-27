@@ -14,8 +14,7 @@
 
   /**
    * Every clip of `CLIPS` in `look` (undefined: the classic Bit), each with its own palette of up to
-   * 16 colours on one common grid. A clip that does not fit (celebrate's confetti on a very colourful
-   * Bit) is left out; null when the engine is missing or not even `idle` fits.
+   * 16 colours on one common grid, in whole cells. Null when the engine is missing or not even `idle` fits.
    * @param {BgBitEngine} X the engine (window.Xenon)
    * @param {object|undefined} look bitLook.lookOf's result
    * @param {boolean} own whether it is the person's own Bit

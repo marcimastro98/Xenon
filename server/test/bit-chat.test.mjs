@@ -353,7 +353,7 @@ test('Game Companion, Spotlight and the Deck show Bit, and their words say Bit',
   const gc = read('../js/game-companion/game-companion.js');
   assert.match(gc, /BitApp\.icon\('gaming'\)/);
   const { Xenon } = bootPlayer();
-  assert.ok(Xenon.bit.clip('gaming').frames.every((f) => f.ex.includes('controller')));
+  assert.ok(Xenon.bit.clip('gaming').frames.every((f) => f.ex.includes('gamepad')));
   // the native Spotlight window loads the engine before spotlight.js
   const page = read('../spotlight.html');
   const at = (f) => page.indexOf(f);

@@ -132,7 +132,7 @@ impl Desk {
     /// The frame on show as premultiplied BGRA rows, `size()` pixels.
     pub(super) fn pixels(&self) -> Option<Vec<u8>> {
         let frame = self.current()?;
-        Some(paint(frame, self.spec.w, self.spec.h, &self.spec.pal, self.cell as usize, self.left))
+        Some(paint(frame, &self.spec, self.cell as usize, self.left))
     }
 
     /// The window's top-left corner: held by the mouse, left away from the bar, or on it.

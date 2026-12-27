@@ -551,18 +551,20 @@ test('Esc once it is born takes it to its place; while it boots it waits', async
   assert.equal(r.stage(), null);
 });
 
-test("the canvas's cells: a frame's rectangles as whole cells, moved and scaled with their layer, cut at the floor", () => {
+test("the canvas's cells: a frame's rectangles as half cells, moved and scaled with their layer, cut at the floor", () => {
   const { BitBirthFx: fx, Xenon } = rig().ctx;
   const cells = fx.cellsOf({ layers: [
-    { transform: null, clipFloor: false, rects: [{ x: 1, y: 1, w: 2, h: 1, fill: '#111', o: 1 }, { x: 0, y: 0, w: 0.5, h: 1, fill: 'shadow' }] },
-    { transform: { dx: 1, dy: 0, sx: 1, sy: 1, px: 6, py: 11 }, clipFloor: true, rects: [{ x: 4, y: 10, w: 1, h: 2, fill: '#222' }] },
+    { transform: null, clipFloor: false, rects: [{ x: 1, y: 1, w: 1.5, h: 0.5, fill: '#111', o: 1 }, { x: 0, y: 11, w: 6, h: 0.6, fill: 'shadow' }] },
+    { transform: { dx: 1, dy: 0, sx: 1, sy: 1, px: 6, py: 11 }, clipFloor: true, rects: [{ x: 4, y: 10.5, w: 0.5, h: 2, fill: '#222' }] },
   ] });
-  assert.deepEqual(JSON.parse(JSON.stringify(cells.map((c) => [c.x, c.y, c.c]))), [[1, 1, '#111'], [2, 1, '#111'], [5, 10, '#222']], 'no sliver, nothing under the floor');
+  assert.deepEqual(JSON.parse(JSON.stringify(cells.map((c) => [c.x, c.y, c.c]))), [[2, 2, '#111'], [3, 2, '#111'], [4, 2, '#111'], [10, 21, '#222']], 'no shadow, nothing under the floor');
   const S = Xenon.bit.STAGE;
   const look = Xenon.bitLook.lookOf(Xenon.bitGenome.decode(SEED));
   const bitCells = fx.bitCells(look);
-  assert.ok(bitCells.length > 40, 'the whole Bit');
-  assert.ok(bitCells.every((c) => c.x >= S.x && c.x < S.x + S.w && c.y >= S.y && c.y < S.y + S.h), 'inside the stage');
+  assert.ok(bitCells.length > 160, 'the whole Bit');
+  assert.ok(bitCells.every((c) => c.x >= 2 * S.x && c.x < 2 * (S.x + S.w) && c.y >= 2 * S.y && c.y < 2 * (S.y + S.h)), 'inside the stage');
+  const dressed = fx.bitCells(Xenon.bitLook.lookOf(Xenon.bitGenome.decode(SEED), { worn: Xenon.bitWardrobe.outfit(['cap']) }));
+  assert.ok(dressed.length > bitCells.length && dressed.some((c) => c.c === '#ee4b52'), 'and what it was born with');
 });
 
 test('the change of shape: every row of the computer at the start, every row of the Bit at the end, and never a gap between rows', () => {

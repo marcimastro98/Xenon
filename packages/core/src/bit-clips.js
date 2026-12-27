@@ -24,7 +24,9 @@
    *   ex lists extras: 'name' or ['name', dx, dy, opacity];
    *   dx/dy move the body, sx/sy squash it from the feet (sx < 0 mirrors);
    *   tint names a mood color or 'r,g,b'; glitch splits the body in color.
-   * A clip: { id, kind: mood|fidget|react, frames, loop, when, weight, rare }.
+   * A clip: { id, kind: mood|fidget|react, frames, loop, when, weight, rare, wears, takes }:
+   *   wears: a thing of the wardrobe Bit puts on for the clip; takes: what it sets down meanwhile,
+   *   a place ('hand') or a thing. The things in a clip are drawn in bit-props.js.
    */
 
   const INK = '#0d1117';
@@ -114,40 +116,14 @@
     waveOut: P('body', [[-2, 4, 1, 4], [13, 4, 1, 4]], { opacity: 0.6 }),
     note: P('#b4a0ff', [[0, 2, 2, 2], [1, -1, 1, 3], [2, -1]], { attach: false }),
     heart: P('#ff5a6e', [[0, 0], [2, 0], [0, 1, 3], [1, 2]], { attach: false }),
-    star: P('#ffffff', [[1, 0], [0, 1, 3], [1, 2]], { attach: false }),
-    dot: P('#ffffff', [[0, 0]], { attach: false }),
-    exclaim: P('#ffd75e', [[0, 0, 1, 3], [0, 4]], { attach: false }),
-    question: P('#ffd75e', [[0, 0, 2], [2, 1], [1, 2], [1, 4]], { attach: false }),
-    bulb: P('#ffe58a', [[1, 0, 2], [0, 1, 4, 2], [1, 3, 2]], { attach: false }),
-    bulbBase: P('#a6b1ad', [[1, 4, 2]], { attach: false }),
-    headphones: P('#3b4250', [[2, 2], [3, 1, 6], [9, 2]]),
-    cups: P('#ff5a6e', [[1, 3, 1, 3], [10, 3, 1, 3]]),
-    controller: P('#3b4250', [[2, 7, 8, 2]]),
-    pad: P('#a6b1ad', [[3, 7], [3, 8]]),
-    btnA: P('#ff5a6e', [[8, 7]]),
-    btnB: P('#6ee787', [[7, 8]]),
-    cup: P('#c08a5b', [[11, 5, 2, 2], [10, 6]]),
-    cupUp: P('#c08a5b', [[8, 6, 2, 2]]),
+    star: P('#ffffff', [[1, 0], [0, 1, 3], [1, 2]], { attach: false, line: true }),
+    dot: P('#ffffff', [[0, 0]], { attach: false, line: true }),
+    exclaim: P('#ffd75e', [[0, 0, 1, 3], [0, 4]], { attach: false, line: true }),
+    question: P('#ffd75e', [[0, 0, 2], [2, 1], [1, 2], [1, 4]], { attach: false, line: true }),
     steam: P('#a6b1ad', [[0, 0], [1, -1]], { attach: false, opacity: 0.8 }),
-    umbrella: P('#5eead4', [[8, -2, 7], [9, -3, 5], [10, -4, 3]]),
-    handle: P('#a6b1ad', [[11, -1, 1, 7], [10, 6]]),
     drop: P('#7dd3fc', [[0, 0, 1, 2]], { attach: false, opacity: 0.85 }),
-    snow: P('#ffffff', [[0, 0]], { attach: false, opacity: 0.9 }),
-    scarf: P('#ff5a6e', [[2, 8, 8], [8, 9, 1, 2]]),
     shadesGlint: P('#ffffff', [[3, 4], [7, 4]], { opacity: 0.7 }),
-    partyHat: P('#ff5a6e', [[3, 1, 3], [4, 0]]),
-    partyPom: P('#5eead4', [[4, -1]]),
-    santaHat: P('#e5484d', [[3, 1, 6], [4, 0, 4], [5, -1, 3], [7, -2, 2]]),
-    santaTrim: P('#f0f3f1', [[2, 2, 8], [9, -2]]),
-    pumpkin: P('#ff9f43', [[11, 6, 3], [10, 7, 5, 2], [11, 9, 3]]),
-    pumpkinStem: P('#6ee787', [[12, 5]]),
-    pumpkinFace: P(INK, [[11, 7], [13, 7], [11, 8, 3]]),
-    book: P('#f0f3f1', [[3, 7, 6, 2]]),
-    bookSpine: P('#5eead4', [[6, 7, 1, 2]]),
     ball: P('#ff5a6e', [[0, 0]], { attach: false }),
-    ufo: P('#a6b1ad', [[2, -4, 8]], { attach: false }),
-    ufoDome: P('#7dd3fc', [[4, -5, 4]], { attach: false }),
-    ufoLights: P('#ffd75e', [[2, -4], [6, -4], [9, -4]], { attach: false }),
     beam: P('#ffe58a', [[3, -3, 6, 15]], { attach: false, back: true, opacity: 0.18 }),
     confetti: P('#ff5a6e', [[0, 0]], { attach: false }),
     confettiB: P('#5eead4', [[0, 0]], { attach: false }),
@@ -360,8 +336,8 @@
       id: 'idea',
       frames: [
         F(300, { eyes: 'up' }),
-        F(140, { eyes: 'wide', ex: [['bulb', 10, -6, 0.5], ['bulbBase', 10, -6, 0.5]] }),
-        F(700, { eyes: 'wide', mouth: 'grin', dy: -1, ex: [['bulb', 10, -6, 1], ['bulbBase', 10, -6, 1]] }),
+        F(140, { eyes: 'wide', ex: [['bulb', 0, 1, 0.5]] }),
+        F(700, { eyes: 'wide', mouth: 'grin', dy: -1, ex: ['bulb'] }),
         F(300, { mouth: 'smile' }),
       ],
     },
@@ -388,9 +364,10 @@
     },
     {
       id: 'reading',
+      takes: ['hand'],
       frames: flat([
-        times(3, () => [F(700, { eyes: 'down', ex: ['book', 'bookSpine'] }), F(200, { eyes: 'blink', ex: ['book', 'bookSpine'] })]),
-        [F(400, { eyes: 'up', mouth: 'smile', ex: ['book', 'bookSpine'] })],
+        times(3, () => [F(700, { eyes: 'down', ex: ['openBook'] }), F(200, { eyes: 'blink', ex: ['openBook'] })]),
+        [F(400, { eyes: 'happy', ex: ['openBook'] })],
       ]),
     },
   ].map((c) => ({ kind: 'fidget', weight: 3, ...c }));
@@ -400,9 +377,9 @@
     {
       id: 'ufo',
       frames: flat([
-        times(3, (i) => F(180, { eyes: 'up', ex: [['ufo', 0, i - 2, 1], ['ufoDome', 0, i - 2, 1], ['ufoLights', 0, i - 2, i % 2]] })),
-        times(4, (i) => F(200, { eyes: 'wide', mouth: 'open', dy: -i, ex: ['beam', 'ufo', 'ufoDome', ['ufoLights', 0, 0, i % 2]] })),
-        [F(140, { eyes: 'dizzy', dy: 0, sy: 0.85, sx: 1.08, ex: [['ufo', 0, -3, 0.6], ['ufoDome', 0, -3, 0.6]] })],
+        times(3, (i) => F(180, { eyes: 'up', ex: [['ufo', 0, i - 2, 1], ['ufoLights', 0, i - 2, i % 2]] })),
+        times(4, (i) => F(200, { eyes: 'wide', mouth: 'open', dy: -i, ex: ['beam', 'ufo', ['ufoLights', 0, 0, i % 2]] })),
+        [F(140, { eyes: 'dizzy', dy: 0, sy: 0.85, sx: 1.08, ex: [['ufo', 0, -3, 0.6]] })],
         [F(500, { eyes: 'dizzy', mouth: 'wavy' })],
       ]),
     },
@@ -434,16 +411,17 @@
 
   // Fidgets that only fit a moment: the hour, the weather, what the PC does.
   const rainAt = (i) => [[-2, -3], [1, -5], [13, -4], [4, -2], [14, 1], [-1, 2]].map(([x, y], k) => ['drop', x, y + ((i * 3 + k * 2) % 9), 0.85]);
-  const snowAt = (i) => [[-2, -3], [1, -5], [13, -4], [4, -2], [14, 1], [-1, 2], [10, -5]].map(([x, y], k) => ['snow', x + ((i + k) % 2), y + ((i * 2 + k * 3) % 12), 0.9]);
+  const snowAt = (i) => [[-2, -3], [1, -5], [12, -4], [4, -2], [12, -3], [-1, 2], [10, -5]].map(([x, y], k) => ['snow', x + ((i + k) % 2), y + ((i * 2 + k * 3) % 12), 0.9]);
   const CONTEXT = [
     {
       id: 'coffee',
       when: { hours: [6, 11] },
+      takes: ['hand'],
       frames: [
-        F(500, { ex: ['cup', ['steam', 12, 3, 0.8]] }),
-        F(500, { ex: ['cup', ['steam', 11, 2, 0.6]] }),
-        F(700, { eyes: 'happy', mouth: 'none', ex: ['cupUp', ['steam', 9, 4, 0.6]] }),
-        F(500, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: ['cup'] }),
+        F(500, { ex: ['mug', ['steam', 12, 3, 0.8]] }),
+        F(500, { ex: ['mug', ['steam', 11, 2, 0.6]] }),
+        F(700, { eyes: 'happy', mouth: 'none', ex: [['mug', -4, 2], ['steam', 11, 5, 0.6]] }),
+        F(500, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: ['mug'] }),
       ],
     },
     {
@@ -460,12 +438,14 @@
     {
       id: 'umbrella',
       when: { weather: ['rain', 'storm', 'drizzle'] },
-      frames: times(8, (i) => F(150, { eyes: i % 4 === 3 ? 'up' : 'open', ex: ['handle', 'umbrella', ...rainAt(i)] })),
+      takes: ['hand'],
+      frames: times(8, (i) => F(150, { eyes: i % 4 === 3 ? 'up' : 'open', ex: [...rainAt(i), 'umbrella'] })),
     },
     {
       id: 'snow',
       when: { weather: ['snow'] },
-      frames: times(8, (i) => F(200, { eyes: 'up', mouth: i > 4 ? 'smile' : 'flat', ex: ['scarf', ...snowAt(i)] })),
+      wears: 'scarf',
+      frames: times(8, (i) => F(200, { eyes: 'up', mouth: i > 4 ? 'smile' : 'flat', ex: snowAt(i) })),
     },
     {
       id: 'sunny',
@@ -479,24 +459,27 @@
     {
       id: 'shiver',
       when: { cold: true },
-      frames: times(8, (i) => F(90, { tint: 'cold', mouth: 'wavy', dx: i % 2 ? 0.5 : -0.5, ex: ['scarf'] })),
+      wears: 'scarf',
+      frames: times(8, (i) => F(90, { tint: 'cold', eyes: 'squint', mouth: 'none', dx: i % 2 ? 0.5 : -0.5 })),
     },
     {
       id: 'headbang',
       when: { music: true },
+      wears: 'headset',
       frames: times(8, (i) =>
-        F(220, { dy: i % 2, eyes: 'happy', mouth: 'smile', ex: ['headphones', 'cups', ['note', i % 4 < 2 ? 12 : -3, -2 - (i % 4), 1]] }),
+        F(220, { dy: i % 2, eyes: 'happy', mouth: 'smile', ex: [['note', i % 4 < 2 ? 12 : -3, -2 - (i % 4), 1]] }),
       ),
     },
     {
       id: 'gaming',
       when: { gaming: true },
+      takes: ['hand'],
       frames: [
-        F(300, { eyes: 'left', ex: ['controller', 'pad', 'btnA', 'btnB'] }),
-        F(200, { eyes: 'right', ex: ['controller', 'pad', 'btnA', 'btnB'], dx: 0.5 }),
-        F(200, { eyes: 'left', ex: ['controller', 'pad', 'btnA', 'btnB'], dx: -0.5 }),
-        F(500, { eyes: 'wide', mouth: 'open', ex: ['controller', 'pad', 'btnA', 'btnB', ['exclaim', 12, -3, 1]] }),
-        F(400, { eyes: 'happy', mouth: 'grin', ex: ['controller', 'pad', 'btnA', 'btnB'] }),
+        F(300, { eyes: 'left', ex: ['gamepad'] }),
+        F(200, { eyes: 'right', ex: ['gamepad'], dx: 0.5 }),
+        F(200, { eyes: 'left', ex: ['gamepad'], dx: -0.5 }),
+        F(500, { eyes: 'wide', mouth: 'open', ex: ['gamepad', ['exclaim', 12, -3, 1]] }),
+        F(400, { eyes: 'happy', mouth: 'grin', ex: ['gamepad'] }),
       ],
     },
     {
@@ -509,22 +492,25 @@
     {
       id: 'pumpkin',
       when: { season: 'halloween' },
+      takes: ['hand', 'prop'],
       frames: [
-        F(400, { ex: ['pumpkin', 'pumpkinStem', 'pumpkinFace'] }),
-        F(140, { dy: -2, eyes: 'wide', mouth: 'open', ex: ['pumpkin', 'pumpkinStem', 'pumpkinFace', 'armL'] }),
-        F(600, { eyes: 'wide', mouth: 'grin', ex: ['pumpkin', 'pumpkinStem', 'pumpkinFace', 'armL'] }),
-        F(400, { eyes: 'happy', mouth: 'smile', ex: ['pumpkin', 'pumpkinStem', 'pumpkinFace'] }),
+        F(400, { ex: [['pumpkin', 0.5, 2.5]] }),
+        F(140, { dy: -2, eyes: 'wide', mouth: 'open', ex: [['pumpkin', 0.5, 2.5], 'armL'] }),
+        F(600, { eyes: 'wide', mouth: 'grin', ex: [['pumpkin', 0.5, 2.5], 'armL'] }),
+        F(400, { eyes: 'happy', mouth: 'smile', ex: [['pumpkin', 0.5, 2.5]] }),
       ],
     },
     {
       id: 'santa',
       when: { season: 'christmas' },
-      frames: times(8, (i) => F(200, { eyes: i > 5 ? 'happy' : 'open', mouth: 'smile', ex: ['santaHat', 'santaTrim', ...snowAt(i)] })),
+      wears: 'santaHat',
+      frames: times(8, (i) => F(200, { eyes: i > 5 ? 'happy' : 'open', mouth: 'smile', ex: snowAt(i) })),
     },
     {
       id: 'party',
       when: { season: ['birthday', 'newyear'] },
-      frames: times(6, (i) => F(180, { eyes: 'happy', mouth: 'grin', dy: i % 2 ? -1 : 0, ex: ['partyHat', 'partyPom', 'armsUp', ...confettiAt(i)] })),
+      wears: 'partyHat',
+      frames: times(6, (i) => F(180, { eyes: 'happy', mouth: 'grin', dy: i % 2 ? -1 : 0, ex: ['armsUp', ...confettiAt(i)] })),
     },
   ].map((c) => ({ kind: 'fidget', weight: 6, ...c }));
 

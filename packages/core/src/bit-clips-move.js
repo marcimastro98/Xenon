@@ -45,15 +45,10 @@
     gameShip: P('#6ee787', [[0, 0]], { attach: false }),
     gameFoe: P('#ff5a6e', [[0, 0]], { attach: false }),
     gameShot: P('#ffe58a', [[0, 0]], { attach: false }),
-    // Its pad held low, under its smile (bit-clips.js 'controller' covers the mouth).
-    padLow: P('#3b4250', [[3, 9, 6, 1]], { attach: true, back: false }),
-    padKeys: P('#a6b1ad', [[4, 9]], { attach: true, back: false }),
-    padA: P('#ff5a6e', [[7, 9]], { attach: true, back: false }),
-    padB: P('#6ee787', [[6, 9]], { attach: true, back: false }),
   });
 
   const F = (ms, props) => Object.freeze({ ms, ...props });
-  const SIGN = ['signPost', 'signBoard', 'signLines', 'armR'];
+  const SIGN = ['sign', 'armR'];
   // At its computer: the screen fills with code one cell at a time, a cursor blinking where the next goes.
   const PC = ['deskMonitor', 'deskScreen', 'deskStand', 'desk'];
   const CODE = [['codeA', 11, 2], ['codeA', 12, 2], ['codeB', 12, 3], ['codeB', 13, 3], ['codeC', 12, 4], ['codeB', 13, 4], ['codeC', 11, 5], ['codeC', 12, 5]];
@@ -67,14 +62,14 @@
   });
   // The game: its ship along the bottom of the screen, the foe along the top, a shot between them; a hit
   // sends a star out of the screen.
-  const PAD = ['padLow', 'padKeys', 'padA', 'padB'];
   const SHIP = [12, 11, 11, 12, 13, 13, 12, 12];
   const FOE = [11, 12, 13, 13, 12, 12, 0, 0];
-  const game = (i) => [...PC, ...PAD, ['gameShip', SHIP[i], 5],
+  const game = (i) => [...PC, 'gamepad', ['gameShip', SHIP[i], 5],
     ...(FOE[i] ? [['gameFoe', FOE[i], 2]] : []), ...(i % 3 === 1 ? [['gameShot', SHIP[i], 4]] : i % 3 === 2 ? [['gameShot', SHIP[i - 1], 3]] : []),
     ...(i === 6 ? [['star', 10, -3, 1]] : i === 7 ? [['star', 10, -4, 0.5]] : [])];
   // The screen's cells, where a sign shows while it sits here (bit-signs.js SCREEN, bit.js).
   const SCREEN = Object.freeze({ x: 11, y: 2, w: 3, h: 4 });
+  const DESK = ['hand', 'prop']; // the desk stands where Bit holds things, and where a lantern would
   const step = (ms, lift, extra = {}) => [
     F(ms, { eyes: 'right', sx: 1.03, sy: 0.97, ...extra }),
     F(ms, { eyes: 'right', dy: -lift, ...extra, ex: [...(extra.ex || []), ['dust', -3, 10, 0.5]] }),
@@ -83,8 +78,8 @@
   const MOVES = [
     { id: 'walk', travel: true, frames: [...step(170, 0.5), ...step(170, 0.5, { mouth: 'smile' })] },
     { id: 'run', travel: true, frames: [...step(110, 1, { mouth: 'open' }), ...step(110, 1, { mouth: 'open', brows: 'up' })] },
-    // Carrying news: the sign of bit-clips-life.js held up while it walks.
-    { id: 'walkSign', travel: true, frames: [...step(190, 0.5, { ex: SIGN }), ...step(190, 0.5, { mouth: 'smile', ex: SIGN })] },
+    // Carrying news: the sign held up while it walks.
+    { id: 'walkSign', travel: true, takes: ['hand'], frames: [...step(190, 0.5, { ex: SIGN }), ...step(190, 0.5, { mouth: 'smile', ex: SIGN })] },
     {
       id: 'sit',
       frames: [
@@ -100,6 +95,7 @@
       id: 'code',
       calm: true,
       screen: SCREEN,
+      takes: DESK,
       frames: [
         ...CODE.map((_, i) => F(260, { eyes: 'right', ex: [...typed(i, i % 2 === 0, i % 2 ? 'handOut' : 'handIn'), ...popped(i)] })),
         F(900, { eyes: 'right', mouth: 'smile', ex: [...typed(CODE.length), ...popped(8)] }),
@@ -113,6 +109,7 @@
       id: 'gamer',
       calm: true,
       screen: SCREEN,
+      takes: DESK,
       frames: [
         ...SHIP.map((_, i) => F(i >= 6 ? 420 : 260, { eyes: 'right', mouth: i >= 6 ? 'smile' : 'flat', dy: i % 2 ? 0.3 : 0, ex: game(i) })),
         F(110, { eyes: 'blink', ex: game(0) }),
@@ -125,6 +122,7 @@
       id: 'tell',
       calm: true,
       screen: SCREEN,
+      takes: DESK,
       frames: [
         F(800, { mouth: 'smile', tip: 1, ex: [...PC, 'handIn'] }),
         F(800, { mouth: 'smile', tip: 0.4, ex: [...PC, 'handIn'] }),

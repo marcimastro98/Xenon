@@ -40,10 +40,12 @@ function svgEl(markup) {
 
 function boot({ stored = null } = {}) {
   const marks = [];
+  const heard = new Map();
   const storage = new Map(stored ? [['xenon.bit.own', JSON.stringify(stored)]] : []);
   const ctx = {
     Math, Promise, Object, Array, String, Number, Set, Map, JSON, RegExp,
     setTimeout: () => 0, clearTimeout() {},
+    addEventListener: (name, fn) => heard.set(name, fn),
     document: {
       hidden: false,
       documentElement: { style: { colorScheme: 'dark' } },
@@ -63,7 +65,7 @@ function boot({ stored = null } = {}) {
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   for (const f of [...BIT_ENGINE, 'js/ai/bit-app.js']) vm.runInContext(src(f), ctx, { filename: f });
-  return { ctx, BitApp: ctx.BitApp, X: ctx.Xenon, marks, storage };
+  return { ctx, BitApp: ctx.BitApp, X: ctx.Xenon, marks, storage, heard };
 }
 
 test('until it hatches every place draws the classic Bit', () => {
@@ -96,6 +98,18 @@ test('a page opens with the Bit kept from the last one, and a new look redraws w
   assert.ok(shown.next, 'drawn again in place');
   assert.ok(!shown.next.markup.includes(PAL.body), 'as the classic Bit');
   assert.equal(storage.has('xenon.bit.own'), false, 'and the other windows are told');
+});
+
+test('the page turning light or dark draws the Bit again for the new ground', () => {
+  const { ctx, BitApp, X, heard } = boot();
+  BitApp.heard({ ok: true, hatched: true, seed: SEED, worn: ['sneakers'] });
+  const edged = (tone) => {
+    ctx.document.documentElement.style.colorScheme = tone;
+    heard.get('xenon-tone')();
+    return [X.bitPlayer.look(), BitApp.personal()].map((look) => look.outline !== null);
+  };
+  assert.deepEqual(edged('light'), [true, true], 'white shoes on a white page have an edge');
+  assert.deepEqual(edged('dark'), [false, false]);
 });
 
 test('a bad copy in storage is ignored, never drawn', () => {

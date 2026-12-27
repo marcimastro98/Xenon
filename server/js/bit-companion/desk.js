@@ -80,7 +80,7 @@
       || frames()?.picture({ look, loopId: loopId(), once: shown, gone, reduced: reduced(), sign: window.BitSigns?.kind() }));
     if (!f) return { on: false };
     const at = spot();
-    const msg = { on: true, monitor: here(), cell: spots().cell(), body: frames().BODY, pal: f.pal, loop: f.loop, home: stroller.away() ?? at.x };
+    const msg = { on: true, monitor: here(), cell: spots().cell(), per: frames().per(), body: frames().BODY, pal: f.pal, loop: f.loop, home: stroller.away() ?? at.x };
     if (inNotch()) msg.island = true; else if (at.y !== null) msg.rise = at.y;
     if (f.once) msg.once = { seq: shown.seq, frames: f.once };
     const walk = stroller.walk();

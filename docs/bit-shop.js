@@ -1,6 +1,6 @@
 // docs/bit-shop.js: the shop on the Bit page (bit.html#shop). A made-up Bit wears the item tapped,
-// and every item's card shows that same Bit wearing it; "Another Bit" draws a new one at random,
-// since every Bit is its own. The list is written in the page (tools/bit-shop-site.mjs), so names
+// and every item's card shows it on that same Bit from close by, as the app's room does; "Another Bit"
+// draws a new one at random, since every Bit is its own. The list is written in the page (tools/bit-shop-site.mjs), so names
 // and prices read without this script. Needs /create/bit-kit.js first. The pictures are <img> of
 // an SVG the engine wrote, never markup.
 (() => {
@@ -13,6 +13,7 @@
   const GROUND = '#15191c'; // the pictures' own ground (.bitp-item-pic)
   const BIG = 320;
   const SMALL = 160;
+  const CARD_CELLS = 8; // a card shows at least this much of the Bit, in cells, with a cell around it
   const nameEl = document.getElementById('bit-fit-name');
   const priceEl = document.getElementById('bit-fit-price');
   const other = document.getElementById('bit-fit-other');
@@ -21,10 +22,12 @@
   let seed = 'c42e7b19a05d36f8'; // invented, so it is nobody's Bit
   let drawn = 0;
 
-  function picture(id, size) {
+  // Standing still: its open smile would cover what it wears at the neck. `box` is the part shown, all of it by default.
+  function picture(id, size, box) {
     const look = X.bitLook.lookOf(X.bitGenome.decode(seed), { worn: W.outfit([id]), background: GROUND });
-    const clip = X.bit.clip('pose') || X.bit.clip('idle');
-    const svg = X.bit.frameSvg(clip, X.bitPlayer.stillIndex(clip), { size, look, clipId: 'bits' + drawn++ });
+    const clip = X.bit.clip('idle');
+    let svg = X.bit.frameSvg(clip, X.bitPlayer.stillIndex(clip), { size, look, clipId: 'bits' + drawn++ });
+    if (box) svg = svg.replace(/ viewBox="[^"]*" width="[^"]*" height="[^"]*"/, ` viewBox="${box.join(' ')}" width="${size}" height="${size}"`);
     const img = new Image(size, size);
     img.alt = '';
     img.decoding = 'async';
@@ -32,8 +35,8 @@
     return img;
   }
 
-  function draw(box, id, size) {
-    try { box.replaceChildren(picture(id, size)); } catch { /* an item the engine cannot draw keeps its last picture */ }
+  function draw(host, id, size, box) {
+    try { host.replaceChildren(picture(id, size, box)); } catch { /* an item the engine cannot draw keeps its last picture */ }
   }
 
   let chosen = buttons[0];
@@ -47,7 +50,7 @@
   }
 
   function drawAll() {
-    for (const b of buttons) draw(b.querySelector('.bitp-item-pic'), b.dataset.item, SMALL);
+    for (const b of buttons) draw(b.querySelector('.bitp-item-pic'), b.dataset.item, SMALL, W.closeUp(W.item(b.dataset.item), CARD_CELLS));
     choose(chosen);
   }
 

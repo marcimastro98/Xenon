@@ -1225,7 +1225,8 @@ it made on the dashboard, so a widget's Bit moves with the others.
   },
   worn: ['scarf', 'hut'], // what it has on, item ids: one per place (see below)
   items: [],           // the items it wears that Xenon's hub made (a month's supporters' item, a newer
-                       // shop item): their drawing, which the Bit kit takes in by itself
+                       // shop item): their drawing, which the Bit kit takes in by itself (`layers` in
+                       // Bit's own cells and, when there is one, the finer `fine` in half cells)
   played: { clip: 'wave', at: 1764000000000 },  // the last move on the dashboard, or null
   signal: 'done',      // what it has to tell, or null: 'done' | 'ask' | 'soon' | 'bell' | 'disk'
   doing: 'code',       // what it does between moves, or null: 'idle' | 'code' | 'gamer' | 'tell'
@@ -1257,6 +1258,9 @@ bit.set(m.data, { light: theme.appearance === 'light' });
 - **The kit is the app's own engine**: the same shape, clips and clothes as the
   dashboard, the egg before it hatches, idle moves in its own character, still
   poses with reduced motion, and it stops while the frame is hidden.
+- **Your copy draws the clothes it knows.** When a Xenon update adds or redraws
+  something Bit wears, copy the kit again to get it: an older copy keeps the
+  drawings it came with.
 - **Places.** An item's place is where it goes: on the body (`head`, `face`,
   `neck`, `back`, `feet`, `hand`), a `ride` under its feet that lifts it,
   a `prop` on the floor beside it, its `home` behind everything, and a
@@ -1272,8 +1276,8 @@ bit.set(m.data, { light: theme.appearance === 'light' });
   `soon` (an event is near), `bell` (a timer rang), `disk` (a disk is almost
   full). Only the kind, never what it is about. Bit never holds anything up:
   the light on its antenna takes the sign's colour, and at its computer the
-  screen shows a small picture of it (a check, a "!", a clock, an hourglass, a
-  full box). The kit draws both with the body; mount with `{ signs: false }` to
+  screen shows a small picture of it (a check, a "!", a clock, a bell, a floppy
+  disk). The kit draws both with the body; mount with `{ signs: false }` to
   draw your own from `signal`. It is `null` with nothing to tell, and on a
   desktop layer.
 - **`doing`** is what Bit does on the dashboard between moves: `code` at its own

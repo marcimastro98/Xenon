@@ -151,7 +151,7 @@
 
   // A move's bits at (x, y), k px a cell: its own colours, the cell's where a part takes the Bit's.
   function bits(ctx, own, x, y, k, colour) {
-    for (const part of own.layers) {
+    for (const part of own.fine || own.layers) {
       ctx.fillStyle = HEX.test(part.fill) ? part.fill : colour;
       for (const [cx, cy, w = 1, h = 1] of part.cells) ctx.fillRect(x + cx * k, y + cy * k, w * k, h * k);
     }

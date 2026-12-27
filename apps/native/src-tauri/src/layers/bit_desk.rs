@@ -8,12 +8,14 @@
 //! clips with the person's own look into cells and sends them, a whole clip at
 //! a time, as `xenon-app:bit-desk?d=<json>`; the shell plays the frames on its
 //! own timer and moves the window only while Bit walks. This file holds the
-//! message rule and the pixels (the lane on the taskbar is ground.rs, what Bit
-//! does with them state.rs): plain functions with tests, the same on every OS.
+//! message rule (the pixels are pixels.rs, the lane on the taskbar ground.rs,
+//! what Bit does with them state.rs): plain functions with tests, the same on
+//! every OS.
 
 use serde::Deserialize;
 use tauri::Manager;
 pub use ground::{along, lane, place, rise_of, spot, step, Area, Lane};
+pub use pixels::paint;
 
 mod ground;
 pub mod island;
@@ -23,6 +25,7 @@ mod island_macos;
 mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
+mod pixels;
 pub mod state;
 #[cfg(test)]
 mod unit_tests;
@@ -41,9 +44,11 @@ use macos as backend;
 #[cfg(windows)]
 use win32 as backend;
 
-const MAX_PAYLOAD: usize = 64 * 1024;
+const MAX_PAYLOAD: usize = 256 * 1024;
 /// Cells on a side, at most: Bit's stage is 18 x 17, with room for what it holds.
 pub const MAX_SIDE: usize = 24;
+/// Frame cells to one of Bit's, on a side, at most: what it wears is drawn in half cells.
+const MAX_PER: usize = 2;
 const MAX_FRAMES: usize = 24;
 const MAX_COLOURS: usize = 16;
 const FRAME_MS: (u32, u32) = (40, 5000);
@@ -80,6 +85,8 @@ struct Wire {
     #[serde(default)]
     cell: u32,
     #[serde(default)]
+    per: usize,
+    #[serde(default)]
     pal: Vec<String>,
     #[serde(default, rename = "loop")]
     looped: Vec<WireFrame>,
@@ -94,7 +101,7 @@ struct Wire {
     island: bool, // in the notch (island.rs)
 }
 
-/// One frame: `w * h` cells, 0 empty, else 1 + its palette index.
+/// One frame: `w * per` x `h * per` cells, 0 empty, else 1 + its palette index.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Frame {
     pub ms: u32,
@@ -122,8 +129,10 @@ pub struct Spec {
     pub monitor: String,
     pub cell: u32,
     pub pal: Vec<[u8; 3]>,
+    /// The grid, in Bit's own cells, and how many of a frame's make one of them on a side.
     pub w: usize,
     pub h: usize,
+    pub per: usize,
     /// The bottom rows that are Bit itself (the rest is room for what it holds up): what has to fit in the taskbar.
     pub body: usize,
     /// The mood, played in a loop.
@@ -156,8 +165,8 @@ fn fraction(v: f64) -> f64 {
     if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.0 }
 }
 
-/// Frames that share one grid of `w` x `h`, or None.
-fn frames(wire: &[WireFrame], colours: usize, size: &mut Option<(usize, usize)>) -> Option<Vec<Frame>> {
+/// Frames that share one grid of `w` x `h`, `per` to one of Bit's cells, or None.
+fn frames(wire: &[WireFrame], colours: usize, per: usize, size: &mut Option<(usize, usize)>) -> Option<Vec<Frame>> {
     if wire.is_empty() || wire.len() > MAX_FRAMES {
         return None;
     }
@@ -165,7 +174,8 @@ fn frames(wire: &[WireFrame], colours: usize, size: &mut Option<(usize, usize)>)
     for f in wire {
         let h = f.rows.len();
         let w = f.rows.first()?.len();
-        if h == 0 || w == 0 || h > MAX_SIDE || w > MAX_SIDE || size.is_some_and(|s| s != (w, h)) {
+        let fits = |side: usize| side > 0 && side <= MAX_SIDE * per && side.is_multiple_of(per);
+        if !fits(w) || !fits(h) || size.is_some_and(|s| s != (w, h)) {
             return None;
         }
         *size = Some((w, h));
@@ -200,13 +210,14 @@ pub fn parse(json: &str) -> Option<Spec> {
         return None;
     }
     let pal = wire.pal.iter().map(|c| colour(c)).collect::<Option<Vec<_>>>()?;
+    let per = wire.per.clamp(1, MAX_PER);
     let mut size = None;
-    let looped = frames(&wire.looped, pal.len(), &mut size)?;
+    let looped = frames(&wire.looped, pal.len(), per, &mut size)?;
     let once = match wire.once {
-        Some(o) => Some(Once { seq: o.seq, frames: frames(&o.frames, pal.len(), &mut size)? }),
+        Some(o) => Some(Once { seq: o.seq, frames: frames(&o.frames, pal.len(), per, &mut size)? }),
         None => None,
     };
-    let (w, h) = size?;
+    let (w, h) = size.map(|(w, h)| (w / per, h / per))?;
     let walk = wire.walk.filter(|w| w.to.is_finite() && w.pxs.is_finite()).map(|w| Walk {
         seq: w.seq,
         to: fraction(w.to),
@@ -216,28 +227,7 @@ pub fn parse(json: &str) -> Option<Spec> {
     let cell = if wire.cell == 0 { DEFAULT_CELL } else { wire.cell.clamp(CELL.0, CELL.1) };
     let rise = wire.rise.filter(|r| r.is_finite()).map(fraction);
     let (home, island) = (fraction(wire.home), wire.island);
-    Some(Spec { on: true, monitor: wire.monitor, cell, pal, w, h, body, looped, once, home, rise, walk, island })
-}
-
-/// A frame as premultiplied BGRA rows, top-down, `cell` pixels a cell, mirrored
-/// when Bit faces left. Every cell is opaque: the gaps stay at alpha 0.
-pub fn paint(frame: &Frame, w: usize, h: usize, pal: &[[u8; 3]], cell: usize, mirror: bool) -> Vec<u8> {
-    let (pw, ph) = (w * cell, h * cell);
-    let mut px = vec![0u8; pw * ph * 4];
-    for cy in 0..h {
-        for cx in 0..w {
-            let k = frame.cells.get(cy * w + cx).copied().unwrap_or(0);
-            let Some([r, g, b]) = k.checked_sub(1).and_then(|i| pal.get(usize::from(i))).copied() else { continue };
-            let col = if mirror { w - 1 - cx } else { cx };
-            for y in cy * cell..(cy + 1) * cell {
-                for x in col * cell..(col + 1) * cell {
-                    let i = (y * pw + x) * 4;
-                    px[i..i + 4].copy_from_slice(&[b, g, r, 255]);
-                }
-            }
-        }
-    }
-    px
+    Some(Spec { on: true, monitor: wire.monitor, cell, pal, w, h, per, body, looped, once, home, rise, walk, island })
 }
 
 /// Where Bit is drawn: what the page asked, on which screen, at which scale.

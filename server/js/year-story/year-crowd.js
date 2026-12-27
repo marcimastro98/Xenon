@@ -27,14 +27,14 @@
   // What a Bit wears may reach out of its box: in the crowd that part would land on its neighbour.
   const inBox = ([x, y]) => x >= 0 && y >= 0 && x < BOX.side && y < BOX.side;
 
-  /** A standing Bit as [x, y, colour] cells from the top-left of its box. */
-  function cellsOf(look) {
+  /** A standing Bit as [x, y, colour] cells from the top-left of its box, `per` to one of its own on a side. */
+  function cellsOf(look, per = 1) {
     const X = window.Xenon;
     const idle = X.bit.clip('idle');
-    const map = X.bitCells.cells(X.bit.renderFrame(idle, X.bit.stillIndex(idle), { look }).layers);
+    const map = X.bitCells.cells(X.bit.renderFrame(idle, X.bit.stillIndex(idle), { look }).layers, per);
     return [...map].map(([at, fill]) => {
       const [x, y] = at.split(',').map(Number);
-      return [x - BOX.x, y - BOX.y, `#${fill}`];
+      return [x / per - BOX.x, y / per - BOX.y, `#${fill}`];
     });
   }
 
@@ -72,6 +72,8 @@
     const ctx = canvas.getContext('2d');
     const all = [];
     const mine = own ? cellsOf(own.look) : null;
+    const FINE = window.Xenon.bitCells.FINE; // stepped forward, as fine as what it wears
+    const closeUp = own ? cellsOf(own.look, FINE) : null;
     let atlas = null;
     let S = 0; // a Bit's side in canvas px
     let scale = 1;
@@ -139,10 +141,10 @@
       const k = lerp(S / BOX.side, front.k, ease(t));
       const left = lerp(x - S / 2, front.x, ease(t));
       const top = lerp(y - S / 2, front.y, ease(t)) - Math.sin(Math.PI * t) * canvas.height * 0.06;
-      for (const [cx, cy, c] of mine) {
+      for (const [cx, cy, c] of closeUp) {
         const [x0, y0] = [Math.round(left + cx * k), Math.round(top + cy * k)];
         ctx.fillStyle = c;
-        ctx.fillRect(x0, y0, Math.round(left + (cx + 1) * k) - x0, Math.round(top + (cy + 1) * k) - y0);
+        ctx.fillRect(x0, y0, Math.round(left + (cx + 1 / FINE) * k) - x0, Math.round(top + (cy + 1 / FINE) * k) - y0);
       }
       if (t === 1 && landed) { const done = landed; landed = null; done(); }
     }

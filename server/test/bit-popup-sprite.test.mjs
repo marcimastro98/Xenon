@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const Model = require('../bit/model.js');
 const { spriteFor, CLIPS } = require('../bit/sprite.js');
+const wardrobe = require('../shared/src/bit-wardrobe.js');
 
 const NOW = new Date(2026, 11, 3, 12);
 const egg = Model.normalize({ eggAt: '2026-01-01T00:00:00.000Z' });
@@ -29,6 +30,18 @@ test('a hatched Bit becomes colours and rows the popup accepts, for each mood it
     const colours = s.palette.split(',').length;
     assert.ok([...s.rows.replace(/[.|]/g, '')].every((c) => c.charCodeAt(0) - 65 < colours), 'every letter is a colour');
   }
+});
+
+test('whatever it wears, the popup accepts it, drawn in half cells', () => {
+  for (const it of wardrobe.ITEMS) {
+    const s = spriteFor({ ...born, owned: [it.id], worn: [it.id] }, 'angry');
+    assert.ok(s, it.id);
+    assert.match(s.palette, PALETTE, it.id);
+    assert.match(s.rows, CELLS, it.id);
+  }
+  const rowsOf = (worn) => spriteFor({ ...born, owned: worn, worn }, 'angry').rows.split('|').length;
+  const [bare, hat] = [rowsOf([]), rowsOf(['topHat'])];
+  assert.ok(bare >= 18 && hat > bare, `${bare} rows bare, ${hat} in a top hat`);
 });
 
 test('the classic Bit stays for an egg, the classic choice, the ghost and nothing at all', () => {

@@ -11,6 +11,7 @@ const genome = require('../../packages/core/src/bit-genome.js');
 const looks = require('../../packages/core/src/bit-look.js');
 const color = require('../../packages/core/src/bit-color.js');
 const wardrobe = require('../../packages/core/src/bit-wardrobe.js');
+const cells = require('../../packages/core/src/bit-cells.js');
 
 const FACE_CONTRAST = 4.5; // WCAG AA for the eyes and mouth on the body
 const PIVOT = [6, 11];
@@ -68,16 +69,16 @@ export function checkTips() {
   return problems;
 }
 
-function placed([x, y], f) {
+function placed([x, y, w = 1, h = 1], f) {
   const sx = f.sx == null ? 1 : f.sx;
   const sy = f.sy == null ? 1 : f.sy;
-  const xs = [x, x + 1].map((v) => (f.dx || 0) + PIVOT[0] + sx * (v - PIVOT[0]));
-  const ys = [y, y + 1].map((v) => (f.dy || 0) + PIVOT[1] + sy * (v - PIVOT[1]));
+  const xs = [x, x + w].map((v) => (f.dx || 0) + PIVOT[0] + sx * (v - PIVOT[0]));
+  const ys = [y, y + h].map((v) => (f.dy || 0) + PIVOT[1] + sy * (v - PIVOT[1]));
   return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
 }
 
-function leaves(cells, f) {
-  return cells.some((cell) => {
+function leaves(rects, f) {
+  return rects.some((cell) => {
     const r = placed(cell, f);
     return r.x0 < STAGE.x - 0.01 || r.x1 > STAGE.x + STAGE.w + 0.01 || r.y0 < STAGE.y - 0.01;
   });
@@ -94,9 +95,9 @@ const MOVED = {
 const onRide = (f) => ({ ...f, dy: (f.dy || 0) - RIDE_LIFT });
 const moverOf = (it) => MOVED[it.slot] || ((f) => f);
 
-/** Ids of the clips in which these cells would leave the stage. */
-export function clipsLeaving(cells, clipList = bit.clips, move = (f) => f) {
-  return clipList.filter((c) => c.frames.some((f) => { const at = move(f); return !!at && leaves(cells, at); })).map((c) => c.id);
+/** Ids of the clips in which these cells ([x, y, w, h]) would leave the stage. */
+export function clipsLeaving(rects, clipList = bit.clips, move = (f) => f) {
+  return clipList.filter((c) => c.frames.some((f) => { const at = move(f); return !!at && leaves(rects, at); })).map((c) => c.id);
 }
 
 /** Tips (part of every Bit) stay on stage in every frame of every clip. */
@@ -108,30 +109,50 @@ export function checkTipStage() {
  * never in a mood clip, and in at most a few clips overall. */
 const MAX_SET_DOWN = 3;
 
+const rectsOf = (it) => wardrobe.drawingOf(it).flatMap((part) => part.cells);
+
 /** Every item keeps the wardrobe rules and shows in every mood pose. */
 export function checkItems() {
   const problems = [];
   const ids = new Set();
-  const tips = allTipCells();
   const moods = bit.clips.filter((c) => c.kind === 'mood');
   for (const it of wardrobe.ITEMS) {
     if (ids.has(it.id)) problems.push(`${it.id}: duplicate id`);
     ids.add(it.id);
-    problems.push(...wardrobe.validate(it, tips).map((e) => `${it.id}: ${e}`));
-    const cells = wardrobe.cellsOf(it);
-    for (const id of clipsLeaving(cells, moods, moverOf(it))) problems.push(`${it.id}: leaves the stage in mood ${id}`);
-    if (wardrobe.SLOTS.includes(it.slot)) for (const id of clipsLeaving(cells, moods, onRide)) problems.push(`${it.id}: leaves the stage on a ride in mood ${id}`);
-    const down = clipsLeaving(cells, bit.clips, moverOf(it));
+    problems.push(...wardrobe.validate(it).map((e) => `${it.id}: ${e}`));
+    const rects = rectsOf(it);
+    for (const id of clipsLeaving(rects, moods, moverOf(it))) problems.push(`${it.id}: leaves the stage in mood ${id}`);
+    if (wardrobe.SLOTS.includes(it.slot)) for (const id of clipsLeaving(rects, moods, onRide)) problems.push(`${it.id}: leaves the stage on a ride in mood ${id}`);
+    const down = clipsLeaving(rects, bit.clips, moverOf(it));
     if (down.length > MAX_SET_DOWN) problems.push(`${it.id}: set down in ${down.length} clips (${down.join(', ')})`);
+  }
+  return problems;
+}
+
+/** With any hat on the antenna's light shows whole, on top of it in every mood: it is how a personal Bit
+ *  tells how it feels. */
+export function checkLight() {
+  const problems = [];
+  const moods = bit.clips.filter((c) => c.kind === 'mood');
+  const mood = cells.hex(`rgb(${bit.rgb(bit.clip('idle').tint)})`);
+  for (const it of wardrobe.ITEMS.filter((i) => i.slot === 'head')) {
+    for (const tip of G.TIPS) {
+      const look = looks.lookOf({ ...genome.decode('0000000000000000'), tip: tip.id }, { worn: [it] });
+      const shown = [...cells.cells(bit.renderFrame('idle', 0, { look }).layers, cells.FINE).values()].filter((c) => c === mood).length;
+      const whole = looks.unitCells(tip.light).length * cells.FINE ** 2;
+      if (shown < whole) problems.push(`${it.id}: hides the light of the tip ${tip.id}`);
+      const raised = looks.unitCells([...tip.stem, ...tip.light]).map(([x, y]) => [x, y - look.worn[0].raise]);
+      for (const id of clipsLeaving(raised, moods)) problems.push(`${it.id}: lifts the tip ${tip.id} off the stage in mood ${id}`);
+    }
   }
   return problems;
 }
 
 /** Items bit.js sets down, and in which clips: shown by the Lab, not an error. */
 export function setDowns() {
-  return wardrobe.ITEMS.map((it) => ({ id: it.id, clips: clipsLeaving(wardrobe.cellsOf(it), bit.clips, moverOf(it)) })).filter((x) => x.clips.length);
+  return wardrobe.ITEMS.map((it) => ({ id: it.id, clips: clipsLeaving(rectsOf(it), bit.clips, moverOf(it)) })).filter((x) => x.clips.length);
 }
 
 export function checkAll() {
-  return [...checkColours(), ...checkPatterns(), ...checkTips(), ...checkTipStage(), ...checkItems()];
+  return [...checkColours(), ...checkPatterns(), ...checkTips(), ...checkTipStage(), ...checkItems(), ...checkLight()];
 }

@@ -78,6 +78,23 @@ test('the packet is four cells of its body colour that zip up; the glitch slips 
   assert.deepEqual(W.glitchOut(idle), g, 'the same seed gives the same frames');
 });
 
+test('in half cells every way starts and ends the same, and its bits go as far', () => {
+  const fine = C.cells(bit.renderFrame(bit.clip('idle'), 0, { look: LOOK }).layers, C.FINE);
+  const box = { x0: BOX.x0 * 2, x1: BOX.x1 * 2 + 1, y0: BOX.y0 * 2, y1: BOX.y1 * 2 + 1, max: BOX.max * 2 };
+  for (const [name, [out, back]] of Object.entries(W.WAYS)) {
+    const [gone, come] = [out, back].map((kind) => W.frames(kind, fine, 1, C.FINE).maps);
+    same(gone[0], fine);
+    assert.equal(gone.at(-1).size, 0, name);
+    same(come.at(-1), fine);
+    assert.ok(C.grid([fine, ...gone, ...come], box), `${name} fits the grid of the desktop`);
+  }
+  const top = (m) => Math.min(...[...m.keys()].map((k) => Number(k.split(',')[1])));
+  const [packet, up] = W.packetOut(fine, undefined, 0, C.FINE).slice(-3);
+  assert.deepEqual([packet.size, top(packet) - top(up)], [16, 8], 'two cells of Bit a side, four up');
+  const line = W.beam(fine, undefined, 0, C.FINE)[0];
+  assert.equal(new Set([...line.keys()].map((k) => k.split(',')[0])).size, 2, 'the light one cell wide');
+});
+
 test("'any' picks one of the four, the pick decides which, an unknown name too", () => {
   assert.deepEqual(W.way('beam'), ['beamOut', 'beam']);
   assert.deepEqual(W.way('any', 0), ['crumble', 'assemble']);

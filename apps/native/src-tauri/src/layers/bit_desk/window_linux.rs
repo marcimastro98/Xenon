@@ -164,12 +164,13 @@ fn solid(frame: &Frame, w: usize, h: usize, mirror: bool) -> Vec<bool> {
 /// The input shape cut to the cells on show, one rectangle per run of a row; only when they changed.
 pub(super) fn cut(l: &mut Lin) {
     let (Some(window), Some(frame)) = (&l.window, l.desk.current()) else { return };
-    let (w, h) = (l.desk.spec.w, l.desk.spec.h);
+    let per = l.desk.spec.per.max(1);
+    let (w, h) = (l.desk.spec.w * per, l.desk.spec.h * per);
     let cells = solid(frame, w, h, l.desk.left);
     if cells == l.shape {
         return;
     }
-    let c = f64::from(l.desk.cell) / l.desk.scale.max(0.5);
+    let c = f64::from(l.desk.cell) / per as f64 / l.desk.scale.max(0.5);
     let region = Region::create();
     for cy in 0..h {
         let mut x = 0;

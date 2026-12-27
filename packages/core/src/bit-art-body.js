@@ -1,0 +1,187 @@
+;((root, factory) => {
+  'use strict';
+  const mod = factory();
+  if (typeof module === 'object' && module.exports) module.exports = mod;
+  root.Xenon = root.Xenon || {};
+  root.Xenon.bitArtBody = mod;
+})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+  'use strict';
+
+  /* What Bit wears over its eyes, at its neck, on its back and on its feet (bit-art-head.js says how a
+   * drawing reads). The eyes move in x 3..9, y 4..6, the mouth in y 7..9, the feet are x 3..5 and 7..9.
+   * What hangs at its neck starts at its sides and meets under the mouth, from y 9: closer, a scarf reads as
+   * lips and a tie as a tongue. It falls over the shoes, so those keep to the sides of the middle. */
+  return {
+    glasses: { at: [1.5, 3], rows: [
+      '...KKKKK..KKKKK...',
+      '..KWWWWWKKWWWWWK..',
+      '.KKWWWWWKKWWWWWKK.',
+      '.K.KWWWWKKWWWWK.K.',
+      '..KWWWWWKKWWWWWK..',
+      '..KWWWWWKKWWWWWK..',
+      '..KWWWWWKKWWWWWK..',
+      '...KKKKK..KKKKK...',
+    ] },
+    monocle: { at: [5.5, 3], rows: [
+      '..yYYYYy..',
+      '.YYWWWWYY.',
+      'yYWWWWWWYy',
+      'YYWWWWWWYY',
+      'YYWWWWWWYY',
+      'yYWWWWWWYy',
+      '.YYWWWWYY.',
+      '..yYYYYyY.',
+      '........y.',
+      '........Y.',
+      '........y.',
+      '........Y.',
+      '........y.',
+    ] },
+    scarf: { at: [-1.5, 7.5], rows: [
+      '......RRW............WRR',
+      '......RRWW..........WWRR',
+      '......RRWWR........RWWRR',
+      '..RRRRRRWWRRRRWWRRRRWWRR',
+      'RWWRRRRrwwrrrrwwrrrrwwrr',
+      'RWWRRRr.................',
+      'W.WRr...................',
+    ] },
+    bowtie: { at: [2.5, 8.5], rows: [
+      'RRR........RRR',
+      'RPRRR.HH.RRRPR',
+      'RPRRRRHHRRRRPR',
+      'RRR........RRR',
+    ] },
+    // Gold, on a ribbon that comes down the sides.
+    medal: { at: [2, 7], rows: [
+      'BW............WB',
+      'BW............WB',
+      'bBW..........WBb',
+      '.BBW........WBB.',
+      '..bBWyYYYYyWBb..',
+      '....yYYOOYYy....',
+      '....YYOOOOYY....',
+      '....yYYYYYYy....',
+    ] },
+    kerchief: { at: [2, 8.5], rows: [
+      'RRWR........RWRR',
+      'RRRRWRRRRRRWRRRR',
+      '....rRRRRRRr....',
+      '.....rWRRWr.....',
+      '......rRRr......',
+    ] },
+    collar: { at: [2, 8.5], rows: [
+      'RRRR........RRRR',
+      'RRRRRRRRRRRRRRRR',
+      '.rrrrryYYyrrrrr.',
+      '.....yYYYYy.....',
+      '.....yYnnYy.....',
+    ] },
+    tie: { at: [2, 8], rows: [
+      'WW............WW',
+      'WWWW........WWWW',
+      '.WWWWWBBBBWWWWW.',
+      '.wwwWWbBBbWWwww.',
+      '......BBWB......',
+      '......BWBb......',
+    ] },
+    lei: { at: [1, 7], rows: [
+      '.PP..............PP.',
+      'PYYP............PYYP',
+      'PYYP............PYYP',
+      '.PPWW..........WWPP.',
+      '..WYYW..gPPg..WYYW..',
+      '..WYYWggPYYPggWYYW..',
+      '...WW...PYYP...WW...',
+      '.........PP.........',
+    ] },
+    backpack: [
+      { at: [0, 2.5], layer: 'behind', rows: [
+        '..oooooooooooooooooooo..',
+        '.oOOOOOOOOOOOOOOOOOOOOo.',
+        '.oOOOOOOOOOOOOOOOOOOOOo.',
+        '.oOOOOOOOOOOOOOOOOOOOOo.',
+        '.oOOOOOOOOOOOOOOOOOOOOo.',
+        '.oOOOOOOOOOOOOOOOOOOOOo.',
+        '.ooooOOOOOOOOOOOOOOoooo.',
+        'oYYYoOOOOOOOOOOOOOOoYYYo',
+        'oYYYoOOOOOOOOOOOOOOoYYYo',
+        'ooooOOOOOOOOOOOOOOOOoooo',
+        'oOOOoOOOOOOOOOOOOOOoOOOo',
+        'oOOOoOOOOOOOOOOOOOOoOOOo',
+        'oOOOoOOOOOOOOOOOOOOoOOOo',
+        '.oooooooooooooooooooooo.',
+      ] },
+      { at: [2.5, 2], layer: 'over', rows: [
+        '.nN........Nn.',
+        'nN..........Nn',
+        'nN..........Nn',
+        'nN..........Nn',
+        'nN..........Nn',
+        'nN..........Nn',
+        'nN..........Nn',
+        'YY..........YY',
+        'YY..........YY',
+        'nN..........Nn',
+        'nN..........Nn',
+        'nN..........Nn',
+        '.nN........Nn.',
+      ] },
+    ],
+    guitar: { at: [-2.5, -1], rows: [
+      '...NNN......',
+      '..LNNNL.....',
+      '..LNNNL.....',
+      '...NNN......',
+      '....Nn......',
+      '....Nn......',
+      '....LL......',
+      '....Nn......',
+      '....Nn......',
+      '....LL......',
+      '....Nn......',
+      '....Nn......',
+      '.rr.Nn.rr...',
+      '.rRrNnrRRr..',
+      '.rRRNnRRRr..',
+      '..rRNnRRr...',
+      '..rRKKWRr...',
+      '.rRWKKWWRr..',
+      '.rRWLLWWRr..',
+      '.rRRLLWRRr..',
+      '.rRRRRRRRr..',
+      '..rrrrrrr...',
+    ] },
+    // Blue: what goes at the neck, right above them, is mostly red.
+    sneakers: { at: [1.5, 9], rows: [
+      '...BBBBB..BBBBB...',
+      '..BBWBWB..BWBWBB..',
+      '.WWBBBBB..BBBBBWW.',
+      '.WWWWWWW..WWWWWWW.',
+    ] },
+    boots: { at: [1.5, 8.5], rows: [
+      '...TTTTT..TTTTT...',
+      '...nNYYN..NYYNn...',
+      '...nNNNN..NNNNn...',
+      '..nNNYYN..NYYNNn..',
+      '.KKKKKKK..KKKKKKK.',
+    ] },
+    // Two bunnies.
+    slippers: { at: [1, 7.5], rows: [
+      '.PP..PP......PP..PP.',
+      '.PH..HP......PH..HP.',
+      '.PH..HP......PH..HP.',
+      'PHHHHHHP....PHHHHHHP',
+      'HHKHHKHH....HHKHHKHH',
+      'HHHPPHHH....HHHPPHHH',
+      'PPPPPPPP....PPPPPPPP',
+    ] },
+    rainBoots: { at: [1.5, 8.5], rows: [
+      '..YYYY......YYYY..',
+      '..yyyy......yyyy..',
+      '..YHYYY....YYYHY..',
+      '.YYYYYY....YYYYYY.',
+      '.yyyyyy....yyyyyy.',
+    ] },
+  };
+});
