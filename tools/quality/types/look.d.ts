@@ -16,7 +16,8 @@ interface BgBitEngine {
     renderFrame(clip: object, i: number, opts: { look?: object }): { layers: object[] };
   };
   bitCells?: {
-    cells(layers: object[]): Map<string, string>;
+    FINE: number;
+    cells(layers: object[], per?: number): Map<string, string>;
     grid(maps: Map<string, string>[], box: object): { palette: string[]; frames: string[][] } | null;
   };
   bitLook?: { lookOf(genes: object, opts: { worn: object[] }): object };

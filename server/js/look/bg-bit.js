@@ -3,7 +3,8 @@
 // a palette (shared/src/bit-cells.js, the format Bit on the desktop takes), posted into the
 // background's sandboxed frame. The frame gets numbers and colours only: no genes, no name, no
 // network, so the sandbox stays as closed as it was. A background reads it as `bit` (custom-bg.js):
-// { ready, own, w, h, clips: { id: { pal, frames: [{ ms, rows }] } } }. Until the person's Bit hatches, or with
+// { ready, own, w, h, clips: { id: { pal, frames: [{ ms, rows }] } }, fine: { w, h, clips } }. What Bit wears
+// is drawn in half cells: `fine` (Xenon 5.5.1) has them, twice the grid; w, h and clips are the whole cells of 5.5.0. Until the person's Bit hatches, or with
 // Bit switched off, it is the classic Bit and `own` is false.
 (() => {
   // The clips a background can play, each short enough for one message.
@@ -13,31 +14,42 @@
   const BOX = { x0: -4, x1: 15, y0: -8, y1: 12, max: 24 };
 
   /**
-   * Every clip of `CLIPS` in `look` (undefined: the classic Bit), each with its own palette of up to
-   * 16 colours on one common grid, in whole cells. Null when the engine is missing or not even `idle` fits.
-   * @param {BgBitEngine} X the engine (window.Xenon)
-   * @param {object|undefined} look bitLook.lookOf's result
-   * @param {boolean} own whether it is the person's own Bit
+   * Every clip of `CLIPS` in `look`, each with its own palette of up to 16 colours on one common grid,
+   * `per` squares to a cell of Bit's on a side. Null when not even `idle` fits.
+   * @param {BgBitEngine} X
+   * @param {object|undefined} look
+   * @param {number} per 1, or bitCells.FINE
    */
-  function pictureOf(X, look, own) {
-    if (!X?.bit?.clip || !X.bitCells?.grid) return null;
+  function sheetOf(X, look, per) {
+    const box = { x0: BOX.x0 * per, x1: (BOX.x1 + 1) * per - 1, y0: BOX.y0 * per, y1: (BOX.y1 + 1) * per - 1, max: BOX.max * per };
     const clips = {};
     for (const id of CLIPS) {
       const c = X.bit.clip(id);
       if (!c || c.frames.length > MAX_FRAMES) continue;
-      const g = X.bitCells.grid(c.frames.map((_, i) => X.bitCells.cells(X.bit.renderFrame(c, i, { look }).layers)), BOX);
+      const g = X.bitCells.grid(c.frames.map((_, i) => X.bitCells.cells(X.bit.renderFrame(c, i, { look }).layers, per)), box);
       if (!g) continue;
       clips[id] = {
         pal: g.palette.map((h) => '#' + h),
         frames: c.frames.map((f, i) => ({ ms: Math.max(16, Math.round(Number(f.ms) || 0)), rows: g.frames[i] })),
       };
     }
-    if (!clips.idle) return null;
-    return { ready: true, own: !!own, w: BOX.x1 - BOX.x0 + 1, h: BOX.y1 - BOX.y0 + 1, clips };
+    return clips.idle ? { w: box.x1 - box.x0 + 1, h: box.y1 - box.y0 + 1, clips } : null;
+  }
+
+  /**
+   * The Bit a background reads, in `look` (undefined: the classic Bit). Null when the engine is missing.
+   * @param {BgBitEngine} X the engine (window.Xenon)
+   * @param {object|undefined} look bitLook.lookOf's result
+   * @param {boolean} own whether it is the person's own Bit
+   */
+  function pictureOf(X, look, own) {
+    if (!X?.bit?.clip || !X.bitCells?.grid) return null;
+    const [whole, fine] = [sheetOf(X, look, 1), sheetOf(X, look, X.bitCells.FINE)];
+    return whole && fine ? { ready: true, own: !!own, ...whole, fine } : null;
   }
 
   // Whether a background's code reads its Bit at all, so no other background pays for drawing it.
-  const wants = (code) => /\bbit\.(ready|own|w|h|clips)\b/.test(String(code || ''));
+  const wants = (code) => /\bbit\.(ready|own|w|h|clips|fine)\b/.test(String(code || ''));
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { pictureOf, wants, CLIPS };
   if (typeof window === 'undefined') return;

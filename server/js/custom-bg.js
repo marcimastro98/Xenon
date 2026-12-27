@@ -205,7 +205,7 @@
     'ctx.setTransform(d,0,0,d,0,0);sw=w;sh=h;sr=window.devicePixelRatio||1;}',
     'function fresh(){if(Math.max(1,innerWidth)!==sw||Math.max(1,innerHeight)!==sh||(window.devicePixelRatio||1)!==sr)size();}',
     'size();addEventListener("resize",size);',
-    'var draw=null,assets={},bit={ready:false,own:false,w:0,h:0,clips:{}};function setBit(b){if(!b||typeof b!=="object")return;bit.own=!!b.own;bit.w=+b.w||0;bit.h=+b.h||0;bit.clips=(b.clips&&typeof b.clips==="object")?b.clips:{};bit.ready=!!b.ready;if(!raf&&!tmo)repaint();}', // the person's Bit (js/look/bg-bit.js): data, never a pause or play
+    'var draw=null,assets={},bit={ready:false,own:false,w:0,h:0,clips:{},fine:{w:0,h:0,clips:{}}};function sheet(to,s){to.w=+s.w||0;to.h=+s.h||0;to.clips=(s.clips&&typeof s.clips==="object")?s.clips:{};}function setBit(b){if(!b||typeof b!=="object")return;bit.own=!!b.own;sheet(bit,b);sheet(bit.fine,b.fine||{});bit.ready=!!b.ready;if(!raf&&!tmo)repaint();}', // the person's Bit (js/look/bg-bit.js): data, never a pause or play
     // Paint at most __fps times per second: ticks arriving early are skipped
     // (cheap no-op callbacks), so the cap holds even where rAF free-runs above
     // the refresh rate. `el` stays on the real clock — skipping frames never

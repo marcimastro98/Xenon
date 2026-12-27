@@ -19,7 +19,7 @@
   const other = document.getElementById('bit-fit-other');
   const buttons = [...list.querySelectorAll('.bitp-item[data-item]')].filter((b) => W.item(b.dataset.item));
   if (!buttons.length) return;
-  let seed = 'c42e7b19a05d36f8'; // invented, so it is nobody's Bit
+  let seed = 'ec38915b111329bd'; // invented, so it is nobody's Bit; one colour, so the item stands out
   let drawn = 0;
 
   // Standing still: its open smile would cover what it wears at the neck. `box` is the part shown, all of it by default.
