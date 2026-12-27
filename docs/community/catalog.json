@@ -1533,8 +1533,8 @@
         "ambient",
         "customizable"
       ],
-      "version": "1.0.0",
-      "changelog": "1.0.0: semantic dark theme, animated long-exposure city wallpaper and calendar Ambient scene.",
+      "version": "1.0.1",
+      "changelog": "Uses less of the PC while it is on screen. It looks the same.",
       "appVersionMin": "4.6.0",
       "preview": {
         "accent": "#efa7b9",
@@ -1543,8 +1543,8 @@
       },
       "shots": 2,
       "addedAt": "2026-07-23",
-      "codeFile": true,
-      "updatedAt": "2026-12-02"
+      "updatedAt": "2026-12-27",
+      "codeFile": true
     },
     {
       "id": "daybook",
