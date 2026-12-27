@@ -81,7 +81,7 @@
       hot: w.tempC != null && w.tempC >= HOT_C,
       cold: w.tempC != null && w.tempC <= COLD_C,
       music: typeof hasActiveMedia === 'function' && !!hasActiveMedia(),
-      gaming: document.body.classList.contains('game-mode'),
+      gaming: document.body.classList.contains('game-mode'), worn: own?.worn || [],
     };
   }
 

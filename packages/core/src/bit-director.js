@@ -29,6 +29,7 @@
   const CALM_FACTOR = 2.5; // a player in a quieter place (the chat) waits this much longer
   const HOUR_MS = 3600000;
   const QUIRK_BOOST = 2;
+  const ACTS_AT_ONCE = 2;
   // Kept out of a personal Bit's idle pool: hearts read as filler (no-AI-slop rule).
   const NEVER_IDLE = new Set(['love']);
 
@@ -45,7 +46,8 @@
   /* A reaction: candidate clips (the first one this engine knows, or with
    * `big` the last), priority 1-3 (3 gets through a game and the night), the
    * pause before the same event may react again, and whether it may play
-   * while a game runs. Clip ids from bit-clips.js and its packs. */
+   * while a game runs. `worn`: the clip for a Bit that wears that item, in place of the others.
+   * Clip ids from bit-clips.js and its packs. */
   const EVENTS = Object.freeze({
     hello: { clips: ['hello'], priority: 3, cooldown: 0 },
     welcomeBack: { clips: ['welcomeBack'], priority: 2, cooldown: 30 * 60000 },
@@ -54,7 +56,7 @@
     gpuHot: { clips: ['fanSelf', 'overheat'], priority: 2, cooldown: 20 * 60000 },
     veryHot: { clips: ['panic', 'overheat'], priority: 2, cooldown: 20 * 60000 },
     fpsDrop: { clips: ['wobble', 'oops'], priority: 1, cooldown: 15 * 60000, gaming: true },
-    gameStart: { clips: ['padReady', 'nod'], priority: 1, cooldown: 30 * 60000, gaming: true },
+    gameStart: { clips: ['padReady', 'nod'], worn: { gamepad: 'actGamepad' }, priority: 1, cooldown: 30 * 60000, gaming: true },
     gameEnd: { clips: ['cheer', 'celebrate'], priority: 2, cooldown: 10 * 60000 },
     trackChange: { clips: ['airGuitar', 'headbang'], priority: 1, cooldown: 10 * 60000 },
     claudeWorking: { clips: ['laptop'], priority: 1, cooldown: 20 * 60000 },
@@ -94,6 +96,7 @@
     if (w.hours && !(Number.isFinite(ctx.hour) && inHours(w.hours, ctx.hour))) return false;
     if (w.weather && !oneOf(w.weather, ctx.weather)) return false;
     if (w.season && !oneOf(w.season, ctx.season)) return false;
+    if (w.worn && !ctx.worn?.includes(w.worn)) return false;
     for (const flag of ['hot', 'cold', 'music', 'gaming', 'cpuHot']) {
       if (w[flag] && !ctx[flag]) return false;
     }
@@ -103,7 +106,7 @@
   /**
    * Pick the next idle fidget: weighted, fitted to the moment, never one of
    * the last few played, rare ones only now and then.
-   * @param {object} ctx        { hour, weather, season, hot, cold, music, gaming, cpuHot }
+   * @param {object} ctx        { hour, weather, season, hot, cold, music, gaming, cpuHot, worn: ids of what it wears }
    * @param {string[]} recent   ids played lately, newest last
    * @param {() => number} rand Math.random or a seeded stand-in
    * @param {{quirk?: string, personal?: boolean}} [favour] a personal Bit's quirk plays
@@ -115,7 +118,10 @@
     let pool = bit.clips.filter((c) => usable(c) && !memory.has(c.id));
     if (!pool.length) pool = bit.clips.filter((c) => usable(c) && c.id !== recent[recent.length - 1]);
     if (!pool.length) return null;
-    const weight = (c) => (c.weight || 1) * (c.id === favour.quirk ? QUIRK_BOOST : 1);
+    // However much it wears, its acts together come up as often as two of them would.
+    const acts = pool.filter((c) => c.when?.worn).length;
+    const share = (c) => (c.when?.worn && acts > ACTS_AT_ONCE ? ACTS_AT_ONCE / acts : 1);
+    const weight = (c) => (c.weight || 1) * share(c) * (c.id === favour.quirk ? QUIRK_BOOST : 1);
     const total = pool.reduce((s, c) => s + weight(c), 0);
     let roll = rand() * total;
     for (const c of pool) {
@@ -158,7 +164,12 @@
     return pool.length ? pool[Math.floor(rand() * pool.length)] : null;
   }
 
-  function clipFor(event, big) {
+  /** The act of an item of the wardrobe (bit-acts-kit.js): the clip it plays when it is put on or tried on, or null. */
+  const actOf = (itemId) => bit.clips.find((c) => c.when?.worn === itemId) || null;
+
+  function clipFor(event, big, worn = []) {
+    const own = Object.keys(event.worn || {}).find((id) => worn.includes(id) && bit.clip(event.worn[id]));
+    if (own) return event.worn[own];
     const known = event.clips.filter((id) => bit.clip(id));
     if (!known.length) return null;
     return big ? known[known.length - 1] : known[0];
@@ -195,7 +206,7 @@
     function react(name, ctx = {}, now = Date.now()) {
       const ev = EVENTS[name];
       if (!ev) return null;
-      const id = clipFor(ev, mood.big);
+      const id = clipFor(ev, mood.big, ctx.worn);
       if (!id) return null;
       if (ev.priority < 3) {
         if (ctx.gaming && !ev.gaming) return null;
@@ -217,5 +228,5 @@
     };
   }
 
-  return { TEMPERAMENTS, EVENTS, IDLE_GAP_MS, PACES, CLASSIC, fits, pickFidget, seasonOf, createDirector, idleGap, idleFidget };
+  return { TEMPERAMENTS, EVENTS, IDLE_GAP_MS, PACES, CLASSIC, fits, actOf, pickFidget, seasonOf, createDirector, idleGap, idleFidget };
 });

@@ -11,6 +11,7 @@ import { labSeeds, bitTile, grid, THEMES, genome, wardrobe, bit } from './lab.mj
 const need = createRequire(import.meta.url);
 const G = need('../../packages/core/src/bit-genes.js');
 const LIFE = need('../../packages/core/src/bit-clips-life.js');
+const ACTS = ['head', 'body', 'hand'].flatMap((part) => need(`../../packages/core/src/bit-acts-${part}.js`).CLIPS);
 
 // "6 Bits of 6 people": the item each one earns by how they use their PC.
 export const PEOPLE = Object.freeze([
@@ -55,6 +56,14 @@ export function buildSheets(base = 'lab') {
   const COLS = 10;
   const row = (c) => Array.from({ length: COLS }, (_, i) => bitTile(one, { clip: c.id, frame: Math.min(i, c.frames.length - 1), scale: 6 }));
   files.push(['moments.png', sheet(moments.flatMap(row), COLS)]);
+
+  // What Bit does with each item: every frame in order, each act on a new row.
+  const act = (theme) => (c) => {
+    const frames = c.frames.map((_, i) => bitTile(one, { clip: c.id, frame: i, scale: 6, theme, worn: [c.when.worn] }));
+    const blank = { ...frames[0], data: frames[0].data.map((_, i, all) => all[i % 4]) }; // the ground, from its first pixel
+    return [...frames, ...Array.from({ length: (COLS - (frames.length % COLS)) % COLS }, () => blank)];
+  };
+  for (const theme of ['dark', 'light']) files.push([`acts-${theme}.png`, sheet(ACTS.filter((c) => wardrobe.item(c.when.worn)).flatMap(act(theme)), COLS, theme)]);
 
   const hatch = bit.clip('hatch');
   const frames = hatch.frames.map((f, i) => ({ ...bitTile(one, { clip: 'hatch', frame: i, scale: 10 }), ms: f.ms }));

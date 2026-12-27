@@ -31,7 +31,7 @@
     timer = setTimeout(end, TRY_MS);
     app()?.seen?.('tryon');
     tell();
-    window.BitDesk?.play?.('twirl');
+    window.BitDesk?.play?.(trial.ids.map((id) => window.Xenon?.bitDirector?.actOf(id)?.id).filter(Boolean).at(-1) || 'twirl');
   }
 
   /** The look of the desktop Bit while something is tried on, or null. */

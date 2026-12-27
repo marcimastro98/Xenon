@@ -1244,6 +1244,7 @@
     const tip = tipOf(byId(G.TIPS, g.tip) || G.TIPS[0], pal, outline);
     const dress = (items) => wornItems(items, pal, outline, tip);
     const puts = new Map(); // what a clip puts on it, got ready once
+    const worn = dress(opts.worn);
     return Object.freeze({
       body: pal.body,
       accent: pal.accent,
@@ -1251,7 +1252,8 @@
       tip,
       eyes: eyeColor(g.eyes),
       cheeks: cheeks(g.cheeks, pal),
-      worn: dress(opts.worn),
+      worn,
+      ids: Object.freeze(worn.map((item) => item.id)), // what it wears, for its acts (bit-acts-kit.js)
       wear: (item) => puts.get(item) || puts.set(item, dress([item])[0]).get(item),
       ringed: (rects) => [...ring(rects, outline), ...rects],
       outline,
@@ -1864,7 +1866,8 @@
    * older version draws (`layers`); both are kept through the hub's key entryOf(item) (server/bit/keep.js).
    * Beyond the body, four more places (PLACES), one thing each: a ride under its feet (Bit stands
    * on it), a prop on the floor beside it, its home behind everything, and a move: how it
-   * teleports, whose cells are the bits that fly (MOVE_BASES, params). */
+   * teleports, whose cells are the bits that fly (MOVE_BASES, params). Every item but a move comes with its
+   * act, what Bit does with it (bit-acts-kit.js): bit-acts.test.mjs refuses one without. */
 
   const SLOTS = Object.freeze(['head', 'face', 'neck', 'back', 'feet', 'hand']);
   const PLACES = Object.freeze([...SLOTS, 'ride', 'prop', 'home', 'move']);
@@ -2327,7 +2330,7 @@
   const wardrobe = node ? require('./bit-wardrobe.js') : root.Xenon.bitWardrobe;
   // Extra packs (the clips' things, the hatch, life moments). In a page one loaded before this file waits
   // in Xenon.bitPacks, one loaded after calls addPack(); a page that skips one just lacks it.
-  const packs = node ? [require('./bit-props.js'), require('./bit-clips-life.js'), require('./bit-clips-move.js')] : (root.Xenon?.bitPacks) || [];
+  const packs = node ? [require('./bit-props.js'), require('./bit-clips-life.js'), require('./bit-clips-move.js'), require('./bit-acts-art-head.js'), require('./bit-acts-art-body.js'), require('./bit-acts-art-hand.js'), require('./bit-acts-head.js'), require('./bit-acts-body.js'), require('./bit-acts-hand.js')] : (root.Xenon?.bitPacks) || [];
   const mod = factory(clips, packs, wardrobe);
   if (node) module.exports = mod;
   root.Xenon = root.Xenon || {};
@@ -2449,16 +2452,18 @@
   }
   // What it has on in a clip: its own things, less what it sets down meanwhile (`takes`), and what the clip
   // puts on it (`wears`) in the place of its own.
-  function outfit(look, c) {
+  function outfit(look, c, frame) {
     const on = c.wears ? look.wear(wardrobe.item(c.wears)) : null;
-    const kept = look.worn.filter((w) => w.slot !== on?.slot && !c.takes?.includes(w.slot) && !c.takes?.includes(w.id));
+    const down = [...(c.takes || []), ...(frame.takes || [])];
+    const kept = look.worn.filter((w) => w.slot !== on?.slot && !down.includes(w.slot) && !down.includes(w.id));
     return on ? [...kept, on] : kept;
   }
-  function wornFor(look, c) {
+  function wornFor(look, c, frame) {
     const out = { behind: [], over: [], face: [], home: [], ride: [], prop: [], lift: 0, raise: 0 };
-    const ride = look.worn.find((w) => w.slot === 'ride');
+    const on = outfit(look, c, frame);
+    const ride = on.find((w) => w.slot === 'ride');
     if (ride && fits(c, ride, 0)) out.lift = ride.lift;
-    for (const w of outfit(look, c)) {
+    for (const w of on) {
       if (!fits(c, w, out.lift)) continue;
       for (const k of LAYERS) out[k].push(...w[k]);
       // The antenna's tip on top of its hat; where that would take it off the stage, it stays where it is.
@@ -2489,8 +2494,8 @@
     const c = typeof clipOrId === 'string' ? clip(clipOrId) : clipOrId;
     if (!c?.frames.length) throw new Error(`Unknown Bit clip: ${clipOrId}`);
     const look = opts.look || null;
-    const worn = look ? wornFor(look, c) : null;
     const at = c.frames[((index % c.frames.length) + c.frames.length) % c.frames.length];
+    const worn = look ? wornFor(look, c, at) : null;
     const frame = worn?.ride.length && c.travel ? glide(at) : at;
     const mood = `rgb(${rgb(frame.tint || opts.tint || c.tint)})`;
     const fill = look ? look.body : mood;
@@ -2888,6 +2893,1234 @@
   return { PARTS, CLIPS: Object.freeze([...LIFE, ...REACT, ...FIDGETS]) };
 });
 
+// ---- bit-acts-kit.js
+;((root, factory) => {
+  'use strict';
+  const node = typeof module === 'object' && module.exports;
+  const mod = factory(node ? require('./bit-wardrobe.js') : root.Xenon.bitWardrobe);
+  if (node) module.exports = mod;
+  root.Xenon = root.Xenon || {};
+  root.Xenon.bitActsKit = mod;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (wardrobe) => {
+  'use strict';
+
+  /* What Bit does with a thing it owns: its act. Every item has one of its own, which only a Bit that wears
+   * it plays (`when.worn`), so a thing is bought for what it does and not only for its looks. The act plays
+   * when the item is tried on or put on (bitDirector.actOf) and comes back among the fidgets; one more clip
+   * of the same item may answer a moment of the PC (bit-director.js EVENTS `worn`, or its own `when`).
+   * The acts are in bit-acts-head.js, -body.js and -hand.js, by where the item goes, each with its drawings
+   * in bit-acts-art-*.js; this file is what they share. Same data shape as bit-clips.js, things drawn as in
+   * bit-props.js. An act has at most 24 frames (the desktop's limit, desk-frames.js), jumps stay within two
+   * cells so what else it wears stays on, and the item is set down only in the frames that draw it another
+   * way (a frame's `takes`). */
+
+  const ACT_WEIGHT = 12; // about one fidget in six is the act of an item it wears
+
+  // ── drawings ──
+  const thing = (at, rows, more) => Object.freeze({ layers: Object.freeze(wardrobe.drawn({ at, rows, inks: more?.inks })), attach: false, back: false, ...more });
+  const held = (at, rows, more) => thing(at, rows, { attach: true, ...more });
+  const plain = (fill, cells, more) => Object.freeze({ fill, cells, attach: false, back: false, ...more });
+  /** The item's own drawing, for a frame that moves it. */
+  const own = (id) => Object.freeze({ layers: wardrobe.item(id).layers, attach: true, back: false });
+
+  // ── frames ──
+  const F = (ms, props) => Object.freeze({ ms, ...props });
+  const times = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
+  const act = (item, frames, more = {}) => {
+    const { when, id, ...rest } = more;
+    return Object.freeze({
+      id: id || `act${item[0].toUpperCase()}${item.slice(1)}`, kind: 'fidget', weight: ACT_WEIGHT, when: { worn: item, ...when }, ...rest, frames: Object.freeze(frames.flat()),
+    });
+  };
+
+  // What falls from the sky, frame by frame, each from its own place.
+  const falling = (name, from, step) => (i) => from.map(([x, y]) => [name, x, -5 + ((y + i * step) % 15), 1]);
+  const raining = falling('rain', [[-2, 0], [0.5, 5], [12.5, 3], [4, 9], [14, 7], [-1, 11], [10.5, 12]], 3);
+  const snowing = falling('snow', [[-2.5, 0], [0, 7], [11.5, 3], [13, 10], [-1, 12], [10.5, 13]], 1);
+
+  // Lines of wind, running past from right to left and never past the sides of the stage.
+  const LINES = /** @type {[string, number, number][]} */ ([['windLong', 11, -2], ['windShort', 4, 0.5], ['windShort', 13, 6], ['windLong', 8, 9.5]]);
+  const wind = (i) => LINES.map(([n, x, y]) => {
+    const reach = n === 'windLong' ? 13.5 : 15.5;
+    return [n, -2.5 + ((((x + 2.5 - i * 3) % reach) + reach) % reach), y, 1];
+  });
+
+  return { thing, held, plain, own, F, times, act, raining, snowing, wind };
+});
+
+// ---- bit-acts-art-head.js
+;((root, factory) => {
+  'use strict';
+  const node = typeof module === 'object' && module.exports;
+  const mod = factory(node ? require('./bit-acts-kit.js') : root.Xenon.bitActsKit);
+  if (node) module.exports = mod;
+  else if (root.Xenon.bit?.addPack) root.Xenon.bit.addPack(mod);
+  else {
+    root.Xenon.bitPacks = root.Xenon.bitPacks || [];
+    root.Xenon.bitPacks.push(mod);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, (kit) => {
+  'use strict';
+
+  const { thing, held, plain, own } = kit;
+
+  /* The things in the acts of what Bit has on its head (bit-acts-head.js). Drawings only. */
+
+  const EASEL = { attach: false };
+  const eq = (n) => thing([0, 11 - n * 1.5], Array.from({ length: n }, (_, k) => {
+    const ink = n - k > 5 ? 'R' : n - k > 3 ? 'Y' : 'G';
+    return [ink.repeat(2), ink.repeat(2), '..'];
+  }).flat(), { back: true });
+  const box = (ink, dark) => thing([0, 0], [
+    '.YY.YY.', '..YYY..', `${ink}${ink}${ink}Y${ink}${ink}${ink}`, `${ink}${ink}${ink}Y${ink}${ink}${ink}`, 'YYYYYYY', `${dark}${dark}${dark}Y${dark}${dark}${dark}`,
+  ]);
+
+  const PARTS = Object.freeze({
+    twinkle: thing([0, 0], ['..Y..', '..Y..', 'YYWYY', '..Y..', '..Y..']),
+    actHat: own('topHat'),
+    // Out of the top of the hat, which covers what has not come up yet: a rabbit, then a bunch of flowers.
+    rabbit: held([3.5, -5], [
+      '.WW....WW.',
+      '.WP....PW.',
+      '.WP....PW.',
+      '.WWWWWWWW.',
+      'WWKWWWWKWW',
+      'WWKWPPWKWW',
+      'PWWWWWWWWP',
+      '.WWWWWWWW.',
+    ]),
+    rabbitBlink: held([3.5, -5], [
+      '.WW....WW.',
+      '.WP....PW.',
+      '.WP....PW.',
+      '.WWWWWWWW.',
+      'WWWWWWWWWW',
+      'WKKWPPWKKW',
+      'PWWWWWWWWP',
+      '.WWWWWWWW.',
+    ]),
+    flowers: held([3.5, -5], [
+      '.RR....YY.',
+      'RRYR.PYYOY',
+      'RYRRPPPYY.',
+      '.RRPPYPPY.',
+      '.G..PPP.G.',
+      '.GG..P.GG.',
+      '..GGGGGG..',
+      '...GgGg...',
+    ]),
+    wandUp: held([10, -0.5], [
+      '......WW',
+      '.....WW.',
+      '....KK..',
+      '...KK...',
+      '...KK...',
+      '..KK....',
+      '..KK....',
+      '.@K.....',
+      '@@@.....',
+      '@@......',
+    ]),
+    wandTap: held([9.5, 0], [
+      'WW.......',
+      '.WKK.....',
+      '...KKK...',
+      '.....KKK.',
+      '......@@@',
+      '.....@@@.',
+      '...@@@...',
+      '.@@@.....',
+      '.@@......',
+    ]),
+
+    hatBeanie: own('beanie'),
+    breath: thing([0, 0], ['.WW.', 'WWWW', '.WW.'], { opacity: 0.6, line: false }),
+
+    // The cap turned round, and its board: the wheels in two places, they roll.
+    capBack: held([-1, -0.5], [
+      '..........rRRRRr......',
+      '.......rRRRRRRRRRRr...',
+      '......rRRRRRRRRRRRRr..',
+      '......RRRRRRRRRRRRRR..',
+      '.....rRRRRRRRRRRRRRRr.',
+      '.RRRRRRRRRRRKKKKRRRRR.',
+      'RRRRRRRRrrrrrrrrrrrrr.',
+    ]),
+    boardA: held([0.5, 11], ['BBBBBBBBBBBBBBBBBBBBBB', '..WKW............WKW..']),
+    boardB: held([0.5, 11], ['BBBBBBBBBBBBBBBBBBBBBB', '..KWK............KWK..']),
+
+    // Asleep: the bubble at its nose, and the moon.
+    snoozeS: held([7.5, 6], ['.I.', 'IWI', '.I.'], { opacity: 0.85 }),
+    snoozeM: held([7.5, 5], ['..III..', '.IWWII.', '.IWIII.', '.IIIII.', '..III..'], { opacity: 0.85 }),
+    snoozeL: held([7.5, 3.5], ['..IIIII..', '.IWWIIII.', 'IIWIIIIII', 'IIIIIIIII', 'IIIIIIIII', 'IIIIIIIcI', '.IIIIIcI.', '..IIIII..'], { opacity: 0.85 }),
+    moon: thing([-2.5, -4.5], ['..YYYY.', '.YYY...', 'YYY....', 'YYY....', 'YYYY..Y', '.YYYYYY', '..YYYY.'], { back: true }),
+
+    // A bar with its weights, and arms that reach over its head.
+    barbell: thing([-2.5, 0], [
+      '..KK..........................KK..',
+      'SSKK..........................KKSS',
+      'SSKK..........................KKSS',
+      'SSKKLLLLLLLLLLLLLLLLLLLLLLLLLLKKSS',
+      'SSKK..........................KKSS',
+      'SSKK..........................KKSS',
+      '..KK..........................KK..',
+    ]),
+    armsHigh: plain('body', [[1, 4], [0, 2, 1, 2], [10, 4], [11, 2, 1, 2]], { attach: true }),
+
+    beeA: thing([0, 0], ['..II.II..', '...III...', '.KYKYKYY.', 'KYYKYKYKY', '.KYKYKYY.']),
+    beeB: thing([0, 0.5], ['.IIIIII..', '.KYKYKYY.', 'KYYKYKYKY', '.KYKYKYY.']),
+
+    eq1: eq(1), eq2: eq(2), eq3: eq(3), eq4: eq(4), eq5: eq(5), eq6: eq(6), eq7: eq(7),
+
+    // The ball of a dance floor, turning, and its lights on the floor.
+    discoA: thing([-2.5, -5], ['....S....', '....S....', '..LWLwL..', '.WLCLWLw.', 'LWLwLPLWL', 'WLPLWLwLC', 'LwLWLCLWL', '.LCLwLWL.', '..WLPLw..'], { back: true }),
+    discoB: thing([-2.5, -5], ['....S....', '....S....', '..WLwLC..', '.LCLWLwL.', 'WLwLWLPLw', 'LPLWLwLWL', 'wLWLCLWLP', '.CLwLWLw.', '..LPLwL..'], { back: true }),
+    lightC: plain('#5fd6e0', [[0, 10.5, 3.5, 1]], { back: true, opacity: 0.6 }),
+    lightP: plain('#ff9cc0', [[0, 10.5, 3.5, 1]], { back: true, opacity: 0.6 }),
+    lightV: plain('#9268e0', [[0, 10.5, 3.5, 1]], { back: true, opacity: 0.6 }),
+
+    chestShut: thing([9.5, 7], [
+      '.NNNNNNNN.', 'NNnNNNNnNN', 'NNnNNNNnNN', 'YYYYYYYYYY', 'NNnNYYNnNN', 'NNnNYYNnNN', 'NNnNNNNnNN', 'nnnnnnnnnn',
+    ]),
+    chestOpen: thing([9.5, 4.5], [
+      '.NNNNNNNN.', 'NnnnnnnnnN', 'NnnnnnnnnN', 'YnnnnnnnnY', '..YYWYYY..', '.YYYYYYWY.', 'YYWYYRYYYY', 'YYYYYYYYYY', 'YYYYYYYYYY', 'NNnNYYNnNN', 'NNnNYYNnNN', 'NNnNNNNnNN', 'nnnnnnnnnn',
+    ]),
+    coin: thing([0, 0], ['.YY.', 'YWYy', 'YYYy', '.yy.']),
+
+    pond: thing([9, 10.5], ['.CCCCCCCCCC.', 'CCWWCCCCCCCC', '.cccccccccc.'], { back: true }),
+    rod: held([10, 0.5], ['.......Nn', '......N.L', '.....NN.L', '.....N..L', '....NN..L', '....N...L', '...NN...L', '...N....L', '..NN....L', '..N.....L', '@NN.....L', '@@......L', '@.......L', '........L', '........L', '........L', '........L']),
+    rodBent: held([10, 1.5], ['....NNNn.', '...NN..Nn', '...N....n', '..NN....L', '..N.....L', '..N.....L', '.NN.....L', '.N......L', '@N......L', '@@......L', '@.......L', '........L', '........L', '........L', '........L']),
+    rodCatch: held([10, -1], ['.......Nn', '......NNL', '.....NN.L', '....NN..L', '....N...L', '...NN...L', '...N....L', '..NN.....', '..N......', '.NN......', '.N.......', '@N.......', '@@.......', '@@.......', '@........']),
+    bobber: thing([13.5, 9], ['RR', 'RR', 'WW']),
+    fish: thing([12, 2.5], ['..OOO', '.OOOO', '.OKOO', 'OOOOO', 'OOOOo', '.OOoo', '..oo.', '..OO.', '.O.OO']),
+    fishFlip: thing([12, 2.5], ['OOO..', 'OOOO.', 'OOKO.', 'OOOOO', 'oOOOO', 'ooOO.', '.oo..', '.OO..', 'OO.O.']),
+
+    bowFly: own('bow'),
+    bowShut: held([0.5, -0.5], ['..PP...PP..', '..PPP.PPP..', '...HPpPH...', '...PPpPP...', '...PPpPP...', '..PPP.PPP..', '..pp...pp..']),
+
+    easel: thing([9.5, 1], [
+      '....NN....', 'WWWWWWWWWW', 'WWWWWWWWWW', 'WWWWWWWWWW', 'WWWWWWWWWW', 'WWWWWWWWWW', 'WWWWWWWWWW', 'WWWWWWWWWW', 'WWWWWWWWWW', 'WWWWWWWWWW', 'NNNNNNNNNN', '..N....N..', '..N....N..', '..N....N..', '.N......N.', '.N......N.', '.N......N.', 'N........N', 'N........N', 'N........N',
+    ], EASEL),
+    paintSky: thing([10, 2], ['IIIIIIII', 'IIIIIIII', 'IIIIIIII'], { line: false }),
+    paintLand: thing([10, 3.5], ['IIIIIIII', 'IGGIIIGG', 'GGGGGGGG', 'GgGGGgGG'], { line: false }),
+    paintBit: thing([11, 2], ['..Y.', '..@.', '@@@@', '@K@K', '@@@@', '.@@.'], { line: false }),
+    brush: thing([0, 0], ['RR...', 'RRL..', '..NN.', '...NN', '....N'], { line: false }),
+
+    rainCloud: thing([0, 0], ['...LLLL...', '.LLWWLLLL.', 'LLLLLLLLLL', '.SSSSSSSS.']),
+    plantMid: held([1, -3], ['..gGg.....', '.gGGGg.gg.', '..gGGggGGg', '....gGGGg.', '.gGg.Gg...', 'gGGGgG....', '.gGGgGgGg.', '....gGGGGg', '....G.gGg.', '....G.....', '...nGNn...', '...NNNNn..']),
+    plantBig: held([0.5, -5], ['..YY.YY.YY.', '.YYYYYYYYYY', '..YYNNNNYY.', '.YYNNnNNNYY', '.YYNnNNnNYY', '..YYNNNNYY.', '.YYYYYYYYYY', '..YY.YY.YY.', '.....G.....', '.gGg.G..gGg', 'gGGGgGgGGGg', '.gGGGGGGGg.', '.....G.....', '....nGNn...', '....NNNNn..']),
+
+    // Its goggles down on its eyes, and the little plane it flies: the propeller in two places.
+    gogglesOn: own('goggles'),
+    planeA: held([-2.5, 7.5], [
+      'RRR............................W.',
+      'RRRR...........................W.',
+      '.RRRR..........................W.',
+      '.RRRRRRRRRRRRRRRRRRRRRRRRRRR...W.',
+      '.WWWWWWWWWWWWWWWWWWWWWWWWWWWRYYKY',
+      '..rRRRRRRLLLLLLLLLLLRRRRRRRRRYYKY',
+      '....rrrrLLLLLLLLLLLLLrrrrrrr...W.',
+      '........SSSSSSSSSSSSS..........W.',
+      '...............................W.',
+    ]),
+    planeB: held([-2.5, 7.5], [
+      'RRR..............................',
+      'RRRR.............................',
+      '.RRRR............................',
+      '.RRRRRRRRRRRRRRRRRRRRRRRRRRR...w.',
+      '.WWWWWWWWWWWWWWWWWWWWWWWWWWWRYYKY',
+      '..rRRRRRRLLLLLLLLLLLRRRRRRRRRYYKY',
+      '....rrrrLLLLLLLLLLLLLrrrrrrr...w.',
+      '........SSSSSSSSSSSSS............',
+    ]),
+
+    sack: thing([-2.5, 6], ['...NN....', '..TNNT...', '...NN....', '..NNNNN..', '.NNNNNNN.', 'NNNNNNNNN', 'NNNNNNNNN', 'NnNNNNNNN', 'NnnNNNNNn', '.nnnnnnn.']),
+    boxR: box('R', 'r'), boxG: box('G', 'g'), boxB: box('B', 'b'),
+
+    // Coloured lights along the antlers, on in turn, and the nose that shines.
+    lightsA: held([-0.5, -1.5], ['R.....Y..........R.....Y..', '..........................', '...C..................C...', '......P..........P........', '.......Y........Y.........']),
+    lightsB: held([-0.5, -1.5], ['......C..........Y......R.', '.P........................', '....................P.....', '.....R............C.......', '........G......G..........']),
+    redNose: held([5, 6], ['RRRR', 'RPRR'], { line: false }),
+    noseGlow: plain('#ff5a4d', [[4, 5.5, 4, 2], [4.5, 5, 3, 3]], { attach: true, opacity: 0.35 }),
+
+    cauldron: thing([9.5, 6.5], ['.GGWGGGGG.', 'SSSSSSSSSS', '.LSsssssS.', 'SLSsssssss', 'SLSsssssss', 'SSssssssss', '.Ssssssss.', '.SS....ss.', '.S......s.']),
+    ladle: held([10, 2.5], ['....NN', '...NN.', '...N..', '..NN..', '..N...', '@@N...', '@@....', '@.....']),
+    brew: thing([0, 0], ['.GG.', 'GWGG', 'GGGG', '.GG.'], { opacity: 0.9, line: false }),
+    smoke: thing([0, 0], ['..VVV...', '.VVVVVV.', 'VVVVVVVV', 'VvVVVVvV', '.VVVvVV.', '..VV....'], { opacity: 0.8, line: false }),
+    batA: thing([0, 0], ['V........V', 'VV.V..V.VV', 'VVVVVVVVVV', '.VVYVVYVV.', '....VV....']),
+    batB: thing([0, 0], ['...V..V...', '..VVVVVV..', '.VVYVVYVV.', 'VVVVVVVVVV', 'VV..VV..VV', 'V........V']),
+
+    cake: thing([9.5, 7], ['....WW....', '....RR....', '....WW....', '.PPPPPPPP.', 'PPPWPPPWPP', 'EPEEPEEEPE', 'EEEEEEEEEE', 'LLLLLLLLLL']),
+    flameA: thing([11.5, 5.5], ['.O', 'OY', 'YY'], { line: false }),
+    flameB: thing([11.5, 5.5], ['O.', 'YO', 'YY'], { line: false }),
+    wick: thing([11.5, 4.5], ['.L', 'L.', '.L'], { opacity: 0.7, line: false }),
+    blow: thing([0, 0], ['LL..LL.', '.......', 'LLLL..L'], { opacity: 0.8, line: false }),
+
+    carpetS: thing([-2.5, 10.5], ['YYYYYYYYYYYYr..', 'RRRRRRRRRRRRRr.', 'YYYYYYYYYYYYr..'], { back: true }),
+    carpetM: thing([-2.5, 10.5], ['YYYYYYYYYYYYYYYYYYYYYYYr..', 'RRRRRRRRRRRRRRRRRRRRRRRRr.', 'YYYYYYYYYYYYYYYYYYYYYYYr..'], { back: true }),
+    carpetL: thing([-2.5, 10.5], ['Y'.repeat(34), 'R'.repeat(34), 'Y'.repeat(34)], { back: true }),
+    sceptre: held([10, -1.5], ['..YYYY.', '.YRRRRY', '.YRPRRY', '.YRRRRY', '..YYYY.', '...YY..', '...YY..', '...YY..', '...YY..', '...YY..', '@@@YY..', '@@@YY..', '...YY..', '...yy..']),
+  });
+
+  return { PARTS, CLIPS: Object.freeze([]) };
+});
+
+// ---- bit-acts-art-body.js
+;((root, factory) => {
+  'use strict';
+  const node = typeof module === 'object' && module.exports;
+  const mod = factory(node ? require('./bit-acts-kit.js') : root.Xenon.bitActsKit);
+  if (node) module.exports = mod;
+  else if (root.Xenon.bit?.addPack) root.Xenon.bit.addPack(mod);
+  else {
+    root.Xenon.bitPacks = root.Xenon.bitPacks || [];
+    root.Xenon.bitPacks.push(mod);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, (kit) => {
+  'use strict';
+
+  const { thing, held, plain } = kit;
+
+  /* The things in the acts of what Bit wears on its face, neck, back and feet (bit-acts-body.js). Drawings only. */
+
+  const ON_IT = { line: false }; // a detail on another thing, which has the outline
+  const BEHIND = { back: true };
+  const CAPE = { inks: Object.freeze({ A: 'accent' }), back: true };
+  const WATER = { line: false }; // on a light ground an outline around each drop would be all one sees
+
+  const PARTS = Object.freeze({
+    // Its sum on the board, line after line, and the light on its lenses when it comes out.
+    board: thing([9.5, -1], [
+      'NNNNNNNNNN', ...Array(12).fill('NggggggggN'), 'NNNNNNNNNN', '.N......N.', '.N......N.', '.N......N.', '.N......N.', '.N......N.', '.N......N.', '.N......N.', 'N........N', 'N........N', 'N........N',
+    ], BEHIND),
+    sum1: thing([10, 0], ['W.W..W..', '.W..WWW.', 'W.W..W..'], { ...ON_IT, back: true }),
+    sum2: thing([10, 2], ['WW.WW.W.', '.WWW..WW', 'WW.WW.W.'], { ...ON_IT, back: true }),
+    sum3: thing([10, 3.5], ['.PP..PP.', 'PPPPPPPP', '.PPPPPP.', '...PP...'], { ...ON_IT, back: true }),
+    chalk: thing([0, 0], ['WW', 'WW'], ON_IT),
+    lensShine: thing([3, 3.5], ['IIIWI..IIIWI', 'IIWII..IIWII', 'IWIII..IWIII', 'WIIIW..WIIIW', 'IIIWI..IIIWI', 'IIWII..IIWII'], ON_IT),
+
+    bigLens: held([4.5, 1.5], [
+      '....YYYYYY....', '..YYYWWWWYYY..', '.YYWWWWWWWWYY.', '.YWWWWWWWWWWY.', 'YYWWWWWWWWWWYY', 'YWWWWWWWWWWWWY', 'YWWWWWWWWWWWWY', 'YWWWWWWWWWWWWY', 'YYWWWWWWWWWWYY', '.YWWWWWWWWWWY.', '.YYWWWWWWWWYY.', '..YYYWWWWYYY..', '....yyyyyy....',
+    ]),
+    footprint: plain('#a4673a', [[0, 0, 1, 0.5], [1.5, 0.5, 1, 0.5]]),
+    ladybug: thing([0, 0], ['..KKK..', '.RRKRR.', 'RKRKRKR', 'RRRKRRR', '.K.K.K.']),
+    ladybugFly: thing([0, 0], ['WW...WW', '.WWKWW.', '.RRKRR.', 'RKRKRKR', '.RRKRR.']),
+
+    // The scarf caught by the wind, its long tail in two places.
+    scarfWindA: held([-2.5, 7], [
+      '........RRW............WRR', '........RRWW..........WWRR', 'RRWWR...RRWWR........RWWRR', 'RRWWRRRRWRRWWRRRRWWRRRRWWR', '.rwwrrWWRrwwrrrrwwrrrrwwr.', '.....rwwrr................',
+    ]),
+    scarfWindB: held([-2.5, 7], [
+      '........RRW............WRR', '........RRWW..........WWRR', '...RRWWRRRWWR........RWWRR', '.RRRRWWRWRRWWRRRRWWRRRRWWR', 'WWRRrwwrRrwwrrrrwwrrrrwwr.', 'WWrr......................',
+    ]),
+    scarfUp: held([1.5, 6], [
+      '.RRWWRRRRWWRRRRWWR.', 'RRRWWRRRRWWRRRRWWRR', 'RRRWWRRRRWWRRRRWWRR', 'rrrwwrrrrwwrrrrwwrr', 'RRRWWRRRRWWRRRRWWRR', 'rrrwwrrrrwwrrrrwwrr', '............RRWW...', '............RRWW...', '............WWRR...',
+    ]),
+    leaf: thing([0, 0], ['.OO', 'OoO', 'oO.'], ON_IT),
+    windLong: plain('#c3ccd8', [[0, 0, 4, 0.5]], { back: true, opacity: 0.75 }),
+    windShort: plain('#c3ccd8', [[0, 0, 2, 0.5]], { back: true, opacity: 0.55 }),
+
+    // The bow tie turning like a propeller, faster than one can see.
+    bowUp: held([4.5, 7], ['.RRRR.', 'RPRRRR', '.RRRR.', '..HH..', '..HH..', '.RRRR.', 'RRRRPR', '.RRRR.']),
+    bowDiagA: held([3.5, 7.5], ['RRR.......', 'RPRRR.....', 'RRRRHH....', '...RHHRRRR', '.....RRRPR', '.......RRR']),
+    bowDiagB: held([3.5, 7.5], ['.......RRR', '.....RRRPR', '...RHHRRRR', 'RRRRHHR...', 'RPRRR.....', 'RRR.......']),
+    bowBlur: held([2.5, 7], ['.....RRRR.....', '..RRRPPPPRRR..', '.RPPRRRRRRPPR.', 'RPRRRRHHRRRRPR', 'RPRRRRHHRRRRPR', '.RPPRRRRRRPPR.', '..RRRPPPPRRR..', '.....RRRR.....'], { opacity: 0.85 }),
+
+    podium: thing([-2.5, 9], [
+      '......YYYYYYYYYYYYYYYYYYYYYY......', '......WWWWWWWWWWYYWWWWWWWWWW......', 'LLLLLLWWWWWWWWWYYYWWWWWWWWWWTTTTTT', 'LLLLLLWWWWWWWWWWYYWWWWWWWWWWTTTTTT',
+    ], BEHIND),
+    beamL: plain('#ffd44f', [[-2, -4, 1, 1], [-1.5, -3, 2, 1], [-1, -2, 2.5, 1], [-0.5, -1, 3, 1]], { back: true, opacity: 0.35 }),
+    beamR: plain('#ffd44f', [[13, -4, 1, 1], [11.5, -3, 2, 1], [10.5, -2, 2.5, 1], [9.5, -1, 3, 1]], { back: true, opacity: 0.35 }),
+    paperR: plain('#ee4b52', [[0, 0, 1, 0.5]]), paperY: plain('#ffd44f', [[0, 0, 0.5, 1]]), paperB: plain('#4f8ff0', [[0, 0, 1, 0.5]]), paperG: plain('#62c96b', [[0, 0, 0.5, 1]]),
+
+    // On its way: trees going by, and the flag of the top.
+    pine: thing([0, 0], ['...GG...', '..GGGG..', '..gGGG..', '.GGGGGG.', '..GGGG..', '.gGGGGG.', 'GGGGGGGG', '.gGGGGG.', 'gGGGGGGG', 'GGGGGgGG', '...NN...', '...NN...', '...NN...', '...NN...', '...NN...'], BEHIND),
+    bush: thing([0, 0], ['..GGG.GG..', '.GGgGGGGG.', 'GGGGGGgGGG', 'GgGGGGGGGG']),
+    peak: thing([-2.5, 9], [
+      '..........LLLLLLLLLLLLLL..........', '.......LLLLLWWLLLLLWWLLLLLL.......', '....LLLLSLLLLLLLLSLLLLLLLSLLLL....', 'LLLLLSLLLLLLSLLLLLLLLLSLLLLLLLLLLL',
+    ], BEHIND),
+    flagA: thing([11, 0], ['N.......', 'NRRRR...', 'NRRRRRR.', 'NRRWWRR.', 'NRRRRRR.', 'NRRRRR..', ...Array(12).fill('N.......')], BEHIND),
+    flagB: thing([11, 0], ['N.......', 'NRRR....', 'NRRRRR..', 'NRWWRRR.', 'NRRRRRR.', 'N.RRRRR.', ...Array(12).fill('N.......')], BEHIND),
+
+    finish: thing([11.5, -1], ['KKWWKK', 'WWKKWW', 'KKWWKK', 'WWKKWW', ...Array(20).fill('LL....')], BEHIND),
+    tapeA: held([1.5, 6.5], ['WW..............WW', 'WWWWWWWWWWWWWWWWWW', 'RRRRRRRRRRRRRRRRRR'], ON_IT),
+    tapeB: thing([9.5, 6.5], ['WWWW', 'WWWW', 'RRRR'], ON_IT),
+    speed: plain('#c3ccd8', [[0, 0, 2.5, 0.5], [0.5, 1.5, 1.5, 0.5]], { opacity: 0.8 }),
+
+    crackS: thing([3.5, 11], ['..S..S.S..', '...SS.S...']),
+    crackL: thing([-2, 11], ['S..S.SS...SS..S..S.SS..SS...SS.S', '.SS.S..SSS..SS.SS.S..SS..SSS..S.']),
+    stone: thing([0, 0], ['.LL.', 'LLLS', 'SSSS']),
+    hill: thing([10, 9.5], ['...nnnn..', '.nnnNnnn.', 'nnNnnnNnn']),
+    mole: thing([10.5, 6], ['..SSSS.', '.SSSSSS', '.SKSSKS', '.SSPPSS', 'WSSSSSS', '.SSWWSS', '.SSSSSS']),
+    moleUp: thing([10.5, 7.5], ['..SSSS.', '.SSSSSS', '.SKSSKS', '.SSPPSS']),
+
+    // The rope over its head in two places, thrown, and what it catches.
+    lassoA: thing([0.5, -5], ['....TTTTTTTTTTTT......', '..TT............TT....', '.TT..............TT...', '...TTTTTTTTTTTTTT.....', '.................TT...', '..................TT..', '...................T..', '...................TT.'], ON_IT),
+    lassoB: thing([0.5, -5], ['......TTTTTTTTTTTT....', '....TT............TT..', '...TT..............TT.', '.....TTTTTTTTTTTTTT...', '..................TT..', '...................T..', '...................T..', '...................TT.'], ON_IT),
+    lassoTight: thing([10, 4], ['......TTTT', 'TTTTTTTTTT', '......TTTT'], ON_IT),
+    cactus: thing([10.5, 1.5], ['...PP...', '..GGGG..', '..GgGG..', 'G.GGGG..', 'G.GGgG.G', 'G.GGGG.G', 'GGGgGG.G', '..GGGGGG', '..GGGG..', '..GgGG..', '..GGGG..', '..GGgG..', '..GGGG..', '..GGGG..', '..GgGG..', '..GGGG..', '..GGGG..', 'TTTTTTTT', 'tttttttt']),
+    cactusEyes: thing([11.5, 3], ['K..K', '....', '.KK.'], ON_IT),
+
+    yarnA: thing([0, 0], ['..VVVV..', '.VvVVVV.', 'VVVvVVvV', 'VVVVvVVV', 'VvVVVvVV', 'VVvVVVVV', '.VVvVVV.', '..VVVV..']),
+    yarnB: thing([0, 0], ['..VVVV..', '.VVVvVV.', 'VvVVVVvV', 'VVvVVVVV', 'VVVvVVVv', 'VVVVvVVV', '.VvVVVV.', '..VVVV..']),
+    thread: plain('#9268e0', [[-2.5, 10.5, 4, 0.5], [1, 11, 5, 0.5], [6, 10.5, 4, 0.5]]),
+    tangle: held([1.5, 4.5], ['V.................', '.VVV..........VVVV', '....VVVVV..VVVV...', '.........VV.......', '......VVV..VVVVVVV', 'VVVVVV............', '..................', '.VVVVVVVVVVVVVVVV.', 'V................V'], ON_IT),
+    ringL: plain('#ffd44f', [[3.5, 10, 0.5, 1], [3, 9.5, 0.5, 0.5]], { attach: true }),
+    ringR: plain('#ffd44f', [[8, 10, 0.5, 1], [8.5, 9.5, 0.5, 0.5]], { attach: true }),
+
+    papers: thing([9.5, 8.5], ['WWWWWWWWWW', 'wwwwwwwwww', 'WWWWWWWWWW', 'wwwwwwwwww', 'WWWWWWWWWW']),
+    page: thing([9.5, 7.5], ['WWWWWWWWWW', 'WSSSSSSWWW'], ON_IT),
+    pageOk: thing([9.5, 5], ['WWWWWWWWWW', 'WSSSSSWWWW', 'WWWWWWWWWW', 'WSSSWWRRWW', 'WWWWWRWWRW', 'WSSSWRWWRW', 'WWWWWWRRWW', 'WWWWWWWWWW']),
+    stamp: thing([0, 0], ['..NN..', '..NN..', '..NN..', '.NNNN.', 'RRRRRR', 'RRRRRR']),
+
+    // The slippers on their own: two rabbits that hop.
+    bunny: thing([0, 0], ['.PP..PP.', '.PH..HP.', '.PH..HP.', 'PHHHHHHP', 'HHKHHKHH', 'HHHPPHHH', 'PPPPPPPP']),
+
+    palm: thing([9, -4], [
+      '..GGG..GGG.', '.GGGGGGGGGG', 'GGgGGGGgGGG', 'G..GGNNGG.G', 'G.GG.NN.GG.', '..G..NN..G.', '....NNn....', '....NN.....', '....NNn....', '....NN.....', '...NNn.....', '...NN......', ...Array(9).fill(['...NNn.....', '...NN......']).flat(),
+    ], BEHIND),
+    sun: thing([-2.5, -4.5], ['..YYYY..', '.YYYYYY.', 'YYYYYYYY', 'YYYYYYYY', 'YYYYYYYY', '.YYYYYY.', '..YYYY..'], BEHIND),
+    seaA: thing([-2.5, 9.5], ['..WW......WW......WW......WW......', 'CCCCCC..CCCCCC..CCCCCC..CCCCCC..CC', 'CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC', 'cccccccccccccccccccccccccccccccccc'], BEHIND),
+    seaB: thing([-2.5, 9.5], ['......WW......WW......WW......WW..', 'CC..CCCCCC..CCCCCC..CCCCCC..CCCCCC', 'CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC', 'cccccccccccccccccccccccccccccccccc'], BEHIND),
+
+    // The cape in the wind, blown behind Bit, and tied at its neck.
+    capeA: thing([-2.5, 3], [
+      '.........AAAAA',
+      '......AAAAAAAA',
+      '..AAAAAAAAAAAA',
+      'AAAAAAAAAAAAAA',
+      'AAAAAAAAAAAAAA',
+      '.AAAAAAAAAAAAA',
+      '...AAAAAAAAAAA',
+      '.AAAAAAAAAAAAA',
+      'AAAAAAAAAAAAAA',
+      'AA.AAAAAAAAAAA',
+      '.....AAAAAAAAA',
+    ], CAPE),
+    capeB: thing([-2.5, 3], [
+      '.........AAAAA',
+      '.......AAAAAAA',
+      '....AAAAAAAAAA',
+      '..AAAAAAAAAAAA',
+      '.AAAAAAAAAAAAA',
+      'AAAAAAAAAAAAAA',
+      'AAAAAAAAAAAAAA',
+      '.AAAAAAAAAAAAA',
+      '...AAAAAAAAAAA',
+      '..AAAAAAAAAAAA',
+      '.AAA..AAAAAAAA',
+      '........AAAAAA',
+    ], CAPE),
+    capeFoldA: Object.freeze({ fill: '#0d1117', cells: [[-1.5, 5.5, 4, 0.5], [0, 6, 2.5, 0.5], [-1, 7.5, 3.5, 0.5]], attach: false, back: true, opacity: 0.3 }),
+    capeFoldB: Object.freeze({ fill: '#0d1117', cells: [[-0.5, 4.5, 3, 0.5], [-1.5, 6.5, 4, 0.5], [0.5, 7, 2, 0.5]], attach: false, back: true, opacity: 0.3 }),
+    capeTie: held([2, 8], [
+      'AAAAAAAAAAAAAAAA',
+      '.AAAAAAYYAAAAAA.',
+      '.......YY.......',
+    ], { inks: Object.freeze({ A: 'accent', Y: '#ffd44f' }) }),
+    puddle: thing([-1, 10.5], [
+      '....cCCCCCCCCCCCCCCCCCCc....',
+      '..cCCWWWCCCCCCCCCCCCWWCCCc..',
+      '....cccccccccccccccccccc....',
+    ], { back: true }),
+    splashLow: thing([-2.5, 8], [
+      '....C........................C....',
+      '..C...C....................C...C..',
+      '.....CWC..................CWC.....',
+      '...C..CCC................CCC..C...',
+      '......CCCC..............CCCC......',
+      '.......CCCC............CCCC.......',
+    ], WATER),
+    splashHigh: thing([-2.5, 5], [
+      '...C..........................C...',
+      '.......C..................C.......',
+      '.C...........................C....',
+      '.....C.CC................CC.C.....',
+      '..C...CWC................CWC...C..',
+      '......CWC................CWC......',
+      'C....CCWCC..............CCWCC....C',
+      '...C..CCCC..............CCCC..C...',
+      '.......CCCC............CCCC.......',
+      '......CCCCC............CCCCC......',
+      '........CCCC..........CCCC........',
+    ], WATER),
+    splashEnd: thing([-2.5, 9], [
+      'C...C........................C...C',
+      '..C...C....................C...C..',
+      '....C...C................C...C....',
+    ], WATER),
+    rain: Object.freeze({ fill: '#7dd3fc', cells: [[0, 0, 0.5, 1.5]], attach: false, back: true, opacity: 0.85 }),
+  });
+
+  return { PARTS, CLIPS: Object.freeze([]) };
+});
+
+// ---- bit-acts-art-hand.js
+;((root, factory) => {
+  'use strict';
+  const node = typeof module === 'object' && module.exports;
+  const mod = factory(node ? require('./bit-acts-kit.js') : root.Xenon.bitActsKit);
+  if (node) module.exports = mod;
+  else if (root.Xenon.bit?.addPack) root.Xenon.bit.addPack(mod);
+  else {
+    root.Xenon.bitPacks = root.Xenon.bitPacks || [];
+    root.Xenon.bitPacks.push(mod);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, (kit) => {
+  'use strict';
+
+  const { thing, held, plain, own } = kit;
+
+  /* The things in the acts of what Bit holds, rides and lives in (bit-acts-hand.js). Drawings only. */
+
+  const button = (ink) => thing([0, 0], [`.${ink}${ink}.`, `${ink}W${ink}${ink}`, `${ink.repeat(4)}`, `.${ink}${ink}.`]);
+  const ON_IT = { line: false }; // a detail on another thing, which has the outline
+  const BEHIND = { back: true };
+  const scoop = (ink, light) => thing([0, 0], [`..${ink.repeat(4)}..`, `.${ink}${light}${ink.repeat(4)}.`, ink.repeat(8), ink.repeat(8), `.${ink.repeat(6)}.`]);
+
+  const PARTS = Object.freeze({
+    camera: own('camera'), book: own('book'), lollipop: own('lollipop'),
+    cookie: thing([0, 0], ['.TTTT.', 'TTnTTT', 'TTTTnT', 'TnTTTT', 'TTTnTT', '.TTTT.']),
+    cookieBit: thing([0, 0], ['.TTT..', 'TTnT..', 'TTTT..', 'TnTTTT', 'TTTnTT', '.TTTT.']),
+    cookieHalf: thing([0, 0], ['TTnTTT', 'TTTTnT', '.TTTT.']),
+    splashMug: thing([10, 1], ['..n..n..', 'n...n..n', '..nn.n..', '.nnnnn..'], ON_IT),
+    ripple: thing([10.5, 3.5], ['..nn.', 'nnnnn'], ON_IT),
+
+    // The camera at its eye, the flash, and the picture that comes out and clears up.
+    cameraUp: held([3, 3], [
+      '...LLLL..RR...', 'SSSSSSSSSSSSSS', 'KKKKKLLLLKKKKK', 'KKKKLccccLKKKK', 'KKKLcCWcccLKKK', 'KKKLcWccccLKKK', 'KKKKLccccLKKKK', 'KKKKKLLLLKKKKK', 'SSSSSSSSSSSSSS',
+    ]),
+    flash: plain('#ffffff', [[5.5, -1.5, 1, 2], [0, 4.5, 2, 1], [10, 4.5, 2, 1], [1, 0.5, 1.5, 1.5], [9.5, 0.5, 1.5, 1.5]], { opacity: 0.95 }),
+    flashAll: plain('#ffffff', [[-2.5, -4.5, 17, 16]], { opacity: 0.6, line: false }),
+    photo: held([9.5, 2], ['WWWWWWWWWW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WWWWWWWWWW', '@WWWWWWWWW', '@WWWWWWWWW']),
+    photoMid: thing([10, 2.5], ['IIIIIIII', 'IIILLIII', 'IILLLLII', 'IILLLLII', 'IILLLLII', 'IIILLIII'], ON_IT),
+    photoBit: thing([10, 2.5], ['IIIYIIII', 'II@@@@II', 'I@K@@K@I', 'I@@@@@@I', 'I@@KK@@I', 'II@II@II'], ON_IT),
+
+    lolly2: held([10, 1.5], ['.RRRR.', 'RWWWWR', 'RWRRWR', 'RWRWWR', 'RWWRRR', '.RRRR.', '..WW..', '..WW..', '..WW..', '@@WW..', '@@WW..', '..WW..', '..ww..']),
+    lolly3: held([10, 2.5], ['..RR..', '.RWWR.', '.RWRR.', '..RR..', '..WW..', '..WW..', '..WW..', '@@WW..', '@@WW..', '..WW..', '..ww..']),
+    lollyStick: held([10, 4.5], ['..WW..', '..WW..', '..WW..', '@@WW..', '@@WW..', '..WW..', '..ww..']),
+    lick: plain('#ff8fa3', [[7, 7.5, 2, 1], [8.5, 7, 1, 1]], { attach: true }),
+
+    // What stands up out of an open book.
+    castleS: thing([2.5, 5.5], ['L..LL....LL..L', 'LLLLL....LLLLL', 'LLLLLLLLLLLLLL', 'LLKKLLnnLLKKLL', 'LLLLLLnnLLLLLL']),
+    castleL: thing([2.5, 1], [
+      '.RR........RR.', '.RRR......RRR.', '.K..........K.', 'L.L.L.LL.L.L.L', 'LLLLL.LL.LLLLL', 'LLLLLLLLLLLLLL', 'LKLLLLLLLLLLKL', 'LKLLLLKKLLLLKL', 'LLLLLLKKLLLLLL', 'SLLLLLLLLLLLLS', 'SLLLLnnnnLLLLS', 'SLLLnnnnnnLLLS', 'SLLLnnnnnnLLLS', 'SLLLnnnnnnLLLS',
+    ]),
+    dragonA: thing([0, 0], ['..GG......', 'GGKG..gg..', 'GGGGgggg..', '...GGgg..G', '...GGGGGGG', '...G..G...']),
+    dragonB: thing([0, 0], ['..GG......', 'GGKG......', 'GGGG......', '...GGGG..G', '...GgggGGG', '...Gggg...']),
+    fire: thing([0, 0], ['O.OO.', '.OYYO', 'O.OO.'], ON_IT),
+
+    guitarPlay: held([-1, 5], [
+      '.........................NNN', '......................NNnNNN', '.rr..rr............NNnNN....', 'rRRrrRRr........NNnNN.......', 'rRRRRRRRr....NNnNN..........', 'RRWWWRRRRrNNnNN.............', 'RRWKKKKKKKnNN...............', 'RRWWWRRRRr..................', 'rRRRRRRRr...................', 'rRRrrRRr....................', '.rr..rr.....................',
+    ]),
+    amp: thing([10.5, 6.5], ['KKKKKKKK', 'KRKYKYKK', 'KKKKKKKK', 'KSSSSSSK', 'KSssssSK', 'KSsLLsSK', 'KSssssSK', 'KSSSSSSK', 'KKKKKKKK'], BEHIND),
+    ampLoud: thing([10.5, 6.5], ['KKKKKKKK', 'KRKYKYKK', 'KSSSSSSK', 'SSssssSS', 'SssLLssS', 'SssLLssS', 'SSssssSS', 'KSSSSSSK', 'KKKKKKKK'], BEHIND),
+    bolt: thing([0, 0], ['..YYY', '.YYY.', 'YYYY.', '..YY.', '.YY..', '.Y...']),
+
+    pumpkinLit: held([10, 3.5], ['....gg..', '...gG...', '.oOooOo.', 'oOoOOoOo', 'OYOOOOYO', 'OYYOOYYO', 'OOOOOOOO', 'OYOYYOYO', 'oOYYYYOo', '.oOooOo.']),
+    glow: plain('#ffd44f', [[10.5, 3, 3, 1], [9.5, 4, 5, 1], [9, 5, 5.5, 2.5], [9.5, 7.5, 5, 1], [10.5, 8.5, 3, 0.5]], { back: true, opacity: 0.3 }),
+    ghostS: thing([0, 0], ['.WW.', 'WWWW', 'WKKW', 'WWWW', 'W.WW'], { opacity: 0.9 }),
+    ghostA: thing([0, 0], ['..WWWW..', '.WWWWWW.', 'WWKWWKWW', 'WWKWWKWW', 'WWWWWWWW', 'WWWKKWWW', 'WWWWWWWW', 'WWWWWWWW', 'WW.WW.WW'], { opacity: 0.9 }),
+    ghostB: thing([0, 0], ['..WWWW..', '.WWWWWW.', 'WWKWWKWW', 'WWKWWKWW', 'WWWWWWWW', 'WWWKKWWW', 'WWWWWWWW', 'WWWWWWWW', '.WW..WW.'], { opacity: 0.9 }),
+    nightMoon: thing([-2.5, -4.5], ['..YYYY..', '.YYYYYY.', 'YYYYyYYY', 'YYyYYYYY', 'YYYYYYYY', '.YYYYYY.', '..YYYY..'], BEHIND),
+
+    cone: held([10, 5], ['EEEEEEEE', '.tTtTtT.', '@@TtTt..', '@@tTtT..', '...Tt...', '...tT...', '...t....']),
+    scoopP: scoop('P', 'H'), scoopG: scoop('G', 'W'), scoopE: scoop('E', 'W'), scoopC: scoop('C', 'W'),
+    meltP: held([3, 1], ['..PPPPPPPP..', '.PPHPPPPPPP.', 'PPHPPPPPPPPP', 'PPPPPPPPPPPP', 'PP.PPP.PP.PP', '.P..P...P...']),
+
+    // Outside its home at night: the fire, a sweet on a stick, smoke from the chimney.
+    logs: thing([9.5, 9.5], ['.NN....NN.', '..NNNNNN..', 'NNNnnnnNNN']),
+    fireA: thing([10.5, 5.5], ['...O....', '..OO..O.', '..OYO.O.', '.OOYYOO.', '.OYYYYO.', 'OOYWWYO.', 'OYYWWYYO', '.OYYYYO.']),
+    fireB: thing([10.5, 5.5], ['....O...', '.O..OO..', '.O.OYO..', '.OOYYOO.', '.OYYYYO.', '.OYWWYOO', 'OYYWWYYO', '.OYYYYO.']),
+    marshRaw: held([9.5, 4], ['....WWW', '....WWW', '...nWWW', '..nn...', '.nn....', '@n.....', '@......']),
+    marshDone: held([9.5, 4], ['....EEE', '....TET', '...nTTT', '..nn...', '.nn....', '@n.....', '@......']),
+    chimneySmoke: thing([0, 0], ['.LL.', 'LLLL', '.LL.'], { opacity: 0.7, line: false, back: true }),
+
+    // Down the slope: the ground, a bump, the snow it throws up.
+    slope: thing([-2.5, 11], ['W'.repeat(34), 'I'.repeat(34)], BEHIND),
+    bump: thing([0, 0], ['....WWWW....', '..WWWWWWWW..', 'WWWWWWWWWWWW'], BEHIND),
+    snowPine: thing([0, 0], ['...WW...', '..WWWW..', '..GGGG..', '.WWWWWW.', '..GGGG..', '.WGGGGW.', 'WWWWGGWW', '.gGGGGg.', 'gGGGGGGg', '...NN...', '...NN...', '...NN...'], BEHIND),
+    spray: thing([-2.5, 8.5], ['W....W..', '..W.....', 'W..WW.W.', '..WWW.WW', 'WWWWWWWW'], ON_IT),
+
+    actBalloon: own('balloon'),
+    cloud: thing([0, 0], [
+      '....WWWW......',
+      '..WWWWWWWW.WW.',
+      'WWWWWWWWWWWWWW',
+      '.wwwwwwwwwwww.',
+    ]),
+    cloudFar: thing([0, 0], [
+      '..WWWW...',
+      'WWWWWWWWW',
+      '.wwwwwww.',
+    ], { back: true, opacity: 0.6, line: false }),
+    popY: button('Y'), popG: button('G'), popR: button('R'), popB: button('B'),
+    trophy: held([10, -1.5], [
+      '.YYYYYYY.',
+      'YYWYYYYyY',
+      'Y.WYYYy.Y',
+      'YYWYYYyYY',
+      '..YYYYy..',
+      '...YYy...',
+      '....y....',
+      '...YYy...',
+      '..NNNNN..',
+      '..nnnnn..',
+    ]),
+  });
+
+  return { PARTS, CLIPS: Object.freeze([]) };
+});
+
+// ---- bit-acts-head.js
+;((root, factory) => {
+  'use strict';
+  const node = typeof module === 'object' && module.exports;
+  const mod = factory(node ? require('./bit-acts-kit.js') : root.Xenon.bitActsKit);
+  if (node) module.exports = mod;
+  else if (root.Xenon.bit?.addPack) root.Xenon.bit.addPack(mod);
+  else {
+    root.Xenon.bitPacks = root.Xenon.bitPacks || [];
+    root.Xenon.bitPacks.push(mod);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, (kit) => {
+  'use strict';
+
+  const { F, times, act, snowing, wind } = kit;
+
+  /* The acts of what Bit has on its head (bit-acts-kit.js says what an act is). */
+
+  // Pulls its beanie down on its eyes against the snow, looks out from under it, and it is warm again.
+  const beanieAt = (ms, down, f) => F(ms, { ...f, takes: ['beanie'], ex: [['hatBeanie', 0, down], ...(f.ex || [])] });
+  const beanie = act('beanie', [
+    F(300, { eyes: 'up', ex: snowing(0) }),
+    times(4, (i) => F(110, { dx: i % 2 ? 0.5 : -0.5, eyes: 'squint', mouth: 'wavy', ex: [...snowing(i + 1), ['breath', 10.5, 6, 1]] })),
+    beanieAt(130, 1.5, { eyes: 'none', mouth: 'low', ex: ['armsUp', ...snowing(5)] }),
+    beanieAt(600, 3, { eyes: 'none', mouth: 'flat', sy: 0.95, ex: ['armsUp', ...snowing(6)] }),
+    beanieAt(140, 3, { eyes: 'none', mouth: 'flat', dx: 0.5, ex: snowing(7) }),
+    beanieAt(140, 3, { eyes: 'none', mouth: 'flat', dx: -0.5, ex: snowing(8) }),
+    beanieAt(500, 1, { eyes: 'left', mouth: 'flat', ex: snowing(9) }),
+    beanieAt(500, 1, { eyes: 'right', mouth: 'flat', ex: snowing(10) }),
+    beanieAt(130, 2, { eyes: 'none', mouth: 'smile', sy: 0.92, ex: snowing(11) }),
+    F(150, { dy: -1.5, eyes: 'happy', mouth: 'grin', ex: ['armsUp', ...snowing(12)] }),
+    F(900, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: snowing(13) }),
+  ]);
+
+  // The cap goes on backwards and Bit rides its board: two pushes and a jump with it.
+  const ride = (i, ms, f) => F(ms, { dy: -1, eyes: 'right', mouth: 'grin', ...f, takes: ['cap'], ex: ['capBack', i % 2 ? 'boardA' : 'boardB', ...wind(i), ...(f?.ex || [])] });
+  const cap = act('cap', [
+    F(250, { eyes: 'up', ex: ['armR'] }),
+    F(90, { sx: 0.4, mouth: 'smile' }),
+    F(250, { eyes: 'wink', mouth: 'grin', takes: ['cap'], ex: ['capBack', 'armL'] }),
+    F(140, { dy: -2, eyes: 'down', mouth: 'low', takes: ['cap'], ex: ['capBack'] }),
+    times(5, (i) => ride(i, 130, { dx: [-0.5, 0, 0.5, 0.5, 0][i], ex: i % 2 ? ['armsOut'] : [] })),
+    ride(5, 140, { sy: 0.88, eyes: 'squint', mouth: 'flat' }),
+    ride(6, 170, { dy: -2, eyes: 'wide', ex: ['armsUp'] }),
+    ride(7, 170, { dy: -2, eyes: 'happy', ex: ['armsUp'] }),
+    ride(8, 130, { sy: 0.9, eyes: 'happy' }),
+    times(3, (i) => ride(9 + i, 130, { dx: [0.5, 0, -0.5][i], ex: i % 2 ? ['armsOut'] : [] })),
+    F(900, { dy: -1, eyes: 'wink', mouth: 'grin', cheeks: true, takes: ['cap'], ex: ['capBack', 'boardA', 'armR'] }),
+  ], { takes: ['ride'] });
+
+  // It nods off, a bubble grows at its nose with every breath, until it bursts.
+  const doze = (ms, bubble, f) => F(ms, { eyes: 'blink', mouth: 'low', tint: 'sleep', ...f, ex: ['moon', ['dot', 13, -4, 1], ['dot', 11, -1, 0.5], ...(bubble ? [bubble] : []), ...(f?.ex || [])] });
+  const nightcap = act('nightcap', [
+    F(600, { eyes: 'blink', mouth: 'yawn', sy: 1.05, tint: 'sleep', ex: ['moon', ['dot', 13, -4, 0.5]] }),
+    doze(400, '', { dy: 0.5 }), doze(400, 'snoozeS'),
+    doze(500, 'snoozeM', { sy: 1.03 }), doze(400, 'snoozeS'),
+    doze(500, 'snoozeM', { sy: 1.03 }), doze(800, 'snoozeL', { sy: 1.05 }),
+    F(120, { eyes: 'wide', mouth: 'open', dy: -1, ex: ['moon', ['drop', 8, 2, 1], ['drop', 13, 3, 1], ['drop', 12, 7, 1], ['drop', 10, 0, 1]] }),
+    F(600, { eyes: 'wide', mouth: 'open', ex: ['moon', ['exclaim', 12, -3, 1]] }),
+    F(400, { eyes: 'left', mouth: 'low', ex: ['moon'] }), F(400, { eyes: 'right', mouth: 'low', ex: ['moon'] }),
+    doze(900, '', { mouth: 'smile', ex: [['zSmall', 10, 2, 1]] }),
+  ]);
+
+  // Two lifts with the bar over its head, the second one hard.
+  const lift = (ms, y, f) => F(ms, { ...f, ex: [['barbell', 0, y], ...(f.ex || [])] });
+  const headband = act('headband', [
+    lift(350, 7.5, { eyes: 'down', mouth: 'low' }),
+    lift(180, 7.5, { dy: 1, sy: 0.9, eyes: 'squint', brows: 'angry', mouth: 'flat' }),
+    lift(160, 4.5, { eyes: 'squint', mouth: 'none', ex: ['armsOut'] }),
+    lift(500, -1, { eyes: 'happy', mouth: 'grin', ex: ['armsHigh'] }),
+    lift(180, 4.5, { sy: 0.94, eyes: 'squint', mouth: 'none', ex: ['armsOut'] }),
+    lift(200, 7.5, { dy: 1, sy: 0.9, eyes: 'squint', mouth: 'open' }),
+    lift(200, 4.5, { eyes: 'squint', brows: 'angry', mouth: 'none', ex: ['armsOut', 'sweat'] }),
+    times(6, (i) => lift(100, i % 2 ? 0 : 0.5, { dx: i % 2 ? 0.5 : -0.5, eyes: 'squint', brows: 'angry', mouth: 'wavy', ex: ['armsHigh', ['sweat', 2, i % 3, 1]] })),
+    lift(600, -1, { eyes: 'happy', mouth: 'grin', ex: ['armsHigh'] }),
+    lift(140, 7.5, { sy: 0.9, eyes: 'squint', mouth: 'open', ex: [['dust', -2, 10, 1], ['dust', 11, 10, 1]] }),
+    F(900, { eyes: 'wink', mouth: 'grin', cheeks: true, ex: [['barbell', 0, 7.5], 'armsUp'] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
+  // A bee comes for the flower: Bit does not dare to move.
+  /** @type {[number, number][]} */
+  const BEE = [[10.5, 7], [10.5, 5], [10.5, 3], [10.5, 0.5], [9.5, -2], [7.5, -3.5]];
+  const bee = (i, ms, [x, y], f) => F(ms, { ...f, ex: [[i % 2 ? 'beeA' : 'beeB', x, y], ...(f.ex || [])] });
+  const flower = act('flower', [
+    F(300, { eyes: 'right' }),
+    BEE.map((at, i) => bee(i, 160, at, { eyes: i < 3 ? 'right' : 'up', mouth: i < 2 ? 'flat' : 'low' })),
+    times(6, (i) => bee(i, 220, [7.5, -3], { eyes: i % 3 === 2 ? 'blink' : 'up', brows: 'up', mouth: 'wavy' })),
+    [...BEE].reverse().slice(0, 5).map((at, i) => bee(i, 140, at, { eyes: i < 3 ? 'up' : 'right', mouth: 'low' })),
+    F(900, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: [['twinkle', 11, -3.5]] }),
+  ]);
+
+  // It mixes: the levels rise and fall beside it, up to the drop.
+  const LEVELS = [[1, 2, 2, 1], [2, 3, 2, 3], [3, 1, 4, 2], [2, 4, 3, 3], [4, 3, 5, 2], [3, 5, 2, 4], [5, 4, 6, 3], [4, 6, 5, 5], [6, 5, 7, 4]];
+  const COLUMNS = [-2.5, -1, 11.5, 13];
+  const levels = (row) => row.map((n, k) => [`eq${n}`, COLUMNS[k], 0]);
+  const headset = act('headset', [
+    F(300, { eyes: 'right', ex: ['armR'] }),
+    LEVELS.map((row, i) => F(170, { dy: i % 2 ? 0.5 : 0, eyes: 'happy', mouth: i > 4 ? 'grin' : 'smile', ex: [...levels(row), i % 2 ? 'armL' : 'armR'] })),
+    F(350, { eyes: 'squint', mouth: 'flat', sy: 0.92, ex: levels([1, 1, 1, 1]) }),
+    times(4, (i) => F(150, { dy: i % 2 ? 0 : -1.5, eyes: 'happy', mouth: 'grin', ex: [...levels(i % 2 ? [5, 7, 6, 6] : [7, 6, 7, 7]), 'armsUp'] })),
+    F(800, { eyes: 'wink', mouth: 'grin', cheeks: true, ex: levels([2, 3, 3, 2]) }),
+  ], { takes: ['prop'] });
+
+  // The lights go round and it dances under the ball.
+  const LIGHTS = ['lightC', 'lightP', 'lightV'];
+  const floor = (i) => [i % 2 ? 'discoA' : 'discoB', ...[-2.5, 3, 8.5].map((x, k) => [LIGHTS[(k + i) % 3], x + (i % 2) * 1.5, 0])];
+  const earbuds = act('earbuds', [
+    F(300, { eyes: 'up', ex: floor(0) }),
+    times(4, (i) => F(200, { dx: i % 2 ? 1 : -1, eyes: 'happy', mouth: 'smile', ex: [...floor(i), i % 2 ? 'armR' : 'armL'] })),
+    [1, 0.4, -0.4, -1, -0.4, 0.4].map((sx, i) => F(90, { sx, eyes: 'happy', mouth: 'grin', ex: floor(i) })),
+    times(4, (i) => F(200, { dx: [1, 0, -1, 0][i], dy: i % 2 ? -1 : 0, eyes: 'shades', mouth: 'grin', ex: [...floor(i), i % 2 ? 'armsUp' : 'armsOut'] })),
+    F(1000, { eyes: 'shades', mouth: 'grin', ex: [...floor(1), 'armR'] }),
+  ], { takes: ['hand'] });
+
+  // A chest lands beside it, full of gold.
+  const COINS = [[[10, 2], [12.5, 1]], [[9.5, 0], [13, -2]], [[8.5, -2.5], [13, -4]], [[7.5, -4], [13, -2]], [[-0.5, 1], [13, 1]]];
+  const bandana = act('bandana', [
+    F(250, { eyes: 'up', ex: [['chestShut', 0, -11]] }), F(90, { eyes: 'up', ex: [['chestShut', 0, -5]] }),
+    F(120, { dy: -1.5, eyes: 'wide', mouth: 'open', ex: ['chestShut', ['dust', 7, 10, 1], ['dust', 12, 10, 0.6]] }),
+    F(500, { eyes: 'right', mouth: 'low', ex: ['chestShut'] }),
+    times(4, (i) => F(90, { eyes: 'right', ex: [['chestShut', i % 2 ? 0.5 : -0.5, 0]] })),
+    COINS.map((at, i) => F(150, { eyes: 'wide', mouth: 'open', dy: i === 1 ? -1 : 0, ex: ['chestOpen', ...at.map(([x, y]) => ['coin', x, y])] })),
+    F(900, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['chestOpen', 'armL', ['coin', -1, 1], ['twinkle', 11, 1], ['twinkle', -2, -2]] }),
+  ], { takes: ['hand', 'prop'] });
+
+  // Fishing: a long wait, a pull, and it was worth it.
+  const bucketHat = act('bucketHat', [
+    F(500, { eyes: 'right', mouth: 'whistle', ex: ['pond', 'rod', 'bobber'] }),
+    F(500, { eyes: 'right', mouth: 'whistle', ex: ['pond', 'rod', ['bobber', 0, 0.5], ['note', -2, -3, 0.8]] }),
+    F(500, { eyes: 'up', mouth: 'whistle', ex: ['pond', 'rod', 'bobber'] }),
+    F(150, { eyes: 'right', ex: ['pond', 'rod', ['bobber', 0, 1.5]] }),
+    F(400, { eyes: 'wide', mouth: 'open', ex: ['pond', 'rodBent', ['exclaim', -1, -3, 1]] }),
+    times(6, (i) => F(110, { dx: i % 2 ? -0.5 : -1, eyes: 'squint', brows: 'angry', mouth: 'wavy', ex: ['pond', 'rodBent', ['drop', 12, 8 - (i % 3), 1]] })),
+    F(130, { dy: -1.5, eyes: 'wide', mouth: 'open', ex: ['pond', 'rodCatch', 'fish', ['drop', 11, 7, 1], ['drop', 14, 8, 1]] }),
+    times(4, (i) => F(170, { eyes: 'happy', mouth: 'grin', ex: ['pond', 'rodCatch', i % 2 ? 'fish' : 'fishFlip'] })),
+    F(900, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['pond', 'rodCatch', 'fish', 'armL'] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
+  // The bow opens its wings, flies round its head and comes back.
+  const ROUND = [[0, -1], [1, -3], [3, -4], [5.5, -4], [7.5, -2.5], [8.5, 0.5], [8.5, 3], [8, 0], [6, -3.5], [3.5, -4], [1.5, -3], [0, -1]];
+  const bow = act('bow', [
+    F(300, { eyes: 'left' }), F(100, { eyes: 'up', takes: ['bow'], ex: ['bowShut'] }), F(100, { eyes: 'up' }), F(100, { eyes: 'up', takes: ['bow'], ex: ['bowShut'] }),
+    ROUND.map(([x, y], i) => F(130, { eyes: i > 3 && i < 8 ? 'right' : 'up', mouth: i ? 'smile' : 'open', takes: ['bow'], ex: [[i % 2 ? 'bowShut' : 'bowFly', x, y]] })),
+    F(130, { sy: 0.94, eyes: 'squint', mouth: 'smile' }),
+    F(900, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: [['twinkle', -2.5, -4.5]] }),
+  ]);
+
+  // It paints: the sky, the land, and itself in the middle.
+  const paint = (ms, on, [x, y], f = {}) => F(ms, { eyes: 'right', ...f, ex: ['easel', ...on, 'armROut', ['brush', x, y]] });
+  const beret = act('beret', [
+    F(400, { eyes: 'right', ex: ['easel'] }),
+    paint(170, [], [10.5, 2]), paint(170, ['paintSky'], [12, 2.5]), paint(170, ['paintSky'], [10.5, 3]),
+    paint(170, ['paintSky'], [11, 4]), paint(170, ['paintSky', 'paintLand'], [12, 4.5]), paint(170, ['paintSky', 'paintLand'], [10.5, 5]),
+    F(600, { eyes: 'up', mouth: 'low', ex: ['easel', 'paintSky', 'paintLand', ['question', -1.5, -4, 1]] }),
+    times(4, (i) => paint(130, ['paintSky', 'paintLand', ...(i > 1 ? ['paintBit'] : [])], [11 + (i % 2), 3 + (i % 3) * 0.5], { eyes: 'squint' })),
+    F(500, { eyes: 'right', mouth: 'smile', ex: ['easel', 'paintSky', 'paintLand', 'paintBit'] }),
+    F(1000, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['easel', 'paintSky', 'paintLand', 'paintBit', 'armL', ['twinkle', 12, -2]] }),
+  ], { takes: ['hand', 'prop'] });
+
+  // A little cloud waters the sprout, and it blooms.
+  const watered = (i) => [['rainCloud', 0.5, -5], ['rain', 1.5, -2.5 + (i % 2), 1], ['rain', 4.5, -2 + ((i + 1) % 2), 1]];
+  const seedling = act('seedling', [
+    F(200, { eyes: 'left', ex: [['rainCloud', -2.5, -5, 0.6]] }), F(200, { eyes: 'up', ex: [['rainCloud', -1, -5]] }),
+    times(5, (i) => F(180, { eyes: 'up', mouth: 'low', ex: watered(i) })),
+    F(180, { eyes: 'up', ex: [['rainCloud', 5, -5, 0.8]] }), F(180, { eyes: 'up', ex: [['rainCloud', 9.5, -5, 0.4]] }),
+    times(4, (i) => F(100, { dx: i % 2 ? 0.5 : -0.5, eyes: 'up', mouth: 'flat' })),
+    F(400, { sy: 0.94, eyes: 'up', mouth: 'open', takes: ['seedling'], ex: ['plantMid'] }),
+    F(140, { sy: 0.9, eyes: 'squint', takes: ['seedling'], ex: ['plantMid'] }),
+    F(500, { eyes: 'wide', mouth: 'open', takes: ['seedling'], ex: ['plantBig'] }),
+    F(1100, { eyes: 'happy', mouth: 'grin', cheeks: true, takes: ['seedling'], ex: ['plantBig', 'armsUp'] }),
+  ]);
+
+  // Goggles down, contact: it takes off in a little plane.
+  const flown = (i, ms, f) => F(ms, { eyes: 'none', mouth: 'grin', noShadow: true, ...f, takes: ['goggles'], ex: [...wind(i), ['gogglesOn', 0, 3], i % 2 ? 'planeA' : 'planeB', ...(f.ex || [])] });
+  const PLANE = [[-1, 0], [-1.5, 0.5], [-2, 0.5], [-2, 0], [-1.5, 0], [-1.5, 0.5], [-2, 0.5], [-2, 0], [-1.5, 0], [-1, 0]];
+  const goggles = act('goggles', [
+    F(300, { eyes: 'up', ex: ['armsUp'] }),
+    F(350, { eyes: 'none', mouth: 'smile', takes: ['goggles'], ex: [['gogglesOn', 0, 3], 'armsUp'] }),
+    times(4, (i) => F(110, { eyes: 'none', mouth: 'smile', dy: i % 2 ? -0.5 : -1, takes: ['goggles'], ex: [['gogglesOn', 0, 3], i % 2 ? 'planeA' : 'planeB', ['dust', -2.5, 10, 0.8]] })),
+    PLANE.map(([dy, dx], i) => flown(i, 160, { dy, dx, ex: [['cloud', 7.5 - i * 1.1, 9.5, i ? 0.9 : 0.4]] })),
+    F(150, { eyes: 'none', mouth: 'smile', sy: 0.92, takes: ['goggles'], ex: [['gogglesOn', 0, 3]] }),
+    F(900, { eyes: 'wink', mouth: 'grin', cheeks: true, ex: ['armR'] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
+  // Presents jump out of the sack and pile up on the other side.
+  const ARC = [[1, 3], [4, -3.5], [8, -4], [11, 1]];
+  const tossed = (n, box, to) => ARC.map(([x, y], i) => F(110, {
+    eyes: ['left', 'up', 'up', 'right'][i], mouth: 'smile', ex: ['sack', ...PILE.slice(0, n), [box, x, y], ...snowing(n * 4 + i), i < 2 ? 'armL' : 'armR'],
+  })).concat(F(130, { eyes: 'right', mouth: 'grin', dy: -0.5, ex: ['sack', ...PILE.slice(0, n), to, ...snowing(n * 4 + 4)] }));
+  const PILE = [['boxR', 11, 8], ['boxG', 11, 5], ['boxB', 11, 2]];
+  const santaHat = act('santaHat', [
+    F(300, { eyes: 'left', ex: ['sack', ...snowing(0)] }),
+    PILE.map((to, n) => tossed(n, to[0], to)).flat(),
+    F(1000, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['sack', ...PILE, 'armsUp', ...snowing(15)] }),
+  ], { takes: ['hand', 'prop'] });
+
+  // The lights on its antlers go on in turn, and then its nose.
+  const antlers = act('antlers', [
+    F(300, { eyes: 'up' }),
+    times(6, (i) => F(200, { dy: i % 2 ? 0.5 : 0, eyes: 'happy', mouth: 'smile', ex: [i % 2 ? 'lightsA' : 'lightsB', ...snowing(i)] })),
+    F(400, { eyes: 'down', mouth: 'low', ex: ['lightsA', ...snowing(6)] }),
+    times(4, (i) => F(110, { eyes: 'wide', mouth: 'low', ex: ['lightsB', ...(i % 2 ? ['noseGlow', 'redNose'] : []), ...snowing(7)] })),
+    times(4, (i) => F(200, { dy: i % 2 ? 0 : -1, eyes: 'happy', mouth: 'low', ex: [i % 2 ? 'lightsA' : 'lightsB', 'noseGlow', 'redNose', ...snowing(8 + i)] })),
+    F(1100, { eyes: 'wink', mouth: 'low', ex: ['lightsA', 'lightsB', 'noseGlow', 'redNose', ...snowing(12)] }),
+  ]);
+
+  // It stirs its brew: a puff, and a bat flies out.
+  const stir = (i, f) => F(170, { eyes: 'right', mouth: 'smile', ...f, ex: ['cauldron', ['ladle', i % 2 ? 0.5 : 0, 0], ['brew', 10 + (i % 3), 4 - (i % 2) * 1.5, 1], ['brew', 12.5 - (i % 2), 5 - (i % 3), 0.7]] });
+  const BAT = [[9, 1], [7, -2], [4, -4.5], [1, -4], [-2, -2], [-2.5, -4.5]];
+  const witchHat = act('witchHat', [
+    times(6, (i) => stir(i, {})),
+    F(300, { eyes: 'wide', mouth: 'low', ex: ['cauldron', 'ladle', ['brew', 10, 3, 1], ['brew', 12, 2, 1], ['brew', 11, 4.5, 1]] }),
+    F(130, { dy: -1.5, eyes: 'wide', mouth: 'open', ex: ['cauldron', ['smoke', 9.5, 3], ['smoke', 11, 1]] }),
+    F(130, { eyes: 'squint', mouth: 'open', ex: ['cauldron', ['smoke', 9, 1, 0.8], ['smoke', 11, -1, 0.6]] }),
+    BAT.map(([x, y], i) => F(150, { eyes: ['right', 'up', 'up', 'up', 'left', 'left'][i], mouth: 'open', ex: ['cauldron', [i % 2 ? 'batA' : 'batB', x, y]] })),
+    F(1000, { eyes: 'happy', mouth: 'grin', ex: ['cauldron', 'armL', ['batA', -2.5, -4.5]] }),
+  ], { takes: ['hand', 'prop'] });
+
+  // A wish, one long breath, and the candle is out.
+  const lit = (i) => ['cake', i % 2 ? 'flameA' : 'flameB'];
+  const partyHat = act('partyHat', [
+    F(300, { eyes: 'right', mouth: 'smile', ex: lit(0) }), F(300, { eyes: 'happy', mouth: 'smile', ex: lit(1) }),
+    times(4, (i) => F(200, { eyes: 'blink', mouth: 'smile', ex: [...lit(i), ['twinkle', 0, -4.5, i % 2 ? 1 : 0.5]] })),
+    F(250, { eyes: 'right', mouth: 'open', sy: 1.04, ex: lit(0) }), F(350, { eyes: 'squint', mouth: 'open', sy: 1.08, sx: 1.04, ex: lit(1) }),
+    times(4, (i) => F(110, { eyes: 'squint', mouth: 'whistle', dx: 0.5, sy: 0.96, ex: ['cake', ...(i < 2 ? [i % 2 ? 'flameA' : 'flameB'] : ['wick']), ['blow', 8 + i * 0.5, 5.5]] })),
+    F(400, { eyes: 'right', mouth: 'flat', ex: ['cake', ['wick', 0, -0.5]] }),
+    times(3, (i) => F(160, { dy: i % 2 ? 0 : -1.5, eyes: 'happy', mouth: 'grin', ex: ['cake', 'armsUp'] })),
+    F(900, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['cake', 'armL', ['twinkle', 11.5, 3]] }),
+  ], { takes: ['hand', 'prop'] });
+
+  // The red carpet rolls out under its feet.
+  const crown = act('crown', [
+    F(350, { eyes: 'left' }), F(160, { eyes: 'left', ex: ['carpetS'] }), F(160, { eyes: 'down', mouth: 'low', ex: ['carpetM'] }), F(300, { eyes: 'right', ex: ['carpetL'] }),
+    F(400, { eyes: 'open', mouth: 'smile', ex: ['carpetL', 'sceptre'] }),
+    times(4, (i) => F(220, { eyes: 'blink', mouth: 'smile', ex: ['carpetL', 'sceptre', [`twinkle`, i % 2 ? -1.5 : 0, i % 2 ? -3 : 0.5], ...(i % 2 ? [['twinkle', 7.5, -4.5]] : [])] })),
+    F(300, { dy: 1, sy: 0.92, eyes: 'happy', mouth: 'smile', ex: ['carpetL', 'sceptre'] }),
+    F(1100, { eyes: 'wink', mouth: 'grin', cheeks: true, ex: ['carpetL', 'sceptre', 'armL', ['twinkle', -1.5, -3], ['twinkle', 7.5, -4.5]] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
+  // The hat drawn as a thing in front, so what comes out of it goes up behind it and hides the antenna.
+  const trick = (ms, what, up, f = {}) => F(ms, { ...f, takes: ['topHat'], ex: [[what, 0, 4 - up], 'actHat', ...(f.ex || ['wandUp'])] });
+  const tap = (ms, more = []) => F(ms, { eyes: 'up', ex: ['wandTap', ...more] });
+  const STARS = [['twinkle', 0, -4.5], ['twinkle', 10, -5]];
+  const topHat = act('topHat', [
+     F(350, { eyes: 'right', mouth: 'smile', ex: ['wandUp'] }),
+     tap(140), F(140, { eyes: 'up', ex: ['wandUp'] }), tap(180, STARS),
+     trick(120, 'rabbit', 1, { eyes: 'up' }),
+     trick(120, 'rabbit', 2, { eyes: 'up' }),
+     trick(110, 'rabbit', 3, { eyes: 'up', mouth: 'smile' }),
+     trick(700, 'rabbit', 4, { eyes: 'up', mouth: 'smile' }),
+     trick(120, 'rabbitBlink', 4, { eyes: 'up', mouth: 'smile' }),
+     trick(600, 'rabbit', 4, { eyes: 'happy', mouth: 'grin' }),
+     trick(110, 'rabbit', 2, { eyes: 'up' }),
+     F(200, { eyes: 'up', ex: ['wandUp'] }),
+     tap(180, STARS),
+     trick(110, 'flowers', 2, { eyes: 'up' }),
+     trick(110, 'flowers', 3.5, { eyes: 'up', mouth: 'smile' }),
+     trick(500, 'flowers', 4, { eyes: 'happy', mouth: 'grin' }),
+     trick(900, 'flowers', 4, { eyes: 'wink', mouth: 'grin', cheeks: true, ex: ['armR', 'armL'] }),
+  ], { takes: ['hand', 'ride'] });
+
+  return { PARTS: Object.freeze({}), CLIPS: Object.freeze([beanie, cap, nightcap, headband, flower, headset, earbuds, bandana, bucketHat, bow, beret, seedling, goggles, topHat, santaHat, antlers, witchHat, partyHat, crown]) };
+});
+
+// ---- bit-acts-body.js
+;((root, factory) => {
+  'use strict';
+  const node = typeof module === 'object' && module.exports;
+  const mod = factory(node ? require('./bit-acts-kit.js') : root.Xenon.bitActsKit);
+  if (node) module.exports = mod;
+  else if (root.Xenon.bit?.addPack) root.Xenon.bit.addPack(mod);
+  else {
+    root.Xenon.bitPacks = root.Xenon.bitPacks || [];
+    root.Xenon.bitPacks.push(mod);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, (kit) => {
+  'use strict';
+
+  const { F, times, act, raining, wind } = kit;
+
+  /* The acts of what Bit wears on its face, neck, back and feet (bit-acts-kit.js says what an act is). */
+
+  /** Something going by from right to left, `reach` its way across the stage; it fades at both ends. */
+  const passing = (name, from, y, i, step, reach) => {
+    const at = (((from - i * step) % reach) + reach) % reach;
+    return [name, -2.5 + at, y, Math.min(1, 0.4 + 0.6 * Math.floor(Math.min(at, reach - at)))];
+  };
+
+  // A sum on the board: line after line, a light on its lenses, and it comes out.
+  const board = (n) => ['board', ...['sum1', 'sum2', 'sum3'].slice(0, n)];
+  const writing = (n, y) => times(3, (i) => F(150, { eyes: 'right', ex: [...board(n), 'armROut', ['chalk', 10.5 + i * 1, y + (i % 2) * 0.5]] }));
+  const glasses = act('glasses', [
+    F(400, { eyes: 'right', ex: board(0) }), writing(0, 0), F(150, { eyes: 'right', ex: board(1) }), writing(1, 2),
+    F(700, { eyes: 'up', mouth: 'low', ex: [...board(2), ['question', -1.5, -3, 1]] }),
+    F(120, { eyes: 'none', mouth: 'flat', ex: [...board(2), 'lensShine'] }), F(120, { eyes: 'open', ex: board(2) }),
+    F(700, { eyes: 'none', mouth: 'smile', ex: [...board(2), 'lensShine', 'armR'] }),
+    writing(2, 4),
+    F(160, { dy: -1, eyes: 'happy', mouth: 'grin', ex: [...board(3), 'armsUp'] }),
+    F(1000, { eyes: 'wink', mouth: 'grin', cheeks: true, ex: [...board(3), 'armL'] }),
+  ], { takes: ['hand', 'prop'] });
+
+  // Footprints: it follows them with a big lens, up to who made them.
+  const TRAIL = [[-2, 10.5], [1.5, 11], [5, 10.5], [8.5, 11]];
+  const prints = (n) => TRAIL.slice(0, n).map(([x, y]) => ['footprint', x, y - 0.5, 1]);
+  const lens = (ms, n, f) => F(ms, { ...f, takes: ['monocle'], ex: [...prints(n), 'bigLens', ...(f.ex || [])] });
+  const monocle = act('monocle', [
+    F(400, { eyes: 'down', ex: prints(1) }), F(200, { eyes: 'down', ex: prints(2) }),
+    lens(400, 2, { eyes: 'wide', mouth: 'low', dx: -1 }), lens(180, 3, { eyes: 'wide', mouth: 'low', dx: -0.5, dy: 0.5 }),
+    lens(180, 3, { eyes: 'wide', mouth: 'low', dx: 0 }), lens(180, 4, { eyes: 'wide', mouth: 'low', dx: 0.5, dy: 0.5 }),
+    lens(300, 4, { eyes: 'wide', mouth: 'low', dx: 1 }), lens(300, 4, { eyes: 'blink', mouth: 'low', dx: 1 }),
+    lens(700, 4, { eyes: 'wide', brows: 'up', mouth: 'open', dx: 1, ex: [['ladybug', 11, 9]] }),
+    times(5, (i) => F(150, { eyes: ['right', 'right', 'up', 'up', 'up'][i], mouth: 'smile', ex: [...prints(4), [i % 2 ? 'ladybug' : 'ladybugFly', 11 - i * 0.5, 7 - i * 2.5]] })),
+    F(1000, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: [...prints(4), ['ladybug', 9, -3]] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
+  // A gust takes the scarf; then it goes round once more, up to the nose.
+  const gust = (i, f) => F(130, {
+    eyes: 'squint', mouth: 'wavy', dx: i % 2 ? 0.5 : 0, ...f, takes: ['scarf'],
+    ex: [...wind(i), i % 2 ? 'scarfWindA' : 'scarfWindB', passing('leaf', 12, 0, i, 2.5, 15.5), passing('leaf', 5, 6, i, 3, 15.5)],
+  });
+  const scarf = act('scarf', [
+    F(350, { eyes: 'right', ex: wind(0) }), times(9, (i) => gust(i + 1, i > 5 ? { sy: 0.94, brows: 'angry' } : {})),
+    F(130, { sx: 0.4, eyes: 'none', mouth: 'none', takes: ['scarf'], ex: ['scarfUp'] }), F(130, { sx: -1, eyes: 'none', mouth: 'none', takes: ['scarf'], ex: ['scarfUp'] }),
+    F(130, { sx: 0.4, eyes: 'none', mouth: 'none', takes: ['scarf'], ex: ['scarfUp'] }),
+    F(500, { eyes: 'open', mouth: 'none', takes: ['scarf'], ex: ['scarfUp'] }), F(150, { eyes: 'blink', mouth: 'none', takes: ['scarf'], ex: ['scarfUp'] }),
+    F(1000, { eyes: 'happy', mouth: 'none', takes: ['scarf'], ex: ['scarfUp', 'armsOut'] }),
+  ], { takes: ['prop'] });
+
+  // One touch and the bow tie spins, up and up, until everything does.
+  const TURN = ['bowDiagA', 'bowUp', 'bowDiagB'];
+  const spun = (ms, part, f) => F(ms, { ...f, takes: ['bowtie'], ex: [part, ...(f.ex || [])] });
+  const bowtie = act('bowtie', [
+    F(350, { eyes: 'down', mouth: 'none', ex: ['armR'] }),
+    times(3, (i) => spun(150, TURN[i], { eyes: 'down', mouth: 'none' })), times(3, (i) => spun(90, TURN[i], { eyes: 'wide', mouth: 'none' })),
+    times(8, (i) => spun(110, i % 2 ? 'bowBlur' : 'bowUp', { dy: [-0.5, -1, -1.5, -2, -2, -2, -1.5, -1][i], noShadow: i > 1 && i < 7, eyes: i < 3 ? 'wide' : 'happy', mouth: 'none', ex: ['armsOut', ['windShort', 0.5, 11, 0.8], ['windShort', 9.5, 11, 0.8]] })),
+    times(2, (i) => spun(160, TURN[i], { eyes: 'squint', mouth: 'none', sy: i ? 1 : 0.92 })),
+    times(4, (i) => F(170, { dx: i % 2 ? 0.5 : -0.5, eyes: 'dizzy', mouth: 'wavy' })),
+    F(900, { eyes: 'happy', mouth: 'smile', cheeks: true }),
+  ], { takes: ['ride'] });
+
+  // First place: up on the podium, paper falling, a hand on its heart.
+  const PAPERS = ['paperR', 'paperY', 'paperB', 'paperG'];
+  const papers = (i) => times(8, (k) => [PAPERS[k % 4], -2 + k * 2.1, -5 + ((k * 5 + i * 1.5) % 14), 1]);
+  const medal = act('medal', [
+    F(300, { eyes: 'up', ex: ['podium'], noShadow: true, dy: -2 }),
+    times(6, (i) => F(150, { dy: -2, noShadow: true, eyes: i % 3 ? 'happy' : 'up', mouth: 'grin', ex: ['podium', i % 2 ? 'beamL' : 'beamR', i % 2 ? 'armR' : 'armL', ...papers(i)] })),
+    F(700, { dy: -2, noShadow: true, eyes: 'blink', mouth: 'smile', ex: ['podium', 'beamL', 'beamR', ...papers(6)] }),
+    times(6, (i) => F(150, { dy: -2, noShadow: true, sy: i % 2 ? 0.95 : 1, eyes: 'happy', mouth: 'grin', ex: ['podium', 'armsUp', i % 2 ? 'beamL' : 'beamR', ...papers(7 + i)] })),
+    F(1000, { dy: -2, noShadow: true, eyes: 'wink', mouth: 'grin', cheeks: true, ex: ['podium', 'armR', 'beamL', 'beamR', ...papers(13)] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
+  // A walk among the trees, up to the top, and its flag there.
+  const backpack = act('backpack', [
+    times(12, (i) => F(150, { dy: i % 2 ? -0.5 : 0, dx: i % 4 < 2 ? 0 : 0.5, eyes: i > 6 && i < 9 ? 'up' : 'right', mouth: i > 5 ? 'whistle' : 'flat', ex: [passing('pine', 11, 2.5, i, 1, 13), passing('pine', 4.5, 2.5, i, 1, 13), passing('cloudFar', 9, -4.5, i, 0.5, 12.5), passing('bush', 6, 9.5, i, 2, 12), i % 2 ? 'armR' : 'armL', ...(i > 7 ? ['sweat'] : [])] })),
+    F(200, { dy: -1, noShadow: true, eyes: 'squint', mouth: 'open', ex: ['peak', 'sweat'] }),
+    F(150, { dy: -2, noShadow: true, eyes: 'wide', mouth: 'open', ex: ['peak', 'armsUp'] }),
+    F(150, { dy: -2, noShadow: true, eyes: 'right', ex: ['peak', 'flagA', 'armROut'] }),
+    times(5, (i) => F(200, { dy: -2, noShadow: true, eyes: 'happy', mouth: 'grin', ex: ['peak', i % 2 ? 'flagA' : 'flagB', 'armsUp'] })),
+    F(1000, { dy: -2, noShadow: true, eyes: 'wink', mouth: 'grin', cheeks: true, ex: ['peak', 'flagA', 'armL'] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
+  // On your marks: it runs, and breaks the tape.
+  const run = (i, f) => F(90, {
+    dy: i % 2 ? -1 : 0, dx: i % 2 ? 0.5 : 0, eyes: 'right', brows: 'angry', mouth: 'grin', ...f,
+    ex: [...wind(i), ['speed', -2.5, 3 + (i % 3) * 2, 1], ['dust', -2.5 + (i % 2), 10, 0.8], i % 2 ? 'armL' : 'armROut', ...(f?.ex || [])],
+  });
+  const sneakers = act('sneakers', [
+    F(400, { dy: 1, sy: 0.88, eyes: 'right', brows: 'angry' }), F(300, { dy: 1, sy: 0.84, eyes: 'right', brows: 'angry', ex: [['exclaim', 11, -3, 1]] }),
+    times(11, (i) => run(i)), run(11, { ex: ['finish', 'tapeB'] }),
+    F(130, { dx: 0.5, dy: -1, eyes: 'happy', mouth: 'open', ex: ['finish', 'tapeA', 'armsUp'] }),
+    times(4, (i) => F(150, { dy: i % 2 ? 0 : -1.5, eyes: 'happy', mouth: 'grin', ex: ['finish', 'tapeA', 'armsUp'] })),
+    F(1000, { eyes: 'happy', mouth: 'open', cheeks: true, ex: ['finish', 'tapeA', 'sweat', 'armR'] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
+  // Two stamps that shake the floor: somebody downstairs comes up to look.
+  const stamping = (crack) => [
+    F(250, { eyes: 'down', brows: 'angry', mouth: 'flat', ex: crack ? [crack] : [] }), F(160, { dy: -2, eyes: 'down', brows: 'angry', mouth: 'open', ex: [...(crack ? [crack] : []), 'armsUp'] }),
+  ];
+  const quake = (crack, up) => times(3, (i) => F(90, { dx: i % 2 ? 0.5 : -0.5, sy: i ? 1 : 0.86, eyes: 'squint', mouth: 'wavy', ex: [crack, ['stone', -2.5, 9.5 - [up, up * 1.5, 0][i], 1], ['stone', 10.5, 9.5 - [up, up / 2, 0][i], 1], ['dust', -2, 10, 0.8], ['dust', 11, 10, 0.8]] }));
+  const boots = act('boots', [
+    stamping(''), quake('crackS', 1.5), stamping('crackS'), quake('crackL', 3.5),
+    F(400, { eyes: 'right', mouth: 'low', ex: ['crackL', 'hill'] }), F(130, { eyes: 'right', mouth: 'low', ex: ['crackL', 'moleUp', 'hill'] }),
+    F(700, { eyes: 'wide', mouth: 'low', ex: ['crackL', 'mole', 'hill'] }),
+    times(4, (i) => F(150, { eyes: 'wide', mouth: 'wavy', dx: -0.5, ex: ['crackL', i % 2 ? 'mole' : ['mole', 0, 0.5], 'hill', ['exclaim', 12, 1, 1]] })),
+    F(130, { eyes: 'right', ex: ['crackL', 'moleUp', 'hill'] }),
+    F(1000, { eyes: 'left', mouth: 'smile', cheeks: true, ex: ['crackL', 'hill', 'sweat'] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
+  // The rope goes round over its head, flies, and it has caught... a cactus.
+  const kerchief = act('kerchief', [
+    F(350, { eyes: 'right', ex: ['cactus'] }),
+    times(8, (i) => F(i < 4 ? 160 : 110, { dx: i % 2 ? 0.5 : -0.5, eyes: i < 4 ? 'up' : 'squint', mouth: 'smile', ex: ['cactus', i % 2 ? 'lassoA' : 'lassoB', 'armR'] })),
+    F(140, { dx: 0, eyes: 'right', mouth: 'open', ex: ['cactus', ['lassoA', 2.5, 3], 'armROut'] }),
+    F(300, { eyes: 'happy', mouth: 'grin', ex: ['cactus', 'lassoTight', 'armROut'] }),
+    times(4, (i) => F(140, { dx: i % 2 ? -1 : -0.5, eyes: 'squint', brows: 'angry', mouth: 'wavy', ex: ['cactus', 'lassoTight', 'armROut'] })),
+    F(700, { eyes: 'wide', mouth: 'open', ex: ['cactus', 'cactusEyes', 'lassoTight', 'armROut'] }),
+    F(1000, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: ['cactus', 'cactusEyes', 'lassoTight', 'armL', ['heart', 9.5, -2, 1]] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
+  // A ball of wool: one pat, one more, and it is all wound up in it, the bell ringing.
+  const WOOL = [10.5, 8, 10, 10.5];
+  const collar = act('collar', [
+    F(300, { eyes: 'right', ex: [['yarnA', 10.5, 7]] }), F(300, { eyes: 'right', dy: 1, sy: 0.9, mouth: 'low', ex: [['yarnA', 10.5, 7]] }),
+    WOOL.map((x, i) => F(140, { eyes: 'right', mouth: 'grin', dx: i % 2 ? 0.5 : 0, ex: [[i % 2 ? 'yarnA' : 'yarnB', x, i === 1 ? 5.5 : 7], 'thread', 'armROut', i % 2 ? 'ringL' : 'ringR'] })),
+    times(6, (i) => F(120, { sx: [0.4, 1, 0.4, 1, 0.4, 1][i], dy: i % 2 ? -1 : 0, eyes: 'happy', mouth: 'grin', ex: ['thread', ...(i > 2 ? ['tangle'] : []), i % 2 ? 'ringL' : 'ringR'] })),
+    F(500, { eyes: 'wide', mouth: 'low', ex: ['thread', 'tangle'] }),
+    times(4, (i) => F(110, { dx: i % 2 ? 0.5 : -0.5, eyes: 'squint', mouth: 'wavy', ex: ['thread', 'tangle', 'ringL', 'ringR'] })),
+    F(1100, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: ['thread', 'tangle'] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
+  // A day at the office: three stamps, and the last one is good.
+  const press = (n) => [
+    F(150, { eyes: 'right', ex: ['papers', ['page', 0, -n * 0.5], ['stamp', 10.5, 1.5], 'armR'] }),
+    F(110, { eyes: 'right', mouth: 'flat', dy: 0.5, ex: ['papers', ['page', 0, -n * 0.5], ['stamp', 10.5, 4.5 - n * 0.5], 'armROut'] }),
+    F(130, { eyes: 'squint', mouth: 'flat', sy: 0.96, ex: ['papers', ['page', 0, -n * 0.5], ['stamp', 10.5, 4.5 - n * 0.5], 'armROut', ['dust', 7.5, 7.5, 0.6]] }),
+  ];
+  const tie = act('tie', [
+    F(400, { eyes: 'right', ex: ['papers'] }), press(0), press(1), press(0), press(1),
+    F(300, { eyes: 'blink', mouth: 'open', ex: ['papers', 'sweat'] }),
+    F(900, { eyes: 'happy', mouth: 'grin', ex: ['papers', 'pageOk', 'armROut'] }),
+    F(130, { dy: -1.5, eyes: 'happy', mouth: 'grin', ex: ['papers', 'pageOk', 'armsUp'] }),
+    F(1000, { eyes: 'wink', mouth: 'grin', cheeks: true, ex: ['papers', 'pageOk', 'armL'] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
+  // The slippers go off on their own, hop around it and come back to its feet.
+  const HOPS = [[1, 7.5, 7, 7.5], [-0.5, 5.5, 8.5, 5.5], [-2.5, 7.5, 10.5, 7.5], [-2.5, 4.5, 10.5, 4.5], [-2.5, 7.5, 10.5, 7.5], [-2.5, 7.5, 10.5, 4], [-2.5, 4, 10.5, 7.5], [-2.5, 7.5, 10.5, 4], [-2.5, 4, 10.5, 7.5], [-2.5, 7.5, 10.5, 7.5], [-0.5, 5.5, 8.5, 5.5], [1, 7.5, 7, 7.5]];
+  const slippers = act('slippers', [
+    F(400, { eyes: 'down', mouth: 'low' }), F(110, { eyes: 'down', mouth: 'low', dx: 0.5 }), F(110, { eyes: 'down', mouth: 'low', dx: -0.5 }),
+    HOPS.map(([x1, y1, x2, y2], i) => F(170, {
+      eyes: i < 2 || i > 9 ? 'down' : i === 6 || i === 8 ? 'left' : i === 5 || i === 7 ? 'right' : 'wide', mouth: i < 5 ? 'open' : 'low', takes: ['slippers'], ex: [['bunny', x1, y1], ['bunny', x2, y2], ...(i === 4 ? [['question', 9, -4, 1]] : [])],
+    })),
+    F(130, { dy: -1, eyes: 'happy', mouth: 'low' }), F(1000, { eyes: 'happy', mouth: 'low', cheeks: true, ex: [['heart', 10, -1, 1]] }),
+  ], { takes: ['prop', 'ride'] });
+
+  // A slow dance by the sea.
+  const lei = act('lei', [
+    F(400, { eyes: 'right', mouth: 'smile', ex: ['sun', 'seaA', 'palm'] }),
+    times(12, (i) => F(220, {
+      dx: [-1, -0.5, 0.5, 1, 0.5, -0.5][i % 6], sy: i % 3 === 1 ? 0.95 : 1, eyes: i % 6 < 3 ? 'happy' : 'blink', mouth: 'smile', ex: ['sun', i % 2 ? 'seaA' : 'seaB', 'palm', i % 6 < 3 ? 'armLOut' : 'armROut', i % 6 < 3 ? 'armR' : 'armL', ...(i % 4 === 0 ? [['note', 3, -4 + (i % 3) * 0.5, 0.9]] : [])],
+    })),
+    F(1100, { eyes: 'wink', mouth: 'grin', cheeks: true, ex: ['sun', 'seaA', 'palm', 'armsUp'] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
+  // In the wind: the cape behind it follows its body (dx, dy), lines of wind run past.
+  const flown = (i, ms, f) => {
+    const flap = i % 2 ? 'B' : 'A';
+    const at = [f.dx || 0, f.dy || 0];
+    return F(ms, { ...f, takes: ['cape'], ex: [...wind(i), [`cape${flap}`, ...at], [`capeFold${flap}`, ...at], 'capeTie', ...(f.ex || [])] });
+  };
+  const FLY = [[-1, 0], [-2, 0.5], [-2, 1], [-1.5, 1.5], [-1.5, 1.5], [-2, 1], [-2, 0.5], [-1.5, 0]];
+  const cape = act('cape', [
+     F(350, { eyes: 'right' }),
+     flown(0, 160, { eyes: 'right', ex: ['armROut'] }),
+     flown(1, 160, { eyes: 'right', brows: 'angry', mouth: 'smile', ex: ['armROut'] }),
+     flown(2, 160, { sy: 0.88, sx: 1.05, eyes: 'right', brows: 'angry', mouth: 'smile' }),
+     ...[...FLY, ...FLY.slice(2, 7)].map(([dy, dx], i) => flown(i + 3, 130, { dy, dx, noShadow: dy < -1.5, eyes: 'right', brows: 'angry', mouth: 'grin', ex: ['armROut'] })),
+     flown(16, 150, { sy: 0.88, sx: 1.06, eyes: 'squint', mouth: 'smile' }),
+     F(1000, { eyes: 'wink', mouth: 'grin', ex: ['armsOut'] }),
+  ], { takes: ['ride'] });
+
+  // One jump in the puddle: down, up and the water flies. `rainAt` adds the rain of the moment.
+  const jump = (splash, rainAt, from) => [
+    { ms: 150, sy: 0.86, sx: 1.08, eyes: 'down', mouth: 'low' },
+    { ms: 130, dy: -2, eyes: 'wide', mouth: 'grin' },
+    { ms: 130, dy: -2, eyes: 'happy', mouth: 'grin', ex: ['armsUp'] },
+    { ms: 170, sy: 0.88, sx: 1.08, eyes: 'happy', mouth: 'grin', ex: [splash] },
+    { ms: 170, eyes: 'happy', mouth: 'grin', ex: ['splashEnd'] },
+  ].map(({ ms, ...f }, i) => F(ms, { ...f, ex: ['puddle', ...(f.ex || []), ...rainAt(from + i)] }));
+  const splashing = (rainAt) => [
+    F(500, { eyes: 'down', mouth: 'low', ex: ['puddle', ...rainAt(0)] }),
+    ...jump('splashLow', rainAt, 1),
+    ...jump('splashHigh', rainAt, 6),
+    ...jump('splashHigh', rainAt, 11),
+    F(800, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: ['puddle', ...rainAt(16)] }),
+  ];
+  const rainBoots = act('rainBoots', splashing(() => []), { takes: ['prop', 'ride'] });
+  const rainBootsRain = act('rainBoots', splashing(raining), { id: 'actRainBootsRain', when: { weather: ['rain', 'storm', 'drizzle'] }, takes: ['prop', 'ride'] });
+
+  return { PARTS: Object.freeze({}), CLIPS: Object.freeze([glasses, monocle, scarf, bowtie, medal, backpack, cape, sneakers, boots, kerchief, collar, tie, slippers, rainBoots, rainBootsRain, lei]) };
+});
+
+// ---- bit-acts-hand.js
+;((root, factory) => {
+  'use strict';
+  const node = typeof module === 'object' && module.exports;
+  const mod = factory(node ? require('./bit-acts-kit.js') : root.Xenon.bitActsKit);
+  if (node) module.exports = mod;
+  else if (root.Xenon.bit?.addPack) root.Xenon.bit.addPack(mod);
+  else {
+    root.Xenon.bitPacks = root.Xenon.bitPacks || [];
+    root.Xenon.bitPacks.push(mod);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, (kit) => {
+  'use strict';
+
+  const { F, times, act, snowing, wind } = kit;
+
+  /* The acts of what Bit holds, rides and lives in (bit-acts-kit.js says what an act is). */
+
+  // A biscuit in the mug: the first dip is perfect, the second one is one too many.
+  const steamAt = (i) => [['steam', 10.5, 2.5 - (i % 3), 0.8], ['steam', 12, 2 - ((i + 1) % 3), 0.6]];
+  const dip = (part, y, ms, f) => F(ms, { eyes: 'right', ...f, ex: [[part, 10.5, y], 'mug'] });
+  const mug = act('mug', [
+    F(300, { eyes: 'right', ex: ['mug', ...steamAt(0)] }), dip('cookie', -1, 250), dip('cookie', 1, 150), dip('cookie', 2.5, 350, { mouth: 'low' }), dip('cookie', 0, 180),
+    times(3, (i) => F(150, { eyes: 'happy', mouth: i % 2 ? 'open' : 'smile', ex: ['mug', [i ? 'cookieBit' : 'cookie', 7.5, 6]] })),
+    dip('cookieBit', 0, 180), dip('cookieBit', 2.5, 500, { mouth: 'low' }),
+    F(130, { eyes: 'wide', mouth: 'open', ex: ['mug', 'splashMug', ['cookieHalf', 10.5, 0]] }),
+    F(700, { eyes: 'right', mouth: 'low', brows: 'up', ex: ['mug', 'ripple', ['cookieHalf', 10.5, 0]] }),
+    F(500, { eyes: 'down', mouth: 'sad', ex: ['mug', 'ripple'] }),
+    F(250, { eyes: 'right', mouth: 'smile', ex: ['mug', ['exclaim', -1, -3, 1]] }),
+    times(3, (i) => F(200, { eyes: 'blink', mouth: 'low', dx: i % 2 ? 0.5 : 0, ex: [['mug', -3, 1]] })),
+    F(1000, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['mug', ...steamAt(1)] }),
+  ], { takes: ['hand'] });
+
+  // A picture of you, and of itself: the flash, the paper comes out, it clears up.
+  const camera = act('camera', [
+    F(350, { eyes: 'open', mouth: 'smile', ex: ['camera', 'armL'] }),
+    F(500, { eyes: 'none', mouth: 'low', ex: ['cameraUp', 'armsUp'] }), F(250, { eyes: 'none', mouth: 'low', dx: 0.5, ex: ['cameraUp', 'armsUp'] }), F(250, { eyes: 'none', mouth: 'low', dx: -0.5, ex: ['cameraUp', 'armsUp'] }),
+    F(80, { eyes: 'none', mouth: 'low', ex: ['cameraUp', 'armsUp', 'flash', 'flashAll'] }), F(120, { eyes: 'none', mouth: 'low', ex: ['cameraUp', 'armsUp', 'flash'] }), F(250, { eyes: 'none', mouth: 'smile', ex: ['cameraUp', 'armsUp'] }),
+    F(400, { eyes: 'right', mouth: 'low', ex: ['photo'] }),
+    times(4, (i) => F(130, { eyes: 'right', mouth: 'whistle', dy: i % 2 ? -0.5 : 0, ex: ['photo'] })),
+    F(500, { eyes: 'right', mouth: 'low', ex: ['photo', 'photoMid'] }), F(400, { eyes: 'wide', mouth: 'open', ex: ['photo', 'photoBit'] }),
+    F(1300, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['photo', 'photoBit', 'armL', ['twinkle', 11, -1.5]] }),
+  ], { takes: ['hand'] });
+
+  // Lick after lick it gets smaller; then only the stick. A new one, of course.
+  const lick = (part) => [F(220, { eyes: 'right', mouth: 'smile', ex: [part] }), F(150, { eyes: 'happy', mouth: 'open', dx: 0.5, ex: [part, 'lick'] }), F(150, { eyes: 'happy', mouth: 'open', dx: 0.5, dy: -0.5, ex: [part, 'lick'] })];
+  const lollipop = act('lollipop', [
+    lick('lollipop'), lick('lolly2'), lick('lolly3'), F(200, { eyes: 'happy', mouth: 'smile', ex: ['lolly3'] }),
+    F(700, { eyes: 'wide', mouth: 'low', ex: ['lollyStick'] }), F(600, { eyes: 'down', mouth: 'sad', ex: ['lollyStick'] }),
+    F(150, { eyes: 'up', mouth: 'low', ex: ['lollyStick', ['twinkle', 9.5, 1]] }), F(150, { eyes: 'up', mouth: 'open', ex: ['lolly3', ['twinkle', 12, 0]] }), F(150, { eyes: 'wide', mouth: 'open', ex: ['lolly2', ['twinkle', 9, -1]] }),
+    F(1000, { eyes: 'hearts', mouth: 'grin', ex: ['lollipop', 'armL', ['twinkle', 11, -2]] }),
+  ], { takes: ['hand'] });
+
+  // It opens its book and the story stands up: a castle, and who guards it.
+  const DRAGON = [[8.5, 0], [6.5, -2], [4, -4], [1, -4], [-1.5, -3], [-2.5, -1.5]];
+  const story = (ms, more, f) => F(ms, { eyes: 'none', mouth: 'none', ...f, ex: ['openBook', ...more] });
+  const book = act('book', [
+    F(300, { eyes: 'right', ex: ['book'] }), F(400, { eyes: 'down', mouth: 'none', ex: ['openBook'] }), F(300, { eyes: 'left', mouth: 'none', ex: ['openBook'] }), F(300, { eyes: 'right', mouth: 'none', ex: ['openBook'] }),
+    F(150, { eyes: 'wide', mouth: 'none', ex: ['openBook', ['twinkle', 2, 5], ['twinkle', 8, 5]] }), F(180, { eyes: 'wide', mouth: 'none', ex: ['openBook', 'castleS'] }), story(400, ['castleL']),
+    DRAGON.map(([x, y], i) => story(170, ['castleL', [i % 2 ? 'dragonA' : 'dragonB', x, y]])),
+    times(3, (i) => story(170, ['castleL', ['dragonA', 9.5, i % 2 ? -1 : -1.5], ...(i ? [['fire', 7, -0.5 - (i % 2) * 0.5]] : [])])),
+    story(170, ['castleL']), F(150, { eyes: 'wide', mouth: 'none', ex: ['openBook', 'castleS'] }), F(250, { eyes: 'wide', mouth: 'none', ex: ['openBook'] }),
+    F(1000, { eyes: 'stars', mouth: 'smile', ex: ['book', 'armL'] }),
+  ], { takes: ['hand'] });
+
+  // A solo: the amplifier shakes, sparks fly, and it ends in the air.
+  const solo = (i, ms, f) => F(ms, { dx: i % 2 ? 0.5 : 0, eyes: 'squint', mouth: 'open', ...f, ex: [i % 2 ? 'ampLoud' : 'amp', 'guitarPlay', ...(f?.ex || [])] });
+  const NOTES = [[-2, 1], [10.5, 0], [-2, -2], [11.5, -3], [0, -4]];
+  const guitar = act('guitar', [
+    F(350, { eyes: 'down', mouth: 'low', ex: ['amp', 'guitarPlay'] }),
+    times(5, (i) => solo(i, 170, { eyes: 'happy', mouth: 'smile', ex: [['note', NOTES[i][0], NOTES[i][1], 1]] })),
+    times(7, (i) => solo(i, 100, { dy: i % 2 ? -0.5 : 0, ex: [['bolt', i % 2 ? 11.5 : 9.5, 2 - (i % 3)], ['bolt', i % 2 ? -2 : 0, -2 - (i % 2)], ['note', NOTES[i % 5][0], NOTES[i % 5][1], 1]] })),
+    F(200, { sy: 0.88, eyes: 'squint', ex: ['amp', 'guitarPlay'] }), solo(1, 150, { dy: -2, dx: 0, eyes: 'happy', mouth: 'grin' }), solo(1, 250, { dy: -2, dx: 0, eyes: 'happy', mouth: 'grin', ex: [['bolt', 11.5, 1], ['bolt', -2, -3]] }),
+    solo(0, 150, { sy: 0.88, eyes: 'happy', mouth: 'grin' }), F(1100, { eyes: 'shades', mouth: 'grin', ex: ['amp', 'guitarPlay', 'armL'] }),
+  ], { takes: ['back', 'hand', 'prop'] });
+
+  // The light comes on inside, and somebody comes out of it.
+  const GHOST = [[10.5, 0], [8.5, -3], [5.5, -4.5], [2, -4.5], [-1, -3], [-2.5, 0], [-2.5, 2.5]];
+  const night = (ms, f) => F(ms, { ...f, ex: ['nightMoon', 'glow', 'pumpkinLit', ...(f.ex || [])] });
+  const pumpkin = act('pumpkin', [
+    F(350, { eyes: 'right', ex: ['nightMoon', 'pumpkin'] }), night(100, { eyes: 'right' }), F(100, { eyes: 'right', ex: ['nightMoon', 'pumpkin'] }), night(500, { eyes: 'right', mouth: 'low' }),
+    night(150, { eyes: 'right', mouth: 'low', ex: [['ghostS', 11, 1.5]] }), GHOST.map(([x, y], i) => night(170, { eyes: ['right', 'up', 'up', 'up', 'left', 'left', 'left'][i], mouth: i > 3 ? 'open' : 'low', ex: [[i % 2 ? 'ghostA' : 'ghostB', x, y]] })),
+    night(130, { dy: -1.5, eyes: 'wide', mouth: 'open', ex: [['ghostA', -2.5, 2.5], ['exclaim', 10, -3, 1]] }),
+    times(4, (i) => night(110, { dx: i % 2 ? 0.5 : 1, eyes: 'wide', mouth: 'wavy', ex: [['ghostB', -2.5, 2 + (i % 2) * 0.5]] })),
+    night(1100, { eyes: 'happy', mouth: 'grin', ex: [['ghostA', -2.5, 2.5], ['heart', 10, -2, 1]] }),
+  ], { takes: ['hand', 'prop'] });
+
+  // One scoop, two, three, four: it leans, it leans... and it is a hat.
+  const SCOOPS = ['scoopP', 'scoopG', 'scoopE', 'scoopC'];
+  const tower = (n, lean = 0) => ['cone', ...SCOOPS.slice(0, n).map((s, k) => [s, 10 + lean * k, 3 - k * 2.2 + (k ? 0.2 : 0)])];
+  const iceCream = act('iceCream', [
+    F(300, { eyes: 'right', ex: tower(1) }),
+    [2, 3, 4].map((n) => [F(130, { eyes: 'up', mouth: 'open', ex: [...tower(n - 1), [SCOOPS[n - 1], 10, -5]] }), F(280, { eyes: n > 2 ? 'wide' : 'happy', mouth: 'grin', sy: 0.97, ex: tower(n) })]).flat(),
+    times(6, (i) => F(170, { eyes: 'up', mouth: 'wavy', dx: i % 2 ? 0 : 0.5, ex: tower(4, [0.15, -0.3, 0.15, -0.6, -0.9, -1.2][i]) })),
+    F(110, { eyes: 'up', mouth: 'open', ex: [...tower(2), ['scoopC', 5, -4], ['scoopE', 8, -3]] }),
+    F(130, { eyes: 'squint', mouth: 'open', sy: 0.92, ex: [...tower(2), 'meltP'] }),
+    F(700, { eyes: 'wide', mouth: 'low', ex: [...tower(2), 'meltP'] }),
+    times(2, (i) => F(200, { eyes: 'up', mouth: i ? 'smile' : 'open', ex: [...tower(2), 'meltP'] })),
+    F(1100, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: [...tower(2), 'meltP', 'armL'] }),
+  ], { takes: ['hand', 'head', 'prop'] });
+
+  // An evening outside its home: a fire, something sweet on a stick, smoke from the chimney.
+  const evening = (i, ms, f) => F(ms, { ...f, ex: [['chimneySmoke', 9.5 + (i % 3) * 0.5, -4.5 - (i % 2) * 0.5, [0.8, 0.6, 0.4][i % 3]], 'logs', i % 2 ? 'fireA' : 'fireB', ...(f.ex || [])] });
+  const hut = act('hut', [
+    F(350, { eyes: 'right', ex: ['logs'] }), F(150, { eyes: 'right', mouth: 'low', ex: ['logs', ['twinkle', 11, 7.5]] }), evening(0, 250, { eyes: 'wide', mouth: 'open' }),
+    times(8, (i) => evening(i + 1, 220, { eyes: i % 4 === 3 ? 'blink' : 'right', mouth: 'smile', ex: ['marshRaw'] })),
+    times(4, (i) => evening(i + 9, 220, { eyes: 'right', mouth: 'open', ex: ['marshDone', ['steam', 12, 2.5 - (i % 2), 0.8]] })),
+    times(3, (i) => evening(i + 13, 170, { eyes: 'happy', mouth: i % 2 ? 'low' : 'open' })),
+    evening(16, 1100, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: ['armL'] }),
+  ], { home: true, takes: ['hand', 'prop', 'ride'] });
+
+  // Down the slope, faster and faster, over the bump and on.
+  const going = (name, from, y, i, reach) => {
+    const at = (((from - i * 2) % reach) + reach) % reach;
+    return [name, -2.5 + at, y, at < 1 || at > reach - 1 ? 0.5 : 1];
+  };
+  const down = (i, ms, f) => F(ms, { eyes: 'right', mouth: 'grin', ...f, ex: [going('snowPine', 12, 5, i, 13), going('snowPine', 5, 5, i, 13), ...wind(i), ...snowing(i * 2), 'slope', ...(f.ex || ['spray'])] });
+  const sled = act('sled', [
+    F(300, { eyes: 'right', ex: ['slope', ...snowing(0)] }), F(250, { dx: -0.5, eyes: 'squint', mouth: 'flat', ex: ['slope', 'armLOut', ...snowing(1)] }),
+    times(7, (i) => down(i + 1, 130, { dx: i % 2 ? -0.5 : 0, ...(i > 3 && { ex: ['spray', 'armsUp'] }) })),
+    down(8, 110, { eyes: 'wide', mouth: 'open', ex: [['bump', 8.5, 9.5], 'spray'] }), down(9, 130, { dy: -1, eyes: 'wide', mouth: 'open', ex: [['bump', 4, 9.5], 'armsUp'] }),
+    down(10, 200, { dy: -2, eyes: 'happy', ex: [['bump', 1, 9.5], 'armsUp'] }), down(11, 130, { dy: -1, eyes: 'happy', ex: [['bump', -2.5, 9.5], 'armsUp'] }),
+    times(4, (i) => down(i + 12, 130, { dx: i % 2 ? -0.5 : 0, eyes: 'happy', ex: ['spray', 'armsUp'] })),
+    F(1000, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['slope', 'armR', ...snowing(12)] }),
+  ], { takes: ['prop'] });
+
+  // Up with the balloon: how high and how far aside it is in each frame. A cloud goes by under its feet.
+  const FLOAT = [[-1.5, 0.5], [-2, 1], [-2, 0.5], [-2, 0], [-2, -0.5], [-2, -1], [-2, -0.5], [-2, 0], [-1.5, 0.5]];
+  const floating = FLOAT.map(([dy, dx], i) => F(230, {
+    dy, dx, noShadow: true,
+    eyes: ['wide', 'wide', 'down', 'down', 'happy', 'happy', 'happy', 'right', 'down'][i],
+    mouth: i < 2 ? 'open' : i < 4 || i === 8 ? 'low' : 'grin',
+    ex: ['actBalloon', ['cloud', 7.5 - i * 1.25, 9, [0.4, 0.8, 1, 1, 1, 1, 1, 0.7, 0.3][i]], ['cloudFar', 1.5 - i * 0.5, -4.5, [0, 0.5, 1, 1, 1, 1, 0.7, 0.4, 0][i]]],
+  }));
+  const balloon = act('balloon', [
+     F(400, { eyes: 'up', ex: ['actBalloon'] }),
+     F(180, { eyes: 'up', sy: 1.03, ex: [['actBalloon', 0, -1]] }),
+     F(180, { eyes: 'wide', mouth: 'open', dy: -0.5, sy: 1.05, ex: [['actBalloon', 0, -1]] }),
+     ...floating,
+     F(200, { dy: -1, eyes: 'down', mouth: 'low', ex: ['actBalloon'] }),
+     F(140, { sy: 0.88, sx: 1.06, eyes: 'squint', ex: ['actBalloon'] }),
+     F(700, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: ['actBalloon'] }),
+  ], { takes: ['hand', 'ride'] });
+
+  // The buttons it presses fly out of the pad, left and right in turn, faster and faster.
+  const POPS = ['popY', 'popB', 'popG', 'popR'];
+  const pressed = (i) => [0, 1, 2].filter((age) => i - age >= 0).map((age) => {
+    const k = i - age;
+    return [POPS[k % 4], k % 2 ? 11 + age * 0.5 : -1 - age * 0.5, 6 - age * 3, [1, 0.8, 0.4][age]];
+  });
+  const mashing = times(10, (i) => F(i < 4 ? 190 : 120, {
+    dx: i % 2 ? 0.5 : -0.5, dy: i % 2 ? 0 : 0.5,
+    eyes: i < 4 ? 'down' : 'squint', brows: i < 4 ? 'none' : 'angry', mouth: i < 4 ? 'low' : 'open',
+    ex: ['gamepad', ...pressed(i)],
+  }));
+  const gamepad = act('gamepad', [
+     F(300, { eyes: 'down', mouth: 'low', ex: ['gamepad'] }),
+     ...mashing,
+     F(350, { eyes: 'wide', mouth: 'open', ex: ['gamepad'] }),
+     F(160, { dy: -2, eyes: 'happy', mouth: 'grin', ex: ['armR', 'armL', 'trophy'] }),
+     F(140, { sy: 0.92, eyes: 'happy', mouth: 'grin', ex: ['armR', 'armL', 'trophy'] }),
+     F(160, { dy: -1, eyes: 'happy', mouth: 'grin', ex: ['armR', 'armL', 'trophy'] }),
+     F(1000, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['armR', 'trophy'] }),
+  ], { takes: ['hand'] });
+
+  return { PARTS: Object.freeze({}), CLIPS: Object.freeze([mug, camera, lollipop, book, gamepad, balloon, guitar, pumpkin, iceCream, hut, sled]) };
+});
+
 // ---- bit-director.js
 ;((root, factory) => {
   'use strict';
@@ -2920,6 +4153,7 @@
   const CALM_FACTOR = 2.5; // a player in a quieter place (the chat) waits this much longer
   const HOUR_MS = 3600000;
   const QUIRK_BOOST = 2;
+  const ACTS_AT_ONCE = 2;
   // Kept out of a personal Bit's idle pool: hearts read as filler (no-AI-slop rule).
   const NEVER_IDLE = new Set(['love']);
 
@@ -2936,7 +4170,8 @@
   /* A reaction: candidate clips (the first one this engine knows, or with
    * `big` the last), priority 1-3 (3 gets through a game and the night), the
    * pause before the same event may react again, and whether it may play
-   * while a game runs. Clip ids from bit-clips.js and its packs. */
+   * while a game runs. `worn`: the clip for a Bit that wears that item, in place of the others.
+   * Clip ids from bit-clips.js and its packs. */
   const EVENTS = Object.freeze({
     hello: { clips: ['hello'], priority: 3, cooldown: 0 },
     welcomeBack: { clips: ['welcomeBack'], priority: 2, cooldown: 30 * 60000 },
@@ -2945,7 +4180,7 @@
     gpuHot: { clips: ['fanSelf', 'overheat'], priority: 2, cooldown: 20 * 60000 },
     veryHot: { clips: ['panic', 'overheat'], priority: 2, cooldown: 20 * 60000 },
     fpsDrop: { clips: ['wobble', 'oops'], priority: 1, cooldown: 15 * 60000, gaming: true },
-    gameStart: { clips: ['padReady', 'nod'], priority: 1, cooldown: 30 * 60000, gaming: true },
+    gameStart: { clips: ['padReady', 'nod'], worn: { gamepad: 'actGamepad' }, priority: 1, cooldown: 30 * 60000, gaming: true },
     gameEnd: { clips: ['cheer', 'celebrate'], priority: 2, cooldown: 10 * 60000 },
     trackChange: { clips: ['airGuitar', 'headbang'], priority: 1, cooldown: 10 * 60000 },
     claudeWorking: { clips: ['laptop'], priority: 1, cooldown: 20 * 60000 },
@@ -2985,6 +4220,7 @@
     if (w.hours && !(Number.isFinite(ctx.hour) && inHours(w.hours, ctx.hour))) return false;
     if (w.weather && !oneOf(w.weather, ctx.weather)) return false;
     if (w.season && !oneOf(w.season, ctx.season)) return false;
+    if (w.worn && !ctx.worn?.includes(w.worn)) return false;
     for (const flag of ['hot', 'cold', 'music', 'gaming', 'cpuHot']) {
       if (w[flag] && !ctx[flag]) return false;
     }
@@ -2994,7 +4230,7 @@
   /**
    * Pick the next idle fidget: weighted, fitted to the moment, never one of
    * the last few played, rare ones only now and then.
-   * @param {object} ctx        { hour, weather, season, hot, cold, music, gaming, cpuHot }
+   * @param {object} ctx        { hour, weather, season, hot, cold, music, gaming, cpuHot, worn: ids of what it wears }
    * @param {string[]} recent   ids played lately, newest last
    * @param {() => number} rand Math.random or a seeded stand-in
    * @param {{quirk?: string, personal?: boolean}} [favour] a personal Bit's quirk plays
@@ -3006,7 +4242,10 @@
     let pool = bit.clips.filter((c) => usable(c) && !memory.has(c.id));
     if (!pool.length) pool = bit.clips.filter((c) => usable(c) && c.id !== recent[recent.length - 1]);
     if (!pool.length) return null;
-    const weight = (c) => (c.weight || 1) * (c.id === favour.quirk ? QUIRK_BOOST : 1);
+    // However much it wears, its acts together come up as often as two of them would.
+    const acts = pool.filter((c) => c.when?.worn).length;
+    const share = (c) => (c.when?.worn && acts > ACTS_AT_ONCE ? ACTS_AT_ONCE / acts : 1);
+    const weight = (c) => (c.weight || 1) * share(c) * (c.id === favour.quirk ? QUIRK_BOOST : 1);
     const total = pool.reduce((s, c) => s + weight(c), 0);
     let roll = rand() * total;
     for (const c of pool) {
@@ -3049,7 +4288,12 @@
     return pool.length ? pool[Math.floor(rand() * pool.length)] : null;
   }
 
-  function clipFor(event, big) {
+  /** The act of an item of the wardrobe (bit-acts-kit.js): the clip it plays when it is put on or tried on, or null. */
+  const actOf = (itemId) => bit.clips.find((c) => c.when?.worn === itemId) || null;
+
+  function clipFor(event, big, worn = []) {
+    const own = Object.keys(event.worn || {}).find((id) => worn.includes(id) && bit.clip(event.worn[id]));
+    if (own) return event.worn[own];
     const known = event.clips.filter((id) => bit.clip(id));
     if (!known.length) return null;
     return big ? known[known.length - 1] : known[0];
@@ -3086,7 +4330,7 @@
     function react(name, ctx = {}, now = Date.now()) {
       const ev = EVENTS[name];
       if (!ev) return null;
-      const id = clipFor(ev, mood.big);
+      const id = clipFor(ev, mood.big, ctx.worn);
       if (!id) return null;
       if (ev.priority < 3) {
         if (ctx.gaming && !ev.gaming) return null;
@@ -3108,7 +4352,7 @@
     };
   }
 
-  return { TEMPERAMENTS, EVENTS, IDLE_GAP_MS, PACES, CLASSIC, fits, pickFidget, seasonOf, createDirector, idleGap, idleFidget };
+  return { TEMPERAMENTS, EVENTS, IDLE_GAP_MS, PACES, CLASSIC, fits, actOf, pickFidget, seasonOf, createDirector, idleGap, idleFidget };
 });
 
 // ---- bit-player.js
@@ -3205,8 +4449,9 @@
     const reduced = () => (opts.reducedMotion != null ? !!opts.reducedMotion : !!(motionQuery && motionQuery.matches));
     const rhythm = () => (typeof opts.director === 'function' ? opts.director() : opts.director) || director()?.CLASSIC || null;
 
+    const lookNow = () => (opts.look ? opts.look() : pageLook);
     function draw(c, i) {
-      const { layers } = bit.renderFrame(c, i, { tint: state.tint, look: opts.look ? opts.look() : pageLook, home: opts.home === true, signal: state.sign });
+      const { layers } = bit.renderFrame(c, i, { tint: state.tint, look: lookNow(), home: opts.home === true, signal: state.sign });
       state.shown = c;
       state.drawn = i;
       const groups = layers.map((l) => {
@@ -3229,8 +4474,7 @@
     function clearTimers() {
       clearTimeout(state.timer);
       clearTimeout(state.idleTimer);
-      state.timer = 0;
-      state.idleTimer = 0;
+      state.timer = state.idleTimer = 0;
     }
 
     function finishReact() { const done = state.resolveReact; state.resolveReact = null; if (done) done(); }
@@ -3248,7 +4492,7 @@
       const pace = rhythm();
       const busy = state.mood !== 'idle';
       if (!d || !pace || !state.running || reduced() || opts.fidgets === false || (busy && !opts.breaks?.(state.mood))) return;
-      const ctx = () => (opts.context ? opts.context() : {});
+      const ctx = () => ({ ...(opts.context ? opts.context() : {}), worn: lookNow()?.ids || [] });
       const gap = d.idleGap(pace, state.pace, ctx(), opts.calm || busy);
       if (!gap) return;
       state.idleTimer = setTimeout(() => {

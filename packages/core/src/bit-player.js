@@ -91,8 +91,9 @@
     const reduced = () => (opts.reducedMotion != null ? !!opts.reducedMotion : !!(motionQuery && motionQuery.matches));
     const rhythm = () => (typeof opts.director === 'function' ? opts.director() : opts.director) || director()?.CLASSIC || null;
 
+    const lookNow = () => (opts.look ? opts.look() : pageLook);
     function draw(c, i) {
-      const { layers } = bit.renderFrame(c, i, { tint: state.tint, look: opts.look ? opts.look() : pageLook, home: opts.home === true, signal: state.sign });
+      const { layers } = bit.renderFrame(c, i, { tint: state.tint, look: lookNow(), home: opts.home === true, signal: state.sign });
       state.shown = c;
       state.drawn = i;
       const groups = layers.map((l) => {
@@ -115,8 +116,7 @@
     function clearTimers() {
       clearTimeout(state.timer);
       clearTimeout(state.idleTimer);
-      state.timer = 0;
-      state.idleTimer = 0;
+      state.timer = state.idleTimer = 0;
     }
 
     function finishReact() { const done = state.resolveReact; state.resolveReact = null; if (done) done(); }
@@ -134,7 +134,7 @@
       const pace = rhythm();
       const busy = state.mood !== 'idle';
       if (!d || !pace || !state.running || reduced() || opts.fidgets === false || (busy && !opts.breaks?.(state.mood))) return;
-      const ctx = () => (opts.context ? opts.context() : {});
+      const ctx = () => ({ ...(opts.context ? opts.context() : {}), worn: lookNow()?.ids || [] });
       const gap = d.idleGap(pace, state.pace, ctx(), opts.calm || busy);
       if (!gap) return;
       state.idleTimer = setTimeout(() => {

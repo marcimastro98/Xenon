@@ -5,7 +5,7 @@
   const wardrobe = node ? require('./bit-wardrobe.js') : root.Xenon.bitWardrobe;
   // Extra packs (the clips' things, the hatch, life moments). In a page one loaded before this file waits
   // in Xenon.bitPacks, one loaded after calls addPack(); a page that skips one just lacks it.
-  const packs = node ? [require('./bit-props.js'), require('./bit-clips-life.js'), require('./bit-clips-move.js')] : (root.Xenon?.bitPacks) || [];
+  const packs = node ? [require('./bit-props.js'), require('./bit-clips-life.js'), require('./bit-clips-move.js'), require('./bit-acts-art-head.js'), require('./bit-acts-art-body.js'), require('./bit-acts-art-hand.js'), require('./bit-acts-head.js'), require('./bit-acts-body.js'), require('./bit-acts-hand.js')] : (root.Xenon?.bitPacks) || [];
   const mod = factory(clips, packs, wardrobe);
   if (node) module.exports = mod;
   root.Xenon = root.Xenon || {};
@@ -127,16 +127,18 @@
   }
   // What it has on in a clip: its own things, less what it sets down meanwhile (`takes`), and what the clip
   // puts on it (`wears`) in the place of its own.
-  function outfit(look, c) {
+  function outfit(look, c, frame) {
     const on = c.wears ? look.wear(wardrobe.item(c.wears)) : null;
-    const kept = look.worn.filter((w) => w.slot !== on?.slot && !c.takes?.includes(w.slot) && !c.takes?.includes(w.id));
+    const down = [...(c.takes || []), ...(frame.takes || [])];
+    const kept = look.worn.filter((w) => w.slot !== on?.slot && !down.includes(w.slot) && !down.includes(w.id));
     return on ? [...kept, on] : kept;
   }
-  function wornFor(look, c) {
+  function wornFor(look, c, frame) {
     const out = { behind: [], over: [], face: [], home: [], ride: [], prop: [], lift: 0, raise: 0 };
-    const ride = look.worn.find((w) => w.slot === 'ride');
+    const on = outfit(look, c, frame);
+    const ride = on.find((w) => w.slot === 'ride');
     if (ride && fits(c, ride, 0)) out.lift = ride.lift;
-    for (const w of outfit(look, c)) {
+    for (const w of on) {
       if (!fits(c, w, out.lift)) continue;
       for (const k of LAYERS) out[k].push(...w[k]);
       // The antenna's tip on top of its hat; where that would take it off the stage, it stays where it is.
@@ -167,8 +169,8 @@
     const c = typeof clipOrId === 'string' ? clip(clipOrId) : clipOrId;
     if (!c?.frames.length) throw new Error(`Unknown Bit clip: ${clipOrId}`);
     const look = opts.look || null;
-    const worn = look ? wornFor(look, c) : null;
     const at = c.frames[((index % c.frames.length) + c.frames.length) % c.frames.length];
+    const worn = look ? wornFor(look, c, at) : null;
     const frame = worn?.ride.length && c.travel ? glide(at) : at;
     const mood = `rgb(${rgb(frame.tint || opts.tint || c.tint)})`;
     const fill = look ? look.body : mood;

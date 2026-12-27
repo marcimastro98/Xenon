@@ -13,7 +13,7 @@ const SERVER = path.join(__dirname, '..');
 const ENGINE = Object.freeze([
   'shared/src/bit-clips.js', 'shared/src/bit-color.js', 'shared/src/bit-genes.js', 'shared/src/bit-genome.js',
   'shared/src/bit-look.js', 'shared/src/bit-art-head.js', 'shared/src/bit-art-body.js', 'shared/src/bit-art-hand.js',
-  'shared/src/bit-wardrobe.js', 'shared/src/bit-props.js', 'shared/src/bit.js', 'shared/src/bit-clips-life.js',
+  'shared/src/bit-wardrobe.js', 'shared/src/bit-props.js', 'shared/src/bit.js', 'shared/src/bit-clips-life.js', 'shared/src/bit-acts-kit.js', 'shared/src/bit-acts-art-head.js', 'shared/src/bit-acts-art-body.js', 'shared/src/bit-acts-art-hand.js', 'shared/src/bit-acts-head.js', 'shared/src/bit-acts-body.js', 'shared/src/bit-acts-hand.js',
   'shared/src/bit-director.js', 'shared/src/bit-player.js',
 ]);
 // Then the loops it rests in at its desk (coding, gaming: data.doing), the signs it holds up (no engine

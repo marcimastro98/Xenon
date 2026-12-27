@@ -189,7 +189,7 @@
     clearTimeout(fidgetTimer);
     const D = engine().bitDirector;
     const rhythm = app()?.director() || D?.CLASSIC;
-    const ctx = app()?.context() || {};
+    const ctx = { ...app()?.context(), worn: lookNow()?.ids || [] };
     const gap = D && rhythm ? D.idleGap(rhythm, pace(), ctx) : 0;
     fidgetTimer = setTimeout(() => {
       const id = gap && !reduced() ? D.idleFidget(rhythm, ctx, recent) : null;

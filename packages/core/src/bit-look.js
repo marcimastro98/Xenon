@@ -156,6 +156,7 @@
     const tip = tipOf(byId(G.TIPS, g.tip) || G.TIPS[0], pal, outline);
     const dress = (items) => wornItems(items, pal, outline, tip);
     const puts = new Map(); // what a clip puts on it, got ready once
+    const worn = dress(opts.worn);
     return Object.freeze({
       body: pal.body,
       accent: pal.accent,
@@ -163,7 +164,8 @@
       tip,
       eyes: eyeColor(g.eyes),
       cheeks: cheeks(g.cheeks, pal),
-      worn: dress(opts.worn),
+      worn,
+      ids: Object.freeze(worn.map((item) => item.id)), // what it wears, for its acts (bit-acts-kit.js)
       wear: (item) => puts.get(item) || puts.set(item, dress([item])[0]).get(item),
       ringed: (rects) => [...ring(rects, outline), ...rects],
       outline,

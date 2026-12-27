@@ -101,6 +101,9 @@
     return window.BitApp?.dressed(ids) || null;
   }
 
+  // What the big Bit does with what it just put on: the last item's own act (shared/src/bit-acts-kit.js), else `other`.
+  const actFor = (ids, other) => ids.map((id) => engine()?.bitDirector?.actOf(id)?.id).filter(Boolean).at(-1) || other;
+
   // Tried on: the big Bit wears it at once, with what it already wears under it, and the row of what it
   // wears shows it in its place.
   function restyle(bit, ctx, clip) {
@@ -121,7 +124,7 @@
     if (tried.includes(it.id)) tried = tried.filter((id) => id !== it.id);
     else if (it.source !== 'shop') tried = [it.id];
     else tried = [...tried.filter((id) => W.item(id)?.source === 'shop' && W.item(id).slot !== it.slot), it.id];
-    restyle(bit, ctx, tried.includes(it.id) ? 'pose' : null);
+    restyle(bit, ctx, tried.includes(it.id) ? actFor([it.id], 'pose') : null);
     if (it.slot === 'move' && tried.includes(it.id)) window.BitWarp?.move(document.querySelector('.broom .broom-bit'), '', () => {}, { own: it });
   }
 
@@ -134,7 +137,7 @@
     busy = false;
     if (!out.ok) { ctx.note(ctx.say('mybit_save_failed')); return; }
     ctx.told(out);
-    ctx.play('twirl');
+    ctx.play(actFor(worn.filter((id) => slots.includes(engine().bitWardrobe.item(id)?.slot)), 'twirl'));
   }
 
   const toggle = (it, bit, ctx) => wear(bit.worn.includes(it.id) ? bit.worn.filter((id) => id !== it.id) : [...bit.worn, it.id], [it.slot], ctx);

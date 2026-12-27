@@ -25,7 +25,8 @@
    * older version draws (`layers`); both are kept through the hub's key entryOf(item) (server/bit/keep.js).
    * Beyond the body, four more places (PLACES), one thing each: a ride under its feet (Bit stands
    * on it), a prop on the floor beside it, its home behind everything, and a move: how it
-   * teleports, whose cells are the bits that fly (MOVE_BASES, params). */
+   * teleports, whose cells are the bits that fly (MOVE_BASES, params). Every item but a move comes with its
+   * act, what Bit does with it (bit-acts-kit.js): bit-acts.test.mjs refuses one without. */
 
   const SLOTS = Object.freeze(['head', 'face', 'neck', 'back', 'feet', 'hand']);
   const PLACES = Object.freeze([...SLOTS, 'ride', 'prop', 'home', 'move']);
