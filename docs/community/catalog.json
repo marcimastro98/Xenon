@@ -2408,6 +2408,8 @@
         "nocturne",
         "dark"
       ],
+      "version": "1.0.1",
+      "changelog": "Uses less of the PC while it is on screen. It looks the same.",
       "appVersionMin": "4.4.0",
       "preview": {
         "accent": "#5cc9a7",
@@ -2416,7 +2418,7 @@
       },
       "shots": 1,
       "addedAt": "2026-07-19",
-      "updatedAt": "2026-12-02",
+      "updatedAt": "2026-12-27",
       "codeFile": true
     },
     {
