@@ -66,7 +66,7 @@
 .ytl-pill.live .ytl-pill-dot::after {
   content: ''; position: absolute; inset: 0; border-radius: 50%;
   background: rgba(255,0,0,0.5);
-  animation: live-ripple 2s ease-in-out infinite;
+  animation: live-ripple 2s steps(10, end) infinite;
   will-change: transform, opacity; pointer-events: none;
 }
 body.overlay-frozen .ytl-pill.live .ytl-pill-dot::after { animation-play-state: paused; }

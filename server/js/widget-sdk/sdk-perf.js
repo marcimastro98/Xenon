@@ -37,6 +37,9 @@
 
   const RING_SIZE = 10;
 
+  // The probe reads the frame rate in the last 2.5 s of a report (server/widget-sdk/frame-scripts.js).
+  const FPS_READ_MS = 3000;
+
   // Validate + clamp one probe report. Returns the normalized report or null.
   // Every field must be a finite number inside its cap — a forged report can't
   // claim absurd values and a partial/garbled one is dropped whole.
@@ -63,6 +66,15 @@
       updatedAt: 0,
       notified: false,     // one toast per package per page load
     };
+  }
+
+  // The browser gives no frames to a tile out of sight, so a read cut by it looks like a slow widget.
+  function noteScreen(entry, onScreen, now) {
+    if (!onScreen || !entry.onScreen) entry.awayAt = now;
+    entry.onScreen = onScreen;
+  }
+  function seenThroughout(entry, now) {
+    return entry.awayAt === undefined || now - entry.awayAt > FPS_READ_MS;
   }
 
   // Fold one validated report into a package aggregate. `visible` = a tile of
@@ -120,6 +132,8 @@
     HEAVY_STRIKES,
     validatePerfReport,
     emptyAggregate,
+    noteScreen,
+    seenThroughout,
     foldPerfReport,
     classifyPerf,
     longTaskMsPerMin,

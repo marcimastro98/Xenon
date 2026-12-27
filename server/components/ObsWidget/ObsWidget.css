@@ -63,7 +63,7 @@
 .obs-pill-rec .obs-pill-dot::after {
   content: ''; position: absolute; inset: 0; border-radius: 50%;
   background: currentColor;
-  animation: live-ripple 2s ease-in-out infinite;
+  animation: live-ripple 2s steps(10, end) infinite;
   will-change: transform, opacity; pointer-events: none;
 }
 /* Paused while a frosted overlay covers the dashboard (see backgroundfx.css overlay-frozen). */

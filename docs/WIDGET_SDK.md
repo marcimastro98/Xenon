@@ -43,9 +43,9 @@ widget has no network of its own. `RTCPeerConnection` and the other `RTC*` names
 do not exist in a widget, and the same goes for animated backgrounds.
 
 The other is `__xenon-perf.js`. The host serves its own small
-performance probe under that name inside every package (it measures long tasks
-and frame rate and reports them to the dashboard, so users can see which widget
-is using resources, it tells the dashboard what the sandbox refused, see
+performance probe under that name inside every package (it measures long tasks,
+and the frame rate for one second out of every twelve, and reports them to the
+dashboard, so users can see which widget is using resources, it tells the dashboard what the sandbox refused, see
 *From a web page to a widget*, and whether your page settled on a dark
 `color-scheme`, see *Transparency and `color-scheme`*). A file with either name inside your package is ignored. The
 probe never touches your DOM or globals beyond `window.__xenonPerf`, apart from
@@ -306,6 +306,15 @@ exactly what GitHub issue #99 was about). Rules of thumb:
   a pseudo-element whose opacity blinks.
 - **Let `requestAnimationFrame` loops stop.** Run rAF only while something is
   actually moving; when the animation settles, don't schedule the next frame.
+  From v5.5.1 Xenon also gives a widget frames at the pace of an ordinary screen:
+  between 48 and 95 a second, also on a 144 or 240 Hz monitor, and once for each
+  picture however many widgets are on the dashboard. So move things by the time
+  the callback receives, never by a fixed amount per frame.
+- **Step a small loop that never ends.** A smooth CSS animation, however small,
+  has the whole window drawn again at every refresh of the monitor. For a blinking
+  dot, a slow glow or a drifting light write `steps(n, end)` with about ten steps a
+  second in place of `ease` or `linear`: it looks the same and costs a fraction.
+  And stop it when `visibility` says you are not seen.
 - **Don't poll with tight timers.** Data arrives as `data` pushes — re-render
   when a message arrives, not on an interval. If you must tick (a clock), tick
   once per second.

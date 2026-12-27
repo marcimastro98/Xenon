@@ -63,8 +63,6 @@
   stroke: rgb(var(--accent-rgb));
   stroke-width: 3;
   stroke-linecap: round;
-  transition: stroke-dashoffset .25s linear;
-  will-change: stroke-dashoffset;
 }
 .timer-done .timer-circle-arc  { stroke: rgba(255,255,255,.25); }
 .timer-paused .timer-circle-arc { stroke: var(--color-warn); }

@@ -647,12 +647,12 @@ body.low-power-gpu .grid-stack-item[data-tile-bg][data-tile-glass] > .grid-stack
 @keyframes tile-ov-spin { to { transform: rotate(360deg); } }
 @keyframes tile-ov-pulse { 50% { transform: scale(1.09); } }
 @keyframes tile-ov-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-.tile-decor-frame[data-anim="pulse"] { animation: tile-decor-pulse 3.2s ease-in-out infinite; }
+.tile-decor-frame[data-anim="pulse"] { animation: tile-decor-pulse 3.2s steps(16, end) infinite; }
 .tile-decor-ov-motion[data-anim="float"] { animation: tile-ov-float 4.2s ease-in-out infinite; }
 .tile-decor-ov-motion[data-anim="sway"] { animation: tile-ov-sway 3.6s ease-in-out infinite; transform-origin: 50% 90%; }
 .tile-decor-ov-motion[data-anim="spin"] { animation: tile-ov-spin 18s linear infinite; }
 .tile-decor-ov-motion[data-anim="pulse"] { animation: tile-ov-pulse 2.6s ease-in-out infinite; }
-.tile-decor-ov-motion[data-anim="twinkle"] { animation: tile-ov-twinkle 2.2s ease-in-out infinite; }
+.tile-decor-ov-motion[data-anim="twinkle"] { animation: tile-ov-twinkle 2.2s steps(11, end) infinite; }
 :is(body.low-power-gpu, body.overlay-frozen, body.ambient-idle, body.game-mode, body.perf-mode) :is(.tile-decor-frame, .tile-decor-ov-motion)[data-anim] {
   animation-play-state: paused;
 }

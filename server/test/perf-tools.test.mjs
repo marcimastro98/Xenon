@@ -17,6 +17,7 @@ const { allowedCpus, sameState } = require('../../tools/perf/shield-proof/real-s
 const { containerScript, framesLine, shieldHelped } = await import('../../tools/perf/shield-proof/index.mjs');
 const { isOurGame, loadThreads, nextStep, parseArgs, stillSpent, stopLoad } = await import('../../tools/perf/shield-proof/game-load.mjs');
 const IndexWalk = await import('../../tools/perf/index-walk.mjs');
+const Tiles = await import('../../tools/perf/tiles.mjs');
 
 test('spawns group by command, in the order they first ran', () => {
   const groups = groupSpawns([
@@ -300,4 +301,14 @@ test('win-page-cost adds memory by kind of process and counts only its own on th
   const got = WinPageCost.tally(processes, memory, card);
   assert.deepEqual(got, { roles: { browser: 60, graphics: 200, page: 100, other: 0 }, total: 360, cardOwn: 120, cardShared: 3 });
   assert.match(WinPageCost.line('dashboard', got, 60), /^dashboard\s+total  360 MB \| page  100 \| graphics  200 \| browser   60 \| other    0 \| on the card  120 \+ shared    3 \| 60 frames\/s$/);
+});
+
+test('the widget costs: every built-in widget by default, a wrong name or number is said', () => {
+  const ids = Tiles.widgetIds();
+  assert.ok(ids.includes('timer') && ids.includes('fans') && ids.length > 40, `${ids.length} widgets`);
+  assert.deepEqual(Tiles.parseArgs([], ids).tiles, ids);
+  assert.deepEqual(Tiles.parseArgs(['timer', '--ms', '2000', '--css', '.x{animation:none}', 'fans'], ids),
+    { tiles: ['timer', 'fans'], ms: 2000, settle: 5000, jobs: 4, json: '', css: '.x{animation:none}' });
+  assert.throws(() => Tiles.parseArgs(['tmer'], ids), /tmer/);
+  assert.throws(() => Tiles.parseArgs(['--jobs', 'many'], ids), /--jobs/);
 });

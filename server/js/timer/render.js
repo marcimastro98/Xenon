@@ -8,7 +8,7 @@
 // delete_timer → triggers 'refresh_timers' clientAction).
 
 let _timerState = [];          // local mirror of server timer list
-let _timerTickId = null;       // rAF loop id
+let _timerTickId = null;       // the next tick's timeout id
 
 // ── API helpers ──────────────────────────────────────────────────
 
@@ -26,22 +26,19 @@ function loadTimers() {
 
 function _hasRunningTimer() { return _timerState.some(t => t && t.status === 'running'); }
 
+// On a clock and never requestAnimationFrame: a loop asked the whole dashboard for a frame at every
+// refresh of the screen, on every page, to change a figure four times a second.
 function _startTimerTick() {
-  if (_timerTickId !== null) return;
-  if (!_hasRunningTimer()) return;   // nothing counting down → don't spin a rAF loop
-  let lastSec = -1;
+  if (_timerTickId !== null || !_hasRunningTimer()) return;
+  const tickMs = 250;                // four looks a second keep an M:SS figure right
+  const wait = () => { _timerTickId = setTimeout(tick, tickMs - (Date.now() % tickMs)); };
+  // Stops by itself when nothing runs; renderTimers() starts it again with the next running timer.
   const tick = () => {
-    // Self-stop when no timer is running (paused/done/empty): the previous version
-    // ran a rAF callback every frame forever once loadTimers fired, even with zero
-    // timers. renderTimers() restarts the loop when a timer becomes active again.
     if (!_hasRunningTimer()) { _timerTickId = null; return; }
-    _timerTickId = requestAnimationFrame(tick);
-    const nowSec = Math.floor(Date.now() / 250); // ~4 fps, enough for smooth M:SS
-    if (nowSec === lastSec) return;
-    lastSec = nowSec;
-    _updateTimerDisplays();
+    wait();
+    if (!document.hidden) _updateTimerDisplays();
   };
-  _timerTickId = requestAnimationFrame(tick);
+  wait();
 }
 
 // Two kinds, one set of controls. A countdown has a duration and ends; a
@@ -100,7 +97,8 @@ function _updateTimerDisplays() {
       // A stopwatch has no end to draw a fraction of, so its ring sweeps once a
       // minute: a moving second hand rather than a progress bar with no total.
       const pct = sw ? (1 - (reading % 60) / 60) : (1 - (reading / timer.durationSecs));
-      arc.style.strokeDashoffset = String(circ * pct);
+      // In half pixels: a finer move cannot be seen, and each one is a new picture of the tile.
+      arc.style.strokeDashoffset = String(Math.round(circ * pct * 2) / 2);
     });
     if (!sw && reading <= 0 && timer.status === 'running') needDone = true;
   });

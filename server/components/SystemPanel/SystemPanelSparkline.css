@@ -159,8 +159,10 @@
    copy of the same path underneath (`.stat-spark-glow`, painted by
    renderStatSpark in js/utils.js), which is one ordinary stroke raster instead of
    an offscreen surface plus a blur pass. Do not put a filter back on either path.
+   The glide goes in six steps: a sample moves the line by a few pixels, and a smooth
+   one redrew every chart at the display's rate for six tenths of every second.
    `stroke-opacity`, not `opacity`: opacity would force its own compositing group. */
-.stat-spark-area { display: none; stroke: none; transition: d 0.6s ease; }
+.stat-spark-area { display: none; stroke: none; transition: d 0.6s steps(6, end); }
 .stat-spark-glow,
 .stat-spark-line {
   fill: none;
@@ -168,7 +170,7 @@
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-  transition: d 0.6s ease;
+  transition: d 0.6s steps(6, end);
 }
 .stat-spark-glow {
   stroke-width: 6;

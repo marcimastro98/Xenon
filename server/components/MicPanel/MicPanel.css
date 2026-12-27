@@ -120,7 +120,7 @@
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   opacity: 0.78;
-  animation: mic-orbit 7s linear infinite;
+  animation: mic-orbit 7s steps(140, end) infinite;
   will-change: transform;
 }
 
