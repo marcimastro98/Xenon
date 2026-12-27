@@ -170,6 +170,7 @@ test('run(): the gallery opens where asked, the update starts the native flow on
   const win = {
     CaptureGallery: { open: (o) => opened.push(o) },
     XenonUpdate: { check: async () => info, nativeOrchestrate: (i) => flows.push(i.latest) },
+    UpdateVersions: { hasUpdate: (i) => !!i && (i.updateAvailable || i.appBehind === true) },
   };
   withWindow(win, () => {
     assert.equal(DashboardOpen.run({ open: 'gallery', filter: 'video', id: ID }), true);
@@ -183,6 +184,11 @@ test('run(): the gallery opens where asked, the update starts the native flow on
   withWindow(win, () => DashboardOpen.run({ open: 'update' }));
   await new Promise((r) => setImmediate(r));
   assert.deepEqual(flows, ['4.12.0'], 'already installed meanwhile: nothing starts');
+  // On a Mac the dashboard updates itself and the app waits for a tap: from "widgets only" that tap opens this page.
+  info = { updateAvailable: false, appBehind: true, latest: '4.13.0' };
+  withWindow(win, () => DashboardOpen.run({ open: 'update' }));
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(flows, ['4.12.0', '4.13.0'], 'only the app is behind: its update starts');
   withWindow({}, () => assert.equal(DashboardOpen.run({ open: 'gallery' }), false));
 });
 
