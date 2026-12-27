@@ -471,6 +471,7 @@
       "author": "xenon",
       "description": "A plain clock with the weekday and the date, printed like the sheet of a tear-off calendar. The weekday is red on Sundays, a thin line along the bottom fills with the seconds, and the date follows your language. It lays out side by side on a wide tile and stacks on a tall one. Asks for no permissions.",
       "category": "tools",
+      "topic": "everyday",
       "tags": [
         "clock",
         "date",
@@ -478,7 +479,8 @@
         "paper",
         "minimal"
       ],
-      "version": "1.0.1",
+      "version": "1.0.2",
+      "changelog": "Uses less of the PC while it is on screen. It looks the same.",
       "pkgId": "tear-off",
       "appVersionMin": "4.11.0",
       "preview": {
@@ -489,7 +491,7 @@
       "shots": 2,
       "addedAt": "2026-11-21",
       "codeFile": true,
-      "topic": "everyday"
+      "updatedAt": "2026-12-27"
     },
     {
       "id": "tgk-battery-level",
