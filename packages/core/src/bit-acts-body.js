@@ -193,6 +193,21 @@
      F(1000, { eyes: 'wink', mouth: 'grin', ex: ['armsOut'] }),
   ], { takes: ['ride'] });
 
+  // Three beats on the ground, up among the clouds, and a bird comes to fly along.
+  const beat = (i, ms, f) => F(ms, { ...f, takes: ['wings'], ex: [i % 2 ? 'wingsUp' : 'wingsDown', ...(f.ex || [])] });
+  const GLIDE = [[-1, 0], [-1.5, 0], [-2, 0.5], [-2, 0.5], [-2, 0], [-2, 0], [-2, -0.5], [-2, -0.5], [-2, 0], [-1.5, 0], [-1, 0]];
+  const wings = act('wings', [
+    F(350, { eyes: 'up' }),
+    times(4, (i) => beat(i + 1, 170, { dy: i % 2 ? -0.5 : 0, sy: i % 2 ? 1 : 0.95, eyes: 'up', mouth: i > 1 ? 'smile' : 'low', ex: i % 2 ? [['dust', -2, 10, 0.7], ['dust', 11, 10, 0.7]] : [] })),
+    GLIDE.map(([dy, dx], i) => beat(i, 180, {
+      dy, dx, noShadow: true, eyes: i < 3 ? 'wide' : i > 4 && i < 9 ? 'right' : 'happy', mouth: i < 3 ? 'open' : 'grin',
+      ex: [['cloud', 7.5 - i * 0.9, 10, i && i < 10 ? 1 : 0.5], ...(i > 3 ? [[i % 2 ? 'birdA' : 'birdB', 10.5, -4.5 + (i % 3) * 0.5]] : []), ['feather', i % 2 ? -2 : -1.5, -1 + i]],
+    })),
+    beat(1, 160, { sy: 0.9, eyes: 'squint', mouth: 'smile' }),
+    F(400, { eyes: 'up', mouth: 'low', ex: [['feather', 8.5, -3]] }), F(200, { eyes: 'up', mouth: 'low', ex: [['feather', 9.5, -1]] }),
+    F(1000, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: [['feather', 10.5, 1]] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
   // One jump in the puddle: down, up and the water flies. `rainAt` adds the rain of the moment.
   const jump = (splash, rainAt, from) => [
     { ms: 150, sy: 0.86, sx: 1.08, eyes: 'down', mouth: 'low' },
@@ -211,5 +226,5 @@
   const rainBoots = act('rainBoots', splashing(() => []), { takes: ['prop', 'ride'] });
   const rainBootsRain = act('rainBoots', splashing(raining), { id: 'actRainBootsRain', when: { weather: ['rain', 'storm', 'drizzle'] }, takes: ['prop', 'ride'] });
 
-  return { PARTS: Object.freeze({}), CLIPS: Object.freeze([glasses, monocle, scarf, bowtie, medal, backpack, cape, sneakers, boots, kerchief, collar, tie, slippers, rainBoots, rainBootsRain, lei]) };
+  return { PARTS: Object.freeze({}), CLIPS: Object.freeze([glasses, monocle, scarf, bowtie, medal, backpack, cape, wings, sneakers, boots, kerchief, collar, tie, slippers, rainBoots, rainBootsRain, lei]) };
 });

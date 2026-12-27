@@ -3185,7 +3185,9 @@
 
   const ON_IT = { line: false }; // a detail on another thing, which has the outline
   const BEHIND = { back: true };
-  const CAPE = { inks: Object.freeze({ A: 'accent' }), back: true };
+  const CAPE = { inks: Object.freeze({ A: '#ee4b52' }), back: true };
+  /** A pair of wings from the left one: the same on the other side of the body. */
+  const wings = (y, rows) => thing([-2.5, y], rows.map((r) => `${r}..........${[...r].reverse().join('')}`), BEHIND);
   const WATER = { line: false }; // on a light ground an outline around each drop would be all one sees
 
   const PARTS = Object.freeze({
@@ -3283,6 +3285,16 @@
     seaA: thing([-2.5, 9.5], ['..WW......WW......WW......WW......', 'CCCCCC..CCCCCC..CCCCCC..CCCCCC..CC', 'CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC', 'cccccccccccccccccccccccccccccccccc'], BEHIND),
     seaB: thing([-2.5, 9.5], ['......WW......WW......WW......WW..', 'CC..CCCCCC..CCCCCC..CCCCCC..CCCCCC', 'CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC', 'cccccccccccccccccccccccccccccccccc'], BEHIND),
 
+    wingsUp: wings(-1, [
+      '.WWW........', 'WWWWW.......', 'WWwWWW......', 'WWWwWWW.....', '.WWWwWWW....', '.WwWWWwWW...', '..WWwWWWWW..', '..wWWWwWWWW.', '...wWWWWWWWW', '....wwWWWWWW', '......wwWWWW', '.........www',
+    ]),
+    wingsDown: wings(3, [
+      '.......WWWWW', '.....WWWWWWW', '...WWWWWWWWW', '..WWWwWWWWWW', '.WWWwWWWwWWW', '.WWwWWWwWWW.', 'WWWWWwWWWW..', 'WWwWWWwWW...', 'WWWWwWWW....', '.WwWWWw.....', '.WWWWw......', '..www.......',
+    ]),
+    feather: thing([0, 0], ['..W', '.WW', 'WWw', 'w..']),
+    birdA: thing([0, 0], ['.b...b..', '.bb.bb..', '..BBBBB.', '...BBKBO', '....BBB.']),
+    birdB: thing([0, 0], ['...BBBB.', 'B.BBBKBO', '.BBBBBB.', '..bbb...', '..b.....']),
+
     // The cape in the wind, blown behind Bit, and tied at its neck.
     capeA: thing([-2.5, 3], [
       '.........AAAAA',
@@ -3317,7 +3329,7 @@
       'AAAAAAAAAAAAAAAA',
       '.AAAAAAYYAAAAAA.',
       '.......YY.......',
-    ], { inks: Object.freeze({ A: 'accent', Y: '#ffd44f' }) }),
+    ], { inks: Object.freeze({ A: '#ee4b52', Y: '#ffd44f' }) }),
     puddle: thing([-1, 10.5], [
       '....cCCCCCCCCCCCCCCCCCCc....',
       '..cCCWWWCCCCCCCCCCCCWWCCCc..',
@@ -3391,7 +3403,7 @@
       '...LLLL..RR...', 'SSSSSSSSSSSSSS', 'KKKKKLLLLKKKKK', 'KKKKLccccLKKKK', 'KKKLcCWcccLKKK', 'KKKLcWccccLKKK', 'KKKKLccccLKKKK', 'KKKKKLLLLKKKKK', 'SSSSSSSSSSSSSS',
     ]),
     flash: plain('#ffffff', [[5.5, -1.5, 1, 2], [0, 4.5, 2, 1], [10, 4.5, 2, 1], [1, 0.5, 1.5, 1.5], [9.5, 0.5, 1.5, 1.5]], { opacity: 0.95 }),
-    flashAll: plain('#ffffff', [[-2.5, -4.5, 17, 16]], { opacity: 0.6, line: false }),
+    flashFar: plain('#ffffff', [[5.5, -4, 1, 1.5], [-2.5, 4.5, 1.5, 1], [13, 4.5, 1.5, 1], [-1, -1.5, 1.5, 1.5], [11.5, -1.5, 1.5, 1.5], [-1, 9, 1.5, 1.5], [11.5, 9, 1.5, 1.5]], { opacity: 0.9 }),
     photo: held([9.5, 2], ['WWWWWWWWWW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WWWWWWWWWW', '@WWWWWWWWW', '@WWWWWWWWW']),
     photoMid: thing([10, 2.5], ['IIIIIIII', 'IIILLIII', 'IILLLLII', 'IILLLLII', 'IILLLLII', 'IIILLIII'], ON_IT),
     photoBit: thing([10, 2.5], ['IIIYIIII', 'II@@@@II', 'I@K@@K@I', 'I@@@@@@I', 'I@@KK@@I', 'II@II@II'], ON_IT),
@@ -3435,6 +3447,14 @@
     marshRaw: held([9.5, 4], ['....WWW', '....WWW', '...nWWW', '..nn...', '.nn....', '@n.....', '@......']),
     marshDone: held([9.5, 4], ['....EEE', '....TET', '...nTTT', '..nn...', '.nn....', '@n.....', '@......']),
     chimneySmoke: thing([0, 0], ['.LL.', 'LLLL', '.LL.'], { opacity: 0.7, line: false, back: true }),
+
+    // The two ramps it goes up and down between.
+    ramps: thing([-2.5, 8], ['T', 'TT', 'Tt', 'TTT', 'TtTT', 'TTtTTT', 'TtTTTTTTT'].map((left) => left.padEnd(17, '.') + [...left].reverse().join('').padStart(17, '.')), BEHIND),
+    skateSpark: thing([0, 0], ['Y..Y', '.WY.', 'Y..O'], ON_IT),
+
+    // Its lantern with the light gone out, and who brings it back.
+    lanternOut: thing([10.5, 4.5], ['..LLL..', '.L...L.', '.L...L.', '.SSSSS.', 'sSSSSSs', '.LsssL.', '.LsssL.', '.LsssL.', '.LsssL.', '.LsssL.', '.SSSSS.', 'sSSSSSs', 'sssssss']),
+    firefly: thing([0, 0], ['.Y.', 'YWY', '.Y.'], ON_IT),
 
     // Down the slope: the ground, a bump, the snow it throws up.
     slope: thing([-2.5, 11], ['W'.repeat(34), 'I'.repeat(34)], BEHIND),
@@ -3932,6 +3952,21 @@
      F(1000, { eyes: 'wink', mouth: 'grin', ex: ['armsOut'] }),
   ], { takes: ['ride'] });
 
+  // Three beats on the ground, up among the clouds, and a bird comes to fly along.
+  const beat = (i, ms, f) => F(ms, { ...f, takes: ['wings'], ex: [i % 2 ? 'wingsUp' : 'wingsDown', ...(f.ex || [])] });
+  const GLIDE = [[-1, 0], [-1.5, 0], [-2, 0.5], [-2, 0.5], [-2, 0], [-2, 0], [-2, -0.5], [-2, -0.5], [-2, 0], [-1.5, 0], [-1, 0]];
+  const wings = act('wings', [
+    F(350, { eyes: 'up' }),
+    times(4, (i) => beat(i + 1, 170, { dy: i % 2 ? -0.5 : 0, sy: i % 2 ? 1 : 0.95, eyes: 'up', mouth: i > 1 ? 'smile' : 'low', ex: i % 2 ? [['dust', -2, 10, 0.7], ['dust', 11, 10, 0.7]] : [] })),
+    GLIDE.map(([dy, dx], i) => beat(i, 180, {
+      dy, dx, noShadow: true, eyes: i < 3 ? 'wide' : i > 4 && i < 9 ? 'right' : 'happy', mouth: i < 3 ? 'open' : 'grin',
+      ex: [['cloud', 7.5 - i * 0.9, 10, i && i < 10 ? 1 : 0.5], ...(i > 3 ? [[i % 2 ? 'birdA' : 'birdB', 10.5, -4.5 + (i % 3) * 0.5]] : []), ['feather', i % 2 ? -2 : -1.5, -1 + i]],
+    })),
+    beat(1, 160, { sy: 0.9, eyes: 'squint', mouth: 'smile' }),
+    F(400, { eyes: 'up', mouth: 'low', ex: [['feather', 8.5, -3]] }), F(200, { eyes: 'up', mouth: 'low', ex: [['feather', 9.5, -1]] }),
+    F(1000, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: [['feather', 10.5, 1]] }),
+  ], { takes: ['hand', 'prop', 'ride'] });
+
   // One jump in the puddle: down, up and the water flies. `rainAt` adds the rain of the moment.
   const jump = (splash, rainAt, from) => [
     { ms: 150, sy: 0.86, sx: 1.08, eyes: 'down', mouth: 'low' },
@@ -3950,7 +3985,7 @@
   const rainBoots = act('rainBoots', splashing(() => []), { takes: ['prop', 'ride'] });
   const rainBootsRain = act('rainBoots', splashing(raining), { id: 'actRainBootsRain', when: { weather: ['rain', 'storm', 'drizzle'] }, takes: ['prop', 'ride'] });
 
-  return { PARTS: Object.freeze({}), CLIPS: Object.freeze([glasses, monocle, scarf, bowtie, medal, backpack, cape, sneakers, boots, kerchief, collar, tie, slippers, rainBoots, rainBootsRain, lei]) };
+  return { PARTS: Object.freeze({}), CLIPS: Object.freeze([glasses, monocle, scarf, bowtie, medal, backpack, cape, wings, sneakers, boots, kerchief, collar, tie, slippers, rainBoots, rainBootsRain, lei]) };
 });
 
 // ---- bit-acts-hand.js
@@ -3990,7 +4025,7 @@
   const camera = act('camera', [
     F(350, { eyes: 'open', mouth: 'smile', ex: ['camera', 'armL'] }),
     F(500, { eyes: 'none', mouth: 'low', ex: ['cameraUp', 'armsUp'] }), F(250, { eyes: 'none', mouth: 'low', dx: 0.5, ex: ['cameraUp', 'armsUp'] }), F(250, { eyes: 'none', mouth: 'low', dx: -0.5, ex: ['cameraUp', 'armsUp'] }),
-    F(80, { eyes: 'none', mouth: 'low', ex: ['cameraUp', 'armsUp', 'flash', 'flashAll'] }), F(120, { eyes: 'none', mouth: 'low', ex: ['cameraUp', 'armsUp', 'flash'] }), F(250, { eyes: 'none', mouth: 'smile', ex: ['cameraUp', 'armsUp'] }),
+    F(80, { eyes: 'none', mouth: 'low', ex: ['cameraUp', 'armsUp', 'flash', 'flashFar'] }), F(120, { eyes: 'none', mouth: 'low', ex: ['cameraUp', 'armsUp', 'flash'] }), F(250, { eyes: 'none', mouth: 'smile', ex: ['cameraUp', 'armsUp'] }),
     F(400, { eyes: 'right', mouth: 'low', ex: ['photo'] }),
     times(4, (i) => F(130, { eyes: 'right', mouth: 'whistle', dy: i % 2 ? -0.5 : 0, ex: ['photo'] })),
     F(500, { eyes: 'right', mouth: 'low', ex: ['photo', 'photoMid'] }), F(400, { eyes: 'wide', mouth: 'open', ex: ['photo', 'photoBit'] }),
@@ -4073,11 +4108,37 @@
   const sled = act('sled', [
     F(300, { eyes: 'right', ex: ['slope', ...snowing(0)] }), F(250, { dx: -0.5, eyes: 'squint', mouth: 'flat', ex: ['slope', 'armLOut', ...snowing(1)] }),
     times(7, (i) => down(i + 1, 130, { dx: i % 2 ? -0.5 : 0, ...(i > 3 && { ex: ['spray', 'armsUp'] }) })),
-    down(8, 110, { eyes: 'wide', mouth: 'open', ex: [['bump', 8.5, 9.5], 'spray'] }), down(9, 130, { dy: -1, eyes: 'wide', mouth: 'open', ex: [['bump', 4, 9.5], 'armsUp'] }),
-    down(10, 200, { dy: -2, eyes: 'happy', ex: [['bump', 1, 9.5], 'armsUp'] }), down(11, 130, { dy: -1, eyes: 'happy', ex: [['bump', -2.5, 9.5], 'armsUp'] }),
+    down(8, 110, { eyes: 'wide', mouth: 'open', ex: [['bump', 8.5, 9.5], 'spray'] }), down(9, 130, { dy: -0.5, eyes: 'wide', mouth: 'open', ex: [['bump', 4, 9.5], 'armsUp'] }),
+    down(10, 200, { dy: -1, eyes: 'happy', ex: [['bump', 1, 9.5], 'armsUp'] }), down(11, 130, { dy: -0.5, eyes: 'happy', ex: [['bump', -2.5, 9.5], 'armsUp'] }),
     times(4, (i) => down(i + 12, 130, { dx: i % 2 ? -0.5 : 0, eyes: 'happy', ex: ['spray', 'armsUp'] })),
     F(1000, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['slope', 'armR', ...snowing(12)] }),
   ], { takes: ['prop'] });
+
+  // From one ramp to the other, a turn in the air at each end.
+  const roll = (dx, dy, ms, f = {}) => F(ms, { dx, dy, eyes: dx < 0 ? 'left' : 'right', mouth: 'smile', ...f, ex: ['ramps', ...(f.ex || [])] });
+  const turned = (dx) => [0.4, -1, 0.4].map((sx) => roll(dx, -1, 100, { sx, eyes: 'happy', mouth: 'grin', ex: ['armsUp'] }));
+  const skateboard = act('skateboard', [
+    F(300, { eyes: 'right', ex: ['ramps'] }), roll(-1, 0, 150, { eyes: 'right', sy: 0.94, ex: ['armLOut'] }), roll(0, 0, 110), roll(1, 0, 110), roll(1.5, -0.5, 110, { ex: ['armsOut'] }),
+    turned(1.5), roll(1.5, -0.5, 110, { eyes: 'left' }), roll(1, 0, 110, { eyes: 'left', sy: 0.92, ex: [['skateSpark', 10, 9.5]] }), roll(0, 0, 100, { eyes: 'left' }), roll(-1, 0, 100), roll(-1.5, -0.5, 110, { ex: ['armsOut'] }),
+    turned(-1.5), roll(-1.5, -0.5, 110, { eyes: 'right' }), roll(-1, 0, 110, { eyes: 'right', sy: 0.92, ex: [['skateSpark', 0, 9.5]] }), roll(0, 0, 130, { eyes: 'happy', mouth: 'grin' }),
+    roll(0, 0, 1000, { eyes: 'wink', mouth: 'grin', cheeks: true, ex: ['armR'] }),
+  ], { takes: ['prop'] });
+
+  // The light goes out, and Bit does not like the dark: the fireflies come and lend it theirs.
+  const FLIES = [[-2.5, -3], [0, -4.5], [4, -4], [8.5, -4.5], [13, -3], [-2, 1]];
+  const flies = (i, near) => FLIES.map(([x, y], k) => {
+    const sway = ((i + k) % 2) * 0.5;
+    return ['firefly', Math.min(13, x + (11.5 - x) * near + sway), y + (5.5 - y) * near + sway, 1];
+  });
+  const dark = (ms, more, f) => F(ms, { eyes: 'wide', mouth: 'low', ...f, takes: ['lantern'], ex: ['lanternOut', ...more] });
+  const lantern = act('lantern', [
+    F(350, { eyes: 'right' }), dark(90, []), F(110, { eyes: 'right' }), dark(300, [], { eyes: 'right' }),
+    times(4, (i) => dark(130, [], { dx: i % 2 ? 0.5 : -0.5, mouth: 'wavy' })),
+    times(4, (i) => dark(230, flies(i, 0).slice(0, 2 + i), { eyes: 'up', mouth: i > 1 ? 'open' : 'low' })),
+    [0.25, 0.5, 0.75, 1].map((near, i) => dark(170, flies(i, near), { eyes: i > 1 ? 'right' : 'up', mouth: 'open' })),
+    times(4, (i) => F(200, { eyes: 'happy', mouth: 'grin', dy: i % 2 ? 0 : -1, ex: [...flies(i, 0), 'armsUp', ...(i % 2 ? [['twinkle', 11, 2]] : [])] })),
+    F(1000, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: [...flies(0, 0).slice(0, 4), 'armL', ['twinkle', 11, 2]] }),
+  ], { takes: ['hand'] });
 
   // Up with the balloon: how high and how far aside it is in each frame. A cloud goes by under its feet.
   const FLOAT = [[-1.5, 0.5], [-2, 1], [-2, 0.5], [-2, 0], [-2, -0.5], [-2, -1], [-2, -0.5], [-2, 0], [-1.5, 0.5]];
@@ -4118,7 +4179,7 @@
      F(1000, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['armR', 'trophy'] }),
   ], { takes: ['hand'] });
 
-  return { PARTS: Object.freeze({}), CLIPS: Object.freeze([mug, camera, lollipop, book, gamepad, balloon, guitar, pumpkin, iceCream, hut, sled]) };
+  return { PARTS: Object.freeze({}), CLIPS: Object.freeze([mug, camera, lollipop, book, gamepad, balloon, guitar, pumpkin, iceCream, hut, sled, skateboard, lantern]) };
 });
 
 // ---- bit-director.js

@@ -31,6 +31,10 @@ test('every frame of an act is a frame', () => {
   for (const c of ACTS) c.frames.forEach((f, i) => assert.ok(f.ms >= 60, `${c.id}[${i}] has no time of its own`));
 });
 
+test('the hub\'s items too, before they are given', () => {
+  for (const id of ['crown', 'cape', 'wings', 'sled', 'skateboard', 'lantern']) assert.ok(D.actOf(id), `${id} has no act`);
+});
+
 test('no two items share an act', () => {
   const seen = new Map();
   for (const c of ACTS) {

@@ -17,7 +17,9 @@
 
   const ON_IT = { line: false }; // a detail on another thing, which has the outline
   const BEHIND = { back: true };
-  const CAPE = { inks: Object.freeze({ A: 'accent' }), back: true };
+  const CAPE = { inks: Object.freeze({ A: '#ee4b52' }), back: true };
+  /** A pair of wings from the left one: the same on the other side of the body. */
+  const wings = (y, rows) => thing([-2.5, y], rows.map((r) => `${r}..........${[...r].reverse().join('')}`), BEHIND);
   const WATER = { line: false }; // on a light ground an outline around each drop would be all one sees
 
   const PARTS = Object.freeze({
@@ -115,6 +117,16 @@
     seaA: thing([-2.5, 9.5], ['..WW......WW......WW......WW......', 'CCCCCC..CCCCCC..CCCCCC..CCCCCC..CC', 'CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC', 'cccccccccccccccccccccccccccccccccc'], BEHIND),
     seaB: thing([-2.5, 9.5], ['......WW......WW......WW......WW..', 'CC..CCCCCC..CCCCCC..CCCCCC..CCCCCC', 'CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC', 'cccccccccccccccccccccccccccccccccc'], BEHIND),
 
+    wingsUp: wings(-1, [
+      '.WWW........', 'WWWWW.......', 'WWwWWW......', 'WWWwWWW.....', '.WWWwWWW....', '.WwWWWwWW...', '..WWwWWWWW..', '..wWWWwWWWW.', '...wWWWWWWWW', '....wwWWWWWW', '......wwWWWW', '.........www',
+    ]),
+    wingsDown: wings(3, [
+      '.......WWWWW', '.....WWWWWWW', '...WWWWWWWWW', '..WWWwWWWWWW', '.WWWwWWWwWWW', '.WWwWWWwWWW.', 'WWWWWwWWWW..', 'WWwWWWwWW...', 'WWWWwWWW....', '.WwWWWw.....', '.WWWWw......', '..www.......',
+    ]),
+    feather: thing([0, 0], ['..W', '.WW', 'WWw', 'w..']),
+    birdA: thing([0, 0], ['.b...b..', '.bb.bb..', '..BBBBB.', '...BBKBO', '....BBB.']),
+    birdB: thing([0, 0], ['...BBBB.', 'B.BBBKBO', '.BBBBBB.', '..bbb...', '..b.....']),
+
     // The cape in the wind, blown behind Bit, and tied at its neck.
     capeA: thing([-2.5, 3], [
       '.........AAAAA',
@@ -149,7 +161,7 @@
       'AAAAAAAAAAAAAAAA',
       '.AAAAAAYYAAAAAA.',
       '.......YY.......',
-    ], { inks: Object.freeze({ A: 'accent', Y: '#ffd44f' }) }),
+    ], { inks: Object.freeze({ A: '#ee4b52', Y: '#ffd44f' }) }),
     puddle: thing([-1, 10.5], [
       '....cCCCCCCCCCCCCCCCCCCc....',
       '..cCCWWWCCCCCCCCCCCCWWCCCc..',

@@ -33,7 +33,7 @@
       '...LLLL..RR...', 'SSSSSSSSSSSSSS', 'KKKKKLLLLKKKKK', 'KKKKLccccLKKKK', 'KKKLcCWcccLKKK', 'KKKLcWccccLKKK', 'KKKKLccccLKKKK', 'KKKKKLLLLKKKKK', 'SSSSSSSSSSSSSS',
     ]),
     flash: plain('#ffffff', [[5.5, -1.5, 1, 2], [0, 4.5, 2, 1], [10, 4.5, 2, 1], [1, 0.5, 1.5, 1.5], [9.5, 0.5, 1.5, 1.5]], { opacity: 0.95 }),
-    flashAll: plain('#ffffff', [[-2.5, -4.5, 17, 16]], { opacity: 0.6, line: false }),
+    flashFar: plain('#ffffff', [[5.5, -4, 1, 1.5], [-2.5, 4.5, 1.5, 1], [13, 4.5, 1.5, 1], [-1, -1.5, 1.5, 1.5], [11.5, -1.5, 1.5, 1.5], [-1, 9, 1.5, 1.5], [11.5, 9, 1.5, 1.5]], { opacity: 0.9 }),
     photo: held([9.5, 2], ['WWWWWWWWWW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WSSSSSSSSW', 'WWWWWWWWWW', '@WWWWWWWWW', '@WWWWWWWWW']),
     photoMid: thing([10, 2.5], ['IIIIIIII', 'IIILLIII', 'IILLLLII', 'IILLLLII', 'IILLLLII', 'IIILLIII'], ON_IT),
     photoBit: thing([10, 2.5], ['IIIYIIII', 'II@@@@II', 'I@K@@K@I', 'I@@@@@@I', 'I@@KK@@I', 'II@II@II'], ON_IT),
@@ -77,6 +77,14 @@
     marshRaw: held([9.5, 4], ['....WWW', '....WWW', '...nWWW', '..nn...', '.nn....', '@n.....', '@......']),
     marshDone: held([9.5, 4], ['....EEE', '....TET', '...nTTT', '..nn...', '.nn....', '@n.....', '@......']),
     chimneySmoke: thing([0, 0], ['.LL.', 'LLLL', '.LL.'], { opacity: 0.7, line: false, back: true }),
+
+    // The two ramps it goes up and down between.
+    ramps: thing([-2.5, 8], ['T', 'TT', 'Tt', 'TTT', 'TtTT', 'TTtTTT', 'TtTTTTTTT'].map((left) => left.padEnd(17, '.') + [...left].reverse().join('').padStart(17, '.')), BEHIND),
+    skateSpark: thing([0, 0], ['Y..Y', '.WY.', 'Y..O'], ON_IT),
+
+    // Its lantern with the light gone out, and who brings it back.
+    lanternOut: thing([10.5, 4.5], ['..LLL..', '.L...L.', '.L...L.', '.SSSSS.', 'sSSSSSs', '.LsssL.', '.LsssL.', '.LsssL.', '.LsssL.', '.LsssL.', '.SSSSS.', 'sSSSSSs', 'sssssss']),
+    firefly: thing([0, 0], ['.Y.', 'YWY', '.Y.'], ON_IT),
 
     // Down the slope: the ground, a bump, the snow it throws up.
     slope: thing([-2.5, 11], ['W'.repeat(34), 'I'.repeat(34)], BEHIND),

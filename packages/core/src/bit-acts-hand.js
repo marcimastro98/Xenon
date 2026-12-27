@@ -34,7 +34,7 @@
   const camera = act('camera', [
     F(350, { eyes: 'open', mouth: 'smile', ex: ['camera', 'armL'] }),
     F(500, { eyes: 'none', mouth: 'low', ex: ['cameraUp', 'armsUp'] }), F(250, { eyes: 'none', mouth: 'low', dx: 0.5, ex: ['cameraUp', 'armsUp'] }), F(250, { eyes: 'none', mouth: 'low', dx: -0.5, ex: ['cameraUp', 'armsUp'] }),
-    F(80, { eyes: 'none', mouth: 'low', ex: ['cameraUp', 'armsUp', 'flash', 'flashAll'] }), F(120, { eyes: 'none', mouth: 'low', ex: ['cameraUp', 'armsUp', 'flash'] }), F(250, { eyes: 'none', mouth: 'smile', ex: ['cameraUp', 'armsUp'] }),
+    F(80, { eyes: 'none', mouth: 'low', ex: ['cameraUp', 'armsUp', 'flash', 'flashFar'] }), F(120, { eyes: 'none', mouth: 'low', ex: ['cameraUp', 'armsUp', 'flash'] }), F(250, { eyes: 'none', mouth: 'smile', ex: ['cameraUp', 'armsUp'] }),
     F(400, { eyes: 'right', mouth: 'low', ex: ['photo'] }),
     times(4, (i) => F(130, { eyes: 'right', mouth: 'whistle', dy: i % 2 ? -0.5 : 0, ex: ['photo'] })),
     F(500, { eyes: 'right', mouth: 'low', ex: ['photo', 'photoMid'] }), F(400, { eyes: 'wide', mouth: 'open', ex: ['photo', 'photoBit'] }),
@@ -117,11 +117,37 @@
   const sled = act('sled', [
     F(300, { eyes: 'right', ex: ['slope', ...snowing(0)] }), F(250, { dx: -0.5, eyes: 'squint', mouth: 'flat', ex: ['slope', 'armLOut', ...snowing(1)] }),
     times(7, (i) => down(i + 1, 130, { dx: i % 2 ? -0.5 : 0, ...(i > 3 && { ex: ['spray', 'armsUp'] }) })),
-    down(8, 110, { eyes: 'wide', mouth: 'open', ex: [['bump', 8.5, 9.5], 'spray'] }), down(9, 130, { dy: -1, eyes: 'wide', mouth: 'open', ex: [['bump', 4, 9.5], 'armsUp'] }),
-    down(10, 200, { dy: -2, eyes: 'happy', ex: [['bump', 1, 9.5], 'armsUp'] }), down(11, 130, { dy: -1, eyes: 'happy', ex: [['bump', -2.5, 9.5], 'armsUp'] }),
+    down(8, 110, { eyes: 'wide', mouth: 'open', ex: [['bump', 8.5, 9.5], 'spray'] }), down(9, 130, { dy: -0.5, eyes: 'wide', mouth: 'open', ex: [['bump', 4, 9.5], 'armsUp'] }),
+    down(10, 200, { dy: -1, eyes: 'happy', ex: [['bump', 1, 9.5], 'armsUp'] }), down(11, 130, { dy: -0.5, eyes: 'happy', ex: [['bump', -2.5, 9.5], 'armsUp'] }),
     times(4, (i) => down(i + 12, 130, { dx: i % 2 ? -0.5 : 0, eyes: 'happy', ex: ['spray', 'armsUp'] })),
     F(1000, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['slope', 'armR', ...snowing(12)] }),
   ], { takes: ['prop'] });
+
+  // From one ramp to the other, a turn in the air at each end.
+  const roll = (dx, dy, ms, f = {}) => F(ms, { dx, dy, eyes: dx < 0 ? 'left' : 'right', mouth: 'smile', ...f, ex: ['ramps', ...(f.ex || [])] });
+  const turned = (dx) => [0.4, -1, 0.4].map((sx) => roll(dx, -1, 100, { sx, eyes: 'happy', mouth: 'grin', ex: ['armsUp'] }));
+  const skateboard = act('skateboard', [
+    F(300, { eyes: 'right', ex: ['ramps'] }), roll(-1, 0, 150, { eyes: 'right', sy: 0.94, ex: ['armLOut'] }), roll(0, 0, 110), roll(1, 0, 110), roll(1.5, -0.5, 110, { ex: ['armsOut'] }),
+    turned(1.5), roll(1.5, -0.5, 110, { eyes: 'left' }), roll(1, 0, 110, { eyes: 'left', sy: 0.92, ex: [['skateSpark', 10, 9.5]] }), roll(0, 0, 100, { eyes: 'left' }), roll(-1, 0, 100), roll(-1.5, -0.5, 110, { ex: ['armsOut'] }),
+    turned(-1.5), roll(-1.5, -0.5, 110, { eyes: 'right' }), roll(-1, 0, 110, { eyes: 'right', sy: 0.92, ex: [['skateSpark', 0, 9.5]] }), roll(0, 0, 130, { eyes: 'happy', mouth: 'grin' }),
+    roll(0, 0, 1000, { eyes: 'wink', mouth: 'grin', cheeks: true, ex: ['armR'] }),
+  ], { takes: ['prop'] });
+
+  // The light goes out, and Bit does not like the dark: the fireflies come and lend it theirs.
+  const FLIES = [[-2.5, -3], [0, -4.5], [4, -4], [8.5, -4.5], [13, -3], [-2, 1]];
+  const flies = (i, near) => FLIES.map(([x, y], k) => {
+    const sway = ((i + k) % 2) * 0.5;
+    return ['firefly', Math.min(13, x + (11.5 - x) * near + sway), y + (5.5 - y) * near + sway, 1];
+  });
+  const dark = (ms, more, f) => F(ms, { eyes: 'wide', mouth: 'low', ...f, takes: ['lantern'], ex: ['lanternOut', ...more] });
+  const lantern = act('lantern', [
+    F(350, { eyes: 'right' }), dark(90, []), F(110, { eyes: 'right' }), dark(300, [], { eyes: 'right' }),
+    times(4, (i) => dark(130, [], { dx: i % 2 ? 0.5 : -0.5, mouth: 'wavy' })),
+    times(4, (i) => dark(230, flies(i, 0).slice(0, 2 + i), { eyes: 'up', mouth: i > 1 ? 'open' : 'low' })),
+    [0.25, 0.5, 0.75, 1].map((near, i) => dark(170, flies(i, near), { eyes: i > 1 ? 'right' : 'up', mouth: 'open' })),
+    times(4, (i) => F(200, { eyes: 'happy', mouth: 'grin', dy: i % 2 ? 0 : -1, ex: [...flies(i, 0), 'armsUp', ...(i % 2 ? [['twinkle', 11, 2]] : [])] })),
+    F(1000, { eyes: 'happy', mouth: 'smile', cheeks: true, ex: [...flies(0, 0).slice(0, 4), 'armL', ['twinkle', 11, 2]] }),
+  ], { takes: ['hand'] });
 
   // Up with the balloon: how high and how far aside it is in each frame. A cloud goes by under its feet.
   const FLOAT = [[-1.5, 0.5], [-2, 1], [-2, 0.5], [-2, 0], [-2, -0.5], [-2, -1], [-2, -0.5], [-2, 0], [-1.5, 0.5]];
@@ -162,5 +188,5 @@
      F(1000, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['armR', 'trophy'] }),
   ], { takes: ['hand'] });
 
-  return { PARTS: Object.freeze({}), CLIPS: Object.freeze([mug, camera, lollipop, book, gamepad, balloon, guitar, pumpkin, iceCream, hut, sled]) };
+  return { PARTS: Object.freeze({}), CLIPS: Object.freeze([mug, camera, lollipop, book, gamepad, balloon, guitar, pumpkin, iceCream, hut, sled, skateboard, lantern]) };
 });
