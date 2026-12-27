@@ -2152,7 +2152,8 @@
         "weather",
         "cozy"
       ],
-      "version": "1.0.1",
+      "version": "1.0.2",
+      "changelog": "Uses less of the PC while it is on screen. It looks the same.",
       "appVersionMin": "4.6.0",
       "preview": {
         "accent": "#e8a34c",
@@ -2161,7 +2162,7 @@
       },
       "shots": 3,
       "addedAt": "2026-07-20",
-      "updatedAt": "2026-12-02",
+      "updatedAt": "2026-12-27",
       "codeFile": true
     },
     {
