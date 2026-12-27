@@ -177,72 +177,30 @@
     await unlock();
   }
 
+  // The field takes the place of the keys, ready to paste in; Cancel brings the keys back.
+  function showCodeForm(open) {
+    codeFormOpen = open;
+    unlockError = '';
+    renderAll();
+    document.querySelector(open ? '.lyw-pitch .spass-field' : '.lyw-actions > .lyw-btn')?.focus();
+  }
+
   function renderCodeForm() {
-    const form = el('form', 'lyw-code');
-    const input = el('input', 'lyw-code-input');
-    input.type = 'text';
-    input.autocomplete = 'off';
-    input.spellcheck = false;
-    input.placeholder = 'XS-XXXX-XXXX-XXXX';
-    input.setAttribute('aria-label', tr('devclean_enter_code', 'Inserisci il pass'));
-    input.value = codeDraft;
-    input.disabled = unlocking;
-    input.addEventListener('input', () => { codeDraft = input.value; });
-    const submit = el('button', 'lyw-btn is-accent', unlocking
-      ? tr('devclean_unlocking', 'Sblocco…') : tr('devclean_code_unlock', 'Salva e sblocca'));
-    submit.type = 'submit';
-    submit.disabled = unlocking;
-    form.append(input, submit);
-    form.addEventListener('submit', (e) => { e.preventDefault(); saveCodeAndUnlock(); });
-    return form;
+    return window.SupporterPass.codeForm({ main: 'lyw-btn is-big', quiet: 'lyw-btn is-ghost' }, {
+      draft: codeDraft, busy: unlocking,
+      onType: (text) => { codeDraft = text; }, onSave: saveCodeAndUnlock, onCancel: () => showCodeForm(false),
+    });
   }
 
   function renderPitch() {
-    const box = el('section', 'lyw-pitch');
-    box.appendChild(el('span', 'lyw-badge', tr('devclean_supporters', 'Per i sostenitori')));
-    box.appendChild(el('p', 'lyw-pitch-lead', tr('lyrics_pitch_lead')));
-    box.appendChild(el('p', 'lyw-pitch-desc', tr('lyrics_pitch_desc')));
-    const perks = el('ul', 'lyw-perks');
-    ['lyrics_perk_offset_song', 'lyrics_perk_translate', 'lyrics_perk_reading', 'lyrics_perk_stage'].forEach((key) => {
-      const li = el('li');
-      li.append(el('span', 'lyw-tick', '✓'), el('span', '', tr(key)));
-      perks.appendChild(li);
+    return window.LyricsPitch.render({ el, btn, tr }, {
+      codeSaved, codeFormOpen, unlocking, unlockError, trialAvailable, trialUsed,
+      supportUrl: supportHref('lyrics'),
+      onUnlock: unlock,
+      onTrial: startTrial,
+      onOpenForm: () => showCodeForm(true),
+      codeForm: renderCodeForm,
     });
-    box.appendChild(perks);
-
-    const actions = el('div', 'lyw-actions');
-    const busy = unlocking;
-    if (codeSaved) {
-      actions.appendChild(btn('lyw-btn is-big', unlocking ? tr('devclean_unlocking', 'Sblocco…')
-        : tr('devclean_unlock', 'Sblocca con il pass'), unlock, busy));
-    } else {
-      // A week of the real thing is the best pitch this widget has, so the
-      // pass trial leads while this install never had it, joining beside it.
-      if (trialAvailable) {
-        actions.appendChild(btn('lyw-btn is-big', tr('lyrics_trial_start', 'Prova gratis per 7 giorni'), startTrial, busy));
-      }
-      const join = el('a', trialAvailable ? 'lyw-btn is-accent' : 'lyw-btn is-big', tr('devclean_join', 'Diventa sostenitore'));
-      join.href = supportHref('lyrics'); join.dataset.supportSource = 'lyrics';
-      join.target = '_blank';
-      join.rel = 'noopener noreferrer';
-      actions.appendChild(join);
-    }
-    if (!codeFormOpen) {
-      actions.appendChild(btn('lyw-btn is-ghost', codeSaved ? tr('devclean_code_change', 'Usa un altro codice')
-        : tr('devclean_code_have', 'Ho già un codice'), () => { codeFormOpen = true; renderAll(); }, busy));
-    }
-    box.appendChild(actions);
-    if (codeFormOpen) box.appendChild(renderCodeForm());
-    box.appendChild(el('p', 'lyw-note', pitchNote()));
-    if (unlockError) box.appendChild(el('p', 'lyw-error', unlockError));
-    return box;
-  }
-
-  function pitchNote() {
-    if (codeSaved) return tr('devclean_code_saved', 'Su questo PC c’è già un codice sostenitore: sblocca con un tocco.');
-    if (trialAvailable) return tr('lyrics_pass_trial_note', 'Una settimana del pass sostenitore, Lyrics compreso: il codice arriva per email. Poi decidi tu.');
-    if (trialUsed) return tr('lyrics_trial_ended', 'La settimana di prova è finita. Diventa sostenitore per tenere il widget.');
-    return tr('devclean_code_missing', 'Il codice ti arriva per email subito dopo aver sostenuto Xenon.');
   }
 
   // While a trial runs the tile says until when, with the way to keep it.
@@ -491,7 +449,9 @@
     document.querySelectorAll('.lyrics-widget-mount').forEach((mount) => {
       if (!unlocked) {
         release(mount);
-        fill(mount, unlocked === null ? el('p', 'lyw-note', tr('devclean_loading', 'Carico…')) : renderPitch());
+        if (unlocked === null) { fill(mount, el('p', 'lyw-note', tr('devclean_loading', 'Carico…'))); return; }
+        paintCover(mount, { thumbnail: base() + window.LyricsPitch.COVER });
+        fill(mount, renderPitch());
         return;
       }
       // The buttons carry their labels from when they were built: a language

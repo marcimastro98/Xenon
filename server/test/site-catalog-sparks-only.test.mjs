@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from './browser-source.mjs';
 import vm from 'node:vm';
+import { SPARKS_MONTHLY } from '../../tools/seo-pass.mjs';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const site = read('../../docs/catalog/index.html');
@@ -51,7 +52,7 @@ test('a supporter drop also sold for Sparks names both ways in, on its badge and
   assert.match(site, /function orSparks\(entry\) \{ return !entry\.limited && entry\.locked && entry\.sparks > 0 && !sparksOnly\(entry\); \}/);
   assert.equal((site.match(/supporterPill\('(dt-tier|cat-badge locked|drop-badge gold)', entry\)/g) || []).length, 4, 'every supporter mark');
   assert.ok(!/pill\('[^']*', 'star', T\('sec\.supporters'\)\)\)/.test(site), 'no supporter mark that skips the price');
-  assert.match(site, /if \(orSparks\(entry\)\) say\.appendChild\(orSparksNote\(entry\)\);/);
+  assert.match(site, /if \(orSparks\(entry\)\) stub\.append\(orSparksNote\(entry\)\);/);
   for (const key of ['card.or_sparks', 'dt.or_sparks']) {
     assert.equal((site.match(new RegExp(`'${key.replace('.', '\\.')}': '`, 'g')) || []).length, 7, key + ' in all 7 languages');
   }
@@ -66,9 +67,10 @@ test('no join key and no code key on a Sparks drop: its key opens the card', () 
 });
 
 test('the detail says where it is bought and leads to Xenon', () => {
-  assert.match(site, /say\.append\(sparksDrop \? sparksNote\(\) : entry\.locked \? planNote\(\) : freeNote\(\)\);/);
+  assert.match(site, /if \(entry\.locked && !entry\.limited && !sparksOnly\(entry\)\) return passFoot\(entry\);/, 'the supporter ticket never sells a Sparks drop');
+  assert.match(site, /say\.append\(sparksDrop \? sparksNote\(\) : freeNote\(\), hint\);/);
   assert.match(site, /if \(sparksDrop\) \{\n\s*const get = el\('a', 'dt-support', T\('dt\.get'\)\); get\.href = '\/download\.html';/);
-  assert.match(site, /if \(!sparksDrop\) keys\.appendChild\(btn\);/);
+  assert.match(site, /\} else keys\.appendChild\(btn\);/);
 });
 
 test('the new lines exist in the 7 site languages, placeholders kept, no dash', () => {
@@ -97,7 +99,9 @@ test('the static entry page sells it in Xenon, not as a supporter pack', () => {
   for (const e of ENTRIES.filter(Boolean)) assert.equal(rule(e) > 0, !!appRule(e), JSON.stringify(e));
   assert.match(seo, /\} else if \(price\) \{\n\s*buttons =\n\s*`<a class="pg-key" href="\/download\.html">Get Xenon<\/a>`/);
   // The price branch comes before the supporter one, which would say "Become a supporter".
-  assert.ok(seo.indexOf('} else if (price) {') < seo.indexOf('} else if (locked) {\n    buttons'));
+  const join = seo.indexOf('passKeys(inCatalog');
+  assert.ok(join > 0 && seo.indexOf('} else if (price) {') < join);
+  assert.match(seo, /locked && !limited && !price \? ticket\(/, 'nor the supporter ticket at the end');
   const monthly = /const MONTHLY = (\d+);/.exec(read('../js/store-supporters/sparks-store.js'))[1];
-  assert.equal(/const SPARKS_MONTHLY = (\d+);/.exec(seo)[1], monthly);
+  assert.equal(SPARKS_MONTHLY, Number(monthly));
 });

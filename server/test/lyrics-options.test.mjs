@@ -10,6 +10,8 @@ import { makeDom, settle } from './mini-dom.mjs';
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const SRC = read('../js/media/lyrics-widget-options.js');
 const TILE = read('../js/media/lyrics-widget.js');
+const PASS = read('../js/store-supporters/supporter-pass.js');
+const PITCH = read('../js/store-supporters/lyrics-pitch.js');
 
 function rig() {
   const { document, descendants } = makeDom();
@@ -101,8 +103,7 @@ async function tileRig({ status, prepare = () => {} }) {
     clearTimeout() {},
   };
   vm.createContext(ctx);
-  vm.runInContext(SRC, ctx);
-  vm.runInContext(TILE, ctx);
+  for (const source of [PASS, SRC, PITCH, TILE]) vm.runInContext(source, ctx);
   await settle(40);
   const has = (cls) => descendants(mount).some((n) => String(n.className).split(' ').includes(cls));
   return { window, ctx, mount, answer, timers, has, O: window.LyricsWidgetOptions };

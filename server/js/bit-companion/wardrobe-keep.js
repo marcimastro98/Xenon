@@ -103,11 +103,11 @@
   function joinLink(ctx, source = SOURCE) {
     const c = window.Xenon?.constants;
     if (typeof c?.supportUrl !== 'function') return null;
-    const a = makeEl('a', 'broom-btn is-main', ctx.say('mybit_keep_join'));
+    const a = window.SupporterPass.key(makeEl('a', 'broom-btn is-main', ctx.say('trial_support')), window.SupporterPass.monthly());
     a.href = c.supportUrl(source);
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.dataset.supportSource = source; // the support sheet opens first (support-sheet.js)
+    Object.assign(a.dataset, { supportSource: source, supportPlan: 'monthly' }); // the support sheet opens first (support-sheet.js)
     return a;
   }
 

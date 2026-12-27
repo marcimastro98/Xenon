@@ -182,3 +182,15 @@ test('_simulate says what would match without filing anything', () => {
   assert.deepEqual(out.skipped.map((m) => m.id), ['ja']);
   assert.deepEqual(d.stored(), []);
 });
+
+// A preview is looked at, never lived: a kind that goes on after its answer (the day-3 question)
+// used to throw at the thank-you, because the card was handed `false` to call.
+test('a previewed question ends at its thank-you', () => {
+  const { window } = dashboard({ messages: [] });
+  const hands = [];
+  window.XenonReleaseNotes = { bit() {} };
+  window.XenonBitCard = { card: (_msg, h) => { hands.push(h); return () => {}; } };
+  window.BitMessages.kind('checkin', { after() { throw new Error('not in a preview'); } });
+  window.BitMessages.preview({ kind: 'checkin', poll: { options: [{ id: 'useful', label: 'Yes' }] } });
+  assert.doesNotThrow(() => hands[0].after?.({ id: 'useful' }, {}));
+});

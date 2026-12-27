@@ -125,13 +125,14 @@ test('the supporter box the button points at is in the sdk pane', () => {
   assert.equal(cat, 'sdk');
 });
 
-// On the Edge (wide and short) the page shares two columns. The plans set the first row's
-// height, so "Xenon is free" sat over a hole: the plans now take the right column whole and the
-// two short sections stack on the left.
-test('on a wide, short page the plans take the right column whole, nothing leaves a hole', () => {
+// On the Edge (wide and short) the page shares two columns. The pass with what it gives is the
+// tallest block, so it takes the left column whole, and the plans and what a supporter needs
+// stack on the right: neither column ends half a screen above the other.
+test('on a wide, short page the pass takes the left column whole, nothing leaves a hole', () => {
   const css = readFileSync(new URL('../components/SettingsModal/SettingsPageSmallScreens.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const at = css.indexOf('@container settings-page (min-width: 1500px) and (max-height: 820px) {');
   const block = css.slice(at, css.indexOf('\n}', at));
   assert.ok(at >= 0, 'the wide, short block');
-  assert.match(block, /\.settings-support-group > \.support-plans \{ grid-column: 2; grid-row: 1 \/ span 2; \}/);
+  assert.match(block, /\.settings-support-group > \.settings-section:first-child \{ grid-row: 1 \/ span 2; \}/);
+  assert.match(block, /\.settings-support-group > :is\(\.support-plans, \.support-already\) \{ grid-column: 2; \}/);
 });

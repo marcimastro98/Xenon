@@ -1,7 +1,7 @@
 'use strict';
 // What the supporter pass gives, said in the Supporters tab of the Bit's room (bit-companion/wardrobe.js,
-// wardrobe-tabs.js intro, which says one a month): the earlier months' items too while the pass runs,
-// the Sparks and packs of the Store's plan (store-supporters/sparks-store.js), and its price or "included".
+// wardrobe-tabs.js intro, which says one a month): the earlier months' items too while the pass runs, the
+// Sparks of a month (store-supporters/sparks-store.js), and the way to it or "included".
 // Then this month's item big, the Bit wearing it, before the earlier ones; next month's comes last, blurred.
 // Only facts the hub keeps (server/bit/keep.js). Every word is textContent. Loaded with the companion.
 (() => {
@@ -14,9 +14,11 @@
       return new Intl.DateTimeFormat(typeof lang === 'string' ? lang : 'en', { month: 'long', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, 1));
     } catch { return String(month); }
   }
+  /** "December's item": the Store's band says it too (store-band.js). */
+  const monthLine = (it, ctx) => ctx.say('mybit_pass_month', { month: monthName(it.month) });
 
   /**
-   * Under the Supporters tab's heading: what the pass gives, one line each, then its price and the way to it,
+   * Under the Supporters tab's heading: what the pass gives, one line each, then the way to it with its price,
    * or that this PC has it. A paired phone shows the facts only: the pass is used on the PC.
    * @param {HTMLElement} note the tab's intro (wardrobe-tabs.js)
    * @param {{ say: Function, num: Function, signal: AbortSignal }} ctx
@@ -24,15 +26,14 @@
   function facts(note, ctx) {
     const plan = window.SparksStore;
     const lines = [ctx.say('mybit_pass_earlier')]; // the tab's line already says one a month
-    if (plan?.MONTHLY) lines.push(ctx.say('sparks_plan_sparks', { n: ctx.num(plan.MONTHLY) }), ctx.say('sparks_plan_packs'));
+    if (plan?.MONTHLY) lines.push(ctx.say('sparks_plan_sparks', { n: ctx.num(plan.MONTHLY) })); // the Bottega's clothes cost Sparks
     note.append(...lines.map((text) => makeEl('span', 'broom-pass-fact', text)));
     if (window.RemoteSurface?.isRemote?.()) return;
     const join = window.BitKeep?.join?.(ctx);
     Promise.resolve(window.XenonCredits?.supporterSaved?.() ?? false).then((saved) => {
       if (ctx.signal.aborted) return;
-      if (saved) { note.append(makeEl('span', 'broom-pass-mine', ctx.say('sparks_plan_mine'))); return; }
-      if (plan?.MEMBER_USD) note.append(makeEl('span', 'broom-pass-price', ctx.say('sparks_plan_price', { usd: ctx.num(plan.MEMBER_USD) })));
-      if (join) note.append(join);
+      if (saved) note.append(makeEl('span', 'broom-pass-mine', ctx.say('sparks_plan_mine')));
+      else if (join) note.append(join);
     }, () => {});
   }
 
@@ -58,10 +59,10 @@
     if (big) {
       big.classList.add('is-feature');
       big.querySelector('.broom-card-art')?.replaceChildren(kit.figure(window.BitApp?.dressed([top.id]) || null, WHOLE));
-      big.querySelector('.broom-card-name')?.after(makeEl('span', 'broom-pass-month', ctx.say('mybit_pass_month', { month: monthName(top.month) })));
+      big.querySelector('.broom-card-name')?.after(makeEl('span', 'broom-pass-month', monthLine(top, ctx)));
     }
     return [...items.map((it) => byItem.get(it)), ...rest];
   }
 
-  window.BitPass = { facts, arrange, order };
+  window.BitPass = { facts, arrange, order, monthLine };
 })();

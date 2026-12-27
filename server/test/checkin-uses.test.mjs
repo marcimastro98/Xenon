@@ -4,89 +4,7 @@
 // (js/bit-message-card/), on a small DOM.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from './browser-source.mjs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
-import { makeDom } from './mini-dom.mjs';
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const CARD = readFileSync(join(HERE, '..', 'js', 'bit-message-card/bit-message-card.js'), 'utf8');
-const MARKS = readFileSync(join(HERE, '..', 'js', 'usage-marks/usage-marks.js'), 'utf8');
-
-const settle = () => new Promise((r) => setImmediate(r));
-
-function rig({
-  layers = true, frameStats = true, sessions = [{ game: 'g', avgFps: 92 }], placed = [], paired = false,
-  playing = true, mediaHere = false, remote = false, dashboard = true, placeOk = true, removeOk = true,
-} = {}) {
-  const { document } = makeDom();
-  if (dashboard) {
-    const overlay = document.createElement('div');
-    overlay.id = 'settings-overlay';
-    document.body.append(overlay);
-  }
-  const media = document.createElement('section');
-  media.setAttribute('data-dashboard-widget', 'media');
-  document.body.append(media);
-  const posts = [];
-  const went = [];
-  const opened = [];
-  const timers = [];
-  const kinds = new Map();
-  const window = {
-    __xenonRemote: remote,
-    __surfaceHasPairedDevice: async () => paired,
-    RemoteAccessGuide: { open: () => opened.push('guide') },
-    DashboardPager: { isOnCurrentPage: () => mediaHere, goToPageOf: (el) => { went.push(el); return true; } },
-    BitMessages: { kind: (name, parts) => kinds.set(name, parts), firstLine: (s) => s, file: async () => false },
-    addEventListener() {},
-    dispatchEvent() {},
-    t: (k) => 'T:' + k,
-  };
-  const fetch = async (url, opts = {}) => {
-    const answer = (v) => ({ ok: true, json: async () => v });
-    if (opts.method === 'POST') {
-      const body = JSON.parse(opts.body);
-      posts.push([url, body]);
-      if (url === '/actions/run' && body.type === 'layerPlace') return answer(placeOk ? { ok: true, placed: { id: 'w-7' } } : { ok: false, error: 'failed' });
-      if (url === '/actions/run' && body.type === 'layerRemove') return answer(removeOk ? { ok: true, removed: 1 } : { ok: false, error: 'failed' });
-      return answer({ ok: true });
-    }
-    if (url === '/actions/catalog') return answer({ capabilities: { layers, frameStats } });
-    if (url === '/perf/sessions?limit=20') return answer({ ok: true, sessions });
-    if (url === '/api/checkin') return answer({ due: false });
-    throw new Error('unexpected ' + url);
-  };
-  const ctx = {
-    window, document, console, fetch, SERVER: '', CustomEvent: class {},
-    hubSettings: { layers: { widgets: placed } },
-    mediaData: playing ? { active: true, title: 'Song' } : null,
-    setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
-    clearTimeout() {},
-  };
-  vm.createContext(ctx);
-  vm.runInContext(CARD, ctx);
-  vm.runInContext(MARKS, ctx);
-  const msg = { id: 'checkin:day3', kind: 'checkin', title: 'Is Xenon working for you?', poll: { options: [{ id: 'purpose', label: 'Not sure' }, { id: 'useful', label: 'Yes' }] } };
-  const parts = kinds.get('checkin');
-  const done = [];
-  const handlers = {
-    tr: (k) => k,
-    bit: (parent) => { parent.append(document.createElement('i')); return { destroy() {} }; },
-    read() {}, run() {}, done: () => done.push(1),
-    answer: (option) => parts.answer(msg, option),
-    after: (option, card) => parts.after(msg, option, card),
-  };
-  window.XenonBitCard.card(msg, handlers);
-  const buttons = (sel) => document.querySelectorAll(sel);
-  const press = (sel, text) => [...buttons(sel)].find((b) => b.textContent === text).click();
-  // `start.open` is said at load (readyState is complete here): only the uses' counts matter.
-  const marks = () => posts.filter(([u, b]) => u === '/api/usage/mark' && b.id !== 'start.open').map(([, b]) => b.id);
-  return { document, posts, went, opened, timers, done, press, buttons, marks, root: () => document.querySelector('.bm-card') };
-}
-
-const labels = (r) => [...r.buttons('.bm-answer')].map((b) => b.textContent);
+import { labels, rig, settle } from './checkin-rig.mjs';
 
 test('"Not sure what to do with it" brings the things that fit this PC, counted once, never which', async () => {
   const r = rig();
@@ -186,9 +104,9 @@ test('only what Xenon can see fits here is offered', async () => {
 
 test('nothing more for another answer, with nothing that fits, on a phone or away from the dashboard', async () => {
   const other = rig();
-  other.press('.bm-answer', 'Yes');
+  other.press('.bm-answer', 'Too heavy');
   await settle(); await settle();
-  assert.equal(other.document.querySelector('.bm-title').textContent, 'bm_thanks');
+  assert.equal(other.document.querySelector('.bm-line').textContent, 'bm_noted', 'only the thank-you');
   for (const opts of [
     { frameStats: false, playing: false, paired: true },
     { remote: true },

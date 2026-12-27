@@ -13,7 +13,7 @@ const wardrobe = require('../../packages/core/src/bit-wardrobe.js');
 const CATALOG = JSON.parse(readFileSync(new URL('./store-catalog.json', import.meta.url), 'utf8'));
 
 // This month's supporters' item, as GET /bit/items gives it (the hub's own entry).
-const CROWN = {
+export const CROWN = {
   id: 'crown', slot: 'head', source: 'supporter', month: '2026-12', offered: true,
   layers: [{ fill: '#ffd75e', cells: [[3, 1], [5, 1], [7, 1], [8, 1], [3, 2, 6]] }, { fill: '#ff5a6e', cells: [[4, 2]] }, { fill: '#5eead4', cells: [[7, 2]] }],
   fine: [

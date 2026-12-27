@@ -7,11 +7,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { textsOf } from './i18n-source.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(here, '..', rel), 'utf8');
+globalThis.Xenon = { format: createRequire(import.meta.url)('../../packages/core/src/format.js') };
 vm.runInThisContext(read('js/store-catalog/buy-sheet-model.js'));
 const M = globalThis.BuySheetModel;
 
@@ -69,9 +71,12 @@ test('a long sentence is cut at a word and says so', () => {
   assert.equal(solid, 'x'.repeat(160) + '…');
 });
 
-test('only the launch kit size is zoomed past its margin', () => {
-  assert.equal(M.artZoom(1280, 680), 1.12);
-  assert.equal(M.artZoom(1920, 1080), 1);
+test('"Buy Sparks" names the smallest pack that covers what is missing', () => {
+  const packs = [{ credits: 500, usd: 5 }, { credits: 1050, usd: 10 }, { credits: 2200, usd: 20 }];
+  assert.equal(M.packFor(packs, 200).usd, 5, 'never the smaller amount the item alone is worth');
+  assert.equal(M.packFor(packs, 500).usd, 5);
+  assert.equal(M.packFor(packs, 501).usd, 10);
+  assert.equal(M.packFor(packs, 5000).usd, 20, 'the largest one when none is enough');
 });
 
 test('a picture far from the frame is shown whole, a normal shot fills it', () => {
@@ -106,8 +111,8 @@ test('the price splits into number and word in every language, and always names 
     assert.equal(parts.n, '300');
     assert.ok(parts.unit.length > 0 && !/[{}]/.test(parts.unit), template);
   }
-  assert.equal(M.usd(300), '3.00 USD');
-  assert.equal(M.usd(1), '0.01 USD');
+  assert.equal(M.usd(300), '3\u00a0USD');
+  assert.equal(M.usd(1), '0.01\u00a0USD');
 });
 
 test('a headline too long for a phone is drawn smaller', () => {
@@ -181,6 +186,16 @@ test('an empty field in front of an empty wallet still shows the way out', () =>
   assert.deepEqual([d.view, d.short, d.line, d.more, d.code, d.back], ['offer', true, 'short', true, true, true]);
 });
 
+test('typing a code on a drop the pass opens: the field alone, the sale back only for a code that pays', () => {
+  for (const typed of ['', 'XSABCD', 'XLABCD']) {
+    const d = sale({ sparksOnly: false, typing: true, typed });
+    assert.deepEqual([d.view, d.slot, d.code, d.back, d.seller], ['code', 'code', true, true, false], typed || 'nothing typed yet');
+    assert.equal(sale({ sparksOnly: false, chosen: true, typing: true, typed }).view, 'code', 'from the Store\'s key too');
+  }
+  assert.equal(sale({ sparksOnly: false, typing: true, typed: 'XCABCD' }).view, 'offer');
+  assert.equal(sale({ typing: true, typed: '' }).view, 'offer', 'sold only for Sparks: the price stays');
+});
+
 test('a saved code that opens it: nothing to pay, one button', () => {
   const d = sale({ opens: true, selling: false });
   assert.equal(d.view, 'opens');
@@ -199,7 +214,7 @@ test('bought: only the receipt and Install', () => {
 
 const SHEET_KEYS = {
   left: ['{b}', '{r}'], short: ['{b}', '{m}'], have: ['{b}'], get_pcs: [], get_updates: [], get_now: [], wait: [],
-  join_note: ['{n}', '{usd}'], pass_head: [], pass_line: ['{n}', '{usd}'], only: [], have_code: [], back: [],
+  join_note: ['{n}', '{usd}'], pass_head: [], pass_line: ['{n}'], only: [], back: [],
   done: [], mail: [], install: [], done_foot: [], unlock: [],
 };
 

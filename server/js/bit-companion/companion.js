@@ -239,10 +239,11 @@
   // its extras (perks.js), its room's rows for the other screens (room-desk.js), the bar pictures (bar-pick.js), a tap's key (tap-key.js,
   // room-tap.js), its page on the site (room-site.js), its room's row in Settings (settings-room.js), the switch for Bit and the AI (bit-ai-switch.js)
   // and in its room the row of what it wears (wardrobe-worn.js, with BitWardrobe.css), the collection and the shop's sets (bit-sets.js,
-  // wardrobe-looks.js) and what the pass gives (wardrobe-pass.js); the pocket itself (pocket.js) the first time it is asked for.
+  // wardrobe-looks.js) and what the pass gives (wardrobe-pass.js), with the styles of the supporter pass (store-supporters/supporter-pass.js);
+  // the pocket itself (pocket.js) the first time it is asked for.
   let pocketReady = null;
   function loadSigns() {
-    for (const href of ['components/BitPocket/BitPocket.css', 'components/BitCompanion/BitWardrobe.css']) {
+    for (const href of ['components/BitPocket/BitPocket.css', 'components/BitCompanion/BitWardrobe.css', 'components/SupporterPass/SupporterPass.css']) {
       document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
     }
     load(['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/timer-now.js', 'js/bit-companion/mic-now.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room-site.js', 'js/bit-companion/settings-room.js', 'shared/src/bit-ai-parked.js', 'shared/src/bit-ai-layout.js', 'js/bit-companion/bit-ai-switch.js', 'js/bit-companion/wardrobe-worn.js', 'shared/src/bit-sets.js', 'js/bit-companion/wardrobe-looks.js', 'js/bit-companion/wardrobe-pass.js']);

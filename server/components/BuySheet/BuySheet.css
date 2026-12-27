@@ -4,6 +4,7 @@
 .preset-modal-overlay.buy-overlay { align-items: flex-end; padding: 0; }
 
 .buy-sheet {
+  --radius-control: 6px;
   --buy-soft: color-mix(in srgb, var(--buy-ink) 86%, var(--buy-paper));
   --buy-edge: color-mix(in srgb, var(--buy-ink) 34%, var(--buy-paper));
   --buy-well: color-mix(in srgb, var(--buy-ink) 9%, var(--buy-paper));
@@ -20,8 +21,8 @@
 @keyframes buy-in { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 .buy-picture { position: relative; min-width: 0; }
-.buy-art { aspect-ratio: 2 / 1; width: 100%; overflow: hidden; background: color-mix(in srgb, var(--buy-paper) 70%, #000); }
-.buy-art img { display: block; width: 100%; height: 100%; max-width: none; object-fit: var(--buy-fit, cover); transform: scale(var(--buy-zoom, 1)); }
+.buy-art { aspect-ratio: 32 / 17; width: 100%; overflow: hidden; background: color-mix(in srgb, var(--buy-paper) 70%, #000); }
+.buy-art img { display: block; width: 100%; height: 100%; max-width: none; object-fit: var(--buy-fit, cover); }
 .buy-art.is-empty img { display: none; }
 .buy-close {
   position: absolute; z-index: 1; top: 10px; right: 10px; width: 44px; height: 44px; display: grid; place-items: center;
@@ -76,8 +77,6 @@
   background: var(--buy-mark); color: var(--buy-mark-ink); font-size: 21px; font-weight: 800; line-height: 1.1; text-align: center;
   text-decoration: none; cursor: pointer;
 }
-/* The trial key says its terms under its name: no card, it ends by itself. */
-.buy-sheet .buy-trial-terms { font-size: 13px; font-weight: 600; opacity: 0.8; }
 .buy-sheet .buy-main:hover { background: color-mix(in srgb, var(--buy-mark) 90%, var(--buy-ink)); }
 .buy-sheet .buy-main:active { transform: translateY(1px); }
 .buy-sheet .buy-main[disabled] { cursor: default; opacity: 0.8; }
@@ -99,17 +98,19 @@
   font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
 }
 
-.buy-code { display: flex; gap: 8px; min-width: 0; }
-.buy-code-field { position: relative; flex: 1; min-width: 0; display: block; }
-.buy-code-field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Beside the sale the field and its key share a row; alone, the key is the sheet's main one. */
+.buy-code { display: flex; align-items: end; gap: 8px; min-width: 0; }
+.buy-code.is-alone { display: grid; gap: 12px; }
+.buy-code-field { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.buy-code-field > span { font-size: 16px; line-height: 1.2; font-weight: 700; }
 .buy-code-field input {
-  box-sizing: border-box; width: 100%; min-height: 46px; margin: 0; padding: 0 10px; border: 2px solid var(--buy-edge); border-radius: 6px;
-  background: var(--buy-well); color: var(--buy-ink); font: inherit; font-size: 15px;
+  box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 0 12px; border: 2px solid var(--buy-edge); border-radius: 6px;
+  background: var(--buy-well); color: var(--buy-ink); font: inherit; font-size: 16px;
 }
 .buy-code-field input:focus { border-color: var(--buy-ink); }
 .buy-code-field input::placeholder { color: var(--buy-soft); }
 .buy-sheet .buy-code-go {
-  flex: none; min-height: 46px; padding: 0 14px; border: 2px solid var(--buy-ink); border-radius: 6px; background: transparent;
+  flex: none; min-height: 48px; padding: 0 14px; border: 2px solid var(--buy-ink); border-radius: 6px; background: transparent;
   color: var(--buy-ink); font-size: 15px; font-weight: 700; cursor: pointer;
 }
 
@@ -159,13 +160,13 @@
   .buy-pitch { grid-column: 1; grid-row: 2; padding: 18px 28px 22px; }
   .buy-stub {
     grid-column: 2; grid-row: 1 / span 2; border-top: 0; border-left: 2px dashed var(--buy-edge);
-    padding: 26px 26px 20px; align-content: center;
+    padding: 58px 26px 20px; align-content: center;   /* the close key has the corner to itself */
   }
   .buy-name { font-size: 54px; }
   .buy-line { font-size: 17px; }
   .buy-bit { width: 104px; right: 24px; }
   .buy-sheet.is-done .buy-pitch { display: grid; }
-  .buy-sheet.is-done .buy-stub { padding-top: 26px; }
+  .buy-sheet.is-done .buy-stub { padding-top: 58px; }
 }
 
 /* The dashboard behind freezes under this overlay; the sheet is what is on screen,

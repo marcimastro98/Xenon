@@ -5,6 +5,7 @@
 // so no real server is touched and nothing leaves for the net. Playwright is borrowed
 // as in tools/toast-gallery. Not part of `npm test`.
 // Run: node tools/support-sheet-check/check.mjs [outDir]   (default: <temp>/xenon-support-sheet)
+// SHEET_SIZE=phone|small-phone|desktop and SHEET_ONLY=flows|sweep run one part, so the parts can go side by side.
 
 import fs from 'node:fs';
 import http from 'node:http';
@@ -158,7 +159,8 @@ const FLOWS = {
     check('yearly is listed first', (await page.locator('.support-sheet-plan').first().getAttribute('data-plan')) === 'yearly');
     check('the yearly line is shown', await hintShown(page));
     check('the main key goes to the hub with the label and the yearly plan', (await go(page).getAttribute('href')) === HUB + '?s=store-locked&p=yearly');
-    check('the prices are the constant\'s', /\$50/.test(await page.locator('.support-sheet').textContent()) && /\$5/.test(await page.locator('.support-sheet').textContent()));
+    const words = await page.locator('.support-sheet').textContent();
+    check('the prices are the constant\'s', /50\sUSD/.test(words) && /(?<!\d)5\sUSD/.test(words), words);
   },
   async 'monthly drops the plan from the link and the line'(page) {
     await openFromLink(page, 'settings');
@@ -221,8 +223,8 @@ const FLOWS = {
   async 'Settings writes its prices from the same constant'(page) {
     await page.evaluate(() => { window.openSettings('support'); });
     await page.waitForTimeout(300);
-    const prices = await page.evaluate(() => [...document.querySelectorAll('[data-support-price]')].map((b) => b.textContent));
-    check('monthly and yearly tiles', prices.join('|') === '$5|$50', prices.join('|'));
+    const prices = await page.evaluate(() => [...document.querySelectorAll('[data-support-price]')].map((b) => b.textContent.replace(/\s/g, ' ')));
+    check('monthly and yearly tiles', prices.join('|') === '5 USD|50 USD', prices.join('|'));
     await page.locator('.support-plan[data-support-plan="yearly"]').click();
     await page.waitForSelector('.support-sheet', { timeout: 3000 });
     check('the yearly tile opens the sheet on yearly with its label', (await go(page).getAttribute('href')) === HUB + '?s=settings-year&p=yearly');
@@ -255,8 +257,10 @@ async function run() {
   const base = `http://127.0.0.1:${server.address().port}/`;
   const { chromium } = loadPlaywright();
   const browser = await chromium.launch({ headless: true });
+  const { SHEET_SIZE, SHEET_ONLY } = process.env;
+  const sizes = SIZES.filter((s) => !SHEET_SIZE || s.name === SHEET_SIZE);
   try {
-    for (const size of [SIZES[0], SIZES[2]]) {
+    for (const size of SHEET_ONLY === 'sweep' ? [] : sizes.filter((s) => s.name !== 'small-phone')) {
       for (const [title, flow] of Object.entries(FLOWS)) {
         const { ctx, page, world, errors } = await bootPage(browser, base, size);
         const before = results.length;
@@ -269,7 +273,7 @@ async function run() {
         for (const r of results.slice(before)) r.name = `${size.name}: ${title}: ${r.name}`;
       }
     }
-    for (const size of SIZES) {
+    for (const size of SHEET_ONLY === 'flows' ? [] : sizes) {
       const { ctx, page, world, errors } = await bootPage(browser, base, size);
       try { await sweep(page, world, size); }
       catch (err) {

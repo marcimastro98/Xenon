@@ -26,17 +26,13 @@ import { COPY_PAGES, CATALOG_PAGE, HOME_LANGS, langsOf, pathOf } from './lang-pa
 import { buildCatalogCopies } from './catalog-langs.mjs';
 import { LIMITS } from './page-meta.mjs';
 import { trialCovers } from './trial-covers.mjs';
+import { passKeys, ticket, SUPPORT, SPARKS_MONTHLY } from './seo-pass.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = path.join(ROOT, 'docs');
 const SITE = 'https://xenon-app.com';
 const SHOTS = 'https://assets.xenon-app.com/community/shots/';
 const DISCORD = 'https://discord.gg/MBVrw9kZyg';
-// Five USD a month is sold on the membership page, not on the one-off coffee page.
-const SUPPORT = 'https://www.buymeacoffee.com/marcimastro98/membership';
-const TRIAL = 'https://xenon-supporter-hub.xenonedge.workers.dev/trial';
-// The Sparks a supporter's pass gets each month (MONTHLY in the app's js/store-supporters/sparks-store.js).
-const SPARKS_MONTHLY = 300;
 // Catalog entries come from the supporter hub, so their links and colours are
 // checked here as the app checks them (server/store-catalog/community-catalog.js): a
 // "reserve" link must be https on Discord, a preview colour a hex value. An
@@ -425,14 +421,7 @@ function entryPage(e, indexable, live = []) {
     note = `Bought with ${price} Sparks in Xenon's Store: open the Store in Xenon to unlock it. ` +
       `Supporters get ${SPARKS_MONTHLY} Sparks every month, and can spend them here.`;
   } else if (locked) {
-    buttons =
-      `<a class="pg-key" href="${SUPPORT}" target="_blank" rel="noopener" data-track="coffee_click" data-track-location="catalog_item">Become a supporter</a>` +
-      `<a class="pg-alt" href="${inCatalog}">I have a code</a>`;
-    note = `Included for supporters, 5 USD a month. Unlock it in the catalog with your code, ` +
-      `then paste it into Xenon under Create and share → Import.`;
-    if (trialCovers(e, Date.now())) {
-      note += ` Or <a href="${TRIAL}" target="_blank" rel="noopener" data-track="trial_click" data-track-location="catalog_item">try it free for 7 days</a>, once per PC, with no card.`;
-    }
+    ({ buttons, note } = passKeys(inCatalog, trialCovers(e, Date.now())));
   } else {
     buttons =
       `<a class="pg-key" href="${inCatalog}">Copy the code in the catalog</a>` +
@@ -534,7 +523,7 @@ ${related.map((o) => itemCard(o)).join('\n')}
 <link rel="preconnect" href="https://assets.xenon-app.com" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
-<style>${PAGE_CSS}</style>
+${locked ? '<link rel="stylesheet" href="/pass.css">\n' : ''}<style>${PAGE_CSS}</style>
 <script type="application/ld+json">
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 </script>
@@ -581,6 +570,7 @@ ${facts.map(([k, v]) => `      <li><b>${k}</b><span>${v}</span></li>`).join('\n'
     </ul>
   </aside>
 </div>
+${locked && !limited && !price ? ticket(trialCovers(e, Date.now())) : ''}
 ${relatedBlock}
 </main>
 

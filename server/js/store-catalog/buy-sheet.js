@@ -38,7 +38,7 @@
   }
 
   function walletHeld() {
-    const s = credits() && credits().state;
+    const s = credits()?.state;
     return s && s.status === 'ok' && Number.isFinite(s.balance) ? Math.floor(s.balance) : null;
   }
 
@@ -72,7 +72,7 @@
     const motion = window.BuySheetMotion.create(o.overlay);
 
     let last = { known: false, typed: '' };
-    let chosen = false;   // "Buy just this one": the offer stays until Back.
+    let chosen = !!o.start; // "Buy just this one", or a code: the offer stays until Back.
     let asking = false;   // Buy was pressed without the box.
     let reported = null;  // What the hub said this code holds.
     let result = null;    // How the purchase ended.
@@ -91,7 +91,7 @@
       if (!d.slot) return;
       const host = d.slot === 'code' ? codeRow : d.view === 'done' ? receipt.act : opens.block;
       if (open.parentNode !== host) host.appendChild(open);
-      open.className = d.slot === 'code' ? 'buy-code-go' : 'buy-main';
+      open.className = d.view === 'offer' ? 'buy-code-go' : 'buy-main';
       open.textContent = d.slot === 'code' ? t('sparks_sheet_unlock', 'Unlock') : t('sparks_sheet_install', 'Install now');
     }
 
@@ -99,6 +99,14 @@
       if (d.line === 'short') return fill(t('sparks_sheet_short', 'You have {b}: you need {m} more.'), { b: n, m: o.price - n });
       if (d.line === 'left') return fill(t('sparks_sheet_left', 'You have {b}: {r} left after this.'), { b: n, r: n - o.price });
       return '';
+    }
+
+    // The pack that pays for it, under "Buy Sparks": "500 for 5 USD, they never expire".
+    function packText(missing) {
+      const C = credits();
+      if (!C?.PACKS) return '';
+      const pack = M.packFor(C.PACKS, missing);
+      return fill(t('bit_nokey_price', '{credits} for {usd} USD, they never expire'), { credits: C.format(pack.credits), usd: pack.usd });
     }
 
     function paintOffer(d, n) {
@@ -110,6 +118,7 @@
       offer.need.hidden = !(asking && d.tick);
       o.buy.hidden = !d.buy;
       o.more.hidden = !d.more;
+      if (d.more) offer.moreTerms.textContent = packText(o.price - (n || 0));
       offer.joinAlt.hidden = !d.joinAlt;
     }
 
@@ -120,6 +129,7 @@
       foot.back.hidden = !d.back;
       foot.block.hidden = d.view === 'done';
       codeRow.hidden = !d.code;
+      codeRow.classList.toggle('is-alone', d.view === 'code');
       o.code.hidden = !d.code;
       o.codeNote.hidden = !d.code;
     }
@@ -128,6 +138,7 @@
       if (gone || flying) return;
       const n = held();
       const d = M.decide({ ...last, price: o.price, sparksOnly: o.sparksOnly || last.sparksOnly === true, chosen, held: n, bought: !!result });
+      const waited = stub.classList.contains('is-waiting');
       stub.classList.toggle('is-waiting', !last.known && !result);
       sheet.classList.toggle('is-done', d.view === 'done');
       offer.block.hidden = d.view !== 'offer';
@@ -140,6 +151,8 @@
       paintOffer(d, n);
       paintFoot(d);
       placeOpen(d);
+      // The Store's "I have a code": ready to paste in, as soon as the wait that hides the field is over.
+      if (o.start === 'code' && waited && last.known) o.code.querySelector('input').focus();
       const mood = o.box.checked ? 'happy' : 'idle';
       if (player && !result && player.mood !== mood) player.setMood(mood);
     }

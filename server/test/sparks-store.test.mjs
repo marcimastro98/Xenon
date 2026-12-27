@@ -14,12 +14,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from './browser-source.mjs';
+import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { appStringsSource } from './i18n-source.mjs';
 import { engineSource } from './engine-source.mjs';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const LANGS = ['it', 'en', 'ko', 'ja', 'zh', 'es', 'fr', 'de', 'pt', 'ru', 'nl'];
+const FORMAT = createRequire(import.meta.url)('../../packages/core/src/format.js');
 
 // A tiny DOM: enough tree for the tab's class lookups and its isConnected check.
 function el(tag = 'div') {
@@ -28,6 +30,7 @@ function el(tag = 'div') {
     listeners: {},
     classList: { toggle(c, on) { node.flags[c] = !!on; }, add(c) { node.flags[c] = true; }, contains: (c) => !!node.flags[c] },
     flags: {},
+    style: { setProperty() {} },
     setAttribute(k, v) { this.attrs[k] = v; },
     append(...c) { c.forEach((x) => { if (x && typeof x === 'object') x.parent = this; this.children.push(x); }); },
     appendChild(c) { this.append(c); return c; },
@@ -65,13 +68,8 @@ function load({ status = 'ok', balance = 376, email = '', supporter = false, wal
     WIDGET_COST: { haiku: 3, sonnet: 80, opus: 150 },
     widgetCost: (m) => credits.WIDGET_COST[m], widgetsFor: (c, m) => Math.floor(c / credits.WIDGET_COST[m]),
     model: () => 'sonnet', format: (n) => String(n), level: () => 'ok',
-    spark: () => el('svg'), offerMark: () => Object.assign(el('svg'), { className: 'xc-offer-mark' }), purchase: () => purchase,
-    packList: (cls) => {
-      const list = Object.assign(el(), { className: 'xai-pack-list', cls });
-      credits.PACKS.forEach(() => { const a = Object.assign(el('a'), { className: 'xai-pack' }); a.appendChild(Object.assign(el('span'), { className: 'xai-pack-reach' })); list.appendChild(a); });
-      return list;
-    },
-    offerLine: (words, cls) => Object.assign(el('p'), { className: cls, textContent: words }),
+    spark: () => el('svg'), purchase: () => purchase,
+    packBonus: (p) => p.credits - p.usd * 100, TOPUP_URL: 'https://shop/',
     onChange: (fn) => { onChange = fn; return () => { onChange = null; }; },
   };
   const ctx = {
@@ -82,10 +80,17 @@ function load({ status = 'ok', balance = 376, email = '', supporter = false, wal
     document: { createElement: el },
     XenonCredits: credits,
     BitApp: { icon: () => '<svg></svg>' },
+    Xenon: { format: FORMAT },
+    SupporterPass: {
+      pass: (kind) => Object.assign(el(), { className: 'spass is-' + kind }),
+      monthly: () => '5 USD a month',
+      key: (node, terms) => { node.className += ' spass-key'; node.append(Object.assign(el('small'), { textContent: terms })); return node; },
+    },
     openMediaChat: () => { calls.chat += 1; },
   };
   ctx.window = ctx;
-  vm.runInNewContext(read('../js/store-supporters/sparks-store.js'), ctx);
+  vm.createContext(ctx);
+  for (const file of ['sparks-packs', 'sparks-store']) vm.runInContext(read(`../js/store-supporters/${file}.js`), ctx);
   return { S: ctx.SparksStore, ctx, credits, calls, fire: () => onChange && onChange(), listening: () => !!onChange };
 }
 
@@ -124,12 +129,12 @@ test('the tab shows the balance, the packs as big cards and what Sparks are for'
   const hero = byClass(root, 'sparks-hero')[0];
   assert.match(text(hero), /^Sparkssparks_shop_sub/, 'the name, then what they are');
   assert.match(text(byClass(hero, 'sparks-hero-balance')[0]), /^376sparks_shop_yours$/);
-  const list = byClass(root, 'xai-pack-list')[0];
-  assert.equal(list.cls, 'cgal-btn sparks-pack', 'the Store\'s own buttons, sized by the tab');
-  assert.ok(byClass(byClass(root, 'sparks-packs')[0], 'sparks-note').some((n) => n.textContent === 'sparks_pack_note'), 'who sells and the way back, under the packs');
+  assert.equal(byClass(root, 'sparks-pack').length, 3);
+  const terms = byClass(root, 'sparks-terms')[0];
+  assert.deepEqual([terms.tag, ...terms.children.map((n) => n.textContent)], ['details', 'sparks_pack_terms', 'sparks_pack_note'], 'who sells and the way back, one tap away under the packs');
   const uses = byClass(root, 'sparks-use');
   assert.deepEqual(uses.map((u) => byClass(u, 'sparks-use-title')[0].textContent), ['sparks_use_bit_t', 'sparks_use_store_t', 'sparks_use_maker_t'], 'Bit, then what the Store sells, then the Maker');
-  assert.equal(byClass(uses[0], 'sparks-use-value')[0].textContent, 'sparks_use_bit_v', 'the cost line (placeholders are filled from the strings)');
+  assert.ok(uses.every((u) => byClass(u, 'sparks-use-text').length === 1), 'one line each: what a widget costs is on the packs');
   assert.deepEqual(drawn, [['a', true]], 'only what Sparks open, with the Store card');
 });
 
@@ -145,35 +150,18 @@ test('a catalog that fails still paints the packs', async () => {
   const L = load();
   const body = Object.assign(el(), { isRoot: true });
   await L.S.render(body, { catalog: async () => { throw new Error('offline'); }, renderCard: () => el(), icon: () => el(), supportHref: () => '', close() {} });
-  assert.equal(byClass(body, 'xai-pack-list').length, 1);
+  assert.equal(byClass(body, 'sparks-pack').length, 3);
 });
 
 test('the pay line names the email when the hub knows it, else says how a code arrives', async () => {
   const note = async (o) => byClass((await paint(o)).root, 'sparks-packs')[0].children
     .filter((n) => n.className.startsWith('sparks-note') && !n.className.includes('sparks-status')).map((n) => n.textContent);
-  assert.deepEqual(await note({ email: 'm•••@gmail.com', supporter: true }), ['xai_packs_email', 'sparks_pack_note']);
-  assert.deepEqual(await note({ wallet: true }), ['xai_packs_note', 'sparks_pack_note'], 'a code already bought with');
-  assert.deepEqual(await note({ supporter: true, status: 'error' }), ['xai_packs_note', 'sparks_pack_note'], 'the hub is out of reach: the pass still has its email');
-  assert.deepEqual(await note({ supporter: true }), ['sparks_shop_code_note', 'sparks_pack_note'], 'a pass with no address: the hub cannot match the payment');
-  assert.deepEqual(await note({ wallet: true, welcomeUntil: 2_000_000 }), ['sparks_shop_code_note', 'sparks_pack_note'], 'welcome Sparks have no email behind them');
-  assert.deepEqual(await note({}), ['sparks_shop_code_note', 'sparks_pack_note'], 'nothing saved: a code arrives by email');
-});
-
-test('each pack counts widgets with every model, and the most Sparks per dollar is marked', async () => {
-  const { root } = await paint();
-  const packs = byClass(byClass(root, 'xai-pack-list')[0], 'xai-pack');
-  assert.equal(packs.length, 3);
-  for (const a of packs) {
-    assert.equal(byClass(a, 'xai-pack-reach').length, 0, 'the one-model count is gone');
-    const [head, ...rows] = byClass(a, 'sparks-pack-models')[0].children;
-    // Fast, Smart and Smartest read like offer names on their own: a head says they are Bit's levels.
-    assert.equal(head.className, 'sparks-pack-models-head');
-    assert.equal(head.textContent, 'Widgets Bit makes with them, at each of its levels');
-    assert.deepEqual(rows.map((r) => r.children[0].textContent), ['xai_model_haiku', 'xai_model_sonnet', 'xai_model_opus']);
-  }
-  assert.deepEqual(packs.map((a) => a.classList.contains('is-best')), [false, false, true], '2200 for 20 USD beats 1050 for 10 and 500 for 5');
-  assert.equal(packs[2].children[0].className, 'sparks-pack-best');
-  assert.equal(byClass(root, 'sparks-pack-best').length, 1);
+  assert.deepEqual(await note({ email: 'm•••@gmail.com', supporter: true }), ['xai_packs_email']);
+  assert.deepEqual(await note({ wallet: true }), ['xai_packs_note'], 'a code already bought with');
+  assert.deepEqual(await note({ supporter: true, status: 'error' }), ['xai_packs_note'], 'the hub is out of reach: the pass still has its email');
+  assert.deepEqual(await note({ supporter: true }), ['sparks_shop_code_note'], 'a pass with no address: the hub cannot match the payment');
+  assert.deepEqual(await note({ wallet: true, welcomeUntil: 2_000_000 }), ['sparks_shop_code_note'], 'welcome Sparks have no email behind them');
+  assert.deepEqual(await note({}), ['sparks_shop_code_note'], 'nothing saved: a code arrives by email');
 });
 
 test('Talk to Bit turns Bit on when needed, closes the Store and opens the chat', async () => {
@@ -196,45 +184,33 @@ test('the Maker card links out safely; the Store card scrolls to the rail', asyn
   assert.equal(byClass(root, 'sparks-items')[0].scrolled, true);
 });
 
-test('the plan card: price, the monthly Sparks, one join button', async () => {
-  const box = byClass((await paint({})).root, 'sparks-plan')[0];
-  assert.equal(box.className, 'sparks-plan');
-  assert.equal(byClass(box, 'sparks-plan-name')[0].textContent, 'sparks_plan_name');
-  assert.equal(byClass(box, 'sparks-plan-price')[0].textContent, 'sparks_plan_price');
-  const facts = byClass(box, 'sparks-plan-facts')[0].children;
-  assert.deepEqual(facts.map((li) => text(li)), ['sparks_plan_sparks', 'sparks_plan_packs', 'sparks_plan_bit', 'sparks_plan_keep']);
+test('the membership: the pass, three facts, one key with its price', async () => {
+  const block = byClass((await paint({ words: { sparks_plan_sparks: '{n} Sparks every month' } })).root, 'sparks-member')[0];
+  assert.equal(byClass(block, 'sparks-block-title')[0].textContent, 'sparks_plan_name');
+  const card = byClass(block, 'sparks-plan')[0];
+  assert.equal(card.children[0].className, 'spass is-offer', 'the pass every invitation shows');
+  const facts = byClass(card, 'sparks-plan-facts')[0].children;
+  assert.deepEqual(facts.map((li) => text(li)), ['300 Sparks every month', 'sparks_plan_packs', 'sparks_plan_keep']);
   assert.equal(facts[0].children[0].tag, 'svg', 'the spark leads the Sparks line');
-  assert.deepEqual([1, 3].map((i) => facts[i].children[0].dataset.name), ['supporters', 'check']);
-  assert.equal(facts[2].children[0].className, 'sparks-plan-bit', "the person's own Bit leads the line of its monthly item");
-  const join = byClass(box, 'sparks-plan-btn')[0];
+  assert.deepEqual([1, 2].map((i) => facts[i].children[0].dataset.name), ['supporters', 'check']);
+  const join = byClass(card, 'sparks-plan-btn')[0];
   assert.equal(join.tag, 'a', 'a real link, not a label');
-  assert.equal(join.className, 'cgal-btn sparks-plan-btn primary');
   assert.equal(join.href, 'https://support/?src=sparks-shop');
-  assert.equal(join.target, '_blank');
-  assert.equal(join.rel, 'noopener noreferrer');
+  assert.deepEqual([join.target, join.rel], ['_blank', 'noopener noreferrer']);
+  assert.deepEqual({ ...join.dataset }, { supportSource: 'sparks-shop', supportPlan: 'monthly' }, 'the sheet opens on the plan the key names');
   assert.equal(join.textContent, 'gallery_supporters_join');
+  assert.deepEqual(join.children.map((n) => [n.tag, n.textContent]), [['small', '5 USD a month']]);
   const js = read('../js/store-supporters/sparks-store.js');
   assert.match(js, /const MONTHLY = 300;/, 'the hub AI_INCLUDED_CREDITS');
   assert.match(js, /const MEMBER_USD = 5;/, 'the lowest membership on Buy Me a Coffee');
   assert.ok(!js.includes('MONTHLY_USD'), 'the monthly Sparks are not sold apart, so no price is put on them');
 });
 
-test('the plan fills its numbers in: 300 Sparks, 5 USD a month', () => {
-  const L = load();
-  L.ctx.t = (k) => ({ sparks_plan_price: 'From {usd} USD', sparks_plan_sparks: '{n} Sparks every month' }[k] || k);
-  const icon = (name) => Object.assign(el('svg'), { dataset: { name } });
-  const box = L.S.plan({ supporter: false, href: 'https://support/?src=store-section', icon });
-  assert.equal(byClass(box, 'sparks-plan-price')[0].textContent, 'From 5 USD');
-  assert.equal(text(byClass(box, 'sparks-plan-facts')[0].children[0]), '300 Sparks every month');
-  assert.equal(byClass(box, 'sparks-plan-btn')[0].className, 'cgal-btn sparks-plan-btn', 'on the Store shelf the shelf colours it');
-});
-
-test('a supporter reads the plan as included, with no button to join again', async () => {
-  const box = byClass((await paint({ supporter: true })).root, 'sparks-plan')[0];
-  assert.equal(box.className, 'sparks-plan is-mine');
-  assert.equal(byClass(box, 'sparks-plan-price')[0].textContent, 'sparks_plan_mine');
-  assert.equal(byClass(box, 'sparks-plan-facts')[0].children.length, 4, 'the same four facts');
-  assert.equal(byClass(box, 'cgal-btn').length, 0, 'someone already in is never asked to join');
+test('a supporter reads the membership as included, with no key to join again', async () => {
+  const block = byClass((await paint({ supporter: true })).root, 'sparks-member')[0];
+  assert.equal(byClass(block, 'sparks-block-title')[0].textContent, 'sparks_plan_mine');
+  assert.equal(byClass(block, 'sparks-plan-facts')[0].children.length, 3, 'the same three facts');
+  assert.equal(all(block).filter((n) => n.tag === 'a').length, 0, 'someone already in is never asked to join');
 });
 
 test('the Store shelves skip what the spotlight shows, and the membership has its own band', () => {
@@ -276,7 +252,6 @@ test('only the engine\'s own Bit markup reaches innerHTML', () => {
   assert.deepEqual(js.match(/innerHTML\s*=\s*[^;]+/g), ['innerHTML = markup']);
   assert.match(js, /window\.BitApp\.icon\('idle'\)/);
   assert.match(js, /bitIcon\('sparks-bit'\)/);
-  assert.match(js, /bitIcon\('sparks-plan-bit'\)/);
 });
 
 test('every way to buy Sparks leads to the Sparks tab', () => {
@@ -314,7 +289,9 @@ test('the Store has a Sparks tab, opened from anywhere, its files loaded in orde
 test('the tab is laid out for every screen: wraps, no fixed widths, 44px targets', () => {
   const css = read('../components/SparksStore/SparksStore.css');
   assert.match(css, /\.sparks-uses \{[^}]*repeat\(auto-fit, minmax\(min\(100%, 240px\), 1fr\)\)/);
-  assert.match(css, /\.sparks-packs \.xai-pack-list \{[^}]*minmax\(min\(100%, 210px\), 1fr\)/);
+  // Three packs fill their row, or a column: never two and a hole.
+  assert.match(css, /\.sparks-pack-list \{[^}]*repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(css, /@container cst-main \(max-width: 680px\) \{\s*\.sparks-pack-list \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.sparks-use-btn \{[^}]*min-height: 44px/);
   assert.match(css, /@media \(max-width: 520px\)/);
   assert.ok(!/linear-gradient|letter-spacing|text-transform: uppercase/.test(css), 'no decoration the brand bans');
@@ -322,9 +299,9 @@ test('the tab is laid out for every screen: wraps, no fixed widths, 44px targets
 
 test('every string of the tab is in all 11 languages, placeholders kept, no dash', () => {
   const i18n = vm.runInNewContext(`${appStringsSource()}\ni18n;`, { window: {}, navigator: { language: 'en' }, localStorage: { getItem: () => null }, document: { documentElement: {} }, console });
-  const keys = read('../js/store-supporters/sparks-store.js').match(/'sparks_(?:shop|use|plan)_[a-z_]+'/g).map((k) => k.slice(1, -1));
-  keys.push('gallery_supporters_join', 'sparks_settings_shop', 'sparks_shop_open', 'sparks_buy_more', 'xc_chip_buy', 'xc_chip_title_none', 'xai_packs_note', 'xai_packs_email', 'xai_buy_toast_msg');
-  const PH = { sparks_use_bit_v: ['{haiku}', '{sonnet}', '{opus}'], sparks_plan_price: ['{usd}'], sparks_plan_sparks: ['{n}'], xai_packs_email: ['{email}'], xai_buy_toast_msg: ['{n}', '{balance}'] };
+  const keys = ['sparks-store', 'sparks-packs'].map((f) => read(`../js/store-supporters/${f}.js`)).join('').match(/'(?:sparks_(?:shop|use|plan|pack)|xai_pack)_[a-z_]+'/g).map((k) => k.slice(1, -1));
+  keys.push('gallery_supporters_join', 'sparks_shop_open', 'sparks_shop_from', 'sparks_buy_more', 'xc_chip_buy', 'xc_chip_title_none', 'xai_packs_note', 'xai_packs_email', 'xai_buy_toast_msg');
+  const PH = { sparks_use_bit_v: ['{haiku}', '{sonnet}', '{opus}'], sparks_shop_from: ['{price}'], xai_pack_credits: ['{n}'], xai_pack_bonus: ['{n}'], sparks_plan_sparks: ['{n}'], xai_packs_email: ['{email}'], xai_buy_toast_msg: ['{n}', '{balance}'] };
   for (const l of LANGS) {
     for (const k of new Set(keys)) {
       const v = i18n[l][k];
@@ -334,7 +311,7 @@ test('every string of the tab is in all 11 languages, placeholders kept, no dash
       for (const p of PH[k] || []) assert.ok(v.includes(p), `${l}.${k} lost ${p}`);
     }
     if (l !== 'en') assert.notEqual(i18n[l].sparks_use_bit_d, i18n.en.sparks_use_bit_d, `${l} is translated`);
-    for (const gone of ['sparks_shop_reach_note', 'sparks_shop_support', 'sparks_sub_t', 'sparks_sub_d', 'sparks_sub_cta', 'sparks_sub_mine_t', 'sparks_sub_mine_d', 'sparks_quick_more', 'sparks_plan_extend']) assert.equal(i18n[l][gone], undefined, `${l}.${gone} is unused`);
+    for (const gone of ['sparks_shop_reach_note', 'sparks_shop_support', 'sparks_sub_t', 'sparks_sub_d', 'sparks_sub_cta', 'sparks_sub_mine_t', 'sparks_sub_mine_d', 'sparks_quick_more', 'sparks_plan_extend', 'sparks_plan_bit', 'sparks_settings_shop']) assert.equal(i18n[l][gone], undefined, `${l}.${gone} is unused`);
   }
   assert.doesNotMatch(appStringsSource(), /sul tuo codice|arrivano da sole sul/, 'Sparks are added to a balance, not onto a code');
 });
@@ -360,7 +337,7 @@ test('the rail replaces the old browse bar: kinds, New, the Sparks view, no pack
 
 test('Ask Bit writes the words in the chat box and never sends them', () => {
   const code = read('../js/store-supporters/sparks-store.js').replace(/\r\n/g, '\n');
-  const src = code.slice(code.indexOf('function openBit('), code.indexOf('// What one widget costs'));
+  const src = code.slice(code.indexOf('function openBit('), code.indexOf('function uses('));
   const box = { value: '', maxLength: 500, events: [], dispatchEvent(e) { this.events.push(e.type); } };
   const calls = [];
   const sandbox = {
@@ -380,24 +357,11 @@ test('Ask Bit writes the words in the chat box and never sends them', () => {
   assert.equal(box.value, '');
 });
 
-test('the terms keep a reading measure, and on a phone "Best value" stands on its own line', () => {
+test('the terms keep a reading measure, and "Best value" lies under its Sparks, never over them', () => {
   const css = readFileSync(new URL('../components/SparksStore/SparksStore.css', import.meta.url), 'utf8');
   assert.match(css, /\.sparks-note \{[^}]*max-width: 78ch;/);
-  const phone = css.slice(css.indexOf('@media (max-width: 520px)'));
-  assert.match(phone, /\.sparks-shop \.sparks-pack-best \{ position: static; flex: 1 1 100%; order: -1; \}/);
-});
-
-test('every pack ends on its verb, so the card reads as something to press', async () => {
-  const { root } = await paint();
-  const packs = byClass(byClass(root, 'xai-pack-list')[0], 'xai-pack');
-  for (const a of packs) {
-    const buy = byClass(a, 'sparks-pack-buy');
-    assert.equal(buy.length, 1);
-    assert.equal(buy[0].textContent, 'sparks_pack_buy');
-    assert.equal(String(buy[0].tagName || buy[0].nodeName || buy[0].tag).toLowerCase(), 'span', 'inside the link: no button in a button');
-  }
-  const css = read('../components/SparksStore/SparksStore.css');
-  assert.match(css, /\.sparks-shop \.sparks-pack-buy \{[^}]*margin-top: auto;[^}]*background: var\(--cst-on/);
+  assert.match(css, /\.is-best \.sparks-pack-floor \{[^}]*background: var\(--pass-gold\); color: var\(--pass-wall\);/, 'the floor of the best one says it');
+  assert.doesNotMatch(/\.sparks-pack-floor \{[^}]*\}/.exec(css)[0], /position: absolute/);
 });
 
 test("a pass whose month is spent reads when the month's Sparks come back; a lapsed one is promised nothing", async (t) => {

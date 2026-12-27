@@ -74,11 +74,8 @@
     });
   }
 
-  // Built-in features are not Store entries, so they have no Store pictures:
-  // the website's own picture of each stands in.
-  const FEATURE_PICTURES = {
-    'feature-lyrics': 'https://xenon-app.com/images/home/lyrics-widget.webp',
-  };
+  // Built-in features are not Store entries, so they have no Store pictures: each has the app's own.
+  const FEATURE_PICTURES = { 'feature-lyrics': 'assets/tile-previews/lyrics.webp' };
 
   // Pure: what the end card pictures, one per tried entry, with the Store's
   // picture count (0 = the kind's icon instead) or a feature's own picture.
@@ -144,7 +141,8 @@
   function openLink(url) { try { window.open(url, '_blank', 'noopener,noreferrer'); } catch { /* popup blocked */ } }
   const supportUrl = (source) => { const c = window.Xenon?.constants; return typeof c?.supportUrl === 'function' ? c.supportUrl(source) : BMC_MEMBERSHIP; };
   const openTry = (source, opts) => (window.TrialSheet ? window.TrialSheet.open(source, opts) : openLink(window.Xenon.constants.trialUrl(typeof lang === 'string' ? lang : '')));
-  const openSupport = (source, plan) => (window.SupportSheet ? window.SupportSheet.open(source || 'trial-end', { plan }) : openLink(supportUrl(source || 'trial-end')));
+  // Every key here names the month's price, so the sheet opens on that plan.
+  const openSupport = (source) => (window.SupportSheet ? window.SupportSheet.open(source, { plan: 'monthly' }) : openLink(supportUrl(source)));
   // The Store's rule for offering the free week: this install never had the trial and keeps no supporter code.
   const available = async () => { const [tr, sup] = await Promise.all([call('/api/community/trial'), call('/api/community/supporter')]); return tr?.ok === true && tr.used === false && !sup?.saved; };
   function openCodeField() {
@@ -184,10 +182,10 @@
     // What comes off, by name, and the end card's own key: a reminder one can act on.
     const list = new Intl.ListFormat(typeof lang === 'string' && lang ? lang : undefined).format(endCardItems((status.tried || []).concat(triedFrom(trialReceipts())), null).map((x) => x.name).slice(0, 4));
     window.XenonToast.show({
-      type: 'info', duration: 15000,
+      type: 'info', duration: 15000, iconUrl: window.SupporterPass.icon(),
       title: t('trial_remind_title', 'Your pass trial ends on {date}').replace('{date}', dateText(status.endsAt)),
       message: list ? t('trial_remind_names', 'What comes off this PC that day: {names}. Supporters keep everything.').replace('{names}', list) : t('trial_remind_body', 'What you installed with it comes off then. Supporters keep it.'),
-      actions: [{ label: list ? t('trial_keep', 'Keep them, 5 USD a month') : t('trial_support', 'Become a supporter'), primary: true, onClick: () => openSupport('trial-remind', list ? 'monthly' : '') }],
+      actions: [{ label: list ? t('trial_keep', 'Keep them') : t('trial_support', 'Become a supporter'), terms: window.SupporterPass.monthly(), primary: true, onClick: () => openSupport('trial-remind') }],
     });
   }
 
@@ -251,8 +249,8 @@
     return box;
   }
 
-  // What was used, in pictures, and one way to keep it. The code and "not now"
-  // stay reachable as quiet links, so the card asks for one decision.
+  // The pass with its stub torn off, what was used in pictures (what a supporter gets, when nothing
+  // was), and one way to keep it. The code and "not now" are quiet keys under it.
   async function showEndCard() {
     const key = String(status.endsAt || '');
     if (store.get(K_END_SHOWN) === key || !window.PresetShare || typeof window.PresetShare.buildModal !== 'function') return;
@@ -261,37 +259,28 @@
     const items = endCardItems(status.tried, catalog && catalog.entries);
     const { body, close } = window.PresetShare.buildModal(t('trial_end_title', 'Your 7-day trial has ended'));
     const el = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text != null) n.textContent = text; return n; };
-    const p = (cls, text) => body.appendChild(el('p', cls, text));
+    const P = window.SupporterPass;
+    const lead = (text) => el('p', 'trial-end-lead', text);
+    body.append(P.pass('over'));
     if (items.length) {
-      p('preset-modal-desc', t('trial_end_used', 'In these 7 days you used:'));
       const grid = el('ul', 'trial-end-gets');
       for (const item of items) {
         const li = el('li', '');
-        li.appendChild(picture(item));
-        li.appendChild(el('span', 'trial-end-name', item.name));
+        li.append(picture(item), el('span', 'trial-end-name', item.name));
         grid.appendChild(li);
       }
-      body.appendChild(grid);
-      p('preset-modal-desc', t('trial_end_back', 'They are off this PC now, your earlier theme is back and your tiles kept their place. Become a supporter and they come back right there, along with the other supporter drops.'));
-    } else {
-      p('preset-modal-desc', t('trial_end_none', 'Thanks for trying the supporter pass. Supporters get the supporter drops and Lyrics.'));
-    }
-    if (window.XenonCredits) body.appendChild(window.XenonCredits.offerLine(t('support_sparks_also', "Every month you also get 300 Sparks, Xenon's credits. Unused ones do not carry over."), 'preset-modal-desc'));
-    p('preset-modal-desc trial-end-price', items.length
-      ? t('trial_end_cancel', 'On Buy Me a Coffee. You can cancel anytime.')
-      : t('trial_end_price', 'The membership is 5 USD a month on Buy Me a Coffee, and you can cancel anytime.'));
-    const keys = el('div', 'preset-modal-actions');
-    const addKey = (cls, label, onClick) => {
-      const b = el('button', cls, label);
+      body.append(grid, lead(t('trial_end_back', 'What you tried is off this PC now. Become a supporter and it comes back where it was.')));
+    } else body.append(lead(t('support_sheet_lead', 'Xenon stays free. Supporters get:')), P.gets('trial-end'));
+    const keys = el('div', 'trial-end-keys');
+    const addKey = (cls, label, terms, onClick) => {
+      const b = P.key(el('button', cls, label), terms);
       b.type = 'button';
       b.addEventListener('click', onClick);
       keys.appendChild(b);
     };
-    addKey('settings-btn trial-end-code', t('trial_have_code', 'I have a code'), () => { close(); openCodeField(); });
-    addKey('settings-btn', t('trial_not_now', 'Not now'), close);
-    addKey('settings-btn primary', items.length
-      ? t('trial_keep', 'Keep them, 5 USD a month')
-      : t('trial_support', 'Become a supporter'), () => { close(); openSupport('trial-end', items.length ? 'monthly' : ''); });
+    addKey('settings-btn primary', t('trial_support', 'Become a supporter'), P.monthly(), () => { close(); openSupport('trial-end'); });
+    addKey('settings-btn', t('gallery_have_code', 'I have a code'), '', () => { close(); openCodeField(); });
+    addKey('settings-btn', t('trial_not_now', 'Not now'), '', close);
     body.appendChild(keys);
   }
 
@@ -315,9 +304,9 @@
     store.set(K_WELCOME_SHOWN, key);
     const { body, close } = window.PresetShare.buildModal(t('trial_welcome_title', 'Thank you for supporting Xenon'));
     const lead = document.createElement('p');
-    lead.className = 'preset-modal-desc';
+    lead.className = 'trial-end-lead';
     lead.textContent = t('trial_welcome_lead', 'Your supporter code is saved on this PC. Put back what you tried:');
-    body.appendChild(lead);
+    body.append(window.SupporterPass.pass('offer'), lead);
     for (const item of missing) {
       const line = document.createElement('div');
       line.className = 'preset-unlock-saved trial-welcome-row';

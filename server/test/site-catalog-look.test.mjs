@@ -52,8 +52,10 @@ test('the cards are flat, and nothing draws an emoji or a row of dots', () => {
 test('the Supporters block is the home\'s yellow sheet, with one fill', () => {
   assert.match(page, /s\.setAttribute\('data-sheet', 'yellow'\)/);
   assert.match(rules('.sup-strip::before'), /inset: 0 calc\(50% - 50vw\); background: var\(--sheet\)/);
-  assert.match(rules('.sup-strip .plan'), /background: var\(--sheet-ink\)/);
-  assert.match(rules('.sup-strip .plan-join'), /background: var\(--sheet\)/);
+  // The one fill is the join key of the supporter ticket, which pass.css draws for every page.
+  const card = page.slice(page.indexOf('function planCard('), page.indexOf('function archiveStrip('));
+  assert.equal(card.match(/classList\.add\('pick'\)/g).length, 1, 'joining is the filled stub, the free week is not');
+  assert.match(card, /join\.classList\.add\('pick'\)/);
   assert.match(rules('.sup-strip :is(.cat-copy, .drop-foot .sjoin)'), /background: none/);
 });
 
@@ -75,7 +77,7 @@ test('a date that has gone by is not announced as a deadline', () => {
 
 test('Italian says sostenitore, the word of the home and the app', () => {
   const it = page.slice(page.indexOf("'card.until': \"Disponibile fino al"), page.indexOf("'card.until': \"Disponible hasta"));
-  assert.doesNotMatch(it.replace('Ruolo Supporter su Discord', ''), /\bSupporters?\b|\bsupporter\b/);
+  assert.doesNotMatch(it.replace('il ruolo Supporter', ''), /\bSupporters?\b|\bsupporter\b/);
   assert.match(it, /'sec\.supporters_join': 'Diventa sostenitore'/);
 });
 
@@ -121,7 +123,10 @@ test('an entry page opens on its own picture and says its facts once', () => {
   assert.match(entry, /<figure class="pg-pic ent-pic"><img [^>]*fetchpriority="high"/);
   assert.match(entry, /<aside class="ent-side"/);
   assert.equal((entry.match(/<li><b>Version<\/b>/g) || []).length, 1);
-  for (const gone of ['class="chip"', 'class="tier', 'class="btn', 'class="crumb"', 'border-left']) {
+  // The only "tier" is a stub of the supporter ticket that ends a supporters' page.
+  const ticket = seo.slice(seo.indexOf('function ticket('), seo.indexOf('/* ── one page per creator'));
+  assert.equal(seo.split('class="tier').length, ticket.split('class="tier').length, 'no tier plate elsewhere');
+  for (const gone of ['class="chip"', 'class="btn', 'class="crumb"', 'border-left']) {
     assert.ok(!seo.includes(gone), gone);
   }
   assert.doesNotMatch(seo, /<\/a> ?→|→<\/a>/, 'no arrow glued to a link');
@@ -206,22 +211,26 @@ test('the way to get an entry sits outside the scroll, with one filled key', () 
   assert.match(page, /modal\.append\(head, body, detailFoot\(entry\)\)/);
   assert.match(rules('.dt-keys .cat-copy, .dt-keys .dt-support'), /background: var\(--main\)/);
   assert.doesNotMatch(rules('.dt-keys .cat-unlock, .dt-keys .cat-try'), /background: var\(--main\)/);
-  assert.ok(page.indexOf("keys.appendChild(join)") < page.indexOf("keys.appendChild(btn)"), 'join leads a locked entry');
+  const foot = page.slice(page.indexOf('function passFoot('), page.indexOf('function detailFoot('));
+  const order = ["joinLink('catalog_detail')", "trialLink('catalog_detail', entry)", 'keys.append(btn)'].map((key) => foot.indexOf(key));
+  assert.ok(order.every((at) => at > 0), 'join, trial and code are all there');
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'join leads a locked entry, the code comes last');
 });
 
-test('a locked entry says what the plan costs beside its key, then what it buys as a list, in every language', () => {
+test('a locked entry says what the plan costs on its key, and what it buys as a list, in every language', () => {
   const value = (key) => [...page.matchAll(new RegExp(`'${key.replace(/\./g, '\\.')}': '((?:[^'\\\\]|\\\\.)*)'`, 'g'))].map((m) => m[1]);
-  const heads = value('dt.plan');
-  assert.equal(heads.length, 7);
-  for (const head of heads) assert.ok(head.includes('{usd}') && head.includes('USD'), head);
-  for (const key of ['dt.perk.sparks', 'dt.perk.pack', 'dt.perk.keep']) assert.equal(value(key).length, 7, key);
-  for (const sparks of value('dt.perk.sparks')) assert.ok(sparks.includes('{spark}') && sparks.includes('{n}'), sparks);
-  // A sentence of three perks read as small print: a list with a tick in the key's green does not.
-  assert.match(page, /el\('ul', 'dt-perks'\)/);
-  assert.match(rules('.dt-perks li::before'), /var\(--main-text\)/);
+  const prices = value('plan.price');
+  assert.equal(prices.length, 7);
+  for (const price of prices) assert.ok(price.includes('{usd}') && price.includes('USD'), price);
+  assert.match(page, /twoLine\(joinLink\('catalog_detail'\), 'dt-support', T\('sec\.supporters_join'\), planPrice\(\)\)/);
+  // A sentence of three perks read as small print: a list with a mark of its own does not.
+  for (const key of ['plan.sparks', 'plan.packs', 'plan.keep']) assert.equal(value(key).length, 7, key);
+  for (const sparks of value('plan.sparks')) assert.ok(sparks.includes('{n}'), sparks);
+  const half = page.slice(page.indexOf('function passHalf('), page.indexOf('function passStub('));
+  assert.match(half, /el\('ul', 'pass-facts'\)/);
+  assert.equal(half.match(/\[(?:sparkImg|cico)\(/g).length, 3, 'three facts, each with its mark');
   assert.match(rules('.dt-plan-h'), /font-weight: 700/);
   assert.equal(page.match(/'dt\.free': /g).length, 7);
-  assert.match(page, /join\.setAttribute\('data-track-location', 'catalog_detail'\)/);
 });
 
 test('nothing sits on a picture, and every picture shows as a thumbnail', () => {

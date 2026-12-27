@@ -22,7 +22,7 @@ test('rows that set a display still hide with the hidden attribute', () => {
 
 test('the 7-day offer needs no saved code and no running trial', () => {
   assert.match(dialog, /tryRow\.hidden = !\(remote && trialEligible && !emptyOk\(\) && trialRun && trialRun\.used === false\);/);
-  assert.doesNotMatch(dialog, /tryBtn\.className = 'settings-btn primary/, 'one primary button: Import');
+  assert.match(dialog, /for \(const key of \[tryBtn, joinLink\]\) key\.classList\.toggle\('primary', invites\);\s*importBtn\.classList\.toggle\('primary', !invites\);/, 'one main key at a time: the way to a code until one is typed, then Import');
 });
 
 test('with a saved code the field stays out of the way until asked for', () => {
@@ -48,16 +48,18 @@ test('no code and no trial: the dialog says how to get one, never to a supporter
   assert.match(read('js/community-gallery/community-gallery.js'), /supporterDrop: !entry\.limited && !sparksOnly\(entry\) && \(entry\.locked === true \|\| entry\.supportersOnly === true\)/);
 });
 
-test('on a phone the detail actions stay pinned under the description', () => {
-  assert.match(read('components/CommunityStore/CommunityStore.css'), /\.cst-detail \.cgal-detail-cta:not\(:empty\) \{\s*position: sticky; bottom: -24px;/);
+test('on a phone the main key stays in reach while the page scrolls, and it alone', () => {
+  const css = read('components/CommunityStore/CommunityStoreSizes.css');
+  assert.match(css, /\.cst-detail \.cgal-detail-cta:not\(:empty\) \{ display: contents; \}/, 'the rest scrolls with the words');
+  assert.match(css, /\.cst-detail \.cgal-detail-cta > \.cst-key \{ position: sticky; bottom: 0;/);
 });
 
 test('the new lines exist in all 11 languages and the retired ones are gone', () => {
   const i18n = appStringsSource();
-  for (const k of ['preset_redeem_other', 'preset_redeem_saved_ready', 'trial_import_ready', 'preset_join_note']) {
+  for (const k of ['preset_redeem_other', 'preset_redeem_saved_ready', 'trial_import_ready', 'preset_no_code']) {
     assert.ok((i18n.match(new RegExp('\\b' + k + ':', 'g')) || []).length >= 11, k);
   }
-  for (const k of ['preset_redeem_forget', 'preset_redeem_saved_placeholder', 'trial_import_row', 'preset_redeem_label3']) {
+  for (const k of ['preset_redeem_forget', 'preset_redeem_saved_placeholder', 'trial_import_row', 'preset_redeem_label3', 'preset_join_note', 'trial_try_note']) {
     assert.doesNotMatch(i18n, new RegExp('\\b' + k + ':'), k);
   }
 });
@@ -71,7 +73,7 @@ test('a drop sold for Sparks: bought with the box ticked, then opened with the k
   assert.match(dialog, /consent: again \? undefined : BUY_CONSENT \}/);
   assert.match(share, /const BUY_CONSENT = 'item-2026-11';/);
   // Typing another code takes the tick back: it was given for the old one.
-  assert.match(dialog, /unlockField\.addEventListener\('input', \(\) => \{\s*if \(!sale\) return;\s*buyBox\.checked = false;\s*syncUnlockVisibility\(\);/);
+  assert.match(dialog, /unlockField\.addEventListener\('input', \(\) => \{\s*if \(sale\) buyBox\.checked = false;\s*syncUnlockVisibility\(\);/);
   // The two-tap confirmation is gone; the button says what it does.
   assert.doesNotMatch(share, /confirmBuy|CONFIRM_GAP_MS/);
   assert.match(dialog, /buyBtn\.textContent = tr\('sparks_buy_now', 'Buy now'\);/);
@@ -104,11 +106,10 @@ test('the Store passes the price and never offers a membership for a Sparks-only
   const gal = read('js/community-gallery/community-gallery.js');
   assert.match(gal, /sparks: entry\.limited \? 0 : \(entry\.sparks \|\| 0\), sparksOnly: sparksOnly\(entry\)/);
   assert.match(gal, /const sparksOnly = \(entry\) => !!entry && !entry\.limited && entry\.sparks > 0 && entry\.supportersOnly !== true;/);
-  assert.match(gal, /if \(sparksOnly\(entry\)\) return importButton\(entry, cls, unlockLabel\(entry\), 'lock'\);/);
+  assert.match(gal, /if \(fresh && sparksOnly\(entry\)\) return buyKey\(entry, cls, t\('sparks_pack_buy', 'Buy'\)\);/, 'its key is the purchase, with the price in it');
   assert.match(gal, /if \(sparksOnly\(entry\) \|\| supporterSaved\) return;/);
-  assert.match(gal, /if \(entry && sparksOnly\(entry\)\) return t\('gallery_unlock_sparks'/);
   // Every amount names its currency.
-  assert.match(gal, /\(n \/ 100\)\.toFixed\(2\) \+ ' USD\)'/);
+  assert.match(gal, /formatMoney\(n \/ 100, 'USD',/);
   assert.match(css, /\.preset-unlock-forget\[hidden\] \{ display: none; \}/);
 });
 
@@ -137,23 +138,20 @@ test('sold for Sparks: the sheet takes the dialog over and the rules stay here',
 test('the Store names the Sparks way in next to the supporter one', () => {
   const gal = read('js/community-gallery/community-gallery.js');
   assert.match(gal, /if \(!entry\.limited && entry\.sparks > 0\) \{\s*node\.appendChild\(el\('span', null, t\('gallery_or_sparks'/);
-  assert.match(gal, /unlockLabel\(entry, true\)/);
-  assert.match(gal, /t\('gallery_unlock_code_or_sparks', 'Unlock with a code or \{price\}'\)/);
+  assert.match(gal, /if \(entry\.sparks > 0 && !entry\.limited\) \{\s*const pair = el\('div', 'spass-pair'\);\s*pair\.append\(buyKey\(/, 'a key of its own on the page, beside the code');
   // The detail no longer repeats the price in a third chip.
   assert.doesNotMatch(gal, /cgal-metachip[^\n]*sparks/);
 });
 
 test('the Sparks lines exist in all 11 languages, each price line in USD', () => {
-  for (const k of ['gallery_sparks_price', 'gallery_unlock_sparks', 'sparks_buy_now',
+  for (const k of ['gallery_sparks_price', 'sparks_pack_buy', 'sparks_sheet_only', 'sparks_buy_now',
     'sparks_buy_consent', 'sparks_buy_seller', 'sparks_tick_first', 'sparks_pack_note', 'sparks_buy_more', 'sparks_bought', 'sparks_owned', 'sparks_left', 'sparks_err_included', 'sparks_err_no_code',
     'sparks_err_short', 'sparks_err_short_plain', 'sparks_err_not_for_sale', 'sparks_err_sold_out', 'sparks_err_revoked',
-    'gallery_or_sparks', 'gallery_unlock_code_or_sparks', 'sparks_code_label']) {
+    'gallery_or_sparks', 'sparks_code_label']) {
     assert.equal(languagesWith(k).length, 11, k);
   }
-  for (const key of ['sparks_sheet_join_note', 'sparks_sheet_pass_line']) {
-    for (const [lang, line] of textsOf(key)) assert.match(line, /\{usd\} USD/, lang + ': ' + line);
-  }
-  const retired = APP_LANGS.flatMap((lang) => Object.keys(appStrings()[lang]).filter((k) => /^sparks_buy_(?:btn|confirm|line_only|line_or)$|^sparks_saved_pays/.test(k)));
+  for (const [lang, line] of textsOf('sparks_sheet_join_note')) assert.match(line, /\{usd\}\sUSD/, lang + ': ' + line);
+  const retired = APP_LANGS.flatMap((lang) => Object.keys(appStrings()[lang]).filter((k) => /^sparks_buy_(?:btn|confirm|line_only|line_or)$|^sparks_saved_pays|^gallery_unlock_(?:sparks|code_or_sparks)$/.test(k)));
   assert.deepEqual(retired, []);
   // Every language names the seller, and the pack note says where to write.
   for (const key of ['sparks_buy_seller', 'sparks_pack_note']) {

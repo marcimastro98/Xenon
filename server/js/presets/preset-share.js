@@ -3198,7 +3198,7 @@
       unlockNote.className = 'preset-unlock-note';
       unlockNote.hidden = true;
       unlockNote.textContent = tr('preset_redeem_note',
-        'Your code is personal and works on up to 3 of your devices. Don’t share it: codes used beyond that are detected and blocked.');
+        'Your code is personal: it works on 3 of your devices and is blocked beyond that.');
       unlockWrap.appendChild(unlockNote);
 
       // A supporter pass opens every supporter drop, so typing it again for
@@ -3263,37 +3263,30 @@
       savedRow.appendChild(savedText); savedRow.appendChild(otherBtn);
       unlockWrap.appendChild(savedRow);
 
-      // Only for someone with no code at all: no pass saved, no trial used yet,
-      // and a drop the trial may open.
-      const tryRow = document.createElement('div');
-      tryRow.className = 'preset-unlock-saved preset-unlock-try';
-      tryRow.hidden = true;
-      const tryText = document.createElement('span');
-      tryText.textContent = tr('trial_try_note', 'No code yet? Try the supporter pass free for 7 days.');
+      // For someone with no code at all, the supporter pass in small beside the one key that gets it.
+      const passRow = (key, terms) => {
+        const row = Object.assign(document.createElement('div'), { className: 'preset-unlock-pass', hidden: true });
+        const mark = Object.assign(document.createElement('img'), { alt: '', src: window.SupporterPass.icon() });
+        row.append(mark, Object.assign(document.createElement('span'), { textContent: tr('preset_no_code', 'No code yet?') }), window.SupporterPass.key(key, terms));
+        unlockWrap.appendChild(row);
+        return row;
+      };
+      // The free week, when this PC never had it and the drop is in it.
       const tryBtn = document.createElement('button');
       tryBtn.type = 'button';
-      tryBtn.className = 'settings-btn subtle preset-unlock-forget';
+      tryBtn.className = 'settings-btn';
       tryBtn.textContent = tr('trial_try_btn', 'Try 7 days free');
       tryBtn.addEventListener('click', () => { if (window.TrialPass) window.TrialPass.openTry('import', { onCode: (code) => { unlockField.value = code; importBtn.click(); } }); });
-      tryRow.appendChild(tryText); tryRow.appendChild(tryBtn);
-      unlockWrap.appendChild(tryRow);
-
-      // No code and no trial to offer: say where a code comes from instead of
-      // leaving an empty field as the only way forward.
-      const joinRow = document.createElement('div');
-      joinRow.className = 'preset-unlock-saved preset-unlock-try';
-      joinRow.hidden = true;
-      const joinText = document.createElement('span');
-      joinText.textContent = tr('preset_join_note', 'No code yet? Supporters get one, and it opens the supporter drops, this one included.');
+      const tryRow = passRow(tryBtn, tr('trial_try_terms', 'No card, it ends by itself'));
+      // Else the way to join.
       const joinLink = document.createElement('a');
-      joinLink.className = 'settings-btn subtle preset-unlock-forget';
+      joinLink.className = 'settings-btn';
       const consts = window.Xenon && window.Xenon.constants;
       joinLink.href = consts && typeof consts.supportUrl === 'function'
         ? consts.supportUrl('store-unlock') : 'https://www.buymeacoffee.com/marcimastro98/membership';
-      joinLink.target = '_blank'; joinLink.rel = 'noopener noreferrer'; joinLink.dataset.supportSource = 'store-unlock';
+      joinLink.target = '_blank'; joinLink.rel = 'noopener noreferrer'; Object.assign(joinLink.dataset, { supportSource: 'store-unlock', supportPlan: 'monthly' });
       joinLink.textContent = tr('gallery_supporters_join', 'Become a supporter');
-      joinRow.appendChild(joinText); joinRow.appendChild(joinLink);
-      unlockWrap.appendChild(joinRow);
+      const joinRow = passRow(joinLink, window.SupporterPass.monthly());
 
       // Bought with Sparks: a box the buyer ticks, then one press. The box asks for
       // delivery now and accepts that the right of withdrawal ends with it, so it
@@ -3451,10 +3444,12 @@
       };
       // The tick is for the code it was given with: a new code asks again.
       unlockField.addEventListener('input', () => {
-        if (!sale) return;
-        buyBox.checked = false;
+        if (sale) buyBox.checked = false;
         syncUnlockVisibility();
       });
+      const importBtn = document.createElement('button');
+      importBtn.type = 'button'; importBtn.className = 'settings-btn primary';
+      importBtn.textContent = importApplyLabel();
 
       // Remote-locked (v2) bundles take a hub code redeemed via the local
       // server instead of an offline unlock code — same field, clearer label.
@@ -3473,12 +3468,16 @@
             .replace('{date}', trialRun && trialRun.endsAt ? trialDate(trialRun.endsAt) : '');
         tryRow.hidden = !(remote && trialEligible && !emptyOk() && trialRun && trialRun.used === false);
         joinRow.hidden = !(remote && supporterDrop && passKnown && !emptyOk() && tryRow.hidden);
+        // One main key at a time: the one that gets a code until a code is typed, then Import.
+        const invites = !(tryRow.hidden && joinRow.hidden) && !canonCode(unlockField.value);
+        for (const key of [tryBtn, joinLink]) key.classList.toggle('primary', invites);
+        importBtn.classList.toggle('primary', !invites);
         if (remote) {
           askSavedOnce();
           unlockText.textContent = sparksOnly ? tr('sparks_code_label', 'Your Sparks code') : tr('preset_unlock_label', 'Unlock code');
           unlockField.placeholder = sparksOnly
             ? tr('sparks_code_placeholder', 'XC-… / XS-… / XL-…')
-            : tr('preset_redeem_placeholder2', 'XS-XXXX-XXXX-XXXX / XL-XXXX-XXXX-XXXX');
+            : tr('preset_redeem_placeholder2', 'XS-XXXX-XXXX-XXXX / XL-…');
         } else {
           unlockText.textContent = tr('preset_unlock_label', 'Unlock code');
           unlockField.placeholder = tr('preset_unlock_placeholder', 'Enter your code…');
@@ -3522,9 +3521,6 @@
       fileBtn.textContent = tr('preset_import_file', 'Choose file…');
       fileBtn.hidden = fromStore;
       fileBtn.addEventListener('click', () => fileInput.click());
-      const importBtn = document.createElement('button');
-      importBtn.type = 'button'; importBtn.className = 'settings-btn primary';
-      importBtn.textContent = importApplyLabel();
       importBtn.addEventListener('click', async () => {
         // Protected preset: unwrap it with the recipient's code first, then treat
         // the decrypted inner code exactly like a normal paste.
@@ -3742,7 +3738,7 @@
           price: sparksPrice, sparksOnly,
           box: buyBox, buy: buyBtn, more: buyMore, other: otherBtn,
           code: unlockLabel, codeNote: unlockNote, open: importBtn, note: perfNote,
-          joinHref: joinLink.href,
+          joinHref: joinLink.href, start: source.start,
           onBack: () => {
             typingOther = false;
             buyBox.checked = false;
@@ -3750,7 +3746,8 @@
             syncUnlockVisibility();
           },
         });
-        syncUnlockVisibility();
+        if (source.start === 'code') askForCode();
+        else syncUnlockVisibility();
         askOwned();
       }
       if (skipsPasteStep(prefill, importSource.perfWarning)) importBtn.click();

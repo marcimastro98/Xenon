@@ -1,7 +1,6 @@
-/* The December appeal (js/store-supporters/support-appeal.js). It keeps the community card's shell, a
- * little wider for the count and its bar, and asks in the app's own voice: the theme's
- * main key on the same material as every other card, no colour of its own. An ask that
- * looks like an advert is read as one. */
+/* The December appeal (js/store-supporters/support-appeal.js): the community card's shell, a little
+ * wider, with a short letter, the supporter pass (components/SupporterPass), the count and one key.
+ * Nothing else here is decorated: the pass is the only thing that shines. */
 
 .support-ask { width: min(420px, calc(calc(100vw * var(--xe-vp, 1)) - 36px)); }
 /* Korean may break between any two syllables, which split the name in the title and
@@ -9,31 +8,18 @@
 .support-ask:lang(ko) { word-break: keep-all; }
 
 .support-ask .discord-invite-title { text-wrap: balance; }
-.support-ask .discord-invite-text { color: var(--text, #e7e9ee); }   /* the note is the message, not a footnote */
+.support-ask .discord-invite-text { color: var(--text, #e7e9ee); text-wrap: pretty; }   /* the note is the message, not a footnote */
+.support-ask:has(.spass) .discord-invite-logo { display: none; }   /* the Bit is on the pass */
 
-/* The ask stays on one line; when the row is short, the one-off beside it wraps. */
-.support-ask .support-ask-monthly { white-space: nowrap; }
-.support-ask .support-ask-once { flex: 0 1 auto; min-width: 0; text-align: left; text-wrap: balance; }
-
-/* "I already support Xenon": the way out for someone this card should never have
-   reached. Under a rule of its own, so it cannot be mistaken for a third ask. */
-.support-ask-already {
-  display: block;
-  width: 100%;
-  min-height: 42px;
-  margin: 12px 0 -8px;
-  padding: 0;
-  border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  background: none;
-  color: var(--muted-text, #9aa0aa);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-  transition: color .15s ease;
+/* The one key takes the row, the two quiet ones share the next. */
+.support-ask .discord-invite-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 8px; }
+.support-ask :is(.discord-invite-join, .support-appeal-already) { grid-column: 1 / -1; }
+.support-ask .discord-invite-dismiss { min-width: 0; margin-left: 0; }
+.support-ask .discord-invite-dismiss.spass-key { padding-inline: 8px; border: 1px solid var(--line); color: var(--text); }
+.support-appeal-already {
+  justify-self: center; min-height: 44px; margin-bottom: -10px; padding: 0 8px; border: 0; background: none; color: var(--text);
+  font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
-:root[data-appearance="light"] .support-ask-already { border-top-color: rgba(0, 0, 0, 0.1); }
-.support-ask-already:hover { color: var(--text, #e7e9ee); }
+.support-appeal-already:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
 
-.support-appeal .support-goal { --goal-fill: var(--accent-rgb); margin-bottom: 14px; }
-.support-appeal .support-appeal-sparks { margin: 0 0 14px; font-size: 15px; line-height: 1.4; }
+.support-appeal .support-goal { --goal-fill: var(--accent-rgb); margin: 14px 0; }

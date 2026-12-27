@@ -66,7 +66,7 @@
   // "150 Sparks", with the amount in US dollars where there is room (1 Spark = 1 US cent).
   function sparksPriceText(n, withUsd) {
     const words = t('gallery_sparks_price', '{n} Sparks').replace('{n}', String(n));
-    return withUsd ? words + ' (' + (n / 100).toFixed(2) + ' USD)' : words;
+    return withUsd ? `${words} (${window.Xenon.format.formatMoney(n / 100, 'USD', typeof lang === 'string' ? lang : 'en')})` : words;
   }
 
   // Shimmer skeleton so the first paint reads as a loading store, not a blank box.
@@ -82,13 +82,8 @@
     return wrap;
   }
 
-  // What a month costs and buys, in one line.
-  function memberLine() {
-    const plan = window.SparksStore;
-    if (!plan) return '';
-    return t('gallery_band_line', '{usd} USD a month: every supporter pack, and {n} Sparks each month.')
-      .replace('{usd}', String(plan.MEMBER_USD)).replace('{n}', String(plan.MONTHLY));
-  }
+  // What a month brings, in one line: its price is in the key beside it.
+  const memberLine = () => t('gallery_band_line', 'Every supporter pack, and {n} Sparks each month.').replace('{n}', String(window.SparksStore.MONTHLY));
 
   const shortCount = (n) => (n > 99 ? '99+' : String(n));
 

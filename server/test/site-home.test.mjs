@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const home = readFileSync(join(root, 'docs', 'index.html'), 'utf8');
+const pass = readFileSync(join(root, 'docs', 'pass.css'), 'utf8');
 const homeScripts = ['home-widgets.js', 'home-game.js'].map((f) => readFileSync(join(root, 'docs', f), 'utf8')).join('\n');
 const SITE_LANGS = ['en', 'it', 'es', 'fr', 'ja', 'ko', 'zh'];
 
@@ -149,8 +150,8 @@ test('supporters see the prices in USD beside the names', () => {
   assert.doesNotMatch(home, /--blue|#008DFF;\s*margin/);
 });
 
-// Three plans beat four, the year is the one that stays and earns most, and the one-off
-// month and the free week are lines, so they never compete with the plans for the key.
+// Three plans beat four, the year is the one that stays and earns most, and the free week and
+// the one-off month come under them with no fill, so the section has one filled key.
 test('three plans, the year in front, renewals said aloud', () => {
   const s = section('support');
   const cards = [...s.matchAll(/<a class="tier( pick)?" href="([^"]+)"[^>]*data-track-location="([^"]+)"/g)];
@@ -159,28 +160,34 @@ test('three plans, the year in front, renewals said aloud', () => {
   assert.match(cards[0][2], /\/membership$/);
   assert.match(cards[1][2], /\/membership$/);
   assert.doesNotMatch(cards[2][2], /membership/, 'the pass is a one-off payment');
-  assert.match(home, /\.tiers \{ display: grid; grid-template-columns: repeat\(3, /);
+  // The plans are the stubs of the supporter ticket, side by side (docs/pass.css).
+  assert.match(home, /<link rel="stylesheet" href="\/pass\.css">/);
+  assert.match(pass, /\.tiers \{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\);/);
   const TEN = { en: /price of ten/, it: /prezzo di dieci/, es: /precio de diez/, fr: /prix de dix/, ja: /10 か月分の価格/, ko: /10개월 가격/, zh: /十个月的价格/ };
   const FIVE = { en: /5 coffees/, it: /5 caffè/, es: /5 cafés/, fr: /5 cafés/, ja: /コーヒー 5 杯/, ko: /커피 5잔/, zh: /5 杯咖啡/ };
   for (const l of SITE_LANGS) {
     assert.match(I18N[l]['tier.3.what'], TEN[l], `${l} says what the year saves`);
-    assert.match(I18N[l]['tier.2.what'], FIVE[l], `${l} says how to pay the pass`);
+    assert.match(I18N[l]['sup.pay'], FIVE[l], `${l} says how to pay the pass`);
     assert.equal(I18N[l]['tier.1.price'], undefined, `${l} keeps the old card`);
   }
   assert.doesNotMatch(home, /most popular|best value/i, 'a claim nobody can check');
 });
 
-test('the free week and the one-off month are plain lines in every language', () => {
+test('the free week and the one-off month come under the plans, unfilled, in every language', () => {
   const s = section('support');
-  assert.ok(s.indexOf('class="sup-try"') > s.indexOf('class="sup-all"'), 'below the Sparks line');
-  assert.ok(s.indexOf('class="sup-once"') > s.indexOf('class="sup-try"'), 'the one-off month last');
+  const places = ['id="tiers"', 'class="pass-pay"', 'class="pass-try"', 'class="pass-once"'].map((part) => s.indexOf(part));
+  assert.ok(places.every((at) => at > 0));
+  assert.deepEqual([...places].sort((a, b) => a - b), places, 'the plans, how to pay, the free week, the one-off month last');
+  const key = /\n\.pass-key \{([^}]*)\}/.exec(pass)[1];
+  assert.match(key, /border: 1\.5px solid currentColor/);
+  assert.doesNotMatch(key, /background:/, 'the year keeps the only filled key');
   const WORD = { it: /Testi delle canzoni/, es: /Letra/, fr: /Paroles/, ja: /歌詞/, ko: /가사/, zh: /歌词/ };
   for (const l of SITE_LANGS) {
     const trial = I18N[l]['sup.trial'];
     const wants = l === 'en' ? "/trial'" : `/trial?lang=${l}'`;
     assert.ok(trial.includes(wants), `${l} keeps the reader's language: ${trial}`);
     assert.match(trial, /data-track='trial_click' data-track-location='home_support'/, l);
-    assert.match(trial, /7/, l);
+    assert.match(trial, /<b>[^<]*7[^<]*<\/b><small>[^<]+<\/small>/, `${l} says how it ends under its name`);
     assert.match(I18N[l]['sup.once'], /5 USD/, l);
     assert.match(I18N[l]['sup.once'], /data-track-location='tier_coffee'/, l);
     // It used to say only Lyrics could be tried. The trial opens the drops too.
@@ -240,13 +247,14 @@ test('every language has the same keys, all used by the page', () => {
   assert.deepEqual([...new Set(used)].filter((k) => !(k in I18N.en)), []);
 });
 
-// Every plan brings 300 Scintille a month (hub AI_INCLUDED_CREDITS): one line
-// under the three plans says so, with the app's own spark, as Xenon's credits.
-test('one line under the tiers names the 300 Sparks of every plan, with the spark, in every language', () => {
+// Every plan brings 300 Scintille a month (hub AI_INCLUDED_CREDITS): one line among what a
+// supporter gets says so, under the app's own spark, as Xenon's credits.
+test('one line over the plans names the 300 Sparks of every plan, with the spark, in every language', () => {
   const UNIT = { en: 'Sparks', it: 'Scintille', es: 'Chispas', fr: 'Étincelles', ja: 'スパーク', ko: '스파크', zh: '火花' };
-  const tiersEnd = home.indexOf('</div>', home.indexOf('<div class="tiers" id="tiers">'));
-  assert.ok(home.indexOf('<p class="sup-all">') > tiersEnd, 'below the plans');
-  assert.match(home, /<p class="sup-all"><img src="\/images\/brand\/spark\.svg" width="20" height="20" alt=""><span data-i18n="sup\.all">/);
+  const gets = home.slice(home.indexOf('<ul class="pass-gets">'), home.indexOf('</ul>', home.indexOf('<ul class="pass-gets">')));
+  assert.ok(home.indexOf('<ul class="pass-gets">') < home.indexOf('id="tiers"'), 'what you get, then what it costs');
+  assert.equal(gets.match(/<li>/g).length, 3);
+  assert.match(gets, /<span class="pass-pic is-sparks"><img src="\/images\/brand\/spark\.svg" width="96" height="96" alt="" loading="lazy" decoding="async"><\/span><span data-i18n="sup\.all">/);
   assert.ok(existsSync(join(root, 'docs', 'images', 'brand', 'spark.svg')), 'the spark file is there');
   for (const l of SITE_LANGS) {
     const v = I18N[l]['sup.all'];

@@ -233,6 +233,7 @@
 <link rel="stylesheet" href="components/LyricsView/LyricsView.css">
 <link rel="stylesheet" href="components/LyricsWidget/LyricsWidget.css">
 <link rel="stylesheet" href="components/LyricsWidget/LyricsWidgetStage.css">
+<link rel="stylesheet" href="components/LyricsWidget/LyricsPitch.css">
 <link rel="stylesheet" href="components/TransferWidget/TransferWidget.css">
 <link rel="stylesheet" href="components/TransferWidget/TransferWidgetList.css">
 <link rel="stylesheet" href="components/TransferWidget/TransferWidgetRows.css">
@@ -492,10 +493,10 @@
         <div class="media-chat-nokey" id="media-chat-nokey" data-chatf="nokey" hidden>
           <span class="bit-nokey-face" data-bit-icon aria-hidden="true"></span>
           <div class="bit-nokey-words">
-            <p><strong data-i18n="bit_nokey_title">Per rispondere mi servono le Scintille.</strong> <span data-i18n="bit_nokey_what">Con le Scintille rispondo alle tue domande e creo per te widget, temi e pagine.</span></p>
+            <p><strong data-i18n="bit_nokey_title">Per rispondere mi servono le Scintille.</strong> <span data-i18n="bit_nokey_what">Sono i crediti di Xenon: con quelli rispondo e creo widget, temi e pagine.</span></p>
             <div class="bit-nokey-actions">
-              <button type="button" class="bit-main-btn" onclick="XenonCredits.openShop()" data-i18n="bit_nokey_cta">Prendi le Scintille</button><span class="bit-nokey-note" data-bit-nokey-line></span>
-              <button type="button" class="bit-second-btn" data-bit-nokey-support data-i18n="trial_support">Diventa sostenitore</button><span class="bit-nokey-note" data-bit-nokey-offer></span>
+              <button type="button" class="bit-main-btn spass-key" data-bit-nokey-support><span data-i18n="trial_support">Diventa sostenitore</span><small data-bit-nokey-offer></small></button>
+              <button type="button" class="bit-second-btn spass-key" onclick="XenonCredits.openShop()"><span data-i18n="bit_nokey_cta">Prendi le Scintille</span><small data-bit-nokey-line></small></button>
             </div>
           </div>
         </div>
@@ -3930,6 +3931,7 @@
         <section class="settings-section">
           <div class="settings-section-title" data-i18n="support_ask_title">Xenon è gratis, e resta gratis</div>
           <p class="settings-note" data-i18n="support_ask_lead">Lo scrive una persona sola, nel tempo libero. Niente pubblicità, niente investitori.</p>
+          <div class="support-offer" id="settings-support-offer"></div>
           <!-- Filled from the supporter hub when the pane opens (js/store-supporters/support-goal.js);
                stays hidden when the count cannot be read. -->
           <div class="support-goal" id="settings-support-goal" hidden>
@@ -3941,29 +3943,25 @@
         <div class="support-plans">
           <a class="support-plan is-main" href="https://xenon-supporter-hub.xenonedge.workers.dev/go/support?s=settings" data-support-source="settings" data-support-plan="monthly" target="_blank" rel="noopener noreferrer">
             <span class="support-plan-price"><b data-support-price="monthly"></b> <span data-i18n="support_plan_month_unit">al mese</span></span>
-            <span class="support-plan-sparks"><span data-xspark="offer"></span><span data-i18n="support_plan_sparks">300 Scintille al mese</span></span>
-            <span class="support-plan-note" data-i18n="support_plan_month_note">Temi e widget riservati, il ruolo su Discord e il tuo nome sul sito.</span>
+            <span class="support-plan-note" data-i18n="support_sheet_monthly_note">Disdici quando vuoi</span>
             <span class="support-plan-cta" data-i18n="support_ask_monthly">Sostieni ogni mese</span>
           </a>
           <a class="support-plan" href="https://xenon-supporter-hub.xenonedge.workers.dev/go/support?s=settings-year&amp;p=yearly" data-support-source="settings-year" data-support-plan="yearly" target="_blank" rel="noopener noreferrer">
             <span class="support-plan-price"><b data-support-price="yearly"></b> <span data-i18n="support_plan_year_unit">all'anno</span></span>
-            <span class="support-plan-sparks"><span data-xspark="offer"></span><span data-i18n="support_plan_sparks">300 Scintille al mese</span></span>
-            <span class="support-plan-note" data-i18n="support_plan_year_note">Tutto quello del mensile, più un tema costruito su misura per te.</span>
+            <span class="support-plan-note" data-i18n="support_plan_year_note">2 mesi gratis e un tema fatto per te</span>
             <span class="support-plan-cta" data-i18n="support_plan_year_cta">Sostieni per un anno</span>
           </a>
           <a class="support-plan" href="https://xenon-supporter-hub.xenonedge.workers.dev/go/support?s=settings&amp;p=once" target="_blank" rel="noopener noreferrer">
-            <span class="support-plan-price"><b data-i18n="support_plan_once_price">5&nbsp;$ o 25&nbsp;$</b> <span data-i18n="support_plan_once_unit">una volta</span></span>
-            <span class="support-plan-sparks"><span data-xspark="offer"></span><span data-i18n="support_plan_sparks">300 Scintille al mese</span></span>
-            <span class="support-plan-note" data-i18n="support_plan_once_note">Un mese di drop con 5&nbsp;$, cinque mesi con 25&nbsp;$. Stessi vantaggi, nessun rinnovo.</span>
+            <span class="support-plan-price"><b data-i18n="support_plan_once_price">5 o 25&nbsp;USD</b> <span data-i18n="support_plan_once_unit">una volta</span></span>
+            <span class="support-plan-note" data-i18n="support_plan_once_note">Un mese con 5&nbsp;USD, cinque con 25&nbsp;USD</span>
             <span class="support-plan-cta" data-i18n="support_plan_once_cta">Dona una volta</span>
           </a>
         </div>
 
         <section class="settings-section support-already">
           <div class="settings-section-title" data-i18n="support_ask_already">Sostengo già Xenon</div>
-          <p class="settings-note" data-i18n="support_have_code_lead">Con il codice supporter i drop riservati si sbloccano con un tocco. Hai ricevuto un pacchetto? Importalo da qui.</p>
           <div class="settings-row settings-row-keys">
-            <button type="button" class="settings-btn" onclick="openSupporterCode()" data-i18n="support_code_btn">Inserisci il codice</button>
+            <button type="button" class="settings-btn" onclick="openSupporterCode()" data-i18n="gallery_have_code">Ho già un codice</button>
             <button type="button" class="settings-btn" onclick="if(window.PresetShare)PresetShare.openImport()" data-i18n="support_perks_import">Importa un pacchetto perk</button>
           </div>
         </section>
@@ -3981,15 +3979,14 @@
             <span class="settings-note" id="settings-xenon-split" hidden></span>
             <span class="settings-note" id="xai-included" hidden></span>
             <span class="settings-note settings-note-warn" id="xai-low" hidden></span>
-            <div class="xai-actions" id="xai-no-code" hidden><button type="button" class="settings-btn" onclick="openSupporterCode()" data-i18n="xai_offer_have_code">Ho già un codice</button></div>
+            <div class="xai-actions" id="xai-no-code" hidden><button type="button" class="settings-btn" onclick="openSupporterCode()" data-i18n="gallery_have_code">Ho già un codice</button></div>
           </div>
           <div class="settings-row full" id="xai-packs" hidden>
             <span class="settings-label-line">
               <span data-i18n="xai_packs_title">Compra Scintille</span>
               <span class="settings-hint" data-i18n="xai_packs_hint">Le Scintille comprate non scadono, quelle incluse non passano al mese dopo</span>
             </span>
-            <span class="settings-note" data-i18n="sparks_settings_shop">I pacchetti sono nello Store, con tutto quello che ci puoi fare.</span>
-            <div class="xai-actions"><button type="button" class="settings-btn primary" id="xai-shop" onclick="XenonCredits.openShop()"><span data-xspark="offer" aria-hidden="true"></span><span data-i18n="sparks_shop_open">Vedi i pacchetti</span></button></div>
+            <div class="xai-actions"><button type="button" class="settings-btn" id="xai-shop" onclick="XenonCredits.openShop()"><span data-xspark="offer" aria-hidden="true"></span><span data-i18n="sparks_shop_open">Vedi i pacchetti</span></button></div>
             <span class="settings-note" id="xai-buy-status" role="status" hidden></span>
           </div>
           <div class="settings-row full" id="xai-offer" hidden>
@@ -3997,8 +3994,8 @@
             <span class="settings-note" id="xai-offer-line"></span>
             <div class="xai-actions">
               <button type="button" class="settings-btn primary" id="xai-use" onclick="XenonCredits.useXenon()" data-i18n="xai_offer_use" hidden>Usa le Scintille</button>
-              <a class="settings-btn primary" id="xai-support" href="https://xenon-supporter-hub.xenonedge.workers.dev/go/support?s=ai" data-support-source="ai" target="_blank" rel="noopener noreferrer" data-i18n="xai_offer_support" hidden>Diventa sostenitore</a>
-              <button type="button" class="settings-btn" id="xai-have-code" onclick="openSupporterCode()" data-i18n="xai_offer_have_code" hidden>Ho già un codice</button>
+              <a class="settings-btn primary spass-key" id="xai-support" href="https://xenon-supporter-hub.xenonedge.workers.dev/go/support?s=ai" data-support-source="ai" data-support-plan="monthly" target="_blank" rel="noopener noreferrer" hidden><span data-i18n="trial_support">Diventa sostenitore</span><small id="xai-support-price"></small></a>
+              <button type="button" class="settings-btn" id="xai-have-code" onclick="openSupporterCode()" data-i18n="gallery_have_code" hidden>Ho già un codice</button>
             </div>
           </div>
           <div class="settings-row full" id="ai-provider-row">
@@ -4887,6 +4884,7 @@
 <script src="js/utils/time-and-format.js"></script>
 <script src="js/utils/stat-spark.js"></script>
 <script src="js/utils.js"></script>
+<script src="js/store-supporters/supporter-pass.js"></script>
 <script src="js/alerts/toast-island.js"></script>
 <script src="js/alerts/toast.js"></script>
 <script src="js/alerts/alert-toasts.js"></script>
@@ -5369,6 +5367,7 @@
 <script src="js/store-supporters/devclean-pitch.js"></script>
 <script src="js/devclean-widget/says.js"></script>
 <script src="js/devclean-widget/devclean-widget.js"></script>
+<script src="js/store-supporters/lyrics-pitch.js"></script>
 <script src="js/media/lyrics-widget-options.js"></script>
 <script src="js/media/lyrics-widget.js"></script>
 <!-- Says why search and the disk map went empty on a Mac; acts only on the flag the server sets on macOS. -->
@@ -5503,7 +5502,7 @@
 <script src="js/installed-manager/row-list.js"></script>
 <script src="js/installed-manager/row-needs.js"></script>
 <script src="js/installed-manager/installed-manager.js"></script><script src="js/icue-import/icue-page.js"></script><script src="js/icue-import/icue-import.js"></script><script src="js/icue-import/icue-offer.js"></script>
-<script src="js/store-supporters/sparks-store.js"></script><script src="js/community-gallery/topics.js"></script>
+<script src="js/store-supporters/sparks-packs.js"></script><script src="js/store-supporters/sparks-store.js"></script><script src="js/community-gallery/topics.js"></script>
 <script src="js/community-gallery/words.js"></script>
 <script src="js/community-gallery/preview.js"></script>
 <script src="js/community-gallery/look.js"></script>

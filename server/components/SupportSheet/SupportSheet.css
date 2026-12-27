@@ -18,7 +18,7 @@
 .support-sheet {
   box-sizing: border-box; width: min(480px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column; gap: 14px; padding: 20px;
-  background: var(--surface, rgb(var(--panel-rgb, 17, 19, 20)));
+  background: var(--surface);
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: var(--radius-modal);
@@ -35,56 +35,56 @@
 .support-sheet-close:hover { background: var(--hover-bg); color: var(--text); }
 .support-sheet-x { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
-.support-sheet-lead { margin: -6px 0 0; font-size: 15px; line-height: 1.4; color: var(--muted-text); }
+.support-sheet-lead { margin: 0; font-size: 15px; line-height: 1.4; color: var(--muted-text); }
 
-.support-sheet-perks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.support-sheet-perk { display: flex; align-items: flex-start; gap: 10px; min-width: 0; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
-.support-sheet-perk > :first-child { flex: none; width: 18px; height: 18px; margin-top: 1px; }
-.support-sheet-perk [data-xspark] { display: grid; place-items: center; }
-.support-sheet-perk [data-xspark] svg { width: 16px; height: 16px; }
-.support-sheet-check { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* What joining brings (js/store-supporters/supporter-pass.js) and how to pay: one under the other,
+   side by side where the screen is wide, so the key is in view on a low one too. Once the way on is
+   taken (is-step) the pass stays alone over what is left to do. */
+.support-sheet-offer, .support-sheet-pay { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.support-sheet.is-step > .support-sheet-offer > :not(.spass) { display: none; }
+@media (min-width: 900px) {
+  .support-sheet:not(.is-step) { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); gap: 14px 28px; width: min(920px, 100%); padding: 24px; }
+  .support-sheet:not(.is-step) > .support-sheet-offer { grid-area: 1 / 1 / -1 / 2; }
+  .support-sheet:not(.is-step) > :not(.support-sheet-offer) { grid-column: 2; }
+  .support-sheet-offer > .spass-gets > li { grid-template-columns: 132px minmax(0, 1fr); }
+  .support-sheet-offer .spass-pic { height: 88px; }
+}
+/* One column: the key stays at the foot of the sheet while the rest goes by under it, so both are opaque. */
+@media (max-width: 899.98px) {
+  .support-sheet:not(.is-step) { scroll-padding-bottom: 80px; }   /* what the keyboard reaches stops above the key */
+  .support-sheet:not(.is-step) > :is(.support-sheet-offer, .support-sheet-pay) { display: contents; }
+  .support-sheet-offer > .spass-also { order: 1; }   /* last: what it costs comes first */
+  .support-sheet-foot { position: sticky; bottom: -20px; z-index: 1; margin: 0 -19px; padding: 6px 19px 14px; background: var(--support-foot, var(--surface)); } /* a pixel short of the edge, which some looks draw inside */
+}
 
-.support-sheet-plans { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.support-sheet-legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--muted-text); }
+/* The two plans side by side, each with its price large. */
+.support-sheet-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .support-sheet-plan {
-  display: flex; align-items: flex-start; gap: 12px; min-height: 56px; min-width: 0; box-sizing: border-box; padding: 12px 14px;
+  position: relative; min-width: 0; box-sizing: border-box; padding: 12px 14px;
   border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--control-bg); cursor: pointer;
 }
 .support-sheet-plan:hover { background: var(--hover-bg); }
 .support-sheet-plan.is-picked { border-color: var(--accent); background: var(--active-bg); }
-.support-sheet-plan:has(input:focus-visible) { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; }
-.support-sheet-plan input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); }
-.support-sheet-plan-words { display: grid; gap: 3px; flex: 1 1 auto; min-width: 0; }
-.support-sheet-plan-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
-.support-sheet-plan-name { font-size: 16px; font-weight: 700; }
-.support-sheet-plan-price { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.support-sheet-plan:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+.support-sheet-plan input { position: absolute; top: 12px; inset-inline-end: 12px; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.support-sheet-plan-words { display: grid; gap: 3px; min-width: 0; }
+.support-sheet-plan-name { padding-inline-end: 22px; font-size: 14px; font-weight: 600; line-height: 20px; }
+.support-sheet-plan-price { font-size: 18px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
 .support-sheet-plan-note { font-size: 14px; line-height: 1.35; color: var(--muted-text); overflow-wrap: anywhere; }
 
 .support-sheet-hint { margin: 0; font-size: 14px; line-height: 1.4; color: var(--text); }
 .support-sheet-hint[hidden] { display: none; }
 
-.support-sheet-go {
-  display: flex; align-items: center; justify-content: center; min-height: 48px; box-sizing: border-box; padding: 10px 16px;
-  border-radius: var(--radius-control); background: var(--accent); color: var(--on-accent);
-  font-size: 16px; font-weight: 700; text-align: center; text-decoration: none; overflow-wrap: anywhere;
-}
+.support-sheet-go { width: 100%; background: var(--accent); color: var(--on-accent); }
 .support-sheet-go:hover { filter: brightness(1.06); }
-.support-sheet-go:focus-visible, .support-sheet-alt:focus-visible, .support-sheet-once:focus-visible, .support-sheet-close:focus-visible {
-  outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px;
-}
+.support-sheet :is(.support-sheet-go, .support-sheet-alt, .support-sheet-once, .support-sheet-close):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
 .support-sheet-note { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted-text); }
+.support-sheet-note a { padding-block: 14px; color: var(--text); white-space: nowrap; }   /* room for a finger, the line stays where it is */
 
 .support-sheet-alts { display: flex; flex-wrap: wrap; gap: 8px; }
-.support-sheet-alt {
-  flex: 1 1 160px; min-height: 44px; padding: 8px 14px; box-sizing: border-box;
-  border: 1px solid var(--line); border-radius: var(--radius-control); background: transparent;
-  color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
-}
+.support-sheet-alt { flex: 1 1 160px; border: 1px solid var(--line); background: transparent; color: var(--text); font-family: inherit; cursor: pointer; }
 .support-sheet-alt:hover { background: var(--hover-bg); }
-.support-sheet-alt[hidden] { display: none; }
-/* The trial says its terms under its name: no card, it ends by itself. */
-.support-sheet-terms { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted-text); }
 
 .support-sheet-once {
   align-self: center; display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px;
@@ -96,14 +96,8 @@
    the three lines of the wait with the code the email shows, then "Trial on". The support
    sheet takes the same look once the payment page is open (js/store-supporters/support-paid.js). */
 .trial-sheet-body, .trial-sheet-form, .trial-sheet-paste, .trial-sheet-paste-box { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.trial-sheet-paste-box[hidden], .trial-sheet-paste .support-sheet-alt[hidden], .trial-sheet .support-sheet-alt[hidden] { display: none; }
+.trial-sheet-paste-box[hidden] { display: none; }
 .trial-sheet-label { margin: 0 0 -6px; font-size: 14px; font-weight: 600; color: var(--muted-text); }
-.trial-sheet-input {
-  box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 12px;
-  border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--control-bg);
-  color: var(--text); font: inherit; font-size: 16px;
-}
-.trial-sheet-input:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 1px; }
 .trial-sheet-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; line-height: 1.35; cursor: pointer; overflow-wrap: anywhere; }
 .trial-sheet-check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 .trial-sheet-error { margin: 0; font-size: 14px; line-height: 1.4; color: var(--color-danger, rgb(var(--danger-rgb))); }

@@ -3,7 +3,7 @@
 
 .bitc-chip { display: block; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
 .bitc-chip svg { display: block; width: 100%; height: 100%; }
-.bitc-chip:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; border-radius: 8px; }
+.bitc-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 
 /* In the clock it is one more mark of the bar; a folded message goes in front. */
 .bitc-chip { width: 34px; height: 32px; }
@@ -22,7 +22,7 @@
 
 .broom { container: broom / size; height: 100%; min-height: 0; color: var(--text); }
 .broom :is(button, input) { font: inherit; }
-.broom :focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; }
+.broom :focus-visible { outline: 2px solid var(--broom-text); outline-offset: 2px; }
 .broom-in { position: relative; display: grid; grid-template-rows: minmax(min-content, 1fr) minmax(0, auto); height: 100%; min-width: 0; overflow: hidden; }
 .broom-stage { display: grid; grid-template-rows: minmax(max(150px, 30cqh), 1fr) auto; min-height: 0; min-width: 0; background: var(--broom-wall); color: var(--broom-text); }
 .broom-theatre { --c: min(100cqh / 90, 100cqw / 64); --cf: min(calc(100cqh * var(--xe-cu, 1)) / 90, calc(100cqw * var(--xe-cu, 1)) / 64); --cur: calc(15 * var(--c)); position: relative; container: broom-stage / size; min-height: 0; overflow: hidden; }

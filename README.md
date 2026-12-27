@@ -506,23 +506,27 @@ iCUE's embedded WebView can reject some MP4 files even when they play fine in Ch
 
 **Have an idea?** Open a [Feature Request](https://github.com/marcimastro98/Xenon/issues/new?template=feature_request.md). All feedback is welcome.
 
-**If this saved you some time:** Xenon is free and made by one developer, with no ads and no investors. Supporters pay for the code-signing certificate, the domain and the servers, and get a new supporter-only drop of themes and widgets every month, the Supporter role on Discord and their name in the [Hall of supporters](https://xenon-app.com/#support).
+**If this saved you some time:** Xenon is free and made by one developer, with no ads and no investors. Supporters pay for the code-signing certificate, the domain and the servers.
+
+<p align="center"><a href="https://www.buymeacoffee.com/marcimastro98/membership"><img src="docs/images/readme/supporter-pass.png" width="830" alt="Supporter pass, 5 USD a month: a new pack every month, 300 Sparks every month, and what you unlock stays yours. Become a supporter"></a></p>
+
+Not sure yet? [Try it free for 7 days](https://xenon-supporter-hub.xenonedge.workers.dev/trial), once per PC. No card, and it ends by itself.
+
+<details>
+<summary><strong>All the plans, Sparks and your code</strong></summary>
 
 | | What you get |
 |---|---|
-| **5 USD a month** | Drops every month while you stay, as a [monthly membership](https://www.buymeacoffee.com/marcimastro98/membership). You can cancel any time. |
-| **50 USD a year** | Twelve months of drops for the price of ten, plus a theme built for you, one request a month, as a [yearly membership](https://www.buymeacoffee.com/marcimastro98/membership). It renews each year until you stop it. |
-| **25 USD once** | Five months of drops, paid once: choose 5 coffees on the page. Nothing renews by itself. |
+| **5 USD a month** | New drops every month while you stay, as a [monthly membership](https://www.buymeacoffee.com/marcimastro98/membership). Cancel any time. |
+| **50 USD a year** | Twelve months for the price of ten, plus a theme built for you, one request a month, as a [yearly membership](https://www.buymeacoffee.com/marcimastro98/membership). It renews each year until you stop it. |
+| **25 USD once** | Five months, paid once: choose [5 coffees](https://www.buymeacoffee.com/marcimastro98). Nothing renews by itself. |
+| **5 USD once** | One month, with nothing to cancel. Less than 5 USD is a plain tip: it opens nothing. |
 
-Only one month? 5 USD once, with nothing to cancel. A payment under 5 USD is a plain tip: it opens nothing and brings no Sparks.
+- Every plan brings **300 Sparks a month, Xenon's credits**, the **Lyrics** and **Developer cleanup** widgets, the Supporter role on Discord and your name in the [Hall of supporters](https://xenon-app.com/#support).
+- The monthly Sparks do not carry over. From Xenon 5.0.0 anyone can buy more in the Store: 500, 1050 or 2200 for 5, 10 or 20 USD, and those never expire.
+- Your code arrives by email within a minute. Paste it once in **Settings → Support Xenon** and the drops unlock in the Store.
 
-[Try the supporter drops free for 7 days](https://xenon-supporter-hub.xenonedge.workers.dev/trial), once per PC, with no card.
-
-Every plan also brings **300 Sparks a month, Xenon's credits**, and unlocks **Lyrics** and **Developer cleanup** inside Xenon. The monthly Sparks do not carry over. From Xenon 5.0.0 anyone can buy more in the Store, under Sparks: packs of 500, 1050 or 2200 for 5, 10 or 20 USD, and the Sparks you buy never expire.
-
-<a href="https://www.buymeacoffee.com/marcimastro98" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="50" width="210"></a>
-
-Your code arrives by email within a minute of the payment; paste it once in **Settings → Support Xenon** and the drops unlock in the Store.
+</details>
 
 ---
 

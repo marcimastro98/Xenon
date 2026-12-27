@@ -214,7 +214,6 @@
 #settings-overlay .support-plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; }
 #settings-overlay .support-plan-price b { font-size: 28px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #settings-overlay .support-plan-price span { color: var(--cst-muted); font-size: 13.5px; font-weight: 500; }
-#settings-overlay .support-plan-sparks { display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 600; }
 /* The note takes the slack, so every plan's key sits on the same line. */
 #settings-overlay .support-plan-note { flex: 1; color: var(--cst-muted); font-size: 13.5px; font-weight: 500; line-height: 1.45; }
 #settings-overlay .support-plan-cta {
@@ -231,7 +230,7 @@
   text-align: center;
 }
 #settings-overlay .support-plan:hover .support-plan-cta { background: var(--cst-on); }
-#settings-overlay .support-plan.is-main .support-plan-cta { color: var(--cst-key-ink); background: var(--cst-key); }
+#settings-overlay .support-plan.is-main .support-plan-cta { color: var(--on-accent); background: var(--accent); }
 @container settings-page (max-width: 640px) {
   #settings-overlay .support-plans { grid-template-columns: minmax(0, 1fr); }
 }

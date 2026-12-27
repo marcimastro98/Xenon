@@ -30,8 +30,8 @@
   const CLOSE_ICON = [['path', { d: 'M6 6l12 12' }], ['path', { d: 'M18 6 6 18' }]];
   const DEFAULT_DURATION = { reminder: 14000, timer: 12000 };
   const MAX_VISIBLE = 4;
-  // A picture on the card: a capture's thumbnail, or a camera frame through the loopback proxies.
-  const SHOT_PATH = /^\/(?:captures\/thumb\?|api\/unifiprotect\/snapshot\/[A-Za-z0-9]{4,64}(?:\?ts=\d{1,15})?$|api\/ha\/camera\/snapshot\/camera\.[a-z0-9_]{1,120}(?:\?ts=\d{1,15})?$)/;
+  // A picture on the card: a capture's thumbnail, a widget's own preview, or a camera frame through the loopback proxies.
+  const SHOT_PATH = /^\/(?:captures\/thumb\?|assets\/tile-previews\/[a-z0-9-]{1,40}\.webp$|api\/unifiprotect\/snapshot\/[A-Za-z0-9]{4,64}(?:\?ts=\d{1,15})?$|api\/ha\/camera\/snapshot\/camera\.[a-z0-9_]{1,120}(?:\?ts=\d{1,15})?$)/;
 
   let container = null;
   let seq = 0;
@@ -339,7 +339,7 @@
     el.setAttribute('role', type === 'error' || type === 'reminder' || type === 'timer' ? 'alert' : 'status');
 
     // A caller may supply the source app's own icon (a data:image/ URI only — no remote loads), or
-    // the picture just taken or a camera's (the loopback proxies only); else the type's line-icon.
+    // a picture of this server (SHOT_PATH); else the type's line-icon.
     const shot = typeof o.image === 'string' && SHOT_PATH.test(o.image) ? o.image : '';
     const appIcon = typeof o.iconUrl === 'string' && o.iconUrl.startsWith('data:image/') ? o.iconUrl : '';
     if (shot || appIcon) {
@@ -372,11 +372,10 @@
       m.textContent = String(o.message);
       body.appendChild(m);
     }
-    // Optional explicit actions, rendered under the message. Distinct from
-    // `onClick` (which makes the WHOLE toast the action): use these when the
-    // toast offers a second, non-obvious choice — "Skip this version" next to a
-    // tap-to-install. Handlers run before the toast closes, and a click here
-    // never bubbles into the tap action or the swipe gesture.
+    // Optional explicit actions, rendered under the message, each with a price or its `terms`
+    // small under its label. Distinct from `onClick` (the WHOLE toast is the action): for a second,
+    // non-obvious choice, "Skip this version" next to a tap-to-install. Handlers run before the
+    // toast closes, and a click here never bubbles into the tap action or the swipe gesture.
     if (Array.isArray(o.actions) && o.actions.length) {
       const row = document.createElement('div');
       row.className = 'xtoast-actions';
@@ -386,6 +385,7 @@
         b.type = 'button';
         b.className = 'xtoast-action' + (a.primary ? ' is-primary' : '');
         b.textContent = String(a.label || '');
+        if (a.terms) b.appendChild(Object.assign(document.createElement('small'), { textContent: String(a.terms) }));
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           try { a.onClick(); } catch { /* an action must not break the toast */ }

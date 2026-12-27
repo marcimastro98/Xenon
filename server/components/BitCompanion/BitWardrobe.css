@@ -76,7 +76,6 @@
 /* The Supporters tab (wardrobe-pass.js): what the pass gives, a line each, then its price or that this PC has it;
    this month's item big across the row, the whole Bit wearing it on the left, its name and month on the right. */
 .broom-pass-fact { color: var(--muted-text); }
-.broom-pass-price { font-weight: 700; }
 .broom-pass-mine { font-weight: 700; color: var(--broom-worn); }
 .broom-pass-month { padding: 0 10px; font-size: 12px; font-weight: 600; }
 .broom-card.is-feature {

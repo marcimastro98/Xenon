@@ -84,10 +84,10 @@
     } catch { return null; }
   }
 
-  function el(tag, cls, text) {
+  function el(tag, cls, text) {   // `text`: words, or the one thing it holds
     const node = document.createElement(tag);
     if (cls) node.className = cls;
-    if (text != null) node.textContent = text;
+    if (text != null) node.append(text);
     return node;
   }
   function cross() {
@@ -113,6 +113,7 @@
   function show(view, title, nodes, focus) {
     if (!current) return;
     current.view = view;
+    current.sheet.classList.toggle('is-step', view !== 'form');   // the email is asked for: the offer is said
     current.title.textContent = title;
     current.body.replaceChildren(...nodes);
     if (focus) { try { focus.focus(); } catch { /* not focusable yet */ } }
@@ -121,19 +122,18 @@
   // "Paste the code instead": a field and a key in place of the link, here.
   function pasteBlock(prefill) {
     const wrap = el('div', 'trial-sheet-paste');
-    const link = key('support-sheet-alt', t('trial_sheet_paste'), () => { link.hidden = true; box.hidden = false; field.focus(); });
+    const link = key('support-sheet-alt spass-key', t('trial_sheet_paste'), () => { link.hidden = true; box.hidden = false; field.focus(); });
     const box = el('div', 'trial-sheet-paste-box');
     const label = el('label', 'trial-sheet-label', t('trial_sheet_code'));
-    const field = el('input', 'trial-sheet-input');
+    const field = el('input', 'trial-sheet-input spass-field');
     field.type = 'text'; field.autocomplete = 'off'; field.spellcheck = false; field.setAttribute('autocapitalize', 'characters');
     field.id = 'trial-sheet-code'; label.htmlFor = field.id;
     const error = el('p', 'trial-sheet-error');
     error.setAttribute('aria-live', 'polite');
-    const go = key('support-sheet-go', t('trial_sheet_start'), () => startWith(field.value, { error, go }));
+    const go = key('support-sheet-go spass-key', t('trial_sheet_start'), () => startWith(field.value, { error, go }));
     field.addEventListener('keydown', (e) => { if (e.key === 'Enter') go.click(); });
     box.append(label, field, error, go);
-    box.hidden = !prefill; link.hidden = !!prefill;
-    if (prefill) field.value = prefill;
+    field.value = prefill; box.hidden = !prefill; link.hidden = !!prefill;
     wrap.append(link, box);
     return wrap;
   }
@@ -142,7 +142,7 @@
     const form = el('form', 'trial-sheet-form');
     form.noValidate = true;
     const label = el('label', 'trial-sheet-label', t('trial_sheet_email'));
-    const email = el('input', 'trial-sheet-input');
+    const email = el('input', 'trial-sheet-input spass-field');
     email.type = 'email'; email.autocomplete = 'email'; email.inputMode = 'email'; email.required = true;
     email.id = 'trial-sheet-email'; label.htmlFor = email.id;
     const news = el('label', 'trial-sheet-check');
@@ -151,11 +151,11 @@
     news.append(box, el('span', null, t('trial_sheet_news')));
     const error = el('p', 'trial-sheet-error');
     error.setAttribute('aria-live', 'polite');
-    const web = key('support-sheet-alt', t('trial_sheet_web'), webPage);
+    const web = key('support-sheet-alt spass-key', t('trial_sheet_web'), webPage);
     web.hidden = true;
-    const send = el('button', 'support-sheet-go', t('trial_sheet_send'));
+    const send = el('button', 'support-sheet-go spass-key', t('trial_sheet_send'));
     send.type = 'submit';
-    form.append(label, email, news, error, send);
+    form.append(label, email, news, error, el('div', 'support-sheet-foot', send));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       send.disabled = true; error.textContent = ''; web.hidden = true;
@@ -184,15 +184,15 @@
     const status = el('p', 'trial-sheet-status', note || t(still ? 'trial_sheet_still' : 'trial_sheet_waiting'));
     status.setAttribute('aria-live', 'polite');
     nodes.push(status);
-    if (still) nodes.push(key('support-sheet-go', t('trial_sheet_check'), () => { waitingView(match, false); poller.start(); }));
-    const other = key('support-sheet-alt', t('trial_sheet_other'), async () => { poller.stop(); await call('/api/community/trial/forget', {}); formView(); });
+    if (still) nodes.push(key('support-sheet-go spass-key', t('trial_sheet_check'), () => { waitingView(match, false); poller.start(); }));
+    const other = key('support-sheet-alt spass-key', t('trial_sheet_other'), async () => { poller.stop(); await call('/api/community/trial/forget', {}); formView(); });
     nodes.push(pasteBlock(code || ''), other);
     show('waiting', t('trial_sheet_wait_title'), nodes, null);
     if (current) current.match = match;
   }
 
   function startedView(endsAt) {
-    const done = key('support-sheet-go', t('trial_sheet_done'), close);
+    const done = key('support-sheet-go spass-key', t('trial_sheet_done'), close);
     show('started', t('trial_sheet_on_title'), [el('p', 'support-sheet-lead trial-sheet-on', t('trial_sheet_on').replace('{date}', dateText(endsAt))), done], done);
   }
 
@@ -264,7 +264,9 @@
     shut.appendChild(cross());
     head.append(title, shut);
     const body = el('div', 'trial-sheet-body');
-    sheet.append(head, body);
+    const offer = el('div', 'support-sheet-offer');   // the pass for seven days and what it opens
+    offer.append(window.SupporterPass.pass('week'), window.SupporterPass.gets(source, { week: true }));
+    sheet.append(head, offer, body);
     overlay.appendChild(sheet);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
     document.body.appendChild(overlay);

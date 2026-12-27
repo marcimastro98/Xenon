@@ -9,7 +9,7 @@
   background: transparent; color: var(--muted-text); font: inherit; text-align: start; cursor: pointer;
 }
 .bitc-bar-card[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--text); }
-.bitc-bar-card:focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; }
+.bitc-bar-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bitc-bar-pic { position: relative; display: block; overflow: hidden; border-radius: calc(var(--radius-control, 8px) - 3px); }
 .bitc-bar-img { display: block; width: 100%; height: auto; aspect-ratio: 1088 / 82; }
 .bitc-bar-bit {

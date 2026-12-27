@@ -70,8 +70,8 @@
     const btn = makeEl('button', 'cst-bit-band');
     btn.type = 'button';
     const words = makeEl('span', 'cst-bit-words');
-    words.append(window.BitKeep.tag(it, ctx), makeEl('b', '', say('mybit_band_title', { item: window.BitKeep.name(it, ctx) })), makeEl('span', '', say('mybit_group_supporter_line')));
-    btn.append(stage(r.bit, it), words, makeEl('span', 'cst-key cst-bit-go', say('mybit_band_try')));
+    words.append(makeEl('span', '', window.BitPass.monthLine(it, ctx)), makeEl('b', '', window.BitKeep.name(it, ctx)), makeEl('span', '', say('mybit_group_supporter_line')));
+    btn.append(stage(r.bit, it), words, makeEl('span', 'cst-plain spass-key cst-bit-go', say('mybit_band_try')));
     btn.addEventListener('click', () => tryOn(it, o.goView));
     return btn;
   }

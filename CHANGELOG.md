@@ -45,6 +45,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Store widgets no longer work more than they show.** With several of them on the dashboard, the ones that draw their own animation drew each picture once for every Store widget on screen: with five, five times. And on a 144 or 240 Hz monitor they were drawn two to four times as often as on an ordinary one. Now each picture is drawn once, between 48 and 95 a second on any faster screen. A widget that stands still no longer keeps the dashboard busy either, which every one of them did.
 - **You can tell at a glance what Bit is wearing.** Everything it wears, holds or plays with is drawn again, twice as fine as Bit and in its own colours whatever colour your Bit is: the Santa hat is red and white, the rain boots are yellow, the book it reads is a book. A hat that covers the antenna carries its light on top, so you still see Bit's mood. In its room, in the Store and on the site each item is now shown from close by. On a phone Bit is bigger too, above all while it tries something on. What your Bit owns and wears stays the same: only the drawings change. The Bit that lives in an animated background has the finer drawings too; background makers read them as `bit.fine`.
 - **What Bit has to tell you can be read on its little screen.** The pictures there are drawn finer too: a check when Claude Code or Codex finished, a "!" when one of them asks you something, a clock before an event, a bell when a timer rang and a floppy disk when a disk is almost full.
+- **Becoming a supporter looks the same everywhere.** The Store, Sparks, Settings, Bit's chat and messages and the two supporter widgets now show the same gold ticket, with your own Bit on it, or a small piece of it, and pictures of what you really get. The words are fewer, you see what it costs before you press, and prices are written the same way everywhere. On a phone the button stays in view while you scroll.
+- **Bit tells you once what supporters get.** If you answer Bit's question of the first days by saying that you use Xenon, it shows what a supporter gets, the price and the free week. Not now closes it and it does not come back. If you already are a supporter, or you already had the free week, you will not see it.
+- **The Lyrics widget shows itself at work before you unlock it.** Four lines of a made-up song light up one after the other with their translation, instead of a list of what it does.
 
 ### 🐛 Fixed
 - **Some Deck actions showed a code instead of a name.** Phone calls and messages, Spotify, Twitch ads, the home alarm, Claude and the pump screen had fields and choices with no words. They have them now, in every language.
@@ -74,6 +77,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **On a Mac the player calls TIDAL by its name.** Music playing in the TIDAL app was labelled "Desktop".
 - **The names in Bit's shop on the site are whole.** On xenon-app.com longer names of items were cut with dots, and on the page of a Bit the rarity of its features was hard to read in the light theme.
 - **Bit follows a change of theme at once.** With Xenon open, going from dark to light left Bit without its dark edge until the next start, and its white things were lost on the light background. Now it is drawn again as soon as the theme turns.
+- **I have a code goes straight to the code.** In the Store it opened the whole purchase window, with the field at the very bottom. Now the field is all there is, ready to type in.
+- **Buy Sparks says what you will pay.** In the window of a Store item it showed only what the item is worth, for
+  example 2 USD, while the smallest pack costs 5. The button now names the pack. The item's picture is also whole.
+- **Developer cleanup fits a small tile before it is unlocked.** The space it found on your PC was at the top, out of reach even by scrolling. It also no longer offers the free week, which does not open it.
 
 ## [v5.5.0] - 25-12-2026
 

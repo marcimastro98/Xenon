@@ -23,24 +23,15 @@
     return p === 'once' ? BMC : BMC + '/membership';
   }
 
-  // Pure: an amount in the viewer's language. Whole amounts without decimals.
-  function money(amount, currency, code) {
-    const digits = Number.isInteger(amount) ? 0 : 2;
-    try {
-      return new Intl.NumberFormat(code || 'en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);
-    } catch { return amount.toFixed(digits) + ' ' + currency; }
-  }
-
-  // Pure: every price the sheet writes, from the one constant. A year paid at once,
-  // spread over twelve months, and how much less that is than paying each month.
+  // Pure: every price the sheet writes, from the one constant, with a year paid at once spread
+  // over twelve months.
   function priceTexts(prices, code) {
-    const perMonth = Math.round((prices.yearly / 12) * 100) / 100;
-    const less = Math.round((prices.monthly - perMonth) * 100) / 100;
-    const fmt = (n) => money(n, prices.currency, code);
-    return { year: fmt(prices.yearly), month: fmt(prices.monthly), yearMonth: fmt(perMonth), less: fmt(less) };
+    const { format } = (typeof window === 'undefined' ? globalThis : window).Xenon;
+    const fmt = (n) => format.formatMoney(n, prices.currency, code);
+    return { year: fmt(prices.yearly), month: fmt(prices.monthly), yearMonth: fmt(Math.round((prices.yearly / 12) * 100) / 100) };
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = { planOf, linkFor, money, priceTexts };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { planOf, linkFor, priceTexts };
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   const t = (k, fb) => { const v = (typeof window.t === 'function') ? window.t(k) : k; return (v === k && fb != null) ? fb : v; };
@@ -68,27 +59,15 @@
     svg.appendChild(path);
     return svg;
   }
-  const CHECK = 'M5 12.5l4.5 4.5L19 7.5';
   const CROSS = 'M6 6l12 12M18 6L6 18';
 
-  function perks() {
-    const list = el('ul', 'support-sheet-perks');
-    const lines = [
-      [t('support_sheet_perk_widgets')],
-      [t('support_sheet_perk_store')],
-      [t('support_perk_sparks'), 'sparks'],
-      [t('support_sheet_perk_discord')],
-      [t('support_sheet_perk_hall')],
-    ];
-    for (const [text, kind] of lines) {
-      const li = el('li', 'support-sheet-perk');
-      const credits = window.XenonCredits;
-      li.appendChild(kind === 'sparks' && credits && typeof credits.offerMark === 'function'
-        ? credits.offerMark() : mark(CHECK, 'support-sheet-check'));
-      li.appendChild(el('span', null, text));
-      list.appendChild(li);
-    }
-    return list;
+  // What joining brings: the pass with the person's own Bit, then each thing beside its picture
+  // (supporter-pass.js), the one they came from first.
+  function offer(source) {
+    const box = el('div', 'support-sheet-offer');
+    const P = window.SupporterPass;
+    box.append(P.pass('offer'), el('p', 'support-sheet-lead', t('support_sheet_lead')), P.gets(source), P.also());
+    return box;
   }
 
   function planCard(id, name, price, notes, checked) {
@@ -99,10 +78,8 @@
     input.value = id;
     input.checked = checked;
     const words = el('span', 'support-sheet-plan-words');
-    const top = el('span', 'support-sheet-plan-top');
-    top.append(el('span', 'support-sheet-plan-name', name), el('span', 'support-sheet-plan-price', price));
-    words.appendChild(top);
-    for (const note of notes) words.appendChild(el('span', 'support-sheet-plan-note', note));
+    words.append(el('span', 'support-sheet-plan-name', name), el('span', 'support-sheet-plan-price', price),
+      ...notes.map((note) => el('span', 'support-sheet-plan-note', note)));
     card.append(input, words);
     card.dataset.plan = id;
     return { card, input };
@@ -144,20 +121,23 @@
     head.append(title, shut);
 
     const plans = el('fieldset', 'support-sheet-plans');
-    plans.appendChild(el('legend', 'support-sheet-legend', t('support_sheet_plans')));
-    const yearly = planCard('yearly', t('support_sheet_yearly'), fill(t('support_sheet_per_year'), { price: p.year }),
-      [fill(t('support_sheet_yearly_note'), { price: p.yearMonth, save: p.less }), t('support_sheet_yearly_theme')], plan === 'yearly');
-    const monthly = planCard('monthly', t('support_sheet_monthly'), fill(t('support_sheet_per_month'), { price: p.month }),
-      [t('support_sheet_monthly_note')], plan === 'monthly');
+    plans.setAttribute('aria-label', t('support_sheet_plans'));
+    const perYear = fill(t('support_sheet_per_year'), { price: p.year });
+    const perMonth = fill(t('support_sheet_per_month'), { price: p.month });
+    const yearly = planCard('yearly', t('support_sheet_yearly'), perYear,
+      [fill(t('support_sheet_yearly_note'), { price: p.yearMonth }), t('support_sheet_yearly_theme')], plan === 'yearly');
+    const monthly = planCard('monthly', t('support_sheet_monthly'), perMonth, [t('support_sheet_monthly_note')], plan === 'monthly');
     plans.append(yearly.card, monthly.card);
 
     const hint = el('p', 'support-sheet-hint', t('support_sheet_annual_hint'));
     hint.setAttribute('aria-live', 'polite');
-    const go = el('a', 'support-sheet-go', t('support_sheet_go'));
+    const { key } = window.SupporterPass;
+    const go = key(el('a', 'support-sheet-go', t('support_sheet_go')), ' ');
     go.target = '_blank';
     go.rel = 'noopener noreferrer';
     const pick = (id) => {
       go.href = linkFor(source, id, consts());
+      go.lastChild.textContent = id === 'yearly' ? perYear : perMonth;
       hint.hidden = id !== 'yearly';
       yearly.card.classList.toggle('is-picked', id === 'yearly');
       monthly.card.classList.toggle('is-picked', id === 'monthly');
@@ -166,16 +146,16 @@
     pick(plan);
 
     const alts = el('div', 'support-sheet-alts');
-    const code = el('button', 'support-sheet-alt', t('gallery_have_code', 'I have a code'));
+    const code = key(el('button', 'support-sheet-alt', t('gallery_have_code', 'I have a code')));
     code.type = 'button';
     code.addEventListener('click', () => haveCode(from));
-    const trial = el('button', 'support-sheet-alt', t('trial_try_btn', 'Try 7 days free'));
-    trial.appendChild(el('small', 'support-sheet-terms', t('trial_try_terms', 'No card, it ends by itself')));
+    const trial = key(el('button', 'support-sheet-alt', t('trial_try_btn', 'Try 7 days free')), t('trial_try_terms', 'No card, it ends by itself'));
     trial.type = 'button';
     trial.hidden = true;
     trial.addEventListener('click', () => { close(); window.TrialPass.openTry(); });
     alts.append(code, trial);
-    if (window.TrialPass && typeof window.TrialPass.available === 'function') {
+    // The free week does not open Developer cleanup (the hub refuses it): who came for that is not sent there.
+    if (!/^devclean/.test(source) && typeof window.TrialPass?.available === 'function') {
       window.TrialPass.available().then((yes) => { if (yes && trial.isConnected) trial.hidden = false; }, () => {});
     }
     const once = el('a', 'support-sheet-once', t('support_sheet_once'));
@@ -183,8 +163,12 @@
     once.target = '_blank';
     once.rel = 'noopener noreferrer';
 
-    sheet.append(head, el('p', 'support-sheet-lead', t('support_sheet_lead')), perks(), plans, hint, go,
-      el('p', 'support-sheet-note', t('support_sheet_code_note')), alts, once);
+    const foot = el('div', 'support-sheet-foot');
+    foot.append(go);
+    const pay = el('div', 'support-sheet-pay');
+    // What the next page asks for and where the code arrives, right under the key that goes there.
+    pay.append(plans, foot, hint, el('p', 'support-sheet-note', t('support_sheet_code_note')), alts, once);
+    sheet.append(head, offer(source), pay);
     overlay.appendChild(sheet);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
     return { overlay, sheet, go };
@@ -206,18 +190,21 @@
     const built = build(label, planOf(o.plan), from);
     document.body.appendChild(built.overlay);
     const letGo = window.DialogFocus ? window.DialogFocus.hold(built.sheet, { start: built.go, onEsc: close }) : null;
+    built.sheet.scrollTop = 0;   // on a phone the key in focus is below the fold: the pass comes first
     current = { overlay: built.overlay, sheet: built.sheet, letGo, source: label, from, hasCode: false };
-    noteSavedCode(current);
+    const opened = current;
+    keepsCode().then((yes) => { opened.hasCode = yes; });   // a renewal gets no new code to paste
     // Anonymous counts (usage-marks): opened here, and went on below. The hub's /go/support
     // counts only the second, so without these the sheet's drop-offs were invisible.
     window.XenonUsageMarks?.mark('support.sheet');
     return true;
   }
 
-  // A PC that already keeps a code (a renewal) gets no new one to paste.
-  async function noteSavedCode(opened) {
-    try { opened.hasCode = (await (await fetch('/api/community/supporter', { cache: 'no-store' })).json()).saved === true; }
-    catch { /* not known: the field is offered, and it can be closed */ }
+  // Does this PC keep a supporter code? false too when nobody answers: the field for one is
+  // offered then, and it can be closed.
+  async function keepsCode() {
+    try { return (await (await fetch('/api/community/supporter', { cache: 'no-store' })).json()).saved === true; }
+    catch { return false; }
   }
 
   // The payment page is opening: the sheet stays, with the field for the code.
@@ -255,13 +242,25 @@
     open(link.dataset.supportSource, { plan: link.dataset.supportPlan, from: link });
   }, true);
 
-  // The Settings tiles write their prices from the same constant (data-support-price).
-  function paintPrices() {
+  // Every price as the sheet writes it, for a card that names them; null without the constants.
+  function prices() {
     const c = consts();
-    if (!c?.SUPPORT_PRICES) return;
-    const p = priceTexts(c.SUPPORT_PRICES, langCode());
-    document.querySelectorAll('[data-support-price]').forEach((b) => { b.textContent = b.dataset.supportPrice === 'yearly' ? p.year : p.month; });
+    return c?.SUPPORT_PRICES ? priceTexts(c.SUPPORT_PRICES, langCode()) : null;
   }
 
-  window.SupportSheet = Object.freeze({ open, close, paintPrices, isOpen: () => !!current });
+  // Settings > Support: the prices from the same constant (data-support-price), the pass and what it
+  // opens. A PC that keeps a code is thanked, not told again that Xenon is free.
+  async function paintSettings() {
+    const p = prices();
+    if (p) document.querySelectorAll('[data-support-price]').forEach((b) => { b.textContent = b.dataset.supportPrice === 'yearly' ? p.year : p.month; });
+    const host = document.getElementById('settings-support-offer');
+    const P = window.SupporterPass;
+    if (!host || !P) return;
+    host.replaceChildren(P.pass('offer'), P.gets('settings'));
+    const title = host.closest('.settings-section').querySelector('.settings-section-title');
+    title.dataset.i18n = await keepsCode() ? 'trial_welcome_title' : 'support_ask_title';
+    title.textContent = t(title.dataset.i18n);
+  }
+
+  window.SupportSheet = Object.freeze({ open, close, prices, paintSettings, isOpen: () => !!current });
 })();

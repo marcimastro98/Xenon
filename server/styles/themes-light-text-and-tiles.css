@@ -93,9 +93,7 @@
 :root[data-appearance="light"] .deck-customize.deck-pill,
 :root[data-appearance="light"] .deck-pmenu-add.is-on,
 :root[data-appearance="light"] .devclean-widget-mount .devclean-btn-accent,
-:root[data-appearance="light"] .devclean-badge,
 :root[data-appearance="light"] .devclean-pitch-num,
-:root[data-appearance="light"] .devclean-pitch-tick,
 :root[data-appearance="light"] .dc-notice,
 :where(:root[data-appearance="light"]) .diskw-root.is-active,
 :root[data-appearance="light"] .diskw-ai-btn,
@@ -118,8 +116,6 @@
 :root[data-appearance="light"] .lyw-trial a,
 :root[data-appearance="light"] .lyw-trial-unlock,
 :where(:root[data-appearance="light"]) .lyo-link,
-:root[data-appearance="light"] .lyw-badge,
-:root[data-appearance="light"] .lyw-tick,
 :root[data-appearance="light"] .lyrics-widget-mount .lyw-btn.is-accent,
 :root[data-appearance="light"] .media-panel.spotify .app-indicator,
 :where(:root[data-appearance="light"]) .media-app-icon,
@@ -188,7 +184,6 @@
 :root[data-appearance="light"] .sh-empty-ico,
 :root[data-appearance="light"] .sh-empty-btn,
 :root[data-appearance="light"] .sparks-use-art,
-:root[data-appearance="light"] .sparks-pack-best,
 :root[data-appearance="light"] .spot-row-name b,
 :root[data-appearance="light"] .sbw-notice,
 :where(:root[data-appearance="light"]) .sys-tab.active,
@@ -215,7 +210,6 @@
 :root[data-appearance="light"] .up-setup-icon,
 :root[data-appearance="light"] .upd-ver,
 :root[data-appearance="light"] .upd-notes a,
-:root[data-appearance="light"] .upd-media-fallback,
-:root[data-appearance="light"] .xai-pack-bonus {
+:root[data-appearance="light"] .upd-media-fallback {
   color: var(--accent-ink, var(--accent));
 }

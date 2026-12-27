@@ -85,6 +85,15 @@
     return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   }
 
+  // An amount of money as Xenon writes one everywhere: "5 USD", "4,17 USD". The number is in the
+  // reader's language, a whole amount has no decimals, and no line breaks between it and its currency.
+  function formatMoney(amount, currency, code) {
+    const digits = Number.isInteger(amount) ? 0 : 2;
+    let number = amount.toFixed(digits);
+    try { number = new Intl.NumberFormat(code || 'en', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount); } catch { /* not a language: the plain number */ }
+    return `${number}\u00a0${currency}`;
+  }
+
   // How wide a line of text is, as a half-em step for CSS that has one rule per step (so no style
   // is worked out in script): '' when it is no wider than `room` ems, never past `most`. Estimated,
   // not measured, because a box is often drawn before it is on the screen: a CJK or Hangul
@@ -102,6 +111,6 @@
   return {
     pad2, toNumber, clampPercent, clampRange,
     formatBytes, formatBytesCompact, formatUptime, formatBandwidth,
-    toDateInputValue, emStep,
+    formatMoney, toDateInputValue, emStep,
   };
 });

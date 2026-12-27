@@ -6,10 +6,12 @@
 //  - the monthly Sparks and the membership price are the numbers the app's
 //    Store says, on one plan card the page shows once;
 //  - no strip repeats what the spotlight shows (the app's Store does the same);
+//  - a pack is drawn and worded as the app's Store does it (js/store-supporters/sparks-packs.js);
 //  - every string exists in the site's 7 languages, placeholders kept, no dash.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import vm from 'node:vm';
 
 // A Windows checkout may turn the site files' line ends into CRLF; the patterns below are written for LF.
@@ -23,6 +25,9 @@ const literal = (src, re) => {
   assert.ok(m, `not found: ${re}`);
   return JSON.parse(JSON.stringify(vm.runInNewContext(`(${m[1]})`, { Object })));
 };
+
+const start = site.indexOf('const I18N = {');
+const I18N = vm.runInNewContext(`(${site.slice(start + 'const I18N = '.length, site.indexOf('\n};', start) + 2)})`);
 
 test('the site sells the packs at the app prices, at the app shop link', () => {
   const appPacks = literal(credits, /const PACKS = Object\.freeze\((\[[\s\S]*?\])\);/);
@@ -58,6 +63,18 @@ test('the strips skip what the spotlight shows', () => {
   assert.match(site, /const free = pool\.filter\(\(e\) => !spotIds\.has\(e\.id\)\);/);
 });
 
+test('a pack is the app\'s: the same heap, the same words, the price in its key', () => {
+  const packs = read('../js/store-supporters/sparks-packs.js');
+  assert.deepEqual(literal(site, /const SPARK_HEAPS = (\[[\s\S]*?\n  \]);/), literal(packs, /const HEAPS = (\[[\s\S]*?\n  \]);/));
+  const words = { 'sp.amount': 'xai_pack_credits', 'sp.gift': 'xai_pack_bonus', 'sp.best': 'sparks_shop_best', 'sp.makes': 'sparks_pack_models_head',
+    'sp.haiku': 'xai_model_haiku', 'sp.sonnet': 'xai_model_sonnet', 'sp.opus': 'xai_model_opus', 'sp.buy': 'sparks_pack_buy' };
+  for (const l of SITE_LANGS) {
+    const app = createRequire(import.meta.url)(`../js/i18n/${l}.js`);
+    for (const [here, there] of Object.entries(words)) assert.equal(I18N[l][here], app[there], `${l}.${here}`);
+  }
+  assert.match(site, /twoLine\(el\('span'\), 'sp-buy', T\('sp\.buy'\), p\.usd \+ '\\u00a0USD'\)/);
+});
+
 test('the block sits after the supporters one, once, and links out safely', () => {
   assert.equal((site.match(/addSparks\(\);/g) || []).length, 3, 'after supporters, before the free sections, or at the end');
   assert.match(site, /let sparksShown = false;/);
@@ -68,13 +85,10 @@ test('the block sits after the supporters one, once, and links out safely', () =
 });
 
 test('the Sparks strings are in all 7 site languages, placeholders kept, no dash', () => {
-  const start = site.indexOf('const I18N = {');
-  const end = site.indexOf('\n};', start);
-  const I18N = vm.runInNewContext(`(${site.slice(start + 'const I18N = '.length, end + 2)})`);
-  const PH = { 'sp.cost': ['{haiku}', '{sonnet}', '{opus}'], 'sp.bonus': ['{n}'], 'sp.widgets': ['{n}'], 'plan.price': ['{usd}'], 'plan.sparks': ['{n}'] };
-  const keys = Object.keys(I18N.en).filter((k) => k.startsWith('sp.') || k.startsWith('plan.'));
-  assert.equal(keys.length, 15);
-  for (const gone of ['sp.sub_t', 'sp.sub_d', 'sec.supporters_sub']) assert.equal(I18N.en[gone], undefined, gone + ' is unused');
+  const PH = { 'sp.amount': ['{n}'], 'sp.gift': ['{n}'], 'plan.price': ['{usd}'], 'plan.sparks': ['{n}'] };
+  const keys = Object.keys(I18N.en).filter((k) => /^(sp|plan|trial)\./.test(k));
+  assert.equal(keys.length, 25);
+  for (const gone of ['sp.sub_t', 'sp.sub_d', 'sp.cost', 'sp.widgets', 'sec.supporters_sub']) assert.equal(I18N.en[gone], undefined, gone + ' is unused');
   for (const l of SITE_LANGS) {
     for (const k of keys) {
       const v = I18N[l][k];

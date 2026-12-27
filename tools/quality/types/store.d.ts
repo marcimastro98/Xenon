@@ -48,6 +48,8 @@ interface BuySheetOptions {
   open: HTMLElement;
   note?: HTMLElement | null;
   joinHref: string;
+  /** The Store's key that was pressed: it opens past the pass, on what the key said. */
+  start?: 'only' | 'code';
   onBack: () => void;
 }
 
@@ -108,6 +110,16 @@ declare var TrialPass: {
   refresh(): Promise<unknown>;
 };
 
+/** js/store-supporters/supporter-pass.js: the ticket every invitation to join shows. */
+declare var SupporterPass: {
+  /** The ticket small, as a data: image. */
+  icon(): string;
+  /** What a month costs, as every key says it; '' on a page without the prices. */
+  monthly(): string;
+  /** Makes a button or a link a key of an invitation, its price or its terms small under it. */
+  key<T extends HTMLElement>(node: T, terms?: string): T;
+};
+
 /** js/store-supporters/xenon-credits.js (Sparks). */
 declare var XenonCredits: {
   /** The Store's Sparks tab. */
@@ -121,6 +133,8 @@ interface PresetImportSource {
   source?: string;
   sourceId?: string;
   sourceVersion?: string;
+  /** The Store's key that was pressed: 'only' buys this piece alone, 'code' opens the field. */
+  start?: 'only' | 'code';
   perfWarning?: boolean;
   official?: boolean;
   trial?: boolean;

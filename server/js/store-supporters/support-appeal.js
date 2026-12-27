@@ -85,17 +85,27 @@
     return box;
   }
 
-  function buildActions() {
+  // The one key, the two quiet ones under it, and a line of text for whoever supports already.
+  function buildActions(a) {
     const actions = el('div', 'discord-invite-actions');
-    const monthly = el('button', 'discord-invite-join support-ask-monthly', t('support_ask_monthly', 'Support monthly'));
+    const P = window.SupporterPass;
+    const monthly = P.key(el('button', 'discord-invite-join', t('trial_support', 'Become a supporter')), P.monthly());
     monthly.type = 'button';
     // The support sheet (support-sheet.js) says what joining gets first; the page itself without it.
     monthly.addEventListener('click', () => { remember(); hide(); if (window.SupportSheet) window.SupportSheet.open('app-appeal', { plan: 'monthly' }); else open(supportLink('monthly')); });
 
-    const once = el('button', 'discord-invite-dismiss support-ask-once', t('support_ask_once', 'Just once: $5 or $25'));
+    const once = P.key(el('button', 'discord-invite-dismiss', t('support_plan_once_cta', 'Give once')), t('support_plan_once_price', '5 or 25\u00a0USD'));
     once.type = 'button';
     once.addEventListener('click', () => { open(supportLink('once')); remember(); hide(); });
-    actions.append(once, monthly);
+
+    const later = P.key(el('button', 'discord-invite-dismiss', t('trial_not_now', 'Not now')));
+    later.type = 'button';
+    later.addEventListener('click', () => { remember(); hide(); });
+
+    const already = el('button', 'support-appeal-already', t('support_ask_already', 'I already support Xenon'));
+    already.type = 'button';
+    already.addEventListener('click', () => { silence(); hide(); a.thankSupporter(); });
+    actions.append(monthly, once, later, already);
     return actions;
   }
 
@@ -105,10 +115,10 @@
     const G = window.XenonSupportGoal;
     if (G && G.shortOfGoal(goal)) {
       return t('support_appeal_text',
-        "I make Xenon on my own, in my spare time. It's free and it will stay free, but for now it doesn't pay for itself, so I cover the costs. If it's been useful to you this year, $5 a month helps me keep it going, and you also unlock the supporter themes and widgets.");
+        "I make Xenon on my own, and it will stay free. For now I cover the costs myself: if it's been useful to you this year, you can help.");
     }
     return t('support_appeal_text_plain',
-      "I make Xenon on my own, in my spare time. It's free and it will stay free. If it's been useful to you this year, $5 a month helps me keep it going, and you also unlock the supporter themes and widgets.");
+      "I make Xenon on my own, and it will stay free. If it's been useful to you this year, you can help.");
   }
 
   function showCard(goal) {
@@ -119,15 +129,7 @@
     card.setAttribute('role', 'complementary');
     card.setAttribute('aria-label', t('support_appeal_title', 'A note from the maker of Xenon'));
 
-    const text = el('p', 'discord-invite-text', noteText(goal));
-    const C = window.XenonCredits;
-    const sparks = C ? C.offerLine(t('support_sparks_also', "Every month you also get 300 Sparks, Xenon's credits. Unused ones do not carry over."), 'support-appeal-sparks') : null;
-
-    const already = el('button', 'support-ask-already', t('support_ask_already', 'I already support Xenon'));
-    already.type = 'button';
-    already.addEventListener('click', () => { silence(); hide(); a.thankSupporter(); });
-
-    card.append(buildHead(a), text, ...(sparks ? [sparks] : []), buildGoal(goal), buildActions(), already);
+    card.append(buildHead(a), el('p', 'discord-invite-text', noteText(goal)), window.SupporterPass.pass('offer'), buildGoal(goal), buildActions(a));
     document.body.appendChild(card);
     requestAnimationFrame(() => card.classList.add('is-in'));
   }

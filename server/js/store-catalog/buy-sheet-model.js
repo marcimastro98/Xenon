@@ -12,12 +12,8 @@
   const LINE_MAX = 160;
   const NAME_MAX = 80;
   const KIND_MAX = 40;
-  // Store shots made by the launch kit keep a margin around the screen.
-  const SHOT_W = 1280;
-  const SHOT_H = 680;
-  const SHOT_ZOOM = 1.12;
-  // A picture this far from the 2:1 frame would lose too much to a crop: it is
-  // shown whole instead. 16:10 and 16:9 shots still fill the frame.
+  // A picture this far from the frame (32:17, a Store shot's own shape) would lose too much
+  // to a crop: it is shown whole instead. 16:10 and 16:9 shots still fill the frame.
   const FILL_MIN = 1.6;
   const FILL_MAX = 2.6;
   // Longest headline that fits a phone at the big size.
@@ -70,7 +66,6 @@
     return (space > LINE_MAX / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:]+$/, '') + '…';
   }
 
-  const artZoom = (w, h) => (w === SHOT_W && h === SHOT_H ? SHOT_ZOOM : 1);
   const artFit = (w, h) => (w > 0 && h > 0 && (w / h < FILL_MIN || w / h > FILL_MAX) ? 'contain' : 'cover');
 
   // Catalog data enters here: plain text with a size limit, https pictures only.
@@ -90,7 +85,10 @@
     return { n: String(n), unit: String(template).replace('{n}', '').trim() };
   }
 
-  const usd = (cents) => (cents / 100).toFixed(2) + ' USD';
+  // The smallest pack that covers the Sparks still missing, else the largest: what the person will really pay.
+  const packFor = (packs, missing) => packs.find((p) => p.credits >= missing) || packs[packs.length - 1];
+
+  const usd = (cents) => globalThis.Xenon.format.formatMoney(cents / 100, 'USD', typeof lang === 'string' ? lang : 'en');
   const doneIsLong = (text) => [...String(text)].length > DONE_BIG_MAX;
 
   /**
@@ -103,10 +101,12 @@
     const kind = String(s.typed || '').slice(0, 2);
     const typedPays = kind === 'XC' || kind === 'XS';
     const typedItem = kind === 'XL';
+    // On a drop the pass opens, a code is typed to unlock it: the sale comes back only for a code that pays.
+    const toUnlock = s.typing && !s.sparksOnly && kind !== 'XC';
     let view = 'code';
     if (s.bought) view = 'done';
     else if (s.opens && !s.typing) view = 'opens';
-    else if (s.selling) view = !s.sparksOnly && !s.chosen && !s.typing ? 'pass' : 'offer';
+    else if (s.selling && !toUnlock) view = s.sparksOnly || s.chosen || s.typing ? 'offer' : 'pass';
     const done = view === 'done';
     const counted = Number.isInteger(s.held) && !typedItem;
     const below = counted && s.held < s.price;
@@ -132,5 +132,5 @@
     };
   }
 
-  root.BuySheetModel = { palette, contrast, firstSentence, artZoom, artFit, card, priceParts, usd, doneIsLong, decide };
+  root.BuySheetModel = { palette, contrast, firstSentence, artFit, card, priceParts, packFor, usd, doneIsLong, decide };
 })(typeof window !== 'undefined' ? window : globalThis);

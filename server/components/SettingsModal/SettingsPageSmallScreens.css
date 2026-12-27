@@ -5,9 +5,11 @@
 @container settings-page (min-width: 1500px) and (max-height: 820px) {
   #settings-overlay :is(.settings-group-bare, .settings-lock-group) { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
   #settings-overlay :is(#settings-smarthome-hub, #settings-energy-hub, #settings-unifi-hub, #settings-streaming-hub, #settings-remote-hub, #settings-remote-access, #settings-transfer, .sh-set-card, .sh-set-picker) { display: contents; }
-  /* Support: the plans take the right column whole, the two short sections stack on the left,
-     so nothing leaves a hole under "Xenon is free" while the plans set the row's height. */
-  #settings-overlay .settings-support-group > .support-plans { grid-column: 2; grid-row: 1 / span 2; }
+  /* Support: the pass and what it gives fill the left column, the plans and what a supporter
+     needs stack beside them, so neither column ends half a screen above the other. */
+  #settings-overlay .settings-support-group { grid-template-rows: auto 1fr; }
+  #settings-overlay .settings-support-group > .settings-section:first-child { grid-row: 1 / span 2; }
+  #settings-overlay .settings-support-group > :is(.support-plans, .support-already) { grid-column: 2; }
 }
 @container settings-page (max-height: 620px) {
   #settings-overlay .settings-row,
@@ -24,6 +26,13 @@
 @container settings-page (max-width: 980px) {
   #settings-overlay .settings-row > .ai-provider-toggle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #settings-overlay .ai-prov-col { display: none; }
+}
+/* Support: beside the rail three plans leave no room for their prices, so each takes a row with its key at the end. */
+@container settings-page (min-width: 640.02px) and (max-width: 1020px) {
+  #settings-overlay .support-plans { grid-template-columns: minmax(0, 1fr); }
+  #settings-overlay .support-plan { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 4px 16px; }
+  #settings-overlay .support-plan-note { text-wrap: balance; }
+  #settings-overlay .support-plan-cta { grid-area: 1 / 2 / span 2; align-self: center; margin-top: 0; }
 }
 @container settings-page (max-width: 640px) {
   #settings-overlay .sa-hint { grid-template-columns: minmax(0, 1fr); justify-items: start; }

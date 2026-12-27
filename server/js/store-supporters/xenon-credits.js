@@ -239,78 +239,6 @@
     return host;
   }
 
-  // One line of copy about Scintille someone would get, with its spark.
-  function offerLine(text, className) {
-    const line = document.createElement('p');
-    line.className = className ? 'xc-offer ' + className : 'xc-offer';
-    const words = document.createElement('span');
-    words.textContent = text;
-    line.append(offerMark(), words);
-    return line;
-  }
-
-  // The three packs as one row of buttons, the same in Settings, the Store and
-  // the chat; `btnClass` gives them the look of the surface they sit on. A little
-  // heap of still Scintille grows with the pack (one, two, three), then the
-  // amount, the price and any bonus. Plain links, so a copied chat pane keeps
-  // working: the click is delegated below.
-  function packSparks(count) {
-    const heap = document.createElement('span');
-    heap.className = 'xai-pack-sparks';
-    heap.dataset.count = String(count);
-    heap.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < count; i += 1) heap.appendChild(spark({ still: true }));
-    return heap;
-  }
-
-  function packButton(p, i, btnClass) {
-    const a = document.createElement('a');
-    a.className = (btnClass || 'settings-btn') + ' xai-pack';
-    a.href = TOPUP_URL;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.setAttribute('data-xc-pack', String(p.credits));
-    const n = document.createElement('b');
-    n.textContent = t('xai_pack_credits').replace('{n}', format(p.credits));
-    const price = document.createElement('span');
-    price.className = 'xai-pack-price';
-    price.textContent = t('xai_pack_price').replace('{n}', String(p.usd));
-    // The amount with its gift on top, the price and what it makes below.
-    const head = document.createElement('span');
-    head.className = 'xai-pack-line';
-    head.appendChild(n);
-    const bonus = packBonus(p);
-    if (bonus > 0) {
-      const extra = document.createElement('span');
-      extra.className = 'xai-pack-bonus';
-      extra.textContent = t('xai_pack_bonus').replace('{n}', format(bonus));
-      head.appendChild(extra);
-    }
-    const reach = document.createElement('span');
-    reach.className = 'xai-pack-reach';
-    reach.dataset.xcReach = String(p.credits);
-    paintReach(reach);
-    const line = document.createElement('span');
-    line.className = 'xai-pack-line';
-    line.append(price, reach);
-    const words = document.createElement('span');
-    words.className = 'xai-pack-words';
-    words.append(head, line);
-    a.append(packSparks(i + 1), words);
-    return a;
-  }
-
-  function paintReach(node) {
-    node.textContent = t('xai_pack_reach').replace('{n}', format(widgetsFor(node.dataset.xcReach)));
-  }
-
-  function packList(btnClass) {
-    const list = document.createElement('div');
-    list.className = 'xai-pack-list';
-    PACKS.forEach((p, i) => list.appendChild(packButton(p, i, btnClass)));
-    return list;
-  }
-
   // The provider chip wears Bit's face: Bit is the name there, the spark is only the money.
   // bit-app.js loads after this file, so a paint made before it is repeated on load.
   function paintBitIcons() {
@@ -372,8 +300,6 @@
 
   function renderChips() {
     document.querySelectorAll('[data-xenon-credits]').forEach(paintChip);
-    // The packs' "about N widgets" follows the tier picked in Settings.
-    document.querySelectorAll('[data-xc-reach]').forEach(paintReach);
     paintSparks();
     // The model button sits beside the chip in Bit's chat head, shown on the same terms.
     if (window.BitChatModel) window.BitChatModel.paint();
@@ -477,7 +403,7 @@
   window.XenonCredits = {
     PACKS, TOPUP_URL, LOW_CREDITS, WIDGET_COST,
     get state() { return state; },
-    canAnswer, active, refresh, recheck, set, sync, chip, spark, offerMark, offerLine, packList, renderChips, level, format, packBonus, model, widgetCost, widgetsFor,
+    canAnswer, active, refresh, recheck, set, sync, chip, spark, offerMark, renderChips, level, format, packBonus, model, widgetCost, widgetsFor,
     openCredits, openShop, useXenon, supporterSaved, sparksCodeSaved, autoSelectForSupporter, onChange, watchPurchase, purchase,
   };
 })();

@@ -107,7 +107,7 @@
   --glass-border: var(--sheet-line); --line: var(--sheet-line); --divider: var(--sheet-line);
   --control-bg: var(--sheet-well); --hover-bg: var(--sheet-well-hover); --surface-alt: var(--sheet-well);
 }
-:root[data-style="liquid"] .preset-modal:not(.cst, .cgal-modal) :is(.settings-btn, .preset-page-item, .preset-check-row, .export-pick-row, .preset-deck-acts, .preset-lock-code-row, .preset-code-field, .preset-unlock-field, .preset-lock-count-input, .sharecard-link-field) {
+:root[data-style="liquid"] .preset-modal:not(.cst, .cgal-modal) :is(.settings-btn, .preset-page-item, .preset-check-row, .export-pick-row, .preset-deck-acts, .preset-lock-code-row, .preset-code-field, .preset-lock-count-input, .sharecard-link-field) {
   border-color: transparent;
   border-radius: 10px;
   background: var(--sheet-well);

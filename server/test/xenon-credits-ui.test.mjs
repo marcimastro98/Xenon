@@ -209,7 +209,7 @@ test('every string on the page is in all 11 languages, with no dash or warning s
   const a = html.indexOf('<div class="settings-group settings-ai-group"');
   const page = html.slice(a, html.indexOf('<div class="settings-group"', html.indexOf('<div class="settings-group settings-aifeat-group"', a) + 10));
   const keys = new Set([...page.matchAll(/data-i18n="([a-z0-9_]+)"/g)].map((m) => m[1]));
-  for (const k of ['xai_pack_credits', 'xai_pack_price', 'xai_pack_bonus', 'xai_pack_reach', 'xai_reach_line', 'xai_reach_cost', 'xai_included', 'xai_low', 'xai_empty',
+  for (const k of ['xai_pack_credits', 'xai_pack_bonus', 'xai_reach_line', 'xai_reach_cost', 'xai_included', 'xai_low', 'xai_empty',
     'xai_offer_title', 'xai_offer_line', 'xai_offer_title_sup', 'xai_offer_line_sup']) keys.add(k);
   const fresh = ['xai_', 'settings_xenon_', 'settings_ai_tts_hint', 'settings_ai_live_hint', 'settings_ai_voice_ambient_hint',
     'settings_ai_sens_hint', 'settings_ai_mictest_hint', 'settings_wake_hint', 'aifeat_'];
@@ -241,8 +241,8 @@ test('Scintille are named everywhere and the first lines say they are Xenon\'s c
     for (const k of ['xai_balance_unit', 'xc_chip_unit', 'xai_packs_title', 'xai_offer_use', 'xai_low', 'xai_empty', 'settings_xenon_note', 'ai_xenon_no_credits']) {
       assert.ok(i18n[l][k].includes(SPARK[l]), `${l}.${k} does not name the Sparks: ${i18n[l][k]}`);
     }
-    for (const k of ['xai_credits_label', 'xc_chip_title', 'xai_offer_line', 'xai_nokey_line']) {
-      assert.ok(i18n[l][k].includes(CREDITS[l]), `${l}.${k} does not say they are Xenon's credits: ${i18n[l][k]}`);
+    for (const k of ['xai_credits_label', 'xc_chip_title', 'xai_offer_line']) {
+      assert.ok(i18n[l][k].replaceAll('’', "'").includes(CREDITS[l]), `${l}.${k} does not say they are Xenon's credits: ${i18n[l][k]}`);
     }
     for (const k of Object.keys(i18n[l])) {
       if (k.startsWith('codex_') || k.startsWith('palette_kw_')) continue;
@@ -251,7 +251,8 @@ test('Scintille are named everywhere and the first lines say they are Xenon\'s c
   }
   // The provider chip carries the AI's own name, not the currency.
   for (const l of LANGS) assert.equal(i18n[l].xai_provider_name, 'Bit', l);
-  assert.match(i18n.it.xai_offer_line, /quelle che compri non scadono/);
+  // The bought ones last: said by the key that sells them and by the packs in Settings.
+  assert.match(i18n.it.bit_nokey_price, /non scadono/);
   assert.match(i18n.en.xai_packs_hint, /Sparks you buy never expire/);
 });
 
@@ -275,7 +276,7 @@ test('the Scintilla is drawn by the shared engine: on the chip, the balance and 
   assert.ok(html.indexOf('<script src="shared/src/bit-spark.js">') < html.indexOf('<script src="js/store-supporters/xenon-credits.js">'));
   assert.match(html, /<span class="ai-prov-ic" aria-hidden="true" data-bit-icon><\/span>/, "the provider chip wears Bit's face, not the spark");
   assert.match(html, /<span class="xai-balance" role="status"><span data-xspark><\/span>/);
-  assert.match(read('../js/store-supporters/xenon-credits.js'), /heap\.appendChild\(spark\(\{ still: true \}\)\)/, 'packs: still sparks');
+  assert.match(read('../js/store-supporters/sparks-packs.js'), /C\(\)\.spark\(\{ still: true \}\)/, 'packs: still sparks');
 });
 
 test('the Scintilla twinkles only while the dashboard moves', () => {
@@ -288,34 +289,18 @@ test('the Scintilla twinkles only while the dashboard moves', () => {
   assert.doesNotMatch(css, /\.xspark:not\(\.xspark-still\) \.xspark-f0 \{ opacity: 0/);
 });
 
-// Where Xenon asks for support, the Scintille that come with it are named, with
-// the spark beside them. They are Xenon's credits, not only Bit's: one day they
-// pay for more than Bit, so the offer never ties them to Bit.
-test('every support offer names 300 Scintille a month as Xenon\'s credits, never as Bit\'s', () => {
+// Where Xenon asks for support, the Scintille that come with it are named. They are
+// Xenon's credits, not only Bit's: one day they pay for more than Bit, so the pass never
+// ties them to Bit. Every place draws the same line (js/store-supporters/supporter-pass.js).
+test('what a supporter gets names 300 Scintille a month as Xenon\'s credits, never as Bit\'s', () => {
   const i18n = vm.runInNewContext(`${appStringsSource()}\ni18n;`, { window: {}, navigator: { language: 'en' }, localStorage: { getItem: () => null }, document: { documentElement: {} }, console });
   const SPARK = { it: 'Scintill', en: 'Spark', ko: '스파크', ja: 'スパーク', zh: '火花', es: 'Chispa', fr: 'Étincelle', de: 'Funke', pt: 'Faísca', ru: 'Искр', nl: 'Vonk' };
   for (const l of LANGS) {
-    for (const k of ['support_perk_sparks', 'support_plan_sparks', 'support_sparks_also']) {
-      const v = i18n[l][k];
-      assert.equal(typeof v, 'string', `${l}.${k} is missing`);
-      assert.ok(v.includes('300') && v.includes(SPARK[l]), `${l}.${k} does not name 300 Sparks: ${v}`);
-      assert.ok(!/\bBit\b/.test(v), `${l}.${k} ties the Sparks to Bit: ${v}`);
-      assert.ok(!/—/.test(v), `${l}.${k} has a dash`);
-    }
-    for (const k of ['support_perk_sparks', 'support_sparks_also']) assert.match(i18n[l][k], /Xenon/, `${l}.${k} does not say whose credits they are`);
+    const v = i18n[l].support_perk_sparks;
+    assert.ok(v.includes('300') && v.includes(SPARK[l]) && v.includes('Xenon'), `${l}: ${v}`);
+    assert.doesNotMatch(v, /\bBit\b|—/, l);
+    assert.ok(i18n[l].xai_offer_line.includes('300'), `${l}: the offer in Settings > Bit says how many`);
   }
-});
-
-test('the offer sits in Settings plans, the catalog perks, the letter, the December note and the trial end', () => {
-  const html = read('../index.html');
-  const plans = html.slice(html.indexOf('<div class="support-plans">'), html.indexOf('<section class="settings-section support-already">'));
-  assert.equal([...plans.matchAll(/<span class="support-plan-sparks"><span data-xspark="offer"><\/span><span data-i18n="support_plan_sparks">/g)].length, 3, 'one line on each of the three plans');
-  const gallery = read('../js/community-gallery/community-gallery.js').replace(/\r\n/g, '\n');
-  assert.match(gallery, /\['gallery_sup_perk1', 'support_perk_sparks', 'gallery_sup_perk2'/, 'right after the drops');
-  assert.match(gallery, /sparks \? window\.XenonCredits\.offerMark\(\) : icon\('check'/);
-  assert.match(read('../js/store-supporters/support-card.js'), /\['sparks', 'support_perk_sparks'/);
-  assert.match(read('../js/store-supporters/support-appeal.js'), /C\.offerLine\(t\('support_sparks_also'/);
-  assert.match(read('../js/store-supporters/trial-pass-ui.js'), /XenonCredits\.offerLine\(t\('support_sparks_also'/);
 });
 
 test('an offer spark never greys with the viewer\'s own balance', () => {
@@ -330,31 +315,7 @@ test('an offer spark never greys with the viewer\'s own balance', () => {
   X.set(0);
   assert.equal(balance.children[0].markup, 'spark:{"dim":true}', 'your empty balance is grey');
   assert.equal(offer.children[0].markup, 'spark:{"dim":false}', 'what a plan gives is not');
-  const line = X.offerLine('300 Sparks a month', 'x');
-  assert.equal(line.className, 'xc-offer x');
-  assert.equal(line.children[0].attrs['data-xspark'], 'offer');
-  assert.equal(line.children[1].textContent, '300 Sparks a month');
-});
-
-test('the packs are one shared row: three shop links, a heap of one to three sparks, the bonus only where there is one', () => {
-  const { X } = loadCredits({ provider: 'xenon' });
-  const list = X.packList('cgal-btn');
-  assert.equal(list.className, 'xai-pack-list');
-  assert.equal(list.children.length, 3);
-  list.children.forEach((a, i) => {
-    assert.equal(a.className, 'cgal-btn xai-pack', 'the surface gives the look');
-    assert.equal(a.href, X.TOPUP_URL);
-    assert.equal(a.target, '_blank');
-    assert.equal(a.rel, 'noopener noreferrer');
-    assert.equal(a.attrs['data-xc-pack'], String(X.PACKS[i].credits));
-    const [heap, words] = a.children;
-    assert.equal(heap.children.length, i + 1, 'the heap grows with the pack');
-    assert.equal(heap.attrs['aria-hidden'], 'true');
-    const [head, line] = words.children;
-    assert.equal(head.children.length, i === 0 ? 1 : 2, 'the gift sits by the amount, only where there is one');
-    assert.deepEqual(line.children.map((x) => x.className), ['xai-pack-price', 'xai-pack-reach'], 'the price, then what it makes');
-  });
-  assert.equal(X.packList().children[0].className, 'settings-btn xai-pack');
+  assert.equal(X.offerMark().attrs['data-xspark'], 'offer', 'a mark drawn in script says the same');
 });
 
 test('a tap on a pack anywhere, a copied chat pane too, starts the wait for its Sparks', () => {
@@ -418,22 +379,17 @@ test('the Store shows Sparks as Xenon\'s credits and sends a buyer to the Sparks
   }
 });
 
-// A pack says what it buys in widgets, with the tier picked in Settings, so a
-// buyer reads things, not credits; the count follows a change of tier.
-test('each pack says about how many widgets it makes, and follows the tier', () => {
+// What a balance or a pack comes to is said in widgets, so a buyer reads things, not credits.
+test('widgets are counted with the level asked, and an unknown one counts as the default', () => {
   const { X, ctx } = loadCredits({ provider: 'xenon' });
-  ctx.t = (k) => (k === 'xai_pack_reach' ? '~{n}' : k);
-  ctx.hubSettings.xenonModel = 'sonnet';
-  const reach = X.packList().children.map((a) => a.children[1].children[1].children[1]);
-  assert.deepEqual(reach.map((r) => r.textContent), ['~6', '~13', '~27']);
-  assert.equal(reach[0].dataset.xcReach, '500');
-  ctx.hubSettings.xenonModel = 'opus';
-  ctx.document.querySelectorAll = (sel) => (sel === '[data-xc-reach]' ? reach : []);
-  X.renderChips();
-  assert.deepEqual(reach.map((r) => r.textContent), ['~3', '~7', '~14']);
-  ctx.hubSettings.xenonModel = 'bogus';
-  assert.equal(X.model(), 'sonnet', 'an unknown tier counts as the default');
+  const each = (model) => Array.from(X.PACKS, (p) => X.widgetsFor(p.credits, model));
+  assert.deepEqual(each('sonnet'), [6, 13, 27]);
+  assert.deepEqual(each('opus'), [3, 7, 14]);
   assert.equal(X.widgetsFor(376, 'sonnet'), 4);
+  ctx.hubSettings.xenonModel = 'opus';
+  assert.equal(X.model(), 'opus');
+  ctx.hubSettings.xenonModel = 'bogus';
+  assert.equal(X.model(), 'sonnet');
 });
 
 test('Settings says what the balance makes, and when the included Sparks come back', () => {
@@ -453,7 +409,7 @@ test('Settings says what the balance makes, and when the included Sparks come ba
     active: () => true, level: () => 'ok', format: (n) => String(n), purchase: () => null,
     widgetsFor: (c) => Math.floor(c / 80), widgetCost: () => 80,
     state: { status: 'ok', balance: 376, included: 0, monthly: 300, topup: 376, email: '' },
-    packList: () => ({ children: [] }), onChange: (fn) => { onChange = fn; }, refresh: async () => {},
+    onChange: (fn) => { onChange = fn; }, refresh: async () => {},
   };
   vm.runInNewContext(read('../js/ai/ai-xenon-settings.js'), ctx);
   onChange();

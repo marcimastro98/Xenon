@@ -76,7 +76,7 @@ The catalog of looks and widgets, and what supporters get.
 
 | Feature | What it does | Where |
 |---|---|---|
-| **Supporters and Sparks** | Supporter codes, Sparks, the trial pass asked by email, what they unlock, the sheet before joining, the hub's messages. | `server/store-supporters/**` `server/components/SparksStore/**` `server/components/SupportAsk/**` `server/components/SupportGoal/**` `server/components/SupportSheet/**` `server/components/XenonCredits/**` and 4 more |
+| **Supporters and Sparks** | Supporter codes, Sparks, the trial pass asked by email, what they unlock, the sheet before joining, the hub's messages. | `server/store-supporters/**` `server/components/SparksStore/**` `server/components/SupportAsk/**` `server/components/SupportGoal/**` `server/components/SupportSheet/**` `server/components/SupporterPass/**` and 5 more |
 | **Store** | The catalog: browse, buy, install, rate and update looks, widgets and packs. | `server/store-catalog/**` `server/store-drops/**` `server/community-*.js` `server/icon-packs.js` `server/sound-packs.js` `server/js/community-gallery/**` and 5 more |
 | **Sharing a look** | Export and import of themes, pages and packs as a code, with the safety checks on what comes in. | `server/js/presets/**` |
 
@@ -143,7 +143,7 @@ Tests, tools, the website and the project files.
 | **iCUE widget import** | Turns a widget made for CORSAIR iCUE into a Xenon widget. | `server/icue-import/**` `server/js/icue-import/**` |
 | **Quality checks and this map** | Types, lint, file length, and the tool that writes this map. | `tools/quality/**` `tools/fit-check/**` `tools/map/**` `MAP.md` |
 | **Restructure tools** | Cut long files into short ones and prove that nothing changed: the moves, their ledgers and the gate. | `tools/restructure/**` |
-| **Website tools** | Build the site's pages, their seven languages, the demo and the search data, check them and publish them. | `tools/i18n/**` `tools/demo/**` `tools/site-review/**` `tools/site-shots/**` `tools/build-demo.mjs` `tools/build-i18n.mjs` and 19 more |
+| **Website tools** | Build the site's pages, their seven languages, the demo and the search data, check them and publish them. | `tools/i18n/**` `tools/demo/**` `tools/site-review/**` `tools/site-shots/**` `tools/build-demo.mjs` `tools/build-i18n.mjs` and 20 more |
 | **Tools** | Scripts for building, releasing, measuring and checking. | `tools/**` |
 | **Project files** | Readme, licence, package manifest, CI workflows, the git hook that refuses secrets, and store listings. | `.github/**` `.githooks/**` `*.md` `LICENSE` `package.json` `package-lock.json` and 1 more |
 

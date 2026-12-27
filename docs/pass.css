@@ -1,0 +1,144 @@
+/* The supporter ticket on the site (the home's #support, the thanks page): what a supporter gets in
+   pictures, and the gold ticket the app shows everywhere it invites to support Xenon
+   (server/components/SupporterPass), whose stubs are the three plans. Same cells, same colours; Bit's
+   stage is /images/brand/pass-stage.svg (tools/brand/pass.mjs). It lays itself out by the room of its
+   box (.pass-box), not of the window, so it fits a whole page or a narrow card. */
+.pass-box, .pass-bar {
+  --pass-ink: #2A2200; --pass-gold: #FFD75E; --pass-wall: #1f1b14; --pass-paper: #FFE9A6;
+  --pass-display: var(--f-display, var(--display)); --pass-text: var(--f-text, var(--sans));
+}
+.pass-box { container: pass / inline-size; }
+
+/* ── What a supporter gets ─────────────────────────────────────────── */
+.pass-gets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; font: 600 18px/1.35 var(--pass-text); }
+.pass-gets li { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.pass-pic { display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 6px; background: var(--pass-wall); }
+.pass-pic img { grid-area: 1 / 1; display: block; width: 100%; height: 100%; object-fit: cover; }
+/* A big Spark among small ones, sized by the picture. */
+.pass-pic.is-sparks { container-type: inline-size; }
+.pass-pic.is-sparks img { width: 24cqi; height: auto; image-rendering: pixelated; }
+.pass-pic.is-sparks::before {
+  content: ""; grid-area: 1 / 1; place-self: stretch; --spark: url(/images/brand/spark.svg);
+  background: var(--spark) 18% 26% / 11cqi no-repeat, var(--spark) 84% 74% / 11cqi no-repeat, var(--spark) 8% 82% / 5.5cqi no-repeat,
+    var(--spark) 92% 16% / 5.5cqi no-repeat, var(--spark) 66% 6% / 5.5cqi no-repeat, var(--spark) 34% 96% / 5.5cqi no-repeat;
+  image-rendering: pixelated;
+}
+
+/* ── The ticket. --px is one of its cells: the cut corners, the holes and Bit on his stage share it. ── */
+.pass {
+  --px: 11px; --two: calc(2 * var(--px)); --end: calc(100% - var(--px)); --end2: calc(100% - var(--two));
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--stubs, 1.72fr)); margin-top: clamp(28px, 3cqi, 40px);
+}
+.pass.is-two { --stubs: 1.1fr; }
+.pass.is-one { --stubs: .5fr; }
+/* Bit's light and floor run on past his picture, to the edges of his half. */
+.pass-own {
+  display: flex; min-width: 0; color: var(--pass-gold);
+  background: linear-gradient(#5a4a26 0 0) 0 100% / 100% var(--two) no-repeat, linear-gradient(#a08a52 0 0) 0 100% / 100% calc(3 * var(--px)) no-repeat,
+    linear-gradient(#2f2818 0 0) calc(6 * var(--px)) 0 / calc(8 * var(--px)) 100% no-repeat, var(--pass-wall);
+  clip-path: polygon(0 var(--two), var(--px) var(--two), var(--px) var(--px), var(--two) var(--px), var(--two) 0, 100% 0, 100% 100%,
+    var(--two) 100%, var(--two) var(--end), var(--px) var(--end), var(--px) var(--end2), 0 var(--end2));
+}
+.pass-stage { flex: none; align-self: flex-end; width: calc(20 * var(--px)); height: calc(20 * var(--px)); }
+.pass-words { align-self: center; min-width: 0; padding: 16px 20px calc(16px + 3 * var(--px)); }
+.pass-words :is(h2, h3) { margin: 0; color: inherit; font: 800 clamp(26px, 2.4cqi, 34px)/1.02 var(--pass-display); letter-spacing: -.016em; text-wrap: balance; }
+.pass-words p { margin: 10px 0 0; font: 400 16px/1.45 var(--pass-text); }
+.pass-words a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
+.pass-words a:hover { text-decoration-thickness: 2px; }
+.pass-words a:focus-visible { outline: 2px solid var(--pass-gold); outline-offset: 3px; }
+.pass-facts { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; color: inherit; font: 500 16px/1.4 var(--pass-text); }
+.pass-facts li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; margin: 0; color: inherit; }
+.pass-facts li > :first-child { width: 16px; height: 16px; margin-top: 3px; font-size: 16px; image-rendering: pixelated; }
+
+/* The plans: each stub hangs on by its holes, and starts to come off when pointed at. */
+.tiers { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--px); margin-left: var(--px); }
+.tier {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 20px; box-sizing: border-box;
+  background: var(--pass-paper); color: var(--pass-ink); text-decoration: none; transform-origin: 0 0; transition: transform .16s cubic-bezier(.2,.8,.2,1);
+}
+.tier:hover { text-decoration: none; }
+.tier::before {
+  content: ""; position: absolute; inset: 0 auto 0 calc(-1 * var(--px)); width: var(--px);
+  background: repeating-linear-gradient(to bottom, var(--pass-paper) 0 var(--px), transparent var(--px) var(--two));
+}
+.tier:last-child {
+  clip-path: polygon(calc(-1 * var(--px)) 0, var(--end2) 0, var(--end2) var(--px), var(--end) var(--px), var(--end) var(--two), 100% var(--two),
+    100% var(--end2), var(--end) var(--end2), var(--end) var(--end), var(--end2) var(--end), var(--end2) 100%, calc(-1 * var(--px)) 100%);
+}
+.tier-price { font: 800 clamp(34px, 3.3cqi, 46px)/1 var(--pass-display); letter-spacing: -.015em; }
+.tier-price small { display: block; margin-top: 4px; font: 700 17px/1.2 var(--pass-text); letter-spacing: 0; }
+.tier-what { margin: 12px 0 18px; font: 400 15.5px/1.45 var(--pass-text); text-wrap: pretty; }
+.tier-go {
+  margin-top: auto; align-self: stretch; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; box-sizing: border-box;
+  border: 1.5px solid var(--pass-ink); border-radius: 6px; font: 700 17px/1 var(--pass-display); letter-spacing: .004em;
+  transition: background-color .15s, transform .11s cubic-bezier(.2,.8,.2,1);
+}
+.tier.pick .tier-go { background: var(--pass-ink); color: var(--pass-gold); }
+.tier:not(.pick):hover .tier-go { background: color-mix(in oklab, var(--pass-ink) 13%, transparent); }
+.tier:active .tier-go { transform: translateY(2px) scale(.985); }
+.tier:focus-visible { outline: none; }
+.tier:focus-visible .tier-go { outline: 3px solid var(--pass-ink); outline-offset: 3px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a.tier:hover { transform: rotate(1.4deg) translate(2px, 3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tier, .tier-go, .pass-key { transition: none; }
+  .tier:active .tier-go { transform: none; }
+}
+.pass-pay { margin: 14px 0 0; font: 400 16px/1.45 var(--pass-text); }
+
+/* The free way in, shaped as the app's keys (its name, its terms under it), and the one payment. */
+.pass-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 26px; }
+.pass-ways p { margin: 0; font: 400 17px/1.5 var(--pass-text); }
+.pass-key {
+  display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 60px; padding: 9px 22px; text-align: center; box-sizing: border-box;
+  border: 1.5px solid currentColor; border-radius: 6px; color: inherit; text-decoration: none; transition: background-color .15s;
+}
+.pass-key:hover { background: color-mix(in oklab, currentColor 13%, transparent); text-decoration: none; }
+.pass-key b { font: 700 18px/1.2 var(--pass-display); letter-spacing: .004em; }
+.pass-key small { font: 500 15px/1.3 var(--pass-text); }
+.pass-once a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.pass-once a:hover { text-decoration-thickness: 2px; }
+
+/* Anywhere on these pages, a key that costs, or ends by itself, says so under its name. */
+.two-line { flex-direction: column; gap: 3px; text-align: center; text-decoration: none; }
+.two-line small { font: 500 15px/1.2 var(--f-text, var(--sans)); letter-spacing: 0; }
+
+/* Upright: Bit's half on top, the stubs one under the other, each with its holes above. */
+@container pass (max-width: 1040px) {
+  .pass, .pass:is(.is-one, .is-two) { grid-template-columns: minmax(0, 1fr); }
+  .pass-own { clip-path: polygon(0 var(--two), var(--px) var(--two), var(--px) var(--px), var(--two) var(--px), var(--two) 0, var(--end2) 0, var(--end2) var(--px), var(--end) var(--px), var(--end) var(--two), 100% var(--two), 100% 100%, 0 100%); }
+  .tiers { grid-auto-flow: row; margin: var(--px) 0 0; }
+  .tier { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 16px 20px; transform-origin: 0 100%; }
+  .tier::before { inset: calc(-1 * var(--px)) 0 auto; width: auto; height: var(--px); background: repeating-linear-gradient(to right, var(--pass-paper) 0 var(--px), transparent var(--px) var(--two)); }
+  .tier:last-child {
+    padding-bottom: 22px;
+    clip-path: polygon(0 calc(-1px - var(--px)), 100% calc(-1px - var(--px)), 100% var(--end2), var(--end) var(--end2), var(--end) var(--end), var(--end2) var(--end), var(--end2) 100%, var(--two) 100%, var(--two) var(--end), var(--px) var(--end), var(--px) var(--end2), 0 var(--end2));
+  }
+  /* The clipped edge can fall inside a pixel: one more pixel over the stub above leaves no line between them. */
+  .tier:last-child::before { top: calc(-1px - var(--px)); height: calc(1px + var(--px)); }
+  .tier-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .tier-price small { margin: 0; }
+  .tier-what { grid-column: 1 / -1; margin: 0; }
+  .tier-go { grid-area: 1 / 2; margin: 0; }
+}
+/* In a card: the same, a size smaller. */
+@container pass (max-width: 680px) {
+  .pass { --px: 7px; margin-top: 20px; }
+  .pass-gets { font-size: 15.5px; }
+  .pass-gets li { gap: 8px; }
+  .pass-words { padding: 14px 16px calc(12px + 3 * var(--px)); }
+  .pass-words :is(h2, h3) { font-size: 26px; }
+  .pass-words p { margin-top: 6px; font-size: 15.5px; line-height: 1.4; }
+  .pass-ways { margin-top: 20px; }
+}
+@container pass (max-width: 480px) {
+  .pass { --px: 6px; margin-top: 24px; }
+  .pass-gets { grid-template-columns: minmax(0, 1fr); font-size: 17px; }
+  .pass-gets li { grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 14px; }
+  .pass-words { padding: 12px 14px calc(10px + 3 * var(--px)); }
+  .pass-words :is(h2, h3) { font-size: 24px; }
+  .pass-words p, .pass-facts { font-size: 15px; }
+  .pass-facts li { gap: 8px; }
+  .pass-ways { flex-direction: column; align-items: stretch; }
+}

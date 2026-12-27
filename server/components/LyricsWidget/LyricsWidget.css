@@ -43,6 +43,8 @@
 .lyrics-panel.has-cover .lyrics-widget-mount {
   --text: #f4f6f5;
   --muted-text: rgba(244, 246, 245, 0.68);
+  --control-bg: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.26);
   --floating-ui-bg: rgba(255, 255, 255, 0.1);
   --floating-ui-border: rgba(255, 255, 255, 0.18);
 }

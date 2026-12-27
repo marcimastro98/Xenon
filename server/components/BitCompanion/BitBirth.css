@@ -7,7 +7,7 @@
   color: var(--text);
 }
 .bbirth:focus { outline: none; }
-.bbirth :focus-visible { outline: 2px solid var(--focus-ring, var(--accent)); outline-offset: 2px; }
+.bbirth :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bbirth-back { position: fixed; inset: 0; background: color-mix(in oklab, var(--bg) 92%, #000); animation: bbirth-fade 240ms ease-out both; }
 /* Opened inside the melt of the first question: the melt is the fade, the ground is there at once. */
 .bbirth.is-melted .bbirth-back { animation: none; }

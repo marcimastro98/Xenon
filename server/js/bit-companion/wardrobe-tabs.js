@@ -81,7 +81,7 @@
   function moneyOf(n, packs, locale) {
     const each = (Array.isArray(packs) ? packs : []).filter((p) => p.usd > 0 && p.credits > 0).map((p) => p.usd / p.credits);
     if (!each.length || !(n > 0)) return '';
-    try { return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(n * Math.max(...each)); } catch { return ''; }
+    return globalThis.Xenon.format.formatMoney(n * Math.max(...each), 'USD', locale);
   }
 
   /** A shop item's price, the Sparks mark beside the number. */
