@@ -11,10 +11,10 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 - Cross-site guard: the list or rule of `handleRequest` that refuses a cross-site request or a navigation.
 - JSONP: may answer `?cb=` (`JSONP_PATHS`).
 
-604 routes.
-- Asked by: 1 before the chain, 56 chain, 77 feature, 4 socket, 466 table.
-- Paired device: 40 no: REMOTE_ADMIN, 80 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 15 no: a GET that changes something, 4 no: sockets take the loopback door only, 448 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
-- Cross-site guard: 380 (none), 215 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
+605 routes.
+- Asked by: 1 before the chain, 56 chain, 78 feature, 4 socket, 466 table.
+- Paired device: 40 no: REMOTE_ADMIN, 81 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 15 no: a GET that changes something, 4 no: sockets take the loopback door only, 448 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
+- Cross-site guard: 381 (none), 215 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
 - JSONP: GET /status.
 
 | Method | Address | Asked by | Body in | Paired device | Cross-site guard | JSONP | Note |
@@ -383,6 +383,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | POST | `/disk/scan/cancel` | chain | server/disk/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
 | GET | `/disk/status` | chain | server/disk/routes.js | yes |  |  |  |
 | GET | `/draw` | table | server/alerts/routes.js | no: REMOTE_DENY |  |  |  |
+| GET | `/edit-screen` | feature | server/grid/routes-edit-screen.js | no: REMOTE_DENY |  |  |  |
 | GET | `/embedded-browser/adblock` | table | server/windows-tiles/routes-tiles.js | yes |  |  |  |
 | POST | `/embedded-browser/adblock/install` | table | server/windows-tiles/routes.js | no: REMOTE_DENY |  |  |  |
 | GET | `/embedded-browser/available` | table | server/windows-tiles/routes.js | yes |  |  |  |

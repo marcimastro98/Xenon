@@ -44,6 +44,7 @@ const CLASSIFIED = Object.freeze({
   'POST /spotlight/ask/take': { remote: false },
   // The hints this PC has shown: read and reset at the PC only.
   'GET /hints': { remote: false },
+  'GET /edit-screen': { remote: false },
   'POST /hints/seen': { remote: false },
   'POST /hints/reset': { remote: false },
   // The screens a Record key can name: the Deck editor on a phone picks from them too.

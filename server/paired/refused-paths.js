@@ -133,6 +133,8 @@ const REMOTE_DENY = new Set([
   // The drawing sheet (draw.html) laid over this PC's screen, and whether it is
   // open. A phone that loaded it would draw on nothing.
   '/draw',
+  // The dashboard of this PC's screen edited on its monitor (edit-screen.html).
+  '/edit-screen',
   '/screen-draw',
   // The Xenon menu window over this PC's screen (menu.html) and whether it is
   // open (screen-menu.js). A phone opens the same menu as a panel of its own

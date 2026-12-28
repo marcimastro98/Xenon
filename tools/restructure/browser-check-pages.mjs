@@ -77,6 +77,7 @@ export const PAGES = [
   { name: 'alerts with the Game Companion card', file: 'server/screen-alerts.html', path: '/screen-alerts', first: openCompanion, holds: 'server/js/ai/screen-companion.js', ...DESK },
   { name: 'search window', file: 'server/spotlight.html', path: '/spotlight', ...DESK },
   { name: 'drawing sheet', file: 'server/draw.html', path: '/draw', ...DESK },
+  { name: 'editing another screen', file: 'server/edit-screen.html', path: '/edit-screen', ...DESK },
   { name: 'widgets-only driver', file: 'server/shell-driver.html', path: '/shell-driver', stay: true, ...DESK },
   { name: 'widgets-only driver with Performance Mode', file: 'server/shell-driver.html', path: '/shell-driver', stay: true, first: loadPerformanceMode, holds: 'server/js/performance/driver-perf.js', ...DESK },
   { name: 'widget service', file: 'server/sdk-service.html', path: '/sdk-service', ...DESK },

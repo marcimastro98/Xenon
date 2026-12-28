@@ -5,10 +5,13 @@
    drag surface; the grip signals it and the whole bar shows a grab cursor. */
 .layout-dock-bar {
   display: flex;
+  flex-wrap: wrap;   /* a vertical Edge at 150% is 480px wide */
   align-items: center;
   gap: 6px;
   width: 100%;
 }
+.layout-dock-bar .layout-chip { flex: none; }
+.layout-dock-bar > :last-child { margin-left: auto; }   /* Done stays at the right on a second row */
 
 .layout-dock-spacer { flex: 1 1 auto; min-width: 12px; }
 @media (any-pointer: coarse) { .layout-dock-bar .layout-chip { min-height: 44px; } } /* a finger's 44 px */

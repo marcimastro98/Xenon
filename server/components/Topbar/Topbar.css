@@ -267,3 +267,12 @@ body.edit-guide #layout-edit-toggle svg { color: inherit; filter: none; }
   body.layout-editing:not([data-panel]):not(.topbar-minimal) .topbar > .top-actions { grid-area: actions; }
   body.layout-editing:not([data-panel]):not(.topbar-minimal) .topbar > .clock { grid-area: clock; justify-self: center; text-align: center; }
 }
+
+/* Narrower still (a vertical Edge at 150% is 480px), the two groups of buttons no longer fit side by
+   side while editing: one row each. */
+@media (max-width: 620px) {
+  body.layout-editing:not([data-panel]):not(.topbar-minimal) .topbar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "quick" "actions" "clock";
+  }
+}

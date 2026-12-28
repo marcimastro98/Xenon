@@ -212,8 +212,8 @@
   // applies the user's own interface scale (WebView2 zoom, Settings + Ctrl-wheel).
   // WebView2 zoom changes the page's devicePixelRatio, so this fractional-DPR
   // compensation would COMPOUND with it (a chosen 150% could balloon to ~200%).
-  // The shell owns scaling there — leave the page untouched.
-  if (window.__XENON_NATIVE__ === true || window.isTauri === true) return;
+  // The shell owns scaling there, and /edit-screen in its frame: leave the page untouched.
+  if (window.__XENON_NATIVE__ === true || window.isTauri === true || window.name === 'xenon-edit-screen') return;
   try {
     let appliedZoom = 1;                              // last zoom we wrote (1 = none)
 

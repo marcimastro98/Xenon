@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--
+  Xenon — Copyright (c) 2026 Marcello Mastroeni (marcimastro98).
+  Custom non-commercial license. Personal use only; no commercial use or
+  redistribution as your own. Attribution required. See LICENSE for terms.
+-->
+<!-- The dashboard of another screen, edited on this one (js/dashboard-layout/edit-screen-page.js):
+     "Edit on your monitor" in the bar of Edit dashboard opens it in the browser. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0d10">
+<title>Xenon</title>
+<link rel="stylesheet" href="styles/fonts.css">
+<link rel="stylesheet" href="components/EditScreen/EditScreen.css">
+</head>
+<body>
+<header class="es-bar">
+  <div class="es-keys">
+    <label class="es-field"><span id="es-pick-name"></span><select id="es-pick"></select></label>
+    <button type="button" id="es-rotate"></button>
+    <span class="es-custom" id="es-custom" hidden>
+      <label class="es-field"><span id="es-w-name"></span><input type="number" id="es-w" min="320" max="8000" inputmode="numeric" aria-describedby="es-line"></label>
+      <label class="es-field"><span id="es-h-name"></span><input type="number" id="es-h" min="320" max="8000" inputmode="numeric" aria-describedby="es-line"></label>
+    </span>
+    <button type="button" class="es-main" id="es-again" hidden></button>
+  </div>
+  <p id="es-line" role="status"></p>
+</header>
+<main class="es-stage" id="es-stage">
+  <div class="es-screen" id="es-screen">
+    <iframe id="es-frame" name="xenon-edit-screen" title="Xenon"></iframe>
+  </div>
+</main>
+<script src="shared/src/constants.js"></script>
+<script src="js/utils/page-and-text.js"></script>
+<script src="js/utils/time-and-format.js"></script>
+<script src="js/utils/stat-spark.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/state.js"></script>
+<script src="layer-i18n.js"></script>
+<script src="js/dashboard-layout/edit-screen-page.js"></script>
+</body>
+</html>

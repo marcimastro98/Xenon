@@ -750,6 +750,7 @@
       "files": [
         "server/grid/**",
         "server/index.html",
+        "server/edit-screen.html",
         "server/js/main.js",
         "server/js/dashboard-*.js",
         "server/js/dashboard-layout/**",
@@ -758,6 +759,7 @@
         "server/js/tile-arrange/**",
         "server/vendor/**",
         "server/components/DashboardGrid/**",
+        "server/components/EditScreen/**",
         "server/components/DashboardLayout/**",
         "server/components/DashboardPager/**",
         "server/components/TabSwitcher/**",

@@ -1,0 +1,81 @@
+/* The page that edits another screen's dashboard (edit-screen.html): which screen, one line of text,
+   and that screen in its own proportions, as large as the window allows. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+:root { color-scheme: dark; }
+::selection { background: #1ed760; color: #0b0d10; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: calc(100dvh * var(--xe-vp, 1));
+  margin: 0;
+  padding: 16px;
+  background: #0b0d10;
+  color: #eef0f3;
+  font-family: "Sofia Sans", Inter, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* The keys start at the left and the text has its own row, two lines tall whatever it says: neither
+   moves the key under the pointer, nor the dashboard below. */
+.es-bar p {
+  max-width: 75ch;
+  min-height: 2.8em;
+  margin: 10px 0 0;
+  text-wrap: pretty;
+}
+.es-bar p.is-wrong { color: #ff9b8f; }
+
+.es-keys { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 12px; }
+.es-field { display: grid; gap: 4px; min-width: 0; font-size: 14px; }
+.es-custom { display: inline-flex; gap: 12px; }
+
+.es-keys :is(button, select, input) {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #7b828c;
+  border-radius: 10px;
+  background: #1b1f24;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.es-keys :is(button, select) { font-weight: 700; cursor: pointer; }
+.es-keys select { width: 340px; max-width: 100%; }
+.es-keys input { width: 104px; padding: 0 10px; }
+.es-keys input[aria-invalid="true"] { border-color: #ff9b8f; }
+.es-keys .es-main { border-color: #1ed760; background: #1ed760; color: #0b0d10; }
+.es-keys :is(button, select):hover { background: #2a2f36; }
+.es-keys .es-main:hover { background: #4be383; }
+.es-keys button:active { transform: scale(0.97); }
+.es-keys :is(button, select, input):focus-visible { outline: 2px solid #1ed760; outline-offset: 2px; }
+
+.es-stage {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+}
+
+/* The outline is drawn on top, inside the edge: outside it, a frame as wide as the window lost its sides. */
+.es-screen { position: relative; overflow: hidden; border-radius: 10px; }
+.es-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #ffffff3d;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.es-screen iframe {
+  display: block;
+  border: 0;
+  background: #0b0d10;
+  color-scheme: dark;
+  transform-origin: 0 0;
+}

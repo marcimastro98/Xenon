@@ -42,6 +42,7 @@ const FEATURES = Object.freeze([
   require('./deck/routes-states.js'),
   require('./bit-daily/routes.js'),
   require('./ai/routes-starters.js'),
+  require('./grid/routes-edit-screen.js'),
 ]);
 
 const ROUTES = new Map(FEATURES.flatMap((f) => Object.entries(f.routes)));

@@ -88,6 +88,7 @@ test('only what needs a person at the PC is refused', () => {
     ['/toggle', 'GET'], ['/media/next', 'GET'], ['/notes', 'GET'],
     // …and the drawing sheet laid over this PC's screen, with its state.
     ['/draw', 'GET'], ['/screen-draw', 'GET'],
+    ['/edit-screen', 'GET'],
   ];
   for (const [p, m] of denied) {
     assert.equal(ra.remotePathAllowed(p, m), false, m + ' ' + p + ' must be refused');

@@ -918,7 +918,7 @@ function refreshPageAddAffordances() {
       if (rows < 1) rows = (typeof grid.getRow === 'function' ? grid.getRow() : 0) || 2;
       rows = Math.min(Math.max(rows, minRows), Math.max(32, minRows));
       const rect = largestFreeRect(occupied, GRID_COLUMNS, rows);
-      if (!rect) { add.style.display = 'none'; return; }   // page full
+      if (!rect || document.documentElement.classList.contains('is-stacked')) { add.style.display = 'none'; return; }   // page full, or in a tablet's columns, which are not these cells
       const cw = el.clientWidth / GRID_COLUMNS;
       const ch = (typeof grid.getCellHeight === 'function' ? grid.getCellHeight() : (el.clientHeight / rows));
       add.style.display = 'grid';

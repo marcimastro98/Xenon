@@ -49,7 +49,7 @@ test('an <img> or <script> elsewhere cannot reach a route with side effects', ()
 });
 
 test('a link from elsewhere opens a page, never an API route', () => {
-  for (const page of ['/', '/pair', '/deck-popup', '/spotlight', '/menu', '/scene', '/screen-alerts', '/draw', '/shell-driver', '/sdk-service', '/index.html']) {
+  for (const page of ['/', '/pair', '/deck-popup', '/spotlight', '/menu', '/scene', '/screen-alerts', '/draw', '/edit-screen', '/shell-driver', '/sdk-service', '/index.html']) {
     assert.equal(refused(req('GET', LINK), page), false, page);
   }
   assert.equal(refused(req('GET', LINK), '/stream/spotify/callback'), false, 'Spotify sign-in comes back here');
