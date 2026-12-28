@@ -632,3 +632,24 @@ test('the chat explains a refusal in every language and forgets the request that
   assert.equal(left('xenon_busy'), 3);
   assert.match(read('../js/ai/send-message.js'), /if \(refused && [^\n]*aiConversationHistory\.pop\(\)/);
 });
+
+test('an answer about the trial\'s code never marks the code bought in the meantime', async () => {
+  const dir = withPass();
+  let answerTrial;
+  let first = true;
+  hub({
+    '/ai/session': () => ({ ...session, token: first ? 'tok-1' : 'tok-2' }),
+    '/ai/balance': () => {
+      if (!first) return { ok: true, balance: 500 };
+      return new Promise((r) => { answerTrial = () => r({ ok: true, balance: 20, welcomeUntil: 2e9 }); });
+    },
+  });
+  const slow = X.onWelcome(dir);
+  while (!answerTrial) await new Promise((r) => setTimeout(r, 1));
+  first = false;
+  X._reset();                       // another code is saved: the session starts again
+  assert.equal(await X.onWelcome(dir), false);
+  answerTrial();
+  await slow;
+  assert.equal(await X.onWelcome(dir), false);
+});

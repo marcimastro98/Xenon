@@ -48,6 +48,7 @@ function createDaysStore({ dataDir, warn = (_msg) => {} }) {
     try { return normalize(JSON.parse(await fsp.readFile(file, 'utf8'))); }
     catch (e) {
       if (e.code !== 'ENOENT') warn(`bit-daily: ${FILE} could not be read, the days start again: ${e.message}`);
+      if (e instanceof SyntaxError) await fsp.rm(file, { force: true });   // or it would outlive its switch
       return normalize(null);
     }
   }

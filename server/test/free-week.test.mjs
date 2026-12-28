@@ -59,7 +59,7 @@ test('the answers are counted, and a broken file is a week that has just begun',
   for (let i = 0; i < 3; i++) await (await freeWeek.turn(d)).answered();
   assert.equal((await freeWeek.read(d)).asked, 3);
   assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(d, freeWeek.FILE), 'utf8'))).sort(), ['asked', 'made'], 'no question is kept');
-  for (const body of ['not json', 'null', '{"asked":-2,"made":7}', '{"asked":"many"}']) {
+  for (const body of ['not json', 'null', '{"asked":-2,"made":7}', '{"made":{"key":{"a":1}}}', '{"asked":"many"}']) {
     writeFileSync(join(d, freeWeek.FILE), body);
     assert.deepEqual(await freeWeek.read(d), { asked: 0, made: null }, body);
   }
@@ -97,10 +97,38 @@ test('the last day says what Bit did; before it, or with little to tell, the pla
 });
 
 test('the pass is offered to who used the week, never to somebody who has bought Sparks', () => {
-  const offer = (state) => {
-    const end = page(state);
-    return end.offer();
-  };
+  const offer = (state) => page(state).offer();
   assert.equal(offer({ status: 'ok', welcomeUntil: 0, balance: 0 }), null);
   assert.equal(offer({ status: 'no_code' }), null);
+});
+
+test('a code saved while Bit works ends the free week: nothing is refused to who paid', async (t) => {
+  const d = dir(t);
+  let trial = true;
+  const turn = await freeWeek.turn(d, { trial: async () => trial });
+  await turn.run('create_widget', { id: 'coffee-clock' }, made({ ok: true }));
+  assert.equal((await turn.run('create_widget', { id: 'tea-clock' }, never)).fnResult.error, 'needs_pass');
+  trial = false;
+  assert.equal((await turn.run('create_widget', { id: 'tea-clock' }, made({ ok: true, ran: 1 }))).fnResult.ran, 1);
+});
+
+test('two chats open at once share one creation, and neither forgets what the other noted', async (t) => {
+  const d = dir(t);
+  const [a, b] = await Promise.all([freeWeek.turn(d), freeWeek.turn(d)]);
+  const slow = async () => { await new Promise((r) => setTimeout(r, 5)); return { fnResult: { ok: true }, clientActions: [] }; };
+  const out = await Promise.all([a.run('create_widget', { id: 'one' }, slow), b.run('create_widget', { id: 'two' }, slow)]);
+  assert.deepEqual(out.map((o) => o.fnResult.ok), [true, false]);
+  await Promise.all([a.answered(), b.answered()]);
+  assert.deepEqual(await freeWeek.read(d), { asked: 2, made: { key: 'one', name: 'one' } });
+});
+
+test('a creation without a name still counts, and the pieces of one look go under one name', async (t) => {
+  const d = dir(t);
+  const turn = await freeWeek.turn(d);
+  assert.match(turn.note, /give both the same name/);
+  await turn.run('create_animated_background', { code: 'x' }, made({ ok: true }));
+  assert.equal((await turn.run('create_dashboard_style', {}, never)).fnResult.error, 'needs_pass');
+  const look = await freeWeek.turn(dir(t));
+  await look.run('create_dashboard_style', { name: 'Night Harbor' }, made({ ok: true }));
+  assert.equal((await look.run('create_animated_background', { name: 'Night Harbor' }, made({ ok: true }))).fnResult.ok, true);
 });

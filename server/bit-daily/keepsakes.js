@@ -82,7 +82,9 @@ function createKeepsakes({ folder, allowed, clock = Date.now }) {
       if (PICTURE.test(file) && dayOf(at) === today && at.getFullYear() < now.getFullYear()) pictures.push({ year: at.getFullYear(), path: file });
     }, clock);
     const old = whole && oldest && now.getFullYear() - new Date(oldest.at).getFullYear() >= OLD_YEARS;   // half a look is no ground for "the oldest"
-    return { oldest: old ? oldest : null, pictures: pictures.filter((p) => pictures.filter((q) => q.year === p.year).length <= COPIED) };
+    const perYear = new Map();
+    for (const p of pictures) perYear.set(p.year, (perYear.get(p.year) || 0) + 1);
+    return { oldest: old ? oldest : null, pictures: pictures.filter((p) => perYear.get(p.year) <= COPIED) };
   }
 
   /**

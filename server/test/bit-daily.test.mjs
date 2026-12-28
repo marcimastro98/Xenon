@@ -439,3 +439,59 @@ test('every count it may make is on its list', () => {
   assert.equal(new Set(IDS).size, 1 + KINDS.length * 4);
   assert.ok(IDS.includes('bit.day.space.go') && IDS.includes('bit.day.off'));
 });
+
+test('two screens pressing its button together are one press', async (t) => {
+  let runs = 0;
+  const does = { play: { run: async () => { runs += 1; await new Promise((r) => setTimeout(r, 5)); return { ok: true }; } } };
+  const { daily, seen, minutes } = rig(t, { read: async () => ({ games: { never: [game('101', 'Paper Lantern')], left: [] } }), does });
+  await minutes(10);
+  const both = await Promise.all([daily.did('go'), daily.did('go')]);
+  assert.deepEqual(both.map((o) => [o.ok, o.today.did]), [[true, true], [true, true]]);
+  assert.equal(runs, 1);
+  assert.deepEqual(seen.counted.filter((id) => id.endsWith('.go')), ['bit.day.unplayed.go']);
+});
+
+test('it never speaks to an empty room, however long somebody was there in the morning', async (t) => {
+  const { seen, minutes } = rig(t);
+  await minutes(12, { open: false });
+  await minutes(60, { active: false });
+  assert.equal(seen.told.length, 0);
+  await minutes(1);
+  assert.equal(seen.told.length, 1);
+});
+
+test('switched off while it chooses, it tells nothing and leaves nothing', async (t) => {
+  let answer;
+  const { daily, seen, minutes, file } = rig(t, { read: () => new Promise((r) => { answer = r; }) });
+  await minutes(9);
+  const tenth = minutes(1);
+  await new Promise((r) => setTimeout(r, 5));
+  await minutes(1, {}, { on: false });
+  answer({ met: ago(500) });
+  await tenth;
+  assert.equal(daily.view(), null);
+  assert.equal(seen.told.filter(Boolean).length, 0);
+  assert.equal(existsSync(file), false);
+});
+
+test('a file that cannot be read does not outlive its switch', async (t) => {
+  const { minutes, file } = rig(t);
+  writeFileSync(file, '{broken');
+  await minutes(1, {}, { on: false });
+  assert.equal(existsSync(file), false);
+});
+
+test('thousands of pictures copied on one day are no memory, and do not hold the engine', async (t) => {
+  const dir = tempDir(t);
+  const when = new Date(2021, 11, 28, 9);
+  for (let i = 0; i < 3000; i++) { const f = join(dir, `${i}.png`); writeFileSync(f, Buffer.alloc(41 * 1024)); utimesSync(f, when, when); }
+  let longest = 0; let last = performance.now();
+  const beat = setInterval(() => { longest = Math.max(longest, performance.now() - last); last = performance.now(); }, 2);
+  const keepsakes = createKeepsakes({ folder: async (kind) => (kind === 'pictures' ? dir : join(dir, 'none')), allowed: () => true });
+  last = performance.now();
+  const found = await keepsakes(NOW);
+  await new Promise((r) => setTimeout(r, 5));
+  clearInterval(beat);
+  assert.deepEqual(found.pictures, []);
+  assert.ok(longest < 150, `held for ${Math.round(longest)} ms`);
+});

@@ -20,8 +20,8 @@ const NOTES = Object.freeze({
   unopened: GAMES + 'Name the ones never opened, eight at most, each with what it is in under ten words, the best one first. Then dare them to try that one tonight. ' + START + '.',
   song: 'It is about the track playing now. Tell one true, little known story about it or who made it, in under 80 words, the surprising part first. Check it with web_search: if you find nothing sure, say what you can hear in the title and artist instead, and never invent.',
   hungry: 'Call get_top_programs first (tool group on_this_pc). Name the program that holds the most memory right now, with its size, in the first sentence. Say whether that is normal for it, then the one thing worth doing. Under 60 words.',
-  dress: 'Make one complete look for the whole dashboard, colours, background and letters together. ' + OWN_WORK + 'Then say in one sentence what you took from that world.',
-  ship: 'Make one complete look for the whole dashboard: the cockpit of a starship on a long night watch, instruments first, readable from far. Not neon on black. Then say in one sentence what they are flying.',
+  dress: 'Make one complete look for the whole dashboard, colours, background and letters together, every piece under one name. ' + OWN_WORK + 'Then say in one sentence what you took from that world.',
+  ship: 'Make one complete look for the whole dashboard: the cockpit of a starship on a long night watch, instruments first, readable from far, every piece under one name. Not neon on black. Then say in one sentence what they are flying.',
   minigame: 'Make one small game as a widget, with their own Bit as the hero (the SDK has a kit to draw it). Playable in five seconds with one key or one tap, a score, a best score kept, one tap to start again. Say the rule in one sentence.',
   // The question under the day's thing: it quotes what Bit told them.
   day_roast: 'They ask to be teased about the number they quote. Two or three short, warm jabs on that number alone. Never about health, body, money, work or being alone, and no advice. End with a line they will want to read to someone.',

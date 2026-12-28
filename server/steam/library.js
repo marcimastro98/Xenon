@@ -39,8 +39,11 @@ async function folders(root) {
   return all.filter((p, i) => all.findIndex((q) => same(q) === same(p)) === i);
 }
 
+// A value where a block stands instead is no value.
+const word = (v) => (typeof v === 'string' ? v : '');
+
 function seconds(v) {
-  const s = Number(v);
+  const s = Number(word(v));
   return s >= STEAM_BORN_S && s <= Date.now() / 1000 + 86400 ? s : 0;
 }
 
@@ -59,11 +62,11 @@ async function lastPlayed(root) {
 
 async function readGame(folder, file) {
   const app = under(await readVdf(path.join(folder, 'steamapps', file)), 'appstate');
-  const name = String(app?.name || '').replace(/[™®©]/g, '').trim();
-  if (!name || !(Number(app.stateflags) & INSTALLED) || NOT_A_GAME.test(name)) return null;
-  const dir = path.basename(String(app.installdir || ''));
+  const name = word(app?.name).replace(/[™®©]/g, '').trim();
+  if (!name || !(Number(word(app.stateflags)) & INSTALLED) || NOT_A_GAME.test(name)) return null;
+  const dir = path.basename(word(app.installdir));
   return {
-    id: MANIFEST.exec(file)[1], name, bytes: Math.max(0, Number(app.sizeondisk) || 0), playedAt: seconds(app.lastplayed) * 1000,
+    id: MANIFEST.exec(file)[1], name, bytes: Math.max(0, Number(word(app.sizeondisk)) || 0), playedAt: seconds(app.lastplayed) * 1000,
     installedAt: dir ? await bornAt(path.join(folder, 'steamapps', 'common', dir)) : 0,
   };
 }

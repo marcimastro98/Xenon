@@ -284,7 +284,8 @@ test('the server and client wire the setting the strict way, local to the PC', (
 test('every app id is one the hub accepts', { skip: !fs.existsSync(HUB_FEATURES) && 'hub checkout not found' }, async () => {
   const hub = await import(pathToFileURL(HUB_FEATURES).href);
   const mine = [...CAPABILITIES.map((c) => 'cap.' + c.type), 'layer.place.desktop', 'layer.place.overlay', ...require('../bit/seen.js').IDS,
-    ...MARKS.START.map((m) => 'start.' + m), ...MARKS.SUPPORT, ...MARKS.DROP, ...MARKS.USES].sort();
+    ...MARKS.START.map((m) => 'start.' + m), ...MARKS.SUPPORT, ...MARKS.DROP, ...MARKS.USES,
+    ...require('../bit-daily/facts.js').KINDS.flatMap((k) => ['told', 'open', 'why', 'go'].map((what) => `bit.day.${k}.${what}`)), 'bit.day.off'].sort();
   assert.deepEqual(mine, [...hub.USAGE_FEATURES.app].sort());
 
   const { normalizeBatch } = await import(pathToFileURL(HUB_USAGE).href);

@@ -126,3 +126,15 @@ test('the library is read once every half hour, and a PC without Steam answers n
   assert.equal(await none.library(), null);
   assert.deepEqual(await none.memories(NOW), []);
 });
+
+test('one odd manifest costs its own game, and a read that failed is tried again', async (t) => {
+  const root = tempDir(t);
+  game(root, 101, 'Paper Lantern');
+  put(path.join(root, 'steamapps', 'appmanifest_102.acf'), '"AppState" { "name" { } "StateFlags" "4" }');
+  put(path.join(root, 'steamapps', 'appmanifest_103.acf'), '"AppState" { "name" "Copper Tide" "StateFlags" { } }');
+  assert.deepEqual((await readLibrary(root)).games.map((g) => g.id), ['101']);
+  let tries = 0;
+  const steam = createSteam({ place: async () => { tries += 1; if (tries === 1) throw new Error('busy'); return root; } });
+  await assert.rejects(steam.library(), /busy/);
+  assert.equal((await steam.library()).games.length, 1);
+});

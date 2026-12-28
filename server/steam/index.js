@@ -18,7 +18,11 @@ function createSteam({ place = steamPlace, clock = Date.now } = {}) {
 
   /** The installed games, or null on a PC without Steam. */
   function library() {
-    if (!kept || clock() - kept.at > KEEP_MS) kept = { at: clock(), library: read() };
+    if (!kept || clock() - kept.at > KEEP_MS) {
+      const mine = { at: clock(), library: read() };
+      mine.library.catch(() => { if (kept === mine) kept = null; });   // tried again the next time
+      kept = mine;
+    }
     return kept.library;
   }
 

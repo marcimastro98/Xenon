@@ -16,7 +16,7 @@ const NAME_MAX = 60;
 // The tools that make something new, and what of their arguments says which one it is.
 const MAKES = Object.freeze({ create_widget: 'id', create_preset: 'name', create_dashboard_style: 'name', create_animated_background: 'name' });
 
-const text = (v) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+const text = (v) => (typeof v === 'string' ? v : '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
 
 /** @returns {Promise<{ asked: number, made: { key: string, name: string } | null }>} */
 async function read(dataDir) {
@@ -26,41 +26,56 @@ async function read(dataDir) {
   return { asked: Number.isSafeInteger(w?.asked) && w.asked > 0 ? w.asked : 0, made: key ? { key, name: text(w.made.name) || key } : null };
 }
 
-const save = (dataDir, week) => writeFileAtomic(path.join(dataDir, FILE), JSON.stringify(week))
-  .catch((e) => console.warn(`welcome-trial: the free week could not be noted: ${e.message}`));
+// One change at a time, on what the file says then: two chats can be open at once.
+let last = Promise.resolve();
+function inTurn(work) {
+  const now = last.then(work);
+  last = now.catch(() => {});
+  return now;
+}
+
+async function note(dataDir, change) {
+  const week = { ...await read(dataDir), ...change };
+  await writeFileAtomic(path.join(dataDir, FILE), JSON.stringify(week))
+    .catch((e) => console.warn(`welcome-trial: the free week could not be noted: ${e.message}`));
+}
 
 const OFFER = 'End with two [[...]] lines: see the pass (open_support_sheet when they tap it), change that one. ';
+const PIECES = 'A look may take a style and a background: give both the same name and they count as one. ';
+
+const refusal = (made) => ({
+  fnResult: { ok: false, error: 'needs_pass', hint: `The free week's one creation is made: "${made.name}". To change it, make it again or add a piece of the same look, call this with "${made.key}". For something else, do not try another tool: tell them it comes with the supporter pass. ${OFFER}` },
+  clientActions: [],
+});
 
 /**
  * One chat turn of the free week.
  * @param {string} dataDir
+ * @param {{ trial?: () => Promise<boolean> }} [opts] trial: whether the trial's Sparks are still what pays: a code saved
+ *   while Bit works ends the free week, and nothing is refused to who paid
  * @returns {Promise<{ note: string, run: (name: string, args: any, go: () => Promise<any>) => Promise<any>, answered: () => Promise<void> }>}
  *   note: what the AI is told with the turn; run: a tool call, or the refusal of a second creation; answered: Bit replied
  */
-async function turn(dataDir) {
-  const week = await read(dataDir);
-  const note = week.made
-    ? `They are in their free week and its one new creation is made: "${week.made.name}". Changing it is free. For anything else new, do not start: say in one friendly sentence that new creations come with the supporter pass and that this one stays theirs. ${OFFER}`
-    : 'They are in their free week, which holds one new creation (a widget, a theme or a background). Once you have made it, say in half a sentence that it was the free one and that changing it stays free this week. ';
+async function turn(dataDir, { trial = async () => true } = {}) {
+  const { made } = await read(dataDir);
+  const told = made
+    ? `They are in their free week and its one new creation is made: "${made.name}". Changing it is free. For anything else new, do not start: say in one friendly sentence that new creations come with the supporter pass and that this one stays theirs. ${OFFER}`
+    : `They are in their free week, which holds one new creation (a widget, a theme or a background). ${PIECES}Once you have made it, say in half a sentence that it was the free one and that changing it stays free this week. `;
 
-  async function run(name, args, go) {
-    const key = Object.hasOwn(MAKES, name) ? text(args?.[MAKES[name]]) : '';
-    if (!key) return go();
-    const { made } = week;
-    if (made && made.key.toLowerCase() !== key.toLowerCase()) {
-      return { fnResult: { ok: false, error: 'needs_pass', hint: `The free week's one creation is made: "${made.name}". To change it or make it again, call this with "${made.key}". For something else, do not try another tool: tell them it comes with the supporter pass. ${OFFER}` }, clientActions: [] };
-    }
+  async function create(name, args, go) {
+    const week = await read(dataDir);
+    // Without a name of its own it goes by the tool's: another one like it is that one made again.
+    const key = text(args?.[MAKES[name]]) || name;
+    if (week.made && week.made.key.toLowerCase() !== key.toLowerCase() && await trial()) return refusal(week.made);
     const out = await go();
-    if (!made && out?.fnResult?.ok === true) {
-      week.made = { key, name: text(out.fnResult.name || args.name) || key };
-      await save(dataDir, week);
-    }
+    if (!week.made && out?.fnResult?.ok === true) await note(dataDir, { made: { key, name: text(out.fnResult.name || args?.name) || key } });
     return out;
   }
 
-  const answered = async () => { week.asked += 1; await save(dataDir, week); };
+  const run = (name, args, go) => (Object.hasOwn(MAKES, name) ? inTurn(() => create(name, args, go)) : go());
+  const answered = () => inTurn(async () => note(dataDir, { asked: (await read(dataDir)).asked + 1 }));
 
-  return { note, run, answered };
+  return { note: told, run, answered };
 }
 
 module.exports = { FILE, MAKES, read, turn };

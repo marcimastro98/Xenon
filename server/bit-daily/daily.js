@@ -29,6 +29,8 @@ function createDaily({ store, read, does, tell, count, clock = () => new Date() 
   let before = { cpu: null, gpu: null };   // the last minute's temperatures
   let onAir = '';          // the day the screens were last told about
   let choosing = false;
+  let allowed = true;      // prefs.daily, as the last minute saw it
+  let acting = null;       // its button at work: two screens pressing it together are one press
 
   const today = (now = clock()) => store.peek()?.told.find((x) => x.d === dateKey(now)) || null;
 
@@ -53,7 +55,7 @@ function createDaily({ store, read, does, tell, count, clock = () => new Date() 
     const { days, told } = store.peek();
     const kinds = rested(KINDS, told, day);
     const fact = choose(factsOf({ days, now, told, read: await read(kinds, now) }, kinds));
-    if (!fact || today(now)) return;
+    if (!fact || !allowed || today(now)) return;
     await store.tell({ ...fact, d: day });
     count(`bit.day.${fact.kind}.told`);
     onAir = day;
@@ -62,10 +64,11 @@ function createDaily({ store, read, does, tell, count, clock = () => new Date() 
 
   // Whether this minute is one to speak in: somebody here for a while, a screen to show it, no game.
   function due(facts, born, now) {
-    if (facts.active || (!facts.idleKnown && facts.open)) settled += 1;
+    const here = facts.active || (!facts.idleKnown && facts.open);
+    if (here) settled += 1;
     wait = Math.max(0, wait - 1);
     const enough = dateKey(new Date(born)) === dateKey(now) ? BORN_TODAY_MIN : SETTLED_MIN;
-    return settled >= enough && wait === 0 && facts.open && !facts.gaming && !today(now);
+    return here && settled >= enough && wait === 0 && facts.open && !facts.gaming && !today(now);
   }
 
   /**
@@ -75,6 +78,7 @@ function createDaily({ store, read, does, tell, count, clock = () => new Date() 
    */
   async function minute(facts, { on, born }, now = clock()) {
     await store.ready();
+    allowed = on;
     if (!on) { await off(); return; }
     const day = dateKey(now);
     if (store.peek().days.at(-1)?.d !== day) { settled = 0; wait = 0; }
@@ -134,7 +138,9 @@ function createDaily({ store, read, does, tell, count, clock = () => new Date() 
     if (!x) return { ok: false, error: 'nothing_today' };
     if (what === 'show') return { ok: true, first: await first('shown', x) };
     if (what === 'go' || what === 'undo') {
-      const out = await (what === 'go' ? act(x, remote) : takeBack(x));
+      if (acting) { await acting; return { ok: true, today: view() }; }
+      acting = (what === 'go' ? act(x, remote) : takeBack(x)).finally(() => { acting = null; });
+      const out = await acting;
       if (out.ok) tell(view());
       return { ...out, today: view() };
     }

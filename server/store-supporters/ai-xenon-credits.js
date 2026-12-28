@@ -215,6 +215,7 @@ async function didInWeek(dataDir) {
 // credits, or {ok:false, error, welcome?, trialEnded?}. `welcome`: no code yet, but the first
 // message to Bit will bring the trial Sparks, so the chat stays open for it.
 async function balance(dataDir) {
+  const session = creditsState.session;
   try {
     const out = await withSession(dataDir, '/ai/balance', {}, undefined, SMALL_TIMEOUT_MS);
     if (out && out.ok === true && Number.isFinite(out.balance)) {
@@ -222,7 +223,8 @@ async function balance(dataDir) {
       const email = typeof out.email === 'string' && MASKED_EMAIL.test(out.email) ? { email: out.email } : {};
       // `wallet`: a Sparks code with no pass behind it, so no monthly Sparks to show.
       const welcome = Number.isInteger(out.welcomeUntil) ? { welcomeUntil: out.welcomeUntil, week: await didInWeek(dataDir) } : {};
-      if (creditsState.session) creditsState.session.welcome = 'welcomeUntil' in welcome;
+      // Said of the code it was asked for: another one may have been saved while the hub answered.
+      if (session && creditsState.session === session) session.welcome = 'welcomeUntil' in welcome;
       return { ...welcome, ok: true, balance: out.balance, included: out.included, topup: out.topup, monthly: out.monthly, open: out.open === true, wallet: out.wallet === true, ...email };
     }
     return { ok: false, error: out && KNOWN_ERRORS.has(out.error) ? out.error : 'network' };
