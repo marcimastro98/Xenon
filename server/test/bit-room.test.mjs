@@ -352,7 +352,9 @@ test('an open drawer takes what it covers out of reach, and stays still with red
   assert.match(room, /\.broom\.has-drawer \.broom-side > \* \{ visibility: hidden;/, 'the rail under it');
   assert.match(room, /\.broom\.has-drawer:not\(:has\(\.is-watching\)\) :is\(\.broom-bit, \.broom-dock\) \{ visibility: hidden;/, 'on a phone the Bit and its row too, unless the setup plays on it');
   assert.match(room, /\.broom\.has-drawer \.broom-in \{ grid-template-columns: minmax\(0, 1fr\) var\(--broom-drawer\); \}/, 'beside the stage it is as wide as the rail, so it covers no button of the stage');
-  assert.ok(room.indexOf('{ .broom-drawer { animation: none; } }') > room.indexOf('animation: broom-drawer 160ms'), 'the rule that stops it comes after the one that moves it');
+  assert.match(room, /:is\(\.broom-side > \*, \.broom-bit, \.broom-dock\) \{ transition: visibility 0s 160ms; \}/, 'gone once the drawer is there, never before');
+  const still = room.indexOf('(prefers-reduced-motion: reduce) { .broom-drawer { animation: none; }');
+  assert.ok(still > room.indexOf('animation: broom-drawer 160ms') && still > room.indexOf('transition: visibility 0s 160ms'), 'the rules that stop them come after the ones that move them');
 });
 
 test('a shop price says its money too, at the dearest Spark; the keep line says it and what is left', () => {

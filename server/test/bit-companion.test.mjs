@@ -1173,16 +1173,24 @@ test('a tap can run one key of the pocket, picked in its room among what this PC
   assert.ok(!r.document.head.children.some((n) => n.src === 'js/bit-companion/pocket.js'), 'no pocket');
 });
 
-test('a choice in the room keeps the drawer where it was scrolled to; another drawer starts at the top', async () => {
+test('a choice in the room keeps the drawer and the keyboard where they were; another drawer starts at the top', async () => {
   const r = rig({ answers: { '/api/bit/prefs': (body) => ({ ok: true, bit: born({ ...body }) }) } });
   r.tell(born());
   r.ctx.BitSheet.open();
-  openAbout(r);
+  const gear = () => r.sheet().querySelector('.broom-tools .broom-icon');
+  gear().focus();
+  gear().click();
   const body = () => r.sheet().querySelector('.broom-drawer .broom-panel-body');
+  const few = () => r.sheet().querySelectorAll('.broom-drawer .bitc-seg-btn').find((b) => b.textContent === 'mybit_react_few');
   body().scrollTop = 420;
-  r.sheet().querySelectorAll('.broom-drawer .bitc-seg-btn').find((b) => b.textContent === 'mybit_react_few').click();
+  const [pressed, opener] = [few(), gear()];
+  pressed.focus();
+  pressed.click();
   await settle();
   assert.equal(body().scrollTop, 420, 'still where the person was');
+  assert.ok(few() !== pressed && r.document.activeElement === few(), 'on the choice, drawn again');
+  r.sheet().querySelector('.broom-drawer-head button').click();
+  assert.ok(gear() !== opener && r.document.activeElement === gear(), 'closed: on the button that opened it, drawn again too');
   r.ctx.BitSheet.close();
   r.ctx.BitSheet.open();
   openAbout(r);

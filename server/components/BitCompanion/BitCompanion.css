@@ -197,7 +197,9 @@
 }
 .broom-drawer[hidden] { display: none; }
 @keyframes broom-drawer { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .broom-drawer { animation: none; } }
+/* What it covers goes once it is there (visibility: hidden, by width), never before. */
+.broom.has-drawer :is(.broom-side > *, .broom-bit, .broom-dock) { transition: visibility 0s 160ms; }
+@media (prefers-reduced-motion: reduce) { .broom-drawer { animation: none; } .broom.has-drawer :is(.broom-side > *, .broom-bit, .broom-dock) { transition: none; } }
 .broom-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--line); }
 .broom-drawer-title { margin: 0; font-size: 18px; font-weight: 700; }
 .broom-drawer .broom-icon { background: transparent; color: var(--muted-text); }

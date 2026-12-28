@@ -41,6 +41,8 @@ declare var XenonSaveFile: {
 declare var DialogFocus: {
   /** Keeps the focus inside `root` and answers Esc; returns what lets go. */
   hold(root: HTMLElement, opts: { start?: HTMLElement; onEsc?: () => void; leavesEsc?: () => boolean; leavesKeys?: () => boolean }): () => void;
+  /** Where the reader and the keyboard are in a part about to be drawn again; what comes back puts both there. */
+  placeOf(part: HTMLElement, scroller?: string): () => void;
 };
 
 /** js/capture-gallery/capture-gallery.js */

@@ -34,7 +34,7 @@ function rig() {
     document.body.append(root);
     return { root, keys };
   };
-  return { document, trigger, press, seen, keys, windowWith, hold: window.DialogFocus.hold };
+  return { document, window, trigger, press, seen, keys, windowWith, hold: window.DialogFocus.hold };
 }
 
 test('the focus goes in and comes back', () => {
@@ -145,6 +145,7 @@ test('a row that is shut hides its keys: focus() does nothing there and Tab woul
   const row = add(root, 'details');
   const head = add(row, 'summary');
   const inside = add(row, 'button');
+  inside.focus = () => { if (row.open) r.document.activeElement = inside; };   // as a browser does
   const last = add(root, 'button');
   r.hold(root, { start: keys[0], onEsc() {} });
   r.press('Tab');
@@ -156,6 +157,48 @@ test('a row that is shut hides its keys: focus() does nothing there and Tab woul
   row.open = true;
   r.press('Tab');
   assert.equal(r.document.activeElement, inside);
+});
+
+test('keys that an open drawer covers cannot take the focus: Tab goes past them, both ways and round', () => {
+  const r = rig();
+  const { root, keys } = r.windowWith(6);
+  for (const covered of [keys[0], keys[2], keys[3], keys[5]]) covered.focus = () => {};
+  r.hold(root, { start: keys[1], onEsc() {} });
+  r.press('Tab');
+  assert.equal(r.document.activeElement, keys[4]);
+  r.press('Tab');
+  assert.equal(r.document.activeElement, keys[1]);
+  r.press('Tab', true);
+  assert.equal(r.document.activeElement, keys[4]);
+  r.document.activeElement = root;
+  r.press('Tab', true);
+  assert.equal(r.document.activeElement, keys[4]);
+  r.document.activeElement = root;
+  r.press('Tab');
+  assert.equal(r.document.activeElement, keys[1]);
+});
+
+test('a part drawn again gives back the reader their place and the keyboard its key, found by what it says', () => {
+  const r = rig();
+  const part = r.document.createElement('section');
+  part.className = 'body';
+  r.document.body.append(part);
+  const draw = (...words) => part.replaceChildren(...words.map((word) => Object.assign(r.document.createElement('button'), { textContent: word })));
+  const place = () => r.window.DialogFocus.placeOf(part, '.body');
+  draw('Forget', 'Older', 'Forget');
+  part.scrollTop = 300;
+  part.children[2].focus();
+  const back = place();
+  part.scrollTop = 0;
+  draw('New', 'Forget', 'Older', 'Forget');
+  back();
+  assert.ok(r.document.activeElement === part.children[1] || r.document.activeElement === part.children[3]);
+  assert.equal(part.scrollTop, 300);
+  part.children[3].focus();
+  const gone = place();
+  draw('Older');
+  gone();
+  assert.ok(r.document.activeElement !== part.children[0], 'its key is not there anymore: no other takes its place');
 });
 
 test('with nothing to reach Tab stays where it is, and does not leave', () => {

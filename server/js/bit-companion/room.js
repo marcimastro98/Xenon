@@ -159,7 +159,9 @@
       // Under its number, whether its page on xenon-app.com is up (room-site.js): a link outside the name's button.
       const id = makeEl('div', 'broom-head');
       id.append(...[who, window.BitRoomSite?.line(bit, hands, () => openPanel('about'))].filter(Boolean));
+      const back = window.DialogFocus?.placeOf(top);
       top.replaceChildren(id, tools);
+      back?.();
     }
 
     // Under the Bit, one step: keep what it tries on, else its card or video; the egg hatches. Its page on the
@@ -197,11 +199,11 @@
       const built = bit && window.BitPanels?.build(kind, bit, hands);
       if (!built) return;
       if (!room.panel) room.opener = document.activeElement;
-      const kept = room.panel === kind ? drawer.querySelector('.broom-panel-body')?.scrollTop || 0 : 0; // redrawn after a choice
+      const back = room.panel === kind && window.DialogFocus?.placeOf(drawer, '.broom-panel-body'); // redrawn after a choice or for news
       const bar = makeEl('div', 'broom-drawer-head');
       bar.append(makeEl('h3', 'broom-drawer-title', built.title), iconButton(CROSS, say('close'), closePanel, signal));
       drawer.replaceChildren(bar, built.body);
-      if (kept) (drawer.querySelector('.broom-panel-body') || {}).scrollTop = kept; // ...keeps its place, never the top
+      if (back) back();
       room.panel = kind;
       drawer.setAttribute('aria-label', built.title);
       if (drawer.hidden) {
@@ -217,7 +219,9 @@
       drawer.hidden = true;
       drawer.replaceChildren();
       root.classList.remove('has-drawer');
-      if (room.opener?.isConnected) room.opener.focus({ preventScroll: true });
+      // Drawn again meanwhile, the button that opened it has a twin in its place.
+      const twin = () => (room.opener?.className ? root.querySelector(`.${room.opener.className.split(' ')[0]}`) : null);
+      (room.opener?.isConnected ? room.opener : twin())?.focus({ preventScroll: true });
       return true;
     }
 

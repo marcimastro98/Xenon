@@ -1,5 +1,6 @@
 // What a window that stops the page does with the keyboard, in one place: the focus goes
-// in and comes back, Tab stays inside, Esc closes the window on top and only that one.
+// in and comes back, Tab stays inside, Esc closes the window on top and only that one, and
+// a part drawn again leaves the keyboard where it was.
 // https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
 (function () {
   'use strict';
@@ -7,16 +8,8 @@
   const TABBABLE = 'a[href], button, input, select, summary, textarea, [tabindex]';
   const held = [];   // the last one is on top: the share windows stack
 
-  // What a shut row hides still has a box, but focus() does nothing there and Tab would
-  // stop on the row above for good. Only the row's own head can be reached.
-  function shutAway(node) {
-    const row = node.closest('details');
-    return !!row && !row.open && row.querySelector('summary') !== node;
-  }
-
   function tabbable(root) {
-    return [...root.querySelectorAll(TABBABLE)]
-      .filter((node) => !node.disabled && node.tabIndex !== -1 && node.offsetParent && !shutAway(node));
+    return [...root.querySelectorAll(TABBABLE)].filter((node) => !node.disabled && node.tabIndex !== -1 && node.offsetParent);
   }
 
   // A layer raised above this window (a permission prompt) keeps its own keys.
@@ -25,13 +18,19 @@
     return !!active && active !== document.body && !root.contains(active);
   }
 
+  // On to the next key, or back. What a shut row or an open drawer hides still has a box, but
+  // focus() does nothing there: it is passed over, or Tab would stop on the key before it for good.
   function keepInside(e, root) {
     const all = tabbable(root);
     e.preventDefault();
-    if (!all.length) return;
+    const step = e.shiftKey ? -1 : 1;
     const at = all.indexOf(document.activeElement);
-    if (at < 0) all[e.shiftKey ? all.length - 1 : 0].focus();
-    else all[(at + (e.shiftKey ? all.length - 1 : 1)) % all.length].focus();
+    const from = at < 0 && e.shiftKey ? 0 : at;
+    for (let i = 1; i <= all.length; i++) {
+      const next = all[(from + i * step + all.length) % all.length];
+      next.focus();
+      if (document.activeElement === next) return;
+    }
   }
 
   // Taken on the window, in the capture phase: the page answers Esc on the document in
@@ -75,5 +74,24 @@
     return () => release(entry);
   }
 
-  window.DialogFocus = Object.freeze({ hold });
+  // What a key says: two drawings of the same one say the same.
+  const wordsOf = (key) => `${key.tagName} ${key.getAttribute('aria-label') || key.closest('label')?.textContent || key.textContent}`;
+
+  // Where the reader and the keyboard are in a part of a window about to be drawn again; what comes back puts
+  // both there once it is. `scroller` picks what scrolls: the part itself or something in it.
+  function placeOf(part, scroller = '') {
+    const body = () => (scroller ? part.closest(scroller) || part.querySelector(scroller) : null);
+    const keys = () => [...part.querySelectorAll('button, input, select, a')];
+    const top = body()?.scrollTop || 0;
+    const at = keys().indexOf(document.activeElement);
+    const words = at >= 0 && wordsOf(document.activeElement);
+    return () => {
+      const now = keys();
+      const near = (key) => Math.abs(now.indexOf(key) - at);
+      if (words) now.filter((key) => wordsOf(key) === words).sort((a, b) => near(a) - near(b))[0]?.focus({ preventScroll: true });
+      if (body()) body().scrollTop = top;
+    };
+  }
+
+  window.DialogFocus = Object.freeze({ hold, placeOf });
 })();
