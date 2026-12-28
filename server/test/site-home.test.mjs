@@ -324,3 +324,13 @@ test('the usage counter watches exactly the home sections', () => {
   // the hub's list of home sections stays as it is.
   assert.deepEqual([...watched].sort(), sectionIds().filter((id) => id !== 'film').sort());
 });
+
+// The screen is so large that the pointer is nearly always on it: that must not stop the walk through the themes, and a
+// theme somebody picks stays a while, not for good.
+test('the walk goes on under the pointer, and after a theme was picked', () => {
+  const walk = home.slice(home.indexOf('function step()'), home.indexOf('function schedule()'));
+  assert.match(walk, /const zones = \[document\.querySelector\('\.themes'\), document\.getElementById\('sq-door'\)\]/);
+  assert.match(walk, /zones\.some\(\(z\) => z\.matches\(':hover'\)\)/);
+  assert.match(walk, /if \(held > 0 && !away\) \{\s+held--;/);
+  assert.doesNotMatch(home, /pointerenter', \(\) => \{ hover = true/);
+});

@@ -1,5 +1,5 @@
 // docs/bit-square/under.js: the ground under the square, where the page goes down: the earth between one room and
-// the next with what is buried in it, the lights along the shop's ceiling, and the three small pictures of how a
+// the next with what is buried in it, and the three small pictures of how a
 // Bit gets out in the square. Needs sprites.js and pixels.js first.
 (() => {
   'use strict';
@@ -8,7 +8,6 @@
   const CELL = 4; // screen pixels a pixel, as large as the landscape's
   const STONE = ['#6d4a66', '#5a3a55', '#7d5a76'];
   const PLANK = 24; // the boards of the shop's wall, as in rooms.css
-  const LIGHTS = ['#ffd75e', '#ff7d6b', '#7fd6ff', '#8fe08a'];
 
   // ── what is buried ──
   const bone = (g, x, y) => {
@@ -45,18 +44,7 @@
       disc(g, x, y + 1, size, STONE[Math.floor(r() * 3)], Math.max(1, size - 1));
     }
   }
-  /** The lights hung along a ceiling, from hook to hook. */
-  function lights(g, w, y) {
-    for (let x = 0; x <= w; x++) {
-      const drop = Math.round(Math.sin(((x % 34) / 34) * Math.PI) * 5);
-      R(g, x, y + drop, 1, 1, '#7a4a3a');
-      if (x % 34 && x % 7 === 3) {
-        R(g, x - 1, y + drop + 1, 3, 1, '#7a4a3a');
-        R(g, x - 1, y + drop + 2, 3, 3, LIGHTS[(x * 3) % 4]);
-        R(g, x - 1, y + drop + 2, 1, 1, '#fff3e2');
-      }
-    }
-  }
+  let ceiling = []; // how much wall the strip over the shop shows, every two pixels
   /** One strip of earth: data-from is what is above, data-to the wall of the room under it. */
   function strip(canvas, at) {
     const { from, to, soil, things = '' } = canvas.dataset;
@@ -80,14 +68,16 @@
     );
     if (!room) return;
     let edge = h - room;
+    const hung = 'hung' in canvas.dataset;
+    if (hung) ceiling = [];
     for (let x = 0; x < w; x += 2) {
       edge = Math.min(h - room + 3, Math.max(h - room - 2, edge + Math.floor(r() * 3) - 1));
       R(g, x, edge, 2, h - edge, to);
       R(g, x, edge - 1, 2, 1, '#241027');
+      if (hung) ceiling.push(h - edge);
     }
-    if (!('hung' in canvas.dataset)) return;
+    if (!hung) return;
     for (let x = PLANK - 1; x < w; x += PLANK) R(g, x, h - room + 4, 1, room, '#e8b577'); // the shop's boards
-    lights(g, w, h - room + 5);
   }
 
   // ── the fitting room: curtains, and the mirror with its bulbs ──
@@ -182,6 +172,7 @@
     }
   }
 
+  const FLOOR = 18; // the rows of the string of lights (bulbs.js) that hang below the strip
   const strips = [...document.querySelectorAll('.rm-earth')];
   let wide = 0;
   function dig() {
@@ -192,5 +183,5 @@
   }
   addEventListener('resize', dig);
   dig();
-  S.under = Object.freeze({ portray });
+  S.under = Object.freeze({ portray, ceiling: (x, rows) => rows - FLOOR - (ceiling[x >> 1] || 0) });
 })();

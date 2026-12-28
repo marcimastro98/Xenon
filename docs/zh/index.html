@@ -413,7 +413,6 @@ h1 {
 
 .under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 28px; padding-top: 10px; }
 .themes { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
-.themes-label { margin-right: 6px; font-weight: 700; font-size: 16px; }
 .chip { display: inline-flex; align-items: center; min-height: 40px; padding: 0 11px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: 600 16px/1 var(--f-text); cursor: pointer; }
 .chip:hover { background: var(--hover); }
 .chip[aria-pressed="true"] { background: var(--sheet-ink); color: var(--sheet); font-weight: 700; }
@@ -944,8 +943,7 @@ html[data-mobile] .onphone { display: block; }
       </div>
 
       <div class="under">
-        <div class="themes" role="group" aria-labelledby="themes-label">
-          <span class="themes-label" id="themes-label" data-i18n="themes.label">屏幕</span>
+        <div class="themes" role="group" data-i18n-aria="themes.label" aria-label="屏幕">
           <button class="chip" type="button" aria-pressed="true" data-theme-id="liquid">Liquid Glass</button>
           <button class="chip" type="button" aria-pressed="false" data-theme-id="ocean">Deep Ocean</button>
           <button class="chip" type="button" aria-pressed="false" data-theme-id="kintsugi">Kintsugi</button>
@@ -3710,16 +3708,22 @@ html[data-mobile] .onphone { display: block; }
       if (sample) sample.hidden = away; // the Bits there are real
     };
 
+    /** The page in the colours of what is on the screen, with its key pressed and its line under it. */
+    function wear() {
+      dress(away ? SQUARE : THEMES[cur]);
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(!away && c.dataset.themeId === cur)));
+      document.querySelector('.chip-square').setAttribute('aria-pressed', String(away));
+      dev.classList.toggle('amb', amb && !away);
+      tell();
+    }
+
     // One picture change: the theme's dashboard or its Ambient scene, faded in
     // over the current one once decoded, so the screen never shows a gap.
     function show(id, ambient) {
       const t = THEMES[id]; if (!t) return;
       if (id !== cur) hop();
       cur = id; amb = !!ambient;
-      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.themeId === id)));
-      dress(t);
-      if (note) note.innerHTML = noteText(id, amb);
-      dev.classList.toggle('amb', amb);
+      if (!away) wear(); // behind the square it only gets ready
       const base = pic(id, amb);
       const next = new Image();
       next.className = 'next';
@@ -3740,13 +3744,15 @@ html[data-mobile] .onphone { display: block; }
       (next.decode ? next.decode() : Promise.resolve()).then(done, done);
     }
 
-    // The walk: each theme's dashboard, then the same theme's Ambient screen
-    // saver, then the next theme. It waits for the first picture, pauses under
-    // the pointer or focus and off screen, never runs with reduced motion, and
-    // has a pause button (WCAG 2.2.2). Picking a theme keeps it on that theme,
-    // still alternating its dashboard and its Ambient; the live demo stops it.
+    // The walk: another theme at every step, now its dashboard, now its Ambient
+    // screen saver, and the Bit square in between. It waits for the first
+    // picture, for whoever is on the keys under the screen, and while it is off
+    // screen; the pointer over the screen does not stop it, or on a screen this
+    // large it would hardly ever move. It never runs with reduced motion, and has
+    // a pause button (WCAG 2.2.2). A theme that somebody picks stays a while,
+    // with its dashboard and its Ambient; the live demo stops the walk.
     const cycleBtn = document.getElementById('cycle');
-    let timer = null, paused = false, hover = false, seen = true, locked = false, stopped = false;
+    let timer = null, paused = false, seen = true, held = 0, stopped = false;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const desk = () => matchMedia('(min-width: 701px)').matches;
     // Bit on the screen: a hop when the theme changes; it blinks and looks at the
@@ -3780,44 +3786,48 @@ html[data-mobile] .onphone { display: block; }
         face.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
       }, { passive: true });
     }
-    // Between one theme and the next the screen goes to the Bit square, stays a while and comes back. Not once
-    // somebody has picked a theme.
-    const FIRST = 1, EVERY = 6, STAYS = 3; // in steps of the walk
+    // In steps of the walk: when the square comes the first time, then after how many, and how long it stays. A phone
+    // has no themes to show in between. HELD is how long a picked theme stays.
+    const FIRST = desk() ? 2 : 1, EVERY = 4, STAYS = 2, HELD = 4;
     let turns = 0, next = FIRST;
     window.HomeScreen = Object.freeze({
       stopped: () => paused,
       stay: () => { turns = -2; }, // somebody is playing with it: it stays a good while longer
       square: (on) => {
         away = on; turns = 0; next = EVERY;
-        dress(on ? SQUARE : THEMES[cur]);
         document.getElementById('sq-door').hidden = !on;
-        chips.forEach((c) => c.setAttribute('aria-pressed', String(!on && c.dataset.themeId === cur)));
-        document.querySelector('.chip-square').setAttribute('aria-pressed', String(on));
         if (stopped && !reduce && cycleBtn) cycleBtn.hidden = !on; // over the live demo only the square can be stopped
-        tell();
+        wear();
       },
     });
     function step() {
       const square = window.HomeSquare;
-      if (away || !locked) {
-        turns++;
-        if (away && turns >= STAYS) return square.hide();
-        if (!away && turns >= next && square && square.ready()) return square.show();
+      if (held > 0 && !away) {
+        held--;
+        if (views(cur).length > 1) show(cur, !amb);
+        return;
       }
-      if (away || !desk()) return;
-      if (!amb && views(cur).length > 1) return show(cur, true);
-      const nextId = locked ? cur : ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
-      if (amb || nextId !== cur) show(nextId, false);
+      turns++;
+      if (away && turns >= STAYS) return square.hide();
+      if (!away && turns >= next && square && square.ready()) return square.show();
+      if (!desk() || (away && turns !== STAYS - 1)) return; // the next theme gets ready behind the square
+      const nextId = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
+      show(nextId, !amb && views(nextId).length > 1);
     }
+    // Somebody is choosing, or is there with the keyboard. A finger leaves no pointer behind.
+    const zones = [document.querySelector('.themes'), document.getElementById('sq-door')];
+    const canHover = matchMedia('(hover: hover)').matches;
+    const choosing = () => (canHover && zones.some((z) => z.matches(':hover')))
+      || [dev, ...zones].some((z) => z.matches(':focus-visible, :has(:focus-visible:not(.cycle))'));
     function tick() {
       timer = null;
       if (stopped) return;
-      if (!paused && !hover && seen && !document.hidden) step();
+      if (!paused && !choosing() && seen && !document.hidden) step();
       schedule();
     }
     function schedule() { if (!stopped && !timer && !reduce) timer = setTimeout(tick, 4600); }
     chips.forEach((c) => c.addEventListener('click', () => {
-      locked = true;
+      held = HELD; amb = false;
       clearTimeout(timer); timer = null;
       if (away) window.HomeSquare.hide();
       show(c.dataset.themeId, false);
@@ -3833,13 +3843,6 @@ html[data-mobile] .onphone { display: block; }
         window.HomeSquare?.pause(paused);
         stops.forEach((x) => { x.querySelector('.sr').textContent = window.XT(paused ? 'themes.play' : 'themes.pause'); });
       }));
-      [dev, document.querySelector('.themes'), document.getElementById('sq-door')].forEach((z) => {
-        if (!z) return;
-        z.addEventListener('pointerenter', () => { hover = true; });
-        z.addEventListener('pointerleave', () => { hover = false; });
-        z.addEventListener('focusin', (e) => { if (e.target !== cycleBtn) hover = true; });
-        z.addEventListener('focusout', () => { hover = false; });
-      });
       if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; }, { threshold: 0.25 }).observe(dev);
       // Warm every picture once the first one is up, so each change is instant.
       setTimeout(() => ORDER.forEach((id) => views(id).forEach((a) => { const i = new Image(); i.src = pic(id, a) + '-1440.webp'; })), 2500);
