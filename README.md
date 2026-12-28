@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/b6d5b7c2-d481-4197-ac40-4fce8d358178
 
 ![Xenon widgets on a Windows desktop: clock, weather, calendar, music and system readings over the wallpaper](docs/images/home/desktop-widgets.webp)
 
-Download the installer, run it, and press **Complete setup** when the app asks. If Windows warns you about the file, [this explains why and how to check it yourself](#if-windows-blocks-the-download-or-flags-xenon-as-a-virus).
+Download the installer and run it. Xenon opens, finishes setting itself up in a minute or two and asks how you want to use it. If Windows warns you about the file, [this explains why and how to check it yourself](#if-windows-blocks-the-download-or-flags-xenon-as-a-virus).
 
 ## Every screen you have
 
@@ -133,9 +133,9 @@ Xenon runs as a small local Node.js server on `http://127.0.0.1:3030/`. The **na
 **Option A: one-click setup (recommended)**
 
 1. Download **[Xenon-Setup-x64.exe](https://github.com/marcimastro98/Xenon/releases/latest/download/Xenon-Setup-x64.exe)**. That link always serves the newest version.
-2. Double-click it. It installs the native Xenon app, which opens by itself.
-3. The app needs the dashboard engine behind it, so on first launch it waits a few seconds, finds nothing there, and offers a **Complete setup** button. Press it: a window opens and installs the rest, showing you what it's doing (the download is verified against the project's signing key before anything runs). It takes a few minutes and only happens once.
-4. If Windows asks permission, click **Yes** (admin rights unlock the hardware temperature sensors and the reserved touchscreen gesture).
+2. Double-click it and press **Next** until it ends. Xenon opens by itself.
+3. Wait a minute or two while it finishes, with a progress bar on its own screen. No other window opens, nothing more is downloaded and Windows asks for no administrator permission.
+4. Xenon asks how you want to use it. Pick an answer and you are in.
 
 > Xenon is also on the [Microsoft Store](https://apps.microsoft.com/detail/XPFCJFFQ3DQSK0), for Windows 10 and 11. It installs the same signed Windows installer, and after that Xenon updates itself to the newest release like any other install.
 
@@ -149,7 +149,7 @@ Xenon runs as a small local Node.js server on `http://127.0.0.1:3030/`. The **na
 
 > The extracted folder carries one installer per platform, so there is nothing to go hunting for: **`INSTALL.bat`** (Windows), **`INSTALL.command`** (macOS: double-click it in Finder), **`INSTALL.sh`** (Linux: `./INSTALL.sh`). Each has its `UNINSTALL` twin beside it. They all end up in the same place; only the way your system prefers to launch a script differs.
 
-The **Complete setup** button in Option A and `INSTALL.bat` in Option B run the same installer. It automatically:
+Option A carries everything Xenon needs to run. `INSTALL.bat` downloads it instead, and adds the extras in the same go. It:
 
 - installs **Node.js LTS** if missing;
 - installs **FFmpeg** if missing (so MP4 backgrounds can be converted for iCUE);
