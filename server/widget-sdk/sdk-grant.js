@@ -6,7 +6,7 @@
 
 const FLAGS = Object.freeze([
   'storage', 'secrets', 'island', 'islandDynamic', 'islandFull', 'badge', 'badgeAction',
-  'mini', 'topbarButton', 'clipboard', 'ai', 'accent', 'expand',
+  'mini', 'topbarButton', 'clipboard', 'ai', 'accent', 'expand', 'localAsApp',
 ]);
 const MAX_ADDRESS = 253;
 

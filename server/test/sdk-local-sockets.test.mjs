@@ -1,5 +1,6 @@
 // A widget's WebSocket to a program on this PC (local-sockets.js, POST /sdk/socket): only a declared,
-// granted port, short text out at a slow pace, closed when its grant goes or nobody keeps it.
+// granted port, short text out a few at a time, a large message taken only by its page, closed when its
+// grant goes or nobody keeps it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -7,6 +8,9 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { WebSocketServer } = require('ws');
 const sockets = require('../widget-sdk/local-sockets.js');
+const limits = require('../widget-sdk/socket-limits.js');
+const parking = require('../widget-sdk/socket-parking.js');
+const { SSE_MAX_BUFFERED } = require('../http/sse-limits.js');
 const { hub } = require('../settings/current.js');
 const { sseClients } = require('../http/sse-clients.js');
 
@@ -37,7 +41,7 @@ function grant(pkg, localPorts) {
   hub.settings = { sdkWidgets: { enabled: true, grants: { [pkg]: { localPorts } } } };
 }
 
-test('a granted port opens, passes on what the program says from its first word, and takes one short message a second', async () => {
+test('a granted port opens, passes on what the program says from its first word, and takes short messages', async () => {
   const was = hub.settings;
   const p = await program();
   const sse = listen();
@@ -52,10 +56,8 @@ test('a granted port opens, passes on what the program says from its first word,
     assert.deepEqual(sockets.keep('vis', [r.socket]), { ok: true, gone: [] });
     assert.deepEqual(sse.events.map((e) => [e.pkg, e.event, e.data]), [['vis', 'message', 'hello']]);
     assert.deepEqual(sockets.send('vis', r.socket, '{"subscribe":true}'), { ok: true });
-    assert.equal(sockets.send('vis', r.socket, 'again').error, 'rate_limited');
     assert.equal(sockets.send('other', r.socket, 'x').error, 'unknown_socket', 'only its own sockets');
-    await wait(1050);
-    assert.equal(sockets.send('vis', r.socket, 'x'.repeat(sockets.SEND_MAX_BYTES + 1)).error, 'bad_message');
+    assert.equal(sockets.send('vis', r.socket, 'x'.repeat(limits.SEND_MAX_BYTES + 1)).error, 'bad_message');
     assert.equal(sockets.send('vis', r.socket, 42).error, 'bad_message');
     await wait(50);
     assert.deepEqual(p.got, ['open /live?x=1', 'msg {"subscribe":true}']);
@@ -195,4 +197,155 @@ test('POST /sdk/socket is a feature route: only a ws: address on this PC on a de
     assert.equal((await ask({ op: 'jump' })).error, 'bad_request');
     assert.deepEqual(await ask({ op: 'keep', sockets: ['ls_nope'] }), { ok: true, gone: ['ls_nope'] });
   } finally { hub.settings = was; }
+});
+
+// A program that says what each test tells it to, once the socket is open and confirmed.
+async function opened(pkg = 'vis') {
+  const wss = new WebSocketServer({ host: '127.0.0.1', port: 0 });
+  const said = new Promise((resolve) => wss.on('connection', resolve));
+  await new Promise((resolve) => wss.on('listening', resolve));
+  grant(pkg, [wss.address().port]);
+  const r = await sockets.open({ pkg, port: wss.address().port, path: '/' });
+  assert.equal(r.ok, true, r.error);
+  sockets.keep(pkg, [r.socket]);
+  return { id: r.socket, ws: await said, close: () => wss.close() };
+}
+
+test('a burst of short messages goes out at once and in order, then the pace holds', async () => {
+  const was = hub.settings;
+  const p = await opened();
+  const got = [];
+  p.ws.on('message', (d) => got.push(d.toString()));
+  const realNow = performance.now;
+  try {
+    const answers = Array.from({ length: limits.SENDS_PER_WINDOW + 1 }, (_, i) => sockets.send('vis', p.id, String(i)));
+    assert.ok(answers.slice(0, -1).every((a) => a.ok));
+    assert.equal(answers.at(-1).error, 'rate_limited');
+    performance.now = () => realNow.call(performance) + limits.SEND_WINDOW_MS;
+    assert.equal(sockets.send('vis', p.id, 'later').ok, true);
+    await wait(100);
+    assert.deepEqual(got, [...Array.from({ length: limits.SENDS_PER_WINDOW }, (_, i) => String(i)), 'later']);
+  } finally { performance.now = realNow; p.close(); hub.settings = was; sockets.closeAll(); }
+});
+
+test('a large message stays out of the live stream: its page takes it, once, and no other widget can', async () => {
+  const was = hub.settings;
+  const p = await opened();
+  const sse = listen();
+  try {
+    const text = 'è'.repeat(103000);                       // 206 KB, what a chat list really weighs
+    const bytes = Buffer.alloc(limits.INLINE_MAX_BYTES + 1, 7);
+    p.ws.send(text);
+    p.ws.send('small');
+    p.ws.send(bytes);
+    await wait(150);
+    const [first, , second] = sse.events.map((e) => e.ref);
+    assert.ok(first < second);
+    assert.deepEqual(sse.events.map((e) => [e.event, e.ref, e.data]), [['message', first, undefined], ['message', undefined, 'small'], ['message', second, undefined]]);
+    assert.deepEqual(sockets.take('other', p.id), { ok: true, messages: [] });
+    assert.deepEqual(sockets.take('vis', p.id), { ok: true, messages: [{ ref: first, data: text }, { ref: second, data: bytes.toString('base64'), binary: true }] });
+    assert.deepEqual(sockets.take('vis', p.id).messages, [], 'given once');
+  } finally { sse.stop(); p.close(); hub.settings = was; sockets.closeAll(); }
+});
+
+test('a page that never comes for its large messages costs a bounded amount per widget, closed sockets included', () => {
+  const big = Buffer.alloc(limits.MESSAGE_MAX_BYTES);
+  const most = parking.PARKED_MAX_BYTES / big.length;
+  const ids = Array.from({ length: most * 3 }, (_, i) => 'ls_full' + i);
+  parking.park('ls_other', { pkg: 'other', port: 18111 }, big, true);
+  for (const id of ids) {   // a program that says one large thing and closes, over and over
+    parking.park(id, { pkg: 'vis', port: 18111 }, big, true);
+    parking.linger(id);
+  }
+  const kept = ids.filter((id) => parking.take(id).length);
+  assert.deepEqual(kept, ids.slice(-most), 'the newest stay');
+  assert.equal(parking.take('ls_other').length, 1, 'another widget loses nothing');
+  for (const id of [...ids, 'ls_other']) parking.forget(id);
+});
+
+test('one widget at full pace cannot fill the live stream of a page, whatever its messages are made of', async () => {
+  const was = hub.settings;
+  const p = await opened();
+  const written = [];
+  const res = { writableLength: 0, write: (chunk) => written.push(Buffer.byteLength(chunk)) };
+  sseClients.add(res);
+  try {
+    const n = limits.INLINE_MAX_BYTES;
+    for (const said of ['x'.repeat(n - 11), 'x'.repeat(n), '\u0001'.repeat(n), 'è'.repeat(n / 2), Buffer.alloc(n, 7), Buffer.alloc(6000, 7)]) p.ws.send(said);
+    await wait(150);
+    assert.equal(written.length, 6);
+    const most = Math.max(...written);
+    assert.ok(most > n, 'the first fits exactly');
+    assert.ok(most * sockets.MAX_SOCKETS_PER_PACKAGE * sockets.MESSAGES_PER_SECOND < SSE_MAX_BUFFERED, `${most} bytes a message`);
+  } finally { sseClients.delete(res); p.close(); hub.settings = was; sockets.closeAll(); }
+});
+
+test('last words before the program closes can still be taken; a revoked grant or a closing widget leaves nothing', async () => {
+  const was = hub.settings;
+  const text = 'x'.repeat(limits.INLINE_MAX_BYTES + 1);
+  const sent = async (then) => {
+    const p = await opened();
+    p.ws.send(text);
+    if (then) p.ws.close();
+    await wait(100);
+    return p;
+  };
+  try {
+    const ended = await sent(true);
+    assert.equal(sockets.take('vis', ended.id).messages.length, 1);
+    ended.close();
+    const left = await sent(false);
+    sockets.close('vis', left.id);
+    assert.deepEqual(sockets.take('vis', left.id).messages, []);
+    left.close();
+    const revoked = await sent(false);
+    grant('vis', []);
+    assert.deepEqual(sockets.take('vis', revoked.id), { ok: false, error: 'port_not_granted' });
+    revoked.close();
+  } finally { hub.settings = was; sockets.closeAll(); }
+});
+
+test('a message past the limit closes the socket and says why', async () => {
+  const was = hub.settings;
+  const p = await opened();
+  const sse = listen();
+  try {
+    p.ws.send(Buffer.alloc(limits.MESSAGE_MAX_BYTES + 1));
+    await wait(150);
+    assert.deepEqual(sse.events.map((e) => [e.event, e.reason]), [['close', 'message_too_big']]);
+  } finally { sse.stop(); p.close(); hub.settings = was; sockets.closeAll(); }
+});
+
+test('a program that answers no is told apart from one that is not there', async () => {
+  const was = hub.settings;
+  const server = require('node:http').createServer((_req, res) => { res.end('ok'); });
+  server.on('upgrade', (_req, socket) => socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'));
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  try {
+    grant('vis', [port]);
+    assert.deepEqual(await sockets.open({ pkg: 'vis', port, path: '/' }), { ok: false, error: 'program_refused', status: 403 });
+    await new Promise((resolve) => { server.close(resolve); server.closeAllConnections(); });
+    assert.deepEqual(await sockets.open({ pkg: 'vis', port, path: '/' }), { ok: false, error: 'connect_failed' });
+  } finally { server.close(); hub.settings = was; }
+});
+
+// FlowKits Companion (Discord, 28 Dec 2026) answers 403 to `Origin: null` and lets in a client with none.
+test('a program that turns web pages away lets in a widget allowed to connect as an app, and only that one', async () => {
+  const was = hub.settings;
+  const wss = new WebSocketServer({ host: '127.0.0.1', port: 0, verifyClient: ({ req }, done) => done(req.headers.origin === undefined, 403) });
+  await new Promise((resolve) => wss.on('listening', resolve));
+  const port = wss.address().port;
+  const as = (localAsApp) => { hub.settings = { sdkWidgets: { enabled: true, grants: { vis: { localPorts: [port], localAsApp } } } }; };
+  const refused = { ok: false, error: 'program_refused', status: 403 };
+  try {
+    as(false);
+    assert.deepEqual(await sockets.open({ pkg: 'vis', port, path: '/', asApp: true }), refused, 'asked for, not allowed');
+    as(true);
+    assert.deepEqual(await sockets.open({ pkg: 'vis', port, path: '/' }), refused, 'allowed once, no longer asked for');
+    assert.equal((await sockets.open({ pkg: 'vis', port, path: '/', asApp: true })).ok, true);
+    for (const path of ['/session', '/session/abc', '//session', '/%73ession', '/wd/hub/session/abc', '/json/list'])
+      assert.equal((await sockets.open({ pkg: 'vis', port, path, asApp: true })).error, 'blocked_address', path);
+    assert.equal((await sockets.open({ pkg: 'vis', port, path: '/sessions', asApp: true })).ok, true);
+  } finally { sockets.closeAll(); wss.close(); hub.settings = was; }
 });

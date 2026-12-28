@@ -22,7 +22,7 @@ test('manifest: valid minimal manifest normalizes', () => {
     badgeAction: false, mini: false, topbarButton: false,
     clipboard: false, ai: false, accent: false, expand: false, shape: null, icon: null, files: [], key: null, category: null, size: null, options: [], fit: false, canvas: null, pump: [], pumpStyle: false, pumpAlerts: null, storage: false, storageGroup: '', secrets: false,
     entry: 'index.html', streams: [], actions: [],
-    hosts: [], localPorts: [], userHosts: [], hooks: [], deck: { actions: [], states: [], handlers: [] },
+    hosts: [], localPorts: [], localAsApp: false, userHosts: [], hooks: [], deck: { actions: [], states: [], handlers: [] },
   });
 });
 

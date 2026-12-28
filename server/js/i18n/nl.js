@@ -5445,6 +5445,7 @@ module.exports = {
   cw_perm_files: 'Mag op deze pc lezen:',
   cw_perm_local_ports: 'Mag een programma op deze pc lezen en er korte berichten naar sturen:',
   cw_perm_local_port: 'poort {port}',
+  cw_perm_local_app: 'Het maakt verbinding als app, niet als webpagina. Sommige programma\'s laten alleen apps binnen: sta het alleen toe voor een programma dat je kent',
   cw_stream_streamerbot: 'Streamer.bot-status & events',
   cw_stream_homeassistant: 'Home Assistant-apparaatstatus',
   cw_stream_tasks: 'Je takenlijst',

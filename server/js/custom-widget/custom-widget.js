@@ -408,7 +408,7 @@
   const LIMIT_KEYS = {
     fetch: ['maxResponseBytes', 'maxRequestBytes', 'minIntervalMs', 'maxInFlight', 'timeoutMs'],
     store: ['maxKeys', 'maxValueBytes', 'maxTotalBytes'],
-    secrets: ['maxCount', 'maxValueBytes'],
+    secrets: ['maxCount', 'maxValueBytes'], socket: ['maxMessageBytes', 'maxSendBytes', 'sendsPerWindow', 'sendWindowMs'],
   };
   function hostLimits(raw) {
     if (!raw || typeof raw !== 'object') return null;
@@ -853,7 +853,7 @@
       streams: (grant && Array.isArray(grant.streams)) ? grant.streams : [],
       actions: (grant && Array.isArray(grant.actions)) ? grant.actions : [],
       hosts: (grant && Array.isArray(grant.hosts)) ? grant.hosts : [], files: (grant && Array.isArray(grant.files)) ? grant.files : [],
-      localPorts: (grant && Array.isArray(grant.localPorts)) ? grant.localPorts : [],
+      localPorts: (grant && Array.isArray(grant.localPorts)) ? grant.localPorts : [], localAsApp: !!(grant && grant.localAsApp === true),
       hooks: (grant && Array.isArray(grant.hooks)) ? grant.hooks : [],
       handlers: (grant && Array.isArray(grant.handlers)) ? grant.handlers : [],
       storage: !!(grant && grant.storage === true),
@@ -2853,7 +2853,7 @@
     const wantsClipboard = pkg.clipboard === true;
     const wantsAi = pkg.ai === true;
     const wantsAccent = pkg.accent === true;
-    const wantsExpand = pkg.expand === true;
+    const wantsExpand = pkg.expand === true, wantsLocalAsApp = pkg.localAsApp === true;
     const storageGroup = typeof pkg.storageGroup === 'string' ? pkg.storageGroup : '';
     if (pkg.streams.length) addSection('cw_perm_streams', 'It can see:', pkg.streams, STREAM_LABELS);
     if (pkg.actions.length) addSection('cw_perm_actions', 'It can do:', pkg.actions, ACTION_LABELS);
@@ -2889,7 +2889,7 @@
     if (hosts.length || userHostSlots.length) {
       body.push(el('div', 'cw-perm-note', t('cw_perm_net_note', 'Network access is limited to the servers listed above and always goes through Xenon: never directly from the widget.')));
     }
-    if (pkg.localPorts?.length) addSection('cw_perm_local_ports', 'It can read a program on this PC and send it short messages:', pkg.localPorts.map((p) => t('cw_perm_local_port', 'port {port}').replace('{port}', String(p))), {});
+    if (pkg.localPorts?.length) addSection('cw_perm_local_ports', 'It can read a program on this PC and send it short messages:', [...pkg.localPorts.map((p) => t('cw_perm_local_port', 'port {port}').replace('{port}', String(p))), ...(wantsLocalAsApp ? [t('cw_perm_local_app', 'It connects as an app, not as a web page. Some programs let in only apps: allow it only for a program you know')] : [])], {});
     if (hooks.length) addSection('cw_perm_hooks', 'It can receive local events:', hooks, {});
     if (deckNames.length) addSection('cw_perm_deck', 'It adds to the Deck:', deckNames, {});
     // Storage + secrets: local-only capabilities. Storage is the widget's own
@@ -3026,7 +3026,7 @@
       if (!uh.ok) { refresh(); return; }
       const cur = sdk();
       const patch = {
-        grants: { ...(cur.grants || {}), [pkg.id]: { streams: pkg.streams.slice(), actions: pkg.actions.slice(), hosts: hosts.slice(), localPorts: (pkg.localPorts || []).slice(), files: (pkg.files || []).map((f) => f.kind + ':' + f.path), userHosts: uh.values, hooks: hooks.slice(), handlers: deckHandlers.map(h => h.id), storage: wantsStorage, storageGroup: wantsStorage ? storageGroup : '', secrets: wantsSecrets, island: wantsIsland, islandDynamic: wantsIslandDynamic, islandFull: wantsIslandFull, badge: wantsBadge, badgeAction: wantsBadgeAction, mini: wantsMini, topbarButton: wantsTopbarButton, clipboard: wantsClipboard, ai: wantsAi, accent: wantsAccent, expand: wantsExpand } },
+        grants: { ...(cur.grants || {}), [pkg.id]: { streams: pkg.streams.slice(), actions: pkg.actions.slice(), hosts: hosts.slice(), localPorts: (pkg.localPorts || []).slice(), files: (pkg.files || []).map((f) => f.kind + ':' + f.path), userHosts: uh.values, hooks: hooks.slice(), handlers: deckHandlers.map(h => h.id), storage: wantsStorage, storageGroup: wantsStorage ? storageGroup : '', secrets: wantsSecrets, island: wantsIsland, islandDynamic: wantsIslandDynamic, islandFull: wantsIslandFull, badge: wantsBadge, badgeAction: wantsBadgeAction, mini: wantsMini, topbarButton: wantsTopbarButton, clipboard: wantsClipboard, ai: wantsAi, accent: wantsAccent, expand: wantsExpand, localAsApp: wantsLocalAsApp } },
       };
       if (instId != null) patch.assign = { ...(cur.assign || {}), [assignKeyOf(instId)]: pkg.id };
       if (turnsOn) patch.enabled = true;
@@ -3130,7 +3130,7 @@
     return man('streams').some(s => !g.streams.includes(s))
       || man('actions').some(a => !g.actions.includes(a))
       || man('hosts').some(h => !g.hosts.includes(h)) || man('files').some(f => !g.files.includes(`${f.kind}:${f.path}`))
-      || man('localPorts').some(p => !g.localPorts.includes(p)) || man('hooks').some(h => !g.hooks.includes(h))
+      || man('localPorts').some(p => !g.localPorts.includes(p)) || (pkg.localAsApp === true && !g.localAsApp) || man('hooks').some(h => !g.hooks.includes(h))
       || manHandlers.some(h => !g.handlers.includes(h))
       || (pkg.storage === true && !g.storage)
       // A shared store group decides whose data the widget reads, so a group

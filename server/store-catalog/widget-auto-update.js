@@ -72,7 +72,7 @@ function exceedsGrants(manifest, grants, prev) {
   // A shared store group is part of the approval (whose data the widget reads),
   // so a version that adds or changes one waits for the user like a new host.
   if (typeof m.storageGroup === 'string' && m.storageGroup !== '' && g.storageGroup !== m.storageGroup) return 'storageGroup';
-  for (const flag of ['storage', 'secrets', 'island', 'islandDynamic', 'islandFull', 'badge', 'badgeAction', 'mini', 'topbarButton', 'clipboard', 'accent', 'expand']) {
+  for (const flag of ['storage', 'secrets', 'island', 'islandDynamic', 'islandFull', 'badge', 'badgeAction', 'mini', 'topbarButton', 'clipboard', 'ai', 'accent', 'expand', 'localAsApp']) {
     if (m[flag] === true && g[flag] !== true) return flag;
   }
   if (prev && typeof prev === 'object') {

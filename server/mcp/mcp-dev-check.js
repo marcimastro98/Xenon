@@ -18,7 +18,7 @@ function refusedHint(reason) {
 }
 
 function permissionsOf(m) {
-  return { streams: m.streams || [], actions: m.actions || [], hosts: m.hosts || [], localPorts: m.localPorts || [] };
+  return { streams: m.streams || [], actions: m.actions || [], hosts: m.hosts || [], localPorts: m.localPorts || [], ...(m.localAsApp ? { localAsApp: true } : {}) };
 }
 
 module.exports = { permissionsOf, refusedHint };

@@ -4,14 +4,19 @@
 // `sdk_socket` and reaches only the frame that opened that socket, as `socket_event`. While the frame
 // is on the page its sockets are confirmed to the engine; a frame that went away has them closed. The
 // engine holds what a new socket hears until its first confirmation, sent right after the frame has
-// its id, so the frame gets the program's first words too.
+// its id, so the frame gets the program's first words too. A large message comes over SSE as a number
+// (`ref`) and is taken from the engine here (`take`), so only this page receives it.
 (() => {
   'use strict';
 
   const KEEP_EVERY_MS = 20000;
+  // An answer that never comes must not hold what waits behind it.
+  const ANSWER_LIMIT_MS = 15000;
   const THIS_PC = ['localhost', '127.0.0.1', '[::1]'];
 
-  /** @type {Map<string, { entry: any, pkgId: string, post: Function, api: Function }>} */
+  /** @typedef {{ entry: any, pkgId: string, post: Function, api: Function, queue: any[], taken: Map<number, any>,
+   *   draining: boolean, released: boolean, sending: Promise<any> }} OwnedSocket */
+  /** @type {Map<string, OwnedSocket>} */
   const owned = new Map();
   let keepTimer = null;
 
@@ -19,7 +24,41 @@
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    // Opening waits for the program, and the engine has its own limits there.
+    signal: body.op === 'open' ? undefined : AbortSignal.timeout(ANSWER_LIMIT_MS),
   });
+
+  // The frame hears everything in the order the program said it: while a large message is being
+  // taken, what comes after it waits.
+  async function drain(socket, s) {
+    if (s.draining) return;
+    s.draining = true;
+    while (s.queue.length) {
+      const said = s.queue.shift();
+      const got = said.ref === undefined ? said : await large(socket, s, said.ref);
+      if (s.released) return;
+      if (got) s.post(s.entry, { type: 'socket_event', socket, event: said.event, data: got.data, binary: got.binary === true, reason: said.reason });
+    }
+    s.draining = false;
+  }
+
+  // One request brings everything waiting, so the next ones are often here already. A number that is
+  // not among them is a message the engine let go.
+  async function large(socket, s, ref) {
+    if (!s.taken.has(ref)) {
+      const d = await call(s.api, { pkg: s.pkgId, op: 'take', socket });
+      for (const m of Array.isArray(d?.messages) ? d.messages : []) s.taken.set(m.ref, m);
+    }
+    const got = s.taken.get(ref);
+    for (const old of s.taken.keys()) if (old <= ref) s.taken.delete(old);
+    return got;
+  }
+
+  function release(socket, s) {
+    owned.delete(socket);
+    s.released = true;
+    s.queue.length = 0;
+  }
 
   // A socket the engine no longer has (closed while no page heard it) closes in its frame too.
   function forget(sockets) {
@@ -27,7 +66,8 @@
       const s = owned.get(socket);
       if (!s) continue;
       owned.delete(socket);
-      s.post(s.entry, { type: 'socket_event', socket, event: 'close', reason: 'closed' });
+      s.queue.push({ event: 'close', reason: 'closed' });
+      drain(socket, s);
     }
   }
 
@@ -39,7 +79,7 @@
     const byPkg = new Map();
     for (const [socket, s] of owned) {
       if (!s.entry.frame?.isConnected) {
-        owned.delete(socket);
+        release(socket, s);
         call(s.api, { pkg: s.pkgId, op: 'close', socket });
         continue;
       }
@@ -59,8 +99,8 @@
     }
     const d = await call(api, { pkg: entry.pkgId, op: 'open', url: url.href });
     if (!d) { reply({ ok: false, error: 'offline' }); return; }
-    if (!d.ok) { reply({ ok: false, error: d.error }); return; }
-    owned.set(d.socket, { entry, pkgId: entry.pkgId, post, api });
+    if (!d.ok) { reply({ ok: false, error: d.error, status: d.status }); return; }
+    owned.set(d.socket, { entry, pkgId: entry.pkgId, post, api, queue: [], taken: new Map(), draining: false, released: false, sending: Promise.resolve() });
     if (!keepTimer) keepTimer = setInterval(keepTick, KEEP_EVERY_MS);
     reply({ ok: true, socket: d.socket });
     await confirm(api, entry.pkgId, [d.socket]);
@@ -74,8 +114,10 @@
     const socket = String(msg.socket || '');
     const s = owned.get(socket);
     if (!s || s.entry !== entry) { reply({ ok: false, error: 'unknown_socket' }); return; }
-    if (msg.op === 'close') owned.delete(socket);
-    const d = await call(api, { pkg: entry.pkgId, op: msg.op, socket, data: msg.data });
+    if (msg.op === 'close') release(socket, s);
+    // One at a time: two requests sent together may arrive in either order.
+    s.sending = s.sending.then(() => call(api, { pkg: entry.pkgId, op: msg.op, socket, data: msg.data }));
+    const d = await s.sending;
     reply({ ok: !!d?.ok, socket, error: d ? d.error : 'offline' });
   }
 
@@ -85,10 +127,8 @@
     const s = owned.get(String(payload.socket || ''));
     if (!s || s.pkgId !== payload.pkg) return;
     if (payload.event === 'close') owned.delete(payload.socket);
-    s.post(s.entry, {
-      type: 'socket_event', socket: payload.socket, event: payload.event,
-      data: payload.data, binary: payload.binary === true, reason: payload.reason,
-    });
+    s.queue.push(payload);
+    drain(payload.socket, s);
   }
 
   window.CustomWidgetSocketRelay = { relay, onEvent };

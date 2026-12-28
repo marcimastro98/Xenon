@@ -1086,7 +1086,8 @@ parent.postMessage({ xenonSdk:1, type:'hello' }, '*');</code></pre>
             <tr><td><code>streams</code></td><td>No</td><td>The live data you want to read. Full list in <a href="#sdk-streams">§5</a>.</td></tr>
             <tr><td><code>actions</code></td><td>No</td><td>The categories of things you want to control. Full list in <a href="#sdk-actions">§6</a>.</td></tr>
             <tr><td><code>hosts</code></td><td>No</td><td>Up to 8 hostnames your widget may reach through Xenon's fetch proxy (<a href="#sdk-network">§7</a>). A LAN address is fine; loopback and link-local names are rejected.</td></tr>
-            <tr><td><code>localPorts</code></td><td>No</td><td>Up to 4 ports of <b>a program on this PC</b> your widget reads through Xenon: a game's telemetry, a small server you ship (<a href="#sdk-localports">§7</a>). Read only. Next version.</td></tr>
+            <tr><td><code>localPorts</code></td><td>No</td><td>Up to 4 ports of <b>a program on this PC</b> your widget reads through Xenon: a game's telemetry, a small server you ship (<a href="#sdk-localports">§7</a>). Read only. Xenon 5.5 and later.</td></tr>
+            <tr><td><code>localAsApp</code></td><td>No</td><td><code>true</code>, with <code>localPorts</code>: your WebSocket connects as an app, with no web origin, for a program that turns web pages away. The install window says so. Xenon 5.5.1 and later.</td></tr>
             <tr><td><code>userHosts</code></td><td>No</td><td>Up to 4 addresses <b>the user types in</b>, for servers you can't know in advance: a NAS, Docker, a printer (<a href="#sdk-network">§7</a>).</td></tr>
             <tr><td><code>hooks</code></td><td>No</td><td>Up to 8 hook ids a local app may push events to (<a href="#sdk-network">§7</a>).</td></tr>
             <tr><td><code>surface</code></td><td>No</td><td><code>"tile"</code> (default) or <code>"ambient"</code> for a fullscreen scene (<a href="#sdk-ambient">§10</a>).</td></tr>
@@ -1267,7 +1268,8 @@ parent.postMessage({ xenonSdk:1, type:<span class="tok-s">'socket'</span>, op:<s
 parent.postMessage({ xenonSdk:1, type:<span class="tok-s">'socket'</span>, op:<span class="tok-s">'send'</span>, id:3, socket:<span class="tok-s">'ls_…'</span>, data:<span class="tok-s">'{"subscribe":true}'</span> }, '*');</code></pre>
       </div>
       <ul>
-        <li>A read is <code>GET</code> with no body, <code>Accept</code> the one header you may set. A WebSocket takes short text (up to 1&nbsp;KB, one message a second), and up to 30 incoming messages a second reach you.</li>
+        <li>A read is <code>GET</code> with no body, <code>Accept</code> the one header you may set. A WebSocket takes short text (up to 8&nbsp;KB, 20 messages in 5 seconds), and up to 30 incoming messages a second reach you, each up to 1&nbsp;MB. Before Xenon 5.5.1: 1&nbsp;KB, one message a second, and 64&nbsp;KB coming in. <code>init.limits.socket</code> has the numbers.</li>
+        <li>A program that answers no gives <code>program_refused</code> with its <code>status</code>. Some let in apps and turn web pages away (status 403): declare <code>"localAsApp": true</code> for those, and the person reads it on the port's line when they install.</li>
         <li>Only ports from 1024 to 65535, up to 4. Xenon's own ports, and ports where one request can take over the PC (Docker, DevTools, adb, WinRM), are refused at install and at every request. So is a debugger on any port (Chrome or Edge DevTools, the Node inspector).</li>
         <li>Approving <code>hosts</code> never approves a port, and a new port in an update waits for the person's yes. A Store listing that uses <code>localPorts</code> names the program it reads.</li>
         <li>With <code>xenon-client.js</code>: <code>xenon.fetch('http://localhost:8111/state')</code> and <code>xenon.socket('ws://localhost:16329/')</code>.</li>

@@ -5348,6 +5348,7 @@ module.exports = {
   cw_perm_files: 'Pode ler neste PC:',
   cw_perm_local_ports: 'Pode ler um programa deste PC e enviar-lhe mensagens curtas:',
   cw_perm_local_port: 'porta {port}',
+  cw_perm_local_app: 'Liga-se como uma app, não como uma página web. Alguns programas só deixam entrar as apps: permite apenas para um programa que conheces',
   cw_stream_streamerbot: 'Estado e eventos do Streamer.bot',
   cw_stream_homeassistant: 'Estado dos dispositivos Home Assistant',
   cw_stream_tasks: 'A tua lista de tarefas',

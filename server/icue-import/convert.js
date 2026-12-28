@@ -8,7 +8,7 @@
 // The report lists everything that will not work, for the user to see before installing. Pure.
 
 const crypto = require('node:crypto');
-const { hostsOf, localPortsOf } = require('./hosts.js');
+const { hostsOf, localPortsOf, opensSocket } = require('./hosts.js');
 const { frameOf } = require('./frames.js');
 const { normalizeManifestFiles } = require('../widget-sdk/manifest-files.js');
 const { normalizeAssetRelPath } = require('../widget-sdk/package-assets.js');
@@ -165,7 +165,7 @@ function filesOf(permissions, report) {
   return files;
 }
 
-function xenonManifest(icue, id, need, options, hosts, files, localPorts) {
+function xenonManifest(icue, id, need, options, hosts, files, local) {
   const device = Array.isArray(icue.supported_devices) && icue.supported_devices[0];
   const size = device && SIZE_BY_DEVICE[device.type];
   const canvas = canvasOf(icue.supported_devices);
@@ -181,7 +181,7 @@ function xenonManifest(icue, id, need, options, hosts, files, localPorts) {
     ...(need.streams.length ? { streams: need.streams } : {}),
     ...(need.actions.length ? { actions: need.actions } : {}),
     ...(hosts.length ? { hosts } : {}),
-    ...(localPorts.length ? { localPorts } : {}),
+    ...local,
     ...(files.length ? { files } : {}),
     ...(options.length ? { options } : {}),
     ...(size ? { size } : {}),
@@ -243,6 +243,7 @@ function convertIcueWidget(input) {
   const need = readPlugins(icue, report);
   const hosts = hostsOf(icue.permissions, input.files, report);
   const localPorts = localPortsOf(icue.permissions, report);
+  const local = localPorts.length ? { localPorts, ...(opensSocket(input.files) ? { localAsApp: true } : {}) } : {};
   report.frame = frameOf(input.files, localPorts);
   const declared = filesOf(icue.permissions, report);
 
@@ -274,7 +275,7 @@ function convertIcueWidget(input) {
   if (options.some((o) => o.kind === 'place') && !need.streams.includes('weather')) need.streams.push('weather');
   // Reading files needs both the list and its consent, the `files` stream.
   if (declared.length && !need.streams.includes('files')) need.streams.push('files');
-  const manifest = { ...xenonManifest(icue, id, need, options, hosts, declared, localPorts), ...(storage.length ? { storage: true } : {}) };
+  const manifest = { ...xenonManifest(icue, id, need, options, hosts, declared, local), ...(storage.length ? { storage: true } : {}) };
   files.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'));
   const out = [...files].map(([relPath, bytes]) => ({ path: relPath, data: Buffer.from(bytes).toString('base64') }));
   return { ok: true, id, manifest, files: out, report };

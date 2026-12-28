@@ -100,7 +100,7 @@ function normalizeManifest(raw, folderId) {
   const version = cleanStr(raw.version, 20);
   if (version && !/^[0-9A-Za-z._-]+$/.test(version)) return { ok: false, reason: 'bad_version' };
   const actions = cleanList(raw.actions, Object.keys(SDK_ACTION_CATEGORIES), Object.keys(SDK_ACTION_CATEGORIES).length);
-  const net = normalizeNetwork(raw.hosts, raw.localPorts);
+  const net = normalizeNetwork(raw);
   if (!net.ok) return { ok: false, reason: net.reason };
   const userHosts = normalizeUserHosts(raw.userHosts);
   if (!userHosts.ok) return { ok: false, reason: 'bad_user_hosts' };
@@ -286,7 +286,7 @@ function normalizeManifest(raw, folderId) {
       streams: cleanList(raw.streams, SDK_STREAMS, SDK_STREAMS.length),
       actions,
       hosts: net.hosts,
-      localPorts: net.localPorts,
+      localPorts: net.localPorts, localAsApp: net.localAsApp,
       // Blanks the user fills in at approval time; the values live in the grant,
       // never in the package. resolveUserHosts turns the two into the extra
       // hosts this package may reach.

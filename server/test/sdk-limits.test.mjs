@@ -12,6 +12,7 @@ const require = createRequire(import.meta.url);
 const { SDK_LIMITS, limitFor } = require('../sdk-limits/limits.js');
 const sdkProxy = require('../sdk-proxy.js');
 const sdkStore = require('../store-catalog/sdk-store.js');
+const socketLimits = require('../widget-sdk/socket-limits.js');
 const sdkWidgets = require('../sdk-widgets.js');
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const SERVER = engineSource();
@@ -25,6 +26,10 @@ test('every number is the one the host enforces', () => {
   assert.equal(SDK_LIMITS.store.maxTotalBytes, sdkStore.STORE_MAX_TOTAL_BYTES);
   assert.equal(SDK_LIMITS.secrets.maxCount, sdkStore.SECRET_MAX_COUNT);
   assert.equal(SDK_LIMITS.secrets.maxValueBytes, sdkStore.SECRET_MAX_VALUE_BYTES);
+  assert.deepEqual(SDK_LIMITS.socket, {
+    maxMessageBytes: socketLimits.MESSAGE_MAX_BYTES, maxSendBytes: socketLimits.SEND_MAX_BYTES,
+    sendsPerWindow: socketLimits.SENDS_PER_WINDOW, sendWindowMs: socketLimits.SEND_WINDOW_MS,
+  });
   // The two enforced outside the module are pinned to it.
   const interval = Number(BRIDGE.match(/const FETCH_MIN_INTERVAL_MS = (\d+);/)[1]);
   assert.equal(SDK_LIMITS.fetch.minIntervalMs, interval);
@@ -65,5 +70,5 @@ test('the bridge keeps only the known groups and numbers', () => {
   assert.equal(hostLimits(null), null);
   assert.equal(hostLimits('4MB'), null);
   const odd = plain(hostLimits({ fetch: { maxResponseBytes: '4', maxInFlight: -1, timeoutMs: 5, extra: 9 }, other: { a: 1 } }));
-  assert.deepEqual(odd, { fetch: { timeoutMs: 5 }, store: {}, secrets: {} });
+  assert.deepEqual(odd, { fetch: { timeoutMs: 5 }, store: {}, secrets: {}, socket: {} });
 });

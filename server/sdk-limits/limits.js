@@ -8,6 +8,7 @@
 
 const sdkProxy = require('../sdk-proxy.js');
 const sdkStore = require('../store-catalog/sdk-store.js');
+const socketLimits = require('../widget-sdk/socket-limits.js');
 
 // The largest body a widget may SEND through /sdk/fetch.
 const FETCH_BODY_MAX_BYTES = 256 * 1024;
@@ -32,6 +33,13 @@ const SDK_LIMITS = Object.freeze({
   secrets: Object.freeze({
     maxCount: sdkStore.SECRET_MAX_COUNT,
     maxValueBytes: sdkStore.SECRET_MAX_VALUE_BYTES,
+  }),
+  // A WebSocket to a program on this PC (localPorts).
+  socket: Object.freeze({
+    maxMessageBytes: socketLimits.MESSAGE_MAX_BYTES,
+    maxSendBytes: socketLimits.SEND_MAX_BYTES,
+    sendsPerWindow: socketLimits.SENDS_PER_WINDOW,
+    sendWindowMs: socketLimits.SEND_WINDOW_MS,
   }),
 });
 

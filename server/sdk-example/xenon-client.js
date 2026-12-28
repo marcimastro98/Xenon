@@ -23,8 +23,8 @@
 //                                   (ws://localhost:<port>/..., the port in
 //                                   your manifest `localPorts`): { opened,
 //                                   on('message'|'close', fn), send(text),
-//                                   close() }; send takes short text, one
-//                                   message a second
+//                                   close() }; send takes short text and keeps
+//                                   to the pace of init.limits.socket
 //   xenon.store.get/set/delete/keys the persistent store (`"storage": true`)
 //   xenon.assetUrl(url)             an <img> src for a picture on a declared host
 //   xenon.ai(prompt, options)       a question to the AI the user chose for Bit
@@ -43,7 +43,8 @@
   if (window.xenon) return;
 
   const FETCH_GAP_MS = 1100;
-  const SOCKET_SEND_GAP_MS = 1100;
+  const SOCKET_SEND_GAP_MS = 1100;    // Xenon before init.limits.socket: one message a second
+  const SOCKET_WINDOW_MARGIN_MS = 250;
   const STORE_WRITE_GAP_MS = 140;
   const REPLY_TIMEOUT_MS = 30000;
   // An answer can take a while: a local model, or the user's Claude/ChatGPT plan.
@@ -110,7 +111,22 @@
   // The host answers one question per widget at a time ('busy' otherwise).
   const aiQueue = makeQueue(0);
   const writeQueue = makeQueue(STORE_WRITE_GAP_MS);
-  const socketQueue = makeQueue(SOCKET_SEND_GAP_MS);
+  const spacedSocketQueue = makeQueue(SOCKET_SEND_GAP_MS);
+  const socketSends = [];             // when the last messages left, oldest first
+  const burstSocketQueue = makeQueue(0);
+  // As many messages in a window as the host says it takes, one a second when it does not say.
+  function socketQueue(task) {
+    const limits = init && init.limits && init.limits.socket;
+    if (!limits || !limits.sendsPerWindow) return spacedSocketQueue(task);
+    return burstSocketQueue(async () => {
+      if (socketSends.length >= limits.sendsPerWindow) {
+        const free = socketSends.shift() + limits.sendWindowMs + SOCKET_WINDOW_MARGIN_MS - Date.now();
+        if (free > 0) await new Promise((r) => setTimeout(r, free));
+      }
+      socketSends.push(Date.now());
+      return task();
+    });
+  }
   const sockets = new Map();      // socket id -> the object socket() returned
 
   window.addEventListener('message', (e) => {

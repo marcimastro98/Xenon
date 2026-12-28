@@ -30,7 +30,8 @@ person's own dashboard, so you can see it run and fix it.
   hosts listed in the manifest. Size requests from `init.limits` (fetch, store and secret caps, Xenon 5.0+),
   never by probing or by a Xenon version. A program on this PC (a game's telemetry, a server the widget ships) is
   read by port: `"localPorts": [8111]`, then `fetch` to `http://localhost:8111/...` (GET, `Accept` only) or the
-  `socket` message for a WebSocket. Never put localhost in `hosts`. Read sdk_reference section "A program on this PC".
+  `socket` message for a WebSocket. Never put localhost in `hosts`. Only if the
+  program turns web pages away (`program_refused`, 403), add `"localAsApp": true` (Xenon 5.5.1+). Read sdk_reference section "A program on this PC".
 - Say `hello` first, then wait for `init` before reading data.
 - Where it lives is the author's choice. A page is the default. Only the top bar: a `badge`, `mini`,
   `topbarButton` or island part plus `"tile": false`, for a readout that would be an empty box on a tile (a battery

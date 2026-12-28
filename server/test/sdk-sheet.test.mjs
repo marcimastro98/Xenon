@@ -365,6 +365,16 @@ test('every capability is named, and a widget asking for one is never called Not
   }
 });
 
+test('a program on this PC is named by its port, and connecting to it as an app is said on the same line', () => {
+  const items = (over) => {
+    const { document, openPermDialog } = widgets();
+    openPermDialog(pkg({ localPorts: [8111], ...over }), null);
+    return Array.from(sheetOf(document, 'cw-perm-backdrop').querySelectorAll('.cw-perm-items li'), (n) => n.textContent);
+  };
+  assert.deepEqual(items({}), ['port 8111']);
+  assert.match(items({ localAsApp: true })[1], /^It connects as an app, not as a web page/);
+});
+
 test('a widget that asks for nothing is told so', () => {
   const { document, openPermDialog } = widgets();
   openPermDialog(pkg(), null);

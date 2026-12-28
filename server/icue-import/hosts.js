@@ -77,4 +77,10 @@ function localPortsOf(permissions, report) {
   return out;
 }
 
-module.exports = { hostsOf, localPortsOf };
+// Whether its own code opens a socket. iCUE let it reach that program its own way, and a program that
+// turns web pages away would turn away its Xenon copy too: the import then asks to connect as an app.
+function opensSocket(files) {
+  return files.some((f) => TEXT_RE.test(f.path) && /\bnew\s+(?:(?:window|self|globalThis)\.)?WebSocket\b/.test(codeOf(f)));
+}
+
+module.exports = { opensSocket, hostsOf, localPortsOf };

@@ -61,6 +61,7 @@ test('exceedsGrants says the same as the dashboard on a matrix of manifests', ()
     { deck: { handlers: [{ id: 'h1' }, { id: 'h2' }] } },
     { storage: true }, { secrets: true }, { island: true }, { islandDynamic: true }, { islandFull: true },
     { badge: true }, { badgeAction: true }, { mini: true }, { clipboard: true }, { accent: true }, { expand: true },
+    { ai: true }, { localAsApp: true },
   ];
   for (const g of grantSets) {
     const client = loadClientGrantNeedsReview(g);

@@ -43,6 +43,8 @@ function sdkGrantsFor(pkgId) {
     hosts: (g && Array.isArray(g.hosts)) ? g.hosts : [],
     // Ports of a program on this PC the person approved (localPorts), whole numbers only.
     localPorts: (g && Array.isArray(g.localPorts)) ? g.localPorts.filter(Number.isInteger) : [],
+    // Sockets to those programs opened as an app opens them (manifest localAsApp).
+    localAsApp: !!(g && g.localAsApp === true),
     // The files and folders the person approved, `kind:path` (routes-files.js reads only these).
     files: (g && Array.isArray(g.files)) ? g.files : [],
     hooks: (g && Array.isArray(g.hooks)) ? g.hooks : [],

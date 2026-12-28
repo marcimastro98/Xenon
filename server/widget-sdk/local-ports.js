@@ -55,14 +55,28 @@ function normalizeLocalPorts(raw) {
   return { ok: true, ports };
 }
 
-// Judged as a listener may read it: percent-decoded, `\` and repeated slashes as one `/`. A path that
-// does not decode, or climbs with `.` or `..`, is refused too: no program needs one.
+// A path as a listener may read it: percent-decoded, `\` and repeated slashes as one `/`; null when it
+// does not decode.
+function plainPath(path) {
+  try { return decodeURIComponent(String(path || '').split(/[?#]/)[0]).replace(/[\\/]+/g, '/'); } catch { return null; }
+}
+
+// A path that does not decode, or climbs with `.` or `..`, is refused too: no program needs one.
 /** @param {string} path the request's path and query */
 function debuggerPath(path) {
-  let plain;
-  try { plain = decodeURIComponent(String(path || '').split(/[?#]/)[0]); } catch { return true; }
-  plain = plain.replace(/[\\/]+/g, '/');
+  const plain = plainPath(path);
+  if (plain === null) return true;
   return DEBUGGER_PATH_RE.test(plain) || /\/\.{1,2}(?:\/|$)/.test(plain);
+}
+
+// Where a browser under test takes commands over a socket (WebDriver BiDi, Firefox's remote agent). It
+// turns away an unknown web origin by itself, so it is refused here only to a socket that carries none.
+// `/wd/hub` is where Selenium's older servers put the same paths.
+const BROWSER_CONTROL_PATH_RE = /^(?:\/wd\/hub)?\/session(?:\/|$)/i;
+
+/** @param {string} path the request's path and query */
+function browserControlPath(path) {
+  return BROWSER_CONTROL_PATH_RE.test(plainPath(path) ?? '/session');
 }
 
 /** @param {string} body what the listener answered on DEBUGGER_VERSION_PATH */
@@ -80,5 +94,5 @@ function answersAsXenon(headers) {
 
 module.exports = {
   MAX_LOCAL_PORTS, MIN_LOCAL_PORT, DANGEROUS_LOCAL_PORTS, XENON_PORTS, XENON_FRAME_ANCESTORS,
-  DEBUGGER_VERSION_PATH, localPortRefusal, normalizeLocalPorts, answersAsXenon, answersAsDebugger, debuggerPath,
+  DEBUGGER_VERSION_PATH, localPortRefusal, normalizeLocalPorts, answersAsXenon, answersAsDebugger, debuggerPath, browserControlPath,
 };

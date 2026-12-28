@@ -322,6 +322,9 @@ test('convert: a grant of this PC with a port reads that program, a refused port
   const res = convertIcueWidget({ files, bridge: Buffer.from('//b'), net: Buffer.from('//n') });
   assert.ok(res.ok);
   assert.deepEqual(res.manifest.localPorts, [8111, 16329]);
+  assert.equal(res.manifest.localAsApp, undefined, 'it only fetches: nothing more to ask');
+  const live = convertIcueWidget({ files: [files[0], { path: 'index.html', bytes: Buffer.from(page) }, { path: 'app.js', bytes: Buffer.from('const s = new WebSocket("ws://127.0.0.1:16329/");') }], bridge: Buffer.from('//b'), net: Buffer.from('//n') });
+  assert.equal(live.manifest.localAsApp, true, 'it opens a socket: the import asks to connect as an app');
   assert.equal(res.manifest.hosts, undefined, 'this PC is never a host');
   assert.deepEqual(res.report.network, ['localhost:9222', 'localhost']);
   assert.ok(res.files.some((f) => f.path === 'xenon-icue/net.js'), 'the widget gets its fetch and WebSocket over the host');

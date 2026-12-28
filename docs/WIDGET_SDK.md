@@ -151,7 +151,8 @@ window) does not report errors or pictures yet.
 | `tile` | no | `false` → the widget **lives only in the top bar** (or on Deck keys): it is never offered or placed as a dashboard tile or a widget on the screen, and runs in a hidden service frame instead (`background` is implied). Use it when a tile would only be an empty box, such as a badge that shows device batteries. Honoured only with a capability that runs without a tile (`badge`, `mini`, `topbarButton`, `island: { "dynamic" | "full": true }`, `deck.handlers`), otherwise ignored, so a widget always has somewhere to run. Leave it out (or `true`) for a widget that may also sit on a page. Three choices: page only (no bar capability), bar only (`"tile": false`), both (a bar capability + `"background": true`). A tile already on a page from an older version says where the widget went. Older Xenon ignores the key and still lets it be placed. (v5.3) |
 | `actions` | no | Action categories you request: `media`, `volume`, `audioDevice`, `mic`, `lighting`, `chroma`, `wavelink`, `voicemeeter`, `sonar`, `spotify`, `steam`, `obs`, `discord`, `homeassistant`, `twitch`, `youtube`, `youtubePlayer`, `streamerbot`, `url`, `browser`, `watch`, `tasks`, `soundboard`. *Capability reference* below is generated from the code and is the list that cannot go stale. |
 | `hosts` | no | Up to 8 exact hostnames the widget may reach **through the host-mediated fetch proxy** (see *Network*). Loopback/link-local names are rejected at install time. |
-| `localPorts` | no | Up to 4 ports of **a program on this PC** the widget may read through the host (a game's telemetry, a small server your widget ships): whole numbers from 1024 to 65535, no host name. Read only (GET, or a WebSocket you send short text on). Xenon's own ports and ports where one request can take over the PC are refused. Its own line in the install window. See *A program on this PC*. (next version) |
+| `localPorts` | no | Up to 4 ports of **a program on this PC** the widget may read through the host (a game's telemetry, a small server your widget ships): whole numbers from 1024 to 65535, no host name. Read only (GET, or a WebSocket you send short text on). Xenon's own ports and ports where one request can take over the PC are refused. Its own line in the install window. See *A program on this PC*. (v5.5) |
+| `localAsApp` | no | `true`, with `localPorts` → your WebSocket to that program connects **as an app**, with no web origin, for a program that turns web pages away (`program_refused`, status 403). The install window says so. See *A program on this PC*. (v5.5.1) |
 | `userHosts` | no | Up to 4 addresses **the user types in**, for servers you can't know in advance (a NAS, Docker, a printer). Each is `{ id, label, scope }` — `id` (`^[a-z0-9][a-z0-9-]{0,40}$`) is what you read the value back under, `label` (≤ 60 chars) is the text above the field, `scope` is `"private"` (default — LAN only) or `"any"`. See *User-supplied addresses*. |
 | `hooks` | no | Up to 8 hook ids (`^[a-z0-9][a-z0-9-]{0,40}$`) the widget may receive local webhook events on (see *Local webhooks*). |
 | `deck` | no | Deck contributions: up to 8 `actions` (macros of ≤ 10 steps, each step restricted to the same low-risk action set as `actions`), up to 8 `states` the widget publishes, and up to 8 `handlers` — Deck keys answered by your own code, with up to 4 declared params each (see *Deck integration* and *Handler actions*). |
@@ -382,7 +383,9 @@ than the manifest requested):
     fetch:   { maxResponseBytes: 4194304, maxRequestBytes: 262144, minIntervalMs: 1000,
                maxInFlight: 2, timeoutMs: 20000 },
     store:   { maxKeys: 128, maxValueBytes: 16384, maxTotalBytes: 262144 },
-    secrets: { maxCount: 16, maxValueBytes: 4096 }
+    secrets: { maxCount: 16, maxValueBytes: 4096 },
+    // A WebSocket to a program on this PC (v5.5.1; before: 64 KB in, 1 KB out, one message a second).
+    socket:  { maxMessageBytes: 1048576, maxSendBytes: 8192, sendsPerWindow: 20, sendWindowMs: 5000 }
   },
   theme:  {
     appearance: 'dark'|'light',
@@ -3862,7 +3865,7 @@ never read `init.limits` can still step down and try again.
 To poll an API, simply `setInterval` + `fetch` in your widget — data streams and
 your visibility already gate how often you actually run.
 
-### 6a. A program on this PC — `localPorts` (next version)
+### 6a. A program on this PC — `localPorts` (v5.5)
 
 Some data comes from a program on the same PC: a game's telemetry
 (`http://localhost:8111`), a small music server your widget ships, a local
@@ -3901,17 +3904,30 @@ Rules (enforced by the engine against your manifest and the person's approval):
   plain `http://` or `ws://`. Approving `hosts` never approves a port.
 - Read only: `GET`, no body, and `Accept` is the one header you may set
   (`local_read_only`, `bad_headers` otherwise); Xenon adds only its own `User-Agent`. No secrets are added.
-- A WebSocket takes text of at most 1 KB, one message a second
-  (`rate_limited`), at most 4 open per widget; up to 30 incoming messages a
-  second reach you, the rest are dropped. It closes when your widget leaves
-  the page, when the person pauses or removes your widget, and when Xenon stops.
+- A WebSocket takes text of at most 8 KB (`bad_message`), 20 messages in any
+  5 seconds (`rate_limited`), at most 4 open per widget. What the program sends
+  reaches you in order, up to 1 MB a message and 30 messages a second; the rest
+  are dropped, and a larger message closes the socket (`message_too_big`). It
+  closes when your widget leaves the page, when the person pauses or removes your
+  widget, and when Xenon stops. The numbers are in `init.limits.socket`; before
+  v5.5.1, where it is absent, they were 64 KB in, 1 KB out and one message a second.
+  `xenon-client.js` paces your sends for you.
+- A socket that does not open says why: `program_refused` with the HTTP `status`
+  when the program answered no, `connect_failed` when nothing answered (v5.5.1;
+  `connect_failed` for both before).
 - Refused at install and at every request: ports below 1024, Xenon's own ports,
   and ports where one request can take over the PC (Docker 2375/2376, adb 5037,
   WinRM 5985/5986, DevTools 9222, the Node inspector 9229). A program that
   answers as Xenon is never sent your request (`blocked_address`), and neither is
   a debugger on any port (Chrome or Edge DevTools, the Node inspector): a listener
   that answers `/json/version` as one is refused, and so are `/json` and
-  `/devtools` paths. A socket carries `Origin: null`, the origin your frame has.
+  `/devtools` paths.
+- A socket carries `Origin: null`, the origin your frame has. Some programs let in
+  apps and turn away every web page: with one of those you get `program_refused`
+  and status 403. Declare `"localAsApp": true` and your sockets carry no origin,
+  as an app's do (v5.5.1). The install window says it on the port's line, so ask only
+  when the program needs it, and name the program in your listing. Such a socket is
+  also refused on `/session` paths, where a browser takes commands.
 - On a paired phone the request still runs on the PC: it is the PC's program.
 - A new port in an update waits for the person's approval, like any new
   permission. A Store listing that uses `localPorts` must name the program.

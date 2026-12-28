@@ -193,3 +193,36 @@ test('a socket to a program on this PC: opened by the host, messages to its own 
   assert.equal(closed, true);
   assert.equal((await s.send('x')).error, 'not_open');
 });
+
+// Sends as the host answers them; says how many left before the clock moved.
+async function burst(init, count) {
+  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1000000 });
+  try {
+    const c = load();
+    c.fromHost({ type: 'init', pkgId: 'vis', ...init });
+    const s = c.xenon.socket('ws://localhost:16329/');
+    const answered = new Set();
+    const answer = async () => {
+      for (let i = 0; i < 40; i++) {
+        await flush();
+        for (const m of c.sent) if (m.type === 'socket' && !answered.has(m.id)) { answered.add(m.id); c.fromHost({ type: 'socket_result', id: m.id, ok: true, socket: 'ls_1' }); }
+      }
+    };
+    await answer();
+    for (let i = 0; i < count; i++) s.send(String(i));
+    const sent = () => c.sent.filter((m) => m.op === 'send').map((m) => m.data);
+    await answer();
+    const atOnce = sent();
+    mock.timers.tick(5250);
+    await answer();
+    return { atOnce, later: sent() };
+  } finally { mock.timers.reset(); }
+}
+
+test('socket sends leave together up to what the host takes, and one at a time on a Xenon that does not say', async () => {
+  const numbered = (n) => Array.from({ length: n }, (_, i) => String(i));
+  const now = await burst({ limits: { socket: { sendsPerWindow: 20, sendWindowMs: 5000 } } }, 22);
+  assert.deepEqual(now.atOnce, numbered(20));
+  assert.deepEqual(now.later, numbered(22));
+  assert.deepEqual((await burst({}, 3)).atOnce, ['0'], 'Xenon 5.5.0 took one a second');
+});

@@ -37,6 +37,8 @@ function manifestWith(localPorts, id = 'wt0') {
 test('manifest: localPorts is kept, refused ports refuse the package', () => {
   assert.deepEqual(manifestWith([8111]).localPorts, [8111]);
   assert.deepEqual(manifestWith(undefined).localPorts, []);
+  const asApp = (localPorts, localAsApp) => sdk.normalizeManifest({ api: 1, name: 'WT', localPorts, localAsApp }, 'wt0').manifest.localAsApp;
+  assert.deepEqual([asApp([8111], true), asApp([8111], 'yes'), asApp([], true)], [true, false, false], 'only with a port to use it on');
   assert.equal(sdk.normalizeManifest({ api: 1, name: 'X', localPorts: [9222] }, 'x0').reason, 'refused_local_port');
   assert.equal(sdk.normalizeManifest({ api: 1, name: 'X', localPorts: ['8111'] }, 'x0').reason, 'bad_local_ports');
 });

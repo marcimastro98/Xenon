@@ -65,12 +65,14 @@ function normalizeHosts(raw) {
 }
 
 // Where a widget may reach: internet hosts by name, and a program on this PC by its port only.
-function normalizeNetwork(rawHosts, rawLocalPorts) {
-  const hosts = normalizeHosts(rawHosts);
+// `localAsApp`: its sockets to those programs carry no web origin, as an app's do (local-sockets.js).
+// The install window says so, since a program may trust an app where it turns a web page away.
+function normalizeNetwork(raw) {
+  const hosts = normalizeHosts(raw.hosts);
   if (!hosts.ok) return { ok: false, reason: hosts.thisPc ? 'loopback_host' : 'bad_hosts' };
-  const local = normalizeLocalPorts(rawLocalPorts);
+  const local = normalizeLocalPorts(raw.localPorts);
   if (!local.ok) return { ok: false, reason: local.reason };
-  return { ok: true, hosts: hosts.hosts, localPorts: local.ports };
+  return { ok: true, hosts: hosts.hosts, localPorts: local.ports, localAsApp: raw.localAsApp === true && local.ports.length > 0 };
 }
 
 // userHosts: NAMED BLANKS the user fills in at approval time. The author cannot

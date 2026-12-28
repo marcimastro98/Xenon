@@ -88,6 +88,7 @@ function normalizeSdkWidgets(value) {
         ai: g.ai === true,
         accent: g.accent === true,
         expand: g.expand === true,
+        localAsApp: g.localAsApp === true,
         userHosts: normalizeSdkUserHosts(g.userHosts),
       };
       // The shared store the user approved (manifest `storageGroup`; '' for the

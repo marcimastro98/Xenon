@@ -8,6 +8,10 @@
   'use strict';
 
   const GAP_MS = 1050;        // the host takes one fetch a second per widget
+  // A socket takes this many messages in this time (widget-sdk/socket-limits.js, and a little more
+  // time, for the trip there).
+  const SENDS_PER_WINDOW = 20;
+  const SEND_WINDOW_MS = 5250;
   const RETRIES = 3;          // a call refused as too soon is sent again, not failed
   const HEADER_RE = /^(accept|accept-language|content-type|authorization|x-[a-z0-9-]+)$/i;
   const NULL_BODY = [101, 204, 205, 304];
@@ -168,7 +172,7 @@
   window.XMLHttpRequest = XenonXhr;
 
   // The WebSocket a widget opens to a program on this PC, held by the host: what the program sends
-  // arrives as `message` events; the widget sends short text, spaced to the host's one a second.
+  // arrives as `message` events; the widget sends short text, at the pace the host takes.
   const sockets = new Map();     // open request id or socket id -> XenonSocket
   function onSocketMessage(m) {
     const s = sockets.get(m.type === 'socket_result' ? m.id : m.socket);
@@ -185,7 +189,7 @@
       this.extensions = '';
       this.bufferedAmount = 0;
       this._out = [];
-      this._sentAt = 0;
+      this._sends = [];
       const id = `ws${nextId++}`;
       const parsed = new URL(this.url);
       if (parsed.protocol !== 'ws:' || !THIS_PC.includes(parsed.hostname)) { setTimeout(() => this._closed('refused'), 0); return; }
@@ -212,10 +216,11 @@
       this._flushTimer = setTimeout(() => {
         this._flushTimer = 0;
         if (this.readyState !== 1) return;
-        this._sentAt = Date.now();
+        this._sends.push(Date.now());
+        if (this._sends.length > SENDS_PER_WINDOW) this._sends.shift();
         post({ type: 'socket', op: 'send', id: `${this._id}-s`, socket: this._id, data: this._out.shift() });
         this._flush();
-      }, Math.max(0, this._sentAt + GAP_MS - Date.now()));
+      }, this._sends.length < SENDS_PER_WINDOW ? 0 : Math.max(0, this._sends[0] + SEND_WINDOW_MS - Date.now()));
     }
 
     _host(m) {

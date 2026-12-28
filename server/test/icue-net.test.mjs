@@ -5,8 +5,10 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
+const { SENDS_PER_WINDOW } = createRequire(import.meta.url)('../widget-sdk/socket-limits.js');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const NET = fs.readFileSync(path.join(here, '..', 'sdk-example', 'icue-net.js'), 'utf8');
 
@@ -87,7 +89,7 @@ test('fetch to a program on this PC carries only Accept', async () => {
   assert.deepEqual({ ...f.posted[0].headers }, { accept: 'application/json' });
 });
 
-test('WebSocket to a program on this PC: opened by the host, messages in, text out spaced, closed', async () => {
+test('WebSocket to a program on this PC: opened by the host, messages in, text out, closed', async () => {
   const f = frame();
   const ws = new f.win.WebSocket('ws://localhost:16329/');
   const seen = [];
@@ -101,10 +103,11 @@ test('WebSocket to a program on this PC: opened by the host, messages in, text o
   assert.equal(ws.readyState, 1);
   f.host({ type: 'socket_event', socket: 'ls_1', event: 'message', data: '{"bars":[3]}' });
   f.host({ type: 'socket_event', socket: 'ls_2', event: 'message', data: 'not mine' });
-  ws.send('sub');
-  ws.send('again');
-  await until(() => f.posted.filter((m) => m.op === 'send').length === 1);
-  assert.equal(f.posted.filter((m) => m.op === 'send').length, 1, 'the second waits for the gap');
+  for (let i = 0; i < SENDS_PER_WINDOW + 1; i++) ws.send(String(i));
+  const sent = () => f.posted.filter((m) => m.op === 'send').map((m) => m.data);
+  await until(() => sent().length === SENDS_PER_WINDOW);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.deepEqual(sent(), Array.from({ length: SENDS_PER_WINDOW }, (_, i) => String(i)), 'in order, and one more waits for the host');
   f.host({ type: 'socket_event', socket: 'ls_1', event: 'close', reason: 'closed' });
   assert.deepEqual(seen, ['open', 'msg {"bars":[3]}', 'close 1000']);
   assert.equal(ws.readyState, 3);

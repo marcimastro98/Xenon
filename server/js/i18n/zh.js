@@ -5449,6 +5449,7 @@ module.exports = {
   cw_perm_files: '可以读取此电脑上的：',
   cw_perm_local_ports: '可以读取此电脑上的一个程序，并向它发送简短消息：',
   cw_perm_local_port: '端口 {port}',
+  cw_perm_local_app: '它以应用而不是网页的身份连接。有些程序只允许应用连接：请只对你了解的程序允许',
   cw_stream_streamerbot: 'Streamer.bot 状态和事件',
   cw_stream_homeassistant: 'Home Assistant 设备状态',
   cw_stream_tasks: '你的任务清单',
