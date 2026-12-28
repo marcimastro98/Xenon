@@ -8,6 +8,7 @@ const remoteActions = require('../paired/remote-actions.js');
 const { readDeckStore } = require('../deck/store-read.js');
 const aiLocal = require('./ai-local.js');
 const { aiLangName } = require('./prompt-language.js');
+const { HONEST_AI } = require('./who-answers.js');
 const { localServerOneShot } = require('./local-server-one-shot.js');
 const aiOpenai = require('./ai-openai.js');
 const aiAnthropic = require('./ai-anthropic.js');
@@ -177,7 +178,7 @@ const branches = {
       const screens = await listScreens();
       const primary = screens.find(s => s.primary) || screens[0];
       const shot = await captureScreenshot(primary);
-      const sysText = 'You are Xenon\'s Game Companion, shown to the user while they play (on a second screen, or as a card over the game). You receive a live screenshot of their game.';
+      const sysText = 'You are Xenon\'s Game Companion, shown to the user while they play (on a second screen, or as a card over the game). You receive a live screenshot of their game.' + HONEST_AI;
       const task = question
         ? `The user asks: «${question}». Answer their question, grounded in what you see on screen. Reply in ${langName}: short plain sentences, no markdown, no preamble.`
         : `Identify the game and the current in-game situation, then give ONE concrete, immediately useful tip (strategy, mechanic, objective, build…). Reply in ${langName}: 2-3 short plain sentences, no markdown, no preamble. If the screen is clearly not a game, briefly say what you see instead.`;

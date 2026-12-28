@@ -3952,7 +3952,7 @@ module.exports = {
   settings_ai_edge_glow_why_wayland: 'Deze desktop laat apps niet over andere vensters tekenen (GNOME op Wayland), dus hier kan de rand niet oplichten. Het werkt in een X11-sessie, of op KDE Plasma, Sway en Hyprland met de bibliotheek gtk-layer-shell geïnstalleerd.',
   settings_ai_edge_glow_why_compositor: 'De oplichtende rand heeft een compositor nodig voor transparantie, en hier draait er geen.',
   settings_ai_memory: 'Persoonlijk geheugen',
-  settings_ai_memory_hint: 'Xenon onthoudt nuttige details over jou (naam, hardware, voorkeuren, teams) tussen sessies. Alles blijft lokaal, op je pc.',
+  settings_ai_memory_hint: 'Xenon onthoudt nuttige details over jou (naam, hardware, voorkeuren, teams) tussen sessies. Ze staan op je pc en gaan met je vragen mee naar de AI die je hebt gekozen.',
   settings_ai_memory_empty: 'Xenon onthoudt nog niets. Vraag het om iets te onthouden en het verschijnt hier.',
   settings_ai_memory_clear: 'Geheugen wissen',
   settings_ai_memory_forget: 'Vergeten',
@@ -7303,7 +7303,7 @@ module.exports = {
   xc_chip_topup: 'Kopen',
   xc_chip_buy: 'Vonken kopen',
   xc_chip_title: 'Nog {n} Vonken, de credits van Xenon. Tik om er meer te kopen.',
-  xai_provider_hint: 'Wie antwoordt als je Bit typt of spreekt',
+  xai_provider_hint: 'Wie antwoordt als je Bit typt of spreekt. Het is een AI: ben je jonger dan 18, vraag het dan eerst aan je ouders.',
   xai_gemini_setup: 'Maak een gratis sleutel op aistudio.google.com',
   xai_key_privacy: 'De sleutel blijft op deze pc.',
   xai_balance_unit: 'Vonken',
@@ -9240,4 +9240,5 @@ module.exports = {
   sparks_pack_terms: 'Terugbetaling binnen 14 dagen',
   sparks_shop_from: 'vanaf {price}',
   mybit_deck: 'Ook op het Deck, onder de toetsen',
+  ai_not_person: 'Een AI, geen mens',
 };

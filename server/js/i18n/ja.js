@@ -3955,7 +3955,7 @@ module.exports = {
   settings_ai_edge_glow_why_wayland: 'このデスクトップでは、アプリが他のウィンドウの上に描画できません（Wayland の GNOME）。そのため、ここでは縁を光らせられません。X11 セッション、または gtk-layer-shell ライブラリを入れた KDE Plasma、Sway、Hyprland で動作します。',
   settings_ai_edge_glow_why_compositor: '光る縁には透過のためのコンポジタが必要ですが、ここでは動作していません。',
   settings_ai_memory: 'パーソナルメモリ',
-  settings_ai_memory_hint: 'Xenonがセッションをまたいであなたに関する役立つ情報（名前、ハードウェア、好み、チーム）を記憶します。すべてこのPC内にローカル保存されます。',
+  settings_ai_memory_hint: 'Xenonがセッションをまたいであなたに関する役立つ情報（名前、ハードウェア、好み、チーム）を記憶します。情報はこのPCに保存され、質問と一緒に、選んだAIへ送られます。',
   settings_ai_memory_empty: 'Xenonはまだ何も記憶していません。何かを覚えるよう頼むと、ここに表示されます。',
   settings_ai_memory_clear: 'メモリを消去',
   settings_ai_memory_forget: '忘れる',
@@ -7307,7 +7307,7 @@ module.exports = {
   xc_chip_topup: '購入',
   xc_chip_buy: 'スパークを購入',
   xc_chip_title: 'Xenon のクレジット、スパークが残り {n}。タップして買い足す。',
-  xai_provider_hint: 'Bit に書いたり話したりしたときに答えるところ',
+  xai_provider_hint: 'Bit に書いたり話したりしたときに答えるところ。答えるのは AI です。18 歳未満の方は、先に保護者に確認してください。',
   xai_gemini_setup: 'aistudio.google.com で無料のキーを作成',
   xai_key_privacy: 'キーはこの PC にだけ保存されます。',
   xai_balance_unit: 'スパーク',
@@ -9236,4 +9236,5 @@ module.exports = {
   sparks_pack_terms: '14日以内なら返金できます',
   sparks_shop_from: '{price}から',
   mybit_deck: 'Deckのキーの下にも表示する',
+  ai_not_person: '人ではなく AI です',
 };

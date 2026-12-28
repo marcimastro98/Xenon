@@ -40,6 +40,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Leaving a Discord call takes a longer press.** The Leave key of the Discord tile now fills up while you hold it, for about half a second, so a stray touch no longer drops you from the call. A Deck key still leaves at once.
 
 ### ✨ Changed
+- **Bit says that an AI answers.** Next to its name in the chat, while you talk to it and in the game card you now read: An AI, not a person. It never says it has feelings, and if someone writes that they may hurt themselves it tells them who to call. In Settings → Bit there is a line for those under 18, and Personal memory now says that what it remembers goes with your questions to the AI you chose.
 - **The first start has fewer steps.** The keys that open the Xenon menu are shown only to those who put widgets on the screen, and each answer leads straight to its own next step.
 - **Edit dashboard is calmer the first time.** While Bit takes you to your first widget, only the buttons you need stay bright. The rest comes back as soon as you have added it.
 - **The page your phone opens to connect is new.** It is in your language, has one key, Connect, and says what to do when the code has expired.

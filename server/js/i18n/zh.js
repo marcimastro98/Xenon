@@ -3955,7 +3955,7 @@ module.exports = {
   settings_ai_edge_glow_why_wayland: '此桌面不允许应用在其他窗口上方绘制（Wayland 上的 GNOME），因此这里无法点亮边缘。它可在 X11 会话中使用，或在安装了 gtk-layer-shell 库的 KDE Plasma、Sway 和 Hyprland 上使用。',
   settings_ai_edge_glow_why_compositor: '发光边缘需要合成器来实现透明效果，但这里没有正在运行的合成器。',
   settings_ai_memory: '个人记忆',
-  settings_ai_memory_hint: 'Xenon 会跨会话记住关于你的有用信息（姓名、硬件、偏好、球队）。所有数据都保存在本机本地。',
+  settings_ai_memory_hint: 'Xenon 会跨会话记住关于你的有用信息（姓名、硬件、偏好、球队）。这些信息保存在本机，并随你的问题一起发送给你选择的 AI。',
   settings_ai_memory_empty: 'Xenon 还没有记住任何内容。让它记住一些事情，就会显示在这里。',
   settings_ai_memory_clear: '清空记忆',
   settings_ai_memory_forget: '忘记',
@@ -7307,7 +7307,7 @@ module.exports = {
   xc_chip_topup: '购买',
   xc_chip_buy: '购买火花',
   xc_chip_title: '还剩 {n} 火花，也就是 Xenon 的点数。点按购买更多。',
-  xai_provider_hint: '你给 Bit 打字或说话时由谁回答',
+  xai_provider_hint: '你给 Bit 打字或说话时由谁回答。回答的是 AI：未满 18 岁请先问过父母。',
   xai_gemini_setup: '在 aistudio.google.com 创建免费密钥',
   xai_key_privacy: '密钥只保存在这台电脑上。',
   xai_balance_unit: '火花',
@@ -9236,4 +9236,5 @@ module.exports = {
   sparks_pack_terms: '14 天内可退款',
   sparks_shop_from: '{price}起',
   mybit_deck: '也显示在 Deck 的按键下方',
+  ai_not_person: '是 AI，不是真人',
 };

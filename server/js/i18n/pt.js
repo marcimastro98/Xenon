@@ -3908,7 +3908,7 @@ module.exports = {
   settings_ai_edge_glow_why_wayland: 'Este ambiente não deixa as apps desenharem sobre as outras janelas (GNOME no Wayland), por isso aqui a borda não pode acender. Funciona numa sessão X11, ou no KDE Plasma, Sway e Hyprland com a biblioteca gtk-layer-shell instalada.',
   settings_ai_edge_glow_why_compositor: 'A borda luminosa precisa de um compositor para a transparência, e aqui não há nenhum ativo.',
   settings_ai_memory: 'Memória pessoal',
-  settings_ai_memory_hint: 'O Xenon lembra-se de detalhes úteis sobre ti (nome, hardware, preferências, equipas) entre sessões. Tudo fica local, no teu PC.',
+  settings_ai_memory_hint: 'O Xenon lembra-se de detalhes úteis sobre ti (nome, hardware, preferências, equipas) entre sessões. Ficam no teu PC e seguem com as tuas perguntas para a IA que escolheste.',
   settings_ai_memory_empty: 'O Xenon ainda não se lembra de nada. Pede-lhe para se lembrar de algo e aparecerá aqui.',
   settings_ai_memory_clear: 'Limpar memória',
   settings_ai_memory_forget: 'Esquecer',
@@ -7197,7 +7197,7 @@ module.exports = {
   xc_chip_topup: 'Comprar',
   xc_chip_buy: 'Comprar Faíscas',
   xc_chip_title: 'Restam {n} Faíscas, os créditos do Xenon. Toca para comprar mais.',
-  xai_provider_hint: 'Quem responde quando escreves ou falas com o Bit',
+  xai_provider_hint: 'Quem responde quando escreves ou falas com o Bit. É uma IA: se és menor de idade, pede primeiro autorização aos teus pais.',
   xai_gemini_setup: 'Cria uma chave grátis em aistudio.google.com',
   xai_key_privacy: 'A chave fica neste PC.',
   xai_balance_unit: 'Faíscas',
@@ -9134,4 +9134,5 @@ module.exports = {
   sparks_pack_terms: 'Reembolso em 14 dias',
   sparks_shop_from: 'a partir de {price}',
   mybit_deck: 'Também no Deck, sob as teclas',
+  ai_not_person: 'Uma IA, não uma pessoa',
 };

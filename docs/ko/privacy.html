@@ -136,7 +136,7 @@
         <!-- xenon:crumbs --><nav class="xc" aria-label="이동 경로"><ol><li><a href="/ko/" data-xl="home">홈</a></li><li><a href="/ko/privacy.html" aria-current="page" data-xl="f.privacy">개인정보</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/ko/"},{"@type":"ListItem","position":2,"name":"개인정보","item":"https://xenon-app.com/ko/privacy.html"}]}</script><!-- /xenon:crumbs -->
         <h1 id="pg-h" data-i18n="pv.h1">개인정보 처리방침</h1>
         <p class="lede" data-i18n="pv.lede">Xenon 앱은 사용자의 PC에서 실행되고 데이터도 그 PC에 저장합니다. 이 웹사이트는 그것과 별개이며 적용되는 규칙도 다릅니다. 이 페이지는 둘을 나누어, 각각이 무엇을 보내고 무엇을 저장하는지 설명합니다.</p>
-        <p class="updated" data-i18n="pv.updated">최종 수정: 2026년 12월 18일</p>
+        <p class="updated" data-i18n="pv.updated">최종 수정: 2026년 12월 28일</p>
       </div>
       <svg class="pg-bit" viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/><path class="bf" d="M2 4h1v2H2zM5 4h1v2H5zM2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/></svg>
     </div>
@@ -153,6 +153,7 @@
       <a href="#questions" data-i18n="pv.ask.h">Xenon이 할 수 있는 질문</a>
       <a href="#pass-trial" data-i18n="pv.trial.h">패스 7일 체험</a>
       <a href="#sparks" data-i18n="pv.sparks.h">스파크</a>
+      <a href="#ai" data-i18n="pv.ai.h">Bit와 AI</a>
       <a href="#bit" data-i18n="pv.bit.h">내 Bit</a>
       <a href="#home" data-i18n="pv.home.h">내 집: 카메라와 집 기록</a>
       <a href="#submit" data-i18n="pv.submit.h">Store에 작품 보내기</a>
@@ -376,6 +377,13 @@
     <p data-i18n="pv.sparks.p3">Bit가 스파크로 동작할 때는 내 코드로 허브에서 세션을 열고, 그 뒤에는 최대 30일 동안 유효한 세션 토큰만 오갑니다. Bit에게 요청한 내용과 Bit가 만든 것은 허브를 거쳐 Claude 모델을 운영하는 Anthropic으로, Anthropic의 약관에 따라 전달됩니다. 허브는 그 내용을 저장하지 않습니다. 답변마다 모델, 토큰 수, 비용, 월만 기록해 스파크를 계산합니다.</p>
     <p data-i18n="pv.sparks.p4">PC에서는 스파크 코드가 후원자 코드처럼 앱 데이터 폴더의 sparks-code.json에 저장되며, 페어링한 기기로 전달되는 설정에는 절대 들어가지 않습니다. 같은 PC에 후원자 코드도 있으면 스파크는 한 번 그쪽으로 옮겨지고 스파크 코드는 지워집니다.</p>
     <p data-i18n="pv.sparks.p5">새 설치는 Bit에게 처음 말을 걸 때 이메일 없이 체험 스파크 30개를 받습니다. 이 한 번의 요청에서 앱은 후원자 코드에 쓰는 것과 같은 설치 해시를 허브로 보내고, 허브는 설치마다 한 번만 받도록 이를 보관합니다. 또한 한 네트워크가 받을 수 있는 수를 제한하기 위해 네트워크 주소의 키 기반 해시를 30일 동안 보관한 뒤 삭제합니다. 주소 자체는 저장하지 않습니다. 체험 스파크는 Bit에서만 쓸 수 있고 7일 후 끝나며 후원자 코드로 옮겨지지 않습니다. 그 후 앱은 해당 코드를 잊습니다.</p>
+
+    <h2 id="ai" data-i18n="pv.ai.h">Bit와 AI</h2>
+    <p data-i18n="pv.ai.who">Bit에게 글을 쓰거나 말을 걸면 사람이 아니라 AI가 답해요. 앱은 답이 나오는 곳, 곧 채팅과 음성, 게임 카드에 그렇게 표시해요. 어떤 AI가 답할지는 설정의 Bit에서 고르고, 거기서 Bit와 AI를 끌 수도 있어요.</p>
+    <p data-i18n-html="pv.ai.memory">개인 메모리가 켜져 있으면 Bit는 이름, 하드웨어, 응원하는 팀처럼 내가 말해 준 짧은 정보를 PC의 앱 데이터 폴더에 있는 <code>ai-memory.json</code>에 보관해요. 이 정보는 AI가 쓸 수 있도록 질문과 함께 내가 고른 AI로 가요. 설정에서 읽거나 지우거나 메모리를 끌 수 있어요.</p>
+    <p data-i18n-html="pv.ai.help">누군가 스스로를 해칠지도 모른다고 쓰거나 어떤 사람이 위험하다고 쓰면, AI는 그것을 무엇보다 먼저 다루도록 지시받아요. 조심스럽게 답하고, 지금 위험하다면 현지 긴급 번호로 전화하라고 말하고, 나라별 무료 상담 전화를 모아 둔 <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a>을 알려 줘요. 방법은 절대 설명하지 않도록 지시받아요. Bit는 의사도 상담 전화도 아니고 AI는 틀릴 수 있어요. 나나 주변 사람이 위험하다면 전화하세요.</p>
+    <p data-i18n="pv.ai.count">저는 대화를 볼 수 없어서 이런 일이 얼마나 자주 일어나는지 모르고, 공개할 숫자도 없어요.</p>
+    <p data-i18n="pv.ai.age">AI는 일부 미성년자에게 맞지 않을 수 있어요. 18세 미만이라면 쓰기 전에 부모님께 물어보세요. 이탈리아에서는 14세 미만이면 법에 따라 부모의 동의가 필요해요.</p>
 
     <h2 id="bit" data-i18n="pv.bit.h">내 Bit</h2>
     <p data-i18n="pv.bit.hatch">Xenon을 설치할 때마다 자기만의 Bit를 부화시킬 수 있습니다. Bit를 부화시키면 앱은 후원자 허브에 생김새를 정하는 시드와 번호를 요청합니다. 앱이 보내는 것은 Bit 전용으로 만든 설치의 단방향 해시(평가나 후원자 코드에 쓰는 해시와 연결할 수 없습니다)와, 이 설치가 Bit가 생기기 전부터 있었는지 여부입니다. 한 네트워크에서 부화할 수 있는 Bit 수를 제한하기 위해, 허브는 네트워크 주소의 키 기반 해시를 30일 동안 보관한 뒤 삭제합니다. 주소 자체는 저장하지 않습니다.</p>

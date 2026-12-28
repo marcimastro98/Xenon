@@ -136,7 +136,7 @@
         <!-- xenon:crumbs --><nav class="xc" aria-label="Percorso"><ol><li><a href="/it/" data-xl="home">Home</a></li><li><a href="/it/privacy.html" aria-current="page" data-xl="f.privacy">Privacy</a></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xenon","item":"https://xenon-app.com/it/"},{"@type":"ListItem","position":2,"name":"Privacy","item":"https://xenon-app.com/it/privacy.html"}]}</script><!-- /xenon:crumbs -->
         <h1 id="pg-h" data-i18n="pv.h1">Informativa sulla privacy</h1>
         <p class="lede" data-i18n="pv.lede">L'app Xenon gira sul tuo PC e tiene lì i suoi dati. Questo sito è un'altra cosa, con regole diverse. Questa pagina tiene separate le due parti e spiega cosa invia e cosa conserva ciascuna.</p>
-        <p class="updated" data-i18n="pv.updated">Ultimo aggiornamento: 18 dicembre 2026</p>
+        <p class="updated" data-i18n="pv.updated">Ultimo aggiornamento: 28 dicembre 2026</p>
       </div>
       <svg class="pg-bit" viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/><path class="bf" d="M2 4h1v2H2zM5 4h1v2H5zM2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/></svg>
     </div>
@@ -153,6 +153,7 @@
       <a href="#questions" data-i18n="pv.ask.h">Le domande che Xenon può farti</a>
       <a href="#pass-trial" data-i18n="pv.trial.h">La prova di 7 giorni del pass</a>
       <a href="#sparks" data-i18n="pv.sparks.h">Le Scintille</a>
+      <a href="#ai" data-i18n="pv.ai.h">Bit e l'AI</a>
       <a href="#bit" data-i18n="pv.bit.h">Il tuo Bit</a>
       <a href="#home" data-i18n="pv.home.h">La tua casa: telecamere e registro di casa</a>
       <a href="#submit" data-i18n="pv.submit.h">Inviare qualcosa allo Store</a>
@@ -376,6 +377,13 @@
     <p data-i18n="pv.sparks.p3">Quando Bit usa le Scintille, il tuo codice apre una sessione sull'hub, e da lì in poi viaggia solo un token di sessione, valido al massimo 30 giorni. Quello che chiedi a Bit, e quello che Bit crea, passa dall'hub ad Anthropic, che fa girare i modelli Claude, secondo i termini di Anthropic. L'hub non lo conserva: per ogni risposta tiene il modello, il numero di token, quanto è costata e il mese, per contare le tue Scintille.</p>
     <p data-i18n="pv.sparks.p4">Sul tuo PC il codice Scintille resta in sparks-code.json, nella cartella dati dell'app, come il codice supporter, e mai nelle impostazioni che viaggiano verso i dispositivi abbinati. Se lo stesso PC ha anche un codice supporter, le Scintille vengono spostate su quello una volta e il codice Scintille viene dimenticato.</p>
     <p data-i18n="pv.sparks.p5">Una nuova installazione riceve 30 Scintille di prova, senza email, la prima volta che scrivi a Bit. Solo per quella richiesta l'app manda all'hub lo stesso hash dell'installazione usato per i codici supporter, e l'hub lo conserva perché ogni installazione le riceva una volta sola. L'hub conserva anche per 30 giorni un hash con chiave del tuo indirizzo di rete, per limitare quante ne può ricevere una stessa rete, e poi lo cancella. L'indirizzo in sé non viene salvato. Le Scintille di prova valgono solo per Bit, finiscono dopo 7 giorni e non passano su un codice supporter; dopo, l'app dimentica il loro codice.</p>
+
+    <h2 id="ai" data-i18n="pv.ai.h">Bit e l'AI</h2>
+    <p data-i18n="pv.ai.who">Quando scrivi o parli a Bit ti risponde un'AI, non una persona. L'app lo dice dove arrivano le risposte: nella chat, a voce e nella scheda dei giochi. Quale AI risponde lo scegli in Impostazioni, sotto Bit, e lì puoi anche spegnere Bit e l'AI.</p>
+    <p data-i18n-html="pv.ai.memory">Con la Memoria personale accesa, Bit tiene brevi informazioni che gli hai detto, come il tuo nome, il tuo hardware o le squadre che segui, in <code>ai-memory.json</code>, nella cartella dati dell'app sul tuo PC. Vanno insieme alle tue domande all'AI che hai scelto, perché possa usarle. In Impostazioni puoi leggerle, cancellarle o spegnere la memoria.</p>
+    <p data-i18n-html="pv.ai.help">Se qualcuno scrive che potrebbe farsi del male, o che una persona è in pericolo, l'AI ha l'istruzione di metterlo davanti a tutto: rispondere con cura, dire di chiamare il numero di emergenza se il pericolo è adesso e dare <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a>, che elenca linee di ascolto gratuite paese per paese. Ha l'istruzione di non spiegare mai come farlo. Bit non è un medico né una linea di ascolto, e un'AI può sbagliare: se tu o qualcuno vicino a te è in pericolo, chiama.</p>
+    <p data-i18n="pv.ai.count">Le tue conversazioni non le vedo, quindi non so quante volte succede e non ho un numero da pubblicare.</p>
+    <p data-i18n="pv.ai.age">Un'AI può non essere adatta ad alcuni minori. Se hai meno di 18 anni, chiedi a un genitore prima di usarla; in Italia, sotto i 14 anni, la legge chiede il consenso di un genitore.</p>
 
     <h2 id="bit" data-i18n="pv.bit.h">Il tuo Bit</h2>
     <p data-i18n="pv.bit.hatch">Ogni installazione di Xenon può far nascere il suo Bit. Quando fai nascere il tuo, l'app chiede all'hub dei supporter il suo seme, che decide il suo aspetto, e il suo numero. L'app manda un hash unidirezionale dell'installazione fatto solo per Bit, che non si può collegare agli hash usati per i voti o per i codici supporter, e se questa installazione c'era già prima dei Bit. Per limitare quanti Bit possono nascere da una stessa rete, l'hub conserva per 30 giorni un hash con chiave del tuo indirizzo di rete e poi lo cancella. L'indirizzo in sé non viene salvato.</p>

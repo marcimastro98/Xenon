@@ -96,17 +96,15 @@ body.ai-voice-mode.ai-voice-ambient .ai-voice-reply {
   max-height: calc(30vh * var(--xe-vp, 1));
 }
 body.ai-voice-mode.ai-voice-ambient .ai-voice-reply.ai-voice-reply-long { font-size: 15px; }
+body.ai-voice-mode.ai-voice-ambient .ai-voice-foot { flex: none; gap: 2px; max-width: 34%; text-align: right; }
 body.ai-voice-mode.ai-voice-ambient .ai-voice-hint {
-  flex: none;
-  max-width: 34%;
   font-size: 13px;
   letter-spacing: 0;
   color: rgba(255, 255, 255, .66);
-  text-align: right;
 }
 @media (max-width: 520px) {
   body.ai-voice-mode.ai-voice-ambient .ai-voice-stage { flex-wrap: wrap; }
   body.ai-voice-mode.ai-voice-ambient .ai-voice-words { flex-basis: calc(100% - 56px); }
-  body.ai-voice-mode.ai-voice-ambient .ai-voice-hint { max-width: none; width: 100%; text-align: left; }
+  body.ai-voice-mode.ai-voice-ambient .ai-voice-foot { max-width: none; width: 100%; text-align: left; }
 }
 body.ai-voice-mode.ai-voice-ambient .ai-header { text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }

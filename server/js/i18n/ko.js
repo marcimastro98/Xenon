@@ -3955,7 +3955,7 @@ module.exports = {
   settings_ai_edge_glow_why_wayland: '이 데스크톱은 앱이 다른 창 위에 그리는 것을 허용하지 않아(Wayland의 GNOME) 여기서는 테두리가 빛날 수 없습니다. X11 세션이나, gtk-layer-shell 라이브러리가 설치된 KDE Plasma, Sway, Hyprland에서 작동합니다.',
   settings_ai_edge_glow_why_compositor: '빛나는 테두리는 투명도를 위해 컴포지터가 필요하지만, 여기에는 실행 중인 컴포지터가 없습니다.',
   settings_ai_memory: '개인 메모리',
-  settings_ai_memory_hint: 'Xenon이 세션 간에 사용자에 대한 유용한 정보(이름, 하드웨어, 선호도, 팀)를 기억합니다. 모든 데이터는 이 PC에 로컬로 저장됩니다.',
+  settings_ai_memory_hint: 'Xenon이 세션 간에 사용자에 대한 유용한 정보(이름, 하드웨어, 선호도, 팀)를 기억합니다. 이 정보는 PC에 저장되며, 질문과 함께 선택한 AI로 전송됩니다.',
   settings_ai_memory_empty: 'Xenon이 아직 기억하는 것이 없습니다. 무언가를 기억하라고 요청하면 여기에 표시됩니다.',
   settings_ai_memory_clear: '메모리 지우기',
   settings_ai_memory_forget: '잊기',
@@ -7307,7 +7307,7 @@ module.exports = {
   xc_chip_topup: '구매',
   xc_chip_buy: '스파크 구매',
   xc_chip_title: 'Xenon의 크레딧인 스파크가 {n}개 남았어요. 탭해서 더 구매하세요.',
-  xai_provider_hint: 'Bit에게 쓰거나 말할 때 답하는 곳',
+  xai_provider_hint: 'Bit에게 쓰거나 말할 때 답하는 곳. 답하는 것은 AI입니다. 18세 미만이라면 먼저 부모님께 물어보세요.',
   xai_gemini_setup: 'aistudio.google.com에서 무료 키 만들기',
   xai_key_privacy: '키는 이 PC에만 저장됩니다.',
   xai_balance_unit: '스파크',
@@ -9236,4 +9236,5 @@ module.exports = {
   sparks_pack_terms: '14일 이내 환불',
   sparks_shop_from: '{price}부터',
   mybit_deck: 'Deck의 키 아래에도 표시',
+  ai_not_person: '사람이 아닌 AI입니다',
 };
