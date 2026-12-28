@@ -78,6 +78,6 @@ test('a restore is read like any save, and a section that is no pump setting is 
 
 test('the engine puts the pumps in the backup and gives them back', () => {
   const server = engineSource();
-  assert.match(server, /pump: await require\('\.\/pump-screen\/index\.js'\)\.backup\.save\(\)\.catch\(\(\) => null\),/);
+  assert.match(server, /pump: await part\('pump', \(\) => require\('\.\/pump-screen\/index\.js'\)\.backup\.save\(\), null\),/);
   assert.match(server, /if \(d\.pump && typeof d\.pump === 'object'\) await apply\('pump', \(\) => require\('\.\/pump-screen\/index\.js'\)\.backup\.restore\(d\.pump\)\);/);
 });
