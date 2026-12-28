@@ -40,11 +40,13 @@ test('the ticket says the same words in the app, on the home and in the catalog'
     assert.equal(catalog[l]['trial.try'], app.trial_try_btn, l);
     assert.equal(inside('small', home[l]['sup.trial']), app.trial_try_terms, l);
     assert.equal(catalog[l]['trial.terms'], app.trial_try_terms, l);
-    assert.equal(catalog[l]['plan.unit'], inside('small', home[l]['tier.month.price']), l);
-    assert.equal(catalog[l]['plan.renews'], home[l]['tier.month.what'], l);
+    assert.equal(catalog[l]['plan.unit'], inside('small', home[l]['tier.3.price']), l);
+    const either = app.support_sheet_either.replace('{year}', '{year} USD').replace('{month}', '{month} USD');
+    assert.equal(catalog[l]['plan.price'], either, l);
+    assert.match(catalog[l]['plan.or'], /\{month\} USD/, `${l} names the monthly plan too`);
   }
   for (const words of [home.en['sup.pass'], inside('b', home.en['sup.trial']), inside('small', home.en['sup.trial']),
-    home.en['tier.month.what'], catalog.en['plan.packs'], catalog.en['plan.keep'], catalog.en['trial.what'], catalog.en['trial.go']]) {
+    catalog.en['plan.or'].replace('{month}', SUPPORT_PRICES.monthly), catalog.en['plan.packs'], catalog.en['plan.keep'], catalog.en['trial.what'], catalog.en['trial.go']]) {
     assert.ok(seo.includes(words), `the item pages say "${words}"`);
   }
 });
@@ -55,9 +57,9 @@ test('the prices are the app\'s, written one way', () => {
     assert.ok(home[l]['tier.month.price'].startsWith(`${monthly} ${currency} `), l);
     assert.ok(home[l]['tier.3.price'].startsWith(`${yearly} ${currency} `), l);
   }
-  assert.ok(catalogPage.includes(`const MEMBER_USD = ${monthly};`));
-  assert.ok(seo.includes(`<small>${monthly} ${currency} a month</small>`));
-  assert.ok(seo.includes(`'${monthly} ${currency}', 'a month'`));
+  assert.ok(catalogPage.includes(`const YEAR_USD = ${yearly}, MONTH_USD = ${monthly};`));
+  assert.ok(seo.includes(`<small>${yearly} ${currency} a year or ${monthly} ${currency} a month</small>`));
+  assert.ok(seo.includes(`'${yearly} ${currency}', 'a year'`));
 });
 
 test('the ticket holds in a narrow card and asks nothing of the window', () => {

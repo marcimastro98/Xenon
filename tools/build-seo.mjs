@@ -445,7 +445,7 @@ function entryPage(e, indexable, live = []) {
       steps.push(`<a href="${esc(safeReserve(limited.reserveUrl))}" rel="noopener">Reserve a copy on Discord</a>. ` +
         `Discord verifies your account and sends you a personal access code.`);
     } else if (locked) {
-      steps.push(`<a href="${SUPPORT}" target="_blank" rel="noopener">Become a supporter</a>, 5 USD a month, ` +
+      steps.push(`<a href="${SUPPORT}" target="_blank" rel="noopener">Become a supporter</a>, 50 USD a year or 5 USD a month, ` +
         `and you get a personal code.`);
       steps.push(`<a href="${inCatalog}">Open ${esc(e.name)} in the catalog</a> and unlock it with your ` +
         `code. One code unlocks it on up to three machines.`);
@@ -471,7 +471,7 @@ function entryPage(e, indexable, live = []) {
   facts.push(['Needs', e.appVersionMin ? `Xenon ${esc(e.appVersionMin)} or later` : 'Any recent Xenon']);
   facts.push(['Runs on', 'Windows, macOS and Linux, on any screen: a monitor, a Xeneon Edge, ' +
     'a tablet or a paired phone']);
-  facts.push(['Price', limited ? 'Reserved on Discord' : locked ? 'Included for supporters, 5 USD a month' : 'Free']);
+  facts.push(['Price', limited ? 'Reserved on Discord' : locked ? 'Included for supporters, 50 USD a year or 5 USD a month' : 'Free']);
   if (published) facts.push(['Added', esc(published)]);
   if (modified && modified !== published) facts.push(['Updated', esc(modified)]);
   if (Array.isArray(e.tags) && e.tags.length) facts.push(['Tags', e.tags.map((t) => '#' + esc(t)).join(' ')]);

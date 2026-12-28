@@ -155,8 +155,8 @@ test('supporters see the prices in USD beside the names', () => {
 test('three plans, the year in front, renewals said aloud', () => {
   const s = section('support');
   const cards = [...s.matchAll(/<a class="tier( pick)?" href="([^"]+)"[^>]*data-track-location="([^"]+)"/g)];
-  assert.deepEqual(cards.map((m) => m[3]), ['tier_month', 'tier_year', 'tier_pass']);
-  assert.deepEqual(cards.map((m) => Boolean(m[1])), [false, true, false], 'the year is the one marked');
+  assert.deepEqual(cards.map((m) => m[3]), ['tier_year', 'tier_month', 'tier_pass']);
+  assert.deepEqual(cards.map((m) => Boolean(m[1])), [true, false, false], 'the year is the one marked');
   assert.match(cards[0][2], /\/membership$/);
   assert.match(cards[1][2], /\/membership$/);
   assert.doesNotMatch(cards[2][2], /membership/, 'the pass is a one-off payment');

@@ -507,7 +507,7 @@ iCUE's embedded WebView can reject some MP4 files even when they play fine in Ch
 
 **If this saved you some time:** Xenon is free and made by one developer, with no ads and no investors. Supporters pay for the code-signing certificate, the domain and the servers.
 
-<p align="center"><a href="https://www.buymeacoffee.com/marcimastro98/membership"><img src="docs/images/readme/supporter-pass.png" width="830" alt="Supporter pass, 5 USD a month: a new pack every month, 300 Sparks every month, and what you unlock stays yours. Become a supporter"></a></p>
+<p align="center"><a href="https://www.buymeacoffee.com/marcimastro98/membership"><img src="docs/images/readme/supporter-pass.png" width="830" alt="Supporter pass, 50 USD a year or 5 USD a month: a new pack every month, 300 Sparks every month, and what you unlock stays yours. Become a supporter"></a></p>
 
 Not sure yet? [Try it free for 7 days](https://xenon-supporter-hub.xenonedge.workers.dev/trial), once per PC. No card, and it ends by itself.
 

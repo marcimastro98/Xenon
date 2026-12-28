@@ -20,7 +20,7 @@ export function readmeWords() {
   const { en } = readCatalogTable(readFileSync(path.join(DOCS_DIR, 'catalog', 'index.html'), 'utf8'));
   return {
     name: en['plan.name'], facts: [en['plan.packs'], en['plan.sparks'].replace('{n}', '300'), en['plan.keep']],
-    price: `${SUPPORT_PRICES.monthly} ${SUPPORT_PRICES.currency}`, unit: en['plan.unit'], what: en['plan.renews'], go: en['sec.supporters_join'],
+    price: `${SUPPORT_PRICES.yearly} ${SUPPORT_PRICES.currency}`, unit: en['plan.unit'], what: en['plan.or'].replace('{month}', SUPPORT_PRICES.monthly), go: en['sec.supporters_join'],
   };
 }
 

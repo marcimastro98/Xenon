@@ -84,7 +84,7 @@ test('the block sits after the supporters one, once, and links out safely', () =
 });
 
 test('the Sparks strings are in all 7 site languages, placeholders kept, no dash', () => {
-  const PH = { 'sp.amount': ['{n}'], 'sp.gift': ['{n}'], 'plan.price': ['{usd}'], 'plan.sparks': ['{n}'] };
+  const PH = { 'sp.amount': ['{n}'], 'sp.gift': ['{n}'], 'plan.price': ['{year}', '{month}'], 'plan.or': ['{month}'], 'plan.sparks': ['{n}'] };
   const keys = Object.keys(I18N.en).filter((k) => /^(sp|plan|trial)\./.test(k));
   assert.equal(keys.length, 25);
   for (const gone of ['sp.sub_t', 'sp.sub_d', 'sp.cost', 'sp.widgets', 'sec.supporters_sub']) assert.equal(I18N.en[gone], undefined, gone + ' is unused');

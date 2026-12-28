@@ -221,7 +221,7 @@ test('a locked entry says what the plan costs on its key, and what it buys as a 
   const value = (key) => [...page.matchAll(new RegExp(`'${key.replace(/\./g, '\\.')}': '((?:[^'\\\\]|\\\\.)*)'`, 'g'))].map((m) => m[1]);
   const prices = value('plan.price');
   assert.equal(prices.length, 7);
-  for (const price of prices) assert.ok(price.includes('{usd}') && price.includes('USD'), price);
+  for (const price of prices) assert.ok(price.indexOf('{year} USD') >= 0 && price.indexOf('{year}') < price.indexOf('{month}'), price);
   assert.match(page, /twoLine\(joinLink\('catalog_detail'\), 'dt-support', T\('sec\.supporters_join'\), planPrice\(\)\)/);
   // A sentence of three perks read as small print: a list with a mark of its own does not.
   for (const key of ['plan.sparks', 'plan.packs', 'plan.keep']) assert.equal(value(key).length, 7, key);

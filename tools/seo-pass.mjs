@@ -2,7 +2,7 @@
 // opens, and the ticket at the end of its page. The home and the catalog draw the same one
 // (docs/pass.css); server/test/site-pass.test.mjs holds the words and the prices of the three together.
 
-// Five USD a month is sold on the membership page, not on the one-off coffee page.
+// Both plans are sold on the membership page, not on the one-off coffee page.
 export const SUPPORT = 'https://www.buymeacoffee.com/marcimastro98/membership';
 const TRIAL = 'https://xenon-supporter-hub.xenonedge.workers.dev/trial';
 // The Sparks a supporter's pass gets each month (MONTHLY in the app's js/store-supporters/sparks-store.js).
@@ -15,7 +15,7 @@ export const SPARKS_MONTHLY = 300;
  * @param {boolean} tryIt the free week opens it (trial-covers.mjs)
  */
 export function passKeys(inCatalog, tryIt) {
-  const join = `<a class="pg-key two-line" href="${SUPPORT}" target="_blank" rel="noopener" data-track="coffee_click" data-track-location="catalog_item"><span>Become a supporter</span><small>5 USD a month</small></a>`;
+  const join = `<a class="pg-key two-line" href="${SUPPORT}" target="_blank" rel="noopener" data-track="coffee_click" data-track-location="catalog_item"><span>Become a supporter</span><small>50 USD a year or 5 USD a month</small></a>`;
   if (!tryIt) {
     return { buttons: join + `<a class="pg-alt" href="${inCatalog}">I have a code</a>`, note: 'Included for supporters. What you unlock stays yours.' };
   }
@@ -49,7 +49,7 @@ export function ticket(tryIt) {
       </div>
     </div>
     <div class="tiers">
-${[stub(' pick', SUPPORT, 'coffee_click', '5 USD', 'a month', 'Renews every month. Cancel any time.', 'Become a supporter'),
+${[stub(' pick', SUPPORT, 'coffee_click', '50 USD', 'a year', 'Or 5 USD a month. Both renew until you cancel.', 'Become a supporter'),
     tryIt ? stub('', TRIAL, 'trial_click', '7 days', 'free', 'The supporter drops, once per PC. No card, and it ends by itself.', 'Try it free') : '',
   ].filter(Boolean).join('\n')}
     </div>
