@@ -1,8 +1,6 @@
 // One chat turn paid with Xenon credits: each round goes through the supporter hub, which
 // charges it.
 
-const freeWeek = require('../welcome-trial/free-week.js');
-
 // The lines of the function stood in handleRequest of server/server.js, under `if (provider ===
 // 'xenon')`, and are written here as they were, indentation included. The function is handed
 // what they read of that function and of the file.
@@ -22,7 +20,7 @@ async function chatWithXenon(context) {
         const SYS_XLATE = (langName ? ` Tool results (especially web_search) may be written in English; ALWAYS translate and write your final answer in ${langName}, never copy the English text verbatim.` : '');
         const systemText = SYS_BASE.slice(SYS_NOW.length) + ((isVoice || hasAudio) ? SYS_VOICE : SYS_TEXT) + SYS_LANG + SYS_XLATE;
         try {
-          const week = await aiXenon.onWelcome(DATA_DIR) ? await freeWeek.turn(DATA_DIR, { trial: () => aiXenon.onWelcome(DATA_DIR) }) : null;
+          const week = await aiXenon.freeWeekTurn(DATA_DIR);
           const guarded = (name, args, go) => (week ? week.run(name, args, go) : go());
           const result = await aiXenon.chat({
             dataDir: DATA_DIR, model: settings && settings.xenonModel, effort: settings && settings.xenonEffort, geminiTools: AI_TOOLS,

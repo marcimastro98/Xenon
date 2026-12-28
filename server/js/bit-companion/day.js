@@ -41,7 +41,7 @@
   function words() {
     return window.BitDayWords?.words(now(), {
       t, locale: t('locale'),
-      fahrenheit: window.CustomWidgetHostSays?.hwTempUnit() === 'f', remote: !!window.__xenonRemote,
+      fahrenheit: typeof hwTempIsF === 'function' && hwTempIsF(), remote: !!window.__xenonRemote,
       appName: prettyAppName,
     }) || null;
   }

@@ -248,6 +248,12 @@ async function onWelcome(dataDir) {
   } catch { return false; }              // no hub, no answer either: the turn itself says why
 }
 
+// The rules of the free week for one turn of the chat (welcome-trial/free-week.js); null for whoever pays.
+async function freeWeekTurn(dataDir) {
+  const trial = () => onWelcome(dataDir);
+  return await trial() ? freeWeek.turn(dataDir, { trial }) : null;
+}
+
 module.exports = {
   MODELS,
   DEFAULT_MODEL,
@@ -263,6 +269,7 @@ module.exports = {
   chat,
   oneShot,
   onWelcome,
+  freeWeekTurn,
   hasCode,
   HELPER_MODEL_ID,
   SPARKS_PER_USD,

@@ -31,7 +31,7 @@ test('every tool and group a note names is one the AI has', () => {
 });
 
 test('it rides beside the time of day, never inside the person\'s words', () => {
-  const server = readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  const server = engineSource();
   assert.match(server, /const SYS_NOW = `Current date and time: .*\$\{require\('\.\/ai\/offered-questions\.js'\)\.noteOf\(aiBody\.offered, isRemote\)\}`;/);
   const send = readFileSync(new URL('../js/ai/send-message.js', import.meta.url), 'utf8');
   assert.match(send, /\.\.\.\(offered \? \{ offered \} : \{\}\),/);
