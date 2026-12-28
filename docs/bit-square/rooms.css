@@ -1,0 +1,164 @@
+/* The rooms under the Bit square (bit.html): one goes down through the earth into the shop, the nest and the way
+   out. Each room has the colours of its own walls, so it looks the same in the site's light and dark theme.
+   The earth between them is drawn by under.js. */
+/* The page ends in the ground: no strip of paper before the site's footer. */
+.xf { margin-top: 0; }
+.rm-all { overflow: clip; background: #34182f; --focus: #ffffff; }
+.rm-all :is(button, a):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.rm-earth { display: block; width: 100%; height: 144px; image-rendering: pixelated; }
+.rm-earth.is-deep { height: 184px; }
+.rm { scroll-margin-top: calc(64px + var(--strip-h, 0px)); }
+.rm h2 { font: 800 clamp(36px, 3.8vw, 58px)/1.04 var(--display); text-wrap: balance; }
+.rm h3 { font: 700 20px/1.2 var(--display); }
+.rm h2:focus-visible { outline: none; } /* the keyboard is only brought here, as on the card's name */
+.rm-keys { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ── the shop ── */
+.rm-shop { --wood: #5b3018; --edge: #a8683a; --ink: #3a1626; --focus: var(--ink); display: grid; grid-template-columns: 376px minmax(0, 1fr); gap: 24px 40px; padding-block: 12px 40px; background: #f2c48a repeating-linear-gradient(90deg, transparent 0 92px, #e8b577 92px 96px); color: var(--ink); }
+.rm-head { grid-column: 1 / -1; display: grid; gap: 6px; }
+.rm .rm-head p { font-size: 19px; font-weight: 500; text-wrap: pretty; }
+
+/* The Bit and what it all costs stay in view while one goes through the shelves. */
+.rm-side { position: sticky; top: calc(84px + var(--strip-h, 0px)); align-self: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.rm-fit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.rm-mirror { position: relative; display: grid; align-items: end; justify-items: center; height: clamp(170px, 100vh - 460px, 400px); container-type: size; border: 8px solid var(--wood); }
+#sq-fit-room { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+#sq-fit { position: relative; width: min(92cqw, 92cqh); aspect-ratio: 18 / 17; margin-bottom: 8px; cursor: pointer; }
+#sq-fit svg { display: block; width: 100%; height: 100%; }
+.rm-fit-words { display: grid; align-content: start; gap: 2px; min-height: 76px; }
+.rm-fit-words b { font: 700 22px/1.2 var(--display); overflow-wrap: anywhere; }
+.rm-shop .rm-more .sq-key { background: var(--ink); color: #fff3e2; }
+
+.rm-shelves { display: grid; gap: 28px; min-width: 0; scroll-margin-top: calc(80px + var(--strip-h, 0px)); }
+.rm-shelf { --u: 8px; min-width: 0; }
+.rm-shelf ul { display: grid; grid-template-rows: auto auto auto; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); }
+.rm-shelf :is(li, .rm-item) { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
+.rm-item { width: 100%; padding: 0; border: 0; background: none; color: #fff3e2; font: inherit; text-align: center; cursor: pointer; touch-action: manipulation; }
+.rm-item-pic { display: grid; align-items: end; justify-items: center; padding: 12px 4px 0; }
+.rm-item-pic canvas { display: block; width: 150px; max-width: 100%; image-rendering: pixelated; }
+.rm-item-pic svg { display: block; width: calc(var(--wide) * var(--u)); max-width: 100%; height: auto; transition: transform 0.12s steps(3); }
+.rm-item b { padding: 10px 5px 2px; background: var(--wood); border-top: 6px solid var(--edge); font: 600 15px/1.2 var(--sans); word-break: auto-phrase; }
+.rm-item b:lang(ja) { overflow-wrap: anywhere; }
+.rm-price { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 4px 9px; background: var(--wood); color: #ffd75e; font: 700 16px/1.2 var(--display); font-variant-numeric: tabular-nums; }
+.rm-price img { width: 14px; height: 14px; }
+@media (hover: hover) { .rm-item:hover .rm-item-pic svg { transform: translateY(-6px); } .rm-item:hover b { text-decoration: underline; text-underline-offset: 3px; } }
+.rm-all .rm-item:focus-visible { outline-offset: -3px; }
+/* Taken off the shelf: the Bit has it on, its place stays. */
+.rm-item[aria-pressed="true"] .rm-item-pic svg { opacity: 0.22; transform: none; }
+.rm-item[aria-pressed="true"] :is(b, .rm-price) { background: var(--ink); }
+
+.rm-shelf.is-gold { --wood: #ffd75e; --edge: #fff0b8; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: 1fr auto auto; gap: 6px 32px; }
+.rm-shelf.is-gold h3 { align-self: end; font-size: 26px; }
+.rm-shelf.is-gold p { text-wrap: pretty; }
+.rm-shelf.is-gold .sq-key { justify-self: start; margin-top: 8px; background: var(--ink); color: #fff3e2; }
+.rm-shelf.is-gold ul { grid-column: 2; grid-row: 1 / 4; }
+.rm-shelf.is-gold .rm-item :is(b, .rm-price) { color: #3a1626; }
+.rm-shelf.is-gold .rm-item[aria-pressed="true"] :is(b, .rm-price) { color: #ffd75e; }
+/* What costs nothing: two shelves, smaller things. */
+.rm-shelf.is-free { --u: 6px; }
+.rm-shelf.is-free p { margin: 2px 0 4px; }
+.rm-shelf.is-free ul { grid-template-rows: none; grid-template-columns: repeat(9, minmax(min-content, 1fr)); grid-auto-flow: row; row-gap: 10px; }
+.rm-shelf.is-free :is(li, .rm-item) { grid-row: span 2; }
+.rm-shelf.is-free .rm-item b { padding: 8px 2px 10px; font-size: 14px; }
+.rm-shelf.is-free .rm-price { display: none; }
+
+.rm-till { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-top: 6px solid var(--edge); background: var(--wood); color: #fff3e2; --focus: #ffffff; }
+.rm-total { display: flex; align-items: center; gap: 6px; font: 700 16px/1 var(--display); }
+.rm-total b { color: #ffd75e; font: 800 32px/1 var(--display); font-variant-numeric: tabular-nums; }
+.rm-total img { width: 24px; height: 24px; }
+.rm-till .sq-key { padding-inline: 14px; }
+.sq-key:disabled { opacity: 0.45; cursor: default; }
+.rm-more { display: grid; gap: 14px; }
+#sq-bill-why { min-height: 2.9em; text-wrap: pretty; }
+
+/* ── the nest ── */
+.rm-nest { --bit-text: #f4fbf9; --bit-muted: #b7d3d0; --bit-line: #2d6069; --focus: #ffffff; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.25fr); grid-template-rows: auto 1fr; gap: 16px clamp(28px, 5vw, 80px); padding-block: 8px 24px; background: #17414a; color: var(--bit-text); }
+.rm-nest h2 { grid-column: 2; }
+.rm-egg-side { grid-column: 1; grid-row: 1 / 3; display: grid; align-content: start; justify-items: center; gap: 18px; }
+.rm-egg { position: relative; display: grid; place-items: end center; width: min(100%, 512px); aspect-ratio: 64 / 48; }
+/* The rays behind who hatches. */
+.rm-egg::before { content: ""; position: absolute; inset: -4% 4% 14%; background: repeating-conic-gradient(from 7deg at 50% 60%, #235a63 0 15deg, #17414a 15deg 30deg); clip-path: ellipse(50% 50%); }
+#sq-nest { position: relative; width: 100%; aspect-ratio: 64 / 40; image-rendering: pixelated; transform-origin: 50% 88%; }
+#sq-egg { position: absolute; left: 32%; bottom: 14%; width: 36%; height: 52%; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+#sq-hatched { position: absolute; left: 50%; bottom: 15%; width: 58%; translate: -50%; cursor: pointer; }
+#sq-hatched svg { display: block; width: 100%; height: auto; }
+.rm-nest-words { display: grid; align-content: space-between; gap: 20px; min-height: 380px; }
+.rm-nest .rm-lead { max-width: 32ch; font-size: 24px; line-height: 1.4; text-wrap: pretty; }
+#sq-born { display: grid; gap: 18px; }
+.rm-family { display: grid; gap: 4px; }
+.rm-family h3 { font-size: 18px; }
+.rm-born-row { display: flex; gap: 2px; margin-inline-start: -8px; }
+.rm-slot { flex: 0 1 60px; min-width: 0; padding: 6px 2px 4px; }
+.rm-slot canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.rm-born { flex: 0 1 60px; min-width: 0; padding: 6px 2px 4px; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.rm-born canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.rm-born[aria-current] { background: #2d6069; }
+@media (hover: hover) { .rm-born:hover { background: #2d6069; } }
+.rm-real { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-top: 16px; border-top: 4px solid #2d6069; }
+.rm .rm-real p { flex: 1 1 260px; max-width: 46ch; color: var(--bit-muted); font-size: 16px; text-wrap: pretty; }
+
+/* ── the way out ── */
+.rm-out { display: grid; gap: 28px; padding-block: 8px 56px; background: #34182f; color: #fff3e2; }
+.rm-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(20px, 2.4vw, 36px); }
+.rm-steps li { display: grid; align-content: start; gap: 12px; }
+.rm-steps canvas { display: block; width: 100%; aspect-ratio: 72 / 44; image-rendering: pixelated; }
+.rm-steps strong { color: #ffd75e; }
+.rm .rm-steps p { font-size: 19px; line-height: 1.4; text-wrap: pretty; }
+.rm-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; }
+.rm .rm-end p { flex: 1 1 420px; max-width: 75ch; color: #e3c9d6; font-size: 16px; }
+
+@media (max-width: 1239px) {
+  .rm-shop { --side: 32px; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  /* One strip on top: the Bit, what the last thing does, what it all costs. The shelves go by under it. */
+  .rm-side { display: contents; }
+  .rm-shop { --strip: 240px; }
+  .rm-shelves :is(button, a), .rm-more button { scroll-margin-top: var(--strip); } /* the keyboard never goes under the strip */
+  .rm-fit { position: sticky; top: calc(64px + var(--strip-h, 0px)); z-index: 1; grid-template-columns: 132px minmax(0, 1fr) auto; align-items: center; gap: 8px 18px; margin-inline: calc(var(--side) * -1); padding: 10px var(--side); background: #f2c48a; border-bottom: 6px solid var(--edge); }
+  .rm-mirror { height: 132px; border-width: 4px; }
+  #sq-fit { margin-bottom: 4px; }
+  .rm-fit-words { align-content: center; min-height: 0; }
+  .rm-till { gap: 24px; }
+  .rm-more { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  #sq-bill-why { min-height: 0; }
+  /* A shelf is pushed with the finger, and goes on past the edge of the screen. */
+  .rm-shelf { --u: 7px; }
+  .rm-shelf ul { margin-inline: calc(var(--side) * -1); padding-inline: var(--side); overflow-x: auto; scrollbar-width: none; scroll-padding-inline: var(--side); scroll-snap-type: x proximity; }
+  .rm-shelf li { min-width: 98px; scroll-snap-align: start; }
+  .rm-shelf.is-gold ul { margin-inline: 0; padding-inline: 0; }
+}
+@media (max-width: 1000px) {
+  .rm-shelf.is-free ul { grid-template-columns: none; grid-template-rows: auto auto; grid-auto-flow: column; }
+  .rm-shelf.is-free :is(li, .rm-item) { grid-row: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .rm-nest { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .rm-nest h2, .rm-egg-side { grid-column: auto; grid-row: auto; }
+  .rm-nest-words { min-height: 0; }
+  .rm-egg { width: min(100%, 340px); }
+}
+@media (max-width: 700px) {
+  .rm-shop { --side: 18px; --strip: 210px; }
+  .rm-fit { top: 0; grid-template-columns: 116px minmax(0, 1fr); gap: 6px 12px; }
+  .rm-mirror { grid-row: 1 / 3; height: 140px; }
+  .rm-fit-words { min-height: 64px; font-size: 16px; line-height: 1.3; }
+  .rm-fit-words b { font-size: 18px; }
+  .rm-till { flex-wrap: wrap; gap: 6px 8px; padding: 8px 10px; }
+  .rm-total { font-size: 14px; }
+  .rm-total b { font-size: 24px; }
+  .rm-total img { width: 18px; height: 18px; }
+  #sq-bill-acts { flex: 1; }
+  .rm-till .sq-key { width: 100%; min-height: 44px; padding-inline: 10px; font-size: 15px; white-space: nowrap; }
+  .rm-more { grid-template-columns: minmax(0, 1fr); }
+  .rm-shelf.is-gold { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .rm-shelf.is-gold ul { grid-column: auto; grid-row: auto; }
+}
+@media (max-width: 560px) {
+  .rm-earth { height: 104px; }
+  .rm-earth.is-deep { height: 136px; }
+  .rm-steps { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .rm-steps li { grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: 14px; }
+  .rm .rm-steps p { font-size: 17px; }
+  .rm-keys .sq-key { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .rm-item-pic svg { transition: none; } }
+@media (scripting: none) { .rm-mirror, .rm-keys button, .rm-egg, .rm-side, .rm-shelf ul:empty, .rm-earth { display: none; } }

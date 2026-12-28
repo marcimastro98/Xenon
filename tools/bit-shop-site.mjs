@@ -1,5 +1,5 @@
 // The shop on the Bit page (docs/bit.html#shop): one button per item the shop sells, with its
-// name and price, drawn on a Bit by docs/bit-shop.js; and the items' names in the site's
+// name and price, on the shelf of its place, drawn by docs/bit-square/goods.js; and the items' names in the site's
 // languages, taken from the app's own words (server/js/i18n/<lang>.js, mybit_item_<id>), so the
 // site and the app call each thing the same. The Bit square of the same page needs the name of
 // everything a Bit can wear, in the language of the page: docs/bit-square/item-names.js.
@@ -37,11 +37,30 @@ function nameIn(words, id) {
   return typeof name === 'string' && name.trim() ? name : null;
 }
 
+// The shelves of the shop, by where a thing goes on a Bit, each with its name's key and its English.
+const SHELVES = [
+  { id: 'head', name: 'On its head', slots: ['head'] },
+  { id: 'body', name: 'On its body', slots: ['face', 'neck', 'back'] },
+  { id: 'hands', name: 'In hand and on foot', slots: ['hand', 'feet', 'ride'] },
+];
+
+function itemHtml(it, english) {
+  const id = escapeHtml(it.id);
+  return `            <li><button type="button" class="rm-item" data-item="${id}" aria-pressed="false">`
+    + `<span class="rm-item-pic"></span><b data-i18n="${KEY}${id}">${escapeHtml(nameIn(english, it.id) || it.id)}</b>`
+    + `<span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="Sparks" data-i18n-alt="bit.sparks">${it.price}</span></button></li>`;
+}
+
 export function listHtml(items, english) {
-  const rows = items.map((it) => `      <li><button type="button" class="bitp-item" data-item="${escapeHtml(it.id)}" aria-pressed="false">`
-    + `<span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="${KEY}${escapeHtml(it.id)}">${escapeHtml(nameIn(english, it.id) || it.id)}</b>`
-    + `<span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="Sparks" data-i18n-alt="bit.sparks">${it.price}</span></button></li>`);
-  return [OPEN, ...rows, `      ${CLOSE}`].join('\n');
+  const shelves = SHELVES.flatMap(({ id, name, slots }) => [
+    '        <section class="rm-shelf">',
+    `          <h3 data-i18n="rm.${id}">${name}</h3>`,
+    `          <ul data-shelf="${id}">`,
+    ...items.filter((it) => slots.includes(it.slot)).map((it) => itemHtml(it, english)),
+    '          </ul>',
+    '        </section>',
+  ]);
+  return [OPEN, ...shelves, `      ${CLOSE}`].join('\n');
 }
 
 /** The page with the list written between its markers; throws when the markers are missing. */

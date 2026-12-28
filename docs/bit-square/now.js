@@ -5,7 +5,7 @@
   const S = window.BitSquare;
   const V = S.life;
   const { now, say, num } = S.words;
-  const SLOTS = 4;
+  const SLOTS = 3;
   const EVERY = 0.8; // seconds between two looks at what goes on
   const list = document.getElementById('sq-now');
   const count = document.getElementById('sq-count');

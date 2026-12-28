@@ -95,12 +95,13 @@
     hop(other, spot([x - half, x + half, 34, 74]));
     Object.assign(other, { zone: 'stage', rest: V.t + 25 });
   }
-  /** Its owner tries a thing on it: whatever was going on stops, and its scene starts at once. */
-  function tryOn(a, id) {
+  /** Its owner tries a thing on it: whatever was going on stops, and its scene starts at once.
+   *  worn: all it goes out with, when it was dressed in the shop. */
+  function tryOn(a, id, worn = null) {
     const { slot } = wardrobe.item(id);
     const away = a.alt || a.aboard;
     drop(a);
-    a.worn = [...a.bit.worn.filter((w) => wardrobe.item(w)?.slot !== slot), id];
+    a.worn = worn || [...a.bit.worn.filter((w) => wardrobe.item(w)?.slot !== slot), id];
     wear(a);
     const act = sceneOf(id);
     if (act?.stage) {

@@ -388,8 +388,6 @@
         "docs/bit.html",
         "docs/bit-square/**",
         "docs/bit-profile-words.js",
-        "docs/bit-wear.js",
-        "docs/bit-shop.js",
         "tools/bit-shop-site.mjs",
         "server/js/bit-companion/**",
         "server/components/BitCompanion/**",

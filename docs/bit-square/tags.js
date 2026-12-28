@@ -23,7 +23,7 @@
 
   function who() {
     const set = new Set([
-      ...V.crowd.filter((a) => a.me),
+      ...V.crowd.filter((a) => a.me || a.bit.guest),
       at.chosen,
       at.hover,
       ...V.events.filter((e) => e.grand && e.end === Infinity).map((e) => e.a),
@@ -40,7 +40,7 @@
       tag.wide = tag.offsetWidth;
       tag.tall = tag.offsetHeight;
     }
-    tag.classList.toggle('is-mine', !!a.me);
+    tag.classList.toggle('is-mine', !!a.me || !!a.bit.guest);
     tag.classList.toggle('is-new', !a.me && a.bit.fresh);
   }
   /** Where that name goes, clear of the arrows and of the names already placed; null when it would be too far from its Bit. */

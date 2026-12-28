@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const S = window.BitSquare;
-  const { bit: B, bitGenome, bitLook } = globalThis.Xenon;
+  const { bit: B, bitGenome } = globalThis.Xenon;
   const { say, num } = S.words;
   const TIERS = ['c', 'u', 'r']; // common, uncommon, rare
   const ROW = 20; // how many small Bits in the meter
@@ -61,7 +61,7 @@
     return node;
   }
   function parts(bit, ground) {
-    const look = bitLook.lookOf(bit.genes, { background: ground });
+    const look = S.sprites.look(bit.genes, [], ground);
     const list = el('ul', 'sq-genes');
     for (const g of genes(bit.genes)) {
       const li = el('li', `is-${g.tier}`);
@@ -82,15 +82,16 @@
     for (let i = 0; i < ROW; i++) draw(node, 'path', { d: BODY, transform: `translate(${i * 10} 0)`, class: i < passed ? 'is-on' : 'is-off' });
     return node;
   }
+  /** Rarer than that many in a hundred; 0 when every part is a common one. */
+  const rarer = (g) => (genes(g).every((x) => x.tier === 'c') ? 0 : bitGenome.rarerThan(g));
   /** The whole block: the big line, the twenty Bits, the parts. A look with only common parts says so. */
   function block(bit, ground) {
-    const plain = genes(bit.genes).every((g) => g.tier === 'c');
-    const p = plain ? 0 : bitGenome.rarerThan(bit.genes);
+    const p = rarer(bit.genes);
     const box = el('section', 'sq-looks');
     box.append(el('h3', 'sq-big', p > 0 ? say('rarer', { n: num(p) }) : say('common')));
     if (p > 0) box.append(meter(p));
     box.append(parts(bit, ground));
     return box;
   }
-  S.rarity = Object.freeze({ block, genes });
+  S.rarity = Object.freeze({ block, genes, rarer });
 })();

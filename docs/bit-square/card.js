@@ -5,13 +5,14 @@
 (() => {
   'use strict';
   const S = window.BitSquare;
-  const { bit: B, bitColor, bitGenome, bitLook, bitPlayer, bitWardrobe } = globalThis.Xenon;
+  const { bit: B, bitColor, bitGenome, bitPlayer, bitWardrobe } = globalThis.Xenon;
   const { say, num, date, act, itemName, numbered } = S.words;
   const { STAGES } = S.hub;
   const { actOf } = S.sprites;
   const { CALM } = S.life;
 
   const TRAITS = ['gamer', 'nightOwl', 'musicLover', 'coder', 'overclocker', 'earlyBird']; // server/bit/traits.js
+  const HOME = S.words.lang === 'en' ? '/' : `/${S.words.lang}/`;
   const AGAIN_MS = 9000; // its best act comes back on the card
   const THING_CELLS = 8; // how much of the Bit is in the picture of a thing
   const PLAIN = { ink: '#1d2420', text: '#f4f7f5', muted: '#b9c4bd', line: '#37423b' };
@@ -55,7 +56,7 @@
     if (clip && B.clip(clip)) player.play(clip);
   }
   function face(bit, worn, clip, ground) {
-    look = bitLook.lookOf(bit.genes, { worn: bitWardrobe.outfit(worn), background: ground });
+    look = S.sprites.look(bit.genes, worn, ground);
     player ||= bitPlayer.mount($('sq-face'), { look: () => look, fidgets: false });
     player.refresh();
     best = clip;
@@ -71,7 +72,7 @@
     const pic = el('span', 'sq-thing-pic');
     const it = bitWardrobe.item(id);
     if (!it || it.slot === 'move') return pic;
-    const dressed = bitLook.lookOf(bit.genes, { worn: bitWardrobe.outfit([id]), background: '#101010' });
+    const dressed = S.sprites.look(bit.genes, [id], '#101010');
     const [x, y, w, h] = bitWardrobe.closeUp(it, THING_CELLS);
     const clip = B.clip('idle');
     const code = B.frameSvg(clip, bitPlayer.stillIndex(clip), { size: 96, look: dressed, home: true, clipId: `sqt${drawn++}` });
@@ -86,27 +87,30 @@
     if (it.source === 'supporter') return say('forSupporters', { month: date(`${it.month}-15`, { month: 'long' }) });
     return say('sparks', { n: num(it.price) });
   }
-  function thing(bit, id, tryOn) {
+  /** What the card gives a price: what was bought; on a Bit dressed in the shop, all it does not own yet. */
+  const priced = ({ bit, me }, id) =>
+    bit.guest || (me && !bit.worn.includes(id)) ? ['shop', 'supporter'].includes(bitWardrobe.item(id).source) : S.crowd.isPaid(id);
+  function thing(a, id, tryOn) {
     const li = el('li', 'sq-thing');
     const show = button('', 'sq-thing-show', () => perform(actOf(id) || 'pose'));
     const words = el('span', 'sq-thing-words');
     words.append(el('b', '', itemName(id)), el('span', '', act(id)));
-    show.append(picture(bit, id), words);
+    show.append(picture(a.bit, id), words);
     li.append(show);
-    if (!S.crowd.isPaid(id)) return li;
+    if (!priced(a, id)) return li;
     const buy = el('div', 'sq-thing-buy');
     buy.append(el('span', '', price(id)));
     if (tryOn) buy.append(button(say('tryOn'), 'sq-key is-gold', () => tryOn(id)));
     li.append(buy);
     return li;
   }
-  function wardrobe(bit, tryOn) {
-    const paid = (id) => (S.crowd.isPaid(id) ? 1 : 0);
-    const worn = bit.worn.filter((id) => bitWardrobe.item(id) && itemName(id)).sort((a, b) => paid(b) - paid(a));
+  function wardrobe(a, tryOn) {
+    const paid = (id) => (priced(a, id) ? 1 : 0);
+    const worn = a.worn.filter((id) => bitWardrobe.item(id) && itemName(id)).sort((a, b) => paid(b) - paid(a));
     if (!worn.length) return null;
     const box = el('section', 'sq-wears');
     const list = el('ul', 'sq-things');
-    list.append(...worn.map((id) => thing(bit, id, tryOn)));
+    list.append(...worn.map((id) => thing(a, id, tryOn)));
     box.append(el('h3', '', say('wears')), list);
     return box;
   }
@@ -152,7 +156,7 @@
   // ── the card ──
   const sentences = (...list) => list.filter(Boolean).join(['ja', 'zh'].includes(S.words.lang) ? '' : ' ');
   function whose(bit) {
-    if (bit.house) return say('houseLine');
+    if (bit.house) return say(bit.guest ? 'guestLine' : 'houseLine');
     const day = date(bit.born);
     const born = !day ? '' : bit.name ? say('bornOf', { number: numbered(bit), date: day }) : say('born', { date: day });
     return sentences(born, bit.founder ? say('founder') : '');
@@ -170,18 +174,18 @@
   /** The card of that Bit. acts: buttons under its name; tryOn(id): what "try it on my Bit" does; found: it was in the cave. */
   function show(a, { acts = [], tryOn = null, found = false } = {}) {
     const { bit } = a;
-    const star = bit.worn.find(S.crowd.isPaid) || bit.worn.find((id) => id !== 'hut' && actOf(id));
+    const star = a.worn.find((id) => bitWardrobe.item(id) && priced(a, id)) || a.worn.find((id) => id !== 'hut' && actOf(id));
     const c = open(bit, a.worn, star ? actOf(star) : '');
     $('sq-name').textContent = a.me ? say('tagMine', { name: bit.called }) : bit.called;
     $('sq-sub').textContent = sentences(found ? say('cave') : '', whose(bit));
     fill('sq-acts', ...acts);
     if (bit.house) {
       fill('sq-look');
-      fill('sq-self', wardrobe(bit, tryOn));
+      fill('sq-self', wardrobe(a, tryOn));
       return;
     }
     fill('sq-look', S.rarity.block(bit, c.ink), character(bit.genes));
-    fill('sq-self', wardrobe(bit, tryOn), growth(bit), learned(bit));
+    fill('sq-self', wardrobe(a, tryOn), growth(bit), learned(bit));
   }
   /** The card while that Bit tries a thing on: what it does, what it costs, where it is. */
   function trying(a, id, again) {
@@ -191,13 +195,14 @@
     $('sq-sub').textContent = sentences(say('trying', { name: a.bit.called }), act(id));
     const buy = el('p', 'sq-price', price(id));
     const supporter = it.source === 'supporter';
-    const listed = document.querySelector(`.bitp-item[data-item="${CSS.escape(id)}"]`);
     const go = supporter
-      ? link(say('support'), 'sq-key is-gold', '/#support', 'support_section')
-      : link(say('toShop'), 'sq-key is-gold', listed ? '#shop' : '#wardrobe');
-    if (listed) go.addEventListener('click', () => listed.click());
+      ? link(say('support'), 'sq-key is-gold', `${HOME}#support`, 'support_section')
+      : link(say('toShop'), 'sq-key is-gold', '#shop');
+    if (!supporter) go.addEventListener('click', () => S.shop.put(id));
     fill('sq-acts', buy, go, button(say('tryOther'), 'sq-key', again));
   }
+  /** Under a Bit that comes from the shop: back to it, or the way to get those things. */
+  const fromShop = () => [link(say('backToShop'), 'sq-key is-gold', '#shop'), link(say('support'), 'sq-key', `${HOME}#support`, 'support_section')];
   /** What the person can put on their own Bit. */
   function closet(tryOn) {
     const box = el('div', 'sq-closet');
@@ -206,5 +211,5 @@
     box.append(el('h3', '', say('tryAny')), list);
     return box;
   }
-  S.card = Object.freeze({ show, trying, closet, button, link, el });
+  S.card = Object.freeze({ show, trying, fromShop, closet, button, link, el });
 })();

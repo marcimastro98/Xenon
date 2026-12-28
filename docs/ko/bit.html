@@ -72,61 +72,7 @@
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/guide.css">
 <link rel="stylesheet" href="/bit-square/square.css">
-<style>
-/* The wardrobe: a made-up Bit for each way an item comes, as the app's tabs: the supporters' on
-   the supporters' gold (the home's tiers), the shop's with the Spark, the free ones in green. */
-.bitp-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 40px; padding: 0; list-style: none; }
-.bitp-way { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 12px 12px 18px; border-radius: var(--r-2); background: var(--g-1); color: var(--bone-0); }
-.bitp-way-pic { aspect-ratio: 1; margin-bottom: 8px; border-radius: 6px; background: #15191c; }
-.bitp-way-pic img { display: block; width: 100%; height: 100%; }
-.bitp-way h3 { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; font: 700 22px/1.2 var(--display); color: inherit; }
-.bitp-way h3 svg, .bitp-way h3 img { flex: none; width: 22px; height: 22px; fill: currentColor; image-rendering: pixelated; }
-.bitp-way p { margin: 0; color: var(--bone-1); font-size: 16px; line-height: 1.45; }
-.bitp-way.is-free h3 svg { color: var(--main); }
-.bitp-way.is-supporter { background: #2A2200; color: #FFD75E; }
-.bitp-way.is-supporter p { color: color-mix(in oklab, #FFD75E 82%, #2A2200); }
-.bitp-way-key {
-  display: inline-flex; align-items: center; align-self: start; min-height: 48px; margin-top: auto; padding: 0 20px; border-radius: 6px;
-  background: #FFD75E; color: #2A2200; font: 700 17px/1.1 var(--display); text-decoration: none;
-}
-.bitp-way-key:hover { background: #FFE48F; text-decoration: none; }
-.bitp-way-key:focus-visible { outline: 2px solid #FFD75E; outline-offset: 3px; }
-.bitp-way.is-supporter p + .bitp-way-key { margin-top: 10px; }
-@media (max-width: 700px) {
-  .bitp-ways { grid-template-columns: minmax(0, 1fr); }
-  .bitp-way { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-content: start; column-gap: 14px; }
-  .bitp-way-pic { grid-row: 1 / span 3; margin: 0; }
-  .bitp-way-key { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }
-}
-/* The shop: one made-up Bit wearing the chosen item, beside every item the shop sells (bit-shop.js).
-   The Bit stays in view while the list scrolls under it. */
-.bitp-shop { display: grid; grid-template-columns: minmax(200px, 250px) minmax(0, 1fr); gap: 16px; align-items: start; margin: 20px 0 40px; }
-.bitp-fit { position: sticky; top: calc(96px + var(--strip-h, 0px)); display: grid; gap: 10px; margin: 0; padding: 12px; border-radius: var(--r-2); background: var(--g-1); color: var(--bone-0); }
-.bitp-fit-pic, .bitp-item-pic { aspect-ratio: 1; border-radius: 6px; background: #15191c; }
-.bitp-fit-pic svg, .bitp-item-pic img { display: block; width: 100%; height: 100%; }
-.bitp-fit-words { display: grid; justify-items: start; gap: 4px; min-width: 0; }
-.bitp-fit-words b { max-width: 100%; font: 700 20px/1.2 var(--display); overflow-wrap: anywhere; }
-.bitp-fit-other { min-height: 40px; margin-top: 6px; padding: 0 14px; border: 1px solid color-mix(in oklab, var(--bone-0) 24%, transparent); border-radius: 8px; background: transparent; color: inherit; font: 600 15px/1 var(--sans); cursor: pointer; }
-.bitp-fit-other:hover { background: color-mix(in oklab, var(--bone-0) 8%, transparent); }
-.bitp-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-/* The rows share the height left over in the name, so prices line up beside a name on two lines. */
-.bitp-item { display: grid; grid-template-rows: auto 1fr auto; gap: 4px; width: 100%; height: 100%; padding: 8px 8px 10px; border: 0; border-radius: var(--r-2); background: var(--g-1); color: var(--bone-0); text-align: start; font: inherit; cursor: pointer; }
-.bitp-item:hover { background: color-mix(in oklab, var(--g-1) 86%, var(--bone-0)); }
-.bitp-item[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--main); }
-.bitp-item:focus-visible, .bitp-fit-other:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
-.bitp-item-pic { margin-bottom: 4px; }
-.bitp-item b { min-width: 0; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
-.bitp-price { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--bone-1); }
-.bitp-price img { flex: none; width: 14px; height: 14px; }
-@media (max-width: 640px) {
-  .bitp-shop { grid-template-columns: minmax(0, 1fr); }
-  /* On a phone the Bit rides at the top as a band of the page itself, so the item tapped further
-     down is still seen on it. */
-  .bitp-fit { top: var(--strip-h, 0px); z-index: 1; grid-template-columns: 88px minmax(0, 1fr); align-items: center; margin: 0 -18px; padding: 8px 18px; border-radius: 0; border-bottom: 1px solid var(--line); background: var(--g-0); }
-  .bitp-items { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .bitp-item b { font-size: 14px; }
-}
-</style>
+<link rel="stylesheet" href="/bit-square/rooms.css">
 <script src="/chrome.js" defer></script>
 <script src="/create/bit-kit.js" defer></script>
 <script src="/bit-profile-words.js" defer></script>
@@ -158,10 +104,12 @@
 <script src="/bit-square/rarity.js" defer></script>
 <script src="/bit-square/card.js" defer></script>
 <script src="/bit-square/seek.js" defer></script>
+<script src="/bit-square/under.js" defer></script>
+<script src="/bit-square/goods.js" defer></script>
+<script src="/bit-square/nest.js" defer></script>
+<script src="/bit-square/shop.js" defer></script>
 <script src="/bit-square/now.js" defer></script>
 <script src="/bit-square/page.js" defer></script>
-<script src="/bit-wear.js" defer></script>
-<script src="/bit-shop.js" defer></script>
 </head>
 <body data-sheet="square">
 <script>
@@ -249,83 +197,123 @@
         </div>
       </div>
       <section class="sq-happening sq-pad" id="sq-happening" aria-labelledby="sq-now-h">
-        <h2 class="sq-title" id="sq-now-h" data-i18n="sq.now">지금 광장에서는</h2>
+        <div>
+          <h2 class="sq-title" id="sq-now-h" data-i18n="sq.now">지금 광장에서는</h2>
+          <p class="sq-small" id="sq-count"></p>
+        </div>
         <ul class="sq-now" id="sq-now"></ul>
-        <p class="sq-small" id="sq-count"></p>
-        <p class="sq-small" data-i18n="sq.turns">상점 물건을 입은 Bit와 후원자의 Bit는 더 자주 나와요.</p>
       </section>
     </div>
     </div>
   </section>
-  <div class="pg-body">
-    <div class="wrap">
-    <h2 id="born" data-i18n="sq.born">Xenon마다 Bit가 태어나요</h2>
-    <p data-i18n="bit.lede">Xenon을 설치하면 자기만의 Bit가 태어나고, 똑같은 Bit는 하나도 없어요. Xenon을 쓴 날만큼 자라고 얻은 것을 입어요. 대시보드와 바탕화면에 살고, 탭하면 주머니가 열려요.</p>
-
-    <h2 id="share" data-i18n="bit.h.how">내 Bit도 여기에</h2>
-    <p data-i18n-html="bit.how.p1">Bit는 주인이 원할 때만 이 페이지에 있어요. Xenon에서 내 Bit를 탭하고 <strong>Bit의 방</strong>, 톱니바퀴(<strong>이름과 설정</strong>) 순서로 연 뒤, 맨 아래의 <strong>xenon-app.com에 공개하기</strong>를 켜세요. 끄면 1분 안에 페이지에서 내려가요.</p>
-    <p data-i18n="bit.how.p2">페이지에는 모습, 이름, 번호, 성장 단계, 태어난 날, 배지만 보여요. PC나 주인에 대한 정보는 없어요.</p>
-    <p data-i18n="bit.how.p3">공개하면 내 Bit 카드에 이 페이지를 여는 QR 코드가 들어가요.</p>
-
-    <h2 id="wardrobe" data-i18n="bit.h.wear">Bit의 옷장</h2>
-    <p data-i18n="bit.wear.p">Xenon에서는 어떤 아이템이든 내 Bit에게 무료로 입혀 보고, 마음에 드는 것만 가질 수 있어요. 아이템은 세 가지 방법으로 생겨요.</p>
-    <ul class="bitp-ways">
-      <li class="bitp-way is-supporter">
-        <div class="bitp-way-pic" data-way="supporter" aria-hidden="true"></div>
-        <h3><svg viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h2v1H1zM6 0h2v1H6zM0 1h4v1H0zM5 1h4v1H5zM0 2h9v1H0zM0 3h9v1H0zM1 4h7v1H1zM2 5h5v1H2zM3 6h3v1H3zM4 7h1v1H4z"/></svg><span data-i18n="bit.wear.sup.h">후원자</span></h3>
-        <p data-i18n="bit.wear.sup.p">Xenon을 후원하는 분께 매달 새 아이템 하나. 계속 내 것이에요.</p>
-        <a class="bitp-way-key" href="/ko/#support" data-track="support_section" data-track-location="bit_wardrobe" data-i18n="bit.wear.sup.cta">후원자 되기</a>
-      </li>
-      <li class="bitp-way is-shop">
-        <div class="bitp-way-pic" data-way="shop" aria-hidden="true"></div>
-        <h3><img src="/images/brand/spark.svg" width="22" height="22" alt=""><span data-i18n="bit.wear.shop.h">상점</span></h3>
-        <p data-i18n="bit.wear.shop.p">모자, 부츠, 기타 등, 모두 스파크로 사는 고정 가격이에요. 스파크는 Xenon 안에서 묶음으로 살 수 있고, 모든 후원 요금제에 매달 300 스파크가 들어 있어요.</p>
-      </li>
-      <li class="bitp-way is-free">
-        <div class="bitp-way-pic" data-way="free" aria-hidden="true"></div>
-        <h3><svg viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h2v1H2zM5 0h2v1H5zM3 1h1v1H3zM5 1h1v1H5zM0 2h9v1H0zM0 3h1v1H0zM4 3h1v1H4zM8 3h1v1H8zM0 4h9v1H0zM1 5h1v1H1zM4 5h1v1H4zM7 5h1v1H7zM1 6h1v1H1zM4 6h1v1H4zM7 6h1v1H7zM1 7h7v1H1z"/></svg><span data-i18n="bit.wear.free.h">무료</span></h3>
-        <p data-i18n="bit.wear.free.p">PC를 쓰는 방식에 따라 얻거나 계절마다 찾아오고, 계속 내 것이에요.</p>
-      </li>
-    </ul>
-
-    <h2 id="shop" data-i18n="bit.h.shop">상점</h2>
-    <p data-i18n="bit.shop.p">모든 아이템은 누구에게나 같은 스파크 가격이고, 사면 계속 내 것이에요. 하나를 누르면 이 Bit가 입어 봐요. Xenon에서는 내 Bit에게 먼저 무료로 입혀 볼 수 있어요.</p>
-    <div class="bitp-shop">
-      <figure class="bitp-fit">
-        <div class="bitp-fit-pic" id="bit-fit" aria-hidden="true"></div>
-        <figcaption class="bitp-fit-words" aria-live="polite"><b id="bit-fit-name"></b><span class="bitp-price" id="bit-fit-price"></span><button type="button" class="bitp-fit-other" id="bit-fit-other" hidden data-i18n="bit.shop.other">다른 Bit</button></figcaption>
-      </figure>
-      <ul class="bitp-items" id="bit-items">
+  <div class="sq rm-all">
+    <canvas class="rm-earth" data-from="#34182f" data-soil="#34182f" data-to="#f2c48a" data-things="bone gem" data-hung aria-hidden="true"></canvas>
+    <section class="rm rm-shop sq-pad" id="shop" aria-labelledby="rm-shop-h">
+      <header class="rm-head">
+        <h2 id="rm-shop-h" tabindex="-1" data-i18n="bit.h.shop">상점</h2>
+        <p data-i18n="rm.shop.p">선반에서 물건을 꺼내 이 Bit에게 입혀 보세요. 값은 Xenon에서 얻는 스파크로 내요. Xenon에서는 내 Bit에게 무료로 입혀 볼 수 있어요.</p>
+      </header>
+      <div class="rm-side">
+        <div class="rm-fit">
+          <div class="rm-mirror"><canvas id="sq-fit-room" aria-hidden="true"></canvas><div id="sq-fit"></div></div>
+          <div class="rm-fit-words" aria-live="polite"><b id="sq-fit-name"></b><span id="sq-fit-does"></span></div>
+          <div class="rm-till">
+            <p class="rm-total"><img src="/images/brand/spark.svg" width="24" height="24" alt=""><b id="sq-bill-n"></b><span data-i18n="bit.sparks">스파크</span></p>
+            <div id="sq-bill-acts"></div>
+          </div>
+        </div>
+        <div class="rm-more">
+          <p id="sq-bill-why"></p>
+          <div class="rm-keys" id="sq-fit-acts"></div>
+        </div>
+      </div>
+      <div class="rm-shelves" id="wardrobe">
       <!-- xenon:bit-shop -->
-      <li><button type="button" class="bitp-item" data-item="beanie" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.beanie">비니</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="cap" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.cap">캡모자</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="bandana" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.bandana">반다나</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="bucketHat" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.bucketHat">버킷햇</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="bow" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.bow">리본</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="bowtie" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.bowtie">나비넥타이</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="kerchief" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.kerchief">스카프</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="collar" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.collar">목줄</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="sneakers" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.sneakers">운동화</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="slippers" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.slippers">슬리퍼</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="lollipop" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.lollipop">막대사탕</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="beret" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.beret">베레모</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="seedling" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.seedling">새싹</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="goggles" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.goggles">고글</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="tie" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.tie">넥타이</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="boots" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.boots">부츠</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="rainBoots" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.rainBoots">장화</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="book" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.book">책</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="gamepad" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.gamepad">게임패드</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="monocle" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.monocle">외알 안경</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">150</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="topHat" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.topHat">실크햇</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">200</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="guitar" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.guitar">기타</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">200</span></button></li>
-      <li><button type="button" class="bitp-item" data-item="balloon" aria-pressed="false"><span class="bitp-item-pic" aria-hidden="true"></span><b data-i18n="bit.item.balloon">풍선</b><span class="bitp-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">200</span></button></li>
+        <section class="rm-shelf">
+          <h3 data-i18n="rm.head">머리에</h3>
+          <ul data-shelf="head">
+            <li><button type="button" class="rm-item" data-item="beanie" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.beanie">비니</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
+            <li><button type="button" class="rm-item" data-item="cap" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.cap">캡모자</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
+            <li><button type="button" class="rm-item" data-item="bandana" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.bandana">반다나</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
+            <li><button type="button" class="rm-item" data-item="bucketHat" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.bucketHat">버킷햇</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
+            <li><button type="button" class="rm-item" data-item="bow" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.bow">리본</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
+            <li><button type="button" class="rm-item" data-item="beret" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.beret">베레모</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
+            <li><button type="button" class="rm-item" data-item="seedling" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.seedling">새싹</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
+            <li><button type="button" class="rm-item" data-item="goggles" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.goggles">고글</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
+            <li><button type="button" class="rm-item" data-item="topHat" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.topHat">실크햇</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">200</span></button></li>
+          </ul>
+        </section>
+        <section class="rm-shelf">
+          <h3 data-i18n="rm.body">몸에</h3>
+          <ul data-shelf="body">
+            <li><button type="button" class="rm-item" data-item="bowtie" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.bowtie">나비넥타이</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
+            <li><button type="button" class="rm-item" data-item="kerchief" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.kerchief">스카프</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
+            <li><button type="button" class="rm-item" data-item="collar" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.collar">목줄</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
+            <li><button type="button" class="rm-item" data-item="tie" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.tie">넥타이</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
+            <li><button type="button" class="rm-item" data-item="monocle" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.monocle">외알 안경</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">150</span></button></li>
+            <li><button type="button" class="rm-item" data-item="guitar" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.guitar">기타</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">200</span></button></li>
+          </ul>
+        </section>
+        <section class="rm-shelf">
+          <h3 data-i18n="rm.hands">손과 발에</h3>
+          <ul data-shelf="hands">
+            <li><button type="button" class="rm-item" data-item="sneakers" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.sneakers">운동화</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
+            <li><button type="button" class="rm-item" data-item="slippers" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.slippers">슬리퍼</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
+            <li><button type="button" class="rm-item" data-item="lollipop" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.lollipop">막대사탕</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">50</span></button></li>
+            <li><button type="button" class="rm-item" data-item="boots" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.boots">부츠</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
+            <li><button type="button" class="rm-item" data-item="rainBoots" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.rainBoots">장화</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
+            <li><button type="button" class="rm-item" data-item="book" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.book">책</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
+            <li><button type="button" class="rm-item" data-item="gamepad" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.gamepad">게임패드</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">100</span></button></li>
+            <li><button type="button" class="rm-item" data-item="balloon" aria-pressed="false"><span class="rm-item-pic"></span><b data-i18n="bit.item.balloon">풍선</b><span class="rm-price"><img src="/images/brand/spark.svg" width="14" height="14" alt="스파크" data-i18n-alt="bit.sparks">200</span></button></li>
+          </ul>
+        </section>
       <!-- /xenon:bit-shop -->
-      </ul>
-    </div>
-
-    <!-- xenon:guides --><!-- /xenon:guides -->
-    </div>
+        <section class="rm-shelf is-gold">
+          <h3 data-i18n="bit.wear.sup.h">후원자</h3>
+          <p data-i18n="rm.sup.p">매달 계속 내 것이 되는 새 물건과 여기서 쓸 300 스파크를 받아요.</p>
+          <a class="sq-key" href="/ko/#support" data-track="support_section" data-track-location="bit_wardrobe" data-i18n="bit.wear.sup.cta">후원자 되기</a>
+          <ul data-shelf="supporters"></ul>
+        </section>
+        <section class="rm-shelf is-free">
+          <h3 data-i18n="bit.wear.free.h">무료</h3>
+          <p data-i18n="bit.wear.free.p">PC를 쓰는 방식에 따라 얻거나 계절마다 찾아오고, 계속 내 것이에요.</p>
+          <ul data-shelf="free"></ul>
+        </section>
+      </div>
+    </section>
+    <canvas class="rm-earth is-deep" data-from="#f2c48a" data-soil="#34182f" data-to="#17414a" data-things="chest spiral bone" aria-hidden="true"></canvas>
+    <section class="rm rm-nest sq-pad" id="nest" aria-labelledby="rm-nest-h">
+      <h2 id="rm-nest-h" data-i18n="rm.nest.h">둥지</h2>
+      <div class="rm-egg-side">
+        <div class="rm-egg">
+          <canvas id="sq-nest" aria-hidden="true"></canvas>
+          <button id="sq-egg" type="button" data-i18n-aria="rm.nest.go" aria-label="알 열기"></button>
+          <div id="sq-hatched" hidden></div>
+        </div>
+        <div class="rm-keys" id="sq-nest-acts"><button class="sq-key is-gold" id="sq-hatch" type="button" data-i18n="rm.nest.go">알 열기</button></div>
+      </div>
+      <div class="rm-nest-words">
+        <div id="sq-born" aria-live="polite"><p class="rm-lead" data-i18n="rm.nest.p">Xenon마다 Bit가 하나씩 태어나고, 똑같은 Bit는 없어요. 알을 열어 누가 나오는지 보세요.</p></div>
+        <div class="rm-real">
+          <p data-i18n="rm.nest.real">여기서 태어나는 Bit는 재미로 보는 거예요. 내 Bit는 Xenon을 설치할 때 딱 한 번 태어나요.</p>
+          <a class="sq-key" href="/ko/download.html" data-track="download_click" data-track-location="bit_nest" data-i18n="rm.nest.dl">내 Bit 무료로 만나기</a>
+        </div>
+      </div>
+    </section>
+    <canvas class="rm-earth" data-from="#17414a" data-soil="#34182f" data-to="#34182f" data-things="gem bone" aria-hidden="true"></canvas>
+    <section class="rm rm-out sq-pad" id="share" aria-labelledby="rm-out-h">
+      <h2 id="rm-out-h" data-i18n="rm.out.h">내 Bit를 광장으로</h2>
+      <ol class="rm-steps">
+        <li><canvas data-picture="touch" aria-hidden="true"></canvas><p data-i18n="rm.out.1">Xenon에서 내 Bit를 탭하세요.</p></li>
+        <li><canvas data-picture="room" aria-hidden="true"></canvas><p data-i18n-html="rm.out.2"><strong>Bit의 방</strong>을 열고 톱니바퀴를 누르세요.</p></li>
+        <li><canvas data-picture="out" aria-hidden="true"></canvas><p data-i18n-html="rm.out.3">맨 아래에서 <strong>xenon-app.com에 공개하기</strong>를 켜세요.</p></li>
+      </ol>
+      <div class="rm-end">
+        <p data-i18n="rm.out.p">모습, 이름, 번호, 성장 단계, 태어난 날, 배지만 보여요. 나와 내 PC에 대한 정보는 없어요. 끄면 1분 안에 사라져요.</p>
+        <a class="sq-key" href="#every" data-i18n="rm.up">위쪽 광장으로 돌아가기</a>
+      </div>
+      <!-- xenon:guides --><!-- /xenon:guides -->
+    </section>
   </div>
 </main>
 <!-- xenon:footer -->

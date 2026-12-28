@@ -176,7 +176,8 @@ any screen.
   on a CORSAIR iCUE LINK or NZXT Kraken pump can show (GIFs, wallpapers, Store
   styles and widgets, temperatures and FPS), with or without iCUE.
 - [Bit](https://xenon-app.com/bit.html): the companion every install hatches,
-  and the square where the Bits their owners chose to show live.
+  the square where the Bits their owners chose to show live, the shop of what
+  Bit wears, with prices, and a nest where a trial Bit hatches.
 - [FAQ](https://xenon-app.com/faq.html): screens, games, price, Windows warnings,
   updating, privacy, and where to get help
 - [Community catalog](https://xenon-app.com/catalog/): themes, backgrounds,

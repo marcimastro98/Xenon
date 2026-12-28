@@ -1,6 +1,6 @@
-// The shop on the site's Bit page (docs/bit.html#shop, docs/bit-shop.js, tools/bit-shop-site.mjs):
+// The shop on the site's Bit page (docs/bit.html#shop, docs/bit-square/goods.js, tools/bit-shop-site.mjs):
 // every item the shop sells, at the app's price and under the app's name in each site language,
-// drawn on a made-up Bit as a picture, never as markup.
+// on the shelf of its place.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
 const wardrobe = createRequire(import.meta.url)('../../packages/core/src/bit-wardrobe.js');
 const PAGE = read('docs', 'bit.html');
-const JS = read('docs', 'bit-shop.js');
 
 test('the page and its words are what the shop sells now', () => {
   assert.deepEqual(check(), []);
@@ -41,7 +40,7 @@ test('each site language names every item as the app does', () => {
       assert.ok(name, `${lang} ${it.id}`);
       assert.ok(words(lang).includes(`mybit_item_${it.id}: '${name.replace(/'/g, "\'")}'`), `${lang} ${it.id}`);
     }
-    for (const key of ['bit.h.shop', 'bit.shop.p', 'bit.shop.other', 'bit.sparks']) assert.ok(entries[key], `${lang} ${key}`);
+    for (const key of ['bit.h.shop', 'bit.sparks', 'rm.shop.p', 'rm.head', 'rm.body', 'rm.hands']) assert.ok(entries[key], `${lang} ${key}`);
   }
   for (const l of ['it', 'es', 'fr', 'ja', 'ko', 'zh']) {
     const name = dict[l]['bit.item.guitar'];
@@ -50,21 +49,18 @@ test('each site language names every item as the app does', () => {
 });
 
 test('the builder escapes, keeps its markers and drops names of items gone from the shop', () => {
-  const html = listHtml([{ id: 'x"<y', price: 5 }], { 'mybit_item_x"<y': 'A & B' });
+  const html = listHtml([{ id: 'x"<y', price: 5, slot: 'head' }], { 'mybit_item_x"<y': 'A & B' });
   assert.ok(html.includes('data-item="x&quot;&lt;y"') && html.includes('>A &amp; B<'));
   assert.throws(() => pageWith('<p>no markers</p>', html), /no <!-- xenon:bit-shop -->/);
   const out = dictWith({ en: { 'bit.h.shop': 'Shop', 'bit.item.gone': 'Old' } }, [{ id: 'cap' }], () => ({ mybit_item_cap: 'Cap' }));
   assert.deepEqual(out, { en: { 'bit.h.shop': 'Shop', 'bit.item.cap': 'Cap' } });
 });
 
-test('the script loads after the kit and draws pictures, never markup', () => {
-  const kit = PAGE.indexOf('<script src="/create/bit-kit.js" defer>');
-  assert.ok(kit > 0 && kit < PAGE.indexOf('<script src="/bit-shop.js" defer>'));
-  for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function', 'fetch(']) {
-    assert.ok(!JS.includes(bad), bad);
+test('every place a shop item can go on a Bit has its shelf, the same one the page\'s script uses', () => {
+  const goods = read('docs', 'bit-square', 'goods.js');
+  const shelfOf = Object.fromEntries([.../const SHELF = \{([^}]+)\}/.exec(goods)[1].matchAll(/(\w+): '(\w+)'/g)].map((m) => [m[1], m[2]]));
+  for (const it of shopItems()) {
+    const at = PAGE.indexOf(`data-item="${it.id}"`);
+    assert.equal(PAGE.slice(0, at).match(/data-shelf="(\w+)"/g).at(-1), `data-shelf="${shelfOf[it.slot]}"`, it.id);
   }
-  assert.match(JS, /'data:image\/svg\+xml;charset=utf-8,' \+ encodeURIComponent\(svg\)/);
-  assert.match(JS, /nameEl\.textContent = /);
-  assert.match(JS, /b\.setAttribute\('aria-pressed', String\(b === btn\)\)/);
-  assert.match(JS, /crypto\.getRandomValues/);
 });

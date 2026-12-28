@@ -15,6 +15,8 @@
   const AT_LEAST = 40; // seconds one stays out before going home
   const GIFT_PRICE = 50; // a Bit hatches wearing one of the things at this price: that one was not bought
 
+  const GUEST = -1000; // no Bit has a number like this
+
   const bits = []; // every Bit the page knows so far
   let doors = [];
 
@@ -50,7 +52,7 @@
   /** A person's Bit wears it now: Xenon's own one with that thing goes home, for good. */
   function retire() {
     const real = new Set(bits.filter((b) => !b.house).flatMap((b) => b.worn));
-    for (const b of bits.filter((h) => h.house && h.worn.some((id) => real.has(id)))) {
+    for (const b of bits.filter((h) => h.house && !h.guest && h.worn.some((id) => real.has(id)))) {
       bits.splice(bits.indexOf(b), 1);
       for (const a of crowd) if (a.bit === b) a.kept = false;
     }
@@ -125,6 +127,16 @@
     if (bit === V.cave) V.cave = null;
     return out(bit);
   }
+  let guests = 0;
+  /** A Bit dressed in the shop comes out: nobody's, one at a time, the one before it goes home for good. */
+  function guest(genes, worn) {
+    const old = bits.findIndex((b) => b.guest);
+    if (old >= 0) for (const a of crowd) if (a.bit === bits[old]) a.kept = false;
+    if (old >= 0) bits.splice(old, 1);
+    const number = GUEST - guests++;
+    join([{ number, name: S.words.say('guest'), stage: 'adult', worn, founder: false, born: '', genes, traits: null, house: true, guest: true }]);
+    return out(bits.find((b) => b.number === number));
+  }
   /** The person's own Bit: always out, and in front of the others. */
   function claim(number) {
     const a = find(number);
@@ -167,6 +179,7 @@
     swap,
     waiting,
     find,
+    guest,
     claim,
     disown,
     out,

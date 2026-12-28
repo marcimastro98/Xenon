@@ -105,9 +105,11 @@
 
   const looks = new Map();
   /** A Bit's look with these things on. */
+  /** How that Bit looks with those things on, on that ground: every drawing of the page starts here. */
+  const look = (genes, worn = [], background = GROUND) => bitLook.lookOf(genes, { worn: bitWardrobe.outfit(worn), background });
   function dress(bit, worn) {
     const key = `${bit.number}:${worn.join()}`;
-    if (!looks.has(key)) looks.set(key, { key, drawn: bitLook.lookOf(bit.genes, { worn: bitWardrobe.outfit(worn), background: GROUND }) });
+    if (!looks.has(key)) looks.set(key, { key, drawn: look(bit.genes, worn) });
     return looks.get(key);
   }
 
@@ -130,5 +132,13 @@
   /** The animation of that thing's own (bitDirector.actOf), or ''. */
   const actOf = (id) => bitDirector.actOf(id)?.id || '';
 
-  S.sprites = Object.freeze({ W, H, make, sprite, dress, timing, frameAt, actOf });
+  /** A look alone on a small canvas, cut to the rows it fills. */
+  function still(who, rows) {
+    const s = sprite(who, 'idle', 0, false, false);
+    const canvas = make(W, rows);
+    canvas.getContext('2d').drawImage(s.img, s.x, s.y + H - rows - 2, W, rows, 0, 0, W, rows);
+    return canvas;
+  }
+
+  S.sprites = Object.freeze({ W, H, make, sprite, still, look, dress, timing, frameAt, actOf });
 })();

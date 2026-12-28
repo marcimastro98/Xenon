@@ -6,7 +6,7 @@
   const S = window.BitSquare;
   const V = S.life;
   const { say, num } = S.words;
-  const { hub, crowd, view, card, seek, now, director } = S;
+  const { hub, crowd, view, card, seek, now, director, shop, nest } = S;
   const MINE = 'xenon.site.bit'; // the number of the visitor's own Bit, in this browser only
   const HASH = /^#([1-9]\d{0,8})$/;
   const LOW = 10; // so few still to come out: another page is read
@@ -43,14 +43,17 @@
     const by = Math.max(Math.min(0, at.top), Math.min(end - innerHeight, at.top + at.height * 0.3));
     window.scrollBy({ top: by, behavior: V.CALM ? 'auto' : 'smooth' });
   }
-  function meet(a, found = false) {
+  function meet(a, { found = false, dressed = false } = {}) {
     const claim = () => own(a.bit);
-    const acts = a.me
-      ? [card.closet(wish), card.button(say('notMine'), 'sq-play', notMine)]
-      : a.bit.house
-        ? []
-        : [card.button(say('isMine'), 'sq-key', claim)];
-    card.show(a, { acts, tryOn: a.me ? null : wish, found });
+    const acts =
+      dressed || a.bit.guest
+        ? card.fromShop()
+        : a.me
+          ? [card.closet(wish), card.button(say('notMine'), 'sq-play', notMine)]
+          : a.bit.house
+            ? []
+            : [card.button(say('isMine'), 'sq-key', claim)];
+    card.show(a, { acts, tryOn: a.me || a.bit.guest ? null : wish, found });
     view.choose(a);
     view.follow(a);
     if (!a.bit.house) history.replaceState(null, '', `#${a.bit.number}`);
@@ -73,7 +76,7 @@
     const a = cave ? director.openCave() : what;
     if (!a) return;
     if (!cave) crowd.greet(a);
-    meet(a, cave);
+    meet(a, { found: cave });
     if (cave) view.skip(0.8);
     together();
   };
@@ -82,6 +85,7 @@
   function claim(bit) {
     mine = crowd.claim(bit.number);
     if (mine) kept.set(bit.number);
+    if (mine) shop.enter({ genes: bit.genes, called: bit.name || S.words.numbered(bit), mine: true }, bit.worn);
     return mine;
   }
   function own(bit) {
@@ -102,6 +106,20 @@
     together();
     view.skip(90, () => V.doing(mine), SEEN_AFTER[id]);
   }
+  /** Dressed in the shop, it goes out in the square and does its best act there. */
+  shop.on.out = ({ genes, mine: own, worn }, star) => {
+    const a = own && mine ? crowd.out(mine.bit) : crowd.guest(genes, worn);
+    if (star) director.tryOn(a, star, worn);
+    meet(a, { dressed: true });
+    $('sq-name').focus({ preventScroll: true });
+    square.scrollIntoView({ block: 'start', behavior: V.CALM ? 'auto' : 'smooth' });
+    view.skip(90, () => V.doing(a), SEEN_AFTER[star]);
+  };
+  nest.on.dress = (who) => {
+    shop.enter(who);
+    $('rm-shop-h').focus({ preventScroll: true });
+    $('shop').scrollIntoView({ behavior: V.CALM ? 'auto' : 'smooth' });
+  };
   seek.on.visit = (bit) => visit(crowd.out(bit));
   seek.on.take = (bit, item) => {
     own(bit);
@@ -148,7 +166,7 @@
     return { bit: crowd.bits.find((b) => b.number === number) };
   }
   async function readFirst() {
-    const items = hub.items();
+    const items = hub.items().then(shop.restock);
     const stats = await hub.stats();
     if (!stats) return false;
     shown = stats.shown;

@@ -109,7 +109,7 @@
 .sq-thing-words span { color: var(--bit-muted); font-size: 16px; line-height: 1.35; }
 .sq-thing-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-inline: 86px 8px; color: var(--gold); font-weight: 700; }
 
-.sq-card .sq-big { font: 800 clamp(26px, 2.5vw, 38px)/1.08 var(--display); text-wrap: balance; }
+.sq .sq-big { font: 800 clamp(26px, 2.5vw, 38px)/1.08 var(--display); text-wrap: balance; }
 .sq-meter { display: block; width: 100%; max-width: 480px; height: auto; margin-bottom: 20px; }
 .sq-meter .is-on { fill: var(--bit-text); }
 .sq-meter .is-off { fill: var(--bit-line); }
@@ -136,9 +136,9 @@
 :lang(ja) #sq-name { word-break: auto-phrase; }
 
 /* ── what goes on ── */
-.sq-happening { display: grid; gap: 10px; padding-block: 20px 28px; }
-.sq-now { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-height: 76px; }
-.sq-now button { display: block; width: 100%; height: 100%; min-height: 46px; padding: 12px 14px; border: 0; border-radius: 6px; background: var(--deep); color: var(--cream); font: 400 17px/1.4 var(--sans); text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.sq-happening { display: grid; grid-template-columns: 340px minmax(0, 1fr); align-items: center; gap: 10px 40px; padding-block: 4px 12px; background: var(--deep); }
+.sq-now { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-height: 70px; }
+.sq-now button { display: block; width: 100%; height: 100%; min-height: 46px; padding: 10px 14px; border: 0; border-radius: 6px; background: var(--soil); color: var(--cream); font: 400 17px/1.4 var(--sans); text-align: start; overflow-wrap: anywhere; cursor: pointer; }
 @media (hover: hover) { .sq-now button:hover { background: #5d3a63; } }
 .sq-now b { color: var(--gold); font-weight: 600; }
 .sq .sq-small { color: var(--soft); font-size: 16px; font-variant-numeric: tabular-nums; text-wrap: pretty; }
@@ -146,11 +146,10 @@
 @media (max-width: 1275px) {
   .sq-shown { min-height: 280px; }
   .sq-portraits { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .sq-now { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 160px; }
 }
 
 @media (max-width: 860px) {
-  .sq-seek { grid-template-columns: minmax(0, 1fr); }
+  .sq-seek, .sq-happening { grid-template-columns: minmax(0, 1fr); }
   .sq #sq-found { min-height: 1.45em; }
   .sq-card, .sq-card.is-house { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: none; gap: 20px 16px; padding-block: 16px 28px; }
   .sq-face { grid-row: auto; position: static; }
@@ -183,4 +182,4 @@
   :lang(ja) .sq-stages li { font-size: 12px; }
 }
 /* Nobody can come out without the page's script: the story below stays. */
-@media (scripting: none) { .sq { display: none; } }
+@media (scripting: none) { .sq-square, .sq-below { display: none; } }
