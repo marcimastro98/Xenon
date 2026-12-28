@@ -80,7 +80,7 @@ test('scene: by id from the menu, by name from Bit, only what is in the list', a
   assert.deepEqual(settings.calls[0].everywhere, { id: 'com.x.night', kinds: ['wallpaper', 'saver'] });
   const nope = await scene.setScene(d, { scene: 'nothing' });
   assert.equal(nope.error, 'unknown_scene');
-  assert.deepEqual(nope.choices, ['Classic', 'Nocturne', 'Lake']);
+  assert.deepEqual(nope.choices, ['Classic', 'Your Bit', 'Nocturne', 'Lake']);
   assert.equal(settings.calls.length, 3, 'nothing written for an unknown scene');
   assert.deepEqual(await scene.setScene({ host: host(false), settings }, { scene: 'lake' }), { ok: false, error: 'unavailable' });
 });
@@ -147,7 +147,7 @@ test('the saved themes with an animated background are in the scene list', () =>
     { id: 'ct_b2', name: 'Plain', bgCustom: { enabled: false, code: '' } },
   ];
   const list = scene.sceneList([], [], themes);
-  assert.deepEqual(list.map((s) => s.id), ['builtin', 'theme:ct_a1']);
+  assert.deepEqual(list.map((s) => s.id), ['builtin', 'bit', 'theme:ct_a1']);
 });
 
 test('screens are chosen by number, 1 being the main one, and only real ones', async () => {

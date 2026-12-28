@@ -1,0 +1,68 @@
+/* The Ambient scene of the person's own Bit (js/ambient/bit-scene.js): its theatre over the whole screen.
+   The theatre's pieces stand where BitCompanion.css puts them, in cells of the stage (--c). The Bit's own
+   box (--cells wide, room for its hats and moves included) never meets the clock nor the shelves, and on the
+   floor it walks under them. */
+.abit { position: fixed; inset: 0; z-index: 260; overflow: hidden; background: var(--abit-wall, #14181c); color: var(--abit-text, #f2f4f3); animation: abit-in .34s ease-out both; }
+@keyframes abit-in { from { opacity: 0; } to { opacity: 1; } }
+body.bit-scene-open { overflow: hidden; }
+/* Nothing under the scene paints while it is up (as LockScreen.css does for the built-in one). */
+body.bit-scene-open :is(.shell, .edge-rail) { visibility: hidden; }
+
+.abit-stage { width: 100%; height: 100%; }
+.abit-stage .broom-light { height: calc(100% - 20 * var(--c)); }
+/* At night the lights of the theatre go down; the Bit, its clock and its things stay lit. */
+.abit-dark { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity 2s linear; }
+.abit.is-night .abit-dark { opacity: .5; }
+
+.abit-stage > * { --cells: 54; }
+.abit-bit {
+  --walk-x: 0; --walk-y: 0; --walk-ms: 0ms;
+  position: absolute; left: 50%; bottom: calc(14 * var(--c)); width: calc(var(--cells) * var(--c)); aspect-ratio: 18 / 17; padding: 0; border: 0;
+  background: transparent; cursor: pointer; touch-action: manipulation;
+  transform: translate(calc(-50% + var(--walk-x) * var(--c)), calc(var(--walk-y) * var(--c)));
+  transition: transform var(--walk-ms) linear;
+}
+.abit-bit svg { display: block; width: 100%; height: 100%; }
+.abit-bit:focus-visible { outline: 2px solid var(--abit-text); outline-offset: -6px; border-radius: 12px; }
+
+.abit-clock {
+  --digits: min(100%, 56 * var(--c)); position: absolute; top: calc(14 * var(--c)); left: calc(18 * var(--c)); right: calc(50% + (var(--cells) / 2 + 1) * var(--c));
+  transform: translate(var(--shift-x, 0), var(--shift-y, 0));
+}
+/* A cell is a 25th of the width at any hour: "20:45" fills it, "3:42" is shorter and as tall. */
+.abit-digits { display: block; width: calc(var(--digits) * var(--w) / 25); height: auto; }
+.abit-date, .abit-name { margin: 0; font-size: max(15px, calc(3.4 * var(--cf, var(--c)))); line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
+.abit-date { margin-top: calc(3 * var(--c)); font-weight: 600; }
+.abit-date::first-letter { text-transform: uppercase; }
+.abit-name { color: var(--abit-muted); font-size: max(14px, calc(2.6 * var(--cf, var(--c)))); }
+
+/* Its shelves: two boards of brass from side to side, as many places as fit. The rest waits in its wardrobe. */
+.abit-shelf {
+  --row: calc(12 * var(--c)); position: absolute; top: calc(11 * var(--c)); right: calc(17 * var(--c)); width: min(50% - (17 + var(--cells) / 2) * var(--c), 60 * var(--c));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(10 * var(--c)), 1fr)); grid-auto-rows: var(--row);
+  max-height: calc(2 * var(--row)); overflow: hidden; transform: translate(var(--shift-x, 0), var(--shift-y, 0));
+  background: repeating-linear-gradient(transparent 0 calc(11 * var(--c)), var(--abit-brass) 0 calc(11.35 * var(--c)), var(--abit-standLow) 0 var(--row));
+}
+.abit-shelf[hidden] { display: none; }
+.abit-place { display: flex; align-items: flex-end; justify-content: center; }
+/* Half its size on the Bit, or less when it would not fit its place. */
+.abit-thing { display: block; width: min(calc(var(--w) * 1.5 * var(--c)), calc(9 * var(--c)), calc(9 * var(--c) * var(--w) / var(--h))); height: auto; margin-bottom: calc(1 * var(--c)); }
+
+.abit-exit { z-index: 5; }
+
+/* A laptop's screen: less room at its sides. */
+@container broom-stage (max-aspect-ratio: 17 / 10) { .abit-stage > * { --cells: 50; } }
+/* A squarer room: no wall beside the Bit, so the clock hangs over it and the shelves go. */
+@container broom-stage (max-aspect-ratio: 3 / 2) {
+  .abit-stage > * { --cells: 42; }
+  .abit-clock { --digits: calc(44 * var(--c)); left: calc(8 * var(--c)); right: calc(8 * var(--c)); top: calc(10 * var(--c)); display: grid; justify-items: center; text-align: center; }
+  .abit-date { margin-top: calc(1.5 * var(--c)); }
+  .abit-shelf { display: none; }
+}
+/* A phone held upright has room over the Bit for a row of its things too. */
+@container broom-stage (max-aspect-ratio: 4 / 7) {
+  .abit-stage > * { --cells: 48; }
+  .abit-clock { --digits: calc(41 * var(--c)); } /* clear of the button to leave */
+  .abit-shelf:not([hidden]) { display: grid; top: auto; bottom: calc(60 * var(--c)); left: calc(8 * var(--c)); right: calc(8 * var(--c)); width: auto; max-height: var(--row); }
+}
+@media (prefers-reduced-motion: reduce) { .abit, .abit-dark { animation: none; transition: none; } }

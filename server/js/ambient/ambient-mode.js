@@ -201,20 +201,12 @@ if (typeof window !== 'undefined') (function () {
     document.body.classList.remove('ambient-scene-open');
   }
 
-  function sceneOpen() {
-    const overlay = sceneOverlay();
-    return !!(overlay && !overlay.hidden);
-  }
-  function builtinOpen() {
-    const overlay = document.getElementById('lockscreen-overlay');
-    return !!(overlay && !overlay.hidden);
-  }
-  // Native canvas scene overlay is owned by js/ambient/ambient-canvas.js (Phase 2). Until
-  // that module is present, these degrade to "not open"/"can't mount", so a
-  // canvas scene id transparently falls back to the builtin scene.
-  function canvasOpen() {
-    return !!(window.AmbientCanvas && AmbientCanvas.isOpen && AmbientCanvas.isOpen());
-  }
+  const isShown = (overlay) => !!(overlay && !overlay.hidden);
+  const sceneOpen = () => isShown(sceneOverlay());
+  const builtinOpen = () => isShown(document.getElementById('lockscreen-overlay'));
+  // The canvas scene's overlay is js/ambient/ambient-canvas.js: without that module it is "not open" and
+  // "can't mount", and its id falls back to the built-in scene.
+  const canvasOpen = () => !!window.AmbientCanvas?.isOpen?.();
   function mountCanvas(scene) {
     if (!(window.AmbientCanvas && AmbientCanvas.mount)) return false;
     const ok = AmbientCanvas.mount(scene, { onClose: close });
@@ -222,11 +214,23 @@ if (typeof window !== 'undefined') (function () {
     if (ok) armGameWatch();
     return ok;
   }
-  function unmountCanvas() {
-    gameWatch.disconnect();
-    if (window.AmbientCanvas && AmbientCanvas.unmount) AmbientCanvas.unmount();
+  // The person's own Bit in its room (bit-scene.js), fetched when first shown (bit-scene-load.js).
+  const bitOpen = () => window.BitScene?.isOpen() === true;
+  async function mountBit() {
+    const Bit = await window.BitSceneLoad?.();
+    if (!Bit || isOpen()) return !!Bit;
+    Bit.mount({ onClose: close });
+    armGameWatch();
+    return true;
   }
-  function isOpen() { return sceneOpen() || builtinOpen() || canvasOpen(); }
+  // Every scene but the built-in one.
+  function unmountOpen() {
+    if (sceneOpen()) unmountScene();
+    gameWatch.disconnect();
+    if (canvasOpen()) window.AmbientCanvas.unmount?.();
+    if (bitOpen()) window.BitScene.unmount();
+  }
+  function isOpen() { return sceneOpen() || builtinOpen() || canvasOpen() || bitOpen(); }
 
   function openBuiltin(fallback) {
     if (typeof openWidgetLockScreen === 'function') openWidgetLockScreen();
@@ -268,7 +272,7 @@ if (typeof window !== 'undefined') (function () {
     // otherwise, and the idle path would falsely fall back every session).
     let packages = window.CustomWidget ? CustomWidget.cachedPackages() : [];
     let listUnavailable = false;
-    if (window.CustomWidget && c.sceneId !== 'builtin' && !packages.length) {
+    if (window.CustomWidget && c.sceneId !== 'builtin' && c.sceneId !== resolveAmbientScene.BIT && !packages.length) {
       try { packages = (await CustomWidget.getPackages(false)).packages || []; } catch { packages = []; }
       if (isOpen()) return;   // something else opened while we awaited
       // The fetch took time — if the user came back meanwhile (a fresh whole-PC
@@ -289,12 +293,15 @@ if (typeof window !== 'undefined') (function () {
       markAuto();
       return;
     }
+    if (scene.bit) {
+      if (!await mountBit() && !isOpen()) openBuiltin();
+      return markAuto();
+    }
     // Native canvas scene — first-party, host-rendered. Falls back to the builtin
     // scene when the renderer module isn't present (never a dead button).
     if (scene.canvas) {
       if (!mountCanvas(scene.scene)) openBuiltin();
-      markAuto();
-      return;
+      return markAuto();
     }
     if (!CustomWidget.packageGranted(scene.pkg)) {
       if (manual) CustomWidget.requestGrant(scene.pkg, () => { if (!isOpen()) mountScene(scene.pkg); });
@@ -309,8 +316,7 @@ if (typeof window !== 'undefined') (function () {
     startupPending = false;   // the user has taken the screen over; don't reopen on them
     disarmDismiss();
     idleStarted = false;
-    if (sceneOpen()) unmountScene();
-    if (canvasOpen()) unmountCanvas();
+    unmountOpen();
     if (builtinOpen() && typeof closeWidgetLockScreen === 'function') closeWidgetLockScreen();
     armIdleTimer();
   }
@@ -501,20 +507,14 @@ if (typeof window !== 'undefined') (function () {
     const shouldClose = ambientGameCloses({ gameMode, wasGameMode: gameWatchSeen, idleStarted });
     gameWatchSeen = gameMode;
     if (!shouldClose) return;
-    if (sceneOpen()) {
-      disarmDismiss();
-      idleStarted = false;
-      unmountScene();
-      // The idle timer fired to open this scene and is now null — re-arm it or
-      // the screensaver never auto-starts again after the game ends unattended.
-      // (While the game runs, each firing is suppressed and simply re-arms.)
-      armIdleTimer();
-    } else if (canvasOpen()) {
-      disarmDismiss();
-      idleStarted = false;
-      unmountCanvas();
-      armIdleTimer();
-    }
+    if (builtinOpen()) return;   // the built-in one has always stayed up
+    disarmDismiss();
+    idleStarted = false;
+    unmountOpen();
+    // The idle timer fired to open this scene and is now null — re-arm it or
+    // the screensaver never auto-starts again after the game ends unattended.
+    // (While the game runs, each firing is suppressed and simply re-arms.)
+    armIdleTimer();
   });
 
   // Called from settings/apply.js at the end of EVERY applyHubSettings — which runs on any

@@ -9235,4 +9235,5 @@ module.exports = {
   preset_no_code: '아직 코드가 없나요?',
   sparks_pack_terms: '14일 이내 환불',
   sparks_shop_from: '{price}부터',
+  mybit_deck: 'Deck의 키 아래에도 표시',
 };

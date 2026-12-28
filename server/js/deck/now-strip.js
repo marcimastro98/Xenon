@@ -71,6 +71,7 @@ window.DeckNowStrip = ({ el, tr, safeIconSrc, stateSnapshot }, { say, nextEvents
     const vol = el('div', 'deck-np-vol');
     vol.appendChild(el('div', 'deck-np-vol-fill'));
     np.appendChild(vol);
+    window.DeckStripBit?.join(np);
     return np;
   }
 
@@ -90,6 +91,7 @@ window.DeckNowStrip = ({ el, tr, safeIconSrc, stateSnapshot }, { say, nextEvents
     // The screen stays mounted (so the cap grid never reflows); when nothing plays it
     // drops to a useful "standby" face showing the active output device + its volume.
     np.classList.toggle('is-idle', !playing);
+    window.DeckStripBit?.heard(np);
     if (!playing) {
       np.classList.remove('has-cover');
       if (cover) { cover.classList.remove('has-image'); cover.style.backgroundImage = ''; }
@@ -167,7 +169,9 @@ window.DeckNowStrip = ({ el, tr, safeIconSrc, stateSnapshot }, { say, nextEvents
       if (box.dataset.ids !== ids) {
         box.dataset.ids = ids;
         box.replaceChildren(...items.map(chip));
-        box.closest('.deck-np')?.classList.toggle('has-now', !!items.length);
+        const np = box.closest('.deck-np');
+        np?.classList.toggle('has-now', !!items.length);
+        if (np) window.DeckStripBit?.heard(np, items.map((item) => item.id));
       }
       items.forEach((item, i) => {
         const node = box.children[i];
@@ -176,6 +180,8 @@ window.DeckNowStrip = ({ el, tr, safeIconSrc, stateSnapshot }, { say, nextEvents
         const words = [item.name, item.figure, item.run && (item.id === 'muted' ? tr('deck_card_muted', '') : tr('deck_card_talking', ''))].filter(Boolean).join(' ');
         if (node.title !== words) { node.title = words; node.setAttribute('aria-label', words); }   // on a narrow strip only the mark is drawn
       });
+      const strip = box.closest('.deck-np');
+      if (strip) window.DeckStripBit?.fit(strip);
     },
   };
 

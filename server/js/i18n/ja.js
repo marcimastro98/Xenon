@@ -9235,4 +9235,5 @@ module.exports = {
   preset_no_code: 'コードがまだない？',
   sparks_pack_terms: '14日以内なら返金できます',
   sparks_shop_from: '{price}から',
+  mybit_deck: 'Deckのキーの下にも表示する',
 };

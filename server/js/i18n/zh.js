@@ -9235,4 +9235,5 @@ module.exports = {
   preset_no_code: '还没有解锁码？',
   sparks_pack_terms: '14 天内可退款',
   sparks_shop_from: '{price}起',
+  mybit_deck: '也显示在 Deck 的按键下方',
 };

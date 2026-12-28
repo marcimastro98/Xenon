@@ -9133,4 +9133,5 @@ module.exports = {
   preset_no_code: 'Ainda sem código?',
   sparks_pack_terms: 'Reembolso em 14 dias',
   sparks_shop_from: 'a partir de {price}',
+  mybit_deck: 'Também no Deck, sob as teclas',
 };

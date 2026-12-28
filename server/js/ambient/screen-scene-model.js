@@ -159,8 +159,8 @@
         const r = c && Object.prototype.hasOwnProperty.call(CANVAS_READINGS, c.type) ? CANVAS_READINGS[c.type] : '';
         if (r) out.add(r);
       }
-    } else if (scene.pkg) {
-      out.add('weather');
+    } else if (scene.pkg || scene.bit) {
+      out.add('weather'); // the Bit opens its umbrella in the rain
     } else {
       const lw = lockWidgets || {};
       if (lw.weather !== false) out.add('weather');

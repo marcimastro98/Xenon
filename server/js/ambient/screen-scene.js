@@ -49,6 +49,8 @@ function closeSettings() { /* no settings panel here */ }
   let settingsTimer = null;
   let shown = '';     // what is on screen: see sceneSig
   let loaded = false;
+  let stream = null;  // the server's live events, for a Bit loaded after they were opened
+  let bitHears = false;
 
   document.documentElement.dataset.scene = KIND;
   if (window.SceneFrameRate) SceneFrameRate.attach(document);
@@ -78,7 +80,7 @@ function closeSettings() { /* no settings panel here */ }
     const cfg = ambient();
     const id = typeof cfg.sceneId === 'string' ? cfg.sceneId : 'builtin';
     let packages = [];
-    if (id !== 'builtin' && !id.startsWith('canvas:') && !id.startsWith('theme:') && window.CustomWidget) {
+    if (id !== 'builtin' && id !== resolveAmbientScene.BIT && !id.startsWith('canvas:') && !id.startsWith('theme:') && window.CustomWidget) {
       try { packages = (await CustomWidget.getPackages(false)).packages || []; } catch (e) { packages = []; }
     }
     const scene = resolveAmbientScene(cfg, packages, sdkEnabled() && !suspended(id), hubSettings.ambientScenes, hubSettings.customThemes);
@@ -89,6 +91,7 @@ function closeSettings() { /* no settings panel here */ }
   }
 
   function sceneSig(scene) {
+    if (scene.bit) return resolveAmbientScene.BIT;
     if (scene.canvas) return 'canvas:' + JSON.stringify(scene.scene);
     if (scene.theme) {
       const bg = scene.theme.bgCustom;
@@ -101,6 +104,7 @@ function closeSettings() { /* no settings panel here */ }
   function unmount() {
     if (typeof closeWidgetLockScreen === 'function') closeWidgetLockScreen();
     if (window.AmbientCanvas) AmbientCanvas.unmount();
+    window.BitScene?.unmount();
     if (window.CustomBg) CustomBg.apply(null);
     const host = document.getElementById('ambient-scene-frame-host');
     if (host && host.firstChild) {
@@ -140,7 +144,17 @@ function closeSettings() { /* no settings panel here */ }
     return true;
   }
 
+  // Its files come the first time (bit-scene-load.js): by then another scene may have been picked.
+  async function mountBit() {
+    const Bit = await window.BitSceneLoad?.();
+    if (shown !== resolveAmbientScene.BIT) return;
+    if (!Bit) { openWidgetLockScreen(); return; }
+    if (stream && !bitHears) { bitHears = true; window.BitApp.listen(stream); window.BitMoments.listen(stream); }
+    Bit.mount();
+  }
+
   function mount(scene) {
+    if (scene.bit) { mountBit(); return; }
     if (scene.theme && mountTheme(scene.theme)) return;
     if (scene.canvas && AmbientCanvas.mount(scene.scene, {})) return;
     if (scene.pkg && mountFrame(scene.pkg)) return;
@@ -240,6 +254,7 @@ function closeSettings() { /* no settings panel here */ }
 
   function connect() {
     const es = new EventSource('/sse');
+    stream = es;
     // The dashboard's relays to a Store scene's frame (js/layers/widget-feed.js).
     WidgetFeed.listen(es, () => window.CustomWidget);
     SceneFeed.listen(es);

@@ -115,8 +115,19 @@
   function places(bit, h) {
     const p = bit.prefs || {};
     const box = makeEl('section', 'bitc-part bitc-prefs');
-    box.append(placeRow(p, h), ...(bit.hatched ? deskParts(p, h) : []));
+    box.append(placeRow(p, h), ...(bit.hatched ? [tick('mybit_deck', 'deck', p.deck !== false, h), ...deskParts(p, h)] : []));
     return box;
+  }
+
+  // A pref that is on or off, on a line of its own.
+  function tick(key, pref, on, h) {
+    const label = makeEl('label', 'bitc-switch');
+    const input = makeEl('input');
+    input.type = 'checkbox';
+    input.checked = on;
+    input.addEventListener('change', () => setPref({ [pref]: input.checked }, h), { signal: h.signal });
+    label.append(input, makeEl('span', '', h.say(key)));
+    return label;
   }
 
   // How it behaves, and the classic Bit in the rest of the app.
@@ -127,13 +138,7 @@
     box.append(choice(h.say('mybit_reactions'), 'reactions', REACTIONS, p.reactions, (v) => h.say(`mybit_react_${v}`), h));
     const tap = () => [choice(h.say('mybit_tap'), 'tap', TAPS, p.tap || 'pocket', (v) => h.say(`mybit_tap_${v}`), h)];
     box.append(...(window.BitRoomTap?.parts(p, h, { choice, setPref, TAPS }) || tap()));
-    const label = makeEl('label', 'bitc-switch');
-    const tick = makeEl('input');
-    tick.type = 'checkbox';
-    tick.checked = p.classic === true;
-    tick.addEventListener('change', () => setPref({ classic: tick.checked }, h), { signal: h.signal });
-    label.append(tick, makeEl('span', '', h.say('mybit_classic')));
-    box.append(label);
+    box.append(tick('mybit_classic', 'classic', p.classic === true, h));
     return box;
   }
 

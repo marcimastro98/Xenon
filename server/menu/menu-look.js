@@ -10,6 +10,7 @@ const { k, run, open } = require('./menu-rows.js');
 const { screenLabel, screensOf } = require('./menu-tune.js');
 const { MAKER_URL } = require('./menu-widgets.js');
 const { BUILTIN, SCENE_PARTS, sceneList } = require('../capabilities/desktop-scene.js');
+const { resolveAmbientScene } = require('../js/ambient/ambient-resolve.js');
 
 const NONE = '';
 
@@ -22,6 +23,7 @@ function namer(list) {
   const name = (id) => {
     const s = list.find((x) => x.id === known(id));
     if (!s || s.id === BUILTIN) return k('ambient_scene_builtin');
+    if (s.id === resolveAmbientScene.BIT) return k('mybit_title');
     return s.name ? { text: s.name } : k('ambient_editor_untitled');
   };
   return { known, name };

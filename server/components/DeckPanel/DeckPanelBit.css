@@ -1,0 +1,21 @@
+/* The person's own Bit on a Deck (js/deck/strip-bit.js): on the strip under the keys, and for a minute now
+   and then on an empty key, in a box of its own so the key keeps the look of its theme. */
+/* Its seat gives way before anything else on the strip: with no room for all of the Bit it leaves whole,
+   and the song and what is going on keep theirs. The gap before it is the seat's own, so it goes too. (The share
+   is that large because a chip wraps out of sight for a hundredth of a pixel less.) */
+.deck-np-seat { position: relative; z-index: 2; flex: 0 99999 71px; align-self: stretch; min-width: 0; min-height: 44px; margin: -8px 0 -8px -12px; container-type: inline-size; }
+.deck-np-bit { display: none; position: absolute; inset: 0 0 0 12px; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
+@container (min-width: 70px) { .deck-np-bit { display: block; } }
+.deck-np-bit > svg, .deck-key-bit > svg { position: absolute; display: block; }
+.deck-key-bit > svg { inset: 0; width: 100%; height: 100%; }
+/* As big as the strip is high, hats and signs included. */
+.deck-np-bit > svg { left: 50%; bottom: 0; width: 104%; height: auto; transform: translateX(-50%); }
+.deck-np-bit:focus-visible { outline: 2px solid var(--accent, #7aa2ff); outline-offset: -2px; border-radius: 9px; }
+.deck-np.is-idle.has-bit { filter: none; }
+.deck-np.is-away .deck-np-bit { visibility: hidden; }
+.deck-key-bit { position: absolute; inset: 6% 6% 4%; pointer-events: none; }
+/* A chip with no room, and a title that needs the Bit's (strip-bit.js fit). */
+.deck-np.has-bit .deck-now-chip.is-out, .deck-np.is-full .deck-np-seat { display: none; }
+/* A narrow strip keeps the whole song; beside the keys of a wide, short tile (DeckPanelFit.css) it is a column with no floor. */
+@container deckroot (max-width: 430px) { .deck-np-seat { display: none; } }
+@container deckroot (max-height: 345px) and (min-width: 320px) and (min-aspect-ratio: 19/10) { .deck-np-seat { display: none; } }

@@ -32,7 +32,7 @@
   const engine = () => (window.Xenon?.bit && window.Xenon.bitPlayer ? window.Xenon : null);
 
   const held = (hold) => hold.some((name) => document.body.classList.contains(name));
-  const paceOf = (entry) => (entry.own && window.BitMoments ? window.BitMoments.pace() : held(entry.hold) ? 'still' : 'live');
+  const paceOf = (entry) => (entry.pace ? entry.pace() : entry.own && window.BitMoments ? window.BitMoments.pace() : held(entry.hold) ? 'still' : 'live');
 
   function syncHolds() {
     for (const [host, entry] of players) {
@@ -88,8 +88,8 @@
   /**
    * A live Bit in `host` (emptied first: a cloned tile carries a stale copy).
    * @param {Element} host
-   * @param {{ mood?: string, label?: string, fidgets?: boolean|string[], calm?: boolean, hold?: string[], look?: () => object|null }} [opts]
-   *   look: a look of its own instead of the page's (the companion keeps the person's Bit)
+   * @param {{ mood?: string, label?: string, fidgets?: boolean|string[], calm?: boolean, hold?: string[], look?: () => object|null, home?: boolean, pace?: () => string }} [opts]
+   *   look: a look of its own, not the page's; pace: how much it moves where the page's freezes do not decide (js/ambient/bit-scene.js)
    */
   function mount(host, opts = {}) {
     const X = engine();
@@ -103,7 +103,7 @@
       mood: mine && (!opts.mood || opts.mood === 'idle') ? window.BitMoments?.rest?.() || opts.mood : opts.mood, label: opts.label, fidgets: opts.fidgets, calm: opts.calm, context: () => context(),
       director: () => (opts.look || own ? director : null), look: opts.look, home: opts.home, onWake: mine ? () => window.BitMoments?.woke() : undefined, breaks: mine ? (mood) => window.BitMoments?.takesBreaks?.(mood) === true : undefined,
     });
-    const entry = { player, hold: Array.isArray(opts.hold) ? opts.hold : TILE_HOLD, own: mine };
+    const entry = { player, hold: Array.isArray(opts.hold) ? opts.hold : TILE_HOLD, own: mine, pace: opts.pace };
     players.set(host, entry);
     player.setPace(paceOf(entry));
     watchBody();

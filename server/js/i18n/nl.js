@@ -9239,4 +9239,5 @@ module.exports = {
   preset_no_code: 'Nog geen code?',
   sparks_pack_terms: 'Terugbetaling binnen 14 dagen',
   sparks_shop_from: 'vanaf {price}',
+  mybit_deck: 'Ook op het Deck, onder de toetsen',
 };

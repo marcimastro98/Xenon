@@ -662,8 +662,9 @@ test('"Look": the scene is chosen right there, and the row says more come from t
   const wall = lookRow(out, 'wall-1');
   assert.equal(wall.kind, 'choice');
   assert.equal(wall.value, 'night', 'one screen, no dashboard on it: the scene is its wallpaper');
-  assert.deepEqual(wall.options.map((o) => o.label), [{ key: 'xmenu_scr_own_wallpaper' }, { key: 'ambient_scene_builtin' }, { text: 'Night' }, { text: 'Lake' }]);
-  assert.deepEqual(wall.options[3].act.run, { type: 'desktopScene', screen: '1', for: 'wallpaper', scene: 'canvas:a' });
+  assert.deepEqual(wall.options.map((o) => o.label), [{ key: 'xmenu_scr_own_wallpaper' }, { key: 'ambient_scene_builtin' }, { key: 'mybit_title' }, { text: 'Night' }, { text: 'Lake' }]);
+  assert.deepEqual(wall.options[2].act.run, { type: 'desktopScene', screen: '1', for: 'wallpaper', scene: 'bit' });
+  assert.deepEqual(wall.options[4].act.run, { type: 'desktopScene', screen: '1', for: 'wallpaper', scene: 'canvas:a' });
   assert.deepEqual(wall.options[0].act.run, { type: 'desktopScene', screen: '1', for: 'wallpaper', scene: 'none' });
   const more = lookRow(out, 'moreScenes');
   assert.deepEqual(more.actions.map((a) => a.act.open || a.act.run.type), ['store:ambient', 'chat', 'openUrl', 'settings:ambient']);
@@ -989,7 +990,7 @@ test('"Look": one screen is drawn too, with every tab it has', () => {
 
 test('"Look": a scene with no name is never a blank button, a removed one reads as the built-in', () => {
   const wall = (sc, scenes) => lookRow(Menu.compose(full({ monitors: [DESK[0]], scene: { wallpaper: true, ...sc }, scenes })), 'wall-1');
-  assert.deepEqual(wall({ id: 'canvas:a', canvases: [null, { id: 'a' }] }).options[2].label, { key: 'ambient_editor_untitled' });
+  assert.deepEqual(wall({ id: 'canvas:a', canvases: [null, { id: 'a' }] }).options[3].label, { key: 'ambient_editor_untitled' });
   assert.equal(wall({ id: 'gone' }, []).value, 'builtin');
 });
 

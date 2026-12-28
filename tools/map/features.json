@@ -699,6 +699,7 @@
         "server/scene.html",
         "server/js/ambient*.js",
         "server/js/ambient-canvas-editor-form/**",
+        "server/components/AmbientBit/**",
         "server/components/AmbientCanvas/**",
         "server/components/AmbientCanvasEditor/**",
         "server/components/LockScreen/**",

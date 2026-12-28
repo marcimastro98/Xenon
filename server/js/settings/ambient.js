@@ -63,7 +63,11 @@ function syncAmbientScenePicker(cfg) {
   builtin.value = 'builtin';
   builtin.setAttribute('data-i18n', 'ambient_scene_builtin');
   builtin.textContent = t('ambient_scene_builtin');
-  const options = [builtin];
+  const bit = document.createElement('option');
+  bit.value = resolveAmbientScene.BIT;
+  bit.setAttribute('data-i18n', 'mybit_title');
+  bit.textContent = t('mybit_title');
+  const options = [builtin, bit];
   // Native canvas scenes the user composed in the editor (value "canvas:<id>").
   const scenes = Array.isArray(hubSettings.ambientScenes) ? hubSettings.ambientScenes : [];
   scenes.forEach(sc => {
@@ -92,7 +96,7 @@ function syncAmbientScenePicker(cfg) {
   // yet — never silently rewrite the persisted sceneId from a sync pass. Canvas
   // refs are matched against the saved-scenes array, not the package list.
   const isCanvasSel = typeof AmbientScene !== 'undefined' && AmbientScene.isCanvasRef(cfg.sceneId);
-  const known = cfg.sceneId === 'builtin'
+  const known = cfg.sceneId === 'builtin' || cfg.sceneId === resolveAmbientScene.BIT
     || packages.some(p => p.id === cfg.sceneId)
     || (isCanvasSel && scenes.some(s => s && 'canvas:' + s.id === cfg.sceneId))
     || themes.some(theme => THEME_SCENE_PREFIX + theme.id === cfg.sceneId);

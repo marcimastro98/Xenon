@@ -11,7 +11,7 @@
 //            lock; patch.wallpaper may be 'toggle', decided inside the lock;
 //            { desktopScenes() } gives the installed scenes and the person's own
 
-const { themesWithBackground, THEME_SCENE_PREFIX } = require('../js/ambient/ambient-resolve.js');
+const { themesWithBackground, THEME_SCENE_PREFIX, resolveAmbientScene } = require('../js/ambient/ambient-resolve.js');
 const { screensOf } = require('../menu/menu-tune.js');
 const ScreenSceneModel = require('../js/ambient/screen-scene-model.js');
 
@@ -34,11 +34,11 @@ function writer(d) {
   return available(d.host) && d.settings && typeof d.settings.setDesktopScene === 'function';
 }
 
-// What the wallpaper and the screensaver can show: the built-in scene, the scenes
+// What the wallpaper and the screensaver can show: the built-in scene, the person's Bit in its room, the scenes
 // from the Store, the person's own and the animated backgrounds of their saved
 // themes, under the id hubSettings.ambientMode keeps.
 function sceneList(packages, canvases, themes) {
-  const list = [{ id: BUILTIN, name: 'Classic' }];
+  const list = [{ id: BUILTIN, name: 'Classic' }, { id: resolveAmbientScene.BIT, name: 'Your Bit' }];
   for (const p of packages || []) if (p && p.id) list.push({ id: p.id, name: p.name || p.id });
   for (const c of canvases || []) if (c && c.id) list.push({ id: 'canvas:' + c.id, name: c.name || '' });
   for (const t of themesWithBackground(themes)) list.push({ id: THEME_SCENE_PREFIX + t.id, name: t.name || '' });

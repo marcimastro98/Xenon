@@ -17,6 +17,7 @@ function themesWithBackground(themes) {
 // Pick the scene to show for the current settings + installed packages + saved
 // canvas scenes. Returns one of:
 //   { builtin:true, fallback? }         — the native lockscreen scene
+//   { builtin:false, bit:true }         — the person's own Bit in its room
 //   { builtin:false, pkg }              — an installed SDK surface:'ambient' pkg
 //   { builtin:false, canvas:true, scene } — a native canvas scene (JSON layout)
 //   { builtin:false, theme }            — the animated background of a saved theme
@@ -26,6 +27,7 @@ function themesWithBackground(themes) {
 function resolveAmbientScene(cfg, packages, sdkEnabled, scenes, themes) {
   const sceneId = (cfg && typeof cfg.sceneId === 'string') ? cfg.sceneId : 'builtin';
   if (sceneId === 'builtin') return { builtin: true };
+  if (sceneId === resolveAmbientScene.BIT) return { builtin: false, bit: true };
   // A saved theme's background ("theme:<id>"): only the desktop scene page passes
   // `themes`, so the dashboard's own idle screen shows the built-in scene for it.
   if (sceneId.indexOf(THEME_SCENE_PREFIX) === 0) {
@@ -45,5 +47,9 @@ function resolveAmbientScene(cfg, packages, sdkEnabled, scenes, themes) {
   if (!pkg) return { builtin: true, fallback: 'missing' };
   return { builtin: false, pkg };
 }
+
+// The person's own Bit in its room (js/ambient/bit-scene.js): not a package, so read before them. A Xenon
+// without it finds no package of that id and shows the built-in scene.
+resolveAmbientScene.BIT = 'bit';
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { resolveAmbientScene, themesWithBackground, THEME_SCENE_PREFIX };

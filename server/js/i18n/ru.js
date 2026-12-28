@@ -9190,6 +9190,7 @@ module.exports = {
   preset_no_code: 'Ещё нет кода?',
   sparks_pack_terms: 'Возврат в течение 14 дней',
   sparks_shop_from: 'от {price}',
+  mybit_deck: 'И на Deck, под клавишами',
   mybit_recap_days_few: '{n} дня вместе',
   mybit_recap_days_many: '{n} дней вместе',
   mybit_recap_gaming_few: '{n} часа игр',
