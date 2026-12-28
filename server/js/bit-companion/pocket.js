@@ -1,50 +1,26 @@
 'use strict';
 // Bit's pocket: what opens when the person taps their own Bit (companion.js, tile.js, desk.js through the menu's
-// window). What Bit has to tell now (signals.js) with the one thing to do about it, seen as it opens; the quick keys
+// window). What Bit has to tell now and the one thing it says today (pocket-now.js), seen as it opens; the quick keys
 // chosen from what this PC can run (GET /api/bit/pocket), four or eight with the supporters' extra (perks.js); a
 // field to ask Bit, its room and the choice of keys. On the dashboard beside the Bit tapped; alone in the menu's
 // window (`sheet`) it fills it, and a key closes the window before it runs (POST /screen-menu `run`).
 (() => {
-  let ui = null;   // { root, card, anchor, sheet, ac, keysBox, foot, edit, bit, ask, choices, usual, picking, minutes, tick }
+  let ui = null;   // { root, card, anchor, sheet, ac, told, now, words, keysBox, foot, edit, bit, ask, choices, usual, picking, minutes, tick }
 
-  const say = (key, vars = {}) => String(t(key)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
   const prefs = () => window.BitApp?.state()?.prefs || {};
   const post = (path, body) => fetch(SERVER + path, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   }).then((r) => r.json()).catch(() => ({ ok: false }));
 
-  // What each sign says, and what may be done about it.
-  const NOW = Object.freeze({
-    done: { line: 'mybit_sig_done' },
-    ask: { line: 'mybit_sig_ask' },
-    soon: { line: 'mybit_sig_soon', plain: 'mybit_sig_soon_plain' },
-    bell: { line: 'mybit_sig_bell', go: 'mybit_sig_bell_more', act: (v) => ({ run: { type: 'timerStart', label: v.label || 'Bit', minutes: '5' } }) },
-    disk: { line: 'mybit_sig_disk', go: 'mybit_sig_disk_go', act: (v) => ({ ask: say('mybit_sig_disk_q', v) }) },
-  });
-
-  // What it is doing, in a line of its own, when it has nothing to tell: one picked at random each time.
-  const DOING = Object.freeze({
-    game: ['mybit_doing_game_1', 'mybit_doing_game_2'],
-    code: ['mybit_doing_code_1', 'mybit_doing_code_2', 'mybit_doing_code_3', 'mybit_doing_code_4'],
-    sleep: ['mybit_doing_sleep_1', 'mybit_doing_sleep_2'],
-    idle: ['mybit_doing_idle_1', 'mybit_doing_idle_2', 'mybit_doing_idle_3'],
-  });
-  const pick = (keys) => keys[Math.floor(Math.random() * keys.length)];
-
-  function doing() {
-    const moments = window.BitMoments;
-    if (moments?.gaming?.()) return t(pick(DOING.game));
-    const who = moments?.working?.() ? moments.workingWith?.() : '';
-    if (who) return say(pick(DOING.code), { who });
-    return t(pick(moments?.pace?.() === 'asleep' ? DOING.sleep : DOING.idle));
-  }
-
   function close() {
     if (!ui) return;
+    const { root, anchor } = ui;
+    const focused = root.contains(document.activeElement);
     ui.ac.abort();
     clearInterval(ui.tick);
-    ui.root.remove();
+    root.remove();
     ui = null;
+    if (focused) anchor?.focus?.(); // back on the Bit tapped, also from a screen this opens
   }
 
   // Closed by the person: out of the notch it goes back into the island first (pocket-notch.js).
@@ -94,23 +70,6 @@
     b.type = 'button';
     b.addEventListener('click', onClick, { signal: ui.ac.signal });
     return b;
-  }
-
-  function nowRow() {
-    const row = makeEl('div', 'bitp-now');
-    const s = window.BitSignals?.top();
-    const said = s && NOW[s.kind];
-    if (!said) {
-      row.classList.add('is-quiet');
-      row.append(makeEl('p', 'bitp-line', doing()));
-      return row;
-    }
-    const sign = window.BitSigns?.svg(s.kind);
-    if (sign) row.append(sign);
-    const plain = said.plain && !s.vars?.title;
-    row.append(makeEl('p', 'bitp-line', say(plain ? said.plain : said.line, s.vars)));
-    if (said.go) row.append(button('bitp-btn is-main', t(said.go), () => act(said.act(s.vars))));
-    return row;
   }
 
   function keyButton(c, onClick, text = t(c.label)) {
@@ -259,6 +218,29 @@
     card.style.top = Math.round(Math.max(8, top)) + 'px';
   }
 
+  // The rows on top, drawn again when the day's thing comes, is done or goes (day.js). The notch's own Bit stays in
+  // the first; the button pressed is gone, so its focus goes to the line saying what it did.
+  const dayWords = () => JSON.stringify(window.BitDay?.words() || null);
+  function drawNow() {
+    const focused = ui.now.contains(document.activeElement);
+    ui.words = dayWords();
+    const ask = (question, shown, note) => { if (ui.ask) ui.ask.ask(question, ui.foot.querySelector('input'), shown, note); else act({ ask: question }); };
+    const rows = window.BitPocketNow.rows(ui.told, { act, ask, button, failed, moved });
+    if (ui.bit) rows[0].prepend(ui.bit);
+    ui.now.replaceChildren(...rows);
+    if (focused) { const line = rows.at(-1).querySelector('.bitp-line'); line.tabIndex = -1; line.focus(); }
+  }
+
+  // Taller or shorter now: placed again, so all of it stays in the window.
+  const moved = () => { if (ui && !ui.sheet) placeBy(ui.card, ui.anchor); };
+
+  function dayChanged() {
+    window.BitDay?.read();
+    if (dayWords() === ui.words) return;
+    drawNow();
+    moved();
+  }
+
   /** @param {{ anchor?: Element, sheet?: boolean }} [o] */
   function open(o = {}) {
     if (ui) { close(); return; }
@@ -266,19 +248,21 @@
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-label', t('mybit_pocket_title'));
     const card = makeEl('div', 'bitp-card');
-    ui = { root, card, anchor: o.anchor, sheet: !!o.sheet, ac: new AbortController(), keysBox: makeEl('div', 'bitp-keys'), choices: null, usual: [], picking: false, minutes: null, tick: 0 };
+    ui = { root, card, anchor: o.anchor, sheet: !!o.sheet, ac: new AbortController(), told: window.BitPocketNow.told(), now: makeEl('div', 'bitp-tells'), keysBox: makeEl('div', 'bitp-keys'), choices: null, usual: [], picking: false, minutes: null, tick: 0 };
     // The list of every key is taller than the four: placed again so it stays in the window.
     ui.edit = button('bitp-btn is-done', t('mybit_pocket_edit_done'), () => pickKeys(false));
     ui.foot = makeEl('div', 'bitp-foot');
     ui.foot.append(...footRow(), ui.edit);
-    const now = nowRow();
-    const notch = window.BitPocketNotch?.on() ? window.BitPocketNotch.parts(now, leave) : null; // pocket-notch.js
+    ui.now.setAttribute('aria-live', 'polite');
+    drawNow();
+    const notch = window.BitPocketNotch?.on() ? window.BitPocketNotch.parts(ui.now.firstChild, leave) : null; // pocket-notch.js
     ui.bit = notch?.bit;
     ui.ask = window.BitPocketAsk?.make(act);
-    card.append(...(notch ? [notch.band] : []), now, ui.keysBox, ...(ui.ask ? [ui.ask.box] : []), ui.foot);
+    card.append(...(notch ? [notch.band] : []), ui.now, ui.keysBox, ...(ui.ask ? [ui.ask.box] : []), ui.foot);
     root.append(card);
     root.addEventListener('click', (e) => { if (e.target === root) leave(); }, { signal: ui.ac.signal });
     addEventListener('xenon-bit', drawKeys, { signal: ui.ac.signal }); // its keys, once its Bit is read (menu's window)
+    addEventListener('xenon-bit-day', dayChanged, { signal: ui.ac.signal }); // the day's thing (day.js)
     addEventListener('xenon-bit-timer', drawKeys, { signal: ui.ac.signal }); // a timer started or stopped (timer-now.js)
     addEventListener('xenon-bit-mic', drawKeys, { signal: ui.ac.signal }); // the microphone muted or live (mic-now.js)
     addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); leave(); } }, { signal: ui.ac.signal, capture: true });
@@ -290,11 +274,12 @@
     const sign = window.BitSignals?.top()?.kind;
     if (sign) window.BitApp?.seen?.(`sign.${sign}`); // which sign was seen, never what it was about
     window.BitSignals?.seen();
+    window.BitDay?.read();
     window.BitTimer?.load(); // the menu's window has no stream: what runs now
     window.BitMic?.load(); // and whether the microphone is muted
     loadKeys().then(() => { if (ui && !o.sheet) placeBy(card, o.anchor); });
     return true;
   }
 
-  window.BitPocket = Object.freeze({ open, close, leave, isOpen: () => !!ui });
+  window.BitPocket = Object.freeze({ open, close, leave, placeBy, isOpen: () => !!ui });
 })();

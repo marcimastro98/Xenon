@@ -38,25 +38,39 @@
     frame(box, q, md, ...(choices.length ? [row] : []));
   }
 
-  // What Bit needs to answer, and the way to the shop; the price is the Store's first pack (xenon-credits.js).
+  function key(cls, text, onClick) {
+    const b = makeEl('button', cls, text);
+    b.type = 'button';
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  // What Bit needs to answer, and the way to it: the pass first for who tried the free week (bit-trial-end.js), else
+  // the shop. The price is the Store's first pack (xenon-credits.js).
   function noSparks(box, q, act) {
     const C = window.XenonCredits;
     const pack = C?.PACKS?.[0];
+    const pass = window.BitTrialEnd?.offer();
+    const line = pass ? pass.line : pack ? t('bit_nokey_line').replace('{credits}', C.format(pack.credits)).replace('{usd}', String(pack.usd)) : '';
     const p = makeEl('p', 'bitp-reply-text');
-    p.append(makeEl('strong', '', t('bit_nokey_title')));
-    if (pack) p.append(makeEl('span', '', ' ' + t('bit_nokey_line').replace('{credits}', C.format(pack.credits)).replace('{usd}', String(pack.usd))));
-    const buy = makeEl('button', 'bitp-btn is-main', t('bit_nokey_cta'));
-    buy.type = 'button';
-    buy.addEventListener('click', () => act({ open: 'sparks' }));
-    frame(box, q, p, buy);
+    p.append(makeEl('strong', '', pass ? pass.title : t('bit_nokey_title')));
+    if (line) p.append(makeEl('span', '', ' ' + line));
+    const keys = makeEl('div', 'bitp-choices');
+    if (pass) {
+      const join = key('bitp-btn is-main', pass.join, pass.open);
+      join.append(makeEl('small', '', pass.price));
+      keys.append(join);
+    }
+    keys.append(key(pass ? 'bitp-btn' : 'bitp-btn is-main', t('bit_nokey_cta'), () => act({ open: 'sparks' })));
+    frame(box, q, p, keys);
   }
 
-  async function turn(history) {
+  async function turn(history, note) {
     const key = (typeof hubSettings === 'object' && hubSettings && hubSettings.geminiApiKey) || ''; // blank: the server swaps its own in
     const res = await fetch(SERVER + '/api/ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key, messages: history.slice(-TURNS), voice: false, lang: typeof lang === 'string' ? lang : 'en', surface: 'screen', ...providerCfg() }),
+      body: JSON.stringify({ key, messages: history.slice(-TURNS), voice: false, lang: typeof lang === 'string' ? lang : 'en', surface: 'screen', ...(note && { offered: note }), ...providerCfg() }),
     });
     const data = await res.json().catch(() => ({}));
     if (window.XenonCredits && Number.isFinite(data.credits)) window.XenonCredits.set(data.credits);
@@ -66,7 +80,9 @@
     throw err;
   }
 
-  /** The answer's place in the card, and `ask(question, field)`; `act` opens a screen as the pocket's keys do. */
+  /** The answer's place in the card, and `ask(question, field, shown, note)`, `shown` the words above the answer when
+   *  they are fewer, `note` the id of a question Xenon itself offered (server/ai/offered-questions.js); `act` opens a
+   *  screen as the pocket's keys do. */
   function make(act) {
     const box = makeEl('div', 'bitp-reply');
     box.hidden = true;
@@ -74,30 +90,30 @@
     const history = [];
     let busy = false;
 
-    async function ask(q, field) {
+    async function ask(q, field, shown = q, note = '') {
       if (busy) return;
       box.hidden = false;
-      if (!ready()) { noSparks(box, q, act); return; }
+      if (!ready()) { noSparks(box, shown, act); return; }
       busy = true;
       field.value = '';
-      line(box, q, t('ai_state_thinking'), 'wait');
+      line(box, shown, t('ai_state_thinking'), 'wait');
       history.push({ role: 'user', parts: [{ text: q }] });
       try {
-        const data = await turn(history);
+        const data = await turn(history, note);
         if (Array.isArray(data.clientActions) && data.clientActions.length && typeof _aiRunMadeActions === 'function') _aiRunMadeActions(data.clientActions);
         const text = String(data.text || '').trim() || t('ai_no_reply');
         history.push({ role: 'model', parts: [{ text }] });
-        answer(box, q, text, (c) => ask(c, field));
+        answer(box, shown, text, (c) => ask(c, field));
       } catch (e) {
         history.pop();
         if (NO_SPARKS.has(e?.message)) {
           if (e.message === 'xenon_no_code') window.XenonCredits?.refresh?.(true); // the chips learn it too (bubbles.js)
-          field.value = q;
-          noSparks(box, q, act);
+          if (shown === q) field.value = q;
+          noSparks(box, shown, act);
           return;
         }
-        line(box, q, errorText(e), 'error');
-        if (!field.value) field.value = q; // asked again with Enter
+        line(box, shown, errorText(e), 'error');
+        if (!field.value && shown === q) field.value = q; // asked again with Enter
       } finally {
         busy = false;
       }

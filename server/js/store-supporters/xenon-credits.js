@@ -78,7 +78,7 @@
       if (out && out.ok === true && Number.isFinite(out.balance)) {
         const email = typeof out.email === 'string' ? out.email : '';
         const welcomeUntil = Number.isInteger(out.welcomeUntil) ? out.welcomeUntil : 0;
-        state = { status: 'ok', balance: out.balance, included: out.included, monthly: out.monthly, open: out.open === true, topup: out.topup, email, welcomeUntil, wallet: out.wallet === true };
+        state = { status: 'ok', balance: out.balance, included: out.included, monthly: out.monthly, open: out.open === true, topup: out.topup, email, welcomeUntil, week: out.week, wallet: out.wallet === true };
         fetchedAt = Date.now();
       } else {
         const noCode = out && (out.error === 'no_code' || out.error === 'bad_code');

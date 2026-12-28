@@ -20,12 +20,14 @@ async function chatWithXenon(context) {
         const SYS_XLATE = (langName ? ` Tool results (especially web_search) may be written in English; ALWAYS translate and write your final answer in ${langName}, never copy the English text verbatim.` : '');
         const systemText = SYS_BASE.slice(SYS_NOW.length) + ((isVoice || hasAudio) ? SYS_VOICE : SYS_TEXT) + SYS_LANG + SYS_XLATE;
         try {
+          const week = await aiXenon.freeWeekTurn(DATA_DIR);
+          const guarded = (name, args, go) => (week ? week.run(name, args, go) : go());
           const result = await aiXenon.chat({
             dataDir: DATA_DIR, model: settings && settings.xenonModel, effort: settings && settings.xenonEffort, geminiTools: AI_TOOLS,
             // Read live: set_creation_model may change them during this turn.
             creation: () => ({ model: hub.settings.xenonModel, effort: hub.settings.xenonEffort }),
-            history: currentMessages, systemText, turnNote: SYS_NOW,
-            executeTool: (fnName, fnArgs) => toolKit.call(fnName, fnArgs, () => executeAiTool(fnName, fnArgs, {
+            history: currentMessages, systemText, turnNote: SYS_NOW + (week?.note || ''),
+            executeTool: (fnName, fnArgs) => guarded(fnName, fnArgs, () => toolKit.call(fnName, fnArgs, () => executeAiTool(fnName, fnArgs, {
               apiKey, uiLang: _uiLang2, latestUserText: _latestUserText,
               latestLooksLikeClothingWeather: _latestLooksLikeClothingWeather,
               latestExplicitlyWantsScreen: _latestExplicitlyWantsScreen,
@@ -33,8 +35,9 @@ async function chatWithXenon(context) {
               surface: _aiSurface,
               remote: isRemote,
               provider,
-            }).then(r => turnRecord.note(fnName, r)).then(r => ({ fnResult: r.fnResult, clientActions: r.clientActions, pendingScreenImage: r.pendingScreenImage }))),
+            }).then(r => turnRecord.note(fnName, r)).then(r => ({ fnResult: r.fnResult, clientActions: r.clientActions, pendingScreenImage: r.pendingScreenImage })))),
           });
+          await week?.answered();
           json({ text: result.text, clientActions: result.clientActions, newContent: turnRecord.message(result.text), credits: result.balance, toolGroups: toolKit.groups() });
         } catch (e) {
           if (aiStoppedReply(e, json, { credits: Number.isFinite(e.balance) ? e.balance : undefined })) return;

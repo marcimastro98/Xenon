@@ -21,6 +21,23 @@ html.is-pocket-window .bitp.is-sheet .bitp-card { position: static; width: auto;
 .bitp-now .bit-sign { position: static; flex: none; width: 25px; height: 22.5px; filter: none; }
 .bitp-line { flex: 1 1 140px; min-width: 0; margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .bitp-now.is-quiet .bitp-line { color: var(--muted-text); font-weight: 500; }
+.bitp-line:focus { outline: none; } /* reached by the page alone, when the button just pressed is gone */
+/* What it has to tell and, under it, the one thing it tells today (pocket-now.js): a sentence, then its answers on a
+   line of their own under the words, as wide as they need. */
+.bitp-tells { display: grid; gap: var(--space-2); }
+.bitp-now.is-day { align-items: flex-start; padding-block: var(--space-1); }
+.bitp-now.is-day .bitp-line { line-height: 1.4; }
+.bitp-answers { display: flex; flex-wrap: wrap; gap: var(--space-1); flex: 1 0 100%; }
+.bitp-now .bitp-answers .bitp-btn { margin-left: 0; }
+/* The pictures of this day: one alone is as wide as the card, three share it. */
+.bitp-pics { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-1); flex: 1 0 100%; }
+.bitp-pic { display: block; aspect-ratio: 16 / 10; padding: 0; border: 0; border-radius: var(--radius-control); overflow: hidden; background: var(--control-bg); cursor: pointer; touch-action: manipulation; }
+.bitp-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bitp-pic:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.bitp-answers[aria-busy="true"] { opacity: 0.5; }
+.bitp-btn:disabled { opacity: 0.5; cursor: default; }
+/* The answer below asks for something of its own: one green button at a time. */
+.bitp-card:has(.bitp-choices .is-main) .bitp-answers .bitp-btn.is-main { background: var(--control-bg); color: inherit; }
 
 .bitp-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px var(--space-1); }
 .bitp-keys.is-picking { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); max-height: calc(46vh * var(--xe-vp, 1)); overflow-y: auto; }
@@ -67,13 +84,13 @@ html.is-pocket-window .bitp.is-sheet .bitp-card { position: static; width: auto;
 .bitp-reply-text.is-wait { color: var(--muted-text); }
 .bitp-reply-text.is-error { color: var(--muted-text); }
 /* What the person asked, then Bit's answer in the chat's markdown, then its one-tap answers. */
-.bitp-reply-q { margin: 0; align-self: flex-end; max-width: 92%; padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.bitp-reply-q { margin: 0; align-self: flex-end; max-width: 92%; padding: 6px 10px; border-radius: 12px; background: color-mix(in oklab, var(--text) 12%, transparent); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
 .bitp-reply-text.is-md { white-space: normal; }
 .bitp-reply-text.is-md > :first-child { margin-top: 0; }
 .bitp-reply-text.is-md > :last-child { margin-bottom: 0; }
 .bitp-reply-text.is-md p, .bitp-reply-text.is-md ul, .bitp-reply-text.is-md ol { margin: 0 0 6px; }
 .bitp-reply-text.is-md ul, .bitp-reply-text.is-md ol { padding-left: 18px; }
-.bitp-reply-text.is-md code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 1px 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); }
+.bitp-reply-text.is-md code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 1px 4px; border-radius: 4px; background: color-mix(in oklab, var(--text) 12%, transparent); }
 .bitp-choices { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .bitp-choices .bitp-btn { flex-direction: column; align-items: flex-start; height: auto; padding-block: 7px; text-align: left; }
 .bitp-choices small { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; color: var(--muted-text); }
@@ -84,7 +101,7 @@ html.is-pocket-window .bitp.is-sheet .bitp-card { position: static; width: auto;
   width: 100%; height: 40px; padding: 0 14px; border: 1px solid; border-radius: 20px; background: var(--control-bg);
   color: var(--text); font: inherit; font-size: 13px;
 }
-.bitp .bitp-ask-field { border-color: rgba(255, 255, 255, 0.28); } /* over the theme's own field rule */
+.bitp .bitp-ask-field { border-color: color-mix(in oklab, var(--text) 28%, transparent); } /* over the theme's own field rule */
 .bitp-ask-field::placeholder { color: var(--muted-text); }
 .bitp-icon {
   flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
@@ -92,14 +109,16 @@ html.is-pocket-window .bitp.is-sheet .bitp-card { position: static; width: auto;
 }
 .bitp-icon:hover { background: var(--control-bg); color: var(--text); }
 .bitp-icon .xm-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-@media (pointer: coarse) { .bitp-ask-field, .bitp-icon, .bitp-now .bitp-btn { height: 44px; min-height: 44px; } .bitp-icon { width: 44px; } .bitp-ask-field { border-radius: 22px; font-size: 16px; } }
+@media (any-pointer: coarse) { .bitp-ask-field, .bitp-icon { height: 44px; min-height: 44px; } .bitp-icon { width: 44px; } .bitp-ask-field { border-radius: 22px; font-size: 16px; } }
 
 .bitp-btn {
   flex: 1 1 auto; min-height: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-control); background: var(--control-bg);
   color: inherit; font-size: 13px; font-weight: 600; cursor: pointer; touch-action: manipulation;
 }
 .bitp-btn.is-main { background: var(--accent); color: var(--on-accent); }
-.bitp-now .bitp-btn { flex: none; margin-left: auto; min-height: 32px; border-radius: 16px; }
+.bitp-now .bitp-btn { flex: none; margin-left: auto; min-height: 32px; border-radius: 22px; }
+@media (any-pointer: coarse) { .bitp-now .bitp-btn { min-height: 44px; } }
+.bitp-btn.is-main small { color: inherit; }
 
 @media (max-width: 480px) {
   .bitp:not(.is-sheet) .bitp-card { left: var(--space-2) !important; right: var(--space-2); top: auto !important; bottom: var(--space-2); width: auto; transform: none; }

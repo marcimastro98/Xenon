@@ -1228,7 +1228,7 @@ it made on the dashboard, so a widget's Bit moves with the others.
                        // shop item): their drawing, which the Bit kit takes in by itself (`layers` in
                        // Bit's own cells and, when there is one, the finer `fine` in half cells)
   played: { clip: 'wave', at: 1764000000000 },  // the last move on the dashboard, or null
-  signal: 'done',      // what it has to tell, or null: 'done' | 'ask' | 'soon' | 'bell' | 'disk'
+  signal: 'done',      // what it has to tell, or null: 'done' | 'ask' | 'soon' | 'bell' | 'disk' | 'day'
   doing: 'code',       // what it does between moves, or null: 'idle' | 'code' | 'gamer' | 'tell'
                        //   | 'listen' | 'think' | 'talk'
 }
@@ -1241,7 +1241,8 @@ When the person switched Bit and the AI off (Settings → Bit), or the server ca
 **Draw it with the Bit kit, never by hand.** A widget's frame runs only the
 scripts of its own package, so copy `bit-kit.js` into the package (the MCP
 `new_widget` with `bit: true` writes one; the same file is on the site,
-`docs/create/bit-kit.js`) and load it before your script:
+`docs/create/bit-kit.js`) and load it before your script. A widget Bit makes in
+Xenon's chat only needs the `<script>` line: Xenon adds the file (Xenon 5.5.1).
 
 ```html
 <div id="bit"></div>
@@ -1258,6 +1259,9 @@ bit.set(m.data, { light: theme.appearance === 'light' });
 - **The kit is the app's own engine**: the same shape, clips and clothes as the
   dashboard, the egg before it hatches, idle moves in its own character, still
   poses with reduced motion, and it stops while the frame is hidden.
+- **Where its feet are.** The drawing is 18 wide by 17 high, with room around Bit for
+  what it wears and does, and the floor is at 16/17 of its height. Give the host
+  that shape (`aspect-ratio: 18 / 17`) and put that line on your ground, or Bit floats.
 - **Your copy draws the clothes it knows.** When a Xenon update adds or redraws
   something Bit wears, copy the kit again to get it: an older copy keeps the
   drawings it came with.
@@ -1274,10 +1278,10 @@ bit.set(m.data, { light: theme.appearance === 'light' });
 - **`signal`** is what Bit has to tell on the dashboard: `done` (a job
   finished, like Claude Code or Codex), `ask` (a question waits for an answer),
   `soon` (an event is near), `bell` (a timer rang), `disk` (a disk is almost
-  full). Only the kind, never what it is about. Bit never holds anything up:
+  full), `day` (the one thing it tells a day about the PC, Xenon 5.5.1). Only the kind, never what it is about. Bit never holds anything up:
   the light on its antenna takes the sign's colour, and at its computer the
   screen shows a small picture of it (a check, a "!", a clock, a bell, a floppy
-  disk). The kit draws both with the body; mount with `{ signs: false }` to
+  disk, a light bulb). The kit draws both with the body; mount with `{ signs: false }` to
   draw your own from `signal`. It is `null` with nothing to tell, and on a
   desktop layer.
 - **`doing`** is what Bit does on the dashboard between moves: `code` at its own

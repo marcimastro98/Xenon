@@ -17,6 +17,7 @@ const POCKET = readFileSync(new URL('../js/bit-companion/pocket.js', import.meta
 const REPLY_CHOICES = readFileSync(new URL('../js/ai/ai-reply-choices.js', import.meta.url), 'utf8');
 const POCKET_ASK = readFileSync(new URL('../js/bit-companion/pocket-ask.js', import.meta.url), 'utf8');
 const POCKET_NOTCH = readFileSync(new URL('../js/bit-companion/pocket-notch.js', import.meta.url), 'utf8');
+const POCKET_NOW = readFileSync(new URL('../js/bit-companion/pocket-now.js', import.meta.url), 'utf8');
 const EVERY_PROBE = new Proxy({}, { get: () => true });
 
 test('its keys: the menu\'s one-tap tools and two of its own; the usual four are among them', () => {
@@ -219,6 +220,7 @@ function pocketRig({ keys = [], signal = null, keysAnswer = null, prefsOk = true
   vm.createContext(ctx);
   if (ai) { ctx._aiHasKey = () => ai.ready; ctx.XenonCredits = { PACKS: [{ credits: 500, usd: 5 }], format: String, set: (n) => { ctx.sparks = n; } }; vm.runInContext(REPLY_CHOICES, ctx); vm.runInContext(POCKET_ASK, ctx); }
   vm.runInContext(POCKET_NOTCH, ctx);
+  vm.runInContext(POCKET_NOW, ctx);
   vm.runInContext(POCKET, ctx);
   const P = ctx.BitPocket;
   const all = (sel) => document.querySelectorAll(sel);
@@ -629,4 +631,19 @@ test('the card is as wide as the pocket window, room for the longest word of a k
   assert.ok(card >= 360);
   assert.match(css, /\.bitp-key \{[^}]*padding: var\(--space-1\) 1px;[^}]*font-size: 11px;/);
   assert.doesNotMatch(css, /\.bitp-key span \{[^}]*hyphens: auto/, 'hyphens: auto split words that fit');
+});
+
+test('who used up the free week is offered the pass first, the Sparks after it', async () => {
+  const r = pocketRig({ ai: { ready: false, answer: () => assert.fail('nothing is sent') } });
+  let opened = 0;
+  r.ctx.BitTrialEnd = { offer: () => ({ title: 'Over', line: '50 a year', join: 'Join', open: () => { opened += 1; } }) };
+  r.P.open({ sheet: true });
+  await settle();
+  r.all('.bitp-ask-field')[0].value = 'hi';
+  r.all('.bitp-ask')[0].dispatchEvent({ type: 'submit', preventDefault() {} });
+  await settle();
+  assert.equal(r.all('.bitp-reply-text')[0].textContent, 'Over 50 a year');
+  r.btnNamed('Join').dispatchEvent({ type: 'click' });
+  assert.equal(opened, 1);
+  assert.ok(r.btnNamed('bit_nokey_cta'));
 });

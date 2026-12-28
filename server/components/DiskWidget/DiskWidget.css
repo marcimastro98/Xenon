@@ -269,3 +269,22 @@
 @container (max-width: 260px) {
   .disk-panel .diskw-cap-line { flex-wrap: wrap; row-gap: 2px; }
 }
+
+/* The same view in a window over the page (js/disk-widget/disk-window.js), alone in the Xenon menu's window too. */
+.preset-modal.diskw-window {
+  display: flex;
+  flex-direction: column;
+  width: min(860px, 100%);
+  height: min(760px, calc(calc(100vh * var(--xe-vp, 1)) - 36px));
+  overflow: hidden;
+}
+.diskw-window .disk-panel { flex: 1; min-height: 0; margin: 0 -12px -12px; }
+.diskw-window .diskw-title { display: none; } /* the window has its own title */
+/* What it says is why the window was opened: whole, on as many lines as it takes. */
+.diskw-window .diskw-act-copy :is(strong, span) { white-space: normal; overflow-wrap: anywhere; }
+/* Over the window's plain ground a raised thumb is white on white: the chosen one is a shade darker instead. */
+:root .preset-modal.diskw-window :is(.diskw-tab.is-active, .diskw-root.is-active) { background: color-mix(in oklab, var(--text) 16%, transparent); color: var(--text) !important; }
+@media (any-pointer: coarse) {
+  .diskw-window :is(.diskw-tab, .diskw-small-btn) { min-height: 44px; }
+  .diskw-window .diskw-icon-btn { width: 44px; height: 44px; }
+}

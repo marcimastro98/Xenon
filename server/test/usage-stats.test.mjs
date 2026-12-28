@@ -15,6 +15,7 @@ import { engineSource } from './engine-source.mjs';
 const require = createRequire(import.meta.url);
 const usage = require('../engine/usage-stats.js');
 const MARKS = require('../usage-marks/marks.js');
+const DAILY = require('../bit-daily/daily.js');
 const { HUB_BASE } = require('../store-supporters/supporter-redeem.js');
 const { createRegistry } = require('../actions/registry.js');
 const { CAPABILITIES } = require('../js/capabilities/capability-catalog.js');
@@ -60,6 +61,11 @@ test('only known id shapes are counted, never anything else', () => {
 test('the first-week steps and the support sheet are counted, an invented step is not', () => {
   for (const id of [...MARKS.START.map((m) => 'start.' + m), ...MARKS.SUPPORT]) assert.equal(usage.record(id), true, id);
   for (const bad of ['start.', 'start.bit', 'start.mode.other', 'support.', 'support.page']) assert.equal(usage.record(bad), false, bad);
+});
+
+test('the thing Bit tells a day is counted by its kind and what was done with it, never by what it said', () => {
+  for (const id of DAILY.IDS) assert.equal(usage.record(id), true, id);
+  for (const bad of ['bit.day', 'bit.day.games', 'bit.day.games.9h', 'bit.day.C:.told']) assert.equal(usage.record(bad), false, bad);
 });
 
 test('a capability listener hears each run after it is counted, and cannot break it', async () => {
@@ -278,7 +284,8 @@ test('the server and client wire the setting the strict way, local to the PC', (
 test('every app id is one the hub accepts', { skip: !fs.existsSync(HUB_FEATURES) && 'hub checkout not found' }, async () => {
   const hub = await import(pathToFileURL(HUB_FEATURES).href);
   const mine = [...CAPABILITIES.map((c) => 'cap.' + c.type), 'layer.place.desktop', 'layer.place.overlay', ...require('../bit/seen.js').IDS,
-    ...MARKS.START.map((m) => 'start.' + m), ...MARKS.SUPPORT, ...MARKS.DROP, ...MARKS.USES].sort();
+    ...MARKS.START.map((m) => 'start.' + m), ...MARKS.SUPPORT, ...MARKS.DROP, ...MARKS.USES,
+    ...require('../bit-daily/facts.js').KINDS.flatMap((k) => ['told', 'open', 'why', 'go'].map((what) => `bit.day.${k}.${what}`)), 'bit.day.off'].sort();
   assert.deepEqual(mine, [...hub.USAGE_FEATURES.app].sort());
 
   const { normalizeBatch } = await import(pathToFileURL(HUB_USAGE).href);

@@ -56,7 +56,7 @@ const FREE = new Set([
   // the phone in hand at the case). The fan check (airflowCheck) is PC_ONLY, below.
   'airflowMode', 'airflowSet', 'airflowGet', 'airflowIdentify',
   // The person's own Bit: the same dashboard on the phone (no purchase is here).
-  'bitGet', 'bitReact', 'bitPlace', 'bitDesk', 'bitWarp', 'bitWear', 'bitRename',
+  'bitGet', 'bitReact', 'bitPlace', 'bitDesk', 'bitWarp', 'bitWear', 'bitRename', 'bitDaily',
   // A camera over the dashboard: what the phone's own camera tile already shows.
   'homeCamera',
   // A widget's own options: only what it declared, checked by the server.
@@ -64,6 +64,7 @@ const FREE = new Set([
   'claudeStop',
   // Performance readouts and captures the phone already shows.
   'perfStats', 'stutterWhy', 'gameSessions', 'gameSessionsCompare', 'perfHud', 'benchmark',
+  'gameLibrary', 'topPrograms',
   'powerStatus', 'screenshot', 'screenPin', 'screenColor', 'screenMeasure', 'screenDraw',
   'captureMarker', 'markClips', 'replay', 'gallery', 'galleryList',
 ]);

@@ -28,6 +28,7 @@ const sparksWallet = require('../store-supporters/sparks-wallet.js');
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
 const CODE = 'XSABCDEFGHJKLM';
+const OTHER = CODE.slice(0, -1) + (CODE.endsWith('A') ? 'B' : 'A');
 const withPass = () => {
   const dir = mkdtempSync(join(tmpdir(), 'xenon-credits-'));
   writeFileSync(join(dir, 'supporter-code.json'), JSON.stringify({ code: CODE }));
@@ -440,7 +441,7 @@ test('the server routes the provider, keeps the time out of the system text, and
   assert.match(body, /turnNote: SYS_NOW/);
   // Tools by group (ai-tool-groups.js): the kit's list goes out, use_tools is answered by the kit.
   assert.match(body, /geminiTools: AI_TOOLS,/);
-  assert.match(body, /executeTool: \(fnName, fnArgs\) => toolKit\.call\(fnName, fnArgs, \(\) => executeAiTool\(fnName, fnArgs, \{/);
+  assert.match(body, /executeTool: \(fnName, fnArgs\) => guarded\(fnName, fnArgs, \(\) => toolKit\.call\(fnName, fnArgs, \(\) => executeAiTool\(fnName, fnArgs, \{/);
   assert.match(body, /toolGroups: toolKit\.groups\(\)/);
   assert.match(S, /const SYS_NOW = `Current date and time: /);
   assert.match(S, /const SYS_BASE = SYS_NOW \+/);
@@ -631,4 +632,42 @@ test('the chat explains a refusal in every language and forgets the request that
   assert.equal(left('ai_refused'), 2);
   assert.equal(left('xenon_busy'), 3);
   assert.match(read('../js/ai/send-message.js'), /if \(refused && [^\n]*aiConversationHistory\.pop\(\)/);
+});
+
+test('an answer about the trial\'s code never marks the code bought in the meantime', async () => {
+  const dir = withPass();
+  let answerTrial;
+  let first = true;
+  hub({
+    '/ai/session': () => ({ ...session, token: first ? 'tok-1' : 'tok-2' }),
+    '/ai/balance': () => {
+      if (!first) return { ok: true, balance: 500 };
+      return new Promise((r) => { answerTrial = () => r({ ok: true, balance: 20, welcomeUntil: 2e9 }); });
+    },
+  });
+  const slow = X.onWelcome(dir);
+  while (!answerTrial) await new Promise((r) => setTimeout(r, 1));
+  first = false;
+  X._reset();                       // another code is saved: the session starts again
+  assert.equal(await X.onWelcome(dir), false);
+  answerTrial();
+  await slow;
+  assert.equal(await X.onWelcome(dir), false);
+});
+
+test('a code bought while the hub is still being asked about the trial\'s ends the free week at once', async () => {
+  const dir = withPass();
+  let answerTrial;
+  let code = '';
+  hub({
+    '/ai/session': (body) => { code = body.code; return { ...session, token: `tok-${body.code}` }; },
+    '/ai/balance': () => (code === CODE
+      ? new Promise((r) => { answerTrial = () => r({ ok: true, balance: 20, welcomeUntil: 2e9 }); })
+      : { ok: true, balance: 500 }),
+  });
+  const asked = X.onWelcome(dir);
+  while (!answerTrial) await new Promise((r) => setTimeout(r, 1));
+  writeFileSync(join(dir, 'supporter-code.json'), JSON.stringify({ code: OTHER }));
+  answerTrial();
+  assert.equal(await asked, false);
 });

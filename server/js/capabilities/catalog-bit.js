@@ -15,7 +15,7 @@
   const PLACES = ['topbar', 'off'];
   const DESKS = ['main', 'all', 'off'];
   const DESK_SIZES = ['small', 'medium', 'large'];
-  const NOTCH = ['on', 'off']; // prefs.deskNotch
+  const NOTCH = ['on', 'off']; // prefs.deskNotch, prefs.daily
   const WARPS = ['any', 'crumble', 'beam', 'packet', 'glitch'];
   const WEAR = ['toggle', 'on', 'off'];
   const keys = (list, prefix) => Object.fromEntries(list.map((v) => [v, prefix + v]));
@@ -104,12 +104,24 @@
       },
     },
     {
+      type: 'bitDaily', group: 'xenon', hidden: true, labelKey: 'deck_act_bitDaily',
+      params: [{ name: 'daily', kind: 'select', options: NOTCH, optionKeys: { on: 'mybit_daily_on', off: 'mybit_daily_off' } }],
+      capability: {
+        domain: 'ai', risk: 'safe', requires: 'bit',
+        ai: {
+          name: 'bit_daily_note',
+          description: 'Whether the user\'s own Bit tells one thing about this PC a day (a game never opened or left for months, a picture of this day years ago, the oldest file, hours played, a hotter day, space to free): on or off. Off also deletes the hours it counted for it. Use it for "stop telling me these things", "tell me something about my PC every day again". The switch is in Bit\'s room too.',
+          params: { daily: 'on or off' },
+        },
+      },
+    },
+    {
       type: 'bitGet', group: 'xenon', hidden: true, labelKey: 'deck_act_bitGet', params: [],
       capability: {
         domain: 'ai', risk: 'safe', requires: 'bit',
         ai: {
           name: 'get_my_bit',
-          description: 'How the user\'s own Bit is: hatched (false = still an egg, tapping it hatches it), name, number (its place among every Bit born; local = born offline, no number yet), founder (had Xenon before Bit came), stage and days (days of use: baby, young, adult, veteran, legend), lookOneIn (how many Bits it takes to find its whole look once; about a third of Bits share the most common value, so it says little alone), rarerThan (how many Bits in a hundred have a more common look: the fair answer to "how rare is it", 0 = one of the most common looks; every common part has the same odds as the other common ones), traits (habits it is learning, progress 0-1, each earns an item), worn and owned (item ids), shown and page (whether it is on its own page at xenon-app.com, and that page\'s address: only the person turns it on or off, with the switch at the top of its sheet), place and reactions (how many moves an hour it makes by itself), desk (on the desktop: main, all or off) and warp (how it teleports), cards (recap cards ready on its sheet: "2026-11" a month, "2026" the year; what they count stays on the PC). Use it for "how is my Bit?", "what does Bit have?", "how rare is my Bit?".',
+          description: 'How the user\'s own Bit is: hatched (false = still an egg, tapping it hatches it), name, number (its place among every Bit born; local = born offline, no number yet), founder (had Xenon before Bit came), stage and days (days of use: baby, young, adult, veteran, legend), lookOneIn (how many Bits it takes to find its whole look once; about a third of Bits share the most common value, so it says little alone), rarerThan (how many Bits in a hundred have a more common look: the fair answer to "how rare is it", 0 = one of the most common looks; every common part has the same odds as the other common ones), traits (habits it is learning, progress 0-1, each earns an item), worn and owned (item ids), shown and page (whether it is on its own page at xenon-app.com, and that page\'s address: only the person turns it on or off, with the switch at the top of its sheet), place and reactions (how many moves an hour it makes by itself), desk (on the desktop: main, all or off) and warp (how it teleports), cards (recap cards ready on its sheet: "2026-11" a month, "2026" the year; what they count stays on the PC), daily (whether it tells one thing about this PC a day) and toldToday (the kind it told today, null none yet; its numbers are in its pocket, on the PC). Use it for "how is my Bit?", "what does Bit have?", "how rare is my Bit?".',
           params: {},
         },
       },

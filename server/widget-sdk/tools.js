@@ -15,6 +15,7 @@ const aiXenon = require('../store-supporters/ai-xenon-credits.js');
 const { DATA_DIR } = require('../engine/paths.js');
 const { sdkFeatureEnabled } = require('./grants.js');
 const { sdkMayInstall } = require('./may-install.js');
+const { withBitKit } = require('../bit/kit.js');
 
 /** @type {Record<string, (context: any, engine?: any) => Promise<any>>} */
 const branches = {
@@ -46,6 +47,7 @@ const branches = {
           r = { ok: false, error: 'not_yours' };
         } else {
           if (current) all = aiMyWidgets.mergeEdit(current, changed, fnArgs.remove);
+          all = await withBitKit(all);
           // 'creator': an AI-authored widget is the user's own build, so it stays
           // exportable/shareable — unlike packages that arrive via import.
           r = await installWidgetPayload({ id, files: all }, 'creator');

@@ -3,7 +3,7 @@
 // balance the hub told it.
 
 const creditsState = {
-  session: null, // { code, token, exp } in memory only
+  session: null, // { code, token, exp, welcome? } in memory only; welcome: the trial's Sparks, once the hub said
   lastBalance: null,
 };
 

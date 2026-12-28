@@ -27,7 +27,7 @@
   // The Ambient category is `lock` inside Settings; an unknown one hides every pane.
   const SETTINGS_PANES = { ambient: 'lock' };
   const CAPTURE_ID = /^[a-f0-9]{16}$/;
-  const SIMPLE = ['update', 'mixer', 'chat', 'dashboard', 'sparks', 'supporters', 'import', 'whatsnew', 'pocket', 'bitroom'];
+  const SIMPLE = ['update', 'mixer', 'chat', 'dashboard', 'sparks', 'supporters', 'import', 'whatsnew', 'pocket', 'bitroom', 'disk'];
   // What the Store may open on: the scenes, what is meant for the screen or for a pump's, or what you have.
   const STORE_KINDS = ['ambient', '__screen', '__pump', '__installed'];
   // One creation of the Store, the button of a message from Bit (js/ai/bit-messages.js).
@@ -39,7 +39,7 @@
   const SETTINGS_CATS = ['ambient', 'appearance', 'capture', 'general', 'notifications',
     'ai', 'smarthome', 'spotify', 'streaming', 'unifi', 'slideshow', 'phone', 'performance'];
   // The screens that open alone in the Xenon menu's window (js/ai/sheet-page.js).
-  const SHEET_SCREENS = ['settings', 'store', 'sparks', 'gallery', 'chat', 'mixer', 'macro', 'deckkey', 'import', 'whatsnew', 'pocket', 'bitroom'];
+  const SHEET_SCREENS = ['settings', 'store', 'sparks', 'gallery', 'chat', 'mixer', 'macro', 'deckkey', 'import', 'whatsnew', 'pocket', 'bitroom', 'disk'];
   const KEY_ID = /^[\w-]{1,64}$/;
   // A Deck tile or one of its copies (server.js reads the same shape from a key).
   const DECK_INSTANCE = /^deck(~[a-z0-9]{1,40})?$/;
@@ -149,6 +149,15 @@
     return false;
   }
 
+  // The disk screen in a window of its own, fetched the first time.
+  function openDisk() {
+    if (window.DiskWindow) { window.DiskWindow.open(); return true; }
+    const tag = Object.assign(document.createElement('script'), { src: 'js/disk-widget/disk-window.js' });
+    tag.addEventListener('load', () => window.DiskWindow.open(), { once: true });
+    document.head.append(tag);
+    return true;
+  }
+
   function run(o) {
     const req = normalize(o);
     if (!req) return false;
@@ -195,6 +204,7 @@
       deck.openSlot(deckKey(req));   // req passed deckKey already: this gives it its typed shape
       return true;
     }
+    if (req.open === 'disk') return openDisk();
     // Bit on the desktop tapped (js/bit-companion/desk.js): its pocket or its room, alone in the menu's window.
     if (req.open === 'pocket' || req.open === 'bitroom') {
       const own = window.BitCompanion;

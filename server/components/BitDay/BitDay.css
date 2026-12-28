@@ -1,0 +1,19 @@
+/* The day's thing said beside Bit (js/bit-companion/day-line.js): a small solid panel like Bit's pocket, never a blur
+   over a live dashboard. Placed by the pocket's placeBy. It comes in once and does not move again. */
+
+.bitd {
+  position: fixed; z-index: 8990; display: flex; align-items: flex-start; width: max-content;
+  max-width: min(360px, calc(calc(100vw * var(--xe-vp, 1)) - 16px));
+  border: 1px solid var(--line); border-radius: var(--radius-modal); color: var(--text);
+  background: var(--surface-raised); box-shadow: var(--shadow-lg);
+  font-size: 14px; font-weight: 600; line-height: 1.4;
+  animation: bitd-in 180ms ease-out both;
+}
+.bitd button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+.bitd-say { flex: 1; min-width: 0; padding: var(--space-3) 0 var(--space-3) var(--space-3); text-align: start; overflow-wrap: anywhere; }
+.bitd .bitd-close { flex: none; width: 44px; height: 44px; color: var(--muted-text); font-size: 13px; }
+.bitd .bitd-close:hover { color: var(--text); }
+.bitd button:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-control); }
+
+@keyframes bitd-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .bitd { animation: none; } }

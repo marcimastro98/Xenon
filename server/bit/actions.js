@@ -11,7 +11,7 @@ const { MOVES } = require('../js/capabilities/catalog-bit.js');
 const PICKABLE = MOVES.filter((m) => m !== 'surprise');
 
 /** What Bit in the chat needs to talk about it: no seed, no counts behind the traits. */
-function brief(view) {
+function brief(view, told = null) {
   if (!view.hatched) return { hatched: false, founder: view.founder, place: view.prefs.place };
   return {
     hatched: true, name: view.name, number: view.number, local: view.local, founder: view.founder,
@@ -24,14 +24,16 @@ function brief(view) {
     // Which recap cards its sheet can make, never what they count: a cloud model (Bit on Sparks
     // goes through Xenon's server) hears only that one is there.
     cards: [view.recap?.year?.key, view.recap?.month?.key].filter(Boolean),
+    // Once a day it tells one thing about this PC (server/bit-daily/): the kind it told today, never the numbers.
+    daily: view.prefs.daily, toldToday: told,
   };
 }
 
 /**
  * @param {{ store: import('./store.js').BitStore, broadcast: (event: string, data: object) => void,
- *   now?: () => Date, random?: () => number, publish?: { refresh: () => Promise<boolean> } }} deps
+ *   now?: () => Date, random?: () => number, publish?: { refresh: () => Promise<boolean> }, told?: () => string | null }} deps
  */
-function createBitActions({ store, broadcast, now = () => new Date(), random = Math.random, publish = null }) {
+function createBitActions({ store, broadcast, now = () => new Date(), random = Math.random, publish = null, told = () => null }) {
   // The app writes the egg the first time it asks (handlers.js); before that there is nothing to change.
   // onDisk is known only once the file was read.
   async function current() {
@@ -53,7 +55,7 @@ function createBitActions({ store, broadcast, now = () => new Date(), random = M
     // A name or outfit its public page shows goes to the hub too, as from the wardrobe (handlers.js);
     // true back means the hub took the page down, and every surface hears it.
     if (onSite && !out?.unchanged) publish?.refresh().then((off) => off && broadcast('bit', Model.view(store.peek(), now())), () => {});
-    return { ok: true, bit: brief(view) };
+    return { ok: true, bit: brief(view, told()) };
   }
 
   function wearOne(model, action) {
@@ -77,7 +79,7 @@ function createBitActions({ store, broadcast, now = () => new Date(), random = M
     switch (action.type) {
       case 'bitGet': {
         const model = await current();
-        return model ? { ok: true, bit: brief(Model.view(model, now())) } : { ok: false, error: 'egg' };
+        return model ? { ok: true, bit: brief(Model.view(model, now()), told()) } : { ok: false, error: 'egg' };
       }
       case 'bitReact': return move(action);
       case 'bitPlace': return change((m) => Model.setPrefs(m, { place: action.place }));
@@ -88,6 +90,7 @@ function createBitActions({ store, broadcast, now = () => new Date(), random = M
         const patch = Object.fromEntries([['desk', action.desk], ['deskSize', action.size], ['deskNotch', notch]].filter(([, v]) => v != null));
         return change((m) => (Object.keys(patch).length ? Model.setPrefs(m, patch) : { error: 'bad_request' }));
       }
+      case 'bitDaily': return change((m) => Model.setPrefs(m, { daily: action.daily === 'on' }));
       case 'bitWarp': return change((m) => Model.setPrefs(m, { warp: action.warp }));
       case 'bitRename': return change((m) => Model.rename(m, String(action.name ?? '')), { onSite: true });
       case 'bitWear': return change((m) => wearOne(m, action), { onSite: true });

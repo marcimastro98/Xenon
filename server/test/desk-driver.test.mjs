@@ -19,14 +19,16 @@ const read = (p) => readFileSync(join(SERVER, p), 'utf8').replace(/\r\n/g, '\n')
 function page({ native = true, caps = { bitDesk: true } } = {}) {
   const tags = [];
   const heard = [];
+  const listeners = {};
   const win = {
     __XENON_NATIVE__: native,
     __XENON_NATIVE_CAPS__: caps,
+    addEventListener: (type, fn) => { listeners[type] = fn; },
     BitApp: { listen: (es) => heard.push(['app', es]) },
-    BitMoments: { listen: (es) => heard.push(['moments', es]) },
+    BitMoments: { listen: (es) => heard.push(['moments', es]), react: (name) => heard.push(['react', name]) },
   };
   const doc = { createElement: (tag) => ({ tag }), head: { append: (node) => tags.push(node) } };
-  return { tags, heard, driver: DriverBitDesk.create({ window: win, document: doc }) };
+  return { tags, heard, win, fire: (type) => listeners[type]?.(), driver: DriverBitDesk.create({ window: win, document: doc }) };
 }
 
 test('its files are the dashboard\'s own, there on disk, in the order the dashboard loads them', () => {
@@ -69,6 +71,15 @@ test('in the app its files load one after the other, and the stream is handed ov
   assert.equal(p.heard.length, 0, 'not before BitApp is there');
   p.tags.at(-1).onload();
   assert.deepEqual(p.heard, [['app', es], ['moments', es]]);
+});
+
+test('the day\'s thing has no line of text there: Bit waves under its sign, until it is read', () => {
+  const p = page();
+  p.win.BitDay = { now: () => ({ open: false }) };
+  p.fire('xenon-bit-day');
+  assert.deepEqual(p.heard, [['react', 'dayNote']]);
+  for (const read of [{ open: true }, null]) { p.win.BitDay = { now: () => read }; p.fire('xenon-bit-day'); }
+  assert.equal(p.heard.length, 1);
 });
 
 test('a file that fails to load still lets the rest run: the stream is handed over', () => {

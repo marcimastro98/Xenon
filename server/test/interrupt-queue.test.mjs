@@ -212,6 +212,21 @@ test('corrupt stored state degrades to empty instead of throwing', () => {
   assert.deepEqual(iq.readSeen(), []);
 });
 
+test('a waiter for a screen nobody touches runs there, past one that waits for a person', () => {
+  const { iq, state } = harness({ classes: ['ambient-idle'] });
+  const order = [];
+  iq.whenIdle(() => order.push('offer'), { priority: IQ.PRIORITY.drop });
+  iq.whenIdle(() => order.push('seen'), { priority: IQ.PRIORITY.tip, away: true });
+  iq._tick();
+  assert.deepEqual(order, ['seen']);
+  state.classes = [];
+  iq._tick();
+  assert.deepEqual(order, ['seen', 'offer']);
+  state.classes = ['ambient-idle'];
+  iq.whenIdle(() => order.push('at once'), { away: true });
+  assert.equal(order.at(-1), 'at once');
+});
+
 test('what waits to be seen may show on a screen nobody touches, and nowhere else busy', () => {
   const { iq, state } = harness();
   state.classes = ['ambient-idle'];

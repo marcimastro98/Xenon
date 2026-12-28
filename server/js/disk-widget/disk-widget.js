@@ -711,5 +711,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  window.DiskWidget = { renderWidgets, refresh, onCleanProgress, onDiskUpdate };
+  window.DiskWidget = { renderWidgets, refresh, reload: () => { diskState.activeView = 'overview'; renderAll(); void loadOverview(false); }, onCleanProgress, onDiskUpdate };
 })();

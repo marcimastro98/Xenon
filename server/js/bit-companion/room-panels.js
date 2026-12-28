@@ -138,6 +138,7 @@
     box.append(choice(h.say('mybit_reactions'), 'reactions', REACTIONS, p.reactions, (v) => h.say(`mybit_react_${v}`), h));
     const tap = () => [choice(h.say('mybit_tap'), 'tap', TAPS, p.tap || 'pocket', (v) => h.say(`mybit_tap_${v}`), h)];
     box.append(...(window.BitRoomTap?.parts(p, h, { choice, setPref, TAPS }) || tap()));
+    box.append(tick('bitday_switch', 'daily', p.daily !== false, h));
     box.append(tick('mybit_classic', 'classic', p.classic === true, h));
     return box;
   }

@@ -165,9 +165,9 @@ function createCapabilities(deps) {
       // A Store widget's own options (widget-options/).
       widgetOptions: !!d.widgetOptions,
       shortcuts: typeof d.shortcutsAvailable === 'function' ? !!d.shortcutsAvailable() : false,
-      // A pump screen, the person's own Bit (server/bit/) and the home cameras (smart-home/) work on any OS; only the iCUE import is Windows-only.
+      // A pump screen, the person's own Bit (server/bit/), the home cameras (smart-home/) and what is on the PC (pc-lists.js) work on any OS; only the iCUE import is Windows-only.
       pumpScreen: true,
-      bit: true, homeCameras: true,
+      bit: true, homeCameras: true, pcLists: true,
       pumpIcue: require('../pump-screen/icue.js').icueImportAvailable(),
       // Xenon drawing on a pump screen itself (pump-screen/direct.js): Windows and Linux, the real Xenon only.
       pumpDirect: d.pumpDirect ?? require('../pump-screen/direct-start.js').directAvailable(),
@@ -285,16 +285,15 @@ function createCapabilities(deps) {
         return (d.pump || require('../pump-screen/index.js').actions).run(action);
       case 'airflowGet': case 'airflowMode': case 'airflowSet': case 'airflowCheck': case 'airflowIdentify':
         return (d.airflow || require('../airflow/index.js')).actions.run(action);
-      case 'bitGet': case 'bitReact': case 'bitPlace': case 'bitDesk': case 'bitWarp': case 'bitWear': case 'bitRename':
+      case 'bitGet': case 'bitReact': case 'bitPlace': case 'bitDesk': case 'bitWarp': case 'bitWear': case 'bitRename': case 'bitDaily':
         return (d.bit || require('../bit/index.js')).actions.run(action);
+      case 'gameLibrary': case 'topPrograms': return require('./pc-lists.js').run(d, action);
       case 'homeCamera': return (d.home || require('../smart-home/camera-show.js')).run(action);
       default: return { ok: false, error: 'unsupported' };
     }
   }
 
-  const seedKeys = () => functionKey.seedKeys({ deck: d.deck, probes });
-
-  return { probes, run, seedKeys };
+  return { probes, run, seedKeys: () => functionKey.seedKeys({ deck: d.deck, probes }) };
 }
 
 module.exports = { createCapabilities, aiFunctions, aiAction };

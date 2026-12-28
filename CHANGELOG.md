@@ -8,6 +8,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### ✨ Added
 - **Everything Bit wears now does something.** Every thing in its wardrobe has a little scene of its own. With the balloon Bit floats up over a cloud, a rabbit comes out of the top hat, the goggles take it up in a small plane, the beret paints its portrait, the bunny slippers hop away on their own, a dragon flies out of the book, and the rain boots jump in a puddle. You see it as soon as you try something on, before you keep it, and then every now and then while Bit wears it. When a game starts, a Bit with a gamepad picks up its own, and when it rains where you are, the boots go out in the rain. It is the same on your dashboard and on your desktop.
 - **Bit keeps you company in more places.** On the Deck it stands on the strip under the keys: it dances while your music plays, puts on its headset during a call and picks up its camera while you record or stream. Now and then it goes to sit on an empty key, and leaves as soon as you touch the Deck. To take it off the Deck, open Bit's room, press the gear and turn off On the Deck too, under the keys.
+- **Bit tells you one thing a day about your PC.** A game you installed and never opened, what you were playing on this very day a year ago, with the screenshots to prove it, the oldest file in your folders, how many hours you played this week, a graphics card hotter than usual. Bit waves by the clock, and the sentence waits in its pocket until midnight. Where something can be done, a button does it: start the game, see the pictures, free the space, quiet the fans. Xenon works it out on your PC, without AI and without Sparks, so it is free for everyone. On a day with nothing worth telling Bit stays quiet. The switch is in Bit's room.
+- **Better things to ask Bit.** An empty chat now offers questions made for your PC, different from one day to the next: roast my PC, what should I play tonight, which games have I never opened, make everything look like the game I am playing, make me a mini game starring you.
+- **Bit knows your Steam games and what is using your PC.** Ask which games you never opened, what to play tonight, or which program is eating your memory.
 - **A resting screen with your Bit.** In Settings, choose Your Bit as the Ambient scene: Bit on its stage, the time in big pixels, and the things it owns on its shelves. Every minute or two it walks over, takes one and does something with it. At night the lights go down. It also works as a wallpaper and as a screensaver where Xenon offers them.
 - **The Bits on xenon-app.com live in a square.** The long list is gone. The Bits people chose to show now walk, skate, sled down the hill, ride a little train and do what their things do: with a guitar yours gets on the stage. Tap one to see how rare it looks, its character and what it wears. You find yours by name, colour or what it wears, even without its number, and you can try a few things on it before you get them.
 - **A shop and a workshop under the square.** Go down from the square on xenon-app.com and you find Bit's shop: take hats, guitars and slippers off the shelves, dress a Bit from head to feet, see what each thing does and how many Sparks it all takes, then send it out in the square dressed like that. Under it there is a workshop: switch on a little old computer and see which Bit comes out, and how rare it looks.
@@ -38,8 +41,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### ✨ Changed
 - **The audio effects of the Discord tile are easier to read.** Noise suppression, echo cancellation, automatic gain and QoS are now even rows, each with its own switch.
 - **Leaving a Discord call takes a longer press.** The Leave key of the Discord tile now fills up while you hold it, for about half a second, so a stray touch no longer drops you from the call. A Deck key still leaves at once.
-
-### ✨ Changed
 - **The first start has fewer steps.** The keys that open the Xenon menu are shown only to those who put widgets on the screen, and each answer leads straight to its own next step.
 - **Edit dashboard is calmer the first time.** While Bit takes you to your first widget, only the buttons you need stay bright. The rest comes back as soon as you have added it.
 - **The page your phone opens to connect is new.** It is in your language, has one key, Connect, and says what to do when the code has expired.
@@ -62,6 +63,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Becoming a supporter looks the same everywhere.** The Store, Sparks, Settings, Bit's chat and messages and the two supporter widgets now show the same gold ticket, with your own Bit on it, or a small piece of it, and pictures of what you really get. The words are fewer, and you see what it costs before you press: the year first, which costs two months less, then the month. The window opens on the yearly plan, and the monthly one is a tap away. The site says it in the same order. Prices are written the same way everywhere. On a phone the button stays in view while you scroll.
 - **Bit tells you once what supporters get.** If you answer Bit's question of the first days by saying that you use Xenon, it shows what a supporter gets, the price and the free week. Not now closes it and it does not come back. If you already are a supporter, or you already had the free week, you will not see it.
 - **The Lyrics widget shows itself at work before you unlock it.** Four lines of a made-up song light up one after the other with their translation, instead of a list of what it does.
+- **The free week with Bit includes one new creation.** A widget, a theme or a background: it stays yours, and changing it is free all week. The next new one comes with the supporter pass. On the last day Bit tells you what it did for you.
 
 ### 🐛 Fixed
 - **The first widget you ask Bit for is no longer lost.** On a new install, where community widgets are off, Bit worked for a minute and then said it could not save the widget. Now it saves it and puts it on your page, and one press on Allow turns community widgets on and starts it.
@@ -105,6 +107,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Buy Sparks says what you will pay.** In the window of a Store item it showed only what the item is worth, for
   example 2 USD, while the smallest pack costs 5. The button now names the pack. The item's picture is also whole.
 - **Developer cleanup fits a small tile before it is unlocked.** The space it found on your PC was at the top, out of reach even by scrolling. It also no longer offers the free week, which does not open it.
+- **A game or a widget with your Bit in it shows your real Bit.** With its colors and what it wears: before, Bit could only draw a look-alike.
 
 ## [v5.5.0] - 25-12-2026
 

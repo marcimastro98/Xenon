@@ -1,5 +1,5 @@
-// Bit's empty chat (js/ai/bit-welcome.js): a hello for the time of day and three
-// starters that fit this PC, sent with one tap from any chat copy.
+// Bit's empty chat (js/ai/bit-welcome.js): a hello for the time of day and four
+// things to ask that fit this PC and are not the same every day, sent with one tap from any chat copy.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from './browser-source.mjs';
@@ -9,6 +9,7 @@ import { appStringsSource } from './i18n-source.mjs';
 
 const require = createRequire(import.meta.url);
 const W = require('../js/ai/bit-welcome.js');
+const { noteOf } = require('../ai/offered-questions.js');
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const LANGS = ['it', 'en', 'ko', 'ja', 'zh', 'es', 'fr', 'de', 'pt', 'ru', 'nl'];
 
@@ -19,28 +20,42 @@ test('the hello follows the hour, with the night on both sides of midnight', () 
   assert.equal(W.helloKey(undefined), 'bit_hello_morning', 'no clock reads as midday');
 });
 
-test('the starters fit this PC: the typed city, the music playing, the widget price', () => {
-  const plain = W.starters({});
-  assert.deepEqual(plain.map((s) => s.key), ['bit_start_xenon', 'bit_start_weather', 'bit_start_timer', 'bit_start_widget']);
-  assert.equal(plain[3].cost, null, 'no price off the Scintille');
+const keysOf = (ctx) => W.starters(ctx).map((s) => s.key.replace('bit_start_', ''));
 
-  const rich = W.starters({ city: '  Milano ', playing: true, widgetCost: 80 });
-  assert.equal(rich[1].key, 'bit_start_weather_city');
-  assert.deepEqual(rich[1].vars, { city: 'Milano' });
-  assert.equal(rich[2].key, 'bit_start_music_timer');
-  assert.equal(rich[3].cost, 80);
-  assert.equal(W.fillVars('domani a {city}?', rich[1].vars), 'domani a Milano?');
+test('four things to ask, two of them other ones the day after', () => {
+  assert.deepEqual(keysOf({ day: 10 }), ['roast', 'surprise', 'hungry', 'ship']);
+  assert.deepEqual(keysOf({ day: 11.6 }), ['roast', 'surprise', 'hungry', 'game']);
+  assert.deepEqual(keysOf({ day: 10, playing: true }), ['roast', 'surprise', 'song', 'ship']);
+  assert.deepEqual([keysOf({ day: 10, lights: true })[1], keysOf({ day: 11, lights: true })[1]], ['surprise', 'lights'], 'lights to play with, every other day');
+  assert.deepEqual(keysOf({}), keysOf({ day: 10 }), 'no clock is a day like any other');
 });
 
-test('every starter is a question to Bit: the tour is gone', () => {
-  assert.deepEqual(W.starters({}).map((s) => s.key), ['bit_start_xenon', 'bit_start_weather', 'bit_start_timer', 'bit_start_widget']);
-  assert.equal(W.starters({}).some((s) => 'run' in s), false);
-  assert.doesNotMatch(read('../js/ai/bit-welcome.js'), /Onboarding|bitRun|\btour\b/);
+test('a PC with games is asked about its games, by name', () => {
+  const pc = { played: 'Paper Lantern', unopened: 4, playing: true };
+  assert.deepEqual(keysOf({ ...pc, day: 10 }), ['roast', 'surprise', 'tonight', 'dress']);
+  assert.deepEqual(keysOf({ ...pc, day: 11 }), ['roast', 'surprise', 'unplayed', 'game']);
+  assert.deepEqual([keysOf({ day: 10, unopened: 2 })[2], keysOf({ day: 11, played: 'Paper Lantern' })[2]], ['unplayed', 'tonight']);
+  const dress = W.starters({ ...pc, day: 10 })[3];
+  assert.equal(W.fillVars('Vesti tutto come {game}', dress.vars), 'Vesti tutto come Paper Lantern');
+});
+
+test('what a new creation costs: Sparks, nothing the first time in the free week, then the pass', () => {
+  const last = (ctx) => W.starters({ day: 10, ...ctx })[3];
+  assert.equal(last({}).cost, null, 'no price off the Sparks');
+  assert.equal(last({ widgetCost: 80 }).cost, 80);
+  assert.deepEqual([last({ widgetCost: 80, week: 'free' }).free, last({ widgetCost: 80, week: 'free' }).cost], [true, undefined]);
+  assert.equal(last({ widgetCost: 80, week: 'made' }).pass, true);
+});
+
+test('the AI is told what each of them wants', () => {
+  for (const day of [10, 11]) for (const pc of [{}, { playing: true }, { lights: true }, { played: 'Paper Lantern' }, { unopened: 3 }]) {
+    for (const s of W.starters({ day, ...pc })) assert.match(noteOf(s.note), /^The user tapped a question Xenon offered\. /, `${s.key}: ${s.note}`);
+  }
 });
 
 test('until the dashboard was edited once, the first starter opens the editor: no message, no AI', () => {
   const guided = W.starters({ editGuide: true });
-  assert.deepEqual(guided.map((s) => s.key), ['layout_customize', 'bit_start_weather', 'bit_start_timer', 'bit_start_widget']);
+  assert.deepEqual(guided.map((s) => s.key), ['layout_customize', 'bit_start_roast', 'bit_start_hungry', 'bit_start_ship']);
   assert.equal(guided[0].edit, true);
   assert.equal(guided[0].cost ?? null, null, 'it has no price');
   const listeners = {};
@@ -54,11 +69,6 @@ test('until the dashboard was edited once, the first starter opens the editor: n
   const key = { dataset: { editDashboard: '' } };
   listeners.click({ target: { closest: (sel) => (sel === '.bit-starter' ? key : null) } });
   assert.deepEqual(did, ['edit']);
-});
-
-test('a plain timer shows a timer, the music one the note', () => {
-  assert.equal(W.starters({})[2].icon, 'timer');
-  assert.equal(W.starters({ playing: true })[2].icon, 'music');
 });
 
 test('voice ending on an empty chat brings the welcome back', () => {
@@ -95,14 +105,69 @@ test('a tap on a starter sends its words through the shared session, from any co
   const ctx = {
     console, Number, String, Object,
     document: { addEventListener: (type, fn) => { listeners[type] = fn; } },
-    aiSendMessage: (text, voice) => sent.push([text, voice]),
+    aiSendMessage: (text, voice, _audio, note) => sent.push([text, voice, note]),
+    SupportSheet: { open: (source) => sent.push(['pass', source]) },
   };
   ctx.window = ctx;
   vm.runInNewContext(read('../js/ai/bit-welcome.js'), ctx);
-  const starter = { dataset: { bitAsk: 'Che tempo fa domani?' } };
-  listeners.click({ target: { closest: (sel) => (sel === '.bit-starter' ? starter : null) } });
+  const tap = (dataset) => listeners.click({ target: { closest: (sel) => (sel === '.bit-starter' ? { dataset } : null) } });
+  tap({ bitAsk: 'Prendi in giro il mio PC', bitNote: 'roast_pc' });
   listeners.click({ target: { closest: () => null } });
-  assert.deepEqual(sent, [['Che tempo fa domani?', false]]);
+  assert.deepEqual(sent, [['Prendi in giro il mio PC', false, 'roast_pc']]);
+  tap({ bitPass: '' });
+  assert.deepEqual(sent[1], ['pass', 'bit-create'], 'the pass is shown, no message and no Sparks');
+});
+
+test('the games and the lights of this PC change the starters where they stand, not the hello', async () => {
+  const make = (tag) => ({
+    tag, dataset: {}, children: [], attrs: {}, className: '', textContent: '',
+    setAttribute(k, v) { this.attrs[k] = v; }, append(...n) { this.children.push(...n); },
+    appendChild(n) { this.children.push(n); }, insertAdjacentHTML() {},
+  });
+  let list = { replaceWith(n) { list = n; } };
+  const first = list;
+  const asked = [];
+  const hellos = [];
+  const ctx = {
+    SERVER: '', Date, console, t: (k) => (k === 'bit_start_dress' ? 'like {game}' : k), requestAnimationFrame() {}, mirrorChatCopies() {},
+    fetch: async (url) => { asked.push(url); return { json: async () => ({ ok: true, played: 'Paper Lantern', unopened: 0, lights: false }) }; },
+    document: { createElement: make, addEventListener() {}, querySelector: (sel) => (sel.endsWith('.bit-starters') ? list : null) },
+    BitFloor: { hold: (text) => hellos.push(text) },
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(read('../js/ai/bit-welcome.js'), ctx);
+  ctx.BitWelcome.build();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.notEqual(list, first);
+  assert.equal(list.children[2].children[0].children[0].textContent, 'bit_start_tonight');
+  assert.equal(hellos.length, 1);
+  ctx.BitWelcome.build();
+  assert.deepEqual(asked, ['/api/ai/starters'], 'asked again only when it is old');
+});
+
+test('what a creation costs waits for the balance, and follows it', () => {
+  const make = (tag) => ({
+    tag, dataset: {}, children: [], textContent: '', setAttribute() {}, append(...n) { this.children.push(...n); },
+    appendChild(n) { this.children.push(n); }, insertAdjacentHTML() {}, replaceWith(n) { list = n; },
+  });
+  let list = make('div');
+  let changed = () => {};
+  const credits = { state: { status: 'loading' }, active: () => true, widgetCost: () => 3, format: String, onChange: (fn) => { changed = fn; } };
+  const ctx = {
+    SERVER: '', Date, console, t: (k) => k, requestAnimationFrame() {}, fetch: async () => { throw new Error('off'); }, XenonCredits: credits,
+    BitTrialEnd: { week: () => (credits.state.welcome ? 'free' : '') },
+    document: { createElement: make, addEventListener() {}, querySelector: (sel) => (sel.endsWith('.bit-starters') ? list : null) },
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(read('../js/ai/bit-welcome.js'), ctx);
+  const last = (from) => JSON.stringify(from.children[3]);
+  assert.doesNotMatch(last(ctx.BitWelcome.build().children[1]), /bit_start_(?:cost|free|pass)/, 'no price before it is known');
+  credits.state = { status: 'no_code', welcome: true };
+  changed();
+  assert.match(last(list), /bit_start_free/);
+  const drawn = list;
+  changed();
+  assert.equal(list, drawn, 'drawn again only when it changes');
 });
 
 test('the welcome shows only in an empty, ready chat and leaves on the first message', () => {
@@ -118,7 +183,8 @@ test('the welcome shows only in an empty, ready chat and leaves on the first mes
 
 test('every word of the welcome is in all 11 languages', () => {
   const i18n = vm.runInNewContext(`${appStringsSource()}\ni18n;`, { window: {}, navigator: { language: 'en' }, localStorage: { getItem: () => null }, document: { documentElement: {} }, console });
-  const keys = ['bit_welcome_line', 'bit_start_label', 'bit_start_weather', 'bit_start_weather_city', 'bit_start_timer', 'bit_start_music_timer', 'bit_start_widget', 'bit_start_cost',
+  const asks = ['roast', 'surprise', 'lights', 'tonight', 'unplayed', 'song', 'hungry', 'dress', 'ship', 'game'];
+  const keys = ['bit_welcome_line', 'bit_start_label', 'bit_start_cost', 'bit_start_free', 'bit_start_pass', ...asks.map((a) => `bit_start_${a}`),
     ...['morning', 'afternoon', 'evening', 'night'].map((h) => 'bit_hello_' + h)];
   for (const l of LANGS) {
     for (const k of keys) {
@@ -126,7 +192,7 @@ test('every word of the welcome is in all 11 languages', () => {
       assert.equal(typeof v, 'string', `${l}.${k} is missing`);
       assert.ok(!/[—⚠]/.test(v), `${l}.${k} has a dash or a warning sign`);
     }
-    assert.match(i18n[l].bit_start_weather_city, /\{city\}/);
+    assert.match(i18n[l].bit_start_dress, /\{game\}/);
     assert.match(i18n[l].bit_start_cost, /\{n\}/);
     if (l !== 'en') assert.notEqual(i18n[l].bit_welcome_line, i18n.en.bit_welcome_line, `${l}.bit_welcome_line is still English`);
   }

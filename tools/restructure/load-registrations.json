@@ -19,7 +19,7 @@
       {
         "statement": "const capabilityRunner = capabilities.createCapabilities({",
         "callees": {
-          "server/capabilities/index.js": "d55d93d9cbc63376b13354b680ec60face973dd33712c1bb328cbb45c4e3a9b6",
+          "server/capabilities/index.js": "6c23079a33179d0585f404d0225e986bc07b8e4618643b8b9a8d3e2f3b7e1c11",
           "server/notification-open/index.js": "b7fd7d2575f0cd056a560a5732150fe311ec649240a939fdc8893e0d611e7f07",
           "server/notification-open/start-apps.js": "60b9f0f3d2e568439bb358ead10887cd6391e8a83c9ed630385f1c6d798608dd",
           "server/power/index.js": "612a6ab6ebdaf88bb1df5f0de4e739eb9472412ddb39ba8c93ce6e626bc8b1a7"

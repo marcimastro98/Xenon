@@ -35,4 +35,17 @@ function bitKit() {
   return built;
 }
 
-module.exports = { bitKit, FILES, ENGINE };
+const KIT_FILE = 'bit-kit.js';
+const LOADS_KIT = /<script\b[^>]*\bsrc\s*=\s*["']?(?:\.\/)?bit-kit\.js["'\s>]/i;
+
+/**
+ * A widget Bit made whose page loads the kit gets the kit itself, today's: 250 KB no model could write or copy.
+ * @param {{ path: string, data: string }[]} files base64, as an install takes them
+ */
+async function withBitKit(files) {
+  const wants = files.some((f) => /\.html?$/i.test(f.path) && LOADS_KIT.test(Buffer.from(f.data, 'base64').toString('utf8')));
+  if (!wants) return files;
+  return [...files.filter((f) => f.path !== KIT_FILE), { path: KIT_FILE, data: Buffer.from(await bitKit(), 'utf8').toString('base64') }];
+}
+
+module.exports = { bitKit, withBitKit, KIT_FILE, FILES, ENGINE };
