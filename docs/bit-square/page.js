@@ -1,4 +1,4 @@
-// docs/bit-square/page.js: the Bit square of bit.html put together: it reads the first Bits, starts the
+// docs/bit-square/page.js: Bitville (in the code, the Bit square), the scene of bit.html, put together: it reads the first Bits, starts the
 // square, opens the card of who is touched, and keeps whose Bit is the visitor's own. The address
 // bit.html#<number> opens that Bit's card. Needs every other file of this folder first.
 (() => {

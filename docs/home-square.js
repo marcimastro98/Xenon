@@ -1,4 +1,4 @@
-// The Bit square (docs/bit-square/, the page is bit.html) inside the screen of the home's first view: it takes
+// Bitville (in the code, the Bit square: docs/bit-square/, the page is bit.html) inside the screen of the home's first view: it takes
 // turns there with the dashboard, whose walk (in index.html) says when, and the Bit that sits on it brings it at once. Its files
 // are asked for once the page has loaded, in the order bit.html loads them. A tap on a Bit opens its card there.
 (() => {
