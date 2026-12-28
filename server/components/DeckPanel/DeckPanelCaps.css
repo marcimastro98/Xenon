@@ -98,44 +98,41 @@
 /* A tube with no power is a grey line of glass. */
 .deck-root[data-capstyle="neon"] .deck-key.is-empty::before { display: block; border-color: rgba(190, 200, 220, .13); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .08); }
 
-/* ── Glass: a thick clear slab. The edges catch the light and the colour pools at the bottom ── */
+/* ── Glass: a thick clear slab under one lamp, up on the left. The near edge catches it, the colour is
+   deeper where the glass is thicker, and the light leaves by the far corner. No streaks on the face ── */
 .deck-root[data-capstyle="glass"] .deck-key {
-  --stain: #cfdcf5;
+  --stain: #cfdcf5; --stain-far: var(--stain);
+  --thick: clamp(5px, calc(var(--deck-cell, 76px) * .13), 18px);
   border: 0; color: #fff;
   background:
-    radial-gradient(95% 62% at 50% 112%, color-mix(in srgb, var(--stain) 62%, transparent), transparent 74%),
-    linear-gradient(180deg, color-mix(in srgb, var(--stain) 24%, transparent), color-mix(in srgb, var(--stain) 12%, transparent));
+    radial-gradient(120% 80% at 14% -12%, rgba(255, 255, 255, .17), transparent 60%),
+    radial-gradient(85% 75% at 88% 108%, color-mix(in srgb, var(--stain-far) 42%, transparent), transparent 75%),
+    linear-gradient(color-mix(in srgb, var(--stain) 14%, transparent) 0 0),
+    rgba(12, 16, 26, .34);   /* a little smoke, so the words read over any background */
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--stain) 34%, rgba(255, 255, 255, .16)),
-    inset 0 2px 1px -.5px rgba(255, 255, 255, .72),
-    inset 0 -2.5px 2px -1px color-mix(in srgb, var(--stain) 50%, #fff),
-    inset 4px 0 5px -4px rgba(255, 255, 255, .55),
-    inset -4px 0 5px -4px rgba(255, 255, 255, .38),
-    inset 0 0 0 4px rgba(255, 255, 255, .035),
-    0 7px 13px -2px rgba(0, 0, 0, .5),
-    0 9px 16px -7px color-mix(in srgb, var(--stain) 55%, transparent);
+    inset 0 0 var(--thick) color-mix(in srgb, var(--stain) 40%, transparent),
+    inset 0 0 0 1px rgba(0, 0, 0, .28),
+    0 1px 2px rgba(0, 0, 0, .55),
+    0 8px 14px -5px rgba(0, 0, 0, .6),
+    3px 10px 16px -7px color-mix(in srgb, var(--stain-far) 48%, transparent);
 }
+/* The polished edge: a hairline cut out of one light that turns round the key. */
 .deck-root[data-capstyle="glass"] .deck-key::before {
-  z-index: 1; opacity: 1; inset: 4px; border-radius: calc(var(--deck-radius) - 4px);
-  background: linear-gradient(116deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .05) 30%, transparent 30.6% 64%, rgba(255, 255, 255, .05) 64.6%, rgba(255, 255, 255, .09) 78%, transparent 78.6%);
-}
-.deck-root[data-capstyle="glass"][data-shape="circle"] .deck-key::before { border-radius: 50%; }
-.deck-root[data-capstyle="glass"][data-shape="circle"] .deck-key.is-large::before { border-radius: calc(var(--key-r) - 4px); }
-/* What a large key shows is under the glass: the lit edge goes over it. */
-.deck-root[data-capstyle="glass"] .deck-key.has-card.has-card::before {
-  inset: 0; border-radius: inherit;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--stain) 34%, rgba(255, 255, 255, .16)),
-    inset 0 2px 1px -.5px rgba(255, 255, 255, .72), inset 0 -2.5px 2px -1px color-mix(in srgb, var(--stain) 50%, #fff),
-    inset 4px 0 5px -4px rgba(255, 255, 255, .55), inset -4px 0 5px -4px rgba(255, 255, 255, .38);
+  z-index: 1; opacity: 1; box-sizing: border-box; padding: clamp(1px, calc(var(--deck-cell, 76px) * .016), 2px);
+  background: linear-gradient(142deg,
+    rgba(255, 255, 255, .92), rgba(255, 255, 255, .34) 20%, color-mix(in srgb, var(--stain) 30%, transparent) 46%,
+    color-mix(in srgb, var(--stain) 22%, transparent) 70%, color-mix(in oklab, var(--stain-far) 45%, #fff) 100%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 /* On a light dashboard clear glass leaves white words on white: smoked glass there. */
 :root[data-appearance="light"] .deck-root[data-capstyle="glass"] .deck-key:not(.is-empty, .is-add, .is-on) { background-color: rgba(28, 34, 48, .66); }
 .deck-root[data-capstyle="glass"] .deck-key.has-accent { --stain: var(--key-accent, #2b6cff); }
 .deck-root[data-capstyle="glass"] .deck-key.has-gradient {
+  --stain-far: var(--key-accent2, #7aa2ff);
   background:
-    radial-gradient(95% 62% at 50% 112%, color-mix(in srgb, var(--key-accent2, #7aa2ff) 60%, transparent), transparent 74%),
-    linear-gradient(135deg, color-mix(in srgb, var(--key-accent, #2b6cff) 42%, transparent), color-mix(in srgb, var(--key-accent2, #7aa2ff) 28%, transparent));
+    radial-gradient(120% 80% at 14% -12%, rgba(255, 255, 255, .17), transparent 60%),
+    linear-gradient(142deg, color-mix(in srgb, var(--key-accent, #2b6cff) 40%, transparent), color-mix(in srgb, var(--stain-far) 40%, transparent)),
+    rgba(12, 16, 26, .34);
 }
 .deck-root[data-capstyle="glass"] .deck-key.is-empty {
   opacity: 1; background: rgba(255, 255, 255, .02);

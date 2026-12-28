@@ -47,7 +47,8 @@
 .deck-root[data-plate="none"]:not([data-capstyle="vivid"]) .deck-device { padding: 2px; }
 .deck-root[data-plate="none"] .deck-device::after { display: none; }
 .deck-root[data-plate="none"] .deck-device::before { display: none; }
-.deck-root[data-plate="none"]:not([data-capstyle="vivid"]) .deck-well { padding-inline: 0; background: transparent; box-shadow: none; }
+.deck-root[data-plate="none"]:not([data-capstyle="vivid"]) .deck-well { background: transparent; box-shadow: none; }
+.deck-root[data-plate="none"]:not([data-capstyle="vivid"]) .deck-well:not(:has(> .deck-well-bg)) { padding-inline: 0; }
 /* The dashboard tile around it casts a drop shadow of its own, painted just outside
    its edge (DashboardGrid.css). With the chassis gone it is the only thing left of
    the tile: a dark strip along the bottom edge of bare keys, "a shadow behind the

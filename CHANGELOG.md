@@ -62,6 +62,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **The Lyrics widget shows itself at work before you unlock it.** Four lines of a made-up song light up one after the other with their translation, instead of a list of what it does.
 
 ### 🐛 Fixed
+- **A Deck with colours or a picture of its own keeps a margin round the keys**, with no base or the Studio one too, and the coloured line of the strip under the keys follows its corners instead of breaking there.
 - **The columns and rows of a Deck are the ones you see.** While you edited a Deck in a short or narrow tile, the counter kept saying the old grid. Now it says what is drawn, its buttons act on that, and moving a key keeps the grid as it is.
 - **A new install keeps Bit and its free Sparks on a slow first start.** When the first page saved something before it had read the settings, a new install could lose them: Bit only said that it needed Sparks, instead of answering with the free ones that come with Xenon. That no longer happens, and if it happened to you, Bit is back after this update. The anonymous counters were turned off by the same mistake: they stay off, and you can turn them on in Settings → General → Updates.
 - **The code to connect a phone gives an address the phone can reach.** On a PC with virtual networks, such as those of virtual machines or a VPN, the code could point to one of them, and the phone found nothing.

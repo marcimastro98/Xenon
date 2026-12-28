@@ -9,7 +9,8 @@
   display: flex; align-items: center; gap: 12px; padding: 9px 13px;
   /* Bezel: a hair of black framing the glass, like a moulded screen cutout. */
   border: 1px solid #05070b;
-  border-radius: clamp(11px, var(--deck-radius), 16px);
+  --np-r: clamp(11px, var(--deck-radius), 16px);
+  border-radius: var(--np-r);
   /* default screen glow when there's no cover colour to sample */
   background: linear-gradient(115deg, #0a3a52, #15224a 48%, #34164a);
   box-shadow:
@@ -79,6 +80,7 @@
 /* Colour wash + readability veil + a curved top reflection → reads as lit glass. */
 .deck-np::before {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  border-radius: calc(var(--np-r) - 1px);   /* its coloured line follows the corners, inside the 1px bezel */
   background:
     radial-gradient(150% 100% at 50% -40%, rgba(255, 255, 255, .16), transparent 55%),
     linear-gradient(115deg, rgba(0, 190, 255, .22), transparent 42%, rgba(170, 80, 255, .26)),

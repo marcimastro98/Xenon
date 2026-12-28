@@ -14,6 +14,11 @@
 }
 .deck-root[data-shape="circle"] .deck-grid.has-large { --deck-cell-w: var(--deck-cell); --deck-cell-h: var(--deck-cell); }
 .deck-root[data-shape="circle"] .deck-key.is-large { --key-r: calc(var(--deck-cell) / 2); border-radius: var(--key-r); }
+/* The readings start past the curve of the key: half its height on a low key, a quarter on a tall one. */
+.deck-root[data-shape="circle"] .is-pc { --curve: 10cqh; }
+@container (min-aspect-ratio: 3/2) { .deck-root[data-shape="circle"] .is-pc { --curve: 21cqh; } }
+.deck-root[data-shape="circle"] .is-pc .deck-card-meter:first-child { padding-left: max(var(--deck-pad), var(--curve)); }
+.deck-root[data-shape="circle"] .is-pc .deck-card-meter:last-child { padding-right: max(var(--deck-pad), var(--curve)); }
 .deck-key.is-large { --ico-scale: 1.45; font-size: max(10px, calc(var(--deck-cell-f, var(--deck-cell, 76px)) * .17)); }
 .deck-key.is-large[data-icosize="sm"] { --ico-scale: 1; }
 .deck-key.is-large[data-icosize="lg"] { --ico-scale: 2; }

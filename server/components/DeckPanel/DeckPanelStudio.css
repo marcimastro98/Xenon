@@ -6,8 +6,10 @@
   background: url("../../assets/deck/grain.png") 0 0 / 64px, linear-gradient(180deg, #191c24, #0f1117 40%, #0b0d12);
 }
 .deck-root[data-plate="studio"] .deck-device::before { display: none; }
-.deck-root[data-plate="studio"]:not([data-capstyle="vivid"]) .deck-well { background: none; box-shadow: none; padding: 0; }
-.deck-root[data-plate="studio"]:not([data-capstyle="vivid"]) .deck-well.is-swiping { padding: 0; }
+.deck-root[data-plate="studio"]:not([data-capstyle="vivid"]) .deck-well { background: none; box-shadow: none; }
+/* No opening, so no margin round the keys, unless a picture or colours of its own lie behind them. */
+.deck-root[data-plate="studio"]:not([data-capstyle="vivid"]) .deck-well:not(:has(> .deck-well-bg)) { padding: 0; }
+.deck-root[data-plate="studio"]:not([data-capstyle="vivid"]) .deck-well.is-swiping:not(:has(> .deck-well-bg)) { padding: 0; }
 
 .deck-root[data-capstyle="studio"] { --deck-radius: clamp(10px, calc(var(--deck-key-min, 76px) * .21), 26px); }
 .deck-root[data-capstyle="studio"] .deck-key {

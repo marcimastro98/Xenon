@@ -16,6 +16,8 @@
 .deck-key-bit { position: absolute; inset: 6% 6% 4%; pointer-events: none; }
 /* A chip with no room, and a title that needs the Bit's (strip-bit.js fit). */
 .deck-np.has-bit .deck-now-chip.is-out, .deck-np.is-full .deck-np-seat { display: none; }
+/* The chips that fitted before the others stepped out still do: the shorter row would ask for less room, and lose one more. */
+.deck-np.has-bit .deck-now:has(> .is-out) { flex-shrink: 0; }
 /* A narrow strip keeps the whole song; beside the keys of a wide, short tile (DeckPanelFit.css) it is a column with no floor. */
 @container deckroot (max-width: 430px) { .deck-np-seat { display: none; } }
 @container deckroot (max-height: 345px) and (min-width: 320px) and (min-aspect-ratio: 19/10) { .deck-np-seat { display: none; } }

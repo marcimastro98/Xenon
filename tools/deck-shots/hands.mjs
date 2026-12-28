@@ -194,6 +194,15 @@ const ON_PHONE = {
   },
 };
 
+// With a Bit of the person's own, that a narrow strip has no room for.
+const STRIP = {
+  'live and recording both stay on the strip of a phone': async (d) => {
+    const chips = await d.tile.locator('.deck-now').evaluate((row) => [...row.children].filter((c) => c.offsetParent && c.offsetTop === row.firstChild.offsetTop).map((c) => c.dataset.now));
+    assert.deepEqual(chips, ['live', 'rec']);
+    assert.equal(await d.tile.locator('.deck-np.has-bit').count(), 1);
+  },
+};
+
 async function main() {
   const site = await startSite(0);
   const browser = await launchBrowser();
@@ -211,6 +220,7 @@ async function main() {
   try {
     const jobs = [false, true].flatMap((touch) => [...Object.entries(CHECKS).map(([n, c]) => [n, c, 'small', touch]), ...Object.entries(EMPTY).map(([n, c]) => [n, c, 'empty', touch])]);
     jobs.push(...Object.entries(ON_PHONE).map(([n, c]) => [n, c, 'small', true, PHONE]));
+    jobs.push(...Object.entries(STRIP).map(([n, c]) => [n, c, 'phone', true, PHONE]));
     const worker = async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await run(...job); };
     await Promise.all(Array.from({ length: PAGES_AT_ONCE }, worker));
   } finally { await browser.close(); await site.stop(); }

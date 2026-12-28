@@ -63,23 +63,19 @@
 
 /* Glass: a thick clear slab with the dashboard behind it. No backdrop blur: that is a per-frame GPU cost
    on every screen the Deck sits on (invariants-rendering-gpu). */
-.deck-root[data-plate="glass"] .deck-device { --plate-edge: rgba(255, 255, 255, .28); }
+.deck-root[data-plate="glass"] .deck-device { --plate-edge: transparent; }
 .deck-root[data-plate="glass"] .deck-device::after {
   background:
-    radial-gradient(80% 26% at 50% 103%, rgba(255, 255, 255, .22), transparent),
-    linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .05) 30%, rgba(255, 255, 255, .03)),
-    rgba(14, 18, 26, .28);
-  box-shadow:
-    0 18px 40px rgba(0, 0, 0, .35),
-    inset 0 2px 1px -.5px rgba(255, 255, 255, .7),
-    inset 0 -2px 1px -.5px rgba(255, 255, 255, .42),
-    inset 5px 0 6px -5px rgba(255, 255, 255, .6),
-    inset -5px 0 6px -5px rgba(255, 255, 255, .42),
-    inset 0 0 0 5px rgba(255, 255, 255, .045);
+    radial-gradient(90% 60% at 10% -10%, rgba(255, 255, 255, .15), transparent 65%),
+    radial-gradient(60% 45% at 94% 106%, rgba(255, 255, 255, .13), transparent 75%),
+    rgba(14, 18, 26, .3);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .35), inset 0 0 22px rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(0, 0, 0, .25);
 }
+/* The same lamp as the glass keys: a bright near edge that fades round the slab. */
 .deck-root[data-plate="glass"] .deck-device::before {
-  inset: 5px; border-radius: calc(clamp(18px, calc(var(--deck-radius) + 8px), 26px) - 5px);
-  background: linear-gradient(116deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .04) 26%, transparent 26.3% 66%, rgba(255, 255, 255, .04) 66.3%, rgba(255, 255, 255, .08) 79%, transparent 79.3%);
+  box-sizing: border-box; padding: 1.5px;
+  background: linear-gradient(142deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .24) 22%, rgba(255, 255, 255, .08) 50% 74%, rgba(255, 255, 255, .5));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .deck-root[data-plate="glass"] .deck-well {
   background: rgba(0, 0, 0, calc(.2 * var(--deck-well-alpha, 1)));

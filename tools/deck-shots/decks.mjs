@@ -2,6 +2,7 @@
 // no people, channels, songs or anything read from a PC.
 
 import { dataUri, portrait, skyIslands } from '../tile-previews/art.mjs';
+import { bit as inventedBit } from '../tile-previews/fixtures-pc.mjs';
 
 const key = (id, title, icon, bg, action, extra = {}) => ({
   id, kind: 'action', title, icon: { type: 'builtin', value: icon }, ...(bg ? { bg } : {}), labelPos: 'bottom',
@@ -90,12 +91,21 @@ const people = () => [
   { id: 'me', name: 'you', avatar: face('#a3552a', '#e8b48c', '#4a2c1f', '#1b2a3d') },
 ];
 
+// The person's own Bit, there for the strip under the keys alone (js/deck/strip-bit.js).
+function stripBit() {
+  const { bit } = inventedBit(Date.now()).events;
+  return { ...bit, everywhere: false, prefs: { ...bit.prefs, place: 'off' } };
+}
+
 /** Answers and live events for one of the Decks (its name, or a saved Deck), in the shape of tools/tile-previews/fixtures.mjs. */
 export function deckData(which) {
-  const saved = typeof which === 'string' ? DECKS[which]() : which;
+  const ours = typeof which === 'string';   // a Deck handed over is a new install's, whose Bit is still an egg
+  const saved = ours ? DECKS[which]() : which;
+  const bit = ours ? stripBit() : null;
   return {
-    answers: { '/deck-config': { configs: { deck: saved }, rev: 2, savedAt: null, instanceRevs: {}, presets: [], keyPresets: [] } },
+    answers: { '/deck-config': { configs: { deck: saved }, rev: 2, savedAt: null, instanceRevs: {}, presets: [], keyPresets: [] }, ...(bit && { '/api/bit': { ok: true, bit } }) },
     events: {
+      ...(bit && { bit }),
       discord: { connected: true, login: 'you', voice: { ok: true, channel: { id: 'c1', name: 'Squad' }, members: people(), selfId: 'me', mute: false, deaf: false, inputVolume: 88, outputVolume: 100, features: {} } },
       obs: { obsScene: 'Gameplay', obsStreaming: true, obsRecording: true, obsMutes: {} },
       obs_preview: { scene: 'Gameplay', image: dataUri(skyIslands({})) },
