@@ -406,7 +406,9 @@ h1 {
   .sign-in { min-height: 46px; margin-bottom: 14px; padding: 0 14px 0 16px; font-size: 19px; }
   .sign-in::before, .sign-in::after { height: 14px; }
 }
-.chip-square { margin-left: 8px; }
+.chip-square { margin: 0 4px 0 10px; padding: 0; border: 0; border-radius: 6px; background: none; font: 700 16px/1 var(--f-text); cursor: pointer; }
+.chip-square .bq { box-shadow: 0 0 0 2px var(--sheet-ink); }
+.chip-square[aria-pressed="true"] .bq { box-shadow: 0 0 0 4px var(--sheet-ink); }
 .scr iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #000; }
 
 .under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 28px; padding-top: 10px; }
@@ -951,7 +953,7 @@ html[data-mobile] .onphone { display: block; }
           <button class="chip" type="button" aria-pressed="false" data-theme-id="afterimage">Afterimage</button>
           <button class="chip" type="button" aria-pressed="false" data-theme-id="forest">Forest</button>
           <button class="chip" type="button" aria-pressed="false" data-theme-id="retro">Pixel Retro</button>
-          <button class="chip chip-square" type="button" aria-pressed="false" data-scene="square" data-i18n="nav.bit">Plaza de los Bits</button>
+          <button class="chip-square" type="button" aria-pressed="false" data-scene="square"><span class="bq" data-i18n="nav.bit">Plaza de los Bits</span></button>
           <button class="cycle" id="cycle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg><span class="sr" id="cycle-l" data-i18n="themes.pause">Detener la pantalla</span></button>
         </div>
         <p class="cap" id="scr-cap"><span id="scr-sample" data-i18n="scr.sample">Datos de ejemplo de la demo en el navegador.</span> <span id="theme-note" data-i18n-html="theme.liquid">Liquid Glass, el tema con el que arranca Xenon.</span></p>

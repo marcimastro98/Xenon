@@ -45,7 +45,7 @@ test('the Bit square lives in the first screen, light until the page has loaded,
   assert.match(hero, /<button class="bit-big" id="hero-bit" type="button" data-scene="square">/);
   assert.match(hero, /<a class="sign" id="sq-door" href="\/bit\.html" hidden>/, 'the way in stands where the Bit was');
   const choices = hero.slice(hero.indexOf('class="themes"'));
-  assert.match(choices, /<button class="chip chip-square"[^>]*data-scene="square"/);
+  assert.match(choices, /<button class="chip-square"[^>]*data-scene="square"/);
   assert.match(choices, /<button class="cycle" id="cycle"/);
   assert.doesNotMatch(home, /<script src="\/(?:bit-square|create|home-mosaic)/, 'its files are asked for by home-square.js');
   const js = readFileSync(join(root, 'docs', 'home-square.js'), 'utf8');
