@@ -604,7 +604,7 @@ test('every sign fits the screen of its computer, with few colours, and lights i
   const r = rig();
   const S = r.ctx.BitSigns;
   const table = r.ctx.Xenon.bitSigns;
-  assert.deepEqual([...S.KINDS].sort(), ['ask', 'bell', 'disk', 'done', 'soon']);
+  assert.deepEqual([...S.KINDS].sort(), ['ask', 'bell', 'day', 'disk', 'done', 'soon']);
   for (const kind of S.KINDS) {
     const cells = S.cells(kind);
     assert.ok(cells.length > 0 && cells.every((c) => c.x >= 0 && c.x < table.SCREEN.w && c.y >= 0 && c.y < table.SCREEN.h && /^[0-9a-f]{6}$/.test(c.hex)), kind);

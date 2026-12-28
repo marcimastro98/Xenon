@@ -1228,7 +1228,7 @@ it made on the dashboard, so a widget's Bit moves with the others.
                        // shop item): their drawing, which the Bit kit takes in by itself (`layers` in
                        // Bit's own cells and, when there is one, the finer `fine` in half cells)
   played: { clip: 'wave', at: 1764000000000 },  // the last move on the dashboard, or null
-  signal: 'done',      // what it has to tell, or null: 'done' | 'ask' | 'soon' | 'bell' | 'disk'
+  signal: 'done',      // what it has to tell, or null: 'done' | 'ask' | 'soon' | 'bell' | 'disk' | 'day'
   doing: 'code',       // what it does between moves, or null: 'idle' | 'code' | 'gamer' | 'tell'
                        //   | 'listen' | 'think' | 'talk'
 }
@@ -1274,10 +1274,10 @@ bit.set(m.data, { light: theme.appearance === 'light' });
 - **`signal`** is what Bit has to tell on the dashboard: `done` (a job
   finished, like Claude Code or Codex), `ask` (a question waits for an answer),
   `soon` (an event is near), `bell` (a timer rang), `disk` (a disk is almost
-  full). Only the kind, never what it is about. Bit never holds anything up:
+  full), `day` (the one thing it tells a day about the PC, next Xenon version). Only the kind, never what it is about. Bit never holds anything up:
   the light on its antenna takes the sign's colour, and at its computer the
   screen shows a small picture of it (a check, a "!", a clock, a bell, a floppy
-  disk). The kit draws both with the body; mount with `{ signs: false }` to
+  disk, a light bulb). The kit draws both with the body; mount with `{ signs: false }` to
   draw your own from `signal`. It is `null` with nothing to tell, and on a
   desktop layer.
 - **`doing`** is what Bit does on the dashboard between moves: `code` at its own

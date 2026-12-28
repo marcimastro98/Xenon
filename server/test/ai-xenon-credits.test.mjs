@@ -440,7 +440,7 @@ test('the server routes the provider, keeps the time out of the system text, and
   assert.match(body, /turnNote: SYS_NOW/);
   // Tools by group (ai-tool-groups.js): the kit's list goes out, use_tools is answered by the kit.
   assert.match(body, /geminiTools: AI_TOOLS,/);
-  assert.match(body, /executeTool: \(fnName, fnArgs\) => toolKit\.call\(fnName, fnArgs, \(\) => executeAiTool\(fnName, fnArgs, \{/);
+  assert.match(body, /executeTool: \(fnName, fnArgs\) => guarded\(fnName, fnArgs, \(\) => toolKit\.call\(fnName, fnArgs, \(\) => executeAiTool\(fnName, fnArgs, \{/);
   assert.match(body, /toolGroups: toolKit\.groups\(\)/);
   assert.match(S, /const SYS_NOW = `Current date and time: /);
   assert.match(S, /const SYS_BASE = SYS_NOW \+/);

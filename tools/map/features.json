@@ -385,6 +385,8 @@
       "what": "Each person's own Bit: birth, growth, room, items, cards, video, tile, widget kit, site, desktop, notch, pocket, signs.",
       "files": [
         "server/bit/**",
+        "server/bit-daily/**",
+        "server/steam/**",
         "docs/bit.html",
         "docs/bit-page.js",
         "docs/bit-shop.js",
@@ -392,6 +394,7 @@
         "server/js/bit-companion/**",
         "server/components/BitCompanion/**",
         "server/components/BitPocket/**",
+        "server/components/BitDay/**",
         "server/assets/bit/**",
         "server/js/year-story/**",
         "server/components/YearStory/**",

@@ -269,3 +269,13 @@
 @container (max-width: 260px) {
   .disk-panel .diskw-cap-line { flex-wrap: wrap; row-gap: 2px; }
 }
+
+/* The same view in a window over the page (js/disk-widget/disk-window.js), alone in the Xenon menu's window too. */
+.preset-modal.diskw-window {
+  display: flex;
+  flex-direction: column;
+  width: min(860px, 100%);
+  height: min(760px, calc(calc(100vh * var(--xe-vp, 1)) - 36px));
+  overflow: hidden;
+}
+.diskw-window .disk-panel { flex: 1; min-height: 0; margin: 0 -12px -12px; }

@@ -139,6 +139,9 @@ function createFileSearch(opts) {
     return id;
   }
 
+  /** Files the engine found by itself (Bit's pictures of this day): the page gets ids to show and open them, never a path. */
+  const hand = (paths) => paths.map((p) => registerResult({ path: p, name: path.basename(p), dir: path.dirname(p) }));
+
   // App results share the id space and cache, but resolve to a LAUNCH of a
   // server-enumerated app entry — never to a filesystem open.
   function registerApp(app) {
@@ -257,7 +260,7 @@ function createFileSearch(opts) {
   }
 
   return {
-    search, catalog, recent, thumbTarget, warm, open, reveal, iconTarget, usageSnapshot, stop,
+    search, catalog, recent, hand, thumbTarget, warm, open, reveal, iconTarget, usageSnapshot, stop,
     _setHostRunner(fn) { hostRunner = typeof fn === 'function' ? fn : null; },
     _resultsCacheSize() { return results.size; },
   };

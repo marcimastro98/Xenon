@@ -19,9 +19,10 @@ const OLD_PLACES = Object.freeze({ corner: 'topbar', both: 'topbar' });
 const REACTIONS = Object.freeze({ normal: 6, few: 2, off: 0 });
 const DEFAULT_PREFS = Object.freeze({
   place: 'topbar', reactions: 'normal', sounds: false, classic: false, pose: '', card: 'plain', roam: 'mix', warp: 'any',
-  desk: 'all', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'small', deskNotch: true, tap: 'pocket', tapKey: '', keys: [], setup: false, met: false, siteAsked: false, deck: true,
+  desk: 'all', deskX: null, deskY: null, deskScreen: '', deskScreens: [], deskSize: 'small', deskNotch: true, tap: 'pocket', tapKey: '', keys: [], setup: false, met: false, siteAsked: false, deck: true, daily: true,
 });
 // deck: it stands on the strip under the Deck's keys (js/deck/strip-bit.js).
+// daily: once a day it tells one thing about this PC (server/bit-daily/).
 // On the desktop it strolls along the bar now and then, sometimes teleporting (mix), only on foot, or
 // stays where it stands (desk.js); warp: how it teleports (js/bit-companion/warp.js, desk-frames.js), 'any' a
 // different way each time. setup: the person went through the guided setup (js/bit-companion/room-setup.js).
@@ -87,6 +88,7 @@ function normalizePrefs(raw) {
     met: p.met === true,
     siteAsked: p.siteAsked === true,
     deck: p.deck !== false,
+    daily: p.daily !== false,
   };
 }
 

@@ -79,8 +79,11 @@ async function founder(fresh, dataDir = DATA_DIR, now = Date.now()) {
 
 // The Bit's part of a settings backup (server.js buildBackup / applyBackup).
 const backup = createBitBackup({ store });
+// The one thing it tells a day (server/bit-daily/index.js), which attaches itself here once loaded.
+let daily = null;
+const attachDaily = (d) => { daily = d; };
 // Bit in the chat, the Deck and a phone (capabilities/index.js run).
-const actions = createBitActions({ store, broadcast: broadcastSSE, publish });
+const actions = createBitActions({ store, broadcast: broadcastSSE, publish, told: () => daily?.told() ?? null });
 
 let timer = null;
 let minutes = 0;
@@ -94,6 +97,7 @@ async function tick() {
   const now = new Date();
   const facts = readFacts(now.getTime());
   await store.remember((m) => Model.learn(m, facts, now));
+  daily?.minute(facts, model, now).catch((e) => console.warn(`bit-daily: this minute failed: ${e.message}`));
   // Its traits show on its page too, while it is shown there: once after start, then each new one.
   publish.refreshTraits().then(heardOff, () => {});
   numberSync.sync().then((changed) => changed && broadcastSSE('bit', Model.view(store.peek(), new Date())), () => {});
@@ -126,4 +130,4 @@ start();
 // The person's own Bit for the Windows Vitals popup (vitals-nag.js), or null for the classic one.
 const popupSprite = (mood) => spriteFor(store.peek(), mood);
 
-module.exports = { store, hatch, publish, keep, items, founder, backup, actions, popupSprite, stop, _tick: tick };
+module.exports = { store, hatch, publish, keep, items, founder, backup, actions, attachDaily, popupSprite, stop, _tick: tick };

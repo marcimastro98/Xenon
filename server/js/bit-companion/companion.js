@@ -235,7 +235,7 @@
   // What Xenon can do, one tip at a time over the first weeks (first-run/tips.js): on the PC's own dashboard.
   if (!window.__xenonRemote && !(typeof isLayerPage === 'function' && isLayerPage())) load(['js/first-run/tips.js']);
 
-  // The signs it holds up (signals.js, signs.js on the shared table bit-signs.js) the timer it waits on (timer-now.js) and the microphone (mic-now.js) from the start, with their styles and the pocket's,
+  // The signs it holds up (signals.js, signs.js on the shared table bit-signs.js) the timer it waits on (timer-now.js), the microphone (mic-now.js) and the one thing it tells a day (day.js) from the start, with their styles and the pocket's,
   // its extras (perks.js), its room's rows for the other screens (room-desk.js), the bar pictures (bar-pick.js), a tap's key (tap-key.js,
   // room-tap.js), its page on the site (room-site.js), its room's row in Settings (settings-room.js), the switch for Bit and the AI (bit-ai-switch.js)
   // and in its room the row of what it wears (wardrobe-worn.js, with BitWardrobe.css), the collection and the shop's sets (bit-sets.js,
@@ -246,18 +246,21 @@
     for (const href of ['components/BitPocket/BitPocket.css', 'components/BitCompanion/BitWardrobe.css', 'components/SupporterPass/SupporterPass.css']) {
       document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
     }
-    load(['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/timer-now.js', 'js/bit-companion/mic-now.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room-site.js', 'js/bit-companion/settings-room.js', 'shared/src/bit-ai-parked.js', 'shared/src/bit-ai-layout.js', 'js/bit-companion/bit-ai-switch.js', 'js/bit-companion/wardrobe-worn.js', 'shared/src/bit-sets.js', 'js/bit-companion/wardrobe-looks.js', 'js/bit-companion/wardrobe-pass.js']);
+    load(['shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/timer-now.js', 'js/bit-companion/mic-now.js', 'js/bit-companion/day-words.js', 'js/bit-companion/day.js', 'js/bit-companion/day-line.js', 'js/bit-companion/perks.js', 'js/bit-companion/room-desk.js', 'js/bit-companion/bar-pick.js', 'js/bit-companion/tap-key.js', 'js/bit-companion/room-tap.js', 'js/bit-companion/room-site.js', 'js/bit-companion/settings-room.js', 'shared/src/bit-ai-parked.js', 'shared/src/bit-ai-layout.js', 'js/bit-companion/bit-ai-switch.js', 'js/bit-companion/wardrobe-worn.js', 'shared/src/bit-sets.js', 'js/bit-companion/wardrobe-looks.js', 'js/bit-companion/wardrobe-pass.js']);
   }
   loadSigns();
 
-  /** Its pocket, beside `anchor` or alone in the menu's window (`sheet`). */
-  function pocket(o) {
+  /** The pocket's files, fetched the first time something needs them. */
+  function pocketFiles() {
     if (!pocketReady) {
-      const tag = load(['js/bit-companion/pocket-notch.js', 'js/bit-companion/pocket-ask.js', 'js/bit-companion/pocket.js']);
+      const tag = load(['js/bit-companion/pocket-notch.js', 'js/bit-companion/pocket-ask.js', 'js/bit-companion/pocket-now.js', 'js/bit-companion/pocket.js']);
       pocketReady = new Promise((done) => { tag.onload = done; tag.onerror = done; });
     }
-    pocketReady.then(() => window.BitPocket?.open(o));
+    return pocketReady;
   }
+
+  /** Its pocket, beside `anchor` or alone in the menu's window (`sheet`). */
+  const pocket = (o) => { pocketFiles().then(() => window.BitPocket?.open(o)); };
 
   /** Its room; in the menu's window its Bit may not be read yet, and the room opens once it is. */
   function room() {
@@ -278,5 +281,5 @@
   const meeting = () => meetNow !== null || window.BitBirth?.showing() === true;
   /** A phone just came in and shows the dashboard first (usage-ask/phone-step.js): Bit is born there, not on this page. */
   function bornElsewhere() { met = true; meetNow?.(false); }
-  window.BitCompanion = { listen, sync, tap, pocket, room, meeting, bornElsewhere, state: () => bit, spots: () => ({ chip: chip?.btn }) };
+  window.BitCompanion = { listen, sync, tap, pocket, pocketFiles, room, meeting, bornElsewhere, state: () => bit, spots: () => ({ chip: chip?.btn }) };
 })();

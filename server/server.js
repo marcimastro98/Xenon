@@ -609,7 +609,6 @@ const {
   DECK_ACTIONS_SCRIPT, DECK_HOTKEY_SCRIPT,
 } = require('./deck/script-paths.js');
 const { appWindows } = require('./app-windows/app-windows.js');
-const { PROCESSES_SCRIPT } = require('./performance/script-paths.js');
 require('./performance/script-paths.js');
 const { VITALS_NAG_SCRIPT } = require('./vitals/script-paths.js');
 // How Bit's PC-side actions happen on this OS (vitals-nag.js): the Windows popup
@@ -1410,7 +1409,7 @@ const remoteActions = require('./paired/remote-actions');
 
 const { _killWorker } = require('./powershell/worker-state.js');
 
-const { runPowerShellWorker } = require('./system/pwsh-worker.js');
+require('./system/pwsh-worker.js');
 
 const { batteryMonitor } = require('./device-battery/engine-monitor.js');
 
@@ -3576,7 +3575,7 @@ const { announceAudioLevelsProblem } = require('./audio/levels-problem.js');
 setInterval(announceAudioLevelsProblem, 5000).unref();
 
 const {
-  PROCESSES_POLL_MS, PROCESSES_POLL_GAME_MS, PROCESSES_TOP,
+  PROCESSES_POLL_MS, PROCESSES_POLL_GAME_MS,
 } = require('./performance/processes-stream-timing.js');
 let _processesBusy = false;
 let _processesPolledAt = 0;
@@ -3586,7 +3585,7 @@ let _processesPolledAt = 0;
 // own, no disk, ~0.5 MB, and empty until someone has been granted the stream.
 const _processesHistory = require('./streaming/stream-history').createStreamHistory({ maxAgeMs: 5 * 60 * 1000, maxItems: 160 });
 
-const { normalizeProcesses } = require('./performance/processes-normalize.js');
+const { readProcesses } = require('./performance/processes-read.js');
 
 const { announceProcessesProblem } = require('./performance/processes-problem.js');
 
@@ -3598,18 +3597,7 @@ setInterval(async () => {
   _processesPolledAt = Date.now();
   _processesBusy = true;
   try {
-    let raw = null;
-    if (nativeCollectors && typeof nativeCollectors.processes === 'function') {
-      raw = await nativeCollectors.processes(PROCESSES_TOP);
-    } else if (POWERSHELL_SUPPORTED) {
-      // runPowerShellWorker, NOT runCollector: runCollector falls back to a
-      // one-shot spawn, and this script spawned per call would pay its priming
-      // sleep every single tick. If the worker is gone, the honest answer is
-      // "unavailable", not a version that costs 25x more and reports a 250ms
-      // window as if it were the poll interval.
-      raw = parseJsonOutput(await runPowerShellWorker(PROCESSES_SCRIPT, [String(PROCESSES_TOP)], 9000));
-    }
-    const data = normalizeProcesses(raw);
+    const data = await readProcesses();
     if (!data) { announceProcessesProblem('unavailable'); return; }
     announceProcessesProblem('');
     _processesHistory.push(data);
@@ -4291,7 +4279,7 @@ const CSRF_MUTATION_PATHS = new Set([
   '/update/auto/postpone',
   // Marks What's New and the fixes of a release as read. A page on another site
   // could otherwise make sure the user never hears about an update. The hints, screens-off, pump screens and Bit the same.
-  '/update/notice-seen', '/hints/seen', '/hints/reset', '/screens-off', '/pump', '/pump/hello', '/pump/here', '/pump/colors', '/pump/picture', '/api/lighting/icue-import', '/api/bit/hatch', '/api/bit/wear', '/api/bit/name', '/api/bit/prefs', '/api/bit/seen', '/api/bit/talk', '/api/bit/publish', '/api/bit/claim', '/api/bit/buy', '/api/bit/perk', '/api/home/cameras/consent', '/api/usage/mark', '/api/checkin/filed', '/api/checkin/answer', '/sdk/icue/convert', '/widget-options/media', '/sdk/files', '/sdk/socket',
+  '/update/notice-seen', '/hints/seen', '/hints/reset', '/screens-off', '/pump', '/pump/hello', '/pump/here', '/pump/colors', '/pump/picture', '/api/lighting/icue-import', '/api/bit/hatch', '/api/bit/wear', '/api/bit/name', '/api/bit/prefs', '/api/bit/seen', '/api/bit/talk', '/api/bit/day/did', '/api/bit/publish', '/api/bit/claim', '/api/bit/buy', '/api/bit/perk', '/api/home/cameras/consent', '/api/usage/mark', '/api/checkin/filed', '/api/checkin/answer', '/sdk/icue/convert', '/widget-options/media', '/sdk/files', '/sdk/socket',
   // Bit's messages: filing one, or spending the day's on a page nobody sees, is
   // not something another site may do for the user.
   '/bit/messages/file',
@@ -5817,7 +5805,7 @@ const handleRequest = async (req, res) => {
         ? ` CONVERSATION MEMORY. A summary of earlier parts of THIS conversation that scrolled out of the recent window (treat it as accurate context; the recent turns follow after it): ${convSummary}`
         : '';
       // Its own string so the Xenon credits path can move it out of the cached prefix.
-      const SYS_NOW = `Current date and time: ${_nowDate}, ${_nowTime} (${_tz}). `;
+      const SYS_NOW = `Current date and time: ${_nowDate}, ${_nowTime} (${_tz}). ${require('./ai/offered-questions.js').noteOf(aiBody.offered, isRemote)}`;
       const SYS_BASE = SYS_NOW +
         // The screen matters to the assistant only as a shape (short, wide, touch-first),
         // never as a brand: naming one display here made the AI answer "I run on a CORSAIR
@@ -6971,7 +6959,7 @@ const _gameSessions = createGameSessions({
   enabled: gameSessionsEnabled,
   onEnd: () => { try { _perfStream.sessionEnded(); } catch {} },
 });
-_gameSessions.load().catch(() => {});
+_gameSessions.load().catch(() => {}); require('./bit-daily/index.js').use({ diskSpace, sessions: _gameSessions }); // for the one thing Bit tells a day
 // A benchmark run (benchmark.js): its own 1 s timer only while one is going.
 // Start and end are told to every dashboard over SSE `benchmark`.
 let _documentsDir = null;

@@ -72,6 +72,7 @@
     drink: { clips: ['sip', 'coffee'], priority: 2, cooldown: 20 * 60000 },
     birthday: { clips: ['party'], priority: 3, cooldown: 12 * HOUR_MS },
     stage: { clips: ['grow', 'celebrate'], priority: 3, cooldown: 0 },
+    dayNote: { clips: ['wave', 'nod'], priority: 2, cooldown: 60 * 60000 },
     // Asked for by the person: the wardrobe's turn, the card's photo.
     wardrobe: { clips: ['twirl'], priority: 3, cooldown: 0 },
     photo: { clips: ['pose'], priority: 3, cooldown: 0 },

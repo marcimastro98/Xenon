@@ -258,6 +258,7 @@
     // What Bit keeps to tell until it is seen (signals.js), from the same stream.
     for (const name of SIGNAL_EVENTS) on(name, (d) => window.BitSignals?.heard(name, d));
     on('timer_update', (d) => window.BitTimer?.heard(d)); // the timer it waits on (timer-now.js)
+    on('bit_day', guarded((d) => window.BitDay?.heard(d.today))); // the one thing it tells today (day.js)
     on('status', (d) => window.BitMic?.heard(d)); // the microphone muted or live (mic-now.js)
   }
 

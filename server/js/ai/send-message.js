@@ -3,7 +3,8 @@
 
 // fromVoice=true → speak the reply aloud; false (text chat) → silent
 // audioParts (optional) → spoken request sent as audio; Gemini transcribes + answers in one call
-async function aiSendMessage(userText, fromVoice, audioParts) {
+// offered (optional) → the id of a question Xenon itself offered (server/ai/offered-questions.js)
+async function aiSendMessage(userText, fromVoice, audioParts, offered) {
   const text = String(userText || '').trim();
   const hasAudio = Array.isArray(audioParts) && audioParts.length > 0;
   if (!text && _aiPendingImages.length === 0 && !hasAudio) return;
@@ -135,6 +136,7 @@ async function aiSendMessage(userText, fromVoice, audioParts) {
         ...(pictures.some(Boolean) ? { pictures } : {}),
         ...(hasAudio ? { audioParts } : {}),
         ...(turnId ? { turnId } : {}),
+        ...(offered ? { offered } : {}),
       }),
       ...(running ? { signal: running.ctrl.signal } : {}),
       });

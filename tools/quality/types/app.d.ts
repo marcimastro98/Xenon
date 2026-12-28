@@ -103,6 +103,8 @@ interface Window {
   SettingsSearch?: { revealId(id: string): void };
   /** js/bit-companion/companion.js: only what the menu's open request uses. */
   BitCompanion?: { pocket(o?: { sheet?: boolean }): void; room(): void };
+  /** js/disk-widget/disk-window.js: loaded the first time it is asked for. */
+  DiskWindow?: { open(): void; close(): void };
   /** js/grid/page-zoom.js: the window and media queries as the page lays out under the interface scale. */
   XenonPageZoom?: {
     measure(z: number): number;

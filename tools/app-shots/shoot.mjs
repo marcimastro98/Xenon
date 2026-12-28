@@ -81,7 +81,10 @@ function measure(sel) {
 async function shoot(browser, base, scene, v, outDir, lang) {
   const ctx = await browser.newContext({ viewport: { width: v.width, height: v.height }, isMobile: !!v.isMobile, hasTouch: !!v.hasTouch });
   try {
-    for (const [p, json] of Object.entries(SCENES[scene].routes || {})) await ctx.route(`**${p}`, (r) => r.fulfill({ json }));
+    // A route answers with JSON, or with a picture when its value is a function: (address) => SVG.
+    for (const [p, answer] of Object.entries(SCENES[scene].routes || {})) {
+      await ctx.route(`**${p}`, (r) => r.fulfill(typeof answer === 'function' ? { contentType: 'image/svg+xml', body: answer(r.request().url()) } : { json: answer }));
+    }
     // A scene may load another page or address (`path`) and run a script before the page's own (`init`).
     if (SCENES[scene].init) await ctx.addInitScript(SCENES[scene].init);
     const page = await ctx.newPage();
@@ -109,8 +112,9 @@ async function main() {
   const scenes = pickScenes(args);
   const langs = langsFrom(args);
   await mkdir(outDir, { recursive: true });
-  const app = await startApp(0);
+  // The browser first: when there is none the run ends here, instead of waiting for ever on the app it started.
   const browser = await loadPlaywright().chromium.launch({ args: launchArgs(args) });
+  const app = await startApp(0);
   const report = [];
   try {
     for (const scene of scenes) for (const v of viewportsFor(scene)) for (const lang of langs) report.push(await shoot(browser, `http://127.0.0.1:${app.port}/`, scene, v, outDir, lang));

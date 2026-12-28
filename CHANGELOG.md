@@ -3,6 +3,16 @@
 All notable changes to Xenon are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased] - after 5.5.1
+
+### ✨ Added
+- **Bit tells you one thing a day about your PC.** A game you installed and never opened, what you were playing on this very day a year ago, with the screenshots to prove it, the oldest file in your folders, how many hours you played this week, a graphics card hotter than usual. Bit waves by the clock, and the sentence waits in its pocket until midnight. Where something can be done, a button does it: start the game, see the pictures, free the space, quiet the fans. Xenon works it out on your PC, without AI and without Sparks, so it is free for everyone. On a day with nothing worth telling Bit stays quiet. The switch is in Bit's room.
+- **Better things to ask Bit.** An empty chat now offers questions made for your PC, different from one day to the next: roast my PC, what should I play tonight, which games have I never opened, make everything look like the game I am playing, make me a mini game starring you.
+- **Bit knows your Steam games and what is using your PC.** Ask which games you never opened, what to play tonight, or which program is eating your memory.
+
+### ✨ Changed
+- **The free week with Bit includes one new creation.** A widget, a theme or a background: it stays yours, and changing it is free all week. The next new one comes with the supporter pass. On the last day Bit tells you what it did for you.
+
 ## [Unreleased]
 
 ### ✨ Added

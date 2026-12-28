@@ -1,7 +1,7 @@
 'use strict';
-// What the person's own Bit has to tell, without ever opening text by itself (plan §3, the lesson of
-// Clippy): Claude Code or Codex finished or asking, an event in ten minutes, a timer that ended, a disk
-// almost full. Each shows as a small sign over every own Bit (signs.js, on the desktop too) and in words
+// What the person's own Bit has to tell, without opening text by itself (plan §3, the lesson of Clippy; the one
+// line a day of day-line.js is the exception): Claude Code or Codex finished or asking, an event in ten minutes, a
+// timer that ended, a disk almost full, the day's thing about this PC (day.js). Each shows as a small sign over every own Bit (signs.js, on the desktop too) and in words
 // at the top of its pocket (pocket.js) when the person taps it. A sign stays until it is seen (the pocket
 // opened) or grows old; one asking lasts while it asks.
 // Kept in localStorage, so the Xenon menu's window, where the desktop Bit's pocket opens, has the same
@@ -13,8 +13,8 @@
   const DISK_FULL = 95;   // percent used
   const MIN = 60000;
   // How long each lasts unseen; ask has no age (it lasts while asking).
-  const TTL = Object.freeze({ done: 60 * MIN, soon: 15 * MIN, bell: 10 * MIN, disk: 12 * 60 * MIN });
-  const ORDER = Object.freeze(['ask', 'bell', 'soon', 'done', 'disk']);   // the first one shows
+  const TTL = Object.freeze({ done: 60 * MIN, soon: 15 * MIN, bell: 10 * MIN, disk: 12 * 60 * MIN, day: 12 * 60 * MIN });
+  const ORDER = Object.freeze(['ask', 'bell', 'soon', 'done', 'disk', 'day']);   // the first one shows
   const WHO = Object.freeze({ claude: 'Claude Code', codex: 'Codex' });
   const TEXT_MAX = 80;
   const agents = { claude: null, codex: null };   // source -> Map(session id -> 'running' | 'idle' | 'asks')
@@ -120,6 +120,7 @@
     calendar_reminder: (d) => put('soon', { title: text(d.title) }),
     timer_done: (d) => put('bell', { label: text(d.label) }),
     system,
+    bit_day: (d) => { if (d.today && !d.today.open) put('day', {}); else drop(['day']); },
   };
 
   /** One event of the stream, as it came (moments.js hands them over). */
@@ -143,6 +144,6 @@
   window.BitSignals = Object.freeze({
     heard, all, top: () => all()[0] || null,
     /** The pocket opened: what it showed is seen; one asking stays while it asks. */
-    seen: () => drop(['done', 'soon', 'bell', 'disk']),
+    seen: () => drop(['done', 'soon', 'bell', 'disk', 'day']),
   });
 })();

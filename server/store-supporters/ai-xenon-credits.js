@@ -16,6 +16,7 @@ require('./supporter-redeem.js'); // nothing is taken from it here, but it loads
 require('./sparks-wallet.js'); // nothing is taken from it here, but it loads net-guard.js, which runs code when it loads
 const welcomeSparks = require('./welcome-sparks.js');
 const welcomeTrialEnd = require('../welcome-trial/trial-end.js');
+const freeWeek = require('../welcome-trial/free-week.js');
 const aiAnthropic = require('../ai/ai-anthropic.js');
 const aiTurns = require('../ai/ai-turns');
 const startupLog = require('../engine/startup-log');
@@ -31,7 +32,7 @@ let _sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let _now = () => Date.now();
 
 const {
-  fail, rememberBalance, hasCode, withSession,
+  fail, rememberBalance, hasCode, sessionToken, withSession,
 } = require('./credits-session.js');
 
 // One line per paid round, so a turn that costs more than it should can be read
@@ -204,7 +205,13 @@ async function designAdvice(dataDir, code) {
 // else is dropped rather than shown.
 const MASKED_EMAIL = /^[^\s@]{0,64}•••@[^\s@]{1,253}$/u;
 
-// {ok, balance, included, topup, monthly, open, wallet, email?, welcomeUntil?} in whole
+// What Bit did in the trial's days so far (welcome-trial/free-week.js), as the page may say it.
+async function didInWeek(dataDir) {
+  const { asked, made } = await freeWeek.read(dataDir);
+  return { asked, made: made?.name || '' };
+}
+
+// {ok, balance, included, topup, monthly, open, wallet, email?, welcomeUntil?, week?} in whole
 // credits, or {ok:false, error, welcome?, trialEnded?}. `welcome`: no code yet, but the first
 // message to Bit will bring the trial Sparks, so the chat stays open for it.
 async function balance(dataDir) {
@@ -214,7 +221,8 @@ async function balance(dataDir) {
       rememberBalance(out.balance);
       const email = typeof out.email === 'string' && MASKED_EMAIL.test(out.email) ? { email: out.email } : {};
       // `wallet`: a Sparks code with no pass behind it, so no monthly Sparks to show.
-      const welcome = Number.isInteger(out.welcomeUntil) ? { welcomeUntil: out.welcomeUntil } : {};
+      const welcome = Number.isInteger(out.welcomeUntil) ? { welcomeUntil: out.welcomeUntil, week: await didInWeek(dataDir) } : {};
+      if (creditsState.session) creditsState.session.welcome = 'welcomeUntil' in welcome;
       return { ...welcome, ok: true, balance: out.balance, included: out.included, topup: out.topup, monthly: out.monthly, open: out.open === true, wallet: out.wallet === true, ...email };
     }
     return { ok: false, error: out && KNOWN_ERRORS.has(out.error) ? out.error : 'network' };
@@ -225,6 +233,17 @@ async function balance(dataDir) {
     if (error === 'no_code' && await welcomeTrialEnd.endedAt(dataDir)) return { ok: false, error, trialEnded: true };
     return { ok: false, error };
   }
+}
+
+// Whether this PC spends the trial's Sparks: the ones waiting for the first message, or the hub's word on the code
+// it holds, asked once per session.
+async function onWelcome(dataDir) {
+  if (!await hasCode(dataDir)) return welcomeSparks.available(dataDir);
+  try {
+    await sessionToken(dataDir);
+    if (creditsState.session.welcome === undefined) await balance(dataDir);
+    return creditsState.session?.welcome === true;
+  } catch { return false; }              // no hub, no answer either: the turn itself says why
 }
 
 module.exports = {
@@ -241,6 +260,7 @@ module.exports = {
   sanitizeEffort,
   chat,
   oneShot,
+  onWelcome,
   hasCode,
   HELPER_MODEL_ID,
   SPARKS_PER_USD,

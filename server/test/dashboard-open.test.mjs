@@ -44,6 +44,26 @@ test("the desktop Bit tapped: its pocket or its room, alone in the menu's window
   } finally { delete globalThis.window; }
 });
 
+test('the disk screen: asked for by name it opens in a window, whose file is fetched the first time', () => {
+  assert.deepEqual(DashboardOpen.parse('?open=disk&id=' + ID), { open: 'disk' });
+  assert.equal(DashboardOpen.sheetAddress({ open: 'disk' }), '/?panel=sheet&open=disk');
+  let opened = 0;
+  const tags = [];
+  globalThis.window = {};
+  globalThis.document = {
+    createElement: () => ({ addEventListener(_type, fn) { this.loaded = fn; } }),
+    head: { append: (tag) => tags.push(tag) },
+  };
+  try {
+    assert.equal(DashboardOpen.run({ open: 'disk' }), true);
+    assert.deepEqual(tags.map((tag) => tag.src), ['js/disk-widget/disk-window.js']);
+    globalThis.window.DiskWindow = { open: () => { opened += 1; } };
+    tags[0].loaded();
+    assert.equal(DashboardOpen.run({ open: 'disk' }), true);
+    assert.deepEqual([opened, tags.length], [2, 1]);
+  } finally { delete globalThis.window; delete globalThis.document; }
+});
+
 test("What's New: asked for by name, it opens where the stage can, and a page without it says so", () => {
   assert.deepEqual(DashboardOpen.parse('?open=whatsnew&id=' + ID), { open: 'whatsnew' });
   assert.equal(DashboardOpen.sheetAddress({ open: 'whatsnew' }), '/?panel=sheet&open=whatsnew');

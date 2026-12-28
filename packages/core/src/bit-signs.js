@@ -9,7 +9,7 @@
   // What the person's own Bit has to tell, never held up in its hand: the light on its antenna takes the
   // sign's colour, and on the screen of its little computer a picture says what it is (a check when
   // Claude Code or Codex finished, a "!" while one asks, a clock before an event, a bell when a timer
-  // rang, a floppy disk for a full disk). Bit sits at that computer while it has something to tell
+  // rang, a floppy disk for a full disk, a light bulb for the one thing it tells a day). Bit sits at that computer while it has something to tell
   // (moments.js rest() 'tell'); away from it only the antenna says it. Drawn by the engine with the body
   // (bit.js renderFrame `signal`): the same on the dashboard (js/bit-companion/signs.js), the desktop Bit
   // (desk-frames.js) and a widget's Bit (the Bit kit, from the SDK `bit` stream's `signal`).
@@ -25,6 +25,7 @@
     soon: { tip: INK.B, screen: ['..WWWW..', '.WWBWWW.', '.WWBWWW.', '.WWBBBW.', '.WWWWWW.', '..WWWW..', '........'] },
     bell: { tip: INK.O, screen: ['...OO...', '..OOOO..', '..OOOO..', '..OOOO..', '.OOOOOO.', '........', '...OO...'] },
     disk: { tip: INK.R, screen: ['.RRWWR..', '.RRWWRR.', '.RRRRRR.', '.RWWWWR.', '.RWRRWR.', '.RWWWWR.', '........'] },
+    day: { tip: INK.Y, screen: ['..YYYY..', '.YYWWYY.', '.YWWYYY.', '.YYYYYY.', '..YYYY..', '...OO...', '...OO...'] },
   });
   const KINDS = Object.freeze(Object.keys(SIGNS));
 

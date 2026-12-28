@@ -18,7 +18,7 @@
     'shared/src/bit-wardrobe.js', 'shared/src/bit-props.js', 'shared/src/bit-stage-art.js', 'shared/src/bit.js', 'shared/src/bit-clips-life.js', 'shared/src/bit-acts-kit.js', 'shared/src/bit-acts-art-head.js', 'shared/src/bit-acts-art-body.js', 'shared/src/bit-acts-art-hand.js', 'shared/src/bit-acts-head.js', 'shared/src/bit-acts-body.js', 'shared/src/bit-acts-hand.js',
     'shared/src/bit-clips-move.js', 'shared/src/bit-director.js', 'shared/src/bit-player.js', 'shared/src/bit-icon.js',
     'shared/src/bit-phrases.js',
-    'js/ai/bit-app.js', 'shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/timer-now.js', 'js/bit-companion/mic-now.js',
+    'js/ai/bit-app.js', 'shared/src/bit-signs.js', 'js/bit-companion/signals.js', 'js/bit-companion/signs.js', 'js/bit-companion/timer-now.js', 'js/bit-companion/mic-now.js', 'js/bit-companion/day.js',
     'js/bit-companion/moments.js', 'js/bit-companion/tap-key.js', 'shared/src/bit-cells.js', 'shared/src/bit-cells-warp.js',
     'js/bit-companion/desk-frames.js', 'js/bit-companion/desk-screens.js', 'js/bit-companion/desk-spot.js',
     'js/bit-companion/desk-try.js', 'js/bit-companion/desk-stroll.js', 'js/bit-companion/desk.js',
@@ -53,6 +53,11 @@
         env.document.head.append(tag);
       }
       const done = () => { ready = true; hand(); };
+      // The day's thing (day.js) has no line of text out here (day-line.js): Bit waves under its sign.
+      w.addEventListener('xenon-bit-day', () => {
+        const today = w.BitDay.now();
+        if (today && !today.open) w.BitMoments?.react('dayNote');
+      });
       tag.onload = done;
       tag.onerror = done; // what did load still runs; the rest degrades to no desktop Bit
     }

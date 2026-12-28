@@ -153,18 +153,20 @@
         if (++waiters[i].tries > waiters[i].maxTries) waiters.splice(i, 1);
       }
       if (!waiters.length) { stopTimer(); return; }
-      if (busy()) return;
 
       // Ties break by insertion order so an equal-priority channel that has been
       // waiting longer is not starved by a later arrival.
       waiters.sort((a, b) => (b.priority - a.priority) || (a.id - b.id));
-      const next = waiters.shift();
+      const free = waiters.findIndex((w) => !busy({ away: w.away }));
+      if (free < 0) return;
+      const [next] = waiters.splice(free, 1);
       if (!waiters.length) stopTimer();
       try { next.fn(); } catch { /* a channel throwing must not stall the queue */ }
     }
 
     // Run `fn` as soon as nothing else is on screen. Returns a cancel function.
     // priority: higher wins when several are waiting for the same gap.
+    // away: it waits to be seen, so a screen nobody touches will do (busy()).
     function whenIdle(fn, opts) {
       if (typeof fn !== 'function') return () => {};
       const o = opts || {};
@@ -172,13 +174,14 @@
         id: ++seq,
         fn,
         priority: Number.isFinite(o.priority) ? o.priority : 0,
+        away: o.away === true,
         tries: 0,
         maxTries: Number.isFinite(o.maxTries) || o.maxTries === Infinity ? o.maxTries : DEFAULT_MAX_TRIES,
       };
       // Immediate path: an open gap right now should not cost a 1.5s delay. Only
       // when nothing is already queued, or a late low-priority caller would jump
       // the queue ahead of someone who has been waiting.
-      if (!waiters.length && !busy()) {
+      if (!waiters.length && !busy({ away: entry.away })) {
         try { fn(); } catch { /* ignore */ }
         return () => {};
       }

@@ -6,7 +6,7 @@
 // by voice (bit_talk: it listens, thinks and talks too), and it feeds signals.js the events its signs
 // come from: the SDK `bit` stream says there what it says on the dashboard. No poll and no timer.
 (() => {
-  const SIGNAL_EVENTS = ['claude', 'codex', 'calendar_reminder', 'timer_done', 'system']; // signals.js
+  const SIGNAL_EVENTS = ['claude', 'codex', 'calendar_reminder', 'timer_done', 'system', 'bit_day']; // signals.js
   const ID = /^[a-z][a-zA-Z0-9-]{0,31}$/;
   const running = { claude: false, codex: false }; // a session of theirs works now
   let gaming = false;

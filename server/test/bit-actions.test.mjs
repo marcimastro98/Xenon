@@ -24,7 +24,7 @@ const { createBitStore } = require('../bit/store.js');
 const { createBitActions } = require('../bit/actions.js');
 
 const SEED = '0123456789abcdef';
-const TYPES = ['bitGet', 'bitReact', 'bitPlace', 'bitDesk', 'bitWarp', 'bitWear', 'bitRename'];
+const TYPES = ['bitGet', 'bitReact', 'bitPlace', 'bitDesk', 'bitWarp', 'bitWear', 'bitRename', 'bitDaily'];
 const NOW = new Date(2026, 11, 3, 12);
 
 function setup({ hatched = true, extra = {}, publish = null } = {}) {

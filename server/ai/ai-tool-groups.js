@@ -25,6 +25,10 @@ const GROUPS = Object.freeze({
     about: 'game FPS and stutter, game sessions, the performance tile, benchmarks, power modes, the game companion, boosting or restoring performance, game mode, apps that are not games, the sensor history, energy use in kWh',
     tools: ['get_game_performance', 'explain_stutter', 'get_game_session_stats', 'compare_game_sessions', 'manage_game_sessions', 'set_perf_tile', 'run_benchmark', 'set_power_mode', 'get_power_status', 'open_game_companion', 'optimize_performance', 'restore_performance', 'set_game_mode', 'set_not_a_game', 'set_sensor_history', 'get_energy_use'],
   },
+  on_this_pc: {
+    about: 'the games installed on this PC and when each was last played (what to play, never opened), the programs using the most memory or CPU now',
+    tools: ['get_installed_games', 'get_top_programs'],
+  },
   screen_widgets: {
     about: 'widgets on the PC screen (on the desktop, over games, attached to an app): place, move, group, edit, show or hide them, their shortcuts (one per widget too), their pages',
     tools: ['place_widget', 'attach_widget_to_app', 'remove_layer_widget', 'move_layer_widget', 'group_layer_widgets', 'list_layer_widgets', 'edit_layer_widgets', 'toggle_layer_widgets', 'set_overlay_shortcut', 'set_widget_key', 'switch_widget_page', 'manage_widget_pages'],
@@ -47,7 +51,7 @@ const GROUPS = Object.freeze({
   },
   my_bit: {
     about: 'the user\'s own Bit (the little companion on their dashboard): how it is and how rare, a move now, what it wears and what it can get, where it stands, its name',
-    tools: ['get_my_bit', 'bit_move', 'dress_bit', 'place_bit', 'place_bit_desktop', 'bit_teleport_style', 'rename_bit'],
+    tools: ['get_my_bit', 'bit_move', 'dress_bit', 'place_bit', 'place_bit_desktop', 'bit_teleport_style', 'rename_bit', 'bit_daily_note'],
   },
   // home_assistant (lights, switches, scenes) stays in the core: those are the quick asks.
   home: {

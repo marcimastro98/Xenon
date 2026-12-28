@@ -14,6 +14,7 @@
 (function () {
   const DAY = 24 * 3600 * 1000;
   const REMIND_WITHIN_MS = 2 * DAY;
+  const WORTH_SAYING = 3;      // answers: fewer say little about a week
   const DAYS_AFTER_ASK = 30;   // as the December appeal (support-appeal.js)
   const REMIND_KEY = 'xenon.bitTrialRemindDay';
   const CARD = '[data-chatf="nokey"]';
@@ -27,6 +28,14 @@
   function remindDue(untilSec, now, lastDay) {
     const left = untilSec * 1000 - now;
     return Number.isInteger(untilSec) && left > 0 && left <= REMIND_WITHIN_MS && lastDay !== new Date(now).toDateString();
+  }
+
+  // The free week of a new install: '' outside it, 'free' while its one creation waits, 'made' once Bit made it
+  // (server/welcome-trial/free-week.js).
+  function week() {
+    const s = state();
+    if (!(s.status === 'ok' ? s.welcomeUntil : s.welcome)) return '';
+    return s.week?.made ? 'made' : 'free';
   }
 
   function el(tag, className, text) {
@@ -55,6 +64,15 @@
     const plan = window.SparksStore;
     if (!plan || !plan.MONTHLY) return '';
     return t('bit_trial_end_line').replace('{price}', window.SupporterPass.price()).replace('{n}', String(plan.MONTHLY));
+  }
+
+  const trialOver = () => state().status === 'no_code' && state().trialEnded === true;
+
+  /** What to offer where Bit could not answer (js/bit-companion/pocket-ask.js): the pass, to whoever used up the
+   *  trial's Sparks or saw its days end; null for anybody else. */
+  function offer() {
+    if (!trialOver() && !week()) return null;
+    return { title: t('bit_trial_end_title'), join: t('trial_support'), line: offerLine(), open: () => openSupport('welcome-end') };
   }
 
   // The ended trial, built once per chat copy beside the usual words, which stay in the page for
@@ -97,7 +115,7 @@
   function paint() {
     const now = typeof lang === 'string' ? lang : '';
     if (now !== builtLang) { drop(); builtLang = now; }
-    const ended = state().status === 'no_code' && state().trialEnded === true;
+    const ended = trialOver();
     document.querySelectorAll(CARD).forEach((card) => paintCard(card, ended));
     const offer = offerLine();
     document.querySelectorAll('[data-bit-nokey-offer]').forEach((n) => { n.textContent = offer; });
@@ -125,17 +143,24 @@
     return !!day && !!window.XenonSupportAsk && window.XenonSupportAsk.daysSince(day) < DAYS_AFTER_ASK;
   }
 
+  // On the last day Bit says what it did in the week, when that is worth saying.
+  function remindLine(s, now) {
+    const month = String(window.SparksStore?.MONTHLY || '');
+    const { asked = 0, made = '' } = s.week || {};
+    if (s.welcomeUntil * 1000 - now > DAY || asked < WORTH_SAYING) return t('bit_trial_remind_body').replace('{n}', month);
+    return t(made ? 'bit_trial_last_made' : 'bit_trial_last').replace('{n}', String(asked)).replace('{m}', month).replace('{name}', () => made);
+  }
+
   function remindIfClose() {
     const s = state();
     const now = Date.now();
     if (s.status !== 'ok' || !remindDue(s.welcomeUntil, now, readDay()) || askedLately() || !window.XenonToast) return;
     writeDay(new Date(now).toDateString());
-    const plan = window.SparksStore;
     window.XenonToast.show({
       type: 'info',
       iconUrl: window.SupporterPass.icon(),
       title: t('bit_trial_remind_title').replace('{date}', dateText(s.welcomeUntil * 1000)),
-      message: t('bit_trial_remind_body').replace('{n}', String((plan && plan.MONTHLY) || '')),
+      message: remindLine(s, now),
       duration: 10000,
       actions: [{ label: t('trial_support'), terms: window.SupporterPass.price(), primary: true, onClick: () => openSupport('welcome-remind') }],
     });
@@ -143,5 +168,5 @@
 
   if (credits() && typeof credits().onChange === 'function') credits().onChange(remindIfClose);
 
-  window.BitTrialEnd = { paint, remindDue };
+  window.BitTrialEnd = { paint, remindDue, remindLine, week, offer };
 })();
