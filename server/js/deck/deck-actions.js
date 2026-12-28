@@ -10,8 +10,7 @@ const ACTION_CATALOG = [
   { type: 'runScript', group: 'launch', labelKey: 'deck_act_runScript', params: [{ name: 'path', kind: 'path' }, { name: 'window', kind: 'select', options: ['visible', 'hidden'] }] },
   { type: 'openStoreApp', group: 'launch', requires: 'powershell', labelKey: 'deck_act_openStoreApp', params: [{ name: 'appId', kind: 'storeApp' }] },
   // Launch a Steam game by its numeric AppID via the steam://rungameid/<id> deep
-  // link (the canonical launcher route — goes through the Steam client/overlay,
-  // unlike a raw steam.exe -applaunch, which openApp can't pass args to anyway).
+  // link, which goes through the Steam client and its overlay.
   // The id is validated to digits-only in the server registry before use.
   { type: 'launchSteamGame', group: 'launch', labelKey: 'deck_act_launchSteamGame', params: [{ name: 'gameId', kind: 'text' }] },
   { type: 'openUrl',  group: 'launch', labelKey: 'deck_act_openUrl',  params: [{ name: 'url',  kind: 'url'  }] },
@@ -144,6 +143,7 @@ const ACTION_CATALOG = [
   { type: 'spotifyPlaylist', group: 'spotify', labelKey: 'deck_act_spotifyPlaylist', params: [{ name: 'playlist', kind: 'text' }] },
   { type: 'spotifyPlayUri',  group: 'spotify', labelKey: 'deck_act_spotifyPlayUri',  params: [{ name: 'uri', kind: 'text' }, { name: 'contextUri', kind: 'text', optional: true, labelKey: 'deck_param_context_uri' }] },
   { type: 'spotifyDevice',   group: 'spotify', labelKey: 'deck_act_spotifyDevice',   params: [{ name: 'device', kind: 'text' }] },
+  { type: 'spotifyLaunch',   group: 'spotify', labelKey: 'deck_act_spotifyLaunch',   params: [{ name: 'mode', kind: 'select', options: ['open', 'play'], optionKeys: { open: 'deck_opt_spotify_open', play: 'deck_opt_spotify_play' } }] },
   { type: 'haToggle',      group: 'homeassistant', labelKey: 'deck_act_haToggle',      params: [{ name: 'entity', kind: 'haEntity' }, { name: 'mode', kind: 'select', options: ['toggle', 'on', 'off'] }] },
   { type: 'haLight',       group: 'homeassistant', labelKey: 'deck_act_haLight',       params: [{ name: 'entity', kind: 'haEntity', domain: 'light' }, { name: 'mode', kind: 'select', options: ['toggle', 'on', 'off', 'brighter', 'dimmer', 'brightness', 'kelvin'] }, { name: 'value', kind: 'text', optional: true }] },
   { type: 'haMedia',       group: 'homeassistant', labelKey: 'deck_act_haMedia',       params: [{ name: 'entity', kind: 'haEntity', domain: 'media_player' }, { name: 'cmd', kind: 'select', strict: true, options: ['playpause', 'next', 'previous', 'stop', 'volume_up', 'volume_down', 'mute', 'unmute', 'volume_set', 'on', 'off', 'source', 'sound_mode', 'seek', 'shuffle', 'repeat'] }, { name: 'value', kind: 'text', optional: true }] },

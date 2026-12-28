@@ -3,6 +3,8 @@
 // like, start a playlist, move to another device, wait for this computer, and the one door
 // every action comes through.
 
+const { namedAsThisComputer } = require('./spotify-this-computer.js');
+
 function makeControls({
   _sleep, apiRequest, classify403, apiResult, spotifyId, clampInt, getPlaylists, getDevices,
   isSaved, lastLiked, playUri,
@@ -67,14 +69,11 @@ function makeControls({
     return apiResult(r, 'playback_failed');
   }
 
-  // The Connect device that is THIS computer. On Windows and Linux the desktop
-  // app names itself after the hostname, which picks it out even when a phone or
-  // a speaker is listed too. A Mac uses its friendly name instead, so the
-  // fallback is a computer that was not listed before the app was started.
-  function thisComputer(devices, hostname, knownIds) {
-    const host = String(hostname || '').trim().toLowerCase();
+  // The Connect device that is THIS computer: by name, or a computer that was not
+  // listed before the app was started.
+  function thisComputer(devices, names, knownIds) {
     const known = knownIds instanceof Set ? knownIds : new Set();
-    return (host && devices.find(x => x.type === 'computer' && x.name.toLowerCase() === host))
+    return namedAsThisComputer(devices, names)
       || devices.find(x => x.type === 'computer' && x.id && !known.has(x.id))
       || null;
   }
@@ -112,12 +111,12 @@ function makeControls({
   // up after ~24 s with 'not_started'; a missing login ends the wait at once.
   const READY_TRIES = 12;
   const READY_INTERVAL_MS = 2000;
-  async function playWhenReady(hostname, knownIds) {
+  async function playWhenReady(names, knownIds) {
     for (let i = 0; i < READY_TRIES; i++) {
       await _sleep(READY_INTERVAL_MS);
       const dv = await getDevices();
       if (!dv.ok && (dv.error === 'not_connected' || dv.error === 'forbidden')) return { ok: false, error: dv.error };
-      const pc = dv.ok ? thisComputer(dv.devices, hostname, knownIds) : null;
+      const pc = dv.ok ? thisComputer(dv.devices, names, knownIds) : null;
       if (pc) return startPlayback({ deviceId: pc.id });
     }
     return { ok: false, error: 'not_started' };

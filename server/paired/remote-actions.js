@@ -32,6 +32,8 @@ const FREE = new Set([
   'appVolume', 'appMute', 'appMixer', 'audioDevice', 'audioDeviceFirst', 'audioDeviceToggle',
   'spotifyPlay', 'spotifyNext', 'spotifyPrev', 'spotifySave', 'spotifyLike', 'spotifyShuffle',
   'spotifyRepeat', 'spotifyVolume', 'spotifySeek', 'spotifyPlaylist', 'spotifyPlayUri', 'spotifyDevice',
+  // Opens Spotify and nothing else, as the Spotify tile on the phone already does.
+  'spotifyLaunch',
   'wlInputVolume', 'wlInputMute', 'wlOutputVolume', 'wlOutputMute', 'wlMixVolume', 'wlMixMute',
   'wlEffect', 'wlOutputDevice', 'wlSwitchMonitoring', 'wlSetMonitorMix',
   'sonarVolume', 'sonarMute', 'sonarChatMix', 'sonarMode',

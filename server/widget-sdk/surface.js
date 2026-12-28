@@ -97,8 +97,9 @@ const SDK_ACTION_CATEGORIES = Object.freeze({
   // named track or album is the same kind of act as `spotifyPlaylist`, which has
   // always been here and already starts any playlist the account can reach. It
   // stays inside what "Control Spotify playback" means to the person who agreed
-  // to it, so it does not need a second line in the dialog.
-  spotify: Object.freeze(['spotifyPlay', 'spotifyNext', 'spotifyPrev', 'spotifySave', 'spotifyLike', 'spotifyShuffle', 'spotifyRepeat', 'spotifyVolume', 'spotifySeek', 'spotifyPlaylist', 'spotifyPlayUri', 'spotifyDevice']),
+  // to it, so it does not need a second line in the dialog. `spotifyLaunch` joins it for the same
+  // reason: it opens that one app, by a fixed command nothing from the widget reaches.
+  spotify: Object.freeze(['spotifyPlay', 'spotifyNext', 'spotifyPrev', 'spotifySave', 'spotifyLike', 'spotifyShuffle', 'spotifyRepeat', 'spotifyVolume', 'spotifySeek', 'spotifyPlaylist', 'spotifyPlayUri', 'spotifyDevice', 'spotifyLaunch']),
   obs: Object.freeze(['obsScene', 'obsSceneNext', 'obsRecord', 'obsStream', 'obsMute', 'obsInputVolume']),
   // discordUserVol/discordUserMute change what THIS machine hears from one
   // person in the user's own voice channel — local playback, not moderation and

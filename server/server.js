@@ -3456,21 +3456,9 @@ deckRegistryDeps.ytBroadcast = (mode) => streams.youtube.transitionBroadcast(mod
 // Spotify integration (Authorization Code + PKCE — no client secret). `let` so it
 // can be re-created when the user saves a Client ID in Settings → Streaming (see
 // saveStreamConfig). Tokens persist to the same server-only stream-tokens.json.
-const { SPOTIFY_LOCAL_FALLBACK } = require('./media/spotify-local-fallback.js');
-deckRegistryDeps.spotify = async (action) => {
-  const r = await streams.spotify.runAction(action);
-  const cmd = SPOTIFY_LOCAL_FALLBACK[action.type];
-  if (!cmd || !r || r.ok !== false || r.error !== 'rate_limited') return r;
-  let media = null;
-  try { media = await getMediaInfo(); } catch { return r; }
-  if (!media || !media.active || !/spotify/i.test(String(media.app || ''))) return r;
-  // A key that says "play" or "pause" must stay idempotent: under a rate limit the
-  // key's own idea of the state is stale, so trust Windows and do nothing when the
-  // app is already where the key wants it.
-  const wanted = (action.type === 'spotifyPlay' && (action.mode === 'play' || action.mode === 'pause')) ? action.mode : '';
-  if (wanted && (wanted === 'play') === (media.playbackStatus === 'Playing')) return { ok: true };
-  try { await mediaAction(cmd); return { ok: true }; } catch { return r; }
-};
+const { makeSpotifyActions } = require('./media/spotify-actions.js');
+const { openSpotify } = require('./media/spotify-open.js');
+deckRegistryDeps.spotify = makeSpotifyActions({ runAction: (action) => streams.spotify.runAction(action), openSpotify, getMediaInfo, mediaAction });
 
 const { discordLink } = require('./discord/link.js');
 const { makeDiscordProvider } = require('./discord/make-provider.js');

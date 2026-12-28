@@ -36,10 +36,13 @@ const { makeControls } = require('../streaming/spotify-controls.js');
 
 const { makeQuery } = require('../streaming/spotify-query.js');
 
+const { computerNames } = require('../system/computer-names.js');
+
 // deps (all optional, injectable for tests):
 //   clientId — the Spotify app Client ID (public; PKCE needs no secret)
 //   tokensFile — server-only token store (defaults to ./stream-tokens.json)
 //   fetch — fetch implementation (defaults to global fetch)
+//   computerNames — the names of this computer (defaults to system/computer-names.js)
 function createSpotifyProvider(deps) {
   const d = deps || {};
   const _fetch = d.fetch || (/** @param {Parameters<typeof fetch>} a */ (...a) => fetch(...a));
@@ -117,7 +120,7 @@ function createSpotifyProvider(deps) {
 
   const {
     query,
-  } = makeQuery({ retryAfterMs, queryCacheGet, queryCachePut, apiRequest, spotifyId, clampInt, getPlayer, normalizeQueue });
+  } = makeQuery({ retryAfterMs, queryCacheGet, queryCachePut, apiRequest, spotifyId, clampInt, getPlayer, normalizeQueue, computerNames: d.computerNames || computerNames });
 
   const {
     search, playSearch, queueSearch, playUri,

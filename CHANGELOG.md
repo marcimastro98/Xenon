@@ -66,6 +66,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Bit tells you once what supporters get.** If you answer Bit's question of the first days by saying that you use Xenon, it shows what a supporter gets, the price and the free week. Not now closes it and it does not come back. If you already are a supporter, or you already had the free week, you will not see it.
 - **The Lyrics widget shows itself at work before you unlock it.** Four lines of a made-up song light up one after the other with their translation, instead of a list of what it does.
 - **The free week with Bit includes one new creation.** A widget, a theme or a background: it stays yours, and changing it is free all week. The next new one comes with the supporter pass. On the last day Bit tells you what it did for you.
+- **Widgets, Deck keys and Bit can open Spotify.** When Spotify is closed, a widget that controls it can now open it on your PC and start the music there. The Deck has a key for it, Spotify: open the app, and you can ask Bit too.
+- **On a Mac, Xenon finds its own computer among your Spotify devices.** It looked for a name Spotify does not use there, so opening Spotify and playing could fail when the app was already open.
 - **Widgets talk to the apps on your PC faster.** A widget that sends commands to an app on your PC had to wait a second between one and the next, so two quick presses arrived late. Now they leave at once, in order. When the app says no, the widget is told so, instead of only that it could not connect.
 
 ### 🐛 Fixed

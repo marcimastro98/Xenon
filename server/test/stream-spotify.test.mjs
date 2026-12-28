@@ -450,7 +450,7 @@ test('playWhenReady waits for this computer and transfers there, not to the acti
   const calls = [];
   const phone = dev('ph', 'Pixel', 'Smartphone', true);
   const p = readyProvider([[phone], [phone, dev('pc', 'NON_PROVARCI', 'Computer')]], calls);
-  assert.deepEqual(await p.playWhenReady('non_provarci', new Set()), { ok: true });
+  assert.deepEqual(await p.playWhenReady(['non_provarci'], new Set()), { ok: true });
   const transfer = calls.find((c) => c.init && c.init.method === 'PUT' && c.url.endsWith('/me/player'));
   assert.deepEqual(JSON.parse(transfer.init.body).device_ids, ['pc']);
 });
@@ -459,7 +459,7 @@ test('playWhenReady on a Mac: a computer that was not listed before counts as th
   const calls = [];
   const laptop = dev('old', 'Work laptop', 'Computer');
   const p = readyProvider([[laptop], [laptop, dev('mac', "Alex's MacBook Pro", 'Computer')]], calls);
-  assert.deepEqual(await p.playWhenReady('alexs-macbook-pro.local', new Set(['old'])), { ok: true });
+  assert.deepEqual(await p.playWhenReady(['alexs-macbook-pro.local'], new Set(['old'])), { ok: true });
   const transfer = calls.find((c) => c.init && c.init.method === 'PUT' && c.url.endsWith('/me/player'));
   assert.deepEqual(JSON.parse(transfer.init.body).device_ids, ['mac']);
 });
@@ -467,7 +467,7 @@ test('playWhenReady on a Mac: a computer that was not listed before counts as th
 test('playWhenReady gives up with not_started when the app never signs in', async () => {
   const calls = [];
   const p = readyProvider([[]], calls);
-  assert.deepEqual(await p.playWhenReady('pc', new Set()), { ok: false, error: 'not_started' });
+  assert.deepEqual(await p.playWhenReady(['pc'], new Set()), { ok: false, error: 'not_started' });
   assert.equal(calls.filter((c) => c.url.includes('/me/player/devices')).length, 12);
 });
 

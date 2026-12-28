@@ -2,19 +2,18 @@
 // playlists, devices and starting the app.
 
 const { streams } = require('./providers.js');
-const spotifyLaunch = require('../media/spotify-launch.js');
+const { canStartMinimized } = require('../media/spotify-launch.js');
+const { openSpotify } = require('../media/spotify-open.js');
 const { readBody } = require('../http/read-body.js');
 const { spotifyRedirectUri, spotifyCallbackPage } = require('../media/spotify-connect.js');
 const { sdkFeatureEnabled, sdkGrantsFor } = require('../widget-sdk/grants.js');
 const { sdkTileGate } = require('../widget-sdk/tile-cache.js');
-const { hub } = require('../settings/current.js');
-const os = require('node:os');
 
 /** @type {Record<string, (req: any, res: any, context: any) => Promise<void>>} */
 const branches = {
   'GET /stream/spotify/status': async (_req, _res, { json, err500 }) => {
     // canStartMinimized: whether Settings may offer "start minimized" here.
-    try { json({ ...(await streams.spotify.status()), canStartMinimized: await spotifyLaunch.canStartMinimized() }); }
+    try { json({ ...(await streams.spotify.status()), canStartMinimized: await canStartMinimized() }); }
     catch (e) { err500(e.message); }
   },
 
@@ -114,13 +113,7 @@ const branches = {
     try {
       let body = {};
       try { body = JSON.parse(await readBody(req) || '{}') || {}; } catch { body = {}; }
-      const play = body.play === true;
-      // Taken before the launch, so the new computer can be told apart on a Mac.
-      const known = play ? await streams.spotify.computerIds() : null;
-      const launched = await spotifyLaunch.launchSpotify({ minimized: hub.settings.spotifyStartMinimized === true });
-      if (!launched.ok || !play) { json(launched); return; }
-      const played = await streams.spotify.playWhenReady(os.hostname(), known);
-      json({ ...played, launched: true, minimized: launched.minimized });
+      json(await openSpotify({ play: body.play === true }));
     } catch (e) { json({ ok: false, error: 'launch_failed' }); }
   },
 };

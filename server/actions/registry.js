@@ -476,7 +476,7 @@ function createRegistry(deps) {
         case 'spotifyPlaylist':
         case 'spotifyPlayUri':
         case 'spotifyShuffle':
-        case 'spotifyDevice':
+        case 'spotifyDevice': case 'spotifyLaunch':
         case 'spotifyPlay':
         case 'spotifyNext':
         case 'spotifyPrev':

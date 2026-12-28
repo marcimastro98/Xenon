@@ -90,6 +90,7 @@ const branches = {
           seek: { type: 'spotifySeek', value: seekMs },
           play_playlist: { type: 'spotifyPlaylist', playlist: query },
           device: { type: 'spotifyDevice', device: query },
+          open: { type: 'spotifyLaunch', mode: value === 'play' ? 'play' : 'open' },
         };
         const act = map[action];
         fnResult = act ? await runAction(act) : { error: 'bad_action' };

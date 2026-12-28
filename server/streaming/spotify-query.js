@@ -3,9 +3,11 @@
 // builds from checked parts, its answer shaped, and the same reading shared while it runs and
 // remembered for a few seconds.
 
+const { markThisComputer } = require('./spotify-this-computer.js');
+
 function makeQuery({
   retryAfterMs, queryCacheGet, queryCachePut, apiRequest, spotifyId, clampInt, getPlayer,
-  normalizeQueue,
+  normalizeQueue, computerNames,
 }) {
   // ── SDK read cache ──────────────────────────────────────────────────────────
   // Every `query` op below spends the USER's Spotify quota, and that quota is
@@ -127,6 +129,8 @@ function makeQuery({
         queue: normalizeQueue(data.queue, data.currently_playing, state),
       });
     },
+    // Which one is the PC the dashboard runs on, so a widget never needs the PC's name.
+    devices: async (data) => markThisComputer(data, await computerNames()),
   });
   async function shapeQueryAnswer(name, data) {
     const after = Object.hasOwn(QUERY_AFTER, name) ? QUERY_AFTER[name] : null;

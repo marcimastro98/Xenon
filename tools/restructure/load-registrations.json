@@ -89,7 +89,7 @@
       {
         "statement": "const deckRegistry = createRegistry(deckRegistryDeps);",
         "callees": {
-          "server/actions/registry.js": "ca2dfdc292b222d5cce7b15a422f81cd82cfb836d94f0e6423c7204b648bbf91",
+          "server/actions/registry.js": "6401169cafd92cd319c8efa8e632fd807b157f41b19fd1fca1c3ab20d0ac08d6",
           "server/actions/registry-app-window.js": "0b737e7e68ad2d8f8ca0da4dc774175c6c6203a6208f6942628dbe142d7f3191",
           "server/actions/registry-app-paths.js": "93cdff77306c38f6fa3995a479d456a7dee7556375eb97000e2f528847b283e2",
           "server/actions/registry-open-paths.js": "f6207de9d38676dcb40defbae243773a85c2cdea1f5a6efbc2461c26ccd0cb0d",
@@ -104,7 +104,7 @@
         "callees": {
           "server/deck/deck-shortcut-runner.js": "ae7346cbf4c3d59925699ddc898715deac4826029c0307b0819b77a12b249dc0",
           "server/deck/deck-sound-player.js": "168467083e542fe41c58dd3ee5245a6ebcce08b26f29adaca6b3b10e3ff83499",
-          "server/js/deck/deck-actions.js": "e7a23b8c193c154ddc29bb58eeccd1f493c1094e08e150f952b5959114c69135",
+          "server/js/deck/deck-actions.js": "631b9555b3fab9a0ea569e779c20e9ccf506fcb940da035d76b6c0e11e1e66d6",
           "server/deck/state-now.js": "b649e882474d769c73d70ba5a18f184eca218ba8b73cf7036b58505ed329e007",
           "server/deck/state-readers.js": "f66d2f7d669ee04f34dad27c18dbc736dd33a38b51223335e6126b3ec790a81a"
         },

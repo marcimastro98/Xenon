@@ -1820,7 +1820,7 @@ once. Requires the **`spotify` stream** grant (`"streams": ["spotify"]`).
 | --- | --- | --- |
 | `player` | — | current playback state |
 | `queue` | — | what is playing and what is next |
-| `devices` | — | the account's playback devices |
+| `devices` | — | the account's playback devices, each with `this_computer` (v5.5.1) |
 | `playlists` | `limit`, `offset` | the user's playlists |
 | `savedAlbums` | `limit`, `offset` | saved albums |
 | `savedTracks` | `limit`, `offset` | Liked Songs |
@@ -1938,6 +1938,42 @@ named track plays as it would with no `contextUri`, rather than a *different*
 song than the one that was tapped. A context that refuses the track (a song
 added with "add to queue" belongs to no playlist) falls back the same way. So
 it is always safe to send.
+
+**Opening Spotify when it is closed** (v5.5.1) — `spotifyLaunch`, in the same
+`spotify` action grant. It starts the desktop app on the PC Xenon runs on:
+
+```js
+window.parent.postMessage({
+  xenonSdk: 1, type: 'action', id: 12,
+  action: { type: 'spotifyLaunch', mode: 'play' },   // 'open' (the default) | 'play'
+}, '*');
+// { xenonSdk: 1, type: 'action_result', id: 12, ok: true }
+```
+
+- `open` answers as soon as the app has started. It is not signed in yet: it
+  joins `devices` a few seconds later.
+- `play` waits for Spotify to sign in, starts the music on this PC and answers
+  then, so it can take up to about 30 seconds. Keep your button busy until
+  `action_result` comes. It needs Premium, like every playback action.
+- Errors: `launch_failed` (the app is not installed, or did not start),
+  `not_started` (`play` only: the app opened but was not ready in time, so offer
+  Play again), `not_connected`, `premium_required`.
+- It opens minimized when the user chose so in Settings. With Spotify already
+  open, it brings it to the front.
+
+**Which device is this PC** (v5.5.1): every row of `devices` carries
+`this_computer`, `true` on the PC Xenon runs on. The rest of the row is
+Spotify's own. Use it to transfer the music here, or to say "this PC". It is
+`false` on every row when Spotify is closed here, or when two computers on the
+account have the same name and Xenon cannot tell which is which. On an older
+Xenon the field is missing. The computer's name is not given to widgets on its
+own: it often holds the person's name.
+
+```js
+const here = data.devices.find((d) => d.this_computer);
+if (here) act({ type: 'spotifyDevice', device: here.name });
+else act({ type: 'spotifyLaunch', mode: 'play' });
+```
 
 **Why two grants.** Reading is the `spotify` **stream**; controlling playback is
 the `spotify` **action** category, and they are asked for separately on purpose.
@@ -2998,7 +3034,7 @@ the same gate Deck keys go through):
 | `timers` | `{ type: 'timerStart', label, minutes }`, `{ type: 'stopwatchStart', label }`, `{ type: 'timerToggle', label }`, `{ type: 'timerCancel', label }` — timers and stopwatches on the user's Timers tile, shown as `<your package id>: <label>`. A widget reaches only its own: the host adds the prefix, so asking for the name of a timer the user made answers `not_found` and never touches it. Up to 5 per widget (`max_timers`), 24 characters per label (the rest is cut), no `everyMinutes`. There is no stream of the Timers tile. Not available in manifest Deck macros. |
 | `steam` | `{ type: 'launchSteamGame', gameId }` — start a game the user owns, by Steam AppID. `gameId` is digits only (it becomes `steam://rungameid/<id>`), so a widget names a number, never a command. Steam has to be installed for the protocol handler to exist; nothing happens otherwise. Not part of `url`: that category is http(s) links, and it stays that way. |
 | `voicemeeter` | `{ type: 'vmStripMute', strip, mode }`, `{ type: 'vmStripGain', strip, mode, value }`, `{ type: 'vmStripBus', strip, bus, mode }`, `{ type: 'vmBusMute', bus, mode }`, `{ type: 'vmBusGain', bus, mode, value }`, `{ type: 'vmMacro', index, mode }` — Voicemeeter strips, buses and routing (`strip`: index; `bus`: a LABEL, `A1`…`B3`; `mode`: `toggle` \| `on` \| `off` for the flags, `set` \| `up` \| `down` for gain; gain in dB, clamped to −60…+12). Windows only, and only while Voicemeeter is running. `vmParam` is a Deck-key privilege and is **not** in this category: it names any parameter the mixer has, `Command.Shutdown` included. |
-| `spotify` | `spotifyPlay`, `spotifyNext`, `spotifyPrev`, `spotifySave`, `spotifyLike`, `spotifyShuffle`, `spotifyRepeat`, `spotifyVolume`, `spotifySeek`, `spotifyPlaylist`, `spotifyDevice` — control Spotify playback (params match the Deck Spotify actions; playback control needs Spotify Premium). Requires the user to connect Spotify in Settings. |
+| `spotify` | `spotifyPlay`, `spotifyNext`, `spotifyPrev`, `spotifySave`, `spotifyLike`, `spotifyShuffle`, `spotifyRepeat`, `spotifyVolume`, `spotifySeek`, `spotifyPlaylist`, `spotifyPlayUri`, `spotifyDevice`, `spotifyLaunch` — control Spotify playback (params match the Deck Spotify actions; playback control needs Spotify Premium). `spotifyLaunch` (v5.5.1) opens the app when it is closed: see *Opening Spotify when it is closed* above. Requires the user to connect Spotify in Settings. |
 | `obs` | `obsScene`, `obsSceneNext`, `obsRecord`, `obsStream`, `obsMute`, `obsInputVolume` — OBS scenes, recording/streaming and audio. Requires OBS connected (WebSocket) in Settings. |
 | `discord` | `discordMute`, `discordDeafen`, `discordPtt`, `discordJoin`, `discordLeave`, `discordInputVol`, `discordOutputVol`, `discordUserVol`, `discordUserMute`, `discordOpenChat`, `discordAudioToggle`, `discordSoundboard` — Discord voice via the local RPC. Requires Discord running and connected. A sound Discord will not play (another server's sound without Nitro) answers `{ ok: false, error: 'sound_refused' }`. See [Turning one person up or down](#5d-turning-one-person-up-or-down-discorduservol-v411) for the per-user pair and [Replying to a message](#5d-bis-replying-to-a-message-discordopenchat-v500) for the chat one. |
 | `homeassistant` | `haToggle`, `haLight`, `haMedia`, `haCover`, `haClimate`, `haFan`, `haVacuum`, `haLock`, `haAlarm`, `haScene`, `haScript`, `haButton` — control your Home Assistant devices (params/entity ids match the Deck HA actions). `haCallService` (arbitrary service calls) is deliberately **not** exposed to widgets. Requires HA configured. Exact values (v4.11.13), each with a `value` number: `haClimate` mode `temperature` (setpoint), `haLight` mode `kelvin`, `haMedia` cmd `volume_set` (0-100), `haCover` cmd `position` (0-100); an empty or non-numeric `value` refuses. Added in v5.0.0: `haClimate` mode `heat_cool`, `range` (`value` "20-24", sets both setpoints), `humidity` (0-100), `fan_mode` / `swing_mode` / `preset` (`value` must be one the entity lists in `fanModes` / `swingModes` / `presetModes`); `haMedia` cmd `on`, `off`, `source` / `sound_mode` (`value` from the entity's `sources` / `soundModes`), `seek` (seconds), `shuffle` (`on`/`off`, empty flips), `repeat` (`off`/`all`/`one`, empty steps). An unknown `mode` or `cmd`, or a mode the device does not offer, is refused (`bad_ha_action`) instead of falling back to another command. |
@@ -3791,7 +3827,7 @@ the user granted, and every action is re-validated server-side.
 | `performance` | `gameMode`, `perfMode`, `gameIgnore`, `sensorHistory` |
 | `sonar` | `sonarVolume`, `sonarMute`, `sonarChatMix`, `sonarMode` |
 | `soundboard` | `playSound`, `soundStopAll` |
-| `spotify` | `spotifyPlay`, `spotifyNext`, `spotifyPrev`, `spotifySave`, `spotifyLike`, `spotifyShuffle`, `spotifyRepeat`, `spotifyVolume`, `spotifySeek`, `spotifyPlaylist`, `spotifyPlayUri`, `spotifyDevice` |
+| `spotify` | `spotifyPlay`, `spotifyNext`, `spotifyPrev`, `spotifySave`, `spotifyLike`, `spotifyShuffle`, `spotifyRepeat`, `spotifyVolume`, `spotifySeek`, `spotifyPlaylist`, `spotifyPlayUri`, `spotifyDevice`, `spotifyLaunch` |
 | `steam` | `launchSteamGame` |
 | `streamerbot` | `sbDoAction`, `sbSendMessage`, `sbCodeTrigger` |
 | `tasks` | `taskAdd`, `taskToggle`, `taskDelete` |

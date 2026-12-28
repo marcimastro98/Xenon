@@ -225,7 +225,6 @@
       {"file":"server/media/key-script.js","about":"Presses a media key through the script for Windows.","names":["runMediaKeyScript"]},
       {"file":"server/media/lyrics-lookup-values.js","about":"How the lyrics lookup names itself to the lyrics service, and the lookups under way.","names":["LYRICS_USER_AGENT","_lyricsPending"]},
       {"file":"server/media/artwork-cache.js","about":"The cover pictures already fetched, kept in memory.","names":["artworkCache"]},
-      {"file":"server/media/spotify-local-fallback.js","about":"Which media key stands in for which Spotify action while Spotify's own service refuses requests.","names":["SPOTIFY_LOCAL_FALLBACK"]},
       {"file":"server/ai/stt-pending.js","about":"The voice recordings under way, who waits for the microphone to be found, and the sweep that ends a recording left open too long.","names":["_sttDeviceWaiters","_sttPending","_sweepStaleStt"]},
       {"file":"server/ai/gemini-model-keys.js","about":"Which setting names the Gemini model for each job: chat, harder reasoning, speech and live voice.","names":["GEMINI_MODEL_KEYS"]},
       {"file":"server/audio/volume-rows.js","about":"Reads the volume of every device and app: from the system's own reader where there is one, from SoundVolumeView on Windows.","names":["readSoundVolumeRows","readSoundingRows"]},
