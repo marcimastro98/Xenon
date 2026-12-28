@@ -39,8 +39,9 @@ function normalizeWindowsNotifications(value) {
     }
   }
   // `toast` (default on) is client-presentation only — round-tripped so it
-  // survives a restart; the server never acts on it.
-  return { enabled: v.enabled === true, hide: v.hide === true, toast: v.toast !== false, excluded };
+  // survives a restart; the server never acts on it. `keepHours`: how long one
+  // stays in the feed (feed-removal.js), 0 until newer ones push it out.
+  return { enabled: v.enabled === true, hide: v.hide === true, toast: v.toast !== false, excluded, keepHours: [1, 8, 24].includes(v.keepHours) ? v.keepHours : 0 };
 }
 
 // Incoming calls. Strict opt-in, and for two reasons rather than one: it takes

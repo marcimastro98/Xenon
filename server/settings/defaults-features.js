@@ -31,7 +31,7 @@ const HUB_DEFAULTS_FEATURES = Object.freeze({
   // Notifications are read from the local desktop client and never leave the PC.
   discordNotifications: Object.freeze({ enabled: false, hide: false }),
   discordChat: Object.freeze({ enabled: false }),
-  windowsNotifications: Object.freeze({ enabled: false, hide: false, toast: true, excluded: Object.freeze([]) }),
+  windowsNotifications: Object.freeze({ enabled: false, hide: false, toast: true, excluded: Object.freeze([]), keepHours: 0 }),
   calls: Object.freeze({ enabled: false, push: true, sound: true, disabledApps: Object.freeze([]), apps: Object.freeze([]) }),
   // The paired phone. OFF by default (privacy) — switching it on reads the
   // user's whole address book off their phone over Bluetooth and keeps it in

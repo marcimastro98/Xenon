@@ -9,6 +9,7 @@ const notifWatch = {
   buffer: '',
   restartTimer: null,
   linuxFlushTimer: null,     // idle flush for the last dbus-monitor block
+  expiryTimer: null,         // the next one too old to stay (feed-removal.js)
   consecutiveFastFails: 0,
   helperDisabled: false,
   lastSpawnWasHelper: false,

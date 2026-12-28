@@ -19,6 +19,10 @@
   // A touch that starts on these drags something of its own (a slider, a field): never a page swipe.
   const OWN_DRAG = 'input, select, textarea, [contenteditable], [draggable="true"]';
 
+  // These take the sideways swipe: a Deck turns its own pages (js/deck/page-swipe.js), a notification
+  // leaves its list (js/notifications/notification-remove.js).
+  const TAKES_SWIPE = '.deck-well.has-pages, .wn-item';
+
   // Where a lifted finger sends the pager: +1 next page, -1 previous, 0 back to where it started.
   function swipeStep(dx, dy) {
     if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) <= Math.abs(dy)) return 0;
@@ -51,7 +55,7 @@
 
     viewport.addEventListener('touchstart', (ev) => {
       const t = ev.touches.length === 1 ? ev.touches[0] : null;
-      touch = t && { x: t.clientX, y: t.clientY, index: pager.startIndex(), wheels: false, own: ownDrag(ev.target, viewport), deck: !!ev.target.closest?.('.deck-well.has-pages') };
+      touch = t && { x: t.clientX, y: t.clientY, index: pager.startIndex(), wheels: false, own: ownDrag(ev.target, viewport), turns: !!ev.target.closest?.(TAKES_SWIPE) };
     }, { capture: true, passive: true });
 
     const lift = (ev) => {
@@ -60,7 +64,7 @@
       liftedAt = performance.now();
       if (!t?.wheels || !pager.enabled()) return;
       const end = ev.changedTouches?.[0];
-      const swiped = end && !t.own && !t.deck && ev.type === 'touchend';
+      const swiped = end && !t.own && !t.turns && ev.type === 'touchend';
       pager.goFrom(t.index, swiped ? swipeStep(end.clientX - t.x, end.clientY - t.y) : 0);
     };
     viewport.addEventListener('touchend', lift, { capture: true, passive: true });
@@ -69,7 +73,7 @@
     function ownsWheel(ev) {
       if (!touch && performance.now() - liftedAt >= TOUCH_QUIET_MS) return false;
       if (touch) touch.wheels = true;
-      if (isFling(ev) || (touch?.deck && Math.abs(ev.deltaX) > Math.abs(ev.deltaY))) ev.preventDefault();   // a Deck turns its own pages (js/deck/page-swipe.js)
+      if (isFling(ev) || (touch?.turns && Math.abs(ev.deltaX) > Math.abs(ev.deltaY))) ev.preventDefault();
       return true;
     }
 

@@ -31,6 +31,7 @@
   border: 1px solid rgba(255,255,255,0.08);
   transition: background 0.15s ease, color 0.15s ease;
 }
+.wn-hbtn[hidden] { display: none; }
 .wn-hbtn:hover { color: var(--text, #e7e9ee); background: rgba(255,255,255,0.09); }
 .wn-hbtn.is-on { color: rgba(var(--accent-rgb), 1); background: rgba(var(--accent-rgb), 0.14); border-color: rgba(var(--accent-rgb), 0.4); }
 /* Toasts turned off: dimmed, so the accent-tinted "on" state reads as active. */
@@ -46,7 +47,7 @@
 /* ── Feed ────────────────────────────────────────────────────────── */
 .wn-body { flex: 1 1 auto; min-height: 0; display: flex; }
 .wn-list {
-  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  flex: 1 1 auto; min-height: 0; overflow: hidden auto;
   display: flex; flex-direction: column; gap: 6px; padding: 1px 4px 0 0;
   scrollbar-width: thin; scrollbar-color: rgba(var(--accent-rgb), 0.55) transparent;
 }
@@ -58,7 +59,11 @@
   flex: 0 0 auto; display: flex; align-items: flex-start; gap: 8px;
   padding: 7px 9px; border-radius: 9px;
   border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04);
+  /* A sideways swipe takes it off the list (js/notifications/notification-remove.js); up and down scrolls. */
+  touch-action: pan-y;
 }
+.wn-item.is-swiping { cursor: grabbing; user-select: none; }
+.wn-item.is-settling { transition: transform 0.17s ease-out, opacity 0.17s ease-out; pointer-events: none; }
 .wn-item.is-tappable { cursor: pointer; }
 .wn-item.is-tappable:hover { background: rgba(var(--accent-rgb), 0.1); }
 .wn-item-ico { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 7px; object-fit: contain; }
@@ -89,17 +94,19 @@
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .wn-item-body.is-masked { opacity: 0.5; font-style: italic; }
-.wn-item-mute {
-  flex: 0 0 auto; width: 24px; height: 24px; border-radius: 7px; cursor: pointer;
+.wn-item-keys { flex: 0 0 auto; display: flex; flex-direction: column; }
+.wn-item-key {
+  width: 24px; height: 24px; border-radius: 7px; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
   color: var(--text-dim, #8b91a1); background: transparent; border: 0;
   opacity: 0; transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
-.wn-item:hover .wn-item-mute { opacity: 0.8; }
-.wn-item-mute:hover { opacity: 1 !important; color: var(--color-danger); background: var(--danger-bg); }
-.wn-item-mute svg { width: 13px; height: 13px; }
-/* Touch devices have no hover: keep the mute control reachable. */
-@media (hover: none) { .wn-item-mute { opacity: 0.55; } }
+.wn-item:hover .wn-item-key { opacity: 0.8; }
+.wn-item-key:focus-visible { opacity: 1; outline: 2px solid rgba(var(--accent-rgb), 0.9); }
+.wn-item-key:hover { opacity: 1 !important; color: var(--color-danger); background: var(--danger-bg); }
+.wn-item-key svg { width: 13px; height: 13px; }
+/* Touch devices have no hover: keep the mute control reachable. The X is the mouse's: a finger swipes. */
+@media (hover: none) { .wn-item-key { opacity: 0.55; } .wn-item-remove { display: none; } }
 
 /* ── Deliberate states: off / denied / unavailable / loading / empty ── */
 .wn-state {

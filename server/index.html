@@ -1842,7 +1842,7 @@
             <span data-i18n="settings_winnotif_hide">Nascondi il contenuto delle notifiche</span>
             <span class="settings-hint" data-i18n="settings_winnotif_hide_hint">Nel widget e nei pop-up mostra solo l'app: il testo appare quando tocchi</span>
           </span>
-        </label>
+        </label><label class="settings-row full" id="settings-winnotif-keep-row"><span class="settings-label-line"><span data-i18n="settings_winnotif_keep">Togli le notifiche da sole</span><span class="settings-hint" data-i18n="settings_winnotif_keep_hint">Solo dal widget Notifiche: il PC tiene le sue</span></span><select class="settings-select" id="settings-winnotif-keep" data-custom-select data-cs-fixed onchange="updateWindowsNotifications('keepHours', Number(this.value))"><option value="0" data-i18n="settings_winnotif_keep_never">Mai</option><option value="1" data-i18n="settings_winnotif_keep_1">Dopo 1 ora</option><option value="8" data-i18n="settings_winnotif_keep_8">Dopo 8 ore</option><option value="24" data-i18n="settings_winnotif_keep_24">Dopo 1 giorno</option></select></label>
       </div>
 
       <div class="settings-group settings-behavior-group" data-settings-cat="notifications">
@@ -5290,7 +5290,7 @@
 <script src="js/settings/sonar-settings.js"></script>
 <script src="js/lighting/lighting-widget.js"></script>
 <script src="js/notifications/notification-open.js"></script>
-<script src="js/notifications/notifications-widget.js"></script>
+<script src="js/notifications/notifications-widget.js"></script><script src="js/notifications/notification-remove.js"></script><script src="js/notifications/muted-apps.js"></script>
 <script src="js/call-modal/words.js"></script>
 <script src="js/call-modal/call-modal.js"></script>
 <script src="js/ticker/stock-widget.js"></script>

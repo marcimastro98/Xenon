@@ -300,7 +300,7 @@ test('Delete games shows only with games to delete', async (t) => {
 });
 
 test('the mirror rows go only where the system has no notification reader', async () => {
-  const rows = ['settings-winnotif-row', 'settings-winnotif-hide-row'];
+  const rows = ['settings-winnotif-row', 'settings-winnotif-hide-row', 'settings-winnotif-keep-row'];
   const check = async (answer) => {
     const { document } = makeDom();
     const { els, $ } = ids(document, rows);
@@ -308,9 +308,9 @@ test('the mirror rows go only where the system has no notification reader', asyn
     await run();
     return rows.map((id) => els[id].hidden === true);
   };
-  assert.deepEqual(await check({ ok: true, supported: false }), [true, true]);
-  assert.deepEqual(await check({ ok: true, supported: true }), [false, false]);
-  assert.deepEqual(await check(null), [false, false], 'no answer is no reason to take them away');
+  assert.deepEqual(await check({ ok: true, supported: false }), [true, true, true]);
+  assert.deepEqual(await check({ ok: true, supported: true }), [false, false, false]);
+  assert.deepEqual(await check(null), [false, false, false], 'no answer is no reason to take them away');
 });
 
 test('hiding during Remote Desktop is offered on Windows only', () => {

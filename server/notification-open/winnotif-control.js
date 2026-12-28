@@ -10,6 +10,7 @@ const POLL_GAME_MS = 5000;       // through a game, see setPace()
 function _stopChild() {
   if (notifWatch.restartTimer) { clearTimeout(notifWatch.restartTimer); notifWatch.restartTimer = null; }
   if (notifWatch.linuxFlushTimer) { clearTimeout(notifWatch.linuxFlushTimer); notifWatch.linuxFlushTimer = null; }
+  if (notifWatch.expiryTimer) { clearTimeout(notifWatch.expiryTimer); notifWatch.expiryTimer = null; }
   if (notifWatch.proc) {
     const p = notifWatch.proc;
     notifWatch.proc = null;                     // detach first so 'close' won't restart

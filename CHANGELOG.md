@@ -70,6 +70,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Widgets, Deck keys and Bit can open Spotify.** When Spotify is closed, a widget that controls it can now open it on your PC and start the music there. The Deck has a key for it, Spotify: open the app, and you can ask Bit too.
 - **On a Mac, Xenon finds its own computer among your Spotify devices.** It looked for a name Spotify does not use there, so opening Spotify and playing could fail when the app was already open.
 - **Widgets talk to the apps on your PC faster.** A widget that sends commands to an app on your PC had to wait a second between one and the next, so two quick presses arrived late. Now they leave at once, in order. When the app says no, the widget is told so, instead of only that it could not connect.
+- **Take notifications off the Notifications widget.** Swipe one to the side and it is gone, on every screen where Xenon is open; with a mouse, drag it or press its X. A new button at the top clears them all. And in Settings → Notifications they can leave on their own after 1 hour, 8 hours or 1 day. Your PC keeps its own copy. Asked for by Blackwood135.
 
 ### 🐛 Fixed
 - **The mouse goes back to its screen after you touch a community widget too.** It already did after a touch on Xenon's own widgets, but after one on a widget from the Store or made by you it stayed on the Xeneon Edge. Every widget gets this, with nothing to change in it. Reported by Blackwood135.

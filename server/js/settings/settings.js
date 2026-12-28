@@ -434,7 +434,7 @@ const DEFAULT_HUB_SETTINGS = Object.freeze({
   // (privacy) — read locally via the native helper / PowerShell fallback,
   // nothing leaves the PC. `hide` masks each notification's text until tapped;
   // `excluded` is the per-app mute list ({id: AUMID-or-name, name: display}).
-  windowsNotifications: Object.freeze({ enabled: false, hide: false, toast: true, excluded: Object.freeze([]) }),
+  windowsNotifications: Object.freeze({ enabled: false, hide: false, toast: true, excluded: Object.freeze([]), keepHours: 0 }),
   calls: Object.freeze({ enabled: false, push: true, sound: true, disabledApps: Object.freeze([]), apps: Object.freeze([]) }),
   // The paired phone (phonebook, call log, dialler, live call state). OFF by
   // default — enabling it reads the whole address book off the phone. `ring`

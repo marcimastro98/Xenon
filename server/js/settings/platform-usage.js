@@ -93,11 +93,11 @@ function shellVersionSuffix(version) {
 }
 
 // The mirror needs a reader and not every system has one: the server says which.
-// Where there is none, its two switches have nothing to turn on.
+// Where there is none, its three rows have nothing to turn on.
 async function syncNotifMirrorSupport() {
   const d = await apiJson('/notifications/windows');
   if (!d || d.supported !== false) return;
-  for (const id of ['settings-winnotif-row', 'settings-winnotif-hide-row']) {
+  for (const id of ['settings-winnotif-row', 'settings-winnotif-hide-row', 'settings-winnotif-keep-row']) {
     const row = $(id);
     if (row) row.hidden = true;
   }

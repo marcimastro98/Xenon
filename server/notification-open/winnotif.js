@@ -44,6 +44,7 @@ const {
 } = require('./winnotif-control.js');
 
 const { _project } = require('./winnotif-shape.js');
+const removal = require('./feed-removal.js');
 
 function init(deps) {
   if (deps && typeof deps.isExcluded === 'function') _isExcluded = deps.isExcluded;
@@ -56,7 +57,8 @@ function _excluded(item) {
   try { return !!_isExcluded(item); } catch { return false; }
 }
 
-function _emitFeed() {
+function announce() {
+  removal.armExpiry(applyExclusions);
   if (_onFeed) { try { _onFeed(); } catch { /* listener errors never kill the watch */ } }
 }
 
@@ -67,23 +69,22 @@ function _handleLine(line) {
 
   if (msg.event === 'status') {
     const s = ['allowed', 'denied', 'unavailable'].includes(msg.status) ? msg.status : 'unavailable';
-    if (s !== notifWatch.state) { notifWatch.state = s; _emitFeed(); }
+    if (s !== notifWatch.state) { notifWatch.state = s; announce(); }
   } else if (msg.event === 'seed') {
     // The child seeds with what's in Action Center right now (newest first).
     // Replace wholesale: correct for the first start, for a crash-restart and
     // for a dashboard-reopen alike — never a duplicate-merge problem.
     const items = Array.isArray(msg.items) ? msg.items : [];
-    notifWatch.items = items.map(_project).filter(it => !_excluded(it)).slice(0, FEED_MAX);
+    notifWatch.items = items.map(_project).filter(it => !_excluded(it) && !removal.wasRemoved(it) && !removal.expired(it)).slice(0, FEED_MAX);
     // An empty center sends no `present` (the readers send one only when the set changes from
     // empty), so an empty seed is the count: none.
     if (!items.length) notifWatch.pending = 0;
-    _emitFeed();
+    announce();
   } else if (msg.event === 'present') {
     // Which toasts are still in Action Center. Only the incoming-call card cares:
     // a ringing toast is transient, so its disappearance is the end of the ring.
-    // The feed itself is deliberately NOT pruned by this — the Notifications tile
-    // is a history of what arrived, not a mirror of what is still pending, and
-    // making rows vanish as Windows expires them would be a different feature.
+    // The feed is deliberately NOT pruned by this: the tile is a history of what
+    // arrived, and what leaves it is the person's choice (feed-removal.js).
     // Their number is also what a widget may show (the notificationCount stream), never their text.
     const ids = Array.isArray(msg.ids) ? msg.ids.filter(n => Number.isFinite(n)) : [];
     notifWatch.pending = ids.length;
@@ -95,6 +96,7 @@ function _handleLine(line) {
     if (_excluded(item)) return;
     notifWatch.items.unshift(item);
     if (notifWatch.items.length > FEED_MAX) notifWatch.items.length = FEED_MAX;
+    removal.armExpiry(applyExclusions);
     if (_onItem) { try { _onItem(item); } catch { /* ignore */ } }
   }
 }
@@ -115,10 +117,7 @@ function _onData(chunk) {
 // JSON lines. Everything AFTER the child — the buffer, the exclusions, the cap,
 // the privacy rules — is shared, so the translation happens here and feeds the
 // same _handleLine the Windows children drive.
-// Required unconditionally: it is a pure parser module with no side effects on
-// load, and the dbus translation below is only ever DRIVEN on Linux (by the
-// child's stdout), so loading it elsewhere costs nothing and lets the flush
-// logic be tested off-platform.
+// A pure parser, loaded everywhere so the flush below can be tested off Linux.
 const linuxNotif = require('./linux-notif');
 
 // A parsed dbus-monitor block only becomes "complete" when the NEXT message's
@@ -207,6 +206,7 @@ function _start() {
   notifWatch.buffer = '';
   notifWatch.state = 'starting';
   const startedAt = Date.now();
+  removal.load();   // read long before the child's first line
   if (process.platform === 'linux') { _startLinux(startedAt); return; }
   let useHelper = false;
   if (!notifWatch.helperDisabled) {
@@ -267,16 +267,17 @@ function sync(want) {
   // state that did not change (sync fires on each SSE connect/close and save).
   else if (!notifWatch.wanted && (notifWatch.proc || notifWatch.restartTimer || notifWatch.items.length || (notifWatch.state !== 'off' && notifWatch.state !== 'unavailable'))) {
     _stopChild();
-    _emitFeed();
+    announce();
   }
 }
 
-// Re-filter the stored feed after the excluded-apps list changed; announces
-// only when something was actually dropped.
+// Re-filter the stored feed after the muted apps or the time to keep them changed, and when one
+// is due to go; announces only when something was actually dropped.
 function applyExclusions() {
   const before = notifWatch.items.length;
-  notifWatch.items = notifWatch.items.filter(it => !_excluded(it));
-  if (notifWatch.items.length !== before) _emitFeed();
+  notifWatch.items = notifWatch.items.filter(it => !_excluded(it) && !removal.expired(it));
+  if (notifWatch.items.length !== before) announce();
+  else removal.armExpiry(applyExclusions);
 }
 
 function stop() {
@@ -286,10 +287,9 @@ function stop() {
 }
 
 module.exports = {
-  init, sync, setPace, applyExclusions, getState, getFeed, getPending, canCount, stop,
+  init, sync, setPace, applyExclusions, announce, getState, getFeed, getPending, canCount, stop,
   isSupported, reportedState,
-  // Test hook: the exact line handler the child reader drives, so the
-  // seed/push/filter/cap behaviour is testable without spawning a process.
+  // Test hook: the exact line handler the child reader drives.
   _handleLine,
   // Test hooks for the Linux dbus path: drive raw dbus-monitor output through
   // the same split/hold/flush the child's stdout feeds, and trigger the idle

@@ -78,7 +78,7 @@
     "server/js/menu/xenon-menu-widgets.js": 399,
     "server/js/menu/xenon-menu.js": 760,
     "server/js/native-bridge.js": 1104,
-    "server/js/notifications/notifications-widget.js": 461,
+    "server/js/notifications/notifications-widget.js": 453,
     "server/js/paired/surface-picker.js": 345,
     "server/js/performance/performance.js": 474,
     "server/js/phone/phone-view.js": 782,

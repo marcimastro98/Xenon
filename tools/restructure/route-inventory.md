@@ -11,10 +11,10 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 - Cross-site guard: the list or rule of `handleRequest` that refuses a cross-site request or a navigation.
 - JSONP: may answer `?cb=` (`JSONP_PATHS`).
 
-605 routes.
-- Asked by: 1 before the chain, 56 chain, 78 feature, 4 socket, 466 table.
-- Paired device: 40 no: REMOTE_ADMIN, 81 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 15 no: a GET that changes something, 4 no: sockets take the loopback door only, 448 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
-- Cross-site guard: 381 (none), 215 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
+606 routes.
+- Asked by: 1 before the chain, 56 chain, 79 feature, 4 socket, 466 table.
+- Paired device: 40 no: REMOTE_ADMIN, 81 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 15 no: a GET that changes something, 4 no: sockets take the loopback door only, 449 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
+- Cross-site guard: 381 (none), 216 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
 - JSONP: GET /status.
 
 | Method | Address | Asked by | Body in | Paired device | Cross-site guard | JSONP | Note |
@@ -433,6 +433,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | POST | `/notes/list` | table | server/time/routes.js | yes |  |  |  |
 | GET | `/notifications/windows` | table | server/notification-open/routes.js | yes |  |  |  |
 | GET | `/notifications/windows/count` | feature | server/notification-open/routes-count.js | yes |  |  |  |
+| POST | `/notifications/windows/remove` | feature | server/notification-open/routes-remove.js | yes | CSRF_MUTATION_PATHS |  |  |
 | GET | `/obs/scenes` | table | server/streaming/routes.js | yes |  |  |  |
 | GET | `/obs/sources` | table | server/streaming/routes.js | yes |  |  |  |
 | POST | `/pages/hotkey-press` | table | server/deck/routes-keys.js | no: REMOTE_DENY |  |  |  |

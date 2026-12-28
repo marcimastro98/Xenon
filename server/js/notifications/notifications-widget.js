@@ -21,7 +21,7 @@
     eye: S('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'),
     eyeOff: S('<path d="M10.7 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C4 8.3 2 12 2 12s3.5 7 10 7c1.4 0 2.7-.3 3.8-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/>'),
     power: S('<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>'),
-    back: S('<path d="m15 18-6-6 6-6"/>'),
+    trash: S('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),
   };
   const FEED_MAX = 30;
 
@@ -40,6 +40,7 @@
   let seedFlags = { enabled: false, hide: false, toast: true, excluded: [] };
   let items = null;
   let seeded = false;
+  const leaving = new Set();    // ids removed here, until the server has taken them off too
   const revealed = new Set();   // ids tapped open while "hide content" is on
   let view = 'feed';            // 'feed' | 'muted' (the muted-apps manager)
 
@@ -136,8 +137,9 @@
     brand.append(logo, el('span', 'wn-title', t('wn_title', 'Notifications')));
     head.appendChild(brand);
     const ctl = el('div', 'wn-ctl');
-    // Pop-up toasts are controlled globally from Settings → Notifiche (not here),
-    // so the widget header only carries hide-content, muted-apps and turn-off.
+    // Pop-ups are controlled from Settings → Notifiche, not here.
+    const clearBtn = headBtn('wn-clear-btn', t('wn_clear', 'Clear all'), () => removeItems((items || []).map(n => n.id), true));
+    clearBtn.innerHTML = ICONS.trash;   // static, trusted SVG
     const hideBtn = headBtn('wn-hide-btn', t('wn_hide', 'Hide content until tapped'), () => {
       persist('hide', !wn().hide); paint();
     });
@@ -149,7 +151,7 @@
       persist('enabled', false); paint();
     });
     offBtn.innerHTML = ICONS.power;   // static, trusted SVG
-    ctl.append(hideBtn, mutedBtn, offBtn);
+    ctl.append(clearBtn, hideBtn, mutedBtn, offBtn);
     head.appendChild(ctl);
     wrap.appendChild(head);
 
@@ -163,6 +165,8 @@
   function applyLabels(mount) {
     const title = mount.querySelector('.wn-title');
     if (title) title.textContent = t('wn_title', 'Notifications');
+    const clearBtn = mount.querySelector('.wn-clear-btn');
+    if (clearBtn) clearBtn.title = t('wn_clear', 'Clear all');
     const hideBtn = mount.querySelector('.wn-hide-btn');
     if (hideBtn) hideBtn.title = t('wn_hide', 'Hide content until tapped');
     const mutedBtn = mount.querySelector('.wn-muted-btn');
@@ -204,56 +208,38 @@
       if (window.NotificationOpen) window.NotificationOpen.bind(txt, n);
     }
     row.appendChild(txt);
+    const keys = el('div', 'wn-item-keys');
+    keys.appendChild(window.NotificationRemove.removeKey(t('wn_remove', 'Remove'), () => removeItems([n.id])));
     // Per-app mute: one tap adds the app to the excluded list (the server prunes
     // and stops forwarding it); manageable from the muted-apps view.
     const muteKey = n.aumid || n.app;
     if (muteKey) {
-      const mute = el('button', 'wn-item-mute');
-      mute.type = 'button'; mute.title = t('wn_mute', 'Mute this app');
-      mute.innerHTML = ICONS.bellOff;   // static, trusted SVG
-      mute.addEventListener('click', (ev) => {
-        ev.stopPropagation();
+      keys.appendChild(window.NotificationRemove.key('wn-item-mute', t('wn_mute', 'Mute this app'), ICONS.bellOff, () => {
         const cur = Array.isArray(wn().excluded) ? wn().excluded : [];
         if (!cur.some(e => e && e.id === muteKey)) {
           persist('excluded', cur.concat([{ id: muteKey, name: n.app || muteKey }]));
         }
         items = (items || []).filter(it => (it.aumid || it.app) !== muteKey);
         paint();
-      });
-      row.appendChild(mute);
+      }));
     }
+    row.appendChild(keys);
+    window.NotificationRemove.swipe(row, { remove: () => removeItems([n.id]), settled: paint });
     return row;
   }
 
-  // The muted-apps manager: excluded list with one-tap unmute.
-  function paintMuted(list) {
-    const backRow = el('button', 'wn-back');
-    backRow.type = 'button';
-    const bIco = el('span', 'wn-back-ico'); bIco.innerHTML = ICONS.back;   // static SVG
-    backRow.append(bIco, el('span', '', t('wn_muted', 'Muted apps')));
-    backRow.addEventListener('click', () => { view = 'feed'; paint(); });
-    const frag = document.createDocumentFragment();
-    frag.appendChild(backRow);
-    const excluded = Array.isArray(wn().excluded) ? wn().excluded : [];
-    if (!excluded.length) {
-      frag.appendChild(el('div', 'wn-empty', t('wn_no_muted', 'No muted apps')));
-    } else {
-      excluded.forEach(e => {
-        if (!e || !e.id) return;
-        const row = el('div', 'wn-muted-row');
-        row.appendChild(el('span', 'wn-muted-name', e.name || e.id));
-        const un = el('button', 'wn-unmute', t('wn_unmute', 'Unmute'));
-        un.type = 'button';
-        un.addEventListener('click', () => {
-          persist('excluded', excluded.filter(x => x && x.id !== e.id));
-          paint();
-        });
-        row.appendChild(un);
-        frag.appendChild(row);
-      });
-    }
-    list.replaceChildren(frag);
+  // Off this list at once; the server then takes them off every open screen.
+  async function removeItems(ids, all) {
+    ids.forEach(id => { leaving.add(id); });
+    items = stay(items);
+    paint();
+    const ok = await window.NotificationRemove.send(ids, all);
+    ids.forEach(id => { leaving.delete(id); });
+    if (ok) return;
+    window.XenonToast?.show({ type: 'error', title: t('wn_remove_failed', 'Could not remove it'), duration: 3600 });
+    seed(true);
   }
+  function stay(list) { return (list || []).filter(n => !leaving.has(n.id)); }
 
   function showState(list, msgKey, msgFb, opts) {
     const box = el('div', 'wn-state');
@@ -272,7 +258,10 @@
   function paintList(mount) {
     const list = mount.querySelector('.wn-list');
     if (!list) return;
-    if (view === 'muted') { paintMuted(list); return; }
+    if (view === 'muted') {
+      window.NotificationMuted.paint(list, wn().excluded, { back: () => { view = 'feed'; paint(); }, keep: (left) => { persist('excluded', left); paint(); } });
+      return;
+    }
     const flags = wn();
     if (!flags.enabled) {
       showState(list, 'wn_off', 'Mirror your PC\'s notifications here', {
@@ -309,6 +298,7 @@
   }
 
   function paint() {
+    if (window.NotificationRemove.busy()) return;   // a row is under a finger: it paints when it lands
     tiles().forEach(tile => {
       const mount = tile.querySelector('.notifications-widget-mount');
       if (!mount) return;
@@ -319,6 +309,8 @@
       // Head controls only make sense while the feature is on.
       const ctl = mount.querySelector('.wn-ctl');
       if (ctl) ctl.hidden = !on;
+      const clearBtn = mount.querySelector('.wn-clear-btn');
+      if (clearBtn) clearBtn.hidden = view !== 'feed' || !items?.length;
       const hideBtn = mount.querySelector('.wn-hide-btn');
       if (hideBtn) {
         hideBtn.innerHTML = flags.hide ? ICONS.eyeOff : ICONS.eye;   // static, trusted SVG
@@ -355,7 +347,7 @@
         };
         srvState = typeof d.state === 'string' ? d.state : 'off';
         if (typeof d.supported === 'boolean') supported = d.supported;
-        items = Array.isArray(d.items) ? d.items.slice(0, FEED_MAX) : [];
+        items = Array.isArray(d.items) ? stay(d.items).slice(0, FEED_MAX) : [];
         // Reconcile a client/server split. The enable flag is client-owned and
         // round-tripped, but a toggle saved against an OLDER server build (one
         // that didn't yet know windowsNotifications) never reached settings.json.
@@ -382,7 +374,7 @@
     if (!data || typeof data !== 'object') return;
     if (typeof data.state === 'string') srvState = data.state;
     if (typeof data.supported === 'boolean') supported = data.supported;
-    if (Array.isArray(data.items)) items = data.items.slice(0, FEED_MAX);
+    if (Array.isArray(data.items)) items = stay(data.items).slice(0, FEED_MAX);
     seedFlags = { ...seedFlags, enabled: !!data.enabled };
     paint();
   }

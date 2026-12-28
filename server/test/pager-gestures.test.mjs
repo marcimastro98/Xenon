@@ -10,7 +10,7 @@ const SRC = readFileSync(new URL('../js/grid/pager-gestures.js', import.meta.url
 
 class Element {
   constructor(opts = {}) { Object.assign(this, { parentElement: null, scrollWidth: 0, clientWidth: 0, own: false, overflowX: 'visible' }, opts); }
-  closest(sel) { return (this.own && sel.includes('input')) || (this.inWidget && sel.includes('.dashboard-widget')) ? this : null; }
+  closest(sel) { return (this.own && sel.includes('input')) || (this.inWidget && sel.includes('.dashboard-widget')) || (this.notification && sel.includes('.wn-item')) ? this : null; }
 }
 
 function rig({ enabled = true } = {}) {
@@ -119,4 +119,13 @@ test('the pager asks the gestures first and loads them before itself', () => {
   assert.match(pager, /if \(!swipeEnabled \|\| gestures\?\.ownsWheel\(ev\)\) return;/);
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.indexOf('js/grid/pager-gestures.js') < html.indexOf('js/grid/dashboard-pager.js'));
+});
+
+test('a swipe on a notification takes it off its list and turns no page', () => {
+  const r = rig();
+  r.down(1600, new Element({ parentElement: r.viewport, notification: true }));
+  assert.deepEqual(r.wheel(-30, 2), { owned: true, prevented: true }, 'the page does not follow');
+  assert.deepEqual(r.wheel(0, 30), { owned: true, prevented: false }, 'up and down still scrolls the list');
+  r.up(1300);
+  assert.deepEqual(r.moves, [['from', 0, 0]]);
 });

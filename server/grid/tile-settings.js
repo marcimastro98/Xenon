@@ -41,7 +41,7 @@ const FIELDS = Object.freeze({
 
 // Fields merged into the stored object instead of replacing it: the tile sends
 // only the switch it changed.
-const MERGED = Object.freeze({ windowsNotifications: Object.freeze(['enabled', 'hide', 'toast', 'excluded']) });
+const MERGED = Object.freeze({ windowsNotifications: Object.freeze(['enabled', 'hide', 'toast', 'excluded', 'keepHours']) });
 
 // { group: { card: shown } }, every group and card one the dashboard has
 // (server.js DASHBOARD_CARD_IDS). Only on/off: order and size stay the dashboard's.

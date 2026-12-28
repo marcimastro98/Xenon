@@ -69,6 +69,14 @@ function syncNotificationsControls() {
   if (winHide) { winHide.checked = wn.hide === true; winHide.disabled = !enabled || !wnOn; }
   const winHideRow = $('settings-winnotif-hide-row');
   if (winHideRow) winHideRow.classList.toggle('is-disabled', !enabled || !wnOn);
+  const winKeep = $('settings-winnotif-keep');
+  if (winKeep) {
+    winKeep.value = String(wn.keepHours || 0);
+    winKeep.disabled = !enabled || !wnOn;
+    if (typeof winKeep._csSync === 'function') winKeep._csSync();   // the custom dropdown's label
+  }
+  const winKeepRow = $('settings-winnotif-keep-row');
+  if (winKeepRow) winKeepRow.classList.toggle('is-disabled', !enabled || !wnOn);
   syncCallsControls(enabled);
   // The phone is NOT gated on the notification master switch: it reads the
   // phonebook over Bluetooth and gets its ring from the OS, so neither half
@@ -90,7 +98,7 @@ function updateDiscordNotifications(field, enabled) {
 // ── Windows notification mirroring (Settings → Notifiche + the tile) ─────
 // The enable/hide switches live in BOTH places (the tile also owns the
 // muted-apps list); this is their single write path. `value` is a boolean for
-// enabled/hide and the whole {id,name} array for excluded —
+// enabled/hide, a number for keepHours and the whole {id,name} array for excluded:
 // normalizeWindowsNotifications bounds it all.
 function updateWindowsNotifications(field, value) {
   const cur = hubSettings.windowsNotifications || {};

@@ -171,7 +171,8 @@ function normalizeWindowsNotifications(value) {
   // `toast` defaults ON: when the feature is enabled, a new toast pops for each
   // incoming notification unless the user turns pop-ups off (purely presentational
   // — the reader runs regardless, so this doesn't change background cost).
-  return { enabled: v.enabled === true, hide: v.hide === true, toast: v.toast !== false, excluded };
+  // `keepHours`: how long one stays in the widget, 0 until newer ones push it out.
+  return { enabled: v.enabled === true, hide: v.hide === true, toast: v.toast !== false, excluded, keepHours: [1, 8, 24].includes(v.keepHours) ? v.keepHours : 0 };
 }
 
 // Incoming calls — mirrors normalizeCalls in server/settings/normalize-notifications.js, key for key. Both sides
