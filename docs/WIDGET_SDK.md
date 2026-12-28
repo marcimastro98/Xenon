@@ -1241,7 +1241,8 @@ When the person switched Bit and the AI off (Settings → Bit), or the server ca
 **Draw it with the Bit kit, never by hand.** A widget's frame runs only the
 scripts of its own package, so copy `bit-kit.js` into the package (the MCP
 `new_widget` with `bit: true` writes one; the same file is on the site,
-`docs/create/bit-kit.js`) and load it before your script:
+`docs/create/bit-kit.js`) and load it before your script. A widget Bit makes in
+Xenon's chat only needs the `<script>` line: Xenon adds the file (next Xenon version).
 
 ```html
 <div id="bit"></div>
@@ -1258,6 +1259,9 @@ bit.set(m.data, { light: theme.appearance === 'light' });
 - **The kit is the app's own engine**: the same shape, clips and clothes as the
   dashboard, the egg before it hatches, idle moves in its own character, still
   poses with reduced motion, and it stops while the frame is hidden.
+- **Where its feet are.** The drawing is 18 wide by 17 high, with room around Bit for
+  what it wears and does, and the floor is at 16/17 of its height. Give the host
+  that shape (`aspect-ratio: 18 / 17`) and put that line on your ground, or Bit floats.
 - **Your copy draws the clothes it knows.** When a Xenon update adds or redraws
   something Bit wears, copy the kit again to get it: an older copy keeps the
   drawings it came with.

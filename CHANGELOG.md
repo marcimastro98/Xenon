@@ -15,6 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### 🐛 Fixed
 - **The first widget you ask Bit for is no longer lost.** On a new install, where community widgets are off, Bit worked for a minute and then said it could not save the widget. Now it saves it and puts it on your page, and one press on Allow turns community widgets on and starts it.
+- **A game or a widget with your Bit in it shows your real Bit.** With its colors and what it wears: before, Bit could only draw a look-alike.
 
 ## [Unreleased]
 

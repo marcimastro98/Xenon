@@ -5,6 +5,8 @@
 // or a folder the user claimed); a widget from the Store or a share code is
 // someone else's work and is never read or overwritten through here.
 
+const { KIT_FILE } = require('../bit/kit.js');
+
 const TEXT_FILE_RE = /\.(html?|m?js|css|json|svg|txt|md)$/i;
 // What one read may hand the model. A widget the assistant can rewrite fits
 // well inside this; a bigger one is read as "too large", never cut short, since
@@ -43,6 +45,11 @@ function readOwn(payload) {
     const buf = Buffer.from(String(f.data || ''), 'base64');
     if (TEXT_FILE_RE.test(f.path)) texts.set(f.path, buf.toString('utf8'));
     else assets.push({ path: f.path, bytes: buf.length });
+  }
+  // The Bit kit is Xenon's own file, put in by create_widget: named, never read out.
+  if (texts.has(KIT_FILE)) {
+    assets.push({ path: KIT_FILE, bytes: Buffer.byteLength(texts.get(KIT_FILE), 'utf8') });
+    texts.delete(KIT_FILE);
   }
   const maker = isMakerWidget(texts);
   if (maker) {
