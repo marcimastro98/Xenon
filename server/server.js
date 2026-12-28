@@ -2428,7 +2428,7 @@ async function runAiTool(fnName, fnArgs, deps) {
 
   try {
     if (fnName === 'create_widget') {
-      fnResult = await widgetSdkToolsBranches['create_widget']({ fnName, fnArgs, clientActions, runAction, phoneRefusal, provider, remote, pictures, uiLang, surface, apiKey, latestUserText }, { aiPresetDeps, installWidgetPayload, sdkFeatureEnabled, trialVault, widgetExportable });
+      fnResult = await widgetSdkToolsBranches['create_widget']({ fnName, fnArgs, clientActions, runAction, phoneRefusal, provider, remote, pictures, uiLang, surface, apiKey, latestUserText }, { aiPresetDeps, installWidgetPayload, trialVault, widgetExportable });
     } else if (fnName === 'my_widgets') {
       fnResult = await widgetSdkToolsBranches['my_widgets']({ fnName, fnArgs, clientActions, runAction, phoneRefusal, provider, remote, pictures, uiLang, surface, apiKey, latestUserText }, { refreshSdkScan, widgetExportable });
     } else if (fnName === 'preset_reference') {

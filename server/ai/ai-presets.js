@@ -11,7 +11,7 @@
 // The engine's internals arrive through `deps` (grid/ai-preset-deps.js):
 //   normalizeSettings(settings) → normalized hub settings (normalizeHubSettings)
 //   dashboardWidgets            → [{id, w, h}] built-in tile ids and default sizes
-//   sdkEnabled                  → boolean, Community widgets switched on
+//   sdkEnabled                  → boolean, a widget may be written here (not in safe mode)
 //   appVersion                  → string stamped into the code
 
 const PresetShare = require('../js/presets/preset-share.js');

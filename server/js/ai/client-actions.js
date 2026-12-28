@@ -145,7 +145,7 @@ function _aiExecuteClientAction(action, args) {
     case 'place_created_widget':
       // Bit hears what the tile cuts off of it once it has drawn (bit-told.js).
       if (window.BitTold && args?.id) window.BitTold.watchFit(String(args.id));
-      if (window.CustomWidget && window.CustomWidget.placeCreated && args && args.id) window.CustomWidget.placeCreated(String(args.id));
+      if (window.CustomWidget && window.CustomWidget.placeCreated && args && args.id) window.CustomWidget.placeCreated(String(args.id), { byBit: true });
       break;
     case 'made': // a creation that did not land is said under the reply (reply-made.js)
       if (window.BitMade) window.BitMade.queue(args);

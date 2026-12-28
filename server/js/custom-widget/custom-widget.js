@@ -3634,20 +3634,19 @@
   // copy of a widget the user allowed asks nothing twice). Otherwise the same
   // permission dialog as the tile's own Add button decides, and a Cancel removes
   // the empty tile it was about to fill: "no" leaves the dashboard as it was,
-  // instead of a chooser nobody asked for. Tapping "add" is also the user turning
-  // Store widgets on, so a switched-off SDK is switched on here (safe mode still
-  // masks it: that flag is never touched).
-  function placePackage(pkgId, makeTile, dropTile) {
+  // instead of a chooser nobody asked for. Tapping "add" also switches a switched-off SDK
+  // on (never safe mode). `byBit`, a widget Bit made: only the person's Allow or Turn on does.
+  function placePackage(pkgId, makeTile, dropTile, byBit) {
     const pkg = packageById(pkgId);
     if (!pkg || pkg.surface === 'ambient' || pkg.tile === false || typeof makeTile !== 'function') return null;
     const instId = makeTile();
     if (!instId) return null;
     const cur = sdk();
     if (packageGranted(pkg)) {
-      persist({ enabled: true, assign: { ...(cur.assign || {}), [instId]: pkg.id } });
+      persist({ ...(byBit ? {} : { enabled: true }), assign: { ...(cur.assign || {}), [instId]: pkg.id } });
       return instId;
     }
-    if (!cur.enabled) persist({ enabled: true });
+    if (!cur.enabled && !byBit) persist({ enabled: true });
     // The dialog runs onClose on every path, and on Allow it runs it BEFORE
     // onAllow (closePermDialog is called first), so a flag set in onAllow would
     // still read "no" here and take away the tile the user just approved. Ask
@@ -3681,7 +3680,7 @@
   }
   // The two ways a Store widget lands: on a page (the current one by default),
   // or as a tab of a tile. Each knows how to take its own tile back.
-  function addToPage(pkgId, pageId) {
+  function addToPage(pkgId, pageId, byBit) {
     const DG = window.DashboardGrid;
     if (!DG || typeof DG.addWidgetToPage !== 'function') return null;
     const page = pageId || currentPageId();
@@ -3693,7 +3692,7 @@
       if (layout.widgets[id]) layout.widgets[id].visible = false;
       saveDashboardLayout(layout);
       if (typeof applyDashboardLayout === 'function') applyDashboardLayout();
-    });
+    }, byBit);
   }
   // A widget the assistant just made goes on the page the person is looking
   // at, in the shape it was drawn for. When that page has no room for it, it
@@ -3702,7 +3701,7 @@
   // turn that sends the same widget twice places it once. A Store install
   // passes `onFull`: nobody asked to place it, so the person chooses instead.
   const _placing = new Set();
-  async function placeCreated(pkgId, { onFull } = {}) {
+  async function placeCreated(pkgId, { onFull, byBit } = {}) {
     if (_placing.has(pkgId)) return null;
     _placing.add(pkgId);
     try {
@@ -3715,17 +3714,17 @@
       const page = currentPageId();
       if (!fits(pkg, page)) {
         if (typeof onFull === 'function') { onFull(pkg); return null; }
-        const own = addOnNewPage(pkgId);
+        const own = addOnNewPage(pkgId, byBit);
         if (own) return own;
       }
-      return addToPage(pkgId, page);
+      return addToPage(pkgId, page, byBit);
     } finally {
       _placing.delete(pkgId);
     }
   }
-  function addOnNewPage(pkgId) {
+  function addOnNewPage(pkgId, byBit) {
     const fresh = ownPage(packageById(pkgId));
-    return fresh ? addToPage(pkgId, fresh) : null;
+    return fresh ? addToPage(pkgId, fresh, byBit) : null;
   }
   function addAsTab(pkgId, targetMember) {
     const TG = window.DashboardTabGroups;

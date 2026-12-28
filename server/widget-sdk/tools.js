@@ -13,17 +13,19 @@ const aiPresets = require('../ai/ai-presets.js');
 const { addConsiderations } = require('../ai/ai-preset-critique.js');
 const aiXenon = require('../store-supporters/ai-xenon-credits.js');
 const { DATA_DIR } = require('../engine/paths.js');
+const { sdkFeatureEnabled } = require('./grants.js');
+const { sdkMayInstall } = require('./may-install.js');
 
 /** @type {Record<string, (context: any, engine?: any) => Promise<any>>} */
 const branches = {
-  'create_widget': async ({ fnArgs, clientActions, provider, pictures }, { aiPresetDeps, installWidgetPayload, sdkFeatureEnabled, trialVault, widgetExportable }) => {
+  'create_widget': async ({ fnArgs, clientActions, provider, pictures }, { aiPresetDeps, installWidgetPayload, trialVault, widgetExportable }) => {
       let fnResult;
       // AI-authored community widget: files arrive as plain text, get base64-
       // encoded into the EXACT /sdk/install payload and pass through the same
       // validateWidgetPayload boundary (installWidgetPayload is the ONE writer).
       // Never grants, never assigns — the user approves permissions on first use.
-      if (!sdkFeatureEnabled()) {
-        fnResult = { ok: false, error: 'sdk_disabled', hint: 'Ask the user to enable Community widgets in Xenon → Create and share first.' };
+      if (!sdkMayInstall()) {
+        fnResult = { ok: false, error: 'sdk_disabled', hint: 'Safe mode is on. Ask the user to turn it off in Xenon → Create and share first.' };
       } else {
         // A file whose content is "attached:N" becomes that attached picture.
         const placed = aiPictures.resolvePictures(Array.isArray(fnArgs.files) ? fnArgs.files.slice(0, 40) : [], pictures);
@@ -52,8 +54,9 @@ const branches = {
         // A widget its manifest keeps to the top bar (`"tile": false`) is put on no page.
         const placedNote = (editing ? 'Updated: the files you sent replaced theirs, the rest stayed. ' : r.tile === false ? 'Installed. ' : 'Installed and put on the page the user is looking at, in the shape its manifest "size" names. ')
           + (r.tile === false ? 'Its manifest keeps it to the top bar ("tile": false), so it is on no page: it runs there by itself, and a tile that showed it now says where it went. ' : 'A widget already on a tile only refreshes that tile. ');
+        const offNote = sdkFeatureEnabled() ? '' : 'Community widgets are still switched off on this PC, so it does not run yet: tell the user to press Allow in the window that opened (or Turn on, on the tile), which switches them on. ';
         fnResult = r.ok
-          ? { ok: true, id: r.id, name: r.name, note: placedNote + 'If it needs permissions, the user approves them in the window that opens, never automatically. If critique lists fix items, correct them and call create_widget again with the same id (only the files you fix) before telling the user.' }
+          ? { ok: true, id: r.id, name: r.name, note: placedNote + offNote + 'If it needs permissions, the user approves them in the window that opens, never automatically. If critique lists fix items, correct them and call create_widget again with the same id (only the files you fix) before telling the user.' }
           : r.error === 'not_yours'
             ? { ok: false, error: 'not_yours', hint: 'This id is a widget from the Store or a share code, which belongs to someone else. Make a new widget with a different id.' }
             : problem || { ok: false, error: r.error };
