@@ -192,7 +192,8 @@
 .deck-ed-tab.active { color: var(--ded-on-ink); background: var(--ded-on); font-weight: 800; }
 .deck-ed-pane {
   flex: 1; min-height: 0; overflow-y: auto;
-  margin-right: -14px; padding: 2px 4px 14px 0;
+  /* Room for the ring of a chosen colour on the left; on the right the scrollbar (--ed-bar) stays out of the column. */
+  margin: 0 calc(-8px - var(--ed-bar, 0px)) 0 -4px; padding: 2px 8px 14px 4px;
   scrollbar-gutter: stable;
 }
 /* Sections are told apart by their name and the room around them: the sheet is the
@@ -254,7 +255,7 @@ select.deck-ed-input {
 }
 /* Scrollable picker body so a large emoji/icon library never blows up the modal. */
 .deck-ed-pickscroll {
-  max-height: 192px; overflow-y: auto; margin-bottom: 8px;
+  max-height: 232px; overflow-y: auto; margin-bottom: 8px;
   padding-right: 4px;
 }
 .deck-ed-pickscroll::-webkit-scrollbar { width: 8px; }

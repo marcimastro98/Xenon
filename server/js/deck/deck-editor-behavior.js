@@ -28,20 +28,22 @@
     return ['tap', 'double', 'hold'];
   }
 
-  // A number field in a labelled row; reads back clamped to [min, max].
-  function numberRow(ui, labelKey, value, min, max, unitKey) {
-    const inp = ui.input('number', value);
-    inp.min = String(min); inp.max = String(max); inp.inputMode = 'numeric';
+  // A time in a labelled row, typed in seconds; reads back in milliseconds, or in whole seconds, clamped to [min, max].
+  const MS = 1000;
+  function secondsRow(ui, labelKey, value, [min, max], perSecond) {
+    const inp = ui.input('number', value / perSecond);
+    inp.min = String(min / perSecond); inp.max = String(max / perSecond);
+    inp.step = perSecond === 1 ? '1' : '0.05'; inp.inputMode = perSecond === 1 ? 'numeric' : 'decimal';
     inp.classList.add('deck-ed-num');
     const wrap = document.createElement('div'); wrap.className = 'deck-ed-numwrap';
     const unit = document.createElement('span'); unit.className = 'deck-ed-unit';
-    unit.setAttribute('data-i18n', unitKey); unit.textContent = ui.t(unitKey);
+    unit.setAttribute('data-i18n', 'deck_unit_s'); unit.textContent = ui.t('deck_unit_s');
     wrap.appendChild(inp); wrap.appendChild(unit);
     const read = () => {
-      const n = Math.round(Number(inp.value));
+      const n = Math.round(Number(inp.value) * perSecond);
       return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : min;
     };
-    return { el: ui.subRow(labelKey, wrap), input: inp, read };
+    return { el: ui.subRow(labelKey, wrap), read };
   }
 
   // ui: the editor's own helpers { t, section, subRow, input }. onChange(mode)
@@ -51,31 +53,24 @@
     let mode = modeOf(existing);
     let cycleCount = Math.max(CYCLE_MIN, Math.min(M.CYCLE_MAX, (existing && Array.isArray(existing.cycle) ? existing.cycle.length : 1) + 1));
     const card = ui.section('deck_behavior_title');
-    const seg = document.createElement('div'); seg.className = 'deck-ed-seg deck-ed-seg-text deck-ed-modeseg';
-    seg.setAttribute('role', 'radiogroup');
-    seg.dataset.fitLevels = '2';   // one row, then 3 + 2, then 2 + 2 + 1 (DeckPanel.css)
-    const btns = {};
-    MODES.forEach((m) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'deck-ed-segbtn';
-      b.setAttribute('role', 'radio');
-      b.setAttribute('data-i18n', 'deck_behavior_' + m); b.textContent = ui.t('deck_behavior_' + m);
-      b.addEventListener('click', () => setMode(m));
-      seg.appendChild(b); btns[m] = b;
+    const picker = window.DeckEditorChoices.build({
+      values: MODES, value: mode, label: 'deck_behavior_title', nameKey: (m) => 'deck_behavior_' + m,
+      // A switch keeps the hint it always had: what its two taps run.
+      aboutKey: (m) => (m === 'switch' ? 'deck_toggle_hint' : 'deck_behavior_hint_' + m),
+      icon: (m) => (m === 'repeat' ? 'refresh' : m), onPick: (m) => setMode(m),
     });
-    card.appendChild(seg);
-    const hint = document.createElement('div'); hint.className = 'deck-ed-hint';
-    card.appendChild(hint);
+    card.appendChild(picker.el);
 
     const timing = M.keyTiming(existing);
-    const holdRow = numberRow(ui, 'deck_behavior_hold_ms', timing.hold, M.KEY_TIMING.hold[0], M.KEY_TIMING.hold[1], 'deck_unit_ms');
-    const doubleRow = numberRow(ui, 'deck_behavior_double_ms', timing.double, M.KEY_TIMING.double[0], M.KEY_TIMING.double[1], 'deck_unit_ms');
-    const autoOffRow = numberRow(ui, 'deck_behavior_auto_off', (existing && existing.autoOff) || 0, 0, M.AUTO_OFF_MAX_S, 'deck_unit_s');
+    const holdRow = secondsRow(ui, 'deck_behavior_hold_ms', timing.hold, M.KEY_TIMING.hold, MS);
+    const doubleRow = secondsRow(ui, 'deck_behavior_double_ms', timing.double, M.KEY_TIMING.double, MS);
+    const autoOffRow = secondsRow(ui, 'deck_behavior_auto_off', existing?.autoOff || 0, [0, M.AUTO_OFF_MAX_S], 1);
     const autoOffHint = document.createElement('div'); autoOffHint.className = 'deck-ed-hint';
     autoOffHint.setAttribute('data-i18n', 'deck_behavior_auto_off_hint'); autoOffHint.textContent = ui.t('deck_behavior_auto_off_hint');
     autoOffRow.el.appendChild(autoOffHint);
     const repeat = M.keyRepeat(existing);
-    const delayRow = numberRow(ui, 'deck_behavior_repeat_delay', repeat.delay, M.KEY_REPEAT.delay[0], M.KEY_REPEAT.delay[1], 'deck_unit_ms');
-    const everyRow = numberRow(ui, 'deck_behavior_repeat_every', repeat.every, M.KEY_REPEAT.every[0], M.KEY_REPEAT.every[1], 'deck_unit_ms');
+    const delayRow = secondsRow(ui, 'deck_behavior_repeat_delay', repeat.delay, M.KEY_REPEAT.delay, MS);
+    const everyRow = secondsRow(ui, 'deck_behavior_repeat_every', repeat.every, M.KEY_REPEAT.every, MS);
 
     // How many states a cycle key steps through: − n +.
     const stepper = document.createElement('div'); stepper.className = 'deck-ed-stepper';
@@ -103,22 +98,20 @@
     const pair = (a, b) => { const p = document.createElement('div'); p.className = 'deck-ed-numpair'; p.appendChild(a.el); p.appendChild(b.el); return p; };
     const tapPair = pair(holdRow, doubleRow);
     const repeatPair = pair(delayRow, everyRow);
-    [statesRow, tapPair, autoOffRow.el, repeatPair].forEach((n) => card.appendChild(n));
+    // The times are right for almost everyone: folded, unless this key has its own.
+    const plain = { timing: M.keyTiming(null), repeat: M.keyRepeat(null) };
+    const own = JSON.stringify({ timing, repeat }) !== JSON.stringify(plain) || !!existing?.autoOff;
+    const times = window.DeckEditorChoices.fold('deck_timing_title', 'deck_timing_hint', [autoOffRow.el, tapPair, repeatPair], own);
+    card.append(statesRow, times.el);
     function paint() {
-      MODES.forEach((m) => {
-        btns[m].classList.toggle('active', m === mode);
-        btns[m].setAttribute('aria-checked', m === mode ? 'true' : 'false');
-      });
-      // A switch keeps the hint it always had: what its two taps run.
-      const hintKey = mode === 'switch' ? 'deck_toggle_hint' : 'deck_behavior_hint_' + mode;
-      hint.setAttribute('data-i18n', hintKey);
-      hint.textContent = ui.t(hintKey);
+      picker.value = mode;
       const tapKind = mode === 'button' || mode === 'switch' || mode === 'cycle';
       const show = (n, on) => { n.style.display = on ? '' : 'none'; };
       show(tapPair, tapKind);
       show(autoOffRow.el, mode === 'switch');
       show(repeatPair, mode === 'repeat');
       show(statesRow, mode === 'cycle');
+      times.sync();
       paintCount();
     }
     function setMode(m) {

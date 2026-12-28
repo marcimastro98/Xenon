@@ -109,12 +109,50 @@ const CHECKS = {
     });
     if (process.env.DECK_HANDS_SHOT) await d.page.screenshot({ path: process.env.DECK_HANDS_SHOT });   // the step with its condition
     await modal.locator('.deck-ed-tab').nth(2).click();
-    await modal.getByRole('button', { name: /2 ?x ?1/ }).first().click();
+    await modal.locator('[data-size="2x1"]').click();
     await modal.locator('.deck-ed-btn.primary').click();
     await d.page.waitForTimeout(STEP_MS);
     const mic = byId(await d.saved(), 'mic');
     assert.deepEqual([mic.w, mic.h, mic.tap.steps?.[0].when], [2, 1, { source: 'gameRunning' }]);
   },
+};
+// One key of each kind the editor has a control for, saved as they were opened.
+const EVERY_KIND = [
+  { id: 'a', kind: 'action', title: 'Switch', state: { source: 'micMuted' }, toggle: true, autoOff: 5, timing: { hold: 700, double: 330 }, confirm: true, dimOff: true, press: 'flash', pressColor: '#ff9500', anim: 'shift', light: { when: 'press', color: '#34c759', style: 'breathing' }, stateStyle: { label: 'On', ring: true, anim: 'pulse', color: '#2b6cff' }, triggers: { tap: { steps: [{ action: { type: 'micMute', mode: 'toggle' }, delayMs: 0 }, { action: { type: 'openUrl', url: 'https://example.com' }, delayMs: 1250 }] }, tapOff: { type: 'micMute', mode: 'mute' } } },
+  { id: 'b', kind: 'action', title: 'Repeat', mode: 'repeat', repeat: { delay: 450, every: 120 }, press: 'press', triggers: { tap: { type: 'volume', mode: 'up' } } },
+  { id: 'c', kind: 'action', title: 'Held', state: { source: 'micMuted' }, mode: 'momentary', press: 'stay', triggers: { press: { type: 'micMute', mode: 'mute' }, release: { type: 'micMute', mode: 'unmute' } } },
+  { id: 'd', kind: 'action', title: 'In turn', state: { source: 'micMuted' }, mode: 'cycle', cycle: [{ label: 'Two', color: '#af52de' }, { label: 'Three' }], triggers: { tap: { type: 'micMute', mode: 'unmute' }, cycle1: { type: 'micMute', mode: 'mute' } } },
+  { id: 'e', kind: 'action', title: 'Script', state: { source: 'scriptState', name: 'audio', value: '1' }, live: { source: 'sensor', name: 'cpuTemp' }, light: { when: 'state', color: '#ff3b30', style: 'solid' }, triggers: { tap: { type: 'openUrl', url: 'https://example.com' } } },
+  { id: 'f', kind: 'folder', title: 'Folder', press: 'off', folder: { pages: [] } },
+  { id: 'g', kind: 'slider', title: 'Volume', slider: { target: 'volume', orient: 'h' } },
+];
+CHECKS['a key opened and saved untouched is the same key'] = async (d) => {
+  const changed = await d.page.evaluate((keys) => {
+    const M = window.DeckModel;
+    const tidy = (k) => JSON.stringify(M.normalizeDeckConfig({ activeProfile: 'p', profiles: [{ id: 'p', name: 'P', cols: 4, rows: 2, root: { pages: [{ keys: [k] }] } }] }).profiles[0].root.pages[0].keys[0], (_name, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
+    return keys.map((key) => {
+      let out = null;
+      window.DeckEditor.open({ key: structuredClone(key), look: {}, onSave: (k) => { out = k; }, onDelete() {} });
+      document.querySelector('.deck-ed-modal .deck-ed-btn.primary').click();
+      const [was, is] = [tidy(key), tidy(out)].map((text) => JSON.parse(text));
+      return [...new Set([...Object.keys(was), ...Object.keys(is)])].filter((f) => JSON.stringify(was[f]) !== JSON.stringify(is[f])).map((f) => `${key.title}.${f}: ${JSON.stringify(was[f])} -> ${JSON.stringify(is[f])}`);
+    }).flat();
+  }, EVERY_KIND);
+  assert.deepEqual(changed, []);
+};
+CHECKS['the plain choices are kept, and a folded part opens when it is in use'] = async (d) => {
+  await d.page.evaluate((key) => window.DeckEditor.open({ key, look: {}, onSave: (k) => { window.made = k; } }), { id: 'x', kind: 'action', title: 'Site', confirm: true, triggers: { tap: { type: 'openUrl', url: 'https://example.com' } } });
+  const modal = d.page.locator('.deck-ed-modal');
+  const choose = (value) => modal.locator(`.deck-ed-choice[data-value="${value}"]:visible`).first().click();
+  assert.deepEqual(await modal.locator('.deck-ed-fold').evaluateAll((all) => all.map((f) => f.open)), [false, true, false]);   // times, more options, other programs
+  await choose('switch');
+  await modal.locator('.deck-ed-tab').nth(3).click();
+  await choose('flash');
+  await choose('color');
+  await choose('state');
+  await modal.locator('.deck-ed-btn.primary').click();
+  const made = await d.page.evaluate(() => window.made);
+  assert.deepEqual([made.toggle, made.press, made.light.when, made.light.style], [true, 'flash', 'state', 'solid']);
 };
 // The other profiles hold no key, so the ready-made Decks are offered there.
 CHECKS['a profile named in the header is on screen at one tap, and the list opens from the one shown'] = async (d) => {

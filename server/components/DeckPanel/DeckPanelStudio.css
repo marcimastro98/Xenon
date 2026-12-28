@@ -1,41 +1,58 @@
-/* Studio, the look of a new Deck: one dark slab without a well carved into it, quiet keys that keep
-   their colour in the icon, and a key that fills with that colour while it is on. */
+/* Studio, the look of a new Deck: one dark slab without a well carved into it, and the rubber pads of a
+   music controller: matte, soft at the edges, their colour in the icon. A pad that is on is lit from inside. */
 
 .deck-root[data-plate="studio"] .deck-device { --plate-edge: rgba(255, 255, 255, .07); }
 .deck-root[data-plate="studio"] .deck-device::after {
-  background: linear-gradient(180deg, #12151c, #0b0d12);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .07);
+  background: url("../../assets/deck/grain.png") 0 0 / 64px, linear-gradient(180deg, #191c24, #0f1117 40%, #0b0d12);
 }
 .deck-root[data-plate="studio"] .deck-device::before { display: none; }
-.deck-root[data-plate="studio"] .deck-well { background: none; box-shadow: none; padding: 0; }
-.deck-root[data-plate="studio"] .deck-well.is-swiping { padding: 0; }
+.deck-root[data-plate="studio"]:not([data-capstyle="vivid"]) .deck-well { background: none; box-shadow: none; padding: 0; }
+.deck-root[data-plate="studio"]:not([data-capstyle="vivid"]) .deck-well.is-swiping { padding: 0; }
 
 .deck-root[data-capstyle="studio"] { --deck-radius: clamp(10px, calc(var(--deck-key-min, 76px) * .21), 26px); }
 .deck-root[data-capstyle="studio"] .deck-key {
-  --ink: #e9ecf3;
-  background: #1d222c; border: 0; color: var(--ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .075), 0 2px 5px rgba(0, 0, 0, .35);
+  --ink: #e9ecf3; --rubber: #232833;
+  background:
+    url("../../assets/deck/grain.png") 0 0 / 64px,
+    radial-gradient(115% 90% at 50% 0, rgba(255, 255, 255, .075), transparent 70%),
+    var(--rubber);
+  border: 0; color: var(--ink);
+  box-shadow:
+    inset 0 1.5px 1px -.5px rgba(255, 255, 255, .2),
+    inset 0 0 0 1px rgba(255, 255, 255, .035),
+    inset 0 -3px 3px -1px rgba(0, 0, 0, .42),
+    0 2px 0 #07080b,
+    0 5px 9px rgba(0, 0, 0, .5);
 }
 .deck-root[data-capstyle="studio"] .deck-key::before { display: none; }
 .deck-root[data-capstyle="studio"] .deck-key :is(.deck-ico, .deck-ico svg, .deck-ico img) { filter: none; }
 .deck-root[data-capstyle="studio"] .deck-key.has-accent {
-  background: color-mix(in oklab, var(--key-accent, #2b6cff) 17%, #1a1e27);
+  --rubber: color-mix(in oklab, var(--key-accent, #2b6cff) 19%, #1f242e);
 }
 /* A colour lightened until it reads on the dark key, whatever it is. */
 .deck-root[data-capstyle="studio"] .deck-key.has-accent .deck-ico { color: color-mix(in oklab, var(--key-accent, #2b6cff) 62%, #fff); }
 .deck-root[data-capstyle="studio"] .deck-key.has-gradient {
-  background: linear-gradient(150deg,
+  background: url("../../assets/deck/grain.png") 0 0 / 64px, linear-gradient(150deg,
     color-mix(in oklab, var(--key-accent, #2b6cff) 46%, #161a22),
     color-mix(in oklab, var(--key-accent2, #7aa2ff) 26%, #161a22));
 }
 .deck-root[data-capstyle="studio"] .deck-key.is-on:not(.has-card) {
-  background: color-mix(in oklab, var(--key-on, var(--accent, #7aa2ff)) 88%, #0d1016);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 3px 12px color-mix(in srgb, var(--key-on, var(--accent, #7aa2ff)) 38%, transparent);
+  --lamp: color-mix(in oklab, var(--key-on, var(--accent, #7aa2ff)) 88%, #0d1016);
+  background:
+    url("../../assets/deck/grain.png") 0 0 / 64px,
+    radial-gradient(75% 75% at 50% 46%, color-mix(in oklab, var(--key-on, var(--accent, #7aa2ff)) 42%, transparent), transparent),
+    linear-gradient(180deg, transparent 62%, rgba(0, 0, 0, .2)),
+    var(--lamp);
+  box-shadow:
+    inset 0 1.5px 1px -.5px rgba(255, 255, 255, .55),
+    inset 0 0 0 1px rgba(255, 255, 255, .1),
+    0 2px 0 color-mix(in srgb, var(--lamp) 45%, #000),
+    0 0 18px color-mix(in srgb, var(--key-on, var(--accent, #7aa2ff)) 48%, transparent);
 }
 .deck-root[data-capstyle="studio"] .deck-key.is-on:not(.has-card) :is(.deck-ico, .deck-label) { color: #fff; }
 /* A light colour is taken down until the white word on it reads. */
 @supports (color: oklch(from red l c h)) {
-  .deck-root[data-capstyle="studio"] .deck-key.is-on:not(.has-card) { background: oklch(from var(--key-on, var(--accent, #7aa2ff)) min(l, .6) c h); }
+  .deck-root[data-capstyle="studio"] .deck-key.is-on:not(.has-card) { --lamp: oklch(from var(--key-on, var(--accent, #7aa2ff)) min(l, .52) c h); }
 }
 .deck-root[data-capstyle="studio"] .deck-key.is-empty { background: rgba(255, 255, 255, .022); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .035); }
 .deck-root[data-capstyle="studio"] .deck-key.is-add {
@@ -43,12 +60,18 @@
   box-shadow: inset 0 0 0 1.5px rgba(var(--accent-rgb, 43, 108, 255), .4);
 }
 .deck-root[data-capstyle="studio"] .deck-key:active,
-.deck-root[data-capstyle="studio"] .deck-key.is-pressed { transform: scale(.955); filter: brightness(1.22); }
+.deck-root[data-capstyle="studio"] .deck-key.is-pressed { transform: translateY(2px) scale(.97); filter: brightness(1.22); }
 .deck-root[data-capstyle="studio"] .deck-label { font-weight: 550; }
+
+/* What a large key shows is set into the pad: the same lit edge over it. */
+.deck-root[data-capstyle="studio"] .deck-key.has-card:not(.is-on)::before {
+  display: block; z-index: 1; opacity: 1; background: none;
+  box-shadow: inset 0 1.5px 1px -.5px rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .045), inset 0 -3px 3px -1px rgba(0, 0, 0, .45);
+}
 
 /* A fader is the whole key: it fills up to its level, the name on it and the value beside. */
 .deck-root[data-capstyle="studio"] .deck-key.is-slider .deck-slider { inset: 0; border-radius: inherit; background: none; box-shadow: none; }
-.deck-root[data-capstyle="studio"] .deck-key.is-slider .deck-slider-fill { background: color-mix(in oklab, var(--key-accent, var(--accent, #2b6cff)) 74%, #0d1016); }
+.deck-root[data-capstyle="studio"] .deck-key.is-slider .deck-slider-fill { background: linear-gradient(180deg, rgba(255, 255, 255, .14), transparent 30%, rgba(0, 0, 0, .16)), color-mix(in oklab, var(--key-accent, var(--accent, #2b6cff)) 74%, #0d1016); }
 .deck-root[data-capstyle="studio"] .deck-key.is-slider .deck-label { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
 .deck-root[data-capstyle="studio"] .deck-key.is-slider .deck-key-live { background: none; border: 0; box-shadow: none; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
 .deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large[data-orient="h"] { flex-direction: row; justify-content: space-between; padding: 0 9%; }

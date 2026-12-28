@@ -1,10 +1,11 @@
 // The key editor reads in the order a key is set up: What it does, State (what
-// lights it and the live value it shows), Look (one face at a time: Off, or On
-// with only what changes), Effects (tap, motion, LED, the lit-only light).
+// lights it, how that shows, and the live value), Look (one face at a time: Off, or On
+// with only what changes), Effects (tap, motion, LED). What few people need is folded.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from './browser-source.mjs';
-import { appStringsSource } from './i18n-source.mjs';
+import { createRequire } from 'node:module';
+import { appStringsSource, languagesWith } from './i18n-source.mjs';
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const ED = read('../js/deck-editor/deck-editor.js');
@@ -20,7 +21,7 @@ test('each card sits in the tab it belongs to', () => {
   assert.match(ED, /paneState\.appendChild\(fLive\);/, 'the live value is state, not look');
   assert.doesNotMatch(ED, /paneLook\.appendChild\(fLive\)/);
   assert.match(ED, /paneFx\.appendChild\(fLight\);/, 'the LED reaction is an effect');
-  assert.match(ED, /paneFx\.appendChild\(fSsFx\);/, 'ring, dim and the lit motion are effects');
+  assert.match(ED, /paneState\.appendChild\(fSsFx\);/, 'how a lit key shows it stands beside what lights it');
 });
 
 test('Look edits one face at a time, and the preview picks the face', () => {
@@ -90,4 +91,22 @@ test('a macro from the Xenon menu opens on name, actions and shortcut, the rest 
 test('a macro cannot be saved without a shortcut: Keys lists only keys that have one', () => {
   assert.match(ED, /if \(opts\.needsShortcut && !shortcut\.ask\(\)\) return;/);
   assert.match(read('../js/deck/deck-editor-shortcut.js'), /ask\(\) \{ if \(!value\) say\('deck_shortcut_needed', true\); return !!value; \}/);
+});
+
+test('a key opens on what it does, and what few people need is folded until it is in use', () => {
+  assert.match(ED, /let activeTab = opts\?\.tab \|\| 'actions';/);
+  assert.match(ED, /paneAction\.append\(fTrig, fAction, fSlider, behavior\.el, fKind\);/);
+  assert.match(ED, /Choices\.fold\('deck_more_title', 'deck_more_hint', \[fConfirm, shortcut\.el, onScreen\], confirmVal \|\| /);
+  assert.match(ED, /Choices\.fold\('deck_link_title', 'deck_link_hint', \[fSbState, fSdkState, fScriptState\], sbStateName \|\| sdkStateName \|\| scriptStateName\);/);
+});
+
+test('every choice explains itself in all 11 languages', () => {
+  const M = createRequire(import.meta.url)('../js/deck/deck-model.js');
+  const said = [
+    ...M.PRESS_FX.map((v) => `deck_press_${v}_is`), ...M.KEY_ANIMS.map((v) => `deck_anim_${v}_is`),
+    ...['none', 'color', 'coloreffect'].map((v) => `deck_light_${v}_is`), ...['action', 'folder', 'slider'].map((v) => `deck_kind_${v}_is`),
+    'deck_more_title', 'deck_more_hint', 'deck_link_title', 'deck_link_hint', 'deck_timing_title', 'deck_timing_hint',
+    'deck_triggers_hint', 'deck_state_intro', 'deck_live_hint', 'deck_fx_intro', 'deck_step_wait', 'deck_add_first',
+  ];
+  for (const k of said) assert.equal(languagesWith(k).length, 11, k);
 });

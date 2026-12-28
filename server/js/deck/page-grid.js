@@ -15,7 +15,7 @@
     const { drawn, rectsOf, freeCells } = window.DeckKeySize;
     const edit = mode === 'edit';
     const open = freeCells(rectsOf(page.keys, grid.cols), grid.cols, grid.rows).map((at) => at.y * grid.cols + at.x);   // the free slots of the saved page
-    const { cols, rows, rects, saved } = drawn(page.keys, grid.cols, grid.rows, mode === 'saved' ? null : boxes.get(instanceId), edit ? open.length : 0);
+    const { cols, rows, rects, saved } = drawn(page.keys, grid.cols, grid.rows, mode === 'saved' ? null : boxes.get(instanceId), edit ? open.length : 0, grid.madeFor);
     // The empty places are drawn too, so a new key can go there. In a drawing that is not the saved one
     // they stand for the page's free slots, as many as it has.
     const byPlace = (a, b) => a.y - b.y || a.x - b.x;
@@ -84,10 +84,17 @@
   /** A page as it is saved, for a small picture of the Deck. */
   const saved = (page, grid, large) => planFor('', page, grid, large, 'saved');
 
+  /** The config of a Deck being edited, its page saved the way this tile draws it; a phone's column stays a drawing. */
+  function own(instanceId, cfg, nav) {
+    const M = window.DeckModel;
+    const box = boxes.get(instanceId);
+    return box && !box.tall && box.h > 20 && M.isArranged(M.getProfile(cfg, nav.profileId)) ? M.ownDrawing(cfg, nav, box) : cfg;
+  }
+
   /** Whether the page on screen has the columns and rows it is saved with. */
   const isAsSaved = (instanceId) => shown.get(instanceId)?.saved !== false;
 
   const forget = (instanceId) => { boxes.delete(instanceId); shown.delete(instanceId); };
 
-  window.DeckPageGrid = { plan, saved, isAsSaved, tryOut, place, fill, measure, forget };
+  window.DeckPageGrid = { plan, own, saved, isAsSaved, tryOut, place, fill, measure, forget };
 })();

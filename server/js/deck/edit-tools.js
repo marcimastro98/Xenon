@@ -3,7 +3,7 @@
 'use strict';
 
 window.DeckEditTools = (wrapper) => {
-  const { saveConfig, render, openDeckStyleModal } = wrapper;
+  const { saveConfig, render, openDeckStyleModal, showDeckToast } = wrapper;
 
   const { getConfig } = window.DeckStoreReads;
   const { tr, el } = window.DeckParts;
@@ -72,7 +72,9 @@ window.DeckEditTools = (wrapper) => {
     });
     if (!arranged) rowGrid.appendChild(fit);
 
-    if (arranged || !cfg.autoFit) {
+    // The numbers are the grid on screen, fitted ones included; taking one by hand ends the fit. On a
+    // phone the keys stand in a column of their own, which no number here would change.
+    if (window.DeckPageGrid.isAsSaved(instanceId)) {
       const min = window.DeckModel.DECK_MIN, max = window.DeckModel.DECK_MAX;
       // The steppers act on the SHOWN profile's own grid — each profile keeps its
       // own cols/rows, so resizing this one never reflows the others.
@@ -89,8 +91,10 @@ window.DeckEditTools = (wrapper) => {
           const cols = dim === 'cols' ? n : g.cols;
           const rows = dim === 'rows' ? n : g.rows;
           const next = window.DeckModel.reshapeDeckConfig(cur, cols, rows, { compact: false, profileId });
-          next.profiles.forEach((p) => { if (p.id === (profileId || next.activeProfile)) delete p.flow; });   // a grid chosen by hand stays as chosen
-          saveConfig(instanceId, next);
+          const own = next.profiles.find((p) => p.id === (profileId || next.activeProfile));
+          if (own.cols === g.cols && own.rows === g.rows) { showDeckToast(tr('deck_grid_full', '')); return; }
+          delete own.flow;   // a grid chosen by hand stays as chosen
+          saveConfig(instanceId, { ...next, autoFit: false }, own.id);
           render(tile, instanceId);
         };
         dec.addEventListener('click', () => setDim(grid[dim] - 1));
@@ -100,8 +104,7 @@ window.DeckEditTools = (wrapper) => {
       };
       rowGrid.appendChild(mkStepper('cols', tr('deck_cols', 'Col')));
       rowGrid.appendChild(mkStepper('rows', tr('deck_rows', 'Righe')));
-      if (!window.DeckPageGrid.isAsSaved(instanceId)) rowGrid.appendChild(el('p', 'deck-tools-note', tr('deck_grid_drawn', '')));
-    }
+    } else rowGrid.appendChild(el('p', 'deck-tools-note', tr('deck_grid_drawn', '')));
 
     const media = tool('is-strip', 'strip', tr('deck_now_strip', 'Striscia Adesso'), !!cfg.showMedia);
     media.title += '. ' + tr('deck_now_strip_is', '');

@@ -257,14 +257,14 @@ test('the editor saves only the gestures of the chosen behaviour and loads the c
   assert.match(ED, /if \(!shownTriggers\.includes\(tr\)\) return;/);
   assert.match(ED, /behavior\.collect\(key\);/);
   assert.match(ED, /if \(seg\) shown\.forEach\(\(tr\) => seg\.appendChild\(trigBtns\[tr\]\)\);/, 'gestures shown in the behaviour order');
-  assert.match(ED, /paneAction\.appendChild\(behavior\.el\);\n    paneAction\.appendChild\(fTrig\);/);
+  assert.match(ED, /paneAction\.append\(fTrig, fAction, fSlider, behavior\.el, fKind\);/);
   assert.ok(read('../index.html').includes(['server/js/deck/deck-editor-behavior.js', ...partsOf('server/js/deck-editor/deck-editor.js')].map((file) => `<script src="${file.slice('server/'.length)}"></script>`).join('\n')), 'the card, then the editor as the scripts it is made of today');
 });
 
 test('the Behaviour strings exist in all 11 languages', () => {
   const keys = ['deck_behavior_title', 'deck_behavior_button', 'deck_behavior_switch', 'deck_behavior_momentary', 'deck_behavior_repeat',
     'deck_behavior_cycle', 'deck_behavior_hint_button', 'deck_behavior_hint_momentary', 'deck_behavior_hint_repeat', 'deck_behavior_hint_cycle',
-    'deck_behavior_hold_ms', 'deck_behavior_double_ms', 'deck_unit_ms', 'deck_unit_s', 'deck_behavior_auto_off', 'deck_behavior_auto_off_hint',
+    'deck_behavior_hold_ms', 'deck_behavior_double_ms', 'deck_unit_s', 'deck_behavior_auto_off', 'deck_behavior_auto_off_hint',
     'deck_behavior_repeat_delay', 'deck_behavior_repeat_every', 'deck_behavior_states', 'deck_behavior_states_less', 'deck_behavior_states_more',
     'deck_trigger_press', 'deck_trigger_release', 'deck_cycle_state', 'deck_cycle_color', 'deck_cycle_color2',
     'deck_cycle_sec_label', 'deck_cycle_sec_icon', 'deck_cycle_sec_bg',

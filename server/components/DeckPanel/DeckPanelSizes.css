@@ -13,7 +13,7 @@
   grid-area: var(--key-y) / var(--key-x) / span var(--key-h, 1) / span var(--key-w, 1);
 }
 .deck-root[data-shape="circle"] .deck-grid.has-large { --deck-cell-w: var(--deck-cell); --deck-cell-h: var(--deck-cell); }
-.deck-root[data-shape="circle"] .deck-key.is-large { border-radius: calc(var(--deck-cell) / 2); }
+.deck-root[data-shape="circle"] .deck-key.is-large { --key-r: calc(var(--deck-cell) / 2); border-radius: var(--key-r); }
 .deck-key.is-large { --ico-scale: 1.45; font-size: max(10px, calc(var(--deck-cell-f, var(--deck-cell, 76px)) * .17)); }
 .deck-key.is-large[data-icosize="sm"] { --ico-scale: 1; }
 .deck-key.is-large[data-icosize="lg"] { --ico-scale: 2; }
@@ -39,6 +39,17 @@
 /* A wide one the same way: name, track, figure. */
 .deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="h"] { justify-content: flex-start; padding-top: 7%; }
 .deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="h"] .deck-slider { inset: 42% 9% 34%; }
+
+/* Inside a neon tube all three stand clear of it. */
+.deck-root[data-capstyle="neon"] .deck-key.is-slider[data-orient="h"] .deck-key-live { bottom: calc(var(--tube-in) + var(--tube) + 5px); }
+.deck-root[data-capstyle="neon"] .deck-key.is-slider.is-large[data-orient="h"] .deck-slider { inset: 38% 10% 40%; }
+.deck-key-live:empty { display: none; }
+/* On a small fader the words stand on the track: its colour is deep enough for white. */
+@supports (color: oklch(from red l c h)) {
+  .deck-root:not([data-capstyle="studio"], [data-capstyle="vivid"]) .deck-key.is-slider:not(.is-large) .deck-slider-fill { background: oklch(from var(--key-accent, var(--accent, #2b6cff)) min(l, .52) c h); }
+}
+/* The comic prints the figure on a slip of paper, no wider than the figure. */
+.deck-root[data-capstyle="vivid"] .deck-key.is-slider .deck-key-live { left: 50%; right: auto; width: max-content; padding: 0 8px; border-radius: 4px; transform: translateX(-50%); }
 
 /* On a phone the tile grows with its rows (PhoneView.css): while it is edited, by the toolbar and the pages
    under the keys too, so they keep the size a finger needs. */

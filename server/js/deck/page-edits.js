@@ -6,7 +6,7 @@
 
 (() => {
   const make = (base) => {
-    const { KeySize, clampInt, cloneConfig, normalizeDeckConfig, reshapeDeckConfig, profileOf, folderAtPath, emptyPage } = base;
+    const { KeySize, clampInt, cloneConfig, normalizeDeckConfig, reshapeDeckConfig, profileOf, folderAtPath, emptyPage, eachFolderPage } = base;
 
     // The page a cloned config's nav points at, with its profile (which owns the grid).
     function pageAt(cfg, nav) {
@@ -111,6 +111,31 @@
       return { config: normalizeDeckConfig(cfg), slot: out.slot };
     }
 
+    // A page drawn in this tile's shape (KeySize.drawn) becomes the saved one, with the shape it is for:
+    // what is edited is then what is on screen. The profile's other pages go on the same columns.
+    // The same config back when it is so already, or when a page would not fit.
+    function ownDrawing(config, nav, box) {
+      const now = pageAt(config, nav);
+      const { cols, rows, madeFor } = now.profile;
+      const open = KeySize.freeCells(KeySize.rectsOf(now.page.keys, cols), cols, rows).length;
+      const drawing = KeySize.drawn(now.page.keys, cols, rows, box, open, madeFor);
+      if (KeySize.suits(box, madeFor)) return config;
+      const cfg = cloneConfig(config);
+      const { profile, page } = pageAt(cfg, nav);
+      profile.madeFor = box.w / box.h;
+      if (drawing.saved) return normalizeDeckConfig(cfg);
+      const pages = [];
+      eachFolderPage(profile.root, (each) => pages.push(each));
+      page.keys = KeySize.toKeys(KeySize.drawn(page.keys, cols, rows, box, open).rects.filter((r) => r.key), drawing.cols, drawing.rows);
+      const others = pages.filter((each) => each !== page).map((each) => ({ each, laid: KeySize.regrid(each.keys, cols, drawing.cols, drawing.rows) }));
+      if (others.some(({ laid }) => laid.spill.length)) return config;
+      const height = Math.max(drawing.rows, ...others.map(({ laid }) => laid.rows));
+      for (const { each, laid } of others) each.keys = laid.keys;
+      profile.cols = drawing.cols;
+      profile.rows = height;
+      return normalizeDeckConfig(cfg);
+    }
+
     // Resolve a cross-page move to { folder, sourcePage, targetSlot }, or null when it
     // cannot happen: no key in the source slot, target page missing or the same one, or
     // the target page already full. Shared by canMoveKeyToPage and moveKeyToPage so the
@@ -203,7 +228,7 @@
       return normalizeDeckConfig(cfg);
     }
 
-    return { setKeyAt, putKeyAt, slotSpot, setKeySize, swapKeysAt, canMoveKeyToPage, moveKeyToPage, addPageAt, firstFreeSlot, findTopKey, removePageAt };
+    return { ownDrawing, setKeyAt, putKeyAt, slotSpot, setKeySize, swapKeysAt, canMoveKeyToPage, moveKeyToPage, addPageAt, firstFreeSlot, findTopKey, removePageAt };
   };
 
   if (typeof window !== 'undefined') window.DeckPageEdits = make;

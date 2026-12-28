@@ -574,7 +574,8 @@
         "server/app-windows/**",
         "server/js/deck-editor/**",
         "server/js/deck/**",
-        "server/components/DeckPanel/**"
+        "server/components/DeckPanel/**",
+        "server/assets/deck/**"
       ]
     },
     {

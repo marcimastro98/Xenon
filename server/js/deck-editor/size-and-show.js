@@ -43,7 +43,12 @@
     for (const [w, h] of offered) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'deck-ed-sizebtn';
-      b.append(drawing(w, h), `${w} x ${h}`);
+      // In words, as the menu of a key says it; a size drawn by hand has only its measure.
+      const word = 'deck_size_' + w + 'x' + h;
+      const name = document.createElement('span');
+      name.textContent = t(word) === word ? `${w} x ${h}` : t(word);
+      b.title = `${w} x ${h}`;
+      b.append(drawing(w, h), name);
       b.addEventListener('click', () => { now = { w, h }; paint(); });
       b.dataset.size = `${w}x${h}`;
       sizes.appendChild(b);

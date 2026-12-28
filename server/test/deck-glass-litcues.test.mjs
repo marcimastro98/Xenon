@@ -16,14 +16,14 @@ test('Glass is a faceplate kept per profile, the default is unchanged', () => {
   assert.equal(M.PLATE_STYLES[0], 'graphite');
   const cfg = M.normalizeDeckConfig({ profiles: [{ id: 'p', name: 'P', root: { pages: [{ keys: [] }] } }], activeProfile: 'p' });
   assert.equal(M.effectiveDeckLook(M.setProfileLook(cfg, 'p', { plate: 'glass' }), 'p').plate, 'glass');
-  assert.match(read('../js/deck/deck.js'), /'midnight', 'glass', 'theme', 'none'\]/, 'the fallback list knows it too');
+  assert.match(read('../js/deck/look-cards.js'), /\['plate', 'deck_plate', M\.PLATE_STYLES, true\]/, 'the look window offers every plate the model knows');
 });
 
 test('the Glass faceplate draws a clear body without a backdrop blur', () => {
-  const css = read('../components/DeckPanel/DeckPanel.css');
-  const start = css.indexOf('.deck-root[data-plate="glass"]');
+  const css = read('../components/DeckPanel/DeckPanelPlates.css');
+  const start = css.indexOf('.deck-root[data-plate="glass"] .deck-device {');
   assert.ok(start > 0);
-  const block = css.slice(start, css.indexOf('/* Theme: the body', start));
+  const block = css.slice(start);
   assert.match(block, /\.deck-root\[data-plate="glass"\] \.deck-device::after \{/);
   assert.match(block, /\.deck-root\[data-plate="glass"\] \.deck-well \{/);
   assert.doesNotMatch(block, /backdrop-filter/, 'a per-frame GPU cost on every screen');
@@ -47,7 +47,7 @@ test('the Glass label is in all 11 languages', () => {
 
 test('a chosen label colour beats the Comic ink, on both faces', () => {
   const comic = read('../styles/themes-comic.css');
-  assert.match(comic, /\.deck-root\[data-capstyle="vivid"\] \.deck-key \.deck-label \{[^}]*color: var\(--key-label-color, var\(--comic-ink\)\) !important;/);
+  assert.match(comic, /\.deck-root\[data-capstyle="vivid"\] \.deck-key:not\(\.has-card\) \.deck-label \{[^}]*color: var\(--key-label-color, var\(--comic-ink\)\) !important;/);
   const js = read('../js/deck/deck.js');
   assert.match(js, /label\.style\.setProperty\('--key-label-color', c\)/);
   assert.match(js, /if \(key\.labelColor\) setLabelColor\(label, key\.labelColor\);/, 'the normal face');

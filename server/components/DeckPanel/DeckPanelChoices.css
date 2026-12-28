@@ -1,0 +1,81 @@
+/* The key editor's plain choices and its folded parts (js/deck-editor/choices.js). */
+.deck-ed-choices { display: grid; gap: 8px; }
+.deck-ed-choicerow { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.deck-ed-choicerow[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.deck-ed-choicerow[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.deck-ed-choicerow[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.deck-ed-choicerow[data-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.deck-ed-choice {
+  display: grid; justify-items: center; align-content: center; gap: 6px; min-width: 0; min-height: 44px; padding: 8px 6px;
+  border: 0; border-radius: var(--radius-control, 10px); background: var(--ded-well); color: var(--ded-muted);
+  font: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; cursor: pointer;
+}
+.deck-ed-choice:hover { background: var(--ded-well-hover); color: var(--ded-text); }
+.deck-ed-choice[aria-pressed="true"] { color: var(--ded-text); background: var(--ded-well-hover); box-shadow: inset 0 0 0 2px var(--accent, #2b6cff); }
+.deck-ed-choice:focus-visible { outline: 2px solid var(--accent, #2b6cff); outline-offset: 2px; }
+.deck-ed-choice-ico { display: grid; place-items: center; height: 22px; }
+.deck-ed-choice-ico svg { width: 22px; height: 22px; fill: currentColor; }
+.deck-ed-choice[aria-pressed="true"] .deck-ed-choice-ico { color: var(--accent, #2b6cff); }
+.deck-ed-choice-name { max-width: 100%; text-align: center; overflow-wrap: break-word; hyphens: auto; }
+.deck-ed-choices > .deck-ed-hint { margin: 0; }
+.deck-ed-intro { margin: 0 0 16px; }
+.deck-ed-pane > .deck-ed-hint:not(.deck-ed-intro) { margin-bottom: 16px; }
+/* Colours right under a line of words. */
+.deck-ed-choices + .deck-ed-swatches { margin-top: 4px; }
+/* A key that does not light is an ordinary key, not a mistake. */
+.deck-ed-pane > .deck-ed-statesum.is-idle:not(.deck-ed-on-face) { color: var(--ded-text); }
+.deck-ed-stateswitch { margin: 0 0 20px; }
+
+.deck-ed-fold { margin-bottom: 14px; border-top: 1px solid var(--ded-line); }
+.deck-ed-fold[hidden] { display: none; }
+.deck-ed-fold > summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 14px 0 12px; cursor: pointer; list-style: none;
+}
+.deck-ed-fold > summary::-webkit-details-marker { display: none; }
+.deck-ed-fold > summary::after {
+  content: ""; grid-area: 1 / 2 / span 2; align-self: center; width: 9px; height: 9px; margin: 0 6px 4px 0;
+  border: solid var(--ded-muted); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.deck-ed-fold[open] > summary::after { margin: 4px 6px 0 0; transform: rotate(225deg); }
+.deck-ed-fold > summary:focus-visible { outline: 2px solid var(--accent, #2b6cff); outline-offset: 2px; border-radius: 6px; }
+.deck-ed-fold-title { font-size: 14px; font-weight: 700; color: var(--ded-text); }
+.deck-ed-fold-hint { font-size: 13px; line-height: 1.4; color: var(--ded-muted); }
+.deck-ed-fold-body { padding-top: 6px; }
+/* Inside a card the fold is part of it: no second line across. */
+.deck-ed-field > .deck-ed-fold { margin: 0; border-top: 0; }
+.deck-ed-field > .deck-ed-fold > summary { padding: 12px 0 6px; }
+
+/* A row with its own name sits a little under it. */
+.deck-ed-subfield > .deck-ed-label:first-child:not(.deck-ed-dimrow > .deck-ed-label) { display: block; margin-bottom: 8px; }
+.deck-ed-subfield > .deck-ed-choices { margin-top: 0; }
+.deck-ed-icontabs .deck-ed-segbtn { gap: 8px; }
+/* A press on one of the ways to touch: its explanation right under the row. */
+.deck-ed-trigseg { margin-bottom: 0; }
+
+/* Five words do not fit a row of a tablet: three, then two. */
+@media (max-width: 860px) {
+  .deck-ed-choicerow[data-count="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .deck-ed-choicerow[data-count="5"] > * { grid-column: span 2; }
+  .deck-ed-choicerow[data-count="5"] > :nth-child(n+4) { grid-column: span 3; }
+}
+@media (max-width: 520px) {
+  /* Four names in the longest language share the row. */
+  .deck-ed-tab { min-height: 44px; padding: 7px 4px; }
+  .deck-ed-steps .deck-ed-stepbtn { width: 44px; height: 44px; }
+  /* With the arrows too, the action keeps a row for its name. */
+  .deck-ed-step-head:has(.deck-ed-stepbtn + .deck-ed-stepbtn) { flex-wrap: wrap; justify-content: flex-end; }
+  .deck-ed-step-head:has(.deck-ed-stepbtn + .deck-ed-stepbtn) > .cs-wrap { flex: 1 0 100%; }
+  /* The action under each way to touch, whole: with it goes the "+1" of a second one. */
+  .deck-ed-trigact { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+  .deck-ed-choicerow[data-count="4"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .deck-ed-choicerow[data-count="4"] > * { grid-column: span 3; }
+}
+/* On a phone the tools that carry a look around come with the look: the other pages keep the room. */
+@media (max-width: 760px) and (min-height: 521px) {
+  .deck-ed-modal:not([data-tab="look"]) .deck-ed-styletools { display: none; }
+}
+.deck-ed-fold-body > * + .deck-ed-numpair { margin-top: 12px; }
+/* The last field of a step ends where the next question starts. */
+.deck-ed-step .deck-ed-params > :last-child { margin-bottom: 6px; }
+/* The arrow says that a field opens: as readable as the words beside it. */
+:is(.deck-ed-modal, .deck-asw, .deck-style-dialog) .cs-chevron { color: var(--ded-muted); }

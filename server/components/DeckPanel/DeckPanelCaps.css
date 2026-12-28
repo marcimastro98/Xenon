@@ -1,0 +1,164 @@
+/* What the keys of a Deck are made of (data-capstyle on .deck-root): a screen in a glossy frame, painted
+   tiles, neon tubes, slabs of glass. Studio is in DeckPanelStudio.css, the comic in styles/themes-comic-*.
+   Each colour comes from the key (--key-accent, --key-accent2). Everything here is still: no blur of what
+   is behind, no animation. */
+
+/* ── LCD: a small screen sunk into a glossy black frame, with the pane of glass over it ── */
+.deck-root[data-capstyle="lcd"] .deck-key {
+  --rim: clamp(2.5px, calc(var(--deck-cell, 76px) * .05), 8px);
+  --glow: #2a2f3a;
+  --screen: radial-gradient(120% 90% at 50% 0, #232833, #12151c 70%);
+  border: var(--rim) solid transparent;
+  padding: clamp(2px, calc(var(--deck-cell, 76px) * .03), 5px);
+  background:
+    var(--screen) padding-box,
+    linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .05) 9%, transparent 26% 88%, rgba(255, 255, 255, .16)) border-box,
+    linear-gradient(135deg, #2b2e35, #0a0b0e 30%, #050608 62%, #1b1d23) border-box;
+  box-shadow:
+    0 0 0 1px #000,
+    0 5px 9px 1px rgba(0, 0, 0, .7),
+    inset 0 0 0 1px #000,
+    inset 0 2px 6px rgba(0, 0, 0, .75),
+    inset 0 0 14px color-mix(in srgb, var(--glow) 55%, transparent);
+}
+.deck-root[data-capstyle="lcd"] .deck-key::before {
+  z-index: 1; opacity: 1;
+  background: linear-gradient(116deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .06) 33%, transparent 33.6%);
+}
+.deck-root[data-capstyle="lcd"] .deck-key.has-accent {
+  --glow: var(--key-accent, #2b6cff);
+  --screen: radial-gradient(120% 100% at 50% 8%,
+    color-mix(in oklab, var(--key-accent, #2b6cff) 62%, #10131a),
+    color-mix(in oklab, var(--key-accent, #2b6cff) 30%, #0c0e14) 85%);
+}
+.deck-root[data-capstyle="lcd"] .deck-key.has-gradient { --screen: var(--kg-face); }
+.deck-root[data-capstyle="lcd"] .deck-key.is-empty {
+  --screen: linear-gradient(180deg, #0b0d12, #07080b);
+  opacity: 1; box-shadow: 0 0 0 1px #000, 0 4px 7px rgba(0, 0, 0, .55), inset 0 2px 6px #000;
+}
+.deck-root[data-capstyle="lcd"] .deck-key.has-card:has(> :is(.is-music, .is-obs)) { --screen: linear-gradient(#090c12, #090c12); }
+
+/* A card has the corners of the screen, not of the frame. */
+.deck-root[data-capstyle="lcd"] .deck-key.has-card > .deck-card { border-radius: calc(var(--key-r, var(--deck-radius)) - var(--rim)); }
+
+/* ── Flat: tiles painted in one full colour, satin, with nothing on them ── */
+.deck-root[data-capstyle="flat"] .deck-key {
+  --paint: #2a2e38;
+  border: 0; color: #fff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05), transparent 45%, rgba(0, 0, 0, .07)), var(--paint);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+.deck-root[data-capstyle="flat"] .deck-key::before { display: none; }
+.deck-root[data-capstyle="flat"] .deck-key.has-accent { --paint: color-mix(in oklab, var(--key-accent, #2b6cff) 72%, #14171d); }
+@supports (color: oklch(from red l c h)) {   /* white words read on any colour */
+  .deck-root[data-capstyle="flat"] .deck-key.has-accent { --paint: oklch(from var(--key-accent, #2b6cff) min(l, .53) min(c, .17) h); }
+}
+.deck-root[data-capstyle="flat"] .deck-key.has-gradient { background: var(--kg-face); }
+.deck-root[data-capstyle="flat"] .deck-key.is-empty { opacity: 1; background: rgba(255, 255, 255, .035); box-shadow: none; }
+.deck-root[data-capstyle="flat"] .deck-key :is(.deck-ico, .deck-ico svg, .deck-ico img) { filter: none; }
+.deck-root[data-capstyle="flat"] .deck-key .deck-label { text-shadow: none; }
+
+/* ── Neon: a glass tube bent round a black acrylic key, white where the gas burns ── */
+.deck-root[data-capstyle="neon"] .deck-key {
+  --neon: var(--key-accent, var(--accent, #7aa2ff));
+  --tube: clamp(1.5px, calc(var(--deck-cell, 76px) * .024), 3.5px);
+  --tube-in: clamp(3px, calc(var(--deck-cell, 76px) * .055), 9px);
+  border: 0; color: color-mix(in oklab, var(--neon) 34%, #fff);
+  background:
+    radial-gradient(75% 60% at 50% 50%, color-mix(in srgb, var(--neon) 9%, transparent), transparent),
+    linear-gradient(118deg, rgba(255, 255, 255, .055), transparent 34%),
+    #07080c;
+  box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, .1), 0 4px 10px rgba(0, 0, 0, .6);
+}
+.deck-root[data-capstyle="neon"] .deck-key::before {
+  z-index: 1; opacity: 1; inset: var(--tube-in);
+  border: var(--tube) solid color-mix(in oklab, var(--neon) 42%, #fff);
+  border-radius: calc(var(--deck-radius) * .72); background: none;
+  box-shadow:
+    0 0 2px 1px var(--neon),
+    0 0 10px 1px color-mix(in srgb, var(--neon) 65%, transparent),
+    inset 0 0 2px 1px var(--neon),
+    inset 0 0 12px 1px color-mix(in srgb, var(--neon) 48%, transparent);
+}
+.deck-root[data-capstyle="neon"][data-shape="circle"] .deck-key::before { border-radius: 50%; }
+.deck-root[data-capstyle="neon"][data-shape="circle"] .deck-key.is-large::before { border-radius: calc(var(--key-r) - var(--tube-in)); }
+.deck-root[data-capstyle="neon"] .deck-key .deck-ico { filter: drop-shadow(0 0 1.5px var(--neon)) drop-shadow(0 0 7px var(--neon)); }
+.deck-root[data-capstyle="neon"] .deck-key .deck-ico :is(svg, img) { filter: none; }
+.deck-root[data-capstyle="neon"] .deck-key .deck-label { text-shadow: none; filter: drop-shadow(0 0 1.5px var(--neon)) drop-shadow(0 0 5px var(--neon)); max-width: 84%; }   /* a shadow of the text would be cut at the label's box */
+.deck-root[data-capstyle="neon"] .deck-key.has-gradient::before {
+  box-shadow:
+    -1px -1px 2px 1px var(--key-accent, #2b6cff), 1px 1px 2px 1px var(--key-accent2, #7aa2ff),
+    -4px -4px 12px color-mix(in srgb, var(--key-accent, #2b6cff) 60%, transparent), 4px 4px 12px color-mix(in srgb, var(--key-accent2, #7aa2ff) 60%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--key-accent2, #7aa2ff) 45%, transparent);
+}
+.deck-root[data-capstyle="neon"] .deck-key.is-empty { background: linear-gradient(118deg, rgba(255, 255, 255, .03), transparent 34%), #06070a; box-shadow: 0 0 0 1px #000; }
+/* What a large key shows stands inside the tube. */
+.deck-root[data-capstyle="neon"] .deck-key.has-card > .deck-card { inset: calc(var(--tube-in) + var(--tube)); border-radius: calc(var(--deck-radius) * .5); }
+.deck-root[data-capstyle="neon"][data-shape="circle"] .deck-key.has-card > .deck-card { border-radius: calc(var(--key-r, 50%) - var(--tube-in) - var(--tube)); }
+/* A tube with no power is a grey line of glass. */
+.deck-root[data-capstyle="neon"] .deck-key.is-empty::before { display: block; border-color: rgba(190, 200, 220, .13); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .08); }
+
+/* ── Glass: a thick clear slab. The edges catch the light and the colour pools at the bottom ── */
+.deck-root[data-capstyle="glass"] .deck-key {
+  --stain: #cfdcf5;
+  border: 0; color: #fff;
+  background:
+    radial-gradient(95% 62% at 50% 112%, color-mix(in srgb, var(--stain) 62%, transparent), transparent 74%),
+    linear-gradient(180deg, color-mix(in srgb, var(--stain) 24%, transparent), color-mix(in srgb, var(--stain) 12%, transparent));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--stain) 34%, rgba(255, 255, 255, .16)),
+    inset 0 2px 1px -.5px rgba(255, 255, 255, .72),
+    inset 0 -2.5px 2px -1px color-mix(in srgb, var(--stain) 50%, #fff),
+    inset 4px 0 5px -4px rgba(255, 255, 255, .55),
+    inset -4px 0 5px -4px rgba(255, 255, 255, .38),
+    inset 0 0 0 4px rgba(255, 255, 255, .035),
+    0 7px 13px -2px rgba(0, 0, 0, .5),
+    0 9px 16px -7px color-mix(in srgb, var(--stain) 55%, transparent);
+}
+.deck-root[data-capstyle="glass"] .deck-key::before {
+  z-index: 1; opacity: 1; inset: 4px; border-radius: calc(var(--deck-radius) - 4px);
+  background: linear-gradient(116deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .05) 30%, transparent 30.6% 64%, rgba(255, 255, 255, .05) 64.6%, rgba(255, 255, 255, .09) 78%, transparent 78.6%);
+}
+.deck-root[data-capstyle="glass"][data-shape="circle"] .deck-key::before { border-radius: 50%; }
+.deck-root[data-capstyle="glass"][data-shape="circle"] .deck-key.is-large::before { border-radius: calc(var(--key-r) - 4px); }
+/* What a large key shows is under the glass: the lit edge goes over it. */
+.deck-root[data-capstyle="glass"] .deck-key.has-card.has-card::before {
+  inset: 0; border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--stain) 34%, rgba(255, 255, 255, .16)),
+    inset 0 2px 1px -.5px rgba(255, 255, 255, .72), inset 0 -2.5px 2px -1px color-mix(in srgb, var(--stain) 50%, #fff),
+    inset 4px 0 5px -4px rgba(255, 255, 255, .55), inset -4px 0 5px -4px rgba(255, 255, 255, .38);
+}
+/* On a light dashboard clear glass leaves white words on white: smoked glass there. */
+:root[data-appearance="light"] .deck-root[data-capstyle="glass"] .deck-key:not(.is-empty, .is-add, .is-on) { background-color: rgba(28, 34, 48, .66); }
+.deck-root[data-capstyle="glass"] .deck-key.has-accent { --stain: var(--key-accent, #2b6cff); }
+.deck-root[data-capstyle="glass"] .deck-key.has-gradient {
+  background:
+    radial-gradient(95% 62% at 50% 112%, color-mix(in srgb, var(--key-accent2, #7aa2ff) 60%, transparent), transparent 74%),
+    linear-gradient(135deg, color-mix(in srgb, var(--key-accent, #2b6cff) 42%, transparent), color-mix(in srgb, var(--key-accent2, #7aa2ff) 28%, transparent));
+}
+.deck-root[data-capstyle="glass"] .deck-key.is-empty {
+  opacity: 1; background: rgba(255, 255, 255, .02);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), inset 0 1.5px 1px -.5px rgba(255, 255, 255, .16);
+}
+.deck-root[data-capstyle="glass"] .deck-key.is-empty::before { display: none; }
+
+/* A picture or a live card fills the key: it takes the place of the colour, never of the edge. */
+.deck-root:is([data-capstyle="glass"], [data-capstyle="neon"]) .deck-key.has-card:has(> :is(.is-music, .is-obs)) { background: #090c12; }
+
+/* ── Pressed: what each one does under a finger ── */
+.deck-root[data-capstyle="lcd"] .deck-key:is(:active, .is-pressed) {
+  transform: translateY(2px) scale(.965); filter: brightness(1.12);
+  box-shadow: 0 0 0 1px #000, 0 1px 2px rgba(0, 0, 0, .7), inset 0 0 0 1px #000, inset 0 4px 9px rgba(0, 0, 0, .8);
+}
+.deck-root[data-capstyle="flat"] .deck-key:is(:active, .is-pressed) { transform: scale(.95); filter: brightness(.84); box-shadow: none; }
+.deck-root[data-capstyle="neon"] .deck-key:is(:active, .is-pressed) { transform: scale(.95); filter: brightness(1.35); }
+.deck-root[data-capstyle="glass"] .deck-key:is(:active, .is-pressed) { transform: translateY(2px) scale(.96); filter: brightness(1.18); }
+
+/* ── A place to add a key, while the Deck is edited ── */
+.deck-root:is([data-capstyle="lcd"], [data-capstyle="flat"], [data-capstyle="neon"], [data-capstyle="glass"]) .deck-key.is-add {
+  background: rgba(var(--accent-rgb, 43, 108, 255), .07); border: 0;
+  box-shadow: inset 0 0 0 1.5px rgba(var(--accent-rgb, 43, 108, 255), .45);
+  color: color-mix(in srgb, var(--accent, #7aa2ff) 75%, #fff);
+}
+.deck-root .deck-key.is-add.is-empty::before { display: none; }

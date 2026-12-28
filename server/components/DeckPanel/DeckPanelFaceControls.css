@@ -17,9 +17,6 @@
 .deck-ed-range { flex: 1; accent-color: var(--accent, #2b6cff); min-width: 0; }
 .deck-ed-autotint { align-self: flex-start; }
 
-/* Bold toggle sits with the label-size segment; a serif "B" reads as weight. */
-.deck-ed-boldbtn { font-weight: 800; font-family: Georgia, 'Times New Roman', serif; min-width: 38px; }
-
 /* ── Live key preview: leads the side rail — always in view while editing,
    on every screen (the old floating preview vanished under 760px, i.e. on the
    Xeneon itself). The cap scales with the viewport so short screens still fit. */
@@ -49,21 +46,15 @@
 .deck-ed-pane[data-face="on"] > .deck-ed-off-face,
 .deck-ed-pane[data-face="off"] > .deck-ed-on-face { display: none; }
 /* A cycle key's further state: only the state picker and that state's cards. */
-.deck-ed-pane[data-face="cycle"] > :not(.deck-ed-faceseg):not(.deck-ed-cycleface) { display: none; }
-.deck-ed-faceseg { margin-bottom: 16px; }
+.deck-ed-pane[data-face="cycle"] > :not(.deck-ed-facerow):not(.deck-ed-cycleface) { display: none; }
+.deck-ed-faceseg { margin-bottom: 0; }
 .deck-ed-faceseg .deck-ed-segbtn { min-width: 64px; }
 /* Word segments that do not fit one row (fit-row.js sets data-fit) become an
    even grid: two equal columns, an odd last button across the row. Never a
    ragged wrap with buttons of random widths. */
 .deck-ed-seg-text .deck-ed-segbtn { overflow: hidden; text-overflow: ellipsis; }
 .deck-ed-seg-text[data-fit="1"], .deck-ed-seg-text[data-fit="2"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.deck-ed-seg-text:is([data-fit="1"]:not(.deck-ed-modeseg, .deck-ed-faceseg), [data-fit="2"]) > .deck-ed-segbtn:last-child:nth-child(odd) { grid-column: 1 / -1; }
-/* Behaviour: five choices in one row; when they do not fit, three over two
-   (each row filled edge to edge), then the two-column grid above. */
-.deck-ed-modeseg .deck-ed-segbtn { min-height: 40px; height: auto; padding: 4px 10px; line-height: 1.2; }
-.deck-ed-modeseg[data-fit="1"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.deck-ed-modeseg[data-fit="1"] > .deck-ed-segbtn { grid-column: span 2; }
-.deck-ed-modeseg[data-fit="1"] > .deck-ed-segbtn:nth-child(n+4) { grid-column: span 3; }
+.deck-ed-seg-text:is([data-fit="1"]:not(.deck-ed-faceseg), [data-fit="2"]) > .deck-ed-segbtn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* Cycle faces (up to eight): equal cells in rows of four when one row is too narrow. */
 .deck-ed-faceseg[data-fit="1"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .deck-ed-numpair { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0 14px; }
@@ -82,8 +73,8 @@
 
 /* On tab: what lights the key, in one line at the top. */
 .deck-ed-statesum {
-  margin-bottom: 16px; padding: 10px 12px; border-radius: var(--radius-control, 10px);
-  font-size: 14px; line-height: 1.4; background: var(--ded-well);
+  margin-bottom: 16px; padding-left: 12px; border-left: 3px solid var(--ded-line);
+  font-size: 14px; line-height: 1.4;
 }
 .deck-ed-statesum.is-idle { color: var(--color-warn, #f5b14c); }
 /* Follow the state the action brings, or keep one face: set apart from the fields under it. */

@@ -120,7 +120,7 @@ test('the live badge and the strip it reserves grow with the cap together', () =
 
 test('the comic cap style scales its icon bubble too', () => {
   const comic = readFileSync(join(__dirname, '..', 'styles', 'themes-comic.css'), 'utf8');
-  const m = /\.deck-root\[data-capstyle="vivid"\] \.deck-key:not\(\.has-image\):not\(\.is-slider\) \.deck-ico \{([\s\S]*?)\}/.exec(comic);
+  const m = /\.deck-root\[data-capstyle="vivid"\] \.deck-key:not\(\.has-image, \.is-slider, \.has-card\) \.deck-ico \{([\s\S]*?)\}/.exec(comic);
   assert.ok(m, 'the comic icon bubble rule is gone');
   assert.match(m[1], /width: calc\(max\(34px, 46%\) \* var\(--ico-scale, 1\)\);/, 'scales with the cap and with the S/M/L preset');
   assert.ok(!/clamp\(34px/.test(m[1]), 'the comic bubble is back on a ceiling');
@@ -131,7 +131,7 @@ test('the comic cap style scales its icon bubble too', () => {
 // icon. The key's own tint has to reach the bubble through a variable instead.
 test('the comic icon bubble honours the key icon colour', () => {
   const comic = readFileSync(join(__dirname, '..', 'styles', 'themes-comic.css'), 'utf8');
-  const m = /\.deck-root\[data-capstyle="vivid"\] \.deck-key:not\(\.has-image\):not\(\.is-slider\) \.deck-ico \{([\s\S]*?)\}/.exec(comic);
+  const m = /\.deck-root\[data-capstyle="vivid"\] \.deck-key:not\(\.has-image, \.is-slider, \.has-card\) \.deck-ico \{([\s\S]*?)\}/.exec(comic);
   assert.ok(m, 'the comic icon bubble rule is gone');
   assert.match(m[1], /color: var\(--key-icon-color, var\(--comic-ink\)\) !important;/,
     'the bubble falls back to ink only when the key has no colour of its own');

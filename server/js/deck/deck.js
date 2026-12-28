@@ -64,7 +64,10 @@
 
   const { THEME_ACCENT, renderKey } = window.DeckKeyCap({ paintLiveFace, mountCard });
 
-  const { buildTools } = window.DeckEditTools({ saveConfig, render, openDeckStyleModal });
+  const lookCards = window.DeckLookCards({ el, tr });
+  const {
+    buildTools,
+  } = window.DeckEditTools({ saveConfig, render, openDeckStyleModal, showDeckToast });
 
   const {
     buildDeckStylePreview,
@@ -98,14 +101,13 @@
     writeDirty(map);
     queueDeckFlush();
   }
-  function saveConfig(instanceId, config) {
+  function saveConfig(instanceId, config, byHand) {   // byHand: the profile whose grid was just chosen
     // Was the grid the user just edited an auto-fit OVERRIDE — a render-only reshape
     // of this instance's canonical grid to fit THIS tile? If so, its column/row count
     // is a per-tile artifact, not a user choice, so we fold the edit back onto the
     // instance's own canonical grid: reshapeDeckConfig preserves linear slot order,
-    // so the edited key keeps its position and the saved grid never drifts. The manual
-    // cols/rows steppers only exist with auto-fit OFF (no override present), so a
-    // deliberate grid change still passes straight through.
+    // so the edited key keeps its position and the saved grid never drifts. A grid chosen
+    // by hand (`byHand`) passes straight through.
     const hadFitOverride = displayConfigs.has(instanceId);
     const M = window.DeckModel;
     let cfg = M.normalizeDeckConfig(config);
@@ -125,7 +127,7 @@
     if (hadFitOverride) {
       // Grid shape is per-profile: fold each profile back onto ITS canonical shape.
       const prev = window.DeckStore.instanceConfig(M, all, instanceId);
-      cfg = M.foldDeckGrids(cfg, prev);
+      cfg = M.foldDeckGrids(cfg, prev, byHand);
     }
     // Each Deck owns its full config (grid + profiles + keys + view prefs); writing
     // it under the instance's own key keeps decks independent — editing one never
@@ -1065,26 +1067,6 @@
       previewHost.replaceChildren(buildDeckStylePreview(M.setProfileLook(getConfig(instanceId), targetProfile, patch), targetProfile));
     };
 
-    // Segmented enum pick — updates the active button locally, no rebuild.
-    const seg = (capKey, capFb, field, values, decorate) => {
-      const cfg = getLook();
-      const grp = el('div', 'deck-style-grp');
-      grp.appendChild(el('span', 'deck-style-cap', tr(capKey, capFb)));
-      const s = el('div', 'deck-seg');
-      values.forEach((val) => {
-        const b = el('button', cfg[field] === val ? 'active' : ''); b.type = 'button';
-        decorate(b, val);
-        b.addEventListener('click', () => {
-          if (getLook()[field] === val) return;
-          s.querySelectorAll('button').forEach((x) => x.classList.remove('active'));
-          b.classList.add('active');
-          saveRender({ [field]: val });
-        });
-        s.appendChild(b);
-      });
-      grp.appendChild(s);
-      return grp;
-    };
     // Continuous 0-100 slider. Unlike the colour pickers this does NOT rebuild the
     // preview on every tick: the value is a single custom property, so a live drag
     // re-stamps it on the root already on screen. The preview holds real key caps,
@@ -1108,17 +1090,10 @@
       grp.append(rng, out);
       return grp;
     };
-    // Compact on/off switch (role=switch) used in place of bare checkboxes.
+    // The same row as every other switch here, that remembers where it is.
     const toggle = (labelKey, labelFb, on, onChange) => {
-      const b = el('button', 'deck-style-toggle'); b.type = 'button';
-      b.setAttribute('role', 'switch');
-      b.setAttribute('aria-label', tr(labelKey, labelFb));
-      b.appendChild(el('span', 'deck-ed-switch'));
       let state = !!on;
-      const paint = () => b.setAttribute('aria-checked', state ? 'true' : 'false');
-      b.addEventListener('click', () => { state = !state; paint(); onChange(state); });
-      paint();
-      return { el: b, get: () => state };
+      return { el: switchRow(labelKey, labelFb, state, (now) => { state = now; onChange(now); }), get: () => state };
     };
     const colorInput = (value) => {
       const c = el('input'); c.type = 'color'; c.className = 'deck-decor-swatch'; c.value = value;
@@ -1130,7 +1105,6 @@
     // saves (persist=true, on toggle/release).
     const gradPick = (getGrad, applyGrad) => {
       const grp = el('div', 'deck-style-grp');
-      grp.appendChild(el('span', 'deck-style-cap', tr('decor_gradient', 'Gradiente')));
       const g = getGrad() || {};
       const c1 = colorInput(g.c1 || '#1ed760');
       const c2 = colorInput(g.c2 || '#101216');
@@ -1197,21 +1171,7 @@
     // Controls
     const cfg0 = getLook();
     const body = el('div', 'deck-style-body');
-    const SHAPE_SVG = {
-      rounded: '<svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="3.5"/></svg>',
-      square: '<svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/></svg>',
-      circle: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/></svg>',
-    };
-    body.appendChild(el('div', 'deck-style-subhead deck-style-subhead-first', tr('deck_style_keys', 'Tasti')));
-    body.appendChild(seg('deck_capstyle', 'Tema', 'capStyle', M.CAP_STYLES || ['lcd', 'flat', 'neon', 'glass', 'vivid'],
-      (b, v) => { b.textContent = tr('deck_capstyle_' + v, v.toUpperCase()); }));
-    body.appendChild(seg('deck_shape', 'Forma', 'keyShape', M.KEY_SHAPES || ['rounded', 'square', 'circle'],
-      (b, v) => { b.innerHTML = SHAPE_SVG[v] || ''; b.title = tr('deck_shape_' + v, v); }));
-    body.appendChild(seg('deck_plate', 'Base', 'plate', M.PLATE_STYLES || ['graphite', 'carbon', 'steel', 'midnight', 'glass', 'theme', 'none'],
-      (b, v) => { b.textContent = tr('deck_plate_' + v, v); }));
-    // Lets the dashboard show through the body and the key well, so the caps can
-    // read as floating. The caps stay opaque on purpose — a translucent cap loses
-    // its label over a bright wallpaper.
+    body.append(...lookCards.build(getLook, saveRender));
     const themeBox = el('div', 'deck-ed-switches');
     themeBox.appendChild(switchRow('deck_style_themecolors', 'Usa i colori del tema', cfg0.themeColors, (on) => saveRender({ themeColors: on })));
     body.appendChild(themeBox);
@@ -1220,6 +1180,7 @@
       const root = previewHost.querySelector('.deck-root');
       if (root) stampDeckAlpha(root, Object.assign({}, getLook(), { transparency: v }));
     }));
+    body.appendChild(el('div', 'deck-style-hint', tr('deck_transparency_hint', '')));
     // On/off cues for the whole deck: every key that follows a state gets them,
     // on top of whatever its own On look sets.
     body.appendChild(el('div', 'deck-style-subhead', tr('deck_style_lit', 'Tasti accesi')));
@@ -1245,7 +1206,6 @@
     // Music section
     body.appendChild(el('div', 'deck-style-subhead', tr('deck_decor_media', 'Musica')));
     const accGrp = el('div', 'deck-style-grp');
-    accGrp.appendChild(el('span', 'deck-style-cap', tr('deck_style_accent', 'Colore')));
     // A switch so the accent can be turned OFF again (a plain colour input can
     // never be "unset"); turning it off drops the tint from the strip.
     const acc = colorInput((cfg0.mediaStyle && cfg0.mediaStyle.accent) || '#1ed760');
@@ -1506,6 +1466,10 @@
     // display-only auto-fit). Ignored if the matched profile no longer exists.
     const shownProfile = (state.volatileProfile && cfg.profiles.some((p) => p.id === state.volatileProfile))
       ? state.volatileProfile : cfg.activeProfile;
+    if (state.editing && !state.asSaved) {   // kept for the display: the first change saves it
+      const own = window.DeckPageGrid.own(instanceId, cfg, { profileId: shownProfile, path: state.path, pageIndex: state.pageIndex });
+      if (own !== cfg) { saveConfigDisplay(instanceId, own); cfg = own; }
+    }
     const view = window.DeckModel.resolveView(cfg, {
       profileId: shownProfile, path: state.path, pageIndex: state.pageIndex,
     });
@@ -1568,11 +1532,8 @@
       bar.appendChild(el('span', 'deck-crumb', crumbLabel(cfg, state)));
     }
     bar.appendChild(el('span', 'deck-spacer'));
-    // Only when there is somewhere to page TO. The footer below already carries
-    // arrows and dots the moment a second page exists, so this readout was a
-    // duplicate then and, on a single-page deck, a badge that says nothing at
-    // all — "1 / 1", taking the same height as a control. Reported from a Xeneon
-    // Edge, where the bar is a real share of a short tile.
+    // Only when there is somewhere to page TO: "1 / 1" says nothing and takes the
+    // height of a control, a real share of a short tile (Xeneon Edge).
     if (view.pageCount > 1) {
       bar.appendChild(el('span', 'deck-index', (view.pageIndex + 1) + ' / ' + view.pageCount));
     }
@@ -1582,7 +1543,7 @@
     edit.innerHTML = state.editing ? DONE_SVG : EDIT_SVG;
     edit.title = state.editing ? tr('deck_style_done', 'Fatto') : tr('deck_edit_keys', 'Modifica i tasti');
     edit.setAttribute('aria-label', edit.title); if (state.editing) edit.append(edit.title);
-    edit.addEventListener('click', () => { state.editing = !state.editing; render(tile, instanceId); });
+    edit.addEventListener('click', () => { if (state.editing) displayConfigs.delete(instanceId); state.editing = !state.editing; render(tile, instanceId); });
     bar.appendChild(edit);
 
     // A touchscreen has no hover, and the Xeneon Edge is one. Tapping the faded
@@ -2710,7 +2671,7 @@
   }
 
   if (typeof window !== 'undefined') {
-    window.Deck = { runAction, openMacro, openSlot, render, renderAll, refreshStates, usesState, setScenePreview, setObsLaunching, updateMedia: applyDeckMedia, listProfiles, switchProfileByName, applyGenesisDeck, forgetInstance, listKeyPresets, saveKeyPreset, deleteKeyPreset, renderKeyPreview, onServerDeckRev, listDeckTargets, listAllDeckProfiles, getProfileTemplate, importSharedProfile, listImportedResources, removeImportedResources, onForegroundProcess, applyAiDeck, showView, hasKeys: (instanceId) => countConfigKeys(durableConfig(instanceId)) > 0, wellSize: wellContentSize, independentDecks: true };
+    window.Deck = { runAction, openMacro, openSlot, render, renderAll, refreshStates, usesState, setScenePreview, setObsLaunching, updateMedia: applyDeckMedia, listProfiles, switchProfileByName, applyGenesisDeck, forgetInstance, listKeyPresets, saveKeyPreset, deleteKeyPreset, renderKeyPreview, latchClass: (effect) => LATCH_CLS[effect], onServerDeckRev, listDeckTargets, listAllDeckProfiles, getProfileTemplate, importSharedProfile, listImportedResources, removeImportedResources, onForegroundProcess, applyAiDeck, showView, hasKeys: (instanceId) => countConfigKeys(durableConfig(instanceId)) > 0, wellSize: wellContentSize, independentDecks: true };
     // First paint from the fast local copy, then adopt the server copy (the source
     // of truth — restores keys after a WebView storage wipe). Any outbox entries
     // left from a previous session are flushed right away. Once the layout is up,

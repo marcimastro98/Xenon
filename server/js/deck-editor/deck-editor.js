@@ -3,10 +3,7 @@
 // it builds a raw key object and hands it back via opts.onSave(rawKey), or
 // opts.onDelete(). Caller (deck.js) persists + re-renders. window.DeckEditor.
 (function () {
-  const {
-    t, DECK_SWATCHES, addCustomSwatch, isCustomColor, swatchRow, field, section, switchRow, subRow,
-  } = window.DeckEditorFormRows;
-
+  const { t, swatchRow, field, section, switchRow, subRow } = window.DeckEditorFormRows;
 
   const { GRADIENT_PRESETS, gradientCss, darkenHex } = window.DeckEditorGradients;
 
@@ -117,7 +114,7 @@
     const exType = existing && existing.icon && existing.icon.type;
     const isImage = exType === 'image';
     const isBuiltin = exType === 'builtin';
-    let mode = isImage ? 'image' : isBuiltin ? 'builtin' : 'emoji';
+    let mode = isImage ? 'image' : (isBuiltin || !existing?.icon?.value) ? 'builtin' : 'emoji';
     let emojiVal = (!isImage && !isBuiltin && existing && existing.icon) ? (existing.icon.value || '') : '';
     let builtinVal = isBuiltin ? existing.icon.value : '';
     let imageVal = isImage ? existing.icon.value : '';
@@ -130,14 +127,20 @@
     lbl.className = 'deck-ed-label';
     lbl.setAttribute('data-i18n', 'deck_edit_icon');
     lbl.textContent = t('deck_edit_icon');
-    wrap.appendChild(lbl);
+    if (!glyphOnly) wrap.appendChild(lbl);   // there it sits in a card that has its own name
 
-    const seg = document.createElement('div'); seg.className = 'deck-ed-seg';
-    const bEmoji = document.createElement('button'); bEmoji.type = 'button'; bEmoji.className = 'deck-ed-segbtn deck-ed-segbtn-icon'; bEmoji.innerHTML = window.DeckEditorSize.SMILE; bEmoji.title = t('deck_icontab_emoji');
-    const bIcons = document.createElement('button'); bIcons.type = 'button'; bIcons.className = 'deck-ed-segbtn deck-ed-segbtn-icon'; bIcons.title = t('deck_icontab_icons');
-    if (window.DeckIcons) { const s = window.DeckIcons.el('star'); if (s) bIcons.appendChild(s); } else { bIcons.textContent = '◆'; }
-    const bImage = document.createElement('button'); bImage.type = 'button'; bImage.className = 'deck-ed-segbtn deck-ed-segbtn-icon'; bImage.append(window.DeckIcons.el('image')); bImage.title = t('deck_icontab_image');
-    seg.appendChild(bEmoji); seg.appendChild(bIcons); seg.appendChild(bImage); wrap.appendChild(seg);
+    const seg = document.createElement('div'); seg.className = 'deck-ed-seg deck-ed-seg-text deck-ed-icontabs';
+    const iconTab = (word, glyph) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'deck-ed-segbtn deck-ed-segbtn-icon';
+      if (typeof glyph === 'string') b.innerHTML = glyph; else if (glyph) b.append(glyph);
+      const name = document.createElement('span'); name.setAttribute('data-i18n', word); name.textContent = t(word);
+      b.append(name);
+      return b;
+    };
+    const bEmoji = iconTab('deck_icontab_emoji', window.DeckEditorSize.SMILE);
+    const bIcons = iconTab('deck_icontab_icons', window.DeckIcons.el('star'));
+    const bImage = iconTab('deck_icontab_image', window.DeckIcons.el('image'));
+    seg.append(bIcons, bEmoji, bImage); wrap.appendChild(seg);
 
     // "Use the app's own icon" — only shown for launch keys (open app / open Store
     // app). Fetches the exe's embedded icon or the UWP tile logo from the server
@@ -303,7 +306,8 @@
     sizeLbl.setAttribute('data-i18n', 'deck_edit_iconsize'); sizeLbl.textContent = t('deck_edit_iconsize');
     sizeField.appendChild(sizeLbl);
     const sizeSeg = document.createElement('div'); sizeSeg.className = 'deck-ed-seg deck-ed-seg-text';
-    [['sm', t('deck_keysize_sm')], ['md', t('deck_keysize_md')], ['lg', t('deck_keysize_lg')]].forEach(([v, lab]) => {
+    ['sm', 'md', 'lg'].forEach((v) => {
+      const lab = t('deck_label_size_' + v);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'deck-ed-segbtn'; b.textContent = lab;
       b.classList.toggle('active', iconSizeVal === v);
       b.addEventListener('click', () => {
@@ -387,6 +391,7 @@
     state.scenesPromise = null; state.sourcesPromise = null; state.appsPromise = null; state.runningAppsPromise = null; state.storeAppsPromise = null; state.audioDevicesPromise = null; state.captureMonitorsPromise = null; state.sbActionsPromise = null; state.sbCodeTriggersPromise = null; state.sbGlobalsPromise = null; state.discordChannelsPromise = null; state.discordSoundsPromise = null; state.haEntitiesPromise = null; state.wlChannelsPromise = null; state.wlStatePromise = null; state.vmStatePromise = null; state.lightDevicesPromise = null; state.sdkWidgetsPromise = null; state.signalRgbEffectsPromise = null;
     const DA = window.DeckActions;
     const DM = window.DeckModel;
+    const Choices = window.DeckEditorChoices;
     // Hard dependencies: bail cleanly (rather than throwing mid-build and leaving
     // an orphaned backdrop) if either module failed to load.
     if (!DA || !DM) { console.error('DeckEditor: DeckActions/DeckModel not loaded'); return; }
@@ -422,14 +427,14 @@
       { id: 'look', labelKey: 'deck_tab_look', pane: paneLook },
       { id: 'fx', labelKey: 'deck_tab_fx', pane: paneFx },
     ];
-    // A new key starts on Actions (assign what it does first); an existing key
-    // opens on Look (the common revisit). Rebuild-style reopens keep their tab.
-    let activeTab = (opts && opts.tab) || (existing ? 'look' : 'actions');
+    // Every key opens on what it does. Rebuild-style reopens keep their tab.
+    let activeTab = opts?.tab || 'actions';
     if (!TAB_DEFS.some((d) => d.id === activeTab)) activeTab = 'actions';
     const tabBtns = {};
     let titleSync = () => {};   // set once the faces exist; see inTitle below
     function showTab(id) {
       activeTab = id;
+      modal.dataset.tab = id;
       TAB_DEFS.forEach((d) => {
         tabBtns[d.id].classList.toggle('active', d.id === id);
         d.pane.style.display = d.id === id ? '' : 'none';
@@ -556,7 +561,8 @@
       });
       setFace(faceBtns[lookFace] ? lookFace : 'off');
     }
-    paneLook.append(sizeShow.el, faceSeg);
+    const faceRow = section('deck_face_which'); faceRow.classList.add('deck-ed-facerow'); faceRow.append(faceSeg);
+    paneLook.append(sizeShow.el, faceRow);
     // An On face nobody will ever see: say so, and point at where that is set.
     const faceNever = document.createElement('div'); faceNever.className = 'deck-ed-statesum is-idle deck-ed-on-face';
     const faceNeverTxt = document.createElement('div');
@@ -818,6 +824,9 @@
     liveNameIn.addEventListener('input', () => { liveName = liveNameIn.value.trim(); });
     liveNameWrap.appendChild(liveNameIn);
     fLive.appendChild(liveNameWrap);
+    const liveHint = document.createElement('div'); liveHint.className = 'deck-ed-hint';
+    liveHint.setAttribute('data-i18n', 'deck_live_hint'); liveHint.textContent = t('deck_live_hint');
+    fLive.appendChild(liveHint);
     function syncLive() {
       const v = selLive.value;
       liveSource = v === 'timer' ? 'timer' : (v.startsWith('sdk:') ? 'sdkState' : (v.startsWith('sensor:') ? 'sensor' : (v.startsWith('vitals:') ? 'vitals' : '')));
@@ -835,7 +844,7 @@
     let labelSizeVal = (existing && ['sm', 'lg'].includes(existing.labelSize)) ? existing.labelSize : 'md';
     let labelBoldVal = !!(existing && existing.labelBold);
     let labelColorVal = (existing && existing.labelColor) || '';
-    const fLabel = field('deck_edit_label'); fLabel.classList.add('deck-ed-off-face');
+    const fLabel = section('deck_edit_label'); fLabel.classList.add('deck-ed-off-face');
     const posSeg = document.createElement('div'); posSeg.className = 'deck-ed-seg deck-ed-seg-text';
     [['bottom', 'deck_label_pos_bottom'], ['top', 'deck_label_pos_top'], ['hidden', 'deck_label_pos_hidden']].forEach(([v, lk]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'deck-ed-segbtn';
@@ -847,77 +856,53 @@
       });
       posSeg.appendChild(b);
     });
-    fLabel.appendChild(posSeg);
-    const lsRow = document.createElement('div'); lsRow.className = 'deck-ed-seg deck-ed-seg-text deck-ed-subfield';
-    [['sm', t('deck_keysize_sm')], ['md', t('deck_keysize_md')], ['lg', t('deck_keysize_lg')]].forEach(([v, lab]) => {
-      // Scoped class so the size toggle only clears sibling size buttons — the Bold
-      // button shares this row but is an independent toggle.
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'deck-ed-segbtn deck-ed-lsize'; b.textContent = lab;
+    fLabel.appendChild(subRow('deck_label_place', posSeg));
+    const lsRow = document.createElement('div'); lsRow.className = 'deck-ed-seg deck-ed-seg-text';
+    ['sm', 'md', 'lg'].forEach((v) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'deck-ed-segbtn';
+      b.setAttribute('data-i18n', 'deck_label_size_' + v); b.textContent = t('deck_label_size_' + v);
       b.classList.toggle('active', labelSizeVal === v);
       b.addEventListener('click', () => {
         labelSizeVal = v;
-        lsRow.querySelectorAll('.deck-ed-lsize').forEach((x) => x.classList.toggle('active', x === b));
+        lsRow.querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
       });
       lsRow.appendChild(b);
     });
-    const boldBtn = document.createElement('button'); boldBtn.type = 'button'; boldBtn.className = 'deck-ed-segbtn deck-ed-boldbtn';
-    boldBtn.textContent = 'B'; boldBtn.title = t('deck_label_bold');
-    boldBtn.classList.toggle('active', labelBoldVal);
-    boldBtn.addEventListener('click', () => { labelBoldVal = !labelBoldVal; boldBtn.classList.toggle('active', labelBoldVal); });
-    lsRow.appendChild(boldBtn);
-    fLabel.appendChild(lsRow);
-    const labelColorRow = swatchRow(() => labelColorVal, (v) => { labelColorVal = v; });
-    const lcWrap = document.createElement('div'); lcWrap.className = 'deck-ed-subfield';
-    lcWrap.appendChild(labelColorRow.el);
-    fLabel.appendChild(lcWrap);
+    fLabel.append(
+      subRow('deck_label_size', lsRow),
+      switchRow('deck_label_bold', labelBoldVal, (on) => { labelBoldVal = on; }).el,
+      subRow('deck_ss_labelcolor', swatchRow(() => labelColorVal, (v) => { labelColorVal = v; }).el));
     // The label is part of how the key looks: it sits right under the icon.
     paneLook.insertBefore(fLabel, fColor);
 
     // Tap feedback: the effect the cap plays/holds when the key fires. Applies to any
     // key (action or folder); validated by normalizeKey on save.
     const PRESS_FX = (DM.PRESS_FX) || ['glow', 'press', 'stay', 'flash', 'off'];
-    const fPress = field('deck_edit_press');
-    const selPress = document.createElement('select'); selPress.className = 'deck-ed-input';
-    PRESS_FX.forEach((v) => { const o = document.createElement('option'); o.value = v; o.setAttribute('data-i18n', 'deck_press_' + v); o.textContent = t('deck_press_' + v); selPress.appendChild(o); });
-    selPress.value = (existing && PRESS_FX.includes(existing.press)) ? existing.press : 'glow';
-    fPress.appendChild(selPress); paneFx.appendChild(fPress);
-
-    // Effect colour (only the colour-bearing effects: glow, stay, flash). A preset
-    // palette like the accent picker; "none" leaves the effect on its default tint.
-    let pressColorTouched = !!(existing && existing.pressColor);
-    let pressColor = (existing && existing.pressColor) || '';
-    const fPressColor = field('deck_edit_presscolor'); fPressColor.classList.add('deck-ed-subfield');
-    const pcSwatches = document.createElement('div'); pcSwatches.className = 'deck-ed-swatches';
-    function markPressColor() {
-      const want = pressColorTouched ? pressColor : '';
-      pcSwatches.querySelectorAll('.deck-ed-swatch').forEach((s) => s.classList.toggle('sel', s.dataset.c === want));
-      if (pcCustom) pcCustom.classList.toggle('sel', pressColorTouched && isCustomColor(pressColor));
-    }
-    const pcNone = document.createElement('button');
-    pcNone.type = 'button'; pcNone.className = 'deck-ed-swatch deck-ed-swatch-none'; pcNone.dataset.c = ''; pcNone.innerHTML = window.DeckIcons.CLOSE_MARK; pcNone.title = '—';
-    pcNone.addEventListener('click', () => { pressColorTouched = false; pressColor = ''; markPressColor(); });
-    pcSwatches.appendChild(pcNone);
-    DECK_SWATCHES.forEach((c) => {
-      const s = document.createElement('button'); s.type = 'button'; s.className = 'deck-ed-swatch';
-      s.dataset.c = c; s.style.background = c; s.title = c;
-      s.addEventListener('click', () => { pressColor = c; pressColorTouched = true; markPressColor(); });
-      pcSwatches.appendChild(s);
+    const fPress = section('deck_edit_press');
+    let pressToTry = '';   // shown on the preview once, after it is drawn again
+    const selPress = Choices.build({
+      values: PRESS_FX, value: (existing && PRESS_FX.includes(existing.press)) ? existing.press : 'glow', label: 'deck_edit_press',
+      nameKey: (v) => 'deck_press_' + v, aboutKey: (v) => `deck_press_${v}_is`, onPick: (v) => { pressToTry = v; syncPressColor(); },
     });
-    const pcCustom = addCustomSwatch(pcSwatches, () => pressColor, (hex) => { pressColor = hex; pressColorTouched = true; markPressColor(); });
-    fPressColor.appendChild(pcSwatches); paneFx.appendChild(fPressColor);
-    markPressColor();
-    const PRESS_COLOR_FX = ['glow', 'stay', 'flash'];   // effects where a colour applies
+    const fxIntro = document.createElement('div'); fxIntro.className = 'deck-ed-hint deck-ed-intro';
+    fxIntro.setAttribute('data-i18n', 'deck_fx_intro'); fxIntro.textContent = t('deck_fx_intro');
+    // The colour of the effects that have one: glow, stay, flash. None leaves the effect's own.
+    let pressColor = existing?.pressColor || '';
+    const fPressColor = subRow('deck_edit_presscolor', swatchRow(() => pressColor, (v) => { pressColor = v; }).el);
+    fPress.append(selPress.el, fPressColor);
+    paneFx.append(fxIntro, fPress);
+    const PRESS_COLOR_FX = ['glow', 'stay', 'flash'];
     function syncPressColor() { fPressColor.style.display = PRESS_COLOR_FX.includes(selPress.value) ? '' : 'none'; }
-    selPress.addEventListener('change', syncPressColor);
     syncPressColor();
 
     // Ambient animation: an always-on cap motion (vs the tap feedback above).
     const KEY_ANIMS = DM.KEY_ANIMS || ['none', 'breathe', 'shift'];
-    const fAnim = field('deck_edit_anim');
-    const selAnim = document.createElement('select'); selAnim.className = 'deck-ed-input';
-    KEY_ANIMS.forEach((v) => { const o = document.createElement('option'); o.value = v; o.setAttribute('data-i18n', 'deck_anim_' + v); o.textContent = t('deck_anim_' + v); selAnim.appendChild(o); });
-    selAnim.value = (existing && KEY_ANIMS.includes(existing.anim)) ? existing.anim : 'none';
-    fAnim.appendChild(selAnim); paneFx.appendChild(fAnim);
+    const fAnim = section('deck_edit_anim');
+    const selAnim = Choices.build({
+      values: KEY_ANIMS, value: (existing && KEY_ANIMS.includes(existing.anim)) ? existing.anim : 'none', label: 'deck_edit_anim',
+      nameKey: (v) => 'deck_anim_' + v, aboutKey: (v) => `deck_anim_${v}_is`,
+    });
+    fAnim.appendChild(selAnim.el); paneFx.appendChild(fAnim);
 
     // ── The lit face: what changes while the key is on, in four cards that
     // mirror the Look tab (label, icon, background, then light and motion).
@@ -1011,14 +996,11 @@
     ssSwitches.appendChild(switchRow('deck_ss_ring', ssRingVal, (on) => { ssRingVal = on; }).el);
     ssSwitches.appendChild(switchRow('deck_dim_off', dimOffVal, (on) => { dimOffVal = on; }).el);
     fSsFx.appendChild(ssSwitches);
-    const selSsAnim = document.createElement('select'); selSsAnim.className = 'deck-ed-input';
-    DM.STATE_ANIMS.forEach((v) => {
-      const o = document.createElement('option'); o.value = v;
-      o.setAttribute('data-i18n', 'deck_ss_anim_' + v); o.textContent = t('deck_ss_anim_' + v);
-      selSsAnim.appendChild(o);
+    const selSsAnim = Choices.build({
+      values: DM.STATE_ANIMS, value: DM.STATE_ANIMS.includes(ssEx.anim) ? ssEx.anim : 'none', label: 'deck_ss_anim',
+      nameKey: (v) => 'deck_ss_anim_' + v, aboutKey: (v) => `deck_ss_anim_${v}_is`,
     });
-    selSsAnim.value = DM.STATE_ANIMS.includes(ssEx.anim) ? ssEx.anim : 'none';
-    fSsFx.appendChild(subRow('deck_ss_anim', selSsAnim));
+    fSsFx.appendChild(subRow('deck_ss_anim', selSsAnim.el));
     // The On face's cards (Look) and the On-only light and motion (Effects).
     const litSections = [ssHint, fSsLabel, fSsIcon, fSsBg];
 
@@ -1182,7 +1164,13 @@
     // What lights this key, in words, at the top of the On tab: the part that
     // used to be guesswork (a lit colour set, and no state that ever lights it).
     const stateSum = document.createElement('div'); stateSum.className = 'deck-ed-statesum';
-    paneState.appendChild(stateSum);
+    const stateIntro = document.createElement('div'); stateIntro.className = 'deck-ed-hint deck-ed-intro';
+    stateIntro.setAttribute('data-i18n', 'deck_state_intro'); stateIntro.textContent = t('deck_state_intro');
+    // A key that never lights is one press away from being one that does.
+    const stateSwitchBtn = document.createElement('button'); stateSwitchBtn.type = 'button'; stateSwitchBtn.className = 'deck-ed-btn deck-ed-stateswitch';
+    stateSwitchBtn.setAttribute('data-i18n', 'deck_look_make_switch'); stateSwitchBtn.textContent = t('deck_look_make_switch');
+    stateSwitchBtn.addEventListener('click', () => { behavior.setMode('switch'); schedulePreview(); });
+    paneState.append(stateIntro, stateSum, stateSwitchBtn);
     // Shown only when the action brings a state: its words say which one.
     const followRow = switchRow('deck_state_sum_follows', followAuto, (on) => { followAuto = on; updateStateSummary(); refreshLedDurDefault(); schedulePreview(); });
     // Its words are rebuilt with the source name, so the i18n pass must not reset them.
@@ -1227,6 +1215,9 @@
       stateSum.style.display = auto && followAuto ? 'none' : '';
       stateSum.classList.toggle('is-idle', !st && !ownSum && !single);
       faceNever.style.display = (!st && !ownSum) ? '' : 'none';
+      stateSwitchBtn.style.display = (!st && !ownSum && !auto) ? '' : 'none';
+      // How a lit key shows it: nothing to choose for one that never lights, or that steps in turn.
+      fSsFx.style.display = (mode !== 'cycle' && (st || ownSum)) ? '' : 'none';
     }
     // A switch: each tap turns the key on or off, the off tap with its own action.
     let toggleVal = behavior.mode() === 'switch';
@@ -1257,14 +1248,13 @@
       });
     }
 
-    const fKind = field('deck_edit_kind');
-    const selKind = document.createElement('select');
-    selKind.className = 'deck-ed-input';
-    [['action', 'deck_edit_kind_action'], ['folder', 'deck_edit_kind_folder'], ['slider', 'deck_edit_kind_slider']].forEach(([val, lk]) => {
-      const o = document.createElement('option'); o.value = val; o.setAttribute('data-i18n', lk); o.textContent = t(lk); selKind.appendChild(o);
+    const fKind = section('deck_edit_kind');
+    const KIND_ICONS = { action: 'button', folder: 'folder', slider: 'slider' };
+    const selKind = Choices.build({
+      values: Object.keys(KIND_ICONS), value: existing && KIND_ICONS[existing.kind] ? existing.kind : 'action', label: 'deck_edit_kind',
+      nameKey: (v) => 'deck_edit_kind_' + v, aboutKey: (v) => `deck_kind_${v}_is`, icon: (v) => KIND_ICONS[v], onPick: () => syncKind(),
     });
-    selKind.value = existing ? existing.kind : 'action';
-    fKind.appendChild(selKind); paneAction.appendChild(fKind);
+    fKind.appendChild(selKind.el);
 
     // ── Slider (touch fader) config: target + its per-target picker + direction.
     // Targets whose service isn't configured are gated like the action picker.
@@ -1289,7 +1279,7 @@
       audioDevicePickControl, runningAppPickControl,
     } = window.DeckEditorAppPick({ audioApps, audioDevices, claudeProjects, enhanceSelects, input, runningApps, storeApps, t });
 
-    const fSlider = field('deck_edit_slider');
+    const fSlider = section('deck_edit_slider');
     const sliderTargetSel = document.createElement('select'); sliderTargetSel.className = 'deck-ed-input';
     const SLIDER_TARGET_GATE = {
       volume: () => true,
@@ -1326,7 +1316,7 @@
     }
     sliderTargetSel.addEventListener('change', () => { sliderModel.target = sliderTargetSel.value; paintSliderParam(); });
     paintSliderParam();
-    const orientSeg = document.createElement('div'); orientSeg.className = 'deck-ed-seg deck-ed-seg-text deck-ed-subfield';
+    const orientSeg = document.createElement('div'); orientSeg.className = 'deck-ed-seg deck-ed-seg-text';
     [['v', 'deck_slider_vert'], ['h', 'deck_slider_horiz']].forEach(([v, lk]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'deck-ed-segbtn';
       b.setAttribute('data-i18n', lk); b.textContent = t(lk);
@@ -1337,8 +1327,7 @@
       });
       orientSeg.appendChild(b);
     });
-    fSlider.appendChild(orientSeg);
-    paneAction.appendChild(fSlider);
+    fSlider.appendChild(subRow('deck_slider_dir', orientSeg));
 
     // Key Logic: one action per trigger (tap / double / hold). The picker below
     // edits whichever trigger is active.
@@ -1357,34 +1346,38 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'deck-ed-trigbtn';
       const nm = document.createElement('span'); nm.className = 'deck-ed-trigname';
       nm.setAttribute('data-i18n', 'deck_trigger_' + tr); nm.textContent = t('deck_trigger_' + tr);
-      const ac = document.createElement('span'); ac.className = 'deck-ed-trigact';  // shows the assigned action, or "—"
+      const ac = document.createElement('span'); ac.className = 'deck-ed-trigact';  // shows the assigned action, or "Nothing"
       b.appendChild(nm); b.appendChild(ac);
       b.addEventListener('click', () => { activeTrig = tr; renderSteps(); markActive(); });
       segTrig.appendChild(b); trigBtns[tr] = b;
     });
     fTrig.appendChild(segTrig);
-    paneAction.appendChild(behavior.el);
-    paneAction.appendChild(fTrig);
+    const trigHint = document.createElement('div'); trigHint.className = 'deck-ed-hint';
+    trigHint.setAttribute('data-i18n', 'deck_triggers_hint'); trigHint.textContent = t('deck_triggers_hint');
+    fTrig.appendChild(trigHint);
 
-    const fAction = field('deck_edit_action');
+    const fAction = section('deck_edit_action');
     const stepsHost = document.createElement('div');
     stepsHost.className = 'deck-ed-steps';
-    fAction.appendChild(stepsHost); paneAction.appendChild(fAction);
+    fAction.appendChild(stepsHost);
+    // What it does first, then how it is used; what kind of key it is comes last, few change it.
+    paneAction.append(fTrig, fAction, fSlider, behavior.el, fKind);
 
     // Confirm: the first tap only arms the key ("Tap again"), for keys that are
     // costly to hit by mistake.
     let confirmVal = !!(existing && existing.confirm);
     const fConfirm = section('deck_confirm_title');
     fConfirm.appendChild(switchRow('deck_confirm_label', confirmVal, (on) => { confirmVal = on; }).el);
-    paneAction.appendChild(fConfirm);
 
     // A keyboard shortcut that runs this key's tap from anywhere on the PC.
     const shortcut = window.DeckEditorShortcut.buildCard({ t, section }, existing);
-    paneAction.appendChild(shortcut.el);
 
     // The same key as a small button that stays on the screen.
     const onScreen = window.DeckEditorPlace.buildCard({ t, section }, existing, state.serverCaps);
-    if (onScreen) paneAction.appendChild(onScreen);
+    // A macro from the Xenon menu lives by its shortcut: there it is in view, elsewhere it is folded.
+    const more = Choices.fold('deck_more_title', 'deck_more_hint', [fConfirm, shortcut.el, onScreen], confirmVal || existing?.shortcut);
+    if (opts?.simple) paneAction.append(fConfirm, shortcut.el, ...(onScreen ? [onScreen] : []));
+    else paneAction.append(more.el);
 
     [fKind, behavior.el, fTrig, fConfirm].forEach((n) => n.classList.add('deck-ed-advanced'));
     if (opts && opts.simple) {
@@ -1401,50 +1394,41 @@
 
     // ── LED reaction: an optional lighting consequence attached to THIS key. ──
     const existingLight = existing && existing.light;
-    const fLight = field('deck_light_title');
-    const lightModes = ['none', 'color', 'coloreffect'];
-    let lightModeVal = !existingLight ? 'none' : (existingLight.style && existingLight.style !== 'solid' ? 'coloreffect' : 'color');
-    const selLightMode = document.createElement('select'); selLightMode.className = 'deck-ed-input';
-    lightModes.forEach((m) => { const o = document.createElement('option'); o.value = m; o.setAttribute('data-i18n', 'deck_light_' + m); o.textContent = t('deck_light_' + m); selLightMode.appendChild(o); });
-    selLightMode.value = lightModeVal;
-    fLight.appendChild(selLightMode);
+    const fLight = section('deck_light_title');
+    const selLightMode = Choices.build({
+      values: ['none', 'color', 'coloreffect'], label: 'deck_light_title',
+      value: !existingLight ? 'none' : (existingLight.style && existingLight.style !== 'solid' ? 'coloreffect' : 'color'),
+      nameKey: (v) => 'deck_light_' + v, aboutKey: (v) => `deck_light_${v}_is`, onPick: () => syncLight(),
+    });
+    fLight.appendChild(selLightMode.el);
 
     let lightColor = (existingLight && existingLight.color) || '#ff3b30';
-    const lightSwatches = document.createElement('div'); lightSwatches.className = 'deck-ed-swatches';
-    function markLightSwatch() {
-      lightSwatches.querySelectorAll('.deck-ed-swatch').forEach((s) => s.classList.toggle('sel', s.dataset.c === lightColor));
-      if (lightCustom) lightCustom.classList.toggle('sel', isCustomColor(lightColor));
-    }
-    DECK_SWATCHES.forEach((c) => {
-      const s = document.createElement('button'); s.type = 'button'; s.className = 'deck-ed-swatch'; s.dataset.c = c; s.style.background = c; s.title = c;
-      s.addEventListener('click', () => { lightColor = c; markLightSwatch(); });
-      lightSwatches.appendChild(s);
-    });
-    const lightCustom = addCustomSwatch(lightSwatches, () => lightColor, (hex) => { lightColor = hex; markLightSwatch(); });
+    const lightSwatches = swatchRow(() => lightColor, (v) => { lightColor = v; }, { allowNone: false }).el;
     fLight.appendChild(lightSwatches);
 
-    const fLightFx = document.createElement('div'); fLightFx.className = 'deck-ed-subfield';
     const selLightFx = document.createElement('select'); selLightFx.className = 'deck-ed-input';
     ['solid', 'breathing', 'cycle'].forEach((s) => { const o = document.createElement('option'); o.value = s; o.setAttribute('data-i18n', 'deck_lightfx_' + s); o.textContent = t('deck_lightfx_' + s); selLightFx.appendChild(o); });
     selLightFx.value = (existingLight && ['solid', 'breathing', 'cycle'].includes(existingLight.style)) ? existingLight.style : 'breathing';
-    fLightFx.appendChild(selLightFx); fLight.appendChild(fLightFx);
+    const fLightFx = subRow('deck_lightfx', selLightFx);
+    fLight.appendChild(fLightFx);
 
     const fLightDur = document.createElement('div'); fLightDur.className = 'deck-ed-subfield';
-    const selLightDur = document.createElement('select'); selLightDur.className = 'deck-ed-input';
-    [['press', 'deck_light_oneshot'], ['state', 'deck_light_state']].forEach(([v, lk]) => { const o = document.createElement('option'); o.value = v; o.setAttribute('data-i18n', lk); o.textContent = t(lk); selLightDur.appendChild(o); });
+    let durTouched = false;
+    const selLightDur = Choices.build({
+      values: ['press', 'state'], value: 'press', label: 'deck_light_title',
+      nameKey: (v) => (v === 'state' ? 'deck_light_state' : 'deck_light_oneshot'), onPick: () => { durTouched = true; },
+    });
     // Smart default: a brand-new reaction on a toggle-with-state key (OBS record/
     // stream, mic/speaker mute, OBS scene) defaults to "follows state" — which
     // auto-reverts on the second press — instead of the fire-and-forget one-shot.
     selLightDur.value = existingLight ? (existingLight.when === 'state' ? 'state' : 'press') : (effectiveKeyState() ? 'state' : 'press');
-    let durTouched = false;
-    selLightDur.addEventListener('change', () => { durTouched = true; });
     // Re-apply the smart default when the action changes — until the user picks a
     // duration by hand, or when editing a reaction that already has a saved choice.
     function refreshLedDurDefault() {
       if (existingLight || durTouched) return;
       selLightDur.value = (effectiveKeyState() || toggleVal) ? 'state' : 'press';
     }
-    fLightDur.appendChild(selLightDur); fLight.appendChild(fLightDur);
+    fLightDur.appendChild(selLightDur.el); fLight.appendChild(fLightDur);
 
     const lightHint = document.createElement('div'); lightHint.className = 'deck-ed-hint';
     lightHint.setAttribute('data-i18n', 'deck_light_hint'); lightHint.textContent = t('deck_light_hint');
@@ -1457,9 +1441,7 @@
       fLightFx.style.display = m === 'coloreffect' ? '' : 'none';
       fLightDur.style.display = showColor ? '' : 'none';
       lightHint.style.display = showColor ? '' : 'none';
-      markLightSwatch();
     }
-    selLightMode.addEventListener('change', syncLight);
     syncLight();
     paneFx.appendChild(fLight);
 
@@ -1505,7 +1487,6 @@
     }
     syncSbState();
     // Visibility (SB configured AND kind=action) is owned by syncKind() below.
-    paneState.appendChild(fSbState);
 
     // ── Reflect a WIDGET state (SDK packages): same idea as the Streamer.bot
     // binding, fed by states installed widget packages publish over the bridge.
@@ -1547,7 +1528,6 @@
     }).catch(() => {});
     syncSdkState();
     // Visibility (states available AND kind=action) is owned by syncKind() below.
-    paneState.appendChild(fSdkState);
 
     // ── Reflect a SCRIPT state: no service to configure — any local script can
     // POST /state/set, so the field is always offered on action keys. The name is
@@ -1585,10 +1565,11 @@
     }
     syncScriptState();
     // Visibility (kind=action) is owned by syncKind() below.
-    paneState.appendChild(fScriptState);
+    paneState.appendChild(fSsFx);
     paneState.appendChild(fLive);
+    const linked = Choices.fold('deck_link_title', 'deck_link_hint', [fSbState, fSdkState, fScriptState], sbStateName || sdkStateName || scriptStateName);
+    paneState.appendChild(linked.el);
     litSections.forEach((n) => { n.classList.add('deck-ed-on-face'); paneLook.appendChild(n); });
-    paneFx.appendChild(fSsFx);
 
     const { _ai, ACTION_ICONS, CATEGORY_ICONS, RECENT_ICON } = window.DeckEditorActionIcons();
     const { ACTION_CATEGORIES, LOCKED_HINTS, actionGateOk, actionsOf, pcOnlyActions, actionInfo, actionSelect, englishLabel, recentActions, rememberRecentAction } = window.DeckEditorActionList({ ACTION_ICONS, CATEGORY_ICONS, DA, RECENT_ICON, _ai, state, t });
@@ -1725,9 +1706,9 @@
         const row = document.createElement('div'); row.className = 'deck-ed-step';
         if (i > 0) {
           const dWrap = document.createElement('label'); dWrap.className = 'deck-ed-stepdelay';
-          const dLbl = document.createElement('span'); dLbl.className = 'deck-ed-label'; dLbl.setAttribute('data-i18n', 'deck_step_delay'); dLbl.textContent = t('deck_step_delay');
-          const dIn = input('number', step.delayMs); dIn.min = '0'; dIn.max = '10000';
-          dIn.addEventListener('input', () => { step.delayMs = DA.clampDelay(dIn.value); });
+          const dLbl = document.createElement('span'); dLbl.className = 'deck-ed-label'; dLbl.setAttribute('data-i18n', 'deck_step_wait'); dLbl.textContent = t('deck_step_wait');
+          const dIn = input('number', step.delayMs / 1000); dIn.min = '0'; dIn.max = '10'; dIn.step = '0.1'; dIn.inputMode = 'decimal';
+          dIn.addEventListener('input', () => { step.delayMs = DA.clampDelay(Number(dIn.value) * 1000); });
           dWrap.appendChild(dLbl); dWrap.appendChild(dIn); row.appendChild(dWrap);
         }
         const head = document.createElement('div'); head.className = 'deck-ed-step-head';
@@ -1741,7 +1722,8 @@
         down.addEventListener('click', () => { list.splice(i + 1, 0, list.splice(i, 1)[0]); renderSteps(); });
         const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'deck-ed-stepbtn danger'; rm.innerHTML = window.DeckIcons.CLOSE_MARK;
         rm.addEventListener('click', () => { list.splice(i, 1); renderSteps(); updateTrigLabels(); });
-        tools.appendChild(up); tools.appendChild(down); tools.appendChild(rm);
+        if (list.length > 1) tools.append(up, down);
+        tools.appendChild(rm);
         head.appendChild(tools); row.appendChild(head);
         // The chosen action says what it does, so a key never holds a mystery.
         const info = step.type ? actionInfo(step.type) : '';
@@ -1755,7 +1737,8 @@
         stepsHost.appendChild(row);
       });
       const add = document.createElement('button'); add.type = 'button'; add.className = 'deck-ed-addstep';
-      add.setAttribute('data-i18n', 'deck_add_action'); add.textContent = t('deck_add_action');
+      const addKey = list.length ? 'deck_add_action' : 'deck_add_first';
+      add.setAttribute('data-i18n', addKey); add.textContent = t(addKey);
       add.addEventListener('click', () => { list.push({ type: '', params: {}, delayMs: 0 }); renderSteps(); updateTrigLabels(); });
       stepsHost.appendChild(add);
       enhanceSelects(stepsHost);   // upgrade the freshly-built action/param dropdowns
@@ -1766,7 +1749,7 @@
     }
     function trigSummary(list) {
       const valid = list.filter((s) => s.type && DA.actionSpec(s.type));
-      if (!valid.length) return '—';
+      if (!valid.length) return t('deck_live_none');
       const first = t(DA.actionSpec(valid[0].type).labelKey);
       return valid.length > 1 ? first + ' +' + (valid.length - 1) : first;
     }
@@ -1810,19 +1793,19 @@
       // Alternate ON face: stateful action keys only (state is action-only too).
       // Only an action key can light up: the others have one face.
       litSections.forEach((n) => { n.style.display = isAction ? '' : 'none'; });
-      fSsFx.style.display = follows ? '' : 'none';
-      faceSeg.style.display = isAction ? '' : 'none';
+      faceRow.style.display = isAction ? '' : 'none';
       if (!isAction) setFace('off');
       // A key that acts while held cannot wait for a second tap.
       fConfirm.style.display = (isAction && mode !== 'momentary' && mode !== 'repeat') ? '' : 'none';
       // A shortcut runs the tap (or a momentary key's press): action keys only.
       shortcut.el.style.display = isAction ? '' : 'none';
+      if (onScreen) onScreen.style.display = isAction ? '' : 'none';
+      more.sync(); linked.sync();
       tabBtns.state.style.display = isAction ? '' : 'none';
       if (!isAction && activeTab === 'state') showTab('actions');
       // Live value badge: action keys only (normalizeKey drops it on folders).
       fLive.style.display = isAction ? '' : 'none';
     }
-    selKind.addEventListener('change', syncKind);
     syncKind();
 
     const actions = document.createElement('div');
@@ -1880,7 +1863,7 @@
       if (labelBoldVal) key.labelBold = true;
       if (labelColorVal) key.labelColor = labelColorVal;
       if (selAnim.value !== 'none') key.anim = selAnim.value;
-      if (pressColorTouched && pressColor) key.pressColor = pressColor;
+      if (pressColor) key.pressColor = pressColor;
       if (kind === 'action') {
         key.triggers = {};
         const shownTriggers = behavior.triggers();
@@ -2012,6 +1995,7 @@
         }
       } catch { node = null; }
       if (node) previewCap.replaceChildren(node);
+      if (pressToTry) { Choices.tryPress(previewCap, pressToTry); pressToTry = ''; }
     }
     // One face in the preview; tapping it opens that face in Look.
     function previewFig(raw, look, face, text, lk, renderOpts) {
@@ -2055,6 +2039,9 @@
     if (window.FitRow) backdrop.stopFitRows = window.FitRow.watchWithin(modal, '.deck-ed-seg-text', 1);
     if (typeof translateStatic === 'function') translateStatic(backdrop);
     enhanceSelects(modal);
+    // The pane keeps its fields on the line of the name and the tabs, whatever room its scrollbar takes.
+    const pane = TAB_DEFS.find((d) => d.id === activeTab).pane;
+    modal.style.setProperty('--ed-bar', `${pane.offsetWidth - pane.clientWidth}px`);
     updatePreview();
     pristine = JSON.stringify(collectKey(true));
     modal.tabIndex = -1;

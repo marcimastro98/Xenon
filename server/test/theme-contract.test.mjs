@@ -111,8 +111,8 @@ test('Vivid redraws only opted-in Deck profiles with paper-backed icon and label
   assert.match(deck, /\.deck-root\[data-capstyle="vivid"\]/);
   assert.doesNotMatch(deck, /:root\[data-style="comic"\]/, 'dashboard Comic must not force every Deck profile');
   assert.match(deck, /\.deck-device[\s\S]*var\(--deck-comic-board\)/);
-  assert.match(deck, /\.deck-key:not\(\.has-image\):not\(\.is-slider\) \.deck-ico/);
-  assert.match(deck, /\.deck-key \.deck-label[\s\S]*color:\s*var\(--comic-ink\)\s*!important/);
+  assert.match(deck, /\.deck-key:not\(\.has-image, \.is-slider, \.has-card\) \.deck-ico/);
+  assert.match(deck, /\.deck-key:not\(\.has-card\) \.deck-label \{[^}]*color: var\(--key-label-color, var\(--comic-ink\)\) !important/);
   assert.match(deck, /drop-shadow\(1px 0 0 var\(--comic-ink\)\)/);
   assert.match(deck, /drop-shadow\(-1px 0 0 var\(--comic-ink\)\)/);
   assert.match(deck, /\.deck-key\.has-accent[\s\S]*color-mix\(in srgb, var\(--key-accent/);

@@ -530,6 +530,7 @@ function normalizeProfile(raw, cols, rows, index) {
   // Redistribution marker: profiles that arrived via a share code are someone else's work and can't be
   // re-exported (never set on own profiles; sanitizeDeckProfile strips it on export, so codes never carry it).
   if (raw && raw.imported === true) prof.imported = true;
+  if (raw && raw.madeFor >= 0.05 && raw.madeFor <= 20) prof.madeFor = Math.round(raw.madeFor * 100) / 100;   // width / height of the tile it was arranged on (KeySize.drawn)
   if (raw && raw.flow === true) prof.flow = true;   // a starter Deck: its keys take each screen's shape (grid-fit.js)
   if (prof.imported && /^xi_[a-z0-9]{8,32}$/.test(String(raw && raw.installId || ''))) {
     prof.installId = String(raw.installId);
@@ -744,7 +745,7 @@ function profileOf(cfg, profileId) {
 function gridOf(config, profileId) {
   const cfg = config && config.version ? config : normalizeDeckConfig(config);
   const prof = profileOf(cfg, profileId);
-  return { cols: prof.cols, rows: prof.rows };
+  return { cols: prof.cols, rows: prof.rows, ...(prof.madeFor && { madeFor: prof.madeFor }) };
 }
 
 // Resize ONE profile's grid to cols×rows without ever dropping a placed key —
@@ -820,18 +821,18 @@ function fitDeckGrids(config, cols, rows, grow) {
   return normalizeDeckConfig(cfg);
 }
 
-// Fold a display-fitted config's grids back onto the canonical per-profile shapes
-// of `prev` (the durable config), { preserve } semantics — used by saveConfig so
-// an auto-fit override never drifts the saved grid. Profiles `prev` doesn't know
-// (just added on the fitted view) keep the shape they were created with. One clone.
-function foldDeckGrids(config, prev) {
+// Fold a display-fitted config's grids back onto the per-profile shapes of `prev` (the durable
+// config), { preserve } semantics, so an auto-fit never drifts the saved grid. Profiles `prev` doesn't know
+// (just added on the fitted view) keep the shape they were created with, and so do an arranged one,
+// which no fit ever touched, and the one whose grid was just chosen `byHand`. One clone.
+function foldDeckGrids(config, prev, byHand) {
   const src = config && config.version ? config : normalizeDeckConfig(config);
   const prevProfiles = (prev && Array.isArray(prev.profiles)) ? prev.profiles : [];
   // Cheap pre-check before the deep clone: folding is the exception (a live
   // display override whose shape actually differs), and this runs on every save.
   const stale = prevProfiles.filter(p => {
     const shown = src.profiles.find(x => x.id === p.id);
-    return shown && !isArranged(shown) && (shown.cols !== p.cols || shown.rows !== p.rows);
+    return shown && p.id !== byHand && !isArranged(shown) && !isArranged(p) && (shown.cols !== p.cols || shown.rows !== p.rows);
   });
   if (!stale.length) return src;
   const cfg = cloneConfig(src);
@@ -1348,8 +1349,7 @@ function cycleTriggerName(index) {
   return index > 0 ? 'cycle' + index : 'tap';
 }
 
-const PAGE_EDITS =
-  ((onPage && window.DeckPageEdits) || require('./page-edits.js'))({ KeySize, clampInt, cloneConfig, normalizeDeckConfig, reshapeDeckConfig, profileOf, folderAtPath, emptyPage });
+const PAGE_EDITS = ((onPage && window.DeckPageEdits) || require('./page-edits.js'))({ KeySize, clampInt, cloneConfig, normalizeDeckConfig, reshapeDeckConfig, profileOf, folderAtPath, emptyPage, eachFolderPage, DECK_MAX });
 
 const DECK_MODEL_API = { ...PAGE_EDITS, isArranged, recordingStates, toggleStateName, keyStateBinding, deckUsesState, keyTiming, keyRepeat, cycleIndexOf, cycleTriggerName, KEY_MODES, KEY_TRIGGERS, CYCLE_MAX, KEY_TIMING, KEY_REPEAT, AUTO_OFF_MAX_S, STATE_ANIMS, uniqueProfileName, normalizeStateIcon, normalizeDeckConfig, normalizeDeckWellImage, normalizeDeckMediaStyle, normalizeDeckLook, effectiveDeckLook, setProfileLook, resolveView, newKeyId, newProfileId, setActiveProfile, addProfile, renameProfile, removeProfile, getProfile, addProfileFromTemplate, cloneConfig, evaluateKeyState, gridForSize, gridOf, reshapeDeckConfig, fitDeckGrids, foldDeckGrids, keyStyleOf, applyStyleToPage, KEY_STYLE_FIELDS, KEY_SIZES, KEY_GAPS, DECK_STATE_SOURCES, DECK_LIVE_SOURCES, DECK_VITALS_METERS, DECK_SENSOR_METRICS, SLIDER_TARGETS, formatLiveValue, timersByLabel, sensorsFromSystem, batteriesByName, DECK_MIN, DECK_MAX, PRESS_FX, ICON_FITS, GRAD_DIRS, LABEL_POSITIONS, STYLE_SIZES, KEY_ANIMS, CAP_STYLES, KEY_SHAPES, PLATE_STYLES };
 if (typeof window !== 'undefined') {

@@ -120,7 +120,5 @@
     return w;
   }
 
-  window.DeckEditorFormRows = {
-    t, DECK_SWATCHES, addCustomSwatch, isCustomColor, swatchRow, field, section, switchRow, subRow,
-  };
+  window.DeckEditorFormRows = { t, swatchRow, field, section, switchRow, subRow };
 })();

@@ -5,6 +5,8 @@
 @container (max-height: 100px) and (max-aspect-ratio: 17/10) { :is(.is-music, .is-obs, .is-discord) .deck-card-sub { display: none; } }
 @container (max-height: 50px) { :is(.is-music, .is-discord, .is-clock, .is-weather, .is-timer) .deck-card-sub { display: none; } }
 @container (max-height: 30px) { .is-agenda .deck-card-sub { display: none; } }
+/* No room for a second line: one line that ends well, never half of the next. */
+@container (max-height: 46px) { .is-agenda.is-quiet .deck-card-event > b { white-space: nowrap; } }
 
 /* ── Music and OBS: then the title, and the picture says it ── */
 @container (max-width: 80px) or ((max-height: 60px) and (max-aspect-ratio: 17/10)) { :is(.is-music, .is-obs, .is-discord) .deck-card-words, .is-obs .deck-card-title { display: none; } }

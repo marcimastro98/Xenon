@@ -1,0 +1,57 @@
+/* A key that is on, in each material (Studio has its own in DeckPanelStudio.css): a key that follows a
+   state is unlit until the state is on, then it lights in its lit colour (--key-on). */
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-on {
+  --lit: var(--key-on, var(--accent, #7aa2ff));
+  --lamp: color-mix(in oklab, var(--lit) 78%, #10131a);
+}
+@supports (color: oklch(from red l c h)) {   /* white words read on any colour */
+  .deck-root:not([data-capstyle="studio"]) .deck-key.is-on { --lamp: oklch(from var(--lit) min(l, .52) c h); }
+}
+
+/* LCD: the backlight comes up. */
+.deck-root[data-capstyle="lcd"] .deck-key.is-stateful.has-accent:not(.is-on, .has-gradient, .has-card) {
+  --glow: #2a2f3a;
+  --screen: radial-gradient(120% 100% at 50% 8%, color-mix(in oklab, var(--key-accent) 30%, #10131a), color-mix(in oklab, var(--key-accent) 13%, #0b0d12) 85%);
+}
+.deck-root[data-capstyle="lcd"] .deck-key.is-on:not(.has-card) {
+  --glow: var(--lit);
+  --screen: radial-gradient(85% 60% at 50% 22%, color-mix(in oklab, var(--lamp) 86%, #fff), var(--lamp) 85%);
+  box-shadow: 0 0 0 1px #000, 0 5px 9px 1px rgba(0, 0, 0, .6), 0 0 18px 1px color-mix(in srgb, var(--lit) 55%, transparent), inset 0 0 0 1px #000, inset 0 0 10px rgba(255, 255, 255, .22);
+}
+
+/* Flat: the full colour, with a white line inside its edge. */
+.deck-root[data-capstyle="flat"] .deck-key.is-stateful.has-accent:not(.is-on, .has-gradient, .has-card) { --paint: color-mix(in oklab, var(--key-accent) 24%, #22262f); }
+.deck-root[data-capstyle="flat"] .deck-key.is-on:not(.has-card) {
+  --paint: var(--lamp);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .5), inset 0 0 0 clamp(2px, calc(var(--deck-cell, 76px) * .03), 4px) rgba(255, 255, 255, .88);
+}
+
+/* Neon: no power, a grey tube; then the gas burns and lights the key behind it. */
+.deck-root[data-capstyle="neon"] .deck-key.is-stateful:not(.is-on, .has-card) { color: #aab2c2; }
+.deck-root[data-capstyle="neon"] .deck-key.is-stateful:not(.is-on, .has-card)::before {
+  border-color: color-mix(in oklab, var(--neon) 26%, #4b515e);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .16), 0 1px 1px rgba(255, 255, 255, .1);
+}
+.deck-root[data-capstyle="neon"] .deck-key.is-stateful:not(.is-on, .has-card) :is(.deck-ico, .deck-label) { filter: none; }
+.deck-root[data-capstyle="neon"] .deck-key.is-on:not(.has-card) {
+  --neon: var(--lit); color: #fff;
+  background: radial-gradient(80% 80% at 50% 50%, color-mix(in srgb, var(--lit) 44%, transparent), color-mix(in srgb, var(--lit) 14%, transparent)), #07080c;
+  box-shadow: 0 0 0 1px #000, 0 4px 10px rgba(0, 0, 0, .6), 0 0 18px 1px color-mix(in srgb, var(--lit) 45%, transparent);
+}
+
+/* Glass: a lamp under the slab. */
+.deck-root[data-capstyle="glass"] .deck-key.is-stateful.has-accent:not(.is-on, .has-gradient, .has-card) { --stain: color-mix(in oklab, var(--key-accent) 34%, #aeb8cc); }
+.deck-root[data-capstyle="glass"] .deck-key.is-on:not(.has-card) {
+  --stain: var(--lit);
+  background:
+    radial-gradient(95% 34% at 50% 108%, color-mix(in oklab, var(--lit) 80%, #fff), transparent),
+    color-mix(in srgb, var(--lamp) 92%, #0b0d12);   /* the pool ends under the words */
+}
+
+/* Comic: rays burst from behind the drawing. */
+.deck-root[data-capstyle="vivid"] .deck-key.is-on:not(.has-card, .has-image) {
+  background:
+    repeating-conic-gradient(from 0deg at 50% 46%, color-mix(in srgb, var(--lit) 84%, #fff) 0 11.25deg, color-mix(in srgb, var(--comic-yellow) 82%, #fff) 11.25deg 22.5deg) !important;
+  box-shadow: 4px 4px 0 var(--comic-ink), inset 0 0 0 1px var(--comic-ink) !important;
+}
+.deck-root[data-capstyle="vivid"] .deck-key.is-on:not(.has-card)::before { display: none !important; }

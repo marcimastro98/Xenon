@@ -26,7 +26,7 @@
   -webkit-user-select: none; user-select: none; touch-action: pan-x; transition: background-color .15s ease, color .15s ease;
 }
 .deck-bar :is(.deck-tab, .deck-crumb-btn)::after { content: ''; position: absolute; inset: -8px 0; }
-.deck-bar .deck-tab { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; color: color-mix(in srgb, currentColor 68%, transparent); }
+.deck-bar .deck-tab { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; color: color-mix(in srgb, currentColor 80%, transparent); }
 .deck-bar .deck-crumb-btn { padding-right: 5px; font-weight: 650; background: color-mix(in srgb, currentColor 13%, transparent); }
 .deck-bar .deck-tab:hover { color: inherit; background: color-mix(in srgb, currentColor 8%, transparent); }
 .deck-bar .deck-crumb-btn:is(:hover, .is-open) { background: color-mix(in srgb, currentColor 20%, transparent); }

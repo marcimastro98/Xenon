@@ -85,7 +85,6 @@ test('the System tabs and the Deck segments are fit rows', () => {
   assert.ok(scripts.indexOf('grid/fit-row') > scripts.indexOf('i18n'), 'loaded after i18n');
   assert.ok(scripts.indexOf('grid/fit-row') < scripts.indexOf('dashboard-layout/dashboard-layout'), 'loaded before the copies of the System tile are made');
   assert.match(read('../js/dashboard-layout/dashboard-layout.js'), /if \(window\.FitRow\) window\.FitRow\.watchAll\(clone\);/);
-  assert.match(read('../js/deck/deck-editor-behavior.js'), /seg\.dataset\.fitLevels = '2';/);
   const ed = read('../js/deck-editor/deck-editor.js');
   assert.match(ed, /if \(window\.FitRow\) backdrop\.stopFitRows = window\.FitRow\.watchWithin\(modal, '\.deck-ed-seg-text', 1\);/);
   assert.match(ed, /if \(m\.stopFitRows\) m\.stopFitRows\(\);\n    m\.remove\(\);/, 'closing the editor stops its watcher');
@@ -97,7 +96,7 @@ test('each fit level has its look in CSS', () => {
   assert.match(sys, /\.system-tabs\[data-fit="1"\] \.sys-tab:not\(\.active\) > span,/, 'level 1: only the open tab keeps its name');
   assert.match(sys, /\.system-tabs\[data-fit="3"\] \.sys-uptime \{ display: none; \}/, 'level 3: the uptime steps aside');
   const deck = read('../components/DeckPanel/DeckPanel.css');
-  assert.match(deck, /\.deck-ed-modeseg\[data-fit="1"\] \{ grid-template-columns: repeat\(6, minmax\(0, 1fr\)\); \}/, 'behaviour: 3 + 2, even widths');
+  assert.match(read('../components/DeckPanel/DeckPanelChoices.css'), /\[data-count="5"\] > :nth-child\(n\+4\) \{ grid-column: span 3; \}/, 'behaviour on a phone: 3 + 2, even widths');
   assert.match(deck, /\.deck-ed-seg-text\[data-fit="1"\], \.deck-ed-seg-text\[data-fit="2"\] \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
 });
 

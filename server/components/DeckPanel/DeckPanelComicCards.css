@@ -1,0 +1,37 @@
+/* What a large key shows (DeckPanelLiveCards.css), printed: ink on paper, flat colours, no dark glass. */
+.deck-root[data-capstyle="vivid"] .deck-key.has-card { overflow: hidden; }
+.deck-root[data-capstyle="vivid"] .deck-card { color: var(--comic-ink); border-radius: 6px 10px 5px 9px / 9px 5px 10px 6px; }
+.deck-root[data-capstyle="vivid"] .deck-card :is(.deck-card-title, .deck-card-big, .deck-card-name) { font-family: var(--comic-display, "Bangers"), "Comic Sans MS", sans-serif; font-weight: 400; letter-spacing: .02em; }
+/* The slanted letters lean out of their box, which cuts what leaves it. */
+.deck-root[data-capstyle="vivid"] .deck-card :is(.deck-card-big, .deck-card-name) { padding-right: .16em; }
+.deck-root[data-capstyle="vivid"] .deck-card :is(.deck-card-sub, .deck-card-hour span) { opacity: 1; }
+.deck-root[data-capstyle="vivid"] .deck-card-track { background: var(--comic-paper-deep); box-shadow: 0 0 0 1.5px var(--comic-ink); }
+.deck-root[data-capstyle="vivid"] .deck-card-meter { background: var(--deck-comic-paper); --line: #2f78d6; }
+.deck-root[data-capstyle="vivid"] .deck-card.is-pc { gap: 2px; background: var(--comic-ink); }
+.deck-root[data-capstyle="vivid"] .deck-card-meter[data-metric^="gpu"] { --line: #2a9a5b; }
+.deck-root[data-capstyle="vivid"] .deck-card-meter[data-metric="ram"] { --line: #cf7f12; }
+.deck-root[data-capstyle="vivid"] .deck-card-meter.is-hot { --line: var(--comic-red); }
+.deck-root[data-capstyle="vivid"] .deck-card-meter.is-hot .deck-card-sub { color: #b3213f; }
+.deck-root[data-capstyle="vivid"] .deck-card-graph .line { stroke: var(--comic-ink); stroke-width: 2.5; opacity: 1; }
+.deck-root[data-capstyle="vivid"] .deck-card-graph .area { opacity: .72; }
+.deck-root[data-capstyle="vivid"] .deck-card.is-weather { background: var(--comic-dots), linear-gradient(180deg, var(--sky-a, #9cc4e8), var(--sky-b, #cfe3f2)); }
+.deck-root[data-capstyle="vivid"] .is-weather[data-sky="state-sun"] { --sky-a: #6fc3ee; --sky-b: #ffe28a; }
+.deck-root[data-capstyle="vivid"] .is-weather[data-sky="state-moon"] { --sky-a: #a9a4dd; --sky-b: #d8d0ee; }
+.deck-root[data-capstyle="vivid"] .is-weather:is([data-sky="state-rain"], [data-sky="state-storm"]) { --sky-a: #92aebf; --sky-b: #c4d3da; }
+.deck-root[data-capstyle="vivid"] .is-weather[data-sky="state-snow"] { --sky-a: #c5dcec; --sky-b: #f3f8fb; }
+.deck-root[data-capstyle="vivid"] .deck-card.is-discord { background: var(--comic-dots), #aab2fb; }
+.deck-root[data-capstyle="vivid"] .is-discord.is-muted .deck-card-sub { color: #a3132f; }
+.deck-root[data-capstyle="vivid"] .deck-card-person { color: #fff; box-shadow: 0 0 0 2px var(--comic-ink); }
+.deck-root[data-capstyle="vivid"] .deck-card-person.is-speaking { box-shadow: 0 0 0 2px var(--comic-ink), 0 0 0 5px #2fbf6b; }
+.deck-root[data-capstyle="vivid"] .deck-card.is-claude { background: var(--comic-dots), #f3b79c; }
+.deck-root[data-capstyle="vivid"] .deck-card.is-claude.is-waiting { background: var(--comic-dots), var(--comic-yellow); }
+.deck-root[data-capstyle="vivid"] .deck-card-limit { color: #7a3517; }
+.deck-root[data-capstyle="vivid"] .deck-card-limit b { color: var(--comic-ink); }
+.deck-root[data-capstyle="vivid"] .deck-card.is-home::before { background: var(--comic-yellow); }
+.deck-root[data-capstyle="vivid"] .deck-card.is-home.is-lit { color: var(--comic-ink); text-shadow: none; }
+/* Over a picture the words go on a strip of paper, as in a panel. */
+.deck-root[data-capstyle="vivid"] .deck-card:is(.is-music, .is-obs)::after { background: none; }
+.deck-root[data-capstyle="vivid"] .deck-card:is(.is-music, .is-obs) > .deck-card-foot { left: 0; right: 0; bottom: 0; padding: 7px var(--deck-pad) 8px; background: var(--deck-comic-paper); border-top: 2px solid var(--comic-ink); }
+.deck-root[data-capstyle="vivid"] .deck-card-btn.is-play { color: var(--comic-ink); background: var(--comic-yellow); box-shadow: 0 0 0 2px var(--comic-ink), 2px 3px 0 1px var(--comic-pencil); }
+.deck-root[data-capstyle="vivid"] .deck-card-pill { background: var(--comic-red); color: #fff; border: 1.5px solid var(--comic-ink); }
+.deck-root[data-capstyle="vivid"] .deck-card-pill.is-rec { background: var(--comic-paper); color: var(--comic-ink); }

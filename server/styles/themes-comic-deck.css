@@ -211,6 +211,12 @@
    black, then icons and captions get their own paper-backed contrast layer. */
 .deck-root[data-capstyle="vivid"] .deck-key {
   --comic-key-tilt: -.35deg;
+  /* Printer's dots, on two crossed rows, that grow towards the bottom of the key. */
+  --comic-dots:
+    radial-gradient(circle, color-mix(in srgb, var(--comic-ink) 20%, transparent) 0 .8px, transparent 1.1px) 0 0 / 7px 7px,
+    radial-gradient(circle, color-mix(in srgb, var(--comic-ink) 20%, transparent) 0 1.5px, transparent 1.8px) 3.5px 100% / 7px 7px repeat-x,
+    radial-gradient(circle, color-mix(in srgb, var(--comic-ink) 20%, transparent) 0 1.3px, transparent 1.6px) 0 calc(100% - 3.5px) / 7px 7px repeat-x,
+    radial-gradient(circle, color-mix(in srgb, var(--comic-ink) 18%, transparent) 0 1.1px, transparent 1.4px) 3.5px calc(100% - 7px) / 7px 7px repeat-x;
   color: var(--comic-ink) !important;
   background:
     radial-gradient(circle at 17% 21%, color-mix(in srgb, var(--comic-pencil) 42%, transparent) 0 .65px, transparent .9px) 0 0 / 8px 8px,
@@ -236,16 +242,13 @@
   border-radius: 7px 10px 6px 9px / 9px 6px 10px 7px;
 }
 .deck-root[data-capstyle="vivid"] .deck-key.has-accent {
-  background:
-    radial-gradient(circle at 17% 21%, color-mix(in srgb, var(--comic-ink) 24%, transparent) 0 .65px, transparent .9px) 0 0 / 8px 8px,
-    color-mix(in srgb, var(--key-accent, var(--comic-yellow)) 48%, var(--deck-comic-paper)) !important;
+  --print: color-mix(in srgb, var(--key-accent, var(--comic-yellow)) 58%, var(--deck-comic-paper));
+  background: var(--comic-dots), linear-gradient(180deg, color-mix(in srgb, var(--print) 62%, var(--deck-comic-paper)), var(--print) 60%) !important;
 }
 .deck-root[data-capstyle="vivid"] .deck-key.has-gradient {
   --kg-c1: color-mix(in srgb, var(--key-accent, var(--comic-red)) 48%, var(--deck-comic-paper));
   --kg-c2: color-mix(in srgb, var(--key-accent2, var(--comic-cyan)) 44%, var(--deck-comic-paper));
-  background:
-    radial-gradient(circle at 17% 21%, color-mix(in srgb, var(--comic-ink) 24%, transparent) 0 .65px, transparent .9px) 0 0 / 8px 8px,
-    var(--kg-face) !important;
+  background: var(--comic-dots), var(--kg-face) !important;
 }
 .deck-root[data-capstyle="vivid"] .deck-key .deck-key-bgimg::after {
   background: var(--comic-paper);

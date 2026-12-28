@@ -2,7 +2,7 @@
 /* Compact icons become inked stickers. The multi-sided drop-shadow outlines
    both white and dark raster/SVG artwork, including icons whose colour is baked
    into an imported image and cannot be changed through currentColor. */
-.deck-root[data-capstyle="vivid"] .deck-key:not(.has-image):not(.is-slider) .deck-ico {
+.deck-root[data-capstyle="vivid"] .deck-key:not(.has-image, .is-slider, .has-card) .deck-ico {
   position: relative;
   z-index: 2;
   display: flex;
@@ -20,8 +20,8 @@
   box-shadow: 2px 2px 0 var(--comic-pencil);
   filter: none;
 }
-.deck-root[data-capstyle="vivid"] .deck-key:not(.has-image):not(.is-slider) .deck-ico :is(img, svg),
-.deck-root[data-capstyle="vivid"] .deck-key:not(.has-image):not(.is-slider) .deck-ico.is-img-small img {
+.deck-root[data-capstyle="vivid"] .deck-key:not(.has-image, .is-slider, .has-card) .deck-ico :is(img, svg),
+.deck-root[data-capstyle="vivid"] .deck-key:not(.has-image, .is-slider, .has-card) .deck-ico.is-img-small img {
   max-width: 72%;
   max-height: 72%;
   filter:
@@ -31,7 +31,9 @@
     drop-shadow(0 -1px 0 var(--comic-ink))
     drop-shadow(1.5px 1.5px 0 var(--comic-pencil));
 }
-.deck-root[data-capstyle="vivid"] .deck-key .deck-label {
+/* A drawing already in ink needs no ink round it: the outline would fill its holes. */
+.deck-root[data-capstyle="vivid"] .deck-key:not(.has-image, .is-slider, .has-card, [style*="--key-icon-color"]) .deck-ico.is-builtin svg { filter: none; }
+.deck-root[data-capstyle="vivid"] .deck-key:not(.has-card) .deck-label {
   position: relative;
   z-index: 2;
   max-width: calc(100% - 8px);
@@ -79,10 +81,11 @@
 .deck-root[data-capstyle="vivid"][data-shape="square"] .deck-key {
   border-radius: 5px 8px 5px 7px / 7px 5px 8px 5px;
 }
-.deck-root[data-capstyle="vivid"][data-shape="circle"] .deck-key,
-.deck-root[data-capstyle="vivid"][data-shape="circle"] .deck-key::before {
+.deck-root[data-capstyle="vivid"][data-shape="circle"] .deck-key:not(.is-large),
+.deck-root[data-capstyle="vivid"][data-shape="circle"] .deck-key:not(.is-large)::before {
   border-radius: 50%;
 }
+.deck-root[data-capstyle="vivid"][data-shape="circle"] .deck-key.is-large::before { border-radius: calc(var(--key-r) - 5px); }
 .deck-root[data-capstyle="vivid"] .deck-key-live,
 .deck-root[data-capstyle="vivid"] .deck-key-trig {
   color: var(--comic-ink);

@@ -1,0 +1,43 @@
+/* The look window's choices as small pictures (js/deck/look-cards.js): each one is a real Deck, so it can
+   never differ from what it promises. */
+.deck-look { display: grid; gap: 8px; }
+.deck-look-title { font-size: 14px; font-weight: 700; color: var(--ded-text); }
+.deck-look-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.deck-look-cards.is-plate { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.deck-look-card {
+  display: grid; gap: 5px; min-width: 0; padding: 4px 4px 6px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--ded-well); color: var(--ded-muted); font: inherit; font-size: 12.5px; font-weight: 600;
+}
+.deck-look-card:hover { background: var(--ded-well-hover); color: var(--ded-text); }
+.deck-look-card[aria-pressed="true"] { color: var(--ded-text); box-shadow: inset 0 0 0 2px var(--accent, #2b6cff); background: var(--ded-well-hover); }
+.deck-look-card:focus-visible { outline: 2px solid var(--accent, #2b6cff); outline-offset: -4px; }
+.deck-look-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.deck-look-cards[hidden] { display: none; }
+.deck-look-says { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--ded-muted); }
+
+.deck-root.deck-look-pic {
+  --deck-gap: 6px; --deck-key-min: 40px; --deck-radius: 9px;
+  height: 62px; overflow: hidden; border-radius: 9px; pointer-events: none;
+}
+.deck-root.deck-look-pic[data-shape="square"] { --deck-radius: 3px; }
+.deck-look-pic .deck-device { padding: 5px; gap: 0; border-radius: 9px; }
+.deck-look-pic .deck-well { display: block; padding: 5px; border-radius: 7px; }
+.deck-look-pic .deck-key { padding: 0; }
+.deck-look-pic .deck-key .deck-ico.is-builtin svg { width: 17px; height: 17px; }
+/* The comic's paper badge has a smallest size, larger than these keys. */
+.deck-root.deck-look-pic[data-capstyle="vivid"] .deck-key:not(.has-image, .is-slider, .has-card) .deck-ico { width: 64%; border-width: 1.5px; box-shadow: none; }
+/* Its ink outline fills a drawing this small. */
+.deck-root.deck-look-pic[data-capstyle="vivid"] .deck-key:not(.has-image, .is-slider, .has-card) .deck-ico svg { filter: none; }
+/* A base shows its body: one key, and the material all round it. */
+.is-plate .deck-look-pic .deck-device { padding: 9px 13px 11px; }
+.is-plate .deck-look-pic .deck-well { padding: 3px; }
+.is-plate .deck-look-pic .deck-key .deck-ico.is-builtin svg { width: 13px; height: 13px; }
+/* The weave at the size of the picture. */
+.is-plate .deck-look-pic[data-plate="carbon"] .deck-device::after { background-size: 9px, auto; }
+/* On white the ring needs a deeper accent to stand out. */
+:root[data-appearance="light"] .deck-look-card[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--accent, #2b6cff) 68%, #000); }
+@media (max-width: 420px) {
+  .deck-look-cards.is-plate { gap: 6px; }
+  .deck-look-cards.is-plate .deck-look-name { font-size: 11px; }
+  .is-plate .deck-look-pic .deck-device { padding: 9px 8px 11px; }
+}

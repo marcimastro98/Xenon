@@ -58,7 +58,7 @@
   :is(.is-music, .is-obs, .is-discord) .deck-card-title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 }
 /* The key's own light edge showed at the corners of the picture. */
-.deck-key.has-card:has(> :is(.is-music, .is-obs)) { background: #090c12 !important; box-shadow: none; }
+.deck-root:is([data-capstyle="studio"], [data-capstyle="flat"]) .deck-key.has-card:has(> :is(.is-music, .is-obs)) { background: #090c12; box-shadow: none; }
 
 /* ── OBS ── */
 .deck-card-pills { position: absolute !important; z-index: 1; top: var(--deck-pad); left: var(--deck-pad); display: flex; flex-wrap: wrap; gap: 5px; }

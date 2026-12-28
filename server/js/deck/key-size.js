@@ -14,6 +14,7 @@
   const STRETCH_GAIN = 1.15;   // another arrangement only for clearly bigger keys...
   const FILLS = 0.6;           // ...and only where the saved one leaves this much of the tile unused
   const NO_HOLE_SHARE = 0.7;   // how much smaller keys may get for a drawing with no hole in it
+  const SAME_SHAPE = Math.log(1.4);   // two tiles this close in proportion show the same arrangement
 
   const whole = (v) => { const n = Math.round(Number(v)); return n >= 1 ? Math.min(n, SPAN_MAX) : 1; };
   const spanOf = (key) => ({ w: whole(key?.w), h: whole(key?.h) });
@@ -257,15 +258,17 @@
     }
   }
 
+  // Whether a page was arranged by hand on a tile of these proportions (profile.madeFor, width / height).
+  const suits = (box, madeFor) => madeFor > 0 && Math.abs(Math.log(box.w / box.h / madeFor)) < SAME_SHAPE;
   const sideOf = (box, cols, rows) => Math.min((box.w - (cols - 1) * box.gap) / cols, (box.h - (rows - 1) * box.gap) / rows);
 
   /**
    * How a page is drawn in a box { w, h, gap }, or in a phone's column { w, gap, tall: true } that
    * grows with its rows. → { cols, rows, rects, saved }: `saved` is true for the page as arranged; a rect
    * with no key is a place to add one.
-   * open: how many free places the page still has, for one being edited.
+   * open: how many free places it still has, for one being edited. madeFor: the tile it was arranged on.
    */
-  function drawn(keys, cols, rows, box, open = 0) {
+  function drawn(keys, cols, rows, box, open = 0, madeFor = 0) {
     const asSaved = { cols, rows, rects: rectsOf(keys, cols), saved: true };
     if (!box || !(box.w > 20) || !asSaved.rects.length) return asSaved;
     if (box.tall) {
@@ -275,7 +278,7 @@
       const wider = own.full || fits < 3 ? own : flow(keys, cols, fits - 1, open);
       return { ...(wider.full ? wider : own), saved: false };
     }
-    if (!(box.h > 20)) return asSaved;
+    if (!(box.h > 20) || suits(box, madeFor)) return asSaved;
     const own = sideOf(box, cols, rows);
     if ((own * own * cols * rows) / (box.w * box.h) >= FILLS) return asSaved;
     const others = Array.from({ length: GRID_MAX }, (_, i) => flow(keys, cols, i + 1, open))
@@ -289,7 +292,7 @@
     return others.find((o) => o.full && o.side >= best.side * NO_HOLE_SHARE) || best;
   }
 
-  const api = { SPAN_MAX, PRESETS, spanOf, isLarge, setSpan, rectsOf, slotsNeeded, settle, freeSlot, resize, move, regrid, regridAll, lay, isSettled, freeCells, flow, drawn };
+  const api = { SPAN_MAX, PRESETS, spanOf, isLarge, setSpan, rectsOf, slotsNeeded, settle, freeSlot, resize, move, regrid, regridAll, lay, isSettled, freeCells, flow, drawn, suits, toKeys };
   if (typeof window !== 'undefined') window.DeckKeySize = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
