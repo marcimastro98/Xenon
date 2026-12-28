@@ -46,6 +46,7 @@
 <script>window.__XENON_SITE_LANG = "ja";</script>
 <script src="/theme.js" defer></script>
 <!-- The widgets section with its search, then the small game and the Maker clip. -->
+<script src="/home-square.js" defer></script>
 <script src="/home-widgets.js" defer></script>
 <script src="/home-game.js" defer></script>
 <!-- The pump screen and the lights: the effects engine the app uses, then the scene. -->
@@ -353,6 +354,10 @@ h1 {
    capture of the real dashboard from the browser demo. Bit stands on top of it. */
 .stage { position: relative; margin-top: clamp(10px, 2svh, 22px); }
 .bit-big { position: absolute; right: 5.5%; bottom: calc(100% - 2px); z-index: 2; width: clamp(62px, 6.4vw, 96px); height: auto; overflow: visible; transition: transform .16s cubic-bezier(.2,.8,.2,1); }
+.bit-big svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* Under the pointer the Bit says where it takes you: nothing more on the first screen. */
+.bit-tag { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; padding: 7px 11px 8px; border-radius: 6px; background: var(--sheet-ink); color: var(--sheet); font: 700 16px/1 var(--f-text); white-space: nowrap; opacity: 0; transition: opacity .16s; pointer-events: none; }
+.bit-big:is(:hover, :focus-visible) .bit-tag { opacity: 1; }
 .bit-big.hop { transform: translateY(-14px); }
 .bit-big .bb { fill: var(--sheet-ink); transition: fill .3s; }
 .bit-big .bf { fill: var(--sheet); transition: fill .3s; }
@@ -411,6 +416,21 @@ h3 { margin: 0; font: 700 21px/1.2 var(--f-display); letter-spacing: -0.004em; }
 .pz.on-pic:hover { background: rgba(8,10,12,.9); }
 
 /* ── Widgets: one colour at a time, the whole width ──────────────────── */
+/* The window on the Bit square: its sky goes on up behind the title, as on its own page. */
+.bsq { --sheet: #3aa3e3; --k: #08243b; --focus: var(--k); background: var(--sheet); color: var(--k); padding-top: clamp(40px, 5vw, 72px); }
+.bsq-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; padding-bottom: 18px; }
+.bsq h2 { margin: 0; font: 800 clamp(44px, 5.6vw, 88px)/.95 var(--f-display); letter-spacing: -.021em; text-wrap: balance; }
+.bsq p { margin: 14px 0 0; max-width: 34em; font-size: clamp(18px, 1.45vw, 21px); line-height: 1.35; font-weight: 500; text-wrap: pretty; }
+.bsq-go { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 26px; border-radius: 6px; background: var(--k); color: #ffffff; font: 700 18px/1.1 var(--f-text); text-decoration: none; }
+.bsq-go:hover { background: #0f3a5c; }
+.bsq-go:active { transform: translateY(2px); }
+.bsq-go:focus-visible { outline: 3px solid var(--k); outline-offset: 3px; }
+.bsq .sq-square { height: clamp(340px, 48vh, 520px); background: linear-gradient(var(--sheet) 50%, #4a2742 50%); }
+.bsq:not(.is-open) .sq-arrow, #square-pause[hidden] { visibility: hidden; }
+.bsq .pz.on-pic { right: 16px; bottom: 16px; }
+@media (max-width: 700px) { .bsq-go { width: 100%; } .bsq .sq-arrow { display: none; } }
+@media (scripting: none) { .bsq { padding-bottom: 40px; } .bsq-see { display: none; } }
+
 .flood { --c: #5865F2; --k: #FFFFFF; --focus: var(--k); background: var(--c); color: var(--k); padding-block: clamp(64px, 7vw, 100px) 24px; transition: background-color .22s linear, color .22s linear; }
 .flood-in { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: 16px 56px; align-items: center; }
 .flood h2 { margin: 0; font: 800 clamp(44px, 5.6vw, 88px)/.95 var(--f-display); letter-spacing: -.021em; text-wrap: balance; }
@@ -787,7 +807,7 @@ html[data-mobile] .onphone { display: block; }
       <ul>
         <li><a href="/demo/" data-i18n="nav.demo">デモ</a></li>
         <li><a href="/ja/catalog/" data-i18n="nav.catalog">カタログ</a></li>
-        <li><a href="/ja/bit.html" data-i18n="nav.bit">Bit</a></li>
+        <li><a href="/ja/bit.html"><span class="bq" data-i18n="nav.bit">Bit の広場</span></a></li>
         <li><a href="/maker/"><span data-i18n="nav.maker">Maker</span><span class="beta" data-i18n="beta">ベータ</span></a></li>
         <li><a href="#support" data-i18n="nav.supporters">サポーター</a></li>
         <li><a href="/ja/faq.html" data-i18n="nav.help">ヘルプ</a></li>
@@ -822,7 +842,7 @@ html[data-mobile] .onphone { display: block; }
     <ul class="mlist">
       <li><a href="/demo/" data-i18n="nav.demo">デモ</a></li>
       <li><a href="/ja/catalog/" data-i18n="nav.catalog">カタログ</a></li>
-      <li><a href="/ja/bit.html" data-i18n="nav.bit">Bit</a></li>
+      <li><a href="/ja/bit.html"><span class="bq" data-i18n="nav.bit">Bit の広場</span></a></li>
       <li><a href="/maker/"><span data-i18n="nav.maker">Maker</span><span class="beta" data-i18n="beta">ベータ</span></a></li>
       <li><a href="#support" data-i18n="nav.supporters">サポーター</a></li>
       <li><a href="/ja/faq.html" data-i18n="nav.help">ヘルプ</a></li>
@@ -869,10 +889,13 @@ html[data-mobile] .onphone { display: block; }
       </div>
 
       <div class="stage">
-        <svg class="bit-big" id="hero-bit" viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true">
-          <path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/>
-          <g class="bf"><path class="bf-eyes" d="M2 4h1v2H2zM5 4h1v2H5z"/><path d="M2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/></g>
-        </svg>
+        <a class="bit-big" id="hero-bit" href="/ja/bit.html">
+          <svg viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true">
+            <path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/>
+            <g class="bf"><path class="bf-eyes" d="M2 4h1v2H2zM5 4h1v2H5z"/><path d="M2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/></g>
+          </svg>
+          <span class="bit-tag" data-i18n="nav.bit">Bit の広場</span>
+        </a>
         <figure class="dev" id="dev" aria-describedby="scr-cap">
           <div class="scr" id="scr">
             <picture class="now">
@@ -982,6 +1005,25 @@ html[data-mobile] .onphone { display: block; }
         </div>
         <img class="one-im" src="/images/home/desktop-widgets.webp" width="1600" height="900" loading="lazy" decoding="async" alt="ウィンドウを開いたデスクトップ。壁紙の上に Xenon のウィジェット: 天気、音楽、システムの数値" data-i18n-alt="one.alt">
       </article>
+    </div>
+  </section>
+
+  <section class="bsq" id="square" aria-labelledby="h-square">
+    <div class="w bsq-top">
+      <div>
+        <h2 id="h-square" data-i18n="square.h2">Bit の広場</h2>
+        <p data-i18n="square.p">Bit は Xenon の小さな相棒で、インストールごとに自分だけの Bit が生まれます。みんな雪の広場に出ています。タップして会ってみて、好きな服も着せてみましょう。</p>
+      </div>
+      <a class="bsq-go" href="/ja/bit.html" data-track="bit_square" data-track-step="home" data-i18n="square.go">広場へ行く</a>
+    </div>
+    <div class="sq bsq-see">
+      <div class="sq-square">
+        <canvas id="sq-scene" aria-hidden="true"></canvas>
+        <div id="sq-tags" aria-hidden="true"></div>
+        <button class="sq-arrow" id="sq-left" type="button" aria-label="左へ" data-i18n-aria="square.left"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7 1h2v2H7v2H5v2h2v2h2v2H7V9H5V7H3V5h2V3h2z"/></svg></button>
+        <button class="sq-arrow" id="sq-right" type="button" aria-label="右へ" data-i18n-aria="square.right"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h2v2h2v2h2v2H7v2H5v2H3V9h2V7h2V5H5V3H3z"/></svg></button>
+        <button class="pz on-pic" id="square-pause" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg><span class="sr" data-i18n="anim.pause">アニメーションを一時停止</span></button>
+      </div>
     </div>
   </section>
 
@@ -1263,7 +1305,7 @@ html[data-mobile] .onphone { display: block; }
       <li><a href="/ja/download.html" data-i18n="ft.download">ダウンロード</a></li>
       <li><a href="/demo/" data-i18n="ft.demo">ブラウザデモ</a></li>
       <li><a href="/ja/catalog/" data-i18n="ft.catalog">カタログ</a></li>
-      <li><a href="/ja/bit.html">Bit</a></li>
+      <li><a href="/ja/bit.html" data-i18n="nav.bit">Bit の広場</a></li>
       <li><a href="/maker/" data-i18n="ft.maker">Xenon Maker</a></li>
       <li><a href="/create/" data-i18n="ft.create">ウィジェットを作る</a></li>
       <li><a href="/releases.html" data-i18n="ft.releases">リリース</a></li>
@@ -1490,7 +1532,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "Free app with PC widgets: temps, FPS, music and Deck keys on your desktop, over games, or as a dashboard on a spare monitor, tablet, phone or Xeneon Edge.",
     "skip": "Skip to content",
     "nav.catalog": "Catalog",
-    "nav.bit": "Bit",
+    "nav.bit": "Bit Square",
     "nav.maker": "Maker",
     "nav.supporters": "Supporters",
     "nav.help": "Help",
@@ -1765,6 +1807,11 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "Supporter pass",
     "sup.pay": "You pay on Buy Me a Coffee. There, choose monthly or yearly, or 5 coffees for the five months.",
     "sup.also": "Every plan also brings the Discord role and your name below. What you unlock stays yours.",
+    "square.h2": "Bit Square",
+    "square.p": "Bit is Xenon's little companion, and every install hatches its own. Here they are, out in the snow: tap one to meet it, then dress one your way.",
+    "square.go": "Go to the square",
+    "square.left": "Go left",
+    "square.right": "Go right",
   };
 
   I18N.fr = {
@@ -1772,7 +1819,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "App gratuite de widgets PC : températures, FPS, musique et touches Deck sur le bureau, sur vos jeux ou en dashboard sur écran, tablette, mobile, Xeneon Edge.",
     "skip": "Aller au contenu",
     "nav.catalog": "Catalogue",
-    "nav.bit": "Bit",
+    "nav.bit": "Place des Bits",
     "nav.maker": "Maker",
     "nav.supporters": "Supporters",
     "nav.help": "Aide",
@@ -2047,6 +2094,11 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "Pass supporter",
     "sup.pay": "Le paiement se fait sur Buy Me a Coffee. Choisissez-y mensuel ou annuel, ou 5 cafés pour les cinq mois.",
     "sup.also": "Chaque formule donne aussi le rôle Discord et votre nom ci-dessous. Ce que vous débloquez reste à vous.",
+    "square.h2": "La place des Bits",
+    "square.p": "Bit est le petit compagnon de Xenon, et chaque installation fait éclore le sien. Les voici dehors, dans la neige : touchez-en un pour le rencontrer, puis habillez-en un à votre goût.",
+    "square.go": "Aller sur la place",
+    "square.left": "Aller à gauche",
+    "square.right": "Aller à droite",
   };
 
   I18N.it = {
@@ -2054,7 +2106,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "App gratis di widget per il PC: temperature, FPS, musica e tasti Deck sul desktop, sopra i giochi o come dashboard su monitor, tablet, telefono e Xeneon Edge.",
     "skip": "Vai al contenuto",
     "nav.catalog": "Catalogo",
-    "nav.bit": "Bit",
+    "nav.bit": "Piazza dei Bit",
     "nav.maker": "Maker",
     "nav.supporters": "Sostenitori",
     "nav.help": "Aiuto",
@@ -2329,6 +2381,11 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "Pass sostenitore",
     "sup.pay": "Si paga su Buy Me a Coffee. Lì scegli mensile o annuale, oppure 5 caffè per i cinque mesi.",
     "sup.also": "In ogni piano anche il ruolo su Discord e il tuo nome qui sotto. Quello che sblocchi resta tuo.",
+    "square.h2": "La piazza dei Bit",
+    "square.p": "Bit è il piccolo compagno di Xenon, e ogni installazione fa nascere il suo. Eccoli tutti fuori nella neve: toccane uno per conoscerlo, poi vestine uno come vuoi.",
+    "square.go": "Vai in piazza",
+    "square.left": "Vai a sinistra",
+    "square.right": "Vai a destra",
   };
 
   I18N.es = {
@@ -2336,7 +2393,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "App gratis de widgets para PC: temperaturas, FPS, música y teclas Deck en el escritorio, sobre juegos o como panel en un monitor, tablet, móvil o Xeneon Edge.",
     "skip": "Saltar al contenido",
     "nav.catalog": "Catálogo",
-    "nav.bit": "Bit",
+    "nav.bit": "Plaza de los Bits",
     "nav.maker": "Maker",
     "nav.supporters": "Mecenas",
     "nav.help": "Ayuda",
@@ -2611,6 +2668,11 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "Pase de mecenas",
     "sup.pay": "Se paga en Buy Me a Coffee. Allí elige mensual o anual, o 5 cafés para los cinco meses.",
     "sup.also": "Todos los planes traen también el rol en Discord y tu nombre aquí abajo. Lo que desbloqueas sigue siendo tuyo.",
+    "square.h2": "La plaza de los Bits",
+    "square.p": "Bit es el pequeño compañero de Xenon, y cada instalación hace nacer el suyo. Aquí están, en la nieve: toca uno para conocerlo y luego viste uno a tu gusto.",
+    "square.go": "Ir a la plaza",
+    "square.left": "Ir a la izquierda",
+    "square.right": "Ir a la derecha",
   };
 
   I18N.ja = {
@@ -2618,7 +2680,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "無料のPCウィジェットアプリ。温度、FPS、音楽、Deckキーをデスクトップ、ゲーム画面の上に。サブモニター、タブレット、スマホ、Xeneon Edgeではダッシュボードに。",
     "skip": "本文へスキップ",
     "nav.catalog": "カタログ",
-    "nav.bit": "Bit",
+    "nav.bit": "Bit の広場",
     "nav.maker": "Maker",
     "nav.supporters": "サポーター",
     "nav.help": "ヘルプ",
@@ -2893,6 +2955,11 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "サポーターパス",
     "sup.pay": "お支払いは Buy Me a Coffee で行います。月額か年額、または 5 か月分ならコーヒー 5 杯を選んでください。",
     "sup.also": "どのプランにも Discord のロールと、下へのお名前の掲載が付きます。アンロックしたものはずっとあなたのものです。",
+    "square.h2": "Bit の広場",
+    "square.p": "Bit は Xenon の小さな相棒で、インストールごとに自分だけの Bit が生まれます。みんな雪の広場に出ています。タップして会ってみて、好きな服も着せてみましょう。",
+    "square.go": "広場へ行く",
+    "square.left": "左へ",
+    "square.right": "右へ",
   };
 
   I18N.ko = {
@@ -2900,7 +2967,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "무료 PC 위젯 앱. 온도, FPS, 음악, Deck 키를 바탕 화면과 게임 위에, 남는 모니터, 태블릿, 휴대폰, Xeneon Edge에서는 대시보드로.",
     "skip": "본문으로 건너뛰기",
     "nav.catalog": "카탈로그",
-    "nav.bit": "Bit",
+    "nav.bit": "Bit 광장",
     "nav.maker": "Maker",
     "nav.supporters": "후원자",
     "nav.help": "도움말",
@@ -3175,6 +3242,11 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "후원자 패스",
     "sup.pay": "결제는 Buy Me a Coffee에서 합니다. 월간이나 연간을 고르고, 5개월분은 커피 5잔을 고르세요.",
     "sup.also": "모든 요금제에 Discord 역할과 아래 이름 게재가 포함됩니다. 잠금 해제한 것은 계속 당신의 것입니다.",
+    "square.h2": "Bit 광장",
+    "square.p": "Bit는 Xenon의 작은 친구예요. 설치할 때마다 자기만의 Bit가 태어나요. 지금 모두 눈밭에 나와 있으니, 눌러서 만나 보고 마음대로 옷도 입혀 보세요.",
+    "square.go": "광장으로 가기",
+    "square.left": "왼쪽으로",
+    "square.right": "오른쪽으로",
   };
 
   I18N.zh = {
@@ -3182,7 +3254,7 @@ html[data-mobile] .onphone { display: block; }
     "meta.desc": "免费的电脑小组件应用：温度、FPS、音乐和 Deck 按键，放在桌面、游戏画面上，或在闲置显示器、平板、手机和 Xeneon Edge 上作为仪表盘。",
     "skip": "跳到正文",
     "nav.catalog": "目录",
-    "nav.bit": "Bit",
+    "nav.bit": "Bit 广场",
     "nav.maker": "Maker",
     "nav.supporters": "支持者",
     "nav.help": "帮助",
@@ -3457,6 +3529,11 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "支持者通行证",
     "sup.pay": "付款在 Buy Me a Coffee 上完成。在那里选择月付或年付，五个月则选择 5 杯咖啡。",
     "sup.also": "每个方案都包含 Discord 身份组，名字也会列在下方。你解锁的内容永久归你。",
+    "square.h2": "Bit 广场",
+    "square.p": "Bit 是 Xenon 的小伙伴，每次安装都会孵出自己的一个。它们现在都在雪地里：点一个认识一下，再按你的喜好给一个打扮。",
+    "square.go": "去广场",
+    "square.left": "向左",
+    "square.right": "向右",
   };
 
   // Language engine. Every language has a URL of its own, generated by

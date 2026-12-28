@@ -26,7 +26,7 @@
   const mod = (v, n) => ((v % n) + n) % n;
 
   // x and to: where the left edge is and where it is going. cell: screen pixels in one of the landscape's.
-  const cam = { x: 0, v: 0, k: SOFT, y: 0, to: 0, cell: 3, css: 1, vw: 100, vh: 100, follow: null, ready: false, held: false };
+  const cam = { x: 0, v: 0, k: SOFT, y: 0, to: 0, cell: 3, css: 1, vw: 100, vh: 100, follow: null, ready: false, held: false, alone: true };
   let push = 0;
   let began = 0;
   let touched = 0;
@@ -89,6 +89,12 @@
     push = 0;
     human();
   }
+  /** alone: whether it goes round by itself. Told not to, it stops where it is and goes only where a hand takes it. */
+  function wander(alone) {
+    cam.alone = alone;
+    if (!alone) Object.assign(cam, { follow: null, to: cam.x, v: 0 });
+  }
+  const moving = () => !!push || cam.held || cam.v !== 0 || cam.to !== cam.x;
   /** Dragged there. */
   function move(x) {
     human();
@@ -107,7 +113,7 @@
 
   // ── by itself: where something is happening a little further on, or simply there, and something begins ──
   function tour() {
-    if (push || cam.held || now - touched < (cam.follow && !touring ? WITH : ALONE) || now < until) return;
+    if (!cam.alone || push || cam.held || now - touched < (cam.follow && !touring ? WITH : ALONE) || now < until) return;
     const ahead = (e) => mod(e.a.x - cam.x - cam.vw / 2, W);
     const next = V.events
       .filter((e) => e.grand && e.end > V.t + 3 && !e.a.aboard && ahead(e) > cam.vw * 0.4 && ahead(e) < cam.vw * 1.3)
@@ -139,5 +145,5 @@
     V.eye = { x: mod(cam.x + cam.vw / 2, W), half: cam.vw / 2 - 16 };
   }
 
-  S.camera = Object.assign(cam, { fit, look, human, press, release, move, fling, step, chase: follow });
+  S.camera = Object.assign(cam, { fit, look, human, press, release, move, fling, step, chase: follow, wander, moving });
 })();

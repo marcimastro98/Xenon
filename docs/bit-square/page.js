@@ -6,7 +6,7 @@
   const S = window.BitSquare;
   const V = S.life;
   const { say, num } = S.words;
-  const { hub, crowd, view, card, seek, now, director, shop, lab } = S;
+  const { hub, crowd, view, card, seek, now, director, shop, lab, tally } = S;
   const MINE = 'xenon.site.bit'; // the number of the visitor's own Bit, in this browser only
   const HASH = /^#([1-9]\d{0,8})$/;
   const LOW = 10; // so few still to come out: another page is read
@@ -67,6 +67,7 @@
   }
   /** From a button: the keyboard goes on from the name. */
   function visit(a) {
+    tally.did('meet');
     meet(a);
     $('sq-name').focus({ preventScroll: true });
     together();
@@ -75,6 +76,7 @@
     const cave = what === 'cave';
     const a = cave ? director.openCave() : what;
     if (!a) return;
+    tally.did('meet');
     if (!cave) crowd.greet(a);
     meet(a, { found: cave });
     if (cave) view.skip(0.8);
@@ -89,6 +91,7 @@
     return mine;
   }
   function own(bit) {
+    tally.did('mine');
     if (claim(bit)) visit(mine);
   }
   /** That thing, tried on one's own Bit: it does its scene in the square, the card says what it costs. */
@@ -108,6 +111,7 @@
   }
   /** Dressed in the shop, it goes out in the square and does its best act there. */
   shop.on.out = ({ genes, mine: own, worn }, star) => {
+    tally.did('send');
     const a = own && mine ? crowd.out(mine.bit) : crowd.guest(genes, worn);
     if (star) director.tryOn(a, star, worn);
     meet(a, { dressed: true });
@@ -214,6 +218,7 @@
     const here = await readFirst();
     crowd.join(S.house.bits());
     offline.hidden = here;
+    if (!here) tally.did('down');
     $('sq-seek').hidden = $('sq-happening').hidden = !here;
     square.setAttribute('aria-busy', 'false');
     director.start();

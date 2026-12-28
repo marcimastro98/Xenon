@@ -33,8 +33,23 @@ const section = (id) => {
 };
 
 test('the sections come in the order of the plan, Download last', () => {
-  assert.deepEqual(sectionIds(), ['film', 'widgets', 'screens', 'games', 'bit', 'pump', 'catalog', 'support', 'faq', 'install']);
+  assert.deepEqual(sectionIds(), ['film', 'widgets', 'screens', 'square', 'games', 'bit', 'pump', 'catalog', 'support', 'faq', 'install']);
   assert.doesNotMatch(home, /id="controls"|id="price"|id="make"|id="community"/);
+});
+
+// The first screen says what Xenon does: the Bit square comes after the widgets and the screens, loads only
+// when it is near, and up there only the menu and the Bit already on the screen lead to it.
+test('the Bit square is a living section further down, light until near, that can be paused', () => {
+  const s = section('square');
+  assert.match(s, /<a class="bsq-go" href="\/bit\.html"/);
+  assert.match(s, /<button class="pz on-pic" id="square-pause"[^>]*hidden>/, 'it can be paused (WCAG 2.2.2)');
+  assert.doesNotMatch(home, /<script src="\/(?:bit-square|create)\//, 'its files are asked for by home-square.js');
+  const js = readFileSync(join(root, 'docs', 'home-square.js'), 'utf8');
+  const files = [...js.slice(js.indexOf('const FILES'), js.indexOf('];')).matchAll(/'([\w-]+)'/g)].map((m) => m[1]);
+  const page = readFileSync(join(root, 'docs', 'bit.html'), 'utf8');
+  const order = [...page.matchAll(/src="\/bit-square\/([\w-]+)\.js"/g)].map((m) => m[1]);
+  assert.deepEqual(files, order.filter((f) => files.includes(f)), 'the order of bit.html');
+  assert.match(home, /<a class="bit-big" id="hero-bit" href="\/bit\.html">/);
 });
 
 test('the hero offers the demo beside Download', () => {

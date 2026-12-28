@@ -116,6 +116,36 @@ test('home sections are counted once per view, only from the allowlist, only on 
   assert.equal(pages.observed.length, 3);
 });
 
+test('a link to the Bit square counts, from any language, and not from the square itself', () => {
+  const s = load({ href: 'https://xenon-app.com/it/' });
+  s.click('/it/bit.html');
+  s.click('/bit.html#12');
+  s.hide();
+  assert.deepEqual(events(s.beacons), [['square.click', 2]]);
+  const there = load({ href: 'https://xenon-app.com/it/bit.html' });
+  there.click('/ja/bit.html');
+  there.hide();
+  assert.equal(there.beacons.length, 0);
+});
+
+test('every step the Bit square counts is on the list the site sends', () => {
+  const read = (f) => readFileSync(path.join(here, '..', '..', 'docs', 'bit-square', f), 'utf8');
+  const tally = read('tally.js');
+  const allowed = /const SQUARE_STEPS = \[([^\]]+)\]/.exec(SOURCE)[1].match(/'([^']+)'/g).map((s) => s.slice(1, -1));
+  const used = new Set([
+    ...[...(tally + read('page.js')).matchAll(/did\('(\w+)'\)/g)].map((m) => m[1]),
+    ...[...tally.matchAll(/^ {4}\['.*', '(\w+)'\],$/gm)].map((m) => m[1]),
+    .../const ROOMS = \[([^\]]+)\]/.exec(tally)[1].match(/\w+/g),
+    .../const STAYED = \[([^\]]+)\]/.exec(tally)[1].match(/\d+/g).map((n) => 't' + n),
+  ]);
+  assert.deepEqual([...used].sort(), [...allowed].sort());
+});
+
+test('the Bit page loads the counters before it counts its own opening', () => {
+  const page = readFileSync(path.join(here, '..', '..', 'docs', 'bit.html'), 'utf8');
+  assert.ok(page.indexOf('src="/analytics.js"') > 0 && page.indexOf('src="/analytics.js"') < page.indexOf('src="/bit-square/tally.js"'));
+});
+
 test('the demo counts its own opening, but not inside the Maker frame', () => {
   const page = load({ href: 'https://xenon-app.com/demo/' });
   page.hide();
@@ -164,6 +194,7 @@ test('every site id is one the hub accepts', { skip: !existsSync(HUB_FEATURES) &
   const list = /const SITE_FEATURES = \[([^\]]+)\]/.exec(SOURCE)[1].match(/'([^']+)'/g).map((s) => s.slice(1, -1));
   const sections = /const HOME_SECTIONS = \[([^\]]+)\]/.exec(SOURCE)[1].match(/'([^']+)'/g).map((s) => s.slice(1, -1));
   // The hub may know more than the site sends: pages still cached in a browser send old ids.
-  const site = [...list, ...sections.map((x) => 'home.' + x)];
+  const steps = /const SQUARE_STEPS = \[([^\]]+)\]/.exec(SOURCE)[1].match(/'([^']+)'/g).map((s) => s.slice(1, -1));
+  const site = [...list, ...sections.map((x) => 'home.' + x), ...steps.map((x) => 'square.' + x)];
   assert.deepEqual(site.filter((id) => !hub.USAGE_FEATURES.site.includes(id)), []);
 });

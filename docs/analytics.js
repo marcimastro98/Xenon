@@ -130,9 +130,12 @@
   // minute after the first count. Like the download beacon, a failure is
   // invisible to the page.
   const USAGE_URL = 'https://xenon-supporter-hub.xenonedge.workers.dev/usage';
-  const HOME_SECTIONS = ['screens', 'pump', 'widgets', 'games', 'bit', 'catalog', 'support', 'faq', 'install'];
-  const SITE_FEATURES = ['demo.click', 'demo.open', 'maker.click', 'catalog.entry', 'support.click', 'download.click']
-    .concat(HOME_SECTIONS.map(function (s) { return 'home.' + s; }));
+  const HOME_SECTIONS = ['square', 'screens', 'pump', 'widgets', 'games', 'bit', 'catalog', 'support', 'faq', 'install'];
+  // How far people go on the Bit page, each once a visit (docs/bit-square/tally.js).
+  const SQUARE_STEPS = ['open', 't10', 't30', 't60', 't180', 'walk', 'meet', 'mine', 'shop', 'dress', 'send', 'lab', 'share', 'support', 'get', 'down'];
+  const SITE_FEATURES = ['demo.click', 'demo.open', 'maker.click', 'catalog.entry', 'support.click', 'download.click', 'square.click']
+    .concat(HOME_SECTIONS.map(function (s) { return 'home.' + s; }))
+    .concat(SQUARE_STEPS.map(function (s) { return 'square.' + s; }));
   const USAGE_FLUSH_MS = 60000;
   const usageQueue = {};
   let usageTimer = null;
@@ -179,8 +182,8 @@
     if (document.visibilityState === 'hidden') flushUsage();
   });
 
-  // Where a click leads, by the link's own address: the demo, the Maker,
-  // Support. Every page, whatever else the click is tagged with.
+  // Where a click leads, by the link's own address: the demo, the Maker, the
+  // Bit square, Support. Every page, whatever else the click is tagged with.
   function usageClick(target) {
     const a = target.closest('a[href]');
     if (!a) return;
@@ -190,6 +193,7 @@
     else if (url.origin !== location.origin) return;
     else if (/\/demo(\/|\/index\.html)?$/.test(url.pathname)) countUse('demo.click');
     else if (/\/maker(\/|\/index\.html)?$/.test(url.pathname)) countUse('maker.click');
+    else if (/\/bit(\.html)?$/.test(url.pathname) && !/\/bit(\.html)?$/.test(location.pathname)) countUse('square.click');
   }
 
   // The demo opened as a page of its own, not inside the Maker's preview frame.

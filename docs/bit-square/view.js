@@ -26,6 +26,7 @@
   let last = 0;
   let raf = 0;
   let onScreen = true;
+  let paused = false;
 
   // ── time ──
   function draw(dt = 0) {
@@ -40,27 +41,28 @@
     raf = 0;
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
-    t += dt;
+    if (!paused) t += dt;
     if (sky.night !== sky.goal) {
       const next = sky.night + (Math.sign(sky.goal - sky.night) * dt) / NIGHTFALL;
       V.night = sky.night = Math.max(0, Math.min(1, next));
     }
-    V.step(dt);
+    if (!paused) V.step(dt);
     cam.step(dt);
-    draw(dt);
+    draw(paused ? 0 : dt);
     wake();
   }
   function wake() {
     if (CALM || !cam.ready) return;
-    if (!raf && !document.hidden && onScreen) raf = requestAnimationFrame(tick);
+    if (!raf && !document.hidden && onScreen && (!paused || cam.moving())) raf = requestAnimationFrame(tick);
   }
   const again = () => {
     last = performance.now();
     wake();
   };
-  /** With reduced motion nothing moves by itself: a frame is drawn when something was asked. */
+  /** With reduced motion, or paused, nothing moves by itself: a frame is drawn when something was asked. */
   const still = () => {
     if (CALM && cam.ready) draw();
+    else if (paused) wake();
   };
   function fit() {
     const dpr = window.devicePixelRatio || 1;
@@ -216,6 +218,12 @@
     if (cam.follow) cam.look(cam.follow.x);
     still();
   }
+  /** Stopped, everybody stays where they are; the arrows and the hand still move the view. */
+  function pause(stop) {
+    paused = stop;
+    cam.wander(!stop);
+    again();
+  }
   /** The landscape is there at once; the Bits come when the page has them. */
   function start() {
     fit();
@@ -228,5 +236,5 @@
     again();
   }
 
-  S.view = Object.freeze({ on, start, night, isNight: () => !!sky.goal, follow, choose, skip, still });
+  S.view = Object.freeze({ on, start, night, isNight: () => !!sky.goal, follow, choose, skip, still, pause });
 })();
