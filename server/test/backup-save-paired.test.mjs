@@ -22,8 +22,8 @@ test('the first save may start, the next one waits out the minute', () => {
 
 test('the answer carries the name and never the path', () => {
   const saves = createPairedBackupSaves();
-  const out = saves.answer({ ok: true, path: '/a-folder/of-the-pc/xenon-backup.json', fileName: 'xenon-backup.json' });
-  assert.deepEqual(out, { ok: true, fileName: 'xenon-backup.json' });
+  const out = saves.answer({ ok: true, path: '/a-folder/of-the-pc/xenon-backup.json', fileName: 'xenon-backup.json', leftOut: ['bit'] });
+  assert.deepEqual(out, { ok: true, fileName: 'xenon-backup.json', leftOut: ['bit'] });
   assert.equal(JSON.stringify(out).includes('a-folder'), false);
 });
 

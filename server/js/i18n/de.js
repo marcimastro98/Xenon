@@ -9169,4 +9169,7 @@ module.exports = {
   bit_trial_last_made: 'Diese Woche habe ich dir {n}-mal geantwortet und „{name}“ gebaut. Das bleibt deins. Mit dem Pass mache ich weiter, mit {m} Funken im Monat.',
   bit_trial_last: 'Diese Woche habe ich dir {n}-mal geantwortet. Mit dem Pass mache ich weiter, mit {m} Funken im Monat.',
   ai_not_person: 'Eine KI, kein Mensch',
+  settings_backup_incomplete: 'Backup erstellt, aber nicht vollständig',
+  settings_backup_left_out: 'Es fehlt:',
+  settings_backup_left_out_again: 'Erstelle das Backup gleich noch einmal.',
 };

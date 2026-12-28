@@ -9201,4 +9201,7 @@ module.exports = {
   bit_trial_last_made: 'Esta semana te he respondido {n} veces y he hecho «{name}», que se queda contigo. Con el pase sigo, con {m} Chispas al mes.',
   bit_trial_last: 'Esta semana te he respondido {n} veces. Con el pase sigo, con {m} Chispas al mes.',
   ai_not_person: 'Una IA, no una persona',
+  settings_backup_incomplete: 'Copia hecha, pero incompleta',
+  settings_backup_left_out: 'Falta:',
+  settings_backup_left_out_again: 'Vuelve a hacer la copia en un rato.',
 };

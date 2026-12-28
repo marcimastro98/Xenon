@@ -2961,7 +2961,7 @@ const {
 const { _backupSecretFlags, _backupNeedsSetup } = require('./settings/backup-secrets.js');
 const { settingsBeforeImport, keepThisPcOnImport, deckOnImport, deckActionsHeldBack } = require('./settings/backup-keep.js');
 
-const { _buildBackupBackground, _buildBackupFont } = require('./settings/backup-uploads.js');
+const { _buildBackupBackground, _buildBackupFont } = require('./settings/backup-uploads.js'); const { createBackupParts } = require('./settings/backup-parts.js');
 
 // The installed third-party widget / Ambient-scene packages, as a LIGHTWEIGHT
 // manifest — id + name + origin + surface only, never the package code/assets.
@@ -2995,29 +2995,29 @@ async function buildBackup() {
   if (Array.isArray(settings.calendarFeeds)) safeSettings.calendarFeeds = settings.calendarFeeds;
   // Scene pictures live in files (scene-images.js); a backup carries them inside the scenes.
   safeSettings.ambientScenes = await sceneImages.inlineForBackup(settings.ambientScenes, UPLOADS_DIR);
-  const notesState = await readNotes().catch(() => ({ v: 1, activeId: '', notes: [] }));
+  const { part, leftOut } = createBackupParts(); const notesState = await part('notes', readNotes, { v: 1, activeId: '', notes: [] });
   return {
-    xenonBackup: BACKUP_FORMAT,
+    xenonBackup: BACKUP_FORMAT, leftOut,
     exportedAt: new Date().toISOString(),
     appVersion: APP_VERSION,
     secretsConfigured: _backupSecretFlags(settings, await _readStreamTokensSnapshot()),
     widgetsInstalled: await _buildBackupWidgetList(),
     data: {
       settings: safeSettings,
-      deck: await readDeckStore().catch(() => null),
-      events: await readEvents().catch(() => []),
-      tasks: await readTasks().catch(() => []),
+      deck: await part('deck', readDeckStore, null),
+      events: await part('events', readEvents, []),
+      tasks: await part('tasks', readTasks, []),
       timers: timerState.list,
       // `notes` stays a flat text blob so older Xenon builds can restore this
       // backup; `notesData` carries the full multi-note structure for current builds.
       notes: notesToText(notesState),
       notesData: notesState,
       aiMemory: aiMemory.list(),
-      guardian: await guardian.exportStore().catch(() => null),
+      guardian: await part('guardian', () => guardian.exportStore(), null),
       gameSessions: _gameSessions.exportData(),
       background: await _buildBackupBackground(settings),
       font: await _buildBackupFont(settings),
-      pump: await require('./pump-screen/index.js').backup.save().catch(() => null), bit: await require('./bit/index.js').backup.save().catch(() => null),
+      pump: await part('pump', () => require('./pump-screen/index.js').backup.save(), null), bit: await part('bit', () => require('./bit/index.js').backup.save(), null),
     },
   };
 }
@@ -3040,7 +3040,7 @@ async function saveBackupToDisk(chosen = '') {
   // only fails when the user tries to restore it, and pretty-printing a bundle
   // that can embed a multi-MB background roughly doubles the work and the size.
   await writeFileAtomic(dest, JSON.stringify(bundle));
-  return { ok: true, path: dest, fileName };
+  return { ok: true, path: dest, fileName, leftOut: bundle.leftOut };
 }
 
 async function applyBackup(bundle, { remote = false, keepDeckActions = false } = {}) {

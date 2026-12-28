@@ -85,9 +85,14 @@ function reloadHubSettingsFromStorage() {
 // download silently does nothing — there we ask the server (same PC) to write
 // the file to the Downloads folder and toast the path. Import uploads one back,
 // then reloads so every module re-hydrates the restored data.
-function backupToast(titleKey, meta) {
-  const title = (typeof window.t === 'function' && window.t(titleKey)) || titleKey;
-  if (typeof showHubToast === 'function') showHubToast('Backup', title, meta || '');
+// `leftOut`: the parts a backup was made without, by the names the engine gives them (settings/backup-parts.js).
+function backupToast(titleKey, meta, leftOut = []) {
+  const say = (key) => (typeof window.t === 'function' && window.t(key)) || key;
+  const PARTS = { notes: 'notes_title', deck: 'layout_widget_deck', events: 'calendar', tasks: 'tasks_title', guardian: 'aifeat_guardian', pump: 'deck_param_pump_screen', bit: 'settings_cat_bit' };
+  const without = leftOut.length
+    ? `${say('settings_backup_left_out')} ${leftOut.map((id) => say(PARTS[id] || id)).join(', ')}. ${say('settings_backup_left_out_again')}` : '';
+  if (without) window.XenonToast?.show({ type: 'warning', kicker: 'Backup', title: say('settings_backup_incomplete'), message: [without, meta].filter(Boolean).join(' · ') });
+  else if (typeof showHubToast === 'function') showHubToast('Backup', say(titleKey), meta || '');
 }
 
 // Server writes the backup to disk and returns the path. Used as the
@@ -102,7 +107,7 @@ async function exportBackupToDisk(pick = false) {
   if (out && out.ok === true && out.cancelled === true) return;
   if (out && out.error === 'picking') { backupToast('settings_folder_busy'); return; }
   if (!out || out.ok !== true) throw new Error((out && out.error) || 'save_failed');
-  backupToast('settings_backup_saved', out.path || '');
+  backupToast('settings_backup_saved', out.path || '', out.leftOut);
 }
 
 async function exportBackup() {
@@ -113,14 +118,16 @@ async function exportBackup() {
     // where on the PC and saves the file there.
     if (isEmbeddedView()) { await exportBackupToDisk(true); return; }
     // Real browser: "Save as" where it has one (js/save-file.js), else a download.
+    let leftOut = [];
     const make = async () => {
       const res = await fetch('/backup/export');
       if (!res.ok) throw new Error('export_failed');
+      leftOut = (res.headers.get('X-Backup-Left-Out') || '').split(',').filter(Boolean);
       return res.blob();
     };
     const name = 'xenon-backup-' + window.XenonSaveFile.today() + '.json';
     const how = await window.XenonSaveFile.save({ name, types: [window.XenonSaveFile.JSON_TYPE], make });
-    if (how !== 'cancelled') backupToast('settings_backup_exported');
+    if (how !== 'cancelled') backupToast('settings_backup_exported', '', leftOut);
   } catch (e) {
     console.error('Backup export failed:', e);
     // Last resort: try the server-side save so the user always gets a file.

@@ -78,9 +78,11 @@ function createDaily({ store, read, does, tell, count, clock = () => new Date() 
    * @param {{ on: boolean, born: string }} bit whether it may tell (prefs.daily), and its birth
    */
   async function minute(facts, { on, born }, now = clock()) {
+    const late = !store.peek();   // its file was held until now, and a page may have asked in vain
     await store.ready();
     allowed = on;
     if (!on) { await off(); return; }
+    if (late && today(now)) tell(view(now));
     gone = false;
     const day = dateKey(now);
     if (store.peek().days.at(-1)?.d !== day) { settled = 0; wait = 0; }

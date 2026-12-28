@@ -21,10 +21,10 @@ function createPairedBackupSaves({ now = Date.now, waitMs = WAIT_MS } = {}) {
     /** Called when a save starts, so a second request cannot run beside it. */
     started() { last = now(); },
     /**
-     * @param {{ ok: boolean, fileName?: string }} saved what the engine answers at the PC
-     * @returns {{ ok: boolean, fileName?: string }} the same without the path
+     * @param {{ ok: boolean, fileName?: string, leftOut?: string[] }} saved what the engine answers at the PC
+     * @returns {{ ok: boolean, fileName?: string, leftOut?: string[] }} the same without the path
      */
-    answer(saved) { return { ok: saved.ok === true, fileName: saved.fileName }; },
+    answer(saved) { return { ok: saved.ok === true, fileName: saved.fileName, leftOut: saved.leftOut }; },
   };
 }
 

@@ -9300,4 +9300,7 @@ module.exports = {
   bit_trial_last_made: '今週は{n}回答えて、「{name}」を作ったよ。それはずっときみのもの。パスがあれば続けられるよ。毎月{m}スパークつき。',
   bit_trial_last: '今週は{n}回答えたよ。パスがあれば続けられるよ。毎月{m}スパークつき。',
   ai_not_person: '人ではなく AI です',
+  settings_backup_incomplete: 'バックアップは作成されましたが、不完全です',
+  settings_backup_left_out: '含まれていないもの:',
+  settings_backup_left_out_again: '少し待ってからもう一度バックアップしてください。',
 };

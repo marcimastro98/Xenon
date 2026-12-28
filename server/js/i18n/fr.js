@@ -9155,4 +9155,7 @@ module.exports = {
   bit_trial_last_made: 'Cette semaine, je vous ai répondu {n} fois et j’ai fait « {name} », qui reste à vous. Avec le pass, je continue, avec {m} Étincelles par mois.',
   bit_trial_last: 'Cette semaine, je vous ai répondu {n} fois. Avec le pass, je continue, avec {m} Étincelles par mois.',
   ai_not_person: 'Une IA, pas une personne',
+  settings_backup_incomplete: 'Sauvegarde faite, mais incomplète',
+  settings_backup_left_out: 'Il manque :',
+  settings_backup_left_out_again: 'Refaites la sauvegarde dans un moment.',
 };

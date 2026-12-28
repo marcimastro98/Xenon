@@ -9300,4 +9300,7 @@ module.exports = {
   bit_trial_last_made: '这周我回答了你 {n} 次，还做了“{name}”，它会一直属于你。有了通行证我就能继续，每月含 {m} 火花。',
   bit_trial_last: '这周我回答了你 {n} 次。有了通行证我就能继续，每月含 {m} 火花。',
   ai_not_person: '是 AI，不是真人',
+  settings_backup_incomplete: '备份已创建，但不完整',
+  settings_backup_left_out: '缺少：',
+  settings_backup_left_out_again: '请稍后重新备份。',
 };

@@ -448,6 +448,18 @@ test('a file another program holds loses no day: it is read once it can be', asy
   assert.deepEqual(again.peek(), store.peek());
 });
 
+test('a page that asked while the file was held hears today\'s thing once it can be read', async (t) => {
+  const { store, minutes, daily, file } = rig(t);
+  await minutes(12);
+  await store.flush();
+  const told = [];
+  const again = createDaily({ store: createDaysStore({ dataDir: join(file, '..') }), read: {}, does: {}, tell: (today) => told.push(today?.kind), count: () => {}, clock: () => new Date(2026, 11, 28, 10, 30) });
+  await again.minute({ active: false, gaming: false, temps: {} }, { on: true, born: '2026-01-01T00:00:00Z' }, new Date(2026, 11, 28, 10, 30));
+  assert.deepEqual(told, [daily.view().kind]);
+  await again.minute({ active: false, gaming: false, temps: {} }, { on: true, born: '2026-01-01T00:00:00Z' }, new Date(2026, 11, 28, 10, 31));
+  assert.equal(told.length, 1);
+});
+
 test('every count it may make is on its list', () => {
   assert.equal(new Set(IDS).size, 1 + KINDS.length * 4);
   assert.ok(IDS.includes('bit.day.space.go') && IDS.includes('bit.day.off'));

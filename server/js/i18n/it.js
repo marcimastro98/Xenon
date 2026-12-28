@@ -9315,4 +9315,7 @@ module.exports = {
   bit_trial_last_made: 'Questa settimana ti ho risposto {n} volte e ho fatto «{name}», che resta tuo. Con il pass continuo, con {m} Scintille al mese.',
   bit_trial_last: 'Questa settimana ti ho risposto {n} volte. Con il pass continuo, con {m} Scintille al mese.',
   ai_not_person: 'Un\'AI, non una persona',
+  settings_backup_incomplete: 'Backup fatto, ma non completo',
+  settings_backup_left_out: 'Manca:',
+  settings_backup_left_out_again: 'Rifai il backup tra poco.',
 };

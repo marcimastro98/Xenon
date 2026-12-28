@@ -9304,4 +9304,7 @@ module.exports = {
   bit_trial_last_made: 'Deze week heb ik je {n} keer geantwoord en ‘{name}’ gemaakt. Dat blijft van jou. Met de pas ga ik door, met {m} Vonken per maand.',
   bit_trial_last: 'Deze week heb ik je {n} keer geantwoord. Met de pas ga ik door, met {m} Vonken per maand.',
   ai_not_person: 'Een AI, geen mens',
+  settings_backup_incomplete: 'Back-up gemaakt, maar niet compleet',
+  settings_backup_left_out: 'Ontbreekt:',
+  settings_backup_left_out_again: 'Maak de back-up zo nog een keer.',
 };

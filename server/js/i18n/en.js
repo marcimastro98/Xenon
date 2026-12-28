@@ -9316,4 +9316,7 @@ module.exports = {
   bit_trial_last_made: 'This week I answered you {n} times and made “{name}”, which stays yours. With the pass I keep going, with {m} Sparks a month.',
   bit_trial_last: 'This week I answered you {n} times. With the pass I keep going, with {m} Sparks a month.',
   ai_not_person: 'An AI, not a person',
+  settings_backup_incomplete: 'Backup made, but not complete',
+  settings_backup_left_out: 'Left out:',
+  settings_backup_left_out_again: 'Make the backup again in a moment.',
 };

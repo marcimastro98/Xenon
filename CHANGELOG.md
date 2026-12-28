@@ -72,6 +72,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### 🐛 Fixed
 - **Your Bit is safe while another program has its file open.** If an antivirus or a backup was reading Bit's file just as Xenon started, Xenon took the file for a broken one and an egg could show up in place of your Bit. Now it waits, and your Bit is there as it was.
+- **A backup says when something is missing.** If a file of Xenon could not be read just as you made a backup, for example your Bit's while an antivirus had it open, the backup came out without it and nobody told you. Now Xenon says what is missing and asks you to make it again.
 - **Try in Xenon always shows your widget.** From the Maker, the demo sometimes opened without the widget you were making, right after you pressed Allow.
 - **The first widget you ask Bit for is no longer lost.** On a new install, where community widgets are off, Bit worked for a minute and then said it could not save the widget. Now it saves it and puts it on your page, and one press on Allow turns community widgets on and starts it.
 - **In your Bit's room the keyboard no longer gets lost under an open panel.** Tab went through the buttons hidden behind it, a choice sent you back to the start, and closing the panel left you nowhere. The panel is also as wide as the shelf it covers, so it no longer hides the buttons beside it on a small screen, and it stays still if you asked your system for less motion.

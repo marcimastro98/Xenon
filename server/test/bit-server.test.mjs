@@ -369,6 +369,6 @@ test('a backup carries a hatched Bit and gives the same one back; an egg travels
 test('the engine puts the Bit in the backup and gives it back', async () => {
   const { engineSource } = await import('./engine-source.mjs');
   const server = engineSource();
-  assert.match(server, /bit: await require\('\.\/bit\/index\.js'\)\.backup\.save\(\)\.catch\(\(\) => null\)/);
+  assert.match(server, /bit: await part\('bit', \(\) => require\('\.\/bit\/index\.js'\)\.backup\.save\(\), null\)/);
   assert.match(server, /if \(d\.bit && typeof d\.bit === 'object'\) await apply\('bit', \(\) => require\('\.\/bit\/index\.js'\)\.backup\.restore\(d\.bit\)\);/);
 });

@@ -30,6 +30,7 @@ const branches = {
       res.writeHead(200, {
         'Content-Type': 'application/json; charset=utf-8',
         'Content-Disposition': `attachment; filename="${name}"`,
+        'X-Backup-Left-Out': bundle.leftOut.join(','), // the page tells the person, without reading a file this big again
       });
       // Compact on purpose: pretty-printing a bundle that can embed a multi-MB
       // background stringifies tens of extra MB synchronously on the event loop.

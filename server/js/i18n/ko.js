@@ -9300,4 +9300,7 @@ module.exports = {
   bit_trial_last_made: '이번 주에 {n}번 대답하고 “{name}”도 만들었어요. 그건 계속 쓸 수 있어요. 패스가 있으면 매달 스파크 {m}개로 계속할게요.',
   bit_trial_last: '이번 주에 {n}번 대답했어요. 패스가 있으면 매달 스파크 {m}개로 계속할게요.',
   ai_not_person: '사람이 아닌 AI입니다',
+  settings_backup_incomplete: '백업을 만들었지만 완전하지 않습니다',
+  settings_backup_left_out: '빠진 항목:',
+  settings_backup_left_out_again: '잠시 후 다시 백업하세요.',
 };
