@@ -317,6 +317,8 @@
       if (!place) {
         if (pageBind.length) CW.bindPackages(pageBind);
       } else if (at < 0) {
+        // The settings still on their way from the demo's server would put the starting tiles back over this one.
+        if (typeof hydrateHubSettingsFromServer === 'function') await hydrateHubSettingsFromServer();
         CW.addToPage(pkg.id);
       } else {
         // Same element, new document: the widget says hello again and the host

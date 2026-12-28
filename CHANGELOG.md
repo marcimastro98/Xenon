@@ -68,6 +68,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Widgets talk to the apps on your PC faster.** A widget that sends commands to an app on your PC had to wait a second between one and the next, so two quick presses arrived late. Now they leave at once, in order. When the app says no, the widget is told so, instead of only that it could not connect.
 
 ### 🐛 Fixed
+- **Try in Xenon always shows your widget.** From the Maker, the demo sometimes opened without the widget you were making, right after you pressed Allow.
 - **The first widget you ask Bit for is no longer lost.** On a new install, where community widgets are off, Bit worked for a minute and then said it could not save the widget. Now it saves it and puts it on your page, and one press on Allow turns community widgets on and starts it.
 - **In your Bit's room the keyboard no longer gets lost under an open panel.** Tab went through the buttons hidden behind it. The panel is also as wide as the shelf it covers, so it no longer hides the buttons beside it on a small screen, and it stays still if you asked your system for less motion.
 - **iCUE widgets that work with their own app can connect to it.** Some, such as Flow for Discord with FlowKits Companion, stayed disconnected in Xenon: the app turned them away as web pages, and sent more data at once than Xenon took. Import from iCUE now asks to connect as an app, and says so before you allow it. If you had already imported one, import it again.
