@@ -193,7 +193,7 @@ test('hard failures stop the build with a reason the model can fix', () => {
   assert.equal(svgFail.report.errors[0].path, 'icons[0]');
 });
 
-test('widgets and Ambient packages need Community widgets switched on', () => {
+test('widgets and Ambient packages are not made in safe mode', () => {
   for (const kind of ['widget', 'ambient']) {
     const r = build(kind, P.presetReference(kind, deps).example, Object.assign({}, deps, { sdkEnabled: false }));
     assert.equal(r.error, 'sdk_disabled');
@@ -254,7 +254,7 @@ test('server.js declares both tools and hands create_preset actions to the clien
   assert.ok(depsAt >= 0, 'aiPresetDeps is declared');
   const depsFn = src.slice(depsAt, src.indexOf('\n}\n', depsAt));
   assert.match(depsFn, /normalizeSettings: normalizeHubSettings/);
-  assert.match(depsFn, /sdkEnabled: sdkFeatureEnabled\(\)/);
+  assert.match(depsFn, /sdkEnabled: sdkMayInstall\(\)/);
 });
 
 test('a bundle carries an icon pack, desktop placements, a pump screen and an outfit, read as the import reads them', () => {

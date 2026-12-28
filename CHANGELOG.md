@@ -13,6 +13,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### ✨ Changed
 - **The free week with Bit includes one new creation.** A widget, a theme or a background: it stays yours, and changing it is free all week. The next new one comes with the supporter pass. On the last day Bit tells you what it did for you.
 
+### 🐛 Fixed
+- **The first widget you ask Bit for is no longer lost.** On a new install, where community widgets are off, Bit worked for a minute and then said it could not save the widget. Now it saves it and puts it on your page, and one press on Allow turns community widgets on and starts it.
+
 ## [Unreleased]
 
 ### ✨ Added

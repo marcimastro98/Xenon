@@ -160,8 +160,8 @@ test('a widget made for a full page gets a page of its own, and is placed once p
   assert.match(body, /if \(_placing\.has\(pkgId\)\) return null;/);
   assert.match(body, /if \(!fits\(pkg, page\)\) \{/);
   // The Store passes onFull instead: no page is made for an install (test/place-installed.test.mjs).
-  assert.match(body, /if \(typeof onFull === 'function'\) \{ onFull\(pkg\); return null; \}\s*const own = addOnNewPage\(pkgId\);\s*if \(own\) return own;/);
-  assert.match(body, /function addOnNewPage\(pkgId\) \{\s*const fresh = ownPage\(packageById\(pkgId\)\);\s*return fresh \? addToPage\(pkgId, fresh\) : null;/);
+  assert.match(body, /if \(typeof onFull === 'function'\) \{ onFull\(pkg\); return null; \}\s*const own = addOnNewPage\(pkgId, byBit\);\s*if \(own\) return own;/);
+  assert.match(body, /function addOnNewPage\(pkgId, byBit\) \{\s*const fresh = ownPage\(packageById\(pkgId\)\);\s*return fresh \? addToPage\(pkgId, fresh, byBit\) : null;/);
   assert.match(body, /finally \{\s*_placing\.delete\(pkgId\);/);
   assert.match(cw, /placeCreated, addOnNewPage,/);
   assert.match(read('js/dashboard-pages/dashboard-pages.js'), /goToPage\(id\);\s*return id;\s*\}/);
