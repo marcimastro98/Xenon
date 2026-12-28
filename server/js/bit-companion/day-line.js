@@ -63,12 +63,18 @@
     look();
   });
 
+  // Where the page's cards come down: a message of Bit's, a release's fixes, a call. The line would cover their words.
+  const CARD = '.bm-card, .rn-corner, .call-overlay';
+  const CARD_LOOK_MS = 5000;
+
   // Nothing else open on the page. A screen nobody has touched for a while will do: a second monitor always is one.
   const free = () => new Promise((done) => {
     const I = window.XenonInterrupts;
     if (!I) { done(); return; }
     I.registerOverlay('.bitd');   // and nothing else opens over it
-    I.whenIdle(done, { priority: I.PRIORITY.tip, maxTries: Infinity, away: true });
+    I.whenIdle(() => {
+      if (document.querySelector(CARD)) setTimeout(() => free().then(done), CARD_LOOK_MS); else done();
+    }, { priority: I.PRIORITY.tip, maxTries: Infinity, away: true });
   });
 
   async function show() {

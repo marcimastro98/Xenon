@@ -114,7 +114,7 @@ test('done it says what it did, with the way back; its question for the AI carri
 
 const DAY = { day: '2026-12-28', kind: 'space', vars: { bytes: 38 * 1024 ** 3 }, can: 'disk', open: false, did: false, undo: false, until: NIGHT };
 
-function rig({ today = null, answers = {}, chip = true, visible = true, classes = [], pocket = false, splash = null } = {}) {
+function rig({ today = null, answers = {}, chip = true, visible = true, classes = [], pocket = false, splash = null, card = false } = {}) {
   const { document } = makeDom();
   const listeners = {};
   const posts = [];
@@ -130,6 +130,7 @@ function rig({ today = null, answers = {}, chip = true, visible = true, classes 
   document.visibilityState = visible ? 'visible' : 'hidden';
   document.body.append(own);
   document.body.className = classes.join(' ');
+  if (card) document.body.append(Object.assign(document.createElement('div'), { className: 'bm-card' }));
   const table = appStrings().en;
   const ctx = {
     console, document, SERVER: '', AbortController, innerWidth: 1280, innerHeight: 720,
@@ -267,6 +268,13 @@ test('the line waits for its Bit, for the page to be in front and for whatever i
   busy.ctx.XenonInterrupts._tick();
   await settle();
   assert.ok(busy.line());
+  const carded = rig({ today: DAY, answers: first, card: true });
+  await settle();
+  assert.deepEqual(carded.posts, [], 'it never covers a card');
+  carded.document.querySelector('.bm-card').remove();
+  carded.run();
+  await settle();
+  assert.ok(carded.line());
 });
 
 // ── The pocket ──────────────────────────────────────────────────────────────

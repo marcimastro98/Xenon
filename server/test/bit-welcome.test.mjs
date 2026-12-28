@@ -145,6 +145,31 @@ test('the games and the lights of this PC change the starters where they stand, 
   assert.deepEqual(asked, ['/api/ai/starters'], 'asked again only when it is old');
 });
 
+test('what a creation costs waits for the balance, and follows it', () => {
+  const make = (tag) => ({
+    tag, dataset: {}, children: [], textContent: '', setAttribute() {}, append(...n) { this.children.push(...n); },
+    appendChild(n) { this.children.push(n); }, insertAdjacentHTML() {}, replaceWith(n) { list = n; },
+  });
+  let list = make('div');
+  let changed = () => {};
+  const credits = { state: { status: 'loading' }, active: () => true, widgetCost: () => 3, format: String, onChange: (fn) => { changed = fn; } };
+  const ctx = {
+    SERVER: '', Date, console, t: (k) => k, requestAnimationFrame() {}, fetch: async () => { throw new Error('off'); }, XenonCredits: credits,
+    BitTrialEnd: { week: () => (credits.state.welcome ? 'free' : '') },
+    document: { createElement: make, addEventListener() {}, querySelector: (sel) => (sel.endsWith('.bit-starters') ? list : null) },
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(read('../js/ai/bit-welcome.js'), ctx);
+  const last = (from) => JSON.stringify(from.children[3]);
+  assert.doesNotMatch(last(ctx.BitWelcome.build().children[1]), /bit_start_(?:cost|free|pass)/, 'no price before it is known');
+  credits.state = { status: 'no_code', welcome: true };
+  changed();
+  assert.match(last(list), /bit_start_free/);
+  const drawn = list;
+  changed();
+  assert.equal(list, drawn, 'drawn again only when it changes');
+});
+
 test('the welcome shows only in an empty, ready chat and leaves on the first message', () => {
   const ai = read('../js/ai/ai.js');
   const render = ai.slice(ai.indexOf('function _aiRenderWelcomeIfEmpty'), ai.indexOf('function _aiDropWelcome'));

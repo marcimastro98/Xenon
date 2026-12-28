@@ -106,6 +106,10 @@
     try { now = await (await fetch(SERVER + '/api/ai/starters', { cache: 'no-store' })).json(); } catch { /* the engine is restarting: the starters that need nothing stay */ }
     if (now.ok !== true || JSON.stringify(now) === JSON.stringify(pc)) return;
     pc = now;
+    drawAgain();
+  }
+
+  function drawAgain() {
     const list = document.querySelector('#ai-chat [data-bit-welcome] .bit-starters');
     if (!list) return;
     list.replaceWith(starterList(context()));
@@ -113,11 +117,21 @@
     fit();
   }
 
+  // The balance is read after the chat is drawn, and it says what a creation costs here (the free week, the pass).
+  let priced = '';
+  function pricesChanged() {
+    const { week, widgetCost } = context();
+    if (priced === `${week} ${widgetCost}`) return;
+    priced = `${week} ${widgetCost}`;
+    drawAgain();
+  }
+
   const DAY_MS = 24 * 60 * 60 * 1000;
 
   function context() {
     const credits = window.XenonCredits;
     const onSparks = !!credits?.active();
+    const known = onSparks && !['idle', 'loading'].includes(credits.state.status);
     const now = new Date();
     return {
       hour: now.getHours(),
@@ -125,8 +139,8 @@
       played: pc.played || '', unopened: pc.unopened || 0, lights: pc.lights === true,
       playing: typeof hasActiveMedia === 'function' && !!hasActiveMedia(),
       editGuide: !!window.EditDashboard && EditDashboard.guiding(),
-      week: onSparks && window.BitTrialEnd ? BitTrialEnd.week() : '',
-      widgetCost: onSparks && credits.widgetCost ? credits.widgetCost() : null,
+      week: known && window.BitTrialEnd ? BitTrialEnd.week() : '',
+      widgetCost: known && credits.widgetCost ? credits.widgetCost() : null,
     };
   }
 
@@ -243,6 +257,7 @@
   if (typeof document !== 'undefined') {
     if (document.body) watchVoice();
     else document.addEventListener('DOMContentLoaded', watchVoice);
+    root.XenonCredits?.onChange(pricesChanged);
     document.addEventListener('click', (e) => {
       const b = e.target?.closest?.('.bit-starter');
       if (!b) return;
