@@ -8,6 +8,7 @@
 //   <p data-i18n-html="edge.p1">It <a href="/x">links</a></p>   markup kept
 //   <img data-i18n-alt="edge.shot" alt="…">                  alt text
 //   <a data-i18n-aria="nav.home" aria-label="…">              aria-label
+//   <input data-i18n-ph="bit.find" placeholder="…">           placeholder
 //
 // The translations live in tools/i18n/<page>.json:
 //
@@ -19,7 +20,9 @@
 // Keys starting with "meta." fill the head (title, description, social tags);
 // keys starting with "ld." translate strings inside JSON-LD by exact match.
 
-export const TAG_ATTRS = ['data-i18n-html', 'data-i18n', 'data-i18n-alt', 'data-i18n-aria'];
+/** The ones that say an attribute of the tag, and which. */
+export const ATTR_OF = Object.freeze({ 'data-i18n-alt': 'alt', 'data-i18n-aria': 'aria-label', 'data-i18n-ph': 'placeholder' });
+export const TAG_ATTRS = ['data-i18n-html', 'data-i18n', ...Object.keys(ATTR_OF)];
 
 // Every element carrying one of the attributes, with where its content sits.
 // A tiny tokenizer rather than a regex over the whole element: a <p> holding a
@@ -36,8 +39,8 @@ export function findTagged(html) {
       const am = new RegExp('\\s' + attr + '="([^"]+)"').exec(attrs);
       if (!am) continue;
       const item = { key: am[1], attr, tag, start: m.index, openEnd: m.index + m[0].length };
-      if (attr === 'data-i18n-alt' || attr === 'data-i18n-aria') {
-        const which = attr === 'data-i18n-alt' ? 'alt' : 'aria-label';
+      if (ATTR_OF[attr]) {
+        const which = ATTR_OF[attr];
         const vm = new RegExp('\\s' + which + '="([^"]*)"').exec(attrs);
         item.value = vm ? vm[1] : '';
         item.attrName = which;

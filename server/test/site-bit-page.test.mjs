@@ -1,8 +1,8 @@
-// The site's Bit page (docs/bit.html + docs/bit-page.js): a person's own Bit by its number, only
-// what the hub shows (GET /bit/<n>, /bit/stats), drawn with the Bit kit; every name as text.
+// The site's Bit page (docs/bit.html): the Bit square with the card of who is touched (docs/bit-square/; its
+// life is in site-bit-square.test.mjs), then how a Bit gets on it, the wardrobe and the shop. Every name as text.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -11,80 +11,46 @@ import { LANG_PAGES } from '../../tools/lang-pages.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8').replace(/\r\n/g, '\n');
 const PAGE = read('docs', 'bit.html');
-const JS = read('docs', 'bit-page.js');
 const LANGS = ['en', 'es', 'fr', 'it', 'ja', 'ko', 'zh'];
+const pageOf = (l) => (l === 'en' ? PAGE : read('docs', l, 'bit.html'));
+const FILES = readdirSync(join(root, 'docs', 'bit-square')).filter((f) => f.endsWith('.js'));
 
-test('the page loads the engine before its own script, and is in every list of pages', () => {
-  const kit = PAGE.indexOf('<script src="/create/bit-kit.js" defer>');
-  assert.ok(kit > 0 && kit < PAGE.indexOf('<script src="/bit-page.js" defer>'));
+test('the page is in every list of pages, and loads the engine and then every file of the square, once', () => {
   assert.ok(LANG_PAGES.some((p) => p.page === 'bit.html' && p.dict === 'bit'));
   assert.match(read('tools', 'build-seo.mjs'), /loc: '\/bit\.html'/);
   assert.match(read('docs', 'sitemap.xml'), /<loc>https:\/\/xenon-app\.com\/bit\.html<\/loc>/);
-  for (const l of LANGS.slice(1)) assert.match(read('docs', l, 'bit.html'), new RegExp(`<html lang="${l}"`), l);
-});
-
-test('only the hub\'s public answers, without cookies, and a number from the hash', () => {
-  assert.match(JS, /const HUB = 'https:\/\/xenon-supporter-hub\.xenonedge\.workers\.dev';/);
-  assert.match(JS, /fetch\(HUB \+ path, \{ credentials: 'omit', signal: ctl\.signal \}\)/);
-  assert.match(JS, /const HASH = \/\^#\(\[1-9\]\\d\{0,8\}\)\$\/;/);
-  assert.match(JS, /getJson\('\/bit\/' \+ n\)/);
-  assert.match(JS, /getJson\('\/bit\/stats'\)/);
-});
-
-test('a thing made on the hub is drawn: every answer that carries drawings adds them, on every page of the site', () => {
-  const at = JS.indexOf('async function getJson');
-  const fn = JS.slice(at, JS.indexOf('\n  }\n', at));
-  assert.match(fn, /if \(ready && Array\.isArray\(body\?\.items\)\) X\.bitWardrobe\.addItems\(body\.items\);/);
-  assert.ok(fn.indexOf('addItems') < fn.indexOf('return {'), 'before the Bit that wears them is drawn');
-  assert.doesNotMatch(read('docs', 'bit-wall.js'), /\bfetch\(/, 'the wall asks through the same function');
-});
-
-test('names go in as text and every Bit is drawn as nodes, never as markup', () => {
-  const scripts = ['bit-page.js', 'bit-wall.js', 'bit-peek.js', 'bit-profile.js', 'bit-profile-words.js'].map((f) => [f, read('docs', f)]);
-  for (const [f, js] of scripts) {
-    for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function']) {
-      assert.ok(!js.includes(bad), `${f}: ${bad}`);
-    }
-  }
-  assert.match(JS, /name\.textContent = bit\.name \|\| '#' \+ num\(bit\.number\)/);
-  assert.match(JS, /title\.textContent = bit\.name \|\| number/);
-  assert.match(JS, /if \(!bit \|\| bit\.number !== n\)/, 'an answer for another Bit is not drawn');
-  const wall = read('docs', 'bit-wall.js');
-  assert.match(wall, /document\.createElementNS\(SVG_NS, 'svg'\)/, 'the waiting ones are SVG nodes');
-  assert.match(read('docs', 'bit-profile.js'), /node\.textContent = text/);
-});
-
-test('the wall shows only the Bits their owners chose to show, a page at a time', () => {
-  const wall = read('docs', 'bit-wall.js');
-  assert.match(wall, /getJson\(`\/bit\/wall\?after=\$\{after\}`\)/, 'the hub gives the shown ones only');
-  assert.doesNotMatch(wall, /is-private|\/bit\/list/, 'no square for a Bit kept private');
-  assert.match(wall, /window\.BitPeek\.attach\(a, bit\)/);
-  assert.doesNotMatch(PAGE, /\.is-private/);
-});
-
-test('the glance at a Bit: only where a pointer hovers, beside its square, never in the way of the click', () => {
-  const peek = read('docs', 'bit-peek.js');
-  const at = (src) => PAGE.indexOf(`<script src="${src}" defer>`);
-  assert.ok(at('/bit-page.js') < at('/bit-peek.js') && at('/bit-peek.js') < at('/bit-wall.js'), 'after its words, before the wall');
-  for (const l of LANGS.slice(1)) assert.ok(read('docs', l, 'bit.html').includes('<script src="/bit-peek.js" defer>'), l);
-  assert.match(peek, /matchMedia\('\(hover: hover\) and \(pointer: fine\)'\)/);
-  assert.match(peek, /setAttribute\('role', 'tooltip'\)/);
-  assert.match(peek, /key === 'Escape'/);
-  assert.match(PAGE, /\.bitk \{[^}]*pointer-events: none;/);
-  assert.match(PAGE, /prefers-reduced-motion: no-preference\) \{\s*\.bitk\.is-in/);
-});
-
-test('every word the script writes, in the seven languages of the site', () => {
-  const m = /const WORDS = (\{[\s\S]*?\n {2}\});/.exec(JS);
-  assert.ok(m, 'WORDS table');
-  const words = vm.runInNewContext(`(${m[1]})`);
-  assert.deepEqual(Object.keys(words).sort(), [...LANGS].sort());
-  const keys = Object.keys(words.en).sort();
   for (const l of LANGS) {
-    assert.deepEqual(Object.keys(words[l]).sort(), keys, l);
-    for (const k of ['number', 'looking', 'missing']) assert.match(words[l][k], /\{n\}/, `${l} ${k}`);
-    assert.match(words[l].count, /\{born\}[\s\S]*\{shown\}/, `${l} count`);
+    const html = pageOf(l);
+    assert.match(html, new RegExp(`<html lang="${l}"`), l);
+    assert.match(html, /<link rel="stylesheet" href="\/bit-square\/square\.css">/);
+    const kit = html.indexOf('<script src="/create/bit-kit.js" defer>');
+    const loaded = [...html.matchAll(/<script src="\/bit-square\/([\w-]+\.js)" defer><\/script>/g)];
+    assert.ok(kit > 0 && loaded.every((m) => m.index > kit), l);
+    assert.deepEqual(loaded.map((m) => m[1]).sort(), [...FILES].sort(), l);
+    assert.equal(loaded.at(-1)[1], 'page.js', 'it starts when all the rest is there');
   }
+});
+
+test('names go in as text and every Bit is drawn as nodes or pictures, never as markup', () => {
+  for (const file of FILES) {
+    const js = read('docs', 'bit-square', file);
+    for (const bad of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function']) assert.ok(!js.includes(bad), `${file}: ${bad}`);
+    if (file !== 'hub.js') assert.doesNotMatch(js, /\bfetch\(|https:\/\//, `${file}: the hub is read in hub.js only`);
+  }
+});
+
+test('what the scripts look for is on the page, in every language', () => {
+  const asked = new Set(FILES.flatMap((f) => [...read('docs', 'bit-square', f).matchAll(/(?:\$|getElementById|fill)\('(sq-[\w-]+)'/g)].map((m) => m[1])));
+  assert.ok(asked.size > 15);
+  for (const l of LANGS) for (const id of asked) assert.ok(pageOf(l).includes(`id="${id}"`), `${l}: ${id}`);
+});
+
+test('an address with a number opens that Bit; the anchors of the page keep their place', () => {
+  const js = read('docs', 'bit-square', 'page.js');
+  const hash = vm.runInNewContext(/const HASH = (\/.+\/);/.exec(js)[1]);
+  assert.equal(hash.exec('#1284')[1], '1284', 'the app\'s link and its QR code');
+  for (const other of ['', '#shop', '#wardrobe', '#0', '#12a', '#1234567890']) assert.equal(hash.exec(other), null, other);
+  for (const id of ['every', 'share', 'wardrobe', 'shop']) assert.ok(PAGE.includes(`id="${id}"`), id);
 });
 
 test('the page says what it shows and how a Bit gets on it, in every language', () => {
@@ -124,7 +90,6 @@ test('the wardrobe: a made-up Bit for each way, the app\'s words, and the way to
   const lines = [...home.matchAll(/\n {4}"sup\.bit": "(.+)",?\n/g)].map((m) => m[1]);
   assert.equal(lines.length, LANGS.length);
   for (const l of LANGS) assert.ok(lines.some((t) => t.includes(`href=\\"${l === 'en' ? '' : `/${l}`}/bit.html#wardrobe\\"`)), l);
-  assert.match(JS, /if \(location\.hash && !HASH\.test\(location\.hash\)\) return;/, 'the #wardrobe anchor keeps its place');
 });
 
 test('the wardrobe\'s Bits try on their way\'s items, the hub\'s too, and only while on screen', async () => {
@@ -173,11 +138,4 @@ test('the wardrobe\'s Bits try on their way\'s items, the hub\'s too, and only w
   assert.notEqual(src()[0], first[0], 'the supporters\' Bit wears it');
   seen([{ isIntersecting: false }]);
   assert.equal(tick, null, 'off screen it stops');
-});
-
-test('a Bit\'s rarest part is said only past common, from its own genes', () => {
-  // Every common part has the same odds, so "1 in N" for one would read the same on most Bits.
-  assert.match(JS, /X\.bitGenome\.rarity\(genes\)\[0\]/, 'from its genes, not a number the hub stored');
-  assert.match(JS, /top\.tier === 'c'/, 'a common part says nothing');
-  assert.ok(!/b\.rarity/.test(JS), 'the hub\'s rarity list is not read any more');
 });

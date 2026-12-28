@@ -3,8 +3,8 @@
 // build-i18n.mjs). For every page in tools/lang-pages.mjs and every language it
 // is published in, writes docs/<lang>/<page> with:
 //
-//   - every [data-i18n] / [data-i18n-html] / [data-i18n-alt] / [data-i18n-aria]
-//     element carrying its translation (tools/page-i18n.mjs is the contract);
+//   - every [data-i18n] / [data-i18n-html] / [data-i18n-alt] / [data-i18n-aria] /
+//     [data-i18n-ph] element carrying its translation (tools/page-i18n.mjs is the contract);
 //   - <html lang>, the title, description and social tags in that language;
 //   - the canonical pointed at the copy and the full set of hreflang links;
 //   - JSON-LD strings swapped by exact match ("ld." keys);
@@ -24,7 +24,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findTagged, escText, escAttr, checkPage } from './page-i18n.mjs';
+import { ATTR_OF, findTagged, escText, escAttr, checkPage } from './page-i18n.mjs';
 import { LANG_PAGES, OG_LOCALE, langsOf, pathOf, langMenu, readDictFiles } from './lang-pages.mjs';
 import { SITE, chromeLabels, setHreflang, localizeUrls, bakeLabels } from './lang-copy.mjs';
 import { fillGuideNav } from './site-chrome.mjs';
@@ -76,7 +76,7 @@ function bake(entry, html, dict, lang, labels) {
   for (const it of items) {
     const v = tr[it.key];
     if (v == null || v === '') { missing.push(it.key); continue; }
-    if (it.attr === 'data-i18n-alt' || it.attr === 'data-i18n-aria') {
+    if (ATTR_OF[it.attr]) {
       const open = s.slice(it.start, it.openEnd);
       const re = new RegExp('(\\s' + it.attrName + '=")[^"]*(")');
       s = s.slice(0, it.start) + open.replace(re, '$1' + escAttr(v) + '$2') + s.slice(it.openEnd);

@@ -1,12 +1,13 @@
 // The shop on the Bit page (docs/bit.html#shop): one button per item the shop sells, with its
 // name and price, drawn on a Bit by docs/bit-shop.js; and the items' names in the site's
 // languages, taken from the app's own words (server/js/i18n/<lang>.js, mybit_item_<id>), so the
-// site and the app call each thing the same.
+// site and the app call each thing the same. The Bit square of the same page needs the name of
+// everything a Bit can wear, in the language of the page: docs/bit-square/item-names.js.
 // Run after the shop changes (packages/core/src/bit-wardrobe.js), then build-page-langs.mjs:
-//   node tools/bit-shop-site.mjs            writes docs/bit.html and tools/i18n/bit.json
+//   node tools/bit-shop-site.mjs            writes docs/bit.html, tools/i18n/bit.json and the square's names
 //   node tools/bit-shop-site.mjs --check    lists what is out of date (server/test/bit-shop-site.test.mjs)
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +18,7 @@ const wardrobe = require('../packages/core/src/bit-wardrobe.js');
 const tables = require('../server/app-strings/tables.js');
 const PAGE = path.join(ROOT, 'docs', 'bit.html');
 const DICT = path.join(ROOT, 'tools', 'i18n', 'bit.json');
+const NAMES = path.join(ROOT, 'docs', 'bit-square', 'item-names.js');
 const OPEN = '<!-- xenon:bit-shop -->';
 const CLOSE = '<!-- /xenon:bit-shop -->';
 const KEY = 'bit.item.';
@@ -65,6 +67,21 @@ export function dictWith(dict, items, wordsOf) {
   return out;
 }
 
+/** The square's script with the name of every item, language by language. */
+export function namesScript(langs, items, wordsOf) {
+  const table = langs.map((lang) => {
+    const words = wordsOf(lang);
+    const names = Object.fromEntries(items.map((it) => [it.id, nameIn(words, it.id)]).filter(([, name]) => name));
+    return `  ${lang}: ${JSON.stringify(names)},`;
+  });
+  return `// docs/bit-square/item-names.js: what a Bit can wear, named as in the app (server/js/i18n, mybit_item_*).
+// Written by node tools/bit-shop-site.mjs: not by hand.
+(window.BitSquare ||= {}).itemNames = Object.freeze({
+${table.join('\n')}
+});
+`;
+}
+
 function build() {
   const items = shopItems();
   const english = tables.parse(readFileSync(tables.fileOf('en'), 'utf8'), 'en');
@@ -74,13 +91,14 @@ function build() {
   return {
     page: [page, pageWith(page, listHtml(items, english))],
     dict: [JSON.stringify(dict, null, 2) + '\n', JSON.stringify(dictWith(dict, items, wordsOf), null, 2) + '\n'],
+    names: [existsSync(NAMES) ? readFileSync(NAMES, 'utf8') : '', namesScript(Object.keys(dict), wardrobe.ITEMS, wordsOf)],
   };
 }
 
 /** @returns {string[]} the files that are out of date */
 export function check() {
   const built = build();
-  return [['docs/bit.html', built.page], ['tools/i18n/bit.json', built.dict]].filter(([, [now, want]]) => now !== want).map(([file]) => file);
+  return [['docs/bit.html', built.page], ['tools/i18n/bit.json', built.dict], ['docs/bit-square/item-names.js', built.names]].filter(([, [now, want]]) => now !== want).map(([file]) => file);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -92,6 +110,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const built = build();
     writeFileSync(PAGE, built.page[1]);
     writeFileSync(DICT, built.dict[1]);
+    writeFileSync(NAMES, built.names[1]);
     console.log(`${shopItems().length} items on docs/bit.html#shop`);
   }
 }

@@ -1,0 +1,186 @@
+/* The Bit square of bit.html (docs/bit-square/): the winter landscape edge to edge under the page's bar, in
+   the colour of its own sky (view.js keeps --sheet on it), and what goes with it. The ground under the snow
+   goes on below the picture, so this part looks the same in the site's light and dark theme. */
+[data-sheet="square"] { --sheet: #3aa3e3; --sheet-ink: #08243b; }
+[data-sheet="square"][data-night] { --sheet: #0a1335; --sheet-ink: #ffffff; }
+
+.sq { --soil: #4a2742; --deep: #34182f; --plum: #2a1430; --cream: #fff3e2; --soft: #e3c9d6; --gold: #ffd75e; background: var(--soil); color: var(--cream); font-size: 17px; line-height: 1.45; }
+.sq [hidden] { display: none !important; }
+.sq :where(h2, h3, p, ul, ol, dl, dd) { margin: 0; padding: 0; color: inherit; font-size: inherit; line-height: inherit; letter-spacing: 0; }
+.sq :where(ul, ol) { list-style: none; }
+.sq :where(li) { margin: 0; }
+.sq-pad { padding-inline: max(32px, calc((100% - 1376px) / 2)); }
+.sq-below { --focus: #9be0ff; }
+.sq-below :is(button, input, a):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.sq-key { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--cream); color: var(--plum); font: 700 17px/1.1 var(--display); text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.sq a.sq-key { color: var(--plum); }
+.sq-key.is-gold { background: var(--gold); }
+.sq-key:active { transform: translateY(1px); }
+@media (hover: hover) {
+  .sq-key:hover { background: #ffffff; text-decoration: none; }
+  .sq-key.is-gold:hover { background: #ffe48f; }
+}
+
+/* ── over the landscape ── */
+.sq-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 32px; }
+[data-sheet="square"] .pg-w { padding-block: 4px 14px; }
+.sq-top .xc ol { margin-bottom: 6px; }
+.sq-top h1 { font-size: clamp(38px, 4.4vw, 68px); }
+.sq-top .sq-line { margin: 8px 0 0; color: inherit; line-height: 1.45; font-size: 19px; font-weight: 500; text-wrap: balance; }
+.sq-top-keys { display: flex; flex-wrap: wrap; gap: 10px; }
+.pg .sq-top .pg-key:hover { background: color-mix(in oklab, var(--sheet-ink) 94%, #ffffff); }
+.sq-top .pg-key { min-height: 48px; padding-inline: 20px; font-size: 17px; }
+#sq-night:empty { visibility: hidden; }
+#sq-night { min-width: 104px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 6px; background: none; box-shadow: inset 0 0 0 2px currentColor; color: inherit; font: 700 17px/1.1 var(--display); cursor: pointer; }
+@media (hover: hover) { #sq-night:hover { background: color-mix(in srgb, var(--sheet-ink) 14%, transparent); } }
+
+/* ── the landscape ── */
+.sq-square { position: relative; margin-top: -1px; height: clamp(400px, 60vh, 800px); overflow: hidden; background: linear-gradient(var(--sheet) 50%, var(--soil) 50%); }
+#sq-scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; -webkit-tap-highlight-color: transparent; }
+#sq-scene:active { cursor: grabbing; }
+#sq-scene:focus-visible { outline: 0; }
+.sq-square:has(#sq-scene:focus-visible)::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 3px var(--plum), inset 0 0 0 6px #ffffff; }
+#sq-tags { position: absolute; inset: 0; pointer-events: none; }
+#sq-tags span { position: absolute; top: 0; left: 0; padding: 2px 7px 3px; border-radius: 3px; background: var(--plum); color: var(--cream); font: 700 15px/1.2 var(--display); white-space: nowrap; }
+#sq-tags .is-mine { background: var(--gold); color: var(--plum); }
+#sq-tags .is-new { background: #bfeaff; color: #0b2c44; }
+.sq-arrow { position: absolute; top: calc(50% - 28px); display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 6px; background: var(--plum); color: var(--cream); cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+@media (hover: hover) { .sq-arrow:hover { background: #4b2857; } }
+.sq-arrow:active { background: #6a3d78; }
+.sq-arrow svg { width: 36px; height: 36px; fill: currentColor; shape-rendering: crispEdges; pointer-events: none; }
+.sq-arrow:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; box-shadow: 0 0 0 6px var(--plum); }
+#sq-left { left: 16px; }
+#sq-right { right: 16px; }
+.sq-offline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding-block: 14px; background: var(--plum); }
+
+/* ── finding a Bit ── */
+.sq-seek { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px 40px; align-items: start; padding-block: 16px 12px; background: var(--deep); scroll-margin-top: calc(80px + var(--strip-h, 0px)); }
+.sq-find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.sq-find label, #sq-found { grid-column: 1 / -1; }
+.sq .sq-title, .sq-find label { font: 700 20px/1.2 var(--display); }
+.sq-find input { width: 100%; min-height: 46px; padding: 0 14px; border: 2px solid #b48aa6; border-radius: 6px; background: var(--soil); color: var(--cream); font: 600 17px/1 var(--sans); }
+.sq-find input::placeholder { color: var(--soft); font-weight: 400; opacity: 1; }
+.sq-find input[aria-invalid] { border-color: #ffab9b; }
+.sq #sq-found { min-height: 2.9em; color: var(--soft); text-wrap: pretty; }
+#sq-found a { color: var(--gold); text-underline-offset: 3px; }
+.sq-find:has([aria-invalid]) #sq-found { color: #ffc2b5; }
+/* The room of its Bits is kept, two lines of name included: the page under it moves neither when they come nor while one writes. */
+.sq-shown { display: grid; align-content: start; gap: 4px; min-width: 0; min-height: 162px; }
+.sq-shown:has(ul:empty) { visibility: hidden; }
+.sq-portraits { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.sq-portraits button { display: grid; justify-items: center; align-content: start; gap: 2px; width: 100%; height: 100%; padding: 6px 2px; border: 0; border-radius: 6px; background: none; color: var(--soft); font: 400 15px/1.2 var(--sans); overflow-wrap: anywhere; cursor: pointer; }
+@media (hover: hover) { .sq-portraits button:hover { background: #5d3a63; color: var(--cream); } }
+.sq-below .sq-portraits button:focus-visible { outline-offset: -3px; }
+.sq-portraits canvas { width: auto; height: 64px; margin-inline: -4px; image-rendering: pixelated; }
+
+/* ── the card of one Bit, on a ground of its own hue ── */
+.sq-card { display: grid; grid-template-columns: clamp(150px, 19vw, 280px) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 24px clamp(28px, 4vw, 64px); align-items: start; padding-block: 28px 40px; background: var(--bit-ink); color: var(--bit-text); --focus: var(--bit-text); }
+/* It stays in view beside a long card: what one presses there, it does here. */
+.sq-face { grid-row: 1 / 3; position: sticky; top: calc(80px + var(--strip-h, 0px)); }
+.sq-face svg { display: block; width: 100%; height: auto; }
+.sq-who { grid-column: 2 / 4; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 32px; }
+.sq-who-words { min-width: 0; }
+.sq #sq-name { font: 800 clamp(32px, 3.4vw, 52px)/1.04 var(--display); text-wrap: balance; overflow-wrap: anywhere; outline: 0; }
+.sq #sq-sub { margin-top: 6px; color: var(--bit-muted); max-width: 60ch; }
+.sq-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sq-acts:empty { display: none; }
+.sq .sq-price { margin-right: 6px; font: 700 20px/1.2 var(--display); }
+.sq-closet { display: grid; gap: 8px; flex: 1 0 100%; }
+.sq-closet-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.sq-column { display: grid; gap: 28px; min-width: 0; }
+.sq-column:empty { display: none; }
+.sq-card h3 { margin-bottom: 10px; font: 700 20px/1.2 var(--display); }
+
+.sq-temper { max-width: 46ch; color: var(--bit-muted); }
+.sq-temper b { display: block; color: var(--bit-text); font: 700 18px/1.3 var(--display); }
+.sq .sq-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 2px 18px; margin-top: 8px; }
+.sq-facts dt { color: var(--bit-muted); }
+.sq-facts dd { font-weight: 700; }
+.sq-play { min-height: 32px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; }
+.sq-things { display: grid; gap: 6px; margin-inline: -8px; }
+.sq-thing { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.sq-thing-show { flex: 1 1 260px; display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 72px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+@media (hover: hover) { .sq-thing-show:hover { background: var(--bit-line); } }
+.sq-below .sq-thing-show:focus-visible { outline-offset: -3px; }
+.sq-thing-pic, .sq-thing-pic img { display: block; width: 64px; height: 64px; }
+.sq-thing-words { display: grid; gap: 1px; }
+.sq-thing-words b { font: 700 18px/1.25 var(--display); }
+.sq-thing-words span { color: var(--bit-muted); font-size: 16px; line-height: 1.35; }
+.sq-thing-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-inline: 86px 8px; color: var(--gold); font-weight: 700; }
+
+.sq-card .sq-big { font: 800 clamp(26px, 2.5vw, 38px)/1.08 var(--display); text-wrap: balance; }
+.sq-meter { display: block; width: 100%; max-width: 480px; height: auto; margin-bottom: 20px; }
+.sq-meter .is-on { fill: var(--bit-text); }
+.sq-meter .is-off { fill: var(--bit-line); }
+.sq-big + .sq-genes { margin-top: 20px; }
+.sq-genes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; max-width: 480px; }
+.sq-genes li { display: grid; align-content: start; justify-items: center; gap: 6px; text-align: center; }
+.sq-swatch { display: grid; place-items: center; width: 52px; height: 52px; }
+.sq-swatch svg { display: block; width: 52px; height: auto; }
+.sq-gene { display: grid; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+.sq-gene b { color: var(--bit-muted); font: 600 17px/1.25 var(--display); }
+.sq-genes :is(.is-u, .is-r) b { color: var(--bit-text); font-weight: 800; }
+.sq-genes .is-r b { color: var(--gold); }
+.sq-stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.sq-stages li { padding-top: 14px; background: linear-gradient(var(--bit-line), var(--bit-line)) top / 100% 8px no-repeat; color: var(--bit-muted); font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+.sq-stages .is-done { background-image: linear-gradient(var(--bit-text), var(--bit-text)); }
+.sq-stages [aria-current] { color: var(--bit-text); font-weight: 700; }
+.sq-learned ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 20px; }
+.sq-learned li { display: grid; line-height: 1.3; }
+.sq-learned span { color: var(--bit-muted); font-size: 16px; }
+/* Xenon's own Bit has no story of its own: what it wears is all there is to say. */
+.sq-card.is-house { grid-template-columns: clamp(150px, 15vw, 200px) minmax(0, 1fr); }
+.sq-card.is-house .sq-who { grid-column: 2; }
+
+:lang(ja) #sq-name { word-break: auto-phrase; }
+
+/* ── what goes on ── */
+.sq-happening { display: grid; gap: 10px; padding-block: 20px 28px; }
+.sq-now { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-height: 76px; }
+.sq-now button { display: block; width: 100%; height: 100%; min-height: 46px; padding: 12px 14px; border: 0; border-radius: 6px; background: var(--deep); color: var(--cream); font: 400 17px/1.4 var(--sans); text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+@media (hover: hover) { .sq-now button:hover { background: #5d3a63; } }
+.sq-now b { color: var(--gold); font-weight: 600; }
+.sq .sq-small { color: var(--soft); font-size: 16px; font-variant-numeric: tabular-nums; text-wrap: pretty; }
+
+@media (max-width: 1275px) {
+  .sq-shown { min-height: 280px; }
+  .sq-portraits { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .sq-now { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 160px; }
+}
+
+@media (max-width: 860px) {
+  .sq-seek { grid-template-columns: minmax(0, 1fr); }
+  .sq #sq-found { min-height: 1.45em; }
+  .sq-card, .sq-card.is-house { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: none; gap: 20px 16px; padding-block: 16px 28px; }
+  .sq-face { grid-row: auto; position: static; }
+  .sq-who, .sq-card.is-house .sq-who { display: contents; }
+  .sq-who-words { align-self: center; }
+  .sq-acts, .sq-column { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) { .sq-pad { padding-inline: 18px; } }
+@media (max-width: 560px) {
+  .sq-top .sq-line { font-size: 17px; }
+  .sq-top-keys { width: 100%; }
+  .sq-top-keys .pg-key { flex: 1; }
+  .sq-square { height: clamp(400px, 54vh, 480px); }
+  /* One row to push with the finger, that goes on past the edge of the screen. */
+  .sq-shown { min-height: 162px; }
+  .sq-portraits { display: flex; margin-inline: -18px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 14px; }
+  .sq-portraits li { flex: 0 0 calc((100vw - 14px) / 4.7); scroll-snap-align: start; }
+  .sq-now { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .sq-acts .sq-price { flex: 1 0 100%; margin: 0; }
+  .sq-acts > .sq-key:not(:only-child) { flex: 1; }
+  .sq-stages li { font-size: 14px; }
+  .sq-arrow { top: auto; bottom: 34%; width: 48px; height: 48px; }
+  #sq-left { left: 8px; }
+  #sq-right { right: 8px; }
+}
+
+/* Five parts and five ages side by side: the words get smaller before they break. */
+@media (max-width: 1100px) {
+  .sq-gene, .sq-gene b { font-size: 14px; }
+  :lang(ja) .sq-stages li { font-size: 12px; }
+}
+/* Nobody can come out without the page's script: the story below stays. */
+@media (scripting: none) { .sq { display: none; } }
