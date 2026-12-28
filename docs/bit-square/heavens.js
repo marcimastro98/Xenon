@@ -1,5 +1,7 @@
 // docs/bit-square/heavens.js: the sky over the square: hours, sun and moon, clouds, mountains; by night
-// the northern lights. What flies in it is sky-things.js. Needs ground.js and life.js first.
+// the northern lights. It goes by slower than the ground, so it is drawn straight on the screen's canvas, each layer
+// where it is to the screen's own pixel: at whole pixels of the drawing it shook against the ground.
+// What flies in it is sky-things.js. Needs ground.js and life.js first.
 (() => {
   'use strict';
   const S = window.BitSquare;
@@ -27,9 +29,10 @@
   const kept = { night: -1, from: null };
   let g;
   let wide;
+  let snap; // the nearest point that falls on a whole pixel of the screen
 
   const tile = (img, off, y) => {
-    for (let x = -mod(rnd(off), img.width); x < wide; x += img.width) g.drawImage(img, x, y);
+    for (let x = -snap(mod(off, img.width)); x < wide; x += img.width) g.drawImage(img, x, y);
   };
 
   // Curtains of light that breathe, on clear nights.
@@ -53,10 +56,10 @@
   let skyImg;
   let farImg;
   let nearImg;
-  function hours(night, cy, onsky) {
-    if (night === kept.night && kept.from === cy) return;
-    Object.assign(kept, { night, from: cy });
-    skyImg = L.sky(night, GY - Math.max(0, cy));
+  function hours(night, from, onsky) {
+    if (night === kept.night && kept.from === from) return;
+    Object.assign(kept, { night, from });
+    skyImg = L.sky(night, Math.max(1, GY - from));
     farImg = L.tint(FAR, at3('#8fbfe0', '#8a6fa3', '#1d3363', night), at3('#ffffff', '#f3cfd0', '#6d8fbd', night));
     nearImg = L.tint(NEAR, at3('#5fae9c', '#6b5a92', '#15305a', night), at3('#f4fbff', '#e6bfcb', '#54779f', night));
     onsky?.(L.skyAt(night)[0], night);
@@ -86,14 +89,17 @@
     g.globalAlpha = 1;
   }
 
-  /** All that is behind the ground. x: how far the view has gone along the square; cy: its first row. */
-  function paint(to, { t, dt, n, x, cy, w, h, onsky }) {
+  /** All that is behind the ground, on a canvas scaled to the drawing's pixels. fine: `snap`; x: how far the view has gone along the square; cy: its first row;
+   *  rest: that row when it follows nobody up, where the sky's colours begin. */
+  function paint(to, { t, dt, n, x, cy, rest, w, h, fine, onsky }) {
     g = to;
+    snap = fine;
     wide = w;
     const night = rnd(n * 24) / 24;
-    hours(night, cy, onsky);
-    if (cy < 0) R(g, 0, 0, w, -cy, L.skyAt(night)[0]);
-    for (let i = 0; i < w; i += 16) g.drawImage(skyImg, i, Math.max(0, -cy));
+    const from = Math.max(0, rest);
+    hours(night, from, onsky);
+    if (cy < from) R(g, 0, 0, w, from - cy, L.skyAt(night)[0]);
+    for (let i = 0; i < w; i += 16) g.drawImage(skyImg, i, from - cy);
     if (n > 0.5) {
       for (const [a, y, p] of stars) {
         g.globalAlpha = (n * 2 - 1) * (0.45 + 0.55 * Math.abs(Math.sin(t * 0.7 + p)));
@@ -108,13 +114,13 @@
     g.globalAlpha = 1 - n * 0.8;
     for (const c of clouds) {
       const y = 50 + lift + (c.y - 50) * (1 - lift / 70);
-      g.drawImage(c.img, rnd(mod(c.x + t * c.v - x * 0.12, w + 160)) - 110, rnd(y) - cy);
+      g.drawImage(c.img, snap(mod(c.x + t * c.v - x * 0.12, w + 160) - 110), rnd(y) - cy);
     }
     g.globalAlpha = 1;
     if (!CALM) shooting(t, n, w, cy);
     tile(farImg, x * 0.2, rnd(lift * 0.9) - cy);
     if (!CALM) S.skyThings.fireworks(g, { dt, t, n, w, h });
-    S.skyThings.balloon(g, { t, n, cy, x, w });
+    S.skyThings.balloon(g, { t, n, cy, x, w, snap });
     tile(nearImg, x * 0.46, -cy);
   }
   S.heavens = Object.freeze({ paint });

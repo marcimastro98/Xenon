@@ -1,6 +1,6 @@
 // docs/bit-square/painter.js: one frame of the square: sky, train, ground, then everything that stands on
-// it from the back to the front with the Bits among it, and the snow. It is drawn small, a pixel each, and
-// view.js blows it up. Needs lively.js, heavens.js, train.js and camera.js first.
+// it from the back to the front with the Bits among it, and the snow. The ground and what is on it are drawn
+// small, a pixel each, and blown up in whole pixels; the sky and the snow go at their own speeds. Needs lively.js, heavens.js, train.js and camera.js first.
 (() => {
   'use strict';
   const S = window.BitSquare;
@@ -110,23 +110,39 @@
     for (const p of V.sparks) if (p.x > from - 8 && p.x < to + 8) paintSpark(p);
     g.globalAlpha = 1;
   }
-  function paintSnow() {
-    g.globalAlpha = 0.9 - night * 0.25;
+  function paintSnow(to, snap) {
+    to.globalAlpha = 0.9 - night * 0.25;
     for (const f of flakes) {
       const x = mod(f.x + t * f.vx - cam.x * (f.s === 2 ? 1.1 : 0.85), low.width + 20) - 10;
-      R(g, rnd(x), rnd(mod(f.y + t * f.vy, L.FACE)), f.s, f.s, '#ffffff');
+      R(to, snap(x), snap(mod(f.y + t * f.vy, L.FACE) - cam.y), f.s, f.s, '#ffffff');
     }
-    g.globalAlpha = 1;
+    to.globalAlpha = 1;
   }
 
-  /** One frame. now: { t, dt, night, onsky }. Returns the small picture. */
-  function paint(now) {
+  /** One frame on the screen's canvas. now: { t, dt, night, onsky }. */
+  function paint(to, now) {
     ({ t, night } = now);
     const cx = Math.floor(cam.x);
     const cy = Math.floor(cam.y);
+    const { cell } = cam;
+    const snap = (v) => rnd(v * cell) / cell;
+    const down = -rnd((cam.y - cy) * cell);
+    to.imageSmoothingEnabled = g.imageSmoothingEnabled = false;
+    to.setTransform(cell, 0, 0, cell, 0, down);
+    S.heavens.paint(to, {
+      t,
+      dt: now.dt,
+      n: night,
+      x: cam.x,
+      cy,
+      rest: Math.floor(cam.rest),
+      w: low.width,
+      h: GY - cy,
+      fine: snap,
+      onsky: now.onsky,
+    });
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.imageSmoothingEnabled = false;
-    S.heavens.paint(g, { t, dt: now.dt, n: night, x: cam.x, cy, w: low.width, h: GY - cy, onsky: now.onsky });
+    g.clearRect(0, 0, low.width, low.height);
     const first = Math.floor((cx - 40) / W);
     const last = Math.floor((cx + low.width + 40) / W);
     for (const part of [paintGround, paintPlace]) {
@@ -135,9 +151,11 @@
         part(cx - k * W, cx - k * W + low.width);
       }
     }
-    g.setTransform(1, 0, 0, 1, 0, -cy);
-    if (!CALM) paintSnow();
-    return low;
+    to.setTransform(1, 0, 0, 1, 0, 0);
+    to.drawImage(low, -rnd((cam.x - cx) * cell), down, low.width * cell, low.height * cell);
+    to.setTransform(cell, 0, 0, cell, 0, 0);
+    if (!CALM) paintSnow(to, snap);
+    to.setTransform(1, 0, 0, 1, 0, 0);
   }
   function fit() {
     low.width = Math.ceil(cam.vw) + 1;

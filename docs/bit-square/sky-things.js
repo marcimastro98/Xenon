@@ -70,44 +70,42 @@
     g.globalAlpha = 1;
   }
 
-  // ── a Bit up there, waving from the basket ──
+  // ── a Bit up there, waving from the basket: small enough that its face clears the roofs ──
+  const MIDDLE = 23; // columns of the balloon
+  const BASKET = 62; // the row of its edge
+  const ROOFS = 120; // the row of the landscape where the houses' roofs begin
   let ship = null;
   let guest = null;
   const hull = () =>
     piece({
       x: 0,
       y: 0,
-      w: 62,
-      h: 84,
+      w: 46,
+      h: 75,
       draw(c) {
-        for (let y = 0; y < 56; y++) {
-          const v = y < 30 ? Math.sqrt(1 - ((30 - y) / 30) ** 2) : 1 - ((y - 30) / 26) ** 1.7 * 0.68;
-          const half = Math.round(29 * v);
+        for (let y = 0; y < 40; y++) {
+          const v = y < 21 ? Math.sqrt(1 - ((21 - y) / 21) ** 2) : 1 - ((y - 21) / 19) ** 1.7 * 0.62;
+          const half = Math.round(22 * v);
           for (let x = -half; x <= half; x++) {
             const odd = Math.floor((x / Math.max(half, 1)) * 3.5 + 3.5) % 2;
             const shade = x > half * 0.72;
-            R(c, 31 + x, y + 1, 1, 1, odd ? (shade ? '#c93d4c' : '#ee5a60') : shade ? '#dcc9b4' : '#fff3e2');
+            R(c, MIDDLE + x, y + 1, 1, 1, odd ? (shade ? '#c93d4c' : '#ee5a60') : shade ? '#dcc9b4' : '#fff3e2');
           }
         }
-        R(c, 21, 55, 20, 3, '#5d3a63');
-        for (const x of [22, 39]) R(c, x, 58, 1, 14, '#6e4b35');
-        R(c, 18, 71, 26, 12, '#b97c46');
-        R(c, 18, 71, 26, 2, '#eebd84');
-        for (let x = 21; x < 44; x += 5) R(c, x, 74, 1, 9, '#93573a');
-      },
-      lights(c) {
-        for (let y = 34; y < 55; y++) {
-          const half = Math.round((10 * (y - 32)) / 22);
-          R(c, 31 - half, y, half * 2, 1, 'rgba(255,207,112,.35)');
-        }
+        R(c, MIDDLE - 10, 40, 21, 2, '#5d3a63');
+        for (const x of [-10, 10]) R(c, MIDDLE + x, 42, 1, BASKET - 42, '#6e4b35');
+        R(c, MIDDLE - 13, BASKET, 27, 12, '#b97c46');
+        R(c, MIDDLE - 13, BASKET, 27, 2, '#eebd84');
+        for (let x = -10; x < 14; x += 5) R(c, MIDDLE + x, BASKET + 3, 1, 9, '#93573a');
       },
     });
-  function balloon(g, { t, n, cy, x, w }) {
+  /** Under a low sky the balloon's top is out of the picture, never who is in it. */
+  function balloon(g, { t, n, cy, x, w, snap }) {
     if (n > 0.5) return;
     ship ||= hull();
-    const at = rnd(mod(t * 5 + 380 - x * 0.24, w + 420) - 90);
-    const y = 6 + Math.max(0, -cy) + rnd(Math.sin(t * 0.5) * 3);
-    if (at < -66 || at > w + 4) {
+    const at = snap(mod(t * 5 + 300 - x * 0.24, w + 420) - 90);
+    const y = Math.min(6 + Math.max(0, -cy), ROOFS - cy - BASKET) + snap(Math.sin(t * 0.5) * 3);
+    if (at < -50 || at > w + 4) {
       guest = null;
       return;
     }
@@ -116,9 +114,9 @@
       const s = P.sprite(P.dress(guest, guest.worn), 'wave', P.frameAt('wave', (t * 1000) % P.timing('wave').total), false, false);
       g.save();
       g.beginPath();
-      g.rect(at + 10, y + 57, 42, 16);
+      g.rect(at, y, 46, BASKET + 2);
       g.clip();
-      g.drawImage(s.img, s.x, s.y, P.W, P.H, at + 31 - P.W / 2, y + 53, P.W, P.H);
+      g.drawImage(s.img, s.x, s.y, P.W, P.H, at + MIDDLE - P.W / 2, y + BASKET - 26, P.W, P.H);
       g.restore();
     }
     g.drawImage(ship.day, at, y);

@@ -1,4 +1,4 @@
-// docs/bit-square/view.js: the square on screen: the small picture blown up in whole pixels at every frame,
+// docs/bit-square/view.js: the square on screen: a frame of it at every beat,
 // while it is in view, and the hand that moves it: drag, wheel, arrows, keys, a tap on a Bit.
 // What happens is life.js's work; what is written beside it is page.js's. Needs painter.js and tags.js first.
 (() => {
@@ -33,10 +33,7 @@
 
   // ── time ──
   function draw(dt = 0) {
-    const low = painter.paint({ t, dt, night: sky.night, onsky: on.sky });
-    out.imageSmoothingEnabled = false;
-    const { cell } = cam;
-    out.drawImage(low, -rnd((cam.x - Math.floor(cam.x)) * cell), -rnd((cam.y - Math.floor(cam.y)) * cell), low.width * cell, low.height * cell);
+    painter.paint(out, { t, dt, night: sky.night, onsky: on.sky });
     tags.paint(cv.clientWidth);
     on.frame?.();
   }

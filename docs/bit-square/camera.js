@@ -42,7 +42,7 @@
     cam.vw = w / cam.cell;
     cam.vh = h / cam.cell;
     cam.css = cam.cell / dpr;
-    cam.y = H - cam.vh;
+    cam.y = cam.rest = H - cam.vh;
     cam.x = cam.to = middle - cam.vw / 2;
     cam.v = 0;
     cam.ready = true;

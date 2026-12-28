@@ -235,3 +235,25 @@ test('every word has its translation: the square\'s, and the card\'s', () => {
     }
   }
 });
+
+test('the sky goes by on the screen\'s own pixels, and who is in the balloon clears the roofs', () => {
+  const S = square({ seed: 3 });
+  const drawn = [];
+  const g = new Proxy({ drawImage: (img, x, y) => drawn.push([img.width, img.height, x, y]) }, { get: (o, k) => o[k] || (() => {}), set: () => true });
+  const size = (width, height) => ({ width, height });
+  S.land = { ...S.land, ridge: size, tint: (mask) => mask, cloud: () => size(50, 20), sky: () => size(16, 115), skyAt: () => ['#3aa2e6'] };
+  S.pixels = { ...S.pixels, piece: ({ w, h }) => ({ day: size(w, h) }) };
+  S.sprites = { ...S.sprites, dress: () => ({}), sprite: () => ({ img: size(8, 8), x: 0, y: 0 }) };
+  for (const file of ['sky-things.js', 'heavens.js']) S.page.load({}, file);
+  const cell = 5;
+  const fine = (v) => Math.round(v * cell) / cell;
+  const far = [];
+  for (let x = 0; x < 40; x += 0.4) {
+    drawn.length = 0;
+    S.heavens.paint(g, { t: 1, dt: 0.016, n: 0, x, cy: 73, rest: 73, w: 500, h: 115, fine, onsky: null });
+    far.push(drawn.find(([w]) => w === 620)[2]);
+  }
+  for (let i = 1; i < far.length; i++) assert.ok(far[i] <= far[i - 1] && far[i - 1] - far[i] <= 0.2 + 1e-9, `from ${far[i - 1]} to ${far[i]}`);
+  const ship = drawn.find(([w, h]) => w === 46 && h === 75);
+  assert.ok(ship[3] + 62 + 73 <= 124, 'the edge of the basket is over the roofs');
+});
