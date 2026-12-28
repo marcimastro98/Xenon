@@ -14,6 +14,7 @@ const { createHatch } = require('./hatch.js');
 const { createPublish } = require('./publish.js');
 const { createNumberSync } = require('./number-sync.js');
 const { createKeep } = require('./keep.js');
+const { createProofs } = require('./proof.js');
 const { createBitItems } = require('./items.js');
 const sparksWallet = require('../store-supporters/sparks-wallet.js');
 const { createBitBackup } = require('./backup.js');
@@ -29,6 +30,8 @@ const FLUSH_EVERY = 10; // minutes between writes of what was learnt
 // A birth this recent on the version ping's own record is a new install, not a founder.
 const NEW_INSTALL_DAYS = 3;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const PROOF_ANSWER_BYTES = 1024;
+const PROOF_TIMEOUT_MS = 12000;
 
 const store = createBitStore({ dataDir: DATA_DIR, warn: (msg) => console.warn(msg) });
 const hub = {
@@ -36,8 +39,14 @@ const hub = {
   post: (p, body, max, timeout) => supporterRedeem.hubPost(p, body, max, timeout),
 };
 const hatch = createHatch({ store, ...hub });
+// The proof its supporter and shop items need there (proof.js), asked as the PC that unlocked them.
+const proofs = createProofs({
+  store,
+  serialOf: (entryId) => installData.getScopedId(DATA_DIR, `bit-item|${entryId}`),
+  ask: async (o) => hub.post('/bit/proof', { ...o, scopedId: await installData.getScopedId(DATA_DIR, installData.SCOPE_DEVICES) }, PROOF_ANSWER_BYTES, PROOF_TIMEOUT_MS),
+});
 // The Bit on xenon-app.com: on by default for a Bit the hub hatches, off with one tap (publish.js).
-const publish = createPublish({ store, ...hub });
+const publish = createPublish({ store, ...hub, proofs });
 // Its number as the hub has it now: soon after start, then once a day (number-sync.js).
 const numberSync = createNumberSync({ store, ...hub, turn: publish.turn });
 // The items made on the hub (items.js): each month's supporters' item and newer shop items.

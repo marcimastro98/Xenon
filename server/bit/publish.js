@@ -4,7 +4,7 @@
 // (js/bit-companion/birth-talk.js); one born before is asked once in its room. The switch on
 // its sheet shows it or takes it down at any time. What goes: the scoped id that finds the
 // Bit the hub gave this install, and what the page shows (the name, what it wears, its stage
-// and the ids of the traits it earned). Never the days, the counts behind the traits or
+// and the ids of the traits it earned), with the proof that a bought item is its own (proof.js). Never the days, the counts behind the traits or
 // anything else the Bit learnt (traits.js). While it is shown, a new name, outfit, stage or
 // trait goes too (refresh).
 //
@@ -24,9 +24,10 @@ const GONE = new Set(['taken_down', 'not_born', 'not_shown']);
 
 /**
  * @param {{ store: import('./store.js').BitStore, scopedId: () => Promise<string>,
- *   post: (path: string, body: object, max: number, timeout: number) => Promise<any> }} deps
+ *   post: (path: string, body: object, max: number, timeout: number) => Promise<any>,
+ *   proofs?: { of: (model: any, scopedId: string) => Promise<Record<string, string>> } }} deps
  */
-function createPublish({ store, scopedId, post }) {
+function createPublish({ store, scopedId, post, proofs }) {
   // One call to the hub at a time, in the order they were asked: the last choice is the one
   // the hub keeps. A burst of changes while one call is out becomes a single refresh after it.
   /** @type {Promise<void>} */
@@ -50,11 +51,14 @@ function createPublish({ store, scopedId, post }) {
   let heardTraits = null;
 
   async function send(model, on, refreshing = false) {
-    const body = { scopedId: await scopedId(), public: on };
+    const id = await scopedId();
+    const body = { scopedId: id, public: on };
     if (on) {
       const traits = Traits.earnedIds(model.traits);
       heardTraits = traits.join();
       Object.assign(body, { name: model.name, worn: model.worn, stage: Model.stageOf(model.days.count), traits });
+      const signed = proofs ? await proofs.of(model, id) : {};
+      if (Object.keys(signed).length) body.proofs = signed;
     }
     if (refreshing) body.refresh = true;
     return post(PUBLISH_PATH, body, MAX_ANSWER_BYTES, TIMEOUT_MS);

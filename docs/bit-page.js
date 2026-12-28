@@ -90,7 +90,10 @@
     const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
     try {
       const res = await fetch(HUB + path, { credentials: 'omit', signal: ctl.signal });
-      return { status: res.status, body: await res.json().catch(() => null) };
+      const body = await res.json().catch(() => null);
+      // The drawings of the things made on the hub that its Bits wear, each checked by the wardrobe.
+      if (ready && Array.isArray(body?.items)) X.bitWardrobe.addItems(body.items);
+      return { status: res.status, body };
     } finally { clearTimeout(timer); }
   }
 

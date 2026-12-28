@@ -31,6 +31,14 @@ test('only the hub\'s public answers, without cookies, and a number from the has
   assert.match(JS, /getJson\('\/bit\/stats'\)/);
 });
 
+test('a thing made on the hub is drawn: every answer that carries drawings adds them, on every page of the site', () => {
+  const at = JS.indexOf('async function getJson');
+  const fn = JS.slice(at, JS.indexOf('\n  }\n', at));
+  assert.match(fn, /if \(ready && Array\.isArray\(body\?\.items\)\) X\.bitWardrobe\.addItems\(body\.items\);/);
+  assert.ok(fn.indexOf('addItems') < fn.indexOf('return {'), 'before the Bit that wears them is drawn');
+  assert.doesNotMatch(read('docs', 'bit-wall.js'), /\bfetch\(/, 'the wall asks through the same function');
+});
+
 test('names go in as text and every Bit is drawn as nodes, never as markup', () => {
   const scripts = ['bit-page.js', 'bit-wall.js', 'bit-peek.js', 'bit-profile.js', 'bit-profile-words.js'].map((f) => [f, read('docs', f)]);
   for (const [f, js] of scripts) {

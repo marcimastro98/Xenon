@@ -23,7 +23,7 @@
  *   bit: { seed: string, number: number|null, born: string, sig: string, local: boolean } | null,
  *   days: { count: number, last: string }, traits: object,
  *   prefs: { place: string, reactions: string, sounds: boolean, classic: boolean, pose: string, card: string }, shown: boolean,
- *   months: object, perks: string[] }} BitModel
+ *   months: object, perks: string[], proofs: { of: string, items: Record<string, string> } }} BitModel
  */
 
 const Traits = require('./traits.js');
@@ -121,8 +121,20 @@ function normalize(raw) {
     shown: src.shown === true,
     months: Months.normalize(src.months),
     perks: Perks.openedOf(src.perks),
+    proofs: normalizeProofs(src.proofs),
   };
 }
+
+// The signatures of its items for its public page (proof.js), good for one scoped id only. An item the
+// engine does not know yet keeps its own, as in owned.
+const HEX64 = /^[0-9a-f]{64}$/;
+function normalizeProofs(raw) {
+  const of = typeof raw?.of === 'string' && HEX64.test(raw.of) ? raw.of : '';
+  const items = of && raw.items && typeof raw.items === 'object' ? Object.entries(raw.items) : [];
+  return { of, items: Object.fromEntries(items.filter(([id, sig]) => ITEM_ID.test(id) && typeof sig === 'string' && HEX64.test(sig)).slice(0, MAX_OWNED)) };
+}
+const proofsOf = (model, scopedId) => (model.proofs.of === scopedId ? model.proofs.items : {});
+const addProofs = (model, scopedId, items) => ({ model: { ...model, proofs: { of: scopedId, items: { ...proofsOf(model, scopedId), ...items } } } });
 
 function stageOf(days) {
   let stage = 'egg';
@@ -280,5 +292,5 @@ function view(model, now) {
 const { PLACES, REACTIONS, ROAMS, WARPS, DESKS, DEFAULT_PREFS, POSES, normalizePrefs } = Prefs;
 module.exports = {
   VERSION, STAGES, PLACES, REACTIONS, ROAMS, WARPS, DESKS, DEFAULT_PREFS, POSES,
-  normalize, normalizePrefs, cleanName, stageOf, ownedItems, hatched, wear, rename, setShown, followHub, setPrefs, openPerk, countDay, learn, view, birthGift,
+  normalize, normalizePrefs, cleanName, stageOf, ownedItems, hatched, wear, rename, setShown, followHub, setPrefs, openPerk, addProofs, proofsOf, countDay, learn, view, birthGift,
 };

@@ -14,7 +14,7 @@
 //
 // The key either answers with is ignored: the proof is that the hub answered. The app
 // is source-available, so this is an honest gate: someone who edits the code can dress
-// their Bit here, and the site still shows only the items anyone gets for free.
+// their Bit here, and the site still shows only what the hub says they have (proof.js).
 
 const wardrobe = require('../shared/src/bit-wardrobe.js');
 const Perks = require('./perks.js');
