@@ -2,7 +2,7 @@
 // adds up to, and the Bit dressed there out in the square. How it is drawn is looked at on screen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { square } from './bit-square-fake.mjs';
+import { LANGS, read, square } from './bit-square-fake.mjs';
 
 const SHELVES = ['beret', 'guitar', 'topHat', 'balloon', 'slippers', 'bowtie', 'crown', 'mug', 'snowflakes'];
 
@@ -121,4 +121,13 @@ test('sent out, it is in the square dressed like that and does its act; the next
   assert.equal(crowd.bits.length, before + 1, 'one guest at a time');
   assert.equal(crowd.bits.filter((b) => b.guest).length, 1);
   assert.ok(crowd.bits.find((b) => b.guest).house, 'it is no person\'s Bit');
+});
+
+test('the shop says who comes out more often in the square, and it is what the square does', () => {
+  const S = square();
+  const priced = S.page.Xenon.bitWardrobe.ITEMS.filter((it) => it.source === 'shop' && S.crowd.isPaid(it.id)).map((it) => it.price);
+  const from = Math.min(...priced);
+  assert.ok(S.page.Xenon.bitWardrobe.ITEMS.every((it) => it.source !== 'shop' || it.price < from || S.crowd.isPaid(it.id)));
+  const dict = JSON.parse(read('tools', 'i18n', 'bit.json'));
+  for (const l of LANGS) assert.ok(dict[l]['rm.shop.turns'].includes(String(from)), `${l}: from ${from} Sparks`);
 });

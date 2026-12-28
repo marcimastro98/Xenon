@@ -17,6 +17,7 @@
 .rm-shop { --wood: #5b3018; --edge: #a8683a; --ink: #3a1626; --focus: var(--ink); display: grid; grid-template-columns: 376px minmax(0, 1fr); gap: 24px 40px; padding-block: 12px 40px; background: #f2c48a repeating-linear-gradient(90deg, transparent 0 92px, #e8b577 92px 96px); color: var(--ink); }
 .rm-head { grid-column: 1 / -1; display: grid; gap: 6px; }
 .rm .rm-head p { font-size: 19px; font-weight: 500; text-wrap: pretty; }
+.rm .rm-head p + p { font-size: 17px; font-weight: 400; }
 
 /* The Bit and what it all costs stay in view while one goes through the shelves. */
 .rm-side { position: sticky; top: calc(84px + var(--strip-h, 0px)); align-self: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
