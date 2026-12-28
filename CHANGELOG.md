@@ -63,6 +63,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **The Lyrics widget shows itself at work before you unlock it.** Four lines of a made-up song light up one after the other with their translation, instead of a list of what it does.
 
 ### 🐛 Fixed
+- **Where to paste your Sparks code, said right.** Two messages still sent you to Settings. The code goes in Xenon → Create and share, under Supporter code, and now they say so in every language.
 - **A security fix in the library the Linux app talks to the desktop with.** In `zbus`, one D-Bus message carrying a header field it didn't know could cut the app off from the bus (RUSTSEC-2026-0724). The app now ships the fixed version, 5.19.1.
 - **A Deck with colours or a picture of its own keeps a margin round the keys**, with no base or the Studio one too, and the coloured line of the strip under the keys follows its corners instead of breaking there.
 - **The columns and rows of a Deck are the ones you see.** While you edited a Deck in a short or narrow tile, the counter kept saying the old grid. Now it says what is drawn, its buttons act on that, and moving a key keeps the grid as it is.
