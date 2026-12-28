@@ -16,7 +16,10 @@
   const $ = (id) => document.getElementById(id);
   const cv = $('sq-scene');
   const out = cv.getContext('2d');
-  const arrows = [[$('sq-left'), -1], [$('sq-right'), 1]]; // prettier-ignore
+  const arrows = [
+    [$('sq-left'), -1],
+    [$('sq-right'), 1],
+  ].filter(([arrow]) => arrow); // none on the home; prettier-ignore
   const NIGHTFALL = 1.6; // seconds from day to night
   const DRAGGED = 5; // screen pixels before a press is a drag
   const TOUCH = 5; // how much wider a finger's aim is, in the landscape's pixels
@@ -71,7 +74,7 @@
     cv.height = rnd(cv.clientHeight * dpr);
     cam.fit(cv.width, cv.height, dpr);
     painter.fit();
-    tags.fit(arrows[0][0]);
+    tags.fit(arrows[0]?.[0]);
     draw();
   }
 

@@ -77,9 +77,7 @@
     });
   }
   function fit(arrow) {
-    bar.top = arrow.offsetTop;
-    bar.bottom = arrow.offsetTop + arrow.offsetHeight;
-    bar.side = arrow.offsetLeft + arrow.offsetWidth;
+    if (arrow) Object.assign(bar, { top: arrow.offsetTop, bottom: arrow.offsetTop + arrow.offsetHeight, side: arrow.offsetLeft + arrow.offsetWidth });
     for (const tag of pool) tag.textContent = ''; // measured again
   }
 

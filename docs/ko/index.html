@@ -353,11 +353,16 @@ h1 {
 /* The screen. The bezel is the Edge's own black frame; the image inside is a
    capture of the real dashboard from the browser demo. Bit stands on top of it. */
 .stage { position: relative; margin-top: clamp(10px, 2svh, 22px); }
-.bit-big { position: absolute; right: 5.5%; bottom: calc(100% - 2px); z-index: 2; width: clamp(62px, 6.4vw, 96px); height: auto; overflow: visible; transition: transform .16s cubic-bezier(.2,.8,.2,1); }
+.bit-big { padding: 0; border: 0; background: none; cursor: pointer; position: absolute; right: 5.5%; bottom: calc(100% - 2px); z-index: 2; width: clamp(62px, 6.4vw, 96px); height: auto; overflow: visible; transition: transform .16s cubic-bezier(.2,.8,.2,1); }
 .bit-big svg { display: block; width: 100%; height: auto; overflow: visible; }
 /* Under the pointer the Bit says where it takes you: nothing more on the first screen. */
 .bit-tag { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; padding: 7px 11px 8px; border-radius: 6px; background: var(--sheet-ink); color: var(--sheet); font: 700 16px/1 var(--f-text); white-space: nowrap; opacity: 0; transition: opacity .16s; pointer-events: none; }
 .bit-big:is(:hover, :focus-visible) .bit-tag { opacity: 1; }
+/* It jumps into the screen when the square comes, and climbs back out of it. */
+.bit-big { clip-path: inset(-80px -80px 0); }
+.bit-big svg { transition: transform .42s cubic-bezier(.5,-.6,.8,.6); }
+.bit-big.dive { visibility: hidden; transition: visibility 0s .42s; }
+.bit-big.dive svg { transform: translateY(104%); }
 .bit-big.hop { transform: translateY(-14px); }
 .bit-big .bb { fill: var(--sheet-ink); transition: fill .3s; }
 .bit-big .bf { fill: var(--sheet); transition: fill .3s; }
@@ -374,6 +379,34 @@ h1 {
   34%  { filter: brightness(1.35) saturate(.55) contrast(.9); }
   100% { opacity: 1; filter: none; }
 }
+/* The Bit square in the same screen (home-square.js): there from the start, seen when it is its turn. */
+#sq-view { position: absolute; inset: 0; z-index: 2; visibility: hidden; background: #3aa3e3; }
+.scr.is-square #sq-view { visibility: visible; }
+.scr #sq-view .sq-square { height: 100%; margin: 0; }
+.dev:has(.is-square) :is(#run, .scr-tag) { visibility: hidden; }
+.mosaic { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+/* Where the Bit was, a sign comes up: the way into the square, in the gold of its keys. */
+.sign { position: absolute; right: 5.5%; bottom: calc(100% - 2px); z-index: 2; padding: 6px 6px 0; overflow: hidden; color: #2a1430; text-decoration: none; }
+.sign[hidden] { display: none; }
+.sign-in { position: relative; display: flex; align-items: center; gap: 12px; min-height: 58px; margin-bottom: 20px; padding: 0 20px 0 24px; background: #ffd75e; border: solid #2a1430; border-width: 4px 4px 8px; font: 800 clamp(20px, 1.75vw, 26px)/1 var(--f-display); white-space: nowrap; }
+.sign-in::before, .sign-in::after { content: ""; position: absolute; top: calc(100% + 8px); width: 8px; height: 20px; background: #2a1430; }
+.sign-in::before { left: 20%; }
+.sign-in::after { right: 20%; }
+.sign svg { width: 24px; height: 24px; fill: currentColor; shape-rendering: crispEdges; }
+.sign:hover .sign-in { background: #ffe48f; }
+.sign:active .sign-in { translate: 0 2px; }
+.sign:focus-visible { outline: 0; }
+.sign:focus-visible .sign-in { outline: 3px solid var(--sheet-ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .sign .sign-in { animation: sign-up .5s .5s cubic-bezier(.3,1.5,.5,1) both; } }
+@keyframes sign-up { from { transform: translateY(130%); } }
+.sq-stop { display: none; }
+/* No room over the screen for it: it stands in the snow, on the scene. */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .sign { right: 34px; bottom: 32px; z-index: 5; }
+  .sign-in { min-height: 46px; margin-bottom: 14px; padding: 0 14px 0 16px; font-size: 19px; }
+  .sign-in::before, .sign-in::after { height: 14px; }
+}
+.chip-square { margin-left: 8px; }
 .scr iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #000; }
 
 .under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 28px; padding-top: 10px; }
@@ -416,21 +449,6 @@ h3 { margin: 0; font: 700 21px/1.2 var(--f-display); letter-spacing: -0.004em; }
 .pz.on-pic:hover { background: rgba(8,10,12,.9); }
 
 /* ── Widgets: one colour at a time, the whole width ──────────────────── */
-/* The window on the Bit square: its sky goes on up behind the title, as on its own page. */
-.bsq { --sheet: #3aa3e3; --k: #08243b; --focus: var(--k); background: var(--sheet); color: var(--k); padding-top: clamp(40px, 5vw, 72px); }
-.bsq-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; padding-bottom: 18px; }
-.bsq h2 { margin: 0; font: 800 clamp(44px, 5.6vw, 88px)/.95 var(--f-display); letter-spacing: -.021em; text-wrap: balance; }
-.bsq p { margin: 14px 0 0; max-width: 34em; font-size: clamp(18px, 1.45vw, 21px); line-height: 1.35; font-weight: 500; text-wrap: pretty; }
-.bsq-go { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 26px; border-radius: 6px; background: var(--k); color: #ffffff; font: 700 18px/1.1 var(--f-text); text-decoration: none; }
-.bsq-go:hover { background: #0f3a5c; }
-.bsq-go:active { transform: translateY(2px); }
-.bsq-go:focus-visible { outline: 3px solid var(--k); outline-offset: 3px; }
-.bsq .sq-square { height: clamp(340px, 48vh, 520px); background: linear-gradient(var(--sheet) 50%, #4a2742 50%); }
-.bsq:not(.is-open) .sq-arrow, #square-pause[hidden] { visibility: hidden; }
-.bsq .pz.on-pic { right: 16px; bottom: 16px; }
-@media (max-width: 700px) { .bsq-go { width: 100%; } .bsq .sq-arrow { display: none; } }
-@media (scripting: none) { .bsq { padding-bottom: 40px; } .bsq-see { display: none; } }
-
 .flood { --c: #5865F2; --k: #FFFFFF; --focus: var(--k); background: var(--c); color: var(--k); padding-block: clamp(64px, 7vw, 100px) 24px; transition: background-color .22s linear, color .22s linear; }
 .flood-in { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: 16px 56px; align-items: center; }
 .flood h2 { margin: 0; font: 800 clamp(44px, 5.6vw, 88px)/.95 var(--f-display); letter-spacing: -.021em; text-wrap: balance; }
@@ -749,6 +767,13 @@ html[data-mobile] .onphone { display: block; }
   .scr { aspect-ratio: 390 / 844; border-radius: 26px; }
   .under { display: none; }
   .scr-tag { display: none; }
+  .sign { right: 4%; padding-inline: 4px; }
+  .sign-in { min-height: 44px; margin-bottom: 12px; padding: 0 12px 0 14px; font-size: 18px; }
+  .sign-in::before, .sign-in::after { height: 12px; }
+  /* A tall screen: the landscape on top, seen at once, and the pause on the soil under it (the row of choices is not there). */
+  .scr #sq-view .sq-square { height: 84%; }
+  #sq-view { background: #4a2742; }
+  .sq-stop { display: inline-grid; position: absolute; left: 50%; bottom: 3.5%; translate: -50% 0; background: #2a1430; color: #fff3e2; }
   .flood { padding-top: 56px; }
   .flood h2 { font-size: 44px; }
   .shot { height: 62vw; min-height: 220px; }
@@ -889,19 +914,27 @@ html[data-mobile] .onphone { display: block; }
       </div>
 
       <div class="stage">
-        <a class="bit-big" id="hero-bit" href="/ko/bit.html">
+        <button class="bit-big" id="hero-bit" type="button" data-scene="square">
           <svg viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true">
             <path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/>
             <g class="bf"><path class="bf-eyes" d="M2 4h1v2H2zM5 4h1v2H5z"/><path d="M2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/></g>
           </svg>
           <span class="bit-tag" data-i18n="nav.bit">Bit 광장</span>
-        </a>
+        </button>
+        <a class="sign" id="sq-door" href="/ko/bit.html" hidden><span class="sign-in"><span data-i18n="square.go">광장으로 가기</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h2v2h2v2h2v2H7v2H5v2H3V9h2V7h2V5H5V3H3z"/></svg></span></a>
         <figure class="dev" id="dev" aria-describedby="scr-cap">
           <div class="scr" id="scr">
             <picture class="now">
               <source media="(max-width: 700px)" srcset="/images/home/phone.webp" width="780" height="1688">
               <img id="scr-img" src="/images/home/edge-liquid-1440.webp" srcset="/images/home/edge-liquid-1440.webp 1440w, /images/home/edge-liquid.webp 2560w" sizes="(max-width: 1440px) 96vw, 1376px" width="1440" height="405" fetchpriority="high" decoding="async" alt="2560 × 720 CORSAIR Xeneon Edge에 표시된 Xenon 대시보드: 음악, 캘린더, PC 센서" data-i18n-alt="scr.alt">
             </picture>
+            <div class="sq" id="sq-view">
+              <div class="sq-square">
+                <canvas id="sq-scene" aria-hidden="true"></canvas>
+                <div id="sq-tags" aria-hidden="true"></div>
+              </div>
+              <button class="cycle sq-stop" id="sq-stop" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg><span class="sr" data-i18n="themes.pause">화면 멈추기</span></button>
+            </div>
           </div>
           <span class="scr-tag" id="scr-tag" aria-hidden="true">Ambient</span>
           <button class="play" id="run" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg><span data-i18n="scr.run">라이브 데모 실행(약 8 MB)</span></button>
@@ -910,7 +943,7 @@ html[data-mobile] .onphone { display: block; }
 
       <div class="under">
         <div class="themes" role="group" aria-labelledby="themes-label">
-          <span class="themes-label" id="themes-label" data-i18n="themes.label">테마</span>
+          <span class="themes-label" id="themes-label" data-i18n="themes.label">화면</span>
           <button class="chip" type="button" aria-pressed="true" data-theme-id="liquid">Liquid Glass</button>
           <button class="chip" type="button" aria-pressed="false" data-theme-id="ocean">Deep Ocean</button>
           <button class="chip" type="button" aria-pressed="false" data-theme-id="kintsugi">Kintsugi</button>
@@ -918,9 +951,10 @@ html[data-mobile] .onphone { display: block; }
           <button class="chip" type="button" aria-pressed="false" data-theme-id="afterimage">Afterimage</button>
           <button class="chip" type="button" aria-pressed="false" data-theme-id="forest">Forest</button>
           <button class="chip" type="button" aria-pressed="false" data-theme-id="retro">Pixel Retro</button>
-          <button class="cycle" id="cycle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg><span class="sr" id="cycle-l" data-i18n="themes.pause">테마 일시정지</span></button>
+          <button class="chip chip-square" type="button" aria-pressed="false" data-scene="square" data-i18n="nav.bit">Bit 광장</button>
+          <button class="cycle" id="cycle" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg><span class="sr" id="cycle-l" data-i18n="themes.pause">화면 멈추기</span></button>
         </div>
-        <p class="cap" id="scr-cap"><span data-i18n="scr.sample">브라우저 데모의 샘플 데이터입니다.</span> <span id="theme-note" data-i18n-html="theme.liquid">Liquid Glass, Xenon의 기본 테마입니다.</span></p>
+        <p class="cap" id="scr-cap"><span id="scr-sample" data-i18n="scr.sample">브라우저 데모의 샘플 데이터입니다.</span> <span id="theme-note" data-i18n-html="theme.liquid">Liquid Glass, Xenon의 기본 테마입니다.</span></p>
       </div>
     </div>
   </section>
@@ -1005,25 +1039,6 @@ html[data-mobile] .onphone { display: block; }
         </div>
         <img class="one-im" src="/images/home/desktop-widgets.webp" width="1600" height="900" loading="lazy" decoding="async" alt="창이 열린 데스크톱과 배경화면 위의 Xenon 위젯: 날씨, 음악, 시스템 수치" data-i18n-alt="one.alt">
       </article>
-    </div>
-  </section>
-
-  <section class="bsq" id="square" aria-labelledby="h-square">
-    <div class="w bsq-top">
-      <div>
-        <h2 id="h-square" data-i18n="square.h2">Bit 광장</h2>
-        <p data-i18n="square.p">Bit는 Xenon의 작은 친구예요. 설치할 때마다 자기만의 Bit가 태어나요. 지금 모두 눈밭에 나와 있으니, 눌러서 만나 보고 마음대로 옷도 입혀 보세요.</p>
-      </div>
-      <a class="bsq-go" href="/ko/bit.html" data-track="bit_square" data-track-step="home" data-i18n="square.go">광장으로 가기</a>
-    </div>
-    <div class="sq bsq-see">
-      <div class="sq-square">
-        <canvas id="sq-scene" aria-hidden="true"></canvas>
-        <div id="sq-tags" aria-hidden="true"></div>
-        <button class="sq-arrow" id="sq-left" type="button" aria-label="왼쪽으로" data-i18n-aria="square.left"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7 1h2v2H7v2H5v2h2v2h2v2H7V9H5V7H3V5h2V3h2z"/></svg></button>
-        <button class="sq-arrow" id="sq-right" type="button" aria-label="오른쪽으로" data-i18n-aria="square.right"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h2v2h2v2h2v2H7v2H5v2H3V9h2V7h2V5H5V3H3z"/></svg></button>
-        <button class="pz on-pic" id="square-pause" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg><span class="sr" data-i18n="anim.pause">애니메이션 일시정지</span></button>
-      </div>
     </div>
   </section>
 
@@ -1560,7 +1575,7 @@ html[data-mobile] .onphone { display: block; }
     "scr.sample": "Sample data from the browser demo.",
     "scr.run": "Run it live (about 8 MB)",
     "scr.live": "Xenon live demo, simulated data",
-    "themes.label": "Themes",
+    "themes.label": "On the screen",
     "theme.ocean": "Deep Ocean, free in the <a href=\"/ko/catalog/#deep-ocean\">catalog</a>.",
     "theme.kintsugi": "Kintsugi, free in the <a href=\"/ko/catalog/#kintsugi\">catalog</a>, with its own animated background.",
     "theme.limnograph": "Limnograph, free in the <a href=\"/ko/catalog/#limnograph\">catalog</a>: a light theme over a painted lake.",
@@ -1568,8 +1583,8 @@ html[data-mobile] .onphone { display: block; }
     "theme.retro": "Pixel Retro, a style built into Xenon.",
     "theme.forest": "Forest by Domi, from the community, free in the <a href=\"/ko/catalog/#forest\">catalog</a>.",
     "theme.amb": "Shown now: its Ambient screen saver.",
-    "themes.pause": "Pause the themes",
-    "themes.play": "Play the themes",
+    "themes.pause": "Stop the screen from changing",
+    "themes.play": "Let the screen change again",
     "screens.h2": "Every screen you have",
     "screens.p": "The same widgets rearrange themselves for each shape. A phone or tablet pairs with a code on your home network.",
     "screens.mon.alt": "Xenon on a spare 16:9 monitor",
@@ -1807,11 +1822,8 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "Supporter pass",
     "sup.pay": "You pay on Buy Me a Coffee. There, choose monthly or yearly, or 5 coffees for the five months.",
     "sup.also": "Every plan also brings the Discord role and your name below. What you unlock stays yours.",
-    "square.h2": "Bit Square",
-    "square.p": "Bit is Xenon's little companion, and every install hatches its own. Here they are, out in the snow: tap one to meet it, then dress one your way.",
     "square.go": "Go to the square",
-    "square.left": "Go left",
-    "square.right": "Go right",
+    "square.note": "The Bit square, alive here on the site: tap a Bit to meet it.",
   };
 
   I18N.fr = {
@@ -1847,7 +1859,7 @@ html[data-mobile] .onphone { display: block; }
     "scr.sample": "Données d'exemple de la démonstration du navigateur.",
     "scr.run": "Lancez-le en direct (environ 8 Mo)",
     "scr.live": "Xenon démo en direct, données simulées",
-    "themes.label": "Thèmes",
+    "themes.label": "À l'écran",
     "theme.ocean": "Océan profond, gratuit dans le <a href=\"/ko/catalog/#deep-ocean\">catalogue<\/a>.",
     "theme.kintsugi": "Kintsugi, gratuit dans le <a href=\"/ko/catalog/#kintsugi\">catalogue<\/a>, avec son propre fond animé.",
     "theme.limnograph": "Limnograph, gratuit dans le <a href=\"/ko/catalog/#limnograph\">catalogue<\/a> : un thème clair sur un lac peint.",
@@ -1855,8 +1867,8 @@ html[data-mobile] .onphone { display: block; }
     "theme.retro": "Pixel Retro, un style intégré à Xenon.",
     "theme.forest": "Forest par Domi, de la communauté, gratuit dans le <a href=\"/ko/catalog/#forest\">catalogue<\/a>.",
     "theme.amb": "Affiché actuellement : économiseur d'écran Ambiant.",
-    "themes.pause": "Mettre les thèmes en pause",
-    "themes.play": "Écouter les thèmes",
+    "themes.pause": "Arrêter l'écran",
+    "themes.play": "Relancer l'écran",
     "screens.h2": "Chaque écran que tu as",
     "screens.p": "Les mêmes widgets se réorganisent pour chaque format. Un téléphone ou une tablette s'associe avec un code sur le réseau de la maison.",
     "screens.mon.alt": "Xenon sur un écran 16:9 en plus",
@@ -2094,11 +2106,8 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "Pass supporter",
     "sup.pay": "Le paiement se fait sur Buy Me a Coffee. Choisissez-y mensuel ou annuel, ou 5 cafés pour les cinq mois.",
     "sup.also": "Chaque formule donne aussi le rôle Discord et votre nom ci-dessous. Ce que vous débloquez reste à vous.",
-    "square.h2": "La place des Bits",
-    "square.p": "Bit est le petit compagnon de Xenon, et chaque installation fait éclore le sien. Les voici dehors, dans la neige : touchez-en un pour le rencontrer, puis habillez-en un à votre goût.",
     "square.go": "Aller sur la place",
-    "square.left": "Aller à gauche",
-    "square.right": "Aller à droite",
+    "square.note": "La place des Bits, vivante ici sur le site : touchez un Bit pour le rencontrer.",
   };
 
   I18N.it = {
@@ -2134,7 +2143,7 @@ html[data-mobile] .onphone { display: block; }
     "scr.sample": "Dati di esempio dalla demo nel browser.",
     "scr.run": "Provala dal vivo (circa 8 MB)",
     "scr.live": "Demo dal vivo di Xenon, dati simulati",
-    "themes.label": "Temi",
+    "themes.label": "Sullo schermo",
     "theme.ocean": "Deep Ocean, gratis nel <a href=\"/ko/catalog/#deep-ocean\">catalogo</a>.",
     "theme.kintsugi": "Kintsugi, gratis nel <a href=\"/ko/catalog/#kintsugi\">catalogo</a>, con il suo sfondo animato.",
     "theme.limnograph": "Limnograph, gratis nel <a href=\"/ko/catalog/#limnograph\">catalogo</a>: un tema chiaro sopra un lago dipinto.",
@@ -2142,8 +2151,8 @@ html[data-mobile] .onphone { display: block; }
     "theme.retro": "Pixel Retro, uno stile già incluso in Xenon.",
     "theme.forest": "Forest di Domi, dalla community, gratis nel <a href=\"/ko/catalog/#forest\">catalogo</a>.",
     "theme.amb": "Ora: il suo screensaver Ambient.",
-    "themes.pause": "Metti in pausa i temi",
-    "themes.play": "Riprendi i temi",
+    "themes.pause": "Ferma lo schermo",
+    "themes.play": "Fai ripartire lo schermo",
     "screens.h2": "Ogni schermo che hai",
     "screens.p": "Gli stessi widget si risistemano per ogni forma. Telefono e tablet si collegano con un codice sulla rete di casa.",
     "screens.mon.alt": "Xenon su un monitor 16:9 in più",
@@ -2381,11 +2390,8 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "Pass sostenitore",
     "sup.pay": "Si paga su Buy Me a Coffee. Lì scegli mensile o annuale, oppure 5 caffè per i cinque mesi.",
     "sup.also": "In ogni piano anche il ruolo su Discord e il tuo nome qui sotto. Quello che sblocchi resta tuo.",
-    "square.h2": "La piazza dei Bit",
-    "square.p": "Bit è il piccolo compagno di Xenon, e ogni installazione fa nascere il suo. Eccoli tutti fuori nella neve: toccane uno per conoscerlo, poi vestine uno come vuoi.",
     "square.go": "Vai in piazza",
-    "square.left": "Vai a sinistra",
-    "square.right": "Vai a destra",
+    "square.note": "La piazza dei Bit, viva qui sul sito: tocca un Bit per conoscerlo.",
   };
 
   I18N.es = {
@@ -2421,7 +2427,7 @@ html[data-mobile] .onphone { display: block; }
     "scr.sample": "Datos de ejemplo de la demo en el navegador.",
     "scr.run": "Pruébala en vivo (unos 8 MB)",
     "scr.live": "Demo en vivo de Xenon, datos simulados",
-    "themes.label": "Temas",
+    "themes.label": "En la pantalla",
     "theme.ocean": "Deep Ocean, gratis en el <a href=\"/ko/catalog/#deep-ocean\">catálogo</a>.",
     "theme.kintsugi": "Kintsugi, gratis en el <a href=\"/ko/catalog/#kintsugi\">catálogo</a>, con su propio fondo animado.",
     "theme.limnograph": "Limnograph, gratis en el <a href=\"/ko/catalog/#limnograph\">catálogo</a>: un tema claro sobre un lago pintado.",
@@ -2429,8 +2435,8 @@ html[data-mobile] .onphone { display: block; }
     "theme.retro": "Pixel Retro, un estilo incluido en Xenon.",
     "theme.forest": "Forest de Domi, de la comunidad, gratis en el <a href=\"/ko/catalog/#forest\">catálogo</a>.",
     "theme.amb": "Ahora: su salvapantallas Ambient.",
-    "themes.pause": "Pausar los temas",
-    "themes.play": "Reanudar los temas",
+    "themes.pause": "Detener la pantalla",
+    "themes.play": "Reanudar la pantalla",
     "screens.h2": "Cada pantalla que tienes",
     "screens.p": "Los mismos widgets se reorganizan para cada forma. Un móvil o una tableta se vinculan con un código en la red de casa.",
     "screens.mon.alt": "Xenon en un monitor 16:9 de sobra",
@@ -2668,11 +2674,8 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "Pase de mecenas",
     "sup.pay": "Se paga en Buy Me a Coffee. Allí elige mensual o anual, o 5 cafés para los cinco meses.",
     "sup.also": "Todos los planes traen también el rol en Discord y tu nombre aquí abajo. Lo que desbloqueas sigue siendo tuyo.",
-    "square.h2": "La plaza de los Bits",
-    "square.p": "Bit es el pequeño compañero de Xenon, y cada instalación hace nacer el suyo. Aquí están, en la nieve: toca uno para conocerlo y luego viste uno a tu gusto.",
     "square.go": "Ir a la plaza",
-    "square.left": "Ir a la izquierda",
-    "square.right": "Ir a la derecha",
+    "square.note": "La plaza de los Bits, viva aquí en la web: toca un Bit para conocerlo.",
   };
 
   I18N.ja = {
@@ -2708,7 +2711,7 @@ html[data-mobile] .onphone { display: block; }
     "scr.sample": "ブラウザデモのサンプルデータです。",
     "scr.run": "ライブで動かす（約8 MB）",
     "scr.live": "Xenonのライブデモ（シミュレーションデータ）",
-    "themes.label": "テーマ",
+    "themes.label": "画面",
     "theme.ocean": "Deep Ocean。<a href=\"/ko/catalog/#deep-ocean\">カタログ</a>から無料で入手できます。",
     "theme.kintsugi": "Kintsugi。<a href=\"/ko/catalog/#kintsugi\">カタログ</a>から無料で入手でき、専用のアニメーション背景が付いています。",
     "theme.limnograph": "Limnograph。<a href=\"/ko/catalog/#limnograph\">カタログ</a>から無料で入手できます。湖の絵に重ねたライトテーマです。",
@@ -2716,8 +2719,8 @@ html[data-mobile] .onphone { display: block; }
     "theme.retro": "Pixel Retro。Xenonに組み込まれたスタイルです。",
     "theme.forest": "Domiによるコミュニティ作品のForest。<a href=\"/ko/catalog/#forest\">カタログ</a>で無料。",
     "theme.amb": "表示中: このテーマの Ambient スクリーンセーバー。",
-    "themes.pause": "テーマを一時停止",
-    "themes.play": "テーマを再生",
+    "themes.pause": "画面を止める",
+    "themes.play": "画面を再開する",
     "screens.h2": "手持ちのすべての画面で",
     "screens.p": "同じウィジェットが画面の形に合わせて並び替わります。スマホやタブレットは家のネットワークでコードを使ってペアリングします。",
     "screens.mon.alt": "予備の 16:9 モニターに表示した Xenon",
@@ -2955,11 +2958,8 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "サポーターパス",
     "sup.pay": "お支払いは Buy Me a Coffee で行います。月額か年額、または 5 か月分ならコーヒー 5 杯を選んでください。",
     "sup.also": "どのプランにも Discord のロールと、下へのお名前の掲載が付きます。アンロックしたものはずっとあなたのものです。",
-    "square.h2": "Bit の広場",
-    "square.p": "Bit は Xenon の小さな相棒で、インストールごとに自分だけの Bit が生まれます。みんな雪の広場に出ています。タップして会ってみて、好きな服も着せてみましょう。",
     "square.go": "広場へ行く",
-    "square.left": "左へ",
-    "square.right": "右へ",
+    "square.note": "このサイトで動いている Bit の広場です。Bit をタップして会ってみましょう。",
   };
 
   I18N.ko = {
@@ -2995,7 +2995,7 @@ html[data-mobile] .onphone { display: block; }
     "scr.sample": "브라우저 데모의 샘플 데이터입니다.",
     "scr.run": "라이브 데모 실행(약 8 MB)",
     "scr.live": "Xenon 라이브 데모, 시뮬레이션 데이터",
-    "themes.label": "테마",
+    "themes.label": "화면",
     "theme.ocean": "Deep Ocean, <a href=\"/ko/catalog/#deep-ocean\">카탈로그</a>의 무료 테마.",
     "theme.kintsugi": "Kintsugi, <a href=\"/ko/catalog/#kintsugi\">카탈로그</a>의 무료 테마. 전용 애니메이션 배경이 함께 있습니다.",
     "theme.limnograph": "Limnograph, <a href=\"/ko/catalog/#limnograph\">카탈로그</a>의 무료 테마. 그림으로 그린 호수를 배경으로 한 밝은 테마입니다.",
@@ -3003,8 +3003,8 @@ html[data-mobile] .onphone { display: block; }
     "theme.retro": "Pixel Retro, Xenon에 기본으로 들어 있는 스타일.",
     "theme.forest": "커뮤니티 제작자 Domi의 Forest, <a href=\"/ko/catalog/#forest\">카탈로그</a>에서 무료.",
     "theme.amb": "지금: 이 테마의 Ambient 화면 보호기.",
-    "themes.pause": "테마 일시정지",
-    "themes.play": "테마 재생",
+    "themes.pause": "화면 멈추기",
+    "themes.play": "화면 다시 움직이기",
     "screens.h2": "가지고 있는 모든 화면",
     "screens.p": "같은 위젯이 화면 모양에 맞춰 다시 배치됩니다. 휴대폰이나 태블릿은 집 네트워크에서 코드로 연결합니다.",
     "screens.mon.alt": "남는 16:9 모니터의 Xenon",
@@ -3242,11 +3242,8 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "후원자 패스",
     "sup.pay": "결제는 Buy Me a Coffee에서 합니다. 월간이나 연간을 고르고, 5개월분은 커피 5잔을 고르세요.",
     "sup.also": "모든 요금제에 Discord 역할과 아래 이름 게재가 포함됩니다. 잠금 해제한 것은 계속 당신의 것입니다.",
-    "square.h2": "Bit 광장",
-    "square.p": "Bit는 Xenon의 작은 친구예요. 설치할 때마다 자기만의 Bit가 태어나요. 지금 모두 눈밭에 나와 있으니, 눌러서 만나 보고 마음대로 옷도 입혀 보세요.",
     "square.go": "광장으로 가기",
-    "square.left": "왼쪽으로",
-    "square.right": "오른쪽으로",
+    "square.note": "이 사이트에서 살아 움직이는 Bit 광장이에요. Bit를 눌러 만나 보세요.",
   };
 
   I18N.zh = {
@@ -3282,7 +3279,7 @@ html[data-mobile] .onphone { display: block; }
     "scr.sample": "示例数据来自浏览器演示。",
     "scr.run": "运行在线演示（约 8 MB）",
     "scr.live": "Xenon 在线演示，模拟数据",
-    "themes.label": "主题",
+    "themes.label": "屏幕",
     "theme.ocean": "Deep Ocean，可在<a href=\"/ko/catalog/#deep-ocean\">目录</a>中免费获取。",
     "theme.kintsugi": "Kintsugi，可在<a href=\"/ko/catalog/#kintsugi\">目录</a>中免费获取，带有自己的动态背景。",
     "theme.limnograph": "Limnograph，可在<a href=\"/ko/catalog/#limnograph\">目录</a>中免费获取：一款以手绘湖景为背景的浅色主题。",
@@ -3290,8 +3287,8 @@ html[data-mobile] .onphone { display: block; }
     "theme.retro": "Pixel Retro，Xenon 内置的一种风格。",
     "theme.forest": "社区作者 Domi 制作的 Forest，在<a href=\"/ko/catalog/#forest\">目录</a>中免费。",
     "theme.amb": "当前：该主题的 Ambient 屏保。",
-    "themes.pause": "暂停主题轮播",
-    "themes.play": "继续主题轮播",
+    "themes.pause": "让屏幕停下",
+    "themes.play": "让屏幕继续",
     "screens.h2": "你的每一块屏幕",
     "screens.p": "同一批小组件会按每种屏幕形状重新排列。手机或平板在家庭网络中用一个代码配对。",
     "screens.mon.alt": "闲置 16:9 显示器上的 Xenon",
@@ -3529,11 +3526,8 @@ html[data-mobile] .onphone { display: block; }
     "sup.pass": "支持者通行证",
     "sup.pay": "付款在 Buy Me a Coffee 上完成。在那里选择月付或年付，五个月则选择 5 杯咖啡。",
     "sup.also": "每个方案都包含 Discord 身份组，名字也会列在下方。你解锁的内容永久归你。",
-    "square.h2": "Bit 广场",
-    "square.p": "Bit 是 Xenon 的小伙伴，每次安装都会孵出自己的一个。它们现在都在雪地里：点一个认识一下，再按你的喜好给一个打扮。",
     "square.go": "去广场",
-    "square.left": "向左",
-    "square.right": "向右",
+    "square.note": "Bit 广场，就在本站实时上演：点一个 Bit 认识一下。",
   };
 
   // Language engine. Every language has a URL of its own, generated by
@@ -3672,6 +3666,7 @@ html[data-mobile] .onphone { display: block; }
       forest:     { sheet: '#3F6B3A', ink: '#FFFFFF', note: 'theme.forest' },
       retro:      { sheet: '#F5C518', ink: '#14122B', note: 'theme.retro' },
     };
+    const SQUARE = { sheet: '#3AA3E3', ink: '#08243B' }; // the Bit square's sky (home-square.js)
     const ORDER = Object.keys(THEMES);
     const scr = document.getElementById('scr');
     const note = document.getElementById('theme-note');
@@ -3679,7 +3674,7 @@ html[data-mobile] .onphone { display: block; }
     const pic = (id, amb) => '/images/home/' + (amb ? 'amb-' : 'edge-') + id;
     // The dashboard, then the theme's Ambient scene when it has one.
     const views = (id) => (THEMES[id].ambient === false ? [false] : [false, true]);
-    let cur = 'liquid', amb = false, busy = null;
+    let cur = 'liquid', amb = false, busy = null, away = false;
     const cap = document.getElementById('scr-cap');
     const noteText = (id, ambient) => window.XT(THEMES[id].note) + (ambient ? ' ' + window.XT('theme.amb') : '');
 
@@ -3701,7 +3696,17 @@ html[data-mobile] .onphone { display: block; }
     }
     holdCap(true);
     if ('ResizeObserver' in window && cap) new ResizeObserver(() => holdCap(false)).observe(cap);
-    document.addEventListener('xenon:lang', () => { if (note && window.XT) note.innerHTML = noteText(cur, amb); holdCap(true); });
+    document.addEventListener('xenon:lang', () => { holdCap(true); tell(); });
+
+    function dress(t) {
+      document.documentElement.style.setProperty('--sheet', t.sheet);
+      document.documentElement.style.setProperty('--sheet-ink', t.ink);
+    }
+    const tell = () => {
+      if (note && window.XT) note.innerHTML = away ? window.XT('square.note') : noteText(cur, amb);
+      const sample = document.getElementById('scr-sample');
+      if (sample) sample.hidden = away; // the Bits there are real
+    };
 
     // One picture change: the theme's dashboard or its Ambient scene, faded in
     // over the current one once decoded, so the screen never shows a gap.
@@ -3710,8 +3715,7 @@ html[data-mobile] .onphone { display: block; }
       if (id !== cur) hop();
       cur = id; amb = !!ambient;
       chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.themeId === id)));
-      document.documentElement.style.setProperty('--sheet', t.sheet);
-      document.documentElement.style.setProperty('--sheet-ink', t.ink);
+      dress(t);
       if (note) note.innerHTML = noteText(id, amb);
       dev.classList.toggle('amb', amb);
       const base = pic(id, amb);
@@ -3740,7 +3744,6 @@ html[data-mobile] .onphone { display: block; }
     // has a pause button (WCAG 2.2.2). Picking a theme keeps it on that theme,
     // still alternating its dashboard and its Ambient; the live demo stops it.
     const cycleBtn = document.getElementById('cycle');
-    const cycleL = document.getElementById('cycle-l');
     let timer = null, paused = false, hover = false, seen = true, locked = false, stopped = false;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const desk = () => matchMedia('(min-width: 701px)').matches;
@@ -3775,7 +3778,31 @@ html[data-mobile] .onphone { display: block; }
         face.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
       }, { passive: true });
     }
+    // Between one theme and the next the screen goes to the Bit square, stays a while and comes back. Not once
+    // somebody has picked a theme.
+    const FIRST = 1, EVERY = 6, STAYS = 3; // in steps of the walk
+    let turns = 0, next = FIRST;
+    window.HomeScreen = Object.freeze({
+      stopped: () => paused,
+      stay: () => { turns = -2; }, // somebody is playing with it: it stays a good while longer
+      square: (on) => {
+        away = on; turns = 0; next = EVERY;
+        dress(on ? SQUARE : THEMES[cur]);
+        document.getElementById('sq-door').hidden = !on;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(!on && c.dataset.themeId === cur)));
+        document.querySelector('.chip-square').setAttribute('aria-pressed', String(on));
+        if (stopped && !reduce && cycleBtn) cycleBtn.hidden = !on; // over the live demo only the square can be stopped
+        tell();
+      },
+    });
     function step() {
+      const square = window.HomeSquare;
+      if (away || !locked) {
+        turns++;
+        if (away && turns >= STAYS) return square.hide();
+        if (!away && turns >= next && square && square.ready()) return square.show();
+      }
+      if (away || !desk()) return;
       if (!amb && views(cur).length > 1) return show(cur, true);
       const nextId = locked ? cur : ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
       if (amb || nextId !== cur) show(nextId, false);
@@ -3783,32 +3810,35 @@ html[data-mobile] .onphone { display: block; }
     function tick() {
       timer = null;
       if (stopped) return;
-      if (!paused && !hover && seen && !document.hidden && desk()) step();
+      if (!paused && !hover && seen && !document.hidden) step();
       schedule();
     }
     function schedule() { if (!stopped && !timer && !reduce) timer = setTimeout(tick, 4600); }
     chips.forEach((c) => c.addEventListener('click', () => {
       locked = true;
       clearTimeout(timer); timer = null;
+      if (away) window.HomeSquare.hide();
       show(c.dataset.themeId, false);
       schedule();
     }));
     document.addEventListener('xenon:demo-live', () => { stopped = true; clearTimeout(timer); timer = null; dev.classList.remove('amb'); });
     if (!reduce && cycleBtn) {
-      cycleBtn.hidden = false;
-      cycleBtn.addEventListener('click', () => {
+      cycleBtn.hidden = document.getElementById('sq-stop').hidden = false;
+      const stops = [cycleBtn, document.getElementById('sq-stop')];
+      stops.forEach((b) => b.addEventListener('click', () => {
         paused = !paused;
-        cycleBtn.setAttribute('aria-pressed', String(paused));
-        if (cycleL) cycleL.textContent = window.XT(paused ? 'themes.play' : 'themes.pause');
-      });
-      [dev, document.querySelector('.themes')].forEach((z) => {
+        stops.forEach((x) => x.setAttribute('aria-pressed', String(paused)));
+        window.HomeSquare?.pause(paused);
+        stops.forEach((x) => { x.querySelector('.sr').textContent = window.XT(paused ? 'themes.play' : 'themes.pause'); });
+      }));
+      [dev, document.querySelector('.themes'), document.getElementById('sq-door')].forEach((z) => {
         if (!z) return;
         z.addEventListener('pointerenter', () => { hover = true; });
         z.addEventListener('pointerleave', () => { hover = false; });
         z.addEventListener('focusin', (e) => { if (e.target !== cycleBtn) hover = true; });
         z.addEventListener('focusout', () => { hover = false; });
       });
-      if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; }, { threshold: 0.4 }).observe(dev);
+      if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[0].isIntersecting; }, { threshold: 0.25 }).observe(dev);
       // Warm every picture once the first one is up, so each change is instant.
       setTimeout(() => ORDER.forEach((id) => views(id).forEach((a) => { const i = new Image(); i.src = pic(id, a) + '-1440.webp'; })), 2500);
       setTimeout(schedule, 2200);

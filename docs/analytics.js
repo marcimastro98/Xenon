@@ -130,10 +130,10 @@
   // minute after the first count. Like the download beacon, a failure is
   // invisible to the page.
   const USAGE_URL = 'https://xenon-supporter-hub.xenonedge.workers.dev/usage';
-  const HOME_SECTIONS = ['square', 'screens', 'pump', 'widgets', 'games', 'bit', 'catalog', 'support', 'faq', 'install'];
+  const HOME_SECTIONS = ['screens', 'pump', 'widgets', 'games', 'bit', 'catalog', 'support', 'faq', 'install'];
   // How far people go on the Bit page, each once a visit (docs/bit-square/tally.js).
   const SQUARE_STEPS = ['open', 't10', 't30', 't60', 't180', 'walk', 'meet', 'mine', 'shop', 'dress', 'send', 'lab', 'share', 'support', 'get', 'down'];
-  const SITE_FEATURES = ['demo.click', 'demo.open', 'maker.click', 'catalog.entry', 'support.click', 'download.click', 'square.click']
+  const SITE_FEATURES = ['demo.click', 'demo.open', 'maker.click', 'catalog.entry', 'support.click', 'download.click', 'square.click', 'square.pick', 'home.square']
     .concat(HOME_SECTIONS.map(function (s) { return 'home.' + s; }))
     .concat(SQUARE_STEPS.map(function (s) { return 'square.' + s; }));
   const USAGE_FLUSH_MS = 60000;

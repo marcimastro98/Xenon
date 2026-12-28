@@ -10,6 +10,7 @@
   const { W, H } = L;
 
   const SEEN_ROWS = 196; // how many pixels of the landscape fit in height, at least
+  const LOW = 280; // on a picture lower than this its pixels are smaller, or the stage would be cut
   // Pixels a second, by hand and by itself; the least an arrow goes, as a share of the view.
   const FAST = 460;
   const TOUR = 130;
@@ -37,7 +38,7 @@
   /** The canvas has this size: how much of the landscape is in it. */
   function fit(w, h, dpr) {
     const middle = cam.ready ? cam.x + cam.vw / 2 : L.STAGE.x;
-    cam.cell = Math.max(Math.ceil(1.6 * dpr), Math.floor(h / SEEN_ROWS));
+    cam.cell = Math.max(Math.ceil((h / dpr < LOW ? 1 : 1.6) * dpr), Math.floor(h / SEEN_ROWS));
     cam.vw = w / cam.cell;
     cam.vh = h / cam.cell;
     cam.css = cam.cell / dpr;
