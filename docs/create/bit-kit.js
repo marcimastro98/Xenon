@@ -97,10 +97,7 @@
   // Extras. attach: false = the part stays put while the body moves (rain,
   // stars, a UFO); back: true = drawn behind the body.
   const P = (fill, cells, opts) => Object.freeze({ fill, cells, attach: true, back: false, ...opts });
-  const SPARK = '#ffe58a';
   const PARTS = Object.freeze({
-    spark: P(SPARK, [[6, -2], [5, -1], [7, -1]]),
-    sparkBig: P(SPARK, [[6, -4], [6, -3], [4, -1], [8, -1], [6, -2], [5, -1], [7, -1]]),
     armsOut: P('body', [[0, 6, 2], [10, 6, 2]]),
     armsUp: P('body', [[1, 4], [0, 3], [10, 4], [11, 3]]),
     armL: P('body', [[1, 4], [0, 3]]),
@@ -112,29 +109,11 @@
     dot1: P('body', [[9, 1]]),
     dot2: P('body', [[10, 0]]),
     dot3: P('body', [[11, -1]]),
-    z: P('#8ab4f8', [[0, 0, 3], [1, 1], [0, 2, 3]], { attach: false }),
-    zSmall: P('#8ab4f8', [[0, 0, 2], [0, 1, 2]], { attach: false }),
-    sweat: P('#4fc3f7', [[10, 4]]),
     tear: P('#7dd3fc', [[4, 6]]),
     waveIn: P('body', [[0, 5, 1, 2], [11, 5, 1, 2]]),
     waveOut: P('body', [[-2, 4, 1, 4], [13, 4, 1, 4]], { opacity: 0.6 }),
-    note: P('#b4a0ff', [[0, 2, 2, 2], [1, -1, 1, 3], [2, -1]], { attach: false }),
-    heart: P('#ff5a6e', [[0, 0], [2, 0], [0, 1, 3], [1, 2]], { attach: false }),
-    star: P('#ffffff', [[1, 0], [0, 1, 3], [1, 2]], { attach: false, line: true }),
-    dot: P('#ffffff', [[0, 0]], { attach: false, line: true }),
-    exclaim: P('#ffd75e', [[0, 0, 1, 3], [0, 4]], { attach: false, line: true }),
-    question: P('#ffd75e', [[0, 0, 2], [2, 1], [1, 2], [1, 4]], { attach: false, line: true }),
-    steam: P('#a6b1ad', [[0, 0], [1, -1]], { attach: false, opacity: 0.8 }),
-    drop: P('#7dd3fc', [[0, 0, 1, 2]], { attach: false, opacity: 0.85 }),
     shadesGlint: P('#ffffff', [[3, 4], [7, 4]], { opacity: 0.7 }),
-    ball: P('#ff5a6e', [[0, 0]], { attach: false }),
     beam: P('#ffe58a', [[3, -3, 6, 15]], { attach: false, back: true, opacity: 0.18 }),
-    confetti: P('#ff5a6e', [[0, 0]], { attach: false }),
-    confettiB: P('#5eead4', [[0, 0]], { attach: false }),
-    confettiC: P('#ffd75e', [[0, 0]], { attach: false }),
-    confettiD: P('#b4a0ff', [[0, 0]], { attach: false }),
-    puff: P('#f0f3f1', [[0, 0], [2, 0], [1, 1]], { attach: false, opacity: 0.7 }),
-    hotSteam: P('#f0f3f1', [[0, 0], [1, -1], [0, -2]], { attach: false, opacity: 0.5 }),
     tongue: P('#ff8fa3', [[6, 8]]),
   });
 
@@ -414,7 +393,7 @@
   ].map((c) => ({ kind: 'fidget', rare: true, weight: 0.35, ...c }));
 
   // Fidgets that only fit a moment: the hour, the weather, what the PC does.
-  const rainAt = (i) => [[-2, -3], [1, -5], [13, -4], [4, -2], [14, 1], [-1, 2]].map(([x, y], k) => ['drop', x, y + ((i * 3 + k * 2) % 9), 0.85]);
+  const rainAt = (i) => [[-2.5, 0], [-0.5, 4], [-2.5, 8], [-0.5, 12], [12.5, 6]].map(([x, y]) => ['drop', x, (x > 6 ? 0 : -5) + ((y + i * 2) % (x > 6 ? 9 : 14)), 0.85]);
   const snowAt = (i) => [[-2, -3], [1, -5], [12, -4], [4, -2], [12, -3], [-1, 2], [10, -5]].map(([x, y], k) => ['snow', x + ((i + k) % 2), y + ((i * 2 + k * 3) % 12), 0.9]);
   const CONTEXT = [
     {
@@ -435,7 +414,7 @@
         F(380, {
           eyes: 'up',
           mouth: i > 3 ? 'smile' : 'flat',
-          ex: [['star', -2, -4, i % 2 ? 1 : 0.3], ['dot', 12, -3, i % 3 ? 0.4 : 1], ['star', 11, -1, i % 2 ? 0.3 : 1], ['dot', 1, -4, i % 2 ? 1 : 0.4]],
+          ex: [['star', -2, -4, i % 2 ? 1 : 0.3], ['dot', 13, -4, i % 3 ? 0.4 : 1], ['star', 11, -1, i % 2 ? 0.3 : 1], ['dot', 2, -4.5, i % 2 ? 1 : 0.4]],
         }),
       ),
     },
@@ -2322,6 +2301,152 @@
   return { PARTS, CLIPS: Object.freeze([]) };
 });
 
+// ---- bit-stage-art.js
+;((root, factory) => {
+  'use strict';
+  const node = typeof module === 'object' && module.exports;
+  const mod = factory(node ? require('./bit-wardrobe.js') : root.Xenon.bitWardrobe);
+  if (node) { module.exports = mod; return; }
+  root.Xenon.bitStageArt = mod; // the clips at its desk read where the glass and the words are
+  if (root.Xenon.bit?.addPack) root.Xenon.bit.addPack(mod);
+  else {
+    root.Xenon.bitPacks = root.Xenon.bitPacks || [];
+    root.Xenon.bitPacks.push(mod);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, (wardrobe) => {
+  'use strict';
+
+  /* Bit's two computers and the small marks around it, drawn as the things of its clips are (bit-props.js):
+   * twice as fine as Bit, two letters to a cell, a capital the colour and its small letter the shade. The
+   * desk stands beside it while it works, plays or has something to tell (bit-clips-move.js); the old
+   * computer is where an unborn Bit lives and is drawn in front of it, so it covers it whole
+   * (bit-clips-life.js, birth-fx.js). A mark is no wider than three and a half cells: clips put them near the
+   * sides of the stage. */
+
+  const ART = { attach: false, back: false, line: false };
+  /** @typedef {{ inks?: Record<string, string>, attach?: boolean, back?: boolean, line?: boolean, opacity?: number }} More */
+  /** @type {(at: number[], rows: string[], more?: More) => object} */
+  const art = (at, rows, more) => Object.freeze({ ...ART, ...more, layers: Object.freeze(wardrobe.drawn({ at, rows, inks: more?.inks })) });
+  /** @type {(fill: string, cells: number[][], more?: More) => object} */
+  const flat = (fill, cells, more) => Object.freeze({ ...ART, ...more, fill, cells });
+  /** @type {(ink: string, rows: string[], more?: More & { at?: number[] }) => object} */
+  const mark = (ink, rows, { at = [0, 0], ...more } = {}) => art(at, rows, { inks: { X: ink, W: '#ffffff' }, ...more });
+
+  // ── the desk: a wide screen on its foot, a keyboard, and the PC itself under the top ──
+  const GLASS = '#14202c';
+  // The glass on the stage, where code, the game and a sign show (bit-signs.js SCREEN is the same place).
+  const SCREEN = Object.freeze({ x: 10.5, y: 2, w: 4, h: 3.5 });
+  const CODE_INKS = { V: '#b4a0ff', G: '#6ee787', C: '#7dd3fc', Y: '#ffd44f', W: '#f0f3f1', R: '#ff5a6e' };
+  // What it types, a word at a time: ink, column, row, length, in half cells from the glass's corner.
+  /** @type {[string, number, number, number][]} */
+  const WORDS = [['V', 1, 1, 1], ['C', 3, 1, 2], ['W', 6, 1, 1], ['G', 2, 3, 2], ['W', 5, 3, 2], ['V', 2, 5, 1], ['Y', 4, 5, 2], ['C', 7, 5, 1]];
+  const word = ([ink, x, y, w]) => ({ fill: CODE_INKS[ink], cells: [[x / 2, y / 2, w / 2, 0.5]] });
+  // code1 .. code8: the first words of it.
+  const TYPED = Object.fromEntries(WORDS.map((_, i) => [`code${i + 1}`, Object.freeze({ ...ART, layers: Object.freeze(WORDS.slice(0, i + 1).map(word)) })]));
+  const onGlass = (rows) => art([0, 0], rows, { inks: CODE_INKS });
+
+  // ── the old computer ──
+  const BEIGE = { H: '#fbf6e9', E: '#e6dfcd', e: '#c4b99f', d: '#998d74', k: '#151a23', g: '#2a3444', G: '#7be38f', A: '#e8a33d', F: '#f4fbff' };
+  const beige = (at, rows) => art(at, rows, { inks: BEIGE });
+  const glassOf = (ink, glint) => ['.' + ink.repeat(14) + '.', ...Array.from({ length: 12 }, (_, i) => {
+    const shine = { 6: 12, 7: 11, 8: 10 }[i];
+    return shine && glint ? ink.repeat(shine) + glint.repeat(2) + ink.repeat(14 - shine) : ink.repeat(16);
+  }), '.' + ink.repeat(14) + '.'];
+
+  const PARTS = Object.freeze({
+    deskMonitor: art([10, 1.5], [
+      '.SSSSSSSS.',
+      ...Array(7).fill('SSSSSSSSSS'),
+      'SSSSSSSGsS',
+      'ssssssssss',
+      '....ss....',
+      '...LLLL...',
+    ]),
+    deskScreen: flat(GLASS, [[SCREEN.x, SCREEN.y, SCREEN.w, SCREEN.h]]),
+    deskStand: art([10, 7.5], ['.sLsLsLsL.']),
+    desk: art([10, 8], [
+      'TTTTTTTTTT',
+      'NNNNNNNNNN',
+      'N...SSSS.N',
+      'N...SGsS.N',
+      'N...SssS.N',
+      'N...SSSS.N',
+    ]),
+    ...TYPED,
+    cursor: flat(CODE_INKS.W, [[0, 0, 0.5, 0.5]]),
+    // Bits of code that pop out of the top of the screen and float away: { } 1 0.
+    bitOpen: onGlass(['..VV', '.VV.', '.VV.', 'VV..', '.VV.', '.VV.', '..VV']),
+    bitClose: onGlass(['VV..', '.VV.', '.VV.', '..VV', '.VV.', '.VV.', 'VV..']),
+    bitOne: onGlass(['.GG.', 'GGG.', '.GG.', '.GG.', '.GG.', 'GGGG']),
+    bitZero: onGlass(['.CC.', 'C..C', 'C..C', 'C..C', 'C..C', '.CC.']),
+    // The little game on its screen while the person plays: its ship, the one it shoots at, the shot.
+    gameShip: onGlass(['.G.', 'GGG']),
+    gameFoe: onGlass(['RRR', 'R.R']),
+    gameShot: onGlass(['Y']),
+
+    pcCase: beige([1, -4], [
+      '..HHHHHHHHHHHHHHHH..',
+      '.HEEEEEEEEEEEEEEEEe.',
+      'HEEEEEEEEEEEEEEEEEEe',
+      'HEeeeeeeeeeeeeeeeeEe',
+      ...Array(14).fill('HedddddddddddddddeEe'),
+      'HEHHHHHHHHHHHHHHHHEe',
+      ...Array(4).fill('HEEEEEEEEEEEEEEEEEEe'),
+      'eeeeeeeeeeeeeeeeeeee',
+    ]),
+    // Its foot, and the keyboard in front of it.
+    pcBase: beige([0.5, 8], [
+      '.dddddddddddddddddddd.',
+      '..dddddddddddddddddd..',
+      'HHHHHHHHHHHHHHHHHHHHHH',
+      'EeHeHeHeHeHeHeHeHeHeHE',
+      'EHeHeHeHeHeHeHeHeHeHeE',
+      'eeeeeEEEEEEEEEEEEeeeee',
+    ]),
+    pcScreen: beige([2, -2], glassOf('k', 'g')),
+    pcFlash: beige([2, -2], glassOf('F')),
+    // Where a floppy goes.
+    pcSlot: beige([2.5, 6], ['dddddddd', 'eekkkkee']),
+    pcLed: beige([8.5, 6], ['GG', 'GG']),
+    pcStandby: beige([8.5, 6], ['AA', 'AA']),
+    pcPrompt: flat('accent', [[3, -1, 1, 0.5], [3.5, -0.5, 1, 0.5], [4, 0, 1, 1], [3.5, 1, 1, 0.5], [3, 1.5, 1, 0.5]]),
+    pcCursor: flat('accent', [[5.5, 1.5, 2, 0.5]]),
+    pcText1: flat('accent', [[3, -1, 1.5, 0.5], [5, -1, 3, 0.5], [3, 0, 2.5, 0.5], [6, 0, 1, 0.5]], { opacity: 0.7 }),
+    pcText2: flat('accent', [[3, 1, 1, 0.5], [4.5, 1, 3.5, 0.5]], { opacity: 0.7 }),
+    // A piece of its case, flying off.
+    pcChip: beige([0, 0], ['HHHE', 'HEEe', 'HEEe', 'Eeee']),
+
+    // ── marks ──
+    // At the tip of its antenna: a glint, and the bigger one of a sneeze or a full charge.
+    spark: mark('#ffe58a', ['..XX..', '.XXXX.', 'XXWWXX', '.XXXX.', '..XX..'], { at: [5, -3], attach: true, line: true }),
+    sparkBig: mark('#ffe58a', ['...XX...', '..XXXX..', 'XXXWWXXX', 'XXXWWXXX', '..XXXX..', '...XX...'], { at: [4.5, -3], attach: true, line: true }),
+    spk: mark('#ffe58a', ['...X...', '...X...', '..XXX..', 'XXXWXXX', '..XXX..', '...X...', '...X...'], { at: [-0.5, -0.5], line: true }),
+    star: mark('#ffffff', ['...X...', '...X...', '..XXX..', 'XXXXXXX', '..XXX..', '...X...', '...X...'], { at: [-0.5, -0.5], line: true }),
+    dot: mark('#ffffff', ['.X.', 'XXX', '.X.'], { line: true }),
+    z: mark('#8ab4f8', ['XXXXXX', '...XX.', '..XX..', '.XX...', 'XXXXXX']),
+    zSmall: mark('#8ab4f8', ['XXXX', '..X.', '.X..', 'XXXX']),
+    note: mark('#b4a0ff', ['...XX.', '...XXX', '...X.X', '...X.X', '...X..', '...X..', '.XXX..', 'XXXX..', 'XXXX..', '.XX...'], { at: [0, -1] }),
+    heart: mark('#ff5a6e', ['.X..X.', 'XXXXXX', 'XWXXXX', 'XXXXXX', '.XXXX.', '..XX..']),
+    exclaim: mark('#ffd75e', ['.XX.', 'XXXX', 'XXXX', 'XXXX', '.XX.', '.XX.', '....', '.XX.', '.XX.'], { at: [-0.5, 0], line: true }),
+    question: mark('#ffd75e', ['.XXXX.', 'XXXXXX', 'XX..XX', '....XX', '...XX.', '..XX..', '..XX..', '......', '..XX..', '..XX..'], { line: true }),
+    steam: mark('#a6b1ad', ['..X.', '..XX', '...X', '..XX', '.XX.', '.X..'], { at: [0, -1.5], opacity: 0.8 }),
+    hotSteam: mark('#f0f3f1', ['..X.', '..XX', '...X', '..XX', '.XX.', '.X..'], { at: [0, -2], opacity: 0.6 }),
+    drop: mark('#7dd3fc', ['.X..', '.XX.', 'XXXX', 'WXXX', '.XX.'], { opacity: 0.85 }),
+    sweat: mark('#4fc3f7', ['.X..', '.XX.', 'XXXX', 'WXXX', '.XX.'], { at: [10, 3.5], attach: true }),
+    check: mark('#7be38f', ['........XX', '.......XXX', '......XXX.', 'XX...XXX..', 'XXX.XXX...', '.XXXXX....', '..XXX.....', '...X......'], { at: [9.5, -2.5] }),
+    ball: mark('#ff5a6e', ['.XX.', 'XWXX', 'XXXX', '.XX.'], { at: [-0.5, -0.5] }),
+    puff: mark('#f0f3f1', ['..XX..', '.XXXX.', 'XXXXXX', '.XX.XX'], { opacity: 0.7 }),
+    dust: mark('#a6b1ad', ['...X..', '.X...X', 'XXX.XX'], { at: [0, -0.5], opacity: 0.55, back: true }),
+    // Paper, each piece turned its own way.
+    confetti: mark('#ff5a6e', ['XX.', '.XX']),
+    confettiB: mark('#5eead4', ['.X', '.X', 'X.']),
+    confettiC: mark('#ffd75e', ['XX', 'XX']),
+    confettiD: mark('#b4a0ff', ['.XX', 'XX.']),
+  });
+
+  return { PARTS, CLIPS: Object.freeze([]), SCREEN, WORDS: Object.freeze(WORDS.map(([, x, y]) => Object.freeze([x / 2, y / 2]))) };
+});
+
 // ---- bit.js
 ;((root, factory) => {
   'use strict';
@@ -2330,7 +2455,7 @@
   const wardrobe = node ? require('./bit-wardrobe.js') : root.Xenon.bitWardrobe;
   // Extra packs (the clips' things, the hatch, life moments). In a page one loaded before this file waits
   // in Xenon.bitPacks, one loaded after calls addPack(); a page that skips one just lacks it.
-  const packs = node ? [require('./bit-props.js'), require('./bit-clips-life.js'), require('./bit-clips-move.js'), require('./bit-acts-art-head.js'), require('./bit-acts-art-body.js'), require('./bit-acts-art-hand.js'), require('./bit-acts-head.js'), require('./bit-acts-body.js'), require('./bit-acts-hand.js')] : (root.Xenon?.bitPacks) || [];
+  const packs = node ? [require('./bit-props.js'), require('./bit-stage-art.js'), require('./bit-clips-life.js'), require('./bit-clips-move.js'), require('./bit-acts-art-head.js'), require('./bit-acts-art-body.js'), require('./bit-acts-art-hand.js'), require('./bit-acts-head.js'), require('./bit-acts-body.js'), require('./bit-acts-hand.js')] : (root.Xenon?.bitPacks) || [];
   const mod = factory(clips, packs, wardrobe);
   if (node) module.exports = mod;
   root.Xenon = root.Xenon || {};
@@ -2645,23 +2770,14 @@
    * old computer drawn in front of it that covers it whole (antenna tips included), so the body never
    * changes shape; the screen uses its accent colour. birth-fx.js draws its birth from the same parts. */
 
-  const CASE = '#e6dfcd';
-  const SHADE = '#c4b99f';
   const P = (fill, cells, opts) => Object.freeze({ fill, cells, attach: false, back: false, ...opts });
 
   const PARTS = Object.freeze({
-    // The little computer an unborn Bit lives in ('hatch', 'egg').
-    pcCase: P(CASE, [[2, -4, 8], [1, -3, 10, 11]]), pcBase: P(SHADE, [[1, 8, 10], [3, 9, 6], [2, 10, 8]]),
-    pcScreen: P('#151a23', [[2, -2, 8, 7]]), pcSlot: P(SHADE, [[3, 6, 3]]), pcLed: P('#7be38f', [[8, 6]]), pcStandby: P('#e8a33d', [[8, 6]]),
-    pcPrompt: P('accent', [[3, -1], [4, 0], [3, 1]]), pcCursor: P('accent', [[5, 1, 2]]),
+    // On the old computer's screen (bit-stage-art.js draws the rest of it): eyes, the bar as it loads.
     pcEyes: P('accent', [[4, 0, 1, 2], [7, 0, 1, 2]]), pcEyesL: P('accent', [[3, 0, 1, 2], [6, 0, 1, 2]]),
-    pcEyesR: P('accent', [[5, 0, 1, 2], [8, 0, 1, 2]]), pcFlash: P('#f4fbff', [[2, -2, 8, 7]]),
-    pcText1: P('accent', [[3, -1, 5]], { opacity: 0.7 }), pcText2: P('accent', [[3, 1, 3]], { opacity: 0.7 }),
+    pcEyesR: P('accent', [[5, 0, 1, 2], [8, 0, 1, 2]]),
     pcTrack: P('accent', [[3, 3, 6]], { opacity: 0.25 }), pcBar2: P('accent', [[3, 3, 2]]),
-    pcBar4: P('accent', [[3, 3, 4]]), pcBar6: P('accent', [[3, 3, 6]]),
-    pcChip: P(CASE, [[0, 0, 2, 2]]), pcBit: P('accent', [[0, 0]]),
-    check: P('#7be38f', [[10, 0], [11, 1], [12, 0], [13, -1], [14, -2]]),
-    spk: P('#ffe58a', [[1, 0], [0, 1, 3], [1, 2]]),
+    pcBar4: P('accent', [[3, 3, 4]]), pcBar6: P('accent', [[3, 3, 6]]), pcBit: P('accent', [[0, 0]]),
   });
 
   const F = (ms, props) => Object.freeze({ ms, ...props });
@@ -2718,7 +2834,7 @@
   // What the director reacts with (bit-director.js EVENTS names them).
   const held = (n, ms, fn) => times(n, (i) => F(ms, fn(i)));
   const gift = (lidDy, o = 1) => ['gift', ['giftLid', 0, lidDy, o]];
-  const sparks = (n) => [[1, -4], [5, -5], [9, -4]].slice(0, n).map(([x, y]) => ['spk', x, y, 1]);
+  const sparks = (n) => [[1, -3], [5, -4], [9, -3]].slice(0, n).map(([x, y]) => ['spk', x, y, 1]);
   const wrench = ['wrench', ['wrench', 0.5, 0.5]];
 
   const REACT = [
@@ -3549,7 +3665,7 @@
     doze(400, '', { dy: 0.5 }), doze(400, 'snoozeS'),
     doze(500, 'snoozeM', { sy: 1.03 }), doze(400, 'snoozeS'),
     doze(500, 'snoozeM', { sy: 1.03 }), doze(800, 'snoozeL', { sy: 1.05 }),
-    F(120, { eyes: 'wide', mouth: 'open', dy: -1, ex: ['moon', ['drop', 8, 2, 1], ['drop', 13, 3, 1], ['drop', 12, 7, 1], ['drop', 10, 0, 1]] }),
+    F(120, { eyes: 'wide', mouth: 'open', dy: -1, ex: ['moon', ['drop', 9, -1, 1], ['drop', 12.5, 1.5, 1], ['drop', 11.5, 6, 1]] }),
     F(600, { eyes: 'wide', mouth: 'open', ex: ['moon', ['exclaim', 12, -3, 1]] }),
     F(400, { eyes: 'left', mouth: 'low', ex: ['moon'] }), F(400, { eyes: 'right', mouth: 'low', ex: ['moon'] }),
     doze(900, '', { mouth: 'smile', ex: [['zSmall', 10, 2, 1]] }),
@@ -3625,7 +3741,7 @@
     F(150, { eyes: 'right', ex: ['pond', 'rod', ['bobber', 0, 1.5]] }),
     F(400, { eyes: 'wide', mouth: 'open', ex: ['pond', 'rodBent', ['exclaim', -1, -3, 1]] }),
     times(6, (i) => F(110, { dx: i % 2 ? -0.5 : -1, eyes: 'squint', brows: 'angry', mouth: 'wavy', ex: ['pond', 'rodBent', ['drop', 12, 8 - (i % 3), 1]] })),
-    F(130, { dy: -1.5, eyes: 'wide', mouth: 'open', ex: ['pond', 'rodCatch', 'fish', ['drop', 11, 7, 1], ['drop', 14, 8, 1]] }),
+    F(130, { dy: -1.5, eyes: 'wide', mouth: 'open', ex: ['pond', 'rodCatch', 'fish', ['drop', 10, 6.5, 1], ['drop', 13, 7.5, 1]] }),
     times(4, (i) => F(170, { eyes: 'happy', mouth: 'grin', ex: ['pond', 'rodCatch', i % 2 ? 'fish' : 'fishFlip'] })),
     F(900, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['pond', 'rodCatch', 'fish', 'armL'] }),
   ], { takes: ['hand', 'prop', 'ride'] });
@@ -4721,15 +4837,16 @@
 // ---- bit-clips-move.js
 ;((root, factory) => {
   'use strict';
-  const mod = factory();
-  if (typeof module === 'object' && module.exports) module.exports = mod;
+  const node = typeof module === 'object' && module.exports;
+  const mod = factory(node ? require('./bit-stage-art.js') : root.Xenon.bitStageArt);
+  if (node) module.exports = mod;
   else if (root.Xenon?.bit?.addPack) root.Xenon.bit.addPack(mod);
   else {
     root.Xenon = root.Xenon || {};
     root.Xenon.bitPacks = root.Xenon.bitPacks || [];
     root.Xenon.bitPacks.push(mod);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+})(typeof globalThis !== 'undefined' ? globalThis : this, (stageArt) => {
   'use strict';
 
   /* Bit on the move: the loops it plays while it walks somewhere and when it sits down there.
@@ -4743,37 +4860,18 @@
 
   const P = (fill, cells, opts) => Object.freeze({ fill, cells, attach: false, back: true, ...opts });
   const PARTS = Object.freeze({
-    // Dust kicked up behind a step, on the floor line.
-    dust: P('#a6b1ad', [[0, 0], [1, -1], [2, 0]], { opacity: 0.55 }),
-    // Its own computer, on a little desk beside it: the monitor and the desk stay put while it bobs; one cell
-    // of code at a time, and a hand that types.
-    deskMonitor: P('#6b7686', [[10, 1, 5], [10, 6, 5], [10, 2, 1, 4], [14, 2, 1, 4]], { attach: false }),
-    deskScreen: P('#14202c', [[11, 2, 3, 4]], { attach: false }),
-    deskStand: P('#6b7686', [[12, 7]], { attach: false }),
-    desk: P('#9a7650', [[10, 8, 5], [10, 9, 1, 2], [14, 9, 1, 2]], { attach: false }),
+    // The hand that types at its computer (bit-stage-art.js).
     handIn: P('body', [[10, 7]]),
     handOut: P('body', [[10, 7, 2, 1]]),
-    codeA: P('#b4a0ff', [[0, 0]], { attach: false }),
-    codeB: P('#6ee787', [[0, 0]], { attach: false }),
-    codeC: P('#7dd3fc', [[0, 0]], { attach: false }),
-    cursor: P('#f0f3f1', [[0, 0]], { attach: false }),
-    // Bits of code that pop out of the top of the screen and float away: { } 1 0.
-    bitOpen: P('#b4a0ff', [[1, 0], [0, 1], [1, 2]], { attach: false }),
-    bitClose: P('#b4a0ff', [[0, 0], [1, 1], [0, 2]], { attach: false }),
-    bitOne: P('#6ee787', [[0, 0], [1, 0, 1, 3]], { attach: false }),
-    bitZero: P('#7dd3fc', [[0, 0, 3], [0, 2, 3], [0, 1], [2, 1]], { attach: false }),
-    // The little game on its screen while the person plays: its ship, the one it shoots at, the shot.
-    gameShip: P('#6ee787', [[0, 0]], { attach: false }),
-    gameFoe: P('#ff5a6e', [[0, 0]], { attach: false }),
-    gameShot: P('#ffe58a', [[0, 0]], { attach: false }),
   });
 
+  const { SCREEN, WORDS } = stageArt;
   const F = (ms, props) => Object.freeze({ ms, ...props });
   const SIGN = ['sign', 'armR'];
-  // At its computer: the screen fills with code one cell at a time, a cursor blinking where the next goes.
+  // At its computer: the screen fills with code a word at a time, a cursor blinking where the next goes.
   const PC = ['deskMonitor', 'deskScreen', 'deskStand', 'desk'];
-  const CODE = [['codeA', 11, 2], ['codeA', 12, 2], ['codeB', 12, 3], ['codeB', 13, 3], ['codeC', 12, 4], ['codeB', 13, 4], ['codeC', 11, 5], ['codeC', 12, 5]];
-  const typed = (n, blink, hand = 'handIn') => [...PC, hand, ...CODE.slice(0, n), ...(blink && n < CODE.length ? [['cursor', ...CODE[n].slice(1)]] : [])];
+  const AT = [SCREEN.x, SCREEN.y];
+  const typed = (n, blink, hand = 'handIn') => [...PC, hand, ...(n ? [[`code${n}`, ...AT]] : []), ...(blink && n < WORDS.length ? [['cursor', AT[0] + WORDS[n][0], AT[1] + WORDS[n][1]]] : [])];
   // One bit of code out of the screen every third frame: it rises above the monitor and fades in four frames.
   const BITS = ['bitOpen', 'bitOne', 'bitClose', 'bitZero'];
   const FADE = [1, 0.8, 0.55, 0.3];
@@ -4783,13 +4881,12 @@
   });
   // The game: its ship along the bottom of the screen, the foe along the top, a shot between them; a hit
   // sends a star out of the screen.
-  const SHIP = [12, 11, 11, 12, 13, 13, 12, 12];
-  const FOE = [11, 12, 13, 13, 12, 12, 0, 0];
-  const game = (i) => [...PC, 'gamepad', ['gameShip', SHIP[i], 5],
-    ...(FOE[i] ? [['gameFoe', FOE[i], 2]] : []), ...(i % 3 === 1 ? [['gameShot', SHIP[i], 4]] : i % 3 === 2 ? [['gameShot', SHIP[i - 1], 3]] : []),
-    ...(i === 6 ? [['star', 10, -3, 1]] : i === 7 ? [['star', 10, -4, 0.5]] : [])];
-  // The screen's cells, where a sign shows while it sits here (bit-signs.js SCREEN, bit.js).
-  const SCREEN = Object.freeze({ x: 11, y: 2, w: 3, h: 4 });
+  const SHIP = [1.5, 0.5, 0, 1, 2, 2.5, 1.5, 1.5];
+  const FOE = [0.5, 1, 2, 2.5, 1.5, 1.5];
+  const shotAt = (i, y) => ['gameShot', AT[0] + SHIP[i] + 0.5, AT[1] + y];
+  const game = (i) => [...PC, 'gamepad', ['gameShip', AT[0] + SHIP[i], AT[1] + 2.5],
+    ...(i in FOE ? [['gameFoe', AT[0] + FOE[i], AT[1]]] : []), ...(i % 3 === 1 ? [shotAt(i, 2)] : i % 3 === 2 ? [shotAt(i - 1, 1.5)] : []),
+    ...(i === 6 ? [['star', 11, -2, 1]] : i === 7 ? [['star', 11, -3, 0.5]] : [])];
   const DESK = ['hand', 'prop']; // the desk stands where Bit holds things, and where a lantern would
   const step = (ms, lift, extra = {}) => [
     F(ms, { eyes: 'right', sx: 1.03, sy: 0.97, ...extra }),
@@ -4818,10 +4915,10 @@
       screen: SCREEN,
       takes: DESK,
       frames: [
-        ...CODE.map((_, i) => F(260, { eyes: 'right', ex: [...typed(i, i % 2 === 0, i % 2 ? 'handOut' : 'handIn'), ...popped(i)] })),
-        F(900, { eyes: 'right', mouth: 'smile', ex: [...typed(CODE.length), ...popped(8)] }),
-        F(110, { eyes: 'blink', ex: [...typed(CODE.length), ...popped(9)] }),
-        F(800, { eyes: 'up', ex: [...typed(CODE.length), ...popped(10)] }),
+        ...WORDS.map((_, i) => F(260, { eyes: 'right', ex: [...typed(i, i % 2 === 0, i % 2 ? 'handOut' : 'handIn'), ...popped(i)] })),
+        F(900, { eyes: 'right', mouth: 'smile', ex: [...typed(WORDS.length), ...popped(8)] }),
+        F(110, { eyes: 'blink', ex: [...typed(WORDS.length), ...popped(9)] }),
+        F(800, { eyes: 'up', ex: [...typed(WORDS.length), ...popped(10)] }),
         F(500, { eyes: 'right', ex: [...typed(0, true), ...popped(11)] }),
       ],
     },
@@ -4881,17 +4978,17 @@
   // (bit.js renderFrame `signal`): the same on the dashboard (js/bit-companion/signs.js), the desktop Bit
   // (desk-frames.js) and a widget's Bit (the Bit kit, from the SDK `bit` stream's `signal`).
 
-  // The computer's screen on the stage (bit-clips-move.js deskScreen): three cells wide, four tall. Its
-  // pictures are twice as fine as Bit, like what it wears: two letters to a cell.
-  const SCREEN = Object.freeze({ x: 11, y: 2, w: 3, h: 4 });
+  // The computer's screen on the stage (bit-stage-art.js deskScreen): four cells wide, three and a half tall.
+  // Its pictures are twice as fine as Bit, like what it wears: two letters to a cell.
+  const SCREEN = Object.freeze({ x: 10.5, y: 2, w: 4, h: 3.5 });
   const DOT = 0.5;
   const INK = Object.freeze({ G: '3fd16b', Y: 'ffd23f', W: 'f2f4f7', B: '4a90e2', O: 'f5b83d', R: 'ff5a4d' });
   const SIGNS = Object.freeze({
-    done: { tip: INK.G, screen: ['......', '.....G', '....GG', 'G..GG.', 'GGGG..', '.GG...', '......', '......'] },
-    ask: { tip: INK.Y, screen: ['..YY..', '..YY..', '..YY..', '..YY..', '..YY..', '......', '..YY..', '..YY..'] },
-    soon: { tip: INK.B, screen: ['......', '.WWWW.', 'WWBWWW', 'WWBWWW', 'WWBBBW', 'WWWWWW', '.WWWW.', '......'] },
-    bell: { tip: INK.O, screen: ['..OO..', '.OOOO.', '.OOOO.', '.OOOO.', '.OOOO.', 'OOOOOO', '..OO..', '......'] },
-    disk: { tip: INK.R, screen: ['......', 'RRWWR.', 'RRWWRR', 'RRRRRR', 'RWWWWR', 'RWRRWR', 'RWWWWR', '......'] },
+    done: { tip: INK.G, screen: ['........', '......G.', '.....GG.', '.G..GG..', '.GGGG...', '..GG....', '........'] },
+    ask: { tip: INK.Y, screen: ['...YY...', '...YY...', '...YY...', '...YY...', '........', '...YY...', '...YY...'] },
+    soon: { tip: INK.B, screen: ['..WWWW..', '.WWBWWW.', '.WWBWWW.', '.WWBBBW.', '.WWWWWW.', '..WWWW..', '........'] },
+    bell: { tip: INK.O, screen: ['...OO...', '..OOOO..', '..OOOO..', '..OOOO..', '.OOOOOO.', '........', '...OO...'] },
+    disk: { tip: INK.R, screen: ['.RRWWR..', '.RRWWRR.', '.RRRRRR.', '.RWWWWR.', '.RWRRWR.', '.RWWWWR.', '........'] },
   });
   const KINDS = Object.freeze(Object.keys(SIGNS));
 

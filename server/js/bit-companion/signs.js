@@ -5,10 +5,11 @@
 // (desk-frames.js) and on a widget's Bit kit. svg() draws that screen alone, for the pocket's line.
 (() => {
   const S = globalThis.Xenon?.bitSigns;
-  const SCREEN = S?.SCREEN || { w: 3, h: 4 };
+  const SCREEN = S?.SCREEN || { w: 4, h: 3.5 };
+  const EDGE = 0.5; // of its monitor around it, in cells
   const cells = (kind) => (S ? S.cells(kind) : []);
   const NS = 'http://www.w3.org/2000/svg';
-  const FRAME = '#6b7686'; // its monitor (bit-clips-move.js deskMonitor, deskScreen)
+  const FRAME = '#566178'; // its monitor (bit-stage-art.js deskMonitor, deskScreen)
   const GLASS = '#14202c';
 
   /** What bit.js renderFrame draws for a sign (`signal`); null for none. */
@@ -27,13 +28,13 @@
   // The little monitor of Bit's desk with the sign on its screen.
   function svgOf(kind) {
     const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', `0 0 ${SCREEN.w + 2} ${SCREEN.h + 2}`);
+    svg.setAttribute('viewBox', `0 0 ${SCREEN.w + 2 * EDGE} ${SCREEN.h + 2 * EDGE}`);
     svg.setAttribute('shape-rendering', 'crispEdges');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('class', 'bit-sign bit-sign-' + kind);
-    rect(svg, 0, 0, SCREEN.w + 2, SCREEN.h + 2, FRAME);
-    rect(svg, 1, 1, SCREEN.w, SCREEN.h, GLASS);
-    for (const c of cells(kind)) rect(svg, 1 + c.x, 1 + c.y, S.DOT, S.DOT, '#' + c.hex);
+    rect(svg, 0, 0, SCREEN.w + 2 * EDGE, SCREEN.h + 2 * EDGE, FRAME);
+    rect(svg, EDGE, EDGE, SCREEN.w, SCREEN.h, GLASS);
+    for (const c of cells(kind)) rect(svg, EDGE + c.x, EDGE + c.y, S.DOT, S.DOT, '#' + c.hex);
     return svg;
   }
 

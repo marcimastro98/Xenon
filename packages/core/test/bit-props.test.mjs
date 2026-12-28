@@ -32,6 +32,18 @@ test('every thing is drawn in half cells and some clip uses it', () => {
   }
 });
 
+test('nothing around Bit is left in the coarse cells of its body, but what is its body or a light on a screen', () => {
+  const PLAIN = /^(arm|wave|hand|dot[123]$|pcEyes|pcTrack|pcBar|pcBit|shadesGlint|tongue|tear|beam|chalk)/;
+  onFrames((c, f, i) => {
+    for (const e of f.ex || []) {
+      const part = bit.parts[named(e)[0]];
+      if (!part || part.layers || part.fill === 'body' || PLAIN.test(named(e)[0])) continue;
+      const fine = part.cells.some((cell) => cell.some((n) => n % 1));
+      assert.ok(fine, `${c.id}[${i}]: ${named(e)[0]} is drawn as coarse as the body`);
+    }
+  });
+});
+
 test('a thing in a clip is never cut by the sides of the stage, its outline included', () => {
   const { x, w } = bit.STAGE;
   onFrames((c, f, i) => {

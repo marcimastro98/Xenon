@@ -14,17 +14,17 @@
   // (bit.js renderFrame `signal`): the same on the dashboard (js/bit-companion/signs.js), the desktop Bit
   // (desk-frames.js) and a widget's Bit (the Bit kit, from the SDK `bit` stream's `signal`).
 
-  // The computer's screen on the stage (bit-clips-move.js deskScreen): three cells wide, four tall. Its
-  // pictures are twice as fine as Bit, like what it wears: two letters to a cell.
-  const SCREEN = Object.freeze({ x: 11, y: 2, w: 3, h: 4 });
+  // The computer's screen on the stage (bit-stage-art.js deskScreen): four cells wide, three and a half tall.
+  // Its pictures are twice as fine as Bit, like what it wears: two letters to a cell.
+  const SCREEN = Object.freeze({ x: 10.5, y: 2, w: 4, h: 3.5 });
   const DOT = 0.5;
   const INK = Object.freeze({ G: '3fd16b', Y: 'ffd23f', W: 'f2f4f7', B: '4a90e2', O: 'f5b83d', R: 'ff5a4d' });
   const SIGNS = Object.freeze({
-    done: { tip: INK.G, screen: ['......', '.....G', '....GG', 'G..GG.', 'GGGG..', '.GG...', '......', '......'] },
-    ask: { tip: INK.Y, screen: ['..YY..', '..YY..', '..YY..', '..YY..', '..YY..', '......', '..YY..', '..YY..'] },
-    soon: { tip: INK.B, screen: ['......', '.WWWW.', 'WWBWWW', 'WWBWWW', 'WWBBBW', 'WWWWWW', '.WWWW.', '......'] },
-    bell: { tip: INK.O, screen: ['..OO..', '.OOOO.', '.OOOO.', '.OOOO.', '.OOOO.', 'OOOOOO', '..OO..', '......'] },
-    disk: { tip: INK.R, screen: ['......', 'RRWWR.', 'RRWWRR', 'RRRRRR', 'RWWWWR', 'RWRRWR', 'RWWWWR', '......'] },
+    done: { tip: INK.G, screen: ['........', '......G.', '.....GG.', '.G..GG..', '.GGGG...', '..GG....', '........'] },
+    ask: { tip: INK.Y, screen: ['...YY...', '...YY...', '...YY...', '...YY...', '........', '...YY...', '...YY...'] },
+    soon: { tip: INK.B, screen: ['..WWWW..', '.WWBWWW.', '.WWBWWW.', '.WWBBBW.', '.WWWWWW.', '..WWWW..', '........'] },
+    bell: { tip: INK.O, screen: ['...OO...', '..OOOO..', '..OOOO..', '..OOOO..', '.OOOOOO.', '........', '...OO...'] },
+    disk: { tip: INK.R, screen: ['.RRWWR..', '.RRWWRR.', '.RRRRRR.', '.RWWWWR.', '.RWRRWR.', '.RWWWWR.', '........'] },
   });
   const KINDS = Object.freeze(Object.keys(SIGNS));
 

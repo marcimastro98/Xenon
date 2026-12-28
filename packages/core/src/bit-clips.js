@@ -93,10 +93,7 @@
   // Extras. attach: false = the part stays put while the body moves (rain,
   // stars, a UFO); back: true = drawn behind the body.
   const P = (fill, cells, opts) => Object.freeze({ fill, cells, attach: true, back: false, ...opts });
-  const SPARK = '#ffe58a';
   const PARTS = Object.freeze({
-    spark: P(SPARK, [[6, -2], [5, -1], [7, -1]]),
-    sparkBig: P(SPARK, [[6, -4], [6, -3], [4, -1], [8, -1], [6, -2], [5, -1], [7, -1]]),
     armsOut: P('body', [[0, 6, 2], [10, 6, 2]]),
     armsUp: P('body', [[1, 4], [0, 3], [10, 4], [11, 3]]),
     armL: P('body', [[1, 4], [0, 3]]),
@@ -108,29 +105,11 @@
     dot1: P('body', [[9, 1]]),
     dot2: P('body', [[10, 0]]),
     dot3: P('body', [[11, -1]]),
-    z: P('#8ab4f8', [[0, 0, 3], [1, 1], [0, 2, 3]], { attach: false }),
-    zSmall: P('#8ab4f8', [[0, 0, 2], [0, 1, 2]], { attach: false }),
-    sweat: P('#4fc3f7', [[10, 4]]),
     tear: P('#7dd3fc', [[4, 6]]),
     waveIn: P('body', [[0, 5, 1, 2], [11, 5, 1, 2]]),
     waveOut: P('body', [[-2, 4, 1, 4], [13, 4, 1, 4]], { opacity: 0.6 }),
-    note: P('#b4a0ff', [[0, 2, 2, 2], [1, -1, 1, 3], [2, -1]], { attach: false }),
-    heart: P('#ff5a6e', [[0, 0], [2, 0], [0, 1, 3], [1, 2]], { attach: false }),
-    star: P('#ffffff', [[1, 0], [0, 1, 3], [1, 2]], { attach: false, line: true }),
-    dot: P('#ffffff', [[0, 0]], { attach: false, line: true }),
-    exclaim: P('#ffd75e', [[0, 0, 1, 3], [0, 4]], { attach: false, line: true }),
-    question: P('#ffd75e', [[0, 0, 2], [2, 1], [1, 2], [1, 4]], { attach: false, line: true }),
-    steam: P('#a6b1ad', [[0, 0], [1, -1]], { attach: false, opacity: 0.8 }),
-    drop: P('#7dd3fc', [[0, 0, 1, 2]], { attach: false, opacity: 0.85 }),
     shadesGlint: P('#ffffff', [[3, 4], [7, 4]], { opacity: 0.7 }),
-    ball: P('#ff5a6e', [[0, 0]], { attach: false }),
     beam: P('#ffe58a', [[3, -3, 6, 15]], { attach: false, back: true, opacity: 0.18 }),
-    confetti: P('#ff5a6e', [[0, 0]], { attach: false }),
-    confettiB: P('#5eead4', [[0, 0]], { attach: false }),
-    confettiC: P('#ffd75e', [[0, 0]], { attach: false }),
-    confettiD: P('#b4a0ff', [[0, 0]], { attach: false }),
-    puff: P('#f0f3f1', [[0, 0], [2, 0], [1, 1]], { attach: false, opacity: 0.7 }),
-    hotSteam: P('#f0f3f1', [[0, 0], [1, -1], [0, -2]], { attach: false, opacity: 0.5 }),
     tongue: P('#ff8fa3', [[6, 8]]),
   });
 
@@ -410,7 +389,7 @@
   ].map((c) => ({ kind: 'fidget', rare: true, weight: 0.35, ...c }));
 
   // Fidgets that only fit a moment: the hour, the weather, what the PC does.
-  const rainAt = (i) => [[-2, -3], [1, -5], [13, -4], [4, -2], [14, 1], [-1, 2]].map(([x, y], k) => ['drop', x, y + ((i * 3 + k * 2) % 9), 0.85]);
+  const rainAt = (i) => [[-2.5, 0], [-0.5, 4], [-2.5, 8], [-0.5, 12], [12.5, 6]].map(([x, y]) => ['drop', x, (x > 6 ? 0 : -5) + ((y + i * 2) % (x > 6 ? 9 : 14)), 0.85]);
   const snowAt = (i) => [[-2, -3], [1, -5], [12, -4], [4, -2], [12, -3], [-1, 2], [10, -5]].map(([x, y], k) => ['snow', x + ((i + k) % 2), y + ((i * 2 + k * 3) % 12), 0.9]);
   const CONTEXT = [
     {
@@ -431,7 +410,7 @@
         F(380, {
           eyes: 'up',
           mouth: i > 3 ? 'smile' : 'flat',
-          ex: [['star', -2, -4, i % 2 ? 1 : 0.3], ['dot', 12, -3, i % 3 ? 0.4 : 1], ['star', 11, -1, i % 2 ? 0.3 : 1], ['dot', 1, -4, i % 2 ? 1 : 0.4]],
+          ex: [['star', -2, -4, i % 2 ? 1 : 0.3], ['dot', 13, -4, i % 3 ? 0.4 : 1], ['star', 11, -1, i % 2 ? 0.3 : 1], ['dot', 2, -4.5, i % 2 ? 1 : 0.4]],
         }),
       ),
     },

@@ -173,7 +173,9 @@ test('switched off, its computer has a dark screen and the amber standby light; 
   const ex = Xenon.bit.clip('pcOff').frames.flatMap((f) => f.ex.map((e) => (Array.isArray(e) ? e[0] : e)));
   for (const part of ['pcCase', 'pcScreen', 'pcStandby']) assert.ok(ex.includes(part), part);
   for (const part of ['pcLed', 'pcPrompt', 'pcCursor', 'pcEyes']) assert.equal(ex.includes(part), false, part);
-  assert.notEqual(Xenon.bit.parts.pcStandby.fill, Xenon.bit.parts.pcLed.fill);
+  const light = (name) => Xenon.bit.parts[name].layers.map((l) => l.fill).join();
+  assert.ok(light('pcLed') && light('pcStandby'));
+  assert.notEqual(light('pcStandby'), light('pcLed'));
 });
 
 test('it boots on the canvas: nothing else stands on the stage meanwhile, the lines come first and the Bit after them', async () => {

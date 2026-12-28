@@ -18,23 +18,14 @@
    * old computer drawn in front of it that covers it whole (antenna tips included), so the body never
    * changes shape; the screen uses its accent colour. birth-fx.js draws its birth from the same parts. */
 
-  const CASE = '#e6dfcd';
-  const SHADE = '#c4b99f';
   const P = (fill, cells, opts) => Object.freeze({ fill, cells, attach: false, back: false, ...opts });
 
   const PARTS = Object.freeze({
-    // The little computer an unborn Bit lives in ('hatch', 'egg').
-    pcCase: P(CASE, [[2, -4, 8], [1, -3, 10, 11]]), pcBase: P(SHADE, [[1, 8, 10], [3, 9, 6], [2, 10, 8]]),
-    pcScreen: P('#151a23', [[2, -2, 8, 7]]), pcSlot: P(SHADE, [[3, 6, 3]]), pcLed: P('#7be38f', [[8, 6]]), pcStandby: P('#e8a33d', [[8, 6]]),
-    pcPrompt: P('accent', [[3, -1], [4, 0], [3, 1]]), pcCursor: P('accent', [[5, 1, 2]]),
+    // On the old computer's screen (bit-stage-art.js draws the rest of it): eyes, the bar as it loads.
     pcEyes: P('accent', [[4, 0, 1, 2], [7, 0, 1, 2]]), pcEyesL: P('accent', [[3, 0, 1, 2], [6, 0, 1, 2]]),
-    pcEyesR: P('accent', [[5, 0, 1, 2], [8, 0, 1, 2]]), pcFlash: P('#f4fbff', [[2, -2, 8, 7]]),
-    pcText1: P('accent', [[3, -1, 5]], { opacity: 0.7 }), pcText2: P('accent', [[3, 1, 3]], { opacity: 0.7 }),
+    pcEyesR: P('accent', [[5, 0, 1, 2], [8, 0, 1, 2]]),
     pcTrack: P('accent', [[3, 3, 6]], { opacity: 0.25 }), pcBar2: P('accent', [[3, 3, 2]]),
-    pcBar4: P('accent', [[3, 3, 4]]), pcBar6: P('accent', [[3, 3, 6]]),
-    pcChip: P(CASE, [[0, 0, 2, 2]]), pcBit: P('accent', [[0, 0]]),
-    check: P('#7be38f', [[10, 0], [11, 1], [12, 0], [13, -1], [14, -2]]),
-    spk: P('#ffe58a', [[1, 0], [0, 1, 3], [1, 2]]),
+    pcBar4: P('accent', [[3, 3, 4]]), pcBar6: P('accent', [[3, 3, 6]]), pcBit: P('accent', [[0, 0]]),
   });
 
   const F = (ms, props) => Object.freeze({ ms, ...props });
@@ -91,7 +82,7 @@
   // What the director reacts with (bit-director.js EVENTS names them).
   const held = (n, ms, fn) => times(n, (i) => F(ms, fn(i)));
   const gift = (lidDy, o = 1) => ['gift', ['giftLid', 0, lidDy, o]];
-  const sparks = (n) => [[1, -4], [5, -5], [9, -4]].slice(0, n).map(([x, y]) => ['spk', x, y, 1]);
+  const sparks = (n) => [[1, -3], [5, -4], [9, -3]].slice(0, n).map(([x, y]) => ['spk', x, y, 1]);
   const wrench = ['wrench', ['wrench', 0.5, 0.5]];
 
   const REACT = [

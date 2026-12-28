@@ -9,6 +9,7 @@
   "shared/src/bit-art-hand.js",
   "shared/src/bit-wardrobe.js",
   "shared/src/bit-props.js",
+  "shared/src/bit-stage-art.js",
   "shared/src/bit.js",
   "shared/src/bit-clips-life.js",
   "shared/src/bit-acts-kit.js",

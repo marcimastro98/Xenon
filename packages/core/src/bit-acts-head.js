@@ -54,7 +54,7 @@
     doze(400, '', { dy: 0.5 }), doze(400, 'snoozeS'),
     doze(500, 'snoozeM', { sy: 1.03 }), doze(400, 'snoozeS'),
     doze(500, 'snoozeM', { sy: 1.03 }), doze(800, 'snoozeL', { sy: 1.05 }),
-    F(120, { eyes: 'wide', mouth: 'open', dy: -1, ex: ['moon', ['drop', 8, 2, 1], ['drop', 13, 3, 1], ['drop', 12, 7, 1], ['drop', 10, 0, 1]] }),
+    F(120, { eyes: 'wide', mouth: 'open', dy: -1, ex: ['moon', ['drop', 9, -1, 1], ['drop', 12.5, 1.5, 1], ['drop', 11.5, 6, 1]] }),
     F(600, { eyes: 'wide', mouth: 'open', ex: ['moon', ['exclaim', 12, -3, 1]] }),
     F(400, { eyes: 'left', mouth: 'low', ex: ['moon'] }), F(400, { eyes: 'right', mouth: 'low', ex: ['moon'] }),
     doze(900, '', { mouth: 'smile', ex: [['zSmall', 10, 2, 1]] }),
@@ -130,7 +130,7 @@
     F(150, { eyes: 'right', ex: ['pond', 'rod', ['bobber', 0, 1.5]] }),
     F(400, { eyes: 'wide', mouth: 'open', ex: ['pond', 'rodBent', ['exclaim', -1, -3, 1]] }),
     times(6, (i) => F(110, { dx: i % 2 ? -0.5 : -1, eyes: 'squint', brows: 'angry', mouth: 'wavy', ex: ['pond', 'rodBent', ['drop', 12, 8 - (i % 3), 1]] })),
-    F(130, { dy: -1.5, eyes: 'wide', mouth: 'open', ex: ['pond', 'rodCatch', 'fish', ['drop', 11, 7, 1], ['drop', 14, 8, 1]] }),
+    F(130, { dy: -1.5, eyes: 'wide', mouth: 'open', ex: ['pond', 'rodCatch', 'fish', ['drop', 10, 6.5, 1], ['drop', 13, 7.5, 1]] }),
     times(4, (i) => F(170, { eyes: 'happy', mouth: 'grin', ex: ['pond', 'rodCatch', i % 2 ? 'fish' : 'fishFlip'] })),
     F(900, { eyes: 'happy', mouth: 'grin', cheeks: true, ex: ['pond', 'rodCatch', 'fish', 'armL'] }),
   ], { takes: ['hand', 'prop', 'ride'] });

@@ -50,9 +50,11 @@ test('markings stay on the body, and off the face unless cream', () => {
 });
 
 test('its little computer hides the whole Bit, tip included, until it is born', () => {
-  const egg = new Set(['pcCase', 'pcBase'].flatMap((n) => looks.unitCells(bit.parts[n].cells)).map(String));
+  // In half cells, as it is drawn: each of a cell's four must be covered.
+  const halves = (cells) => cells.flatMap(([x, y, w = 1, h = 1]) => Array.from({ length: w * h * 4 }, (_, i) => [x + (i % (w * 2)) / 2, y + Math.floor(i / (w * 2)) / 2]));
+  const egg = new Set(['pcCase', 'pcBase'].flatMap((n) => bit.parts[n].layers.flatMap((l) => halves(l.cells))).map(String));
   const tips = G.TIPS.flatMap((t) => looks.unitCells([...t.stem, ...t.light]));
-  for (const cell of [...looks.unitCells(data.BODY), ...tips]) assert.ok(egg.has(String(cell)), `${cell} shows`);
+  for (const cell of halves([...looks.unitCells(data.BODY), ...tips])) assert.ok(egg.has(String(cell)), `${cell} shows`);
   const hatch = bit.clip('hatch');
   assert.equal(hatch.kind, 'react');
   const first = bit.renderFrame(hatch, 0, { look: lookFor(SEED) });

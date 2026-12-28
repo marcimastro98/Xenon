@@ -5,7 +5,7 @@
   const wardrobe = node ? require('./bit-wardrobe.js') : root.Xenon.bitWardrobe;
   // Extra packs (the clips' things, the hatch, life moments). In a page one loaded before this file waits
   // in Xenon.bitPacks, one loaded after calls addPack(); a page that skips one just lacks it.
-  const packs = node ? [require('./bit-props.js'), require('./bit-clips-life.js'), require('./bit-clips-move.js'), require('./bit-acts-art-head.js'), require('./bit-acts-art-body.js'), require('./bit-acts-art-hand.js'), require('./bit-acts-head.js'), require('./bit-acts-body.js'), require('./bit-acts-hand.js')] : (root.Xenon?.bitPacks) || [];
+  const packs = node ? [require('./bit-props.js'), require('./bit-stage-art.js'), require('./bit-clips-life.js'), require('./bit-clips-move.js'), require('./bit-acts-art-head.js'), require('./bit-acts-art-body.js'), require('./bit-acts-art-hand.js'), require('./bit-acts-head.js'), require('./bit-acts-body.js'), require('./bit-acts-hand.js')] : (root.Xenon?.bitPacks) || [];
   const mod = factory(clips, packs, wardrobe);
   if (node) module.exports = mod;
   root.Xenon = root.Xenon || {};
