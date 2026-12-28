@@ -32,7 +32,7 @@ let _sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let _now = () => Date.now();
 
 const {
-  fail, rememberBalance, hasCode, sessionToken, withSession,
+  fail, rememberBalance, savedCode, hasCode, sessionToken, withSession,
 } = require('./credits-session.js');
 
 // One line per paid round, so a turn that costs more than it should can be read
@@ -208,7 +208,7 @@ const MASKED_EMAIL = /^[^\s@]{0,64}•••@[^\s@]{1,253}$/u;
 // What Bit did in the trial's days so far (welcome-trial/free-week.js), as the page may say it.
 async function didInWeek(dataDir) {
   const { asked, made } = await freeWeek.read(dataDir);
-  return { asked, made: made?.name || '' };
+  return { asked, made: !!made, name: made?.name || '' };
 }
 
 // {ok, balance, included, topup, monthly, open, wallet, email?, welcomeUntil?, week?} in whole
@@ -240,10 +240,13 @@ async function balance(dataDir) {
 // Whether this PC spends the trial's Sparks: the ones waiting for the first message, or the hub's word on the code
 // it holds, asked once per session.
 async function onWelcome(dataDir) {
-  if (!await hasCode(dataDir)) return welcomeSparks.available(dataDir);
+  const code = await savedCode(dataDir);
+  if (!code) return welcomeSparks.available(dataDir);
   try {
     await sessionToken(dataDir);
     if (creditsState.session.welcome === undefined) await balance(dataDir);
+    // Another code saved while the hub answered: the answer is about the old one.
+    if (await savedCode(dataDir) !== code) return onWelcome(dataDir);
     return creditsState.session?.welcome === true;
   } catch { return false; }              // no hub, no answer either: the turn itself says why
 }

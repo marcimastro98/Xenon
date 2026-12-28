@@ -149,9 +149,9 @@
   // On the last day Bit says what it did in the week, when that is worth saying.
   function remindLine(s, now) {
     const month = String(window.SparksStore?.MONTHLY || '');
-    const { asked = 0, made = '' } = s.week || {};
+    const { asked = 0, name = '' } = s.week || {};
     if (s.welcomeUntil * 1000 - now > DAY || asked < WORTH_SAYING) return t('bit_trial_remind_body').replace('{n}', month);
-    return t(made ? 'bit_trial_last_made' : 'bit_trial_last').replace('{n}', String(asked)).replace('{m}', month).replace('{name}', () => made);
+    return t(name ? 'bit_trial_last_made' : 'bit_trial_last').replace('{n}', String(asked)).replace('{m}', month).replace('{name}', () => name);
   }
 
   function remindIfClose() {

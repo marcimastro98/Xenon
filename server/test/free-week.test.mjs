@@ -79,8 +79,8 @@ test('the page knows the week: outside it, the creation waiting, the creation ma
   const week = (state) => page(state).week();
   assert.equal(week({ status: 'ok', welcomeUntil: 0 }), '');
   assert.equal(week({ status: 'no_code', welcome: true }), 'free', 'the Sparks arrive with the first message');
-  assert.equal(week({ status: 'ok', welcomeUntil: 9, week: { asked: 4, made: '' } }), 'free');
-  assert.equal(week({ status: 'ok', welcomeUntil: 9, week: { asked: 4, made: 'Coffee Clock' } }), 'made');
+  assert.equal(week({ status: 'ok', welcomeUntil: 9, week: { asked: 4, made: false, name: '' } }), 'free');
+  assert.equal(week({ status: 'ok', welcomeUntil: 9, week: { asked: 4, made: true, name: '' } }), 'made');
   assert.equal(week({ status: 'no_code', trialEnded: true }), '');
 });
 
@@ -88,11 +88,11 @@ test('the last day says what Bit did; before it, or with little to tell, the pla
   const now = Date.UTC(2026, 11, 28);
   const end = (hours) => now / 1000 + hours * 3600;
   const line = (hours, week) => page({}).remindLine({ welcomeUntil: end(hours), week }, now);
-  assert.equal(line(40, { asked: 14, made: 'Coffee Clock' }), 'bit_trial_remind_body 300 {name} {m}');
-  assert.equal(line(20, { asked: 14, made: 'Coffee Clock' }), 'bit_trial_last_made 14 Coffee Clock 300');
-  assert.equal(line(20, { asked: 14, made: '$& {m}' }), 'bit_trial_last_made 14 $& {m} 300', 'a name is written as it is');
-  assert.equal(line(20, { asked: 5, made: '' }), 'bit_trial_last 5  300');
-  assert.equal(line(20, { asked: 1, made: '' }), 'bit_trial_remind_body 300 {name} {m}');
+  assert.equal(line(40, { asked: 14, name: 'Coffee Clock' }), 'bit_trial_remind_body 300 {name} {m}');
+  assert.equal(line(20, { asked: 14, name: 'Coffee Clock' }), 'bit_trial_last_made 14 Coffee Clock 300');
+  assert.equal(line(20, { asked: 14, name: '$& {m}' }), 'bit_trial_last_made 14 $& {m} 300', 'a name is written as it is');
+  assert.equal(line(20, { asked: 5, name: '' }), 'bit_trial_last 5  300');
+  assert.equal(line(20, { asked: 1, name: '' }), 'bit_trial_remind_body 300 {name} {m}');
   assert.equal(line(20, undefined), 'bit_trial_remind_body 300 {name} {m}');
 });
 
@@ -125,8 +125,10 @@ test('two chats open at once share one creation, and neither forgets what the ot
 test('a creation without a name still counts, and the pieces of one look go under one name', async (t) => {
   const d = dir(t);
   const turn = await freeWeek.turn(d);
-  assert.match(turn.note, /give both the same name/);
+  assert.match(turn.note, /Always give it a short name.*give both the same name/);
   await turn.run('create_animated_background', { code: 'x' }, made({ ok: true }));
+  assert.deepEqual((await freeWeek.read(d)).made, { key: 'create_animated_background', name: '' }, "the tool's name is never shown as its name");
+  assert.match((await freeWeek.turn(d)).note, /creation is made: one without a name\. /);
   assert.equal((await turn.run('create_dashboard_style', {}, never)).fnResult.error, 'needs_pass');
   const look = await freeWeek.turn(dir(t));
   await look.run('create_dashboard_style', { name: 'Night Harbor' }, made({ ok: true }));

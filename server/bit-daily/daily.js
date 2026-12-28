@@ -30,6 +30,7 @@ function createDaily({ store, read, does, tell, count, clock = () => new Date() 
   let onAir = '';          // the day the screens were last told about
   let choosing = false;
   let allowed = true;      // prefs.daily, as the last minute saw it
+  let gone = false;        // switched off, and its file deleted
   let acting = null;       // its button at work: two screens pressing it together are one press
 
   const today = (now = clock()) => store.peek()?.told.find((x) => x.d === dateKey(now)) || null;
@@ -80,6 +81,7 @@ function createDaily({ store, read, does, tell, count, clock = () => new Date() 
     await store.ready();
     allowed = on;
     if (!on) { await off(); return; }
+    gone = false;
     const day = dateKey(now);
     if (store.peek().days.at(-1)?.d !== day) { settled = 0; wait = 0; }
     store.setDays(Log.addMinute(store.peek().days, { ...facts, temps: steady(facts.temps) }, now));
@@ -94,8 +96,11 @@ function createDaily({ store, read, does, tell, count, clock = () => new Date() 
   // Switched off: what it counted goes too, and any screen still showing it is told.
   async function off() {
     const kept = store.peek();
-    if (!kept.days.length && !kept.told.length) return;
-    await store.clear();
+    const some = kept.days.length > 0 || kept.told.length > 0;
+    if (gone && !some) return;
+    await store.clear();   // also a file nothing could be read from
+    gone = true;
+    if (!some) return;
     onAir = '';
     count('bit.day.off');
     tell(null);
@@ -138,7 +143,7 @@ function createDaily({ store, read, does, tell, count, clock = () => new Date() 
     if (!x) return { ok: false, error: 'nothing_today' };
     if (what === 'show') return { ok: true, first: await first('shown', x) };
     if (what === 'go' || what === 'undo') {
-      if (acting) { await acting; return { ok: true, today: view() }; }
+      if (acting) return { ...await acting, today: view() };
       acting = (what === 'go' ? act(x, remote) : takeBack(x)).finally(() => { acting = null; });
       const out = await acting;
       if (out.ok) tell(view());

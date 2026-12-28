@@ -18,7 +18,7 @@ async function welcome({ lang = 'it', look = '' } = {}) {
 const BALANCE = { ok: true, balance: 300, included: 300, monthly: 300, topup: 0 };
 const GAMES = { ok: true, played: 'Copper Tide: The Long Way Home', unopened: 7, lights: true };
 const NOTHING = { ok: true, played: '', unopened: 0, lights: false };
-const week = (made) => ({ ok: true, balance: 21, included: 0, monthly: 0, topup: 30, wallet: true, welcomeUntil: Math.round(Date.now() / 1000) + 4 * 86400, week: { asked: 5, made } });
+const week = (name) => ({ ok: true, balance: 21, included: 0, monthly: 0, topup: 30, wallet: true, welcomeUntil: Math.round(Date.now() / 1000) + 4 * 86400, week: { asked: 5, made: !!name, name } });
 const DAY = Number(process.env.SHOT_DAY || 0);
 const scene = (lang, sizes, { pc = GAMES, balance = BALANCE } = {}) => ({
   sizes, crop: true, routes: { '/api/ai/xenon/balance': balance, '/api/ai/starters': pc }, open: welcome, arg: { lang, look: process.env.SHOT_LOOK || '' },

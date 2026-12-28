@@ -475,9 +475,28 @@ test('switched off while it chooses, it tells nothing and leaves nothing', async
 });
 
 test('a file that cannot be read does not outlive its switch', async (t) => {
-  const { minutes, file } = rig(t);
-  writeFileSync(file, '{broken');
+  for (const body of ['{broken', '[]', '{"told":[{"d":"2026-12-28","kind":"made-up"}]}']) {
+    const { minutes, file, seen } = rig(t);
+    writeFileSync(file, body);
+    await minutes(2, {}, { on: false });
+    assert.equal(existsSync(file), false, body);
+    assert.deepEqual(seen.counted, []);
+  }
+});
+
+test('switched off while its button works or while it is being written, no file comes back', async (t) => {
+  let finish;
+  const does = { play: { run: () => new Promise((r) => { finish = () => r({ ok: true }); }) } };
+  const { daily, store, minutes, file } = rig(t, { read: async () => ({ games: { never: [game('101', 'Paper Lantern')], left: [] } }), does });
+  await minutes(10);
+  const pressed = daily.did('go');
+  while (!finish) await new Promise((r) => setTimeout(r, 1));
   await minutes(1, {}, { on: false });
+  finish();
+  await pressed;
+  assert.equal(existsSync(file), false);
+  store.setDays([{ d: '2026-12-28', min: 1 }]);
+  await Promise.all([store.flush(), store.clear()]);
   assert.equal(existsSync(file), false);
 });
 

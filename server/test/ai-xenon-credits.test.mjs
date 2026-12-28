@@ -28,6 +28,7 @@ const sparksWallet = require('../store-supporters/sparks-wallet.js');
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
 const CODE = 'XSABCDEFGHJKLM';
+const OTHER = CODE.slice(0, -1) + (CODE.endsWith('A') ? 'B' : 'A');
 const withPass = () => {
   const dir = mkdtempSync(join(tmpdir(), 'xenon-credits-'));
   writeFileSync(join(dir, 'supporter-code.json'), JSON.stringify({ code: CODE }));
@@ -652,4 +653,21 @@ test('an answer about the trial\'s code never marks the code bought in the meant
   answerTrial();
   await slow;
   assert.equal(await X.onWelcome(dir), false);
+});
+
+test('a code bought while the hub is still being asked about the trial\'s ends the free week at once', async () => {
+  const dir = withPass();
+  let answerTrial;
+  let code = '';
+  hub({
+    '/ai/session': (body) => { code = body.code; return { ...session, token: `tok-${body.code}` }; },
+    '/ai/balance': () => (code === CODE
+      ? new Promise((r) => { answerTrial = () => r({ ok: true, balance: 20, welcomeUntil: 2e9 }); })
+      : { ok: true, balance: 500 }),
+  });
+  const asked = X.onWelcome(dir);
+  while (!answerTrial) await new Promise((r) => setTimeout(r, 1));
+  writeFileSync(join(dir, 'supporter-code.json'), JSON.stringify({ code: OTHER }));
+  answerTrial();
+  assert.equal(await asked, false);
 });

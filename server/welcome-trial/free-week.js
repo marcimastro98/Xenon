@@ -18,12 +18,12 @@ const MAKES = Object.freeze({ create_widget: 'id', create_preset: 'name', create
 
 const text = (v) => (typeof v === 'string' ? v : '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
 
-/** @returns {Promise<{ asked: number, made: { key: string, name: string } | null }>} */
+/** @returns {Promise<{ asked: number, made: { key: string, name: string } | null }>} made.name: '' when it was given none */
 async function read(dataDir) {
   let w = null;
   try { w = JSON.parse(await fsp.readFile(path.join(dataDir, FILE), 'utf8')); } catch { /* the week has just begun */ }
   const key = text(w?.made?.key);
-  return { asked: Number.isSafeInteger(w?.asked) && w.asked > 0 ? w.asked : 0, made: key ? { key, name: text(w.made.name) || key } : null };
+  return { asked: Number.isSafeInteger(w?.asked) && w.asked > 0 ? w.asked : 0, made: key ? { key, name: text(w.made.name) } : null };
 }
 
 // One change at a time, on what the file says then: two chats can be open at once.
@@ -41,10 +41,11 @@ async function note(dataDir, change) {
 }
 
 const OFFER = 'End with two [[...]] lines: see the pass (open_support_sheet when they tap it), change that one. ';
-const PIECES = 'A look may take a style and a background: give both the same name and they count as one. ';
+const called = (made) => (made.name ? `"${made.name}"` : 'one without a name');
+const PIECES = 'Always give it a short name they will recognise. A look may take a style and a background: give both the same name and they count as one. ';
 
 const refusal = (made) => ({
-  fnResult: { ok: false, error: 'needs_pass', hint: `The free week's one creation is made: "${made.name}". To change it, make it again or add a piece of the same look, call this with "${made.key}". For something else, do not try another tool: tell them it comes with the supporter pass. ${OFFER}` },
+  fnResult: { ok: false, error: 'needs_pass', hint: `The free week's one creation is made: ${called(made)}. To change it, make it again or add a piece of the same look, ${made.name ? `call this with "${made.key}"` : `call ${made.key} again without a name`}. For something else, do not try another tool: tell them it comes with the supporter pass. ${OFFER}` },
   clientActions: [],
 });
 
@@ -59,16 +60,17 @@ const refusal = (made) => ({
 async function turn(dataDir, { trial = async () => true } = {}) {
   const { made } = await read(dataDir);
   const told = made
-    ? `They are in their free week and its one new creation is made: "${made.name}". Changing it is free. For anything else new, do not start: say in one friendly sentence that new creations come with the supporter pass and that this one stays theirs. ${OFFER}`
+    ? `They are in their free week and its one new creation is made: ${called(made)}. Changing it is free. For anything else new, do not start: say in one friendly sentence that new creations come with the supporter pass and that this one stays theirs. ${OFFER}`
     : `They are in their free week, which holds one new creation (a widget, a theme or a background). ${PIECES}Once you have made it, say in half a sentence that it was the free one and that changing it stays free this week. `;
 
   async function create(name, args, go) {
     const week = await read(dataDir);
     // Without a name of its own it goes by the tool's: another one like it is that one made again.
-    const key = text(args?.[MAKES[name]]) || name;
+    const own = text(args?.[MAKES[name]]);
+    const key = own || name;
     if (week.made && week.made.key.toLowerCase() !== key.toLowerCase() && await trial()) return refusal(week.made);
     const out = await go();
-    if (!week.made && out?.fnResult?.ok === true) await note(dataDir, { made: { key, name: text(out.fnResult.name || args?.name) || key } });
+    if (!week.made && out?.fnResult?.ok === true) await note(dataDir, { made: { key, name: text(out.fnResult.name || args?.name) || own } });
     return out;
   }
 

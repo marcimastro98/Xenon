@@ -43,12 +43,12 @@ function createDaysStore({ dataDir, warn = (_msg) => {} }) {
   let state = null;
   let loading = null;
   let dirty = false;
+  let writing = Promise.resolve();   // one write at a time: a deletion waits for it, or the file would come back
 
   async function read() {
     try { return normalize(JSON.parse(await fsp.readFile(file, 'utf8'))); }
     catch (e) {
       if (e.code !== 'ENOENT') warn(`bit-daily: ${FILE} could not be read, the days start again: ${e.message}`);
-      if (e instanceof SyntaxError) await fsp.rm(file, { force: true });   // or it would outlive its switch
       return normalize(null);
     }
   }
@@ -58,12 +58,18 @@ function createDaysStore({ dataDir, warn = (_msg) => {} }) {
     return state;
   }
 
-  async function flush() {
+  function inTurn(work) {
+    const now = writing.then(work);
+    writing = now.catch(() => {});
+    return now;
+  }
+
+  const flush = () => inTurn(async () => {
     if (!dirty || !state) return;
     dirty = false;
     try { await writeFileAtomic(file, JSON.stringify(state) + '\n'); }
     catch (e) { dirty = true; throw e; }
-  }
+  });
 
   return {
     ready,
@@ -79,15 +85,16 @@ function createDaysStore({ dataDir, warn = (_msg) => {} }) {
       return flush();
     },
     /** A change to the telling of `day`. */
-    mark(day, change) {
+    async mark(day, change) {
+      if (!state.told.some((x) => x.d === day)) return;   // switched off meanwhile
       state = { ...state, told: state.told.map((x) => (x.d === day ? { ...x, ...change } : x)) };
       dirty = true;
-      return flush();
+      await flush();
     },
-    async clear() {
+    clear() {
       state = normalize(null);
       dirty = false;
-      await fsp.rm(file, { force: true });
+      return inTurn(() => fsp.rm(file, { force: true }));
     },
   };
 }
