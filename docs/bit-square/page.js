@@ -6,7 +6,7 @@
   const S = window.BitSquare;
   const V = S.life;
   const { say, num } = S.words;
-  const { hub, crowd, view, card, seek, now, director, shop, nest } = S;
+  const { hub, crowd, view, card, seek, now, director, shop, lab } = S;
   const MINE = 'xenon.site.bit'; // the number of the visitor's own Bit, in this browser only
   const HASH = /^#([1-9]\d{0,8})$/;
   const LOW = 10; // so few still to come out: another page is read
@@ -115,7 +115,7 @@
     square.scrollIntoView({ block: 'start', behavior: V.CALM ? 'auto' : 'smooth' });
     view.skip(90, () => V.doing(a), SEEN_AFTER[star]);
   };
-  nest.on.dress = (who) => {
+  lab.on.dress = (who) => {
     shop.enter(who);
     $('rm-shop-h').focus({ preventScroll: true });
     $('shop').scrollIntoView({ behavior: V.CALM ? 'auto' : 'smooth' });

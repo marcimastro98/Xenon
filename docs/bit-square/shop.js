@@ -96,7 +96,7 @@
   }
   /** Another Bit tries the same things on; the visitor's own comes back when it was sent away. */
   function change() {
-    const [who, things] = own && !bit.mine ? own : [{ genes: bitGenome.decode(S.nest.seed()) }, []];
+    const [who, things] = own && !bit.mine ? own : [{ genes: bitGenome.decode(S.lab.seed()) }, []];
     const kept = worn.filter((id) => !bit.own.includes(id));
     enter(who, things);
     for (const id of kept) put(id);

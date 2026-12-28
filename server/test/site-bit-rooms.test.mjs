@@ -33,7 +33,7 @@ function shop() {
   });
   const button = (text, className, press) => Object.assign(document.createElement('button'), { className, textContent: text, press });
   const MODEL = 'ec38915b111329bd';
-  S.page.load({ card: { button }, goods: { fill() {}, isOut: (it) => it.id !== 'cape', MODEL }, nest: { seed: () => MODEL }, under: { portray() {} } }, 'shop.js');
+  S.page.load({ card: { button }, goods: { fill() {}, isOut: (it) => it.id !== 'cape', MODEL }, lab: { seed: () => MODEL }, under: { portray() {} } }, 'shop.js');
   return {
     S,
     played,

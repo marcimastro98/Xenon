@@ -73,11 +73,12 @@ test('the rooms under the square: the app\'s words on the shelves, and the way t
   for (const l of LANGS) {
     assert.equal(dict[l]['bit.wear.sup.h'], word(l, 'mybit_group_supporter'), l);
     assert.equal(dict[l]['bit.wear.free.h'], word(l, 'mybit_tab_free'), l);
+    assert.equal(dict[l]['rm.lab.go'], word(l, 'mybit_hatch'), `${l}: a Bit is born as in the app, out of its computer`);
     const page = pageOf(l);
     const to = l === 'en' ? '/#support' : `/${l}/#support`;
     assert.ok(page.includes(`<a class="sq-key" href="${to}" data-track="support_section" data-track-location="bit_wardrobe"`), l);
     assert.match(page, /<link rel="stylesheet" href="\/bit-square\/rooms\.css">/, l);
-    for (const id of ['shop', 'nest', 'share']) assert.equal(page.split(`id="${id}"`).length, 2, `${l}: ${id}`);
+    for (const id of ['shop', 'lab', 'share']) assert.equal(page.split(`id="${id}"`).length, 2, `${l}: ${id}`);
     for (const shelf of ['head', 'body', 'hands', 'supporters', 'free']) assert.ok(page.includes(`data-shelf="${shelf}"`), `${l}: ${shelf}`);
   }
   // The home's supporters section points here, in each language's own copy of the page.

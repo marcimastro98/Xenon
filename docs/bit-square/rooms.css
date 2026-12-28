@@ -1,4 +1,4 @@
-/* The rooms under the Bit square (bit.html): one goes down through the earth into the shop, the nest and the way
+/* The rooms under the Bit square (bit.html): one goes down through the earth into the shop, the workshop and the way
    out. Each room has the colours of its own walls, so it looks the same in the site's light and dark theme.
    The earth between them is drawn by under.js. */
 /* The page ends in the ground: no strip of paper before the site's footer. */
@@ -71,19 +71,19 @@
 .rm-more { display: grid; gap: 14px; }
 #sq-bill-why { min-height: 2.9em; text-wrap: pretty; }
 
-/* ── the nest ── */
-.rm-nest { --bit-text: #f4fbf9; --bit-muted: #b7d3d0; --bit-line: #2d6069; --focus: #ffffff; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.25fr); grid-template-rows: auto 1fr; gap: 16px clamp(28px, 5vw, 80px); padding-block: 8px 24px; background: #17414a; color: var(--bit-text); }
-.rm-nest h2 { grid-column: 2; }
-.rm-egg-side { grid-column: 1; grid-row: 1 / 3; display: grid; align-content: start; justify-items: center; gap: 18px; }
-.rm-egg { position: relative; display: grid; place-items: end center; width: min(100%, 512px); aspect-ratio: 64 / 48; }
-/* The rays behind who hatches. */
-.rm-egg::before { content: ""; position: absolute; inset: -4% 4% 14%; background: repeating-conic-gradient(from 7deg at 50% 60%, #235a63 0 15deg, #17414a 15deg 30deg); clip-path: ellipse(50% 50%); }
-#sq-nest { position: relative; width: 100%; aspect-ratio: 64 / 40; image-rendering: pixelated; transform-origin: 50% 88%; }
-#sq-egg { position: absolute; left: 32%; bottom: 14%; width: 36%; height: 52%; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+/* ── the workshop ── */
+.rm-lab { --bit-text: #f4fbf9; --bit-muted: #b7d3d0; --bit-line: #2d6069; --focus: #ffffff; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.25fr); grid-template-rows: auto 1fr; gap: 16px clamp(28px, 5vw, 80px); padding-block: 8px 24px; background: #17414a; color: var(--bit-text); }
+.rm-lab h2 { grid-column: 2; }
+.rm-bench-side { grid-column: 1; grid-row: 1 / 3; display: grid; align-content: start; justify-items: center; gap: 18px; }
+.rm-bench { position: relative; display: grid; place-items: end center; width: min(100%, 512px); aspect-ratio: 64 / 48; }
+/* The rays behind who is born. */
+.rm-bench::before { content: ""; position: absolute; inset: -4% 4% 14%; background: repeating-conic-gradient(from 7deg at 50% 60%, #235a63 0 15deg, #17414a 15deg 30deg); clip-path: ellipse(50% 50%); }
+#sq-lab { position: relative; width: 100%; aspect-ratio: 64 / 40; image-rendering: pixelated; }
+#sq-computer { position: absolute; z-index: 1; left: 30%; bottom: 17%; width: 40%; height: 52%; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 #sq-hatched { position: absolute; left: 50%; bottom: 15%; width: 58%; translate: -50%; cursor: pointer; }
 #sq-hatched svg { display: block; width: 100%; height: auto; }
-.rm-nest-words { display: grid; align-content: space-between; gap: 20px; min-height: 380px; }
-.rm-nest .rm-lead { max-width: 32ch; font-size: 24px; line-height: 1.4; text-wrap: pretty; }
+.rm-lab-words { display: grid; align-content: space-between; gap: 20px; min-height: 380px; }
+.rm-lab .rm-lead { max-width: 32ch; font-size: 24px; line-height: 1.4; text-wrap: pretty; }
 #sq-born { display: grid; gap: 18px; }
 .rm-family { display: grid; gap: 4px; }
 .rm-family h3 { font-size: 18px; }
@@ -131,10 +131,10 @@
   .rm-shelf.is-free :is(li, .rm-item) { grid-row: 1 / -1; }
 }
 @media (max-width: 860px) {
-  .rm-nest { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  .rm-nest h2, .rm-egg-side { grid-column: auto; grid-row: auto; }
-  .rm-nest-words { min-height: 0; }
-  .rm-egg { width: min(100%, 340px); }
+  .rm-lab { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .rm-lab h2, .rm-bench-side { grid-column: auto; grid-row: auto; }
+  .rm-lab-words { min-height: 0; }
+  .rm-bench { width: min(100%, 340px); }
 }
 @media (max-width: 700px) {
   .rm-shop { --side: 18px; --strip: 210px; }
@@ -161,4 +161,4 @@
   .rm-keys .sq-key { flex: 1 1 auto; }
 }
 @media (prefers-reduced-motion: reduce) { .rm-item-pic svg { transition: none; } }
-@media (scripting: none) { .rm-mirror, .rm-keys button, .rm-egg, .rm-side, .rm-shelf ul:empty, .rm-earth { display: none; } }
+@media (scripting: none) { .rm-mirror, .rm-keys button, .rm-bench, .rm-side, .rm-shelf ul:empty, .rm-earth { display: none; } }
