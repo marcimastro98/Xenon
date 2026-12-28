@@ -39,6 +39,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Favourite sounds in the Discord soundboard.** Press Choose favourites, tap the sounds you use most, and they stay at the top.
 
 ### ✨ Changed
+- **Bit says that an AI answers.** Next to its name in the chat, while you talk to it and in the game card you now read: An AI, not a person. It never says it has feelings, and if someone writes that they may hurt themselves it tells them who to call. In Settings → Bit there is a line for those under 18, and Personal memory now says that what it remembers goes with your questions to the AI you chose.
 - **The audio effects of the Discord tile are easier to read.** Noise suppression, echo cancellation, automatic gain and QoS are now even rows, each with its own switch.
 - **Leaving a Discord call takes a longer press.** The Leave key of the Discord tile now fills up while you hold it, for about half a second, so a stray touch no longer drops you from the call. A Deck key still leaves at once.
 - **The first start has fewer steps.** The keys that open the Xenon menu are shown only to those who put widgets on the screen, and each answer leads straight to its own next step.
@@ -67,6 +68,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### 🐛 Fixed
 - **The first widget you ask Bit for is no longer lost.** On a new install, where community widgets are off, Bit worked for a minute and then said it could not save the widget. Now it saves it and puts it on your page, and one press on Allow turns community widgets on and starts it.
+- **In your Bit's room the keyboard no longer gets lost under an open panel.** Tab went through the buttons hidden behind it. The panel is also as wide as the shelf it covers, so it no longer hides the buttons beside it on a small screen, and it stays still if you asked your system for less motion.
 - **Where to paste your Sparks code, said right.** Four messages still sent you to Settings. The code goes in Xenon → Create and share, under Supporter code, and now they say so in every language.
 - **A security fix in the library the Linux app talks to the desktop with.** In `zbus`, one D-Bus message carrying a header field it didn't know could cut the app off from the bus (RUSTSEC-2026-0724). The app now ships the fixed version, 5.19.1.
 - **A Deck with colours or a picture of its own keeps a margin round the keys**, with no base or the Studio one too, and the coloured line of the strip under the keys follows its corners instead of breaking there.

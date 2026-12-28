@@ -427,6 +427,11 @@ test('render: no panel on the catalog, where it would cover the cards; the strip
     assert.ok(dom.all().some((n) => dom.hasClass(n, 'xp-strip')), path + ': the strip still names the drop');
     assert.doesNotMatch(dom.session.getItem('xenon.site.promo.v2') || '', /"panel:/, path + ': not spent');
   }
+  for (const path of ['/bit.html', '/it/bit.html', '/bit']) {
+    const dom = await run({ path });
+    scrollTo(dom, 2000);
+    assert.equal(panelOf(dom), undefined, path + ': not over the shelves of the shop');
+  }
   const faq = await run({ path: '/catalogue-tips/' });
   scrollTo(faq, 1100);
   assert.ok(panelOf(faq), 'only the catalog itself');

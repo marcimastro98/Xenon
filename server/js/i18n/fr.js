@@ -3887,7 +3887,7 @@ module.exports = {
   settings_ai_edge_glow_why_wayland: 'Ce bureau ne permet pas aux apps de dessiner par-dessus les autres fenêtres (GNOME sous Wayland), donc le bord ne peut pas s\'illuminer ici. Cela fonctionne dans une session X11, ou sous KDE Plasma, Sway et Hyprland avec la bibliothèque gtk-layer-shell installée.',
   settings_ai_edge_glow_why_compositor: 'Le bord lumineux a besoin d\'un compositeur pour la transparence, et aucun n\'est actif ici.',
   settings_ai_memory: 'Mémoire personnelle',
-  settings_ai_memory_hint: 'Xenon retient des détails utiles sur vous (nom, matériel, préférences, équipes) d\'une session à l\'autre. Tout reste en local, sur votre PC.',
+  settings_ai_memory_hint: 'Xenon retient des détails utiles sur vous (nom, matériel, préférences, équipes) d\'une session à l\'autre. Ils sont gardés sur votre PC et partent avec vos questions vers l\'IA que vous avez choisie.',
   settings_ai_memory_empty: 'Xenon ne retient encore rien. Demandez-lui de retenir quelque chose et cela apparaîtra ici.',
   settings_ai_memory_clear: 'Effacer la mémoire',
   settings_ai_memory_forget: 'Oublier',
@@ -7149,7 +7149,7 @@ module.exports = {
   xc_chip_topup: 'Acheter',
   xc_chip_buy: 'Acheter des Étincelles',
   xc_chip_title: 'Il vous reste {n} Étincelles, les crédits de Xenon. Touchez pour en acheter.',
-  xai_provider_hint: 'Qui répond quand vous écrivez ou parlez à Bit',
+  xai_provider_hint: 'Qui répond quand vous écrivez ou parlez à Bit. C\'est une IA : si vous êtes mineur, demandez d\'abord à un parent.',
   xai_gemini_setup: 'Créez une clé gratuite sur aistudio.google.com',
   xai_key_privacy: 'La clé reste sur ce PC.',
   xai_balance_unit: 'Étincelles',
@@ -9149,4 +9149,5 @@ module.exports = {
   deck_act_topPrograms: 'Programmes les plus gourmands',
   bit_trial_last_made: 'Cette semaine, je vous ai répondu {n} fois et j’ai fait « {name} », qui reste à vous. Avec le pass, je continue, avec {m} Étincelles par mois.',
   bit_trial_last: 'Cette semaine, je vous ai répondu {n} fois. Avec le pass, je continue, avec {m} Étincelles par mois.',
+  ai_not_person: 'Une IA, pas une personne',
 };

@@ -3956,7 +3956,7 @@ module.exports = {
   settings_ai_edge_glow_why_wayland: 'Questo desktop non permette alle app di disegnare sopra le altre finestre (GNOME su Wayland), quindi qui il bordo non si può illuminare. Funziona in una sessione X11, o su KDE Plasma, Sway e Hyprland con la libreria gtk-layer-shell installata.',
   settings_ai_edge_glow_why_compositor: 'Il bordo luminoso ha bisogno di un compositor per la trasparenza, e qui non ce n\'è uno attivo.',
   settings_ai_memory: 'Memoria personale',
-  settings_ai_memory_hint: 'Xenon ricorda dettagli utili su di te (nome, hardware, preferenze, squadre) tra una sessione e l\'altra. Tutto in locale, sul tuo PC.',
+  settings_ai_memory_hint: 'Xenon ricorda dettagli utili su di te (nome, hardware, preferenze, squadre) tra una sessione e l\'altra. Restano sul tuo PC e vanno con le tue domande all\'AI che hai scelto.',
   settings_ai_memory_empty: 'Xenon non ricorda ancora nulla. Chiedigli di ricordare qualcosa e apparirà qui.',
   settings_ai_memory_clear: 'Svuota memoria',
   settings_ai_memory_forget: 'Dimentica',
@@ -7309,7 +7309,7 @@ module.exports = {
   xc_chip_topup: 'Compra',
   xc_chip_buy: 'Compra Scintille',
   xc_chip_title: 'Ti restano {n} Scintille, i crediti di Xenon. Tocca per comprarne altre.',
-  xai_provider_hint: 'Chi risponde quando scrivi o parli a Bit',
+  xai_provider_hint: 'Chi risponde quando scrivi o parli a Bit. È un\'AI: se sei minorenne, chiedi prima a un genitore.',
   xai_gemini_setup: 'Crea una chiave gratuita su aistudio.google.com',
   xai_key_privacy: 'La chiave resta su questo PC.',
   xai_balance_unit: 'Scintille',
@@ -9309,4 +9309,5 @@ module.exports = {
   deck_act_topPrograms: 'Programmi più pesanti',
   bit_trial_last_made: 'Questa settimana ti ho risposto {n} volte e ho fatto «{name}», che resta tuo. Con il pass continuo, con {m} Scintille al mese.',
   bit_trial_last: 'Questa settimana ti ho risposto {n} volte. Con il pass continuo, con {m} Scintille al mese.',
+  ai_not_person: 'Un\'AI, non una persona',
 };

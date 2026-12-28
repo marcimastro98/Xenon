@@ -415,6 +415,7 @@ const PerfHud = require('./js/performance/perf-hud.js'); // what the Game perfor
 const ScreenSceneModel = require('./js/ambient/screen-scene-model.js'); // wallpaper + saver settings (shared with the client)
 require('./js/look/theme-palette.js'); // single owner of the semantic-palette rules (shared with the client + tests)
 const SdkDiagnostics = require('./js/widget-sdk/sdk-diagnostics.js'); // what the widget sandbox refuses, for a widget's author (shared with the client + tests)
+const { WHO_ANSWERS, HONEST_AI } = require('./ai/who-answers.js');
 const aiLocal = require('./ai/ai-local');
 const aiOpenai = require('./ai/ai-openai');
 const aiLocalServer = require('./ai/ai-local-server');
@@ -5807,10 +5808,7 @@ const handleRequest = async (req, res) => {
       // Its own string so the Xenon credits path can move it out of the cached prefix.
       const SYS_NOW = `Current date and time: ${_nowDate}, ${_nowTime} (${_tz}). ${require('./ai/offered-questions.js').noteOf(aiBody.offered, isRemote)}`;
       const SYS_BASE = SYS_NOW +
-        // The screen matters to the assistant only as a shape (short, wide, touch-first),
-        // never as a brand: naming one display here made the AI answer "I run on a CORSAIR
-        // Xeneon Edge" to a user on a Mac with a spare monitor, or on a phone.
-        'You are Xenon, a capable, helpful AI assistant embedded in Xenon. A real-time dashboard the user runs on whatever screen they can spare: a second monitor, a touchscreen, a paired phone or tablet, or a small wide panel next to their main display.' +
+        WHO_ANSWERS + HONEST_AI +
         ' Answer ANY question the user asks, drawing on your broad general knowledge (technology, science, history, everyday topics, etc.).' +
         ' For anything recent, live, or that you are not certain about (news, prices, sports results, weather elsewhere, release dates, "what is X today"…), call web_search instead of guessing, then answer using the results.' +
         ' YOU CAN DIRECTLY CONTROL THE WHOLE DASHBOARD: this is a core part of your job, not an afterthought. Whenever the user asks for something a tool covers, DO IT with the tool instead of only describing it. Your controls, by area:' +

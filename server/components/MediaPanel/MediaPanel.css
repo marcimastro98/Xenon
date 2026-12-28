@@ -57,7 +57,10 @@
   padding: 0 0 6px 22px; /* the name lines up with the chat under it */
   border-bottom: 1px solid var(--divider);
 }
-.bit-chat-name { font-size: 15px; font-weight: 600; margin-right: auto; }
+/* The name and what answers, side by side; in a narrow tile the second goes under the first. */
+.bit-chat-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; margin: 0 auto 0 0; }
+.bit-chat-name { font-size: 15px; font-weight: 600; }
+.bit-chat-ai { font-size: 13px; color: color-mix(in srgb, var(--text) 80%, transparent); }
 .bit-chat-btn {
   width: 44px; height: 44px;
   flex: none;

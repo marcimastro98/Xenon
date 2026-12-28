@@ -466,7 +466,7 @@
           <button type="button" class="bit-chat-btn bit-chat-back" data-bit-back data-i18n-title="bit_back" data-i18n-aria-label="bit_back" title="Torna alla dashboard" aria-label="Torna alla dashboard">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
           </button>
-          <strong class="bit-chat-name">Bit</strong>
+          <p class="bit-chat-who"><strong class="bit-chat-name">Bit</strong> <span class="bit-chat-ai" data-i18n="ai_not_person">Un'AI, non una persona</span></p>
           <button type="button" class="bit-chat-model" data-bit-model hidden aria-haspopup="true" aria-expanded="false">
             <span class="bit-chat-spark" data-bit-model-spark aria-hidden="true"></span>
             <span data-bit-model-name></span>
@@ -1098,7 +1098,7 @@
           <div class="ai-voice-user" id="ai-voice-user"></div>
           <div class="ai-voice-reply" id="ai-voice-reply"></div>
         </div>
-        <div class="ai-voice-hint" id="ai-voice-hint"></div>
+        <div class="ai-voice-foot"><div class="ai-voice-hint" id="ai-voice-hint"></div><div class="ai-voice-note" data-i18n="ai_not_person">Un'AI, non una persona</div></div>
       </div>
     </div>
     <div class="ai-status" id="ai-status" aria-live="polite"></div>
@@ -3998,7 +3998,7 @@
             </div>
           </div>
           <div class="settings-row full" id="ai-provider-row">
-            <span class="settings-label-line"><span data-i18n="ai_provider_title">Provider AI</span><span class="settings-hint" data-i18n="xai_provider_hint">Chi risponde quando scrivi o parli a Bit</span></span>
+            <span class="settings-label-line"><span data-i18n="ai_provider_title">Provider AI</span><span class="settings-hint" data-i18n="xai_provider_hint">Chi risponde quando scrivi o parli a Bit. È un'AI: se sei minorenne, chiedi prima a un genitore.</span></span>
             <div class="ai-provider-toggle">
               <label class="ai-prov-xenon">
                 <input type="radio" name="aiProvider" value="xenon" id="ai-provider-xenon">
@@ -4380,7 +4380,7 @@
               <input class="settings-check" id="settings-ai-memory" type="checkbox" onchange="updateAiMemory(this.checked)">
               <span class="settings-label-line">
                 <span data-i18n="settings_ai_memory">Memoria personale</span>
-                <span class="settings-hint" data-i18n="settings_ai_memory_hint">Xenon ricorda dettagli utili su di te (nome, hardware, preferenze, squadre) tra una sessione e l'altra. Tutto in locale, sul tuo PC.</span>
+                <span class="settings-hint" data-i18n="settings_ai_memory_hint">Xenon ricorda dettagli utili su di te (nome, hardware, preferenze, squadre) tra una sessione e l'altra. Restano sul tuo PC e vanno con le tue domande all'AI che hai scelto.</span>
               </span>
             </label>
             <div class="settings-memory-manage" id="settings-ai-memory-manage" hidden>
@@ -4820,7 +4820,7 @@
   <div class="gc-card" tabindex="-1">
     <div class="gc-head">
       <div class="gc-headline">
-        <strong class="gc-name">Bit</strong>
+        <p class="gc-who"><strong class="gc-name">Bit</strong> <span class="gc-ai" data-i18n="ai_not_person">Un'AI, non una persona</span></p>
         <div class="gc-game" id="gc-game">—</div>
       </div>
       <button class="gc-close" type="button" onclick="GameCompanion.closeOverlay()" data-i18n-title="close" data-i18n-aria-label="close" title="Chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>

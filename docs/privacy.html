@@ -156,7 +156,7 @@
         The Xenon app runs on your own PC and stores its data there. This website is a separate
         thing with separate rules. This page keeps the two apart and says what each one sends and stores.
         </p>
-        <p class="updated" data-i18n="pv.updated">Last updated: 18 December 2026</p>
+        <p class="updated" data-i18n="pv.updated">Last updated: 28 December 2026</p>
       </div>
       <svg class="pg-bit" viewBox="0 0 8 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bb" d="M4 0h1v2H4zM1 2h6v1H1zM0 3h8v6H0zM1 9h6v1H1zM1 10h2v1H1zM5 10h2v1H5z"/><path class="bf" d="M2 4h1v2H2zM5 4h1v2H5zM2 7h1v1H2zM3 8h2v1H3zM5 7h1v1H5z"/></svg>
     </div>
@@ -173,6 +173,7 @@
       <a href="#questions" data-i18n="pv.ask.h">Questions Xenon may ask</a>
       <a href="#pass-trial" data-i18n="pv.trial.h">The 7-day pass trial</a>
       <a href="#sparks" data-i18n="pv.sparks.h">Sparks</a>
+      <a href="#ai" data-i18n="pv.ai.h">Bit and the AI</a>
       <a href="#bit" data-i18n="pv.bit.h">Your Bit</a>
       <a href="#home" data-i18n="pv.home.h">Your home: cameras and the home log</a>
       <a href="#submit" data-i18n="pv.submit.h">Sending something to the Store</a>
@@ -530,6 +531,13 @@
     <p data-i18n="pv.sparks.p3">When Bit runs on Sparks, your code opens a session on the hub, and after that only a session token travels, valid for at most 30 days. What you ask Bit, and what Bit makes, goes through the hub to Anthropic, which runs the Claude models, under Anthropic's terms. The hub does not store it: for each answer it keeps the model, the number of tokens, what it cost and the month, to count your Sparks.</p>
     <p data-i18n="pv.sparks.p4">On your PC the Sparks code stays in sparks-code.json in the app's data folder, like the supporter code, and never in the settings that travel to paired devices. If the same PC also has a supporter code, the Sparks are moved onto it once and the Sparks code is forgotten.</p>
     <p data-i18n="pv.sparks.p5">A new install gets 30 trial Sparks, with no email, the first time you write to Bit. For that one request the app sends the hub the same install hash used for supporter codes, and the hub keeps it so an install gets them only once. The hub also keeps a keyed hash of your network address for 30 days, to limit how many one network can get, and then deletes it. The address itself is not stored. Trial Sparks work for Bit only, end after 7 days and do not move onto a supporter code; after that the app forgets their code.</p>
+
+    <h2 id="ai" data-i18n="pv.ai.h">Bit and the AI</h2>
+    <p data-i18n="pv.ai.who">When you write or talk to Bit, an AI answers, not a person. The app says so where the answers appear: in the chat, by voice and in the game card. You choose which AI it is in Settings, under Bit, and there you can also turn Bit and the AI off.</p>
+    <p data-i18n-html="pv.ai.memory">With Personal memory on, Bit keeps short facts you told it, such as your name, your hardware or the teams you follow, in <code>ai-memory.json</code> in the app's data folder on your PC. They go with your questions to the AI you chose, so that it can use them. In Settings you can read them, delete them or turn the memory off.</p>
+    <p data-i18n-html="pv.ai.help">If someone writes that they may hurt themselves, or that a person is in danger, the AI is told to put that before anything else: to answer with care, to say to call the local emergency number if the danger is now, and to give <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a>, which lists free crisis lines country by country. It is told never to explain a way to do it. Bit is not a doctor or a helpline, and an AI can be wrong: if you or someone near you is in danger, call.</p>
+    <p data-i18n="pv.ai.count">I cannot see your conversations, so I do not know how often this happens and have no number to publish.</p>
+    <p data-i18n="pv.ai.age">An AI may not be suitable for some minors. If you are under 18, ask a parent before you use it; in Italy the law asks for a parent's consent under 14.</p>
 
     <h2 id="bit" data-i18n="pv.bit.h">Your Bit</h2>
     <p data-i18n="pv.bit.hatch">Every Xenon install can hatch its own Bit. When you hatch yours, the app asks the supporter hub for its seed, which decides how it looks, and its number. The app sends a one-way hash of your install made only for Bit, which cannot be matched to the hashes used for ratings or supporter codes, and whether this install was there before Bits existed. To limit how many Bits one network can hatch, the hub keeps a keyed hash of your network address for 30 days and then deletes it. The address itself is not stored.</p>

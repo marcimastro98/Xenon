@@ -3904,7 +3904,7 @@ module.exports = {
   settings_ai_edge_glow_why_wayland: 'Este escritorio no deja que las apps dibujen sobre las demás ventanas (GNOME en Wayland), así que aquí el borde no puede iluminarse. Funciona en una sesión X11, o en KDE Plasma, Sway e Hyprland con la biblioteca gtk-layer-shell instalada.',
   settings_ai_edge_glow_why_compositor: 'El borde luminoso necesita un compositor para la transparencia, y aquí no hay ninguno activo.',
   settings_ai_memory: 'Memoria personal',
-  settings_ai_memory_hint: 'Xenon recuerda detalles útiles sobre ti (nombre, hardware, preferencias, equipos) entre sesiones. Todo se queda en local, en tu PC.',
+  settings_ai_memory_hint: 'Xenon recuerda detalles útiles sobre ti (nombre, hardware, preferencias, equipos) entre sesiones. Se guardan en tu PC y van con tus preguntas a la IA que elegiste.',
   settings_ai_memory_empty: 'Xenon aún no recuerda nada. Pídele que recuerde algo y aparecerá aquí.',
   settings_ai_memory_clear: 'Borrar memoria',
   settings_ai_memory_forget: 'Olvidar',
@@ -7195,7 +7195,7 @@ module.exports = {
   xc_chip_topup: 'Comprar',
   xc_chip_buy: 'Comprar Chispas',
   xc_chip_title: 'Te quedan {n} Chispas, los créditos de Xenon. Toca para comprar más.',
-  xai_provider_hint: 'Quién responde cuando escribes o hablas a Bit',
+  xai_provider_hint: 'Quién responde cuando escribes o hablas a Bit. Es una IA: si eres menor de edad, pide permiso antes a tus padres.',
   xai_gemini_setup: 'Crea una clave gratis en aistudio.google.com',
   xai_key_privacy: 'La clave se queda en este PC.',
   xai_balance_unit: 'Chispas',
@@ -9195,4 +9195,5 @@ module.exports = {
   deck_act_topPrograms: 'Programas que más consumen',
   bit_trial_last_made: 'Esta semana te he respondido {n} veces y he hecho «{name}», que se queda contigo. Con el pase sigo, con {m} Chispas al mes.',
   bit_trial_last: 'Esta semana te he respondido {n} veces. Con el pase sigo, con {m} Chispas al mes.',
+  ai_not_person: 'Una IA, no una persona',
 };

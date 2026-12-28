@@ -3895,7 +3895,7 @@ module.exports = {
   settings_ai_edge_glow_why_wayland: 'Dieser Desktop erlaubt Apps nicht, über andere Fenster zu zeichnen (GNOME unter Wayland), daher kann der Rand hier nicht leuchten. Das klappt in einer X11-Sitzung oder unter KDE Plasma, Sway und Hyprland mit installierter Bibliothek gtk-layer-shell.',
   settings_ai_edge_glow_why_compositor: 'Der leuchtende Rand braucht einen Compositor für die Transparenz, und hier läuft keiner.',
   settings_ai_memory: 'Persönliches Gedächtnis',
-  settings_ai_memory_hint: 'Xenon merkt sich nützliche Details über dich (Name, Hardware, Vorlieben, Teams) über Sitzungen hinweg. Alles bleibt lokal auf deinem PC.',
+  settings_ai_memory_hint: 'Xenon merkt sich nützliche Details über dich (Name, Hardware, Vorlieben, Teams) über Sitzungen hinweg. Sie liegen auf deinem PC und gehen mit deinen Fragen an die KI, die du gewählt hast.',
   settings_ai_memory_empty: 'Xenon hat sich noch nichts gemerkt. Bitte ihn, sich etwas zu merken, und es erscheint hier.',
   settings_ai_memory_clear: 'Gedächtnis löschen',
   settings_ai_memory_forget: 'Vergessen',
@@ -7163,7 +7163,7 @@ module.exports = {
   xc_chip_topup: 'Kaufen',
   xc_chip_buy: 'Funken kaufen',
   xc_chip_title: 'Noch {n} Funken, die Credits von Xenon. Tippen, um mehr zu kaufen.',
-  xai_provider_hint: 'Wer antwortet, wenn du Bit schreibst oder mit Bit sprichst',
+  xai_provider_hint: 'Wer antwortet, wenn du Bit schreibst oder mit Bit sprichst. Es ist eine KI: Wenn du unter 18 bist, frag zuerst deine Eltern.',
   xai_gemini_setup: 'Kostenlosen Schlüssel auf aistudio.google.com erstellen',
   xai_key_privacy: 'Der Schlüssel bleibt auf diesem PC.',
   xai_balance_unit: 'Funken',
@@ -9163,4 +9163,5 @@ module.exports = {
   deck_act_topPrograms: 'Programme mit dem größten Verbrauch',
   bit_trial_last_made: 'Diese Woche habe ich dir {n}-mal geantwortet und „{name}“ gebaut. Das bleibt deins. Mit dem Pass mache ich weiter, mit {m} Funken im Monat.',
   bit_trial_last: 'Diese Woche habe ich dir {n}-mal geantwortet. Mit dem Pass mache ich weiter, mit {m} Funken im Monat.',
+  ai_not_person: 'Eine KI, kein Mensch',
 };

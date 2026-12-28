@@ -3956,7 +3956,7 @@ module.exports = {
   settings_ai_edge_glow_why_wayland: 'This desktop does not let apps draw over the other windows (GNOME on Wayland), so the edge cannot light up here. It works in an X11 session, or on KDE Plasma, Sway and Hyprland with the gtk-layer-shell library installed.',
   settings_ai_edge_glow_why_compositor: 'The glowing edge needs a compositor for transparency, and none is running here.',
   settings_ai_memory: 'Personal memory',
-  settings_ai_memory_hint: 'Xenon remembers useful details about you (name, hardware, preferences, teams) across sessions. Everything stays local, on your PC.',
+  settings_ai_memory_hint: 'Xenon remembers useful details about you (name, hardware, preferences, teams) across sessions. They are kept on your PC and go with your questions to the AI you chose.',
   settings_ai_memory_empty: 'Xenon doesn\'t remember anything yet. Ask it to remember something and it will show up here.',
   settings_ai_memory_clear: 'Clear memory',
   settings_ai_memory_forget: 'Forget',
@@ -7309,7 +7309,7 @@ module.exports = {
   xc_chip_topup: 'Buy',
   xc_chip_buy: 'Buy Sparks',
   xc_chip_title: '{n} Sparks left, Xenon\'s credits. Tap to buy more.',
-  xai_provider_hint: 'Who answers when you type or talk to Bit',
+  xai_provider_hint: 'Who answers when you type or talk to Bit. It is an AI: if you are under 18, ask a parent first.',
   xai_gemini_setup: 'Get a free key at aistudio.google.com',
   xai_key_privacy: 'The key stays on this PC.',
   xai_balance_unit: 'Sparks',
@@ -9310,4 +9310,5 @@ module.exports = {
   deck_act_topPrograms: 'Heaviest programs',
   bit_trial_last_made: 'This week I answered you {n} times and made “{name}”, which stays yours. With the pass I keep going, with {m} Sparks a month.',
   bit_trial_last: 'This week I answered you {n} times. With the pass I keep going, with {m} Sparks a month.',
+  ai_not_person: 'An AI, not a person',
 };

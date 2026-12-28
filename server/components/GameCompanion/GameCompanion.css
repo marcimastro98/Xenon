@@ -95,7 +95,9 @@
 
 .gc-headline { flex: 1; min-width: 0; }
 
-.gc-name { display: block; font-size: 22px; font-weight: 800; line-height: 1.2; }
+.gc-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 0; }
+.gc-name { font-size: 22px; font-weight: 800; line-height: 1.2; }
+.gc-ai { font-size: 13px; color: var(--muted-text); }
 
 .gc-game {
   font-size: 15px;

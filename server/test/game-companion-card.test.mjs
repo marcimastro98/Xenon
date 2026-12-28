@@ -132,7 +132,7 @@ test('one Bit, at the start of the question row, and the answer is its bubble', 
   assert.equal(card.split('class="gc-bit"').length, 2, 'one Bit');
   assert.doesNotMatch(card, /gc-reply-bit/, 'no still Bit beside the answer');
   assert.match(card, /<div class="gc-ask">\s*<span class="gc-bit" id="gc-bit" aria-hidden="true"><\/span>\s*<input class="gc-ask-input"/);
-  assert.match(card, /<div class="gc-head">\s*<div class="gc-headline">\s*<strong class="gc-name">Bit<\/strong>/, 'the head keeps the name');
+  assert.match(card, /<div class="gc-head">\s*<div class="gc-headline">\s*<p class="gc-who"><strong class="gc-name">Bit<\/strong>/, 'the head keeps the name');
   const css = read('../components/GameCompanion/GameCompanion.css');
   assert.match(css, /\.gc-insight \{[^}]*border-radius: 14px 14px 14px 0;[^}]*background: var\(--bit-bubble\);/);
   assert.match(css, /\.gc-reply::after \{[^}]*clip-path: var\(--px-tail\);/, 'the stepped tail down to Bit');

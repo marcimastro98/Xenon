@@ -74,7 +74,7 @@ body.ai-picker-open .ai-voice-stage,
 body.ai-picker-open .ai-presence,
 body.ai-picker-open .ai-voice-user,
 body.ai-picker-open .ai-voice-reply,
-body.ai-picker-open .ai-voice-hint { visibility: hidden; }
+body.ai-picker-open .ai-voice-foot { visibility: hidden; }
 
 /* ── PC Control confirmation card (consent-gated run_pc_command) ─────── */
 .ai-pc-confirm { position: fixed; z-index: 1200; padding: 16px; overflow-y: auto; }

@@ -662,13 +662,16 @@
   // over them. It waits for a page without steps, like the catalog's.
   const onSteps = () => !!document.querySelector('.do');
 
+  // The Bit page is one place to explore, with a shop of its own: the panel lay over its shelves.
+  const onBitPage = () => /^\/(?:[a-z]{2}\/)?bit(?:\.html)?$/.test(location.pathname || '');
+
   let panelWatch = null;
   function renderPanel(pick, l, force) {
     document.querySelectorAll('.xp-panel').forEach((n) => n.remove());
     if (panelWatch) { document.removeEventListener('scroll', panelWatch, true); panelWatch = null; }
     if (!pick) return;
     if (force) { showPanel(pick, l); return; }
-    if (onCatalog() || onSteps() || firstVisit()) return;
+    if (onCatalog() || onBitPage() || onSteps() || firstVisit()) return;
     const drop = pick.entry.id;
     if (dismissed('panel', drop)) return;
     if (!controlWatch) {
