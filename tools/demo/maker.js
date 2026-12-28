@@ -308,8 +308,8 @@
     const at = M.packages.findIndex((p) => p.id === pkg.id);
     if (at < 0) M.packages.push(pkg); else M.packages[at] = pkg;
     const CW = window.CustomWidget;
-    if (CW) {
-      await CW.refreshPackages();
+    if (CW) {   // Settings still on their way would put the starting tiles back over the widget.
+      await Promise.all([CW.refreshPackages(), window.hydrateHubSettingsFromServer?.()]);
       if (!place && typeof updateSdkWidgets === 'function') {
         const cur = (hubSettings && hubSettings.sdkWidgets) || {};
         updateSdkWidgets({ grants: Object.assign({}, cur.grants, { [pkg.id]: makerGrant(pkg) }) });
@@ -317,8 +317,6 @@
       if (!place) {
         if (pageBind.length) CW.bindPackages(pageBind);
       } else if (at < 0) {
-        // The settings still on their way from the demo's server would put the starting tiles back over this one.
-        if (typeof hydrateHubSettingsFromServer === 'function') await hydrateHubSettingsFromServer();
         CW.addToPage(pkg.id);
       } else {
         // Same element, new document: the widget says hello again and the host
