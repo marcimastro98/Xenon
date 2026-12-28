@@ -7,7 +7,7 @@
 //! a lightweight watcher remembers the last cursor position *outside* the
 //! kiosk window, and when a touch interaction on the dashboard ends (the
 //! webview signals it via a `xenon-cursor:restore` navigation, see
-//! `native-bridge.js`), the cursor is put back exactly where it was.
+//! `native-bridge/cursor-return.js`), the cursor is put back exactly where it was.
 //!
 //! Mouse clicks on the dashboard are unaffected — the webview only signals for
 //! `pointerType === 'touch'`. The behavior can be turned off from the tray

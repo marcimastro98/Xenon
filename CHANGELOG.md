@@ -72,6 +72,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Widgets talk to the apps on your PC faster.** A widget that sends commands to an app on your PC had to wait a second between one and the next, so two quick presses arrived late. Now they leave at once, in order. When the app says no, the widget is told so, instead of only that it could not connect.
 
 ### 🐛 Fixed
+- **The mouse goes back to its screen after you touch a community widget too.** It already did after a touch on Xenon's own widgets, but after one on a widget from the Store or made by you it stayed on the Xeneon Edge. Every widget gets this, with nothing to change in it. Reported by Blackwood135.
 - **Edit dashboard on narrow screens.** On an upright Edge at 150% the buttons no longer print over each other, and on a tablet the free-space "+" no longer sits on top of a widget.
 - **Your Bit is safe while another program has its file open.** If an antivirus or a backup was reading Bit's file just as Xenon started, Xenon took the file for a broken one and an egg could show up in place of your Bit. Now it waits, and your Bit is there as it was.
 - **A backup says when something is missing.** If a file of Xenon could not be read just as you made a backup, for example your Bit's while an antivirus had it open, the backup came out without it and nobody told you. Now Xenon says what is missing and asks you to make it again.

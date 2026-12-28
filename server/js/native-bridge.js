@@ -798,48 +798,6 @@
     } catch (e) { /* localStorage unavailable */ }
   }
 
-  // ── Native shell: keep the desktop mouse on its own screen ────────────
-  // Windows promotes every touchscreen tap to mouse input and teleports the
-  // system cursor to the touched point — mid-game that yanks the mouse onto
-  // the Edge. Once the LAST touch pointer lifts (short debounce so multi-touch
-  // and quick re-taps settle first), tell the shell the interaction ended; the
-  // Rust side (cursor_guard.rs) puts the cursor back where it was, on the
-  // monitor it came from. Real mouse clicks on the dashboard never signal —
-  // only pointerType 'touch'/'pen' does — and the shell no-ops when the
-  // feature is toggled off in the tray, so this stays a cancelled navigation
-  // on the same custom-scheme channel the update/home flows use.
-  function initNativeCursorGuard() {
-    if (!isNative) return;
-
-    const SETTLE_MS = 120;
-    let activeTouches = 0;
-    let settleTimer = null;
-
-    function isTouchLike(e) {
-      return e.pointerType === 'touch' || e.pointerType === 'pen';
-    }
-
-    document.addEventListener('pointerdown', (e) => {
-      if (!isTouchLike(e)) return;
-      activeTouches += 1;
-      if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
-    }, { capture: true, passive: true });
-
-    const onTouchEnd = (e) => {
-      if (!isTouchLike(e)) return;
-      activeTouches = Math.max(0, activeTouches - 1);
-      if (activeTouches > 0) return;
-      if (settleTimer) clearTimeout(settleTimer);
-      settleTimer = setTimeout(() => {
-        settleTimer = null;
-        if (activeTouches !== 0) return;
-        try { window.location.href = (window.__xenonSignal || String)('xenon-cursor:restore'); } catch (err) { /* not native */ }
-      }, SETTLE_MS);
-    };
-    document.addEventListener('pointerup', onTouchEnd, { capture: true, passive: true });
-    document.addEventListener('pointercancel', onTouchEnd, { capture: true, passive: true });
-  }
-
   // ── Native shell: steady cursor over text, hand over controls ─────────
   // On the Edge kiosk the mouse pointer stays visible, but it was free to morph
   // on every hover — arrow → I-beam over text → text caret in fields — which
@@ -1132,7 +1090,6 @@
   function init() {
     initNativePromo();
     initNativeHomeGesture();
-    initNativeCursorGuard();
     initNativeCursorStyle();
     initNativeFocusGuard();
     initNativeZoom();
