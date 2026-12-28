@@ -28,9 +28,10 @@ any screen.
 - Signing: the Windows installer, the app inside it and the helper are
   Authenticode-signed, so Windows shows a verified publisher. SmartScreen may
   still warn for a while, because Microsoft grants reputation over time: More
-  info, then Run anyway. The macOS build is not notarized: on first launch,
-  System Settings, Privacy & Security, Open Anyway. Every release also ships a
-  SHA256SUMS file signed with the project's Ed25519 key.
+  info, then Run anyway. The macOS build is signed with an Apple Developer ID
+  and notarized by Apple since 5.0: on first launch macOS asks once, click Open.
+  Every release also ships a SHA256SUMS file signed with the project's Ed25519
+  key.
 - Price: free to use, with no licence to buy. Supporters pay 5 USD a month, 50
   USD a year, or once (5 USD for 1 month, 25 USD for 5 months, 50 USD for 12
   months) and get monthly drops in the community catalog, Lyrics, Developer
@@ -114,7 +115,20 @@ any screen.
 - **Media and audio**: now playing, transport controls, output device and
   microphone switching, a Spotify player, lyrics.
 - **Widgets**: calendar with ICS sync, weather, markets, football, news,
-  timers, tasks, notes, Twitch and OBS control, Discord voice, Home Assistant.
+  timers, tasks, notes, Twitch and OBS control, Discord, Home Assistant.
+- **Discord**: who is in the call and a volume for each, mute, deafen, camera
+  and screen share, soundboard, and the chats: read server channels and private
+  chats in the tile, then write, reply and react on Discord's own page in the
+  same place. Reading is off until turned on and authorized in Discord; messages
+  are never saved. A Discord sign-in is needed once to write.
+- **iCUE widgets in Xenon**: Import from iCUE, in Settings, Community widgets,
+  lists the widgets iCUE has on the PC or opens a `.icuewidget` file, also on
+  macOS and Linux. Before installing it says what of each widget will not work.
+  The Stream Deck widget and the dials and keys of CORSAIR keyboards cannot come
+  along.
+- **SteelSeries Sonar (Beta)**: volume and mute for each channel and the master,
+  ChatMix, and Classic or Streamer mode, from a widget, Deck keys or Bit.
+  Windows, with SteelSeries GG.
 - **File transfer**: send files and clips between a paired phone and the PC.
 - **Making things**: themes, animated backgrounds, Ambient scenes, custom
   pages, a widget SDK, and Xenon Maker, an editor on the site for widgets and
