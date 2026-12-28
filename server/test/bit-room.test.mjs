@@ -346,6 +346,15 @@ test('the room keeps its Bit whole and clear of its name at every size', () => {
   assert.ok(!/flex-direction: column-reverse/.test(room), 'no second Sparks place left in the side layout');
 });
 
+// Tab went through some fifty buttons under an open drawer, and with reduced motion the drawer still slid in.
+test('an open drawer takes what it covers out of reach, and stays still with reduced motion', () => {
+  const room = src('components/BitCompanion/BitCompanion.css');
+  assert.match(room, /\.broom\.has-drawer \.broom-side > \* \{ visibility: hidden;/, 'the rail under it');
+  assert.match(room, /\.broom\.has-drawer:not\(:has\(\.is-watching\)\) :is\(\.broom-bit, \.broom-dock\) \{ visibility: hidden;/, 'on a phone the Bit and its row too, unless the setup plays on it');
+  assert.match(room, /\.broom\.has-drawer \.broom-in \{ grid-template-columns: minmax\(0, 1fr\) var\(--broom-drawer\); \}/, 'beside the stage it is as wide as the rail, so it covers no button of the stage');
+  assert.ok(room.indexOf('{ .broom-drawer { animation: none; } }') > room.indexOf('animation: broom-drawer 160ms'), 'the rule that stops it comes after the one that moves it');
+});
+
 test('a shop price says its money too, at the dearest Spark; the keep line says it and what is left', () => {
   const r = rig();
   r.ctx.XenonCredits = { PACKS: [{ credits: 500, usd: 5 }, { credits: 1050, usd: 10 }], state: { status: 'ok', balance: 120 } };

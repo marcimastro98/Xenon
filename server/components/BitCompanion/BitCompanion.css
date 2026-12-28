@@ -18,12 +18,12 @@
 .bitc-overlay { position: fixed; inset: 0; z-index: 2000; background: var(--bg); animation: bitc-in 200ms steps(5, end) both; }
 .bitc-overlay:focus { outline: none; }
 @keyframes bitc-in { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .bitc-overlay, .broom-drawer { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bitc-overlay { animation: none; } }
 
 .broom { container: broom / size; height: 100%; min-height: 0; color: var(--text); }
 .broom :is(button, input) { font: inherit; }
 .broom :focus-visible { outline: 2px solid var(--broom-text); outline-offset: 2px; }
-.broom-in { position: relative; display: grid; grid-template-rows: minmax(min-content, 1fr) minmax(0, auto); height: 100%; min-width: 0; overflow: hidden; }
+.broom-in { --broom-drawer: min(clamp(360px, 38%, 460px), 100%); /* never less than the rail it covers */ position: relative; display: grid; grid-template-rows: minmax(min-content, 1fr) minmax(0, auto); height: 100%; min-width: 0; overflow: hidden; }
 .broom-stage { display: grid; grid-template-rows: minmax(max(150px, 30cqh), 1fr) auto; min-height: 0; min-width: 0; background: var(--broom-wall); color: var(--broom-text); }
 .broom-theatre { --c: min(100cqh / 90, 100cqw / 64); --cf: min(calc(100cqh * var(--xe-cu, 1)) / 90, calc(100cqw * var(--xe-cu, 1)) / 64); --cur: calc(15 * var(--c)); position: relative; container: broom-stage / size; min-height: 0; overflow: hidden; }
 .broom-scenery > svg { position: absolute; display: block; }
@@ -176,6 +176,8 @@
 @container broom (min-aspect-ratio: 2 / 1) or ((min-width: 560px) and (min-aspect-ratio: 11 / 10)) { /* wide (the Edge, a monitor, a desktop's Store, a phone on its side): the rail at the side, as a grid, the Bit big beside it; an egg has none, so the stage takes it all */
   .broom-in { grid-template-columns: minmax(0, 1fr) clamp(320px, 38%, 460px); grid-template-rows: minmax(0, 1fr); }
   .broom-in:has(> .broom-side:empty) { grid-template-columns: minmax(0, 1fr); }
+  .broom.has-drawer .broom-in { grid-template-columns: minmax(0, 1fr) var(--broom-drawer); }
+  .broom.has-drawer .broom-side > * { visibility: hidden; } /* under the drawer: no key and no screen reader goes in */
   .broom-side { overflow: hidden auto; border-top: 0; border-inline-start: 1px solid var(--line); }
   .broom-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); overflow: visible; }
   .broom-card { width: auto; }
@@ -190,20 +192,22 @@
   --control-bg: color-mix(in oklab, var(--broom-text) 9%, var(--broom-wall)); --accent: var(--broom-text); --bg: var(--broom-wall);
   --input-bg: var(--control-bg); --lt-border: var(--line); --lt-strong: var(--broom-text); /* the light theme's fields too */
   position: absolute; z-index: 3; inset-block: 0; inset-inline-end: 0; display: grid; grid-template-rows: auto minmax(0, 1fr);
-  width: min(440px, 100%); background: color-mix(in oklab, var(--broom-wall) 86%, black); color: var(--text); border-inline-start: 1px solid var(--line);
+  width: var(--broom-drawer); background: color-mix(in oklab, var(--broom-wall) 86%, black); color: var(--text); border-inline-start: 1px solid var(--line);
   animation: broom-drawer 160ms steps(4, end) both;
 }
 .broom-drawer[hidden] { display: none; }
 @keyframes broom-drawer { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .broom-drawer { animation: none; } }
 .broom-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--line); }
 .broom-drawer-title { margin: 0; font-size: 18px; font-weight: 700; }
 .broom-drawer .broom-icon { background: transparent; color: var(--muted-text); }
 .broom-panel-body { display: grid; grid-auto-rows: max-content; align-content: start; gap: 18px; min-height: 0; padding: 16px 20px max(24px, env(safe-area-inset-bottom)); overflow: hidden auto; }
 /* Beside a drawer the stage and its row make room, so the Bit and the buttons under it stay whole. */
-@container broom (width > 600px) and (aspect-ratio < 11 / 10) { .broom.has-drawer .broom-in { padding-inline-end: min(440px, 100%); } }
+@container broom (width > 600px) and (aspect-ratio < 11 / 10) { .broom.has-drawer .broom-in { padding-inline-end: var(--broom-drawer); } }
 @container broom (max-width: 600px) {
   .broom-drawer { inset: auto 0 0; width: 100%; height: 88%; border-inline-start: 0; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; }
   .broom-drawer.is-watching { opacity: 0; pointer-events: none; } /* the setup's effect plays on the Bit it covers (room-setup.js) */
+  .broom.has-drawer .broom-side > *, .broom.has-drawer:not(:has(.is-watching)) :is(.broom-bit, .broom-dock) { visibility: hidden; }
 }
 
 /* In the Store it fills the view, with the Store's own corners and colours. */
