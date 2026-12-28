@@ -14,10 +14,13 @@
 
   function close() {
     if (!ui) return;
+    const { root, anchor } = ui;
+    const focused = root.contains(document.activeElement);
     ui.ac.abort();
     clearInterval(ui.tick);
-    ui.root.remove();
+    root.remove();
     ui = null;
+    if (focused) anchor?.focus?.(); // back on the Bit tapped, also from a screen this opens
   }
 
   // Closed by the person: out of the notch it goes back into the island first (pocket-notch.js).

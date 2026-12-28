@@ -581,7 +581,7 @@ module.exports = {
   ai_ask_file_done: 'C\'est sur la pompe maintenant.',
   ai_ask_pick: 'mon choix',
   ai_undo_failed: 'Impossible d’annuler. Réessayez dans un instant.',
-  bit_start_cost: 'environ {n} Étincelles',
+  bit_start_cost: 'Environ {n} Étincelles',
   bit_start_label: 'Idées de questions',
   bit_welcome_line: 'Posez-moi une question ou dites-moi quoi changer dans Xenon. Vous pouvez aussi modifier le tableau de bord vous-même : c’est gratuit et sans moi.',
   bit_hello_night: 'Salut ! Il se fait tard.',

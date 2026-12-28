@@ -60,6 +60,12 @@ async function show({ open, look, sign, comes }) {
   document.querySelector('.bitd-close')?.click();
   BitCompanion.pocket({ anchor: BitCompanion.spots().chip });
   await until(() => document.querySelector('.bitp-key'));
+  if (open === 'over') {
+    document.querySelector('.bitp-ask-field').value = t('bitday_safe');
+    document.querySelector('.bitp-ask').requestSubmit();
+    await until(() => document.querySelector('.bitp-choices'));
+    await pause(300);
+  }
   if (open === 'press') { document.querySelector('.bitp-now.is-day .bitp-btn').click(); await pause(500); }
   return '.bitp-card';
 }
@@ -87,7 +93,7 @@ const DISK = {
   '/disk/overview?**': {
     ok: true, i: 0, root: 'C:\\', rootId: 'r', scannedAt: Date.now() - 4 * 60000, total: 832 * GB, volume: { total: 953 * GB, free: 121 * GB },
     kinds: [], tree: [], topFiles: [], topFolders: [], insights: {},
-    categories: [{ id: 'user-temp', size: 21 * GB, count: 8400, items: [] }, { id: 'browser-cache', size: 17 * GB, count: 12000, items: [] }],
+    categories: { temp: { bytes: 21 * GB, count: 8400, items: [] }, browserCache: { bytes: 17 * GB, count: 12000, items: [] } },
   },
 };
 
@@ -101,5 +107,7 @@ export const bitDayScenes = {
   'bit-day-under-a-sign': scene('space', { arg: { sign: true } }),
   'bit-day-first': scene('games', { told: null, born: Date.now() }),
   'bit-day-disk': scene('space', { arg: { open: 'disk' }, routes: DISK, crop: false, sizes: ['desk', 'phone', 'edge'] }),
+  // The free week is over: what Bit answers to a question asked here.
+  'bit-day-over': scene('space', { arg: { open: 'over' }, routes: { '/api/ai/xenon/balance': { ok: false, error: 'no_code', trialEnded: true } } }),
   'bit-day-room': scene('games', { arg: { open: 'room' }, crop: false }),
 };

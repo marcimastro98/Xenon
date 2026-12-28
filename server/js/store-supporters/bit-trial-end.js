@@ -72,7 +72,10 @@
    *  trial's Sparks or saw its days end; null for anybody else. */
   function offer() {
     if (!trialOver() && !week()) return null;
-    return { title: t('bit_trial_end_title'), join: t('trial_support'), line: offerLine(), open: () => openSupport('welcome-end') };
+    return {
+      title: t('bit_trial_end_title'), line: t('bit_trial_remind_body').replace('{n}', String(window.SparksStore?.MONTHLY || '')),
+      join: t('trial_support'), price: window.SupporterPass.price(), open: () => openSupport('welcome-end'),
+    };
   }
 
   // The ended trial, built once per chat copy beside the usual words, which stay in the page for

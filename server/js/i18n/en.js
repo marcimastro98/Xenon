@@ -581,7 +581,7 @@ module.exports = {
   ai_ask_file_done: 'It is on the pump now.',
   ai_ask_pick: 'my pick',
   ai_undo_failed: 'That could not be undone. Try again in a moment.',
-  bit_start_cost: 'about {n} Sparks',
+  bit_start_cost: 'About {n} Sparks',
   bit_start_label: 'Things to ask',
   bit_welcome_line: 'Ask me anything or tell me what to change in Xenon. You can also edit the dashboard yourself: it’s free and doesn’t need me.',
   bit_hello_night: 'Hi! It’s getting late.',

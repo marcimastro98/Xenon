@@ -65,6 +65,10 @@
   });
   const askOf = (kind, v) => (kind === 'unplayed' && v.count === 1 ? 'like' : ASKS[kind] || '');
 
+  // A number stays on the line of what it counts; Japanese writes the two without a space. Names are put in after:
+  // "Halo 3 ODST" keeps its own.
+  const together = (text, locale) => text.replace(/(\d)[ \u00a0\u202f](?=[\p{L}%°])/gu, String(locale).startsWith('ja') ? '$1' : '$1\u00a0');
+
   const fill = (text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (Object.hasOwn(vars, k) ? String(vars[k]) : m));
 
   /**
@@ -80,7 +84,9 @@
     const say = (key) => page.t(`bitday_${key}`);
     const v = today.vars || {};
     const [key, vars] = SAYS[today.kind](v, numbers(page));
-    const said = fill(say(key), { when: say(v.since ? 'since' : 'week'), ...vars });
+    const { game, app, ...counts } = vars;
+    const counted = together(fill(say(key), { when: say(v.since ? 'since' : 'week'), ...counts }), page.locale);
+    const said = fill(counted, { game, app });
     const asks = askOf(today.kind, v);
     const can = page.remote && today.can === 'play' ? '' : today.can;
     return {

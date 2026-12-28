@@ -279,3 +279,12 @@
   overflow: hidden;
 }
 .diskw-window .disk-panel { flex: 1; min-height: 0; margin: 0 -12px -12px; }
+.diskw-window .diskw-title { display: none; } /* the window has its own title */
+/* What it says is why the window was opened: whole, on as many lines as it takes. */
+.diskw-window .diskw-act-copy :is(strong, span) { white-space: normal; overflow-wrap: anywhere; }
+/* Over the window's plain ground a raised thumb is white on white: the chosen one is a shade darker instead. */
+:root .preset-modal.diskw-window :is(.diskw-tab.is-active, .diskw-root.is-active) { background: color-mix(in oklab, var(--text) 16%, transparent); color: var(--text) !important; }
+@media (any-pointer: coarse) {
+  .diskw-window :is(.diskw-tab, .diskw-small-btn) { min-height: 44px; }
+  .diskw-window .diskw-icon-btn { width: 44px; height: 44px; }
+}

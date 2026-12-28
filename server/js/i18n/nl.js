@@ -581,7 +581,7 @@ module.exports = {
   ai_ask_file_done: 'Het staat nu op de pomp.',
   ai_ask_pick: 'mijn keuze',
   ai_undo_failed: 'Ongedaan maken lukte niet. Probeer het zo opnieuw.',
-  bit_start_cost: 'ongeveer {n} Vonken',
+  bit_start_cost: 'Ongeveer {n} Vonken',
   bit_start_label: 'Dingen om te vragen',
   bit_welcome_line: 'Vraag me iets of zeg wat ik in Xenon moet veranderen. Je kunt het dashboard ook zelf bewerken: gratis en zonder mij.',
   bit_hello_night: 'Hoi! Het is al laat.',

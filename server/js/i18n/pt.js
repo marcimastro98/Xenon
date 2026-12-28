@@ -581,7 +581,7 @@ module.exports = {
   ai_ask_file_done: 'Já está na bomba.',
   ai_ask_pick: 'a minha escolha',
   ai_undo_failed: 'Não foi possível desfazer. Tenta de novo daqui a pouco.',
-  bit_start_cost: 'cerca de {n} Faíscas',
+  bit_start_cost: 'Cerca de {n} Faíscas',
   bit_start_label: 'Coisas para perguntar',
   bit_welcome_line: 'Pergunta o que quiseres ou diz o que mudar no Xenon. Também podes editar o painel sozinho: é grátis e não precisas de mim.',
   bit_hello_night: 'Olá! Já é tarde.',

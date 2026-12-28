@@ -37,7 +37,7 @@
     document.body.append(overlay);
     window.ambientFreeze?.(FREEZE, true);
     up = { overlay, letGo: window.DialogFocus.hold(modal, { onEsc: close }) };
-    window.DiskWidget.reload(); // the drive as it is now, not as this page read it when it loaded
+    window.DiskWidget.reload(); // on its first view, with the drive as it is now and not as this page read it when it loaded
   }
 
   window.DiskWindow = Object.freeze({ open, close });

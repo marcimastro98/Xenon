@@ -16,6 +16,7 @@ const { KINDS } = require('../bit-daily/facts.js');
 const { noteOf } = require('../ai/offered-questions.js');
 const src = (p) => readFileSync(new URL('../js/' + p, import.meta.url), 'utf8');
 const NIGHT = Date.now() + 6 * 3600e3;
+const NBSP = '\u00a0';
 const settle = () => turns(40); // a request or two, one after the other
 
 // ── The words ───────────────────────────────────────────────────────────────
@@ -59,7 +60,7 @@ test('every kind the engine tells has its words in every language, with every nu
 });
 
 test('the numbers as a person writes them: hours, decimal sizes, a signless percent, the unit of the page', () => {
-  const line = (kind, vars, more) => Words.words({ kind, vars }, page('en', more)).line;
+  const line = (kind, vars, more) => Words.words({ kind, vars }, page('en', more)).line.replaceAll(NBSP, ' ');
   assert.equal(line('games', SAMPLES.games[1]), 'In the last 7 days you played for 9 hours, 3 hours more than the week before. Worth it?');
   assert.match(line('memory', { app: 'browser.exe', mb: 5320, pct: 33 }), /^browser is eating 5\.2 GB of memory: 33%/);
   assert.match(line('fps', SAMPLES.fps[0]), /^Last time, somegame ran at 92 FPS, 18% less/);
@@ -69,7 +70,7 @@ test('the numbers as a person writes them: hours, decimal sizes, a signless perc
 });
 
 test('how long and how far: months then years, a day of another year, the way to the Moon', () => {
-  const line = (kind, vars) => Words.words({ kind, vars }, page('en')).line;
+  const line = (kind, vars) => Words.words({ kind, vars }, page('en')).line.replaceAll(NBSP, ' ');
   assert.match(line('forgotten', SAMPLES.forgotten[0]), /^You haven’t opened Night Harbor in 8 months, but it still takes up 92 GB\./);
   assert.match(line('forgotten', SAMPLES.forgotten[1]), /in 3 years, but it still takes up 9 GB/);
   assert.match(line('back', SAMPLES.back[0]), /^1 year ago today you were playing Paper Lantern\. I have proof\.$/);
@@ -81,10 +82,20 @@ test('how long and how far: months then years, a day of another year, the way to
   assert.match(line('games', SAMPLES.games[3]), /^Since I got here you played for 2 hours: that’s 1 films/, 'the engine tells it from three hours on');
 });
 
+test('a number never leaves what it counts at the end of a line, and a name keeps its own spaces', () => {
+  const line = (lang, kind, vars) => Words.words({ kind, vars }, page(lang)).line;
+  const forgotten = { game: 'Harbor 3 Night', days: 420, bytes: 61 * 1024 ** 3 };
+  assert.match(line('it', 'forgotten', forgotten), /Harbor 3 Night da 1\u00a0anno, ma occupa ancora 61\u00a0GB/);
+  assert.match(line('ru', 'forgotten', forgotten), /61\u00a0ГБ/);
+  assert.match(line('fr', 'fps', SAMPLES.fps[0]), /92\u00a0FPS/);
+  assert.match(line('ja', 'games', { minutes: 552, nights: 0, diff: 0 }), /9時間/);
+  assert.match(line('ja', 'forgotten', forgotten), /Harbor 3 Night/);
+});
+
 test('done it says what it did, with the way back; its question for the AI carries what it told', () => {
   const w = Words.words({ kind: 'space', vars: SAMPLES.space[0], can: 'disk' }, page());
   assert.deepEqual([w.go, w.undo, w.ask, w.note], ['Show me', '', 'Is it safe?', 'day_safe']);
-  assert.match(w.question, /^You told me: “There’s 38 GB hiding.*” Is it safe\?$/);
+  assert.match(w.question, /^You told me: “There’s 38\u00a0GB hiding.*” Is it safe\?$/);
   const done = Words.words({ kind: 'quiet', vars: {}, can: 'quiet', did: true, undo: true }, page());
   assert.deepEqual([done.line, done.go, done.undo, done.ask], ['Done: your fans are on Quiet.', '', 'Undo', '']);
   const one = Words.words({ kind: 'unplayed', vars: SAMPLES.unplayed[1], can: 'play' }, page());
@@ -124,6 +135,7 @@ function rig({ today = null, answers = {}, chip = true, visible = true, classes 
     console, document, SERVER: '', AbortController, innerWidth: 1280, innerHeight: 720,
     CustomEvent: class { constructor(type) { this.type = type; } },
     addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); },
+    removeEventListener: (type, fn) => { listeners[type] = (listeners[type] || []).filter((x) => x !== fn); },
     dispatchEvent: (e) => { (listeners[e.type] || []).forEach((fn) => fn(e)); return true; },
     setTimeout: (fn, ms) => { timers.push({ fn, ms, on: true }); return timers.length; },
     clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].on = false; },
@@ -190,7 +202,7 @@ test('an engine that restarts loses nothing the page shows', async () => {
 test('the line opens beside Bit once, on the screen the engine picks, and goes by itself', async () => {
   const r = rig({ today: DAY, answers: { show: { ok: true, first: true } } });
   await settle();
-  assert.equal(r.line(), 'There’s 38 GB hiding on your disk that you can safely throw away. Want to see what it is?');
+  assert.equal(r.line(), 'There’s 38\u00a0GB hiding on your disk that you can safely throw away. Want to see what it is?');
   assert.deepEqual([r.posts.join(), r.played.join()], ['show', 'dayNote']);
   r.D.heard({ ...DAY });
   await settle();
@@ -210,6 +222,9 @@ test('the line: a tap opens the pocket, the cross closes it, reading it elsewher
   const shut = await up();
   await shut.press(shut.all('.bitd-close')[0]);
   assert.deepEqual([shut.opened.length, shut.line()], [0, null]);
+  const escaped = await up();
+  escaped.ctx.dispatchEvent({ type: 'keydown', key: 'Escape' });
+  assert.equal(escaped.line(), null);
   const read = await up();
   read.D.heard({ ...DAY, open: true });
   assert.equal(read.line(), null);
@@ -304,7 +319,7 @@ test('in the pocket: what fails says so and can be tried again; its question goe
   assert.deepEqual([r.opened.join(), r.btn('Show me').disabled], ['toast:error', false]);
   await r.press(r.btn('Is it safe?'));
   assert.equal(r.posts.at(-1), 'why');
-  assert.match(r.opened.at(-1), /^ask:You told me: “There’s 38 GB hiding/);
+  assert.match(r.opened.at(-1), /^ask:You told me: “There’s 38\u00a0GB hiding/);
 });
 
 test('the first day of a Bit says what it will do from now on; switched off it never says it', async () => {

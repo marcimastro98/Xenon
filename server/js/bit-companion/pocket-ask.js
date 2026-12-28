@@ -56,7 +56,11 @@
     p.append(makeEl('strong', '', pass ? pass.title : t('bit_nokey_title')));
     if (line) p.append(makeEl('span', '', ' ' + line));
     const keys = makeEl('div', 'bitp-choices');
-    if (pass) keys.append(key('bitp-btn is-main', pass.join, pass.open));
+    if (pass) {
+      const join = key('bitp-btn is-main', pass.join, pass.open);
+      join.append(makeEl('small', '', pass.price));
+      keys.append(join);
+    }
     keys.append(key(pass ? 'bitp-btn' : 'bitp-btn is-main', t('bit_nokey_cta'), () => act({ open: 'sparks' })));
     frame(box, q, p, keys);
   }

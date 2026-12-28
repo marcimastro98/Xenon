@@ -73,13 +73,25 @@
     if (!words) return null;
     const row = rowOf('bitp-now is-day', words.line, 'day');
     const answers = makeEl('div', 'bitp-answers');
-    const wait = (on) => { for (const b of answers.children) b.disabled = on; };
+    // Marked, not disabled: a disabled button lets go of the keyboard's focus.
+    let busy = false;
+    const wait = (on) => { busy = on; answers.setAttribute('aria-busy', String(on)); };
+    function showPictures(ids) {
+      const focused = answers.contains(document.activeElement);
+      const strip = pictures(ids, pocket);
+      answers.before(strip);
+      answers.firstChild.remove();
+      if (!answers.children.length) answers.remove();
+      if (focused) strip.firstChild.focus();
+      pocket.moved();
+    }
     const press = async (what) => {
+      if (busy) return;
       wait(true);
       const out = await D.did(what); // done, the row is drawn again as it stands now ('xenon-bit-day')
       wait(false);
       if (out.open) act({ open: out.open });
-      else if (out.pics) { answers.firstChild.remove(); answers.before(pictures(out.pics, pocket)); pocket.moved(); }
+      else if (out.pics) showPictures(out.pics);
       else if (!out.ok) failed();
     };
     if (words.go) answers.append(button(under ? 'bitp-btn' : 'bitp-btn is-main', words.go, () => press('go')));

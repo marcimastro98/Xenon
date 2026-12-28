@@ -15,9 +15,12 @@
   function close() {
     if (!up) return;
     clearTimeout(up.timer);
+    removeEventListener('keydown', onKey);
     up.node.remove();
     up = null;
   }
+
+  function onKey(e) { if (e.key === 'Escape') close(); }
 
   function linger() {
     clearTimeout(up.timer);
@@ -79,6 +82,7 @@
     if (!said.first || !line || window.BitPocket?.isOpen()) return;
     up = { node: build(line, anchor), day: today.day, timer: 0 };
     document.body.append(up.node);
+    addEventListener('keydown', onKey);
     window.BitPocket?.placeBy(up.node, anchor);
     window.BitMoments?.react('dayNote');
     linger();
