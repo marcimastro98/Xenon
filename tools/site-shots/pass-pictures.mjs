@@ -88,14 +88,17 @@ export async function shootPass(browser, base, { width, html, css }) {
 
 async function main(names) {
   const site = await startSite(0);
-  const browser = await loadPlaywright().chromium.launch();
   try {
-    for (const name of pickPictures(names)) {
-      await writeFile(path.join(DOCS_DIR, PICTURES[name].file), await shootPass(browser, `http://127.0.0.1:${site.port}/`, PICTURES[name]));
-      console.log(PICTURES[name].file);
+    const browser = await loadPlaywright().chromium.launch();
+    try {
+      for (const name of pickPictures(names)) {
+        await writeFile(path.join(DOCS_DIR, PICTURES[name].file), await shootPass(browser, `http://127.0.0.1:${site.port}/`, PICTURES[name]));
+        console.log(PICTURES[name].file);
+      }
+    } finally {
+      await browser.close();
     }
   } finally {
-    await browser.close();
     await site.stop();
   }
 }
