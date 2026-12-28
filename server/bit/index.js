@@ -87,20 +87,25 @@ const actions = createBitActions({ store, broadcast: broadcastSSE, publish, told
 
 let timer = null;
 let minutes = 0;
+let unread = false; // its file could not be read yet: the pages have asked in vain
+const tell = () => broadcastSSE('bit', Model.view(store.peek(), new Date()));
 // The hub took the page down on a refresh: every surface hears it.
-const heardOff = (off) => off && broadcastSSE('bit', Model.view(store.peek(), new Date()));
+const heardOff = (off) => off && tell();
 
 async function tick() {
   const model = store.peek();
+  if (!model) { unread = true; return; }
   // Bit and the AI switched off (settings.bitAi): it learns nothing and the hub hears nothing.
-  if (!model?.bit || current.hub.settings?.bitAi === false) return;
+  if (current.hub.settings?.bitAi === false) return;
+  if (unread) { unread = false; tell(); }
+  if (!model.bit) return;
   const now = new Date();
   const facts = readFacts(now.getTime());
   await store.remember((m) => Model.learn(m, facts, now));
   daily?.minute(facts, model, now).catch((e) => console.warn(`bit-daily: this minute failed: ${e.message}`));
   // Its traits show on its page too, while it is shown there: once after start, then each new one.
   publish.refreshTraits().then(heardOff, () => {});
-  numberSync.sync().then((changed) => changed && broadcastSSE('bit', Model.view(store.peek(), new Date())), () => {});
+  numberSync.sync().then((changed) => changed && tell(), () => {});
   if (facts.open || facts.active) {
     // A new day can be a new stage: every surface hears it.
     const out = await store.update((m) => Model.countDay(m, now));

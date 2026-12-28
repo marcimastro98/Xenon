@@ -2,7 +2,7 @@
 // told and when, and what its button does. Every number, title and program here is made up.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, existsSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
+import fs, { mkdtempSync, mkdirSync, rmSync, existsSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -433,6 +433,19 @@ test('a restart finds the day as it was left; a broken file starts again', async
   const broken = createDaysStore({ dataDir: join(file, '..') });
   await broken.ready();
   assert.deepEqual(broken.peek(), { v: 1, days: [], told: [] });
+});
+
+test('a file another program holds loses no day: it is read once it can be', async (t) => {
+  const { store, file, minutes } = rig(t);
+  await minutes(12);
+  await store.flush();
+  const again = createDaysStore({ dataDir: join(file, '..') });
+  const held = t.mock.method(fs.promises, 'readFile', async () => { throw Object.assign(new Error('held'), { code: 'EBUSY' }); });
+  await assert.rejects(again.ready(), { code: 'EBUSY' });
+  assert.equal(again.peek(), null);
+  held.mock.restore();
+  await again.ready();
+  assert.deepEqual(again.peek(), store.peek());
 });
 
 test('every count it may make is on its list', () => {

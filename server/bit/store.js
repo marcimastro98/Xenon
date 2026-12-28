@@ -8,8 +8,8 @@
 // whether this install is a founder is decided once, at that moment.
 
 const path = require('path');
-const fsp = require('fs').promises;
 const { writeFileAtomic } = require('../files/atomic-write.js');
+const { readOwn, setAside } = require('../files/own-file.js');
 const Model = require('./model.js');
 const Months = require('./months.js');
 
@@ -27,26 +27,29 @@ function createBitStore({ dataDir, warn = (_msg) => {}, now = () => new Date() }
   let broken = false;
 
   async function read() {
+    const text = await readOwn(file);
     try {
-      const m = Model.normalize(JSON.parse(await fsp.readFile(file, 'utf8')));
-      onDisk = true;
-      return m;
-    } catch (e) {
-      // An unreadable file is kept as bit.json.broken at the first write, never
-      // written over: a Bit is a thing somebody can be fond of.
-      if (e.code !== 'ENOENT') { broken = true; warn('bit: bit.json could not be read, a new egg waits'); }
-      return Model.normalize({ eggAt: now().toISOString() });
+      if (text !== null) {
+        const m = Model.normalize(JSON.parse(text));
+        onDisk = true;
+        return m;
+      }
+    } catch {
+      broken = true; // put aside at the first write, never written over: a Bit is a thing somebody can be fond of
+      warn('bit: bit.json could not be read, a new egg waits');
     }
+    return Model.normalize({ eggAt: now().toISOString() });
   }
 
+  // Rejects while another program holds the file: no egg for that, it is read the next time somebody asks.
   function ready() {
     if (model) return Promise.resolve(model);
-    if (!loading) loading = read().then((m) => { if (!model) model = m; return model; });
+    loading ??= read().then((m) => { model ??= m; return model; }, (e) => { loading = null; throw e; });
     return loading;
   }
 
   async function write(next) {
-    if (broken) { await fsp.rename(file, file + '.broken').catch(() => {}); broken = false; }
+    if (broken) { await setAside(file); broken = false; }
     dirty = false;
     await writeFileAtomic(file, JSON.stringify(next, null, 2) + '\n');
     onDisk = true;

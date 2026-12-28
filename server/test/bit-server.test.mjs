@@ -3,7 +3,7 @@
 // here is made up.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import fs, { mkdtempSync, readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -117,8 +117,29 @@ test('a broken file is kept aside, never written over', async (t) => {
   writeFileSync(join(dir, 'bit.json'), '{not json');
   const store = createBitStore({ dataDir: dir, warn: () => {} });
   await store.create(false);
-  assert.ok(existsSync(join(dir, 'bit.json.broken')));
+  const [aside] = readdirSync(dir).filter((name) => name.startsWith('bit.json.aside-'));
+  assert.equal(readFileSync(join(dir, aside), 'utf8'), '{not json');
   assert.equal(JSON.parse(readFileSync(join(dir, 'bit.json'), 'utf8')).bit, null);
+});
+
+test('a file another program holds is no broken one: nothing is written over it, no egg waits, and it is read once it can be', async (t) => {
+  const dir = tempDir(t);
+  const first = createBitStore({ dataDir: dir });
+  await first.create(false);
+  await createHatch({ store: first, scopedId: async () => 'id', post: hubSays(born), now: () => NOON }).hatch();
+  const kept = readFileSync(join(dir, 'bit.json'), 'utf8');
+  const warned = [];
+  const store = createBitStore({ dataDir: dir, warn: (msg) => warned.push(msg) });
+  const held = t.mock.method(fs.promises, 'readFile', async () => { throw Object.assign(new Error('held'), { code: 'EBUSY' }); });
+  await assert.rejects(store.create(true), { code: 'EBUSY' });
+  assert.equal(store.peek(), null);
+  const routes = createRoutes({ store, hatch: { hatch: async () => ({}) }, founder: async () => false });
+  let answer;
+  await routes['GET /api/bit']({}, {}, { json: (out) => { answer = out; } }, {});
+  assert.deepEqual(answer, { ok: false, error: 'read_failed' }, 'the page keeps what it has');
+  held.mock.restore();
+  assert.deepEqual([readFileSync(join(dir, 'bit.json'), 'utf8') === kept, readdirSync(dir), warned], [true, ['bit.json'], []]);
+  assert.equal((await store.ready()).bit.number, 1284);
 });
 
 test('the file read back is cleaned: broken item ids, bad seeds and names', () => {

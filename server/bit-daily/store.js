@@ -6,6 +6,7 @@
 const path = require('path');
 const fsp = require('fs').promises;
 const { writeFileAtomic } = require('../files/atomic-write.js');
+const { readOwn } = require('../files/own-file.js');
 const { normalizeDays, daysBetween } = require('./log.js');
 const { REMEMBER_DAYS } = require('./choose.js');
 const { KINDS } = require('./facts.js');
@@ -46,15 +47,21 @@ function createDaysStore({ dataDir, warn = (_msg) => {} }) {
   let writing = Promise.resolve();   // one write at a time: a deletion waits for it, or the file would come back
 
   async function read() {
-    try { return normalize(JSON.parse(await fsp.readFile(file, 'utf8'))); }
+    const text = await readOwn(file);
+    if (text === null) return normalize(null);
+    try { return normalize(JSON.parse(text)); }
     catch (e) {
-      if (e.code !== 'ENOENT') warn(`bit-daily: ${FILE} could not be read, the days start again: ${e.message}`);
+      warn(`bit-daily: ${FILE} could not be read, the days start again: ${e.message}`);
       return normalize(null);
     }
   }
 
+  // Rejects while another program holds the file: its days are not lost for that, it is read the next time somebody asks.
   async function ready() {
-    if (!state) { loading ??= read(); const first = await loading; state ??= first; }
+    if (state) return state;
+    loading ??= read().catch((e) => { loading = null; throw e; });
+    const first = await loading;
+    state ??= first;
     return state;
   }
 
