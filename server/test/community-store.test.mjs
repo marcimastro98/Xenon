@@ -169,8 +169,8 @@ test('an entry a pass opens shows the pass over its keys, only to whoever could 
 
 test('each key of a locked entry says its price and goes straight to what it says', () => {
   const from = (name) => { const at = js.indexOf(`function ${name}(`); return js.slice(at, js.indexOf('\n  }\n', at)); };
-  // The price is in the key: joining the month's, buying the entry's own Sparks.
-  assert.match(from('becomeSupporterButton'), /supportPlan: 'monthly' \}\);\s*return window\.SupporterPass\.key\(a, window\.SupporterPass\.monthly\(\)\);/);
+  // The price is in the key: joining says the year's and the month's, buying the entry's own Sparks.
+  assert.match(from('becomeSupporterButton'), /a\.dataset\.supportSource = source \|\| 'store-locked';\s*return window\.SupporterPass\.key\(a, window\.SupporterPass\.price\(\)\);/);
   assert.match(js, /const buyKey = \(entry, cls, label\) => window\.SupporterPass\.key\(importButton\(entry, cls, label, '', 'only'\), sparksPriceText\(entry\.sparks, true\)\);/);
   // "Buy just this one" opens the purchase, "I have a code" the field: neither stops at the pass again.
   const locked = from('appendLockedButtons');

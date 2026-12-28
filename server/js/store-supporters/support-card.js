@@ -122,7 +122,7 @@
     body.append(P.pass('offer'), P.gets('app-ask'));
     body.after(waysOn([
       // The support sheet (support-sheet.js) says what joining gets first; the page itself without it.
-      [t('trial_support', 'Become a supporter'), P.monthly(), () => { close(); if (window.SupportSheet) window.SupportSheet.open('app-ask', { plan: 'monthly' }); else open(supportLink('monthly')); }],
+      [t('trial_support', 'Become a supporter'), P.price(), () => { close(); if (window.SupportSheet) window.SupportSheet.open('app-ask'); else open(supportLink('monthly')); }],
       [t('support_plan_once_cta', 'Give once'), t('support_plan_once_price', '5 or 25\u00a0USD'), () => { open(supportLink('once')); close(); }],
     ]));
 

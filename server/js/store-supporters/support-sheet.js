@@ -242,16 +242,11 @@
     open(link.dataset.supportSource, { plan: link.dataset.supportPlan, from: link });
   }, true);
 
-  // Every price as the sheet writes it, for a card that names them; null without the constants.
-  function prices() {
-    const c = consts();
-    return c?.SUPPORT_PRICES ? priceTexts(c.SUPPORT_PRICES, langCode()) : null;
-  }
-
   // Settings > Support: the prices from the same constant (data-support-price), the pass and what it
   // opens. A PC that keeps a code is thanked, not told again that Xenon is free.
   async function paintSettings() {
-    const p = prices();
+    const c = consts();
+    const p = c?.SUPPORT_PRICES && priceTexts(c.SUPPORT_PRICES, langCode());
     if (p) document.querySelectorAll('[data-support-price]').forEach((b) => { b.textContent = b.dataset.supportPrice === 'yearly' ? p.year : p.month; });
     const host = document.getElementById('settings-support-offer');
     const P = window.SupporterPass;
@@ -262,5 +257,5 @@
     title.textContent = t(title.dataset.i18n);
   }
 
-  window.SupportSheet = Object.freeze({ open, close, prices, paintSettings, isOpen: () => !!current });
+  window.SupportSheet = Object.freeze({ open, close, paintSettings, isOpen: () => !!current });
 })();

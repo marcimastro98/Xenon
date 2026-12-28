@@ -46,7 +46,7 @@
     const card = M.card(o.item);
     const nameId = 'buy-name-' + Math.random().toString(36).slice(2, 9);
     const store = window.SparksStore;
-    const plan = { n: store ? store.MONTHLY : 300, usd: store ? store.MEMBER_USD : 5 };
+    const plan = { n: store ? store.MONTHLY : 300, price: window.SupporterPass.price() };
     const stop = new AbortController();
     const on = (node, type, fn) => node.addEventListener(type, fn, { signal: stop.signal });
 

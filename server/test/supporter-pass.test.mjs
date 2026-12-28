@@ -63,7 +63,7 @@ const CORE = { constants: require('../../packages/core/src/constants.js'), forma
 function load({ bitOn = true, bit = null, catalog = null, lang = 'en', core = CORE } = {}) {
   const { document } = makeDom();
   const window = {
-    t: (key) => ({ pass_name: 'Supporter pass', mybit_number: 'No. {n}', support_sheet_per_month: '{price} a month' }[key] || key),
+    t: (key) => ({ pass_name: 'Supporter pass', mybit_number: 'No. {n}', support_sheet_either: '{year} a year or {month} a month' }[key] || key),
     Xenon: core,
     BitAiSwitch: { isOn: () => bitOn },
     BitApp: {
@@ -155,11 +155,11 @@ test('every place that asks draws this pass', () => {
 test('a key says what it does, with its price or its terms small under it', () => {
   const { P, document } = load();
   const button = (text) => Object.assign(document.createElement('button'), { textContent: text });
-  const join = P.key(button('Become a supporter'), P.monthly());
+  const join = P.key(button('Become a supporter'), P.price());
   assert.equal(join.className, 'spass-key');
-  assert.equal(join.querySelector('small').textContent, '5\u00a0USD a month', 'from the one constant, written like every other amount');
+  assert.equal(join.querySelector('small').textContent, '50\u00a0USD a year or 5\u00a0USD a month', 'the year first, from the one constant, written like every other amount');
   assert.equal(P.key(button('I have a code')).querySelector('small'), null, 'nothing to say, nothing under it');
-  assert.equal(load({ core: {} }).P.monthly(), '', 'a page without the prices names none');
+  assert.equal(load({ core: {} }).P.price(), '', 'a page without the prices names none');
 });
 
 test('the code form of a locked tile: a field with its label, the key that saves, the way back', () => {

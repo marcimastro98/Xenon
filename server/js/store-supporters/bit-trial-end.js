@@ -42,24 +42,24 @@
     catch { return new Date(ms).toLocaleDateString(); }
   }
 
-  // The support sheet (support-sheet.js) first, on the monthly plan these keys name; the hub's page when this page has none.
+  // The support sheet (support-sheet.js) first; the hub's page when this page has none.
   function openSupport(source) {
-    if (window.SupportSheet) { window.SupportSheet.open(source, { plan: 'monthly' }); return; }
+    if (window.SupportSheet) { window.SupportSheet.open(source); return; }
     const c = window.Xenon && window.Xenon.constants;
     if (!c || typeof c.supportUrl !== 'function') return;
     try { window.open(c.supportUrl(source), '_blank', 'noopener,noreferrer'); } catch { /* popup blocked */ }
   }
 
-  // "5 USD a month, 300 Sparks..." from the Store's own numbers; '' without the Store.
+  // "50 USD a year or 5 USD a month, with 300 Sparks...", the Sparks from the Store's own number; '' without the Store.
   function offerLine() {
     const plan = window.SparksStore;
-    if (!plan || !plan.MEMBER_USD || !plan.MONTHLY) return '';
-    return t('bit_trial_end_line').replace('{usd}', String(plan.MEMBER_USD)).replace('{n}', String(plan.MONTHLY));
+    if (!plan || !plan.MONTHLY) return '';
+    return t('bit_trial_end_line').replace('{price}', window.SupporterPass.price()).replace('{n}', String(plan.MONTHLY));
   }
 
   // The ended trial, built once per chat copy beside the usual words, which stay in the page for
   // whoever gets Sparks some other way: the supporter pass (components/SupporterPass), then the
-  // supporter month and Sparks, each with its price in its key.
+  // membership and Sparks, each with its price in its key.
   function endBlock() {
     const words = el('div', 'bit-nokey-words');
     words.dataset.bitTrialEnd = '';
@@ -137,7 +137,7 @@
       title: t('bit_trial_remind_title').replace('{date}', dateText(s.welcomeUntil * 1000)),
       message: t('bit_trial_remind_body').replace('{n}', String((plan && plan.MONTHLY) || '')),
       duration: 10000,
-      actions: [{ label: t('trial_support'), terms: window.SupporterPass.monthly(), primary: true, onClick: () => openSupport('welcome-remind') }],
+      actions: [{ label: t('trial_support'), terms: window.SupporterPass.price(), primary: true, onClick: () => openSupport('welcome-remind') }],
     });
   }
 

@@ -148,9 +148,9 @@ test('the card speaks plainly, with no em dashes', () => {
   assert.ok(checked >= 110, 'every card string was checked, in every language');
 });
 
-test('monthly is the offer, one-off is the alternative', () => {
+test('the membership is the offer, one-off is the alternative', () => {
   assert.ok(CARD.indexOf("t('trial_support'") > 0 && CARD.indexOf("t('trial_support'") < CARD.indexOf("t('support_plan_once_cta'"),
-    'the monthly button comes first');
+    'the key to join comes first');
   assert.match(CARD, /open\(supportLink\('monthly'\)\)/, 'and it opens the membership page');
   assert.match(CARD, /plan === 'once' \? BMC : BMC \+ '\/membership'/,
     'which is also where the fallback goes when the shared module is missing');
@@ -161,7 +161,7 @@ test('the card is loaded, styled, and every string exists in all eleven language
   assert.match(HTML, /<script src="js\/store-supporters\/support-card\.js"><\/script>/);
   assert.match(HTML, /components\/SupportAsk\/SupportAsk\.css/);
   for (const key of ['support_ask_title', 'support_letter_text',
-    'trial_support', 'support_sheet_per_month', 'support_plan_once_cta', 'support_plan_once_price', 'support_ask_already',
+    'trial_support', 'support_sheet_either', 'support_plan_once_cta', 'support_plan_once_price', 'support_ask_already',
     'support_thanks_title', 'support_thanks_msg']) {
     const found = new Set();
     let current = null;
@@ -237,7 +237,7 @@ test('the opened card carries the pass, what it gives, two keys and the way out'
   assert.equal(card.querySelectorAll('.spass.is-offer').length, 1, 'the pass every invitation shows');
   assert.deepEqual(card.querySelectorAll('.spass-gets li').map((li) => li.textContent),
     ['support_sheet_perk_widgets', 'support_sheet_perk_store', 'support_perk_sparks'], 'three things, not a sentence about them');
-  assert.deepEqual(keys.map((b) => b.textContent), ['trial_supportsupport_sheet_per_month', 'support_plan_once_ctasupport_plan_once_price'], 'each with its price in it');
+  assert.deepEqual(keys.map((b) => b.textContent), ['trial_supportsupport_sheet_either', 'support_plan_once_ctasupport_plan_once_price'], 'each with its price in it');
   assert.deepEqual(keys.map((b) => b.classList.contains('is-main')), [true, false], 'every month is the main one');
   assert.deepEqual(foot.children.map((b) => b.className), ['bm-off']);
   assert.equal(quiet, 'bm_not_now', 'an offer is closed with "Not now", never with "OK"');

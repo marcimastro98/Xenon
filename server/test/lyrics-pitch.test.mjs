@@ -15,7 +15,7 @@ const Xenon = { constants: core('../../packages/core/src/constants.js'), format:
 
 function draw(state = {}, words = {}) {
   const { document } = makeDom();
-  const window = { Xenon, t: (k) => ({ support_sheet_per_month: '{price} al mese' }[k] ?? k) };
+  const window = { Xenon, t: (k) => ({ support_sheet_either: '{year} l’anno o {month} al mese' }[k] ?? k) };
   vm.runInNewContext(read('js/store-supporters/supporter-pass.js'), { window, document, Intl, lang: 'it' });
   vm.runInNewContext(read('js/store-supporters/lyrics-pitch.js'), { window });
   const pressed = [];
@@ -35,7 +35,7 @@ test('who never had the free week sees it first, its terms inside the key, and j
   const { box, keys, pressed } = draw({ trialAvailable: true });
   assert.deepEqual(keys.map((k) => [k.tag, k.className]), [['button', 'lyw-btn is-big spass-key'], ['a', 'lyw-btn spass-key'], ['button', 'lyw-btn is-ghost']]);
   assert.equal(keys[0].querySelector('small').textContent, 'Senza carta, finisce da sola');
-  assert.equal(keys[1].querySelector('small').textContent, '5\u00a0USD al mese', 'joining says its price wherever it stands');
+  assert.equal(keys[1].querySelector('small').textContent, '50\u00a0USD l’anno o 5\u00a0USD al mese', 'joining says its price wherever it stands');
   assert.equal(box.querySelector('.lyw-note'), null, 'nothing more to read');
   keys.filter((k) => k.tag === 'button').forEach((k) => k.click());
   assert.deepEqual(pressed, ['week', 'form']);
@@ -44,10 +44,10 @@ test('who never had the free week sees it first, its terms inside the key, and j
 test('with the week already had, joining is the one main key', () => {
   const { keys, box } = draw({ trialUsed: true });
   assert.deepEqual(keys.map((k) => k.className), ['lyw-btn is-big spass-key', 'lyw-btn is-ghost']);
-  assert.equal(keys[0].querySelector('small').textContent, '5\u00a0USD al mese', 'with its price inside');
+  assert.equal(keys[0].querySelector('small').textContent, '50\u00a0USD l’anno o 5\u00a0USD al mese', 'with its price inside');
   assert.equal(keys[0].href, 'https://hub.example/go/support?s=lyrics');
   assert.equal(keys[0].dataset.supportSource, 'lyrics', 'the support sheet opens first');
-  assert.equal(keys[0].dataset.supportPlan, 'monthly', 'on the plan the key names');
+  assert.equal(keys[0].dataset.supportPlan, undefined, 'on the yearly plan, the one it picks by itself');
   assert.equal(keys[0].rel, 'noopener noreferrer');
   assert.match(box.querySelector('.lyw-note').textContent, /settimana di prova/);
 });

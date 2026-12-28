@@ -54,7 +54,6 @@
   function outLink(node, href) {
     node.href = href; node.target = '_blank'; node.rel = 'noopener noreferrer';
     node.dataset.supportSource = 'store-unlock';
-    node.dataset.supportPlan = 'monthly';   // the price its words name
     return node;
   }
 
@@ -144,7 +143,7 @@
     o.buy.className = 'buy-main';
     o.more.className = 'buy-main';
     const moreTerms = window.SupporterPass.key(o.more, ' ').lastChild;
-    const joinNote = fill(t('sparks_sheet_join_note', '{n} Sparks every month, {usd} USD a month'), plan);
+    const joinNote = fill(t('sparks_sheet_join_note', '{price}, with {n} Sparks every month'), plan);
     const joinAlt = outLink(altRow('a', joinWord(), joinNote), o.joinHref);
     const block = el('div', 'buy-block');
     block.append(price.row, left, gets, tick, need, o.buy, o.more, joinAlt);
@@ -156,7 +155,7 @@
     const P = window.SupporterPass;
     const trial = P.key(button('buy-main', t('trial_try_btn', 'Try 7 days free')), t('trial_try_terms', 'No card, it ends by itself'));
     on(trial, 'click', () => { if (window.TrialPass) window.TrialPass.openTry(); });
-    const join = outLink(P.key(el('a', 'buy-main', joinWord()), P.monthly()), o.joinHref);
+    const join = outLink(P.key(el('a', 'buy-main', joinWord()), P.price()), o.joinHref);
     const only = altRow('button', t('sparks_sheet_only', 'Buy just this one'), price.text + ' (' + M.usd(o.price) + ')', spark('buy-alt-spark', { still: true }));
     const block = el('div', 'buy-block');
     block.append(

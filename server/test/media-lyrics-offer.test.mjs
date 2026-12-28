@@ -13,8 +13,8 @@ function load({ feature = { ok: true, unlocked: false, passTrialAvailable: true 
   const opened = [];
   const window = {
     __xenonRemote: remote,
-    SupporterPass: { monthly: () => '5 USD a month' },
-    SupportSheet: { open: (source, opts) => opened.push([source, opts.plan]) },
+    SupporterPass: { price: () => '50 USD a year or 5 USD a month' },
+    SupportSheet: { open: (...args) => opened.push(args) },
     XenonToast: { show: (x) => toasts.push(x) },
     t: (k) => k,
   };
@@ -43,9 +43,9 @@ test('the third open offers the free week, once', async () => {
 test('once the week is used, the key is joining, with its price', async () => {
   const { offer, toasts, opened } = load({ feature: { ok: true, unlocked: false, passTrialAvailable: false } });
   for (let i = 0; i < 3; i++) await offer();
-  assert.deepEqual([toasts[0].actions[0].label, toasts[0].actions[0].terms], ['trial_support', '5 USD a month']);
+  assert.deepEqual([toasts[0].actions[0].label, toasts[0].actions[0].terms], ['trial_support', '50 USD a year or 5 USD a month']);
   toasts[0].actions[0].onClick();
-  assert.deepEqual(opened, [['lyrics-offer', 'monthly']], 'the sheet opens on the plan the key names');
+  assert.deepEqual(opened, [['lyrics-offer']], 'the sheet opens on the yearly plan, the one it picks by itself');
 });
 
 test('no offer to a supporter, a saved code, a paired device or an answer that failed', async () => {

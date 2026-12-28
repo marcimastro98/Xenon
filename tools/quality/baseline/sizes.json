@@ -92,7 +92,7 @@
     "server/js/settings/settings.js": 843,
     "server/js/smart-home/smart-home.js": 370,
     "server/js/spotlight/spotlight.js": 869,
-    "server/js/store-supporters/trial-pass-ui.js": 402,
+    "server/js/store-supporters/trial-pass-ui.js": 401,
     "server/js/store-supporters/xenon-credits.js": 409,
     "server/js/streaming-page/streaming-page.js": 660,
     "server/js/streaming/twitchwatch-widget.js": 967,

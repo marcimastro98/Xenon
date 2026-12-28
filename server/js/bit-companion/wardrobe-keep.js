@@ -103,11 +103,11 @@
   function joinLink(ctx, source = SOURCE) {
     const c = window.Xenon?.constants;
     if (typeof c?.supportUrl !== 'function') return null;
-    const a = window.SupporterPass.key(makeEl('a', 'broom-btn is-main', ctx.say('trial_support')), window.SupporterPass.monthly());
+    const a = window.SupporterPass.key(makeEl('a', 'broom-btn is-main', ctx.say('trial_support')), window.SupporterPass.price());
     a.href = c.supportUrl(source);
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    Object.assign(a.dataset, { supportSource: source, supportPlan: 'monthly' }); // the support sheet opens first (support-sheet.js)
+    a.dataset.supportSource = source; // the support sheet opens first (support-sheet.js)
     return a;
   }
 

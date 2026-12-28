@@ -145,7 +145,7 @@
       title: t('layout_widget_lyrics'),
       message: t('lyrics_offer_line'),
       actions: [{
-        label: t(trial ? 'trial_try_btn' : 'trial_support'), terms: trial ? t('trial_try_terms') : window.SupporterPass.monthly(),
+        label: t(trial ? 'trial_try_btn' : 'trial_support'), terms: trial ? t('trial_try_terms') : window.SupporterPass.price(),
         primary: true, onClick: () => (trial ? openTrial() : openSupport()),
       }],
     });
@@ -155,7 +155,7 @@
     else window.open(window.Xenon.constants.trialUrl(typeof uiLangCode === 'function' ? uiLangCode() : ''), '_blank', 'noopener,noreferrer');
   }
   function openSupport() {
-    if (window.SupportSheet) window.SupportSheet.open('lyrics-offer', { plan: 'monthly' });
+    if (window.SupportSheet) window.SupportSheet.open('lyrics-offer');
     else window.open(window.Xenon.constants.supportUrl('lyrics-offer'), '_blank', 'noopener,noreferrer');
   }
 

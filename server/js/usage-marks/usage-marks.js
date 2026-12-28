@@ -222,14 +222,13 @@
     }, OFFER_STAYS_MS);
   }
 
-  function drawOffer(card, prices) {
+  function drawOffer(card, price) {
     const { el, button } = card;
     card.reset(LOOK);
     card.root.setAttribute('role', 'dialog');
     headOf(card, card.tr('bm_thanks'), t('support_sheet_lead', 'Xenon stays free. Supporters get:'));
     const body = el('div', 'bm-body');
     body.append(window.SupporterPass.pass('offer'), window.SupporterPass.gets(OFFER));
-    const price = t('checkin_offer_price', '{month} a month or {year} a year').replace(/\{(month|year)\}/g, (_m, k) => prices[k]);
     const go = (open) => () => { closeCard(card); open(); };
     const ways = window.XenonSupportAsk.waysOn([
       [t('trial_try_btn', 'Try 7 days free'), t('trial_try_terms', 'No card, it ends by itself'), go(() => window.TrialPass.openTry(OFFER))],
@@ -244,13 +243,13 @@
 
   async function offerSupport(card) {
     const ask = window.XenonSupportAsk;
-    const prices = window.SupportSheet?.prices();
-    if (!ask || !prices || !window.TrialPass || !window.SupporterPass) return;
+    const price = window.SupporterPass?.price();
+    if (!ask || !price || !window.TrialPass || !window.SupportSheet) return;
     const [may, week] = await Promise.all([ask.mayAsk(), window.TrialPass.available()]);
     if (!may || !week || !card.root.isConnected) return;
     card.hold();
     ask.remember();
-    drawOffer(card, prices);
+    drawOffer(card, price);
   }
 
   async function offerUses(card) {

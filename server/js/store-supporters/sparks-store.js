@@ -15,8 +15,6 @@
   // Sparks each supporter month includes (the hub's AI_INCLUDED_CREDITS), as
   // the offer lines say it.
   const MONTHLY = 300;
-  // The monthly membership on Buy Me a Coffee, in US dollars.
-  const MEMBER_USD = 5;
   // Where a refund is asked for: the seller's address, as the privacy page gives it.
   const SALES_MAIL = 'support@xenon-app.com';
   // A Store entry Sparks open: priced, and not a limited edition (never sold).
@@ -115,8 +113,8 @@
     go.href = ctx.supportHref('sparks-shop');
     go.target = '_blank';
     go.rel = 'noopener noreferrer';
-    Object.assign(go.dataset, { supportSource: 'sparks-shop', supportPlan: 'monthly' });   // the support sheet opens first (support-sheet.js), on the price the key names
-    card.appendChild(window.SupporterPass.key(go, window.SupporterPass.monthly()));
+    go.dataset.supportSource = 'sparks-shop';   // the support sheet opens first (support-sheet.js)
+    card.appendChild(window.SupporterPass.key(go, window.SupporterPass.price()));
     return box;
   }
 
@@ -243,5 +241,5 @@
     }
   }
 
-  window.SparksStore = { render, soldForSparks, openBit, MAKER_URL, MONTHLY, MEMBER_USD };
+  window.SparksStore = { render, soldForSparks, openBit, MAKER_URL, MONTHLY };
 })();

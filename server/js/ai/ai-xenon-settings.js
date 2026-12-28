@@ -112,7 +112,7 @@
     const link = $id('xai-support');
     if (link) link.href = SUPPORT_URL;
     const price = $id('xai-support-price');
-    if (price) price.textContent = window.SupporterPass.monthly();
+    if (price) price.textContent = window.SupporterPass.price();
     // Whoever has none sees the pass beside the words (js/store-supporters/supporter-pass.js).
     const row = $id('xai-offer');
     const pass = row.querySelector('.spass');

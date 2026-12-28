@@ -22,13 +22,13 @@ const onlyThanks = (r, why) => {
 };
 
 test('"Yes, I use it" says what a supporter gets, with the free week first and the price', async () => {
-  const r = await useful({ words: { checkin_offer_price: '{month} a month or {year} a year' } });
+  const r = await useful({ words: { support_sheet_either: '{year} a year or {month} a month' } });
   assert.equal(r.document.querySelector('.bm-title').textContent, 'bm_thanks');
   assert.equal(r.document.querySelector('.bm-line').textContent, 'T:support_sheet_lead');
   assert.equal(r.buttons('.bm-card .spass.is-offer').length, 1, 'the pass every invitation shows');
   assert.deepEqual([...r.buttons('.spass-gets li')].map((li) => li.textContent),
     ['T:support_sheet_perk_widgets', 'T:support_sheet_perk_store', 'T:support_perk_sparks']);
-  assert.deepEqual(labels(r), [WEEK + 'T:trial_try_terms', JOIN + '5\u00a0USD a month or 50\u00a0USD a year'], 'the prices come from the one constant');
+  assert.deepEqual(labels(r), [WEEK + 'T:trial_try_terms', JOIN + '50\u00a0USD a year or 5\u00a0USD a month'], 'the prices come from the one constant, the year first');
   assert.ok(r.buttons('.bm-answer')[0].classList.contains('is-main'));
   assert.equal(r.root().getAttribute('aria-label'), 'bm_thanks', 'named after what it says now');
   assert.deepEqual(r.posts.find(([u]) => u === '/api/checkin/answer')[1], { reason: 'useful' }, 'the answer is still sent');

@@ -35,10 +35,9 @@
       const join = h.el('a', s.trialAvailable ? 'lyw-btn' : 'lyw-btn is-big', h.tr('devclean_join', 'Diventa sostenitore'));
       join.href = s.supportUrl;
       join.dataset.supportSource = 'lyrics';
-      join.dataset.supportPlan = 'monthly';
       join.target = '_blank';
       join.rel = 'noopener noreferrer';
-      keys.appendChild(P.key(join, P.monthly()));
+      keys.appendChild(P.key(join, P.price()));
     }
     keys.appendChild(h.btn('lyw-btn is-ghost', s.codeSaved ? h.tr('devclean_code_change', 'Usa un altro codice')
       : h.tr('gallery_have_code', 'Ho già un codice'), s.onOpenForm, s.unlocking));

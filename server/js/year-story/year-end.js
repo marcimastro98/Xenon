@@ -81,11 +81,11 @@
       if (saved) { ask.append(el('p', 'ys-kept', say('year_supporter'))); return; }
       const goal = await window.XenonSupportGoal?.load();
       if (signal.aborted) return;
-      const go = window.SupporterPass.key(el('button', 'ys-key is-main', say('trial_support')), window.SupporterPass.monthly());
+      const go = window.SupporterPass.key(el('button', 'ys-key is-main', say('trial_support')), window.SupporterPass.price());
       go.type = 'button';
       go.addEventListener('click', () => {
         leave();
-        window.SupportSheet?.open(SOURCE, { plan: 'monthly' });
+        window.SupportSheet?.open(SOURCE);
       }, { signal });
       const count = el('div', 'ys-goal', el('p', 'support-goal-line'), el('progress'));
       window.XenonSupportGoal?.render(count, goal || null);

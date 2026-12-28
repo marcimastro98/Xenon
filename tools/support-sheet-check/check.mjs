@@ -224,7 +224,7 @@ const FLOWS = {
     await page.evaluate(() => { window.openSettings('support'); });
     await page.waitForTimeout(300);
     const prices = await page.evaluate(() => [...document.querySelectorAll('[data-support-price]')].map((b) => b.textContent.replace(/\s/g, ' ')));
-    check('monthly and yearly tiles', prices.join('|') === '5 USD|50 USD', prices.join('|'));
+    check('the yearly tile, then the monthly one', prices.join('|') === '50 USD|5 USD', prices.join('|'));
     await page.locator('.support-plan[data-support-plan="yearly"]').click();
     await page.waitForSelector('.support-sheet', { timeout: 3000 });
     check('the yearly tile opens the sheet on yearly with its label', (await go(page).getAttribute('href')) === HUB + '?s=settings-year&p=yearly');

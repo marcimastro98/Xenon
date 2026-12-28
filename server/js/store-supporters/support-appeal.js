@@ -89,10 +89,10 @@
   function buildActions(a) {
     const actions = el('div', 'discord-invite-actions');
     const P = window.SupporterPass;
-    const monthly = P.key(el('button', 'discord-invite-join', t('trial_support', 'Become a supporter')), P.monthly());
-    monthly.type = 'button';
+    const join = P.key(el('button', 'discord-invite-join', t('trial_support', 'Become a supporter')), P.price());
+    join.type = 'button';
     // The support sheet (support-sheet.js) says what joining gets first; the page itself without it.
-    monthly.addEventListener('click', () => { remember(); hide(); if (window.SupportSheet) window.SupportSheet.open('app-appeal', { plan: 'monthly' }); else open(supportLink('monthly')); });
+    join.addEventListener('click', () => { remember(); hide(); if (window.SupportSheet) window.SupportSheet.open('app-appeal'); else open(supportLink('monthly')); });
 
     const once = P.key(el('button', 'discord-invite-dismiss', t('support_plan_once_cta', 'Give once')), t('support_plan_once_price', '5 or 25\u00a0USD'));
     once.type = 'button';
@@ -105,7 +105,7 @@
     const already = el('button', 'support-appeal-already', t('support_ask_already', 'I already support Xenon'));
     already.type = 'button';
     already.addEventListener('click', () => { silence(); hide(); a.thankSupporter(); });
-    actions.append(monthly, once, later, already);
+    actions.append(join, once, later, already);
     return actions;
   }
 

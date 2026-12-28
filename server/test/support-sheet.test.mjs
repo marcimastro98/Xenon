@@ -99,35 +99,48 @@ test('"Try 7 days free" is offered only when TrialPass says this install may hav
 
 test('every link to the membership carries its label for the sheet and keeps its own href', () => {
   const links = [
-    ['js/community-gallery/community-gallery.js', /a\.href = supportHref\(source \|\| 'store-locked'\);[^\n]*\n\s*Object\.assign\(a\.dataset, \{ supportSource: source \|\| 'store-locked', supportPlan: 'monthly' \}\);/],
-    ['js/presets/preset-share.js', /joinLink\.href = consts[\s\S]{0,300}Object\.assign\(joinLink\.dataset, \{ supportSource: 'store-unlock', supportPlan: 'monthly' \}\);/],
-    ['js/store-catalog/buy-sheet-parts.js', /node\.href = href;[^\n]*\n\s*node\.dataset\.supportSource = 'store-unlock';\s*node\.dataset\.supportPlan = 'monthly';/],
-    ['js/store-supporters/lyrics-pitch.js', /join\.href = s\.supportUrl;\s*join\.dataset\.supportSource = 'lyrics';\s*join\.dataset\.supportPlan = 'monthly';/],
+    ['js/community-gallery/community-gallery.js', /a\.href = supportHref\(source \|\| 'store-locked'\);[^\n]*\n\s*a\.dataset\.supportSource = source \|\| 'store-locked';/],
+    ['js/presets/preset-share.js', /joinLink\.href = consts[\s\S]{0,300}joinLink\.dataset\.supportSource = 'store-unlock';/],
+    ['js/store-catalog/buy-sheet-parts.js', /node\.href = href;[^\n]*\n\s*node\.dataset\.supportSource = 'store-unlock';/],
+    ['js/store-supporters/lyrics-pitch.js', /join\.href = s\.supportUrl;\s*join\.dataset\.supportSource = 'lyrics';/],
     ['js/media/lyrics-widget.js', /supportUrl: supportHref\('lyrics'\),/],
     ['js/media/lyrics-widget.js', /keep\.href = supportHref\('lyrics-trial'\); keep\.dataset\.supportSource = 'lyrics-trial';/],
-    ['js/store-supporters/devclean-pitch.js', /join\.href = s\.supportUrl;\s*join\.dataset\.supportSource = 'devclean';\s*join\.dataset\.supportPlan = 'monthly';/],
-    ['js/store-supporters/sparks-store.js', /go\.href = ctx\.supportHref\('sparks-shop'\);[\s\S]{0,120}Object\.assign\(go\.dataset, \{ supportSource: 'sparks-shop', supportPlan: 'monthly' \}\);/],
-    ['js/bit-companion/wardrobe-keep.js', /a\.href = c\.supportUrl\(source\);[\s\S]{0,120}Object\.assign\(a\.dataset, \{ supportSource: source, supportPlan: 'monthly' \}\);/],
+    ['js/store-supporters/devclean-pitch.js', /join\.href = s\.supportUrl;\s*join\.dataset\.supportSource = 'devclean';/],
+    ['js/store-supporters/sparks-store.js', /go\.href = ctx\.supportHref\('sparks-shop'\);[\s\S]{0,120}go\.dataset\.supportSource = 'sparks-shop';/],
+    ['js/bit-companion/wardrobe-keep.js', /a\.href = c\.supportUrl\(source\);[\s\S]{0,120}a\.dataset\.supportSource = source;/],
   ];
   for (const [file, re] of links) assert.match(read(file), re, file);
   const html = read('index.html');
   assert.match(html, /href="https:\/\/xenon-supporter-hub\.xenonedge\.workers\.dev\/go\/support\?s=settings" data-support-source="settings" data-support-plan="monthly"/);
   assert.match(html, /\?s=settings-year&amp;p=yearly" data-support-source="settings-year" data-support-plan="yearly"/);
-  assert.match(html, /id="xai-support" href="[^"]*\?s=ai" data-support-source="ai" data-support-plan="monthly"/);
+  assert.match(html, /id="xai-support" href="[^"]*\?s=ai" data-support-source="ai" target=/);
   assert.match(html, /<a class="support-plan" href="[^"]*\?s=settings&amp;p=once" target/, 'the one-time tile stays a direct link');
 });
 
 test('every button that asked to join opens the sheet first, the page without it', () => {
   const buttons = [
-    ['js/store-supporters/support-card.js', /if \(window\.SupportSheet\) window\.SupportSheet\.open\('app-ask', \{ plan: 'monthly' \}\); else open\(supportLink\('monthly'\)\);/],
-    ['js/store-supporters/support-appeal.js', /if \(window\.SupportSheet\) window\.SupportSheet\.open\('app-appeal', \{ plan: 'monthly' \}\); else open\(supportLink\('monthly'\)\);/],
-    ['js/store-supporters/bit-trial-end.js', /if \(window\.SupportSheet\) \{ window\.SupportSheet\.open\(source, \{ plan: 'monthly' \}\); return; \}/],
-    ['js/store-supporters/trial-pass-ui.js', /window\.SupportSheet \? window\.SupportSheet\.open\(source, \{ plan: 'monthly' \}\) : openLink\(supportUrl\(source\)\)/],
+    ['js/store-supporters/support-card.js', /if \(window\.SupportSheet\) window\.SupportSheet\.open\('app-ask'\); else open\(supportLink\('monthly'\)\);/],
+    ['js/store-supporters/support-appeal.js', /if \(window\.SupportSheet\) window\.SupportSheet\.open\('app-appeal'\); else open\(supportLink\('monthly'\)\);/],
+    ['js/store-supporters/bit-trial-end.js', /if \(window\.SupportSheet\) \{ window\.SupportSheet\.open\(source\); return; \}/],
+    ['js/store-supporters/trial-pass-ui.js', /window\.SupportSheet \? window\.SupportSheet\.open\(source\) : openLink\(supportUrl\(source\)\)/],
     ['js/ai/client-actions.js', /case 'open_support_sheet':\s*if \(window\.SupportSheet\) SupportSheet\.open\('bit'\);/],
   ];
   for (const [file, re] of buttons) assert.match(read(file), re, file);
   // The one-time tips stay direct: they are not the membership the sheet sells.
   assert.match(read('js/store-supporters/support-card.js'), /\[t\('support_plan_once_cta', [^)]*\), t\('support_plan_once_price', [^)]*\), \(\) => \{ open\(supportLink\('once'\)\); close\(\); \}\],/);
+});
+
+// The yearly plan is what every invitation leads with. The one place that asks for monthly is the
+// monthly tile of Settings, which says its price and nothing else.
+test('no invitation opens the sheet on the monthly plan', () => {
+  const dir = path.join(here, '..', 'js');
+  const asks = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'))
+    .filter((f) => /plan: 'monthly'|supportPlan: 'monthly'|supportPlan = 'monthly'/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
+  assert.deepEqual(asks, []);
+  assert.deepEqual([...read('index.html').matchAll(/data-support-source="([a-z-]+)" data-support-plan="monthly"/g)].map((m) => m[1]), ['settings']);
+  for (const [code, line] of textsOf('support_sheet_either')) {
+    assert.ok(line.indexOf('{year}') >= 0 && line.indexOf('{year}') < line.indexOf('{month}'), code + ': ' + line);
+  }
 });
 
 test('no file opens the membership on its own any more', () => {

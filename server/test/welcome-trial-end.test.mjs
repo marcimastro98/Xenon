@@ -108,10 +108,10 @@ function load({ state, now = Date.now(), stored = '', withStore = true }) {
   ctx.window.SupporterPass = {
     icon: () => 'data:image/svg+xml,pass',
     pass: (kind) => Object.assign(new El('div'), { className: 'spass is-' + kind, textContent: ctx.bit || '' }),
-    monthly: () => '5 USD a month',
+    price: () => '50 USD a year or 5 USD a month',
     key: (node, terms) => { if (terms) node.append(Object.assign(new El('small'), { textContent: terms })); return node; },
   };
-  if (withStore) ctx.window.SparksStore = { MEMBER_USD: 5, MONTHLY: 300 };
+  if (withStore) ctx.window.SparksStore = { MONTHLY: 300 };
   vm.createContext(ctx);
   vm.runInContext(read('../js/store-supporters/bit-trial-end.js'), ctx);
   return { api: ctx.window.BitTrialEnd, card, words, opened, toasts, storage, ctx, fire: () => onChange(state), hatch: (name) => { ctx.bit = name; heard['xenon-bit'](); } };
@@ -137,7 +137,7 @@ test('in the last days one toast says when it ends and links the offer', () => {
   assert.equal(s.toasts.length, 1, 'once a day');
   assert.equal(s.toasts[0].title, '[bit_trial_remind_title]');
   assert.equal(s.toasts[0].iconUrl, 'data:image/svg+xml,pass', 'with the pass as its picture');
-  assert.equal(s.toasts[0].actions[0].terms, '5 USD a month', 'the key says its price');
+  assert.equal(s.toasts[0].actions[0].terms, '50 USD a year or 5 USD a month', 'the key says its price');
   s.toasts[0].actions[0].onClick();
   assert.deepEqual(s.opened, ['https://hub.example/go/support?s=welcome-remind']);
 });
@@ -166,7 +166,7 @@ test('an ended trial turns the card into the supporter offer', () => {
   const [join, sparks] = block.querySelectorAll('.bit-main-btn').concat(block.querySelectorAll('.bit-second-btn'));
   join.click();
   sparks.click();
-  assert.deepEqual(s.opened, ['https://hub.example/go/support?s=welcome-end', 'shop'], 'the month first, then Sparks; no way around them');
+  assert.deepEqual(s.opened, ['https://hub.example/go/support?s=welcome-end', 'shop'], 'the membership first, then Sparks; no way around them');
   assert.ok(sparks.querySelector('[data-bit-nokey-line]'), 'the price of Sparks is written in their key');
   s.api.paint();
   assert.equal(s.card.querySelectorAll('[data-bit-trial-end]').length, 1, 'built once');
@@ -190,19 +190,19 @@ test('any other PC keeps the usual card', () => {
   }
 });
 
-test('the usual card offers the supporter month under Sparks, with its line', () => {
+test('the usual card offers the membership under Sparks, with its line', () => {
   const s = load({ state: { status: 'no_code' } });
-  s.ctx.t = (k) => (k === 'bit_trial_end_line' ? '{usd} USD, {n} Sparks' : k);
+  s.ctx.t = (k) => (k === 'bit_trial_end_line' ? '{price}, {n} Sparks' : k);
   const offer = s.words.appendChild(new El('span', { 'data-bit-nokey-offer': '' }));
   s.api.paint();
-  assert.equal(offer.textContent, '5 USD, 300 Sparks');
+  assert.equal(offer.textContent, '50 USD a year or 5 USD a month, 300 Sparks');
 });
 
-test('the offer line carries the Store price and monthly Sparks', () => {
+test('the offer line carries both prices and the monthly Sparks', () => {
   const s = load({ state: { status: 'no_code', trialEnded: true } });
-  s.ctx.t = (k) => (k === 'bit_trial_end_line' ? '{usd} USD, {n} Sparks' : k);
+  s.ctx.t = (k) => (k === 'bit_trial_end_line' ? '{price}, {n} Sparks' : k);
   s.api.paint();
-  assert.match(s.card.querySelector('[data-bit-trial-end]').text(), /5 USD, 300 Sparks/);
+  assert.match(s.card.querySelector('[data-bit-trial-end]').text(), /50 USD a year or 5 USD a month, 300 Sparks/);
 });
 
 test('every word is in all 11 languages, and the page loads the script', () => {

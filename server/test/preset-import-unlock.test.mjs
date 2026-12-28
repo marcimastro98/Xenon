@@ -143,14 +143,14 @@ test('the Store names the Sparks way in next to the supporter one', () => {
   assert.doesNotMatch(gal, /cgal-metachip[^\n]*sparks/);
 });
 
-test('the Sparks lines exist in all 11 languages, each price line in USD', () => {
+test('the Sparks lines exist in all 11 languages, the way to join with its price first', () => {
   for (const k of ['gallery_sparks_price', 'sparks_pack_buy', 'sparks_sheet_only', 'sparks_buy_now',
     'sparks_buy_consent', 'sparks_buy_seller', 'sparks_tick_first', 'sparks_pack_note', 'sparks_buy_more', 'sparks_bought', 'sparks_owned', 'sparks_left', 'sparks_err_included', 'sparks_err_no_code',
     'sparks_err_short', 'sparks_err_short_plain', 'sparks_err_not_for_sale', 'sparks_err_sold_out', 'sparks_err_revoked',
     'gallery_or_sparks', 'sparks_code_label']) {
     assert.equal(languagesWith(k).length, 11, k);
   }
-  for (const [lang, line] of textsOf('sparks_sheet_join_note')) assert.match(line, /\{usd\}\sUSD/, lang + ': ' + line);
+  for (const [lang, line] of textsOf('sparks_sheet_join_note')) assert.match(line, /^\{price\}.*\{n\}/, lang + ': ' + line);
   const retired = APP_LANGS.flatMap((lang) => Object.keys(appStrings()[lang]).filter((k) => /^sparks_buy_(?:btn|confirm|line_only|line_or)$|^sparks_saved_pays|^gallery_unlock_(?:sparks|code_or_sparks)$/.test(k)));
   assert.deepEqual(retired, []);
   // Every language names the seller, and the pack note says where to write.

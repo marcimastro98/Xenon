@@ -141,8 +141,7 @@
   function openLink(url) { try { window.open(url, '_blank', 'noopener,noreferrer'); } catch { /* popup blocked */ } }
   const supportUrl = (source) => { const c = window.Xenon?.constants; return typeof c?.supportUrl === 'function' ? c.supportUrl(source) : BMC_MEMBERSHIP; };
   const openTry = (source, opts) => (window.TrialSheet ? window.TrialSheet.open(source, opts) : openLink(window.Xenon.constants.trialUrl(typeof lang === 'string' ? lang : '')));
-  // Every key here names the month's price, so the sheet opens on that plan.
-  const openSupport = (source) => (window.SupportSheet ? window.SupportSheet.open(source, { plan: 'monthly' }) : openLink(supportUrl(source)));
+  const openSupport = (source) => (window.SupportSheet ? window.SupportSheet.open(source) : openLink(supportUrl(source)));
   // The Store's rule for offering the free week: this install never had the trial and keeps no supporter code.
   const available = async () => { const [tr, sup] = await Promise.all([call('/api/community/trial'), call('/api/community/supporter')]); return tr?.ok === true && tr.used === false && !sup?.saved; };
   function openCodeField() {
@@ -185,7 +184,7 @@
       type: 'info', duration: 15000, iconUrl: window.SupporterPass.icon(),
       title: t('trial_remind_title', 'Your pass trial ends on {date}').replace('{date}', dateText(status.endsAt)),
       message: list ? t('trial_remind_names', 'What comes off this PC that day: {names}. Supporters keep everything.').replace('{names}', list) : t('trial_remind_body', 'What you installed with it comes off then. Supporters keep it.'),
-      actions: [{ label: list ? t('trial_keep', 'Keep them') : t('trial_support', 'Become a supporter'), terms: window.SupporterPass.monthly(), primary: true, onClick: () => openSupport('trial-remind') }],
+      actions: [{ label: list ? t('trial_keep', 'Keep them') : t('trial_support', 'Become a supporter'), terms: window.SupporterPass.price(), primary: true, onClick: () => openSupport('trial-remind') }],
     });
   }
 
@@ -278,7 +277,7 @@
       b.addEventListener('click', onClick);
       keys.appendChild(b);
     };
-    addKey('settings-btn primary', t('trial_support', 'Become a supporter'), P.monthly(), () => { close(); openSupport('trial-end'); });
+    addKey('settings-btn primary', t('trial_support', 'Become a supporter'), P.price(), () => { close(); openSupport('trial-end'); });
     addKey('settings-btn', t('gallery_have_code', 'I have a code'), '', () => { close(); openCodeField(); });
     addKey('settings-btn', t('trial_not_now', 'Not now'), '', close);
     body.appendChild(keys);

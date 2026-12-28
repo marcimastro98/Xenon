@@ -3284,9 +3284,9 @@
       const consts = window.Xenon && window.Xenon.constants;
       joinLink.href = consts && typeof consts.supportUrl === 'function'
         ? consts.supportUrl('store-unlock') : 'https://www.buymeacoffee.com/marcimastro98/membership';
-      joinLink.target = '_blank'; joinLink.rel = 'noopener noreferrer'; Object.assign(joinLink.dataset, { supportSource: 'store-unlock', supportPlan: 'monthly' });
+      joinLink.target = '_blank'; joinLink.rel = 'noopener noreferrer'; joinLink.dataset.supportSource = 'store-unlock';
       joinLink.textContent = tr('gallery_supporters_join', 'Become a supporter');
-      const joinRow = passRow(joinLink, window.SupporterPass.monthly());
+      const joinRow = passRow(joinLink, window.SupporterPass.price());
 
       // Bought with Sparks: a box the buyer ticks, then one press. The box asks for
       // delivery now and accepts that the right of withdrawal ends with it, so it

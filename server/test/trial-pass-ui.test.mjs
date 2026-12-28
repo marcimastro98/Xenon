@@ -107,7 +107,7 @@ test('the end card has one main action, joining, first, and the other two as qui
   const src = readFileSync(new URL('../js/store-supporters/trial-pass-ui.js', import.meta.url), 'utf8');
   const card = src.slice(src.indexOf('function showEndCard('), src.indexOf('// ── After a conversion'));
   assert.equal((card.match(/settings-btn primary/g) || []).length, 1);
-  assert.match(card, /'settings-btn primary', t\('trial_support', 'Become a supporter'\), P\.monthly\(\)/, 'with the price of a month in it');
+  assert.match(card, /'settings-btn primary', t\('trial_support', 'Become a supporter'\), P\.price\(\)/, 'with both prices in it');
   assert.doesNotMatch(card, /trial_keep/, 'what was tried is already off this PC: nothing to keep');
   const order = ["t('trial_support'", "t('gallery_have_code'", "t('trial_not_now'"].map((call) => card.indexOf(call));
   assert.ok(order[0] > 0);

@@ -207,10 +207,15 @@
   const also = () => el('p', 'spass-also', say('support_sheet_also'));
 
   // ── The keys ───────────────────────────────────────────────────────
-  /** What a month costs, as every key says it: "5 USD a month"; '' on a page without the app's prices. */
-  function monthly() {
+  /**
+   * What joining costs, as every key says it, the year first like the sheet it opens (support-sheet.js):
+   * "50 USD a year or 5 USD a month"; '' on a page without the app's prices.
+   */
+  function price() {
     const prices = window.Xenon?.constants?.SUPPORT_PRICES;
-    return prices ? say('support_sheet_per_month', { price: window.Xenon.format.formatMoney(prices.monthly, prices.currency, langCode()) }) : '';
+    if (!prices) return '';
+    const money = (n) => window.Xenon.format.formatMoney(n, prices.currency, langCode());
+    return say('support_sheet_either', { year: money(prices.yearly), month: money(prices.monthly) });
   }
 
   /** Makes `node`, a button or a link with its label, a key of an invitation: `terms`, its price or how it ends, small under it. */
@@ -254,5 +259,5 @@
     return `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
   }
 
-  window.SupporterPass = Object.freeze({ pass, gets, also, monthly, key, codeForm, icon });
+  window.SupporterPass = Object.freeze({ pass, gets, also, price, key, codeForm, icon });
 })();

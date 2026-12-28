@@ -73,10 +73,9 @@
       const join = el(h, 'a', 'devclean-btn devclean-btn-big', h.tr('devclean_join', 'Diventa sostenitore'));
       join.href = s.supportUrl;
       join.dataset.supportSource = 'devclean';
-      join.dataset.supportPlan = 'monthly';
       join.target = '_blank';
       join.rel = 'noopener noreferrer';
-      keys.appendChild(P.key(join, P.monthly()));
+      keys.appendChild(P.key(join, P.price()));
     }
     keys.appendChild(h.btn('devclean-btn devclean-btn-ghost', s.codeSaved
       ? h.tr('devclean_code_change', 'Usa un altro codice') : h.tr('gallery_have_code', 'Ho già un codice'), s.onOpenForm, s.unlocking));

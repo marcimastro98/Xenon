@@ -79,7 +79,7 @@ test('the moment is re-checked just before it shows, and never over another card
 });
 
 test('every exit is final for the year, and "I already support Xenon" for good', () => {
-  for (const anchor of ['close.addEventListener', 'monthly.addEventListener', 'once.addEventListener', 'later.addEventListener']) {
+  for (const anchor of ['close.addEventListener', 'join.addEventListener', 'once.addEventListener', 'later.addEventListener']) {
     const fn = body(APPEAL, anchor, '});');
     assert.match(fn, /remember\(\);/, anchor + ' remembers');
   }
@@ -203,7 +203,7 @@ test('it is loaded, styled like every other card, and every string exists in all
   assert.match(ASK_CSS, /\.support-appeal \.support-goal \{ --goal-fill: var\(--accent-rgb\);/);
   assert.doesNotMatch(ASK_CSS.replace(/\/\*[\s\S]*?\*\//g, ''), /gradient|--sup-|box-shadow|@keyframes/, 'an ask that looks like an advert is read as one');
   assert.doesNotMatch(APPEAL, /HEART|heart/, 'no heart on the keys');
-  assert.match(body(APPEAL, 'function buildActions(a)'), /actions\.append\(monthly, once, later, already\);/, 'the main key first, the quiet ones under it, "Not now" among them');
+  assert.match(body(APPEAL, 'function buildActions(a)'), /actions\.append\(join, once, later, already\);/, 'the main key first, the quiet ones under it, "Not now" among them');
   assert.doesNotMatch(GOAL_CSS, /--accent/, 'the bar follows its holder, never the theme accent');
   for (const key of KEYS) {
     const missing = LANGS.filter((l) => !stringsOf(key).has(l));
@@ -242,6 +242,6 @@ test('the keys of both cards and the plans in Settings write every amount as "5 
   for (const key of ['support_appeal_text', 'support_appeal_text_plain']) {
     for (const [lang, s] of stringsOf(key)) assert.doesNotMatch(s, /\d/, `${lang}.${key} asks without an amount`);
   }
-  assert.match(APPEAL, /P\.key\(el\('button', 'discord-invite-join', t\('trial_support', [^)]*\)\), P\.monthly\(\)\)/, 'the month, from the one constant');
+  assert.match(APPEAL, /P\.key\(el\('button', 'discord-invite-join', t\('trial_support', [^)]*\)\), P\.price\(\)\)/, 'the year and the month, from the one constant');
   assert.match(APPEAL, /P\.key\(el\('button', 'discord-invite-dismiss', t\('support_plan_once_cta', [^)]*\)\), t\('support_plan_once_price'/);
 });

@@ -559,8 +559,8 @@
   function becomeSupporterButton(cls, source) {
     const a = el('a', cls, t('gallery_supporters_join', 'Become a supporter'));
     a.href = supportHref(source || 'store-locked'); a.target = '_blank'; a.rel = 'noopener noreferrer';
-    Object.assign(a.dataset, { supportSource: source || 'store-locked', supportPlan: 'monthly' });
-    return window.SupporterPass.key(a, window.SupporterPass.monthly());
+    a.dataset.supportSource = source || 'store-locked';
+    return window.SupporterPass.key(a, window.SupporterPass.price());
   }
 
   // This piece alone, for Sparks: the key names the price.

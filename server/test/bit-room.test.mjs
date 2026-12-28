@@ -429,8 +429,8 @@ test('the ways in: supporters, shop and free each have a tab, a mark and a colou
   const join = r.view.querySelector('.broom-intro.is-supporter a.broom-btn');
   assert.ok(join, 'no pass on this PC: the way to get one');
   assert.equal(join.dataset.supportSource, 'bit-wardrobe');
-  assert.equal(join.querySelector('small').textContent, 'support_sheet_per_month', 'its price in the key');
-  assert.equal(join.dataset.supportPlan, 'monthly', 'the sheet opens on the plan the key names');
+  assert.equal(join.querySelector('small').textContent, 'support_sheet_either', 'its price in the key');
+  assert.equal(join.dataset.supportPlan, undefined, 'the sheet opens on the yearly plan, the one it picks by itself');
   saved = true;
   r.tab('all').click();
   r.tab('supporter').click();
@@ -703,7 +703,7 @@ test("the Supporters tab says what the pass gives, then this month's item big, t
   const r = rig();
   r.tell(born());
   words(r);
-  r.ctx.SparksStore = { MONTHLY: 300, MEMBER_USD: 5 };
+  r.ctx.SparksStore = { MONTHLY: 300 };
   r.ctx.Xenon.constants = { ...CONSTANTS, supportUrl: (source) => `https://example.com/support?src=${source}` };
   let saved = false;
   r.ctx.XenonCredits = { supporterSaved: async () => saved };
@@ -712,7 +712,7 @@ test("the Supporters tab says what the pass gives, then this month's item big, t
   await settle();
   const intro = r.view.querySelector('.broom-intro.is-supporter');
   assert.deepEqual(intro.querySelectorAll('.broom-pass-fact').map((n) => n.textContent), ['mybit_pass_earlier', 'sparks_plan_sparks']);
-  assert.equal(intro.querySelector('a.broom-btn[data-support-source]').textContent, 'trial_supportsupport_sheet_per_month', 'one key to it, its price inside');
+  assert.equal(intro.querySelector('a.broom-btn[data-support-source]').textContent, 'trial_supportsupport_sheet_either', 'one key to it, its price inside');
   const cards = r.view.querySelectorAll('.broom-card[data-item]');
   assert.deepEqual(cards.map((c) => c.dataset.item), ['cape', 'crown', 'wings'], "January's first, then December's, then February's to come");
   assert.ok(cards[0].classList.contains('is-feature') && !cards[1].classList.contains('is-feature'));

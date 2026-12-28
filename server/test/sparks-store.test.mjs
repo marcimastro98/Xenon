@@ -83,7 +83,7 @@ function load({ status = 'ok', balance = 376, email = '', supporter = false, wal
     Xenon: { format: FORMAT },
     SupporterPass: {
       pass: (kind) => Object.assign(el(), { className: 'spass is-' + kind }),
-      monthly: () => '5 USD a month',
+      price: () => '50 USD a year or 5 USD a month',
       key: (node, terms) => { node.className += ' spass-key'; node.append(Object.assign(el('small'), { textContent: terms })); return node; },
     },
     openMediaChat: () => { calls.chat += 1; },
@@ -197,12 +197,11 @@ test('the membership: the pass, three facts, one key with its price', async () =
   assert.equal(join.tag, 'a', 'a real link, not a label');
   assert.equal(join.href, 'https://support/?src=sparks-shop');
   assert.deepEqual([join.target, join.rel], ['_blank', 'noopener noreferrer']);
-  assert.deepEqual({ ...join.dataset }, { supportSource: 'sparks-shop', supportPlan: 'monthly' }, 'the sheet opens on the plan the key names');
+  assert.deepEqual({ ...join.dataset }, { supportSource: 'sparks-shop' }, 'the sheet opens on the yearly plan, the one it picks by itself');
   assert.equal(join.textContent, 'gallery_supporters_join');
-  assert.deepEqual(join.children.map((n) => [n.tag, n.textContent]), [['small', '5 USD a month']]);
+  assert.deepEqual(join.children.map((n) => [n.tag, n.textContent]), [['small', '50 USD a year or 5 USD a month']]);
   const js = read('../js/store-supporters/sparks-store.js');
   assert.match(js, /const MONTHLY = 300;/, 'the hub AI_INCLUDED_CREDITS');
-  assert.match(js, /const MEMBER_USD = 5;/, 'the lowest membership on Buy Me a Coffee');
   assert.ok(!js.includes('MONTHLY_USD'), 'the monthly Sparks are not sold apart, so no price is put on them');
 });
 
