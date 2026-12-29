@@ -22,12 +22,24 @@ test('the Theme faceplate and theme colours are kept per profile, off unless set
   assert.equal(M.normalizeDeckLook({ plate: 'theme', themeColors: 'yes' }).themeColors, undefined, 'only a real true is kept');
 });
 
+test('no Deck body casts a shadow the tile would cut off square', () => {
+  const css = ['DeckPanel', 'DeckPanelPlates', 'DeckPanelShapes', 'DeckPanelStudio'].map((f) => read(`../components/DeckPanel/${f}.css`)).join('\n');
+  const bodies = [...css.matchAll(/([^{}]*\.deck-device::after)\s*\{([^}]*)\}/g)].filter((m) => m[2].includes('box-shadow'));
+  assert.ok(bodies.length >= 4, 'the base, the materials, Glass and Theme');
+  for (const [, selector, rule] of bodies) {
+    const shadows = rule.match(/box-shadow:([^;]*);/)[1].replace(/\/\*.*?\*\//gs, '').split(/,(?![^(]*\))/).map((s) => s.trim());
+    for (const shadow of shadows) assert.match(shadow, /^(inset |none$)/, selector.trim());
+  }
+  assert.match(css, /\.grid-stack-item-content > \.deck-panel \{ --deck-cast: 0 0 transparent; \}/);
+  assert.match(read('../styles/themes-comic-deck.css'), /var\(--deck-cast, 6px 7px 0 var\(--deck-comic-shadow\)\)/);
+  assert.match(read('../styles/themes-retro.css'), /var\(--deck-cast, 5px 5px 0 /);
+});
+
 test('the Theme faceplate paints with the tile tokens and gives way inside a tab group', () => {
   const css = read('../components/DeckPanel/DeckPanel.css');
   const rule = css.slice(css.indexOf('.deck-root[data-plate="theme"] .deck-device::after {'));
   assert.match(rule.slice(0, 400), /var\(--panel\)/);
   assert.match(rule.slice(0, 400), /var\(--panel-border\)/);
-  assert.match(rule.slice(0, 400), /var\(--panel-drop\)/);
   assert.match(css, /\.tabgroup-body > \.deck-panel \.deck-root\[data-plate="theme"\] \.deck-device::after/);
   // Every graphite mount rule, in every skin, skips a group showing a Theme Deck.
   for (const f of ['../components/DeckPanel/DeckPanel.css', '../styles/themes-comic.css', '../styles/themes-retro.css']) {

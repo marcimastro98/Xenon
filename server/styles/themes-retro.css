@@ -215,7 +215,7 @@
 :root[data-style="retro"] .deck-device {
   background: linear-gradient(180deg, #14152e, #0c0d22);
   border: 2px solid rgba(var(--accent-rgb), 0.45);
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: var(--deck-cast, 5px 5px 0 rgba(0, 0, 0, 0.5));
 }
 :root[data-style="retro"] .deck-device::before { display: none; }
 /* The shell above is painted on the element, so the base chassis layer has to go

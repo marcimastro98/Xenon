@@ -12,7 +12,7 @@
 
 /* ── Faceplates that are not a material (the materials: DeckPanelPlates.css) ── */
 /* Theme: the body is the dashboard's own tile surface (the same --panel colour,
-   border, top line and drop shadow as every other tile, and its corner radius), so
+   border and top line as every other tile, and its corner radius), so
    it changes with the theme and with the tile opacity setting. Inside a tab group
    the group tile already is that surface, so the body steps aside there. */
 .deck-root[data-plate="theme"] .deck-device { border-radius: var(--radius-tile, 18px); }
@@ -21,7 +21,7 @@
     linear-gradient(180deg, rgba(255, 255, 255, calc(0.028 * var(--panel-alpha, 1))), rgba(255, 255, 255, 0) 42%),
     var(--panel);
   border: 1px solid var(--panel-border);
-  box-shadow: inset 0 1px 0 var(--panel-topline), var(--panel-drop);
+  box-shadow: inset 0 1px 0 var(--panel-topline);
 }
 .deck-root[data-plate="theme"] .deck-device::before { display: none; }
 .deck-root[data-plate="theme"] .deck-well {

@@ -96,7 +96,7 @@
   border: 2px solid var(--comic-ink) !important;
   border-radius: 14px 20px 13px 18px / 18px 13px 20px 14px;
   box-shadow:
-    6px 7px 0 var(--deck-comic-shadow),
+    var(--deck-cast, 6px 7px 0 var(--deck-comic-shadow)),
     inset 2px 2px 0 color-mix(in srgb, white 70%, transparent),
     inset -2px -2px 0 color-mix(in srgb, var(--comic-pencil) 48%, transparent) !important;
 }

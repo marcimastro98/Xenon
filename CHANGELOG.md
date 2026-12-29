@@ -74,6 +74,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Take notifications off the Notifications widget.** Swipe one to the side and it is gone, on every screen where Xenon is open; with a mouse, drag it or press its X. A new button at the top clears them all. And in Settings → Notifications they can leave on their own after 1 hour, 8 hours or 1 day. Your PC keeps its own copy. Asked for by Blackwood135.
 
 ### 🐛 Fixed
+- **No more dark corners behind the Deck.** The body of the Deck has round corners, but a square shadow showed behind them, most of all on a light theme. It is gone, with every base and in Comic and Retro too.
 - **Dragging between pages with the mouse always stops when you let go.** If you dragged the background and released the button outside the window or over the top bar, Xenon thought you were still holding it, and the pages kept sliding as you moved the mouse. The page also follows the mouse while you drag now, instead of staying behind. Thanks to daftMOOSE on Discord for the report.
 - **The mouse goes back to its screen after you touch a community widget too.** It already did after a touch on Xenon's own widgets, but after one on a widget from the Store or made by you it stayed on the Xeneon Edge. Every widget gets this, with nothing to change in it. Reported by Blackwood135.
 - **Edit dashboard on narrow screens.** On an upright Edge at 150% the buttons no longer print over each other, and on a tablet the free-space "+" no longer sits on top of a widget.
