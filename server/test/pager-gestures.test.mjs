@@ -18,6 +18,10 @@ function rig({ enabled = true } = {}) {
   const listeners = {};
   const viewport = new Element({ scrollLeft: 0 });
   viewport.addEventListener = (type, fn) => { (listeners[type] ||= []).push(fn); };
+  const captured = [];
+  viewport.setPointerCapture = (id) => captured.push(id);
+  const classes = new Set();
+  viewport.classList = { add: (c) => classes.add(c), remove: (c) => classes.delete(c) };
   const ctx = {
     Element, window: {}, performance: { now: () => now },
     getComputedStyle: (el) => ({ overflowX: el.overflowX }),
@@ -35,7 +39,7 @@ function rig({ enabled = true } = {}) {
   const tile = new Element({ parentElement: viewport, inWidget: true });
   const at = (x, y = 300) => ({ clientX: x, clientY: y });
   return {
-    api, moves, viewport, tile,
+    api, moves, viewport, tile, captured, classes,
     wait: (ms) => { now += ms; },
     down: (x, target = tile) => fire('touchstart', { touches: [at(x)], target }),
     second: (x) => fire('touchstart', { touches: [at(1600), at(x)], target: tile }),
@@ -44,7 +48,7 @@ function rig({ enabled = true } = {}) {
       const ev = { deltaX: dx, deltaY: dy, prevented: false, preventDefault() { this.prevented = true; } };
       return { owned: api.ownsWheel(ev), prevented: ev.prevented };
     },
-    pointer: (type, opts) => fire(type, { clientX: 0, target: tile, ...opts }),
+    pointer: (type, opts) => fire(type, { pointerId: 1, buttons: 1, clientX: 0, target: tile, ...opts }),
   };
 }
 
@@ -112,6 +116,41 @@ test('a mouse drag on the background pans and settles; on a tile or while editin
   const editing = rig({ enabled: false });
   editing.pointer('pointerdown', { pointerType: 'mouse', target: editing.viewport }); editing.pointer('pointerup', {});
   assert.deepEqual(editing.moves, []);
+});
+
+test('a drag let go where the pager cannot hear it ends at the next move, and the mouse no longer pans', () => {
+  const r = rig();
+  r.pointer('pointerdown', { pointerType: 'mouse', target: r.viewport, clientX: 500 });
+  r.pointer('pointermove', { clientX: 300 });
+  r.pointer('pointermove', { clientX: 900, buttons: 0 });
+  r.pointer('pointermove', { clientX: 100, buttons: 0 });
+  assert.equal(r.viewport.scrollLeft, 200, 'the page stays where the drag left it');
+  assert.deepEqual(r.moves, [['nearest']], 'and settles once');
+});
+
+test('a drag holds the mouse from its first move, never on a plain click, and hears no other pointer', () => {
+  const r = rig();
+  r.pointer('pointerdown', { pointerType: 'mouse', target: r.viewport, clientX: 500 });
+  assert.deepEqual(r.captured, []);
+  r.pointer('pointermove', { clientX: 100, pointerId: 2 });
+  assert.equal(r.viewport.scrollLeft, 0);
+  r.pointer('pointermove', { clientX: 400 }); r.pointer('pointermove', { clientX: 300 });
+  assert.deepEqual(r.captured, [1]);
+  assert.equal(r.viewport.scrollLeft, 200);
+});
+
+test('while the mouse drags, the page follows it with no smooth scrolling and no snapping', () => {
+  const r = rig();
+  r.pointer('pointerdown', { pointerType: 'mouse', target: r.viewport, clientX: 500 });
+  assert.equal(r.classes.has('is-panning'), false, 'not on a plain click');
+  r.pointer('pointermove', { clientX: 300 });
+  assert.equal(r.classes.has('is-panning'), true);
+  r.pointer('pointerup', {});
+  assert.equal(r.classes.has('is-panning'), false);
+  const css = readFileSync(new URL('../components/DashboardPager/DashboardPager.css', import.meta.url), 'utf8');
+  const rule = css.match(/\.pager\.is-panning \{([^}]*)\}/)?.[1] || '';
+  assert.match(rule, /scroll-snap-type: none/);
+  assert.match(rule, /scroll-behavior: auto/);
 });
 
 test('the pager asks the gestures first and loads them before itself', () => {

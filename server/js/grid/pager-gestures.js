@@ -51,7 +51,7 @@
   function bind(viewport, pager) {
     let touch = null;          // the one finger down: where, on which page, whether it made wheel events
     let liftedAt = -Infinity;
-    let pan = null;            // a mouse or pen dragging the background: { x, scroll }
+    let pan = null;            // a mouse or pen dragging the background: { id, x, scroll, held }
 
     viewport.addEventListener('touchstart', (ev) => {
       const t = ev.touches.length === 1 ? ev.touches[0] : null;
@@ -81,16 +81,26 @@
     // drag belongs to GridStack, whose grips sit outside the widgets: enabled() is false then.
     viewport.addEventListener('pointerdown', (ev) => {
       if (ev.pointerType === 'touch' || !pager.enabled() || ev.target.closest(pager.interactive)) return;
-      pan = { x: ev.clientX, scroll: viewport.scrollLeft };
-    });
-    viewport.addEventListener('pointermove', (ev) => {
-      if (pan) viewport.scrollLeft = pan.scroll - (ev.clientX - pan.x);
+      pan = { id: ev.pointerId, x: ev.clientX, scroll: viewport.scrollLeft, held: false };
     });
     const endPan = () => {
       if (!pan) return;
       pan = null;
       pager.goNearest();
+      viewport.classList.remove('is-panning');
     };
+    viewport.addEventListener('pointermove', (ev) => {
+      if (ev.pointerId !== pan?.id) return;
+      // The button came up where the pager could not hear it: over the top bar, or outside the window.
+      if (!ev.buttons) { endPan(); return; }
+      // Held from the first move and not from the press, which would take a plain click off its target.
+      if (!pan.held) {
+        viewport.setPointerCapture(pan.id);
+        viewport.classList.add('is-panning');
+        pan.held = true;
+      }
+      viewport.scrollLeft = pan.scroll - (ev.clientX - pan.x);
+    });
     viewport.addEventListener('pointerup', endPan);
     viewport.addEventListener('pointercancel', endPan);
 

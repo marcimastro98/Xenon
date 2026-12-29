@@ -24,6 +24,13 @@
   overscroll-behavior-x: auto;
 }
 
+/* A mouse dragging the background (js/grid/pager-gestures.js): the page follows it. Smooth
+   scrolling would start over at every move, and snapping would hold the page back. */
+.pager.is-panning {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
 .pager-page {
   position: relative;       /* anchor for the absolutely-positioned "+" drop-zone */
   flex: 0 0 100%;
