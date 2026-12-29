@@ -85,14 +85,27 @@ function applySystemInto(root, data) {
   const set = (name, text) => { const el = sf(root, name); if (el) el.textContent = text; };
   const fillEl = (name, pct) => { const el = sf(root, name); if (el) setFill(el, pct); };
 
+  // The CPU and the GPU say their load large and follow it with their graph, or their temperature
+  // when the person wants that first (Settings, hwTempFirst) and there is one.
+  const heatFirst = typeof hubSettings === 'object' && hubSettings?.hwTempFirst === true;
+  const loadAndHeat = (load, celsius) => {
+    const heat = Number(celsius) > 0 ? toDisplayHwTemp(Number(celsius)) + '°' + hwTempUnitSuffix() : '';
+    const used = load === null || load === undefined ? '' : load + '%';
+    if (heat && heatFirst) return { large: heat, small: used, graph: Math.min(100, celsius), heat };
+    return { large: used || '--%', small: heat, graph: load || 0, heat };
+  };
+  if (!!root._graphsHeat !== heatFirst) {   // both on one line would show a jump that never was: the graphs start again
+    root._graphsHeat = heatFirst;
+    for (const name of ['cpu-fill', 'gpu-fill']) resetStatSparkFor(sf(root, name));
+  }
+
   set('host-name', data.hostname || 'Local cockpit');
   set('uptime-text', `${t('uptime_prefix')} ${formatUptime(data.uptime)}`);
 
-  const cpu = Number.isFinite(data.cpu) ? data.cpu : 0;
-  set('cpu-value', cpu + '%'); fillEl('cpu-fill', cpu); set('cpu-name', data.cpuName || '--');
+  const cpu = loadAndHeat(Number.isFinite(data.cpu) ? data.cpu : 0, data.cpuTemp);
+  set('cpu-value', cpu.large); fillEl('cpu-fill', cpu.graph); set('cpu-name', data.cpuName || '--');
   set('cpu-name-head', shortHwName(data.cpuName));
-  const cpuTemp = Number(data.cpuTemp);
-  set('cpu-head-temp', (Number.isFinite(cpuTemp) && cpuTemp > 0) ? toDisplayHwTemp(cpuTemp) + '°' + hwTempUnitSuffix() : '');
+  set('cpu-head-temp', cpu.small);
 
   const ram = data.memory ? data.memory.percent : 0;
   set('ram-value', ram + '%');
@@ -112,15 +125,13 @@ function applySystemInto(root, data) {
   const showVram = hasVram && gpuMetric === 'vram';
   set('gpu-metric-label', showVram ? 'VRAM' : 'GPU');
 
+  const gpu = loadAndHeat(data.gpu, data.gpuTemp);
   if (showVram) {
     const vramPct = Math.round((vramUsed / vramTotal) * 100);
     set('gpu-value', vramPct + '%'); fillEl('gpu-fill', vramPct);
     set('gpu-vram-detail', `${formatBytes(vramUsed)} / ${formatBytes(vramTotal)}`);
-  } else if (data.gpu === null || data.gpu === undefined) {
-    set('gpu-value', '--%'); fillEl('gpu-fill', 0);
-    set('gpu-vram-detail', '');
   } else {
-    set('gpu-value', data.gpu + '%'); fillEl('gpu-fill', data.gpu);
+    set('gpu-value', gpu.large); fillEl('gpu-fill', gpu.graph);
     set('gpu-vram-detail', '');
   }
   const metricBtn = sf(root, 'gpu-metric-btn');
@@ -131,8 +142,8 @@ function applySystemInto(root, data) {
   const noGpu = !systemAnswerPartial && !data.gpuName && (data.gpu === null || data.gpu === undefined);
   set('gpu-name', data.gpuName || t(noGpu ? 'gpu_unavailable' : 'gpu_loading'));
   set('gpu-name-head', shortHwName(data.gpuName));
-  const gpuTemp = Number(data.gpuTemp);
-  set('gpu-head-temp', (Number.isFinite(gpuTemp) && gpuTemp > 0) ? toDisplayHwTemp(gpuTemp) + '°' + hwTempUnitSuffix() : '');
+  set('gpu-head-temp', showVram ? gpu.heat : gpu.small);
+  sf(root, 'gpu-head-temp')?.classList.toggle('amber', showVram || gpu.small === gpu.heat);   // amber is for degrees
 
   if (data.disks && data.disks.length > 0) {
     systemDisks = data.disks;

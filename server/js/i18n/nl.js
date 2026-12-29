@@ -6614,6 +6614,8 @@ module.exports = {
   settings_hw_temp_unit: 'Hardwaretemperaturen',
   settings_hw_temp_unit_hint: 'CPU, GPU en meldingen',
   settings_hw_temp_unit_auto: 'Zelfde als weer',
+  settings_hw_temp_first: 'Temperatuur groot voor CPU en GPU',
+  settings_hw_temp_first_hint: 'Waar Xenon beide toont, worden de graden het grote getal en het gebruik het kleine',
   layout_widget_devclean: 'Opruimen voor ontwikkelaars',
   palette_kw_devclean: 'opruimen voor ontwikkelaars, ontwikkelopslag, containerimages, buildcache, lokale ai-modellen, editormappen, virtuele schijf, schijf comprimeren, ruimte vrijmaken',
   devclean_supporters: 'Voor supporters',

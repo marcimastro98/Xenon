@@ -12,11 +12,13 @@
   const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 
   // Nothing at all read yet is a wait; the other parts read and not this one means it cannot be.
-  function part(sensors, name, { warmth, word }) {
+  // With `tempFirst` the degrees are the large line and the edge; a part without them keeps its load.
+  function part({ last: { sensors }, tempFirst }, name, { heat, word }) {
     const load = sensors?.[name];
     const temp = sensors?.[name + 'Temp'];
+    if (tempFirst && isNumber(temp)) return { big: heat(temp), small: isNumber(load) ? percent(load) : '', level: share(temp / 100), hot: temp >= HOT };
     if (!isNumber(load)) return Object.values(sensors || {}).some(isNumber) ? { ...EMPTY, small: word('comb_no_reading'), quiet: true } : EMPTY;
-    return { big: percent(load), small: isNumber(temp) ? warmth(temp) : '', level: share(load / 100), hot: isNumber(temp) && temp >= HOT };
+    return { big: percent(load), small: isNumber(temp) ? heat(temp) : '', level: share(load / 100), hot: isNumber(temp) && temp >= HOT };
   }
 
   // How fast the network goes one way. From 10 KB/s, where the edge is dark, each ten times lights a quarter of it: a
@@ -56,9 +58,9 @@
   }
 
   const READ = {
-    cpu: ({ last }, say) => part(last.sensors, 'cpu', say),
-    gpu: ({ last }, say) => part(last.sensors, 'gpu', say),
-    ram: ({ last }, say) => part(last.sensors, 'ram', say),
+    cpu: (data, say) => part(data, 'cpu', say),
+    gpu: (data, say) => part(data, 'gpu', say),
+    ram: (data, say) => part(data, 'ram', say),
     download: ({ last }, say) => traffic(last.network?.downloadBps, say),
     upload: ({ last }, say) => traffic(last.network?.uploadBps, say),
     music({ last, position }, { word }) {
@@ -96,7 +98,7 @@
     },
   };
 
-  /** @param {string} face  @param {any} data { last, now, position }  @param {any} say how to write a temperature, an hour, a word */
+  /** @param {string} face  @param {any} data { last, now, position, tempFirst }  @param {any} say how to write a temperature, an hour, a word */
   const read = (face, data, say) => (READ[face] ? READ[face](data, say) : null);
 
   const api = { read, countdown, nextEvent, clockOf, HOT };

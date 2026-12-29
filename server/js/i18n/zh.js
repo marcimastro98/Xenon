@@ -6618,6 +6618,8 @@ module.exports = {
   settings_hw_temp_unit: '硬件温度',
   settings_hw_temp_unit_hint: 'CPU、GPU 和警报',
   settings_hw_temp_unit_auto: '与天气相同',
+  settings_hw_temp_first: 'CPU 和 GPU 温度大字显示',
+  settings_hw_temp_first_hint: '在同时显示两者的地方，温度变为大数字，使用率变为小数字',
   layout_widget_devclean: '开发者清理',
   palette_kw_devclean: '开发者清理, 开发存储, 容器镜像, 构建缓存, 本地ai模型, 编辑器文件夹, 虚拟磁盘, 压缩磁盘, 释放空间',
   devclean_supporters: '支持者专享',

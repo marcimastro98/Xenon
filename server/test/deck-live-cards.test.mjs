@@ -112,3 +112,23 @@ test('the weather is asked for only while a card shows it', async () => {
   await new Promise(setImmediate);
   assert.equal(asked.length, 3, 'and asked for at once when the card is back');
 });
+
+test('the PC card says the load large, or the temperature when the person wants it first', () => {
+  const src = readFileSync(new URL('../js/deck/live-faces-pc.js', import.meta.url), 'utf8');
+  const painted = (hubSettings, sensors) => {
+    const window = {};
+    vm.runInNewContext(src, { window, hubSettings, document: {} });
+    const { faces } = window.DeckLiveFacesPc({ el: () => ({}), tr: (k) => k, stateSnapshot: () => ({}) });
+    const nodes = { '.deck-card-big': { textContent: '' }, '.deck-card-sub': { textContent: '' }, '.deck-card-name': { textContent: '' }, svg: {} };
+    const on = {};
+    const box = { dataset: { metric: 'gpu' }, querySelector: (sel) => nodes[sel], classList: { toggle: (name, is) => { on[name] = is; } } };
+    faces.pc.paint({ children: [box] }, {}, { last: { sensors }, history: {} });
+    return [nodes['.deck-card-big'].textContent, nodes['.deck-card-sub'].textContent, on['is-hot']];
+  };
+  const read = { gpu: 88.2, gpuTemp: 71 };
+  assert.deepEqual(painted({}, read), ['88%', '71°', false]);
+  assert.deepEqual(painted({ hwTempFirst: true }, read), ['71°', '88%', false]);
+  assert.deepEqual(painted({ hwTempFirst: true }, { gpu: 88 }), ['88%', '', false], 'no temperature read: the load stays');
+  assert.deepEqual(painted({ hwTempFirst: true }, { gpuTemp: 90 }), ['90°', '', true]);
+  assert.deepEqual(painted({}, {}), ['--', '', false]);
+});

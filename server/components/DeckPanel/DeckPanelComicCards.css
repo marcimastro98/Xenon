@@ -11,7 +11,7 @@
 .deck-root[data-capstyle="vivid"] .deck-card-meter[data-metric^="gpu"] { --line: #2a9a5b; }
 .deck-root[data-capstyle="vivid"] .deck-card-meter[data-metric="ram"] { --line: #cf7f12; }
 .deck-root[data-capstyle="vivid"] .deck-card-meter.is-hot { --line: var(--comic-red); }
-.deck-root[data-capstyle="vivid"] .deck-card-meter.is-hot .deck-card-sub { color: #b3213f; }
+.deck-root[data-capstyle="vivid"] .deck-card-meter.is-hot:not(.is-temp-first) .deck-card-sub, .deck-root[data-capstyle="vivid"] .deck-card-meter.is-hot.is-temp-first .deck-card-big { color: #b3213f; }
 .deck-root[data-capstyle="vivid"] .deck-card-graph .line { stroke: var(--comic-ink); stroke-width: 2.5; opacity: 1; }
 .deck-root[data-capstyle="vivid"] .deck-card-graph .area { opacity: .72; }
 .deck-root[data-capstyle="vivid"] .deck-card.is-weather { background: var(--comic-dots), linear-gradient(180deg, var(--sky-a, #9cc4e8), var(--sky-b, #cfe3f2)); }

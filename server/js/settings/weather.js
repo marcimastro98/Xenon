@@ -26,6 +26,8 @@ function syncWeatherSettingsControls() {
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
+  const tempFirst = $('settings-hw-temp-first');
+  if (tempFirst) tempFirst.checked = hubSettings.hwTempFirst === true;
   const providerSelect = $('settings-weather-provider');
   if (providerSelect && providerSelect.value !== weather.provider) {
     providerSelect.value = weather.provider;

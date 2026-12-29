@@ -194,9 +194,9 @@ const DEFAULT_HUB_SETTINGS = Object.freeze({
     tile: Object.freeze({ hero: 'full', look: 'new', metrics: true, hourly: true, forecast: true, fields: WEATHER_FIELDS_ALL_ON }),
   }),
   tempUnit: 'c', // 'c' | 'f' — weather temperature display unit
-  // 'auto' | 'c' | 'f' — CPU/GPU temperatures, Guardian and briefing lines.
-  // 'auto' follows tempUnit, which is what everyone had before it existed.
+  // 'auto' | 'c' | 'f' — CPU/GPU temperatures, Guardian and briefing lines; 'auto' follows tempUnit.
   hwTempUnit: 'auto',
+  hwTempFirst: false, // CPU and GPU: the degrees large and the load small, wherever both are shown
   // The Media tile's waveform: 'off' | 'minimal' | 'wave'. An ADDITION to that
   // tile, so it defaults to off and has a quiet setting as well as a full one —
   // nobody gets a busier Media tile than the one they already had. Off is also

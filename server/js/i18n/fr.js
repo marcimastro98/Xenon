@@ -6465,6 +6465,8 @@ module.exports = {
   settings_hw_temp_unit: 'Températures matérielles',
   settings_hw_temp_unit_hint: 'CPU, GPU et alertes',
   settings_hw_temp_unit_auto: 'Comme la météo',
+  settings_hw_temp_first: 'Température en grand pour CPU et GPU',
+  settings_hw_temp_first_hint: 'Là où Xenon affiche les deux, les degrés deviennent le grand chiffre et l\'utilisation le petit',
   layout_widget_devclean: 'Nettoyage développeur',
   palette_kw_devclean: 'nettoyage développeur, stockage de développement, images de conteneur, cache de build, modèles ia locaux, dossiers de l’éditeur, disque virtuel, compacter le disque, libérer de l’espace',
   devclean_supporters: 'Pour les supporters',

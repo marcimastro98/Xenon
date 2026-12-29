@@ -6625,6 +6625,8 @@ module.exports = {
   settings_hw_temp_unit: 'Hardware temperatures',
   settings_hw_temp_unit_hint: 'CPU, GPU and alerts',
   settings_hw_temp_unit_auto: 'Same as weather',
+  settings_hw_temp_first: 'Large temperature for CPU and GPU',
+  settings_hw_temp_first_hint: 'Wherever Xenon shows both, the degrees become the large number and the load the small one',
   layout_widget_devclean: 'Developer cleanup',
   palette_kw_devclean: 'developer cleanup, dev storage, docker, ollama, vs code, vscode, cursor, wsl, vhdx, container images, build cache, local ai models, workspace storage, compact disk, free space',
   devclean_supporters: 'For supporters',

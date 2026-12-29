@@ -6618,6 +6618,8 @@ module.exports = {
   settings_hw_temp_unit: '하드웨어 온도',
   settings_hw_temp_unit_hint: 'CPU, GPU 및 알림',
   settings_hw_temp_unit_auto: '날씨와 동일',
+  settings_hw_temp_first: 'CPU와 GPU 온도를 크게 표시',
+  settings_hw_temp_first_hint: '둘 다 표시되는 곳에서는 온도가 큰 숫자, 사용률이 작은 숫자가 됩니다',
   layout_widget_devclean: '개발자 정리',
   palette_kw_devclean: '개발자 정리, 개발 저장 공간, 컨테이너 이미지, 빌드 캐시, 로컬 ai 모델, 에디터 폴더, 가상 디스크, 디스크 압축, 공간 확보',
   devclean_supporters: '후원자 전용',

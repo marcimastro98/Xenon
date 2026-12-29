@@ -88,7 +88,7 @@
 .deck-card-meter[data-metric^="gpu"] { --line: #4fd08a; }
 .deck-card-meter[data-metric="ram"] { --line: #e2a84b; }
 .deck-card-meter.is-hot { --line: #ff5d5d; }
-.deck-card-meter.is-hot .deck-card-sub { color: #ff8f8f; opacity: 1; }
+.deck-card-meter.is-hot:not(.is-temp-first) .deck-card-sub, .deck-card-meter.is-hot.is-temp-first .deck-card-big { color: #ff8f8f; opacity: 1; }
 @container (max-width: 235px) { .is-pc .deck-card-meter[data-metric="ram"] { display: none; } }
 
 /* ── The clock ── */

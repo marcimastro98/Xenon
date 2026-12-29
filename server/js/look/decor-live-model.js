@@ -8,7 +8,7 @@
   const COOL = Read.HOT - 5;               // once hot, it takes this to be cool again: no blinking on the line
   const SOON_MS = 15 * 60 * 1000;
   const WET = ['state-rain', 'state-storm'];
-  const NO_WORDS = Object.freeze({ word: () => '', warmth: () => '' });
+  const NO_WORDS = Object.freeze({ word: () => '', warmth: () => '', heat: () => '' });
 
   const warmest = (sensors) => Math.max(...[sensors?.cpuTemp, sensors?.gpuTemp].map((t) => (Number.isFinite(t) ? t : -Infinity)));
 

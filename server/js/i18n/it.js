@@ -6625,6 +6625,8 @@ module.exports = {
   settings_hw_temp_unit: 'Temperature hardware',
   settings_hw_temp_unit_hint: 'CPU, GPU e avvisi',
   settings_hw_temp_unit_auto: 'Come il meteo',
+  settings_hw_temp_first: 'Temperatura in grande per CPU e GPU',
+  settings_hw_temp_first_hint: 'Dove Xenon li mostra entrambi, i gradi diventano il numero grande e l\'uso quello piccolo',
   layout_widget_devclean: 'Pulizia sviluppatore',
   palette_kw_devclean: 'pulizia sviluppatore, spazio sviluppo, immagini container, cache di build, modelli ai locali, cartelle editor, disco virtuale, compatta disco, liberare spazio',
   devclean_supporters: 'Per i sostenitori',

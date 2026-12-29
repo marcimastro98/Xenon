@@ -55,6 +55,7 @@
     word: (key) => t(key),
     speed: (bytes) => formatBandwidth(bytes),
     warmth: (c) => (typeof toDisplayTemp === 'function' ? Math.round(toDisplayTemp(c)) : Math.round(c)) + '°',
+    heat: (c) => (typeof toDisplayHwTemp === 'function' ? Math.round(toDisplayHwTemp(c)) : Math.round(c)) + '°',
     time: (at) => dated(timeParts())(at).replace(/\s?[ap]\.?m\.?$/i, ''),
     day: dated({ weekday: 'short', day: 'numeric', month: 'short' }),
     when(event, now) {
@@ -159,7 +160,7 @@
     put(parts.name, name);
     if (!parts.big) { parts.key.setAttribute('aria-label', name); return; }
     const position = typeof currentMediaPositionMs === 'function' ? currentMediaPositionMs() / 1000 : Number(window.DeckLiveData.last.media?.position) || 0;
-    const now = window.CombRead.read(face, { last: window.DeckLiveData.last, now: Date.now(), position }, SAY);
+    const now = window.CombRead.read(face, { last: window.DeckLiveData.last, now: Date.now(), position, tempFirst: typeof hubSettings === 'object' && hubSettings?.hwTempFirst === true }, SAY);
     put(parts.big, now.big);
     put(parts.small, parts.said?.until > Date.now() ? parts.said.words : now.small);
     parts.key.setAttribute('aria-label', [name, now.big, now.small].filter(Boolean).join(', '));

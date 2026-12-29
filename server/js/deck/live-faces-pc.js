@@ -51,6 +51,27 @@ window.DeckLiveFacesPc = ({ el, tr, stateSnapshot }) => {
     return box;
   }
 
+  // One reading picked by hand: its value alone.
+  function paintChosen(box, key, field, { last, history }) {
+    say(part(box, 'big'), window.DeckModel.formatLiveValue(key.live, { sensors: last.sensors }).text || '--');
+    say(part(box, 'name'), key.title || tr('deck_live_sensor_' + field, field));
+    box.classList.toggle('is-hot', /Temp$/.test(field) && last.sensors[field] >= HOT);
+    drawGraph(box.querySelector('svg'), history[field], false);
+  }
+
+  // A part of the PC: its load large and its degrees small, or the other way round (Settings, hwTempFirst).
+  function paintPart(box, { load, temp }, { last, history }) {
+    const used = last.sensors[load] == null ? '' : Math.round(last.sensors[load]) + '%';
+    const heat = temp ? last.sensors[temp] : null;
+    const warm = heat == null ? '' : degrees(heat);
+    const tempFirst = !!warm && typeof hubSettings === 'object' && hubSettings?.hwTempFirst === true;
+    say(part(box, 'big'), (tempFirst ? warm : used) || '--');
+    say(part(box, 'sub'), tempFirst ? used : warm);
+    box.classList.toggle('is-temp-first', tempFirst);
+    box.classList.toggle('is-hot', heat >= HOT);
+    drawGraph(box.querySelector('svg'), history[tempFirst ? temp : load], true);
+  }
+
   const pc = {
     make(card, key) {
       const one = chosenMetric(key);
@@ -58,19 +79,10 @@ window.DeckLiveFacesPc = ({ el, tr, stateSnapshot }) => {
       for (const name of one ? [one] : Object.keys(METRICS)) card.appendChild(meter(name));
     },
     paint(card, key, { last, history }) {
+      const chosen = chosenMetric(key);
       for (const box of card.children) {
-        const known = METRICS[box.dataset.metric];
-        const field = known && !chosenMetric(key) ? known.load : box.dataset.metric;
-        const value = last.sensors[field];
-        const text = known && !chosenMetric(key)
-          ? (value == null ? '--' : Math.round(value) + '%')
-          : window.DeckModel.formatLiveValue(key.live, { sensors: last.sensors }).text || '--';
-        say(part(box, 'big'), text);
-        if (!known || chosenMetric(key)) say(part(box, 'name'), key.title || tr('deck_live_sensor_' + field, field));
-        const temp = known?.temp && !chosenMetric(key) ? last.sensors[known.temp] : null;
-        say(part(box, 'sub'), temp == null ? '' : degrees(temp));
-        box.classList.toggle('is-hot', temp >= HOT || (/Temp$/.test(field) && value >= HOT));
-        drawGraph(box.querySelector('svg'), history[field], known && !chosenMetric(key));
+        if (chosen) paintChosen(box, key, chosen, { last, history });
+        else paintPart(box, METRICS[box.dataset.metric], { last, history });
       }
     },
   };

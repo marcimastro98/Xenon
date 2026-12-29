@@ -2337,10 +2337,10 @@
             <span class="settings-label-line"><span data-i18n="settings_hw_temp_unit">Temperature hardware</span><span class="settings-hint" data-i18n="settings_hw_temp_unit_hint">CPU, GPU e avvisi</span></span>
             <div class="settings-segmented" role="group" aria-label="Temperature hardware" data-i18n-aria-label="settings_hw_temp_unit">
               <button class="settings-hw-temp-unit settings-segment-btn" type="button" data-hw-temp-unit="auto" onclick="updateHwTempUnit('auto')" aria-pressed="true" data-i18n="settings_hw_temp_unit_auto">Come il meteo</button>
-              <button class="settings-hw-temp-unit settings-segment-btn" type="button" data-hw-temp-unit="c" onclick="updateHwTempUnit('c')" aria-pressed="false">°C</button>
-              <button class="settings-hw-temp-unit settings-segment-btn" type="button" data-hw-temp-unit="f" onclick="updateHwTempUnit('f')" aria-pressed="false">°F</button>
+              <button class="settings-hw-temp-unit settings-segment-btn" type="button" data-hw-temp-unit="c" onclick="updateHwTempUnit('c')" aria-pressed="false">°C</button><button class="settings-hw-temp-unit settings-segment-btn" type="button" data-hw-temp-unit="f" onclick="updateHwTempUnit('f')" aria-pressed="false">°F</button>
             </div>
           </div>
+          <label class="settings-toggle-row" data-search-kw="settings_temp_unit_kw"><input class="settings-check" id="settings-hw-temp-first" type="checkbox" onchange="updateHwTempFirst(this.checked)"><span class="settings-label-line"><span data-i18n="settings_hw_temp_first">Temperatura in grande per CPU e GPU</span><span class="settings-hint" data-i18n="settings_hw_temp_first_hint">Dove Xenon li mostra entrambi, i gradi diventano il numero grande e l'uso quello piccolo</span></span></label>
           <div class="settings-row full">
             <span class="settings-label-line"><span data-i18n="settings_weather_look">Stile</span><span class="settings-hint" data-i18n="settings_weather_hero_hint">Solo widget dashboard</span></span>
             <div class="settings-segmented" role="group" aria-label="Stile" data-i18n-aria-label="settings_weather_look">

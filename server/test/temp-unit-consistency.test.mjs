@@ -84,11 +84,13 @@ test('no temperature is rendered with a hard °C any more', () => {
 test('the hardware headers convert, with the hardware unit', () => {
   // Asked on Discord: the forecast in °F, the CPU and GPU in °C. The headers
   // follow hwTempUnit, which follows the weather unit until it is set apart.
-  for (const id of ['cpu-head-temp', 'gpu-head-temp']) {
-    const m = new RegExp(`set\\('${id}',[^\\n]*`).exec(SYSTEM);
-    assert.ok(m, `the ${id} rule is gone`);
-    assert.match(m[0], /toDisplayHwTemp\(/, `${id} does not convert`);
-    assert.match(m[0], /hwTempUnitSuffix\(\)/, `${id} does not label the unit`);
+  const heat = /const heat = [^\n]*/.exec(SYSTEM);
+  assert.ok(heat, 'the rule that writes the degrees is gone');
+  assert.match(heat[0], /toDisplayHwTemp\(/, 'it does not convert');
+  assert.match(heat[0], /hwTempUnitSuffix\(\)/, 'it does not label the unit');
+  for (const part of ['cpu', 'gpu']) {
+    assert.match(SYSTEM, new RegExp(`const ${part} = loadAndHeat\\([^\\n]*data\\.${part}Temp\\)`), `${part} does not go through it`);
+    assert.match(SYSTEM, new RegExp(`set\\('${part}-head-temp', [^\\n]*${part}\\.small\\)`), `${part} writes something else`);
   }
 });
 

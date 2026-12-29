@@ -6565,6 +6565,8 @@ module.exports = {
   settings_hw_temp_unit: 'Температура оборудования',
   settings_hw_temp_unit_hint: 'CPU, GPU и предупреждения',
   settings_hw_temp_unit_auto: 'Как у погоды',
+  settings_hw_temp_first: 'Крупная температура для CPU и GPU',
+  settings_hw_temp_first_hint: 'Там, где Xenon показывает и то и другое, градусы становятся крупным числом, а загрузка мелким',
   layout_widget_devclean: 'Очистка для разработчиков',
   palette_kw_devclean: 'очистка для разработчиков, место для разработки, образы контейнеров, кэш сборки, локальные модели ии, папки редактора, виртуальный диск, сжать диск, освободить место',
   devclean_supporters: 'Для спонсоров',

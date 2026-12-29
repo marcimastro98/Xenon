@@ -72,7 +72,7 @@ export function realistic(defaults) {
   return {
     appearance: 'light', autoPalette: true, styleMode: 'retro', retroScanlines: false, accent: '#12ab34', background: '#101820', surface: '#202830',
     text: '#f0f0f0', panelAlpha: 0.7, bgDim: 0.4, bgBlur: 6, uiRoundness: 1.5, glassBlur: 20, clockScale: 1.4, clockDateFormat: 'short',
-    tempUnit: 'f', hwTempUnit: 'c', mediaVisualizer: 'minimal', mediaLyrics: false, lyricsOffsetMs: 340, lyricsTranslate: true, clockFormat: '24',
+    tempUnit: 'f', hwTempUnit: 'c', hwTempFirst: true, mediaVisualizer: 'minimal', mediaLyrics: false, lyricsOffsetMs: 340, lyricsTranslate: true, clockFormat: '24',
     topbarStyle: 'minimal', topbarRailsAutoHide: false, weekStart: 'sun', upcomingCount: 8, upcomingDays: 14, upcomingColumns: 2,
     swipeNavigation: false, nativeZoom: 1.25, hideOnRdp: true, versionPing: true, hubMessages: false, autoUpdate: false, updateChannel: 'beta', catalogStats: true,
     usageStats: true, batteryAskDevices: false, whatsNewSeen: ' 5.1.0 ', releaseNotesSeen: '5.0.0', updateFailSeen: '5.0.1', discordInviteSeen: true,

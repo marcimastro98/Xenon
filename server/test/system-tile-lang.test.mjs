@@ -29,7 +29,7 @@ function tile() {
     fields,
     querySelector(selector) {
       const name = /data-sf="([^"]+)"/.exec(selector)[1];
-      if (!fields.has(name)) fields.set(name, { textContent: '', style: {} });
+      if (!fields.has(name)) fields.set(name, { textContent: '', style: {}, classList: { toggle() {} } });
       return fields.get(name);
     },
   };
@@ -89,4 +89,18 @@ test('with no reading yet the language still changes, and nothing is drawn', asy
   vm.runInContext("setLang('it')", ctx);
   assert.equal(vm.runInContext('lang', ctx), 'it');
   assert.equal(field('uptime-text'), undefined);
+});
+
+test('the tile says the temperature large when the person wants it first', async () => {
+  const { ctx, field } = await page();
+  const show = (settings, more) => {
+    vm.runInContext(`var hubSettings = ${JSON.stringify(settings)}`, ctx);
+    ctx.reading = { ...READING, cpu: 12, cpuTemp: 53, gpu: 71, gpuTemp: 61, ...more };
+    vm.runInContext('applySystem(reading)', ctx);
+    return [field('cpu-value'), field('cpu-head-temp'), field('gpu-value'), field('gpu-head-temp')];
+  };
+  assert.deepEqual(show({}), ['12%', '53°C', '71%', '61°C']);
+  assert.deepEqual(show({ hwTempFirst: true }), ['53°C', '12%', '61°C', '71%']);
+  assert.deepEqual(show({ hwTempFirst: true }, { cpuTemp: null, gpu: null }), ['12%', '', '61°C', ''], 'no temperature: the load stays');
+  assert.deepEqual(show({ hwTempFirst: true, tempUnit: 'f' }).slice(0, 1), ['127°F']);
 });

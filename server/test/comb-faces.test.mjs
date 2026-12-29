@@ -56,7 +56,7 @@ test('what is saved is cleaned', () => {
   assert.equal(normalize({ faces: Array.from({ length: 60 }, (_, i) => 'tile:w' + i) }).faces.length, 24);
 });
 
-const say = { warmth: (c) => Math.round(c) + '°', word: (key) => key, time: () => '14:25', day: () => 'mar 29 dic', when: () => '15:00' };
+const say = { warmth: (c) => Math.round(c) + '°', heat: (c) => Math.round(c) + '°', word: (key) => key, time: () => '14:25', day: () => 'mar 29 dic', when: () => '15:00' };
 const at = (last, more) => ({ last: { sensors: {}, ...last }, now: 1_000_000, position: 0, ...more });
 
 test('the PC: the load is the number and the edge, hot turns it', () => {
@@ -66,6 +66,15 @@ test('the PC: the load is the number and the edge, hot turns it', () => {
   const missing = read('gpu', at({ sensors: { cpu: 12 } }), say);
   assert.equal(missing.big, '--');
   assert.ok(missing.small && missing.quiet, 'a part that cannot be read says so');
+});
+
+test('the PC with the temperature first: the degrees are the number and the edge, the load is small', () => {
+  const swapped = (sensors, face = 'gpu') => read(face, at({ sensors }, { tempFirst: true }), say);
+  assert.deepEqual(swapped({ gpu: 88, gpuTemp: 71 }), { big: '71°', small: '88%', level: 0.71, hot: false });
+  assert.equal(swapped({ gpu: 40, gpuTemp: 88 }).hot, true);
+  assert.deepEqual(swapped({ gpuTemp: 71 }), { big: '71°', small: '', level: 0.71, hot: false });
+  assert.equal(swapped({ gpu: 88 }).big, '88%', 'no temperature read: the load stays');
+  assert.equal(swapped({ ram: 47, gpuTemp: 71 }, 'ram').big, '47%', 'the memory has no temperature');
 });
 
 test('the timer: the edge is the time left, the one that ends first leads', () => {

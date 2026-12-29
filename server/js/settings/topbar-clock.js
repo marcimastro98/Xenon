@@ -245,6 +245,15 @@ function updateHwTempUnit(unit) {
   setSettingsStatus('settings_saved', 'ok');
 }
 
+// Which of the two the CPU and the GPU say large: the load or the degrees.
+function updateHwTempFirst(checked) {
+  hubSettings = normalizeSettings({ ...hubSettings, hwTempFirst: checked === true });
+  saveHubSettings();
+  syncWeatherSettingsControls();
+  repaintTempUnits();
+  setSettingsStatus('settings_saved', 'ok');
+}
+
 // Either unit can change what the CPU/GPU headers say (hardware 'auto' follows
 // the weather one), so both setters repaint them and tell installed widgets.
 function repaintTempUnits() {
