@@ -44,3 +44,8 @@ test('the menu offers it on a widget with a panel, and says what it wears', () =
   assert.equal(rows({ bare: true }).some((r) => r.id === 'lw_abcd:wear'), false, 'without its panel there is no edge');
   assert.equal(rows({ widget: 'comb' }).some((r) => r.id === 'lw_abcd:wear'), false, 'a honeycomb has its own edges');
 });
+
+test('the umbrella hangs from the top edge: a place in percent covered the words of a tall widget', () => {
+  const { overlays } = TILE_DECOR_LOOKS.find((look) => look.id === 'rain-umbrella').decor;
+  assert.deepEqual([overlays[0].anchor, overlays[0].y], ['top', undefined]);
+});

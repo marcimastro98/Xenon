@@ -179,17 +179,6 @@ function tileStyleForId(layout, id) {
 // The image layer of a tile's style. Unlike the colour tokens (pure CSS vars on
 // the wrapper), images/frames/overlays need real DOM layers inside the tile's
 // content — mirroring the Deck's .deck-key-bgimg / .deck-key-anim pattern.
-const TILE_OVERLAY_ANCHOR_CSS = {
-  'top-left': { top: '0', left: '0' },
-  'top': { top: '0', left: '50%', tx: '-50%' },
-  'top-right': { top: '0', right: '0' },
-  'left': { top: '50%', left: '0', ty: '-50%' },
-  'center': { top: '50%', left: '50%', tx: '-50%', ty: '-50%' },
-  'right': { top: '50%', right: '0', ty: '-50%' },
-  'bottom-left': { bottom: '0', left: '0' },
-  'bottom': { bottom: '0', left: '50%', tx: '-50%' },
-  'bottom-right': { bottom: '0', right: '0' },
-};
 // Only local uploads, curated assets, and inline image data URIs may render. The
 // allowlist is dashboard-instances.js's _tileImageSrc — the exact validator the
 // normalizer runs — re-invoked here as the DOM-edge defence-in-depth layer (one
@@ -242,7 +231,7 @@ function buildTileOverlays(decor, behind) {
   wrap.setAttribute('aria-hidden', 'true');
   list.forEach((ov) => {
     const src = tileOverlaySrc(ov);
-    if (src) wrap.appendChild(TDL.buildOverlayNode(ov, src, cssUrl, TILE_OVERLAY_ANCHOR_CSS));
+    if (src) wrap.appendChild(TDL.buildOverlayNode(ov, src, cssUrl));
   });
   return wrap.childElementCount ? wrap : null;
 }

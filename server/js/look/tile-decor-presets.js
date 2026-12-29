@@ -94,7 +94,7 @@ const TILE_DECOR_LOOKS = [
     glow: { color: '#ffb454', inner: 30, outer: 18, when: 'hot' },
   } },
   { id: 'rain-umbrella', labelKey: 'decor_look_rain_umbrella', label: 'Umbrella if it rains', decor: {
-    overlays: [{ preset: 'umbrella', x: 52, y: 12, size: 9, anim: 'sway', when: 'rain' }],
+    overlays: [{ preset: 'umbrella', anchor: 'top', size: 9, anim: 'sway', when: 'rain' }],
   } },
   { id: 'neon-hud', labelKey: 'decor_look_neon_hud', label: 'Neon HUD', decor: {
     frame: { preset: 'hud', width: 16, tint: 'accent', glow: 10 },

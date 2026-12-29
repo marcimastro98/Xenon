@@ -14,8 +14,8 @@
     const layer = document.createElement('div');
     layer.className = 'layer-decor tile-decor-above';
     layer.setAttribute('aria-hidden', 'true');
-    // These stickers have a place and colours of their own, so nothing else is asked for.
-    const stickers = (look.overlays || []).map((ov) => buildOverlayNode(ov, tileOverlayPresetUrl(ov.preset), null, null));
+    // These stickers keep their own colours, so nothing is asked for to paint them.
+    const stickers = (look.overlays || []).map((ov) => buildOverlayNode(ov, tileOverlayPresetUrl(ov.preset), null));
     layer.append(...[buildGlowLayer(look.glow), buildBarLayer(look.bar), ...stickers].filter(Boolean));
     return layer;
   }

@@ -179,7 +179,7 @@ function tileMaskBoxSupported() {
 // Overlay: position + fixed transform > motion > art. A tinted overlay is a box
 // filled with the colour and cut to the picture's shape; the hidden <img> inside
 // gives it the picture's proportions.
-function buildOverlayNode(ov, src, cssUrl, anchorCss) {
+function buildOverlayNode(ov, src, cssUrl) {
   const pos = document.createElement('div');
   pos.className = 'tile-decor-overlay';
   if (ov.when) pos.dataset.when = ov.when;
@@ -190,7 +190,7 @@ function buildOverlayNode(ov, src, cssUrl, anchorCss) {
     pos.style.top = `${ov.y}%`;
     tf.push('translate(-50%, -50%)');
   } else {
-    const a = anchorCss[ov.anchor] || anchorCss['bottom-right'];
+    const a = buildOverlayNode.ANCHORS[ov.anchor] || buildOverlayNode.ANCHORS['bottom-right'];
     ['top', 'right', 'bottom', 'left'].forEach((p) => { if (a[p] != null) pos.style[p] = a[p]; });
     if (a.tx || a.ty) tf.push(`translate(${a.tx || '0'}, ${a.ty || '0'})`);
   }
@@ -227,6 +227,18 @@ function buildOverlayNode(ov, src, cssUrl, anchorCss) {
   pos.appendChild(motion);
   return pos;
 }
+// Where a sticker sits when it is not dragged to a point of its own.
+buildOverlayNode.ANCHORS = {
+  'top-left': { top: '0', left: '0' },
+  'top': { top: '0', left: '50%', tx: '-50%' },
+  'top-right': { top: '0', right: '0' },
+  'left': { top: '50%', left: '0', ty: '-50%' },
+  'center': { top: '50%', left: '50%', tx: '-50%', ty: '-50%' },
+  'right': { top: '50%', right: '0', ty: '-50%' },
+  'bottom-left': { bottom: '0', left: '0' },
+  'bottom': { bottom: '0', left: '50%', tx: '-50%' },
+  'bottom-right': { bottom: '0', right: '0' },
+};
 
 const _tileDecorLayers = {
   decorColorCss, tilePatternCss, tilePatternFadeMask, buildPatternLayer, buildGlowLayer, buildBarLayer,
