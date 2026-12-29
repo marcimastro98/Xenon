@@ -589,14 +589,14 @@
     }
     if (action.type === 'playSound') return playDeckSound(action);   // browser-played soundboard
     if (action.type === 'soundStopAll') return stopAllDeckSounds();  // stop every playing clip
-    // Turn THIS screen's dashboard. Without a pager (the Virtual Deck window) it
-    // is not handled here and goes to the server, which relays it to the
-    // dashboards. A page this layout lacks is a real failure, so the key flashes.
+    // Turn THIS screen's dashboard. Without a pager (the Virtual Deck window) the server
+    // relays it. A page this layout lacks is a real failure, so the key flashes.
     if (action.type === 'dashboardPage' && window.DashboardPager) {
       const res = window.DashboardPager.navigate(action.page);
       if (!res.ok) reportActionError('bad_page');
       return res.ok;
     }
+    if (action.type === 'showDesktop' && window.XenonNative?.isNative) return window.XenonNative.showDesktop();
     if (handsOff(action)) return handOffStep(action);
     if (runClientAction(action)) return true;
     try {

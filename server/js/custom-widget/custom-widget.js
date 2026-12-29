@@ -58,6 +58,7 @@
     watch: ['twitchWatchPlay', 'ytWatchPlay'],
     youtubePlayer: ['ytPlayer'],
     pages: ['dashboardPage'],
+    desktop: ['showDesktop'],
     capture: ['screenshot', 'record', 'replay', 'screenText', 'screenPin', 'screenColor', 'screenMeasure', 'captureMarker'],
     benchmark: ['benchmark'],
     gallery: ['gallery'],
@@ -1305,8 +1306,7 @@
         post(entry, { type: 'action_result', id: reqId, ok: false, error: 'unavailable' });
         return;
       }
-      // One reading of the target for every caller (pager.navigate), so a
-      // widget, a Deck key and a global shortcut cannot drift apart.
+      // One reading of the target for every caller: widget, Deck key, global shortcut.
       const res = pager.navigate(msg.action.page);
       post(entry, { type: 'action_result', id: reqId, ok: res.ok, error: res.ok ? undefined : res.error });
       return;

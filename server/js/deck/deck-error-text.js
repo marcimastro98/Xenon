@@ -33,6 +33,7 @@
     no_pages: ['deck_err_no_pages', 'There is only one widget page: add another in the Xenon menu, Widgets'],
     over_exclusive: ['deck_err_over_exclusive', 'This cannot open over this game: in its display settings, pick borderless or windowed'],
     no_widgets: ['deck_err_no_widgets', 'There are no widgets yet: add one in the Xenon menu, Widgets'],
+    xenon_closed: ['deck_err_xenon_closed', 'the Xenon app is not open on this PC'],
     no_dashboard: ['deck_err_no_dashboard', 'this step needs the Xenon dashboard open on this PC'],
     no_action: ['deck_err_no_action', 'this key has nothing to do on a tap'],
     state_unknown: ['deck_err_state_unknown', 'this key waits on something Xenon cannot read now: open that app and try again'],

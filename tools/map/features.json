@@ -905,6 +905,7 @@
         "server/js/state.js",
         "server/js/native-bridge.js",
         "server/js/native-bridge/**",
+        "server/components/HomeHandle/**",
         "server/public/images/logo/**",
         "server/assets/favicon.png"
       ]

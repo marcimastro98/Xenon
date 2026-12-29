@@ -58,7 +58,11 @@ browser to open by hand.
   restarts Explorer once; `uninstall.ps1` removes it. `edge_swipe.rs` mirrors it
   best-effort for elevated app runs and never restores on exit. The JS detection
   zone also extends ~96px above the edge so the gesture works even without the
-  policy. Toggleable in Settings → General → Native app (`swipeHomeGesture`,
+  policy. A finger on a framed widget is heard by the widget's own page, which
+  reports the swipe up (`server/widget-sdk/frame-swipe.js`). The line at the
+  bottom centre (`js/native-bridge/home-handle.js`, setting `homeHandle`, default
+  on) does the same with a tap or a swipe, whatever the gesture setting says.
+  Toggleable in Settings → General → Native app (`swipeHomeGesture`,
   default on), mirrored into `prefs.rs` over `xenon-home:gesture-on/off`. The signal is only sent when the shell advertises
   `__XENON_NATIVE_CAPS__.homeGestureToggle` (set by its init script): an older
   shell reads any unknown `xenon-home:` path as "go home" and would collapse to

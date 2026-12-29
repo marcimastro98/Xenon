@@ -36,4 +36,11 @@ const LIVE_DECOR = {
   body: 'A decoration can mean something. The edge bar has "It fills with": timer (it wears down as the time goes), music, volume, CPU, GPU or RAM; CPU and GPU turn it amber when they run too hot; with "All around" it is the whole border. A frame, a sticker and a glow have "When you see it": always, while a timer runs, while music plays, near an event (from 15 minutes before), when it rains, when the PC runs hot (85 degrees). Three are ready with one tap: Timer on the edge, Heat warning, Umbrella if it rains. Where: Edit dashboard, the palette on the widget, Frame and decorations. While choosing they are always in sight; on the dashboard they come and go by themselves. Bit does it with style_tile. On the PC desktop: Xenon menu, Widgets, the widget, Decoration, the same three; Bit does it there with place_widget or move_layer_widget, wear. The rain needs a place set for the weather, the heat needs temperatures (Settings, Performance).',
 };
 
-module.exports = { EDIT_DASHBOARD, HONEYCOMB, PAGES, SHAPES, LIVE_DECOR };
+const DESKTOP = {
+  id: 'desktop',
+  title: 'Reaching the desktop from the Xenon app: handle, swipe up, Deck key',
+  keywords: ['show desktop', 'show the desktop', 'windows desktop', 'go to the desktop', 'hide xenon', 'mostra desktop', 'mostrare il desktop', 'andare al desktop', 'nascondere xenon', 'swipe up', 'scorri in alto', 'handle', 'maniglia', 'home bar'],
+  body: 'In the Xenon app (not in a browser) there are three ways to put the dashboard away and see the desktop: tap the line at the bottom centre of the screen or swipe it up; swipe up quickly with one finger from the lower part of the screen, over any widget; press a Deck key with the action "Show the desktop", which works from a paired phone too, and you can run it yourself. The small round Xenon button that stays on the screen brings the dashboard back. Settings > General has two switches: "Desktop handle" shows or hides the line, "Swipe up for the desktop" turns the swipe on or off, and each works without the other. The handle, the Deck key and the swipe over community widgets came in Xenon 5.5.1. Over a list that can still scroll, the finger scrolls the list.',
+};
+
+module.exports = { EDIT_DASHBOARD, HONEYCOMB, PAGES, SHAPES, LIVE_DECOR, DESKTOP };

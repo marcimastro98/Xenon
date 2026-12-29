@@ -104,7 +104,7 @@ const DEFAULT_HUB_SETTINGS = Object.freeze({
   upcomingDays: 0,
   upcomingColumns: 0,   // 0 = as many as fit; 1 or 2 = the user's own choice
   swipeNavigation: true, // drag / finger-swipe to change dashboard page (touchscreen-friendly)
-  swipeHomeGesture: true, // native app: swipe up from the bottom → Windows desktop (native-bridge.js)
+  swipeHomeGesture: true, homeHandle: true, // native app: swipe up from the bottom → desktop, and the handle that shows it (native-bridge.js)
   hideOnRdp: false, // native app: hide the kiosk during a Windows Remote Desktop session (opt-in; native-bridge.js)
   audioSetCommunications: true, // Windows: switching a device also moves the calls default (server setDefaultAudioDevice)
   nativeZoom: 1, // native app: interface scale, 0.6–2.5 (Settings slider; native-bridge.js)

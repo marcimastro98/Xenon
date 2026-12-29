@@ -50,7 +50,7 @@ const FREE = new Set([
   'chromaColor', 'chromaOff', 'signalRgbEffect',
   // Timers, tasks, the dashboard.
   'timerStart', 'stopwatchStart', 'timerToggle', 'timerCancel', 'vitalsRefill',
-  'taskAdd', 'taskToggle', 'taskDelete', 'dashboardPage', 'deckState', 'lockWorkstation',
+  'taskAdd', 'taskToggle', 'taskDelete', 'dashboardPage', 'showDesktop', 'deckState', 'lockWorkstation',
   'xenonMenu', 'dnd', 'notifications', 'screenAlerts', 'layerList', 'layersToggle', 'layerPage',
   // What a pump screen shows. Opening iCUE's import (pumpIcue) starts a program: not here.
   'pumpFace', 'pumpSetup', 'pumpStyle', 'pumpSet', 'pumpGet', 'pumpDirect',

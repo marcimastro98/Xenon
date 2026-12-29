@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { reportTouches } = require('../widget-sdk/frame-touch.js');
 const { FRAME_GUARD_SOURCE } = require('../widget-sdk/frame-scripts.js');
-const HOST = readFileSync(new URL('../js/native-bridge/cursor-return.js', import.meta.url), 'utf8');
+const HOST = ['home-handle.js', 'cursor-return.js'].map((f) => readFileSync(new URL(`../js/native-bridge/${f}`, import.meta.url), 'utf8')).join('\n');
 
 function listeners() {
   const on = {};

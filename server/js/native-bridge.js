@@ -374,26 +374,22 @@
   }
 
   // ── Native shell: swipe-up-to-desktop "home" gesture ─────────────────
-  // Only in the native app. Swiping up from the bottom of the screen collapses
-  // the kiosk to a slim home-bar strip (the Rust shell reshapes the OS window;
-  // see monitor.rs); tapping or swiping up on that strip restores the dashboard.
-  // The webview stays alive inside the strip, so the strip's own handle is what
-  // catches the return gesture — a hidden webview couldn't. Both directions go
-  // through the same custom-scheme channel the update flow uses.
+  // Only in the native app. Swiping up from the bottom collapses the kiosk to a small
+  // round button (the Rust shell reshapes the OS window; see monitor.rs), which brings
+  // the dashboard back: the webview stays alive inside it. Both ways go through the
+  // same custom-scheme channel the update flow uses.
   //
-  // Toggleable from Settings → General (`swipeHomeGesture`); settings.js pushes
-  // the value through setHomeGestureEnabled below, which also tells the shell to
-  // apply/lift the Windows edge-swipe block and remember the choice.
+  // Toggleable from Settings → General (`swipeHomeGesture`, `homeHandle`); settings.js
+  // pushes both, and setHomeGestureEnabled below also has the shell apply or lift the
+  // Windows edge-swipe block. Each works without the other.
   let homeGestureEnabled = true; // dashboard setting, pushed by settings.js
   let homeGestureShellSignal = null; // last state signalled to the shell
+  let homeHandle = null, homeHandleShown = true, showDesktop = () => false; // set by initNativeHomeGesture
+  function setHomeHandle(on) { homeHandleShown = on !== false; homeHandle?.show(homeHandleShown); }
 
-  // Fire the pending shell signal — but NEVER while the document is still
-  // loading. Assigning location.href (even to a scheme the shell cancels)
-  // during the initial load ABORTS the page load in WebView2: every script tag
-  // after the assignment simply never runs, leaving a dead dashboard of "--"
-  // placeholders. That exact corpse shipped once — this deferral is the fix.
-  // Only the LATEST state is sent; a toggle that flips back before the timer
-  // fires sends nothing.
+  // Never while the document is still loading: assigning location.href then (even to a
+  // scheme the shell cancels) ABORTS the page load in WebView2, and every later script
+  // never runs. That dead dashboard of "--" shipped once. Only the LATEST state is sent.
   let homeGestureSignalTimer = null;
   function sendHomeGestureSignalSoon() {
     if (homeGestureSignalTimer) return; // already queued — it reads the latest state
@@ -413,12 +409,9 @@
   function setHomeGestureEnabled(on) {
     homeGestureEnabled = on !== false;
     if (!isNative) return;
-    // Only signal shells that declare the capability (the shell's init script
-    // sets __XENON_NATIVE_CAPS__). An older shell reads ANY other xenon-home
-    // path as "collapse to the desktop strip" — signalling it gesture-on would
-    // shrink the kiosk to a stuck strip on every load. On old shells the toggle
-    // still fully gates the JS gesture above; only the Windows edge-swipe
-    // policy stays under the shell's own start/exit management.
+    // Only shells that declare the capability (__XENON_NATIVE_CAPS__): an older one reads
+    // ANY other xenon-home path as "collapse to the strip" and would do it on every load.
+    // There the toggle still gates the JS gesture; the edge-swipe policy stays the shell's.
     const caps = window.__XENON_NATIVE_CAPS__;
     if (!caps || caps.homeGestureToggle !== true) return;
     // Reconcile the shell side once per change: it toggles the Windows
@@ -648,6 +641,7 @@
     function inHome() { return document.body.classList.contains(HOME_CLASS); }
     function goHome() {
       if (inHome()) return;
+      setTimeout(reconcileHomeMode, 1500); // the shell can decline (a window opened for a visit)
       document.body.classList.add(HOME_CLASS); // show the strip handle before the shrink
       try { window.location.href = (window.__xenonSignal || String)('xenon-home:go'); } catch (e) { /* not native */ }
     }
@@ -672,10 +666,9 @@
 
     // A drag that belongs to something else must never fire the gesture: a
     // scrollable list scrolling up, or a widget being moved in layout editing.
-    // The dashboard page itself is not one of them: like a phone's home bar,
-    // the bottom edge wins over scrolling the page, or a page taller than the
-    // screen could never go home. A list inside a tile keeps its flick until it
-    // reaches its end, where an up-swipe has nothing left to scroll.
+    // Not the dashboard page itself: the bottom edge wins over scrolling it, or a page
+    // taller than the screen could never go home. A list inside a tile keeps its flick
+    // until its end.
     function ownsVerticalDrag(target) {
       if (document.body.classList.contains('layout-editing')) return true;
       let el = (target && target.nodeType === 1) ? target : null;
@@ -692,7 +685,6 @@
 
     // Bottom-zone up-flick → home. Passive: we only act once travel clears the
     // threshold, so ordinary taps on bottom controls are never swallowed.
-    //
     // Fingers are tracked with raw TOUCH events, not pointer events: as soon as
     // the browser claims a touch drag for panning (the pager's horizontal snap,
     // any scroll surface) it fires pointercancel and stops delivering
@@ -702,7 +694,7 @@
     // scrolling away from anything.
     let sx = 0, sy = 0, st = 0, tracking = false;
     function beginTrack(x, y, target) {
-      if (!homeGestureEnabled || inHome()) return;
+      if (inHome() || !(homeGestureEnabled || homeHandle?.owns(target))) return;
       if (y >= window.innerHeight - EDGE_ZONE && !ownsVerticalDrag(target)) {
         tracking = true; sx = x; sy = y; st = performance.now();
       }
@@ -717,6 +709,12 @@
     }
     const stop = () => { tracking = false; };
 
+    homeHandle = window.NativeBridgeHomeHandle?.({
+      EDGE_ZONE, goHome, tr, canSwipe: () => homeGestureEnabled && !inHome() && !document.body.classList.contains('layout-editing'),
+    });
+    setHomeHandle(homeHandleShown);
+    showDesktop = () => { goHome(); return true; };
+
     // Mouse / pen path (touch is handled below — ignore its pointer twins).
     document.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch') return;
@@ -729,7 +727,7 @@
     document.addEventListener('pointerup', (e) => { if (e.pointerType !== 'touch') stop(); }, { passive: true });
     document.addEventListener('pointercancel', (e) => { if (e.pointerType !== 'touch') stop(); }, { passive: true });
 
-    // Finger path. Single-touch only, so pinches and rests never fire it.
+    // Finger path, one finger only.
     document.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1) { stop(); return; }
       const t = e.touches[0];
@@ -790,7 +788,7 @@
             type: 'info',
             duration: 14000,
             title: tr('native_home_hint_title', 'Quick gesture'),
-            message: tr('native_home_hint', 'Swipe up quickly from the lower part of the screen to reach the desktop. Tap the bar at the top to come back. You can turn this off in Settings → General.'),
+            message: tr('native_home_hint', 'Swipe up quickly from the lower part of the screen to reach the desktop. Tap the round button at the top to come back. You can turn this off in Settings → General.'),
           });
           try { localStorage.setItem('xenonHomeHintShown', '1'); } catch (e) { /* storage full */ }
         }, { passive: true });
@@ -1080,6 +1078,8 @@
     initNativePromo: initNativePromo,
     initNativeHomeGesture: initNativeHomeGesture,
     setHomeGestureEnabled: setHomeGestureEnabled,
+    setHomeHandle: setHomeHandle,
+    showDesktop: () => showDesktop(),
     setHideOnRdp: setHideOnRdp,
     setNativeZoom: setNativeZoom,
     seeThroughState: seeThroughState,

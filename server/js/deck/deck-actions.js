@@ -28,11 +28,11 @@ const ACTION_CATALOG = [
   { type: 'phoneCall', group: 'phone', requires: 'phone', labelKey: 'deck_act_phoneCall', params: [{ name: 'number', kind: 'text', maxLen: 40 }] },
   { type: 'phoneMessage', group: 'phone', requires: 'phone', labelKey: 'deck_act_phoneMessage', params: [{ name: 'number', kind: 'text', maxLen: 40 }, { name: 'text', kind: 'text', maxLen: 1000 }] },
   { type: 'lockWorkstation', group: 'system', labelKey: 'deck_act_lockWorkstation', params: [] },
-  // Turn the dashboard to one of its own pages: a page id, or next / prev / back.
-  // Runs in the browser that pressed the key (deck.js) so only THAT screen turns;
-  // a surface with no pager (the Virtual Deck window) falls through to the server
-  // registry, which relays it to every dashboard like a global page shortcut.
+  // One of the dashboard's own pages: an id, or next / prev / back. Only the screen that pressed
+  // the key turns (deck.js); without a pager (the Virtual Deck window) the server relays it to all.
   { type: 'dashboardPage', group: 'xenon', labelKey: 'deck_act_dashboardPage', params: [{ name: 'page', kind: 'dashboardPage', maxLen: 64 }] },
+  // Put the Xenon app away and show the desktop: the handle at its bottom, on a key.
+  { type: 'showDesktop', group: 'xenon', labelKey: 'deck_act_showDesktop', params: [] },
   // A named on/off the Deck itself owns (the same map /state/set writes): keys
   // bound to it light up on every screen, so one key can switch another, and
   // keys sharing a name with different values work as a radio group.

@@ -5,6 +5,8 @@ const HUB_DEFAULTS_APP = Object.freeze({
   // Native app only: quick up-swipe from the bottom of the screen collapses the
   // kiosk to a slim strip and reveals the Windows desktop (native-bridge.js).
   swipeHomeGesture: true,
+  // Native app only: the handle at the bottom that shows the desktop. The swipe works without it.
+  homeHandle: true,
   // Native app only: interface scale (in-page CSS zoom) applied by native-bridge.js,
   // independent of the Windows display scale. 1 = 100%.
   nativeZoom: 1,

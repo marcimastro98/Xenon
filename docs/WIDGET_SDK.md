@@ -3486,6 +3486,19 @@ action: { type: 'airflowMode', mode: 'quiet' }   // 'auto' | 'quiet' | 'balanced
 Listed to the user as "Change how Xenon drives your fans: quieter, cooler or
 back to the PC".
 
+### 5c-octies. Out of the way: `desktop` (v5.5.1)
+
+Puts the Xenon app away and shows the desktop, as the handle at the bottom of
+the app and the Deck's "Show the desktop" key do. The round Xenon button brings
+the dashboard back; a widget cannot.
+
+```js
+action: { type: 'showDesktop' }
+// { ok: true } ; { ok: false, error: 'xenon_closed' } when the Xenon app is not open on the PC
+```
+
+Listed to the user as "Put the Xenon app away and show the desktop".
+
 ### 5c-septies. Your own Bit's moves: `bit` (v5.3)
 
 Makes the person's own Bit do a move, as a Deck key does: every Bit on the
@@ -3814,6 +3827,7 @@ the user granted, and every action is re-validated server-side.
 | `browser` | `browserOpen` |
 | `capture` | `screenshot`, `record`, `replay`, `screenText`, `screenPin`, `screenColor`, `screenMeasure`, `captureMarker` |
 | `chroma` | `chromaColor`, `chromaOff` |
+| `desktop` | `showDesktop` |
 | `discord` | `discordMute`, `discordDeafen`, `discordPtt`, `discordJoin`, `discordLeave`, `discordInputVol`, `discordOutputVol`, `discordUserVol`, `discordUserMute`, `discordOpenChat`, `discordAudioToggle`, `discordSoundboard` |
 | `fans` | `airflowMode` |
 | `gallery` | `gallery` |

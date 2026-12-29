@@ -738,13 +738,13 @@
       } catch {}
     });
     es.addEventListener('deck_shortcut', (e) => {
-      // A Deck key's keyboard shortcut reached a step only a dashboard can do
-      // (sound, AI chat, mixer). The first dashboard on this PC to claim it runs
-      // it; the server refuses the claim to paired devices. A layer window is a
-      // second copy of this PC's dashboard, so it never claims.
+      // A step only a dashboard can do (sound, AI chat, mixer). The first one on this PC to
+      // claim it runs it; the server refuses the claim to paired devices. A layer window is
+      // a second copy of this PC's dashboard, so it never claims.
       if (isLayerPage() || typeof window.DeckClientRun !== 'function') return;
       let data;
       try { data = JSON.parse(e.data); } catch { return; }
+      if (data?.action?.type === 'showDesktop' && !window.XenonNative?.isNative) return;   // the app's window alone can step aside
       const base = typeof SERVER !== 'undefined' ? SERVER : '';
       fetch(base + '/deck/shortcut-claim', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nonce: data && data.nonce }),

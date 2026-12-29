@@ -29,6 +29,7 @@ function normalizeSettings(source) {
     upcomingColumns: [0, 1, 2].includes(Number(value.upcomingColumns)) ? Number(value.upcomingColumns) : DEFAULT_HUB_SETTINGS.upcomingColumns,
     swipeNavigation: value.swipeNavigation !== false,
     swipeHomeGesture: value.swipeHomeGesture !== false,
+    homeHandle: value.homeHandle !== false,
     hideOnRdp: value.hideOnRdp === true,
     audioSetCommunications: value.audioSetCommunications !== false,
     nativeZoom: clampNumber(value.nativeZoom, 0.6, 2.5, DEFAULT_HUB_SETTINGS.nativeZoom),

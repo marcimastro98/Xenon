@@ -181,6 +181,9 @@ const SDK_ACTION_CATEGORIES = Object.freeze({
   // state. The target is one of the user's own page ids, or a relative move, and
   // a page this screen does not have is refused rather than redirected.
   pages: Object.freeze(['dashboardPage']),
+  // Put the Xenon app away and show the desktop (v5.5.1), as its own handle does. Apart from
+  // `pages`: that one stays inside the dashboard, this one takes the whole of it off the screen.
+  desktop: Object.freeze(['showDesktop']),
   // Take a screenshot, start or stop a recording, save the Instant Replay: the
   // capture keys of the Deck, START only. What the widget gets back is ok or an
   // error code, never the picture, the file, its name or where it went (the

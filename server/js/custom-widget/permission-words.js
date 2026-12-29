@@ -80,6 +80,7 @@
     browser: ['cw_act_browser', 'Open web pages in the Browser tile on your dashboard'],
     watch: ['cw_act_watch', 'Play a channel or a video in the Twitch and YouTube tiles'],
     pages: ['cw_act_pages', 'Turn the dashboard to another page'],
+    desktop: ['cw_act_desktop', 'Put the Xenon app away and show the desktop'],
     capture: ['cw_act_capture', 'Take screenshots, start and stop recordings, save the replay, copy the text of an area you pick or pin it on the screen, copy the color of a point or the size of an area, mark a moment in the recording (it never sees any of it)'],
     benchmark: ['cw_act_benchmark', 'Start and stop a benchmark of your game (the file stays on this PC)'],
     gallery: ['cw_act_gallery', 'Open the gallery of your screenshots and clips (it never sees them)'],

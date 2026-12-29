@@ -27,6 +27,20 @@ function syncSwipeHomeControl() {
   if (window.XenonNative && typeof window.XenonNative.setHomeGestureEnabled === 'function') {
     window.XenonNative.setHomeGestureEnabled(on);
   }
+  // The handle that shows the same way to the desktop: hidden, the swipe still works.
+  const handleRow = $('settings-home-handle-row');
+  if (handleRow) handleRow.style.display = isNativeApp ? '' : 'none';
+  const handleOn = hubSettings.homeHandle !== false;
+  const handleCheck = $('settings-home-handle');
+  if (handleCheck) {
+    handleCheck.checked = handleOn;
+    handleCheck.onchange = () => {
+      hubSettings = normalizeSettings({ ...hubSettings, homeHandle: handleCheck.checked });
+      saveHubSettings();
+      syncSwipeHomeControl();
+    };
+  }
+  window.XenonNative?.setHomeHandle?.(handleOn);
 }
 
 function updateSwipeHomeGesture(checked) {

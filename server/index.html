@@ -200,7 +200,7 @@
 <link rel="stylesheet" href="components/SlideshowWidget/SlideshowWidget.css">
 <link rel="stylesheet" href="components/VitalsPet/VitalsPet.css">
 <link rel="stylesheet" href="components/VitalsPet/VitalsPetGameOver.css">
-<link rel="stylesheet" href="components/Ticker/Ticker.css">
+<link rel="stylesheet" href="components/Ticker/Ticker.css"><link rel="stylesheet" href="components/HomeHandle/HomeHandle.css">
 <link rel="stylesheet" href="components/CustomWidget/CustomWidget.css">
 <link rel="stylesheet" href="components/CustomWidget/CustomWidgetPicker.css">
 <link rel="stylesheet" href="components/SpotifyWidget/SpotifyWidget.css">
@@ -1501,18 +1501,16 @@
         </div>
         <label class="settings-toggle-row">
           <input class="settings-check" id="settings-swipe-nav" type="checkbox" onchange="updateSwipeNavigation(this.checked)">
-          <span class="settings-label-line">
-            <span data-i18n="settings_swipe_nav">Scorri per cambiare pagina</span>
-            <span class="settings-hint" data-i18n="settings_swipe_nav_hint">Scorri o trascina. Anche con la rotella: sullo sfondo, sui pallini o con Maiusc.</span>
-          </span>
+          <span class="settings-label-line"><span data-i18n="settings_swipe_nav">Scorri per cambiare pagina</span><span class="settings-hint" data-i18n="settings_swipe_nav_hint">Scorri o trascina. Anche con la rotella: sullo sfondo, sui pallini o con Maiusc.</span></span>
         </label>
-        <!-- Native-app only: revealed by syncSwipeHomeControl() inside the Tauri kiosk. -->
+        <!-- Native-app only, both: revealed by syncSwipeHomeControl() inside the Tauri kiosk. -->
         <label class="settings-toggle-row" id="settings-swipe-home-row">
           <input class="settings-check" id="settings-swipe-home" type="checkbox" onchange="updateSwipeHomeGesture(this.checked)">
-          <span class="settings-label-line">
-            <span data-i18n="settings_swipe_home">Scorri in alto per il desktop</span>
-            <span class="settings-hint" data-i18n="settings_swipe_home_hint">Uno scorrimento veloce dal basso riduce Xenon a una barra e mostra il desktop</span>
-          </span>
+          <span class="settings-label-line"><span data-i18n="settings_swipe_home">Scorri in alto per il desktop</span><span class="settings-hint" data-i18n="settings_swipe_home_hint">Uno scorrimento veloce dal basso riduce Xenon a un pulsante tondo e mostra il desktop</span></span>
+        </label>
+        <label class="settings-toggle-row" id="settings-home-handle-row">
+          <input class="settings-check" id="settings-home-handle" type="checkbox">
+          <span class="settings-label-line"><span data-i18n="settings_home_handle">Maniglia per il desktop</span><span class="settings-hint" data-i18n="settings_home_handle_hint">La linea in basso al centro: toccala o trascinala in su. Nascosta, lo scorrimento funziona lo stesso</span></span>
         </label>
         <div class="settings-row full">
           <span class="settings-label-line">
@@ -4895,7 +4893,7 @@
 <script src="js/topbar/status.js"></script>
 <script src="layer-i18n.js"></script>
 <script src="js/grid/fit-row.js"></script>
-<script src="js/native-bridge/home-button.js"></script>
+<script src="js/native-bridge/home-handle.js"></script><script src="js/native-bridge/home-button.js"></script>
 <script src="js/native-bridge.js"></script><script src="js/native-bridge/cursor-return.js"></script>
 <script src="js/widget-sdk/icue-host.js"></script>
 <script src="js/ai/audio-feedback.js"></script>

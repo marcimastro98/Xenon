@@ -10,6 +10,7 @@ const { DEFAULT_HUB_SETTINGS } = require('./defaults.js');
 function normalizeHubApp(source) {
   return {
     swipeHomeGesture: source.swipeHomeGesture !== false,
+    homeHandle: source.homeHandle !== false,
     nativeZoom: clampNumber(source.nativeZoom, 0.6, 2.5, DEFAULT_HUB_SETTINGS.nativeZoom),
     hideOnRdp: source.hideOnRdp === true,
     audioSetCommunications: source.audioSetCommunications !== false,

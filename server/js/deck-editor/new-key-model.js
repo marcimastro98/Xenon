@@ -29,7 +29,7 @@
     media: 'play', micMute: 'mic', appMixer: 'headset', audioDevice: 'headset', audioDeviceToggle: 'headset',
     screenshot: 'screenshot', record: 'record', replay: 'replay', timelapse: 'timelapse', gallery: 'image',
     obsScene: 'video', discordMute: 'mic', discordDeafen: 'headset', discordJoin: 'headset', homeCamera: 'camera',
-    dashboardPage: 'arrowRight', gameMode: 'gamepad', phoneCall: 'phone', phoneMessage: 'chat',
+    dashboardPage: 'arrowRight', showDesktop: 'computer', gameMode: 'gamepad', phoneCall: 'phone', phoneMessage: 'chat',
   };
   const GROUP_ICONS = {
     launch: 'computer', system: 'settings', xenon: 'home', media: 'play', audio: 'volUp', soundboard: 'music', timer: 'timelapse',

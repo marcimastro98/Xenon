@@ -2,6 +2,7 @@
 const { FIT_PROBE_SOURCE } = require('./fit-scan.js');
 const { FRAME_PACE_SOURCE } = require('./frame-pace.js');
 const { FRAME_TOUCH_SOURCE } = require('./frame-touch.js');
+const { FRAME_SWIPE_SOURCE } = require('./frame-swipe.js');
 // The two scripts Xenon puts into every widget's page under reserved names: the performance
 // probe and the guard that turns WebRTC off.
 
@@ -25,10 +26,10 @@ const PERF_PROBE_FILENAME = '__xenon-perf.js';
 // runs. This one IS security, unlike the probe: it has to be the first thing in
 // the document, blocking, with an absolute src so a page in a subfolder gets it.
 // Nothing can bring the constructors back: a widget cannot reach another realm,
-// because frame-src 'none' refuses it a child frame. The frame pace and the
-// touch report ride along: they too have to be there before the widget's first line.
+// because frame-src 'none' refuses it a child frame. The frame pace, the
+// touch report and the swipe report ride along: they too have to be there before the widget's first line.
 const FRAME_GUARD_FILENAME = '__xenon-guard.js';
-const FRAME_GUARD_SOURCE = "Object.getOwnPropertyNames(window).forEach(function(n){if(/^(webkit)?RTC/.test(n)){try{delete window[n];}catch(e){}}});\n" + FRAME_PACE_SOURCE + '\n' + FRAME_TOUCH_SOURCE;
+const FRAME_GUARD_SOURCE = "Object.getOwnPropertyNames(window).forEach(function(n){if(/^(webkit)?RTC/.test(n)){try{delete window[n];}catch(e){}}});\n" + FRAME_PACE_SOURCE + '\n' + FRAME_TOUCH_SOURCE + '\n' + FRAME_SWIPE_SOURCE;
 
 function isReservedAsset(name) {
   return name === PERF_PROBE_FILENAME || name === FRAME_GUARD_FILENAME;

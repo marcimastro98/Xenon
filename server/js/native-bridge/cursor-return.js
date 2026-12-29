@@ -54,21 +54,12 @@
   document.addEventListener('pointerup', onTouchEnd, { capture: true, passive: true });
   document.addEventListener('pointercancel', onTouchEnd, { capture: true, passive: true });
 
-  // Only a widget's frame that is on screen can have been touched.
-  function isWidgetOnScreen(source) {
-    for (const frame of document.querySelectorAll('iframe[sandbox]')) {
-      if (frame.contentWindow !== source) continue;
-      return new URL(frame.src, window.location.href).pathname.startsWith('/sdk/') && frame.getClientRects().length > 0;
-    }
-    return false;
-  }
-
   // The frame whose touch is under way. Not counted with the page's own touches: a widget that
   // reloads under the finger never says it lifted, and a count left at one would stop every later return.
   let touched = null;
   window.addEventListener('message', (e) => {
     const d = e.data;
-    if (d?.xenonSdk !== 1 || d.type !== 'touch' || !e.source || !isWidgetOnScreen(e.source)) return;
+    if (d?.xenonSdk !== 1 || d.type !== 'touch' || !e.source || !window.NativeBridgeWidgetFrame(e.source)) return;
     if (d.down === true) {
       touched = e.source;
       hold();

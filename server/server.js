@@ -1915,7 +1915,7 @@ const deckRegistryDeps = {
   setNamedState: (name, value) => setScriptState(name, value),
   getNamedState: (name) => (Object.hasOwn(_scriptStates.states, name) ? _scriptStates.states[name] : null),
   lockWorkstation: () => lockWorkstation().then(() => ({ ok: true }), (err) => ({ ok: false, error: String(err) })),
-  pageTurn: (target) => routePageHotkey({ target }),
+  pageTurn: (target) => routePageHotkey({ target }), handToDashboard: (action) => deckShortcutRunner.handToDashboard(action),
   // Apply a named SignalRGB scene (scene switcher, not a colour provider — see
   // signalrgb.js). Gated on the user enabling SignalRGB in Settings → Lighting,
   // so a stale Deck key can't drive it after the integration is turned off.
