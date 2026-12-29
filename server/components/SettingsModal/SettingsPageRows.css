@@ -18,6 +18,11 @@
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
 }
+/* Beside the rail the page scrolls under the close button: the rows end before it, or it covers their keys. The menu's
+   window has no close button (SheetPage.css), and under the folded rail the page starts lower. */
+@media (min-width: 720.02px) {
+  body:not([data-panel="sheet"]) #settings-overlay .settings-content { padding-right: 72px; }
+}
 /* Very wide and short (the Edge): two columns, or one column would leave half the screen
    empty and scroll for everything. packSettingsColumns() in js/settings/settings.js packs the
    sections, so a short one beside a tall one leaves no hole. */

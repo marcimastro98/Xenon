@@ -285,20 +285,19 @@ if (typeof window !== 'undefined') (function () {
     const native = window.__XENON_NATIVE__ === true || window.isTauri === true;
     let framed = false;
     try { framed = window.top !== window.self; } catch { framed = true; }
-    let edgePreview = false;
-    try { edgePreview = !!(window.EdgePreview && window.EdgePreview.isOn && window.EdgePreview.isOn()); } catch { /* ignore */ }
+    const preview = window.name === 'xenon-edit-screen';   // the frame of /edit-screen: a screen drawn smaller, not a real one
     const gaming = !!(document.body && document.body.classList.contains('game-mode'));
-    return { native, framed, edgePreview, gaming };
+    return { native, framed, preview, gaming };
   }
 
   // Which display holds the dashboard, or why we refuse. Never a rectangle from window.screenX/Y:
   // nothing converts between the browser's DPI space and gdigrab's, so the shape is matched (matchScreen).
   async function resolveCaptureTarget() {
     const s = surfaceState();
+    if (s.preview) return { ok: false, reason: 'preview' };
     // Inside iCUE the frame lives in someone else's window on an unknown
     // display, and screen.* describes iCUE's host monitor. Refuse outright.
     if (s.framed && !s.native) return { ok: false, reason: 'icue' };
-    if (s.edgePreview) return { ok: false, reason: 'edgepreview' };
     // gdigrab returns the desktop BEHIND an exclusive-fullscreen game, or black
     // on a protected surface. gamedetect already knows; don't waste the capture.
     if (s.gaming) return { ok: false, reason: 'game' };
@@ -333,7 +332,7 @@ if (typeof window !== 'undefined') (function () {
       if (st.display === 'none' || st.visibility === 'hidden') return;
       push(n);
     });
-    document.querySelectorAll('.xtoast-stack, .xisland, #xenon-home-bar, .edge-preview-chip').forEach(push);
+    document.querySelectorAll('.xtoast-stack, .xisland, #xenon-home-bar').forEach(push);
     return nodes;
   }
 
@@ -494,7 +493,7 @@ if (typeof window !== 'undefined') (function () {
 
   const CAPTURE_REASON_KEYS = {
     icue: ['sharecard_capture_icue', 'Inside iCUE the dashboard can’t be captured: this card is drawn instead. Open Xenon in the app or a browser for a real screenshot.'],
-    edgepreview: ['sharecard_capture_edgepreview', 'Turn off Edge preview to capture the real dashboard.'],
+    preview: ['sharecard_capture_preview', 'This is a preview: go back to the dashboard to capture it.'],
     game: ['sharecard_capture_game', 'A game is running full screen, so this card is drawn instead.'],
     ambiguous: ['sharecard_capture_ambiguous', 'Xenon can’t tell which of your displays holds the dashboard, so it drew the card instead.'],
     fullscreen: ['sharecard_capture_needs_fullscreen', 'Allow full screen to capture the dashboard.'],

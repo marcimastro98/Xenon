@@ -5,7 +5,8 @@
   redistribution as your own. Attribution required. See LICENSE for terms.
 -->
 <!-- The dashboard of another screen, edited on this one (js/dashboard-layout/edit-screen-page.js):
-     "Edit on your monitor" in the bar of Edit dashboard opens it in the browser. -->
+     "Edit on your monitor" in the bar of Edit dashboard opens it in the browser, and Settings, Screens
+     opens it to look at the dashboard on any screen. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -25,6 +26,7 @@
       <label class="es-field"><span id="es-h-name"></span><input type="number" id="es-h" min="320" max="8000" inputmode="numeric" aria-describedby="es-line"></label>
     </span>
     <button type="button" class="es-main" id="es-again" hidden></button>
+    <a class="es-back" id="es-back" href="/" hidden></a>
   </div>
   <p id="es-line" role="status"></p>
 </header>

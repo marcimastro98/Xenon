@@ -21,11 +21,8 @@
   for (const t of D.timers) if (t.status === 'running') t.startedAt = Date.now();
 
   // ── 1. Park the fragment ──────────────────────────────────────────────────
-  // Read it, remember it, and REMOVE it before anything else looks. Two things
-  // depend on that: edge-preview.js tests `hash.indexOf('edge') >= 0`, so a
-  // preset code containing "edge" anywhere would silently boot the demo into the
-  // 2560x720 letterbox; and preset-share.js's own checkHash() would race us for
-  // a #preset= code.
+  // Read it, remember it, and REMOVE it before anything else looks: preset-share.js's
+  // own checkHash() would race us for a #preset= code.
   try {
     const m = /[#&?](try|preset)=([A-Za-z0-9_\-]+)/.exec(location.hash || '');
     if (m) {

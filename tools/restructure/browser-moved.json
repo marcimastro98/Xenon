@@ -93,7 +93,6 @@
     {"from":"server/js/dashboard-pager.js","to":"server/js/grid/dashboard-pager.js"},
     {"from":"server/js/dashboard-palette.js","to":"server/js/grid/dashboard-palette.js"},
     {"from":"server/js/dashboard-portrait.js","to":"server/js/grid/dashboard-portrait.js"},
-    {"from":"server/js/edge-preview.js","to":"server/js/grid/edge-preview.js"},
     {"from":"server/js/fit-row.js","to":"server/js/grid/fit-row.js"},
     {"from":"server/js/page-target.js","to":"server/js/grid/page-target.js"},
     {"from":"server/js/page-zoom.js","to":"server/js/grid/page-zoom.js"},

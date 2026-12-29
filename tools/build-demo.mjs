@@ -227,17 +227,7 @@ log('materialized shared/src from packages/core');
   log('wrote demo/ runtime');
 }
 
-// ── 6. A #try=<id> fragment must never contain the substring "edge":
-//      edge-preview.js tests `hash.indexOf('edge') >= 0` and would silently boot
-//      the demo into the 2560x720 letterbox. boot.js strips the fragment before
-//      anything reads it, and this is the belt to that pair of braces.
-{
-  const catalog = JSON.parse(readFileSync(join(ROOT, 'docs', 'community', 'catalog.json'), 'utf8'));
-  const bad = (catalog.entries || []).map((e) => e && e.id).filter((id) => id && /edge/i.test(id));
-  if (bad.length) fail('catalog ids containing "edge" would trip the Edge-preview hash sniff: ' + bad.join(', '));
-}
-
-// ── 7. Build stamp. demo/boot.js reseeds a visitor's localStorage when this
+// ── 6. Build stamp. demo/boot.js reseeds a visitor's localStorage when this
 //      changes, so a redeploy repairs anyone left holding corrupted demo state.
 writeFileSync(join(OUT, '.build-stamp'), JSON.stringify({ version, builtAt: stamp }, null, 2) + '\n');
 

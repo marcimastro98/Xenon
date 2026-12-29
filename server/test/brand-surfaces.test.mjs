@@ -158,7 +158,6 @@ test('the app speaks the brand typeface, sized to the old line box', () => {
 
   const body = /body\s*\{[^}]*font-family:\s*([^;]+);/.exec(read('server/styles/global.css'))?.[1] ?? '';
   assert.match(body, /^var\(--user-font-family, 'Sofia Sans'\), 'Sofia Sans', 'Inter'/);
-  assert.match(read('server/styles/edge-preview.css'), /font: 600 12px\/1 'Sofia Sans', 'Inter'/);
   for (const p of ['server/components/AmbientCanvas/AmbientCanvas.css', 'server/components/AmbientCanvasEditor/AmbientCanvasEditor.css']) {
     assert.match(read(p), /font-family: var\(--ui-font, 'Sofia Sans', Inter,/, p);
   }

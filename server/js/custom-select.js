@@ -413,39 +413,7 @@ function initCustomSelect(selectEl) {
   // height to the available space (the panel scrolls when the list is long), and
   // open above the trigger when there's more room there.
   // The box the panel must stay inside, in on-screen coordinates.
-  //
-  // Normally that is the viewport. Under the Xeneon Edge preview it is NOT: that
-  // mode turns <body> into a fixed 2560x720 stage, scales it to fit and hides
-  // whatever falls outside it (styles/edge-preview.css). Clamping to the browser
-  // window there puts the panel in the letterbox, where `overflow: hidden` cuts
-  // it off — reported from the Deck's action picker as "part of the list is
-  // outside the window, top of the list is not visible", and measured at 110px
-  // of a 50-row menu lost above the stage's top edge.
-  function bounds() {
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const stage = document.documentElement.classList.contains('edge-preview')
-      ? document.body : null;
-    if (!stage) return { left: 0, top: 0, width: vw, height: vh };
-    const r = stage.getBoundingClientRect();
-    // Intersected with the window: the stage can be wider than the screen while
-    // it is being resized, and half a menu off the right edge is no better.
-    const left = Math.max(0, r.left), top = Math.max(0, r.top);
-    return {
-      left,
-      top,
-      width: Math.max(0, Math.min(vw, r.right) - left),
-      height: Math.max(0, Math.min(vh, r.bottom) - top),
-    };
-  }
-
-  // Which side the panel opened on. Re-positioning while it is open (a group
-  // opened, a search narrowed the list) keeps that side, so the list grows or
-  // shrinks in place instead of jumping across the trigger.
-  let openedBelow = true;
-  // While the panel stays open (typing a search, opening a group) it keeps at
-  // least the height it opened with, so the search box never jumps under the
-  // finger as the results shrink.
-  let openedH = 0;
+  const bounds = () => ({ left: 0, top: 0, width: window.innerWidth, height: window.innerHeight });
 
   function positionPanel(keepSide = false) {
     if (!useFixed) return;

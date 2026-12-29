@@ -125,17 +125,10 @@
     menu.style.visibility = 'hidden';     // measure before painting to avoid a flash at 0,0
     const mw = menu.offsetWidth || 200, mh = menu.offsetHeight || 0;
     const margin = 8;
-    // The room to clamp inside, in the same layout space as the numbers above.
-    // Normally the window; under the Xeneon Edge preview NOT the window, because
-    // that mode makes <body> a fixed 2560x720 stage and hides anything outside
-    // it. This popover is portaled to that body, so its own containing block is
-    // the stage and the window's height is a promise of space that does not
-    // exist — the menu lands in the letterbox and is cut off. Same fault as the
-    // dropdown panel in js/custom-select.js, reported from the same screen.
-    const stage = document.documentElement.classList.contains('edge-preview') ? document.body : null;
-    // The window's size reads in screen px under the zoom, as the anchor rect does.
-    const roomW = stage ? stage.offsetWidth : window.innerWidth / z;
-    const roomH = stage ? stage.offsetHeight : window.innerHeight / z;
+    // The room to clamp inside, in the same layout space as the numbers above: the window's size reads in
+    // screen px under the zoom, as the anchor rect does.
+    const roomW = window.innerWidth / z;
+    const roomH = window.innerHeight / z;
     let left = rLeft;
     left = Math.max(margin, Math.min(left, roomW - mw - margin));
     let top = rBottom + 6;

@@ -86,15 +86,6 @@ test('the copy allowlist equals the directory list the server actually serves', 
     'tools/build-demo.mjs COPY_ALLOWLIST has drifted from the server static route');
 });
 
-test('no catalog id contains "edge" — it would trip the Edge-preview hash sniff', () => {
-  // edge-preview.js does `location.hash.toLowerCase().indexOf('edge') >= 0`, so a
-  // /demo/#try=<id> carrying that substring would silently boot the demo into the
-  // 2560x720 letterbox. boot.js strips the fragment first; this is the other half.
-  const catalog = JSON.parse(read('docs', 'community', 'catalog.json'));
-  const bad = (catalog.entries || []).map((e) => e && e.id).filter((id) => id && /edge/i.test(id));
-  assert.deepEqual(bad, [], 'catalog ids containing "edge" break the demo preset link');
-});
-
 test('every SSE event the demo emits is one main.js actually listens for', () => {
   // A typo'd event name does nothing at all — no error, no render, no clue.
   const main = read('server', 'js', 'main.js');

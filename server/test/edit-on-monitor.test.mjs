@@ -72,6 +72,15 @@ test('in the frame it goes to the page and edits, only once the settings came fr
   assert.equal(early.calls.opened, 0);
 });
 
+test('opened only to look, the frame says it is ready and stays out of edit mode', () => {
+  const sent = [];
+  const frame = { dataset: { look: '1' }, dispatchEvent: (e) => sent.push([e.type, e.detail]) };
+  const { calls, load } = dashboard({ name: 'xenon-edit-screen', framed: true, frame });
+  load();
+  assert.equal(calls.opened, 0);
+  assert.deepEqual(sent, [['xenon-editing', false]]);
+});
+
 test('the page goes out with versions on its files, like every dashboard page', async () => {
   const { routes } = createRequire(import.meta.url)('../grid/routes-edit-screen.js');
   let sent = '';

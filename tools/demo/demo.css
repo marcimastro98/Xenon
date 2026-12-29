@@ -1,6 +1,5 @@
 /* Static browser demo — the chrome the app itself does not have.
-   Everything here lives on <html>, outside the dashboard's own stacking and
-   outside the edge-preview stage that scales <body>.
+   Everything here lives on <html>, outside the dashboard's own stacking.
    It is the site's, not the app's: the home's flat green sheet with its ink, the
    site's face and corners, the filled key in ink (docs/site.css). */
 
@@ -19,8 +18,8 @@
 
 /* The page does not scroll, so what lies under these two stays out of reach: the dashboard ends
    above them. The cookie bar covered the phone's dock and Bit's message box, the badge the volume.
-   A phone keeps the badge over its tiles, which do scroll; the Edge preview is a stage of its own. */
-html:not(.edge-preview) body {
+   A phone keeps the badge over its tiles, which do scroll. */
+html body {
   height: calc((100dvh - var(--xc-h, 0px) - var(--db-h, 0px)) * var(--xe-vp, 1));
   min-height: 0;
 }
@@ -177,7 +176,7 @@ html.is-phone-wide #demo-badge .db-txt { display: none; }
      direction that can see it. */
   #demo-badge:has(~ #demo-convert) { display: none; }
   /* And it stands down for the app's own dialogs. The badge is fixed above
-     everything (it has to be: edge-preview.js scales <body> underneath it), so on
+     everything, so on
      a phone it landed across the buttons of whatever modal was open — the Store's
      "new drops" card had its CTA and its opt-out behind it. `overlay-frozen` is
      the class the dashboard already sets on <body> for exactly "a dialog owns the

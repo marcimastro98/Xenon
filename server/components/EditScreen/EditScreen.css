@@ -34,7 +34,7 @@ body {
 .es-field { display: grid; gap: 4px; min-width: 0; font-size: 14px; }
 .es-custom { display: inline-flex; gap: 12px; }
 
-.es-keys :is(button, select, input) {
+.es-keys :is(button, select, input, .es-back) {
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid #7b828c;
@@ -44,15 +44,16 @@ body {
   font: inherit;
   font-size: 16px;
 }
-.es-keys :is(button, select) { font-weight: 700; cursor: pointer; }
+.es-keys :is(button, select, .es-back) { font-weight: 700; cursor: pointer; }
+.es-keys .es-back { display: inline-flex; align-items: center; text-decoration: none; }
 .es-keys select { width: 340px; max-width: 100%; }
 .es-keys input { width: 104px; padding: 0 10px; }
 .es-keys input[aria-invalid="true"] { border-color: #ff9b8f; }
 .es-keys .es-main { border-color: #1ed760; background: #1ed760; color: #0b0d10; }
-.es-keys :is(button, select):hover { background: #2a2f36; }
+.es-keys :is(button, select, .es-back):hover { background: #2a2f36; }
 .es-keys .es-main:hover { background: #4be383; }
-.es-keys button:active { transform: scale(0.97); }
-.es-keys :is(button, select, input):focus-visible { outline: 2px solid #1ed760; outline-offset: 2px; }
+.es-keys :is(button, .es-back):active { transform: scale(0.97); }
+.es-keys :is(button, select, input, .es-back):focus-visible { outline: 2px solid #1ed760; outline-offset: 2px; }
 
 .es-stage {
   display: grid;

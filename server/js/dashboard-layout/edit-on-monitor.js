@@ -63,12 +63,14 @@
     if (inEditFrame()) window.frameElement?.dispatchEvent(new CustomEvent('xenon-editing', { detail: on }));
   }
 
+  // /edit-screen?look only shows the dashboard: it says it is ready and stays out of edit mode.
   // Never before the settings came from the engine: an edit made on a browser's old copy could be lost.
   function startInFrame() {
     if (typeof _hubHydratedFromServer === 'undefined' || !_hubHydratedFromServer) { setTimeout(startInFrame, HYDRATED_POLL_MS); return; }
     const page = window.frameElement?.dataset.page;
     if (page) window.DashboardPager?.goToPage?.(page);
-    window.EditDashboard.open();
+    if (window.frameElement?.dataset.look) editing(false);
+    else window.EditDashboard.open();
   }
   if (inEditFrame()) window.addEventListener('load', startInFrame, { once: true });
 

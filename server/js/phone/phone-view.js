@@ -144,9 +144,7 @@
     const o = input || {};
     // An embedded surface is narrow for reasons that have nothing to do with a
     // phone, and it has already been told what to look like. `?panel=…` is the
-    // iCUE widget's single-panel embed (breakpoints.css lays it out), and the
-    // Edge preview scales the whole body into a 2560x720 stage inside whatever
-    // window it was opened in. Restacking either would be answering a question
+    // iCUE widget's single-panel embed (breakpoints.css lays it out). Restacking it would be answering a question
     // nobody asked — and it wins over an explicit preference, because the
     // preference is about THIS device's dashboard, not about an embed.
     if (o.embedded) return 'off';
@@ -171,9 +169,7 @@
 
   function isEmbedded() {
     if (typeof document === 'undefined') return false;
-    if (document.body && document.body.hasAttribute('data-panel')) return true;
-    return document.documentElement.classList.contains('edge-preview')
-      || (document.body && document.body.classList.contains('edge-preview'));
+    return !!document.body && document.body.hasAttribute('data-panel');
   }
 
   function readPref() {

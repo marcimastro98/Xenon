@@ -60,19 +60,14 @@
   // layout px first; at 100% this changes nothing. The factor is measured, not taken
   // from __pageZoom: an engine that already reports rects in layout px (WebKit adjusts
   // them for zoom) measures 1 and is left alone.
-  // In the Edge preview (js/grid/edge-preview.js) the whole <body> is drawn smaller and moved
-  // by a transform: there the scale and the origin are the body's, or a tile under the island
-  // was cut in half.
-  const frame = () => {
-    const stage = document.documentElement?.classList?.contains('edge-preview');
-    const el = stage ? document.body : document.documentElement;
-    const box = el?.offsetWidth ? el.getBoundingClientRect() : null;
-    const f = box ? box.width / el.offsetWidth : 1;
-    return { z: f > 0 && Math.abs(f - 1) > 0.01 ? f : 1, x: stage ? box.left : 0, y: stage ? box.top : 0 };
+  const layoutScale = () => {
+    const el = document.documentElement;
+    const f = el?.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1;
+    return f > 0 && Math.abs(f - 1) > 0.01 ? f : 1;
   };
   const layoutRect = (r) => {
-    const { z, x, y } = frame();
-    return { left: (r.left - x) / z, right: (r.right - x) / z, top: (r.top - y) / z, bottom: (r.bottom - y) / z, width: r.width / z, height: r.height / z };
+    const z = layoutScale();
+    return { left: r.left / z, right: r.right / z, top: r.top / z, bottom: r.bottom / z, width: r.width / z, height: r.height / z };
   };
 
   const boxOf = (r, radius) => ({

@@ -5,6 +5,9 @@
 // edit-on-monitor.js opens this page, and inside the frame it turns edit mode on. The size starts as the
 // screen it was opened from; the list shows the same dashboard on any other. The layout is one for all of
 // them: only how it adapts changes (js/phone/phone-view.js), and a phone has no editor, so it is a preview.
+//
+// /edit-screen?look, from Settings, Screens (screen-preview.js), only shows it, on the screen looked at last
+// in this browser or on the one named (?look=tablet); editing is a key away.
 (() => {
   // CSS px, what a page has to lay out in: a tablet or a phone has more real pixels than these.
   const SCREENS = Object.freeze([
@@ -16,6 +19,7 @@
   ]);
   const OWN = 'own';
   const CUSTOM = 'custom';
+  const LAST = 'xenon.screenPreview';   // localStorage: { id, w, h }
   const LEAST = 320;
   const MOST = 8000;
   const SLOW_MS = 25000;   // no edit mode by then: the dashboard did not come up
@@ -29,13 +33,15 @@
   const again = byId('es-again');
   const pick = byId('es-pick');
   const rotate = byId('es-rotate');
+  const back = byId('es-back');
   const custom = byId('es-custom');
   const fields = { w: byId('es-w'), h: byId('es-h') };
 
   const query = new URLSearchParams(location.search);
   const valid = (n) => Number.isInteger(n) && n >= LEAST && n <= MOST;
   const asked = { w: Number(query.get('w')), h: Number(query.get('h')) };
-  const own = valid(asked.w) && valid(asked.h) ? asked : null;
+  const look = query.has('look');
+  const own = !look && valid(asked.w) && valid(asked.h) ? asked : null;
 
   let size = own || SCREENS[0];
   let state = 'loading';   // 'loading' | 'editing' | 'done' | 'failed'
@@ -67,12 +73,28 @@
     fit();
   }
 
+  /** The screen to look at first: the one in the address, or the last one chosen here. */
+  function firstLook() {
+    const named = SCREENS.find((s) => s.id === query.get('look'));
+    if (named) return named;
+    try {
+      const last = JSON.parse(localStorage.getItem(LAST) || 'null');
+      return valid(last?.w) && valid(last?.h) ? last : null;
+    } catch { return null; }   // no storage, or not what was written there
+  }
+
+  function keepLook() {
+    try { localStorage.setItem(LAST, JSON.stringify({ id: pick.value, w: size.w, h: size.h })); } catch { /* no storage: the next look starts from the first screen */ }
+  }
+
   function lineKey() {
     if (wrong) return 'edit_screen_bad_size';
     if (state === 'failed') return 'edit_screen_failed';
     if (phone) return 'edit_screen_phone_note';
-    if (state === 'editing') return columns ? 'edit_screen_columns_note' : 'edit_screen_on';
-    return state === 'done' ? 'edit_screen_done' : 'edit_screen_loading';
+    if (state === 'editing' && columns) return 'edit_screen_columns_note';
+    if (state === 'editing') return look ? 'edit_screen_look_on' : 'edit_screen_on';
+    if (state === 'done') return look ? 'edit_screen_look' : 'edit_screen_done';
+    return 'edit_screen_loading';
   }
 
   function show() {
@@ -126,6 +148,8 @@
     document.documentElement.lang = lang;
     document.title = `${t('layout_customize')} - Xenon`;
     rotate.textContent = t('edit_screen_rotate');
+    back.textContent = t('bit_back');
+    back.hidden = !look;
     byId('es-pick-name').textContent = t('edit_screen_pick');
     byId('es-w-name').textContent = t('edit_screen_width');
     byId('es-h-name').textContent = t('edit_screen_height');
@@ -137,6 +161,7 @@
   function choose(next) {
     wrong = false;
     resize(next);
+    if (look) keepLook();
     show();
   }
 
@@ -159,7 +184,7 @@
   });
   frame.addEventListener('xenon-editing', (e) => {
     if (e.detail === true) turn('editing');
-    else if (state === 'editing') turn('done');
+    else if (look || state === 'editing') turn('done');
   });
   frame.addEventListener('load', () => {
     const root = frame.contentDocument?.documentElement;
@@ -170,7 +195,15 @@
 
   const page = query.get('page') || '';
   if (PAGE_ID.test(page)) frame.dataset.page = page;
+  if (look) frame.dataset.look = '1';
   words();
+  const first = look && firstLook();
+  if (first) {
+    pick.value = first.id;
+    if (pick.selectedIndex < 0) pick.value = CUSTOM;
+    custom.hidden = pick.value !== CUSTOM;
+    size = first;
+  }
   resize(size);
   new ResizeObserver(fit).observe(stage);
   load();

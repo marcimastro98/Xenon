@@ -29,15 +29,9 @@
   try { embedded = window.self !== window.top; } catch { embedded = true; }
 
   // ── Badge ────────────────────────────────────────────────────────────────
-  // Mounted on <html>, not <body>: edge-preview.js letterboxes and CSS-scales
-  // <body> into a 2560x720 stage, so anything inside it gets squashed with the
-  // dashboard. Same trick that file uses for its own chip (which owns the
-  // bottom-RIGHT corner, hence bottom-left here).
+  // Mounted on <html>, not <body>: outside the dashboard's own stacking.
   function mountBadge() {
     if (document.getElementById('demo-badge')) return;
-    // The cookie bar went into <body> before that stage was there, and its words were scaled with it.
-    const ask = document.getElementById('xc-consent');
-    if (ask && document.documentElement.classList.contains('edge-preview')) document.documentElement.insertBefore(ask, document.body);
     const bar = document.createElement('div');
     bar.id = 'demo-badge';
     if (embedded) bar.classList.add('is-embedded');
