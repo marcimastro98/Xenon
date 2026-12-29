@@ -77,7 +77,7 @@ test('a widget that replaces the timer or the channel afterwards is not handed t
 
 test('a short, slow, sideways or two-finger move in a widget is not a swipe up', () => {
   const two = { touches: [{ clientX: 1, clientY: 1 }, { clientX: 2, clientY: 2 }] };
-  for (const how of [{ up: 40 }, { ms: 900 }, { dx: 120 }, { up: -80 }, { start: two }, { move: two }, { start: { isTrusted: false } }]) {
+  for (const how of [{ up: 40 }, { ms: 900 }, { dx: 120 }, { up: -80 }, { start: two }, { move: two }, { start: { isTrusted: false } }, { move: { isTrusted: false } }]) {
     assert.equal(widget().swipe(how), 0, JSON.stringify(how));
   }
 });
@@ -140,6 +140,7 @@ function dashboard({ usageMode = 'both', canSwipe = true } = {}) {
     button, handle, page, gone: () => gone,
     say: (name, from = 20) => (ports[name] ??= hand(name)).onmessage?.({ data: from }),
     hand,
+    handGone: () => { const port = {}; win.message({ source: null, ports: [port], data: { xenonSdk: 1, type: 'swipe_port', key: 'parting' } }); return port; },
     bye: (key) => win.message({ source: null, ports: [], data: { xenonSdk: 1, type: 'swipe_bye', key } }),
   };
 }
@@ -196,6 +197,7 @@ test('a widget page that reloads is heard again, and still only on its first por
   const old = d.hand('tile');
   d.bye('first');
   assert.equal(old.onmessage, null);
+  assert.equal(d.handGone().onmessage, undefined, 'a page that is going cannot hand one over');
   const fresh = d.hand('tile', 'second');
   d.hand('tile', 'forged').onmessage?.({ data: 20 });
   assert.equal(d.gone(), 0);

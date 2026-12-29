@@ -40,7 +40,7 @@ function reportUpSwipes(window) {
     start = { x: clientX, y: clientY, at: e.timeStamp };
   }, listening);
   window.addEventListener('touchmove', (e) => {
-    if (!start) return;
+    if (!start || !e.isTrusted) return;
     const finger = e.touches[0];
     if (e.touches.length !== 1 || e.timeStamp - start.at > MAX_MS) { start = null; return; }
     if (start.y - finger.clientY < TRAVEL || Math.abs(finger.clientX - start.x) >= DRIFT) return;

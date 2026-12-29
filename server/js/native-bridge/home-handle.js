@@ -15,7 +15,8 @@ window.NativeBridgeWidgetFrame = (source) => {
 
 // Swipes are heard only on the port each widget page hands over before the widget's own code runs. Any
 // later port is the widget's own, until that page says goodbye with the key it came with: then the
-// first port is again the next page's. A widget never sees the key, and a port dies with its page.
+// first port is again the next page's. A widget never sees the key, and what a page sends while it goes
+// arrives with no source, so it cannot slip a port of its own in between.
 window.NativeBridgeFrameSwipes = () => {
   const heardFrames = new WeakSet();
   const pages = new Map();   // key -> what to do when that page goes: its goodbye no longer names its frame
