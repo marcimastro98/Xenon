@@ -719,7 +719,8 @@ test('travelling only across the screens the person chose: one taken off is neve
   assert.ok(lone.messages().filter((m) => m.on).every((m) => m.monitor === 'c'));
 });
 
-test('with Claude Code or Codex at work it sits at its laptop on the desktop and takes no stroll; it gets up when they stop', () => {
+test('with Claude Code or Codex at work it sits at its laptop on the desktop and takes no stroll; it gets up when they stop', (t) => {
+  t.mock.method(Math, 'random', () => 0.5); // by chance a stroll could start just as the work ends, and it would be walking
   const r = rig();
   let work = true;
   r.ctx.BitMoments.rest = () => (work ? 'code' : 'idle');
