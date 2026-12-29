@@ -156,6 +156,27 @@ pub(super) fn current_desk() -> Option<super::desks::Desk> {
     super::desks::from_x11(current, count)
 }
 
+/// A window's place in X pixels, and whether it is full screen.
+type Placed = ([f64; 4], bool);
+
+/// Where `own` is and the other apps' windows in front of it, for return_button
+/// (main thread, X11 only). None when `own` is not on show.
+pub(super) fn over(own: &gtk::gdk::Window) -> Option<([f64; 4], Vec<Placed>)> {
+    let x = X::open()?;
+    // SAFETY: the live GdkWindow of a realized X11 toplevel, main thread.
+    let own = unsafe { (x.api.xid)(own.as_ptr()) };
+    gtk::gdk::error_trap_push();
+    let seen = (|| {
+        let stacking = x.numbers(x.root, x.atoms.stacking);
+        let current = x.numbers(x.root, x.atoms.current_desktop).first().copied();
+        let at = stacking.iter().position(|id| *id == own).filter(|_| x.on_screen(own, current))?;
+        let placed = |id: &Xid| (!x.ours(*id) && x.on_screen(*id, current)).then(|| Some((x.frame(*id)?, x.full_screen(*id)))).flatten();
+        Some((x.frame(own)?, stacking[at + 1..].iter().filter_map(placed).collect()))
+    })();
+    let _ = gtk::gdk::error_trap_pop();
+    seen
+}
+
 /// The on-screen windows of the anchored apps, front to back.
 fn windows(x: &X, apps: &mut HashMap<Xid, String>, jobs: &[Job]) -> Vec<Seen> {
     let stacking = x.numbers(x.root, x.atoms.stacking);

@@ -117,6 +117,10 @@ pub(super) fn home(nav_handle: &tauri::AppHandle, url: &tauri::Url) {
             // this hook runs on it, and blocking it here can
             // stall the page mid-load.
             let handle = nav_handle.clone();
+            #[cfg(windows)]
+            if let Some(window) = nav_handle.get_webview_window("main") {
+                edge_swipe::keep_edges(&window, on);
+            }
             std::thread::spawn(move || {
                 prefs::update(&handle, |p| p.swipe_home = on);
                 #[cfg(windows)]
@@ -127,6 +131,8 @@ pub(super) fn home(nav_handle: &tauri::AppHandle, url: &tauri::Url) {
                 }
             });
         }
+        // The round button over an app that covers the dashboard, from its switch in Settings.
+        "cover-on" | "cover-off" => layers::return_button::set_on(nav_handle, url.path() == "cover-on"),
         "return" => {
             if let Some(win) = nav_handle.get_webview_window("main") {
                 monitor::exit_home(&win);

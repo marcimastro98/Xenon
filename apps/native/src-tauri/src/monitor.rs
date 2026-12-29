@@ -53,12 +53,12 @@ pub use home::{enter_home, exit_home};
 pub use notch::notch_at;
 pub use restart::{forget_restart, note_restart, resume_after_restart};
 pub use placement::{move_to_named_monitor, push_display_state, set_fullscreen_pref, set_placement};
-pub use reveal::{backend_port, note_startup, open_dashboard, reveal, show_now};
+pub use reveal::{backend_port, come_back, note_startup, open_dashboard, reveal, show_now};
 use screens::PlacementCache;
+#[cfg(not(windows))]
+pub(crate) use screens::on_main;
 pub(crate) use screens::{app_monitors, app_primary, layer_monitor, monitors_with_primary};
 pub use screens::{allow_show_this_session, park_for_sign_in, set_placement_cache};
-// Only the Windows show-desktop watch asks these.
-#[cfg(windows)]
 pub(crate) use target::{in_home_mode, owns_its_screen};
 pub use target::place_now;
 pub use taskbar::set_taskbar_hidden;

@@ -7,16 +7,12 @@ use std::time::Instant;
 use tauri::{LogicalSize, Monitor, WebviewWindow};
 #[cfg(not(target_os = "macos"))]
 use tauri::PhysicalSize;
-#[cfg(target_os = "linux")]
-use tauri::Manager;
 use super::{MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, WINDOW_SCREEN_FRACTION};
 #[cfg(target_os = "macos")]
 use super::{LANDING_POLL, LANDING_WAIT};
 use super::edge::restore_quietly;
 #[cfg(target_os = "macos")]
 use super::edge::window_is_on;
-#[cfg(target_os = "linux")]
-use super::screens::on_main;
 
 /// ── Monitor geometry, in the units the WINDOW will read it back in ──────────
 ///
@@ -194,23 +190,32 @@ fn enter_borderless_fullscreen(window: &WebviewWindow, monitor: &Monitor) {
     // the set_position before this call is ignored). Naming the output is the only
     // way to land on the Edge; on X11 the same call sets _NET_WM_FULLSCREEN_MONITORS.
     #[cfg(target_os = "linux")]
-    if fullscreen_on_gdk_monitor(window, monitor) {
-        return;
-    }
+    fullscreen_on_gdk_monitor(window, monitor);
     #[cfg(not(target_os = "linux"))]
-    let _ = monitor;
-    let _ = window.set_fullscreen(true);
+    {
+        let _ = monitor;
+        let _ = window.set_fullscreen(true);
+    }
 }
 
-/// Fullscreen on the GDK monitor at `monitor`'s origin. False when it cannot be
-/// matched (or the window has no GDK window yet), so the caller falls back to the
-/// plain call. GTK is single-threaded and the watchdog calls this from its own
-/// thread, so the GTK half always runs on the main thread (see `on_main`).
+/// Fullscreen on the GDK monitor at `monitor`'s origin, or the plain call when it
+/// cannot be matched (or the window has no GDK window yet). GTK is single-threaded and
+/// the watchdog calls this from its own thread, so it always runs on the main one.
+///
+/// Once that thread is idle: tao queues the calls made just before this one, and
+/// `set_fullscreen(false)` among them landed after this and undid it. Back from the
+/// desktop the dashboard was a small window for three seconds, until the watchdog.
 #[cfg(target_os = "linux")]
-fn fullscreen_on_gdk_monitor(window: &WebviewWindow, monitor: &Monitor) -> bool {
+fn fullscreen_on_gdk_monitor(window: &WebviewWindow, monitor: &Monitor) {
     let w = window.clone();
     let target = *monitor.position();
-    on_main(window.app_handle(), move || gdk_fullscreen_on(&w, target)).unwrap_or(false)
+    let _ = window.run_on_main_thread(move || {
+        gtk::glib::idle_add_local_once(move || {
+            if !gdk_fullscreen_on(&w, target) {
+                let _ = w.set_fullscreen(true);
+            }
+        });
+    });
 }
 
 #[cfg(target_os = "linux")]

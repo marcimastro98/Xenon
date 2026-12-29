@@ -147,6 +147,9 @@ pub(super) fn wait_for_lost_edge(window: &WebviewWindow, cache: &PlacementCache)
 
 /// Apply a resolved target to the window.
 pub(super) fn apply_target(window: &WebviewWindow, target: Target, focus: bool) {
+    if HOME_MODE.load(Ordering::SeqCst) && matches!(target, Target::Kiosk(_) | Target::Windowed(..)) {
+        super::home::leave_home(window);
+    }
     match target {
         Target::Kiosk(m) => {
             NO_SCREEN.store(false, Ordering::SeqCst);
@@ -204,8 +207,8 @@ pub(super) fn apply_target(window: &WebviewWindow, target: Target, focus: bool) 
 /// Whether the window owns a screen of its own right now: the Edge, or full
 /// screen on a screen the user picked. A windowed dashboard shares its screen,
 /// and the round home button or the "widgets only" driver are not the kiosk.
-/// Read by show_desktop.rs, which keeps only such a window above Win+D.
-#[cfg_attr(not(windows), allow(dead_code))]
+/// Read by show_desktop.rs, which keeps only such a window above Win+D, and by
+/// layers/return_button.rs.
 pub(crate) fn owns_its_screen(window: &WebviewWindow) -> bool {
     if HOME_MODE.load(Ordering::SeqCst) || DRIVER.load(Ordering::SeqCst) || VISIT.load(Ordering::SeqCst) {
         return false;
@@ -214,7 +217,6 @@ pub(crate) fn owns_its_screen(window: &WebviewWindow) -> bool {
 }
 
 /// The window is the round home button, which is meant to stay on top.
-#[cfg_attr(not(windows), allow(dead_code))]
 pub(crate) fn in_home_mode() -> bool {
     HOME_MODE.load(Ordering::SeqCst)
 }

@@ -109,6 +109,7 @@ pub fn start_watchdog(app: AppHandle) {
         // The user deliberately dropped to the home-bar strip — don't fight it
         // (and leave the round button's always-on-top alone; that one is wanted).
         if HOME_MODE.load(Ordering::SeqCst) {
+            super::home::keep_home(&window);
             continue;
         }
 

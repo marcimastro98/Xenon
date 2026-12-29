@@ -11,6 +11,7 @@ pub(super) struct Atoms {
     pub(super) stacking: Atom,
     state: Atom,
     hidden: Atom,
+    full_screen: Atom,
     desktop: Atom,
     pub(super) current_desktop: Atom,
     pub(super) desktops: Atom,
@@ -47,6 +48,7 @@ impl X {
             stacking: atom(c"_NET_CLIENT_LIST_STACKING"),
             state: atom(c"_NET_WM_STATE"),
             hidden: atom(c"_NET_WM_STATE_HIDDEN"),
+            full_screen: atom(c"_NET_WM_STATE_FULLSCREEN"),
             desktop: atom(c"_NET_WM_DESKTOP"),
             current_desktop: atom(c"_NET_CURRENT_DESKTOP"),
             desktops: atom(c"_NET_NUMBER_OF_DESKTOPS"),
@@ -112,6 +114,15 @@ impl X {
             .ok()
             .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
             .unwrap_or_default()
+    }
+
+    /// One of Xenon's own windows.
+    pub(super) fn ours(&self, w: Xid) -> bool {
+        self.numbers(w, self.atoms.pid).first() == Some(&c_ulong::from(std::process::id()))
+    }
+
+    pub(super) fn full_screen(&self, w: Xid) -> bool {
+        self.numbers(w, self.atoms.state).contains(&self.atoms.full_screen)
     }
 
     /// Not minimized, and on the workspace in view (or on all of them).

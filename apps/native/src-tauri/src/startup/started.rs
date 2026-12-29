@@ -100,5 +100,6 @@ pub(super) fn after_window(app: &tauri::App, window: tauri::WebviewWindow, autos
     #[cfg(windows)]
     if prefs::load(app.handle()).swipe_home {
         edge_swipe::disable();
+        edge_swipe::keep_edges(&window, true);
     }
 }

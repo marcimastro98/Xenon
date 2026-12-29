@@ -1,68 +1,58 @@
 // Home mode: the window shrinks to a round button and grows back.
 
 use std::sync::atomic::Ordering;
-use tauri::{LogicalSize, WebviewWindow};
+use tauri::{LogicalSize, Manager, Monitor, WebviewWindow};
+use crate::layers::return_button;
 use crate::prefs::Placement;
 use super::{DRIVER, extent, find_edge, HOME_BTN_DIAMETER, HOME_BTN_TOP_MARGIN, HOME_MODE, monitor_rect, place_windowed_on, point, primary_or_first, VISIT};
 use super::pick::chosen_monitor;
-use super::screens::{current_of, placement_cache};
+use super::screens::{current_of, placement_cache, PlacementCache};
 use super::target::place_now;
 
-/// Clip the OS window to a circle (or clear the clip). The kiosk window is a
-/// plain opaque rectangle, so to get a genuinely round button — not a rounded
-/// rectangle — we hand Windows an elliptic region the size of the window; it
-/// clips everything outside the circle away, desktop showing through. Clearing
-/// the region (null) restores the normal rectangular window. Windows takes
-/// ownership of the region handle, so we never free it ourselves. Best-effort.
-///
-/// We also tell DWM **not to round the window's corners** while it is round:
-/// Windows 11 draws its own rounded-corner backdrop (with a faint light border)
-/// around the window's *rectangular* frame, and that arc bleeds past the elliptic
-/// region as a pale rounded-rectangle ghost peeking out behind the button. Forcing
-/// square corners removes that backdrop so only the clean circle remains; the
-/// default rounding is restored when the clip is cleared.
+/// Windows 11 rounds the corners of a small window and draws a faint light border
+/// around it: under the round button that would peek out as a pale ghost.
 #[cfg(windows)]
-fn clip_round(window: &WebviewWindow, round: bool, diameter: i32) {
-    #[link(name = "gdi32")]
-    extern "system" {
-        fn CreateEllipticRgn(x1: i32, y1: i32, x2: i32, y2: i32) -> isize;
-    }
-    #[link(name = "user32")]
-    extern "system" {
-        fn SetWindowRgn(hwnd: isize, hrgn: isize, b_redraw: i32) -> i32;
-    }
+fn square_corners(window: &WebviewWindow, on: bool) {
     #[link(name = "dwmapi")]
     extern "system" {
-        fn DwmSetWindowAttribute(
-            hwnd: isize,
-            attr: u32,
-            value: *const core::ffi::c_void,
-            size: u32,
-        ) -> i32;
+        fn DwmSetWindowAttribute(hwnd: isize, attr: u32, value: *const core::ffi::c_void, size: u32) -> i32;
     }
-    // DWMWA_WINDOW_CORNER_PREFERENCE (33): DWMWCP_DEFAULT=0, DWMWCP_DONOTROUND=1.
     const DWMWA_WINDOW_CORNER_PREFERENCE: u32 = 33;
     const DWMWCP_DEFAULT: u32 = 0;
     const DWMWCP_DONOTROUND: u32 = 1;
 
     let Ok(hwnd) = window.hwnd() else { return };
-    let hwnd = hwnd.0 as isize;
+    let corner: u32 = if on { DWMWCP_DONOTROUND } else { DWMWCP_DEFAULT };
     unsafe {
-        let corner: u32 = if round { DWMWCP_DONOTROUND } else { DWMWCP_DEFAULT };
         DwmSetWindowAttribute(
-            hwnd,
+            hwnd.0 as isize,
             DWMWA_WINDOW_CORNER_PREFERENCE,
             &corner as *const u32 as *const core::ffi::c_void,
             core::mem::size_of::<u32>() as u32,
         );
-        if round {
-            // +1: CreateEllipticRgn's bottom/right bounds are exclusive.
-            let rgn = CreateEllipticRgn(0, 0, diameter + 1, diameter + 1);
-            SetWindowRgn(hwnd, rgn, 1);
-        } else {
-            SetWindowRgn(hwnd, 0, 1);
-        }
     }
+}
+
+/// The screen the button goes on. The chosen screen comes first: with a monitor
+/// picked AND an Edge attached, asking find_edge first would drop the button on the
+/// Edge, a different screen from the one the dashboard was just filling.
+fn home_screen(window: &WebviewWindow, cache: &PlacementCache) -> Option<Monitor> {
+    chosen_monitor(window, cache)
+        .or_else(|| find_edge(window))
+        .or_else(|| current_of(window))
+        .or_else(|| primary_or_first(window))
+}
+
+/// Where the smooth round button goes on a screen, and its scale: it is drawn over the
+/// shrunken window, because a window can only be cut along whole pixels and that left the
+/// circle jagged. The window stays under it, small enough to be hidden whole, so the
+/// dashboard goes on running as it did. None where no such button can be drawn: there the
+/// window itself is the button.
+fn disc_on(screen: &Monitor) -> Option<([f64; 4], f64)> {
+    let rect = monitor_rect(screen);
+    // The Mac counts in points, which are already at the screen's scale.
+    let scale = if cfg!(target_os = "macos") { 1.0 } else { screen.scale_factor() };
+    return_button::home_frame([rect.x, rect.y, rect.x + rect.w, rect.y + rect.h], scale).map(|frame| (frame, scale))
 }
 
 /// Swipe-up-to-desktop: collapse the kiosk to a small, round, always-on-top
@@ -70,8 +60,8 @@ fn clip_round(window: &WebviewWindow, round: bool, diameter: i32) {
 /// monitor it currently sits on), revealing the Windows desktop behind it. It
 /// sits at the *top* on purpose: near the bottom it would sit over the Windows
 /// taskbar and block it, and the whole point of dropping to the desktop is to
-/// reach the taskbar. The dashboard draws the button face inside it (see
-/// `native-bridge.js`); here we only reshape and round the OS window. The
+/// reach the taskbar. The round button itself is drawn over the window (`disc_on`);
+/// where it cannot be, the dashboard draws one inside it (`native-bridge.js`). The
 /// watchdog is paused via `HOME_MODE` so it will not yank the window back to
 /// full-screen while the user is on the desktop.
 pub fn enter_home(window: &WebviewWindow) {
@@ -83,13 +73,7 @@ pub fn enter_home(window: &WebviewWindow) {
     HOME_MODE.store(true, Ordering::SeqCst);
     // The round button is not a screen of its own: it fades with the rest.
     crate::show_desktop::set_excluded_from_peek(window, false);
-    // The chosen screen comes first: with a monitor picked AND an Edge attached,
-    // asking find_edge first would drop the round return button on the Edge —
-    // a different screen from the one the dashboard was just filling.
-    let target = chosen_monitor(window, &cache)
-        .or_else(|| find_edge(window))
-        .or_else(|| current_of(window))
-        .or_else(|| primary_or_first(window));
+    let target = home_screen(window, &cache);
     // The kiosk carries a 640×240 minimum; drop it so the button can be this small.
     let _ = window.set_min_size(None::<LogicalSize<f64>>);
     let _ = window.set_fullscreen(false);
@@ -97,56 +81,74 @@ pub fn enter_home(window: &WebviewWindow) {
     crate::title_bar::set(window, false);
     super::taskbar::no_button(window);
     let _ = window.set_always_on_top(true);
-    // Drop the DWM window shadow: with the window clipped to a circle (below) the
-    // shadow is still drawn around the window's *rectangular* bounds, leaving a
-    // dark rounded-rectangle ghost peeking out behind the round button. Only an
-    // undecorated window can turn its shadow off on Windows — which this is.
+    // The shadow is drawn around the window's rectangle, and would peek out behind the
+    // round button. Only an undecorated window can turn its shadow off on Windows.
     let _ = window.set_shadow(false);
-    // Only the Windows clip below reads it when there is no screen to size from.
-    #[cfg_attr(not(windows), allow(unused_assignments))]
-    let mut diameter = HOME_BTN_DIAMETER;
-    if let Some(monitor) = target {
-        // Same units the placement helpers use, for the same reason: on macOS an
-        // origin taken from one screen's scale factor and applied under another's
-        // lands the button on the wrong display entirely.
-        let rect = monitor_rect(&monitor);
-        diameter = HOME_BTN_DIAMETER
-            .min(rect.w.max(1.0) as u32)
-            .min(rect.h.max(1.0) as u32);
-        let d = diameter as f64;
-        let _ = window.set_size(extent(d, d));
-        // Centred horizontally, a small gap below the top, so the taskbar at the
-        // bottom stays uncovered and the round button reads as floating.
-        let x = rect.x + (rect.w - d) / 2.0;
-        let _ = window.set_position(point(x, rect.y + HOME_BTN_TOP_MARGIN as f64));
-    }
-    // Clip to a circle only AFTER the window is sized, so the region matches.
     #[cfg(windows)]
-    clip_round(window, true, diameter as i32);
+    square_corners(window, true);
     let _ = window.set_focus();
+    if let Some(monitor) = target {
+        shrink(window, &monitor);
+    }
+}
+
+/// Size the window to the button and put it at the top of its screen.
+fn shrink(window: &WebviewWindow, monitor: &Monitor) {
+    let disc = disc_on(monitor);
+    let (x, y, side) = match disc {
+        Some(([l, t, r, _], _)) => {
+            // The square that fits inside the disc, clear of its smooth edge.
+            let side = ((r - l) * std::f64::consts::FRAC_1_SQRT_2 - 4.0).floor();
+            let inset = ((r - l - side) / 2.0).round();
+            (l + inset, t + inset, side)
+        }
+        None => {
+            // Same units the placement helpers use, for the same reason: on macOS an
+            // origin taken from one screen's scale factor and applied under another's
+            // lands the button on the wrong display entirely.
+            let rect = monitor_rect(monitor);
+            let side = (HOME_BTN_DIAMETER as f64).min(rect.w.max(1.0)).min(rect.h.max(1.0));
+            // Centred, a small gap below the top, so the taskbar at the bottom stays
+            // uncovered and the round button reads as floating.
+            (rect.x + (rect.w - side) / 2.0, rect.y + HOME_BTN_TOP_MARGIN as f64, side)
+        }
+    };
+    let _ = window.set_size(extent(side, side));
+    let _ = window.set_position(point(x, y));
+    if let Some((frame, scale)) = disc {
+        return_button::at_home(window.app_handle(), frame, scale);
+    }
+}
+
+/// While the button is out: a screen that changed size or went away takes the button
+/// with it, and the disc stays over the window.
+pub(super) fn keep_home(window: &WebviewWindow) {
+    if !window.is_visible().unwrap_or(false) {
+        return;
+    }
+    let Some(monitor) = home_screen(window, &placement_cache()) else { return };
+    match disc_on(&monitor) {
+        Some((frame, scale)) if return_button::is_home_at(frame) => {
+            return_button::at_home(window.app_handle(), frame, scale);
+        }
+        Some(_) => shrink(window, &monitor),
+        None => {}
+    }
 }
 
 /// Return from the desktop: restore the kiosk to its normal placement (Edge kiosk
 /// if the Edge is connected, otherwise the saved windowed/full-screen preference),
-/// clear the circular clip, re-arm the minimum size, drop always-on-top, and let
+/// take the round button away, re-arm the minimum size, drop always-on-top, and let
 /// the watchdog run again.
 pub fn exit_home(window: &WebviewWindow) {
     // The undo runs for EVERY placement. It used to return early on `Phone`,
-    // leaving the window as the 84px always-on-top circle with HOME_MODE still
+    // leaving the window as the small always-on-top button with HOME_MODE still
     // set — and that is reachable from shipping UI, not a corner: swipe home,
     // then tray → "On my phone/tablet", which records the mode and deliberately
     // keeps the window this session already has. From there the round button did
-    // nothing, "Show Xenon" could not rescue it (place_windowed_on never clears
-    // the clip), the watchdog skips `Phone`, and the only way out was killing
+    // nothing, "Show Xenon" could not rescue it, the watchdog skips `Phone`, and the only way out was killing
     // the app.
-    HOME_MODE.store(false, Ordering::SeqCst);
-    #[cfg(windows)]
-    clip_round(window, false, 0);
-    let _ = window.set_always_on_top(false);
-    // Restore the default window shadow the round button turned off (harmless when
-    // fullscreen on the Edge; keeps a normal shadow if we fall back to windowed).
-    let _ = window.set_shadow(true);
-    let _ = window.set_min_size(Some(LogicalSize::new(640.0, 240.0)));
+    leave_home(window);
     // Only the RE-PLACEMENT depends on the mode. Under `Phone`, place_now means
     // "this PC shows nothing", which would take away the window set_placement
     // just promised the current session it could keep — so give it back as an
@@ -159,4 +161,21 @@ pub fn exit_home(window: &WebviewWindow) {
         place_now(window);
     }
     let _ = window.set_focus();
+}
+
+/// The window is a window again: no disc, no always-on-top, its shadow and its
+/// minimum size back. Whoever calls it gives it its place. Also before any other
+/// placement (`apply_target`): the tray or a change of screen while the button was
+/// out used to leave a full-size dashboard cut to a circle.
+pub(super) fn leave_home(window: &WebviewWindow) {
+    HOME_MODE.store(false, Ordering::SeqCst);
+    return_button::left_home(window.app_handle());
+    let _ = window.eval("window.XenonNative && window.XenonNative.leftHome && window.XenonNative.leftHome()");
+    #[cfg(windows)]
+    square_corners(window, false);
+    let _ = window.set_always_on_top(false);
+    // Restore the default window shadow the round button turned off (harmless when
+    // fullscreen on the Edge; keeps a normal shadow if we fall back to windowed).
+    let _ = window.set_shadow(true);
+    let _ = window.set_min_size(Some(LogicalSize::new(640.0, 240.0)));
 }

@@ -382,84 +382,50 @@
   // Settings → General has `swipeHomeGesture` and `homeHandle`, each without the other; settings.js
   // pushes both, and setHomeGestureEnabled has the shell apply or lift Windows' edge-swipe block.
   let homeGestureEnabled = true; // dashboard setting, pushed by settings.js
-  let homeGestureShellSignal = null; // last state signalled to the shell
-  let homeHandle = null, homeHandleShown = true, showDesktop = () => false; // set by initNativeHomeGesture
+  let homeHandle = null, homeHandleShown = true, showDesktop = () => false, leftHome = () => {}; // set by initNativeHomeGesture
   const frameSwipes = isNative ? window.NativeBridgeFrameSwipes?.() : null; // from here on: a widget can load before init
   function setHomeHandle(on) { homeHandleShown = on !== false; homeHandle?.show(homeHandleShown); }
 
-  // Never while the document is still loading: assigning location.href then (even to a
-  // scheme the shell cancels) ABORTS the page load in WebView2, and every later script
-  // never runs. That dead dashboard of "--" shipped once. Only the LATEST state is sent.
-  let homeGestureSignalTimer = null;
-  function sendHomeGestureSignalSoon() {
-    if (homeGestureSignalTimer) return; // already queued — it reads the latest state
-    const fire = () => {
-      homeGestureSignalTimer = setTimeout(() => {
-        homeGestureSignalTimer = null;
-        if (homeGestureShellSignal === homeGestureEnabled) return;
-        homeGestureShellSignal = homeGestureEnabled;
-        try {
-          window.location.href = (window.__xenonSignal || String)(homeGestureEnabled ? 'xenon-home:gesture-on' : 'xenon-home:gesture-off');
-        } catch (e) { /* not native */ }
-      }, 1500);
-    };
-    afterLoad(fire);
-  }
-
   function setHomeGestureEnabled(on) {
     homeGestureEnabled = on !== false;
-    if (!isNative) return;
-    // Only shells that declare the capability (__XENON_NATIVE_CAPS__): an older one reads
-    // ANY other xenon-home path as "collapse to the strip" and would do it on every load.
-    // There the toggle still gates the JS gesture; the edge-swipe policy stays the shell's.
-    const caps = window.__XENON_NATIVE_CAPS__;
-    if (!caps || caps.homeGestureToggle !== true) return;
-    // Reconcile the shell side once per change: it toggles the Windows
-    // edge-swipe policy and persists the choice for the next launch.
-    if (homeGestureShellSignal === homeGestureEnabled) return;
-    sendHomeGestureSignalSoon();
+    // The shell blocks or gives back Windows' own edge swipe, and remembers it for the next launch.
+    tellHomeGesture(homeGestureEnabled);
   }
 
-  // ── Native shell: hide the kiosk during a Remote Desktop session ─────
-  // Native-app-only. When the user RDPs into this PC (their own Windows Remote
-  // Desktop, NOT our Sunshine/Moonlight remote control), the borderless kiosk
-  // would cover the desktop they came in to use. With this on, the shell's
-  // watchdog hides the window while a Terminal-Services session is active and
-  // shows it again when they're back at the console. Opt-in; toggled from
-  // Settings → General (`hideOnRdp`) and pushed through setHideOnRdp below, which
-  // signals the shell and has it remember the choice for launch. Uses the same
-  // load-safe deferred signalling as the home gesture above (assigning
-  // location.href during the initial page load aborts it in WebView2).
-  let hideOnRdpEnabled = false; // dashboard setting, pushed by settings.js
-  let hideOnRdpShellSignal = null; // last state signalled to the shell
-  let hideOnRdpSignalTimer = null;
-  function sendHideOnRdpSignalSoon() {
-    if (hideOnRdpSignalTimer) return; // already queued — it reads the latest state
-    const fire = () => {
-      hideOnRdpSignalTimer = setTimeout(() => {
-        hideOnRdpSignalTimer = null;
-        if (hideOnRdpShellSignal === hideOnRdpEnabled) return;
-        hideOnRdpShellSignal = hideOnRdpEnabled;
-        try {
-          window.location.href = (window.__xenonSignal || String)(hideOnRdpEnabled ? 'xenon-home:rdp-on' : 'xenon-home:rdp-off');
-        } catch (e) { /* not native */ }
-      }, 1500);
+  // ── Native shell: switches of Settings → General the shell carries out ──
+  // Only signal shells that declare the capability: an older one reads any other
+  // xenon-home path as "collapse to the desktop strip", and would do it on every load.
+  // There the switch does nothing on the shell's side.
+  // Never while the document is still loading: assigning location.href then (even to a
+  // scheme the shell cancels) ABORTS the page load in WebView2, and every later script
+  // never runs. That dead dashboard of "--" shipped once. And one at a time: a signal sent
+  // in the same moment as another cancels it, so at start only the last one arrived.
+  const switchesToTell = [];
+  function tellNextSwitch() {
+    switchesToTell[0]();
+    switchesToTell.shift();
+    if (switchesToTell.length) setTimeout(tellNextSwitch, 400);
+  }
+  function shellSwitch(cap, onPath, offPath) {
+    let wanted = false, sent = null;
+    const tell = () => { // the latest state, not each change
+      if (sent === wanted) return;
+      sent = wanted;
+      try { window.location.href = (window.__xenonSignal || String)('xenon-home:' + (wanted ? onPath : offPath)); } catch (e) { /* not native */ }
     };
-    afterLoad(fire);
+    return (on) => {
+      wanted = on === true;
+      if (!isNative || window.__XENON_NATIVE_CAPS__?.[cap] !== true || sent === wanted || switchesToTell.includes(tell)) return;
+      if (switchesToTell.push(tell) === 1) afterLoad(() => { setTimeout(tellNextSwitch, 1500); });
+    };
   }
-
-  function setHideOnRdp(on) {
-    hideOnRdpEnabled = on === true;
-    if (!isNative) return;
-    // Only signal shells that declare the capability; an older shell reads any
-    // other xenon-home path as "collapse to the desktop strip", so signalling it
-    // would shrink the kiosk to a stuck strip. On such shells the toggle is a
-    // harmless no-op (the feature simply isn't there yet).
-    const caps = window.__XENON_NATIVE_CAPS__;
-    if (!caps || caps.rdpToggle !== true) return;
-    if (hideOnRdpShellSignal === hideOnRdpEnabled) return;
-    sendHideOnRdpSignalSoon();
-  }
+  const tellHomeGesture = shellSwitch('homeGestureToggle', 'gesture-on', 'gesture-off');
+  // During the user's own Windows Remote Desktop (not our Sunshine/Moonlight remote control)
+  // the borderless kiosk would cover the desktop they came in to use: the shell hides it until
+  // they are back at the PC (`hideOnRdp`), and remembers the choice for its next launch.
+  const setHideOnRdp = shellSwitch('rdpToggle', 'rdp-on', 'rdp-off');
+  // The round Xenon button over an app that covers the dashboard (`coverButton`).
+  const setCoverButton = shellSwitch('returnButton', 'cover-on', 'cover-off');
 
   // ── Native shell: user-chosen interface scale (zoom) ─────────────────
   // Native-app-only. The kiosk can scale its whole dashboard independently of
@@ -714,6 +680,7 @@
     });
     setHomeHandle(homeHandleShown);
     showDesktop = () => { goHome(); return true; };
+    leftHome = () => document.body.classList.remove(HOME_CLASS);
 
     // Mouse / pen path (touch is handled below — ignore its pointer twins).
     document.addEventListener('pointerdown', (e) => {
@@ -1080,7 +1047,9 @@
     setHomeGestureEnabled: setHomeGestureEnabled,
     setHomeHandle: setHomeHandle,
     showDesktop: () => showDesktop(),
+    leftHome: () => leftHome(), // the shell put the window back: its own button was tapped
     setHideOnRdp: setHideOnRdp,
+    setCoverButton: setCoverButton,
     setNativeZoom: setNativeZoom,
     seeThroughState: seeThroughState,
     seeThroughNeedsRestart: seeThroughNeedsRestart,

@@ -3,7 +3,7 @@
 use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 use crate::prefs::Placement;
-use super::{DRIVER, EDGE_FOUND, EDGE_STARTUP_GRACE, HOME_MODE, NO_SCREEN, place_windowed_on, primary_or_first, SHOW_OVERRIDE, show_window, VISIT, window_is_on};
+use super::{DRIVER, EDGE_FOUND, EDGE_STARTUP_GRACE, game_mode, HOME_MODE, NO_SCREEN, place_windowed_on, primary_or_first, raise_quietly, SHOW_OVERRIDE, show_window, VISIT, window_is_on};
 use super::ids::fingerprint;
 use super::placement::push_display_state;
 use super::screens::{current_of, monitors_of, on_main, placement_cache, PlacementCache};
@@ -84,6 +84,18 @@ pub fn reveal(app: &AppHandle) {
         let _ = window.set_focus();
     } else {
         show_now(app);
+    }
+}
+
+/// The round button over an app that covers the dashboard was tapped
+/// (layers/return_button.rs). With a game running the dashboard comes to the front
+/// without the keyboard, which stays with the game.
+pub fn come_back(app: &AppHandle) {
+    let Some(window) = app.get_webview_window("main") else { return };
+    if cfg!(windows) && game_mode() {
+        raise_quietly(&window);
+    } else {
+        reveal(app);
     }
 }
 

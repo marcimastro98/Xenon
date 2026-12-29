@@ -1,10 +1,10 @@
 // Shows and hides the window: when it may show, and hiding during a remote desktop session.
 
 use std::sync::atomic::Ordering;
-use tauri::WebviewWindow;
+use tauri::{Manager, WebviewWindow};
 use crate::memory_level;
 use crate::prefs::Placement;
-use super::{DRIVER, HIDE_ON_RDP, NO_SCREEN, RDP_HIDDEN, SHOW_OVERRIDE, VISIT};
+use super::{DRIVER, HIDE_ON_RDP, HOME_MODE, NO_SCREEN, RDP_HIDDEN, SHOW_OVERRIDE, VISIT};
 use super::screens::placement_cache;
 
 /// Whether the window is allowed to be visible right now.
@@ -61,6 +61,9 @@ fn focus_on_map(window: &WebviewWindow, on: bool) {
 /// dashboard (phone mode, widgets only, Remote Desktop, the tray) hands its
 /// memory back and a shown one asks for it first (see `memory_level.rs`).
 pub fn hide_window(window: &WebviewWindow) {
+    if HOME_MODE.load(Ordering::SeqCst) {
+        crate::layers::return_button::left_home(window.app_handle());
+    }
     let _ = window.hide();
     memory_level::set_low(window, true);
 }
@@ -70,6 +73,9 @@ pub(super) fn show_window(window: &WebviewWindow) {
     super::taskbar::before_show(window);
     let _ = window.show();
     super::taskbar::after_show(window);
+    if HOME_MODE.load(Ordering::SeqCst) {
+        super::home::keep_home(window);
+    }
 }
 
 /// Whether this process is running inside a Windows Remote Desktop / Terminal

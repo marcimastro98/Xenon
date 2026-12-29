@@ -83,6 +83,8 @@ pub(super) fn allowed(nav_handle: &tauri::AppHandle, signal_nonce: &str, port: u
     //   xenon-home:rdp-off       while a Windows Remote Desktop
     //                            session is active (or stop), and
     //                            remember the choice for launch.
+    //   xenon-home:cover-on    → the Settings toggle: the round button
+    //   xenon-home:cover-off     over an app that covers the dashboard
     if scheme == "xenon-home" {
         signals::home(nav_handle, url);
         return false;

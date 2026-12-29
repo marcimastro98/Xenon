@@ -31,6 +31,7 @@ function normalizeSettings(source) {
     swipeHomeGesture: value.swipeHomeGesture !== false,
     homeHandle: value.homeHandle !== false,
     hideOnRdp: value.hideOnRdp === true,
+    coverButton: value.coverButton === true,
     audioSetCommunications: value.audioSetCommunications !== false,
     nativeZoom: clampNumber(value.nativeZoom, 0.6, 2.5, DEFAULT_HUB_SETTINGS.nativeZoom),
     accent: normalizeHex(value.accent, DEFAULT_HUB_SETTINGS.accent),

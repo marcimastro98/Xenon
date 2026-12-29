@@ -41,6 +41,26 @@ function syncSwipeHomeControl() {
     };
   }
   window.XenonNative?.setHomeHandle?.(handleOn);
+
+  // The round Xenon button over an app that covers the dashboard. An app too old to know it
+  // says nothing of it, and the row stays away; one on Wayland says no, and the row says why.
+  const coverRow = $('settings-cover-button-row');
+  const coverCheck = $('settings-cover-button');
+  if (!coverRow || !coverCheck) return;
+  const can = isNativeApp ? window.__XENON_NATIVE_CAPS__?.returnButton : undefined;
+  coverRow.style.display = can === undefined ? 'none' : '';
+  const coverOn = hubSettings.coverButton === true;
+  coverCheck.checked = coverOn && can === true;
+  coverCheck.disabled = can !== true;
+  coverCheck.onchange = () => {
+    hubSettings = normalizeSettings({ ...hubSettings, coverButton: coverCheck.checked });
+    saveHubSettings();
+    syncSwipeHomeControl();
+  };
+  const coverHint = coverRow.querySelector('.settings-hint');
+  coverHint.dataset.i18n = can === false ? 'settings_cover_button_no' : 'settings_cover_button_hint';
+  coverHint.textContent = t(coverHint.dataset.i18n);
+  window.XenonNative?.setCoverButton?.(coverOn);
 }
 
 function updateSwipeHomeGesture(checked) {

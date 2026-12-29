@@ -205,6 +205,16 @@ test('a widget page that reloads is heard again, and still only on its first por
   assert.equal(d.gone(), 1);
 });
 
+test('the app brought the dashboard back by its own button: the page follows, and tells it nothing', () => {
+  const start = BRIDGE.indexOf('leftHome = () => document');
+  const classes = new Set(['xenon-home-mode']);
+  const ctx = { leftHome: null, HOME_CLASS: 'xenon-home-mode', document: { body: { classList: { remove: (c) => classes.delete(c) } } } };
+  vm.runInNewContext(BRIDGE.slice(start, BRIDGE.indexOf(';', start)), ctx);
+  ctx.leftHome();
+  assert.equal(classes.size, 0);
+  assert.match(BRIDGE, /leftHome: \(\) => leftHome\(\)/);
+});
+
 test('the handle answers a swipe even with the swipe turned off', () => {
   assert.match(BRIDGE, /homeGestureEnabled \|\| homeHandle\?\.owns\(target\)/);
 });

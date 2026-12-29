@@ -12,6 +12,7 @@ const HUB_DEFAULTS_APP = Object.freeze({
   nativeZoom: 1,
   // Native app only: hide the kiosk window while the machine is used over RDP
   // (monitor.rs watches SM_REMOTESESSION; native-bridge.js relays the toggle).
+  coverButton: false,
   hideOnRdp: false,
   // Windows keeps a separate default for calls (Discord, Teams): true = moving
   // the output or input moves that one too, as Xenon always did.

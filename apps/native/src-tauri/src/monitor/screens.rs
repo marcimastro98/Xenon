@@ -39,7 +39,7 @@ pub(super) fn placement_cache() -> PlacementCache {
 // already there, so these are safe from any thread, and from a background thread
 // they block exactly as the window getters they replace already did.
 
-pub(super) fn on_main<R, F>(app: &AppHandle, f: F) -> Option<R>
+pub(crate) fn on_main<R, F>(app: &AppHandle, f: F) -> Option<R>
 where
     R: Send + 'static,
     F: FnOnce() -> R + Send + 'static,

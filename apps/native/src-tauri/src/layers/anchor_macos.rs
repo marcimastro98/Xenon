@@ -94,7 +94,7 @@ fn follow(app: &AppHandle) {
                 return;
             }
         }
-        let list = autoreleasepool(|_| on_screen());
+        let list = autoreleasepool(|_| on_screen(seen_of));
         let now: Vec<(isize, Option<Spot>)> =
             jobs.iter().map(|j| (j.handle, anchor::spot(&list, &j.anchor, j.number, 1.0))).collect();
         let moves: Vec<(isize, Option<Spot>)> = now.iter().filter(|n| !last.contains(n)).cloned().collect();
@@ -106,9 +106,8 @@ fn follow(app: &AppHandle) {
     }
 }
 
-/// The normal windows on the screen, front to back, in global points with a
-/// top-left origin (the window server's own space).
-fn on_screen() -> Vec<Seen> {
+/// The windows on the screen `read` keeps, front to back.
+pub(super) fn on_screen<T>(read: impl Fn(&AnyObject) -> Option<T>) -> Vec<T> {
     let list = unsafe { CGWindowListCopyWindowInfo(ON_SCREEN_WINDOWS, 0) };
     if list.is_null() {
         return Vec::new();
@@ -118,27 +117,35 @@ fn on_screen() -> Vec<Seen> {
     let seen = (0..n)
         .filter_map(|i| {
             let d: Retained<AnyObject> = unsafe { msg_send![windows, objectAtIndex: i] };
-            seen_of(&d)
+            read(&d)
         })
         .collect();
     unsafe { CFRelease(list) };
     seen
 }
 
+/// A normal window, for the widgets anchored to its app.
 fn seen_of(d: &AnyObject) -> Option<Seen> {
     if number_at(d, c"kCGWindowLayer") != Some(0.0) || number_at(d, c"kCGWindowAlpha").is_some_and(|a| a <= 0.0) {
         return None;
     }
     let id = number_at(d, c"kCGWindowNumber")? as u64;
+    let frame = frame_in(d)?;
+    if frame[2] - frame[0] < MIN_SIDE || frame[3] - frame[1] < MIN_SIDE {
+        return None;
+    }
+    Some(Seen { id, app: text_at(d, c"kCGWindowOwnerName").unwrap_or_default(), frame })
+}
+
+/// Left, top, right, bottom, in global points with a top-left origin (the window
+/// server's own space).
+pub(super) fn frame_in(d: &AnyObject) -> Option<[f64; 4]> {
     let key = ns_string(c"kCGWindowBounds")?;
     let bounds: Option<Retained<AnyObject>> = unsafe { msg_send![d, objectForKey: &*key] };
     let bounds = bounds?;
     let (x, y) = (number_at(&bounds, c"X")?, number_at(&bounds, c"Y")?);
     let (w, h) = (number_at(&bounds, c"Width")?, number_at(&bounds, c"Height")?);
-    if w < MIN_SIDE || h < MIN_SIDE {
-        return None;
-    }
-    Some(Seen { id, app: text_at(d, c"kCGWindowOwnerName").unwrap_or_default(), frame: [x, y, x + w, y + h] })
+    Some([x, y, x + w, y + h])
 }
 
 /// A string in a dictionary, by message.

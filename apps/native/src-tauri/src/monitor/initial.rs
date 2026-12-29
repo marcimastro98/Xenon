@@ -1,5 +1,7 @@
 // Where the window opens at launch, before any watchdog runs.
 
+#[cfg(target_os = "macos")]
+use tauri::Manager;
 use tauri::{AppHandle, Monitor, WebviewWindow};
 use crate::prefs;
 use crate::prefs::Placement;
@@ -155,11 +157,27 @@ pub(super) fn place_fullscreen_on(window: &WebviewWindow, monitor: &Monitor, foc
     if !wait_until_on(window, monitor) {
         crate::crash_log::note("display", "the window had not reached its screen after 600 ms; going full screen anyway");
     }
+    #[cfg(target_os = "macos")]
+    allow_full_screen(window);
     let _ = window.set_fullscreen(true);
     crate::show_desktop::set_excluded_from_peek(window, true);
     if focus {
         let _ = window.set_focus();
     }
+}
+
+/// macOS refuses full screen to the windows of an app that lives in the menu bar
+/// (`ActivationPolicy::Accessory`) unless the window says it can.
+#[cfg(target_os = "macos")]
+fn allow_full_screen(window: &WebviewWindow) {
+    use objc2_app_kit::{NSWindow, NSWindowCollectionBehavior};
+    let w = window.clone();
+    super::screens::on_main(window.app_handle(), move || {
+        let Ok(ns) = w.ns_window() else { return };
+        // SAFETY: Tauri's live NSWindow, on the main thread.
+        let Some(ns) = (unsafe { ns.cast::<NSWindow>().as_ref() }) else { return };
+        ns.setCollectionBehavior(ns.collectionBehavior() | NSWindowCollectionBehavior::FullScreenPrimary);
+    });
 }
 
 /// The primary monitor, or the first available one if the primary is unknown.

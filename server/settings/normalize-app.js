@@ -13,6 +13,7 @@ function normalizeHubApp(source) {
     homeHandle: source.homeHandle !== false,
     nativeZoom: clampNumber(source.nativeZoom, 0.6, 2.5, DEFAULT_HUB_SETTINGS.nativeZoom),
     hideOnRdp: source.hideOnRdp === true,
+    coverButton: source.coverButton === true,
     audioSetCommunications: source.audioSetCommunications !== false,
     autoOpenBrowser: source.autoOpenBrowser !== false,
     // `=== true`: absent means nobody asked, on a new install and on one that updates.

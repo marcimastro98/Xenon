@@ -80,6 +80,9 @@ pub(super) fn build(
         "menu": layers_why.is_none() && layers::draws_menu(),
         // A widget that follows one app's window (`anchor:` surfaces).
         "anchor": layers_why.is_none() && layers::draws_anchor(),
+        // The round button over an app that covers the dashboard (layers/return_button.rs):
+        // it needs the places of the other apps' windows, like a widget that follows one.
+        "returnButton": layers_why.is_none() && layers::draws_anchor(),
         // It says which virtual desktop is shown (layers/desks.rs).
         "desks": layers_why.is_none() && layers::desks::supported(),
         // The own Bit on the taskbar (layers/bit_desk.rs).
