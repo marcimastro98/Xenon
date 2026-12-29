@@ -95,10 +95,11 @@
       const rows = {};
       for (const k of spec.rows) {
         const [key, fb] = rowWords(k);
+        const label = el('span', null, t(key, fb));
         const value = el('b', null, '--');
         const row = list.appendChild(el('div', 'perfw-rig-row'));
-        row.append(el('span', null, t(key, fb)), value);
-        rows[k] = { row, value };
+        row.append(label, value);
+        rows[k] = { row, label, value };
       }
       col.append(name, load, bar, list);
       box.appendChild(col);
@@ -110,10 +111,14 @@
   // `read(part)` words one reading of the 'system' tick ('--' when the PC has none). `parts` is
   // what the person chose to show (js/performance/perf-hud.js): the PC follows it like the rest of
   // the tile, and a part with nothing chosen in it is not drawn.
+  // With the degrees as the large number (Settings, hwTempFirst) the bar follows them and the load
+  // takes their row, for both parts alike: the processor's degrees are not among the rows by default.
   // Returns each bar with its width in %, for the widget to set (a style is its script's to write).
   function paintRig(r, sys, read, parts) {
     const s = sys || {};
     const bars = [];
+    const heatFirst = typeof hubSettings === 'object' && hubSettings?.hwTempFirst === true;
+    const [tempKey, tempWord] = rowWords('cpuTemp');
     const nameOf = (part) => (typeof shortHwName === 'function' ? shortHwName(s[RIG[part].name]) : '');
     // One chip for both (a Mac): its name twice would not say which column is which.
     const oneChip = nameOf('cpu') === nameOf('gpu');
@@ -122,13 +127,18 @@
       const load = s[spec.load] == null ? NaN : Number(s[spec.load]);
       const named = nameOf(part);
       c.name.textContent = (!oneChip && named) || t('perf_' + part, part.toUpperCase());
-      c.load.textContent = Number.isFinite(load) ? Math.round(load) + '%' : '--';
-      c.load.hidden = c.bar.hidden = !parts[spec.load];
-      bars.push([c.fill, Number.isFinite(load) ? Math.max(0, Math.min(100, load)) : 0]);
+      const used = Number.isFinite(load) ? Math.round(load) + '%' : '--';
+      const temp = part + 'Temp';
+      const heat = heatFirst && Number(s[temp]) > 0 ? Number(s[temp]) : 0;
+      c.load.textContent = heat ? read(temp) : used;
+      c.load.hidden = c.bar.hidden = !parts[spec.load] && !(heat && parts[temp]);
+      c.rows[temp].label.textContent = heat ? t('guardian_g_load', 'Load') : t(tempKey, tempWord);
+      bars.push([c.fill, Math.max(0, Math.min(100, heat || load || 0))]);
       let rows = 0;
       for (const k of spec.rows) {
-        const text = k.endsWith('Clock') ? ghz(s[k + 'MHz']) : read(k);
-        c.rows[k].row.hidden = !parts[k] || text === '--';
+        const swapped = heat && k === temp;
+        const text = swapped ? used : k.endsWith('Clock') ? ghz(s[k + 'MHz']) : read(k);
+        c.rows[k].row.hidden = !parts[swapped ? spec.load : k] || text === '--';
         c.rows[k].value.textContent = text;
         if (!c.rows[k].row.hidden) rows++;
       }

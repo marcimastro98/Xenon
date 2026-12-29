@@ -158,6 +158,28 @@ test('before a game the PC takes the tile: each part named, its load, and the re
   assert.equal(col('cpu').querySelector('.perfw-rig-bar i').style.width, '31%');
 });
 
+// Blackwood135 on Discord: the degrees are what they look at, the load comes second.
+test('the degrees can be the large number, with the load in their row', () => {
+  const m = mount();
+  m.sandbox.hubSettings = { perfHud: {}, hwTempFirst: true };
+  m.W.renderWidgets();
+  const sys = { cpu: 34, gpu: 88, cpuName: 'CPU', gpuName: 'GPU', cpuTemp: 50, gpuTemp: 70 };
+  const col = (part) => m.q('.perfw-rig-' + part);
+  const says = (part) => [col(part).querySelector('.perfw-rig-load').textContent, col(part).querySelector('.perfw-rig-bar i').style.width,
+    ...[...col(part).querySelectorAll('.perfw-rig-row')].filter((r) => !r.hidden).map((r) => r.querySelector('span').textContent + '=' + r.querySelector('b').textContent)];
+  m.W.onSystem(sys);
+  assert.deepEqual(says('gpu'), ['158°F', '70%', 'guardian_g_load=88%']);
+  assert.deepEqual(says('cpu'), ['122°F', '50%', 'guardian_g_load=34%'], 'both parts alike, though the processor has no degrees by default');
+  m.W.onSystem({ ...sys, gpuTemp: null });
+  assert.deepEqual(says('gpu'), ['88%', '88%'], 'no temperature read: the load stays large');
+  m.sandbox.hubSettings = { perfHud: { gpu: false }, hwTempFirst: true };
+  m.W.onSystem(sys);
+  assert.deepEqual(says('gpu'), ['158°F', '70%'], 'a load turned off is not brought back');
+  m.sandbox.hubSettings = { perfHud: {} };
+  m.W.onSystem(sys);
+  assert.deepEqual(says('gpu'), ['88%', '88%', 'perf_rig_temp=158°F'], 'turned off again, all is as before');
+});
+
 // #180: the readings chosen in Settings apply between games too. The same choices made
 // nothing change while the PC filled the tile, which read as a setting that did not work.
 test('before a game the PC shows only what was chosen, and follows a change at once', () => {
