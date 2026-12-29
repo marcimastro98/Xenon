@@ -76,7 +76,15 @@
     return Number.isInteger(o?.[key]) && o[key] >= 4 && o[key] <= 96 ? o[key] : undefined;
   }
 
-  const api = { pageRows, style, rekeyTabs, keepBrowser, seedBrowser, browserHost };
+  // A page drawn as a honeycomb (js/comb/); a share code (`layout` given) names its
+  // tiles by the widget they are.
+  function comb(page, layout) {
+    const Comb = (typeof window !== 'undefined' && window.CombFaces) ? window.CombFaces
+      : (typeof require === 'function' ? require('../comb/comb-faces.js') : null);
+    return (layout ? Comb?.portable(page, layout) : Comb?.normalize(page?.comb)) || undefined;
+  }
+
+  const api = { comb, pageRows, style, rekeyTabs, keepBrowser, seedBrowser, browserHost };
   if (typeof window !== 'undefined') window.PresetTileData = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

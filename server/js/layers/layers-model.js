@@ -165,7 +165,7 @@
     const widget = String(raw.widget || '');
     if (!WIDGET_RE.test(widget)) return null;
     const instance = String(raw.instance || '');
-    if (!INSTANCE_RE.test(instance)) return { kind: 'tile', widget };
+    if (widget === 'comb' || !INSTANCE_RE.test(instance)) return { kind: 'tile', widget, ...tilesTable().ownOf(widget, raw) };
     const ref = { kind: 'tile', widget, instance };
     if (widget === KEY && KEY_FP_RE.test(String(raw.keyFp || ''))) ref.keyFp = raw.keyFp;
     return ref;
@@ -432,7 +432,7 @@
     const surface = pick(s.surface, PLACES, 'desktop');
     const widget = normalizeWidget({
       id: newId(random),
-      kind: s.kind, widget: s.widget, instance: s.instance, pkg: s.pkg,
+      kind: s.kind, widget: s.widget, instance: s.instance, pkg: s.pkg, faces: s.faces,
       // On the page shown now unless one is named; normalize settles it.
       page: s.page || cur.page,
       surface, monitor: s.monitor,

@@ -11,6 +11,7 @@ const { SIZE_PX } = require('../capabilities/layer-anchor.js');
 const { widgetWhenRow } = require('./menu-when.js');
 const { screenName } = require('../js/alerts/screen-name.js');
 const { widgetKeyRows } = require('./menu-widget-keys.js');
+const { isComb, facesRow } = require('./menu-comb.js');
 const { optionRows, fitsItself } = require('./menu-widget-options.js');
 
 const CORNERS = Object.freeze(['top-left', 'top-right', 'bottom-left', 'bottom-right']);
@@ -32,7 +33,7 @@ const isPerf = (w) => w.kind === 'tile' && w.widget === 'perf';
 const isHud = (w) => isPerf(w) && w.surface === 'overlay';
 
 // The pin is a picture with no panel, and the HUD over a game is already words alone.
-const hasPanel = (w) => w.widget !== LayersModel.PIN && !LayersModel.isKey(w) && !isHud(w);
+const hasPanel = (w) => w.widget !== LayersModel.PIN && !LayersModel.isKey(w) && !isHud(w) && !isComb(w);
 
 // A box dragged somewhere by hand sits in no corner, and a new size must not move it.
 function cornerHeld(rect) {
@@ -183,6 +184,7 @@ function tuneRows(w, st) {
   if (!w.group) rows.push(toggleRow(id('through'), k('see_through'), !!w.through, move({ through: 'on' }), move({ through: 'off' }), k('see_through_sub')));
   if (free) rows.push(...widgetKeyRows(w, st, id));
   if (isPerf(w)) return rows.concat(head('what', 'xmenu_tune_what'), hudRows(id, st));
+  if (isComb(w)) return rows.concat(head('what', 'xmenu_tune_what'), facesRow(id, w));
   const own = optionRows(w, st, id);
   return own.length ? rows.concat(head('what', 'xmenu_tune_what'), own) : rows;
 }

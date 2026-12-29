@@ -154,15 +154,12 @@
   function atomFor(w) {
     // Ids are validated by layers-model.js ([a-z0-9_-] only), so they are safe
     // inside a selector.
-    if (w.kind === 'tile' && w.widget === window.LayersModel.PIN) {
-      const pin = document.querySelector('[data-layer-pin="' + w.id + '"]') || (window.LayerPin ? window.LayerPin.atom(w) : null);
-      if (pin) storeAtoms.add(pin);
-      return pin;
-    }
-    if (w.kind === 'tile' && w.widget === window.LayersModel.KEY) {
-      const key = window.LayerKey ? window.LayerKey.atom(w) : null;
-      if (key) storeAtoms.add(key);
-      return key;
+    // A pinned picture, a Deck key and a honeycomb are no tiles of the dashboard: each draws itself.
+    const maker = w.kind === 'tile' && { [window.LayersModel.PIN]: window.LayerPin, [window.LayersModel.KEY]: window.LayerKey, comb: window.CombDesk };
+    if (maker && Object.hasOwn(maker, w.widget)) {
+      const made = document.querySelector('[data-layer-pin="' + w.id + '"]') || maker[w.widget]?.atom(w) || null;
+      if (made) storeAtoms.add(made);
+      return made;
     }
     if (w.kind === 'tile') {
       const own = w.instance

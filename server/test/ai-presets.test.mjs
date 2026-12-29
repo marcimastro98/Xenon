@@ -281,3 +281,15 @@ test('a bundle carries an icon pack, desktop placements, a pump screen and an ou
   assert.equal(badPump.error, 'bad_part');
   assert.match(badPump.hint, /clock/);
 });
+
+test('a page drawn as a honeycomb goes through the code and lands as one; an unknown hexagon is reported', () => {
+  const items = [{ type: 'widget', widget: 'system', x: 0, y: 0, w: 12, h: 8 }, { type: 'widget', widget: 'media', x: 12, y: 0, w: 12, h: 8 }];
+  const page = build('page', { items, comb: { faces: ['music', 'cpu', 'unicorn'] } });
+  assert.deepEqual(paths(page), ['comb.faces']);
+  const data = PresetShare.decodePreset(page.code).data;
+  assert.deepEqual(data.comb, { faces: ['music', 'cpu'] });
+  const [preset] = DashboardPresets.normalizePresets([{ id: 'a', name: 'Hive', kind: 'page', gridCols: 24, data }], ['system', 'media']);
+  const layout = { widgets: { system: { visible: false }, media: { visible: false } }, pages: [], copies: [], groups: {} };
+  const { pageId } = DashboardPresets.insertPreset(layout, preset, null);
+  assert.deepEqual(layout.pages.find((p) => p.id === pageId).comb, { faces: ['music', 'cpu'] });
+});

@@ -424,7 +424,7 @@ function syncStatic() {
 function setEditing(on) {
   _editing = !!on;
   syncStatic();
-  document.body.classList.toggle('layout-editing', _editing);
+  document.body.classList.toggle('layout-editing', _editing); window.CombView?.close(); window.CombView?.refresh();
 }
 
 // The layout object a grid item's id stands for: a tab-group, a copy, or a
@@ -1088,7 +1088,7 @@ function fitGridHeights() {
       try { grid.cellHeight(ch); } finally { _suppress = wasSuppressed; }
     } catch (e) { /* ignore */ }
   });
-  refreshPageAddAffordances();   // the "+" drop-zone depends on the fitted cell size
+  window.CombView?.refresh(); refreshPageAddAffordances();   // the "+" drop-zone depends on the fitted cell size
   // Minimal top bar: after tiles are sized, shorten the centre tile the floating
   // island hovers over so the clock never overlaps a header. No-op in full mode.
   if (window.TopbarMinimal && window.TopbarMinimal.reflowIsland) window.TopbarMinimal.reflowIsland();

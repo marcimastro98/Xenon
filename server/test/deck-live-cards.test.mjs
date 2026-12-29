@@ -98,9 +98,9 @@ test('the weather is asked for only while a card shows it', async () => {
   });
   const Data = window.DeckLiveData;
   let shown = new Set(['weather']);
-  Data.askScreen(() => shown);
+  Data.askScreen('deck', () => shown);
   const read = async () => { await later?.(); await new Promise(setImmediate); };
-  Data.want(shown);
+  Data.want();
   await new Promise(setImmediate);
   await read();
   assert.equal(asked.length, 2, 'read again while it is on screen');
@@ -108,7 +108,7 @@ test('the weather is asked for only while a card shows it', async () => {
   later && await read();
   assert.equal(asked.length, 2, 'its card is gone: not asked for again');
   shown = new Set(['weather']);
-  Data.want(shown);
+  Data.want();
   await new Promise(setImmediate);
   assert.equal(asked.length, 3, 'and asked for at once when the card is back');
 });

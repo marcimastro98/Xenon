@@ -27,6 +27,7 @@ function describe(w, catalog, cur) {
   const name = w.kind === 'sdk' ? ((pkgs.find(p => p.id === w.pkg) || {}).name || w.pkg) : w.widget;
   const out = { id: w.id, widget: name, surface: w.surface, screen: w.monitor ? 'other' : 'main', show: w.show };
   if (LayersModel.isKey(w)) out.key = w.instance;
+  if (w.faces) out.hexagons = w.faces;
   // Widgets sharing a group are tabs of one box; `active` is the tab it opens on.
   if (w.group) { out.group = w.group; out.active = !!w.active; }
   if (w.opacity < 1) out.opacity = Math.round(w.opacity * 100);

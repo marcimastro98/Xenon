@@ -12,6 +12,7 @@
 //            catalog() → { tiles: ['weather', …], packages: [{ id, name }] }
 const LayersModel = require('../js/layers/layers-model.js');
 const LayerWhen = require('../js/layers/layer-when.js');
+const { parseFaces, IDS } = require('../comb/tool.js');
 require('../js/deck/deck-shortcuts.js'); // nothing is taken from it here, but it runs code when it loads
 const LayerPages = require('../layers/layer-pages.js');
 const { previewPath } = require('../grid/tile-previews.js');
@@ -36,11 +37,16 @@ async function place(d, action) {
   if (where.error) return { ok: false, error: where.error };
   const when = action.when ? LayerWhen.parse(action.when) : undefined;
   if (action.when && when === undefined) return { ok: false, error: 'bad_when' };
+  const faces = parseFaces(action.hexagons);
+  if (faces === null) return { ok: false, error: 'unknown_hexagon', hexagons: [...IDS] };
   const res = await d.layers.update((cur) => {
     const page = pageIdFor(cur, action.page);
     if (page.error) return page;
+    // "Add the timer to my honeycomb" often comes as a new one with all of the old one's hexagons: it is that one, grown.
+    const grown = faces && LayersModel.normalize(cur).widgets.find((w) => w.faces && w.faces.length < faces.length && w.faces.every((face) => faces.includes(face)));
+    if (grown) return LayersModel.updateWidget(cur, grown.id, { faces });
     return LayersModel.addWidget(cur, {
-      ...ref, surface: action.surface, position: action.position, size: action.size, monitor: where.monitor, page: page.id, show: action.show, when,
+      ...ref, surface: action.surface, position: action.position, size: action.size || (ref.widget === 'comb' && faces?.length !== 1 ? 'large' : undefined), monitor: where.monitor, page: page.id, show: action.show, when, faces,
     });
   });
   if (!res || res.error) return { ok: false, error: (res && res.error) || 'failed', ...(res && res.choices ? { choices: res.choices } : {}) };

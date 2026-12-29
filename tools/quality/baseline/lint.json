@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5697,
+  "total": 5692,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -186,7 +186,6 @@
     "server/capabilities/layer-key.js complexity/useOptionalChain": 3,
     "server/capabilities/layer-pages.js complexity/useOptionalChain": 5,
     "server/capabilities/layers-find.js complexity/useOptionalChain": 6,
-    "server/capabilities/layers-move.js complexity/useOptionalChain": 5,
     "server/capabilities/layers-shortcut.js complexity/useOptionalChain": 4,
     "server/capabilities/layers.js complexity/useOptionalChain": 7,
     "server/capabilities/mark-clips.js complexity/useOptionalChain": 2,

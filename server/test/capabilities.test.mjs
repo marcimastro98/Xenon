@@ -573,7 +573,7 @@ test('the AI never sees the exact-rectangle param: it is for edit mode only', ()
   const fns = aiFunctions({ layers: true });
   const move = fns.find(f => f.name === 'move_layer_widget');
   assert.ok(move);
-  assert.deepEqual(Object.keys(move.parameters.properties).sort(), ['bare', 'opacity', 'page', 'position', 'screen', 'show', 'size', 'surface', 'target', 'through', 'visible', 'when'], 'where it sits, see-through and when it shows by voice, never the exact box');
+  assert.deepEqual(Object.keys(move.parameters.properties).sort(), ['bare', 'hexagons', 'opacity', 'page', 'position', 'screen', 'show', 'size', 'surface', 'target', 'through', 'visible', 'when'], 'where it sits, see-through and when it shows by voice, never the exact box');
   const act = aiAction('move_layer_widget', { target: 'weather', position: 'top', rect: '0,0,1,1' });
   assert.equal(act.rect, undefined);
 });

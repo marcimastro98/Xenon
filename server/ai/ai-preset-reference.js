@@ -17,6 +17,7 @@ const DeckLiveCards = require('../js/deck/live-cards-model.js');
 const { WHEN_SOURCES } = require('../js/deck/trigger-steps.js');
 const DashboardInstances = require('../js/dashboard-instances.js');
 const DashboardPresets = require('../js/presets/dashboard-presets.js');
+const CombFaces = require('../js/comb/comb-faces.js');
 const AmbientScene = require('../js/ambient-scene.js');
 const CustomBg = require('../js/custom-bg.js');
 const IconPacks = require('../store-catalog/icon-packs.js');
@@ -110,6 +111,7 @@ const REF = {
     return {
       what: 'One dashboard page: tiles on a ' + DashboardPresets.PRESET_GRID_COLUMNS + '-column grid (x, w in columns; y, h in rows).',
       item: { widget: '{type:"widget", widget, x, y, w, h, style?, pkg? (widget "custom" only: an SDK package id)}', group: '{type:"group", members:[2+ widget ids], active, x, y, w, h, style?} = tabs in one tile' },
+      comb: 'optional: {faces:[' + CombFaces.IDS.join('|') + ']} draws the page as a honeycomb, hexagons with one reading each; the named ones come first, each needs its widget among the items (cpu, gpu, ram: system; music: media; volume: audio), every other item becomes a hexagon with its icon. The items keep their places for whoever turns it off.',
       widgets: Object.fromEntries(deps.dashboardWidgets.map((w) => [w.id, w.w + 'x' + w.h])),
       style: Object.assign({ mode: 'custom|inherit (custom = the colours below apply)' },
         Object.fromEntries(TILE_STYLE_COLORS.map((k) => [k, HEX])),

@@ -778,16 +778,16 @@ const CAPABILITIES = [
       { name: 'page', kind: 'text', maxLen: 40, optional: true },
       // When it starts showing, the same two as layerMove.
       { name: 'show', kind: 'select', options: ['always', 'gaming', 'notGaming'], optional: true },
-      { name: 'when', kind: 'text', maxLen: 200, optional: true },
+      { name: 'when', kind: 'text', maxLen: 200, optional: true }, { name: 'hexagons', kind: 'text', maxLen: 200, optional: true },
     ],
     capability: {
       domain: 'layers', risk: 'safe', requires: 'layers',
       ai: {
         name: 'place_widget',
-        description: 'Put a widget on the screen of the user, outside the dashboard: on the desktop (under the windows, always clickable) or in the overlay (above everything, including games, clicks pass through). Use it for "put the weather on my desktop top right", "show my CPU over the game". For "show my FPS over the game" use the tile "perf" (frame rate of the game, 1% and 0.1% lows and a frame-time graph) in the overlay. The widget is a built-in tile id (weather, media, system, perf, agenda, notes, tasks, timer, claude, spotify…) or the name of an installed Store widget; call list_layer_widgets first when unsure what exists. Returns error "unknown_widget" with the choices when the name matches nothing, and "bar_only" for a widget its creator kept to the top bar (badge, bar button or Dynamic Island): it already runs there by itself and is never placed on a screen or a page.',
+        description: 'Put a widget on the screen of the user, outside the dashboard: on the desktop (under the windows, always clickable) or in the overlay (above everything, including games, clicks pass through). Use it for "put the weather on my desktop top right", "show my CPU over the game". For "show my FPS over the game" use the tile "perf" (frame rate of the game, 1% and 0.1% lows and a frame-time graph) in the overlay. For hexagons or a honeycomb on the desktop use the tile "comb" with its hexagons: one name gives a single hexagon; one that is there already is changed with move_layer_widget, never placed again. The widget is a built-in tile id (weather, media, system, perf, agenda, notes, tasks, timer, claude, spotify…) or the name of an installed Store widget; call list_layer_widgets first when unsure what exists. Returns error "unknown_widget" with the choices when the name matches nothing, and "bar_only" for a widget its creator kept to the top bar (badge, bar button or Dynamic Island): it already runs there by itself and is never placed on a screen or a page.',
         params: {
           widget: 'Built-in tile id or installed widget name, e.g. "weather" or "Wall Plate"',
-          surface: 'desktop (default) or overlay',
+          surface: 'desktop (default) or overlay', hexagons: 'Only for "comb": which hexagons, in order, comma separated, out of cpu, gpu, ram, music, clock, weather, timer, volume, agenda. Default: seven of them',
           position: 'Where on the screen; default top-right',
           size: 'small, medium (default) or large',
           screen: 'main (default) or second when the user names their other monitor',
@@ -882,7 +882,7 @@ const CAPABILITIES = [
       { name: 'size', kind: 'select', options: ['keep', 'button', 'hud', 'small', 'medium', 'large'] },
       // Exact place from edit mode: "x,y,w,h" as fractions of the screen.
       { name: 'rect', kind: 'text', maxLen: 64, optional: true },
-      { name: 'page', kind: 'text', maxLen: 40, optional: true },
+      { name: 'page', kind: 'text', maxLen: 40, optional: true }, { name: 'hexagons', kind: 'text', maxLen: 200, optional: true },
       // How opaque, in percent (20-100): a pinned screenshot's wheel, or the AI.
       { name: 'opacity', kind: 'text', maxLen: 4, optional: true },
       // When it shows: always, only while a game runs, or only without one.
@@ -902,7 +902,7 @@ const CAPABILITIES = [
       domain: 'layers', risk: 'safe', requires: 'layers',
       ai: {
         name: 'move_layer_widget',
-        description: 'Move or resize a widget already placed on the screen: "move the weather to the bottom left", "make the music bigger", "hide the clock for now", "show the music only while music plays", "hide the notes during a call", from under the windows to above everything or back: "keep the timer above my apps", to another screen: "put the clock on my second monitor", or to another widget page: "put the music on my Games page" (it leaves its tabs). Widgets grouped as tabs move together on the screen. A name placed more than once returns error "ambiguous" with the ids to use instead.',
+        description: 'Change a widget already placed on the screen: another hexagon in the honeycomb there ("add the volume to my honeycomb"), move or resize it: "move the weather to the bottom left", "make the music bigger", "hide the clock for now", "show the music only while music plays", "hide the notes during a call", from under the windows to above everything or back: "keep the timer above my apps", to another screen: "put the clock on my second monitor", or to another widget page: "put the music on my Games page" (it leaves its tabs). Widgets grouped as tabs move together on the screen. A name placed more than once returns error "ambiguous" with the ids to use instead.',
         params: {
           target: 'The placed widget: its id from list_layer_widgets or its name',
           position: 'Where on the screen; keep (default) leaves it where it is',
@@ -915,7 +915,7 @@ const CAPABILITIES = [
           visible: 'off hides this one widget and keeps it in its place: "hide the clock"; on shows it again; keep (default) leaves it',
           through: 'on lets clicks pass through the widget to the window, desktop or game behind it, while it stays visible: "let my clicks go through the FPS counter"; off makes it clickable again; keep (default) leaves it. Not for widgets grouped as tabs. In edit mode every widget takes clicks again',
           surface: 'desktop = under the windows, overlay = above apps and games; keep (default) leaves it. It also takes a widget off the app it follows',
-          screen: 'main or second; keep (default) leaves it',
+          screen: 'main or second; keep (default) leaves it', hexagons: 'Only for the honeycomb (widget "comb") that is there already, to add, remove or reorder: ALL the hexagons it shows from now on, in order, comma separated, out of cpu, gpu, ram, music, clock, weather, timer, volume, agenda',
         },
       },
     },

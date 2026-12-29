@@ -13,6 +13,7 @@ const PresetShare = require('../js/presets/preset-share.js');
 const TopbarLook = require('../js/topbar/topbar-look.js');
 const TopbarShare = require('../js/presets/topbar-share.js');
 const DashboardPresets = require('../js/presets/dashboard-presets.js');
+const CombFaces = require('../js/comb/comb-faces.js');
 const CustomBg = require('../js/custom-bg.js');
 const { note, fail, diffValue, isObject } = require('./ai-preset-diff.js');
 
@@ -137,7 +138,7 @@ function tileWhy(path) {
 }
 
 function checkPage(data, ctx) {
-  knownFields(data, ['items'], ctx, 'a page carries only "items"');
+  knownFields(data, ['items', 'comb'], ctx, 'a page carries only "items" and "comb"');
   const items = Array.isArray(data.items) ? data.items : [];
   if (!items.length) { fail(ctx.report, join(ctx.path, 'items'), 'no_items', 'A page needs at least one item.'); return null; }
   const ids = ctx.deps.dashboardWidgets.map((w) => w.id);
@@ -152,7 +153,12 @@ function checkPage(data, ctx) {
     kept.push(item);
   });
   if (!kept.length) { fail(ctx.report, join(ctx.path, 'items'), 'no_valid_items', 'No item survived the import (' + SEE('page') + ').'); return null; }
-  return { items: kept };
+  if (data.comb == null) return { items: kept };
+  // Drawn as a honeycomb (js/comb/comb-faces.js): the hexagons that exist, in order.
+  const comb = CombFaces.normalize(data.comb) || { faces: [] };
+  const lost = (Array.isArray(data.comb.faces) ? data.comb.faces : []).filter((face) => !comb.faces.includes(face));
+  for (const was of lost) note(ctx.report, { path: join(ctx.path, 'comb.faces'), issue: 'dropped', was, why: 'known hexagons: ' + CombFaces.IDS.join(', ') });
+  return { items: kept, comb };
 }
 
 // ── top bar ────────────────────────────────────────────────────────────────

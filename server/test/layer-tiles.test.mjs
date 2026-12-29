@@ -36,7 +36,8 @@ test('the Deck of a layer page has every part the Deck has in its own window', (
 });
 
 test('every dashboard tile has a row, and no row is for a tile that does not exist', () => {
-  assert.deepEqual(Object.keys(LayerTiles.TILES).sort(), DASHBOARD_TILES);
+  const ofDashboard = Object.keys(LayerTiles.TILES).filter((name) => !LayerTiles.TILES[name].layerOnly);
+  assert.deepEqual(ofDashboard.sort(), DASHBOARD_TILES);
   const server = engineSource();
   const ids = JSON.parse(server.match(/const DASHBOARD_WIDGET_IDS = Object\.freeze\((\[[^\]]+\])\)/)[1].replace(/'/g, '"'));
   assert.deepEqual([...ids].sort(), DASHBOARD_TILES, 'the server knows the same tiles');
@@ -59,7 +60,7 @@ test("a light tile's files exist and its markup is in index.html", () => {
     const row = LayerTiles.lite(name);
     for (const file of [...(row.css || []), ...(row.js || [])]) assert.ok(existsSync(new URL(file, ROOT)), name + ': ' + file);
     for (const ref of row.markup || []) assert.notEqual(LayerPage.sliceTile(INDEX, ref), '', name + ': ' + ref);
-    assert.ok(row.markup || row.copies, name + ': cut from index.html or built by the page');
+    assert.ok(row.markup || row.copies || row.layerOnly, name + ': cut from index.html or built by the page');
   }
 });
 

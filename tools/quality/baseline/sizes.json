@@ -65,7 +65,7 @@
     "server/js/grid/data-stream.js": 855,
     "server/js/installed-manager/installed-manager.js": 600,
     "server/js/layer-edit/layer-edit.js": 576,
-    "server/js/layers/layer-host.js": 604,
+    "server/js/layers/layer-host.js": 601,
     "server/js/layers/layers-model.js": 695,
     "server/js/look/gif-read.js": 353,
     "server/js/look/gif-write.js": 334,

@@ -4,7 +4,7 @@
 // already has, each with its widgets' icons where they would go. One tap and the page is arranged;
 // the drawings stay up, so the next one is a tap away, and Undo gives back what was there.
 (() => {
-  const { read, commit, undo, canUndo, forget, watch } = window.ArrangeApply;
+  const { read, commit, combOf, honeycomb, undo, canUndo, forget, watch } = window.ArrangeApply;
   const GAP = 10;
   const PICK_AREA = 11500;   // px² of one drawing, whatever the shape of the page
   let panel = null;
@@ -31,15 +31,44 @@
     return _tabIcon(window.DashboardInstances?.baseWidgetOf(member) || member, member);
   }
 
-  function drawing(page, choice, i, all) {
-    const rects = window.ArrangeTemplates.assign(page.tiles, choice, page.rows);
+  function blank(page) {
     const key = document.createElement('button');
     key.type = 'button';
     key.className = 'ta-pick';
     key.style.width = Math.round(Math.sqrt((PICK_AREA * Math.max(1, page.tiles.length / 8) * page.width) / page.height)) + 'px';
     key.style.aspectRatio = `${page.width} / ${page.height}`;
+    return key;
+  }
+
+  // The same tiles as hexagons (js/comb/): the last drawing.
+  function honeycombDrawing(page) {
+    const key = blank(page);
+    key.classList.add('is-comb');
+    key.setAttribute('aria-label', t('comb_title'));
+    key.title = t('comb_title');
+    key.setAttribute('aria-pressed', String(!!combOf(page.id)));
+    const layout = getDashboardLayout();
+    const shown = { ...layout, pages: layout.pages.map((p) => (p.id === page.id ? { ...p, comb: p.comb || { faces: [] } } : p)) };
+    const found = window.CombFaces.cells(shown, page.id);
+    const list = found.length ? found : window.CombAsk.FIRST.map((face) => ({ face, widget: window.CombFaces.FACES[face][0] }));
+    const { cell, cells } = window.CombModel.layout(list.length, page);
+    list.forEach((face, i) => {
+      const hex = document.createElement('span');
+      const at = { left: cells[i].x / page.width, top: cells[i].y / page.height, width: (cell.w * .96) / page.width, height: (cell.h * .96) / page.height };
+      for (const [side, share] of Object.entries(at)) hex.style[side] = share * 100 + '%';
+      const icon = face.widget && _tabIcon(face.widget, face.member);
+      if (icon) hex.append(icon);
+      key.append(hex);
+    });
+    key.addEventListener('click', () => { const now = pageHere(); if (now) honeycomb(now); });
+    return key;
+  }
+
+  function drawing(page, choice, i, all) {
+    const rects = window.ArrangeTemplates.assign(page.tiles, choice, page.rows);
+    const key = blank(page);
     key.setAttribute('aria-label', t('arrange_option').replace('{n}', i + 1).replace('{all}', all));
-    key.setAttribute('aria-pressed', String(pictureOf(choice.slots, choice.rows) === pictureOf(page.tiles, page.rows)));
+    key.setAttribute('aria-pressed', String(!combOf(page.id) && pictureOf(choice.slots, choice.rows) === pictureOf(page.tiles, page.rows)));
     for (const [id, r] of Object.entries(rects)) {
       const cell = document.createElement('span');
       cell.style.inset = `${(r.y / choice.rows) * 100}% ${100 - ((r.x + r.w) / 24) * 100}% ${100 - ((r.y + r.h) / choice.rows) * 100}% ${(r.x / 24) * 100}%`;
@@ -57,12 +86,13 @@
   function fill() {
     const page = pageHere();
     const list = page ? choices(page) : [];
-    if (!list.length) { close(); return; }
+    if (!page) { close(); return; }
     const at = [...panel.children].indexOf(document.activeElement);
-    panel.replaceChildren(...list.map((choice, i) => drawing(page, choice, i, list.length)));
+    const drawings = [...list.map((choice, i) => drawing(page, choice, i, list.length)), honeycombDrawing(page)];
+    panel.replaceChildren(...drawings);
     // Even rows of drawings, as many across as the screen takes.
     const fit = Math.max(1, Math.floor((innerWidth / scale() - 44) / (panel.firstChild.offsetWidth + 8)));
-    const across = Math.ceil(list.length / Math.ceil(list.length / fit));
+    const across = Math.ceil(drawings.length / Math.ceil(drawings.length / fit));
     panel.style.gridTemplateColumns = `repeat(${across}, auto)`;
     panel.children[at]?.focus();
     stand();
@@ -120,7 +150,7 @@
       arrange.classList.toggle('active', !!panel);
       arrange.setAttribute('aria-expanded', String(!!panel));
       const page = pageHere();
-      arrange.setAttribute('aria-disabled', String(!page || !choices(page).length));   // an empty page has nothing to arrange
+      arrange.setAttribute('aria-disabled', String(!page));
     }
     const back = document.querySelector('.layout-dock-undo');
     if (back) back.setAttribute('aria-disabled', String(!canUndo()));   // not `disabled`: the keyboard would lose its place

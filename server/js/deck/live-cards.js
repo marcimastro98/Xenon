@@ -45,13 +45,13 @@ window.DeckLiveCards = (kit) => {
     if (ids.has('now')) ids.add('agenda');
     return ids;
   }
-  Data.askScreen(topics);
+  Data.askScreen('deck', topics);
   function follow() {
     if (pending) return;
     pending = requestAnimationFrame(() => {
       pending = 0;
       const ticks = [...cards()].some((card) => FACES[card.dataset.card].tick);
-      Data.want(topics());
+      Data.want();
       if (ticks && !timer) timer = setInterval(tick, TICK_MS);
       if (!ticks) { clearInterval(timer); timer = 0; }
     });

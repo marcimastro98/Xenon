@@ -118,7 +118,7 @@ function capturePage(layout, pageId, widgetIds) {
     }
   });
   const page = layout.pages?.find((p) => p.id === pageId);
-  return { items, rows: _tileData.pageRows(page), baseRows: _tileData.pageRows(page, 'baseRows') };
+  return { items, rows: _tileData.pageRows(page), baseRows: _tileData.pageRows(page, 'baseRows'), comb: _tileData.comb(page, layout) };
 }
 
 // Generic capture entry point used by the UI. Returns the kind-specific `data`
@@ -198,7 +198,7 @@ function _normPayload(kind, d, known) {
         items.push(item);
       }
     });
-    return items.length ? { items, rows: _tileData.pageRows(d), baseRows: _tileData.pageRows(d, 'baseRows') } : null;
+    return items.length ? { items, rows: _tileData.pageRows(d), baseRows: _tileData.pageRows(d, 'baseRows'), comb: _tileData.comb(d) } : null;
   }
   return null;
 }
@@ -368,7 +368,7 @@ function insertPreset(layout, preset, pageId) {
   // page: create a new page and reproduce its tiles at their saved geometry.
   const newPageId = _addPage(layout, preset.name, preset.imported === true, preset.installId);
   if (!newPageId) return { ok: false, full: true };
-  if (data.rows) Object.assign(layout.pages.find((p) => p.id === newPageId), { rows: data.rows, baseRows: data.baseRows });
+  Object.assign(layout.pages.find((p) => p.id === newPageId), data.rows ? { rows: data.rows, baseRows: data.baseRows } : {}, data.comb ? { comb: _tileData.comb(data) } : {});
   const bind = [];   // custom tiles that name their package: [{ instance, pkg }]
   (data.items || []).forEach(item => {
     const geom = { x: item.x || 0, y: item.y || 0, w: item.w || 8, h: item.h || 6 };

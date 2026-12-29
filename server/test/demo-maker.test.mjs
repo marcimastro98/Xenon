@@ -143,6 +143,8 @@ test('an Ambient scene message passes its scene on, and only one the app could s
 test('a page from the Maker is taken only whole and within the item limit', () => {
   const items = [{ type: 'widget', widget: 'system', x: 0, y: 0, w: 8, h: 8 }];
   assert.deepEqual(pageFromMessage({ type: 'xenon-maker:page', name: 'Desk', data: { items } }), { name: 'Desk', items });
+  const comb = { faces: ['cpu'] };
+  assert.deepEqual(pageFromMessage({ type: 'xenon-maker:page', name: 'Desk', data: { items, comb } }), { name: 'Desk', items, comb });
   assert.equal(pageFromMessage({ type: 'xenon-maker:page', data: { items: [] } }), null);
   assert.equal(pageFromMessage({ type: 'xenon-maker:page', data: { items: Array(65).fill(items[0]) } }), null);
   assert.equal(pageFromMessage({ type: 'xenon-maker:ambient', data: { items } }), null);

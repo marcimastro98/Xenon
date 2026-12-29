@@ -15,6 +15,7 @@
 //   streams   SSE event -> method of `global` that takes its data
 //   copies    true when a copy of the tile is a clone of its markup (no ids
 //             inside), so the light page can draw copies too
+//   layerOnly true when it is no tile of the dashboard: layer-host.js asks its global for it
 //   full      instead of all the above: why only the whole dashboard can draw it
 (function (root, factory) {
   const api = factory();
@@ -138,6 +139,12 @@
         'js/deck/deck-feed.js'],
       markup: ['deck'],
     },
+    // Not a tile of the dashboard: the honeycomb of the screen (js/comb/comb-desk.js), which builds itself.
+    comb: {
+      layerOnly: true, css: ['components/Comb/Comb.css'], global: 'CombDesk',
+      js: ['js/deck/deck-shortcuts.js', 'js/deck/record-scope.js', 'js/deck/key-size.js', 'js/deck/live-cards-model.js', 'js/deck/page-edits.js', 'js/deck/deck-model.js', 'js/system/readings.js', 'js/system/weather.js', 'js/system/weather-state.js', 'js/system/system.js', 'js/weather/weather-glyphs.js', 'js/deck/live-data.js',
+        'js/comb/comb-faces.js', 'js/comb/comb-model.js', 'js/comb/comb-read.js', 'js/comb/comb-draw.js', 'js/comb/comb-desk.js'],
+    },
     chat: { full: 'the Xenon AI chat is ai.js, which a light page never loads; on the screen Bit opens in the alerts window instead' },
     browser: { full: 'its tabs and favourites are saved into the settings, and a layer page only reads them' },
     vitals: { full: "Bit's meters save their refills into the settings, and a layer page only reads them" },
@@ -160,8 +167,18 @@
   function lite(name) {
     return has(name) && !TILES[name].full ? TILES[name] : null;
   }
+  // The hexagons of a honeycomb nobody has chosen for yet; what each name draws is js/comb/comb-faces.js's.
+  const COMB_FACES = Object.freeze(['cpu', 'gpu', 'music', 'clock', 'weather', 'timer', 'volume']);
+  const MOST_FACES = 24;
+  // What a placed tile keeps besides its name and place (layers-model.js normalizeRef).
+  function ownOf(name, raw) {
+    if (name !== 'comb') return {};
+    const faces = [...new Set((Array.isArray(raw.faces) ? raw.faces : []).filter((face) => /^[a-z]{2,16}$/.test(face)))].slice(0, MOST_FACES);
+    return { faces: faces.length ? faces : [...COMB_FACES] };
+  }
+
   const LITE = Object.freeze(Object.keys(TILES).filter((n) => !TILES[n].full).sort());
   const COPIES = Object.freeze(LITE.filter((n) => TILES[n].copies === true));
 
-  return Object.freeze({ TILES, LITE, COPIES, lite });
+  return Object.freeze({ TILES, LITE, COPIES, COMB_FACES, lite, ownOf });
 });

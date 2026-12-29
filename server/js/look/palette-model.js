@@ -40,7 +40,7 @@
   // by the tile's real code (tools/tile-previews/shoot.mjs); a tile off this list keeps
   // its icon.
   const PREVIEW_TILES = Object.freeze([
-    'agenda', 'audio', 'battery', 'bit', 'browser', 'calendar', 'chat', 'chatgpt', 'claude', 'deck', 'devclean',
+    'agenda', 'audio', 'battery', 'bit', 'browser', 'calendar', 'chat', 'chatgpt', 'claude', 'comb', 'deck', 'devclean',
     'discord', 'disk', 'fans', 'football', 'lighting', 'lyrics', 'media', 'mic', 'news', 'notes',
     'notifications', 'obs', 'openaicodex', 'antigravity', 'perf', 'phone', 'power', 'remote', 'search', 'slideshow',
     'smarthome', 'sonar', 'spotify', 'stocks', 'streamerbot', 'system', 'tasks', 'timer', 'transfer', 'twitch',

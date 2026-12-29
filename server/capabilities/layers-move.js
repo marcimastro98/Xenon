@@ -5,6 +5,7 @@ const LayersModel = require('../js/layers/layers-model.js');
 const LayerWhen = require('../js/layers/layer-when.js');
 const LayerPages = require('../layers/layer-pages.js');
 const { describe, placeFor, findPlaced } = require('./layers-find.js');
+const { parseFaces, IDS } = require('../comb/tool.js');
 const { overlayHint } = require('./layers-shortcut.js');
 
 // "x,y,w,h" fractions of the screen (edit mode), or null.
@@ -34,28 +35,37 @@ async function move(d, action) {
   const show = LayersModel.SHOW.includes(action.show) ? action.show : null;
   const when = action.when == null || action.when === '' ? undefined : LayerWhen.parse(action.when);
   if (action.when && when === undefined) return { ok: false, error: 'bad_when' };
+  const faces = parseFaces(action.hexagons);
+  if (faces === null) return { ok: false, error: 'unknown_hexagon', hexagons: [...IDS] };
   const bare = action.bare === 'on' ? true : action.bare === 'off' ? false : null;
   const off = action.visible === 'off' ? true : action.visible === 'on' ? false : null;
   // Clicks pass through it to what is behind; edit mode still takes them (js/layers/layer-host.js).
   const through = action.through === 'on' ? true : action.through === 'off' ? false : null;
   const sameBox = keepPos && keepSize && opacity == null && !show && when === undefined && bare == null && off == null && through == null;
   const where = placeFor(d, action);
-  if (where && where.error) return { ok: false, error: where.error };
-  if (!exact && sameBox && !action.page && !where) return { ok: false, error: 'nothing_to_change' };
+  if (where?.error) return { ok: false, error: where.error };
+  if (!exact && sameBox && !action.page && !where && !faces) return { ok: false, error: 'nothing_to_change' };
   const catalog = await d.layers.catalog();
   let cur = LayersModel.normalize(d.layers.get());
   const found = findPlaced(cur.widgets, action.target, catalog);
   if (found.error) return { ok: false, error: found.error, ids: found.ids };
+  if (faces) {
+    if (!found.widget.faces) return { ok: false, error: 'not_a_honeycomb' };
+    const shown = await d.layers.update(now => LayersModel.updateWidget(now, found.widget.id, { faces }));
+    if (!shown || shown.error) return { ok: false, error: (shown?.error) || 'failed' };
+    cur = LayersModel.normalize(shown.layers);
+    if (!exact && sameBox && !where && !action.page) return { ok: true, widget: describe(shown.widget, catalog, cur) };
+  }
   if (action.page) {
     // To another page first: it leaves its tabs, so it is its own box after.
     const moved = await d.layers.update(now => LayerPages.moveToPage(now, found.widget.id, action.page));
-    if (!moved || moved.error) return { ok: false, error: (moved && moved.error) || 'failed', ...(moved && moved.choices ? { choices: moved.choices } : {}) };
+    if (!moved || moved.error) return { ok: false, error: (moved?.error) || 'failed', ...(moved?.choices ? { choices: moved.choices } : {}) };
     cur = LayersModel.normalize(moved.layers);
     if (!exact && sameBox && !where) return { ok: true, widget: describe(cur.widgets.find(w => w.id === found.widget.id), catalog, cur) };
   }
   if (where) {
     const placed = await d.layers.update(now => LayersModel.placeBox(now, found.widget.id, where));
-    if (!placed || placed.error) return { ok: false, error: (placed && placed.error) || 'failed' };
+    if (!placed || placed.error) return { ok: false, error: (placed?.error) || 'failed' };
     cur = LayersModel.normalize(placed.layers);
     if (!exact && sameBox) return { ok: true, widget: describe(placed.widget, catalog, cur), ...overlayHint(placed.widget, cur) };
   }
@@ -82,7 +92,7 @@ async function move(d, action) {
     if (through != null) patch.through = through;
     return LayersModel.updateWidget(now, id, patch);
   });
-  if (!res || res.error) return { ok: false, error: (res && res.error) || 'failed' };
+  if (!res || res.error) return { ok: false, error: (res?.error) || 'failed' };
   const after = LayersModel.normalize(res.layers);
   return { ok: true, widget: describe(res.widget, catalog, after), ...(where ? overlayHint(res.widget, after) : {}) };
 }

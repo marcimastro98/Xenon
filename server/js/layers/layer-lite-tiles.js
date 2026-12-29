@@ -225,7 +225,7 @@ const LayerLiteTiles = (function () {
         on(event, (d) => window[row.global][method](d));
       }
     }
-    if (window.DeckFeed) window.DeckFeed.attach(es);
+    if (window.DeckFeed) window.DeckFeed.attach(es); else window.DeckLiveData?.listen(es);
     if (typeof renderCalendar === 'function') {
       on('timer_update', (d) => onTimerUpdate(d.timers));
       on('timer_done', (d) => onTimerDone(d.id, d.label));

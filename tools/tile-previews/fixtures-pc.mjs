@@ -213,3 +213,14 @@ export const perf = () => {
       document.documentElement.setAttribute('data-layer', 'overlay');`,
   };
 };
+
+// The honeycomb of the screen has no place in the dashboard's grid: it is drawn in a box of its own.
+export const comb = () => ({
+  crop: '#comb-shot',
+  stage: `const box = document.createElement('div');
+    box.id = 'comb-shot';
+    Object.assign(box.style, { position: 'fixed', inset: '40px auto auto 40px', width: '720px', height: '540px', zIndex: 9999, background: '#0b0d11' });
+    document.body.append(box);
+    box.append(window.CombDesk.atom({ id: 'shot', faces: window.LayerTiles.COMB_FACES }));
+    window.CombDesk.renderWidgets();`,
+});

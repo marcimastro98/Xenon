@@ -71,7 +71,7 @@
       window.DashboardPortrait?.isActive() === true,
       tilesOf(layout).map(([id, tile]) => [id, geometryOf(tile)]),
       groupsOf(layout).map(([id, g]) => [id, geometryOf(g), g.members]),
-      layout.pages.map((p) => [p.id, p.rows, p.baseRows]),
+      layout.pages.map((p) => [p.id, p.rows, p.baseRows, p.comb]),
       layout.portrait,
     ]);
   }
@@ -81,7 +81,7 @@
     return structuredClone({
       tiles: tilesOf(layout).map(([id, tile]) => [id, geometryOf(tile)]),
       groups: groupsOf(layout),
-      rows: layout.pages.map((p) => [p.id, p.rows, p.baseRows]),
+      rows: layout.pages.map((p) => [p.id, p.rows, p.baseRows, p.comb]),
       portrait: layout.portrait,
     });
   }
@@ -97,7 +97,7 @@
       const active = was.members.includes(now.active) ? now.active : was.active;
       return [id, Object.assign(now, geometryOf(was), { members: was.members, active })];
     }));
-    for (const [id, rows, baseRows] of before.rows) Object.assign(layout.pages.find((p) => p.id === id), { rows, baseRows });
+    for (const [id, rows, baseRows, comb] of before.rows) Object.assign(layout.pages.find((p) => p.id === id), { rows, baseRows, comb });
     layout.portrait = before.portrait;
     saveDashboardLayout(layout, { status: false });
   }
@@ -117,10 +117,24 @@
     if (!Object.keys(rects).length || stamp() !== page.stamp) return false;
     const before = capture();
     const all = { ...rectsOf(page.tiles), ...rects };
-    const save = () => window.DashboardGrid.arrangePage(page.id, all, page.rows, page.baseRows);
+    const save = () => {
+      if (combOf(page.id)) window.CombEdit.save(page.id, null);
+      window.DashboardGrid.arrangePage(page.id, all, page.rows, page.baseRows);
+    };
     if (slide) glide(page, save); else save();
     remember(page, before);
     return true;
+  }
+
+  const combOf = (pageId) => getDashboardLayout().pages.find((p) => p.id === pageId)?.comb;
+
+  /** Draw a page as a honeycomb (js/comb/): its tiles keep their places under it. */
+  function honeycomb(page) {
+    if (combOf(page.id)) return;
+    if (!page.tiles.length) { window.CombAsk.fill(page.id, window.CombAsk.FIRST); return; }   // an empty page gets its first ones
+    const before = capture();
+    window.CombEdit.save(page.id, []);
+    remember(page, before);
   }
 
   // A step back is offered only while the dashboard is as that step left it: after a widget added or
@@ -147,5 +161,5 @@
     return page?.rows && page.baseRows ? page.baseRows / page.rows : 1;
   }
 
-  window.ArrangeApply = { read, stamp, capture, commit, remember, undo, forget, canUndo, rowShare, watch: (fn) => watchers.add(fn) };
+  window.ArrangeApply = { read, stamp, capture, commit, combOf, honeycomb, remember, undo, forget, canUndo, rowShare, watch: (fn) => watchers.add(fn) };
 })();

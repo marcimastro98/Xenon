@@ -186,7 +186,7 @@
     return json.length <= SCENE_JSON_MAX ? scene : null;
   }
 
-  // { type: 'xenon-maker:page', name, data: { items } } → the page preset an
+  // { type: 'xenon-maker:page', name, data: { items, comb } } → the page preset an
   // imported 'page' code inserts (applyPage in preset-share.js); normalizePresets
   // re-checks every item when it is shown.
   const PAGE_ITEMS_MAX = 64;
@@ -195,7 +195,7 @@
     const data = msg.data;
     if (!data || typeof data !== 'object' || !Array.isArray(data.items)) return null;
     if (!data.items.length || data.items.length > PAGE_ITEMS_MAX) return null;
-    return { name: String(msg.name || '').slice(0, 40), items: data.items };
+    return { name: String(msg.name || '').slice(0, 40), items: data.items, ...(data.comb ? { comb: data.comb } : {}) };
   }
 
   // The page's grid always has this id in the preview, so the Maker can find it
@@ -207,7 +207,7 @@
   function layoutWithPage(layout, page, DP, bind = []) {
     // The widgets this dashboard knows are its layout's own.
     const known = Object.keys(layout.widgets || {});
-    const [preset] = DP.normalizePresets([{ id: 'maker', name: page.name, kind: 'page', gridCols: 24, data: { items: page.items } }], known);
+    const [preset] = DP.normalizePresets([{ id: 'maker', name: page.name, kind: 'page', gridCols: 24, data: { items: page.items, comb: page.comb } }], known);
     if (!preset) return false;
     Object.keys(layout.widgets || {}).forEach((id) => { if (layout.widgets[id]) layout.widgets[id].visible = false; });
     layout.copies = [];

@@ -757,6 +757,8 @@
         "server/js/dashboard-tabgroups/**",
         "server/js/dashboard-pages/**",
         "server/js/tile-arrange/**",
+        "server/js/comb/**",
+        "server/comb/**",
         "server/vendor/**",
         "server/components/DashboardGrid/**",
         "server/components/EditScreen/**",
@@ -764,6 +766,7 @@
         "server/components/DashboardPager/**",
         "server/components/TabSwitcher/**",
         "server/components/TileArrange/**",
+        "server/components/Comb/**",
         "server/assets/tile-previews/**",
         "server/js/grid/**"
       ]

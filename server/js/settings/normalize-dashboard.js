@@ -110,6 +110,8 @@ function normalizeDashboardPages(value) {
     if (p.nameKey) page.nameKey = String(p.nameKey).slice(0, 64);
     // The rows it was arranged on, and those it had before (js/tile-arrange/).
     for (const key of ['rows', 'baseRows']) if (Number.isInteger(p[key]) && p[key] >= 4 && p[key] <= 96) page[key] = p[key];
+    const comb = window.CombFaces?.normalize(p.comb) || null;   // drawn as a honeycomb (js/comb/)
+    if (comb) page.comb = comb;
     out.push(page);
   });
   return out.length ? out.slice(0, 8) : seed;

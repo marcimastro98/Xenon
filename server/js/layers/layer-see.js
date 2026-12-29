@@ -69,6 +69,7 @@
   function firstFor(widget) {
     if (widget === 'perf') return { surface: 'overlay', show: 'gaming' };
     if (widget === 'media') return { surface: 'overlay', when: 'music' };
+    if (widget === 'comb') return { surface: 'desktop', show: 'always', size: 'large' };   // a picture of the PC, not a small thing over the apps
     return { surface: 'overlay', show: 'always' };
   }
 

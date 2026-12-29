@@ -118,6 +118,9 @@ function _aiExecuteClientAction(action, args) {
     case 'add_starter_page':
       if (window.StarterPage) window.StarterPage.addForBit(String(args.layout || ''));
       break;
+    case 'honeycomb_page':
+      if (window.CombAsk) window.CombAsk.run(args);
+      break;
     case 'genesis_compose_page':
       if (window.Genesis) window.Genesis.composePage(args.name, args.widgets, { tabs: args.tabs, sizes: args.sizes });
       break;

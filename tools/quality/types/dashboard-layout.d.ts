@@ -121,6 +121,15 @@ declare var ArrangeApply: {
   /** How much of one of its rows of before a row of this page is. */
   rowShare(gridEl: Element): number;
 };
+/** The honeycomb (js/comb/): its faces, where they sit, what they say, how they are drawn; a page, its edit mode, Bit's request, the screen. */
+declare var CombFaces: any;
+declare var CombModel: any;
+declare var CombRead: any;
+declare var CombDraw: any;
+declare var CombView: { refresh(): void; close(): void; nameOf(face: string, member?: string): string; viewOf(pageId: string): any };
+declare var CombEdit: any;
+declare var CombAsk: { run(args: any): void; fill(pageId: string, faces: string[]): void; FIRST: string[] };
+declare var CombDesk: { atom(w: any): HTMLElement; renderWidgets(): void };
 declare var TileArrange: {
   /** Draws the bars between tiles again where the tiles moved. */
   refresh(options?: { anew?: boolean }): void;

@@ -1,0 +1,144 @@
+/* A honeycomb page (js/comb/): regular hexagons that interlock over the page's own tiles, which
+   wait out of sight until one is opened. Sizes come from the hexagon's own width. */
+.comb { position: absolute; inset: 0; z-index: 2; --comb-w: 0px; --comb-gap: calc(var(--comb-w) * .02); }
+.is-stacked .comb { position: relative; inset: auto; }
+/* Safari would scroll the page to keep its place when a widget opens over it. */
+.pager-page.has-comb { overflow-anchor: none; }
+:root .pager-page.has-comb > .dashboard.grid-stack { visibility: hidden; position: absolute !important; inset: 0; height: 100% !important; min-height: 0 !important; overflow: clip; }
+.pager-page.has-comb > .grid-stack ~ :is(.page-add-widget, .ta-seams) { display: none !important; }
+
+.comb-cell {
+  position: absolute; left: var(--comb-x, 0); top: var(--comb-y, 0); width: var(--comb-w); aspect-ratio: 0.8660254;
+  padding: var(--comb-gap); box-sizing: border-box; pointer-events: none;
+  transition: left .19s cubic-bezier(.2, .8, .2, 1), top .19s cubic-bezier(.2, .8, .2, 1);
+}
+.comb-hex {
+  position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: rgba(var(--panel-rgb, 14, 17, 22), max(.72, var(--panel-alpha, .82))); color: var(--text);
+  font: inherit; cursor: pointer; pointer-events: auto; transition: background-color .15s ease;
+}
+.comb-hex:hover { background-color: color-mix(in srgb, var(--text) 9%, rgb(var(--panel-rgb, 14, 17, 22))); }
+.comb-hex:active { background-color: color-mix(in srgb, var(--text) 16%, rgb(var(--panel-rgb, 14, 17, 22))); }
+.is-clock .comb-hex { cursor: default; }
+
+/* The outline is the gauge: how far round it is lit is the number inside. */
+.comb-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.comb-edge path { fill: none; stroke-linejoin: round; stroke-width: 2.4; }
+.comb-edge-rest { stroke: color-mix(in srgb, var(--text) 18%, transparent); }
+.comb-edge-lit { stroke: none; stroke-linecap: round; stroke-dasharray: var(--lit, 0) 100; transition: stroke-dasharray .6s linear; }
+.comb-cell:not(.has-level) .comb-edge-rest { stroke: none; }
+.comb-cell.has-level .comb-edge-lit:not([style*="--lit: 0.0"]) { stroke: var(--text); }
+.comb-hex:focus-visible { outline: none; }
+/* The whole edge is the focus: the number inside still says what the gauge did. */
+.comb-cell .comb-hex:focus-visible .comb-edge-rest { stroke: var(--accent); stroke-width: 4.4; }
+.comb-hex:focus-visible .comb-edge-lit { visibility: hidden; }
+
+/* What it says. Line lengths follow the hexagon: narrower above and below than in the middle. */
+.comb-words { position: relative; display: grid; justify-items: center; width: 82%; gap: calc(var(--comb-w) * .012); text-align: center; }
+/* A name or a sentence takes two lines before it is cut. */
+.comb-name, .comb-small { max-width: 88%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; hyphens: auto; text-wrap: balance; font-size: max(12px, calc(var(--comb-w) * .075)); font-weight: 600; line-height: 1.25; color: color-mix(in srgb, var(--text) 90%, transparent); }
+.comb-small:empty { display: none; }
+.comb-big { max-width: 100%; font-size: calc(var(--comb-w) * .235); font-weight: 700; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.comb-big:empty { display: none; }
+.is-wordy .comb-big { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: break-word; hyphens: auto; font-size: calc(var(--comb-w) * .115); line-height: 1.15; }
+.is-clock .comb-name { display: none; }
+.is-timer .comb-big { font-size: calc(var(--comb-w) * .2); }
+.is-quiet .comb-big { color: color-mix(in srgb, var(--text) 62%, transparent); }
+.is-hot { --comb-hot: var(--color-warn, #ffb454); }
+.is-hot .comb-big { color: var(--comb-hot); }
+.comb-cell.is-hot.has-level .comb-edge-lit:not([style*="--lit: 0.0"]) { stroke: var(--comb-hot); }
+.comb-sky, .comb-words .tabgroup-tab-ico { display: grid; }
+.comb-sky:empty { display: none; }
+.comb-sky svg { width: calc(var(--comb-w) * .19); height: calc(var(--comb-w) * .19); }
+.comb-words .tabgroup-tab-ico svg { width: calc(var(--comb-w) * .24); height: calc(var(--comb-w) * .24); }
+.is-tile .comb-words { gap: calc(var(--comb-w) * .045); }
+.is-tile .comb-name { color: var(--text); font-size: max(13px, calc(var(--comb-w) * .085)); }
+.is-weather .comb-name { display: none; }
+
+/* The cover fills its hexagon; the words stand on a shade at the foot of it. */
+.comb-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.comb-art:not([src]) { display: none; }
+.has-art .comb-hex { color: #fff; }
+.has-art .comb-hex::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 28%, rgba(0, 0, 0, .78) 72%); }
+.has-art :is(.comb-words, .comb-edge) { z-index: 1; }
+.has-art .comb-name { display: none; }
+.has-art .comb-small { color: #fff; }
+.has-art .comb-edge-rest { stroke: rgba(255, 255, 255, .28); }
+.comb-cell.has-art.has-level .comb-edge-lit:not([style*="--lit: 0.0"]) { stroke: #fff; }
+.is-music .comb-words, .is-volume .comb-words { translate: 0 calc(var(--comb-w) * -.09); }
+/* A song without a cover: its title is what the hexagon says. */
+.is-music:not(.has-art, .is-quiet) .comb-small { font-size: max(13px, calc(var(--comb-w) * .11)); font-weight: 700; line-height: 1.2; color: var(--text); }
+.has-art .comb-words { translate: 0 calc(var(--comb-w) * .08); }
+
+.comb-quick {
+  position: absolute; left: 50%; bottom: 14%; translate: -50% 0; z-index: 2; display: grid; place-items: center;
+  width: max(44px, calc(var(--comb-w) * .2)); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 14%, transparent); color: var(--text); cursor: pointer; pointer-events: auto; transition: background-color .15s ease;
+}
+.has-art .comb-quick { background: rgba(255, 255, 255, .2); color: #fff; }
+.comb-quick:is(:hover, :active) { background: color-mix(in srgb, currentColor 30%, transparent); }
+.comb-quick:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.comb-quick svg { width: 58%; height: 58%; }
+.comb-quick[hidden] { display: none; }
+
+/* ── The whole widget, in front ── the hexagons leave, so its glass has only the wallpaper behind. */
+.comb-veil { position: absolute; inset: var(--comb-top, 0) 0 auto; height: 100%; z-index: 3; }
+.is-comb-opened > .comb { visibility: hidden; }
+/* The widget and its cross stand in the middle together, the cross above the widget's own corner. */
+.pager-page.is-comb-opened {
+  --comb-open-w: min(100%, max(520px, 62%), 1080px); --comb-open-h: min(100% - 64px, 860px); --comb-open-y: calc((100% - var(--comb-open-h) - 64px) / 2);
+}
+:root .pager-page.has-comb.is-comb-opened > .dashboard.grid-stack { z-index: 4; pointer-events: none; overflow: visible; inset: var(--comb-top, 0) 0 auto; }
+.pager-page.is-comb-opened > .grid-stack > .grid-stack-item.is-comb-open {
+  visibility: visible; pointer-events: auto; position: absolute !important; inset: calc(var(--comb-open-y) + 64px) 0 auto !important; margin: 0 auto; transform: none !important;
+  width: var(--comb-open-w) !important; height: var(--comb-open-h) !important; min-height: 0 !important;
+}
+.comb-close {
+  position: absolute; top: calc(var(--comb-top, 0px) + var(--comb-open-y) + 8px); right: calc((100% - var(--comb-open-w)) / 2 + 4px); z-index: 5; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%;
+  background: rgb(var(--panel-rgb, 14, 17, 22)); color: var(--text); cursor: pointer; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent);
+}
+.comb-close svg { width: 24px; height: 24px; }
+.comb-close:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.is-stacked .pager-page.is-comb-opened { overflow: hidden; }
+
+/* On the screen, outside the dashboard: it fills its box and takes clicks only on its keys. */
+.comb-desk { position: relative; inset: auto; width: 100%; height: 100%; }
+.comb-desk .comb-hex { cursor: default; }
+.comb-desk .comb-hex:is(:hover, :active) { background: rgba(var(--panel-rgb, 14, 17, 22), max(.72, var(--panel-alpha, .82))); }
+
+/* ── While the dashboard is edited ── */
+.comb.is-editing .comb-hex { cursor: grab; touch-action: none; -webkit-touch-callout: none; user-select: none; }
+/* On a page that scrolls a swipe scrolls; a hexagon is lifted by holding it (comb-edit.js). */
+.is-stacked .comb.is-editing .comb-hex { touch-action: pan-y; }
+.comb.is-editing .comb-quick { display: none; }
+.comb-off {
+  position: absolute; top: 14%; right: 6%; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+  background: rgb(var(--panel-rgb, 14, 17, 22)); color: var(--text); cursor: pointer; pointer-events: auto; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 26%, transparent);
+}
+.comb-off svg { width: 20px; height: 20px; }
+.comb-off:is(:hover, :active) { background: var(--text); color: rgb(var(--panel-rgb, 14, 17, 22)); }
+.comb-off:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.comb-cell.is-carried { z-index: 6; transition: none; scale: 1.06; }
+.comb-cell.is-target .comb-hex { background-color: color-mix(in srgb, var(--accent) 45%, rgb(var(--panel-rgb, 14, 17, 22))); }
+.comb.is-editing .is-plus .comb-hex { cursor: pointer; background-color: color-mix(in srgb, var(--text) 8%, transparent); }
+.comb.is-editing .is-plus .comb-hex:hover { background-color: color-mix(in srgb, var(--text) 18%, transparent); }
+.is-plus svg { width: calc(var(--comb-w) * .2); height: calc(var(--comb-w) * .2); }
+
+.comb-pick { margin: auto; width: min(440px, calc(calc(100vw * var(--xe-vp, 1)) - 32px)); box-sizing: border-box; padding: 0; border: 0; border-radius: 18px; background: rgb(var(--panel-rgb, 14, 17, 22)); color: var(--text); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 16%, transparent), 0 18px 48px rgba(0, 0, 0, .5); }
+.comb-pick::backdrop { background: rgba(0, 0, 0, .5); }
+.comb-pick > div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 14px 20px 20px; }
+.comb-pick h2 { margin: 0; font-size: 18px; font-weight: 700; }
+.comb-pick-list { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.comb-pick button { display: grid; place-items: center; gap: 8px; padding: 14px 8px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.comb-pick-list button { min-height: 88px; }
+.comb-pick .comb-pick-close { width: 44px; height: 44px; margin-right: -8px; padding: 0; background: none; }
+.comb-pick button:hover { background: color-mix(in srgb, var(--text) 16%, transparent); }
+.comb-pick button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.comb-pick svg { width: 26px; height: 26px; display: block; }
+
+/* Its drawing in Arrange. */
+.ta-pick.is-comb > span { container-type: normal; border: 0; border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.ta-pick.is-comb svg { width: 50%; height: 50%; }
+
+@media (prefers-reduced-motion: reduce) { .comb-cell, .comb-edge-lit { transition: none; } }

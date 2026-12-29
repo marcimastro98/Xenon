@@ -1,4 +1,4 @@
-// What the Deck's live cards read: the last thing heard on the dashboard's stream for each topic, a
+// What the Deck's live cards and the honeycomb page read: the last thing heard on the dashboard's stream for each topic, a
 // short memory of the PC's readings, and the weather and the agenda, asked for only while a card on
 // screen shows them. window.DeckLiveData.
 'use strict';
@@ -8,7 +8,7 @@
   const AGENDA_EVERY_MS = 5 * 60 * 1000;
   const FETCH_DEADLINE_MS = 20 * 1000;
 
-  const last = { media: null, sensors: {}, obs: null, preview: null, discord: null, claude: null, weather: null, agenda: null };
+  const last = { media: null, sensors: {}, obs: null, preview: null, discord: null, claude: null, weather: null, agenda: null, timers: null, audio: null };
   const history = {};                       // metric -> [numbers]
   const since = { rec: 0, live: 0 };        // when a recording or a stream was seen to start
   const listeners = new Set();
@@ -53,7 +53,8 @@
     obs_preview: ['obs', (d) => { last.preview = d; }],
     discord: ['discord', (d) => { last.discord = d; }],
     claude: ['claude', (d) => { last.claude = d; }],
-    timer_update: ['timer', () => {}],      // the Deck's own state keeps the timers (deck.js)
+    timer_update: ['timer', (d) => { last.timers = d.timers || []; }],
+    audio: ['audio', (d) => { if (!d.unavailable) last.audio = d; }],
     ha_states: ['home', () => {}],
   };
 
@@ -92,8 +93,14 @@
       },
     },
   };
+  // These two change on the stream; asked once for what was already there.
+  Object.assign(READERS, {
+    timers: { every: () => AGENDA_EVERY_MS, run: async () => { last.timers = (await getJson('/api/timers')).timers || []; } },
+    audio: { every: () => AGENDA_EVERY_MS, run: async () => { const d = await getJson('/audio'); if (!d.unavailable) last.audio = d; } },
+  });
   const pageSettings = () => (typeof hubSettings === 'object' && hubSettings) || {};
-  let onScreen = () => new Set();           // the topics shown now (live-cards.js)
+  const screens = new Map();                // who shows topics -> what it shows now (the Deck, a honeycomb page)
+  const onScreen = () => new Set([...screens.values()].flatMap((shown) => [...shown()]));
   const running = new Map();                // topic -> its loop, { timer }
 
   function start(topic) {
@@ -108,11 +115,12 @@
     tick();
   }
 
-  /** topics: what the cards on screen show now. New ones start being read, the others stop. */
-  function want(topics) {
+  /** Called when what is on screen changed. New topics start being read, the others stop. */
+  function want() {
+    const topics = onScreen();
     for (const [topic, loop] of running) if (!topics.has(topic)) { clearTimeout(loop.timer); running.delete(topic); }
     for (const topic of topics) if (READERS[topic] && !running.has(topic)) start(topic);
   }
 
-  window.DeckLiveData = { last, history, since, listen, want, askScreen: (fn) => { onScreen = fn; }, onChange: (fn) => { listeners.add(fn); } };
+  window.DeckLiveData = { last, history, since, listen, want, askScreen: (who, shown) => { screens.set(who, shown); }, onChange: (fn) => { listeners.add(fn); } };
 })();

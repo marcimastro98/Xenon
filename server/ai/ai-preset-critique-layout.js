@@ -94,7 +94,7 @@ function pageSpace(items) {
 function critiquePage(page, deps) {
   const items = normalizedItems(page, deps);
   if (!items.length) return [];
-  return [...pageOutside(items), ...pageOverlaps(items), ...pageDuplicates(items), ...pageSpace(items)];
+  return [...pageOutside(items), ...pageOverlaps(items), ...pageDuplicates(items), ...(page.comb ? [] : pageSpace(items))];
 }
 
 // ── native Ambient scene ───────────────────────────────────────────────────
