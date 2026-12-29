@@ -51,7 +51,7 @@
      the clock island's spot (top: 9px, see TopbarMinimal.css); here it clears the
      full topbar and sits in the gap above the grid. Newest sits at the top (near
      the anchor); older ones are pushed down. */
-  top: 74px;
+  top: calc(74px + var(--xe-ticker-top, 0px));
   bottom: auto;
   transform: translateX(-50%);
   /* Above every overlay (settings 220, color picker / update modal 4000) so a
@@ -183,7 +183,7 @@
    12px edge inset. */
 .xisland-slot {
   position: absolute;
-  top: 9px;
+  top: calc(9px + var(--xe-ticker-top, 0px));
   left: 0;
   right: 0;
   margin-inline: auto;

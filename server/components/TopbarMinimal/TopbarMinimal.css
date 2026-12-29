@@ -152,7 +152,7 @@ body.topbar-noisland .topbar-mini { display: none !important; }
 
 body.topbar-minimal:not([data-panel]) .topbar-mini {
   position: fixed;
-  top: 9px;
+  top: calc(9px + var(--xe-ticker-top, 0px));
   /* Horizontal anchor follows Settings → Aspetto → Barra superiore → clock
      position. --mini-tx carries the base translate so the notification-island
      morph below composes cleanly in every alignment. Centre is the default. */

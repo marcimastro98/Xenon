@@ -31,6 +31,8 @@ body.xe-ticker-top    #xe-ticker { top: 0; bottom: auto; border-bottom: 1px soli
 /* Reserve space on the shell so the bar never covers the last tile row. */
 body.xe-has-ticker.xe-ticker-bottom .shell { padding-bottom: var(--xe-ticker-h); }
 body.xe-has-ticker.xe-ticker-top    .shell { padding-top: var(--xe-ticker-h); }
+/* What is fixed to the top of the screen (the clock capsule, notifications) starts under the bar too. */
+body.xe-has-ticker.xe-ticker-top { --xe-ticker-top: var(--xe-ticker-h); }
 /* Fade edges so chips scroll in/out softly instead of popping at the border. */
 #xe-ticker::before, #xe-ticker::after {
   content: ""; position: absolute; top: 0; bottom: 0; width: 48px; z-index: 2; pointer-events: none;

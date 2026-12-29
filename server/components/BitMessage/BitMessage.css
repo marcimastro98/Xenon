@@ -35,8 +35,8 @@
 /* Cards hang under the bar, not over it: the clock goes on saying the time, and no end
    of the pill peeks out from behind them. */
 @media (min-width: 561px) {
-  :root:not([data-screen-alerts]) body:not(.topbar-hidden) { --card-top: 76px; }
-  :root:not([data-screen-alerts]) body.topbar-minimal:not(.topbar-hidden, .topbar-noisland) { --card-top: 65px; }
+  :root:not([data-screen-alerts]) body:not(.topbar-hidden) { --card-top: calc(76px + var(--xe-ticker-top, 0px)); }
+  :root:not([data-screen-alerts]) body.topbar-minimal:not(.topbar-hidden, .topbar-noisland) { --card-top: calc(65px + var(--xe-ticker-top, 0px)); }
 }
 
 /* ── The card ──────────────────────────────────────────────────── */

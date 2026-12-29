@@ -719,7 +719,7 @@
       const home = ref.closest('.pager-page');
       const pagerEl = document.getElementById('dashboard-pager');
       watchPager(pagerEl);
-      const pagerBox = pagerEl ? layoutRect(pagerEl.getBoundingClientRect()) : null, pagerLeft = pagerBox ? pagerBox.left : 0;
+      const pagerBox = pagerEl ? N.pagesBox(layoutRect(pagerEl.getBoundingClientRect()), getComputedStyle(pagerEl)) : null, pagerLeft = pagerBox ? pagerBox.left : 0;
       const span = pagerEl ? pagerEl.clientWidth : 0;
       const g = N.gridInView(layoutRect(ref.getBoundingClientRect()), home && layoutRect(home.getBoundingClientRect()), pagerBox);
       if (!g.height || !g.width) { clearIslandTags(); return; }

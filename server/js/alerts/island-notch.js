@@ -202,7 +202,13 @@
     return { left: pager.left + (grid.left - page.left), top: grid.top, width: grid.width, height: grid.height };
   }
 
-  const api = { geometry, collapsed, flat, between, clipPath, surfaceClipPath, panelClipPath, edgePath, edgeLine, besideBar, gridInView, GAP };
+  // Where the pager puts a page that is in place: past its own padding, which it keeps for what the
+  // tiles draw around them (DashboardPager.css). Measured from its edge, that page looked half slid away.
+  function pagesBox(pager, style) {
+    return { ...pager, left: pager.left + (parseFloat(style.paddingLeft) || 0) };
+  }
+
+  const api = { geometry, collapsed, flat, between, clipPath, surfaceClipPath, panelClipPath, edgePath, edgeLine, besideBar, gridInView, pagesBox, GAP };
   if (typeof window !== 'undefined') window.IslandNotch = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

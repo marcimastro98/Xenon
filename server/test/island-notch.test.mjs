@@ -190,6 +190,13 @@ test('the island is measured on the page in view, whichever page the grid was re
   assert.equal(N.gridInView(grid, null, pager), grid);
 });
 
+test('a page in place starts past the pager\'s padding, so it is not taken for one sliding away', () => {
+  const pager = { left: 4, top: 8, width: 1260, height: 884 };
+  assert.deepEqual(N.pagesBox(pager, { paddingLeft: '14px' }), { ...pager, left: 18 });
+  assert.deepEqual(N.pagesBox(pager, { paddingLeft: '' }), pager);
+  assert.match(TOPBAR_JS, /pagerBox = pagerEl \? N\.pagesBox\(layoutRect\(pagerEl\.getBoundingClientRect\(\)\), getComputedStyle\(pagerEl\)\)/);
+});
+
 test('the notch pass places the island from the grid in view, not from the first unparked page', () => {
   assert.match(TOPBAR_JS, /N\.gridInView\(layoutRect\(ref\.getBoundingClientRect\(\)\), home && layoutRect\(home\.getBoundingClientRect\(\)\), pagerBox\)/);
 });

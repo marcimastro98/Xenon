@@ -42,7 +42,17 @@
   function removeBar() {
     if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
     bar = null; track = null;
-    document.body.classList.remove('xe-has-ticker', 'xe-ticker-top', 'xe-ticker-bottom');
+    placeBar('');
+  }
+
+  // The bar at the top moves the clock capsule, so the tiles under it make room again.
+  function placeBar(position) {
+    const { classList } = document.body;
+    const was = classList.contains('xe-ticker-top');
+    classList.toggle('xe-has-ticker', !!position);
+    classList.toggle('xe-ticker-top', position === 'top');
+    classList.toggle('xe-ticker-bottom', position === 'bottom');
+    if (was !== (position === 'top')) window.TopbarMinimal?.reflowIsland();
   }
 
   // One stock chip: name + price + signed % with an up/down arrow. Untrusted
@@ -102,9 +112,7 @@
     if (enabled.news !== false) sources.news.forEach(i => items.push(genericChip(i)));
 
     ensureBar();
-    document.body.classList.add('xe-has-ticker');
-    document.body.classList.toggle('xe-ticker-top', c.position === 'top');
-    document.body.classList.toggle('xe-ticker-bottom', c.position !== 'top');
+    placeBar(c.position === 'top' ? 'top' : 'bottom');
 
     if (!items.length) {
       track.replaceChildren();
