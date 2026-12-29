@@ -6,6 +6,7 @@ import { engineSource } from './engine-source.mjs';
 
 const require = createRequire(import.meta.url);
 const store = require('../store-catalog/sdk-store.js');
+const { storeSaveIsNews } = require('../widget-sdk/store-news.js');
 
 // ── Key/value store: caps + purity ──────────────────────────────────────────
 
@@ -25,6 +26,20 @@ test('store: get of a missing key is null, delete of a missing key is a no-op', 
   const d = store.applyStoreOp({}, { op: 'delete', key: 'nope' });
   assert.equal(d.ok, true);
   assert.equal(d.changed, false);
+});
+
+test('setting a value the store already holds changes nothing', () => {
+  const held = { title: 'Song', teams: [1, { a: 2 }], off: null };
+  for (const [key, value] of [['title', 'Song'], ['teams', [1, { a: 2 }]], ['off', null]]) {
+    const r = store.applyStoreOp(held, { op: 'set', key, value });
+    assert.equal(r.ok, true);
+    assert.equal(r.changed, false, `${key}: the same value is not a change`);
+    assert.equal(r.store, held);
+  }
+  // A missing key is not a stored null, and 1 is not '1'.
+  assert.equal(store.applyStoreOp({}, { op: 'set', key: 'off', value: null }).changed, true);
+  assert.equal(store.applyStoreOp({ n: 1 }, { op: 'set', key: 'n', value: '1' }).changed, true);
+  assert.equal(store.applyStoreOp(held, { op: 'set', key: 'teams', value: [1, { a: 3 }] }).changed, true);
 });
 
 test('store: keys lists, clear empties', () => {
@@ -224,39 +239,247 @@ test('storeNamespace fanout: a group write targets every sibling, a solo write o
 // "last updated" stamp) then wrote again the moment it was re-mounted, that
 // write broadcast back, and two surfaces re-mounted each other without end —
 // the widget visibly reloaded over and over on both screens. Two guards close
-// it, and these assert they are still wired end to end. They check the source,
-// not the behaviour: the loop needs two live surfaces, which no unit test here
-// can stand up. Treat a failure as "the loop protection was removed".
+// it: the quiet window and the cooldown, both in js/custom-widget/store-sync.js.
+// Neither may lose a change, only delay it. Treat a failure as "the loop
+// protection was removed" or as "an edit no longer reaches the other screen".
 
-test('sync guard: the host marks post-remount writes quiet and the server keeps them silent', () => {
-  const client = readFileSync(new URL('../js/custom-widget/custom-widget.js', import.meta.url), 'utf8');
-  const server = engineSource();
+// One screen with the page's own module, run as the browser runs it, on a mocked clock.
+function screen(t, { stored = {}, mounted = ['w'], held } = {}) {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
+  const window = {};
+  new Function('window', readFileSync(new URL('../js/custom-widget/store-sync.js', import.meta.url), 'utf8'))(window);
+  const restarts = [];
+  const sync = window.CustomWidgetStoreSync.create({
+    surfaceId: 'here',
+    isMounted: (pkgId) => mounted.includes(pkgId),
+    held: held || (async (_pkgId, key) => (key in stored ? stored[key] : null)),
+    remount: (pkgId) => restarts.push(pkgId),
+  });
+  return {
+    sync, stored, restarts, mounted,
+    // The other screen saves: the engine holds the value, then says so.
+    other(key, value, pkgs = ['w']) { stored[key] = value; sync.onChanged({ pkgs, key, origin: 'there' }); },
+    // This screen's own copy saves, and the engine takes it (or not).
+    own(key, value, taken = true, copy = 'tile') {
+      const op = { op: 'set', key, value };
+      sync.saved('w', op, copy);
+      if (!taken) return;
+      if (JSON.stringify(stored[key]) !== JSON.stringify(value)) sync.changed('w', op);
+      stored[key] = value;
+    },
+    async wait(ms) {
+      for (let left = ms; left > 0; left -= 100) {
+        t.mock.timers.tick(100);
+        for (let i = 0; i < 5; i++) await Promise.resolve();
+      }
+    },
+  };
+}
 
-  // Host half: the store write carries the quiet flag.
-  assert.match(client, /quiet:\s*storeWriteIsQuiet\(/,
-    'the /sdk/store write must send quiet — without it a re-mount echoes back');
-  // Host half: a sync re-mount opens the quiet window AND stamps the cooldown.
-  assert.match(client, /_syncQuietUntil\.set\(/, 'a sync re-mount must open the quiet window');
-  assert.match(client, /_syncRemountedAt\.set\(/, 'a sync re-mount must stamp the cooldown');
-  assert.match(client, /SYNC_REMOUNT_COOLDOWN_MS\)\s*\{\s*coolingDown\.add\(entry\.pkgId\);\s*continue/,
-    'a package re-mounted within the cooldown must be skipped');
-
-  // Server half: a quiet write is stored, but never announced.
-  assert.match(server, /if\s*\(!body\.quiet\)\s*\{[\s\S]{0,400}?broadcastSSE\('sdk_store'/,
-    'the sdk_store broadcast must be gated on !body.quiet');
-  // The save itself is NOT gated — quiet data must still persist for the next read.
-  assert.match(server, /if\s*\(r\.changed\)\s*\{\s*\n\s*await sdkStoreSave\(/,
-    'a quiet write must still be persisted, only the broadcast is suppressed');
+test('store sync: an edit from another screen restarts the widget once, a burst too', async (t) => {
+  const s = screen(t);
+  s.other('teams', [1]); s.other('teams', [1, 2]); s.other('color', 'red');
+  assert.equal(s.sync.isQuiet('w'), false);
+  await s.wait(500);
+  assert.deepEqual(s.restarts, ['w']);
+  assert.equal(s.sync.isQuiet('w'), true, 'what it saves as it starts stays silent');
+  await s.wait(4000);
+  assert.equal(s.sync.isQuiet('w'), false);
+  await s.wait(30000);
+  assert.deepEqual(s.restarts, ['w']);
 });
 
-test('store sync restores background service frames after the visible repaint', () => {
-  const client = readFileSync(new URL('../js/custom-widget/custom-widget.js', import.meta.url), 'utf8');
+test('store sync: our own save, an absent widget and junk restart nothing', async (t) => {
+  const s = screen(t);
+  s.sync.onChanged({ pkgs: ['w'], key: 'teams', origin: 'here' });
+  s.sync.onChanged({ pkgs: ['absent', null, ''], key: 'teams', origin: 'there' });
+  for (const junk of [null, 'x', {}, { pkgs: null }, { key: {} }]) s.sync.onChanged(junk);
+  await s.wait(20000);
+  assert.deepEqual(s.restarts, []);
+});
 
-  // A cross-surface store update removes every live frame of the package.
-  // paint() only recreates visible tiles; without this explicit reconciliation,
-  // persistent badges and Dynamic Island activities disappear on the orphan sweep.
-  assert.match(client, /if\s*\(hit\)\s*\{\s*paint\(\);\s*[^}]*syncServiceFrames\(\);/,
-    'the store-sync remount must restore headless service frames after paint');
-  assert.match(client, /const remounting = new Set\(\);[\s\S]{0,1400}?remounting\.add\(entry\.pkgId\)[\s\S]{0,900}?frames\.delete\(instId\)/,
-    'the per-package cooldown must not prevent sibling frames from remounting');
+test('store sync: a change during the cooldown waits for its end, it is not lost', async (t) => {
+  const s = screen(t);
+  s.other('teams', 'a'); await s.wait(1000);
+  s.other('teams', 'b'); await s.wait(13000);
+  assert.equal(s.restarts.length, 1, 'never two restarts inside 15 s');
+  await s.wait(2000);
+  assert.equal(s.restarts.length, 2);
+});
+
+test('store sync: a player open on two screens never restarts', async (t) => {
+  const s = screen(t);
+  s.own('progress', 0);
+  for (let second = 1; second <= 60; second++) {
+    s.other('progress', second); await s.wait(300);
+    s.own('progress', second); await s.wait(700);
+  }
+  // Paused: both copies hold the same second.
+  for (let second = 0; second < 20; second++) { s.own('progress', 60); await s.wait(1000); }
+  assert.deepEqual(s.restarts, []);
+});
+
+test('store sync: two screens that end on different values are brought together', async (t) => {
+  const s = screen(t);
+  s.own('progress', 60); await s.wait(300);
+  s.other('progress', 61); await s.wait(2000);
+  assert.equal(s.restarts.length, 0, 'still moving here');
+  await s.wait(3000);
+  assert.equal(s.restarts.length, 1);
+});
+
+test('store sync: both edit the same setting at once, the refused or older one follows', async (t) => {
+  const refused = screen(t);
+  refused.own('teams', 'mine', false);
+  refused.other('teams', 'theirs'); await refused.wait(5000);
+  assert.equal(refused.restarts.length, 1);
+});
+
+test('store sync: a setting saved again on a timer still follows an edit made elsewhere', async (t) => {
+  const s = screen(t);
+  for (let i = 0; i < 6; i++) { s.own('teams', 'old'); await s.wait(1000); }
+  s.other('teams', 'new'); await s.wait(500);
+  assert.equal(s.restarts.length, 1);
+});
+
+test('store sync: two copies on one screen that disagree are brought together', async (t) => {
+  const s = screen(t);
+  for (let i = 0; i < 6; i++) {
+    s.own('teams', 'new', true, 'left'); await s.wait(500);
+    s.own('teams', 'old', true, 'right'); await s.wait(500);
+  }
+  assert.deepEqual(s.restarts, [], 'nothing was heard from the other screen yet');
+  s.other('teams', 'new'); await s.wait(500);
+  assert.equal(s.restarts.length, 1);
+});
+
+test('store sync: a widget that stamps the time after each start does not restart the screens for ever', async (t) => {
+  const s = screen(t);
+  s.other('teams', 1); await s.wait(500);
+  // Every restart here is answered by the other screen's own stamp, inside the cooldown.
+  for (let round = 0, seen = 0; round < 20; round++) {
+    const again = s.restarts.length > seen;
+    seen = s.restarts.length;
+    await s.wait(5000);
+    if (again) { s.own('stamp', `here ${round}`); await s.wait(3000); s.other('stamp', `there ${round}`); }
+    await s.wait(12000);
+  }
+  assert.ok(s.restarts.length <= 3, `${s.restarts.length} restarts`);
+});
+
+test('store sync: going back and forth on one setting reaches the screen that just restarted', async (t) => {
+  const s = screen(t);
+  s.other('teams', 'a'); await s.wait(4500);
+  s.own('teams', 'b'); await s.wait(3000);
+  s.other('teams', 'c'); await s.wait(15000);
+  assert.equal(s.restarts.length, 2);
+});
+
+test('store sync: a store that never answers does not stop the next changes', async (t) => {
+  const s = screen(t, { held: () => new Promise(() => {}) });
+  s.own('teams', 'x'); await s.wait(3500);
+  s.other('teams', 'y'); await s.wait(6000);
+  assert.equal(s.restarts.length, 1);
+  await s.wait(20000);
+  s.other('color', 'red'); await s.wait(500);
+  assert.equal(s.restarts.length, 2);
+});
+
+test('store sync: after its own clear a screen follows the old value coming back', async (t) => {
+  const s = screen(t);
+  s.own('teams', 3); s.sync.saved('w', { op: 'clear' }, 'tile'); delete s.stored.teams;
+  await s.wait(3500);
+  s.other('teams', 3); await s.wait(500);
+  assert.equal(s.restarts.length, 1);
+});
+
+test('store sync: a clear and an engine that names no key always restart', async (t) => {
+  const s = screen(t);
+  s.own('teams', 'x');
+  s.sync.onChanged({ pkgs: ['w'], key: '', origin: 'there' }); await s.wait(500);
+  assert.equal(s.restarts.length, 1);
+  await s.wait(20000);
+  s.sync.onChanged({ pkg: 'w', origin: 'there' }); await s.wait(500);
+  assert.equal(s.restarts.length, 2, 'the older shape');
+});
+
+test('store sync: a delete on both screens is the same change, padded keys too', async (t) => {
+  const s = screen(t, { stored: {} });
+  s.sync.saved('w', { op: 'delete', key: ' teams ' });
+  s.sync.onChanged({ pkgs: ['w'], key: 'teams', origin: 'there' }); await s.wait(5000);
+  assert.deepEqual(s.restarts, []);
+  s.other('teams', 'back'); await s.wait(5000);
+  assert.deepEqual(s.restarts, ['w']);
+});
+
+test('store sync: a change that lands while the store is being asked is asked again', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
+  const window = {};
+  new Function('window', readFileSync(new URL('../js/custom-widget/store-sync.js', import.meta.url), 'utf8'))(window);
+  const answers = [];
+  const restarts = [];
+  const sync = window.CustomWidgetStoreSync.create({
+    surfaceId: 'here', isMounted: () => true, remount: (id) => restarts.push(id),
+    held: () => new Promise((resolve) => answers.push(resolve)),
+  });
+  const flush = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
+  sync.saved('w', { op: 'set', key: 'teams', value: 1 });
+  t.mock.timers.tick(3000);
+  sync.onChanged({ pkgs: ['w'], key: 'teams', origin: 'there' });
+  t.mock.timers.tick(400); await flush();
+  sync.onChanged({ pkgs: ['w'], key: 'teams', origin: 'there' });
+  answers[0](1); await flush();
+  assert.deepEqual(restarts, []);
+  t.mock.timers.tick(3000); await flush();
+  answers[1](2); await flush();
+  assert.deepEqual(restarts, ['w']);
+});
+
+test('store news: a silent change is announced by the next save of that key, once', () => {
+  const save = (key, changed, quiet = false, ns = 'news') => storeSaveIsNews({ ns, key, changed, quiet });
+  assert.equal(save('teams', true, true), false, 'silent while the widget starts');
+  assert.equal(save('teams', false, true), false);
+  assert.equal(save('other', false), false, 'another key owes nothing');
+  assert.equal(save('teams', false, false, 'elsewhere'), false, 'another store');
+  assert.equal(save('teams', false), true, 'the same value saved again tells the others');
+  assert.equal(save('teams', false), false, 'once');
+  assert.equal(save('teams', true), true);
+  save('teams', true, true);
+  assert.equal(save('', true), true, 'a clear tells everything');
+  assert.equal(save('teams', false), false);
+});
+
+test('store sync: host, engine and pages are wired to it', () => {
+  const client = readFileSync(new URL('../js/custom-widget/custom-widget.js', import.meta.url), 'utf8');
+  assert.match(client, /storeSync\.saved\(entry\.pkgId, msg\.op, entry\);\s*const d = await grantLanding/);
+  assert.match(client, /if \(d\.changed\) storeSync\.changed\(entry\.pkgId, msg\.op\);/);
+  assert.match(client, /quiet: storeSync\.isQuiet\(entry\.pkgId\)/, 'without it a re-mount echoes back');
+  assert.match(client, /onStoreChanged: storeSync\.onChanged/);
+  // paint() only recreates visible tiles; without the second call persistent badges and
+  // Dynamic Island activities disappear on the orphan sweep.
+  assert.match(client, /remount: \(pkgId\) => \{[\s\S]{0,300}?frames\.delete\(instId\);\s*\}\s*paint\(\);[\s\S]{0,400}?syncServiceFrames\(\);/);
+  const route = readFileSync(new URL('../widget-sdk/routes-calls.js', import.meta.url), 'utf8');
+  const from = route.indexOf("'POST /sdk/store'");
+  const body = route.slice(from, route.indexOf("'POST /sdk/secret'", from));
+  assert.ok(from > 0 && body.length > 500, 'the route was not found');
+  assert.match(body, /const toDisk = r\.changed \|\| \(isWrite && sdkStoreIsUnsaved\(ns\)\)/, 'a quiet save is stored too');
+  assert.match(body, /if \(toDisk && !sdkStoreGateOk\(pkgId\)\)[\s\S]*?if \(toDisk\) await sdkStoreSave\(/);
+  assert.equal(body.match(/sdkStoreGateOk\(/g).length, 1, 'a repeated value does not use up the pace of the next real save');
+  assert.match(body, /if \(isWrite && storeSaveIsNews\([^\n]*quiet: !!body\.quiet[^\n]*\{[\s\S]{0,400}?broadcastSSE\('sdk_store', \{[^\n]*key \}\)/);
+  assert.match(body, /json\(\{ ok: true, [^\n]*changed: r\.changed \}\)/);
+  for (const page of ['index', 'layer-lite', 'scene', 'pump-widget', 'sdk-service']) {
+    const html = readFileSync(new URL(`../${page}.html`, import.meta.url), 'utf8');
+    const at = html.indexOf('js/custom-widget/store-sync.js');
+    assert.ok(at > 0 && at < html.indexOf('js/custom-widget/custom-widget.js'), `${page}.html loads it before the host`);
+  }
+});
+
+test('a store whose disk write failed is written by the next save, equal or not', async (t) => {
+  const files = require('../widget-sdk/store-files.js');
+  const fs = require('node:fs');
+  const failing = t.mock.method(fs.promises, 'mkdir', async () => { throw new Error('disk full'); });
+  await files.sdkStoreSave('unsaved-probe', { a: 1 });
+  assert.equal(files.sdkStoreIsUnsaved('unsaved-probe'), true);
+  assert.deepEqual(files.sdkStoreLoad('unsaved-probe'), { a: 1 }, 'the widget still reads what it saved');
+  assert.equal(failing.mock.callCount(), 1);
 });

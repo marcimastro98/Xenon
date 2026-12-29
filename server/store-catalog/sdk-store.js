@@ -107,6 +107,9 @@ function applyStoreOp(current, op) {
   if (size > STORE_MAX_VALUE_BYTES) return { ok: false, error: 'value_too_large' };
   const isNew = !Object.prototype.hasOwnProperty.call(store, key);
   if (isNew && Object.keys(store).length >= STORE_MAX_KEYS) return { ok: false, error: 'too_many_keys' };
+  // A widget that saves on a timer sends the same value again and again: that is
+  // not a change, so it reaches neither the disk nor the other screens.
+  if (!isNew && JSON.stringify(store[key]) === JSON.stringify(op.value)) return { ok: true, store, changed: false };
   const next = { ...store, [key]: op.value };
   if (jsonBytes(next) > STORE_MAX_TOTAL_BYTES) return { ok: false, error: 'store_full' };
   return { ok: true, store: next, changed: true };

@@ -6,7 +6,8 @@ const { sdkFeatureEnabled, sdkGrantsFor } = require('./grants.js');
 const { hub } = require('../settings/current.js');
 const sdkWidgets = require('../sdk-widgets.js');
 const sdkStore = require('../store-catalog/sdk-store.js');
-const { sdkSecretsLoad, sdkStoreLoad, sdkStoreSave, sdkSecretsSave } = require('./store-files.js');
+const { sdkSecretsLoad, sdkStoreLoad, sdkStoreSave, sdkStoreIsUnsaved, sdkSecretsSave } = require('./store-files.js');
+const { storeSaveIsNews } = require('./store-news.js');
 const { sdkFetchGateAcquire, sdkStoreGateOk, sdkHookGateOk } = require('./request-gates.js');
 const sdkProxy = require('../sdk-proxy.js');
 const { localPortRefusal } = require('./local-ports.js');
@@ -132,32 +133,34 @@ const branches = {
       // declare another widget set's group and read that set's stored data on
       // the strength of a "keep its own settings" approval.
       if (pkg.storageGroup && grant.storageGroup !== pkg.storageGroup) { json({ ok: false, error: 'not_granted' }); return; }
-      const isWrite = body.op && ['set', 'delete', 'clear'].includes(body.op.op);
-      if (isWrite && !sdkStoreGateOk(pkgId)) { json({ ok: false, error: 'rate_limited' }); return; }
       const ns = sdkStore.storeNamespace(pkg, grant.storageGroup);
       if (!ns) { json({ ok: false, error: 'bad_namespace' }); return; }
       const r = sdkStore.applyStoreOp(sdkStoreLoad(ns), body.op);
       if (!r.ok) { json({ ok: false, error: r.error }); return; }
-      if (r.changed) {
-        await sdkStoreSave(ns, r.store);
-        // Tell OTHER surfaces so their mounted frames of this package (and any
-        // storageGroup siblings sharing this namespace) re-mount and re-read the
-        // store — the cross-surface "custom widget not 1:1 on the XENON" fix
-        // (GitHub #109). The writer's own surface filters this out by origin.
-        // Writes only (r.changed is never set by a read), so no spurious remounts.
-        //
-        // `quiet` writes are stored but NOT announced. The host sets it while a
-        // package is settling after a sync re-mount, because a widget that saves
-        // its own start-up state would otherwise echo the re-mount straight back
-        // and the two surfaces would reload each other without end (the v4.6.1
-        // regression). Persisting still matters: the data must be there for the
-        // next read, it just isn't news to anyone.
-        if (!body.quiet) {
-          const pkgs = scan.packages.filter(p => sdkStore.storeNamespace(p, sdkGrantsFor(p.id).storageGroup) === ns).map(p => p.id);
-          broadcastSSE('sdk_store', { ns, pkgs, origin: String(body.origin || '') });
-        }
+      const isWrite = ['set', 'delete', 'clear'].includes(body.op.op);
+      const toDisk = r.changed || (isWrite && sdkStoreIsUnsaved(ns));
+      // Only what reaches the disk counts against the pace: a widget repeating what the store
+      // holds must not use up the turn of the person's own edit.
+      if (toDisk && !sdkStoreGateOk(pkgId)) { json({ ok: false, error: 'rate_limited' }); return; }
+      if (toDisk) await sdkStoreSave(ns, r.store);
+      // Tell OTHER surfaces so their mounted frames of this package (and any
+      // storageGroup siblings sharing this namespace) re-mount and re-read the
+      // store — the cross-surface "custom widget not 1:1 on the XENON" fix
+      // (GitHub #109). The writer's own surface filters this out by origin.
+      //
+      // `quiet` writes are stored but NOT announced. The host sets it while a
+      // package is settling after a sync re-mount, because a widget that saves
+      // its own start-up state would otherwise echo the re-mount straight back
+      // and the two surfaces would reload each other without end (the v4.6.1
+      // regression). Persisting still matters: the data must be there for the
+      // next read, and the next save of that key announces it (store-news.js).
+      const key = body.op.op === 'clear' ? '' : sdkStore.normalizeStoreKey(body.op.key);
+      if (isWrite && storeSaveIsNews({ ns, key, changed: r.changed, quiet: !!body.quiet })) {
+        const pkgs = scan.packages.filter(p => sdkStore.storeNamespace(p, sdkGrantsFor(p.id).storageGroup) === ns).map(p => p.id);
+        // The key lets a screen compare the change with what its own copy saved (store-sync.js).
+        broadcastSSE('sdk_store', { ns, pkgs, origin: String(body.origin || ''), key });
       }
-      json({ ok: true, value: r.value, keys: r.keys });
+      json({ ok: true, value: r.value, keys: r.keys, changed: r.changed });
     } catch (e) {
       if (e && e.code === 'PAYLOAD_TOO_LARGE') json({ ok: false, error: 'payload_too_large' });
       else json({ ok: false, error: (e && e.message) || 'bad_request' });

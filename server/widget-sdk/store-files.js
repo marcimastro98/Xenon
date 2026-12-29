@@ -21,6 +21,7 @@ const SDK_SECRETS_DIR = path.join(DATA_DIR, 'widget-secrets');
 
 const _sdkStoreCache = new Map();     // namespace → map (lazy, kept in sync on write)
 const _sdkSecretCache = new Map();    // pkgId → map
+const _sdkStoreUnsaved = new Set();   // namespaces whose last write failed: the copy in memory is ahead of the disk
 // A namespace ('g:<group>' or '<pkgId>') → a Windows-safe filename. The colon in
 // a group namespace is illegal on NTFS, so map by kind; both id halves are the
 // [a-z0-9-] package-id charset, so the result is always a safe leaf name.
@@ -38,9 +39,13 @@ function sdkStoreLoad(ns) {
 }
 async function sdkStoreSave(ns, map) {
   _sdkStoreCache.set(ns, map);
-  try { await fs.promises.mkdir(SDK_STORE_DIR, { recursive: true }); await writeFileAtomic(sdkStoreFile(ns), JSON.stringify(map)); }
-  catch { /* store is best-effort local data — never throw into the bridge */ }
+  try {
+    await fs.promises.mkdir(SDK_STORE_DIR, { recursive: true });
+    await writeFileAtomic(sdkStoreFile(ns), JSON.stringify(map));
+    _sdkStoreUnsaved.delete(ns);
+  } catch { _sdkStoreUnsaved.add(ns); /* best-effort local data: never throw into the bridge, the next save tries again */ }
 }
+const sdkStoreIsUnsaved = (ns) => _sdkStoreUnsaved.has(ns);
 function sdkSecretsLoad(pkgId) {
   if (_sdkSecretCache.has(pkgId)) return _sdkSecretCache.get(pkgId);
   const map = readJsonMapSync(path.join(SDK_SECRETS_DIR, pkgId + '.json'));
@@ -55,5 +60,5 @@ async function sdkSecretsSave(pkgId, map) {
 
 module.exports = {
   SDK_STORE_DIR, SDK_SECRETS_DIR, _sdkStoreCache, _sdkSecretCache, sdkStoreFile, sdkStoreLoad,
-  sdkStoreSave, sdkSecretsLoad, sdkSecretsSave,
+  sdkStoreSave, sdkStoreIsUnsaved, sdkSecretsLoad, sdkSecretsSave,
 };

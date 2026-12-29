@@ -1381,14 +1381,16 @@
     const reqId = (typeof msg.id === 'string' || typeof msg.id === 'number') ? msg.id : null;
     const reply = (extra) => post(entry, Object.assign({ type: 'store_result', id: reqId }, extra));
     if (!grant.storage) { reply({ ok: false, error: 'not_granted' }); return; }
+    storeSync.saved(entry.pkgId, msg.op, entry);
     const d = await grantLanding.then(() => api('/sdk/store', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       // `quiet` marks a write made while this package is still settling after a
-      // sync re-mount: stored, but not broadcast back (see onStoreChanged).
-      body: JSON.stringify({ pkg: entry.pkgId, op: msg.op, origin: SURFACE_ID, quiet: storeWriteIsQuiet(entry.pkgId) }),
+      // sync re-mount: stored, but not broadcast back (store-sync.js).
+      body: JSON.stringify({ pkg: entry.pkgId, op: msg.op, origin: SURFACE_ID, quiet: storeSync.isQuiet(entry.pkgId) }),
     }));
     if (!d) { reply({ ok: false, error: 'offline' }); return; }
+    if (d.changed) storeSync.changed(entry.pkgId, msg.op);
     reply({ ok: !!d.ok, value: d.value, keys: d.keys, error: d.error });
   }
 
@@ -2353,89 +2355,34 @@
 
   // A widget's persistent store was written on ANOTHER surface (SSE `sdk_store`,
   // relayed from main.js). The sandboxed frame reads its store only at mount, so
-  // re-mount every live frame of the affected package(s) — it reloads and re-reads
-  // the now-updated store, bringing this surface 1:1 with where the edit was made
-  // (GitHub #109: "adjustments in the browser don't appear on the XENON"). We do
-  // NOT bump assetVersion: the files didn't change, only the stored data, so the
-  // no-cache+ETag re-fetch on re-mount is cheap. Our own write is filtered out by
-  // origin === SURFACE_ID so we never yank a frame the user is mid-edit on.
-  //
-  // Two guards keep this from feeding itself, and BOTH are load-bearing. A widget
-  // that saves its own state as it starts (a cache, a "last updated" stamp — the
-  // norm, not the exception) writes again as soon as we re-mount it. Without the
-  // guards that write broadcasts back, the first surface re-mounts, its widget
-  // writes, and the two surfaces bounce off each other forever: the widget
-  // visibly reloads over and over on both screens. That regression shipped in
-  // v4.6.1 and is what these guards close.
-  //
-  //  1. QUIET WINDOW. For a moment after a sync re-mount, writes from that
-  //     package are sent with `quiet: true` and the server stores them without
-  //     broadcasting (see POST /sdk/store). Start-up writes therefore land but
-  //     stay silent, so the echo dies at the first hop. Deliberately short: a
-  //     genuine user edit made inside the window would not propagate, and losing
-  //     a real edit is worse than a slightly late sync.
-  //  2. COOLDOWN. A package we just re-mounted is not re-mounted again for
-  //     SYNC_REMOUNT_COOLDOWN_MS. Guard 1 handles the widget's own echo; this
-  //     bounds everything else (a peer on a fast refresh timer, three surfaces
-  //     open at once) so the worst case is one reload per window, never a storm.
-  const SYNC_QUIET_MS = 4000;
-  const SYNC_REMOUNT_COOLDOWN_MS = 15000;
-  const _syncQuietUntil = new Map();     // pkgId → ts: writes stay unbroadcast until
-  const _syncRemountedAt = new Map();    // pkgId → ts of our last sync re-mount
-  // Is a write from this package currently a re-mount echo rather than a user change?
-  function storeWriteIsQuiet(pkgId) {
-    return Date.now() < (_syncQuietUntil.get(pkgId) || 0);
-  }
-  let _storeChangedPkgs = new Set();
-  let _storeChangedTimer = null;
-  function onStoreChanged(payload) {
-    if (!payload || typeof payload !== 'object') return;
-    if (payload.origin && payload.origin === SURFACE_ID) return;   // our own write
-    const pkgs = Array.isArray(payload.pkgs)
-      ? payload.pkgs
-      : (payload.pkg ? [payload.pkg] : []);
-    for (const p of pkgs) if (p) _storeChangedPkgs.add(String(p));
-    if (!_storeChangedPkgs.size || _storeChangedTimer) return;
-    // Coalesce a burst of writes (a widget that saves state rapidly) into ONE
-    // re-mount per package over a 400ms window, so a chatty store can never turn
-    // into a remount storm on the peer surface — mirrors the settings SSE coalesce.
-    _storeChangedTimer = setTimeout(() => {
-      _storeChangedTimer = null;
-      const wanted = _storeChangedPkgs;
-      _storeChangedPkgs = new Set();
-      const now = Date.now();
-      let hit = false;
-      const remounting = new Set();
-      const coolingDown = new Set();
-      for (const [instId, entry] of frames) {
-        if (instId === AMBIENT_INST_ID) continue;   // AmbientMode owns its frame lifecycle
-        if (!wanted.has(entry.pkgId)) continue;
-        // The cooldown is per package, not per frame. Once one instance is
-        // accepted, every tile/service instance of that package must be removed
-        // in this pass and then rebuilt from the same fresh store snapshot.
-        if (!remounting.has(entry.pkgId) && !coolingDown.has(entry.pkgId)) {
-          if (now - (_syncRemountedAt.get(entry.pkgId) || 0) < SYNC_REMOUNT_COOLDOWN_MS) {
-            coolingDown.add(entry.pkgId);
-            continue;
-          }
-          remounting.add(entry.pkgId);
-          _syncRemountedAt.set(entry.pkgId, now);
-          _syncQuietUntil.set(entry.pkgId, now + SYNC_QUIET_MS);
-        }
-        if (coolingDown.has(entry.pkgId)) continue;
+  // its frames start again and re-read it, bringing this surface 1:1 with where the
+  // edit was made (GitHub #109: "adjustments in the browser don't appear on the
+  // XENON"). When, and what keeps two screens from restarting each other: store-sync.js.
+  // We do NOT bump assetVersion: the files didn't change, only the stored data, so the
+  // no-cache+ETag re-fetch on re-mount is cheap.
+  // AmbientMode owns its frame lifecycle, so its frame is never one of these.
+  const storeFramesOf = (pkgId) => [...frames].filter(([instId, entry]) => instId !== AMBIENT_INST_ID && entry.pkgId === pkgId);
+  const storeSync = window.CustomWidgetStoreSync.create({
+    surfaceId: SURFACE_ID,
+    isMounted: (pkgId) => storeFramesOf(pkgId).length > 0,
+    held: async (pkgId, key) => {
+      const d = await landedPost('/sdk/store', { pkg: pkgId, op: { op: 'get', key } });
+      return d?.ok ? d.value : undefined;
+    },
+    // Every tile and background frame of the package goes in one pass, so all of them
+    // are rebuilt from the same store.
+    remount: (pkgId) => {
+      for (const [instId, entry] of storeFramesOf(pkgId)) {
         try { entry.frame.remove(); } catch {}
         frames.delete(instId);
-        hit = true;
       }
-      if (hit) {
-        paint();
-        // paint() owns visible tile frames only. Restore headless background
-        // frames too, otherwise their badge/island contribution is swept as an
-        // orphan a few seconds after another dashboard surface writes storage.
-        syncServiceFrames();
-      }
-    }, 400);
-  }
+      paint();
+      // paint() owns visible tile frames only. Restore headless background
+      // frames too, otherwise their badge/island contribution is swept as an
+      // orphan a few seconds after another dashboard surface writes storage.
+      syncServiceFrames();
+    },
+  });
 
   // ── Service frames (background packages) ─────────────────────────
   // A granted package with a persistent contribution (handlers, badge or
@@ -3736,7 +3683,7 @@
   }
 
   window.CustomWidget = {
-    renderWidgets, onData, onDiscordNotification, onHook, onHandler, onSocket: (d) => window.CustomWidgetSocketRelay.onEvent(d), onStoreChanged, onOptionsChanged, onAutoUpdated, onToastState, refreshTheme, refreshLang, refreshTempUnit, refreshPackages: () => fetchPackages(true), clearAssign,
+    renderWidgets, onData, onDiscordNotification, onHook, onHandler, onSocket: (d) => window.CustomWidgetSocketRelay.onEvent(d), onStoreChanged: storeSync.onChanged, onOptionsChanged, onAutoUpdated, onToastState, refreshTheme, refreshLang, refreshTempUnit, refreshPackages: () => fetchPackages(true), clearAssign,
     // How a builtin tile feeds a stream it is already reading (Twitch watch,
     // Twitch chat, YouTube Live) instead of every widget paying for its own copy.
     publishStream,

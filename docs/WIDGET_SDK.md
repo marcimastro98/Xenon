@@ -4715,7 +4715,7 @@ server-side): ≤ 16 KB per value, ≤ 128 keys, ≤ 256 KB per store. Errors co
 as `{ ok: false, error: 'value_too_large' | 'too_many_keys' | 'store_full' | … }`.
 
 **Writes are rate-limited: one `set`/`delete`/`clear` per 100 ms per package.**
-Reads are not limited. A write that arrives inside another one's 100 ms answers
+Reads, and saves of a value the store already holds, are not limited. A write that arrives inside another one's 100 ms answers
 `{ ok: false, error: 'rate_limited' }` and **stores nothing** — so firing several
 `set`s in the same tick keeps the first and silently loses the rest. If your
 widget saves more than one key when something happens (a game saving progress
@@ -4742,6 +4742,16 @@ async function drain() {
 **Always check `ok` on a write.** `store_result` is the only place the host can
 tell you a save did not happen; a widget that ignores it will look like it saved
 and come back empty on the next load.
+
+**The same widget on two screens.** When a save changes a value, Xenon starts the
+widget again on the person's other screens, so they read the new one: at most once
+every 15 seconds, and a change that comes sooner waits its turn. Saving a value the
+store already holds changes nothing: no disk write, no restart. A screen whose own
+copy saved the same value does not restart either, so live state both copies keep,
+such as a song's progress, leaves them alone; while both keep changing a key, neither
+follows the other on it. Still, save what the person chose, not what a stream will
+tell you again in a second, nor the time of your last refresh: a new value saved every
+few seconds restarts the other screen every 15.
 
 **Sharing across widgets.** Declare the same `"storageGroup": "my-set"` in
 several packages and they read/write **one shared store** — the way a suite of
