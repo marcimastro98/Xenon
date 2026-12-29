@@ -202,7 +202,6 @@
     words.append(el('div', 'rc-name', msg.title), el('div', 'rc-line', h.tr('rate_ask').replace('{n}', days)));
     const close = button('rc-x', undefined, () => { remove(); h.close(); });
     close.setAttribute('aria-label', h.tr('rate_close'));
-    close.append(icon('M3 3l12 12M15 3L3 15', '0 0 18 18'));
     top.append(words, close);
     root.append(top);
 

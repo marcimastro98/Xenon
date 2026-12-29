@@ -1,6 +1,36 @@
-/* What Bit says (js/bit-message-card/bit-message-card.js): the card at the top and the stage. Flat paper
-   and ink, the tokens and fonts of components/WhatsNew; on Liquid the card is glass
-   (styles/liquid-sheets.css). */
+/* What Bit says (js/bit-message-card/bit-message-card.js), on the card at the top: a notification with
+   Bit in place of the app tile. The glass, the shape and the type are those of components/Toast, in the
+   colours and the font of the theme (on Liquid, styles/liquid-sheets.css). The stage of the big
+   announcements is BitMessageStage.css. */
+
+/* ── The material ──────────────────────────────────────────────── */
+/* The --wn-* names stay, so all that is drawn in a card (votes, offers, questions) follows. */
+.bm-card,
+.rn-corner:not(.rn-corner-major) {
+  --card-fill: 0.72;   /* a little denser than a notification: it stays up longer, over busier tiles */
+  --wn-paper-3: color-mix(in srgb, var(--text) 8%, transparent);
+  --wn-rule: color-mix(in srgb, var(--text) 14%, transparent);
+  --wn-rule-2: color-mix(in srgb, var(--text) 14%, transparent);
+  --wn-paper: rgb(var(--panel-rgb));
+  --wn-text: var(--text);
+  --wn-text-2: var(--muted-text);
+  --wn-main: var(--accent);
+  --wn-main-ink: var(--on-accent);
+  font-family: inherit;
+}
+:root[data-appearance="light"] :is(.bm-card, .rn-corner:not(.rn-corner-major)) {
+  --card-fill: 0.86;
+  --wn-yellow: #b87a00;   /* the stars of a vote, on white */
+}
+.bm-card:not(.is-face),
+.rn-corner:not(.rn-corner-major) {
+  border: 1px solid var(--floating-ui-border);
+  border-radius: 22px;
+  background: linear-gradient(rgba(var(--panel-rgb), var(--card-fill)) 0 0), var(--floating-ui-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(115%);
+  backdrop-filter: blur(28px) saturate(115%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--panel-highlight-alpha)), var(--shadow-lg);
+}
 
 /* Cards hang under the bar, not over it: the clock goes on saying the time, and no end
    of the pill peeks out from behind them. */
@@ -17,23 +47,32 @@
   right: 0;
   margin-inline: auto;
   z-index: 5300;
-  width: min(480px, calc(calc(100vw * var(--xe-vp, 1)) - 32px));
+  width: min(440px, calc(calc(100vw * var(--xe-vp, 1)) - 32px));
   max-height: calc(calc(100vh * var(--xe-vp, 1)) - var(--card-top, 16px) - 16px);
   overflow: hidden auto;
-  background: var(--wn-paper-2);
   color: var(--wn-text);
-  border: 1px solid var(--wn-rule-2);
-  border-radius: 10px;
 }
 .bm-card.is-open { width: min(520px, calc(calc(100vw * var(--xe-vp, 1)) - 32px)); }
 /* Behind an open card the page dims (holdPage in js/bit-message-card/pieces.js): the card is read on
    its own, not as one more tile. On Liquid the scrim also blurs (styles/liquid-sheets.css). */
-.bm-scrim { position: fixed; inset: 0; z-index: 5299; background: rgba(20, 20, 20, 0.72); }
+.bm-scrim { position: fixed; inset: 0; z-index: 5299; background: rgba(10, 12, 14, 0.56); }
+:root[data-appearance="light"] .bm-scrim { background: rgba(20, 24, 28, 0.34); }
+/* The card over it is solid, or the dim shows through it. */
+.bm-scrim + .bm-card { background: rgb(var(--panel-rgb)); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .bm-card.is-poll { width: min(480px, calc(calc(100vw * var(--xe-vp, 1)) - 32px)); }
 /* Folded, it waits in the clock (.clock-bit below). With no clock on screen it keeps the
    corner: over the dashboard and under every window, or it sits on the close key of
    Settings. Bit alone, no plate. */
 .bm-card.is-face { left: auto; right: 16px; z-index: 170; margin-inline: 0; width: 60px; height: 57px; overflow: hidden; background: none; border: 0; }
+
+/* It comes down from the bar on the notifications' spring (Toast.css --xt-settle), from the dock on
+   a phone. Not in the alerts window, which is cut to the card's place. */
+.bm-card:not(.is-face, .fw-coach), .rn-corner:not(.is-open) { animation: bm-in 0.5s cubic-bezier(0.22, 1.15, 0.36, 1) backwards; transform-origin: top center; }
+@keyframes bm-in { from { opacity: 0; transform: translateY(var(--card-from, -14px)) scale(0.95); } }
+:root[data-screen-alerts] :is(.bm-card, .rn-corner) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .bm-card:not(.is-face, .fw-coach), .rn-corner:not(.is-open) { animation: none; } }
+/* One Bit at a time: while it is out with a message, it is not by the clock too. */
+body:has(> .bm-card:not(.is-face) .bm-bit) .clock-bit { display: none; }
 
 .bm-head { display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 14px; }
 .bm-head.is-over { align-items: flex-end; padding: 0 18px 0 14px; }
@@ -50,22 +89,31 @@
   :is(.topbar-noisland, .topbar-hidden) > .bm-card.is-face .bm-bit { width: 34px; height: 32px; margin: 2px 0 0 8px; }
 }
 .bm-words { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.bm-title { font: 800 21px / 1.15 var(--wn-display); text-wrap: balance; }
+.bm-title { font-size: 15px; font-weight: 650; line-height: 1.25; text-wrap: balance; }
+/* Read on its own, the card speaks up. */
+:is(.is-open, .is-poll, .is-thanks, .bm-ask) .bm-title { font-size: 18px; line-height: 1.2; }
 .bm-card:lang(ko) { word-break: keep-all; } /* Korean at spaces, not mid-word */
 .bm-card:lang(ja) { word-break: auto-phrase; line-break: strict; } /* Japanese between phrases where the engine can (Chromium), never before a small kana */
-.bm-line { margin-top: 2px; font: 400 15px / 1.3 var(--wn-body); color: var(--wn-text-2); }
+.bm-line { margin-top: 2px; font-size: 13px; font-weight: 500; line-height: 1.38; color: var(--wn-text-2); text-wrap: pretty; }
+:is(.is-open, .is-poll, .is-thanks) .bm-line { font-size: 15px; }
 
-.bm-media { aspect-ratio: 16 / 9; max-height: calc(40vh * var(--xe-vp, 1)); width: 100%; overflow: hidden; border-radius: 9px 9px 0 0; background: var(--wn-paper-3); }
+.bm-media { aspect-ratio: 16 / 9; max-height: calc(40vh * var(--xe-vp, 1)); width: 100%; overflow: hidden; border-radius: 21px 21px 0 0; background: var(--wn-paper-3); }
 .bm-media :is(img, video, canvas) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
 
 .bm-body { padding: 8px 18px 0; }
-.bm-text { margin: 0; font: 400 16px / 1.4 var(--wn-body); overflow-wrap: anywhere; }
+.bm-text { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.4; overflow-wrap: anywhere; }
+/* Words alone read as one column, under their title, with Bit beside them. */
+@media (min-width: 561px) {
+  .bm-card.is-open:not(.is-news) > .bm-head:not(.is-over):has(+ .bm-body > .bm-text:only-child) { align-items: flex-start; }
+  .is-open:not(.is-news) > .bm-head:not(.is-over):has(+ .bm-body > .bm-text:only-child) > .bm-words { padding-top: 6px; }
+  .is-open:not(.is-news) > .bm-head:not(.is-over) + .bm-body:has(> .bm-text:only-child) { margin-top: -22px; padding: 0 22px 0 90px; }
+}
 /* The supporter pass and what it opens (js/store-supporters/supporter-pass.js): the Bit that spoke
    is on the ticket now, so the head keeps only its words. */
 .bm-card:has(.spass) .bm-head .bm-bit { display: none; }
 .bm-card:has(.spass) .bm-head { padding: 16px 18px 0; }
 .bm-body > .spass, .bm-body > .spass-gets { margin-top: 12px; }
-.bm-body > .spass-gets > li { font: 400 15px / 1.35 var(--wn-body); }
+.bm-body > .spass-gets > li { font-size: 15px; font-weight: 400; line-height: 1.35; }
 /* On a low screen the pass and the words give way, never the keys. */
 .bm-card:has(.spass) { display: flex; flex-direction: column; }
 .bm-card:has(.spass) > * { flex: none; }
@@ -90,13 +138,21 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .bm-scrim, .rn-corner
 .bm-go,
 .bm-quiet,
 .bm-off,
-.bm-x { min-height: 44px; border: 0; border-radius: 6px; cursor: pointer; }
-.bm-go { flex: none; padding: 0 16px; background: var(--wn-main); color: var(--wn-main-ink); font: 700 16px / 1 var(--wn-body); }
-.bm-quiet { padding: 0 14px; background: transparent; color: var(--wn-text); font: 600 16px / 1 var(--wn-body); }
-.bm-off { padding: 0 4px; background: transparent; color: var(--wn-text-2); font: 400 14px / 1.2 var(--wn-body); text-align: left; }
-.bm-x { flex: none; width: 44px; padding: 0; background: transparent; color: var(--wn-text-2); font: 400 24px / 1 var(--wn-body); }
+.bm-x { min-height: 44px; border: 0; border-radius: 10px; font-family: inherit; cursor: pointer; }
+.bm-go { flex: none; padding: 0 16px; background: var(--wn-main); color: var(--wn-main-ink); font-size: 16px; font-weight: 700; line-height: 1; }
+.bm-quiet { padding: 0 14px; background: transparent; color: var(--wn-text); font-size: 16px; font-weight: 600; line-height: 1; }
+.bm-off { padding: 0 4px; background: transparent; color: var(--wn-text-2); font-size: 14px; font-weight: 400; line-height: 1.2; text-align: left; }
+.bm-x { flex: none; display: grid; place-items: center; width: 44px; padding: 0; background: transparent; color: var(--wn-text-2); }
+:is(.bm-x, .rc-x)::before { content: ''; width: 14px; height: 14px; background: currentColor;
+  --cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 3l12 12M15 3L3 15'/%3E%3C/svg%3E");
+  -webkit-mask: var(--cross) center / contain no-repeat; mask: var(--cross) center / contain no-repeat; }
 .bm-quiet:hover, .bm-x:hover { background: var(--wn-paper-3); }
 .bm-off:hover { color: var(--wn-text); }
+:is(.bm-go, .rn-corner-go, .rn-main):hover { filter: brightness(1.06); }
+:is(.bm-go, .bm-quiet, .bm-x, .rn-corner-go, .rn-main):active { transform: scale(0.96); }
+/* On the closed card the key is as light as a notification's, 36px; its clear border keeps 44 for a finger. */
+.bm-card:not(.is-open, .is-poll) > .bm-head > .bm-go { padding: 0 14px; border: 4px solid transparent; border-radius: 14px; background-clip: padding-box; font-size: 14px; }
+.bm-card:not(.is-open, .is-poll) > .bm-head > .bm-x { margin-left: -10px; }
 
 .bm-answers { display: flex; flex-direction: column; gap: 8px; padding: 0 14px; }
 .bm-answer {
@@ -106,10 +162,13 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .bm-scrim, .rn-corner
   padding: 8px 14px;
   text-align: left;
   border: 1px solid var(--wn-rule-2);
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--wn-paper-3);
   color: var(--wn-text);
-  font: 600 16px / 1.2 var(--wn-body);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
 }
 .bm-answer:hover { background: var(--wn-main); border-color: var(--wn-main); color: var(--wn-main-ink); }
@@ -129,10 +188,10 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .bm-scrim, .rn-corner
 
 .bm-face { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
 /* News still unread behind the face (js/store-catalog/catalog-drop.js). */
-.bm-face-count { position: absolute; top: 0; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--wn-main); color: var(--wn-main-ink); font: 700 11px / 16px var(--wn-body); text-align: center; pointer-events: none; }
+.bm-face-count { position: absolute; top: 0; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--wn-main); color: var(--wn-main-ink); font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; pointer-events: none; }
 
 /* News of the Store: open from the start, its picture on top, what it is and what it costs. */
-.bm-eyebrow { margin-bottom: 2px; font: 600 13px / 1.2 var(--wn-body); color: var(--wn-text-2); }
+.bm-eyebrow { margin-bottom: 2px; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--wn-text-2); }
 .bm-card.is-news .bm-line { font-weight: 600; color: var(--wn-text); }
 .bm-card.is-news .bm-x { align-self: flex-start; }
 /* As its Store page shows it: the picture large, then the name large, the price and one
@@ -157,7 +216,7 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .bm-scrim, .rn-corner
 .bm-cover {
   display: grid; place-items: center; width: 100%; height: 100%; padding: 24px;
   background: var(--wn-paper-3); color: var(--wn-text);
-  font: 800 clamp(28px, calc(6vw * var(--xe-vu, 1)), 56px) / 1.05 var(--wn-display); text-align: center; overflow-wrap: anywhere;
+  font-size: clamp(28px, calc(6vw * var(--xe-vu, 1)), 56px); font-weight: 800; line-height: 1.05; text-align: center; overflow-wrap: anywhere;
 }
 .bm-offer-sparks { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .bm-offer-sparks .xspark { flex: none; width: 16px; height: 16px; }
@@ -176,7 +235,7 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .bm-scrim, .rn-corner
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.bm-also { margin: 8px 0 0; font: 400 14px / 1.35 var(--wn-body); color: var(--wn-text-2); overflow-wrap: anywhere; }
+.bm-also { margin: 8px 0 0; font-size: 14px; font-weight: 400; line-height: 1.35; color: var(--wn-text-2); overflow-wrap: anywhere; }
 
 /* In the clock, on both bars. First in the row: it is the one thing there that waits. */
 .clock-bit { display: inline-flex; align-items: center; order: -1; }
@@ -193,9 +252,11 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .bm-scrim, .rn-corner
 /* A phone reaches the bottom of the screen, and its top is the status bar. */
 @media (max-width: 560px) {
   .bm-card { top: auto; bottom: 16px; left: 16px; right: 16px; width: auto; margin-inline: 0; }
+  .rn-corner { top: auto; bottom: 16px; }   /* the notes of an update stand where Bit's cards do */
+  .bm-card:not(.is-face), .rn-corner { --card-from: 14px; transform-origin: bottom center; }
   .bm-card.is-open, .bm-card.is-poll { width: auto; }
   .bm-card.is-face { left: auto; width: 60px; }
-  .bm-head { flex-wrap: wrap; }
+  .bm-head:has(> .bm-x) { flex-wrap: wrap; }   /* two keys go under the words, one stays beside them */
   .bm-head .bm-words { flex-basis: calc(100% - 80px); }
   .bm-head .bm-go { margin-left: auto; }
   .bm-card.is-news .bm-head { flex-wrap: nowrap; padding: 14px 6px 0 14px; }   /* Bit, the words and the cross on one row */
@@ -205,71 +266,5 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .bm-scrim, .rn-corner
   .bm-card.is-news .bm-foot { padding: 12px 14px 14px; }
   .bm-card.is-news .bm-go { flex: 1 1 auto; }
   /* Over the dock (PhoneView/PhoneViewDock.css lifts it), a tall card still ends under the top of the screen. */
-  .is-phone .bm-card:not(.is-face) { max-height: calc(calc(100vh * var(--xe-vp, 1)) - var(--ph-dock-h, 64px) - var(--ph-bottom-lift, 0px) - 28px); }
-}
-
-/* ── The stage ─────────────────────────────────────────────────── */
-.bm-stage {
-  --u: min(calc(calc(100vw * var(--xe-vp, 1)) / 1600), calc(calc(100vh * var(--xe-vp, 1)) / 900)); --uf: min(calc(calc(100vw * var(--xe-vu, 1)) / 1600), calc(calc(100vh * var(--xe-vu, 1)) / 900));
-  position: fixed;
-  inset: 0;
-  z-index: 5400;
-  display: flex;
-  flex-direction: column;
-  background: var(--wn-lavender);   /* Bit is yellow: on yellow paper only its eyes were left */
-  color: var(--wn-ink);
-}
-.bm-stage-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); column-gap: calc(64 * var(--u)); }
-.bm-stage-main.is-text { grid-template-columns: minmax(0, 1fr); }
-.bm-stage-left { min-height: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(72 * var(--u)) 0 0 calc(96 * var(--u)); }
-/* Words only: they take the page and Bit stands beside them, big enough to hold it. */
-.bm-stage-main.is-text .bm-stage-left { flex-direction: row; align-items: center; gap: calc(64 * var(--u)); padding: 0 calc(96 * var(--u)); }
-.bm-stage-main.is-text .bm-stage-words { flex: 1 1 0; min-width: 0; }
-.bm-stage-main.is-text .bm-stage-text { font-size: max(20px, calc(42 * var(--uf, var(--u)))); }
-.bm-stage-main.is-text .bm-stage-bit { width: calc(468 * var(--u)); height: calc(442 * var(--u)); }
-/* A long text scrolls here, on a wide short screen most of all: nothing is cut. */
-.bm-stage-words { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--wn-ink) transparent; }
-.bm-stage-title { margin: 0; font: 900 calc(124 * var(--uf, var(--u))) / 0.92 var(--wn-display); }
-.bm-stage-text { margin: calc(24 * var(--u)) 0 0; max-width: 28em; font: 500 max(18px, calc(30 * var(--uf, var(--u)))) / 1.3 var(--wn-body); }
-.bm-stage-bit { flex: none; width: calc(288 * var(--u)); height: calc(272 * var(--u)); filter: drop-shadow(calc(8 * var(--u)) calc(8 * var(--u)) 0 var(--wn-ink)); }
-.bm-stage-media {
-  align-self: stretch;
-  min-height: 0;
-  margin-top: calc(72 * var(--u));
-  overflow: hidden;
-  border: 4px solid var(--wn-ink);
-  border-right: 0;
-  border-bottom: 0;
-  border-radius: 10px 0 0 0;
-  background: var(--wn-ink);
-}
-.bm-stage-media img, .bm-stage-media video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 38% center; }
-.bm-stage-band {
-  flex: none;
-  min-height: max(68px, calc(96 * var(--u)));
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 16px;
-  padding: 0 calc(40 * var(--u));
-  background: var(--wn-ink);
-}
-.bm-stage-later,
-.bm-stage-go { min-height: max(48px, calc(60 * var(--u))); border: 0; border-radius: 6px; cursor: pointer; }
-.bm-stage-later { padding: 0 16px; background: transparent; color: var(--wn-text-2); font: 600 max(18px, calc(22 * var(--uf, var(--u)))) / 1 var(--wn-body); }
-.bm-stage-go { padding: 0 calc(30 * var(--u)); min-width: 120px; background: var(--wn-main); color: var(--wn-ink); font: 800 max(20px, calc(26 * var(--uf, var(--u)))) / 1 var(--wn-display); }
-
-/* Portrait or a phone: one column, the words first. */
-@media (max-aspect-ratio: 1 / 1) {
-  .bm-stage { --u: calc(calc(100vw * var(--xe-vp, 1)) / 800); --uf: calc(calc(100vw * var(--xe-vu, 1)) / 800); }
-  .bm-stage-main { display: flex; flex-direction: column; overflow: auto; }
-  .bm-stage-left, .bm-stage-main.is-text .bm-stage-left { flex: none; flex-direction: column; align-items: stretch; padding: 32px 24px 16px; gap: 16px; }
-  .bm-stage-main.is-text .bm-stage-left { flex: 1; justify-content: center; }
-  .bm-stage-main.is-text .bm-stage-words { flex: 0 1 auto; }
-  .bm-stage-title { font-size: clamp(44px, calc(14vw * var(--xe-vu, 1)), 96px); }
-  .bm-stage-bit { width: 136px; height: 128px; }
-  .bm-stage-main.is-text .bm-stage-bit { width: 212px; height: 200px; }
-  .bm-stage-media { flex: none; margin: auto 0 0 24px; aspect-ratio: 16 / 10; }   /* on the band, as on a monitor */
-  .bm-stage-band { padding: 0 16px; }
-  .bm-stage-go { flex: 1; padding: 0 16px; }
+  .is-phone .rn-corner, .is-phone .bm-card:not(.is-face) { max-height: calc(calc(100vh * var(--xe-vp, 1)) - var(--ph-dock-h, 64px) - var(--ph-bottom-lift, 0px) - 28px); }
 }

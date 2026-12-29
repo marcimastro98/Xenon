@@ -8,13 +8,13 @@
 // title has them, BM_LANGS=it,en some languages, BM_ENGINE=webkit the macOS and Linux engine, BM_STYLE=glass|retro|comic not Liquid.
 
 import fs from 'node:fs';
-import http from 'node:http';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPlaywright } from '../toast-gallery/shoot.mjs';
-import { askFlows } from './ask-flows.mjs'; import { deskFlows } from './desk-flows.mjs'; import { newsFlows } from './news-flows.mjs';
+import { askFlows } from './ask-flows.mjs'; import { deskFlows } from './desk-flows.mjs'; import { startStatic } from './static-app.mjs';
+import { newsFlows } from './news-flows.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..', 'server');
@@ -39,11 +39,6 @@ const BOOT_MS = 3000;
 const SETTLE_MS = 350;
 const DAY = 24 * 3600 * 1000;
 
-const MIME = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json',
-  '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ico': 'image/x-icon',
-};
-
 const PICTURE = fs.readFileSync(path.join(ROOT, 'assets', 'tile-previews', 'agenda.webp'));
 const IMG = 'https://assets.xenon-app.com/community/messages/check.webp';
 const LONG = 'The Deck can now hold a whole profile for each app you use, and it changes by itself when you move to that app. '
@@ -58,21 +53,6 @@ const MESSAGES = {
   words: { kind: 'hub', where: 'stage', title: 'Thank you', line: 'A year of Xenon.', body: 'A year ago Xenon was one tile on one screen. Thank you for being here.' },
 };
 
-function startStatic() {
-  const server = http.createServer((req, res) => {
-    const p = new URL(req.url, 'http://x').pathname;
-    const rel = p === '/' ? 'index.html' : decodeURIComponent(p).replace(/^\/+/, '');
-    const file = path.resolve(ROOT, rel);
-    if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }
-    fs.readFile(file, (err, data) => {
-      if (err) { res.writeHead(404); res.end(); return; }
-      res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
-      res.end(data);
-    });
-  });
-  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
-}
-
 function newWorld(over = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bit-messages-check-'));
   const world = {
@@ -84,8 +64,11 @@ function newWorld(over = {}) {
   return world;
 }
 
+// The app files the story of the year by itself between two dates (js/year-story/year.js): left in, it would
+// come before the message a flow is about, on those days only.
+const withoutYear = (body) => ({ ...body, messages: (body.messages || []).filter((m) => m.kind !== 'year') });
 const INBOX_POSTS = {
-  '/bit/messages/file': (w, b) => w.inbox.post(b),
+  '/bit/messages/file': (w, b) => w.inbox.post(withoutYear(b)),
   '/bit/messages/import': (w, b) => w.inbox.importLetters(b),
   '/bit/messages/shown': (w, b) => w.inbox.shown(b.id),
   '/bit/messages/read': (w, b) => w.inbox.read(b.id, b.answer),
@@ -502,7 +485,7 @@ async function runList(browser, base, sizes, flows) {
 
 async function run() {
   fs.mkdirSync(OUT, { recursive: true });
-  const server = await startStatic();
+  const server = await startStatic(ROOT);
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await loadPlaywright()[process.env.BM_ENGINE || 'chromium'].launch({ headless: true });
   const only = process.env.BM_ONLY || '';

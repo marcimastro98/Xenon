@@ -203,6 +203,7 @@
 .is-phone body { --ph-bottom-lift: 0px; }
 .is-phone body.xe-has-ticker.xe-ticker-bottom { --ph-bottom-lift: var(--xe-ticker-h, 34px); }
 .is-phone .bm-card,
+.is-phone .rn-corner,
 .is-phone .discord-invite,
 .is-phone .gc-pill,
 .is-phone .wn-look {

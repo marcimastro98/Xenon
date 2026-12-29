@@ -1,0 +1,66 @@
+/* The stage of Bit's big announcements (js/bit-message-card/bit-message-card.js), over the whole screen.
+   This is Xenon speaking: paper and ink, the tokens and fonts of components/WhatsNew, on every theme. */
+.bm-stage {
+  --u: min(calc(calc(100vw * var(--xe-vp, 1)) / 1600), calc(calc(100vh * var(--xe-vp, 1)) / 900)); --uf: min(calc(calc(100vw * var(--xe-vu, 1)) / 1600), calc(calc(100vh * var(--xe-vu, 1)) / 900));
+  position: fixed;
+  inset: 0;
+  z-index: 5400;
+  display: flex;
+  flex-direction: column;
+  background: var(--wn-lavender);   /* Bit is yellow: on yellow paper only its eyes were left */
+  color: var(--wn-ink);
+}
+.bm-stage-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); column-gap: calc(64 * var(--u)); }
+.bm-stage-main.is-text { grid-template-columns: minmax(0, 1fr); }
+.bm-stage-left { min-height: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(72 * var(--u)) 0 0 calc(96 * var(--u)); }
+/* Words only: they take the page and Bit stands beside them, big enough to hold it. */
+.bm-stage-main.is-text .bm-stage-left { flex-direction: row; align-items: center; gap: calc(64 * var(--u)); padding: 0 calc(96 * var(--u)); }
+.bm-stage-main.is-text .bm-stage-words { flex: 1 1 0; min-width: 0; }
+.bm-stage-main.is-text .bm-stage-text { font-size: max(20px, calc(42 * var(--uf, var(--u)))); }
+.bm-stage-main.is-text .bm-stage-bit { width: calc(468 * var(--u)); height: calc(442 * var(--u)); }
+/* A long text scrolls here, on a wide short screen most of all: nothing is cut. */
+.bm-stage-words { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--wn-ink) transparent; }
+.bm-stage-title { margin: 0; font: 900 calc(124 * var(--uf, var(--u))) / 0.92 var(--wn-display); }
+.bm-stage-text { margin: calc(24 * var(--u)) 0 0; max-width: 28em; font: 500 max(18px, calc(30 * var(--uf, var(--u)))) / 1.3 var(--wn-body); }
+.bm-stage-bit { flex: none; width: calc(288 * var(--u)); height: calc(272 * var(--u)); filter: drop-shadow(calc(8 * var(--u)) calc(8 * var(--u)) 0 var(--wn-ink)); }
+.bm-stage-media {
+  align-self: stretch;
+  min-height: 0;
+  margin-top: calc(72 * var(--u));
+  overflow: hidden;
+  border: 4px solid var(--wn-ink);
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 10px 0 0 0;
+  background: var(--wn-ink);
+}
+.bm-stage-media img, .bm-stage-media video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 38% center; }
+.bm-stage-band {
+  flex: none;
+  min-height: max(68px, calc(96 * var(--u)));
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 0 calc(40 * var(--u));
+  background: var(--wn-ink);
+}
+.bm-stage-later,
+.bm-stage-go { min-height: max(48px, calc(60 * var(--u))); border: 0; border-radius: 6px; cursor: pointer; }
+.bm-stage-later { padding: 0 16px; background: transparent; color: var(--wn-text-2); font: 600 max(18px, calc(22 * var(--uf, var(--u)))) / 1 var(--wn-body); }
+.bm-stage-go { padding: 0 calc(30 * var(--u)); min-width: 120px; background: var(--wn-main); color: var(--wn-ink); font: 800 max(20px, calc(26 * var(--uf, var(--u)))) / 1 var(--wn-display); }
+
+/* Portrait or a phone: one column, the words first. */
+@media (max-aspect-ratio: 1 / 1) {
+  .bm-stage { --u: calc(calc(100vw * var(--xe-vp, 1)) / 800); --uf: calc(calc(100vw * var(--xe-vu, 1)) / 800); }
+  .bm-stage-main { display: flex; flex-direction: column; overflow: auto; }
+  .bm-stage-left, .bm-stage-main.is-text .bm-stage-left { flex: none; flex-direction: column; align-items: stretch; padding: 32px 24px 16px; gap: 16px; }
+  .bm-stage-main.is-text .bm-stage-left { flex: 1; justify-content: center; }
+  .bm-stage-main.is-text .bm-stage-words { flex: 0 1 auto; }
+  .bm-stage-title { font-size: clamp(44px, calc(14vw * var(--xe-vu, 1)), 96px); }
+  .bm-stage-bit { width: 136px; height: 128px; }
+  .bm-stage-main.is-text .bm-stage-bit { width: 212px; height: 200px; }
+  .bm-stage-media { flex: none; margin: auto 0 0 24px; aspect-ratio: 16 / 10; }   /* on the band, as on a monitor */
+  .bm-stage-band { padding: 0 16px; }
+  .bm-stage-go { flex: 1; padding: 0 16px; }
+}

@@ -9,7 +9,7 @@
   const PLAIN_MAX = 160;    // a text this short fits the card: nothing to open
   const AGAIN_MS = 2500;    // a picture that failed is asked for again after this
   const {
-    GREETING, el, button, stillNow, faceHome, seat, ask, presence, holdPage,
+    GREETING, el, button, crossKey, stillNow, faceHome, seat, ask, presence, holdPage,
   } = window.BitMessageCardPieces;
   let folded = null;        // the card now waiting as Bit's face
 
@@ -146,9 +146,7 @@
         row.append(button('bm-go', h.tr('rn_ok'), () => { remove(); h.read(); }));
       } else {
         row.append(button('bm-go', h.tr('rn_see'), () => (h.openStage ? h.openStage() : drawOpen())));
-        const close = button('bm-x', '×', () => { remove(); h.read(); });
-        close.setAttribute('aria-label', h.tr('bm_close'));
-        row.append(close);
+        row.append(crossKey(h.tr('bm_close'), () => { remove(); h.read(); }));
       }
       foldLater();
     }
@@ -175,9 +173,7 @@
       root.append(foot);
       letPage = holdPage(root, quiet);
       if (!look.open) return;
-      const cross = button('bm-x', '×', close);
-      cross.setAttribute('aria-label', h.tr('bm_close'));
-      row.append(cross);
+      row.append(crossKey(h.tr('bm_close'), close));
       // News waits for somebody: where it may stay, it folds only after the screen was touched.
       if (look.stays) unseen = presence(() => { unseen = null; foldLater(); });
       else foldLater();

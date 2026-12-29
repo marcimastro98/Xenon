@@ -7,6 +7,7 @@ import path from 'node:path';
 
 const FOLD_MS = 20000;   // FOLD_MS in js/bit-message-card/bit-message-card.js
 const SETTLE_MS = 350;
+const LANG_MS = 10000;
 const now = new Date().toISOString();
 const DROPS = {
   aurora: { id: 'aurora', name: 'Aurora', description: 'A pack about the northern sky.', tier: 'limited', left: 3, total: 50, addedAt: now, main: false },
@@ -127,6 +128,8 @@ export function newsFlows({ newWorld, bootPage, look, card, stage, check, judge,
     const tag = `${size.name}/${lang}/${swept.view}`;
     try {
       if (swept.alerts) await paint(page);
+      // On a busy machine the words arrive after the boot wait; one that never comes still fails below.
+      await page.waitForFunction((l) => document.documentElement.lang.startsWith(l), lang, { timeout: LANG_MS }).catch(() => {});
       const spoken = await page.evaluate(() => document.documentElement.lang);
       check(`${tag} in its language`, spoken.startsWith(lang), spoken);
       await tell(page);

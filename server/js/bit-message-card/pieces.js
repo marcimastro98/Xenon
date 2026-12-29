@@ -19,6 +19,13 @@
     return node;
   }
 
+  /** The key that closes a card; its cross is drawn by the stylesheet, one for every card (BitMessage.css). */
+  function crossKey(label, onClick) {
+    const node = button('bm-x', undefined, onClick);
+    node.setAttribute('aria-label', label);
+    return node;
+  }
+
   function stillNow() {
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch { return false; }
   }
@@ -112,6 +119,6 @@
   }
 
   window.BitMessageCardPieces = {
-    GREETING, el, button, stillNow, faceHome, seat, ask, presence, holdPage,
+    GREETING, el, button, crossKey, stillNow, faceHome, seat, ask, presence, holdPage,
   };
 })();

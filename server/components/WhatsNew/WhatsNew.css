@@ -566,7 +566,7 @@
   border: 1px solid var(--wn-rule-2); border-radius: 6px; background: var(--wn-paper-3); color: var(--wn-text); font: 700 19px / 1 var(--wn-body); }
 .rn-try-go { min-height: 44px; margin-left: auto; padding: 0 18px; border: 2px solid var(--wn-text); border-radius: 6px;
   background: transparent; color: var(--wn-text); font: 700 18px / 1 var(--wn-body); cursor: pointer; }
-.rn-try-go:hover { background: var(--wn-text); color: var(--wn-ink); }
+.rn-try-go:hover { background: var(--wn-text); color: var(--wn-paper); }
 .rn-fix { padding: 16px 0; border-bottom: 1px solid var(--wn-rule); }
 .rn-fix:last-child { border-bottom: 0; }
 .rn-fix b { display: block; font: 700 22px / 1.2 var(--wn-body); }
@@ -583,7 +583,7 @@
 }
 .rn-link { min-height: 44px; min-width: 44px; padding: 0; background: none; border: 0; color: var(--wn-text-2); font: 600 20px / 1 var(--wn-body);
   text-decoration: underline; cursor: pointer; }
-.rn-link:hover { color: #fff; }
+.rn-link:hover { color: var(--wn-text); }
 .rn-main {
   min-height: 56px;
   min-width: 150px;
@@ -595,7 +595,7 @@
   font: 800 24px / 1 var(--wn-display);
   cursor: pointer;
 }
-.rn-card button:focus-visible, .rn-corner button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.rn-card button:focus-visible, .rn-corner button:focus-visible { outline: 3px solid var(--wn-text); outline-offset: 2px; }
 .rn-fail { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 26px 36px 20px; }
 .rn-fail-first { margin: 0; font: 500 24px / 1.35 var(--wn-body); }
 .rn-fail-second { margin: 14px 0 0; font: 400 20px / 1.35 var(--wn-body); color: var(--wn-text-2); }
@@ -639,52 +639,46 @@
   right: 0;
   margin-inline: auto;
   z-index: 5300;
-  width: min(480px, calc(calc(100vw * var(--xe-vp, 1)) - 32px));
+  width: min(440px, calc(calc(100vw * var(--xe-vp, 1)) - 32px));
   max-height: calc(calc(100vh * var(--xe-vp, 1)) - var(--card-top, 16px) - 16px);
-  padding: 12px 14px;
+  padding: 12px 10px 12px 14px;
   display: flex;
   align-items: center;
   gap: 12px;
   overflow: hidden;
-  background: var(--wn-paper-2);
-  color: var(--wn-text);
-  border: 1px solid var(--wn-rule-2);
-  border-radius: 10px;
+  color: var(--wn-text);   /* its glass is the one of Bit's card (components/BitMessage) */
 }
 .rn-corner-bit { flex: none; width: 76px; height: 72px; margin: -8px -6px; }
 .rn-corner-words { flex: 1; min-width: 0; }
-.rn-corner-title { font: 800 21px / 1.15 var(--wn-display); }
-.rn-corner-line { margin-top: 2px; font: 400 15px / 1.3 var(--wn-body); color: var(--wn-text-2); }
-.rn-corner-go {
-  flex: none;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--wn-main);
-  color: var(--wn-main-ink);
-  font: 700 16px / 1 var(--wn-body);
-  cursor: pointer;
-}
-.rn-corner-major { background: var(--wn-main); color: var(--wn-ink); border: 3px solid var(--wn-ink); }
+.rn-corner-title { font-size: 15px; font-weight: 650; line-height: 1.25; }
+.rn-corner-line { margin-top: 2px; font-size: 13px; font-weight: 500; line-height: 1.38; color: var(--wn-text-2); text-wrap: pretty; }
+/* 36px to the eye, 44 to a finger, as on Bit's card: the clear border is part of the key. */
+.rn-corner-go { flex: none; min-height: 44px; padding: 0 14px; border: 4px solid transparent; border-radius: 14px;
+  background: var(--wn-main) padding-box; color: var(--wn-main-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.rn-corner-major { --wn-text: var(--wn-ink); background: var(--wn-main); color: var(--wn-ink); border: 3px solid var(--wn-ink); border-radius: 22px; }
 .rn-corner-major .rn-corner-line { color: var(--wn-ink); }
-.rn-corner-major .rn-corner-go { background: var(--wn-ink); color: #fff; }
-.rn-corner.is-open { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 10px 0 0; }
+.rn-corner-major .rn-corner-go { background: var(--wn-ink) padding-box; color: #fff; }
+.rn-corner.is-open { width: min(480px, calc(calc(100vw * var(--xe-vp, 1)) - 32px)); flex-direction: column; align-items: stretch; gap: 0; padding: 10px 0 0; }
 .rn-corner-top { flex: none; display: flex; align-items: center; gap: 12px; padding: 4px 18px 4px 14px; }
+.rn-corner.is-open .rn-corner-title { font-size: 18px; }
+.rn-corner.is-open .rn-corner-line { font-size: 15px; }
+.rn-corner:not(.rn-corner-major) :is(b, span, p, div, button) { font-family: inherit; }   /* the theme's, as on Bit's card */
 .rn-corner .rn-rows { padding: 0 18px; }
 .rn-corner .rn-fix { padding: 10px 0; }
-.rn-corner .rn-fix b { font-size: 16px; }
-.rn-corner .rn-fix span { margin-top: 2px; font-size: 15px; line-height: 1.3; }
+.rn-corner .rn-fix b { font-size: 15px; }
+.rn-corner :is(.rn-fix span, .rn-new-line) { margin-top: 2px; font-size: 15px; line-height: 1.3; }
 .rn-corner .rn-new { padding: 10px 0; }
-.rn-corner .rn-new-name { font-size: 21px; }
-.rn-corner .rn-new-line { margin-top: 4px; font-size: 15px; }
-.rn-corner .rn-key { min-width: 38px; height: 38px; font-size: 16px; }
+.rn-corner .rn-new-name { font-size: 15px; font-weight: 700; line-height: 1.2; }
+.rn-corner .rn-key { min-width: 38px; height: 38px; border-radius: 10px; font-size: 15px; }
+.rn-corner .rn-try-label { font-size: 15px; }
+.rn-corner .rn-try-go { border-radius: 10px; font-size: 16px; }
 .rn-corner .rn-fail { padding: 6px 18px 12px; }
-.rn-corner .rn-fail-first { font-size: 16px; }
-.rn-corner .rn-fail-second { margin-top: 8px; font-size: 15px; }
+.rn-corner .rn-fail-first { font-size: 15px; }
+.rn-corner .rn-fail-second, .rn-corner .rn-fail-why { margin-top: 8px; font-size: 15px; }
 .rn-corner .rn-foot { padding: 8px 18px 16px; }
-.rn-corner .rn-link { font-size: 15px; }
-.rn-corner .rn-main { min-height: 44px; min-width: 90px; padding: 0 16px; font: 700 16px / 1 var(--wn-body); }
+.rn-corner .rn-foot > .rn-main { margin-left: auto; }   /* on the right on a row of its own too */
+.rn-corner .rn-link { border-radius: 10px; font-size: 15px; }
+.rn-corner .rn-main { min-height: 44px; min-width: 90px; padding: 0 16px; border-radius: 10px; font-size: 16px; font-weight: 700; }
 
 /* ── Trying the new look (js/look/look-trial.js) ───────────────────────────── */
 /* On the person's own dashboard, which stays usable: the glass of the first question, whatever

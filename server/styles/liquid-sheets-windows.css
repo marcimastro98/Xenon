@@ -81,8 +81,8 @@
   --control-bg: var(--sheet-well); --hover-bg: var(--sheet-well-hover);
 }
 /* The head of the notes keeps its colour: colour is Bit's. */
-:root[data-style="liquid"] .rn-main { min-height: 48px; min-width: 120px; font: 700 18px / 1 var(--wn-body); }
-:root[data-style="liquid"] .rn-link { padding-inline: 10px; margin-left: -10px; border-radius: 10px; font: 600 16px / 1 var(--wn-body); text-decoration: none; }
+:root[data-style="liquid"] .rn-card .rn-main { min-height: 48px; min-width: 120px; font: 700 18px / 1 var(--wn-body); }
+:root[data-style="liquid"] .rn-link { padding-inline: 10px; margin-left: -10px; border-radius: 10px; font-size: 16px; text-decoration: none; }
 :root[data-style="liquid"] .rn-link:hover { background: var(--sheet-well-hover); color: var(--sheet-text); }
 :root[data-style="liquid"] :is(.rn-card, .rn-corner) button:focus-visible { outline: 2px solid var(--sheet-text); }
 

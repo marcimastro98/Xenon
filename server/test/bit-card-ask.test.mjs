@@ -108,3 +108,15 @@ test('cards at the top hang under the bar, so the clock stays in sight', () => {
   assert.match(card, /top: var\(--card-top, 16px\);/);
   assert.match(read('components', 'WhatsNew', 'WhatsNew.css'), /top: var\(--card-top, 16px\);/);
 });
+
+// It was one dark slab with a font of its own on every style but Liquid, on a light theme too.
+test('the card takes its colours, its glass and its font from the theme, like a notification', () => {
+  const card = read('components', 'BitMessage', 'BitMessage.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(card, /--wn-text: var\(--text\);/);
+  assert.match(card, /--wn-main: var\(--accent\);/);
+  assert.match(card, /background: linear-gradient\(rgba\(var\(--panel-rgb\), var\(--card-fill\)\) 0 0\), var\(--floating-ui-bg\);/);
+  assert.doesNotMatch(card, /var\(--wn-(?:display|body|paper-2)\)/, 'nothing of the stage: its font, its dark paper');
+  const radius = (text, at) => /border-radius: (\d+)px/.exec(text.slice(text.indexOf(at)))[1];
+  assert.equal(radius(card, '.bm-card:not(.is-face),'), radius(read('components', 'Toast', 'Toast.css'), '\n.xtoast {'), 'the same shape');
+  assert.match(read('components', 'ScreenAlerts', 'ScreenAlerts.css'), /\.xisland-skin--pill,\nhtml\[data-screen-alerts\] :is\(\.bm-card/, 'dense where nothing blurs behind it');
+});
