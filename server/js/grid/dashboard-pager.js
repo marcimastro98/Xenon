@@ -28,8 +28,8 @@
   }
 
   // Direction to page from a wheel event: +1 next, -1 previous, 0 do nothing.
-  // Only a clear horizontal intent pages — plain vertical wheel is left to the
-  // inner panels so we never hijack normal scrolling.
+  // Only a clear horizontal intent pages here: a plain vertical wheel belongs to the
+  // inner panels, except where js/grid/pager-gestures.js finds nothing to scroll.
   function shouldPageOnWheel(ev) {
     const horizontal = Math.abs(ev.deltaX) >= WHEEL_THRESHOLD ? ev.deltaX : 0;
     const shifted = ev.shiftKey && Math.abs(ev.deltaY) >= WHEEL_THRESHOLD ? ev.deltaY : 0;
@@ -402,10 +402,10 @@
       settle(0);
     }, { passive: true });
 
-    // The background drag-pan and touch swipes the engine also reports as wheel events.
+    // The background drag-pan and wheel, and touch swipes the engine also reports as wheel events.
     const gestures = window.PagerGestures?.bind(viewport, {
       enabled: () => swipeEnabled && !document.body.classList.contains('layout-editing'),
-      interactive: INTERACTIVE, startIndex: () => currentIndex, goFrom,
+      interactive: INTERACTIVE, dots: dotsHost, startIndex: () => currentIndex, goFrom,
       goNearest: () => goToPage(pages[nearestActiveIndex()].id),
     });
     viewport.addEventListener('wheel', (ev) => {

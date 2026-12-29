@@ -3207,7 +3207,7 @@ module.exports = {
   settings_auto_open: 'Abrir o painel no navegador',
   settings_auto_open_hint: 'Abre esta página no navegador quando o PC arranca',
   settings_swipe_nav: 'Deslizar para mudar de página',
-  settings_swipe_nav_hint: 'Desliza entre as páginas',
+  settings_swipe_nav_hint: 'Deslize ou arraste. Também com a roda: no fundo, nos pontos ou com Shift.',
   settings_swipe_home: 'Deslizar para cima para o ambiente de trabalho',
   settings_native_zoom: 'Escala da interface',
   settings_native_zoom_note: 'Amplia todo o dashboard, seja qual for a escala do sistema: quanto maior, menos cabe. Também a deslocar com Ctrl premido. Só para um widget: Editar o painel e depois Aa.',

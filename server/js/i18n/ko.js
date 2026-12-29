@@ -3240,7 +3240,7 @@ module.exports = {
   settings_auto_open: '브라우저에서 대시보드 열기',
   settings_auto_open_hint: 'PC를 켜면 브라우저에서 이 페이지를 엽니다',
   settings_swipe_nav: '스와이프로 페이지 전환',
-  settings_swipe_nav_hint: '손가락으로 페이지를 넘깁니다',
+  settings_swipe_nav_hint: '밀거나 끌어서 넘깁니다. 휠은 배경이나 점 위에서, 또는 Shift와 함께.',
   settings_swipe_home: '위로 스와이프하여 바탕 화면으로',
   settings_native_zoom: '인터페이스 배율',
   settings_native_zoom_note: '시스템 배율과 상관없이 대시보드 전체를 키웁니다. 클수록 들어가는 내용이 줄어듭니다. Ctrl을 누른 채 스크롤해도 됩니다. 위젯 하나만 바꾸려면 대시보드 편집 → Aa.',

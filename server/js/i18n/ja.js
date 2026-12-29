@@ -3240,7 +3240,7 @@ module.exports = {
   settings_auto_open: 'ブラウザでダッシュボードを開く',
   settings_auto_open_hint: 'PC の起動時にこのページをブラウザーで開きます',
   settings_swipe_nav: 'スワイプでページを切り替え',
-  settings_swipe_nav_hint: '指でページを切り替えます',
+  settings_swipe_nav_hint: 'スワイプやドラッグで切り替え。ホイールは背景やドットの上、またはShiftと一緒に。',
   settings_swipe_home: '上にスワイプしてデスクトップへ',
   settings_native_zoom: 'インターフェースの拡大率',
   settings_native_zoom_note: 'システムの拡大率に関係なくダッシュボード全体を拡大します。大きいほど入る量は減ります。Ctrl を押しながらスクロールしても変えられます。1 つのウィジェットだけなら、ダッシュボードを編集 → Aa。',

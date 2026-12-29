@@ -3208,7 +3208,7 @@ module.exports = {
   settings_auto_open: 'Abrir el panel en el navegador',
   settings_auto_open_hint: 'Abre esta página en el navegador al encender el PC',
   settings_swipe_nav: 'Deslizar para cambiar de página',
-  settings_swipe_nav_hint: 'Desliza entre las páginas',
+  settings_swipe_nav_hint: 'Desliza o arrastra. También con la rueda: en el fondo, los puntos o con Mayús.',
   settings_swipe_home: 'Deslizar hacia arriba para el escritorio',
   settings_native_zoom: 'Escala de la interfaz',
   settings_native_zoom_note: 'Amplía todo el panel, sea cual sea la escala del sistema: cuanto más grande, menos cabe. También manteniendo Ctrl mientras te desplazas. Para un solo widget: Editar el panel y luego Aa.',

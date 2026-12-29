@@ -146,3 +146,38 @@ test('the page tools move, rename, remove and add, and say when a move or a remo
   const first = ctx.window.DashboardPages.tools({ id: 'page-a', position: 0, count: 1 }).children;
   assert.deepEqual(first.map((b) => b.disabled).join(), 'true,true,false,true,false', 'the only page: no move, no removal');
 });
+
+// A plain mouse wheel turns a page only where nothing else wants it.
+const { plainWheel, scrollsUpDown } = require('../js/grid/pager-gestures.js');
+
+const wheel = (deltaY, over = {}) => ({ deltaX: 0, deltaY, deltaMode: 0, shiftKey: false, ctrlKey: false, metaKey: false, ...over });
+
+test('plainWheel reads an unmodified up-or-down wheel, in pixels or in lines', () => {
+  assert.equal(plainWheel(wheel(100)), 100);
+  assert.equal(plainWheel(wheel(-100)), -100);
+  assert.equal(plainWheel(wheel(3, { deltaMode: 1 })), 120);
+});
+
+test('plainWheel leaves Shift, zoom and sideways scrolling to the others', () => {
+  assert.equal(plainWheel(wheel(100, { shiftKey: true })), 0);
+  assert.equal(plainWheel(wheel(100, { ctrlKey: true })), 0);
+  assert.equal(plainWheel(wheel(100, { metaKey: true })), 0);
+  assert.equal(plainWheel(wheel(10, { deltaX: 60 })), 0);
+  // The pager's own listener already pages on this much sideways: never two pages for one event.
+  assert.equal(plainWheel(wheel(100, { deltaX: 30 })), 0);
+  assert.equal(plainWheel(wheel(100, { deltaX: 3 })), 100);
+});
+
+test('scrollsUpDown keeps the wheel for whatever scrolls under the pointer', () => {
+  const root = { scrollHeight: 800, clientHeight: 800, parentElement: null, overflowY: 'visible' };
+  const node = (scrollHeight, overflowY, parentElement = root) => ({ scrollHeight, clientHeight: 800, parentElement, overflowY, ownerDocument: { scrollingElement: root } });
+  root.ownerDocument = { scrollingElement: root };
+  const styleOf = (el) => el;
+  assert.equal(scrollsUpDown(node(800, 'auto'), styleOf), false);
+  assert.equal(scrollsUpDown(node(1200, 'auto'), styleOf), true);
+  assert.equal(scrollsUpDown(node(1200, 'hidden'), styleOf), false);
+  assert.equal(scrollsUpDown(node(800, 'visible', node(1200, 'scroll')), styleOf), true);
+  // A narrow screen: the document itself scrolls, with no overflow of its own set.
+  root.scrollHeight = 1600;
+  assert.equal(scrollsUpDown(node(800, 'visible'), styleOf), true);
+});

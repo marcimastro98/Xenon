@@ -3246,7 +3246,7 @@ module.exports = {
   settings_auto_open: 'Open the dashboard in the browser',
   settings_auto_open_hint: 'Opens this page in your browser when the PC starts',
   settings_swipe_nav: 'Swipe to change page',
-  settings_swipe_nav_hint: 'Swipe between pages',
+  settings_swipe_nav_hint: 'Swipe or drag. The mouse wheel works too: on the background, the page dots, or with Shift.',
   settings_swipe_home: 'Swipe up for the desktop',
   settings_native_zoom: 'Interface scale',
   settings_native_zoom_note: 'Scales the whole dashboard, whatever the system scale: the bigger it is, the less fits. Holding Ctrl while you scroll works too. For one widget only: Edit dashboard, then Aa.',

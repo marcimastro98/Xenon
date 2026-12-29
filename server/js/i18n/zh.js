@@ -3240,7 +3240,7 @@ module.exports = {
   settings_auto_open: '在浏览器中打开仪表板',
   settings_auto_open_hint: '电脑启动时在浏览器中打开此页面',
   settings_swipe_nav: '滑动切换页面',
-  settings_swipe_nav_hint: '用手指滑动切换页面',
+  settings_swipe_nav_hint: '滑动或拖动翻页。滚轮也行：在背景、页面圆点上，或按住 Shift。',
   settings_swipe_home: '上滑返回桌面',
   settings_native_zoom: '界面缩放',
   settings_native_zoom_note: '缩放整个仪表板，与系统缩放无关：越大，显示的内容越少。也可以按住 Ctrl 滚动。只调整一个小组件：编辑仪表板，然后点 Aa。',

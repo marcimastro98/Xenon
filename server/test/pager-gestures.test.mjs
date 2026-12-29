@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { readFileSync } from './browser-source.mjs';
 
 const SRC = readFileSync(new URL('../js/grid/pager-gestures.js', import.meta.url), 'utf8');
+const WHEEL_SRC = readFileSync(new URL('../js/grid/wheel-push.js', import.meta.url), 'utf8');
 
 class Element {
   constructor(opts = {}) { Object.assign(this, { parentElement: null, scrollWidth: 0, clientWidth: 0, own: false, overflowX: 'visible' }, opts); }
@@ -24,13 +25,16 @@ function rig({ enabled = true } = {}) {
   viewport.classList = { add: (c) => classes.add(c), remove: (c) => classes.delete(c) };
   const ctx = {
     Element, window: {}, performance: { now: () => now },
-    getComputedStyle: (el) => ({ overflowX: el.overflowX }),
+    getComputedStyle: (el) => ({ overflowX: el.overflowX, overflowY: el.overflowY }),
   };
   vm.createContext(ctx);
+  vm.runInContext(WHEEL_SRC, ctx);
   vm.runInContext(SRC, ctx);
   const moves = [];
+  const dotListeners = [];
+  const dots = { addEventListener: (type, fn) => { if (type === 'wheel') dotListeners.push(fn); } };
   const pager = {
-    enabled: () => enabled, interactive: '.dashboard-widget', startIndex: () => 0,
+    enabled: () => enabled, interactive: '.dashboard-widget', dots, startIndex: () => 0,
     goFrom: (index, step) => moves.push(['from', index, step]),
     goNearest: () => moves.push(['nearest']),
   };
@@ -38,8 +42,20 @@ function rig({ enabled = true } = {}) {
   const fire = (type, ev) => { ev.type = type; for (const fn of listeners[type] || []) fn(ev); return ev; };
   const tile = new Element({ parentElement: viewport, inWidget: true });
   const at = (x, y = 300) => ({ clientX: x, clientY: y });
+  // A notch of a mouse wheel, as the engine hands it to the listeners of the pager or the dots.
+  const notch = (target, over = {}) => {
+    now += over.after ?? 400;
+    const onDots = target === dots;
+    const ev = {
+      deltaX: 0, deltaY: 100, deltaMode: 0, shiftKey: false, ctrlKey: false, metaKey: false, timeStamp: now,
+      target: onDots ? tile : target, currentTarget: onDots ? dots : viewport, prevented: false,
+      preventDefault() { this.prevented = true; }, ...over,
+    };
+    for (const fn of onDots ? dotListeners : listeners.wheel || []) fn(ev);
+    return ev;
+  };
   return {
-    api, moves, viewport, tile, captured, classes,
+    api, moves, viewport, tile, captured, classes, dots, notch,
     wait: (ms) => { now += ms; },
     down: (x, target = tile) => fire('touchstart', { touches: [at(x)], target }),
     second: (x) => fire('touchstart', { touches: [at(1600), at(x)], target: tile }),
@@ -171,4 +187,44 @@ test('a swipe on a notification takes it off its list and turns no page', () => 
   assert.deepEqual(r.wheel(0, 30), { owned: true, prevented: false }, 'up and down still scrolls the list');
   r.up(1300);
   assert.deepEqual(r.moves, [['from', 0, 0]]);
+});
+
+test('a mouse wheel over the empty background turns one page a notch, either way', () => {
+  const r = rig();
+  assert.equal(r.notch(r.viewport).prevented, true);
+  r.notch(r.viewport, { deltaY: -100 });
+  assert.deepEqual(r.moves, [['from', 0, 1], ['from', 0, -1]]);
+});
+
+test('notches in quick succession are one push, and turn one page', () => {
+  const r = rig();
+  r.notch(r.viewport);
+  r.notch(r.viewport, { after: 50 });
+  r.notch(r.viewport, { after: 50 });
+  assert.deepEqual(r.moves, [['from', 0, 1]]);
+});
+
+test('over a widget, a scrolling list or while editing, the wheel turns nothing', () => {
+  const r = rig();
+  assert.equal(r.notch(r.tile).prevented, false);
+  const list = new Element({ parentElement: r.viewport, scrollHeight: 900, clientHeight: 300, overflowY: 'auto' });
+  r.notch(new Element({ parentElement: list }));
+  assert.deepEqual(r.moves, []);
+  const editing = rig({ enabled: false });
+  editing.notch(editing.viewport);
+  editing.notch(editing.dots);
+  assert.deepEqual(editing.moves, []);
+});
+
+test('the wheel over the page dots turns the page, though the dots are buttons', () => {
+  const r = rig();
+  r.notch(r.dots);
+  assert.deepEqual(r.moves, [['from', 0, 1]]);
+});
+
+test('the wheel events of a finger on the background never turn a page as a mouse wheel', () => {
+  const r = rig();
+  r.down(500, r.viewport);
+  r.notch(r.viewport, { after: 0 });
+  assert.deepEqual(r.moves, []);
 });

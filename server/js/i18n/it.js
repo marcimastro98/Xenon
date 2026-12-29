@@ -3246,7 +3246,7 @@ module.exports = {
   settings_auto_open: 'Apri la dashboard nel browser',
   settings_auto_open_hint: 'Apre questa pagina nel browser all\'accensione del PC',
   settings_swipe_nav: 'Scorri per cambiare pagina',
-  settings_swipe_nav_hint: 'Scorri col dito tra le pagine',
+  settings_swipe_nav_hint: 'Scorri o trascina. Anche con la rotella: sullo sfondo, sui pallini o con Maiusc.',
   settings_swipe_home: 'Scorri in alto per il desktop',
   settings_native_zoom: 'Scala interfaccia',
   settings_native_zoom_note: 'Ingrandisce tutta la dashboard, a prescindere dalla scala del sistema: più è grande, meno ci sta. Anche con Ctrl mentre scorri. Per un solo widget: Modifica dashboard, poi Aa.',

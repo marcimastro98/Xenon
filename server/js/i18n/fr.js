@@ -3199,7 +3199,7 @@ module.exports = {
   settings_auto_open: 'Ouvrir le tableau de bord dans le navigateur',
   settings_auto_open_hint: 'Ouvre cette page dans le navigateur au démarrage du PC',
   settings_swipe_nav: 'Balayer pour changer de page',
-  settings_swipe_nav_hint: 'Glissez entre les pages',
+  settings_swipe_nav_hint: 'Balayez ou glissez. La molette aussi : sur le fond, les points ou avec Maj.',
   settings_swipe_home: 'Balayer vers le haut pour le bureau',
   settings_native_zoom: 'Échelle de l’interface',
   settings_native_zoom_note: 'Agrandit tout le tableau de bord, quelle que soit l\'échelle du système : plus c\'est grand, moins il y a de place. Faire défiler en maintenant Ctrl fonctionne aussi. Pour un seul widget : Modifier le tableau de bord, puis Aa.',

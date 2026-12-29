@@ -1,6 +1,6 @@
-// Drags on the dashboard pager (js/grid/dashboard-pager.js): a mouse or pen dragging the page
-// background pans it, and a touch swipe is judged by the finger where the engine also reports
-// it as wheel events.
+// Gestures on the dashboard pager (js/grid/dashboard-pager.js): a mouse or pen dragging the page
+// background pans it, a mouse wheel over the background or the page dots turns the page, and a
+// touch swipe is judged by the finger where the engine also reports it as wheel events.
 //
 // WebKitGTK (the Linux app) sends a touch drag to the page as wheel events as well. The ones
 // sent during the drag follow the finger, but the one sent as the finger lifts carries the
@@ -16,6 +16,8 @@
   const TOUCH_QUIET_MS = 300; // a wheel event this soon after the lift still belongs to the touch
   const SWIPE_PX = 60;        // sideways travel that turns the page; less goes back
   const FLING_PX = 400;       // a wheel step this large is the lift-off momentum, never a drag step
+  const SIDEWAYS_PX = 24;     // this much sideways is the pager's own reading of the event
+  const LINE_PX = 40;         // a wheel that reports lines says 3 a notch
   // A touch that starts on these drags something of its own (a slider, a field): never a page swipe.
   const OWN_DRAG = 'input, select, textarea, [contenteditable], [draggable="true"]';
 
@@ -46,7 +48,42 @@
     return !!target.closest(OWN_DRAG) || inSidewaysScroller(target, viewport);
   }
 
-  // pager: { enabled(), interactive, startIndex(), goFrom(index, step), goNearest() }.
+  // How far a plain mouse wheel turned, in pixels; 0 when the event belongs to someone else:
+  // Shift is the pager's own way, Ctrl zooms, sideways is a trackpad.
+  function plainWheel(ev) {
+    if (ev.shiftKey || ev.ctrlKey || ev.metaKey) return 0;
+    const sideways = Math.abs(ev.deltaX);
+    if (sideways >= SIDEWAYS_PX || Math.abs(ev.deltaY) <= sideways) return 0;
+    return ev.deltaMode ? ev.deltaY * LINE_PX : ev.deltaY;
+  }
+
+  // Something from `el` up scrolls up and down, the document too on a narrow screen.
+  function scrollsUpDown(el, styleOf = getComputedStyle) {
+    for (let n = el; n; n = n.parentElement) {
+      if (n.scrollHeight <= n.clientHeight + 1) continue;
+      const overflow = styleOf(n).overflowY;
+      if (/auto|scroll/.test(overflow)) return true;
+      if (n === n.ownerDocument?.scrollingElement && !/hidden|clip/.test(overflow)) return true;
+    }
+    return false;
+  }
+
+  // The wheel turns a page only where it has nothing else to do: a page's empty background, with
+  // nothing under the pointer to scroll, and the page dots.
+  function bindWheel(viewport, pager, ownsWheel) {
+    const turn = (ev) => {
+      const by = plainWheel(ev);
+      if (!by || !pager.enabled() || ownsWheel(ev)) return;
+      if (ev.currentTarget === viewport && (ev.target.closest(pager.interactive) || scrollsUpDown(ev.target))) return;
+      ev.preventDefault();
+      const step = window.WheelPush.shared.turn(by, ev.timeStamp);
+      if (step) pager.goFrom(pager.startIndex(), step);
+    };
+    viewport.addEventListener('wheel', turn, { passive: false });
+    pager.dots?.addEventListener('wheel', turn, { passive: false });
+  }
+
+  // pager: { enabled(), interactive, dots, startIndex(), goFrom(index, step), goNearest() }.
   // Returns { ownsWheel(ev) }, which the pager's wheel listener asks first, and { panning() }: a page
   // held still under the mouse is not at rest, and parking the others then would blank them in view.
   function bind(viewport, pager) {
@@ -105,9 +142,10 @@
     viewport.addEventListener('pointerup', endPan);
     viewport.addEventListener('pointercancel', endPan);
 
+    bindWheel(viewport, pager, ownsWheel);
     return { ownsWheel, panning: () => !!pan?.held };
   }
 
   if (typeof window !== 'undefined') window.PagerGestures = { bind };
-  if (typeof module !== 'undefined' && module.exports) module.exports = { bind, swipeStep, isFling, TOUCH_QUIET_MS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { bind, swipeStep, isFling, plainWheel, scrollsUpDown, TOUCH_QUIET_MS };
 })();

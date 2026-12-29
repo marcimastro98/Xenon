@@ -15,4 +15,11 @@ const HONEYCOMB = {
   body: 'A dashboard page can be drawn as a honeycomb: hexagons that interlock and fill the screen, each with one thing at a glance (CPU, GPU, RAM, music, clock, weather, timer, volume, next event) and an edge that fills up with its value; it turns amber when a part of the PC runs hot. Any other widget on the page gets a hexagon with its icon. A tap opens the whole widget, the cross, a tap beside it or Esc closes it; music and volume also have their key right in the hexagon. How to make one: Edit dashboard, Arrange, the last drawing; or ask Bit (honeycomb_page). While editing: drag a hexagon onto another and they change places, the cross takes one away, the + adds one, Undo takes a step back. The tiles under it keep their places: any other drawing in Arrange gives them back. On the PC desktop it is a widget of its own called Honeycomb: Xenon menu, Widgets, Add; its screen there has a switch for each hexagon, so it can also be a single one. In Xenon Maker a page has Honeycomb beside Tiles, and a ready-made one among the starting points; a shared page keeps it.',
 };
 
-module.exports = { EDIT_DASHBOARD, HONEYCOMB };
+const PAGES = {
+  id: 'pages',
+  title: 'Changing page: swipe, drag, mouse wheel, keys and dots',
+  keywords: ['change page', 'change pages', 'next page', 'switch page', 'between pages', 'cambiare pagina', 'cambio pagina', 'pagina successiva', 'tra le pagine', 'scroll wheel', 'mouse wheel', 'rotella', 'swipe', 'scorrere', 'trackpad', 'arrow keys', 'frecce'],
+  body: 'Pages sit side by side, and there are several ways from one to the next, all free and without Bit: swipe on a touchscreen or a phone; drag the empty background with the mouse; turn the mouse wheel over the empty background or over the page dots; hold Shift and turn the wheel; slide two fingers sideways on a trackpad; press the left and right arrow keys; tap a dot. Over a widget the wheel scrolls the widget, never the page. The plain wheel on the background and the dots came in Xenon 5.5.1; Shift with the wheel works on earlier versions too. The switch "Swipe to change page" in Settings turns swipe, drag and wheel off; the dots and the arrow keys keep working. No pages yet: Edit dashboard, then + beside the page dots.',
+};
+
+module.exports = { EDIT_DASHBOARD, HONEYCOMB, PAGES };

@@ -3239,7 +3239,7 @@ module.exports = {
   settings_auto_open: 'Dashboard openen in de browser',
   settings_auto_open_hint: 'opent deze pagina in je browser als de pc start',
   settings_swipe_nav: 'Vegen om van pagina te wisselen',
-  settings_swipe_nav_hint: 'veeg tussen pagina\'s',
+  settings_swipe_nav_hint: 'Veeg of sleep. Ook met het muiswiel: op de achtergrond, de puntjes of met Shift.',
   settings_swipe_home: 'Veeg omhoog voor het bureaublad',
   settings_native_zoom: 'Interfaceschaal',
   settings_native_zoom_note: 'Schaalt het hele dashboard, los van de systeemschaal: hoe groter, hoe minder er past. Scrollen met Ctrl ingedrukt werkt ook. Voor één widget: Dashboard bewerken, dan Aa.',

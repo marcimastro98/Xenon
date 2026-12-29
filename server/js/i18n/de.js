@@ -3201,7 +3201,7 @@ module.exports = {
   settings_auto_open: 'Dashboard im Browser öffnen',
   settings_auto_open_hint: 'Öffnet diese Seite beim PC-Start im Browser',
   settings_swipe_nav: 'Wischen zum Seitenwechsel',
-  settings_swipe_nav_hint: 'Zwischen Seiten wischen',
+  settings_swipe_nav_hint: 'Wischen oder ziehen. Auch mit dem Mausrad: Hintergrund, Seitenpunkte oder mit Umschalt.',
   settings_swipe_home: 'Nach oben wischen für den Desktop',
   settings_native_zoom: 'Oberflächenskalierung',
   settings_native_zoom_note: 'Skaliert das ganze Dashboard, unabhängig von der Systemskalierung: Je größer, desto weniger passt hinein. Geht auch mit gedrückter Strg-Taste beim Scrollen. Nur für ein Widget: Dashboard bearbeiten, dann Aa.',
