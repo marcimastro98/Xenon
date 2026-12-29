@@ -8,14 +8,18 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.ThemePalette = api;
 })(typeof window !== 'undefined' ? window : globalThis, function () {
+  // Xenon's green as the logo has it in each tone. The mint washes out as a fill on paper,
+  // so there both of Xenon's own greens become the darker one; a colour a person picked stays.
+  const BRAND = Object.freeze({ dark: '#6ee787', light: '#1f8040' });
+  const OWN_GREENS = Object.freeze([BRAND.dark, '#1ed760']);
   const STOCK = Object.freeze({
     dark: Object.freeze({
       background: '#070808', surface: '#111314', surfaceAlt: '#16191a', controlColor: '#1c2021',
-      text: '#f0f3f1', accent: '#1ed760',
+      text: '#f0f3f1', accent: BRAND.dark,
     }),
     light: Object.freeze({
       background: '#eceff3', surface: '#ffffff', surfaceAlt: '#f4f7fa', controlColor: '#e7ecef',
-      text: '#171d1b', accent: '#1a8f4b',
+      text: '#171d1b', accent: BRAND.light,
     }),
   });
   const STATE = Object.freeze({
@@ -127,7 +131,8 @@
     if (guard) dim = ensureContrast(ensureContrast(dim, surfaceAlt, dimFloor), control, dimFloor);
     const rawLine = optional(s, 'lineColor') || mix(text, surface, tone === 'light' ? 0.78 : 0.76);
     const line = guard ? ensureContrast(rawLine, surface, 3) : rawLine;
-    const accent = normalizeHex(s.accent, STOCK[tone].accent);
+    const chosen = normalizeHex(s.accent, STOCK[tone].accent);
+    const accent = tone === 'light' && OWN_GREENS.includes(chosen) ? BRAND.light : chosen;
     const rawOnAccent = optional(s, 'accentText') || bestText(accent);
     const onAccent = guard ? ensureContrast(rawOnAccent, accent, 4.5) : rawOnAccent;
     // The accent as text or an icon: a bright green fills a button well but can't be read on paper.

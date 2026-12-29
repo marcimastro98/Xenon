@@ -44,8 +44,8 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--dot, var(--green));
-  box-shadow: 0 0 10px color-mix(in srgb, var(--dot, var(--accent)) 55%, transparent);
+  background: var(--dot, var(--muted-text));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--dot, transparent) 55%, transparent);
 }
 
 .upcoming-block {
@@ -114,8 +114,8 @@
 
 .upcoming-dot {
   width: 5px; height: 5px; border-radius: 50%;
-  background: var(--dot, var(--green));
-  box-shadow: 0 0 8px color-mix(in srgb, var(--dot, var(--accent)) 50%, transparent);
+  background: var(--dot, var(--muted-text));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--dot, transparent) 50%, transparent);
 }
 
 .upcoming-name {
@@ -128,7 +128,7 @@
 }
 
 .upcoming-when {
-  color: var(--green);
+  color: var(--muted-text);
   font-size: 10.5px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;

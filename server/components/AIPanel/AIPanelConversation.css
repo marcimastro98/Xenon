@@ -9,7 +9,7 @@
 .bit-say {
   /* --bit-body: the person's own Bit, set by bit-floor.js. */
   --bit-tint: var(--bit-body, var(--bit-action, #6ee787));
-  --bit-fill: color-mix(in oklab, var(--bit-tint) 20%, transparent);
+  --bit-fill: color-mix(in oklab, var(--bit-body, transparent) 20%, transparent);
   /* Bit's colour laid over the same ground as the person's bubble, so it reads on a light theme too. */
   --bit-bubble: linear-gradient(var(--bit-fill) 0 0) var(--control-bg, rgba(255,255,255,.08));
   --ai-reply-indent: 32px; /* the avatar and its gap: notes and rows under a reply line up with its words */

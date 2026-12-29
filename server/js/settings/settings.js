@@ -587,7 +587,7 @@ const BUILTIN_THEMES = Object.freeze([
   }),
   Object.freeze({
     id: 'glass', nameKey: 'settings_style_glass', skin: 'glass',
-    accent: '#1ed760', background: '#070808', text: '#f0f3f1', ...CLASSIC_BACKDROP,
+    accent: '#6ee787', background: '#070808', text: '#f0f3f1', ...CLASSIC_BACKDROP,
   }),
   Object.freeze({ id: 'retro', nameKey: 'settings_style_retro', skin: 'retro', accent: '#f5c518', background: '#050510', text: '#e8f6ff', ...CLASSIC_BACKDROP }),
   // 'comic' is a real skin (themes-comic.css) but deliberately NOT a permanent

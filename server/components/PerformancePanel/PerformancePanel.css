@@ -43,8 +43,8 @@
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--text);
-  background: rgba(var(--accent-rgb), 0.12);
-  border: 1px solid rgba(var(--accent-rgb), 0.32);
+  background: var(--control-bg);
+  border: 1px solid var(--line);
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -52,7 +52,7 @@
 }
 /* Shown on the Overview tab only (network.js); `display: inline-flex` outranks the UA `[hidden]` rule. */
 .sys-optimize-btn[hidden] { display: none; }
-.sys-optimize-btn:hover { background: rgba(var(--accent-rgb), 0.22); }
+.sys-optimize-btn:hover { background: var(--hover-bg); }
 .sys-optimize-btn:active { transform: scale(0.96); }
 .sys-optimize-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
 /* Loading state: the Xenon X pulses where the icon was. */

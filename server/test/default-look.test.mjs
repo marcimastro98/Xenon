@@ -72,15 +72,15 @@ function builtinCard(id) {
   return SETTINGS.slice(at, SETTINGS.indexOf('}),\n', at));
 }
 
-test('Classic gives back every value that used to be the factory default', () => {
+test('Classic gives back the old factory look, in the logo green and with a neutral grid', () => {
   const at = SETTINGS.indexOf('const CLASSIC_BACKDROP = Object.freeze({');
   assert.notEqual(at, -1, 'the old backdrop is gone');
   const backdrop = SETTINGS.slice(at, SETTINGS.indexOf('\n});\n', at));
   for (const line of [`panelAlpha: 0.94`, `style: 'none'`]) assert.ok(backdrop.includes(line), line);
   assert.match(backdrop, /bgAurora: Object\.freeze\(\{ enabled: true/);
-  assert.match(backdrop, /bgGrid: Object\.freeze\(\{ enabled: true, color: '#1ed760'/);
+  assert.match(backdrop, /bgGrid: Object\.freeze\(\{ enabled: true, color: '#8a939b'/);
   const card = builtinCard('glass');
-  for (const line of [`accent: '#1ed760'`, `background: '#070808'`, '...CLASSIC_BACKDROP']) assert.ok(card.includes(line), line);
+  for (const line of [`accent: '#6ee787'`, `background: '#070808'`, '...CLASSIC_BACKDROP']) assert.ok(card.includes(line), line);
 });
 
 test('Pixel Retro stays on the backdrop it was drawn for, not on the new wallpaper', () => {

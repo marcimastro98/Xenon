@@ -7,7 +7,7 @@
 @property --accent {
   syntax: '<color>';
   inherits: true;
-  initial-value: #1ed760;
+  initial-value: #6ee787;
 }
 @property --bg {
   syntax: '<color>';
@@ -18,7 +18,7 @@
 /* ── Design tokens ───────────────────────────────────────── */
 :root {
   --accent: var(--green);
-  --accent-rgb: 30, 215, 96;
+  --accent-rgb: 110, 231, 135;
   --bg: #06080A;
   /* Semantic palette contract. ThemePalette replaces these atomically; all UI
      chrome should consume roles instead of light/dark literal colours. */

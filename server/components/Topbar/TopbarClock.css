@@ -70,14 +70,14 @@
   text-align: center;
 }
 
-/* Accent colon with a soft blink. In steps: a smooth opacity loop repaints the whole
+/* Quiet colon with a soft blink. In steps: a smooth opacity loop repaints the whole
    window at the display's rate for one small glyph, ten changes a second look the same
    (measured at 240 Hz: 229 presents a second down to 22, GPU process time nearly halved). */
 .clock-sep {
   --clock-base: 37px;
   font-size: calc(var(--clock-base) * var(--clock-time-scale, 1));
   font-weight: 300;
-  color: var(--accent);
+  color: var(--muted-text);
   text-shadow: var(--readability-shadow);
   padding: 0 1px;
   margin-bottom: 2px;

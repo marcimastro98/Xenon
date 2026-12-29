@@ -69,7 +69,7 @@
   /* Bit's bubble, the chat's own (AIPanelConversation.css), which this window may not load:
      the person's Bit colour (BitApp, bit-app.js) over the ground of the controls. */
   --bit-tint: var(--bit-body, var(--bit-action, #6ee787));
-  --bit-fill: color-mix(in oklab, var(--bit-tint) 20%, transparent);
+  --bit-fill: color-mix(in oklab, var(--bit-body, transparent) 20%, transparent);
   --bit-bubble: linear-gradient(var(--bit-fill) 0 0) var(--control-bg, rgba(255,255,255,.08));
   --px-tail: polygon(0 0, 100% 0, 100% 100%, 66.67% 100%, 66.67% 66.67%, 33.33% 66.67%, 33.33% 33.33%, 0 33.33%);
   width: min(440px, 100%);

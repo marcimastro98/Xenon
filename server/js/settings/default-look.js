@@ -144,7 +144,7 @@ const LEGACY_SEEDED_GROUPS = Object.freeze({
 });
 
 const SETTINGS_PRESETS = Object.freeze([
-  { id: 'xenon',   nameKey: 'settings_preset_xenon',   accent: '#1ed760', background: '#070808', text: '#f0f3f1' },
+  { id: 'xenon',   nameKey: 'settings_preset_xenon',   accent: '#6ee787', background: '#070808', text: '#f0f3f1' },
   { id: 'ocean',   nameKey: 'settings_preset_ocean',   accent: '#46c7e8', background: '#050a12', text: '#eefaff' },
   { id: 'ember',   nameKey: 'settings_preset_ember',   accent: '#ff8a3d', background: '#100807', text: '#fff4ee' },
   { id: 'violet',  nameKey: 'settings_preset_violet',  accent: '#a78bfa', background: '#090712', text: '#f7f2ff' },
@@ -162,7 +162,7 @@ const SETTINGS_PRESETS = Object.freeze([
 const CLASSIC_BACKDROP = Object.freeze({
   panelAlpha: 0.94,
   bgAurora: Object.freeze({ enabled: true, intensity: 55, speed: 50 }),
-  bgGrid: Object.freeze({ enabled: true, color: '#1ed760', intensity: 45, speed: 50 }),
+  bgGrid: Object.freeze({ enabled: true, color: '#8a939b', intensity: 45, speed: 50 }),
   bgStatic: Object.freeze({ style: 'none', intensity: 70 }),
 });
 

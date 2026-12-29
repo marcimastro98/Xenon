@@ -427,12 +427,12 @@ than the manifest requested):
     // Explicit per-tile role overrides, empty for the global palette:
     overrides: ['accent', 'panel'],
     // Flat legacy aliases remain available:
-    accent: '#1ed760', background: '#070808', text: '#f0f3f1',
+    accent: '#6ee787', background: '#070808', text: '#f0f3f1',
     // Complete, contrast-checked semantic palette:
     palette: {
       background: '#070808', surface: '#111314', surfaceAlt: '#16191a', control: '#1c2021',
       text: '#f0f3f1', muted: '#a6b1ad', dim: '#7f8a86', line: '#46504c',
-      accent: '#1ed760', onAccent: '#111111',
+      accent: '#6ee787', onAccent: '#111111',
       success: '#45d483', onSuccess: '#111111',
       warning: '#f0b84f', onWarning: '#111111',
       danger: '#ff6268', onDanger: '#111111',
@@ -4248,7 +4248,7 @@ window.parent.postMessage({
   op: 'present',
   mode: 'live',
   layout: 'compact',
-  accent: '#1ed760',
+  accent: '#6ee787',
   blocks: [
     { type: 'builtin', value: 'time' },
     { type: 'bars', values: [0.3, 0.8, 0.55, 1, 0.4], animated: true },

@@ -193,3 +193,7 @@
 }
 /* Two classes: in the search window AIPanel.css loads after this sheet. */
 [data-chatf="pane"] :is(.ai-attach-doc-name, .ai-bubble-doc .ai-attach-doc-name) { color: var(--text); }
+
+/* Classic draws every graph in one quiet ink, as Liquid does: the readings tell them apart. */
+:root:not([data-style]) .stat-spark-line { stroke: var(--muted-text); }
+:root:not([data-style]) .stat-spark-glow { display: none; }

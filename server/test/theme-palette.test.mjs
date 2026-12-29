@@ -192,10 +192,10 @@ test('both POW! halves derive to an accessible comic palette on their own tone',
 });
 
 test('the accent as text stays readable on paper and untouched on a dark theme', () => {
-  const light = P.derive({ ...P.STOCK.light, accent: '#1ed760' }, 'light');
+  const light = P.derive({ ...P.STOCK.light, accent: '#46c7e8' }, 'light');
   assert.equal(P.contrast(light.accentInk, light.surface) >= 4.5, true);
   assert.equal(P.contrast(light.accentInk, light.control) >= 4.5, true);
-  assert.equal(light.accent, '#1ed760', 'a filled button keeps the real accent');
+  assert.equal(light.accent, '#46c7e8', 'a filled button keeps the accent the user picked');
   const dark = P.derive({ background: '#070808', text: '#f0f3f1', accent: '#1ed760' }, 'dark');
   assert.equal(dark.accentInk, dark.accent);
   assert.equal(P.cssTokens(light)['--accent-ink'], light.accentInk);
@@ -206,4 +206,19 @@ test('dim text is readable on paper, and keeps its softer floor on a dark theme'
   assert.equal(P.contrast(light.dim, light.surface) >= 4.5, true);
   const dark = P.derive(P.STOCK.dark, 'dark');
   assert.equal(P.contrast(dark.dim, dark.surface) >= 3, true);
+});
+
+test('Xenon’s own green turns into the logo’s darker green on paper, with white on it', () => {
+  for (const accent of ['#6ee787', '#1ed760', '#6EE787']) {
+    const light = P.derive({ ...P.STOCK.light, accent }, 'light');
+    assert.equal(light.accent, '#1f8040', accent);
+    assert.equal(light.onAccent, '#ffffff', accent);
+    assert.equal(P.cssTokens(light)['--accent'], '#1f8040', accent);
+    assert.equal(P.derive({ ...P.STOCK.dark, accent }, 'dark').accent, accent.toLowerCase(), 'dark keeps the mint');
+  }
+});
+
+test('the stock accent is the logo’s green in both tones', () => {
+  assert.equal(P.STOCK.dark.accent, '#6ee787');
+  assert.equal(P.STOCK.light.accent, '#1f8040');
 });

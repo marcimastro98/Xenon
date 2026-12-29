@@ -34,10 +34,6 @@ body.has-user-bg .user-bg-layer video:not([hidden]) { opacity: 1; }
 .shell { position: relative; z-index: 1; }
 
 /* ── Accent-aware overrides ───────────────────────────────── */
-.qbtn-settings,
-.qbtn-focus,
-.qbtn-apps { color: var(--green); }
-
 .status-dot-inline {
   background: var(--green);
   box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.5);

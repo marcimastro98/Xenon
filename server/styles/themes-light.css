@@ -20,6 +20,8 @@
    --lt-track   : inset track / progress background
    --lt-hover   : subtle hover wash on white */
 :root[data-appearance="light"] {
+  --bit-action: #1f8040;
+  --bit-action-ink: #ffffff;
   --lt-border: var(--line);
   --lt-divider: var(--divider);
   --lt-track: var(--control-bg);
@@ -254,3 +256,7 @@
   border-color: var(--lt-border);
   color: var(--lt-strong);
 }
+
+/* The phone's bottom bar is drawn dark; Liquid paints its own. */
+:root[data-appearance="light"]:not([data-style="liquid"]) .ph-dock { background: rgba(var(--surface-rgb), 0.92); }
+:root[data-appearance="light"]:not([data-style="liquid"]) .ph-btn:not(.ph-btn-action) { border-color: var(--line); background: var(--control-bg); }
