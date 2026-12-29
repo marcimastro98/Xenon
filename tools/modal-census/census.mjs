@@ -61,7 +61,7 @@ export const TARGETS = {
   'corner-notes': `XenonReleaseNotes.cornerNotes({ notes: ${RN}, text: (x) => x, tr: window.t, url: '', openUrl() {}, onClose() {} })`,
   'corner-open': `(XenonReleaseNotes.cornerNotes({ notes: ${RN}, text: (x) => x, tr: window.t, url: '', openUrl() {}, onClose() {} }), setTimeout(() => document.querySelector('.rn-corner-go')?.click(), 200))`,
   discord: `window.__discordCard()`,
-  appeal: `window.__appealCard({ active: 34, target: 45 })`,
+  appeal: `window.__appealCard({ active: 34, target: 45 })`, 'appeal-plain': `window.__appealCard(null)`,
   shop: `XenonCredits.openShop()`,
   credits: `XenonCredits.openCredits()`,
   supportercode: `(openSettings('support'), openSupporterCode())`,

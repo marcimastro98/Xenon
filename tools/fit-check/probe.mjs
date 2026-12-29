@@ -4,6 +4,7 @@
 //   covered       a line of words, or a key, with something else drawn over its middle
 //   gone          words with no part on screen and nothing to scroll to them
 //   outside       words or a key past the edge of the tile, or of the window
+//   touching      a key with a ground of its own that sticks to the picture, the ticket or the other key above or below it
 
 /** @param {{ tile?: string, layers?: boolean, page?: boolean }} what one tile, the layers opened since markLayers, or the page around the tiles */
 export function readBox({ tile: tileId, layers, page }) {
@@ -78,7 +79,33 @@ export function readBox({ tile: tileId, layers, page }) {
   // Each line on its own, as far as it is shown: a control over the second line hides words too.
   const linesOf = (range, t) => [...range.getClientRects()].map((q) => keepInside(boxOf(q), t)).filter((q) => q.width > 1 && q.height > 1);
 
+  // A box the eye sees as one thing: with a ground, an edge or a picture of its own.
+  const painted = (el) => {
+    if (/^(img|svg|canvas|video|progress)$/i.test(el.tagName)) return !el.closest(KEYS);
+    const style = getComputedStyle(el);
+    return style.backgroundImage !== 'none' || !/^rgba\(.*, 0\)$|^transparent$/.test(style.backgroundColor) || parseFloat(style.borderTopWidth) > 0 && !/^rgba\(.*, 0\)$/.test(style.borderTopColor);
+  };
+  const AIR = 3;        // less than this between two boxes and they read as one
+  const TALL = 26;
+  // A list of rows, or a row of a table, is close on purpose: its boxes are of one kind.
+  const alike = (a, b) => a.className === b.className || a.parentElement === b.parentElement && a.localName === b.localName && nameOf(a) === nameOf(b);
+  // What scrolls passes close to what stays: only boxes that move together can stick together.
+  const moverOf = (el) => { let a = el.parentElement; while (a && !scrolls(getComputedStyle(a), a, 'y')) a = a.parentElement; return a; };
+  const onTop = ({ el, t }) => { const top = document.elementFromPoint(t.left + t.width / 2, t.top + t.height / 2); return !!top && (el.contains(top) || top.contains(el)); };
+  const touching = (root) => {
+    const boxes = [...root.querySelectorAll('*')].filter((el) => !el.closest(SKIP) && shown(el) && !(page && layerOf(el)) && painted(el))
+      .map((el) => ({ el, t: el.getBoundingClientRect() })).filter(({ t }) => t.height >= TALL && t.width >= TALL);
+    for (const key of boxes.filter(({ el }) => el.matches(KEYS))) for (const other of boxes) {
+      if (key.el === other.el || key.el.contains(other.el) || other.el.contains(key.el) || alike(key.el, other.el) || [key, other].some(({ el }) => !/static|relative/.test(getComputedStyle(el).position))) continue;
+      const gap = Math.max(key.t.top - other.t.bottom, other.t.top - key.t.bottom);
+      const shared = Math.min(key.t.right, other.t.right) - Math.max(key.t.left, other.t.left);
+      if (gap > -2 && gap < AIR && shared > 0.5 * Math.min(key.t.width, other.t.width)
+        && moverOf(key.el) === moverOf(other.el) && onTop(key) && onTop(other)) found.add(`touching ${nameOf(key.el)} "${key.el.textContent.trim().slice(0, 28)}" and ${nameOf(other.el)}`);
+    }
+  };
+
   const read = (root) => {
+    touching(root);
     const box = root.getBoundingClientRect();
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {

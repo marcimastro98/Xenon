@@ -87,6 +87,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Take notifications off the Notifications widget.** Swipe one to the side and it is gone, on every screen where Xenon is open; with a mouse, drag it or press its X. A new button at the top clears them all. And in Settings → Notifications they can leave on their own after 1 hour, 8 hours or 1 day. Your PC keeps its own copy. Asked for by Blackwood135.
 
 ### 🐛 Fixed
+- **Keys no longer stick to what is above them.** In the December note the Become a supporter key touched the supporter pass, in Settings → Create and share the key for the installed widgets touched the line above, and on a phone the marks of a video touched its transcript. The December note also fits the Edge with a larger interface: in some languages its close key ended up off the screen.
 - **Comic Deck keys with a picture show their name at the bottom again.** The name stood across the middle of the picture.
 - **Round Deck keys no longer cut their words.** The name on a key that shows a picture ran into the curve at the bottom.
 - **Every look setting of the Deck now does something, in every style.** Square keys and bold names did nothing on Studio, the direction of a two-colour key on Studio, Neon and Glass, and the second colour of a key that is on in most styles. In Comic, a picture behind the keys or on the music strip could not be seen, and transparency and the strip's colour did nothing.

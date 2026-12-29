@@ -22,4 +22,14 @@
 }
 .support-appeal-already:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
 
-.support-appeal .support-goal { --goal-fill: var(--accent-rgb); margin: 14px 0; }
+.support-appeal .spass { margin-bottom: 14px; }   /* its own: the count under it is not there when the hub does not answer */
+.support-appeal .support-goal { --goal-fill: var(--accent-rgb); margin: 0 0 14px; }
+
+/* Never taller than the screen, where its close key went out of reach. On a low one, such as the Edge
+   with a larger interface, the card keeps its width and the pass is drawn in smaller cells. */
+.support-ask { max-height: calc(calc(100vh * var(--xe-vp, 1)) - 36px); box-sizing: border-box; overflow-y: auto; overscroll-behavior-y: contain; }
+@media (max-height: 560px) and (min-width: 700px) {
+  .support-ask .discord-invite-text { margin: 4px 0 10px; }
+  .support-appeal .spass-ticket { --px: 3px; }
+  .support-appeal .spass, .support-appeal .support-goal { margin-bottom: 10px; }
+}

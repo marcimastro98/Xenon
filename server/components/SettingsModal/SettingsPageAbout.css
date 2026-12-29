@@ -2,7 +2,7 @@
 /* ── Steps: a guided setup in one well, one row per step (Phone, Remote control) ── */
 #settings-overlay .settings-section > .settings-note { margin: 0; padding: 12px 16px; }
 #settings-overlay .settings-section > :is(.settings-toggle-row, .settings-row, .settings-note) + .settings-note { padding-top: 0; }
-#settings-overlay .settings-section > .settings-note + .settings-row-keys { padding-top: 0; }
+#settings-overlay .settings-section > .settings-note:not([hidden]) + .settings-row-keys { padding-top: 0; }
 #settings-overlay .settings-steps-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 0 2px 10px; }
 #settings-overlay .settings-steps-head > .settings-section-title { margin: 0; padding: 0; }
 #settings-overlay .settings-steps { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; border-radius: 10px; background: var(--cst-well); }

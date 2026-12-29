@@ -168,6 +168,7 @@ video.capg-media { width: 100%; height: 100%; }
   flex: 0 1 38%; min-height: 0; display: flex; flex-direction: column;
   border-top: 1px solid var(--cst-sep);
 }
+:where(.capg-marks:not([hidden])) ~ .capg-tx { margin-top: 10px; }
 .capg-tx-status { flex: none; padding: 10px 16px 0; font-size: 14px; color: var(--cst-muted); }
 .capg-tx-status:empty { display: none; }
 .capg-tx-status.is-bad { color: var(--cst-danger); }
@@ -199,7 +200,7 @@ video.capg-media { width: 100%; height: 100%; }
   }
   .capg-vtop { grid-column: 1 / -1; }
   .capg-stage, .capg-marks, .capg-actions, .capg-say { grid-column: 1; }
-  .capg-tx { grid-column: 2; grid-row: 2 / -1; width: 400px; border-top: 0; border-left: 1px solid var(--cst-sep); }
+  .capg-tx { grid-column: 2; grid-row: 2 / -1; width: 400px; margin-top: 0; border-top: 0; border-left: 1px solid var(--cst-sep); }
 }
 
 @media (max-width: 640px) {
