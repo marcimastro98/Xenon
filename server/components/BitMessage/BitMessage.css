@@ -71,8 +71,9 @@
 @keyframes bm-in { from { opacity: 0; transform: translateY(var(--card-from, -14px)) scale(0.95); } }
 :root[data-screen-alerts] :is(.bm-card, .rn-corner) { animation: none; }
 @media (prefers-reduced-motion: reduce) { .bm-card:not(.is-face, .fw-coach), .rn-corner:not(.is-open) { animation: none; } }
-/* One Bit at a time: while it is out with a message, it is not by the clock too. */
-body:has(> .bm-card:not(.is-face) .bm-bit) .clock-bit { display: none; }
+/* One Bit at a time: while it is out with a message (the vote card, .rc-card, has none), it is not by the clock too.
+   Only children are looked for: a descendant here had every frame of a moving Bit restyle the whole page. */
+body:has(> .bm-card:not(.is-face, .rc-card)) .clock-bit { display: none; }
 
 .bm-head { display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 14px; }
 .bm-head.is-over { align-items: flex-end; padding: 0 18px 0 14px; }
