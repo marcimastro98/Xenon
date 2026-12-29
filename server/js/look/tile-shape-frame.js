@@ -114,13 +114,20 @@
     return Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
   }
 
+  // An outline comes with shared pages too. One written with huge numbers is miles long, and a
+  // leaf every few pixels of it would hang the dashboard at every start: it gets no frame.
+  const LAPS = 12;             // how many times round its box a hand-drawn outline may run
+  const MOST_ALONG = 400;
+  const drawable = (total, box) => (total <= LAPS * 2 * (box.w + box.h) ? total : 0);
+  const alongCount = (total, every) => Math.min(MOST_ALONG, Math.max(4, Math.round(total / every)));
+
   function drawFrame(svg, spec) {
     const { recipe, d, box, unit, inset, paint } = spec;
     const inside = (at) => {
       const by = at * unit + inset;
       return stretch(d, { x: box.x + by, y: box.y + by, w: Math.max(1, box.w - 2 * by), h: Math.max(1, box.h - 2 * by) });
     };
-    const probe = (at) => { const path = el('path', { d: inside(at) }); return { path, total: path.getTotalLength() }; };
+    const probe = (at) => { const path = el('path', { d: inside(at) }); return { path, total: drawable(path.getTotalLength(), box) }; };
     const ink = (color) => paint || color;
 
     recipe.lines.forEach((line) => {
@@ -154,12 +161,12 @@
     };
     if (recipe.along) {
       const { path, total } = probe(recipe.along.at);
-      const count = Math.max(4, Math.round(total / (recipe.along.every * unit)));
-      for (let i = 0; i < count; i++) place(path, (i + 0.5) * total / count, total, recipe.along.shapes, false);
+      const count = alongCount(total, recipe.along.every * unit);
+      for (let i = 0; total && i < count; i++) place(path, (i + 0.5) * total / count, total, recipe.along.shapes, false);
     }
     if (recipe.marks) {
       const { path, total } = probe(recipe.marks.at);
-      for (const at of turnsOf(path, total)) place(path, at, total, recipe.marks.shapes, true);
+      for (const at of total ? turnsOf(path, total) : []) place(path, at, total, recipe.marks.shapes, true);
     }
   }
 
@@ -214,7 +221,7 @@
   }
   build.count = 0;
 
-  const api = { build, stretch, RECIPES };
+  const api = { build, stretch, drawable, alongCount, RECIPES };
   if (typeof window !== 'undefined') window.TileShapeFrame = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

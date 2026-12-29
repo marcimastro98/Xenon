@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
-const { RECIPES, stretch } = require('../js/look/tile-shape-frame.js');
+const { RECIPES, stretch, drawable, alongCount } = require('../js/look/tile-shape-frame.js');
 const { TILE_DECOR_FRAMES } = require('../js/look/tile-decor-presets.js');
 const { TILE_SHAPES } = require('../js/look/tile-shape-presets.js');
 
@@ -32,4 +32,12 @@ test('no shape has a command the stretch would get wrong', () => {
     const ends = out.match(/-?\d+(?:\.\d+)?/g).map(Number);
     assert.ok(Math.max(...ends) <= 301 && Math.min(...ends) >= -1, shape.id);
   }
+});
+
+test('an outline of a shared page that is miles long gets no frame, so it cannot hang the dashboard', () => {
+  const box = { w: 600, h: 300 };
+  assert.equal(drawable(1800, box), 1800);
+  for (const total of [1e9, Infinity, NaN]) assert.equal(drawable(total, box), 0);
+  assert.equal(alongCount(1800, 20), 90);
+  assert.ok(alongCount(20000, 0.5) <= 400);
 });
