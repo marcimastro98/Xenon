@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { setTimeout as wait } from 'node:timers/promises';
+import { setImmediate as settle, setTimeout as wait } from 'node:timers/promises';
 import { readFileSync } from './browser-source.mjs';
 
 const require = createRequire(import.meta.url);
@@ -17,6 +17,11 @@ const { createHoldDark, HOLD_DARK_MS } = require('../lighting-native/hold-dark.j
 const { leaveLast, LAST_LEVEL, DEFAULT_LEVEL } = require('../platform/shutdown-last.js');
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+// What has to happen is waited for, never given a fixed time: a busy machine takes longer.
+async function until(done, what) {
+  for (let i = 0; i < 1000 && !done(); i++) await wait(5);
+  assert.ok(done(), what);
+}
 
 // A pretend IT5711 on a pretend USB link: every packet Xenon sends it.
 async function withBoard(run) {
@@ -55,10 +60,9 @@ test('a shutdown takes a board another program paints, darkens it and keeps dark
     assert.ok(allBlack(first), 'all black');
     assert.equal(cmds(first).at(-1), P.CMD.APPLY);
     const afterFirst = sent.length;
-    await wait(HOLD_DARK_MS * 2 + 100);
-    const again = sent.slice(afterFirst);
-    assert.ok(cmds(again).includes(P.CMD.LAMP_ARRAY) && cmds(again).includes(P.CMD.APPLY), 'painted again: that program lit it on its way out');
-    assert.ok(allBlack(again));
+    const again = () => sent.slice(afterFirst);
+    await until(() => cmds(again()).includes(P.CMD.LAMP_ARRAY) && cmds(again()).includes(P.CMD.APPLY), 'painted again: that program lit it on its way out');
+    assert.ok(allBlack(again()));
     native.resume();
     await wait(50);
     const still = sent.length;
@@ -94,37 +98,39 @@ test('a program that quits while the PC goes off: the board is set up again at t
     assert.deepEqual(native.status().yieldedTo, [], 'the board is Xenon\'s again');
     assert.equal(sent.length, at, 'but nothing is sent to a PC going off');
     native.resume();
-    await wait(50);
+    await until(() => sent.length >= at + 2, 'the board is set up at the wake');
     assert.deepEqual(cmds(sent.slice(at)), [P.CMD.LAMP_ARRAY, P.CMD.BEAT], 'awake: the start-up packets first');
   });
   const src = read('../lights/configure.js');
   assert.match(src, /if \(bridge\.poweredDown\) \{ native\.retake\(\); return; \}/, 'the lights tell the board even then');
 });
 
-test('the black is painted one at a time, and stops when told', async () => {
+test('the black is painted one at a time, and stops when told', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const turns = async (n) => { for (let i = 0; i < n; i++) { t.mock.timers.tick(5); await settle(); } };
   let open;
   let paints = 0;
   const hold = createHoldDark({ every: 5 });
   hold.start(() => { paints++; return new Promise((r) => { open = r; }); });
   hold.start(() => assert.fail('already holding'));
-  await wait(40);
+  await turns(8);
   assert.equal(paints, 1, 'a slow link never stacks paints');
   open();
-  await wait(20);
-  assert.ok(paints > 1);
+  await settle();
+  await turns(1);
+  assert.equal(paints, 2);
   hold.stop();
   open();
-  await wait(10);
-  const stopped = paints;
-  await wait(20);
-  assert.equal(paints, stopped);
+  await settle();
+  await turns(4);
+  assert.equal(paints, 2);
   assert.equal(hold.on(), false);
   const failing = createHoldDark({ every: 5 });
   let tries = 0;
   failing.start(async () => { tries++; throw new Error('timeout'); });
-  await wait(30);
+  await turns(3);
   failing.stop();
-  assert.ok(tries > 1, 'a paint that fails is tried again');
+  assert.equal(tries, 3, 'a paint that fails is tried again');
 });
 
 test('only a real shutdown says "off"; the watch passes its word on', () => {
