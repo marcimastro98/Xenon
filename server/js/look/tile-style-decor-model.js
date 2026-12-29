@@ -13,7 +13,7 @@
     return {
       preset: str(f.preset), src: str(f.src), width: num(f.width, 16),
       tint: str(f.tint), tint2: str(f.tint2), opacity: num(f.opacity, 100),
-      glow: num(f.glow, 0), inset: num(f.inset, 0), anim: str(f.anim),
+      glow: num(f.glow, 0), inset: num(f.inset, 0), anim: str(f.anim), when: str(f.when),
     };
   }
 
@@ -23,7 +23,7 @@
       preset: str(o.preset), src: str(o.src), anchor: o.anchor || 'bottom-right',
       x: typeof o.x === 'number' ? o.x : null, y: typeof o.y === 'number' ? o.y : null,
       size: num(o.size, 40), opacity: num(o.opacity, 100), rotate: num(o.rotate, 0), flip: !!o.flip,
-      tint: str(o.tint), glow: num(o.glow, 0), shadow: num(o.shadow, 0), anim: str(o.anim),
+      tint: str(o.tint), glow: num(o.glow, 0), shadow: num(o.shadow, 0), anim: str(o.anim), when: str(o.when),
       layer: o.layer === 'behind' ? 'behind' : 'above',
     };
   }
@@ -50,10 +50,10 @@
       frame: frameWork(cd.frame),
       overlays: Array.isArray(cd.overlays) ? cd.overlays.map(overlayWork) : [],
       pattern: patternWork(cd.pattern),
-      glow: { color: str(glow.color), inner: num(glow.inner, 0), outer: num(glow.outer, 0) },
+      glow: { color: str(glow.color), inner: num(glow.inner, 0), outer: num(glow.outer, 0), when: str(glow.when) },
       bar: {
         side: str(bar.side), color: str(bar.color), size: num(bar.size, 4),
-        length: num(bar.length, 100), align: bar.align || 'center',
+        length: num(bar.length, 100), align: bar.align || 'center', follow: str(bar.follow),
       },
     };
   }

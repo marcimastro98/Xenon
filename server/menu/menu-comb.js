@@ -2,7 +2,7 @@
 // What the honeycomb on the screen shows, as rows of its own screen in the menu: one per hexagon.
 
 const { IDS, FACES } = require('../js/comb/comb-faces.js');
-const { k, run } = require('./menu-rows.js');
+const { k, run, choiceRow } = require('./menu-rows.js');
 
 const NAMES = Object.freeze({ cpu: 'CPU', gpu: 'GPU', ram: 'RAM' });
 const isComb = (w) => w.kind === 'tile' && w.widget === 'comb';
@@ -27,4 +27,9 @@ function facesRow(id, w) {
   };
 }
 
-module.exports = { isComb, facesRow };
+// The ring of the volume and of the lights turns in a circle (js/comb/dial-knob.js), a diamond has keys in its points.
+const piecesRow = (id, w) => choiceRow(id('pieces'), k('comb_pieces'), w.pieces || 'hexagons',
+  ['hexagons', 'circles', 'triangles', 'diamonds'].map((v) => [v, k('comb_pieces_' + v)]),
+  (v) => ({ type: 'layerMove', target: w.id, pieces: v }), k('comb_pieces_sub'));
+
+module.exports = { isComb, facesRow, piecesRow };

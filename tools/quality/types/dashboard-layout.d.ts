@@ -126,8 +126,12 @@ declare var CombFaces: any;
 declare var CombModel: any;
 declare var CombRead: any;
 declare var CombDraw: any;
-declare var CombView: { refresh(): void; close(): void; nameOf(face: string, member?: string): string; viewOf(pageId: string): any };
+declare var CombView: { refresh(): void; close(): void; openTile(tile: Element, from: HTMLElement): void; nameOf(face: string, member?: string): string; viewOf(pageId: string): any };
 declare var CombEdit: any;
+/** A tile that says one thing in its shape (js/comb/): the knob's arithmetic, the knob, and the dials on the page. */
+declare var DialModel: any;
+declare var DialKnob: { add(parts: any, name: string): void; light(change: { brightness?: number; enabled?: boolean }): Promise<void>; nudge(face: string, by: number): number | null };
+declare var TileDial: { dress(tile: Element, style: any): void; kindOf(tile: Element | null | undefined, preset: string): string };
 declare var CombAsk: { run(args: any): void; fill(pageId: string, faces: string[]): void; FIRST: string[] };
 declare var CombDesk: { atom(w: any): HTMLElement; renderWidgets(): void };
 declare var TileArrange: {

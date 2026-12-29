@@ -739,7 +739,8 @@
         "server/assets/decor/**",
         "server/assets/fonts/**",
         "server/assets/wallpapers/**",
-        "server/js/look/**"
+        "server/js/look/**",
+        "server/components/DecorLive/**"
       ]
     },
     {

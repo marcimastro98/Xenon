@@ -19,6 +19,15 @@
     return { big: percent(load), small: isNumber(temp) ? warmth(temp) : '', level: share(load / 100), hot: isNumber(temp) && temp >= HOT };
   }
 
+  // How fast the network goes one way. From 10 KB/s, where the edge is dark, each ten times lights a quarter of it: a
+  // PC at rest shows next to nothing and a full gigabit goes all the way round.
+  const SLOWEST = 1e4;
+  function traffic(bytes, { speed }) {
+    if (!isNumber(bytes)) return EMPTY;   // a speed takes two readings: the first one has none yet
+    const { value, unit } = speed(bytes);
+    return { big: value, small: unit, level: share(Math.log10(Math.max(bytes, SLOWEST) / SLOWEST) / 4) };
+  }
+
   const pad = (n) => String(n).padStart(2, '0');
   function clockOf(secs) {
     const s = Math.max(0, Math.ceil(secs));
@@ -50,6 +59,8 @@
     cpu: ({ last }, say) => part(last.sensors, 'cpu', say),
     gpu: ({ last }, say) => part(last.sensors, 'gpu', say),
     ram: ({ last }, say) => part(last.sensors, 'ram', say),
+    download: ({ last }, say) => traffic(last.network?.downloadBps, say),
+    upload: ({ last }, say) => traffic(last.network?.uploadBps, say),
     music({ last, position }, { word }) {
       const d = last.media;
       if (!d?.active || !d.title) return { big: '', small: word('media_empty_title'), level: null, quiet: true };
@@ -72,6 +83,11 @@
       const d = last.audio?.speaker;
       if (!d || !isNumber(Number(d.volume))) return EMPTY;
       return { big: percent(Number(d.volume)), small: d.muted ? word('comb_muted') : '', level: d.muted ? 0 : share(d.volume / 100), quiet: !!d.muted, muted: !!d.muted };
+    },
+    lights({ last }, { word }) {
+      const d = last.lights;
+      if (!isNumber(d?.brightness)) return d ? { ...EMPTY, small: word('comb_no_reading'), quiet: true } : EMPTY;
+      return d.enabled ? { big: percent(d.brightness * 100), small: '', level: share(d.brightness) } : { big: percent(d.brightness * 100), small: word('comb_lights_off'), level: 0, quiet: true };
     },
     agenda({ last, now }, { word, when }) {
       if (!last.agenda) return EMPTY;

@@ -427,7 +427,7 @@ test('above everything, the size row of the readings is the size of the words', 
 test('every placed widget gets the same adjustments: the HUD is not a thing apart', () => {
   const out = Menu.compose(full());
   const ids = (id, sec) => row(out, sec, id).tune.filter((r) => r.kind !== 'tunehead').map((r) => r.id.split(':')[1]);
-  assert.deepEqual(ids('lw_wthr01', 'widgets'), ['place', 'page', 'corner', 'when', 'size', 'opacity', 'bare', 'through', 'tabs']);
+  assert.deepEqual(ids('lw_wthr01', 'widgets'), ['place', 'page', 'corner', 'when', 'size', 'opacity', 'bare', 'wear', 'through', 'tabs']);
   // Tabs come before what it shows: that part is drawn on the widget's screen itself.
   assert.deepEqual(ids('lw_perf01', 'widgets'), ['place', 'page', 'corner', 'when', 'size', 'opacity', 'through', 'tabs', 'parts', 'layout']);
   const size = tuneOf(out, 'widgets', 'lw_wthr01', 'size');

@@ -29,6 +29,9 @@
     return { css, js, markup: [name], global, streams };
   }
 
+  // What keeps the readings, the weather, the timers and the volume current (js/deck/live-data.js).
+  const LIVE_DATA = ['js/deck/deck-shortcuts.js', 'js/deck/record-scope.js', 'js/deck/key-size.js', 'js/deck/live-cards-model.js', 'js/deck/page-edits.js', 'js/deck/deck-model.js', 'js/system/readings.js', 'js/system/weather.js', 'js/system/weather-state.js', 'js/system/system.js', 'js/weather/weather-glyphs.js', 'js/deck/live-data.js'];
+
   const SYSTEM = {
     css: ['components/SystemPanel/SystemPanel.css', 'components/SystemPanel/SystemPanelSparkline.css', 'components/DashboardLayout/DashboardLayout.css', 'components/DashboardLayout/DashboardLayoutEditor.css', 'components/DashboardLayout/DashboardLayoutBars.css',
       'components/AudioSection/AudioSection.css', 'components/AudioSection/AudioSectionAppMixer.css', 'components/MicPanel/MicPanel.css', 'components/MicPanel/MicPanelAppMixer.css',
@@ -142,8 +145,7 @@
     // Not a tile of the dashboard: the honeycomb of the screen (js/comb/comb-desk.js), which builds itself.
     comb: {
       layerOnly: true, css: ['components/Comb/Comb.css'], global: 'CombDesk',
-      js: ['js/deck/deck-shortcuts.js', 'js/deck/record-scope.js', 'js/deck/key-size.js', 'js/deck/live-cards-model.js', 'js/deck/page-edits.js', 'js/deck/deck-model.js', 'js/system/readings.js', 'js/system/weather.js', 'js/system/weather-state.js', 'js/system/system.js', 'js/weather/weather-glyphs.js', 'js/deck/live-data.js',
-        'js/comb/comb-faces.js', 'js/comb/comb-model.js', 'js/comb/comb-read.js', 'js/comb/comb-draw.js', 'js/comb/comb-desk.js'],
+      js: [...LIVE_DATA, 'js/comb/comb-faces.js', 'js/comb/comb-model.js', 'js/comb/comb-read.js', 'js/comb/comb-draw.js', 'js/comb/dial-model.js', 'js/comb/dial-knob.js', 'js/comb/comb-desk.js'],
     },
     chat: { full: 'the Xenon AI chat is ai.js, which a light page never loads; on the screen Bit opens in the alerts window instead' },
     browser: { full: 'its tabs and favourites are saved into the settings, and a layer page only reads them' },
@@ -170,15 +172,25 @@
   // The hexagons of a honeycomb nobody has chosen for yet; what each name draws is js/comb/comb-faces.js's.
   const COMB_FACES = Object.freeze(['cpu', 'gpu', 'music', 'clock', 'weather', 'timer', 'volume']);
   const MOST_FACES = 24;
+  const COMB_PIECES = Object.freeze(['circles', 'triangles', 'diamonds']);   // instead of hexagons
   // What a placed tile keeps besides its name and place (layers-model.js normalizeRef).
   function ownOf(name, raw) {
     if (name !== 'comb') return {};
     const faces = [...new Set((Array.isArray(raw.faces) ? raw.faces : []).filter((face) => /^[a-z]{2,16}$/.test(face)))].slice(0, MOST_FACES);
-    return { faces: faces.length ? faces : [...COMB_FACES] };
+    return { faces: faces.length ? faces : [...COMB_FACES], ...(COMB_PIECES.includes(raw.pieces) ? { pieces: raw.pieces } : {}) };
   }
+
+  // What a widget on the screen can wear (js/layers/layer-wear.js), by the look of the dashboard it is, and the
+  // files a light page takes along when one of its widgets wears something.
+  const WEARS = Object.freeze({ timer: 'timer-edge', heat: 'heat-alarm', rain: 'rain-umbrella' });
+  const WEAR_FILES = Object.freeze({
+    css: ['components/DecorLive/DecorLive.css'],
+    js: [...LIVE_DATA, 'js/comb/comb-read.js', 'js/look/tile-decor-presets.js', 'js/look/tile-decor-light.js', 'js/look/tile-decor-layers.js', 'js/look/decor-live-model.js', 'js/look/decor-live.js', 'js/layers/layer-wear.js'],
+  });
+  const filesOf = (name) => (name === 'wear' ? WEAR_FILES : lite(name));
 
   const LITE = Object.freeze(Object.keys(TILES).filter((n) => !TILES[n].full).sort());
   const COPIES = Object.freeze(LITE.filter((n) => TILES[n].copies === true));
 
-  return Object.freeze({ TILES, LITE, COPIES, COMB_FACES, lite, ownOf });
+  return Object.freeze({ TILES, LITE, COPIES, COMB_FACES, WEARS, lite, filesOf, ownOf });
 });

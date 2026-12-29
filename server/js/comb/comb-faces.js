@@ -10,9 +10,11 @@
   const FACES = Object.freeze({
     cpu: ['system'], gpu: ['system'], ram: ['system'],
     music: ['media'], clock: [], weather: ['weather'], timer: ['timer'],
-    volume: ['audio'], agenda: ['agenda', 'calendar'],
+    volume: ['audio'], lights: ['lighting'], agenda: ['agenda', 'calendar'],
+    download: ['system'], upload: ['system'],
   });
   const IDS = Object.freeze(Object.keys(FACES));
+  const ASKED = ['download', 'upload'];   // come only when named, never by themselves with their widget
   const MOST = 24;
   const TILE_RE = /^tile:[a-z0-9][a-z0-9~_-]{0,63}$/i;
 
@@ -39,7 +41,7 @@
   }
 
   const facesOf = ({ widget, member }) => {
-    const own = IDS.filter((id) => FACES[id].includes(widget));
+    const own = IDS.filter((id) => FACES[id].includes(widget) && !ASKED.includes(id));
     return own.length ? own : ['tile:' + member];
   };
 

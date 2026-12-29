@@ -12,7 +12,7 @@ const { IDS } = require('../js/comb/comb-faces.js');
 const { validateAction } = require('../js/deck/deck-actions.js');
 const { createCapabilities, aiFunctions, aiAction } = require('../capabilities/index.js');
 const { requestMiss, parseFaces } = require('../comb/tool.js');
-const { isComb, facesRow } = require('../menu/menu-comb.js');
+const { isComb, facesRow, piecesRow } = require('../menu/menu-comb.js');
 const { appearanceAiFunctions } = require('../ai/core-tools-appearance.js');
 
 function screen(tiles = ['weather', 'comb']) {
@@ -104,4 +104,32 @@ test('honeycomb_page is offered with the hexagons that exist, and checked before
   assert.equal(requestMiss({ hexagons: ['unicorn'] }).error, 'unknown_hexagon');
   assert.equal(parseFaces(''), undefined);
   assert.deepEqual(parseFaces('cpu,,'), ['cpu']);
+});
+
+test('circles: asked by Bit or chosen in the menu, kept, and given back', async () => {
+  const pc = screen();
+  const res = await pc.run(aiAction('place_widget', { widget: 'comb', hexagons: 'volume', pieces: 'circles' }));
+  assert.equal(res.placed.pieces, 'circles', JSON.stringify(res));
+  assert.equal(pc.widgets()[0].pieces, 'circles');
+  await pc.run({ type: 'layerMove', target: 'comb', hexagons: 'volume,lights' });
+  assert.deepEqual([pc.widgets()[0].pieces, pc.widgets()[0].faces], ['circles', ['volume', 'lights']], 'another one keeps the shape');
+  await pc.run({ type: 'layerPlace', widget: 'comb', hexagons: 'volume,lights', pieces: 'circles' });
+  assert.equal(pc.widgets().length, 1, 'placed again as it is: still one');
+  const row = piecesRow((x) => x, pc.widgets()[0]);
+  assert.equal(row.value, 'circles');
+  await pc.run(row.options.find((o) => o.value === 'hexagons').act.run);
+  assert.equal(pc.widgets()[0].pieces, undefined);
+  await pc.run({ type: 'layerPlace', widget: 'weather' });
+  assert.equal((await pc.run({ type: 'layerMove', target: 'weather', pieces: 'circles' })).error, 'not_a_honeycomb');
+});
+
+test('something to wear goes on the widget that is there, never on a second one', async () => {
+  const pc = screen();
+  await pc.run(aiAction('place_widget', { widget: 'weather', surface: 'desktop' }));
+  await pc.run(aiAction('place_widget', { widget: 'weather', surface: 'desktop', wear: 'rain' }));
+  assert.deepEqual(pc.widgets().map((w) => w.wear), ['rain']);
+  const moved = await pc.run(aiAction('move_layer_widget', { target: 'weather', wear: 'heat' }));
+  assert.equal(moved.widget?.wears, 'heat', JSON.stringify(moved));
+  await pc.run(aiAction('place_widget', { widget: 'weather', surface: 'desktop', wear: 'none' }));
+  assert.deepEqual(pc.widgets().map((w) => 'wear' in w), [false]);
 });

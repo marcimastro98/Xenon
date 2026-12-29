@@ -55,6 +55,7 @@
     const box = mk('div', 'decor-ov-settings');
     box.appendChild(posPad(ctx, ov, src));
     [
+      F().whenField({ part: ov, onChange: commit, tt }),
       F().amountField({ label: tt('decor_size', 'Size'), min: 5, max: 100, step: 1, get: () => ov.size, set: (v) => { ov.size = v; }, format: pct, onChange: commit }),
       F().amountField({ label: tt('decor_opacity', 'Opacity'), min: 0, max: 100, step: 1, get: () => ov.opacity, set: (v) => { ov.opacity = v; }, format: pct, onChange: commit }),
       F().amountField({ label: tt('decor_rotate', 'Rotate'), min: -180, max: 180, step: 5, get: () => ov.rotate, set: (v) => { ov.rotate = v; }, format: (v) => `${v}°`, onChange: commit }),

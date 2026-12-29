@@ -40,6 +40,7 @@
       art.appendChild(sticker);
     }
     if (d.frame) art.appendChild(frameArt(TDP, d.frame));
+    if (d.bar) art.appendChild(mk('span', `decor-look-edge is-${d.bar.follow}`));
     b.append(art, mk('span', 'decor-look-name', tt(look.labelKey, look.label)));
     return b;
   }
@@ -161,6 +162,7 @@
       F().amountField({ label: tt('decor_glow', 'Glow'), min: 0, max: 24, step: 1, get: () => frame.glow, set: (v) => { frame.glow = v; }, format: px, onChange: commit }),
       F().amountField({ label: tt('decor_inset', 'Inset'), min: 0, max: 24, step: 1, get: () => frame.inset, set: (v) => { frame.inset = v; }, format: px, onChange: commit }),
       F().toggleField({ label: tt('decor_anim_pulse', 'Pulse slowly'), get: () => frame.anim === 'pulse', set: (v) => { frame.anim = v ? 'pulse' : ''; }, onChange: commit }),
+      F().whenField({ part: frame, onChange: commit, tt }),
     ].forEach((f) => adjust.appendChild(f.row));
     pane.append(shapedHint(ctx), thumbs, picker.own, adjust);
     sync();

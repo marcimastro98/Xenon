@@ -32,6 +32,7 @@
         preset: cur.shape?.preset || '', path: cur.shape?.path || '',
         fit: cur.shape?.fit === 'fit' ? 'fit' : 'stretch',
         inset: (cur.shape && typeof cur.shape.inset === 'number') ? cur.shape.inset : null,
+        face: cur.shape?.face === true,
       },
       decor: Model.decorWorkingCopy(cur.decor),
       controls: Model.controlsWorkingCopy(cur.controls),
@@ -63,6 +64,7 @@
       const s = work.shape.preset ? { preset: work.shape.preset } : { path: work.shape.path };
       if (work.shape.fit === 'fit') s.fit = 'fit';
       if (work.shape.inset != null) s.inset = work.shape.inset;
+      if (work.shape.face) s.face = true;
       raw.shape = s;
     }
     raw.decor = Model.compactDecor(work.decor);

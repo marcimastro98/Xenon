@@ -45,7 +45,7 @@ function compose(html, tiles, dashboardHtml = '') {
   // Tiles share markup (the Agenda's tabs, the System tile's microphone): each piece once.
   const cut = new Set();
   const names = (Array.isArray(tiles) ? tiles : []).filter((n) => {
-    const row = LayerTiles.lite(n);
+    const row = LayerTiles.filesOf(n);
     if (!row) return false;
     if (!row.markup) return true;
     const refs = row.markup.filter((ref) => !cut.has(ref));
@@ -57,8 +57,8 @@ function compose(html, tiles, dashboardHtml = '') {
   });
   // The page already carries what a widget's own questions need, and some tiles list it too.
   const missing = (path) => !html.includes(`"${path}"`);
-  const css = [...new Set(names.flatMap((n) => LayerTiles.lite(n).css || []))].filter(missing).map((href) => `<link rel="stylesheet" href="${href}">`);
-  const js = [...new Set(names.flatMap((n) => LayerTiles.lite(n).js || []))].filter(missing).map((src) => `<script src="${src}"></script>`);
+  const css = [...new Set(names.flatMap((n) => LayerTiles.filesOf(n).css || []))].filter(missing).map((href) => `<link rel="stylesheet" href="${href}">`);
+  const js = [...new Set(names.flatMap((n) => LayerTiles.filesOf(n).js || []))].filter(missing).map((src) => `<script src="${src}"></script>`);
   return html
     .replace(HTML_TAG, `<html lang="en" data-layer-lite data-layer-tiles="${names.join(' ')}">`)
     .replace(STYLES_MARK, css.join('\n'))
@@ -79,7 +79,7 @@ function withGlass(html, layerKey) {
 
 // Whether composing for `tiles` needs index.html (the route reads it only then).
 function needsDashboardHtml(tiles) {
-  return (Array.isArray(tiles) ? tiles : []).some((n) => !!(LayerTiles.lite(n) && LayerTiles.lite(n).markup));
+  return (Array.isArray(tiles) ? tiles : []).some((n) => !!(LayerTiles.filesOf(n) && LayerTiles.filesOf(n).markup));
 }
 
 module.exports = { compose, sliceTile, needsDashboardHtml, withGlass, GLASS };

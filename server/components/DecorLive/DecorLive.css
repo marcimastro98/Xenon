@@ -1,0 +1,23 @@
+/* Decorations that follow the PC (js/look/decor-live.js): in sight only while something is true, or an
+   edge as long as a reading. */
+[data-when]:not(.is-on) { visibility: hidden; }
+
+.tile-decor-bar[data-follow] { background: color-mix(in srgb, var(--tile-bar-c) 24%, transparent); }
+.tile-decor-bar[data-follow]::after { content: ''; position: absolute; border-radius: inherit; background: var(--tile-bar-c); transition: width .6s linear, height .6s linear; }
+.tile-decor-bar[data-follow]:is(.is-top, .is-bottom)::after { inset: 0 auto 0 0; width: calc(var(--lit, 0) * 1%); }
+.tile-decor-bar[data-follow]:is(.is-left, .is-right)::after { inset: auto 0 0 0; height: calc(var(--lit, 0) * 1%); }
+
+/* The dial draws a ring of its own in the same place. */
+.tile-decor-bar.is-around, .tile-decor-bar.is-around[data-follow] { inset: 0; border-radius: inherit; background: none; }
+.has-dial .tile-decor-bar.is-around, .tile-decor-bar.is-around::after { display: none; }
+.is-around svg { width: 100%; height: 100%; overflow: visible; }
+.is-around path { fill: none; stroke: var(--tile-bar-c); stroke-width: var(--tile-bar-size); stroke-linejoin: round; stroke-linecap: round; }
+.is-around[data-follow] .is-rest { stroke-opacity: .2; }
+.is-around[data-follow] .is-lit { stroke-dasharray: var(--lit, 0) 100; transition: stroke-dasharray .6s linear, stroke .4s; }
+.is-around.is-empty .is-lit, .is-around:not([data-follow]) .is-rest { visibility: hidden; }
+
+/* A reading is never under the frame. */
+.tile-decor-above:has(> .tile-decor-bar[data-follow]) { z-index: 5; }
+.tile-decor-bar.is-idle { visibility: hidden; }
+/* Too hot is amber, whatever colour the bar has: the one thing it must say at a glance. */
+.tile-decor-bar.is-hot { --tile-bar-c: var(--color-warn, #ffb454) !important; }

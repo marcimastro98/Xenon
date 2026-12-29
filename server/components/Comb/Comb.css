@@ -66,7 +66,7 @@
 .has-art .comb-small { color: #fff; }
 .has-art .comb-edge-rest { stroke: rgba(255, 255, 255, .28); }
 .comb-cell.has-art.has-level .comb-edge-lit:not([style*="--lit: 0.0"]) { stroke: #fff; }
-.is-music .comb-words, .is-volume .comb-words { translate: 0 calc(var(--comb-w) * -.09); }
+:is(.is-music:not(.is-quiet), .is-volume, .is-lights.has-level):not(.is-triangle) .comb-words { translate: 0 calc(var(--comb-w) * -.09); }
 /* A song without a cover: its title is what the hexagon says. */
 .is-music:not(.has-art, .is-quiet) .comb-small { font-size: max(13px, calc(var(--comb-w) * .11)); font-weight: 700; line-height: 1.2; color: var(--text); }
 .has-art .comb-words { translate: 0 calc(var(--comb-w) * .08); }
@@ -101,6 +101,73 @@
 .comb-close svg { width: 24px; height: 24px; }
 .comb-close:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .is-stacked .pager-page.is-comb-opened { overflow: hidden; }
+
+/* ── A tile that says one thing in its shape (js/comb/tile-dial.js) ── */
+.tile-dial { position: absolute; inset: 0; z-index: 4; }
+.has-dial:not(.is-comb-open) > .grid-stack-item-content > :is(.panel, .dashboard-widget, .tile-decor-bg, .tile-decor-frame, .tile-shape-outline) { visibility: hidden; }
+.grid-stack-item.has-dial::before { display: none; }
+.is-comb-open > .grid-stack-item-content > :is(.tile-dial, .tile-shape-outline) { display: none; }
+.is-comb-open[data-tile-shape] > .grid-stack-item-content > :is(.panel, .dashboard-widget, .tile-decor-bg, .tile-decor-overlays, .tile-decor-above) { clip-path: none; border-width: 0; border-radius: var(--radius-tile, 16px); }
+.comb-cell.is-round { aspect-ratio: 1; }
+.tile-dial > .comb-cell { transition: none; }
+.is-round .comb-hex { clip-path: circle(50%); }
+.is-round .comb-edge path { stroke-width: 3.2; }
+.is-round .comb-quick { bottom: 17%; width: max(40px, calc(var(--comb-w) * .17)); }
+.dial-knob { position: absolute; inset: var(--comb-gap); width: calc(100% - 2 * var(--comb-gap)); height: calc(100% - 2 * var(--comb-gap)); z-index: 2; overflow: visible; pointer-events: none; touch-action: none; outline: none; }
+.dial-knob[hidden] { display: none; }
+/* Muted, or off: the word takes the place of the number, there is no room for both over the small key. */
+.is-round.is-quiet.has-level:is(.is-volume, .is-lights):not(.is-turning) .comb-big { display: none; }
+.is-round.is-quiet.has-level:is(.is-volume, .is-lights):not(.is-turning) .comb-small { font-size: max(14px, calc(var(--comb-w) * .12)); font-weight: 700; color: var(--text); }
+.is-round.is-turning .comb-small { display: none; }
+/* Wide enough for a finger; the middle stays free for the tap that opens the widget. */
+.dial-track { fill: none; stroke: transparent; stroke-width: 20; pointer-events: stroke; cursor: grab; }
+.is-turning .dial-track { cursor: grabbing; }
+.dial-grip { fill: var(--text); stroke: rgb(var(--panel-rgb, 14, 17, 22)); stroke-width: 1.6; transform-origin: 50px 50px; }
+.is-turning .comb-edge-lit { transition: none; }
+.dial-knob:focus-visible .dial-grip { stroke: var(--accent); stroke-width: 3; }
+.layout-editing .tile-dial { pointer-events: none; }
+.layout-editing .tile-dial :is(.comb-hex, .comb-quick, .comb-tip, .dial-track) { pointer-events: none; }
+
+/* Triangles, point up or point down. The words stand where it is wide, a key in the point. */
+.comb-cell.is-triangle { aspect-ratio: 1.1547005; }
+.is-triangle .comb-hex { clip-path: polygon(50% 0, 100% 100%, 0 100%); place-items: end center; padding-bottom: 7%; }
+.is-triangle.is-down .comb-hex { clip-path: polygon(0 0, 100% 0, 50% 100%); place-items: start center; padding: 7% 0 0; }
+.is-triangle.is-down .comb-edge { rotate: 180deg; }
+.is-triangle .comb-words { width: 62%; }
+.is-triangle.has-art .comb-words { translate: none; }
+.is-triangle .comb-big, .is-triangle.is-timer .comb-big { font-size: calc(var(--comb-w) * .15); }
+.is-triangle :is(.comb-name, .comb-small) { max-width: 100%; font-size: max(12px, calc(var(--comb-w) * .055)); -webkit-line-clamp: 1; }
+.is-triangle.is-wordy .comb-big, .is-triangle.is-music:not(.has-art, .is-quiet) .comb-small { font-size: max(13px, calc(var(--comb-w) * .07)); }
+.is-triangle .comb-sky svg { width: calc(var(--comb-w) * .12); height: calc(var(--comb-w) * .12); }
+.is-triangle .comb-quick { bottom: auto; top: 24%; width: max(40px, calc(var(--comb-w) * .13)); }
+.is-triangle.is-down .comb-quick { top: auto; bottom: 24%; }
+
+/* A diamond: the music has a key in each point. */
+.comb-cell.is-diamond { aspect-ratio: 1; }
+:is(.is-triangle, .is-diamond) .comb-edge path { stroke-width: 1.9; }
+.is-diamond .comb-hex { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.is-diamond .comb-words { width: 58%; }
+.is-diamond .comb-big, .is-diamond.is-timer .comb-big { font-size: calc(var(--comb-w) * .17); }
+.is-diamond :is(.comb-name, .comb-small) { font-size: max(12px, calc(var(--comb-w) * .06)); }
+.is-diamond .comb-quick { bottom: 20%; width: max(40px, calc(var(--comb-w) * .14)); }
+.is-diamond.has-tips .comb-quick { bottom: 29%; width: max(44px, calc(var(--comb-w) * .16)); }
+.is-diamond.has-tips .comb-words { width: 52%; translate: 0 calc(var(--comb-w) * -.1); }
+/* Nothing plays: nothing to skip, only the volume. */
+.is-diamond.has-tips.is-quiet .comb-words { translate: none; }
+.is-quiet .comb-tip:is(.is-left, .is-right) { display: none; }
+.is-diamond.has-art .comb-hex::after { background: rgba(0, 0, 0, .5); }
+.comb-tip {
+  position: absolute; z-index: 2; display: grid; place-items: center; width: max(40px, calc(var(--comb-w) * .13)); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%;
+  translate: -50% -50%; background: none; color: var(--text); cursor: pointer; pointer-events: auto; transition: background-color .15s ease;
+}
+.comb-tip:is(:hover, :active) { background: color-mix(in srgb, currentColor 24%, transparent); }
+.comb-tip:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.comb-tip svg { width: 62%; height: 62%; }
+.has-art .comb-tip { color: #fff; }
+.comb-tip.is-top { left: 50%; top: 14%; }
+.comb-tip.is-bottom { left: 50%; top: 86%; }
+.comb-tip.is-left { left: 14%; top: 50%; }
+.comb-tip.is-right { left: 86%; top: 50%; }
 
 /* On the screen, outside the dashboard: it fills its box and takes clicks only on its keys. */
 .comb-desk { position: relative; inset: auto; width: 100%; height: 100%; }

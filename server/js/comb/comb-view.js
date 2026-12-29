@@ -93,18 +93,28 @@
     const group = getDashboardLayout().groups?.[cell.tile];
     if (group && group.active !== cell.member) window.DashboardTabGroups.setGroupActive(cell.tile, cell.member);
     const tile = [...view.grid.children].find((node) => node.getAttribute('gs-id') === cell.tile);
-    if (!tile) return;
+    if (tile) raise(view, tile, from);
+  }
+
+  /** The same for a tile of an ordinary page that shows one thing (tile-dial.js). */
+  function openTile(tile, from) {
+    const page = tile.closest('.pager-page');
+    if (page) raise({ page, layer: null, scroll: page.scrollTop }, tile, from);
+  }
+
+  function raise(view, tile, from) {
     close();
     const veil = el('div', 'comb-veil', view.page);
     const key = el('button', 'comb-close', view.page);
     key.type = 'button';
     key.innerHTML = icon('close');
     key.setAttribute('aria-label', t('comb_close'));
+    view.page.style.setProperty('--comb-top', '0px');
+    tile.classList.add('is-comb-open');
+    view.page.classList.add('has-comb', 'is-comb-opened');
+    if (view.layer) view.layer.inert = true;
     // A page that scrolls stands still while one is open: it opens where the eye is.
     view.page.style.setProperty('--comb-top', view.page.scrollTop + 'px');
-    tile.classList.add('is-comb-open');
-    view.page.classList.add('is-comb-opened');
-    view.layer.inert = true;
     opened = { view, tile, veil, key, from };
     veil.addEventListener('click', close);
     key.addEventListener('click', close);
@@ -120,7 +130,9 @@
     key.remove();
     tile.classList.remove('is-comb-open');
     view.page.classList.remove('is-comb-opened');
-    view.layer.inert = false;
+    if (view.layer) view.layer.inert = false;
+    else { view.page.classList.remove('has-comb'); view.page.scrollTop = view.scroll; }
+    window.dispatchEvent(new Event('resize'));
     from.focus({ preventScroll: true });
   }
   window.addEventListener('keydown', (e) => {
@@ -129,5 +141,5 @@
     close();
   });
 
-  window.CombView = { refresh, close, nameOf, viewOf: (pageId) => layers.get(pageId) };
+  window.CombView = { refresh, close, openTile, nameOf, viewOf: (pageId) => layers.get(pageId) };
 })();

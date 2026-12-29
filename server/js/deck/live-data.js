@@ -6,9 +6,11 @@
 (() => {
   const HISTORY = 60;                       // readings a graph draws
   const AGENDA_EVERY_MS = 5 * 60 * 1000;
+  const LIGHTS_EVERY_MS = 30 * 1000;        // nothing on the stream says they changed
+  const NETWORK_EVERY_MS = 3 * 1000;        // as the Network card
   const FETCH_DEADLINE_MS = 20 * 1000;
 
-  const last = { media: null, sensors: {}, obs: null, preview: null, discord: null, claude: null, weather: null, agenda: null, timers: null, audio: null };
+  const last = { media: null, sensors: {}, obs: null, preview: null, discord: null, claude: null, weather: null, agenda: null, timers: null, audio: null, lights: null, network: null };
   const history = {};                       // metric -> [numbers]
   const since = { rec: 0, live: 0 };        // when a recording or a stream was seen to start
   const listeners = new Set();
@@ -93,6 +95,8 @@
       },
     },
   };
+  READERS.lights = { every: () => LIGHTS_EVERY_MS, run: async () => { last.lights = await getJson('/api/lighting/status'); } };
+  READERS.network = { every: () => NETWORK_EVERY_MS, run: async () => { if (!document.hidden) last.network = await getJson('/network'); } };
   // These two change on the stream; asked once for what was already there.
   Object.assign(READERS, {
     timers: { every: () => AGENDA_EVERY_MS, run: async () => { last.timers = (await getJson('/api/timers')).timers || []; } },
@@ -122,5 +126,8 @@
     for (const topic of topics) if (READERS[topic] && !running.has(topic)) start(topic);
   }
 
-  window.DeckLiveData = { last, history, since, listen, want, askScreen: (who, shown) => { screens.set(who, shown); }, onChange: (fn) => { listeners.add(fn); } };
+  /** Something this page has just done itself, said without waiting for the next reading. */
+  function take(topic, value) { last[topic] = value; say(topic); }
+
+  window.DeckLiveData = { last, take, history, since, listen, want, askScreen: (who, shown) => { screens.set(who, shown); }, onChange: (fn) => { listeners.add(fn); } };
 })();

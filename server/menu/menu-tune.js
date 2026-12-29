@@ -11,7 +11,7 @@ const { SIZE_PX } = require('../capabilities/layer-anchor.js');
 const { widgetWhenRow } = require('./menu-when.js');
 const { screenName } = require('../js/alerts/screen-name.js');
 const { widgetKeyRows } = require('./menu-widget-keys.js');
-const { isComb, facesRow } = require('./menu-comb.js');
+const { isComb, facesRow, piecesRow } = require('./menu-comb.js');
 const { optionRows, fitsItself } = require('./menu-widget-options.js');
 
 const CORNERS = Object.freeze(['top-left', 'top-right', 'bottom-left', 'bottom-right']);
@@ -162,6 +162,11 @@ function pageRow(w, st, id, move) {
   return [choiceRow(id('page'), k('xmenu_on_page'), w.page || page, names, (v) => move({ page: v }))];
 }
 
+// The looks that follow the PC (js/layers/layer-wear.js). A box of tabs wears its first member's.
+const wearRow = (id, box) => choiceRow(id, k('xmenu_wear'), box.wear || 'none',
+  [['none', k('decor_none')], ['timer', k('decor_look_timer_edge')], ['heat', k('decor_look_heat_alarm')], ['rain', k('decor_look_rain_umbrella')]],
+  (v) => ({ type: 'layerMove', target: box.id, wear: v }), k('xmenu_wear_sub'));
+
 function tuneRows(w, st) {
   const box = leadOf(w, st.layers.widgets);
   const id = (name) => `${w.id}:${name}`;
@@ -180,11 +185,12 @@ function tuneRows(w, st) {
   if (free && w.widget !== LayersModel.PIN && !LayersModel.isKey(w) && !fitsItself(w, st)) rows.push(sizeRow(id('size'), box, move, k(hud ? 'xmenu_hud_text' : 'xmenu_size'), hud ? TEXT_SIZES : BOX_SIZES));
   rows.push(choiceRow(id('opacity'), k('xmenu_hud_opacity'), Math.round(box.opacity * 100), OPACITIES.map((o) => [o, { text: o + '%' }]), (v) => move({ opacity: String(v) })));
   if (hasPanel(w)) rows.push(toggleRow(id('bare'), k('xmenu_bare_on'), !!box.bare, move({ bare: 'on' }), move({ bare: 'off' })));
+  if (hasPanel(w) && !box.bare) rows.push(wearRow(id('wear'), box));
   // Tabs must stay pressable, so a widget in tabs never lets clicks through (js/layers/layer-host.js).
   if (!w.group) rows.push(toggleRow(id('through'), k('see_through'), !!w.through, move({ through: 'on' }), move({ through: 'off' }), k('see_through_sub')));
   if (free) rows.push(...widgetKeyRows(w, st, id));
   if (isPerf(w)) return rows.concat(head('what', 'xmenu_tune_what'), hudRows(id, st));
-  if (isComb(w)) return rows.concat(head('what', 'xmenu_tune_what'), facesRow(id, w));
+  if (isComb(w)) return rows.concat(head('what', 'xmenu_tune_what'), piecesRow(id, w), facesRow(id, w));
   const own = optionRows(w, st, id);
   return own.length ? rows.concat(head('what', 'xmenu_tune_what'), own) : rows;
 }

@@ -188,6 +188,7 @@
     node.className = 'tile-decor-frame is-shaped';
     node.setAttribute('aria-hidden', 'true');
     if (frame.anim) node.dataset.anim = frame.anim;
+    if (frame.when) node.dataset.when = frame.when;
     const glow = document.createElement('div');
     glow.className = 'tile-decor-frame-glow';
     if (typeof frame.opacity === 'number') glow.style.opacity = String(frame.opacity / 100);

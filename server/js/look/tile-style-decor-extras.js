@@ -90,14 +90,15 @@
     const { work, commit, tt } = ctx;
     const g = work.decor.glow;
     const sec = mk('div', 'tsf-section');
+    const when = F().whenField({ part: g, onChange: commit, tt });
     const color = F().decorColorField({ label: tt('decor_tint', 'Colour'), get: () => g.color, set: (v) => { g.color = v; }, onChange: commit, tt, accentHex: ctx.pal.accent, emptyText: tt('decor_color_accent', 'Accent') });
     [
       F().amountField({ label: tt('decor_glow_inner', 'Inside'), min: 0, max: 60, step: 1, get: () => g.inner, set: (v) => { g.inner = v; }, format: px, onChange: commit }),
       F().amountField({ label: tt('decor_glow_outer', 'Around'), min: 0, max: 40, step: 1, get: () => g.outer, set: (v) => { g.outer = v; }, format: px, onChange: commit }),
-      color,
+      color, when,
     ].forEach((f) => { sec.appendChild(f.row); });
-    // No glow, no colour to give it.
-    const sync = () => { color.row.hidden = !g.inner && !g.outer; };
+    // No glow, nothing to colour or to wait for.
+    const sync = () => { color.row.hidden = when.row.hidden = !g.inner && !g.outer; };
     sync();
     ctx.afterPaint.push(sync);
     pane.appendChild(sec);
@@ -107,24 +108,35 @@
     const { work, commit, tt } = ctx;
     const b = work.decor.bar;
     const adjust = mk('div', 'tsf-section');
-    const sync = () => { adjust.hidden = !b.side; };
+    const sync = () => {
+      adjust.hidden = !b.side;
+      length.row.hidden = align.row.hidden = b.side === 'around';
+    };
     const side = F().choiceField({
       label: '',
       options: [
         ['', tt('decor_none', 'None')], ['top', tt('decor_side_top', 'Top')], ['bottom', tt('decor_side_bottom', 'Bottom')],
         ['left', tt('decor_side_left', 'Left')], ['right', tt('decor_side_right', 'Right')],
-      ],
+        !work.shape.face && ['around', tt('decor_side_around', 'All around')],   // a dial has its own ring there
+      ].filter(Boolean),
       get: () => b.side, set: (v) => { b.side = v; }, onChange: () => { sync(); commit(); },
     });
+    const length = F().amountField({ label: tt('decor_bar_length', 'Length'), min: 10, max: 100, step: 5, get: () => b.length, set: (v) => { b.length = v; }, format: pct, onChange: commit });
+    const align = F().choiceField({
+      label: tt('decor_bar_align', 'Position'),
+      options: [['start', tt('decor_align_start', 'Start')], ['center', tt('decor_align_center', 'Centre')], ['end', tt('decor_align_end', 'End')]],
+      get: () => b.align, set: (v) => { b.align = v; }, onChange: commit,
+    });
+    const color = F().decorColorField({ label: tt('decor_tint', 'Colour'), get: () => b.color, set: (v) => { b.color = v; }, onChange: commit, tt, accentHex: ctx.pal.accent, ownHex: () => (b.follow ? ctx.pal.text : ctx.pal.accent), emptyText: tt('decor_tint_own', 'Its own') });
     [
-      F().decorColorField({ label: tt('decor_tint', 'Colour'), get: () => b.color, set: (v) => { b.color = v; }, onChange: commit, tt, accentHex: ctx.pal.accent, emptyText: tt('decor_color_accent', 'Accent') }),
-      F().amountField({ label: tt('decor_bar_size', 'Thickness'), min: 1, max: 16, step: 1, get: () => b.size, set: (v) => { b.size = v; }, format: px, onChange: commit }),
-      F().amountField({ label: tt('decor_bar_length', 'Length'), min: 10, max: 100, step: 5, get: () => b.length, set: (v) => { b.length = v; }, format: pct, onChange: commit }),
       F().choiceField({
-        label: tt('decor_bar_align', 'Position'),
-        options: [['start', tt('decor_align_start', 'Start')], ['center', tt('decor_align_center', 'Centre')], ['end', tt('decor_align_end', 'End')]],
-        get: () => b.align, set: (v) => { b.align = v; }, onChange: commit,
+        label: tt('decor_follow', 'It fills with'),
+        options: [['', tt('decor_follow_none', 'Nothing')], ...['timer', 'music', 'volume'].map((v) => [v, tt(`comb_face_${v}`, v)]), ['cpu', 'CPU'], ['gpu', 'GPU'], ['ram', 'RAM']],
+        get: () => b.follow, set: (v) => { b.follow = v; }, onChange: () => { color.refresh(); commit(); },
       }),
+      color,
+      F().amountField({ label: tt('decor_bar_size', 'Thickness'), min: 1, max: 16, step: 1, get: () => b.size, set: (v) => { b.size = v; }, format: px, onChange: commit }),
+      length, align,
     ].forEach((f) => adjust.appendChild(f.row));
     pane.append(side.row, adjust);
     sync();

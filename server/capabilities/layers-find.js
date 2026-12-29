@@ -27,13 +27,14 @@ function describe(w, catalog, cur) {
   const name = w.kind === 'sdk' ? ((pkgs.find(p => p.id === w.pkg) || {}).name || w.pkg) : w.widget;
   const out = { id: w.id, widget: name, surface: w.surface, screen: w.monitor ? 'other' : 'main', show: w.show };
   if (LayersModel.isKey(w)) out.key = w.instance;
-  if (w.faces) out.hexagons = w.faces;
+  if (w.faces) { out.hexagons = w.faces; out.pieces = w.pieces || 'hexagons'; }
   // Widgets sharing a group are tabs of one box; `active` is the tab it opens on.
   if (w.group) { out.group = w.group; out.active = !!w.active; }
   if (w.opacity < 1) out.opacity = Math.round(w.opacity * 100);
   if (w.bare) out.bare = true;
   if (w.through && !w.group) out.clicksThrough = true;   // tabs always take clicks
   if (w.off) out.hidden = true;
+  if (w.wear) out.wears = w.wear;
   // The key that shows or hides it (capabilities/widget-key.js).
   if (w.key) { out.shortcut = DeckShortcuts.formatShortcut(w.key.combo); out.shortcutMode = w.key.hold ? 'hold' : 'toggle'; }
   if (w.when) out.when = LayerWhen.format(w.when);

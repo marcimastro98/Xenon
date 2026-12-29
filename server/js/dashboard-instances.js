@@ -123,8 +123,8 @@ function normalizeTileShape(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const out = {};
   const preset = typeof raw.preset === 'string' ? raw.preset.trim() : '';
-  // A curated preset wins over a hand-written path: an entry carrying both is
-  // ambiguous, and the curated one is the reviewed geometry.
+  if (preset === 'triangles') return { preset, face: true };   // drawn, not cut: no outline of its own (comb/tile-dial.js)
+  // A curated preset wins over a hand-written path: it is the reviewed geometry.
   if (preset && TILE_SHAPE_PRESETS.includes(preset)) out.preset = preset;
   if (!out.preset) {
     const d = typeof raw.path === 'string' ? raw.path.trim() : '';
@@ -133,10 +133,10 @@ function normalizeTileShape(raw) {
       && TILE_SHAPE_PATH_RE.test(d) && /^[Mm]/.test(d) && /[Zz]/.test(d)) out.path = d;
   }
   if (!out.preset && !out.path) return null;
-  // 'stretch' is the default and is not stored, like every other no-op field.
-  if (TILE_SHAPE_FITS.includes(raw.fit) && raw.fit !== 'stretch') out.fit = raw.fit;
+  if (TILE_SHAPE_FITS.includes(raw.fit) && raw.fit !== 'stretch') out.fit = raw.fit;   // the default is not stored
   const inset = _tileNum(raw.inset, 0, 25);
   if (inset != null) out.inset = Math.round(inset);
+  if (['circle', 'diamond'].includes(out.preset) && raw.face === true) out.face = true;   // one thing, large (the same)
   return out;
 }
 

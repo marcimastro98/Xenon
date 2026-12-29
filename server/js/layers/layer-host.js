@@ -332,7 +332,7 @@
   // The atoms a slot holds, in its tabs or directly (never the edit frame).
   function atomsIn(slot) {
     const tabs = tabsOf.get(slot);
-    return Array.from((tabs ? tabs.body : slot).children).filter(n => !n.classList.contains('layer-edit-frame'));
+    return Array.from((tabs ? tabs.body : slot).children).filter(n => !['layer-edit-frame', 'layer-decor'].some(c => n.classList.contains(c)));
   }
 
   // A slot hidden by its rule leaves the clickable region by itself (rectsNow).
@@ -370,7 +370,7 @@
     const sdk = new Map();
     shownBoxes = [];
     for (const box of boxes) {
-      const slot = slotFor(box.key, box.lead);
+      const slot = slotFor(box.key, box.lead); window.LayerWear?.put(slot, box.lead);
       const grouped = box.members.length > 1;
       const shown = grouped ? shownTab(box) : box.lead.id;
       shownBoxes.push({ key: box.key, slot, box, shown });

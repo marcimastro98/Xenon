@@ -43,10 +43,13 @@ async function place(d, action) {
     const page = pageIdFor(cur, action.page);
     if (page.error) return page;
     // "Add the timer to my honeycomb" often comes as a new one with all of the old one's hexagons: it is that one, grown.
-    const grown = faces && LayersModel.normalize(cur).widgets.find((w) => w.faces && w.faces.length < faces.length && w.faces.every((face) => faces.includes(face)));
-    if (grown) return LayersModel.updateWidget(cur, grown.id, { faces });
+    const grown = faces && LayersModel.normalize(cur).widgets.find((w) => w.faces && (w.faces.length < faces.length || action.pieces) && w.faces.every((face) => faces.includes(face)));
+    if (grown) return LayersModel.updateWidget(cur, grown.id, { faces, ...(action.pieces ? { pieces: action.pieces } : {}) });
+    // "An umbrella on the weather of my desktop" often comes as a second weather: it is the one there, dressed.
+    const there = action.wear && LayersModel.normalize(cur).widgets.find((w) => w.kind === ref.kind && w.widget === ref.widget && w.pkg === ref.pkg && !w.group);
+    if (there) return LayersModel.updateWidget(cur, there.id, { wear: action.wear });
     return LayersModel.addWidget(cur, {
-      ...ref, surface: action.surface, position: action.position, size: action.size || (ref.widget === 'comb' && faces?.length !== 1 ? 'large' : undefined), monitor: where.monitor, page: page.id, show: action.show, when, faces,
+      ...ref, surface: action.surface, position: action.position, size: action.size || (ref.widget === 'comb' && faces?.length !== 1 ? 'large' : undefined), monitor: where.monitor, page: page.id, show: action.show, when, faces, pieces: action.pieces, wear: action.wear,
     });
   });
   if (!res || res.error) return { ok: false, error: (res && res.error) || 'failed', ...(res && res.choices ? { choices: res.choices } : {}) };

@@ -165,7 +165,7 @@
 :root[data-style="liquid"] .diskw-ai-btn { border-color: transparent; background: var(--lg-key); color: var(--text) !important; }
 
 /* A timer alone is what the tile is for: the time fills the room inside its ring. */
-:root[data-style="liquid"] .timer-list:has(> .timer-card:only-child) { container: timerlist / size; min-height: 150px; justify-content: center; }
+:root[data-style="liquid"] .timer-list:has(> .timer-card:only-child) { container: timerlist / size; min-height: 96px; justify-content: center; }
 :root[data-style="liquid"] .timer-card:only-child {
   display: grid;
   justify-items: center;
@@ -181,6 +181,18 @@
 :root[data-style="liquid"] .timer-card:only-child .timer-info { align-self: center; align-items: center; max-width: 52cqmin; }
 :root[data-style="liquid"] .timer-card:only-child .timer-time { font-size: clamp(1.5rem, calc(12cqmin * var(--xe-cu, 1)), 3.2rem); font-weight: 700; }
 :root[data-style="liquid"] .timer-card:only-child .timer-actions { grid-area: 2 / 1; }
+/* A short tile (a phone) has no room for a ring with keys under it: one row, or without the ring where that is narrow. */
+@container timerlist (height < 130px) {
+  :root[data-style="liquid"] .timer-card:only-child .timer-ring { display: none; }
+}
+@container timerlist (height < 130px) and (width >= 270px) {
+  :root[data-style="liquid"] .timer-card:only-child { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  :root[data-style="liquid"] .timer-card:only-child .timer-ring { display: block; }
+  :root[data-style="liquid"] .timer-card:only-child :is(.timer-ring, .timer-ring svg) { width: 48px; height: 48px; }
+  :root[data-style="liquid"] .timer-card:only-child .timer-info { grid-area: 1 / 2; justify-self: start; align-items: flex-start; max-width: 100%; }
+  :root[data-style="liquid"] .timer-card:only-child .timer-actions { grid-area: 1 / 3; }
+  :root[data-style="liquid"] .timer-card:only-child :is(.timer-circle-bg, .timer-circle-arc) { stroke-width: 3; }
+}
 :root[data-style="liquid"] :is(.timer-add-label-input, .timer-add-dur-input):not(:focus, .timer-input-error) { border-color: transparent; }
 :root[data-style="liquid"] .timer-add-btn { border-color: transparent; background: var(--lg-key); color: var(--text); }
 :root[data-style="liquid"] .timer-add-btn:hover { border-color: transparent; background: var(--lg-key-hover); }

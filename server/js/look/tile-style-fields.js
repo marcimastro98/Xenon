@@ -203,6 +203,21 @@
     return { row, refresh };
   }
 
+  // When a part of the decor is in sight: always, or only while something is true (decor-live.js).
+  const WHENS = [['', 'decor_when_always', 'Always'], ['timer', 'decor_when_timer', 'While a timer runs'], ['music', 'decor_when_music', 'While music plays'],
+    ['event', 'decor_when_event', 'Near an event'], ['rain', 'decor_when_rain', 'When it rains'], ['hot', 'decor_when_hot', 'When the PC runs hot']];
+  function whenField({ part, onChange, tt }) {
+    const field = choiceField({
+      label: tt('decor_when', 'When you see it'), options: WHENS.map(([value, key, fallback]) => [value, tt(key, fallback)]),
+      get: () => part.when, set: (v) => { part.when = v; }, onChange: () => { sync(); onChange(); },
+    });
+    const note = mk('div', 'tile-style-hint', tt('decor_when_note', 'You always see it here. On the dashboard it comes and goes by itself.'));
+    const sync = () => { note.hidden = !part.when; };
+    field.row.appendChild(note);
+    sync();
+    return field;
+  }
+
   // A row of buttons, one per option: on a touchscreen every choice is one tap
   // away and visible. { label, options: [[value, text, title?]], get, set, onChange }
   function choiceField(o) {
@@ -254,6 +269,6 @@
   }
 
   window.TileStyleFields = {
-    colorField, rangeField, amountField, gradientField, toggleField, selectField, decorColorField, choiceField, foldField, section,
+    colorField, rangeField, amountField, gradientField, toggleField, selectField, decorColorField, choiceField, whenField, foldField, section,
   };
 })();

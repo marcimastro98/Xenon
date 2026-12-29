@@ -218,7 +218,7 @@
     if (surface === 'anchor' && !anchor) surface = 'desktop';
     const monitor = String(raw.monitor == null ? '' : raw.monitor);
     const opacity = num(raw.opacity);
-    /** @type {ReturnType<typeof normalizeRef> & { id: string, surface: string, monitor: string, rect: ReturnType<typeof normalizeRect>, opacity: number, show: string, when?: object, bare?: boolean, through?: boolean, key?: ReturnType<typeof normalizeKey>, off?: boolean, anchor?: ReturnType<typeof normalizeAnchor>, page?: string, group?: string, own?: ReturnType<typeof normalizeOwn>, active?: boolean }} */ const out = {
+    /** @type {ReturnType<typeof normalizeRef> & { id: string, surface: string, monitor: string, rect: ReturnType<typeof normalizeRect>, opacity: number, show: string, when?: object, bare?: boolean, through?: boolean, key?: ReturnType<typeof normalizeKey>, off?: boolean, wear?: string, anchor?: ReturnType<typeof normalizeAnchor>, page?: string, group?: string, own?: ReturnType<typeof normalizeOwn>, active?: boolean }} */ const out = {
       id: raw.id,
       ...ref,
       surface,
@@ -238,7 +238,7 @@
     for (const flag of ['bare', 'through']) if (raw[flag] === true) out[flag] = true;
     const key = normalizeKey(raw.key);
     if (key) out.key = key;
-    if (raw.off === true) out.off = true;
+    if (raw.off === true) out.off = true; if (Object.hasOwn(tilesTable().WEARS, String(raw.wear))) out.wear = raw.wear;
     if (anchor) out.anchor = anchor;
     if (PAGE_RE.test(String(raw.page || ''))) out.page = raw.page;
     if (GROUP_RE.test(String(raw.group || ''))) out.group = raw.group;
@@ -432,7 +432,7 @@
     const surface = pick(s.surface, PLACES, 'desktop');
     const widget = normalizeWidget({
       id: newId(random),
-      kind: s.kind, widget: s.widget, instance: s.instance, pkg: s.pkg, faces: s.faces,
+      kind: s.kind, widget: s.widget, instance: s.instance, pkg: s.pkg, faces: s.faces, pieces: s.pieces, wear: s.wear,
       // On the page shown now unless one is named; normalize settles it.
       page: s.page || cur.page,
       surface, monitor: s.monitor,
@@ -670,8 +670,8 @@
   function liteTilesFor(layers, key) {
     const cur = normalize(layers);
     if (!cur.enabled) return [];
-    const names = widgetsFor(cur, key).filter(carried).map((w) => w.widget);
-    return [...new Set(names)].sort();
+    const on = widgetsFor(cur, key);
+    return [...new Set([...on.filter(carried).map((w) => w.widget), ...(on.some((w) => w.wear) ? ['wear'] : [])])].sort();
   }
   // The shape of a surface key as a layer window's URL carries it (?layer=).
   const SURFACE_KEY_RE = /^(?:(?:desktop|overlay):[\x20-\x7e]{0,64}|anchor:lw_[a-z0-9]{4,24})$/;

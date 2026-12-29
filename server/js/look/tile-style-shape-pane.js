@@ -8,6 +8,13 @@
   const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
   const pct = (v) => `${Math.round(v * 100)}%`;
   const RADIUS_PX = 16;
+  const TRIANGLES = 'M 0 0.22 L 0.64 0.22 L 0.32 0.77 Z M 0.36 0.78 L 0.68 0.23 L 1 0.78 Z';
+  // What a shape makes of this widget, said under it (js/comb/tile-dial.js).
+  const DIAL_NOTES = {
+    knob: (tt) => tt('tile_shape_face_note', 'Turn it from the edge, like a knob. Tap the middle to open the widget.'),
+    keys: (tt) => tt('tile_shape_face_keys', 'A key in each point: previous, next, volume up and down. Tap the middle to open the widget.'),
+    dial: (tt) => tt('tile_shape_face_tap', 'Tap it to open the whole widget.'),
+  };
 
   function shapeThumb(d) {
     const NS = 'http://www.w3.org/2000/svg';
@@ -58,13 +65,23 @@
     const grid = mk('div', 'tile-shape-grid');
     const chips = [];
     const extra = mk('div', 'tsf-section');
+    const kindOf = (id) => window.TileDial?.kindOf(ctx.tile(), id) || '';
+    const dial = mk('div', 'tsf-section');
+    const note = mk('p', 'tile-style-hint');
+    const only = F().toggleField({ label: tt('tile_shape_face', 'One thing only, large'), get: () => shape.face, set: (v) => { shape.face = v; sync(); }, onChange: commit });
+    dial.append(only.row, note);
     const sync = () => {
       chips.forEach(({ btn, id }) => {
         const on = shape.preset === id && (!!id || !shape.path);
         btn.classList.toggle('active', on);
         btn.setAttribute('aria-pressed', String(on));
       });
-      extra.hidden = !(shape.preset || shape.path);
+      const kind = kindOf(shape.preset);
+      dial.hidden = !kind;
+      only.row.hidden = shape.preset === 'triangles';   // drawn, never a cut: nothing to give back inside it
+      only.refresh();
+      note.textContent = DIAL_NOTES[kind]?.(tt) || '';
+      extra.hidden = !(shape.preset || shape.path) || (!!kind && shape.face);
     };
     const { fold, input } = pathFold(ctx, sync);
     const chip = (id, label, d) => {
@@ -72,12 +89,13 @@
       btn.type = 'button';
       btn.title = label;
       btn.append(shapeThumb(d), mk('span', '', label));
-      btn.addEventListener('click', () => { shape.preset = id; if (id) shape.path = ''; input.value = shape.path; sync(); commit(); });
+      btn.addEventListener('click', () => { shape.preset = id; shape.face = !!kindOf(id); if (id) shape.path = ''; input.value = shape.path; sync(); commit(); });
       grid.appendChild(btn);
       chips.push({ btn, id });
     };
     chip('', tt('tile_shape_none', 'Rectangle'), '');
     (window.TileShapePresets?.TILE_SHAPES || []).forEach((s) => { chip(s.id, tt(s.labelKey, s.label), s.d); });
+    if (kindOf('triangles')) chip('triangles', tt('shape_triangles', 'Triangles'), TRIANGLES);
     // The Deck fills its tile to the edge: a margin has nothing to move.
     if (!ctx.tile()?.querySelector('.deck-root')) extra.append(
       F().rangeField({ label: tt('tile_shape_inset', 'Safe margin'), tt, min: 0, max: 25, step: 1, theme: 6, format: (v) => `${v}%`, get: () => shape.inset, set: (v) => { shape.inset = v; }, onChange: commit }).row,
@@ -85,7 +103,7 @@
     extra.append(
       F().toggleField({ label: tt('tile_shape_fit', 'Keep proportions'), get: () => shape.fit === 'fit', set: (v) => { shape.fit = v ? 'fit' : 'stretch'; }, onChange: commit }).row,
     );
-    sec.append(grid, extra, fold);
+    sec.append(grid, dial, extra, fold);
     // The frame's page can put the rectangle back.
     ctx.afterPaint.push(sync);
     return sec;
@@ -120,6 +138,7 @@
 
   function shapeName({ shape }, tt) {
     if (shape.path) return tt('tile_style_changed', 'Changed');
+    if (shape.preset === 'triangles') return tt('shape_triangles', 'Triangles');
     const entry = (window.TileShapePresets?.TILE_SHAPES || []).find((s) => s.id === shape.preset);
     return entry ? tt(entry.labelKey, entry.label) : '';
   }

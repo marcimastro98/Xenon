@@ -343,10 +343,7 @@
     if (fontUrl) URL.revokeObjectURL(fontUrl);
     fontUrl = '';
     document.getElementById(FONT_STYLE_ID)?.remove();
-    if (!font) {
-      root.style.removeProperty('--user-font-family');
-      return;
-    }
+    if (!font) return void root.style.removeProperty('--user-font-family');
     const bin = atob(font.data);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -426,6 +423,7 @@
     const layout = getDashboardLayout();
     const bind = [];
     if (!layoutWithPage(layout, page, DP, bind)) return;
+    document.body.classList.add('decor-in-sight');   // a sticker for the rain is seen while it is chosen (js/look/decor-live.js)
     pageBind = bind;
     const first = !pinnedLayout;
     pinnedLayout = layout;

@@ -90,6 +90,7 @@ function buildGlowLayer(glow) {
   if (!glow || !glow.inner) return null;
   const n = document.createElement('div');
   n.className = 'tile-decor-glow';
+  if (glow.when) n.dataset.when = glow.when;
   n.setAttribute('aria-hidden', 'true');
   n.style.boxShadow = _light.innerGlowShadow(glow.inner, decorColorCss(glow.color, 'var(--accent)'));
   return n;
@@ -100,7 +101,8 @@ function buildBarLayer(bar) {
   const n = document.createElement('div');
   n.className = `tile-decor-bar is-${bar.side}`;
   n.setAttribute('aria-hidden', 'true');
-  n.style.setProperty('--tile-bar-c', decorColorCss(bar.color, 'var(--accent)'));
+  n.style.setProperty('--tile-bar-c', decorColorCss(bar.color, bar.follow ? 'var(--text)' : 'var(--accent)'));   // a reading is white, as every gauge
+  if (bar.follow) n.dataset.follow = bar.follow;
   n.style.setProperty('--tile-bar-size', `${bar.size || 4}px`);
   n.style.setProperty('--tile-bar-len', String(bar.length || 100));
   n.dataset.align = bar.align || 'center';
@@ -118,6 +120,7 @@ function buildFrameLayer(frame, src, cssUrl, art = {}) {
   outer.className = 'tile-decor-frame';
   outer.setAttribute('aria-hidden', 'true');
   if (frame.anim) outer.dataset.anim = frame.anim;
+  if (frame.when) outer.dataset.when = frame.when;
   const glow = document.createElement('div');
   glow.className = 'tile-decor-frame-glow';
   // On the inner layer: the pulse animates the outer one's opacity.
@@ -179,6 +182,7 @@ function tileMaskBoxSupported() {
 function buildOverlayNode(ov, src, cssUrl, anchorCss) {
   const pos = document.createElement('div');
   pos.className = 'tile-decor-overlay';
+  if (ov.when) pos.dataset.when = ov.when;
   pos.style.width = `${ov.size || 40}%`;
   const tf = [];
   if (typeof ov.x === 'number' && typeof ov.y === 'number') {

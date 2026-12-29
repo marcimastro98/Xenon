@@ -247,6 +247,8 @@ function applyTileEffects(el, content, style, colorsOnly) {
   // shape.
   const shape = (style && style.shape) || packageShapeFor(el);
   if (shape && !colorsOnly) buildTileShape(el, content, shape, style);
+  if (el.matches('.grid-stack-item[gs-id]')) window.TileDial?.dress(el, style);
+  if (!colorsOnly) window.DecorLive?.dress(el, style?.decor);
   if (style && style.shape) any = true;
   return any;
 }

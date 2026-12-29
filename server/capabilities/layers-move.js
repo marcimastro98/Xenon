@@ -36,6 +36,9 @@ async function move(d, action) {
   const when = action.when == null || action.when === '' ? undefined : LayerWhen.parse(action.when);
   if (action.when && when === undefined) return { ok: false, error: 'bad_when' };
   const faces = parseFaces(action.hexagons);
+  const comb = { ...(faces ? { faces } : {}), ...(action.pieces ? { pieces: action.pieces } : {}) };
+  const look = { ...comb, ...(action.wear && action.wear !== 'keep' ? { wear: action.wear } : {}) };
+  const looks = Object.keys(look).length > 0;
   if (faces === null) return { ok: false, error: 'unknown_hexagon', hexagons: [...IDS] };
   const bare = action.bare === 'on' ? true : action.bare === 'off' ? false : null;
   const off = action.visible === 'off' ? true : action.visible === 'on' ? false : null;
@@ -44,14 +47,14 @@ async function move(d, action) {
   const sameBox = keepPos && keepSize && opacity == null && !show && when === undefined && bare == null && off == null && through == null;
   const where = placeFor(d, action);
   if (where?.error) return { ok: false, error: where.error };
-  if (!exact && sameBox && !action.page && !where && !faces) return { ok: false, error: 'nothing_to_change' };
+  if (!exact && sameBox && !action.page && !where && !looks) return { ok: false, error: 'nothing_to_change' };
   const catalog = await d.layers.catalog();
   let cur = LayersModel.normalize(d.layers.get());
   const found = findPlaced(cur.widgets, action.target, catalog);
   if (found.error) return { ok: false, error: found.error, ids: found.ids };
-  if (faces) {
-    if (!found.widget.faces) return { ok: false, error: 'not_a_honeycomb' };
-    const shown = await d.layers.update(now => LayersModel.updateWidget(now, found.widget.id, { faces }));
+  if (looks) {
+    if (Object.keys(comb).length && !found.widget.faces) return { ok: false, error: 'not_a_honeycomb' };
+    const shown = await d.layers.update(now => LayersModel.updateWidget(now, found.widget.id, look));
     if (!shown || shown.error) return { ok: false, error: (shown?.error) || 'failed' };
     cur = LayersModel.normalize(shown.layers);
     if (!exact && sameBox && !where && !action.page) return { ok: true, widget: describe(shown.widget, catalog, cur) };

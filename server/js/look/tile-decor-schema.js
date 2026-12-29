@@ -13,7 +13,7 @@ const TILE_FRAME_ANIMS = ['pulse'];
 const TILE_OVERLAY_ANIMS = ['float', 'sway', 'spin', 'pulse', 'twinkle'];
 const TILE_PATTERN_KINDS = ['dots', 'grid', 'lines', 'crosshatch', 'checker', 'scanlines', 'zigzag', 'noise'];
 const TILE_PATTERN_FADES = ['top', 'bottom', 'left', 'right', 'center', 'edges'];
-const TILE_BAR_SIDES = ['top', 'bottom', 'left', 'right'];
+const TILE_BAR_SIDES = ['top', 'bottom', 'left', 'right', 'around'];
 const TILE_BAR_ALIGNS = ['start', 'center', 'end'];
 const TILE_CONTROL_VARIANTS = ['filled', 'soft', 'outline', 'ghost'];
 const TILE_CONTROL_COLORS = ['bg', 'text', 'border', 'hover', 'activeBg', 'activeText', 'fieldBg', 'fieldText', 'fieldBorder'];
@@ -43,6 +43,7 @@ function tileFrameExtras(raw, out) {
   const glow = _int(raw.glow, 0, 24); if (glow) out.glow = glow;
   const inset = _int(raw.inset, 0, 24); if (inset) out.inset = inset;
   if (TILE_FRAME_ANIMS.includes(raw.anim)) out.anim = raw.anim;
+  if (_tileDecorSchema.TILE_DECOR_WHENS.includes(raw.when)) out.when = raw.when;
   return out;
 }
 
@@ -55,6 +56,7 @@ function tileOverlayExtras(raw, out) {
   const shadow = _int(raw.shadow, 0, 24); if (shadow) out.shadow = shadow;
   if (TILE_OVERLAY_ANIMS.includes(raw.anim)) out.anim = raw.anim;
   if (raw.layer === 'behind') out.layer = 'behind';
+  if (_tileDecorSchema.TILE_DECOR_WHENS.includes(raw.when)) out.when = raw.when;
   return out;
 }
 
@@ -82,6 +84,7 @@ function normalizeTileGlow(raw) {
   _put(out, 'color', _color(raw.color));
   if (inner) out.inner = inner;
   if (outer) out.outer = outer;
+  if (_tileDecorSchema.TILE_DECOR_WHENS.includes(raw.when)) out.when = raw.when;
   return out;
 }
 
@@ -91,6 +94,8 @@ function normalizeTileBar(raw) {
   const out = { side: raw.side };
   _put(out, 'color', _color(raw.color));
   _put(out, 'size', _int(raw.size, 1, 16));
+  if (_tileDecorSchema.TILE_BAR_FOLLOWS.includes(raw.follow)) out.follow = raw.follow;
+  if (raw.side === 'around') return out;   // it has no length and no end to sit at
   const len = _int(raw.length, 10, 100); if (len != null && len < 100) out.length = len;
   if (TILE_BAR_ALIGNS.includes(raw.align) && raw.align !== 'center') out.align = raw.align;
   return out;
@@ -111,6 +116,9 @@ function normalizeTileControls(raw) {
 
 const _tileDecorSchema = {
   TILE_DECOR_ACCENT, TILE_FRAME_ANIMS, TILE_OVERLAY_ANIMS, TILE_PATTERN_KINDS, TILE_PATTERN_FADES,
+  // What an edge bar can be as long as, and when a part can be in sight (decor-live-model.js reads both).
+  TILE_BAR_FOLLOWS: ['timer', 'music', 'volume', 'cpu', 'gpu', 'ram'],
+  TILE_DECOR_WHENS: ['timer', 'music', 'event', 'rain', 'hot'],
   TILE_BAR_SIDES, TILE_BAR_ALIGNS, TILE_CONTROL_VARIANTS, TILE_CONTROL_COLORS,
   tileFrameExtras, tileOverlayExtras, normalizeTilePattern, normalizeTileGlow, normalizeTileBar,
   normalizeTileControls,

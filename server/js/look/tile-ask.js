@@ -36,7 +36,10 @@
     pattern: Schema.TILE_PATTERN_KINDS,
     pattern_fade: Schema.TILE_PATTERN_FADES,
     edge_bar: Schema.TILE_BAR_SIDES,
-    shape: ids(Shapes.TILE_SHAPES),
+    edge_bar_follows: Schema.TILE_BAR_FOLLOWS,
+    frame_when: Schema.TILE_DECOR_WHENS,
+    glow_when: Schema.TILE_DECOR_WHENS,
+    shape: [...ids(Shapes.TILE_SHAPES), 'triangles'],
     buttons: Schema.TILE_CONTROL_VARIANTS,
   };
   // Colours that may also be the word "accent", then those that may not.
@@ -50,6 +53,7 @@
   const DETAILS = ['frame_width', 'pattern_opacity', 'pattern_size', 'glow_inside', 'glow_around', 'gradient_angle'];
 
   const fail = (error, more) => ({ ok: false, error, ...more });
+  const plain = (value) => (value === 'none' ? '' : value);
   const given = (value) => value !== undefined && value !== null && value !== '';
 
   function stickersMiss(stickers) {
@@ -59,6 +63,7 @@
     if (wrong >= 0) return fail('unknown_sticker', { got: String(stickers[wrong]?.sticker ?? ''), choices: names });
     if (stickers.some((s) => given(s.place) && !PLACES[s.place])) return fail('unknown_place', { choices: Object.keys(PLACES) });
     if (stickers.some((s) => given(s.motion) && !Schema.TILE_OVERLAY_ANIMS.includes(s.motion))) return fail('unknown_motion', { choices: Schema.TILE_OVERLAY_ANIMS });
+    if (stickers.some((s) => given(s.when) && s.when !== 'none' && !Schema.TILE_DECOR_WHENS.includes(s.when))) return fail('unknown_when', { choices: Schema.TILE_DECOR_WHENS });
     if (stickers.some((s) => given(s.color) && s.color !== 'accent' && !HEX.test(s.color))) return fail('bad_color', { field: 'stickers.color', hint: 'Use #RRGGBB or "accent".' });
     return null;
   }
@@ -134,9 +139,10 @@
   function applyGlow(glow, ask) {
     glow.inner = amount(ask.glow_inside, glow.inner);
     glow.outer = amount(ask.glow_around, glow.outer);
-    if (!given(ask.glow_color)) return;
-    glow.color = ask.glow_color;
-    // A colour alone means "make it glow".
+    if (given(ask.glow_when)) glow.when = plain(ask.glow_when);
+    if (given(ask.glow_color)) glow.color = ask.glow_color;
+    else if (!glow.when || !given(ask.glow_when)) return;
+    // A colour or a moment alone means "make it glow".
     if (!glow.inner && !glow.outer && !given(ask.glow_inside) && !given(ask.glow_around)) Object.assign(glow, { inner: 18, outer: 16 });
   }
 
@@ -154,9 +160,14 @@
     if (given(ask.look)) Model.applyLook(decor, Decor.TILE_DECOR_LOOKS.find((look) => look.id === ask.look) || null);
     if (given(ask.gradient_from)) decor.bg = { ...decor.bg, src: '', grad: { c1: ask.gradient_from, c2: ask.gradient_to, angle: amount(ask.gradient_angle, decor.bg.grad.angle) } };
     applyFrame(decor.frame, ask);
+    if (given(ask.frame_when)) decor.frame.when = plain(ask.frame_when);
     applyPattern(decor.pattern, ask);
     applyGlow(decor.glow, ask);
-    if (given(ask.edge_bar)) decor.bar.side = ask.edge_bar === 'none' ? '' : ask.edge_bar;
+    if (given(ask.edge_bar)) decor.bar.side = plain(ask.edge_bar);
+    if (given(ask.edge_bar_follows)) {
+      decor.bar.follow = plain(ask.edge_bar_follows);
+      if (decor.bar.follow && !given(ask.edge_bar)) decor.bar.side ||= 'around';
+    }
     decor.bar.color = colorOr(ask.edge_bar_color, decor.bar.color);
     if (given(ask.stickers)) {
       decor.overlays = ask.stickers.slice(0, MAX_STICKERS).map((s) => {
@@ -164,7 +175,7 @@
         const place = PLACES[s.place] ? s.place : 'bottom-right';
         const [x, y] = spot(place, size, shape);
         return Model.overlayWork({
-          preset: s.sticker, x, y, size, tint: s.color, anim: s.motion,
+          preset: s.sticker, x, y, size, tint: s.color, anim: s.motion, when: plain(s.when),
           // Only the lower edge is free of buttons on every widget.
           layer: s.behind || !place.startsWith('bottom') ? 'behind' : 'above',
         });
@@ -177,16 +188,15 @@
   function apply(work, ask, { covered = false } = {}) {
     if (given(ask.remove)) removeParts(work, [ask.remove].flat());
     if (ask.material) Material.applyMaterial(work, ask.material);
-    const themed = (value) => (value === 'none' ? '' : value);
-    if (ask.tint) work.panel = themed(ask.tint);
-    if (ask.text) work.text = themed(ask.text);
-    if (ask.accent) work.accent = themed(ask.accent);
+    if (ask.tint) work.panel = plain(ask.tint);
+    if (ask.text) work.text = plain(ask.text);
+    if (ask.accent) work.accent = plain(ask.accent);
     Object.entries(NUMBERS).forEach(([name, [min, max, key]]) => {
       if (given(ask[name])) work[key] = Math.min(max, Math.max(min, Number(ask[name])));
     });
-    if (given(ask.shape)) Object.assign(work.shape, { preset: ask.shape === 'none' ? '' : ask.shape, path: '', inset: null });
-    if (given(ask.buttons)) work.controls.variant = themed(ask.buttons);
-    if (given(ask.buttons_color)) work.controls.bg = themed(ask.buttons_color);
+    if (given(ask.shape)) Object.assign(work.shape, { preset: ask.shape === 'none' ? '' : ask.shape, path: '', inset: null, face: ['circle', 'diamond', 'triangles'].includes(ask.shape) });
+    if (given(ask.buttons)) work.controls.variant = plain(ask.buttons);
+    if (given(ask.buttons_color)) work.controls.bg = plain(ask.buttons_color);
     applyDecor(work.decor, ask, work.shape);
     if (covered) Model.raise(work.decor);
     return work;

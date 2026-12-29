@@ -50,6 +50,7 @@ const TILE_DECOR_OVERLAYS = [
   { id: 'moon', cat: 'sky', labelKey: 'decor_overlay_moon', label: 'Moon' },
   { id: 'star', cat: 'sky', labelKey: 'decor_overlay_star', label: 'Star' },
   { id: 'sparkles', cat: 'sky', labelKey: 'decor_overlay_sparkles', label: 'Sparkles' },
+  { id: 'umbrella', cat: 'sky', labelKey: 'decor_overlay_umbrella', label: 'Umbrella' },
   { id: 'planet', cat: 'sky', labelKey: 'decor_overlay_planet', label: 'Planet' },
   { id: 'rocket', cat: 'sky', labelKey: 'decor_overlay_rocket', label: 'Rocket' },
   { id: 'controller', cat: 'play', labelKey: 'decor_overlay_controller', label: 'Controller' },
@@ -84,6 +85,17 @@ const TILE_DECOR_OVERLAYS = [
 // What stands on the widget stays out of its way: stickers go behind the content or in
 // the lower corners, where no widget keeps a button.
 const TILE_DECOR_LOOKS = [
+  // These three say something: they follow the PC (decor-live.js).
+  { id: 'timer-edge', labelKey: 'decor_look_timer_edge', label: 'Timer on the edge', decor: {
+    bar: { side: 'around', follow: 'timer', size: 5 },
+  } },
+  { id: 'heat-alarm', labelKey: 'decor_look_heat_alarm', label: 'Heat warning', decor: {
+    bar: { side: 'around', follow: 'gpu', size: 5 },
+    glow: { color: '#ffb454', inner: 30, outer: 18, when: 'hot' },
+  } },
+  { id: 'rain-umbrella', labelKey: 'decor_look_rain_umbrella', label: 'Umbrella if it rains', decor: {
+    overlays: [{ preset: 'umbrella', x: 52, y: 12, size: 9, anim: 'sway', when: 'rain' }],
+  } },
   { id: 'neon-hud', labelKey: 'decor_look_neon_hud', label: 'Neon HUD', decor: {
     frame: { preset: 'hud', width: 16, tint: 'accent', glow: 10 },
     glow: { color: 'accent', inner: 22 },

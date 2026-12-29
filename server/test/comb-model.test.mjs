@@ -86,3 +86,29 @@ test('on a tall screen an extra one goes under the column, which stays in the mi
   assert.ok(near(middle(before), middle(after)));
   assert.equal(new Set(after.cells.map((c) => c.row)).size, new Set(before.cells.map((c) => c.row)).size + 1);
 });
+
+test('circles sit on the same lattice, touch and never overlap, and one alone fills its box', () => {
+  assert.equal(layout(1, { width: 300, height: 300, pieces: 'circles' }).cell.w, 300);
+  const { cell, cells } = layout(7, { width: 900, height: 600, pieces: 'circles' });
+  assert.equal(cell.w, cell.h);
+  for (const a of cells) for (const b of cells) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > cell.w - 0.01);
+  assert.ok(Math.max(...cells.map((c) => c.y)) + cell.h <= 600.01);
+});
+
+test('diamonds slide between two others without covering them', () => {
+  const { cell, cells } = layout(5, { width: 800, height: 700, pieces: 'diamonds' });
+  for (const a of cells) for (const b of cells) if (a !== b) assert.ok(Math.abs(a.x - b.x) + Math.abs(a.y - b.y) >= cell.w - 0.01);
+  assert.ok(Math.max(...cells.map((c) => c.x)) + cell.w <= 800.01 && Math.max(...cells.map((c) => c.y)) + cell.h <= 700.01);
+});
+
+test('triangles stand down and up in turn, fit, and the next row starts the other way round', () => {
+  const pair = layout(2, { width: 600, height: 300, pieces: 'triangles' });
+  assert.deepEqual(pair.cells.map((c) => c.down), [true, false]);
+  assert.ok(near(pair.cells[1].x - pair.cells[0].x, pair.cell.w / 2));
+  for (const [width, height] of Object.values(SCREENS)) for (let n = 1; n <= 12; n += 1) {
+    const { cell, cells } = layout(n, { width, height, pieces: 'triangles' });
+    assert.equal(cells.length, n);
+    assert.ok(cells.every((c) => c.x >= -0.01 && c.y >= -0.01 && c.x + cell.w <= width + 0.01 && c.y + cell.h <= height + 0.01), `${n} in ${width}x${height}`);
+    for (const a of cells) for (const b of cells) if (a.x === b.x && b.row === a.row + 1) assert.notEqual(a.down, b.down);
+  }
+});

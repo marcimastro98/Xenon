@@ -32,15 +32,18 @@ function buildTileDecor(el, content, decor) {
   buildTileAbove(el, content, decor);
   // Ornamental frame — a 9-slice border-image so corners stay crisp on any tile
   // aspect ratio (curated art authors its border band at 1/3 of the viewBox).
+  // How far the content steps in: clear of the frame, and of a bar that goes all around.
+  let step = decor.bar?.side === 'around' ? (decor.bar.size || 4) : 0;
   const frameSrc = tileFrameSrc(decor.frame);
   if (frameSrc && window.TileDecorLayers) {
     const built = window.TileDecorLayers.buildFrameLayer(decor.frame, frameSrc, cssUrl, tileFrameArt(decor.frame));
     content.appendChild(built.node);
     if (built.inset) content.style.setProperty('--tile-frame-inset', `${built.inset}px`);
-    if (built.step) {
-      el.setAttribute('data-tile-frame-step', '');
-      content.style.setProperty('--tile-frame-step', `${built.step}px`);
-    }
+    step = Math.max(step, built.step);
+  }
+  if (step) {
+    el.setAttribute('data-tile-frame-step', '');
+    content.style.setProperty('--tile-frame-step', `${step}px`);
   }
   // Decorative overlays — non-interactive, above the content.
   const above = buildTileOverlays(decor, false);
